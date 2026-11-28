@@ -2259,3 +2259,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2473	OPEN	Production		Google: Piper uses two Cloud projects (beta's Calendar on 'Piper Morgan (Alpha)', other work on 'Piper Morgan'); consolidate on one without reopening Google verification			
 2474	OPEN	Production		Self-hosted copy: the first account skips the invite code and is the admin, behind an explicit setting the hosted service refuses (Arch's owner-first ruling)			
 2475	CLOSED	Production		Integrations page: Test All fails while each card's Test passes; header counts the out-of-beta Slack; GitHub card wordy			COMPLETED
+2476	OPEN	Production		Floor offers to create a milestone it cannot create (Anthropic, 15 of 15 at the floor layer)			
+2477	OPEN	Production		On OpenAI the floor sometimes says it can't file an issue, which it can (4 to 6 of 15 at the floor layer)			
+2478	OPEN	Production		'Set up a milestone' routes to the onboarding checklist (provide_setup_guidance, confidence 1), not the milestone decline			
