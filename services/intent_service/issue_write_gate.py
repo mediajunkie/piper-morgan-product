@@ -258,6 +258,93 @@ def update_field_values(
     return out
 
 
+#: The fields an update writes, in the order they are said.
+UPDATE_ISSUE_FIELD_KEYS = ("title", "body", "state", "labels", "assignees")
+_ROUTER_STATES = frozenset({"open", "closed"})
+
+
+def _router_said_list(raw: Any, message: Optional[str]) -> List[str]:
+    """A router arg that names several things (labels, assignees): a list, or one
+    string with commas. Each item must pass the honesty guard; one that does not is
+    dropped, never rewritten."""
+    from services.onboarding.portfolio_service import user_said_every_word
+
+    if isinstance(raw, str):
+        items: List[Any] = raw.split(",")
+    elif isinstance(raw, (list, tuple)):
+        items = list(raw)
+    else:
+        return []
+    out: List[str] = []
+    for item in items:
+        if not isinstance(item, str):
+            continue
+        said = user_said_every_word(item.strip().lstrip("@"), message)
+        if said is not None and said not in out:
+            out.append(said)
+    return out
+
+
+def router_update_issue_args(router_args: Any, message: Optional[str]) -> dict:
+    """Issue 2469 (Arch's condition 1, mail 01M8FWBQ9F): the router's ``title`` /
+    ``body`` / ``state`` / ``labels`` / ``assignees`` args for an update
+    (``context["inversion_args"]``, the #1943/#1976 family: consume the router's
+    args, add no parser). The honesty guard is that family's: every word of a title,
+    a body, a label or an assignee must occur in the person's message, so a value
+    the model wrote is never stored. A state is ``open`` or ``closed`` and nothing
+    else. A rejected or absent arg is simply missing from the result.
+
+    The issue NUMBER is never read here: the gate decides it (2459)."""
+    from services.onboarding.portfolio_service import user_said_every_word
+
+    out: dict = {}
+    if not isinstance(router_args, Mapping):
+        return out
+    title = user_said_every_word(router_args.get("title"), message)
+    if title is not None:
+        out["title"] = title
+    body = user_said_every_word(router_args.get("body") or router_args.get("description"), message)
+    if body is not None:
+        out["body"] = body
+    state = router_args.get("state")
+    if isinstance(state, str) and state.strip().lower() in _ROUTER_STATES:
+        out["state"] = state.strip().lower()
+    for key in ("labels", "assignees"):
+        many = _router_said_list(router_args.get(key), message)
+        if many:
+            out[key] = many
+    return out
+
+
+def resolve_update_issue_values(
+    context: Optional[Mapping[str, Any]], slots: Optional[Mapping[str, Any]], message: Optional[str]
+) -> Tuple[dict, Tuple[str, ...]]:
+    """The ONE read of an update's field values, for the confirm question and for the
+    handler: the intent's own context, then the message's slot-fill, then the router's
+    args. Returns the five values and the keys the ROUTER filled.
+
+    Arch's condition 7 (mail 01M8G6HNZ3) hangs on the second value: a router-filled
+    value reaches a write only through a confirm that shows it, so the question
+    builder shows those values and the handler refuses to write one it was not handed
+    back bound."""
+    ctx = context or {}
+    slots = slots or {}
+    values = {
+        "title": ctx.get("title") or slots.get("title"),
+        "body": ctx.get("body") or ctx.get("description") or slots.get("body"),
+        "state": ctx.get("state"),
+        "labels": ctx.get("labels"),
+        "assignees": ctx.get("assignees"),
+    }
+    router = router_update_issue_args(ctx.get("inversion_args"), message)
+    filled = []
+    for key in UPDATE_ISSUE_FIELD_KEYS:
+        if not values[key] and router.get(key):
+            values[key] = router[key]
+            filled.append(key)
+    return values, tuple(filled)
+
+
 def _overlaps(span: Tuple[int, int], spans: Sequence[Tuple[int, int]]) -> bool:
     return any(span[0] < end and start < span[1] for start, end in spans)
 
