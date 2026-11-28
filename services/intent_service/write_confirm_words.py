@@ -409,6 +409,48 @@ _UPDATE_ISSUE_FIELDS = (
 )
 
 
+# Issue 2469, Arch's condition 7 (mail 01M8G6HNZ3); the words are CXO's (mail
+# 01M8G767YA part B). When the ROUTER filled any value, the question shows every value
+# it will write, because "yes" writes what the person saw. Values the person typed in
+# a form the handler reads itself keep the shorter question above.
+_UPDATE_ISSUE_VALUE_NOUNS = {
+    "title": "title",
+    "body": "description",
+    "state": "state",
+    "labels": "labels",
+    "assignees": "assignees",
+}
+
+
+def _shown_value(key: str, value: Any) -> str:
+    """One field's value as the question shows it: whole, in quotes; never cut."""
+    if key == "state":
+        return str(value)
+    items = value if isinstance(value, (list, tuple)) else [value]
+    return ", ".join(f'"{item}"' for item in items)
+
+
+def update_issue_values_question(number: Any, repository: str, values: Dict[str, Any]) -> str:
+    """CXO's values-shown form. One field: ``Change the title of issue #7 in
+    owner/repo to "Fix login"? (yes/no)``. Two or more: ``Change issue #7 in
+    owner/repo: title to "Fix login"; labels to "bug", "ui"? (yes/no)``."""
+    said = dict(_UPDATE_ISSUE_FIELDS)
+    present = [key for key, _ in _UPDATE_ISSUE_FIELDS if values.get(key)]
+    if len(present) == 1:
+        key = present[0]
+        return (
+            f"Change {said[key]} of issue #{number} in {repository} "
+            f"to {_shown_value(key, values[key])}? (yes/no)"
+        )
+    parts = []
+    for key in present:
+        noun = _UPDATE_ISSUE_VALUE_NOUNS[key]
+        if key == "assignees" and isinstance(values[key], (list, tuple)) and len(values[key]) == 1:
+            noun = "assignee"
+        parts.append(f"{noun} to {_shown_value(key, values[key])}")
+    return f"Change issue #{number} in {repository}: {'; '.join(parts)}? (yes/no)"
+
+
 async def update_issue_write_ask(request: WriteAskRequest) -> WriteAsk:
     """``Change {the field} of issue #N in owner/repo?`` from _handle_update_issue's
     own reads: the intent's slots, ``_slotfill_issue_request``, and the #1190 issue
@@ -418,6 +460,7 @@ async def update_issue_write_ask(request: WriteAskRequest) -> WriteAsk:
     from services.intent_service.issue_write_gate import (
         gate_issue_write,
         issue_number_arg,
+        resolve_update_issue_values,
         typed_issue_number,
         update_field_values,
     )
@@ -425,13 +468,9 @@ async def update_issue_write_ask(request: WriteAskRequest) -> WriteAsk:
     intent = request.intent
     ctx = _context(intent)
     slots = IntentService._slotfill_issue_request(_original(intent))
-    values = {
-        "title": ctx.get("title") or slots.get("title"),
-        "body": ctx.get("body") or ctx.get("description") or slots.get("body"),
-        "state": ctx.get("state"),
-        "labels": ctx.get("labels"),
-        "assignees": ctx.get("assignees"),
-    }
+    # Issue 2469: the one read the handler shares (context, slot-fill, then the
+    # router's args), and which keys the router filled.
+    values, router_filled = resolve_update_issue_values(ctx, slots, _original(intent))
     # Issue 2460 (as amended): every field value this update would write (title,
     # body, labels, assignees) decides which marked numbers count (the handler's
     # own rule, the same slots).
@@ -480,9 +519,13 @@ async def update_issue_write_ask(request: WriteAskRequest) -> WriteAsk:
         return refused
     bind_write_values(intent, "update_issue", issue_number=number, repository=repository, **values)
     changed = " and ".join(fields)
+    question = f"Change {changed} of issue #{number} in {repository}? (yes/no)"
+    if router_filled:
+        # The bound values are exactly the ones shown (condition 7).
+        question = update_issue_values_question(number, repository, values)
     return WriteAsk(
         words=ConfirmWords(
-            question=f"Change {changed} of issue #{number} in {repository}? (yes/no)",
+            question=question,
             summary=f"change {changed} of issue #{number} in {repository}",
         )
     )

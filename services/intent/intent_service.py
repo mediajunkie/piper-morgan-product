@@ -58,6 +58,7 @@ from services.intent_service.issue_write_gate import (
     gate_issue_write,
     issue_number_arg,
     refusal_line,
+    resolve_update_issue_values,
     typed_issue_number,
     update_field_values,
 )
@@ -15212,14 +15213,24 @@ class IntentService:
                 or intent.context.get("repo")
                 or slots.get("repository")
             )
-            title = intent.context.get("title") or slots.get("title")
-            body = (
-                intent.context.get("body") or intent.context.get("description") or slots.get("body")
+            # Issue 2469 (Arch's condition 1): the one read the confirm question shares
+            # (context, slot-fill, then the router's args), and which keys the router
+            # filled. Router-filled values take part in the number gate below (2460's
+            # rule applies to them too) and are written only from a confirmed "yes".
+            _update_values, _router_filled = resolve_update_issue_values(
+                intent.context,
+                slots,
+                intent.original_message or intent.context.get("original_message") or "",
             )
-            state = intent.context.get("state")
-            labels = intent.context.get("labels")
-            assignees = intent.context.get("assignees")
-            from services.intent_service.write_confirm_words import bound_write_values
+            title = _update_values["title"]
+            body = _update_values["body"]
+            state = _update_values["state"]
+            labels = _update_values["labels"]
+            assignees = _update_values["assignees"]
+            from services.intent_service.write_confirm_words import (
+                NOT_SURE_STATEMENT,
+                bound_write_values,
+            )
 
             # #2304 (Arch 11-06 13:23): a confirmed "yes" changes exactly the issue,
             # repo and fields its question showed, bound at ask time.
@@ -15417,6 +15428,27 @@ class IntentService:
                     workflow_id=workflow_id,
                     requires_clarification=True,
                     clarification_type="update_fields_required",
+                )
+
+            # Issue 2469 (Arch's condition 7): a value the router filled reaches the
+            # write only through a confirm that showed it. A turn that got here with
+            # one and without the bound values of a confirmed "yes" writes nothing.
+            if _router_filled and not _bound_update:
+                self.logger.warning(
+                    "update_issue_router_value_unconfirmed",
+                    fields=list(_router_filled),
+                    session_id=session_id,
+                )
+                return IntentProcessingResult(
+                    success=False,
+                    message=NOT_SURE_STATEMENT,
+                    intent_data={
+                        "category": intent.category.value,
+                        "action": intent.action,
+                    },
+                    workflow_id=workflow_id,
+                    requires_clarification=True,
+                    clarification_type="update_fields_unconfirmed",
                 )
 
             # Update issue — through the ROUTER (#1220 cutover): connector-first

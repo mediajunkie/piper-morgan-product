@@ -4582,6 +4582,42 @@ HAND_ROWS = [
         "notes": "rule-10 held literal (DOCUMENT_QUERY_PATTERNS); origin=test",
     },
     {
+        "phrase": "set the title of 7 to Fix login",
+        "category": "EXECUTION",
+        "expected": "action:update_issue",
+        "expected_args": {"title": "Fix login"},
+        "source": "phase3-args/update_issue title — issue 2469: Web's served read on beta 305499bbfb (2026-11-27, mail 01M8FSKDZN); the router read all three title phrasings as update_issue with the title, 6 of 6 (Lead's control, 2026-11-27)",
+        "notes": (
+            "args row (rule 7): a title phrasing with a bare number. The route and the title "
+            "are asserted; the number is not, because the write gate decides it (2459) and a "
+            "bare number beside a title is refused there (2460)."
+        ),
+    },
+    {
+        "phrase": "rename 7 to Fix login",
+        "category": "EXECUTION",
+        "expected": "action:update_issue",
+        "expected_args": {"title": "Fix login"},
+        "source": "phase3-args/update_issue title — issue 2469: Web's served read on beta 305499bbfb (2026-11-27, mail 01M8FSKDZN); the router read all three title phrasings as update_issue with the title, 6 of 6 (Lead's control, 2026-11-27)",
+        "notes": (
+            "args row (rule 7): a title phrasing with a bare number. The route and the title "
+            "are asserted; the number is not, because the write gate decides it (2459) and a "
+            "bare number beside a title is refused there (2460)."
+        ),
+    },
+    {
+        "phrase": "change the title of 7 to Fix login",
+        "category": "EXECUTION",
+        "expected": "action:update_issue",
+        "expected_args": {"title": "Fix login"},
+        "source": "phase3-args/update_issue title — issue 2469: Web's served read on beta 305499bbfb (2026-11-27, mail 01M8FSKDZN); the router read all three title phrasings as update_issue with the title, 6 of 6 (Lead's control, 2026-11-27)",
+        "notes": (
+            "args row (rule 7): a title phrasing with a bare number. The route and the title "
+            "are asserted; the number is not, because the write gate decides it (2459) and a "
+            "bare number beside a title is refused there (2460)."
+        ),
+    },
+    {
         "phrase": "Tell me about Notion",
         "category": "QUERY",
         "expected": "action:get_feature_info",

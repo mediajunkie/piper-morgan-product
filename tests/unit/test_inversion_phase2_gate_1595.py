@@ -33,12 +33,13 @@ class TestShippedArmedCorpus:
         control = [r for r in rows if r["condition"] == "control"]
         # 2459 adds pairs 8 and 9 (shown-issue referent); 2425 adds pair 10, the
         # "my <name> project" sentinel (stored_projects).
-        assert len(armed) == 10, "ten live-incident armed rows"
-        assert len(control) == 10, "each armed row has a stateless control twin"
+        # 2469 adds pair 11, the created-issue retitle (Arch's condition 3).
+        assert len(armed) == 11, "ten live-incident armed rows and the 2469 retitle"
+        assert len(control) == 11, "each armed row has a stateless control twin"
         by_pair = {}
         for r in rows:
             by_pair.setdefault(r["pair"], {})[r["condition"]] = r
-        assert len(by_pair) == 10
+        assert len(by_pair) == 11
         for pair, members in by_pair.items():
             assert set(members) == {"armed", "control"}, pair
             assert members["armed"]["phrase"] == members["control"]["phrase"], pair
@@ -115,6 +116,7 @@ class TestShippedArmedCorpus:
             "shown-issue-details": "action:review_issue_query",
             "shown-issue-that-issue": "action:review_issue_query",
             "my-project-todo": "action:create_todo",
+            "created-issue-retitle": "action:update_issue",
         }
         expected_control = {
             "verb-question": "REVIEW",
@@ -127,6 +129,7 @@ class TestShippedArmedCorpus:
             "shown-issue-details": "REVIEW",
             "shown-issue-that-issue": "REVIEW",
             "my-project-todo": "REVIEW",
+            "created-issue-retitle": "REVIEW",
         }
         for r in gate.load_armed_corpus():
             want = (expected_armed if r["condition"] == "armed" else expected_control)[r["pair"]]
@@ -319,4 +322,4 @@ class TestDryRun:
         assert "planned calls:" in out
         assert "No LLM calls made" in out
         # arithmetic stated with its denominators (m-44)
-        assert "10 armed ×2 conditions + 10 control ×1 + at most 1 project consult" in out
+        assert "11 armed ×2 conditions + 11 control ×1 + at most 1 project consult" in out
