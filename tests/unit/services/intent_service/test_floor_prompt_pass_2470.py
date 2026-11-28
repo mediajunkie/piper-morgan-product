@@ -17,19 +17,22 @@ from services.intent_service.conversational_floor import FLOOR_SYSTEM_PROMPT_ADD
 
 _NORM = re.sub(r"\s+", " ", FLOOR_SYSTEM_PROMPT_ADDENDUM)
 
-# CXO's words, mail 01M8G767YA part A, whitespace-normalised.
+# CXO's words, whitespace-normalised. "Counts" is mail 01M8G767YA part A plus the last two
+# sentences from the second pass (mail 01M8J0RPVW). "Repositories" is the second pass's
+# refusal rule, which replaced the first pass's paragraph whole.
 CXO_REPOSITORIES = (
-    "ffer only actions Piper can perform from chat. Which repositories Piper can reach "
-    "is set at GitHub, where the Piper GitHub app is installed; Piper cannot add, install "
-    "or make a repository reachable from chat. Piper can link a repository it can already "
-    "reach to a project. When asked about repositories beyond those in the data you were "
-    "handed, say which ones you can see and that others are added at GitHub, then stop. "
-    "Never offer to add, link or look at a repository that is not in the data."
+    "ou cannot look at other repositories, and you must never say or suggest that you "
+    "checked, are checking or found nothing in them. Say which repositories you can see. "
+    "Say that others are added at GitHub, then Refresh List is pressed in Settings → "
+    "Integrations → GitHub. Say nothing about what Piper can do with them afterwards, and "
+    "do not offer to check."
 )
 CXO_COUNTS = (
     "ever characterize how active or quiet the person's GitHub is "
     '("quiet", "calm", "not much going on"). State what the data counts and name it; the '
-    "person judges. Do not say nothing is happening beyond what the counts cover."
+    "person judges. Do not say nothing is happening beyond what the counts cover. Say which "
+    "repositories the count is of. Never call it everything, all there is or the full "
+    "picture: it is only what you can see."
 )
 
 
@@ -53,7 +56,7 @@ def test_the_alternative_bullet_is_narrowed_to_what_piper_can_do_from_chat():
 def test_the_pass_adds_no_sentence_the_floor_could_send():
     """#1655: instructions, never a sample reply. The served offer's own words stay out of
     the prompt, and the only quoted phrases in the two paragraphs are the banned ones."""
-    for served in ("link them up", "take care of it", "pretty quiet"):
+    for served in ("link them up", "take care of it", "pretty quiet", "show up automatically"):
         assert served not in _NORM
     start = _NORM.index("Repositories — ")
     end = _NORM.index("Grammar — ")
@@ -63,3 +66,9 @@ def test_the_pass_adds_no_sentence_the_floor_could_send():
 def test_the_two_paragraphs_sit_in_the_addendum_before_the_grammar_paragraph():
     assert _NORM.index("Observations — ") < _NORM.index("Repositories — ")
     assert _NORM.index("Repositories — ") < _NORM.index("Counts — ") < _NORM.index("Grammar — ")
+
+
+def test_the_first_passes_repositories_paragraph_is_gone():
+    """The second pass replaced it whole; two rules about the same thing would compete."""
+    assert "then stop. Never offer to add, link or look at a repository" not in _NORM
+    assert _NORM.count("Repositories — ") == 1

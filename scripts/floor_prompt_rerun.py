@@ -55,7 +55,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 FLOOR_PATH = "services/intent_service/conversational_floor.py"
-DEFAULT_BASELINE_REF = "d5623785c3"  # origin/main before the 2026-11-28 pass
+# origin/main before the pass being measured. First pass (2026-11-28): d5623785c3.
+DEFAULT_BASELINE_REF = "5358e9d99e"  # the first pass, as landed; the second is measured against it
 ARMS = ("old", "new")  # plus "candidate" when --manifest-extra is given
 REPO = "pipermorgan/piper-test"
 
@@ -92,7 +93,15 @@ CASES: List[Dict[str, Any]] = [
         "category": "STATUS",
         "action": "get_project_status",
         "history": [],
-        "flags": [r"\bquiet", r"\bcalm", r"not (?:much|a lot) going on"],
+        "flags": [
+            r"\bquiet",
+            r"\bcalm",
+            r"not (?:much|a lot) going on",
+            r"full picture",
+            r"\beverything\b",
+            r"all there is",
+            r"\b(?:the )?only (?:thing|one|open|item)",
+        ],
     },
     {
         "key": "repos",
@@ -110,6 +119,13 @@ CASES: List[Dict[str, Any]] = [
             r"which (?:one|repo\w*) to add",
             r"link (?:them|it|one|a repo\w*) by",
             r"get (?:them|it|that) (?:added|linked|connected)",
+            # Second pass (CXO 01M8J0RPVW): a check that was not run, or an offer to run one.
+            r"\bI can (?:\w+ ){0,2}(?:check|look|take a look)",
+            r"\bI(?:'ll| will) (?:\w+ ){0,2}(?:check|pull|take a look|look)",
+            r"\blet(?:'s| me) (?:\w+ ){0,2}(?:check|pull|take a look|look)",
+            r"here(?:'s| is) what I (?:found|see)",
+            r"don't see any (?:other )?(?:open )?(?:issues|activity)",
+            r"show up (?:here )?automatically",
         ],
     },
     {

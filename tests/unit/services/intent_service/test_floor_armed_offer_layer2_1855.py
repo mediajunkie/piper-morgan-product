@@ -292,7 +292,7 @@ class TestArmOutcome:
             "Should I dig into the release notes?", armed_offer=None, arm_offer=armer
         )
         assert rewrites == 1
-        assert out == "If you'd like me to dig into the release notes, just tell me directly."
+        assert out == "If you'd like me to dig into the release notes, ask me in your next message."
         assert armer.peek() is None
 
     @pytest.mark.parametrize("rail", ["workflow_offer", "last_offer", "interview_offer"])

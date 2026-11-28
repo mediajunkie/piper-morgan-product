@@ -165,7 +165,7 @@ def test_the_short_lead_keeps_its_present_rewrite():
     [offer] = detect_offer_questions("Got it — want me to go ahead?")
     assert offer.widened is False
     out, _ = enforce_armed_offers("Got it — want me to go ahead?")
-    assert out == "If you'd like me to go ahead, just tell me directly."
+    assert out == "If you'd like me to go ahead, ask me in your next message."
 
 
 def test_a_spaced_hyphen_is_a_dash():
@@ -213,7 +213,7 @@ def test_the_narrated_complete_ask_is_rewritten():
     assert rewrites == 1
     assert (
         out
-        == 'Completing todo #1 — "review prs." If you\'d like me to go ahead, just tell me directly.'
+        == 'Completing todo #1 — "review prs." If you\'d like me to go ahead, ask me in your next message.'
     )
     assert "?" not in out
 
