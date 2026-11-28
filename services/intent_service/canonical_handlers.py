@@ -23,6 +23,11 @@ import structlog
 from services.configuration.piper_config_loader import piper_config_loader
 from services.conversation.conversation_handler import ConversationHandler
 from services.domain.models import Intent, IntentCategory
+from services.infrastructure.deployment import is_hosted_deployment
+from services.integrations.integration_status_service import (
+    offered_connector_names,
+    offered_connectors,
+)
 from services.plugins import get_plugin_registry
 from services.shared_types import IntentCategory as IntentCategoryEnum
 from services.user_context_service import user_context_service
@@ -69,6 +74,33 @@ TIMEZONE_ABBREVIATIONS = {
 # instrumentation (the floor's listed-records event), not sources the reply
 # drew on. The "why did you suggest that?" citation skips them.
 _PROVENANCE_INSTRUMENTATION_KEYS = frozenset({"record_references"})
+
+
+#: Issue 2479: what each connector is for, in the getting-started checklist. Keyed as
+#: ``offered_connectors()`` keys them. This is NOT a list of connectors: a key that is
+#: not offered on this host is never read, and an offered connector with no entry is
+#: named without a purpose.
+_SETUP_CHECKLIST_PURPOSE: Dict[str, str] = {
+    "github": "for issue tracking",
+    "calendar": "for meeting awareness",
+}
+
+
+def setup_checklist_connector_lines() -> List[str]:
+    """One line per connector this host offers, from ``offered_connectors()``."""
+    lines = []
+    for key, name in offered_connectors().items():
+        purpose = _SETUP_CHECKLIST_PURPOSE.get(key)
+        lines.append(f"{name} {purpose}" if purpose else name)
+    return lines
+
+
+def nothing_connected_line() -> str:
+    """The integrations guidance's empty state: what can be connected, and where."""
+    return (
+        f"Nothing is connected yet. You can connect {offered_connector_names()} "
+        "in **Settings → Integrations** (/settings/integrations)."
+    )
 
 
 class CanonicalHandlers:
@@ -2725,10 +2757,9 @@ Ask me how project context works any time. Are you ready to set up your first pr
                         "Once you've connected an integration, let me know and I'll help test the connection."
                     )
                 if not lines:
-                    lines.append(
-                        "Nothing is connected yet. You can connect GitHub, Slack, Google Calendar and Notion "
-                        "in **Settings → Integrations** (/settings/integrations)."
-                    )
+                    # Issue 2479 (Arch 01M8J1EQB0): the names come from the one offered
+                    # set, never a typed list.
+                    lines.append(nothing_connected_line())
             message = "\n".join(lines)
 
         return {
@@ -2761,7 +2792,20 @@ Ask me how project context works any time. Are you ready to set up your first pr
 
         Returns overview of all setup options.
         """
-        message = """I'd be happy to help you get set up with Piper!
+        # Issue 2479 (CXO): the checklist named a connector this beta does not offer,
+        # and told a hosted person to edit a file on the server. The connector lines
+        # come from ``offered_connectors()`` (the one predicate, 2475), and the
+        # PIPER.md step is said only where the person runs Piper and can edit it.
+        connector_lines = "\n".join(f"   - {line}" for line in setup_checklist_connector_lines())
+        priorities_step = (
+            ""
+            if is_hosted_deployment()
+            else """
+4. **Define your priorities** 🎯
+   Edit your PIPER.md file to set daily priorities
+"""
+        )
+        message = f"""I'd be happy to help you get set up with Piper!
 
 **Getting Started Checklist:**
 
@@ -2775,13 +2819,8 @@ Ask me how project context works any time. Are you ready to set up your first pr
 
 3. **Connect integrations** 🔗
    → [Settings](/settings)
-   - GitHub for issue tracking
-   - Slack for notifications
-   - Calendar for meeting awareness
-
-4. **Define your priorities** 🎯
-   Edit your PIPER.md file to set daily priorities
-
+{connector_lines}
+{priorities_step}
 **Quick Tips:**
 - Ask "What can you help me with?" to see my capabilities
 - Ask "What am I working on?" to see your project status
