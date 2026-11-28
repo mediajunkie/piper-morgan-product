@@ -344,6 +344,12 @@ def bind_catalogued_command(predicate: str) -> Optional[Tuple[CommandFamily, str
     return None
 
 
+# Tier 3's sentence (CXO, mail 01M8J0RPVW, 2026-11-28). It was "…, just tell me
+# directly.", which promised nothing and read as scolding after a question. This one
+# says how to ask and claims no ability.
+DEGRADE_FORM = "If you'd like me to {predicate}, ask me in your next message."
+
+
 def rewrite_offer_sentence(predicate: str) -> str:
     """Turn an offered action into an imperative suggestion, never a yes/no ask.
 
@@ -358,7 +364,7 @@ def rewrite_offer_sentence(predicate: str) -> str:
        teaches.
     3. **Degrade** — the action is not in the catalog. Name it, ask nothing, and
        suggest no command string we have not verified routes:
-       ``If you'd like me to <predicate>, just tell me directly.``
+       ``If you'd like me to <predicate>, ask me in your next message.``
 
     Never a bare deletion: every tier returns a sentence, so the reply cannot be
     left dangling around a hole where the question used to be.
@@ -368,7 +374,7 @@ def rewrite_offer_sentence(predicate: str) -> str:
             continue
         bound = family.bind(predicate)
         return f"To do that, say: {bound or family.template}."
-    return f"If you'd like me to {predicate}, just tell me directly."
+    return DEGRADE_FORM.format(predicate=predicate)
 
 
 # ---------------------------------------------------------------------------
@@ -571,6 +577,22 @@ def rewrite_widened_offer(offer: OfferSentence, *, read_failed: bool = False) ->
     return KEEP_LEAD_FORM.format(lead=lead, predicate=offer.predicate)
 
 
+# The first word of a clause that asks something in its own right ("is there
+# something specific …?", "what would you rather …?"). A tail that starts with any
+# other word continues the offer's verb ("check across other repos?").
+_QUESTION_STARTS = frozenset(
+    {
+        "is", "are", "was", "were", "do", "does", "did", "would", "should", "could",
+        "can", "will", "have", "has", "what", "which", "who", "where", "when", "how", "why",
+    }
+)  # fmt: skip
+
+
+def _is_open_question(clause: str) -> bool:
+    words = clause.strip().lower().split()
+    return bool(words) and words[0].strip("\"'“‘") in _QUESTION_STARTS
+
+
 def _rewrite_preserving_open_question(offer: OfferSentence, *, read_failed: bool = False) -> str:
     """#1901 (CXO ruled 2026-09-28, split-and-preserve): a compound
     ``Want me to X, or is there Y…?`` is ONE sentence with one terminal
@@ -594,6 +616,13 @@ def _rewrite_preserving_open_question(offer: OfferSentence, *, read_failed: bool
     if tail_start < 0:  # predicate/sentence drift — never mangle, fall back to the whole rewrite
         return rewrite_offer_sentence(offer.predicate)
     open_question = offer.sentence[tail_start + len(", or ") :].strip()
+    if not _is_open_question(open_question):
+        # CXO, mail 01M8J0RPVW (2026-11-28; Arch 01M8J1EQB0: the seam only removes): a
+        # tail that carries on the offer ("…, or check across other repos?") is a
+        # second offer that nothing arms. Served, it came out as "…just tell me
+        # directly — or check across other repos?". It is dropped with the question;
+        # only a question the model asked in its own right survives (#1901).
+        return rewrite_offer_sentence(head)
     rewritten = rewrite_offer_sentence(head).rstrip(".")
     return f"{rewritten} — or {open_question}"
 
