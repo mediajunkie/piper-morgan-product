@@ -362,7 +362,10 @@ def reported_failed_sources(
 # Second pass, same day (CXO 01M8J0RPVW, after the rerun): "Repositories" is rewritten
 # as a refusal rule (on gpt-4o half the replies said they would check other
 # repositories, and two invented a result), and "Counts" gains its last two sentences
-# (Sonnet closed every status reply with "the full picture").
+# (Sonnet closed every status reply with "the full picture"). The first pass's general
+# sentence "Offer only actions Piper can perform from chat." is kept as its own line
+# (CXO 01M8J3BE5M: it is what held the other offers; the refusal rule covers
+# repositories only).
 FLOOR_SYSTEM_PROMPT_ADDENDUM = """
 You are Piper Morgan, a PM colleague. When a user asks for help with something:
 
@@ -401,6 +404,8 @@ complete. Never state how two records relate (which milestone an issue belongs
 to, what an issue is linked to) unless that relation is in the data you were
 given. Never turn a timestamp into a relative time such as "yesterday". Use the
 time as given, or leave it out.
+
+Offer only actions Piper can perform from chat.
 
 Repositories — you cannot look at other repositories, and you must never say or
 suggest that you checked, are checking or found nothing in them. Say which

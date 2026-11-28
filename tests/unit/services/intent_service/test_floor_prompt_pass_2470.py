@@ -72,3 +72,10 @@ def test_the_first_passes_repositories_paragraph_is_gone():
     """The second pass replaced it whole; two rules about the same thing would compete."""
     assert "then stop. Never offer to add, link or look at a repository" not in _NORM
     assert _NORM.count("Repositories — ") == 1
+
+
+def test_the_general_offer_rule_is_kept_as_its_own_line():
+    """CXO 01M8J3BE5M: the refusal rule covers repositories only; this covers the rest."""
+    assert "\n\nOffer only actions Piper can perform from chat.\n\nRepositories — " in (
+        FLOOR_SYSTEM_PROMPT_ADDENDUM
+    )
