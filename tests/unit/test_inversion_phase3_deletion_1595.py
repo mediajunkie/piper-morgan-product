@@ -262,8 +262,10 @@ class TestCensusDenominators:
         claimed = sum(1 for r in records if r.claim.pattern_list is not None)
         unclaimed = sum(1 for r in records if r.claim.pattern_list is None)
         assert claimed + unclaimed == len(records)
-        assert claimed + unclaimed == 630, (
-            "the corpus is 630 rows as of the 2026-11-14 #2269 3a archive how-to row (+1, "
+        assert claimed + unclaimed == 633, (
+            "the corpus is 633 rows as of the 2026-11-28 issue 2469 title-phrasing args rows "
+            "(+3: 'set the title of 7 to …', 'rename 7 to …', 'change the title of 7 to …', "
+            "Arch's condition 3, mail 01M8FWBQ9F); 630 as of the 2026-11-14 #2269 3a archive how-to row (+1, "
             "'archive project Mobile Redesign', Arch's yes of 11-14); 629 as of the "
             "2026-11-08 #955 'take care of' REVIEW rows (+2, "
             "Arch 13:32: the classifier names the clear aliases for both); 627 rows as of the 2026-11-08 #955 REVIEW row (+1, 'make clear "

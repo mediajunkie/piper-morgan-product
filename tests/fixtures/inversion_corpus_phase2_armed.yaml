@@ -277,6 +277,31 @@ corpus:
     source: "control twin of the #2459 armed row (same text, no fixture)"
     notes: "stateless 'that issue' has no referent; the router answered CLARIFY 6 of 6 in Lead's control run (2026-11-27); no route asserted, recorded as data"
 
+  # ── pair 11: an issue was just created, "change its title to …" (#2469, 11-28) ──
+  # Placed before pair 10 on purpose: the project-consult pair stays last in the file,
+  # which test_project_consult_2425.py's report-order pin relies on.
+  # Arch's condition 3 for the update_issue flip (mail 01M8FWBQ9F): with the
+  # session's RECENT ISSUE line the router names update_issue and carries the
+  # title; the handler takes the issue from the created head through the write
+  # gate (2459), never from the words.
+  - phrase: "change its title to Fix login"
+    pair: created-issue-retitle
+    condition: armed
+    category: EXECUTION
+    expected: action:update_issue
+    source: "issue 2469, Arch's condition 3 (mail 01M8FWBQ9F, 2026-11-27): Stage 0's referent path still serves once update_issue is live"
+    notes: "the route is asserted. The title is not asserted here (this file's other referent rows carry no expected_args, and the 2425 pin on them depends on that); the screen of 2026-11-28 showed title=Fix login 6 of 6 on both router models, and the three phase-0 args rows assert the title. The issue is never asserted: the gate reads the session's created head in code"
+    fixture:
+      recent_issue_number: 1
+      recent_issue_repo: "pipermorgan/piper-test"
+  - phrase: "change its title to Fix login"
+    pair: created-issue-retitle
+    condition: control
+    category: EXECUTION
+    expected: REVIEW
+    source: "control twin of the issue 2469 armed row (same text, no fixture)"
+    notes: "stateless 'its' has no referent; no route asserted, recorded as data"
+
   # ── pair 10: "my <name> project" todo, projects stored (issue 2425, 11-27) ──
   # In Web's served Path B read on beta (11-27), this phrase routed to
   # create_ticket and saved nothing; the main router call alone answers it
