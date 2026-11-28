@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-11-28 06:34 PT (06:33 START; the current block is at the bottom, "Now").
+**Last rewritten**: 2026-11-28 15:34 PT (15:33 WORK; the current block is at the bottom, "Now").
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -1102,7 +1102,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
   - ack notes take the mail ID from the send line, never a typed prefix;
   - no tested-path push during a promotion hold, so re-read the inbox before any push.
 
-## Now (rewritten at the 11-28 06:34 START; post-close 11-27 work folded in)
+## Superseded Now block (11-28 06:34 START; replaced 11-28 15:34 WORK)
 
 - **State at START (gh):** Production 344 open, equal to the plan Total, 0 unmilestoned. Map v253. Main CI 12 of 12 green. Paths 2 of 2. Invite-hold P0s closed 1 of 3 (2342 and 2282 open).
 - **Invite hold, what's left:**
@@ -1122,3 +1122,29 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
   - 2466: Lead's build when picked.
 - **Week 1 ahead:** the MUX document discussion Tue 12-01 (PPM's read 01M8F9844X; Arch's comparison and CXO's person-side page and step list are on main).
 - **Rules carried:** unchanged; plus mail IDs come from the send output, never typed.
+
+## Now (rewritten at the 11-28 15:34 WORK fire)
+
+- **State (gh, 15:34):** Production 343 open = plan Total; 0 unmilestoned; map v259; main CI 12 of 12 green. Beta serves `5b97938242` (Lead's /health read): both floor passes and the 2479 fix.
+- **Closed today:** 2443, 2444, 2475 (served); 2477 (router answers the filing ask); 2476 (not reached; served failure moved to 2478). PDR-008 3.3 now says xian sends invitations from his mailbox.
+- **Invite hold:**
+  - 2342: two rows; blocker: xian's Step G sitting via Exec.
+  - 2282 row 2 (GitHub's consent line quoted): Step G.
+  - 2282 row 4: "no use" met by construction (PPM's decision, decisions.log 11-28; Web read all three starts naming beta). Unticked until xian removes both alpha callbacks in Step G, last. Lead's /health counter dropped.
+  - Then the lift memo to Exec; then the cohort note (xian sends; HOST supplies text and list).
+- **Served reads released (PPM 01M8J7TXXP, CXO 01M8J7T5CC, one plan 01M8J7WSRV):** Web on beta `5b97938242`. Status and repos on seat-github-1 (2463's new acceptance row; 2470 row 19, its split row and row 21). The checklist on seat-tester-1, via the milestone wording and `help me get set up with Piper` (2479). CXO judges; PPM ticks from that. OpenAI isn't served (no seat account), so 2470's split row and 2463 stay open on OpenAI.
+- **2478 ("set up a milestone" gets the checklist):**
+  - Whole-word fix for `_detect_setup_request`: committed, waiting on the suite slot.
+  - Decline-only catalog ops (`create_milestone`, `create_label`): Arch's yes to the shape. Lead builds, prices, sends PLANNED to Exec (day ~$14.60); token is xian's via Exec.
+  - The sprint-board row must be quoted per router model and answer the ask; Haiku's focus reply fails it.
+  - Close rests on the replies, and PPM decides then whether any Haiku row can stay a named survivor.
+- **2469 (update_issue):** step on main (`5b97938242`), not live. Arch's GO for the entry and mirror, then xian's UPDATE_ISSUE token via Exec, then served reads. "Rename" has its own row (CXO's bar).
+- **2479:** the fix is on beta; served row pending Web's read.
+- **Waiting, with blockers:**
+  - 2473 and 2471: xian's yes via Exec.
+  - 2474: Lead's session.
+  - 2468: 2472 (xian's Fly read).
+  - 2466: Lead's build.
+  - Self-host packet: CXO's three edits at Docs.
+  - MUX document discussion: Tue 12-01.
+- **Rules carried:** mail IDs only from the send output; no estimated minutes in logs (the stamp hook refuses them); row notes name rows, not numbers; split a row rather than tick half.
