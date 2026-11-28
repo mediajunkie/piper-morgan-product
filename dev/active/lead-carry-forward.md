@@ -1,16 +1,16 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
-## AFTERNOON 2026-11-28 14:08 (read this first; it supersedes the blocks below)
-- **Beta serves `fc476fe6d6`.** On main and waiting to be promoted: the first floor pass (`5358e9d99e`) and the setup checklist fix for issue 2479 (`fa74280faf`). Promote when main's Tests are green on the head and beta is quiet: checks in one command, inbox re-read, dispatch in the next. After it, Web reads 2479 and CXO judges the first pass served.
-- **Open branches of mine:**
-  - `lead/floor-pass-2` (`../lead-2261`): the second floor pass. Waits on CXO's verdict (01M8J32X5K) and its full suite.
-  - `lead/2469-update-issue-args` (`../lead-2424`, head `4b8e7e7a5c`, last commit not pushed): the update_issue flip's conditions 1, 2, 7. Next: full suite, land, send Arch the landed head. The rest of the order is on the standing-items row.
-- **Waiting on others:** Arch on the shape of 2478's fix (01M8J32X5K); xian's Step G sitting for the invite rows (2342, 2282); xian through Exec for 2471, 2472, 2473.
-- **Deferred with a named trigger:** issue 2474 owner-first sign-up, to a fresh context (reason on its standing row).
-- **Closed or settled today:** 2475, 2443, 2444 closed. 2476 and 2477 do not reach the floor (router reads); 2282's count withdrawn.
-- One full suite at a time, and no push of mine while one runs.
-- Paid today: $5.05.
-- Habits from today: do not report a cause from 5 samples; the rerun script's flags are a first read, count by hand before mailing; my own code comments keep tripping my source pins, so reword the comment, not the pin.
+## AFTERNOON 2026-11-28 15:51 (read this first; it supersedes the blocks below)
+- **Beta serves `5b97938242`** (third promotion today, 15:23): both floor passes, the 2479 checklist fix, 2469's args step. Web has four served turns released by CXO and PPM.
+- **On main, not on beta:** the update_issue flip (`7c8fcc5f64`) and the whole-word setup fix for 2478 (`33b32ee9af`). Promote when main's Tests are green on the head and beta is quiet: checks in one command, inbox re-read, dispatch in the next.
+- **The flip is not live until xian adds `UPDATE_ISSUE` to `PIPER_INVERSION_LIVE_CATEGORIES`** (asked through Exec, 01M8J94596, after that promotion). Then Web reads the three title phrasings and the status turn; then condition 5 (delete the `change … to` literal under the gate, ceiling 88 to 87, ledger entry) and condition 6 (stack doc: the 10-14 condition superseded by 2459's gate; "rename N to X" on Haiku a named survivor). Arch owns the "ten" sentence in ESSENCE.md.
+- **Issue 2478 is NOT finished.** Wording 3 of the catalog description failed the full run (six unrelated rows moved on Haiku) and is abandoned; branch `lead/2478-setup-guidance` holds it and the reports as evidence only. Arch's replacement lever: decline-only rail entries for `create_milestone` and `create_label`. Shape approved (01M8J7T3VG); the census and three open points are with him (01M8J8BKX7). **Deferred to a fresh context**; start from that mail. Then price (about $4.50), PLANNED to Exec with the day's figure, screen, full run, side-by-side against main.
+- **Method that caught the 2478 regression, keep it:** after a full run, re-run every row that differs from the last full run 6 times on main's text and on the candidate's, side by side. The scorer's category gate alone read "no regression".
+- **Waiting on others:** CXO's words for a later floor pass ("track", the OpenAI promise after adding repos); xian's Step G sitting (2342, 2282); xian through Exec for 2471, 2472, 2473.
+- **Deferred with a named trigger:** issue 2474 owner-first sign-up, and the 2478 decline-only build, both to a fresh context.
+- Remote branches I may not delete: `lead/2282-alias-callback-count`, `lead/floor-pass`, `lead/floor-pass-2`, `lead/2469-update-issue-args`; raise with Exec at the next rollup.
+- Paid today: $10.12, every run under the per-run grant; the day's figure was told to Exec.
+- Habits from today: no cause from 5 samples; count replies by hand before mailing; before a suite on a corpus change, grep for every loader of the fixture; no regex over the person's message (binder ratchet), compare words; my own comments trip my source pins.
 
 ## MORNING 2026-11-28 09:47 (read this first; it supersedes the DAY-END block below)
 - **Beta serves `fc476fe6d6`** (two promotions today, each first dispatch). Main CI 12 of 12.
