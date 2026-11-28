@@ -2246,14 +2246,14 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2460	CLOSED	Production		Issue writes read a digit in a field value as the issue number ('rename it to Test issue 2' targets #2)			COMPLETED
 2461	OPEN	Production		'add a task to the <project> project' stays CLARIFY, even with the person's project names in a consult (the 'the' half of 2425)			
 2462	OPEN	Production		Router: 'update project plan with new deadline' is CLARIFY 7 of 7 on main today, update_document 6 of 6 on 11-23, with no router commits between			
-2463	OPEN	Production		[UX] Status reply calls the account "pretty quiet" and the issue "the only open item" after reading only issues	UX		
+2463	CLOSED	Production		[UX] Status reply calls the account "pretty quiet" and the issue "the only open item" after reading only issues	UX		COMPLETED
 2464	OPEN	Production		[UX] GitHub settings page says "Choose which repositories Piper can access" but offers no choice	UX		
 2465	OPEN	Production		erase_user deletes index chunks another owner still reads (shared base id)			
 2466	OPEN	Production		GitHub settings, non-App install: a stale classic grant says Reconnect, which refuses; point it to the token form			
 2467	OPEN	Production		Project status with no repo leads with a GitHub refusal and offers a connect that wouldn't help	UX		
 2469	OPEN	Production		'set the title of 7 to Fix login' reaches an unwired action (update_issue_title), not update_issue: "I didn't recognize that"			
 2468	OPEN	Production		MCP connector: connect-required line follows the MCP app's own App mode (always off) after 2261			
-2470	OPEN	Production		Chat offers to add repositories ('I can link them up') but add_github_repo is unwired; the decline is generic	UX		
+2470	CLOSED	Production		Chat offers to add repositories ('I can link them up') but add_github_repo is unwired; the decline is generic	UX		COMPLETED
 2471	OPEN	Production		Deploy workflow: no job has a time limit, so a hung deploy can roll out hours later (MCP deploy hung 30 minutes on 11-27)			
 2472	OPEN	Production		deploy_mcp dispatch hangs in the flyctl deploy step (two runs, 11-27); no timeout bounds it			
 2473	OPEN	Production		Google: Piper uses two Cloud projects (beta's Calendar on 'Piper Morgan (Alpha)', other work on 'Piper Morgan'); consolidate on one without reopening Google verification			
@@ -2262,4 +2262,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2476	CLOSED	Production		Floor offers to create a milestone it cannot create (Anthropic, 15 of 15 at the floor layer)			NOT_PLANNED
 2477	CLOSED	Production		On OpenAI the floor sometimes says it can't file an issue, which it can (4 to 6 of 15 at the floor layer)			COMPLETED
 2478	OPEN	Production		'Set up a milestone' routes to the onboarding checklist (provide_setup_guidance), not the milestone decline			
-2479	OPEN	Production		The general setup checklist offers Slack and a PIPER.md edit the beta does not have	UX,promise:E4-never-lies,surface:web		
+2479	CLOSED	Production		The general setup checklist offers Slack and a PIPER.md edit the beta does not have	UX,promise:E4-never-lies,surface:web		COMPLETED
