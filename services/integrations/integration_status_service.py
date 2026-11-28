@@ -101,6 +101,16 @@ def offered_connectors() -> Dict[str, str]:
     return offered
 
 
+def offered_connector_names() -> str:
+    """The offered connectors' own names as one phrase, in the set's order: "GitHub and
+    Google Calendar"; with a third, "GitHub, Google Calendar and Notion" (issue 2479).
+    For a sentence that lists what can be connected, so no sentence types the list."""
+    names = list(offered_connectors().values())
+    if len(names) <= 1:
+        return "".join(names)
+    return f"{', '.join(names[:-1])} and {names[-1]}"
+
+
 def connector_offered(name: str) -> bool:
     """True when ``name`` (as the health payload keys it) is offered on this host."""
     return name in offered_connectors()
