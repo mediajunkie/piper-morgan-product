@@ -141,7 +141,7 @@ class TestRewriteRule:
         text, n = enforce_armed_offers(sentence, armed_offer=None)
         assert n == 1
         assert text == (
-            "If you'd like me to try again, just tell me directly — or is there a "
+            "If you'd like me to try again, ask me in your next message — or is there a "
             "specific area you'd like to dig into — open issues, what's on your "
             "plate this week, anything feeling stuck?"
         )
@@ -164,7 +164,7 @@ class TestRewriteRule:
     def test_uncatalogued_action_names_the_action_and_asks_nothing(self):
         found = detect_offer_questions("Should I dig into the release notes?")
         out = rewrite_offer_sentence(found[0].predicate)
-        assert out == "If you'd like me to dig into the release notes, just tell me directly."
+        assert out == "If you'd like me to dig into the release notes, ask me in your next message."
         assert "?" not in out
 
     def test_no_tier_ever_produces_a_yes_no_question(self):
