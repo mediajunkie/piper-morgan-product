@@ -300,3 +300,27 @@ corpus:
     expected: REVIEW
     source: "control twin of the issue 2425 armed row (same text, no stored projects)"
     notes: "stateless, the main call alone does not decide this reliably (CLARIFY 3 or 4 of 6, create_todo the rest, in Lead's screen); recorded as data, no route asserted. What the twin asserts is that the consult does not fire: one route() call, no project read (test_project_consult_2425.py::test_the_control_twin_never_fires_the_consult)"
+
+  # ── pair 11: an issue was just created, "change its title to …" (#2469, 11-28) ──
+  # Arch's condition 3 for the update_issue flip (mail 01M8FWBQ9F): with the
+  # session's RECENT ISSUE line the router names update_issue and carries the
+  # title; the handler takes the issue from the created head through the write
+  # gate (2459), never from the words.
+  - phrase: "change its title to Fix login"
+    pair: created-issue-retitle
+    condition: armed
+    category: EXECUTION
+    expected: action:update_issue
+    source: "issue 2469, Arch's condition 3 (mail 01M8FWBQ9F, 2026-11-27): Stage 0's referent path still serves once update_issue is live"
+    notes: "the title is asserted; the issue is not, because the gate reads the session's created head in code. Unmeasured at deposit; the screen that follows scores it"
+    expected_args: {"title": "Fix login"}
+    fixture:
+      recent_issue_number: 1
+      recent_issue_repo: "pipermorgan/piper-test"
+  - phrase: "change its title to Fix login"
+    pair: created-issue-retitle
+    condition: control
+    category: EXECUTION
+    expected: REVIEW
+    source: "control twin of the issue 2469 armed row (same text, no fixture)"
+    notes: "stateless 'its' has no referent; no route asserted, recorded as data"
