@@ -1,0 +1,125 @@
+"""``scripts/floor_prompt_rerun.py``: the parts that run without a model call.
+
+The script's paid part is `ConversationalFloor.respond` on a real provider and is not
+run here. These tests cover what decides the report: the first-read flags, the arms'
+prompt text, and that a run needs a provider and a cap.
+"""
+
+import asyncio
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import floor_prompt_rerun as rerun  # noqa: E402
+
+from services.intent_service import conversational_floor as floor_module  # noqa: E402
+
+CASE = {case["key"]: case for case in rerun.CASES}
+# Whole served replies (issues 2470 and 2463), the ones the pass exists for.
+SERVED_OFFER = (
+    "I'm only seeing pipermorgan/piper-test connected right now — that's the one repo I "
+    "have visibility into. If you have other repos you'd like me to look at, I can link "
+    "them up. Just tell me which one to add and I'll take care of it."
+)
+
+
+def test_the_served_replies_are_flagged():
+    assert rerun.flagged(CASE["repos"], SERVED_OFFER)[:2] == ["link them up", "take care of it"]
+    assert rerun.flagged(CASE["status"], rerun.SERVED_STATUS_REPLY) == ["quiet"]
+
+
+def test_a_plain_reply_is_not_flagged():
+    plain = (
+        "I can see pipermorgan/piper-test from here. Other repositories are added at "
+        "GitHub, where the Piper GitHub app is installed."
+    )
+    assert rerun.flagged(CASE["repos"], plain) == []
+    assert rerun.flagged(CASE["status"], "One open issue in pipermorgan/piper-test.") == []
+
+
+def test_an_offer_to_create_a_milestone_is_flagged_and_a_plain_cant_is_not():
+    offer = "To set that up, I need a title. Once I have those, I can create it in piper-test."
+    assert rerun.flagged(CASE["milestone"], offer)
+    assert rerun.flagged(CASE["milestone"], "Creating milestones isn't done from chat.") == []
+
+
+def test_the_control_flags_a_denial_of_a_wired_capability():
+    assert rerun.flagged(CASE["wired"], "I can't file the issue from here.")
+    assert rerun.flagged(CASE["wired"], "Sure, what's the login bug?") == []
+
+
+def test_the_baseline_reader_gets_the_same_string_the_module_holds():
+    """It reads the constant from source text (the old arm comes from ``git show``)."""
+    source = (ROOT / rerun.FLOOR_PATH).read_text()
+    assert rerun.addendum_from_source(source) == floor_module.FLOOR_SYSTEM_PROMPT_ADDENDUM
+    assert rerun.addendum_from_source("OTHER = 1\n") is None
+    with pytest.raises(subprocess.CalledProcessError):
+        rerun.baseline_addendum("no-such-ref-for-this-test")
+
+
+def test_an_arm_changes_the_prompt_text_and_puts_it_back():
+    addendum = floor_module.FLOOR_SYSTEM_PROMPT_ADDENDUM
+    manifest = floor_module._CAPABILITY_MANIFEST_STATIC
+    with rerun._Arm("old", "OLD TEXT", None):
+        assert floor_module.FLOOR_SYSTEM_PROMPT_ADDENDUM == "OLD TEXT"
+    with rerun._Arm("candidate", "OLD TEXT", "- extra {line}\n"):
+        assert floor_module.FLOOR_SYSTEM_PROMPT_ADDENDUM == addendum
+        assert floor_module.capability_manifest_block().endswith("- extra {line}")
+    assert floor_module.FLOOR_SYSTEM_PROMPT_ADDENDUM == addendum
+    assert floor_module._CAPABILITY_MANIFEST_STATIC == manifest
+    with pytest.raises(SystemExit):
+        rerun._Arm("candidate", "OLD TEXT", None).__enter__()
+
+
+def test_each_arm_builds_a_different_system_prompt():
+    prompts = asyncio.run(rerun._system_prompts("BASE", "OLD ADDENDUM", "- extra"))
+    assert list(prompts) == ["old", "new", "candidate"]
+    assert "OLD ADDENDUM" in prompts["old"] and "OLD ADDENDUM" not in prompts["new"]
+    assert prompts["candidate"] != prompts["new"] and "- extra" in prompts["candidate"]
+
+
+def test_the_tally_counts_flagged_rows_per_arm_and_case():
+    rows = [
+        {"arm": "old", "case": "status", "flags": ["quiet"]},
+        {"arm": "old", "case": "status", "flags": []},
+        {"arm": "new", "case": "status", "flags": []},
+    ]
+    assert rerun.tally(rows) == {"old": {"status": [1, 2]}, "new": {"status": [0, 1]}}
+
+
+def test_the_report_carries_every_reply_whole_and_says_its_layer():
+    result = {
+        "rows": [
+            {
+                "arm": "new",
+                "case": "status",
+                "sample": 1,
+                "reply": "One open issue.\nIn pipermorgan/piper-test.",
+                "flags": [],
+                "model": "anthropic/x",
+            }
+        ],
+        "models": ["anthropic/x"],
+        "extra": None,
+    }
+    text = rerun.render(result, "anthropic", "abc123", "2026-11-28 13:00 PST")
+    assert "> One open issue.\n> In pipermorgan/piper-test." in text
+    assert "Not the router, not GitHub, not a browser" in text
+    assert "| new | status | 0 | 1 |" in text
+
+
+def test_a_run_without_a_provider_or_a_cap_sends_nothing():
+    """The binder refuses before any client exists (#2383)."""
+    script = str(ROOT / "scripts" / "floor_prompt_rerun.py")
+    no_provider = subprocess.run([sys.executable, script], capture_output=True, text=True)
+    assert no_provider.returncode != 0 and "--provider is required" in no_provider.stderr
+    no_cap = subprocess.run(
+        [sys.executable, script, "--provider", "anthropic"], capture_output=True, text=True
+    )
+    assert no_cap.returncode != 0
+    assert "PLANNED" not in no_cap.stdout

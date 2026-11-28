@@ -23,6 +23,7 @@ import dev_key_binding as binder  # noqa: E402
 
 BINDER_USERS = (
     "ethics_gate_run_2364.py",
+    "floor_prompt_rerun.py",
     "inversion_phase0_baseline.py",
     "inversion_phase1_shadow_score.py",
     "inversion_phase2_gate.py",
