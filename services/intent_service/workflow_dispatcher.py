@@ -507,6 +507,11 @@ FLIP_WRITE_ALLOWLIST: frozenset[str] = frozenset(
         "add_project",
         "link_repo",
         "unlink_repo",
+        # Issue 2469 (Arch's GO, mail 01M8J5WVGG, 2026-11-28): the eleventh named
+        # write. The 10-14 standing condition (no write that depends on Stage 0's
+        # referent) is superseded by 2459's gate, which decides the number at every
+        # issue write; evidence in the entry's own comment in workflow_entries.py.
+        "update_issue",
     }
 )
 

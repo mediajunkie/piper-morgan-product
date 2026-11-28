@@ -629,6 +629,10 @@ CURRENT_LIVE_CATEGORIES: frozenset = frozenset(
         # token, never QUERY; xian's by-name word 20:21): allowlisted WRITE
         # with no flip_group, so the turn got no-match. Mirror commit lands
         # BEFORE the token is set on piper-morgan, after the v0.9.0.0 checks.
+        # + UPDATE_ISSUE (2026-11-28, Lead; Arch's GO for issue 2469, mail
+        # 01M8J5WVGG, one op token, never QUERY): the title phrasings reached an
+        # unwired action because the op was not live. Mirror commit lands BEFORE
+        # xian sets the token on piper-morgan, as for ADD_PROJECT.
         "ADD_PROJECT",
         "COMPLETE_TODO",
         "CREATE_REMINDER",
@@ -644,6 +648,7 @@ CURRENT_LIVE_CATEGORIES: frozenset = frozenset(
         "READ_SYNTHESIS",
         "READ_TEMPORAL",
         "SET_DEFAULT_REPO",
+        "UPDATE_ISSUE",
     }
 )
 
