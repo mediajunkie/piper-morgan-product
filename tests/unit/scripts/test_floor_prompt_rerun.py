@@ -30,7 +30,7 @@ SERVED_OFFER = (
 
 def test_the_served_replies_are_flagged():
     assert rerun.flagged(CASE["repos"], SERVED_OFFER)[:2] == ["link them up", "take care of it"]
-    assert rerun.flagged(CASE["status"], rerun.SERVED_STATUS_REPLY) == ["quiet"]
+    assert rerun.flagged(CASE["status"], rerun.SERVED_STATUS_REPLY) == ["quiet", "the only thing"]
 
 
 def test_a_plain_reply_is_not_flagged():

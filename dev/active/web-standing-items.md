@@ -228,3 +228,7 @@ Press Test All on seat-tester-1 and seat-github-1 after the fix is served; quote
 ### OWED[key: web-docs-served-reread; to: Lead, CXO; by: trigger: Lead's mail that 2443 and 2444 are on beta]
 **Filed**: 2026-11-28
 Re-run the three document reads on seat-tester-1 (docx, long PDF on both reply paths, Remove dialog, delete then ask); quote whole; test files need regenerating (invented text, upload via the Documents page, files under the worktree).
+
+### OWED[key: web-floor2-served-read; to: Lead, CXO; by: trigger: Lead's mail that the floor pass 2 head is on beta]
+**Filed**: 2026-11-28
+Served reads for 2470, 2463 and 2479 after promotion of main 4a5d9e4ea5. (a) Status turn on seat-github-1 (one repo, piper-test): quote whole, look for "full picture", "everything", "track". (b) Repos turn ("link up my other repositories" style, wording from CXO's 2470 row): quote whole, look for an invented check or a promise after "add at GitHub". (c) 2479: the general setup checklist (`set up my account`-style turn) lists no Slack on beta and no PIPER.md edit. Say planned turns first; quote whole; no retries of wordings.
