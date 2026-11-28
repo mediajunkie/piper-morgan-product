@@ -48,4 +48,4 @@ Paths 2 of 2 (A 13:44, B 14:44). 2261 served (invite hold 1 of 3). Cutover: 0 cl
 - key: 1715-review. Filed: 2026-10-31. Issue 1715 closed (CIO 11-06). Walk it on xian's talk list only if he wants it.
 
 ## Coming, not yet asked (11-28)
-- update_issue flip (2469): when Arch says go, the live token is the bare op `UPDATE_ISSUE` in `PIPER_INVERSION_LIVE_CATEGORIES`, a Fly secret, so xian's hand through Exec, mirror commit first as for ADD_PROJECT (Lead 01M8J1MG6M). Arch is ruling on the failing row ("rename N to X" on Haiku). Don't put it on the rollup until Arch says go and Lead asks.
+- update_issue flip (2469): when Arch says go, the live token is the bare op `UPDATE_ISSUE` in `PIPER_INVERSION_LIVE_CATEGORIES`, a Fly secret, so xian's hand through Exec, mirror commit first as for ADD_PROJECT (Lead 01M8J1MG6M). Arch (01M8J237E6): "rename N to X" on Haiku is a named survivor; CXO (01M8J21XVK) keeps it an open row on 2469 until its served reply is quoted. Order: two live-path pins land, branch suite clears, lands on main, Arch reads the head and says GO; then the Fly secret is xian's hand. Don't put it on the rollup until Lead asks.
