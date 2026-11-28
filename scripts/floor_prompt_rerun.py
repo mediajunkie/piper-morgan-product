@@ -33,6 +33,8 @@ Usage (say which account pays; one provider per run):
 
 The key comes from the shared binder (``scripts/dev_key_binding.py``); it never reads the
 OS keychain.
+
+Concept: issues 2470 and 2463; docs/internal/operations/canonical-ops-recipes.md (recipe 9).
 """
 
 from __future__ import annotations
