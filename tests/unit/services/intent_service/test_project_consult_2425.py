@@ -551,7 +551,7 @@ def test_corpus_dry_run_makes_no_call_and_prints_the_plan(monkeypatch, capsys):
     rc = mod.main(["--corpus", "--projects", "Launch", "--samples", "1", "--dry-run"])
     out = capsys.readouterr().out.splitlines()
     total = len(mod.load_corpus(mod.CORPUS_FIXTURE))
-    assert rc == 0 and total == 630
+    assert rc == 0 and total == 633
     assert out == [
         f"rows: {total}",
         f"planned main calls: {total}",
@@ -799,7 +799,8 @@ def test_existing_rows_are_routed_and_scored_exactly_as_before(monkeypatch, op_c
     to armed_matches (no expected_args on them)."""
     gate = _gate()
     rows = [r for r in gate.load_armed_corpus() if not r.get("_stored_projects")]
-    assert len(rows) == 19  # 9 earlier pairs (7 offer, 2 referent-only, 2459) × 2, + the 2425 twin
+    # 10 other pairs (7 offer, 2 referent-only for 2459, 1 created-issue for 2469) × 2, + the 2425 twin
+    assert len(rows) == 21
     for consult in (False, True):
         answers = [_todo({}, operation="delete_todo") for _ in rows]
         router = _gate_route(monkeypatch, answers)
@@ -836,9 +837,9 @@ def test_existing_pair_lines_in_the_report_are_unchanged(op_categories):
 
     old_lines = pair_lines(old)
     new_lines = pair_lines(every)
-    assert len(old_lines) == 9 and len(new_lines) == 10
-    assert new_lines[:9] == old_lines
-    assert new_lines[9].startswith(f"| {_PAIR} |") and "project=None" in new_lines[9]
+    assert len(old_lines) == 10 and len(new_lines) == 11
+    assert new_lines[:10] == old_lines
+    assert new_lines[10].startswith(f"| {_PAIR} |") and "project=None" in new_lines[10]
 
 
 @pytest.mark.parametrize("consult", [False, True], ids=["as_run_routes_controls", "flag_on"])

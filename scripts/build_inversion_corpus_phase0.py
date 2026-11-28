@@ -4586,7 +4586,7 @@ HAND_ROWS = [
         "category": "EXECUTION",
         "expected": "action:update_issue",
         "expected_args": {"title": "Fix login"},
-        "source": "issue 2469: Web's served read on beta 305499bbfb (2026-11-27, mail 01M8FSKDZN); the router read all three title phrasings as update_issue with the title, 6 of 6 (Lead's control, 2026-11-27)",
+        "source": "phase3-args/update_issue title — issue 2469: Web's served read on beta 305499bbfb (2026-11-27, mail 01M8FSKDZN); the router read all three title phrasings as update_issue with the title, 6 of 6 (Lead's control, 2026-11-27)",
         "notes": (
             "args row (rule 7): a title phrasing with a bare number. The route and the title "
             "are asserted; the number is not, because the write gate decides it (2459) and a "
@@ -4598,7 +4598,7 @@ HAND_ROWS = [
         "category": "EXECUTION",
         "expected": "action:update_issue",
         "expected_args": {"title": "Fix login"},
-        "source": "issue 2469: Web's served read on beta 305499bbfb (2026-11-27, mail 01M8FSKDZN); the router read all three title phrasings as update_issue with the title, 6 of 6 (Lead's control, 2026-11-27)",
+        "source": "phase3-args/update_issue title — issue 2469: Web's served read on beta 305499bbfb (2026-11-27, mail 01M8FSKDZN); the router read all three title phrasings as update_issue with the title, 6 of 6 (Lead's control, 2026-11-27)",
         "notes": (
             "args row (rule 7): a title phrasing with a bare number. The route and the title "
             "are asserted; the number is not, because the write gate decides it (2459) and a "
@@ -4610,7 +4610,7 @@ HAND_ROWS = [
         "category": "EXECUTION",
         "expected": "action:update_issue",
         "expected_args": {"title": "Fix login"},
-        "source": "issue 2469: Web's served read on beta 305499bbfb (2026-11-27, mail 01M8FSKDZN); the router read all three title phrasings as update_issue with the title, 6 of 6 (Lead's control, 2026-11-27)",
+        "source": "phase3-args/update_issue title — issue 2469: Web's served read on beta 305499bbfb (2026-11-27, mail 01M8FSKDZN); the router read all three title phrasings as update_issue with the title, 6 of 6 (Lead's control, 2026-11-27)",
         "notes": (
             "args row (rule 7): a title phrasing with a bare number. The route and the title "
             "are asserted; the number is not, because the write gate decides it (2459) and a "
