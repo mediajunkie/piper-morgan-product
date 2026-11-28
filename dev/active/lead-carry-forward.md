@@ -1,16 +1,16 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
-## AFTERNOON 2026-11-28 13:40 (read this first; it supersedes the blocks below)
-- **Beta serves `fc476fe6d6`.** The floor prompt pass is on main (`5358e9d99e`) and waits to be promoted: usual checks in one command, dispatch in the next, inbox re-read first.
-- **2475, 2443, 2444 are closed.** Invite hold not lifted (2342 two rows, 2282 two rows; xian's Step G sitting).
-- **Three branches of mine are open for review, none on main:**
-  - `lead/2282-alias-callback-count` (`../lead-2460b`, head `4cada417b4`): Arch said yes with four conditions, all built; PPM's word on whether row 4 wants it is open (01M8J0563Y). Needs its full suite before landing. Once served, read `services.alias_callback_redirects` on `/health` before each promotion and log it with the sha.
-  - `lead/2469-update-issue-args` (`../lead-2424`, head `e7db3dce04`): the update_issue flip's conditions 1, 2, 7 and the corpus rows. Waits on Arch's ruling on the failing screen row ("rename 7 to Fix login" goes to `update_document` 6 of 6 on Haiku) and two more questions (01M8J1MG6M). After that: allowlist and entry key, the mirror commit, xian's hand on the `UPDATE_ISSUE` token through Exec, then the deletion under the gate. Design notes are on the standing-items row.
-  - `lead/floor-pass` is merged; the remote branch can go.
-- **Second floor pass** waits on CXO's words; **2476** waits on Web's served turns (asked by PPM); **2477** unplaced work beyond a served read. All on standing items.
-- **Next build after these: issue 2474 owner-first sign-up** (not started; specified on standing items).
-- Paid today: $3.10.
-- Habit from today: a first reading at 5 samples misled me (OpenAI "denies filing an issue" looked caused by the pass; at 15 it was there before). Do not report a cause from 5 samples.
+## AFTERNOON 2026-11-28 14:08 (read this first; it supersedes the blocks below)
+- **Beta serves `fc476fe6d6`.** On main and waiting to be promoted: the first floor pass (`5358e9d99e`) and the setup checklist fix for issue 2479 (`fa74280faf`). Promote when main's Tests are green on the head and beta is quiet: checks in one command, inbox re-read, dispatch in the next. After it, Web reads 2479 and CXO judges the first pass served.
+- **Open branches of mine:**
+  - `lead/floor-pass-2` (`../lead-2261`): the second floor pass. Waits on CXO's verdict (01M8J32X5K) and its full suite.
+  - `lead/2469-update-issue-args` (`../lead-2424`, head `4b8e7e7a5c`, last commit not pushed): the update_issue flip's conditions 1, 2, 7. Next: full suite, land, send Arch the landed head. The rest of the order is on the standing-items row.
+- **Waiting on others:** Arch on the shape of 2478's fix (01M8J32X5K); xian's Step G sitting for the invite rows (2342, 2282); xian through Exec for 2471, 2472, 2473.
+- **Deferred with a named trigger:** issue 2474 owner-first sign-up, to a fresh context (reason on its standing row).
+- **Closed or settled today:** 2475, 2443, 2444 closed. 2476 and 2477 do not reach the floor (router reads); 2282's count withdrawn.
+- One full suite at a time, and no push of mine while one runs.
+- Paid today: $5.05.
+- Habits from today: do not report a cause from 5 samples; the rerun script's flags are a first read, count by hand before mailing; my own code comments keep tripping my source pins, so reword the comment, not the pin.
 
 ## MORNING 2026-11-28 09:47 (read this first; it supersedes the DAY-END block below)
 - **Beta serves `fc476fe6d6`** (two promotions today, each first dispatch). Main CI 12 of 12.
