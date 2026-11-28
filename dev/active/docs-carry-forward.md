@@ -2,7 +2,12 @@
 
 **Updated**: 2026-11-27 22:12. Older state lives in the session logs (`dev/2026/{10,11}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (11-28 START)
+## NOW (11-28 13:12)
+- **Done 11-28:** 11-27 omnibus verified and pushed. Activity-log CSV backfilled (326 rows, 10-31 to 11-27); create-omnibus Step 10.5 now says a subagent-drafted omnibus does not waive it, and new Step 10.6 reads the newest CSV date. Mark One Eyeball published (website commit bee2835), done-note to Exec cc Comms.
+- **Owed by xian by hand:** Mark One Eyeball crossposts, Medium (canonical `https://pipermorgan.ai/blog/mark-one-eyeball/`) and LinkedIn. On the URLs: update-calendar sets mediumURL, linkedinURL, liPubDate, `distributed`, canonicalSite `distributed`; archive `drafts/test-the-page-you-draw.md` to `drafts/published/` and fix draftPath; validator; push; done-note to Exec. Step 1f resurfaces it each fire.
+- **Owed 11-29 04:12:** the 11-28 omnibus, then CSV rows (Step 10.5) and confirm with Step 10.6, then Step 1d. Rest unchanged below.
+
+## (earlier) NOW (11-28 START)
 - **11-28 START done:** 11-27 omnibus landed and verified (812 non-merge, 1402 total). Step 1d: 11 of 11 role logs carry the marker, 3 prog logs do not (no mailbox). CI 12 of 12 green, mail 0 unacked.
 - **Owed 11-29 04:12:** the 11-28 omnibus (Sonnet subagent, 11-21 shape, verify after hand-back) and Step 1d. Monday 11-30 audit: stale-content and methodology scans, glossary re-verify. Everything else below is unchanged: 2474 guide edits, publishes on Comms PUBLISH-READY, held list.
 
