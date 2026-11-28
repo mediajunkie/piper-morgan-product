@@ -458,6 +458,14 @@ builds it and prints which were declined. It needs `--provider` and `--max-usd`,
 through `scripts/dev_key_binding.py`, and prints PLANNED and COST lines. The pass rule for a run is
 Arch's, on the issue, set before the run.
 
+**A floor prompt change, judged on replies: `scripts/floor_prompt_rerun.py` (issues 2470 and 2463,
+Lead, 2026-11-28).** It sends a small fixed set of turns through `ConversationalFloor.respond` on
+one provider, with the floor prompt at a baseline ref (`old`) and on the tree (`new`), and writes
+every reply whole for CXO and Arch to judge. `--manifest-extra FILE` adds a `candidate` arm with a
+proposed sentence that is not in the tree, and `--dry-run` prints the prompt sizes and the cost
+ceiling without a call. Same binder, cap and PLANNED and COST lines. Its layer is the floor on a
+hand-built context: not the router, not GitHub, not a browser. Its flags are a first read only.
+
 **The self-host guide's keyed steps: `scripts/guide_keyed_steps_run.py` (#2404, Lead, 2026-11-18).**
 The same scratch-database shape, for guide steps 6 to 9 and "Check it works". It prints the guide's
 expected line, the line seen and the layer for each step. `--stub` seeds a made-up key and spends
