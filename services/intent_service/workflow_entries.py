@@ -3181,6 +3181,19 @@ def register_default_workflows() -> None:
         requires_context=["intent", "intent_service"],
         action_triggered=True,
         write_ask=_words.update_issue_write_ask,  # #2304
+        # Issue 2469 (Arch's GO, mail 01M8J5WVGG): live through the router as the op
+        # token UPDATE_ISSUE (its category is QUERY, which is never the token).
+        # The allowlist's three conditions, re-run for this entry on 2026-11-28:
+        #   1. CONFIRMED REGISTERED: this entry, under update_issue and its aliases.
+        #   2. READING THE HANDLER'S own reads: _handle_update_issue and the write
+        #      ask share resolve_update_issue_values; the number is decided by
+        #      gate_issue_write (2459), never by the router's args; a router-filled
+        #      value is written only from the bound values of a confirmed "yes".
+        #   3. consent: the entry's write_ask is asked before dispatch, so
+        #      consent_gate.evaluate_consent's check and the rail's own ask both
+        #      stand in front of the write.
+        # Pins: test_update_issue_router_args_2469.py, test_update_issue_live_path_2469.py.
+        flip_write_allowlist_key="update_issue",
     )
     # #1412: create_issue onto the rail (same mode-4 gap as #1411; the live primary
     # write path). _handle_create_issue takes (intent, workflow_id, session_id, user_id),

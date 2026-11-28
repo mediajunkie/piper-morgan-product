@@ -37,7 +37,7 @@ Governing law: **ADR-080** (10-06): the LLM decides meaning; code decides permis
 1. **Live inversion router**, first, on UNARMED turns only: one constrained, stateless LLM call
    (`inversion_live.consult_inversion_live`). It dispatches only an operation named live by
    `PIPER_INVERSION_LIVE_CATEGORIES` (set **via fly secrets**, invisible to config files) that is READ
-   or in `FLIP_WRITE_ALLOWLIST` (10 writes as of 10-14). Everything else falls through unchanged.
+   or in `FLIP_WRITE_ALLOWLIST` (11 writes as of 11-28: `update_issue` joined under issue 2469; 10 as of 10-14). Everything else falls through unchanged.
 2. **Stage 0** referent resolution (B3, session-scoped ledger), then the deterministic
    **pre-classifier** (literal ceiling **90** in 35 lists on 10-14: 29 a ruled permanent floor, 61
    router-quality work after MVP), then the **legacy LLM classifier**.
