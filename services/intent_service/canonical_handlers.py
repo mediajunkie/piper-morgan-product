@@ -95,6 +95,23 @@ def setup_checklist_connector_lines() -> List[str]:
     return lines
 
 
+#: Punctuation that may sit at either edge of a word in a sentence. A hyphen, a slash
+#: and an inner dot are NOT here: they join the parts of a longer name.
+_WORD_EDGE_PUNCTUATION = "?!.,;:'\"()[]"
+
+
+def _names_setup_target(text: str, noun: str) -> bool:
+    """Issue 2478 (Arch 01M8J5Z9V0): a setup noun counts only when it stands alone.
+
+    The detector matched a plain substring, so "piper" inside "piper-test" sent
+    "set up a milestone … in piper-test" to the getting-started checklist, as would any
+    repository, project or file whose name holds "piper" or "system". A noun now has to
+    be a word of its own, not part of a longer name (``piper-test``, ``owner/piper``,
+    ``subsystem``, ``piper.md``). This only shrinks what the code catches. Plain word
+    comparison, no pattern: the binder ratchet (#1943) stays where it is."""
+    return any(word.strip(_WORD_EDGE_PUNCTUATION) == noun for word in text.split())
+
+
 def nothing_connected_line() -> str:
     """The integrations guidance's empty state: what can be connected, and where."""
     return (
@@ -2393,7 +2410,7 @@ class CanonicalHandlers:
 
         for verbs, nouns, topic in setup_patterns:
             has_verb = any(verb in raw_input for verb in verbs)
-            has_noun = any(noun in raw_input for noun in nouns)
+            has_noun = any(_names_setup_target(raw_input, noun) for noun in nouns)
             if has_verb and has_noun:
                 return topic
 
