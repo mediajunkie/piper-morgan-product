@@ -1,5 +1,17 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
+## AFTERNOON 2026-11-28 13:40 (read this first; it supersedes the blocks below)
+- **Beta serves `fc476fe6d6`.** The floor prompt pass is on main (`5358e9d99e`) and waits to be promoted: usual checks in one command, dispatch in the next, inbox re-read first.
+- **2475, 2443, 2444 are closed.** Invite hold not lifted (2342 two rows, 2282 two rows; xian's Step G sitting).
+- **Three branches of mine are open for review, none on main:**
+  - `lead/2282-alias-callback-count` (`../lead-2460b`, head `4cada417b4`): Arch said yes with four conditions, all built; PPM's word on whether row 4 wants it is open (01M8J0563Y). Needs its full suite before landing. Once served, read `services.alias_callback_redirects` on `/health` before each promotion and log it with the sha.
+  - `lead/2469-update-issue-args` (`../lead-2424`, head `e7db3dce04`): the update_issue flip's conditions 1, 2, 7 and the corpus rows. Waits on Arch's ruling on the failing screen row ("rename 7 to Fix login" goes to `update_document` 6 of 6 on Haiku) and two more questions (01M8J1MG6M). After that: allowlist and entry key, the mirror commit, xian's hand on the `UPDATE_ISSUE` token through Exec, then the deletion under the gate. Design notes are on the standing-items row.
+  - `lead/floor-pass` is merged; the remote branch can go.
+- **Second floor pass** waits on CXO's words; **2476** waits on Web's served turns (asked by PPM); **2477** unplaced work beyond a served read. All on standing items.
+- **Next build after these: issue 2474 owner-first sign-up** (not started; specified on standing items).
+- Paid today: $3.10.
+- Habit from today: a first reading at 5 samples misled me (OpenAI "denies filing an issue" looked caused by the pass; at 15 it was there before). Do not report a cause from 5 samples.
+
 ## MORNING 2026-11-28 09:47 (read this first; it supersedes the DAY-END block below)
 - **Beta serves `fc476fe6d6`** (two promotions today, each first dispatch). Main CI 12 of 12.
 - **2443 and 2444 are CLOSED** (PPM, after Web's six rows and CXO's pass). **2475: served and passed on both seats and on xian's own account** (Exec's relay 01M8HKVQ0A: "this time Test All worked"); two boxes left for PPM to tick, then close. Nothing owed from me on any of the three.
