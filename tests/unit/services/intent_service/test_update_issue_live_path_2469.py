@@ -13,8 +13,8 @@ picks the right action and leaves out what the write needs:
 live path, not only through the handler. So each test goes through the real
 ``consult_inversion_live`` with ``UPDATE_ISSUE`` in the live set and the router stubbed
 to the decision the screen recorded, then the entry's real write ask, then the real
-handler. The flip itself is not on main: the fixture adds the allowlist name and the
-entry key for the test, the two things the flip commit will add.
+handler. The allowlist name and the entry's key are on main (the flip commit); the
+token is set only by the fixture, as it is set only by xian's hand on the host.
 
 Layer: the consult, the write ask and the handler. Not the router's model (stubbed to
 the screened decision), not GitHub (the write seam is a mock that must not be awaited).
@@ -48,17 +48,11 @@ NO_REFERENT_ASK = "change its title to Fix login"
 
 @pytest.fixture
 def update_issue_live(monkeypatch):
-    """The flip, for this test only: the allowlist name, the entry's key, the token."""
+    """The live set for this test: the UPDATE_ISSUE token (the allowlist name and the
+    entry's key are on main since the flip commit)."""
     register_default_workflows()
-    entry = get_action_workflows()["update_issue"]
-    monkeypatch.setattr(
-        workflow_dispatcher,
-        "FLIP_WRITE_ALLOWLIST",
-        workflow_dispatcher.FLIP_WRITE_ALLOWLIST | {"update_issue"},
-    )
-    monkeypatch.setattr(entry, "flip_write_allowlist_key", "update_issue")
     monkeypatch.setenv(inversion_live.LIVE_CATEGORIES_ENV, "UPDATE_ISSUE")
-    return entry
+    return get_action_workflows()["update_issue"]
 
 
 def _router_says(monkeypatch, args):
@@ -110,11 +104,12 @@ async def _live_turn(monkeypatch, entry, message, args, sid):
 
 
 @pytest.mark.asyncio
-async def test_the_fixture_is_what_makes_the_turn_live(monkeypatch):
-    """Without the flip the same decision does not route: the pins below would be
-    measuring nothing if it did."""
+async def test_the_token_is_what_makes_the_turn_live(monkeypatch):
+    """Without UPDATE_ISSUE in the live set the same decision does not route: the code
+    being on main changes nothing until the token is set. (QUERY, the op's category,
+    is not the token and is not set here either.)"""
     register_default_workflows()
-    monkeypatch.setenv(inversion_live.LIVE_CATEGORIES_ENV, "UPDATE_ISSUE")
+    monkeypatch.delenv(inversion_live.LIVE_CATEGORIES_ENV, raising=False)
     _router_says(monkeypatch, {"issue_number": "108"})
     out = await inversion_live.consult_inversion_live(
         STATUS_ASK,
@@ -123,6 +118,21 @@ async def test_the_fixture_is_what_makes_the_turn_live(monkeypatch):
         intent_service=SimpleNamespace(intent_classifier=None),
     )
     assert out is None
+
+
+def test_the_entry_declares_its_own_key_and_the_gate_mirrors_the_token():
+    import sys
+    from pathlib import Path
+
+    register_default_workflows()
+    entry = get_action_workflows()["update_issue"]
+    assert entry.flip_write_allowlist_key == "update_issue"
+    assert "update_issue" in workflow_dispatcher.FLIP_WRITE_ALLOWLIST
+    assert workflow_dispatcher.flip_write_allowed(entry)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
+    import inversion_phase3_deletion_gate as gate
+
+    assert "UPDATE_ISSUE" in gate.CURRENT_LIVE_CATEGORIES
 
 
 @pytest.mark.asyncio

@@ -306,7 +306,13 @@ class TestAllowlistConstant:
         delete_todo (the manage_repos split's DESTRUCTIVE third). All three
         conditions RE-RUN, plus Arch's one DESTRUCTIVE build-time condition
         (confirm-prompt provenance); evidence in the entry's own comment in
-        workflow_entries.py and workflow_dispatcher.py."""
+        workflow_entries.py and workflow_dispatcher.py.
+
+        Issue 2469 (2026-11-28, Arch's GO, mail 01M8J5WVGG) added ``update_issue``,
+        the eleventh named write: its number is decided by 2459's gate at the write,
+        and a router-filled value reaches the write only through a confirm that shows
+        it. Coverage: test_update_issue_router_args_2469.py and
+        test_update_issue_live_path_2469.py."""
         assert FLIP_WRITE_ALLOWLIST == frozenset(
             {
                 "create_todo",
@@ -319,6 +325,7 @@ class TestAllowlistConstant:
                 "add_project",
                 "link_repo",
                 "unlink_repo",
+                "update_issue",
             }
         )
 
@@ -444,9 +451,14 @@ class TestConstructorGuard:
             "link_repository_to_project",  # #2271 (Arch 11-06 11:26): same entry
             "link_repo_to_project",  # #2271 (Arch 11-06 15:59): same entry
             "unlink_repo",
+            # Issue 2469 (Arch's GO 01M8J5WVGG): update_issue's entry and its aliases.
+            "update_issue",
+            "update_github_issue",
+            "update_ticket",
+            "modify_issue",
         }, (
-            "the create_todo, create_reminder, delete_todo, complete_todo and "
-            "link_repo alias families each share ONE entry object, and "
+            "the create_todo, create_reminder, delete_todo, complete_todo, "
+            "link_repo and update_issue alias families each share ONE entry object, and "
             "set_default_repo / archive_project / restore_project / "
             "add_project / unlink_repo are each a single "
             "alias-free key; anything else here is an eleventh allowlisted "
@@ -458,6 +470,8 @@ class TestConstructorGuard:
         assert wf["link_repository_to_project"] is wf["link_repo"], "#2271: same entry"
         assert wf["link_repo_to_project"] is wf["link_repo"], "#2271 (15:59): same entry"
         assert wf["hide_project"] is wf["archive_project"], "#2271: same entry"
+        for alias in ("update_github_issue", "update_ticket", "modify_issue"):
+            assert wf[alias] is wf["update_issue"], f"2469: {alias} is update_issue's entry"
         create_todo_ids = {id(wf[k]) for k in ("create_todo", "add_todo", "new_todo")}
         create_reminder_ids = {
             id(wf[k]) for k in ("create_reminder", "set_reminder", "add_reminder")
