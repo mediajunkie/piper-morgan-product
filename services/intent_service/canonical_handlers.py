@@ -14,6 +14,7 @@ Issue #963: Removed dead handlers for IDENTITY, DISCOVERY, TRUST, MEMORY
 """
 
 import logging
+import re
 import string
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
@@ -93,6 +94,17 @@ def setup_checklist_connector_lines() -> List[str]:
         purpose = _SETUP_CHECKLIST_PURPOSE.get(key)
         lines.append(f"{name} {purpose}" if purpose else name)
     return lines
+
+
+def _names_setup_target(text: str, noun: str) -> bool:
+    """Issue 2478 (Arch 01M8J5Z9V0): a setup noun counts only when it stands alone.
+
+    The detector matched a plain substring, so "piper" inside "piper-test" sent
+    "set up a milestone … in piper-test" to the getting-started checklist, as would any
+    repository, project or file whose name holds "piper" or "system". A noun now has to
+    be a word of its own, not part of a longer name (``piper-test``, ``owner/piper``,
+    ``subsystem``, ``piper.md``). This only shrinks what the code catches."""
+    return bool(re.search(rf"(?<![\w/.-]){re.escape(noun)}(?![\w/-]|\.\w)", text))
 
 
 def nothing_connected_line() -> str:
@@ -2393,7 +2405,7 @@ class CanonicalHandlers:
 
         for verbs, nouns, topic in setup_patterns:
             has_verb = any(verb in raw_input for verb in verbs)
-            has_noun = any(noun in raw_input for noun in nouns)
+            has_noun = any(_names_setup_target(raw_input, noun) for noun in nouns)
             if has_verb and has_noun:
                 return topic
 
