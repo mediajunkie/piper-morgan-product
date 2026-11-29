@@ -53,7 +53,7 @@ Type your provider key only at the prompt in step 5, never into a message to us.
    ```bash
    PIPER_OWNER_FIRST_SIGNUP=1
    ```
-   The value must be exactly `1`. Any other value leaves owner setup off, and Piper says so when it starts. Owner setup works only for the path in this guide, Python on your computer with Docker for the three services. It does not work with Piper itself running inside a container, and Piper refuses to start with the line set if it is listening beyond your own computer. Then start Piper:
+   The value must be exactly `1`. Any other value leaves owner setup off, and Piper says so when it starts. Owner setup works only for the path in this guide, Python on your computer with Docker for the three services. If Piper runs inside a container, it takes that for a hosted deployment, refuses to start with the line set and prints a line saying so. That is deliberate: remove the line and use the invite-code script in step 8. Piper also refuses to start with the line set if it is listening beyond your own computer. Create your account right after you start Piper: until you do, anyone using this computer could create it first. Then start Piper:
    ```bash
    python main.py
    ```
