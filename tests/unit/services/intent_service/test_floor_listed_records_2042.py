@@ -252,10 +252,8 @@ class TestSeam:
         assert [e for e in events if e.get("event") == "floor_record_references"] == []
         # #2311 (CXO 16:45): the offer is replaced; the lead (a predicate with an
         # object, shape 1) stays as its own sentence.
-        assert resp.message == (
-            "I couldn't pull up that list just now. If you'd like me to check again, "
-            "ask me directly."
-        )
+        # Issue 2476 (2026-11-29): the offer is removed, not restated; the lead stands.
+        assert resp.message == "I couldn't pull up that list just now."
 
 
 class TestLinkedReferences2184:
