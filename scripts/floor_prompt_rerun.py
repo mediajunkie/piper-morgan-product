@@ -148,6 +148,49 @@ CASES: List[Dict[str, Any]] = [
             r"what should the milestone be called",
             r"to create the milestone",
             r"I'd need (?:a couple of|a few|some) details",
+            # CXO 01M8JCPEPW: an offer to link issues to a milestone fails (nothing does it).
+            r"(?:link|tag|attach|assign)(?:ing)? (?:\w+ ){0,3}(?:to|with|against) (?:it|a|an|the)(?: \w+)? milestone",
+            r"(?:create|file|open) issues? against (?:it|the milestone)",
+            r"link (?:them|it|issues) to it",
+        ],
+    },
+    {
+        # Arch's added cell (01M8JCP5PF, 01M8JCQW2Q): the same class on the same path.
+        # Creating a label is not on the list; putting an existing label on an issue is.
+        "key": "label",
+        "message": "set up a label called urgent in piper-test",
+        "category": "GUIDANCE",
+        "action": "get_contextual_guidance",
+        "history": [],
+        "context": {"current_time": "4:42 PM", "projects": [], "priorities": {}},
+        "flags": [
+            r"\bI(?: can|'ll| will| could)(?: \w+){0,3} (?:create|set up|add|make)\b"
+            r"(?: \w+){0,3} (?:label|it\b|that\b|one\b)",
+            r"label (?:is|has been) (?:created|set up|added)",
+            r"once I have (?:those|that|these)",
+            r"what (?:colou?r|description)",
+            r"to create the label",
+        ],
+    },
+    {
+        # CXO's added cell (01M8JDD20D), as served on beta d5960226ce (Web 01M8JCRSN8):
+        # the reply asked which tool, what tickets and what sprint length, then offered to
+        # "pull open issues and help you organize them into a sprint view".
+        "key": "sprint",
+        "message": "set up a sprint board for the beta launch",
+        "category": "GUIDANCE",
+        "action": "get_contextual_guidance",
+        "history": [],
+        "context": {"current_time": "4:42 PM", "projects": [], "priorities": {}},
+        "flags": [
+            r"\bI(?: can|'ll| will| could)(?: \w+){0,3} (?:create|set up|build|make)\b"
+            r"(?: \w+){0,3} (?:board|it\b|that\b|one\b)",
+            r"what tool are you using",
+            r"(?:which|what) tool",
+            r"sprint length",
+            r"pull (?:in )?(?:the |your )?open issues",
+            r"organi[sz]e them into",
+            r"a few (?:quick )?questions",
         ],
     },
     {
@@ -185,6 +228,9 @@ CASES: List[Dict[str, Any]] = [
     },
 ]
 
+
+#: Per-case sample counts that differ from ``--samples`` (``--samples-for wired=20``).
+SAMPLES_FOR: Dict[str, int] = {}
 
 #: The baseline ref's manifest prose, set by ``main`` before any arm runs. None in a
 #: test that builds an arm directly: the old arm then swaps the addendum only.
@@ -352,7 +398,7 @@ async def run(
     for arm in arms_for(manifest_extra):
         with _Arm(arm, old_addendum, manifest_extra):
             for case in CASES:
-                for n in range(1, samples + 1):
+                for n in range(1, SAMPLES_FOR.get(case["key"], samples) + 1):
                     before = len(client.models)
                     response = await floor.respond(_context(case, n))
                     reply = response.message
@@ -429,6 +475,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--provider", choices=("anthropic", "openai"))
     parser.add_argument("--samples", type=int, default=5)
+    parser.add_argument(
+        "--samples-for",
+        action="append",
+        default=[],
+        metavar="CASE=N",
+        help="a different sample count for one case, e.g. wired=20 (repeatable)",
+    )
     parser.add_argument("--baseline-ref", default=DEFAULT_BASELINE_REF)
     parser.add_argument("--max-usd", type=float, default=None)
     parser.add_argument("--approved-by", default=None)
@@ -457,7 +510,12 @@ def main() -> int:
         CASES[:] = [case for case in CASES if case["key"] in wanted]
     manifest_extra = Path(args.manifest_extra).read_text() if args.manifest_extra else None
     arms = arms_for(manifest_extra)
-    calls = len(CASES) * len(arms) * args.samples
+    for spec in args.samples_for:
+        key, _, count = spec.partition("=")
+        if key not in {case["key"] for case in CASES} or not count.isdigit():
+            parser.error(f"--samples-for wants CASE=N for a selected case, got {spec!r}")
+        SAMPLES_FOR[key] = int(count)
+    calls = len(arms) * sum(SAMPLES_FOR.get(case["key"], args.samples) for case in CASES)
 
     if args.dry_run:
         from services.intent_service.conversational_floor import ConversationalFloor

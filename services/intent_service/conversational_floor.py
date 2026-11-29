@@ -664,7 +664,8 @@ perform when the user asks in plain language:
   something no listed operation changes, say plainly that you can't do it from
   chat, and point to where it is done or to a listed operation that helps. Never
   ask for the details of a change that is not on the list, and never offer to
-  make it.
+  make it. Never offer to attach, link or file anything against a record you
+  cannot make.
 """.strip()
 
 
@@ -673,7 +674,9 @@ perform when the user asks in plain language:
 # 01M8J09KTA). The list is the dispatched operations, so it is complete for changes
 # (the floor has no write path) and says nothing about drafting, explaining or
 # answering. Served, the floor asked for a milestone's name and due date "to create"
-# one; nothing on the list creates a milestone.
+# one; nothing on the list creates a milestone. The bullet's last sentence is CXO's
+# tightening (01M8JDD20D): the first rerun's replies said "can't" and then offered to
+# link issues to the milestone once it existed, which no operation does.
 def capability_manifest_block() -> str:
     """Render the wired-capability manifest for the floor's system prompt.
 
