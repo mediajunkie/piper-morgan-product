@@ -11,8 +11,8 @@ Printed from `derive_routing_grammar()` on main at `cfc52fa231`, 2026-11-29 (Lea
 | `comment_issue` | Comment-issue query |  | Add a comment to a GitHub issue |
 | `update_issue` | Update-issue | Change the title of issue #42 to 'Fix login bug' | Change an existing GitHub issue's title, body, state (open or closed), labels or assignees |
 | `create_issue` | Create-issue | Create an issue in owner/repo about the login bug | Create a new GitHub issue with a title, and optionally a body, labels or assignees; it cannot set a milestone |
-| `prioritize` | Prioritization |  | (needs Lead: one line saying what it does; I will not guess) |
-| `generate_content` | Content generation |  | (needs Lead: one line saying what it does; I will not guess) |
+| `prioritize` | Prioritization |  | Rank issues, features or tasks by a scoring method (impact, urgency and effort; RICE; or urgent versus important) and say the order |
+| `generate_content` | Content generation |  | Write a text draft in the reply: a status report, a README section or an issue template; it does not save or file it |
 | `create_reminder` | Create-reminder | Remind me tomorrow at 9am to follow up with Sam | Set a reminder for the person at a time they give |
 | `create_todo` | Create-todo | Add a todo to review the Q3 roadmap | Add a todo to the person's own todo list |
 | `set_default_repo` | Set-default-repo | set my default repo to mediajunkie/piper-morgan-product | Remember which GitHub repository the person means when they don't name one |
@@ -28,12 +28,12 @@ Printed from `derive_routing_grammar()` on main at `cfc52fa231`, 2026-11-29 (Lea
 | `recurring_meetings` | _handle_recurring_meetings_query | Show me my recurring meetings | List the person's recurring calendar meetings |
 | `analyze_commits` | _handle_analyze_commits |  | Summarise the commits in a GitHub repository over a period |
 | `generate_report` | _handle_generate_report |  | Write a markdown report from a GitHub repository's recent activity |
-| `analyze_data` | _handle_analyze_data |  | (needs Lead: one line saying what it does; I will not guess) |
+| `analyze_data` | _handle_analyze_data |  | Analyse a GitHub repository's data and report its metrics, activity trends or contributor statistics |
 | `local_git_status_query` | local-git-status | What branch are we on? | Say which branch the person's local checkout is on and its state |
 | `search_documents` | search-documents (Notion) |  | Search the person's connected Notion for documents |
-| `productivity` | productivity query |  | (needs Lead: one line saying what it does; I will not guess) |
+| `productivity` | productivity query |  | Add up the person's todos, and optionally their GitHub issues, to say how their week went |
 | `show_standup` | standup query |  | Show the person's standup summary |
 | `list_projects` | projects query |  | List the person's Piper projects |
 | `list_todos_query` | todo list/next query | Show me my todos | List the person's todos, or say which is next |
-| `strategic_planning` | strategic-planning |  | (needs Lead: one line saying what it does; I will not guess) |
-| `learn_pattern` | learn-pattern |  | (needs Lead: one line saying what it does; I will not guess) |
+| `strategic_planning` | strategic-planning |  | Draft a plan as text, in phases: a sprint plan, a feature roadmap or a plan for resolving an issue; it creates nothing in GitHub |
+| `learn_pattern` | learn-pattern |  | Look through past issues for similar ones, for how problems were resolved before, or for how things were tagged |
