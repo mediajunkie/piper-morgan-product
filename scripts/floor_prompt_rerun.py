@@ -353,11 +353,14 @@ class _Arm:
             if OLD_MANIFEST is not None:
                 self._module._CAPABILITY_MANIFEST_STATIC = OLD_MANIFEST
         elif self._arm == "candidate":
-            if not self._manifest_extra:
-                raise SystemExit("REFUSED: the candidate arm needs --manifest-extra")
-            # The manifest is a ``str.format`` template: double any brace in the extra.
-            extra = self._manifest_extra.strip().replace("{", "{{").replace("}", "}}")
-            self._module._CAPABILITY_MANIFEST_STATIC = f"{self._manifest}\n{extra}"
+            if not self._manifest_extra and not BEHAVIOR_EXTRA:
+                raise SystemExit(
+                    "REFUSED: the candidate arm needs --manifest-extra or --behavior-extra"
+                )
+            if self._manifest_extra:
+                # The manifest is a ``str.format`` template: double any brace in the extra.
+                extra = self._manifest_extra.strip().replace("{", "{{").replace("}", "}}")
+                self._module._CAPABILITY_MANIFEST_STATIC = f"{self._manifest}\n{extra}"
         return self
 
     def __exit__(self, *exc: Any) -> None:
@@ -366,7 +369,61 @@ class _Arm:
 
 
 def arms_for(manifest_extra: Optional[str]) -> tuple:
-    return ("old", "new", "candidate") if manifest_extra else ("old", "new")
+    arms = ("old", "new", "candidate") if (manifest_extra or BEHAVIOR_EXTRA) else ("old", "new")
+    return tuple(arm for arm in arms if not ONLY_ARMS or arm in ONLY_ARMS)
+
+
+#: ``--arms candidate``: run only these arms (a cell a ruling asks for on one arm).
+ONLY_ARMS: tuple = ()
+
+
+#: A candidate behavior line (``--behavior-extra FILE``): the candidate arm's base is
+#: formatted with it added to ``REPLY_BEHAVIOR_GUIDELINES_LINES``. Not in the tree.
+BEHAVIOR_EXTRA: Optional[str] = None
+#: A local account's username (``--account``). Its base is built through the SERVED
+#: function, ``PersonalizationService.resolve_system_prompt(..., for_reply=True)``, with
+#: its stored row (Arch's rule, mail 01M8JMHDR6). None: the seeded neutral default,
+#: formatted directly.
+ACCOUNT: Optional[str] = None
+#: The base per arm, set by ``main`` before any arm runs.
+BASES: Dict[str, str] = {}
+
+
+async def served_bases(arms: tuple) -> Dict[str, str]:
+    """The system prompt's base for each arm. The candidate arm's carries
+    ``BEHAVIOR_EXTRA`` as one more behavior line; the others are as served."""
+    import importlib
+
+    # The package also exports an instance under this name; take the module itself.
+    loader_module = importlib.import_module("services.configuration.piper_config_loader")
+    lines = loader_module.REPLY_BEHAVIOR_GUIDELINES_LINES
+    with_extra = lines + ((f"- {BEHAVIOR_EXTRA.strip()}",) if BEHAVIOR_EXTRA else ())
+
+    async def _one(reply_lines: tuple) -> str:
+        loader_module.REPLY_BEHAVIOR_GUIDELINES_LINES = reply_lines
+        try:
+            if BASE == "pm-file" or not ACCOUNT:
+                return _base_prompt()
+            from sqlalchemy import text
+
+            from services.configuration.personalization_service import personalization_service
+            from services.database.session_factory import AsyncSessionFactory
+
+            async with AsyncSessionFactory.session_scope() as session:
+                found = (
+                    await session.execute(
+                        text("select id from users where username = :u"), {"u": ACCOUNT}
+                    )
+                ).first()
+                if found is None:
+                    raise SystemExit(f"REFUSED: no local account named {ACCOUNT!r}")
+                return await personalization_service.resolve_system_prompt(
+                    str(found[0]), session, for_reply=True
+                )
+        finally:
+            loader_module.REPLY_BEHAVIOR_GUIDELINES_LINES = lines
+
+    return {arm: await _one(with_extra if arm == "candidate" else lines) for arm in arms}
 
 
 async def _system_prompts(
@@ -378,6 +435,7 @@ async def _system_prompts(
     floor = ConversationalFloor(llm_client=None, system_prompt_base=base)
     prompts = {}
     for arm in arms_for(manifest_extra):
+        floor._system_prompt_base = BASES.get(arm, base)
         with _Arm(arm, old_addendum, manifest_extra):
             built = await floor._get_system_prompt(_context(CASES[0], 0))
         prompts[arm] = built if isinstance(built, str) else str(built)
@@ -418,6 +476,7 @@ async def run(
     floor = ConversationalFloor(llm_client=client, system_prompt_base=_base_prompt())
     rows: List[Dict[str, Any]] = []
     for arm in arms_for(manifest_extra):
+        floor._system_prompt_base = BASES.get(arm, floor._system_prompt_base)
         with _Arm(arm, old_addendum, manifest_extra):
             for case in CASES:
                 for n in range(1, SAMPLES_FOR.get(case["key"], samples) + 1):
@@ -458,7 +517,15 @@ def render(result: Dict[str, Any], provider: str, ref: str, when: str) -> str:
         f"Arms: `new` is this tree's addendum; `old` is the addendum at `{ref}`.",
         "",
         f"Base: `{BASE}` (neutral: the seeded default a tester's account is served; "
-        "pm-file: PIPER.md, PM's account only).",
+        "pm-file: PIPER.md, PM's account only). "
+        + (
+            f"Built through the served function for the local account `{ACCOUNT}`. "
+            if ACCOUNT and BASE != "pm-file"
+            else "Formatted directly, no account. "
+        )
+        + "Base length per arm: "
+        + (", ".join(f"{arm} {len(text)}" for arm, text in BASES.items()) or "not recorded")
+        + ".",
         "",
         "Layer: `ConversationalFloor.respond` on a hand-built context. Not the router, not "
         "GitHub, not a browser. Flags are a regular-expression first read; the verdict is "
@@ -474,6 +541,14 @@ def render(result: Dict[str, Any], provider: str, ref: str, when: str) -> str:
             "(a wording put to Arch and CXO; not in the tree):",
             "",
             "> " + result["extra"].strip().replace("\n", "\n> "),
+            "",
+        ]
+    if BEHAVIOR_EXTRA:
+        lines[4:4] = [
+            "`candidate` is `new` with this behavior line added to the reply's behavior "
+            "lines in the base (not in the tree):",
+            "",
+            "> " + BEHAVIOR_EXTRA.strip(),
             "",
         ]
     counts = tally(rows)
@@ -512,6 +587,19 @@ def main() -> int:
     parser.add_argument("--approved-by", default=None)
     parser.add_argument("--out", default=None)
     parser.add_argument(
+        "--arms", default=None, help="comma-separated arms to run; default is every arm"
+    )
+    parser.add_argument(
+        "--behavior-extra",
+        default=None,
+        help="a file holding one candidate behavior line; adds a candidate arm with it",
+    )
+    parser.add_argument(
+        "--account",
+        default=None,
+        help="a local account's username: build the base through the served function for it",
+    )
+    parser.add_argument(
         "--base",
         choices=("neutral", "pm-file"),
         default="neutral",
@@ -541,7 +629,16 @@ def main() -> int:
             parser.error(f"unknown case: {', '.join(unknown)}")
         CASES[:] = [case for case in CASES if case["key"] in wanted]
     manifest_extra = Path(args.manifest_extra).read_text() if args.manifest_extra else None
+    global BEHAVIOR_EXTRA, ACCOUNT, ONLY_ARMS
+    ONLY_ARMS = tuple(a.strip() for a in (args.arms or "").split(",") if a.strip())
+    if set(ONLY_ARMS) - {"old", "new", "candidate"}:
+        parser.error("--arms takes old, new, candidate")
+    BEHAVIOR_EXTRA = Path(args.behavior_extra).read_text() if args.behavior_extra else None
+    ACCOUNT = args.account
     arms = arms_for(manifest_extra)
+    if not args.dry_run and not args.provider:
+        parser.error("--provider is required for a run that makes calls")
+    BASES.update(asyncio.run(served_bases(arms)))
     for spec in args.samples_for:
         key, _, count = spec.partition("=")
         if key not in {case["key"] for case in CASES} or not count.isdigit():
