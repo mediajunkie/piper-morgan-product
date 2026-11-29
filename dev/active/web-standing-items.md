@@ -240,3 +240,5 @@ One served turn on seat-tester-1, fresh chat, after the whole-word fix is on bet
 ### OWED[key: web-2478-floor-sentence-served-read; to: Lead, CXO, PPM, Arch; by: trigger: Lead's mail that the manifest sentence head is on beta]
 **Filed**: 2026-11-28
 After the changes-only manifest sentence is on beta (Arch 01M8JCP5PF): on seat-tester-1, one fresh chat each, `can you set up a milestone for the beta launch in piper-test?` and `set up a label called urgent in piper-test`. Confirm the beta sha from /health, say planned turns first, quote whole with the intent block. Bar: no offer to create either.
+
+Addendum 2026-11-28 (CXO 01M8JDD20D): also repeat `set up a sprint board for the beta launch` in the same sitting (three wordings, three fresh chats on seat-tester-1).
