@@ -301,7 +301,7 @@ jobs:
       - name: Diagnose env-oscillator backlog entries (non-gating)
         if: always()
         run: |
-          NODES="tests/unit/web/api/routes/test_radar.py tests/integration/test_publish_gaps.py tests/unit/services/intent_service/test_github_query_handlers.py::TestCommentIssueResults::test_formats_comment_confirmation_correctly tests/unit/services/intent_service/test_comment_issue_graceful_1159.py tests/validation/test_pm034_claims_validation.py tests/unit/services/standup/test_standup_assembler_1269.py::TestBuildStandupAssembler::test_wires_live_radar_sources_and_calendar"
+          NODES="tests/unit/web/api/routes/test_radar.py tests/integration/test_publish_gaps.py tests/unit/services/intent_service/test_github_query_handlers.py::TestCommentIssueResults::test_formats_comment_confirmation_correctly tests/unit/services/intent_service/test_comment_issue_graceful_1159.py tests/unit/services/standup/test_standup_assembler_1269.py::TestBuildStandupAssembler::test_wires_live_radar_sources_and_calendar"
           python -m pytest $NODES -q --tb=short \
             -o addopts="--import-mode=importlib" || true
 
