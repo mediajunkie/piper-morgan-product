@@ -2,7 +2,11 @@
 
 **Updated**: 2026-11-27 22:12. Older state lives in the session logs (`dev/2026/{10,11}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (11-28 16:12)
+## NOW (11-29 07:12)
+- **11-29 START done:** 11-28 omnibus verified and pushed (487 non-merge, 774 total, 14 flagged disagreements). 11 CSV rows appended, Step 10.6 passed. Step 1d: Web's marker was non-exact, nudged, now fixed (grep 1 match). CI 12 of 12 green, mail 0 unacked.
+- **Owed:** Monday 11-30 audit (stale-content and methodology scans, glossary re-verify), then 11-30 04:12 START: the 11-29 omnibus, CSV rows, Step 1d. Ship 071 (xian's prose Sun or Mon) and Ready or Not publish only on Comms PUBLISH-READY. Guide step 8 and Start-here edits wait for 2474 on main. Held list unchanged.
+
+## (earlier) NOW (11-28 16:12)
 - **Mark One Eyeball is `distributed`** (xian gave the URLs 11-28 afternoon; draft archived, done-note 01M8J1J8GT sent). Nothing owed on it. Both URLs returned 403 to curl, unchecked.
 - Everything else as in the 13:12 block below: 11-29 04:12 omnibus, CSV rows with Step 10.6, Step 1d; held list unchanged.
 
