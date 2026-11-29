@@ -380,10 +380,28 @@ async def _system_prompts(
     return prompts
 
 
-def _base_prompt() -> str:
-    from services.configuration.piper_config_loader import piper_config_loader
+#: Which base the floor's system prompt is built on. ``neutral`` is what every account
+#: but PM's own is served: the seeded neutral default with the reply's behavior lines
+#: (``PersonalizationService.resolve_system_prompt(..., for_reply=True)``). ``pm-file``
+#: is PIPER.md, served to PM's account only. Until 2026-11-28 evening this script used
+#: the PM file for every run, so its tables measured a prompt no beta tester gets: the
+#: 2476 sentence read 10 of 10 there and failed on its first served turn.
+BASE = "neutral"
 
-    return piper_config_loader.get_system_prompt()
+
+def _base_prompt() -> str:
+    from services.configuration.piper_config_loader import (
+        REPLY_BEHAVIOR_GUIDELINES_LINES,
+        piper_config_loader,
+    )
+
+    if BASE == "pm-file":
+        return piper_config_loader.get_system_prompt(for_reply=True)
+    from services.configuration.personalization_service import NEUTRAL_DEFAULT_CONTEXT
+
+    return piper_config_loader._format_system_prompt(
+        dict(NEUTRAL_DEFAULT_CONTEXT), REPLY_BEHAVIOR_GUIDELINES_LINES
+    )
 
 
 async def run(
@@ -434,6 +452,9 @@ def render(result: Dict[str, Any], provider: str, ref: str, when: str) -> str:
         "",
         f"Run {when}. Model that answered: {', '.join(result['models']) or 'none recorded'}.",
         f"Arms: `new` is this tree's addendum; `old` is the addendum at `{ref}`.",
+        "",
+        f"Base: `{BASE}` (neutral: the seeded default a tester's account is served; "
+        "pm-file: PIPER.md, PM's account only).",
         "",
         "Layer: `ConversationalFloor.respond` on a hand-built context. Not the router, not "
         "GitHub, not a browser. Flags are a regular-expression first read; the verdict is "
@@ -487,6 +508,12 @@ def main() -> int:
     parser.add_argument("--approved-by", default=None)
     parser.add_argument("--out", default=None)
     parser.add_argument(
+        "--base",
+        choices=("neutral", "pm-file"),
+        default="neutral",
+        help="the system prompt's base: what a tester's account is served, or PM's PIPER.md",
+    )
+    parser.add_argument(
         "--cases", default=None, help="comma-separated case keys; default is every case"
     )
     parser.add_argument(
@@ -499,7 +526,8 @@ def main() -> int:
 
     from dev_key_binding import developer_keys_bound, providers_from_flag
 
-    global OLD_MANIFEST
+    global OLD_MANIFEST, BASE
+    BASE = args.base
     old_addendum = baseline_addendum(args.baseline_ref)
     OLD_MANIFEST = baseline_manifest(args.baseline_ref)
     if args.cases:
