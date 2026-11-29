@@ -695,6 +695,12 @@
           <!-- #2088: the code was collected and checked at step 1; carried here
                because create-user requires it. Never asked twice. -->
           <input type="hidden" id="invite-token" name="invite_token" />
+          {% elif owner_first_open %}
+          <!-- Issue 2474 (CXO 2026-11-27): the first account of a self-hosted copy whose
+               owner turned owner-first sign-up on. No invite field; the route decides
+               again for itself, so this page cannot grant anything. -->
+          <input type="hidden" id="invite-token" name="invite_token" value="" data-owner-first="true" />
+          <p id="owner-first-line" class="owner-first-line">{{ owner_first_line }}</p>
           {% else %}
           <div class="form-group">
             <label for="invite-token">Invite code</label>

@@ -546,8 +546,13 @@
         const passwordConfirm = document.getElementById('password-confirm').value;
         // #1344: create-user REQUIRES an invite token — the wizard previously
         // omitted it, so every account creation failed with a 422.
-        const inviteToken = document.getElementById('invite-token').value.trim();
-        if (!inviteToken) {
+        const inviteField = document.getElementById('invite-token');
+        const inviteToken = inviteField.value.trim();
+        // Issue 2474: the server rendered no invite field (the first account of a
+        // self-hosted copy in owner setup). The route decides again; a code is still
+        // required there for every other account.
+        const ownerFirst = inviteField.dataset.ownerFirst === 'true';
+        if (!inviteToken && !ownerFirst) {
             // CXO 2026-11-12 (#2351): on a local install the person makes their own code.
             showError(
                 hosted

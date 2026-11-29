@@ -123,3 +123,30 @@ def test_a_run_without_a_provider_or_a_cap_sends_nothing():
     )
     assert no_cap.returncode != 0
     assert "PLANNED" not in no_cap.stdout
+
+
+def test_the_default_base_is_what_a_testers_account_is_served(monkeypatch):
+    """The served miss of 2026-11-28: every table had been measured on PM's PIPER.md
+    base, which only PM's own account gets. The default is the seeded neutral base with
+    the reply's behavior lines, the text ``resolve_system_prompt(for_reply=True)``
+    formats for any other account."""
+    from services.configuration.personalization_service import NEUTRAL_DEFAULT_CONTEXT
+    from services.configuration.piper_config_loader import (
+        REPLY_BEHAVIOR_GUIDELINES_LINES,
+        piper_config_loader,
+    )
+
+    monkeypatch.setattr(rerun, "BASE", "neutral")
+    neutral = rerun._base_prompt()
+    assert neutral == piper_config_loader._format_system_prompt(
+        dict(NEUTRAL_DEFAULT_CONTEXT), REPLY_BEHAVIOR_GUIDELINES_LINES
+    )
+    monkeypatch.setattr(rerun, "BASE", "pm-file")
+    assert rerun._base_prompt() != neutral
+    assert rerun.BASE == "pm-file"
+
+
+def test_the_report_says_which_base_it_measured(monkeypatch):
+    monkeypatch.setattr(rerun, "BASE", "neutral")
+    text = rerun.render({"rows": [], "models": [], "extra": None}, "anthropic", "abc", "now")
+    assert "Base: `neutral`" in text

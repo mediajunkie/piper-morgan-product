@@ -177,9 +177,52 @@ async def open_browser_delayed():
     webbrowser.open(PIPER_BASE_URL)
 
 
+def refuse_unsafe_owner_first_signup(bind_host: str) -> None:
+    """Issue 2474 (Arch, mails 01M8GBYFT7 and 01M8GCJRT5): with
+    ``PIPER_OWNER_FIRST_SIGNUP=1``, refuse to start on a hosted deployment, and refuse
+    to start when the server would listen anywhere but this computer. Each refusal
+    prints its named line and exits; the setting is never ignored silently: a value
+    other than ``1`` leaves owner setup off, and one line says so. When neither
+    refusal applies, arm the owner route for this process. With the setting absent
+    this does nothing at all."""
+    from services.auth import owner_first_signup
+
+    line = owner_first_signup.startup_refusal(bind_host)
+    if line is not None:
+        print(line, file=sys.stderr)
+        sys.exit(1)
+    if owner_first_signup.set_but_not_one():
+        # Arch's condition A: Piper starts, unarmed, and says the setting is off.
+        print(f"\n   {owner_first_signup.SET_BUT_NOT_ONE_LINE}\n")
+    owner_first_signup.arm(bind_host)
+
+
+async def print_owner_first_signup_line() -> None:
+    """Issue 2474: say once, at start, whether the next account becomes the owner.
+    Printed whatever the log level, since the owner has to see it. A failed read
+    prints nothing and never stops the start: the route decides for itself."""
+    from services.auth import owner_first_signup
+
+    if not owner_first_signup.armed():
+        return
+    try:
+        from services.database.session_factory import AsyncSessionFactory
+
+        async with AsyncSessionFactory.session_scope_fresh() as session:
+            line = await owner_first_signup.startup_line(session)
+    except Exception as e:  # silent-ok: a line about the setting, not a gate
+        logger.warning(f"owner-first sign-up line not printed: {type(e).__name__}")
+        return
+    if line:
+        print(f"\n   {line}\n")
+
+
 async def main():
     """Main entry point."""
     try:
+        # Issue 2474: before any service starts, and before anything is served.
+        refuse_unsafe_owner_first_signup(PIPER_HOST)
+
         # Human-readable startup messages (Issue #254 CORE-UX-QUIET)
         if args.verbose:
             logger.info("Starting Piper Morgan...")
@@ -203,6 +246,8 @@ async def main():
         else:
             services = container.list_services()
             print(f"   {format_services_ready_conscious(len(services))}")
+
+        await print_owner_first_signup_line()
 
         # Start web server
         import uvicorn

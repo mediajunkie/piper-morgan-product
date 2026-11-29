@@ -3616,3 +3616,26 @@ class FlooredActionCountDB(Base):
     site = Column(String(64), primary_key=True)
     day = Column(Date, primary_key=True)
     count = Column(Integer, nullable=False, server_default="0")
+
+
+class OwnerSetupMarkerDB(Base):
+    """Issue 2474: the record that this copy's owner-first sign-up was used.
+
+    One row at most (``id`` is always 1; a check constraint holds it there). It is
+    written in the same transaction as the first account, by
+    ``services.auth.owner_first_signup.claim``, and never removed: while it exists,
+    no sign-up skips the invite code, whatever the setting says and however many
+    accounts remain (Arch, mail 01M8GCJRT5: no re-arm).
+
+    ``first_user_id`` has no foreign key on purpose. Deleting that account, by any
+    path, must neither remove this row nor be blocked by it.
+    ``scripts/erase_user.py`` clears the column and keeps the row. It is not the
+    audit log, whose rows go when their account goes.
+    """
+
+    __tablename__ = "owner_setup_marker"
+    __table_args__ = (CheckConstraint("id = 1", name="owner_setup_marker_single_row"),)
+
+    id = Column(Integer, primary_key=True, autoincrement=False)
+    first_user_id = Column(CrossDialectUUID(), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())

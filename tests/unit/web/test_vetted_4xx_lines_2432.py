@@ -345,6 +345,15 @@ TABLE = [
         "That invite code isn't valid or has already been used.",
         CXO,
     ),
+    # Issue 2474 (CXO, mail 01M8KZJMQD, 2026-11-29): a sign-up sent with no code from the
+    # owner page after the first account exists.
+    (
+        "web.api.routes.setup",
+        "ALREADY_HAS_AN_ACCOUNT_LINE",
+        "This copy already has an account, so sign-up now needs an invite code. "
+        "Reload this page to enter one.",
+        CXO,
+    ),
     (
         "web.api.routes.setup",
         "EMAIL_OR_USERNAME_IN_USE_LINE",
@@ -532,7 +541,8 @@ class TestEveryKeptOrRewordedLine:
         # 76 since issue 2438: the setup account step's length line went; the step now
         # answers through ``password_rule_line`` (a picker, not a name) and the fallback,
         # which auth.py already raised.
-        assert len(seen) == 76
+        # 77 since issue 2474: the owner page's stale-form line.
+        assert len(seen) == 77
 
 
 class TestTheComputedLines:
