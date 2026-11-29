@@ -89,9 +89,65 @@ class TestCapabilityManifestBlock:
     """
 
     def test_names_wired_capabilities(self):
+        """Issue 2476 (2026-11-29): each wired operation is listed in the router
+        grammar's own words, not as a bare internal name."""
+        from services.intent_service.inversion_router import derive_routing_grammar
+
+        described = {op.name: op for op in derive_routing_grammar().operations}
         block = capability_manifest_block()
-        assert "create_reminder" in block
-        assert "list_reminders_query" in block
+        for name in ("create_reminder", "list_reminders_query"):
+            assert described[name].description.strip() in block
+
+    def test_every_wired_operation_renders_exactly_once(self):
+        """Arch's pin (mail 01M8M37C22): one line per wired name, in the grammar's words
+        where it has them, the bare name where it does not."""
+        from services.intent_service.conversational_floor import plain_capability_lines
+        from services.intent_service.inversion_router import derive_routing_grammar
+
+        capability_manifest_block.cache_clear()
+        wired = list(wired_chat_actions())
+        described = {op.name: op for op in derive_routing_grammar().operations}
+        lines, bare = plain_capability_lines()
+        assert len(lines) == len(wired) == len(set(wired))
+        assert bare == [name for name in wired if name not in described]
+        block = capability_manifest_block()
+        for name, line in zip(wired, lines):
+            assert block.count(line + "\n") == 1, name
+            if name in described:
+                assert described[name].description.strip() in line
+            else:
+                assert line == f"- {name}"
+
+    def test_no_unwired_write_renders(self):
+        """Arch's pin: the seven unwired writes appear nowhere in the block, by name
+        or as a line."""
+        capability_manifest_block.cache_clear()
+        block = capability_manifest_block()
+        assert len(UNWIRED_WRITE_DECLINES) >= 7
+        for name in UNWIRED_WRITE_DECLINES:
+            assert name not in block, name
+
+    def test_the_list_closes_with_cxos_sentence_word_for_word(self):
+        from services.intent_service.conversational_floor import PLAIN_LIST_CLOSING_SENTENCE
+
+        assert PLAIN_LIST_CLOSING_SENTENCE == (
+            "This is everything you can change from chat. For anything else, say plainly "
+            "that it can't be done from chat and where it is done, and don't offer to do "
+            "it, or anything that depends on it, now or later."
+        )
+        block = capability_manifest_block()
+        assert block.count(PLAIN_LIST_CLOSING_SENTENCE) == 1
+        head, tail = capability_manifest_block.__wrapped_static__.split("{actions}")
+        assert block.startswith(head) and block.endswith(tail)
+        assert (
+            block[len(head) : len(block) - len(tail)].rstrip().endswith(PLAIN_LIST_CLOSING_SENTENCE)
+        )
+
+    def test_it_is_computed_once_per_process_and_can_be_cleared(self):
+        first = capability_manifest_block()
+        assert capability_manifest_block() is first
+        capability_manifest_block.cache_clear()
+        assert capability_manifest_block() == first
 
     def test_forbids_denying_wired_capabilities(self):
         block = _norm(capability_manifest_block())
@@ -132,7 +188,8 @@ class TestSystemPromptCarriesManifest:
         # The incident turn was TEMPORAL-classified — the manifest must ride
         # EVERY floor turn, not just IDENTITY/DISCOVERY context assembly.
         prompt = self._prompt_for(intent_category="TEMPORAL")
-        assert "create_reminder" in prompt
+        # Issue 2476: the operation rides in the grammar's words, with its example.
+        assert "Remind me tomorrow at 9am to follow up with Sam" in prompt
         assert "never tell the user you can't do" in _norm(prompt)
 
     def test_manifest_absent_in_denial_mode(self):

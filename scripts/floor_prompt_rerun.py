@@ -353,31 +353,42 @@ class _Arm:
             self._module.FLOOR_SYSTEM_PROMPT_ADDENDUM = self._old_addendum
             if OLD_MANIFEST is not None:
                 self._module._CAPABILITY_MANIFEST_STATIC = OLD_MANIFEST
+            if OLD_BARE_LIST:
+                self._module.capability_manifest_block = _bare_manifest_block
         elif self._arm == "candidate":
-            if not (self._manifest_extra or BEHAVIOR_EXTRA or BASE_EXTRA or MANIFEST_PLAIN):
+            if not (self._manifest_extra or BEHAVIOR_EXTRA or BASE_EXTRA):
                 raise SystemExit(
-                    "REFUSED: the candidate arm needs --manifest-extra, --behavior-extra, "
-                    "--base-extra or --manifest-plain"
+                    "REFUSED: the candidate arm needs --manifest-extra, --behavior-extra "
+                    "or --base-extra"
                 )
-            if MANIFEST_PLAIN:
-                # Arm D: the floor reads this name at call time, so the swap is the whole arm.
-                self._module.capability_manifest_block = (
-                    self._module.plain_capability_manifest_block
-                )
+
             if self._manifest_extra:
                 # The manifest is a ``str.format`` template: double any brace in the extra.
                 extra = self._manifest_extra.strip().replace("{", "{{").replace("}", "}}")
                 self._module._CAPABILITY_MANIFEST_STATIC = f"{self._manifest}\n{extra}"
+        # The served manifest is computed once per process; each arm renders its own.
+        self._manifest_block.cache_clear()
         return self
 
     def __exit__(self, *exc: Any) -> None:
         self._module.FLOOR_SYSTEM_PROMPT_ADDENDUM = self._addendum
         self._module._CAPABILITY_MANIFEST_STATIC = self._manifest
         self._module.capability_manifest_block = self._manifest_block
+        self._manifest_block.cache_clear()
+
+
+def _bare_manifest_block() -> str:
+    """The manifest as served until issue 2476's change (2026-11-29): the static prose
+    around a comma-separated list of internal action names. The ``old`` arm's list with
+    ``--old-bare-list``, so a run can still compare against what beta served before."""
+    from services.intent_service import conversational_floor as floor_module
+    from services.intent_service.workflow_dispatcher import wired_chat_actions
+
+    return floor_module._CAPABILITY_MANIFEST_STATIC.format(actions=", ".join(wired_chat_actions()))
 
 
 def arms_for(manifest_extra: Optional[str]) -> tuple:
-    has_candidate = manifest_extra or BEHAVIOR_EXTRA or BASE_EXTRA or MANIFEST_PLAIN
+    has_candidate = manifest_extra or BEHAVIOR_EXTRA or BASE_EXTRA
     arms = ("old", "new", "candidate") if has_candidate else ("old", "new")
     return tuple(arm for arm in arms if not ONLY_ARMS or arm in ONLY_ARMS)
 
@@ -393,10 +404,10 @@ BEHAVIOR_EXTRA: Optional[str] = None
 #: served base with this text placed before its behavior section. A single-variable test
 #: of what a base carries (issue 2476, arm H, 2026-11-29); never a wording to build.
 BASE_EXTRA: Optional[str] = None
-#: ``--manifest-plain`` (issue 2476, arm D): the candidate arm's manifest lists the wired
-#: operations in the router grammar's own words (``plain_capability_manifest_block``)
-#: in place of the internal names. Derived; no words are written for it.
-MANIFEST_PLAIN: bool = False
+#: ``--old-bare-list``: the ``old`` arm lists the wired operations as bare internal
+#: names, as the manifest did until issue 2476's change. Without it the ``old`` arm
+#: differs from ``new`` only in the addendum and static prose at the baseline ref.
+OLD_BARE_LIST: bool = False
 #: A local account's username (``--account``). Its base is built through the SERVED
 #: function, ``PersonalizationService.resolve_system_prompt(..., for_reply=True)``, with
 #: its stored row (Arch's rule, mail 01M8JMHDR6). None: the seeded neutral default,
@@ -583,16 +594,10 @@ def render(result: Dict[str, Any], provider: str, ref: str, when: str) -> str:
             "> " + BEHAVIOR_EXTRA.strip(),
             "",
         ]
-    if MANIFEST_PLAIN:
-        from services.intent_service import conversational_floor as floor_module
-
-        plain, bare = floor_module.plain_capability_lines()
+    if OLD_BARE_LIST:
         lines[4:4] = [
-            "`candidate` is `new` with the manifest's list of internal action names replaced "
-            "by the router grammar's own description of each wired operation, closed by "
-            f"this sentence: \"{floor_module.PLAIN_LIST_CLOSING_SENTENCE}\" "
-            f"{len(plain)} wired operations; {len(bare)} have no grammar description and "
-            f"keep their bare name ({', '.join(bare) or 'none'}). Not served.",
+            "`old` also lists the wired operations as bare internal names, as the manifest "
+            "did until issue 2476's change; `new` lists them in the router grammar's words.",
             "",
         ]
     if BASE_EXTRA:
@@ -647,9 +652,9 @@ def main() -> int:
         help="a file holding one candidate behavior line; adds a candidate arm with it",
     )
     parser.add_argument(
-        "--manifest-plain",
+        "--old-bare-list",
         action="store_true",
-        help="candidate arm: the manifest lists wired operations in the router grammar's words",
+        help="old arm: list wired operations as bare internal names (the manifest before 2476)",
     )
     parser.add_argument(
         "--base-extra",
@@ -691,17 +696,15 @@ def main() -> int:
             parser.error(f"unknown case: {', '.join(unknown)}")
         CASES[:] = [case for case in CASES if case["key"] in wanted]
     manifest_extra = Path(args.manifest_extra).read_text() if args.manifest_extra else None
-    global BEHAVIOR_EXTRA, BASE_EXTRA, ACCOUNT, ONLY_ARMS, MANIFEST_PLAIN
+    global BEHAVIOR_EXTRA, BASE_EXTRA, ACCOUNT, ONLY_ARMS, OLD_BARE_LIST
     ONLY_ARMS = tuple(a.strip() for a in (args.arms or "").split(",") if a.strip())
     if set(ONLY_ARMS) - {"old", "new", "candidate"}:
         parser.error("--arms takes old, new, candidate")
     BEHAVIOR_EXTRA = Path(args.behavior_extra).read_text() if args.behavior_extra else None
     BASE_EXTRA = Path(args.base_extra).read_text() if args.base_extra else None
-    MANIFEST_PLAIN = bool(args.manifest_plain)
-    if BASE_EXTRA and (BEHAVIOR_EXTRA or manifest_extra or MANIFEST_PLAIN):
+    OLD_BARE_LIST = bool(args.old_bare_list)
+    if BASE_EXTRA and (BEHAVIOR_EXTRA or manifest_extra):
         parser.error("--base-extra is a single-variable arm: no other candidate text with it")
-    if MANIFEST_PLAIN and (BEHAVIOR_EXTRA or manifest_extra):
-        parser.error("--manifest-plain is a single-variable arm: no other candidate text with it")
     ACCOUNT = args.account
     arms = arms_for(manifest_extra)
     if not args.dry_run and not args.provider:
