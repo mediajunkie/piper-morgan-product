@@ -377,3 +377,5 @@ across multiple fires before being worth writing down.
 - Step 4(b)/(c) re-test waits on xian's one command (dev/active/cio-install-batch-2026-11-22.md), then Pard's restart.
 - Ten queued issues (2327, 2366, 2294, 2295, 2274, 2375, 2367, 2401, 2402, 2381) deferred to a fresh session or compaction.
 - web-seed-1386: 17 open todos (leftovers from 11-22 and 11-23 sittings); session lasts 30 min via seat_session.py.
+
+**2026-11-28 21:18 STOP NOTE:** Day closed. Beta on edda6e2ba5, main CI 12/12. No Web action owed today. Waiting: zero-install and revoke card reads (xian), 2469 title phrasings (xian's token), served re-read of the milestone, label and sprint-board wordings after CXO's behavior line or a base change reaches beta and CXO or PPM releases it.
