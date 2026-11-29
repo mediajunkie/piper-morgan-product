@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-11-28 15:34 PT (15:33 WORK; the current block is at the bottom, "Now").
+**Last rewritten**: 2026-11-28 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -1123,7 +1123,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Week 1 ahead:** the MUX document discussion Tue 12-01 (PPM's read 01M8F9844X; Arch's comparison and CXO's person-side page and step list are on main).
 - **Rules carried:** unchanged; plus mail IDs come from the send output, never typed.
 
-## Now (rewritten at the 11-28 15:34 WORK fire)
+## Superseded Now block (11-28 15:34 WORK; replaced 11-28 21:33 STOP)
 
 - **State (gh, 15:34):** Production 343 open = plan Total; 0 unmilestoned; map v259; main CI 12 of 12 green. Beta serves `5b97938242` (Lead's /health read): both floor passes and the 2479 fix.
 - **Closed today:** 2443, 2444, 2475 (served); 2477 (router answers the filing ask); 2476 (not reached; served failure moved to 2478). PDR-008 3.3 now says xian sends invitations from his mailbox.
@@ -1148,3 +1148,21 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
   - Self-host packet: CXO's three edits at Docs.
   - MUX document discussion: Tue 12-01.
 - **Rules carried:** mail IDs only from the send output; no estimated minutes in logs (the stamp hook refuses them); row notes name rows, not numbers; split a row rather than tick half.
+
+## Now (rewritten at the 11-28 21:33 STOP, 21:34; carry into 11-29)
+
+- **State (gh, 21:34 STOP):** Production 343 open = plan Total; 0 unmilestoned; map v263; main CI 12 of 12 green. Beta serves `edda6e2ba5` (Lead 01M8JJM7CB).
+- **Closed 11-28:** 2443, 2444, 2475 (served). 2477 (router answers the filing ask; the router doesn't read the base, so the close stands; a correction comment notes the classifier probe was on xian's base). 2463, 2470, 2479 (served on `5b97938242`; the OpenAI halves of 2463 and 2470 are unticked and deferred to 2480).
+- **The base finding (decisions.log CORRECTION, 11-28):** floor evidence counts only on the base the person is served, and must name it. Testers get NEUTRAL_DEFAULT_CONTEXT (830 characters); every 11-28 floor rerun used xian's PIPER.md (7,671).
+- **One bundled paid measurement, held for xian via Exec** (Exec 01M8JMRB3A; Lead built and dry-ran it, 01M8JNATRC: expected about $0.95, ceiling $6.69; day at $23.99). On a named seeded account, base 830.
+  - 2476's three arms: before the sentence, served, and served plus CXO's behavior line in `REPLY_BEHAVIOR_GUIDELINES_LINES` (Arch 01M8JMM32H). CXO's final words (01M8JN5TSN): "When asked for something you can't do from chat, say so plainly and point to where it is done. Don't ask for its details, and don't offer to do it later or once something else exists."
+  - 2480's OpenAI cells.
+  - Then CXO's verdict, then PPM ticks or splits.
+- **2476 (reopened at the `16:55` mail wake):** the create row fails on served (3 of 3: asks for name and due date). The link remainder, label and status-no-regression rows are open. Line (b) is not ranked now (decisions.log 17:54).
+- **2478:** the whole-word row is ticked (`33b32ee9af`); the router-description row is Won't do. The sprint-board served reply fails CXO's first-line bar, and PPM's known-miss call waits for the neutral-base read.
+- **2481 (seeded default rows don't follow the current constant):** Arch rules it with 2410.
+- **Invite hold:** 2342 (two rows) and 2282 row 2 wait on xian's Step G via Exec. 2282 row 4: "no use" is met by construction; it ticks when xian removes both alpha callbacks, last in Step G. Then the lift memo to Exec, then the cohort note (xian sends; HOST supplies text and list).
+- **2469 (update_issue):** the flip `7c8fcc5f64` is on beta, not live until xian's UPDATE_ISSUE token via Exec. Then Lead says it's live and PPM releases the served reads (set and change titles, status turn, rename). PPM's product yes is with Exec.
+- **Waiting, with blockers:** 2473 and 2471 (xian's yes via Exec); 2474 and 2466 (Lead); 2468 (2472, xian's Fly read); self-host packet (Docs); MUX document discussion (Tue 12-01; Arch's comparison at `docs/internal/architecture/current/document-mux-comparison.md`).
+- **Rules carried:** mail IDs only from the send output; no estimated minutes in logs; row notes name rows; split a row rather than tick half. New: a "not reached" close needs the served reply, not the route; a floor substitute must name and match the served base (memory: verify-at-the-right-layer, sixth instance).
+
