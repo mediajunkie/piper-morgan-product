@@ -152,7 +152,7 @@ scope-bet gate governs all *becoming*; this document governs all *being*.
   successor-routed path's behavioral receipt LANDED for one write: 2026-10-06, Lead, in-process app
   plus Postgres, `complete_todo` chosen by the live router (`route=inversion`) stopped at the confirm
   and acted only after "yes"; served again on the alpha test account 10-07. That is one write op of
-  the ten in `FLIP_WRITE_ALLOWLIST`; for the other nine the "can ever" rests on the static trace
+  the eleven in `FLIP_WRITE_ALLOWLIST` (`update_issue` joined 2026-11-28, issue 2469; its own pins exercise the live path in-process, not a served receipt); for the other ten the "can ever" rests on the static trace
   (the router hands the rail the same WorkflowEntry the legacy chain does, Arch 09-25), not on a
   served receipt.)*
 - **The LLM decides meaning; code decides permission, checks meaning against real data, and shows
