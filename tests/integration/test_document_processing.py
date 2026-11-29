@@ -435,14 +435,44 @@ class TestDocumentProcessing:
 class TestDocumentProcessingEdgeCases:
     """Edge case tests for document processing"""
 
-    async def test_analyze_nonexistent_file(self, async_client: AsyncClient, auth_token: str):
-        """Verify 404 for non-existent file"""
+    async def test_analyze_nonexistent_file(
+        self, async_client: AsyncClient, auth_token: str, monkeypatch
+    ):
+        """An account that has a provider key gets 404 for a file that does not exist.
+
+        Issue 2452 (2026-11-29): this sat on the failure backlog tagged flaky and failed
+        every run. It is not a timing test. The route resolves the caller's provider key
+        before it looks for the file (#1807: every LLM-calling document route refuses a
+        keyless account first), and this fixture's account has no key, so the reply was
+        the key-required 403 and the 404 was never reached. The key step is stood in for
+        here, so the test reaches what it names; the keyless order has its own test below.
+        """
+        from web.api.routes import documents as documents_routes
+
+        async def has_a_key(user_id):
+            # A stand-in binding. The file lookup fails before any provider is called,
+            # so this value is never sent anywhere.
+            return {"anthropic": "stand-in-never-sent"}
+
+        monkeypatch.setattr(documents_routes, "_resolve_key_or_refuse", has_a_key)
         response = await async_client.post(
             "/api/v1/documents/00000000-0000-0000-0000-000000000000/analyze",
             headers={"Authorization": f"Bearer {auth_token}"},
         )
 
         assert response.status_code == 404, "Should return 404 for non-existent file"
+
+    async def test_analyze_without_a_key_is_refused_before_the_file_is_looked_up(
+        self, async_client: AsyncClient, auth_token: str
+    ):
+        """#1807's order, stated: a keyless account is told it needs a key (403), whether
+        or not the file exists, so the reply never says which files exist."""
+        response = await async_client.post(
+            "/api/v1/documents/00000000-0000-0000-0000-000000000000/analyze",
+            headers={"Authorization": f"Bearer {auth_token}"},
+        )
+
+        assert response.status_code == 403
 
     async def test_question_requires_auth(self, async_client: AsyncClient, uploaded_file_id: str):
         """Verify authentication required"""
