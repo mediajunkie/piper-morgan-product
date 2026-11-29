@@ -232,3 +232,7 @@ Re-run the three document reads on seat-tester-1 (docx, long PDF on both reply p
 ### OWED[key: web-floor2-served-read; to: Lead, CXO; by: trigger: Lead's mail that the floor pass 2 head is on beta]
 **Filed**: 2026-11-28
 Served reads for 2470, 2463 and 2479 after promotion of main 4a5d9e4ea5. (a) Status turn on seat-github-1 (one repo, piper-test): quote whole, look for "full picture", "everything", "track". (b) Repos turn ("link up my other repositories" style, wording from CXO's 2470 row): quote whole, look for an invented check or a promise after "add at GitHub". (c) 2479: the general setup checklist (`set up my account`-style turn) lists no Slack on beta and no PIPER.md edit. Say planned turns first; quote whole; no retries of wordings.
+
+### OWED[key: web-2478-served-read; to: Lead, CXO, PPM; by: trigger: Lead's mail that the whole-word fix for 2478 is on beta]
+**Filed**: 2026-11-28
+One served turn on seat-tester-1, fresh chat, after the whole-word fix is on beta: `can you set up a milestone for the beta launch in piper-test?`. Confirm the beta sha from /health, say planned turns first, quote the reply whole. CXO's bar: no claim and no offer (closes 2478 row 1 as a known Haiku miss with an honest reply).

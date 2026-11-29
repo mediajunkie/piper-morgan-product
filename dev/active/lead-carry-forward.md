@@ -1,8 +1,7 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
 ## AFTERNOON 2026-11-28 15:51 (read this first; it supersedes the blocks below)
-- **Beta serves `5b97938242`** (third promotion today, 15:23): both floor passes, the 2479 checklist fix, 2469's args step. Web has four served turns released by CXO and PPM.
-- **On main, not on beta:** the update_issue flip (`7c8fcc5f64`) and the whole-word setup fix for 2478 (`33b32ee9af`). Promote when main's Tests are green on the head and beta is quiet: checks in one command, inbox re-read, dispatch in the next.
+- **Beta serves `d5960226ce`** (fourth promotion today, 16:34): everything landed today, including the update_issue flip (not live) and the 2478 whole-word fix. Exec, Web, PPM and CXO were told.
 - **The flip is not live until xian adds `UPDATE_ISSUE` to `PIPER_INVERSION_LIVE_CATEGORIES`** (asked through Exec, 01M8J94596, after that promotion). Then Web reads the three title phrasings and the status turn; then condition 5 (delete the `change … to` literal under the gate, ceiling 88 to 87, ledger entry) and condition 6 (stack doc: the 10-14 condition superseded by 2459's gate; "rename N to X" on Haiku a named survivor). Arch owns the "ten" sentence in ESSENCE.md.
 - **Issue 2478: nothing more to build.** The whole-word fix is on main; wording 3 failed its full run and is abandoned; **Arch withdrew the decline-only lever (01M8J8NCWA), so do not build it.** Owed: tell Web when `33b32ee9af` is served, for one quoted Haiku reply to the milestone ask.
 - **Served and judged today (CXO 01M8J8W1G1):** 2463, 2470's repos row and 2479 pass on Anthropic; PPM ticks.
