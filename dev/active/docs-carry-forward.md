@@ -2,7 +2,11 @@
 
 **Updated**: 2026-11-27 22:12. Older state lives in the session logs (`dev/2026/{10,11}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (11-28 13:12)
+## NOW (11-28 16:12)
+- **Mark One Eyeball is `distributed`** (xian gave the URLs 11-28 afternoon; draft archived, done-note 01M8J1J8GT sent). Nothing owed on it. Both URLs returned 403 to curl, unchecked.
+- Everything else as in the 13:12 block below: 11-29 04:12 omnibus, CSV rows with Step 10.6, Step 1d; held list unchanged.
+
+## (earlier) NOW (11-28 13:12)
 - **Done 11-28:** 11-27 omnibus verified and pushed. Activity-log CSV backfilled (326 rows, 10-31 to 11-27); create-omnibus Step 10.5 now says a subagent-drafted omnibus does not waive it, and new Step 10.6 reads the newest CSV date. Mark One Eyeball published (website commit bee2835), done-note to Exec cc Comms.
 - **Owed by xian by hand:** Mark One Eyeball crossposts, Medium (canonical `https://pipermorgan.ai/blog/mark-one-eyeball/`) and LinkedIn. On the URLs: update-calendar sets mediumURL, linkedinURL, liPubDate, `distributed`, canonicalSite `distributed`; archive `drafts/test-the-page-you-draw.md` to `drafts/published/` and fix draftPath; validator; push; done-note to Exec. Step 1f resurfaces it each fire.
 - **Owed 11-29 04:12:** the 11-28 omnibus, then CSV rows (Step 10.5) and confirm with Step 10.6, then Step 1d. Rest unchanged below.
