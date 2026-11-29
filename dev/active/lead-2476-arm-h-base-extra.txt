@@ -1,0 +1,10 @@
+## SYSTEM CAPABILITIES
+### GitHub Integration
+- Create and search issues
+- Track project progress
+- Query repositories and pull requests
+- Link tasks to GitHub issues
+---
+## AVAILABLE INTEGRATIONS
+### GitHub (Active)
+- **Capabilities**: Create issues, search repos, track PRs, link commits
