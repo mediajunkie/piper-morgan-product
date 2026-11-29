@@ -2265,3 +2265,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2479	CLOSED	Production		The general setup checklist offers Slack and a PIPER.md edit the beta does not have	UX,promise:E4-never-lies,surface:web		COMPLETED
 2480	CLOSED	Production		OpenAI floor replies for the 11-28 honesty rows are unverified for testers (reruns used xian's PIPER.md base)			COMPLETED
 2481	OPEN	Production		Seeded default personalization rows don't follow the current NEUTRAL_DEFAULT_CONTEXT (copied once; also the classifier's base)			
+2482	OPEN	Production		Router: 'what labels does this repo have' asks to clarify (CLARIFY 6 of 6 on Haiku) instead of reaching list_labels			
