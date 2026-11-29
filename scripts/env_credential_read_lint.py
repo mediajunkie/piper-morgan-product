@@ -95,6 +95,15 @@ SYSTEM_ONLY: Dict[Tuple[str, str], str] = {
         "services/infrastructure/keychain_service.py",
         "PIPER_CREDENTIAL_STORE",
     ): "a store selector, not a credential",
+    # Issue 2474, ruled SYSTEM_ONLY by Arch 2026-11-29 (mail 01M8KZAWHD, decisions.log):
+    # the value names no account and holds no credential. Who becomes admin is decided
+    # by the table state ("no account and no marker"), inside the account's own
+    # transaction, never by the value, and the value does nothing unless main.py armed
+    # the process after both refusals. OWNER matched the word list; the class did not.
+    (
+        "services/auth/owner_first_signup.py",
+        "PIPER_OWNER_FIRST_SIGNUP",
+    ): "an on/off switch for a self-hosted copy's first account; names no account (2474)",
     # OAuth App registration: the client secret identifies Piper to the provider, not a person.
     (
         "services/mcp/consumer/github_oauth_handler.py",

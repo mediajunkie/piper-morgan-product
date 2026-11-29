@@ -14,11 +14,8 @@
 3. (a) DONE 11-29: xian told Lead "the paid figure is fine" (01M8KZF8ED); hold lifted, run approved. Was: the paid-test yes/no (Lead's bundled measurement through the served builder for a named tester account: 180 calls, about $0.95 expected, dry-run ceilings $6.69; day 11-28 spent $23.99; Lead holds all paid runs until his word; relay the answer to Lead cc Arch, CXO, PPM). (b) the UPDATE_ISSUE Fly read (below). Neither is urgent enough for Janus unless xian asks.
 4. Ship #071: xian's prose Sun or Mon, for Tue 12-01; Comms reviews in the same sitting.
 
-## UPDATE_ISSUE live token (2469), waiting on xian's read
-- Code served (7c8fcc5f64, now edda6e2ba5). Arch GO, PPM yes, HOST fine. Lead holds code pushes until I say xian's set is done (his model log line ed7ec8380e waits locally).
-- xian runs: `FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "printenv PIPER_INVERSION_LIVE_CATEGORIES"` (flyctl is brew-pinned at 0.5.7; never unpin; plain `fly` tries to self-upgrade and fails). He sends the value.
-- I compare with Lead's 15-token mirror: ADD_PROJECT, COMPLETE_TODO, CREATE_REMINDER, CREATE_TODO, DELETE_TODO, READ_CANONICAL, READ_FLOOR, READ_FLOOR_2, READ_PORTFOLIO, READ_REFERENT, READ_STATUS, READ_STRATEGIC, READ_SYNTHESIS, READ_TEMPORAL, SET_DEFAULT_REPO. A mismatch goes to Lead before any set.
-- Then I send `FLY_NO_UPDATE_CHECK=1 fly secrets set -a piper-morgan PIPER_INVERSION_LIVE_CATEGORIES=<his value>,UPDATE_ISSUE` (no `#` lines). After the restart: /health (same sha, healthy); tell Lead (pushes resume), PPM and Web (2469 served reads: title phrasings, status turn, rename; CXO keeps "rename N to X" open until quoted). Undo: set it back without UPDATE_ISSUE.
+## UPDATE_ISSUE live token (2469): SET 11-29
+xian set it with Lead (01M8M1FQ12: 15 names plus update_issue); /health healthy edda6e2ba5 at `08:09` and `08:26`; Lead's pushes released (01M8M230SC). 2469 served reads (PPM 01M8M17Y6C, five turns on pipermorgan/piper-test issue 7) wait for the Step G sitting; if seat-github-1's GitHub authorization is revoked, reconnect is xian's hand first (HOST bound 3).
 
 ## Floor prompt / 2476 (for context)
 - 2463, 2470, 2479 closed (PPM). OpenAI halves void for testers, deferred to 2480 (plan 342).
