@@ -1001,7 +1001,22 @@ drops the lead and says `Nothing has been done yet. Tell me what you'd like as a
 request.`; shape 1 (anything else) keeps the lead as its own sentence, `{lead}. If you'd
 like me to {predicate}, ask me directly.` A turn that armed a `SOURCE_FAILED_FLAGS` check
 never loses its lead (the lead may be the true failure report; the floor passes
-`read_failed`). The #2080 short lead keeps its rewrite. Census before building (condition
+`read_failed`). The #2080 short lead keeps its rewrite. **Superseded for uncatalogued offers by issue 2476
+(Arch, mails 01M8M0M6ZJ, 01M8M0P561, 01M8M1WWEX, 01M8M1YXV3; CXO 01M8M0KK9Q, 01M8M17ZZ8;
+2026-11-29):** the seam no longer restates a predicate it has not catalogued, in either
+form. Measured on a tester's base, a reply offering to create a label (which nothing can
+do) left the seam as `If you'd like me to create an "urgent" label…, ask me in your next
+message.`, a false offer written by code. The seam cannot tell a wired action from an
+unwired one without reading free text into an action, so what it writes must be true for
+any predicate. Now: tier 3 (no catalogued family) REMOVES the offer sentence and the rest
+of the reply stands; a compound offer keeps the model's own question (#1901); a bare
+predicate (shape two) is replaced by one fixed sentence, `I haven't changed anything.`
+(`OFFER_ONLY_STAND_IN`), which also stands in when the offer was the whole reply. The
+widened form keeps its lead always and drops the rest (the lead, then the fixed sentence
+for a bare predicate; the lead, then the tier-1 or tier-2 text for a catalogued one).
+`DEGRADE_FORM`, `KEEP_LEAD_FORM` and `NOTHING_DONE_BARE` are gone. Known residual, left on
+purpose: a narrating lead with a full predicate ("Deleting X — want me to delete X?")
+keeps its narration uncorrected. Tiers 1 and 2 (catalogued families) are unchanged. Census before building (condition
 1): 19 new matches over 5,379 served questions in 337 transcript/control files, every one
 an unarmed floor offer. "Which two should I delete — …?" (no opener) is outside the
 family; ADR-083 is its fix (#2310). Regression:

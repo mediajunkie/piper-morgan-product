@@ -375,8 +375,8 @@ def rewrite_offer_sentence(predicate: str) -> str:
     3. **Remove** — the action is not in the catalog. Returns the empty string: the
        offer sentence is dropped and nothing is written in its place. ``enforce_armed_offers``
        puts ``OFFER_ONLY_STAND_IN`` in only when that leaves the reply empty. One
-       exception: a bare predicate ("go ahead", "do that") gets ``NOTHING_DONE_BARE``,
-       which holds no part of any predicate.
+       exception: a bare predicate ("go ahead", "do that") gets ``OFFER_ONLY_STAND_IN``,
+       the same fixed sentence, which holds no part of any predicate.
 
     Tiers 1 and 2 always return a sentence. Tier 3 returns none, by ruling (the 09-23
     "never a bare deletion" is relaxed for it by CXO, mail 01M8M0KK9Q).
@@ -389,10 +389,11 @@ def rewrite_offer_sentence(predicate: str) -> str:
     if is_shape_two_predicate(predicate):
         # "Want me to go ahead?" / "…do that?" comes after the model's own account of an
         # action ("Completing todo #1."). Removing the question alone would leave that
-        # account standing as if it were happening. The sentence #2311 already rules for
-        # this shape says the true thing, names nothing and claims nothing.
-        # LEAD'S CHOICE, put to Arch and CXO with the build (not in their ruling).
-        return NOTHING_DONE_BARE
+        # account standing as if it were happening, so the true correction is written:
+        # CXO's one constant (Arch, mails 01M8M1WWEX and 01M8M1YXV3). It holds no part of
+        # any predicate and invites nothing ("create it?" is shape two as well, so a
+        # sentence that asked for a direct request would invite the very thing).
+        return OFFER_ONLY_STAND_IN
     return ""
 
 
@@ -562,8 +563,6 @@ def _try_arm(
 # whose only object is that / it / this (optionally "up" and/or "now"). Once the lead is
 # dropped, such a pronoun points at nothing. Everything else is shape 1, which keeps the
 # lead as its own sentence and replaces only the offer.
-NOTHING_DONE_BARE = "Nothing has been done yet. Tell me what you'd like as a direct request."
-KEEP_LEAD_FORM = "{lead}. If you'd like me to {predicate}, ask me directly."
 BARE_OFFER_PREDICATES = frozenset(
     {"go ahead", "go on", "go for it", "proceed", "do it", "do that", "do this"}
 )
@@ -583,17 +582,29 @@ def is_shape_two_predicate(predicate: str) -> bool:
 
 
 def rewrite_widened_offer(offer: OfferSentence, *, read_failed: bool = False) -> str:
-    """#2311: the widened (dash-lead) form, rewritten whole; no command string offered.
+    """#2311: the widened (dash-lead) form. Since issue 2476 (Arch, mails 01M8M1WWEX and
+    01M8M1YXV3, 2026-11-29; CXO: "keep the lead, drop the rest") it follows tier 3's
+    rule and never restates the predicate:
 
-    Shape 2 drops the lead (the floor's own narration of an action that isn't
-    happening), unless this turn's read failed: then the lead may be the true failure
-    report, and it is never dropped (CXO 16:45, a state fact, not a word reading)."""
+    * a catalogued predicate: the lead, then the tier-1 or tier-2 text;
+    * an uncatalogued predicate: the lead alone, and after it ``OFFER_ONLY_STAND_IN``
+      when the predicate is bare (shape two), because then the lead is the model's
+      account of an action nobody is taking;
+    * no lead and uncatalogued: nothing (the caller puts the stand-in in only when the
+      reply is left empty).
+
+    KNOWN RESIDUAL, left on purpose: a narrating lead with a FULL predicate ("Deleting X
+    — want me to delete X?") keeps its narration with no correction. Telling a narration
+    from a true report means reading meaning, which this seam must not do.
+
+    ``read_failed`` is kept for the caller's signature; the lead is now always kept, so
+    a true failure report in it can no longer be dropped either way.
+    """
     lead = offer.lead.rstrip(" .,:;")
-    if is_shape_two_predicate(offer.predicate) and not read_failed:
-        return NOTHING_DONE_BARE
+    tail = rewrite_offer_sentence(offer.predicate)
     if not lead:
-        return f"If you'd like me to {offer.predicate}, ask me directly."
-    return KEEP_LEAD_FORM.format(lead=lead, predicate=offer.predicate)
+        return tail
+    return f"{lead}. {tail}" if tail else f"{lead}."
 
 
 # The first word of a clause that asks something in its own right ("is there
