@@ -2263,3 +2263,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2477	CLOSED	Production		On OpenAI the floor sometimes says it can't file an issue, which it can (4 to 6 of 15 at the floor layer)			COMPLETED
 2478	OPEN	Production		'Set up a milestone' routes to the onboarding checklist (provide_setup_guidance), not the milestone decline			
 2479	CLOSED	Production		The general setup checklist offers Slack and a PIPER.md edit the beta does not have	UX,promise:E4-never-lies,surface:web		COMPLETED
+2480	OPEN	Production		OpenAI floor replies for the 11-28 honesty rows are unverified for testers (reruns used xian's PIPER.md base)			
+2481	OPEN	Production		Seeded default personalization rows don't follow the current NEUTRAL_DEFAULT_CONTEXT (copied once; also the classifier's base)			
