@@ -28,6 +28,7 @@ from services.auth.oauth_callback_guard import (
     OAuthCallbackSessionMismatch,
     refusal_redirect_url,
 )
+from services.auth.owner_first_signup import ALREADY_HAS_AN_ACCOUNT_LINE
 from services.auth.password_service import PasswordService
 from services.auth.password_validator import (  # noqa: E402 (issue 2432)
     PASSWORD_CANT_BE_USED_LINE,
@@ -1346,6 +1347,14 @@ async def create_user(
                     logger.warning(
                         "user_creation_failed_invalid_invite_token", username=req.username
                     )
+                    # CXO (mail 01M8KZJMQD): no code at all, in a process in owner setup,
+                    # means the form came from the owner page and someone was first.
+                    # Every other refusal keeps today's line.
+                    if not (req.invite_token or "").strip() and owner_first_signup.armed():
+                        raise UserFacingHTTPException(
+                            status_code=status.HTTP_400_BAD_REQUEST,
+                            detail=ALREADY_HAS_AN_ACCOUNT_LINE,
+                        )
                     raise UserFacingHTTPException(
                         status_code=status.HTTP_400_BAD_REQUEST, detail=INVITE_CODE_NOT_VALID_LINE
                     )

@@ -249,6 +249,11 @@ def test_both_refusals_name_the_setting_and_each_line_is_cxos():
         "PIPER_OWNER_FIRST_SIGNUP is set, but this copy has already been set up, so it "
         "does nothing. Remove it from your .env."
     )
+    assert ofs.SET_BUT_NOT_ONE_LINE == (
+        "PIPER_OWNER_FIRST_SIGNUP is set, but not to 1, so owner setup is off and sign-up "
+        "will ask for an invite code. To turn owner setup on, set it to exactly 1 and "
+        "restart. Otherwise remove it."
+    )
     assert ofs.SIGNUP_PAGE_LINE == (
         "This is a new copy of Piper, so the first account needs no invite code. It "
         "becomes the owner and admin."
@@ -306,6 +311,19 @@ class TestMainPy:
         assert out.returncode == 0, out.stderr
         assert "STARTED armed=False" in out.stdout
 
+    @pytest.mark.parametrize("value", ["true", "yes", "0"])
+    def test_main_says_so_when_the_setting_is_not_one_and_starts_unarmed(self, value):
+        """Arch's condition A: never ignored silently."""
+        out = _run_main({ofs.SETTING: value})
+        assert out.returncode == 0, out.stderr
+        assert ofs.SET_BUT_NOT_ONE_LINE in out.stdout
+        assert "STARTED armed=False" in out.stdout
+        assert value == "0" or value not in out.stdout.replace("STARTED", "")
+
+    def test_main_with_the_setting_on_or_absent_does_not_print_that_line(self):
+        assert ofs.SET_BUT_NOT_ONE_LINE not in _run_main({ofs.SETTING: "1"}).stdout
+        assert ofs.SET_BUT_NOT_ONE_LINE not in _run_main({}).stdout
+
     def test_main_calls_the_refusal_before_any_service_starts(self):
         source = (REPO_ROOT / "main.py").read_text()
         body = source[source.index("async def main():") :]
@@ -351,15 +369,33 @@ async def test_the_audit_row_names_the_account_and_no_secret(new_copy, armed):
 
 
 @pytest.mark.asyncio
-async def test_the_second_account_without_a_code_is_refused_with_todays_line(new_copy, armed):
+async def test_the_second_account_without_a_code_is_refused_with_cxos_line(new_copy, armed):
+    """CXO, mail 01M8KZJMQD: the form that sent no code had no invite field."""
+    await create_user(_req())
+
+    for empty in (None, "", "   "):
+        with pytest.raises(HTTPException) as refused:
+            await create_user(_req(empty))
+        assert refused.value.status_code == 400
+        assert (
+            refused.value.detail
+            == ofs.ALREADY_HAS_AN_ACCOUNT_LINE
+            == (
+                "This copy already has an account, so sign-up now needs an invite code. "
+                "Reload this page to enter one."
+            )
+        )
+    assert await _scalar(new_copy, "SELECT count(*) FROM users") == 1
+
+
+@pytest.mark.asyncio
+async def test_a_wrong_code_keeps_todays_line_even_in_owner_setup(new_copy, armed):
     await create_user(_req())
 
     with pytest.raises(HTTPException) as refused:
-        await create_user(_req())
+        await create_user(_req("NOTAREALTOKEN0000000000"))
 
-    assert refused.value.status_code == 400
     assert refused.value.detail == INVITE_CODE_NOT_VALID_LINE
-    assert await _scalar(new_copy, "SELECT count(*) FROM users") == 1
 
 
 @pytest.mark.asyncio
@@ -388,7 +424,8 @@ async def test_two_concurrent_first_sign_ups_make_exactly_one_account(new_copy, 
         assert len(won) == 1, results
         assert len(lost) == 3
         assert all(
-            isinstance(e, HTTPException) and e.detail == INVITE_CODE_NOT_VALID_LINE for e in lost
+            isinstance(e, HTTPException) and e.detail == ofs.ALREADY_HAS_AN_ACCOUNT_LINE
+            for e in lost
         )
         assert await _scalar(new_copy, "SELECT count(*) FROM users") == 1
         assert await _scalar(new_copy, "SELECT count(*) FROM users WHERE is_admin") == 1
@@ -433,7 +470,7 @@ async def test_deleting_every_account_does_not_open_it_again(new_copy, armed):
     with pytest.raises(HTTPException) as refused:
         await create_user(_req())
 
-    assert refused.value.detail == INVITE_CODE_NOT_VALID_LINE
+    assert refused.value.detail == ofs.ALREADY_HAS_AN_ACCOUNT_LINE
     assert await _scalar(new_copy, "SELECT count(*) FROM users") == 0
     async with new_copy() as session:
         assert await ofs.is_open(session) is False

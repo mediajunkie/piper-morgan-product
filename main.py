@@ -181,15 +181,19 @@ def refuse_unsafe_owner_first_signup(bind_host: str) -> None:
     """Issue 2474 (Arch, mails 01M8GBYFT7 and 01M8GCJRT5): with
     ``PIPER_OWNER_FIRST_SIGNUP=1``, refuse to start on a hosted deployment, and refuse
     to start when the server would listen anywhere but this computer. Each refusal
-    prints its named line and exits; the setting is never ignored silently. When
-    neither applies, arm the owner route for this process. With the setting off this
-    does nothing at all."""
+    prints its named line and exits; the setting is never ignored silently: a value
+    other than ``1`` leaves owner setup off, and one line says so. When neither
+    refusal applies, arm the owner route for this process. With the setting absent
+    this does nothing at all."""
     from services.auth import owner_first_signup
 
     line = owner_first_signup.startup_refusal(bind_host)
     if line is not None:
         print(line, file=sys.stderr)
         sys.exit(1)
+    if owner_first_signup.set_but_not_one():
+        # Arch's condition A: Piper starts, unarmed, and says the setting is off.
+        print(f"\n   {owner_first_signup.SET_BUT_NOT_ONE_LINE}\n")
     owner_first_signup.arm(bind_host)
 
 
