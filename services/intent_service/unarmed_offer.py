@@ -355,8 +355,9 @@ def bind_catalogued_command(predicate: str) -> Optional[Tuple[CommandFamily, str
 #
 # Only when the offer question was the whole reply does one fixed sentence stand in,
 # so a reply is never empty. It names no action, claims no ability and invites no ask.
-# DRAFT WORDS BY LEAD, awaiting CXO's (asked in mail 01M8M0TSCV).
-OFFER_ONLY_STAND_IN = "Tell me in a sentence what you'd like done."
+# CXO's words (mail 01M8M17ZZ8): the reply was only a question, so nothing was done,
+# and an offer just vanished; this says the one fact the person may wonder about.
+OFFER_ONLY_STAND_IN = "I haven't changed anything."
 
 
 def rewrite_offer_sentence(predicate: str) -> str:

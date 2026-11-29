@@ -115,6 +115,10 @@ def test_paragraphs_keep_their_breaks_when_an_offer_is_removed():
     )
 
 
+def test_the_stand_in_is_cxos_words():
+    assert OFFER_ONLY_STAND_IN == "I haven't changed anything."
+
+
 def test_the_stand_in_names_nothing_and_invites_no_ask():
     for phrase in ("me to", "I can", "I'll", "ask me", "next message", "{", "}"):
         assert phrase not in OFFER_ONLY_STAND_IN
