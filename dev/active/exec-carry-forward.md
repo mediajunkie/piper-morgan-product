@@ -55,4 +55,4 @@ Floor prompt passes served (5b97938242, d5960226ce, edda6e2ba5); 2463, 2470, 247
 - key: 1715-review. Filed: 2026-10-31. Issue 1715 closed (CIO 11-06). Walk it on xian's talk list only if he wants it.
 
 ## Coming, not yet asked (11-29)
-- 2474 owner-first sign-up: built on branch `lead/2474-owner-first` (87ad34c9e6), carries a migration (`w2474owner`, one new table), so its promotion needs xian's word. Lead asks through Exec only after Arch (five points, point 5 a lint ruling) and HOST (custody, six conditions) conform (01M8KZ5BXV). Then: one plain yes/no for xian on the rollup. Arch conforms on all five (01M8KZAWHD; condition A: a setting other than `1` prints one line; lint comment rewritten), HOST conforms (01M8KZB646). Next: condition A, full suite on the landing commit, then Lead's ask.
+- 2474 owner-first sign-up: LANDED cfc52fa231 (Lead 01M8M2VH1M); Arch (01M8M350XX) and HOST (01M8M35V9P) conform. Promotion carries migration `w2474owner`: xian's yes/no is on the rollup (v1226), asked after Step G. Docs' guide steps 6 and 8 written (HOST's two safety suggestions to Docs).
