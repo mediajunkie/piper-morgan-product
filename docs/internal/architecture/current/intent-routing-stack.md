@@ -6534,6 +6534,35 @@ later hit of that text, from any user. Rule (Arch, decisions.log 2026-10-16 08:3
 (`if user_id:` in `_process_intent_internal`) and never comes from the cache. B3 referent resolution sits above
 the cache and is unaffected. Pins: `tests/unit/services/intent_service/test_intent_cache_fresh_objects_2054.py`.
 
+## The floor's capability list is in the router grammar's words (2026-11-29, issue 2476)
+
+Arch's rulings (mails 01M8M0M6ZJ, 01M8M2GPD3, 01M8M2J955, 01M8M37C22), CXO's closing
+sentence (01M8M2GYX3). The floor's system prompt carries a manifest of what chat can do
+(`conversational_floor.capability_manifest_block`, #1517). Until this change its list was
+the bare internal names from `wired_chat_actions()` ("add_project, analyze_blockers, …").
+Now each wired operation is one line in the text `derive_routing_grammar` gives it (the
+rail entry's description or `ACTION_DESCRIPTIONS`, with the `ACTION_EXAMPLES` example where
+present); a wired name the grammar has no operation for keeps its bare name. The list
+closes with `PLAIN_LIST_CLOSING_SENTENCE`. The static prose around the list is unchanged
+and still names no capability. The text is computed once per process
+(`capability_manifest_block.cache_clear()` for a test that changes a registry).
+
+Why: measured on the base a tester's account is served (the seeded default, 830
+characters), a request to create a milestone, which nothing can do, was answered "I can
+create milestones over in GitHub" 10 of 10 with bare names, and "that can't be done from
+chat" 10 of 10 with this list; a wired control was never declined
+(`dev/2026/11/29/2476-measurement/`, arms H and D). PM's own base (PIPER.md) describes
+GitHub's abilities in plain words, which is why floor measurements built on it had not
+shown the defect. Cost: about 7,300 more characters in each floor prompt.
+
+**One source, two readers.** The router's catalog and this list render the same
+description. A description that reads badly (33 of the 72 wired operations had a handler's
+name or three words or fewer on 2026-11-29) is corrected at the registry, and because the
+router reads it too, the edit goes through rule 7's screen. It is never corrected by
+writing a second line for the floor.
+
+Not changed: the classifier's prompt, the router's prompt, `NEUTRAL_DEFAULT_CONTEXT`.
+
 ## A write filed under a floor category reaches its handler, marked, and asks (2026-11-06, #2219 row 3)
 
 Served on alpha `0d4938cf23`: after "show my todos", "complete the second one" was classified
