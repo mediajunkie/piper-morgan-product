@@ -165,7 +165,9 @@ def test_the_short_lead_keeps_its_present_rewrite():
     [offer] = detect_offer_questions("Got it — want me to go ahead?")
     assert offer.widened is False
     out, _ = enforce_armed_offers("Got it — want me to go ahead?")
-    assert out == "If you'd like me to go ahead, ask me in your next message."
+    # Issue 2476 (2026-11-29): tier 3 no longer restates the predicate. A bare one gets
+    # the sentence this file's own ruling wrote for the widened form.
+    assert out == NOTHING_DONE_BARE
 
 
 def test_a_spaced_hyphen_is_a_dash():
@@ -211,10 +213,7 @@ def test_a_period_inside_a_closing_quote_ends_the_sentence():
 def test_the_narrated_complete_ask_is_rewritten():
     out, rewrites = enforce_armed_offers(_NARRATED_COMPLETE)
     assert rewrites == 1
-    assert (
-        out
-        == 'Completing todo #1 — "review prs." If you\'d like me to go ahead, ask me in your next message.'
-    )
+    assert out == 'Completing todo #1 — "review prs." ' + NOTHING_DONE_BARE
     assert "?" not in out
 
 

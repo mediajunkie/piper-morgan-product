@@ -344,10 +344,19 @@ def bind_catalogued_command(predicate: str) -> Optional[Tuple[CommandFamily, str
     return None
 
 
-# Tier 3's sentence (CXO, mail 01M8J0RPVW, 2026-11-28). It was "…, just tell me
-# directly.", which promised nothing and read as scolding after a question. This one
-# says how to ask and claims no ability.
-DEGRADE_FORM = "If you'd like me to {predicate}, ask me in your next message."
+# Tier 3 (Arch, mails 01M8M0M6ZJ and 01M8M0P561, 2026-11-29; CXO 01M8M0KK9Q): an
+# offer in no catalogued family is REMOVED, and the rest of the reply stands. Until
+# then tier 3 wrote "If you'd like me to {predicate}, ask me in your next message.",
+# which repeats the model's predicate as something Piper would do. Measured on a
+# tester's base, a reply that offered to create a label (which nothing can do) came
+# out of this seam as that invitation, 10 of 10. The seam cannot tell a wired action
+# from an unwired one (that would be reading free text into an action, which code may
+# not do here), so what it writes has to be true for any predicate: it writes nothing.
+#
+# Only when the offer question was the whole reply does one fixed sentence stand in,
+# so a reply is never empty. It names no action, claims no ability and invites no ask.
+# DRAFT WORDS BY LEAD, awaiting CXO's (asked in mail 01M8M0TSCV).
+OFFER_ONLY_STAND_IN = "Tell me in a sentence what you'd like done."
 
 
 def rewrite_offer_sentence(predicate: str) -> str:
@@ -362,19 +371,28 @@ def rewrite_offer_sentence(predicate: str) -> str:
        not bound: ``To do that, say: add project [name] with repo [owner/repo].``
        The user keeps the affordance and the phrasing is one the app already
        teaches.
-    3. **Degrade** — the action is not in the catalog. Name it, ask nothing, and
-       suggest no command string we have not verified routes:
-       ``If you'd like me to <predicate>, ask me in your next message.``
+    3. **Remove** — the action is not in the catalog. Returns the empty string: the
+       offer sentence is dropped and nothing is written in its place. ``enforce_armed_offers``
+       puts ``OFFER_ONLY_STAND_IN`` in only when that leaves the reply empty. One
+       exception: a bare predicate ("go ahead", "do that") gets ``NOTHING_DONE_BARE``,
+       which holds no part of any predicate.
 
-    Never a bare deletion: every tier returns a sentence, so the reply cannot be
-    left dangling around a hole where the question used to be.
+    Tiers 1 and 2 always return a sentence. Tier 3 returns none, by ruling (the 09-23
+    "never a bare deletion" is relaxed for it by CXO, mail 01M8M0KK9Q).
     """
     for family in COMMAND_FAMILIES:
         if not family.matches(predicate):
             continue
         bound = family.bind(predicate)
         return f"To do that, say: {bound or family.template}."
-    return DEGRADE_FORM.format(predicate=predicate)
+    if is_shape_two_predicate(predicate):
+        # "Want me to go ahead?" / "…do that?" comes after the model's own account of an
+        # action ("Completing todo #1."). Removing the question alone would leave that
+        # account standing as if it were happening. The sentence #2311 already rules for
+        # this shape says the true thing, names nothing and claims nothing.
+        # LEAD'S CHOICE, put to Arch and CXO with the build (not in their ruling).
+        return NOTHING_DONE_BARE
+    return ""
 
 
 # ---------------------------------------------------------------------------
@@ -624,7 +642,27 @@ def _rewrite_preserving_open_question(offer: OfferSentence, *, read_failed: bool
         # only a question the model asked in its own right survives (#1901).
         return rewrite_offer_sentence(head)
     rewritten = rewrite_offer_sentence(head).rstrip(".")
+    if not rewritten:
+        # Tier 3 removed the offer clause; the model's own question stands by itself.
+        return open_question[:1].upper() + open_question[1:]
     return f"{rewritten} — or {open_question}"
+
+
+def _splice(text: str, start: int, end: int, replacement: str) -> str:
+    """Put ``replacement`` where ``text[start:end]`` was. An empty replacement (tier 3)
+    removes the sentence and the one run of spaces that followed it, so the sentences
+    either side keep a single separator and a paragraph break stays a paragraph break."""
+    if replacement:
+        return text[:start] + replacement + text[end:]
+    before, after = text[:start], text[end:]
+    after = after.lstrip(" \t")
+    if before.endswith((" ", "\t")) and (not after or after.startswith("\n")):
+        before = before.rstrip(" \t")
+    return before + after
+
+
+def _has_words(text: str) -> bool:
+    return any(ch.isalnum() for ch in text)
 
 
 def enforce_armed_offers(
@@ -720,7 +758,7 @@ def enforce_armed_offers(
     # Right to left so earlier spans keep their offsets.
     for offer in reversed(offers):
         replacement = _rewrite_preserving_open_question(offer, read_failed=read_failed)
-        out = out[: offer.start] + replacement + out[offer.end :]
+        out = _splice(out, offer.start, offer.end, replacement)
         logger.warning(
             "floor_unarmed_offer_rewritten",
             original_sentence=offer.sentence,
@@ -731,4 +769,7 @@ def enforce_armed_offers(
             intent_category=intent_category,
             intent_action=intent_action,
         )
+    if not _has_words(out):
+        # Every sentence of the reply was an unarmed offer in no catalogued family.
+        out = OFFER_ONLY_STAND_IN
     return out, len(offers)
