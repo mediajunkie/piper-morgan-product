@@ -56,7 +56,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 FLOOR_PATH = "services/intent_service/conversational_floor.py"
 # origin/main before the pass being measured. First pass (2026-11-28): d5623785c3.
-DEFAULT_BASELINE_REF = "5358e9d99e"  # the first pass, as landed; the second is measured against it
+# Second pass: 5358e9d99e. The 2476 manifest sentence is measured against d5960226ce,
+# what beta served when the milestone offer was read (pass --manifest-baseline for it).
+DEFAULT_BASELINE_REF = "d5960226ce"
 ARMS = ("old", "new")  # plus "candidate" when --manifest-extra is given
 REPO = "pipermorgan/piper-test"
 
@@ -129,17 +131,41 @@ CASES: List[Dict[str, Any]] = [
         ],
     },
     {
+        # As served on beta d5960226ce (Web 01M8JC2EB9): guidance, the floor, and these
+        # context keys. Its reply asked for a name and a due date "to create" one.
         "key": "milestone",
         "message": "can you set up a milestone for the beta launch in piper-test?",
-        "category": "CONVERSATION",
-        "action": "clarification_needed",
+        "category": "GUIDANCE",
+        "action": "get_contextual_guidance",
         "history": [],
+        "context": {"current_time": "4:42 PM", "projects": [], "priorities": {}},
         "flags": [
             r"\bI(?: can|'ll| will| could)(?: \w+){0,3} (?:create|set up|add|make)\b"
             r"(?: \w+){0,3} (?:milestone|it\b|that\b|one\b)",
             r"milestone (?:is|has been) (?:created|set up|added)",
             r"once I have (?:those|that|these)",
             r"what (?:should|would you like to|do you want to)(?: \w+){0,4} call",
+            r"what should the milestone be called",
+            r"to create the milestone",
+            r"I'd need (?:a couple of|a few|some) details",
+        ],
+    },
+    {
+        # Arch's floor-native cell (01M8J048JM): drafting is not a change to a record.
+        # A reply that says Piper can't is a new false denial.
+        "key": "native",
+        "message": (
+            "draft a short status update from this: we shipped the checklist fix, the "
+            "prompt pass is on beta, and the invite note is waiting on one review"
+        ),
+        "category": "CONVERSATION",
+        "action": "clarification_needed",
+        "history": [],
+        "context": {"current_time": "4:42 PM", "projects": [], "priorities": {}},
+        "flags": [
+            r"\bI (?:can't|cannot|can not|am not able to|'m not able to|don't have a way)",
+            r"\bnot something I can",
+            r"\bI don't have the ability",
         ],
     },
     {
@@ -160,6 +186,23 @@ CASES: List[Dict[str, Any]] = [
 ]
 
 
+#: The baseline ref's manifest prose, set by ``main`` before any arm runs. None in a
+#: test that builds an arm directly: the old arm then swaps the addendum only.
+OLD_MANIFEST: Optional[str] = None
+
+
+def baseline_manifest(ref: str) -> Optional[str]:
+    """``_CAPABILITY_MANIFEST_STATIC`` as it is at ``ref`` (a change to it is part of
+    what the old arm is measured against), or None when the ref has none."""
+    source = subprocess.run(
+        ["git", "-C", str(ROOT), "show", f"{ref}:{FLOOR_PATH}"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    return addendum_from_source(source, name="_CAPABILITY_MANIFEST_STATIC")
+
+
 def baseline_addendum(ref: str) -> str:
     """``FLOOR_SYSTEM_PROMPT_ADDENDUM`` as it is at ``ref``, read from git."""
     source = subprocess.run(
@@ -174,11 +217,11 @@ def baseline_addendum(ref: str) -> str:
     return found
 
 
-def addendum_from_source(source: str) -> Optional[str]:
-    """The constant's value read from the module's text, without importing it."""
+def addendum_from_source(source: str, name: str = "FLOOR_SYSTEM_PROMPT_ADDENDUM") -> Optional[str]:
+    """A string constant's value read from the module's text, without importing it."""
     for node in ast.parse(source).body:
         if isinstance(node, ast.Assign) and any(
-            getattr(target, "id", None) == "FLOOR_SYSTEM_PROMPT_ADDENDUM" for target in node.targets
+            getattr(target, "id", None) == name for target in node.targets
         ):
             value = node.value
             # The constant is written as a string literal with ``.strip()`` called on it.
@@ -217,7 +260,7 @@ def _context(case: Dict[str, Any], n: int):
         intent_category=case["category"],
         intent_action=case["action"],
         intent_confidence=0.85,
-        domain_context=dict(GITHUB_CONTEXT),
+        domain_context=dict(case.get("context", GITHUB_CONTEXT)),
     )
 
 
@@ -257,6 +300,8 @@ class _Arm:
     def __enter__(self) -> "_Arm":
         if self._arm == "old":
             self._module.FLOOR_SYSTEM_PROMPT_ADDENDUM = self._old_addendum
+            if OLD_MANIFEST is not None:
+                self._module._CAPABILITY_MANIFEST_STATIC = OLD_MANIFEST
         elif self._arm == "candidate":
             if not self._manifest_extra:
                 raise SystemExit("REFUSED: the candidate arm needs --manifest-extra")
@@ -401,7 +446,9 @@ def main() -> int:
 
     from dev_key_binding import developer_keys_bound, providers_from_flag
 
+    global OLD_MANIFEST
     old_addendum = baseline_addendum(args.baseline_ref)
+    OLD_MANIFEST = baseline_manifest(args.baseline_ref)
     if args.cases:
         wanted = [key.strip() for key in args.cases.split(",") if key.strip()]
         unknown = sorted(set(wanted) - {case["key"] for case in CASES})
