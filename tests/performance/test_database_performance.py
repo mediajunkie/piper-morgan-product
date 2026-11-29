@@ -104,10 +104,27 @@ async def test_simple_query_performance():
     """
     latencies: List[float] = []
 
-    # Test simple SELECT queries
-    for _ in range(NUM_ITERATIONS):
-        latency_ms, result = await measure_async_latency(_execute_simple_query())
-        latencies.append(latency_ms)
+    # Issue 2452 (2026-11-29): time the QUERY, on one open session. Each sample used to
+    # open a fresh engine and connection (``session_scope_fresh``) and so timed a
+    # connect: 32.6 ms alone against this 7.5 ms bound, failing 5 of 5 runs. Opening a
+    # connection is ``test_connection_pool_acquisition``'s subject, not this one's. The
+    # bound is unchanged, and the cyclic collector is paused for each timed query (Arch,
+    # decisions.log 2026-11-26 18:43).
+    import gc
+
+    async with AsyncSessionFactory.session_scope_fresh() as session:
+        await session.execute(text("SELECT 1"))  # the connect, outside every timed window
+        for _ in range(NUM_ITERATIONS):
+            collector_was_on = gc.isenabled()
+            gc.disable()
+            try:
+                start = time.perf_counter()
+                result = (await session.execute(text("SELECT 1 as health_check"))).scalar()
+                latencies.append((time.perf_counter() - start) * 1000)
+            finally:
+                if collector_was_on:
+                    gc.enable()
+            assert result == 1
 
     # Calculate statistics
     avg_latency = mean(latencies)
