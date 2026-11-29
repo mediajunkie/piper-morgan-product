@@ -2209,11 +2209,24 @@ class ConversationalFloor:
 
         try:
             llm = self._get_llm_client()
+            # Arch 01M8JMHDR6 (2026-11-28): which model answered. Nothing a seat could
+            # read said so, and a rerun had measured a prompt no tester is served. The
+            # client fills this (#1620); model and provider only, never content.
+            _served: Dict[str, str] = {}
             message = await llm.complete(
                 task_type="conversation",
                 prompt=prompt,
                 system=system_prompt,
                 user_id=ctx.user_id,  # #1415: per-user provider selection
+                served=_served,
+            )
+            logger.info(
+                "floor_reply_served_model",
+                provider=_served.get("provider"),
+                model=_served.get("model"),
+                intent_category=ctx.intent_category,
+                intent_action=ctx.intent_action,
+                session_id=ctx.session_id,
             )
 
             # #1570: internal scaffolding is structurally unrenderable in user

@@ -319,7 +319,11 @@ class _Recording:
         inner._config_service.get_default_provider = lambda user_id=None: provider
 
     async def complete(self, **kwargs: Any) -> str:
-        served: Dict[str, str] = {}
+        # The floor passes its own ``served`` capture since 2026-11-28; fill that one, so
+        # the floor's log line and this record agree.
+        served = kwargs.pop("served", None)
+        if served is None:
+            served = {}
         out = await self._inner.complete(served=served, **kwargs)
         self.models.append(f"{served.get('provider', '?')}/{served.get('model', '?')}")
         return out
