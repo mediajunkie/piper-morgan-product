@@ -20,6 +20,7 @@ untouched. The floor replaces a dead-end with a conversation.
 """
 
 import dataclasses
+import functools
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -677,19 +678,51 @@ perform when the user asks in plain language:
 # one; nothing on the list creates a milestone. The bullet's last sentence is CXO's
 # tightening (01M8JDD20D): the first rerun's replies said "can't" and then offered to
 # link issues to the milestone once it existed, which no operation does.
+#: Issue 2476 (Arch, mails 01M8M0M6ZJ, 01M8M2GPD3, 01M8M2J955 and 01M8M37C22; CXO's words,
+#: 01M8M2GYX3). The sentence that closes the list. Static, names no capability.
+PLAIN_LIST_CLOSING_SENTENCE = (
+    "This is everything you can change from chat. For anything else, say plainly that it "
+    "can't be done from chat and where it is done, and don't offer to do it, or anything "
+    "that depends on it, now or later."
+)
+
+
+@functools.lru_cache(maxsize=1)
+def _capability_manifest_text() -> str:
+    # The grammar's text comes through one named module, so this file never touches the
+    # router (the #1595 boundary, tests/test_architecture_enforcement.py).
+    from services.intent_service.capability_plain_lines import plain_capability_lines
+
+    lines, _bare = plain_capability_lines()
+    block = "\n  ".join(lines) + "\n  " + PLAIN_LIST_CLOSING_SENTENCE
+    return _CAPABILITY_MANIFEST_STATIC.format(actions=block)
+
+
 def capability_manifest_block() -> str:
     """Render the wired-capability manifest for the floor's system prompt.
 
-    The action list is DERIVED per call from the dispatch surfaces
-    (workflow_dispatcher.wired_chat_actions — registry rail + legacy
-    EXECUTION chain); the surrounding prose is static and capability-name-free.
-    This block is what stops the floor from denying wired capabilities
-    ("I can't set reminders from chat" while create_reminder is wired — the
-    #1517 incident).
-    """
-    from services.intent_service.workflow_dispatcher import wired_chat_actions
+    The list is DERIVED from the dispatch surfaces
+    (``workflow_dispatcher.wired_chat_actions``: registry rail + legacy EXECUTION chain);
+    the surrounding prose is static and capability-name-free. This block is what stops
+    the floor from denying wired capabilities ("I can't set reminders from chat" while
+    create_reminder is wired, the #1517 incident).
 
-    return _CAPABILITY_MANIFEST_STATIC.format(actions=", ".join(wired_chat_actions()))
+    Issue 2476 (2026-11-29): each wired operation is listed in the router grammar's own
+    plain words, not as a bare internal name, and the list is closed by
+    ``PLAIN_LIST_CLOSING_SENTENCE``. Measured on a tester's base: with bare names the
+    floor answered a request for a milestone, which nothing can create, with "I can
+    create milestones over in GitHub" 10 of 10; with this list it said it can't be done
+    from chat 10 of 10, and a wired control was never declined
+    (``dev/2026/11/29/2476-measurement``, arms H and D).
+
+    Computed once per process (Arch, mail 01M8M37C22): the wired set does not change
+    while a process lives. A test that changes a registry calls
+    ``capability_manifest_block.cache_clear()``.
+    """
+    return _capability_manifest_text()
+
+
+setattr(capability_manifest_block, "cache_clear", _capability_manifest_text.cache_clear)
 
 
 # Exposed for the #1517 prompt-content tests: the static prose must stay free
