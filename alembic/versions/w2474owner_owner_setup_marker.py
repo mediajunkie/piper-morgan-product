@@ -27,30 +27,22 @@ branch_labels = None
 depends_on = None
 
 
-def _has_table(name: str) -> bool:
-    return sa.inspect(op.get_bind()).has_table(name)
-
-
 def upgrade() -> None:
-    # Skipped when the table is already there: a database built with
-    # ``DatabaseConnection.create_tables()`` (the self-host wizard) has every
-    # model's table before any migration runs (the v2327floored lesson).
-    if not _has_table("owner_setup_marker"):
-        op.create_table(
-            "owner_setup_marker",
-            sa.Column("id", sa.Integer(), autoincrement=False, nullable=False),
-            sa.Column("first_user_id", sa.UUID(), nullable=True),
-            sa.Column(
-                "created_at",
-                sa.DateTime(timezone=True),
-                nullable=False,
-                server_default=sa.text("now()"),
-            ),
-            sa.PrimaryKeyConstraint("id"),
-            sa.CheckConstraint("id = 1", name="owner_setup_marker_single_row"),
-        )
+    # Created plainly, with no skip-if-exists guard (#2372, Arch 2026-11-14).
+    op.create_table(
+        "owner_setup_marker",
+        sa.Column("id", sa.Integer(), autoincrement=False, nullable=False),
+        sa.Column("first_user_id", sa.UUID(), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            nullable=False,
+            server_default=sa.text("now()"),
+        ),
+        sa.PrimaryKeyConstraint("id"),
+        sa.CheckConstraint("id = 1", name="owner_setup_marker_single_row"),
+    )
 
 
 def downgrade() -> None:
-    if _has_table("owner_setup_marker"):
-        op.drop_table("owner_setup_marker")
+    op.drop_table("owner_setup_marker")
