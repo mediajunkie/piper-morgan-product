@@ -298,3 +298,6 @@ ADR-078 D4: the classifier stays stateless — also an ESSENCE standing rule.
 #1481 Slack principal · #1459 original_message ratchet (Lead's build) · #1462 PDR-006 · #973
 MEM-CACHE · ADR-068 prep (gated on PPM naming a live sprint) · m-40/m-30 proven-bar watches.
 
+
+## 11-28 (STOP 21:27)
+Day closed. Open on wake, each with its blocker: the bundled measurement (xian's go via Exec, then read Lead's head, which must include the REPLY_BEHAVIOR_GUIDELINES_LINES line); the UPDATE_ISSUE token (xian), then 2469's served turns and conditions 5 and 6; the ed7ec8380e head read (Lead, after xian's set); the 2476 link and label remainders (next floor pass, neutral base); the 2478 Haiku rows (PPM); the seeded-row question (with 2410); the document discussion Tue 12-01.
