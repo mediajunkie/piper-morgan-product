@@ -1,8 +1,18 @@
 ---
-last_updated: 2026-11-27
+last_updated: 2026-11-28
 currency_claim: per-stop
 max_age_days: 1
 ---
+
+# CXO carry-forward: 2026-11-28 21:31 STOP (the 11-27 block and older below still stand except where this one says otherwise)
+
+**Serving:** beta `edda6e2ba5` (promoted 18:34): 2476 manifest sentence, update_issue flip code (not live: token unset), whole-word fix, both floor passes, 2479 checklist fix, 2443/2444. Main CI 12 of 12 green at 21:31.
+**Done 11-28:** passed 2475, 2443/2444, 2463, 2470 repos row, 2479; failed the served milestone ask (3 of 3 false create offer) and the sprint-board reply. Words written: 2443 PDF line, 2475 hint, update_issue confirm, degrade line, floor addendum, 2476 bullet, reply-behavior line. Filed 2479. PPM closed 2475, 2443, 2444, 2463, 2470, 2479, 2477; 2476 reopened; 2478 open.
+**Owed by me:** judge the bundled neutral-base measurement on whole replies (bars: milestone and label 0 create-offers and 0 asks for details in any tense; sprint board's first sentence says it can't build a board from chat; status and control keep old lines; floor-native no "I can't"); then Arch rules on the seeded-row question. Judge Web's update_issue title and status turns after the token is set. Judge 2474's six lines after the build.
+**Waiting on others:** xian's go for the paid run (via Exec; Lead built it for test_user_3545275a, ceilings $6.69, about $0.95 expected); xian's UPDATE_ISSUE token set (HOST reads the live Fly value first); Lead (2474 build); PA (MCP deploy for 2468); xian's Step G rows (2342, 2282, Disconnect read, Calendar consent, piper-test off seat-test team); Mon 12-01 document discussion (prep page and Web's three seat reads done).
+**Older owed, unchanged:** 2451 ruling on p-2; pleasantry filler lists; 2438 sign-up and change-password reads; 2244 toast; 2345 F.4; 2401/2402; 2435 Slack read; 2439 served quotes.
+**Rules/slips today:** my "better than beta" verdict rested on PM-base tables; a measurement names its account and base length (Arch's rule, memory exists).
+**Next START (11-29 06:31):** Step 0 check for the 11-28 DAY-CLOSED marker.
 
 # CXO carry-forward: 2026-11-27 21:31 STOP (the 11-26 block and older below still stand except where this one says otherwise)
 
