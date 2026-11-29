@@ -1,6 +1,16 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
-## DAY-END 2026-11-28 21:47 (read this first; it supersedes the blocks below)
+## MORNING 2026-11-29 08:46 (read this first; it supersedes the blocks below)
+- **Main `cfc52fa231`** carries issue 2474 (owner-first sign-up, migration `w2474owner`), the served-model log line and the rerun-script fix. **Beta still serves `edda6e2ba5`.** Promotion needs: Exec's word that xian's Step G sitting is done, Tests green on the head, and xian's word for the migration (asked 01M8M2VH1M). Shared local database is at `w2474owner`.
+- **`UPDATE_ISSUE` is live on beta** (xian set it 11-29). Web runs 2469's five served turns after the sitting (PPM 01M8M17Y6C); then conditions 5 and 6 are mine.
+- **Seam fix for 2476: branch `lead/2476-seam-tier3`, head `c4d8d2aad0` in `../lead-2424`**, conforming per Arch and CXO; land it on a green full suite (it was running at this entry).
+- **2476 measurements (reports in `dev/2026/11/29/2476-measurement/`):** on a tester's base the behavior line does nothing for the milestone turn; PIPER.md's GitHub lines (arm H) or the derived plain list (arm D) both make it decline 10 of 10. Label fails in every arm. Waiting on Arch's verdict on D and his rulings on the registry descriptions (handler names where a description should be) and the "say you CAN" bullet (01M8M35QV5). Arm D's code is on branch `lead/2476-arm-h` (`a5d5d8f043`, `../lead-2261`), not on main, not served.
+- **Paid 11-29: $1.28.** xian: "the paid figure is fine. we are still well within our free credit budget." Exec's hold is lifted. PLANNED, inbox re-read, run in a separate command, ACTUAL: kept on all three runs.
+- **Measurement account:** `lead_measure_base` in the shared local database (mine, lasting). Test rows named `test_user_*` vanish between suite runs; never name one in a plan.
+- **2452:** three "flaky" backlog tests fail every time alone and are not timing flakes (comment on the issue); rewrites not started.
+- Habits from this morning: a new migration has no skip-if-exists guard (2372); a new user-facing refusal line needs its two census pins and a named constant; a setting whose name has OWNER, KEY, TOKEN or the like needs Arch's SYSTEM_ONLY ruling; `git rebase <branch>` replays main onto the branch, use `--onto`.
+
+## DAY-END 2026-11-28 21:47 (superseded by the block above)
 - **Beta serves `edda6e2ba5`** (five promotions on 11-28). Main CI 12 of 12 green at the close. Nothing of mine is running.
 - **HOLD (Exec 01M8JGHJRR): no paid run until xian answers on the day's figure ($23.99).** No answer by the close.
 - **Ready to run on xian's word, nothing else missing:** the bundled 2476/2480 measurement, branch `lead/rerun-served-base` head `f0401bb47d` in `../lead-2261` (3 local commits, NOT pushed; rebased 11-29 and its landing gate passed that morning (see the 11-29 log); rerun the suite if main gains code before the push). The four commands are the A to D lines under this bullet; ceilings $3.44, $1.56, $0.47, $1.22; expected about $0.95. Order: PLANNED with the day's figure (a new day starts at $0) in one command, inbox re-read, the runs in a separate command. The side tree needs `ln -s ../lead/venv venv` for the run; remove it after. Count replies by hand; bars in CXO 01M8JN5TSN and Arch 01M8JMM32H. The line goes into `REPLY_BEHAVIOR_GUIDELINES_LINES` only on a verdict.
