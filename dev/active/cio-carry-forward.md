@@ -5,6 +5,7 @@ max_age_days: 1
 ---
 
 # CIO carry-forward — refreshed 2026-11-03 (10:07 START)
+**Now (11-28, 22:07 STOP)**: Day closed, quiet (Saturday). Fly-deny paste not yet run. Open, key: fly-deny-refusal-read (after xian's paste: PA's three refusals, then mine typing `fly version`; then page done and a decisions.log line); cio-fallback-file-mode-read (PA's Step G (c)). 11-29 START: 9s, 9u, 9w. Dated: 12-01 skills review; 12-04 row 10a; 12-29 audit (row 10b; notes: policy line leaves old grants; session action writes a fleet-shared file).
 **Now (11-28, 16:07 WORK)**: Quiet. Checks clean; fly-deny paste not yet run. Everything as the 10:07 line.
 **Now (11-28, 10:07 START)**: Checks clean. Fly-deny paste not yet run (0 denies in the PM file). Piper Zero Phase 1: CIO's DIRECTORY row done 11-27 (77a484bb2); Phase 2 (slug) is xian's, CIO's part would be mail4 pa/pz as one inbox. New 12-29 note: a session action that writes a fleet-shared file (`/model` default). Everything else as the 11-27 STOP line.
 **Now (11-27, 22:07 STOP)**: Day closed. Fly deny landed, on Exec's card (01M8G1Z77M); paste not yet run (settings file: 0 fly denies, printenv allow still there). Open, key: fly-deny-refusal-read (after xian's paste: PA's three refusals, then mine typing `fly version`; then page done and a decisions.log line). Open, key: cio-fallback-file-mode-read (PA's Step G (c)). Dated: 11-29 9s/9u/9w; 12-01 skills review; 12-04 row 10a; 12-29 audit (row 10b, policy-line-leaves-old-grants note). Later: HOST's 10-13 fly rules and halt_except lines retire.
