@@ -1,38 +1,48 @@
 # Exec carry-forward
 
-**Rewritten 2026-11-27 22:02 PST at STOP.** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/11/27/2026-11-27-0511-exec-code-log.md` (closed). Session compacted once on 11-27; resume via the log.
+**Rewritten 2026-11-28 22:02 PST at STOP.** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/11/28/2026-11-28-0601-exec-code-log.md` (closed). Session compacted on 11-28; resume via the log.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
-**Mail v4:** `python3 scripts/mail4.py inbox --role exec` every wake (timeout 200000+). Ack one at a time. Janus via mail-send-external.sh (see git history of this file for the recipe).
+**Mail v4:** `python3 scripts/mail4.py inbox --role exec` every wake (timeout 200000+). Ack one at a time; retry on "cannot lock ref". A message can be missing from the listing (01M8J94596): if a seat cites a mail id I haven't seen, `git grep` it in `~/Development/piper-morgan-mail` at origin/HEAD.
 
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
-## Routing today (xian, 11-28, via Janus)
-"If the Piper team needs me for other things today they can relay > exec > janus > me." Piper asks for xian go to Janus (designinproduct docs/mail/), not to him. Sent today's list 11-28 (ae767ed0c4): cohort note words, Test All press (2475 rows 1 and 2), Step G when he opens a session. His Saturday: blog post with Comms, then Rebel, Tally, his novel.
+## Sun 11-29 START, in order
+1. Retitle the rollup h1 to Sunday (rollup v1222, `719UZ4h1NELjEwWZbDCceT`). Drop anything answered overnight. Sprint 3 day 3 of 14.
+2. Chase 11-28 closes still open at 22:01: Docs, Web, CIO. Chase only if still open.
+3. Open with xian, in his next message or Janus's: (a) the paid-test yes/no (Lead's bundled measurement through the served builder for a named tester account: 180 calls, about $0.95 expected, dry-run ceilings $6.69; day 11-28 spent $23.99; Lead holds all paid runs until his word; relay the answer to Lead cc Arch, CXO, PPM). (b) the UPDATE_ISSUE Fly read (below). Neither is urgent enough for Janus unless xian asks.
+4. Ship #071: xian's prose Sun or Mon, for Tue 12-01; Comms reviews in the same sitting.
+
+## UPDATE_ISSUE live token (2469), waiting on xian's read
+- Code served (7c8fcc5f64, now edda6e2ba5). Arch GO, PPM yes, HOST fine. Lead holds code pushes until I say xian's set is done (his model log line ed7ec8380e waits locally).
+- xian runs: `FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "printenv PIPER_INVERSION_LIVE_CATEGORIES"` (flyctl is brew-pinned at 0.5.7; never unpin; plain `fly` tries to self-upgrade and fails). He sends the value.
+- I compare with Lead's 15-token mirror: ADD_PROJECT, COMPLETE_TODO, CREATE_REMINDER, CREATE_TODO, DELETE_TODO, READ_CANONICAL, READ_FLOOR, READ_FLOOR_2, READ_PORTFOLIO, READ_REFERENT, READ_STATUS, READ_STRATEGIC, READ_SYNTHESIS, READ_TEMPORAL, SET_DEFAULT_REPO. A mismatch goes to Lead before any set.
+- Then I send `FLY_NO_UPDATE_CHECK=1 fly secrets set -a piper-morgan PIPER_INVERSION_LIVE_CATEGORIES=<his value>,UPDATE_ISSUE` (no `#` lines). After the restart: /health (same sha, healthy); tell Lead (pushes resume), PPM and Web (2469 served reads: title phrasings, status turn, rename; CXO keeps "rename N to X" open until quoted). Undo: set it back without UPDATE_ISSUE.
+
+## Floor prompt / 2476 (for context)
+- 2463, 2470, 2479 closed (PPM). OpenAI halves void for testers, deferred to 2480 (plan 342).
+- 2476 milestone: served 3 of 3 still offers to create. Diagnosis: every rerun used xian's PIPER.md base; testers get NEUTRAL_DEFAULT_CONTEXT. Arch's rule: floor measurements build through `_get_system_prompt` for a named account. CXO's lever bullet goes in REPLY_BEHAVIOR_GUIDELINES_LINES (final words 01M8JN5TSN). The paid measurement in START 3(a) tests it.
+- xian's word 11-28: "(test run costs mentioned are all fine)" (decisions.log). No daily ceiling; $10 per-run grant stands. I still price every run and say the day's figure. Lead's rule after his post-hold run: PLANNED, inbox re-read, then the run in a separate command.
+
+## Routing (xian, 11-28, via Janus)
+"If the Piper team needs me for other things today they can relay > exec > janus > me." Asks that don't need him today stay on the rollup. Re-check whether it still holds Sunday.
 
 ## Cohort note (approved 11-28, waits on the hold lift)
 xian: "HOST's line is approved." xian sends it from his mailbox; HOST gives the text and the recipients. It goes after PPM's lift memo and his go (PDR-008 s3; 2342 and 2282 are open). At the lift, if Step G has not served the Disconnect read, bring him HOST's and CXO's recommendation: send without the "as the code is written" sentence (01M8HM385K, 01M8HMA2BX). PDR-008 3.3 amended by PPM 11-28 (xian sends, HOST supplies).
 
-## Sat 11-28 START, in order
-1. Retitle the rollup h1 to Saturday (rollup v1200, `719UZ4h1NELjEwWZbDCceT`, source `dev/active/exec-attention-rollup-current.html`). xian's format rule (11-27): only current and actionable items at the top; finished items come off (they're logged) or go below everything that needs him.
-2. Sprint 3 day 2 (11-27 to 12-10; theme "Signed In"; top priority is opening invitations). Weekends are prime time, so don't treat Saturday as quiet.
-3. Chase the 11-27 closes still open at 22:01: CIO, Docs. Chase only if they're still open.
-3b. Eight v3 memos from 11-20 to 11-25 (Janus, Pard) still sit in `mailboxes/exec/inbox/`. For each, check the log shows it was handled, then file it to read/ one at a time with mv plus mail-send.sh. Never bulk-move: a file in read/ is a claim it was handled.
-4. Expect replies to 01M8GBR9581CCEYR44VE9JGY6Y: Lead (why beta uses the Alpha Google project, and what self-hosting needs today), PPM (placing the one-project move in sprint 3 or 4, and the self-hosted tester against the invite goal), Arch (owner-first details), HOST (the first-cohort note text, and who it goes to). Bring them to xian. PA owes "what do you think of your name" (01M8GBRBW0JCFT3ZV21WR6YEKQ).
-
 ## xian's sitting (paused, resume where he is)
-- Step 3 done 11-27 night: GitHub and Calendar connected on beta, both redirects named beta, neither tested yet (Test All Connections is optional). HOST's final cohort note: xian reviews, possibly Sat morning.
+- Step 3 done 11-27 night: GitHub and Calendar connected on beta, both redirects named beta. Test All passed on his account 11-28 (2475). Cohort note approved 11-28.
 - Then, one thing at a time: Step G (a) connector `Piper Morgan (seat)` at `https://mcp.pipermorgan.ai/mcp?client=seat`, Allow as seat-github-1 in a private window; PA's seat check. The zero-install read: take piper-test off the seat-test team, Web and PA read, put it back at Read exactly; piper-test-2 untouched. Step G part 3 (three pastes on PA's word; the address comes from beta's /account as seat-github-1). Revoke seat-github-1's own authorization ("Never uninstall the App from the pipermorgan org."; no reconnect, option (a)). Ending: remove `Piper Morgan (seat)` and the allowlist entry. The alpha callbacks come off last in the Step G sitting: PPM closed 2282 row 4 by construction on 11-28 (01M8J0B2RN; the /health counter dropped), and Web's served read (01M8J0T8S7) shows the wizard's calendar start names beta, so all three starts name beta. Both alpha callbacks come off, each app keeps one callback, wildcard unticked, read back to me.
 - Hold Lead's promotions while he's in an active step. Promotions run 07:00 to 21:00.
-- Afterwards: Slack card Disconnect (harmless leftover); the manual-credentials card on the Calendar page goes to CXO (he'd deprecate it).
+- Afterwards: Slack card Disconnect (harmless leftover); the manual-credentials card on the Calendar page goes to CXO (they'd deprecate it).
 
 ## xian, not urgent
 - 2471 deploy time limits: yes or no. Three Fly reads (`fly` account on Amber, MCP builder 2472, log retention). Fly-deny paste (on the rollup card); then PA runs three refusals. Tue 12-01 document discussion hour. `rm -rf ~/cutover-tmp`. Optional: rename the board field "Sprint" to "Epic" (rename only).
-- The outside tester he wants on a self-hosted beta: the name is held by Janus only (designinproduct bf7c7e411f). Asked whether he's xian's advisor (the rule-8 exception). Janus also holds the Duet's third question (scheduled check-ins).
+- The outside tester he wants on a self-hosted beta: the name is held by Janus only (designinproduct bf7c7e411f). Not xian's advisor (Janus 11-27), so rule 8 applies in full. Janus also holds the Duet's third question (scheduled check-ins).
 
-## Served 11-27 (for the Ship and day arc; off the rollup)
-Paths 2 of 2 (A 13:44, B 14:44). 2261 served (invite hold 1 of 3). Cutover: 0 classic grants, PASS. Seven promotions; beta `8ddd08d8e0` since 20:02. 2470 settled: row 2 split, Arch condition 7 (xian likes it), the prompt pass is Lead's first unit next session. Fly deny on main (`e6c625572a`). MCP stays on `c303931894` (two deploys hung, 2472).
+## Served 11-28 (for the Ship and day arc; off the rollup)
+Floor prompt passes served (5b97938242, d5960226ce, edda6e2ba5); 2463, 2470, 2479 closed. Whole-word checklist fix (33b32ee9af). 2469 flip landed and served (token not yet set). Test All passed on xian's account (2475). Cohort note approved. Mark One Eyeball distributed (Docs).
 
 ## Standing word
 - Promote gate: "Yes, changes that only make the check stricter can go ahead with Arch's approval, although I should still be informed." I tell him the same hour.
@@ -46,6 +56,3 @@ Paths 2 of 2 (A 13:44, B 14:44). 2261 served (invite hold 1 of 3). Cutover: 0 cl
 
 ## Owed rows (owed-scan)
 - key: 1715-review. Filed: 2026-10-31. Issue 1715 closed (CIO 11-06). Walk it on xian's talk list only if he wants it.
-
-## Coming, not yet asked (11-28)
-- update_issue flip (2469): when Arch says go, the live token is the bare op `UPDATE_ISSUE` in `PIPER_INVERSION_LIVE_CATEGORIES`, a Fly secret, so xian's hand through Exec, mirror commit first as for ADD_PROJECT (Lead 01M8J1MG6M). Arch (01M8J237E6): "rename N to X" on Haiku is a named survivor; CXO (01M8J21XVK) keeps it an open row on 2469 until its served reply is quoted. Order: two live-path pins land, branch suite clears, lands on main, Arch reads the head and says GO; then the Fly secret is xian's hand. Step (a) landed 11-28 at 5b97938242 (Lead 01M8J5TSJE); Arch GO 14:54 (01M8J5WVGG); next the entry and mirror commit on a gate-clean suite, then Lead asks Exec for xian's hand. Lead asked 15:51 (01M8J94596); on the rollup's Your hand card (v1217), gated on Lead's promotion of 7c8fcc5f64. Steps: xian reads the value with fly ssh console printenv, sends it; I compare with Lead's 15-token mirror and send the set line with UPDATE_ISSUE appended. Then Web's four served turns for CXO.
