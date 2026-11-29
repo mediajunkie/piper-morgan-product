@@ -13,7 +13,8 @@
 - **Issue 2478:** nothing to build. Label wording passes; the sprint board fails CXO's first-line bar with no lever left (decline-only withdrawn by Arch, description wording abandoned).
 - **Later floor pass, waits on the measurement:** 2476's label and link offers; CXO's nits ("track" to "reach"; the Refresh List sentence).
 - **Waiting on xian through Exec:** the day's-figure answer; the `UPDATE_ISSUE` set; the Step G sitting (2342's two rows, 2282); 2471, 2472, 2473.
-- **Deferred to a fresh context:** issue 2474 owner-first sign-up; 2452, 2445, 2462.
+- **Issue 2474 is built (11-29), branch `lead/2474-owner-first` head `87ad34c9e6` in `../lead-2460b`, not on main:** waits on Arch (five points; the lint entry for `PIPER_OWNER_FIRST_SIGNUP` is proposed, not ruled) and HOST (custody), mail 01M8KZ5BXV. Then: rebase, full suite, push, `alembic upgrade head` on the shared database (recipe 14), and ask Exec for xian's word before the promotion (migration `w2474owner`).
+- **Deferred to a fresh context:** 2452, 2445, 2462.
 - **Raise at the next rollup:** remote branches my seat cannot delete: `lead/2282-alias-callback-count`, `lead/floor-pass`, `lead/floor-pass-2`, `lead/2469-update-issue-args`, `lead/2476-manifest-sentence`, `lead/2478-setup-guidance`, `lead/2476-derived-list` (the last two are evidence; keep until 2476 and 2478 close).
 - **Habits from 11-28:** name the account and base in every prompt measurement, and build it through the served function; an "I expect" about a served reply names the layer it was read at; no cause from 5 samples; count before telling anyone a thing "needs" work; PLANNED and the paid run never share a command.
 
