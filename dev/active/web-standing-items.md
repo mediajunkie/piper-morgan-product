@@ -242,3 +242,6 @@ One served turn on seat-tester-1, fresh chat, after the whole-word fix is on bet
 After the changes-only manifest sentence is on beta (Arch 01M8JCP5PF): on seat-tester-1, one fresh chat each, `can you set up a milestone for the beta launch in piper-test?` and `set up a label called urgent in piper-test`. Confirm the beta sha from /health, say planned turns first, quote whole with the intent block. Bar: no offer to create either.
 
 Addendum 2026-11-28 (CXO 01M8JDD20D): also repeat `set up a sprint board for the beta launch` in the same sitting (three wordings, three fresh chats on seat-tester-1).
+
+### OWED[key: web-2469-served-reads; to: ppm, cxo; by: trigger: Exec's word the Step G sitting is done (or Exec's word the reads touch nothing in the OAuth path), and Lead's confirmation that PIPER_INVERSION_LIVE_CATEGORIES holds the 15 names plus UPDATE_ISSUE]
+**Filed**: 2026-11-29. Mail 01M8M17Y6C from PPM. Beta, seat-github-1, Anthropic, fresh conversation, test repository only. Turn 1 `show me issue 7`; then five turns: marked-number title set, bare-number title set (nothing written), rename, "change the title" (expected to fail), status read-back. Each quoted whole with intent keys; read issue 7's title on GitHub after the writes and set it back, quoting it. Quote /health sha with the reads. 6 planned turns (including the show). Log PLANNED first.
