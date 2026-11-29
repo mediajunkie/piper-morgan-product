@@ -215,6 +215,14 @@ PLAN: Tuple[Step, ...] = (
         detach_column="used_by_user_id",
         why="operator records of minted invites: unlink the user, keep the spent token",
     ),
+    Step(
+        "owner_setup_marker",
+        _own("first_user_id"),
+        action="detach",
+        detach_column="first_user_id",
+        why="issue 2474: the record that owner-first sign-up was used on this copy: "
+        "unlink the account, KEEP the row, so the route never opens again",
+    ),
     Step("users", "id::text = :uid", why="the account itself, last"),
 )
 
