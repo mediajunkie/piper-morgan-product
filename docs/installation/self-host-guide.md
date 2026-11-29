@@ -12,14 +12,14 @@ If this is your first time, do this much and stop:
 2. Connect GitHub with a fine-grained personal access token. Create it at github.com/settings/personal-access-tokens/new and enter it in Settings, on the GitHub card. Scope it to selected repositories and make it read-only to start. Never paste it into a message to us. Then ask Piper to read one of your repositories.
 3. Leave Calendar for later. It needs your own Google client, which Google starts in testing mode: only people you name as test users can sign in, and the connection stops working after seven days and has to be made again. That seven-day figure is from the team's own notes on Google's rules, which we have not rechecked on Google's current pages. Calendar is optional and can be added any time.
 
-Type your provider key only at the prompt in step 5, never into a message to us. When you tell us what happened, leave out any key, token, password or invite code. The invite code you make in step 8 is yours and means nothing to us. If a step does not match what you see, say which step and what you saw. **(not yet run: no one has followed this page from start to finish on a computer that never ran Piper)**
+Type your provider key only at the prompt in step 5, never into a message to us. When you tell us what happened, leave out any key, token, password or invite code. Your first account is the owner and admin of your copy. If a step does not match what you see, say which step and what you saw. **(not yet run: no one has followed this page from start to finish on a computer that never ran Piper)**
 
 ## What you need
 
 - A Mac or Linux computer. Windows has not been tested, see [windows-setup-guide.md](./windows-setup-guide.md) for the older notes.
 - Python 3.12, Git and Docker Desktop. [PREREQUISITES-COMPREHENSIVE.md](./PREREQUISITES-COMPREHENSIVE.md) shows how to check each one.
 - An API key from an AI provider (Anthropic or OpenAI). Piper does not supply one.
-- Nothing else to request. You make your own invite code in step 8.
+- Nothing else to request. You do not need an invite code for your own first account (step 8).
 
 ## Install
 
@@ -49,18 +49,22 @@ Type your provider key only at the prompt in step 5, never into a message to us.
    It asks which provider, then asks for your key with the typing hidden. The key is stored encrypted in your local database. The first time you run it, it also creates three settings in a file called `.env` (kept out of git). Keep that file. Its encryption key is the only thing that can read your stored keys. Keep it private to your own account.
 
    Enter your key only at that prompt. Do not paste it into a command, a config file or a message. The script refuses to run without a terminal, never prints the key and never contacts the provider.
-6. **Start Piper.**
+6. **Turn on owner setup, then start Piper.** Add this line to the `.env` file in the same folder (step 5 created it):
+   ```bash
+   PIPER_OWNER_FIRST_SIGNUP=1
+   ```
+   The value must be exactly `1`. Any other value leaves owner setup off, and Piper says so when it starts. Owner setup works only for the path in this guide, Python on your computer with Docker for the three services. It does not work with Piper itself running inside a container, and Piper refuses to start with the line set if it is listening beyond your own computer. Then start Piper:
    ```bash
    python main.py
    ```
    It prints the setup address, `http://localhost:8001/setup`. Open it in your browser.
 7. **Connect your AI.** On the setup page choose Check System. Under "Connect Your AI" pick your provider and press **Use saved key**. That uses the key you stored in step 5. **(an install cloned before 2026-11-12 shows the older label "Use Keychain" for the same button)**
-8. **Create your account.** Piper is invite-only while it is in private beta, and that includes your own copy. A code from the hosted beta does nothing on your machine, because your install checks codes against your own database, which starts empty. So you make your own. Open a second terminal in the same folder, activate the environment, and run:
+8. **Create your account.** Open the account page from the setup page. It says this is a new copy and asks for a username and password, with no invite code. Your first account is the owner and admin of this copy. From then on you mint invite codes for anyone else at Settings → Invites. After you have made the account, remove the `PIPER_OWNER_FIRST_SIGNUP` line from `.env` and restart Piper. That is tidiness, not security: once an account exists the line does nothing. If the page asks for an invite code anyway (you started Piper without the line, or the line was not exactly `1`), you can make a code yourself. Open a second terminal in the same folder, activate the environment, and run:
    ```bash
    source venv/bin/activate
    PYTHONPATH=. python3 scripts/mint_invite_tokens.py 1 --apply
    ```
-   It prints one code. **(checked 2026-11-16 from a fresh clone, it added one code to the new database. The script's last line talks about handing codes to the team, which you can ignore)** Paste it into the account page, then choose a username and password. Nobody on the team needs to send you a code.
+   It prints one code. **(checked 2026-11-16 from a fresh clone, it added one code to the new database. The script's last line talks about handing codes to the team, which you can ignore)** Paste it into the account page. A code from the hosted beta does nothing on your machine, because your install checks codes against your own database. **(owner setup is not yet run on an install: the code is on main and tested, and no one has followed this step on a clean computer)**
 9. **Finish.** Add a project or skip. "Setup Complete" means you are signed in. Press Open Piper.
 
 ## Check it works

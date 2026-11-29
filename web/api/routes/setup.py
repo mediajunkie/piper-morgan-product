@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, text
 
+from services.auth import owner_first_signup
 from services.auth.auth_middleware import get_current_user, get_current_user_or_none
 from services.auth.invite_token_service import check_invite_token, consume_invite_token
 from services.auth.jwt_service import JWTClaims
@@ -27,6 +28,7 @@ from services.auth.oauth_callback_guard import (
     OAuthCallbackSessionMismatch,
     refusal_redirect_url,
 )
+from services.auth.owner_first_signup import ALREADY_HAS_AN_ACCOUNT_LINE
 from services.auth.password_service import PasswordService
 from services.auth.password_validator import (  # noqa: E402 (issue 2432)
     PASSWORD_CANT_BE_USED_LINE,
@@ -36,7 +38,7 @@ from services.auth.password_validator import (  # noqa: E402 (issue 2432)
 )
 from services.auth.session_cookies import set_session_cookies
 from services.config.llm_config_service import KEY_CHECK_UNAVAILABLE_MESSAGE, KeyCheckUnavailable
-from services.database.models import User
+from services.database.models import AuditLog, User
 from services.database.session_factory import AsyncSessionFactory
 from services.infrastructure.deployment import is_hosted_deployment
 from services.integrations.integration_status_service import (
@@ -124,7 +126,13 @@ class CreateUserRequest(BaseModel):
     # checks first, before any write, and answers a marked 400 with the line.
     password: str = Field(description="Password (the route checks its length)")
     password_confirm: str = Field(description="Password confirmation (the route checks it)")
-    invite_token: str = Field(min_length=1, description="Alpha invite token (#1344, required)")
+    # Issue 2474: optional on the request, still REQUIRED by ``create_user`` for every
+    # account but one: the first account of a self-hosted copy whose owner turned
+    # owner-first sign-up on. An absent or empty code anywhere else is refused with the
+    # same line as a wrong one. Nothing in this model can ask for the owner route.
+    invite_token: Optional[str] = Field(
+        default=None, description="Invite code (#1344; required except for issue 2474's owner)"
+    )
 
 
 class CreateUserResponse(BaseModel):
@@ -232,6 +240,21 @@ class SetupCompleteResponse(BaseModel):
 # #2151: the signal lives in services/infrastructure/deployment.py so other surfaces
 # (local_git_status_query) use the same one. Still read once, at import, here.
 _IN_DOCKER = is_hosted_deployment()
+
+
+async def owner_first_signup_is_open() -> bool:
+    """Issue 2474: the sign-up page's read of the one predicate the route also uses
+    (``owner_first_signup.is_open``). False without a database read in every process
+    ``main.py`` did not arm. A failed read is False: the page then asks for a code, and
+    the route still decides for itself."""
+    if not owner_first_signup.armed():
+        return False
+    try:
+        async with AsyncSessionFactory.session_scope_fresh() as session:
+            return await owner_first_signup.is_open(session)
+    except Exception as e:  # silent-ok: the page falls back to asking for a code
+        logger.warning("owner_first_signup_read_failed", error=type(e).__name__)
+        return False
 
 
 def wizard_is_hosted() -> bool:
@@ -1271,8 +1294,9 @@ async def create_user(
         password_hash = password_service.hash_password(req.password)
 
         # Create user account
+        new_user_id = uuid.uuid4()
         user = User(
-            id=uuid.uuid4(),
+            id=new_user_id,
             username=req.username,
             email=req.email,
             password_hash=password_hash,
@@ -1286,20 +1310,58 @@ async def create_user(
 
         # Use fresh session to avoid event loop mismatch (#442)
         async with AsyncSessionFactory.session_scope_fresh() as session:
-            session.add(user)
-            # #1344: atomic validate-and-consume in the SAME transaction as the user
-            # INSERT (not a separate call) — burn-and-create commit or roll back
-            # together, so a token can never be spent without an account, and two
-            # concurrent registrations can't both consume the same token (Arch's
-            # atomicity requirement — see services/auth/invite_token_service.py).
-            consumed = await consume_invite_token(session, req.invite_token, user.id)
-            if not consumed:
-                logger.warning("user_creation_failed_invalid_invite_token", username=req.username)
-                raise UserFacingHTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST, detail=INVITE_CODE_NOT_VALID_LINE
+            # Issue 2474 (Arch, mails 01M8GBYFT7 and 01M8GCJRT5): on a self-hosted copy
+            # whose owner turned it on, the very first account needs no code and is the
+            # admin. ``claim`` decides it inside this transaction, under a lock, BEFORE
+            # the account is added (a pending row would be flushed ahead of its check).
+            # It reads no field of the request: admin comes from "no account and no
+            # marker on this copy" and from nothing a person can send. It is False in
+            # every process ``main.py`` did not arm, which includes the hosted service.
+            is_owner = await owner_first_signup.claim(session, new_user_id)
+            if is_owner:
+                user.is_admin = True
+                session.add(user)
+                await session.flush()
+                session.add(
+                    AuditLog(
+                        id=str(uuid.uuid4()),
+                        user_id=user.id,
+                        event_type="auth",
+                        action=owner_first_signup.AUDIT_ACTION,
+                        resource_type="user",
+                        resource_id=str(user.id),
+                        status="success",
+                        severity="info",
+                        message="The first account on this copy was created as its owner and admin.",
+                    )
                 )
+            else:
+                session.add(user)
+                # #1344: atomic validate-and-consume in the SAME transaction as the user
+                # INSERT (not a separate call) — burn-and-create commit or roll back
+                # together, so a token can never be spent without an account, and two
+                # concurrent registrations can't both consume the same token (Arch's
+                # atomicity requirement — see services/auth/invite_token_service.py).
+                consumed = await consume_invite_token(session, req.invite_token or "", user.id)
+                if not consumed:
+                    logger.warning(
+                        "user_creation_failed_invalid_invite_token", username=req.username
+                    )
+                    # CXO (mail 01M8KZJMQD): no code at all, in a process in owner setup,
+                    # means the form came from the owner page and someone was first.
+                    # Every other refusal keeps today's line.
+                    if not (req.invite_token or "").strip() and owner_first_signup.armed():
+                        raise UserFacingHTTPException(
+                            status_code=status.HTTP_400_BAD_REQUEST,
+                            detail=ALREADY_HAS_AN_ACCOUNT_LINE,
+                        )
+                    raise UserFacingHTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST, detail=INVITE_CODE_NOT_VALID_LINE
+                    )
             await session.commit()
 
+        if is_owner:
+            logger.info(owner_first_signup.AUDIT_ACTION, user_id=str(user.id))
         logger.info("user_created", user_id=str(user.id), username=user.username)
 
         if request is not None and response is not None:

@@ -33,7 +33,8 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from services.auth.auth_middleware import JWTClaims, require_admin
-from web.api.routes.setup import wizard_is_hosted
+from services.auth.owner_first_signup import SIGNUP_PAGE_LINE
+from web.api.routes.setup import owner_first_signup_is_open, wizard_is_hosted
 
 logger = structlog.get_logger()
 
@@ -434,6 +435,11 @@ async def setup_page(request: Request):
             # The fields' minlength is the validator's number, never a literal.
             "password_min_length": PasswordValidator.MIN_LENGTH,
             "hosted": wizard_is_hosted(),
+            # Issue 2474: true only on a self-hosted copy whose owner turned owner-first
+            # sign-up on, and only until the first account exists. The page then shows
+            # CXO's line in place of the invite field, never both.
+            "owner_first_open": await owner_first_signup_is_open(),
+            "owner_first_line": SIGNUP_PAGE_LINE,
             "offered_connectors": list(
                 integration_status_service.offered_connectors()
             ),  # #2238: this host's set
