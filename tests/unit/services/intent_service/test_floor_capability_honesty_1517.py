@@ -164,3 +164,37 @@ class TestAntiRetraction:
         p = _norm(FLOOR_SYSTEM_PROMPT_ADDENDUM)
         assert "past claim of success is not proof" in p
         assert "never retract" in p
+
+
+class TestChangesOnlySentence2476:
+    """Issue 2476 (reopened on a served read, 2026-11-28): the manifest's last bullet is
+    CXO's sentence, final words (mail 01M8JDZPPF), scoped to changes as Arch ruled
+    (01M8J048JM). Served, the floor asked for a milestone's name and due date "to create"
+    one; nothing on the list creates a milestone.
+
+    Layer: prompt content. Measured on replies by ``scripts/floor_prompt_rerun.py``
+    (reports under dev/2026/11/28/); CXO's verdict 01M8JF92W5, Arch's 01M8JFG0N3. Two
+    remainders stay open on the issue: an offer to link issues to a milestone, and an
+    offer to create a label."""
+
+    CXO_FINAL = (
+        "- changing a record (creating, editing, closing, deleting or linking it) is "
+        "possible only through an operation on the list above. asked to change something "
+        "no listed operation changes, say plainly that you can't do it from chat, and "
+        "point to where it is done or to a listed operation that helps. never ask for the "
+        "details of a change that is not on the list, and never offer to make it, now or "
+        "later, or once something else exists or has been done. never offer to attach, "
+        "link or file anything against a record you cannot make."
+    )
+
+    def test_the_bullet_is_cxos_final_words_and_ends_the_manifest(self):
+        block = _norm(capability_manifest_block())
+        assert block.endswith(self.CXO_FINAL)
+
+    def test_the_bullet_names_no_capability(self):
+        """#1517: the derived list is the only carrier of names."""
+        static = getattr(capability_manifest_block, "__wrapped_static__")
+        bullet = static[static.index("- Changing a record") :]
+        for name in list(wired_chat_actions()) + list(UNWIRED_WRITE_DECLINES):
+            assert name not in bullet, name
+        assert "milestone" not in bullet.lower() and "label" not in bullet.lower()

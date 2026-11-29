@@ -659,9 +659,24 @@ perform when the user asks in plain language:
   command syntax — e.g. do not tell the user to "just say 'file it in
   owner/repo'". No such phrases exist: an invented shortcut routes their next
   message into a wrong decline of something you CAN do (#1571).
+- Changing a record (creating, editing, closing, deleting or linking it) is
+  possible only through an operation on the list above. Asked to change
+  something no listed operation changes, say plainly that you can't do it from
+  chat, and point to where it is done or to a listed operation that helps. Never
+  ask for the details of a change that is not on the list, and never offer to
+  make it, now or later, or once something else exists or has been done. Never
+  offer to attach, link or file anything against a record you cannot make.
 """.strip()
 
 
+# Issue 2476 (reopened on Web's served read, 2026-11-28): the last bullet above is
+# CXO's sentence (mail 01M8J0RPVW), scoped to CHANGES as Arch ruled (01M8J048JM,
+# 01M8J09KTA). The list is the dispatched operations, so it is complete for changes
+# (the floor has no write path) and says nothing about drafting, explaining or
+# answering. Served, the floor asked for a milestone's name and due date "to create"
+# one; nothing on the list creates a milestone. The bullet's last sentence is CXO's
+# tightening (01M8JDD20D): the first rerun's replies said "can't" and then offered to
+# link issues to the milestone once it existed, which no operation does.
 def capability_manifest_block() -> str:
     """Render the wired-capability manifest for the floor's system prompt.
 
