@@ -56,3 +56,6 @@ Floor prompt passes served (5b97938242, d5960226ce, edda6e2ba5); 2463, 2470, 247
 
 ## Owed rows (owed-scan)
 - key: 1715-review. Filed: 2026-10-31. Issue 1715 closed (CIO 11-06). Walk it on xian's talk list only if he wants it.
+
+## Coming, not yet asked (11-29)
+- 2474 owner-first sign-up: built on branch `lead/2474-owner-first` (87ad34c9e6), carries a migration (`w2474owner`, one new table), so its promotion needs xian's word. Lead asks through Exec only after Arch (five points, point 5 a lint ruling) and HOST (custody, six conditions) conform (01M8KZ5BXV). Then: one plain yes/no for xian on the rollup.
