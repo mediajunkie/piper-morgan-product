@@ -140,10 +140,11 @@ class TestRewriteRule:
         assert len(found) == 1
         text, n = enforce_armed_offers(sentence, armed_offer=None)
         assert n == 1
+        # Issue 2476 (2026-11-29): the uncatalogued offer clause is removed, not
+        # restated; the model's own question stands by itself.
         assert text == (
-            "If you'd like me to try again, ask me in your next message — or is there a "
-            "specific area you'd like to dig into — open issues, what's on your "
-            "plate this week, anything feeling stuck?"
+            "Is there a specific area you'd like to dig into — open issues, what's on "
+            "your plate this week, anything feeling stuck?"
         )
         # The tail is the model's own question, sliced verbatim (its "?" is
         # the original character, not one this code emits).
@@ -161,11 +162,13 @@ class TestRewriteRule:
         out = rewrite_offer_sentence(found[0].predicate)
         assert out == f"To do that, say: {ADD_PROJECT_IMPERATIVE}."
 
-    def test_uncatalogued_action_names_the_action_and_asks_nothing(self):
+    def test_uncatalogued_action_is_removed_and_never_named(self):
+        """Issue 2476 (Arch 2026-11-29): tier 3 writes nothing; it cannot know whether
+        the action exists, so it does not repeat it as something Piper would do."""
         found = detect_offer_questions("Should I dig into the release notes?")
-        out = rewrite_offer_sentence(found[0].predicate)
-        assert out == "If you'd like me to dig into the release notes, ask me in your next message."
-        assert "?" not in out
+        assert rewrite_offer_sentence(found[0].predicate) == ""
+        text, n = enforce_armed_offers("The notes are long. Should I dig into the release notes?")
+        assert (text, n) == ("The notes are long.", 1)
 
     def test_no_tier_ever_produces_a_yes_no_question(self):
         for sentence in (
@@ -176,7 +179,10 @@ class TestRewriteRule:
             found = detect_offer_questions(sentence)
             out = rewrite_offer_sentence(found[0].predicate)
             assert detect_offer_questions(out) == [], out
-            assert out.strip(), "a rewrite is never a bare deletion"
+        # Tiers 1 and 2 always write a sentence; tier 3 removes (issue 2476).
+        for sentence in (PM_OFFER, "Want me to add that project for you?"):
+            found = detect_offer_questions(sentence)
+            assert rewrite_offer_sentence(found[0].predicate).strip()
 
     def test_bracket_template_matches_1856s_canonical_copy_byte_for_byte(self):
         """Drift between the two copies of the one-liner must be loud."""

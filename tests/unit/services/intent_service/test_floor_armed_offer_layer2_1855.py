@@ -60,6 +60,7 @@ from services.intent_service.soft_invocation import WorkflowOfferService
 from services.intent_service.unarmed_offer import (
     COMMAND_FAMILIES,
     FLOOR_BOUND_OFFER_KIND,
+    OFFER_ONLY_STAND_IN,
     bind_catalogued_command,
     build_floor_bound_offer_record,
     detect_offer_questions,
@@ -292,7 +293,9 @@ class TestArmOutcome:
             "Should I dig into the release notes?", armed_offer=None, arm_offer=armer
         )
         assert rewrites == 1
-        assert out == "If you'd like me to dig into the release notes, ask me in your next message."
+        # Issue 2476 (2026-11-29): removed, and the fixed sentence stands in for a
+        # reply that was only the offer.
+        assert out == OFFER_ONLY_STAND_IN
         assert armer.peek() is None
 
     @pytest.mark.parametrize("rail", ["workflow_offer", "last_offer", "interview_offer"])
