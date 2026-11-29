@@ -3096,6 +3096,14 @@ class TestInversionShadowNoExecutionBoundary:
         # ``RoutingDecision`` or ``Intent`` reaching the rail from this
         # module. Named file, never a pattern, same as inversion_live.py.
         os.path.normpath("services/intent_service/armed_turn_consult.py"),
+        # Issue 2476. PROPOSED BY LEAD 2026-11-29, NOT YET RULED: this entry lands only
+        # on Arch's written word (asked by mail). The floor's capability list renders
+        # each wired operation in the router grammar's text (Arch's own ruling, mails
+        # 01M8M2GPD3 and 01M8M37C22: one description for both models). This module
+        # reads ``derive_routing_grammar()`` and returns strings. It never calls
+        # ``route()``, makes no model call and sees no decision, so nothing in it can
+        # dispatch. Named file, never a pattern; the floor itself stays off this list.
+        os.path.normpath("services/intent_service/capability_plain_lines.py"),
     }
 
     def _referrers(self):

@@ -101,7 +101,7 @@ class TestCapabilityManifestBlock:
     def test_every_wired_operation_renders_exactly_once(self):
         """Arch's pin (mail 01M8M37C22): one line per wired name, in the grammar's words
         where it has them, the bare name where it does not."""
-        from services.intent_service.conversational_floor import plain_capability_lines
+        from services.intent_service.capability_plain_lines import plain_capability_lines
         from services.intent_service.inversion_router import derive_routing_grammar
 
         capability_manifest_block.cache_clear()
