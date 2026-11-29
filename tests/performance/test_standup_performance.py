@@ -114,7 +114,12 @@ PERFORMANCE_TARGETS = {
     # Response time targets (milliseconds)
     "turn_response_p95_ms": 500,  # <500ms per turn (p95)
     "turn_response_p50_ms": 200,  # Ideal p50 target
-    "state_transition_max_ms": 10,  # State transitions should be fast
+    # A transition is one read and one committed write on PostgreSQL since the manager
+    # moved onto the repository (#1052). The earlier 10 ms bar was set for an in-memory
+    # state change and a database commit alone crosses it on an idle machine (issue
+    # 2452: 5 to 20 ms measured, 2 of 5 runs passing). 100 ms still catches what this
+    # guards against: a transition that starts doing more than its one round trip.
+    "state_transition_max_ms": 100,
     # Memory targets (bytes)
     "memory_growth_max_bytes": 1024 * 1024,  # Max 1MB growth over 20 turns
     "per_turn_memory_max_bytes": 100 * 1024,  # Max 100KB per turn
