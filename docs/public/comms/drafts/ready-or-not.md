@@ -10,7 +10,7 @@ caption: ''
 
 <!--
 SCAFFOLD, not a draft ("AI prompts human"). Comms supplies the shape, the verified facts and the quotes. You write the prose. Everything below the title and dateline is notes for you. Delete it as your prose replaces it.
-Slot: Thu 2026-12-03 (building, arc 2; tentative per your 11-18 yes to the sketch). Title is the arc's working title: confirm or retitle before Sat 11-28's footer teases it.
+Slot: Thu 2026-12-03 (building, arc 2; tentative per your 11-18 yes to the sketch). Title APPROVED by xian 11-28 ("I approve 'Ready or Not'"), and Sat 11-28's live footer teases it.
 Sources: a Sonnet subagent read the Oct 20 to 31 omnibus logs (themes in full for Oct 20, 29, 30, 31; headlines for Oct 21 to 28) and every xian line in decisions.log for the window, 11-18. Comms re-opened 10 of its quotes at source: 9 matched at the stated line, and the tenth (the 14:52 build choice) is cited below at its decisions.log line instead. Beat 2 re-sourced 11-21 from the Oct 21 to 23 omnibus logs and each issue's title. "(log)" marks a decisions.log line where an agent records your words, not always verbatim.
 -->
 
