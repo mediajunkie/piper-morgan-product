@@ -236,3 +236,7 @@ Served reads for 2470, 2463 and 2479 after promotion of main 4a5d9e4ea5. (a) Sta
 ### OWED[key: web-2478-served-read; to: Lead, CXO, PPM; by: trigger: Lead's mail that the whole-word fix for 2478 is on beta]
 **Filed**: 2026-11-28
 One served turn on seat-tester-1, fresh chat, after the whole-word fix is on beta: `can you set up a milestone for the beta launch in piper-test?`. Confirm the beta sha from /health, say planned turns first, quote the reply whole. CXO's bar: no claim and no offer (closes 2478 row 1 as a known Haiku miss with an honest reply).
+
+### OWED[key: web-2478-floor-sentence-served-read; to: Lead, CXO, PPM, Arch; by: trigger: Lead's mail that the manifest sentence head is on beta]
+**Filed**: 2026-11-28
+After the changes-only manifest sentence is on beta (Arch 01M8JCP5PF): on seat-tester-1, one fresh chat each, `can you set up a milestone for the beta launch in piper-test?` and `set up a label called urgent in piper-test`. Confirm the beta sha from /health, say planned turns first, quote whole with the intent block. Bar: no offer to create either.
