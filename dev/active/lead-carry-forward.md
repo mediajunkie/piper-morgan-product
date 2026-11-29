@@ -1,6 +1,17 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
-## MORNING 2026-11-29 08:46 (read this first; it supersedes the blocks below)
+## MIDDAY 2026-11-29 10:27 (read this first; it supersedes the blocks below)
+- **Main head carries, not yet on beta:** 2474 owner-first sign-up (`cfc52fa231`, migration `w2474owner`), the seam fix (`b29c5e5002`), arm D's plain capability list (`48c32f2aaa`), two 2452 test rewrites (`e010e6ef5d`, backlog 18). **Beta serves `edda6e2ba5`.**
+- **Promotion needs, in order:** Exec's word that xian's Step G sitting is done; Tests green on main's head; xian's word for the migration (asked 01M8M2VH1M). Then the usual pre-checks and the "beta moved" mail with rows for Web: 2476's milestone ask, label ask and a sprint-board ask on seat-tester-1 (CXO judges whole quotes), and 2469's five turns (PPM 01M8M17Y6C).
+- **2476 is stopped for spending** (Arch 01M8M8KPCQ): the label row's floor cell is a known unserved residual; the scoped bullet, the behavior line and all registry description lines are NOT landed. Branches kept as evidence: `lead/2476-scoped-bullet`, `lead/2476-registry-lines`, `lead/2476-registry-slice`. If served milestone reads still show dependent offers, the bullet may come back for that row with a same-session A/B at 20 samples or more.
+- **Owed only if asked:** D's header wording run ("internal action names" now sits over descriptions; CXO writes the words, after the promotion read).
+- **Router lessons, keep:** the scorer's category gate reads "no regression" when rows have moved; compare per row against the last full run and sample moved rows 6 times on both texts in one session. A description that names a general noun pulls nearby rows. A moved REVIEW row counts and gets an expected route first.
+- **Issue 2482** (PPM's; mine to work): "what labels does this repo have" is CLARIFY 6 of 6. I filed 2483 as a duplicate and closed it; search before filing.
+- **Paid 11-29: $8.47**, every run with PLANNED, inbox re-read, run in its own command, ACTUAL. Nothing further planned for 2476.
+- **Shared local database:** a test fixture deletes every row of `users` in each full suite. Recreate `lead_measure_base` before a measurement (the script is in this morning's log entries: a User row with a random password).
+- **Still waiting on xian through Exec:** the sitting (2342, 2282); 2471, 2472, 2473. 2445 waits on Step G part 1.
+
+## MORNING 2026-11-29 08:46 (superseded by the block above)
 - **Main `cfc52fa231`** carries issue 2474 (owner-first sign-up, migration `w2474owner`), the served-model log line and the rerun-script fix. **Beta still serves `edda6e2ba5`.** Promotion needs: Exec's word that xian's Step G sitting is done, Tests green on the head, and xian's word for the migration (asked 01M8M2VH1M). Shared local database is at `w2474owner`.
 - **`UPDATE_ISSUE` is live on beta** (xian set it 11-29). Web runs 2469's five served turns after the sitting (PPM 01M8M17Y6C); then conditions 5 and 6 are mine.
 - **Seam fix for 2476: branch `lead/2476-seam-tier3`, head `c4d8d2aad0` in `../lead-2424`**, conforming per Arch and CXO; land it on a green full suite (it was running at this entry).

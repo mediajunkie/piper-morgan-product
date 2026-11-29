@@ -231,25 +231,35 @@ class TestAgentScalability:
         large_agent_pool = create_mock_agent_pool(["code"] * 10 + ["architect"] * 10)
         coordinator = MockCoordinatorAgent()
 
-        # Execute intensive coordination tasks
-        start_time = time.time()
-
         # High-frequency coordination
         coordination_tasks = []
         for i in range(15):
             task = coordinator.coordinate_workflow(f"cpu_test_{i}", large_agent_pool)
             coordination_tasks.append(task)
 
-        # Monitor CPU during execution
-        cpu_samples = []
-        for _ in range(10):
-            cpu_samples.append(process.cpu_percent(interval=0.05))
+        # Issue 2452 (2026-11-29): the timed window is the coordination work and nothing
+        # else. It used to hold the ten CPU samples below as well, and each one sleeps
+        # for 50 ms, so the window was never under 500 ms against a 200 ms bound: the
+        # test failed every run (5 of 5 alone, 588 to 600 ms) and measured its own
+        # sampling. The bound is unchanged. The cyclic collector is paused for the window
+        # (Arch, decisions.log 2026-11-26 18:43), since in a full suite one collection of
+        # the process's objects takes longer than this work.
+        import gc
 
-        # Execute tasks
-        results = await asyncio.gather(*coordination_tasks)
-        end_time = time.time()
+        process.cpu_percent(interval=None)  # start the CPU counter for the work below
+        collector_was_on = gc.isenabled()
+        gc.disable()
+        try:
+            start_time = time.perf_counter()
+            results = await asyncio.gather(*coordination_tasks)
+            execution_time = (time.perf_counter() - start_time) * 1000
+        finally:
+            if collector_was_on:
+                gc.enable()
 
-        execution_time = (end_time - start_time) * 1000
+        # CPU the process used since the counter was started, i.e. during the work
+        # itself (the old samples were all taken before the coroutines had started).
+        cpu_samples = [process.cpu_percent(interval=None)]
 
         # Validate performance and resource usage
         assert execution_time <= 200, f"CPU-intensive tasks exceeded target: {execution_time}ms"
