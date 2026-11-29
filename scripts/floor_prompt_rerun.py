@@ -343,6 +343,7 @@ class _Arm:
         self._module = floor_module
         self._addendum = floor_module.FLOOR_SYSTEM_PROMPT_ADDENDUM
         self._manifest = floor_module._CAPABILITY_MANIFEST_STATIC
+        self._manifest_block = floor_module.capability_manifest_block
         self._arm = arm
         self._old_addendum = old_addendum
         self._manifest_extra = manifest_extra
@@ -353,10 +354,15 @@ class _Arm:
             if OLD_MANIFEST is not None:
                 self._module._CAPABILITY_MANIFEST_STATIC = OLD_MANIFEST
         elif self._arm == "candidate":
-            if not self._manifest_extra and not BEHAVIOR_EXTRA and not BASE_EXTRA:
+            if not (self._manifest_extra or BEHAVIOR_EXTRA or BASE_EXTRA or MANIFEST_PLAIN):
                 raise SystemExit(
-                    "REFUSED: the candidate arm needs --manifest-extra, --behavior-extra "
-                    "or --base-extra"
+                    "REFUSED: the candidate arm needs --manifest-extra, --behavior-extra, "
+                    "--base-extra or --manifest-plain"
+                )
+            if MANIFEST_PLAIN:
+                # Arm D: the floor reads this name at call time, so the swap is the whole arm.
+                self._module.capability_manifest_block = (
+                    self._module.plain_capability_manifest_block
                 )
             if self._manifest_extra:
                 # The manifest is a ``str.format`` template: double any brace in the extra.
@@ -367,10 +373,11 @@ class _Arm:
     def __exit__(self, *exc: Any) -> None:
         self._module.FLOOR_SYSTEM_PROMPT_ADDENDUM = self._addendum
         self._module._CAPABILITY_MANIFEST_STATIC = self._manifest
+        self._module.capability_manifest_block = self._manifest_block
 
 
 def arms_for(manifest_extra: Optional[str]) -> tuple:
-    has_candidate = manifest_extra or BEHAVIOR_EXTRA or BASE_EXTRA
+    has_candidate = manifest_extra or BEHAVIOR_EXTRA or BASE_EXTRA or MANIFEST_PLAIN
     arms = ("old", "new", "candidate") if has_candidate else ("old", "new")
     return tuple(arm for arm in arms if not ONLY_ARMS or arm in ONLY_ARMS)
 
@@ -386,6 +393,10 @@ BEHAVIOR_EXTRA: Optional[str] = None
 #: served base with this text placed before its behavior section. A single-variable test
 #: of what a base carries (issue 2476, arm H, 2026-11-29); never a wording to build.
 BASE_EXTRA: Optional[str] = None
+#: ``--manifest-plain`` (issue 2476, arm D): the candidate arm's manifest lists the wired
+#: operations in the router grammar's own words (``plain_capability_manifest_block``)
+#: in place of the internal names. Derived; no words are written for it.
+MANIFEST_PLAIN: bool = False
 #: A local account's username (``--account``). Its base is built through the SERVED
 #: function, ``PersonalizationService.resolve_system_prompt(..., for_reply=True)``, with
 #: its stored row (Arch's rule, mail 01M8JMHDR6). None: the seeded neutral default,
@@ -572,6 +583,18 @@ def render(result: Dict[str, Any], provider: str, ref: str, when: str) -> str:
             "> " + BEHAVIOR_EXTRA.strip(),
             "",
         ]
+    if MANIFEST_PLAIN:
+        from services.intent_service import conversational_floor as floor_module
+
+        plain, bare = floor_module.plain_capability_lines()
+        lines[4:4] = [
+            "`candidate` is `new` with the manifest's list of internal action names replaced "
+            "by the router grammar's own description of each wired operation, closed by "
+            f"this sentence: \"{floor_module.PLAIN_LIST_CLOSING_SENTENCE}\" "
+            f"{len(plain)} wired operations; {len(bare)} have no grammar description and "
+            f"keep their bare name ({', '.join(bare) or 'none'}). Not served.",
+            "",
+        ]
     if BASE_EXTRA:
         lines[4:4] = [
             "`candidate` is `new` with this text added to the BASE, before its behavior "
@@ -624,6 +647,11 @@ def main() -> int:
         help="a file holding one candidate behavior line; adds a candidate arm with it",
     )
     parser.add_argument(
+        "--manifest-plain",
+        action="store_true",
+        help="candidate arm: the manifest lists wired operations in the router grammar's words",
+    )
+    parser.add_argument(
         "--base-extra",
         default=None,
         help="a file of text added to the candidate arm's base, before its behavior section",
@@ -663,14 +691,17 @@ def main() -> int:
             parser.error(f"unknown case: {', '.join(unknown)}")
         CASES[:] = [case for case in CASES if case["key"] in wanted]
     manifest_extra = Path(args.manifest_extra).read_text() if args.manifest_extra else None
-    global BEHAVIOR_EXTRA, BASE_EXTRA, ACCOUNT, ONLY_ARMS
+    global BEHAVIOR_EXTRA, BASE_EXTRA, ACCOUNT, ONLY_ARMS, MANIFEST_PLAIN
     ONLY_ARMS = tuple(a.strip() for a in (args.arms or "").split(",") if a.strip())
     if set(ONLY_ARMS) - {"old", "new", "candidate"}:
         parser.error("--arms takes old, new, candidate")
     BEHAVIOR_EXTRA = Path(args.behavior_extra).read_text() if args.behavior_extra else None
     BASE_EXTRA = Path(args.base_extra).read_text() if args.base_extra else None
-    if BASE_EXTRA and (BEHAVIOR_EXTRA or manifest_extra):
+    MANIFEST_PLAIN = bool(args.manifest_plain)
+    if BASE_EXTRA and (BEHAVIOR_EXTRA or manifest_extra or MANIFEST_PLAIN):
         parser.error("--base-extra is a single-variable arm: no other candidate text with it")
+    if MANIFEST_PLAIN and (BEHAVIOR_EXTRA or manifest_extra):
+        parser.error("--manifest-plain is a single-variable arm: no other candidate text with it")
     ACCOUNT = args.account
     arms = arms_for(manifest_extra)
     if not args.dry_run and not args.provider:

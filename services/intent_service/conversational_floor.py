@@ -692,6 +692,58 @@ def capability_manifest_block() -> str:
     return _CAPABILITY_MANIFEST_STATIC.format(actions=", ".join(wired_chat_actions()))
 
 
+#: Issue 2476, arm D (Arch, mails 01M8M0M6ZJ, 01M8M2GPD3 and 01M8M2J955; CXO's words,
+#: 01M8M2GYX3). The sentence that closes the plain list. Static, names no capability.
+PLAIN_LIST_CLOSING_SENTENCE = (
+    "This is everything you can change from chat. For anything else, say plainly that it "
+    "can't be done from chat and where it is done, and don't offer to do it, or anything "
+    "that depends on it, now or later."
+)
+
+
+def plain_capability_lines() -> Tuple[List[str], List[str]]:
+    """The wired operations in the router grammar's own words, one line each, and the
+    wired names the grammar has no operation for (which keep their bare name).
+
+    Derived per call from the same two sources the manifest and the router already use:
+    ``wired_chat_actions()`` for which names, ``derive_routing_grammar()`` for what each
+    one is called in plain words (the rail entry's description, or ``ACTION_DESCRIPTIONS``,
+    with ``ACTION_EXAMPLES`` where present). No words are written here. A description that
+    reads badly is fixed at the registry, where the router reads it too (Arch: one source
+    for both models, corrected under the router screen).
+
+    MEASURED, NOT SERVED: ``capability_manifest_block`` does not call this. It is the
+    candidate shape for issue 2476 and goes into the manifest only on Arch's and CXO's
+    verdict on its measurement.
+    """
+    from services.intent_service.inversion_router import derive_routing_grammar
+    from services.intent_service.workflow_dispatcher import wired_chat_actions
+
+    described = {op.name: op for op in derive_routing_grammar().operations}
+    lines: List[str] = []
+    bare: List[str] = []
+    for name in wired_chat_actions():
+        op = described.get(name)
+        if op is None or not (op.description or "").strip():
+            bare.append(name)
+            lines.append(f"- {name}")
+            continue
+        line = f"- {op.description.strip()}"
+        if op.example:
+            line += f' (e.g. "{op.example}")'
+        lines.append(line)
+    return lines, bare
+
+
+def plain_capability_manifest_block() -> str:
+    """Arm D's manifest: the static prose unchanged, with the list of internal names
+    replaced by ``plain_capability_lines`` and ``PLAIN_LIST_CLOSING_SENTENCE``. One
+    variable against ``capability_manifest_block``: the list block."""
+    lines, _bare = plain_capability_lines()
+    block = "\n  ".join(lines) + "\n  " + PLAIN_LIST_CLOSING_SENTENCE
+    return _CAPABILITY_MANIFEST_STATIC.format(actions=block)
+
+
 # Exposed for the #1517 prompt-content tests: the static prose must stay free
 # of hand-written capability names (the derived list is the only carrier).
 setattr(capability_manifest_block, "__wrapped_static__", _CAPABILITY_MANIFEST_STATIC)

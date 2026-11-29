@@ -182,3 +182,33 @@ def test_base_extra_is_a_single_variable_arm():
     )
     assert done.returncode != 0
     assert "single-variable" in done.stderr
+
+
+def test_the_plain_list_is_derived_and_names_no_internal_action_it_can_describe():
+    """Arm D (issue 2476): every wired operation appears once, in the router grammar's
+    words where the grammar has them, and the static prose around the list is unchanged."""
+    from services.intent_service.inversion_router import derive_routing_grammar
+    from services.intent_service.workflow_dispatcher import wired_chat_actions
+
+    lines, bare = floor_module.plain_capability_lines()
+    wired = list(wired_chat_actions())
+    described = {op.name: op for op in derive_routing_grammar().operations}
+    assert len(lines) == len(wired)
+    assert bare == [name for name in wired if name not in described]
+    for name, line in zip(wired, lines):
+        if name in described:
+            assert described[name].description.strip() in line
+        else:
+            assert line == f"- {name}"
+
+    block = floor_module.plain_capability_manifest_block()
+    assert floor_module.PLAIN_LIST_CLOSING_SENTENCE in block
+    served = floor_module.capability_manifest_block()
+    head, tail = floor_module._CAPABILITY_MANIFEST_STATIC.split("{actions}")
+    assert block.startswith(head) and block.endswith(tail)
+    assert served.startswith(head) and served.endswith(tail)
+
+
+def test_the_served_manifest_is_untouched_by_arm_d():
+    assert "create_issue, " in floor_module.capability_manifest_block()
+    assert floor_module.PLAIN_LIST_CLOSING_SENTENCE not in floor_module.capability_manifest_block()
