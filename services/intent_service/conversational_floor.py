@@ -664,8 +664,8 @@ perform when the user asks in plain language:
   something no listed operation changes, say plainly that you can't do it from
   chat, and point to where it is done or to a listed operation that helps. Never
   ask for the details of a change that is not on the list, and never offer to
-  make it. Never offer to attach, link or file anything against a record you
-  cannot make.
+  make it, now or later, or once something else exists or has been done. Never
+  offer to attach, link or file anything against a record you cannot make.
 """.strip()
 
 
