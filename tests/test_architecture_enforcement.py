@@ -3096,13 +3096,11 @@ class TestInversionShadowNoExecutionBoundary:
         # ``RoutingDecision`` or ``Intent`` reaching the rail from this
         # module. Named file, never a pattern, same as inversion_live.py.
         os.path.normpath("services/intent_service/armed_turn_consult.py"),
-        # Issue 2476. PROPOSED BY LEAD 2026-11-29, NOT YET RULED: this entry lands only
-        # on Arch's written word (asked by mail). The floor's capability list renders
-        # each wired operation in the router grammar's text (Arch's own ruling, mails
-        # 01M8M2GPD3 and 01M8M37C22: one description for both models). This module
-        # reads ``derive_routing_grammar()`` and returns strings. It never calls
-        # ``route()``, makes no model call and sees no decision, so nothing in it can
-        # dispatch. Named file, never a pattern; the floor itself stays off this list.
+        # Issue 2476 (Arch's ruling, 2026-11-29, mail 01M8M52K9Z): it reads the
+        # registry-derived catalog TEXT (``derive_routing_grammar()``) for the floor's
+        # capability list and returns strings; never ``route()``, never a decision.
+        # Named file, never a pattern; the floor itself stays off this list. The claim
+        # is pinned by ``test_the_plain_lines_module_only_reads_catalog_text`` below.
         os.path.normpath("services/intent_service/capability_plain_lines.py"),
     }
 
@@ -3152,6 +3150,22 @@ class TestInversionShadowNoExecutionBoundary:
             f"If this is the deliberate Phase-2 flip, relax ALLOWED_REFERRERS "
             f"in the same reviewed commit that wires the dispatch."
         )
+
+    def test_the_plain_lines_module_only_reads_catalog_text(self):
+        """Arch's pin for the 2476 entry: the module never mentions ``route(`` or a
+        routing decision, and takes exactly one name from the router."""
+        path = "services/intent_service/capability_plain_lines.py"
+        with open(path, encoding="utf-8") as fh:
+            source = fh.read()
+        assert "route(" not in source
+        assert "RoutingDecision" not in source
+        taken = re.findall(
+            r"from\s+services\.intent_service\.inversion_router\s+import\s+([^\n]+)", source
+        )
+        assert taken == ["derive_routing_grammar"], taken
+        assert "import services.intent_service.inversion_router" not in source
+        with open("services/intent_service/conversational_floor.py", encoding="utf-8") as fh:
+            assert not self.ROUTER_TOKENS_RE.search(fh.read())
 
     def test_dispatch_layer_sees_scheduler_only(self):
         """intent_service.py calls the fire-and-forget scheduler (shadow) and

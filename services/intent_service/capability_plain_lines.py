@@ -7,7 +7,7 @@ what an operation does (Arch, mails 01M8M2GPD3 and 01M8M37C22, 2026-11-29).
 THE BOUNDARY (#1595, ``TestInversionShadowNoExecutionBoundary``). This module references
 ``inversion_router`` and is on that test's named allowlist for one reason: it reads
 ``derive_routing_grammar()``, the registry-derived catalog TEXT. It never calls
-``route()``, never builds or sees a routing decision, makes no model call and
+the router's routing function, never builds or sees a routing decision, makes no model call and
 returns only strings. Nothing here can dispatch. The floor imports this module and so
 never references the router itself.
 """
