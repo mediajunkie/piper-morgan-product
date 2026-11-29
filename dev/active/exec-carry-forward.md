@@ -11,7 +11,7 @@
 ## Sun 11-29 START, in order
 1. Retitle the rollup h1 to Sunday (rollup v1222, `719UZ4h1NELjEwWZbDCceT`). Drop anything answered overnight. Sprint 3 day 3 of 14.
 2. Chase 11-28 closes still open at 22:01: Docs, Web, CIO. Chase only if still open.
-3. Open with xian, in his next message or Janus's: (a) the paid-test yes/no (Lead's bundled measurement through the served builder for a named tester account: 180 calls, about $0.95 expected, dry-run ceilings $6.69; day 11-28 spent $23.99; Lead holds all paid runs until his word; relay the answer to Lead cc Arch, CXO, PPM). (b) the UPDATE_ISSUE Fly read (below). Neither is urgent enough for Janus unless xian asks.
+3. (a) DONE 11-29: xian told Lead "the paid figure is fine" (01M8KZF8ED); hold lifted, run approved. Was: the paid-test yes/no (Lead's bundled measurement through the served builder for a named tester account: 180 calls, about $0.95 expected, dry-run ceilings $6.69; day 11-28 spent $23.99; Lead holds all paid runs until his word; relay the answer to Lead cc Arch, CXO, PPM). (b) the UPDATE_ISSUE Fly read (below). Neither is urgent enough for Janus unless xian asks.
 4. Ship #071: xian's prose Sun or Mon, for Tue 12-01; Comms reviews in the same sitting.
 
 ## UPDATE_ISSUE live token (2469), waiting on xian's read
@@ -56,3 +56,6 @@ Floor prompt passes served (5b97938242, d5960226ce, edda6e2ba5); 2463, 2470, 247
 
 ## Owed rows (owed-scan)
 - key: 1715-review. Filed: 2026-10-31. Issue 1715 closed (CIO 11-06). Walk it on xian's talk list only if he wants it.
+
+## Coming, not yet asked (11-29)
+- 2474 owner-first sign-up: built on branch `lead/2474-owner-first` (87ad34c9e6), carries a migration (`w2474owner`, one new table), so its promotion needs xian's word. Lead asks through Exec only after Arch (five points, point 5 a lint ruling) and HOST (custody, six conditions) conform (01M8KZ5BXV). Then: one plain yes/no for xian on the rollup. Arch conforms on all five (01M8KZAWHD; condition A: a setting other than `1` prints one line; lint comment rewritten), HOST conforms (01M8KZB646). Next: condition A, full suite on the landing commit, then Lead's ask.
