@@ -150,3 +150,35 @@ def test_the_report_says_which_base_it_measured(monkeypatch):
     monkeypatch.setattr(rerun, "BASE", "neutral")
     text = rerun.render({"rows": [], "models": [], "extra": None}, "anthropic", "abc", "now")
     assert "Base: `neutral`" in text
+
+
+def test_base_extra_goes_before_the_behavior_section_and_only_there():
+    base = "You are Piper.\n\n## USER CONTEXT\nA PM.\n\n## BEHAVIOR GUIDELINES\n- Be direct\n"
+    out = rerun.with_base_extra(base, "## SYSTEM CAPABILITIES\n- Create and search issues\n")
+    assert out == (
+        "You are Piper.\n\n## USER CONTEXT\nA PM.\n\n"
+        "## SYSTEM CAPABILITIES\n- Create and search issues\n\n"
+        "## BEHAVIOR GUIDELINES\n- Be direct\n"
+    )
+    assert rerun.with_base_extra("no sections here", "X") == "no sections here\n\nX\n\n"
+
+
+def test_base_extra_is_a_single_variable_arm():
+    """It refuses to run beside another candidate text, before any call."""
+    done = subprocess.run(
+        [
+            sys.executable,
+            "scripts/floor_prompt_rerun.py",
+            "--dry-run",
+            "--base-extra",
+            "dev/active/lead-2476-arm-h-base-extra.txt",
+            "--behavior-extra",
+            "dev/active/lead-2476-behavior-line.txt",
+        ],
+        cwd=str(Path(__file__).resolve().parents[3]),
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert done.returncode != 0
+    assert "single-variable" in done.stderr
