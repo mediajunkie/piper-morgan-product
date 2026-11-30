@@ -150,12 +150,6 @@ class TestNoSurveillanceLanguage:
         # Also check the same-channel variant
         assert "You were just working on" in continuity_html
 
-    def test_mentions_anti_patterns_only_in_comments(self, continuity_html):
-        """Anti-patterns like 'I saw you' should only appear in comments as examples."""
-        # Comments document what NOT to do - that's OK
-        # The actual phrases should use "You were working on" which we verify above
-        pass  # This is a documentation test - the above tests verify the actual phrases
-
 
 class TestNaturalLanguagePhrases:
     """Tests for natural language phrasing."""
