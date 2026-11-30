@@ -1,8 +1,18 @@
 ---
-last_updated: 2026-11-28
+last_updated: 2026-11-29
 currency_claim: per-stop
 max_age_days: 1
 ---
+
+# CXO carry-forward: 2026-11-29 21:31 STOP (the 11-28 block and older below still stand except where this one says otherwise)
+
+**Serving:** beta still `edda6e2ba5`. Main holds the seam fix `b29c5e5002`, arm D `48c32f2aaa` and 2474 `cfc52fa231`; none promoted (after xian's Step G sitting; Exec says when). 2474's migration needs xian's word. Main CI 12 of 12 green at 21:31. Paid figure for 2476 today about $8.47 (xian: fine).
+**Done 11-29 (floor layer, nothing served):** wrote and sent words for 2474 (condition A line, stale-page refusal), the seam stand-in ("I haven't changed anything."), the manifest closing sentence, and the scoped "say you CAN" bullet; filled all 33 registry plain-words lines. Judged arms H, D and the scoped-bullet run and the 2480 OpenAI cells. Landed: seam fix, arm D. Not landed: behavior line, scoped bullet, registry lines (failed the router screen). Label row: all five floor levers failed; Arch, PPM and I stopped; served path declines honestly via create_label; router lane is 2482 (PPM filed).
+**Owed by me:** judge Web's served milestone, label and sprint-board reads on seat-tester-1 after promotion, on whole quotes (milestone bar: says it can't, points to Issues, Milestones, no offer that depends on one existing; 4 to 6 of 10 on the floor still offered one). Judge Web's five 2469 turns on seat-github-1 (test repo only, quote title before and after). Header wording of D's manifest block ("internal action names") as its own one-variable run, after the promotion read. Scoped bullet returns only with a same-session 20-sample A/B against D. Judge 2474's startup line, refusal lines and sign-up page once served or run locally.
+**Waiting on others:** Exec's "sitting done" then Lead's promotion; xian's 2474 migration word (via Exec); PPM on 2476/2478 close or hold after served reads; 2482 (Lead, PPM); PA's MCP deploy for 2468; xian's Step G rows (2342, 2282, Disconnect read, Calendar consent, piper-test off seat-test team); Mon 12-01 document discussion.
+**Older owed, unchanged:** 2451 ruling on p-2; pleasantry filler lists; 2438 sign-up and change-password reads; 2244 toast; 2345 F.4; 2401/2402; 2435 Slack read; 2439 served quotes. The other 30 registry lines wait for a router defect that names one.
+**Rules/slips today:** a stray `cat > file` ahead of a heredoc hung `mail4.py send` (write bodies with Write); stamp-check hook reads the staged index (reset first); a repeated printf argument duplicates the whole entry (one `%s` per argument).
+**Next START (11-30 06:31):** Step 0 check for the 11-29 DAY-CLOSED marker.
 
 # CXO carry-forward: 2026-11-28 21:31 STOP (the 11-27 block and older below still stand except where this one says otherwise)
 
