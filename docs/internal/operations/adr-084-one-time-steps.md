@@ -373,7 +373,7 @@ The seat's token stays inside claude.ai, so no keychain question comes up.
 - **Then:** exactly part 2's Then line. Sign in on Piper's page as seat-github-1, in a private window or the separate profile, signed out of Piper as yourself, and press Allow.
 - **It passes only if all three hold:** the consent page is Piper's own; PA's `piper://me/profile` through the new connector names seat-github-1; your own **Piper Morgan** connector still answers as you. Then PA's seat check as written, and part 3 as written.
 - **On any failure** (claude.ai refuses it, the connect errors, or the profile names you): remove **Piper Morgan (seat)** in claude.ai at once, so no half-working connector stays in your org, and go to (c) on your yes.
-- **Unverified:** whether claude.ai's duplicate check treats a query string as a different URL, and whether the server's `/mcp` route and its OAuth flow accept one. `oauth_provider.py` stores the resource per grant (line 466); PA found no exact-match check on it.
+- **Answered 2026-11-29 (Exec `01M8PEY23F…`, from Exec's 11-29 log, "Step G part 2(a): seat connector added"):** claude.ai's duplicate check treats a query string as a different URL. The bare URL got the 11-26 refusal again; `?client=seat` was accepted. **Still unverified:** whether the server's `/mcp` route and its OAuth flow accept the query string; that is answered at xian's Connect and Allow. `oauth_provider.py` stores the resource per grant (line 466); PA found no exact-match check on it.
 
 **Part 2 (c): Claude Code as the client, only if (a) fails** (ruled 2026-11-26 by Arch; PA wrote this)
 
