@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 2026-11-28 22:02 PST at STOP.** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/11/28/2026-11-28-0601-exec-code-log.md` (closed). Session compacted on 11-28; resume via the log.
+**Rewritten 2026-11-29 22:01 PST at STOP.** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/11/29/2026-11-29-0601-exec-code-log.md` (closed). Session compacted on 11-29; resume via the log.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,18 +8,19 @@
 
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
-## Sun 11-29 START, in order
-1. Retitle the rollup h1 to Sunday (rollup v1222, `719UZ4h1NELjEwWZbDCceT`). Drop anything answered overnight. Sprint 3 day 3 of 14.
-2. Chase 11-28 closes still open at 22:01: Docs, Web, CIO. Chase only if still open.
-3. (a) DONE 11-29: xian told Lead "the paid figure is fine" (01M8KZF8ED); hold lifted, run approved. Was: the paid-test yes/no (Lead's bundled measurement through the served builder for a named tester account: 180 calls, about $0.95 expected, dry-run ceilings $6.69; day 11-28 spent $23.99; Lead holds all paid runs until his word; relay the answer to Lead cc Arch, CXO, PPM). (b) the UPDATE_ISSUE Fly read (below). Neither is urgent enough for Janus unless xian asks.
-4. Ship #071: xian's prose Sun or Mon, for Tue 12-01; Comms reviews in the same sitting.
+## Mon 11-30 START, in order
+1. Retitle the rollup h1 to Monday (rollup v1227, `719UZ4h1NELjEwWZbDCceT`). Sprint 3 day 4 of 14. Drop anything answered overnight.
+2. Chase 11-29 closes still open at 22:01: Docs, CIO. Chase only if still open.
+3. Step G is mid-sitting: `Piper Morgan (seat)` was ADDED 11-29 with `?client=seat` (claude.ai's duplicate check accepted the query string). Next is xian's Connect in a private window, sign in as seat-github-1, Allow; then his word that both connectors show connected; then tell PA to run the seat check. On any failure: remove the seat connector at once, go to part 2 (c) (his yes 11-26).
+4. Ship #071: xian's first look Mon at the latest, for Tue 12-01; Comms reviews in the same sitting.
+5. Paid runs: no paid run pending. xian's yes came twice (Lead 07:49, Janus/Duet relay 14:08; both in decisions.log); 2476 spend stopped, day total $8.47.
 
 ## UPDATE_ISSUE live token (2469): SET 11-29
 xian set it with Lead (01M8M1FQ12: 15 names plus update_issue); /health healthy edda6e2ba5 at `08:09` and `08:26`; Lead's pushes released (01M8M230SC). 2469 served reads (PPM 01M8M17Y6C, five turns on pipermorgan/piper-test issue 7) wait for the Step G sitting; if seat-github-1's GitHub authorization is revoked, reconnect is xian's hand first (HOST bound 3).
 
 ## Floor prompt / 2476 (for context)
 - 2463, 2470, 2479 closed (PPM). OpenAI halves void for testers, deferred to 2480 (plan 342).
-- 2476 milestone: served 3 of 3 still offers to create. Diagnosis: every rerun used xian's PIPER.md base; testers get NEUTRAL_DEFAULT_CONTEXT. Arch's rule: floor measurements build through `_get_system_prompt` for a named account. CXO's lever bullet goes in REPLY_BEHAVIOR_GUIDELINES_LINES (final words 01M8JN5TSN). The paid measurement in START 3(a) tests it.
+- 2476 (11-29): landed seam fix b29c5e5002 and arm D in the served manifest 48c32f2aaa (milestone declines 10 of 10 on the tester base). Router description work and the label row's floor work stopped; the label offer is deferred to a served-report trigger (2482). No more 2476 spend planned. Next promotion carries 2474, the seam fix and D: waits on Step G done plus xian's yes.
 - xian's word 11-28: "(test run costs mentioned are all fine)" (decisions.log). No daily ceiling; $10 per-run grant stands. I still price every run and say the day's figure. Lead's rule after his post-hold run: PLANNED, inbox re-read, then the run in a separate command.
 
 ## Routing (xian, 11-28, via Janus)
@@ -30,7 +31,7 @@ xian: "HOST's line is approved." xian sends it from his mailbox; HOST gives the 
 
 ## xian's sitting (paused, resume where he is)
 - Step 3 done 11-27 night: GitHub and Calendar connected on beta, both redirects named beta. Test All passed on his account 11-28 (2475). Cohort note approved 11-28.
-- Then, one thing at a time: Step G (a) connector `Piper Morgan (seat)` at `https://mcp.pipermorgan.ai/mcp?client=seat`, Allow as seat-github-1 in a private window; PA's seat check. The zero-install read: take piper-test off the seat-test team, Web and PA read, put it back at Read exactly; piper-test-2 untouched. Step G part 3 (three pastes on PA's word; the address comes from beta's /account as seat-github-1). Revoke seat-github-1's own authorization ("Never uninstall the App from the pipermorgan org."; no reconnect, option (a)). Ending: remove `Piper Morgan (seat)` and the allowlist entry. The alpha callbacks come off last in the Step G sitting: PPM closed 2282 row 4 by construction on 11-28 (01M8J0B2RN; the /health counter dropped), and Web's served read (01M8J0T8S7) shows the wizard's calendar start names beta, so all three starts name beta. Both alpha callbacks come off, each app keeps one callback, wildcard unticked, read back to me.
+- Then, one thing at a time: Step G (a) connector `Piper Morgan (seat)` ADDED 11-29; Connect and Allow as seat-github-1 in a private window still to do; PA's seat check. The zero-install read: take piper-test off the seat-test team, Web and PA read, put it back at Read exactly; piper-test-2 untouched. Step G part 3 (three pastes on PA's word; the address comes from beta's /account as seat-github-1). Revoke seat-github-1's own authorization ("Never uninstall the App from the pipermorgan org."; no reconnect, option (a)). Ending: remove `Piper Morgan (seat)` and the allowlist entry. The alpha callbacks come off last in the Step G sitting: PPM closed 2282 row 4 by construction on 11-28 (01M8J0B2RN; the /health counter dropped), and Web's served read (01M8J0T8S7) shows the wizard's calendar start names beta, so all three starts name beta. Both alpha callbacks come off, each app keeps one callback, wildcard unticked, read back to me.
 - Hold Lead's promotions while he's in an active step. Promotions run 07:00 to 21:00.
 - Afterwards: Slack card Disconnect (harmless leftover); the manual-credentials card on the Calendar page goes to CXO (they'd deprecate it).
 
