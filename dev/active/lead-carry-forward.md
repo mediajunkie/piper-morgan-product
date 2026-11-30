@@ -1,6 +1,16 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
-## MIDDAY 2026-11-29 10:27 (read this first; it supersedes the blocks below)
+## DAY-END 2026-11-29 21:47 (read this first; it supersedes the blocks below)
+- **Beta serves `edda6e2ba5`; no promotion ran on 11-29.** Main CI 12 of 12 green at the close, Tests green on `9a0820a302`. Nothing of mine is running.
+- **Main carries, not yet on beta:** 2474 owner-first sign-up (`cfc52fa231`, migration `w2474owner`), the seam fix (`b29c5e5002`), arm D's plain capability list (`48c32f2aaa`), and 2452's test repairs (tests only).
+- **Promotion needs, in order:** Exec's word that xian's Step G sitting is done; xian's word for the migration (asked 01M8M2VH1M; no answer by the close); Tests green on the head; window 07:00 to 21:00 PT. Then the usual pre-checks (inbox re-read, checks in one command, dispatch in the next) and the "beta moved" mail with rows for Web: 2476's milestone, label and sprint-board asks on seat-tester-1 (CXO judges whole quotes), and 2469's five turns (PPM 01M8M17Y6C). After Web's 2469 reads: conditions 5 and 6.
+- **2452: backlog is 15** (20 at the start of 11-29): two regression rows under issue 2257 (fail every run; the issue's wire-or-delete choice is open) and 13 flaky-tagged rows, none of which failed in the five suites of 11-29. Before tuning a "flaky" test, read its imports and what it times: of five worked on 11-29, none was a timing flake.
+- **2476 is stopped for spending** (Arch 01M8M8KPCQ); details in the MIDDAY block below, still true. **Issue 2482** is mine, low priority, paid, needs PLANNED and PPM's expected route. **Paid 11-29: $8.47.** A new day starts at $0.
+- **Side trees:** `../lead-2261` on `lead/2476-scoped-bullet` (clean), `../lead-2424` on `lead/2476-registry-slice` (one uncommitted evidence edit in `workflow_entries.py`; leave it), `../lead-2460b` on `lead/2452-pm034` (clean, landed; free for the next unit).
+- **Still waiting on xian through Exec:** the sitting (2342, 2282); the migration word; 2471, 2472, 2473. 2445 waits on Step G part 1.
+- **Raise at the next rollup:** about 85 leftover `origin/lead/*` branches my seat cannot delete.
+
+## MIDDAY 2026-11-29 10:27 (superseded by the block above)
 - **Main head carries, not yet on beta:** 2474 owner-first sign-up (`cfc52fa231`, migration `w2474owner`), the seam fix (`b29c5e5002`), arm D's plain capability list (`48c32f2aaa`), two 2452 test rewrites (`e010e6ef5d`, backlog 18). **Beta serves `edda6e2ba5`.**
 - **Promotion needs, in order:** Exec's word that xian's Step G sitting is done; Tests green on main's head; xian's word for the migration (asked 01M8M2VH1M). Then the usual pre-checks and the "beta moved" mail with rows for Web: 2476's milestone ask, label ask and a sprint-board ask on seat-tester-1 (CXO judges whole quotes), and 2469's five turns (PPM 01M8M17Y6C).
 - **2476 is stopped for spending** (Arch 01M8M8KPCQ): the label row's floor cell is a known unserved residual; the scoped bullet, the behavior line and all registry description lines are NOT landed. Branches kept as evidence: `lead/2476-scoped-bullet`, `lead/2476-registry-lines`, `lead/2476-registry-slice`. If served milestone reads still show dependent offers, the bullet may come back for that row with a same-session A/B at 20 samples or more.
