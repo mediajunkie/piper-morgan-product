@@ -49,12 +49,8 @@ log, never here. Bump `last_updated` to the newest line's date, or CI fails. Ski
   (#2021 lifts), #2023 corpus rows first. Pacing: normal from 10-16 (run-hot ended 10-15 22:00).
 - **PM's open asks** *(Exec, 2026-11-30 10:18 PST, link re-read)*: on Exec's attention rollup at
   `claude.ai/artifact/719UZ4h1NELjEwWZbDCceT`; its header carries the live version. Don't copy the list here: it goes stale within hours.
-- **Usage** *(CIO, 2026-11-18 10:07 PST, `dev/heartbeats/usage-per-account.tsv` 09:23 rows)*: the pipermorgan.ai
-  weekly meter is at **68%**, resetting **11-19 21:00 PST** (11-20 05:00Z). The stop line is **95%** of the weekly meter (PM, 10-06). Fable's own limit (hit 11-18) is not in this meter. Normal pacing.
-- **Mail** *(CIO, 2026-11-13 10:07 PST, from CLAUDE.md's Mail section and `scripts/mail4.py inbox`)*: **mail v4** (`scripts/mail4.py`, private
-  `piper-morgan-mail` repo) is the default for every seat in this repo since the 11-09 widening; xian's CLAUDE.md Mail line went in 11-12.
-  v3 (`scripts/mail-send.sh`) is for a party not on v4 (Spec) or a v4 failure, and stays the fallback until the **11-23 review**. Details:
-  `docs/internal/operations/mail-v4-pilot.md`. No mail to PM: anything for PM goes to Exec (10-03).
+- **Usage** *(CIO, 2026-11-30 10:23 PST, `dev/heartbeats/usage-per-account.tsv` 09:23 row)*: the pipermorgan.ai weekly meter is at **38%**, resetting **12-03 20:59 PST** (12-04 04:59Z). The stop line is **95%** of the weekly meter (PM, 10-06). Normal pacing.
+- **Mail** *(CIO, 2026-11-30, from `dev/2026/11/23/mail-v4-review-2026-11-23.md` and CLAUDE.md's Mail section)*: **mail v4** (`scripts/mail4.py`, private `piper-morgan-mail` repo) is the cohort's mail. The v3 fallback ended for in-repo seat mail at the 11-23 review; v3 (`scripts/mail-send.sh`) stays only for a party not on v4 (Spec), a v4 failure, and mailbox-file changes such as `mailboxes/DIRECTORY.md`. Details: `docs/internal/operations/mail-v4-pilot.md`. No mail to PM: anything for PM goes to Exec (10-03).
 - **Ruleset refactor (R6)** *(CIO, 2026-10-20, from git log and CIO logs)*: steps 1 to 5 done. The slim CLAUDE.md landed 10-12
   (c3a7345cd3), after xian's D-D, D-E and D-F (e96a8b281b). Step 6: D-G (fleet CLI upgrade) was overtaken. The `piper-guards` plugin
   review was decided 10-19 (`docs/internal/operations/hooks-registry.md`, "Decided 10-19"): M-1 and M-3 keep both mod rule and settings hook,
