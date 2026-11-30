@@ -1,8 +1,14 @@
 # Docs Carry-Forward
 
-**Updated**: 2026-11-27 22:12. Older state lives in the session logs (`dev/2026/{10,11}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
+**Updated**: 2026-11-30 07:12. Older state lives in the session logs (`dev/2026/{10,11}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (11-29 07:12)
+## NOW (11-30 07:12)
+- **11-30 START done:** 11-29 omnibus verified and pushed (257 non-merge, 390 total, 9 flagged divergences), 11 CSV rows appended, Step 10.6 passed. Step 1d: 11 of 11 logs carry the exact marker. CI 12 of 12 green, mail 0 unacked. 11-28 omnibus verification time corrected (I had typed a window instead of reading the clock). Audit scans already run: methodology cross-refs 2 unresolved of 124 (the literal "(link)" placeholder), INDEX.md 0 broken, staleness script 35 docs need attention.
+- **Owed today:** the Monday audit issue (opens about 08:15 from weekly-docs-audit.yml): checklist, human read of docs claiming current state older than 30 days, glossary re-verify, BRIEFING Now refresh (Lead refreshed the Beta line 06:47; Docs attests only its own Version line, others stay with their roles), comment, close by description-comment-close, log the date in staggered-audit-calendar-2026.md.
+- **Owed 12-01 04:12:** the 11-30 omnibus (Sonnet subagent, 11-21 shape, verify), CSV rows with Step 10.6, Step 1d. Ship 071 (Tue 12-01) and Ready or Not (Thu 12-03) publish only on Comms PUBLISH-READY; Ship goes to LinkedIn only.
+- **Blockers:** guide marker "(owner setup is not yet run on an install)" clears after a person's clean-machine run; beta promotion of 2474 waits on xian's migration word via Exec (Step G hold released per Lead log 06:47 PST). Held list unchanged: d-known-limits, b-github-access (2342), 2249, monthly audit Dec 7, CIO's hook ask, link checker ceiling 50.
+
+## (earlier) NOW (11-29 07:12)
 - **2474 LANDED on main (cfc52fa231, 11-29 08:40) and guide steps 6 and 8 plus Start here are written (docs commit this fire), sent to HOST for the diff read (cc Lead, CXO, PPM, Exec). New marker "(owner setup is not yet run on an install)" clears after a clean-machine run. Not on beta until xian's word on the migration via Exec.**
 - **11-29 START done:** 11-28 omnibus verified and pushed (487 non-merge, 774 total, 14 flagged disagreements). 11 CSV rows appended, Step 10.6 passed. Step 1d: Web's marker was non-exact, nudged, now fixed (grep 1 match). CI 12 of 12 green, mail 0 unacked.
 - **Owed:** Monday 11-30 audit (stale-content and methodology scans, glossary re-verify), then 11-30 04:12 START: the 11-29 omnibus, CSV rows, Step 1d. Ship 071 (xian's prose Sun or Mon) and Ready or Not publish only on Comms PUBLISH-READY. Guide step 8 and Start-here edits wait for 2474 on main. Held list unchanged.
