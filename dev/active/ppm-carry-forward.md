@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-11-28 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
+**Last rewritten**: 2026-11-29 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -1149,7 +1149,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
   - MUX document discussion: Tue 12-01.
 - **Rules carried:** mail IDs only from the send output; no estimated minutes in logs (the stamp hook refuses them); row notes name rows, not numbers; split a row rather than tick half.
 
-## Now (rewritten at the 11-28 21:33 STOP, 21:34; carry into 11-29)
+## Superseded Now block (11-28 21:33 STOP; replaced 11-29 21:33 STOP)
 
 - **State (gh, 21:34 STOP):** Production 343 open = plan Total; 0 unmilestoned; map v263; main CI 12 of 12 green. Beta serves `edda6e2ba5` (Lead 01M8JJM7CB).
 - **Closed 11-28:** 2443, 2444, 2475 (served). 2477 (router answers the filing ask; the router doesn't read the base, so the close stands; a correction comment notes the classifier probe was on xian's base). 2463, 2470, 2479 (served on `5b97938242`; the OpenAI halves of 2463 and 2470 are unticked and deferred to 2480).
@@ -1166,3 +1166,16 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Waiting, with blockers:** 2473 and 2471 (xian's yes via Exec); 2474 and 2466 (Lead); 2468 (2472, xian's Fly read); self-host packet (Docs); MUX document discussion (Tue 12-01; Arch's comparison at `docs/internal/architecture/current/document-mux-comparison.md`).
 - **Rules carried:** mail IDs only from the send output; no estimated minutes in logs; row notes name rows; split a row rather than tick half. New: a "not reached" close needs the served reply, not the route; a floor substitute must name and match the served base (memory: verify-at-the-right-layer, sixth instance).
 
+## Now (rewritten at the 11-29 21:33 STOP, 21:34; carry into 11-30)
+
+- **State (gh, 21:33 STOP):** Production 343 open = plan Total; 0 unmilestoned; map v265; main CI 12 of 12 green. No beta promotion on 11-29 (origin/main log), so beta still serves what it served at the 11-28 STOP.
+- **Closed 11-29:** 2480 (OpenAI cells on the tester base; closes of 2463 and 2470 stand). Lead's 2483 closed as a duplicate of 2482.
+- **Filed 11-29:** 2482 (router: the labels ask is CLARIFY 6 of 6 on Haiku; Production, Todo, Owner Lead).
+- **Landed on main, waiting for the promotion:** D, the manifest that renders the router grammar's descriptions plus CXO's closing sentence (`48c32f2aaa`); the seam fix (`b29c5e5002`); 2474 owner-first sign-up (`cfc52fa231`, migration `w2474owner`).
+- **2476:** measured on the tester base, the milestone row is 10 of 10 with D. Dependent offers are 6 of 10. The label floor row is Deferred, and reopens when a served label ask reaches the floor and offers to create it; the fix after that is the router's (2482). A served label row was added, with CXO judging. The scoped "say you CAN" bullet is not landed, because 4 against 6 of 10 is within run spread (Arch). It returns only for the dependent-offer row, on a same-session A/B of 20+ samples. 2476 spend stopped at $8.47 for the day.
+- **2478:** the sprint-board served reply is still waiting for the served read after the promotion.
+- **After Step G and the promotion (xian via Exec for the migration):** PPM releases the served turns to Web on seat-tester-1 (milestone, label, sprint-board asks), CXO judges, PPM ticks 2476 and 2478.
+- **2469:** UPDATE_ISSUE is set (xian). The five served turns are released to Web and CXO (01M8M17Y6C), gated on Exec's sitting-done word. HOST bounds: piper-morgan-test only; quote the title before and after, and restore it. The `change the title` turn is expected to fail until 2195 removes `pre_classifier.py:975`'s document pattern.
+- **Invite hold:** 2342 and 2282 rows 2 and 4 wait on Step G (Exec's 14:01 fire added the seat connector step; no sitting-done word by 21:33). Then the lift memo to Exec, then the cohort note.
+- **Waiting, with blockers:** 2473 and 2471 (xian's yes via Exec); 2466 (Lead); 2468 (2472); 2481 (Arch, with 2410); 2474's last row (a person following guide step 8); MUX document discussion (Tue 12-01).
+- **Rules carried:** mail IDs only from the send output; no estimated minutes in logs; split a row rather than tick half; floor evidence names the served base; a prompt line lands only on a gap larger than run spread.
