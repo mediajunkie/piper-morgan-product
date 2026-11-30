@@ -301,3 +301,13 @@ MEM-CACHE · ADR-068 prep (gated on PPM naming a live sprint) · m-40/m-30 prove
 
 ## 11-28 (STOP 21:27)
 Day closed. Open on wake, each with its blocker: the bundled measurement (xian's go via Exec, then read Lead's head, which must include the REPLY_BEHAVIOR_GUIDELINES_LINES line); the UPDATE_ISSUE token (xian), then 2469's served turns and conditions 5 and 6; the ed7ec8380e head read (Lead, after xian's set); the 2476 link and label remainders (next floor pass, neutral base); the 2478 Haiku rows (PPM); the seeded-row question (with 2410); the document discussion Tue 12-01.
+
+## 11-29 (STOP 21:27)
+Day closed. Beta is still edda6e2ba5 (promotion 12). Open on wake, each with its blocker:
+- the promotion carrying 2474 (cfc52fa231), the 2476 seam fix and arm D: Exec's sitting-done word and xian's w2474owner migration word, then my validation (served sha, ancestry, diff);
+- the served 2476 reads (milestone decline, no "once it exists" offers, label decline) and the 2478 Haiku sprint-board row: Web's reads after the promotion, judged by CXO;
+- the 2476 header-wording run: its own run after the promotion read, with CXO's words;
+- 2481 with 2410: the seeded-row question;
+- the document discussion: Tue 12-01.
+
+2452's pm034 deletion is ruled and validated (9a0820a302); nothing is owed on it. The 2476 label row reopens only on a served report (PPM's trigger; 2482 is filed).
