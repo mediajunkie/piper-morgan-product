@@ -379,13 +379,6 @@ class TestEdgeCases:
     """Test edge cases and error handling"""
 
     @pytest.mark.smoke
-    async def test_blacklist_token_without_jti(self, jwt_service):
-        """Should handle tokens without JTI claim"""
-        # This is a malformed scenario that shouldn't happen with our JWT service
-        # but we test the error handling
-        pass  # JWTService always adds JTI
-
-    @pytest.mark.smoke
     async def test_concurrent_blacklist_operations(self, blacklist, mock_redis):
         """Should handle concurrent operations safely"""
         import asyncio

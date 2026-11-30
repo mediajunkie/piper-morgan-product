@@ -48,28 +48,7 @@ pytest tests/integration/test_notion_configuration_integration.py -v -m "not api
 - Migration path validation
 - Performance and caching features
 
-### **3. CLI Integration Tests** (`test_cli_integration.py`)
-
-**Execution Time**: < 3 seconds (without actual CLI execution)
-**Purpose**: CLI command structure and validation
-**Use Case**: CLI framework testing, command validation
-
-```bash
-# Run CLI tests
-pytest tests/integration/test_cli_integration.py -v
-
-# Skip API-dependent tests
-pytest tests/integration/test_cli_integration.py -v -m "not api"
-```
-
-**Tests Included**:
-
-- CLI command structure validation
-- Configuration file format handling
-- Error message validation
-- Help command testing
-
-### **4. End-to-End Tests** (`test_end_to_end_configuration.py`)
+### **3. End-to-End Tests** (`test_end_to_end_configuration.py`)
 
 **Execution Time**: Variable (depends on API availability)
 **Purpose**: Complete workflow validation
@@ -102,9 +81,6 @@ pytest tests/integration/test_configuration_core.py -v
 
 # Integration testing
 pytest tests/integration/test_notion_configuration_integration.py -v
-
-# CLI testing
-pytest tests/integration/test_cli_integration.py -v
 ```
 
 ### **CI/CD Pipeline**
@@ -130,7 +106,6 @@ pytest tests/integration/ -v --tb=short
 | -------------------- | ------------ | ----------- | ---------- |
 | Core Tests           | < 1 second   | TBD         | 🟡 Pending |
 | Integration Tests    | < 5 seconds  | TBD         | 🟡 Pending |
-| CLI Tests            | < 3 seconds  | TBD         | 🟡 Pending |
 | End-to-End (Focused) | < 2 seconds  | TBD         | 🟡 Pending |
 | End-to-End (Full)    | < 30 seconds | TBD         | 🟡 Pending |
 

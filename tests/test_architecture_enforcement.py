@@ -9584,3 +9584,195 @@ class TestNoDotenvLoadOnImport:
         assert self._calls(in_main, module_level_only=True) == []
         assert self._calls(mention, module_level_only=False) == []
         assert self._calls(added, module_level_only=False) == [2, 3]
+
+
+class TestPassOnlyTestRatchet:
+    """Issue 2452 (Arch's ruling, mail 01M8PTH8MZ; CIO's count, 01M8PTAT5F).
+
+    A collected test whose body is only ``pass`` shows green and cannot fail. Thirteen
+    were found on 2026-11-30 (one of them in the smoke set) and deleted. This is a
+    RATCHET at zero: a new one fails here. A stub that is not ready carries a skip,
+    skipif or xfail mark (on the function, its class, or the module's ``pytestmark``),
+    so the run reports it as skipped and not as passed.
+
+    Scope is the pass-only form on purpose. "No assertion" and "imports no product
+    code" stay reading rules: as gates they flag tests that assert through
+    ``pytest.raises``, mock ``assert_called*`` methods, helpers or fixtures.
+    """
+
+    # NEVER raise. A stub gets a skip mark or a real assertion.
+    MAX_PASS_ONLY_TESTS = 0
+
+    _REPO = Path(__file__).resolve().parents[1]
+    _SKIP_MARKS = {"skip", "skipif", "xfail"}
+
+    @classmethod
+    def _has_skip_mark(cls, node: ast.AST) -> bool:
+        """True when an expression names pytest's skip, skipif or xfail mark."""
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Attribute) and sub.attr in cls._SKIP_MARKS:
+                return True
+            if isinstance(sub, ast.Name) and sub.id in cls._SKIP_MARKS:
+                return True
+        return False
+
+    @classmethod
+    def _module_is_skip_marked(cls, tree: ast.Module) -> bool:
+        for stmt in tree.body:
+            targets: list = []
+            if isinstance(stmt, ast.Assign):
+                targets = stmt.targets
+            elif isinstance(stmt, ast.AnnAssign):
+                targets = [stmt.target]
+            else:
+                continue
+            named = any(isinstance(t, ast.Name) and t.id == "pytestmark" for t in targets)
+            if named and stmt.value is not None and cls._has_skip_mark(stmt.value):
+                return True
+        return False
+
+    @staticmethod
+    def _is_pass_only(func: ast.AST) -> bool:
+        body = list(func.body)  # type: ignore[attr-defined]
+        first = body[0] if body else None
+        if (
+            isinstance(first, ast.Expr)
+            and isinstance(first.value, ast.Constant)
+            and isinstance(first.value.value, str)
+        ):
+            body = body[1:]
+        for stmt in body:
+            if isinstance(stmt, ast.Pass):
+                continue
+            if (
+                isinstance(stmt, ast.Expr)
+                and isinstance(stmt.value, ast.Constant)
+                and stmt.value.value is Ellipsis
+            ):
+                continue
+            return False
+        return True
+
+    @classmethod
+    def _pass_only_tests(cls, source: str) -> List[str]:
+        """Names of the pass-only test functions in one file's source."""
+        tree = ast.parse(source)
+        if cls._module_is_skip_marked(tree):
+            return []
+        found: List[str] = []
+
+        def visit(body: list, prefix: str, skipped: bool) -> None:
+            for node in body:
+                if isinstance(node, ast.ClassDef):
+                    marked = skipped or any(cls._has_skip_mark(d) for d in node.decorator_list)
+                    visit(node.body, f"{prefix}{node.name}::", marked)
+                elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if not node.name.startswith("test"):
+                        continue
+                    if skipped or any(cls._has_skip_mark(d) for d in node.decorator_list):
+                        continue
+                    if cls._is_pass_only(node):
+                        found.append(f"{prefix}{node.name}")
+
+        visit(tree.body, "", False)
+        return found
+
+    def _collected_test_files(self) -> List[Path]:
+        """Tracked ``tests/**/test_*.py`` (pytest.ini ``python_files``), less the
+        archive paths that ``addopts`` ignores."""
+        listed = subprocess.run(
+            ["git", "ls-files", "tests"],
+            cwd=self._REPO,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.split("\n")
+        files = []
+        for rel in listed:
+            path = Path(rel)
+            if not (path.name.startswith("test_") and path.suffix == ".py"):
+                continue
+            if "archive" in path.parts:
+                continue
+            files.append(self._REPO / path)
+        return files
+
+    def _all_hits(self) -> List[str]:
+        hits: List[str] = []
+        files = self._collected_test_files()
+        assert len(files) > 1000, f"the scan found only {len(files)} test files"
+        for path in files:
+            for name in self._pass_only_tests(path.read_text(encoding="utf-8")):
+                hits.append(f"{path.relative_to(self._REPO)}::{name}")
+        return hits
+
+    def test_no_pass_only_tests(self):
+        hits = self._all_hits()
+        assert len(hits) <= self.MAX_PASS_ONLY_TESTS, (
+            f"{len(hits)} collected test(s) have a body that is only `pass`, so they "
+            "show green and cannot fail (issue 2452). Write the assertion, delete the "
+            f"stub, or mark it skip/xfail so it reports as skipped: {hits}"
+        )
+
+    def test_ratchet_target_stays_tight(self):
+        hits = self._all_hits()
+        assert len(hits) == self.MAX_PASS_ONLY_TESTS, (
+            f"Ratchet drift: {len(hits)} pass-only tests but MAX_PASS_ONLY_TESTS is "
+            f"{self.MAX_PASS_ONLY_TESTS}. Lower the ceiling to match in the same commit."
+        )
+
+    def test_a_pass_only_function_is_caught(self):
+        src = "def test_stub():\n    pass\n\nasync def test_async_stub():\n    ...\n"
+        assert self._pass_only_tests(src) == ["test_stub", "test_async_stub"]
+
+    def test_a_docstring_and_pass_is_caught(self):
+        src = (
+            "class TestThing:\n"
+            "    def test_stub(self):\n"
+            '        """Says what it would check."""\n'
+            "        # a comment is not a statement\n"
+            "        pass\n"
+            "    def test_docstring_only(self):\n"
+            '        """Nothing else."""\n'
+        )
+        assert self._pass_only_tests(src) == [
+            "TestThing::test_stub",
+            "TestThing::test_docstring_only",
+        ]
+
+    def test_a_skip_mark_at_each_level_is_not_caught(self):
+        on_function = (
+            "import pytest\n"
+            "@pytest.mark.skip(reason='not built')\ndef test_a():\n    pass\n"
+            "@pytest.mark.skipif(True, reason='x')\ndef test_b():\n    pass\n"
+            "@pytest.mark.xfail\ndef test_c():\n    pass\n"
+        )
+        on_class = (
+            "import pytest\n"
+            "@pytest.mark.skip(reason='not built')\n"
+            "class TestThing:\n    def test_a(self):\n        pass\n"
+        )
+        on_module = (
+            "import pytest\n"
+            "pytestmark = [pytest.mark.asyncio, pytest.mark.skip(reason='not built')]\n"
+            "def test_a():\n    pass\n"
+            "class TestThing:\n    def test_b(self):\n        pass\n"
+        )
+        assert self._pass_only_tests(on_function) == []
+        assert self._pass_only_tests(on_class) == []
+        assert self._pass_only_tests(on_module) == []
+        # A mark that is not a skip does not excuse the stub.
+        other_mark = (
+            "import pytest\npytestmark = pytest.mark.asyncio\n"
+            "@pytest.mark.smoke\ndef test_a():\n    pass\n"
+        )
+        assert self._pass_only_tests(other_mark) == ["test_a"]
+
+    def test_a_real_assert_is_not_caught(self):
+        src = (
+            "def test_real():\n    assert 1 + 1 == 2\n"
+            "def test_calls_something():\n    helper()\n"
+            "def helper():\n    pass\n"
+            "def not_a_test():\n    pass\n"
+        )
+        assert self._pass_only_tests(src) == []
