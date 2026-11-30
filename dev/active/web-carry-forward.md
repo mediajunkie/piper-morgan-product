@@ -379,3 +379,5 @@ across multiple fires before being worth writing down.
 - web-seed-1386: 17 open todos (leftovers from 11-22 and 11-23 sittings); session lasts 30 min via seat_session.py.
 
 **2026-11-28 21:18 STOP NOTE:** Day closed. Beta on edda6e2ba5, main CI 12/12. No Web action owed today. Waiting: zero-install and revoke card reads (xian), 2469 title phrasings (xian's token), served re-read of the milestone, label and sprint-board wordings after CXO's behavior line or a base change reaches beta and CXO or PPM releases it.
+
+**2026-11-29 21:18 STOP NOTE:** Day closed. Beta still on edda6e2ba5, main CI 12/12, no chat turns run. New today: web-2469-served-reads filed OWED (six turns on seat-github-1, piper-test issue 7 only, quote title before and after, no reconnect; waits on Exec's Step G sitting-done word). Main holds 2474 (migration, needs xian's word), the seam fix b29c5e5002 and arm D 48c32f2aaa, none on beta. Then re-read milestone, label and sprint-board wording once CXO or PPM releases.
