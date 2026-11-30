@@ -9,8 +9,8 @@
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
 ## Mon 11-30 START, in order
-1. Retitle the rollup h1 to Monday (rollup v1227, `719UZ4h1NELjEwWZbDCceT`). Sprint 3 day 4 of 14. Drop anything answered overnight.
-2. Chase 11-29 closes still open at 22:01: Docs, CIO. Chase only if still open.
+1. DONE 11-30 06:02: rollup v1228 retitled Monday, sprint day 4.
+2. DONE 11-30: Docs and CIO closed 11-29 overnight; no chase.
 3. Step G is mid-sitting: `Piper Morgan (seat)` was ADDED 11-29 with `?client=seat` (claude.ai's duplicate check accepted the query string). Next is xian's Connect in a private window, sign in as seat-github-1, Allow; then his word that both connectors show connected; then tell PA to run the seat check. On any failure: remove the seat connector at once, go to part 2 (c) (his yes 11-26).
 4. Ship #071: xian's first look Mon at the latest, for Tue 12-01; Comms reviews in the same sitting.
 5. Paid runs: no paid run pending. xian's yes came twice (Lead 07:49, Janus/Duet relay 14:08; both in decisions.log); 2476 spend stopped, day total $8.47.
