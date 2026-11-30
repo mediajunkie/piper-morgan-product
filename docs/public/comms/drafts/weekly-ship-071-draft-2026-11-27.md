@@ -146,7 +146,9 @@ This week we published:
 - Path A served on beta 11-27, so sprint 3 is at Paths 1 of 2 (Exec).
 - Path B's project turn was served, and its issue closed 11-27 at 06:33 (#2411).
 - The GitHub-move sitting is under way 11-27 ("we can finish the github move today").
-- "Add a task to my Launch project" now reaches the todo route every time on main (#2425, 11-27). Not served yet.
+- "Add a task to my Launch project" now reaches the todo route every time on main (#2425, closed 11-27 15:02 PT). Comms has not read a served check.
+- GitHub connect no longer asks for the classic full-access `repo` scope: Piper connects only through its published GitHub App, and an install without the App offers a fine-grained token (#2261, closed 11-27 16:56 PT; served on beta per Web, on the closing comment). That is 1 of the 3 invite-hold P0s closed; #2282 and #2342 are open (Comms, `gh issue view`, 11-30 `12:20`). Invitations stay on hold.
+- Integrations page: Test All now tests only the services the beta offers, so it no longer fails while each card passes (#2475, closed 11-28 09:52 PT; served on beta `80bae5d9df` per its closing comment). The general setup checklist names only what the beta offers: GitHub and Google Calendar, no Slack, no PIPER.md step (#2479, closed 11-28 15:51 PT; served on beta `5b97938242` per its closing comment).
 
 # 🚧 Blockers & asks
 
