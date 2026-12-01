@@ -257,12 +257,20 @@ class TestTurnResponseTimeBaseline:
                 session_id=f"target-session-{i}",
             )
 
-            start = time.perf_counter()
-            await handler.handle_turn(
-                conversation=conversation,
-                user_message="Start my standup",
-            )
-            elapsed_ms = (time.perf_counter() - start) * 1000
+            # The cyclic collector is paused for the timed window (Arch,
+            # decisions.log 2026-11-26 18:43), restored in the finally.
+            collector_was_on = gc.isenabled()
+            gc.disable()
+            try:
+                start = time.perf_counter()
+                await handler.handle_turn(
+                    conversation=conversation,
+                    user_message="Start my standup",
+                )
+                elapsed_ms = (time.perf_counter() - start) * 1000
+            finally:
+                if collector_was_on:
+                    gc.enable()
 
             metrics.record("target_test", elapsed_ms)
 
@@ -282,9 +290,8 @@ class TestTurnResponseTimeBaseline:
         print(f"  Max: {stats['max_ms']:.2f}ms")
         print(f"{'='*60}")
 
-        # This is baseline - we're establishing the current state
-        # After Phase 1, this should become an assertion:
-        # assert p95 < target, f"P95 {p95:.2f}ms exceeds target {target}ms"
+        # The gate, restored (issue 2485): 7 to 11 ms measured against 500.
+        assert p95 < target, f"P95 {p95:.2f}ms exceeds target {target}ms"
 
 
 class TestMemoryUsageBaseline:
@@ -321,6 +328,13 @@ class TestMemoryUsageBaseline:
 
         memory_used = current_memory - initial_memory
         print(f"\nMemory used for single conversation: {memory_used / 1024:.2f}KB")
+
+        # One conversation and its first turn against the per-turn target, which no
+        # test asserted before (issue 2485): 30.5 KB measured against 100 KB.
+        per_turn_max = PERFORMANCE_TARGETS["per_turn_memory_max_bytes"]
+        assert (
+            memory_used < per_turn_max
+        ), f"Memory for one conversation {memory_used}B exceeds target {per_turn_max}B"
 
     @pytest.mark.asyncio
     async def test_memory_usage_multi_turn_conversation(
@@ -377,9 +391,8 @@ class TestMemoryUsageBaseline:
         print(f"  Peak: {memory_stats['peak_bytes'] / 1024:.2f}KB")
         print(f"{'='*60}")
 
-        # This is baseline - we're establishing the current state
-        # After Phase 2, this should become an assertion:
-        # assert growth < max_growth, f"Memory growth {growth}B exceeds target {max_growth}B"
+        # The gate, restored (issue 2485): 538 KB measured over 25 turns against 1 MB.
+        assert growth < max_growth, f"Memory growth {growth}B exceeds target {max_growth}B"
 
 
 class TestStateTransitionPerformance:
@@ -454,88 +467,6 @@ class TestPreferenceExtractionOverhead:
         print(f"\nPreference extraction statistics:")
         print(f"  Mean: {stats['mean_ms']:.3f}ms")
         print(f"  Max: {stats['max_ms']:.3f}ms")
-
-
-# ============================================================================
-# Baseline Summary Test
-# ============================================================================
-
-
-class TestBaselineSummary:
-    """Generate comprehensive baseline summary."""
-
-    @pytest.mark.asyncio
-    async def test_comprehensive_baseline(
-        self,
-        handler: StandupConversationHandler,
-        manager: StandupConversationManager,
-    ):
-        """Generate full baseline metrics for Issue #556."""
-        metrics = StandupPerformanceMetrics()
-
-        # 1. Response time baseline
-        for i in range(10):
-            conversation = await manager.create_conversation(
-                user_id=f"baseline-{i}",
-                session_id=f"baseline-session-{i}",
-            )
-
-            start = time.perf_counter()
-            await handler.handle_turn(conversation, "Start my standup")
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            metrics.record("turn_response", elapsed_ms)
-
-        # 2. Multi-turn memory baseline
-        gc.collect()
-        tracemalloc.start()
-
-        initial = tracemalloc.get_traced_memory()[0]
-        metrics.record_memory(initial)
-
-        conversation = await manager.create_conversation(
-            user_id="baseline-multi",
-            session_id="baseline-multi-session",
-        )
-
-        for i in range(20):
-            conversation = await manager.get_conversation(conversation.id)
-            await handler.handle_turn(conversation, f"Turn {i}")
-            current = tracemalloc.get_traced_memory()[0]
-            metrics.record_memory(current)
-
-        tracemalloc.stop()
-
-        # 3. Print comprehensive summary
-        summary = metrics.summary()
-
-        print("\n" + "=" * 70)
-        print("ISSUE #556 PHASE 0: BASELINE PERFORMANCE METRICS")
-        print("=" * 70)
-
-        timing = summary["timing"]
-        if "turn_response" in timing:
-            t = timing["turn_response"]
-            print(f"\nTURN RESPONSE TIME (n={t['count']}):")
-            print(
-                f"  P50: {t['p50_ms']:.2f}ms (target: <{PERFORMANCE_TARGETS['turn_response_p50_ms']}ms)"
-            )
-            print(
-                f"  P95: {t['p95_ms']:.2f}ms (target: <{PERFORMANCE_TARGETS['turn_response_p95_ms']}ms)"
-            )
-            print(f"  P99: {t['p99_ms']:.2f}ms")
-            print(f"  Mean: {t['mean_ms']:.2f}ms ± {t['stdev_ms']:.2f}ms")
-
-        memory = summary["memory"]
-        if memory:
-            print(f"\nMEMORY USAGE (20 turns):")
-            print(
-                f"  Growth: {memory['growth_bytes'] / 1024:.2f}KB (target: <{PERFORMANCE_TARGETS['memory_growth_max_bytes'] / 1024:.2f}KB)"
-            )
-            print(f"  Peak: {memory['peak_bytes'] / 1024:.2f}KB")
-
-        print("\n" + "=" * 70)
-        print("BASELINE ESTABLISHED - Ready for Phase 1 optimization")
-        print("=" * 70)
 
 
 # ============================================================================
