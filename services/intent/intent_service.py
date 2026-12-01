@@ -1037,6 +1037,16 @@ WRITE_TARGET_CREATE_QUESTION = (
 WRITE_TARGET_ISSUE_QUESTION = (
     "Which repository is #{number} in? Say owner/name, and I'll keep it as your default."
 )
+#: Issue 2487 (CXO 2026-12-01, with HOST's point): GitHub's phrase for a write the
+#: token may not make. The token is the person's own through the Piper Morgan app, so
+#: either the app's installation or the person's role on the repository can be the
+#: cause. The sentence below follows GitHub's words only for this message; a rate
+#: limit or a suspended account answers 403 with other words and gets no sentence.
+GITHUB_NOT_ACCESSIBLE_MESSAGE = "Resource not accessible by integration"
+GITHUB_NOT_ACCESSIBLE_SENTENCE = (
+    "That usually means the Piper Morgan app, or your own account, doesn't have "
+    "permission to make changes in that repository. You can check both in GitHub."
+)
 #: #2205: no session to hold the answer, so no question is asked (Gap-2). Words owed to CXO.
 WRITE_TARGET_NO_SESSION_LINE = (
     "I only write to a repository you've chosen. Name it as owner/name in the request, "
@@ -13958,14 +13968,22 @@ class IntentService:
             where = e.repository or repository or "that repository"
             reason = e.message.strip()
             reason_end = reason if reason.endswith((".", "!", "?")) else f"{reason}."
+            # Issue 2487: GitHub's words first and whole, then what they usually mean,
+            # for the one message a person cannot act on as it stands.
+            _plain = reason.rstrip(".!?").strip().casefold()
+            usually = (
+                f" {GITHUB_NOT_ACCESSIBLE_SENTENCE}"
+                if _plain == GITHUB_NOT_ACCESSIBLE_MESSAGE.casefold()
+                else ""
+            )
             if e.verb == "create":
                 message = (
-                    f"GitHub wouldn't create it in {where}: {reason_end} "
+                    f"GitHub wouldn't create it in {where}: {reason_end}{usually} "
                     "Tell me another repository and I'll try there."
                 )
             else:
                 target = f" #{e.issue_number}" if e.issue_number is not None else ""
-                message = f"GitHub wouldn't {e.verb}{target} in {where}: {reason_end}"
+                message = f"GitHub wouldn't {e.verb}{target} in {where}: {reason_end}{usually}"
             return IntentProcessingResult(
                 success=True,
                 message=message,
