@@ -136,6 +136,39 @@ class TestAttentionPatternPersistence:
         assert db_pattern.confidence == 0.8
         assert db_pattern.usage_count == 5
 
+    async def test_saving_the_same_name_twice_updates_one_row(
+        self, attention_model_with_persistence, db_session
+    ):
+        """The second save of a name finds the first row and updates it (issue 2257)."""
+        model, user_id = attention_model_with_persistence
+        from sqlalchemy import select
+
+        def named(name, count):
+            return AttentionPattern(
+                pattern_id=f"test_{uuid4().hex[:8]}",
+                pattern_name=name,
+                trigger_conditions={"source": "emergency"},
+                observation_count=count,
+                confidence=0.8,
+            )
+
+        assert await model._save_pattern_to_db(named("emergency_T123", 5)) is True
+        assert await model._save_pattern_to_db(named("mention_T456", 2)) is True
+        assert await model._save_pattern_to_db(named("emergency_T123", 9)) is True
+
+        result = await db_session.execute(
+            select(LearnedPattern).where(
+                LearnedPattern.user_id == user_id,
+                LearnedPattern.pattern_type == PatternType.INTEGRATION,
+            )
+        )
+        rows = result.scalars().all()
+        assert len(rows) == 2
+        assert {row.pattern_data["name"]: row.usage_count for row in rows} == {
+            "emergency_T123": 9,
+            "mention_T456": 2,
+        }
+
     async def test_load_patterns_from_db(self, attention_model_with_persistence, db_session):
         """Test that patterns are loaded from database."""
         model, user_id = attention_model_with_persistence
