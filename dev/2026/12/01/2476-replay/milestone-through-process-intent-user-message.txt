@@ -1,0 +1,4 @@
+[Available context about the user's current situation:
+- Current time: 02:39 PM
+]
+User: can you set up a milestone for the beta launch in piper-test?

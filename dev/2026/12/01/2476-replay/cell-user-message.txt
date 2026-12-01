@@ -1,0 +1,5 @@
+[Available context about the user's current situation:
+- Current time: 4:42 PM
+- PROJECTS: none — the user's project list was checked this turn and has zero projects. If asked, state it as a plain account-level fact: they have no projects tracked right now.
+]
+User: can you set up a milestone for the beta launch in piper-test?
