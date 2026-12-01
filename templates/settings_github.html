@@ -522,7 +522,7 @@
           {# #1945 slice 4 (CXO 2026-10-05): this one setting is read by the chat repo
              resolver, the preference manager and the standup skill, not just issue
              commands — "for Issues" undersold it. #}
-          <p class="section-hint">Used when a chat command or workflow doesn't name a repository.</p>
+          <p class="section-hint">Used when a chat command or workflow doesn't name a repository. Only repositories you have ticked above can be chosen.</p>
         </div>
 
         <div class="repository-selection-buttons">
@@ -1143,6 +1143,52 @@
         updateDefaultDropdown(repositories);
       }
 
+      // Issue 2493 (CXO's words, 2026-12-01).
+      const DEFAULT_REPOSITORY_PLACEHOLDER = 'Select a default repository...';
+      const DEFAULT_REPOSITORY_NONE_TICKED = 'Tick a repository above to choose a default';
+      const DEFAULT_REPOSITORY_SAVED_MARK = 'your saved default';
+      const DEFAULT_REPOSITORY_UNTICKED_MARK = 'not ticked above';
+      // WORDS OWED BY CXO (mail 01M8SXHGBY): the mark on a default Piper picked. This is
+      // Arch's meaning, not her words; the push is held for them.
+      const DEFAULT_REPOSITORY_AUTO_MARK = 'picked automatically; used for changes only once you choose it';
+
+      // The stored default and who designated it, once the preferences have been read:
+      // {repository, source}. source is 'user', 'auto' or null (Arch 2026-12-01: the
+      // page shows the source the write path uses; only a 'user' default takes a
+      // change without asking, 2205).
+      let savedDefaultRepository = null;
+
+      // What the select says for one repository. A plain name for a ticked repository
+      // that is not the stored default, or is the person's own choice; otherwise the
+      // marks, joined.
+      function defaultRepositoryLabel(fullName, ticked) {
+        const marks = [];
+        const saved = savedDefaultRepository;
+        if (saved && saved.repository === fullName) {
+          if (saved.source !== 'user') marks.push(DEFAULT_REPOSITORY_AUTO_MARK);
+          else if (!ticked) marks.push(DEFAULT_REPOSITORY_SAVED_MARK);
+        }
+        if (!ticked) marks.push(DEFAULT_REPOSITORY_UNTICKED_MARK);
+        return marks.length ? fullName + ' (' + marks.join('; ') + ')' : fullName;
+      }
+
+      // Lists the stored default (marked, even when its box is not ticked: issue 2493
+      // gap B, the page used to say "none" while Piper used it) and selects it when
+      // the person has made no choice of their own.
+      function applySavedDefault(selectEl, selectedFullNames) {
+        const saved = savedDefaultRepository;
+        if (!saved || !saved.repository) return;
+        const ticked = selectedFullNames.includes(saved.repository);
+        let option = Array.from(selectEl.options || []).find(o => o.value === saved.repository);
+        if (!option) {
+          option = document.createElement('option');
+          option.value = saved.repository;
+          selectEl.appendChild(option);
+        }
+        option.textContent = defaultRepositoryLabel(saved.repository, ticked);
+        if (!selectEl.value) selectEl.value = saved.repository;
+      }
+
       function updateDefaultDropdown(repositories = null) {
         const selectEl = document.getElementById('default-repository-select');
         const repos = repositories || loadedRepositories;
@@ -1156,8 +1202,16 @@
         // Preserve current selection if still valid
         const currentDefault = selectEl.value;
 
-        // Build options
-        selectEl.innerHTML = '<option value="">Select a default repository...</option>';
+        // Build options. Issue 2493 (CXO 2026-12-01): with no box ticked the select
+        // used to look broken, a placeholder and nothing to choose; it now says what
+        // to do.
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = selectedRepos.length === 0
+          ? DEFAULT_REPOSITORY_NONE_TICKED
+          : DEFAULT_REPOSITORY_PLACEHOLDER;
+        selectEl.innerHTML = '';
+        selectEl.appendChild(placeholder);
         selectedRepos.forEach(repo => {
           const option = document.createElement('option');
           option.value = repo.full_name;
@@ -1168,14 +1222,19 @@
           selectEl.appendChild(option);
         });
 
-        // Load saved default if not set
-        if (!selectEl.value) {
-          loadGitHubPreferences().then(prefs => {
-            if (prefs && prefs.default_repository && selectedFullNames.includes(prefs.default_repository)) {
-              selectEl.value = prefs.default_repository;
-            }
-          });
+        if (savedDefaultRepository !== null) {
+          applySavedDefault(selectEl, selectedFullNames);
+          return;
         }
+        // First build: read the stored default once, then apply it.
+        loadGitHubPreferences().then(prefs => {
+          if (!prefs) return; // a failed read locked the form (2154); nothing to show
+          savedDefaultRepository = {
+            repository: prefs.default_repository || null,
+            source: prefs.default_repository_source || null,
+          };
+          applySavedDefault(selectEl, getSelectedRepositoryFullNames());
+        });
       }
 
       function getSelectedRepositoryFullNames() {

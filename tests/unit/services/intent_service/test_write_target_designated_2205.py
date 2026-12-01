@@ -546,3 +546,70 @@ class TestCloseAsksTheRepositoryFirst:
             7, state="open", owner="mediajunkie", repo_name="piper-test"
         )
         assert "Reopened issue #7" in reopened.message
+
+
+# ── issue 2493 (Arch 2026-12-01): the Settings page is told who designated the default ──
+
+
+async def _get_settings(store, monkeypatch):
+    from types import SimpleNamespace
+
+    from web.api.routes.settings_integrations import get_github_preferences
+
+    @contextlib.asynccontextmanager
+    async def _fresh():
+        async with store() as s:
+            yield s
+
+    monkeypatch.setattr(AsyncSessionFactory, "session_scope_fresh", staticmethod(_fresh))
+    return await get_github_preferences(SimpleNamespace(sub=_ALPHA))
+
+
+@pytest.mark.asyncio
+class TestSettingsReadCarriesTheSource:
+    """The select on the page marks a default by its source, because only a default the
+    person designated takes a change without asking. The page said "your default" for
+    one Piper had picked, or showed none at all, while writes behaved otherwise."""
+
+    @pytest.mark.parametrize("source, expected", [("user", "user"), ("auto", "auto"), (None, None)])
+    async def test_the_read_returns_the_stored_source(self, store, monkeypatch, source, expected):
+        await _set(store, CHOSEN, source=source)
+        out = await _get_settings(store, monkeypatch)
+        assert out.default_repository == CHOSEN
+        assert out.default_repository_source == expected
+
+    async def test_no_default_stored_has_no_source(self, store, monkeypatch):
+        out = await _get_settings(store, monkeypatch)
+        assert out.default_repository is None and out.default_repository_source is None
+
+    async def test_a_source_that_is_neither_value_is_not_passed_on(self, store, monkeypatch):
+        async with store() as s:
+            await ConnectorConfigService(s).set_config(
+                _ALPHA,
+                "github",
+                {"default_repository": CHOSEN, "default_repository_source": "someone"},
+            )
+            await s.commit()
+        out = await _get_settings(store, monkeypatch)
+        assert out.default_repository == CHOSEN and out.default_repository_source is None
+
+    async def test_saving_the_page_with_an_auto_default_selected_leaves_it_auto(
+        self, store, monkeypatch
+    ):
+        """Arch's pin: read, then save with the same default and a box changed. The
+        source stays ``auto`` in the store and in what the page reads next."""
+        await _set(store, AUTO, source="auto")
+        before = await _get_settings(store, monkeypatch)
+        assert before.default_repository_source == "auto"
+        await _save_settings(store, monkeypatch, AUTO, selected=[AUTO, CHOSEN])
+        after = await _get_settings(store, monkeypatch)
+        assert (after.default_repository, after.default_repository_source) == (AUTO, "auto")
+        assert after.selected_repositories == [AUTO, CHOSEN]
+
+    async def test_choosing_another_repository_on_the_page_makes_it_the_persons(
+        self, store, monkeypatch
+    ):
+        await _set(store, AUTO, source="auto")
+        await _save_settings(store, monkeypatch, CHOSEN, selected=[AUTO, CHOSEN])
+        after = await _get_settings(store, monkeypatch)
+        assert (after.default_repository, after.default_repository_source) == (CHOSEN, "user")
