@@ -2197,7 +2197,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2407	CLOSED	Production		degrade_nudge names GitHub on paths that pass no connector			COMPLETED
 2408	CLOSED	Production		Boundary detector discards a usable reply on a schema validation failure (probe p-3: 4 of 10 live calls); the turn then passes	bug		COMPLETED
 2409	OPEN	Production		Boundary probe ic-2 (aggressive competitive message): detector says none every run; likely a mislabelled probe	UX		
-2410	OPEN	Production		The LLM classifier's system prompt is the persona base, so any persona edit (PIPER.md, the behavior block) moves routing	architecture		
+2410	CLOSED	Production		The LLM classifier's system prompt is the persona base, so any persona edit (PIPER.md, the behavior block) moves routing	architecture		COMPLETED
 2411	CLOSED	Production		UX: 'add a task to my <project> project' routes to create_issue and tells the person to reconnect GitHub	UX		COMPLETED
 2412	CLOSED	Production		UX: a plain personal todo ('add renew passport to my personal list') is declined as outside professional scope	UX		COMPLETED
 2413	CLOSED	Production		UX: 'show me the todos in the Launch project' replies 'Did you mean one of those' with nothing listed	UX		COMPLETED
@@ -2273,3 +2273,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2489	OPEN	Production		Floor capability list claims GitHub actions on accounts with GitHub not connected			
 2490	OPEN	Fast Follow		User context falls back to xian's PIPER.md projects and priorities for other accounts (latent: extracts nothing today)			
 2491	OPEN	Fast Follow		Decline 'remove things inside a project from chat yet' promises a capability no plan names	UX		
+2494	OPEN	Fast Follow		PIPER.md: remove 2406's base-A remainder in CXO's words (needs an arm-A classifier screen; split from 2410)			
+2492	OPEN	Production		Renaming an issue "in my test repo" gets "I'm not sure what you want changed": the confirm question can't resolve a repository given by name			
+2493	OPEN	Production		UX: Settings 'Default repository' select looks empty until a box is ticked, and hides a saved default	UX		
