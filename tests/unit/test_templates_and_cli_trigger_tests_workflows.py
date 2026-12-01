@@ -82,3 +82,13 @@ def test_the_promote_gate_counts_every_path_tests_runs_on_as_tested(pattern):
 )
 def test_the_promote_gate_does_not_count_untested_paths(path):
     assert not _gate_regex().search(path)
+
+
+def test_the_dispatchers_precheck_uses_the_gates_own_regex():
+    """scripts/promote_precheck.sh reads Tests the way the promote gate does (skill
+    review, issue 2486). A pre-check with a narrower idea of a tested file says READY
+    where the gate refuses, which is the 2026-11-23 refused dispatch again."""
+    text = (ROOT / "scripts" / "promote_precheck.sh").read_text(encoding="utf-8")
+    found = re.findall(r"TESTED_PATHS_RE='([^']+)'", text)
+    assert len(found) == 1
+    assert found[0] == _gate_regex().pattern
