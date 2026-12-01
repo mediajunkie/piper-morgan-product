@@ -271,3 +271,7 @@ Addendum 2026-11-28 (CXO 01M8JDD20D): also repeat `set up a sprint board for the
 ### OWED[key: web-2487-piper-test-2-write]
 **Filed**: 2026-12-01
 Trigger: xian's yes (via Exec) to one marked-number title write on an existing piper-test-2 issue. Conditions per HOST 01M8STRJ76: read role first (pull on 2026-12-01), one write, read title back unchanged, name the cause (role vs installation). Also open: rename re-run after Lead's fix is on beta.
+
+### OWED[key: web-2493-select-read]
+**Filed**: 2026-12-01
+Trigger: Lead's mail that 2493 (default-repository select) is on beta. Read seat-github-1 /settings/integrations/github, quote the select (value, options, hint) whole, change nothing. Same sitting as the rename re-run if both are on beta.
