@@ -49,15 +49,27 @@ async def test_connection_pool_acquisition():
     """
     latencies: List[float] = []
 
-    # Test connection acquisition from pool
+    # Test connection acquisition from pool. The cyclic collector is paused for each
+    # timed window (Arch, decisions.log 2026-11-26 18:43); the bound is unchanged. A
+    # collection pause inside one sample is what an average of 20 cannot absorb: the
+    # hosted runner read 25.9 and 28.1 ms twice on 2026-11-01 with the pool code
+    # unchanged (issue 2452).
+    import gc
+
     for _ in range(NUM_ITERATIONS):
-        start = time.perf_counter()
+        collector_was_on = gc.isenabled()
+        gc.disable()
+        try:
+            start = time.perf_counter()
 
-        async with AsyncSessionFactory.session_scope_fresh() as session:
-            # Connection acquired from pool
-            pass
+            async with AsyncSessionFactory.session_scope_fresh() as session:
+                # Connection acquired from pool
+                pass
 
-        latency_ms = (time.perf_counter() - start) * 1000
+            latency_ms = (time.perf_counter() - start) * 1000
+        finally:
+            if collector_was_on:
+                gc.enable()
         latencies.append(latency_ms)
 
     # Calculate statistics
