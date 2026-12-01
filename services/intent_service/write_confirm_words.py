@@ -451,26 +451,43 @@ def update_issue_values_question(number: Any, repository: str, values: Dict[str,
     return f"Change issue #{number} in {repository}: {'; '.join(parts)}? (yes/no)"
 
 
+def _update_issue_read(intent: Any) -> tuple:
+    """The update's slots, its five values and the keys the router filled: the ONE read
+    behind the question below and behind ``update_issue_router_filled``."""
+    from services.intent.intent_service import IntentService
+    from services.intent_service.issue_write_gate import resolve_update_issue_values
+
+    slots = IntentService._slotfill_issue_request(_original(intent))
+    values, router_filled = resolve_update_issue_values(_context(intent), slots, _original(intent))
+    return slots, values, router_filled
+
+
+def update_issue_router_filled(intent: Any) -> bool:
+    """Issue 2469 (Arch 2026-12-01): does this turn's update carry a value only the
+    router filled? The rail entry declares this as ``router_filled_values``; the rail
+    then asks before writing even on a direct request (condition 7: a router-filled
+    value reaches a write only through a confirm that shows it)."""
+    _slots, _values, router_filled = _update_issue_read(intent)
+    return bool(router_filled)
+
+
 async def update_issue_write_ask(request: WriteAskRequest) -> WriteAsk:
     """``Change {the field} of issue #N in owner/repo?`` from _handle_update_issue's
     own reads: the intent's slots, ``_slotfill_issue_request``, and the #1190 issue
     number parse the handlers share. No field said: nothing named. The number, the
     repo and every field's value are bound; the handler writes exactly those."""
-    from services.intent.intent_service import IntentService
     from services.intent_service.issue_write_gate import (
         gate_issue_write,
         issue_number_arg,
-        resolve_update_issue_values,
         typed_issue_number,
         update_field_values,
     )
 
     intent = request.intent
     ctx = _context(intent)
-    slots = IntentService._slotfill_issue_request(_original(intent))
     # Issue 2469: the one read the handler shares (context, slot-fill, then the
     # router's args), and which keys the router filled.
-    values, router_filled = resolve_update_issue_values(ctx, slots, _original(intent))
+    slots, values, router_filled = _update_issue_read(intent)
     # Issue 2460 (as amended): every field value this update would write (title,
     # body, labels, assignees) decides which marked numbers count (the handler's
     # own rule, the same slots).

@@ -635,6 +635,13 @@ class WorkflowEntry:
     # in every framing (PROCEED becomes COLLABORATE). Tightening only adds a check, so
     # no allowlist; it is declared on the entry, never inferred.
     consent_tightening_actions: frozenset = frozenset()
+    # Issue 2469 (Arch 2026-12-01, mail 01M8SBB58J): a predicate over the turn's intent
+    # that is true when the values this op would write include one the ROUTER filled
+    # (not the person's own words). On such a turn PROCEED becomes COLLABORATE, so the
+    # entry's write_ask shows the values before anything is written. It reads the same
+    # inputs as that write_ask, so the two cannot disagree. Like tightening it only
+    # ever adds a check. None (the default) leaves every verdict as it was.
+    router_filled_values: Optional[Callable[[Any], bool]] = None
 
     def __post_init__(self) -> None:
         """Reject an unrepresentable flip declaration LOUDLY, at construction.

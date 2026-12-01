@@ -165,3 +165,174 @@ async def test_a_title_with_no_issue_to_put_it_on_is_refused_and_writes_nothing(
     assert result is not None and result.success is False
     assert result.requires_clarification is True
     assert result.clarification_type == "issue_number_required"
+
+
+# --- the rail asks for a router-filled value on a direct request (Arch 2026-12-01) ----
+#
+# Web's served turn on beta, 2026-12-01: "rename #1 to Fix login again" got the "not
+# sure" statement. The router had filled the title; the consent verdict for a direct
+# imperative is PROCEED, so the rail never ran the entry's write ask, and the handler's
+# backstop (condition 7) declined. The tests above call the ask themselves, which is how
+# the gap hid. These go through ``_dispatch_action_rail``, where the verdict is decided.
+# Arch's ruling (mail 01M8SBB58J): the entry declares ``router_filled_values``; on such a
+# turn PROCEED becomes COLLABORATE, with no teach line.
+
+RAIL_REPO = "pipermorgan/piper-test"
+RENAME = "rename #1 to Fix login again"
+RENAME_ARGS = {"issue": "#1", "repo": RAIL_REPO, "title": "Fix login again"}
+RENAME_QUESTION = (
+    'Change the title of issue #1 in pipermorgan/piper-test to "Fix login again"? (yes/no)'
+)
+SET_MARKED = "set the title of #1 to Fix login"
+
+
+def _rail_intent(message, args):
+    from services.domain.models import Intent
+    from services.shared_types import IntentCategory
+
+    return Intent(
+        category=IntentCategory.QUERY,
+        action="update_issue",
+        confidence=0.95,
+        original_message=message,
+        context={
+            "original_message": message,
+            "user_id": _USER,
+            "repository": RAIL_REPO,
+            "inversion_live": True,
+            "inversion_args": dict(args),
+        },
+    )
+
+
+async def _on_the_rail(service, intent, message, sid, wrote):
+    with (
+        patch(f"{ROUTER}.initialize", new=AsyncMock()),
+        patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
+        patch(f"{ROUTER}.update_issue", new=wrote),
+    ):
+        return await service._dispatch_action_rail(
+            intent,
+            message=message,
+            session_id=sid,
+            user_id=_USER,
+            workflow_id="wf-2469-rail",
+            all_suggestions=[],
+            preferences=None,
+        )
+
+
+@pytest.mark.asyncio
+async def test_a_direct_rename_gets_the_values_question_and_nothing_is_written(boundary):
+    from services.intent_service import consent_gate
+
+    # The verdict for this wording is PROCEED: without the entry's predicate the rail
+    # would dispatch straight to the handler.
+    register_default_workflows()
+    entry = get_action_workflows()["update_issue"]
+    verdict = await consent_gate.evaluate_consent(
+        entry.effect, RENAME, _USER, outwardness=entry.outwardness, action="update_issue"
+    )
+    assert verdict is consent_gate.ConsentDecision.PROCEED
+
+    service = _service(action="update_issue")
+    wrote = AsyncMock()
+    sid = "s-2469-rail-rename"
+    outcome = await _on_the_rail(service, _rail_intent(RENAME, RENAME_ARGS), RENAME, sid, wrote)
+    assert outcome.on_rail and outcome.result is not None
+    # The question alone: no teach line in front of it (the person did ask directly).
+    assert outcome.result.message == RENAME_QUESTION
+    wrote.assert_not_awaited()
+    pending = service.workflow_offer_service.peek_pending_offer(sid, user_id=_USER)
+    carried = pending["pending_action"]["intent"]
+    bound = carried.context[WRITE_ASK_BOUND_KEY]
+    assert (bound["op"], bound["issue_number"], bound["repository"], bound["title"]) == (
+        "update_issue",
+        1,
+        RAIL_REPO,
+        "Fix login again",
+    )
+
+
+@pytest.mark.asyncio
+async def test_yes_after_the_rails_question_writes_exactly_the_bound_values(boundary):
+    from services.intent_service.workflow_entries import run_confirm_pending_action_workflow
+
+    service = _service(action="update_issue")
+    sid = "s-2469-rail-yes"
+    await _on_the_rail(service, _rail_intent(RENAME, RENAME_ARGS), RENAME, sid, AsyncMock())
+    pending = service.workflow_offer_service.peek_pending_offer(sid, user_id=_USER)
+    wrote = AsyncMock(return_value={"number": 1, "title": "Fix login again"})
+    with (
+        patch(f"{ROUTER}.initialize", new=AsyncMock()),
+        patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
+        patch(f"{ROUTER}.update_issue", new=wrote),
+    ):
+        await run_confirm_pending_action_workflow(
+            sid,
+            _USER,
+            context={"pending_action": pending["pending_action"], "intent_service": service},
+        )
+    kwargs = wrote.await_args.kwargs
+    assert (kwargs["issue_number"], kwargs["owner"], kwargs["repo_name"]) == (
+        1,
+        "pipermorgan",
+        "piper-test",
+    )
+    assert kwargs["title"] == "Fix login again"
+    assert [kwargs[k] for k in ("body", "state", "labels", "assignees")] == [None] * 4
+
+
+@pytest.mark.asyncio
+async def test_a_title_the_person_typed_still_writes_with_no_question(boundary):
+    """Unchanged (#1509): a slot-filled title on a direct request proceeds. The router's
+    args repeat the person's title, so nothing here is router-filled."""
+    service = _service(action="update_issue")
+    wrote = AsyncMock(return_value={"number": 1, "title": "Fix login"})
+    sid = "s-2469-rail-typed"
+    args = {"issue": "#1", "repo": RAIL_REPO, "title": "Fix login"}
+    outcome = await _on_the_rail(service, _rail_intent(SET_MARKED, args), SET_MARKED, sid, wrote)
+    assert outcome.result.message == "Updated issue #1: Fix login"
+    assert wrote.await_count == 1
+    assert service.workflow_offer_service.peek_pending_offer(sid, user_id=_USER) is None
+
+
+@pytest.mark.asyncio
+async def test_a_predicate_that_says_no_leaves_the_verdict_alone(boundary, monkeypatch):
+    """The upgrade is the predicate's alone: with it answering False, the rename turn
+    proceeds to the handler, whose condition 7 backstop still declines (pinned on its
+    own in test_update_issue_router_args_2469.py)."""
+    service = _service(action="update_issue")
+    entry = get_action_workflows()["update_issue"]
+    monkeypatch.setattr(entry, "router_filled_values", lambda intent: False)
+    wrote = AsyncMock()
+    sid = "s-2469-rail-quiet"
+    outcome = await _on_the_rail(service, _rail_intent(RENAME, RENAME_ARGS), RENAME, sid, wrote)
+    assert outcome.result.message == NOT_SURE_STATEMENT
+    wrote.assert_not_awaited()
+    assert service.workflow_offer_service.peek_pending_offer(sid, user_id=_USER) is None
+
+
+def test_the_predicate_reads_what_the_ask_reads():
+    from services.intent_service.write_confirm_words import update_issue_router_filled
+
+    assert update_issue_router_filled(_rail_intent(RENAME, RENAME_ARGS)) is True
+    typed = {"issue": "#1", "repo": RAIL_REPO, "title": "Fix login"}
+    assert update_issue_router_filled(_rail_intent(SET_MARKED, typed)) is False
+    # The honesty guard still applies: a title with a word the person did not say is
+    # not read at all, so it is not "router-filled" either.
+    invented = {"issue": "#1", "title": "Fix the login page"}
+    assert update_issue_router_filled(_rail_intent(RENAME, invented)) is False
+
+
+def test_only_update_issue_declares_the_predicate():
+    """The field is off by default; a second entry that sets it is a reviewed change."""
+    register_default_workflows()
+    declared = {
+        id(e): name
+        for name, e in get_action_workflows().items()
+        if e.router_filled_values is not None
+    }
+    update = get_action_workflows()["update_issue"]
+    assert set(declared) == {id(update)}
+    assert update.router_filled_values.__name__ == "update_issue_router_filled"
