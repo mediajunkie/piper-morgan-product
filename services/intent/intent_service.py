@@ -8284,7 +8284,8 @@ class IntentService:
             _read_repo: Optional[str] = None
             if connector_result.item is not None:
                 issue = connector_result.item
-                _read_repo = connector_result.resolved_repo
+                # getattr: recording is best-effort and must never change a reply.
+                _read_repo = getattr(connector_result, "resolved_repo", None)
             elif (
                 connector_result.degradation
                 and connector_result.degradation.reason is DegradationReason.CONNECT_REQUIRED
