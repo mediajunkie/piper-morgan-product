@@ -68,6 +68,9 @@ class TestResolveSystemPrompt:
         never PM's file (the #1366 leak closure)."""
         mock_row = MagicMock()
         mock_row.context = {"User Context": "this user's own content"}
+        # Issue 2481: an edited row keeps its own text (a seeded, never-edited one
+        # follows the current constant; test_seeded_row_follows_constant_2481.py).
+        mock_row.is_seeded_default = False
 
         with (
             patch(

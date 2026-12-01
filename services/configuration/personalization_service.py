@@ -148,9 +148,19 @@ class PersonalizationService:
                 # Shouldn't happen (principal is already a valid UUID at this
                 # point), but degrade gracefully rather than crash if it does.
                 return piper_config_loader.get_system_prompt(for_reply=for_reply)
+            # Issue 2481 (Arch 2026-12-01, mail 01M8SMQND7): a seeded row the person never
+            # edited follows the CURRENT constant, not the copy made when the row was
+            # seeded. Otherwise two testers who never touched their settings are served
+            # different prompts by account age, and a fix to the neutral context reaches
+            # only new accounts. The seed's copy stays in the row; it is not read while
+            # the flag is true. An edited row (any upsert clears the flag) keeps its text.
+            if row.is_seeded_default:
+                context = dict(NEUTRAL_DEFAULT_CONTEXT)
+            else:
+                context = dict(row.context)
             # #2406: the reply gets CXO's behavior lines; the classifier's stay frozen.
             return piper_config_loader._format_system_prompt(
-                dict(row.context),
+                context,
                 REPLY_BEHAVIOR_GUIDELINES_LINES
                 if for_reply
                 else CLASSIFIER_BEHAVIOR_GUIDELINES_LINES,
