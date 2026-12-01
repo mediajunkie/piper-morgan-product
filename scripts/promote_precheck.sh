@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Promotion pre-check for the dispatcher (Lead), read-only.
 #
+# Concept: docs/internal/operations/canonical-ops-recipes.md
+#
 # Reads what the promote job in .github/workflows/fly-deploy.yml reads, by the job's own
 # rules, plus the standing grant's conditions the job does not hold
 # (docs/internal/operations/alpha-promotion-standing-grant.md). It dispatches nothing and
