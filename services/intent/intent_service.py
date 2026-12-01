@@ -22276,7 +22276,12 @@ Add any additional information here.
         try:
             from services.intent_service.context_assembler import ContextAssembler
 
-            context.update(await ContextAssembler().gather_github_connection(user_id))
+            _assembler = ContextAssembler()
+            context.update(await _assembler.gather_github_connection(user_id))
+            # Issue 2489 row (b) (Arch 01M8SZ0T18): for a verified, working connection,
+            # the repository this account uses, so the floor names no other.
+            if context.get("github_connected") and not context.get("github_needs_reconnecting"):
+                context.update(await _assembler.gather_github_default_repository(user_id))
         except Exception as e:  # silent-ok: logged; a missing fact line never fails the turn
             self.logger.warning("guidance_github_connection_gather_failed", error=str(e))
 

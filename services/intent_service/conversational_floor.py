@@ -1172,6 +1172,23 @@ UNCOVERED_ASK_LINE = (
     "offer anything that depends on it."
 )
 
+#: Issue 2489 row (b), CXO's words (mail 01M8SZ7H31): the account's repository as a plain
+#: fact with an instruction, no sample reply (#1517, #1655). Two forms, by who designated
+#: the default: only a ``user`` default takes a change without asking (2205).
+GITHUB_REPOSITORY_USER_NOTE = "the user's default for changes"
+GITHUB_REPOSITORY_PIPER_NOTE = (
+    "picked by Piper; used for reading, and a change asks which repository"
+)
+GITHUB_REPOSITORY_INSTRUCTION = (
+    "If asked which repository, state it plainly. Do not name any other owner or repository."
+)
+
+
+def github_repository_floor_line(repository: str, source: Optional[str]) -> str:
+    note = GITHUB_REPOSITORY_USER_NOTE if source == "user" else GITHUB_REPOSITORY_PIPER_NOTE
+    return f"- GitHub repository: {repository} ({note}). {GITHUB_REPOSITORY_INSTRUCTION}"
+
+
 _CONTEXT_BLOCK_OPEN = "[Available context about the user's current situation:"
 _CONTEXT_BLOCK_CLOSE = "\n]"
 
@@ -2055,6 +2072,15 @@ class ConversationalFloor:
                 lines.append(GITHUB_NEEDS_RECONNECTING_FLOOR_LINE)
             else:
                 lines.append("- GitHub: connected")
+                # Issue 2489 row (b) (Arch 01M8SZ0T18; CXO's words 01M8SZ7H31): the
+                # repository this account uses, from the read the Settings page shows.
+                _repo = domain_context.get("github_default_repository")
+                if _repo:
+                    lines.append(
+                        github_repository_floor_line(
+                            _repo, domain_context.get("github_default_repository_source")
+                        )
+                    )
 
         # #1155: high-priority open issues — the "what should I focus on"
         # candidates. Surfaced so the PRIORITY floor reasons over real issues

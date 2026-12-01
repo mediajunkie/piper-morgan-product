@@ -27,6 +27,7 @@ caching consequence because caching is per-source inside get_or_compute,
 not prompt-prefix-based.
 """
 
+import string
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -36,6 +37,22 @@ from services.intent_service.context_cache import ContextCache
 from services.utils.datetime_utils import ensure_utc, utc_now
 
 logger = structlog.get_logger()
+
+_REPO_NAME_CHARS = frozenset(string.ascii_letters + string.digits + "._-")
+_REPO_OWNER_CHARS = frozenset(string.ascii_letters + string.digits + "-")
+
+
+def _is_owner_name(value: Any) -> bool:
+    """A repository as ``owner/name``: the only shape stated to the floor as a fact, so
+    a stored string can never add a line of its own to the floor's facts. Plain
+    character checks on a STORED value; it never reads the person's message, and it is
+    deliberately not a regex (the binder ratchet counts every regex in this package)."""
+    if not isinstance(value, str) or value.count("/") != 1:
+        return False
+    owner, name = value.split("/")
+    if not owner or not name or owner[0] == "-" or owner[-1] == "-":
+        return False
+    return set(owner) <= _REPO_OWNER_CHARS and set(name) <= _REPO_NAME_CHARS
 
 
 def _recorded_reads_for(session_id, user_id) -> list:
@@ -1350,6 +1367,37 @@ class ContextAssembler:
             context["github_needs_reconnecting"] = False
             context["integrations_source_failed"] = True
         return context
+
+    async def gather_github_default_repository(self, user_id: Optional[str]) -> Dict[str, Any]:
+        """The account's default GitHub repository and who designated it, as the keys
+        the floor renders its repository line from (``github_default_repository``,
+        ``github_default_repository_source``). Issue 2476 lever 2 and issue 2489 row (b)
+        (Arch 01M8SZ0T18, CXO 01M8SZ7H31, 2026-12-01): with "GitHub: connected" and no
+        repository stated, the floor named an owner the account does not have.
+
+        The same read the Settings page shows (issue 2493) and ``get_user_write_target``
+        uses. Called only for an account whose connection was verified. A failed read,
+        no default, or a value that is not ``owner/name`` writes nothing (#2151): no
+        line, never a guess.
+        """
+        out: Dict[str, Any] = {}
+        if not user_id:
+            return out
+        try:
+            from uuid import UUID
+
+            from services.integrations.github.repo_resolver import (
+                get_user_default_repo_and_source,
+            )
+
+            repo, source = await get_user_default_repo_and_source(UUID(str(user_id)), strict=True)
+        except Exception as e:  # silent-ok: logged; no line is the honest result
+            logger.warning("context_assembler_default_repository_error", error=str(e))
+            return out
+        if _is_owner_name(repo):
+            out["github_default_repository"] = repo
+            out["github_default_repository_source"] = source if source == "user" else None
+        return out
 
     async def _gather_calendar_context(self, user_id: str = None) -> Dict[str, Any]:
         """

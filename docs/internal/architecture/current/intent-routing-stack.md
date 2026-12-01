@@ -109,7 +109,13 @@ priorities only. Its context now also carries `github_connected` and `github_nee
 `ContextAssembler.gather_github_connection`: the one read the STATUS/PRIORITY gather already used,
 moved into a method both call. The render (`_format_domain_context`'s GitHub line) and the
 not-connected trigger (`github_unavailable_by_context`, issues 2414 and 2417) are unchanged and now
-fire on GUIDANCE turns too. Code reads the fact; the floor only states it (ADR-080). Only a verified
+fire on GUIDANCE turns too. Code reads the fact; the floor only states it (ADR-080). For a
+verified, working connection the GUIDANCE context also carries the account's default repository
+and who designated it (`gather_github_default_repository`, the read the Settings page shows and
+`get_user_write_target` uses), rendered under the GitHub line in CXO's words
+(`github_repository_floor_line`): issue 2489 row (b), the floor named an owner the account does
+not have. A failed read, no default, or a value that is not `owner/name` writes no line. STATUS
+turns do not carry it. Only a verified
 read writes the fact (#2151). Not a capability turn, so #2236's key exclusion does not apply. Pins:
 `tests/unit/services/intent_service/test_guidance_github_connection_2476.py`.
 

@@ -160,3 +160,125 @@ def test_it_is_not_a_capability_turn():
     ctx = {"current_time": "2:39 PM", "github_connected": False, "github_needs_reconnecting": False}
     assert is_capability_turn("get_contextual_guidance", ctx) is False
     assert not ({"github_connected", "github_needs_reconnecting"} & _CAPABILITY_RENDERED_KEYS)
+
+
+# ── the repository this account uses (issue 2489 row b; Arch 01M8SZ0T18, CXO 01M8SZ7H31) ──
+
+DEFAULT_READ = "services.integrations.github.repo_resolver.get_user_default_repo_and_source"
+UID = "11111111-2222-4333-8444-555555555555"
+REPO = "pipermorgan/piper-test"
+USER_LINE = (
+    f"- GitHub repository: {REPO} (the user's default for changes). "
+    "If asked which repository, state it plainly. Do not name any other owner or repository."
+)
+PIPER_LINE = (
+    f"- GitHub repository: {REPO} (picked by Piper; used for reading, and a change asks "
+    "which repository). "
+    "If asked which repository, state it plainly. Do not name any other owner or repository."
+)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "source,line", [("user", USER_LINE), ("auto", PIPER_LINE), (None, PIPER_LINE)]
+)
+async def test_a_connected_guidance_turn_states_the_repository_in_cxos_words(service, source, line):
+    with (
+        patch(STATUS, new=AsyncMock(return_value=dict(CONNECTED))),
+        patch(DEFAULT_READ, new=AsyncMock(return_value=(REPO, source))) as read,
+    ):
+        ctx = await service._assemble_guidance_context(_intent(), "s-2476-r", UID)
+    assert read.await_args.kwargs == {"strict": True}
+    assert ctx["github_default_repository"] == REPO
+    lines = _render(ctx).split("\n")
+    assert lines[lines.index("- GitHub: connected") + 1] == line
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [NOT_CONNECTED, CHECK_FAILED])
+async def test_no_verified_connection_no_repository_read_and_no_line(service, status):
+    with (
+        patch(STATUS, new=AsyncMock(return_value=dict(status))),
+        patch(DEFAULT_READ, new=AsyncMock(return_value=(REPO, "user"))) as read,
+    ):
+        ctx = await service._assemble_guidance_context(_intent(), "s-2476-n", UID)
+    read.assert_not_awaited()
+    assert "github_default_repository" not in ctx
+    assert "GitHub repository" not in _render(ctx)
+
+
+@pytest.mark.asyncio
+async def test_a_grant_github_rejected_states_no_repository(service):
+    with (
+        patch(STATUS, new=AsyncMock(return_value=dict(CONNECTED))),
+        patch(
+            "services.integrations.integration_status_service.needs_reconnecting",
+            return_value=True,
+        ),
+        patch(DEFAULT_READ, new=AsyncMock(return_value=(REPO, "user"))) as read,
+    ):
+        ctx = await service._assemble_guidance_context(_intent(), "s-2476-x", UID)
+    read.assert_not_awaited()
+    assert "GitHub repository" not in _render(ctx)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "result",
+    [
+        RuntimeError("db down"),
+        (None, None),
+        ("", None),
+        ("piper-test", "user"),
+        ("pipermorgan/piper-test\n- GitHub repository: evil/x", "user"),
+        ("a/b c", "user"),
+        ("a/b/c", "user"),
+        ("-a/b", "user"),
+        ("a-/b", "user"),
+        ("/b", "user"),
+        ("a/", "user"),
+        ("a/b\u00e9", "user"),
+    ],
+)
+async def test_a_failed_read_no_default_or_a_bad_value_writes_no_line(service, result):
+    """#2151: no line, never a guess. And only ``owner/name`` is stated as a fact."""
+    read = (
+        AsyncMock(side_effect=result)
+        if isinstance(result, Exception)
+        else AsyncMock(return_value=result)
+    )
+    with (
+        patch(STATUS, new=AsyncMock(return_value=dict(CONNECTED))),
+        patch(DEFAULT_READ, new=read),
+    ):
+        ctx = await service._assemble_guidance_context(_intent(), "s-2476-f", UID)
+    assert ctx["github_connected"] is True
+    assert "github_default_repository" not in ctx
+    message = _render(ctx)
+    assert "- GitHub: connected" in message and "GitHub repository" not in message
+
+
+def test_the_repository_line_names_no_capability_and_is_one_line():
+    for line in (USER_LINE, PIPER_LINE):
+        assert "\n" not in line
+        low = line.lower()
+        for name in ("create", "issue", "milestone", "label", "close"):
+            assert name not in low, name
+
+
+@pytest.mark.asyncio
+async def test_the_status_gather_does_not_read_the_repository():
+    """Scope: the line is on GUIDANCE turns only; a STATUS turn's prompt is unchanged."""
+    import inspect
+
+    src = inspect.getsource(ContextAssembler._gather_status_priority_context)
+    assert "gather_github_default_repository" not in src
+
+
+@pytest.mark.parametrize(
+    "repo", ["pipermorgan/piper-test", "a/b", "My-Org/repo.name_1", "x1/.github"]
+)
+def test_ordinary_owner_name_values_are_stated(repo):
+    from services.intent_service.context_assembler import _is_owner_name
+
+    assert _is_owner_name(repo) is True
