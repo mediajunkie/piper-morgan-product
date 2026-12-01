@@ -261,3 +261,5 @@ Addendum 2026-11-28 (CXO 01M8JDD20D): also repeat `set up a sprint board for the
 **Filed**: 2026-12-01. Exec 01M8SF181G. xian agreed to Write on pipermorgan/piper-test (team seat-test, Read to Write). Then on seat-github-1: `show me issue 1`, `set the title of #1 to Fix login` (a write should now land; quote title on GitHub before and after, restore "Test issue for Piper"), and the remaining 2469 rows that needed a served write (reply says what changed; status read-back shows the new title). If the 403 persists, the installation's Issues permission is next: say so, do not work around. Combine with web-next-promotion-reads if the promotion has landed. Log PLANNED first.
 
 - **Closed 2026-12-01.** OWED-CLOSED[key: web-2469-title-writes-after-write-role]: marked-number write landed, status read-back, restored; mail 01M8SFWMQ7.
+
+- **Update 2026-12-01 (CXO 01M8SG1HF3).** web-next-promotion-reads also covers `change the title of #1 to Fix login` with the Write role (a write now lands; read the title on GitHub before and after, restore "Test issue for Piper"), beside probe A and the rename.
