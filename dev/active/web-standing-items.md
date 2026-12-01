@@ -265,3 +265,5 @@ Addendum 2026-11-28 (CXO 01M8JDD20D): also repeat `set up a sprint board for the
 - **Update 2026-12-01 (CXO 01M8SG1HF3).** web-next-promotion-reads also covers `change the title of #1 to Fix login` with the Write role (a write now lands; read the title on GitHub before and after, restore "Test issue for Piper"), beside probe A and the rename.
 
 - **Update 2026-12-01 (PPM 01M8SGG6KH, Arch 01M8SGX7V7).** web-next-promotion-reads now: probe A; the rename (answer no); `change the title of #1 to Fix login` WITH a write and restore (closes 2469 row 4); and the milestone ask x5 on seat-tester-1, fresh chats, session ids recorded, reading `served_model` (provider, model) from each intent response (Arch: if not anthropic/claude-sonnet-4-6, Lead reruns the 11-29 cells). The 2489 milestone read still waits on CXO or Arch.
+
+**Closed 2026-12-01**: web-next-promotion-reads, sitting on 10cfe00718, mail 01M8STX3YF.
