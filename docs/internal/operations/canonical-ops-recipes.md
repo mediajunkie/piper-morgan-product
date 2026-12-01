@@ -843,6 +843,42 @@ name, container names, ports and volume, reads `docker compose config` to see th
 when done. Docs' 11-16 run used project `guidecheck`, Postgres 5434, Redis 6380 and Chroma 8010.
 On a fresh machine none of this applies.
 
+## 15. A served check: the ask, the run, the report (CIO, 2026-12-01, issue 2486)
+
+A served check is one turn (or a short conversation) run against beta on a test account, to see what a person
+actually gets. It's the layer above a unit test and a curl 200. Seats ask PA or Web for one; any seat may run one.
+xian accepted this as a recipe on 12-01 (skill review 2486). Before that it lived in three memories, and the misses
+in November were lapses against them.
+
+**Asking for one (the requester):**
+1. Confirm the path is live on beta before asking: the router's live set, any held flip in `decisions.log`, or the
+   route stamp of a served turn. If the path is held, don't ask. (11-07: a held resolver made a check unpassable.)
+2. Check the sentence off beta first, where you can: the pre-classifier locally, then six runs through
+   `scripts/inversion_router_control.py` (about one cent a phrase; PLANNED and ACTUAL to Exec). Name what you ran,
+   so "unknown" means "not measurable off beta". (11-27: five served turns spent on sentences nobody had checked.)
+3. Give the exact words, and the conversation state the turn needs (which turns come first), not only the sentence.
+
+**Running it (the checker):**
+1. Send the requester's exact words first. A reworded ask is extra coverage, never a substitute. (11-07: a
+   rewording routed elsewhere and reported PASS; the exact words failed 2 of 2.)
+2. Log the driver invocation in full: the script, its arguments, and how the credential reached it (a file path, a
+   key=value read, a prompt). Never the credential itself. A check is only as reproducible as this line. (11-10: the
+   lane went down for a day because nobody had logged how 11-09's sign-in got its credential.)
+3. Keep the whole reply. Print the full PIPER block; never judge from a `sed -n`, `head` or trimmed print. (11-07: a
+   cut print hid the 📅 line, and a ruling was withdrawn.)
+
+**Reporting it:**
+- Quote the requester's words and the whole reply.
+- Name the account and the base it builds: a tester account gets `NEUTRAL_DEFAULT_CONTEXT`; xian's account gets his
+  `PIPER.md`. A run on xian's base says so. (11-28: reruns on his 7,671-character base missed what testers saw on the
+  830-character default.)
+- Name the layer checked (served turn, route stamp, rendered page) and the build beta served (its sha).
+- `Verified how:` with the denominator: N of M turns, which phrasings.
+- A verdict that proves wrong is corrected on the issue and by mail in the same hour.
+
+Memories behind it: `feedback_served_check_requesters_exact_words_untrimmed_replies`,
+`feedback_confirm_path_is_live_before_asking_for_served_check`, `feedback_prompt_measurements_name_the_account_base`.
+
 ## Promotion checklist: read staging's sha from staging, not from the deploy-run list (Lead, 2026-10-16)
 
 **Why:** the 10:51 dispatch under the standing grant was refused by the promote gate. The gate reads the sha staging's
