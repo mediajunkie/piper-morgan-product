@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 2026-11-29 22:01 PST at STOP.** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/11/29/2026-11-29-0601-exec-code-log.md` (closed). Session compacted on 11-29; resume via the log.
+**Rewritten 2026-11-30 22:01 PST at STOP.** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/11/30/2026-11-30-0601-exec-code-log.md` (closed).
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,15 +8,16 @@
 
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
-## Mon 11-30 START, in order
-1. DONE 11-30 06:02: rollup v1228 retitled Monday, sprint day 4.
-2. DONE 11-30: Docs and CIO closed 11-29 overnight; no chase.
-3. Step G is mid-sitting: `Piper Morgan (seat)` was ADDED 11-29 with `?client=seat` (claude.ai's duplicate check accepted the query string). Next is xian's Connect in a private window, sign in as seat-github-1, Allow; then his word that both connectors show connected; then tell PA to run the seat check. On any failure: remove the seat connector at once, go to part 2 (c) (his yes 11-26).
-4. Ship #071: xian's first look Mon at the latest, for Tue 12-01; Comms reviews in the same sitting.
-5. Paid runs: no paid run pending. xian's yes came twice (Lead 07:49, Janus/Duet relay 14:08; both in decisions.log); 2476 spend stopped, day total $8.47.
+## Tue 12-01 START, in order
+1. Retitle the rollup h1 to Tuesday (rollup v1231, `719UZ4h1NELjEwWZbDCceT`). Sprint 3 day 5 of 14. Drop anything answered overnight.
+2. Chase 11-30 closes still open at 22:01: Docs, Arch, PPM, CIO. Chase only if still open.
+3. Ship #071 publishes TODAY (Tue 12-01) and xian had not given his first look by 22:01 Mon. Tell him first thing; if he can't look today, ask Comms what a one-day slip costs, and bring him that rather than pushing.
+4. Four xian asks on the rollup (none answered Mon): (a) the 2469 title write on pipermorgan/piper-test issue 1 with restore (HOST: option (a); relay his words quoted to Web cc PPM, HOST; Web stops if the classifier still refuses); (b) the 2474 promotion yes/no (no longer waits on Step G); (c) Step G Connect/Allow as seat-github-1; (d) Tue 12-01 document-model discussion hour.
+5. Promotion hold: released 11-30 06:50. Mail Lead AND Web to pause when xian starts a step.
+6. Queued for the next promotion, besides 2474: 2257 (7cc4aa7587), 2452 backlog zero (3892403b77, aec1506f1a), 2485 (209406010c, c7e72aa423), all without migrations. Ship #072 arc: the full-suite backlog is at zero, so any failing test turns main red.
 
 ## UPDATE_ISSUE live token (2469): SET 11-29
-xian set it with Lead (01M8M1FQ12: 15 names plus update_issue); /health healthy edda6e2ba5 at `08:09` and `08:26`; Lead's pushes released (01M8M230SC). 2469 served reads (PPM 01M8M17Y6C, five turns on pipermorgan/piper-test issue 7) wait for the Step G sitting; if seat-github-1's GitHub authorization is revoked, reconnect is xian's hand first (HOST bound 3).
+xian set it with Lead (01M8M1FQ12: 15 names plus update_issue); /health healthy edda6e2ba5 at `08:09` and `08:26`; Lead's pushes released (01M8M230SC). 2469 served reads: read turns passed 11-30 (Web 01M8PRH3HC; issue 7 doesn't exist, the repo has one issue, 1); the title write was refused by Web's classifier and waits on xian's go (START 4a); if seat-github-1's GitHub authorization is revoked, reconnect is xian's hand first (HOST bound 3).
 
 ## Floor prompt / 2476 (for context)
 - 2463, 2470, 2479 closed (PPM). OpenAI halves void for testers, deferred to 2480 (plan 342).
