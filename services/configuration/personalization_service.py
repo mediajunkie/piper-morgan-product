@@ -105,6 +105,23 @@ def _as_uuid_or_none(value) -> Optional[UUID]:
         return None
 
 
+def _neutral_reply_prompt() -> str:
+    """The reply's base for a principal who is not xian when their own row cannot be
+    read: the neutral default with the reply's lines, the text a seeded tester gets on
+    a good read. Issue 2410 (Arch 2026-12-01, mail 01M8SPZ8Y9): this path used to return
+    PIPER.md, so a database hiccup built a tester's reply on xian's projects, priorities
+    and focus as if they were the tester's. ADR-075 D3's file default now applies only
+    to xian's principal and to a call with no principal."""
+    from services.configuration.piper_config_loader import (
+        REPLY_BEHAVIOR_GUIDELINES_LINES,
+        piper_config_loader,
+    )
+
+    return piper_config_loader._format_system_prompt(
+        dict(NEUTRAL_DEFAULT_CONTEXT), REPLY_BEHAVIOR_GUIDELINES_LINES
+    )
+
+
 class PersonalizationService:
     """ADR-075 D4 principal-resolution + neutral-degradation for the
     system-prompt personalization path."""
@@ -112,28 +129,28 @@ class PersonalizationService:
     async def resolve_system_prompt(
         self, user_id: Optional[str], session, *, for_reply: bool = False
     ) -> str:
-        """The system prompt for this principal — PM's file, the principal's
-        own personalization record, or the seeded neutral default. Never
-        raises; every failure path degrades to the existing file-based
-        behavior (D3's no-regression guarantee doubles as the fail-closed
-        default here, since the file behavior is what every caller already
-        depended on before Component B existed).
+        """The system prompt for this principal. Never raises.
 
-        ``for_reply`` (#2406, Arch 2026-11-20): the conversational floor passes True
-        and gets the reply's behavior lines on a stored or seeded base and on the
-        fallback. Every other caller (the classifier, through the standalone form)
-        gets the classifier's frozen lines, so routing can't move. PM's file is one
-        text for both.
+        The reply (``for_reply=True``, the conversational floor; #2406): PM's file for
+        PM and for a call with no principal; for anyone else their own personalization
+        record, or the neutral default when the record is the untouched seed (issue
+        2481) or cannot be read (issue 2410; it used to be PM's file).
+
+        The classifier (``for_reply=False``, through the standalone form; issue 2410,
+        Arch 2026-12-01): PM's file for PM and for a call with no principal; for
+        anyone else the ONE frozen ``CLASSIFIER_SYSTEM_PROMPT``, with no row read.
         """
         from services.configuration.piper_config_loader import (
-            CLASSIFIER_BEHAVIOR_GUIDELINES_LINES,
+            CLASSIFIER_SYSTEM_PROMPT,
             REPLY_BEHAVIOR_GUIDELINES_LINES,
             piper_config_loader,
         )
 
         principal = _as_uuid_or_none(user_id)
         if principal is None:
-            # No resolved principal (ambient/legacy/local-dev call) — D3.
+            # No resolved principal (ambient/legacy/local-dev call) — D3. Unchanged by
+            # issue 2410: the classifier keeps PIPER.md here, since replacing it is the
+            # move the 2026-12-01 screen refused (arm A).
             return piper_config_loader.get_system_prompt(for_reply=for_reply)
 
         pm_owner_id = await _resolve_pm_owner_id_safe(session)
@@ -141,13 +158,20 @@ class PersonalizationService:
             # PM's own request — D3 no-regression, serve the file directly.
             return piper_config_loader.get_system_prompt(for_reply=for_reply)
 
+        if not for_reply:
+            # Issue 2410 (Arch 2026-12-01): every other principal's classifier gets the
+            # ONE frozen text, whatever their row holds and whether or not it can be
+            # read. No row is read for it, so it has no failure path, and nothing a
+            # person saves in their settings can move their routing.
+            return CLASSIFIER_SYSTEM_PROMPT
+
         try:
             repo = PersonalizationContextRepository(session)
             row = await repo.get_or_seed_default(principal, NEUTRAL_DEFAULT_CONTEXT)
             if row is None:
                 # Shouldn't happen (principal is already a valid UUID at this
                 # point), but degrade gracefully rather than crash if it does.
-                return piper_config_loader.get_system_prompt(for_reply=for_reply)
+                return _neutral_reply_prompt()
             # Issue 2481 (Arch 2026-12-01, mail 01M8SMQND7): a seeded row the person never
             # edited follows the CURRENT constant, not the copy made when the row was
             # seeded. Otherwise two testers who never touched their settings are served
@@ -158,12 +182,9 @@ class PersonalizationService:
                 context = dict(NEUTRAL_DEFAULT_CONTEXT)
             else:
                 context = dict(row.context)
-            # #2406: the reply gets CXO's behavior lines; the classifier's stay frozen.
+            # #2406: the reply gets CXO's behavior lines.
             return piper_config_loader._format_system_prompt(
-                context,
-                REPLY_BEHAVIOR_GUIDELINES_LINES
-                if for_reply
-                else CLASSIFIER_BEHAVIOR_GUIDELINES_LINES,
+                context, REPLY_BEHAVIOR_GUIDELINES_LINES
             )
         except Exception as e:
             logger.warning(
@@ -171,7 +192,7 @@ class PersonalizationService:
                 user_id=str(principal),
                 error=str(e),
             )
-            return piper_config_loader.get_system_prompt(for_reply=for_reply)
+            return _neutral_reply_prompt()
 
     async def is_seeded_default(self, user_id: Optional[str], session) -> bool:
         """True if this principal is currently running on the lazy-seeded

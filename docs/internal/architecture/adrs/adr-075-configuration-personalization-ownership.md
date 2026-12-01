@@ -4,7 +4,7 @@ number: 75
 title: "Configuration / Personalization Ownership — Per-User Scoping for Instance Config"
 status: "v0.2 ACCEPTED"
 valid_from: "2026-07-06"
-last_updated: "2026-10-16"
+last_updated: "2026-12-01"
 ---
 
 # ADR-075: Configuration / Personalization Ownership — Per-User Scoping for Instance Config
@@ -78,6 +78,8 @@ Per-user personalization moves into an `owner_id`-scoped, server-owned store (AD
 ### D3 — The file is the single-tenant / local-dev default, not the shared-instance source (m-40)
 
 `PIPER.user.md` is **retained as the sole-owner / local-dev default**. Where there is exactly one owner (local dev, single-tenant install), the file *is* that owner's config and nothing regresses (satisfies #1366 AC "no regression to the single-tenant/local-dev case"). On a shared/hosted instance the `owner_id`-scoped store is authoritative and the file is a fallback default only. **Resolution order: owner_id-scoped store → (miss) → neutral default (D4); the PM-personal file is never the fallback for a non-PM principal on a shared instance.**
+
+  - **→ Amended 2026-12-01 (Arch, mail 01M8SPZ8Y9; issue 2410):** the file-based default applies only to xian's principal and to a call with no principal. Until this date `PersonalizationService.resolve_system_prompt` returned the file (`config/PIPER.md`) for a non-PM principal whenever that principal's row could not be read (the row came back `None`, or the read raised), which the sentence above already ruled out: a database hiccup built a tester's reply on xian's projects and priorities. Those two paths now return the neutral default with the reply's lines for a reply. For the intent classifier every non-PM principal gets the one frozen `CLASSIFIER_SYSTEM_PROMPT` (`piper_config_loader.py`), with no row read, so nothing a person stores and no edit to the neutral default moves routing. xian's principal and no-principal calls keep the file for both calls: the rule 7 screen of 2026-12-01 refused replacing it as the classifier's base (`dev/2026/12/01/2410-classifier-screen/`).
 
 ### D4 — Principal-resolution at the boundary + honest neutral-degradation (ADR-071 D4 shape)
 

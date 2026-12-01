@@ -6,10 +6,9 @@ used to format that stored copy, so two testers who never touched their settings
 be served different prompts depending on when their account was made, and a fix to the
 neutral context reached only new accounts.
 
-It moves nothing served today: the constant has not changed since it was created, so
-every seeded row's copy equals it. Until issue 2410 lands, the classifier's base-B
-sha256 pin (``test_base_prompts_2406.py``) still sends any edit of the constant to
-rule 7.
+It moved nothing served when it landed: the constant had not changed since it was
+created, so every seeded row's copy equalled it. Since issue 2410 the constant is
+reply-only: the classifier's prompt for these accounts is a frozen text of its own.
 
 Layer: ``PersonalizationService.resolve_system_prompt`` with the repository replaced
 and the real loader's formatter. Not a database row, not a model call.
@@ -60,33 +59,31 @@ def _formatted(context, *, for_reply):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("for_reply", [True, False])
-async def test_a_seeded_row_with_an_old_copy_resolves_to_the_current_constant(for_reply):
-    """Both calls, until issue 2410 freezes the classifier's prompt; the reply only
-    after it."""
+async def test_a_seeded_row_with_an_old_copy_resolves_to_the_current_constant():
+    """The reply. (Since issue 2410 landed the classifier's call reads no row at all:
+    it gets the frozen ``CLASSIFIER_SYSTEM_PROMPT``; test_classifier_prompt_2410.py.)"""
     row = SimpleNamespace(context=dict(OLD_SEED), is_seeded_default=True)
-    out = await _resolve(row, for_reply=for_reply)
-    assert out == _formatted(NEUTRAL_DEFAULT_CONTEXT, for_reply=for_reply)
+    out = await _resolve(row, for_reply=True)
+    assert out == _formatted(NEUTRAL_DEFAULT_CONTEXT, for_reply=True)
     assert "an older seed's words" not in out
     # The stored copy is not rewritten by a read.
     assert row.context == OLD_SEED
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("for_reply", [True, False])
-async def test_an_edited_row_resolves_to_its_own_text(for_reply):
+async def test_an_edited_row_resolves_to_its_own_text():
     row = SimpleNamespace(context=dict(OWN_TEXT), is_seeded_default=False)
-    out = await _resolve(row, for_reply=for_reply)
-    assert out == _formatted(OWN_TEXT, for_reply=for_reply)
+    out = await _resolve(row, for_reply=True)
+    assert out == _formatted(OWN_TEXT, for_reply=True)
     assert "this person's own words" in out
 
 
 @pytest.mark.asyncio
 async def test_a_seeded_row_whose_copy_equals_the_constant_is_unchanged():
-    """Every seeded row today: the same text as before this change."""
+    """Every seeded row today: the same reply text as before this change."""
     row = SimpleNamespace(context=dict(NEUTRAL_DEFAULT_CONTEXT), is_seeded_default=True)
-    assert await _resolve(row, for_reply=False) == _formatted(
-        NEUTRAL_DEFAULT_CONTEXT, for_reply=False
+    assert await _resolve(row, for_reply=True) == _formatted(
+        NEUTRAL_DEFAULT_CONTEXT, for_reply=True
     )
 
 
