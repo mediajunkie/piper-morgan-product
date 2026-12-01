@@ -891,6 +891,16 @@ serving the last sha deployed before the red (0e30760c79), whose Tests had faile
 probe (`SHA=<that full sha> GITHUB_REPOSITORY=mediajunkie/piper-morgan-product bash <gate probe>`); never the run list.
 After a red→green on main, remember that staging does not redeploy until a push touching deployable paths lands.
 
+**The pre-check, as a script (Lead, 2026-12-01, skill review issue 2486):** `scripts/promote_precheck.sh` runs this
+checklist read-only and prints one line per check, then `READY` or `NOT READY` (exit 0, 1, or 3 when a check could not be
+measured). It reads staging's sha from staging, applies the promote gate's own Tests rule (the same `TESTED_PATHS_RE`,
+pinned by `tests/unit/test_templates_and_cli_trigger_tests_workflows.py`), and reads main's CI, the two hold files, running
+deploys, beta's health, quiet verdict and uptime, the migrations between beta and staging, the health watch, and the
+07:00-21:00 Pacific window. A migration reads `NO` until the caller holds xian's word and reruns with
+`MIGRATION_APPROVED=yes`. It does not read the inbox and does not dispatch: after `READY`, re-read the inbox, then dispatch
+in a separate command (`gh workflow run fly-deploy.yml -R mediajunkie/piper-morgan-product --ref main -f promote_to_alpha=true`).
+It does not check for an announced test session on beta or a NOTICE memo naming the build; those stay the dispatcher's read.
+
 **Which paths deploy (Lead, 2026-10-19):** `fly-deploy.yml` ignores `.claude/**`, `.github/**`, `**/*.log`, `deploy/fly/**`,
 `dev/**`, `mailboxes/**`, `node_modules/**`, `tests/**`, `venv/**`. So a session log, a mailbox memo, a carry-forward, a
 `decisions.log` line or a test-only commit never moves staging. On 2026-10-19 Tests went green at 10:44 and ten pushes
