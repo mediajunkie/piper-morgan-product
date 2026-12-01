@@ -37,12 +37,37 @@ CLASSIFIER_BEHAVIOR_GUIDELINES_LINES: Tuple[str, ...] = (
     "- Use the user's name (if known) and refer to specific projects",
 )
 
-#: The fallback prompt's lines on the classifier's side, frozen the same way.
-CLASSIFIER_FALLBACK_BEHAVIOR_GUIDELINES_LINES: Tuple[str, ...] = (
-    "- Be direct and efficiency-focused",
-    "- Provide evidence-based responses",
-    "- Reference specific projects and priorities",
-    "- Maintain professional but personable tone",
+#: Issue 2410 (Arch 2026-12-01, mails 01M8SMQND7, 01M8SPBEEE and 01M8SPZ8Y9): the intent
+#: classifier's ONE system prompt for every principal except xian's own and a call with
+#: no principal. It is base B's text as it was served on 2026-12-01 (the seeded neutral
+#: default formatted with the classifier's lines above), stored here as text and not
+#: formatted at run time, so an edit to ``NEUTRAL_DEFAULT_CONTEXT``, to a person's
+#: stored row or to the fallback's reply text cannot move anyone's routing. Its sha256
+#: is pinned in ``tests/unit/services/configuration/test_classifier_prompt_2410.py``.
+#: Changing a byte of it is a routing change under rule 7.
+#:
+#: xian's principal and no-principal calls keep ``config/PIPER.md`` as the classifier's
+#: base: the 2026-12-01 screen (``dev/2026/12/01/2410-classifier-screen/``) found a write
+#: landing on another object when that base is replaced by this text (arm A, NO-GO).
+#: When PIPER.md cannot be read, they get this text too (arm F, GO), so the loader's
+#: built-in fallback feeds no classifier.
+CLASSIFIER_SYSTEM_PROMPT: str = (
+    "You are Piper Morgan, an intelligent product management assistant.\n"
+    "Use the following context to provide personalized, context-aware assistance:\n"
+    "\n"
+    "## USER CONTEXT\n"
+    "You're speaking with a product manager. Communicate in a direct, concise, colleague register — like a sharp product-minded peer, not a formal assistant. No portfolio or standing priorities are on file for this account yet; work from what's in the conversation itself rather than assuming context you don't have.\n"
+    "\n"
+    "## STANDING PRIORITIES\n"
+    "Product development and team coordination — help with whatever the immediate need is, without assuming a specific existing portfolio or project history.\n"
+    "\n"
+    "## BEHAVIOR GUIDELINES\n"
+    "- Be direct and efficiency-focused\n"
+    "- Provide evidence-based responses\n"
+    "- Reference specific projects, priorities, and context\n"
+    "- Maintain professional but personable tone\n"
+    "- Suggest next steps when appropriate\n"
+    "- Use the user's name (if known) and refer to specific projects\n"
 )
 
 #: The reply's lines (CXO's words, 2026-11-20). The conduct layer
@@ -149,9 +174,10 @@ class PiperConfigLoader:
         """
         Convert PIPER.md configuration to system prompt format
 
-        ``for_reply`` (#2406) reaches only the fallback used when PIPER.md doesn't
-        load. PIPER.md's own base is one text for both calls and is unchanged in
-        #2406 (Arch 2026-11-20: no second copy of the file; its bullets wait on #2410).
+        PIPER.md's own base is one text for both calls (Arch 2026-11-20: no second
+        copy of the file). ``for_reply`` matters only when PIPER.md cannot supply the
+        text: the reply (#2406) then gets a built-in stand-in, and the classifier
+        (issue 2410) gets the frozen ``CLASSIFIER_SYSTEM_PROMPT``.
 
         Returns:
             Formatted system prompt string
@@ -159,6 +185,12 @@ class PiperConfigLoader:
         config = self.load_config()
         if not config:
             return self._get_default_system_prompt(for_reply=for_reply)
+        if not for_reply and config is not self.cached_config:
+            # Issue 2410 (Arch 2026-12-01): PIPER.md was missing or did not parse, so
+            # ``config`` is the built-in default dict, not the file. The classifier
+            # then gets the frozen prompt: no built-in stand-in text feeds it. (Only a
+            # successful parse sets ``cached_config``, and a cache hit returns it.)
+            return CLASSIFIER_SYSTEM_PROMPT
 
         try:
             system_prompt = self._format_system_prompt(config)
@@ -319,6 +351,10 @@ class PiperConfigLoader:
         Returns:
             Default system prompt string
         """
+        # Issue 2410: the classifier never gets this text. Asked for the classifier's
+        # prompt with no readable PIPER.md, it gets the frozen one.
+        if not for_reply:
+            return CLASSIFIER_SYSTEM_PROMPT
         # Issue #909: No hardcoded user name — learn from conversation
         return """You are Piper Morgan, an intelligent product management assistant.
 
@@ -334,16 +370,7 @@ Piper Morgan (primary), OneJob, Content Creation.
 ## STANDING PRIORITIES
 Enhanced conversational context, MCP deployment, pattern validation.
 
-""" + "\n".join(
-            [
-                BEHAVIOR_GUIDELINES_HEADING,
-                *(
-                    REPLY_BEHAVIOR_GUIDELINES_LINES
-                    if for_reply
-                    else CLASSIFIER_FALLBACK_BEHAVIOR_GUIDELINES_LINES
-                ),
-            ]
-        )
+""" + "\n".join([BEHAVIOR_GUIDELINES_HEADING, *REPLY_BEHAVIOR_GUIDELINES_LINES])
 
     def is_config_modified(self) -> bool:
         """

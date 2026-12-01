@@ -85,25 +85,39 @@ class TestResolveSystemPrompt:
             MockRepo.return_value.get_or_seed_default = AsyncMock(return_value=mock_row)
             mock_loader._format_system_prompt.return_value = "formatted: this user's content"
 
-            result = await service.resolve_system_prompt(_OTHER_USER_ID, mock_session)
+            result = await service.resolve_system_prompt(
+                _OTHER_USER_ID, mock_session, for_reply=True
+            )
 
             assert result == "formatted: this user's content"
-            # #2406: a caller that doesn't ask for the reply's lines (the classifier)
-            # gets the classifier's frozen behavior lines.
+            # #2406: the reply gets the reply's behavior lines on the person's own row.
             from services.configuration.piper_config_loader import (
-                CLASSIFIER_BEHAVIOR_GUIDELINES_LINES,
+                CLASSIFIER_SYSTEM_PROMPT,
+                REPLY_BEHAVIOR_GUIDELINES_LINES,
             )
 
             mock_loader._format_system_prompt.assert_called_once_with(
                 {"User Context": "this user's own content"},
-                CLASSIFIER_BEHAVIOR_GUIDELINES_LINES,
+                REPLY_BEHAVIOR_GUIDELINES_LINES,
             )
             # Never touched PM's raw system prompt for this distinct principal.
             mock_loader.get_system_prompt.assert_not_called()
 
-    async def test_db_failure_degrades_to_file_not_raise(self, service, mock_session):
-        """Any failure resolving the scoped store must degrade to the
-        pre-Component-B file behavior — never raise, never silently empty."""
+            # Issue 2410: the classifier's call gets the one frozen prompt, and no row
+            # is read for it.
+            MockRepo.return_value.get_or_seed_default.reset_mock()
+            classifier = await service.resolve_system_prompt(_OTHER_USER_ID, mock_session)
+            assert classifier == CLASSIFIER_SYSTEM_PROMPT
+            MockRepo.return_value.get_or_seed_default.assert_not_awaited()
+            mock_loader.get_system_prompt.assert_not_called()
+
+    async def test_db_failure_degrades_to_the_neutral_default_not_raise(
+        self, service, mock_session
+    ):
+        """A failure reading another principal's row never raises and is never empty.
+        Issue 2410 (Arch 2026-12-01): it degrades to the neutral default with the
+        reply's lines, not to PM's file, which is another person's context. The pins
+        with the real texts are in test_classifier_prompt_2410.py."""
         with (
             patch(
                 "services.configuration.personalization_service._resolve_pm_owner_id_safe",
@@ -117,11 +131,15 @@ class TestResolveSystemPrompt:
             MockRepo.return_value.get_or_seed_default = AsyncMock(
                 side_effect=RuntimeError("db down")
             )
-            mock_loader.get_system_prompt.return_value = "fallback file prompt"
+            mock_loader.get_system_prompt.return_value = "PM's file"
+            mock_loader._format_system_prompt.return_value = "the neutral default"
 
-            result = await service.resolve_system_prompt(_OTHER_USER_ID, mock_session)
+            result = await service.resolve_system_prompt(
+                _OTHER_USER_ID, mock_session, for_reply=True
+            )
 
-            assert result == "fallback file prompt"
+            assert result == "the neutral default"
+            mock_loader.get_system_prompt.assert_not_called()
 
     async def test_malformed_user_id_treated_as_no_principal(self, service, mock_session):
         with patch("services.configuration.piper_config_loader.piper_config_loader") as mock_loader:

@@ -83,6 +83,24 @@ mode-declaration surface (which escapes the turn without touching the flow).
 Regression: `tests/unit/services/process/test_midgather_hold_1623.py` (PM's
 two verbatim turns e2e, stale-clock, explosive LLM).
 
+**Issue 2410, the LLM classifier's system prompt is frozen for everyone but xian (2026-12-01,
+Arch's rulings 01M8SMQND7, 01M8SPBEEE, 01M8SPZ8Y9).** Surface 2 (`classifier.py`, through
+`personalization_service.resolve_system_prompt_standalone`, `for_reply=False`) used to take the
+same formatted base as the reply: a person's stored personalization row, the neutral default,
+`config/PIPER.md` or the loader's built-in fallback. Any change to that text moves routing (the
+2026-11-20 screen). Now every principal except xian's gets `CLASSIFIER_SYSTEM_PROMPT`
+(`services/configuration/piper_config_loader.py`): base B's bytes as served on 2026-12-01, stored
+as text, sha256 pinned, with no row read. xian's principal and a call with no principal keep
+`config/PIPER.md` as the classifier's base, because the rule 7 screen
+(`dev/2026/12/01/2410-classifier-screen/`) found a write landing on another object when it is
+replaced (arm A: "change the title to …" went from `update_issue` to `update_document_query`, 6 of
+6). When `PIPER.md` is missing, does not parse or cannot be formatted, they get the frozen text too.
+**What still moves routing:** a byte of `CLASSIFIER_SYSTEM_PROMPT` (rule 7), and any edit to
+`config/PIPER.md` (xian's routing; it needs its own arm-A screen). **What no longer does:** the
+neutral default, a stored row, and the fallback's reply text. The live inversion router's request
+never took a base (row L, 2026-11-20) and is unchanged. Pins:
+`tests/unit/services/configuration/test_classifier_prompt_2410.py`.
+
 **Issue 2469, router-filled values raise PROCEED to COLLABORATE (2026-12-01, Arch's ruling, mail
 01M8SBB58J).** A `WorkflowEntry` may declare `router_filled_values`, a predicate over the turn's
 intent that is true when a value this op would write came only from the router's args (not the

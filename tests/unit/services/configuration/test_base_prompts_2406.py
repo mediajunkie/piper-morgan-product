@@ -31,7 +31,7 @@ from services.configuration.personalization_service import (
 from services.configuration.piper_config_loader import (
     BEHAVIOR_GUIDELINES_HEADING,
     CLASSIFIER_BEHAVIOR_GUIDELINES_LINES,
-    CLASSIFIER_FALLBACK_BEHAVIOR_GUIDELINES_LINES,
+    CLASSIFIER_SYSTEM_PROMPT,
     REPLY_BEHAVIOR_GUIDELINES_LINES,
     PiperConfigLoader,
 )
@@ -43,9 +43,13 @@ REPO = Path(__file__).resolve().parents[4]
 #: sha256 of the classifier's system prompt at main before this change (2026-11-20,
 #: `c9097d5091`), read from ``PiperConfigLoader`` there. A change to any of these is a
 #: routing change: it goes through rule 7 (issue 2410), never through an edit here.
+#: Issue 2410 (Arch 2026-12-01): the fallback's pin retired with its classifier role.
+#: The loader's built-in fallback is reply-only now; asked for the classifier's prompt
+#: it returns the frozen ``CLASSIFIER_SYSTEM_PROMPT``, pinned in
+#: ``test_classifier_prompt_2410.py``. The base-B value stays here as the record of
+#: what that constant was frozen from.
 MAIN_CLASSIFIER_SHA256 = {
     "B: the neutral default": "7756b59481ff241b94f21fcf49c0b7b25aafc6d707f6710494a4e56c02f9c003",
-    "the fallback": "ae1b74ece4123f0a61a40f0e798542f51c09e046f22a462c15adf0ce7e263da1",
 }
 
 #: The behavior lines the reply no longer carries on base B and the fallback.
@@ -89,13 +93,15 @@ def test_classifier_system_prompt_base_b_has_mains_sha256():
     assert _sha(_base_b(CLASSIFIER_BEHAVIOR_GUIDELINES_LINES)) == _sha(_base_b())
 
 
-def test_classifier_system_prompt_fallback_has_mains_sha256():
+def test_the_fallback_feeds_no_classifier():
+    """Issue 2410: with no readable PIPER.md the classifier's prompt is the frozen
+    constant, not the loader's built-in fallback text."""
     loader = _loader()
-    assert _sha(loader._get_default_system_prompt()) == MAIN_CLASSIFIER_SHA256["the fallback"]
-    assert (
-        _sha(loader._get_default_system_prompt(for_reply=False))
-        == (MAIN_CLASSIFIER_SHA256["the fallback"])
-    )
+    assert loader._get_default_system_prompt() == CLASSIFIER_SYSTEM_PROMPT
+    assert loader._get_default_system_prompt(for_reply=False) == CLASSIFIER_SYSTEM_PROMPT
+    assert _sha(CLASSIFIER_SYSTEM_PROMPT) == MAIN_CLASSIFIER_SHA256["B: the neutral default"]
+    assert "MCP implementation" not in CLASSIFIER_SYSTEM_PROMPT  # the fallback's own words
+    assert "MCP implementation" in loader._get_default_system_prompt(for_reply=True)
 
 
 def test_the_classifier_asks_for_the_classifier_lines():
@@ -162,20 +168,14 @@ def test_the_reply_base_b_and_fallback_end_in_cxos_block():
 def test_each_block_has_one_copy_in_the_loader_source():
     source = (REPO / "services" / "configuration" / "piper_config_loader.py").read_text()
     assert source.count('"## BEHAVIOR GUIDELINES"') == 1
-    for lines in (
-        REPLY_BEHAVIOR_GUIDELINES_LINES,
-        CLASSIFIER_BEHAVIOR_GUIDELINES_LINES,
-        CLASSIFIER_FALLBACK_BEHAVIOR_GUIDELINES_LINES,
-    ):
-        # A line shared by two blocks appears once per block that holds it.
+    for lines in (REPLY_BEHAVIOR_GUIDELINES_LINES, CLASSIFIER_BEHAVIOR_GUIDELINES_LINES):
+        # A line shared by two blocks appears once per block that holds it. (The frozen
+        # classifier prompt of issue 2410 is a third place, written as text with a
+        # trailing newline inside the quotes, so it does not match this form.)
         for line in lines:
             holders = sum(
                 line in block
-                for block in (
-                    REPLY_BEHAVIOR_GUIDELINES_LINES,
-                    CLASSIFIER_BEHAVIOR_GUIDELINES_LINES,
-                    CLASSIFIER_FALLBACK_BEHAVIOR_GUIDELINES_LINES,
-                )
+                for block in (REPLY_BEHAVIOR_GUIDELINES_LINES, CLASSIFIER_BEHAVIOR_GUIDELINES_LINES)
             )
             assert source.count(f'"{line}"') == holders, line
 
