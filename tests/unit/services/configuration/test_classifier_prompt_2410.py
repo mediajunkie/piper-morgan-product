@@ -34,6 +34,7 @@ from services.configuration.personalization_service import (
 )
 from services.configuration.piper_config_loader import (
     CLASSIFIER_SYSTEM_PROMPT,
+    MINIMAL_SYSTEM_PROMPT,
     REPLY_BEHAVIOR_GUIDELINES_LINES,
     PiperConfigLoader,
     piper_config_loader,
@@ -170,6 +171,32 @@ def test_with_no_usable_piper_md_the_classifier_gets_the_constant(tmp_path, monk
     assert loader.get_system_prompt(for_reply=False) == CLASSIFIER_SYSTEM_PROMPT
     reply = loader.get_system_prompt(for_reply=True)
     assert reply != CLASSIFIER_SYSTEM_PROMPT and reply.startswith("You are Piper Morgan")
+    # CXO 2026-12-01 (mail 01M8SRMNMC): no stand-in invents a person's context.
+    for invented in ("OneJob", "MCP implementation", "Content Creation", "Daily standup at 6 AM"):
+        assert invented not in reply, invented
+    if case == "format fails":
+        # Nothing can be formatted at all: the one sentence, and it does not raise.
+        assert reply == MINIMAL_SYSTEM_PROMPT
+    else:
+        assert reply == _neutral_reply()
+
+
+def test_the_stand_in_config_is_the_neutral_default_and_a_copy():
+    """One source (CXO): the dict used with no usable PIPER.md is the neutral default.
+    ``UserContextService`` reads it too; it finds no projects or priorities in it,
+    where the old dict named three projects that were nobody's."""
+    loader = PiperConfigLoader()
+    config = loader._get_default_config()
+    assert config == NEUTRAL_DEFAULT_CONTEXT and config is not NEUTRAL_DEFAULT_CONTEXT
+    config["User Context"] = "changed by a caller"
+    assert loader._get_default_config() == NEUTRAL_DEFAULT_CONTEXT
+
+    from services.user_context_service import UserContextService
+
+    service = UserContextService()
+    assert service._extract_projects(dict(NEUTRAL_DEFAULT_CONTEXT)) == []
+    assert service._extract_priorities(dict(NEUTRAL_DEFAULT_CONTEXT)) == []
+    assert service._extract_organization(dict(NEUTRAL_DEFAULT_CONTEXT)) is None
 
 
 # ── the reply on a failed read is the neutral default, not xian's file ──────────
@@ -203,3 +230,33 @@ async def test_a_good_read_builds_the_reply_as_before():
         dict(EDITED.context), REPLY_BEHAVIOR_GUIDELINES_LINES
     )
     assert "this person's own words" in edited
+
+
+def test_the_neutral_default_lives_in_a_leaf_module_both_import():
+    """Arch's placement (mail 01M8SRXDX6): one object, imported by the loader and the
+    personalization service from a module that imports nothing of ours, so the config
+    loader never pulls in the database layer to get it."""
+    import ast
+    from pathlib import Path
+
+    from services.configuration import neutral_context
+    from services.configuration import personalization_service as service_module
+
+    assert service_module.NEUTRAL_DEFAULT_CONTEXT is neutral_context.NEUTRAL_DEFAULT_CONTEXT
+    root = Path(__file__).resolve().parents[4] / "services" / "configuration"
+
+    def imported(name):
+        tree = ast.parse((root / name).read_text(encoding="utf-8"))
+        found = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                found.add(node.module)
+            elif isinstance(node, ast.Import):
+                found.update(alias.name for alias in node.names)
+        return found
+
+    assert imported("neutral_context.py") == {"typing"}
+    loader_imports = imported("piper_config_loader.py")
+    assert "services.configuration.neutral_context" in loader_imports
+    for layer in ("personalization_service", "personalization_repository", "database"):
+        assert not any(layer in module for module in loader_imports), layer

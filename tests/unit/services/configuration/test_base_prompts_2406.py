@@ -100,8 +100,12 @@ def test_the_fallback_feeds_no_classifier():
     assert loader._get_default_system_prompt() == CLASSIFIER_SYSTEM_PROMPT
     assert loader._get_default_system_prompt(for_reply=False) == CLASSIFIER_SYSTEM_PROMPT
     assert _sha(CLASSIFIER_SYSTEM_PROMPT) == MAIN_CLASSIFIER_SHA256["B: the neutral default"]
-    assert "MCP implementation" not in CLASSIFIER_SYSTEM_PROMPT  # the fallback's own words
-    assert "MCP implementation" in loader._get_default_system_prompt(for_reply=True)
+    # The reply's stand-in is the neutral default with the reply's lines (CXO
+    # 2026-12-01); the invented "MCP implementation" focus is gone from both.
+    assert "MCP implementation" not in CLASSIFIER_SYSTEM_PROMPT
+    assert loader._get_default_system_prompt(for_reply=True) == _base_b(
+        REPLY_BEHAVIOR_GUIDELINES_LINES
+    )
 
 
 def test_the_classifier_asks_for_the_classifier_lines():
@@ -162,7 +166,7 @@ def test_the_reply_lines_are_cxos_four():
 def test_the_reply_base_b_and_fallback_end_in_cxos_block():
     block = "\n".join([BEHAVIOR_GUIDELINES_HEADING, *REPLY_BEHAVIOR_GUIDELINES_LINES])
     assert _base_b(REPLY_BEHAVIOR_GUIDELINES_LINES).rstrip("\n").endswith(block)
-    assert _loader()._get_default_system_prompt(for_reply=True).endswith(block)
+    assert _loader()._get_default_system_prompt(for_reply=True).rstrip("\n").endswith(block)
 
 
 def test_each_block_has_one_copy_in_the_loader_source():
