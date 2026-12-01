@@ -2251,7 +2251,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2465	OPEN	Production		erase_user deletes index chunks another owner still reads (shared base id)			
 2466	OPEN	Production		GitHub settings, non-App install: a stale classic grant says Reconnect, which refuses; point it to the token form			
 2467	OPEN	Production		Project status with no repo leads with a GitHub refusal and offers a connect that wouldn't help	UX		
-2469	OPEN	Production		'set the title of 7 to Fix login' reaches an unwired action (update_issue_title), not update_issue: "I didn't recognize that"			
+2469	CLOSED	Production		'set the title of 7 to Fix login' reaches an unwired action (update_issue_title), not update_issue: "I didn't recognize that"			COMPLETED
 2468	OPEN	Production		MCP connector: connect-required line follows the MCP app's own App mode (always off) after 2261			
 2470	CLOSED	Production		Chat offers to add repositories ('I can link them up') but add_github_repo is unwired; the decline is generic	UX		COMPLETED
 2471	OPEN	Production		Deploy workflow: no job has a time limit, so a hung deploy can roll out hours later (MCP deploy hung 30 minutes on 11-27)			
