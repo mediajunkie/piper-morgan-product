@@ -311,3 +311,13 @@ Day closed. Beta is still edda6e2ba5 (promotion 12). Open on wake, each with its
 - the document discussion: Tue 12-01.
 
 2452's pm034 deletion is ruled and validated (9a0820a302); nothing is owed on it. The 2476 label row reopens only on a served report (PPM's trigger; 2482 is filed).
+
+## 11-30 (STOP 21:27)
+Day closed. Beta is still edda6e2ba5 (promotion 12). Open on wake, each with its blocker:
+- the promotion carrying 2474 (cfc52fa231), the 2476 seam fix, arm D and the 11-30 test landings: Exec's sitting-done word and xian's w2474owner migration word, then my validation (served sha, ancestry, diff);
+- the served 2476 reads (milestone decline, no "once it exists" offers, label decline) and the 2478 Haiku sprint-board row: Web's reads after the promotion, judged by CXO;
+- the 2476 header-wording run: its own run after the promotion read, with CXO's words;
+- 2481 with 2410: the seeded-row question;
+- the document discussion: Tue 12-01.
+
+Closed today with nothing owed: 2257, 2485, the pass-only ratchet (MAX 0), the full-suite backlog at zero (new entries cite an issue).
