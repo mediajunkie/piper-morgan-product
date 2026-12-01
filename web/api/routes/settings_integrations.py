@@ -292,6 +292,11 @@ class GitHubPreferencesRequest(BaseModel):
 
     selected_repositories: List[str]  # full_name format
     default_repository: str
+    # Issue 2493 (Arch 2026-12-01; 2205's "a default the user set or confirmed"): true
+    # only when the person changed the default select during this visit. It makes the
+    # sent default the person's own even when its value did not change, which is how a
+    # repository Piper picked becomes their default for changes on this page.
+    default_confirmed: bool = False
 
 
 class GitHubPreferencesResponse(BaseModel):
@@ -2872,14 +2877,22 @@ async def get_github_preferences(current_user: JWTClaims = Depends(get_current_u
         )
 
 
-def _saved_default_source(stored: dict, incoming: Optional[str]) -> Optional[str]:
+def _saved_default_source(
+    stored: dict, incoming: Optional[str], confirmed: bool = False
+) -> Optional[str]:
     """#2205 (Arch 14:39; CXO 15:25): who designated the default a Settings save stores.
     A new or changed value is the user's choice (``user``). An UNCHANGED value keeps its
     stored source: saving the page to change something else does not confirm a repo Piper
     guessed (``auto``), and a legacy default with no source stays without one (not user
-    for writes). No default saved, no source."""
+    for writes). No default saved, no source.
+
+    Issue 2493 (Arch 2026-12-01): ``confirmed`` is the page saying the person picked
+    this default in the select during the visit. Then it is theirs (``user``) whether
+    or not the value changed."""
     if not incoming:
         return None
+    if confirmed:
+        return SOURCE_USER
     if incoming == stored.get(DEFAULT_REPO_KEY):
         return stored.get(DEFAULT_REPO_SOURCE_KEY)
     return SOURCE_USER
@@ -2910,7 +2923,9 @@ async def save_github_preferences(
             "selected_repositories": preferences.selected_repositories,
             "default_repository": preferences.default_repository,
             DEFAULT_REPO_SOURCE_KEY: _saved_default_source(
-                stored_github_prefs, preferences.default_repository
+                stored_github_prefs,
+                preferences.default_repository,
+                confirmed=preferences.default_confirmed,
             ),
         }
         await _save_github_prefs_db(str(current_user.sub), user_prefs)

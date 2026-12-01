@@ -350,7 +350,7 @@ class TestTheWriteAskOffersNoDefaultToBind:
 # ── CXO 15:25 (1): a Settings re-save of an UNCHANGED auto default stays auto ──────────
 
 
-async def _save_settings(store, monkeypatch, default, selected=None):
+async def _save_settings(store, monkeypatch, default, selected=None, confirmed=None):
     from types import SimpleNamespace
 
     from web.api.routes.settings_integrations import (
@@ -364,12 +364,10 @@ async def _save_settings(store, monkeypatch, default, selected=None):
             yield s
 
     monkeypatch.setattr(AsyncSessionFactory, "session_scope_fresh", staticmethod(_fresh))
-    await save_github_preferences(
-        GitHubPreferencesRequest(
-            selected_repositories=selected or [AUTO, CHOSEN], default_repository=default
-        ),
-        SimpleNamespace(sub=_ALPHA),
-    )
+    body = {"selected_repositories": selected or [AUTO, CHOSEN], "default_repository": default}
+    if confirmed is not None:
+        body["default_confirmed"] = confirmed
+    await save_github_preferences(GitHubPreferencesRequest(**body), SimpleNamespace(sub=_ALPHA))
 
 
 async def _create_turn(service, create):
@@ -421,6 +419,38 @@ class TestSettingsResave:
         await _set(store, CHOSEN, source="user")
         await _save_settings(store, monkeypatch, CHOSEN)
         assert (await _read(store))["default_repository_source"] == "user"
+
+    # Issue 2493 (Arch 2026-12-01): the page says when the person picked the default
+    # in the select. Then it is theirs even though the value did not change.
+
+    @pytest.mark.parametrize("stored_source", ["auto", None])
+    async def test_a_confirmed_unchanged_default_becomes_the_users_and_a_create_goes_there(
+        self, store, service, monkeypatch, stored_source
+    ):
+        await _set(store, AUTO, source=stored_source)
+        await _save_settings(store, monkeypatch, AUTO, confirmed=True)
+        cfg = await _read(store)
+        assert (cfg["default_repository"], cfg["default_repository_source"]) == (AUTO, "user")
+        assert await rr.get_user_write_target(_ALPHA) == AUTO
+        create = AsyncMock(return_value=_landed(AUTO))
+        out = await _create_turn(service, create)
+        assert out.message == f'Created issue #4, "{TITLE}", in {AUTO}.'
+
+    async def test_an_unconfirmed_save_keeps_auto_whether_the_flag_is_false_or_absent(
+        self, store, monkeypatch
+    ):
+        for confirmed in (False, None):
+            await _set(store, AUTO, source="auto")
+            await _save_settings(store, monkeypatch, AUTO, selected=[AUTO], confirmed=confirmed)
+            cfg = await _read(store)
+            assert (cfg["default_repository"], cfg["default_repository_source"]) == (AUTO, "auto")
+            assert await rr.get_user_write_target(_ALPHA) is None
+
+    async def test_confirmed_with_no_default_stores_no_source(self):
+        from web.api.routes.settings_integrations import _saved_default_source
+
+        assert _saved_default_source({}, "", confirmed=True) is None
+        assert _saved_default_source({}, None, confirmed=True) is None
 
 
 # ── CXO 15:25 (3): close/reopen ask the repository FIRST, then the confirm names it ─────

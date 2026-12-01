@@ -516,9 +516,12 @@
 
         <div class="default-repository-section">
           <label for="default-repository-select">Default repository:</label>
-          <select id="default-repository-select">
+          <select id="default-repository-select" onchange="defaultRepositoryChosen()">
             <option value="">Select a default repository...</option>
           </select>
+          {# Issue 2493 (CXO's words): what Piper reads from when the stored default is
+             one it picked, or an older one with no source. Hidden otherwise. #}
+          <p class="section-hint" id="default-repository-reading-line" hidden></p>
           {# #1945 slice 4 (CXO 2026-10-05): this one setting is read by the chat repo
              resolver, the preference manager and the standup skill, not just issue
              commands — "for Issues" undersold it. #}
@@ -1146,11 +1149,14 @@
       // Issue 2493 (CXO's words, 2026-12-01).
       const DEFAULT_REPOSITORY_PLACEHOLDER = 'Select a default repository...';
       const DEFAULT_REPOSITORY_NONE_TICKED = 'Tick a repository above to choose a default';
+      const DEFAULT_REPOSITORY_CHOOSE_FOR_CHANGES = 'Choose a default for changes';
       const DEFAULT_REPOSITORY_SAVED_MARK = 'your saved default';
       const DEFAULT_REPOSITORY_UNTICKED_MARK = 'not ticked above';
-      // WORDS OWED BY CXO (mail 01M8SXHGBY): the mark on a default Piper picked. This is
-      // Arch's meaning, not her words; the push is held for them.
-      const DEFAULT_REPOSITORY_AUTO_MARK = 'picked automatically; used for changes only once you choose it';
+      const DEFAULT_REPOSITORY_READING_PREFIX = 'Piper is reading from ';
+      const DEFAULT_REPOSITORY_READING_TICKED =
+        ' (picked by Piper; used for reading only). Choose a default for changes.';
+      const DEFAULT_REPOSITORY_READING_UNTICKED =
+        ' (picked by Piper; used for reading only; not ticked above). Tick it, then choose a default for changes.';
 
       // The stored default and who designated it, once the preferences have been read:
       // {repository, source}. source is 'user', 'auto' or null (Arch 2026-12-01: the
@@ -1158,26 +1164,31 @@
       // change without asking, 2205).
       let savedDefaultRepository = null;
 
-      // What the select says for one repository. A plain name for a ticked repository
-      // that is not the stored default, or is the person's own choice; otherwise the
-      // marks, joined.
-      function defaultRepositoryLabel(fullName, ticked) {
-        const marks = [];
-        const saved = savedDefaultRepository;
-        if (saved && saved.repository === fullName) {
-          if (saved.source !== 'user') marks.push(DEFAULT_REPOSITORY_AUTO_MARK);
-          else if (!ticked) marks.push(DEFAULT_REPOSITORY_SAVED_MARK);
-        }
-        if (!ticked) marks.push(DEFAULT_REPOSITORY_UNTICKED_MARK);
-        return marks.length ? fullName + ' (' + marks.join('; ') + ')' : fullName;
+      // True only after the person changed the select during this visit: a real
+      // change event. A rebuild and the page load never set it (Arch 2026-12-01). Save
+      // sends it as default_confirmed, which is what makes a repository Piper picked
+      // the person's own default for changes.
+      let defaultRepositoryChosenThisVisit = false;
+
+      function defaultRepositoryChosen() {
+        defaultRepositoryChosenThisVisit = true;
       }
 
-      // Lists the stored default (marked, even when its box is not ticked: issue 2493
-      // gap B, the page used to say "none" while Piper used it) and selects it when
-      // the person has made no choice of their own.
-      function applySavedDefault(selectEl, selectedFullNames) {
+      function storedDefaultIsThePersons() {
         const saved = savedDefaultRepository;
-        if (!saved || !saved.repository) return;
+        return Boolean(saved && saved.repository && saved.source === 'user');
+      }
+
+      function storedDefaultIsPipersPick() {
+        const saved = savedDefaultRepository;
+        return Boolean(saved && saved.repository && saved.source !== 'user');
+      }
+
+      // The person's own default: listed (marked when its box is not ticked) and
+      // selected when they have made no choice of their own this visit.
+      function applyThePersonsDefault(selectEl, selectedFullNames) {
+        if (!storedDefaultIsThePersons()) return;
+        const saved = savedDefaultRepository;
         const ticked = selectedFullNames.includes(saved.repository);
         let option = Array.from(selectEl.options || []).find(o => o.value === saved.repository);
         if (!option) {
@@ -1185,8 +1196,40 @@
           option.value = saved.repository;
           selectEl.appendChild(option);
         }
-        option.textContent = defaultRepositoryLabel(saved.repository, ticked);
+        option.textContent = ticked
+          ? saved.repository
+          : saved.repository + ' (' + DEFAULT_REPOSITORY_SAVED_MARK + '; ' + DEFAULT_REPOSITORY_UNTICKED_MARK + ')';
         if (!selectEl.value) selectEl.value = saved.repository;
+      }
+
+      // A default Piper picked is never pre-selected (a leftover selection must not
+      // become a choice). The line beside the select says what Piper reads from, so
+      // the page never says "none" while something is stored.
+      function renderReadingLine(selectedFullNames) {
+        const lineEl = document.getElementById('default-repository-reading-line');
+        if (!lineEl) return;
+        lineEl.textContent = '';
+        if (!storedDefaultIsPipersPick()) {
+          lineEl.hidden = true;
+          return;
+        }
+        const saved = savedDefaultRepository;
+        const name = document.createElement('code');
+        name.textContent = saved.repository;
+        lineEl.appendChild(document.createTextNode(DEFAULT_REPOSITORY_READING_PREFIX));
+        lineEl.appendChild(name);
+        lineEl.appendChild(document.createTextNode(
+          selectedFullNames.includes(saved.repository)
+            ? DEFAULT_REPOSITORY_READING_TICKED
+            : DEFAULT_REPOSITORY_READING_UNTICKED
+        ));
+        lineEl.hidden = false;
+      }
+
+      function defaultRepositoryPlaceholder(selectedCount) {
+        if (selectedCount === 0) return DEFAULT_REPOSITORY_NONE_TICKED;
+        if (storedDefaultIsPipersPick()) return DEFAULT_REPOSITORY_CHOOSE_FOR_CHANGES;
+        return DEFAULT_REPOSITORY_PLACEHOLDER;
       }
 
       function updateDefaultDropdown(repositories = null) {
@@ -1202,14 +1245,10 @@
         // Preserve current selection if still valid
         const currentDefault = selectEl.value;
 
-        // Build options. Issue 2493 (CXO 2026-12-01): with no box ticked the select
-        // used to look broken, a placeholder and nothing to choose; it now says what
-        // to do.
+        // Build options. Issue 2493 (CXO 2026-12-01): the placeholder says what to do.
         const placeholder = document.createElement('option');
         placeholder.value = '';
-        placeholder.textContent = selectedRepos.length === 0
-          ? DEFAULT_REPOSITORY_NONE_TICKED
-          : DEFAULT_REPOSITORY_PLACEHOLDER;
+        placeholder.textContent = defaultRepositoryPlaceholder(selectedRepos.length);
         selectEl.innerHTML = '';
         selectEl.appendChild(placeholder);
         selectedRepos.forEach(repo => {
@@ -1223,7 +1262,8 @@
         });
 
         if (savedDefaultRepository !== null) {
-          applySavedDefault(selectEl, selectedFullNames);
+          applyThePersonsDefault(selectEl, selectedFullNames);
+          renderReadingLine(selectedFullNames);
           return;
         }
         // First build: read the stored default once, then apply it.
@@ -1233,7 +1273,15 @@
             repository: prefs.default_repository || null,
             source: prefs.default_repository_source || null,
           };
-          applySavedDefault(selectEl, getSelectedRepositoryFullNames());
+          const ticked = getSelectedRepositoryFullNames();
+          const first = selectEl.options && selectEl.options[0];
+          if (first && first.value === '') {
+            first.textContent = defaultRepositoryPlaceholder(
+              repos.filter(repo => ticked.includes(repo.full_name)).length
+            );
+          }
+          applyThePersonsDefault(selectEl, ticked);
+          renderReadingLine(ticked);
         });
       }
 
@@ -1271,7 +1319,13 @@
         if (prefsLoadFailed) return; // #2154: no POST after a failed preferences read
         if (appNotInstalled) return; // #2342: no POST over the kept choices from an empty list
         const selectedRepositories = getSelectedRepositoryFullNames();
-        const defaultRepository = document.getElementById('default-repository-select').value;
+        // Issue 2493: with nothing chosen and a default Piper picked on file, that
+        // default is sent unchanged (and unconfirmed), so saving the boxes does not
+        // need a choice and does not make Piper's pick the person's.
+        const chosen = document.getElementById('default-repository-select').value;
+        const defaultRepository =
+          chosen || (storedDefaultIsPipersPick() ? savedDefaultRepository.repository : '');
+        const defaultConfirmed = Boolean(chosen) && defaultRepositoryChosenThisVisit;
 
         if (selectedRepositories.length === 0) {
           Toast.show('warning', 'No Selection', 'Please select at least one repository');
@@ -1292,6 +1346,7 @@
             body: JSON.stringify({
               selected_repositories: selectedRepositories,
               default_repository: defaultRepository,
+              default_confirmed: defaultConfirmed,
             }),
           });
 
@@ -1301,6 +1356,12 @@
           }
 
           Toast.show('success', 'Saved', 'Repository preferences saved');
+          // Issue 2493: a default chosen in the select is now the person's own, so the
+          // page stops saying Piper picked it.
+          if (chosen) {
+            savedDefaultRepository = { repository: chosen, source: 'user' };
+            updateDefaultDropdown();
+          }
         } catch (error) {
           console.error('Failed to save preferences:', error);
           Toast.show('error', 'Save Failed', error.message);
