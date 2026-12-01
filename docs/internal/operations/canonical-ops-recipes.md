@@ -879,6 +879,65 @@ in November were lapses against them.
 Memories behind it: `feedback_served_check_requesters_exact_words_untrimmed_replies`,
 `feedback_confirm_path_is_live_before_asking_for_served_check`, `feedback_prompt_measurements_name_the_account_base`.
 
+## 16. Forced-state render on a scratch server (Lead with CXO, 2026-12-01, skill review issue 2486)
+
+For a page state CXO has to judge that beta can't be put into: an outage screen, a rate-limit or
+at-capacity screen, a form's error lines, a settings card on an install without the GitHub App. The
+state is forced on a local server by its real cause (a stopped dependency, a low limit, a missing
+setting), and the page is read in a browser. It is a local render: not beta, and not a served check.
+
+**Three renders this is drawn from.**
+- **The 2431 kinds (11-24):** outage, 429 and at-capacity, with no stubs. Redis closed for the
+  outage, the rate limit set to 25, the session cap set to 0, two made-up accounts on scratch database
+  `t2431_render`. Each showed its page on a page load, and the sentence in the Integrations toast and
+  the chat bubble on a background request.
+- **The reset page (11-24):** each error line shown in the page's error box by submitting the form
+  with a value that earns it.
+- **2261's App-off card (11-27):** a server with no GitHub App values and no classic values, scratch
+  database `piper_fault_run`, a made-up account. The settings page showed no Connect button, the card
+  line and the token form; the connect route answered 503.
+
+**Steps.**
+1. Start from the tree that has the change (a side tree for an unlanded branch). One heavy job at a
+   time on Amber: not while a full suite runs.
+2. Scratch database, never the shared one: reuse `prepare_scratch_db()` and `Server` from
+   `scripts/served_fault_run.py` (recipe 9) in a small driver kept in the scratchpad, or the run
+   folder shape of `scripts/guide_keyed_steps_run.py` when the server would write under `data/`.
+   `PIPER_CREDENTIAL_STORE=db`, `--no-browser`, the inherited Anthropic variables stripped, and
+   `PYTHON_DOTENV_DISABLED=1` so no `.env` is read.
+3. Force the state by its cause, in the server's environment or its dependencies: leave a setting
+   out, set a limit low, close a dependency. No fault switch in served code and no edited template.
+   If a state needs a stub or a scripted browser answer, say so wherever the render is quoted
+   ("provider legs scripted in the browser"). A scripted answer is not a model reply: CXO does
+   not judge any wording that came from one as Piper's voice.
+4. Accounts are made up, created through the app's own sign-up route. Sign-in needs Redis: for a
+   Redis-down state, sign in on a normal start, then restart the same scratch server with Redis
+   closed, keeping its secrets in a mode-0600 scratch file that is deleted after.
+5. Open the page through the browser tool in an isolated context. Take the screenshot and copy the
+   visible sentences whole. Read a page load and a background request separately: they can show
+   different things for the same failure. Note the viewport width, and take one narrow-width capture
+   when the state shows a button row or a toast: wrapped buttons and truncated lines are copy
+   defects too.
+6. Clean up and say so: server stopped, scratch database dropped, secrets and flag files deleted,
+   browser pages closed, `scripts/browser_keychain_check.py` OK. Name anything left in a shared
+   service (on 11-24: rate keys in the shared local Redis with a 60-second expiry, and the shared
+   session gauge not cleared).
+
+**What goes to CXO with the render.**
+- The commit and tree, the cause used to force each state, and the accounts (made up).
+- **What the person did to reach each state:** signed in or out, which page they came from, what
+  they typed or pressed. A sentence can only be judged with the situation it appears in.
+- Each state as a screenshot plus its sentences quoted whole, page load and background request
+  named separately, with the viewport width.
+- **What was not rendered, and why.** On 11-24 the session-check page was unreachable without Redis
+  failing first, and at-capacity on an already loaded page was not rendered; both were said.
+- Which sentences are the page's own client-side text and which are the route's. On the reset page
+  the mismatch line shown was the page's, not the route's, and that changed what CXO judged.
+- The layer, in these words: "local render on a scratch server". CXO judges the words and the state
+  from it. It does not tick a served row; a served row still needs Web's read on beta after the
+  promotion, or a named reason the state can't be reached there. A local render can be cited for
+  the words and the layout, never for "it works on beta".
+
 ## Promotion checklist: read staging's sha from staging, not from the deploy-run list (Lead, 2026-10-16)
 
 **Why:** the 10:51 dispatch under the standing grant was refused by the promote gate. The gate reads the sha staging's
