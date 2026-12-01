@@ -395,21 +395,75 @@ class TestRendererWords:
         assert "write_unconfirmed" not in out.intent_data
 
     def test_refused_update_is_the_same_shape_without_a_retry(self, service):
+        e = _rejected(verb="update", issue_number=7, status=403, message="Forbidden")
+        out = service._unverified_write_result(e, _intent(action="update_issue"), "wf")
+        assert out.message == "GitHub wouldn't update #7 in mediajunkie/7cups-testbot: Forbidden."
+        assert "check" not in out.message.lower()
+        assert "try" not in out.message.lower()
+        assert out.intent_data["github_status"] == 403
+        assert out.intent_data["repository"] == FULL
+
+    # --- issue 2487 (CXO 2026-12-01): what "not accessible by integration" usually means
+
+    @pytest.mark.parametrize("verb", ["update", "close", "reopen", "comment on"])
+    def test_not_accessible_gets_the_second_sentence_after_githubs_words(self, service, verb):
+        from services.intent.intent_service import GITHUB_NOT_ACCESSIBLE_SENTENCE
+
         e = _rejected(
-            verb="update",
+            verb=verb,
             issue_number=7,
             status=403,
             message="Resource not accessible by integration",
         )
         out = service._unverified_write_result(e, _intent(action="update_issue"), "wf")
         assert out.message == (
-            "GitHub wouldn't update #7 in mediajunkie/7cups-testbot: "
-            "Resource not accessible by integration."
+            f"GitHub wouldn't {verb} #7 in mediajunkie/7cups-testbot: "
+            "Resource not accessible by integration. "
+            "That usually means the Piper Morgan app, or your own account, doesn't have "
+            "permission to make changes in that repository. You can check both in GitHub."
         )
-        assert "check" not in out.message.lower()
-        assert "try" not in out.message.lower()
-        assert out.intent_data["github_status"] == 403
-        assert out.intent_data["repository"] == FULL
+        assert out.message.endswith(GITHUB_NOT_ACCESSIBLE_SENTENCE)
+        # GitHub's message is still carried whole for the keys.
+        assert out.intent_data["github_message"] == "Resource not accessible by integration"
+
+    def test_not_accessible_on_a_create_keeps_the_invite_last(self, service):
+        e = _rejected(status=403, message="Resource not accessible by integration")
+        out = service._unverified_write_result(e, _intent(), "wf", repository=FULL)
+        assert out.message == (
+            "GitHub wouldn't create it in mediajunkie/7cups-testbot: "
+            "Resource not accessible by integration. "
+            "That usually means the Piper Morgan app, or your own account, doesn't have "
+            "permission to make changes in that repository. You can check both in GitHub. "
+            "Tell me another repository and I'll try there."
+        )
+
+    def test_the_message_is_matched_whatever_its_case_or_final_period(self, service):
+        e = _rejected(
+            verb="update",
+            issue_number=7,
+            status=403,
+            message="resource not accessible by integration.",
+        )
+        out = service._unverified_write_result(e, _intent(action="update_issue"), "wf")
+        assert "That usually means" in out.message
+        assert out.message.count("integration.") == 1
+
+    @pytest.mark.parametrize(
+        "message",
+        [
+            "API rate limit exceeded for installation ID 1.",
+            "You have exceeded a secondary rate limit. Please wait a few minutes.",
+            "Sorry. Your account was suspended.",
+            "Must have admin rights to Repository.",
+            "Resource not accessible by personal access token",
+        ],
+    )
+    def test_another_403_gets_no_second_sentence(self, service, message):
+        """The sentence hangs on GitHub's message, not on the number 403."""
+        e = _rejected(verb="update", issue_number=7, status=403, message=message)
+        out = service._unverified_write_result(e, _intent(action="update_issue"), "wf")
+        assert "usually means" not in out.message
+        assert out.message.startswith("GitHub wouldn't update #7 in mediajunkie/7cups-testbot: ")
 
     def test_a_message_with_its_own_period_is_not_doubled(self, service):
         e = _rejected(verb="close", issue_number=7, status=403, message="Must have admin rights.")
