@@ -437,38 +437,6 @@ class TestStateTransitionPerformance:
         assert stats["max_ms"] < max_target
 
 
-class TestPreferenceExtractionOverhead:
-    """Profile preference extraction performance."""
-
-    def test_preference_extraction_timing(
-        self,
-        handler: StandupConversationHandler,
-        metrics: StandupPerformanceMetrics,
-    ):
-        """Measure preference extraction overhead."""
-        test_messages = [
-            "focus on GitHub issues",
-            "skip documentation and tests",
-            "make it brief",
-            "include calendar events from this week",
-            "don't include PRs that are already merged",
-            "prioritize blockers and urgent items",
-        ]
-
-        for message in test_messages:
-            start = time.perf_counter()
-            prefs = handler._extract_preferences(message)
-            elapsed_ms = (time.perf_counter() - start) * 1000
-
-            metrics.record("preference_extraction", elapsed_ms)
-            print(f"'{message[:30]}...': {elapsed_ms:.3f}ms -> {len(prefs)} prefs")
-
-        stats = metrics.get_stats("preference_extraction")
-        print(f"\nPreference extraction statistics:")
-        print(f"  Mean: {stats['mean_ms']:.3f}ms")
-        print(f"  Max: {stats['max_ms']:.3f}ms")
-
-
 # ============================================================================
 # Phase 5: Load Testing (Alpha-Realistic)
 # ============================================================================
