@@ -6,7 +6,11 @@ Arch's rule (issue 2459, "Arch, the lever for 2459"):
    session's last-shown issue: owner- and session-scoped, ``(repository, number)``,
    taken from the read's data, never parsed from reply text. The reads in scope are
    the status gather's GitHub open-issue set (``ContextAssembler.gather_context`` on a
-   STATUS/PRIORITY turn) and the issue listing (``_handle_list_issues_query``). A read
+   STATUS/PRIORITY turn), the issue listing (``_handle_list_issues_query``) and, since
+   2026-12-01 (Arch, mail 01M8SDADMW), the single-issue read
+   (``_handle_review_issue_query``): "show me issue 1" is the plainest case of the
+   rule's own test, and without it the router's RECENT ISSUE line said nothing after
+   a single-issue view. A read
    that shows zero issues or several, or one whose repository the data does not carry,
    records the not-single marker, so an earlier single is never reused after it.
    The slot lives on the conversation context (the todo pattern,
