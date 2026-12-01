@@ -17,6 +17,7 @@
 6. Queued for the next promotion, besides 2474: 2257 (7cc4aa7587), 2452 backlog zero (3892403b77, aec1506f1a), 2485 (209406010c, c7e72aa423), all without migrations. Ship #072 arc: the full-suite backlog is at zero, so any failing test turns main red.
 
 ## Coming dates
+- Alpha callbacks (2282 row): come off after a week with no use, about 12-04 (PPM's estimate; read "no use" before asking xian). Each app keeps exactly one callback, wildcard unticked.
 - `~/.claude-pm` sign-in ends 12-08 07:38 PT (Pard 12-01). xian renews with logout plus login; Pard checks the PM seats after. Put it on the rollup by 12-06.
 
 ## UPDATE_ISSUE live token (2469): SET 11-29
