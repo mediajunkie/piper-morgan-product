@@ -66,6 +66,26 @@ The review never ran in September, and that silently skipped October (CIO's fix 
 | **Exec vantage:** filing mail (move to `read/`, reset, regenerate, send, verify) and a push loop that stops on a rebase conflict | Exec, many times a day; on 10-23 a push loop read "0 unpushed" in the middle of a conflict | **FOLD** into a script (`scripts/mail-file.sh`, `scripts/push-main.sh`) | It's mechanical and error-prone by hand. A script, not a skill. **Disposed 11-06: done/superseded** (CIO's change): `scripts/push-main.sh` is the push loop (since 08-15, canonical 10-14), and mail v4's `ack` replaces filing for every seat from 11-09. |
 | **Exec vantage:** xian's push cards run as one block, with the commit line only after a matching stat | 10-23, a push from a stale clone | **FOLD** into the rollup's card rules (artifact-design or the rollup skill) | One rule. **Disposed 11-06: FOLD into the rollup's card rules (Exec, today).** |
 
+### Cycle 2026-12 candidates (gathered 2026-12-01 08:28 PT for issue 2486; awaiting xian's disposition)
+
+Window 11-06 to 12-01. Gathered by a read-only Sonnet subagent for Exec. Exec spot-checked the coverage claims against the tree. Counts are log files that mention the topic, so they overstate chatty topics.
+
+**Feeds and denominators.** Feed 1 returned 0 files for "wanted but not found" across about 440 session logs, because the memory-eval section was reshaped in November into Save / Update / Considered-and-declined. That is a doc fix, below. Feed 2: no incident docs dated 2026-11 in `docs/internal/operations/`. Feed 3: 25 omnibus logs (11-06 to 11-30), Session Learnings read, about 230 items. Feed 4: role-log greps.
+
+| Candidate | Signal | Exec's lean | Reason |
+|---|---|---|---|
+| Served-check ritual (the requester's exact words, the whole reply quoted, the layer and account base named) | About 120 files across 7 roles; omnibus learnings on 9 days | **FOLD** into `canonical-ops-recipes.md` as one recipe | It is a fixed-shape procedure carried only by three memories. The misses were lapses against those memories. A recipe page beats a fourth memory. |
+| Estimated clock times still written (in mail bodies and ack notes) | About 60 files, 8 roles; omnibus on 10 days; 11-20: six seats | **DON'T-BUILD** a skill. Extend `scripts/stamp_check.py` to memo bodies and ack notes (CIO) | It recurred after the fix, in places the check doesn't read. That calls for a tool change, not a skill. |
+| Promotion pre-check by the gate's own rule | 4 files, Lead only; omnibus 11-15, 11-23 | **FOLD** into the existing "Promotion checklist" recipe (line 846), and Lead commits the scratch `gate_ready.sh` to `scripts/` | The script was lost between sessions. One role, so thin, but the fix is small. |
+| Run the whole gate locally before pushing (ruff format, concept-link ratchet, CI shape) | Omnibus on 7 days; Lead, CIO, PPM, PA | **DON'T-BUILD** | `run-push-gates.sh` and the hooks exist. Reopen if the 11-16 gap (the pre-push hook gates the worktree, not the commit pushed) is not fixed. |
+| A check and the claim citing it in separate calls | Omnibus on 11 days; 5 roles | **DON'T-BUILD** | It is already carried by memories, `push-main.sh` and CLAUDE.md. A habit, not a procedure. |
+| Hand steps and standing blocks on xian | Omnibus on 8 days; 9 roles | **DON'T-BUILD** | It is already ADR-084, its one-time-steps page and a methodology entry. |
+| Search before filing an issue | 2 duplicate filings in 13 days (11-16, 11-29) | **FOLD** one step into `discovered-work-capture`: `gh issue list --search` before `gh issue create` | Exec checked: the skill has no dedup step (its one `gh issue list` lists your own filings). It's a one-line fix. |
+| Session-start config needs a restart ask | 3 files; the 11-26 finding contradicts it | **DON'T-BUILD**. Re-test, then correct the memory (CIO) | The evidence conflicts, so the rule itself needs checking. |
+| Doc fix: feed 1 as written no longer exists | 0 hits by construction | **FOLD**: re-point feed 1 at the memory-eval "Considered and declined" lines | Otherwise every cycle reads an empty feed. |
+
+**Flagged, not leaned (unverified):** the render-check recipe (DON'T-BUILD on 11-06, "reopen if a second role needs it"). 11-24 and 11-27 notes from Lead, CXO and Web may meet that trigger. The subagent did not search deeply enough to call it a recurrence.
+
 ## Review log
 
 ### 2026-11-06 (cycle 2026-10, #1715; the September cycle picked up late)
