@@ -271,6 +271,11 @@ class AttentionModel:
             True if saved successfully, False otherwise
 
         Issue #365: Pattern persistence implementation.
+
+        A pattern is identified by user, PatternType.INTEGRATION and its
+        name, the same key load_patterns_from_db reads. This module is the
+        only INTEGRATION writer; a second one must add a discriminator to
+        both save and load (issue 2257).
         """
         if not self._user_id:
             logger.debug("Cannot save pattern: no user_id set")
@@ -287,18 +292,25 @@ class AttentionModel:
             from services.shared_types import PatternType
 
             async with self._db_session_factory.create_session() as session:
-                # Check if pattern exists for this user
-                # Use cast for proper JSON field access in PostgreSQL
-                from sqlalchemy import String, cast
-
+                # Find this user's pattern of the same name. pattern_data is
+                # encrypted (issue 1305), so "name" cannot be queried in SQL:
+                # select on the same filter load_patterns_from_db uses and
+                # compare the name here, after decryption. "enabled" is left
+                # out so a disabled pattern is updated, not duplicated.
                 result = await session.execute(
                     select(LearnedPattern).where(
                         LearnedPattern.user_id == self._user_id,
                         LearnedPattern.pattern_type == PatternType.INTEGRATION,
-                        cast(LearnedPattern.pattern_data["name"], String) == pattern.pattern_name,
                     )
                 )
-                existing = result.scalar_one_or_none()
+                existing = next(
+                    (
+                        row
+                        for row in result.scalars().all()
+                        if (row.pattern_data or {}).get("name") == pattern.pattern_name
+                    ),
+                    None,
+                )
 
                 if existing:
                     # Update existing pattern
