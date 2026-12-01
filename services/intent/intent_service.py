@@ -22268,6 +22268,18 @@ Add any additional information here.
         except Exception:
             pass
 
+        # Issue 2476 lever 2 and issue 2489 (Arch 2026-12-01): the GitHub connection
+        # facts, from the same read the STATUS gather uses. A GUIDANCE turn that asks
+        # about GitHub ("can you set up a milestone in piper-test?") had no fact about
+        # this account's connection, so the floor offered GitHub work to an account with
+        # nothing connected. Code reads the fact; the floor only states it (ADR-080).
+        try:
+            from services.intent_service.context_assembler import ContextAssembler
+
+            context.update(await ContextAssembler().gather_github_connection(user_id))
+        except Exception as e:  # silent-ok: logged; a missing fact line never fails the turn
+            self.logger.warning("guidance_github_connection_gather_failed", error=str(e))
+
         # #2042 aside (CXO 2026-11-02 18:59; Arch 19:3x): GUIDANCE turns carry NO due-
         # reminder block. This path used to merge ContextAssembler's reminder gather
         # directly (#1566, "every floor-bound turn"), bypassing both the #2233 ride

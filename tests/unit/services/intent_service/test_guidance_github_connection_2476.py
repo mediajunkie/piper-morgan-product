@@ -1,0 +1,162 @@
+"""Issue 2476 lever 2 and issue 2489 (Arch 2026-12-01, mails 01M8SX8Y3W and 01M8SXA8KP):
+a GUIDANCE floor turn states the account's GitHub connection from a verified read.
+
+Served on beta, 2026-12-01: `can you set up a milestone for the beta launch in
+piper-test?` reached the floor as GUIDANCE with a context of the time, projects and
+priorities only. The floor had no fact about this account's GitHub connection: it
+offered to create issues in piper-test for an account with nothing connected, and
+named a repository owner the account does not have.
+
+The render and the not-connected trigger already existed
+(``_format_domain_context``, ``github_unavailable_by_context``); the STATUS gather fed
+them. The read is now one method, ``ContextAssembler.gather_github_connection``, used
+by the STATUS gather and by the GUIDANCE context.
+
+Layer: the gather with the status service replaced, the GUIDANCE context assembly, and
+the floor's own user-side render. Not a model call, not a served turn.
+"""
+
+from unittest.mock import AsyncMock, patch
+
+import pytest
+
+from services.domain.models import Intent
+from services.intent_service.context_assembler import ContextAssembler
+from services.intent_service.conversational_floor import (
+    ConversationalFloor,
+    FloorContext,
+    github_unavailable_by_context,
+)
+from services.shared_types import IntentCategory
+from tests.unit.services.intent_service.test_milestone_pick_2209 import (  # noqa: F401
+    service,
+)
+
+STATUS = "services.integrations.integration_status_service.IntegrationStatusService.get_status"
+ASK = "can you set up a milestone for the beta launch in piper-test?"
+
+CONNECTED = {"configured": True}
+NOT_CONNECTED = {"configured": False}
+CHECK_FAILED = {"configured": False, "check_failed": True}
+
+
+def _intent():
+    return Intent(
+        category=IntentCategory.GUIDANCE,
+        action="get_contextual_guidance",
+        original_message=ASK,
+        context={"original_message": ASK},
+    )
+
+
+def _render(domain_context) -> str:
+    floor = ConversationalFloor(system_prompt_base="BASE")
+    return floor._build_prompt(
+        FloorContext(
+            user_message=ASK,
+            session_id="s-2476-l2",
+            intent_category="GUIDANCE",
+            intent_action="get_contextual_guidance",
+            domain_context=domain_context,
+        )
+    )
+
+
+# ── the one read ────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.asyncio
+async def test_connected_and_not_connected_are_stated_from_the_read():
+    with patch(STATUS, new=AsyncMock(return_value=dict(CONNECTED))):
+        facts = await ContextAssembler().gather_github_connection("u-2476")
+    assert facts == {"github_connected": True, "github_needs_reconnecting": False}
+    with patch(STATUS, new=AsyncMock(return_value=dict(NOT_CONNECTED))):
+        facts = await ContextAssembler().gather_github_connection("u-2476")
+    assert facts == {"github_connected": False, "github_needs_reconnecting": False}
+
+
+@pytest.mark.asyncio
+async def test_a_grant_github_rejected_needs_reconnecting():
+    with (
+        patch(STATUS, new=AsyncMock(return_value=dict(CONNECTED))),
+        patch(
+            "services.integrations.integration_status_service.needs_reconnecting",
+            return_value=True,
+        ),
+    ):
+        facts = await ContextAssembler().gather_github_connection("u-2476")
+    assert facts == {"github_connected": True, "github_needs_reconnecting": True}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure", ["check_failed", "raises"])
+async def test_a_check_that_could_not_run_writes_no_connection_fact(failure):
+    """#2151: only a verified read writes ``github_connected``. A failed check sets the
+    registered flag instead, so the floor says it couldn't check, never "not connected"."""
+    read = (
+        AsyncMock(return_value=dict(CHECK_FAILED))
+        if failure == "check_failed"
+        else AsyncMock(side_effect=RuntimeError("status service down"))
+    )
+    with patch(STATUS, new=read):
+        facts = await ContextAssembler().gather_github_connection("u-2476")
+    assert "github_connected" not in facts
+    assert facts["integrations_source_failed"] is True
+    assert github_unavailable_by_context(facts) is False
+
+
+# ── the GUIDANCE turn carries it, and the floor states it ───────────────────────
+
+
+@pytest.mark.asyncio
+async def test_the_guidance_context_says_github_is_not_connected(service):
+    """seat-tester-1's shape: projects, GitHub not connected."""
+    with patch(STATUS, new=AsyncMock(return_value=dict(NOT_CONNECTED))):
+        ctx = await service._assemble_guidance_context(_intent(), "s-2476-a", "u-2476")
+    assert ctx["github_connected"] is False
+    assert github_unavailable_by_context(ctx) is True
+    message = _render(ctx)
+    assert "- GitHub: not connected (issue/PR data unavailable until connected)" in message
+    assert message.rstrip().endswith(f"User: {ASK}")
+
+
+@pytest.mark.asyncio
+async def test_the_guidance_context_says_github_is_connected(service):
+    """seat-github-1's shape."""
+    with patch(STATUS, new=AsyncMock(return_value=dict(CONNECTED))):
+        ctx = await service._assemble_guidance_context(_intent(), "s-2476-b", "u-2476")
+    assert ctx["github_connected"] is True and ctx["github_needs_reconnecting"] is False
+    assert github_unavailable_by_context(ctx) is False
+    assert "- GitHub: connected" in _render(ctx)
+
+
+@pytest.mark.asyncio
+async def test_a_failed_check_on_a_guidance_turn_renders_no_connection_line(service):
+    with patch(STATUS, new=AsyncMock(side_effect=RuntimeError("down"))):
+        ctx = await service._assemble_guidance_context(_intent(), "s-2476-c", "u-2476")
+    assert "github_connected" not in ctx and ctx["integrations_source_failed"] is True
+    message = _render(ctx)
+    assert "- GitHub: connected" not in message and "- GitHub: not connected" not in message
+    assert "current_time" in ctx  # the turn still has its context
+
+
+@pytest.mark.asyncio
+async def test_the_status_gather_uses_the_same_read():
+    """One reader, so the two turns cannot state different facts about one account."""
+    import inspect
+
+    src = inspect.getsource(ContextAssembler._gather_status_priority_context)
+    assert "await self.gather_github_connection(user_id)" in src
+    assert 'IntegrationStatusService().get_status(user_id, "github")' not in src
+
+
+def test_it_is_not_a_capability_turn():
+    """Arch's check: #2236 keeps ``integrations`` keys out of CAPABILITY turns. This turn
+    is not one (its action is not a capability op and it carries no ledger lines), and
+    the keys added here are not the ones that rule removes."""
+    from services.intent_service.capability_answer import is_capability_turn
+    from services.intent_service.conversational_floor import _CAPABILITY_RENDERED_KEYS
+
+    ctx = {"current_time": "2:39 PM", "github_connected": False, "github_needs_reconnecting": False}
+    assert is_capability_turn("get_contextual_guidance", ctx) is False
+    assert not ({"github_connected", "github_needs_reconnecting"} & _CAPABILITY_RENDERED_KEYS)

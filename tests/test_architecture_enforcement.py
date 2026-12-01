@@ -8832,7 +8832,8 @@ class TestStaleBindingRendererRatchet2072:
     1. Settings GitHub status: ``web/api/routes/settings_integrations.py``
        ``get_github_settings`` (``"valid": True``).
     2. Chat floor: ``services/intent_service/context_assembler.py``
-       ``_gather_status_priority_context`` (``github_connected``), rendered by
+       ``gather_github_connection`` (``github_connected``; called by the STATUS gather
+       and, since issue 2476 lever 2, the GUIDANCE context), rendered by
        ``services/intent_service/conversational_floor.py`` ``_format_domain_context``
        ("- GitHub: connected", which must read ``github_needs_reconnecting``).
     3. Setup guidance: ``services/intent_service/canonical_handlers.py``
@@ -8854,8 +8855,11 @@ class TestStaleBindingRendererRatchet2072:
             _STATUS_SIGNAL,
         ),
         (
+            # Issue 2476 lever 2 (2026-12-01): the read moved out of
+            # ``_gather_status_priority_context`` into this method, which the STATUS
+            # gather and the GUIDANCE floor turn both call. Same claim, same signal.
             "services/intent_service/context_assembler.py",
-            "_gather_status_priority_context",
+            "gather_github_connection",
             "context['github_connected']",
             _STATUS_SIGNAL,
         ),

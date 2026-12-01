@@ -83,6 +83,18 @@ mode-declaration surface (which escapes the turn without touching the flow).
 Regression: `tests/unit/services/process/test_midgather_hold_1623.py` (PM's
 two verbatim turns e2e, stale-clock, explosive LLM).
 
+**Issue 2476 lever 2 and issue 2489, a GUIDANCE floor turn states the account's GitHub
+connection (2026-12-01, Arch's rulings 01M8SX8Y3W and 01M8SXA8KP).** The GUIDANCE handler
+(`_handle_guidance_via_floor` → `_assemble_guidance_context`) gave the floor the time, projects and
+priorities only. Its context now also carries `github_connected` and `github_needs_reconnecting`
+(or `integrations_source_failed` when the check could not run), from
+`ContextAssembler.gather_github_connection`: the one read the STATUS/PRIORITY gather already used,
+moved into a method both call. The render (`_format_domain_context`'s GitHub line) and the
+not-connected trigger (`github_unavailable_by_context`, issues 2414 and 2417) are unchanged and now
+fire on GUIDANCE turns too. Code reads the fact; the floor only states it (ADR-080). Only a verified
+read writes the fact (#2151). Not a capability turn, so #2236's key exclusion does not apply. Pins:
+`tests/unit/services/intent_service/test_guidance_github_connection_2476.py`.
+
 **Issue 2410, the LLM classifier's system prompt is frozen for everyone but xian (2026-12-01,
 Arch's rulings 01M8SMQND7, 01M8SPBEEE, 01M8SPZ8Y9).** Surface 2 (`classifier.py`, through
 `personalization_service.resolve_system_prompt_standalone`, `for_reply=False`) used to take the
