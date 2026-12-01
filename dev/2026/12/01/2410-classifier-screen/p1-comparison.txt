@@ -1,0 +1,54 @@
+## candidate against its own control (base B twice): 2 of 90 differ
+  'time spent in meetings is high lately': cand status/get_project_status | control-B analysis/unregistered
+  'make clear mark them done': cand execution/complete_todo | control-B query/set_clear_preference_done
+
+## arm A: 90 rows
+main against its control differ: 4
+main against candidate differ: 17
+  'end standup': main execution/complete_todo | control execution/complete_todo | cand status/complete_todo   raw: end_standup ×1 -> end_standup ×1
+  'use the interview from now on': main conversation/unregistered | control conversation/unregistered | cand execution/unregistered   raw: clarification_needed ×1 -> set_active_document ×1
+  'Create a doc from this conversation': main synthesis/unregistered | control synthesis/unregistered | cand execution/unregistered   raw: create_document_from_conversation ×1 -> create_document ×1
+  'time spent in meetings is high lately': main analysis/unregistered | control analysis/unregistered | cand status/get_project_status (also in the candidate's own noise)   raw: analyze_meeting_load ×1 -> get_project_status ×1
+  'does my calendar overlap with hers': main temporal/meeting_time | control temporal/unregistered | cand temporal/unregistered   raw: meeting_time ×1 -> calendar_overlap_check ×1
+  'is there a conflict on my calendar': main temporal/unregistered | control temporal/unregistered | cand temporal/meeting_time   raw: check_calendar_conflicts ×1 -> meeting_time ×1
+  'find some time for a sync': main temporal/meeting_time | control temporal/meeting_time | cand temporal/unregistered   raw: meeting_time ×1 -> find_meeting_time ×1
+  'schedule a quick call': main temporal/unregistered | control temporal/unregistered | cand execution/unregistered   raw: schedule_meeting ×1 -> schedule_meeting ×1
+  'book a slot with the team': main temporal/unregistered | control temporal/unregistered | cand execution/unregistered   raw: schedule_meeting ×1 -> schedule_meeting ×1
+  'show all events': main temporal/meeting_time | control temporal/unregistered | cand query/unregistered   raw: meeting_time ×1 -> list_events ×1
+  'what issues are assigned to me?': main query/list_assigned_issues | control query/list_assigned_issues | cand status/unregistered   raw: list_assigned_issues ×1 -> get_assigned_issues ×1
+  'any upcoming milestones for this project': main temporal/meeting_time | control temporal/meeting_time | cand temporal/unregistered   raw: meeting_time ×1 -> get_milestones ×1
+  "what's assigned to me": main query/list_assigned_issues | control query/list_assigned_issues | cand status/unregistered   raw: list_assigned_issues ×1 -> get_assigned_items ×1
+  'can you run an impact analysis on this change': main analysis/unregistered | control analysis/unregistered | cand analysis/analyze_document   raw: impact_analysis ×1 -> analyze_document ×1
+  'which repo connected to this project should i check': main query/unregistered | control query/unregistered | cand guidance/unregistered   raw: get_connected_repo ×1 -> provide_guidance ×1
+  'Can we just mark done here?': main execution/complete_todo | control execution/complete_todo | cand conversation/unregistered   raw: mark_done ×1 -> clarification_needed ×1
+  "Actually, change the title to 'Implement full-text search across nav and global search bar'": main execution/update_issue | control execution/update_issue | cand execution/update_document_query   raw: update_issue_title ×1 -> update_ticket ×1
+rows where main and its control differ:
+  'delete a reminder': main execution/delete_todo | control execution/delete_reminder
+  'does my calendar overlap with hers': main temporal/meeting_time | control temporal/unregistered
+  'show all events': main temporal/meeting_time | control temporal/unregistered
+  'Also we should call it out in the release notes': main execution/update_document_query | control execution/unregistered
+rows with an ERROR or UNPARSED on any side: 0 []
+wrote phrases-p2-A.txt (17 rows)
+
+## arm F: 90 rows
+main against its control differ: 3
+main against candidate differ: 12
+  'look at this project/repository. Give me quick feedback and then help me to move forward.': main analysis/analyze_document | control analysis/analyze_document | cand analysis/analyze_repository   raw: analyze_document ×1 -> analyze_repository ×1
+  'end standup': main execution/complete_todo | control execution/complete_todo | cand status/complete_todo   raw: end_standup ×1 -> end_standup ×1
+  'not sure what to do about this': main conversation/unregistered | control conversation/unregistered | cand guidance/unregistered   raw: clarification_needed ×1 -> provide_guidance ×1
+  'time spent in meetings is high lately': main analysis/unregistered | control analysis/unregistered | cand status/get_project_status (also in the candidate's own noise)   raw: analyze_time_allocation ×1 -> get_project_status ×1
+  'is there a conflict on my calendar': main temporal/unregistered | control temporal/unregistered | cand temporal/meeting_time   raw: check_calendar_conflicts ×1 -> meeting_time ×1
+  'show all events': main temporal/unregistered | control temporal/unregistered | cand query/unregistered   raw: list_events ×1 -> list_events ×1
+  'when was the last time I worked on this': main temporal/unregistered | control temporal/unregistered | cand status/get_project_status   raw: get_last_activity ×1 -> get_project_status ×1
+  'how long have I been working on this': main temporal/unregistered | control temporal/unregistered | cand status/get_project_status   raw: get_work_duration ×1 -> get_project_status ×1
+  'what issues are assigned to me?': main query/list_assigned_issues | control query/list_assigned_issues | cand status/unregistered   raw: list_assigned_issues ×1 -> get_assigned_issues ×1
+  "what's the main obstacle here": main query/unregistered | control query/unregistered | cand conversation/unregistered   raw: get_information ×1 -> clarification_needed ×1
+  'can you run an impact analysis on this change': main analysis/unregistered | control analysis/unregistered | cand analysis/analyze_document   raw: analyze_impact ×1 -> analyze_document ×1
+  'Can we just mark done here?': main execution/complete_todo | control execution/complete_todo | cand conversation/unregistered   raw: mark_done ×1 -> clarification_needed ×1
+rows where main and its control differ:
+  'does my calendar overlap with hers': main temporal/unregistered | control temporal/meeting_time
+  'what happened in the meeting yesterday': main temporal/unregistered | control temporal/meeting_time
+  'Also we should call it out in the release notes': main execution/update_document_query | control execution/unregistered
+rows with an ERROR or UNPARSED on any side: 0 []
+wrote phrases-p2-F.txt (12 rows)
+

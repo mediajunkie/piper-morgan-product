@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "batch": "msgbatch_01XFiu84Ho4GCEc8LemxyrS3",
+      "requests": 540,
+      "ceiling_usd": 7.0535,
+      "actual_usd": 1.9819
+    },
+    {
+      "batch": "msgbatch_0176Cd31bNyVBuGJQzmYMoqQ",
+      "requests": 348,
+      "ceiling_usd": 4.5076,
+      "actual_usd": 1.2913
+    }
+  ]
+}
