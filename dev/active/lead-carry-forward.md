@@ -1,6 +1,19 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
-## DAY-END 2026-11-29 21:47 (read this first; it supersedes the blocks below)
+## DAY-END 2026-11-30 21:48 (read this first; it supersedes the blocks below)
+- **Beta serves `edda6e2ba5`; no promotion ran on 11-30.** Main CI 12 of 12 green at the close, Tests green on `c7e72aa423`. Nothing of mine is running.
+- **Main carries, not yet on beta:** 2474 owner-first sign-up (`cfc52fa231`, migration `w2474owner`, the only migration since beta's build), 2476's seam fix and plain capability list, 2257's save fix (`7cc4aa7587`), and test-only landings (2452, 2485).
+- **Promotion needs:** xian's word for the migration, relayed by Exec (the Step G hold was released 11-30); Tests green on the head; window 07:00 to 21:00 PT. Then the usual pre-checks (main-ci-status rc 0, no deploy running, beta quiet and uptime 1800 s or more, inbox re-read; checks in one command, dispatch in the next) and the "beta moved" mail with rows for Web: 2476's asks on seat-tester-1 (CXO judges whole quotes).
+- **2452:** backlog is 0 and the file stays; from here every new backlog entry cites a filed issue, and any full-suite failure on main is red. The issue is open on a close decision I asked of Arch and PPM (01M8R2BB0P): box 2 measured (20 of 20 local, 40 of 40 CI since `0afebb26ad`); box 1 unmet as written, the collector pause follows Arch's 11-26 rule. On a no, build whichever of the issue's two options they name.
+- **2257 and 2485 are closed.** Arch's rule from 2485: a timing test and its target come together or not at all.
+- **2469:** Web's write turns wait on xian's go (through Exec); after CXO's judgement, condition 5 (delete the `change … to` literal in `DOCUMENT_QUERY_PATTERNS`, ceiling 88 to 87, ledger entry) and condition 6 (stack doc; the rename survivor).
+- **2474's remaining rows:** Docs' guide steps; a person following it on a fresh copy.
+- **Issue 2482** (router labels phrase): blocked on Arch's stop on router work; paid, needs PLANNED. **Paid 11-30: $0.** A new day starts at $0.
+- **Side trees:** `../lead-2460b` on `lead/2485-pref-timing` (clean, landed; free for the next unit), `../lead-2261` on `lead/2476-scoped-bullet` (clean), `../lead-2424` on `lead/2476-registry-slice` (one uncommitted evidence edit; leave it).
+- **Still waiting on xian through Exec:** the migration word; the go for Web's 2469 title write; Step G Connect and Allow (2342, 2282); 2471, 2472, 2473.
+- **Raise at the next rollup:** about 85 leftover `origin/lead/*` branches my seat cannot delete.
+
+## DAY-END 2026-11-29 21:47 (superseded by the block above)
 - **Beta serves `edda6e2ba5`; no promotion ran on 11-29.** Main CI 12 of 12 green at the close, Tests green on `9a0820a302`. Nothing of mine is running.
 - **Main carries, not yet on beta:** 2474 owner-first sign-up (`cfc52fa231`, migration `w2474owner`), the seam fix (`b29c5e5002`), arm D's plain capability list (`48c32f2aaa`), and 2452's test repairs (tests only).
 - **Promotion needs, in order:** Exec's word that xian's Step G sitting is done; xian's word for the migration (asked 01M8M2VH1M; no answer by the close); Tests green on the head; window 07:00 to 21:00 PT. Then the usual pre-checks (inbox re-read, checks in one command, dispatch in the next) and the "beta moved" mail with rows for Web: 2476's milestone, label and sprint-board asks on seat-tester-1 (CXO judges whole quotes), and 2469's five turns (PPM 01M8M17Y6C). After Web's 2469 reads: conditions 5 and 6.
