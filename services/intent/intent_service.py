@@ -21023,6 +21023,7 @@ Add any additional information here.
         from services.intent_service.floor_write_ask import is_floor_category_write
 
         _floor_write = _rail_entry.needs_consent and is_floor_category_write(intent)
+        _router_filled_ask = False  # issue 2469: set where PROCEED is raised below
         if _floor_write:
             from services.intent_service import consent_gate as _consent
 
@@ -21074,6 +21075,22 @@ Add any additional information here.
             ):
                 self.logger.info("consent_tightening_action_asks", action=intent.action)
                 _consent_verdict = _consent.ConsentDecision.COLLABORATE
+            # Issue 2469 (Arch 2026-12-01, mail 01M8SBB58J): the turn's values include
+            # one the router filled, so the entry's write_ask shows them before anything
+            # is written. PROCEED becomes COLLABORATE; nothing is ever lowered. The
+            # predicate is the entry's own (no per-op branch here).
+            elif (
+                _consent_verdict
+                in (
+                    _consent.ConsentDecision.PROCEED,
+                    _consent.ConsentDecision.PROCEED_WITH_DISCLOSURE,
+                )
+                and _rail_entry.router_filled_values is not None
+                and _rail_entry.router_filled_values(intent)
+            ):
+                self.logger.info("router_filled_values_ask", action=intent.action)
+                _consent_verdict = _consent.ConsentDecision.COLLABORATE
+                _router_filled_ask = True
         else:
             _consent_verdict = None
         if _consent_verdict is not None and (_consent_verdict is _consent.ConsentDecision.CONFIRM):
@@ -21356,7 +21373,12 @@ Add any additional information here.
                 _check = _consent.build_consent_check_offer(
                     intent,
                     _held_ask.words,
-                    teach=intent.action not in _rail_entry.consent_tightening_actions,
+                    # No teach line on a router-filled ask (Arch): the person did
+                    # say it directly; the ask is for what the router read.
+                    teach=(
+                        intent.action not in _rail_entry.consent_tightening_actions
+                        and not _router_filled_ask
+                    ),
                 )
                 self.workflow_offer_service.set_pending_offer(
                     session_id, _check.offer, user_id=user_id
