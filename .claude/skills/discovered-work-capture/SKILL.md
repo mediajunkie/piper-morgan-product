@@ -2,7 +2,7 @@
 name: discovered-work-capture
 description: Capture discovered work as tracking issues immediately. Use when you notice test failures, bugs, missing features, or technical debt during development. Prevents invisible work and ensures PM can prioritize appropriately.
 scope: cross-role
-version: 1.1
+version: 1.2
 created: 2026-01-26
 concept: "Concept: docs/agent-protocols/completion-discipline.md (added 2026-10-14, sunset-or-renew inventory; Docs)"
 ---
@@ -63,10 +63,19 @@ During your work, you observe something that isn't right but isn't your current 
 **Wrong response**: "That's not related to my work, I'll ignore it."
 **Correct response**: "I need to file this before continuing."
 
-### Step 2: Create the Issue Immediately
+### Step 2: Search for an existing issue, then create it immediately
+
+First look for one already filed, open or closed, with two or three words from the problem (not the category prefix):
 
 ```bash
-# Use bd (beads CLI) to create the issue
+gh issue list --repo mediajunkie/piper-morgan-product --state all --search "<key words> in:title,body" --limit 10
+```
+
+If one matches, comment your evidence on it (and reopen it if the problem is back) instead of filing a second. Two
+duplicate filings in 13 days (11-16, 11-29) led xian to add this step on 12-01 (skill review, issue 2486). The search
+and the `create` go in separate calls, so you read the search before you file.
+
+```bash
 gh issue create --title "CATEGORY: Brief description of the issue" --body "<what, where, evidence>"
 
 # Example:
@@ -157,7 +166,8 @@ Before marking your session complete:
 ## Quick Reference
 
 ```bash
-# Create discovered issue
+# Search first (open and closed), then create
+gh issue list --state all --search "<key words> in:title,body" --limit 10
 gh issue create --title "CATEGORY: Description" --body "<what, where, evidence>"
 
 # Categories
