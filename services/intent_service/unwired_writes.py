@@ -21,8 +21,9 @@ action-dispatch rail via `_handle_unwired_write`; #1333 retired the list + handl
 registration as the drift surface Arch flagged.)
 
 SCOPE DISCIPLINE — honest-decline FLOOR only, NO real writes. A curated per-action
-decline names the capability, says it's not available *yet*, and points to the
-GitHub alternative. The GENERIC decline (#1730) does NOT assert absence — see the
+decline names the capability, says it can't be done from chat, and points to the
+GitHub alternative. It promises nothing: none of these is planned (issue 2488, PPM
+2026-12-01), so no line says "yet", "on the way" or "for now". The GENERIC decline (#1730) does NOT assert absence — see the
 comment on GENERIC_UNWIRED_WRITE_DECLINE below.
 Real connector-backed writes are #1440 (RECONNECT R2; was #1322 Q3 — closed) (a separate later effort). When a real
 handler ships for one of these actions (wired into `_handle_execution_intent` /
@@ -51,8 +52,8 @@ from typing import Dict, Optional
 
 # Per-action decline copy. Tone (per #1331): honest, brief, not over-apologetic,
 # point to the alternative. NEVER fabricate success. The {object} the user wanted
-# is named so the decline reads naturally; "yet" + the GitHub pointer make clear
-# this is a not-yet-built capability, not a failure.
+# is named so the decline reads naturally, and the GitHub pointer says where it is
+# done. Issue 2488 (CXO's words, 2026-12-01): no roadmap promise in any line.
 #
 # The verbs/objects below are the create-write family the classifier recognizes
 # (the deleted PM-034 llm_classifier (git history, #1432) listed create_milestone explicitly; the create_* siblings
@@ -62,28 +63,27 @@ from typing import Dict, Optional
 # handler, so it would confabulate too; covered defensively with a generic decline.
 UNWIRED_WRITE_DECLINES: Dict[str, str] = {
     "create_milestone": (
-        "I can't create milestones from chat yet — that capability is on the way. "
-        "For now you can add it directly in GitHub (Issues → Milestones → New milestone)."
+        "I can't create milestones from chat. "
+        "You can add it directly in GitHub (Issues → Milestones → New milestone)."
     ),
     "create_release": (
-        "I can't cut releases from chat yet — that's still on the way. "
-        "For now you can create the release directly in GitHub (Releases → Draft a new release)."
+        "I can't cut releases from chat. "
+        "You can create the release directly in GitHub (Releases → Draft a new release)."
     ),
     "create_label": (
-        "I can't create labels from chat yet — that capability is on the way. "
-        "For now you can add it directly in GitHub (Issues → Labels → New label)."
+        "I can't create labels from chat. "
+        "You can add it directly in GitHub (Issues → Labels → New label)."
     ),
     "create_branch": (
-        "I can't create branches from chat yet — that's still on the way. "
-        "For now you can create the branch directly in GitHub or with `git`."
+        "I can't create branches from chat. "
+        "You can create the branch directly in GitHub or with `git`."
     ),
     "create_pull_request": (
-        "I can't open pull requests from chat yet — that capability is on the way. "
-        "For now you can open the PR directly in GitHub (Pull requests → New pull request)."
+        "I can't open pull requests from chat. "
+        "You can open the PR directly in GitHub (Pull requests → New pull request)."
     ),
     "update_status": (
-        "I can't update status from chat yet — that capability is on the way. "
-        "For now you can make the change directly in GitHub."
+        "I can't update status from chat. " "You can make the change directly in GitHub."
     ),
     # Issue 2470 (CXO, 2026-11-27): the model offered "I can link them up" and taking the
     # offer got the generic "I didn't recognize that". Which repositories Piper reaches
