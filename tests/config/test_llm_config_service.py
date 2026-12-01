@@ -187,6 +187,7 @@ class TestProviderConfiguration:
 class TestProviderValidation:
     """Test individual provider validation with REAL API calls"""
 
+    @pytest.mark.llm
     @pytest.mark.asyncio
     @pytest.mark.skipif(not os.getenv("OPENAI_API_KEY"), reason="OPENAI_API_KEY not set")
     async def test_validate_openai_key_success(self):
@@ -219,6 +220,7 @@ class TestProviderValidation:
                     "401" in result.error_message or "unauthorized" in result.error_message.lower()
                 )
 
+    @pytest.mark.llm
     @pytest.mark.asyncio
     @pytest.mark.skipif(not os.getenv("ANTHROPIC_API_KEY"), reason="ANTHROPIC_API_KEY not set")
     async def test_validate_anthropic_key_success(self):
@@ -231,6 +233,7 @@ class TestProviderValidation:
         assert result.is_valid is True
         assert result.error_message is None
 
+    @pytest.mark.llm
     @pytest.mark.asyncio
     @pytest.mark.skipif(not os.getenv("GEMINI_API_KEY"), reason="GEMINI_API_KEY not set")
     async def test_validate_gemini_key_success(self):
@@ -243,6 +246,7 @@ class TestProviderValidation:
         assert result.is_valid is True
         assert result.error_message is None
 
+    @pytest.mark.llm
     @pytest.mark.asyncio
     @pytest.mark.skipif(not os.getenv("PERPLEXITY_API_KEY"), reason="PERPLEXITY_API_KEY not set")
     async def test_validate_perplexity_key_success(self):
