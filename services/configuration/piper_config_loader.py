@@ -17,6 +17,8 @@ from typing import Dict, Optional, Tuple
 import structlog
 import yaml
 
+from services.configuration.neutral_context import NEUTRAL_DEFAULT_CONTEXT
+
 logger = structlog.get_logger()
 
 
@@ -69,6 +71,10 @@ CLASSIFIER_SYSTEM_PROMPT: str = (
     "- Suggest next steps when appropriate\n"
     "- Use the user's name (if known) and refer to specific projects\n"
 )
+
+#: The reply's last resort when nothing else can be formatted (issue 2410). The same
+#: sentence opens every formatted base; it says nothing about the person.
+MINIMAL_SYSTEM_PROMPT = "You are Piper Morgan, an intelligent product management assistant."
 
 #: The reply's lines (CXO's words, 2026-11-20). The conduct layer
 #: (``services/intent_service/conduct_layer.py``) states the evidence and source rules
@@ -185,12 +191,13 @@ class PiperConfigLoader:
         config = self.load_config()
         if not config:
             return self._get_default_system_prompt(for_reply=for_reply)
-        if not for_reply and config is not self.cached_config:
-            # Issue 2410 (Arch 2026-12-01): PIPER.md was missing or did not parse, so
-            # ``config`` is the built-in default dict, not the file. The classifier
-            # then gets the frozen prompt: no built-in stand-in text feeds it. (Only a
-            # successful parse sets ``cached_config``, and a cache hit returns it.)
-            return CLASSIFIER_SYSTEM_PROMPT
+        if config is not self.cached_config:
+            # Issue 2410 (Arch and CXO, 2026-12-01): PIPER.md was missing or did not
+            # parse, so ``config`` is the stand-in, not the file. The classifier gets
+            # the frozen prompt and the reply gets the neutral default with the reply's
+            # lines. (Only a successful parse sets ``cached_config``, and a cache hit
+            # returns it.)
+            return self._get_default_system_prompt(for_reply=for_reply)
 
         try:
             system_prompt = self._format_system_prompt(config)
@@ -330,47 +337,35 @@ class PiperConfigLoader:
 
     def _get_default_config(self) -> Dict[str, str]:
         """
-        Get default configuration when PIPER.md is not available
+        The configuration used when PIPER.md is missing or does not parse.
 
-        Returns:
-            Default configuration dictionary
+        Issue 2410 (CXO 2026-12-01, mail 01M8SRMNMC): the neutral default, one source.
+        This used to be a dict that invented a person's context ("Current Focus: MCP
+        implementation and UX enhancement", a portfolio of three named projects), so a
+        self-hosted owner with no file was told, in the reply's base, that those were
+        theirs. A copy is returned so a caller cannot change the constant.
         """
-        return {
-            "User Context": "The user is a product practitioner. Learn about them through conversation.",
-            "Current Focus": "MCP implementation and UX enhancement",
-            "Project Portfolio": "Piper Morgan (primary), OneJob, Content Creation",
-            "Standing Priorities": "Enhanced conversational context, MCP deployment, pattern validation",
-            "Calendar Patterns": "Daily standup at 6 AM PT, development focus blocks",
-            "Knowledge Sources": "Pattern index, architecture guides, session logs",
-        }
+        return dict(NEUTRAL_DEFAULT_CONTEXT)
 
     def _get_default_system_prompt(self, *, for_reply: bool = False) -> str:
         """
-        Get default system prompt when configuration is not available
+        The system prompt when PIPER.md cannot supply one.
 
-        Returns:
-            Default system prompt string
+        The classifier (issue 2410) gets the frozen ``CLASSIFIER_SYSTEM_PROMPT``. The
+        reply gets the neutral default with the reply's lines: the same text a seeded
+        tester gets, and the only stand-in there is (CXO 2026-12-01).
         """
-        # Issue 2410: the classifier never gets this text. Asked for the classifier's
-        # prompt with no readable PIPER.md, it gets the frozen one.
         if not for_reply:
             return CLASSIFIER_SYSTEM_PROMPT
-        # Issue #909: No hardcoded user name — learn from conversation
-        return """You are Piper Morgan, an intelligent product management assistant.
-
-## USER CONTEXT
-The user is a product practitioner. Learn about them through conversation.
-
-## CURRENT FOCUS
-MCP implementation and UX enhancement.
-
-## PROJECT PORTFOLIO
-Piper Morgan (primary), OneJob, Content Creation.
-
-## STANDING PRIORITIES
-Enhanced conversational context, MCP deployment, pattern validation.
-
-""" + "\n".join([BEHAVIOR_GUIDELINES_HEADING, *REPLY_BEHAVIOR_GUIDELINES_LINES])
+        try:
+            return self._format_system_prompt(
+                self._get_default_config(), REPLY_BEHAVIOR_GUIDELINES_LINES
+            )
+        except Exception as e:
+            # This is the last stand-in: it must not raise. The one sentence states
+            # who Piper is and invents nothing about the person.
+            logger.error("Error formatting the neutral stand-in prompt", error=str(e))
+            return MINIMAL_SYSTEM_PROMPT
 
     def is_config_modified(self) -> bool:
         """

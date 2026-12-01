@@ -35,29 +35,13 @@ from uuid import UUID
 
 import structlog
 
+# Issue 2410 (Arch 2026-12-01, mail 01M8SRXDX6): the constant lives in a leaf module so
+# the config loader can import it without pulling in this module's database layer. The
+# name is re-exported here; existing imports of it from this module keep working.
+from services.configuration.neutral_context import NEUTRAL_DEFAULT_CONTEXT
 from services.configuration.personalization_repository import PersonalizationContextRepository
 
 logger = structlog.get_logger()
-
-# ADR-075 OQ-3 (CXO UX direction, 2026-07-06): the seeded neutral-default
-# persona — a genuinely capable professional PM assistant, NOT PM's own
-# portfolio/priorities/repos, NOT a generic chatbot, NOT blank. Keyed with the
-# SAME section names `PiperConfigLoader._format_system_prompt()` already
-# parses from PIPER.user.md, so both sources render through one formatter.
-NEUTRAL_DEFAULT_CONTEXT: dict = {
-    "User Context": (
-        "You're speaking with a product manager. Communicate in a direct, "
-        "concise, colleague register — like a sharp product-minded peer, "
-        "not a formal assistant. No portfolio or standing priorities are "
-        "on file for this account yet; work from what's in the conversation "
-        "itself rather than assuming context you don't have."
-    ),
-    "Standing Priorities": (
-        "Product development and team coordination — help with whatever "
-        "the immediate need is, without assuming a specific existing "
-        "portfolio or project history."
-    ),
-}
 
 # ADR-075 OQ-3 (CXO UX direction): first-response injection copy. Appended
 # ONCE, after the answer (capability first, metadata second), never before,
