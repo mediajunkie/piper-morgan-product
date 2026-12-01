@@ -1,6 +1,8 @@
 # known-failing BACKLOG (#1452) — every entry is DEBT to fix, not a blessed exception.
 # The list only SHRINKS: a test that passes comes OFF in the same commit (the checker
-# enforces both directions). A stalled list is a regression. Endpoint: empty file, deleted.
+# enforces both directions). A stalled list is a regression.
+# The list reached EMPTY on 2026-11-30 (issue 2452) and the file stays (Arch, 11-30): it is
+# the only place a re-listed failure goes, and every new entry's commit cites a filed issue.
 # Format: <pytest-node-id>\t<tag>   tags: fixture | triage | flaky | regression:#NNNN
 #   fixture      = test-infra rot (contamination victim, stale mock, env assumption)
 #   regression:# = the PRODUCT broke — tracked by the referenced issue, never parked silently
