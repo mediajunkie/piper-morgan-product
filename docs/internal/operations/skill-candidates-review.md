@@ -16,7 +16,7 @@ A recurring, lightweight PM+Exec review of what deserves to become a skill, what
 
 ## Signal feeds (all already being collected — no new collection needed)
 
-1. **Memory-eval "wanted but not found" buckets** — every role already writes this section at session wrap (per #974). A recurring "wanted but not found" across roles is a skill candidate by definition.
+1. ~~**Memory-eval "wanted but not found" buckets**~~ **Retired 2026-12-01** (cycle 2026-12, xian accepted): its source, the #974 memory-eval section, was dropped 10-12 (D-E, `e96a8b281b`). Feeds 3 and 4 carry the wanted-but-missing signal.
 2. **Incident docs** (`docs/internal/operations/*-2026-*.md`) — each one ends with a fix-disposition that is often a skillify-or-not question.
 3. **Omnibus "Session Learnings"** — Docs already surfaces repeated improvised procedures.
 4. **Exec's synthesis vantage** — repeated ad-hoc patterns visible across role logs during weekly Ship work.
@@ -66,7 +66,7 @@ The review never ran in September, and that silently skipped October (CIO's fix 
 | **Exec vantage:** filing mail (move to `read/`, reset, regenerate, send, verify) and a push loop that stops on a rebase conflict | Exec, many times a day; on 10-23 a push loop read "0 unpushed" in the middle of a conflict | **FOLD** into a script (`scripts/mail-file.sh`, `scripts/push-main.sh`) | It's mechanical and error-prone by hand. A script, not a skill. **Disposed 11-06: done/superseded** (CIO's change): `scripts/push-main.sh` is the push loop (since 08-15, canonical 10-14), and mail v4's `ack` replaces filing for every seat from 11-09. |
 | **Exec vantage:** xian's push cards run as one block, with the commit line only after a matching stat | 10-23, a push from a stale clone | **FOLD** into the rollup's card rules (artifact-design or the rollup skill) | One rule. **Disposed 11-06: FOLD into the rollup's card rules (Exec, today).** |
 
-### Cycle 2026-12 candidates (gathered 2026-12-01 08:28 PT for issue 2486; awaiting xian's disposition)
+### Cycle 2026-12 candidates (DISPOSED 2026-12-01, xian accepted every lean; gathered 2026-12-01 08:28 PT for issue 2486; awaiting xian's disposition)
 
 Window 11-06 to 12-01. Gathered by a read-only Sonnet subagent for Exec. Exec spot-checked the coverage claims against the tree. Counts are log files that mention the topic, so they overstate chatty topics.
 
@@ -93,3 +93,8 @@ Window 11-06 to 12-01. Gathered by a read-only Sonnet subagent for Exec. Exec sp
 - Candidates reviewed: 13 (10 gathered 10-23, plus the 3 from July). Exec gathered them and put the leans; CIO checked them against the tree on 11-06 and changed two; xian disposed by list, not a walk: "I accept the 12 leans" (10:05, via Exec; decisions.log 10:04). The July scope audit and the same-hour relay were ruled and done on 11-04.
 - Dispositions: BUILD 0, FOLD 5 (briefing criteria lines; `delete-module-safely` plus gotchas; rollup card rules; same-hour relay in `check-mailbox`, done 11-04; "who runs this cold?" in the creation runbook, done 11-06), DON'T-BUILD 6 (workstream-section skill, environment gotchas as a skill, query-path skill, observation seat, post-freeze sweep, render-check recipe), CLOSED as already done 2 (Ship-kickoff window by `ship-kickoff.sh`; mail filing and push loop by `push-main.sh` and v4 `ack`). Scope audit finished 11-04 (34 of 34).
 - Notes: nothing became a skill. Most signal pointed at a missing line in an existing place, or at a tool or permission, not a procedure. Two leans were stale by the time of the review because the tree had moved (LaunchAgents, `push-main.sh`), which is the case for re-checking leans against the tree before the owner sees them. Next cycle due Tue 2026-12-01.
+
+### 2026-12-01 (cycle 2026-12, #2486)
+- Candidates reviewed: 10. A read-only subagent gathered them for Exec from 25 omnibus logs and role-log greps (11-06 to 12-01). CIO checked them against the tree and corrected three (01M8S77BQK). xian disposed by list: "I accept the full list of skill recommendations." (09:03, in conversation with Exec; decisions.log.)
+- Dispositions: BUILD 0. FOLD 4: the served-check recipe (CIO); a forced-state render recipe (Lead with CXO); the promotion pre-check script committed plus the checklist line (Lead); search-before-filing in `discovered-work-capture` (CIO). DON'T-BUILD 3: the local gate run, check/claim, hand steps. CLOSED as done 2: the clock check in mail4 (11-18); the restart memory (CIO 12-01). Feed 1 retired.
+- Notes: nothing became a skill for the second cycle running. One of Exec's leans was wrong about why a feed went empty: it said November reshaping, but the source was dropped 10-12. CIO's tree check caught it, which is the case for keeping that check before xian sees the list. Next cycle due Tue 2027-01-05.
