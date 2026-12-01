@@ -529,6 +529,18 @@ async def update_issue_write_ask(request: WriteAskRequest) -> WriteAsk:
     elif number or _gate.shown is not None or _gate.reason == "several_typed":
         return WriteAsk(passthrough=True)
     fields = [said for key, said in _UPDATE_ISSUE_FIELDS if values[key]]
+    if number and fields and not repository:
+        # Issue 2469 (served on beta 2026-12-01: "rename #1 to Fix login again" in a
+        # fresh chat): the turn names no repository and nothing was shown. The handler
+        # takes the person's own designated default there (2205: a write goes only to
+        # a default the USER chose), so the question names that same repository. With
+        # none designated, stand aside: the handler asks which repository, keeps the
+        # answer and re-dispatches. The router's own ``repo`` arg is never read.
+        from services.integrations.github.repo_resolver import get_user_write_target
+
+        repository = _text(await get_user_write_target(request.user_id or request.principal))
+        if not repository:
+            return WriteAsk(passthrough=True)
     if not number or not repository or not fields:
         return WriteAsk()
     refused = await _app_not_on_repository(request, repository)

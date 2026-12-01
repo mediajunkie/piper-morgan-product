@@ -336,3 +336,85 @@ def test_only_update_issue_declares_the_predicate():
     update = get_action_workflows()["update_issue"]
     assert set(declared) == {id(update)}
     assert update.router_filled_values.__name__ == "update_issue_router_filled"
+
+
+# --- the repository comes from the person's own default, as the handler takes it -------
+#
+# Served on beta 10cfe00718 (Web, 2026-12-01): "rename #1 to Fix login again" in a fresh
+# chat still got the "not sure" statement, after the fix above. The rail did ask the
+# entry for its question, but the question could not name a repository: the message
+# carries none, nothing had been shown, and the ask read only the turn's context, the
+# slot-fill and the gate. The handler takes the person's designated default there
+# (``_write_target_ask`` then ``_resolve_default_repository``), which is how "change the
+# title of #1 to Fix login" wrote in the same chat. The rail pins above passed because
+# they put the repository in the context.
+
+WRITE_TARGET = "services.integrations.github.repo_resolver.get_user_write_target"
+
+
+def _bare_rail_intent(message, args):
+    intent = _rail_intent(message, args)
+    intent.context = {k: v for k, v in intent.context.items() if k != "repository"}
+    return intent
+
+
+@pytest.mark.asyncio
+async def test_a_rename_with_no_repository_in_the_turn_asks_in_the_persons_default(boundary):
+    service = _service(action="update_issue")
+    wrote = AsyncMock()
+    sid = "s-2469-rail-default"
+    with patch(WRITE_TARGET, new=AsyncMock(return_value=RAIL_REPO)):
+        outcome = await _on_the_rail(
+            service,
+            _bare_rail_intent(RENAME, {"issue": "#1", "title": "Fix login again"}),
+            RENAME,
+            sid,
+            wrote,
+        )
+    assert outcome.result.message == RENAME_QUESTION
+    wrote.assert_not_awaited()
+    pending = service.workflow_offer_service.peek_pending_offer(sid, user_id=_USER)
+    bound = pending["pending_action"]["intent"].context[WRITE_ASK_BOUND_KEY]
+    assert (bound["issue_number"], bound["repository"], bound["title"]) == (
+        1,
+        RAIL_REPO,
+        "Fix login again",
+    )
+
+
+@pytest.mark.asyncio
+async def test_the_routers_own_repo_arg_is_never_the_repository(boundary):
+    """The router wrote a repository the person did not type. It is not read: the
+    question names the person's designated default, like the handler's write."""
+    service = _service(action="update_issue")
+    sid = "s-2469-rail-router-repo"
+    args = {"issue": "#1", "repo": "someone-else/other-repo", "title": "Fix login again"}
+    with patch(WRITE_TARGET, new=AsyncMock(return_value=RAIL_REPO)):
+        outcome = await _on_the_rail(
+            service, _bare_rail_intent(RENAME, args), RENAME, sid, AsyncMock()
+        )
+    assert outcome.result.message == RENAME_QUESTION
+    assert "someone-else" not in outcome.result.message
+
+
+@pytest.mark.asyncio
+async def test_with_no_designated_default_the_handler_asks_which_repository(boundary):
+    """No default the person chose: the ask stands aside and the handler asks its own
+    question (2205), which keeps the answer and re-dispatches. Nothing is written and
+    the "not sure" statement is not said."""
+    service = _service(action="update_issue")
+    wrote = AsyncMock()
+    sid = "s-2469-rail-no-default"
+    with patch(WRITE_TARGET, new=AsyncMock(return_value=None)):
+        outcome = await _on_the_rail(
+            service,
+            _bare_rail_intent(RENAME, {"issue": "#1", "title": "Fix login again"}),
+            RENAME,
+            sid,
+            wrote,
+        )
+    assert outcome.result.message == (
+        "Which repository is #1 in? Say owner/name, and I'll keep it as your default."
+    )
+    assert outcome.result.message != NOT_SURE_STATEMENT
+    wrote.assert_not_awaited()
