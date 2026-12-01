@@ -10,8 +10,11 @@ enforces shrink-lock in BOTH directions:
     entry in the same commit to lock the shrink in)
 
 The backlog is a BURN-DOWN list, not an exception set: every entry is debt, the
-list only shrinks, a stalled list is a regression, and the endpoint is an empty
-file that gets deleted (Arch refinement 1). Entries carry a triage tag
+list only shrinks, and a stalled list is a regression. The endpoint is an empty
+list, reached 2026-11-30 (issue 2452). The file stays as the only place a
+re-listed failure goes; from zero on, every new entry cites a filed issue,
+whatever its tag (Arch, 2026-11-30, replacing refinement 1's "an empty file
+that gets deleted"). Entries carry a triage tag
 (fixture | triage | flaky | regression:#NNNN) so a real product break can't hide among
 test-infra rot (Arch refinement 2) — `regression`-tagged entries must reference
 a filed issue.

@@ -347,11 +347,21 @@ class TestPerformanceRequirements:
         feedback = PatternFeedback(action="accept")
         await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
 
-        # Measure
-        start = time.perf_counter()
+        # Measure. The cyclic collector is paused for the timed window (Arch,
+        # decisions.log 2026-11-26 18:43): a collection pause inside it read as
+        # 50.11 ms against this 50 ms bound once in 58 CI full suites (issue 2452).
+        import gc
+
         feedback = PatternFeedback(action="accept")
-        await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
-        elapsed_ms = (time.perf_counter() - start) * 1000
+        collector_was_on = gc.isenabled()
+        gc.disable()
+        try:
+            start = time.perf_counter()
+            await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
+            elapsed_ms = (time.perf_counter() - start) * 1000
+        finally:
+            if collector_was_on:
+                gc.enable()
 
         # Should complete quickly (<10ms target)
         assert elapsed_ms < 50.0, f"Feedback took {elapsed_ms:.2f}ms"
