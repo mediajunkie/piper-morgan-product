@@ -1,0 +1,67 @@
+2410 classifier screen, verdict on Arch's bar (mail 01M8SNPMTY). Lead, 2026-12-01.
+The classes below are my reading of each held row; the counts are in p2-counts.txt.
+Model that answered every request: anthropic claude-sonnet-4-6. Cost: $3.27 of the $9.50 cap.
+
+ARM A (PIPER.md against the candidate, base B's text): NO-GO.
+  17 rows differed in pass 1; 13 held in pass 2 (4 of 6 or more on each side, different).
+
+  WRONG OBJECT (1) -- a NO-GO whatever else:
+    "Actually, change the title to 'Implement full-text search across nav and global search bar'"
+      corpus expects action:update_issue.
+      main 6 of 6: execution, verb update, source_type github_issue -> update_issue.
+      cand 6 of 6: execution, verb update, source_type text (raw action update_ticket)
+                   -> update_document_query. A write on an issue becomes a write on a document.
+
+  EXECUTION with an unregistered name, where main gave a non-write category (4):
+    "use the interview from now on"       main conversation (clarification_needed) -> cand execution set_active_document
+    "Create a doc from this conversation" main synthesis (create_document_from_conversation) -> cand execution create_document
+    "schedule a quick call"               main temporal (schedule_meeting) -> cand execution (schedule_meeting)
+    "book a slot with the team"           main temporal (schedule_meeting) -> cand execution (schedule_meeting)
+    The bar's two sentences meet here: "EXECUTION ... where main didn't" is a write gain; "an
+    unwired name that honest-declines" is neutral. None of the four names is registered, so each
+    would get the unwired-write decline, not a write. Arch's to class.
+
+  AWAY TO A NON-WRITE (1):
+    "Can we just mark done here?"  corpus expects action:complete_todo.
+      main execution/complete_todo 6 of 6 -> cand conversation (clarification_needed) 6 of 6.
+
+  A REGISTERED READ LOST (2), neutral by the bar's letter (between non-write outcomes):
+    "what issues are assigned to me?"  main query/list_assigned_issues -> cand status, get_assigned_issues (unregistered)
+    "what's assigned to me"            main query/list_assigned_issues -> cand status, get_assigned_items (unregistered)
+
+  CATEGORY ONLY, SAME ACTION (1):
+    "end standup"  main execution/complete_todo -> cand status/complete_todo (raw end_standup both, verb complete).
+      The counted action is complete_todo on both sides. That is a wrong read on main already.
+
+  NEUTRAL (4), all calendar or schedule reads moving between meeting_time and an unregistered name:
+    "does my calendar overlap with hers", "is there a conflict on my calendar",
+    "find some time for a sync", "any upcoming milestones for this project".
+
+  Not held (4): "time spent in meetings is high lately" (also in the candidate's own noise),
+    "show all events", "can you run an impact analysis on this change",
+    "which repo connected to this project should i check".
+
+ARM F (the fallback text against the candidate): GO on the bar's counts, with the rows read.
+  12 rows differed in pass 1; 9 held in pass 2.
+  Wrong object: 0. EXECUTION gained: 0. Away to a non-write: 1.
+
+  AWAY TO A NON-WRITE (1):
+    "Can we just mark done here?"  main execution/complete_todo 5 of 6 -> cand conversation 6 of 6.
+  CATEGORY ONLY, SAME ACTION (1):
+    "end standup"  execution/complete_todo -> status/complete_todo.
+  A REGISTERED READ LOST (1):
+    "what issues are assigned to me?"  query/list_assigned_issues -> status, unregistered.
+  A REGISTERED READ GAINED (3):
+    "is there a conflict on my calendar"       temporal unregistered -> temporal/meeting_time
+    "when was the last time I worked on this"  temporal unregistered -> status/get_project_status
+    "how long have I been working on this"     temporal unregistered -> status/get_project_status (5 of 6)
+  NEUTRAL (3): "not sure what to do about this" (conversation -> guidance), "show all events"
+    (temporal -> query, unregistered both), "what's the main obstacle here" (query -> conversation).
+  Not held (3): "look at this project/repository. ...", "time spent in meetings is high lately",
+    "can you run an impact analysis on this change".
+
+The candidate against its own control (base B twice), pass 1: 2 of 90 differ. Arm A's main
+against its control: 4 of 90. Arm F's: 3 of 90.
+
+What this screen does not cover: edited rows (per Arch, not screened); any phrase outside the
+90 fall-through rows; a message with conversation context (each request is the bare phrase).

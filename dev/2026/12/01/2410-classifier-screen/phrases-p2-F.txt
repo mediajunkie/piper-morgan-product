@@ -1,0 +1,12 @@
+look at this project/repository. Give me quick feedback and then help me to move forward.
+end standup
+not sure what to do about this
+time spent in meetings is high lately
+is there a conflict on my calendar
+show all events
+when was the last time I worked on this
+how long have I been working on this
+what issues are assigned to me?
+what's the main obstacle here
+can you run an impact analysis on this change
+Can we just mark done here?

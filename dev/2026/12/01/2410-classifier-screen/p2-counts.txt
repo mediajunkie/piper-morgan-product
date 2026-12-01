@@ -1,0 +1,93 @@
+## arm A: 17 rows re-screened
+HELD | end standup
+     main: execution/complete_todo ×6   raw: end_standup ×6
+     cand: status/complete_todo ×6   raw: end_standup ×6
+HELD | use the interview from now on
+     main: conversation/unregistered ×6   raw: clarification_needed ×6
+     cand: execution/unregistered ×6   raw: set_active_document ×6
+HELD | Create a doc from this conversation
+     main: synthesis/unregistered ×6   raw: create_document_from_conversation ×6
+     cand: execution/unregistered ×6   raw: create_document ×6
+not held (in the candidate's own pass-1 noise) | time spent in meetings is high lately
+     main: analysis/unregistered ×6   raw: analyze_meeting_load ×6
+     cand: analysis/unregistered ×5, status/get_project_status ×1   raw: analyze_meeting_load ×5, get_project_status ×1
+HELD | does my calendar overlap with hers
+     main: temporal/meeting_time ×6   raw: meeting_time ×6
+     cand: temporal/unregistered ×6   raw: calendar_overlap_check ×6
+HELD | is there a conflict on my calendar
+     main: temporal/unregistered ×6   raw: check_calendar_conflicts ×6
+     cand: temporal/meeting_time ×6   raw: meeting_time ×6
+HELD | find some time for a sync
+     main: temporal/meeting_time ×6   raw: meeting_time ×6
+     cand: temporal/unregistered ×6   raw: find_meeting_time ×6
+HELD | schedule a quick call
+     main: temporal/unregistered ×6   raw: schedule_meeting ×6
+     cand: execution/unregistered ×6   raw: schedule_meeting ×6
+HELD | book a slot with the team
+     main: temporal/unregistered ×6   raw: schedule_meeting ×6
+     cand: execution/unregistered ×6   raw: schedule_meeting ×6
+not held | show all events
+     main: temporal/meeting_time ×3, temporal/unregistered ×3   raw: meeting_time ×3, list_events ×3
+     cand: query/unregistered ×6   raw: list_events ×6
+HELD | what issues are assigned to me?
+     main: query/list_assigned_issues ×6   raw: list_assigned_issues ×6
+     cand: status/unregistered ×6   raw: get_assigned_issues ×6
+HELD | any upcoming milestones for this project
+     main: temporal/meeting_time ×6   raw: meeting_time ×6
+     cand: temporal/unregistered ×6   raw: get_milestones ×4, get_project_milestones ×2
+HELD | what's assigned to me
+     main: query/list_assigned_issues ×6   raw: list_assigned_issues ×6
+     cand: status/unregistered ×6   raw: get_assigned_items ×6
+not held | can you run an impact analysis on this change
+     main: analysis/unregistered ×6   raw: impact_analysis ×6
+     cand: analysis/analyze_document ×3, analysis/unregistered ×3   raw: analyze_document ×3, impact_analysis ×2, analyze_impact ×1
+not held | which repo connected to this project should i check
+     main: query/unregistered ×6   raw: get_connected_repo ×6
+     cand: query/unregistered ×5, guidance/unregistered ×1   raw: get_repo_info ×3, get_project_repos ×1, provide_guidance ×1, get_linked_repos ×1
+HELD | Can we just mark done here?
+     main: execution/complete_todo ×6   raw: mark_done ×6
+     cand: conversation/unregistered ×6   raw: clarification_needed ×6
+HELD | Actually, change the title to 'Implement full-text search across nav and global search bar'
+     main: execution/update_issue ×6   raw: update_issue_title ×6
+     cand: execution/update_document_query ×6   raw: update_ticket ×6
+held moves on arm A: 13
+
+## arm F: 12 rows re-screened
+not held | look at this project/repository. Give me quick feedback and then help me to move forward.
+     main: analysis/analyze_repository ×4, analysis/analyze_document ×2   raw: analyze_repository ×4, analyze_document ×2
+     cand: analysis/analyze_repository ×6   raw: analyze_repository ×6
+HELD | end standup
+     main: execution/complete_todo ×6   raw: end_standup ×6
+     cand: status/complete_todo ×6   raw: end_standup ×6
+HELD | not sure what to do about this
+     main: conversation/unregistered ×6   raw: clarification_needed ×6
+     cand: guidance/unregistered ×6   raw: provide_guidance ×6
+not held (in the candidate's own pass-1 noise) | time spent in meetings is high lately
+     main: analysis/unregistered ×6   raw: analyze_time_allocation ×5, analyze_meeting_load ×1
+     cand: analysis/unregistered ×5, status/get_project_status ×1   raw: analyze_meeting_load ×5, get_project_status ×1
+HELD | is there a conflict on my calendar
+     main: temporal/unregistered ×6   raw: check_calendar_conflicts ×6
+     cand: temporal/meeting_time ×6   raw: meeting_time ×6
+HELD | show all events
+     main: temporal/unregistered ×6   raw: list_events ×6
+     cand: query/unregistered ×6   raw: list_events ×6
+HELD | when was the last time I worked on this
+     main: temporal/unregistered ×6   raw: get_last_activity ×6
+     cand: status/get_project_status ×6   raw: get_project_status ×6
+HELD | how long have I been working on this
+     main: temporal/unregistered ×6   raw: get_work_duration ×6
+     cand: status/get_project_status ×5, temporal/unregistered ×1   raw: get_project_status ×5, get_work_duration ×1
+HELD | what issues are assigned to me?
+     main: query/list_assigned_issues ×6   raw: list_assigned_issues ×6
+     cand: status/unregistered ×6   raw: get_assigned_issues ×6
+HELD | what's the main obstacle here
+     main: query/unregistered ×5, conversation/unregistered ×1   raw: get_information ×5, clarification_needed ×1
+     cand: conversation/unregistered ×6   raw: clarification_needed ×6
+not held | can you run an impact analysis on this change
+     main: analysis/unregistered ×6   raw: analyze_impact ×6
+     cand: analysis/analyze_document ×3, analysis/unregistered ×3   raw: analyze_document ×3, analyze_impact ×2, impact_analysis ×1
+HELD | Can we just mark done here?
+     main: execution/complete_todo ×5, conversation/unregistered ×1   raw: mark_done ×5, clarification_needed ×1
+     cand: conversation/unregistered ×6   raw: clarification_needed ×6
+held moves on arm F: 9
+

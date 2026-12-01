@@ -1,0 +1,17 @@
+end standup
+use the interview from now on
+Create a doc from this conversation
+time spent in meetings is high lately
+does my calendar overlap with hers
+is there a conflict on my calendar
+find some time for a sync
+schedule a quick call
+book a slot with the team
+show all events
+what issues are assigned to me?
+any upcoming milestones for this project
+what's assigned to me
+can you run an impact analysis on this change
+which repo connected to this project should i check
+Can we just mark done here?
+Actually, change the title to 'Implement full-text search across nav and global search bar'
