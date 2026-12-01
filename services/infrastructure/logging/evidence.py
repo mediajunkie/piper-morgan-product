@@ -61,6 +61,10 @@ EVIDENCE_EVENTS = frozenset(
         # web/api/routes/admin_ops.py: an operations route was read (ADR-084 D4 rule 4,
         # issue 2390): the route and the reader's account id; never the response
         "ops_read",
+        # services/intent_service/conversational_floor.py: which provider and model
+        # answered a floor reply (issue 2476, Arch 2026-12-01), with the turn's
+        # category and action; no text, no user id, no session id. One per floor reply.
+        "floor_reply_served_model",
     }
 )
 

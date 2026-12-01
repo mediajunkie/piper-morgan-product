@@ -49,6 +49,33 @@ from services.shared_types import IntentCategory
 # generic: the per-action declines are licensed to assert absence).
 _OLD_FALSE_CLAIM_FRAGMENTS = ["still on the way", "can't do that from chat yet"]
 
+# Issue 2488: CXO's six lines (mail 01M8SC6EJE), word for word.
+_CXO_2488_LINES = {
+    "create_milestone": (
+        "I can't create milestones from chat. "
+        "You can add it directly in GitHub (Issues → Milestones → New milestone)."
+    ),
+    "create_release": (
+        "I can't cut releases from chat. "
+        "You can create the release directly in GitHub (Releases → Draft a new release)."
+    ),
+    "create_label": (
+        "I can't create labels from chat. "
+        "You can add it directly in GitHub (Issues → Labels → New label)."
+    ),
+    "create_branch": (
+        "I can't create branches from chat. "
+        "You can create the branch directly in GitHub or with `git`."
+    ),
+    "create_pull_request": (
+        "I can't open pull requests from chat. "
+        "You can open the PR directly in GitHub (Pull requests → New pull request)."
+    ),
+    "update_status": (
+        "I can't update status from chat. You can make the change directly in GitHub."
+    ),
+}
+
 
 class TestGenericCopyIsUncertainNotAbsent:
     """The new copy's key fragments present; the old absence claims gone."""
@@ -75,34 +102,23 @@ class TestGenericCopyIsUncertainNotAbsent:
         """Exclusion pin: for mapped actions we genuinely KNOW unwiring, so their
         definite copy is honest and stays.
 
-        Made precise for issue 2470 (CXO and Arch, 2026-11-27): "yet" tells a person
-        the thing is coming, so a line may say it only together with "on the way",
-        and a line that promises nothing must name a place or an alternative. A new
-        line with a promise nobody made still fails."""
+        Issue 2488 (CXO's words, PPM's answer, 2026-12-01): none of these is planned,
+        so no curated line says "yet", "on the way" or "for now", and every one names
+        a place or an alternative. Each of the six GitHub lines is pinned word for
+        word, so the next edit cannot bring a promise back."""
         assert UNWIRED_WRITE_DECLINES  # the curated map still exists
-        # The six lines that say the capability is coming; a seventh joins by name.
-        promises = {
-            "create_milestone",
-            "create_release",
-            "create_label",
-            "create_branch",
-            "create_pull_request",
-            "update_status",
-        }
-        assert promises <= set(UNWIRED_WRITE_DECLINES)
+        assert {a: UNWIRED_WRITE_DECLINES[a] for a in _CXO_2488_LINES} == _CXO_2488_LINES
         for action, copy in UNWIRED_WRITE_DECLINES.items():
             low = copy.lower()
             assert "can't" in low, f"{action}: curated copy must stay definite"
             for hedge in ("may have misread", "didn't recognize", "might", "not sure"):
                 assert hedge not in low, f"{action}: curated copy must not hedge"
-            has_yet = re.search(r"\byet\b", low) is not None
-            has_plan = "on the way" in low
-            assert has_yet == has_plan, f"{action}: 'yet' only together with 'on the way'"
-            assert has_plan == (action in promises), f"{action}: a promise is named in this test"
-            if not has_plan:
-                assert (
-                    "github" in low or "settings" in low
-                ), f"{action}: a line that promises nothing names a place or an alternative"
+            assert re.search(r"\byet\b", low) is None, f"{action}: no 'yet' (issue 2488)"
+            for promise in ("on the way", "for now", "soon", "coming"):
+                assert promise not in low, f"{action}: no roadmap promise ({promise!r})"
+            assert (
+                "github" in low or "settings" in low
+            ), f"{action}: a line that promises nothing names a place or an alternative"
         # A message passed alongside a curated action changes nothing (#1730 is
         # generic-only; no echo on the definite declines).
         assert (

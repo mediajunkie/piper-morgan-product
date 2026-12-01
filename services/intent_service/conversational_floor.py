@@ -850,6 +850,20 @@ class FloorResponse:
     # armed but nothing was dropped). Lets measurement count guard activity
     # without re-reading reply prose (services/intent_service/scope_guard.py).
     scope_guard_dropped: int = 0
+    # Issue 2476 (Arch 2026-12-01, mail 01M8SGX7V7): which provider and model answered
+    # this reply, as the LLM client reported it. None when the client did not say (a
+    # fallback reply, or a client that fills nothing). Provider and model only.
+    served_model: Optional[Dict[str, str]] = None
+
+    def served_model_data(self) -> Dict[str, Any]:
+        """The ``served_model`` key for the turn's ``intent_data``: present on a floor
+        reply the client answered, ABSENT (never null-filled) otherwise. A seat reads
+        it from its own response, so a measurement can name the model a person was
+        actually served; nothing on the host's log said so (info lines do not reach
+        it). It carries no content and is no secret."""
+        if not self.served_model:
+            return {}
+        return {"served_model": dict(self.served_model)}
 
     def to_log_dict(self) -> Dict[str, Any]:
         """Produce a dict for instrumentation logging."""
@@ -1138,6 +1152,16 @@ def _push_muted_on_slice(session_id: str, user_id: Optional[str]) -> bool:
         return conv is not None and conv.push_session_muted_at is not None
     except Exception:  # silent-ok: an unreadable slice reads as not muted (today's behaviour)
         return False
+
+
+def _served_model(served: Dict[str, str]) -> Optional[Dict[str, str]]:
+    """``{"provider": …, "model": …}`` from what the LLM client filled (#1620), or None
+    when it did not name both. Exactly those two keys: nothing else the client may put
+    in that dict reaches a response."""
+    provider, model = served.get("provider"), served.get("model")
+    if not (isinstance(provider, str) and provider and isinstance(model, str) and model):
+        return None
+    return {"provider": provider, "model": model}
 
 
 class ConversationalFloor:
@@ -2253,14 +2277,23 @@ class ConversationalFloor:
                 user_id=ctx.user_id,  # #1415: per-user provider selection
                 served=_served,
             )
-            logger.info(
-                "floor_reply_served_model",
-                provider=_served.get("provider"),
-                model=_served.get("model"),
-                intent_category=ctx.intent_category,
-                intent_action=ctx.intent_action,
-                session_id=ctx.session_id,
-            )
+            # Arch 2026-12-01 (01M8SGX7V7): this was an info line, and the hosts run the
+            # root logger at WARNING, so it never reached beta's log. It goes through the
+            # evidence logger now (#2350), with no text, no user id and no session id:
+            # the two names and the route are enough to tally which model testers get.
+            served_model = _served_model(_served)
+            try:
+                from services.infrastructure.logging.evidence import evidence
+
+                evidence(
+                    "floor_reply_served_model",
+                    provider=_served.get("provider"),
+                    model=_served.get("model"),
+                    intent_category=ctx.intent_category,
+                    intent_action=ctx.intent_action,
+                )
+            except Exception as e:  # silent-ok: logged; an evidence line must never fail the reply
+                logger.warning("floor_reply_served_model_evidence_failed", error=str(e))
 
             # #1570: internal scaffolding is structurally unrenderable in user
             # copy — strip it here, at the single seam every floor reply
@@ -2452,6 +2485,7 @@ class ConversationalFloor:
                 user_message=ctx.user_message,
                 provenance=_response_provenance,
                 scope_guard_dropped=scope_guard_dropped,
+                served_model=served_model,
             )
 
         except LLMKeyRequiredError:
