@@ -76,6 +76,16 @@ async def test_the_number_comes_from_the_reads_data_not_the_words(svc, sid):
 
 
 @pytest.mark.asyncio
+async def test_an_item_with_no_repository_is_not_a_single_issue(svc, sid):
+    """Arch's check (mail 01M8SDJ9YY): the native read carries no repository in its
+    data and gets no fallback, so it records ``(None, n)``. That is the not-single
+    marker, never a single issue with no repository; an earlier single is not kept."""
+    record_shown_issues(sid, USER, [(SHOWN_REPO, 9)])
+    await _show(svc, sid, GitHubIssueResult(item=dict(ISSUE_1), resolved_repo=None))
+    assert _slot(sid) == (None, None)
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "reason", [DegradationReason.RESOURCE_NOT_FOUND, DegradationReason.UNREACHABLE]
 )
