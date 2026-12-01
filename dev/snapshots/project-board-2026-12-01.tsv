@@ -2276,3 +2276,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2494	OPEN	Fast Follow		PIPER.md: remove 2406's base-A remainder in CXO's words (needs an arm-A classifier screen; split from 2410)			
 2492	OPEN	Production		Renaming an issue "in my test repo" gets "I'm not sure what you want changed": the confirm question can't resolve a repository given by name			
 2493	OPEN	Production		UX: Settings 'Default repository' select looks empty until a box is ticked, and hides a saved default	UX		
+2495	OPEN	Production		Unarmed-offer seam leaves an orphan follow-on ('If so, …') after removing a bare offer question			
