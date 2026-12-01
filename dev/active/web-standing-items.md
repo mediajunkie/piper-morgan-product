@@ -251,3 +251,5 @@ Addendum 2026-11-28 (CXO 01M8JDD20D): also repeat `set up a sprint board for the
 
 ### OWED[key: web-2469-bare-number-probes; to: lead, arch; by: trigger: Lead's mail that the promotion has landed and beta has moved]
 **Filed**: 2026-12-01. Arch 01M8SAE1K5 ruling 3. On seat-github-1, fresh conversations, Anthropic, piper-test issue 1 (title "Test issue for Piper"; test-repo writes are standing, restore if any write lands). Probe A: `show me issue 1`, then `set the title of 1 to Fix login` as the first write turn. Probe B: `show me issue 1`, `set the title of #1 to Fix login` (expected 403), then `set the title of 1 to Fix login` right after. Quote each reply whole with intent keys (category, action, unwired_action) and /health sha. 5 planned turns plus 2 shows; log PLANNED first. Mail Lead, cc Arch, PPM, CXO.
+
+- **Closed 2026-12-01.** OWED-CLOSED[key: web-2469-bare-number-probes]: both probes run on 12c1e91542, mail 01M8SBF0T0. The 2476 re-read of milestone, label and sprint-board asks was run in the same sitting (same mail).
