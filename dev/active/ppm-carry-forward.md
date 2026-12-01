@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-11-29 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
+**Last rewritten**: 2026-11-30 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -1166,7 +1166,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Waiting, with blockers:** 2473 and 2471 (xian's yes via Exec); 2474 and 2466 (Lead); 2468 (2472, xian's Fly read); self-host packet (Docs); MUX document discussion (Tue 12-01; Arch's comparison at `docs/internal/architecture/current/document-mux-comparison.md`).
 - **Rules carried:** mail IDs only from the send output; no estimated minutes in logs; row notes name rows; split a row rather than tick half. New: a "not reached" close needs the served reply, not the route; a floor substitute must name and match the served base (memory: verify-at-the-right-layer, sixth instance).
 
-## Now (rewritten at the 11-29 21:33 STOP, 21:34; carry into 11-30)
+## Superseded Now block (11-29 21:33 STOP; replaced 11-30 21:33 STOP)
 
 - **State (gh, 21:33 STOP):** Production 343 open = plan Total; 0 unmilestoned; map v265; main CI 12 of 12 green. No beta promotion on 11-29 (origin/main log), so beta still serves what it served at the 11-28 STOP.
 - **Closed 11-29:** 2480 (OpenAI cells on the tester base; closes of 2463 and 2470 stand). Lead's 2483 closed as a duplicate of 2482.
@@ -1179,3 +1179,16 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Invite hold:** 2342 and 2282 rows 2 and 4 wait on Step G (Exec's 14:01 fire added the seat connector step; no sitting-done word by 21:33). Then the lift memo to Exec, then the cohort note.
 - **Waiting, with blockers:** 2473 and 2471 (xian's yes via Exec); 2466 (Lead); 2468 (2472); 2481 (Arch, with 2410); 2474's last row (a person following guide step 8); MUX document discussion (Tue 12-01).
 - **Rules carried:** mail IDs only from the send output; no estimated minutes in logs; split a row rather than tick half; floor evidence names the served base; a prompt line lands only on a gap larger than run spread.
+
+## Now (rewritten at the 11-30 21:33 STOP, 21:34; carry into 12-01)
+
+- **State (gh, 21:33 STOP):** Production 342 open = plan Total; 0 unmilestoned; map v266; main CI 12 of 12 green, 0 stalled. No beta promotion on 11-30 (origin/main log).
+- **Closed 11-30:** 2257 (Arch's option 1, `7cc4aa7587`, Tests 46544287865 green; plan Q 36 to 35, Total 343 to 342). 2485 (Ongoing; gates restored at `209406010c`, timing test deleted at `c7e72aa423`, Tests 46569650497 and 46572461733 green).
+- **Placed 11-30:** 2484 (FLY-AUDIT, Ongoing, Todo); 2485 (Ongoing, Todo, then closed).
+- **Briefing:** the Invite hold line in BRIEFING-CURRENT-STATE was refreshed from live box counts (2261 closed 11-27; 2342 14 done, 3 open; 2282 2 done, 2 open; both wait on Step G (a)).
+- **Landed on main, waiting for the promotion:** D (`48c32f2aaa`), the seam fix (`b29c5e5002`), 2474 owner-first sign-up (`cfc52fa231`, migration `w2474owner`), 2257, 2485. The promotion needs xian's yes on the migration via Exec. Then PPM releases the served turns to Web on seat-tester-1 (milestone, label, sprint-board asks), CXO judges, PPM ticks 2476 and 2478.
+- **2469:** the read turns ran and worked (released 01M8PRB82V1PHFT8PGMZHFNN6T). Web's classifier refused the first title write. HOST's option (a): title writes on issue 1 of `pipermorgan/piper-test` only, quoting the title before and after and restoring it to "Test issue for Piper". The go is xian's, via Exec (on the rollup). Correct my 11-29 slip: the repo is `pipermorgan/piper-test` and its only issue is issue 1. Exec's 11-30 06:50 rule: work pauses only while xian is actually in a step.
+- **Invite hold:** 2342 and 2282 remaining rows wait on Step G (a): xian's Connect, the seat-github-1 sign-in and Allow. Then the lift memo to Exec, then the cohort note.
+- **Waiting, with blockers:** 2473 and 2471 (xian's yes via Exec); 2466 (Lead); 2468 (2472); 2481 (Arch, with 2410); 2482 (router lane); 2474's last row (a person following guide step 8).
+- **Tue 12-01:** MUX document discussion with xian. PPM's read went to Exec 11-27 (01M8F9844X); Arch's comparison (`document-mux-comparison.md`) and CXO's person-side page are on main. Nothing more owed from PPM before it; after it, PPM places any issues the decisions create.
+- **Rules carried:** mail IDs only from the send output; no estimated minutes in logs; split a row rather than tick half; floor evidence names the served base; a prompt line lands only on a gap larger than run spread; close only after the Tests run on the landing commit is green.
