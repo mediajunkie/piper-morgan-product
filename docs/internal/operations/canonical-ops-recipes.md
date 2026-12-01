@@ -1,8 +1,10 @@
 # Canonical Ops Recipes
 
-Three copy-pasteable procedures that otherwise get reconstructed from tacit knowledge every
+Copy-pasteable procedures that otherwise get reconstructed from tacit knowledge every
 session (per MEM-EVAL corpus analysis #1272; filed as #1277). These are command patterns and
 gotchas, not full docs — each links out to the fuller explanation where one already exists.
+
+**Numbering a new recipe** (xian, 2026-12-01, via Exec; pattern-063's rule): no number in a draft or a handoff. Take the next free number at commit time, from a fresh `git fetch` of this file. Cross-references wait until the number exists.
 
 ---
 
