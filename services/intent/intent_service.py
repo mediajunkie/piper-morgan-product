@@ -8271,11 +8271,20 @@ class IntentService:
             from services.mcp.consumer.connector import DegradationReason
             from services.mcp.consumer.github_adapter import GitHubMCPSpatialAdapter
 
+            # 2459 rule 1, extended (Arch 2026-12-01, mail 01M8SDADMW): this turn is a
+            # single-issue read, so until it shows the issue the last-shown slot says
+            # "not a single issue" (a failed, degraded or not-found read below leaves
+            # it so). After the referent above was read from that slot, never before.
+            record_shown_issues(session_id, _user_id, [])
             connector_result = await GitHubMCPSpatialAdapter().get_issue_connector(
                 _user_id, issue_number=issue_number, explicit_repo=explicit_repo
             )
+            # The repository the connector read was scoped to. The native read below
+            # resolves its repository internally, so it gets no such fallback.
+            _read_repo: Optional[str] = None
             if connector_result.item is not None:
                 issue = connector_result.item
+                _read_repo = connector_result.resolved_repo
             elif (
                 connector_result.degradation
                 and connector_result.degradation.reason is DegradationReason.CONNECT_REQUIRED
@@ -8381,6 +8390,18 @@ class IntentService:
                     workflow_id=workflow_id,
                     requires_clarification=False,
                 )
+
+            # 2459 rule 1, extended: the read handed the person exactly one issue, so it
+            # is the session's last-shown issue. Repository and number come from the
+            # read's data (the item's own repository, else the repository the connector
+            # read was scoped to; the item's own number), never from the reply text or
+            # the request's words. It feeds the router's RECENT ISSUE line; it licenses
+            # no write (rule 2's gate still needs a typed number or the created head).
+            from services.intent_service.issue_list_header import repo_of_item
+
+            record_shown_issues(
+                session_id, _user_id, [(repo_of_item(issue) or _read_repo, issue.get("number"))]
+            )
 
             # Format issue details. Labels/assignees may be dicts (raw GitHub API) OR plain
             # strings (the normalized native get_github_issue_direct shape + the #1327 connector

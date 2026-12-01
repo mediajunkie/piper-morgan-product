@@ -1229,7 +1229,12 @@ the #1394 ledger head via `services/intent_service/session_activity_read.py`
 `shown_issue.choose_issue_referent`, the newer of that ledger head and a single
 issue a read showed; the line's text is unchanged. Every issue write that takes
 a number passes `issue_write_gate.gate_issue_write` first, so a shown issue in
-that line never becomes a write target unless the person types its number)
+that line never becomes a write target unless the person types its number.
+**2026-12-01 (Arch, mail 01M8SDADMW):** the single-issue read,
+`_handle_review_issue_query`, now records the issue it showed, from the read's
+data; until then only the issue listing and the status gather did, so after
+`show me issue 1` the line was empty and the router read a following bare
+number as a todo position, `update_todo`, on its first attempt 7 times of 10)
 (the query extracted to ONE shared home — `classifier._resolve_issue_referent`
 now calls the same `list_session_activities`/`issue_head` instead of its two
 inline copies), `collaboration_gate.read_declared_working_mode` (the DECLARED
