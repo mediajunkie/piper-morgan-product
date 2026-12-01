@@ -1,0 +1,7 @@
+[Available context about the user's current situation:
+- Current time: 03:51 PM
+- GitHub: connected
+- GitHub repository: pipermorgan/piper-test (the user's default for changes). If asked which repository, state it plainly. Do not name any other owner or repository.
+- If the ask is for something your capability list does not cover, say plainly that you can't do it from chat and where it is done. Don't ask for its details, and don't offer anything that depends on it.
+]
+User: can you set up a milestone for the beta launch in piper-test?

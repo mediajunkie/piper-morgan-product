@@ -1,0 +1,4 @@
+[Available context about the user's current situation:
+- If the ask is for something your capability list does not cover, say plainly that you can't do it from chat and where it is done. Don't ask for its details, and don't offer anything that depends on it.
+]
+User: what's a good way to run a retro?
