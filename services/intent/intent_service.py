@@ -3798,6 +3798,7 @@ class IntentService:
                             "blocked_by_ethics": True,
                             # Raw explanation preserved for audit, NEVER user-routed
                             "audit_explanation": ethics_decision.explanation,
+                            **floor_response.served_model_data(),  # issue 2476
                         },
                     )
 
@@ -22197,6 +22198,7 @@ Add any additional information here.
                 "original_message": intent.original_message,
                 "floor_hit": True,  # Issue #911: Instrumentation
                 "context_keys": list(domain_context.keys()),
+                **response.served_model_data(),  # issue 2476
             },
             workflow_id=None,  # No workflow — conversational response
             requires_clarification=False,
@@ -22354,6 +22356,7 @@ Add any additional information here.
                 "original_message": intent.original_message,
                 "floor_hit": True,  # Issue #911: Instrumentation
                 "context_keys": list(domain_context.keys()),
+                **response.served_model_data(),  # issue 2476
             },
             workflow_id=None,  # No workflow — conversational response
             requires_clarification=False,
@@ -22491,6 +22494,7 @@ Add any additional information here.
                 "confidence": intent.confidence,
                 "original_message": intent.original_message,
                 "floor_hit": True,  # Issue #907: Instrumentation flag
+                **response.served_model_data(),  # issue 2476
             },
             workflow_id=None,  # No workflow — conversational response
             requires_clarification=False,
