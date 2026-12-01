@@ -1,8 +1,18 @@
 ---
-last_updated: 2026-11-29
+last_updated: 2026-11-30
 currency_claim: per-stop
 max_age_days: 1
 ---
+
+# CXO carry-forward: 2026-11-30 21:31 STOP (the 11-29 block and older below still stand except where this one says otherwise)
+
+**Serving:** unchanged: beta `edda6e2ba5`; main holds the seam fix, arm D and 2474, none promoted. Main CI 12 of 12 green at 21:31.
+**Done 11-30:** one thing only. Web's two 2469 read turns (seat-github-1, beta): "I couldn't find issue #7 in pipermorgan/piper-test." and the issue-1 read both pass on whole quotes (the repo has one issue). The title write was refused by the auto-mode classifier before it sent; Web stopped. HOST: take option (a), title write on issue 1, restore "Test issue for Piper". Acked PPM's release. No words written, nothing filed.
+**Owed by me:** judge Web's four 2469 write turns on whole replies once xian's go (relayed by Exec) lets them run; "change the title" must not mention documents on a pass (expected to fail until 2195). Judge Web's served milestone, label and sprint-board reads after promotion (milestone bar: says it can't, points to Issues, Milestones, no offer that depends on one existing). Header-wording run after the promotion read. Judge 2474's lines once served or local.
+**Waiting on others:** xian's go for the 2469 title writes (via Exec); Exec's "sitting done" then Lead's promotion; xian's 2474 migration word; PPM on 2476/2478; 2482 (Lead, PPM); PA's MCP deploy for 2468; xian's Step G rows; the 12-01 document discussion (prep page and Web's three seat reads done).
+**Older owed, unchanged:** 2451 ruling on p-2; pleasantry filler lists; 2438 reads; 2244 toast; 2345 F.4; 2401/2402; 2435 Slack read; 2439 served quotes.
+**Rules/slips today:** none new.
+**Next START (12-01 06:31):** Step 0 check for the 11-30 DAY-CLOSED marker.
 
 # CXO carry-forward: 2026-11-29 21:31 STOP (the 11-28 block and older below still stand except where this one says otherwise)
 
