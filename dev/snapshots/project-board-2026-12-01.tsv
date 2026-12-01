@@ -2270,3 +2270,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2485	CLOSED	Ongoing		standup performance tests: two gates commented out, two baseline-only; restore or delete	bug		COMPLETED
 2487	OPEN	Fast Follow		UX: refused GitHub write shows only 'Resource not accessible by integration'	UX		
 2488	OPEN	Production		UX: unwired-write declines promise 'on the way' for six actions with no confirmed plan	UX		
+2489	OPEN	Production		Floor capability list claims GitHub actions on accounts with GitHub not connected			

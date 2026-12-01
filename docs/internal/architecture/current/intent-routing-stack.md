@@ -83,6 +83,22 @@ mode-declaration surface (which escapes the turn without touching the flow).
 Regression: `tests/unit/services/process/test_midgather_hold_1623.py` (PM's
 two verbatim turns e2e, stale-clock, explosive LLM).
 
+**Issue 2469, router-filled values raise PROCEED to COLLABORATE (2026-12-01, Arch's ruling, mail
+01M8SBB58J).** A `WorkflowEntry` may declare `router_filled_values`, a predicate over the turn's
+intent that is true when a value this op would write came only from the router's args (not the
+person's own words). At the rail, after `evaluate_consent` and in the same chain as #955's
+tightening check, a PROCEED or PROCEED_WITH_DISCLOSURE verdict then becomes COLLABORATE, so the
+entry's `write_ask` shows the values before anything is written, with no teach line (the person did
+ask directly). It only ever adds a check, and the default (None) changes nothing. Declared by
+`update_issue` alone (`write_confirm_words.update_issue_router_filled`, which shares the ask's one
+read, `resolve_update_issue_values`). Why: on beta, `rename #1 to Fix login again` routed to
+`update_issue` with the title in the router's args; the verdict for a direct imperative is
+PROCEED, so the ask never ran and the handler's condition 7 backstop said "I'm not sure what you
+want changed". **Unchanged, and intended (#1509):** a title the person typed (`set the title of
+#1 to X`) on a direct request is written with no question. Pins:
+`tests/unit/services/intent_service/test_update_issue_live_path_2469.py` (through
+`_dispatch_action_rail`).
+
 **#1509 unified consent gate (2026-08-13)** — `services/intent_service/consent_gate.py`
 generalizes #1190 + #1510 into ONE decision (`decide_consent(effect, framing, mode)`;
 the named boundary condition lives in that module's docstring, per #1509 AC-1). At the
