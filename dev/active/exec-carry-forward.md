@@ -9,8 +9,8 @@
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
 ## Tue 12-01 START, in order
-1. Retitle the rollup h1 to Tuesday (rollup v1231, `719UZ4h1NELjEwWZbDCceT`). Sprint 3 day 5 of 14. Drop anything answered overnight.
-2. Chase 11-30 closes still open at 22:01: Docs, Arch, PPM, CIO. Chase only if still open.
+1. DONE 12-01 06:02: rollup v1232 retitled Tuesday, day 5; Ship on the top card.
+2. DONE 12-01: Docs, CIO closed overnight; Arch and PPM chased (01M8RYM0RR).
 3. Ship #071 publishes TODAY (Tue 12-01) and xian had not given his first look by 22:01 Mon. Tell him first thing; if he can't look today, ask Comms what a one-day slip costs, and bring him that rather than pushing.
 4. Four xian asks on the rollup (none answered Mon): (a) the 2469 title write on pipermorgan/piper-test issue 1 with restore (HOST: option (a); relay his words quoted to Web cc PPM, HOST; Web stops if the classifier still refuses); (b) the 2474 promotion yes/no (no longer waits on Step G); (c) Step G Connect/Allow as seat-github-1; (d) Tue 12-01 document-model discussion hour.
 5. Promotion hold: released 11-30 06:50. Mail Lead AND Web to pause when xian starts a step.
