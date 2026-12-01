@@ -12,7 +12,7 @@
 1. DONE 12-01 06:02: rollup v1232 retitled Tuesday, day 5; Ship on the top card.
 2. DONE 12-01: Docs, CIO closed overnight; Arch and PPM chased (01M8RYM0RR).
 3. Ship #071 publishes TODAY (Tue 12-01) and xian had not given his first look by 22:01 Mon. Tell him first thing; if he can't look today, ask Comms what a one-day slip costs, and bring him that rather than pushing.
-4. Four xian asks on the rollup (none answered Mon): (a) the 2469 title write on pipermorgan/piper-test issue 1 with restore (HOST: option (a); relay his words quoted to Web cc PPM, HOST; Web stops if the classifier still refuses); (b) the 2474 promotion yes/no (no longer waits on Step G); (c) Step G Connect/Allow as seat-github-1; (d) Tue 12-01 document-model discussion hour.
+4. ANSWERED 12-01 09:03: 2469 test-repo writes are standing for Web (relayed 01M8S90PYE); promote beta (Lead 01M8S90MKW); skill review accepted (2486 closed; FOLD tasks 01M8S91KG9); Ship written today. Step G: xian found the steps too vague, so plain steps (password to clipboard, private window, claude.ai Settings Connectors, Connect, alpha.pipermorgan.ai/login as seat-github-1, check "Signed in as seat-github-1", Approve) are on rollup v1236, to run after Lead's promotion finishes.
 5. Promotion hold: released 11-30 06:50. Mail Lead AND Web to pause when xian starts a step.
 6. Queued for the next promotion, besides 2474: 2257 (7cc4aa7587), 2452 backlog zero (3892403b77, aec1506f1a), 2485 (209406010c, c7e72aa423), all without migrations. Ship #072 arc: the full-suite backlog is at zero, so any failing test turns main red.
 
