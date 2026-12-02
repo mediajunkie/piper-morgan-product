@@ -27,6 +27,7 @@ caching consequence because caching is per-source inside get_or_compute,
 not prompt-prefix-based.
 """
 
+import string
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -36,6 +37,22 @@ from services.intent_service.context_cache import ContextCache
 from services.utils.datetime_utils import ensure_utc, utc_now
 
 logger = structlog.get_logger()
+
+_REPO_NAME_CHARS = frozenset(string.ascii_letters + string.digits + "._-")
+_REPO_OWNER_CHARS = frozenset(string.ascii_letters + string.digits + "-")
+
+
+def _is_owner_name(value: Any) -> bool:
+    """A repository as ``owner/name``: the only shape stated to the floor as a fact, so
+    a stored string can never add a line of its own to the floor's facts. Plain
+    character checks on a STORED value; it never reads the person's message, and it is
+    deliberately not a regex (the binder ratchet counts every regex in this package)."""
+    if not isinstance(value, str) or value.count("/") != 1:
+        return False
+    owner, name = value.split("/")
+    if not owner or not name or owner[0] == "-" or owner[-1] == "-":
+        return False
+    return set(owner) <= _REPO_OWNER_CHARS and set(name) <= _REPO_NAME_CHARS
 
 
 def _recorded_reads_for(session_id, user_id) -> list:
@@ -1272,31 +1289,9 @@ class ContextAssembler:
 
         # #1155: GitHub connection flag (the high-priority issues themselves are
         # gathered below — this block only records whether GitHub is connected).
-        # #1547 (audit F2): from the canonical service, user-scoped and
-        # binding-first — the registry read was constant-false (#784), so this
-        # flag could never be True for anyone.
-        try:
-            from services.integrations.integration_status_service import (
-                IntegrationStatusService,
-                needs_reconnecting,
-            )
-
-            gh_status = await IntegrationStatusService().get_status(user_id, "github")
-            context["github_connected"] = bool(gh_status.get("configured"))
-            # #2072 follow-up (Arch's ruling): ``github_connected`` stays ``configured``
-            # (a connection exists), and this flag says whether it works, so the floor
-            # never renders a grant GitHub has rejected as plain "connected".
-            context["github_needs_reconnecting"] = needs_reconnecting(gh_status)
-            # #2151 ISS-STATUS: a check that couldn't run is not "not connected". The
-            # registered flag arms the floor's aggregate, and ``github_connected`` is
-            # left out so the floor renders no GitHub connection line either way.
-            if gh_status.get("check_failed"):
-                context.pop("github_connected", None)
-                context["integrations_source_failed"] = True
-        except Exception as e:
-            logger.warning("context_assembler_status_github_error", error=str(e))
-            context["github_needs_reconnecting"] = False
-            context["integrations_source_failed"] = True
+        # The read lives in ``gather_github_connection`` since issue 2476 lever 2, so the
+        # GUIDANCE floor turn states the same facts from the same read.
+        context.update(await self.gather_github_connection(user_id))
 
         # #983: Blocked items (open issues labeled `status: blocked`). Surfaced
         # for STATUS / PRIORITY / UNKNOWN-fallback. Cached (5min TTL).
@@ -1329,6 +1324,80 @@ class ContextAssembler:
                 context.update(hp_data)
 
         return context
+
+    async def gather_github_connection(self, user_id: Optional[str]) -> Dict[str, Any]:
+        """Whether GitHub is connected for this account, as the keys the floor renders
+        its GitHub line from (``github_connected``, ``github_needs_reconnecting``) and
+        the one trigger for the not-connected handling
+        (``conversational_floor.github_unavailable_by_context``).
+
+        One read, two callers: the STATUS/PRIORITY gather, and the GUIDANCE floor turn
+        (issue 2476 lever 2 and issue 2489, Arch 2026-12-01). The GUIDANCE turn carried
+        only the time, projects and priorities, so the floor answered a GitHub ask with
+        no fact about the account's connection: it offered to create issues for an
+        account with nothing connected, and guessed a repository owner.
+
+        #1547 (audit F2): from the canonical service, user-scoped and binding-first.
+        Only a verified read writes ``github_connected`` (#2151): a check that could
+        not run leaves the key out and sets ``integrations_source_failed``, so the
+        floor says it couldn't check rather than "not connected".
+        """
+        # Named ``context`` so the 2415 key guard's scan sees the keys written here.
+        context: Dict[str, Any] = {}
+        try:
+            from services.integrations.integration_status_service import (
+                IntegrationStatusService,
+                needs_reconnecting,
+            )
+
+            gh_status = await IntegrationStatusService().get_status(user_id, "github")
+            context["github_connected"] = bool(gh_status.get("configured"))
+            # #2072 follow-up (Arch's ruling): ``github_connected`` stays ``configured``
+            # (a connection exists), and this flag says whether it works, so the floor
+            # never renders a grant GitHub has rejected as plain "connected".
+            context["github_needs_reconnecting"] = needs_reconnecting(gh_status)
+            # #2151 ISS-STATUS: a check that couldn't run is not "not connected". The
+            # registered flag arms the floor's aggregate, and ``github_connected`` is
+            # left out so the floor renders no GitHub connection line either way.
+            if gh_status.get("check_failed"):
+                context.pop("github_connected", None)
+                context["integrations_source_failed"] = True
+        except Exception as e:
+            logger.warning("context_assembler_status_github_error", error=str(e))
+            context["github_needs_reconnecting"] = False
+            context["integrations_source_failed"] = True
+        return context
+
+    async def gather_github_default_repository(self, user_id: Optional[str]) -> Dict[str, Any]:
+        """The account's default GitHub repository and who designated it, as the keys
+        the floor renders its repository line from (``github_default_repository``,
+        ``github_default_repository_source``). Issue 2476 lever 2 and issue 2489 row (b)
+        (Arch 01M8SZ0T18, CXO 01M8SZ7H31, 2026-12-01): with "GitHub: connected" and no
+        repository stated, the floor named an owner the account does not have.
+
+        The same read the Settings page shows (issue 2493) and ``get_user_write_target``
+        uses. Called only for an account whose connection was verified. A failed read,
+        no default, or a value that is not ``owner/name`` writes nothing (#2151): no
+        line, never a guess.
+        """
+        out: Dict[str, Any] = {}
+        if not user_id:
+            return out
+        try:
+            from uuid import UUID
+
+            from services.integrations.github.repo_resolver import (
+                get_user_default_repo_and_source,
+            )
+
+            repo, source = await get_user_default_repo_and_source(UUID(str(user_id)), strict=True)
+        except Exception as e:  # silent-ok: logged; no line is the honest result
+            logger.warning("context_assembler_default_repository_error", error=str(e))
+            return out
+        if _is_owner_name(repo):
+            out["github_default_repository"] = repo
+            out["github_default_repository_source"] = source if source == "user" else None
+        return out
 
     async def _gather_calendar_context(self, user_id: str = None) -> Dict[str, Any]:
         """

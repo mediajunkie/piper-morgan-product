@@ -370,6 +370,9 @@ class TestTheKeyClassification:
 STATUS_GATHER_FUNCTIONS = (
     "gather_context",
     "_gather_status_priority_context",
+    # Issue 2476 lever 2: the GitHub connection read moved out of the STATUS gather into
+    # this method (the GUIDANCE turn uses it too). Its keys stay under this guard.
+    "gather_github_connection",
     "_gather_calendar_context",
     "_compute_calendar_context",
     "_get_user_context_cached",
