@@ -20,6 +20,7 @@ import pytest
 
 from services.intent_service.unarmed_offer import (
     OFFER_ONLY_STAND_IN,
+    STAND_IN_ALONE_SECOND_SENTENCE,
     detect_offer_questions,
     enforce_armed_offers,
     is_shape_two_predicate,
@@ -191,7 +192,9 @@ def test_the_short_lead_keeps_its_present_rewrite():
     out, _ = enforce_armed_offers("Got it — want me to go ahead?")
     # Issue 2476 (2026-11-29): tier 3 no longer restates the predicate. A bare one gets
     # the sentence this file's own ruling wrote for the widened form.
-    assert out == OFFER_ONLY_STAND_IN
+    # Issue 2495 (CXO 01M8TCARZG, Arch 01M8TCRES3): the stand-in alone is followed by the
+    # second fixed sentence.
+    assert out == f"{OFFER_ONLY_STAND_IN} {STAND_IN_ALONE_SECOND_SENTENCE}"
 
 
 def test_a_spaced_hyphen_is_a_dash():

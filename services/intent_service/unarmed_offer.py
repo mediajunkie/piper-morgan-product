@@ -359,6 +359,29 @@ def bind_catalogued_command(predicate: str) -> Optional[Tuple[CommandFamily, str
 # and an offer just vanished; this says the one fact the person may wonder about.
 OFFER_ONLY_STAND_IN = "I haven't changed anything."
 
+#: Issue 2495 (CXO's words, mail 01M8TCARZG; Arch's ruling, 01M8TCRES3). When the seam's
+#: whole output is the stand-in (every sentence of the reply was an unarmed offer), the
+#: person asked for something and got one true sentence that says nothing about what to
+#: do next. This fixed sentence follows it then, and only then. It reads no meaning,
+#: names no action and offers nothing; it invites the person to say it again, which is
+#: what an ask that did not route needs. A reply with any other text left is unchanged.
+STAND_IN_ALONE_SECOND_SENTENCE = "Tell me again what you'd like done."
+
+#: Issue 2495 (CXO's closed list, mail 01M8SYK0VE; accepted by Arch, 01M8SYM4VH). When
+#: the seam has just taken a question out, a sentence directly after it that opens with
+#: one of these answers a question nobody asked any more ("… I haven't changed anything.
+#: If so, what's the target date …", served on beta 12c1e91542). That sentence is removed
+#: too. Closed list, start of the very next sentence only, removal only: the seam may
+#: only shrink (ADR-080) and reads no meaning. Adding an opener is a reviewed change.
+ORPHAN_FOLLOW_ON_OPENERS = (
+    "If so,",
+    "If yes,",
+    "If not,",
+    "In that case,",
+    "If you do,",
+    "If that works,",
+)
+
 
 def rewrite_offer_sentence(predicate: str) -> str:
     """Turn an offered action into an imperative suggestion, never a yes/no ask.
@@ -677,6 +700,28 @@ def _has_words(text: str) -> bool:
     return any(ch.isalnum() for ch in text)
 
 
+def _drop_orphan_follow_on(text: str, at: int) -> Tuple[str, Optional[str]]:
+    """Issue 2495: ``at`` is where a question the seam just took out ended (after any
+    stand-in written in its place). If the very next sentence opens with one of
+    ``ORPHAN_FOLLOW_ON_OPENERS``, remove it. Returns the text and the removed sentence
+    (None when nothing was removed). "The very next sentence" is the first one with any
+    text in it, across spaces or a line break; nothing after it is looked at."""
+    rest = text[at:]
+    for start, end in _split_sentences(rest):
+        span = rest[start:end]
+        sentence = span.lstrip()
+        if not sentence.strip():
+            continue  # only whitespace (a line break): not a sentence yet
+        if not sentence.startswith(ORPHAN_FOLLOW_ON_OPENERS):
+            return text, None
+        lead = len(span) - len(sentence)
+        out = _splice(text, at + start + lead, at + end, "")
+        if not out[at:].strip():
+            out = out[:at] + out[at:].strip()  # nothing left after it: no trailing blank lines
+        return out, sentence.strip()
+    return text, None
+
+
 def enforce_armed_offers(
     text: str,
     *,
@@ -771,6 +816,19 @@ def enforce_armed_offers(
     for offer in reversed(offers):
         replacement = _rewrite_preserving_open_question(offer, read_failed=read_failed)
         out = _splice(out, offer.start, offer.end, replacement)
+        orphan = None
+        if replacement in ("", OFFER_ONLY_STAND_IN):
+            # The question is gone (tier 3, or the stand-in in its place): a follow-on
+            # that answered it goes too (issue 2495).
+            out, orphan = _drop_orphan_follow_on(out, offer.start + len(replacement))
+            if orphan is not None:
+                logger.warning(
+                    "floor_orphan_follow_on_removed",
+                    removed_sentence=orphan,
+                    session_id=session_id,
+                    user_id=user_id,
+                    intent_category=intent_category,
+                )
         logger.warning(
             "floor_unarmed_offer_rewritten",
             original_sentence=offer.sentence,
@@ -784,4 +842,7 @@ def enforce_armed_offers(
     if not _has_words(out):
         # Every sentence of the reply was an unarmed offer in no catalogued family.
         out = OFFER_ONLY_STAND_IN
+    if out.strip() == OFFER_ONLY_STAND_IN:
+        # Issue 2495: the stand-in alone gets CXO's second fixed sentence.
+        out = f"{OFFER_ONLY_STAND_IN} {STAND_IN_ALONE_SECOND_SENTENCE}"
     return out, len(offers)
