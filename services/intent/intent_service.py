@@ -14461,6 +14461,10 @@ class IntentService:
             # means an empty body, never an echo of the command that asked
             # for the issue.
             description = intent.context.get("description") or slots.get("body") or ""
+            # Issue 2501: a question armed after a repository answer bound the held
+            # body too; the "yes" writes exactly that.
+            if _bound_issue and "body" in _bound_issue:
+                description = _bound_issue["body"] or ""
             repository = (
                 intent.context.get("repository")
                 or intent.context.get("repo")
