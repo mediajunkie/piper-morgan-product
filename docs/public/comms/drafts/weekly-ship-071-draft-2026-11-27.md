@@ -85,7 +85,7 @@ Sprint 3 runs for two weeks from Friday, November 27 to Thursday, December 10. I
 2. **Both first-session paths work for a brand-new account.** A product manager with a GitHub repository can connect it and ask Piper about their issues; one without a repository can create a project in chat and add tasks to it.
 3. **Push the completed work on main:** Close out unfinished business from sprint 2 and push to beta.
 4. **Document model review prepared:** Arch and CXO to prepare a comparison of the existing code and roadmap with the MUX docs vision, with recommendations, ready for my review and discussion. 
-5. Standing editorial goals: Publish "Mark One Eyeball" (Saturday, Nov 28), this Ship (Wednesday, December 2), and the next narrative blog post, "Ready or Not" (Thursday, December 3).
+5. Standing editorial goals: Publish "Mark One Eyeball" (Saturday, Nov 28), this Ship (Tuesday, December 1), and the next narrative blog post, "Ready or Not" (Thursday, December 3).
 
 # 🚧 Blockers & asks
 
