@@ -877,6 +877,113 @@ CREATE_AFTER_REPOSITORY_DECLINE = "Okay — I won't create that issue. Nothing h
 DESCRIPTION_FROM_PERSON_KEY = "description_from_person"
 
 
+# Issue 2501, comment (Arch's option (a), mail 01M8W8NQTB; CXO's words, mail 01M8W7AA78).
+# The comment handler finds the text with a model call. That reading is made ONCE, on
+# the turn the person asked; the handler records it here on the held intent before any
+# repository question is armed. After the repository answer it is shown whole and
+# posted byte for byte from the record. Nothing extracts again on the answer turn.
+HELD_COMMENT_KEY = "held_comment"
+COMMENT_AFTER_REPOSITORY_QUESTION = (
+    'Post this comment on issue #{number} in {repository}? "{text}" (yes/no)'
+)
+COMMENT_AFTER_REPOSITORY_DECLINE = "Okay — I won't post that comment. Nothing has been posted."
+#: Said after a repository answer when no comment text was held (nothing to show, so
+#: nothing is posted).
+COMMENT_TEXT_ASK = (
+    "I couldn't find the comment text. Please specify what you'd like to say "
+    "(e.g., 'comment on issue #123 saying this looks great')."
+)
+#: A chat line shows this much of a long comment, then says how much more there is
+#: (CXO: never cut it without saying so). The whole text is what is posted.
+COMMENT_SHOWN_LIMIT = 600
+
+
+def shown_comment_text(text: str) -> str:
+    """The comment as the question shows it: whole, or its start plus how much more."""
+    if len(text) <= COMMENT_SHOWN_LIMIT:
+        return text
+    rest = len(text) - COMMENT_SHOWN_LIMIT
+    return f"{text[:COMMENT_SHOWN_LIMIT]}... plus {rest} more characters"
+
+
+def hold_comment(intent: Any, issue_number: int, text: str) -> None:
+    """Record the handler's one reading of the comment on the intent a repository
+    question may hold (copy-on-write, like ``bind_write_values``)."""
+    intent.context = dict(intent.context or {})
+    intent.context[HELD_COMMENT_KEY] = {"issue_number": issue_number, "text": text}
+
+
+def _is_held_comment(intent: Any) -> bool:
+    from services.intent_service.workflow_dispatcher import get_action_workflows
+    from services.intent_service.workflow_entries import run_comment_issue_workflow
+
+    entry = get_action_workflows().get(str(getattr(intent, "action", None) or ""))
+    return entry is not None and getattr(entry, "entry_point", None) is run_comment_issue_workflow
+
+
+async def _arm_comment_question(
+    intent: Any,
+    *,
+    session_id: str,
+    user_id: Optional[str],
+    intent_service: Any,
+) -> Optional[Dict[str, Any]]:
+    """Issue 2501: the 2492 rule for a held comment. After the repository is bound, show
+    the held text with the issue and the repository (CXO's question) and post nothing;
+    the "yes" posts exactly the bound text.
+
+    None ONLY when the held intent is not a comment. For a comment this always returns
+    a reply, so a held comment is never dispatched as confirmed from here: with no text
+    held it asks for the comment; when the GitHub App check refuses, it says that line.
+    No model is called."""
+    if not _is_held_comment(intent):
+        return None
+    from services.intent_service import write_confirm_words as _words
+    from services.intent_service.consent_gate import build_consent_check_offer
+    from services.mcp.consumer.github_adapter import github_app_write_refusal_line
+
+    context = intent.context or {}
+    repository = context.get("repository")
+    intent_data = {
+        "category": "execution",
+        "action": getattr(intent, "action", None),
+        "repository": repository,
+    }
+    held = context.get(HELD_COMMENT_KEY)
+    text = held.get("text") if isinstance(held, dict) else None
+    number = held.get("issue_number") if isinstance(held, dict) else None
+    if not isinstance(text, str) or not text.strip() or not isinstance(number, int):
+        return {"message": COMMENT_TEXT_ASK, "intent_data": intent_data}
+    refusal = await github_app_write_refusal_line(user_id, repository)
+    if refusal is not None:
+        return {"message": refusal, "intent_data": intent_data}
+    _words.bind_write_values(
+        intent, "comment_issue", issue_number=number, repository=repository, comment_text=text
+    )
+    words = _words.ConfirmWords(
+        question=COMMENT_AFTER_REPOSITORY_QUESTION.format(
+            number=number, repository=repository, text=shown_comment_text(text)
+        ),
+        summary=f"post that comment on issue #{number} in {repository}",
+        decline=COMMENT_AFTER_REPOSITORY_DECLINE,
+    )
+    confirmation = build_consent_check_offer(intent, words, teach=False)
+    intent_service.workflow_offer_service.set_pending_offer(
+        session_id, confirmation.offer, user_id=user_id
+    )
+    logger.info(
+        "repo_answer_armed_comment_question",
+        repository=repository,
+        text_chars=len(text),
+        session_id=session_id,
+    )
+    return {
+        "message": confirmation.question,
+        "intent_data": {**intent_data, "consent_check_pending": True},
+        "requires_clarification": True,
+    }
+
+
 def _held_create_title(intent: Any, intent_service: Any) -> Optional[str]:
     """The title a held create would file, read the way the handler and the ask read
     it (the context, then the slot-fill of the person's message), or None."""
@@ -1082,6 +1189,15 @@ async def _bind_and_dispatch(
                     # branch below re-arms and says so.
                     if result is None and _held_create_title(intent, intent_service):
                         hold_dispatch = True
+                if result is None and not hold_dispatch:
+                    # Issue 2501: a held comment shows its text, issue and repository.
+                    # Always a reply for a comment (never a confirmed dispatch here).
+                    result = await _arm_comment_question(
+                        intent,
+                        session_id=session_id,
+                        user_id=user_id,
+                        intent_service=intent_service,
+                    )
             if result is None and not confirm_first and not hold_dispatch:
                 result = await run_confirm_pending_action_workflow(
                     session_id=session_id,
