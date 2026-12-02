@@ -36,7 +36,7 @@ xian: "HOST's line is approved." xian sends it from his mailbox; HOST gives the 
 
 ## xian's sitting (paused, resume where he is)
 - Step 3 done 11-27 night: GitHub and Calendar connected on beta, both redirects named beta. Test All passed on his account 11-28 (2475). Cohort note approved 11-28.
-- Step G part 2 PASSED 12-01 11:10 (PZ 01M8SG8MPY; HOST closed the row 01M8SGFRD6). The first add on 11-29 had consented as xian; xian redid it in incognito as seat-github-1. Remaining, in one xian sitting (~15 min, his choice of time): part 3 (paste 1a dry-run remove, 1b remove, PZ's refused read, paste 2 add back, PZ's read), then the Ending. The zero-install read: piper-test is now at Write (12-01), so it is put back at Write, not Read. The F.3 installed-apps read is still owed (no longer blocks 2469).
+- Step G FINISHED 12-01: part 2 passed after the redo, part 3 PASS (PZ 01M8SKDN7P), the Ending (allowlist 2 to 1; seat connector removed), and the 2342 revoke (xian about 17:05). Open: Web/Lead read rejected 1 and the card for 2342; then xian's seat-github-1 GitHub reconnect (timing his; HOST: reconnect only after the read, in the seat's own session, the consent naming the seat); PPM 01M8T4GPWQ lists the rows that wait on it.
 - Hold Lead's promotions only while he's actually in a step. Released 11-30 06:50 (01M8PEY23F to PA cc Lead); mail Lead AND Web (2469 served reads on seat-github-1, released by PPM 01M8PRB82V) to pause when xian starts a step. Promotions run 07:00 to 21:00. The 2474 promotion still needs xian's yes (rollup v1229, now asked without waiting on Step G).
 - Afterwards: Slack card Disconnect (harmless leftover); the manual-credentials card on the Calendar page goes to CXO (they'd deprecate it).
 
