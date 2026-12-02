@@ -145,6 +145,10 @@ KEY_CLASSIFICATION = KeyClassification(
             "github_connected",
             "github_needs_reconnecting",
             "integrations_source_failed",
+            # Issue 2489 row (d): connected, the app installed on no repository. A
+            # GitHub state. B has no words for it (``github_kind`` is None), so the
+            # floor runs on that turn as it does today.
+            "github_app_not_installed",
             # GitHub setup: no repository resolves. A GitHub state, said by the line.
             "github_repo_unconfigured",
             # A GitHub content read that failed: "can't give you / couldn't check

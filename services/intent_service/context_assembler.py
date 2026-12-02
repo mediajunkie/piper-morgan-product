@@ -1292,6 +1292,11 @@ class ContextAssembler:
         # The read lives in ``gather_github_connection`` since issue 2476 lever 2, so the
         # GUIDANCE floor turn states the same facts from the same read.
         context.update(await self.gather_github_connection(user_id))
+        # Issue 2489 row (d): for a verified, working connection, whether the app is
+        # installed nowhere (then the GitHub reads below fail for that one reason, and
+        # the floor is told the reason, not "a read failed").
+        if context.get("github_connected") and not context.get("github_needs_reconnecting"):
+            context.update(await self.gather_github_install_state(user_id))
 
         # #983: Blocked items (open issues labeled `status: blocked`). Surfaced
         # for STATUS / PRIORITY / UNKNOWN-fallback. Cached (5min TTL).
@@ -1366,6 +1371,53 @@ class ContextAssembler:
             logger.warning("context_assembler_status_github_error", error=str(e))
             context["github_needs_reconnecting"] = False
             context["integrations_source_failed"] = True
+        return context
+
+    async def gather_github_install_state(self, user_id: Optional[str]) -> Dict[str, Any]:
+        """Whether the Piper GitHub app is installed on NONE of this account's
+        repositories, as the one key the floor renders its install line from
+        (``github_app_not_installed``). Issue 2489 row (d) (Arch's rulings 01M8VJG0GK and
+        01M8VKDY85; CXO's words 01M8VJJRJ2 and 01M8VJRD8K): served on beta, a person who
+        had connected GitHub and installed the app nowhere asked what was going on in
+        their GitHub and was told nothing about installing it. The floor had two "a read
+        failed" flags and no cause.
+
+        The read is the adapter's ``app_install_state``, the one the Integrations card
+        uses, so the floor's fact and the card's label cannot disagree. It is held per
+        HTTP request (issue 2379) and never across requests; nothing is cached here.
+
+        Only ``none`` writes the key. ``some``, ``not_app`` and ``unknown`` (the read did
+        not answer), and anything raised, write nothing: never "not installed" on a
+        read that didn't answer (#2151). The value is the degrade's own detail constant,
+        chosen by ``app_install_url()`` exactly as the adapter's install step chooses:
+        with no install link to give, the line must not point to an install step.
+
+        Call only for a verified, working connection."""
+        # Named ``context`` so the 2415 key guard's scan sees the key written here.
+        context: Dict[str, Any] = {}
+        if not user_id:
+            return context
+        try:
+            from services.mcp.consumer.github_adapter import (
+                INSTALL_STATE_NONE,
+                GitHubMCPSpatialAdapter,
+            )
+            from services.mcp.consumer.github_app_grant import app_install_url
+            from services.mcp.consumer.github_app_install import (
+                DETAIL_APP_INSTALL_LINK_MISSING,
+                DETAIL_APP_NOT_INSTALLED,
+            )
+
+            state = await GitHubMCPSpatialAdapter().app_install_state(user_id)
+            if state == INSTALL_STATE_NONE:
+                context["github_app_not_installed"] = (
+                    DETAIL_APP_NOT_INSTALLED
+                    if app_install_url() is not None
+                    else DETAIL_APP_INSTALL_LINK_MISSING
+                )
+        except Exception as e:  # silent-ok: logged; no line is the honest result
+            logger.warning("context_assembler_install_state_error", error=str(e))
+            context.pop("github_app_not_installed", None)
         return context
 
     async def gather_github_default_repository(self, user_id: Optional[str]) -> Dict[str, Any]:
