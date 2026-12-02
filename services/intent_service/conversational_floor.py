@@ -1196,16 +1196,16 @@ GITHUB_NOT_CONNECTED_GUIDANCE_LINE = (
 )
 
 
-#: Issue 2489 row (c), CXO's words (mail 01M8T8YHB7). 2072's line says issue and PR data
-#: is unavailable and carries no "don't offer": served on beta 7b1128d495 the floor, on a
-#: seat whose grant GitHub had rejected, offered to create issues beside that sentence.
-#: 2072's constraints carry over word for word. Names no capability (#1517, #1655).
+#: Issue 2489 row (c) (Arch's ruling, mail 01M8TA75R1, option 2). 2072's line says issue and
+#: PR data is unavailable and carries no "don't offer": served on beta 7b1128d495 the
+#: floor, on a seat whose grant GitHub had rejected, offered to create issues beside
+#: that sentence. On a GUIDANCE turn the line is 2072's, byte for byte, plus this one
+#: sentence. (A full rewording was measured first and dropped: it traded the offer for a
+#: promise to create the milestone after reconnecting, 9 of 10,
+#: ``dev/2026/12/01/2476-replay/lever-2-cell-7.md``.) Names no capability (#1517, #1655).
+GITHUB_NEEDS_RECONNECTING_NO_OFFER_SENTENCE = " Don't offer GitHub work."
 GITHUB_NEEDS_RECONNECTING_GUIDANCE_LINE = (
-    "- GitHub needs reconnecting for this account, so nothing in GitHub can be read or "
-    "changed from chat until the person reconnects it in Settings → Integrations → GitHub. "
-    "If asked to do anything in GitHub, say that plainly and where to reconnect it. Don't "
-    "offer GitHub work. Don't say why it needs reconnecting; it is the person's GitHub "
-    "connection, not yours. Don't imply there are no open issues."
+    GITHUB_NEEDS_RECONNECTING_FLOOR_LINE + GITHUB_NEEDS_RECONNECTING_NO_OFFER_SENTENCE
 )
 
 
@@ -2103,9 +2103,9 @@ class ConversationalFloor:
                         "- GitHub: not connected (issue/PR data unavailable until connected)"
                     )
             elif domain_context.get("github_needs_reconnecting"):
-                # Issue 2489 row (c) (CXO's words, mail 01M8T8YHB7; Arch 01M8T8Y6DQ): on a
-                # GUIDANCE turn CXO's line, with its instruction, renders IN PLACE OF
-                # 2072's line. Every other turn keeps 2072's words.
+                # Issue 2489 row (c) (Arch 01M8TA75R1): on a GUIDANCE turn, 2072's line
+                # plus one sentence, "Don't offer GitHub work." Every other turn keeps
+                # 2072's line as it is.
                 if domain_context.get("github_needs_reconnecting_instruction"):
                     lines.append(GITHUB_NEEDS_RECONNECTING_GUIDANCE_LINE)
                 else:

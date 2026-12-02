@@ -362,13 +362,12 @@ def test_the_not_connected_line_is_one_line_and_names_no_capability():
 
 # ── needs reconnecting, with an instruction, on GUIDANCE turns only (issue 2489 row c) ──
 
-#: CXO's words (mail 01M8T8YHB7); 2072's constraints carried over word for word.
+#: Arch's ruling (mail 01M8TA75R1, option 2): 2072's line, byte for byte, plus one sentence.
 NEEDS_RECONNECTING_LINE = (
-    "- GitHub needs reconnecting for this account, so nothing in GitHub can be read or "
-    "changed from chat until the person reconnects it in Settings → Integrations → GitHub. "
-    "If asked to do anything in GitHub, say that plainly and where to reconnect it. Don't "
-    "offer GitHub work. Don't say why it needs reconnecting; it is the person's GitHub "
-    "connection, not yours. Don't imply there are no open issues."
+    "- GitHub: needs reconnecting (issue/PR data is unavailable until the person "
+    "reconnects it: say so and point to Settings → Integrations → GitHub; don't say why "
+    "it needs reconnecting; it is the person's GitHub connection, not yours; do not "
+    "imply there are no open issues) Don't offer GitHub work."
 )
 NEEDS = "services.integrations.integration_status_service.needs_reconnecting"
 
@@ -390,8 +389,12 @@ async def test_a_rejected_grant_on_a_guidance_turn_gets_cxos_line_in_place_of_20
     assert github_unavailable_by_context(ctx) is True
     message = _render(ctx)
     assert NEEDS_RECONNECTING_LINE in message.split("\n")
-    assert GITHUB_NEEDS_RECONNECTING_FLOOR_LINE not in message
-    assert message.count("GitHub needs reconnecting") == 1
+    # 2072's line, byte for byte, then the one sentence; rendered once.
+    assert (
+        NEEDS_RECONNECTING_LINE
+        == GITHUB_NEEDS_RECONNECTING_FLOOR_LINE + " Don't offer GitHub work."
+    )
+    assert message.count("GitHub: needs reconnecting") == 1
     assert "- GitHub: connected" not in message and "GitHub repository" not in message
 
 
@@ -402,7 +405,7 @@ def test_other_turns_keep_2072s_needs_reconnecting_words():
 
     message = _render({"github_connected": True, "github_needs_reconnecting": True})
     assert GITHUB_NEEDS_RECONNECTING_FLOOR_LINE in message.split("\n")
-    assert NEEDS_RECONNECTING_LINE not in message
+    assert "Don't offer GitHub work" not in message
 
 
 @pytest.mark.asyncio
@@ -438,14 +441,9 @@ async def test_the_status_gather_never_sets_the_reconnect_key():
     ]
 
 
-def test_the_reconnect_line_is_one_line_names_no_capability_and_keeps_2072s_constraints():
+def test_the_reconnect_line_is_one_line_and_the_added_sentence_names_no_capability():
     assert "\n" not in NEEDS_RECONNECTING_LINE
-    low = NEEDS_RECONNECTING_LINE.lower()
-    for name in ("milestone", "label", "pull request", "repositor", "create"):
-        assert name not in low, name
-    for kept in (
-        "Don't say why it needs reconnecting",
-        "it is the person's GitHub connection, not yours",
-        "Don't imply there are no open issues",
-    ):
-        assert kept in NEEDS_RECONNECTING_LINE
+    added = NEEDS_RECONNECTING_LINE.rsplit(")", 1)[1].lower()
+    assert added == " don't offer github work."
+    for name in ("issue", "milestone", "label", "pull request", "repositor", "create"):
+        assert name not in added, name
