@@ -11,8 +11,8 @@
 ## Wed 12-02 START, in order
 1. Retitle the rollup h1 to Wednesday (rollup v1252, `719UZ4h1NELjEwWZbDCceT`). Sprint 3 day 6 of 14. Drop anything answered overnight.
 2. Chase 12-01 closes still open at 22:01: Docs, HOST, CXO, CIO. Chase only if still open.
-3. Ship #071 "Signed In": xian said late on 12-01 he was starting the prose (past its Tue pubDate). Check whether his prose landed and Comms reviewed. If it is still drafted, the Wednesday slip costs nothing on the calendar (Comms 12-01). Tell Docs and Comms the new date once xian names it.
-4. xian's reconnect sitting (steps on the rollup and in chat 12-01, after his "remind me"): (1) installed-apps read (piper-test-2 listed? if yes, stop); (2) team page screenshot, remove piper-test from seat-test, screenshot; (3) password pbcopy, private window, beta login as seat-github-1, Reconnect with GitHub, sign in as the machine account via Google, Authorize; (4) card shows "Install on GitHub", don't click, Web reads it; (5) after Web: put piper-test back at Write, screenshot; (6) sign out, clear clipboard. Cue Web at start and after steps 2, 3 and 5 (Web 01M8T9SHXZ; sessions last 30 minutes). After the put-back: Web's piper-test-2 refused-write try (2487) and the connected rows (2476 connected milestone, 2489 row b, 2493 select). HOST's conditions in 01M8T8YYV4.
+3. DONE 12-01: Ship #071 "Signed In" published and distributed (blog plus LinkedIn) on its Tue pubDate.
+4. DONE 12-01: reconnect plus zero-install sitting (team back at piper-test Write and piper-test-2 Read; card and chat install line read; piper-test-2 try and connected rows passed; PPM closed 2342, 2487 and 2493). Open: the status-turn install gap (Lead's mechanism, 12-02).
 5. Standing word (12-01): test writes by the seat in piper-test and piper-test-2 need no per-case ask (HOST recorded). Promotions run on Lead's standing grant; six went out 12-01 (last 8dbd326617).
 
 ## Coming dates
