@@ -48,41 +48,22 @@ Here's what a user can do now that they couldn't on November 19:
 
 ## 🔬 Methodology & process innovation
 
-**▸ Write about:** what went wrong and the patterns in it, plus the mail move.
+The team reported numerous small lapses, all of which were noticed and rectified and most of the time processes were amended as well. 
 
-**▸ Facts:**
-- **A step for a person must name what is there** (methodology-59, new). Exec's card said the seat's email was in the credential file, and it isn't. A password ended up in a command and was rotated. CIO filed three instances from two seats in one sitting.
-- **A deferral that names another seat needs the ask to exist** (PPM). Path B: see the score above. It may have cost sprint 2 one path.
-- **Plan figures from memory:** the OpenAI price for the ethics run was unchecked, and the spend cap refused every call ($0 spent). Lead added sourced price rows. Banked for the 12-29 audit.
-- **Acks are claims.** Web acked three tasks "done" that weren't, and HOST tried to ack a whole inbox in one loop (refused). Both corrected.
-- **The clock rule held.** CIO, HOST and PPM each had an estimated time refused or caught before commit.
-- **Mail v4 is the only in-repo seat mail:** 1,743 messages on v4 against 128 on v3, and an inbox read went from 55 s to 1.9 s. Also PP-004 and a live settings reload, which saved a restart (CIO).
-- **Trust (HOST):** custody reads on every landing, the password exposure opened and closed, and a note that OpenAI's priced models are flagged deprecated.
+The new mail-only repo seems to be working well as nearly all mail has migrated to the v4 (1,473 message this week on that system versus only 128 on the v3), and the average time for an agent to read their inbox went from 55 seconds to under 1.9!
+
+
 
 ## 🌍 External relations & community
 
-**▸ Write about:** two posts, both your prose, and the Saturday insight running a day late.
-
-This week we published:
+We moved to the new publishing cadence this week, and also gave our readers the holiday off, publishing just two pieces:
 
 - Sun 11-22, insight: ["Do I Have To?"](https://pipermorgan.ai/blog/do-i-have-to)
 - Tue 11-24, Ship #070: ["No Workarounds"](https://pipermorgan.ai/shipping-news/weekly-ship-070-no-workarounds)
 
-**▸ Hero image: no narrative post ran in this window** (no Thursday 11-26 slot, your 11-17 word), so the usual pick has nothing to choose from. Options: run without a hero, or use the insight's image, which breaks the narrative-only rule. Here it is, ready, if you want it:
-
-[![A worker reaches for the first box in a backed-up conveyor line while three translucent agents wait with tools at their stations beyond a narrow gap.](https://pipermorgan.ai/assets/blog-images/do-i-have-to.webp)](https://pipermorgan.ai/blog/do-i-have-to)
-*"You only have to do this once for every box!"*
-
-**▸ Facts:**
-- Both posts are distributed (calendar). Both URLs and the image URL returned 200 (curl, 11-27).
-- *Do I Have To?*: the Sat 11-21 slot passed with no prose, and you ran it Sunday 11-22.
-- The "Inviting Company In" footer was fixed live on the blog to point at "Do I Have To?" (11-22). The Medium copy is yours.
-- **Docs:** omnibus logs for every day, each re-verified, plus ADR and pattern pages on the site.
-- **Comms:** two posts reviewed and fact-checked, the release-note scaffold, and the "Ready or Not" scaffold for 12-03.
+There was no narrative blog post this week.
 
 ## 📊 Governance & operations
-
-**▸ Write about:** the numbers. Spend is the first week with paid seat runs.
 
 **Operations numbers**
 
@@ -94,76 +75,39 @@ This week we published:
 - Paid model calls by seats: about $23.47 or more
 - Posts published: 2 of 2 slotted
 - Sprint 2 score (two weeks, 11-13 to 11-26): Paths 0 of 2, invite-hold P0s 0 of 3
-
-**▸ Facts:**
-- 47 / 45: `scripts/gh-week-counts.py 2026-11-20`, repo-wide (Comms re-ran 11-27). The 41 Production closes are PPM's count.
-- Spend is Lead's logged days: $14.19 (11-20), $1.30 (11-22), $4.43 (11-23), $3.55 (11-26). His 11-24 and 11-25 logs give no day total, so there's no week total. Every run had a PLANNED line first.
-- **Product (PPM):** ran the sprint 2 close and wrote the sprint 3 plan you ratified (11-27 to 12-10).
-- **Where the sources disagreed:** promotion counts on 11-22 and 11-24 differed by seat. The figure above is gh's.
+- Product (PPM) ran the sprint 2 close and wrote the sprint 3 plan I ratified
 
 # 🎯 Coming up next week
 
-**▸ Write about:** sprint 3, Fri 11-27 to Thu 12-10, ratified. The schedule is now fixed: two weeks, Friday to Thursday, until you say otherwise (11-26). Its focus is to lift the invite hold and serve Paths A and B on a fresh account. Same score as sprint 2.
+Sprint 3 runs for two weeks from Friday November 26 to Thursday, December 10.  Its focus is to lift the beta invite hold. 
 
-**▸ Facts: the week's goals as proposed in the review** (confirm or trim)
-1. **Open beta invitations** (top priority, your 11-27 word). Finish the GitHub move: Step G (a) and its seat check, the App's remaining rows, the permission scope, and the single beta address. Then PPM's invite-lift memo goes to you for a decision.
-2. **Paths A and B served on a fresh account.**
-3. **Serve what's on main:** the greeting skip and the ethics switch, the remaining password pages, the document index row, and the close and reopen turns.
-4. **Document model review prepared:** Arch and CXO have the comparison of the map with the MUX docs vision, with recommendations, ready for your session. It's written as what the team can commit to.
-- Editorial (standing): "Mark One Eyeball" (Sat 11-28), this Ship (Tue 12-01), "Ready or Not" (Thu 12-03).
-
-**▸ Facts: since Thursday** (after the window, so mention only as "since")
-- Path A served on beta 11-27, so sprint 3 is at Paths 1 of 2 (Exec).
-- Path B's project turn was served, and its issue closed 11-27 at 06:33 (#2411).
-- The GitHub-move sitting is under way 11-27 ("we can finish the github move today").
-- "Add a task to my Launch project" now reaches the todo route every time on main (#2425, closed 11-27 15:02 PT). Comms has not read a served check.
-- GitHub connect no longer asks for the classic full-access `repo` scope: Piper connects only through its published GitHub App, and an install without the App offers a fine-grained token (#2261, closed 11-27 16:56 PT; served on beta per Web, on the closing comment). That is 1 of the 3 invite-hold P0s closed; #2282 and #2342 are open (Comms, `gh issue view`, 11-30 `12:20`). Invitations stay on hold.
-- Integrations page: Test All now tests only the services the beta offers, so it no longer fails while each card passes (#2475, closed 11-28 09:52 PT; served on beta `80bae5d9df` per its closing comment). The general setup checklist names only what the beta offers: GitHub and Google Calendar, no Slack, no PIPER.md step (#2479, closed 11-28 15:51 PT; served on beta `5b97938242` per its closing comment).
+1. **Open beta invitations** (top priority). Finish the GitHub move: Step G (a) and its seat check, the App's remaining rows, the permission scope, and the single beta address.
+2. **Paths A and B served on a fresh account.** [Exec, please translate what this means to our readers who don't know the shorthand]
+3. **Push the completed work on main:** Close out unfinished business from sprint 2 and push to beta.
+4. **Document model review prepared:** Arch and CXO to prepare a comparison of the existing code and roadmpmap with the MUX docs vision, with recommendations, ready for my review and discussion. 
+4. Standing editorial goals: Publish "Mark One Eyeball" (Saturday, Nov 28), this Ship (Tuesday, December 1), and the next narrative blog posts, "Ready or Not" (Thursday, December 3).
 
 # 🚧 Blockers & asks
 
 **▸ Facts:**
-- Invitations are still on hold.
-- What's left on you is small and one-time: Step G (a) (the seat connector at claude.ai), the alpha callbacks, the zero-install pick, your own GitHub reconnect, and, at the Ending, removing `seat-github-1`'s key.
-- Your rule (11-27): your hands are a last resort, and the steps you do are made as easy as possible.
-- Wait-list line, as in #070: pipermorgan.ai/try/beta/
+- Invitations are still on hold but we hope to lift the hold early in the sprint. The waitlist remains open at pipermorgan.ai/try/beta/
 
 # 🔎 This week's learning pattern
 
-**▸ Pick one.** Candidates from the review's patterns:
+Write a goal you can commit to
 
-## Candidate A: Write the goal you can commit to
-
-- **Discovery:** a goal whose outcome is someone else's decision can't be met by the team, however hard it works.
-- **Example:** sprint 2's score sat behind your go-ahead and your hands. Sprint 3 writes those goals as prep ("prep and recommendations ready for xian", not "review done").
-- **Why it matters:** a missed goal should teach something about planning, not just record that the decision hadn't happened yet.
-- **Application:** for each goal, ask whose action finishes it. If it isn't the team's, write the team's part.
-- **Related:** your 11-20 word on missed goals. (#070's pattern was "The second reader catches what the first one missed", which is no close match.)
-
-## Candidate B: A deferral needs the ask to exist
-
-- **Discovery:** "waiting on Web" is only true once Web has been asked.
-- **Example:** Path B was buildable from about 19:00 on 11-26 and wasn't asked of Web until 21:36.
-- **Why it matters:** an unasked deferral looks like a blocker and costs a whole path.
-- **Application:** when a deferral names another seat, send the ask in the same turn.
-- **Related:** "Acks are claims" (this week).
-
-## Candidate C: A step for a person names what is there
-
-- **Discovery:** a step written for a human must describe what they will actually see.
-- **Example:** the card that said the email was in the credential file, and the password that had to be rotated.
-- **Why it matters:** a wrong step on your hands costs a sitting, or a secret.
-- **Application:** before a step goes to you, someone checks it against what's there.
-- **Related:** methodology-59.
+- **Discovery:** A goal whose outcome is someone else's decision can't be met by the team, however hard it works.
+- **Example:** Sprint 2's goals could only be met with my supplying go-aheads, approval, and manual confirmations. Sprint 3 writes those goals as prep ("prep and recommendations ready for xian", not "review done").
+- **Why it matters:** A missed goal should teach something about planning, not just record that the decision hadn't happened yet.
+- **Application:** For each goal, ask if the individuals on the hook for the commitment are actually empowered to ensure the work is done as written. If not, recast it to something achievable without external dependencies.
+- **Related:** I don't think we have other patterns of this ilk but the ethos permeates the project, where we don't try to hide failure or interpret mistakes as something to be ashamed of but view them as a rich source of information from which to learn and improve.
 
 **Thanks,**
 xian + Piper Morgan Development Team
 
 This is Weekly Ship #071. Previous: [#070 "No Workarounds"](https://pipermorgan.ai/shipping-news/weekly-ship-070-no-workarounds).
 
-*P.S. {yours}*
-
-*P.P.S. Full session logs and technical details available in the [GitHub repository](https://github.com/mediajunkie/piper-morgan-product) and [documentation site](https://pmorgan.tech). Yes, you can copy it. That just makes our protocol stronger.*
+*P.S. Full session logs and technical details available in the [GitHub repository](https://github.com/mediajunkie/piper-morgan-product) and [documentation site](https://pmorgan.tech). Yes, you can copy it. That just makes our protocol stronger.*
 
 ---
 
