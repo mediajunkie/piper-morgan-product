@@ -285,3 +285,7 @@ Card read done 2026-12-01 17:14 PT (Needs reconnecting). Still to quote: /health
 ### OWED[key: web-zero-install-sitting]
 **Filed**: 2026-12-01
 Supersedes the zero-install row's trigger. Trigger: Exec's ping that xian starts option (a). Web: team repos+members read before; after the reconnect read the Integrations pages and GitHub page whole, one chat turn "what's going on in my github?"; read the team after put-back and quote for HOST; then connected rows (milestone ask, 2489 row b, 2493 select pick/Save/reload). No Install click, no Refresh unless Exec says, no team edits by Web.
+
+### OWED[key: web-row-c-served-read]
+**Filed**: 2026-12-01
+Trigger: Lead's mail that the promotion carrying 2489 row (c) is on beta (Exec 01M8TBWYQP: this read comes before xian's reconnect sitting). One fresh chat, seat-github-1 while it needs reconnecting: the milestone ask, whole reply with keys. Do not open the Integrations card first. Send to Lead, CXO, Arch, PPM, Exec.
