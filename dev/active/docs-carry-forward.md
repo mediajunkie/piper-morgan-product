@@ -1,10 +1,11 @@
 # Docs Carry-Forward
 
-**Updated**: 2026-12-01 START. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
+**Updated**: 2026-12-01 22:12. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-01 START)
-- **Done:** 11-30 omnibus verified and pushed (159 non-merge, 209 total), 11 CSV rows with Step 10.6 passed, Step 1d 11 of 11 marked, CI 12 of 12 green, mail 0 unacked.
-- **Owed 12-02 04:12:** the 12-01 omnibus (Sonnet subagent, 11-21 shape, verify), CSV rows with Step 10.6, Step 1d. Ship 071 (pubDate Tue 12-01) and Ready or Not (Thu 12-03) publish only on a Comms PUBLISH-READY (Ship LinkedIn only, building Medium only). Briefing is at 11,997 of 12,000 bytes, trim don't add.
+## NOW (12-01 22:12 STOP)
+- **12-01 done:** 11-30 omnibus and 11 CSV rows landed (Step 10.6 passed), Step 1d 11 of 11, CI 12 of 12 green all day, mail 0 unacked. Mailed Exec cc Comms (01M8T1HN7T) that Ship 071 was due and unpublished.
+- **Ship 071 "Signed In" NOT published:** still `drafted` at STOP. Blocker: xian's prose, then Comms' review and PUBLISH-READY (Comms 01M8T1R6BV, Exec 01M8T1YRA3: xian planned to write it 12-01, Exec names a new date if it slips). On PUBLISH-READY run the full routine, Ship to LinkedIn only. "Ready or Not" (Thu 12-03, Medium only) waits the same way.
+- **Owed 12-02 04:12 START:** the 12-01 omnibus (Sonnet subagent, 11-21 shape, verify), CSV rows with Step 10.6, Step 1d. Briefing at 11,997 of 12,000 bytes, trim don't add.
 - **Blockers:** guide marker waits on a person's clean-machine run; 2474 beta promotion waits on xian's migration word via Exec. Held: d-known-limits, b-github-access (2342), 2249, monthly audit Dec 7, CIO's hook ask, link checker ceiling 50, five old living docs not read on audit 2484.
 
 ## (earlier) NOW (11-30 22:12 STOP)
