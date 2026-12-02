@@ -862,6 +862,246 @@ async def _arm_update_values_question(
     }
 
 
+# Issue 2501 (CXO's words, mail 01M8W7AA78; fixed strings, the update question's family).
+CREATE_AFTER_REPOSITORY_QUESTION = 'Create the issue "{title}" in {repository}? (yes/no)'
+CREATE_AFTER_REPOSITORY_QUESTION_WITH_BODY = (
+    'Create the issue "{title}" in {repository}, with the body you wrote? (yes/no)'
+)
+CREATE_AFTER_REPOSITORY_DECLINE = "Okay — I won't create that issue. Nothing has been created."
+#: Holds the person's OWN TEXT, recorded where it becomes the held description (the
+#: draft carrier's prose bind). The clause ", with the body you wrote" is said only when
+#: the held body EQUALS a text the code knows is the person's: this record, or the body
+#: the slot-fill reads from their own message. A flag would stay true after something
+#: replaced the description; equality cannot (Arch, mail 01M8W9GV4B: never claim a
+#: provenance the code didn't record).
+DESCRIPTION_FROM_PERSON_KEY = "description_from_person"
+
+
+# Issue 2501, comment (Arch's option (a), mail 01M8W8NQTB; CXO's words, mail 01M8W7AA78).
+# The comment handler finds the text with a model call. That reading is made ONCE, on
+# the turn the person asked; the handler records it here on the held intent before any
+# repository question is armed. After the repository answer it is shown whole and
+# posted byte for byte from the record. Nothing extracts again on the answer turn.
+HELD_COMMENT_KEY = "held_comment"
+COMMENT_AFTER_REPOSITORY_QUESTION = (
+    'Post this comment on issue #{number} in {repository}? "{text}" (yes/no)'
+)
+COMMENT_AFTER_REPOSITORY_DECLINE = "Okay — I won't post that comment. Nothing has been posted."
+#: Said after a repository answer when no comment text was held (nothing to show, so
+#: nothing is posted).
+COMMENT_TEXT_ASK = (
+    "I couldn't find the comment text. Please specify what you'd like to say "
+    "(e.g., 'comment on issue #123 saying this looks great')."
+)
+#: A chat line shows this much of a long comment, then says how much more there is
+#: (CXO: never cut it without saying so). The whole text is what is posted.
+COMMENT_SHOWN_LIMIT = 600
+
+
+def shown_comment_text(text: str) -> str:
+    """The comment as the question shows it: whole, or its start plus how much more."""
+    if len(text) <= COMMENT_SHOWN_LIMIT:
+        return text
+    rest = len(text) - COMMENT_SHOWN_LIMIT
+    return f"{text[:COMMENT_SHOWN_LIMIT]}... plus {rest} more characters"
+
+
+def hold_comment(intent: Any, issue_number: int, text: str) -> None:
+    """Record the handler's one reading of the comment on the intent a repository
+    question may hold (copy-on-write, like ``bind_write_values``)."""
+    intent.context = dict(intent.context or {})
+    intent.context[HELD_COMMENT_KEY] = {"issue_number": issue_number, "text": text}
+
+
+def _is_held_comment(intent: Any) -> bool:
+    from services.intent_service.workflow_dispatcher import get_action_workflows
+    from services.intent_service.workflow_entries import run_comment_issue_workflow
+
+    entry = get_action_workflows().get(str(getattr(intent, "action", None) or ""))
+    return entry is not None and getattr(entry, "entry_point", None) is run_comment_issue_workflow
+
+
+async def _arm_comment_question(
+    intent: Any,
+    *,
+    session_id: str,
+    user_id: Optional[str],
+    intent_service: Any,
+) -> Optional[Dict[str, Any]]:
+    """Issue 2501: the 2492 rule for a held comment. After the repository is bound, show
+    the held text with the issue and the repository (CXO's question) and post nothing;
+    the "yes" posts exactly the bound text.
+
+    None ONLY when the held intent is not a comment. For a comment this always returns
+    a reply, so a held comment is never dispatched as confirmed from here: with no text
+    held it asks for the comment; when the GitHub App check refuses, it says that line.
+    No model is called."""
+    if not _is_held_comment(intent):
+        return None
+    from services.intent_service import write_confirm_words as _words
+    from services.intent_service.consent_gate import build_consent_check_offer
+    from services.mcp.consumer.github_adapter import github_app_write_refusal_line
+
+    context = intent.context or {}
+    repository = context.get("repository")
+    intent_data = {
+        "category": "execution",
+        "action": getattr(intent, "action", None),
+        "repository": repository,
+    }
+    held = context.get(HELD_COMMENT_KEY)
+    text = held.get("text") if isinstance(held, dict) else None
+    number = held.get("issue_number") if isinstance(held, dict) else None
+    if not isinstance(text, str) or not text.strip() or not isinstance(number, int):
+        return {"message": COMMENT_TEXT_ASK, "intent_data": intent_data}
+    refusal = await github_app_write_refusal_line(user_id, repository)
+    if refusal is not None:
+        return {"message": refusal, "intent_data": intent_data}
+    _words.bind_write_values(
+        intent, "comment_issue", issue_number=number, repository=repository, comment_text=text
+    )
+    words = _words.ConfirmWords(
+        question=COMMENT_AFTER_REPOSITORY_QUESTION.format(
+            number=number, repository=repository, text=shown_comment_text(text)
+        ),
+        summary=f"post that comment on issue #{number} in {repository}",
+        decline=COMMENT_AFTER_REPOSITORY_DECLINE,
+    )
+    confirmation = build_consent_check_offer(intent, words, teach=False)
+    intent_service.workflow_offer_service.set_pending_offer(
+        session_id, confirmation.offer, user_id=user_id
+    )
+    logger.info(
+        "repo_answer_armed_comment_question",
+        repository=repository,
+        text_chars=len(text),
+        session_id=session_id,
+    )
+    return {
+        "message": confirmation.question,
+        "intent_data": {**intent_data, "consent_check_pending": True},
+        "requires_clarification": True,
+    }
+
+
+def _held_create_title(intent: Any, intent_service: Any) -> Optional[str]:
+    """The title a held create would file, read the way the handler and the ask read
+    it (the context, then the slot-fill of the person's message), or None."""
+    if not _is_held_create(intent):
+        return None
+    context = getattr(intent, "context", None) or {}
+    message = context.get("original_message") or getattr(intent, "original_message", None) or ""
+    title = context.get("title") or intent_service._slotfill_issue_request(message).get("title")
+    return title.strip() if isinstance(title, str) and title.strip() else None
+
+
+def _is_held_create(intent: Any) -> bool:
+    from services.intent_service import write_confirm_words as _words
+    from services.intent_service.workflow_dispatcher import get_action_workflows
+
+    entry = get_action_workflows().get(str(getattr(intent, "action", None) or ""))
+    return entry is not None and getattr(entry, "write_ask", None) is _words.create_issue_write_ask
+
+
+def _is_close_or_reopen(intent: Any) -> bool:
+    from services.intent_service.destructive_confirm import _CLOSE_FAMILY, _REOPEN_FAMILY
+
+    action = getattr(intent, "action", None)
+    return action in _CLOSE_FAMILY or action in _REOPEN_FAMILY
+
+
+async def _arm_create_question(
+    intent: Any,
+    *,
+    session_id: str,
+    user_id: Optional[str],
+    intent_service: Any,
+) -> Optional[Dict[str, Any]]:
+    """Issue 2501 (Arch's ruling, mails 01M8W73KFT and 01M8W8NQTB): the 2492 rule for a
+    held ``create_issue``. After the repository is bound, run the create's own write
+    ask (``create_issue_write_ask``) on the HELD intent for its checks and its binding,
+    then say CXO's question, which shows the title and the repository together. Holds
+    even when the person already said "file it as is" to a shown draft: the draft
+    showed WHAT, this shows WHERE.
+
+    The held BODY is bound too, so the "yes" writes exactly what was held (the ask
+    itself binds only title and repository). Nothing is written here.
+
+    Returns None when the held intent is not a ``create_issue`` or its ask names
+    nothing / passes through: the caller dispatches as before."""
+    from services.intent_service import write_confirm_words as _words
+    from services.intent_service.consent_gate import build_consent_check_offer
+
+    if not _is_held_create(intent):
+        return None
+    message = (
+        (intent.context or {}).get("original_message")
+        or getattr(intent, "original_message", None)
+        or ""
+    )
+    ask = await _words.create_issue_write_ask(
+        _words.WriteAskRequest(
+            intent=intent,
+            message=message,
+            intent_service=intent_service,
+            principal=user_id,
+            session_id=session_id,
+            user_id=user_id,
+        )
+    )
+    intent_data = {
+        "category": "execution",
+        "action": getattr(intent, "action", None),
+        "repository": (intent.context or {}).get("repository"),
+    }
+    if ask.reply is not None:
+        intent_data.update(ask.intent_data or {})
+        return {
+            "message": ask.reply,
+            "intent_data": intent_data,
+            "requires_clarification": bool(ask.armed),
+        }
+    bound = _words.bound_write_values(intent, "create_issue")
+    if ask.words is None or not bound:
+        return None
+    # The handler's own description read (context, then the slot-fill's body), held
+    # now so the "yes" writes this and not a later re-read.
+    slot_body = intent_service._slotfill_issue_request(message).get("body")
+    body = (intent.context or {}).get("description") or slot_body or ""
+    _words.bind_write_values(
+        intent, "create_issue", title=bound["title"], repository=bound["repository"], body=body
+    )
+    from_person = bool(body) and body in (
+        (intent.context or {}).get(DESCRIPTION_FROM_PERSON_KEY),
+        slot_body,
+    )
+    template = (
+        CREATE_AFTER_REPOSITORY_QUESTION_WITH_BODY
+        if from_person
+        else CREATE_AFTER_REPOSITORY_QUESTION
+    )
+    words = replace(
+        ask.words,
+        question=template.format(title=bound["title"], repository=bound["repository"]),
+        decline=CREATE_AFTER_REPOSITORY_DECLINE,
+    )
+    confirmation = build_consent_check_offer(intent, words, teach=False)
+    intent_service.workflow_offer_service.set_pending_offer(
+        session_id, confirmation.offer, user_id=user_id
+    )
+    logger.info(
+        "repo_answer_armed_create_question",
+        repository=bound["repository"],
+        has_body=bool(body),
+        session_id=session_id,
+    )
+    return {
+        "message": confirmation.question,
+        "intent_data": {**intent_data, "consent_check_pending": True},
+        "requires_clarification": True,
+    }
+
+
 async def _bind_and_dispatch(
     pending_offer: Dict[str, Any],
     payload: Dict[str, Any],
@@ -916,7 +1156,13 @@ async def _bind_and_dispatch(
                 # #2205 (CXO 13:54): the ask promised to keep the answer as the
                 # user's default; a user-sourced default, so later writes use it.
                 await _persist_user_default(str(user_id), full_name)
-            if payload.get("then_confirm"):
+            # Issue 2501 (Arch 01M8W73KFT): EVERY held close or reopen takes the
+            # confirm naming the repository, not only records the rail marked
+            # ``then_confirm``. Driven 2026-12-02: a handler-armed close wrote on the
+            # repository answer with no question naming the repository.
+            confirm_first = bool(payload.get("then_confirm")) or _is_close_or_reopen(intent)
+            hold_dispatch = False
+            if confirm_first:
                 # #2205 (CXO 15:25): repository first, THEN the destructive
                 # confirm, which names it. Nothing is written on this turn.
                 result = await _arm_confirm_naming_repo(
@@ -928,7 +1174,31 @@ async def _bind_and_dispatch(
                 result = await _arm_update_values_question(
                     intent, session_id=session_id, user_id=user_id, intent_service=intent_service
                 )
-            if result is None and not payload.get("then_confirm"):
+                if result is None:
+                    # Issue 2501: a held create_issue gets CXO's question the same way.
+                    result = await _arm_create_question(
+                        intent,
+                        session_id=session_id,
+                        user_id=user_id,
+                        intent_service=intent_service,
+                    )
+                    # Arch (mail 01M8W9GV4B): create has no guard like update's (2469),
+                    # so a confirmed dispatch with a title and a repository CREATES. If
+                    # the arm showed no question and the held create has a title (the
+                    # repository was just bound), nothing is dispatched: the retry
+                    # branch below re-arms and says so.
+                    if result is None and _held_create_title(intent, intent_service):
+                        hold_dispatch = True
+                if result is None and not hold_dispatch:
+                    # Issue 2501: a held comment shows its text, issue and repository.
+                    # Always a reply for a comment (never a confirmed dispatch here).
+                    result = await _arm_comment_question(
+                        intent,
+                        session_id=session_id,
+                        user_id=user_id,
+                        intent_service=intent_service,
+                    )
+            if result is None and not confirm_first and not hold_dispatch:
                 result = await run_confirm_pending_action_workflow(
                     session_id=session_id,
                     user_id=user_id,

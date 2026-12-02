@@ -753,7 +753,12 @@ def test_only_a_held_update_issue_takes_the_new_step():
     assert "run_confirm_pending_action_workflow" not in src
     dispatch = inspect.getsource(rc._bind_and_dispatch)
     assert dispatch.count("_arm_update_values_question(") == 1
-    assert 'if result is None and not payload.get("then_confirm"):' in dispatch
+    # Issue 2501 widened the confirm-first arm to every held close or reopen; the old
+    # dispatch still runs only when no arm claimed the turn and it is not confirm-first.
+    assert "if result is None and not confirm_first and not hold_dispatch:" in dispatch
+    assert 'confirm_first = bool(payload.get("then_confirm")) or _is_close_or_reopen(intent)' in (
+        dispatch
+    )
 
 
 # Arch's pin (mail 01M8W6R7RT): where the step stands aside for a held update_issue (the

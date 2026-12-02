@@ -2274,7 +2274,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2490	OPEN	Fast Follow		User context falls back to xian's PIPER.md projects and priorities for other accounts (latent: extracts nothing today)			
 2491	OPEN	Fast Follow		Decline 'remove things inside a project from chat yet' promises a capability no plan names	UX		
 2494	OPEN	Fast Follow		PIPER.md: remove 2406's base-A remainder in CXO's words (needs an arm-A classifier screen; split from 2410)			
-2492	OPEN	Production		Renaming an issue "in my test repo" gets "I'm not sure what you want changed": the confirm question can't resolve a repository given by name			
+2492	CLOSED	Production		Renaming an issue "in my test repo" gets "I'm not sure what you want changed": the confirm question can't resolve a repository given by name			COMPLETED
 2493	CLOSED	Production		UX: Settings 'Default repository' select looks empty until a box is ticked, and hides a saved default	UX		COMPLETED
 2495	CLOSED	Production		Unarmed-offer seam leaves an orphan follow-on ('If so, …') after removing a bare offer question	close:pins-only		COMPLETED
 2496	CLOSED	Production		A drafted issue's "change the title to 'X'" asks for the title the person just gave	bug		COMPLETED

@@ -9489,13 +9489,25 @@ class IntentService:
                 max_turns=8,
             )
 
-            extracted = await extract_slots(
-                message=original_message,
-                template=COMMENT_ISSUE_TEMPLATE,
-                llm_service=self.llm_client,
-                conversation_history=conversation_history or None,
-                user_id=_principal_from_intent(intent),  # #2131
-            )
+            # Issue 2501 (Arch's option (a)): a "yes" to the question shown after a
+            # repository answer posts exactly the text that question showed, bound from
+            # the ONE reading made on the turn the person asked. No extraction here.
+            from services.intent_service.write_confirm_words import bound_write_values
+
+            _bound_comment = bound_write_values(intent, "comment_issue")
+            if _bound_comment:
+                extracted = {
+                    "issue_number": str(_bound_comment["issue_number"]),
+                    "comment_text": _bound_comment["comment_text"],
+                }
+            else:
+                extracted = await extract_slots(
+                    message=original_message,
+                    template=COMMENT_ISSUE_TEMPLATE,
+                    llm_service=self.llm_client,
+                    conversation_history=conversation_history or None,
+                    user_id=_principal_from_intent(intent),  # #2131
+                )
 
             # issue_number arrives as an ENTITY string — pull the digits.
             issue_number = None
@@ -9533,14 +9545,24 @@ class IntentService:
                 # it keeps the write below from ever being called without one.
                 raise RuntimeError("issue write gate accepted a comment with no issue number")
 
+            from services.intent_service.repo_clarification import (
+                COMMENT_TEXT_ASK as _COMMENT_TEXT_ASK,
+            )
+            from services.intent_service.repo_clarification import hold_comment as _hold_comment
+
             comment_body = extracted.get("comment_text")
             if comment_body:
-                comment_body = comment_body.strip()
+                # A bound text is posted byte for byte; a fresh reading is trimmed, as before.
+                comment_body = comment_body if _bound_comment else comment_body.strip()
+            if comment_body and not _bound_comment:
+                # Issue 2501: the one reading, recorded before any repository question
+                # can hold this intent; that question's answer shows it and posts it.
+                _hold_comment(intent, issue_number, comment_body)
 
             if not comment_body:
                 return IntentProcessingResult(
                     success=False,
-                    message="I couldn't find the comment text. Please specify what you'd like to say (e.g., 'comment on issue #123 saying this looks great').",
+                    message=_COMMENT_TEXT_ASK,
                     intent_data={
                         "category": intent.category.value,
                         "action": intent.action,
@@ -14461,6 +14483,10 @@ class IntentService:
             # means an empty body, never an echo of the command that asked
             # for the issue.
             description = intent.context.get("description") or slots.get("body") or ""
+            # Issue 2501: a question armed after a repository answer bound the held
+            # body too; the "yes" writes exactly that.
+            if _bound_issue and "body" in _bound_issue:
+                description = _bound_issue["body"] or ""
             repository = (
                 intent.context.get("repository")
                 or intent.context.get("repo")
