@@ -22282,6 +22282,10 @@ Add any additional information here.
             # the repository this account uses, so the floor names no other.
             if context.get("github_connected") and not context.get("github_needs_reconnecting"):
                 context.update(await _assembler.gather_github_default_repository(user_id))
+            elif context.get("github_connected") is False:
+                # Issue 2489 row (a): a verified "not connected" is stated with CXO's
+                # instruction on this turn (the floor's render reads this key).
+                context["github_not_connected_instruction"] = True
         except Exception as e:  # silent-ok: logged; a missing fact line never fails the turn
             self.logger.warning("guidance_github_connection_gather_failed", error=str(e))
 
