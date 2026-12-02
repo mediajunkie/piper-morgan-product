@@ -8,9 +8,9 @@
 
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
-## Wed 12-02 START, in order
-1. Retitle the rollup h1 to Wednesday (rollup v1252, `719UZ4h1NELjEwWZbDCceT`). Sprint 3 day 6 of 14. Drop anything answered overnight.
-2. Chase 12-01 closes still open at 22:01: Docs, HOST, CXO, CIO. Chase only if still open.
+## Wed 12-02 START (done 06:01)
+1. DONE: rollup v1254 (Wednesday, day 6 of 14). Next bump regex: `v1254, rebuilt [0-9:]+ PST Wed 12-02`.
+2. DONE: every 12-01 log closed (census predicate).
 3. DONE 12-01: Ship #071 "Signed In" published and distributed (blog plus LinkedIn) on its Tue pubDate.
 4. DONE 12-01: reconnect plus zero-install sitting (team back at piper-test Write and piper-test-2 Read; card and chat install line read; piper-test-2 try and connected rows passed; PPM closed 2342, 2487 and 2493). Open: the status-turn install gap (Lead's mechanism, 12-02).
 5. Standing word (12-01): test writes by the seat in piper-test and piper-test-2 need no per-case ask (HOST recorded). Promotions run on Lead's standing grant; six went out 12-01 (last 8dbd326617).
