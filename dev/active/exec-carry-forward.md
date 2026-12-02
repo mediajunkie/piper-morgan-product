@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 2026-11-30 22:01 PST at STOP.** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/11/30/2026-11-30-0601-exec-code-log.md` (closed).
+**Rewritten 2026-12-01 22:01 PST at STOP.** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/12/01/2026-12-01-0601-exec-code-log.md` (closed).
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,13 +8,12 @@
 
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
-## Tue 12-01 START, in order
-1. DONE 12-01 06:02: rollup v1232 retitled Tuesday, day 5; Ship on the top card.
-2. DONE 12-01: Docs, CIO closed overnight; Arch and PPM chased (01M8RYM0RR).
-3. Ship #071 publishes TODAY (Tue 12-01) and xian had not given his first look by 22:01 Mon. Tell him first thing; if he can't look today, ask Comms what a one-day slip costs, and bring him that rather than pushing.
-4. ANSWERED 12-01 09:03: 2469 test-repo writes are standing for Web (relayed 01M8S90PYE); promote beta (Lead 01M8S90MKW); skill review accepted (2486 closed; FOLD tasks 01M8S91KG9); Ship written today. Step G: xian found the steps too vague, so plain steps (password to clipboard, private window, claude.ai Settings Connectors, Connect, alpha.pipermorgan.ai/login as seat-github-1, check "Signed in as seat-github-1", Approve) are on rollup v1236, to run after Lead's promotion finishes.
-5. Promotion hold: released 11-30 06:50. Mail Lead AND Web to pause when xian starts a step.
-6. Queued for the next promotion, besides 2474: 2257 (7cc4aa7587), 2452 backlog zero (3892403b77, aec1506f1a), 2485 (209406010c, c7e72aa423), all without migrations. Ship #072 arc: the full-suite backlog is at zero, so any failing test turns main red.
+## Wed 12-02 START, in order
+1. Retitle the rollup h1 to Wednesday (rollup v1252, `719UZ4h1NELjEwWZbDCceT`). Sprint 3 day 6 of 14. Drop anything answered overnight.
+2. Chase 12-01 closes still open at 22:01: Docs, HOST, CXO, CIO. Chase only if still open.
+3. Ship #071 "Signed In": xian said late on 12-01 he was starting the prose (past its Tue pubDate). Check whether his prose landed and Comms reviewed. If it is still drafted, the Wednesday slip costs nothing on the calendar (Comms 12-01). Tell Docs and Comms the new date once xian names it.
+4. xian's reconnect sitting (steps on the rollup and in chat 12-01, after his "remind me"): (1) installed-apps read (piper-test-2 listed? if yes, stop); (2) team page screenshot, remove piper-test from seat-test, screenshot; (3) password pbcopy, private window, beta login as seat-github-1, Reconnect with GitHub, sign in as the machine account via Google, Authorize; (4) card shows "Install on GitHub", don't click, Web reads it; (5) after Web: put piper-test back at Write, screenshot; (6) sign out, clear clipboard. Cue Web at start and after steps 2, 3 and 5 (Web 01M8T9SHXZ; sessions last 30 minutes). After the put-back: Web's piper-test-2 refused-write try (2487) and the connected rows (2476 connected milestone, 2489 row b, 2493 select). HOST's conditions in 01M8T8YYV4.
+5. Standing word (12-01): test writes by the seat in piper-test and piper-test-2 need no per-case ask (HOST recorded). Promotions run on Lead's standing grant; six went out 12-01 (last 8dbd326617).
 
 ## Coming dates
 - Alpha callbacks (2282 row): come off after a week with no use, about 12-04 (PPM's estimate; read "no use" before asking xian). Each app keeps exactly one callback, wildcard unticked.
