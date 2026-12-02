@@ -2130,7 +2130,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2339	OPEN	Production		Local fault run: the failed-preferences line on the Slack, Calendar and Notion settings pages (the unserved rest of 2154)			
 2340	CLOSED	Production		Rule-7 screening scripts read provider keys from xian's keychain and carry on against OpenAI when Anthropic refuses			COMPLETED
 2341	OPEN	Production		One command with hidden prompts for procedures where xian holds the secrets (first: ADR-081 D3's refresh check)			
-2342	OPEN	Production		Build ADR-081 D3: GitHub connect through one published GitHub App, with user tokens that expire and refresh			
+2342	CLOSED	Production		Build ADR-081 D3: GitHub connect through one published GitHub App, with user tokens that expire and refresh			COMPLETED
 2343	CLOSED	Production		One command for the GitHub App cutover sitting: set the App's values and run the cutover, secret never in argv (issue 2342's step 3 and 4)			COMPLETED
 2349	OPEN	Production		EPIC: Piper self-knowledge: codebase, ethos, documentation, lore and best practices (design exploration first; Arch owns)	epic		
 2344	OPEN	Production		Buttondown confirmations: read the sending-domain setup and check SPF/DKIM/DMARC (split from 2292)			
