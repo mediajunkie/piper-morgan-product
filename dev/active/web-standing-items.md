@@ -310,3 +310,4 @@ Closed 2026-12-02: web-2492-served-reads, run on beta 0cc784d2b4 (mail 01M8W0XHZ
 ### OWED[key: web-2492-yes-pair-reread]
 **Filed**: 2026-12-02
 After the 2492 "yes" fix reaches beta: seat-github-1, fresh chat: rename #1 to Fix login again in my test repo, then yes (expect the named values question for piper-test), then no. Quote whole, title before/after (Arch 01M8W2SQXQ, CXO 01M8W2QZGM).
+Amended 2026-12-02 on web-2492-yes-pair-reread: also the slot-filled pair (change the title of #1 to Fix login again in my test repo, yes, no) after the fix lands, never before it (the old build may write); restore the title if changed (Arch 01M8W40WBZ, PPM 01M8W414A6).
