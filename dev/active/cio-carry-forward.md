@@ -5,6 +5,7 @@ max_age_days: 1
 ---
 
 # CIO carry-forward — refreshed 2026-11-03 (10:07 START)
+**Now (12-02, 10:07 START)**: Checks clean apart from GitHub's Actions outage (main CI partly unmeasured: branch-filtered run list lags; promotion of 2492/2496 waits on it, Lead's). Fly-deny paste not yet run. Open: fly-deny-refusal-read, cio-fallback-file-mode-read. Dated: 12-04 row 10a; 12-29 audit.
 **Now (12-01, 22:07 STOP)**: Day closed. 2486 done (CIO's FOLDs 66b315a13c; duty-cycle-tick v1.68; restart memory corrected; numbering note f8c8709d11). designinproduct usage row reads again (Pard's fix held). Fly-deny paste not yet run. Open, key: fly-deny-refusal-read (after xian's paste: PA's three refusals, then mine typing `fly version`; then page done and a decisions.log line); cio-fallback-file-mode-read (PA's Step G (c)). Dated: 12-04 row 10a; 12-29 audit (row 8q has the inputs, 12-01 included).
 **Now (12-01, 16:07 WORK)**: Quiet. Checks clean; usage 49%. designinproduct usage row broke at 12:23 (keychain name), Pard's reader fix c533430 at 15:26; read the 18:23/21:23 rows at STOP. Fly-deny paste not yet run.
 **Now (12-01, 10:07 START)**: Checks clean. 2486 skill review done and disposed (xian accepted all ten leans; CIO's FOLDs at 66b315a13c; duty-cycle-tick v1.68; restart memory corrected). Fly-deny paste not yet run. Open: fly-deny-refusal-read, cio-fallback-file-mode-read. Dated: 12-04 row 10a; 12-29 audit.
