@@ -869,6 +869,143 @@ class TestClosePathRepoClarification:
         assert "set my default repo to" in result.message
 
 
+class TestHandlerArmedCloseAndReopenConfirmWithTheRepository2501:
+    """Issue 2501 (Arch's ruling, mail 01M8W73KFT). Driven 2026-12-02: "close issue #108
+    in my test repo" → "Close issue #108? (yes/no)" → yes → the not-found question
+    offering the default → yes → the issue was closed in the default, with no question
+    ever naming the repository. Every held close or reopen now takes the confirm naming
+    the repository (#2205's words) after a repository answer, and writes nothing before
+    the "yes" to it."""
+
+    pytestmark = pytest.mark.asyncio
+    DEFAULT = "mediajunkie/piper-thing"
+    VERBS = [
+        pytest.param("close", "close_issue", "closed", "Closed issue #108", id="close"),
+        pytest.param("reopen", "reopen_issue", "open", "Reopened issue #108", id="reopen"),
+    ]
+
+    @pytest.fixture(autouse=True)
+    def _connected(self, monkeypatch):
+        from services.mcp.consumer.github_adapter import GitHubCredential, GitHubMCPSpatialAdapter
+
+        async def _credential(self, user_id):
+            return GitHubCredential(
+                owner_id=user_id, mcp_server_ref="github", token="test-token", leg="oauth"
+            )
+
+        async def _may_write(self, user_id, full_name):
+            return None
+
+        async def _probe(self, *args, **kwargs):
+            return ("unknown", None, None)
+
+        monkeypatch.setattr(GitHubMCPSpatialAdapter, "resolve_credential", _credential)
+        monkeypatch.setattr(GitHubMCPSpatialAdapter, "app_write_refusal", _may_write)
+        monkeypatch.setattr(GitHubMCPSpatialAdapter, "probe_issue_connector", _probe)
+
+    async def _to_the_repository_question(self, service, verb, action, sid, write):
+        """The first two turns as driven: the rail's confirm, then "yes", which reaches
+        the handler; the named repository does not resolve, so it asks."""
+        message = f"{verb} issue #108 in my test repo"
+        intent = Intent(
+            category=IntentCategory.EXECUTION,
+            action=action,
+            original_message=message,
+            confidence=1.0,
+            context={"original_message": message, "user_id": _USER},
+        )
+        first = await service._dispatch_action_rail(
+            intent,
+            message=message,
+            session_id=sid,
+            user_id=_USER,
+            workflow_id="wf-2501",
+            all_suggestions=[],
+            preferences=None,
+        )
+        assert first.result.message == f"{verb.capitalize()} issue #108? (yes/no)"
+        asked = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+        assert "couldn't find one called 'test'" in asked.message
+        assert f"say 'yes' to use your default, {self.DEFAULT}" in asked.message
+        assert write.await_count == 0
+        assert _pending(service, sid)["pending_action"]["kind"] == REPO_QUESTION_KIND
+
+    def _patches(self, write):
+        return (
+            patch(f"{ROUTER}.initialize", new=AsyncMock()),
+            patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
+            patch(f"{ROUTER}.update_issue", new=write),
+            patch(f"{RESOLVER}.get_user_default_repo", new=AsyncMock(return_value=self.DEFAULT)),
+            patch(f"{RESOLVER}.get_user_write_target", new=AsyncMock(return_value=self.DEFAULT)),
+            patch(
+                f"{REPO_CLAR}.resolve_repo_name",
+                new=AsyncMock(return_value=RepoNameResolution(status="not_found")),
+            ),
+        )
+
+    @pytest.mark.parametrize("verb,action,state,done", VERBS)
+    async def test_yes_to_the_default_shows_the_confirm_naming_it_then_yes_writes(
+        self, service, verb, action, state, done
+    ):
+        sid = f"sess-2501-{verb}-yes"
+        write = AsyncMock(
+            return_value={"number": 108, "title": "t", "state": state, "html_url": ""}
+        )
+        p = self._patches(write)
+        with p[0], p[1], p[2], p[3], p[4], p[5]:
+            await self._to_the_repository_question(service, verb, action, sid, write)
+            shown = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+            # #2205's words: the operation, the issue and the repository, one question.
+            assert shown.message == f"{verb.capitalize()} issue #108 in {self.DEFAULT}? (yes/no)"
+            assert write.await_count == 0, "a repository answer is not consent to the write"
+            assert _pending(service, sid)["pending_action"]["kind"] != REPO_QUESTION_KIND
+            result = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+        assert write.await_count == 1
+        kwargs = write.await_args.kwargs
+        assert (kwargs["owner"], kwargs["repo_name"], kwargs["state"]) == (
+            "mediajunkie",
+            "piper-thing",
+            state,
+        )
+        assert done in result.message
+        assert _pending(service, sid) is None
+
+    @pytest.mark.parametrize("verb,action,state,done", VERBS)
+    async def test_no_to_the_confirm_writes_nothing(self, service, verb, action, state, done):
+        sid = f"sess-2501-{verb}-no"
+        write = AsyncMock()
+        p = self._patches(write)
+        with p[0], p[1], p[2], p[3], p[4], p[5]:
+            await self._to_the_repository_question(service, verb, action, sid, write)
+            await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+            result = await service.process_intent(message="no", session_id=sid, user_id=_USER)
+        assert write.await_count == 0
+        assert done not in result.message
+        assert _pending(service, sid) is None
+
+    def test_every_held_close_or_reopen_is_confirm_first(self):
+        from services.intent_service import repo_clarification as rc
+        from services.intent_service.destructive_confirm import _CLOSE_FAMILY, _REOPEN_FAMILY
+
+        for action in sorted(_CLOSE_FAMILY | _REOPEN_FAMILY):
+            intent = Intent(
+                category=IntentCategory.EXECUTION,
+                action=action,
+                original_message="x",
+                confidence=1.0,
+                context={},
+            )
+            assert rc._is_close_or_reopen(intent), action
+        other = Intent(
+            category=IntentCategory.EXECUTION,
+            action="update_issue",
+            original_message="x",
+            confidence=1.0,
+            context={},
+        )
+        assert not rc._is_close_or_reopen(other)
+
+
 class TestNoTurnPrincipal2222:
     """#2222 (Arch 2026-10-30 08:21): with NO turn principal, the other three
     answers to the repo question — ``owner/name``, a bare "yes" on the default

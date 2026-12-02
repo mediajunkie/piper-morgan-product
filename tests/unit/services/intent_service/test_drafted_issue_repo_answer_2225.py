@@ -162,7 +162,22 @@ class TestDraftYesThenRepo:
             for p in _router_patches(create):
                 st.enter_context(p)
             await svc.process_intent(message="yes", session_id=sid, user_id=_USER)
-            r = await svc.process_intent(message=CHOSEN, session_id=sid, user_id=_USER)
+            shown = await svc.process_intent(message=CHOSEN, session_id=sid, user_id=_USER)
+            # RESTATED for issue 2501 (Arch 2026-12-02, mails 01M8W73KFT and 01M8W8NQTB).
+            # The property this guarded holds: the owner/name answer files THE DRAFT
+            # (its title and body, no new slot-fill) in that repository and keeps it as
+            # the default. What changed, by ruling: the draft showed WHAT; the
+            # repository was the thing in doubt, so the answer now shows WHERE with
+            # the title, and files nothing. This pin used to assert "no second confirm
+            # armed"; one is armed now, and the "yes" to it files.
+            # No ", with the body you wrote": this test puts its body straight into the
+            # intent's context, so nothing recorded that the person wrote it, and the
+            # question never claims a provenance the code did not record (Arch). The
+            # body is still held and filed (asserted below).
+            assert shown.message == f'Create the issue "{TITLE}" in {CHOSEN}? (yes/no)'
+            create.assert_not_awaited()
+            assert len(_offers(svc)) == 1
+            r = await svc.process_intent(message="yes", session_id=sid, user_id=_USER)
         create.assert_awaited_once()
         kw = create.await_args.kwargs
         assert (kw["owner"], kw["repo_name"]) == tuple(CHOSEN.split("/"))
@@ -170,7 +185,7 @@ class TestDraftYesThenRepo:
         assert kw["body"] == BODY
         assert "Created issue #35" in r.message
         assert f"in {CHOSEN}" in r.message
-        assert _offers(svc) == {}  # no second confirm armed
+        assert _offers(svc) == {}  # nothing left armed after the yes
         async with store() as s:
             cfg = await ConnectorConfigService(s).get_config(_USER, "github")
         assert cfg["default_repository"] == CHOSEN
@@ -348,3 +363,221 @@ class TestDraftSeamInnerArm:
             )
         wf.assert_not_awaited()
         assert "deleting a project" in out["message"]
+
+
+# ---------------------------------------------------------------------------
+# Issue 2501: the repository answer on a held create shows where and what together
+# (Arch's ruling, mails 01M8W73KFT and 01M8W8NQTB; CXO's words, mail 01M8W7AA78)
+# ---------------------------------------------------------------------------
+
+_FORBIDDEN_IN_A_DECLINE = ("couldn't tell", "didn't understand", "not sure")
+
+
+async def _draft_from_prose(svc, sid):
+    """A draft whose body is the person's own prose, bound by the carrier (issue 2500's
+    path): the title is derived from it and the body is it."""
+    message = "draft an issue: Save button does nothing on the settings page"
+    intent = Intent(
+        category=IntentCategory.EXECUTION,
+        action="create_ticket",
+        confidence=0.95,
+        original_message=message,
+        context={"user_id": _USER},
+    )
+    with contextlib.ExitStack() as st:
+        for p in _router_patches(AsyncMock()):
+            st.enter_context(p)
+        return await svc._handle_create_issue(intent, "wf-2501", sid, user_id=_USER)
+
+
+PROSE = "Save button does nothing on the settings page"
+
+
+class TestTheRepositoryAnswerShowsWhereAndWhat2501:
+    async def test_a_prose_bound_draft_says_with_the_body_you_wrote(self, store, svc):
+        """The carrier recorded that the body is the person's prose, so the question
+        may say so. The shown title equals the held title; the "yes" files the held
+        title and body, byte for byte, in the repository the question named."""
+        sid = f"s-2501-{uuid.uuid4()}"
+        await _draft_from_prose(svc, sid)
+        create = AsyncMock(
+            return_value={"number": 36, "title": PROSE, "html_url": f"https://x/{CHOSEN}/36"}
+        )
+        with contextlib.ExitStack() as st:
+            for p in _router_patches(create):
+                st.enter_context(p)
+            await svc.process_intent(message="file it as is", session_id=sid, user_id=_USER)
+            shown = await svc.process_intent(message=CHOSEN, session_id=sid, user_id=_USER)
+            assert shown.message == (
+                f'Create the issue "{PROSE}" in {CHOSEN}, with the body you wrote? (yes/no)'
+            )
+            create.assert_not_awaited()
+            r = await svc.process_intent(message="yes", session_id=sid, user_id=_USER)
+        create.assert_awaited_once()
+        kw = create.await_args.kwargs
+        assert (kw["owner"], kw["repo_name"]) == tuple(CHOSEN.split("/"))
+        assert kw["title"] == PROSE and kw["body"] == PROSE
+        assert "Created issue #36" in r.message
+
+    async def test_no_to_the_question_creates_nothing_and_says_so(self, store, svc):
+        sid = f"s-2501-{uuid.uuid4()}"
+        await _draft(svc, sid)
+        create = AsyncMock()
+        with contextlib.ExitStack() as st:
+            for p in _router_patches(create):
+                st.enter_context(p)
+            await svc.process_intent(message="yes", session_id=sid, user_id=_USER)
+            shown = await svc.process_intent(message=CHOSEN, session_id=sid, user_id=_USER)
+            # CXO: the question holds the repository as owner/name and the title.
+            assert CHOSEN in shown.message and f'"{TITLE}"' in shown.message
+            r = await svc.process_intent(message="no", session_id=sid, user_id=_USER)
+        create.assert_not_awaited()
+        assert r.message == "Okay — I won't create that issue. Nothing has been created."
+        assert not any(bad in r.message.lower() for bad in _FORBIDDEN_IN_A_DECLINE)
+        assert _offers(svc) == {}
+
+    async def test_the_bound_body_is_what_the_yes_writes(self, store, svc):
+        """The question binds the held body. A later change to the intent's context
+        does not change what the "yes" files."""
+        from services.intent_service.write_confirm_words import bound_write_values
+
+        sid = f"s-2501-{uuid.uuid4()}"
+        await _draft(svc, sid)
+        create = AsyncMock(return_value={"number": 37, "title": TITLE, "html_url": ""})
+        with contextlib.ExitStack() as st:
+            for p in _router_patches(create):
+                st.enter_context(p)
+            await svc.process_intent(message="yes", session_id=sid, user_id=_USER)
+            await svc.process_intent(message=CHOSEN, session_id=sid, user_id=_USER)
+            held = _stored(svc)["pending_action"]["intent"]
+            bound = bound_write_values(held, "create_issue")
+            assert (bound["title"], bound["repository"], bound["body"]) == (TITLE, CHOSEN, BODY)
+            held.context["description"] = "something else entirely"
+            await svc.process_intent(message="yes", session_id=sid, user_id=_USER)
+        assert create.await_args.kwargs["body"] == BODY
+
+    async def test_where_the_step_stands_aside_nothing_is_created(self, store, svc):
+        """Arch's pin, as on 2492: a held create whose ask names nothing (no title) gets
+        None from the step; the old dispatch runs and the handler asks, creating
+        nothing."""
+        from services.intent_service import repo_clarification as rc
+
+        sid = f"s-2501-{uuid.uuid4()}"
+        message = "create an issue"
+        intent = Intent(
+            category=IntentCategory.EXECUTION,
+            action="create_issue",
+            confidence=0.95,
+            original_message=message,
+            context={"original_message": message, "user_id": _USER},
+        )
+        asked = await svc._ask_for_repository(
+            intent, None, sid, _USER, operation="create the issue"
+        )
+        assert asked is not None
+        returned = []
+        real = rc._arm_create_question
+
+        async def spy(*a, **k):
+            out = await real(*a, **k)
+            returned.append(out)
+            return out
+
+        create = AsyncMock()
+        with contextlib.ExitStack() as st:
+            for p in _router_patches(create):
+                st.enter_context(p)
+            st.enter_context(patch.object(rc, "_arm_create_question", spy))
+            r = await svc.process_intent(message=CHOSEN, session_id=sid, user_id=_USER)
+        assert returned == [None]
+        create.assert_not_awaited()
+        assert "Created issue" not in r.message
+
+    async def test_a_body_changed_after_the_prose_bind_gets_no_clause(self, store, svc):
+        """Arch (mail 01M8W9GV4B): the record holds the person's text, and the clause is
+        said only when the held body equals it. Something replaced the description
+        after the bind, so the question does not claim the person wrote it; the body
+        that is held is still what the yes files."""
+        sid = f"s-2501-{uuid.uuid4()}"
+        await _draft_from_prose(svc, sid)
+        held = _stored(svc)["pending_action"]["intent"]
+        held.context["description"] = "A composed body the person did not write."
+        create = AsyncMock(return_value={"number": 38, "title": PROSE, "html_url": ""})
+        with contextlib.ExitStack() as st:
+            for p in _router_patches(create):
+                st.enter_context(p)
+            await svc.process_intent(message="file it as is", session_id=sid, user_id=_USER)
+            shown = await svc.process_intent(message=CHOSEN, session_id=sid, user_id=_USER)
+            assert shown.message == f'Create the issue "{PROSE}" in {CHOSEN}? (yes/no)'
+            await svc.process_intent(message="yes", session_id=sid, user_id=_USER)
+        assert create.await_args.kwargs["body"] == "A composed body the person did not write."
+
+    async def test_a_none_from_the_create_arm_with_a_title_held_creates_nothing(self, store, svc):
+        """Arch's change 1 (mail 01M8W9GV4B). Update's None fallback is safe because the
+        handler refuses an unshown router value; create has no such guard, so a
+        confirmed dispatch with a title and a repository would create. When the arm
+        shows no question and the held create has a title, nothing is dispatched: the
+        retry line is said and the repository question is re-armed. The arm is replaced
+        here by one that returns None, which stands for every None it can return (its
+        ask naming nothing, or passing through): the caller's rule does not depend on
+        which."""
+        from services.intent_service import repo_clarification as rc
+
+        sid = f"s-2501-{uuid.uuid4()}"
+        await _draft(svc, sid)
+        create = AsyncMock()
+
+        async def no_question(*a, **k):
+            return None
+
+        with contextlib.ExitStack() as st:
+            for p in _router_patches(create):
+                st.enter_context(p)
+            await svc.process_intent(message="yes", session_id=sid, user_id=_USER)
+            assert _stored(svc)["pending_action"]["kind"] == REPO_QUESTION_KIND
+            st.enter_context(patch.object(rc, "_arm_create_question", no_question))
+            r = await svc.process_intent(message=CHOSEN, session_id=sid, user_id=_USER)
+        create.assert_not_awaited()
+        assert r.message == (
+            f"I couldn't complete that against {CHOSEN} just now — nothing has been changed. "
+            "Say the repository again (or 'no' to drop it) and I'll retry."
+        )
+        assert _stored(svc)["pending_action"]["kind"] == REPO_QUESTION_KIND
+
+    def test_the_hold_reads_the_title_the_handler_would_file(self):
+        from services.intent_service import repo_clarification as rc
+
+        register_default_workflows()
+        service = MagicMock()
+        service._slotfill_issue_request = IntentService._slotfill_issue_request
+
+        def held(action, message, context=None):
+            return Intent(
+                category=IntentCategory.EXECUTION,
+                action=action,
+                confidence=0.95,
+                original_message=message,
+                context={"original_message": message, **(context or {})},
+            )
+
+        assert rc._held_create_title(held("create_issue", "x", {"title": "T"}), service) == "T"
+        assert (
+            rc._held_create_title(held("create_ticket", "create an issue titled 'S'"), service)
+            == "S"
+        )
+        assert rc._held_create_title(held("create_issue", "create an issue"), service) is None
+        # Not a create: never held by this rule.
+        assert rc._held_create_title(held("update_issue", "x", {"title": "T"}), service) is None
+
+    def test_the_words_are_cxos(self):
+        from services.intent_service import repo_clarification as rc
+
+        assert rc.CREATE_AFTER_REPOSITORY_QUESTION == (
+            'Create the issue "{title}" in {repository}? (yes/no)'
+        )
+        assert rc.CREATE_AFTER_REPOSITORY_QUESTION_WITH_BODY == (
+            'Create the issue "{title}" in {repository}, with the body you wrote? (yes/no)'
+        )
+        assert rc.CREATE_AFTER_REPOSITORY_DECLINE == (
+            "Okay — I won't create that issue. Nothing has been created."
+        )

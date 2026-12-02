@@ -862,6 +862,139 @@ async def _arm_update_values_question(
     }
 
 
+# Issue 2501 (CXO's words, mail 01M8W7AA78; fixed strings, the update question's family).
+CREATE_AFTER_REPOSITORY_QUESTION = 'Create the issue "{title}" in {repository}? (yes/no)'
+CREATE_AFTER_REPOSITORY_QUESTION_WITH_BODY = (
+    'Create the issue "{title}" in {repository}, with the body you wrote? (yes/no)'
+)
+CREATE_AFTER_REPOSITORY_DECLINE = "Okay — I won't create that issue. Nothing has been created."
+#: Holds the person's OWN TEXT, recorded where it becomes the held description (the
+#: draft carrier's prose bind). The clause ", with the body you wrote" is said only when
+#: the held body EQUALS a text the code knows is the person's: this record, or the body
+#: the slot-fill reads from their own message. A flag would stay true after something
+#: replaced the description; equality cannot (Arch, mail 01M8W9GV4B: never claim a
+#: provenance the code didn't record).
+DESCRIPTION_FROM_PERSON_KEY = "description_from_person"
+
+
+def _held_create_title(intent: Any, intent_service: Any) -> Optional[str]:
+    """The title a held create would file, read the way the handler and the ask read
+    it (the context, then the slot-fill of the person's message), or None."""
+    if not _is_held_create(intent):
+        return None
+    context = getattr(intent, "context", None) or {}
+    message = context.get("original_message") or getattr(intent, "original_message", None) or ""
+    title = context.get("title") or intent_service._slotfill_issue_request(message).get("title")
+    return title.strip() if isinstance(title, str) and title.strip() else None
+
+
+def _is_held_create(intent: Any) -> bool:
+    from services.intent_service import write_confirm_words as _words
+    from services.intent_service.workflow_dispatcher import get_action_workflows
+
+    entry = get_action_workflows().get(str(getattr(intent, "action", None) or ""))
+    return entry is not None and getattr(entry, "write_ask", None) is _words.create_issue_write_ask
+
+
+def _is_close_or_reopen(intent: Any) -> bool:
+    from services.intent_service.destructive_confirm import _CLOSE_FAMILY, _REOPEN_FAMILY
+
+    action = getattr(intent, "action", None)
+    return action in _CLOSE_FAMILY or action in _REOPEN_FAMILY
+
+
+async def _arm_create_question(
+    intent: Any,
+    *,
+    session_id: str,
+    user_id: Optional[str],
+    intent_service: Any,
+) -> Optional[Dict[str, Any]]:
+    """Issue 2501 (Arch's ruling, mails 01M8W73KFT and 01M8W8NQTB): the 2492 rule for a
+    held ``create_issue``. After the repository is bound, run the create's own write
+    ask (``create_issue_write_ask``) on the HELD intent for its checks and its binding,
+    then say CXO's question, which shows the title and the repository together. Holds
+    even when the person already said "file it as is" to a shown draft: the draft
+    showed WHAT, this shows WHERE.
+
+    The held BODY is bound too, so the "yes" writes exactly what was held (the ask
+    itself binds only title and repository). Nothing is written here.
+
+    Returns None when the held intent is not a ``create_issue`` or its ask names
+    nothing / passes through: the caller dispatches as before."""
+    from services.intent_service import write_confirm_words as _words
+    from services.intent_service.consent_gate import build_consent_check_offer
+
+    if not _is_held_create(intent):
+        return None
+    message = (
+        (intent.context or {}).get("original_message")
+        or getattr(intent, "original_message", None)
+        or ""
+    )
+    ask = await _words.create_issue_write_ask(
+        _words.WriteAskRequest(
+            intent=intent,
+            message=message,
+            intent_service=intent_service,
+            principal=user_id,
+            session_id=session_id,
+            user_id=user_id,
+        )
+    )
+    intent_data = {
+        "category": "execution",
+        "action": getattr(intent, "action", None),
+        "repository": (intent.context or {}).get("repository"),
+    }
+    if ask.reply is not None:
+        intent_data.update(ask.intent_data or {})
+        return {
+            "message": ask.reply,
+            "intent_data": intent_data,
+            "requires_clarification": bool(ask.armed),
+        }
+    bound = _words.bound_write_values(intent, "create_issue")
+    if ask.words is None or not bound:
+        return None
+    # The handler's own description read (context, then the slot-fill's body), held
+    # now so the "yes" writes this and not a later re-read.
+    slot_body = intent_service._slotfill_issue_request(message).get("body")
+    body = (intent.context or {}).get("description") or slot_body or ""
+    _words.bind_write_values(
+        intent, "create_issue", title=bound["title"], repository=bound["repository"], body=body
+    )
+    from_person = bool(body) and body in (
+        (intent.context or {}).get(DESCRIPTION_FROM_PERSON_KEY),
+        slot_body,
+    )
+    template = (
+        CREATE_AFTER_REPOSITORY_QUESTION_WITH_BODY
+        if from_person
+        else CREATE_AFTER_REPOSITORY_QUESTION
+    )
+    words = replace(
+        ask.words,
+        question=template.format(title=bound["title"], repository=bound["repository"]),
+        decline=CREATE_AFTER_REPOSITORY_DECLINE,
+    )
+    confirmation = build_consent_check_offer(intent, words, teach=False)
+    intent_service.workflow_offer_service.set_pending_offer(
+        session_id, confirmation.offer, user_id=user_id
+    )
+    logger.info(
+        "repo_answer_armed_create_question",
+        repository=bound["repository"],
+        has_body=bool(body),
+        session_id=session_id,
+    )
+    return {
+        "message": confirmation.question,
+        "intent_data": {**intent_data, "consent_check_pending": True},
+        "requires_clarification": True,
+    }
+
+
 async def _bind_and_dispatch(
     pending_offer: Dict[str, Any],
     payload: Dict[str, Any],
@@ -916,7 +1049,13 @@ async def _bind_and_dispatch(
                 # #2205 (CXO 13:54): the ask promised to keep the answer as the
                 # user's default; a user-sourced default, so later writes use it.
                 await _persist_user_default(str(user_id), full_name)
-            if payload.get("then_confirm"):
+            # Issue 2501 (Arch 01M8W73KFT): EVERY held close or reopen takes the
+            # confirm naming the repository, not only records the rail marked
+            # ``then_confirm``. Driven 2026-12-02: a handler-armed close wrote on the
+            # repository answer with no question naming the repository.
+            confirm_first = bool(payload.get("then_confirm")) or _is_close_or_reopen(intent)
+            hold_dispatch = False
+            if confirm_first:
                 # #2205 (CXO 15:25): repository first, THEN the destructive
                 # confirm, which names it. Nothing is written on this turn.
                 result = await _arm_confirm_naming_repo(
@@ -928,7 +1067,22 @@ async def _bind_and_dispatch(
                 result = await _arm_update_values_question(
                     intent, session_id=session_id, user_id=user_id, intent_service=intent_service
                 )
-            if result is None and not payload.get("then_confirm"):
+                if result is None:
+                    # Issue 2501: a held create_issue gets CXO's question the same way.
+                    result = await _arm_create_question(
+                        intent,
+                        session_id=session_id,
+                        user_id=user_id,
+                        intent_service=intent_service,
+                    )
+                    # Arch (mail 01M8W9GV4B): create has no guard like update's (2469),
+                    # so a confirmed dispatch with a title and a repository CREATES. If
+                    # the arm showed no question and the held create has a title (the
+                    # repository was just bound), nothing is dispatched: the retry
+                    # branch below re-arms and says so.
+                    if result is None and _held_create_title(intent, intent_service):
+                        hold_dispatch = True
+            if result is None and not confirm_first and not hold_dispatch:
                 result = await run_confirm_pending_action_workflow(
                     session_id=session_id,
                     user_id=user_id,

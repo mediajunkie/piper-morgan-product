@@ -136,6 +136,20 @@ def _repos_result(*full_names):
 def _adapter_with(*full_names):
     instance = MagicMock()
     instance.search_user_repositories = AsyncMock(return_value=_repos_result(*full_names))
+    # Issue 2501: the answer turn now runs the close/reopen gate (and the create ask)
+    # through this same adapter class: the connection read (#2446), the issue probe
+    # (#1959; "unknown" arms the generic confirm) and the App write-target check
+    # (#2379). For these tests the account is connected and the write may go ahead;
+    # each of those reads is pinned in its own file.
+    from services.mcp.consumer.github_adapter import GitHubCredential
+
+    instance.resolve_credential = AsyncMock(
+        return_value=GitHubCredential(
+            owner_id=_USER, mcp_server_ref="github", token="test-token", leg="oauth"
+        )
+    )
+    instance.probe_issue_connector = AsyncMock(return_value=("unknown", None, None))
+    instance.app_write_refusal = AsyncMock(return_value=None)
     return patch(f"{ADAPTER}", return_value=instance)
 
 
@@ -356,11 +370,21 @@ class TestReopenRepoWiring:
             _adapter_with(_FULL),
         ):
             r3 = await service.process_intent(message=NATURAL_ANSWER, session_id=sid, user_id=_USER)
+            # RESTATED for issue 2501 (Arch 2026-12-02, mail 01M8W73KFT). The property
+            # this guarded holds: the natural answer binds and the reopen proceeds
+            # against the repository resolved from it. A repository answer says WHERE;
+            # it now shows the confirm naming the repository (#2205's words) and writes
+            # nothing, and the "yes" to that confirm reopens.
+            assert w.await_count == 0, "a repository answer is not consent to the reopen"
+            assert "eopen issue #108" in r3.message and _FULL in r3.message
+            assert r3.message.rstrip().endswith("(yes/no)")
+            assert _pending(service, sid)["pending_action"]["kind"] != REPO_QUESTION_KIND
+            r4 = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
         assert w.await_count == 1
         assert w.await_args.kwargs["owner"] == "mediajunkie"
         assert w.await_args.kwargs["repo_name"] == "test-piper-morgan"
         assert w.await_args.kwargs["state"] == "open"
-        assert "Reopened issue #108" in r3.message
+        assert "Reopened issue #108" in r4.message
         assert _pending(service, sid) is None
 
 
@@ -814,7 +838,14 @@ class TestCreateNaturalPhrasing:
             patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
             patch(f"{ROUTER}.create_issue", new=AsyncMock(return_value=created)) as w,
         ):
-            result = await service.process_intent(message=_FULL, session_id=sid, user_id=_USER)
+            asked = await service.process_intent(message=_FULL, session_id=sid, user_id=_USER)
+            # RESTATED for issue 2501 (Arch 2026-12-02, mail 01M8W73KFT). The property
+            # this guarded holds: the owner/name answer binds the ORIGINAL create intent
+            # and the issue lands in the named repo. The answer now shows CXO's question
+            # (title and repository together) and writes nothing; the "yes" creates.
+            assert asked.message == f'Create the issue "flaky login tests" in {_FULL}? (yes/no)'
+            assert w.await_count == 0, "a repository answer is not consent to the create"
+            result = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
         assert w.await_count == 1
         assert w.await_args.kwargs["owner"] == "mediajunkie"
         assert w.await_args.kwargs["repo_name"] == "test-piper-morgan"

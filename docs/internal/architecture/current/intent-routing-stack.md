@@ -214,7 +214,29 @@ rule with one condition (was the target in doubt), not a split by where a value 
 direct request with a typed value and a known repository still writes with no question (#1509's
 PROCEED; `test_a_title_the_person_typed_still_writes_with_no_question`). Every other operation the
 carrier holds is unchanged: close and reopen armed by the rail go through `then_confirm` (#2205);
-comment, create and the handler-armed close and reopen dispatch as confirmed on the answer.
+comment still dispatches as confirmed on the answer (issue 2501's second part).
+
+**The same rule for close, reopen and create (issue 2501; Arch 2026-12-02, mails 01M8W73KFT and
+01M8W8NQTB; CXO's words, mail 01M8W7AA78).** Every held write whose repository was settled by
+the repository question shows where and what together, and writes nothing before the yes to that.
+- **Close, reopen:** `_bind_and_dispatch` is confirm-first for every held close or reopen
+  (`_is_close_or_reopen`), not only records the rail marked `then_confirm`: the answer arms
+  `_arm_confirm_naming_repo` (#2205's words, "Close issue #N in owner/repo? (yes/no)"). Driven
+  2026-12-02: a handler-armed close wrote on the answer with no question naming the repository.
+  Until issue 2502 lands, such a close shows two confirms (the first names no repository).
+- **Create:** `_arm_create_question` runs `create_issue_write_ask` on the held intent for its
+  checks and binding, binds the held body as well, and says CXO's string (`Create the issue
+  "…" in owner/repo? (yes/no)`), on the rail's `consent_check` record with no teach line. This
+  holds after "file it as is": the draft showed what, the question shows where. ", with the body
+  you wrote" is said only when the held body EQUALS a text the code knows is the person's:
+  the one recorded under `DESCRIPTION_FROM_PERSON_KEY` (the key holds the prose itself, set by
+  the draft carrier's prose bind) or the body the slot-fill reads from their message. A body
+  replaced after the bind gets no clause. The handler writes the bound body.
+- Where the update arm returns None (its ask names nothing or passes through), the old
+  dispatch runs and writes nothing: the handler's 2469 guard refuses an unshown router value.
+  **Create has no such guard**, so when the create arm returns None and the held create has a
+  title, nothing is dispatched (`hold_dispatch`): the retry line is said and the repository
+  question is re-armed. With no title the old dispatch runs and the handler asks.
 
 **#1509 unified consent gate (2026-08-13)** — `services/intent_service/consent_gate.py`
 generalizes #1190 + #1510 into ONE decision (`decide_consent(effect, framing, mode)`;

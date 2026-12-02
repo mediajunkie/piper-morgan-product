@@ -249,7 +249,15 @@ class TestCreateAsksUnlessTheUserChose:
                 st.enter_context(p)
             asked = await service._handle_create_issue(_create_intent(), "wf", sid, user_id=_ALPHA)
             assert asked.message == ASK
-            answered = await service.process_intent(message=CHOSEN, session_id=sid, user_id=_ALPHA)
+            shown = await service.process_intent(message=CHOSEN, session_id=sid, user_id=_ALPHA)
+            # RESTATED for issue 2501 (Arch 2026-12-02, mail 01M8W73KFT). The property
+            # this guarded holds: the answer is kept as the user's default and the create
+            # runs there. The answer now shows the title and the repository together and
+            # creates nothing; the "yes" to that question creates.
+            assert f"in {CHOSEN}" in shown.message and shown.message.startswith("Create the issue ")
+            assert shown.message.rstrip().endswith("(yes/no)")
+            assert create.await_count == 0, "a repository answer is not consent to the create"
+            answered = await service.process_intent(message="yes", session_id=sid, user_id=_ALPHA)
         assert create.await_count == 1
         assert create.await_args.kwargs["owner"] == "mediajunkie"
         assert create.await_args.kwargs["repo_name"] == "piper-test"
