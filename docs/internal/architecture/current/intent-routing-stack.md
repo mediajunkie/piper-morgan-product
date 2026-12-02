@@ -214,7 +214,7 @@ rule with one condition (was the target in doubt), not a split by where a value 
 direct request with a typed value and a known repository still writes with no question (#1509's
 PROCEED; `test_a_title_the_person_typed_still_writes_with_no_question`). Every other operation the
 carrier holds is unchanged: close and reopen armed by the rail go through `then_confirm` (#2205);
-comment still dispatches as confirmed on the answer (issue 2501's second part).
+comment, create and the handler-armed close and reopen were changed under issue 2501 (below).
 
 **The same rule for close, reopen and create (issue 2501; Arch 2026-12-02, mails 01M8W73KFT and
 01M8W8NQTB; CXO's words, mail 01M8W7AA78).** Every held write whose repository was settled by
@@ -237,6 +237,17 @@ the repository question shows where and what together, and writes nothing before
   **Create has no such guard**, so when the create arm returns None and the held create has a
   title, nothing is dispatched (`hold_dispatch`): the retry line is said and the repository
   question is re-armed. With no title the old dispatch runs and the handler asks.
+- **Comment** (Arch's option (a)): the comment handler reads its text with a model call
+  (`extract_slots`). That reading is made once, on the turn the person asked, and recorded on
+  the intent (`hold_comment`, `HELD_COMMENT_KEY`) before any repository question can hold it.
+  After the answer, `_arm_comment_question` shows CXO's question (`Post this comment on issue
+  #N in owner/repo? "text" (yes/no)`; a text past `COMMENT_SHOWN_LIMIT` shows its start and
+  says how much more) and binds issue, repository and text; the "yes" posts the bound text
+  byte for byte, and the handler makes no extraction when a text is bound. For a comment the
+  arm always returns a reply, so a held comment is never dispatched as confirmed from the
+  answer: with no text held it asks for the comment; an App refusal is said in its place.
+  Comment has no rail write ask of its own; this question exists only on the repository-answer
+  path.
 
 **#1509 unified consent gate (2026-08-13)** — `services/intent_service/consent_gate.py`
 generalizes #1190 + #1510 into ONE decision (`decide_consent(effect, framing, mode)`;

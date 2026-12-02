@@ -528,19 +528,209 @@ class TestCommentRepoWiring:
         assert _pending(service, sid) is not None
 
         posted = {"html_url": f"https://github.com/{_FULL}/issues/123#c1"}
+        # RESTATED for issue 2501 (Arch 2026-12-02, mails 01M8W73KFT and 01M8W8NQTB). The
+        # property this guarded holds: the owner/name answer binds and the ORIGINAL
+        # comment posts in the named repository. The answer now shows CXO's question
+        # (the text, the issue and the repository together) and posts nothing; the
+        # "yes" posts. And the text is read ONCE, on the turn the person asked: the
+        # extractor raises if it is called on the answer turn or the yes turn.
+        no_extraction = AsyncMock(side_effect=AssertionError("the comment was extracted again"))
         with (
             patch(f"{ROUTER}.initialize", new=AsyncMock()),
             patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
             patch(f"{ROUTER}.add_comment", new=AsyncMock(return_value=posted)) as w,
-            _slots_patch(),
+            patch("services.slot_filling.slot_extractor.extract_slots", new=no_extraction),
         ):
-            r2 = await service.process_intent(message=_FULL, session_id=sid, user_id=_USER)
+            shown = await service.process_intent(message=_FULL, session_id=sid, user_id=_USER)
+            assert shown.message == (
+                f'Post this comment on issue #123 in {_FULL}? "looks great" (yes/no)'
+            )
+            assert w.await_count == 0, "a repository answer is not consent to the comment"
+            r2 = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+        no_extraction.assert_not_awaited()
         assert w.await_count == 1
         assert w.await_args.kwargs["owner"] == "mediajunkie"
         assert w.await_args.kwargs["repo_name"] == "test-piper-morgan"
         assert w.await_args.args[1] == "looks great"  # the ORIGINAL comment
         assert "Successfully added comment to issue #123" in r2.message
         assert _pending(service, sid) is None
+
+
+class TestTheRepositoryAnswerShowsTheComment2501:
+    """Issue 2501, comment (Arch's option (a) and bounds, mail 01M8W8NQTB; CXO's words and
+    pins, mail 01M8W7AA78). The text is read once, on the turn the person asked, held on
+    the intent, shown whole after the repository answer, and posted byte for byte."""
+
+    pytestmark = pytest.mark.asyncio
+    DEFAULT = "mediajunkie/piper-thing"
+
+    async def _ask_then_answer(self, service, monkeypatch, sid, text, answer="yes"):
+        """Turn one: a comment naming a repository that does not resolve, on an account
+        whose default is ``DEFAULT``; the handler asks its not-found question. Turn two:
+        ``answer``. Returns the answer turn's result, the post mock and the extractor
+        mock that must stay uncalled after turn one."""
+        _stub_github_arm_classify(monkeypatch, service, "comment on issue", "comment_issue_query")
+        service.llm_client = MagicMock()
+        post = AsyncMock(return_value={"html_url": "https://github.com/x/y/issues/123#c1"})
+        again = AsyncMock(side_effect=AssertionError("the comment was extracted again"))
+        common = (
+            patch(f"{ROUTER}.initialize", new=AsyncMock()),
+            patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
+            patch(f"{ROUTER}.add_comment", new=post),
+            patch(f"{RESOLVER}.get_user_default_repo", new=AsyncMock(return_value=self.DEFAULT)),
+            patch(
+                f"{REPO_CLAR}.resolve_repo_name",
+                new=AsyncMock(return_value=RepoNameResolution(status="not_found")),
+            ),
+        )
+        with common[0], common[1], common[2], common[3], common[4]:
+            with _slots_patch(comment_text=text):
+                asked = await service.process_intent(
+                    message=f"comment on issue #123 in my test repo saying {text}",
+                    session_id=sid,
+                    user_id=_USER,
+                )
+            assert "couldn't find one called 'test'" in asked.message
+            assert post.await_count == 0
+            with patch(EXTRACT_SLOTS, new=again):
+                shown = await service.process_intent(message=answer, session_id=sid, user_id=_USER)
+        return shown, post, again, common
+
+    async def test_yes_to_the_default_shows_the_text_the_issue_and_the_repository(
+        self, service, monkeypatch
+    ):
+        text = 'this "looks" great, ship it'
+        shown, post, again, common = await self._ask_then_answer(
+            service, monkeypatch, "t-2501-c-yes", text
+        )
+        # CXO: the repository as owner/name and the comment itself, whole, in quotes.
+        assert shown.message == (
+            f'Post this comment on issue #123 in {self.DEFAULT}? "{text}" (yes/no)'
+        )
+        assert post.await_count == 0
+        again.assert_not_awaited()
+        with common[0], common[1], common[2], common[3], common[4], patch(EXTRACT_SLOTS, new=again):
+            done = await service.process_intent(
+                message="yes", session_id="t-2501-c-yes", user_id=_USER
+            )
+        again.assert_not_awaited()
+        assert post.await_count == 1
+        # The posted body equals the shown text byte for byte, in the named repository.
+        assert post.await_args.args[0] == 123 and post.await_args.args[1] == text
+        assert post.await_args.kwargs == {"owner": "mediajunkie", "repo_name": "piper-thing"}
+        assert "Successfully added comment to issue #123" in done.message
+        assert _pending(service, "t-2501-c-yes") is None
+
+    async def test_no_to_the_question_posts_nothing_and_says_so(self, service, monkeypatch):
+        shown, post, again, common = await self._ask_then_answer(
+            service, monkeypatch, "t-2501-c-no", "looks great"
+        )
+        with common[0], common[1], common[2], common[3], common[4], patch(EXTRACT_SLOTS, new=again):
+            said = await service.process_intent(
+                message="no", session_id="t-2501-c-no", user_id=_USER
+            )
+        assert post.await_count == 0
+        again.assert_not_awaited()
+        assert said.message == "Okay — I won't post that comment. Nothing has been posted."
+        for bad in ("couldn't tell", "didn't understand", "not sure"):
+            assert bad not in said.message.lower()
+        assert _pending(service, "t-2501-c-no") is None
+
+    async def test_a_long_comment_shows_its_start_and_says_how_much_more(
+        self, service, monkeypatch
+    ):
+        from services.intent_service.repo_clarification import COMMENT_SHOWN_LIMIT
+
+        text = ("word " * 200).strip()  # 999 characters
+        assert len(text) > COMMENT_SHOWN_LIMIT
+        shown, post, again, common = await self._ask_then_answer(
+            service, monkeypatch, "t-2501-c-long", text
+        )
+        rest = len(text) - COMMENT_SHOWN_LIMIT
+        assert shown.message == (
+            f"Post this comment on issue #123 in {self.DEFAULT}? "
+            f'"{text[:COMMENT_SHOWN_LIMIT]}... plus {rest} more characters" (yes/no)'
+        )
+        with common[0], common[1], common[2], common[3], common[4], patch(EXTRACT_SLOTS, new=again):
+            await service.process_intent(message="yes", session_id="t-2501-c-long", user_id=_USER)
+        # The whole text is posted, not the shown start.
+        assert post.await_args.args[1] == text
+
+    async def test_no_text_held_asks_for_the_comment_and_posts_nothing(self, service):
+        """Arch's bound 2. A held comment with no recorded text (the record predates
+        this change, or was armed another way) is never dispatched from the answer:
+        the answer turn asks for the comment."""
+        from services.intent_service.repo_clarification import COMMENT_TEXT_ASK
+
+        sid = "t-2501-c-none"
+        message = "comment on issue #123"
+        intent = self._comment_intent(message)
+        asked = await service._ask_for_repository(intent, 123, sid, _USER)
+        assert asked is not None
+        post = AsyncMock()
+        again = AsyncMock(side_effect=AssertionError("the comment was extracted again"))
+        with (
+            patch(f"{ROUTER}.initialize", new=AsyncMock()),
+            patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
+            patch(f"{ROUTER}.add_comment", new=post),
+            patch(EXTRACT_SLOTS, new=again),
+        ):
+            said = await service.process_intent(message=_FULL, session_id=sid, user_id=_USER)
+        assert said.message == COMMENT_TEXT_ASK
+        assert post.await_count == 0
+        again.assert_not_awaited()
+
+    def _comment_intent(self, message):
+        return _intent("comment_issue_query", message, IntentCategory.QUERY)
+
+    async def test_the_app_refusal_is_said_in_place_of_the_question(self, service, monkeypatch):
+        from services.intent_service import repo_clarification as rc
+
+        sid = "t-2501-c-app"
+        intent = self._comment_intent("comment on issue #123 saying looks great")
+        rc.hold_comment(intent, 123, "looks great")
+        await service._ask_for_repository(intent, 123, sid, _USER)
+        post = AsyncMock()
+        with (
+            patch(f"{ROUTER}.initialize", new=AsyncMock()),
+            patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
+            patch(f"{ROUTER}.add_comment", new=post),
+            patch(
+                "services.mcp.consumer.github_adapter.github_app_write_refusal_line",
+                new=AsyncMock(return_value="THE APP LINE"),
+            ),
+        ):
+            said = await service.process_intent(message=_FULL, session_id=sid, user_id=_USER)
+        assert said.message == "THE APP LINE"
+        assert post.await_count == 0
+        assert _pending(service, sid) is None
+
+    def test_the_words_and_the_arm(self):
+        import inspect
+
+        from services.intent_service import repo_clarification as rc
+
+        assert rc.COMMENT_AFTER_REPOSITORY_QUESTION == (
+            'Post this comment on issue #{number} in {repository}? "{text}" (yes/no)'
+        )
+        assert rc.COMMENT_AFTER_REPOSITORY_DECLINE == (
+            "Okay — I won't post that comment. Nothing has been posted."
+        )
+        assert rc.shown_comment_text("short") == "short"
+        # No model, no extraction and no dispatch inside the arm; one call site.
+        src = inspect.getsource(rc._arm_comment_question)
+        body = src[src.index('"""', src.index('"""') + 3) + 3 :]
+        for forbidden in ("extract_slots", "llm", "run_confirm_pending_action_workflow", "route("):
+            assert forbidden not in body, forbidden
+        assert inspect.getsource(rc._bind_and_dispatch).count("_arm_comment_question(") == 1
+
+    def test_only_a_comment_is_a_held_comment(self):
+        from services.intent_service import repo_clarification as rc
+
+        for action in ("comment_issue", "add_comment", "comment_issue_query"):
+            assert rc._is_held_comment(_intent(action, "x", IntentCategory.QUERY)), action
+        for action in ("update_issue", "create_issue", "close_issue"):
+            assert not rc._is_held_comment(_intent(action, "x", IntentCategory.EXECUTION)), action
 
 
 # ---------------------------------------------------------------------------
