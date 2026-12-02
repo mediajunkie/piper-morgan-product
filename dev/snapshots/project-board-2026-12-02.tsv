@@ -2282,5 +2282,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2499	OPEN	Fast Follow		Floor offers to link or file issues against a milestone (no operation sets an issue's milestone)			
 2498	OPEN	Fast Follow		The floor renders the project list on STATUS turns and not on GUIDANCE turns, while an empty list renders on GUIDANCE	bug		
 2500	CLOSED	Production		"draft an issue: <topic>" is answered "What's it about?" though the person just said	UX		COMPLETED
-2501	OPEN	Production		Comment and create write on the repository answer, with no question that shows where and what together			
+2501	CLOSED	Production		Comment and create write on the repository answer, with no question that shows where and what together			COMPLETED
 2502	OPEN	Production		Close and reopen confirm before reading a repository named in the same sentence			
