@@ -541,6 +541,20 @@ class TestATopicAfterTheColonStartsTheDraft2500:
         create.assert_not_called()
         assert _draft(svc, sid)["title"] == "do not file yet"
 
+    @pytest.mark.asyncio
+    async def test_a_colon_in_a_url_starts_a_draft_from_what_follows_it(self, svc):
+        """Arch (mail 01M8W3CCHE): a colon that is not a topic separator, pinned as
+        chosen with the note case. The draft is shown and correctable; nothing is
+        filed. The slot-fill reads no title from this ask, so the step runs."""
+        sid = "s-2500-url"
+        result, create, _intent = await _ask(
+            svc, sid, "draft an issue for http://example.com/login"
+        )
+        assert result.message.startswith(STARTED_LEAD)
+        assert "**Title**: //example.com/login\n\n" in result.message
+        create.assert_not_called()
+        assert _draft(svc, sid)["title"] == "//example.com/login"
+
     # -- bound 1 and bound 3, by source ----------------------------------------
 
     def test_one_caller_and_only_in_the_subjectless_branch(self):
