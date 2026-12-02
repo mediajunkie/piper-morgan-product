@@ -2277,6 +2277,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2492	OPEN	Production		Renaming an issue "in my test repo" gets "I'm not sure what you want changed": the confirm question can't resolve a repository given by name			
 2493	CLOSED	Production		UX: Settings 'Default repository' select looks empty until a box is ticked, and hides a saved default	UX		COMPLETED
 2495	CLOSED	Production		Unarmed-offer seam leaves an orphan follow-on ('If so, …') after removing a bare offer question	close:pins-only		COMPLETED
-2496	OPEN	Production		A drafted issue's "change the title to 'X'" asks for the title the person just gave	bug		
+2496	CLOSED	Production		A drafted issue's "change the title to 'X'" asks for the title the person just gave	bug		COMPLETED
 2497	OPEN	Fast Follow		Floor status reply opens "Let me pull up what's happening" then asks a question and pulls up nothing	UX		
 2499	OPEN	Fast Follow		Floor offers to link or file issues against a milestone (no operation sets an issue's milestone)			
+2498	OPEN	Fast Follow		The floor renders the project list on STATUS turns and not on GUIDANCE turns, while an empty list renders on GUIDANCE	bug		
