@@ -279,3 +279,5 @@ Trigger: Lead's mail that 2493 (default-repository select) is on beta. Read seat
 ### OWED[key: web-revoke-rejected-1]
 **Filed**: 2026-12-01
 Card read done 2026-12-01 17:14 PT (Needs reconnecting). Still to quote: /health github_app_refresh rejected 1, after a pass that tries the revoked token. Check each wake and fire. Do not reconnect.
+
+**Closed 2026-12-01**: web-revoke-rejected-1 (card evidence only; PPM ticked 2342 revoke row). web-zero-install-read trigger now: xian reconnect sitting at the zero-installation state (App uninstalled from org first), per Lead 01M8T8J6W3.
