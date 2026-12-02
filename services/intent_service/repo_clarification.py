@@ -460,6 +460,25 @@ async def resolve_repo_name(user_id: Optional[str], name: str) -> RepoNameResolu
     return RepoNameResolution(status="not_found")
 
 
+async def named_repository_in(
+    message: Optional[str], user_id: Optional[str]
+) -> Tuple[Optional[str], Optional[RepoNameResolution]]:
+    """A repository the person named in ordinary words, and what it resolved to:
+    ``(name, resolution)``, or ``(None, None)`` when the message names none.
+
+    Issue 2492 (Arch 2026-12-01, mail 01M8SVDN15): the ONE reader for the update
+    handler and for the confirm question that precedes it, so the two cannot disagree
+    about which repository a sentence names. It is ``extract_natural_repo_name`` then
+    ``resolve_repo_name``, nothing more: an ``owner/name`` in the phrase resolves as
+    itself, a bare name against the person's own repositories, and anything that is not
+    exactly one match comes back with its honest status. Never the router's ``repo``
+    arg."""
+    named = extract_natural_repo_name(message)
+    if not named:
+        return None, None
+    return named, await resolve_repo_name(user_id, named)
+
+
 # ── Question copy (one home; the honest per-status variants) ─────────────────
 
 
