@@ -8,7 +8,7 @@ caption: ''
 
 *November 20–26, 2026*
 
-The agent team completed the second week of the first two-week sprint since the project began, falling short of completing most of the goals, given that so many depended on me to review or complete them when I was not always free to do so.
+The agent team completed the second week of the first two-week sprint of the Production phase, falling short on half of our goals and both of the sprint's scored targets, given that so many depended on me to review or complete them when I was not always free to do so.
 
 One major new trend is that the agents are more actively testing the beta software itself and not just describing the code. We activated the recent architectural decision to provide agents the ability to sign into real accounts on Piper Morgan with their own credentials, thus able to read conversations with Piper the same way people do.
 
@@ -23,11 +23,11 @@ Lesson: Write goals in terms of what the team can commit to (prep, plans, recomm
 
 ## ⚙️ Engineering & architecture
 
-This week the team closed 45 issues (many closures enabled by this new ability to sign in and test directly instead of waiting for me), and the beta build was updated 22 times. We also deployed the new MCP. Lead closed about 34 issues and determined a router couldn't learn to parse project phrasings from a prompt, so those fixes went into code instead.
+This week the team closed 45 issues (many closures enabled by this new ability to sign in and test directly instead of waiting for me), and the beta build was updated 22 times. And, for the first time, the MCP server was deployed without me. Lead closed about 34 issues and determined a router couldn't learn to parse project phrasings from a prompt, so those fixes went into code instead.
 
 The ethics check is the latest system to read meaning now instead of just parsing substrings. CXO made four additions to a new v0.3 prompt tested with both Claude and OpenAI. On beta, 0 of 6 ordinary requests were declined. 
 
-Arch logged about 100 decisions: Fixed refusal lines enforced by code checks, a new bar for the ethics boundary, and new rules for agent accounts. A review of the document-implementation roadmap found that as of now the uploaded-doc store and the document index never meet. Four corrections planned, along with a deeper review of the UX document model to ensure fidelity in our implementation in production.
+Arch logged about 100 decisions: Fixed refusal lines enforced by code checks, a new bar for the ethics boundary, and new rules for agent accounts. A review of the document-implementation roadmap found that as of now the uploaded-doc store and the document index never meet. Arch also caught and recorded four of its own mistakes, and a deeper review of the UX document model to ensure fidelity in our implementation in production is planned.
 
 ## 🎯 Product & experience
 
@@ -41,7 +41,7 @@ Here's what a user can do now that they couldn't on November 19:
 - **GitHub stays connected past 8 hours.** Yes, that's a thing.
 - **The Claude connector works on the first try** after a restart.
 - **Use the new password rule,** just a length requirement: 15 characters to 72 bytes. Also, added a reset page, but still need to complete sign-up and change pages.
-- **Host the Piper Morgan beta on a local device:** your stored key becomes your account's key and a second copy on one machine no longer takes over the first's data.
+- **Run Piper Morgan on your own machine:** your stored key becomes your account's key and a second copy on one machine no longer takes over the first's data.
 
 **What you can't do yet**
 - Get an invitation. Still holding off due to the incomplete items from sprint two, but reopening the beta invitations is the top priority of sprint 3.
@@ -50,7 +50,7 @@ Here's what a user can do now that they couldn't on November 19:
 
 The team reported numerous small lapses, all of which were noticed and rectified and most of the time processes were amended as well. 
 
-The new mail-only repo seems to be working well as nearly all mail has migrated to the v4 (1,743 messages this week on that system versus only 128 on the v3), and the average time for an agent to read their inbox went from 55 seconds to under 1.9!
+The new mail-only repo seems to be working well as nearly all mail has migrated to the v4 (1,743 messages this week on that system versus only 128 on the v3), and the time for an agent to read their inbox went from 55 seconds to 1.9!
 
 
 
@@ -71,7 +71,7 @@ There was no narrative blog post this week.
 - Signed-in reads on beta: the first week with any
 - Issues filed / closed: 47 / 45
 - Production issues: 41 closed, all completed. Open went from 329 to 331.
-- Main CI: red on four days (see Engineering), 12 of 12 green since
+- Main CI: red on four days, 12 of 12 green since
 - Paid model calls by seats: about $23.47 or more
 - Posts published: 2 of 2 slotted
 - Sprint 2 score (two weeks, 11-13 to 11-26): Paths 0 of 2, invite-hold P0s 0 of 3
