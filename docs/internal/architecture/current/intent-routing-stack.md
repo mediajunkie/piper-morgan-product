@@ -223,7 +223,15 @@ the repository question shows where and what together, and writes nothing before
   (`_is_close_or_reopen`), not only records the rail marked `then_confirm`: the answer arms
   `_arm_confirm_naming_repo` (#2205's words, "Close issue #N in owner/repo? (yes/no)"). Driven
   2026-12-02: a handler-armed close wrote on the answer with no question naming the repository.
-  Until issue 2502 lands, such a close shows two confirms (the first names no repository).
+  **One confirm, naming where (issue 2502; Arch 2026-12-02, mail 01M8WHCS1Y):** the rail's gate
+  (`build_close_reopen_confirmation`) reads a repository named in ordinary words BEFORE the
+  confirm, through `named_repository_in`, the reader the close and reopen handlers now share
+  with it (and with update, since 2492). Resolved: the first reply is the confirm, naming it.
+  Named and not resolved to exactly one: the repository is asked first with the honest
+  not-found question (`_named_repository_first_offer`, `then_confirm`), and the confirm follows
+  the answer. That ask does NOT keep the answer as the default (`persist_default` stays with
+  the no-name #2205 ask): the person named another repository. Before this, the gate said the
+  plain "Close issue #N? (yes/no)" for an unresolved name, and the handler asked after the yes.
 - **Create:** `_arm_create_question` runs `create_issue_write_ask` on the held intent for its
   checks and binding, binds the held body as well, and says CXO's string (`Create the issue
   "…" in owner/repo? (yes/no)`), on the rail's `consent_check` record with no teach line. This

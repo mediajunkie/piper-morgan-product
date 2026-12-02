@@ -1224,6 +1224,41 @@ def _repository_first_offer(
     return ConfirmationOffer(question=question, offer=offer)
 
 
+def _named_repository_first_offer(
+    intent: Intent,
+    issue_number: int,
+    principal: Optional[str],
+    asked_name: str,
+    resolution: Any,
+    default_repo: Optional[str],
+) -> ConfirmationOffer:
+    """Issue 2502 (Arch 2026-12-02, mail 01M8WHCS1Y): the person NAMED a repository and
+    it did not resolve to exactly one. Ask the repository first, with the honest
+    question about that name (``repo_resolution_question``: what was and wasn't
+    checked, and the default offered as a "yes" when one exists), on the #1567 carrier
+    with ``then_confirm``: the answer arms this module's confirm, naming the repository.
+
+    NOT ``persist_default`` (unlike the no-name #2205 ask): the person named a different
+    repository, so their answer this time is not a statement about their default."""
+    from services.intent_service.repo_clarification import (
+        build_repo_question_offer,
+        repo_resolution_question,
+    )
+
+    question = repo_resolution_question(asked_name, resolution, default_repo)
+    offer = build_repo_question_offer(
+        intent,
+        issue_number,
+        principal,
+        asked_name=asked_name,
+        default_repo=default_repo,
+        question=question,
+        persist_default=False,
+    )
+    offer["pending_action"]["then_confirm"] = True
+    return ConfirmationOffer(question=question, offer=offer)
+
+
 async def build_close_reopen_confirmation(
     intent: Intent,
     intent_service: Any,
@@ -1415,28 +1450,42 @@ async def build_close_reopen_confirmation(
         if not _repo:
             _repo = intent_service._slotfill_issue_request(message).get("repository")
         if not _repo:
-            from services.intent_service.repo_clarification import (
-                extract_natural_repo_name,
-                resolve_repo_name,
-            )
+            # Issue 2502 (Arch 2026-12-02, mail 01M8WHCS1Y): the named repository is
+            # read BEFORE the confirm, through the ONE reader the handlers share
+            # (``named_repository_in``; issue 2492 gave it to update). Resolved: this
+            # confirm names it. Named and not resolved to exactly one: the repository
+            # is asked FIRST (the honest not-found question about that name), and the
+            # confirm follows the answer, naming it. Driven 2026-12-02: the old plain
+            # "Close issue #N? (yes/no)" was said here before Piper knew where.
+            from services.intent_service.repo_clarification import named_repository_in
 
-            _named = extract_natural_repo_name(message)
-            if _named:
-                if "/" in _named:
-                    _repo = _named
+            try:
+                _named, _res = await named_repository_in(message, _gh_user_id)
+            except Exception:  # silent-ok: read 2, the repository's full name on GitHub; answered and logged (issue 2448)
+                return _could_not_check(GITHUB_ISSUE_COULD_NOT_CHECK_REPLY, "resolve_repo_name")
+            if _named and _res is not None:
+                if _res.status == "resolved":
+                    _repo = _res.full_name
                 else:
+                    # The default is optional sugar on the ask (offered as a "yes");
+                    # unreadable, the question is asked without it. Not one of the
+                    # gate's could-not-check reads: nothing depends on it.
+                    _offered_default: Optional[str] = None
                     try:
-                        _res = await resolve_repo_name(_gh_user_id, _named)
-                    except Exception:  # silent-ok: read 2, the repository's full name on GitHub; answered and logged (issue 2448)
-                        return _could_not_check(
-                            GITHUB_ISSUE_COULD_NOT_CHECK_REPLY, "resolve_repo_name"
+                        from uuid import UUID
+
+                        from services.integrations.github.repo_resolver import (
+                            get_user_default_repo,
                         )
-                    if _res.status == "resolved":
-                        _repo = _res.full_name
-                    else:
-                        # Named but unresolvable — repo unresolvable, not
-                        # not-found.
-                        return _fallback()
+
+                        _offered_default = await get_user_default_repo(UUID(str(_gh_user_id)))
+                    except Exception:  # silent-ok: optional sugar on the ask; the question is asked without the default offer
+                        _offered_default = None
+                    return CloseReopenGate(
+                        offer=_named_repository_first_offer(
+                            intent, issue_number, _gh_user_id, _named, _res, _offered_default
+                        )
+                    )
         if not _repo:
             # No named repo at all. #2205 (Arch 13:48; CXO 15:25): a close/reopen
             # is a WRITE, so only a default the USER designated serves it; with

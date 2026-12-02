@@ -875,7 +875,14 @@ class TestHandlerArmedCloseAndReopenConfirmWithTheRepository2501:
     offering the default → yes → the issue was closed in the default, with no question
     ever naming the repository. Every held close or reopen now takes the confirm naming
     the repository (#2205's words) after a repository answer, and writes nothing before
-    the "yes" to it."""
+    the "yes" to it.
+
+    RESTATED for issue 2502 (Arch 2026-12-02, mail 01M8WHCS1Y): the first confirm, said
+    before Piper knew where, is gone. The named repository is read before the confirm;
+    it does not resolve, so the not-found question is the FIRST reply, and there is one
+    confirm, after the answer, naming the repository. What these pins guard is
+    unchanged: nothing is written on the repository answer, and the write follows the
+    "yes" to a confirm that names the repository."""
 
     pytestmark = pytest.mark.asyncio
     DEFAULT = "mediajunkie/piper-thing"
@@ -904,8 +911,8 @@ class TestHandlerArmedCloseAndReopenConfirmWithTheRepository2501:
         monkeypatch.setattr(GitHubMCPSpatialAdapter, "probe_issue_connector", _probe)
 
     async def _to_the_repository_question(self, service, verb, action, sid, write):
-        """The first two turns as driven: the rail's confirm, then "yes", which reaches
-        the handler; the named repository does not resolve, so it asks."""
+        """The first turn: the rail's gate reads the named repository, which does not
+        resolve, so it asks the repository first (issue 2502). No confirm yet."""
         message = f"{verb} issue #108 in my test repo"
         intent = Intent(
             category=IntentCategory.EXECUTION,
@@ -923,12 +930,16 @@ class TestHandlerArmedCloseAndReopenConfirmWithTheRepository2501:
             all_suggestions=[],
             preferences=None,
         )
-        assert first.result.message == f"{verb.capitalize()} issue #108? (yes/no)"
-        asked = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+        asked = first.result
+        assert asked.message != f"{verb.capitalize()} issue #108? (yes/no)"
         assert "couldn't find one called 'test'" in asked.message
         assert f"say 'yes' to use your default, {self.DEFAULT}" in asked.message
         assert write.await_count == 0
-        assert _pending(service, sid)["pending_action"]["kind"] == REPO_QUESTION_KIND
+        held = _pending(service, sid)["pending_action"]
+        assert held["kind"] == REPO_QUESTION_KIND
+        # then_confirm, and NOT persist_default: the person named another repository,
+        # so the answer is not a statement about their default (Arch, 2502 point 3).
+        assert held["then_confirm"] is True and not held.get("persist_default")
 
     def _patches(self, write):
         return (
@@ -982,6 +993,103 @@ class TestHandlerArmedCloseAndReopenConfirmWithTheRepository2501:
         assert write.await_count == 0
         assert done not in result.message
         assert _pending(service, sid) is None
+
+    @pytest.mark.parametrize("verb,action,state,done", VERBS)
+    async def test_a_name_that_resolves_gets_one_confirm_naming_it(
+        self, service, verb, action, state, done
+    ):
+        """Issue 2502: the named repository is read before the confirm, so the FIRST
+        reply is the one confirm, naming it; the "yes" writes there."""
+        sid = f"sess-2502-{verb}-resolves"
+        message = f"{verb} issue #108 in the test-Piper-Morgan repository"
+        intent = Intent(
+            category=IntentCategory.EXECUTION,
+            action=action,
+            original_message=message,
+            confidence=1.0,
+            context={"original_message": message, "user_id": _USER},
+        )
+        write = AsyncMock(
+            return_value={"number": 108, "title": "t", "state": state, "html_url": ""}
+        )
+        with (
+            patch(f"{ROUTER}.initialize", new=AsyncMock()),
+            patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
+            patch(f"{ROUTER}.update_issue", new=write),
+            patch(
+                f"{REPO_CLAR}.resolve_repo_name",
+                new=AsyncMock(return_value=RepoNameResolution(status="resolved", full_name=_FULL)),
+            ),
+        ):
+            first = await service._dispatch_action_rail(
+                intent,
+                message=message,
+                session_id=sid,
+                user_id=_USER,
+                workflow_id="wf-2502",
+                all_suggestions=[],
+                preferences=None,
+            )
+            assert first.result.message == f"{verb.capitalize()} issue #108 in {_FULL}? (yes/no)"
+            assert write.await_count == 0
+            result = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+        assert write.await_count == 1
+        kwargs = write.await_args.kwargs
+        assert (kwargs["owner"], kwargs["repo_name"]) == ("mediajunkie", "test-piper-morgan")
+        assert done in result.message
+
+    @pytest.mark.parametrize("verb,action,state,done", VERBS)
+    async def test_no_name_and_no_designated_default_still_asks_and_keeps_the_answer(
+        self, service, verb, action, state, done
+    ):
+        """Unchanged (#2205): with no repository named and no designated default, the
+        repository is asked first and the answer IS kept as the default
+        (``persist_default``). Only the named-but-unresolved ask does not keep it."""
+        sid = f"sess-2502-{verb}-noname"
+        message = f"{verb} issue #108"
+        intent = Intent(
+            category=IntentCategory.EXECUTION,
+            action=action,
+            original_message=message,
+            confidence=1.0,
+            context={"original_message": message, "user_id": _USER},
+        )
+        with (
+            patch(f"{ROUTER}.initialize", new=AsyncMock()),
+            patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
+            patch(f"{RESOLVER}.get_user_write_target", new=AsyncMock(return_value=None)),
+        ):
+            first = await service._dispatch_action_rail(
+                intent,
+                message=message,
+                session_id=sid,
+                user_id=_USER,
+                workflow_id="wf-2502",
+                all_suggestions=[],
+                preferences=None,
+            )
+        held = _pending(service, sid)["pending_action"]
+        assert held["kind"] == REPO_QUESTION_KIND
+        assert held["then_confirm"] is True and held["persist_default"] is True
+        assert "108" in first.result.message and "repositor" in first.result.message.lower()
+
+    def test_the_gate_and_both_handlers_read_the_name_through_one_function(self):
+        """Arch's pin: each calls ``named_repository_in``, and none calls the pair
+        underneath it, so the gate and the handlers cannot disagree about which
+        repository a sentence names."""
+        import inspect
+
+        from services.intent.intent_service import IntentService
+        from services.intent_service import destructive_confirm as dc
+
+        for source in (
+            inspect.getsource(dc.build_close_reopen_confirmation),
+            inspect.getsource(IntentService._handle_close_issue_query),
+            inspect.getsource(IntentService._handle_reopen_issue_query),
+        ):
+            assert source.count("named_repository_in(") == 1
+            assert "extract_natural_repo_name(" not in source
+            assert "resolve_repo_name(" not in source
 
     def test_every_held_close_or_reopen_is_confirm_first(self):
         from services.intent_service import repo_clarification as rc
