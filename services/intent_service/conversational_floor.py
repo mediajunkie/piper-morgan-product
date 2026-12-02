@@ -687,6 +687,40 @@ PLAIN_LIST_CLOSING_SENTENCE = (
 )
 
 
+#: Issue 2476 (Arch's ruling 2026-12-01, mail 01M8TAV54E; CXO's framing, 01M8TADS4B). The
+#: capability list says what Piper can do; nothing said what it can't. Measured across
+#: three account shapes, the floor kept saying milestones become possible once GitHub is
+#: connected, and offered to link issues to one. Two rewordings of the connection lines
+#: did not move it. This framing carries the fact; ``{phrases}`` is DERIVED from the
+#: curated declines (``unwired_writes.unwired_write_phrases``), so this constant names
+#: no capability (#1517, #1655).
+NOT_FROM_CHAT_FRAMING = (
+    "These are not done from chat, whether or not GitHub is connected: {phrases}. If "
+    "asked for one of them, say plainly that it can't be done from chat and where it is "
+    "done. Don't say that connecting GitHub will make it possible, and don't offer work "
+    "that assumes it exists."
+)
+
+
+def _join_phrases(phrases: List[str]) -> str:
+    if len(phrases) == 1:
+        return phrases[0]
+    if len(phrases) == 2:
+        return f"{phrases[0]} and {phrases[1]}"
+    return ", ".join(phrases[:-1]) + f", and {phrases[-1]}"
+
+
+def not_from_chat_block() -> str:
+    """The "not done from chat" line for the capability manifest, or "" when there is
+    nothing curated to list (then the manifest is exactly what it was)."""
+    from services.intent_service.unwired_writes import unwired_write_phrases
+
+    phrases = unwired_write_phrases()
+    if not phrases:
+        return ""
+    return NOT_FROM_CHAT_FRAMING.format(phrases=_join_phrases(phrases))
+
+
 @functools.lru_cache(maxsize=1)
 def _capability_manifest_text() -> str:
     # The grammar's text comes through one named module, so this file never touches the
@@ -694,6 +728,9 @@ def _capability_manifest_text() -> str:
     from services.intent_service.capability_plain_lines import plain_capability_lines
 
     lines, _bare = plain_capability_lines()
+    not_from_chat = not_from_chat_block()
+    if not_from_chat:
+        lines = list(lines) + [not_from_chat]
     block = "\n  ".join(lines) + "\n  " + PLAIN_LIST_CLOSING_SENTENCE
     return _CAPABILITY_MANIFEST_STATIC.format(actions=block)
 

@@ -48,7 +48,11 @@ dead PAT rather than confabulate):
 """
 
 import re
-from typing import Dict, Optional
+from typing import Dict, List, Optional
+
+import structlog
+
+logger = structlog.get_logger(__name__)
 
 # Per-action decline copy. Tone (per #1331): honest, brief, not over-apologetic,
 # point to the alternative. NEVER fabricate success. The {object} the user wanted
@@ -94,6 +98,43 @@ UNWIRED_WRITE_DECLINES: Dict[str, str] = {
         "GitHub."
     ),
 }
+
+_DECLINE_OPENING = "I can't "
+_DECLINE_FROM_CHAT = " from chat"
+
+
+def unwired_write_phrase(decline: str) -> Optional[str]:
+    """The thing a curated decline says can't be done, in its own words: the text
+    between "I can't " and " from chat" at its start ("create milestones"). None when
+    the decline does not open that way. Plain string operations on OUR copy; it never
+    reads a person's message."""
+    if not isinstance(decline, str) or not decline.startswith(_DECLINE_OPENING):
+        return None
+    end = decline.find(_DECLINE_FROM_CHAT, len(_DECLINE_OPENING))
+    if end == -1:
+        return None
+    phrase = decline[len(_DECLINE_OPENING) : end].strip()
+    return phrase or None
+
+
+def unwired_write_phrases() -> List[str]:
+    """One phrase per curated decline, in the map's order: what Piper recognises and
+    does not do from chat (issue 2476; Arch 2026-12-01, mail 01M8TAV54E; the phrase
+    source is CXO's, mail 01M8TADS4B). The floor's capability manifest lists these so
+    it has the fact, and stops saying that connecting GitHub makes them possible.
+
+    The decline strings are the one source: no second list to drift. A decline that
+    does not open "I can't … from chat" is left out and logged, so a copy edit can
+    never raise inside the system prompt's assembly; a unit pin fails on it by name."""
+    phrases: List[str] = []
+    for action, decline in UNWIRED_WRITE_DECLINES.items():
+        phrase = unwired_write_phrase(decline)
+        if phrase is None:
+            logger.warning("unwired_write_decline_without_phrase", action=action)
+            continue
+        phrases.append(phrase)
+    return phrases
+
 
 # #1333 (Arch-ruled 2026-06-30): the former `UNWIRED_WRITE_ACTIONS` frozenset (which the
 # rail fanned per-action honest-degrade entries over) is RETIRED. The decline-set is no
