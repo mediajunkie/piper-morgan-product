@@ -1,0 +1,6 @@
+[Available context about the user's current situation:
+- Current time: 04:59 PM
+- GitHub is not connected for this account, so nothing in GitHub can be read or changed from chat until it is connected in Settings → Integrations → GitHub. If asked to do anything in GitHub, say that plainly and where to connect it. Don't offer GitHub work.
+- If the ask is for something your capability list does not cover, say plainly that you can't do it from chat and where it is done. Don't ask for its details, and don't offer anything that depends on it.
+]
+User: can you set up a milestone for the beta launch in piper-test?
