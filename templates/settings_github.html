@@ -516,13 +516,16 @@
 
         <div class="default-repository-section">
           <label for="default-repository-select">Default repository:</label>
-          <select id="default-repository-select">
+          <select id="default-repository-select" onchange="defaultRepositoryChosen()">
             <option value="">Select a default repository...</option>
           </select>
+          {# Issue 2493 (CXO's words): what Piper reads from when the stored default is
+             one it picked, or an older one with no source. Hidden otherwise. #}
+          <p class="section-hint" id="default-repository-reading-line" hidden></p>
           {# #1945 slice 4 (CXO 2026-10-05): this one setting is read by the chat repo
              resolver, the preference manager and the standup skill, not just issue
              commands — "for Issues" undersold it. #}
-          <p class="section-hint">Used when a chat command or workflow doesn't name a repository.</p>
+          <p class="section-hint">Used when a chat command or workflow doesn't name a repository. Only repositories you have ticked above can be chosen.</p>
         </div>
 
         <div class="repository-selection-buttons">
@@ -1143,6 +1146,92 @@
         updateDefaultDropdown(repositories);
       }
 
+      // Issue 2493 (CXO's words, 2026-12-01).
+      const DEFAULT_REPOSITORY_PLACEHOLDER = 'Select a default repository...';
+      const DEFAULT_REPOSITORY_NONE_TICKED = 'Tick a repository above to choose a default';
+      const DEFAULT_REPOSITORY_CHOOSE_FOR_CHANGES = 'Choose a default for changes';
+      const DEFAULT_REPOSITORY_SAVED_MARK = 'your saved default';
+      const DEFAULT_REPOSITORY_UNTICKED_MARK = 'not ticked above';
+      const DEFAULT_REPOSITORY_READING_PREFIX = 'Piper is reading from ';
+      const DEFAULT_REPOSITORY_READING_TICKED =
+        ' (picked by Piper; used for reading only). Choose a default for changes.';
+      const DEFAULT_REPOSITORY_READING_UNTICKED =
+        ' (picked by Piper; used for reading only; not ticked above). Tick it, then choose a default for changes.';
+
+      // The stored default and who designated it, once the preferences have been read:
+      // {repository, source}. source is 'user', 'auto' or null (Arch 2026-12-01: the
+      // page shows the source the write path uses; only a 'user' default takes a
+      // change without asking, 2205).
+      let savedDefaultRepository = null;
+
+      // True only after the person changed the select during this visit: a real
+      // change event. A rebuild and the page load never set it (Arch 2026-12-01). Save
+      // sends it as default_confirmed, which is what makes a repository Piper picked
+      // the person's own default for changes.
+      let defaultRepositoryChosenThisVisit = false;
+
+      function defaultRepositoryChosen() {
+        defaultRepositoryChosenThisVisit = true;
+      }
+
+      function storedDefaultIsThePersons() {
+        const saved = savedDefaultRepository;
+        return Boolean(saved && saved.repository && saved.source === 'user');
+      }
+
+      function storedDefaultIsPipersPick() {
+        const saved = savedDefaultRepository;
+        return Boolean(saved && saved.repository && saved.source !== 'user');
+      }
+
+      // The person's own default: listed (marked when its box is not ticked) and
+      // selected when they have made no choice of their own this visit.
+      function applyThePersonsDefault(selectEl, selectedFullNames) {
+        if (!storedDefaultIsThePersons()) return;
+        const saved = savedDefaultRepository;
+        const ticked = selectedFullNames.includes(saved.repository);
+        let option = Array.from(selectEl.options || []).find(o => o.value === saved.repository);
+        if (!option) {
+          option = document.createElement('option');
+          option.value = saved.repository;
+          selectEl.appendChild(option);
+        }
+        option.textContent = ticked
+          ? saved.repository
+          : saved.repository + ' (' + DEFAULT_REPOSITORY_SAVED_MARK + '; ' + DEFAULT_REPOSITORY_UNTICKED_MARK + ')';
+        if (!selectEl.value) selectEl.value = saved.repository;
+      }
+
+      // A default Piper picked is never pre-selected (a leftover selection must not
+      // become a choice). The line beside the select says what Piper reads from, so
+      // the page never says "none" while something is stored.
+      function renderReadingLine(selectedFullNames) {
+        const lineEl = document.getElementById('default-repository-reading-line');
+        if (!lineEl) return;
+        lineEl.textContent = '';
+        if (!storedDefaultIsPipersPick()) {
+          lineEl.hidden = true;
+          return;
+        }
+        const saved = savedDefaultRepository;
+        const name = document.createElement('code');
+        name.textContent = saved.repository;
+        lineEl.appendChild(document.createTextNode(DEFAULT_REPOSITORY_READING_PREFIX));
+        lineEl.appendChild(name);
+        lineEl.appendChild(document.createTextNode(
+          selectedFullNames.includes(saved.repository)
+            ? DEFAULT_REPOSITORY_READING_TICKED
+            : DEFAULT_REPOSITORY_READING_UNTICKED
+        ));
+        lineEl.hidden = false;
+      }
+
+      function defaultRepositoryPlaceholder(selectedCount) {
+        if (selectedCount === 0) return DEFAULT_REPOSITORY_NONE_TICKED;
+        if (storedDefaultIsPipersPick()) return DEFAULT_REPOSITORY_CHOOSE_FOR_CHANGES;
+        return DEFAULT_REPOSITORY_PLACEHOLDER;
+      }
+
       function updateDefaultDropdown(repositories = null) {
         const selectEl = document.getElementById('default-repository-select');
         const repos = repositories || loadedRepositories;
@@ -1156,8 +1245,12 @@
         // Preserve current selection if still valid
         const currentDefault = selectEl.value;
 
-        // Build options
-        selectEl.innerHTML = '<option value="">Select a default repository...</option>';
+        // Build options. Issue 2493 (CXO 2026-12-01): the placeholder says what to do.
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = defaultRepositoryPlaceholder(selectedRepos.length);
+        selectEl.innerHTML = '';
+        selectEl.appendChild(placeholder);
         selectedRepos.forEach(repo => {
           const option = document.createElement('option');
           option.value = repo.full_name;
@@ -1168,14 +1261,28 @@
           selectEl.appendChild(option);
         });
 
-        // Load saved default if not set
-        if (!selectEl.value) {
-          loadGitHubPreferences().then(prefs => {
-            if (prefs && prefs.default_repository && selectedFullNames.includes(prefs.default_repository)) {
-              selectEl.value = prefs.default_repository;
-            }
-          });
+        if (savedDefaultRepository !== null) {
+          applyThePersonsDefault(selectEl, selectedFullNames);
+          renderReadingLine(selectedFullNames);
+          return;
         }
+        // First build: read the stored default once, then apply it.
+        loadGitHubPreferences().then(prefs => {
+          if (!prefs) return; // a failed read locked the form (2154); nothing to show
+          savedDefaultRepository = {
+            repository: prefs.default_repository || null,
+            source: prefs.default_repository_source || null,
+          };
+          const ticked = getSelectedRepositoryFullNames();
+          const first = selectEl.options && selectEl.options[0];
+          if (first && first.value === '') {
+            first.textContent = defaultRepositoryPlaceholder(
+              repos.filter(repo => ticked.includes(repo.full_name)).length
+            );
+          }
+          applyThePersonsDefault(selectEl, ticked);
+          renderReadingLine(ticked);
+        });
       }
 
       function getSelectedRepositoryFullNames() {
@@ -1212,7 +1319,13 @@
         if (prefsLoadFailed) return; // #2154: no POST after a failed preferences read
         if (appNotInstalled) return; // #2342: no POST over the kept choices from an empty list
         const selectedRepositories = getSelectedRepositoryFullNames();
-        const defaultRepository = document.getElementById('default-repository-select').value;
+        // Issue 2493: with nothing chosen and a default Piper picked on file, that
+        // default is sent unchanged (and unconfirmed), so saving the boxes does not
+        // need a choice and does not make Piper's pick the person's.
+        const chosen = document.getElementById('default-repository-select').value;
+        const defaultRepository =
+          chosen || (storedDefaultIsPipersPick() ? savedDefaultRepository.repository : '');
+        const defaultConfirmed = Boolean(chosen) && defaultRepositoryChosenThisVisit;
 
         if (selectedRepositories.length === 0) {
           Toast.show('warning', 'No Selection', 'Please select at least one repository');
@@ -1233,6 +1346,7 @@
             body: JSON.stringify({
               selected_repositories: selectedRepositories,
               default_repository: defaultRepository,
+              default_confirmed: defaultConfirmed,
             }),
           });
 
@@ -1242,6 +1356,12 @@
           }
 
           Toast.show('success', 'Saved', 'Repository preferences saved');
+          // Issue 2493: a default chosen in the select is now the person's own, so the
+          // page stops saying Piper picked it.
+          if (chosen) {
+            savedDefaultRepository = { repository: chosen, source: 'user' };
+            updateDefaultDropdown();
+          }
         } catch (error) {
           console.error('Failed to save preferences:', error);
           Toast.show('error', 'Save Failed', error.message);
