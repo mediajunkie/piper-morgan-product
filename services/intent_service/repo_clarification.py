@@ -70,7 +70,7 @@ seam's different-issue-number guard is skipped for them.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
@@ -772,6 +772,96 @@ async def _arm_confirm_naming_repo(
     }
 
 
+async def _arm_update_values_question(
+    intent: Any,
+    *,
+    session_id: str,
+    user_id: Optional[str],
+    intent_service: Any,
+) -> Optional[Dict[str, Any]]:
+    """Issue 2492 (Arch's ruling, mail 01M8W40WBZ): a repository answer says WHERE. It
+    is not consent to WHAT. After the repository is bound into a held ``update_issue``,
+    run that update's own write ask (``update_issue_write_ask``, the function the rail
+    runs) on the HELD intent and arm what it returns, instead of dispatching the
+    update as already confirmed.
+
+    The held record is the source: every value the first turn bound rides the held
+    intent (the router's args included), and the ask reads ``context["repository"]``
+    first, so nothing is re-read for meaning on the answer turn. Nothing is written
+    here; the write happens only on the "yes" to the question this arms, from the
+    values that question bound (issue 2304).
+
+    Returns the reply, or None when the held intent is not an ``update_issue`` or its
+    ask names nothing / passes through (the number gate refused): the caller then
+    dispatches as before, and the handler says its own ask, which writes nothing.
+
+    Served on beta 2026-12-02 (Web): "rename #1 to Fix login again in my test repo",
+    then "yes" to the offered default, ended at the "not sure" statement, because the
+    confirmed dispatch reached issue 2469's guard with a router-only title."""
+    from services.intent_service import write_confirm_words as _words
+    from services.intent_service.consent_gate import build_consent_check_offer
+    from services.intent_service.workflow_dispatcher import get_action_workflows
+
+    entry = get_action_workflows().get(str(getattr(intent, "action", None) or ""))
+    if entry is None or getattr(entry, "write_ask", None) is not _words.update_issue_write_ask:
+        return None
+    ask = await _words.update_issue_write_ask(
+        _words.WriteAskRequest(
+            intent=intent,
+            message=(intent.context or {}).get("original_message")
+            or getattr(intent, "original_message", None)
+            or "",
+            intent_service=intent_service,
+            principal=user_id,
+            session_id=session_id,
+            user_id=user_id,
+        )
+    )
+    intent_data = {
+        "category": "execution",
+        "action": getattr(intent, "action", None),
+        "repository": (intent.context or {}).get("repository"),
+    }
+    if ask.reply is not None:
+        intent_data.update(ask.intent_data or {})
+        return {
+            "message": ask.reply,
+            "intent_data": intent_data,
+            "requires_clarification": bool(ask.armed),
+        }
+    if ask.words is None:
+        return None
+    # WHERE and WHAT together: on this path the question always shows the bound
+    # values (CXO's values-shown form, the string the rail says for a router-filled
+    # value), whichever way the value was read. The ask just bound them; what is
+    # shown is exactly what the "yes" writes.
+    bound = _words.bound_write_values(intent, "update_issue")
+    words = ask.words
+    if bound:
+        words = replace(
+            words,
+            question=_words.update_issue_values_question(
+                bound["issue_number"], bound["repository"], bound
+            ),
+        )
+    # The rail's own record for a held WRITE (``consent_check``), with no teach line:
+    # the person asked directly; the ask is for where and what, now both known.
+    confirmation = build_consent_check_offer(intent, words, teach=False)
+    intent_service.workflow_offer_service.set_pending_offer(
+        session_id, confirmation.offer, user_id=user_id
+    )
+    logger.info(
+        "repo_answer_armed_update_values_question",
+        repository=intent_data["repository"],
+        session_id=session_id,
+    )
+    return {
+        "message": confirmation.question,
+        "intent_data": {**intent_data, "consent_check_pending": True},
+        "requires_clarification": True,
+    }
+
+
 async def _bind_and_dispatch(
     pending_offer: Dict[str, Any],
     payload: Dict[str, Any],
@@ -833,6 +923,12 @@ async def _bind_and_dispatch(
                     intent, session_id=session_id, user_id=user_id, intent_service=intent_service
                 )
             else:
+                # Issue 2492: a held update_issue gets its values question here and
+                # writes nothing on this turn (None for every other operation).
+                result = await _arm_update_values_question(
+                    intent, session_id=session_id, user_id=user_id, intent_service=intent_service
+                )
+            if result is None and not payload.get("then_confirm"):
                 result = await run_confirm_pending_action_workflow(
                     session_id=session_id,
                     user_id=user_id,

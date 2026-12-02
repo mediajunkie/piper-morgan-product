@@ -192,6 +192,30 @@ the flip made the row no worse and writes nothing on it. The corpus row stays wi
 rule 7. (Served on beta `3f68ab011d`, 2026-12-01, `rename #1 to Fix login again` did route to
 `update_issue` and asked before writing; the corpus row the survivor names is `rename 7 to Fix login`.)
 
+**update_issue and the repository question (issue 2492; Arch 2026-12-01 and 2026-12-02, mails
+01M8SVDN15, 01M8W40WBZ, 01M8W4NEFH).** Two parts.
+(1) A repository named in ordinary words ("in the piper-test repo") is read by one function,
+`repo_clarification.named_repository_in`, for both the write ask
+(`write_confirm_words.update_issue_write_ask`) and `_handle_update_issue`. Resolved to exactly
+one: the values question names it, even when the person's default is another. Named and not
+resolved: the ask stands aside and the handler asks its repository question about that name. The
+router's `repo` arg is never read.
+(2) **A request whose target had to be settled shows where and what together before it writes.**
+The repository carrier (`issue_repo_question`) used to dispatch a held update as already confirmed
+once its repository was answered. With a router-only title that ended at the "not sure" statement
+(the handler's condition-7 guard); with a typed title it wrote on the repository answer. Now
+`_bind_and_dispatch` calls `_arm_update_values_question` for a held `update_issue`: the repository
+is bound into the HELD intent, the update's own write ask runs on it, and the answer turn shows
+the values-shown question (`Change the title of issue #1 in owner/repo to "…"? (yes/no)`) on the
+rail's own `consent_check` record, with no teach line. Nothing is written before the "yes" to
+that question; the held record is the source, and nothing is re-read for meaning on the answer
+turn. A statement from the ask is said; a passthrough falls to the handler's own ask. This is one
+rule with one condition (was the target in doubt), not a split by where a value came from: a
+direct request with a typed value and a known repository still writes with no question (#1509's
+PROCEED; `test_a_title_the_person_typed_still_writes_with_no_question`). Every other operation the
+carrier holds is unchanged: close and reopen armed by the rail go through `then_confirm` (#2205);
+comment, create and the handler-armed close and reopen dispatch as confirmed on the answer.
+
 **#1509 unified consent gate (2026-08-13)** — `services/intent_service/consent_gate.py`
 generalizes #1190 + #1510 into ONE decision (`decide_consent(effect, framing, mode)`;
 the named boundary condition lives in that module's docstring, per #1509 AC-1). At the
