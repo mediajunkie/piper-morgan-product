@@ -8,73 +8,43 @@ caption: ''
 
 *November 20–26, 2026*
 
-> **OUTLINE SCAFFOLD for xian (Comms, 11-27).** Sections, with bare facts under each one, for you to write from. Trim freely. This is sprint 2's **final-score Ship** (week 2 of 2). Sources: the #071 week review (discussed with you 11-27), your 11-27 rulings (Exec 01M8F6RY8H, 01M8FGFCJ3), decisions.log, and `gh issue view` on every issue named here (Comms, 11-27). Issue numbers are for reference only; public prose names the thing. Remove this box and the ▸ blocks before publishing.
+The agent team completed the second week of the first two-week sprint since the project began, falling short of a completing most of the goals, given that so many depended on me to review or complete them when I was not always free to do so.
 
-**▸ Write about:** your theme, "Signed In". Own which goals as written were not completed, why, and what we learned, including your reduced availability over the past ten days or so. Report sprint 2's score plainly, as learning, not a verdict.
+One major new trend is that the agents are more actively testing the beta software itself and not just describing the code. We activate the recent architectural decision to provide agents the ability to sign into real accounts on Piper Morgan with their own credentials, thus able to read conversations with Piper the same way people do.
 
-**▸ Facts: the week's turn**
-- The seats stopped describing beta and started using it. Your two Amber sittings, Fri 11-20 and Thanksgiving (Thu 11-26), turned ADR-084 on. Seats now sign in as real accounts, hold their own keys, and read replies the way a person meets them.
-- CIO: "the first week a served fix was read the way a user meets it."
-- 45 issues closed, many on a signed-in read, and 22 updates reached beta.
+As it became clear we would miss goals Exec asked me if we should stretch the sprint to complete them and I made it clear that I would rather we learned what was achievable in a two-week sprint, noting "Missed goals are not a shame but rather useful information to retro and feed into our sprint-planning acuity." Later I reiterated this, writing "The idea of a 'score' isn't as critical to me as us learning to define achievable goals."
 
-**▸ Facts: the goals you approved 11-23, counted as written** (editorial is a standing commitment now, so it isn't counted; your 11-27 word)
-- **Met: seats run for real.** Steps A, C, D and F0 (11-20). The fleet deny, F.2, F.4, E, G part 1 and H (11-26). Lead holds a model key, Web's browser runs on its own profile, and `seat-tester-1` and `seat-github-1` sign in from a helper with no password in any seat's hands.
-- **Met: keys and deploys off your hands.** Step E (OpenAI seat screens, $25 enforced) and Step H (the MCP deploy token, main only). The first MCP deploy without you ran 11-26. What's left: Step G (a) once, and the Ending.
-- **Mostly: read what's on beta signed in, and close it.** 45 closed. Still open on a served row: the password pages (sign-up, change, wizard), the document index surviving a deploy (your hand on the host), and Path B's project turn (served 11-27, after the window).
-- **Partly: finish the GitHub move.** `seat-github-1` is connected as its own machine account, and GitHub stays connected past 8 hours (served 11-26 20:15 and 20:16). Still open: the App's remaining rows, the narrower permission scope, the single beta address (your callback removal), and Step G (a). No invite-lift memo yet.
-- So: 4 goals, 2 met, 2 not completed (1 mostly, 1 partly).
+I was really only able to sit for focused efforts on the first day of the sprint week (Friday, Nov 20) and then on Thanksgiving morning itself, the last day of the sprint.
 
-**▸ Facts: sprint 2's score** (sprint 2 ran 11-13 to 11-26; sprints don't stretch, your 11-20 word)
-- Paths A and B served on a fresh account: **0 of 2.**
-- Invite-hold P0s closed: **0 of 3** (the permission scope, the single beta address, the GitHub App; all three still open, `gh issue view` 11-27).
-- Why: both counts sat behind the same three things. Step F (HOST's owner line, and your GitHub connect in the seat browser), the fresh test account (your go-ahead), and one served read on the beta address. The fresh account only existed from 11-26. Path B was buildable from about 19:00 on 11-26, but no seat asked Web to read it until 21:36 (PPM owns that miss).
-- Your words, 11-20: "Missed goals are not a shame but rather useful information to retro and feed into our sprint-planning acuity."
-- Your words, 11-27: "The idea of a 'score' isn't as critical to me as us learning to define achievable goals."
+Lesson: Write goals in terms of what  the team can commit to (prep, plans, recommendations), not dependent on the outcome of my decisions or final review (don't let the boss's unavailability determine the success or failure of your goal, if you want to have any control over whether it's achievable). Sprint 3's goals are written that way.
 
-**▸ Facts: your availability** (for you to word, or leave out)
-- Sittings in the window: Fri 11-20 and Thu 11-26.
-- 11-21 was a hold day across lanes, with no word from you and every item waiting. 11-25 was light.
-- What we learned (11-27): a goal that depends on your OK gets written as what the team can commit to (prep, plans, recommendations), not as the outcome of your decision. Sprint 3's goals are written that way.
-
-**▸ Facts: continuity**
-- #070 was "No Workarounds": your 11-15 ruling against manual workarounds, and ADR-084 as the structural answer. This week is ADR-084 switched on.
 
 # 🚀 Shipped this week
 
 ## ⚙️ Engineering & architecture
 
-**▸ Write about:** 22 promotions, fixes moved from prompts into code, the review layer, and one sequencing miss.
+This week the team closed 45 issues (many closures enabled by this new ability to sign in and test directly instead of waiting for me), and the beta build was updated 22 times. We also deployed the new MCP. Lead closed about 34 issues and determined a router couldn't learn to parse project phrasings from a prompt, so those fixes went into code instead.
 
-**▸ Facts:**
-- **Updates to beta:** 22, plus the first MCP deploy (11-26). Promotion dispatches: 23 succeeded and 1 failed. The failure was the gate refusing a dispatch on 11-23 (`gh run list`, Comms re-ran 11-27).
-- **Engineering (Lead):** about 34 closes on his work. Three screening runs came back NO-GO because the router couldn't learn project phrasings from a prompt, so those fixes went into code instead.
-- **The ethics check** reads meaning now, not substrings. Prompt v0.3 (CXO's four additions) passed on both Claude and OpenAI. On beta, 0 of 6 ordinary requests were declined. Closed 11-26 21:38.
-- **Architecture (Arch):** about 100 decisions.log entries. Fixed refusal lines are now enforced by code checks. There's a new bar for the ethics gate and new rules for seat accounts. The document-implementation map found that the upload store and the document index never meet. Four self-corrections, each recorded.
-- **One sequencing miss (Lead, 11-26):** a change landed behind queued test runs on main, which cost the evening promotion. CIO is proposing a remedy as a rule or a check (your 11-27 ask).
-- **Main CI:** red on four days. 11-20: the Link Checker (12 stale links, repointed by Docs) and the staging deploy. 11-22 and 11-25: the staging deploy. 11-26: the staging deploy, and a timing test that caught the garbage collector (fixed by pausing collection during the timed window, not by raising the bound). 12 of 12 green since.
+The ethics check is the latest system to read meaning now instead of just parsing substrings. CXO made four additions to a new v0.3 prompt tested with both Claude and OpenAI. On beta, 0 of 6 ordinary requests were declined. 
+
+Arch logged about 100 decisions: Fixed refusal lines enforced by code checks, a new bar for the ethics boundary, and new rules for agent accounts. A review of the document-implementation roadmap found that as of now the uploaded-doc store and the document index never meet. Four corrections planned, along with a deeper review of the UX document model to ensure fidelity in our implementation in production.
 
 ## 🎯 Product & experience
 
-**▸ Write about:** what a user can do now that they couldn't on 11-19. Each line rests on a signed-in seat read, as recorded on its issue: Web's quotes, CXO's judgment, PA's scoring.
+Here's what a user can do now that they couldn't on November 19:
 
-**▸ Facts: what a user can do now** (closed in the window unless marked)
-- **Ask ordinary things without a decline.** "Home page", "private repo" and "explicit" no longer trip the ethics check (#2364). A personal todo ("add renew passport to my personal list") is no longer refused as off-topic (#2412).
-- **Tasks go to the project you name,** and "what's in my Launch project?" answers from the project (#2297, #2301, #2413).
-- **Honest answers about connections.** "What integrations do I have?" names only what beta offers (#2418, #2419, #2420). Close and reopen no longer ask a yes/no they can't act on, and say "connect GitHub first" when it isn't connected (#2437, #2446, #2448). A reply that did something else no longer reports success (#2399).
-- **Status replies read like answers,** not instructions to ask what you just asked (#2414, #2415, #2416).
-- **Plain words on refusals and errors:** fixed lines, a page instead of raw JSON, and toasts that say what failed (#2428, #2432, #2433, #2434).
-- **GitHub stays connected past 8 hours.** This is one row of #2342, which stays open.
-- **The Claude connector works on the first try** after a restart (#2382, read by PA).
-- **One password rule,** 15 characters to 72 bytes, length only (your call). The reset page is served; the sign-up and change pages are still open on #2438.
-- **Self-host:** your stored key becomes your account's key (#2405). A second copy on one machine no longer takes over the first's data (#2386). The guide says what a message costs on your own key (Docs).
+- **Ask ordinary things without triggering an ethics refusal (false positive).** "Home page", "private repo" and "explicit" no longer trip the ethics check. A personal todo ("add renew passport to my personal list") is no longer refused as off-topic.
+- **Tasks go to the project you name,** and "what's in my Launch project?" gets an answer drawn from the actual the project.
+- **Honesty about connection status.** "What integrations do I have?" gets an answer limited to only what beta offers). Requests to close or reopen an issue when GitHub is not yet connected trigger a reminder to "connect GitHub first" instead of generating an empty offer to do something that won't actuall work.
+- **Status replies read like answers,** not instructions to rephrase the question you just asked.
+- **Plain language on refusals and errors:** improved language, a clean page instead of raw JSON, and popup "toast" alerts that clearly describe what failed.
+- **GitHub stays connected past 8 hours.** Yes, that's a thin.
+- **The Claude connector works on the first try** after a restart.
+- **Use the new password rule,** just a length requirement: 15 characters to 72 bytes. Also, added a rest page, but still need to complete sign-up and change pages.
+- **Host the Piper Morgan beta on a local device:** your stored key becomes your account's key and a second copy on one machine no longer takes over the first's data.
 
 **▸ Facts: what you can't do yet**
-- Get an invitation. The hold stands, and it's sprint 3's top priority.
-- Sign up through the page and have every page state the one password rule.
-
-**▸ Facts: CXO**
-- Judged every served read on whole quotes, wrote the ethics prompt that passed both providers, and filed 10 issues.
-- The user-findable release note ("what changed", #2439) waits for served quotes and your line picks. It publishes at the public beta.
+- Get an invitation. Still holding off due to the incomplete items from sprint two, but reopening the beta invitations is the top priority of sprint 3.
 
 ## 🔬 Methodology & process innovation
 
