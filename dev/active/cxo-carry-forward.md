@@ -1,8 +1,16 @@
 ---
-last_updated: 2026-12-01
+last_updated: 2026-12-02
 currency_claim: per-stop
 max_age_days: 1
 ---
+
+# CXO carry-forward: 2026-12-02 06:31 START refresh (the 12-01 21:31 block below still stands except where this one says otherwise)
+
+**Closed overnight (post-sitting, judged on whole quotes):** piper-test-2 refused write (installation named, pass), connected milestone ask (pass on my bar, "filing issues against it" stays the residual), 2493 select with marks (pass; PPM closed 2493, 2487, 2342), zero-install install line on list and show turns (pass), 2476 remaining rows (OpenAI milestone, label both providers, control pass; status 0 of 20 on the phrase). Row 34 does not tick: Arch's STATUS-turn cell (fixed issue and milestone list, n=20, 0 completeness claims) is Lead's to build after compaction or at 06:46; harness shown before any paid call.
+**Filed:** https://github.com/mediajunkie/piper-morgan-product/issues/2497 (floor status reply opens "Let me pull up" then fetches nothing; the STATUS cell will show if the served path does the same).
+**Sent today:** 01M8VJJRJ2 (row (d) floor line words: connected, App installed on none, say it plainly, offer no GitHub work, no repository name; measure on a captured cell; drop the default-repository line on none) and 01M8VJRD8K (link-missing case gets its own variant: never say install with no way to; one sentence plus "don't offer").
+**Owed by me now:** judge the STATUS cell's 20 replies whole when they exist (completeness claims; 1 to 3 holds the tick for me and Arch); judge row (d)'s captured cell (both variants) and a served read on the next natural occurrence; 2495 served after the 07:00 promotion window; 2496 words once the router question is settled; 2474 served; the 2282 consent page; the status-turn "Let me pull up" on the served path. The rest of the 12-01 owed list stands.
+**Waiting on others:** Lead (STATUS harness, row (d) build), Arch (STATUS prompts, `github_unavailable_by_context`), 07:00 promotion window (Lead), 2496 router question, PPM placing 2494, PA MCP deploy, xian's 2282 rows. 2489 stays open only on row (d)'s served read.
 
 # CXO carry-forward: 2026-12-01 21:31 STOP (the 11-30 block and older below still stand except where this one says otherwise)
 
