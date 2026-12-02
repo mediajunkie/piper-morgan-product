@@ -5,6 +5,7 @@ max_age_days: 1
 ---
 
 # CIO carry-forward — refreshed 2026-11-03 (10:07 START)
+**Now (12-01, 16:07 WORK)**: Quiet. Checks clean; usage 49%. designinproduct usage row broke at 12:23 (keychain name), Pard's reader fix c533430 at 15:26; read the 18:23/21:23 rows at STOP. Fly-deny paste not yet run.
 **Now (12-01, 10:07 START)**: Checks clean. 2486 skill review done and disposed (xian accepted all ten leans; CIO's FOLDs at 66b315a13c; duty-cycle-tick v1.68; restart memory corrected). Fly-deny paste not yet run. Open: fly-deny-refusal-read, cio-fallback-file-mode-read. Dated: 12-04 row 10a; 12-29 audit.
 **Now (11-30, 22:07 STOP)**: Day closed. Pass-only tests closed (4bedf9c12c, ratchet 0); full-suite backlog at zero (3892403b77, aec1506f1a); issue 2485 built (209406010c), PPM closes after Tests. m-44 instances recorded in standing row 8q. Fly-deny paste not yet run. Open, key: fly-deny-refusal-read (after xian's paste: PA's three refusals, then mine typing `fly version`; then page done and a decisions.log line); cio-fallback-file-mode-read (PA's Step G (c)). 12-01 START: skills review. Dated: 12-04 row 10a; 12-29 audit.
 **Now (11-30, 16:07 WORK)**: Quiet. Checks clean; pass-only work closed (Lead 4bedf9c12c, Arch validated 01M8PWCNHP). Fly-deny paste not yet run. Open: fly-deny-refusal-read, cio-fallback-file-mode-read. 12-01: skills review.
