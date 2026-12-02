@@ -291,3 +291,5 @@ Supersedes the zero-install row's trigger. Trigger: Exec's ping that xian starts
 Trigger: Lead's mail that the promotion carrying 2489 row (c) is on beta (Exec 01M8TBWYQP: this read comes before xian's reconnect sitting). One fresh chat, seat-github-1 while it needs reconnecting: the milestone ask, whole reply with keys. Do not open the Integrations card first. Send to Lead, CXO, Arch, PPM, Exec.
 
 **Closed 2026-12-01**: web-row-c-served-read, mail 01M8TDMPD2.
+
+Update 2026-12-01 21:43: web-2487-piper-test-2-write has xian's yes (Exec 01M8TMAQD2); trigger is now seat-github-1 reconnected plus the team put-back read. Target: piper-test-2 issue 1 "2342 row 3 not installed". Role read: pull.
