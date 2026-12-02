@@ -1195,13 +1195,10 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 
 ## Now (rewritten at the 12-01 21:33 STOP, 21:34; carry into 12-02)
 
-- **State (gh, 21:33):** Production 343 open = plan Total (after 2342's close); 0 unmilestoned; map v275; main CI 12 of 12 green. Beta serves `8dbd326617` (the "not done from chat" block). 2495's seam change (`0437bc0f7b`) is on main and reaches beta with the morning promotion.
+- **State (gh, 21:33):** Production 342 open = plan Total (after 2342 and 2493 closed; map v277); 0 unmilestoned; map v275; main CI 12 of 12 green. Beta serves `8dbd326617` (the "not done from chat" block). 2495's seam change (`0437bc0f7b`) is on main and reaches beta with the morning promotion.
 - **Closed 12-01:** 2410 (frozen classifier prompt for every account but xian's; PIPER.md remainder split to 2494), 2469 (title phrasings, 7 of 7 served), 2481 (seeded rows follow the constant), 2488 (the six "on the way" declines).
 - **Placed 12-01:** 2487, 2490 and 2491 (Fast Follow); 2488 (H, closed); 2489 (V); 2492 (V); 2493 (H); 2494 (Fast Follow); 2495 (V); 2496 (V).
-- **Reconnected 12-01 late; Web's connected reads are in (01M8TSJW7N), waiting on CXO's judgement:** (Exec suggested tomorrow; HOST's conditions: the seat's own browser session, and the consent page names the seat):
-  - 2476 rows 29 and 30, the connected half (the not-connected half is served and passed);
-  - 2489 row (b) and the connected-keeps-the-list row (rows a, c and the source row are ticked);
-  - 2493's select read.
+- **After the reconnect (12-01 late), judged by CXO:** 2493 CLOSED. 2489's rows (a), (b), (c), source and connected-list are ticked; only row (d) is open (the status turn in zero-install; Lead's mechanism 12-02). 2476's Anthropic half of rows 28 and 29 is met served on all three states. Open: the OpenAI half, the label cell (31), the status cell (34); a run was proposed to Lead and Arch. Row 30 stays the residual, with 1c-desc held.
 - **2342: CLOSED 12-01 late** (zero-install card and chat install turns served on `8dbd326617`; CXO passed). The status-turn silence is 2489 row (d). The invite-hold lift now waits only on 2282's two rows, then PPM's lift memo to Exec, then the cohort note.
 - **2282:** the consent-page words (xian), and the old callbacks after a week with no use (Lead reads the logs). Then the invite-lift memo to Exec, then the cohort note.
 - **2487: CLOSED 12-01 late** on the fallback (unit pins; the piper-test-2 try was refused by the installation check, before GitHub). The sentence is read at the next natural refusal.
