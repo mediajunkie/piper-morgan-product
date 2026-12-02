@@ -61,6 +61,7 @@ from services.intent_service.unarmed_offer import (
     COMMAND_FAMILIES,
     FLOOR_BOUND_OFFER_KIND,
     OFFER_ONLY_STAND_IN,
+    STAND_IN_ALONE_SECOND_SENTENCE,
     bind_catalogued_command,
     build_floor_bound_offer_record,
     detect_offer_questions,
@@ -295,7 +296,9 @@ class TestArmOutcome:
         assert rewrites == 1
         # Issue 2476 (2026-11-29): removed, and the fixed sentence stands in for a
         # reply that was only the offer.
-        assert out == OFFER_ONLY_STAND_IN
+        # Issue 2495 (CXO 01M8TCARZG, Arch 01M8TCRES3): the stand-in alone is followed by
+        # the second fixed sentence.
+        assert out == f"{OFFER_ONLY_STAND_IN} {STAND_IN_ALONE_SECOND_SENTENCE}"
         assert armer.peek() is None
 
     @pytest.mark.parametrize("rail", ["workflow_offer", "last_offer", "interview_offer"])

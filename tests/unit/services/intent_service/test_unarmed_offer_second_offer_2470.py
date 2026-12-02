@@ -18,7 +18,11 @@ Layer: ``enforce_armed_offers`` on the model's sentence. Not a model call.
 import pytest
 
 from services.intent_service import unarmed_offer
-from services.intent_service.unarmed_offer import OFFER_ONLY_STAND_IN, enforce_armed_offers
+from services.intent_service.unarmed_offer import (
+    OFFER_ONLY_STAND_IN,
+    STAND_IN_ALONE_SECOND_SENTENCE,
+    enforce_armed_offers,
+)
 
 
 def test_the_degrade_line_is_gone():
@@ -58,7 +62,9 @@ def test_the_seam_only_removes():
 
 def test_an_offer_that_was_the_whole_reply_gets_the_fixed_sentence():
     out, rewrites = enforce_armed_offers("Want me to create an urgent label in piper-test?")
-    assert out == OFFER_ONLY_STAND_IN
+    # Issue 2495 (CXO 01M8TCARZG, Arch 01M8TCRES3): the stand-in alone is followed by the
+    # second fixed sentence.
+    assert out == f"{OFFER_ONLY_STAND_IN} {STAND_IN_ALONE_SECOND_SENTENCE}"
     assert rewrites == 1
 
 
