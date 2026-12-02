@@ -3647,7 +3647,12 @@ class TestExtractionPatternRatchet:
         # 89 -> 88 (2026-11-06, #2271, Arch decisions.log 14:09): PORTFOLIO partial,
         # the hide literal, under misserved_at_deletion + surface2_verified_at_deletion
         # (surface 2 names hide_project 10/10, an alias of the ruled archive_project).
-        "pre-classifier": 88,
+        #
+        # 88 -> 87 (2026-12-01, issue 2195, Arch mail 01M8T14J6P; condition 5 of the
+        # update_issue flip): DOCUMENT_QUERY partial, the ``change … to`` literal. Its
+        # three rows' ruled destination is update_issue (live on the router); the armed
+        # row is credited from the drafted-issue carrier, its serving surface.
+        "pre-classifier": 87,
     }
 
     # The named interpretation-by-pattern spans, per surface: (file, symbols).

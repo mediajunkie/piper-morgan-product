@@ -111,6 +111,10 @@ _P3 = ROOT / "docs" / "internal" / "architecture" / "current"
 # wire the reports at the FRONT in the same commit that updates the rows and the pins.
 PHASE3_REPORTS: List[Path] = [
     _P3
+    / "inversion-phase3-2195-change-to-row-b-score-2026-12-01-anthropic.md",  # issue 2195, the `change … to` literal: the armed drafted-issue row "Actually, change the title to '…'", stateless router CLARIFY (served Haiku 4.5, 1 call)
+    _P3
+    / "inversion-phase3-2195-change-to-row-a-score-2026-12-01-anthropic.md",  # issue 2195, the `change … to` literal: "change the title of 7 to Fix login", update_issue MATCH (served Haiku 4.5, 1 call)
+    _P3
     / "inversion-phase3-1977-trade-row-score-2026-10-11-anthropic.md",  # the #1977 request-statement plan row ("… and I need the archived list too"), PLAN[session_activity_query→list_archived_projects], 1 call (6/6 on the control)
     _P3
     / "inversion-phase3-rule10-portfolio-rows-score-2026-10-11b-anthropic.md",  # the 20 PORTFOLIO rule-10 rows incl. the #1884 two-topic PLAN row (Arch 2026-10-11: a pinned surface-1 split becomes a plan row) and the 2 test_portfolio_patterns phrasings; supersedes the 10-11 (a) portfolio report for its rows
@@ -328,6 +332,8 @@ DEPOSITS_REPORT = PHASE3_REPORTS[-1]
 # floor either way. Read, never assumed; a phrase absent from every probe
 # gets no credit.
 SURFACE2_FLOOR_PROBES: List[Path] = [
+    _P3
+    / "inversion-phase3-surface2-floor-probe-2026-12-01-n10-anthropic-2195-change-to.md",  # issue 2195: "Actually, change the title to '…'" 10/10 EXECUTION/update_issue @0.95, claude-sonnet-4-6; update_issue is the row's ruled destination (Arch 11-06 11:49 exemption)
     _P3
     / "inversion-phase3-surface2-floor-probe-2026-11-06-n10-anthropic-2271-hide.md",  # #2271 (Arch 11:13 bar): "hide the project Beta" 10/10 EXECUTION/hide_project @0.82, claude-sonnet-4-6; hide_project is an alias of archive_project_entry (the row's ruled destination) since 510fc2aa66
     _P3

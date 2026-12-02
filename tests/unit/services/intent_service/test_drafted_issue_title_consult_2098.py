@@ -111,6 +111,35 @@ async def _turn(svc, message, decision=None, sid="s-2098"):
     return offer, result, stub
 
 
+class TestTheCarrierServesTheTitleTurnWithoutSurface1:
+    """Issue 2195 (Arch 2026-12-01, mail 01M8T14J6P point i): the pre-classifier's
+    ``change … to`` literal is deleted. The armed title turn never depended on it: the
+    carrier's consult runs before surface 1 and decides the turn."""
+
+    @pytest.mark.asyncio
+    async def test_surface_1_does_not_claim_the_turn_and_a_bind_still_retitles(self, svc):
+        from services.intent_service.pre_classifier import PreClassifier
+
+        claim = PreClassifier.pre_classify(TITLE_TURN)
+        assert claim is None or claim.action != "update_document_query"
+        offer, result, stub = await _turn(
+            svc, TITLE_TURN, _decision(ArmedReplyOutcome.BIND, "update_issue", title=NEW_TITLE)
+        )
+        assert stub.await_count == 1
+        assert result["intent_data"]["drafted_issue_retitled"] is True
+        assert f"**Title**: {NEW_TITLE}" in result["message"]
+
+    @pytest.mark.asyncio
+    async def test_a_confirm_asks_and_returns_so_the_turn_never_reaches_surface_1(self, svc):
+        """What the served router gives today (0 of 5 binds, 2026-12-01,
+        dev/2026/12/01/2195-armed/armed-consults.md; issue 2496): a CONFIRM. The
+        carrier asks and returns a reply of its own, so the literal's presence or
+        absence cannot change this turn."""
+        offer, result, stub = await _turn(svc, TITLE_TURN, _decision(ArmedReplyOutcome.CONFIRM))
+        assert result is not None and "What should the draft's title be?" in result["message"]
+        assert offer["pending_action"]["draft"]["title"] == OLD_TITLE
+
+
 class TestBindRetitles:
     @pytest.mark.asyncio
     async def test_update_issue_bind_with_title_retitles_keeps_body_and_rearms(self, svc):

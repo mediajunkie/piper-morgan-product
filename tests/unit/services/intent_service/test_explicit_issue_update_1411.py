@@ -171,20 +171,25 @@ class TestResolverEmit:
 
 
 class TestOrderingAndWiring:
-    """B3 must keep running BEFORE detect_multiple_intents at both entries —
-    the doc-pattern claim on the no-hash form is still live at surface 1
-    (pinned below), so Stage-0 ordering is what makes the fix hold."""
+    """B3 must keep running BEFORE detect_multiple_intents at both entries. Until
+    2026-12-01 the reason was a surface-1 document pattern that claimed the no-hash
+    form; that literal is deleted (issue 2195, pinned below). The ordering stays for
+    the reasons the stack doc's Stage 0 row gives: a referent message is
+    session-relative, so it must resolve before the classification cache and before
+    any other surface reads it."""
 
     pytestmark = pytest.mark.asyncio
 
-    async def test_surface1_still_claims_no_hash_form(self):
-        """Pin the mechanism: the pre-classifier's document pattern DOES claim
-        the no-hash phrasing. If this ever changes, the ordering rationale in
-        this file (and the stack doc) needs revisiting — not deleting."""
+    async def test_surface1_no_longer_claims_the_no_hash_form(self):
+        """Issue 2195 (Arch 2026-12-01, mail 01M8T2CRM4; condition 5 of the update_issue
+        flip): the pre-classifier's ``change … to`` literal is deleted, so surface 1
+        does not claim the no-hash title phrasing as a document update. If this ever
+        claims again, a word-reading literal has come back; the ordering rationale in
+        this file and the stack doc would need revisiting, not this pin deleting."""
         from services.intent_service.pre_classifier import PreClassifier
 
         res = PreClassifier.pre_classify(PM_MSG_NO_HASH)
-        assert res is not None and res.action == "update_document_query"
+        assert res is None or res.action != "update_document_query"
 
     async def test_classify_multiple_resolves_before_document_claim(self, sm):
         """PM's no-hash form through the real classify_multiple entry: B3's

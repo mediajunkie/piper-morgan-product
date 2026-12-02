@@ -1184,6 +1184,18 @@ GITHUB_REPOSITORY_INSTRUCTION = (
 )
 
 
+#: Issue 2489 row (a), CXO's words (mail 01M8T0P8TY). The data-only line ("issue/PR data
+#: unavailable until connected") carries no instruction, and measured it did not stop the
+#: floor offering GitHub work to an account with nothing connected (7 of 10, cell 1,
+#: ``dev/2026/12/01/2476-replay/lever-2-cell-1.md``). Names no capability (#1517, #1655).
+GITHUB_NOT_CONNECTED_GUIDANCE_LINE = (
+    "- GitHub is not connected for this account, so nothing in GitHub can be read or "
+    "changed from chat until it is connected in Settings → Integrations → GitHub. If asked "
+    "to do anything in GitHub, say that plainly and where to connect it. Don't offer GitHub "
+    "work."
+)
+
+
 def github_repository_floor_line(repository: str, source: Optional[str]) -> str:
     note = GITHUB_REPOSITORY_USER_NOTE if source == "user" else GITHUB_REPOSITORY_PIPER_NOTE
     return f"- GitHub repository: {repository} ({note}). {GITHUB_REPOSITORY_INSTRUCTION}"
@@ -2067,7 +2079,16 @@ class ConversationalFloor:
         # "connected", so the floor cannot answer "what's connected?" with GitHub.
         if "github_connected" in domain_context:
             if not domain_context["github_connected"]:
-                lines.append("- GitHub: not connected (issue/PR data unavailable until connected)")
+                # Issue 2489 row (a) (CXO's words, mail 01M8T0P8TY; Arch 01M8T1R2WW): on
+                # a GUIDANCE turn CXO's line, with its instruction, renders IN PLACE OF
+                # the data-only line (two lines about one fact with different scopes is a
+                # pair the floor averages). Every other turn keeps 2414 and 2417's words.
+                if domain_context.get("github_not_connected_instruction"):
+                    lines.append(GITHUB_NOT_CONNECTED_GUIDANCE_LINE)
+                else:
+                    lines.append(
+                        "- GitHub: not connected (issue/PR data unavailable until connected)"
+                    )
             elif domain_context.get("github_needs_reconnecting"):
                 lines.append(GITHUB_NEEDS_RECONNECTING_FLOOR_LINE)
             else:
