@@ -41,6 +41,22 @@ prompt has NO compose-side action name for issue writes, so compose and execute
 phrasings collapse into `create_ticket`/`create_issue` at surface 2 — the classifier
 half is corpus material (routing moratorium); the gate is the action-layer half.
 
+**A topic after the ask's first colon starts the draft (issue 2500, 2026-12-02; Arch's
+ruling, mail 01M8W234ET).** `draft an issue: login page fails to load on Safari` was
+answered "What's it about?": the turn is not router-served (action `create_ticket`, no
+`inversion_args`), and `_slotfill_issue_request` has no unquoted colon form. In the one
+branch of the gate that is about to arm the subjectless carrier (no subject, no body),
+`drafted_issue.first_answer_in_ask` takes the text after the first colon
+(`str.partition(":")`, no pattern) and `start_draft_from_first_answer` binds it with the
+code the next turn already uses (`_bind_body_prose`: `derive_subject_from_prose` names
+the draft, the text seeds the body). The reply is the one a person gets today on their
+second message. It decides no meaning and no routing, sets no repository, and files
+nothing. It is the one non-pattern string step in issue extraction, named beside
+`TestExtractionPatternRatchet`'s `issue-slot-extraction` entry; a second needs its own
+ruling. **Retirement:** when the router serves create turns with a `title` arg (issue
+2482's lane), remove it in favour of the arg. Pins:
+`test_drafted_issue_subjectless_1630.py::TestATopicAfterTheColonStartsTheDraft2500`.
+
 **#1617 completion-tail release (2026-08-13), at the guided-process seam that
 sits ABOVE this whole chain** (`ProcessRegistry.check_active_processes`, run
 before classification): a guided flow in a post-delivery tail state

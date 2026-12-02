@@ -4833,6 +4833,14 @@ HAND_ROWS = [
         "source": "issue-955 Lead per-verb screen 2026-11-08 (classifier x6, main = control = candidate)",
         "notes": "Arch 13:32 (1)/(4): the classifier names set_clear_preference_done x6. Since 13:32 the clear set acts only on the 'clear' key (before it wrote the one stored key, whatever its verb). Honest, not working, until a per-verb example and its screen. REVIEW, not asserted.",
     },
+    {
+        "phrase": "draft an issue: login page fails to load on Safari",
+        "category": "EXECUTION",
+        "expected": "action:create_issue",
+        "framing": "compose",
+        "source": "issue-2500 Web served 2026-12-02 on beta 0cc784d2b4 (session 2c2f2e4a); Lead's read 2026-12-02 through process_intent, create_ticket 10 of 10 (dev/2026/12/02/2500-draft-topic/turn-read.md)",
+        "notes": "Arch 2026-12-02 (mail 01M8W234ET): the classification half of 2500. The topic is 'login page fails to load on Safari', an unquoted span after the colon. Today no router arg carries it (the turn is not router-served); the draft gate seeds the draft from the text after the first colon (drafted_issue.first_answer_in_ask, the one non-pattern string step). When the router serves create turns with a title arg, the title is this topic and that step is removed.",
+    },
 ]
 
 

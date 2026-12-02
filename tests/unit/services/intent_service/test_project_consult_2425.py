@@ -551,7 +551,7 @@ def test_corpus_dry_run_makes_no_call_and_prints_the_plan(monkeypatch, capsys):
     rc = mod.main(["--corpus", "--projects", "Launch", "--samples", "1", "--dry-run"])
     out = capsys.readouterr().out.splitlines()
     total = len(mod.load_corpus(mod.CORPUS_FIXTURE))
-    assert rc == 0 and total == 633
+    assert rc == 0 and total == 634  # 633 + issue 2500's served row (2026-12-02)
     assert out == [
         f"rows: {total}",
         f"planned main calls: {total}",
