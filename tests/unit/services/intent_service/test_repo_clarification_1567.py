@@ -108,6 +108,10 @@ def _repos_result(*full_names):
 def _adapter_with(*full_names):
     instance = MagicMock()
     instance.search_user_repositories = AsyncMock(return_value=_repos_result(*full_names))
+    # Issue 2492: the answer turn now runs the update's own write ask, which makes the
+    # GitHub App write-target check (#2379) through this same adapter class. For these
+    # tests the write may go ahead; the check is pinned in its own file.
+    instance.app_write_refusal = AsyncMock(return_value=None)
     return patch(f"{ADAPTER}", return_value=instance)
 
 
@@ -379,9 +383,14 @@ class TestOriginalAskNaturalPhrasing:
         assert _pending(service, sid) is not None
 
     async def test_crisp_yes_binds_the_default_and_fires(self, service):
-        """The closed question's 'yes' (a crisp full-message affirmative)
-        binds the default repo and the held update proceeds — unchanged by
-        #1650."""
+        """The closed question's 'yes' (a crisp full-message affirmative) binds the
+        default repo — unchanged by #1650.
+
+        RESTATED for issue 2492 (Arch 2026-12-02, mail 01M8W40WBZ): the property this
+        guarded holds (the answer completes the pending operation), with the values
+        question as the completion. A repository answer says WHERE; it is not consent
+        to WHAT. The 'yes' to the offered default now shows the update's values
+        question naming that default and writes nothing; the second 'yes' writes."""
         sid = "sess-default-yes"
         await self._arm_closed_default_question(service, sid)
         updated = {
@@ -395,9 +404,16 @@ class TestOriginalAskNaturalPhrasing:
             patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
             patch(f"{ROUTER}.update_issue", new=AsyncMock(return_value=updated)) as w,
         ):
+            asked = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+            assert asked.message == (
+                'Change the title of issue #108 in mediajunkie/piper-thing to "Testing"? (yes/no)'
+            )
+            assert w.await_count == 0
             result = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
         assert w.await_count == 1
         assert w.await_args.kwargs["owner"] == "mediajunkie"
+        assert w.await_args.kwargs["repo_name"] == "piper-thing"
+        assert w.await_args.kwargs["title"] == "Testing"
         assert "Updated issue #108" in result.message
 
     async def test_pseudo_accept_aside_never_binds_the_default_1650(self, service):
@@ -497,17 +513,34 @@ class TestPinnedTranscript:
         assert offer["pending_action"]["kind"] == REPO_QUESTION_KIND
         assert offer["pending_action"]["issue_number"] == 108
 
+    VALUES_QUESTION = f'Change the title of issue #108 in {_FULL} to "Testing"? (yes/no)'
+
+    async def _answer_then_yes(self, service, sid, answer):
+        """Issue 2492 (Arch 2026-12-02, mail 01M8W40WBZ): the repository answer binds
+        the repository and shows the update's values question, writing nothing; the
+        'yes' to that question writes. Returns the yes turn's result and the write
+        mock. The four pins below are RESTATED on this: the property each guarded
+        (this answer form completes the pending update, against the repository
+        resolved from it, with the ORIGINAL title) holds, with the values question as
+        the completion."""
+        p = self._answer_patches()
+        with p[0], p[1], p[2] as w, p[3], p[4]:
+            asked = await service.process_intent(message=answer, session_id=sid, user_id=_USER)
+            assert asked.message == self.VALUES_QUESTION
+            assert w.await_count == 0, "a repository answer is not consent to the change"
+            offer = _pending(service, sid)
+            assert offer is not None and offer["pending_action"]["kind"] != REPO_QUESTION_KIND
+            result = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+        return result, w
+
     async def test_pm_natural_fragment_answer_binds_and_proceeds(self, service):
         """The AC transcript: question → 'in the test-Piper-Morgan
         repository' → the update proceeds with the ORIGINAL title, against
-        the repo resolved case-insensitively from the user's own repos."""
+        the repo resolved case-insensitively from the user's own repos.
+        Restated for issue 2492: through the values question."""
         sid = "t-natural"
         await self._ask_turn(service, sid)
-        p = self._answer_patches()
-        with p[0], p[1], p[2] as w, p[3], p[4]:
-            result = await service.process_intent(
-                message=PM_NATURAL_ANSWER, session_id=sid, user_id=_USER
-            )
+        result, w = await self._answer_then_yes(service, sid, PM_NATURAL_ANSWER)
         assert w.await_count == 1
         assert w.await_args.kwargs["owner"] == "mediajunkie"
         assert w.await_args.kwargs["repo_name"] == "test-piper-morgan"
@@ -516,40 +549,46 @@ class TestPinnedTranscript:
         assert _pending(service, sid) is None
 
     async def test_bare_name_answer_binds(self, service):
+        """Restated for issue 2492: through the values question."""
         sid = "t-bare"
         await self._ask_turn(service, sid)
-        p = self._answer_patches()
-        with p[0], p[1], p[2] as w, p[3], p[4]:
-            result = await service.process_intent(
-                message="test-piper-morgan", session_id=sid, user_id=_USER
-            )
+        result, w = await self._answer_then_yes(service, sid, "test-piper-morgan")
         assert w.await_count == 1
         assert w.await_args.kwargs["owner"] == "mediajunkie"
         assert "Updated issue #108" in result.message
 
     async def test_owner_qualified_answer_binds(self, service):
+        """Restated for issue 2492: through the values question."""
         sid = "t-owner"
         await self._ask_turn(service, sid)
-        p = self._answer_patches()
-        with p[0], p[1], p[2] as w, p[3], p[4]:
-            result = await service.process_intent(message=_FULL, session_id=sid, user_id=_USER)
+        result, w = await self._answer_then_yes(service, sid, _FULL)
         assert w.await_count == 1
         assert w.await_args.kwargs["owner"] == "mediajunkie"
         assert "Updated issue #108" in result.message
 
     async def test_pm_full_restatement_binds(self, service):
         """PM's literal second turn — a re-statement of the SAME operation
-        with the repo phrased naturally — is an answer, not a new dead-end."""
+        with the repo phrased naturally — is an answer, not a new dead-end.
+        Restated for issue 2492: through the values question."""
         sid = "t-restate"
         await self._ask_turn(service, sid)
-        p = self._answer_patches()
-        with p[0], p[1], p[2] as w, p[3], p[4]:
-            result = await service.process_intent(
-                message=PM_RESTATEMENT, session_id=sid, user_id=_USER
-            )
+        result, w = await self._answer_then_yes(service, sid, PM_RESTATEMENT)
         assert w.await_count == 1
         assert w.await_args.kwargs["owner"] == "mediajunkie"
         assert "Updated issue #108" in result.message
+
+    async def test_no_after_the_values_question_writes_nothing(self, service):
+        """Issue 2492: the second answer can decline, and nothing is written."""
+        sid = "t-decline-values"
+        await self._ask_turn(service, sid)
+        p = self._answer_patches()
+        with p[0], p[1], p[2] as w, p[3], p[4]:
+            asked = await service.process_intent(message=_FULL, session_id=sid, user_id=_USER)
+            assert asked.message == self.VALUES_QUESTION
+            result = await service.process_intent(message="no", session_id=sid, user_id=_USER)
+        assert w.await_count == 0
+        assert "Nothing has been changed" in result.message
+        assert _pending(service, sid) is None
 
     async def test_unrelated_command_mid_ask_still_routes(self, service, monkeypatch):
         """An off-intent COMMAND abandons the question via the pop and routes
