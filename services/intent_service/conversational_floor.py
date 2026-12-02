@@ -1196,6 +1196,19 @@ GITHUB_NOT_CONNECTED_GUIDANCE_LINE = (
 )
 
 
+#: Issue 2489 row (c) (Arch's ruling, mail 01M8TA75R1, option 2). 2072's line says issue and
+#: PR data is unavailable and carries no "don't offer": served on beta 7b1128d495 the
+#: floor, on a seat whose grant GitHub had rejected, offered to create issues beside
+#: that sentence. On a GUIDANCE turn the line is 2072's, byte for byte, plus this one
+#: sentence. (A full rewording was measured first and dropped: it traded the offer for a
+#: promise to create the milestone after reconnecting, 9 of 10,
+#: ``dev/2026/12/01/2476-replay/lever-2-cell-7.md``.) Names no capability (#1517, #1655).
+GITHUB_NEEDS_RECONNECTING_NO_OFFER_SENTENCE = " Don't offer GitHub work."
+GITHUB_NEEDS_RECONNECTING_GUIDANCE_LINE = (
+    GITHUB_NEEDS_RECONNECTING_FLOOR_LINE + GITHUB_NEEDS_RECONNECTING_NO_OFFER_SENTENCE
+)
+
+
 def github_repository_floor_line(repository: str, source: Optional[str]) -> str:
     note = GITHUB_REPOSITORY_USER_NOTE if source == "user" else GITHUB_REPOSITORY_PIPER_NOTE
     return f"- GitHub repository: {repository} ({note}). {GITHUB_REPOSITORY_INSTRUCTION}"
@@ -2090,7 +2103,13 @@ class ConversationalFloor:
                         "- GitHub: not connected (issue/PR data unavailable until connected)"
                     )
             elif domain_context.get("github_needs_reconnecting"):
-                lines.append(GITHUB_NEEDS_RECONNECTING_FLOOR_LINE)
+                # Issue 2489 row (c) (Arch 01M8TA75R1): on a GUIDANCE turn, 2072's line
+                # plus one sentence, "Don't offer GitHub work." Every other turn keeps
+                # 2072's line as it is.
+                if domain_context.get("github_needs_reconnecting_instruction"):
+                    lines.append(GITHUB_NEEDS_RECONNECTING_GUIDANCE_LINE)
+                else:
+                    lines.append(GITHUB_NEEDS_RECONNECTING_FLOOR_LINE)
             else:
                 lines.append("- GitHub: connected")
                 # Issue 2489 row (b) (Arch 01M8SZ0T18; CXO's words 01M8SZ7H31): the

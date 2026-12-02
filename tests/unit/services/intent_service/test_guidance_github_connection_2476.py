@@ -358,3 +358,92 @@ def test_the_not_connected_line_is_one_line_and_names_no_capability():
     low = NOT_CONNECTED_LINE.lower()
     for name in ("issue", "milestone", "label", "pull request", "repositor"):
         assert name not in low, name
+
+
+# ── needs reconnecting, with an instruction, on GUIDANCE turns only (issue 2489 row c) ──
+
+#: Arch's ruling (mail 01M8TA75R1, option 2): 2072's line, byte for byte, plus one sentence.
+NEEDS_RECONNECTING_LINE = (
+    "- GitHub: needs reconnecting (issue/PR data is unavailable until the person "
+    "reconnects it: say so and point to Settings → Integrations → GitHub; don't say why "
+    "it needs reconnecting; it is the person's GitHub connection, not yours; do not "
+    "imply there are no open issues) Don't offer GitHub work."
+)
+NEEDS = "services.integrations.integration_status_service.needs_reconnecting"
+
+
+@pytest.mark.asyncio
+async def test_a_rejected_grant_on_a_guidance_turn_gets_cxos_line_in_place_of_2072s(service):
+    from services.intent_service.conversational_floor import (
+        GITHUB_NEEDS_RECONNECTING_FLOOR_LINE,
+    )
+
+    with (
+        patch(STATUS, new=AsyncMock(return_value=dict(CONNECTED))),
+        patch(NEEDS, return_value=True),
+        patch(DEFAULT_READ, new=AsyncMock(return_value=(REPO, "user"))) as read,
+    ):
+        ctx = await service._assemble_guidance_context(_intent(), "s-2489-c", UID)
+    read.assert_not_awaited()
+    assert ctx["github_needs_reconnecting_instruction"] is True
+    assert github_unavailable_by_context(ctx) is True
+    message = _render(ctx)
+    assert NEEDS_RECONNECTING_LINE in message.split("\n")
+    # 2072's line, byte for byte, then the one sentence; rendered once.
+    assert (
+        NEEDS_RECONNECTING_LINE
+        == GITHUB_NEEDS_RECONNECTING_FLOOR_LINE + " Don't offer GitHub work."
+    )
+    assert message.count("GitHub: needs reconnecting") == 1
+    assert "- GitHub: connected" not in message and "GitHub repository" not in message
+
+
+def test_other_turns_keep_2072s_needs_reconnecting_words():
+    from services.intent_service.conversational_floor import (
+        GITHUB_NEEDS_RECONNECTING_FLOOR_LINE,
+    )
+
+    message = _render({"github_connected": True, "github_needs_reconnecting": True})
+    assert GITHUB_NEEDS_RECONNECTING_FLOOR_LINE in message.split("\n")
+    assert "Don't offer GitHub work" not in message
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [CONNECTED, NOT_CONNECTED, CHECK_FAILED])
+async def test_only_a_verified_rejected_grant_gets_the_reconnect_instruction(service, status):
+    with patch(STATUS, new=AsyncMock(return_value=dict(status))):
+        ctx = await service._assemble_guidance_context(_intent(), "s-2489-d", "u-2476")
+    assert "github_needs_reconnecting_instruction" not in ctx
+    assert NEEDS_RECONNECTING_LINE not in _render(ctx)
+
+
+@pytest.mark.asyncio
+async def test_the_status_gather_never_sets_the_reconnect_key():
+    with (
+        patch(STATUS, new=AsyncMock(return_value=dict(CONNECTED))),
+        patch(NEEDS, return_value=True),
+    ):
+        facts = await ContextAssembler().gather_github_connection("u-2476")
+    assert facts == {"github_connected": True, "github_needs_reconnecting": True}
+    import subprocess
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[4]
+    hits = subprocess.run(
+        ["git", "grep", "-l", "github_needs_reconnecting_instruction", "--", "services", "web"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    ).stdout.split()
+    assert sorted(hits) == [
+        "services/intent/intent_service.py",
+        "services/intent_service/conversational_floor.py",
+    ]
+
+
+def test_the_reconnect_line_is_one_line_and_the_added_sentence_names_no_capability():
+    assert "\n" not in NEEDS_RECONNECTING_LINE
+    added = NEEDS_RECONNECTING_LINE.rsplit(")", 1)[1].lower()
+    assert added == " don't offer github work."
+    for name in ("issue", "milestone", "label", "pull request", "repositor", "create"):
+        assert name not in added, name
