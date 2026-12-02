@@ -1154,6 +1154,56 @@ def _push_muted_on_slice(session_id: str, user_id: Optional[str]) -> bool:
         return False
 
 
+#: Issue 2476 lever 1 (CXO's words, mail 01M8SX9E1P; Arch's mechanism, 01M8SXBQ32). The
+#: capability block's closing sentence says the same thing at the end of a long system
+#: prompt, and served it did not hold: asked to set up a milestone, which nothing on the
+#: list does, the floor asked for its title and date 10 times of 10. With this line
+#: beside the person's words it declined plainly 10 of 10 and asked for no details
+#: (``dev/2026/12/01/2476-replay/lever-1-arm-1a.md``). It names no capability (#1517,
+#: #1655), and it is STATIC: the same bytes on every non-denial floor turn, never keyed
+#: on what the ask is, because code does not read the ask's meaning to decide.
+#:
+#: Known residual, recorded on the issue (CXO changed the row's bar knowingly): the
+#: third sentence does not stop an offer to "create issues and link them to" the thing
+#: once it exists (9 of 10 with this line, 7 of 10 with concrete verbs).
+UNCOVERED_ASK_LINE = (
+    "- If the ask is for something your capability list does not cover, say plainly that "
+    "you can't do it from chat and where it is done. Don't ask for its details, and don't "
+    "offer anything that depends on it."
+)
+
+#: Issue 2489 row (b), CXO's words (mail 01M8SZ7H31): the account's repository as a plain
+#: fact with an instruction, no sample reply (#1517, #1655). Two forms, by who designated
+#: the default: only a ``user`` default takes a change without asking (2205).
+GITHUB_REPOSITORY_USER_NOTE = "the user's default for changes"
+GITHUB_REPOSITORY_PIPER_NOTE = (
+    "picked by Piper; used for reading, and a change asks which repository"
+)
+GITHUB_REPOSITORY_INSTRUCTION = (
+    "If asked which repository, state it plainly. Do not name any other owner or repository."
+)
+
+
+def github_repository_floor_line(repository: str, source: Optional[str]) -> str:
+    note = GITHUB_REPOSITORY_USER_NOTE if source == "user" else GITHUB_REPOSITORY_PIPER_NOTE
+    return f"- GitHub repository: {repository} ({note}). {GITHUB_REPOSITORY_INSTRUCTION}"
+
+
+_CONTEXT_BLOCK_OPEN = "[Available context about the user's current situation:"
+_CONTEXT_BLOCK_CLOSE = "\n]"
+
+
+def _with_uncovered_ask_line(domain_block: str) -> str:
+    """``domain_block`` with ``UNCOVERED_ASK_LINE`` as its last line: after the fact
+    lines, before the block closes, so it sits directly above ``User:``. A turn with no
+    fact lines gets the block with the line alone."""
+    if domain_block.endswith(_CONTEXT_BLOCK_CLOSE):
+        body = domain_block[: -len(_CONTEXT_BLOCK_CLOSE)]
+    else:
+        body = _CONTEXT_BLOCK_OPEN
+    return f"{body}\n{UNCOVERED_ASK_LINE}{_CONTEXT_BLOCK_CLOSE}"
+
+
 def _served_model(served: Dict[str, str]) -> Optional[Dict[str, str]]:
     """``{"provider": …, "model": …}`` from what the LLM client filled (#1620), or None
     when it did not name both. Exactly those two keys: nothing else the client may put
@@ -1288,10 +1338,13 @@ class ConversationalFloor:
             )
 
         # Issue #911: Domain context — structured data assembled for this intent
-        if ctx.domain_context:
-            domain_block = self._format_domain_context(ctx.domain_context)
-            if domain_block:
-                parts.append(domain_block)
+        domain_block = self._format_domain_context(ctx.domain_context) if ctx.domain_context else ""
+        # Issue 2476 lever 1 (CXO's line; Arch 2026-12-01): one fixed instruction beside
+        # the ask, on every floor turn that is not a denial.
+        if not ctx.denial_mode:
+            domain_block = _with_uncovered_ask_line(domain_block)
+        if domain_block:
+            parts.append(domain_block)
 
         # The current message
         parts.append(f"User: {ctx.user_message}")
@@ -1319,7 +1372,7 @@ class ConversationalFloor:
         Presents data as facts the LLM can reference, NOT as instructions
         to parrot. The LLM decides what's relevant to the user's question.
         """
-        lines = ["[Available context about the user's current situation:"]
+        lines = [_CONTEXT_BLOCK_OPEN]
 
         if "current_time" in domain_context:
             lines.append(f"- Current time: {domain_context['current_time']}")
@@ -2019,6 +2072,15 @@ class ConversationalFloor:
                 lines.append(GITHUB_NEEDS_RECONNECTING_FLOOR_LINE)
             else:
                 lines.append("- GitHub: connected")
+                # Issue 2489 row (b) (Arch 01M8SZ0T18; CXO's words 01M8SZ7H31): the
+                # repository this account uses, from the read the Settings page shows.
+                _repo = domain_context.get("github_default_repository")
+                if _repo:
+                    lines.append(
+                        github_repository_floor_line(
+                            _repo, domain_context.get("github_default_repository_source")
+                        )
+                    )
 
         # #1155: high-priority open issues — the "what should I focus on"
         # candidates. Surfaced so the PRIORITY floor reasons over real issues

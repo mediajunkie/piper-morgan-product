@@ -83,6 +83,42 @@ mode-declaration surface (which escapes the turn without touching the flow).
 Regression: `tests/unit/services/process/test_midgather_hold_1623.py` (PM's
 two verbatim turns e2e, stale-clock, explosive LLM).
 
+**Issue 2476 lever 1, one fixed instruction beside the ask on every non-denial floor turn
+(2026-12-01; CXO's words, Arch's mechanism 01M8SXBQ32).** `ConversationalFloor._build_prompt` ends
+the user-side context block with `UNCOVERED_ASK_LINE`: if the ask is for something the capability
+list does not cover, say plainly that it can't be done from chat and where it is done; don't ask
+for its details; don't offer anything that depends on it. The capability block's closing sentence
+says the same at the end of the system prompt and did not hold served (0 plain declines of 14 on
+the milestone ask); beside the person's words it measured 10 of 10. The line is static: the same
+bytes on every non-denial floor turn, never keyed on the ask, because code does not read the ask's
+meaning to decide. It is not a `domain_context` key. A denial turn does not carry it. **Known
+residual (CXO's bar, changed on the record):** it does not stop an offer to create issues and link
+them to the thing once it exists; the direct fix would be a limit clause on `create_issue`'s
+description under a router screen, held by Arch until a served read shows the offer acted on, or
+the registry descriptions are reopened. **Measurement rule from this issue (Arch,
+decisions.log 2026-12-01):** a floor measurement is built from a prompt captured through
+`process_intent` for the named account shape, or diffed against one, before its result is quoted;
+the 11-29 cell passed because of a context line only project-less accounts get. Pins:
+`tests/unit/services/intent_service/test_uncovered_ask_line_2476.py`.
+
+**Issue 2476 lever 2 and issue 2489, a GUIDANCE floor turn states the account's GitHub
+connection (2026-12-01, Arch's rulings 01M8SX8Y3W and 01M8SXA8KP).** The GUIDANCE handler
+(`_handle_guidance_via_floor` → `_assemble_guidance_context`) gave the floor the time, projects and
+priorities only. Its context now also carries `github_connected` and `github_needs_reconnecting`
+(or `integrations_source_failed` when the check could not run), from
+`ContextAssembler.gather_github_connection`: the one read the STATUS/PRIORITY gather already used,
+moved into a method both call. The render (`_format_domain_context`'s GitHub line) and the
+not-connected trigger (`github_unavailable_by_context`, issues 2414 and 2417) are unchanged and now
+fire on GUIDANCE turns too. Code reads the fact; the floor only states it (ADR-080). For a
+verified, working connection the GUIDANCE context also carries the account's default repository
+and who designated it (`gather_github_default_repository`, the read the Settings page shows and
+`get_user_write_target` uses), rendered under the GitHub line in CXO's words
+(`github_repository_floor_line`): issue 2489 row (b), the floor named an owner the account does
+not have. A failed read, no default, or a value that is not `owner/name` writes no line. STATUS
+turns do not carry it. Only a verified
+read writes the fact (#2151). Not a capability turn, so #2236's key exclusion does not apply. Pins:
+`tests/unit/services/intent_service/test_guidance_github_connection_2476.py`.
+
 **Issue 2410, the LLM classifier's system prompt is frozen for everyone but xian (2026-12-01,
 Arch's rulings 01M8SMQND7, 01M8SPBEEE, 01M8SPZ8Y9).** Surface 2 (`classifier.py`, through
 `personalization_service.resolve_system_prompt_standalone`, `for_reply=False`) used to take the
