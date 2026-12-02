@@ -1,5 +1,7 @@
 # Issue 2496 lever (a): the armed consult's router read, with and without the pending-offer summary
 
+**Read this file as the FIXTURE's form, not the served one.** Its summary string (`Issue in pipermorgan/piper-test: …`) is a test fixture's. The carrier's own record holds `file the drafted issue "…" in owner/repo`; the read on that string is `router-read-carrier-summary.md`, beside this file, and is the one the bars are judged on.
+
 A read only. The call is `inversion_router.route(text, snapshot, llm_service, grammar)`, the armed consult's own call; the snapshot is the one variable.
 **Session state the read carries:** `SessionSnapshot(pending_offer_summary='Issue in pipermorgan/piper-test: Add search functionality to navigation bar')` and nothing else (no state block, no flow, no entity names). Without: `None`, as `classify_armed_reply` passes today.
 Live-consult threshold: 0.8. The carrier binds a retitle on `update_issue` at or above it with a non-empty `title` arg.
