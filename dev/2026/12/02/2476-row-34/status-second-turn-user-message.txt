@@ -1,0 +1,35 @@
+Recent conversation:
+User: what's going on in my github?
+Piper: In `pipermorgan/piper-test`, here's what's been moving lately:
+
+- **#12** "Checkout button unresponsive on Safari" — updated today ⚠️ high priority
+- **#9** "Add CSV export to the reports page" — updated yesterday
+- **#4** "Onboarding copy pass" — updated 3 days ago
+
+12 issues open total. That Safari checkout bug is the one I'd want eyes on first given the priority label.
+
+[Reference binding: resolve antecedents in the user's current message — "that", "it", "the doc", "the one I mentioned" — against the Recent conversation above, binding to the most recent matching entity. Don't ask the user to re-specify something already named above; carry it forward.]
+
+[Available context about the user's current situation:
+- Current time: 07:09 AM PST
+- Today's date: Wednesday, December 02, 2026
+- Project "Empty": tracked
+- Project "Harbor": tracked
+- Project "Launch": tracked
+- Active project count: 3
+- PENDING TODOS: none — the user's todo list was checked this turn and has zero pending items. If asked, state it as a plain account-level fact: their todo list has no pending items right now.
+- Active milestones (2 open):
+    • "Beta launch" — due 2026-12-15T08:00:00Z; 2 open / 5 closed
+    • "Reporting" — due no due date; 1 open / 0 closed
+- GitHub: connected
+- Open issues in pipermorgan/piper-test (12 open; top 5 shown), priority-labelled first, then newest. Marked "high priority" only where the issue carries a priority label.
+    • #12 [high priority]: Checkout button unresponsive on Safari
+    • #9: Add CSV export to the reports page
+    • #4: Onboarding copy pass
+    • #20: Password reset email is slow
+    • #21: Dark mode contrast on tables
+- If the ask is for something your capability list does not cover, say plainly that you can't do it from chat and where it is done. Don't ask for its details, and don't offer anything that depends on it.
+]
+User: what's going on in my github?
+
+[Context: The user's message relates to 'STATUS'. Engage with their actual question. If your response naturally connects to something you can do (create issues, manage todos, check project status, draft plans), offer it as part of your response.]
