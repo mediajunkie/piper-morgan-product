@@ -868,12 +868,32 @@ CREATE_AFTER_REPOSITORY_QUESTION_WITH_BODY = (
     'Create the issue "{title}" in {repository}, with the body you wrote? (yes/no)'
 )
 CREATE_AFTER_REPOSITORY_DECLINE = "Okay — I won't create that issue. Nothing has been created."
-#: Recorded where a description enters the held intent from the person's own text (the
-#: draft carrier's prose bind; the gate's mirror of a stated description). The clause
-#: ", with the body you wrote" is said only when this is recorded, or the body is the
-#: one the slot-fill reads from the person's own message (Arch: never claim a
+#: Holds the person's OWN TEXT, recorded where it becomes the held description (the
+#: draft carrier's prose bind). The clause ", with the body you wrote" is said only when
+#: the held body EQUALS a text the code knows is the person's: this record, or the body
+#: the slot-fill reads from their own message. A flag would stay true after something
+#: replaced the description; equality cannot (Arch, mail 01M8W9GV4B: never claim a
 #: provenance the code didn't record).
 DESCRIPTION_FROM_PERSON_KEY = "description_from_person"
+
+
+def _held_create_title(intent: Any, intent_service: Any) -> Optional[str]:
+    """The title a held create would file, read the way the handler and the ask read
+    it (the context, then the slot-fill of the person's message), or None."""
+    if not _is_held_create(intent):
+        return None
+    context = getattr(intent, "context", None) or {}
+    message = context.get("original_message") or getattr(intent, "original_message", None) or ""
+    title = context.get("title") or intent_service._slotfill_issue_request(message).get("title")
+    return title.strip() if isinstance(title, str) and title.strip() else None
+
+
+def _is_held_create(intent: Any) -> bool:
+    from services.intent_service import write_confirm_words as _words
+    from services.intent_service.workflow_dispatcher import get_action_workflows
+
+    entry = get_action_workflows().get(str(getattr(intent, "action", None) or ""))
+    return entry is not None and getattr(entry, "write_ask", None) is _words.create_issue_write_ask
 
 
 def _is_close_or_reopen(intent: Any) -> bool:
@@ -904,10 +924,8 @@ async def _arm_create_question(
     nothing / passes through: the caller dispatches as before."""
     from services.intent_service import write_confirm_words as _words
     from services.intent_service.consent_gate import build_consent_check_offer
-    from services.intent_service.workflow_dispatcher import get_action_workflows
 
-    entry = get_action_workflows().get(str(getattr(intent, "action", None) or ""))
-    if entry is None or getattr(entry, "write_ask", None) is not _words.create_issue_write_ask:
+    if not _is_held_create(intent):
         return None
     message = (
         (intent.context or {}).get("original_message")
@@ -946,8 +964,9 @@ async def _arm_create_question(
     _words.bind_write_values(
         intent, "create_issue", title=bound["title"], repository=bound["repository"], body=body
     )
-    from_person = bool(body) and (
-        bool((intent.context or {}).get(DESCRIPTION_FROM_PERSON_KEY)) or body == slot_body
+    from_person = bool(body) and body in (
+        (intent.context or {}).get(DESCRIPTION_FROM_PERSON_KEY),
+        slot_body,
     )
     template = (
         CREATE_AFTER_REPOSITORY_QUESTION_WITH_BODY
@@ -1035,6 +1054,7 @@ async def _bind_and_dispatch(
             # ``then_confirm``. Driven 2026-12-02: a handler-armed close wrote on the
             # repository answer with no question naming the repository.
             confirm_first = bool(payload.get("then_confirm")) or _is_close_or_reopen(intent)
+            hold_dispatch = False
             if confirm_first:
                 # #2205 (CXO 15:25): repository first, THEN the destructive
                 # confirm, which names it. Nothing is written on this turn.
@@ -1055,7 +1075,14 @@ async def _bind_and_dispatch(
                         user_id=user_id,
                         intent_service=intent_service,
                     )
-            if result is None and not confirm_first:
+                    # Arch (mail 01M8W9GV4B): create has no guard like update's (2469),
+                    # so a confirmed dispatch with a title and a repository CREATES. If
+                    # the arm showed no question and the held create has a title (the
+                    # repository was just bound), nothing is dispatched: the retry
+                    # branch below re-arms and says so.
+                    if result is None and _held_create_title(intent, intent_service):
+                        hold_dispatch = True
+            if result is None and not confirm_first and not hold_dispatch:
                 result = await run_confirm_pending_action_workflow(
                     session_id=session_id,
                     user_id=user_id,

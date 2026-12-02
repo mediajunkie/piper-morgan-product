@@ -493,6 +493,82 @@ class TestTheRepositoryAnswerShowsWhereAndWhat2501:
         create.assert_not_awaited()
         assert "Created issue" not in r.message
 
+    async def test_a_body_changed_after_the_prose_bind_gets_no_clause(self, store, svc):
+        """Arch (mail 01M8W9GV4B): the record holds the person's text, and the clause is
+        said only when the held body equals it. Something replaced the description
+        after the bind, so the question does not claim the person wrote it; the body
+        that is held is still what the yes files."""
+        sid = f"s-2501-{uuid.uuid4()}"
+        await _draft_from_prose(svc, sid)
+        held = _stored(svc)["pending_action"]["intent"]
+        held.context["description"] = "A composed body the person did not write."
+        create = AsyncMock(return_value={"number": 38, "title": PROSE, "html_url": ""})
+        with contextlib.ExitStack() as st:
+            for p in _router_patches(create):
+                st.enter_context(p)
+            await svc.process_intent(message="file it as is", session_id=sid, user_id=_USER)
+            shown = await svc.process_intent(message=CHOSEN, session_id=sid, user_id=_USER)
+            assert shown.message == f'Create the issue "{PROSE}" in {CHOSEN}? (yes/no)'
+            await svc.process_intent(message="yes", session_id=sid, user_id=_USER)
+        assert create.await_args.kwargs["body"] == "A composed body the person did not write."
+
+    async def test_a_none_from_the_create_arm_with_a_title_held_creates_nothing(self, store, svc):
+        """Arch's change 1 (mail 01M8W9GV4B). Update's None fallback is safe because the
+        handler refuses an unshown router value; create has no such guard, so a
+        confirmed dispatch with a title and a repository would create. When the arm
+        shows no question and the held create has a title, nothing is dispatched: the
+        retry line is said and the repository question is re-armed. The arm is replaced
+        here by one that returns None, which stands for every None it can return (its
+        ask naming nothing, or passing through): the caller's rule does not depend on
+        which."""
+        from services.intent_service import repo_clarification as rc
+
+        sid = f"s-2501-{uuid.uuid4()}"
+        await _draft(svc, sid)
+        create = AsyncMock()
+
+        async def no_question(*a, **k):
+            return None
+
+        with contextlib.ExitStack() as st:
+            for p in _router_patches(create):
+                st.enter_context(p)
+            await svc.process_intent(message="yes", session_id=sid, user_id=_USER)
+            assert _stored(svc)["pending_action"]["kind"] == REPO_QUESTION_KIND
+            st.enter_context(patch.object(rc, "_arm_create_question", no_question))
+            r = await svc.process_intent(message=CHOSEN, session_id=sid, user_id=_USER)
+        create.assert_not_awaited()
+        assert r.message == (
+            f"I couldn't complete that against {CHOSEN} just now — nothing has been changed. "
+            "Say the repository again (or 'no' to drop it) and I'll retry."
+        )
+        assert _stored(svc)["pending_action"]["kind"] == REPO_QUESTION_KIND
+
+    def test_the_hold_reads_the_title_the_handler_would_file(self):
+        from services.intent_service import repo_clarification as rc
+
+        register_default_workflows()
+        service = MagicMock()
+        service._slotfill_issue_request = IntentService._slotfill_issue_request
+
+        def held(action, message, context=None):
+            return Intent(
+                category=IntentCategory.EXECUTION,
+                action=action,
+                confidence=0.95,
+                original_message=message,
+                context={"original_message": message, **(context or {})},
+            )
+
+        assert rc._held_create_title(held("create_issue", "x", {"title": "T"}), service) == "T"
+        assert (
+            rc._held_create_title(held("create_ticket", "create an issue titled 'S'"), service)
+            == "S"
+        )
+        assert rc._held_create_title(held("create_issue", "create an issue"), service) is None
+        # Not a create: never held by this rule.
+        assert rc._held_create_title(held("update_issue", "x", {"title": "T"}), service) is None
+
     def test_the_words_are_cxos(self):
         from services.intent_service import repo_clarification as rc
 

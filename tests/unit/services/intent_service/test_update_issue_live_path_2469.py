@@ -755,7 +755,7 @@ def test_only_a_held_update_issue_takes_the_new_step():
     assert dispatch.count("_arm_update_values_question(") == 1
     # Issue 2501 widened the confirm-first arm to every held close or reopen; the old
     # dispatch still runs only when no arm claimed the turn and it is not confirm-first.
-    assert "if result is None and not confirm_first:" in dispatch
+    assert "if result is None and not confirm_first and not hold_dispatch:" in dispatch
     assert 'confirm_first = bool(payload.get("then_confirm")) or _is_close_or_reopen(intent)' in (
         dispatch
     )

@@ -228,11 +228,15 @@ the repository question shows where and what together, and writes nothing before
   checks and binding, binds the held body as well, and says CXO's string (`Create the issue
   "…" in owner/repo? (yes/no)`), on the rail's `consent_check` record with no teach line. This
   holds after "file it as is": the draft showed what, the question shows where. ", with the body
-  you wrote" is said only when the code recorded that the body is the person's own text
-  (`DESCRIPTION_FROM_PERSON_KEY`, set by the draft carrier's prose bind) or the body is the one
-  the slot-fill reads from their message. The handler writes the bound body.
-- Where an arm returns None (the ask names nothing or passes through), the old dispatch runs
-  and writes nothing (pinned per operation).
+  you wrote" is said only when the held body EQUALS a text the code knows is the person's:
+  the one recorded under `DESCRIPTION_FROM_PERSON_KEY` (the key holds the prose itself, set by
+  the draft carrier's prose bind) or the body the slot-fill reads from their message. A body
+  replaced after the bind gets no clause. The handler writes the bound body.
+- Where the update arm returns None (its ask names nothing or passes through), the old
+  dispatch runs and writes nothing: the handler's 2469 guard refuses an unshown router value.
+  **Create has no such guard**, so when the create arm returns None and the held create has a
+  title, nothing is dispatched (`hold_dispatch`): the retry line is said and the repository
+  question is re-armed. With no title the old dispatch runs and the handler asks.
 
 **#1509 unified consent gate (2026-08-13)** — `services/intent_service/consent_gate.py`
 generalizes #1190 + #1510 into ONE decision (`decide_consent(effect, framing, mode)`;

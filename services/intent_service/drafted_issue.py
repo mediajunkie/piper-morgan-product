@@ -638,10 +638,11 @@ def _bind_body_prose(
         intent.context = dict(intent.context or {})
         intent.context["description"] = body
         # Issue 2501: recorded provenance. This body is the person's own prose, bound
-        # here; a later question may say so only because this line says it.
+        # here. The record holds the TEXT; a later question says "the body you wrote"
+        # only when the body it holds still equals this.
         from services.intent_service.repo_clarification import DESCRIPTION_FROM_PERSON_KEY
 
-        intent.context[DESCRIPTION_FROM_PERSON_KEY] = bool(body)
+        intent.context[DESCRIPTION_FROM_PERSON_KEY] = body
         if titled_now:
             # #1630: the subjectless original message slot-fills no title at
             # the create rail (no "about X" to extract) — the derived title
