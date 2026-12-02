@@ -226,9 +226,19 @@ class TestSameUserYesUnchanged:
     async def test_same_user_yes_on_repo_question_fires_the_held_update(self, service):
         sid = "sess-2223-same-repo"
         await _arm_repo_question(service, sid)
+        # RESTATED for issue 2492 (Arch 2026-12-02, mail 01M8W40WBZ). The property this
+        # guarded holds: the same user's "yes" is acted on (the principal check leaves it
+        # alone). What it does changed: the kind handler binds the default and shows the
+        # update's values question, writing nothing; the same user's second "yes" then
+        # dispatches the held update, which writes.
         result, dispatched, write = await _say(service, sid, "yes", _USER)
-        # The kind handler binds the default and re-dispatches the held update.
-        assert dispatched == ["update_issue"], dispatched
+        assert dispatched == [], dispatched
+        write.assert_not_awaited()
+        assert result is not None and result.message == (
+            'Change the title of issue #108 in mediajunkie/piper-thing to "Testing"? (yes/no)'
+        )
+        result, dispatched, write = await _say(service, sid, "yes", _USER)
+        assert "update_issue" in dispatched, dispatched
         assert write.await_count == 1
         assert write.await_args.kwargs["owner"] == "mediajunkie"
 

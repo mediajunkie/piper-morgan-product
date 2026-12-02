@@ -556,3 +556,201 @@ def test_the_ask_and_the_handler_read_the_name_through_one_function():
         assert "named_repository_in(" in source
         assert "extract_natural_repo_name" not in source
         assert "resolve_repo_name" not in source
+
+
+# ── Issue 2492, the "yes" turn (Web served 2026-12-02 on beta 0cc784d2b4; Arch's ruling,
+# mails 01M8W40WBZ and 01M8W4NEFH) ───────────────────────────────────────────────────
+# "rename #1 to Fix login again in my test repo" got the handler's not-found question,
+# which offers the default: "Or say 'yes' to use your default, pipermorgan/piper-test."
+# "yes" then got the "not sure" statement. The repository carrier dispatched the held
+# update as already confirmed; the title was router-only, so the handler's guard
+# (condition 7 above) refused it. The rule now: a request whose TARGET had to be settled
+# shows where and what together before it writes. Every held update_issue gets its
+# values question after a repository answer, and nothing is written before the "yes" to
+# that question. A direct request with a known target is unchanged (the #1509 pin above,
+# ``test_a_title_the_person_typed_still_writes_with_no_question``).
+
+DEFAULT_REPO = "services.integrations.github.repo_resolver.get_user_default_repo"
+NOT_FOUND_QUESTION = (
+    "I looked through your repositories and couldn't find one called 'test'. Give me "
+    "the owner/name and I'll take it from there. Or say 'yes' to use your default, "
+    "pipermorgan/piper-test."
+)
+TYPED_UNMATCHED = "change the title of #1 to Fix login again in my test repo"
+
+
+async def _arm_not_found_question(service, sid, message, args, wrote):
+    """Turn one on the rail: the named repository does not resolve, the person's
+    default is ``RAIL_REPO``; the handler asks its repository question."""
+    with (
+        patch(REPO_NAME, new=AsyncMock(return_value=_resolution("not_found"))),
+        patch(WRITE_TARGET, new=AsyncMock(return_value=RAIL_REPO)),
+        patch(DEFAULT_REPO, new=AsyncMock(return_value=RAIL_REPO)),
+    ):
+        return await _on_the_rail(service, _bare_rail_intent(message, args), message, sid, wrote)
+
+
+async def _answer(service, sid, text, wrote, resolution=None):
+    """The answer turn at the carrier's own seam (the pop already happened there)."""
+    from services.intent_service.repo_clarification import handle_repo_question_turn
+
+    offers = service.workflow_offer_service
+    pending = offers.get_and_clear_pending_offer(sid, user_id=_USER)
+    with (
+        patch(f"{ROUTER}.initialize", new=AsyncMock()),
+        patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
+        patch(f"{ROUTER}.update_issue", new=wrote),
+        patch(REPO_NAME, new=AsyncMock(return_value=resolution or _resolution("not_found"))),
+        patch(DEFAULT_REPO, new=AsyncMock(return_value=RAIL_REPO)),
+    ):
+        return await handle_repo_question_turn(
+            pending, text, session_id=sid, user_id=_USER, intent_service=service
+        )
+
+
+def _bound(service, sid):
+    pending = service.workflow_offer_service.peek_pending_offer(sid, user_id=_USER)
+    return pending["pending_action"]["intent"].context[WRITE_ASK_BOUND_KEY]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "answer,resolution",
+    [
+        ("yes", None),
+        ("use the default", None),
+        (RAIL_REPO, None),
+        ("piper-test", ("resolved", RAIL_REPO)),
+    ],
+    ids=["yes", "use-the-default", "owner-and-name", "bare-name-that-resolves"],
+)
+async def test_a_repository_answer_shows_the_values_question_and_writes_nothing(
+    boundary, answer, resolution
+):
+    """The served shape: the title comes from the router's args only (the slot-fill
+    reads none from this sentence). Every answer form ends at the named confirm."""
+    from services.intent.intent_service import IntentService
+
+    assert IntentService._slotfill_issue_request(RENAME_UNMATCHED) == {}
+    service = _service(action="update_issue")
+    wrote = AsyncMock()
+    sid = f"s-2492-answer-{answer[:6].replace(' ', '-').replace('/', '-')}"
+    outcome = await _arm_not_found_question(service, sid, RENAME_UNMATCHED, TITLE_ARGS, wrote)
+    assert outcome.result.message == NOT_FOUND_QUESTION
+
+    reply = await _answer(
+        service, sid, answer, wrote, _resolution(*resolution) if resolution else None
+    )
+    assert reply is not None
+    assert reply["message"] == RENAME_QUESTION
+    assert reply["message"] != NOT_SURE_STATEMENT
+    assert reply["requires_clarification"] is True
+    wrote.assert_not_awaited()
+    bound = _bound(service, sid)
+    assert (bound["op"], bound["issue_number"], bound["repository"], bound["title"]) == (
+        "update_issue",
+        1,
+        RAIL_REPO,
+        "Fix login again",
+    )
+
+
+@pytest.mark.asyncio
+async def test_the_second_yes_writes_exactly_what_the_question_showed(boundary):
+    from services.intent_service.workflow_entries import run_confirm_pending_action_workflow
+
+    service = _service(action="update_issue")
+    sid = "s-2492-second-yes"
+    await _arm_not_found_question(service, sid, RENAME_UNMATCHED, TITLE_ARGS, AsyncMock())
+    not_yet = AsyncMock()
+    await _answer(service, sid, "yes", not_yet)
+    not_yet.assert_not_awaited()
+    pending = service.workflow_offer_service.peek_pending_offer(sid, user_id=_USER)
+    wrote = AsyncMock(return_value={"number": 1, "title": "Fix login again"})
+    with (
+        patch(f"{ROUTER}.initialize", new=AsyncMock()),
+        patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
+        patch(f"{ROUTER}.update_issue", new=wrote),
+    ):
+        await run_confirm_pending_action_workflow(
+            sid,
+            _USER,
+            context={"pending_action": pending["pending_action"], "intent_service": service},
+        )
+    kwargs = wrote.await_args.kwargs
+    assert (kwargs["issue_number"], kwargs["owner"], kwargs["repo_name"]) == (
+        1,
+        "pipermorgan",
+        "piper-test",
+    )
+    assert kwargs["title"] == "Fix login again"
+    assert [kwargs[k] for k in ("body", "state", "labels", "assignees")] == [None] * 4
+
+
+@pytest.mark.asyncio
+async def test_the_armed_question_declines_in_its_own_words(boundary):
+    """ "no" to the values question drops it: the record the answer armed is the rail's
+    own confirm record, carrying the decline the rail's question carries."""
+    service = _service(action="update_issue")
+    wrote = AsyncMock()
+    sid = "s-2492-no"
+    await _arm_not_found_question(service, sid, RENAME_UNMATCHED, TITLE_ARGS, wrote)
+    await _answer(service, sid, "yes", wrote)
+    answered = service.workflow_offer_service.peek_pending_offer(sid, user_id=_USER)
+
+    direct = _service(action="update_issue")
+    await _on_the_rail(direct, _rail_intent(RENAME, RENAME_ARGS), RENAME, "s-2492-direct", wrote)
+    asked = direct.workflow_offer_service.peek_pending_offer("s-2492-direct", user_id=_USER)
+
+    for key in ("workflow_type", "question", "decline_message"):
+        assert answered[key] == asked[key], key
+    assert answered["pending_action"]["kind"] == asked["pending_action"]["kind"]
+    assert "Nothing has been changed" in answered["decline_message"]
+    wrote.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_a_typed_title_whose_repository_had_to_be_asked_shows_the_values_question(boundary):
+    """Beside the #1509 pin (a typed title with a known repository writes with no
+    question): the same kind of request, when the repository had to be settled, shows
+    where and what together and writes nothing on the repository answer. The two pins
+    together state the rule (Arch, mail 01M8W4NEFH)."""
+    from services.intent.intent_service import IntentService
+
+    assert IntentService._slotfill_issue_request(TYPED_UNMATCHED)["title"] == "Fix login again"
+    service = _service(action="update_issue")
+    wrote = AsyncMock()
+    sid = "s-2492-typed"
+    # The router's args repeat the person's title, so nothing here is router-filled.
+    args = {"issue": "#1", "title": "Fix login again"}
+    outcome = await _arm_not_found_question(service, sid, TYPED_UNMATCHED, args, wrote)
+    assert outcome.result.message == NOT_FOUND_QUESTION
+
+    reply = await _answer(service, sid, "yes", wrote)
+    assert reply["message"] == RENAME_QUESTION
+    wrote.assert_not_awaited()
+    assert _bound(service, sid)["repository"] == RAIL_REPO
+
+
+def test_only_a_held_update_issue_takes_the_new_step():
+    """Arch's bound: at the one place, for a held update_issue. Every other operation
+    the repository carrier holds returns None from the step and dispatches as before."""
+    import inspect
+
+    from services.intent_service import repo_clarification as rc
+    from services.intent_service import write_confirm_words as words
+
+    register_default_workflows()
+    takes = sorted(
+        action
+        for action, entry in get_action_workflows().items()
+        if getattr(entry, "write_ask", None) is words.update_issue_write_ask
+    )
+    # update_issue and its three aliases, one entry.
+    assert takes == ["modify_issue", "update_github_issue", "update_issue", "update_ticket"], takes
+    src = inspect.getsource(rc._arm_update_values_question)
+    assert 'getattr(entry, "write_ask", None) is not _words.update_issue_write_ask' in src
+    assert "run_confirm_pending_action_workflow" not in src
+    dispatch = inspect.getsource(rc._bind_and_dispatch)
+    assert dispatch.count("_arm_update_values_question(") == 1
+    assert 'if result is None and not payload.get("then_confirm"):' in dispatch
