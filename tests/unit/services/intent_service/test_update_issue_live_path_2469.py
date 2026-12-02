@@ -754,3 +754,70 @@ def test_only_a_held_update_issue_takes_the_new_step():
     dispatch = inspect.getsource(rc._bind_and_dispatch)
     assert dispatch.count("_arm_update_values_question(") == 1
     assert 'if result is None and not payload.get("then_confirm"):' in dispatch
+
+
+# Arch's pin (mail 01M8W6R7RT): where the step stands aside for a held update_issue (the
+# ask names nothing, or passes through), the old dispatch runs, and it is still "as
+# confirmed". On every such path the handler writes nothing, with a router-filled title
+# and with a typed one, so the fallback cannot become a write path later.
+_STANDS_ASIDE = [
+    # (id, message, router args, the issue number the carrier holds)
+    (
+        "passes-through-router-filled",
+        "rename #1 and #2 to Fix login again in my test repo",
+        {"title": "Fix login again"},
+        None,
+    ),
+    (
+        "passes-through-typed",
+        "change the title of #1 and #2 to Fix login again in my test repo",
+        {},
+        None,
+    ),
+    (
+        "names-nothing-router-filled",
+        "rename it to Fix login again in my test repo",
+        {"title": "Fix login again"},
+        None,
+    ),
+    ("names-nothing-typed", "update issue #1 in my test repo", {}, 1),
+]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "message,args,number", [c[1:] for c in _STANDS_ASIDE], ids=[c[0] for c in _STANDS_ASIDE]
+)
+async def test_where_the_step_stands_aside_the_dispatched_handler_writes_nothing(
+    boundary, message, args, number
+):
+    from services.intent_service import repo_clarification as rc
+
+    service = _service(action="update_issue")
+    sid = f"s-2492-aside-{abs(hash(message)) % 10000}"
+    intent = _bare_rail_intent(message, args)
+    with patch(DEFAULT_REPO, new=AsyncMock(return_value=RAIL_REPO)):
+        asked = await service._ask_for_repository(
+            intent, number, sid, _USER, asked_name="test", resolution=_resolution("not_found")
+        )
+    assert asked is not None and "couldn't find one called 'test'" in asked.message
+
+    returned = []
+    real = rc._arm_update_values_question
+
+    async def spy(*a, **k):
+        out = await real(*a, **k)
+        returned.append(out)
+        return out
+
+    wrote = AsyncMock()
+    with patch.object(rc, "_arm_update_values_question", spy):
+        reply = await _answer(service, sid, "yes", wrote)
+
+    # The step ran once, for this held update, and stood aside.
+    assert returned == [None]
+    # The old dispatch ran; whatever the handler said, nothing was written.
+    wrote.assert_not_awaited()
+    assert reply is not None
+    assert "Updated issue" not in reply["message"]
+    assert reply["message"] != RENAME_QUESTION
