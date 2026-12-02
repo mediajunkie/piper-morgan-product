@@ -22283,8 +22283,8 @@ Add any additional information here.
             if context.get("github_connected") and not context.get("github_needs_reconnecting"):
                 context.update(await _assembler.gather_github_default_repository(user_id))
             elif context.get("github_connected") and context.get("github_needs_reconnecting"):
-                # Issue 2489 row (c): a verified rejected grant is stated with CXO's
-                # instruction on this turn (the floor's render reads this key).
+                # Issue 2489 row (c): a verified rejected grant gets 2072's line plus one
+                # sentence on this turn (the floor's render reads this key).
                 _needs_reconnecting: Dict[str, Any] = {
                     "github_needs_reconnecting_instruction": True
                 }
