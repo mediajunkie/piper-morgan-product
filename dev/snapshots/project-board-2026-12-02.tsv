@@ -2281,3 +2281,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2497	OPEN	Fast Follow		Floor status reply opens "Let me pull up what's happening" then asks a question and pulls up nothing	UX		
 2499	OPEN	Fast Follow		Floor offers to link or file issues against a milestone (no operation sets an issue's milestone)			
 2498	OPEN	Fast Follow		The floor renders the project list on STATUS turns and not on GUIDANCE turns, while an empty list renders on GUIDANCE	bug		
+2500	OPEN	Production		"draft an issue: <topic>" is answered "What's it about?" though the person just said	UX		
+2501	OPEN	Production		Comment and create write on the repository answer, with no question that shows where and what together			
