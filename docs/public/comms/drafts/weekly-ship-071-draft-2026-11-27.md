@@ -8,15 +8,15 @@ caption: ''
 
 *November 20–26, 2026*
 
-The agent team completed the second week of the first two-week sprint since the project began, falling short of a completing most of the goals, given that so many depended on me to review or complete them when I was not always free to do so.
+The agent team completed the second week of the first two-week sprint since the project began, falling short of completing most of the goals, given that so many depended on me to review or complete them when I was not always free to do so.
 
-One major new trend is that the agents are more actively testing the beta software itself and not just describing the code. We activate the recent architectural decision to provide agents the ability to sign into real accounts on Piper Morgan with their own credentials, thus able to read conversations with Piper the same way people do.
+One major new trend is that the agents are more actively testing the beta software itself and not just describing the code. We activated the recent architectural decision to provide agents the ability to sign into real accounts on Piper Morgan with their own credentials, thus able to read conversations with Piper the same way people do.
 
-As it became clear we would miss goals Exec asked me if we should stretch the sprint to complete them and I made it clear that I would rather we learned what was achievable in a two-week sprint, noting "Missed goals are not a shame but rather useful information to retro and feed into our sprint-planning acuity." Later I reiterated this, writing "The idea of a 'score' isn't as critical to me as us learning to define achievable goals."
+As it became clear we would miss goals, Exec asked me if we should stretch the sprint to complete them and I made it clear that I would rather we learned what was achievable in a two-week sprint, noting "Missed goals are not a shame but rather useful information to retro and feed into our sprint-planning acuity." Later I reiterated this, writing "The idea of a 'score' isn't as critical to me as us learning to define achievable goals."
 
 I was really only able to sit for focused efforts on the first day of the sprint week (Friday, Nov 20) and then on Thanksgiving morning itself, the last day of the sprint.
 
-Lesson: Write goals in terms of what  the team can commit to (prep, plans, recommendations), not dependent on the outcome of my decisions or final review (don't let the boss's unavailability determine the success or failure of your goal, if you want to have any control over whether it's achievable). Sprint 3's goals are written that way.
+Lesson: Write goals in terms of what the team can commit to (prep, plans, recommendations), not dependent on the outcome of my decisions or final review (don't let the boss's unavailability determine the success or failure of your goal, if you want to have any control over whether it's achievable). Sprint 3's goals are written that way.
 
 
 # 🚀 Shipped this week
@@ -34,23 +34,23 @@ Arch logged about 100 decisions: Fixed refusal lines enforced by code checks, a 
 Here's what a user can do now that they couldn't on November 19:
 
 - **Ask ordinary things without triggering an ethics refusal (false positive).** "Home page", "private repo" and "explicit" no longer trip the ethics check. A personal todo ("add renew passport to my personal list") is no longer refused as off-topic.
-- **Tasks go to the project you name,** and "what's in my Launch project?" gets an answer drawn from the actual the project.
-- **Honesty about connection status.** "What integrations do I have?" gets an answer limited to only what beta offers). Requests to close or reopen an issue when GitHub is not yet connected trigger a reminder to "connect GitHub first" instead of generating an empty offer to do something that won't actuall work.
+- **Tasks go to the project you name,** and "what's in my Launch project?" gets an answer drawn from the actual project.
+- **Honesty about connection status.** "What integrations do I have?" gets an answer limited to only what beta offers. Requests to close or reopen an issue when GitHub is not yet connected trigger a reminder to "connect GitHub first" instead of generating an empty offer to do something that won't actually work.
 - **Status replies read like answers,** not instructions to rephrase the question you just asked.
 - **Plain language on refusals and errors:** improved language, a clean page instead of raw JSON, and popup "toast" alerts that clearly describe what failed.
-- **GitHub stays connected past 8 hours.** Yes, that's a thin.
+- **GitHub stays connected past 8 hours.** Yes, that's a thing.
 - **The Claude connector works on the first try** after a restart.
-- **Use the new password rule,** just a length requirement: 15 characters to 72 bytes. Also, added a rest page, but still need to complete sign-up and change pages.
+- **Use the new password rule,** just a length requirement: 15 characters to 72 bytes. Also, added a reset page, but still need to complete sign-up and change pages.
 - **Host the Piper Morgan beta on a local device:** your stored key becomes your account's key and a second copy on one machine no longer takes over the first's data.
 
-**▸ Facts: what you can't do yet**
+**What you can't do yet**
 - Get an invitation. Still holding off due to the incomplete items from sprint two, but reopening the beta invitations is the top priority of sprint 3.
 
 ## 🔬 Methodology & process innovation
 
 The team reported numerous small lapses, all of which were noticed and rectified and most of the time processes were amended as well. 
 
-The new mail-only repo seems to be working well as nearly all mail has migrated to the v4 (1,473 message this week on that system versus only 128 on the v3), and the average time for an agent to read their inbox went from 55 seconds to under 1.9!
+The new mail-only repo seems to be working well as nearly all mail has migrated to the v4 (1,743 messages this week on that system versus only 128 on the v3), and the average time for an agent to read their inbox went from 55 seconds to under 1.9!
 
 
 
@@ -79,17 +79,16 @@ There was no narrative blog post this week.
 
 # 🎯 Coming up next week
 
-Sprint 3 runs for two weeks from Friday November 26 to Thursday, December 10.  Its focus is to lift the beta invite hold. 
+Sprint 3 runs for two weeks from Friday, November 27 to Thursday, December 10. Its focus is to lift the beta invite hold. 
 
-1. **Open beta invitations** (top priority). Finish the GitHub move: Step G (a) and its seat check, the App's remaining rows, the permission scope, and the single beta address.
-2. **Paths A and B served on a fresh account.** [Exec, please translate what this means to our readers who don't know the shorthand]
+1. **Open beta invitations** (top priority). Finish moving GitHub connections to Piper's own GitHub app, narrow the permissions it asks for, and settle on one beta web address.
+2. **Both first-session paths work for a brand-new account.** A product manager with a GitHub repository can connect it and ask Piper about their issues; one without a repository can create a project in chat and add tasks to it.
 3. **Push the completed work on main:** Close out unfinished business from sprint 2 and push to beta.
-4. **Document model review prepared:** Arch and CXO to prepare a comparison of the existing code and roadmpmap with the MUX docs vision, with recommendations, ready for my review and discussion. 
-4. Standing editorial goals: Publish "Mark One Eyeball" (Saturday, Nov 28), this Ship (Tuesday, December 1), and the next narrative blog posts, "Ready or Not" (Thursday, December 3).
+4. **Document model review prepared:** Arch and CXO to prepare a comparison of the existing code and roadmap with the MUX docs vision, with recommendations, ready for my review and discussion. 
+5. Standing editorial goals: Publish "Mark One Eyeball" (Saturday, Nov 28), this Ship (Tuesday, December 1), and the next narrative blog post, "Ready or Not" (Thursday, December 3).
 
 # 🚧 Blockers & asks
 
-**▸ Facts:**
 - Invitations are still on hold but we hope to lift the hold early in the sprint. The waitlist remains open at pipermorgan.ai/try/beta/
 
 # 🔎 This week's learning pattern
