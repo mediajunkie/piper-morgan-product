@@ -2268,13 +2268,13 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2482	OPEN	Production		Router: 'what labels does this repo have' asks to clarify (CLARIFY 6 of 6 on Haiku) instead of reaching list_labels			
 2484	CLOSED	Ongoing		FLY-AUDIT: Weekly Docs Audit - 2026-11-30	documentation,fly-audit,maintenance,weekly-audit		COMPLETED
 2485	CLOSED	Ongoing		standup performance tests: two gates commented out, two baseline-only; restore or delete	bug		COMPLETED
-2487	OPEN	Fast Follow		UX: refused GitHub write shows only 'Resource not accessible by integration'	UX		
+2487	CLOSED	Fast Follow		UX: refused GitHub write shows only 'Resource not accessible by integration'	UX		COMPLETED
 2488	CLOSED	Production		UX: unwired-write declines promise 'on the way' for six actions with no confirmed plan	UX		COMPLETED
 2489	OPEN	Production		Floor capability list claims GitHub actions on accounts with GitHub not connected			
 2490	OPEN	Fast Follow		User context falls back to xian's PIPER.md projects and priorities for other accounts (latent: extracts nothing today)			
 2491	OPEN	Fast Follow		Decline 'remove things inside a project from chat yet' promises a capability no plan names	UX		
 2494	OPEN	Fast Follow		PIPER.md: remove 2406's base-A remainder in CXO's words (needs an arm-A classifier screen; split from 2410)			
 2492	OPEN	Production		Renaming an issue "in my test repo" gets "I'm not sure what you want changed": the confirm question can't resolve a repository given by name			
-2493	OPEN	Production		UX: Settings 'Default repository' select looks empty until a box is ticked, and hides a saved default	UX		
+2493	CLOSED	Production		UX: Settings 'Default repository' select looks empty until a box is ticked, and hides a saved default	UX		COMPLETED
 2495	OPEN	Production		Unarmed-offer seam leaves an orphan follow-on ('If so, …') after removing a bare offer question			
 2496	OPEN	Production		A drafted issue's "change the title to 'X'" asks for the title the person just gave	bug		

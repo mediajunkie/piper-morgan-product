@@ -295,3 +295,5 @@ Trigger: Lead's mail that the promotion carrying 2489 row (c) is on beta (Exec 0
 Update 2026-12-01 21:43: web-2487-piper-test-2-write has xian's yes (Exec 01M8TMAQD2); trigger is now seat-github-1 reconnected plus the team put-back read. Target: piper-test-2 issue 1 "2342 row 3 not installed". Role read: pull.
 
 **Closed 2026-12-01**: web-2487-piper-test-2-write (refused by the installation, title unchanged), web-zero-install-sitting, web-2493-select-read. Mail 01M8TSJW7N.
+
+**Closed 2026-12-01**: 2489 milestone read on both seats, released as not needed by Arch (01M8TSQF6R).
