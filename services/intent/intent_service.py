@@ -22285,7 +22285,8 @@ Add any additional information here.
             elif context.get("github_connected") is False:
                 # Issue 2489 row (a): a verified "not connected" is stated with CXO's
                 # instruction on this turn (the floor's render reads this key).
-                context["github_not_connected_instruction"] = True
+                _not_connected: Dict[str, Any] = {"github_not_connected_instruction": True}
+                context.update(_not_connected)
         except Exception as e:  # silent-ok: logged; a missing fact line never fails the turn
             self.logger.warning("guidance_github_connection_gather_failed", error=str(e))
 

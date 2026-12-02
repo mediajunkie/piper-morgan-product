@@ -2079,12 +2079,16 @@ class ConversationalFloor:
         # "connected", so the floor cannot answer "what's connected?" with GitHub.
         if "github_connected" in domain_context:
             if not domain_context["github_connected"]:
-                # Issue 2489 row (a) (CXO's words, mail 01M8T0P8TY; Arch 01M8T14J6P): a
-                # GUIDANCE turn gets a second line with an instruction, directly beneath.
-                # The first line is 2414 and 2417's, byte-identical on every turn.
-                lines.append("- GitHub: not connected (issue/PR data unavailable until connected)")
+                # Issue 2489 row (a) (CXO's words, mail 01M8T0P8TY; Arch 01M8T1R2WW): on
+                # a GUIDANCE turn CXO's line, with its instruction, renders IN PLACE OF
+                # the data-only line (two lines about one fact with different scopes is a
+                # pair the floor averages). Every other turn keeps 2414 and 2417's words.
                 if domain_context.get("github_not_connected_instruction"):
                     lines.append(GITHUB_NOT_CONNECTED_GUIDANCE_LINE)
+                else:
+                    lines.append(
+                        "- GitHub: not connected (issue/PR data unavailable until connected)"
+                    )
             elif domain_context.get("github_needs_reconnecting"):
                 lines.append(GITHUB_NEEDS_RECONNECTING_FLOOR_LINE)
             else:

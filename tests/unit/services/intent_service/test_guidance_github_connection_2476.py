@@ -125,9 +125,10 @@ async def test_the_guidance_context_says_github_is_not_connected(service):
     assert ctx["github_connected"] is False
     assert github_unavailable_by_context(ctx) is True
     message = _render(ctx)
-    lines = message.split("\n")
-    at = lines.index("- GitHub: not connected (issue/PR data unavailable until connected)")
-    assert lines[at + 1] == NOT_CONNECTED_LINE
+    # In place of the data-only line, never beside it (Arch 01M8T1R2WW).
+    assert NOT_CONNECTED_LINE in message.split("\n")
+    assert "issue/PR data unavailable" not in message
+    assert message.count("GitHub is not connected") == 1
     assert message.rstrip().endswith(f"User: {ASK}")
 
 
