@@ -305,3 +305,4 @@ Watch in normal sittings for a floor reply with "I haven't changed anything." al
 ### OWED[key: web-2492-served-reads]
 **Filed**: 2026-12-02
 After 2492 reaches beta: seat-github-1, fresh chat, quote whole with keys: rename #1 to Fix login again in the piper-test repo (restore title after); then the original sentence ending "in my test repo" (expect the "couldn't find one called 'test'" reply). Title before and after quoted (PPM 01M8VRPH9P).
+Closed 2026-12-02: web-2492-served-reads, run on beta 0cc784d2b4 (mail 01M8W0XHZG).
