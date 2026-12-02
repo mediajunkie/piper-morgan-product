@@ -297,3 +297,7 @@ Update 2026-12-01 21:43: web-2487-piper-test-2-write has xian's yes (Exec 01M8TM
 **Closed 2026-12-01**: web-2487-piper-test-2-write (refused by the installation, title unchanged), web-zero-install-sitting, web-2493-select-read. Mail 01M8TSJW7N.
 
 **Closed 2026-12-01**: 2489 milestone read on both seats, released as not needed by Arch (01M8TSQF6R).
+
+### OWED[key: web-2495-orphan-watch]
+**Filed**: 2026-12-02
+Watch in normal sittings for a floor reply with "I haven't changed anything." alone or followed by "If so, ..."; quote whole with session on issue 2495 via PPM. No dedicated sitting (PPM 01M8VN7AZ9).

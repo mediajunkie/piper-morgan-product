@@ -294,13 +294,19 @@ SOURCE_FAILED_FLAGS: Tuple[SourceFailedDirective, ...] = (
 
 
 def github_unavailable_by_context(domain_context: Optional[Dict[str, Any]]) -> bool:
-    """True when this turn's context already tells the floor GitHub is not connected or
-    needs reconnecting: the keys ``_format_domain_context`` renders its GitHub line
-    from. The ONE trigger for issues 2414 and 2417, so the prompt's failed-checks line
-    and the scope guard cannot drift apart (Arch 2026-11-22, 01M82R5YAW)."""
+    """True when this turn's context already tells the floor GitHub is not connected,
+    needs reconnecting, or is connected with the Piper GitHub app installed on none of
+    the account's repositories: the keys ``_format_domain_context`` renders its GitHub
+    line from. The ONE trigger for issues 2414 and 2417, and 2489 row (d), so the
+    prompt's failed-checks line and the scope guard cannot drift apart (Arch
+    2026-11-22, 01M82R5YAW; 2026-12-02, 01M8VKDY85). In the not-installed state the
+    gather's GitHub reads fail for that one reason, so their "a read failed" flags are
+    the same fact as the install line and are not reported a second time."""
     context = domain_context or {}
     return "github_connected" in context and bool(
-        not context["github_connected"] or context.get("github_needs_reconnecting")
+        not context["github_connected"]
+        or context.get("github_needs_reconnecting")
+        or context.get("github_app_not_installed")
     )
 
 
@@ -1246,6 +1252,41 @@ GITHUB_NEEDS_RECONNECTING_GUIDANCE_LINE = (
 )
 
 
+#: Issue 2489 row (d), CXO's meaning (mails 01M8VJJRJ2 and 01M8VJRD8K), one sentence plus
+#: the standing "don't offer" clause (a fuller rewording backfired on 12-01). The same
+#: fact and pointer as the adapter's ``GITHUB_APP_NOT_INSTALLED_REPLY``; the Settings
+#: path is the card's own. No repository named, no "yet". Names no capability (#1517).
+GITHUB_APP_NOT_INSTALLED_FLOOR_LINE = (
+    "- GitHub is connected, but the Piper GitHub app isn't installed on any of this "
+    "account's repositories, so nothing in GitHub can be read or changed from chat until "
+    "it is installed in Settings → Integrations → GitHub. If asked about GitHub, say that "
+    "plainly and where to install it. Don't offer GitHub work."
+)
+#: The same state when there is no install link to give (``GITHUB_APP_SLUG`` unset).
+#: CXO's 11-12 rule: never tell a person to install with no way to. So this variant
+#: names no Settings page and no install step, and says the problem is on our side
+#: (the meaning of ``GITHUB_APP_INSTALL_LINK_MISSING_REPLY``).
+GITHUB_APP_INSTALL_LINK_MISSING_FLOOR_LINE = (
+    "- GitHub is connected, but the Piper GitHub app isn't installed on any of this "
+    "account's repositories, so nothing in GitHub can be read or changed from chat. "
+    "Where to install it can't be shown right now; that is a problem on our side, and the "
+    "person should tell us. If asked about GitHub, say that plainly. Don't offer GitHub "
+    "work."
+)
+
+
+def github_app_not_installed_floor_line(detail: Any) -> str:
+    """The floor's line for the not-installed state, picked by the degrade's own detail
+    constant. Presence of the key is the trigger; the value picks the line, so the
+    floor never sees both. Any value but the plain not-installed constant gets the
+    variant that points nowhere: it can never tell a person to do what they can't."""
+    from services.mcp.consumer.github_app_install import DETAIL_APP_NOT_INSTALLED
+
+    if detail == DETAIL_APP_NOT_INSTALLED:
+        return GITHUB_APP_NOT_INSTALLED_FLOOR_LINE
+    return GITHUB_APP_INSTALL_LINK_MISSING_FLOOR_LINE
+
+
 def github_repository_floor_line(repository: str, source: Optional[str]) -> str:
     note = GITHUB_REPOSITORY_USER_NOTE if source == "user" else GITHUB_REPOSITORY_PIPER_NOTE
     return f"- GitHub repository: {repository} ({note}). {GITHUB_REPOSITORY_INSTRUCTION}"
@@ -2147,6 +2188,12 @@ class ConversationalFloor:
                     lines.append(GITHUB_NEEDS_RECONNECTING_GUIDANCE_LINE)
                 else:
                     lines.append(GITHUB_NEEDS_RECONNECTING_FLOOR_LINE)
+            elif domain_context.get("github_app_not_installed"):
+                # Issue 2489 row (d) (Arch 01M8VKDY85): the install fact governs, in
+                # place of the connected line. No repository line follows it.
+                lines.append(
+                    github_app_not_installed_floor_line(domain_context["github_app_not_installed"])
+                )
             else:
                 lines.append("- GitHub: connected")
                 # Issue 2489 row (b) (Arch 01M8SZ0T18; CXO's words 01M8SZ7H31): the
