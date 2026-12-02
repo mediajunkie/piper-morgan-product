@@ -281,3 +281,7 @@ Trigger: Lead's mail that 2493 (default-repository select) is on beta. Read seat
 Card read done 2026-12-01 17:14 PT (Needs reconnecting). Still to quote: /health github_app_refresh rejected 1, after a pass that tries the revoked token. Check each wake and fire. Do not reconnect.
 
 **Closed 2026-12-01**: web-revoke-rejected-1 (card evidence only; PPM ticked 2342 revoke row). web-zero-install-read trigger now: xian reconnect sitting at the zero-installation state (App uninstalled from org first), per Lead 01M8T8J6W3.
+
+### OWED[key: web-zero-install-sitting]
+**Filed**: 2026-12-01
+Supersedes the zero-install row's trigger. Trigger: Exec's ping that xian starts option (a). Web: team repos+members read before; after the reconnect read the Integrations pages and GitHub page whole, one chat turn "what's going on in my github?"; read the team after put-back and quote for HOST; then connected rows (milestone ask, 2489 row b, 2493 select pick/Save/reload). No Install click, no Refresh unless Exec says, no team edits by Web.
