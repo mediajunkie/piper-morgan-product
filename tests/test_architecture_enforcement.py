@@ -2976,12 +2976,17 @@ class TestExecuteVocabCoverage:
           rather than re-derived), or
         - the row is marked ``framing: declarative`` — then it is ASSERTED to
           read NOT-EXECUTE instead (Arch 2026-10-09; pins #1960), or
+        - the row is marked ``framing: compose`` — then it is ASSERTED to read
+          COMPOSE exactly (issue 2500, 2026-12-02: "draft an issue: <topic>" asks
+          for a draft, and the collaborate-first gate holds COMPOSE in every mode,
+          so reading EXECUTE or AMBIGUOUS would let a draft ask file), or
         - the row is explicitly marked ``framing: question`` (a literal
           question is legitimately AMBIGUOUS/COLLABORATE — not this
           ratchet's business; none of today's qualifying rows need this
           marker, but the field is read for the next one that does).
         """
         from services.intent_service.collaboration_gate import (
+            FRAMING_COMPOSE,
             FRAMING_EXECUTE,
             classify_framing,
         )
@@ -2989,6 +2994,7 @@ class TestExecuteVocabCoverage:
 
         failures = {}
         declarative_executes = {}
+        compose_not_compose = {}
         for row, canonical, entry in self._write_or_allowlisted_destructive_corpus_rows():
             if entry.effect == EffectClass.DESTRUCTIVE:
                 continue
@@ -3004,8 +3010,19 @@ class TestExecuteVocabCoverage:
                 if framing == FRAMING_EXECUTE:
                     declarative_executes[phrase] = canonical
                 continue
+            if row.get("framing") == "compose":
+                # Asserted, not exempted: a draft ask must read COMPOSE, the one
+                # framing the gate holds whatever the person's declared mode.
+                if framing != FRAMING_COMPOSE:
+                    compose_not_compose[phrase] = (canonical, framing)
+                continue
             if framing != FRAMING_EXECUTE:
                 failures[phrase] = (canonical, framing)
+        assert not compose_not_compose, (
+            f"Corpus rows marked `framing: compose` no longer classify COMPOSE: "
+            f"{compose_not_compose}. A draft ask that reads EXECUTE files without the "
+            f"draft; one that reads AMBIGUOUS files for a person in execute mode."
+        )
         assert not declarative_executes, (
             f"Corpus rows marked `framing: declarative` now classify EXECUTE: "
             f"{declarative_executes}. That would skip the consent ask #1960 ruled "
@@ -3241,6 +3258,12 @@ class TestExtractionPatternRatchet:
         "reminder-clear-binding": 17,
         "todo-create": 11,  # 5 + _extract_completion_text's 6, frozen at measured value 2026-09-01
         "reminder-extraction": 11,
+        # NOT COUNTED HERE, and named so this ratchet is not read as the whole count (Arch
+        # 2026-12-02, mail 01M8W234ET, issue 2500): one non-pattern string step,
+        # ``drafted_issue.first_answer_in_ask`` (``str.partition(":")``), seeds the
+        # subjectless draft from the text after the ask's first colon. It decides no
+        # meaning and no routing; it is removed when the router serves create turns with
+        # a title arg. A second such step needs its own ruling.
         "issue-slot-extraction": 15,
         # 567 -> 558 (2026-09-27, #1595 Phase 3 first deletion): REMINDER_PATTERNS
         # (5 literals) + REMINDER_QUERY_PATTERNS (4 literals) emptied to []

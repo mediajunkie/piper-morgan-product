@@ -262,8 +262,10 @@ class TestCensusDenominators:
         claimed = sum(1 for r in records if r.claim.pattern_list is not None)
         unclaimed = sum(1 for r in records if r.claim.pattern_list is None)
         assert claimed + unclaimed == len(records)
-        assert claimed + unclaimed == 633, (
-            "the corpus is 633 rows as of the 2026-11-28 issue 2469 title-phrasing args rows "
+        assert claimed + unclaimed == 634, (
+            "the corpus is 634 rows as of the 2026-12-02 issue 2500 served row (+1, 'draft an "
+            "issue: login page fails to load on Safari', create_issue, framing: compose; Arch's "
+            "condition, mail 01M8W234ET); 633 as of the 2026-11-28 issue 2469 title-phrasing args rows "
             "(+3: 'set the title of 7 to …', 'rename 7 to …', 'change the title of 7 to …', "
             "Arch's condition 3, mail 01M8FWBQ9F); 630 as of the 2026-11-14 #2269 3a archive how-to row (+1, "
             "'archive project Mobile Redesign', Arch's yes of 11-14); 629 as of the "

@@ -704,6 +704,58 @@ def _bind_body_prose(
     }
 
 
+def first_answer_in_ask(message: Optional[str]) -> Optional[str]:
+    """Issue 2500 (Arch's ruling, mail 01M8W234ET; CXO's instruction on the issue): the
+    text after the FIRST colon of a draft ask, or None when there is none.
+
+    ``draft an issue: login page fails to load on Safari`` already says what the issue
+    is about, and was answered "What's it about?". The caller (the collaborate-first
+    gate, in the one branch that is about to arm the SUBJECTLESS carrier) treats this
+    text exactly as the person's first answer to that question.
+
+    THE ONE NON-PATTERN STRING STEP IN ISSUE EXTRACTION. ``TestExtractionPatternRatchet``
+    counts regex patterns; this is ``str.partition(":")`` and adds none, so the ratchet
+    is not the whole count. It is allowed because it decides nothing about meaning or
+    routing: the classifier already chose the create ask, the output only seeds a draft
+    the person sees, and nothing is filed before "file it as is" (ADR-080: code may
+    shape what is shown, never what is done). Bounds, each pinned in
+    ``test_drafted_issue_subjectless_1630.py`` (class
+    ``TestATopicAfterTheColonStartsTheDraft2500``): first colon only; an empty or
+    whitespace-only remainder is None; the output goes only to ``_bind_body_prose``.
+
+    RETIREMENT: when the router serves create turns with a ``title`` arg (issue 2482's
+    lane), remove this step in favour of the arg."""
+    _head, colon, rest = (message or "").partition(":")
+    rest = rest.strip()
+    return rest if colon and rest else None
+
+
+def start_draft_from_first_answer(
+    intent: Intent,
+    first_answer: str,
+    *,
+    repository: Optional[str],
+    session_id: str,
+    user_id: Optional[str],
+    intent_service: Any,
+) -> Dict[str, Any]:
+    """Issue 2500: arm the subjectless carrier and bind ``first_answer`` to it in the
+    same turn, with the code the next turn uses today (``_bind_body_prose``:
+    ``derive_subject_from_prose`` names the draft, the text seeds the body, the record
+    is stored with the post-bind ask). Returns that function's reply dict, so the person
+    reads what they read today on their second message. Sets no repository beyond the
+    one the gate already resolved, calls no classifier or router, and files nothing."""
+    offer = build_drafted_issue_offer(intent, subject=None, repository=repository)
+    return _bind_body_prose(
+        offer,
+        offer["pending_action"],
+        first_answer,
+        session_id=session_id,
+        user_id=user_id,
+        intent_service=intent_service,
+    )
+
+
 _TITLE_CONSULT_OPERATIONS = frozenset({"update_issue"})
 
 # #2098 (reopened 2026-11-02; Arch's remedy ruling, CXO's words as amended

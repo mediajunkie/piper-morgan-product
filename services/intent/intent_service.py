@@ -14297,6 +14297,40 @@ class IntentService:
             if session_id:
                 from services.intent_service import drafted_issue as _di
 
+                # Issue 2500 (Arch 01M8W234ET): in this one branch, about to arm the
+                # SUBJECTLESS carrier, text after the ask's first colon is the person's
+                # first answer ("draft an issue: login page fails to load on Safari"),
+                # bound by the code the next turn uses. Only what the draft shows.
+                _first_answer = (
+                    None
+                    if (_gate_subject or _gate_body)
+                    else _di.first_answer_in_ask(_gate_message)
+                )
+                if _first_answer:
+                    _started = _di.start_draft_from_first_answer(
+                        intent,
+                        _first_answer,
+                        repository=_gate_repo,
+                        session_id=session_id,
+                        user_id=_gate_user,
+                        intent_service=self,
+                    )
+                    return IntentProcessingResult(
+                        success=True,
+                        message=_started["message"],
+                        intent_data={
+                            **(_started.get("intent_data") or {}),
+                            "category": intent.category.value,
+                            "action": intent.action,
+                            "confidence": intent.confidence,
+                            "collaboration_gate": True,
+                            # False only when the store failed; the reply then says so.
+                            "drafted_issue_pending": bool(_started.get("requires_clarification")),
+                        },
+                        workflow_id=workflow_id,
+                        requires_clarification=True,
+                        clarification_type="collaboration_draft",
+                    )
                 self.workflow_offer_service.set_pending_offer(
                     session_id,
                     _di.build_drafted_issue_offer(

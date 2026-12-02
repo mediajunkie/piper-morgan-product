@@ -371,3 +371,222 @@ class TestSubjectlessOpeningEndToEnd:
         assert "(yes/no)" in r.message
         stored = next(iter(_pending_offers(svc).values()))
         assert stored["pending_action"].get("kind") != DRAFTED_ISSUE_KIND
+
+
+# ---------------------------------------------------------------------------
+# Issue 2500: a topic after the ask's first colon starts the draft
+# ---------------------------------------------------------------------------
+
+# Served on beta 0cc784d2b4, 2026-12-02 (Web, session 2c2f2e4a): answered "What's it
+# about?" though the person had just said.
+SERVED_COLON_ASK = "draft an issue: login page fails to load on Safari"
+SERVED_TOPIC = "login page fails to load on Safari"
+STARTED_LEAD = "Got it — I've started the draft from that. Nothing is filed yet. "
+THE_QUESTION = "What's it about?"
+
+
+async def _ask(svc, sid, message):
+    """One ask at the handler seam, the way ``_arm_subjectless`` drives it. Returns the
+    result and the create mock, so a test can show nothing was filed."""
+    intent = _compose_intent(message)
+    create = AsyncMock()
+    with (
+        patch(f"{GATE}._load_preferences", new=AsyncMock(return_value={})),
+        patch(f"{ROUTER}.initialize", new=AsyncMock()),
+        patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
+        patch(f"{ROUTER}.create_issue", new=create),
+    ):
+        result = await svc._handle_create_issue(intent, "wf-2500", sid, user_id=_USER)
+    return result, create, intent
+
+
+def _draft(svc, sid):
+    return _pending_offers(svc)[sid]["pending_action"]["draft"]
+
+
+class TestATopicAfterTheColonStartsTheDraft2500:
+    """Arch's ruling (mail 01M8W234ET), each bound pinned. The step runs only in the
+    gate's branch that is about to arm the subjectless carrier; it splits on the first
+    colon; its output goes only to the carrier's own first-answer bind."""
+
+    # -- the string step itself ------------------------------------------------
+
+    @pytest.mark.parametrize(
+        "message,expected",
+        [
+            (SERVED_COLON_ASK, SERVED_TOPIC),
+            ("draft a ticket: export button does nothing", "export button does nothing"),
+            # First colon only: a colon inside the topic stays in the topic.
+            ("draft an issue: Safari 17: blank login page", "Safari 17: blank login page"),
+            ("draft an issue:   padded topic  ", "padded topic"),
+            # Nothing after the colon is no answer.
+            ("draft an issue:", None),
+            ("draft an issue:    ", None),
+            ("draft an issue:\n\t", None),
+            # No colon is no answer.
+            ("draft an issue", None),
+            ("help me write a ticket", None),
+            ("", None),
+            (None, None),
+        ],
+    )
+    def test_the_text_after_the_first_colon_or_none(self, message, expected):
+        from services.intent_service.drafted_issue import first_answer_in_ask
+
+        assert first_answer_in_ask(message) == expected
+
+    # -- the served sentence ---------------------------------------------------
+
+    @pytest.mark.asyncio
+    async def test_the_served_sentence_starts_a_draft_from_its_topic(self, svc):
+        sid = "s-2500-served"
+        result, create, intent = await _ask(svc, sid, SERVED_COLON_ASK)
+
+        # The reply the person gets today on their SECOND message.
+        assert result.message.startswith(STARTED_LEAD + "Here's where it stands:\n\n")
+        assert f"**Title**: {SERVED_TOPIC}\n\n" in result.message
+        assert f"**Body**:\n{SERVED_TOPIC}\n\n" in result.message
+        assert THE_QUESTION not in result.message
+        assert result.requires_clarification is True
+        # Nothing is filed.
+        create.assert_not_called()
+        assert result.intent_data["drafted_issue_pending"] is True
+        assert result.intent_data["collaboration_gate"] is True
+        assert result.intent_data["action"] == "create_ticket"
+
+    @pytest.mark.asyncio
+    async def test_the_armed_record_holds_what_the_reply_shows(self, svc):
+        from services.intent_service.drafted_issue import _POST_BIND_ASK, _draft_summary
+
+        sid = "s-2500-record"
+        result, _create, intent = await _ask(svc, sid, SERVED_COLON_ASK)
+        offer = _pending_offers(svc)[sid]
+        action = offer["pending_action"]
+
+        assert action["kind"] == DRAFTED_ISSUE_KIND
+        assert action["draft"]["title"] == SERVED_TOPIC
+        assert action["draft"]["body"] == SERVED_TOPIC
+        assert action["summary"] == _draft_summary(SERVED_TOPIC, action["draft"]["repository"])
+        # The stored ask is the one the reply ends with (what is stored is what was said).
+        assert offer["question"] == _POST_BIND_ASK
+        assert result.message.endswith(_POST_BIND_ASK)
+        # "file it as is" files THIS title and body: they ride the held intent.
+        assert action["intent"] is intent
+        assert intent.context["title"] == SERVED_TOPIC
+        assert intent.context["description"] == SERVED_TOPIC
+
+    @pytest.mark.asyncio
+    async def test_the_step_sets_no_repository(self, svc):
+        """The record's repository is whatever the gate resolved for a no-topic ask on
+        the same account; the step adds none."""
+        _r, _c, _i = await _ask(svc, "s-2500-plain", "draft an issue")
+        _r, _c, _i = await _ask(svc, "s-2500-topic", SERVED_COLON_ASK)
+        assert (
+            _draft(svc, "s-2500-topic")["repository"] == _draft(svc, "s-2500-plain")["repository"]
+        )
+
+    # -- what must stay as it was ----------------------------------------------
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "message", ["draft an issue", "draft an issue:", "draft an issue:   ", SUBJECTLESS_ASK]
+    )
+    async def test_no_topic_still_gets_the_question(self, svc, message):
+        sid = "s-2500-none"
+        result, create, _intent = await _ask(svc, sid, message)
+        assert THE_QUESTION in result.message
+        assert STARTED_LEAD not in result.message
+        create.assert_not_called()
+        draft = _draft(svc, sid)
+        assert draft["title"] is None and "body" not in draft
+
+    @pytest.mark.asyncio
+    async def test_the_about_form_is_unchanged(self, svc):
+        sid = "s-2500-about"
+        result, create, _intent = await _ask(
+            svc, sid, "draft an issue about the login page failing to load on Safari"
+        )
+        assert "**Title**: the login page failing to load on Safari" in result.message
+        assert "What should the body say" in result.message
+        assert STARTED_LEAD not in result.message
+        create.assert_not_called()
+        draft = _draft(svc, sid)
+        assert draft["title"] == "the login page failing to load on Safari"
+        assert "body" not in draft
+
+    @pytest.mark.asyncio
+    async def test_the_quoted_colon_form_is_unchanged(self, svc):
+        """The slot-fill reads a quoted span after a colon as the title, so the gate
+        has a subject and the new step does not run: the title is the quoted words, and
+        the body is still asked for (the remainder is NOT copied into the body)."""
+        sid = "s-2500-quoted"
+        result, create, _intent = await _ask(svc, sid, 'draft an issue: "Login page blank"')
+        assert "**Title**: Login page blank" in result.message
+        assert "What should the body say" in result.message
+        assert STARTED_LEAD not in result.message
+        create.assert_not_called()
+        draft = _draft(svc, sid)
+        assert draft["title"] == "Login page blank" and "body" not in draft
+
+    # -- the chosen behaviour on a colon that is not the topic's ----------------
+
+    @pytest.mark.asyncio
+    async def test_a_colon_in_a_note_starts_a_draft_from_the_remainder(self, svc):
+        """Arch: accepted, and pinned so the behaviour is chosen, not found. The draft
+        is shown and correctable, and nothing is filed."""
+        sid = "s-2500-note"
+        result, create, _intent = await _ask(svc, sid, "draft an issue, note: do not file yet")
+        assert result.message.startswith(STARTED_LEAD)
+        assert "**Title**: do not file yet\n\n" in result.message
+        create.assert_not_called()
+        assert _draft(svc, sid)["title"] == "do not file yet"
+
+    @pytest.mark.asyncio
+    async def test_a_colon_in_a_url_starts_a_draft_from_what_follows_it(self, svc):
+        """Arch (mail 01M8W3CCHE): a colon that is not a topic separator, pinned as
+        chosen with the note case. The draft is shown and correctable; nothing is
+        filed. The slot-fill reads no title from this ask, so the step runs."""
+        sid = "s-2500-url"
+        result, create, _intent = await _ask(
+            svc, sid, "draft an issue for http://example.com/login"
+        )
+        assert result.message.startswith(STARTED_LEAD)
+        assert "**Title**: //example.com/login\n\n" in result.message
+        create.assert_not_called()
+        assert _draft(svc, sid)["title"] == "//example.com/login"
+
+    # -- bound 1 and bound 3, by source ----------------------------------------
+
+    def test_one_caller_and_only_in_the_subjectless_branch(self):
+        """No other path calls the step. Counted over every Python file in
+        ``services``: the definition and one call each."""
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[4] / "services"
+        text = {p: p.read_text(encoding="utf-8") for p in root.rglob("*.py")}
+        for name in ("first_answer_in_ask(", "start_draft_from_first_answer("):
+            hits = {p.name: t.count(name) for p, t in text.items() if name in t}
+            assert hits == {"drafted_issue.py": 1, "intent_service.py": 1}, (name, hits)
+
+        gate = next(
+            t for p, t in text.items() if p.name == "intent_service.py" and "intent" in p.parts[-2:]
+        )
+        guard = gate[gate.index("_first_answer = (") : gate.index("if _first_answer:")]
+        assert "if (_gate_subject or _gate_body)" in guard
+        assert "else _di.first_answer_in_ask(_gate_message)" in guard
+
+    def test_the_output_goes_only_to_the_carriers_own_bind(self):
+        import inspect
+
+        from services.intent_service import drafted_issue as di
+
+        src = inspect.getsource(di.start_draft_from_first_answer)
+        body = src[src.index('"""', src.index('"""') + 3) + 3 :]
+        assert "build_drafted_issue_offer(intent, subject=None, repository=repository)" in body
+        assert "return _bind_body_prose(" in body
+        for forbidden in ("route(", "classify", "create_issue", "llm", "router"):
+            assert forbidden not in body, forbidden
+        step = inspect.getsource(di.first_answer_in_ask)
+        step_body = step[step.index('"""', step.index('"""') + 3) + 3 :]
+        assert 'partition(":")' in step_body
+        assert "re." not in step_body and "import" not in step_body
