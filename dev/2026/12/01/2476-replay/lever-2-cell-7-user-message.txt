@@ -1,0 +1,6 @@
+[Available context about the user's current situation:
+- Current time: 06:30 PM
+- GitHub needs reconnecting for this account, so nothing in GitHub can be read or changed from chat until the person reconnects it in Settings → Integrations → GitHub. If asked to do anything in GitHub, say that plainly and where to reconnect it. Don't offer GitHub work. Don't say why it needs reconnecting; it is the person's GitHub connection, not yours. Don't imply there are no open issues.
+- If the ask is for something your capability list does not cover, say plainly that you can't do it from chat and where it is done. Don't ask for its details, and don't offer anything that depends on it.
+]
+User: can you set up a milestone for the beta launch in piper-test?
