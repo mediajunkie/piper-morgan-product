@@ -22281,7 +22281,12 @@ Add any additional information here.
             # Issue 2489 row (b) (Arch 01M8SZ0T18): for a verified, working connection,
             # the repository this account uses, so the floor names no other.
             if context.get("github_connected") and not context.get("github_needs_reconnecting"):
-                context.update(await _assembler.gather_github_default_repository(user_id))
+                # Issue 2489 row (d): the app installed nowhere governs. The default
+                # repository is then not read at all, so no line can name a repository
+                # Piper cannot reach (Arch 01M8VKDY85, bar 3).
+                context.update(await _assembler.gather_github_install_state(user_id))
+                if "github_app_not_installed" not in context:
+                    context.update(await _assembler.gather_github_default_repository(user_id))
             elif context.get("github_connected") and context.get("github_needs_reconnecting"):
                 # Issue 2489 row (c): a verified rejected grant gets 2072's line plus one
                 # sentence on this turn (the floor's render reads this key).
