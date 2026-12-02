@@ -249,7 +249,12 @@ jobs:
         if: steps.gate.outputs.present == 'true' && steps.health.outputs.verdict != 'red'
 
       - name: Deploy main to piper-morgan-staging
+        id: deploy_staging
         if: steps.gate.outputs.present == 'true' && steps.health.outputs.verdict != 'red'
+        # Issue 2471: a time limit on the deploy STEP, above everything flyctl itself waits
+        # for (the remote build, then --wait-timeout 600), so it fires only on a real hang.
+        # Longest measured step 161 s (ten runs, 2026-11-27).
+        timeout-minutes: 20
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_STAGING }}
         run: |
@@ -260,6 +265,14 @@ jobs:
             --remote-only \
             --build-arg PIPER_GIT_SHA="${GITHUB_SHA}" \
             --wait-timeout 600
+
+      - name: After a failed or timed-out staging deploy, the state is UNKNOWN
+        # Issue 2471 (Arch, 2026-11-27; xian's yes, 2026-12-02). A deploy step that fails or
+        # is cut off by its time limit rolls nothing back, and what it left on Fly is not
+        # known from here. This says so where a person reading the run will see it.
+        if: ${{ failure() && steps.deploy_staging.outcome != 'success' && steps.deploy_staging.outcome != 'skipped' }}
+        run: |
+          echo "::error title=Staging deploy: state unknown::The staging deploy step failed or reached its time limit. The state of piper-morgan-staging is UNKNOWN. Read the served sha at the staging app's /health and this run's own state before anything else. Do not re-run this job. Fly's releases are read by xian's hands only."
 
       - name: Verify staging reports the sha we just deployed
         if: steps.gate.outputs.present == 'true' && steps.health.outputs.verdict != 'red'
@@ -624,6 +637,13 @@ jobs:
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
 
       - name: Promote that exact image to alpha
+        id: promote
+        # Issue 2471: a time limit on the deploy STEP, above flyctl's own --wait-timeout 600.
+        # Longest measured step 72 s (seven runs, 2026-11-27). The step also carries the
+        # release command: every migration of ours runs in its own transaction, so an
+        # upgrade cut off partway leaves whole migrations applied and the interrupted one
+        # rolled back. A migration that runs long is what is wrong, and this is the signal.
+        timeout-minutes: 15
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_ALPHA }}
         run: |
@@ -635,6 +655,14 @@ jobs:
             --app piper-morgan \
             --image "${{ steps.copy.outputs.ref }}" \
             --wait-timeout 600
+
+      - name: After a failed or timed-out promotion, the state is UNKNOWN
+        # Issue 2471 (Arch, 2026-11-27; xian's yes, 2026-12-02). A deploy step that fails or
+        # is cut off by its time limit rolls nothing back, and what it left on Fly is not
+        # known from here. This says so where a person reading the run will see it.
+        if: ${{ failure() && steps.promote.outcome != 'success' && steps.promote.outcome != 'skipped' }}
+        run: |
+          echo "::error title=Promotion: state unknown::The promotion step failed or reached its time limit. The state of piper-morgan (beta) is UNKNOWN. Read the served sha at https://beta.pipermorgan.ai/health and this run's own state before anything else. Do not re-run this job. Fly's releases are read by xian's hands only."
 
       - name: Verify alpha is serving the sha we promoted
         env:
@@ -714,20 +742,30 @@ jobs:
         if: steps.mcp_gate.outputs.present == 'true'
 
       - name: Deploy main to piper-morgan-mcp
+        id: deploy_mcp
         if: steps.mcp_gate.outputs.present == 'true'
+        # Issue 2471: a time limit on the deploy STEP, above the remote build and flyctl's
+        # own --wait-timeout 600. One measured run: 121 s (2026-11-26). On 2026-11-27 this
+        # step hung for over 30 minutes and had to be cancelled by hand.
+        timeout-minutes: 20
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_MCP }}
         run: |
           # flyctl's output goes nowhere on purpose (bound 3). The verdict is its exit code here
           # and the served sha in the next step.
+          # Issue 2471: our own timestamped markers around the call, so a hang shows when it
+          # started. flyctl's output stays unread.
+          echo "flyctl deploy started: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           if flyctl deploy \
                --config fly.mcp.toml \
                --app piper-morgan-mcp \
                --remote-only \
                --build-arg PIPER_GIT_SHA="${GITHUB_SHA}" \
                --wait-timeout 600 >/dev/null 2>&1; then
+            echo "flyctl deploy returned: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "deployed: sha ${GITHUB_SHA}"
           else
+            echo "flyctl deploy returned: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "::error title=MCP deploy failed::flyctl deploy did not succeed for ${GITHUB_SHA}. Its output is not printed here by design; read the app's releases with the Fly account."
             exit 1
           fi
@@ -738,6 +776,14 @@ jobs:
             ''|*[!0-9]*) echo "release: not read" ;;
             *) echo "release: v${release}" ;;
           esac
+
+      - name: After a failed or timed-out MCP deploy, the state is UNKNOWN
+        # Issue 2471 (Arch, 2026-11-27; xian's yes, 2026-12-02). A deploy step that fails or
+        # is cut off by its time limit rolls nothing back, and what it left on Fly is not
+        # known from here. This says so where a person reading the run will see it.
+        if: ${{ failure() && steps.deploy_mcp.outcome != 'success' && steps.deploy_mcp.outcome != 'skipped' }}
+        run: |
+          echo "::error title=MCP deploy: state unknown::The MCP deploy step failed or reached its time limit. The state of piper-morgan-mcp is UNKNOWN. Read the served sha at the MCP app's /health and this run's own state before anything else. Do not re-run this job. Fly's releases are read by xian's hands only."
 
       - name: Verify the MCP app reports the sha we just deployed
         if: steps.mcp_gate.outputs.present == 'true'

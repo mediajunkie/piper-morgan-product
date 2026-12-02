@@ -99,7 +99,19 @@ def test_an_unset_token_skips_with_a_notice_and_does_not_fail():
     assert "present=false" in gate["run"] and "::notice title=MCP deploy skipped::" in gate["run"]
     assert "exit 1" not in gate["run"]
     later = MCP["steps"][MCP["steps"].index(gate) + 1 :]
-    assert later and all(s.get("if") == "steps.mcp_gate.outputs.present == 'true'" for s in later)
+    gated = "steps.mcp_gate.outputs.present == 'true'"
+    # Issue 2471 added one step with a different condition: the state-unknown note. It
+    # runs only when the deploy step itself ran and did not succeed, and the deploy step
+    # is gated, so with no token it cannot run either.
+    note_condition = (
+        "${{ failure() && steps.deploy_mcp.outcome != 'success' && "
+        "steps.deploy_mcp.outcome != 'skipped' }}"
+    )
+    assert later
+    notes = [s for s in later if s.get("if") != gated]
+    assert [" ".join(str(s.get("if")).split()) for s in notes] == [note_condition]
+    deploy = next(s for s in later if s.get("id") == "deploy_mcp")
+    assert deploy.get("if") == gated
 
 
 def test_it_checks_the_running_app_reports_the_sha():
