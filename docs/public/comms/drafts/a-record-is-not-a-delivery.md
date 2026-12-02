@@ -21,7 +21,7 @@ Writing a decision down is not telling the people who have to act on it. The rec
 ## The episode, in order (facts verified)
 
 **1. Nov 6 to 9: your sprint ruling and its objection window.**
-- You ruled two-week Production sprints from Fri 11-13, with the Ship staying weekly, and opened an objection window. [dl 3244]
+- You ruled two-week Production sprints from Fri 11-13, with the Ship staying weekly, and opened an objection window. [ruling dl 3133, Nov 6 10:33; window closed with 0 objections dl 3244, Nov 9 12:11]
 - Nov 9 morning you approved the first sprint plan, adding that "some of the bullet points are inhumanely run-on". [dl 3238 (an agent recording your words)]
 
 **2. Nov 9 noon: the window closes, and the tally goes in the record.**
