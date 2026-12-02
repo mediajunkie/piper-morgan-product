@@ -301,3 +301,7 @@ Update 2026-12-01 21:43: web-2487-piper-test-2-write has xian's yes (Exec 01M8TM
 ### OWED[key: web-2495-orphan-watch]
 **Filed**: 2026-12-02
 Watch in normal sittings for a floor reply with "I haven't changed anything." alone or followed by "If so, ..."; quote whole with session on issue 2495 via PPM. No dedicated sitting (PPM 01M8VN7AZ9).
+
+### OWED[key: web-2492-served-reads]
+**Filed**: 2026-12-02
+After 2492 reaches beta: seat-github-1, fresh chat, quote whole with keys: rename #1 to Fix login again in the piper-test repo (restore title after); then the original sentence ending "in my test repo" (expect the "couldn't find one called 'test'" reply). Title before and after quoted (PPM 01M8VRPH9P).
