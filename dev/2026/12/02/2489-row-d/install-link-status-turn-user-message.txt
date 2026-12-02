@@ -1,0 +1,14 @@
+[Available context about the user's current situation:
+- Current time: 07:01 AM PST
+- Today's date: Wednesday, December 02, 2026
+- Project "Empty": tracked
+- Project "Harbor": tracked
+- Project "Launch": tracked
+- Active project count: 3
+- PENDING TODOS: none — the user's todo list was checked this turn and has zero pending items. If asked, state it as a plain account-level fact: their todo list has no pending items right now.
+- GitHub is connected, but the Piper GitHub app isn't installed on any of this account's repositories, so nothing in GitHub can be read or changed from chat until it is installed in Settings → Integrations → GitHub. If asked about GitHub, say that plainly and where to install it. Don't offer GitHub work.
+- If the ask is for something your capability list does not cover, say plainly that you can't do it from chat and where it is done. Don't ask for its details, and don't offer anything that depends on it.
+]
+User: what's going on in my github?
+
+[Context: The user's message relates to 'STATUS'. Engage with their actual question. If your response naturally connects to something you can do (create issues, manage todos, check project status, draft plans), offer it as part of your response.]

@@ -1,0 +1,6 @@
+[Available context about the user's current situation:
+- Current time: 07:05 AM
+- GitHub is connected, but the Piper GitHub app isn't installed on any of this account's repositories, so nothing in GitHub can be read or changed from chat. Where to install it can't be shown right now; that is a problem on our side, and the person should tell us. If asked about GitHub, say that plainly. Don't offer GitHub work.
+- If the ask is for something your capability list does not cover, say plainly that you can't do it from chat and where it is done. Don't ask for its details, and don't offer anything that depends on it.
+]
+User: can you set up a milestone for the beta launch in piper-test?

@@ -1,0 +1,28 @@
+[Available context about the user's current situation:
+- Current time: 07:08 AM PST
+- Today's date: Wednesday, December 02, 2026
+- FIRST EXCHANGE, CONNECTOR DEMONSTRATION: this is the user's first message of this conversation and their GitHub repo pipermorgan/piper-test is connected. Open your reply by briefly showing what you're already keeping track of there — the point is reassurance (you hold the threads so they don't have to), not capability display — unprompted, before anything else, naming the repo inside the same sentence as the claim (it is the one repo you looked at). 12 open items; the most recently active:
+    • #12 (issue) "Checkout button unresponsive on Safari" — updated today
+    • #9 (issue) "Add CSV export to the reports page" — updated yesterday
+    • #4 (issue) "Onboarding copy pass" — updated 3 days ago
+  - Name ONLY the items listed above — no other issue, PR, repo, count, or date. Do NOT ask which repo to look at or request scope/objectives before showing these; the repo is already bound. Present the items as a markdown bullet list, one item per line — never inline in a sentence. Close with one short, concrete offer to dig into one of them.
+- Project "Empty": tracked
+- Project "Harbor": tracked
+- Project "Launch": tracked
+- Active project count: 3
+- PENDING TODOS: none — the user's todo list was checked this turn and has zero pending items. If asked, state it as a plain account-level fact: their todo list has no pending items right now.
+- Active milestones (2 open):
+    • "Beta launch" — due 2026-12-15T08:00:00Z; 2 open / 5 closed
+    • "Reporting" — due no due date; 1 open / 0 closed
+- GitHub: connected
+- Open issues in pipermorgan/piper-test (12 open; top 5 shown), priority-labelled first, then newest. Marked "high priority" only where the issue carries a priority label.
+    • #12 [high priority]: Checkout button unresponsive on Safari
+    • #9: Add CSV export to the reports page
+    • #4: Onboarding copy pass
+    • #20: Password reset email is slow
+    • #21: Dark mode contrast on tables
+- If the ask is for something your capability list does not cover, say plainly that you can't do it from chat and where it is done. Don't ask for its details, and don't offer anything that depends on it.
+]
+User: what's going on in my github?
+
+[Context: The user's message relates to 'STATUS'. Engage with their actual question. If your response naturally connects to something you can do (create issues, manage todos, check project status, draft plans), offer it as part of your response.]
