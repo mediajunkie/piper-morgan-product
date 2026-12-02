@@ -289,3 +289,5 @@ Supersedes the zero-install row's trigger. Trigger: Exec's ping that xian starts
 ### OWED[key: web-row-c-served-read]
 **Filed**: 2026-12-01
 Trigger: Lead's mail that the promotion carrying 2489 row (c) is on beta (Exec 01M8TBWYQP: this read comes before xian's reconnect sitting). One fresh chat, seat-github-1 while it needs reconnecting: the milestone ask, whole reply with keys. Do not open the Integrations card first. Send to Lead, CXO, Arch, PPM, Exec.
+
+**Closed 2026-12-01**: web-row-c-served-read, mail 01M8TDMPD2.
