@@ -1,8 +1,13 @@
 # Docs Carry-Forward
 
-**Updated**: 2026-12-01 22:12. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
+**Updated**: 2026-12-02 04:50. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-01 22:12 STOP)
+## NOW (12-02 04:50 START)
+- **12-02 START done:** 12-01 omnibus verified and pushed (614 non-merge, 990 total), 11 CSV rows appended, Step 10.6 passed. Step 1d 11 of 11, CI 12 of 12 green, mail 0 unacked.
+- **Owed 12-03 04:12 START:** the 12-02 omnibus (Sonnet subagent, 11-21 shape, verify), CSV rows with Step 10.6, Step 1d. "Ready or Not" (Thu 12-03, Medium only) publishes only on xian's prose then Comms PUBLISH-READY. Briefing 11,997 of 12,000 bytes, trim don't add.
+- **Blockers and held list** as in the 12-01 block below.
+
+## (earlier) NOW (12-01 22:12 STOP)
 - **12-01 done:** 11-30 omnibus and 11 CSV rows landed (Step 10.6 passed), Step 1d 11 of 11, CI 12 of 12 green all day, mail 0 unacked. Mailed Exec cc Comms (01M8T1HN7T) that Ship 071 was due and unpublished.
 - **Ship 071 "Signed In" is `distributed`** (published 12-01 23:34, website 8b24761; xian gave the LinkedIn URL 23:38, draft archived, done-note sent to Exec cc Comms). Nothing owed on it. "Ready or Not" (Thu 12-03, Medium only) waits on xian's prose then Comms PUBLISH-READY.
 - **Owed 12-02 04:12 START:** the 12-01 omnibus (Sonnet subagent, 11-21 shape, verify), CSV rows with Step 10.6, Step 1d. Briefing at 11,997 of 12,000 bytes, trim don't add.
