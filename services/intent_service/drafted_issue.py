@@ -717,10 +717,10 @@ TITLE_QUESTION_WITH_TITLE = (
     'Do you want the draft\'s title changed to "{title}"? Nothing is filed yet.'
 )
 # Case 2: no title came back (Ba3 itself: the router answers CLARIFY).
-TITLE_QUESTION_NO_TITLE = (
-    "I couldn't tell what you wanted changed. What should the draft's title be? "
-    "Nothing is filed yet, and the draft keeps its current title until you say."
-)
+# Issue 2496 (CXO's exact words, mail 01M8VRPYWK): the question alone, with no claim that
+# the person was unclear. "Nothing is filed yet." is true of this state (the draft is
+# held and re-armed with its old title; case 1 says the same).
+TITLE_QUESTION_NO_TITLE = "What should the draft's title be? Nothing is filed yet."
 # After a yes (case 1) or a title given (either case): the capture line.
 TITLE_CHANGED_LINE = (
     'The draft\'s title is now "{title}". Nothing is filed yet. '
@@ -742,12 +742,22 @@ _TITLE_BIND = "bind"
 _TITLE_ASK = "ask"
 
 
+def _held_draft_summary(pending_action: Dict[str, Any]) -> Optional[str]:
+    """The held draft's own one-line summary, as ``_draft_summary`` built it and the
+    record keeps it (``file the drafted issue "<title>" in owner/repo``). The one piece
+    of state the title consult shows the router (issue 2496). None when the record
+    carries none: the consult is then stateless."""
+    summary = (pending_action or {}).get("summary")
+    return summary.strip() if isinstance(summary, str) and summary.strip() else None
+
+
 async def _consult_title_change(
     message: str,
     *,
     session_id: str,
     user_id: Optional[str],
     intent_service: Any,
+    pending_offer_summary: Optional[str] = None,
 ) -> Optional[Tuple[str, Optional[str]]]:
     """#2098 (Arch's shape, 2026-10-19; tri-state since Arch's remedy ruling,
     2026-11-02): the drafted-issue carrier consults the router on a held turn
@@ -777,6 +787,10 @@ async def _consult_title_change(
         session_id=session_id,
         intent_service=intent_service,
         answering_operations=_TITLE_CONSULT_OPERATIONS,
+        # Issue 2496 (Arch 2026-12-02): the router is shown what is pending, in the
+        # draft's own code-held summary line. Only the operation and the ``title``
+        # arg are read back; nothing else the router writes is used.
+        pending_offer_summary=pending_offer_summary,
     )
     if consult.outcome is ArmedReplyOutcome.BIND and consult.operation in _TITLE_CONSULT_OPERATIONS:
         title = consult.args.get("title")
@@ -1203,6 +1217,7 @@ async def handle_drafted_issue_turn(
                 session_id=session_id,
                 user_id=user_id,
                 intent_service=intent_service,
+                pending_offer_summary=_held_draft_summary(pending_action),
             )
             if title_change is not None and title_change[0] == _TITLE_BIND and title_change[1]:
                 return _retitle_draft(

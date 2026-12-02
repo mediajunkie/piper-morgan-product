@@ -345,10 +345,12 @@ class TestCxoStrings:
             mod.TITLE_QUESTION_WITH_TITLE
             == 'Do you want the draft\'s title changed to "{title}"? Nothing is filed yet.'
         )
+        # Issue 2496 (CXO's exact words, mail 01M8VRPYWK): the question alone.
         assert mod.TITLE_QUESTION_NO_TITLE == (
-            "I couldn't tell what you wanted changed. What should the draft's title be? "
-            "Nothing is filed yet, and the draft keeps its current title until you say."
+            "What should the draft's title be? Nothing is filed yet."
         )
+        for claim in ("couldn't tell", "didn't understand", "not sure", "unclear"):
+            assert claim not in mod.TITLE_QUESTION_NO_TITLE, claim
         assert mod.TITLE_CHANGED_LINE == (
             'The draft\'s title is now "{title}". Nothing is filed yet. '
             'Say "file it as is" when it\'s ready, or tell me a different title.'
@@ -599,3 +601,192 @@ class TestServedTurnNeverReachesTheClassifier:
         classify.assert_not_awaited()
         stored = svc.workflow_offer_service.peek_pending_offer(sid, user_id=_USER)
         assert stored["pending_action"]["draft"]["title"] == OLD_TITLE
+
+
+# ── Issue 2496: the title consult shows the router what is pending (Arch 2026-12-02) ──
+# Served and measured: on a held draft, "Actually, change the title to 'X'" came back
+# CLARIFY 10 of 10 from a router that was shown no state, so the carrier asked for the
+# title the person had just given. Shown the draft's own summary line, the router read
+# update_issue with the title 10 of 10
+# (dev/2026/12/02/2496-armed-summary/router-read-carrier-summary.md).
+
+ROUTE = "services.intent_service.inversion_router.route"
+
+
+class TestTheTitleConsultPassesTheDraftsOwnSummary:
+    @pytest.mark.asyncio
+    async def test_the_summary_given_is_exactly_the_records(self, svc):
+        offer, _result, stub = await _turn(
+            svc, TITLE_TURN, _decision(ArmedReplyOutcome.BIND, "update_issue", title=NEW_TITLE)
+        )
+        assert stub.await_count == 1
+        assert stub.await_args.kwargs["pending_offer_summary"] == f"Issue in octo/repo: {OLD_TITLE}"
+
+    @pytest.mark.asyncio
+    async def test_a_record_with_no_summary_keeps_the_consult_stateless(self, svc):
+        offer = _offer()
+        offer["pending_action"].pop("summary")
+        stub = AsyncMock(return_value=_decision(ArmedReplyOutcome.CONFIRM))
+        with patch(CONSULT, new=stub):
+            await handle_drafted_issue_turn(
+                offer, TITLE_TURN, session_id="s-2496-none", user_id=_USER, intent_service=svc
+            )
+        assert stub.await_args.kwargs["pending_offer_summary"] is None
+
+    @pytest.mark.asyncio
+    async def test_only_the_title_is_taken_from_what_the_router_writes(self, svc):
+        """With the summary the router also writes things like ``issue_id: drafted``.
+        The carrier reads the operation and the title, and applies the title to its own
+        draft; the draft's repository and everything else stay the record's."""
+        offer, result, _ = await _turn(
+            svc,
+            TITLE_TURN,
+            _decision(
+                ArmedReplyOutcome.BIND,
+                "update_issue",
+                title=NEW_TITLE,
+                issue_id="drafted",
+                issue_number="pending",
+                repo="someone-else/other-repo",
+            ),
+        )
+        assert result["intent_data"]["drafted_issue_retitled"] is True
+        draft = offer["pending_action"]["draft"]
+        assert draft["title"] == NEW_TITLE and draft["repository"] == "octo/repo"
+        assert "someone-else" not in result["message"]
+
+    def test_the_answer_to_the_title_question_is_still_consulted_stateless(self):
+        """Scope (Arch): the summary rides the measured consult only. The second
+        consult in this carrier, on the reply to the title question, was not measured
+        and is unchanged."""
+        import inspect
+
+        source = inspect.getsource(mod)
+        assert (
+            source.count("pending_offer_summary=") == 2
+        )  # the helper's param pass, and its one caller
+        assert source.count("_held_draft_summary(pending_action)") == 1
+
+
+class TestTheConsultItself:
+    """``classify_armed_reply``: stateless unless the carrier passes its summary."""
+
+    @staticmethod
+    def _routing_decision():
+        from services.intent_service.inversion_router import RoutingDecision
+
+        return RoutingDecision(outcome="clarify", confidence=0.4)
+
+    @pytest.mark.asyncio
+    async def test_no_summary_means_route_gets_no_snapshot(self, svc):
+        from services.intent_service.armed_turn_consult import classify_armed_reply
+
+        route = AsyncMock(return_value=self._routing_decision())
+        with patch(ROUTE, new=route):
+            await classify_armed_reply(TITLE_TURN, _USER, session_id="s", intent_service=svc)
+            await classify_armed_reply(
+                TITLE_TURN, _USER, session_id="s", intent_service=svc, pending_offer_summary="  "
+            )
+        assert [call.args[1] for call in route.await_args_list] == [None, None]
+
+    @pytest.mark.asyncio
+    async def test_a_summary_reaches_route_as_one_snapshot_field_and_nothing_else(self, svc):
+        from services.intent_service.armed_turn_consult import classify_armed_reply
+        from services.intent_service.inversion_router import SessionSnapshot
+
+        route = AsyncMock(return_value=self._routing_decision())
+        summary = f'file the drafted issue "{OLD_TITLE}" in octo/repo'
+        with patch(ROUTE, new=route):
+            await classify_armed_reply(
+                TITLE_TURN, _USER, session_id="s", intent_service=svc, pending_offer_summary=summary
+            )
+        assert route.await_args.args[0] == TITLE_TURN
+        assert route.await_args.args[1] == SessionSnapshot(pending_offer_summary=summary)
+
+    def test_no_other_carrier_passes_a_summary(self):
+        """Every other armed consult keeps its call shape (Arch's bar 4). Extending the
+        summary to another carrier needs its own measured read."""
+        import subprocess
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[4]
+        hits = subprocess.run(
+            ["git", "grep", "-l", "pending_offer_summary", "--", "services"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+        ).stdout.split()
+        assert sorted(hits) == [
+            "services/intent_service/armed_turn_consult.py",
+            "services/intent_service/drafted_issue.py",
+            "services/intent_service/inversion_router.py",
+            "services/intent_service/inversion_shadow.py",
+        ]
+
+
+class TestOnlyUpdateIssueWithATitleRetitles:
+    """Arch's pin (mail 01M8VS9N0Y). Through the REAL consult, with only the router's
+    answer stubbed: the carrier retitles on ``update_issue`` with a non-empty ``title``
+    at or above the threshold, and on nothing else. "Please make the title shorter"
+    read ``update_issue`` at 0.72 on one summary and ``update_document`` at 0.65 with
+    ``value: "shorter"`` on another; a model change could lift either above the
+    threshold, and neither may ever put "shorter" in the title."""
+
+    @staticmethod
+    def _routed(operation, confidence, **args):
+        from services.intent_service.inversion_router import RoutingDecision
+
+        return RoutingDecision(
+            outcome="operation", operation=operation, confidence=confidence, args=args
+        )
+
+    async def _held_turn(self, svc, decision, message=TITLE_TURN):
+        offer = _offer()
+        with patch(ROUTE, new=AsyncMock(return_value=decision)):
+            result = await handle_drafted_issue_turn(
+                offer, message, session_id="s-2496-pin", user_id=_USER, intent_service=svc
+            )
+        return offer, result
+
+    @pytest.mark.asyncio
+    async def test_update_issue_with_a_title_at_the_threshold_retitles(self, svc):
+        offer, result = await self._held_turn(
+            svc, self._routed("update_issue", 0.8, title=NEW_TITLE)
+        )
+        assert offer["pending_action"]["draft"]["title"] == NEW_TITLE
+        assert result["intent_data"]["drafted_issue_retitled"] is True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "operation,confidence,args",
+        [
+            ("update_issue", 0.79, {"title": NEW_TITLE}),
+            ("update_issue", 0.72, {"issue": OLD_TITLE, "field": "title", "action": "shorten"}),
+            ("update_issue", 0.99, {"issue": OLD_TITLE, "field": "title", "action": "shorten"}),
+            ("update_issue", 0.99, {"title": "   "}),
+            ("update_document", 0.65, {"field": "title", "value": "shorter"}),
+            ("update_document", 0.99, {"field": "title", "value": "shorter"}),
+            ("update_document", 0.99, {"title": "shorter"}),
+            ("create_issue", 0.99, {"title": NEW_TITLE}),
+        ],
+        ids=[
+            "update_issue-below-threshold",
+            "update_issue-no-title-0.72",
+            "update_issue-no-title-0.99",
+            "update_issue-blank-title",
+            "update_document-0.65",
+            "update_document-0.99",
+            "update_document-with-a-title-arg",
+            "another-write-op-with-a-title-arg",
+        ],
+    )
+    async def test_nothing_else_retitles(self, svc, operation, confidence, args):
+        offer, result = await self._held_turn(
+            svc,
+            self._routed(operation, confidence, **args),
+            message="Please make the title shorter",
+        )
+        assert offer["pending_action"]["draft"]["title"] == OLD_TITLE
+        assert "shorter" not in offer["pending_action"]["draft"]["title"]
+        retitled = bool(result and result.get("intent_data", {}).get("drafted_issue_retitled"))
+        assert retitled is False

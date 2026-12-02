@@ -75,13 +75,27 @@ their own open question, so ``classify_armed_reply`` takes an optional
   set is resolved by the CALLER's own code against the rows it actually
   showed the user (D2), never trusted verbatim from the router's args.
 
-STATELESS BY DESIGN (ADR-078 D4): the router call carries the message and
+STATELESS BY DEFAULT (ADR-078 D4): the router call carries the message and
 the registry-derived grammar ONLY — ``route(text, None, ...)``, exactly
 ``inversion_live.read_op_claims_turn``'s own call shape, never
-``consult_inversion_live``'s session-snapshot-threaded one. An armed turn is
-a #1190/#846 pending-offer turn by construction (a carrier only runs this
-turn because an offer WAS popped), so a session-aware consult would just
-re-discover the thing that is already armed.
+``consult_inversion_live``'s session-snapshot-threaded one. No conversation
+history ever reaches it.
+
+ONE OPT-IN, PER CARRIER (issue 2496, Arch 2026-12-02, mail 01M8VRNWZY): a
+carrier may pass ``pending_offer_summary``, the ONE code-held line that says
+what it is holding, and it reaches the router through the router's own
+``SessionSnapshot.pending_offer_summary`` field (``- pending offer: …``). The
+earlier premise here, that "a session-aware consult would just re-discover the
+thing that is already armed", was false for a turn whose object is the armed
+thing itself: on a held issue draft, "Actually, change the title to 'X'" has no
+object the router can see, and it answered CLARIFY 10 of 10; shown the summary
+it read ``update_issue`` with the title 10 of 10
+(``dev/2026/12/02/2496-armed-summary/router-read-carrier-summary.md``). This is bounded,
+legible state, not history (D4's purpose). It is rendered as data, with no
+instruction around it. Permission does not move: the carrier still decides
+what to do with the router's operation and args against its own record. Only
+the drafted-issue title consult passes it. Extending it to another carrier
+needs its own measured read; at three carriers it is an ADR-078 amendment.
 
 NO LIVE-CATEGORIES GATE, DELIBERATELY. ``consult_inversion_live`` and
 ``read_op_claims_turn`` both stand down for free (zero work, zero LLM calls)
@@ -167,6 +181,7 @@ async def classify_armed_reply(
     intent_service: Any,
     answering_operations: FrozenSet[str] = frozenset(),
     confirm_bare_reads: bool = False,
+    pending_offer_summary: Optional[str] = None,
 ) -> ArmedReplyDecision:
     """The stateless armed-turn router consult. See the module docstring for
     the three outcomes and why no live-categories gate applies here.
@@ -209,7 +224,11 @@ async def classify_armed_reply(
     checking ``decision.operation is None`` and falls back to its own logic.
     """
     from services.intent_service.inversion_live import live_min_confidence
-    from services.intent_service.inversion_router import derive_routing_grammar, route
+    from services.intent_service.inversion_router import (
+        SessionSnapshot,
+        derive_routing_grammar,
+        route,
+    )
 
     clean = (text or "").strip()
     if not clean:
@@ -219,9 +238,13 @@ async def classify_armed_reply(
     llm_service = getattr(getattr(intent_service, "intent_classifier", None), "_llm", None)
 
     try:
+        # Stateless unless the carrier opted in with its own code-held summary (issue
+        # 2496; see "ONE OPT-IN" in the module docstring). Never history.
+        summary = (pending_offer_summary or "").strip()
+        snapshot = SessionSnapshot(pending_offer_summary=summary) if summary else None
         decision = await route(
             clean,
-            None,  # stateless — ADR-078 D4: message + catalog only, no SessionSnapshot
+            snapshot,
             llm_service=llm_service,
             grammar=grammar,
             user_id=user_id,
