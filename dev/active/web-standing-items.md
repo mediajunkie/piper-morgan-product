@@ -275,3 +275,7 @@ Trigger: xian's yes (via Exec) to one marked-number title write on an existing p
 ### OWED[key: web-2493-select-read]
 **Filed**: 2026-12-01
 Trigger: Lead's mail that 2493 (default-repository select) is on beta. Read seat-github-1 /settings/integrations/github, quote the select (value, options, hint) whole, change nothing. Same sitting as the rename re-run if both are on beta.
+
+### OWED[key: web-revoke-rejected-1]
+**Filed**: 2026-12-01
+Card read done 2026-12-01 17:14 PT (Needs reconnecting). Still to quote: /health github_app_refresh rejected 1, after a pass that tries the revoked token. Check each wake and fire. Do not reconnect.
