@@ -1204,7 +1204,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
   - 2493's select read.
 - **2342:** the revoke row is ticked as verified another way (the card is served; `rejected 1` is unreachable because the live check marked the binding STALE). The last row is the zero-install read: option (a), take piper-test off team seat-test for one read and put it back at Write, never uninstall. xian first checks the App's selected-repo list (piper-test-2 must not be on it). The connector half is left out (PZ), on its unit test.
 - **2282:** the consent-page words (xian), and the old callbacks after a week with no use (Lead reads the logs). Then the invite-lift memo to Exec, then the cohort note.
-- **2487:** xian's word on a refused write on piper-test-2 (HOST conditions), or close on the fallback (unit pins plus the next natural refusal).
+- **2487:** xian said yes (12-01 evening, Exec 01M8TMAQD2), and the standing word now covers both test repos. Web runs the piper-test-2 title try in the reconnect sitting, after the put-back; it needs seat-github-1 connected. It closes on that read and CXO's judgement.
 - **Residuals recorded:** 2476's connected dependent offer is 3 of 10, with 1c-desc held (trigger: a person acting on the offer). 2489 has "track blockers against it" once, and one post-reconnect offer once.
 - **Lead's queue:** 2492, 2496, 2495 (landed; beta in the morning).
 - **Other:** the 2488 menu-path glance (Web); 2491's two document lines wait on xian's document discussion (not yet held); 2494 needs an arm-A screen (Fast Follow).
