@@ -15355,49 +15355,45 @@ class IntentService:
                 # resolves against the user's actual repos; a NAMED repo that
                 # doesn't resolve ASKS — it is never silently second-guessed
                 # by the default (the wrong-repo write is the worse failure).
-                from services.intent_service.repo_clarification import (
-                    extract_natural_repo_name,
-                    resolve_repo_name,
-                )
+                # Issue 2492: the one reader the confirm question shares
+                # (``write_confirm_words.update_issue_write_ask``).
+                from services.intent_service.repo_clarification import named_repository_in
 
-                _named = extract_natural_repo_name(
-                    intent.original_message or intent.context.get("original_message") or ""
+                _named, _res = await named_repository_in(
+                    intent.original_message or intent.context.get("original_message") or "",
+                    _user_id,
                 )
-                if _named:
-                    if "/" in _named:
-                        repository = _named
+                if _named and _res is not None:
+                    if _res.status == "resolved":
+                        repository = _res.full_name
                     else:
-                        _res = await resolve_repo_name(_user_id, _named)
-                        if _res.status == "resolved":
-                            repository = _res.full_name
-                        else:
-                            ask = await self._ask_for_repository(
-                                intent,
-                                issue_number,
-                                session_id,
-                                _user_id,
-                                asked_name=_named,
-                                resolution=_res,
-                            )
-                            if ask is not None:
-                                return ask
-                            return IntentProcessingResult(
-                                success=False,
-                                message=(
-                                    f"Cannot update issue: I couldn't match "
-                                    f"'{_named}' to one of your repositories. "
-                                    "Tell me the repository (owner/name), or "
-                                    "say 'set my default repo to owner/name' "
-                                    "and I'll use that from then on."
-                                ),
-                                intent_data={
-                                    "category": intent.category.value,
-                                    "action": intent.action,
-                                },
-                                workflow_id=workflow_id,
-                                requires_clarification=True,
-                                clarification_type="repository_required",
-                            )
+                        ask = await self._ask_for_repository(
+                            intent,
+                            issue_number,
+                            session_id,
+                            _user_id,
+                            asked_name=_named,
+                            resolution=_res,
+                        )
+                        if ask is not None:
+                            return ask
+                        return IntentProcessingResult(
+                            success=False,
+                            message=(
+                                f"Cannot update issue: I couldn't match "
+                                f"'{_named}' to one of your repositories. "
+                                "Tell me the repository (owner/name), or "
+                                "say 'set my default repo to owner/name' "
+                                "and I'll use that from then on."
+                            ),
+                            intent_data={
+                                "category": intent.category.value,
+                                "action": intent.action,
+                            },
+                            workflow_id=workflow_id,
+                            requires_clarification=True,
+                            clarification_type="repository_required",
+                        )
 
             if not repository:
                 # #1411 (PM live 2026-08-13): consult the user's default repo

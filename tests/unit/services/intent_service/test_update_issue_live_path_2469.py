@@ -418,3 +418,141 @@ async def test_with_no_designated_default_the_handler_asks_which_repository(boun
     )
     assert outcome.result.message != NOT_SURE_STATEMENT
     wrote.assert_not_awaited()
+
+
+# ── Issue 2492: the repository named in ordinary words (Arch 2026-12-01, 01M8SVDN15) ──
+# A residual of the rename seam: with a router-filled title and "in the piper-test
+# repo", the ask named nothing useful and the turn ended on the "not sure" statement.
+# The ask now reads a named repository through the ONE function the handler reads it
+# with. Built from the served turn's shape: no repository in the intent's context,
+# nothing shown, a fresh session.
+
+REPO_NAME = "services.intent_service.repo_clarification.resolve_repo_name"
+RENAME_NAMED = "rename #1 to Fix login again in the piper-test repo"
+RENAME_UNMATCHED = "rename #1 to Fix login again in my test repo"
+TITLE_ARGS = {"issue": "#1", "title": "Fix login again"}
+
+
+def _resolution(status, full_name=None, candidates=()):
+    from services.intent_service.repo_clarification import RepoNameResolution
+
+    return RepoNameResolution(status=status, full_name=full_name, candidates=list(candidates))
+
+
+@pytest.mark.asyncio
+async def test_a_named_repository_that_resolves_is_the_one_the_question_names(boundary):
+    """The person's designated default is another repository. They named this one, so
+    the question names this one, and nothing is written before yes."""
+    service = _service(action="update_issue")
+    wrote = AsyncMock()
+    sid = "s-2492-named"
+    resolve = AsyncMock(return_value=_resolution("resolved", RAIL_REPO))
+    with (
+        patch(REPO_NAME, new=resolve),
+        patch(WRITE_TARGET, new=AsyncMock(return_value="someone/default-repo")),
+    ):
+        outcome = await _on_the_rail(
+            service, _bare_rail_intent(RENAME_NAMED, TITLE_ARGS), RENAME_NAMED, sid, wrote
+        )
+    assert outcome.result.message == RENAME_QUESTION
+    assert "default-repo" not in outcome.result.message
+    assert resolve.await_args.args[1] == "piper-test"
+    wrote.assert_not_awaited()
+    pending = service.workflow_offer_service.peek_pending_offer(sid, user_id=_USER)
+    bound = pending["pending_action"]["intent"].context[WRITE_ASK_BOUND_KEY]
+    assert (bound["issue_number"], bound["repository"], bound["title"]) == (
+        1,
+        RAIL_REPO,
+        "Fix login again",
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "resolution",
+    [
+        ("not_found", None, ()),
+        ("ambiguous", None, ("acme/test", "pipermorgan/test")),
+        ("unavailable", None, ()),
+    ],
+    ids=["not-found", "ambiguous", "unavailable"],
+)
+async def test_a_named_repository_that_does_not_resolve_gets_the_handlers_ask(boundary, resolution):
+    """Not the "not sure" statement, and never the default: a named repository is not
+    second-guessed (the wrong-repository write is the worse failure). The handler's own
+    repository question is about the name the person gave."""
+    status, full_name, candidates = resolution
+    service = _service(action="update_issue")
+    wrote = AsyncMock()
+    with (
+        patch(REPO_NAME, new=AsyncMock(return_value=_resolution(status, full_name, candidates))),
+        patch(WRITE_TARGET, new=AsyncMock(return_value=RAIL_REPO)),
+    ):
+        outcome = await _on_the_rail(
+            service,
+            _bare_rail_intent(RENAME_UNMATCHED, TITLE_ARGS),
+            RENAME_UNMATCHED,
+            f"s-2492-{status}",
+            wrote,
+        )
+    message = outcome.result.message
+    assert message != NOT_SURE_STATEMENT
+    assert message != RENAME_QUESTION, "the default must not stand in for a named repository"
+    assert "repositor" in message.lower()
+    wrote.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_an_owner_and_name_in_the_phrase_is_taken_as_written(boundary):
+    service = _service(action="update_issue")
+    message = "rename #1 to Fix login again in my repo called pipermorgan/piper-test"
+    with patch(WRITE_TARGET, new=AsyncMock(return_value=None)):
+        outcome = await _on_the_rail(
+            service, _bare_rail_intent(message, TITLE_ARGS), message, "s-2492-full", AsyncMock()
+        )
+    assert outcome.result.message == RENAME_QUESTION
+
+
+@pytest.mark.asyncio
+async def test_no_repository_named_keeps_the_default_path(boundary):
+    """Unchanged: nothing named, so the person's designated default is the repository."""
+    service = _service(action="update_issue")
+    resolve = AsyncMock(return_value=_resolution("resolved", "never/used"))
+    with (
+        patch(REPO_NAME, new=resolve),
+        patch(WRITE_TARGET, new=AsyncMock(return_value=RAIL_REPO)),
+    ):
+        outcome = await _on_the_rail(
+            service, _bare_rail_intent(RENAME, TITLE_ARGS), RENAME, "s-2492-none", AsyncMock()
+        )
+    assert outcome.result.message == RENAME_QUESTION
+    resolve.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_the_one_reader():
+    from services.intent_service.repo_clarification import named_repository_in
+
+    assert await named_repository_in("rename #1 to Fix login again", _USER) == (None, None)
+    assert await named_repository_in(None, _USER) == (None, None)
+    resolve = AsyncMock(return_value=_resolution("resolved", RAIL_REPO))
+    with patch(REPO_NAME, new=resolve):
+        named, resolution = await named_repository_in(RENAME_NAMED, _USER)
+    assert named == "piper-test" and resolution.full_name == RAIL_REPO
+    assert resolve.await_args.args == (_USER, "piper-test")
+
+
+def test_the_ask_and_the_handler_read_the_name_through_one_function():
+    """Issue 2492's third row. Each calls ``named_repository_in`` and neither calls the
+    two functions under it directly."""
+    import inspect
+
+    from services.intent.intent_service import IntentService
+    from services.intent_service import write_confirm_words as words
+
+    ask = inspect.getsource(words.update_issue_write_ask)
+    handler = inspect.getsource(IntentService._handle_update_issue)
+    for source in (ask, handler):
+        assert "named_repository_in(" in source
+        assert "extract_natural_repo_name" not in source
+        assert "resolve_repo_name" not in source

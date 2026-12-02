@@ -536,9 +536,25 @@ async def update_issue_write_ask(request: WriteAskRequest) -> WriteAsk:
         # a default the USER chose), so the question names that same repository. With
         # none designated, stand aside: the handler asks which repository, keeps the
         # answer and re-dispatches. The router's own ``repo`` arg is never read.
+        #
+        # Issue 2492 (Arch 2026-12-01, mail 01M8SVDN15): first, a repository the person
+        # named in ordinary words ("in the piper-test repo"), read by the ONE function
+        # the handler reads it with. Resolved: the question names it. Named and not
+        # resolved to exactly one: stand aside, and the handler asks its own repository
+        # question about that name. A named repository is never second-guessed by the
+        # default (the wrong-repository write is the worse failure).
         from services.integrations.github.repo_resolver import get_user_write_target
+        from services.intent_service.repo_clarification import named_repository_in
 
-        repository = _text(await get_user_write_target(request.user_id or request.principal))
+        _named, _resolution = await named_repository_in(
+            _original(intent), request.user_id or request.principal
+        )
+        if _named:
+            if _resolution is None or _resolution.status != "resolved":
+                return WriteAsk(passthrough=True)
+            repository = _text(_resolution.full_name)
+        if not repository:
+            repository = _text(await get_user_write_target(request.user_id or request.principal))
         if not repository:
             return WriteAsk(passthrough=True)
     if not number or not repository or not fields:
