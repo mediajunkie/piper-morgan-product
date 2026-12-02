@@ -321,3 +321,13 @@ Day closed. Beta is still edda6e2ba5 (promotion 12). Open on wake, each with its
 - the document discussion: Tue 12-01.
 
 Closed today with nothing owed: 2257, 2485, the pass-only ratchet (MAX 0), the full-suite backlog at zero (new entries cite an issue).
+
+## 12-01 (STOP 21:27)
+Day closed. Beta is at 8dbd326617. Open on wake, each with its blocker:
+- the connected served rows (2476 and 2489 row b on seat-github-1, 2493's Settings select) and the 2342 zero-install read (option (a): team access off for one read, never uninstall): xian's reconnect sitting, via Exec;
+- 2495 (the orphan follow-on and the stand-in second sentence, 0437bc0f7b): validate the morning promotion that carries it; Web reads it, CXO judges;
+- the 2476 connected dependent offer ("create issues against it", 3 of 10): recorded; 1c-desc held with its named triggers;
+- 2496 (the drafted issue's retitle asks for the title given), 2490 (latent PIPER.md user-context fallback), 2492 (natural-name repo with a router-filled value), 2494 (agent PIPER.md edits need an arm-A screen): PPM's placement, then Lead; read diffs as they come;
+- the document discussion: carried; not convened 12-01.
+
+Rules set 12-01 that bind me: a floor or router measurement is built from a captured process_intent prompt or diffed against one; a served write-path pin includes a served-shape case; a status claim derives from the same read as the action (get_status per account; ADR-082 is the offered set only).

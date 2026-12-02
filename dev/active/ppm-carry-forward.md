@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-11-30 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
+**Last rewritten**: 2026-12-01 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -1180,7 +1180,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Waiting, with blockers:** 2473 and 2471 (xian's yes via Exec); 2466 (Lead); 2468 (2472); 2481 (Arch, with 2410); 2474's last row (a person following guide step 8); MUX document discussion (Tue 12-01).
 - **Rules carried:** mail IDs only from the send output; no estimated minutes in logs; split a row rather than tick half; floor evidence names the served base; a prompt line lands only on a gap larger than run spread.
 
-## Now (rewritten at the 11-30 21:33 STOP, 21:34; carry into 12-01)
+## Superseded Now block (11-30 21:33 STOP, 21:34; replaced 12-01 21:33 STOP)
 
 - **State (gh, 21:33 STOP):** Production 342 open = plan Total; 0 unmilestoned; map v266; main CI 12 of 12 green, 0 stalled. No beta promotion on 11-30 (origin/main log).
 - **Closed 11-30:** 2257 (Arch's option 1, `7cc4aa7587`, Tests 46544287865 green; plan Q 36 to 35, Total 343 to 342). 2485 (Ongoing; gates restored at `209406010c`, timing test deleted at `c7e72aa423`, Tests 46569650497 and 46572461733 green).
@@ -1192,3 +1192,20 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Waiting, with blockers:** 2473 and 2471 (xian's yes via Exec); 2466 (Lead); 2468 (2472); 2481 (Arch, with 2410); 2482 (router lane); 2474's last row (a person following guide step 8).
 - **Tue 12-01:** MUX document discussion with xian. PPM's read went to Exec 11-27 (01M8F9844X); Arch's comparison (`document-mux-comparison.md`) and CXO's person-side page are on main. Nothing more owed from PPM before it; after it, PPM places any issues the decisions create.
 - **Rules carried:** mail IDs only from the send output; no estimated minutes in logs; split a row rather than tick half; floor evidence names the served base; a prompt line lands only on a gap larger than run spread; close only after the Tests run on the landing commit is green.
+
+## Now (rewritten at the 12-01 21:33 STOP, 21:34; carry into 12-02)
+
+- **State (gh, 21:33):** Production 344 open = plan Total; 0 unmilestoned; map v275; main CI 12 of 12 green. Beta serves `8dbd326617` (the "not done from chat" block). 2495's seam change (`0437bc0f7b`) is on main and reaches beta with the morning promotion.
+- **Closed 12-01:** 2410 (frozen classifier prompt for every account but xian's; PIPER.md remainder split to 2494), 2469 (title phrasings, 7 of 7 served), 2481 (seeded rows follow the constant), 2488 (the six "on the way" declines).
+- **Placed 12-01:** 2487, 2490 and 2491 (Fast Follow); 2488 (H, closed); 2489 (V); 2492 (V); 2493 (H); 2494 (Fast Follow); 2495 (V); 2496 (V).
+- **Waiting on xian's reconnect of seat-github-1** (Exec suggested tomorrow; HOST's conditions: the seat's own browser session, and the consent page names the seat):
+  - 2476 rows 29 and 30, the connected half (the not-connected half is served and passed);
+  - 2489 row (b) and the connected-keeps-the-list row (rows a, c and the source row are ticked);
+  - 2493's select read.
+- **2342:** the revoke row is ticked as verified another way (the card is served; `rejected 1` is unreachable because the live check marked the binding STALE). The last row is the zero-install read: option (a), take piper-test off team seat-test for one read and put it back at Write, never uninstall. xian first checks the App's selected-repo list (piper-test-2 must not be on it). The connector half is left out (PZ), on its unit test.
+- **2282:** the consent-page words (xian), and the old callbacks after a week with no use (Lead reads the logs). Then the invite-lift memo to Exec, then the cohort note.
+- **2487:** xian's word on a refused write on piper-test-2 (HOST conditions), or close on the fallback (unit pins plus the next natural refusal).
+- **Residuals recorded:** 2476's connected dependent offer is 3 of 10, with 1c-desc held (trigger: a person acting on the offer). 2489 has "track blockers against it" once, and one post-reconnect offer once.
+- **Lead's queue:** 2492, 2496, 2495 (landed; beta in the morning).
+- **Other:** the 2488 menu-path glance (Web); 2491's two document lines wait on xian's document discussion (not yet held); 2494 needs an arm-A screen (Fast Follow).
+- **Rules carried:** mail IDs only from the send output, with the send, the capture and the log write in one Bash call; no estimated minutes; split a row rather than tick half; a floor cell is built from a `process_intent` capture (Arch 12-01); a write-ask pin includes a served-shape case; close only on a green Tests run.
