@@ -38,6 +38,7 @@ from services.auth.oauth_callback_guard import (
 from services.connectors.config_service import (
     DEFAULT_REPO_KEY,
     DEFAULT_REPO_SOURCE_KEY,
+    SOURCE_AUTO,
     SOURCE_USER,
 )
 from services.integrations.integration_status_service import refuse_unless_offered
@@ -291,6 +292,11 @@ class GitHubPreferencesRequest(BaseModel):
 
     selected_repositories: List[str]  # full_name format
     default_repository: str
+    # Issue 2493 (Arch 2026-12-01; 2205's "a default the user set or confirmed"): true
+    # only when the person changed the default select during this visit. It makes the
+    # sent default the person's own even when its value did not change, which is how a
+    # repository Piper picked becomes their default for changes on this page.
+    default_confirmed: bool = False
 
 
 class GitHubPreferencesResponse(BaseModel):
@@ -298,6 +304,18 @@ class GitHubPreferencesResponse(BaseModel):
 
     selected_repositories: List[str] = []
     default_repository: Optional[str] = None
+    # Issue 2493 (Arch 2026-12-01): who designated the default, as stored: "user",
+    # "auto" or None (unset, or a legacy default with no source). Only a "user"
+    # default takes a change without asking (2205), so the page needs it to say the
+    # truth about what a write will do.
+    default_repository_source: Optional[str] = None
+
+
+def _stored_default_source(prefs: dict) -> Optional[str]:
+    """The stored source when it is one of the two known values, else None. No
+    derivation: a default with no source stays without one."""
+    source = prefs.get(DEFAULT_REPO_SOURCE_KEY)
+    return source if source in (SOURCE_USER, SOURCE_AUTO) and prefs.get(DEFAULT_REPO_KEY) else None
 
 
 # #1400: slack/calendar/notion prefs live in the DB connector_configs store —
@@ -2846,6 +2864,7 @@ async def get_github_preferences(current_user: JWTClaims = Depends(get_current_u
         return GitHubPreferencesResponse(
             selected_repositories=user_prefs.get("selected_repositories", []),
             default_repository=user_prefs.get("default_repository"),
+            default_repository_source=_stored_default_source(user_prefs),
         )
 
     except HTTPException:
@@ -2858,14 +2877,22 @@ async def get_github_preferences(current_user: JWTClaims = Depends(get_current_u
         )
 
 
-def _saved_default_source(stored: dict, incoming: Optional[str]) -> Optional[str]:
+def _saved_default_source(
+    stored: dict, incoming: Optional[str], confirmed: bool = False
+) -> Optional[str]:
     """#2205 (Arch 14:39; CXO 15:25): who designated the default a Settings save stores.
     A new or changed value is the user's choice (``user``). An UNCHANGED value keeps its
     stored source: saving the page to change something else does not confirm a repo Piper
     guessed (``auto``), and a legacy default with no source stays without one (not user
-    for writes). No default saved, no source."""
+    for writes). No default saved, no source.
+
+    Issue 2493 (Arch 2026-12-01): ``confirmed`` is the page saying the person picked
+    this default in the select during the visit. Then it is theirs (``user``) whether
+    or not the value changed."""
     if not incoming:
         return None
+    if confirmed:
+        return SOURCE_USER
     if incoming == stored.get(DEFAULT_REPO_KEY):
         return stored.get(DEFAULT_REPO_SOURCE_KEY)
     return SOURCE_USER
@@ -2896,7 +2923,9 @@ async def save_github_preferences(
             "selected_repositories": preferences.selected_repositories,
             "default_repository": preferences.default_repository,
             DEFAULT_REPO_SOURCE_KEY: _saved_default_source(
-                stored_github_prefs, preferences.default_repository
+                stored_github_prefs,
+                preferences.default_repository,
+                confirmed=preferences.default_confirmed,
             ),
         }
         await _save_github_prefs_db(str(current_user.sub), user_prefs)
@@ -2911,6 +2940,7 @@ async def save_github_preferences(
         return GitHubPreferencesResponse(
             selected_repositories=preferences.selected_repositories,
             default_repository=preferences.default_repository,
+            default_repository_source=_stored_default_source(user_prefs),
         )
 
     except Exception as e:
