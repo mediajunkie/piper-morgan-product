@@ -506,10 +506,24 @@ class TestDeletedPatternListsLedger:
             "PORTFOLIO_PATTERNS",
             "COMPLETION_HISTORY_PATTERNS",
             "INTEGRATION_CONNECT_PATTERNS",
+            # 2026-12-01, issue 2195 (Arch mails 01M8T14J6P and 01M8T2CRM4; condition 5
+            # of the update_issue flip): PARTIAL, the ``change … to`` literal only.
+            "DOCUMENT_QUERY_PATTERNS",
         }, (
             f"DELETED_PATTERN_LISTS contents changed — update this pin in the "
             f"same commit as the ledger change. Got: {sorted(names)}"
         )
+        document_query_entry = next(e for e in entries if e["list"] == "DOCUMENT_QUERY_PATTERNS")
+        assert document_query_entry.get("literals") == 1
+        assert document_query_entry.get("partial") is True
+        assert len(document_query_entry.get("surviving_literals", {})) == 9
+        assert document_query_entry.get("expected_ops") == ["update_issue"]
+        armed_row = (
+            "Actually, change the title to 'Implement full-text search across nav and "
+            "global search bar'"
+        )
+        assert set(document_query_entry.get("misserved_at_deletion", {})) == {armed_row}
+        assert set(document_query_entry.get("surface2_verified_at_deletion", {})) == {armed_row}
         status_entry = next(e for e in entries if e["list"] == "STATUS_PATTERNS")
         assert status_entry.get("partial") is True
         assert (

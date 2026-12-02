@@ -40,6 +40,15 @@ NOT_CONNECTED = {"configured": False}
 CHECK_FAILED = {"configured": False, "check_failed": True}
 
 
+#: Issue 2489 row (a), CXO's words (mail 01M8T0P8TY).
+NOT_CONNECTED_LINE = (
+    "- GitHub is not connected for this account, so nothing in GitHub can be read or "
+    "changed from chat until it is connected in Settings → Integrations → GitHub. If asked "
+    "to do anything in GitHub, say that plainly and where to connect it. Don't offer GitHub "
+    "work."
+)
+
+
 def _intent():
     return Intent(
         category=IntentCategory.GUIDANCE,
@@ -116,7 +125,10 @@ async def test_the_guidance_context_says_github_is_not_connected(service):
     assert ctx["github_connected"] is False
     assert github_unavailable_by_context(ctx) is True
     message = _render(ctx)
-    assert "- GitHub: not connected (issue/PR data unavailable until connected)" in message
+    # In place of the data-only line, never beside it (Arch 01M8T1R2WW).
+    assert NOT_CONNECTED_LINE in message.split("\n")
+    assert "issue/PR data unavailable" not in message
+    assert message.count("GitHub is not connected") == 1
     assert message.rstrip().endswith(f"User: {ASK}")
 
 
@@ -282,3 +294,67 @@ def test_ordinary_owner_name_values_are_stated(repo):
     from services.intent_service.context_assembler import _is_owner_name
 
     assert _is_owner_name(repo) is True
+
+
+# ── not connected, with an instruction, on GUIDANCE turns only (issue 2489 row a) ──
+
+
+def test_other_turns_keep_the_data_only_words():
+    """2414 and 2417's words stay on a turn that does not carry the GUIDANCE key."""
+    message = _render({"github_connected": False, "github_needs_reconnecting": False})
+    assert "- GitHub: not connected (issue/PR data unavailable until connected)" in message
+    assert NOT_CONNECTED_LINE not in message
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [CONNECTED, CHECK_FAILED])
+async def test_only_a_verified_not_connected_gets_the_instruction(service, status):
+    with patch(STATUS, new=AsyncMock(return_value=dict(status))):
+        ctx = await service._assemble_guidance_context(_intent(), "s-2489-a", "u-2476")
+    assert "github_not_connected_instruction" not in ctx
+    assert NOT_CONNECTED_LINE not in _render(ctx)
+
+
+@pytest.mark.asyncio
+async def test_a_grant_github_rejected_gets_its_own_line_not_this_one(service):
+    with (
+        patch(STATUS, new=AsyncMock(return_value=dict(CONNECTED))),
+        patch(
+            "services.integrations.integration_status_service.needs_reconnecting",
+            return_value=True,
+        ),
+    ):
+        ctx = await service._assemble_guidance_context(_intent(), "s-2489-b", "u-2476")
+    assert "github_not_connected_instruction" not in ctx
+    assert NOT_CONNECTED_LINE not in _render(ctx)
+
+
+@pytest.mark.asyncio
+async def test_the_status_gather_never_sets_the_key():
+    """STATUS prompts are unchanged byte for byte: the key is set in one place, the
+    GUIDANCE context, and the STATUS gather's shared read does not write it."""
+    with patch(STATUS, new=AsyncMock(return_value=dict(NOT_CONNECTED))):
+        facts = await ContextAssembler().gather_github_connection("u-2476")
+    assert facts == {"github_connected": False, "github_needs_reconnecting": False}
+    assert _render(facts).count("GitHub") == 1
+    import subprocess
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[4]
+    hits = subprocess.run(
+        ["git", "grep", "-l", "github_not_connected_instruction", "--", "services", "web"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    ).stdout.split()
+    assert sorted(hits) == [
+        "services/intent/intent_service.py",
+        "services/intent_service/conversational_floor.py",
+    ]
+
+
+def test_the_not_connected_line_is_one_line_and_names_no_capability():
+    assert "\n" not in NOT_CONNECTED_LINE
+    low = NOT_CONNECTED_LINE.lower()
+    for name in ("issue", "milestone", "label", "pull request", "repositor"):
+        assert name not in low, name

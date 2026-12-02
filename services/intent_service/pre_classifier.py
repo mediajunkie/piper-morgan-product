@@ -972,7 +972,11 @@ class PreClassifier:
         r"\bupdate\s+(?:the\s+)?[\w\s]+\s+with\b",
         r"\bedit\s+(?:the\s+)?[\w\s]+\s+with\b",
         r"\bmodify\s+(?:the\s+)?[\w\s]+\s+with\b",
-        r"\bchange\s+(?:the\s+)?[\w\s]+\s+to\b",
+        # Issue 2195 (Arch 2026-12-01, mail 01M8T14J6P; condition 5 of the update_issue
+        # flip): the ``change … to`` literal is DELETED. It claimed three title phrasings
+        # as a document update; their ruled destination is update_issue, which is live
+        # on the router. The armed "Actually, change the title to …" turn is served by
+        # the drafted-issue carrier before this surface. Ceiling 88 -> 87.
     ]
 
     # Issue #901: Analysis patterns — blockers, risks, impact assessment
