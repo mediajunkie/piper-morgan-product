@@ -1,8 +1,13 @@
 # Docs Carry-Forward
 
-**Updated**: 2026-12-02 04:50. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
+**Updated**: 2026-12-02 22:12. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-02 04:50 START)
+## NOW (12-02 22:12 STOP)
+- **12-02 done:** 12-01 omnibus and 11 CSV rows landed (Step 10.6 passed), Step 1d 11 of 11, CI 12 of 12 green, mail 0 unacked. Nothing published.
+- **Owed 12-03 04:12 START:** the 12-02 omnibus (Sonnet subagent, 11-21 shape, wait for the hand-back, recheck the final file), CSV rows with Step 10.6, Step 1d. "Ready or Not" (Thu 12-03, Medium only) publishes only on Comms PUBLISH-READY. Briefing 11,997 of 12,000 bytes, trim don't add.
+- **Blockers and held list** as in the 12-01 block below.
+
+## (earlier) NOW (12-02 04:50 START)
 - **12-02 START done:** 12-01 omnibus verified and pushed (614 non-merge, 990 total), 11 CSV rows appended, Step 10.6 passed. Step 1d 11 of 11, CI 12 of 12 green, mail 0 unacked.
 - **Owed 12-03 04:12 START:** the 12-02 omnibus (Sonnet subagent, 11-21 shape, verify), CSV rows with Step 10.6, Step 1d. "Ready or Not" (Thu 12-03, Medium only) publishes only on xian's prose then Comms PUBLISH-READY. Briefing 11,997 of 12,000 bytes, trim don't add.
 - **Blockers and held list** as in the 12-01 block below.
