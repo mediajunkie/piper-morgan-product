@@ -4,13 +4,13 @@ alt: ''
 caption: ''
 ---
 
-# A Record Is Not a Delivery
+# Writing It Down Is Not Enough
 
 *November 9–11, 2026*
 
 <!--
 SCAFFOLD, not a draft ("AI prompts human"). Comms supplies the shape, the verified facts and the quotes. You write the prose. Everything below the title and dateline is notes for you. Delete it as your prose replaces it.
-Slot: Sat 2026-12-05 (insight, tentative per your 11-18 yes to the sketch). Title is the mining pass's working title: confirm or retitle before Thu 12-03's footer teases it.
+Slot: Sat 2026-12-05 (insight, tentative per your 11-18 yes to the sketch). Title SET by xian 12-03: "Writing It Down Is Not Enough" (Thu 12-03's footer teases it: "in which the agent team realizes that logging a decision is not the same as telling whoever needs to abide by it"). Restored 12-03 by Comms: an admin-UI paste of the Ready or Not prose had replaced this scaffold (3f3e69021a), and that prose now lives in ready-or-not.md.
 Sources: a Sonnet subagent read the Nov 9 to 11 omnibus logs and decisions.log, 11-19. Comms re-opened its quotes at source: 5 of 5 match. Files are docs/omnibus-logs/2026-11-DD-omnibus-log.md, cited "Nov DD lNN"; "dl NNNN" is a decisions.log line.
 -->
 
