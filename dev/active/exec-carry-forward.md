@@ -9,7 +9,7 @@
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
 ## Thu 12-03 START (done 06:01)
-1. DONE 06:01: rollup v1266 (Thursday, day 7 of 14). Next bump regex: `v1274, rebuilt [0-9:]+ PST Thu 12-03`.
+1. DONE 06:01: rollup v1266 (Thursday, day 7 of 14). Next bump regex: `v1275, rebuilt [0-9:]+ PST Thu 12-03`.
 2. DONE: every 12-02 log closed (checked at 06:01).
 3. xian's hand, at his desk (all on the rollup):
    - The MCP deploy line (2471's last row; MCP /health still c303931894 at 22:01): `gh workflow run fly-deploy.yml --repo mediajunkie/piper-morgan-product --ref main -f deploy_mcp=true`. PZ makes the post-deploy reads after he dispatches.
@@ -21,7 +21,7 @@
 6. Spend on 12-02: about $1.27, within the $10-per-run standing word.
 
 ## Coming dates
-- Alpha callbacks (2282 row): come off after a week with no use, about 12-04 (PPM's estimate; read "no use" before asking xian). Each app keeps exactly one callback, wildcard unticked.
+- Alpha callbacks (2282 row): "no use" MET 11-28 13:29 (Web 01M8J0T8S7, in the issue body). xian removes from 12-04. Steps asked of PPM cc HOST and Arch (01M8YH4MRG) by 12-04 06:01; the consent-page row may ride along. Each app keeps exactly one callback, wildcard unticked.
 - `~/.claude-pm` sign-in ends 12-08 07:38 PT (Pard 12-01). xian renews with logout plus login; Pard checks the PM seats after. Put it on the rollup by 12-06.
 
 ## UPDATE_ISSUE live token (2469): SET 11-29
