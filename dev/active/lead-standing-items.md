@@ -22,6 +22,7 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **2471 (deploy-step time limits):** on main (`e3ab8651b5`); staging and the promotions have run under them (on the issue). Last row: the MCP deploy under the 20-minute limit. **Blocker: xian's dispatch** (PZ's own was refused as a production action; asked through Exec, mail 01M8W7N92Z). PZ records the run. Nothing of mine. — **Filed**: 2026-12-02
 - **2489 row (d), served:** the status ask in the zero-install state. No seat is in that state; it rides the next occurrence or sitting. Reopen conditions on the issue (a tester deployment without `GITHUB_APP_SLUG`, or CXO rewords). — **Filed**: 2026-12-02
 - **2499 (the residual of 2476, Fast Follow):** the `create_issue` limit clause is HELD by Arch, with two triggers (a served read where a person acts on the offer, or descriptions reopened under a router screen). Not in my queue. — **Filed**: 2026-12-02
+- **2503 (retire the classic GitHub OAuth App), step 2:** removing the classic revoke path and its configuration would be mine (skill `delete-module-safely`). Blocked on step 1, a live-database read showing 0 classic grants (xian, through Exec), and on PPM's placement. Do not build before that read. — **Filed**: 2026-12-03
 - **2497, 2498 (Fast Follow):** CXO's and mine (projects render on STATUS, not GUIDANCE). Placed by PPM outside the current queue. — **Filed**: 2026-12-02
 
 ## Waiting on a named seat (each was asked; mail id given)
