@@ -2,9 +2,9 @@
 
 **For**: Communications Director
 **Use**: Copy this file into `docs/public/comms/drafts/{slug}.md` and fill in.
-**Last updated**: 2026-10-08 — template review (PM 10-05: "Blog template is likely stale"). Added scaffold mode (PM ruling 10-07), they/them for agents, title case, the tease-skips-Ships rule. Fixed `###` (the audit fails it). The Ship variant now points to the Ship skill, because its old text contradicted it (Ship footer tease, section order). Previous: 2026-09-26, 5th opacity category.
+**Last updated**: 2026-12-03 — scaffold mode is now the beat outline with reference notes at the end (xian 12-03). Previous: 2026-10-08 — template review (PM 10-05: "Blog template is likely stale"). Added scaffold mode (PM ruling 10-07), they/them for agents, title case, the tease-skips-Ships rule. Fixed `###` (the audit fails it). The Ship variant now points to the Ship skill, because its old text contradicted it (Ship footer tease, section order). Previous: 2026-09-26, 5th opacity category.
 
-> **Default for new pieces is now a SCAFFOLD, not a full draft** (PM 2026-10-07, "AI prompts human"). See **Scaffold mode** below. The full template is for when PM asks for a full draft.
+> **Default for new pieces is a SCAFFOLD, not a full draft** (PM 2026-10-07, "AI prompts human"), in the **beat outline** format (xian 2026-12-03). See **Scaffold mode** below. The full template is for when PM asks for a full draft.
 
 ---
 
@@ -86,25 +86,46 @@ Wrap the arc. The closing observation or question.
 
 ---
 
-## Scaffold mode (the default for new pieces since 2026-10-07)
+## Scaffold mode: the beat outline (the default for new pieces; format since 2026-12-03)
 
 PM writes the prose and Comms supplies the shape. A scaffold lives at the same path as a draft, with a calendar
-row `status=drafted`, so the pipeline tracks it the same way. First worked example:
-`docs/public/comms/drafts/the-unguarded-entrance.md` (Sep 6 beat, 2026-10-08).
+row `status=drafted`, so the pipeline tracks it the same way.
 
-What a scaffold contains, in this order:
-1. Frontmatter (blank), a **working title** marked as a placeholder, and the dateline.
-2. **The story in one sentence** (the A plot). If you can't write it, it isn't a beat yet (`continue-narrative`).
-3. **Already told elsewhere**: earlier posts covering the same days, so PM doesn't retell them.
-4. **Beats in order**, each a few lines of facts, each fact **cited to a source line** (log path + line, omnibus
-   time, commit). Quotes verbatim. *PM choice* notes where a fact is PM's to include or not.
-5. Optional B plot and "something strange", marked optional.
-6. A possible closing thought, the footer tease target (or "nothing scheduled yet"), and a reader-question idea.
-7. **Left out on purpose**, with the reason (names of people outside the team, engineering detail, unadjudicated
-   counts).
+**Format (xian, 2026-12-03, adopted as the house style after the Sat 12-05 trial):** a shell outline of the draft,
+with no paragraphs written. The top of the file is the working area. Everything else goes at the end, after a
+marked break, for reference while PM writes. First worked example:
+`docs/public/comms/drafts/a-record-is-not-a-delivery.md` ("Writing It Down Is Not Enough", 12-03 version).
 
-No finished prose: PM's outside feedback (10-05) was that the posts had started to sound AI-written. Fragments and
-"possible line" suggestions are fine, labelled as such.
+**Working area, in this order:**
+1. Frontmatter (blank), the title (or a working title marked as one) and the dateline.
+2. **Beats in order.** Each beat is a `#` working heading, `# Beat N: <topic>`, followed by bullets on what to cover:
+   the facts, numbers, times and verbatim quotes PM needs for that beat. No sentences written for PM, no citations,
+   no notes to self. PM renames, merges or cuts beats freely.
+3. The footer: `---`, the tease line with a `[TEASE: ...]` placeholder naming the calendar's next non-Ship post, and
+   a `[Reader question ...]` placeholder with a possible start.
+
+**Then the break**, exactly this line, so it can be found and deleted in one cut:
+
+```
+=====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
+```
+
+**Reference notes (below the break), as `##` sections:**
+- **About this outline**: slot, title status, what the previous post's footer promised.
+- **Sources by beat**: every fact cited to a source line (log path + line, omnibus line, decisions.log line,
+  commit), keyed by beat number. Quotes re-opened at source, with the count ("5 of 5 match").
+- **Already told elsewhere**: earlier posts covering the same days, so PM doesn't retell them.
+- **Careful with these (accuracy)**: what's safe to say, what isn't, overlap, stakes.
+- **Possible angles**: the principle in a line, a closing thought, an optional B plot or second example.
+- **Left out on purpose**, with the reason (outside names, engineering detail, unadjudicated counts).
+
+The notes are plain visible text (xian 12-03: "visible notes are fine"), not an HTML comment. `template-audit`
+fails a draft that still contains the break line.
+
+No finished prose anywhere: PM's outside feedback (10-05) was that the posts had started to sound AI-written.
+The earlier scaffold shape (10-07 to 12-02: facts and citations inline under each beat, angle and cautions
+between the beats and the footer) is retired. Scaffolds already on main in that shape (12-10, 12-12) get
+converted before PM writes from them.
 
 ---
 

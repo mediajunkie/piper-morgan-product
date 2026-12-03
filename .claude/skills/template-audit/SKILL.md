@@ -165,10 +165,18 @@ Top-level sections must be `#`. `##` is allowed only for genuine subsections wit
 ### 5. No placeholder brackets
 
 ```bash
-grep -nE "\[PM\b|\[CHRISTIAN|PLACEHOLDER|CONSIDER\]|ADD PERSONAL|FACT-CHECK|SOURCE NEEDED|TBD\]|\[alt text" <draft>
+grep -nE "\[PM\b|\[CHRISTIAN|PLACEHOLDER|CONSIDER\]|ADD PERSONAL|FACT-CHECK|SOURCE NEEDED|TBD\]|\[alt text|\[TEASE|\[Reader question" <draft>
 ```
 
-Any match = FAIL. All brackets must be filled or removed before publish.
+Any match = FAIL. All brackets must be filled or removed before publish. (`[TEASE` and `[Reader question` added 2026-12-03: the scaffold's footer placeholders weren't caught by the older pattern.)
+
+**Also: the scaffold's reference notes are gone** (beat-outline format, xian 2026-12-03). The notes sit below a marked break line and are plain visible text, so a draft that still has them would publish them:
+
+```bash
+grep -nE "REFERENCE NOTES BELOW|^# Beat [0-9]+:" <draft>
+```
+
+Any match = FAIL: the break line (and everything under it) or an unrenamed working beat heading is still in the draft. Ask PM before cutting it, since the cut is to PM's file.
 
 ### 6. Footer tease — present and matches editorial calendar
 
