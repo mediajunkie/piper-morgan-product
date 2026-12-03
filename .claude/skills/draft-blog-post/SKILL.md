@@ -2,9 +2,9 @@
 name: draft-blog-post
 description: Draft a blog post (narrative, insight, or Weekly Ship) for an editorial-calendar slot. Use when Comms is drafting a scheduled post, when PM hands off a slot, when starting from a source artifact (session logs, omnibus, Granola transcript), or when picking up an in-progress draft. Mandates a Phase 0 pipeline-inventory precondition (Layer C), carries voice discipline upstream from voice-pass to draft-time, applies the four-category opacity sweep before handoff, runs the verifiable-claims discipline at draft time, and enforces the calendar-row-at-draft-creation rule (Layer A) that prevents orphan drafts.
 scope: role-specific
-version: 1.5
+version: 1.6
 created: 2026-05-15
-updated: 2026-10-12
+updated: 2026-12-03
 concept: "Concept: docs/internal/planning/comms/building-narrative-method.md (added 2026-10-14, sunset-or-renew inventory; CIO)"
 ---
 
@@ -13,6 +13,8 @@ concept: "Concept: docs/internal/planning/comms/building-narrative-method.md (ad
 > **Formatting rules have one source: `template-audit`** (PM, 2026-10-12, CIO's R6 decision D-C). Where this skill and `template-audit` disagree on a formatting rule (tease, metrics, title case, glosses, word count), `template-audit` wins, and this skill gets fixed to match.
 
 Draft a Piper Morgan blog post per editorial-calendar slot. Three phases — pre-draft orientation, in-draft guardrails, pre-handoff sweep — each carrying a piece of the discipline that the May 13 Ship #042 plain-language pass demonstrated needs to live upstream of voice-pass.
+
+> **Default output is a scaffold, not prose** (PM 2026-10-07, "AI prompts human"). **Since 2026-12-03 the scaffold is a beat outline** (xian): title and dateline, then beats as `# Beat N: <topic>` headings, each with bullets on what to cover (facts, numbers, quotes, no written sentences, no citations), then the footer placeholders, then the marked `=====  REFERENCE NOTES BELOW ...  =====` break with sources by beat, cautions and angles underneath. The format, the exact break line and a worked example are in `docs/internal/planning/comms/blog-post-template.md` § "Scaffold mode". Write a full draft only when PM asks for one. Phase 2's voice guardrails apply to the bullets' wording too, and Phase 3's sweeps run on the outline before it goes to PM.
 
 ## When to Use
 
