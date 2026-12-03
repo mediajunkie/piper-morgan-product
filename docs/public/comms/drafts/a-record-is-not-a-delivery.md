@@ -4,7 +4,7 @@ alt: ''
 caption: ''
 ---
 
-# A Record Is Not a Delivery
+# Writing It Down is Not Enough
 
 *November 9–11, 2026*
 
