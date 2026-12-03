@@ -46,7 +46,7 @@ caption: ''
 
 - A newer prompt passed the gate on both providers (Anthropic and OpenAI)
 - The shortcut is gone. The smarter detector is the only decider, and the ethics check is now on by default
-- Re-check the week you write that it's on the served beta, not only in the code
+- Served: beta runs it (checked 12-03: beta's build 016b433cf6 contains all three commits, and beta already had the check on by its own setting)
 
 # Beat 8: What this means for any team
 
@@ -88,7 +88,7 @@ caption: ''
 
 ## Careful with these (accuracy)
 
-- Served status: the closing comment proves main and CI, not what testers get. Check the served beta build before saying it's live for testers.
+- Served status, checked 12-03: beta's /health reports build 016b433cf6 (12-02), which contains the deletion, box 3 and the default flip. That's a code-layer check, not a served turn. Lead's closing comment says beta already ran with the check on, so "on by default" changes nothing testers see there. Safe: "the smarter detector now decides alone on the beta".
 - Not goalpost-moving, and say why if you touch it: the bar was corrected before the rerun, the morning fail stayed on the record, and the correction came from the probe set's own definition.
 - Numbers differ across sources depending on what's counted. "Two real violation probes" (beat 3) and "13 of 15, bar 14" (beat 4) are safe. Skip the rest.
 - Your role: Lead and Arch found and ruled it, and CXO caught the drifted probe. You were part of the April default-off decision and said yes to the cost. Don't write yourself as the one who caught it.
