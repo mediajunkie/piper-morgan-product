@@ -9,7 +9,7 @@
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
 ## Thu 12-03 START (done 06:01)
-1. DONE 06:01: rollup v1266 (Thursday, day 7 of 14). Next bump regex: `v1275, rebuilt [0-9:]+ PST Thu 12-03`.
+1. DONE 06:01: rollup v1266 (Thursday, day 7 of 14). Next bump regex: `v1277, rebuilt [0-9:]+ PST Thu 12-03`.
 2. DONE: every 12-02 log closed (checked at 06:01).
 3. xian's hand, at his desk (all on the rollup):
    - The MCP deploy line (2471's last row; MCP /health still c303931894 at 22:01): `gh workflow run fly-deploy.yml --repo mediajunkie/piper-morgan-product --ref main -f deploy_mcp=true`. PZ makes the post-deploy reads after he dispatches.
