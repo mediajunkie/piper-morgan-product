@@ -2,13 +2,98 @@
 
 **For**: Communications Director
 **Use**: Copy this file into `docs/public/comms/drafts/{slug}.md` and fill in.
-**Last updated**: 2026-12-03 — scaffold mode is now the beat outline with reference notes at the end (xian 12-03). Previous: 2026-10-08 — template review (PM 10-05: "Blog template is likely stale"). Added scaffold mode (PM ruling 10-07), they/them for agents, title case, the tease-skips-Ships rule. Fixed `###` (the audit fails it). The Ship variant now points to the Ship skill, because its old text contradicted it (Ship footer tease, section order). Previous: 2026-09-26, 5th opacity category.
+**Last updated**: 2026-12-03 — scaffold mode is now the beat outline with reference notes at the end (xian 12-03), placed first, with a skeleton block and a Ships line. Restated rules now point to template-audit check numbers (CIO 01M8YXYD1C). Previous: 2026-10-08 — template review (PM 10-05: "Blog template is likely stale"). Added scaffold mode (PM ruling 10-07), they/them for agents, title case, the tease-skips-Ships rule. Fixed `###` (the audit fails it). The Ship variant now points to the Ship skill, because its old text contradicted it (Ship footer tease, section order). Previous: 2026-09-26, 5th opacity category.
 
-> **Default for new pieces is a SCAFFOLD, not a full draft** (PM 2026-10-07, "AI prompts human"), in the **beat outline** format (xian 2026-12-03). See **Scaffold mode** below. The full template is for when PM asks for a full draft.
+> **Default for new pieces is a SCAFFOLD, not a full draft** (PM 2026-10-07, "AI prompts human"), in the **beat outline** format (xian 2026-12-03). See **Scaffold mode**, the first section below. The full-draft template follows it, for when PM asks for a full draft.
 
 ---
 
-## Before you start drafting
+## Scaffold mode: the beat outline (the default for new pieces; format since 2026-12-03)
+
+PM writes the prose and Comms supplies the shape. A scaffold lives at the same path as a draft, with a calendar
+row `status=drafted`, so the pipeline tracks it the same way.
+
+**Format (xian, 2026-12-03, adopted as the house style after the Sat 12-05 trial):** a shell outline of the draft,
+with no paragraphs written. The top of the file is the working area. Everything else goes at the end, after a
+marked break, for reference while PM writes. First worked example:
+`docs/public/comms/drafts/a-record-is-not-a-delivery.md` ("Writing It Down Is Not Enough", 12-03 version).
+
+**Working area, in this order:**
+1. Frontmatter (blank), the title (or a working title marked as one) and the dateline.
+2. **Beats in order.** Each beat is a `#` working heading, `# Beat N: <topic>`, followed by bullets on what to cover:
+   the facts, numbers, times and verbatim quotes PM needs for that beat. No sentences written for PM, no citations,
+   no notes to self. PM renames, merges or cuts beats freely.
+3. The footer: `---`, the tease line with a `[TEASE: ...]` placeholder naming the calendar's next non-Ship post, and
+   a `[Reader question ...]` placeholder with a possible start.
+
+**Then the break**, exactly this line, so it can be found and deleted in one cut:
+
+```
+=====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
+```
+
+**Skeleton** (copy it, then fill in. CIO 12-03: a copy-paste block, not a script, until a second seat writes scaffolds or the format drifts twice):
+
+```
+---
+image: ''
+alt: ''
+caption: ''
+---
+
+# <Title, or working title>
+
+*<Month D–D, YYYY>*
+
+# Beat 1: <topic>
+
+- <fact, number, time or verbatim quote to cover>
+
+---
+
+*Next on Building Piper Morgan: [TEASE: next non-Ship post. On the calendar today that is <Day MM-DD> "<title>" (<locked or working title>).]*
+
+*[Reader question, yours to write. A start: "<question>"]*
+
+<br>
+
+=====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
+
+## About this outline
+
+## Sources by beat
+
+## Already told elsewhere
+
+## Careful with these (accuracy)
+
+## Possible angles
+
+## Left out on purpose
+```
+
+**Ships:** this format is for narrative and insight scaffolds (Comms). The Weekly Ship scaffold is Exec's (`draft-weekly-ship`) and keeps its own shape unless xian says otherwise. Don't apply this one to Ships by analogy.
+
+**Reference notes (below the break), as `##` sections:**
+- **About this outline**: slot, title status, what the previous post's footer promised.
+- **Sources by beat**: every fact cited to a source line (log path + line, omnibus line, decisions.log line,
+  commit), keyed by beat number. Quotes re-opened at source, with the count ("5 of 5 match").
+- **Already told elsewhere**: earlier posts covering the same days, so PM doesn't retell them.
+- **Careful with these (accuracy)**: what's safe to say, what isn't, overlap, stakes.
+- **Possible angles**: the principle in a line, a closing thought, an optional B plot or second example.
+- **Left out on purpose**, with the reason (outside names, engineering detail, unadjudicated counts).
+
+The notes are plain visible text (xian 12-03: "visible notes are fine"), not an HTML comment. `template-audit`
+fails a draft that still contains the break line.
+
+No finished prose anywhere: PM's outside feedback (10-05) was that the posts had started to sound AI-written.
+The earlier scaffold shape (10-07 to 12-02: facts and citations inline under each beat, angle and cautions
+between the beats and the footer) is retired. Scaffolds already on main in that shape (12-10, 12-12) get
+converted before PM writes from them.
+
+---
+
+## Before you start (scaffold or full draft)
 
 **Required reading** before opening a new draft:
 
@@ -19,13 +104,13 @@
 
 **Cross-cutting drafting discipline:**
 
-- **Voice discipline applies at draft time, not only at voice-pass.** The voice guide names editorial moves PM applies during voice-pass; drop them at draft time so voice-pass is voice work, not janitorial. Recurring moves to absorb upstream: no number-led titles; no semicolons in published prose; parenthetical-gloss form for role-names and jargon on first use (e.g., *"the product-management role (Piper Alpha)"*, *"calendar-offer policy (that is, when and how Piper offers to connect your calendar)"*); affirmative direct over disclaim-then-affirmative; temporal-relationship language over inside-baseball date stamps.
+- **Voice discipline applies at draft time, not only at voice-pass.** The voice guide names editorial moves PM applies during voice-pass; drop them at draft time so voice-pass is voice work, not janitorial. Recurring moves to absorb upstream: no number-led titles; no semicolons in published prose (template-audit #8); parenthetical-gloss form for role-names and jargon on first use (e.g., *"the product-management role (Piper Alpha)"*, *"calendar-offer policy (that is, when and how Piper offers to connect your calendar)"*); affirmative direct over disclaim-then-affirmative; temporal-relationship language over inside-baseball date stamps.
 - **Agents take they/them, Piper included** (PM 2026-09-29, extended to product copy 10-06). Never "it" for an agent. For a single agent's reflexive, PM uses "themselves".
 - **Role names, PM's current form**: "my lead developer agent (Lead)", "my chief of staff agent (Exec)" on first use, then the short name.
 - **Titles in title case** (template-audit check #2). PM retitles often. When the H1 changes, update the calendar title and, at PM's request, the filename.
 - **Verifiable-claims discipline at draft time, not handoff.** Source-check every comparative claim, count, named pattern, or specific number before filing the draft. Use `[FACT-CHECK NOTE for PM: ...]` brackets when you can't verify and want PM to supply.
 
-**Five-category opacity sweep** — before handoff, scan the draft for these and translate:
+**Five-category opacity sweep** (the home for this sweep. `draft-blog-post` applies it to the outline's bullets, `review-pm-draft` flags it in PM's prose):
 
 1. **Agent role names treated as proper nouns** (Lead Dev, Architect, PPM, CXO, CIO, HOST, Exec, PA, Comms) → use role functions with optional parenthetical-gloss form on first use.
 2. **Internal acronyms not glossed** (M2 / M2d / M2e, MVP, BYOC, ADR, PDR, MUX, UAT, AAXT, etc.) → expand, replace, or gloss inline. **Expand from the glossary, never from memory** (`knowledge/piper-morgan-glossary-v1.1.md` is the single source — e.g. PDR = Product *Decision* Record, not "design"). If a term isn't in the glossary, STOP and look up its originating doc (or add it) — don't guess. Gloss-on-first-use form: `Product Decision Record (PDR)` then `PDR`. Don't plain-language a glossary term *away* — gloss it. Run the lint before handoff: `python3 scripts/check-acronyms.py <draft>` (⛔ FALSE-UNPACK must be fixed).
@@ -33,16 +118,11 @@
 4. **Gnomic self-references** that need shared context to parse ("the cohort was running the methodology fluently"; "the catch caught itself") → replace with concrete language.
 5. **Agent actors named with human-personhood nouns** ("person," "people," "someone," "everyone," "nobody" standing in for a named agent or agent group) → "an agent," the role name, or "the team." **Bidirectional**: crediting a human's actual action to an agent is exactly as wrong as the reverse — verify attribution against the primary source when in doubt, don't assume from a summary. Not a tone call like "cohort"/"team" — a false claim about who/what actually did something (agency and accountability, PM 2026-09-26). Run `template-audit` check #11's grep and give **every match its own verdict** — a holistic "sweep clean" is not a checkable claim (2026-09-26: exactly that phrasing hid a real miss). See `.claude/skills/template-audit/SKILL.md` check #11 for worked FAIL/PASS examples.
 
-**Rough length targets** (voice and substance carry the calibration; these are creep guards, not minimums):
-
-- **Ship posts**: measured norm ~1,600 words (see Ship Post Variant below).
-- **Building narratives + insights**: ~800–1300 words / ~80–100 lines markdown.
-
-If a draft significantly exceeds these, ask whether each section is doing argumentative work or just covering territory.
+**Length**: template-audit #13 holds the targets and how to read them (a question for PM, not a defect).
 
 ---
 
-## Template
+## Full-draft template (only when PM asks for a full draft)
 
 Copy everything between the BEGIN and END markers below into a new draft file.
 
@@ -83,49 +163,6 @@ Wrap the arc. The closing observation or question.
 *[Reader question — invites engagement, tied to the post's theme.]*
 --- END TEMPLATE ---
 ```
-
----
-
-## Scaffold mode: the beat outline (the default for new pieces; format since 2026-12-03)
-
-PM writes the prose and Comms supplies the shape. A scaffold lives at the same path as a draft, with a calendar
-row `status=drafted`, so the pipeline tracks it the same way.
-
-**Format (xian, 2026-12-03, adopted as the house style after the Sat 12-05 trial):** a shell outline of the draft,
-with no paragraphs written. The top of the file is the working area. Everything else goes at the end, after a
-marked break, for reference while PM writes. First worked example:
-`docs/public/comms/drafts/a-record-is-not-a-delivery.md` ("Writing It Down Is Not Enough", 12-03 version).
-
-**Working area, in this order:**
-1. Frontmatter (blank), the title (or a working title marked as one) and the dateline.
-2. **Beats in order.** Each beat is a `#` working heading, `# Beat N: <topic>`, followed by bullets on what to cover:
-   the facts, numbers, times and verbatim quotes PM needs for that beat. No sentences written for PM, no citations,
-   no notes to self. PM renames, merges or cuts beats freely.
-3. The footer: `---`, the tease line with a `[TEASE: ...]` placeholder naming the calendar's next non-Ship post, and
-   a `[Reader question ...]` placeholder with a possible start.
-
-**Then the break**, exactly this line, so it can be found and deleted in one cut:
-
-```
-=====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
-```
-
-**Reference notes (below the break), as `##` sections:**
-- **About this outline**: slot, title status, what the previous post's footer promised.
-- **Sources by beat**: every fact cited to a source line (log path + line, omnibus line, decisions.log line,
-  commit), keyed by beat number. Quotes re-opened at source, with the count ("5 of 5 match").
-- **Already told elsewhere**: earlier posts covering the same days, so PM doesn't retell them.
-- **Careful with these (accuracy)**: what's safe to say, what isn't, overlap, stakes.
-- **Possible angles**: the principle in a line, a closing thought, an optional B plot or second example.
-- **Left out on purpose**, with the reason (outside names, engineering detail, unadjudicated counts).
-
-The notes are plain visible text (xian 12-03: "visible notes are fine"), not an HTML comment. `template-audit`
-fails a draft that still contains the break line.
-
-No finished prose anywhere: PM's outside feedback (10-05) was that the posts had started to sound AI-written.
-The earlier scaffold shape (10-07 to 12-02: facts and citations inline under each beat, angle and cautions
-between the beats and the footer) is retired. Scaffolds already on main in that shape (12-10, 12-12) get
-converted before PM writes from them.
 
 ---
 

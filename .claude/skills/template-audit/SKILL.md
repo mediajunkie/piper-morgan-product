@@ -2,9 +2,9 @@
 name: template-audit
 description: Run a mechanical template audit on a finished blog draft before sending the publish-ready signal to Docs. Use after PM's voice pass is complete. Produces a pass/fail report with specific flags. Blocks the publish-ready signal on any FAIL.
 scope: comms
-version: 1.16
+version: 1.17
 created: 2026-06-19
-updated: 2026-09-12
+updated: 2026-12-03
 concept: "Concept: docs/internal/planning/comms/blog-post-template.md (added 2026-10-14, sunset-or-renew inventory; CIO)"
 ---
 
@@ -375,6 +375,7 @@ On PASS: send the publish-ready memo to Docs inbox per the handoff protocol (Jun
 ## Cross-references
 
 - `docs/internal/planning/comms/blog-post-template.md` — the structural standard
+- `review-pm-draft` — the review procedure that runs this audit (step 4) before PUBLISH-READY
 - `docs/internal/planning/comms/xian-voice-tone-guide.md` — the voice standard
 - `docs/internal/planning/comms/content-publishing-run-of-show.md` — step 3 of 7
 - `docs/internal/planning/comms/editorial-calendar.csv` — footer tease source of truth
@@ -411,3 +412,5 @@ On PASS: send the publish-ready memo to Docs inbox per the handoff protocol (Jun
 *v1.15 — 2026-09-19. **Check #11 upgraded from style guidance to ruling, and gains `\bperson\b`.** HOST ruled (`decisions.log`, #1834, in response to PM's referral after Exec's own Ship-061 internal report called six named agents "people" in its thesis sentence): agents are never "person"/"people," in any register, published or internal — unlike "cohort"/"team," this isn't a tone call, because "people refused to lower the bar" asserts evidenced motive the agent's actual behavior doesn't show, where "a clearing condition held under pressure" is the accurate claim. The grep pattern was missing the singular "person" entirely — added it. This check is build-item 1 of #1834 (Comms owns it, since it already rides this exact chokepoint); build-item 2 (PM-facing internal reports) is Exec's/CIO's. Picked up same-day from HOST's memo rather than left as a standing item, since the fix was small, unblocked, and squarely in-lane. **(Frontmatter `version:` field was never bumped for this release — caught and fixed 2026-09-26, one small instance of the exact "a change landed but nothing marked the surface that would let a reader know" shape v1.16 exists to close at a larger scale.)***
 
 *v1.16 — 2026-09-26. **Check #11 gains a mandatory per-match verdict requirement, and the bidirectional framing.** Docs found "A Fix Needs the Same Rigor as the Claim It Fixes" published with two agents-called-"people" instances (PM caught it post-publish). Prompted a proactive sweep of the entire current drafted/queued/ready-for-docs pool (not just the one flagged piece) rather than assume it was isolated — found 3 more real instances across 2 more pieces ("Described Is Not Running," "Three Silent Failures Became One Law"), all fixed same-day. Root-caused to two distinct mechanisms: **version drift** (both "A Fix Needs..." and "Described Is Not Running" were drafted 2026-08-18, two weeks before this check existed at all, and nothing re-sweeps a piece already marked clean from before a check existed) and a **live judgment miss** ("Three Silent Failures" was drafted 2026-09-18, three weeks *after* this check existed, and the same-day audit's own holistic claim — "sweep clean" — was wrong on one instance). The fix for both: report every grep match with its own verdict line, not one holistic summary claim — the same per-item ledger discipline `continue-narrative` already uses for the identical failure shape (an aggregate "clean" hides a per-item miss). Also added PM's 2026-09-26 bidirectional clarification (agent-credited-as-human is exactly as wrong as human-credited-as-agent) and named plainly that this check's grep only catches one direction — the other needs primary-source attribution verification, not a keyword scan.*
+
+*v1.17 — 2026-12-03. **Check #5 gains the beat-outline scaffold's leftovers**: the reference-notes break line, `# Beat N:` headings, and the footer placeholders `[TEASE` and `[Reader question` (the older pattern missed them). Format from xian 12-03. Cross-reference to `review-pm-draft` added (CIO 01M8YXYD1C).*
