@@ -4,6 +4,8 @@ Written by Lead, 2026-12-03 08:06 PST, for CIO's one-time sweep (`dev/2026/12/03
 
 **Method and its limit.** For each branch: `git cherry -v origin/main` for the commits not on main, a match of each subject against main's commit subjects (none matched for these 19), the state of the issue in the name (`gh`), and a search of main for the work by file, symbol or commit subject. "Landed another way" means the work is on main in some form; no branch was compared with main line by line.
 
+**UPDATE, same morning (Arch, mail 01M8YAMB66):** `claude/lead-catalog-order` moves from keep to delete. Arch's 10-29 18:57 ruling was superseded at 19:39 the same evening (the sort scored 477 of 550 against main's 495); the order now comes from an append-only ledger, which is on main (`services/intent_service/router_catalog_order.py`), and that ruling says the sort lane does not land. **So: keep 7, delete 12.** The tables below are as first written; read the catalog-order row with this note.
+
 ## Keep (8): work that is not on main, on an open issue or with a ruling behind it
 
 Each wants a line in the keep file with this reason.
