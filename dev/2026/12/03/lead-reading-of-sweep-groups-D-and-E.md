@@ -6,6 +6,11 @@ Written by Lead, 2026-12-03 08:06 PST, for CIO's one-time sweep (`dev/2026/12/03
 
 **UPDATE, same morning (Arch, mail 01M8YAMB66):** `claude/lead-catalog-order` moves from keep to delete. Arch's 10-29 18:57 ruling was superseded at 19:39 the same evening (the sort scored 477 of 550 against main's 495); the order now comes from an append-only ledger, which is on main (`services/intent_service/router_catalog_order.py`), and that ruling says the sort lane does not land. **So: keep 7, delete 12.** The tables below are as first written; read the catalog-order row with this note.
 
+**SECOND UPDATE, 09:46 fire: the four open issues re-read (the step this file said was not done). Two more move from keep to delete. Keep 5, delete 14.**
+- `claude/lead-1984-status-description` → delete. It is one of the STATUS description wordings; CXO's ruling on issue 1984 (2026-10-12) records that every wording failed its screen or full run and that Arch ruled no more wordings. The evidence is on the issue; the branch is a failed candidate.
+- `claude/lead-2184c` → delete. Arch's last word on issue 2184 (2026-11-01) is that it proceeds by resolution inside the operation, outside the router, so the description-wording lane this branch holds is no longer the route.
+- **Still keep (5):** `claude/lead-1970-framing-prompt-held` (1970 open; the router-prompt step is the part still held), `claude/lead-2195a` and `claude/lead-2195c` (2195 open: the remainder of the phase 3 deletions, each step under the gate), `claude/lead-2195b` (now established: the literal it deletes, `\bnext milestone\b`, is still on main, so this stopped step did not land another way), `claude/lead-2132s4` (2133 open; Arch's routing line there is a READ decline entry, which is what this candidate is).
+
 ## Keep (8): work that is not on main, on an open issue or with a ruling behind it
 
 Each wants a line in the keep file with this reason.
