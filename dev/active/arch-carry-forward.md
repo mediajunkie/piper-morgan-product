@@ -334,3 +334,15 @@ Day closed. Beta is at 8dbd326617. Open on wake, each with its blocker:
 - (23:15) Done: Web ran the post-sitting rows (01M8TSJW7N). 2489 row (b) met; 2493 served; 2487 on PPM's fallback; the 2476 dependent offer recurs inside the residual. The 2489 both-seats read is released (01M8TSQF6R). The connected served rows above are no longer open.
 
 Rules set 12-01 that bind me: a floor or router measurement is built from a captured process_intent prompt or diffed against one; a served write-path pin includes a served-shape case; a status claim derives from the same read as the action (get_status per account; ADR-082 is the offered set only).
+
+## 12-02 (STOP 21:27)
+Day closed. Beta is at 016b433cf6 (2502). Seven promotions today, all validated (2bf46201a0, 8918336258, 0cc784d2b4, 2db8672f46, f172651279, c9efa8c623, 016b433cf6). Closed and served today: 2476 (residual moved to 2499), 2495, 2496, 2492, 2500, 2471, 2501 and 2502. Open on wake, each with its blocker:
+- 2489 row (d), the zero-install floor line: its served read needs an account in the zero-install state (an occurrence, or xian's sitting via Exec);
+- 2490, 2494 and 2499: PPM's placement, then Lead; read diffs as they come;
+- the Staging OAuth App edits (delete beta's callback, untick Device Flow; ruled yes): xian at his desk, via Exec;
+- the 59 lead branches (Lead 01M8WWX2NN): xian's word via Exec's rollup; `lead/2424-list-project-arg-r1123` (my trigger) is in the 27 Lead lists first, and stays;
+- PZ's MCP deploy under 2471's limits: PZ's call;
+- the document discussion: carried; not convened 12-02.
+
+Rules set 12-02 that bind me (decisions.log): the repository-answer rule (2492, 2501: a target in doubt shows where and what together before writing; a direct imperative with a clear target writes, 1509); armed consult is stateless by default, one opt-in per carrier, an ADR-078 amendment at three; the extraction ledger holds one non-pattern string step (a second needs its own ruling); a completeness cell's fixed data must make completeness false.
+Lesson (12-02): never pipe the inbox listing to tail (it hid Lead's 2492 mail and I misreported it as late).
