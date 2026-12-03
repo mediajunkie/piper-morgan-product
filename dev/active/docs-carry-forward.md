@@ -2,7 +2,12 @@
 
 **Updated**: 2026-12-03 04:30. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-03 13:00)
+## NOW (12-03 13:30)
+- **Ready or Not is `distributed`** (published 12:48, website 5a696ac, Medium and LinkedIn URLs from xian via Comms 13:13, draft archived, done-note 01M8YWX3B2). Nothing owed on it.
+- **Owed 12-04 04:12 START:** the 12-03 omnibus (Sonnet subagent writes once, verify the final file), CSV rows with Step 10.6, Step 1d. The 12-05 piece "Writing It Down Is Not Enough" (Sat, insight, LinkedIn and Medium) publishes only on Comms PUBLISH-READY.
+- Blockers and held list as in the earlier blocks below.
+
+## (earlier) NOW (12-03 13:00)
 - **Ready or Not is `published`** (12-03 12:48, website 5a696ac, done-note 01M8YTQYJ5 sent). **Owed by xian: Medium crosspost only.** On his URL: mediumURL, `distributed`, canonicalSite `distributed` by column name, archive `drafts/ready-or-not.md` to `drafts/published/` and fix draftPath, validator, view rebuild, push, done-note to Exec. Comms owes the calendar altText and caption backfill (flagged). Step 1f resurfaces it.
 - **Owed 12-04 04:12 START:** the 12-03 omnibus (Sonnet subagent writes once, verify the final file), CSV rows with Step 10.6, Step 1d. The 12-05 piece "Writing It Down Is Not Enough" (Sat, insight, LinkedIn and Medium) publishes only on Comms PUBLISH-READY.
 - Everything else as in the earlier blocks below.
