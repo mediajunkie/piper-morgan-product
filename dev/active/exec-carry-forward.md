@@ -8,9 +8,9 @@
 
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
-## Thu 12-03 START
-1. Rollup is v1264 (rebuilt Wed 12-02). At START bump to Thursday, day 7 of 14. Bump regex: `v1264, rebuilt [0-9:]+ PST Wed 12-02`.
-2. Check every 12-02 log closed (census predicate). At 22:01, Docs and CIO were still open.
+## Thu 12-03 START (done 06:01)
+1. DONE 06:01: rollup v1266 (Thursday, day 7 of 14). Next bump regex: `v1266, rebuilt [0-9:]+ PST Thu 12-03`.
+2. DONE: every 12-02 log closed (checked at 06:01).
 3. xian's hand, at his desk (all on the rollup):
    - The MCP deploy line (2471's last row; MCP /health still c303931894 at 22:01): `gh workflow run fly-deploy.yml --repo mediajunkie/piper-morgan-product --ref main -f deploy_mcp=true`. PZ makes the post-deploy reads after he dispatches.
    - The Staging app cleanup: delete the beta Redirect URI, untick Device Flow, then a screenshot to me. Arch 01M8VYB2YT; recorded in decisions.log 12-02.
