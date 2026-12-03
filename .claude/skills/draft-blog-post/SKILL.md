@@ -1,8 +1,8 @@
 ---
 name: draft-blog-post
-description: Draft a blog post (narrative, insight, or Weekly Ship) for an editorial-calendar slot. Use when Comms is drafting a scheduled post, when PM hands off a slot, when starting from a source artifact (session logs, omnibus, Granola transcript), or when picking up an in-progress draft. Mandates a Phase 0 pipeline-inventory precondition (Layer C), carries voice discipline upstream from voice-pass to draft-time, applies the four-category opacity sweep before handoff, runs the verifiable-claims discipline at draft time, and enforces the calendar-row-at-draft-creation rule (Layer A) that prevents orphan drafts.
+description: Build the scaffold for a narrative or insight post in the editorial calendar, a beat outline PM writes from ("AI prompts human"). Use when Comms prepares the next post for a slot, when PM hands off a slot, when starting from a source artifact (session logs, omnibus, Granola transcript), or when converting or refreshing an existing scaffold. Mandates a Phase 0 pipeline inventory, the calendar row at file creation, and a sourced, status-checked outline with reference notes at the end. Comms writes prose only when PM asks for a full draft. To review PM's finished prose, use review-pm-draft.
 scope: role-specific
-version: 1.6
+version: 2.0
 created: 2026-05-15
 updated: 2026-12-03
 concept: "Concept: docs/internal/planning/comms/building-narrative-method.md (added 2026-10-14, sunset-or-renew inventory; CIO)"
@@ -10,40 +10,20 @@ concept: "Concept: docs/internal/planning/comms/building-narrative-method.md (ad
 
 # draft-blog-post
 
-> **Formatting rules have one source: `template-audit`** (PM, 2026-10-12, CIO's R6 decision D-C). Where this skill and `template-audit` disagree on a formatting rule (tease, metrics, title case, glosses, word count), `template-audit` wins, and this skill gets fixed to match.
+> **Comms builds scaffolds, PM writes prose** (PM 2026-10-07, "AI prompts human"). Since 2026-12-03 the scaffold is a **beat outline** (xian). Format, skeleton and worked example: `docs/internal/planning/comms/blog-post-template.md` § Scaffold mode. Reviewing PM's prose once it lands is `review-pm-draft`. Ships are Exec's (`draft-weekly-ship`).
+>
+> **Formatting rules have one home: `template-audit`** (PM 2026-10-12, CIO's R6 decision D-C). This skill cites check numbers ("template-audit #8") instead of restating rules. Where the two disagree, template-audit wins and this skill gets fixed.
 
-Draft a Piper Morgan blog post per editorial-calendar slot. Three phases — pre-draft orientation, in-draft guardrails, pre-handoff sweep — each carrying a piece of the discipline that the May 13 Ship #042 plain-language pass demonstrated needs to live upstream of voice-pass.
-
-> **Default output is a scaffold, not prose** (PM 2026-10-07, "AI prompts human"). **Since 2026-12-03 the scaffold is a beat outline** (xian): title and dateline, then beats as `# Beat N: <topic>` headings, each with bullets on what to cover (facts, numbers, quotes, no written sentences, no citations), then the footer placeholders, then the marked `=====  REFERENCE NOTES BELOW ...  =====` break with sources by beat, cautions and angles underneath. The format, the exact break line and a worked example are in `docs/internal/planning/comms/blog-post-template.md` § "Scaffold mode". Write a full draft only when PM asks for one. Phase 2's voice guardrails apply to the bullets' wording too, and Phase 3's sweeps run on the outline before it goes to PM.
+v2.0 (2026-12-03, CIO consult 01M8YXYD1C): scaffold-only. The prose sweeps moved to `review-pm-draft`, the Ship variant notes were dropped (`draft-weekly-ship` already covers them), and the May prose examples were dropped (they're in git history).
 
 ## When to Use
 
-Use this skill when:
+- Preparing the scaffold for a calendar slot (usually after `continue-narrative` confirms a beat)
+- PM hands off a slot ("prepare the next one")
+- Building from a source artifact (session logs, omnibus, Granola transcript, talk notes)
+- Converting an older scaffold to the current format, or refreshing one whose facts have moved
 
-- Comms is drafting a new blog post for a scheduled editorial-calendar slot
-- PM hands off a slot (e.g., "We're publishing X today" or "draft the next narrative")
-- Starting from a source artifact (session logs, omnibus, Granola transcript, conference talk notes)
-- Picking up an in-progress draft after a gap (especially after multi-day absence — voice guide may have moved)
-
-Do NOT use this skill for:
-
-- Workstream review memos (those are role-internal cohort artifacts, not public prose)
-- Inter-agent mail (different voice register; internal docbase keeps semicolons, "load-bearing," etc.)
-- Internal documentation, ADRs, PDRs (different audience; different conventions)
-
-## Variant Detection
-
-Three variants. Detect from the editorial calendar entry's `theme` field:
-
-| Theme | Variant | Structure | Length target | Syndication |
-|---|---|---|---|---|
-| `building` | Narrative | Chronological beats; story arc | ~800–1300 words | Medium only |
-| `insight` | Insight | Time-decoupled argument | ~800–1300 words | Medium + LinkedIn |
-| `ship` | Weekly Ship | Section-based summary | no fixed range, norm ~1,630 words (template-audit calibration table) | LinkedIn only |
-
-Length is a creep guard, not a minimum — voice and substance carry the calibration. If a draft significantly exceeds these, ask whether each section is doing argumentative work or just covering territory.
-
-Ship variant has Ship-specific structural elements (see Phase 2 below).
+Not for: PM's prose (`review-pm-draft`), the Weekly Ship (`draft-weekly-ship`), workstream review memos, mail, or internal docs.
 
 ## Phase 0 — Pipeline inventory (precondition — MANDATORY)
 
@@ -153,193 +133,69 @@ After the calendar-row check, before drafting body content:
 
 ### Source check
 
-If drafting from a source artifact (session log, omnibus, Granola transcript):
+If building from a source artifact (session log, omnibus, Granola transcript):
 - Note the source file path(s) for citation when claims need verification
 - Identify the dateline range that's substantively in scope (when the work happened, not when you're writing)
-- For Ships specifically, dateline = the workstream-review window (Fri–Thu)
 
 ### Cadence check
 
-- Wednesday Ships, Tuesday + Thursday narratives, Saturday + Sunday insights, no Friday post (per `reference_publishing_cadence` memory)
-- Footer teases the next scheduled **non-Ship** item on the calendar, whatever its category. A Ship itself carries no tease (template-audit #6)
-- Syndication targets by category (see table above) shape final-pass calibrations but don't drive drafting
+- Ship Tuesday, narrative Thursday, insight Saturday (xian 11-17, from Ship #070 on 11-24). Check the calendar for exceptions.
+- The footer tease target is the calendar's next **non-Ship** post: compute it with template-audit #6's snippet, don't eyeball it.
 
-## Phase 2 — In-draft guardrails
+## Phase 2 — Build the outline
 
-These are not gates. They're guardrails surfaced as a sidebar reference. The point is to absorb voice work upstream so voice-pass is voice work, not janitorial.
+Start from the skeleton block in `blog-post-template.md` § Scaffold mode. The working area is the beats. Everything else goes under the break line.
 
-### Voice discipline reminders (apply as you draft)
+### Beats
 
-Recurring editorial moves PM applies at voice-pass that should live at draft time:
+- One `# Beat N: <topic>` heading per beat, in story order for a narrative and argument order for an insight. Insights don't need chronology.
+- Under each beat, bullets on what to cover: the facts, numbers, times and **verbatim** quotes PM needs. Write no sentences for PM, no citations and no notes to self. A bullet can be a fragment.
+- An insight usually opens on the principle and closes on what it means for any team (the product-manager reach). A narrative opens on the scene.
+- Mark optional material as optional in the bullet ("Optional: ...").
+- Wording in bullets still follows the public-prose rules, because PM may lift a bullet as written: no semicolons (template-audit #8), no "load-bearing" (#9), no "cohort" (#10), agents never "people" (#11), no tics or "honest" (#12).
 
-- **Parenthetical-gloss on first use** for role-names and unavoidable jargon — e.g., *"the product-management role (Piper Alpha)"*, *"calendar-offer policy (that is, when and how Piper offers to connect your calendar)"*
-- **Affirmative direct over disclaim-then-affirmative** — "The interesting part was the cleanup list" reads stronger than "The interesting part wasn't the verdict — it was the cleanup list" (when no real assumption needs correcting)
-- **No semicolons in published prose** — split semicolon-joined clauses into separate sentences (or drop one half). Internal docbase still uses semicolons; this is public-prose only.
-- **Temporal-relationship over inside-baseball date stamps** — "overdue in this time window" beats "filed May 10 (post-window)" when the relationship is the point and the specific date doesn't earn its keep
-- **No number-led titles** — numbers belong inside the piece, not in the title
-- **No superlatives without verification** — don't claim "longest"/"most"/"biggest"/"first"/"on record" without 30-second history check. Show the math or soften (substantial / comparable to / below)
-- **"Load-bearing" is internal-only** — public prose tilts to "critical" or "central"
+### Every fact sourced, every status current
 
-### Verifiable-claims discipline (mark uncertainty at draft time)
+- Every fact and quote gets a source line in **Sources by beat** below the break (log path + line, omnibus line, decisions.log line, commit, issue). Re-open each quote at its source, and record the count ("5 of 5 match").
+- Anything that can move (issue state, served build, a hold or ruling) gets re-checked when the scaffold is built or refreshed, with the date read. Say "re-check the week you write" in the beat if it can move again.
+- Superlatives ("first", "longest", "most") need a check. Name the check in the notes, or soften.
+- If something can only come from PM, put it in the notes as a question, not as a bracket in the working area.
 
-For every comparative claim, count, named pattern, or specific number:
-- Source-check before filing the draft
-- If you can't verify and want PM to supply, use the bracketed form: `[FACT-CHECK NOTE for PM: <what you can't verify and where you'd look>]`
-- The April 2026 Ship #040 workstream correction (4 fact errors) and the May 10 Inchworm fact-scrub (6 fabrications caught) both demonstrated the pattern. This is cohort-wide draft-time discipline, not Comms-only.
+### Reference notes (below the break)
 
-### Structural notes — Narrative variant
+The sections are listed in the template: About this outline, Sources by beat, Already told elsewhere, Careful with these, Possible angles, Left out on purpose. Search the published posts for the same dates before writing "Already told elsewhere".
 
-- Frontmatter: image / alt / caption (PM fills during final edit; leave blank)
-- Title (`# Post Title`) — no number-led; reads as a phrase, not a stat
-- Dateline italicized on its own line: `*Date – Date, Year*` (en-dash between dates)
-- Opening: the hook. One paragraph, two at most. Set the scene.
-- Body: `#` for top-level beats (story arc), `##` for subsections only when genuinely needed
-- Footer: horizontal rule, then two italicized paragraphs — next-post teaser + reader question
+## Phase 3 — Before PM sees it
 
-### Structural notes — Insight variant
+- **Tease target**: computed with template-audit #6's snippet. The title it names is a working title until PM locks it. Say which in the placeholder.
+- **Opacity in the bullets**: role names, acronyms, issue numbers and in-jokes are fine in the reference notes. In the working area, gloss or translate anything a reader wouldn't parse, so PM doesn't carry it into prose (template-audit #14, #15).
+- **Pattern, PDR and ADR names** checked against the source document, not paraphrased from an omnibus.
+- **Placeholders**: only `[TEASE: ...]` and `[Reader question ...]` in the footer. template-audit #5 fails them at publish time, so PM fills them.
+- **Commit** the scaffold with its calendar row (`status=drafted`, draftPath set) in one commit, and log it.
 
-- Same frontmatter / heading / footer conventions as narrative
-- Difference: time-decoupled. Insights argue a point; narratives walk a chronology. Don't force chronological beats onto an insight.
-- Pairing context: insights often pair (related or contrasting); footer teases the next scheduled non-Ship item, whatever its category
+## Anti-patterns
 
-### Structural notes — Ship variant
-
-Section-based summary, not a narrative arc. See `docs/internal/planning/comms/blog-post-template.md` §"Ship Post Variant" for the canonical convention.
-
-- **Section structure**: Product & Experience / Engineering & Architecture / Methodology & Process Innovation / etc. See the most recent published Ship for current shape.
-- **Blog-post list**: every Ship includes a list of the prior week's other publications. Heading-flexible (pick a name that reads as part of the post, not boilerplate). One bullet per publication, ordered by publish date: date + em-dash + linked title + em-dash + one-line teaser. Exclude the Ship itself.
-- **Featured image fallback**: if two narratives have strong candidate cartoon images, file both inline with a note for PM ("PM: pick one"). PM has voice on which carries the Ship.
-- **Metrics**: a **bullet list, never a table** (`**Issues closed:** 25`). Medium and LinkedIn don't render markdown tables (PM 2026-07-08, template-audit's Ship rules).
-- **Image**: typically `piper-ship.png`, reused across Ships. PM may leave alt/caption empty.
-
-## Phase 3 — Pre-handoff sweep
-
-The substantive gate. Run this before handing the draft to PM for voice-pass.
-
-### Four-category opacity sweep
-
-Scan the draft for these and translate:
-
-1. **Agent role names as proper nouns** (Lead Dev, Architect, PPM, CXO, CIO, HOST, Exec, PA, Comms)
-   - Translate to role functions with optional parenthetical-gloss form on first use (**narratives and insights only**: Ships name agents directly, template-audit #14 Ship row)
-   - Example: "Piper Alpha noticed..." → "the product-management role (Piper Alpha) noticed..."
-
-2. **Internal acronyms not glossed** (M2 / M2d / M2e, MVP, BYOC, ADR, PDR, MUX, UAT, AAXT, etc.)
-   - Expand, replace, or gloss inline
-   - Example: "the M2d gate landed" → "the gate-criteria milestone landed"
-
-3. **Issue/commit numbers in narrative prose** (#1018, commit `fc79de31`, ADR-061)
-   - Drop, move to footnote, or replace with role-functional description
-   - Keep where they carry coordinate-function (the metrics list, GitHub references in technical-detail sections)
-
-4. **Gnomic self-references** that need shared context to parse
-   - Examples: "the cohort was running the methodology fluently"; "the catch caught itself"
-   - Replace with concrete language
-
-### Length check
-
-- Word count against target (narrative/insight: ~800–1,300, and >1,600 is a question for PM, not a defect. Ship: no fixed range, norm ~1,630. Both per template-audit #13)
-- If significantly over: ask which sections are doing argumentative work versus covering territory
-- Trim covers-territory sections; keep argumentative ones
-
-### Footer-tease verification
-
-- Pull the next scheduled item from the editorial calendar
-- Verify your footer teases THAT item (the next non-Ship post), whatever its category
-- Update if the calendar has shifted since drafting started
-
-### Pattern / principle name verification
-
-When the post references a PDR, ADR, Pattern, or methodology doc by name:
-- Verify the name against the canonical source document
-- Don't paraphrase from memory or from omnibus summaries
-- This is the discipline adopted after the April 16 PDR-004 correction (multiple post-publication corrections from paraphrased names)
-
-### Verifiable-claims sweep
-
-- Resolve any remaining `[FACT-CHECK NOTE for PM]` brackets if you can verify them yourself
-- Leave the brackets that genuinely need PM input
-- Surface them in the handoff message so PM knows where to look
-
-### Voice spot-check
-
-Final read for the patterns in Phase 2:
-- Any semicolons in public-prose sections? Split or drop.
-- Any "load-bearing" outside quoted internal material? Tilt to "critical" or "central."
-- Any number-led titles? Move the number inside.
-- Any disclaim-then-affirmative constructions that aren't doing real work? Convert to direct affirmative.
-- Any inside-baseball date stamps where the relationship is the point? Convert to relationship language.
-- Any superlatives that can't be verified in 30 seconds? Show the math or soften.
-
-## Anti-patterns to avoid
-
-| Don't do this | Why | Do this instead |
+| Don't | Why | Instead |
 |---|---|---|
-| Skip pre-draft reading because "I know the voice guide" | PM updates the guide; PROPOSED blocks change | Read at session start when drafting after >2 day gap |
-| Wait until pre-handoff to apply voice discipline | Voice-pass becomes janitorial; PM does the upstream work | Apply voice discipline at draft time per Phase 2 |
-| Leave `[FACT-CHECK NOTE]` brackets in for things you could verify | Pushes load onto PM that you could carry | Source-check at draft time; leave brackets only for genuine PM-only knowledge |
-| Drop role-names entirely without preserving the agent identity | Loses the "honest about how the team works" voice | Use parenthetical-gloss form on first use, role-function thereafter |
-| Put Ship metrics in a table | Medium/LinkedIn don't render markdown tables | Bullet list (`**Issues closed:** 25`), per template-audit |
-| Use deadline as default pacing | Deadlines are triage tools; work that can be done now should be done now | Draft when you have the context, not at the deadline |
-| Save the draft file without creating a calendar row | Produces orphan drafts that go untracked for weeks (May 24 incident: 4 orphans, 4–7 weeks each) | Calendar row + draft file in the same commit. Status=`drafted` if no pubDate yet |
+| Write paragraphs "to save PM time" | PM's outside feedback (10-05): posts had started to sound AI-written | Bullets of facts and quotes |
+| Put citations or notes in the beats | Clutters PM's working area (xian 12-03) | Sources by beat, below the break |
+| Carry a status forward without re-reading it | 12-12's scaffold said "held" a week after the change landed (found 12-03) | Re-check movable facts at build and at refresh |
+| Save the file without a calendar row | Orphan drafts (May 24: 4 orphans, 4-7 weeks each) | Row and file in the same commit |
+| Restate a formatting rule here | Copies drift | Cite the template-audit check number |
 
-## Quality checklist (before handing off)
+## Checklist (before telling PM it's ready)
 
-- [ ] **Calendar row exists** with status=`drafted` (if forward-drafted) or status=`queued` (if pre-scheduled) — and was committed alongside the draft file
-- [ ] Frontmatter present with `image:` / `alt:` / `caption:` blank for PM
-- [ ] Title is not number-led
-- [ ] Dateline matches the substantive work window (not the drafting date)
-- [ ] All four opacity-sweep categories cleared (role names, acronyms, issue/commit numbers, gnomic shorthand)
-- [ ] All `[FACT-CHECK NOTE]` brackets are genuine PM-knowledge gaps
-- [ ] All named PDRs / ADRs / Patterns / methodology docs verified against canonical source
-- [ ] No semicolons in public-prose sections
-- [ ] No "honest" stems (`grep -n -i honest <draft>`): a Claude-ism (PM 2026-09-29, recurred 2026-10-18). Rephrase to what the honesty consists of.
-- [ ] No "load-bearing" outside internal-context quotes
-- [ ] Word count within target range (or trim plan named)
-- [ ] Footer teases next scheduled item per editorial calendar
-- [ ] Ship variant: blog-post list present, featured-image option(s) named, metrics as a bullet list
-
-## Examples
-
-### Example 1 — Ship #042 plain-language pass (May 13)
-
-Source: original Ship #042 draft at 1831 words / 133 lines, internal voice register, multiple inside-baseball references.
-
-Phase 3 application:
-- Role-name sweep: "Lead Dev / Architect / PPM / CXO / HOST" → "developer / architecture role / product-management role / experience-design role / etc."
-- Acronym sweep: "M2/M2d/M2e/M2f/M2g, MVP, BYOC, ADR, PDR, MUX, UAT" expanded or replaced
-- Issue/commit sweep: numbers removed from narrative prose; preserved in metrics table
-- Gnomic sweep: "the cohort was running the methodology fluently" → "the team's recent shipping pace"; "the catch caught itself" → "that same checklist caught a problem in its own quality rubric"
-
-Result: 1252 words / 107 lines (~32% reduction) pre-blog-list addition; 1402 words / 120 lines with the list. PM published with minor cross-post edits.
-
-### Example 2 — Inchworm fact-scrub (May 10–11)
-
-Phase 2 application (verifiable-claims discipline):
-- Source-checked the post's position-notation system against Nov 21–23 2025 session logs
-- Caught a fabricated position-notation system, incorrect subtask hierarchy, falsified speedup claim
-- Filed 6 `[FACT-CHECK NOTE for PM]` brackets at draft time
-- Resolved 5 from session-log re-reading; left 1 for PM (only PM had the relevant memory)
-
-Demonstrated that fact-verification belongs at draft time, not at PM voice-pass.
-
-## Composition with voice-pass
-
-The voice/tone guide carries PROPOSED blocks that are pending PM voice-pass. The skill reads the guide at session start and treats both states:
-
-- **Voice-passed (canonical)**: apply unconditionally. The discipline is settled.
-- **PROPOSED**: apply with awareness. PM may revise during voice-pass; apply best-effort.
-
-When PM voice-passes a PROPOSED block, it promotes to canonical automatically — the skill is reading the file, not encoding the discipline statically. No skill rewrite needed for individual voice-pass landings.
-
-When the guide gains a new editorial move worth absorbing upstream, file a memory entry first (per the May 13 formalization pattern — memories → voice-guide PROPOSED → voice-pass → canonical → optional template/skill update if procedural enough).
+- [ ] Phase 0 scripts run, drift addressed
+- [ ] Calendar row exists (`drafted`, draftPath), committed with the file
+- [ ] Skeleton shape: title, dateline, `# Beat N:` beats with bullets only, footer placeholders, the exact break line, reference notes
+- [ ] Every fact has a source line, quotes re-opened with a count
+- [ ] Movable facts re-checked, dated
+- [ ] Tease target computed (template-audit #6)
+- [ ] Bullet wording passes template-audit #8-#12
 
 ## Cross-references
 
-- Blog-post template: `docs/internal/planning/comms/blog-post-template.md` (canonical structure + pre-draft preamble)
-- Voice/tone guide: `docs/internal/planning/comms/xian-voice-tone-guide.md` (voice discipline, both canonical and PROPOSED)
-- Editorial calendar: `docs/internal/planning/comms/editorial-calendar.csv` (slots, dates, slugs, alt text)
-- Open-topics tracker: `dev/active/comms-open-topics.md` (state-of-play, deferred items)
-- Publishing cadence memory: `feedback_publishing_cadence` (Fri–Thu sprint week schedule)
-- Syndication targets memory: `feedback_syndication_targets_by_category`
-- Downstream skill: `publish-to-blog` (handles the canonical site publication + frontmatter finalization)
+- Format and skeleton: `docs/internal/planning/comms/blog-post-template.md` § Scaffold mode
+- Upstream: `continue-narrative` (is there a beat?). Downstream: `review-pm-draft` (PM's prose), then `template-audit`, then `publish-to-blog` (Docs)
+- Voice and tone: `docs/internal/planning/comms/xian-voice-tone-guide.md`. House terms: `docs/internal/planning/comms/blog-style-guide.md`
+- Calendar: `docs/internal/planning/comms/editorial-calendar.csv`

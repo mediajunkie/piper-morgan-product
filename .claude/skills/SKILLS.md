@@ -16,7 +16,8 @@ This directory contains formalized Agent Skills - self-contained procedural inst
 | [audit-cascade](./audit-cascade/SKILL.md) | Cross-role | Systematic audit-and-correct between phases; implements Pattern-049 | 1.0 |
 | [discovered-work-capture](./discovered-work-capture/SKILL.md) | Cross-role | Capture discovered issues immediately; prevents invisible work | 1.0 |
 | [publish-to-blog](./publish-to-blog/SKILL.md) | Role-specific | Publish finished blog post to pipermorgan.ai; bridge editorial calendar to website repo | 0.27 |
-| [draft-blog-post](./draft-blog-post/SKILL.md) | Role-specific | Draft a blog post (narrative, insight, or Weekly Ship); carries voice discipline upstream from voice-pass to draft-time | 1.0 |
+| [draft-blog-post](./draft-blog-post/SKILL.md) | Role-specific | Comms: build the beat-outline scaffold PM writes a narrative or insight from (format since 2026-12-03); Phase 0 inventory, calendar row, sourced and status-checked outline | 2.0 |
+| [review-pm-draft](./review-pm-draft/SKILL.md) | Role-specific | Comms: review PM's prose from handover to distributed: fact-check, edits with PM's OK, template-audit, PUBLISH-READY, served check, crosspost relay | 1.0 |
 | [cleanup-dev-active](./cleanup-dev-active/SKILL.md) | Cross-role | Triage and archive stale files from dev/active/; prevents working directory bloat | 1.0 |
 | [draft-weekly-ship](./draft-weekly-ship/SKILL.md) | Exec | Draft the Weekly Ship newsletter from workstream memos; loads canonical artifacts (process guide / template / voice guide / latest published Ship) before drafting | 1.0 |
 | [duty-cycle-tick](./duty-cycle-tick/SKILL.md) | Cross-role | Execute one autonomous duty-cycle fire (START/WATCH/WORK/STOP); holds the durable procedure so the cron prompt stays thin. **Originated as a PoC (CIO dogfooding 2026-06-06); long since graduated to cohort-wide use.** | 1.46 |
@@ -63,7 +64,8 @@ Skills for specific workflows or roles.
 
 - **publish-to-blog** - Docs/Comms: publish finished post to pipermorgan.ai, update editorial calendar
 - **draft-weekly-ship** - Exec: draft Weekly Ship newsletter from workstream memos using canonical artifacts
-- **draft-blog-post** - Comms: draft narrative / insight / Ship for editorial-calendar slot; voice + verifiable-claims discipline upstream
+- **draft-blog-post** - Comms: beat-outline scaffold for a narrative or insight slot (PM writes the prose)
+- **review-pm-draft** - Comms: review PM's prose through PUBLISH-READY, served check and crosspost relay
 - **create-omnibus** - *(shipped — see Available Skills table above)* Docs agent daily synthesis
 - **create-gameplan** - *(planned)* Lead Dev sprint planning
 - **run-debug-protocol** - *(planned)* Systematic debugging framework

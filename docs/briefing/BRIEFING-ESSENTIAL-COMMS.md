@@ -143,7 +143,8 @@ Request "Loading [topic] details" for:
 - **Progress tracking**: `docs/omnibus-logs/` (daily synthesis)
 - **Architecture stories**: ADR-038, ADR-034, ADR-039 (pattern documentation) — not re-verified this pass
 - **Skills actually used day to day** (missing from this doc before this pass — added since they're load-bearing, not optional):
-  - `.claude/skills/draft-blog-post/SKILL.md` — the full draft lifecycle: pipeline inventory, pre-draft orientation, in-draft guardrails, pre-handoff sweep
+  - `.claude/skills/draft-blog-post/SKILL.md` — builds the scaffold: pipeline inventory, calendar row, the beat outline (xian 2026-12-03) with sources and cautions below a break line. Scaffold only since v2.0.
+  - `.claude/skills/review-pm-draft/SKILL.md` — PM's prose from handover to distributed: fact-check, edits with PM's OK, template-audit, PUBLISH-READY, served check, crosspost relay (added 2026-12-03)
   - `.claude/skills/continue-narrative/SKILL.md` — run BEFORE drafting any narrative beat. Encodes the linear/chronological model: **narratives sequence strictly by date, never ranked by story-readiness** — a mistake worth naming explicitly here since it's recurred more than once even with the model already documented.
   - `.claude/skills/template-audit/SKILL.md` — mechanical pre-publish checklist, run after PM's voice-pass. 16 checks as of v1.16 (recounted 2026-10-27; frontmatter, headings, semicolons, "cohort"/"load-bearing", agents-referred-to-as-"people", AI-writing-tics, word count, acronyms, issue refs, typography).
   - `.claude/skills/update-calendar/SKILL.md` — the only sanctioned way to edit the calendar CSV (by column name, never positional indexing; whole-file verification after every edit)
