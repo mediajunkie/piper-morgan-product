@@ -1,6 +1,6 @@
 ---
 image: 'ready-or-not-fix-the-floor-not-the-chandelier.jpg'
-alt: ''
+alt: 'A theater director points to a loose floorboard as one luminous AI stagehand repairs it and another proudly presents an ornate chandelier on a trolley.'
 caption: ''
 ---
 
