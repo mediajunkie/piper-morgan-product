@@ -8,69 +8,53 @@ caption: ''
 
 *November 9–11, 2026*
 
-With the end of October approaching I really didn't want to postpone the beta date again. I mean, if I had to I definitely would but I'd rather not and I was pulling out all the stops, driving the agent team to stay on target, and doing my best not to block things.
+<!--
+SCAFFOLD, not a draft ("AI prompts human"). Comms supplies the shape, the verified facts and the quotes. You write the prose. Everything below the title and dateline is notes for you. Delete it as your prose replaces it.
+Slot: Sat 2026-12-05 (insight, tentative per your 11-18 yes to the sketch). Title SET by xian 12-03: "Writing It Down Is Not Enough" (Thu 12-03's footer teases it: "in which the agent team realizes that logging a decision is not the same as telling whoever needs to abide by it"). Restored 12-03 by Comms: an admin-UI paste of the Ready or Not prose had replaced this scaffold (3f3e69021a), and that prose now lives in ready-or-not.md.
+Sources: a Sonnet subagent read the Nov 9 to 11 omnibus logs and decisions.log, 11-19. Comms re-opened its quotes at source: 5 of 5 match. Files are docs/omnibus-logs/2026-11-DD-omnibus-log.md, cited "Nov DD lNN"; "dl NNNN" is a decisions.log line.
+-->
 
-On October 20 I realized the team had instituted a two-deploys-a-day cap and I overruled that (unasked for) decision, instead prescribing "a readiness based process and no limit to number of deploys per se."
+## The principle (one line, yours to word)
 
-That same day, I was still allowing new issues onto the must-close list, in this case a mouthful called "[UX] Calendar settings 'Refresh List' on an unconnected calendar shows the signed-out modal while the session is valid."
+Writing a decision down is not telling the people who have to act on it. The record was correct, and the agent who needed it waited about 16 hours because nobody sent it.
 
-The team closed that on one October 30, my birthday and the targeted date to complete the MVP milestone and allow progress from alpha to beta.
+## The episode, in order (facts verified)
 
-# What got added to the pile
+**1. Nov 6 to 9: your sprint ruling and its objection window.**
+- You ruled two-week Production sprints from Fri 11-13, with the Ship staying weekly, and opened an objection window. [ruling dl 3133, Nov 6 10:33; window closed with 0 objections dl 3244, Nov 9 12:11]
+- Nov 9 morning you approved the first sprint plan, adding that "some of the bullet points are inhumanely run-on". [dl 3238 (an agent recording your words)]
 
-Over the next three days I admitted a few more issues to our beta blockers list:
+**2. Nov 9 noon: the window closes, and the tally goes in the record.**
+- Zero objections. At 12:11 Exec wrote the tally (9 of 11 no objection, Lead's silence "not counted as consent") into decisions.log. Exec sent no mail. [dl 3244; Nov 9 l67]
 
-When the production database died inside a running machine and nothing restarted it or raised an alert for over four hours, I ruled that we had to build an outside restarter in this sprint.
+**3. Nov 9 afternoon to night: the agent who needed it keeps waiting.**
+- PPM's logs through the evening say the tally is not in mail, and its 21:33 note defers it to "Exec, to send". PPM was waiting for mail and didn't look in decisions.log. [Nov 9 l113; Nov 10 l50]
 
-A fix for GitHub queries that reported success when they had failed, tests that affirmed the false success, and responses claiming "0 issues closed" when the repo in question showed 19 during the week in question.
+**4. Nov 10 early morning: the omnibus surfaces it.**
+- Docs' Nov 9 omnibus flagged the gap. At 04:21 Exec called it Exec's own slip and mailed the tally to PPM and every other seat at 04:22. PPM acted at 04:25, about 16 hours after the record. [Nov 10 l50, l95]
+- CIO named the shape: "a record isn't a delivery". [Nov 10 l50]
+- Exec's rule: "A ruling recorded in decisions.log also goes out by mail the same hour." [Nov 10 l95]
 
-* Stopping Piper from interpreting questions referring to "this document" with no document in the chat as a request for repo metrics.
-* Correcting GitHub answer that tangled up info about the user's calendar events and  their repo.
-* Making sure a setting doesn't claim "Calendar Connected" when the user has not actually checked the box giving permission to access their Google calendar.
+**5. Nov 11: the rule's first real test.**
+- Your keychain ruling ("We do need to keep my local keychain off-limits, at least without permission") was recorded and mailed to all ten other seats in the same hour, and every seat logged reading it within minutes. [Nov 11 l51]
 
-Every addition involved the product telling the user something false about their own work, their account, or something as mundane as a database outage. 
+## Your angle, maybe
 
-One other must-close issue kept on the pile would provide an in-app feedback for future beta testers.
+- A decision log is a place to look things up, not a way to tell anyone. Whoever writes it down also has to send it.
+- The person waiting did what you'd hope: they waited for the message instead of guessing. The gap was on the sending side.
+- Product-manager reach: "it's in the doc" is a sentence that sounds like communication and isn't. Who was told, and how do you know they got it?
 
-By the evening of October 23 the list was down to three open issues, none of which were rated a must-close.
+## Careful with these (accuracy)
 
-# What didn't make the cut
+- **Low stakes.** Nothing went wrong in the gap. The sprint ruling itself had already gone out. Only the tally was late. Don't overclaim harm: the cost was a delay.
+- **"PPM never read decisions.log"** comes from PPM's own log. The Nov 9 omnibus (l113) notes it couldn't confirm that independently. "PPM was waiting for mail" is safe.
+- **Overlap:** Ship #069 "Off-Limits by Default" told the keychain ruling. Use it here as one sentence, as the rule's test, not as the story.
+- There's a second, smaller version the same days: Arch's mail wakes acted on 165 memos without filing them (Nov 10 l53). Useful only if you want a second example. It may muddy the theme.
+- No xian quote exists about the gap itself. This is an agent-to-agent story that you watched.
+- Agents are "agents" or by role, never "people" or "someone".
 
-I resisted anything that seemed overbuilt, required only for a production release if not afterward (a fast-follow, a dot release, a possible future enterprise milestone). I wrote to the agent team, "I'm the only human dedicated to this project. 
+---
 
-It's one thing to design an eventual plan suitable for a product in production with user numbers in the two to three digits or higher, but to require that now, in alpha, with only me here is a recipe for work stoppage."
+*Next on Building Piper Morgan: [TEASE: the next non-Ship post. On the calendar today that is Thu 12-10 "Open, Then Hold" (tentative, arc 3). Needs your final title before this goes to Docs.]*
 
-# Stuff I found testing
-
-In the home stretch I finally had time to focus on manual testing, and I started finding issues which had to be triaged. Were they really needed to be handled to hit our goal? 
-
-With two days left in the milestone (unless I had to reschedule the deadline once again), this could mean racking up a bunch of new issues, or could they be tracked and added to the next milestone.
-
-For example, Piper ignored the word "two" in the phrase "last two new issues." I could tell this sort of error and the resulting confabulation would require more than patching and ruled that it needed to be "diagnosed and prioritized in the private beta sprint." 
-
-By that I meant the early phase of the production milestone where'd allow people into the private beta by invitation but not yet make the beta publicly available.
-
-On October 29, the day before the deadline, the issue list wavered, going up from 3 to 4 issues and then back down to two.
-
-A few issues were partly complete, with other parts not needed for this milestone yet. In each case I ruled we split the issues so we could close the one in the MVP milestone and track the remainder in the subsequent Production milestone.
-
-An issue I wasn't willing to let slide was a scenario where Piper writes an issue in the incorrect repo. I insisted that Piper should "ask which repo if none is specified yet."
-
-# Hitting the 0.9 mark
-
-On October 30 we were still finding issues, including a situation in which an action could affect the data of the wrong user. I ruled we needed to check this before the first beta invitation and not invite beta users onto the final alpha build.
-
-I reminded the team that the beta should have basic functionality working but is not guaranteed to be beta free and that in fact we would be sharing all the known issues with beta testers, if only to save them the trouble of encountering those problems cold or wasting time reporting. 
-Thet team set up a label to track fixes that are on main but not yet on the served build.
-
-We closed the MVP milestone that afternoon (and there was much rejoicing), and cut a new release "officially 0.9.0.0 (tag v0.9.0.0), and conversationally 0.9." (The alpha versions were all 0.8, and when we hit the Production milestone we will finally get to the 1.0 version of Piper Morgan).
-
-# Into the beta
-
-It took another day and more to get the beta program started properly but the wave of relief I felt after the 11-month alpha testing period closed on reaching the MVP milestone made for a happy birthday indeed, and one that pushed the team to its limits to achieve.
-
---
-
-*Next on Building Piper Morgan, "Writing It Down Is Not Enough," in which the agent team realizes that logging a decision is not the same as telling whoever needs to abide by it.*
-
-*Have you hit any big milestones, with or without agentic assistance lately? If so, congratulations! What tough calls did you have to make to get there?*
+*[Reader question, yours to write. A start: "Where does your team write decisions down, and who makes sure the right person actually hears about them?"]*
