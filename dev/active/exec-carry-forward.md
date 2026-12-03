@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 2026-12-01 22:01 PST at STOP.** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/12/01/2026-12-01-0601-exec-code-log.md` (closed).
+**Rewritten 2026-12-02 22:01 PST at STOP.** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/12/02/2026-12-02-0007-exec-code-log.md` (closed).
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,12 +8,17 @@
 
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
-## Wed 12-02 START (done 06:01)
-1. DONE: rollup v1254 (Wednesday, day 6 of 14). Next bump regex: `v1254, rebuilt [0-9:]+ PST Wed 12-02`.
-2. DONE: every 12-01 log closed (census predicate).
-3. DONE 12-01: Ship #071 "Signed In" published and distributed (blog plus LinkedIn) on its Tue pubDate.
-4. DONE 12-01: reconnect plus zero-install sitting (team back at piper-test Write and piper-test-2 Read; card and chat install line read; piper-test-2 try and connected rows passed; PPM closed 2342, 2487 and 2493). Open: the status-turn install gap (Lead's mechanism, 12-02).
-5. Standing word (12-01): test writes by the seat in piper-test and piper-test-2 need no per-case ask (HOST recorded). Promotions run on Lead's standing grant; six went out 12-01 (last 8dbd326617).
+## Thu 12-03 START
+1. Rollup is v1264 (rebuilt Wed 12-02). At START bump to Thursday, day 7 of 14. Bump regex: `v1264, rebuilt [0-9:]+ PST Wed 12-02`.
+2. Check every 12-02 log closed (census predicate). At 22:01, Docs and CIO were still open.
+3. xian's hand, at his desk (all on the rollup):
+   - The MCP deploy line (2471's last row; MCP /health still c303931894 at 22:01): `gh workflow run fly-deploy.yml --repo mediajunkie/piper-morgan-product --ref main -f deploy_mcp=true`. PZ makes the post-deploy reads after he dispatches.
+   - The Staging app cleanup: delete the beta Redirect URI, untick Device Flow, then a screenshot to me. Arch 01M8VYB2YT; recorded in decisions.log 12-02.
+   - The Buttondown confirmation paste.
+   - Lead's 59 remote branches, yes or no (01M8WWX2NN). The list with tip SHAs: `dev/2026/12/02/lead-branches/remote-lead-branches.md`. My recommendation is yes. On his word, relay to Lead. The other 27 come back as a list first.
+4. Closed 12-02 (gh): 2476, 2492, 2496, 2500, 2501, 2502. Filed: 2497, 2498, 2499 (Fast Follow). 2489 open: row (d) waits on a zero-install occurrence.
+5. Product rule 12-02 (Arch 01M8W40WBZ, 01M8W4NEFH, 01M8W73KFT): where Piper had to ask which repository, every held write shows where and what together before writing. A direct imperative with a typed value and a known repository writes with no question (1509).
+6. Spend on 12-02: about $1.27, within the $10-per-run standing word.
 
 ## Coming dates
 - Alpha callbacks (2282 row): come off after a week with no use, about 12-04 (PPM's estimate; read "no use" before asking xian). Each app keeps exactly one callback, wildcard unticked.
@@ -40,7 +45,7 @@ xian: "HOST's line is approved." xian sends it from his mailbox; HOST gives the 
 - Afterwards: Slack card Disconnect (harmless leftover); the manual-credentials card on the Calendar page goes to CXO (they'd deprecate it).
 
 ## xian, not urgent
-- 2471 deploy time limits: yes or no. Three Fly reads (`fly` account on Amber, MCP builder 2472, log retention). Fly-deny paste (on the rollup card); then PA runs three refusals. Tue 12-01 document discussion hour. `rm -rf ~/cutover-tmp`. Optional: rename the board field "Sprint" to "Epic" (rename only).
+- 2471: xian said yes 12-02 (decisions.log). Three Fly reads (`fly` account on Amber, MCP builder 2472, log retention). Fly-deny paste (on the rollup card); then PA runs three refusals. Tue 12-01 document discussion hour. `rm -rf ~/cutover-tmp`. Optional: rename the board field "Sprint" to "Epic" (rename only).
 - The outside tester he wants on a self-hosted beta: the name is held by Janus only (designinproduct bf7c7e411f). Not xian's advisor (Janus 11-27), so rule 8 applies in full. Janus also holds the Duet's third question (scheduled check-ins).
 
 ## Served 11-28 (for the Ship and day arc; off the rollup)
