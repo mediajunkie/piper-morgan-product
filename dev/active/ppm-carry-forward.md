@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-12-01 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
+**Last rewritten**: 2026-12-02 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -1193,7 +1193,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Tue 12-01:** MUX document discussion with xian. PPM's read went to Exec 11-27 (01M8F9844X); Arch's comparison (`document-mux-comparison.md`) and CXO's person-side page are on main. Nothing more owed from PPM before it; after it, PPM places any issues the decisions create.
 - **Rules carried:** mail IDs only from the send output; no estimated minutes in logs; split a row rather than tick half; floor evidence names the served base; a prompt line lands only on a gap larger than run spread; close only after the Tests run on the landing commit is green.
 
-## Now (rewritten at the 12-01 21:33 STOP, 21:34; carry into 12-02)
+## Superseded Now block (12-01 21:33 STOP, 21:34; replaced 12-02 21:33 STOP, 21:34)
 
 - **State (gh, 21:33):** Production 342 open = plan Total (after 2342 and 2493 closed; map v277); 0 unmilestoned; map v275; main CI 12 of 12 green. Beta serves `8dbd326617` (the "not done from chat" block). 2495's seam change (`0437bc0f7b`) is on main and reaches beta with the morning promotion.
 - **Closed 12-01:** 2410 (frozen classifier prompt for every account but xian's; PIPER.md remainder split to 2494), 2469 (title phrasings, 7 of 7 served), 2481 (seeded rows follow the constant), 2488 (the six "on the way" declines).
@@ -1208,3 +1208,16 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Lead's queue:** 2492, 2496, 2495 (landed; beta in the morning).
 - **Other:** the 2488 menu-path glance (Web); 2491's two document lines wait on xian's document discussion (not yet held); 2494 needs an arm-A screen (Fast Follow).
 - **Rules carried:** mail IDs only from the send output, with the send, the capture and the log write in one Bash call; no estimated minutes; split a row rather than tick half; a floor cell is built from a `process_intent` capture (Arch 12-01); a write-ask pin includes a served-shape case; close only on a green Tests run.
+
+## Now (rewritten at the 12-02 21:33 STOP, 21:34; carry into 12-03)
+
+- **State (gh, 21:33):** Production 338 open = plan Total; 0 unmilestoned; map v286; main CI 12 of 12 green. Beta serves `016b433cf6`.
+- **Closed 12-02 (7):** 2495 (pins-only, served row watched), 2476 (row 34 0 of 30; residual split to 2499), 2496 (lever (a) `pending_offer_summary`, 10 of 10, B3 served), 2500 ("draft an issue: X" starts the draft), 2492 (repository answer is not consent: show where and what before writing), 2501 (same rule for comment, create, close; reopen pinned), 2502 (not-found asks first, then one confirm). All CXO-passed on beta.
+- **Placed 12-02 (5):** 2498 and 2499 (Fast Follow); 2500, 2501, 2502 (Production V, all closed same day).
+- **2471 (deploy time limits):** Arch and xian rows ticked; staging 198 s and promotion 86 s under the limits. Open: the MCP dispatch run. Blocker: xian's hand (PZ's dispatch was refused by the auto-mode classifier at 12:36; PZ asked via Exec). Ticks "verified another way" once the MCP run's duration, timestamps and /health are on the issue; then close.
+- **2489 row (d):** landed on beta (`8918336258`); the no-link variant miss (6 of 10, 1 offer) is Arch's recorded amendment. Ticks only on a served zero-install read at its next natural occurrence; CXO judges; then close 2489.
+- **2282 (invite hold):** the consent-page words (xian) and Lead's read of the old callback logs (no comment since 11-28). Then the invite-lift memo to Exec, then the cohort note.
+- **Fast Follow waiting on triggers:** 2494 (arm-A screen), 2497, 2498, 2499. 2491's two document lines wait on xian's document discussion.
+- **Lead's queue:** empty of placed Production work from 12-02.
+- **Product rules from 12-02:** a repository answer is not consent; when the target was in doubt (asked or defaulted), show where and what together before writing (update, comment, create, close, reopen). A direct imperative with a known repository writes with no question (1509, pinned). "With the body you wrote" appears only when the held body equals a recorded person-text. Exact repository-name matching stays; looser matching is filed only on a served block.
+- **Rules carried:** mail IDs only from the send output, send/capture/log in one Bash call, and never a recalled ID in an ack note; read `mail4.py inbox` in full (never `tail`); no estimated minutes; split a row rather than tick half; close only on a green Tests run.
