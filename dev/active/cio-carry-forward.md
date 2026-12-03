@@ -5,6 +5,8 @@ max_age_days: 1
 ---
 
 # CIO carry-forward — refreshed 2026-11-03 (10:07 START)
+**Now (12-02, 22:07 STOP)**: day closed. Main CI 12/12 green. Open keys: fly-deny refusal read (xian's paste, asked 01M8G1Z77M); fallback file mode read (PA Step G (c)). Lead's branch cleanup sits with xian (rollup v1264); nothing for CIO. Next dated: 12-04 row 10a, 12-29 audit.
+
 **Now (12-02, 16:07 WORK)**: GitHub outage cleared, main CI 12/12 green and the run list current. Open keys unchanged (fly-deny paste; PA Step G (c)). Next dated: 12-04 row 10a, 12-29 audit.
 
 **Now (12-02, 10:07 START)**: Checks clean apart from GitHub's Actions outage (main CI partly unmeasured: branch-filtered run list lags; promotion of 2492/2496 waits on it, Lead's). Fly-deny paste not yet run. Open: fly-deny-refusal-read, cio-fallback-file-mode-read. Dated: 12-04 row 10a; 12-29 audit.
