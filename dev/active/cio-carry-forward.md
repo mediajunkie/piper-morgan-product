@@ -5,7 +5,7 @@ max_age_days: 1
 ---
 
 # CIO carry-forward — refreshed 2026-11-03 (10:07 START)
-**Now (12-03, 10:07 START)**: branch sweep proposal with xian via Exec (01M8YA8ZHR; lists in `dev/2026/12/03/branch-sweep/`, 235 to delete, 16 left). If yes: verify the count after his paste, then write `branch-sweep.yml` (content check, 14-day floor, keep file only for branches all on main, deletions logged to a standing issue) for Arch's read. Open keys unchanged. Next dated: 12-04 row 10a, 12-29 audit.
+**Now (12-03, 10:07 START)**: branch sweep proposal with xian via Exec (01M8YA8ZHR; lists in `dev/2026/12/03/branch-sweep/`, 235 to delete, 16 left). If yes: verify the count after his paste, then write `branch-sweep.yml` (content check, 14-day floor, keep file only for branches all on main, deletions logged to a standing issue; a git error fails the run, never reads as "all on main") for Arch's read. Open keys unchanged. Next dated: 12-04 row 10a, 12-29 audit.
 
 **Now (12-02, 22:07 STOP)**: day closed. Main CI 12/12 green. Open keys: fly-deny refusal read (xian's paste, asked 01M8G1Z77M); fallback file mode read (PA Step G (c)). Lead's branch cleanup sits with xian (rollup v1264); nothing for CIO. Next dated: 12-04 row 10a, 12-29 audit.
 
