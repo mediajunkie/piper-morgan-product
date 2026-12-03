@@ -9,13 +9,13 @@
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
 ## Thu 12-03 START (done 06:01)
-1. DONE 06:01: rollup v1266 (Thursday, day 7 of 14). Next bump regex: `v1266, rebuilt [0-9:]+ PST Thu 12-03`.
+1. DONE 06:01: rollup v1266 (Thursday, day 7 of 14). Next bump regex: `v1272, rebuilt [0-9:]+ PST Thu 12-03`.
 2. DONE: every 12-02 log closed (checked at 06:01).
 3. xian's hand, at his desk (all on the rollup):
    - The MCP deploy line (2471's last row; MCP /health still c303931894 at 22:01): `gh workflow run fly-deploy.yml --repo mediajunkie/piper-morgan-product --ref main -f deploy_mcp=true`. PZ makes the post-deploy reads after he dispatches.
    - The Staging app cleanup: delete the beta Redirect URI, untick Device Flow, then a screenshot to me. Arch 01M8VYB2YT; recorded in decisions.log 12-02.
    - The Buttondown confirmation paste.
-   - Lead's 59 remote branches, yes or no (01M8WWX2NN). The list with tip SHAs: `dev/2026/12/02/lead-branches/remote-lead-branches.md`. My recommendation is yes. On his word, relay to Lead. The other 27 come back as a list first.
+   - DONE 12-03 07:40: xian said yes to deleting the 85 lead branches (keep 2424). xian ran the paste at 07:47: deleted 85, left 1 (verified with ls-remote). Track CIO's sweep and routine proposal (01M8Y99M0B).
 4. Closed 12-02 (gh): 2476, 2492, 2496, 2500, 2501, 2502. Filed: 2497, 2498, 2499 (Fast Follow). 2489 open: row (d) waits on a zero-install occurrence.
 5. Product rule 12-02 (Arch 01M8W40WBZ, 01M8W4NEFH, 01M8W73KFT): where Piper had to ask which repository, every held write shows where and what together before writing. A direct imperative with a typed value and a known repository writes with no question (1509).
 6. Spend on 12-02: about $1.27, within the $10-per-run standing word.
