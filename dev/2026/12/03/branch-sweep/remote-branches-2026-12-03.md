@@ -289,3 +289,9 @@ Asked by xian via Exec (01M8Y99M0B): a one-time cleanup of remote branches, by L
 | `verification/ci-test-1758852617` | `6a3ac82b298477f1a93bec849a9f33260297a2ca` | 2025-09-25 | +1/1 |
 | `wip/1595-complete-todo-entry` | `30810420902082fdfc679469299d57e8f2bb56f7` | 2026-10-04 | +1/1 |
 | `wip/rail-owns-rail-keys` | `cf740338ee5daf6ab13f21427939cd2bf024c761` | 2026-10-04 | +1/1 |
+
+## Readings after the list (2026-12-03)
+
+- **Groups D and E, Lead's 19** (Lead 01M8YAHZTV; reading in `dev/2026/12/03/lead-reading-of-sweep-groups-D-and-E.md`): delete 11, keep 8. The 8 kept are held candidates on open issues: `claude/lead-1970-framing-prompt-held`, `claude/lead-1984-status-description`, `claude/lead-2184c`, `claude/lead-2195a`, `claude/lead-2195b`, `claude/lead-2195c`, `claude/lead-2132s4` and `claude/lead-catalog-order`.
+- **Group E, the rest:** CIO deletes its own `experiment/cloud-duty-cycle-probe`. `gh-pages`, `master`, `flyio-new-files` and `verification/ci-test-1758852617` have no live owner, so they are deleted. The outside contributor's branch stays xian's call.
+- `branch-sweep-delete-DE.txt` holds those 16 names. Groups B and C stay xian's, by name.
