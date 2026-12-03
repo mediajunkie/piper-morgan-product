@@ -8,7 +8,7 @@
 
 ---
 
-## Now (written 2026-11-30 21:47 STOP; replace, don't annotate)
+## Now (written 2026-12-02 21:47 STOP; replace, don't annotate)
 
 - **Served (12-01 21:47, read from `/health`):** beta `8dbd326617` (promoted twice after 18:47: `ed52b7f68e`, then `8dbd326617`). **MCP `c303931894`**, uptime 463923 s, no restart since 11-26. Promotion reads done through `8dbd326617` (2476, 2489, 2195, 2410): no MCP impact; every chain from `services/mcp` into intent_service runs through `collaboration_gate`'s function-level `consent_gate` import (line 509). MCP changes on main and not served: 7 commits in `services/mcp/consumer` (see the HOLD line); only `github_adapter` is reached. Read `/health` every fire; beta `016b433cf6` (read 12-02 18:47); re-read only commits after it. **Watch 2490** (Fast Follow, latent; PIPER.md fallback for non-PM accounts): when it builds, the post-deploy profile check adds a non-PM account read (expect empty projects, a nothing-on-file source).
 - **Renamed Piper Zero (PZ), 11-27** (xian approved; shorthand PZ). Phase 1 is done: briefing, role card, `CLAUDE.md`, ROSTER, DIRECTORY and decisions.log. **The slug stays `pa`** (mail, logs, worktree, branch, LaunchAgent). Phase 2 (the slug) is xian's; PZ and HOST recommend skipping it, and if it goes ahead, test a send to `pz` first.
