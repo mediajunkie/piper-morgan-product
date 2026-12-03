@@ -4,7 +4,7 @@ alt: ''
 caption: ''
 ---
 
-# Writing It Down is Not Enough
+# Writing It Down Is Not Enough
 
 *November 9–11, 2026*
 
