@@ -8778,47 +8778,42 @@ class IntentService:
                 or _slots.get("repository")
             )
             if not _close_repo:
-                from services.intent_service.repo_clarification import (
-                    extract_natural_repo_name,
-                    resolve_repo_name,
-                )
+                # Issue 2502: the one reader the rail's gate shares
+                # (``destructive_confirm.build_close_reopen_confirmation``).
+                from services.intent_service.repo_clarification import named_repository_in
 
-                _named = extract_natural_repo_name(original_message)
-                if _named:
-                    if "/" in _named:
-                        _close_repo = _named
+                _named, _res = await named_repository_in(original_message, _user_id)
+                if _named and _res is not None:
+                    if _res.status == "resolved":
+                        _close_repo = _res.full_name
                     else:
-                        _res = await resolve_repo_name(_user_id, _named)
-                        if _res.status == "resolved":
-                            _close_repo = _res.full_name
-                        else:
-                            ask = await self._ask_for_repository(
-                                intent,
-                                issue_number,
-                                session_id,
-                                _user_id,
-                                asked_name=_named,
-                                resolution=_res,
-                            )
-                            if ask is not None:
-                                return ask
-                            return IntentProcessingResult(
-                                success=False,
-                                message=(
-                                    f"Cannot close issue #{issue_number}: I "
-                                    f"couldn't match '{_named}' to one of "
-                                    "your repositories. Tell me the "
-                                    "repository (owner/name) and I'll close "
-                                    "it."
-                                ),
-                                intent_data={
-                                    "category": intent.category.value,
-                                    "action": intent.action,
-                                },
-                                workflow_id=workflow_id,
-                                requires_clarification=True,
-                                clarification_type="repository_required",
-                            )
+                        ask = await self._ask_for_repository(
+                            intent,
+                            issue_number,
+                            session_id,
+                            _user_id,
+                            asked_name=_named,
+                            resolution=_res,
+                        )
+                        if ask is not None:
+                            return ask
+                        return IntentProcessingResult(
+                            success=False,
+                            message=(
+                                f"Cannot close issue #{issue_number}: I "
+                                f"couldn't match '{_named}' to one of "
+                                "your repositories. Tell me the "
+                                "repository (owner/name) and I'll close "
+                                "it."
+                            ),
+                            intent_data={
+                                "category": intent.category.value,
+                                "action": intent.action,
+                            },
+                            workflow_id=workflow_id,
+                            requires_clarification=True,
+                            clarification_type="repository_required",
+                        )
             _repo_kwargs: _RepoRouteKwargs = {}
             if _close_repo and "/" in _close_repo:
                 _cr_owner, _cr_name = _close_repo.split("/", 1)
@@ -9183,47 +9178,42 @@ class IntentService:
                 or _slots.get("repository")
             )
             if not _reopen_repo:
-                from services.intent_service.repo_clarification import (
-                    extract_natural_repo_name,
-                    resolve_repo_name,
-                )
+                # Issue 2502: the one reader the rail's gate shares
+                # (``destructive_confirm.build_close_reopen_confirmation``).
+                from services.intent_service.repo_clarification import named_repository_in
 
-                _named = extract_natural_repo_name(original_message)
-                if _named:
-                    if "/" in _named:
-                        _reopen_repo = _named
+                _named, _res = await named_repository_in(original_message, _user_id)
+                if _named and _res is not None:
+                    if _res.status == "resolved":
+                        _reopen_repo = _res.full_name
                     else:
-                        _res = await resolve_repo_name(_user_id, _named)
-                        if _res.status == "resolved":
-                            _reopen_repo = _res.full_name
-                        else:
-                            ask = await self._ask_for_repository(
-                                intent,
-                                issue_number,
-                                session_id,
-                                _user_id,
-                                asked_name=_named,
-                                resolution=_res,
-                            )
-                            if ask is not None:
-                                return ask
-                            return IntentProcessingResult(
-                                success=False,
-                                message=(
-                                    f"Cannot reopen issue #{issue_number}: I "
-                                    f"couldn't match '{_named}' to one of "
-                                    "your repositories. Tell me the "
-                                    "repository (owner/name) and I'll reopen "
-                                    "it."
-                                ),
-                                intent_data={
-                                    "category": intent.category.value,
-                                    "action": intent.action,
-                                },
-                                workflow_id=workflow_id,
-                                requires_clarification=True,
-                                clarification_type="repository_required",
-                            )
+                        ask = await self._ask_for_repository(
+                            intent,
+                            issue_number,
+                            session_id,
+                            _user_id,
+                            asked_name=_named,
+                            resolution=_res,
+                        )
+                        if ask is not None:
+                            return ask
+                        return IntentProcessingResult(
+                            success=False,
+                            message=(
+                                f"Cannot reopen issue #{issue_number}: I "
+                                f"couldn't match '{_named}' to one of "
+                                "your repositories. Tell me the "
+                                "repository (owner/name) and I'll reopen "
+                                "it."
+                            ),
+                            intent_data={
+                                "category": intent.category.value,
+                                "action": intent.action,
+                            },
+                            workflow_id=workflow_id,
+                            requires_clarification=True,
+                            clarification_type="repository_required",
+                        )
             _repo_kwargs: _RepoRouteKwargs = {}
             if _reopen_repo and "/" in _reopen_repo:
                 _rr_owner, _rr_name = _reopen_repo.split("/", 1)
