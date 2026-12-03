@@ -5,6 +5,7 @@ scope: role-specific
 version: 1.0
 created: 2026-12-03
 updated: 2026-12-03
+concept: "Concept: docs/internal/planning/comms/blog-post-template.md (review side of the AI-prompts-human flow; added 2026-12-03, CIO consult 01M8YXYD1C)"
 ---
 
 # review-pm-draft
