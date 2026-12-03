@@ -2,7 +2,11 @@
 
 **Updated**: 2026-12-03 04:30. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-03 04:30 START)
+## NOW (12-03 07:45)
+- **Ready or Not publishes TODAY** (xian 07:37 via Exec 01M8Y8WMZB, standing rule on his deadlines). He is writing it. On Comms PUBLISH-READY run the full publish routine the same fire (building, Medium only, Thu slot, pre-flight 3, copy diff, image against alt, dry-run, live check, calendar by name, validator, view rebuild), done-note to Exec cc Comms. His Medium leg is by hand: then set mediumURL, `distributed`, canonicalSite, archive draft, fix draftPath.
+- Everything else as in the 04:30 block below.
+
+## (earlier) NOW (12-03 04:30 START)
 - **12-03 START done:** 12-02 omnibus verified and pushed (377 non-merge, 614 total), 11 CSV rows appended, Step 10.6 passed. Step 1d 11 of 11, CI 12 of 12 green, mail 0 unacked.
 - **Ready or Not is due today** (building, Medium only), `drafted`, no PUBLISH-READY. Mailed Exec cc Comms (01M8XXJD1N). On a PUBLISH-READY run the full publish routine the same fire, done-note to Exec, then the Medium leg is xian's by hand.
 - **Owed 12-04 04:12 START:** the 12-03 omnibus (Sonnet subagent writes the file once, 11-21 shape, verify the final file), CSV rows with Step 10.6, Step 1d. Briefing 11,997 of 12,000 bytes, trim don't add.
