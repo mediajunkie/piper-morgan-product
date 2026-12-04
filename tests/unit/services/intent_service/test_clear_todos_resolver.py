@@ -242,7 +242,10 @@ class TestStoredDone:
     async def test_one_item_completes_with_disclosure(self, intent_service, monkeypatch, four):
         """RECORDED: stored = done, 1 item."""
         _stored(monkeypatch, rc.VALUE_COMPLETE)
-        intent = _clear_intent(["name:review the pr"])
+        # Issue 2513: the person names the item in their own words. The helper's
+        # default message ("clear my reminders") never held the title, and a title
+        # only the router supplied now gets the one-item confirm first.
+        intent = _clear_intent(["name:review the pr"], message="clear review the pr")
         result = await ct.run_clear_todos(intent, "s1", _USER_ID, intent_service)
         assert result.requires_clarification is False
         intent_service.todo_handlers.todo_service.complete_todo.assert_awaited_once()

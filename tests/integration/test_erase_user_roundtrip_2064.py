@@ -103,6 +103,20 @@ def _seed_user(conn, tag: str, upload_base) -> dict:
     for table in md.sorted_tables:
         if table.name not in planned:
             continue
+        if table.name == "owner_setup_marker":
+            # Issue 2474's table holds ONE row (CHECK id = 1) and the erase keeps it,
+            # unlinked. So only the first seeded user gets it, by insert or by relinking
+            # the row an earlier test's erase left behind. (Found 2026-12-04: this file
+            # is skipped without a scratch database, and the seed had failed on this
+            # table since the table was added.)
+            if tag != "a":
+                continue
+            if conn.execute(sa.select(table.c.id)).first() is None:
+                conn.execute(table.insert().values(id=1, first_user_id=uid))
+            else:
+                conn.execute(table.update().values(first_user_id=uid))
+            seeded[table.name] = {"id": 1, "first_user_id": uid}
+            continue
         row = {}
         for col in table.columns:
             fk = next(iter(col.foreign_keys), None)
