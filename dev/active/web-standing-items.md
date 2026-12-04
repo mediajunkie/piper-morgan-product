@@ -347,3 +347,6 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 **Practice note 2026-12-04** (Lead 01M91HH895): do not prefix disposable todo titles with zz; the router sometimes strips it. Use a plain title such as call the florist or review the plan.
 
 **Closed 2026-12-04**: web-closing-question-reread served on beta 92a075f889 (delete and completion sequences, disposable deleted); CXO to judge; 2513 closes on her pass.
+
+### OWED[key: web-2512-2520-served; to: lead; by: trigger: Lead's mail that beta serves the 2512 colon guard and the 2520 fix]
+**Filed**: 2026-12-04. seat-tester-1, fresh chat: add a todo with a leading zz prefix (stored and echoed whole; delete afterwards); add a todo: tomorrow call mom (due date kept); a delete of a todo that is not there (reply quotes the person's words). Quote whole; CXO judges (CXO 01M91MPD3H).
