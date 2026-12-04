@@ -9,7 +9,7 @@
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
 ## Fri 12-04 START
-1. Bump the rollup to Friday, day 8 of 14: regex `v1295, rebuilt [0-9:]+ PST Fri 12-04` (DONE at the 05:09 mail wake, with the 072 review card). Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
+1. Bump the rollup to Friday, day 8 of 14: regex `v1298, rebuilt [0-9:]+ PST Fri 12-04` (DONE at the 05:09 mail wake, with the 072 review card). Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
 2. Check the 12-03 closes. At 22:01, docs and cio were still open; the other 8 were closed.
 3. xian's yes-or-no items on the rollup (v1287):
    - DONE 22:19: xian YES (Janus memo 22:02) to the 2457 migration `x2457extid` promotion; relayed 01M8ZV9QR1, decisions.log. Lead promotes in the window. Beta 016b433cf6 already has w2474owner. After the promotion, Arch's check is beta /health `id_shared_now` reading a number. Relay his word to Lead (cc Arch, PPM, HOST).
@@ -22,7 +22,7 @@
 
 ## Coming dates
 - Alpha callbacks (2282 row): "no use" MET 11-28 13:29 (Web 01M8J0T8S7, in the issue body). xian removes from 12-04. Steps asked of PPM cc HOST and Arch (01M8YH4MRG) by 12-04 06:01; the consent-page row may ride along. Each app keeps exactly one callback, wildcard unticked.
-- `~/.claude-pm` sign-in ends 12-08 07:38 PT (Pard 12-01). xian renews with logout plus login; Pard checks the PM seats after. Put it on the rollup by 12-06.
+- `~/.claude-pm` sign-in ends 12-08 07:38 PT (Pard 12-01). xian renews with logout plus login; Pard checks the PM seats after. xian 12-04: "I think Pard and I are on top of the logging-in process" -- no rollup reminder; just confirm with Pard on 12-07 that it was done.
 
 ## UPDATE_ISSUE live token (2469): SET 11-29
 xian set it with Lead (01M8M1FQ12: 15 names plus update_issue); /health healthy edda6e2ba5 at `08:09` and `08:26`; Lead's pushes released (01M8M230SC). 2469 served reads: read turns passed 11-30 (Web 01M8PRH3HC; issue 7 doesn't exist, the repo has one issue, 1); the title write was refused by Web's classifier and waits on xian's go (START 4a); if seat-github-1's GitHub authorization is revoked, reconnect is xian's hand first (HOST bound 3).
@@ -75,3 +75,18 @@ Floor prompt passes served (5b97938242, d5960226ce, edda6e2ba5); 2463, 2470, 247
 - 2506 stopgap, ONLY on xian's yes to "a beta account is on OpenAI": Lead's drafted value (01M90NZTYS) is the mirror minus COMPLETE_TODO, 15 tokens. Caution: the secret may also hold FRAMING_HINT (not in the mirror). So the card must first have him print the current value; the new value is the current one with only COMPLETE_TODO removed. Arch reads the card before it goes up. R2 is clean: clear_todos is not live by the mirror, so the beta harm is complete_todo only. R3 is filed as 2510.
 - 2457 served refusal row: OFF xian's card (12-04 thread, Arch 01M90WQ80J, HOST 01M90WSEPD). No browser can hold both sessions inside custody (2283 plus F.2). It waits for a second Piper account of xian's own after the lift. Asked PPM (01M90X4E7B) to keep it out of the lift conditions so the lift doesn't wait on itself.
 - 2457 own-second-account: PPM 01M90X4VTG (crossed my loop note) makes the served row a lift precondition and asks xian to mint one invite code for his own second account (PPM recommends yes). On rollup v1295 as "one more yes or no". If yes: get the mint and sign-up steps from Lead and HOST (full URLs), plus a time with Web; run Web's stop line (01M90WGFJN) with his second account in seat-tester-1's place; delete the account after.
+- HOST 01M90XCE6D, custody for the self-code: only on xian's own quoted yes through me; the mint on HOST's seat needs him present in HOST's pane (or Lead runs it); dry run then one --apply; raw code only in a 0600 file under ~/.piper-shared/, masked form in mail; he redeems it himself in a private window; a roster line in role words; delete via the erase path on his word; Web's stop line applies, and he quotes the cards. PPM 01M90X6SKG: no loop; self-code if he agrees, else the first step after the lift.
+
+## Open threads from xian 12-04 morning
+- Doc-model discussion TODAY: task 01M910GBVZ (Arch collects one page of decisions, with CXO and PPM; Lead cc). Relay his answers back.
+- Clean-machine guide run moved into sprint 3 if it fits: task 01M910GTKQ (PPM, Docs, Lead, HOST).
+- Build capacity vs governance: inputs from Lead and CIO (01M910GWS0); then xian and I decide.
+- Retro on 2457 handoff: CIO 01M91068JH, waiting on Lead and PPM answers.
+- 2468 served line needs a never-connected seat connector (PZ 01M9101D2R, HOST 01M9102T82): xian, not urgent; offer after today's card.
+- OpenAI: $4/day across seats (hand-held until Lead's ceiling lands); the key carries $25/month enforced (CIO 01M90ZZQH9).
+- Clean-machine guide run = sprint 3 item 4b (PPM 01M910TG00). Docs builds a Lima VM on Amber with no host mounts and checks the forwarded ports. Step 5 is xian's: make a NEW key in the Anthropic test workspace for this run, type it at step 5's prompt in the VM's terminal, revoke it afterwards (HOST 01M910WA3T). Put it on the rollup when Docs says the VM is ready; verify the console URL first (platform.claude.com).
+- Churn: 454 commits on main since 05:00 (190 merges, 43 log(exec), the most of any seat). From this point I batch log commits: one per fire or work stretch. CIO proposes the cohort rule (01M9112Y1G). PPM is already batching.
+- Capacity inputs are in: Lead 01M910YE69 (short of a way to land: a 14-minute serial suite, a push race; subagents yes; Programmer not yet; wants a second test DB). CIO 01M910QN4F (499 mails vs 112 commits; (a), hold (b); one reviewer for routine units). PPM withdrew its (b) lean. Synthesis for xian.
+- Doc discussion: Arch's draft page has five decisions (01M910P4R2); PPM added decision 3 and a possible sixth (01M910S2JA). Arch sends this afternoon.
+- Retro 2457: owner labels created; 21 issues labelled (PPM 01M910YMF4); CIO adds the START step; Lead's account (01M910ZARQ). The finding comes from CIO.
+- PPM's value-proposition one-pager on main (01M910M6EE); put on the rollup for the talk.
