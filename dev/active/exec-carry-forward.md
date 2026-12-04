@@ -84,3 +84,9 @@ Floor prompt passes served (5b97938242, d5960226ce, edda6e2ba5); 2463, 2470, 247
 - Retro on 2457 handoff: CIO 01M91068JH, waiting on Lead and PPM answers.
 - 2468 served line needs a never-connected seat connector (PZ 01M9101D2R, HOST 01M9102T82): xian, not urgent; offer after today's card.
 - OpenAI: $4/day across seats (hand-held until Lead's ceiling lands); the key carries $25/month enforced (CIO 01M90ZZQH9).
+- Clean-machine guide run = sprint 3 item 4b (PPM 01M910TG00). Docs builds a Lima VM on Amber with no host mounts and checks the forwarded ports. Step 5 is xian's: make a NEW key in the Anthropic test workspace for this run, type it at step 5's prompt in the VM's terminal, revoke it afterwards (HOST 01M910WA3T). Put it on the rollup when Docs says the VM is ready; verify the console URL first (platform.claude.com).
+- Churn: 454 commits on main since 05:00 (190 merges, 43 log(exec), the most of any seat). From this point I batch log commits: one per fire or work stretch. CIO proposes the cohort rule (01M9112Y1G). PPM is already batching.
+- Capacity inputs are in: Lead 01M910YE69 (short of a way to land: a 14-minute serial suite, a push race; subagents yes; Programmer not yet; wants a second test DB). CIO 01M910QN4F (499 mails vs 112 commits; (a), hold (b); one reviewer for routine units). PPM withdrew its (b) lean. Synthesis for xian.
+- Doc discussion: Arch's draft page has five decisions (01M910P4R2); PPM added decision 3 and a possible sixth (01M910S2JA). Arch sends this afternoon.
+- Retro 2457: owner labels created; 21 issues labelled (PPM 01M910YMF4); CIO adds the START step; Lead's account (01M910ZARQ). The finding comes from CIO.
+- PPM's value-proposition one-pager on main (01M910M6EE); put on the rollup for the talk.
