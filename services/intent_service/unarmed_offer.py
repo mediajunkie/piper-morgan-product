@@ -89,8 +89,8 @@ _OFFER_LEAD = r"(?:[\w'’]+(?:\s+[\w'’]+){0,2}\s*[—–:,-]\s*)?"
 # ``wide_lead`` unset; the wide branch is reached only when no short-lead match exists.
 # A sentence matched by it is never armed (condition 3) and is rewritten (CXO 16:45).
 # Issue 2513 item 1 (Arch 2026-12-04, mails 01M90TS8ZA and 01M90VD6KC; census in
-# dev/2026/12/04/2513-offer-seam-census/): two more shapes, both served that day after a
-# todo confirm had been dropped by an unrelated turn.
+# dev/2026/12/04/2513-offer-seam-census/): two more shapes, both served that day after
+# an unrelated turn had dropped a pending confirm.
 #
 # * A COMMA ends the long lead, as a dash does: 'Since you wanted "handle" to mean
 #   marking it done, would you like me to mark "X" as done?'. Three new matches in the
