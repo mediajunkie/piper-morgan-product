@@ -63,6 +63,10 @@ async def resolve_pm_owner_id(session: AsyncSession) -> Optional[UUID]:
     return _as_uuid_or_none(result.scalar_one_or_none())
 
 
+class DocumentOwnedByAnotherError(ValueError):
+    """Issue 2465: an upsert named a base id whose anchor row another owner holds."""
+
+
 class DocumentRepository:
     """Data access for the `documents` anchor table (#1238)."""
 
@@ -95,6 +99,17 @@ class DocumentRepository:
         if row is None:
             row = DocumentDB(chromadb_base_id=chromadb_base_id)
             self.session.add(row)
+        elif row.owner_id is not None and _as_uuid_or_none(row.owner_id) != owner_uuid:
+            # Issue 2465 (Arch, 2026-12-04): the row is one per base id, and the base id
+            # is 32 bits of the file's content. Without this, a second person ingesting
+            # the same file (or one whose base id collides) took the anchor: the first
+            # person lost their document and the second read its chunks. Refuse. The
+            # ingest anchor logs it and leaves the new ingest unanchored, so it is
+            # invisible to scoped reads (the 2009 fail-safe). The message names no owner.
+            raise DocumentOwnedByAnotherError(
+                f"documents row for {chromadb_base_id!r} belongs to another owner; "
+                "not reassigned (2465)"
+            )
         row.owner_id = owner_uuid
         row.is_global_pm_domain = bool(is_global_pm_domain)
         if title is not None:

@@ -1356,6 +1356,25 @@ class IntentService:
         result.message = f"{result.message}\n\n{line}"
         return result
 
+    def _live_turn_suffix(
+        self, suffix: Optional[str], session_id: Optional[str], user_id: Optional[str]
+    ) -> Optional[str]:
+        """Issue 2513: a dropped-confirm line is said only when the turn ends with
+        nothing armed. If this turn armed a new ask (the person asked for the same
+        write again), that ask is the reply's close, and "I haven't deleted X" before
+        a fresh "Delete X? (yes/no)" would be noise; removing a closing question that
+        names the item would also take the new confirm itself. Any other suffix is
+        returned as it came."""
+        from services.intent_service.dropped_confirm import DroppedConfirmNote
+
+        if not isinstance(suffix, DroppedConfirmNote) or not session_id:
+            return suffix
+        try:
+            armed = self.workflow_offer_service.peek_pending_offer(session_id, user_id=user_id)
+        except Exception:  # silent-ok: a failed peek keeps the line, which is true
+            armed = None
+        return None if armed else suffix
+
     def _apply_soft_offer(
         self,
         result: "IntentProcessingResult",
@@ -1419,10 +1438,13 @@ class IntentService:
                 suggestions=result.suggestions,
                 preferences=result.preferences,
             )
+        restate_suffix = self._live_turn_suffix(restate_suffix, session_id, user_id)
         if restate_suffix and result.message:
+            from services.intent_service.dropped_confirm import finish_reply
+
             result = IntentProcessingResult(
                 success=result.success,
-                message=f"{result.message}\n\n{restate_suffix}",
+                message=finish_reply(result.message, restate_suffix),
                 intent_data=result.intent_data,
                 workflow_id=result.workflow_id,
                 requires_clarification=result.requires_clarification,
@@ -3104,6 +3126,24 @@ class IntentService:
                         response_type = "decline"
                     else:
                         response_type = None
+                        # Issue 2513 (Arch and CXO, 2026-12-04): this turn is not an
+                        # answer, so the confirm is dropped (no re-arm). For a
+                        # one-item or batch todo confirm the reply says so in one true line,
+                        # and loses a closing question that names the item. It rides
+                        # the same rail as the restated ask; the two never coexist
+                        # (the restate is set only on a state question).
+                        from services.intent_service.dropped_confirm import (
+                            dropped_confirm_note,
+                        )
+
+                        _dropped_note = dropped_confirm_note(pending_offer)
+                        if _dropped_note is not None:
+                            _pending_ask_restate = _dropped_note
+                            self.logger.info(
+                                "one_item_confirm_dropped_line_set",
+                                kind=_vi_payload.get("kind"),
+                                session_id=session_id,
+                            )
                 else:
                     from services.intent_service import standup_preferences as _sp_module
                     from services.intent_service import verified_inference as _vi_module
@@ -4882,10 +4922,13 @@ class IntentService:
             # #1739 (CXO §5a/§5b): append the CONFIRM-tier state-question
             # restatement on the fall-through path (funneled returns get it
             # in _apply_soft_offer).
+            _pending_ask_restate = self._live_turn_suffix(_pending_ask_restate, session_id, user_id)
             if _pending_ask_restate and result.message:
+                from services.intent_service.dropped_confirm import finish_reply
+
                 result = IntentProcessingResult(
                     success=result.success,
-                    message=f"{result.message}\n\n{_pending_ask_restate}",
+                    message=finish_reply(result.message, _pending_ask_restate),
                     intent_data=result.intent_data,
                     workflow_id=result.workflow_id,
                     requires_clarification=result.requires_clarification,

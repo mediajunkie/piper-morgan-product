@@ -112,3 +112,22 @@ class TestReadsAreOwnerScoped1238:
         # empty focus_area → the "general suggestions" branch is also scoped
         res = await svc.suggest_documents("", owner_id=_BETA)
         assert {s["title"] for s in res["suggestions"]} == {"B", "C"}
+
+
+class TestASecondIngestDoesNotTakeTheDocument2465:
+    """Issue 2465 (Arch, 2026-12-04). ``pdfA`` is alpha's private document. Beta
+    ingesting a file with the same base id used to take the anchor row."""
+
+    async def test_the_ingest_anchor_logs_and_leaves_both_people_as_they_were(self, svc):
+        # The anchor is best-effort by design: the refusal is logged, never raised.
+        await svc._anchor_document(
+            chromadb_base_id="pdfA",
+            owner_id=_BETA,
+            is_global_pm_domain=False,
+            title="taken",
+            source="b.pdf",
+        )
+        alpha = await svc.find_decisions(topic="x", owner_id=_ALPHA)
+        beta = await svc.find_decisions(topic="x", owner_id=_BETA)
+        assert _decision_titles(alpha) == {"A", "B"}  # alpha still has A, title unchanged
+        assert _decision_titles(beta) == {"B", "C"}  # beta did not gain A
