@@ -29,6 +29,15 @@ def test_the_names_are_the_ruled_ones():
     assert 'SETTINGS_FILE="$SETTINGS_DIR/test-db-2.env"' in text
 
 
+def test_the_second_suite_gets_its_own_redis_index_and_server_port():
+    """Two suites at once must not share the usage-cap key or a server port: the
+    2026-12-04 two-suites run failed the startup test in one of them on port 8001."""
+    text = _text()
+    assert 'REDIS_INDEX_URL="redis://localhost:6379/1"' in text
+    assert 'SUITE_PORT="8011"' in text
+    assert "PIPER_PORT=%s" in text
+
+
 def test_the_settings_file_name_carries_no_denied_word():
     """The fleet's Read deny matches ``credential``, ``token`` and ``secret`` in a name.
     This file is readable by design (HOST's ruling, the same entry as the spend ledger),

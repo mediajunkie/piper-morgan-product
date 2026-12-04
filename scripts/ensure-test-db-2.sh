@@ -9,7 +9,8 @@
 #   - a role  piper_suite2   NOSUPERUSER NOCREATEDB NOCREATEROLE, LOGIN
 #   - a database piper_morgan_suite2 owned by that role, migrated to head
 #   - a settings file ~/.piper-shared/test-db-2.env, mode 0600, that a suite sources:
-#       POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, REDIS_URL (its own Redis index)
+#       POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, REDIS_URL (its own Redis index),
+#       PIPER_PORT (its own port for a server a test starts)
 # No new container, no new port, nothing forwarded. No Docker or Colima change.
 #
 # THE PASSWORD IS A FIXTURE, NOT A CREDENTIAL (HOST's ruling). What protects anything is
@@ -42,6 +43,8 @@ MAIN_DB="piper_morgan"
 SETTINGS_DIR="${PIPER_SHARED_DIR:-$HOME/.piper-shared}"
 SETTINGS_FILE="$SETTINGS_DIR/test-db-2.env"
 REDIS_INDEX_URL="redis://localhost:6379/1"
+# The suite's own port for a server a test starts (main.py reads PIPER_PORT, default 8001).
+SUITE_PORT="8011"
 PORT="${POSTGRES_PORT:-5433}"
 
 mode="ensure"
@@ -137,12 +140,18 @@ if [ ! -f "$SETTINGS_FILE" ] || [ -z "$role_exists" ]; then
   (
     umask 077
     set -o noclobber
-    printf 'POSTGRES_DB=%s\nPOSTGRES_USER=%s\nPOSTGRES_PASSWORD=%s\nPOSTGRES_PORT=%s\nREDIS_URL=%s\n' \
-      "$DB_NAME" "$DB_ROLE" "$pw" "$PORT" "$REDIS_INDEX_URL" > "$SETTINGS_FILE"
+    printf 'POSTGRES_DB=%s\nPOSTGRES_USER=%s\nPOSTGRES_PASSWORD=%s\nPOSTGRES_PORT=%s\nREDIS_URL=%s\nPIPER_PORT=%s\n' \
+      "$DB_NAME" "$DB_ROLE" "$pw" "$PORT" "$REDIS_INDEX_URL" "$SUITE_PORT" > "$SETTINGS_FILE"
   ) || { echo "ensure-test-db-2: could not write $SETTINGS_FILE" >&2; exit 1; }
   chmod 600 "$SETTINGS_FILE"
   unset pw
   echo "ensure-test-db-2: wrote $SETTINGS_FILE (mode 600)"
+fi
+
+# A settings file written before a setting existed gains it; nothing else in it changes.
+if ! grep -q '^PIPER_PORT=' "$SETTINGS_FILE" 2>/dev/null; then
+  printf 'PIPER_PORT=%s\n' "$SUITE_PORT" >> "$SETTINGS_FILE"
+  echo "ensure-test-db-2: added PIPER_PORT to $SETTINGS_FILE"
 fi
 
 if [ -z "$db_exists" ]; then
