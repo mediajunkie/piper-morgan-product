@@ -13,8 +13,9 @@ from sqlalchemy.orm import sessionmaker
 from services.database.models import ConversationDB, ConversationTurnDB
 from services.database.repositories import ConversationRepository
 from services.domain import models as domain
+from tests.db_url import local_db_url
 
-_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+_DB_URL = local_db_url()
 
 
 @pytest.fixture

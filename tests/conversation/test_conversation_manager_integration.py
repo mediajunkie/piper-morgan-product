@@ -17,6 +17,7 @@ from services.conversation.reference_resolver import ResolvedReference
 from services.database.models import ConversationDB, ConversationTurnDB
 from services.database.session_factory import AsyncSessionFactory
 from services.domain.models import ConversationTurn
+from tests.db_url import local_db_url
 
 # #1208: a fixed, recognizable user_id so save_conversation_turn's parent
 # conversation row is actually created. ensure_conversation_exists (issue #840)
@@ -54,7 +55,7 @@ class TestConversationManagerIntegration:
         import services.database.session_factory as _sf
 
         engine = _cae(
-            "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan",
+            local_db_url(),
             poolclass=_NP,
         )
         maker = _sm(engine, class_=_AS, expire_on_commit=False)
@@ -79,9 +80,7 @@ class TestConversationManagerIntegration:
         from sqlalchemy import create_engine
         from sqlalchemy import text as _text
 
-        eng = create_engine(
-            "postgresql+psycopg2://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
-        )
+        eng = create_engine(local_db_url("postgresql+psycopg2"))
         try:
             with eng.begin() as conn:
                 ids = [

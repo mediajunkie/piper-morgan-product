@@ -12,9 +12,10 @@ import pytest
 
 from services.auth.password_service import PasswordService
 from services.database.models import User
+from tests.db_url import local_db_url
 from web.api.routes.auth import BAD_CREDENTIALS_DETAIL
 
-_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+_DB_URL = local_db_url()
 _PASSWORD = "TestPass123!"
 
 

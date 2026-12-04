@@ -27,6 +27,7 @@ from services.domain.models import Intent, IntentCategory
 from services.learning.context_matcher import ContextMatcher
 from services.learning.learning_handler import LearningHandler
 from services.shared_types import PatternType
+from tests.db_url import local_db_url
 
 # #1452 de-flake: TEST_USER_ID was a fixed literal (xian's live UUID, shared
 # with tests/manual/test_learning_handler_phase1.py and any app activity as
@@ -91,7 +92,7 @@ async def _fresh_factory(monkeypatch):
     import services.database.session_factory as _sf
 
     engine = _cae(
-        "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan",
+        local_db_url(),
         poolclass=_NP,
     )
     maker = _sm(engine, class_=_AS, expire_on_commit=False)
