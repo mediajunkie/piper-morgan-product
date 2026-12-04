@@ -39,7 +39,7 @@ xian, 11-27: "Top priority for the sprint is opening beta invitations." Also: "i
 
 4b. **Added 12-04 (`09:14`, xian's ask via Exec 01M910GTKQ9HHDG7D9CFJKF5FA): the self-host guide run end to end on a clean machine, by Thu 12-10.** xian wants self-hosters as soon as possible.
    - **Machine:** Docs runs it in a fresh Lima VM on Amber, with its own Docker, never having run Piper. That is HOST's form (a) (01M910NY3P3QZQR6GB1NN9V5TE). Docs checks first that the VM's forwarded ports don't collide with Amber's live services.
-   - **Step 5:** typed by a person at the VM's terminal: xian, a few minutes, with a capped key (the test-workspace Anthropic key, or the seat-screens OpenAI key), removed at the end. No seat env, no keychain, no mint, and no GitHub or Calendar.
+   - **Step 5:** typed by a person at the VM's terminal: xian, a few minutes. He uses **a new key made for this run in the Anthropic test workspace and revoked afterwards** (HOST 01M910WA3TK3JBG8J4X483XYJD; not the OpenAI seat key, which the day ceiling counts). **The VM has no host mounts**: Lima mounts the host's home folder by default, so Docs creates it with none and reads the instance config back to HOST. No seat env, no keychain, no mint, and no GitHub or Calendar.
    - **Claim:** the run clears the guide's Linux path only, and the status line says so. A macOS run (a fresh user on Amber, or his own machine) is a later hand if the outside team is on Macs.
    - No Lead time unless the install breaks (Docs 01M910NX6H86N42SEJYRRMC8GV). HOST records a custody row from the runner's report.
    - Week 1's goal 4 (documents) closed 11-28, so this is the week's second goal, not a swap.
