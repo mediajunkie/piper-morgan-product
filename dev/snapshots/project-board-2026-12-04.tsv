@@ -2287,3 +2287,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2503	OPEN	Production		Retire the classic GitHub OAuth App once no classic grant remains			
 2504	OPEN	Fast Follow		MCP deploy refuses when main has a migration beta hasn't run (deploy-mcp guard)			
 2505	OPEN	Production		Measure the legacy classifier's own output on each router-hidden entry's served phrasings (2149 condition 5)	seam:catalog		
+2506	OPEN	Production		On OpenAI the router sends 'make handle mean mark it done' to complete_todo (and 'make take care of mean…' to clear_todos); by the code a todo can be completed	bug,priority: high		
+2507	OPEN	Production		On OpenAI the classifier misses the preference entry on three served phrasings (two land on complete_todo); ADR-085 condition 5	bug		
+2508	OPEN	Production		On OpenAI the classifier never names analyze_repository for its served phrasing (0 of 20); ADR-085 condition 5	bug		
+2509	OPEN	Production		On OpenAI the classifier names list_todos, not the project-todos read (6 of 40 land); ADR-085 condition 5	bug		
