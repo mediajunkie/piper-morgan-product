@@ -116,6 +116,25 @@ def test_the_routers_text_must_start_at_a_word():
     )
 
 
+@pytest.mark.parametrize(
+    "typed, text, stored",
+    [
+        # The router's own behaviour on main, six of six each (the politeness probe).
+        ("um call mom", "call mom", "um call mom"),
+        ("also call mom", "call mom", "also call mom"),
+        ("can you add call mom", "call mom", "call mom"),
+        # What the router kept whole is whole either way.
+        ("please call mom", "please call mom", "please call mom"),
+        # Two dropped tokens are the router's to read, even when they look like marks.
+        ("FY27 Q4 plan the offsite", "plan the offsite", "plan the offsite"),
+    ],
+)
+def test_only_one_dropped_word_is_restored(typed, text, stored):
+    """CXO's choice on the probe: a sort mark is one token; "can you add" is a second
+    command the router rightly left out. A count, not a list of words."""
+    assert _stored(f"add a todo: {typed}", {"text": text}) == stored
+
+
 def test_a_colon_where_nothing_was_dropped_ends_the_search():
     """Arch's catch (mail 01M91MY5EK): "the dropped words are the only difference" means
     a colon after which the typed words ARE the router's text stops the walk. The first

@@ -3389,7 +3389,8 @@ class TodoIntentHandlers:
 
         The word-set guard above has already run, so no word is added that the person did
         not say. This reads no meaning: it compares the router's fields with the message.
-        A title with no colon is not covered. THE SECOND NON-PATTERN STRING STEP IN THE
+        Only ONE dropped word is restored; more than one is left to the router. A title
+        with no colon is not covered. THE SECOND NON-PATTERN STRING STEP IN THE
         EXTRACTION LEDGER (``str.rpartition(":")`` and ``str.endswith``, no pattern),
         named beside ``TestExtractionPatternRatchet``'s ``todo-create`` entry; a third
         needs its own ruling."""
@@ -3416,7 +3417,13 @@ class TodoIntentHandlers:
                 return text
             if len(low) > len(want):
                 if low.endswith(want) and typed[len(typed) - len(text) - 1].isspace():
-                    return typed
+                    # ONE dropped word only (CXO's choice, 2026-12-04, on a probe of the
+                    # router: it trims "um" and "also" after a colon, and it also trims
+                    # "can you add", which is a second command and not part of a title).
+                    # A sort mark is one token. More than one dropped word is left to
+                    # the router's reading. A count, not a list of words.
+                    if len(typed[: len(typed) - len(text)].split()) == 1:
+                        return typed
                 return text
             if not want.endswith(low):
                 return text
