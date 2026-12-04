@@ -160,3 +160,44 @@ def test_a_path_with_a_space_and_non_ascii_is_read(repo):
     r = _gates(repo)
     assert r.returncode != 0, r.stdout
     assert "--files (1 changed" in r.stdout
+
+
+def _edit_workflow(repo: Path, old: str, new: str) -> None:
+    workflow = repo / ".github/workflows/lint.yml"
+    text = workflow.read_text()
+    assert old in text
+    workflow.write_text(text.replace(old, new))
+
+
+def test_a_root_added_in_the_workflow_is_read_on_a_push(repo):
+    # Arch 01M913WD7F: the diff's pathspec comes from the line's --roots, so a root CI adds is
+    # read here too.
+    _edit_workflow(repo, "--roots mailboxes docs dev", "--roots mailboxes docs dev extra")
+    _git(repo, "commit", "-q", "-am", "a fourth root")
+    _git(repo, "push", "-q", "origin", "main")
+    _git(repo, "fetch", "-q", "origin")
+    f = repo / "extra/new.md"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(f"{TOKEN}\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "a file under the new root")
+    r = _gates(repo)
+    assert r.returncode != 0, r.stdout
+    assert "--files (1 changed under mailboxes docs dev extra)" in r.stdout
+
+
+def test_a_line_with_no_roots_is_not_narrowed(repo):
+    _edit_workflow(repo, "--roots mailboxes docs dev ", "")
+    _git(repo, "commit", "-q", "-am", "no roots")
+    r = _gates(repo)
+    assert "no --roots on the workflow line, so the full command ran" in r.stdout, r.stdout
+
+
+def test_the_real_workflow_line_still_names_its_roots():
+    # The narrowing reads its pathspec from this line; if --roots goes, it stops narrowing.
+    line = next(
+        ln
+        for ln in (ROOT / ".github/workflows/lint.yml").read_text().splitlines()
+        if "scripts/mailbox_bearer_lint.py" in ln and ln.strip().startswith("python ")
+    )
+    assert "--roots mailboxes docs dev" in line, line

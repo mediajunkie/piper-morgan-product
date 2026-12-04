@@ -105,28 +105,33 @@ while IFS= read -r line; do
   # pass. The whole-tree scan stays in CI (lint.yml, the same line), on every push to main.
   # - The narrowed command is the workflow's own line with `--roots <dirs>` replaced by
   #   `--files <list>`, so its baseline and anything else on the line can't drift from CI's.
+  # - The diff reads the roots named after `--roots` on that same line, so a root added in CI is
+  #   read here too; a line with no `--roots` is not narrowed.
   # - The list comes from `git diff -z` (NUL-separated, so no path is quoted or escaped).
   # - An unknown never passes: if the diff fails, the workflow's whole-tree line runs as is.
   #   An empty list from a diff that worked is a pass.
   # - Every other gate runs exactly as before, word-split from the workflow line.
   narrowed=0
   if [ "$HOOK" -eq 1 ] && [ "${cmd%% *}" = "scripts/mailbox_bearer_lint.py" ]; then
+    # Split the workflow's line: the roots after --roots become the diff's pathspec, and every
+    # other token is kept. A line with no --roots is not narrowed (Arch 01M913WD7F).
+    argv=(); roots=(); in_roots=0
+    # shellcheck disable=SC2086  # the workflow line is a command with arguments
+    for tok in $cmd; do
+      if [ "$tok" = "--roots" ]; then in_roots=1; continue; fi
+      if [ $in_roots -eq 1 ] && [ "${tok#--}" = "$tok" ]; then roots+=("$tok"); continue; fi
+      in_roots=0
+      argv+=("$tok")
+    done
     difflist="/tmp/run-push-gates.$$.diff"
-    if git -c core.quotepath=false diff -z --name-only --diff-filter=ACMR origin/main...HEAD -- mailboxes docs dev >"$difflist" 2>/dev/null; then
+    if [ ${#roots[@]} -eq 0 ]; then
+      cmd="$cmd (no --roots on the workflow line, so the full command ran)"
+    elif git -c core.quotepath=false diff -z --name-only --diff-filter=ACMR origin/main...HEAD -- "${roots[@]}" >"$difflist" 2>/dev/null; then
       files=()
       while IFS= read -r -d '' f; do files+=("$f"); done <"$difflist"
-      argv=()
-      skip=0
-      # shellcheck disable=SC2086  # the workflow line is a command with arguments
-      for tok in $cmd; do
-        if [ "$tok" = "--roots" ]; then skip=1; continue; fi
-        if [ $skip -eq 1 ] && [ "${tok#--}" = "$tok" ]; then continue; fi
-        skip=0
-        argv+=("$tok")
-      done
       argv+=(--files ${files[@]+"${files[@]}"})
       narrowed=1
-      cmd="${cmd%% *} --files (${#files[@]} changed under mailboxes, docs, dev)"
+      cmd="${cmd%% *} --files (${#files[@]} changed under ${roots[*]})"
     else
       cmd="$cmd (the push's diff could not be read, so the full scan ran)"
     fi
