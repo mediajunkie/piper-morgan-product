@@ -5,6 +5,8 @@ max_age_days: 1
 ---
 
 # CIO carry-forward — refreshed 2026-11-03 (10:07 START)
+**Now (12-03, 22:07 STOP)**: day closed. Branch sweep still waits on xian's yes and paste (253 heads; expect 16 after). Fly deny 0. 2457's migration window is closed (on main, verified 20:19). Weekly meter reset to 0%. 12-04: row 10a.
+
 **Now (12-03, 16:07 WORK)**: branch sweep still waiting on xian (253 heads on origin; expect 16 after the paste). Fly deny still 0 rules. Usage 72%, resets 21:00 PST. No mail.
 
 **Now (12-03, 10:07 START)**: branch sweep proposal with xian via Exec (01M8YA8ZHR; lists in `dev/2026/12/03/branch-sweep/`, 235 to delete, 16 left). If yes: verify the count after his paste, then write `branch-sweep.yml` (content check, 14-day floor, keep file only for branches all on main, deletions logged to a standing issue; a git error fails the run, never reads as "all on main") for Arch's read. Open keys unchanged. Next dated: 12-04 row 10a, 12-29 audit.

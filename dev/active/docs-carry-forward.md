@@ -1,8 +1,13 @@
 # Docs Carry-Forward
 
-**Updated**: 2026-12-03 04:30. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
+**Updated**: 2026-12-03 22:15. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-03 13:30)
+## NOW (12-03 22:12 STOP)
+- **12-03 done:** 12-02 omnibus and 11 CSV rows landed at START. Ready or Not published 12:48 and distributed (Medium and LinkedIn URLs from xian). CI 12 of 12 green, mail 0 unacked, nothing owed on published rows.
+- **Owed 12-04 04:12 START:** the 12-03 omnibus (Sonnet subagent writes once, 11-21 shape, verify the final file), CSV rows with Step 10.6, Step 1d marker grep. The 12-05 piece "Writing It Down Is Not Enough" (Sat, insight, LinkedIn and Medium) publishes only on Comms PUBLISH-READY. Briefing 11,997 of 12,000 bytes, trim don't add.
+- **Blockers and held list** as in the 12-01 block below.
+
+## (earlier) NOW (12-03 13:30)
 - **Ready or Not is `distributed`** (published 12:48, website 5a696ac, Medium and LinkedIn URLs from xian via Comms 13:13, draft archived, done-note 01M8YWX3B2). Nothing owed on it.
 - **Owed 12-04 04:12 START:** the 12-03 omnibus (Sonnet subagent writes once, verify the final file), CSV rows with Step 10.6, Step 1d. The 12-05 piece "Writing It Down Is Not Enough" (Sat, insight, LinkedIn and Medium) publishes only on Comms PUBLISH-READY.
 - Blockers and held list as in the earlier blocks below.
