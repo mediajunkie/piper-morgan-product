@@ -32,6 +32,7 @@
    - Path A and Path B are re-read served on the cohort's build at least once in the sprint (Web; CXO judges).
    - **Fallback, if the lift hasn't happened by 12-11:** the goal is "the lift's last rows served", with each named, and nothing else in this goal.
 2. **The same behaviour on both providers (the OpenAI gap), measured.**
+   - **Order (PPM, 12-04 `09:51`):** at least three non-xian, non-seat accounts hold an OpenAI key, so this goal's work starts in sprint 3's week 2 and comes before goal 3's step 1 (sprint 3 item 4c). What's left of it carries here.
    - 2510: the router's write ops screened under rule 7 on `gpt-4o-mini`, in one run that also carries 2512's create-text candidate.
    - 2507, 2508, 2509: each hidden entry meets ADR-085's condition 5 on both providers, through the lever Arch rules as Lead reads each one. Or Arch makes a named ruling.
    - The measurable end: **2149 closes.** That needs every hidden entry passing condition 5 on both providers, or Arch's named ruling (Arch 01M90YQ0CE).
