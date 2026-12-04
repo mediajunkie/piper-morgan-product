@@ -9,7 +9,7 @@
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
 ## Fri 12-04 START
-1. Bump the rollup to Friday, day 8 of 14: regex `v1294, rebuilt [0-9:]+ PST Fri 12-04` (DONE at the 05:09 mail wake, with the 072 review card). Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
+1. Bump the rollup to Friday, day 8 of 14: regex `v1295, rebuilt [0-9:]+ PST Fri 12-04` (DONE at the 05:09 mail wake, with the 072 review card). Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
 2. Check the 12-03 closes. At 22:01, docs and cio were still open; the other 8 were closed.
 3. xian's yes-or-no items on the rollup (v1287):
    - DONE 22:19: xian YES (Janus memo 22:02) to the 2457 migration `x2457extid` promotion; relayed 01M8ZV9QR1, decisions.log. Lead promotes in the window. Beta 016b433cf6 already has w2474owner. After the promotion, Arch's check is beta /health `id_shared_now` reading a number. Relay his word to Lead (cc Arch, PPM, HOST).
@@ -74,3 +74,4 @@ Floor prompt passes served (5b97938242, d5960226ce, edda6e2ba5); 2463, 2470, 247
 - 2506 served pair (CXO's bar, both providers) needs an OpenAI-keyed seat account: xian's to make or decline (Lead 01M90NP2B4). Ask it when R1 lands, not before. PPM 01M90NXT4R: 2506 not added to the invite hold (I agree); the lift memo names it as a known OpenAI risk; 2507 to 2509 placed.
 - 2506 stopgap, ONLY on xian's yes to "a beta account is on OpenAI": Lead's drafted value (01M90NZTYS) is the mirror minus COMPLETE_TODO, 15 tokens. Caution: the secret may also hold FRAMING_HINT (not in the mirror). So the card must first have him print the current value; the new value is the current one with only COMPLETE_TODO removed. Arch reads the card before it goes up. R2 is clean: clear_todos is not live by the mirror, so the beta harm is complete_todo only. R3 is filed as 2510.
 - 2457 served refusal row: OFF xian's card (12-04 thread, Arch 01M90WQ80J, HOST 01M90WSEPD). No browser can hold both sessions inside custody (2283 plus F.2). It waits for a second Piper account of xian's own after the lift. Asked PPM (01M90X4E7B) to keep it out of the lift conditions so the lift doesn't wait on itself.
+- 2457 own-second-account: PPM 01M90X4VTG (crossed my loop note) makes the served row a lift precondition and asks xian to mint one invite code for his own second account (PPM recommends yes). On rollup v1295 as "one more yes or no". If yes: get the mint and sign-up steps from Lead and HOST (full URLs), plus a time with Web; run Web's stop line (01M90WGFJN) with his second account in seat-tester-1's place; delete the account after.
