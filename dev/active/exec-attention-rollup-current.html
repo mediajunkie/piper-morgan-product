@@ -64,24 +64,16 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 4 December</h1>
-<p class="meta">Exec · v1308, rebuilt 11:15 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1310, rebuilt 11:28 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">8</div><div class="lbl">waiting on you</div></div>
+ <div><div class="n">7</div><div class="lbl">waiting on you</div></div>
  <div><div class="n">~50</div><div class="lbl">minutes in all</div></div>
  <div class="next"><div class="lbl">Next</div><b>Remove the old alpha callbacks</b>. It&rsquo;s the last unticked step before invitations.</div>
 </div>
 
 <div class="q">
-
-<section class="task">
-<h3><span class="num">!</span> One question: did you expect anything to stay in Amber&rsquo;s local Piper database? <span class="chip go">answer when you can &middot; 1 min</span></h3>
-<p class="why">HOST and Lead found that every full test run on Amber deletes every account in the local database (<code>piper_morgan</code>, port 5433) and everything tied to them: keys, uploads, documents, lists. This has happened on every full suite for a long time, three times today alone. It holds 96 test-made accounts right now. So anything you kept there is already gone. If your own Mac runs its own local Piper database, no seat touches that one.</p>
-<ol class="steps"><li><b>If you never expected anything to stay there:</b> say so, and nothing was lost.</li>
-<li><b>If you did:</b> tell me what, and we&rsquo;ll see what can be rebuilt.</li></ol>
-<p class="done-when"><b>Either way,</b> the tests move to their own database (your yes this morning) and will refuse the shared one unless someone asks for it on purpose.</p>
-</section>
 
 <section class="task now">
 <h3><span class="num">1</span> Remove the old alpha callbacks <span class="chip go">next &middot; 10 min</span></h3>
@@ -187,6 +179,7 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 <li><b>Beta updated again at 11:03</b> with this morning&rsquo;s reply fixes (a bare &ldquo;yes&rdquo; now gets a truthful line), the old GitHub sign-in removed, Anthropic as the default provider, and the new search wording. Web checked it served.</li>
 <li><b>Beta updated at 07:23</b> with your database change for 2457 and the OpenAI todo fix (2506). It&rsquo;s healthy, with 0 shared logins.</li>
 <li><b>Connector deploy ran:</b> 3 of PZ&rsquo;s 4 checks pass. The fourth needs a seat connector, which is a small ask for later.</li>
+<li><b>Local test database:</b> you confirmed nothing on Amber&rsquo;s copy mattered, so nothing was lost. Tests move to their own database.</li>
 <li><b>Your yeses acted on:</b> the connector deploy check (2504) is on main. Your own second account and the branch cleanup are on your list above.</li>
 <li><b>2503 dry run:</b> <code>seen</code> 0. No old-style grants are left, so retiring the old code can go ahead.</li>
 <li><b>OpenAI spend:</b> the key is capped at $25 a month. The seats&rsquo; $4-a-day and $20-a-month ceiling is now enforced in code from a shared ledger.</li>
