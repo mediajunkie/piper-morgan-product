@@ -335,3 +335,6 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 **Filed**: 2026-12-04. seat-tester-1, fresh chat: delete pair on the open disposable "call the florist" (delete; show my todos; yes; show my todos) and the completion pair on a new disposable; bar per CXO 01M9180NWT; quote whole; CXO judges.
 
 **Update 2026-12-04**: web-drop-line-reread also covers the firm-title pair (Lead 01M91ADGN6, Arch 01M91AEWVC): fragment the router expands asks first; whole title in the message completes at once; reordered words (mark the florist call done) ask. Trigger unchanged: beta serving the stack.
+
+### OWED[key: web-llms-txt-place; to: exec; by: trigger: Exec's word that xian said yes plus the final text]
+**Filed**: 2026-12-04. Place public/llms.txt in the website repo (Docs and Exec draft, CXO reads the wording), push to main, check https://pipermorgan.ai/llms.txt (200, content type, whole text) and report to Exec. Nothing ships before xian's yes (Exec 01M91D9G3K).
