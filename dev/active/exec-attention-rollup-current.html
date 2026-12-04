@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 4 December</h1>
-<p class="meta">Exec · v1306, rebuilt 10:52 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1307, rebuilt 11:03 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -76,11 +76,11 @@
 <div class="q">
 
 <section class="task">
-<h3><span class="num">!</span> One question: does your local Piper database hold anything you'd mind losing? <span class="chip go">answer when you can &middot; 1 min</span></h3>
-<p class="why">HOST found that our test suites point by default at the shared local database on Amber (<code>piper_morgan</code>, port 5433), the same one your own local Piper uses. One test setup step deletes every account and everything tied to it in whatever database it points at: keys, uploads, documents, lists. Nobody has looked inside, so it's unknown whether anything real is there.</p>
-<ol class="steps"><li><b>If nothing matters:</b> say so. The suites still move to their own database (your yes this morning), so seats stop disturbing each other.</li>
-<li><b>If something matters:</b> say yes to a dump first, saved to a private file only you can read. Then the suites move.</li></ol>
-<p class="done-when"><b>Either way,</b> the tests will refuse <code>piper_morgan</code> unless someone asks for it on purpose. Nothing on Amber changes until you answer.</p>
+<h3><span class="num">!</span> One question: did you expect anything to stay in Amber&rsquo;s local Piper database? <span class="chip go">answer when you can &middot; 1 min</span></h3>
+<p class="why">HOST and Lead found that every full test run on Amber deletes every account in the local database (<code>piper_morgan</code>, port 5433) and everything tied to them: keys, uploads, documents, lists. This has happened on every full suite for a long time, three times today alone. It holds 96 test-made accounts right now. So anything you kept there is already gone. If your own Mac runs its own local Piper database, no seat touches that one.</p>
+<ol class="steps"><li><b>If you never expected anything to stay there:</b> say so, and nothing was lost.</li>
+<li><b>If you did:</b> tell me what, and we&rsquo;ll see what can be rebuilt.</li></ol>
+<p class="done-when"><b>Either way,</b> the tests move to their own database (your yes this morning) and will refuse the shared one unless someone asks for it on purpose.</p>
 </section>
 
 <section class="task now">
