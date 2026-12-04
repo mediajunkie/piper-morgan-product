@@ -1,0 +1,85 @@
+<title>Projects Vision Alignment</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column; a three-column agreement grid that stacks on phones; questions last. */
+:root{
+  --bg:#f6f6f3; --paper:#ffffff; --ink:#1e2120; --mute:#636a66; --line:#dcdfdb; --wash:#eef0ec;
+  --arch:#2f5f8a; --ppm:#7a4f8f; --cxo:#2e7a5c; --warn:#9a5d16;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151716;--paper:#1c1f1d;--ink:#e6e8e6;--mute:#9ba29e;--line:#2f3431;--wash:#242825;--arch:#7fb0dc;--ppm:#c39ad6;--cxo:#79c7a4;--warn:#e2a65c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151716;--paper:#1c1f1d;--ink:#e6e8e6;--mute:#9ba29e;--line:#2f3431;--wash:#242825;--arch:#7fb0dc;--ppm:#c39ad6;--cxo:#79c7a4;--warn:#e2a65c;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:2rem 3rem}
+.col{max-width:52rem;margin:0 auto}
+h1{font:600 1.85rem/1.15 var(--display);margin:0 0 .3rem;text-wrap:balance}
+h2{font:600 1.2rem/1.3 var(--display);margin:2rem 0 .6rem;text-wrap:balance}
+.meta{color:var(--mute);font-size:.86rem;margin:0 0 1rem}
+p{margin:.45rem 0}ul,ol{margin:.3rem 0 .4rem 1.2rem;padding:0}li{margin:.3rem 0}
+code{font:.84em ui-monospace,Menlo,monospace;background:var(--wash);padding:.05em .3em;border-radius:3px;overflow-wrap:anywhere}
+.lead{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem}
+.who{font:600 .7rem var(--body);letter-spacing:.05em;text-transform:uppercase;padding:.05rem .4rem;border-radius:4px;border:1px solid currentColor;margin-right:.2rem;white-space:nowrap}
+.a{color:var(--arch)}.p{color:var(--ppm)}.c{color:var(--cxo)}
+.tbl{overflow-x:auto;margin:.5rem 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;vertical-align:top;padding:.45rem .55rem;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+td.y{color:var(--ink)}td.n{color:var(--mute)}
+.q{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;padding:.6rem .9rem;margin:.6rem 0}
+.q b{display:block;margin-bottom:.15rem}
+.small{font-size:.84rem;color:var(--mute)}
+</style>
+
+<div class="col">
+<p class="meta">Exec · Fri 12-04 · step 1 of the projects work you set out this morning</p>
+<h1>Projects Vision Alignment</h1>
+<p class="meta">Arch, PPM and CXO each wrote what they take your projects vision to be, before reading the others. This page puts the three side by side, so we can see where the team agrees, where it doesn't, and what only you can settle.</p>
+
+<div class="lead">
+<p><b>Bottom line.</b> The three reads agree on the core: a project is a place where work lives, not a folder, and it has a life that ends in learning, not deletion. They split on how far Piper goes on its own (proposing projects or keeping them), on what &ldquo;place&rdquo; means in practice, and on projects shared between people.</p>
+<p><b>The biggest gap:</b> none of the three could find a document where you state the projects vision in your own words. Arch's 11-27 comparison also left out PDR-102 (your ratified document vision), PDR-003 and the lifecycle. So the six decisions were made against a narrower picture than the one you hold.</p>
+</div>
+
+<h2>Where they agree</h2>
+<div class="tbl"><table>
+<tr><th>Idea</th><th><span class="who a">Arch</span></th><th><span class="who p">PPM</span></th><th><span class="who c">CXO</span></th></tr>
+<tr><td><b>A project is a living place where work happens</b>, not a folder</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td></tr>
+<tr><td><b>A lifecycle that ends in learning</b> (composting), not deletion</td><td class="y">yes, distinctive</td><td class="y">yes, distinctive</td><td class="y">yes, distinctive</td></tr>
+<tr><td><b>Piper assembles projects</b> across tools, beyond what the person files</td><td class="y">yes, its first idea</td><td class="y">partly (&ldquo;knows what belongs&rdquo;, notices)</td><td class="y">yes, its second idea</td></tr>
+<tr><td><b>Entity and Place:</b> a thing with a state, and somewhere work happens</td><td class="y">yes</td><td class="y">yes, as &ldquo;spatial&rdquo;, can't yet explain it</td><td class="y">yes, its first idea</td></tr>
+<tr><td><b>What Piper learns is the user's own data</b>, scoped like its source</td><td class="y">yes, distinctive</td><td class="y">yes</td><td class="n">not named</td></tr>
+<tr><td><b>One concept per thing</b> whatever its source (uploaded, generated, federated)</td><td class="n">implied</td><td class="y">yes, distinctive</td><td class="n">not named</td></tr>
+<tr><td><b>Products emerge from projects</b> rather than being set up first</td><td class="y">yes</td><td class="y">unsure if above or a lens</td><td class="n">not named</td></tr>
+</table></div>
+
+<h2>Where they differ or are unsure</h2>
+<ul>
+<li><b>What &ldquo;assembled&rdquo; means.</b> <span class="who a">Arch</span> asks whether Piper proposes and you confirm, or keeps the project up on its own. <span class="who c">CXO</span> asks whether Piper may show a project the person never created (&ldquo;Piper speaking first&rdquo;), and says an unratified project must never be spoken of as theirs.</li>
+<li><b>The spatial model.</b> <span class="who p">PPM</span> can name it but can't explain how a Place differs from a Project in the data, or what a person would see differently. That's PPM's biggest gap, and the memory notes call spatial intelligence protected.</li>
+<li><b>Product, Project and Repository.</b> PDR-003 (still a draft since February) asked for many-to-many. What was built is one-to-many, with Product as a grouping. <span class="who a">Arch</span> and <span class="who p">PPM</span> both ask which shape is the target.</li>
+<li><b>Projects shared between people.</b> All three name it. Every record today has one owner. Whose learnings does a shared project feed? Is it one person's place that others' agents visit?</li>
+<li><b>What can be &ldquo;in&rdquo; a project.</b> <span class="who a">Arch</span>: can a document serve several projects, or only one (yesterday's decision 2A)? <span class="who c">CXO</span>: if a file, a conversation and a todo can all be in it, one sentence has to be true of each, and today it isn't.</li>
+<li><b>Where todos fit.</b> <span class="who p">PPM</span> calls them a testbed and isn't sure you see project todos the same way.</li>
+</ul>
+<p class="small">CXO's commitment for any plan: whatever Piper says about a project must be true of what's built. &ldquo;You have three projects&rdquo; must not count projects Piper only suspects.</p>
+
+<h2>The reading list (Arch's order)</h2>
+<ol>
+<li><code>docs/internal/architecture/adrs/adr-045-object-model.md</code>. &ldquo;Entities experience Moments in Places&rdquo;, and Native, Federated and Synthetic ownership (&ldquo;Assembled Projects&rdquo;).</li>
+<li><code>docs/internal/architecture/current/ownership-metaphors.md</code>. Mind, Senses and Understanding.</li>
+<li><code>docs/internal/product/pdr/PDR-003-entity-concept-model.md</code> (draft). Product, Project and Repository as the user thinks of them.</li>
+<li><code>docs/internal/design/mux/product-concept-model.md</code>. What was built from PDR-003, and why it's narrower.</li>
+<li><code>docs/internal/design/mux/objects-catalog.md</code> and <code>views-catalog.md</code>. Every object, its links and its view.</li>
+<li><code>docs/internal/design/mux/views-objects-roadmap.md</code>. File versus Document, and the Projects and lifecycle views.</li>
+<li><code>docs/internal/design/mux/README.md</code>, then <code>composting-experience-design.md</code>. The eight-stage lifecycle.</li>
+<li><code>docs/internal/product/pdr/PDR-102-document-model-vision.md</code> (ratified 11-02). The five document verbs, and constraints C1 to C8.</li>
+<li><code>docs/internal/product/pdr/PDR-004-experience-philosophy.md</code>. The trust gradient for every write.</li>
+</ol>
+
+<h2>For you</h2>
+<div class="q"><b>1. Is there a source in your own words?</b> A doc, a chat, a Granola note, a talk or a blog post where you set out how Piper ought to handle projects. If so, it goes at the top of the reading list, and each seat re-reads against it. PPM checked Granola's last 30 days and found nothing.</div>
+<div class="q"><b>2. Which of the open points do you want to answer first?</b> My suggestion is the two that shape everything else: what &ldquo;assembled&rdquo; means (Piper proposes and you ratify, or Piper keeps it up on its own), and what &ldquo;place&rdquo; means in practice (the spatial model).</div>
+<div class="q"><b>3. How do you want to run step 1 to alignment?</b> One option: you react to this page in chat or comments, and I relay. Then each seat revises its read until the three converge on yours, and that converged read becomes the source for step 2 (plan and architecture).</div>
+
+<p class="meta">Sources: Arch 01M915BQV1, PPM <code>docs/internal/product/projects-vision-read-ppm-2026-12-04.md</code>, CXO 01M914NCQ8, all received 10:29 to 10:40 today and read whole. Each was written before reading the others. Source of this page: <code>docs/internal/planning/projects-vision-alignment-2026-12-04.html</code>.</p>
+</div>
