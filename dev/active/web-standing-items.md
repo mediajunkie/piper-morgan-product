@@ -326,3 +326,5 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 
 ### OWED[key: web-2513-four-turns; to: lead; by: trigger: Lead's mail that beta serves the bare-yes constant]
 **Filed**: 2026-12-04. Fresh chat on beta, disposable "zz book the room": mark the room done; show my todos; yes; show my todos; quote all four whole; CXO judges. Run after the constant is served (Arch 01M90TV7RE).
+
+**Update 2026-12-04**: web-2457-served-refusal trigger revised. No browser can hold both a beta session as the second account and a GitHub session as a bound login inside the custody lines (2283 guard; HOST 01M90WSEPD). Open until a second Piper account of xian's own exists (invite hold). PPM accepts xian's own login as meeting the row.
