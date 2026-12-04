@@ -2,7 +2,7 @@
 type: briefing
 title: BRIEFING-CURRENT-STATE.md - Where We Are Right Now
 valid_from: "2025-09-30"
-last_updated: 2026-12-03
+last_updated: 2026-12-04
 last_verified: 2026-12-01
 size_cap_bytes: 12000
 ---
@@ -27,7 +27,7 @@ log, never here. Bump `last_updated` to the newest line's date, or CI fails. Ski
 
 ## Now
 
-- **Beta, current build** *(Lead, 2026-12-02 16:35 PST, `curl …/health`, `gh run view 47003938627`)*: healthy, git_sha `016b433cf6` (seventh promotion of 12-02, 16:31, standing grant, no migration). New on it: #2502 (a repository named in a close or reopen is read before the confirm; a name that does not resolve asks the repository first, then one confirm naming it). Web's served row is owed (mail 01M8WN792F), CXO judges. Closed today by PPM after served passes: #2492, #2496, #2500, #2501. #2471's deploy-step limits are on main and have run under staging and the promotions; its last row, the MCP deploy, needs xian's dispatch (asked by PZ through Exec). Not read served: #2489 row (d)'s status ask in the zero-install state.
+- **Beta, current build** *(Lead, 2026-12-04 07:24 PST, `curl …/health`, `gh run view 47363741627`)*: healthy, git_sha `19c3184628` (promoted 12-04 07:20, standing grant, with migration `x2457extid` on xian's yes of 12-03; release command completed). New on it: #2457 (one GitHub login binds one Piper account; `id_shared_now` reads 0 after the first pass) and #2506's fix (a todo matched only by a partial name, or by `all` over one item, is confirmed before it is completed). Served rows owed from Web for both (mail 01M90TFRVH), CXO judges; #2506 was found on OpenAI and no seat has an OpenAI account. Open from the 12-04 measurement (#2505): #2507 to #2510, #2512, #2513, each on Arch's lever. #2504 (MCP deploy guard) is built and waits on xian's yes; #2471's last row, the MCP deploy, is xian's dispatch after PZ clears main.
 - **Promotions** *(Lead, 2026-11-30 10:25 PT, from `docs/internal/operations/alpha-promotion-standing-grant.md`)*: alpha 301s to beta.pipermorgan.ai (#2282). `origin/main` builds. Lead promotes under xian's standing grant (10-16): Step 0 READY, 07:00-21:00 PT, no daily count, beta's /health `chat_turns_last_30m.quiet` true and uptime ≥ 1800 s. A promotion carrying a migration needs xian's word. Exec pauses promotions while xian is in a live step (11-30). Served checks: `dev/active/pm-test-card.md`.
 - **Version** *(Docs, 2026-11-30 10:14 PST, `git ls-remote --tags origin`, `gh release list`: v0.9.0.0 still Latest)*: latest tag **v0.9.0.0** at `c44dd081cb74`, the private beta, served on alpha and beta. Prior tag v0.8.14.0 ("On Your Clock", 09-23). Release page: https://github.com/mediajunkie/piper-morgan-product/releases/tag/v0.9.0.0 (xian ran `gh release create`, 2026-11-01 11:10 PST, Latest); notes are `docs/releases/RELEASE-NOTES-v0.9.0.0.md`. 1.0.0.0 is the production release, cut when the Production milestone closes.
 - **MVP gate** *(PPM, 2026-10-30 17:11 PDT, `gh api …/milestones/5`)*: **PASSED; the MVP milestone closed on xian's Go.** The gate's ledger is `docs/internal/planning/beta-gate-standard.md`. History moved to `briefing-current-state-history.log` 11-05.
