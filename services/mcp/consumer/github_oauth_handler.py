@@ -20,9 +20,11 @@ expiring access token and a refresh token, stored together as one grant record, 
 Issue 2261 (ADR-081 D3, amended 2026-11-27): the classic connect is retired. With App
 mode off no handler builds an authorize URL or exchanges a code: both raise
 ``GitHubConnectNotConfigured``, and an install without the App's values offers GitHub
-through the personal token only (D4). No path sends a ``scope``. ``classic=True`` still
-loads the classic OAuth App's client id and secret, for ONE thing: revoking a classic
-grant still stored (Disconnect, the cutover script).
+through the personal token only (D4). No path sends a ``scope``.
+
+Issue 2503: the classic OAuth App's client is gone from the code. The handler loads the
+GitHub App's client only; a stored grant with no App marker can no longer be revoked at
+GitHub from here (Disconnect makes no call for it and says it may stay valid).
 """
 
 from __future__ import annotations
@@ -87,8 +89,8 @@ GITHUB_CONNECT_NOT_SET_UP_CARD_LINE = (
 
 class GitHubConnectNotConfigured(Exception):
     """Issue 2261: a GitHub connect (authorize URL or code exchange) was attempted on a
-    handler that is not in App mode: App mode is off, or the handler is ``classic=True``
-    (which may only revoke). Its message is ``GITHUB_CONNECT_NOT_SET_UP_LINE``."""
+    handler that is not in App mode (App mode is off). Its message is
+    ``GITHUB_CONNECT_NOT_SET_UP_LINE``."""
 
     def __init__(self) -> None:
         super().__init__(GITHUB_CONNECT_NOT_SET_UP_LINE)
@@ -167,7 +169,7 @@ REFRESH_TIMEOUT_SECONDS = 10
 
 class GitHubOAuthHandler:
     """OAuth 2.0 authorization-code flow (#1317 inc.2). Issue 2261: the connect runs
-    against the published GitHub App only; a classic OAuth App handler only revokes."""
+    against the published GitHub App only."""
 
     AUTHORIZATION_URL = "https://github.com/login/oauth/authorize"
     TOKEN_URL = "https://github.com/login/oauth/access_token"
@@ -175,41 +177,16 @@ class GitHubOAuthHandler:
 
     STATE_EXPIRATION = 900  # 15 min
 
-    def __init__(self, *, classic: bool = False):
-        """``classic=True`` loads the classic OAuth App's credentials, even in App mode.
-        Only two callers may pass it (Arch 2026-11-12): the cutover script's revoke and
-        the disconnect of a classic grant. Issue 2261: such a handler can revoke and do
-        nothing else.
-
-        Issue 2261 (Arch's C3): with App mode off and no ``classic``, no client
-        credentials are loaded at all; ``client_id`` and ``client_secret`` are empty."""
-        self.app_mode = app_mode() and not classic
+    def __init__(self):
+        """Issue 2261 (Arch's C3): with App mode off, no client credentials are loaded at
+        all; ``client_id`` and ``client_secret`` are empty. Issue 2503: there is no other
+        client to load (the classic OAuth App's path is retired)."""
+        self.app_mode = app_mode()
         if self.app_mode:
             self.client_id, self.client_secret = app_client()
-        elif classic:
-            self.client_id, self.client_secret = self._load_credentials()
         else:
             self.client_id, self.client_secret = "", ""
         self.redirect_uri = os.getenv("GITHUB_OAUTH_REDIRECT_URI") or _default_redirect()  # #2043
-
-    def _load_credentials(self) -> Tuple[str, str]:
-        """The classic OAuth App's client id and secret, for revoking a classic grant
-        only (issue 2261): env first, then KeychainService (provider
-        github_oauth_client_id/_secret)."""
-        client_id = os.getenv("GITHUB_OAUTH_CLIENT_ID", "")
-        client_secret = os.getenv("GITHUB_OAUTH_CLIENT_SECRET", "")
-        if not client_id or not client_secret:
-            try:
-                from services.infrastructure.keychain_service import KeychainService
-
-                kc = KeychainService()
-                client_id = client_id or (kc.get_api_key("github_oauth_client_id") or "")
-                client_secret = client_secret or (
-                    kc.get_api_key("github_oauth_client_secret") or ""
-                )
-            except Exception:
-                pass  # keychain unavailable → empty (handler still constructs; flow fails honestly)
-        return client_id, client_secret
 
     async def generate_authorization_url(self, user_id: str) -> Tuple[str, str]:
         """Build the GitHub authorize URL with a user-bound, single-use state (CSRF/#734).

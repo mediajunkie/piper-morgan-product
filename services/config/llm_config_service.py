@@ -36,6 +36,11 @@ logger = structlog.get_logger()
 # #2125 (Arch's ruling, 2026-10-22): a timeout, a network fault or a bug of ours is not a
 # verdict on the key. Those results carry this code, the key is left unjudged, and the one
 # fixed line below reaches the person; the cause goes to the server log.
+# Issue 2516: the code's own defaults when the env vars are unset. Pinned in
+# tests/config/test_default_provider_2516.py.
+DEFAULT_PROVIDER_FALLBACK = "anthropic"
+DEFAULT_FALLBACK_CHAIN = "anthropic,openai,gemini,perplexity"
+
 KEY_CHECK_UNAVAILABLE = "KEY_CHECK_UNAVAILABLE"
 # CXO's words (2026-10-22 09:31): the page says the key was not judged.
 KEY_CHECK_UNAVAILABLE_MESSAGE = (
@@ -222,13 +227,13 @@ class LLMConfigService:
         self._excluded_providers = [p.strip() for p in excluded.split(",") if p.strip()]
 
         # Default provider
-        self._default_provider = os.getenv("PIPER_DEFAULT_PROVIDER", "openai")  # Safe default
+        # Issue 2516 (Arch, 2026-12-04): with no recorded choice the default is Anthropic,
+        # the provider the invitation names and the one the router is measured on. The
+        # env var, when set, still wins; an account's own recorded choice wins over both.
+        self._default_provider = os.getenv("PIPER_DEFAULT_PROVIDER", DEFAULT_PROVIDER_FALLBACK)
 
         # Fallback chain (comma-separated, in priority order)
-        fallback = os.getenv(
-            "PIPER_FALLBACK_PROVIDERS",
-            "openai,gemini,anthropic,perplexity",  # Default order
-        )
+        fallback = os.getenv("PIPER_FALLBACK_PROVIDERS", DEFAULT_FALLBACK_CHAIN)
         self._fallback_chain = [p.strip() for p in fallback.split(",") if p.strip()]
 
         logger.debug(

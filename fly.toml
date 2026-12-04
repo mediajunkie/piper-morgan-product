@@ -8,7 +8,7 @@
 #
 # Secrets (set via `fly secrets set`, NEVER here): ENCRYPTION_MASTER_KEY
 # (the droplet's existing key — ciphertext dies with it if replaced),
-# JWT_SECRET_KEY, ANTHROPIC_API_KEY, GITHUB_OAUTH_CLIENT_ID/SECRET,
+# JWT_SECRET_KEY, ANTHROPIC_API_KEY, GITHUB_APP_CLIENT_ID/SECRET,
 # DATABASE_URL (via postgres attach), REDIS_URL (via redis create).
 
 app = "piper-morgan"

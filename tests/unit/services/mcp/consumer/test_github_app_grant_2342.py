@@ -307,12 +307,6 @@ class TestHandlerInAppMode:
         with pytest.raises(GitHubConnectNotConfigured):
             await handler.generate_authorization_url(_OWNER)
 
-    def test_classic_flag_forces_the_classic_client_in_app_mode(self, app_on, monkeypatch):
-        monkeypatch.setenv("GITHUB_OAUTH_CLIENT_ID", "classic-id")
-        monkeypatch.setenv("GITHUB_OAUTH_CLIENT_SECRET", "classic-secret")
-        handler = GitHubOAuthHandler(classic=True)
-        assert handler.app_mode is False and handler.client_id == "classic-id"
-
     def test_the_token_reply_becomes_the_four_stored_fields(self):
         before = int(time.time())
         grant = GitHubOAuthHandler._tokens_from_reply(_token_reply()).as_app_grant()
