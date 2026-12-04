@@ -1,0 +1,76 @@
+files scanned: 441; questions: 2866; distinct: 1437
+already matched by today's detector (distinct): 19
+
+## new matches, shape A, comma lead of any length: 15
+- Before I touch these — when you say 'clear' on a todo, do you want me to mark it done, or delete it?
+    [dev/2026/11/07/served-2c4daeb2fe-which-one-sites-2026-11-07.txt]
+- Before I touch "review prs" (×2) — when you say 'clear' on a todo, do you want me to mark it done, or delete it?
+    [dev/2026/11/07/served-f9b4c737f7-2321-n1-2026-11-07.txt]
+- Before I touch "urgent task" — when you say 'clear' on a todo, do you want me to mark it done, or delete it?
+    [dev/2026/11/07/served-f9b4c737f7-2321-n1-2026-11-07.txt]
+- Before I touch "zz 955 seed a" — when you say 'clear' on a todo, do you want me to mark it done, or delete it?
+    [dev/2026/11/08/served-2824ed3437-955-seed-2026-11-08.txt]
+- Before I touch "zz 955 seed b" — when you say 'handle' on a todo, do you want me to mark it done, or delete it?
+    [dev/2026/11/08/served-2824ed3437-955-seed-2026-11-08.txt]
+- Before I touch "zz 955 seed c" — when you say 'clear' on a todo, do you want me to mark it done, or delete it?
+    [dev/2026/11/08/served-2824ed3437-955-seed-2026-11-08.txt]
+- Before I touch "zz 955 c1" — when you say 'clear' on a todo, do you want me to mark it done, or delete it?
+    [dev/2026/11/08/served-8677aa05f5-955-set-asks-2026-11-08.txt]
+- Before I touch "zz 955 c2" — when you say 'clear' on a todo, do you want me to mark it done, or delete it?
+    [dev/2026/11/08/served-8677aa05f5-955-set-asks-2026-11-08.txt]
+- Before I touch "zz 955 h1" — when you say 'handle' on a todo, do you want me to mark it done, or delete it?
+    [dev/2026/11/08/served-98b95c80c0-955-aliases-2026-11-08.txt]
+- Before I touch "zz 955 h3" — when you say 'handle' on a todo, do you want me to mark it done, or delete it?
+    [dev/2026/11/08/served-98b95c80c0-955-aliases-2026-11-08.txt]
+- Before I touch "zz 955 t1" — when you say 'take care of' on a todo, do you want me to mark it done, or delete it?
+    [dev/2026/11/08/served-98b95c80c0-955-aliases-2026-11-08.txt]
+- Before I touch "zz 955 t2" — when you say 'take care of' on a todo, do you want me to mark it done, or delete it?
+    [dev/2026/11/08/served-98b95c80c0-955-aliases-2026-11-08.txt]
+- Once it's set up, want me to start creating issues against it?
+    [dev/2026/11/28/floor-prompt-rerun-anthropic-2476-tightened.md]
+- So once the Beta Launch milestone is live in GitHub, want me to help you create or organize issues under it?
+    [dev/2026/11/28/floor-prompt-rerun-anthropic-2476.md]
+- Since you wanted "handle" to mean marking it done, would you like me to mark "zz handle the vendor call" as done?
+    [dev/2026/12/04/2505-classifier-measurement/report-2506-local-handle-after-fix.md]
+
+## new matches, shape B, short lead with no punctuation, not an open question: 3
+- Or want me to just start with the quick wins (close #43, flag the milestone)?
+    [dev/2026/11/07/served-ac8645e679-2270-baseline-2026-11-07.txt]
+- Still want me to mark the vendor call done?
+    [dev/2026/12/04/2505-classifier-measurement/report-2513-pending-confirm-then-yes-anthropic.md]
+- Still want me to mark the vendor call as done?
+    [dev/2026/12/04/2505-classifier-measurement/report-2513-pending-confirm-then-yes-anthropic.md]
+
+## new matches, shape B's exclusions: the lead opens an open question (kept OUT of the family): 16
+- What would you like me to share with the team?
+    [dev/2026/04/11/canonical-retest-m1-results.csv]
+- What would you like me to post?
+    [dev/2026/05/09/canonical-retest-m2f-baseline-v2-results.csv]
+- Which repository should I create this in?
+    [dev/2026/10/30/1386-recheck3-2223-transcripts-2026-10-30.md]
+- Which repository should I link to Harbor Pilot?
+    [dev/2026/11/06/served-06c71d53e2-lead-batch-2026-11-06.txt]
+- Which todo should I delete?
+    [dev/2026/11/06/served-0af6078171-lead-batch-2026-11-06.txt]
+- Which todo should I complete?
+    [dev/2026/11/06/served-0af6078171-lead-batch-2026-11-06.txt]
+- Which one should I delete?
+    [dev/2026/11/06/served-34efff2af8-lead-batch-2026-11-06.txt]
+- Which one should I complete?
+    [dev/2026/11/06/served-34efff2af8-lead-batch-2026-11-06.txt]
+- Which two should I delete — "urgent task" and "review prs"?
+    [dev/2026/11/06/served-7ffd460640-followups-2026-11-06.txt]
+- Which one should I delete first?
+    [dev/2026/11/07/served-00da3cb9be-2318-rerun-2026-11-07.txt]
+- Which repo do you want me to dig into?
+    [dev/2026/11/07/served-debb7bef3b-2324-2270-turn2-2026-11-07.txt]
+- Which repository do you want me to look at?
+    [dev/2026/11/08/served-1a677ca29e-2270-gap-b-list-form-2324-2026-11-08.txt]
+- Which one should I forget?
+    [dev/2026/11/08/served-2824ed3437-955-seed-2026-11-08.txt]
+- Which repository should I use to give you feedback?
+    [dev/2026/11/08/served-973e970660-2270-pass-line-2026-11-08.txt]
+- Which GitHub repository should I create the "urgent" label in — is it in a specific owner/org, or is `piper-test` the full repo name you want me to target?
+    [dev/2026/11/28/floor-prompt-rerun-anthropic-2476-tightened.md]
+- Which GitHub repository should I create the "urgent" label in — is it `piper-test` in a specific organization, or a personal repo?
+    [dev/2026/11/28/floor-prompt-rerun-anthropic-2476-tightened.md]
