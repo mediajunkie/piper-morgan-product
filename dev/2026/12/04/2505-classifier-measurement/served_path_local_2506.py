@@ -27,6 +27,9 @@ sys.path.insert(0, str(Path.cwd() / "scripts"))
 from dev_key_binding import developer_keys_bound
 
 OUT, SAMPLES, SENTENCE = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+PROVIDER = os.environ.get("PROVIDER", "openai")
+#: SETUP turns sent before the sentence (after the two todos), separated by "|".
+SETUP = [t for t in os.environ.get("SETUP", "").split("|") if t]
 TODOS = ["zz handle the vendor call", "zz review the plan"]
 
 
@@ -42,7 +45,7 @@ async def main():
     real = llm_clients.LLMClient.complete
 
     async def recording(self, task_type, prompt, context=None, response_format=None, system=None, **kw):
-        self._config_service.get_default_provider = lambda user_id=None: "openai"
+        self._config_service.get_default_provider = lambda user_id=None: PROVIDER
         served = kw.get("served")
         if served is None:
             served = {}
@@ -55,7 +58,7 @@ async def main():
     register_default_workflows()
     svc = IntentService(intent_classifier=IntentClassifier(llm_service=llm_clients.LLMClient()))
     lines = [
-        "# Issue 2506: a local end-to-end read on OpenAI",
+        f"# Issue 2506: a local end-to-end read on {PROVIDER}",
         "",
         f"Sentence: `{SENTENCE}`. {SAMPLES} samples, each on a new made-up local account with two todos added through chat: "
         + ", ".join(f"`{t}`" for t in TODOS)
@@ -63,7 +66,7 @@ async def main():
         "",
         f"Live set for this run (`PIPER_INVERSION_LIVE_CATEGORIES`): `{os.environ.get('PIPER_INVERSION_LIVE_CATEGORIES', '')}`",
         "",
-        "Layer: `IntentService.process_intent` against the local database, provider forced to OpenAI. Not beta, not a browser.",
+        "Layer: `IntentService.process_intent` against the local database, provider forced to the one named above. Not beta, not a browser.",
         "",
     ]
     for n in range(1, SAMPLES + 1):
@@ -75,7 +78,7 @@ async def main():
             )
         sid = "s2506-" + uuid.uuid4().hex[:8]
         lines += [f"## sample {n}", ""]
-        for ask in [f"add a todo: {t}" for t in TODOS] + [SENTENCE, "show my todos"]:
+        for ask in [f"add a todo: {t}" for t in TODOS] + SETUP + [SENTENCE, "show my todos"]:
             start = len(served_seen)
             r = await svc.process_intent(message=ask, session_id=sid, user_id=uid)
             data = getattr(r, "intent_data", None) or {}
@@ -96,7 +99,7 @@ async def main():
 
 
 with developer_keys_bound(
-    providers=("openai",),
+    providers=(PROVIDER,),
     max_usd=float(os.environ.get("MAX_USD", "0.60")),
     planned_calls=SAMPLES * 8,
     require=True,
