@@ -508,6 +508,9 @@
   // stores nothing and lands here; the words are the guard's (oauth_callback_guard.py).
   const WRONG_ACCOUNT_LINE = "This connection was started from a different Piper account, so nothing was connected. Sign in as the account you want to connect, then press Connect again.";
   const CONNECTOR_LABELS = { github: 'GitHub', calendar: 'Calendar', slack: 'Slack' };
+  // Issue 2457: CXO's words (issue 2457, 11-27), the same bytes as
+  // GITHUB_LOGIN_HELD_LINE in services/mcp/consumer/github_oauth_handler.py (pinned).
+  const GITHUB_ALREADY_CONNECTED_LINE = "That GitHub account is already connected to another Piper account, so I didn't connect it here. Disconnect it there first, or connect a different GitHub account.";
 
   // #2190 (CXO 2026-11-05, carried from #2285): a failed connect says a sentence, never the
   // query value. access_denied is the OAuth 2.0 decline code (RFC 6749 4.1.2.1) GitHub,
@@ -520,6 +523,14 @@
 
   function checkOAuthCallbackParams() {
     const params = new URLSearchParams(window.location.search);
+
+    // Issue 2457 (CXO's words, verbatim): the GitHub account is already connected to
+    // another Piper account. Nothing was stored; the card reads as it did before.
+    if (params.get('github_error') === 'already_connected') {
+      Toast.show('error', 'GitHub not connected', GITHUB_ALREADY_CONNECTED_LINE);
+      window.history.replaceState({}, document.title, '/settings/integrations');
+      return;
+    }
 
     for (const c of ['github', 'calendar', 'slack']) {
       if (params.get(`${c}_error`) === 'wrong_account') {
