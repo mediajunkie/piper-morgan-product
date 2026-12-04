@@ -34,8 +34,7 @@ def _env(**over):
 def _github_redirect() -> str:
     from services.mcp.consumer import github_oauth_handler as mod
 
-    with patch.object(mod.GitHubOAuthHandler, "_load_credentials", return_value=("id", "secret")):
-        return mod.GitHubOAuthHandler().redirect_uri
+    return mod.GitHubOAuthHandler().redirect_uri
 
 
 def _calendar_redirect() -> str:

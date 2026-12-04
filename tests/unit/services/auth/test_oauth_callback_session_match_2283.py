@@ -315,8 +315,6 @@ class TestTheHostSwitch:
     ):
         from web.api.routes import settings_integrations as si
 
-        monkeypatch.setenv("GITHUB_OAUTH_CLIENT_ID", "Iv1.c")
-        monkeypatch.setenv("GITHUB_OAUTH_CLIENT_SECRET", "s")
         monkeypatch.setenv(
             "GITHUB_OAUTH_REDIRECT_URI",
             "https://alpha.pipermorgan.ai/api/v1/settings/integrations/github/callback",

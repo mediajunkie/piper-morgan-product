@@ -104,11 +104,6 @@ SYSTEM_ONLY: Dict[Tuple[str, str], str] = {
         "services/auth/owner_first_signup.py",
         "PIPER_OWNER_FIRST_SIGNUP",
     ): "an on/off switch for a self-hosted copy's first account; names no account (2474)",
-    # OAuth App registration: the client secret identifies Piper to the provider, not a person.
-    (
-        "services/mcp/consumer/github_oauth_handler.py",
-        "GITHUB_OAUTH_CLIENT_SECRET",
-    ): "the GitHub OAuth App registration",
     # #2342 (Arch 2026-11-12 06:51, point 6: environment only, no keychain fallback).
     (
         "services/mcp/consumer/github_app_grant.py",
