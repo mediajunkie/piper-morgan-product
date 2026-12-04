@@ -914,6 +914,16 @@ def is_bare_decline(text: str) -> bool:
     return bool(FULL_MESSAGE_DECLINE_RE.match((text or "").strip())) or is_bare_deferral(text)
 
 
+def is_bare_accept(text: str) -> bool:
+    """Issue 2513 — True when the WHOLE message is a crisp affirmative in the confirm
+    seam's own closed set ("yes", "yep", "go ahead", "sounds good"; ``CONFIRM_ACCEPT_RE``).
+    Anchored both ends: "yes, and show my todos" is not bare, and neither is "yes?".
+    The read for a caller that holds NO armed offer and needs to know whether the turn
+    is only an affirmative; callers use this, never the pattern, so the vocabulary
+    stays consumed through this contract module (#1739), as ``is_bare_decline`` is."""
+    return bool(CONFIRM_ACCEPT_RE.match((text or "").strip()))
+
+
 def contains_deferral(text: str) -> bool:
     """#1771 (Arch 2026-10-15) — True when a ``DEFER_PATTERNS`` row matches
     anywhere in the turn ("no, not now", "no, maybe later"). The read for a
