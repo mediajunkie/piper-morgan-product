@@ -3,9 +3,11 @@ the classic GitHub OAuth connect is retired.
 
 * No handler, in any mode, puts a ``scope`` on the authorize URL. With App mode off there
   is no URL at all: ``GitHubConnectNotConfigured``.
-* A ``classic=True`` handler builds no authorize URL and exchanges no code; it revokes,
-  exactly as before.
-* With App mode off and no ``classic``, the handler loads no client credentials.
+* Issue 2503: the classic client is gone. The handler has no ``classic`` parameter and
+  never reads the classic client's environment or keychain names, in any mode.
+* With App mode off, the handler loads no client credentials.
+* Issue 2503: Disconnect of a stored grant with no App marker makes NO network call,
+  reports the revoke as failed, and the person reads the existing revoke-failed line.
 * The connect route with App mode off answers CXO's refusal (a marked 503) and stores no
   OAuth state; the callback route refuses and exchanges nothing.
 * The startup log says connect is not configured and only a personal token serves.
@@ -20,7 +22,7 @@ Jinja branch that decides what the card shows), plus the page's own status scrip
 under node over that rendered markup. No browser renders the page.
 DENOMINATOR: both handler entry points that start or finish a connect
 (``generate_authorization_url``, ``handle_oauth_callback`` / ``_exchange_code_for_tokens``)
-in the three handler shapes (App mode, App mode off, ``classic=True``); both routes; one
+in the two handler shapes (App mode, App mode off); both routes; one
 page in both modes.
 """
 
@@ -160,94 +162,33 @@ class TestNoScopeInAnyMode:
             await GitHubOAuthHandler().generate_authorization_url(_OWNER)
         put.assert_not_called()
 
-    @pytest.mark.parametrize("mode", ["app_on", "app_off"])
-    async def test_a_classic_handler_makes_no_url(self, request, mode, classic_env, no_state_store):
-        request.getfixturevalue(mode)
-        put, _ = no_state_store
-        with pytest.raises(GitHubConnectNotConfigured):
-            await GitHubOAuthHandler(classic=True).generate_authorization_url(_OWNER)
-        put.assert_not_called()
 
-
-class TestAClassicHandlerOnlyRevokes:
-    @pytest.mark.parametrize("mode", ["app_on", "app_off"])
-    async def test_it_refuses_to_finish_a_callback(
-        self, request, mode, classic_env, no_state_store
-    ):
-        request.getfixturevalue(mode)
-        _, take = no_state_store
-        handler = GitHubOAuthHandler(classic=True)
-        with _no_network(), pytest.raises(GitHubConnectNotConfigured):
-            await handler.handle_oauth_callback("code", "state", session_user_id=_OWNER)
-        take.assert_not_called()
-
-    @pytest.mark.parametrize("mode", ["app_on", "app_off"])
-    async def test_it_refuses_to_exchange_a_code(self, request, mode, classic_env):
-        request.getfixturevalue(mode)
-        with _no_network(), pytest.raises(GitHubConnectNotConfigured):
-            await GitHubOAuthHandler(classic=True)._exchange_code_for_tokens("code")
-
+class TestAppModeOffRefusesTheConnect:
     async def test_app_mode_off_refuses_the_exchange_too(self, app_off):
         with _no_network(), pytest.raises(GitHubConnectNotConfigured):
             await GitHubOAuthHandler()._exchange_code_for_tokens("code")
         with _no_network(), pytest.raises(GitHubConnectNotConfigured):
             await GitHubOAuthHandler().handle_oauth_callback("c", "s", session_user_id=_OWNER)
 
-    @pytest.mark.parametrize("mode", ["app_on", "app_off"])
-    async def test_its_revoke_still_uses_the_classic_client(self, request, mode, classic_env):
-        """Point 3: ``classic=True`` stays for the revoke. Same stub shape as the #2178
-        revoke tests: DELETE answers 204."""
-        request.getfixturevalue(mode)
-        seen: dict = {}
 
-        class _Resp:
-            status = 204
-
-            async def __aenter__(self):
-                return self
-
-            async def __aexit__(self, *a):
-                return False
-
-        class _Session:
-            async def __aenter__(self):
-                return self
-
-            async def __aexit__(self, *a):
-                return False
-
-            def delete(self, url, auth=None, headers=None, json=None):
-                seen.update(url=url, auth=auth, json=json)
-                return _Resp()
-
-        handler = GitHubOAuthHandler(classic=True)
-        assert (handler.client_id, handler.client_secret) == ("classic-id", "classic-secret")
-        with patch("aiohttp.ClientSession", lambda: _Session()):
-            assert await handler.revoke_grant("classic-bearer-value") is True
-        assert seen["url"] == "https://api.github.com/applications/classic-id/grant"
-        assert seen["auth"].login == "classic-id" and seen["auth"].password == "classic-secret"
-        assert seen["json"] == {"access_token": "classic-bearer-value"}
-
-
-class TestADisconnectWithNoClassicValuesNeverReportsSuccess:
-    """HOST's pin (accepted by Arch as a test of today's behaviour, which C3 keeps): a
-    Disconnect of a stored CLASSIC grant on an install with no classic client values
-    (env unset, nothing in the store) makes no call to GitHub, reports the revoke as
-    failed, and the person reads CXO's revoke-failed line, never a bare "disconnected".
-    The real handler and the real ``revoke_grant`` run; the stores around them are
-    stubbed as in the #2178 tests."""
+class TestADisconnectOfAGrantWithNoAppMarkerMakesNoCall:
+    """Issue 2503 (Arch's binding condition): a Disconnect that meets a stored grant with
+    NO App marker (a restored backup, a self-hosted copy that never ran the cutover)
+    makes no network call, reports the revoke as failed, and the person reads the
+    existing revoke-failed line (the grant may stay valid at GitHub), never a bare
+    "disconnected". No handler is built for it: there is no classic client to build.
+    The stores around it are stubbed as in the #2178 tests."""
 
     @pytest.mark.parametrize("mode", ["app_on", "app_off"])
-    async def test_end_to_end(self, request, mode, monkeypatch):
+    async def test_end_to_end(self, request, mode, monkeypatch, classic_env):
         from services.connectors import disconnect as d
         from services.connectors.disconnect_words import revoke_failed_line
         from services.mcp.consumer.connector import DegradationReason
         from web.api.routes.settings_integrations import _disconnected_message
 
         request.getfixturevalue(mode)
-        for name in _CLASSIC_ENV:
-            monkeypatch.delenv(name, raising=False)
-
+        # classic_env sets the old classic client values: even with them present, nothing
+        # may be sent to GitHub for a markerless grant.
         scope = MagicMock()
         scope.__aenter__ = AsyncMock(return_value=MagicMock())
         scope.__aexit__ = AsyncMock(return_value=False)
@@ -263,9 +204,9 @@ class TestADisconnectWithNoClassicValuesNeverReportsSuccess:
         built = []
         real_init = GitHubOAuthHandler.__init__
 
-        def _init(self, **kw):
-            real_init(self, **kw)
-            built.append((kw, self.client_id, self.client_secret))
+        def _init(self, *a, **kw):
+            real_init(self, *a, **kw)
+            built.append((a, kw))
 
         # A MagicMock, not a raiser: revoke_grant swallows exceptions, so only a call
         # count proves no request was made.
@@ -296,7 +237,7 @@ class TestADisconnectWithNoClassicValuesNeverReportsSuccess:
             result = await d.disconnect_connector(_OWNER, "github")
 
         http.assert_not_called()  # no request to GitHub at all
-        assert built == [({"classic": True}, "", "")]  # classic handler, empty credentials
+        assert built == []  # no handler of any kind is built for a markerless grant
         assert result.cleared and result.provider_revoke_failed is True
         message = _disconnected_message("GitHub", result)
         assert message == "GitHub disconnected. " + revoke_failed_line("GitHub")
@@ -306,10 +247,9 @@ class TestADisconnectWithNoClassicValuesNeverReportsSuccess:
 # ── C3: credentials ──────────────────────────────────────────────────────────────────
 
 
-class TestNoCredentialsWithoutAppModeOrClassic:
+class TestNoCredentialsWithoutAppMode:
     def test_app_mode_off_reads_no_client_credentials(self, app_off, classic_env):
         keychain = MagicMock(side_effect=AssertionError("the store must not be consulted"))
-        load = MagicMock(side_effect=AssertionError("no classic credentials may be loaded"))
         read_env = []
         real_getenv = handler_mod.os.getenv
 
@@ -319,7 +259,6 @@ class TestNoCredentialsWithoutAppModeOrClassic:
 
         with (
             patch("services.infrastructure.keychain_service.KeychainService", keychain),
-            patch.object(GitHubOAuthHandler, "_load_credentials", load),
             patch.object(handler_mod.os, "getenv", _getenv),
         ):
             handler = GitHubOAuthHandler()
@@ -327,16 +266,18 @@ class TestNoCredentialsWithoutAppModeOrClassic:
         assert handler.client_id == "" and handler.client_secret == ""
         assert not set(_CLASSIC_ENV) & set(read_env)
         keychain.assert_not_called()
-        load.assert_not_called()
 
-    def test_only_a_classic_handler_reads_them(self, app_off, classic_env):
-        handler = GitHubOAuthHandler(classic=True)
-        assert (handler.client_id, handler.client_secret) == ("classic-id", "classic-secret")
+    def test_there_is_no_classic_client_to_load(self):
+        """Issue 2503: the parameter and the loader are gone, not just unused."""
+        import inspect
+
+        assert "classic" not in inspect.signature(GitHubOAuthHandler.__init__).parameters
+        assert not hasattr(GitHubOAuthHandler, "_load_credentials")
+        with pytest.raises(TypeError):
+            GitHubOAuthHandler(classic=True)
 
     def test_app_mode_reads_the_app_client_only(self, app_on, classic_env):
-        load = MagicMock(side_effect=AssertionError("no classic credentials may be loaded"))
-        with patch.object(GitHubOAuthHandler, "_load_credentials", load):
-            handler = GitHubOAuthHandler()
+        handler = GitHubOAuthHandler()
         assert (handler.client_id, handler.client_secret) == (
             "test-app-client-id",
             "test-app-client-secret",

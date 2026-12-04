@@ -7009,7 +7009,7 @@ class IntentService:
             if not results:
                 return IntentProcessingResult(
                     success=True,
-                    message=format_no_results_conscious(search_query),
+                    message=format_no_results_conscious(search_query, notion_only=True),
                     intent_data={
                         "category": intent.category.value,
                         "action": intent.action,
@@ -7047,7 +7047,7 @@ class IntentService:
             return IntentProcessingResult(
                 success=True,
                 message=format_search_results_conscious(
-                    search_query, result_summaries, "your Notion workspace"
+                    search_query, result_summaries, "your Notion workspace", notion_only=True
                 ),
                 intent_data={
                     "category": intent.category.value,

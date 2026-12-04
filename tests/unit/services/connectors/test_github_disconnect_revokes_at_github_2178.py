@@ -12,9 +12,20 @@ import pytest
 
 from services.connectors import disconnect as d
 from services.mcp.consumer.connector import DegradationReason
+from services.mcp.consumer.github_app_grant import GitHubAppGrant
 from services.mcp.consumer.github_oauth_handler import GitHubOAuthHandler
 
 USER = "2178aaaa-0000-4000-8000-000000002178"
+
+
+# Issue 2503: only a GitHub App grant record is revoked at GitHub now; a bare token (no
+# App marker) is not, and makes no call (see the last two tests of the first block).
+_APP_GRANT = GitHubAppGrant(
+    access_token="gho_token",
+    access_expires_at=4_000_000_000,
+    refresh_token="ghr_refresh",
+    refresh_expires_at=4_100_000_000,
+).encode()
 
 
 def _scope():
@@ -76,14 +87,14 @@ async def _run(grant_value=None, grant_raises=False, revoke_ok=True):
 
 @pytest.mark.asyncio
 async def test_an_oauth_grant_is_revoked_at_github_before_the_local_clear():
-    calls, failed = await _run(grant_value="gho_token")
+    calls, failed = await _run(grant_value=_APP_GRANT)
     assert calls[:2] == ["revoke:gho_token", "local_grant_delete"]
     assert failed is False
 
 
 @pytest.mark.asyncio
 async def test_a_failed_revoke_still_disconnects_and_reports_it():
-    calls, failed = await _run(grant_value="gho_token", revoke_ok=False)
+    calls, failed = await _run(grant_value=_APP_GRANT, revoke_ok=False)
     assert "local_grant_delete" in calls
     assert failed is True
 
@@ -99,6 +110,20 @@ async def test_a_pat_only_account_makes_no_github_revoke_call():
 async def test_an_unreadable_grant_cannot_be_revoked_so_it_is_reported():
     calls, failed = await _run(grant_raises=True)
     assert not [c for c in calls if c.startswith("revoke:")]
+    assert failed is True
+
+
+@pytest.mark.asyncio
+async def test_a_grant_with_no_app_marker_makes_no_call_and_says_it_may_stay_valid():
+    """Issue 2503 (Arch): a bare token (a restored backup, a copy that never ran the
+    cutover) cannot be revoked without the retired classic client. Nothing is sent to
+    GitHub, the local copy is still cleared, and the revoke is reported as failed."""
+    http = MagicMock(name="aiohttp.ClientSession")
+    with patch("aiohttp.ClientSession", http):
+        calls, failed = await _run(grant_value="gho_bare_token")
+    assert not [c for c in calls if c.startswith("revoke:")]
+    http.assert_not_called()
+    assert "local_grant_delete" in calls
     assert failed is True
 
 

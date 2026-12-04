@@ -56,7 +56,7 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from github_app_cutover_sitting import (  # noqa: E402 - sibling script, after the path line
+from fly_sitting_helpers import (  # noqa: E402 - sibling script, after the path line
     Runner,
     Stop,
     has_terminal,
