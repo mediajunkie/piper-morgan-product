@@ -9,7 +9,7 @@
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
 ## Fri 12-04 START
-1. Bump the rollup to Friday, day 8 of 14: regex `v1289, rebuilt [0-9:]+ PST Fri 12-04` (DONE at the 05:09 mail wake, with the 072 review card). Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
+1. Bump the rollup to Friday, day 8 of 14: regex `v1290, rebuilt [0-9:]+ PST Fri 12-04` (DONE at the 05:09 mail wake, with the 072 review card). Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
 2. Check the 12-03 closes. At 22:01, docs and cio were still open; the other 8 were closed.
 3. xian's yes-or-no items on the rollup (v1287):
    - DONE 22:19: xian YES (Janus memo 22:02) to the 2457 migration `x2457extid` promotion; relayed 01M8ZV9QR1, decisions.log. Lead promotes in the window. Beta 016b433cf6 already has w2474owner. After the promotion, Arch's check is beta /health `id_shared_now` reading a number. Relay his word to Lead (cc Arch, PPM, HOST).
@@ -70,3 +70,4 @@ Floor prompt passes served (5b97938242, d5960226ce, edda6e2ba5); 2463, 2470, 247
 - 2503: xian's dry-run `seen` read is on the rollup's not-urgent list (v1283). Relay the count to Lead and Arch on the issue. Arch ruled step 2: the honest "may stay valid" line, no classic revoke.
 - MCP deploy (2471's last row): HELD per PZ 01M8ZSJ860 (12-03 21:48). The MCP app reads ConnectorBinding, which now maps external_account_id. Order: first the 2457 promotion on xian's word, then the MCP dispatch, after PZ re-reads main and says it's clear. The rollup line says to wait (v1285).
 - MCP deploy guard: xian's yes is needed. His 11-17 standing word covers the promote gate only, and I offered him the option of widening it. Lead builds it at the 12-04 06:46 fire and holds the push until I relay. It's on rollup v1286. Reply to Lead was 01M8ZT88FG.
+- 2506 (12-04 START): on OpenAI, "make handle mean mark it done" marks a todo done (Lead 01M90NRB4M, local 3 of 3). Beta's live set has complete_todo per `scripts/inversion_phase3_deletion_gate.py` CURRENT_LIVE_CATEGORIES and my 10-09 printenv read; treated as affected, not read today. FYI on rollup v1290. Arch picks the lever; if it needs the secret edited, bring xian the exact line the same hour (my reply 01M90NV904).
