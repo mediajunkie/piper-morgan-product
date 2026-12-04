@@ -997,7 +997,15 @@ def test_not_performed_ceiling_only_falls():
 
 
 @pytest.mark.parametrize("entry_id", sorted(FORCE))
-async def test_forced_read_failure_is_not_said_as_verified(entry_id):
+async def test_forced_read_failure_is_not_said_as_verified(entry_id, monkeypatch):
+    if entry_id == "search_documents":
+        # Issue 2517 (Arch, 2026-12-04): the search turn checks the offered set before
+        # it reads anything, so its forced read is only reached on a host that offers
+        # Notion. The offered check is replaced, not the app name: a Fly app name would
+        # also make the run "hosted" and change how it connects.
+        monkeypatch.setattr(
+            "services.integrations.integration_status_service.connector_offered", lambda name: True
+        )
     outcomes = await force_entry(entry_id)
     unreached = [o for o in outcomes if o.verdict == "seam not reached"]
     assert not unreached, (

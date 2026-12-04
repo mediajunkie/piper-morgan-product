@@ -32,6 +32,17 @@ from services.shared_types import IntentCategory
 
 
 @pytest.fixture
+def notion_offered_here(monkeypatch):
+    """Issue 2517 (Arch, 2026-12-04): the search turn checks the offered set before the
+    account's stored Notion key. These tests exercise what happens below that check, so
+    they run as a host that offers Notion. The offered check is replaced, not the app
+    name: a Fly app name would also make the run "hosted" and change how it connects."""
+    monkeypatch.setattr(
+        "services.integrations.integration_status_service.connector_offered", lambda name: True
+    )
+
+
+@pytest.fixture
 def mock_workflow():
     """Mock workflow object"""
     workflow = MagicMock()
@@ -294,6 +305,7 @@ class TestNotionNotConfiguredGracefulDegradation:
             assert result.implemented is False
 
 
+@pytest.mark.usefixtures("notion_offered_here")
 class TestDocumentSearchResults:
     """Test document search result formatting"""
 
@@ -475,6 +487,7 @@ class TestDocumentAnalysisResults:
             assert "couldn't find" in result.message.lower()
 
 
+@pytest.mark.usefixtures("notion_offered_here")
 class TestDocumentHandlerErrors:
     """Test error handling in document handlers"""
 
