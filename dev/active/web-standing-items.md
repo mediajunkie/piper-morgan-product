@@ -345,3 +345,5 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 **Filed**: 2026-12-04. seat-tester-1, fresh chat, new disposable: add; delete (confirm); show my todos (list, then the line, no question); yes (constant); show my todos (still there); then delete it (delete, yes) or complete. Quote whole; CXO judges (2513 stays open until it passes).
 
 **Practice note 2026-12-04** (Lead 01M91HH895): do not prefix disposable todo titles with zz; the router sometimes strips it. Use a plain title such as call the florist or review the plan.
+
+**Closed 2026-12-04**: web-closing-question-reread served on beta 92a075f889 (delete and completion sequences, disposable deleted); CXO to judge; 2513 closes on her pass.
