@@ -144,8 +144,8 @@ async def _revoke_github_grant_at_github(user_id: str) -> bool:
     from services.mcp.consumer.github_app_grant import GrantRecordDamaged, classify
     from services.mcp.consumer.github_oauth_handler import GitHubOAuthHandler
 
-    # #2342: the stored value is either a classic token or a GitHub App grant record.
-    # Each is revoked with the credentials of the app that minted it.
+    # #2342: the stored value is a GitHub App grant record, or (a restored backup, a
+    # self-hosted copy that never ran the cutover) a bare token with no App marker.
     try:
         app_grant = classify(grant)
     except GrantRecordDamaged:
@@ -153,7 +153,12 @@ async def _revoke_github_grant_at_github(user_id: str) -> bool:
         return True  # can't be revoked: say it may stay valid at GitHub
     if app_grant is not None:
         return not await GitHubOAuthHandler().revoke_grant(app_grant.access_token)
-    return not await GitHubOAuthHandler(classic=True).revoke_grant(grant)
+    # Issue 2503 (Arch): the classic OAuth App's client is retired, so a grant with no
+    # App marker can't be revoked from here. NO network call: say it may stay valid at
+    # GitHub (the caller then sets ``provider_revoke_failed``; the words are the
+    # existing ones for a failed provider revoke).
+    logger.warning("github_grant_without_app_marker_not_revoked")
+    return True
 
 
 async def _clear_github_personal_token(keychain, user_id: str) -> list[str]:

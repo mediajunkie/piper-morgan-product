@@ -19,7 +19,7 @@ How a stored value is classified when read (Arch's condition on the record):
 * starts with ``{`` and is anything but a complete, marked record (it does not parse,
   it lost or mangled its marker, a token or an expiry is missing): a **read failure**
   (``GrantRecordDamaged``). Never classic, or a damaged App grant would be marked
-  ``cutover``, its user told the wrong thing, and the cutover script would delete it
+  ``cutover``, its user told the wrong thing, and its token would be treated as a bare token
   (Arch 2026-11-12 06:51, corrected 07:24).
 
 Neither token ever appears in a ``repr``, a log line or an exception message.

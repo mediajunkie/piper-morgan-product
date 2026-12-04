@@ -16,9 +16,18 @@ Key transformations:
 
 from typing import Any, Dict, List
 
+# Issue 2517 (CXO's words): chat's search turn looks in Notion only. Both of its replies
+# say so once, so a person who uploaded a file does not read "no results" as "your file
+# does not contain that". The line goes when search over uploads exists.
+UPLOADS_NOT_SEARCHED_LINE = "I don't search the files you've uploaded yet."
+
 
 def format_search_results_conscious(
-    query: str, results: List[Dict[str, Any]], source: str = "your documents"
+    query: str,
+    results: List[Dict[str, Any]],
+    source: str = "your documents",
+    *,
+    notion_only: bool = False,
 ) -> str:
     """
     Format search results with consciousness.
@@ -55,6 +64,7 @@ def format_search_results_conscious(
     sections.append(
         f'I searched through {source} for "{query}" and found {count} '
         f"{'result' if count == 1 else 'results'}."
+        + (f" {UPLOADS_NOT_SEARCHED_LINE}" if notion_only else "")
     )
 
     # Highlight top result(s)
@@ -90,7 +100,7 @@ def format_search_results_conscious(
     return "\n".join(sections)
 
 
-def format_no_results_conscious(query: str) -> str:
+def format_no_results_conscious(query: str, *, notion_only: bool = False) -> str:
     """
     Format no-results message with consciousness.
 
@@ -107,6 +117,13 @@ def format_no_results_conscious(query: str) -> str:
     Returns:
         Conscious narrative with identity and invitation
     """
+    if notion_only:
+        # Issue 2517: name where Piper looked. "name a specific place to look" is left out
+        # here: this turn has no other place to look.
+        return (
+            f'I searched your Notion for "{query}" and didn\'t find anything. '
+            f"{UPLOADS_NOT_SEARCHED_LINE} Try a different search term."
+        )
     return (
         f'I searched but didn\'t find any documents matching "{query}". '
         "Try a different search term, or name a specific place to look."

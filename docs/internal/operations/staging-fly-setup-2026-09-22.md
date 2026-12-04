@@ -70,6 +70,7 @@ fly secrets set -a piper-morgan-staging --stage \
   REDIS_URL="<Private URL from 2a>"
 #     ANTHROPIC_API_KEY: read it from wherever prod's was set from and type it at the prompt —
 fly secrets set -a piper-morgan-staging --stage ANTHROPIC_API_KEY="<value>"
+#     (Historical: issue 2503, 2026-12-04, retired the classic client; nothing reads GITHUB_OAUTH_CLIENT_ID/SECRET now.)
 #     GitHub OAuth: reuse the "Piper Morgan Beta" app (client Ov23liAfOzFyktgzdgot — it is free since
 #     alpha moved to the Alpha app at 9b). In that app's settings, ADD the staging callback above as
 #     an additional Authorization callback URL (up to 10 allowed), then:
