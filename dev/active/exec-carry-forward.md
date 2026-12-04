@@ -9,7 +9,7 @@
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
 ## Fri 12-04 START
-1. Bump the rollup to Friday, day 8 of 14: regex `v1297, rebuilt [0-9:]+ PST Fri 12-04` (DONE at the 05:09 mail wake, with the 072 review card). Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
+1. Bump the rollup to Friday, day 8 of 14: regex `v1298, rebuilt [0-9:]+ PST Fri 12-04` (DONE at the 05:09 mail wake, with the 072 review card). Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
 2. Check the 12-03 closes. At 22:01, docs and cio were still open; the other 8 were closed.
 3. xian's yes-or-no items on the rollup (v1287):
    - DONE 22:19: xian YES (Janus memo 22:02) to the 2457 migration `x2457extid` promotion; relayed 01M8ZV9QR1, decisions.log. Lead promotes in the window. Beta 016b433cf6 already has w2474owner. After the promotion, Arch's check is beta /health `id_shared_now` reading a number. Relay his word to Lead (cc Arch, PPM, HOST).
@@ -90,3 +90,6 @@ Floor prompt passes served (5b97938242, d5960226ce, edda6e2ba5); 2463, 2470, 247
 - Doc discussion: Arch's draft page has five decisions (01M910P4R2); PPM added decision 3 and a possible sixth (01M910S2JA). Arch sends this afternoon.
 - Retro 2457: owner labels created; 21 issues labelled (PPM 01M910YMF4); CIO adds the START step; Lead's account (01M910ZARQ). The finding comes from CIO.
 - PPM's value-proposition one-pager on main (01M910M6EE); put on the rollup for the talk.
+- Rollup comments (12-04). Thread 5caf26ba, the redesign direction: open, waiting on xian's pick (Inbox, Levels, Cockpit). Thread e00d6ee4, Staging app step: fixed with a link, resolved. Thread 89c6b3a7, pa slug: answered with the repo check; task 01M911FV5A to HOST and CIO. Rule from his comment: every step carries its own link and never refers to an earlier chat ("the one you opened this morning").
+- Doc-model page ready (Arch 01M911AS5K): six decisions, all four seats agree. Walk it with xian at "discuss open topics".
+- Lead asked to hold pushes 09:24 for ten minutes (01M911AWW5).

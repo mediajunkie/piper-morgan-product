@@ -79,6 +79,19 @@ def complete_confirm_question(text: str) -> str:
     return f'Mark "{text}" as done? (yes/no)'
 
 
+def one_item_completed_line(text: str) -> str:
+    """CXO's words (2026-12-04, mail 01M90V6N7J), verbatim: the line after a ``yes`` to
+    the one-item confirm above. The person confirmed one todo by name, so the reply
+    says that and nothing else: no count, no list of the todos they did not touch."""
+    return f'Marked "{text}" as done.'
+
+
+def one_item_gone_line(text: str) -> str:
+    """CXO's words (2026-12-04, mail 01M90VTD60), verbatim: the todo named in the
+    one-item confirm was gone by the time the ``yes`` arrived."""
+    return f"I couldn't mark \"{text}\" done. It's no longer there, so nothing has been changed."
+
+
 async def complete_todo_write_ask(request: Any) -> Any:
     """complete_todo's ``WorkflowEntry.write_ask`` (#2304, Arch 11-06 11:38: the
     #2219 builder moved onto the entry; the rail's entry-identity ``elif`` is gone).

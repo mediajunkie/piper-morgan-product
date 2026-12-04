@@ -2,10 +2,10 @@
 name: duty-cycle-tick
 description: Execute one autonomous duty-cycle fire (START / WATCH / WORK / STOP) for a cycling agent. Invoked by the thin cron prompt on each fire. Use when a "DUTY CYCLE TICK" prompt fires, or to run a cycle fire manually. Holds the durable procedure so the cron prompt stays one-line.
 scope: cross-role
-version: 1.68
+version: 1.69
 created: 2026-06-06
 concept: "Concept: docs/internal/operations/liveness-current-state.md (the wake, heartbeat and alert chain this procedure runs inside); history: docs/internal/operations/duty-cycle-tick-changelog.log"
-changelog: "Full history: docs/internal/operations/duty-cycle-tick-changelog.log (v1.0-present). Most recent: v1.68 (2026-12-01) — STOP and START Step 0 no longer ask for the #974 memory-eval section, which xian dropped on 10-12 (D-E); the skill had kept it."
+changelog: "Full history: docs/internal/operations/duty-cycle-tick-changelog.log (v1.0-present). Most recent: v1.69 (2026-12-04) — Step 1k: every START lists issues labelled owner:<seat> missing from the seat's standing list (the 2457 retro)."
 ---
 
 # duty-cycle-tick
@@ -186,6 +186,17 @@ yours with `CronDelete` and say so in the fire entry, since it would fire alongs
   lived only in Exec's cron prompt. A re-arm from memory dropped it, and #064, #065 and #067 went late. A
   step here can't be dropped that way, because the skill is read at every fire. The backstop that needs no
   session is a Friday LaunchAgent, which is Pard's to build.
+
+  🟠 **Step 1k — ALL roles, every START, added 2026-12-04 (v1.69; the 2457 retro, xian's ask via Exec
+  01M90ZSNY5; finding 01M9114F3B).** Run `python3 scripts/owner-label-check.py --role <your-slug>`. PPM
+  labels each issue with the seat that owns its **next step** (`owner:<seat>`), and the seat that hands the
+  next step on moves the label in the same call as its handoff mail. The check lists each open issue
+  labelled for you that isn't in `dev/active/<you>-standing-items.md`. For each `MISSING` line, add a row
+  (with its trigger and a Filed date) in this fire, or say in the fire entry why it isn't yours, and move
+  the label to the right seat. For PPM it also lists open Production issues with no `owner:` label, which
+  is PPM's backfill. Exit 1 means something is listed; exit 3 means not measured (say so; never read it as
+  clear). Why: 2457 was placed "not now" with no owner a script could read, its one deferral lived in a
+  single day's Drain line, and it sat six days.
 
 ### Step 2 — Sync (worktree model depends on your host)
 
