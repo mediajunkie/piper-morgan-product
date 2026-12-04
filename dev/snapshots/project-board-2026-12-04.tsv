@@ -2287,3 +2287,11 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2503	OPEN	Production		Retire the classic GitHub OAuth App once no classic grant remains			
 2504	OPEN	Fast Follow		MCP deploy refuses when main has a migration beta hasn't run (deploy-mcp guard)			
 2505	OPEN	Production		Measure the legacy classifier's own output on each router-hidden entry's served phrasings (2149 condition 5)	seam:catalog		
+2506	OPEN	Production		On OpenAI the router sends 'make handle mean mark it done' to complete_todo (and 'make take care of mean…' to clear_todos); by the code a todo can be completed	bug,priority: high		
+2507	OPEN	Production		On OpenAI the classifier misses the preference entry on three served phrasings (two land on complete_todo); ADR-085 condition 5	bug		
+2508	OPEN	Production		On OpenAI the classifier never names analyze_repository for its served phrasing (0 of 20); ADR-085 condition 5	bug		
+2509	OPEN	Production		On OpenAI the classifier names list_todos, not the project-todos read (6 of 40 land); ADR-085 condition 5	bug		
+2511	CLOSED	Production		Screen the router's live write ops on OpenAI's router model (gpt-4o-mini); rule-7 screens so far are Anthropic-only (2506 R3)	bug		NOT_PLANNED
+2510	OPEN	Production		Router rule-7 screen of the live write ops on OpenAI's router model (gpt-4o-mini): never run			
+2512	OPEN	Production		A todo is stored under a different title than the person typed ('zz handle the vendor call' stored as 'handle the vendor call', Anthropic, 3 of 3)	bug		
+2513	OPEN	Production		[UX] While a todo confirm is pending, 'show my todos' gets a floor reply that offers the act again; and 'make handle mean mark it done' is answered as changing a preference that isn't set	UX		

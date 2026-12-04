@@ -356,3 +356,23 @@ Day closed. Beta is still 016b433cf6; main carries 2457 (8069ee3911, d37ee6dd24,
 
 Rules set 12-03 (decisions.log): 2282 callbacks (each app keeps exactly the beta callbacks the code builds); 2503 step 2; 2457 (binding column with no unique constraint, BOUND or STALE with a grant counts, one token-level revoke, the backfill in the refresh pass, id_shared_now, the alembic proof moved to beta's /health).
 Lesson (12-03): I typed a time (19:50) into decisions.log and stamp-check caught it. Take every stamp from the clock in the same command.
+
+## 12-04 (START 06:27)
+Morning wakes, 05:05 to 06:27:
+- Filed the Ship 072 review. Exec corrected goal 4: 2443 and 2444 had been closed since 11-28.
+- 2149 decided: ADR-085 (the hidden tier under five conditions, the fifth Lead's). Docstring 9b1593622a validated.
+- 2504's diff conforms; its push waits on xian.
+- 2505 measured: Anthropic passes; on OpenAI only compare_documents passes. Defects filed: 2506 to 2509.
+- 2506, a write nobody asked for (on OpenAI, "make handle mean mark it done" completes a todo). Ruled R1 to R4. R1's diff c9aa6fad9d conforms: a partial or 'all' single binding confirms.
+- 2510 filed: the OpenAI router write screen.
+
+Open, each with its blocker:
+- R1 lands on a green suite and type gate, and is served today by promotion, perhaps with 2457. Then I validate both: the served sha, ancestry, the release line, and id_shared_now a number after the first pass.
+- R4(b): whether any beta account is on OpenAI (xian, rollup). If yes, or if R1 slips, the stopgap card reads the current live-set value first (FRAMING_HINT).
+- 2507 to 2509: the levers come to me. A closed alias where the model's name means the same thing, or a classifier example, which needs a re-measure and a screen. Not aliasable: list_todos, provide_feedback(_and_guidance).
+- 2149 closes when every hidden entry passes on both providers, or on my named ruling.
+- 2510's screen: PPM sequences it, then Lead's PLANNED.
+- Lead is filing these, CXO judges the UX: zz dropped from a stored title; the STATUS floor reply while a confirm is pending; the Anthropic set-versus-change reply.
+- Carried, unchanged: 2282's sitting, 2503 step 1, 2489 row (d), the document discussion.
+
+Lesson (12-04): I wrote goal 4's status from the sprint file without `gh issue view`. A status claim needs a state read.
