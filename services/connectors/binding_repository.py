@@ -70,8 +70,14 @@ class ConnectorBindingRepository:
         status: Optional[str] = None,
         capability_profile: Optional[dict] = None,
         is_native_legacy: Optional[bool] = None,
+        external_account_id: Optional[str] = None,
     ) -> ConnectorBinding:
         """Insert the (owner, connector) binding, or update its fields in place.
+
+        Issue 2457: ``external_account_id`` is written WITH every status write through
+        here, the way ``status_reason`` is cleared: a (re)bind stores the id of the
+        account just connected (None when it could not be read, so an old id never
+        survives onto a new connection), and an unbind clears it.
 
         Idempotent by unique(owner_id, connector). The caller owns the transaction (flush here;
         commit via the session scope). Raises ValueError on a None/non-UUID owner — a binding
@@ -99,6 +105,12 @@ class ConnectorBindingRepository:
             # #2342: a status write through upsert is a (re)bind or an unbind; either
             # way the old reason no longer describes the row.
             row.status_reason = None
+            # Issue 2457: and the outside account is the one this write names, or none.
+            # Any other status written through here leaves it as it was.
+            if status == "bound":
+                row.external_account_id = (external_account_id or "").strip() or None
+            elif status == "unbound":
+                row.external_account_id = None
         if capability_profile is not None:
             row.capability_profile = dict(capability_profile)
         if is_native_legacy is not None:
@@ -130,5 +142,54 @@ class ConnectorBindingRepository:
             return None
         row.status = status
         row.status_reason = reason
+        if status == "unbound":
+            # Issue 2457: cleared in the same write that takes the binding UNBOUND, so
+            # a disconnected account no longer holds the outside account.
+            row.external_account_id = None
         await self.session.flush()
         return row
+
+    async def other_owners_holding(
+        self,
+        connector: str,
+        external_account_id: Optional[str],
+        *,
+        excluding_owner: Union[str, UUID, None],
+    ) -> list:
+        """Issue 2457: owner ids of OTHER accounts whose ``connector`` binding is to the
+        same outside account and is BOUND or STALE. Empty for an unknown id (None or
+        blank): unknown never matches and never blocks.
+
+        STALE counts (Arch 2026-12-03): a Disconnect on a stale account still revokes
+        the whole grant at the provider, which would end a second account's access.
+        UNBOUND never counts. Whether each holder still has a grant stored is the
+        caller's check (this table holds no credential)."""
+        wanted = (external_account_id or "").strip()
+        if not wanted:
+            return []
+        excluded = _as_uuid_or_none(excluding_owner)
+        result = await self.session.execute(
+            select(ConnectorBinding.owner_id).where(
+                ConnectorBinding.connector == connector,
+                ConnectorBinding.external_account_id == wanted,
+                ConnectorBinding.status.in_(("bound", "stale")),
+            )
+        )
+        return [row[0] for row in result.all() if row[0] != excluded]
+
+    async def fill_external_account_id(
+        self, owner_id: Union[str, UUID, None], connector: str, external_account_id: str
+    ) -> bool:
+        """Issue 2457, the background fill: store the outside account's id on a BOUND
+        binding that has none. True when it wrote. It never overwrites a stored id and
+        never touches a binding that is not BOUND (the fill only fills)."""
+        wanted = (external_account_id or "").strip()
+        owner = _as_uuid_or_none(owner_id)
+        if not wanted or owner is None:
+            return False
+        row = await self.get(owner, connector)
+        if row is None or row.status != "bound" or row.external_account_id:
+            return False
+        row.external_account_id = wanted
+        await self.session.flush()
+        return True

@@ -440,10 +440,27 @@ async def world(monkeypatch):
     await engine.dispose()
 
 
-async def _seed(sm, status=ConnectorStatusState.BOUND.value, *, reason=None, stored=None):
+async def _seed(
+    sm,
+    status=ConnectorStatusState.BOUND.value,
+    *,
+    reason=None,
+    stored=None,
+    github_user_id="2342",
+):
+    """``github_user_id``: issue 2457 added a fill to the background pass for bindings
+    with no stored GitHub id. These tests are about the refresh, so their binding
+    already has one and the fill has nothing to do. The fill is pinned in
+    ``test_github_id_fill_2457.py``, which seeds without one."""
     async with sm() as s:
         repo = ConnectorBindingRepository(s)
-        await repo.upsert(_OWNER, "github", status=status, mcp_server_ref="github")
+        await repo.upsert(
+            _OWNER,
+            "github",
+            status=status,
+            mcp_server_ref="github",
+            external_account_id=github_user_id,
+        )
         if reason is not None:
             await repo.set_status(_OWNER, "github", status, reason=reason)
         await s.commit()
@@ -965,6 +982,10 @@ class TestBackgroundRefreshPass:
             "already_fresh": 0,
             "rejected": 0,
             "could_not_complete": 0,
+            # Issue 2457's fill counts: this binding already has its GitHub id.
+            "id_filled": 0,
+            "id_fill_failed": 0,
+            "id_shared": 0,
         }
         assert refresher.calls == ["refresh-old"] and classify(_FakeStore.values[_OWNER]) == new
 
@@ -1026,7 +1047,17 @@ def no_pass_yet(monkeypatch):
     monkeypatch.setattr(refresh_mod, "_pass_record", refresh_mod._PassRecord())
 
 
-_ZERO = {"seen": 0, "refreshed": 0, "already_fresh": 0, "rejected": 0, "could_not_complete": 0}
+# Issue 2457 added the three id-fill counts to the pass's record (counts only).
+_ZERO = {
+    "seen": 0,
+    "refreshed": 0,
+    "already_fresh": 0,
+    "rejected": 0,
+    "could_not_complete": 0,
+    "id_filled": 0,
+    "id_fill_failed": 0,
+    "id_shared": 0,
+}
 
 
 @pytest.mark.asyncio

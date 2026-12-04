@@ -259,7 +259,21 @@ async def _bound_github_owners() -> list:
 # HOST's conditions (issue 2449, 2026-11-26), since /health is readable signed out:
 # aggregate only. Counts, two booleans and one time to the minute. No owner, no login, no
 # token, no per-grant row, no reason text, no duration.
-PASS_COUNT_KEYS = ("seen", "refreshed", "already_fresh", "rejected", "could_not_complete")
+#
+# Issue 2457 added three counts for the pass's fill of GitHub's numeric user id onto
+# bindings that have none: ``id_filled``, ``id_fill_failed`` and ``id_shared`` (a fill
+# that found another account already holding the same id; counted, nothing changed).
+# Counts only, as above: no id, login or owner appears here or in any log line.
+PASS_COUNT_KEYS = (
+    "seen",
+    "refreshed",
+    "already_fresh",
+    "rejected",
+    "could_not_complete",
+    "id_filled",
+    "id_fill_failed",
+    "id_shared",
+)
 
 
 def _zero_counts() -> Dict[str, int]:
@@ -351,12 +365,16 @@ async def background_refresh_pass(
         counts["seen"] += 1
         if not _due(grant, due_within):
             counts["already_fresh"] += 1
+            await _fill_github_user_id(owner_id, grant.access_token, counts)
             continue
         verdict = await _refresh_under_lock(owner_id, due_within=due_within)
         if verdict.event == "refreshed":
             counts["refreshed"] += 1
+            # The token AFTER this pass's refresh, never the one just replaced.
+            await _fill_github_user_id(owner_id, verdict.token, counts)
         elif verdict.event in ("fresh", "raced"):
             counts["already_fresh"] += 1
+            await _fill_github_user_id(owner_id, verdict.token, counts)
         elif verdict.event == "rejected":
             counts["rejected"] += 1
             await _mark_refresh_rejected(owner_id)
@@ -365,6 +383,55 @@ async def background_refresh_pass(
     evidence("github_app_background_refresh_pass", **counts)
     _record_pass(counts, in_app_mode=True, can_refresh=True, listed=True)
     return counts
+
+
+async def _fill_github_user_id(
+    owner_id, access_token: Optional[str], counts: Dict[str, int]
+) -> None:
+    """Issue 2457 (PPM 2026-12-03; Arch's and HOST's conditions): the fill for a grant
+    stored before the connect recorded GitHub's numeric user id. For a BOUND binding
+    with no stored id, one ``GET /user`` with that grant's own, current token, and the
+    id is stored on the binding. Without it, a second Piper account could still bind
+    this GitHub login.
+
+    IT ONLY FILLS. If another account already holds the same id (the double binding
+    2457 prevents from now on), that is counted (``id_shared``) and nothing else is
+    done: no refusal, no revoke, no disconnect. What to do about an existing double
+    binding is a person's decision.
+
+    A fill that cannot complete writes nothing and is counted (``id_fill_failed``); the
+    next pass tries again. It runs in its own ``try``, so it never fails or marks this
+    owner's refresh. Nothing here logs a token, a reply body or an id. Never raises."""
+    try:
+        from services.connectors.binding_repository import ConnectorBindingRepository
+
+        from .connector import ConnectorStatusState
+
+        async with AsyncSessionFactory.session_scope() as session:
+            row = await ConnectorBindingRepository(session).get(owner_id, _GITHUB)
+        if row is None or row.status != ConnectorStatusState.BOUND.value or row.external_account_id:
+            return  # nothing to fill
+        if not access_token:
+            counts["id_fill_failed"] += 1
+            return
+        github_user_id = await _new_handler().read_github_user_id(access_token)
+        if github_user_id is None:
+            counts["id_fill_failed"] += 1
+            return
+        async with AsyncSessionFactory.session_scope() as session:
+            repo = ConnectorBindingRepository(session)
+            shared = await repo.other_owners_holding(
+                _GITHUB, github_user_id, excluding_owner=owner_id
+            )
+            wrote = await repo.fill_external_account_id(owner_id, _GITHUB, github_user_id)
+            await session.commit()
+        if wrote:
+            counts["id_filled"] += 1
+            if shared:
+                counts["id_shared"] += 1
+    except Exception as e:  # silent-ok: the fill is best-effort; counted, logged by class, and the refresh it follows is untouched
+        logger.warning("github_app_background_id_fill_failed", error=type(e).__name__)
+        counts["id_fill_failed"] += 1
 
 
 async def _mark_refresh_rejected(owner_id) -> None:
