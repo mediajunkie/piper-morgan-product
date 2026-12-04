@@ -71,6 +71,39 @@ class TestUpsert1238:
         assert row.title == "v2"
         assert row.is_global_pm_domain is True
 
+    async def test_a_second_owner_cannot_take_the_anchor_2465(self, session):
+        """Issue 2465 (Arch, 2026-12-04). One row per base id, and the base id is 32
+        bits of the file's content: before this, a second person ingesting the same
+        file took the row, so the first lost their document and the second read its
+        chunks. The upsert refuses; the first owner's row and reads are unchanged."""
+        from services.repositories.document_repository import DocumentOwnedByAnotherError
+
+        repo = DocumentRepository(session)
+        await repo.upsert_document("pdf_x", owner_id=_ALPHA, is_global_pm_domain=False, title="a")
+        await session.commit()
+        with pytest.raises(DocumentOwnedByAnotherError) as exc:
+            await repo.upsert_document("pdf_x", owner_id=_BETA, is_global_pm_domain=True, title="b")
+        await session.rollback()
+        # The refusal names the base id and no owner.
+        assert "pdf_x" in str(exc.value)
+        assert _ALPHA not in str(exc.value) and _BETA not in str(exc.value)
+        row = await repo.get_by_base_id("pdf_x")
+        assert str(row.owner_id) == _ALPHA
+        assert row.title == "a" and row.is_global_pm_domain is False
+        assert "pdf_x" in await repo.get_readable_base_ids(_ALPHA)
+        assert "pdf_x" not in await repo.get_readable_base_ids(_BETA)
+        count = (await session.execute(select(func.count()).select_from(DocumentDB))).scalar_one()
+        assert count == 1
+
+    async def test_the_same_owner_still_updates_in_place_2465(self, session):
+        repo = DocumentRepository(session)
+        await repo.upsert_document("pdf_x", owner_id=_ALPHA, is_global_pm_domain=False, title="v1")
+        await session.commit()
+        await repo.upsert_document("pdf_x", owner_id=_ALPHA.upper(), title="v2")
+        await session.commit()
+        row = await repo.get_by_base_id("pdf_x")
+        assert row.title == "v2" and str(row.owner_id) == _ALPHA
+
     async def test_get_by_base_id_missing_returns_none(self, session):
         repo = DocumentRepository(session)
         assert await repo.get_by_base_id("nope") is None
