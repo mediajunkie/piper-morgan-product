@@ -35,6 +35,7 @@ from services.intent_service.todo_handlers import (
     BATCH_COMPLETE_IDS_KEY,
     BATCH_COMPLETE_LEFT_KEY,
     BATCH_COMPLETE_TEXTS_KEY,
+    ONE_ITEM_CONFIRM_KEY,
     TodoIntentHandlers,
     resolve_router_targets,
 )
@@ -190,27 +191,101 @@ class TestOneLooselyBoundItemAsksFirst:
         handlers.todo_service.complete_todo.assert_not_awaited()
 
     @pytest.mark.asyncio
-    async def test_the_yes_completes_exactly_the_one_that_was_named_in_the_question(
+    async def test_the_yes_completes_exactly_the_one_named_and_says_only_that(
         self, handlers, offers, session_ctx, two
     ):
-        intent = _intent(
-            SENTENCE,
-            ["name:handle"],
-            extra={
-                CONFIRMED_CONTEXT_KEY: True,
-                BATCH_COMPLETE_IDS_KEY: [two[0].id],
-                BATCH_COMPLETE_TEXTS_KEY: [VENDOR],
-                BATCH_COMPLETE_LEFT_KEY: [PLAN],
-            },
+        """CXO 2026-12-04 (mail 01M90V6N7J): after a yes to the one-item confirm the
+        line is ``Marked "X" as done.``: no count, no list of what was not touched."""
+        await handlers.handle_complete_todo_targets(
+            _intent(SENTENCE, ["name:handle"]), "s1", uuid4(), offers, "u"
         )
-        msg, armed = await handlers.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
+        bound = offers.set_pending_offer.call_args.args[1]["pending_action"]["intent"]
+        assert bound.context[ONE_ITEM_CONFIRM_KEY] is True  # written where the confirm arms
+        offers.set_pending_offer.reset_mock()
+        msg, armed = await handlers.handle_complete_todo_targets(
+            self._confirmed_from(bound), "s1", uuid4(), offers, "u"
+        )
         assert armed is False
         called = [
             str(c.kwargs["todo_id"]) for c in handlers.todo_service.complete_todo.call_args_list
         ]
         assert called == [two[0].id]
-        assert msg.splitlines() == ["Marked 1 todo done:", f"• {VENDOR}", f'Left "{PLAN}" as is.']
+        assert msg == f'Marked "{VENDOR}" as done.'
         offers.set_pending_offer.assert_not_called()
+
+    @staticmethod
+    def _confirmed_from(bound: Intent) -> Intent:
+        return Intent(
+            category=bound.category,
+            action=bound.action,
+            original_message=bound.original_message,
+            confidence=bound.confidence,
+            context={**bound.context, CONFIRMED_CONTEXT_KEY: True},
+        )
+
+    @pytest.mark.asyncio
+    async def test_a_carve_out_that_leaves_one_item_keeps_the_batch_line(
+        self, handlers, offers, session_ctx, two
+    ):
+        """Arch 2026-12-04: the line keys on WHICH confirm was shown, never on the count.
+        "everything but the plan" binds one item and the leftovers line is the point."""
+        intent = _intent("mark everything done except the plan", ["all"])
+        intent.context["inversion_args"]["exclude"] = [f"name:{PLAN}"]
+        msg, armed = await handlers.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
+        assert armed is True
+        assert msg != QUESTION and msg.startswith("Complete 1 ")
+        bound = offers.set_pending_offer.call_args.args[1]["pending_action"]["intent"]
+        assert ONE_ITEM_CONFIRM_KEY not in bound.context
+        assert bound.context[BATCH_COMPLETE_IDS_KEY] == [two[0].id]
+        msg, armed = await handlers.handle_complete_todo_targets(
+            self._confirmed_from(bound), "s1", uuid4(), offers, "u"
+        )
+        assert msg.splitlines() == ["Marked 1 todo done:", f"• {VENDOR}", f'Left "{PLAN}" as is.']
+
+    @pytest.mark.asyncio
+    async def test_a_stale_marker_never_rides_into_a_batch_confirm(
+        self, handlers, offers, session_ctx, two
+    ):
+        intent = _intent("mark both done", ["all"], extra={ONE_ITEM_CONFIRM_KEY: True})
+        msg, armed = await handlers.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
+        assert armed is True
+        bound = offers.set_pending_offer.call_args.args[1]["pending_action"]["intent"]
+        assert ONE_ITEM_CONFIRM_KEY not in bound.context
+        assert len(bound.context[BATCH_COMPLETE_IDS_KEY]) == 2
+
+    @pytest.mark.asyncio
+    async def test_a_todo_gone_by_the_yes_says_so_in_one_line_and_claims_nothing(
+        self, handlers, offers, session_ctx, two
+    ):
+        """CXO 2026-12-04 (mail 01M90VTD60): a singular line here too."""
+        await handlers.handle_complete_todo_targets(
+            _intent(SENTENCE, ["name:handle"]), "s1", uuid4(), offers, "u"
+        )
+        bound = offers.set_pending_offer.call_args.args[1]["pending_action"]["intent"]
+        handlers.todo_service.complete_todo = AsyncMock(return_value=None)
+        msg, armed = await handlers.handle_complete_todo_targets(
+            self._confirmed_from(bound), "s1", uuid4(), offers, "u"
+        )
+        assert armed is False
+        assert msg == (
+            f"I couldn't mark \"{VENDOR}\" done. It's no longer there, "
+            "so nothing has been changed."
+        )
+
+    @pytest.mark.asyncio
+    async def test_a_batch_whose_one_item_is_gone_keeps_the_batch_failure_line(
+        self, handlers, offers, session_ctx, two
+    ):
+        intent = _intent("mark everything done except the plan", ["all"])
+        intent.context["inversion_args"]["exclude"] = [f"name:{PLAN}"]
+        await handlers.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
+        bound = offers.set_pending_offer.call_args.args[1]["pending_action"]["intent"]
+        handlers.todo_service.complete_todo = AsyncMock(return_value=None)
+        msg, _ = await handlers.handle_complete_todo_targets(
+            self._confirmed_from(bound), "s1", uuid4(), offers, "u"
+        )
+        assert msg.splitlines()[0] == "Marked nothing done:"
+        assert f'Couldn\'t mark "{VENDOR}" done' in msg
 
     @pytest.mark.asyncio
     async def test_all_over_a_single_item_asks_first(self, handlers, offers, session_ctx, two):

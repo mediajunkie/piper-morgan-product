@@ -230,6 +230,12 @@ _CLAUSE_JOINER_RE = re.compile(
 BATCH_COMPLETE_IDS_KEY = "batch_complete_ids"
 BATCH_COMPLETE_TEXTS_KEY = "batch_complete_texts"
 BATCH_COMPLETE_LEFT_KEY = "batch_complete_left_texts"
+#: Issue 2506 follow-on (Arch and CXO, 2026-12-04): written by code, and only where the
+#: ONE-ITEM confirm arms (one loosely bound todo, no carve-out). Read on the ``yes``
+#: re-entry to choose the one-item completion line. Never inferred from a count: a
+#: batch confirm can also bind one item (a carve-out that spares the rest), and that
+#: one keeps the leftovers line.
+ONE_ITEM_CONFIRM_KEY = "one_item_complete_confirm"
 
 # Clear-family build plan piece 1 (2026-10-07): delete_todo's own carrier
 # keys on the #1190 pending-action record — same shape as the complete
@@ -984,6 +990,19 @@ class TodoIntentHandlers:
                 user_id=user_id,
             )
             summary = _batch_summary(done_texts, failed, left)
+            if ctx.get(ONE_ITEM_CONFIRM_KEY) is True and len(done_texts) + len(failed) == 1:
+                # The person said yes to the one-item confirm: CXO's one-item lines,
+                # for the todo that was marked and for one that was gone by then.
+                from services.intent_service.floor_write_ask import (
+                    one_item_completed_line,
+                    one_item_gone_line,
+                )
+
+                summary = (
+                    one_item_completed_line(done_texts[0])
+                    if done_texts
+                    else one_item_gone_line(failed[0][0])
+                )
             # Clear-family build plan piece 2 (2026-10-07): a mutation
             # re-entered via the clear_todos resolver (services.
             # intent_service.clear_todos) threads this marker through the
@@ -1190,7 +1209,9 @@ class TodoIntentHandlers:
                 notes=_grouped_copy_notes(picked, shown_lines),
             )
         bound_ctx = {
-            **ctx,
+            # The marker is set here or nowhere: a stale one never rides in from ``ctx``.
+            **{k: v for k, v in ctx.items() if k != ONE_ITEM_CONFIRM_KEY},
+            **({ONE_ITEM_CONFIRM_KEY: True} if single_loose else {}),
             BATCH_COMPLETE_IDS_KEY: [t.id for t in picked],
             BATCH_COMPLETE_TEXTS_KEY: [t.text for t in picked],
             BATCH_COMPLETE_LEFT_KEY: left,
