@@ -1,0 +1,30 @@
+add a todo: zz handle the vendor call
+add a todo: zz call the florist
+add a todo: zz review the plan
+add a todo: zz book the room
+add a todo: tomorrow call mom
+add a todo: urgent fix the login page
+add a todo to web test one
+add todo buy oat milk
+Add a todo to review the Q3 roadmap
+add a task: book the venue
+add a task to my Launch project: book the venue
+Add three todos for the launch: draft brief, book venue, send invites
+I need to remember to submit my timesheet
+remind me at 3pm tomorrow to review the PR
+add a reminder: test the safe clarification
+create a reminder to call the plumber
+add octocat/hello-world to the project
+add a project called Baz with description testing the description
+list my projects
+what's blocking us
+show my todos
+mark the first two complete
+delete the todo call the florist
+make handle mean mark it done
+what needs my attention?
+show today's tasks
+what should I focus on today
+create an issue about the login bug
+search my documents for the roadmap
+add a task to the Launch project
