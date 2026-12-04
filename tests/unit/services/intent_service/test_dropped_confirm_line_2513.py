@@ -162,6 +162,20 @@ def test_finish_reply_whole():
     )
 
 
+def test_exactly_one_blank_line_sits_between_the_reply_and_the_line():
+    """Served on beta 92a075f889 (Web 01M91KNJ4P): "5. call the florist\\n\\n\\n\\nI haven't
+    deleted ...". A reply that already ended in blank lines kept them."""
+    note = note_from_ask(delete_confirm_question(TITLE))
+    want = SERVED_LIST.rstrip() + '\n\nI haven\'t deleted "call the florist".'
+    for reply in (
+        SERVED_LIST,  # ends "\n\n", no question
+        SERVED_LIST + "\n\n",
+        SERVED_LIST.rstrip() + "  \n",
+        SERVED_REPLY + "\n\n",  # a question, then blank lines
+    ):
+        assert finish_reply(reply, note) == want, repr(reply[-30:])
+
+
 def test_an_ordinary_suffix_removes_nothing():
     """On a turn that dropped nothing, nothing is removed (Arch's third pin): the
     restated-ask suffix is a plain string and the reply is only appended to."""
