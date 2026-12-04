@@ -317,3 +317,6 @@ Amended 2026-12-02 on web-2492-yes-pair-reread: also the slot-filled pair (chang
 After beta carries the 2492 yes fix and 2501: seat-github-1, fresh chats, nothing written. Supersedes web-2492-yes-pair-reread (rename pair then slot-filled pair, yes, no) and adds one row per operation for 2501 (comment and create, after a repository answer, ending no; gh shows nothing posted or created). Title of issue 1 and piper-test issue list before and after; CXO judges whole replies (Arch 01M8W73KFT, CXO 01M8W7AA78).
 Amended 2026-12-02 on web-2492-2501-served-reads: the 2492 pairs served on beta f172651279 (mail 01M8WAN6RG); only the 2501 rows remain.
 Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 rows on c9efa8c623; mails 01M8WAN6RG, 01M8WFG9SD). Also closed: web-2492-yes-pair-reread (superseded).
+
+### OWED[key: web-2457-served-refusal; to: lead; by: trigger: Lead's mail that beta moved with the 2457 row written out]
+**Filed**: 2026-12-03. Second Piper account connecting a GitHub login already bound to the first; quote refusal toast and Integrations card whole; CXO judges. Needs a second account; no reconnect or team change without xian's word via Exec. Arch: a number in beta /health id_shared_now after the first pass is the column proof.
