@@ -88,11 +88,33 @@ _OFFER_LEAD = r"(?:[\w'’]+(?:\s+[\w'’]+){0,2}\s*[—–:,-]\s*)?"
 # may match empty, so every sentence the #2080 form matched still matches there with
 # ``wide_lead`` unset; the wide branch is reached only when no short-lead match exists.
 # A sentence matched by it is never armed (condition 3) and is rewritten (CXO 16:45).
-_WIDE_OFFER_LEAD = r"(?P<wide_lead>.+?)(?:\s*[—–]\s*|\s+-\s+)"
+# Issue 2513 item 1 (Arch 2026-12-04, mails 01M90TS8ZA and 01M90VD6KC; census in
+# dev/2026/12/04/2513-offer-seam-census/): two more shapes, both served that day after a
+# todo confirm had been dropped by an unrelated turn.
+#
+# * A COMMA ends the long lead, as a dash does: 'Since you wanted "handle" to mean
+#   marking it done, would you like me to mark "X" as done?'. Three new matches in the
+#   census that this seam can reach, each an unarmed floor offer. Twelve more are one
+#   armed, code-written handler question (reminder_clear's "Before I touch ... — when you
+#   say 'clear' on a todo, do you want me to ...?"); the seam runs only inside the
+#   floor's ``respond`` and never sees a handler reply (pinned by the call-site test).
+#   Like the dash form it is never armed. Its lead goes with the offer, except on a
+#   turn that failed a read, where it is kept as the dash lead is.
+# * A short lead with NO punctuation: "Still want me to mark the vendor call done?",
+#   "Or want me to just start with the quick wins?". One to three words, then the opener.
+#   A sentence that opens an open question ("Which one should I delete?", "What would
+#   you like me to post?") is NOT in the family: the detector skips it with the set
+#   ``_is_open_question`` already uses, so there is no new word list. Three new matches
+#   in the census, all unarmed floor offers; sixteen open questions left alone. It is
+#   treated as the #2080 short lead is: the lead goes with the sentence.
+_WIDE_OFFER_LEAD = r"(?P<wide_lead>.+?)(?:\s*[—–]\s*|\s+-\s+|,\s+)"
+_BARE_OFFER_LEAD = r"(?P<bare_lead>[\w'’]+(?:\s+[\w'’]+){0,2}\s+)"
 
 _OFFER_SENTENCE_RE = re.compile(
     r"^(?:"
     + _OFFER_LEAD
+    + r"|"
+    + _BARE_OFFER_LEAD
     + r"|"
     + _WIDE_OFFER_LEAD
     + r")(?:"
@@ -117,6 +139,10 @@ class OfferSentence(NamedTuple):
     # #2311: matched only by the widened dash lead (never armed; rewritten whole).
     widened: bool = False
     lead: str = ""  # #2311: the text before the dash, for the widened form only
+    # Issue 2513: the widened lead ended in a comma, not a dash. Such a lead is usually a
+    # subordinate clause ("Since you wanted ...", "Once it's set up"), which cannot
+    # stand as a sentence, so it goes with the offer unless the turn failed a read.
+    comma_lead: bool = False
 
 
 _CLOSING_QUOTES = "\"”'’"
@@ -176,8 +202,12 @@ def detect_offer_questions(text: str) -> List[OfferSentence]:
         match = _OFFER_SENTENCE_RE.match(candidate)
         if not match:
             continue
+        if match.group("bare_lead") is not None and _is_open_question(candidate):
+            # Issue 2513: "Which one should I delete?" asks something in its own right.
+            continue
         widened = match.group("wide_lead") is not None
         offer_lead = match.group("wide_lead").strip() if widened else ""
+        comma_lead = widened and candidate[match.end("wide_lead") :].lstrip().startswith(",")
         # Map the stripped candidate back onto the source text.
         abs_start = start + lead
         abs_end = abs_start + len(candidate)
@@ -189,6 +219,7 @@ def detect_offer_questions(text: str) -> List[OfferSentence]:
                 predicate=match.group("predicate").strip(),
                 widened=widened,
                 lead=offer_lead,
+                comma_lead=comma_lead,
             )
         )
     return found
@@ -620,11 +651,18 @@ def rewrite_widened_offer(offer: OfferSentence, *, read_failed: bool = False) ->
     — want me to delete X?") keeps its narration with no correction. Telling a narration
     from a true report means reading meaning, which this seam must not do.
 
-    ``read_failed`` is kept for the caller's signature; the lead is now always kept, so
-    a true failure report in it can no longer be dropped either way.
+    ``read_failed``: a dash lead is always kept, so a true failure report in it can
+    never be dropped. A comma lead (issue 2513) is kept only when ``read_failed`` is
+    true; otherwise it goes with the offer.
     """
     lead = offer.lead.rstrip(" .,:;")
     tail = rewrite_offer_sentence(offer.predicate)
+    if offer.comma_lead and not read_failed:
+        # Issue 2513: a comma lead is a clause of the offer's own sentence ("Since you
+        # wanted ..., would you like me to ...?"). Kept alone it is a fragment, and it
+        # can state as fact what the model only supposed. It goes with the offer. On a
+        # turn that failed a read the lead stays, as #2311 ruled: it may be the report.
+        return tail
     if not lead:
         return tail
     return f"{lead}. {tail}" if tail else f"{lead}."
