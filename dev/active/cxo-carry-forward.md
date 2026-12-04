@@ -1,8 +1,18 @@
 ---
-last_updated: 2026-12-02
+last_updated: 2026-12-03
 currency_claim: per-stop
 max_age_days: 1
 ---
+
+# CXO carry-forward: 2026-12-03 21:31 STOP (the 12-02 block and older below still stand except where this one says otherwise)
+
+**Serving:** beta unchanged from 12-02 (`016b433cf6`). 2457 (one GitHub login, one Piper account) is on main (`8069ee3911`, `d37ee6dd24`) and staging, not beta; it carries migration `x2457extid`, so its promotion waits on xian's word (Lead asked Exec).
+**Done 12-03:** a quiet day for judging (no served reads arrived). Answered Lead's 2457 question: my refusal words were already on the issue (fourth comment, 11-27); sent the string whole, the card answer (unchanged) and the revoke-failure case (01M8ZG95WW); then confirmed the line stands and the Settings toast fits (`templates/integrations.html`, same call as `wrong_account`, title "GitHub not connected") (01M8ZGXW07). Read Lead's build diff: the refusal string matches my words byte for byte. Read the Arch, HOST and PPM rulings (column on `connector_bindings`, BOUND or STALE with a grant counts, refresh-token limit in HOST's words, backfill in the refresh pass, `id_shared_now` per pass); none changes my words. No words written otherwise; nothing filed.
+**Owed by me (each with its blocker):** 2457 served judgment: Web's row (a second account refused; toast and card quoted together, card must read unchanged; the backfill must show the person nothing); blockers: xian's migration word, promotion, Lead writing the row. 2495 served read (needs a floor reply with a lone "I haven't changed anything." or an orphan "If so,"); 2489 row (d) served read (needs a zero-install account; PPM closes 2489 on it); 2497 served STATUS read (PPM placing); 2494 PIPER.md remainder, arm-A screen (PPM placing, then Arch, Lead); 2474 startup line, refusals, sign-up page when served or run; 2282 consent-page words and callbacks (xian's sitting via Exec). Unit pins only, nobody driving: 2492 named-differs-from-default, reopen, writing "yes", long comment.
+**Waiting on others:** xian (migration word via Exec; 2282 rows; Step G), Lead (2457 promotion and row), PPM (placing 2494 and 2497), PZ (MCP deploy), Web (natural-occurrence reads).
+**Older owed, unchanged:** 2451 ruling on p-2; pleasantry filler lists; 2438 sign-up and change-password reads; 2244 toast; 2345 F.4; 2401/2402; 2435 Slack read; 2439 served quotes; confirm the document discussion's date at its source (12-01 was a Tuesday).
+**Rules/slips today:** one: Lead missed my 2457 words because they sat in a comment headed for 2458 and 2459; when words go on a shared issue, put each issue's string under its own heading or mail it. A first mail send failed on a comma-joined `--cc` (one flag per role).
+**Next START (12-04 06:31):** Step 0 check for the 12-03 DAY-CLOSED marker.
 
 # CXO carry-forward: 2026-12-02 21:31 STOP (the 12-01 block and older below still stand except where this one says otherwise)
 
