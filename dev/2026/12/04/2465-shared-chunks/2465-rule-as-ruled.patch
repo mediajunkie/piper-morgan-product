@@ -1,0 +1,274 @@
+diff --git a/scripts/erase_user.py b/scripts/erase_user.py
+index 9218f6e11c..e8cc6b5c9c 100644
+--- a/scripts/erase_user.py
++++ b/scripts/erase_user.py
+@@ -619,17 +619,38 @@ def upload_paths(conn, uid: str, present: set) -> List[str]:
+     ]
+ 
+ 
+-def chroma_base_ids(conn, uid: str, present: set) -> List[str]:
++def chroma_base_ids_split(conn, uid: str, present: set) -> Tuple[List[str], List[str]]:
++    """The person's index base ids, as (to delete, shared and kept).
++
++    Issue 2465 (Arch, 2026-11-27): the base id is derived from the file's content, so two
++    people who ingest the same file share one base id, each with their own ``documents``
++    row. A base id that a ``documents`` row of ANOTHER owner still names is kept: deleting
++    its chunks would take that person's search over their own document. When the last
++    owner is erased nothing else names it, and it is deleted then.
++    """
+     from sqlalchemy import text
+ 
+     if "documents" not in present:
+-        return []
+-    return [
+-        b
+-        for (b,) in conn.execute(
+-            text("SELECT chromadb_base_id FROM documents WHERE owner_id::text = :uid"), {"uid": uid}
+-        ).fetchall()
+-    ]
++        return [], []
++    rows = conn.execute(
++        text(
++            "SELECT DISTINCT d.chromadb_base_id, EXISTS ("
++            "  SELECT 1 FROM documents o"
++            "  WHERE o.chromadb_base_id = d.chromadb_base_id"
++            "    AND o.owner_id::text IS DISTINCT FROM :uid"
++            ") AS shared "
++            "FROM documents d "
++            "WHERE d.owner_id::text = :uid AND d.chromadb_base_id IS NOT NULL "
++            "ORDER BY d.chromadb_base_id"
++        ),
++        {"uid": uid},
++    ).fetchall()
++    return [b for b, shared in rows if not shared], [b for b, shared in rows if shared]
++
++
++def chroma_base_ids(conn, uid: str, present: set) -> List[str]:
++    """The base ids whose chunks this erase deletes (shared ones are left out)."""
++    return chroma_base_ids_split(conn, uid, present)[0]
+ 
+ 
+ def user_upload_dir(uid: str, base: Optional[Path] = None) -> Path:
+@@ -758,6 +779,8 @@ class Census:
+     redis: Optional[int]
+     connectors: List[str]
+     unplanned_live: List[str]
++    # Issue 2465: index base ids another owner's document still names; their chunks stay.
++    chroma_shared_kept: int = 0
+ 
+     def total_rows(self) -> int:
+         return sum(n for n in self.rows.values() if n)
+@@ -771,11 +794,8 @@ def take_census(
+     rows = count_rows(conn, params, present)
+     paths = upload_paths(conn, uid, present)
+     files = count_files(paths, user_upload_dir(uid, upload_base))
+-    chroma_n = (
+-        None
+-        if chroma is None
+-        else len(chroma_chunk_ids(chroma, chroma_base_ids(conn, uid, present)))
+-    )
++    base_ids, shared_base_ids = chroma_base_ids_split(conn, uid, present)
++    chroma_n = None if chroma is None else len(chroma_chunk_ids(chroma, base_ids))
+     redis_n = (
+         None if redis_client is None else len(redis_keys(redis_client, uid, params["conv_ids"]))
+     )
+@@ -786,6 +806,7 @@ def take_census(
+         redis=redis_n,
+         connectors=credential_connectors(conn, uid, present),
+         unplanned_live=live_unplanned(conn),
++        chroma_shared_kept=len(shared_base_ids),
+     )
+     return census, {"present": present, "params": params, "paths": paths}
+ 
+@@ -804,6 +825,9 @@ def format_census(c: Census, heading: str) -> str:
+         f"(dir {'present' if f['user_dir_exists'] else 'absent'})"
+     )
+     lines.append(f"  chromadb chunks: {'store absent' if c.chroma is None else c.chroma}")
++    lines.append(
++        f"  chromadb base ids kept (another owner's document uses them): {c.chroma_shared_kept}"
++    )
+     lines.append(f"  redis keys: {'unavailable' if c.redis is None else c.redis}")
+     lines.append(
+         f"  provider grants (connectors with a stored credential): {', '.join(c.connectors) or 'none'}"
+@@ -880,11 +904,15 @@ def run(
+     # 3. chromadb chunks
+     if chroma is not None:
+         with engine.connect() as conn:
+-            ids = chroma_chunk_ids(chroma, chroma_base_ids(conn, uid, existing_tables(conn)))
++            base_ids, shared_base_ids = chroma_base_ids_split(conn, uid, existing_tables(conn))
+             conn.rollback()
++        ids = chroma_chunk_ids(chroma, base_ids)
+         if ids:
+             chroma.delete(ids=ids)
+-        out(f"chromadb chunks: {len(ids)} deleted")
++        out(
++            f"chromadb chunks: {len(ids)} deleted; {len(shared_base_ids)} base ids kept "
++            "(another owner's document uses them)"
++        )
+     # 4. Postgres, one transaction
+     with engine.begin() as conn:
+         present = existing_tables(conn)
+diff --git a/tests/integration/test_erase_user_roundtrip_2064.py b/tests/integration/test_erase_user_roundtrip_2064.py
+index e9e6636338..8cc1c80208 100644
+--- a/tests/integration/test_erase_user_roundtrip_2064.py
++++ b/tests/integration/test_erase_user_roundtrip_2064.py
+@@ -103,6 +103,20 @@ def _seed_user(conn, tag: str, upload_base) -> dict:
+     for table in md.sorted_tables:
+         if table.name not in planned:
+             continue
++        if table.name == "owner_setup_marker":
++            # Issue 2474's table holds ONE row (CHECK id = 1) and the erase keeps it,
++            # unlinked. So only the first seeded user gets it, by insert or by relinking
++            # the row an earlier test's erase left behind. (Found 2026-12-04: this file
++            # is skipped without a scratch database, and the seed had failed on this
++            # table since the table was added.)
++            if tag != "a":
++                continue
++            if conn.execute(sa.select(table.c.id)).first() is None:
++                conn.execute(table.insert().values(id=1, first_user_id=uid))
++            else:
++                conn.execute(table.update().values(first_user_id=uid))
++            seeded[table.name] = {"id": 1, "first_user_id": uid}
++            continue
+         row = {}
+         for col in table.columns:
+             fk = next(iter(col.foreign_keys), None)
+@@ -330,3 +344,79 @@ def test_cross_user_reference_refuses_before_any_outside_store(seeded):
+                 .where(todo.c.id == b["rows"]["todo_items"]["id"])
+                 .values(project_id=b["rows"]["projects"]["id"])
+             )
++
++
++def test_a_shared_file_keeps_its_chunks_until_the_last_owner_is_erased(seeded):
++    """Issue 2465 (Arch, 2026-11-27). The index base id comes from the file's content, so
++    two people who ingest the same file share it. Erasing one must leave the chunks the
++    other's document still points at; erasing both removes them."""
++    engine, upload_base, a, b = seeded
++    documents = mod_metadata().tables["documents"]
++    with engine.begin() as conn:
++        conn.execute(
++            documents.update()
++            .where(documents.c.owner_id.in_([a["uid"], b["uid"]]))
++            .values(chromadb_base_id="pdf_shared2465")
++        )
++
++    class Chroma:
++        def __init__(self):
++            self.ids = ["pdf_shared2465_chunk_0", "pdf_shared2465_chunk_1", "pdf_other_chunk_0"]
++            self.deleted: list = []
++
++        def get(self, include):
++            return {"ids": list(self.ids)}
++
++        def delete(self, ids):
++            self.deleted.append(list(ids))
++            self.ids = [i for i in self.ids if i not in ids]
++
++    async def fake_disconnect(uid, connector):
++        return None
++
++    chroma = Chroma()
++    lines: list = []
++    counted = mod.run(
++        a["uid"],
++        erase=False,
++        confirm=None,
++        engine=engine,
++        upload_base=upload_base,
++        chroma=chroma,
++        out=lines.append,
++    )
++    # Count mode says what it would keep, as a number, and counts no chunk for deletion.
++    assert counted.chroma == 0
++    assert counted.chroma_shared_kept == 1
++    assert any(
++        "chromadb base ids kept (another owner's document uses them): 1" in ln for ln in lines
++    ), lines
++
++    mod.run(
++        a["uid"],
++        erase=True,
++        confirm=a["uid"],
++        engine=engine,
++        upload_base=upload_base,
++        chroma=chroma,
++        disconnect=fake_disconnect,
++        out=lines.append,
++    )
++    # A is gone; the chunks B's document names are all still there.
++    assert chroma.deleted == []
++    assert chroma.ids == ["pdf_shared2465_chunk_0", "pdf_shared2465_chunk_1", "pdf_other_chunk_0"]
++    assert any("chromadb chunks: 0 deleted; 1 base ids kept" in ln for ln in lines), lines
++
++    mod.run(
++        b["uid"],
++        erase=True,
++        confirm=b["uid"],
++        engine=engine,
++        upload_base=upload_base,
++        chroma=chroma,
++        disconnect=fake_disconnect,
++        out=lines.append,
++    )
++    # The last owner is erased, so the shared chunks go; an unrelated file's stay.
++    assert chroma.deleted == [["pdf_shared2465_chunk_0", "pdf_shared2465_chunk_1"]]
++    assert chroma.ids == ["pdf_other_chunk_0"]
+diff --git a/tests/unit/scripts/test_erase_user_2064.py b/tests/unit/scripts/test_erase_user_2064.py
+index cbfb8947b3..f5254eb7ba 100644
+--- a/tests/unit/scripts/test_erase_user_2064.py
++++ b/tests/unit/scripts/test_erase_user_2064.py
+@@ -253,6 +253,54 @@ def test_chroma_chunk_ids_match_by_base_id():
+     assert mod.chroma_chunk_ids(None, ["pdf_a"]) == []
+ 
+ 
++# --- issue 2465: a base id another owner's document names is kept ------------------
++
++
++class _BaseIdConn:
++    """Returns (base id, shared) rows the way the split query does."""
++
++    def __init__(self, rows):
++        self.rows = rows
++        self.sql = ""
++        self.params = None
++
++    def execute(self, clause, params=None):
++        self.sql = str(clause)
++        self.params = params
++        rows = self.rows
++
++        class _R:
++            def fetchall(self_inner):
++                return rows
++
++        return _R()
++
++
++def test_base_ids_split_into_deleted_and_shared():
++    conn = _BaseIdConn([("pdf_mine", False), ("pdf_shared", True)])
++    delete, kept = mod.chroma_base_ids_split(conn, UID, {"documents"})
++    assert delete == ["pdf_mine"] and kept == ["pdf_shared"]
++    # The erase deletes only the first list.
++    assert mod.chroma_base_ids(conn, UID, {"documents"}) == ["pdf_mine"]
++    # The rule is in the query: another owner's row with the same base id, and no nulls.
++    assert "o.chromadb_base_id = d.chromadb_base_id" in conn.sql
++    assert "IS DISTINCT FROM :uid" in conn.sql
++    assert "d.chromadb_base_id IS NOT NULL" in conn.sql
++    assert conn.params == {"uid": UID}
++
++
++def test_base_ids_split_without_a_documents_table():
++    assert mod.chroma_base_ids_split(_BaseIdConn([]), UID, set()) == ([], [])
++
++
++def test_the_census_prints_the_kept_base_ids_as_a_number():
++    census = _empty_census()
++    census.chroma_shared_kept = 2
++    text = mod.format_census(census, "x")
++    assert "  chromadb base ids kept (another owner's document uses them): 2" in text
++    assert "pdf_" not in text  # a number, never the ids
++
++
+ # --- what gets printed -------------------------------------------------------------
+ 
+ 
