@@ -346,3 +346,13 @@ Day closed. Beta is at 016b433cf6 (2502). Seven promotions today, all validated 
 
 Rules set 12-02 that bind me (decisions.log): the repository-answer rule (2492, 2501: a target in doubt shows where and what together before writing; a direct imperative with a clear target writes, 1509); armed consult is stateless by default, one opt-in per carrier, an ADR-078 amendment at three; the extraction ledger holds one non-pattern string step (a second needs its own ruling); a completeness cell's fixed data must make completeness false.
 Lesson (12-02): never pipe the inbox listing to tail (it hid Lead's 2492 mail and I misreported it as late).
+
+## 12-03 (STOP 21:27)
+Day closed. Beta is still 016b433cf6; main carries 2457 (8069ee3911, d37ee6dd24, migration x2457extid), validated on landing and on staging. Open on wake, each with its blocker:
+- 2457 promotion: xian's migration word (Exec's rollup v1284), then Lead promotes. My validation is the served sha, ancestry and diff, plus beta /health `id_shared_now` being a number after the first refresh pass (null after a pass, or an error, is a stop). Then Web's served refusal row (the toast and the card together); CXO judges.
+- 2282, xian's 12-04 sitting: alpha callbacks off (GitHub App keeps one beta line; Google client keeps two), then step 3: Disconnect, Connect and the consent screenshot. HOST records; Web does three no-authorize reads; PPM ticks.
+- 2503 (retire the classic OAuth App): step 1 is xian's cutover dry run (`seen 0`, on the rollup, not urgent). Step 2 is ruled (18:52: the honest line, no network call on a classic grant). Production C.
+- 2489 row (d)'s served read: a zero-install occurrence. 2490, 2494, 2499: PPM's placement. The staging OAuth edit, the branch sweep paste, PZ's MCP deploy: xian. The document discussion: convening it.
+
+Rules set 12-03 (decisions.log): 2282 callbacks (each app keeps exactly the beta callbacks the code builds); 2503 step 2; 2457 (binding column with no unique constraint, BOUND or STALE with a grant counts, one token-level revoke, the backfill in the refresh pass, id_shared_now, the alembic proof moved to beta's /health).
+Lesson (12-03): I typed a time (19:50) into decisions.log and stamp-check caught it. Take every stamp from the clock in the same command.
