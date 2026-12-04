@@ -3128,7 +3128,7 @@ class IntentService:
                         response_type = None
                         # Issue 2513 (Arch and CXO, 2026-12-04): this turn is not an
                         # answer, so the confirm is dropped (no re-arm). For a
-                        # one-item todo confirm the reply says so in one true line,
+                        # one-item or batch todo confirm the reply says so in one true line,
                         # and loses a closing question that names the item. It rides
                         # the same rail as the restated ask; the two never coexist
                         # (the restate is set only on a state question).
@@ -3136,7 +3136,7 @@ class IntentService:
                             dropped_confirm_note,
                         )
 
-                        _dropped_note = dropped_confirm_note(pending_offer.get("question"))
+                        _dropped_note = dropped_confirm_note(pending_offer)
                         if _dropped_note is not None:
                             _pending_ask_restate = _dropped_note
                             self.logger.info(
