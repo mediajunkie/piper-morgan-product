@@ -28,8 +28,19 @@ MILESTONE = "Production"
 
 
 def gh_issues(args, limit):
-    cmd = ["gh", "issue", "list", "-R", REPO, "--state", "open", "--limit", str(limit),
-           "--json", "number,title,labels"] + args
+    cmd = [
+        "gh",
+        "issue",
+        "list",
+        "-R",
+        REPO,
+        "--state",
+        "open",
+        "--limit",
+        str(limit),
+        "--json",
+        "number,title,labels",
+    ] + args
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
     except subprocess.CalledProcessError as e:
@@ -37,7 +48,9 @@ def gh_issues(args, limit):
         sys.exit(3)
     rows = json.loads(out)
     if len(rows) >= limit:
-        print(f"owner-label-check: {len(rows)} rows hit the limit {limit}; may be truncated; NOT MEASURED")
+        print(
+            f"owner-label-check: {len(rows)} rows hit the limit {limit}; may be truncated; NOT MEASURED"
+        )
         sys.exit(3)
     return rows
 
@@ -57,8 +70,10 @@ def main():
     mine = gh_issues(["--label", f"owner:{a.role}"], a.limit)
     missing = [r for r in mine if str(r["number"]) not in have]
     found = False
-    print(f"owner-label-check ({a.role}): {len(mine)} open issue(s) labelled owner:{a.role}; "
-          f"{len(missing)} not in {standing}.")
+    print(
+        f"owner-label-check ({a.role}): {len(mine)} open issue(s) labelled owner:{a.role}; "
+        f"{len(missing)} not in {standing}."
+    )
     for r in sorted(missing, key=lambda r: r["number"]):
         found = True
         print(f"  MISSING {r['number']}  {r['title'][:90]}")
@@ -66,7 +81,9 @@ def main():
     if a.role == "ppm":
         prod = gh_issues(["--milestone", MILESTONE], a.limit)
         unowned = [r for r in prod if not any(l["name"].startswith("owner:") for l in r["labels"])]
-        print(f"owner-label-check (ppm): {len(prod)} open in {MILESTONE}; {len(unowned)} with no owner: label.")
+        print(
+            f"owner-label-check (ppm): {len(prod)} open in {MILESTONE}; {len(unowned)} with no owner: label."
+        )
         if unowned:
             found = True
             nums = " ".join(str(r["number"]) for r in sorted(unowned, key=lambda r: r["number"]))
