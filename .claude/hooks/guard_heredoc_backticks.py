@@ -27,10 +27,12 @@ def judged(cmd: str) -> str | None:
         line = lines[i]
         # Every heredoc that opens on this line, in order; bodies follow one after another.
         opens = []
-        for m in re.finditer(r"<<-?[ \t]*(?:'[^']*'|\"[^\"]*\"|\\?[A-Za-z_][A-Za-z0-9_]*)", line):
-            tok = m.group(0)
-            if tok.startswith("<<<"):
-                continue
+        for m in re.finditer(
+            r"(?<!<)<<(?!<)-?[ \t]*(?:'[^']*'|\"[^\"]*\"|\\?[A-Za-z_][A-Za-z0-9_]*)", line
+        ):
+            tok = m.group(
+                0
+            )  # here-strings (<<<) never match: the opener is anchored (Arch 01M919S28M)
             q = QUOTED.match(tok)
             word = re.sub(r"^<<-?[ \t]*", "", tok).strip("'\"\\")
             opens.append((word, q is None, tok.startswith("<<-")))

@@ -44,6 +44,7 @@ ALLOWED = {
     "escaped backticks": f"cat > m.md <<EOF\nthe hash is \\{TICK}$(git rev-parse HEAD)\\{TICK}\nEOF",
     "dollar-paren only": "cat > m.md <<EOF\nat $(date +%H:%M)\nEOF",
     "here-string": f"grep x <<< {TICK}echo hi{TICK}",
+    "here-string with a word, then a tick line": f"cat <<<word\necho {TICK}date{TICK}\nword",
     "no heredoc": f"echo {TICK}date{TICK}",
     "tick after the heredoc ends": f"cat <<EOF\nplain\nEOF\necho {TICK}date{TICK}",
 }
