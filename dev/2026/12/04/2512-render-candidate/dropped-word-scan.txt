@@ -1,0 +1,5 @@
+ask-and-reply pairs found: 5
+pairs where the stored title is the typed words minus some: 1
+the dropped words, counted: {'zz': 1}
+  - dropped ['zz']: typed 'zz handle the vendor call' -> stored 'handle the vendor call'
+      [dev/2026/12/04/2505-classifier-measurement/report-2506-local-handle-anthropic-main.md]

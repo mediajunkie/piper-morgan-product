@@ -153,6 +153,8 @@ neutral default, a stored row, and the fallback's reply text. The live inversion
 never took a base (row L, 2026-11-20) and is unchanged. Pins:
 `tests/unit/services/configuration/test_classifier_prompt_2410.py`.
 
+**Rule 7 and a wrong argument: measure first, guard the consumer before rewording (Arch, 2026-12-04; methodology-60).** When the router fills an argument wrongly (a title, a target, a date), first measure whether main's router already names it right, at six samples and on both providers, before changing anything. If a fix is needed, try a guarded consumer first (code that accepts the router's argument only under a check on strings it already holds, as #1976's word-set guard does) and a description wording only after that. A wording aimed at one argument is a change to the whole catalog: #1976 (two wordings), #2069 (three) and #2512 (one, dropped 2026-12-04) each moved unrelated rows, and the sentinel `add octocat/hello-world to the project` moved in all three, so it is the cheap first check for any wording on `create_todo` or `add_project`. A consumer guard is not always right either: it must not override a correct reading of meaning (#2512's colon guard was refused on `add a todo: tomorrow call mom`, where the router rightly takes the date out of the title).
+
 **Issue 2469, router-filled values raise PROCEED to COLLABORATE (2026-12-01, Arch's ruling, mail
 01M8SBB58J).** A `WorkflowEntry` may declare `router_filled_values`, a predicate over the turn's
 intent that is true when a value this op would write came only from the router's args (not the
