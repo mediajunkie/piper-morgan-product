@@ -182,7 +182,10 @@ def finish_reply(message: str, suffix: Optional[str]) -> str:
     if not suffix:
         return message
     if isinstance(suffix, DroppedConfirmNote):
-        message = without_closing_question(message)
-        if not message.strip():
+        # The reply's own trailing blank lines go too: served on beta 92a075f889 the list
+        # was followed by three blank lines and then the line, because a reply that
+        # ended in newlines (its question already gone) was appended to as it stood.
+        message = without_closing_question(message).rstrip()
+        if not message:
             return str(suffix)
     return f"{message}\n\n{suffix}"
