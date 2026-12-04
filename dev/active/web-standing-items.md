@@ -338,3 +338,8 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 
 ### OWED[key: web-llms-txt-place; to: exec; by: trigger: Exec's word that xian said yes plus the final text]
 **Filed**: 2026-12-04. Place public/llms.txt in the website repo (Docs and Exec draft, CXO reads the wording), push to main, check https://pipermorgan.ai/llms.txt (200, content type, whole text) and report to Exec. Nothing ships before xian's yes (Exec 01M91D9G3K).
+
+**Closed 2026-12-04**: web-drop-line-reread served on beta 9d06e0f654 (mail 01M91FD8WC); CXO to judge; finding: delete question not naming the title is not removed.
+
+### OWED[key: web-closing-question-reread; to: lead; by: trigger: Lead's mail that beta serves the closing-question change]
+**Filed**: 2026-12-04. seat-tester-1, fresh chat, new disposable: add; delete (confirm); show my todos (list, then the line, no question); yes (constant); show my todos (still there); then delete it (delete, yes) or complete. Quote whole; CXO judges (2513 stays open until it passes).
