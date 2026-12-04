@@ -10,6 +10,8 @@ the next step on moves the label. This check runs at every seat's START (duty-cy
   - each open issue labelled `owner:<role>` whose number is not in dev/active/<role>-standing-items.md
     (the seat adds a row, or says in its fire entry why not);
   - for PPM only: open issues in the Production milestone with no `owner:` label (PPM's backfill list).
+    PPM's own list is its standing items plus the Production plan and sprint files
+    (docs/internal/planning/production-sprint-*.md), since unscheduled backlog is owner:ppm.
 
 Read-only: GitHub reads and one local file. Exit 0 = nothing missing, 1 = something listed,
 3 = not measured (a gh error, or a read that may have been truncated).
@@ -66,14 +68,22 @@ def main():
     if not standing.exists():
         print(f"owner-label-check: {standing} not found; NOT MEASURED")
         sys.exit(3)
-    have = set(re.findall(r"(?<![\d.])(\d{3,5})(?![\d.])", standing.read_text()))
+    sources = [standing]
+    if a.role == "ppm":
+        # PPM's list is the plan (PPM 01M91CXWF4, 2026-12-04): unscheduled backlog is owner:ppm,
+        # and its next step, scheduling, is recorded in the Production plan and the sprint files,
+        # not in ppm-standing-items.md.
+        sources += sorted(Path("docs/internal/planning").glob("production-sprint-*.md"))
+    have = set()
+    for src in sources:
+        have |= set(re.findall(r"(?<![\d.])(\d{3,5})(?![\d.])", src.read_text()))
 
     mine = gh_issues(["--label", f"owner:{a.role}"], a.limit)
     missing = [r for r in mine if str(r["number"]) not in have]
     found = False
     print(
         f"owner-label-check ({a.role}): {len(mine)} open issue(s) labelled owner:{a.role}; "
-        f"{len(missing)} not in {standing}."
+        f"{len(missing)} not in {', '.join(str(x) for x in sources) if a.role != 'ppm' else str(standing) + ' or the Production plan files'}."
     )
     for r in sorted(missing, key=lambda r: r["number"]):
         found = True

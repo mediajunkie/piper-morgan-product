@@ -193,8 +193,10 @@ yours with `CronDelete` and say so in the fire entry, since it would fire alongs
   next step on moves the label in the same call as its handoff mail. The check lists each open issue
   labelled for you that isn't in `dev/active/<you>-standing-items.md`. For each `MISSING` line, add a row
   (with its trigger and a Filed date) in this fire, or say in the fire entry why it isn't yours, and move
-  the label to the right seat. For PPM it also lists open Production issues with no `owner:` label, which
-  is PPM's backfill. Exit 1 means something is listed; exit 3 means not measured (say so; never read it as
+  the label to the right seat. For PPM it also lists open Production issues with no `owner:` label. PPM labels
+  unscheduled backlog `owner:ppm` (its next step is scheduling), so PPM's list is read as its standing
+  items plus the Production plan and sprint files (`docs/internal/planning/production-sprint-*.md`;
+  PPM 01M91CXWF4). When a seat picks up an `owner:ppm` item, it moves the label to itself. Exit 1 means something is listed; exit 3 means not measured (say so; never read it as
   clear). Why: 2457 was placed "not now" with no owner a script could read, its one deferral lived in a
   single day's Drain line, and it sat six days.
 

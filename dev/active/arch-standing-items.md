@@ -43,3 +43,18 @@
 - [x] **#972 MEM-TEMPORAL field-spec review — CLOSED (verified on GitHub 2026-07-31; issue closed in MVP).** My review landed 6/17 and this doc never caught up; carried as open work for six weeks. Original entry — Docs is primary owner; Arch reviewer. Docs reconciling field names (PA's `valid_from`+`ended` vs. CIO's 6/12 ratified plan `valid_from`+`valid_until`+`superseded_by`+`last_verified`); Docs will loop me on reconciled schema for Janus/Klatch cross-project alignment review. **→ REVIEWED 2026-06-17**: Docs delivered v0.4 (`valid_from`+`last_verified`+`valid_until`+`superseded_by`). My review (`memo-arch-to-docs-cc-pm-cio-972-review-...`): 4-field shape structurally sound (no objections); **directional read = keep `valid_until`** (symmetric clarity; Janus inconsistent per CIO; rename-to-`ended` is cheap if Daedalus confirms otherwise). Honest scope: I lack direct Janus/Klatch visibility — the definitive call awaits the **Daedalus bridge** (CIO lane). Arch side done; Docs holds close pending session-log disposition + PM field-name confirm.
 - [x] **ADR-069 v0.1 AUTHORED + RATIFIED 2026-06-12 Fire 38** — Lead Dev authored from #1207 carve same day as my ratification (`56b67b513`); Arch ratification memo shipped with 3 minor-optional polish suggestions (Intent shape sketch / source-incidents cross-ref / D5 negative pattern examples). All cross-refs in place (ADR-029 / ADR-005 / m-30 / m-41 / m-38). Pattern now durable for next mixed-responsibility concept (Intent likely next; Artifact #952 honest-scope-qualified). m-30 instance #5 evidence pair (#1122/#1207) ready for CIO catalog entry direct.
 - [x] **duty-cycle-tick skill v1.5 dual-surface ADOPTED** — in active use since 2026-06-10; Step-0 self-heal triggered cleanly Fire 24 (June 10 close-out) + Fire 31 (June 12 START); dual-surface session-log/cycle-log composition holding across 20+ fires; m-31 amendment in CLAUDE.md supports.
+
+### 2149 router catalog shape: close on condition 5 for every hidden entry
+**Filed**: 2026-12-04
+
+*(filed 2026-12-04)* ADR-085 accepted; rows 1 to 3 ticked by PPM. Close needs each hidden entry to meet condition 5 on both providers (2507 to 2509 levers, after 2510's run) or Arch's named ruling. **Clearing condition**: Lead's lever reads for 2507, 2508 and 2509, then my ruling on each.
+
+### 2514 set-directly may create a new preference key: rule after 2507 and 2510
+**Filed**: 2026-12-04
+
+*(filed 2026-12-04)* Condition iii (11-08) stands meanwhile. **Clearing condition**: 2507's lever lands and 2510's screen reads the preference sentences at the bar on both providers; then I rule.
+
+### 2516 default provider to Anthropic: served; hand the close on
+**Filed**: 2026-12-04
+
+*(filed 2026-12-04)* Code default ruled and built (203db40fd0), served on beta 1804c804d2 (validated). Remaining: acceptance row 3 (beta's env value recorded) rides xian's `fly secrets list` read (2519's card). **Clearing condition**: that read is recorded; then I move the label to the closer.
