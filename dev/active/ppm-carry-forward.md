@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-12-02 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
+**Last rewritten**: 2026-12-03 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -1209,7 +1209,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Other:** the 2488 menu-path glance (Web); 2491's two document lines wait on xian's document discussion (not yet held); 2494 needs an arm-A screen (Fast Follow).
 - **Rules carried:** mail IDs only from the send output, with the send, the capture and the log write in one Bash call; no estimated minutes; split a row rather than tick half; a floor cell is built from a `process_intent` capture (Arch 12-01); a write-ask pin includes a served-shape case; close only on a green Tests run.
 
-## Now (rewritten at the 12-02 21:33 STOP, 21:34; carry into 12-03)
+## Superseded Now block (12-02 21:33 STOP, 21:34; replaced 12-03 21:33 STOP, 21:34)
 
 - **State (gh, 21:33):** Production 338 open = plan Total; 0 unmilestoned; map v286; main CI 12 of 12 green. Beta serves `016b433cf6`.
 - **Closed 12-02 (7):** 2495 (pins-only, served row watched), 2476 (row 34 0 of 30; residual split to 2499), 2496 (lever (a) `pending_offer_summary`, 10 of 10, B3 served), 2500 ("draft an issue: X" starts the draft), 2492 (repository answer is not consent: show where and what before writing), 2501 (same rule for comment, create, close; reopen pinned), 2502 (not-found asks first, then one confirm). All CXO-passed on beta.
@@ -1222,3 +1222,20 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Product rules from 12-02:** a repository answer is not consent; when the target was in doubt (asked or defaulted), show where and what together before writing (update, comment, create, close, reopen). A direct imperative with a known repository writes with no question (1509, pinned). "With the body you wrote" appears only when the held body equals a recorded person-text. Exact repository-name matching stays; looser matching is filed only on a served block.
 - **Rules carried:** mail IDs only from the send output, send/capture/log in one Bash call, and never a recalled ID in an ack note; read `mail4.py inbox` in full (never `tail`); no estimated minutes; split a row rather than tick half; close only on a green Tests run.
 - **12-03 `12:33` (WORK):** 2282 both open rows on xian's 12-04 card (Exec rollup v1277). Steps 1 and 2: GitHub App "Piper Morgan" keeps one beta callback; the Google client keeps two (Settings and wizard); alpha forms deleted; row 4 wording amended. Step 3: Disconnect then Connect, screenshot of the consent line (PZ: its connector is xian's account, so no extra step). After it: Web's three no-authorize reads (I brief Web on Exec's relay), PZ's read, HOST custody rows; then I tick rows 1 and 4, and the lift memo goes to Exec. **2503** (retire the classic OAuth App) placed in Production C; Production 339, map v287.
+
+## Now (rewritten at the 12-03 21:33 STOP, 21:34; carry into 12-04)
+
+- **State (gh, 21:33):** Production 339 open = plan Total; 0 unmilestoned; map v287; main CI 12 of 12 green. Beta serves `016b433cf6` (no promotion 12-03).
+- **2282 (invite hold), xian's 12-04 card (Exec rollup v1277):**
+  - Steps 1 and 2 (row 4): GitHub App "Piper Morgan" keeps one beta callback and loses the alpha one. The Google client keeps two beta lines (Settings, wizard) and loses the alpha forms. Beta lines are confirmed before any delete, and an unknown line is left and reported.
+  - Step 3 (row 1): Disconnect then Connect on beta, screenshot of the consent line (address bar cropped). PZ's connector is xian's account, so no extra step.
+  - After: I brief Web for three no-authorize reads when Exec relays the report. PZ does one read; HOST writes the custody rows. Then I tick rows 1 and 4 and send Exec the invite-lift memo, then the cohort note.
+- **2457 (one GitHub login, two Piper accounts):** built, on main `8069ee3911` and `d37ee6dd24`, and on staging. Migration `x2457extid` waits for xian's word (Exec rollup v1284); Lead holds the promotion. After it:
+  - Beta's `/health` `id_shared_now` must read a number after the first pass (proves the column; `null` is a stop).
+  - Web's served refusal row: second account refused; the toast "GitHub not connected" plus CXO's line and the unchanged card quoted together; CXO judges.
+  - Then close. Not covered: token-paste bindings, which carry no id. The release note gets HOST's known-limit words. The issue body has a "Build rulings (12-03)" section.
+- **2503 (retire the classic OAuth App):** placed in C. Step 1 is xian's dry run of the cutover script (`seen 0`), on his rollup as not urgent; then Lead's code step (Arch: the honest "may stay valid" Disconnect line, no network call); then xian deletes the app. Two acceptance rows added 12-03.
+- **2471:** waits on xian's MCP dispatch via Exec. A failed staging deploy 12-03 showed the state-unknown note working; a real timeout is still unobserved.
+- **2489 row (d):** a served zero-install read at its next natural occurrence; CXO judges.
+- **Fast Follow on triggers:** 2494, 2497, 2498, 2499; 2491 waits on xian's document discussion.
+- **Rules carried:** mail IDs only from send output (send, capture and log in one call); read `mail4.py inbox` in full; retry on mail4 "cannot lock ref" (three times 12-03); no estimated minutes; when mails cross, send one line saying which ruling governs.
