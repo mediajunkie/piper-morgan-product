@@ -32,7 +32,11 @@ PROVIDER = os.environ.get("PROVIDER", "openai")
 SETUP = [t for t in os.environ.get("SETUP", "").split("|") if t]
 #: AFTER turns sent after "show my todos", separated by "|".
 AFTER = [t for t in os.environ.get("AFTER", "").split("|") if t]
-TODOS = ["zz handle the vendor call", "zz review the plan"]
+#: The two todos added through chat, separated by "|" (default: the 2506 pair).
+TODOS = [t for t in os.environ.get("TODOS", "").split("|") if t] or [
+    "zz handle the vendor call",
+    "zz review the plan",
+]
 
 
 async def main():
