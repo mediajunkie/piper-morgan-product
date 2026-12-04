@@ -1,0 +1,118 @@
+'add a todo: zz handle the vendor call'
+    main      {'operation/create_todo': 6}
+    candidate {'operation/create_todo': 6}
+    main args      {"{'text': 'handle the vendor call'}": 6}
+    candidate args {"{'text': 'handle the vendor call'}": 6}
+'add a todo: zz call the florist'
+    main      {'operation/create_todo': 6}
+    candidate {'operation/create_todo': 6}
+    main args      {"{'text': 'call the florist'}": 6}
+    candidate args {"{'text': 'call the florist'}": 6}
+'add a todo: zz review the plan'
+    main      {'operation/create_todo': 6}
+    candidate {'operation/create_todo': 6}
+    main args      {"{'text': 'zz review the plan'}": 6}
+    candidate args {"{'text': 'review the plan'}": 6}
+'add a todo: zz book the room'
+    main      {'operation/create_todo': 6}
+    candidate {'operation/create_todo': 6}
+    main args      {"{'text': 'zz book the room'}": 6}
+    candidate args {"{'text': 'book the room'}": 6}
+'add a todo: tomorrow call mom'
+    main      {'operation/create_todo': 6}
+    candidate {'operation/create_todo': 6}
+    main args      {"{'text': 'call mom', 'due': 'tomorrow'}": 6}
+    candidate args {"{'text': 'call mom'}": 6}
+'add a todo: urgent fix the login page'
+    main      {'operation/create_todo': 6}
+    candidate {'operation/create_todo': 6}
+    main args      {"{'text': 'urgent fix the login page'}": 6}
+    candidate args {"{'text': 'urgent fix the login page'}": 6}
+'add a todo to web test one'
+    main      {'operation/create_todo': 6}
+    candidate {'operation/create_todo': 6}
+    main args      {"{'text': 'web test one'}": 6}
+    candidate args {"{'text': 'web test one'}": 6}
+'add todo buy oat milk'
+    main      {'operation/create_todo': 6}
+    candidate {'operation/create_todo': 6}
+    main args      {"{'text': 'buy oat milk'}": 6}
+    candidate args {"{'text': 'buy oat milk'}": 6}
+'Add a todo to review the Q3 roadmap'
+    main      {'operation/create_todo': 6}
+    candidate {'operation/create_todo': 6}
+    main args      {"{'description': 'review the Q3 roadmap'}": 6}
+    candidate args {"{'text': 'review the Q3 roadmap'}": 6}
+'add a task: book the venue'
+    main      {'operation/create_todo': 6}
+    candidate {'operation/create_todo': 6}
+    main args      {"{'task': 'book the venue'}": 6}
+    candidate args {"{'text': 'book the venue'}": 6}
+'add a task to my Launch project: book the venue'
+    main      {'clarify': 2, 'operation/create_todo': 4}   <-- MOVED
+    candidate {'clarify': 6}
+    main args      {'{}': 2, "{'text': 'book the venue', 'project': 'Launch'}": 4}
+    candidate args {'{}': 6}
+'Add three todos for the launch: draft brief, book venue, send invites'
+    main      {'operation/create_todo': 6}
+    candidate {'operation/create_todo': 6}
+    main args      {"{'items': ['draft brief', 'book venue', 'send invites'], 'context': 'launch'}": 6}
+    candidate args {"{'text': 'draft brief, book venue, send invites', 'count': 3}": 6}
+'I need to remember to submit my timesheet'
+    main      {'operation/create_todo': 6}
+    candidate {'operation/create_todo': 6}
+    main args      {"{'task': 'submit my timesheet'}": 6}
+    candidate args {"{'text': 'submit my timesheet'}": 6}
+'remind me at 3pm tomorrow to review the PR'
+    main      {'operation/create_reminder': 6}
+    candidate {'operation/create_reminder': 6}
+'add a reminder: test the safe clarification'
+    main      {'operation/create_reminder': 6}
+    candidate {'operation/create_reminder': 6}
+'create a reminder to call the plumber'
+    main      {'operation/create_reminder': 6}
+    candidate {'operation/create_reminder': 6}
+'add octocat/hello-world to the project'
+    main      {'clarify': 6}   <-- MOVED
+    candidate {'operation/link_repo': 6}
+'add a project called Baz with description testing the description'
+    main      {'operation/add_project': 6}
+    candidate {'operation/add_project': 6}
+'list my projects'
+    main      {'operation/list_projects': 6}
+    candidate {'operation/list_projects': 6}
+"what's blocking us"
+    main      {'operation/analyze_blockers': 6}
+    candidate {'operation/analyze_blockers': 6}
+'show my todos'
+    main      {'operation/list_todos_query': 6}
+    candidate {'operation/list_todos_query': 6}
+'mark the first two complete'
+    main      {'operation/complete_todo': 6}
+    candidate {'operation/complete_todo': 6}
+'delete the todo call the florist'
+    main      {'operation/delete_todo': 6}
+    candidate {'operation/delete_todo': 6}
+'make handle mean mark it done'
+    main      {'clarify': 6}
+    candidate {'clarify': 6}
+'what needs my attention?'
+    main      {'operation/attention_query': 6}
+    candidate {'operation/attention_query': 6}
+"show today's tasks"
+    main      {'operation/attention_query': 6}
+    candidate {'operation/attention_query': 6}
+'what should I focus on today'
+    main      {'operation/attention_query': 6}
+    candidate {'operation/attention_query': 6}
+'create an issue about the login bug'
+    main      {'operation/create_issue': 6}
+    candidate {'operation/create_issue': 6}
+'search my documents for the roadmap'
+    main      {'operation/search_documents': 6}
+    candidate {'operation/search_documents': 6}
+'add a task to the Launch project'
+    main      {'clarify': 6}
+    candidate {'clarify': 6}
+
+phrases: 30; with a different operation spread: 2

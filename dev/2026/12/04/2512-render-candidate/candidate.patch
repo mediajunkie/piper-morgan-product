@@ -1,0 +1,19 @@
+diff --git a/services/intent_service/workflow_entries.py b/services/intent_service/workflow_entries.py
+index 531e6241d3..916a531222 100644
+--- a/services/intent_service/workflow_entries.py
++++ b/services/intent_service/workflow_entries.py
+@@ -3497,7 +3497,13 @@ def register_default_workflows() -> None:
+         # action AND args right 3/3), so no router-prompt change was needed;
+         # two candidate wordings were screened and dropped (attributed
+         # regressions at ×6: dev/2026/10/13/controls/1976-*). Zero prompt delta.
+-        description="Create-todo via action dispatch (#1685)",
++        # Issue 2512 (Arch's wording, 2026-12-04; a rule-7 candidate): the router dropped
++        # the first word of a title it lifted ("zz handle the vendor call" stored as
++        # "handle the vendor call"). The noise pattern strips the trailing issue tag.
++        description=(
++            "Create-todo. args.text = the person's own words for the todo, verbatim, "
++            "without the command or any date, time or priority words (#1685)"
++        ),
+         requires_context=["intent", "intent_service"],
+         action_triggered=True,
+         write_ask=_words.create_todo_write_ask,  # #2304

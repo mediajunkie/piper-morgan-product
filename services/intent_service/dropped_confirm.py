@@ -8,11 +8,12 @@ told nothing was waiting. Two replies in a row that contradict each other.
 
 Arch's lever and CXO's words (mails 01M917RSZC and 01M9180NWT):
 
-* On the turn that drops the confirm, and only that turn, a closing question in the
-  reply that contains the dropped item's title is removed. It is keyed on a string
-  code already holds (the stored ask), so there is no word list and no dependence on
-  how the model phrases the question. Widening the offer seam's openers to "want to"
-  was measured and rejected: 58 ordinary questions would have matched.
+* On the turn that drops the confirm, and only that turn, the reply's closing sentence
+  is removed when it ends in a question mark, whatever it asks (see
+  :func:`without_closing_question` for why the first form, keyed on the item's title,
+  was not enough). The turn is identified by code, so there is no word list and no
+  dependence on how the model phrases the question. Widening the offer seam's openers
+  to "want to" was measured and rejected: 58 ordinary questions would have matched.
 * The reply then ends with one true line, on every dropped one-item write confirm,
   whether or not a question was removed::
 
@@ -69,8 +70,8 @@ def not_marked_those_done_line(n: int) -> str:
 
 class DroppedConfirmNote(str):
     """The line for a dropped confirm. A ``str``, so it rides the reply's existing
-    suffix rail unchanged; ``titles`` tells :func:`finish_reply` which closing question
-    to remove first (one that contains any of them)."""
+    suffix rail unchanged; its type tells :func:`finish_reply` to remove the reply's
+    closing question first. ``titles`` holds what the confirm was going to change."""
 
     titles: Tuple[str, ...]
 
@@ -147,34 +148,41 @@ def dropped_confirm_note(pending_offer: Optional[Dict[str, Any]]) -> Optional[Dr
     return note_from_ask(offer.get("question"))
 
 
-def without_closing_question_naming(message: str, titles: Sequence[str]) -> str:
-    """``message`` without its LAST sentence when that sentence is a question that
-    contains one of ``titles`` (case-insensitively). Anything else is returned
-    unchanged: a closing question about a different item stays, and so does a question
-    that is not the closing sentence. A reply that is nothing but such a question comes
-    back empty, and :func:`finish_reply` then says the line alone."""
+def without_closing_question(message: str) -> str:
+    """``message`` without its LAST sentence when that sentence ends in ``?``.
+
+    Arch's ruling of 2026-12-04 (mail 01M91FJH1C), after the first form of this rule was
+    served: it removed a closing question only when the question contained the dropped
+    item's title, and on beta 9d06e0f654 the model closed with "Still want to delete
+    that last one?", which names nothing. The model can point at the item any way it
+    likes, so nothing here reads what the question says. On the one turn that dropped a
+    write confirm the reply's closing question goes, whatever it asks: it would sit
+    right above "I haven't deleted ...", as a contradiction or as noise. An unrelated
+    closing offer on that turn goes too; that cost is accepted.
+
+    A question that is not the last sentence stays. A reply with no closing question is
+    returned unchanged. A reply that is nothing but the question comes back empty, and
+    :func:`finish_reply` then says the line alone."""
     from services.intent_service.unarmed_offer import _CLOSING_QUOTES, _split_sentences
 
     text = message.rstrip()
-    wanted = [t.casefold() for t in titles if t and t.strip()]
     spans = [(s, e) for s, e in _split_sentences(text) if text[s:e].strip()]
-    if not spans or not wanted:
+    if not spans:
         return message
     start, end = spans[-1]
     last = text[start:end].strip().rstrip(_CLOSING_QUOTES + "*_ ").strip()
-    if not last.endswith("?") or not any(t in last.casefold() for t in wanted):
+    if not last.endswith("?"):
         return message
     return text[:start].rstrip()
 
 
 def finish_reply(message: str, suffix: Optional[str]) -> str:
-    """Append the turn's suffix to a reply. For a dropped-confirm note, the closing
-    question that names a dropped item goes first; if that was the whole reply, the
-    line replaces it."""
+    """Append the turn's suffix to a reply. For a dropped-confirm note, the reply's
+    closing question goes first; if that was the whole reply, the line replaces it."""
     if not suffix:
         return message
     if isinstance(suffix, DroppedConfirmNote):
-        message = without_closing_question_naming(message, suffix.titles)
+        message = without_closing_question(message)
         if not message.strip():
             return str(suffix)
     return f"{message}\n\n{suffix}"
