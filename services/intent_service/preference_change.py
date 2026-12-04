@@ -82,8 +82,13 @@ NOTHING_STORED_TEMPLATE = (
 NOTHING_STORED_LINE = NOTHING_STORED_TEMPLATE.format(verb="clear")
 # CXO 11-08 14:4x: a SET request with nothing stored for that verb (forget keeps line 4).
 NOTHING_TO_CHANGE_TEMPLATE = (
-    "I'm not remembering a {verb} preference yet, so there's nothing to change. "
-    'Say "{verb}" on a todo and I\'ll ask which you want, then remember it.'
+    # CXO 2026-12-04 (issue 2513 item 2, mail 01M90S0PCM): the person asked to SET a
+    # meaning, so the reply says plainly that it was not set, why, and how a meaning
+    # does get learned. Her 11-08 line ("...so there's nothing to change") answered a
+    # request to change one. ``{x}`` is MEANING_WORDS' text, as in SET_LINE.
+    "I haven't set \"{verb}\" to {x}, because I'm not remembering a {verb} preference yet. "
+    'The next time you say "{verb}" about a todo, I\'ll ask which you want and '
+    "remember your answer."
 )
 SET_LINE = (
     'Okay. From now on "{verb}" means {x}. '
@@ -161,12 +166,11 @@ def _scope(keys: Dict[str, Dict[str, Any]], verb: Optional[str]) -> Dict[str, Di
 
 
 def _nothing_line(verb: Optional[str], change: Optional[str] = None) -> str:
-    template = (
-        NOTHING_TO_CHANGE_TEMPLATE
-        if change in (CHANGE_DONE, CHANGE_DELETE)
-        else NOTHING_STORED_TEMPLATE
-    )
-    return template.format(verb=verb or "clear")
+    word = verb or "clear"
+    if change in (CHANGE_DONE, CHANGE_DELETE):
+        target = VALUE_COMPLETE if change == CHANGE_DONE else VALUE_DELETE
+        return NOTHING_TO_CHANGE_TEMPLATE.format(verb=word, x=MEANING_WORDS[target])
+    return NOTHING_STORED_TEMPLATE.format(verb=word)
 
 
 def _meaning(record: Optional[Dict[str, Any]]) -> Optional[str]:

@@ -48,6 +48,18 @@ THANKS_AFTER_DELIVERY = "You're welcome."
 # open gets a short acknowledgement and nothing else — the floor used to
 # compose an ack AND an unrequested todo list from the assembled context.
 BARE_DECLINE_NOTHING_OPEN = "Okay."
+# Issue 2513 (CXO's words, 2026-12-04; Arch's ruling the same day): a bare "yes" with
+# nothing armed gets this line from code and never the floor. Found when a confirm was
+# dropped by an unrelated turn and the floor answered the later "yes" with "I've marked
+# ... as done" while the todo was still open. It says nothing was done and makes no
+# claim about any earlier question.
+# Reworded by CXO the same day (mail 01M90TGC4N): the confirm seam's accept set also
+# holds "ok" and "sounds good", and her first sentence read as a correction to a
+# person who was only acknowledging. This one is true and gentle for both.
+BARE_ACCEPT_NOTHING_OPEN = (
+    "Nothing is waiting on an answer from you, so I haven't changed anything. "
+    "If there's something you'd like me to do, just tell me."
+)
 # #2033 (CXO, 2026-10-15; folds #2032): with NO guided process active or
 # suspended, a bare cancel/stop word gets this line from code, nothing
 # appended. The floor used to narrate an action code never took ("Got it —

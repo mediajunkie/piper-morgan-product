@@ -9,20 +9,20 @@
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
 ## Fri 12-04 START
-1. Bump the rollup to Friday, day 8 of 14: regex `v1287, rebuilt [0-9:]+ PST Thu 12-03`, to v1288 Fri 12-04. Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
+1. Bump the rollup to Friday, day 8 of 14: regex `v1297, rebuilt [0-9:]+ PST Fri 12-04` (DONE at the 05:09 mail wake, with the 072 review card). Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
 2. Check the 12-03 closes. At 22:01, docs and cio were still open; the other 8 were closed.
 3. xian's yes-or-no items on the rollup (v1287):
    - DONE 22:19: xian YES (Janus memo 22:02) to the 2457 migration `x2457extid` promotion; relayed 01M8ZV9QR1, decisions.log. Lead promotes in the window. Beta 016b433cf6 already has w2474owner. After the promotion, Arch's check is beta /health `id_shared_now` reading a number. Relay his word to Lead (cc Arch, PPM, HOST).
    - 2504, the deploy-mcp migration guard. It needs his yes because the 11-17 word covers the promote gate only; offered: widen it. Lead builds it at 06:46 and holds the push.
    - Branch sweep plus CIO's weekly Action (CIO 01M8Y99M0B). If yes: relay to CIO; xian runs the paste; expect 16.
    - Fri 2282 card, steps (1) to (3). After his report: PPM briefs Web, HOST records the custody rows, PZ reads `github_issues.available`, PPM ticks the rows.
-4. HELD: the MCP deploy line (2471's last row). It comes after the 2457 promotion and PZ's clear (PZ 01M8ZSJ860, Arch 01M8ZSMAJ2 standing rule). Then restore it as ready.
+4. (12-04 07:23: 2457 SERVED on beta 19c3184628, id_shared_now 0, with 2506 fix. PZ CLEAR 07:25, 01M90THJ2B; line RESTORED as ready on v1294. PZ re-reads main each fire until it runs; an alembic commit re-holds it.) Formerly HELD: the MCP deploy line (2471's last row). It comes after the 2457 promotion and PZ's clear (PZ 01M8ZSJ860, Arch 01M8ZSMAJ2 standing rule). Then restore it as ready.
 5. Not urgent on the rollup: three Fly reads; the 2503 dry-run `seen` read (relay to Lead and Arch); the fleet-deny paste; the Staging app cleanup; the Buttondown paste.
 6. Done 12-03: "Ready or Not" distributed (blog, Medium, LinkedIn). Sat 12-05 is titled "Writing It Down Is Not Enough", xian's to write. Blog tooling streamlined (draft-blog-post v2.0 and review-pm-draft, 85beb127b9). Lead's 85 branches deleted. 2503 is placed in Production C; Arch ruled step 2.
 
 ## Coming dates
 - Alpha callbacks (2282 row): "no use" MET 11-28 13:29 (Web 01M8J0T8S7, in the issue body). xian removes from 12-04. Steps asked of PPM cc HOST and Arch (01M8YH4MRG) by 12-04 06:01; the consent-page row may ride along. Each app keeps exactly one callback, wildcard unticked.
-- `~/.claude-pm` sign-in ends 12-08 07:38 PT (Pard 12-01). xian renews with logout plus login; Pard checks the PM seats after. Put it on the rollup by 12-06.
+- `~/.claude-pm` sign-in ends 12-08 07:38 PT (Pard 12-01). xian renews with logout plus login; Pard checks the PM seats after. xian 12-04: "I think Pard and I are on top of the logging-in process" -- no rollup reminder; just confirm with Pard on 12-07 that it was done.
 
 ## UPDATE_ISSUE live token (2469): SET 11-29
 xian set it with Lead (01M8M1FQ12: 15 names plus update_issue); /health healthy edda6e2ba5 at `08:09` and `08:26`; Lead's pushes released (01M8M230SC). 2469 served reads: read turns passed 11-30 (Web 01M8PRH3HC; issue 7 doesn't exist, the repo has one issue, 1); the title write was refused by Web's classifier and waits on xian's go (START 4a); if seat-github-1's GitHub authorization is revoked, reconnect is xian's hand first (HOST bound 3).
@@ -70,3 +70,17 @@ Floor prompt passes served (5b97938242, d5960226ce, edda6e2ba5); 2463, 2470, 247
 - 2503: xian's dry-run `seen` read is on the rollup's not-urgent list (v1283). Relay the count to Lead and Arch on the issue. Arch ruled step 2: the honest "may stay valid" line, no classic revoke.
 - MCP deploy (2471's last row): HELD per PZ 01M8ZSJ860 (12-03 21:48). The MCP app reads ConnectorBinding, which now maps external_account_id. Order: first the 2457 promotion on xian's word, then the MCP dispatch, after PZ re-reads main and says it's clear. The rollup line says to wait (v1285).
 - MCP deploy guard: xian's yes is needed. His 11-17 standing word covers the promote gate only, and I offered him the option of widening it. Lead builds it at the 12-04 06:46 fire and holds the push until I relay. It's on rollup v1286. Reply to Lead was 01M8ZT88FG.
+- 2506 (12-04 START): on OpenAI, "make handle mean mark it done" marks a todo done (Lead 01M90NRB4M, local 3 of 3). Beta's live set has complete_todo per `scripts/inversion_phase3_deletion_gate.py` CURRENT_LIVE_CATEGORIES and my 10-09 printenv read; treated as affected, not read today. FYI on rollup v1290. Arch picks the lever; if it needs the secret edited, bring xian the exact line the same hour (my reply 01M90NV904).
+- 2506 served pair (CXO's bar, both providers) needs an OpenAI-keyed seat account: xian's to make or decline (Lead 01M90NP2B4). Ask it when R1 lands, not before. PPM 01M90NXT4R: 2506 not added to the invite hold (I agree); the lift memo names it as a known OpenAI risk; 2507 to 2509 placed.
+- 2506 stopgap, ONLY on xian's yes to "a beta account is on OpenAI": Lead's drafted value (01M90NZTYS) is the mirror minus COMPLETE_TODO, 15 tokens. Caution: the secret may also hold FRAMING_HINT (not in the mirror). So the card must first have him print the current value; the new value is the current one with only COMPLETE_TODO removed. Arch reads the card before it goes up. R2 is clean: clear_todos is not live by the mirror, so the beta harm is complete_todo only. R3 is filed as 2510.
+- 2457 served refusal row: OFF xian's card (12-04 thread, Arch 01M90WQ80J, HOST 01M90WSEPD). No browser can hold both sessions inside custody (2283 plus F.2). It waits for a second Piper account of xian's own after the lift. Asked PPM (01M90X4E7B) to keep it out of the lift conditions so the lift doesn't wait on itself.
+- 2457 own-second-account: PPM 01M90X4VTG (crossed my loop note) makes the served row a lift precondition and asks xian to mint one invite code for his own second account (PPM recommends yes). On rollup v1295 as "one more yes or no". If yes: get the mint and sign-up steps from Lead and HOST (full URLs), plus a time with Web; run Web's stop line (01M90WGFJN) with his second account in seat-tester-1's place; delete the account after.
+- HOST 01M90XCE6D, custody for the self-code: only on xian's own quoted yes through me; the mint on HOST's seat needs him present in HOST's pane (or Lead runs it); dry run then one --apply; raw code only in a 0600 file under ~/.piper-shared/, masked form in mail; he redeems it himself in a private window; a roster line in role words; delete via the erase path on his word; Web's stop line applies, and he quotes the cards. PPM 01M90X6SKG: no loop; self-code if he agrees, else the first step after the lift.
+
+## Open threads from xian 12-04 morning
+- Doc-model discussion TODAY: task 01M910GBVZ (Arch collects one page of decisions, with CXO and PPM; Lead cc). Relay his answers back.
+- Clean-machine guide run moved into sprint 3 if it fits: task 01M910GTKQ (PPM, Docs, Lead, HOST).
+- Build capacity vs governance: inputs from Lead and CIO (01M910GWS0); then xian and I decide.
+- Retro on 2457 handoff: CIO 01M91068JH, waiting on Lead and PPM answers.
+- 2468 served line needs a never-connected seat connector (PZ 01M9101D2R, HOST 01M9102T82): xian, not urgent; offer after today's card.
+- OpenAI: $4/day across seats (hand-held until Lead's ceiling lands); the key carries $25/month enforced (CIO 01M90ZZQH9).

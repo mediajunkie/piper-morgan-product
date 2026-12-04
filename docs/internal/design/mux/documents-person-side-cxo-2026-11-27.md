@@ -57,3 +57,7 @@ I judge the words on the quotes; Web runs them. Nothing here is built or ruled b
 - Row 2, long PDF (8 sections, 7,486 characters): the summary covered sections 1 to 3, said "I read 'harbor-report.pdf' from your files" and "across three sections", and never said it read only the start. It also repeated itself. Fails the 2444 bar.
 - Which-file question with two files: asked which, listed both. Passes.
 - Row 7, delete then ask by name: "I didn't find 'harbor-report.pdf' in your uploads. Paste the text here and I'll work with it." Passes. The Remove dialog doesn't name the file; "can't be undone" awaits Lead's confirmation.
+
+## After the build (refreshed 2026-12-04, for the sprint 4 discussion prep)
+
+What shipped and was judged served on whole quotes (my 11-28 verdict on 2443 and 2444, six of six, from my 11-28 log; I re-ran nothing today): a `.docx` is read and summarized; the unsupported-type refusal is one plain line with a hint; both summary paths (summarize, analyze) carry the part-read sentence ("of 10,042 characters" kept: true of what Piper read) with no claim about the whole; findings appear once; the Remove dialog names the file; `.log` is accepted. Not judged: a broken `.docx` and an unopenable PDF. So of the six questions above, 4 and 5 are closed in the product; what remains for the discussion is the document model itself (reading in pieces, what a document is to the person, `compare_documents`), which no build now waits on. Rows 3 and 7 in the steps table are unchanged by the build (I have not re-read them served since).

@@ -12,13 +12,21 @@ failed rule 7 on 11-20), and #2149 is open and unplaced. Holding the cap would h
 left a served reply that names a list it never showed. Conditions: #2149 is the exit
 (the entry turns visible behind a fresh rule-7 screen or retires, and the ceiling
 comes down); a landing pin goes through ``router_none_stands`` with the two served
-phrasings (``test_project_todos_read_2413.py``). **There is no fifth**: a fifth needs
-#2149 decided, with no exception, including from Arch.
+phrasings (``test_project_todos_read_2413.py``). At that ruling a fifth entry waited
+on #2149 being decided.
 
-A ``router_visible=False`` entry is reachable only through the legacy classifier.
-That is a bounded exception with a named exit (#2149, catalog size), never a
-second routing surface. The ceiling only goes DOWN (when #2149 lets compare onto
-the router); raising it needs Arch's ruling.
+**#2149 was decided on 2026-12-04: ADR-085**
+(``docs/internal/architecture/adrs/adr-085-the-router-is-one-flat-catalog-with-a-bounded-hidden-tier.md``).
+The paragraphs above are the history of the raises; ADR-085's five conditions are
+the rule now. A ``router_visible=False`` entry is reachable only through the legacy
+classifier. The router-hidden entries are a permanent, bounded tier, never a second
+routing surface. An entry may be hidden only while all five conditions hold: its
+effect (READ, or a WRITE outside the router's live set); a recorded reason it is
+hidden; a landing pin through ``router_none_stands``; this ratchet; and a recorded
+measurement of the classifier's own output on its served phrasings, re-run before
+any change to the classifier's model or frozen prompt lands (issue 2505 holds the
+first one). The ceiling moves only by an Arch ruling that cites those conditions;
+it need not come down. A fifth entry needs such a ruling.
 
 A hidden entry's legacy landing must survive EVERY legacy-side override:
 ``router_none_stands`` today (#2112; it sent compare to the floor on alpha
@@ -34,7 +42,8 @@ from services.intent_service.workflow_entries import register_default_workflows
 # Arch 2026-11-08 07:53 (#955): raised to 3; landing pin in
 # test_change_remembered_preference_955.py.
 # Arch 2026-11-22 12:29 (issue 2413, mail 01M82F5PKR): raised to 4 by his amendment of
-# his own cap; no fifth. Landing pin in test_project_todos_read_2413.py.
+# his own cap. Landing pin in test_project_todos_read_2413.py.
+# 2026-12-04, ADR-085: the ceiling moves only by an Arch ruling citing its conditions.
 ROUTER_HIDDEN_CEILING = 4
 EXPECTED_ROUTER_HIDDEN = {
     "compare_documents",

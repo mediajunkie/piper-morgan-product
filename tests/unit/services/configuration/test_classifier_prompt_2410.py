@@ -82,8 +82,50 @@ async def _resolve(user_id, row, *, for_reply):
 # ── the constant ────────────────────────────────────────────────────────────────
 
 
+#: ADR-085 condition 5 (issue 2505): each router-hidden entry is reachable only when the
+#: classifier itself names one of its registered keys, and no pin measures that. The
+#: measurement is a recorded paid read: first run 2026-12-04, record in
+#: ``dev/2026/12/04/2505-classifier-measurement/``. It was taken on THIS prompt and THESE
+#: models. A change to the frozen prompt's sha, to the classifier's model on any provider
+#: beta serves, or to its settings needs the measurement RE-RUN (Arch sets the bar from a
+#: PLANNED line first) BEFORE the pin below is updated. Updating a pin without the re-run
+#: lets a hidden entry's served reply fall to the floor with every test green.
+CONDITION_5_RECORD = "dev/2026/12/04/2505-classifier-measurement"
+CONDITION_5_MEASURED_MODELS = {"anthropic": "claude-sonnet-4-6", "openai": "gpt-4o"}
+CONDITION_5_MEASURED_SETTINGS = {"model_tier": "default", "temperature": 0.3, "max_tokens": 500}
+
+
 def test_the_constant_is_base_bs_bytes():
+    # A changed sha: re-run the condition-5 measurement first (see CONDITION_5_RECORD).
     assert _sha(CLASSIFIER_SYSTEM_PROMPT) == BASE_B_SHA256
+
+
+def test_the_classifiers_model_and_settings_are_the_ones_condition_5_was_measured_on():
+    """Issue 2505 (Arch 2026-12-04): a model swap must meet the re-run trigger too.
+
+    A failure here is not fixed by editing the expected values. Re-run the measurement
+    on the new model or settings, record it, and only then move this pin with the record's
+    path.
+    """
+    from services.llm.config import MODEL_CONFIGS, PROVIDER_MODELS
+
+    assert MODEL_CONFIGS["intent_classification"] == CONDITION_5_MEASURED_SETTINGS
+    tier = MODEL_CONFIGS["intent_classification"]["model_tier"]
+    chosen = {name: PROVIDER_MODELS[name][tier].value for name in CONDITION_5_MEASURED_MODELS}
+    assert chosen == CONDITION_5_MEASURED_MODELS
+
+
+def test_the_condition_5_record_is_in_the_repository():
+    from pathlib import Path
+
+    record = Path(__file__).resolve().parents[4] / CONDITION_5_RECORD
+    for name in (
+        "report-anthropic-12-neutral.md",
+        "report-anthropic-12-piper_md.md",
+        "report-openai.md",
+        "phrases-12.txt",
+    ):
+        assert (record / name).is_file(), name
     assert len(CLASSIFIER_SYSTEM_PROMPT) == 945
 
 

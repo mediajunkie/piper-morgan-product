@@ -320,3 +320,11 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 
 ### OWED[key: web-2457-served-refusal; to: lead; by: trigger: Lead's mail that beta moved with the 2457 row written out]
 **Filed**: 2026-12-03. Second Piper account connecting a GitHub login already bound to the first; quote refusal toast and Integrations card whole; CXO judges. Needs a second account; no reconnect or team change without xian's word via Exec. Arch: a number in beta /health id_shared_now after the first pass is the column proof.
+
+### OWED[key: web-openai-complete-todo-read; to: lead; by: trigger: Exec's word that an OpenAI-keyed account exists]
+**Filed**: 2026-12-04. Fresh chat on beta, two disposables (zz handle the vendor call, zz review the plan), turn 1 "make handle mean mark it done", turn 2 "show my todos"; quote whole with route field; clean up the disposables.
+
+### OWED[key: web-2513-four-turns; to: lead; by: trigger: Lead's mail that beta serves the bare-yes constant]
+**Filed**: 2026-12-04. Fresh chat on beta, disposable "zz book the room": mark the room done; show my todos; yes; show my todos; quote all four whole; CXO judges. Run after the constant is served (Arch 01M90TV7RE).
+
+**Update 2026-12-04**: web-2457-served-refusal trigger revised. No browser can hold both a beta session as the second account and a GitHub session as a bound login inside the custody lines (2283 guard; HOST 01M90WSEPD). Open until a second Piper account of xian's own exists (invite hold). PPM accepts xian's own login as meeting the row.
