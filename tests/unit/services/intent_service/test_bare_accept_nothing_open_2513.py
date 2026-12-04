@@ -61,9 +61,10 @@ def service():
 
 
 def test_the_words_are_cxos():
+    # Her second wording (mail 01M90TGC4N): it must also fit "ok" after an ordinary answer.
     assert BARE_ACCEPT_NOTHING_OPEN == (
-        "I'm not waiting on an answer from you right now, so I haven't done anything. "
-        "Tell me what you'd like me to do."
+        "Nothing is waiting on an answer from you, so I haven't changed anything. "
+        "If there's something you'd like me to do, just tell me."
     )
     for claim in ("marked", "done.", "deleted", "created", "added"):
         assert claim not in BARE_ACCEPT_NOTHING_OPEN

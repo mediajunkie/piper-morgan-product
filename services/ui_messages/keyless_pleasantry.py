@@ -53,9 +53,12 @@ BARE_DECLINE_NOTHING_OPEN = "Okay."
 # dropped by an unrelated turn and the floor answered the later "yes" with "I've marked
 # ... as done" while the todo was still open. It says nothing was done and makes no
 # claim about any earlier question.
+# Reworded by CXO the same day (mail 01M90TGC4N): the confirm seam's accept set also
+# holds "ok" and "sounds good", and her first sentence read as a correction to a
+# person who was only acknowledging. This one is true and gentle for both.
 BARE_ACCEPT_NOTHING_OPEN = (
-    "I'm not waiting on an answer from you right now, so I haven't done anything. "
-    "Tell me what you'd like me to do."
+    "Nothing is waiting on an answer from you, so I haven't changed anything. "
+    "If there's something you'd like me to do, just tell me."
 )
 # #2033 (CXO, 2026-10-15; folds #2032): with NO guided process active or
 # suspended, a bare cancel/stop word gets this line from code, nothing
