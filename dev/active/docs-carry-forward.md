@@ -1,8 +1,9 @@
 # Docs Carry-Forward
 
-**Updated**: 2026-12-04 05:00. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
+**Updated**: 2026-12-04 13:58. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
 ## NOW (12-04 START)
+- **Item 4b (13:54 PT):** steps 1 to 9 and a chat check ran on a clean Linux VM (the first VM was deleted by Pard's own heredoc at 11:14, rebuilt 11:24). xian typed step 5. VM deleted 13:54. Guide updated for Linux and the email field, still says Linux only. Open: the key `clean-run-2026-12-04` is for xian to revoke (Exec asks him), ~/Library/Caches/lima (5.8G) not cleared because the auto-mode classifier refused rm and limactl prune, Pard asked for it. HOST records the custody row.
 - **12-04 START done:** 12-03 omnibus verified and pushed (281 non-merge, 428 total, 5a696ac is a website-repo hash), 11 CSV rows appended (3514 to 3525 lines), Step 10.6 passed, Step 1d 11 of 11, CI 12 of 12 green, mail 0 unacked. Friday has no post slot.
 - **2474 correction:** Exec's 12-03 log reads beta 016b433cf6 already carries w2474owner, so the "2474 waits on xian's migration word" blocker below is stale. The word that remained was for 2457 (x2457extid), which Exec relayed as a yes at 22:02. Not Docs' to promote. Re-verify live before saying anything about 2474.
 - **Owed 12-05:** the piece "Writing It Down Is Not Enough" (Sat, insight, LinkedIn and Medium) publishes only on a Comms PUBLISH-READY, full routine. Other holds as in the 12-01 block.
