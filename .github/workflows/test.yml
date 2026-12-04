@@ -52,6 +52,12 @@ concurrency:
   # verdict roughly every run length however fast it moves. (Lead, 2026-10-14.)
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # Tests refuse the database named piper_morgan unless a run says it is deliberate
+  # (tests/conftest.py; Arch, 2026-12-04). CI's database is a throwaway service
+  # container that carries that name, and several jobs here run tests with no database.
+  PIPER_TESTS_MAIN_DATABASE: deliberate
+
 jobs:
   smoke-tests:
     name: Smoke Tests

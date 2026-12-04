@@ -28,11 +28,12 @@ import sqlalchemy as sa
 
 mod = importlib.import_module("scripts.erase_user")
 
-# The second test database (scripts/ensure-test-db-2.sh) is a scratch database by
-# construction, so a suite pointed at it runs this file without the extra variable.
+# Either test database (scripts/ensure-test-db.sh) is a scratch database by
+# construction, so a suite pointed at one runs this file without the extra variable.
 # Before 2026-12-04 no suite ran it, and its seeding had rotted unseen.
+_SUITE_DATABASES = ("piper_morgan_suite1", "piper_morgan_suite2")
 _DB = os.getenv("ERASE_USER_2064_DB", "") or (
-    "piper_morgan_suite2" if os.getenv("POSTGRES_DB") == "piper_morgan_suite2" else ""
+    os.getenv("POSTGRES_DB", "") if os.getenv("POSTGRES_DB") in _SUITE_DATABASES else ""
 )
 
 pytestmark = [

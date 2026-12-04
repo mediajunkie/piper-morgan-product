@@ -685,30 +685,44 @@ The rule:
 4. **Found behind with no owner:** whoever finds it mails CIO the two readings. An additive gap is
    run by the finder; a destructive one follows point 3.
 
-**The second test database (xian approved 2026-12-04; Arch, HOST and CIO ruled the shape).** A second
-database, `piper_morgan_suite2`, lives in the same `piper-postgres` server with its own role
-(`piper_suite2`: no superuser, no create-database, no create-role, and no access to `piper_morgan`).
-`scripts/ensure-test-db-2.sh` makes it, migrates it and verifies it; run it again at any time, it changes
-nothing that is already right. It writes `~/.piper-shared/test-db-2.env` (mode 600), which a suite sources:
+**Tests do not use this database (xian approved a second test database on 2026-12-04; Arch, HOST and CIO
+ruled the shape, and Arch ruled the same day that tests never default to a database a person uses).** A
+full suite deletes every account in the database it points at. Two test databases live in the same
+`piper-postgres` server, each with its own role that has no superuser, create-database or create-role
+right and no access to `piper_morgan`:
+
+| | database | settings file | Redis index | port for a server a test starts |
+|---|---|---|---|---|
+| suite 1 | `piper_morgan_suite1` | `~/.piper-shared/test-db-1.env` | 2 | 8012 |
+| suite 2 | `piper_morgan_suite2` | `~/.piper-shared/test-db-2.env` | 1 | 8011 |
+
+- **A plain test run uses suite 1 by itself.** When neither `POSTGRES_DB` nor `DATABASE_URL` is set,
+  `tests/conftest.py` loads suite 1's settings file before anything connects. Nothing to type.
+- **A second suite beside it uses suite 2:**
 
 ```bash
 set -a; . ~/.piper-shared/test-db-2.env; set +a
 python -m pytest tests/ -m "not llm" -q
 ```
 
-- **Why it exists:** a full suite deletes every account in the database it points at, and two suites on
-  one database fail each other's tests. With this, two suites can run at once (one on each database),
-  and the erase round-trip tests, which need a scratch database, run in a suite pointed here.
-- **The password in that file is a fixture, not a credential** (HOST's ruling). What protects anything is
-  the role's limits, which the script checks every run and `tests/unit/scripts/test_ensure_test_db_2.py`
-  pins. If the role ever gains reach, the ruling is void and goes back to HOST.
+- **`piper_morgan` is refused for tests** unless the run sets `PIPER_TESTS_MAIN_DATABASE=deliberate`. CI
+  sets it: its database is a throwaway service container that carries that name. A seat sets it only when
+  it means to run tests on the shared database, which deletes every account in it.
+- **Any other database, or one that is not on this machine, is refused** whatever its name. The guard
+  checks the address the application would connect to, `DATABASE_URL` included.
+- **`scripts/ensure-test-db.sh 1` (or `2`)** makes a database, migrates it and verifies it; run it again at
+  any time, it changes nothing that is already right. `--check` only verifies; `--recreate` wipes.
+- **The password in a settings file is a fixture, not a credential** (HOST's ruling). What protects
+  anything is the role's limits, which the script checks every run and
+  `tests/unit/scripts/test_ensure_test_db.py` pins. If a role ever gains reach, the ruling is void and goes
+  back to HOST.
 - **Migrations:** the seat whose push adds a migration runs `alembic upgrade head` against `piper_morgan`
-  as point 1 says, and then `scripts/ensure-test-db-2.sh`, which migrates the second database too.
-- **Its own Redis index:** the file sets `REDIS_URL` to index 1, so two suites don't delete each other's
-  usage-cap key.
-- **To wipe it:** `scripts/ensure-test-db-2.sh --recreate` drops and recreates the database.
-- **The name guard:** `tests/conftest.py` refuses to start a test run against any database other than
-  `piper_morgan` and `piper_morgan_suite2`.
+  as point 1 says, and then `scripts/ensure-test-db.sh 1` and `scripts/ensure-test-db.sh 2`. A test
+  database left behind fails its own check, and a suite on it fails on the missing column.
+- **On a machine with no test database** (the settings file is missing), a plain test run stops and says
+  so. Run `scripts/ensure-test-db.sh 1` once; it needs the local `piper-postgres` container.
+- **A new test must not spell out a database address.** Build it with `tests.db_url.local_db_url()`;
+  `tests/unit/test_no_literal_database_url.py` fails otherwise.
 
 Concept: the shared database is a consumer of every migration, and nobody had been named to deliver
 to it (methodology-30's emission is not delivery, at the environment layer).
