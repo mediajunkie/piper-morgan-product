@@ -146,6 +146,21 @@ if [ -n "$sha" ] && [ -n "$beta_sha" ] && [ "$beta_sha" != "none" ]; then
   fi
 fi
 
+# 7b. Parity, by the gate's own rule (Arch, 2026-12-04). The promote job's first step runs
+#     scripts/check-release-parity.sh on the commit staging serves and refuses when main's
+#     runtime files have moved past it. This pre-check did not, so on 12-04 it said READY
+#     four minutes after a code landing and the dispatch failed closed (run 47399648904).
+#     It runs the same script, so the two cannot disagree. Exit 0 is parity (or every gap
+#     named in release-exclusions.txt); exit 1 is a gap; anything else is unmeasured.
+if [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null; then
+  parity_out="$("$(dirname "$0")/check-release-parity.sh" "$sha" 2>&1)"; parity_rc=$?
+  case "$parity_rc" in
+    0) ok "parity: main's runtime files match what staging serves" ;;
+    1) no "parity gap: main's runtime has moved past staging (wait for staging's deploy): $(echo "$parity_out" | grep '^  ' | sort -u | head -8 | tr -s ' \n' ' ')" ;;
+    *) unk "the parity check did not run (exit $parity_rc)" ;;
+  esac
+fi
+
 # 8. Spacing (grant condition 4): the health watch has run green since the last promotion.
 watch="$(gh run list -R "$REPO" --workflow alpha-health-watch.yml --limit 1 --json conclusion,status -q '.[0] | "\(.status) \(.conclusion)"' 2>/dev/null)"
 case "$watch" in
