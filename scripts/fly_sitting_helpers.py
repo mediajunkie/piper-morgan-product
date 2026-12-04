@@ -2,6 +2,8 @@
 
 Moved out of ``scripts/github_app_cutover_sitting.py`` (issue 2503) when the GitHub App
 cutover was retired; ``scripts/redis_password_rotate.py`` is the remaining user.
+
+Concept: docs/internal/operations/canonical-ops-recipes.md (section 12)
 """
 
 from __future__ import annotations

@@ -563,6 +563,8 @@ What stays from the sitting is how the App's values are set (by hand; the older 
 
 ## 12. Rotating the hosted Redis password: `scripts/redis_password_rotate.py` (#2335, Lead, 2026-11-12)
 
+Its terminal helpers (the step runner, the health read, the output scrub) live in `scripts/fly_sitting_helpers.py` since issue 2503 retired the cutover sitting they were written in.
+
 xian ruled the rotation on 11-12 as a precaution: Fly keeps 7 days of logs, so whether the old startup
 line ever wrote the password there cannot be shown. One command, run by xian in Terminal from a clean
 worktree where `fly` is signed in (section 10, rule 8):
