@@ -2291,3 +2291,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2507	OPEN	Production		On OpenAI the classifier misses the preference entry on three served phrasings (two land on complete_todo); ADR-085 condition 5	bug		
 2508	OPEN	Production		On OpenAI the classifier never names analyze_repository for its served phrasing (0 of 20); ADR-085 condition 5	bug		
 2509	OPEN	Production		On OpenAI the classifier names list_todos, not the project-todos read (6 of 40 land); ADR-085 condition 5	bug		
+2511	CLOSED	Production		Screen the router's live write ops on OpenAI's router model (gpt-4o-mini); rule-7 screens so far are Anthropic-only (2506 R3)	bug		NOT_PLANNED
+2510	OPEN	Production		Router rule-7 screen of the live write ops on OpenAI's router model (gpt-4o-mini): never run			
