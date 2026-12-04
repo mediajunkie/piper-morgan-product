@@ -86,6 +86,83 @@ def test_a_test_run_refuses_a_database_off_the_list():
         assert "deletes every account" in str(exc.value)
 
 
+def test_the_guard_reads_what_the_connection_reads():
+    """HOST's gap (2026-12-04): the application honours an explicit DATABASE_URL before
+    the POSTGRES_* variables, so a guard that read only POSTGRES_DB let any URL through.
+    The guard resolves the address with the application's own function."""
+    from tests.conftest import refuse_unknown_test_database, resolved_test_database
+
+    src = __import__("inspect").getsource(resolved_test_database)
+    assert "_get_database_url" in src
+    ok = "postgresql://u:p@localhost:5433/piper_morgan_suite2"
+    refuse_unknown_test_database({"DATABASE_URL": ok})
+    # DATABASE_URL wins over POSTGRES_DB, as it does for the connection.
+    with pytest.raises(pytest.UsageError):
+        refuse_unknown_test_database(
+            {"DATABASE_URL": "postgresql://u:p@localhost:5433/other", "POSTGRES_DB": "piper_morgan"}
+        )
+
+
+@pytest.mark.parametrize(
+    "environ",
+    [
+        {"DATABASE_URL": "postgresql://u:p@some-host/piper_morgan"},
+        {"DATABASE_URL": "postgres://u:p@piper-morgan-db.flycast:5432/piper_morgan"},
+        {"POSTGRES_HOST": "some-host"},
+        {"POSTGRES_HOST": "10.0.0.5", "POSTGRES_DB": "piper_morgan_suite2"},
+    ],
+)
+def test_a_database_that_is_not_on_this_machine_is_refused_whatever_its_name(environ):
+    """The hosted database is named piper_morgan too. A name is not a place."""
+    from tests.conftest import refuse_unknown_test_database
+
+    with pytest.raises(pytest.UsageError) as exc:
+        refuse_unknown_test_database(environ)
+    assert "on host" in str(exc.value)
+    # The refusal never repeats the address's password.
+    assert ":p@" not in str(exc.value)
+
+
+@pytest.mark.parametrize(
+    "environ",
+    [
+        {"POSTGRES_HOST": "localhost"},
+        {"POSTGRES_HOST": "127.0.0.1"},
+        {"DATABASE_URL": "postgresql://u:p@[::1]:5433/piper_morgan"},
+    ],
+)
+def test_the_local_hosts_pass(environ):
+    from tests.conftest import refuse_unknown_test_database
+
+    refuse_unknown_test_database(environ)
+
+
+def test_an_address_that_cannot_be_read_is_refused():
+    """An unknown never passes: a bare IPv6 host in POSTGRES_HOST builds an address
+    nothing can parse (the application could not connect with it either)."""
+    from tests.conftest import refuse_unknown_test_database
+
+    with pytest.raises(pytest.UsageError) as exc:
+        refuse_unknown_test_database({"POSTGRES_HOST": "::1"})
+    assert "could not be read" in str(exc.value)
+
+
+def test_cis_own_settings_pass():
+    """Every POSTGRES_HOST and POSTGRES_DB a workflow sets is one the guard accepts."""
+    import re
+
+    from tests.conftest import TEST_DATABASE_ALLOW_LIST, TEST_DATABASE_LOCAL_HOSTS
+
+    hosts, names = set(), set()
+    for wf in (ROOT / ".github" / "workflows").glob("*.yml"):
+        text = wf.read_text(encoding="utf-8")
+        hosts |= set(re.findall(r"^\s*POSTGRES_HOST:\s*(\S+)\s*$", text, flags=re.M))
+        names |= set(re.findall(r"^\s*POSTGRES_DB:\s*(\S+)\s*$", text, flags=re.M))
+    assert hosts and names
+    assert hosts <= set(TEST_DATABASE_LOCAL_HOSTS), hosts
+    assert names <= set(TEST_DATABASE_ALLOW_LIST), names
+
+
 def test_the_guard_runs_before_any_test():
     conftest = (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8")
     configure = conftest.split("def pytest_configure(config):", 1)[1].split("\ndef ", 1)[0]

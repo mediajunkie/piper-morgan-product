@@ -82,10 +82,15 @@ verify() {  # prints one line per check; returns 0 only when every check holds
   if [ -f "$SETTINGS_FILE" ] && [ "$owner" = "$DB_ROLE" ]; then
     # The line between a test role and the database a person uses: a read of its users
     # table as the test role must be refused. The password goes in through the
-    # environment of this one child process, from the settings file.
+    # environment of this one child process, from the settings file: `-e PGPASSWORD`
+    # with no value takes it from that environment, so it is not on docker's argument
+    # list (HOST, 2026-12-04). Inside the container connections from 127.0.0.1 are
+    # `trust`, so these two checks test the role's privileges, not its password; from
+    # the host a suite connects with the password.
     refused="$(
       set -a; . "$SETTINGS_FILE"; set +a
-      docker exec -e PGPASSWORD="$POSTGRES_PASSWORD" "$CONTAINER" \
+      export PGPASSWORD="$POSTGRES_PASSWORD"
+      docker exec -e PGPASSWORD "$CONTAINER" \
         psql -q -At -h 127.0.0.1 -U "$DB_ROLE" -d "$MAIN_DB" -c "select count(*) from users" 2>&1 | head -1
     )"
     case "$refused" in
@@ -94,7 +99,8 @@ verify() {  # prints one line per check; returns 0 only when every check holds
     esac
     head="$(
       set -a; . "$SETTINGS_FILE"; set +a
-      docker exec -e PGPASSWORD="$POSTGRES_PASSWORD" "$CONTAINER" \
+      export PGPASSWORD="$POSTGRES_PASSWORD"
+      docker exec -e PGPASSWORD "$CONTAINER" \
         psql -q -At -h 127.0.0.1 -U "$DB_ROLE" -d "$DB_NAME" -c "select version_num from alembic_version" 2>/dev/null | head -1
     )"
     want="$(admin_q "$MAIN_DB" "select version_num from alembic_version" | head -1)"
@@ -146,7 +152,8 @@ fi
 
 # Migrate as the test role, from this worktree, with the settings file's values in this
 # one child process. PIPER_CREDENTIAL_STORE is forced to db: nothing reads the keychain.
-py="$top/venv/bin/python"; [ -x "$py" ] || py="$top/../lead/venv/bin/python"
+py="${PIPER_PYTHON:-$top/venv/bin/python}"
+[ -x "$py" ] || { echo "ensure-test-db-2: no Python at $py. Run it from a worktree that has a venv, or set PIPER_PYTHON to one." >&2; exit 2; }
 (
   cd "$top" || exit 1
   set -a; . "$SETTINGS_FILE"; set +a

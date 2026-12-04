@@ -27,6 +27,8 @@ import pytest
 from httpx import ASGITransport
 from sqlalchemy import text
 
+from tests.db_url import local_db_url
+
 pytestmark = [pytest.mark.integration, pytest.mark.asyncio]
 
 
@@ -271,7 +273,7 @@ async def integration_db_session():
     from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
     from sqlalchemy.orm import sessionmaker
 
-    db_url = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+    db_url = local_db_url()
     engine = create_async_engine(db_url, echo=False)
 
     async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
