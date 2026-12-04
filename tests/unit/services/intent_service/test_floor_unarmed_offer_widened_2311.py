@@ -259,4 +259,11 @@ def test_each_closing_quote_ends_a_sentence(closer):
 
 
 def test_a_quote_mid_word_does_not_split():
-    assert detect_offer_questions('It\'s "fine." ok want me to add it?') == []
+    # Until issue 2513 (2026-12-04) "ok want me to add it?" was outside the family, so
+    # this read ``== []``. The short lead with no punctuation is in the family now
+    # (Arch, mail 01M90VD6KC). What this test is about is unchanged and now visible:
+    # the apostrophe in "It's" ends no sentence, so the one sentence found starts after
+    # the closing quote, not after "It'".
+    [offer] = detect_offer_questions('It\'s "fine." ok want me to add it?')
+    assert offer.sentence == "ok want me to add it?"
+    assert detect_offer_questions("It's fine, so add it.") == []

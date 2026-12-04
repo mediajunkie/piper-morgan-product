@@ -72,7 +72,7 @@ caption: ''
 ## Left out on purpose
 ```
 
-**Ships:** this format is for narrative and insight scaffolds (Comms). The Weekly Ship scaffold is Exec's (`draft-weekly-ship`) and keeps its own shape unless xian says otherwise. Don't apply this one to Ships by analogy.
+**Ships:** this format is for narrative and insight scaffolds (Comms). The Weekly Ship scaffold is Exec's (`draft-weekly-ship`) and keeps its own shape (xian 12-04, via Exec 01M90ZSSZ5: "No need to update the Ship template or process as it is working well for me right now"). Don't apply this one to Ships by analogy.
 
 **Reference notes (below the break), as `##` sections:**
 - **About this outline**: slot, title status, what the previous post's footer promised.

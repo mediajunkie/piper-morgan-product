@@ -35,24 +35,157 @@
  .rec{color:var(--blue);font-weight:600}
  details{margin-top:.4rem;font-size:.9rem}summary{cursor:pointer;color:var(--mute)}
  .pg{margin:.35rem 0}.pg .l{display:flex;justify-content:space-between;gap:1rem;font-size:.88rem}.pg .t{height:8px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:3px}.pg .f{height:100%;background:var(--green);border-radius:4px}.pg .f.w{background:var(--amber)}
+
+ /* queue: one card per task (v1298, xian's 12-04 comment) */
+ .strip{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.75rem 1rem;margin:.4rem 0 1rem}
+ .strip .n{font-size:1.6rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1}
+ .strip .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+ .strip .next{flex:1 1 16rem;min-width:0}
+ .q{display:grid;gap:.75rem;margin:.4rem 0 1rem}
+ .task{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem .85rem;min-width:0}
+ .task.now{border-color:var(--amber);box-shadow:inset 4px 0 0 var(--amber)}
+ .task h3{display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:baseline;font-size:1rem;margin:0 0 .3rem;text-wrap:balance}
+ .task h3 .num{color:var(--mute);font-variant-numeric:tabular-nums}
+ .chip{font-size:.72rem;font-weight:500;background:var(--chip);color:var(--mute);border-radius:999px;padding:.08rem .55rem;white-space:nowrap}
+ .chip.go{background:var(--amber);color:var(--card)}
+ .why{color:var(--mute);font-size:.88rem;margin:.1rem 0 .45rem}
+ .task ol.steps{margin:.3rem 0 .4rem 1.25rem;padding:0}
+ .task ol.steps li{margin:.35rem 0}
+ .url{display:block;font:.8rem ui-monospace,Menlo,monospace;background:var(--chip);border-radius:4px;padding:.25rem .45rem;margin:.2rem 0;overflow-wrap:anywhere}
+ .keep{color:var(--green);font-weight:600}.del{color:var(--red);font-weight:600}
+ .done-when{font-size:.88rem;margin:.45rem 0 0}
+ .done-when b{color:var(--green)}
+ .stop{font-size:.86rem;border-left:3px solid var(--red);padding:.3rem .6rem;margin:.5rem 0 0;background:var(--chip);border-radius:0 4px 4px 0}
+ .stop b{color:var(--red)}
+ .later{display:grid;gap:.45rem;margin:.3rem 0}
+ .later details{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:.5rem .8rem;margin:0}
+ .later summary{color:var(--ink);font-weight:550}
+ .feed{margin:.3rem 0 0 1.1rem;padding:0}.feed li{margin:.25rem 0}
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 4 December</h1>
-<p class="meta">Exec · v1295, rebuilt 08:11 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1303, rebuilt 09:54 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
-<h2>Next, in order</h2>
-<div class="card"><p class="ct"><b>Sprint 3 (11-27 to 12-10), day 8 of 14: progress toward its goals</b></p><div class="pg"><div class="l"><span>Invitations: invite-hold issues closed</span><span>2 of 3 (2261, 2342; 2282 waits on today&rsquo;s callback steps; 2457 served 07:23)</span></div><div class="t" role="img" aria-label="Invitations: invite-hold issues closed: 67 percent"><div class="f w" style="width:67%"></div></div></div><div class="pg"><div class="l"><span>Paths A and B served on a fresh account</span><span>2 of 2 (11-27)</span></div><div class="t" role="img" aria-label="Paths A and B served on a fresh account: 100 percent"><div class="f " style="width:100%"></div></div></div><div class="pg"><div class="l"><span>Document model discussion: prep ready</span><span>prep done 11-27; not held; I&rsquo;ll put two times to you</span></div><div class="t" role="img" aria-label="Document model discussion: prep ready: 50 percent"><div class="f w" style="width:50%"></div></div></div><div class="pg"><div class="l"><span>Lead build: Documents tell the truth (2443, 2444)</span><span>done: both closed</span></div><div class="t" role="img" aria-label="Lead build: Documents tell the truth (2443, 2444): 100 percent"><div class="f " style="width:100%"></div></div></div><div class="pg"><div class="l"><span>Prep: account deletion (2158)</span><span>Arch ruled, HOST note written; CXO flow next</span></div><div class="t" role="img" aria-label="Prep: account deletion (2158): 60 percent"><div class="f w" style="width:60%"></div></div></div><p class="ct" style="font-size:.82rem;color:var(--mute)">Bars are rough fractions of each goal, from the ten weekly reviews and GitHub, Friday morning; editorial is standing and not shown.</p></div><div class="card hot"><p class="ct"><b>Today:</b> the alpha-callback steps below, your last steps for invitations. <b>Done 07:23:</b> beta moved to 19c3184628 with your database change for 2457 (one GitHub login, one Piper account) and the todo fix below. It&rsquo;s healthy, the change applied cleanly, and the shared-login count reads 0 (my own read too). Main&rsquo;s checks are all green. <b>Week review for Ship #072, ready for you:</b> <a href="https://claude.ai/artifact/34A7yKLPyJZZs3GrE1M9g2">the week of Nov 27 to Dec 3</a>. Invitations are close: the team&rsquo;s side of the GitHub move is done. Goals: 2 met, 1 met a week early, 1 partly, and the document discussion was not held (mine to get a date for). Four questions for you: next week&rsquo;s goals, the theme, the writer and outline format, and a date for the discussion. #072 publishes Tue 12-08. <b>Coming:</b> your <code>~/.claude-pm</code> sign-in ends 12-08 07:38, and I&rsquo;ll remind you before then.</p>
-<p class="ct"><b>Today, about ten minutes: remove the old alpha callbacks (last step for invitations, issue 2282).</b> The team confirmed 11-28 that nothing uses them. On each page, first check that the lines marked &ldquo;stays&rdquo; are there; if one is missing, stop and tell me. If you see any other line you don&rsquo;t recognise, leave it and tell me its text. Nothing else changes: the app, its secret and the beta lines stay, and the App stays installed. <b>(1) GitHub App &ldquo;Piper Morgan&rdquo;</b> (org pipermorgan): <code>https://github.com/organizations/pipermorgan/settings/apps/piper-morgan</code> (it ends on GitHub&rsquo;s sign-in page for me, so the path past sign-in is unverified). Under <b>Callback URL</b>, <b>stays</b>: <code>https://beta.pipermorgan.ai/api/v1/settings/integrations/github/callback</code>; <b>delete</b>: <code>https://alpha.pipermorgan.ai/api/v1/settings/integrations/github/callback</code>. If a wildcard box shows, leave it unticked. Save changes, reload, and check that one beta line remains. <b>(2) Google Cloud, the Calendar client</b>: <code>https://console.cloud.google.com/auth/clients</code> (ends on Google&rsquo;s sign-in, so it&rsquo;s unverified past that), then the Web client beta&rsquo;s Calendar card uses (match it by the Client ID). Under <b>Authorized redirect URIs</b>, <b>two stay</b>: <code>https://beta.pipermorgan.ai/api/v1/settings/integrations/calendar/callback</code> and <code>https://beta.pipermorgan.ai/api/v1/setup/calendar/oauth/callback</code>; <b>delete</b> any line that starts <code>https://alpha.pipermorgan.ai/</code>. If the second beta line (setup) is missing, leave alpha alone and tell me. Save, reload, and check that two beta lines remain. <b>Then tell me</b> it&rsquo;s done and what each list shows. A screenshot of the list alone is fine; leave the secret out of it. HOST records it, and Web checks that all three connects still reach the right page. <b>(3) Separately, after (1) and (2): one screenshot of GitHub&rsquo;s consent page</b> (the last unticked line on 2282). GitHub only shows that page to an account that isn&rsquo;t connected yet, so this is a disconnect and reconnect of your own GitHub on beta. Open <code>https://beta.pipermorgan.ai/settings/integrations</code> (the page asks you to sign in, so I couldn&rsquo;t see past that). On the GitHub card, press <b>Disconnect</b>, then <b>Connect</b>. On GitHub&rsquo;s page, screenshot it so the app name &ldquo;Piper Morgan&rdquo; and the line &ldquo;Authorizing will redirect to https://beta.pipermorgan.ai&rdquo; both show. Crop out the address bar, because it carries a one-time code. Then press <b>Authorize</b>. Back on beta, press the card&rsquo;s <b>Test</b>; it should pass. If Connect fails, just press Connect again. Cost: none after the reconnect. PZ confirmed today that its connector reads GitHub through your own account, so it comes back with your Connect, and PZ will check it afterwards. Send me the screenshot.</p><p class="ct"><b>Found and fixed this morning, nothing for you:</b> on an account using OpenAI, &ldquo;make handle mean mark it done&rdquo; could mark a todo done without asking (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2506">issue 2506</a>). The fix is on beta since 07:23: a todo matched by only part of its title now gets a yes-or-no first, on every provider. Nothing was deleted, and invitations were held throughout. <b>Optional, no hurry:</b> no seat can check it on OpenAI, because none has an OpenAI account. If you&rsquo;d like it checked served, an OpenAI-keyed seat account would be your call. Say so and I&rsquo;ll bring the steps.</p><p class="ct"><b>One more yes or no, no hurry: a second Piper account of your own, for one test.</b> The 2457 fix is on beta, but its last check hasn&rsquo;t run: a second Piper account trying to connect a GitHub login another account already holds, and being refused. No seat can do it without a password going into a seat&rsquo;s browser, so HOST ruled the seats out. The only clean way is a second Piper account of yours, used in a private window of your own browser with your own GitHub. That needs one invite code, for you, not for anyone outside. PPM recommends yes: the check then runs before invitations open rather than on the day, and the account is deleted after. If you&rsquo;d rather not, it runs first thing on lift day. If yes, I&rsquo;ll bring the steps.</p><p class="ct"><b>One yes or no, no hurry:</b> Arch asked Lead to add a check to the connector deploy (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2504">issue 2504</a>), so it refuses to run while beta is missing a database change (last night&rsquo;s near-miss, made automatic). It only adds a way to refuse. Your 11-17 word lets edits like that go ahead on Arch&rsquo;s read, but only for the promotion check, so this one needs your yes. Lead built it this morning (all tests pass), and Arch, HOST and PZ have each read it with no objection. It isn&rsquo;t pushed and waits only on your answer. One known effect: if beta is down, a connector deploy waits until beta answers, which is the safe side. If you&rsquo;d like, you can also widen that 11-17 word to cover any deploy step that only adds a refusal. My read: yes to the check; the wider word is your call.</p><p class="ct"><b>Not urgent, yours when free:</b> (1) <b>Three Fly reads only you can make:</b> which account <code>fly</code> on Amber is signed in as; the MCP builder state (2472); the app&rsquo;s log retention. Alongside them, one more read-only line for retiring the old GitHub OAuth App (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2503">issue 2503</a>, after Friday&rsquo;s callback steps, not as part of them): <code>fly ssh console -a piper-morgan -C &quot;python /app/scripts/github_app_cutover.py&quot;</code>. It changes nothing and prints counts; tell me the <code>seen</code> number (0 is the hoped-for answer). (2) <b>One paste, about a minute:</b> the rule so no seat can run <code>fly</code>. In Terminal on Amber: <code>cd ~/Development/piper-morgan-worktrees/cio</code>, then <code>git pull -q --ff-only origin main</code>, then <code>python3 scripts/seat_settings_grant.py fleet-deny</code>. Expect &ldquo;added 16 deny rule(s); 8 were already there. removed 1 retired allow rule(s). No other allow, env or rule was changed.&rdquo; Tell me it ran. (3) <b>Branch housekeeping, one yes or no (after your writing):</b> CIO&rsquo;s plan, from the prior art: the ready-made GitHub tools decide &ldquo;merged&rdquo; in a way that misses our work, because we rebase it onto main. So a weekly GitHub job of our own deletes any branch whose work is all on main and is at least 14 days old. It uses the repository&rsquo;s own access, records each branch&rsquo;s last commit so it can be put back, skips branches listed in a keep file, and only lists (never deletes) branches with work not on main. Nobody gets new permissions, and you paste nothing on a schedule. Plus a one-time cleanup now: 237 of 251 old branches go. 218 have all their work on main (I spot-checked). Lead, Arch and CIO read the other 19 and found them landed another way, superseded or ownerless. Both lists are in your checkout. 16 stay: main, Lead&rsquo;s 6 held branches, and 9 that are yours to decide by name later (old snapshots, your two July branches, one outside contributor&rsquo;s). <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/2026/12/03/branch-sweep/remote-branches-2026-12-03.md">CIO&rsquo;s list</a>. If yes, in Terminal: <code>cd ~/Development/piper-morgan-product</code>, then <code>cat dev/2026/12/03/branch-sweep/branch-sweep-delete-A.txt dev/2026/12/03/branch-sweep/branch-sweep-delete-DE.txt | xargs -n 20 git push origin --delete</code>, then <code>git ls-remote --heads origin | wc -l</code>, which should print 16. My read: yes to both.</p></div>
+<h2>Your queue</h2>
+<div class="strip">
+ <div><div class="n">6</div><div class="lbl">waiting on you</div></div>
+ <div><div class="n">~45</div><div class="lbl">minutes in all</div></div>
+ <div class="next"><div class="lbl">Next</div><b>Remove the old alpha callbacks</b>. It&rsquo;s the last unticked step before invitations.</div>
+</div>
 
+<div class="q">
 
+<section class="task now">
+<h3><span class="num">1</span> Remove the old alpha callbacks <span class="chip go">next &middot; 10 min</span></h3>
+<p class="why">Issue 2282. Nothing uses them (confirmed 11-28). On each page, check the <span class="keep">stays</span> lines first. Leave any line you don&rsquo;t recognise and tell me its text.</p>
+<ol class="steps">
+<li><b>GitHub App &ldquo;Piper Morgan&rdquo;</b> (org pipermorgan). Open:<span class="url">https://github.com/organizations/pipermorgan/settings/apps/piper-morgan</span>Under <b>Callback URL</b>:
+ <span class="keep">stays</span> <span class="url">https://beta.pipermorgan.ai/api/v1/settings/integrations/github/callback</span>
+ <span class="del">delete</span> <span class="url">https://alpha.pipermorgan.ai/api/v1/settings/integrations/github/callback</span>
+ Leave any wildcard box unticked. Save, reload, and check that one beta line remains.</li>
+<li><b>Google Cloud, the Calendar client.</b> Open the clients list, then the Web client whose Client ID matches beta&rsquo;s Calendar card:<span class="url">https://console.cloud.google.com/auth/clients</span>Under <b>Authorized redirect URIs</b>:
+ <span class="keep">stays</span> <span class="url">https://beta.pipermorgan.ai/api/v1/settings/integrations/calendar/callback</span>
+ <span class="keep">stays</span> <span class="url">https://beta.pipermorgan.ai/api/v1/setup/calendar/oauth/callback</span>
+ <span class="del">delete</span> any line starting <code>https://alpha.pipermorgan.ai/</code>. Save, reload, and check that two beta lines remain.</li>
+<li><b>Tell me it&rsquo;s done</b>, with a screenshot of each list (leave the secret out).</li>
+</ol>
+<p class="done-when"><b>Done when</b> GitHub shows one beta callback and Google shows two. HOST records it, and Web checks the three connects.</p>
+<p class="stop"><b>Stop</b> if a &ldquo;stays&rdquo; line is missing. Change nothing and tell me.</p>
+<p class="why">Both pages end on a sign-in for me, so I haven&rsquo;t seen past it.</p>
+</section>
 
+<section class="task">
+<h3><span class="num">2</span> Screenshot GitHub&rsquo;s consent page <span class="chip">after 1 &middot; 5 min</span></h3>
+<p class="why">The last unticked line on 2282. GitHub shows this page only when you&rsquo;re not connected, so you disconnect and reconnect.</p>
+<ol class="steps">
+<li>Open your settings on beta and find the GitHub card:<span class="url">https://beta.pipermorgan.ai/settings/integrations</span></li>
+<li>Press <b>Disconnect</b>, then <b>Connect</b>.</li>
+<li>On GitHub&rsquo;s page, screenshot it so that &ldquo;Piper Morgan&rdquo; and &ldquo;Authorizing will redirect to https://beta.pipermorgan.ai&rdquo; both show. <b>Crop out the address bar</b>, which carries a one-time code.</li>
+<li>Press <b>Authorize</b>. Back on beta, press <b>Test</b> on the card.</li>
+</ol>
+<p class="done-when"><b>Done when</b> Test passes and I have the screenshot. If Connect fails, press it again. PZ re-checks your connector afterwards.</p>
+</section>
 
-<h2>Your word, one each</h2>
+<section class="task">
+<h3><span class="num">3</span> Try 2457&rsquo;s refusal with your own second account <span class="chip">after 2 &middot; 10 min</span></h3>
+<p class="why">This is the last check on the one-login fix: a second Piper account tries a GitHub login that you already hold, and beta should refuse it. It all happens in your own browser. No seat types anything.</p>
+<ol class="steps">
+<li><b>Mint one code</b>, in your normal window:<span class="url">https://beta.pipermorgan.ai/settings/invites</span>Leave &ldquo;How many&rdquo; at 1, press <b>Mint</b>, then <b>Copy all</b>. The code shows once, so don&rsquo;t paste it into chat or mail. If there&rsquo;s no Invites page, stop and tell me.</li>
+<li><b>Sign up</b> in a private window (Command-Shift-N), at the account step:<span class="url">https://beta.pipermorgan.ai/setup</span>Use a new username and a password you use nowhere else, and paste the code.</li>
+<li><b>Tell me you&rsquo;re starting</b>, so Web reads beta&rsquo;s count first.</li>
+<li>In the private window, open settings and press <b>Connect</b> on the GitHub card:<span class="url">https://beta.pipermorgan.ai/settings</span>If GitHub asks you to sign in, do it on GitHub&rsquo;s own page. If beta says the connection &ldquo;was started from a different Piper account&rdquo;, sign in as the new account and press Connect again. That isn&rsquo;t a stop.</li>
+<li>Screenshot the result, with the address bar cropped.</li>
+<li>In your normal window, press <b>Test</b> on your own GitHub card and screenshot that too.</li>
+</ol>
+<p class="done-when"><b>Done when</b> you&rsquo;ve sent me two screenshots and one line. Expected: a toast starting &ldquo;GitHub not connected&rdquo;, the new card not connected, and your own Test green.</p>
+<p class="stop"><b>Stop</b>, with no second try and no Disconnect on either account, if the new card reads connected, your own card changes or goes red, or GitHub shows a consent page you didn&rsquo;t expect.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">4</span> Read the Ship 072 week review <span class="chip">before Tue 12-08 &middot; 15 min</span></h3>
+<p class="why"><a href="https://claude.ai/artifact/34A7yKLPyJZZs3GrE1M9g2">The week of Nov 27 to Dec 3.</a> Goals: 2 met, 1 met early, 1 partly, and the document discussion not held (it&rsquo;s happening today).</p>
+<p class="done-when"><b>Done when</b> you&rsquo;ve answered four things: next week&rsquo;s goals, the theme, the writer, and the outline. You&rsquo;ve said the Ship template stays as it is.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">5</span> Delete the old branches <span class="chip">2 min</span></h3>
+<p class="why">You said yes today. 237 of 251 old branches go, and every tip is logged so any of them can be restored. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/2026/12/03/branch-sweep/remote-branches-2026-12-03.md">CIO&rsquo;s list.</a> In Terminal:</p>
+<pre>cd ~/Development/piper-morgan-product
+cat dev/2026/12/03/branch-sweep/branch-sweep-delete-A.txt dev/2026/12/03/branch-sweep/branch-sweep-delete-DE.txt | xargs -n 20 git push origin --delete
+git ls-remote --heads origin | wc -l</pre>
+<p class="done-when"><b>Done when</b> the last line prints <b>16</b>. Tell me the number.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">6</span> Self-host test run: type a key into the clean machine <span class="chip">any time today &middot; 5 min</span></h3>
+<p class="why">Sprint 3 item 4b. Docs has the guide&rsquo;s first four steps done on a fresh Linux machine on Amber, named <code>piper-clean</code>. Step 5 needs a person to type a key.</p>
+<ol class="steps">
+<li><b>Make a new key</b> in the console. First switch the workspace picker to <code>piper-morgan-test</code>; its $40 monthly limit is the only cap (a key has no limit of its own). Name the key <code>clean-run-2026-12-04</code> and copy it:<span class="url">https://platform.claude.com/keys/api-keys</span></li>
+<li>In a Terminal window on Amber, open the machine:<pre>limactl shell piper-clean</pre>The prompt changes to something like <code>xian@lima-piper-clean:~$</code>.</li>
+<li>Paste this line and press Return. A note about creating <code>.env</code> is expected.<pre>cd ~/piper-morgan-product &amp;&amp; source venv/bin/activate &amp;&amp; python scripts/local_key_setup.py</pre></li>
+<li>At <code>Which provider (anthropic, openai, gemini, perplexity):</code> type <code>anthropic</code> and press Return.</li>
+<li>At <code>anthropic API key (input hidden):</code> paste the key and press Return. Nothing shows as you paste; that&rsquo;s normal. Then copy any ordinary word, so the key is no longer on your clipboard.</li>
+<li>Type <code>exit</code> and press Return, then tell me &ldquo;done&rdquo;.</li>
+</ol>
+<p class="done-when"><b>Done when</b> it prints <code>anthropic: key stored, read back and matched</code>. Docs then runs the rest of the guide and deletes the machine. After that you revoke <code>clean-run-2026-12-04</code> on the same console page; I&rsquo;ll say when.</p>
+<p class="stop"><b>Stop</b> if it prints <code>STOPPED:</code>. Copy that line to me (it never shows the key) and change nothing.</p>
+</section>
+
+</div>
+
+<h2>Later, when you&rsquo;re free</h2>
+<div class="later">
+<details><summary>Is any beta account on OpenAI? (one page load)</summary><p>Signed in as admin, open the page below and tell me the openai number. Anything above 0 means at least one account has an OpenAI key.<span class="url">https://beta.pipermorgan.ai/api/v1/admin/active-keys</span></p></details>
+<details><summary>No seat can run <code>fly</code> (one paste, 1 min)</summary><pre>cd ~/Development/piper-morgan-worktrees/cio
+git pull -q --ff-only origin main
+python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 16 deny rule(s); 8 were already there. removed 1 retired allow rule(s).&rdquo; Tell me it ran.</p></details>
+<details><summary>Three Fly reads only you can make</summary><p>Which account <code>fly</code> on Amber is signed in as; the MCP builder state (issue 2472); the app&rsquo;s log retention. Put <code>FLY_NO_UPDATE_CHECK=1</code> in front of each command, so <code>fly</code> doesn&rsquo;t try to upgrade itself.</p></details>
+</div>
+
+<h2>Since this morning</h2>
+<ul class="feed">
+<li><b>Beta updated at 07:23</b> with your database change for 2457 and the OpenAI todo fix (2506). It&rsquo;s healthy, with 0 shared logins.</li>
+<li><b>Connector deploy ran:</b> 3 of PZ&rsquo;s 4 checks pass. The fourth needs a seat connector, which is a small ask for later.</li>
+<li><b>Your yeses relayed:</b> the deploy check (2504), your own second account, and the branch cleanup.</li>
+<li><b>2503 dry run:</b> <code>seen</code> 0. No old-style grants are left, so retiring the old code can go ahead.</li>
+<li><b>OpenAI spend:</b> the key is capped at $25 a month, and the seats are now held to $4 a day.</li>
+<li><b>Buttondown:</b> nothing to do. On your plan, neither the confirmation nor the welcome email can be edited, and CXO says Buttondown&rsquo;s defaults are fine as they are.</li>
+</ul>
+
+<h2>Coming today</h2>
+<ul class="feed">
+<li><b>Document-model discussion, ready now:</b> six decisions, each with a recommendation that Arch, CXO, PPM and Lead all agree on. We&rsquo;ll go through them in chat when you reach &ldquo;discuss open topics&rdquo;.</li>
+
+<li><b>To read when you like:</b> <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-4-draft-2026-12-04.md">the sprint 4 draft</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/value-proposition-read-2026-12-04.md">PPM&rsquo;s value-proposition page</a>.</li>
+</ul>
+
+<h2>Sprint 3 progress</h2>
+<div class="card"><p class="ct"><b>Sprint 3 (11-27 to 12-10), day 8 of 14: progress toward its goals</b></p><div class="pg"><div class="l"><span>Invitations: invite-hold issues closed</span><span>2 of 3 (2261, 2342; 2282 waits on today&rsquo;s callback steps; 2457 served 07:23)</span></div><div class="t" role="img" aria-label="Invitations: invite-hold issues closed: 67 percent"><div class="f w" style="width:67%"></div></div></div><div class="pg"><div class="l"><span>Paths A and B served on a fresh account</span><span>2 of 2 (11-27)</span></div><div class="t" role="img" aria-label="Paths A and B served on a fresh account: 100 percent"><div class="f " style="width:100%"></div></div></div><div class="pg"><div class="l"><span>Document model discussion: prep ready</span><span>prep done 11-27; not held; I&rsquo;ll put two times to you</span></div><div class="t" role="img" aria-label="Document model discussion: prep ready: 50 percent"><div class="f w" style="width:50%"></div></div></div><div class="pg"><div class="l"><span>Lead build: Documents tell the truth (2443, 2444)</span><span>done: both closed</span></div><div class="t" role="img" aria-label="Lead build: Documents tell the truth (2443, 2444): 100 percent"><div class="f " style="width:100%"></div></div></div><div class="pg"><div class="l"><span>Prep: account deletion (2158)</span><span>Arch ruled, HOST note written; CXO flow next</span></div><div class="t" role="img" aria-label="Prep: account deletion (2158): 60 percent"><div class="f w" style="width:60%"></div></div></div><p class="ct" style="font-size:.82rem;color:var(--mute)">Bars are rough fractions of each goal, from the ten weekly reviews and GitHub, Friday morning; editorial is standing and not shown.</p></div><h2>Your word, one each</h2>
 
 <div class="card act">
 <p class="ct"><b>One optional question.</b></p>
 <ul>
-<li><b>Piper Zero (PZ): the name change is done; one optional question.</b> PA&rsquo;s internal ID is still <code>pa</code>, which keeps mail safe. Changing it to <code>pz</code> risks lost messages and changes nothing a reader sees. PZ and HOST both recommend leaving it. Say only if you want it changed.</li>
+<li><b>Piper Zero (PZ): the name change is done; one optional question.</b> PA&rsquo;s internal ID is still <code>pa</code>, which keeps mail safe. Changing it to <code>pz</code> risks lost messages and changes nothing a reader sees. PZ and HOST both recommend leaving it. Say only if you want it changed.<br><i>Your answer (12-04): leave <code>pa</code>, on the condition that someone new can tell what it means. Open asks: (1) confirm the PA&rarr;PZ reason is written down beside the ID; (2) a fleet-wide record of agent renames (old name, new name, internal ID, date, why) that feeds Janus and the agent registry.</i></li>
 </ul>
 </div>
 
@@ -60,20 +193,10 @@
 
 <div class="card act">
 <ol>
-<li><b>Ready now, about a minute: the Claude-connector deploy.</b> PZ checked main at 07:25: beta now has the database change the connector needs, and nothing since touches the database. It brings the connector&rsquo;s fixes from the last week, including the GitHub line it shows. In Terminal:<br><code>gh workflow run fly-deploy.yml --repo mediajunkie/piper-morgan-product --ref main -f deploy_mcp=true</code><br>Tell me it ran. PZ watches it, reads the connector&rsquo;s health, and does the two checks after.</li>
-<li><b>GitHub, about a minute (Arch cleared it, no check first):</b> on the Piper Morgan Staging app&rsquo;s settings page (the one you opened this morning), (1) press <b>Delete</b> beside the <code>https://beta.pipermorgan.ai/api/v1&hellip;</code> Redirect URI; (2) untick <b>Enable Device Flow</b>; (3) press <b>Update application</b>; (4) send me a screenshot showing one Redirect URI (staging, wildcard unticked) and Device Flow unticked. Keep the app, the staging entry and the secret.</li>
 
-<li><b>Waiting list, one free newsletter: paste the new confirmation (CXO OK&rsquo;d, 17:36).</b> In Buttondown, go to Settings &gt; Subscribing &gt; Confirmation. Keep Buttondown&rsquo;s own confirm link or button where the template puts it.<br>Subject: <code>Confirm your email for Piper Morgan</code><br>Body:<pre>Thanks for signing up. Please confirm this is your address.
+<li><b>Clean up the &ldquo;Piper Morgan Staging&rdquo; GitHub app, 2 min.</b> Arch cleared it, and there&rsquo;s nothing to check first.<ol class="steps"><li>Open the org&rsquo;s OAuth Apps list, then click <b>Piper Morgan Staging</b>:<span class="url">https://github.com/organizations/pipermorgan/settings/applications</span>(Signed out, GitHub answers 404, which is normal for org settings, so I haven&rsquo;t seen the page itself.)</li><li>Under <b>Authorization callback URL</b> or Redirect URIs, press <b>Delete</b> beside the line starting <code>https://beta.pipermorgan.ai/api/v1</code>. The staging line stays.</li><li>Untick <b>Enable Device Flow</b>.</li><li>Press <b>Update application</b>.</li></ol><p class="done-when"><b>Done when</b> the app shows one redirect line (staging, wildcard unticked) and Device Flow unticked. Send me a screenshot. Keep the app and its secret.</p></li>
 
-[confirm link]
 
-Once you confirm, you'll get occasional news and updates from Piper Morgan as we build it.
-
-If you signed up on our beta page, you're also on the waiting list for the private beta. We send invitations in waves and write to people personally. We can't say when yours will come.
-
-To stop getting our emails, use the unsubscribe link in any of them.
-
-If you didn't sign up, ignore this email and you won't hear from us.</pre>Then sign up once yourself, and leave a second address unconfirmed, so HOST can check that it gets nothing more. Also add the one person you named, with the beta tag. If you want to, send the two recent sign-ups a personal note; I can draft it.</li>
 <li><b>Later, in parallel with the next sprint: submit the Slack app for review (#1514).</b> Slack controls how long the review takes, so it&rsquo;s the long pole for Slack in 1.0 (#2247). Lead can start on an internal app meanwhile.</li>
 </ol>
 </div>

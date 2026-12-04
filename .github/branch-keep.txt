@@ -1,0 +1,8 @@
+# Branches the weekly sweep (scripts/branch-sweep.sh) never deletes, one per line, each with a reason.
+# Needed only for a branch whose work is all on main: a branch with work not on main is never deleted.
+# Text after # is a comment.
+
+demo-stable-0.1.1                 # snapshot name, all on main; xian decides (sweep list 12-03, group B)
+demo-stable-pm-008                # snapshot name, all on main; xian decides (group B)
+main-backup-before-pm011-merge    # snapshot name, all on main; xian decides (group B)
+preserve-docs-20250622            # snapshot name, all on main; xian decides (group B)
