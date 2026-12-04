@@ -24,7 +24,7 @@ from services.intent_service.dropped_confirm import (
     not_marked_done_line,
     not_marked_those_done_line,
     note_from_ask,
-    without_closing_question_naming,
+    without_closing_question,
 )
 from services.intent_service.floor_write_ask import complete_confirm_question
 from services.intent_service.reminder_copy import delete_confirm_question
@@ -91,36 +91,61 @@ def test_a_title_with_quotes_and_a_question_mark_round_trips():
     assert note_from_ask(delete_confirm_question(title)).titles == (title,)
 
 
-# --- the closing question (Arch's three pins) ----------------------------------------
+# --- the closing question (Arch's ruling 01M91FJH1C, after the second served read) ----
+
+SERVED_LIST_2 = (
+    "Here's what you've got pending:\n\n1. send the invites\n2. book the venue\n"
+    "3. order flyers\n4. call the printer\n5. call the florist\n\n"
+)
+#: Beta 9d06e0f654, Web 01M91FD8WC: the question names no title.
+SERVED_REPLY_2 = SERVED_LIST_2 + "Still want to delete that last one?"
 
 
-def test_the_served_question_goes_and_the_list_stays():
-    out = without_closing_question_naming(SERVED_REPLY, [TITLE])
+def test_the_first_served_question_goes_and_the_list_stays():
+    out = without_closing_question(SERVED_REPLY)
     assert out == SERVED_LIST.rstrip()
     assert "Still want to delete" not in out and "5. call the florist" in out
 
 
-def test_a_closing_question_that_names_a_different_item_stays():
-    reply = SERVED_LIST + 'Still want to delete "book the venue"?'
-    # The dropped item is the florist todo; the question is about another one.
-    assert without_closing_question_naming(reply, ["water the plants"]) == reply
+def test_the_second_served_question_names_no_title_and_goes_too():
+    """The form that reached beta removed a closing question only when it contained the
+    title, and the model then asked about "that last one"."""
+    assert without_closing_question(SERVED_REPLY_2) == SERVED_LIST_2.rstrip()
+    note = note_from_ask(delete_confirm_question(TITLE))
+    assert finish_reply(SERVED_REPLY_2, note) == (
+        SERVED_LIST_2.rstrip() + '\n\nI haven\'t deleted "call the florist".'
+    )
+
+
+def test_any_closing_question_on_that_turn_goes_whatever_it_asks():
+    """Nothing reads what the question says. An unrelated closing offer on the one turn
+    that dropped a confirm goes too; Arch accepted that cost."""
+    for question in (
+        'Still want to delete "book the venue"?',
+        "Want to tackle the first one?",
+        "**Anything else?**",
+    ):
+        assert without_closing_question(SERVED_LIST + question) == SERVED_LIST.rstrip()
+
+
+def test_a_reply_with_no_closing_question_is_unchanged():
+    reply = SERVED_LIST.rstrip()
+    assert without_closing_question(reply) == reply
+    assert without_closing_question("All done. Nothing else is open.") == (
+        "All done. Nothing else is open."
+    )
 
 
 def test_a_question_that_is_not_the_closing_sentence_stays():
     reply = 'Did you mean "call the florist"? Here is the list:\n\n1. call the florist'
-    assert without_closing_question_naming(reply, [TITLE]) == reply
-
-
-def test_the_title_matches_whatever_its_case_and_trailing_emphasis():
-    reply = SERVED_LIST + '**Still want me to delete "Call The Florist"?**'
-    assert without_closing_question_naming(reply, [TITLE]) == SERVED_LIST.rstrip()
+    assert without_closing_question(reply) == reply
 
 
 def test_a_reply_that_is_only_the_question_is_replaced_by_the_line():
     """CXO (01M919A6WA): a question followed by "I haven't deleted ..." is two sentences
     that disagree on the page. The line stands alone."""
     reply = 'Still want to delete "call the florist"?'
-    assert without_closing_question_naming(reply, [TITLE]) == ""
+    assert without_closing_question(reply) == ""
     assert finish_reply(reply, note_from_ask(delete_confirm_question(TITLE))) == (
         'I haven\'t deleted "call the florist".'
     )
@@ -195,7 +220,7 @@ def test_a_batch_kind_holding_one_item_says_its_title():
     assert dropped_confirm_note(offer) == 'I haven\'t deleted "call the florist".'
 
 
-def test_a_batch_note_removes_a_closing_question_naming_any_of_its_items():
+def test_a_batch_note_removes_the_closing_question_too():
     from services.intent_service.todo_handlers import BATCH_DELETE_TEXTS_KEY
 
     note = dropped_confirm_note(
