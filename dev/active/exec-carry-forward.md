@@ -9,7 +9,7 @@
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
 ## Fri 12-04 START
-1. Bump the rollup to Friday, day 8 of 14: regex `v1287, rebuilt [0-9:]+ PST Thu 12-03`, to v1288 Fri 12-04. Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
+1. Bump the rollup to Friday, day 8 of 14: regex `v1288, rebuilt [0-9:]+ PST Fri 12-04` (DONE at the 05:09 mail wake, with the 072 review card). Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
 2. Check the 12-03 closes. At 22:01, docs and cio were still open; the other 8 were closed.
 3. xian's yes-or-no items on the rollup (v1287):
    - DONE 22:19: xian YES (Janus memo 22:02) to the 2457 migration `x2457extid` promotion; relayed 01M8ZV9QR1, decisions.log. Lead promotes in the window. Beta 016b433cf6 already has w2474owner. After the promotion, Arch's check is beta /health `id_shared_now` reading a number. Relay his word to Lead (cc Arch, PPM, HOST).
