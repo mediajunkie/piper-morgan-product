@@ -19,7 +19,7 @@ from __future__ import annotations
 from typing import Optional, Union
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from services.connectors.binding_write_guard import validate_mcp_server_ref
@@ -176,6 +176,24 @@ class ConnectorBindingRepository:
             )
         )
         return [row[0] for row in result.all() if row[0] != excluded]
+
+    async def shared_external_account_count(self, connector: str) -> int:
+        """Issue 2457 (Arch 2026-12-03, mail 01M8ZJF0HA): how many outside accounts are
+        held by TWO OR MORE owners whose ``connector`` binding is BOUND or STALE, right
+        now. A number only: no id, owner or login leaves this method. A binding with
+        no stored id, or one that is UNBOUND, never counts."""
+        result = await self.session.execute(
+            select(ConnectorBinding.external_account_id)
+            .where(
+                ConnectorBinding.connector == connector,
+                ConnectorBinding.external_account_id.is_not(None),
+                ConnectorBinding.external_account_id != "",
+                ConnectorBinding.status.in_(("bound", "stale")),
+            )
+            .group_by(ConnectorBinding.external_account_id)
+            .having(func.count(func.distinct(ConnectorBinding.owner_id)) >= 2)
+        )
+        return len(result.all())
 
     async def fill_external_account_id(
         self, owner_id: Union[str, UUID, None], connector: str, external_account_id: str

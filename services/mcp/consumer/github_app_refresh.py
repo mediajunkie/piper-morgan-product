@@ -260,10 +260,11 @@ async def _bound_github_owners() -> list:
 # aggregate only. Counts, two booleans and one time to the minute. No owner, no login, no
 # token, no per-grant row, no reason text, no duration.
 #
-# Issue 2457 added three counts for the pass's fill of GitHub's numeric user id onto
-# bindings that have none: ``id_filled``, ``id_fill_failed`` and ``id_shared`` (a fill
-# that found another account already holding the same id; counted, nothing changed).
-# Counts only, as above: no id, login or owner appears here or in any log line.
+# Issue 2457 added two counts for the pass's fill of GitHub's numeric user id onto
+# bindings that have none (``id_filled``, ``id_fill_failed``), and one number that is
+# NOT a running count: ``id_shared_now`` (below), how many GitHub ids are held by two
+# or more accounts at the moment of that pass. Numbers only, as above: no id, login or
+# owner appears here or in any log line.
 PASS_COUNT_KEYS = (
     "seen",
     "refreshed",
@@ -272,7 +273,6 @@ PASS_COUNT_KEYS = (
     "could_not_complete",
     "id_filled",
     "id_fill_failed",
-    "id_shared",
 )
 
 
@@ -292,13 +292,24 @@ class _PassRecord:
     totals: Dict[str, int] = field(default_factory=_zero_counts)
     passes: int = 0
     list_failed: int = 0
+    # Issue 2457 (Arch 2026-12-03, mail 01M8ZJF0HA; HOST 01M8ZJFNRP): how many GitHub
+    # ids two or more accounts hold, read from the table at the last pass. True AT
+    # THAT PASS, not a running total, so it is not in ``totals`` and a restart does not
+    # lose it. None = unknown: no pass yet, a pass that did not measure, or a query
+    # that failed. Unknown is never reported as 0.
+    id_shared_now: Optional[int] = None
 
 
 _pass_record = _PassRecord()
 
 
 def _record_pass(
-    counts: Dict[str, int], *, in_app_mode: bool, can_refresh: bool, listed: bool
+    counts: Dict[str, int],
+    *,
+    in_app_mode: bool,
+    can_refresh: bool,
+    listed: bool,
+    id_shared_now: Optional[int] = None,
 ) -> None:
     """Store one finished pass. ``listed`` False means the list of bound grants could not
     be read, so the zero counts are "not measured", not "nothing to do"."""
@@ -313,6 +324,8 @@ def _record_pass(
     record.passes += 1
     if not listed:
         record.list_failed += 1
+    # This pass's reading, or unknown. Never carried over from an earlier pass.
+    record.id_shared_now = id_shared_now
 
 
 def refresh_health() -> Dict[str, object]:
@@ -328,6 +341,7 @@ def refresh_health() -> Dict[str, object]:
         "totals": dict(record.totals),
         "passes": record.passes,
         "list_failed": record.list_failed,
+        "id_shared_now": record.id_shared_now,
     }
 
 
@@ -380,9 +394,29 @@ async def background_refresh_pass(
             await _mark_refresh_rejected(owner_id)
         else:
             counts["could_not_complete"] += 1
-    evidence("github_app_background_refresh_pass", **counts)
-    _record_pass(counts, in_app_mode=True, can_refresh=True, listed=True)
+    id_shared_now = await _github_ids_shared_now()
+    evidence("github_app_background_refresh_pass", id_shared_now=id_shared_now, **counts)
+    _record_pass(
+        counts, in_app_mode=True, can_refresh=True, listed=True, id_shared_now=id_shared_now
+    )
     return counts
+
+
+async def _github_ids_shared_now() -> Optional[int]:
+    """Issue 2457 (Arch 2026-12-03, mail 01M8ZJF0HA): one query per pass, after the
+    loop. How many GitHub ids are held by two or more accounts whose binding is BOUND or
+    STALE, as the table stands now. The double binding 2457 prevents from now on can
+    already exist; this is the number HOST brings to xian, read without a live database
+    step. A number only. Its own ``try``: a failure is None (unknown), never 0, so a
+    failed query never reads as "no double bindings". Never raises."""
+    try:
+        from services.connectors.binding_repository import ConnectorBindingRepository
+
+        async with AsyncSessionFactory.session_scope() as session:
+            return await ConnectorBindingRepository(session).shared_external_account_count(_GITHUB)
+    except Exception as e:  # silent-ok: reported as unknown (None), logged by class; the pass's refresh counts stand
+        logger.warning("github_app_background_shared_count_failed", error=type(e).__name__)
+        return None
 
 
 async def _fill_github_user_id(
@@ -395,9 +429,9 @@ async def _fill_github_user_id(
     this GitHub login.
 
     IT ONLY FILLS. If another account already holds the same id (the double binding
-    2457 prevents from now on), that is counted (``id_shared``) and nothing else is
-    done: no refusal, no revoke, no disconnect. What to do about an existing double
-    binding is a person's decision.
+    2457 prevents from now on), the fill does nothing about it: no refusal, no revoke,
+    no disconnect. That such pairs exist is reported once per pass as a number
+    (``_github_ids_shared_now``); what to do about one is a person's decision.
 
     A fill that cannot complete writes nothing and is counted (``id_fill_failed``); the
     next pass tries again. It runs in its own ``try``, so it never fails or marks this
@@ -419,16 +453,12 @@ async def _fill_github_user_id(
             counts["id_fill_failed"] += 1
             return
         async with AsyncSessionFactory.session_scope() as session:
-            repo = ConnectorBindingRepository(session)
-            shared = await repo.other_owners_holding(
-                _GITHUB, github_user_id, excluding_owner=owner_id
+            wrote = await ConnectorBindingRepository(session).fill_external_account_id(
+                owner_id, _GITHUB, github_user_id
             )
-            wrote = await repo.fill_external_account_id(owner_id, _GITHUB, github_user_id)
             await session.commit()
         if wrote:
             counts["id_filled"] += 1
-            if shared:
-                counts["id_shared"] += 1
     except Exception as e:  # silent-ok: the fill is best-effort; counted, logged by class, and the refresh it follows is untouched
         logger.warning("github_app_background_id_fill_failed", error=type(e).__name__)
         counts["id_fill_failed"] += 1

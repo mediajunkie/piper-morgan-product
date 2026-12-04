@@ -985,7 +985,6 @@ class TestBackgroundRefreshPass:
             # Issue 2457's fill counts: this binding already has its GitHub id.
             "id_filled": 0,
             "id_fill_failed": 0,
-            "id_shared": 0,
         }
         assert refresher.calls == ["refresh-old"] and classify(_FakeStore.values[_OWNER]) == new
 
@@ -1047,7 +1046,7 @@ def no_pass_yet(monkeypatch):
     monkeypatch.setattr(refresh_mod, "_pass_record", refresh_mod._PassRecord())
 
 
-# Issue 2457 added the three id-fill counts to the pass's record (counts only).
+# Issue 2457 added the two id-fill counts to the pass's record (counts only).
 _ZERO = {
     "seen": 0,
     "refreshed": 0,
@@ -1056,7 +1055,6 @@ _ZERO = {
     "could_not_complete": 0,
     "id_filled": 0,
     "id_fill_failed": 0,
-    "id_shared": 0,
 }
 
 
@@ -1074,6 +1072,8 @@ class TestThePassRecordsItselfForHealth2449:
             "totals": _ZERO,
             "passes": 0,
             "list_failed": 0,
+            # Issue 2457: unknown before any pass, never 0.
+            "id_shared_now": None,
         }
 
     async def test_a_pass_in_app_mode_updates_the_record(
@@ -1158,7 +1158,11 @@ class TestThePassRecordsItselfForHealth2449:
             "totals",
             "passes",
             "list_failed",
+            # Issue 2457 (HOST 2026-12-03, mail 01M8ZJFNRP: it may be on /health signed
+            # out): one number, or None for unknown. Still aggregate only.
+            "id_shared_now",
         }
+        assert seen["id_shared_now"] is None or type(seen["id_shared_now"]) is int
         assert set(seen["last_pass"]) == set(seen["totals"]) == set(_ZERO)
         blob = json.dumps(seen)
         assert _OWNER not in blob and "refresh-old" not in blob and "ghu_" not in blob

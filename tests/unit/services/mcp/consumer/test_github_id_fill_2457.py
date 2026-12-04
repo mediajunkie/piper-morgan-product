@@ -84,7 +84,7 @@ class TestTheFill:
         counts = await refresh_mod.background_refresh_pass()
         assert (await _row(world)).external_account_id == GH_ID
         assert counts["already_fresh"] == 1 and counts["id_filled"] == 1
-        assert counts["id_fill_failed"] == 0 and counts["id_shared"] == 0
+        assert counts["id_fill_failed"] == 0
         assert filler.calls == []  # not due: no refresh was made
         assert filler.id_reads == [_grant("live").access_token]
         # /health shows the fill's counts with the rest of the pass.
@@ -171,7 +171,11 @@ class TestTheFillOnlyFills:
         filler = _use(monkeypatch, _Filler())
         counts = await refresh_mod.background_refresh_pass()
 
-        assert counts["id_filled"] == 1 and counts["id_shared"] == 1
+        assert counts["id_filled"] == 1
+        # Arch (mail 01M8ZJF0HA): the pair is reported as a number read from the table
+        # at this pass, not as a running count of what the fill happened to find.
+        assert "id_shared" not in counts
+        assert refresh_mod.refresh_health()["id_shared_now"] == 1
         mine, theirs = await _row(world), await _other(world)
         assert mine.external_account_id == GH_ID
         assert mine.status == ConnectorStatusState.BOUND.value and mine.status_reason is None
@@ -207,9 +211,105 @@ class TestTheFillOnlyFills:
         # Its own try: nothing it raises reaches the pass.
         assert body.lstrip().startswith("try:")
 
-    def test_the_three_counts_are_in_the_pass_record(self):
-        for key in ("id_filled", "id_fill_failed", "id_shared"):
+    def test_the_two_fill_counts_are_in_the_pass_record_and_no_running_shared_count(self):
+        for key in ("id_filled", "id_fill_failed"):
             assert key in refresh_mod.PASS_COUNT_KEYS
+        # One number, not two (Arch, HOST): the running counter is gone, and the
+        # per-pass number is not summed into ``totals``.
+        assert "id_shared" not in refresh_mod.PASS_COUNT_KEYS
+        assert "id_shared_now" not in refresh_mod.PASS_COUNT_KEYS
+
+
+@pytest.mark.asyncio
+class TestSharedNow:
+    """Arch's pins (mail 01M8ZJF0HA) and HOST's conditions (01M8ZJFNRP): one number per
+    pass, read from the table; unknown on failure, never 0; a number only."""
+
+    async def test_two_owners_sharing_an_id_is_one(self, world, app_on, monkeypatch, no_pass_yet):
+        await _seed(world, stored=_grant("live", access_in=3 * 3600).encode(), github_user_id=GH_ID)
+        await _seed_other(world)
+        _use(monkeypatch, _Filler())
+        await refresh_mod.background_refresh_pass()
+        health = refresh_mod.refresh_health()
+        assert health["id_shared_now"] == 1
+        assert (
+            "id_shared_now" not in health["totals"] and "id_shared_now" not in health["last_pass"]
+        )
+
+    async def test_a_stale_holder_still_counts(self, world, app_on, monkeypatch, no_pass_yet):
+        await _seed(world, stored=_grant("live", access_in=3 * 3600).encode(), github_user_id=GH_ID)
+        await _seed_other(world, status=ConnectorStatusState.STALE.value)
+        _use(monkeypatch, _Filler())
+        await refresh_mod.background_refresh_pass()
+        assert refresh_mod.refresh_health()["id_shared_now"] == 1
+
+    @pytest.mark.parametrize("how", ["other-unbound", "other-has-no-id", "different-ids", "alone"])
+    async def test_what_does_not_count(self, world, app_on, monkeypatch, no_pass_yet, how):
+        await _seed(world, stored=_grant("live", access_in=3 * 3600).encode(), github_user_id=GH_ID)
+        if how != "alone":
+            await _seed_other(world)
+        async with world() as s:
+            repo = ConnectorBindingRepository(s)
+            if how == "other-unbound":
+                await repo.set_status(OTHER, "github", ConnectorStatusState.UNBOUND.value)
+            elif how == "other-has-no-id":
+                await repo.upsert(OTHER, "github", status="bound", external_account_id=None)
+            elif how == "different-ids":
+                await repo.upsert(OTHER, "github", status="bound", external_account_id="777")
+            await s.commit()
+        _use(monkeypatch, _Filler())
+        await refresh_mod.background_refresh_pass()
+        assert refresh_mod.refresh_health()["id_shared_now"] == 0
+
+    async def test_a_failed_query_is_unknown_never_zero(
+        self, world, app_on, monkeypatch, no_pass_yet
+    ):
+        await _seed(world, stored=_grant("live", access_in=3 * 3600).encode(), github_user_id=GH_ID)
+        await _seed_other(world)
+        _use(monkeypatch, _Filler())
+
+        async def broken(self, connector):
+            raise RuntimeError("the query broke")
+
+        monkeypatch.setattr(ConnectorBindingRepository, "shared_external_account_count", broken)
+        counts = await refresh_mod.background_refresh_pass()
+        assert refresh_mod.refresh_health()["id_shared_now"] is None
+        # The pass's own counts are untouched by the failed reading.
+        assert counts["seen"] == 1 and counts["already_fresh"] == 1
+
+    async def test_a_later_pass_that_cannot_measure_does_not_keep_an_old_number(
+        self, world, app_on, monkeypatch, no_pass_yet
+    ):
+        await _seed(world, stored=_grant("live", access_in=3 * 3600).encode(), github_user_id=GH_ID)
+        await _seed_other(world)
+        _use(monkeypatch, _Filler())
+        await refresh_mod.background_refresh_pass()
+        assert refresh_mod.refresh_health()["id_shared_now"] == 1
+
+        async def unlistable():
+            raise RuntimeError("the list broke")
+
+        monkeypatch.setattr(refresh_mod, "_bound_github_owners", unlistable)
+        await refresh_mod.background_refresh_pass()
+        assert refresh_mod.refresh_health()["id_shared_now"] is None
+
+    async def test_before_any_pass_and_outside_app_mode_it_is_unknown(
+        self, world, no_pass_yet, monkeypatch
+    ):
+        assert refresh_mod.refresh_health()["id_shared_now"] is None
+        monkeypatch.delenv("GITHUB_APP_CLIENT_ID", raising=False)
+        monkeypatch.delenv("GITHUB_APP_CLIENT_SECRET", raising=False)
+        await refresh_mod.background_refresh_pass()
+        assert refresh_mod.refresh_health()["id_shared_now"] is None
+
+    async def test_it_is_a_number_only(self, world, app_on, monkeypatch, no_pass_yet):
+        await _seed(world, stored=_grant("live", access_in=3 * 3600).encode(), github_user_id=GH_ID)
+        await _seed_other(world)
+        _use(monkeypatch, _Filler())
+        with capture_logs() as events:
+            await refresh_mod.background_refresh_pass()
+        assert type(refresh_mod.refresh_health()["id_shared_now"]) is int
+        assert GH_ID not in repr(events) and OTHER not in repr(events)
 
 
 @pytest.mark.asyncio
