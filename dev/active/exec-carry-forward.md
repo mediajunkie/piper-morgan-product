@@ -90,3 +90,6 @@ Floor prompt passes served (5b97938242, d5960226ce, edda6e2ba5); 2463, 2470, 247
 - Doc discussion: Arch's draft page has five decisions (01M910P4R2); PPM added decision 3 and a possible sixth (01M910S2JA). Arch sends this afternoon.
 - Retro 2457: owner labels created; 21 issues labelled (PPM 01M910YMF4); CIO adds the START step; Lead's account (01M910ZARQ). The finding comes from CIO.
 - PPM's value-proposition one-pager on main (01M910M6EE); put on the rollup for the talk.
+- Rollup comments (12-04). Thread 5caf26ba, the redesign direction: open, waiting on xian's pick (Inbox, Levels, Cockpit). Thread e00d6ee4, Staging app step: fixed with a link, resolved. Thread 89c6b3a7, pa slug: answered with the repo check; task 01M911FV5A to HOST and CIO. Rule from his comment: every step carries its own link and never refers to an earlier chat ("the one you opened this morning").
+- Doc-model page ready (Arch 01M911AS5K): six decisions, all four seats agree. Walk it with xian at "discuss open topics".
+- Lead asked to hold pushes 09:24 for ten minutes (01M911AWW5).
