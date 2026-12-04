@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 2026-12-02 22:01 PST at STOP.** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/12/02/2026-12-02-0007-exec-code-log.md` (closed).
+**Rewritten 2026-12-03 22:02 PST at STOP.** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/12/03/2026-12-03-0422-exec-code-log.md` (closed).
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,17 +8,17 @@
 
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
-## Thu 12-03 START (done 06:01)
-1. DONE 06:01: rollup v1266 (Thursday, day 7 of 14). Next bump regex: `v1286, rebuilt [0-9:]+ PST Thu 12-03`.
-2. DONE: every 12-02 log closed (checked at 06:01).
-3. xian's hand, at his desk (all on the rollup):
-   - The MCP deploy line (2471's last row; MCP /health still c303931894 at 22:01): `gh workflow run fly-deploy.yml --repo mediajunkie/piper-morgan-product --ref main -f deploy_mcp=true`. PZ makes the post-deploy reads after he dispatches.
-   - The Staging app cleanup: delete the beta Redirect URI, untick Device Flow, then a screenshot to me. Arch 01M8VYB2YT; recorded in decisions.log 12-02.
-   - The Buttondown confirmation paste.
-   - DONE 12-03 07:40: xian said yes to deleting the 85 lead branches (keep 2424). xian ran the paste at 07:47: deleted 85, left 1 (verified with ls-remote). Track CIO's sweep and routine proposal (01M8Y99M0B).
-4. Closed 12-02 (gh): 2476, 2492, 2496, 2500, 2501, 2502. Filed: 2497, 2498, 2499 (Fast Follow). 2489 open: row (d) waits on a zero-install occurrence.
-5. Product rule 12-02 (Arch 01M8W40WBZ, 01M8W4NEFH, 01M8W73KFT): where Piper had to ask which repository, every held write shows where and what together before writing. A direct imperative with a typed value and a known repository writes with no question (1509).
-6. Spend on 12-02: about $1.27, within the $10-per-run standing word.
+## Fri 12-04 START
+1. Bump the rollup to Friday, day 8 of 14: regex `v1286, rebuilt [0-9:]+ PST Thu 12-03`, to v1287 Fri 12-04. Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
+2. Check the 12-03 closes. At 22:01, docs and cio were still open; the other 8 were closed.
+3. xian's yes-or-no items on the rollup (v1286):
+   - 2457 migration `x2457extid` promotion. Lead holds it. Beta 016b433cf6 already has w2474owner. After the promotion, Arch's check is beta /health `id_shared_now` reading a number. Relay his word to Lead (cc Arch, PPM, HOST).
+   - 2504, the deploy-mcp migration guard. It needs his yes because the 11-17 word covers the promote gate only; offered: widen it. Lead builds it at 06:46 and holds the push.
+   - Branch sweep plus CIO's weekly Action (CIO 01M8Y99M0B). If yes: relay to CIO; xian runs the paste; expect 16.
+   - Fri 2282 card, steps (1) to (3). After his report: PPM briefs Web, HOST records the custody rows, PZ reads `github_issues.available`, PPM ticks the rows.
+4. HELD: the MCP deploy line (2471's last row). It comes after the 2457 promotion and PZ's clear (PZ 01M8ZSJ860, Arch 01M8ZSMAJ2 standing rule). Then restore it as ready.
+5. Not urgent on the rollup: three Fly reads; the 2503 dry-run `seen` read (relay to Lead and Arch); the fleet-deny paste; the Staging app cleanup; the Buttondown paste.
+6. Done 12-03: "Ready or Not" distributed (blog, Medium, LinkedIn). Sat 12-05 is titled "Writing It Down Is Not Enough", xian's to write. Blog tooling streamlined (draft-blog-post v2.0 and review-pm-draft, 85beb127b9). Lead's 85 branches deleted. 2503 is placed in Production C; Arch ruled step 2.
 
 ## Coming dates
 - Alpha callbacks (2282 row): "no use" MET 11-28 13:29 (Web 01M8J0T8S7, in the issue body). xian removes from 12-04. Steps asked of PPM cc HOST and Arch (01M8YH4MRG) by 12-04 06:01; the consent-page row may ride along. Each app keeps exactly one callback, wildcard unticked.
