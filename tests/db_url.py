@@ -58,8 +58,10 @@ def _settings_file_problem(path: Path) -> str:
 
 
 NOT_SET_UP_LINE = (
-    "test database: not set up on this machine (no ~/.piper-shared/test-db-1.env). Tests that "
-    "need a database will fail to connect; run scripts/ensure-test-db.sh 1 once to make it."
+    "test database: not set up on this machine (no ~/.piper-shared/test-db-1.env). This run is "
+    "pointed at the first test database's name, piper_morgan_suite1, with the application's "
+    "default database user and password. Tests still run: those that need a database will "
+    "fail to connect. Run scripts/ensure-test-db.sh 1 once to make it."
 )
 
 

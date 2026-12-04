@@ -201,6 +201,41 @@ def test_a_missing_settings_file_points_at_the_test_database_and_says_so(tmp_pat
     assert "def pytest_report_header" in conftest and "NOT_SET_UP_LINE" in conftest
 
 
+def test_missing_and_tampered_are_different_outcomes(tmp_path):
+    """HOST's first exact (01M91GGFJS): a file that is not there is "not set up" and
+    the run goes on; a file that is there but is not a regular 600 file of this user's
+    is a tampering signal and the run stops. One must never fall into the other."""
+    from tests.db_url import NoTestDatabase, use_default_test_database
+
+    absent = tmp_path / "test-db-1.env"
+    assert use_default_test_database({}, absent) == "not-set-up"
+    absent.write_text(FILE, encoding="utf-8")
+    absent.chmod(0o644)
+    with pytest.raises(NoTestDatabase):
+        use_default_test_database({}, absent)
+    # A link to nothing is a link, not an absence.
+    dangling = tmp_path / "dangling.env"
+    dangling.symlink_to(tmp_path / "nowhere")
+    with pytest.raises(NoTestDatabase) as exc:
+        use_default_test_database({}, dangling)
+    assert "symbolic link" in str(exc.value)
+
+
+def test_the_not_set_up_line_says_what_is_true():
+    """HOST's second exact: "not set up" does not mean "tests are off". The run is
+    pointed at the test database's name with the application's default user."""
+    from tests.db_url import NOT_SET_UP_LINE
+
+    for part in (
+        "piper_morgan_suite1",
+        "default database user and password",
+        "Tests still run",
+        "fail to connect",
+        "scripts/ensure-test-db.sh 1",
+    ):
+        assert part in NOT_SET_UP_LINE, part
+
+
 def test_a_database_that_was_never_made_cannot_be_connected_to():
     """The other half of "not set up": a test that needs a database fails to connect.
     Asked of the live server where there is one, with a name nothing has made."""
