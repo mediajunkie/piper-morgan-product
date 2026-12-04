@@ -118,6 +118,18 @@ def svc():
     return IntentService()
 
 
+@pytest.fixture
+def notion_offered_here(monkeypatch):
+    """Issue 2517 (Arch, 2026-12-04): the search turn checks the offered set before the
+    account's stored Notion key. These tests exercise what happens below that check, so
+    they run as a host that offers Notion. The offered check is replaced, not the app
+    name: a Fly app name would also make the run "hosted" and change how it connects."""
+    monkeypatch.setattr(
+        "services.integrations.integration_status_service.connector_offered", lambda name: True
+    )
+
+
+@pytest.mark.usefixtures("notion_offered_here")
 class TestSearchHandlerThreadsPrincipal:
     @pytest.mark.asyncio
     async def test_unavailable_user_gets_settings_guidance(self, svc):

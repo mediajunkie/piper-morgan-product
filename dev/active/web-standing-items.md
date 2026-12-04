@@ -328,3 +328,8 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 **Filed**: 2026-12-04. Fresh chat on beta, disposable "zz book the room": mark the room done; show my todos; yes; show my todos; quote all four whole; CXO judges. Run after the constant is served (Arch 01M90TV7RE).
 
 **Update 2026-12-04**: web-2457-served-refusal trigger revised. No browser can hold both a beta session as the second account and a GitHub session as a bound login inside the custody lines (2283 guard; HOST 01M90WSEPD). Open until a second Piper account of xian's own exists (invite hold). PPM accepts xian's own login as meeting the row.
+
+**Closed 2026-12-04**: web-2513-four-turns served on beta 1804c804d2 (mail 01M917CSVV); CXO to judge.
+
+### OWED[key: web-drop-line-reread; to: lead; by: trigger: Lead's mail that beta serves the dropped-confirm line]
+**Filed**: 2026-12-04. seat-tester-1, fresh chat: delete pair on the open disposable "call the florist" (delete; show my todos; yes; show my todos) and the completion pair on a new disposable; bar per CXO 01M9180NWT; quote whole; CXO judges.

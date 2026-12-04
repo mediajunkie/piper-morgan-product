@@ -64,24 +64,16 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 4 December</h1>
-<p class="meta">Exec · v1307, rebuilt 11:03 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1310, rebuilt 11:28 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">6</div><div class="lbl">waiting on you</div></div>
- <div><div class="n">~45</div><div class="lbl">minutes in all</div></div>
+ <div><div class="n">7</div><div class="lbl">waiting on you</div></div>
+ <div><div class="n">~50</div><div class="lbl">minutes in all</div></div>
  <div class="next"><div class="lbl">Next</div><b>Remove the old alpha callbacks</b>. It&rsquo;s the last unticked step before invitations.</div>
 </div>
 
 <div class="q">
-
-<section class="task">
-<h3><span class="num">!</span> One question: did you expect anything to stay in Amber&rsquo;s local Piper database? <span class="chip go">answer when you can &middot; 1 min</span></h3>
-<p class="why">HOST and Lead found that every full test run on Amber deletes every account in the local database (<code>piper_morgan</code>, port 5433) and everything tied to them: keys, uploads, documents, lists. This has happened on every full suite for a long time, three times today alone. It holds 96 test-made accounts right now. So anything you kept there is already gone. If your own Mac runs its own local Piper database, no seat touches that one.</p>
-<ol class="steps"><li><b>If you never expected anything to stay there:</b> say so, and nothing was lost.</li>
-<li><b>If you did:</b> tell me what, and we&rsquo;ll see what can be rebuilt.</li></ol>
-<p class="done-when"><b>Either way,</b> the tests move to their own database (your yes this morning) and will refuse the shared one unless someone asks for it on purpose.</p>
-</section>
 
 <section class="task now">
 <h3><span class="num">1</span> Remove the old alpha callbacks <span class="chip go">next &middot; 10 min</span></h3>
@@ -130,13 +122,25 @@
 </section>
 
 <section class="task">
-<h3><span class="num">4</span> Read the Ship 072 week review <span class="chip">before Tue 12-08 &middot; 15 min</span></h3>
+<h3><span class="num">4</span> Remove the old GitHub app's two settings from beta <span class="chip">after 2 &middot; 3 min</span></h3>
+<p class="why">Beta stopped using the old GitHub sign-in at 11:03 (issue 2503), but its two settings are still stored. The same read also answers whether beta holds a model key (issue 2519). Every command shows names only, never values.</p>
+<ol class="steps">
+<li>List the setting names, and send me the list:<pre>FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan</pre></li>
+<li>Remove exactly these two. Beta restarts once, for a minute or two:<pre>FLY_NO_UPDATE_CHECK=1 fly secrets unset GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET -a piper-morgan</pre></li>
+<li>List again and send me the names:<pre>FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan</pre></li>
+</ol>
+<p class="done-when"><b>Done when</b> the second list matches the first, minus those two names. Also tell me if any name contains ANTHROPIC, OPENAI, GEMINI or PERPLEXITY.</p>
+<p class="stop"><b>Stop</b> if any other name disappears, and tell me. Use only <code>-a piper-morgan</code>, never the staging or MCP apps. The removed values can&rsquo;t be brought back, but nothing reads them any more.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">5</span> Read the Ship 072 week review <span class="chip">before Tue 12-08 &middot; 15 min</span></h3>
 <p class="why"><a href="https://claude.ai/artifact/34A7yKLPyJZZs3GrE1M9g2">The week of Nov 27 to Dec 3.</a> Goals: 2 met, 1 met early, 1 partly, and the document discussion not held (it&rsquo;s happening today).</p>
 <p class="done-when"><b>Done when</b> you&rsquo;ve answered four things: next week&rsquo;s goals, the theme, the writer, and the outline. You&rsquo;ve said the Ship template stays as it is.</p>
 </section>
 
 <section class="task">
-<h3><span class="num">5</span> Delete the old branches <span class="chip">2 min</span></h3>
+<h3><span class="num">6</span> Delete the old branches <span class="chip">2 min</span></h3>
 <p class="why">You said yes today. 237 of 251 old branches go, and every tip is logged so any of them can be restored. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/2026/12/03/branch-sweep/remote-branches-2026-12-03.md">CIO&rsquo;s list.</a> In Terminal:</p>
 <pre>cd ~/Development/piper-morgan-product
 cat dev/2026/12/03/branch-sweep/branch-sweep-delete-A.txt dev/2026/12/03/branch-sweep/branch-sweep-delete-DE.txt | xargs -n 20 git push origin --delete
@@ -145,7 +149,7 @@ git ls-remote --heads origin | wc -l</pre>
 </section>
 
 <section class="task">
-<h3><span class="num">6</span> Self-host test run: type a key into the clean machine <span class="chip">any time today &middot; 5 min</span></h3>
+<h3><span class="num">7</span> Self-host test run: type a key into the clean machine <span class="chip">any time today &middot; 5 min</span></h3>
 <p class="why">Sprint 3 item 4b. Docs has the guide&rsquo;s first four steps done on a fresh Linux machine on Amber, named <code>piper-clean</code>. Step 5 needs a person to type a key.</p>
 <ol class="steps">
 <li><b>Make a new key</b> in the console. First switch the workspace picker to <code>piper-morgan-test</code>; its $40 monthly limit is the only cap (a key has no limit of its own). Name the key <code>clean-run-2026-12-04</code> and copy it:<span class="url">https://platform.claude.com/keys/api-keys</span></li>
@@ -164,7 +168,6 @@ git ls-remote --heads origin | wc -l</pre>
 <h2>Later, when you&rsquo;re free</h2>
 <div class="later">
 <details><summary>Is any beta account on OpenAI? (one page load)</summary><p>Signed in as admin, open the page below and tell me the openai number. Anything above 0 means at least one account has an OpenAI key.<span class="url">https://beta.pipermorgan.ai/api/v1/admin/active-keys</span></p></details>
-<details><summary>Is a model key set on beta&rsquo;s server? (one read, names only)</summary><p>By the code, every chat runs on the account&rsquo;s own key. A key set on beta&rsquo;s server would still be read once at startup (issue 2519). In Terminal, this prints names, never values:</p><pre>FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan</pre><p>Tell me whether any name contains ANTHROPIC, OPENAI, GEMINI or PERPLEXITY. If one does, we unset it together.</p></details>
 <details><summary>No seat can run <code>fly</code> (one paste, 1 min)</summary><pre>cd ~/Development/piper-morgan-worktrees/cio
 git pull -q --ff-only origin main
 python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 16 deny rule(s); 8 were already there. removed 1 retired allow rule(s).&rdquo; Tell me it ran.</p></details>
@@ -173,8 +176,10 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 
 <h2>Since this morning</h2>
 <ul class="feed">
+<li><b>Beta updated again at 11:03</b> with this morning&rsquo;s reply fixes (a bare &ldquo;yes&rdquo; now gets a truthful line), the old GitHub sign-in removed, Anthropic as the default provider, and the new search wording. Web checked it served.</li>
 <li><b>Beta updated at 07:23</b> with your database change for 2457 and the OpenAI todo fix (2506). It&rsquo;s healthy, with 0 shared logins.</li>
 <li><b>Connector deploy ran:</b> 3 of PZ&rsquo;s 4 checks pass. The fourth needs a seat connector, which is a small ask for later.</li>
+<li><b>Local test database:</b> you confirmed nothing on Amber&rsquo;s copy mattered, so nothing was lost. Tests move to their own database.</li>
 <li><b>Your yeses acted on:</b> the connector deploy check (2504) is on main. Your own second account and the branch cleanup are on your list above.</li>
 <li><b>2503 dry run:</b> <code>seen</code> 0. No old-style grants are left, so retiring the old code can go ahead.</li>
 <li><b>OpenAI spend:</b> the key is capped at $25 a month. The seats&rsquo; $4-a-day and $20-a-month ceiling is now enforced in code from a shared ledger.</li>

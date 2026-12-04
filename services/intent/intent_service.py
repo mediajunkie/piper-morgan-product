@@ -6973,7 +6973,14 @@ class IntentService:
             # not the global no-user check that #781 documents as always-False
             # until a user context exists. Same shape as the GitHub #1220 fix.
             _user_id = _principal_from_intent(intent)
-            if not await notion_router.ais_available(_user_id):  # #2238: the one read path
+            # Issue 2517 (Arch, 2026-12-04): the offered set comes first. On a host that
+            # does not offer Notion (beta), a key saved before the connector was hidden
+            # is not read: the reply is the not-connected line, whatever is stored.
+            from services.integrations.integration_status_service import connector_offered
+
+            if not connector_offered("notion") or not await notion_router.ais_available(
+                _user_id
+            ):  # #2238: the one read path
                 return IntentProcessingResult(
                     success=True,
                     # #2122 (CXO's words, 2026-10-20): no env var, no workspace promise;

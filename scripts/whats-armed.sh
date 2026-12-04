@@ -100,7 +100,10 @@ if [ -d "$shared" ]; then
       # seats must read). llm-spend-ledger.jsonl: the OpenAI day ceiling's shared ledger, provider,
       # date and dollars only; HOST 01M910VV56 required its name to stay outside the deny, Arch
       # 01M9119GCW (2026-12-04).
-      llm-spend-ledger.jsonl) ;;
+      # test-db-2.env: the second test database's password, fixture-grade (a NOSUPERUSER role
+      # with no access to piper_morgan, on a test database rebuilt at will, localhost only).
+      # HOST 01M917MCMK, Arch 01M917RSZC (2026-12-04). Void if the role ever gains reach.
+      llm-spend-ledger.jsonl|test-db-2.env) ;;
       *) open=$((open+1)) ;;
     esac
   done
