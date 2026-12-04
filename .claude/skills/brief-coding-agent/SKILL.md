@@ -72,6 +72,9 @@ Rules for this work (every brief carries these, word for word):
 - Don't weaken, skip, delete or rewrite a test to make it pass. That includes a skip or xfail
   marker, a looser assertion, a raised bound, a new baseline entry, a ratchet ceiling or a
   `MAX_*` constant. If you think a test is wrong, stop and say why; don't change it.
+  Tests of code this task deletes go with that code, and a ratchet that your change lowers is
+  lowered in the same commit. List each deleted or rewritten test in your report with the
+  reason. Raising a ceiling is never yours.
 - Don't replace a mechanical sweep with a sample or a pattern. If the task is to change every X,
   change every X and report the count as "N of N". If you can't finish, say how many you did
   and list the ones you didn't.
@@ -136,16 +139,27 @@ If unstaged code files remain, either stage them or document in your session log
 excluded — prevents orphaned changes that silently break tests.
 
 **Then read the diff for a weakened test before it lands** (the second half of xian's 12-04
-condition: Lead reads every subagent diff). Beyond reading it whole, run this once and look at
-every line it prints:
+condition: Lead reads every subagent diff). Beyond reading it whole, run these four and look at
+everything they print (Arch 01M91585ED and 01M9159E7E, Lead 01M915E7GC):
 
 ```bash
-git diff origin/main -- tests/ '*baseline*' | grep -nE '^[-+].*(pytest\.mark\.(skip|xfail)|@skip|pytest\.skip\(|MAX_[A-Z_]+ *=|ceiling|baseline)|^-\s*assert '
+git diff origin/main -- tests/ | grep -nE '^[-+].*(pytest\.mark\.(skip|xfail)|@skip|pytest\.skip\(|MAX_[A-Z_]+ *=)|^-\s*assert '
+git diff origin/main --stat -- '*baseline*.txt' '*ceiling*.json' '*backlog*.tsv' ':!dev' ':!docs'
+git diff origin/main --stat --diff-filter=D -- tests/
+git diff origin/main -- services/ web/ | grep -nE '^\+.*(# *type: *ignore|# *noqa)'
 ```
 
-A removed `assert`, a new skip or xfail, a changed `MAX_*`, ceiling or baseline line: each one
-needs a reason in the subagent's report, or it goes back. Compare the report's "N of N" against
-the sweep's real denominator (re-run the grep that defines it), not against the subagent's count.
+1. Removed asserts, new skip or xfail markers, changed `MAX_*` constants in tests.
+2. Any change to a baseline, a ratchet ceiling (`scripts/ratchet_ceilings.json`, the mypy
+   ceilings included) or the known-failing backlog (`scripts/known_failing_backlog.tsv`). Every
+   file listed counts, whatever the line.
+3. Deleted test files, which scroll past as a block of `-` lines.
+4. New `# type: ignore` and `# noqa` lines: the same move against the type and lint gates.
+
+Each hit needs a reason in the subagent's report, or it goes back. The allowed cases (tests of
+deleted code, a ratchet the change lowers) are named in the rules, so the reason is short.
+Compare the report's "N of N" against the sweep's real denominator (re-run the grep that
+defines it), not against the subagent's count.
 
 ## Anti-Patterns to Avoid
 
@@ -167,6 +181,7 @@ Before handing the generated prompt to the Task tool:
 - [ ] Prompt matches the CLAUDE.md `## Subagents` shape (Task / GitHub Issue / AC / Report back)
 - [ ] Evidence Requirements block included (tests + `pytest` command + files + user verification)
 - [ ] The three rules from Step 3 included word for word (no weakened tests, no sampled sweeps, report every gap)
+- [ ] After it returns: the four diff reads from Step 5, every hit with a reason
 - [ ] Logging rule + STOP conditions carried as reminders
 - [ ] Step 5 commit-verification noted for after the subagent returns
 
@@ -200,6 +215,9 @@ Rules for this work (every brief carries these, word for word):
 - Don't weaken, skip, delete or rewrite a test to make it pass. That includes a skip or xfail
   marker, a looser assertion, a raised bound, a new baseline entry, a ratchet ceiling or a
   `MAX_*` constant. If you think a test is wrong, stop and say why; don't change it.
+  Tests of code this task deletes go with that code, and a ratchet that your change lowers is
+  lowered in the same commit. List each deleted or rewritten test in your report with the
+  reason. Raising a ceiling is never yours.
 - Don't replace a mechanical sweep with a sample or a pattern. If the task is to change every X,
   change every X and report the count as "N of N". If you can't finish, say how many you did
   and list the ones you didn't.
