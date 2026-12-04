@@ -2293,7 +2293,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2509	OPEN	Production		On OpenAI the classifier names list_todos, not the project-todos read (6 of 40 land); ADR-085 condition 5	bug,owner:lead		
 2511	CLOSED	Production		Screen the router's live write ops on OpenAI's router model (gpt-4o-mini); rule-7 screens so far are Anthropic-only (2506 R3)	bug		NOT_PLANNED
 2510	OPEN	Production		Router rule-7 screen of the live write ops on OpenAI's router model (gpt-4o-mini): never run	owner:lead		
-2512	OPEN	Production		A todo is stored under a different title than the person typed ('zz handle the vendor call' stored as 'handle the vendor call', Anthropic, 3 of 3)	bug,owner:arch,owner:lead		
+2512	OPEN	Production		A todo is stored under a different title than the person typed ('zz handle the vendor call' stored as 'handle the vendor call', Anthropic, 3 of 3)	bug,owner:lead		
 2513	OPEN	Production		[UX] While a todo confirm is pending, 'show my todos' gets a floor reply that offers the act again; and 'make handle mean mark it done' is answered as changing a preference that isn't set	UX,owner:lead		
 2514	OPEN	Fast Follow		Let 'make <word> mean <action>' set a meaning that isn't stored yet (reverses 955's 11-08 condition iii); after 2507 and 2510	owner:arch		
 2515	OPEN	Ongoing		Tests on main failed on a wall-clock bound again: test_feedback_performance took 57.45 ms against 50 ms, with the collector already paused	bug,owner:lead		
@@ -2302,3 +2302,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2518	CLOSED	Ongoing		Tests: test_cpu_usage_under_load asserts a share-of-CPU bound on a mock and failed main (88.8% against 80%)	owner:lead		COMPLETED
 2519	OPEN	Production		'Piper has no key' in code: remove the server-key steps (get_api_key 1-2, startup validation, legacy global choice, principal-less Notion fallback)	owner:lead		
 2520	OPEN	Production		A delete's not-found reply quotes a name the person didn't type ('handle the vendor call' quoted back as 'handle vendor call')	UX,owner:lead		
+2521	OPEN	Production		2513 residuals: blank lines after the dropped-confirm line; one-item delete wording; plural pair and OpenAI served reads	owner:lead		
