@@ -2254,7 +2254,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2469	CLOSED	Production		'set the title of 7 to Fix login' reaches an unwired action (update_issue_title), not update_issue: "I didn't recognize that"			COMPLETED
 2468	OPEN	Production		MCP connector: connect-required line follows the MCP app's own App mode (always off) after 2261			
 2470	CLOSED	Production		Chat offers to add repositories ('I can link them up') but add_github_repo is unwired; the decline is generic	UX		COMPLETED
-2471	OPEN	Production		Deploy workflow: no job has a time limit, so a hung deploy can roll out hours later (MCP deploy hung 30 minutes on 11-27)			
+2471	CLOSED	Production		Deploy workflow: no job has a time limit, so a hung deploy can roll out hours later (MCP deploy hung 30 minutes on 11-27)			COMPLETED
 2472	OPEN	Production		deploy_mcp dispatch hangs in the flyctl deploy step (two runs, 11-27); no timeout bounds it			
 2473	OPEN	Production		Google: Piper uses two Cloud projects (beta's Calendar on 'Piper Morgan (Alpha)', other work on 'Piper Morgan'); consolidate on one without reopening Google verification			
 2474	OPEN	Production		Self-hosted copy: the first account skips the invite code and is the admin, behind an explicit setting the hosted service refuses (Arch's owner-first ruling)			
@@ -2295,3 +2295,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2510	OPEN	Production		Router rule-7 screen of the live write ops on OpenAI's router model (gpt-4o-mini): never run			
 2512	OPEN	Production		A todo is stored under a different title than the person typed ('zz handle the vendor call' stored as 'handle the vendor call', Anthropic, 3 of 3)	bug		
 2513	OPEN	Production		[UX] While a todo confirm is pending, 'show my todos' gets a floor reply that offers the act again; and 'make handle mean mark it done' is answered as changing a preference that isn't set	UX		
+2514	OPEN	Fast Follow		Let 'make <word> mean <action>' set a meaning that isn't stored yet (reverses 955's 11-08 condition iii); after 2507 and 2510			
+2515	OPEN	Ongoing		Tests on main failed on a wall-clock bound again: test_feedback_performance took 57.45 ms against 50 ms, with the collector already paused	bug		
