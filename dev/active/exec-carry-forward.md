@@ -9,14 +9,14 @@
 **Clock rule live:** no estimated minutes in commits, mail or logs. Headings: `scripts/log-entry.sh "title" >/dev/null`. Times in backticks.
 
 ## Fri 12-04 START
-1. Bump the rollup to Friday, day 8 of 14: regex `v1293, rebuilt [0-9:]+ PST Fri 12-04` (DONE at the 05:09 mail wake, with the 072 review card). Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
+1. Bump the rollup to Friday, day 8 of 14: regex `v1294, rebuilt [0-9:]+ PST Fri 12-04` (DONE at the 05:09 mail wake, with the 072 review card). Rewrite the hot card: yesterday's post is distributed; today is the alpha-callback steps (2282).
 2. Check the 12-03 closes. At 22:01, docs and cio were still open; the other 8 were closed.
 3. xian's yes-or-no items on the rollup (v1287):
    - DONE 22:19: xian YES (Janus memo 22:02) to the 2457 migration `x2457extid` promotion; relayed 01M8ZV9QR1, decisions.log. Lead promotes in the window. Beta 016b433cf6 already has w2474owner. After the promotion, Arch's check is beta /health `id_shared_now` reading a number. Relay his word to Lead (cc Arch, PPM, HOST).
    - 2504, the deploy-mcp migration guard. It needs his yes because the 11-17 word covers the promote gate only; offered: widen it. Lead builds it at 06:46 and holds the push.
    - Branch sweep plus CIO's weekly Action (CIO 01M8Y99M0B). If yes: relay to CIO; xian runs the paste; expect 16.
    - Fri 2282 card, steps (1) to (3). After his report: PPM briefs Web, HOST records the custody rows, PZ reads `github_issues.available`, PPM ticks the rows.
-4. (12-04 07:23: 2457 SERVED on beta 19c3184628, id_shared_now 0, with 2506 fix. Waiting only on PZ saying main is clear.) HELD: the MCP deploy line (2471's last row). It comes after the 2457 promotion and PZ's clear (PZ 01M8ZSJ860, Arch 01M8ZSMAJ2 standing rule). Then restore it as ready.
+4. (12-04 07:23: 2457 SERVED on beta 19c3184628, id_shared_now 0, with 2506 fix. PZ CLEAR 07:25, 01M90THJ2B; line RESTORED as ready on v1294. PZ re-reads main each fire until it runs; an alembic commit re-holds it.) Formerly HELD: the MCP deploy line (2471's last row). It comes after the 2457 promotion and PZ's clear (PZ 01M8ZSJ860, Arch 01M8ZSMAJ2 standing rule). Then restore it as ready.
 5. Not urgent on the rollup: three Fly reads; the 2503 dry-run `seen` read (relay to Lead and Arch); the fleet-deny paste; the Staging app cleanup; the Buttondown paste.
 6. Done 12-03: "Ready or Not" distributed (blog, Medium, LinkedIn). Sat 12-05 is titled "Writing It Down Is Not Enough", xian's to write. Blog tooling streamlined (draft-blog-post v2.0 and review-pm-draft, 85beb127b9). Lead's 85 branches deleted. 2503 is placed in Production C; Arch ruled step 2.
 
