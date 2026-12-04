@@ -33,6 +33,10 @@
           },
           {
             "type": "command",
+            "command": "bash .claude/hooks/guard-heredoc-backticks.sh"
+          },
+          {
+            "type": "command",
             "command": "bash .claude/hooks/pre-commit-reconcile-drafts.sh",
             "if": "Bash(git commit*)"
           },
