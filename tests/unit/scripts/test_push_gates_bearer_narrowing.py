@@ -1,0 +1,121 @@
+"""The pre-push bearer lint reads only what the push changes (churn 1b, 2026-12-04).
+
+Under ``--hook``, ``scripts/run-push-gates.sh`` passes the mailbox bearer lint the files the
+push adds, copies, modifies or renames under ``mailboxes/``, ``docs/`` and ``dev/``
+(``git diff --diff-filter=ACMR origin/main...HEAD``), instead of the whole-tree scan, which had
+grown to 24 of a cached attempt's 31 seconds. The whole-tree scan stays in CI. Arch's pins
+(01M912J0HR) with HOST's conditions (01M912HSVM), each run against a throwaway repository with
+an origin:
+
+- a pushed log line with a bearer shape is refused on the narrowed path;
+- when the push's diff can't be read, the full scan runs (an unknown never passes) and still
+  catches a credential the narrowed path would not read;
+- a push that only deletes lints nothing and passes.
+"""
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tests.utils.made_up_credentials import invite_code
+
+ROOT = Path(__file__).resolve().parents[3]
+COPIED = [
+    "scripts/run-push-gates.sh",
+    "scripts/mailbox_bearer_lint.py",
+    "scripts/mailbox_filename_lint.py",
+    "scripts/windows_filename_lint.py",
+    ".github/workflows/lint.yml",
+]
+TOKEN = invite_code("never minted: the push-narrowing fixture")
+
+
+def _git(repo: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(repo), *args], check=True, capture_output=True, text=True
+    ).stdout
+
+
+def _gates(repo: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["bash", "scripts/run-push-gates.sh", "--hook", "--logs-and-mail"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+    )
+
+
+@pytest.fixture
+def repo(tmp_path):
+    origin = tmp_path / "origin.git"
+    work = tmp_path / "work"
+    subprocess.run(["git", "init", "-q", "--bare", str(origin)], check=True)
+    work.mkdir()
+    _git(work, "init", "-q", "-b", "main")
+    _git(work, "config", "user.email", "test@example.invalid")
+    _git(work, "config", "user.name", "test")
+    for rel in COPIED:
+        dest = work / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / rel, dest)
+    for baseline in [".mailbox-bearer-lint-baseline.txt", ".mailbox-filename-lint-baseline.txt"]:
+        (work / baseline).write_text("")
+    for rel in ["dev/2026/12/04/log.md", "docs/a.md", "mailboxes/x/inbox/m.md"]:
+        f = work / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("nothing secret\n")
+    _git(work, "add", "-A")
+    _git(work, "commit", "-q", "-m", "base")
+    _git(work, "remote", "add", "origin", str(origin))
+    _git(work, "push", "-q", "origin", "main")
+    _git(work, "fetch", "-q", "origin")
+    return work
+
+
+def test_the_clean_base_passes_and_reads_no_files(repo):
+    r = _gates(repo)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "mailbox_bearer_lint.py --files (0 changed" in r.stdout
+
+
+def test_a_pushed_log_line_with_a_bearer_shape_is_refused(repo):
+    log = repo / "dev/2026/12/04/log.md"
+    log.write_text(log.read_text() + f"pasted by mistake: {TOKEN}\n")
+    _git(repo, "commit", "-q", "-am", "log entry")
+    r = _gates(repo)
+    assert r.returncode != 0, r.stdout
+    assert "FAIL  scripts/mailbox_bearer_lint.py --files (1 changed" in r.stdout
+
+
+def test_a_failed_diff_falls_back_to_the_full_scan(repo):
+    # A credential already on main: the narrowed path would not read it, the full scan does.
+    doc = repo / "docs/a.md"
+    doc.write_text(doc.read_text() + f"{TOKEN}\n")
+    _git(repo, "commit", "-q", "-am", "doc")
+    _git(repo, "push", "-q", "origin", "main")
+    _git(repo, "fetch", "-q", "origin")
+    assert "--files (0 changed" in _gates(repo).stdout  # narrowed: nothing changed
+    _git(repo, "update-ref", "-d", "refs/remotes/origin/main")  # the diff base is gone
+    r = _gates(repo)
+    assert "the full scan ran" in r.stdout, r.stdout
+    assert r.returncode != 0, r.stdout
+
+
+def test_a_deletion_only_push_lints_nothing_and_passes(repo):
+    _git(repo, "rm", "-q", "docs/a.md")
+    _git(repo, "commit", "-q", "-m", "delete")
+    r = _gates(repo)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "--files (0 changed" in r.stdout
+
+
+def test_a_run_by_hand_still_scans_the_whole_tree(repo):
+    r = subprocess.run(
+        ["bash", "scripts/run-push-gates.sh", "--logs-and-mail"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+    )
+    assert "--roots mailboxes docs dev" in r.stdout, r.stdout

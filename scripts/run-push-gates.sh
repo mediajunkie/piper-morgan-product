@@ -53,13 +53,15 @@ RUN_RUFF=1
 # fifteen (Arch, Lead, 2026-11-17). Under --hook the hook runs it itself, with its own remembered
 # pass, so it is off here. --arch forces it; --no-arch leaves it out.
 RUN_ARCH=auto
+# Under --hook the mailbox bearer lint reads only the files the push adds or changes (see below).
+HOOK=0
 # Which workflow gate commands to run. --logs-and-mail narrows it to the three lints by name.
 GATE_FILTER='.'
 LOGS_AND_MAIL_RE='scripts/(mailbox_bearer_lint|mailbox_filename_lint|windows_filename_lint)\.py'
 for arg in "$@"; do
   case "$arg" in
     --no-mypy) RUN_MYPY=0 ;;
-    --hook) BUILD_MYPY=0; RUN_ARCH=0 ;;
+    --hook) BUILD_MYPY=0; RUN_ARCH=0; HOOK=1 ;;
     --logs-and-mail) RUN_MYPY=0; RUN_RUFF=0; RUN_ARCH=0; GATE_FILTER="$LOGS_AND_MAIL_RE" ;;
     --arch) RUN_ARCH=1 ;;
     --no-arch) RUN_ARCH=0 ;;
@@ -95,7 +97,26 @@ while IFS= read -r line; do
   cmd="${cmd#python }"
   ran=$((ran + 1))
   # shellcheck disable=SC2086  # the workflow line is a command with arguments
-  if "$PY" $cmd >/tmp/run-push-gates.$$.out 2>&1; then
+  read -r -a argv <<< "$cmd"
+  # THE BEARER LINT ON A PUSH (churn 1b; Arch 01M912J0HR, HOST 01M912HSVM, 2026-12-04). The
+  # whole-tree scan of mailboxes/, docs/ and dev/ took 24 of a cached attempt's 31 seconds (54,427
+  # files), and code pushes lost their race to log pushes. A push can only bring in a credential
+  # through a file it adds, copies, modifies or renames, so under --hook the lint reads exactly
+  # those (--files), including a seat's own log lines written after a remembered pass. The
+  # whole-tree scan stays in CI (lint.yml, the same command), which runs on every push to main.
+  # An unknown never passes: if the diff itself fails, the full scan runs. An empty list from a
+  # diff that worked is a pass. The lint's patterns and baseline are unchanged.
+  if [ "$HOOK" -eq 1 ] && [ "${argv[0]}" = "scripts/mailbox_bearer_lint.py" ]; then
+    if changed="$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- mailboxes docs dev 2>/dev/null)"; then
+      files=()
+      while IFS= read -r f; do [ -n "$f" ] && files+=("$f"); done <<< "$changed"
+      argv=(scripts/mailbox_bearer_lint.py --baseline .mailbox-bearer-lint-baseline.txt --files ${files[@]+"${files[@]}"})
+      cmd="scripts/mailbox_bearer_lint.py --files (${#files[@]} changed under mailboxes, docs, dev)"
+    else
+      cmd="$cmd (the push's diff could not be read, so the full scan ran)"
+    fi
+  fi
+  if "$PY" "${argv[@]}" >/tmp/run-push-gates.$$.out 2>&1; then
     echo "PASS  $cmd"
   else
     echo "FAIL  $cmd"
