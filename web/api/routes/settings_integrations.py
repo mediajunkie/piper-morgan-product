@@ -1629,6 +1629,8 @@ async def handle_github_callback(
     try:
         from services.database.session_factory import AsyncSessionFactory
         from services.mcp.consumer.github_oauth_handler import (
+            GITHUB_LOGIN_HELD_ERROR_CODE,
+            GitHubLoginHeldByAnotherAccount,
             GitHubOAuthHandler,
             persist_github_connection,
         )
@@ -1644,9 +1646,35 @@ async def handle_github_callback(
         # here, before anything is stored.
         app_grant = result["tokens"].as_app_grant() if handler.app_mode is True else None
 
-        async with AsyncSessionFactory.session_scope() as session:
-            await persist_github_connection(session, user_id, access_token, app_grant=app_grant)
-            await session.commit()
+        try:
+            async with AsyncSessionFactory.session_scope() as session:
+                await persist_github_connection(
+                    session,
+                    user_id,
+                    access_token,
+                    app_grant=app_grant,
+                    github_user_id=result.get("github_user_id"),
+                )
+                await session.commit()
+        except GitHubLoginHeldByAnotherAccount:
+            # Issue 2457 (Arch 2026-12-03; HOST's custody conditions; CXO's words on
+            # the page). This GitHub account is already connected to another Piper
+            # account. Nothing was stored for this one. GitHub has already issued a
+            # token on the shared authorization, so revoke THAT token only (never the
+            # grant, which would end the other account's). Exactly one GitHub call.
+            # The access token and the refresh token are dropped here, unused: neither
+            # is stored, logged or put in the redirect. Whether the revoke worked is
+            # logged as a yes or no and never shown; the person reads the same line.
+            token_revoked = await handler.revoke_token(access_token)
+            logger.warning(
+                "github_settings_oauth_refused_login_held",
+                user_id=user_id,
+                token_revoked=token_revoked,
+            )
+            return RedirectResponse(
+                url=f"/settings/integrations?github_error={GITHUB_LOGIN_HELD_ERROR_CODE}",
+                status_code=302,
+            )
 
         # #2187: a NEW grant must not inherit the previous grant's Test result (the
         # card showed the old red check after Reconnect until Test was pressed).

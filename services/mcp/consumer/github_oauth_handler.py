@@ -308,14 +308,23 @@ class GitHubOAuthHandler:
             raise ValueError("Invalid or expired state token")
         require_session_matches_state(user_id, session_user_id)
         tokens = await self._exchange_code_for_tokens(code)
-        login = await self._get_login(tokens.access_token)
+        # Issue 2457: the same ``GET /user`` read gives the login and GitHub's numeric
+        # user id. The id is what tells two Piper accounts on one GitHub login apart
+        # from two logins; it is never logged (personal data), only its presence.
+        login, github_user_id = await self._get_identity(tokens.access_token)
         logger.info(
             "github_oauth_callback_success",
             user_id=user_id,
             login=login,
             has_token=bool(tokens.access_token),  # presence only — never log the token
+            has_github_user_id=bool(github_user_id),
         )
-        return {"tokens": tokens, "user_id": user_id, "login": login}
+        return {
+            "tokens": tokens,
+            "user_id": user_id,
+            "login": login,
+            "github_user_id": github_user_id,
+        }
 
     async def _exchange_code_for_tokens(self, code: str) -> GitHubOAuthTokens:
         """Exchange the authorization code for a GitHub OAuth token (JSON via Accept header).
@@ -453,6 +462,48 @@ class GitHubOAuthHandler:
             logger.warning("github_grant_revoke_failed", error=type(e).__name__)
             return False
 
+    REVOKE_TOKEN_URL_TEMPLATE = "https://api.github.com/applications/{client_id}/token"
+
+    async def revoke_token(self, access_token: str) -> bool:
+        """Issue 2457 (Arch 2026-11-27 and 2026-12-03; HOST's custody condition): revoke
+        ONE token, the one just issued to a connect that is being refused.
+        ``DELETE /applications/{client_id}/token`` with the app's client id and secret as
+        basic auth and the token in the body. GitHub's documentation ("Delete an app
+        token", read 2026-12-03): "OAuth or GitHub application owners can revoke a
+        single token for an OAuth application or a GitHub application with an OAuth
+        authorization"; 204 on success.
+
+        This is NOT ``revoke_grant``. That call (``…/grant``) "will also delete all OAuth
+        tokens associated with the application for the user", which would end the
+        token of the account that already holds this GitHub login: the break 2457
+        exists to prevent. The refusal path calls this and never that.
+
+        True on 204. False on any other status, on a network failure, or when this
+        process holds no app credentials; the caller logs it and says nothing more to
+        the person. Never raises; never logs the token."""
+        if not access_token or not self.client_id or not self.client_secret:
+            return False
+        url = self.REVOKE_TOKEN_URL_TEMPLATE.format(client_id=self.client_id)
+        try:
+            async with aiohttp.ClientSession() as session:
+                async with session.delete(
+                    url,
+                    auth=aiohttp.BasicAuth(self.client_id, self.client_secret),
+                    headers={
+                        "Accept": "application/vnd.github+json",
+                        "X-GitHub-Api-Version": "2022-11-28",
+                    },
+                    json={"access_token": access_token},
+                ) as response:
+                    status = response.status
+            if status == 204:
+                return True
+            logger.warning("github_token_revoke_refused", status=status)
+            return False
+        except Exception as e:
+            logger.warning("github_token_revoke_failed", error=type(e).__name__)
+            return False
+
     async def _token_is_dead(self, access_token: str) -> bool:
         """#2178's 404 confirmation: ``GET /user`` with the token answers 401 only when
         GitHub no longer accepts it. Anything else (200, 403, 5xx, a network error) is not
@@ -474,8 +525,12 @@ class GitHubOAuthHandler:
             logger.warning("github_grant_revoke_confirm_failed", error=type(e).__name__)
             return False
 
-    async def _get_login(self, access_token: str) -> str:
-        """The authenticated user's GitHub login (identity for logging; best-effort)."""
+    async def _get_identity(self, access_token: str) -> Tuple[str, Optional[str]]:
+        """The authenticated user's GitHub login and numeric user id, from one
+        ``GET /user`` (best-effort): ``(login, id)``. The login is ``"unknown"`` and the
+        id None when the read fails or the reply carries none. The id is returned as a
+        string of digits; anything that is not a positive whole number is None (issue
+        2457: an unknown id never blocks a connect and is never stored)."""
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.get(
@@ -486,10 +541,52 @@ class GitHubOAuthHandler:
                     },
                 ) as response:
                     if response.status != 200:
-                        return "unknown"
-                    return (await response.json()).get("login", "unknown")
+                        return "unknown", None
+                    body = await response.json()
         except Exception:
-            return "unknown"
+            return "unknown", None
+        if not isinstance(body, dict):
+            return "unknown", None
+        return body.get("login", "unknown"), github_user_id_from(body.get("id"))
+
+    async def _get_login(self, access_token: str) -> str:
+        """The authenticated user's GitHub login (identity for logging; best-effort)."""
+        return (await self._get_identity(access_token))[0]
+
+    async def read_github_user_id(self, access_token: str) -> Optional[str]:
+        """Issue 2457, the background fill: the numeric user id for a stored grant's own
+        token, or None when it could not be read. One ``GET /user``; nothing logged."""
+        return (await self._get_identity(access_token))[1]
+
+
+def github_user_id_from(value) -> Optional[str]:
+    """GitHub's numeric user id as a string of digits, or None. A bool, a float, a
+    negative or zero number, or a string that is not all digits is not an id."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return str(value) if value > 0 else None
+    if isinstance(value, str) and value.isdigit() and int(value) > 0:
+        return str(int(value))
+    return None
+
+
+# Issue 2457: CXO's words for the refusal (issue 2457, 2026-11-27; confirmed 2026-12-03,
+# mail 01M8ZGXW07). Shown once, in the failed-connect toast on Settings, Integrations
+# (``templates/integrations.html`` carries the same bytes; pinned). The card does not
+# change: nothing was stored. It names no account, email or id.
+GITHUB_LOGIN_HELD_LINE = (
+    "That GitHub account is already connected to another Piper account, so I didn't "
+    "connect it here. Disconnect it there first, or connect a different GitHub account."
+)
+#: The ``github_error`` code the callback redirects with for that refusal.
+GITHUB_LOGIN_HELD_ERROR_CODE = "already_connected"
+
+
+class GitHubLoginHeldByAnotherAccount(Exception):
+    """Issue 2457: the GitHub account being connected is already connected to another
+    Piper account (its binding is BOUND or STALE and its grant is still stored).
+    Nothing was stored for this account. Carries no account, login or id."""
 
 
 async def persist_github_connection(
@@ -500,8 +597,17 @@ async def persist_github_connection(
     grant_store=None,
     server_ref: Optional[str] = None,
     app_grant: Optional[GitHubAppGrant] = None,
+    github_user_id: Optional[str] = None,
 ) -> None:
     """Complete a GitHub connection (#1317 inc.2 slice D orchestration).
+
+    Issue 2457 (Arch 2026-11-27, 2026-12-03): THE ONE WRITE, so the one place that
+    decides whether this GitHub login may be bound here. Before anything is stored: if
+    ``github_user_id`` is known and ANOTHER owner's GitHub binding is to the same id,
+    BOUND or STALE, with a grant still stored, raise
+    ``GitHubLoginHeldByAnotherAccount`` and store nothing. The same owner reconnecting
+    their own login is never refused, and an unknown id never blocks. Decided here in
+    code, from stored facts; never from a model.
 
     Stores the user's OAuth grant encrypted (the #358 store via ``ConnectorGrantStore``)
     and marks the #1229 ``ConnectorBinding`` BOUND, recording the self-hosted server ref.
@@ -517,14 +623,32 @@ async def persist_github_connection(
     from .connector_grant_store import ConnectorGrantStore
 
     store = grant_store or ConnectorGrantStore()
+    bindings = ConnectorBindingRepository(session)
+    known_id = github_user_id_from(github_user_id)
+    if known_id is not None:
+        for other_owner in await bindings.other_owners_holding(
+            "github", known_id, excluding_owner=user_id
+        ):
+            # "With a grant still stored": a binding whose token is gone (the cutover
+            # deletes it) cannot be broken by, or break, anything at GitHub.
+            # A row that exists and cannot be read still counts as stored: refuse.
+            try:
+                held = bool(await store.get_encrypted_strict(session, str(other_owner), "github"))
+            except Exception:  # silent-ok: an unreadable grant row is a stored grant; the connect is refused, nothing is written
+                held = True
+            if held:
+                raise GitHubLoginHeldByAnotherAccount()
     if app_grant is not None:
         await store.store_app_grant(session, user_id, "github", app_grant)
     else:
         await store.store(session, user_id, "github", access_token)
-    await ConnectorBindingRepository(session).upsert(
+    await bindings.upsert(
         user_id,
         "github",
         status="bound",
+        # Issue 2457: the id of the account just connected, or None when it could not
+        # be read (so an earlier connection's id never survives onto this one).
+        external_account_id=known_id,
         # ADR-070-A (A1): managed bindings store the LOGICAL KEY; the URL
         # resolves from deployment config at connect-time (resolve_server_ref).
         # An explicit server_ref (BYOC literal) still passes through verbatim.
