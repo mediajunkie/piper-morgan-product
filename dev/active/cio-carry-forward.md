@@ -5,6 +5,8 @@ max_age_days: 1
 ---
 
 # CIO carry-forward — refreshed 2026-11-03 (10:07 START)
+**Now (12-04, 10:07 START)**: Hook diff (churn 1+1b) e27e14b95e on claude/cio-churn-hook, Lead and HOST read, awaiting Arch; then Pard/xian install. Proposal 2 with xian via Exec (01M912MM7Q). Logs-repo draft dev/2026/12/04/logs-repo-scoping-draft.md, recommend after the 12-05 measurement. Row 10a closed (don't build). whats-armed: the ledger named as readable by design. Sweep paste still xian's (253 heads). Usage 10%.
+
 **Now (12-04, morning mail wake)**: Branch sweep LANDED (first run Mon 12-07); one-time paste still xian's (expect 16 heads). Step 1k (owner labels) live, duty-cycle-tick v1.69. Retro finding to Exec (01M9114F3B). Capacity: landing is the limit; churn proposal 01M9123ZW5 awaits Arch (cache key) and Arch+HOST then xian (log batching). Re-measure pushes 12-05 START. OpenAI $4/day by hand until Lead's ceiling lands. Fly deny still 0.
 
 **Now (12-03, 22:07 STOP)**: day closed. Branch sweep still waits on xian's yes and paste (253 heads; expect 16 after). Fly deny 0. 2457's migration window is closed (on main, verified 20:19). Weekly meter reset to 0%. 12-04: row 10a.
