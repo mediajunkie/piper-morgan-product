@@ -49,7 +49,7 @@
 
 ## Prep, across both weeks
 
-5. **Account deletion (2158): ready to build.** CXO's flow is written. Step 1 (the shared inventory move) is done by whichever of 2158 and 2159 goes first. 2465 (shared chunks) gets Arch's ruling. The build is a later sprint's.
+5. **Account deletion (2158): ready to build.** CXO's flow and words are written (`docs/internal/design/account-deletion-flow-cxo-2026-12-04.md`, 12-04). PPM's two calls on it are in decisions.log (12-04): no trash window and no completion email in the first version, either of which xian may overturn. Step 1 (the shared inventory move) is done by whichever of 2158 and 2159 goes first. Still owed before its words ship: Lead (sync or async delete; a reusable password re-check), HOST or CIO (the log retention number), and Terms and `/privacy` matching. 2465 (shared chunks) gets Arch's ruling. The build is a later sprint's.
 
 ## xian's hands (kept small; each is a decision or a step only he can take)
 
@@ -57,6 +57,7 @@
 - One invite code for his own second account (2457's served refusal), yes or no. HOST's six custody conditions are in 01M90XCE6DGQ31Y7ABKCTXP87D.
 - Whether any beta account is on OpenAI (2506 R4(b)). That decides whether the OpenAI served reads need an account.
 - The document discussion's hour.
+- Optional: overturn either of PPM's 2158 calls (no trash window; no completion email). Silence leaves them as recorded.
 - Carried, with no team build behind them: 2473 (which Google project is home), 2503 step 1 (the cut-over dry run), 2504 (yes to push the MCP deploy guard), and the MCP dispatch (2471).
 
 ## Not in the set, with why
