@@ -3396,19 +3396,30 @@ class TodoIntentHandlers:
         keys = {k for k, v in args.items() if v not in (None, "", [], {})}
         if not keys or not keys <= set(TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS):
             return text
-        # The colon nearest the title that leaves something before the router's text.
-        # "note: add a todo: zz call mom" has two; taking the first would store the
-        # command as part of the title.
+        # Walk the colons from the one nearest the end. At each, ``typed`` is what the
+        # person wrote after it.
+        # - ``typed`` equals the router's text: nothing was dropped. STOP. (Arch's catch,
+        #   2026-12-04: without this, "note: add a todo: call mom" walked on to the first
+        #   colon and stored "add a todo: call mom".)
+        # - ``typed`` is longer and ends with the router's text at a word: those leading
+        #   words are what was dropped. Keep ``typed``.
+        # - ``typed`` is the END of the router's text: this colon is inside the title
+        #   ("re: send the contract"). Look at the colon before it.
+        # - anything else: the router's text.
         rest = message or ""
+        want = text.lower()
         while ":" in rest:
-            rest, _colon, after = rest.rpartition(":")
-            typed = " ".join((after + message[len(rest) + 1 + len(after) :]).split())
-            if (
-                len(typed) > len(text)
-                and typed.lower().endswith(text.lower())
-                and typed[len(typed) - len(text) - 1].isspace()  # starts at a word
-            ):
-                return typed
+            rest, _colon, _after = rest.rpartition(":")
+            typed = " ".join(message[len(rest) + 1 :].split())
+            low = typed.lower()
+            if low == want:
+                return text
+            if len(low) > len(want):
+                if low.endswith(want) and typed[len(typed) - len(text) - 1].isspace():
+                    return typed
+                return text
+            if not want.endswith(low):
+                return text
         return text
 
     @staticmethod

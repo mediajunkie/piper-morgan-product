@@ -116,6 +116,18 @@ def test_the_routers_text_must_start_at_a_word():
     )
 
 
+def test_a_colon_where_nothing_was_dropped_ends_the_search():
+    """Arch's catch (mail 01M91MY5EK): "the dropped words are the only difference" means
+    a colon after which the typed words ARE the router's text stops the walk. The first
+    version went on to the earlier colon and stored the command as part of the title."""
+    assert _stored("note: add a todo: call mom", {"text": "call mom"}) == "call mom"
+    assert _stored("add a todo: buy milk", {"text": "buy milk"}) == "buy milk"
+    assert _stored("reminder for me: add a todo: Call Mom", {"text": "call mom"}) == "call mom"
+    # A colon inside the title is walked past, and the search still stops where the
+    # typed words equal the router's text.
+    assert _stored("note: add a todo: re: send it", {"text": "re: send it"}) == "re: send it"
+
+
 def test_with_several_colons_it_is_the_one_nearest_the_title():
     assert _stored("note: add a todo: zz call mom", {"text": "call mom"}) == "zz call mom"
     assert _stored("add a todo: zz re: send the contract", {"text": "re: send the contract"}) == (
