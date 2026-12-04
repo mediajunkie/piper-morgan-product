@@ -35,6 +35,7 @@ So `dev/20NN/` can't move as a folder. Only the session logs move, by filename. 
 
 - **Exposure (HOST 01M912RXYB):** a private logs repo stops new log lines reaching a public page, which helps rule 8. It doesn't repair what's already public; that would be a history rewrite, xian's call. HOST's conditions come first: the guards installed in the new repo, the push credential's scope read, and evidence rows that carry facts rather than links a public reader can't follow.
 - **Docs' omnibus, Comms' narrative and CIO's detectors** all read the logs, so each needs repointing to a second checkout.
+- **Public links into logs (Docs 01M913B4XQ, `grep` counts):** 536 markdown files under `docs/` name a `dev/YYYY/` path, and 270 of them are omnibus logs citing their source logs. In a private repo, new dates stop resolving for public readers while old ones still do. Omnibus would need to carry the facts, with a repo-qualified pointer. Untested: how the link checker (ceiling 50) treats a plain path in prose. Docs also counts 10 skills and 63 scripts in its lane (a different slice from section 2, with overlap). Docs' view matches HOST's: decide after the measurement; for exposure, repoint everything in one change with the guards installed first.
 - **History:** `git log` and blame for a log file stay in this repo up to the split, then continue in the new one.
 - **The mail-v4 precedent:** one more clone to keep fresh in every worktree, and one more place a push can race. It worked, but it took a pilot and a fallback period.
 
