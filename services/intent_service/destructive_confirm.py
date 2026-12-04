@@ -652,10 +652,22 @@ def _named_delete_words_as_typed(message: str) -> str:
     or changed with it."""
     from services.intent_service.todo_handlers import _STOPWORDS
 
+    # Word spans by a plain scan (letters, digits, underscore), the same words the key's
+    # ``\w+`` finds. No pattern here: this file's binder count is a ratchet.
+    spans: List[Tuple[int, int]] = []
+    start = -1
+    for i, ch in enumerate(message + " "):
+        if ch.isalnum() or ch == "_":
+            if start < 0:
+                start = i
+        elif start >= 0:
+            spans.append((start, i))
+            start = -1
     kept = [
-        m
-        for m in re.finditer(r"\w+", message)
-        if m.group().lower() not in _STOPWORDS and m.group().lower() not in _DELETE_COMMAND_NOISE
+        (a, b)
+        for a, b in spans
+        if message[a:b].lower() not in _STOPWORDS
+        and message[a:b].lower() not in _DELETE_COMMAND_NOISE
     ]
     if not kept:
         return ""
@@ -665,7 +677,7 @@ def _named_delete_words_as_typed(message: str) -> str:
         end = message.find(closer, start + 1) if start != -1 else -1
         if end != -1 and message[start + 1 : end].strip():
             return " ".join(message[start + 1 : end].split())
-    return " ".join(message[kept[0].start() : kept[-1].end()].split())
+    return " ".join(message[kept[0][0] : kept[-1][1]].split())
 
 
 # #1987: the words that POINT at something already in the conversation. A
