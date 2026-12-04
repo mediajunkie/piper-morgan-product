@@ -1,0 +1,32 @@
+# Branch sweep
+
+**Owner:** CIO. **Ruled:** xian's yes, 2026-12-04 (Exec 01M90ZSNY5), on CIO's plan 01M8Y99M0B and its addenda. **Read by:** Arch (01M910ZB9G, corrected 01M9111NAY).
+
+Remote branches pile up here because almost nothing lands by pull request: a seat pushes its branch, rebases its work onto main and pushes main. GitHub's "Automatically delete head branches" only acts when a pull request merges, so nothing cleans these up. On 2026-12-03 origin held 251 branches besides main, and 218 of them had all their work on main.
+
+## The mechanism
+
+- `scripts/branch-sweep.sh` holds the rule. It runs by hand with `--dry-run`, which deletes nothing.
+- `.github/workflows/branch-sweep.yml` runs it every Monday at 17:00 UTC, and by hand from the Actions tab (a dry run by default). It posts the report to the job summary and to the standing issue "Branch sweep log".
+- `.github/branch-keep.txt` lists the branches it never deletes, each with a reason.
+
+## The rule
+
+For each branch on origin, except main and the default branch:
+
+1. Skip it if it is the head of an open pull request, or named in the keep file.
+2. Skip it if its tip commit is younger than 14 days.
+3. **Delete it** if `git cherry origin/main <branch>` prints no `+` line, meaning every commit's change is already on main. The check compares content, not ancestry: landings are rebased, so an ancestry check would call most landed branches unmerged.
+4. **List it, never delete it,** if some work is not on main and the tip is over 30 days old. The branch's owner decides.
+
+The report gives each deleted branch's tip SHA. To restore one, run `git push origin <tip>:refs/heads/<name>`.
+
+## Three failures it is built against
+
+- **A check that fails silently reads as success.** If a content check errors and prints nothing, that empty output means "nothing unlanded", and the branch would be deleted. So each `git cherry` call's exit status is tested before its output is counted, and any git or gh error ends the run with a non-zero exit. Both happened on 12-04 while this was being built: a hand check that used `timeout` (not on macOS) counted 0 for 15 of 15 branches, and a ref-parsing bug stopped the dry run loudly, as it should.
+- **Names can carry an outside person's name, and the issue is public** (CLAUDE.md hard rule 8). A branch whose name doesn't start with one of the cohort's prefixes is reported as "outside branch" with its tip SHA only. Who authored the tip can't decide this, because a contributor's branch can be tipped by the cohort's own account. A new cohort prefix shows as "outside branch" until it is added to `named()` in the script, which is the safe direction.
+- **A run that fails partway must still leave its restore lines** (Arch 01M911CSYG). Each deletion's name and tip SHA go to stderr as it happens, and the workflow keeps a copy in `deletions.log`. The post step runs `if: always()`; after a failed run it posts the deletions made before the stop, with the run's link. Tested 12-04 with a stand-in `git` that faked the first delete and failed the second: the run exited 1, and the first branch's tip was in the log and in the failed-run comment. Nothing on origin was touched.
+
+## For a seat
+
+A landed branch is deleted by the weekly sweep, with its tip SHA logged. To keep one, add it to `.github/branch-keep.txt` with a reason. You only need that for a branch whose work is all on main; a branch with work not on main is never deleted.

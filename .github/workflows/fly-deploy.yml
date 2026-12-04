@@ -719,12 +719,28 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Issue 2504: the migration guard below compares this commit with the commit beta
+          # serves, and checks that one is an ancestor of the other. That needs history.
+          # No ref is set: the job still builds the dispatched commit.
+          fetch-depth: 0
 
       - name: Refuse anything but main's own config for this app
         run: |
           [ "${GITHUB_REF}" = "refs/heads/main" ] || { echo "::error title=Not main::The MCP deploy runs from main only."; exit 1; }
           grep -qx 'app = "piper-morgan-mcp"' fly.mcp.toml || { echo "::error title=Wrong app::fly.mcp.toml does not name piper-morgan-mcp."; exit 1; }
           echo "MCP deploy of main ${GITHUB_SHA}"
+
+      - name: Refuse when main has a migration beta has not run
+        # Issue 2504 (Arch's rule, 2026-12-03). The MCP app shares beta's database and this
+        # job runs no migration. So it deploys only from a commit with no change under
+        # alembic/versions since the commit beta serves. An unknown never passes: a served
+        # sha that cannot be read, is not a full sha, or is not in this commit's history
+        # refuses too. The script runs no flyctl and reads no secret.
+        run: |
+          beta_sha="$(curl -fsS --max-time 10 https://alpha.pipermorgan.ai/health \
+                      | python3 -c 'import sys,json; print(json.load(sys.stdin).get("git_sha",""))' 2>/dev/null || true)"
+          bash scripts/mcp_migration_guard.sh "${beta_sha}" "${GITHUB_SHA}"
 
       - name: Is the MCP deploy token present?
         id: mcp_gate

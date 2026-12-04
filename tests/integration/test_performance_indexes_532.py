@@ -14,6 +14,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from services.database.models import ConversationTurnDB
 
 
+async def _index_present(db_session, table: str, index: str) -> bool:
+    """Issue 2515 (Arch, 2026-12-04): what the timed tests in this file assert in place
+    of a wall-clock bound. The time stood in for "this index exists and the query
+    works"; on a shared runner it measured the runner. Presence in ``pg_indexes`` is a
+    fact about the schema the migration built. The planner's choice is not asserted by
+    these tests: on a few rows it need not use the index."""
+    result = await db_session.execute(
+        text("SELECT indexname FROM pg_indexes WHERE tablename = :table AND indexname = :index"),
+        {"table": table, "index": index},
+    )
+    return result.scalar() is not None
+
+
 async def _seed_conversation(session, conv_id: str) -> None:
     """conversation_turns FKs to conversations (#840-era hardening) — turns need
     a real parent row (and the conversation a real user)."""
@@ -505,7 +518,10 @@ class TestIntentIndexPerformanceBaselines:
         elapsed = time.perf_counter() - start
 
         # Should complete quickly
-        assert elapsed < 0.1, f"Intent filtering took {elapsed*1000:.2f}ms (target <100ms)"
+        print(f"Intent filtering took {elapsed*1000:.2f} ms (information only; issue 2515)")
+        assert await _index_present(
+            db_session, "conversation_turns", "idx_conversation_turns_intent"
+        )
         # Should find the expected number of questions
         expected_questions = 50 // 4  # 4 different intents, so ~12-13 questions
         assert len(rows) > 0, "Should find at least some questions"
@@ -552,7 +568,10 @@ class TestIntentIndexPerformanceBaselines:
         elapsed = time.perf_counter() - start
 
         # Should complete quickly
-        assert elapsed < 0.2, f"Intent aggregation took {elapsed*1000:.2f}ms (target <200ms)"
+        print(f"Intent aggregation took {elapsed*1000:.2f} ms (information only; issue 2515)")
+        assert await _index_present(
+            db_session, "conversation_turns", "idx_conversation_turns_conv_intent"
+        )
         # Should have multiple intent groups
         assert len(rows) >= 3, "Should find at least 3 different intent types"
 
@@ -610,7 +629,10 @@ class TestIntentIndexPerformanceBaselines:
         elapsed = time.perf_counter() - start
 
         # Should be very fast (composite index optimization)
-        assert elapsed < 0.05, f"Composite query took {elapsed*1000:.2f}ms (target <50ms)"
+        print(f"Composite query took {elapsed*1000:.2f} ms (information only; issue 2515)")
+        assert await _index_present(
+            db_session, "conversation_turns", "idx_conversation_turns_conv_intent"
+        )
         assert len(rows) >= 1, "Should find the test turn"
 
 

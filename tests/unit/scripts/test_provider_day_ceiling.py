@@ -1,0 +1,263 @@
+"""The OpenAI day ceiling across all seats (xian, 2026-12-04; Arch's ruling, mail
+01M9105BQZ; a shrink under ADR-084 D2).
+
+xian: "We may need to watch OpenAI spending more closely as I don't have an expensive
+plan there and thus no free credits. We may need more than a per-run cap." On that day
+one seat's runs cost $3.62 on OpenAI, each inside its own per-run cap.
+
+The rule: $4.00 a day and $20.00 a month for OpenAI, counted across every seat on the
+machine in one shared ledger, enforced in ``scripts/dev_key_binding.py``, the place every
+paid in-process run already passes through. A run refuses before any call when what the
+ledger holds plus the run's cap would pass a line. An unknown never passes: a missing,
+unreadable or unparseable ledger refuses.
+
+Layer: the binder with a stand-in provider and a temporary ledger (the folder's
+conftest). Nothing is sent, every key is a made-up string, and the real ledger under
+``~/.piper-shared/`` is never touched.
+"""
+
+import json
+import multiprocessing
+import stat
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import dev_key_binding as binder  # noqa: E402
+
+TODAY = "2026-12-04"
+
+
+@pytest.fixture
+def env(monkeypatch):
+    monkeypatch.setenv("PIPER_CREDENTIAL_STORE", "db")
+    monkeypatch.setenv("OPENAI_API_KEY", "fake-env-openai")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "fake-env-anthropic")
+    monkeypatch.setattr(binder, "_pacific_today", lambda: TODAY)
+
+
+def _write(ledger, *rows):
+    ledger.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+
+def _row(usd, provider="openai", date=TODAY):
+    return {"provider": provider, "date": date, "at": "09:00:00", "usd": usd, "run": "t"}
+
+
+def test_the_ruled_numbers():
+    assert binder.PROVIDER_DAY_CEILING_USD == {"openai": 4.00}
+    assert binder.PROVIDER_MONTH_CEILING_USD == {"openai": 20.00}
+    assert binder.PER_RUN_USD_WITHOUT_ASKING == 10.00  # the per-run word stands
+
+
+def test_the_ledger_file_name_is_one_the_shared_folders_deny_patterns_do_not_match():
+    """HOST, 2026-12-04: a name with one of these words would block the binder itself."""
+    real = Path.home() / ".piper-shared" / "llm-spend-ledger.jsonl"
+    for word in ("credential", "token", "secret"):
+        assert word not in real.name.lower()
+
+
+# --- before the run -----------------------------------------------------------------
+
+
+def test_a_run_inside_both_lines_starts_and_prints_both_figures(env, own_spend_ledger, capsys):
+    _write(own_spend_ledger, _row(1.25), _row(2.00, date="2026-12-01"))
+    with binder.developer_keys_bound(providers=("openai",), max_usd=0.50, planned_calls=3):
+        pass
+    out = capsys.readouterr().out
+    assert "PLANNED: 3 model calls on openai. Cap $0.50." in out
+    assert (
+        "openai before this run: $1.25 of $4.00 today, $3.25 of $20.00 this month, all seats."
+        in out
+    )
+
+
+def test_a_run_whose_cap_would_pass_the_day_line_refuses_before_any_key_lookup(
+    env, own_spend_ledger, monkeypatch
+):
+    _write(own_spend_ledger, _row(3.62))
+    monkeypatch.setattr(binder, "_developer_keys", lambda p: pytest.fail("a key was looked up"))
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(providers=("openai",), max_usd=0.50):
+            pytest.fail("the block ran")
+    message = str(exc.value)
+    assert "$3.62 recorded today across all seats" in message
+    assert "would pass the $4.00 day ceiling ($0.38 is left)" in message
+    assert "Refusing before the first call" in message
+
+
+def test_a_cap_that_exactly_reaches_the_day_line_is_allowed(env, own_spend_ledger):
+    _write(own_spend_ledger, _row(3.62))
+    with binder.developer_keys_bound(providers=("openai",), max_usd=0.38):
+        pass
+
+
+def test_a_run_whose_cap_would_pass_the_month_line_refuses(env, own_spend_ledger):
+    earlier = [_row(3.90, date=f"2026-12-0{d}") for d in (1, 2, 3)] + [
+        _row(3.90, date="2026-12-10"),
+        _row(3.90, date="2026-12-11"),
+    ]
+    _write(own_spend_ledger, *earlier)  # $19.50 this month, $0 today
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(providers=("openai",), max_usd=1.00):
+            pytest.fail("the block ran")
+    assert "$19.50 recorded this month" in str(exc.value)
+    assert "would pass the $20.00 month line ($0.50 is left)" in str(exc.value)
+
+
+def test_last_month_and_other_providers_do_not_count(env, own_spend_ledger):
+    _write(
+        own_spend_ledger,
+        _row(19.00, date="2026-11-30"),
+        _row(50.00, provider="anthropic"),
+    )
+    assert binder.recorded_provider_spend("openai") == (0.0, 0.0)
+    with binder.developer_keys_bound(providers=("openai",), max_usd=4.00):
+        pass
+
+
+def test_anthropic_has_no_ceiling_and_never_reads_the_ledger(env, own_spend_ledger):
+    own_spend_ledger.unlink()  # a missing ledger would refuse a capped provider
+    with binder.developer_keys_bound(providers=("anthropic",), max_usd=9.00):
+        pass
+    assert not own_spend_ledger.exists()
+
+
+# --- an unknown never passes --------------------------------------------------------
+
+
+def test_a_missing_ledger_refuses_and_says_how_it_is_created(env, own_spend_ledger):
+    own_spend_ledger.unlink()
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(providers=("openai",), max_usd=0.10):
+            pytest.fail("the block ran")
+    assert "ledger is missing" in str(exc.value) and "unknown" in str(exc.value)
+    assert "--init-spend-ledger" in str(exc.value)
+    assert not own_spend_ledger.exists()  # the binder does not create it by itself
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "not json",
+        '{"provider": "openai", "date": "2026-12-04"}',
+        '{"provider": "openai", "date": "2026-12-04", "usd": "1.0"}',
+        '{"provider": "openai", "date": "2026-12-04", "usd": -1}',
+        '{"provider": "openai", "date": "yesterday", "usd": 1}',
+        '{"provider": "openai", "date": "2026-12-04", "usd": true}',
+        "[1, 2, 3]",
+    ],
+)
+def test_a_line_that_cannot_be_read_refuses(env, own_spend_ledger, line):
+    own_spend_ledger.write_text(json.dumps(_row(0.10)) + "\n" + line + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(providers=("openai",), max_usd=0.10):
+            pytest.fail("the block ran")
+    assert "line 2 of the shared spend ledger cannot be read" in str(exc.value)
+
+
+def test_a_ledger_that_cannot_be_opened_refuses(env, own_spend_ledger):
+    own_spend_ledger.chmod(0)
+    try:
+        with pytest.raises(SystemExit) as exc:
+            with binder.developer_keys_bound(providers=("openai",), max_usd=0.10):
+                pytest.fail("the block ran")
+    finally:
+        own_spend_ledger.chmod(0o600)
+    assert "could not be read" in str(exc.value)
+
+
+# --- after the run ------------------------------------------------------------------
+
+
+def test_what_the_run_cost_is_appended_and_the_next_run_sees_it(env, own_spend_ledger, capsys):
+    from services.llm import spend_cap
+
+    with binder.developer_keys_bound(providers=("openai",), max_usd=1.00):
+        cap = spend_cap.current_cap()
+        reservation = cap.reserve("gpt-4o-mini", 400_000, 1000)
+        cap.settle(reservation, {"input_tokens": 100_000, "output_tokens": 1_000})
+        spent = cap.counted_usd
+    assert spent > 0
+    rows = [json.loads(line) for line in own_spend_ledger.read_text().splitlines()]
+    assert len(rows) == 1
+    assert rows[0]["provider"] == "openai" and rows[0]["date"] == TODAY
+    assert rows[0]["usd"] == pytest.approx(spent, abs=1e-6)
+    assert set(rows[0]) == {"provider", "date", "at", "usd", "run"}  # no key, no prompt
+    assert "fake-env-openai" not in own_spend_ledger.read_text()
+    day, month = binder.recorded_provider_spend("openai")
+    assert day == pytest.approx(spent, abs=1e-6) and month == day
+
+
+def test_a_run_that_made_no_call_still_leaves_a_line_of_zero(env, own_spend_ledger):
+    with binder.developer_keys_bound(providers=("openai",), max_usd=0.10):
+        pass
+    [row] = [json.loads(line) for line in own_spend_ledger.read_text().splitlines()]
+    assert row["usd"] == 0
+
+
+def test_a_run_that_raises_is_still_recorded(env, own_spend_ledger):
+    with pytest.raises(RuntimeError):
+        with binder.developer_keys_bound(providers=("openai",), max_usd=0.10):
+            raise RuntimeError("the script failed")
+    assert len(own_spend_ledger.read_text().splitlines()) == 1
+
+
+def test_a_spend_that_cannot_be_written_stops_with_the_figure(env, own_spend_ledger, monkeypatch):
+    def cannot(*a, **k):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(binder, "record_provider_spend", cannot)
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(providers=("openai",), max_usd=0.10):
+            pass
+    assert "could NOT be written to the shared ledger" in str(exc.value)
+
+
+def _append_many(path, count):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import dev_key_binding as b
+
+    b.SPEND_LEDGER_PATH = Path(path)
+    for i in range(count):
+        b.record_provider_spend("openai", 0.01, f"p{i}")
+
+
+def test_two_processes_appending_at_once_lose_no_line(own_spend_ledger):
+    """Arch's condition: the append takes a file lock."""
+    ctx = multiprocessing.get_context("spawn")
+    workers = [
+        ctx.Process(target=_append_many, args=(str(own_spend_ledger), 100)) for _ in range(2)
+    ]
+    for w in workers:
+        w.start()
+    for w in workers:
+        w.join(60)
+        assert w.exitcode == 0
+    lines = own_spend_ledger.read_text().splitlines()
+    assert len(lines) == 200
+    assert all(json.loads(line)["usd"] == 0.01 for line in lines)  # no torn line
+
+
+# --- creating the ledger ------------------------------------------------------------
+
+
+def test_init_creates_an_empty_0600_file_once(own_spend_ledger):
+    own_spend_ledger.unlink()
+    assert "created an empty ledger" in binder.init_spend_ledger()
+    assert own_spend_ledger.read_text() == ""
+    assert stat.S_IMODE(own_spend_ledger.stat().st_mode) == 0o600
+    own_spend_ledger.write_text(json.dumps(_row(1.0)) + "\n")
+    assert "already exists" in binder.init_spend_ledger()
+    assert own_spend_ledger.read_text() != ""  # never emptied
+
+
+def test_the_existing_per_run_cap_still_applies_inside_the_day_line(env, own_spend_ledger):
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(providers=("openai",), max_usd=11.00):
+            pytest.fail("the block ran")
+    assert "approv" in str(exc.value).lower()

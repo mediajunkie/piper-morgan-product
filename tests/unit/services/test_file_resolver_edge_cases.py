@@ -214,13 +214,21 @@ class TestFileResolverEdgeCases:
                 action="analyze_document",
                 context={"original_message": "analyze document_50"},
             )
+            # Issue 2515 (Arch, 2026-12-04): no wall-clock bound. The timed window holds
+            # database reads through FileRepository, so a bound measures the shared
+            # runner (this file is in the smoke tier). The duration is printed as
+            # information; what gates is what the resolver returns among 100 files.
             start_time = time.time()
             try:
                 file_id, confidence = await resolver.resolve_file_reference(intent, owner_id)
                 elapsed = (time.time() - start_time) * 1000  # Convert to ms
-                assert elapsed < 100, f"Resolution took {elapsed:.2f}ms, should be <100ms"
+                print(f"resolve_file_reference took {elapsed:.2f} ms (information only)")
                 assert file_id is not None
-            except AmbiguousFileReferenceError:
-                # Ambiguity is acceptable - still verify performance
+                assert 0.0 <= confidence <= 1.0
+            except AmbiguousFileReferenceError as ambiguous:
+                # Ambiguity is acceptable: the resolver names the files it could not
+                # choose between, and every one of them is this owner's.
                 elapsed = (time.time() - start_time) * 1000  # Convert to ms
-                assert elapsed < 100, f"Resolution took {elapsed:.2f}ms, should be <100ms"
+                print(f"resolve_file_reference took {elapsed:.2f} ms (information only)")
+                assert len(ambiguous.files) >= 2
+                assert all(f.filename.startswith("document_") for f in ambiguous.files)

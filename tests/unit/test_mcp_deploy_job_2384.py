@@ -55,7 +55,9 @@ def test_it_deploys_the_dispatched_main_sha_to_the_mcp_app_and_nothing_else():
     checkout = next(
         s for s in MCP["steps"] if str(s.get("uses", "")).startswith("actions/checkout")
     )
-    assert "with" not in checkout  # no ref override: it builds the dispatched commit
+    # No ref override: it builds the dispatched commit. Issue 2504 added full history
+    # (and nothing else) for the migration guard.
+    assert checkout.get("with") == {"fetch-depth": 0}
 
 
 def test_the_token_lives_in_the_mcp_environment_and_only_this_job_names_it():
