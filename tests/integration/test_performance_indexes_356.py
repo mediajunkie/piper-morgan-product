@@ -14,6 +14,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from services.database.models import AuditLog, ConversationDB, ConversationTurnDB, FeedbackDB, User
 
 
+async def _index_present(db_session, table: str, index: str) -> bool:
+    """Issue 2515 (Arch, 2026-12-04): what the timed tests in this file assert in place
+    of a wall-clock bound. The time stood in for "this index exists and the query
+    works"; on a shared runner it measured the runner. Presence in ``pg_indexes`` is a
+    fact about the schema the migration built. The planner's choice is not asserted by
+    these tests: on a few rows it need not use the index."""
+    result = await db_session.execute(
+        text("SELECT indexname FROM pg_indexes WHERE tablename = :table AND indexname = :index"),
+        {"table": table, "index": index},
+    )
+    return result.scalar() is not None
+
+
 async def _seed_conversation(session, conv_id: str) -> None:
     """conversation_turns FKs to conversations — turns need a real parent
     (and the conversation a real user). Mirrors the 532 file's helper."""
@@ -359,8 +372,9 @@ class TestPerformanceBaselines:
         elapsed = time.perf_counter() - start
 
         # Should complete quickly (less than 100ms even for demonstration)
-        assert elapsed < 0.1, f"Conversation listing took {elapsed*1000:.2f}ms"
-        assert len(rows) <= 10
+        print(f"Conversation listing took {elapsed*1000:.2f} ms (information only; issue 2515)")
+        assert await _index_present(db_session, "conversations", "idx_conversations_user_created")
+        assert len(rows) == 10  # the ten conversations created above, for this user
 
     @pytest.mark.asyncio
     async def test_context_window_retrieval_completes(self, db_session: AsyncSession):
@@ -401,7 +415,10 @@ class TestPerformanceBaselines:
         elapsed = time.perf_counter() - start
 
         # Should complete quickly
-        assert elapsed < 0.1, f"Context window retrieval took {elapsed*1000:.2f}ms"
+        print(f"Context window retrieval took {elapsed*1000:.2f} ms (information only; issue 2515)")
+        assert await _index_present(
+            db_session, "conversation_turns", "idx_conversation_turns_conv_created"
+        )
         assert len(rows) == 10
 
 

@@ -50,10 +50,15 @@ Usage::
 from __future__ import annotations
 
 import contextlib
+import fcntl
+import json
 import os
 import re
 import sys
-from typing import Dict, Iterator, Optional, Sequence
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, Iterator, List, Optional, Sequence, Tuple
+from zoneinfo import ZoneInfo
 
 KNOWN_PROVIDERS = ("anthropic", "openai")
 # The most a seat's run may spend without asking (xian, 2026-11-16; ADR-084 D2,
@@ -61,6 +66,21 @@ KNOWN_PROVIDERS = ("anthropic", "openai")
 # A higher cap needs the mail id of Exec's relay of xian's approval.
 PER_RUN_USD_WITHOUT_ASKING = 10.00
 _MAIL_ID = re.compile(r"^01[0-9A-HJKMNP-TV-Z]{24}$")
+
+# A provider's ceiling across EVERY seat on this machine, on top of the per-run cap
+# (xian, 2026-12-04: "We may need to watch OpenAI spending more closely ... We may need
+# more than a per-run cap."; Arch's ruling the same day, mail 01M9105BQZ; a shrink
+# under ADR-084 D2). The OpenAI seat key's own limit is $25 a month, enforced by OpenAI
+# but not instantly (CIO, 2026-12-04), so the month line here sits under it.
+PROVIDER_DAY_CEILING_USD: Dict[str, float] = {"openai": 4.00}
+PROVIDER_MONTH_CEILING_USD: Dict[str, float] = {"openai": 20.00}
+# One file for all seats: provider, Pacific date, the time, the dollars and the run's
+# name. Never a key, a token or a prompt. HOST (2026-12-04): under ~/.piper-shared/,
+# mode 0600, written by this module only, and a name the fleet's deny patterns on that
+# folder do not match.
+SPEND_LEDGER_PATH = Path.home() / ".piper-shared" / "llm-spend-ledger.jsonl"
+_PACIFIC = ZoneInfo("America/Los_Angeles")
+_LEDGER_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _ENV_VAR = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}
 _ALLOWED_STORES = ("db", "keychain")
 
@@ -179,6 +199,131 @@ def _refuse(message: str) -> None:
     sys.exit(f"dev_key_binding: {message}")
 
 
+def _pacific_today() -> str:
+    return datetime.now(_PACIFIC).strftime("%Y-%m-%d")
+
+
+def init_spend_ledger() -> str:
+    """Create the shared ledger, empty and mode 0600, when it does not exist. A person
+    or a seat runs this once, on purpose: the binder never creates it by itself, so a
+    ledger that has gone missing stops capped runs instead of quietly starting at zero."""
+    if SPEND_LEDGER_PATH.exists():
+        return f"the ledger already exists at {SPEND_LEDGER_PATH}; nothing changed"
+    if not SPEND_LEDGER_PATH.parent.is_dir():
+        _refuse(f"{SPEND_LEDGER_PATH.parent} is not a folder; the ledger was not created.")
+    fd = os.open(SPEND_LEDGER_PATH, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    os.close(fd)
+    return f"created an empty ledger at {SPEND_LEDGER_PATH} (mode 0600)"
+
+
+def recorded_provider_spend(provider: str, today: Optional[str] = None) -> Tuple[float, float]:
+    """What the ledger holds for ``provider``: (today, this month), Pacific dates.
+
+    An unknown never passes: a missing ledger, one that cannot be read, or one holding a
+    line this cannot parse REFUSES the run. It never counts as zero."""
+    day = today or _pacific_today()
+    month = day[:7]
+    if not SPEND_LEDGER_PATH.exists():
+        _refuse(
+            f"the shared spend ledger is missing ({SPEND_LEDGER_PATH}), so what {provider} "
+            "has cost today is unknown. Refusing before the first call. If it has never "
+            "existed on this machine, create it once with: "
+            "python scripts/dev_key_binding.py --init-spend-ledger"
+        )
+    try:
+        with SPEND_LEDGER_PATH.open("r", encoding="utf-8") as ledger:
+            fcntl.flock(ledger, fcntl.LOCK_SH)
+            try:
+                lines = ledger.read().splitlines()
+            finally:
+                fcntl.flock(ledger, fcntl.LOCK_UN)
+    except OSError as e:
+        _refuse(
+            f"the shared spend ledger could not be read ({type(e).__name__}), so what "
+            f"{provider} has cost today is unknown. Refusing before the first call."
+        )
+    day_usd = month_usd = 0.0
+    for number, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+            row_provider, row_date, usd = row["provider"], row["date"], row["usd"]
+            if (
+                not isinstance(row_provider, str)
+                or not isinstance(row_date, str)
+                or not _LEDGER_DATE.match(row_date)
+                or isinstance(usd, bool)
+                or not isinstance(usd, (int, float))
+                or usd < 0
+            ):
+                raise ValueError("a field has the wrong shape")
+        except (ValueError, KeyError, TypeError):
+            _refuse(
+                f"line {number} of the shared spend ledger cannot be read, so the total is "
+                "unknown. Refusing before the first call. Do not edit the ledger by hand; "
+                "tell Lead and Arch."
+            )
+        if row_provider != provider:
+            continue
+        if row_date[:7] == month:
+            month_usd += float(usd)
+        if row_date == day:
+            day_usd += float(usd)
+    return day_usd, month_usd
+
+
+def record_provider_spend(provider: str, usd: float, run: str) -> None:
+    """Append one line for a finished run, under an exclusive lock, so two seats ending
+    runs at the same moment cannot lose a line. Raises OSError when it cannot write."""
+    row = {
+        "provider": provider,
+        "date": _pacific_today(),
+        "at": datetime.now(_PACIFIC).strftime("%H:%M:%S"),
+        "usd": round(float(usd), 6),
+        "run": run,
+    }
+    with SPEND_LEDGER_PATH.open("a", encoding="utf-8") as ledger:
+        fcntl.flock(ledger, fcntl.LOCK_EX)
+        try:
+            ledger.write(json.dumps(row, sort_keys=True) + "\n")
+            ledger.flush()
+            os.fsync(ledger.fileno())
+        finally:
+            fcntl.flock(ledger, fcntl.LOCK_UN)
+
+
+def _checked_provider_ceilings(providers: Sequence[str], cap_usd: float) -> List[str]:
+    """For each named provider that has a ceiling: refuse when what the ledger holds plus
+    this run's cap would pass the day line or the month line. Returns the sentences the
+    PLANNED line prints. Runs before any key lookup and before any call."""
+    notes: List[str] = []
+    for provider in providers:
+        if provider not in PROVIDER_DAY_CEILING_USD:
+            continue
+        day_line = PROVIDER_DAY_CEILING_USD[provider]
+        month_line = PROVIDER_MONTH_CEILING_USD[provider]
+        day_usd, month_usd = recorded_provider_spend(provider)
+        if day_usd + cap_usd > day_line + 1e-9:
+            _refuse(
+                f"{provider} has ${day_usd:.2f} recorded today across all seats, and this "
+                f"run's ${cap_usd:.2f} cap would pass the ${day_line:.2f} day ceiling "
+                f"(${day_line - day_usd:.2f} is left). Refusing before the first call. "
+                "Lower --max-usd to what is left, or run it tomorrow."
+            )
+        if month_usd + cap_usd > month_line + 1e-9:
+            _refuse(
+                f"{provider} has ${month_usd:.2f} recorded this month across all seats, and "
+                f"this run's ${cap_usd:.2f} cap would pass the ${month_line:.2f} month line "
+                f"(${month_line - month_usd:.2f} is left). Refusing before the first call."
+            )
+        notes.append(
+            f"{provider} before this run: ${day_usd:.2f} of ${day_line:.2f} today, "
+            f"${month_usd:.2f} of ${month_line:.2f} this month, all seats."
+        )
+    return notes
+
+
 def _developer_keys(providers: Sequence[str]) -> Dict[str, str]:
     """Resolve a key for each named provider; exit before any call if one is missing."""
     if not providers:
@@ -260,6 +405,7 @@ def developer_keys_bound(
 
     cap_usd = _checked_cap(max_usd)
     _checked_approval(cap_usd, approved_by)
+    ceiling_notes = _checked_provider_ceilings(tuple(providers), cap_usd)
     keys = _developer_keys(tuple(providers))
     if announce:
         print(
@@ -268,6 +414,9 @@ def developer_keys_bound(
             ),
             flush=True,
         )
+    # Printed whether or not the script announces its own PLANNED line (a batch submit).
+    for note in ceiling_notes:
+        print(note, flush=True)
     with spend_cap(cap_usd) as cap:
         try:
             with request_api_key(keys):
@@ -275,9 +424,33 @@ def developer_keys_bound(
         finally:
             if announce:
                 print(cap.cost_line(), flush=True)
+            # What this run cost goes on the shared ledger for each provider that has a
+            # ceiling. Calls still in flight count at their reservation: a doubt counts
+            # against the total. A run naming several providers charges the whole figure
+            # to each capped one, since the cap keeps no split; it can only over-count.
+            spent = cap.counted_usd + cap.reserved_usd
+            for provider in providers:
+                if provider not in PROVIDER_DAY_CEILING_USD:
+                    continue
+                try:
+                    record_provider_spend(provider, spent, os.path.basename(sys.argv[0] or "?"))
+                except OSError as e:
+                    _refuse(
+                        f"this run cost ${spent:.4f} on {provider} and that could NOT be "
+                        f"written to the shared ledger ({type(e).__name__}). Tell Lead and "
+                        "Arch before any further run on that provider."
+                    )
             if cap.refused:
                 # Whatever caught the refusal in between, the run did not finish.
                 _refuse(
                     f"the run was stopped at its ${cap_usd:.2f} cap: {cap.refused} calls were "
                     "refused and not sent. The run is incomplete; do not count its rows."
                 )
+
+
+if __name__ == "__main__":
+    # The one thing this module does when run by itself: create the shared ledger, once.
+    if sys.argv[1:] == ["--init-spend-ledger"]:
+        print(init_spend_ledger())
+    else:
+        sys.exit("usage: python scripts/dev_key_binding.py --init-spend-ledger")

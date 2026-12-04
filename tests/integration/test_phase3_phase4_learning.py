@@ -324,7 +324,8 @@ class TestPerformanceRequirements:
 
     @pytest.mark.asyncio
     async def test_feedback_performance(self, clean_test_data):
-        """Test pattern feedback completes quickly."""
+        """A second accept on the same pattern succeeds and counts (its duration is
+        printed, never asserted: issue 2515)."""
         import time
 
         # Create pattern
@@ -347,24 +348,21 @@ class TestPerformanceRequirements:
         feedback = PatternFeedback(action="accept")
         await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
 
-        # Measure. The cyclic collector is paused for the timed window (Arch,
-        # decisions.log 2026-11-26 18:43): a collection pause inside it read as
-        # 50.11 ms against this 50 ms bound once in 58 CI full suites (issue 2452).
-        import gc
-
+        # Issue 2515 (Arch's ruling, 2026-12-04; it corrects his 11-30 line for this
+        # test): no wall-clock bound here. The timed window holds a database round trip,
+        # so any bound measures the shared runner, not the code: it read 57.45 ms against
+        # 50 ms on CI with the collector paused (run 47366430873) and made main red. The
+        # time is printed as information; a budget for it belongs in a non-gating timing
+        # run. What gates is what the call does.
         feedback = PatternFeedback(action="accept")
-        collector_was_on = gc.isenabled()
-        gc.disable()
-        try:
-            start = time.perf_counter()
-            await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
-            elapsed_ms = (time.perf_counter() - start) * 1000
-        finally:
-            if collector_was_on:
-                gc.enable()
+        start = time.perf_counter()
+        result = await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
+        elapsed_ms = (time.perf_counter() - start) * 1000
+        print(f"provide_pattern_feedback took {elapsed_ms:.2f} ms (information only)")
 
-        # Should complete quickly (<10ms target)
-        assert elapsed_ms < 50.0, f"Feedback took {elapsed_ms:.2f}ms"
+        assert result["success"] is True
+        # 3 at creation, +2 for the warm-up accept, +2 for this one.
+        assert result["pattern"]["success_count"] == 7
 
 
 if __name__ == "__main__":
