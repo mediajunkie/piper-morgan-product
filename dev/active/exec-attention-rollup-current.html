@@ -64,12 +64,12 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 4 December</h1>
-<p class="meta">Exec · v1298, rebuilt 09:24 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1302, rebuilt 09:43 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">5</div><div class="lbl">waiting on you</div></div>
- <div><div class="n">~40</div><div class="lbl">minutes in all</div></div>
+ <div><div class="n">6</div><div class="lbl">waiting on you</div></div>
+ <div><div class="n">~45</div><div class="lbl">minutes in all</div></div>
  <div class="next"><div class="lbl">Next</div><b>Remove the old alpha callbacks</b>. It&rsquo;s the last unticked step before invitations.</div>
 </div>
 
@@ -136,6 +136,21 @@ git ls-remote --heads origin | wc -l</pre>
 <p class="done-when"><b>Done when</b> the last line prints <b>16</b>. Tell me the number.</p>
 </section>
 
+<section class="task">
+<h3><span class="num">6</span> Self-host test run: type a key into the clean machine <span class="chip">any time today &middot; 5 min</span></h3>
+<p class="why">Sprint 3 item 4b. Docs has the guide&rsquo;s first four steps done on a fresh Linux machine on Amber, named <code>piper-clean</code>. Step 5 needs a person to type a key.</p>
+<ol class="steps">
+<li><b>Make a new key</b> in the Anthropic <b>test workspace</b>, just for this run, and copy it:<span class="url">https://platform.claude.com/keys/api-keys</span></li>
+<li>In a Terminal window on Amber, open the machine:<pre>limactl shell piper-clean</pre>The prompt changes to something like <code>xian@lima-piper-clean:~$</code>.</li>
+<li>Paste this line and press Return. A note about creating <code>.env</code> is expected.<pre>cd ~/piper-morgan-product &amp;&amp; source venv/bin/activate &amp;&amp; python scripts/local_key_setup.py</pre></li>
+<li>At <code>Which provider (anthropic, openai, gemini, perplexity):</code> type <code>anthropic</code> and press Return.</li>
+<li>At <code>anthropic API key (input hidden):</code> paste the key and press Return. Nothing shows as you paste; that&rsquo;s normal.</li>
+<li>Type <code>exit</code> and press Return, then tell me &ldquo;done&rdquo;.</li>
+</ol>
+<p class="done-when"><b>Done when</b> it prints <code>anthropic: key stored, read back and matched</code>. Docs then runs the rest of the guide and deletes the machine. After that you revoke the key on the same console page, and I&rsquo;ll say when.</p>
+<p class="stop"><b>Stop</b> if it prints <code>STOPPED:</code>. Copy that line to me (it never shows the key) and change nothing.</p>
+</section>
+
 </div>
 
 <h2>Later, when you&rsquo;re free</h2>
@@ -159,7 +174,7 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 <h2>Coming today</h2>
 <ul class="feed">
 <li><b>Document-model discussion, ready now:</b> six decisions, each with a recommendation that Arch, CXO, PPM and Lead all agree on. We&rsquo;ll go through them in chat when you reach &ldquo;discuss open topics&rdquo;.</li>
-<li><b>Self-host clean-machine run</b> (now in sprint 3): when Docs has the VM ready, you type a new test-workspace key. A few minutes.</li>
+
 <li><b>To read when you like:</b> <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-4-draft-2026-12-04.md">the sprint 4 draft</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/value-proposition-read-2026-12-04.md">PPM&rsquo;s value-proposition page</a>.</li>
 </ul>
 
@@ -180,17 +195,7 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 
 <li><b>Clean up the &ldquo;Piper Morgan Staging&rdquo; GitHub app, 2 min.</b> Arch cleared it, and there&rsquo;s nothing to check first.<ol class="steps"><li>Open the org&rsquo;s OAuth Apps list, then click <b>Piper Morgan Staging</b>:<span class="url">https://github.com/organizations/pipermorgan/settings/applications</span>(Signed out, GitHub answers 404, which is normal for org settings, so I haven&rsquo;t seen the page itself.)</li><li>Under <b>Authorization callback URL</b> or Redirect URIs, press <b>Delete</b> beside the line starting <code>https://beta.pipermorgan.ai/api/v1</code>. The staging line stays.</li><li>Untick <b>Enable Device Flow</b>.</li><li>Press <b>Update application</b>.</li></ol><p class="done-when"><b>Done when</b> the app shows one redirect line (staging, wildcard unticked) and Device Flow unticked. Send me a screenshot. Keep the app and its secret.</p></li>
 
-<li><b>Waiting list, one free newsletter: paste the new confirmation (CXO OK&rsquo;d, 17:36).</b> In Buttondown, go to Settings &gt; Subscribing &gt; Confirmation. Keep Buttondown&rsquo;s own confirm link or button where the template puts it.<br>Subject: <code>Confirm your email for Piper Morgan</code><br>Body:<pre>Thanks for signing up. Please confirm this is your address.
-
-[confirm link]
-
-Once you confirm, you'll get occasional news and updates from Piper Morgan as we build it.
-
-If you signed up on our beta page, you're also on the waiting list for the private beta. We send invitations in waves and write to people personally. We can't say when yours will come.
-
-To stop getting our emails, use the unsubscribe link in any of them.
-
-If you didn't sign up, ignore this email and you won't hear from us.</pre>Then sign up once yourself, and leave a second address unconfirmed, so HOST can check that it gets nothing more. Also add the one person you named, with the beta tag. If you want to, send the two recent sign-ups a personal note; I can draft it.</li>
+<li><b>Buttondown confirmation text: parked.</b> Your screenshot shows the reason: Settings &gt; Subscribing says custom transactional emails (the confirmation is one) need the Standard plan or higher. Nothing for you now. I&rsquo;ve asked CXO and Web whether the waiting-list words can go in the <b>Welcome email</b> on your current plan instead, or whether we live with Buttondown&rsquo;s default. That comes back as a yes or no.</li>
 <li><b>Later, in parallel with the next sprint: submit the Slack app for review (#1514).</b> Slack controls how long the review takes, so it&rsquo;s the long pole for Slack in 1.0 (#2247). Lead can start on an internal app meanwhile.</li>
 </ol>
 </div>
