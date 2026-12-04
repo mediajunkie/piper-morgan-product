@@ -333,3 +333,5 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 
 ### OWED[key: web-drop-line-reread; to: lead; by: trigger: Lead's mail that beta serves the dropped-confirm line]
 **Filed**: 2026-12-04. seat-tester-1, fresh chat: delete pair on the open disposable "call the florist" (delete; show my todos; yes; show my todos) and the completion pair on a new disposable; bar per CXO 01M9180NWT; quote whole; CXO judges.
+
+**Update 2026-12-04**: web-drop-line-reread also covers the firm-title pair (Lead 01M91ADGN6, Arch 01M91AEWVC): fragment the router expands asks first; whole title in the message completes at once; reordered words (mark the florist call done) ask. Trigger unchanged: beta serving the stack.
