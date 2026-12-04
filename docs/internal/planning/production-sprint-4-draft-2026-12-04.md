@@ -27,7 +27,7 @@
 ## Goals
 
 1. **The first cohort in and supported.**
-   - On lift day, before the first invitation: 2457's served refusal, unless it already ran on xian's own second account. The self-host packet's clean-machine run follows; 2474's "not yet run" markers are cleared by a person following the guide.
+   - On lift day, before the first invitation: 2457's served refusal, unless it already ran on xian's own second account. The self-host clean-machine run moved into sprint 3 on xian's ask (12-04, sprint 3 item 4b, Linux path). If the outside team is on Macs, a macOS run is this sprint's, on xian's hand.
    - Each tester's first-week issue is placed within a working day of being filed. A served defect a tester can hit gets a named owner the same day.
    - Path A and Path B are re-read served on the cohort's build at least once in the sprint (Web; CXO judges).
    - **Fallback, if the lift hasn't happened by 12-11:** the goal is "the lift's last rows served", with each named, and nothing else in this goal.

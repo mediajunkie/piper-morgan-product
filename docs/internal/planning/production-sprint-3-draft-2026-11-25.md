@@ -37,6 +37,13 @@ xian, 11-27: "Top priority for the sprint is opening beta invitations." Also: "i
    - It sits in week 2 because it may depend on goal 3's review. If the review changes the shape, the goal follows the review's outcome.
    - The goal: built, landed and served on beta by 12-10. Web uploads and summarizes a `.docx`, and a long file's summary carries the line. CXO judges.
 
+4b. **Added 12-04 (`09:14`, xian's ask via Exec 01M910GTKQ9HHDG7D9CFJKF5FA): the self-host guide run end to end on a clean machine, by Thu 12-10.** xian wants self-hosters as soon as possible.
+   - **Machine:** Docs runs it in a fresh Lima VM on Amber, with its own Docker, never having run Piper. That is HOST's form (a) (01M910NY3P3QZQR6GB1NN9V5TE). Docs checks first that the VM's forwarded ports don't collide with Amber's live services.
+   - **Step 5:** typed by a person at the VM's terminal: xian, a few minutes, with a capped key (the test-workspace Anthropic key, or the seat-screens OpenAI key), removed at the end. No seat env, no keychain, no mint, and no GitHub or Calendar.
+   - **Claim:** the run clears the guide's Linux path only, and the status line says so. A macOS run (a fresh user on Amber, or his own machine) is a later hand if the outside team is on Macs.
+   - No Lead time unless the install breaks (Docs 01M910NX6H86N42SEJYRRMC8GV). HOST records a custody row from the runner's report.
+   - Week 1's goal 4 (documents) closed 11-28, so this is the week's second goal, not a swap.
+
 **Prep, across both weeks**
 5. **Account deletion (#2158): prep and a recommendation ready**, "so Lead [has] what they need when they turn to something" (xian). **Correction (Arch, 11-27):** the purge engine already exists (`scripts/erase_user.py`, #2064). So 2158 promotes it into a service the app calls, plus the confirm step (re-authenticating), the deletion record written first, the account closed first, an honest pre-flight refusal and the restore replay. Arch's ruling is on the issue, and HOST's custody note is taken into the build conditions (01M8F8V8NC, 01M8F8Y72D). One gap is filed as #2465: chunks shared by two owners get deleted with either owner. CXO's flow is still owed. The build is a later sprint's.
 
