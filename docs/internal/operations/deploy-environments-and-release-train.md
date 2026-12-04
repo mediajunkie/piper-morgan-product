@@ -88,3 +88,13 @@ worktrees → main (CI) → staging env (auto-deploy from main) → production e
 
 ---
 *Update this doc when any phase-trigger fires; each phase transition is a decisions.log entry. A stale phase label here is worse than no doc — the noticer-updates-stale-state rule applies.*
+
+## The MCP app deploys only behind beta's migrations (issue 2504, 2026-12-04)
+
+The MCP app (`piper-morgan-mcp`) shares beta's database, and its deploy job (`deploy-mcp` in `.github/workflows/fly-deploy.yml`) runs no migration. A migration reaches that database only through a promotion to beta, and a promotion carrying a migration needs xian's word.
+
+Arch's rule (decisions.log, 2026-12-03): the MCP app is deployed only from a commit with no change under `alembic/versions` since the commit beta serves.
+
+`scripts/mcp_migration_guard.sh` makes that rule a step in the job, before the token gate. It takes the sha beta's `/health` reports and refuses when any file under `alembic/versions` differs between that commit and the one being deployed. It also refuses when the sha is unread, is not a full sha, is missing from the checkout, or is not an ancestor of the commit being deployed. An unknown never passes. When it refuses: promote main to beta first, then dispatch the MCP deploy again.
+
+Found by PZ on 2026-12-03, before any deploy: issue 2457's migration added a column the MCP app's models read.

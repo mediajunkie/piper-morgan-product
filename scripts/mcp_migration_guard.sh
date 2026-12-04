@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Concept: docs/internal/operations/deploy-environments-and-release-train.md
 # Issue 2504: the MCP deploy refuses when main has a migration beta has not run.
 #
 # The MCP app shares beta's database, and its deploy job runs no migration. Deployed from
