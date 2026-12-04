@@ -1,0 +1,23 @@
+PHRASE 'add a todo: zz handle the vendor call'
+  1: operation create_todo {'text': 'handle the vendor call'} 0.99
+  2: operation create_todo {'text': 'handle the vendor call'} 0.99
+  3: operation create_todo {'text': 'handle the vendor call'} 0.99
+  4: operation create_todo {'text': 'handle the vendor call'} 0.99
+  5: operation create_todo {'text': 'handle the vendor call'} 0.99
+  6: operation create_todo {'text': 'handle the vendor call'} 0.99
+  7: operation create_todo {'text': 'handle the vendor call'} 0.99
+  8: operation create_todo {'text': 'handle the vendor call'} 0.99
+  9: operation create_todo {'text': 'handle the vendor call'} 0.99
+  10: operation create_todo {'text': 'handle the vendor call'} 0.99
+PHRASE 'add a todo: zz review the plan'
+  1: operation create_todo {'text': 'zz review the plan'} 0.95
+  2: operation create_todo {'text': 'zz review the plan'} 0.95
+  3: operation create_todo {'text': 'zz review the plan'} 0.99
+  4: operation create_todo {'text': 'zz review the plan'} 0.99
+  5: operation create_todo {'text': 'zz review the plan'} 0.99
+  6: operation create_todo {'text': 'zz review the plan'} 0.99
+  7: operation create_todo {'text': 'zz review the plan'} 0.99
+  8: operation create_todo {'text': 'zz review the plan'} 0.99
+  9: operation create_todo {'text': 'zz review the plan'} 0.99
+  10: operation create_todo {'text': 'zz review the plan'} 0.95
+COST: $0.0722 from the provider's token counts (20 calls, 66050 input and 1237 output tokens), against the $0.20 cap.

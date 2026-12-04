@@ -30,6 +30,8 @@ OUT, SAMPLES, SENTENCE = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 PROVIDER = os.environ.get("PROVIDER", "openai")
 #: SETUP turns sent before the sentence (after the two todos), separated by "|".
 SETUP = [t for t in os.environ.get("SETUP", "").split("|") if t]
+#: AFTER turns sent after "show my todos", separated by "|".
+AFTER = [t for t in os.environ.get("AFTER", "").split("|") if t]
 TODOS = ["zz handle the vendor call", "zz review the plan"]
 
 
@@ -78,7 +80,7 @@ async def main():
             )
         sid = "s2506-" + uuid.uuid4().hex[:8]
         lines += [f"## sample {n}", ""]
-        for ask in [f"add a todo: {t}" for t in TODOS] + SETUP + [SENTENCE, "show my todos"]:
+        for ask in [f"add a todo: {t}" for t in TODOS] + SETUP + [SENTENCE, "show my todos"] + AFTER:
             start = len(served_seen)
             r = await svc.process_intent(message=ask, session_id=sid, user_id=uid)
             data = getattr(r, "intent_data", None) or {}
