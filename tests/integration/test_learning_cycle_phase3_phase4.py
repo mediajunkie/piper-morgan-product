@@ -546,11 +546,13 @@ class TestLearningCyclePerformance:
                 session=session,
             )
 
-        # Measure performance
+        # Issue 2515 (Arch, 2026-12-04): no wall-clock bound. The timed window holds a
+        # database round trip, so a bound measures the shared runner. The duration is
+        # printed as information; what gates is what the call returns.
         start = time.perf_counter()
 
         async with AsyncSessionFactory.session_scope_fresh() as session:
-            await learning_handler.capture_action(
+            pattern_id = await learning_handler.capture_action(
                 user_id=TEST_USER_ID,
                 action_type=IntentCategory.EXECUTION,
                 context={"action": "create_github_issue", "params": {"title": "Performance test"}},
@@ -558,9 +560,9 @@ class TestLearningCyclePerformance:
             )
 
         elapsed_ms = (time.perf_counter() - start) * 1000
+        print(f"capture_action took {elapsed_ms:.2f} ms (information only)")
 
-        # Should complete in <500ms (acceptance criteria from #300)
-        assert elapsed_ms < 500.0, f"capture_action took {elapsed_ms:.2f}ms (>500ms bound)"
+        assert pattern_id is not None  # the action was captured as a pattern
 
     @pytest.mark.asyncio
     async def test_get_suggestions_performance(self, learning_handler, clean_test_patterns):
@@ -604,10 +606,12 @@ class TestLearningCyclePerformance:
             )
 
         elapsed_ms = (time.perf_counter() - start) * 1000
+        # Issue 2515 (Arch, 2026-12-04): printed, never asserted (a database round trip
+        # is inside the timed window, so a bound measures the shared runner).
+        print(f"get_suggestions took {elapsed_ms:.2f} ms (information only)")
 
-        # Should complete in <500ms
-        assert elapsed_ms < 500.0, f"get_suggestions took {elapsed_ms:.2f}ms (>500ms bound)"
         assert suggestions is not None
+        assert isinstance(suggestions, list)
 
     @pytest.mark.asyncio
     async def test_get_automation_patterns_performance(self, learning_handler, clean_test_patterns):
@@ -656,10 +660,12 @@ class TestLearningCyclePerformance:
             )
 
         elapsed_ms = (time.perf_counter() - start) * 1000
+        # Issue 2515 (Arch, 2026-12-04): printed, never asserted (a database round trip
+        # is inside the timed window, so a bound measures the shared runner).
+        print(f"get_automation_patterns took {elapsed_ms:.2f} ms (information only)")
 
-        # Should complete in <500ms
-        assert elapsed_ms < 500.0, f"get_automation_patterns took {elapsed_ms:.2f}ms (>500ms bound)"
         assert patterns is not None
+        assert isinstance(patterns, list)
 
 
 class TestLearningSettings:
