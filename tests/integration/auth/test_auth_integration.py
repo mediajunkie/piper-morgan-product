@@ -22,6 +22,7 @@ from sqlalchemy import select
 
 from services.auth.password_service import PasswordService
 from services.database.models import TokenBlacklist, User
+from tests.db_url import local_db_url
 
 # #1452 (2026-07-23): the auth routes moved to AsyncSessionFactory.
 # session_scope_fresh (#442), so the conftest transaction-rollback strategy
@@ -29,7 +30,7 @@ from services.database.models import TokenBlacklist, User
 # the app literally cannot see users created inside the rolled-back
 # transaction, and every login failed 401. These tests now commit real users
 # on a real session and cascade them away via delete_test_user_fully.
-_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+_DB_URL = local_db_url()
 
 
 @pytest.fixture

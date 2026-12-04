@@ -21,10 +21,12 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
+from tests.db_url import local_db_url
+
 AAXT_ENABLED = os.getenv("AAXT_ENABLED", "false").lower() == "true"
 AAXT_JUDGE_MODEL = os.getenv("AAXT_JUDGE_MODEL", "claude-sonnet-4-6")
 
-E2E_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+E2E_DB_URL = local_db_url()
 
 
 def pytest_collection_modifyitems(config, items):

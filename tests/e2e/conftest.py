@@ -30,8 +30,10 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
+from tests.db_url import local_db_url
+
 # Database URL — same as production app uses locally
-E2E_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+E2E_DB_URL = local_db_url()
 
 
 @pytest.fixture

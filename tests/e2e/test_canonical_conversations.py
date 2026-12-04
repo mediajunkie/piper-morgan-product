@@ -44,6 +44,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
+from tests.db_url import local_db_url
+
 # ---------------------------------------------------------------------------
 # Canonical query corpus (from canonical-retest-m1.py, reconciled Apr 12)
 # Format: (query_num, query_text, category, expected_routing, known_issue,
@@ -445,7 +447,7 @@ class TestServingReportShape:
 # lets module-scoped async fixtures work with no event-loop override.
 # ---------------------------------------------------------------------------
 
-_CANON_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+_CANON_DB_URL = local_db_url()
 
 
 @pytest_asyncio.fixture(scope="module")

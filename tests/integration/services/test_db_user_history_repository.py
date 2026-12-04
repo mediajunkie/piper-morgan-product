@@ -29,8 +29,9 @@ from services.database.repositories import (
 from services.domain import models as domain
 from services.memory.user_history import UserHistoryService
 from services.shared_types import ConversationLifecycleState
+from tests.db_url import local_db_url
 
-_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+_DB_URL = local_db_url()
 
 
 @pytest.fixture

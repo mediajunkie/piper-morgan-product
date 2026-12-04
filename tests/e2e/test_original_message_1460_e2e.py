@@ -48,7 +48,9 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
-_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+from tests.db_url import local_db_url
+
+_DB_URL = local_db_url()
 
 SETUP_MESSAGE = "help me setup my projects"
 AGENDA_MULTI_INTENT_MESSAGE = "What does my schedule look like today and show my todos"

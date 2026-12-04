@@ -30,8 +30,9 @@ from services.personality.personality_profile import (
     PersonalityProfile,
     TechnicalPreference,
 )
+from tests.db_url import local_db_url
 
-_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+_DB_URL = local_db_url()
 
 QUESTIONNAIRE = {
     "communication_style": "concise",
