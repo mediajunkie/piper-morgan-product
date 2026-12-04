@@ -24,6 +24,14 @@ try:
 except NoTestDatabase as _no_test_database:
     raise pytest.UsageError(str(_no_test_database)) from None
 
+
+def pytest_report_header(config):
+    """One line at the top of a run on a machine where the test database is not set up."""
+    from tests.db_url import NOT_SET_UP_LINE
+
+    return [NOT_SET_UP_LINE] if TEST_DATABASE_SOURCE == "not-set-up" else []
+
+
 # ============================================================================
 # JWT secret for tests (R5/#1845-security, 2026-10-04)
 # ============================================================================

@@ -20,7 +20,8 @@ from typing import MutableMapping, Optional
 #: to carry that name); a seat does only when it means it.
 MAIN_DATABASE_VARIABLE = "PIPER_TESTS_MAIN_DATABASE"
 MAIN_DATABASE_DELIBERATE = "deliberate"
-#: The first test database's settings, written by ``scripts/ensure-test-db.sh 1``.
+#: The first test database, and its settings, written by ``scripts/ensure-test-db.sh 1``.
+DEFAULT_TEST_DATABASE_NAME = "piper_morgan_suite1"
 DEFAULT_TEST_SETTINGS = Path.home() / ".piper-shared" / "test-db-1.env"
 
 
@@ -56,8 +57,14 @@ def _settings_file_problem(path: Path) -> str:
     return ""
 
 
+NOT_SET_UP_LINE = (
+    "test database: not set up on this machine (no ~/.piper-shared/test-db-1.env). Tests that "
+    "need a database will fail to connect; run scripts/ensure-test-db.sh 1 once to make it."
+)
+
+
 class NoTestDatabase(RuntimeError):
-    """No database was named and the first test database is not set up here."""
+    """The first test database's settings file exists but must not be read."""
 
 
 def main_database_is_deliberate(environ: Optional[MutableMapping[str, str]] = None) -> bool:
@@ -80,10 +87,15 @@ def use_default_test_database(
     - Otherwise six named settings from the file (database, role, password, port, Redis
       index, server port) are put into the environment before anything connects. A
       variable that is already set is left alone, any other line is ignored, and
-      nothing from the file is printed. If the file is missing, or is not a regular
-      file of this user's with mode 600, the run stops and says so.
+      nothing from the file is printed.
+    - If the file is MISSING the run is pointed at the first test database's name
+      anyway (``"not-set-up"``): it cannot reach a person's database, and tests that
+      need no database still run.
+    - If the file EXISTS but is not a regular file of this user's with mode 600, the
+      run stops: that is a tampering signal, not "not set up".
 
-    Returns which of the three happened: ``"deliberate"``, ``"named"`` or ``"suite1"``.
+    Returns which happened: ``"deliberate"``, ``"named"``, ``"suite1"`` or
+    ``"not-set-up"``.
     """
     env = os.environ if environ is None else environ
     path = DEFAULT_TEST_SETTINGS if settings is None else settings
@@ -92,14 +104,14 @@ def use_default_test_database(
     if env.get("DATABASE_URL") or env.get("POSTGRES_DB"):
         return "named"
     if not path.exists() and not path.is_symlink():
-        raise NoTestDatabase(
-            "no test database is named and the first test database is not set up on this "
-            f"machine ({path} is missing). Run scripts/ensure-test-db.sh 1 once (it needs the "
-            "local piper-postgres container), or name a database with POSTGRES_DB. To use "
-            f"the main local database on purpose, set {MAIN_DATABASE_VARIABLE}="
-            f"{MAIN_DATABASE_DELIBERATE}: the suite deletes every account in the database "
-            "it points at."
-        )
+        # Not set up on this machine (Arch, 2026-12-04, mail 01M91G9C27). The run is
+        # pointed at the first test database's NAME anyway and says so in one line.
+        # Tests that need no database pass; tests that need one fail to connect; and
+        # nothing can reach ``piper_morgan``, which is what a stop here would have
+        # protected. A stop would also have refused every push from a machine whose
+        # pre-push hook runs the smoke tests.
+        env["POSTGRES_DB"] = DEFAULT_TEST_DATABASE_NAME
+        return "not-set-up"
     # HOST's conditions (2026-12-04, mail 01M91FT3AA): this process reads a file outside
     # the repository, so the file must be one only this user could have written, and it
     # may set only the six names below.

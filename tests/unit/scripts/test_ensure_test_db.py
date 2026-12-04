@@ -180,13 +180,50 @@ def test_a_deliberate_run_loads_nothing(tmp_path):
     assert "POSTGRES_DB" not in environ
 
 
-def test_a_missing_settings_file_stops_the_run_and_names_the_script(tmp_path):
-    from tests.db_url import NoTestDatabase, use_default_test_database
+def test_a_missing_settings_file_points_at_the_test_database_and_says_so(tmp_path):
+    """Arch (01M91G9C27): "not set up" must not stop a run. A stop would refuse every
+    push from a machine whose pre-push hook runs the smoke tests. The run is pointed at
+    the first test database's name: nothing resolves to piper_morgan, tests that need no
+    database run, and tests that need one fail to connect."""
+    from tests.conftest import refuse_unknown_test_database, resolved_test_database
+    from tests.db_url import NOT_SET_UP_LINE, use_default_test_database
 
-    with pytest.raises(NoTestDatabase) as exc:
-        use_default_test_database({}, tmp_path / "absent.env")
-    assert "scripts/ensure-test-db.sh 1" in str(exc.value)
-    assert "PIPER_TESTS_MAIN_DATABASE=deliberate" in str(exc.value)
+    environ = {}
+    assert use_default_test_database(environ, tmp_path / "absent.env") == "not-set-up"
+    assert environ == {"POSTGRES_DB": "piper_morgan_suite1"}
+    refuse_unknown_test_database(environ)  # the guard accepts where it now points
+    from unittest.mock import patch
+
+    with patch.dict(os.environ, environ, clear=True):
+        assert resolved_test_database() == ("localhost", "piper_morgan_suite1")
+    assert "scripts/ensure-test-db.sh 1" in NOT_SET_UP_LINE
+    conftest = (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8")
+    assert "def pytest_report_header" in conftest and "NOT_SET_UP_LINE" in conftest
+
+
+def test_a_database_that_was_never_made_cannot_be_connected_to():
+    """The other half of "not set up": a test that needs a database fails to connect.
+    Asked of the live server where there is one, with a name nothing has made."""
+    if shutil.which("docker") is None or not SETTINGS_1.exists():
+        pytest.skip("no local server to ask")
+    out = subprocess.run(
+        [
+            "docker",
+            "exec",
+            "piper-postgres",
+            "psql",
+            "-U",
+            "piper",
+            "-d",
+            "piper_morgan_suite_never_made",
+            "-c",
+            "select 1",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert out.returncode != 0 and "does not exist" in out.stderr
 
 
 # HOST's conditions for a test process that reads a file outside the repository.
