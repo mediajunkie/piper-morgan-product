@@ -27,7 +27,7 @@
 ## Goals
 
 1. **The first cohort in and supported.**
-   - On lift day, before the first invitation: 2457's served refusal, unless it already ran on xian's own second account. The self-host packet's clean-machine run follows; 2474's "not yet run" markers are cleared by a person following the guide.
+   - On lift day, before the first invitation: 2457's served refusal, unless it already ran on xian's own second account. The self-host clean-machine run moved into sprint 3 on xian's ask (12-04, sprint 3 item 4b, Linux path). If the outside team is on Macs, a macOS run is this sprint's, on xian's hand.
    - Each tester's first-week issue is placed within a working day of being filed. A served defect a tester can hit gets a named owner the same day.
    - Path A and Path B are re-read served on the cohort's build at least once in the sprint (Web; CXO judges).
    - **Fallback, if the lift hasn't happened by 12-11:** the goal is "the lift's last rows served", with each named, and nothing else in this goal.
@@ -35,11 +35,21 @@
    - 2510: the router's write ops screened under rule 7 on `gpt-4o-mini`, in one run that also carries 2512's create-text candidate.
    - 2507, 2508, 2509: each hidden entry meets ADR-085's condition 5 on both providers, through the lever Arch rules as Lead reads each one. Or Arch makes a named ruling.
    - The measurable end: **2149 closes.** That needs every hidden entry passing condition 5 on both providers, or Arch's named ruling (Arch 01M90YQ0CE).
+   - **Spend:** OpenAI runs sit under a $4-a-day and $20-a-month ceiling across seats. It is enforced in `dev_key_binding.py`, proposed by Lead (01M9103G1PMT5G06V8F9KN6C7A) and approved with conditions by Arch (01M9105BQZVZ2W1KVXYMGGNA1X), on xian's 12-04 concern (relayed by Exec 01M90ZS2APAJHBAX387YBZDYMS) ("no free credits"). This goal's paid runs plan within it.
+   - **Who is on OpenAI (R4(b)):** xian believes no tester is. He confirms it by reading `https://beta.pipermorgan.ai/api/v1/admin/active-keys` as admin (Arch 01M91081RC; HOST: no seat grant).
    - Not in this goal: 2514 (set a new word directly). It waits on this goal's results and stays Fast Follow.
 3. **Lead's build: export (2159), from Production's D lane.** Arch says it's ready on one structural step first:
    - Step 1, shared with 2158: move the owner-id inventory (`erase_user.py` `PLAN`) into a services module both builds read, with the census unchanged.
    - Step 2: every inventory entry gets an export disposition (exported, or excluded with a reason; credentials and ciphertext always excluded). A census test fails on a missing one.
-   - Delivery is ruled by Arch at the build's start, from Lead's sketch (01M90ZATJDNZ2462W19AGH6Q6S).
+   - **Delivery ruled by Arch on 12-04** (01M90ZZ4H9FB4CYNAZEBGMS73W):
+     - streamed, nothing at rest, measured first;
+     - rows about the person are exported after a per-table read for other people's data;
+     - knowledge-graph nodes are exported as JSON;
+     - vector chunks are excluded as derived;
+     - HOST's six lines are build conditions.
+     
+     Order: the inventory move, then the disposition census, then the measurement, then the delivery. Each diff goes to Arch.
+   - The detail below is Lead's sketch (01M90ZATJDNZ2462W19AGH6Q6S), kept for the record.
      - Lead and HOST recommend building the zip on request and streaming it, keeping nothing at rest. That means no stored bundle, lifetime, cleanup job or new table, so no migration.
      - The cost: the request stays open while the bundle is built, and Lead measures that before the choice. If a real account takes too long, the stored bundle is the fallback, with its own custody read first.
      - HOST's custody lines for the streamed shape (01M90ZCR58ECGZDB3XCAD8JFN3):
@@ -56,6 +66,7 @@
    - Prep refreshed against what 2443 and 2444 shipped (Arch's map and comparison; CXO's person-side page).
    - Held with xian in week 1, on a date he picks. It no longer gates a build. It sets compare_documents' hidden-entry fate (ADR-085) and the next documents build.
    - The team's commitment is the prep, ready by 12-11. Holding it is his hour.
+   - **Beside it, the value-proposition talk** (xian, 12-04): PPM's one-page read is at `docs/internal/product/value-proposition-read-2026-12-04.md`. Thirty minutes. What comes out is one line for the cohort note's "what Piper is for", and an agreed stopping test for todo work.
 
 ## Prep, across both weeks
 
