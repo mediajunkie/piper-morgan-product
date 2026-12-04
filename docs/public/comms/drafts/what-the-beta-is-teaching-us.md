@@ -1,0 +1,113 @@
+---
+image: ''
+alt: ''
+caption: ''
+---
+
+# What the Beta Is Teaching Us
+
+*November 17 – December 3, 2026*
+
+# Beat 1: Where the beta stands
+
+- The beta opened Oct 31, and invitations have been on hold since Nov 4 (the 12-10 post told why)
+- So far the "testers" are the team's own test accounts, standing in for the people we'll invite
+- The question for this post: what have the first weeks taught, before any outside person is in?
+
+# Beat 2: Weeks before anyone could sign in and look (Nov 17 to 22)
+
+- Nov 17: two promotions to beta, but no agent read a signed-in page and no paid call ran. A setup step that should have been underway was "lined up" and never started, so it moved to Friday
+- Nov 20: that step ran, 09:49 to 11:12. Paid test runs began. Still no signed-in reads
+- Nov 22, 07:06: the web-testing agent signed in after about 36 hours blocked. The blocker was a restart nobody had been named to do, and once found it took minutes
+- The same day: five promotions, ten issues filed, six closed. Watching real pages moves faster than reading code
+
+# Beat 3: Words that never reached the page (Nov 24)
+
+- Thirteen setup error lines the experience lead had carefully worded never appeared: the app swapped every unmarked server error for one generic line
+- Found only by rendering the real page. Each fix exposed the next layer
+- Lead's rule: a claim from an agent's report is not a render
+- One sentence is enough here if you use this as an insight later (it's candidate 3 in the mining pass)
+
+# Beat 4: Your Thanksgiving sitting (Nov 26)
+
+- 10:17 to 13:03, you ran a list of steps only your hands could do, each relayed by Exec and checked by two or three agents within minutes
+- 11:36: the GitHub connection ended "Connected, Test Passed", the first real end-to-end connect
+- You also ruled sprint 3's dates and the password rule (length only, 15 characters minimum)
+
+# Beat 5: Invitations first (Nov 27)
+
+- Your 11:12 answers: invitations first, finish the GitHub move, Ship theme "Signed In"
+- Both test paths were served the same afternoon on fresh test accounts (a project with tasks, and a repository's issue)
+- That evening: the first of three invitation-hold items closed (narrower GitHub access)
+- Within the hour, an agent filed a defect in that very change
+
+# Beat 6: The prompt testers actually get (Nov 28 to 29)
+
+- A day of prompt tuning had measured your own long setup (7,671 characters), not the short neutral one a tester gets (830)
+- On the tester's version, the problem turn failed every time. Two lines describing what Piper can do with GitHub fixed it
+- Arch's rule: name the account and the setup length before quoting any result
+- Also a candidate insight (mining pass 2). Pick one home for the full story
+
+# Beat 7: The GitHub App lands, and one item holds the door (Dec 1 to 3)
+
+- Dec 1: the last steps of the GitHub move. A check found a test connector had consented as your own account, and you redid it at 11:09
+- 23:06 Dec 1: the GitHub App item closed. Two of three invitation-hold items are now done
+- What's left: one public front door (one beta address, the old alpha address forwarding to it)
+- Dec 3: a fix landed for two Piper accounts sharing one GitHub login (20:10), and you said yes to promoting it at 22:02
+
+# Beat 8: What it's teaching
+
+- Measure what the user gets: the real page, the real account, the real prompt
+- Your hands set the pace, and the team learned to queue work for your sittings instead of working around you
+- Your own lesson, if you have one, from watching the beta through test accounts before inviting anyone
+
+---
+
+*Next on Building Piper Morgan: [TEASE: next non-Ship post. On the calendar today that is Sat 12-19, an insight from the Nov 17 to Dec 3 mining pass, no title yet. Needs your pick and title before this goes to Docs.]*
+
+*[Reader question, yours to write. A start: "Before you let real users in, who stands in for them, and what can't those stand-ins tell you?"]*
+
+<br>
+
+=====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
+
+## About this outline
+
+- Outline, not a draft ("AI prompts human"). Beat headings are working labels: rename, merge or cut freely.
+- Slot: Thu 2026-12-17, building, arc 4 ("now, ongoing; the first narrative near the present"), tentative per your 11-18 yes to the sketch. The title is the arc's working title.
+- Dateline Nov 17 to Dec 3 picks up after the 12-12 post's material and ends at the mining pass's end. The calendar's start date was 11-06; Nov 8 to 16 is already told across Ships #069 and #070 and three insights. Move the start if you'd rather.
+- Built 12-04 from the mining pass (`docs/internal/planning/comms/mining-pass-2026-11-17-to-12-03.md`).
+
+## Sources by beat
+
+"Nov DD lNN" is a line of docs/omnibus-logs/2026-MM-DD-omnibus-log.md. These are omnibus summaries: open the source session log before quoting anyone.
+
+- Beat 1: Oct 31 beta (published "At Long Last, Beta"); hold Nov 4 (12-10 scaffold). Test accounts as testers: mining pass caution, Nov 25 l80, Dec 3 l167.
+- Beat 2: Nov 17 l6, l52 and Nov 20 l44 (read this time); Nov 20 l46; Nov 22 l43 (restart, 07:06), l45 (five promotions, ten filed, six closed). Read this time: Nov 22 l43, l45.
+- Beat 3: Nov 24 l49, l88; issue 2428 CLOSED 11-24.
+- Beat 4: Nov 26 l40, l158, l41 (rulings 09:18 to 09:30, before the sitting), l63; all read this time.
+- Beat 5: Nov 27 l43, l45 (read this time), l44, l186. Issue 2261 CLOSED 11-27 16:56 PT per GitHub (the omnibus says 17:05). Issue 2468 (the defect) still OPEN 12-04.
+- Beat 6: Nov 28 l42, l88; Nov 29 l67. Issue 2476 CLOSED 12-02.
+- Beat 7: Dec 1 l47 (read this time); issue 2342 CLOSED 12-01 23:04 PT; issue 2282 OPEN 12-04; Dec 3 l46, l167 (read this time). Issue 2457 is still OPEN: landed, not closed.
+
+## Already told elsewhere
+
+- Ship #070 "No Workarounds" and #071 "Signed In" told Nov 13 to 26 as news. Use them as context, not as the story.
+- "A Deletion Can Fail Its Own Gate" (12-12) covers the ethics-check deletion, Nov 13 to 26. Leave it out here.
+- Beats 3 and 6 are also insight candidates. If one runs as the 12-19 insight, cut it to a sentence here.
+
+## Careful with these (accuracy)
+
+- No outside tester in this window. Don't write "testers told us". Write test accounts, or the team's checks.
+- The Nov 26 sitting included a password typed into the wrong place, refused and rotated. It's a custody matter, so leave it out.
+- Test account names and handles stay out.
+- Prompt numbers (beat 6) were measured at one layer, not served to real testers. Don't write that Piper "now declines correctly".
+- The Dec 3 fix landed, but its issue is still open and it wasn't promoted until after your 22:02 yes. Re-check served status the week you write.
+- Status will move: re-check 2282 and the hold the week you write. If the hold lifts first, that's your ending.
+- No issue numbers in prose.
+
+## Possible angles
+
+- A beta with the door held is still a beta: the team used stand-in accounts to find what a stranger would have hit first.
+- Measure what the user gets. Most of the weeks' surprises were the team measuring the wrong layer.
+- The pace was set by your hands, and the team learned to batch for your sittings.
