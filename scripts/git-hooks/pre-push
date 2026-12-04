@@ -103,13 +103,15 @@
 # - PIPER_PREPUSH_NO_CACHE=1 turns it off for a push.
 # - The rule (Arch, 2026-11-16): a check is skipped on a hit only if everything it reads is in
 #   the key. A check that reads the left-out paths runs every time. A gate added later that
-#   reads dev/20NN/ or mailboxes/ joins the re-run list in run-push-gates.sh --logs-and-mail.
+#   reads dev/20NN/, dev/active/, dev/heartbeats/ or mailboxes/ joins the re-run list in
+#   run-push-gates.sh --logs-and-mail.
 # - On a remembered gates pass, the three lints that read those left-out paths are still run
 #   (`scripts/run-push-gates.sh --logs-and-mail`), and a failure blocks the push. Under --hook
 #   the mailbox bearer lint reads only the files the push adds, copies, modifies or renames
 #   (churn 1b, 2026-12-04): its whole-tree scan had grown to 24 s of a 31 s cached attempt. The
 #   whole-tree scan runs in CI (lint.yml) on every push to main; a diff that can't be read
-#   falls back to it here. About a second now. Lead's condition, 2026-11-16: the mailbox bearer lint reads the CONTENTS of dated logs
+#   falls back to it here. About a second now.
+#   Lead's condition, 2026-11-16: the mailbox bearer lint reads the CONTENTS of dated logs
 #   and mail, and a code push is the one moment those files are read at all, so a seat's own
 #   log lines added after a pass must not ride through unread.
 # - The pass file is in the git common folder, so every worktree shares it: a pass one seat

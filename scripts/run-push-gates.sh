@@ -95,28 +95,50 @@ fi
 while IFS= read -r line; do
   cmd="${line#"${line%%[![:space:]]*}"}"   # strip leading whitespace
   cmd="${cmd#python }"
+  cmd_run="$cmd"
   ran=$((ran + 1))
-  # shellcheck disable=SC2086  # the workflow line is a command with arguments
-  read -r -a argv <<< "$cmd"
-  # THE BEARER LINT ON A PUSH (churn 1b; Arch 01M912J0HR, HOST 01M912HSVM, 2026-12-04). The
-  # whole-tree scan of mailboxes/, docs/ and dev/ took 24 of a cached attempt's 31 seconds (54,427
-  # files), and code pushes lost their race to log pushes. A push can only bring in a credential
-  # through a file it adds, copies, modifies or renames, so under --hook the lint reads exactly
-  # those (--files), including a seat's own log lines written after a remembered pass. The
-  # whole-tree scan stays in CI (lint.yml, the same command), which runs on every push to main.
-  # An unknown never passes: if the diff itself fails, the full scan runs. An empty list from a
-  # diff that worked is a pass. The lint's patterns and baseline are unchanged.
-  if [ "$HOOK" -eq 1 ] && [ "${argv[0]}" = "scripts/mailbox_bearer_lint.py" ]; then
-    if changed="$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- mailboxes docs dev 2>/dev/null)"; then
+  # THE BEARER LINT ON A PUSH (churn 1b; Arch 01M912J0HR, HOST 01M912HSVM, Lead 01M913JBD9;
+  # 2026-12-04). The whole-tree scan of mailboxes/, docs/ and dev/ took 24 of a cached attempt's
+  # 31 seconds (54,427 files), and code pushes lost their race to log pushes. A push can only
+  # bring in a credential through a file it adds, copies, modifies or renames, so under --hook
+  # the lint reads exactly those, including a seat's own log lines written after a remembered
+  # pass. The whole-tree scan stays in CI (lint.yml, the same line), on every push to main.
+  # - The narrowed command is the workflow's own line with `--roots <dirs>` replaced by
+  #   `--files <list>`, so its baseline and anything else on the line can't drift from CI's.
+  # - The list comes from `git diff -z` (NUL-separated, so no path is quoted or escaped).
+  # - An unknown never passes: if the diff fails, the workflow's whole-tree line runs as is.
+  #   An empty list from a diff that worked is a pass.
+  # - Every other gate runs exactly as before, word-split from the workflow line.
+  narrowed=0
+  if [ "$HOOK" -eq 1 ] && [ "${cmd%% *}" = "scripts/mailbox_bearer_lint.py" ]; then
+    difflist="/tmp/run-push-gates.$$.diff"
+    if git -c core.quotepath=false diff -z --name-only --diff-filter=ACMR origin/main...HEAD -- mailboxes docs dev >"$difflist" 2>/dev/null; then
       files=()
-      while IFS= read -r f; do [ -n "$f" ] && files+=("$f"); done <<< "$changed"
-      argv=(scripts/mailbox_bearer_lint.py --baseline .mailbox-bearer-lint-baseline.txt --files ${files[@]+"${files[@]}"})
-      cmd="scripts/mailbox_bearer_lint.py --files (${#files[@]} changed under mailboxes, docs, dev)"
+      while IFS= read -r -d '' f; do files+=("$f"); done <"$difflist"
+      argv=()
+      skip=0
+      # shellcheck disable=SC2086  # the workflow line is a command with arguments
+      for tok in $cmd; do
+        if [ "$tok" = "--roots" ]; then skip=1; continue; fi
+        if [ $skip -eq 1 ] && [ "${tok#--}" = "$tok" ]; then continue; fi
+        skip=0
+        argv+=("$tok")
+      done
+      argv+=(--files ${files[@]+"${files[@]}"})
+      narrowed=1
+      cmd="${cmd%% *} --files (${#files[@]} changed under mailboxes, docs, dev)"
     else
       cmd="$cmd (the push's diff could not be read, so the full scan ran)"
     fi
+    rm -f "$difflist"
   fi
-  if "$PY" "${argv[@]}" >/tmp/run-push-gates.$$.out 2>&1; then
+  if [ $narrowed -eq 1 ]; then
+    "$PY" "${argv[@]}" >/tmp/run-push-gates.$$.out 2>&1; rc=$?
+  else
+    # shellcheck disable=SC2086  # the workflow line is a command with arguments
+    "$PY" $cmd_run >/tmp/run-push-gates.$$.out 2>&1; rc=$?
+  fi
+  if [ $rc -eq 0 ]; then
     echo "PASS  $cmd"
   else
     echo "FAIL  $cmd"

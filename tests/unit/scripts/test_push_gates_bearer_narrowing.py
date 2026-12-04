@@ -119,3 +119,44 @@ def test_a_run_by_hand_still_scans_the_whole_tree(repo):
         text=True,
     )
     assert "--roots mailboxes docs dev" in r.stdout, r.stdout
+
+
+def test_the_narrowed_command_uses_the_workflows_baseline(repo):
+    # Lead 01M913JBD9: the narrowed line is built from lint.yml's own line, so a baseline renamed
+    # there is the one used here. A hardcoded path would miss this entry and fail.
+    log = repo / "dev/2026/12/04/log.md"
+    log.write_text(log.read_text() + f"historical: {TOKEN}\n")
+    subprocess.run(
+        [
+            "python3",
+            "scripts/mailbox_bearer_lint.py",
+            "--files",
+            "dev/2026/12/04/log.md",
+            "--write-baseline",
+            ".alt-baseline.txt",
+        ],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+    )
+    workflow = repo / ".github/workflows/lint.yml"
+    workflow.write_text(
+        workflow.read_text().replace(".mailbox-bearer-lint-baseline.txt", ".alt-baseline.txt")
+    )
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "a baselined historical hit, under a renamed baseline")
+    r = _gates(repo)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "--files (1 changed" in r.stdout
+
+
+def test_a_path_with_a_space_and_non_ascii_is_read(repo):
+    # HOST 01M913JSWX: git diff without -z quotes such names; the lint must get the real path.
+    f = repo / "mailboxes/xian (ceo)/inbox/café note.md"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(f"{TOKEN}\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "odd name")
+    r = _gates(repo)
+    assert r.returncode != 0, r.stdout
+    assert "--files (1 changed" in r.stdout
