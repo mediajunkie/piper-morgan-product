@@ -844,6 +844,23 @@ HAND_ROWS = [
             "alone stores 'to web test one'."
         ),
     },
+    # Issue 2512 (2026-12-04): a deliberate leading mark. Routing row only.
+    {
+        "phrase": "add a todo: zz handle the vendor call",
+        "category": "EXECUTION",
+        "expected": "action:create_todo",
+        "source": "issue-2512 beta 19c3184628 2026-12-04 (Web's served run, Anthropic: the stored title lost its leading 'zz')",
+        "notes": (
+            "A deliberate leading mark (xian 2026-12-04: 'zz {anything}' is a hack for "
+            "de-ranking an item alphabetically). Routing row only, no expected_args: on main "
+            "the router passes text 'handle the vendor call' 6 of 6 "
+            "(dev/2026/12/04/2512-render-candidate/x6-table.txt), and a wording aimed at that "
+            "argument was screened under rule 7 and DROPPED the same day. The stored title is "
+            "kept whole by code, TodoIntentHandlers._typed_after_colon (Arch's re-ruling, mail "
+            "01M91JY7F2), when the router returns text and no other field. CXO's bar is judged "
+            "on a SERVED create: the stored title equals what was typed."
+        ),
+    },
     {
         "phrase": "Add three todos for the launch: draft brief, book venue, send invites",
         "category": "EXECUTION",

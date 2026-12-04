@@ -638,6 +638,48 @@ def _named_delete_target(message: str) -> str:
     return " ".join(kept)
 
 
+def _named_delete_words_as_typed(message: str) -> str:
+    """The stretch of the person's own message from the first to the last word the
+    matcher keeps, exactly as typed (issue 2520).
+
+    :func:`_named_delete_target` drops stopwords to build a SEARCH key: "delete the todo
+    handle the vendor call" gives "handle vendor call". Quoting that key back in a
+    not-found line put words in the person's mouth they did not type (served on beta
+    19c3184628: `I couldn't find a todo called "handle vendor call"`). This returns
+    "handle the vendor call": the same words, with what the person wrote between them.
+    A title in double quotes is returned as quoted. No word list of its own; it reuses
+    the key's. "" when the key is empty. It only words a refusal: nothing is looked up
+    or changed with it."""
+    from services.intent_service.todo_handlers import _STOPWORDS
+
+    # Word spans by a plain scan (letters, digits, underscore), the same words the key's
+    # ``\w+`` finds. No pattern here: this file's binder count is a ratchet.
+    spans: List[Tuple[int, int]] = []
+    start = -1
+    for i, ch in enumerate(message + " "):
+        if ch.isalnum() or ch == "_":
+            if start < 0:
+                start = i
+        elif start >= 0:
+            spans.append((start, i))
+            start = -1
+    kept = [
+        (a, b)
+        for a, b in spans
+        if message[a:b].lower() not in _STOPWORDS
+        and message[a:b].lower() not in _DELETE_COMMAND_NOISE
+    ]
+    if not kept:
+        return ""
+    # A title the person put in double quotes is theirs exactly: say that, whole.
+    for opener, closer in (('"', '"'), ("\u201c", "\u201d")):
+        start = message.find(opener)
+        end = message.find(closer, start + 1) if start != -1 else -1
+        if end != -1 and message[start + 1 : end].strip():
+            return " ".join(message[start + 1 : end].split())
+    return " ".join(message[kept[0][0] : kept[-1][1]].split())
+
+
 # #1987: the words that POINT at something already in the conversation. A
 # word-SET check (the _named_delete_target idiom), not a message-parsing
 # regex — TestExtractionPatternRatchet is untouched. Deliberately excludes the
@@ -954,8 +996,11 @@ async def build_todo_delete_confirmation(
     if not matches:
         if shown_lines:
             # #2219 Gap A follow-up (CXO 11-06 18:32): after the list, the miss names
-            # what was asked for, as the code extracted it.
-            return TodoDeleteGate(clarification=named_line_no_match(named_target or ""))
+            # what was asked for.
+            # Issue 2520: the line quotes the person's own words, not the search key
+            # (which has its stopwords removed).
+            said = _named_delete_words_as_typed(_without_own_list_phrase(message))
+            return TodoDeleteGate(clarification=named_line_no_match(said or named_target or ""))
         # CXO 10-24: never quote the stripped message back as their words.
         return TodoDeleteGate(clarification=NAMED_DELETE_NOT_FOUND)
 
