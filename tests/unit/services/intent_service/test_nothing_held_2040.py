@@ -367,7 +367,13 @@ class TestTheWholeListFact:
         p1, p2, p3 = _fallthrough(live_service, "yes")
         with p1, p2, p3:
             result = await _turn(live_service, sid, "yes")
-        assert result.message == _FALLTHROUGH
+        # Issue 2513 (Arch and CXO, 2026-12-04): a bare yes with nothing armed still
+        # binds nothing, and it no longer reaches the floor. It gets the line from code
+        # that says nothing was done. Until then this turn fell through to the floor.
+        from services.ui_messages.keyless_pleasantry import BARE_ACCEPT_NOTHING_OPEN
+
+        assert result.message == BARE_ACCEPT_NOTHING_OPEN
+        assert result.message != _FALLTHROUGH
 
 
 class TestHeldRemainderUnchanged:
