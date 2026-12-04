@@ -7,8 +7,8 @@ every existing row is NULL, which reads as "no recorded reason" and keeps the or
 re-authorize line.
 
 Schema only. This migration marks no binding and deletes no token. The cutover's data
-step was ``scripts/github_app_cutover.py``, run by hand after the App's secrets were set
-(Arch 2026-11-12 06:51); that script was retired in issue 2503.
+step is ``scripts/github_app_cutover.py``, run by hand after the App's secrets are set
+(Arch 2026-11-12 06:51).
 
 Downgrade drops the column.
 
