@@ -132,10 +132,14 @@ class TestGitHubHandler:
         tokens = SimpleNamespace(access_token="gho_x")
         with (
             patch.object(type(h), "_exchange_code_for_tokens", AsyncMock(return_value=tokens)),
-            patch.object(type(h), "_get_login", AsyncMock(return_value="alice")),
+            # Issue 2457: the callback reads the login and GitHub's numeric id in one
+            # call (``_get_identity``); this test's subject, that the state's own
+            # account proceeds, is unchanged.
+            patch.object(type(h), "_get_identity", AsyncMock(return_value=("alice", "7"))),
         ):
             result = await h.handle_oauth_callback("code", state, session_user_id=A)
         assert result["user_id"] == A and result["login"] == "alice"
+        assert result["github_user_id"] == "7"
 
 
 class TestCalendarHandler:
