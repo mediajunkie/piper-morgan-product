@@ -225,7 +225,14 @@ def _expected_statement(action):
     if pc.CHANGE_BY_ACTION.get(action) in (pc.CHANGE_DONE, pc.CHANGE_DELETE):
         # #955 (Arch 07:18 (iii)): set-directly never creates a preference; with none
         # stored the ask is CXO's line 4 for that verb (Arch 13:21), nothing armed.
-        return pc.NOTHING_TO_CHANGE_TEMPLATE.format(verb=pc.VERB_BY_ACTION.get(action, "clear"))
+        return pc.NOTHING_TO_CHANGE_TEMPLATE.format(
+            verb=pc.VERB_BY_ACTION.get(action, "clear"),
+            x=pc.MEANING_WORDS[
+                pc.VALUE_COMPLETE
+                if pc.CHANGE_BY_ACTION[action] == pc.CHANGE_DONE
+                else pc.VALUE_DELETE
+            ],
+        )
     for op, line in _DIRECT_LINES.items():
         if entry is get_action_workflows()[op]:
             return line

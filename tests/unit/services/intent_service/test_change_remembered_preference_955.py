@@ -147,8 +147,9 @@ async def test_set_directly_never_creates_a_preference(mem_prefs, handler):
     _, calls = mem_prefs
     result = await handler(_intent("set_clear_preference_delete"), "wf")
     assert result.message == (
-        "I'm not remembering a clear preference yet, so there's nothing to change. "
-        'Say "clear" on a todo and I\'ll ask which you want, then remember it.'
+        "I haven't set \"clear\" to delete it, because I'm not remembering a clear "
+        'preference yet. The next time you say "clear" about a todo, I\'ll ask which '
+        "you want and remember your answer."
     )
     assert calls["saves"] == 0
 
@@ -580,10 +581,12 @@ async def test_a_per_verb_ask_for_an_unstored_verb_never_touches_another_key(mem
         "When you say reset, I ask which you want."
     )
     set_ = await handler(_intent("set_reset_preference_delete"), "wf")
-    # CXO 11-08 14:4x: a set with nothing stored gets the set-flavoured line.
+    # CXO 11-08 14:4x: a set with nothing stored gets the set-flavoured line;
+    # her words of 2026-12-04 (issue 2513 item 2): it says it was not set.
     assert set_.message == (
-        "I'm not remembering a reset preference yet, so there's nothing to change. "
-        'Say "reset" on a todo and I\'ll ask which you want, then remember it.'
+        "I haven't set \"reset\" to delete it, because I'm not remembering a reset "
+        'preference yet. The next time you say "reset" about a todo, I\'ll ask which '
+        "you want and remember your answer."
     )
     assert calls["saves"] == before
     assert (await vi.get_verified_inference(_USER, _CLEAR))["value"] == VALUE_COMPLETE
@@ -661,7 +664,9 @@ async def test_a_clear_set_never_writes_another_verb(mem_prefs, handler, action)
     await _stored(inference_key("take care of"), VALUE_DELETE)
     before = calls["saves"]
     result = await handler(_intent(action), "wf")
-    assert result.message == pc.NOTHING_TO_CHANGE_TEMPLATE.format(verb="clear")
+    meant = "mark it done" if action.endswith("_done") else "delete it"
+    assert result.message == pc.NOTHING_TO_CHANGE_TEMPLATE.format(verb="clear", x=meant)
+    assert result.message.startswith(f'I haven\'t set "clear" to {meant}, because')
     assert calls["saves"] == before
 
 
@@ -768,3 +773,22 @@ async def test_every_set_alias_is_tightening_and_no_forget_is():
     sets = {a for a, c in pc.CHANGE_BY_ACTION.items() if c in (pc.CHANGE_DONE, pc.CHANGE_DELETE)}
     assert entry.consent_tightening_actions == sets
     assert not (entry.consent_tightening_actions & entry.consent_narrowing_actions)
+
+
+async def test_the_2506_sentence_on_a_fresh_account_says_it_was_not_set(mem_prefs, handler):
+    """Issue 2513 item 2 (CXO 2026-12-04, her rendering): "make handle mean mark it done"
+    with nothing stored. Nothing is written (Arch's 11-08 condition iii stands)."""
+    _, calls = mem_prefs
+    result = await handler(_intent("set_handle_preference_done"), "wf")
+    assert result.message == (
+        "I haven't set \"handle\" to mark it done, because I'm not remembering a handle "
+        'preference yet. The next time you say "handle" about a todo, I\'ll ask which '
+        "you want and remember your answer."
+    )
+    assert calls["saves"] == 0
+
+
+async def test_forget_with_nothing_stored_keeps_its_own_line(mem_prefs, handler):
+    result = await handler(_intent("forget_handle_preference"), "wf")
+    assert result.message == pc.NOTHING_STORED_TEMPLATE.format(verb="handle")
+    assert "haven't set" not in result.message
