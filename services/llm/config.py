@@ -74,6 +74,12 @@ PROVIDER_MODELS: Dict[str, Dict[str, LLMModel]] = {
 # Task configurations — provider-agnostic.
 # "model_tier" selects from PROVIDER_MODELS: "default" or "heavy".
 MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
+    # ADR-085 condition 5 (issue 2505): the router-hidden entries are reachable only when
+    # this task's model names one of their keys. That was measured on these settings and
+    # on PROVIDER_MODELS' "default" model for anthropic and openai (2026-12-04, record in
+    # dev/2026/12/04/2505-classifier-measurement/). Changing the tier, the settings or
+    # either default model needs that measurement re-run first; the pin is in
+    # tests/unit/services/configuration/test_classifier_prompt_2410.py.
     "intent_classification": {
         "model_tier": "default",
         "temperature": 0.3,
