@@ -7,6 +7,7 @@ Usage: router_openai.py --max-usd 0.20 --samples 10 "phrase" ["phrase" ...]"""
 
 import argparse
 import asyncio
+import os
 import sys
 from pathlib import Path
 
@@ -19,7 +20,7 @@ async def _run(phrases, samples):
     from services.llm.clients import LLMClient
 
     client = LLMClient()
-    client._config_service.get_default_provider = lambda user_id=None: "openai"
+    client._config_service.get_default_provider = lambda user_id=None: os.environ.get("PROVIDER", "openai")
     grammar = derive_routing_grammar()
     for phrase in phrases:
         print(f"PHRASE {phrase!r}")
@@ -40,7 +41,7 @@ def main():
     p.add_argument("--samples", type=int, default=10)
     a = p.parse_args()
     with developer_keys_bound(
-        providers=["openai"],
+        providers=[os.environ.get("PROVIDER", "openai")],
         max_usd=a.max_usd,
         planned_calls=len(a.phrases) * a.samples,
         require=True,

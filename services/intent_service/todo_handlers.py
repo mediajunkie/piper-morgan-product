@@ -267,6 +267,8 @@ def resolve_router_targets(
     tokens: List[str],
     candidates: List[Todo],
     ordinal_candidates: Optional[List[Todo]] = None,
+    *,
+    loose: Optional[set] = None,
 ) -> Tuple[List[Todo], List[str]]:
     """Resolve mini-grammar tokens against ``candidates`` (list order = the
     order the user saw). Returns (resolved, unresolved-tokens). Never guesses:
@@ -274,7 +276,15 @@ def resolve_router_targets(
     nothing is UNRESOLVED and reported; a name matching several candidates
     with the SAME text resolves to all of them (two reminders both called
     "check the test card again" are both meant); a name matching several
-    DIFFERENT texts is unresolved (the caller asks)."""
+    DIFFERENT texts is unresolved (the caller asks).
+
+    ``loose`` (issue 2506, Arch 2026-12-04): when a set is passed, it collects the
+    ids of every item bound LOOSELY: by a partial or word-set name match, or by
+    ``all``. An exact title (case and surrounding whitespace aside), an ordinal, a
+    range and ``last`` are firm and never added. A caller that writes uses it to
+    ask before acting on a loose binding: the router can lift a fragment the
+    person never used as a reference to a todo ("make handle mean mark it done"
+    gave ``name:handle``), and a fragment is not permission."""
     picked: List[Todo] = []
     unresolved: List[str] = []
     seen: set = set()
@@ -296,6 +306,8 @@ def resolve_router_targets(
         if low == "all":
             for t in candidates:
                 _add(t)
+                if loose is not None:
+                    loose.add(t.id)
             continue
         if low == "last":
             if n:
@@ -324,6 +336,7 @@ def resolve_router_targets(
             continue
         name = tok[5:].strip().strip("\"'“”‘’").lower() if low.startswith("name:") else low
         exact = [t for t in candidates if (t.text or "").strip().lower() == name]
+        bound_by_exact_title = bool(exact)
         if not exact:
             partial = [
                 t
@@ -339,6 +352,8 @@ def resolve_router_targets(
         if exact:
             for t in exact:
                 _add(t)
+                if loose is not None and not bound_by_exact_title:
+                    loose.add(t.id)
         else:
             unresolved.append(raw)
     return picked, unresolved
@@ -1048,8 +1063,9 @@ class TodoIntentHandlers:
         if named_reply is not None:
             return named_reply
 
+        loosely_bound: set = set()  # issue 2506: ids bound by a partial name or "all"
         picked, unresolved = resolve_router_targets(
-            targets, name_pool, ordinal_candidates=ordinal_pool
+            targets, name_pool, ordinal_candidates=ordinal_pool, loose=loosely_bound
         )
         excluded, unresolved_ex = (
             resolve_router_targets(exclude, name_pool, ordinal_candidates=ordinal_pool)
@@ -1137,7 +1153,13 @@ class TodoIntentHandlers:
             return ("Nothing matched after the exceptions. Nothing has been changed.", False)
         left = [t.text for t in name_pool if t.id not in {p.id for p in picked}]
 
-        if len(picked) == 1 and not exclude:
+        # Issue 2506 (Arch's ruling R1, 2026-12-04): one resolved item completes
+        # with no question only when it is FIRMLY bound: an exact title, or an
+        # ordinal, range or ``last`` on a list the person was shown. One item bound
+        # by a partial name or by ``all`` gets the confirm below, naming it. Code
+        # decides permission here; it reads no words of the message.
+        single_loose = len(picked) == 1 and not exclude and picked[0].id in loosely_bound
+        if len(picked) == 1 and not exclude and not single_loose:
             completed = await self.todo_service.complete_todo(
                 todo_id=UUID(picked[0].id), user_id=user_id
             )
@@ -1148,16 +1170,25 @@ class TodoIntentHandlers:
                 return format_todo_completed_conscious(completed), False
             return ("I couldn't complete that todo. It might have been deleted.", False)
 
-        # ── two or more, or a carve-out: the mutation boundary asks, enumerating ──
-        question = _batch_confirm_question(
-            [t.text for t in picked],
-            left,
-            conversation_noun(
-                intent.original_message or ctx.get("original_message"),
-                numbered.kind if numbered is not None else None,
-            ),
-            notes=_grouped_copy_notes(picked, shown_lines),
-        )
+        # ── two or more, a carve-out, or one loosely bound item: the mutation
+        #    boundary asks, enumerating ──
+        if single_loose:
+            # CXO 2026-12-04 (mails 01M90NSX0B, 01M90PF6W4): the one-item form, her
+            # words of 11-06, verbatim; the title as stored, never the router's
+            # fragment. The batch form ("Complete 1 todo: …") reads as a tally.
+            from services.intent_service.floor_write_ask import complete_confirm_question
+
+            question = complete_confirm_question(picked[0].text)
+        else:
+            question = _batch_confirm_question(
+                [t.text for t in picked],
+                left,
+                conversation_noun(
+                    intent.original_message or ctx.get("original_message"),
+                    numbered.kind if numbered is not None else None,
+                ),
+                notes=_grouped_copy_notes(picked, shown_lines),
+            )
         bound_ctx = {
             **ctx,
             BATCH_COMPLETE_IDS_KEY: [t.id for t in picked],
@@ -1173,6 +1204,12 @@ class TodoIntentHandlers:
         )
         if offer_service is None or not session_id:
             # No way to bind the answer — never arm what nothing can pop.
+            if single_loose:
+                return (
+                    f'I found "{picked[0].text}", but I need a session to confirm before '
+                    "marking it done. Nothing has been changed.",
+                    False,
+                )
             return (
                 "I can mark several at once, but I need a session to confirm first. "
                 "Try them one at a time: 'complete todo 1'.",
@@ -1190,7 +1227,12 @@ class TodoIntentHandlers:
                     "summary": f"complete {len(picked)} items",
                 },
                 # CXO: the existing Okay-family decline, not a fourth phrasing.
-                "decline_message": "Okay — I won't mark those done. Nothing has been changed.",
+                "decline_message": (
+                    # CXO 2026-12-04 (mail 01M90PF6W4): the title as stored, verbatim.
+                    f'Okay — I won\'t mark "{picked[0].text}" done. Nothing has been changed.'
+                    if single_loose
+                    else "Okay — I won't mark those done. Nothing has been changed."
+                ),
             },
             user_id=principal,
         )
