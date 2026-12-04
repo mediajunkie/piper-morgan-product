@@ -63,7 +63,16 @@
      - Four questions wait for Arch: streamed or stored; whether rows about the person export, after a census read for other people's data; knowledge-graph nodes; 2465's shared chunks.
    - **The goal:** built, landed and served on beta for a seat account by 12-24. Web downloads the bundle and reads it against the inventory, and CXO judges the words.
    - The risk is said up front: the sprint's last day is 12-24. If delivery's ruling moves the build past that, the honest fallback is steps 1 and 2 landed with their census green, and that is reported as the score, not stretched.
-4. **The document-model discussion: refreshed and held.**
+4. **Projects and documents: shared vision, then a plan (xian, 12-04).** *Revised `10:26`.* The six near-term document decisions stand, as xian read them ("all seem reasonable"). The larger job is his four steps, relayed by Exec 01M914GYSD22AGVAYTMMPASW4X:
+   1. a shared understanding of his projects vision, from the MUX documents and discussion (step 1 started 12-04: Arch's reading list plus three independent half-page reads);
+   2. a plan, architecture, roadmap and design that capture it (the leadership team);
+   3. a gap analysis against what's built;
+   4. the work factored into the Production milestone and sketched into sprints.
+   
+   **Sprint 4's commitment:** steps 1 to 3 done, and step 4 drafted for xian. The builds it produces are later sprints'.
+   
+   *The text below is the earlier version of this goal, kept for the record:*
+   **The document-model discussion: refreshed and held.**
    - Prep refreshed against what 2443 and 2444 shipped (Arch's map and comparison; CXO's person-side page).
    - Held with xian in week 1, on a date he picks. It no longer gates a build. It sets compare_documents' hidden-entry fate (ADR-085) and the next documents build.
    - The team's commitment is the prep, ready by 12-11. Holding it is his hour.

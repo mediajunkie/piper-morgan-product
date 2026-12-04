@@ -94,9 +94,17 @@ if [ -d "$shared" ]; then
   for f in "$shared"/*; do
     [ -f "$f" ] || continue
     total=$((total+1))
-    case "${f##*/}" in *credential*|*token*|*secret*) ;; *) open=$((open+1)) ;; esac
+    case "${f##*/}" in
+      *credential*|*token*|*secret*) ;;
+      # Readable by design, named here one by one with the ruling (a file holding no secret that
+      # seats must read). llm-spend-ledger.jsonl: the OpenAI day ceiling's shared ledger, provider,
+      # date and dollars only; HOST 01M910VV56 required its name to stay outside the deny, Arch
+      # 01M9119GCW (2026-12-04).
+      llm-spend-ledger.jsonl) ;;
+      *) open=$((open+1)) ;;
+    esac
   done
-  if [ $open -eq 0 ]; then row ARMED file "piper-shared names under a deny" "$total of $total files match *credential*/*token*/*secret*"
+  if [ $open -eq 0 ]; then row ARMED file "piper-shared names under a deny" "$total of $total files match *credential*/*token*/*secret* or are readable by design"
   else row "NOT ARMED" file "piper-shared names under a deny" "$open of $total files match no deny pattern (rename to *credential*; names not printed)"; fi
 else row UNMEASURED file "piper-shared names under a deny" "no $shared"; fi
 
