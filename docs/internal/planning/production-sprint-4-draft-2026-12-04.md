@@ -39,7 +39,17 @@
 3. **Lead's build: export (2159), from Production's D lane.** Arch says it's ready on one structural step first:
    - Step 1, shared with 2158: move the owner-id inventory (`erase_user.py` `PLAN`) into a services module both builds read, with the census unchanged.
    - Step 2: every inventory entry gets an export disposition (exported, or excluded with a reason; credentials and ciphertext always excluded). A census test fails on a missing one.
-   - Delivery (a background job, the bundle's lifetime, an owner-scoped download) is ruled by Arch at the build's start, from Lead's sketch.
+   - Delivery is ruled by Arch at the build's start, from Lead's sketch (01M90ZATJDNZ2462W19AGH6Q6S).
+     - Lead and HOST recommend building the zip on request and streaming it, keeping nothing at rest. That means no stored bundle, lifetime, cleanup job or new table, so no migration.
+     - The cost: the request stays open while the bundle is built, and Lead measures that before the choice. If a real account takes too long, the stored bundle is the fallback, with its own custody read first.
+     - HOST's custody lines for the streamed shape (01M90ZCR58ECGZDB3XCAD8JFN3):
+       - owner-only, behind 2158's password re-check, rate-limited like login;
+       - no content in logs, the audit row or errors;
+       - `Cache-Control: no-store`;
+       - a named exclusion list (session records and GitHub App grant fields added), held by a test;
+       - uploads decrypted only into the stream;
+       - one export at a time.
+     - Four questions wait for Arch: streamed or stored; whether rows about the person export, after a census read for other people's data; knowledge-graph nodes; 2465's shared chunks.
    - **The goal:** built, landed and served on beta for a seat account by 12-24. Web downloads the bundle and reads it against the inventory, and CXO judges the words.
    - The risk is said up front: the sprint's last day is 12-24. If delivery's ruling moves the build past that, the honest fallback is steps 1 and 2 landed with their census green, and that is reported as the score, not stretched.
 4. **The document-model discussion: refreshed and held.**
@@ -49,7 +59,7 @@
 
 ## Prep, across both weeks
 
-5. **Account deletion (2158): ready to build.** CXO's flow and words are written (`docs/internal/design/account-deletion-flow-cxo-2026-12-04.md`, 12-04). PPM's two calls on it are in decisions.log (12-04): no trash window and no completion email in the first version, either of which xian may overturn. Step 1 (the shared inventory move) is done by whichever of 2158 and 2159 goes first. Still owed before its words ship: Lead (sync or async delete; a reusable password re-check), HOST or CIO (the log retention number), and Terms and `/privacy` matching. 2465 (shared chunks) gets Arch's ruling. The build is a later sprint's.
+5. **Account deletion (2158): ready to build.** CXO's flow and words are written (`docs/internal/design/account-deletion-flow-cxo-2026-12-04.md`, 12-04). PPM's two calls on it are in decisions.log (12-04): no trash window and no completion email in the first version, either of which xian may overturn. Step 1 (the shared inventory move) is done by whichever of 2158 and 2159 goes first. Lead answered on 12-04 (01M90Z90JVPWVAQSZC51PAZNDS). Sync or async is a build decision, and CXO's "is being deleted" line is true either way. `verify_password` is reused behind a new small route. HOST answered on 12-04 (01M90ZB3QGSBM40WS494MA44FV): "up to about five days" can ship, since it rests on Fly's recorded default. Still owed before the words ship: the log-retention number N, which is xian's live read, and Terms and `/privacy` matching. 2465 (shared chunks) gets Arch's ruling. The build is a later sprint's.
 
 ## xian's hands (kept small; each is a decision or a step only he can take)
 
@@ -57,6 +67,7 @@
 - One invite code for his own second account (2457's served refusal), yes or no. HOST's six custody conditions are in 01M90XCE6DGQ31Y7ABKCTXP87D.
 - Whether any beta account is on OpenAI (2506 R4(b)). That decides whether the OpenAI served reads need an account.
 - The document discussion's hour.
+- One live read for 2158's words: Fly's log retention (N). HOST brings the exact thing to read on the next card.
 - Optional: overturn either of PPM's 2158 calls (no trash window; no completion email). Silence leaves them as recorded.
 - Carried, with no team build behind them: 2473 (which Google project is home), 2503 step 1 (the cut-over dry run), 2504 (yes to push the MCP deploy guard), and the MCP dispatch (2471).
 
