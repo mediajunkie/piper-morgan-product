@@ -66,3 +66,5 @@ Floor prompt passes served (5b97938242, d5960226ce, edda6e2ba5); 2463, 2470, 247
 
 ## Coming, not yet asked (11-29)
 - 2474 owner-first sign-up: LANDED cfc52fa231 (Lead 01M8M2VH1M); Arch (01M8M350XX) and HOST (01M8M35V9P) conform. Promotion carries migration `w2474owner`: xian's yes/no is on the rollup (v1226), asked after Step G. Docs' guide steps 6 and 8 written (HOST's two safety suggestions to Docs).
+- 2457 (one GitHub login on two Piper accounts): Lead is building it (PPM: next, 12-03). Arch ruled (B): a nullable, indexed column `external_account_id` on connector_bindings, no unique constraint, an additive MIGRATION. The promotion carrying it needs xian's yes through Exec, asked at promotion, not at build. Put it on the rollup when Lead reports it served on staging, with `alembic current` quoted. The refresh-token known limit uses HOST's wording (01M8ZGZEPM). If the backfill finds a double binding, HOST brings it to xian through Exec as a count.
+- 2503: xian's dry-run `seen` read is on the rollup's not-urgent list (v1283). Relay the count to Lead and Arch on the issue. Arch ruled step 2: the honest "may stay valid" line, no classic revoke.
