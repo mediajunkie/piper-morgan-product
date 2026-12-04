@@ -1,0 +1,68 @@
+# Production sprint 4 (Fri 12-11 to Thu 12-24): draft
+
+**Status: DRAFT for xian**, started 12-04 on his ask ("Let's also start the planning process for sprint 4 now to take advantage of our longer cadence", in conversation, relayed by Exec 01M90YMT9PSSC1M9KFZZG00TNJ). Nothing here is ratified. The Sprint field isn't touched; as in sprints 2 and 3, the set lives here and on the map.
+**Dates:** fixed by xian's 11-26 rule (rigid two weeks, Friday to Thursday; not moved for holidays or slips). The last day is 12-24.
+**Ships:** #074 (12-11 to 12-17) reports progress, and #075 (12-18 to 12-24) reports the final score. #073 (12-04 to 12-10) reports sprint 3's score.
+**The close doesn't move** (carried): an item not done by 12-24 isn't stretched in. It goes to the retro and to sprint 5's plan as information.
+**Rules carried:** no more than one named item behind any single unanswered decision (xian, 11-06). Goals are written as what the team can commit to. Where a goal depends on xian, the goal is the team's prep, and his part is listed under "xian's hands" (xian, 11-27). Editorial is a standing commitment, not a goal.
+**Author:** PPM, 12-04. Inputs: Exec 01M90YMT9P (the shape and the questions); Arch 01M90YQ0CEHP99M82E8H6K9JF2 (export readiness, the OpenAI order, carry-overs, the document discussion). CXO's and Lead's inputs will be folded in when they arrive.
+
+## Where sprint 3 stands (12-04, mid-sprint)
+
+- **Goal 1, invitations ready for xian:** 2261 and 2342 are closed. 2282 has two rows left, both on xian's card today (remove the alpha callbacks; Disconnect and Connect with a screenshot). Two conditions were added this week:
+  - **2513 turn 3 served.** Since 2506's fix, every tester can reach a confirm followed by an unrelated turn and then "yes". The bare-yes constant closes it. It is on main and waits on CI, then promotion, then Web's served read.
+  - **2457's served refusal** can't run inside custody today. If xian mints one code for his own second account, it runs before the lift. Otherwise it is the first step after the lift, before any invitation (PPM 01M90X6SKG, Exec 01M90X4E7B).
+- **Goal 2, Paths A and B:** done 11-27.
+- **Goal 3, the document-model discussion:** prep done 11-27. Not held.
+- **Goal 4, documents tell the truth (2443, 2444):** done 11-28, a week early.
+- **Goal 5, deletion prep (2158):** Arch's ruling and HOST's note are in. CXO's flow is still owed.
+- **Found this week (12-04):** the OpenAI gap (2505 to 2510). On OpenAI, the classifier misses three of four router-hidden entries, and the router sends "make handle mean mark it done" to complete_todo. 2506's write is closed on beta (R1). The rest is below.
+
+**My expectation:** the team's side of the lift is done inside sprint 3, if xian's 2282 steps land and 2513 turn 3 is served (both this week). The lift itself is his call. So sprint 4 is written for "first cohort in and supported", with a fallback line if the lift hasn't happened by 12-11.
+
+## Proposed main focus
+
+**The first cohort in and supported, and the product's behaviour the same on both providers.**
+
+## Goals
+
+1. **The first cohort in and supported.**
+   - On lift day, before the first invitation: 2457's served refusal, unless it already ran on xian's own second account. The self-host packet's clean-machine run follows; 2474's "not yet run" markers are cleared by a person following the guide.
+   - Each tester's first-week issue is placed within a working day of being filed. A served defect a tester can hit gets a named owner the same day.
+   - Path A and Path B are re-read served on the cohort's build at least once in the sprint (Web; CXO judges).
+   - **Fallback, if the lift hasn't happened by 12-11:** the goal is "the lift's last rows served", with each named, and nothing else in this goal.
+2. **The same behaviour on both providers (the OpenAI gap), measured.**
+   - 2510: the router's write ops screened under rule 7 on `gpt-4o-mini`, in one run that also carries 2512's create-text candidate.
+   - 2507, 2508, 2509: each hidden entry meets ADR-085's condition 5 on both providers, through the lever Arch rules as Lead reads each one. Or Arch makes a named ruling.
+   - The measurable end: **2149 closes.** That needs every hidden entry passing condition 5 on both providers, or Arch's named ruling (Arch 01M90YQ0CE).
+   - Not in this goal: 2514 (set a new word directly). It waits on this goal's results and stays Fast Follow.
+3. **Lead's build: export (2159), from Production's D lane.** Arch says it's ready on one structural step first:
+   - Step 1, shared with 2158: move the owner-id inventory (`erase_user.py` `PLAN`) into a services module both builds read, with the census unchanged.
+   - Step 2: every inventory entry gets an export disposition (exported, or excluded with a reason; credentials and ciphertext always excluded). A census test fails on a missing one.
+   - Delivery (a background job, the bundle's lifetime, an owner-scoped download) is ruled by Arch at the build's start, from Lead's sketch.
+   - **The goal:** built, landed and served on beta for a seat account by 12-24. Web downloads the bundle and reads it against the inventory, and CXO judges the words.
+   - The risk is said up front: the sprint's last day is 12-24. If delivery's ruling moves the build past that, the honest fallback is steps 1 and 2 landed with their census green, and that is reported as the score, not stretched.
+4. **The document-model discussion: refreshed and held.**
+   - Prep refreshed against what 2443 and 2444 shipped (Arch's map and comparison; CXO's person-side page).
+   - Held with xian in week 1, on a date he picks. It no longer gates a build. It sets compare_documents' hidden-entry fate (ADR-085) and the next documents build.
+   - The team's commitment is the prep, ready by 12-11. Holding it is his hour.
+
+## Prep, across both weeks
+
+5. **Account deletion (2158): ready to build.** CXO's flow is written. Step 1 (the shared inventory move) is done by whichever of 2158 and 2159 goes first. 2465 (shared chunks) gets Arch's ruling. The build is a later sprint's.
+
+## xian's hands (kept small; each is a decision or a step only he can take)
+
+- 2282's two rows, if they aren't done in sprint 3.
+- One invite code for his own second account (2457's served refusal), yes or no. HOST's six custody conditions are in 01M90XCE6DGQ31Y7ABKCTXP87D.
+- Whether any beta account is on OpenAI (2506 R4(b)). That decides whether the OpenAI served reads need an account.
+- The document discussion's hour.
+- Carried, with no team build behind them: 2473 (which Google project is home), 2503 step 1 (the cut-over dry run), 2504 (yes to push the MCP deploy guard), and the MCP dispatch (2471).
+
+## Not in the set, with why
+
+- 2461, 2467: Production backlog. If goal 1 has room, 2467 first, because a fresh tester meets it on Path B.
+- 2512 (a create drops a leading word): its lever rides goal 2's 2510 run, so it isn't a separate item.
+- 2513's follow-ons (the one-item completion line; the seam's two shapes): built, and conforming by Arch's read, 12-04. They are expected to land and be served inside sprint 3; anything not served by 12-10 is listed here at the sprint 3 close.
+- 2515 (wall-clock bounds in gating tests): Ongoing, ruled by Arch 12-04.
+- 2491, 2494, 2497, 2498, 2499, 2514: Fast Follow, on their triggers.
