@@ -685,6 +685,31 @@ The rule:
 4. **Found behind with no owner:** whoever finds it mails CIO the two readings. An additive gap is
    run by the finder; a destructive one follows point 3.
 
+**The second test database (xian approved 2026-12-04; Arch, HOST and CIO ruled the shape).** A second
+database, `piper_morgan_suite2`, lives in the same `piper-postgres` server with its own role
+(`piper_suite2`: no superuser, no create-database, no create-role, and no access to `piper_morgan`).
+`scripts/ensure-test-db-2.sh` makes it, migrates it and verifies it; run it again at any time, it changes
+nothing that is already right. It writes `~/.piper-shared/test-db-2.env` (mode 600), which a suite sources:
+
+```bash
+set -a; . ~/.piper-shared/test-db-2.env; set +a
+python -m pytest tests/ -m "not llm" -q
+```
+
+- **Why it exists:** a full suite deletes every account in the database it points at, and two suites on
+  one database fail each other's tests. With this, two suites can run at once (one on each database),
+  and the erase round-trip tests, which need a scratch database, run in a suite pointed here.
+- **The password in that file is a fixture, not a credential** (HOST's ruling). What protects anything is
+  the role's limits, which the script checks every run and `tests/unit/scripts/test_ensure_test_db_2.py`
+  pins. If the role ever gains reach, the ruling is void and goes back to HOST.
+- **Migrations:** the seat whose push adds a migration runs `alembic upgrade head` against `piper_morgan`
+  as point 1 says, and then `scripts/ensure-test-db-2.sh`, which migrates the second database too.
+- **Its own Redis index:** the file sets `REDIS_URL` to index 1, so two suites don't delete each other's
+  usage-cap key.
+- **To wipe it:** `scripts/ensure-test-db-2.sh --recreate` drops and recreates the database.
+- **The name guard:** `tests/conftest.py` refuses to start a test run against any database other than
+  `piper_morgan` and `piper_morgan_suite2`.
+
 Concept: the shared database is a consumer of every migration, and nobody had been named to deliver
 to it (methodology-30's emission is not delivery, at the environment layer).
 

@@ -32,9 +32,10 @@ from services.file_context.storage import (
     save_file_to_storage,
     write_file_to_storage,
 )
+from tests.db_url import local_db_url
 from web.api.routes.files import download_file
 
-_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+_DB_URL = local_db_url()
 
 # Any 32-byte urlsafe-b64 key is a valid FieldEncryptionService master key.
 _TEST_KEY = "x" * 43 + "="

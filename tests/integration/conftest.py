@@ -16,6 +16,8 @@ from sqlalchemy import insert, text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
+from tests.db_url import local_db_url
+
 # Mark all tests in integration/ as integration tests
 pytestmark = pytest.mark.integration
 
@@ -73,7 +75,7 @@ async def create_test_user(integration_db: AsyncSession):
 @pytest.fixture(scope="session")
 def integration_db_url():
     """Use test database for integration tests"""
-    return "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+    return local_db_url()
 
 
 @pytest.fixture

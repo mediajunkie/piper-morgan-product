@@ -168,6 +168,62 @@ def _use_in_memory_keyring() -> bool:
     return True
 
 
+#: The only databases a test run may point at (HOST's line 4, Arch's ruling, 2026-12-04).
+#: ``piper_morgan`` is the shared local database and CI's; ``piper_morgan_suite2`` is the
+#: second test database made by scripts/ensure-test-db-2.sh. The suite's fixtures delete
+#: every account in whatever database it points at, so any other name is refused before
+#: a single test runs. The next step (Arch) takes ``piper_morgan`` off this list unless a
+#: named variable says the run is deliberate.
+TEST_DATABASE_ALLOW_LIST = ("piper_morgan", "piper_morgan_suite2")
+#: The hosted database is named ``piper_morgan`` too, so a name alone does not tell
+#: Amber's database from another one (HOST, 2026-12-04). A test run's database is on
+#: this machine: these hosts and no other. CI's service container is ``localhost``.
+TEST_DATABASE_LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
+
+
+def resolved_test_database() -> "tuple[str, str]":
+    """(host, database name) of the database a run would connect to, from the SAME
+    function the application's connection uses, so the guard and the connection cannot
+    disagree: an explicit ``DATABASE_URL`` wins, else the ``POSTGRES_*`` variables."""
+    from sqlalchemy.engine import make_url
+
+    from services.database.session_factory import _get_database_url
+
+    url = make_url(_get_database_url())
+    return (url.host or ""), (url.database or "")
+
+
+def refuse_unknown_test_database(environ=None) -> None:
+    """Raise ``pytest.UsageError`` unless the database this run would connect to is on
+    this machine and on the allow list. ``environ`` (tests only) stands in for the
+    process environment, whole."""
+    if environ is not None:
+        from unittest.mock import patch
+
+        with patch.dict(os.environ, environ, clear=True):
+            return refuse_unknown_test_database()
+    try:
+        host, name = resolved_test_database()
+    except Exception as exc:  # an address that cannot be read is not a known database
+        raise pytest.UsageError(
+            f"refusing to run tests: the database address could not be read ({type(exc).__name__})."
+        ) from None
+    if host not in TEST_DATABASE_LOCAL_HOSTS:
+        raise pytest.UsageError(
+            f"refusing to run tests against a database on host {host!r}: the suite deletes "
+            "every account in the database it points at, and a test database is on this "
+            f"machine ({', '.join(TEST_DATABASE_LOCAL_HOSTS)}). Check DATABASE_URL and "
+            "POSTGRES_HOST."
+        )
+    if name not in TEST_DATABASE_ALLOW_LIST:
+        raise pytest.UsageError(
+            f"refusing to run tests against database {name!r}: the suite deletes every "
+            f"account in the database it points at. Allowed: "
+            f"{', '.join(TEST_DATABASE_ALLOW_LIST)}. For the second test database, run "
+            "scripts/ensure-test-db-2.sh and source ~/.piper-shared/test-db-2.env."
+        )
+
+
 def pytest_configure(config):
     """
     Load API keys from macOS Keychain before test collection, when opted in.
@@ -180,6 +236,7 @@ def pytest_configure(config):
 
     Issue #914: Added GitHub token loading from keychain.
     """
+    refuse_unknown_test_database()
     if not _keychain_opted_in():
         swapped = _use_in_memory_keyring()
         print(
@@ -1112,7 +1169,12 @@ def _1452_usage_cap_headroom(request, monkeypatch):
     try:
         import redis as _redis
 
-        r = _redis.Redis(host="localhost", port=6379, socket_connect_timeout=1)
+        # REDIS_URL lets a second suite use its own Redis index (test-db-2.env sets
+        # /1), so two suites, and a person's own local run, never delete each
+        # other's key. Unset is index 0 on localhost, as before.
+        r = _redis.Redis.from_url(
+            os.getenv("REDIS_URL", "redis://localhost:6379"), socket_connect_timeout=1
+        )
         r.delete("usage_cap:active_sessions")
         r.close()
     except Exception:
