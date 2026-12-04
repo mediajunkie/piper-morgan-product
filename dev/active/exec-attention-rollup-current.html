@@ -64,25 +64,22 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 4 December</h1>
-<p class="meta">Exec · v1310, rebuilt 11:28 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1311, rebuilt 14:01 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
  <div><div class="n">7</div><div class="lbl">waiting on you</div></div>
  <div><div class="n">~50</div><div class="lbl">minutes in all</div></div>
- <div class="next"><div class="lbl">Next</div><b>Remove the old alpha callbacks</b>. It&rsquo;s the last unticked step before invitations.</div>
+ <div class="next"><div class="lbl">Next</div><b>The Google half of the alpha callbacks</b>, the last unticked step before invitations.</div>
 </div>
 
 <div class="q">
 
 <section class="task now">
-<h3><span class="num">1</span> Remove the old alpha callbacks <span class="chip go">next &middot; 10 min</span></h3>
+<h3><span class="num">1</span> Remove the old alpha callbacks: Google half left <span class="chip go">next &middot; 5 min</span></h3>
 <p class="why">Issue 2282. Nothing uses them (confirmed 11-28). On each page, check the <span class="keep">stays</span> lines first. Leave any line you don&rsquo;t recognise and tell me its text.</p>
 <ol class="steps">
-<li><b>GitHub App &ldquo;Piper Morgan&rdquo;</b> (org pipermorgan). Open:<span class="url">https://github.com/organizations/pipermorgan/settings/apps/piper-morgan</span>Under <b>Callback URL</b>:
- <span class="keep">stays</span> <span class="url">https://beta.pipermorgan.ai/api/v1/settings/integrations/github/callback</span>
- <span class="del">delete</span> <span class="url">https://alpha.pipermorgan.ai/api/v1/settings/integrations/github/callback</span>
- Leave any wildcard box unticked. Save, reload, and check that one beta line remains.</li>
+<li><b>GitHub App: done</b> (12-04, one beta callback left, wildcard and Device Flow off).</li>
 <li><b>Google Cloud, the Calendar client.</b> Open the clients list, then the Web client whose Client ID matches beta&rsquo;s Calendar card:<span class="url">https://console.cloud.google.com/auth/clients</span>Under <b>Authorized redirect URIs</b>:
  <span class="keep">stays</span> <span class="url">https://beta.pipermorgan.ai/api/v1/settings/integrations/calendar/callback</span>
  <span class="keep">stays</span> <span class="url">https://beta.pipermorgan.ai/api/v1/setup/calendar/oauth/callback</span>
@@ -149,18 +146,10 @@ git ls-remote --heads origin | wc -l</pre>
 </section>
 
 <section class="task">
-<h3><span class="num">7</span> Self-host test run: type a key into the clean machine <span class="chip">any time today &middot; 5 min</span></h3>
-<p class="why">Sprint 3 item 4b. Docs has the guide&rsquo;s first four steps done on a fresh Linux machine on Amber, named <code>piper-clean</code>. Step 5 needs a person to type a key.</p>
-<ol class="steps">
-<li><b>Make a new key</b> in the console. First switch the workspace picker to <code>piper-morgan-test</code>; its $40 monthly limit is the only cap (a key has no limit of its own). Name the key <code>clean-run-2026-12-04</code> and copy it:<span class="url">https://platform.claude.com/keys/api-keys</span></li>
-<li>In a Terminal window on Amber, open the machine:<pre>limactl shell piper-clean</pre>The prompt changes to something like <code>xian@lima-piper-clean:~$</code>.</li>
-<li>Paste this line and press Return. A note about creating <code>.env</code> is expected.<pre>cd ~/piper-morgan-product &amp;&amp; source venv/bin/activate &amp;&amp; python scripts/local_key_setup.py</pre></li>
-<li>At <code>Which provider (anthropic, openai, gemini, perplexity):</code> type <code>anthropic</code> and press Return.</li>
-<li>At <code>anthropic API key (input hidden):</code> paste the key and press Return. Nothing shows as you paste; that&rsquo;s normal. Then copy any ordinary word, so the key is no longer on your clipboard.</li>
-<li>Type <code>exit</code> and press Return, then tell me &ldquo;done&rdquo;.</li>
-</ol>
-<p class="done-when"><b>Done when</b> it prints <code>anthropic: key stored, read back and matched</code>. Docs then runs the rest of the guide and deletes the machine. After that you revoke <code>clean-run-2026-12-04</code> on the same console page; I&rsquo;ll say when.</p>
-<p class="stop"><b>Stop</b> if it prints <code>STOPPED:</code>. Copy that line to me (it never shows the key) and change nothing.</p>
+<h3><span class="num">7</span> Revoke the clean-run key <span class="chip">1 min</span></h3>
+<p class="why">The self-host test run passed on a clean Linux machine (sprint 3 item 4b): owner setup, first account with no invite, a real chat reply. Docs deleted the machine at 13:54.</p>
+<ol class="steps"><li>In the <code>piper-morgan-test</code> workspace, revoke <code>clean-run-2026-12-04</code>:<span class="url">https://platform.claude.com/keys/api-keys</span></li></ol>
+<p class="done-when"><b>Done when</b> the key shows as revoked. Tell me, and HOST closes the custody row.</p>
 </section>
 
 </div>
