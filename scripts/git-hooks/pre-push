@@ -85,9 +85,14 @@
 # On 11-16 a code push that had passed the gates and the smoke lost the push race ten times in
 # one morning: the hook holds a push for about two minutes and log pushes were landing every 30
 # to 60 seconds. So a pass is remembered:
-# - The key is the pushed commit's tree with the dated session logs (dev/20NN/) and mailboxes/
-#   left out. Another seat's log or mail push merged in leaves the key unchanged; any other
-#   change to the tree makes a new key and a full run.
+# - The key is the pushed commit's tree with the dated session logs (dev/20NN/), the seats'
+#   working files (dev/active/, dev/heartbeats/) and mailboxes/ left out. Another seat's log,
+#   carry-forward, heartbeat or mail push merged in leaves the key unchanged; any other change to
+#   the tree makes a new key and a full run. dev/active/ and dev/heartbeats/ joined on 2026-12-04
+#   (churn 1, Arch 01M912GDGP): of 245 pushes to main that morning, 199 touched only those and
+#   the logs, and each one reset Lead's key. Nothing the hook runs reads them; a guard test
+#   (tests/unit/scripts/test_pre_push_pass_key_paths.py) fails if a smoke test, the architecture
+#   test or a gate script ever names them, since a cached pass would then skip a real read.
 # - A pass is recorded only when HEAD is the pushed commit and `git status --porcelain` is empty,
 #   so what ran is what is pushed. (Found the same day: pushing a branch that is not checked
 #   out runs the gates on the worktree, and a failing commit read "13 of 13". That case now
@@ -98,10 +103,15 @@
 # - PIPER_PREPUSH_NO_CACHE=1 turns it off for a push.
 # - The rule (Arch, 2026-11-16): a check is skipped on a hit only if everything it reads is in
 #   the key. A check that reads the left-out paths runs every time. A gate added later that
-#   reads dev/20NN/ or mailboxes/ joins the re-run list in run-push-gates.sh --logs-and-mail.
+#   reads dev/20NN/, dev/active/, dev/heartbeats/ or mailboxes/ joins the re-run list in
+#   run-push-gates.sh --logs-and-mail.
 # - On a remembered gates pass, the three lints that read those left-out paths are still run
-#   (`scripts/run-push-gates.sh --logs-and-mail`, about two seconds), and a failure blocks the
-#   push. Lead's condition, 2026-11-16: the mailbox bearer lint reads the CONTENTS of dated logs
+#   (`scripts/run-push-gates.sh --logs-and-mail`), and a failure blocks the push. Under --hook
+#   the mailbox bearer lint reads only the files the push adds, copies, modifies or renames
+#   (churn 1b, 2026-12-04): its whole-tree scan had grown to 24 s of a 31 s cached attempt. The
+#   whole-tree scan runs in CI (lint.yml) on every push to main; a diff that can't be read
+#   falls back to it here. About a second now.
+#   Lead's condition, 2026-11-16: the mailbox bearer lint reads the CONTENTS of dated logs
 #   and mail, and a code push is the one moment those files are read at all, so a seat's own
 #   log lines added after a pass must not ride through unread.
 # - The pass file is in the git common folder, so every worktree shares it: a pass one seat
@@ -155,10 +165,11 @@ pushes="$(cat)"
 # --- Remembered pass (see header) ---
 passfile="$common/piper-prepush-pass.log"
 pass_key() {
-  # pass_key <sha>: a hash of the commit's tree without dated session logs and mail.
+  # pass_key <sha>: a hash of the commit's tree without dated session logs, the seats' working
+  # files (dev/active/, dev/heartbeats/) and mail. Churn 1, Arch 01M912GDGP, 2026-12-04.
   {
     git ls-tree "$1" 2>/dev/null | grep -vE "$(printf '\t')(dev|mailboxes)\$"
-    git ls-tree "$1" dev/ 2>/dev/null | grep -vE "$(printf '\t')dev/20[0-9][0-9]\$"
+    git ls-tree "$1" dev/ 2>/dev/null | grep -vE "$(printf '\t')dev/(20[0-9][0-9]|active|heartbeats)\$"
   } | git hash-object --stdin 2>/dev/null
 }
 pass_remembered() {
