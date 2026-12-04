@@ -108,3 +108,7 @@ The fault isn't any op's wording. **In a flat catalog, every op competes with ev
    - The flag path, both stage prompts and parsers, and the runner's two-stage subcommands come out (skill `delete-module-safely`). A dormant flag that routes worse is a liability.
    - `route_group` and its ratchet (step 1) come out with them, unless Lead names a live consumer.
    - This record, the reports and decisions.log keep what was learned.
+
+## Decided (Arch, 2026-12-04 05:30 PT)
+
+The shape is recorded in ADR-085 (`docs/internal/architecture/adrs/adr-085-the-router-is-one-flat-catalog-with-a-bounded-hidden-tier.md`): the flat catalog under Rule 7, op-local sub-choices, and router-hidden entries kept as a bounded tier under five conditions.
