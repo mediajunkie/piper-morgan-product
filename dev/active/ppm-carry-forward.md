@@ -1230,7 +1230,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
   - Steps 1 and 2 (row 4): GitHub App "Piper Morgan" keeps one beta callback and loses the alpha one. The Google client keeps two beta lines (Settings, wizard) and loses the alpha forms. Beta lines are confirmed before any delete, and an unknown line is left and reported.
   - Step 3 (row 1): Disconnect then Connect on beta, screenshot of the consent line (address bar cropped). PZ's connector is xian's account, so no extra step.
   - After: I brief Web for three no-authorize reads when Exec relays the report. PZ does one read; HOST writes the custody rows. Then I tick rows 1 and 4 and send Exec the invite-lift memo, then the cohort note.
-- **2457 (one GitHub login, two Piper accounts):** built, on main `8069ee3911` and `d37ee6dd24`, and on staging. Migration `x2457extid` waits for xian's word (Exec rollup v1284); Lead holds the promotion. After it:
+- **2457 (one GitHub login, two Piper accounts):** built, on main `8069ee3911` and `d37ee6dd24`, and on staging. **xian said yes to the migration** (Exec 01M8ZV9QR1, 12-03 22:23, via Janus). Lead promotes in the 07:00–21:00 window with the precheck READY. After it:
   - Beta's `/health` `id_shared_now` must read a number after the first pass (proves the column; `null` is a stop).
   - Web's served refusal row: second account refused; the toast "GitHub not connected" plus CXO's line and the unchanged card quoted together; CXO judges.
   - Then close. Not covered: token-paste bindings, which carry no id. The release note gets HOST's known-limit words. The issue body has a "Build rulings (12-03)" section.
