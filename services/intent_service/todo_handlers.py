@@ -3363,6 +3363,70 @@ class TodoIntentHandlers:
         wanted.discard("")
         if not wanted or not wanted <= said:
             return ""
+        return TodoIntentHandlers._typed_after_colon(dict(args or {}), message, text)
+
+    @staticmethod
+    def _typed_after_colon(args: Dict[str, Any], message: str, text: str) -> str:
+        """Issue 2512 (Arch's re-ruling on xian's point, 2026-12-04; CXO's shape): keep a
+        leading word the router dropped from a title the person typed after a colon.
+
+        ``add a todo: zz handle the vendor call`` came back ``{"text": "handle the vendor
+        call"}``. A leading ``zz`` is a mark people use on purpose to sort an item last,
+        so the stored title was not what the person typed.
+
+        The router's OWN output says when it moved words into a field and when it only
+        dropped them: ``add a todo: tomorrow call mom`` comes back with ``text`` AND
+        ``due``; the ``zz`` rows come back with ``text`` alone. So:
+
+        1. only when the router's args hold the text key and NO other key (any other key
+           means the router put the words somewhere: its text stands);
+        2. only when the message holds a colon, the person's own delimiter;
+        3. the title becomes the message's words after a colon, as typed, only when the
+           router's text is the end of them (the dropped words are the only
+           difference). With several colons it is the one nearest the title that
+           leaves words before the router's text. Anything else: the router's text, as
+           before.
+
+        The word-set guard above has already run, so no word is added that the person did
+        not say. This reads no meaning: it compares the router's fields with the message.
+        Only ONE dropped word is restored; more than one is left to the router. A title
+        with no colon is not covered. THE SECOND NON-PATTERN STRING STEP IN THE
+        EXTRACTION LEDGER (``str.rpartition(":")`` and ``str.endswith``, no pattern),
+        named beside ``TestExtractionPatternRatchet``'s ``todo-create`` entry; a third
+        needs its own ruling."""
+        keys = {k for k, v in args.items() if v not in (None, "", [], {})}
+        if not keys or not keys <= set(TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS):
+            return text
+        # Walk the colons from the one nearest the end. At each, ``typed`` is what the
+        # person wrote after it.
+        # - ``typed`` equals the router's text: nothing was dropped. STOP. (Arch's catch,
+        #   2026-12-04: without this, "note: add a todo: call mom" walked on to the first
+        #   colon and stored "add a todo: call mom".)
+        # - ``typed`` is longer and ends with the router's text at a word: those leading
+        #   words are what was dropped. Keep ``typed``.
+        # - ``typed`` is the END of the router's text: this colon is inside the title
+        #   ("re: send the contract"). Look at the colon before it.
+        # - anything else: the router's text.
+        rest = message or ""
+        want = text.lower()
+        while ":" in rest:
+            rest, _colon, _after = rest.rpartition(":")
+            typed = " ".join(message[len(rest) + 1 :].split())
+            low = typed.lower()
+            if low == want:
+                return text
+            if len(low) > len(want):
+                if low.endswith(want) and typed[len(typed) - len(text) - 1].isspace():
+                    # ONE dropped word only (CXO's choice, 2026-12-04, on a probe of the
+                    # router: it trims "um" and "also" after a colon, and it also trims
+                    # "can you add", which is a second command and not part of a title).
+                    # A sort mark is one token. More than one dropped word is left to
+                    # the router's reading. A count, not a list of words.
+                    if len(typed[: len(typed) - len(text)].split()) == 1:
+                        return typed
+                return text
+            if not want.endswith(low):
+                return text
         return text
 
     @staticmethod
