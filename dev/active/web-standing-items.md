@@ -323,3 +323,6 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 
 ### OWED[key: web-openai-complete-todo-read; to: lead; by: trigger: Exec's word that an OpenAI-keyed account exists]
 **Filed**: 2026-12-04. Fresh chat on beta, two disposables (zz handle the vendor call, zz review the plan), turn 1 "make handle mean mark it done", turn 2 "show my todos"; quote whole with route field; clean up the disposables.
+
+### OWED[key: web-2513-four-turns; to: lead; by: trigger: Lead's mail that beta serves the bare-yes constant]
+**Filed**: 2026-12-04. Fresh chat on beta, disposable "zz book the room": mark the room done; show my todos; yes; show my todos; quote all four whole; CXO judges. Run after the constant is served (Arch 01M90TV7RE).
