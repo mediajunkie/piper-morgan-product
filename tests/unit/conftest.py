@@ -22,12 +22,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
 from services.database.models import Base
+from tests.db_url import local_db_url
 
 
 @pytest.fixture(scope="session")
 def unit_db_url():
     """Use test database for unit tests with real database fixtures"""
-    return "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+    return local_db_url()
 
 
 @pytest_asyncio.fixture

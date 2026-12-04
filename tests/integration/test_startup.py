@@ -4,6 +4,7 @@ Verifies that main.py starts without hanging and serves basic endpoints
 """
 
 import asyncio
+import os
 import subprocess
 import sys
 import time
@@ -44,7 +45,12 @@ class TestStartupIntegration:
 
                 # Try to connect to health endpoint
                 try:
-                    response = requests.get("http://localhost:8001/health", timeout=2)
+                    # The port main.py itself reads (PIPER_PORT, default 8001). A suite on
+                    # the second test database sets its own, so two suites running at
+                    # once do not both start a server on 8001 (found 2026-12-04: the
+                    # two-suites run failed this test in one of them).
+                    port = os.environ.get("PIPER_PORT", "8001")
+                    response = requests.get(f"http://localhost:{port}/health", timeout=2)
                     if response.status_code == 200:
                         # Success! Application started
                         return

@@ -30,8 +30,9 @@ from services.database.repositories import KnowledgeGraphRepository
 from services.domain.models import KnowledgeNode
 from services.knowledge.semantic_indexing_service import SemanticIndexingService
 from services.shared_types import NodeType
+from tests.db_url import local_db_url
 
-_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+_DB_URL = local_db_url()
 
 
 def _query_node(owner: str | None, content: str = "buy milk at the store") -> KnowledgeNode:

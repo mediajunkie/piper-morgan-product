@@ -28,7 +28,12 @@ import sqlalchemy as sa
 
 mod = importlib.import_module("scripts.erase_user")
 
-_DB = os.getenv("ERASE_USER_2064_DB", "")
+# The second test database (scripts/ensure-test-db-2.sh) is a scratch database by
+# construction, so a suite pointed at it runs this file without the extra variable.
+# Before 2026-12-04 no suite ran it, and its seeding had rotted unseen.
+_DB = os.getenv("ERASE_USER_2064_DB", "") or (
+    "piper_morgan_suite2" if os.getenv("POSTGRES_DB") == "piper_morgan_suite2" else ""
+)
 
 pytestmark = [
     pytest.mark.integration,

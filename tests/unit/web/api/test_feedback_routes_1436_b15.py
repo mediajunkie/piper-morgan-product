@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
 from services.feedback.feedback_service import FeedbackService
+from tests.db_url import local_db_url
 from web.api.routes.feedback import (
     FeedbackSubmission,
     get_feedback,
@@ -28,7 +29,7 @@ from web.api.routes.feedback import (
     submit_feedback,
 )
 
-_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+_DB_URL = local_db_url()
 
 
 @pytest.fixture

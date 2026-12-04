@@ -44,6 +44,8 @@ import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+from tests.db_url import local_db_url
+
 # Make the project root importable when invoked directly (python tests/e2e/...).
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(_PROJECT_ROOT) not in sys.path:
@@ -62,7 +64,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
-_DB_URL = "postgresql+asyncpg://piper:dev_changeme_in_production@localhost:5433/piper_morgan"
+_DB_URL = local_db_url()
 
 
 # ---------------------------------------------------------------------------
