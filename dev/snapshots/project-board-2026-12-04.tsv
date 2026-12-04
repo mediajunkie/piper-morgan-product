@@ -2301,3 +2301,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2517	OPEN	Production		[UX] Chat's document search: the no-results reply doesn't say it searched Notion only, so an uploaded file's absence reads as 'not in your file'	UX,owner:lead		
 2518	CLOSED	Ongoing		Tests: test_cpu_usage_under_load asserts a share-of-CPU bound on a mock and failed main (88.8% against 80%)	owner:lead		COMPLETED
 2519	OPEN	Production		'Piper has no key' in code: remove the server-key steps (get_api_key 1-2, startup validation, legacy global choice, principal-less Notion fallback)	owner:lead		
+2520	OPEN	Production		A delete's not-found reply quotes a name the person didn't type ('handle the vendor call' quoted back as 'handle vendor call')	UX,owner:lead		
