@@ -23,7 +23,7 @@ import pytest
 
 from services.domain.models import Intent
 from services.intent.intent_service import IntentProcessingResult, IntentService
-from services.intent_service.soft_invocation import CONFIRM_ACCEPT_RE
+from services.intent_service.soft_invocation import is_bare_accept
 from services.shared_types import IntentCategory
 from services.ui_messages.keyless_pleasantry import (
     BARE_ACCEPT_NOTHING_OPEN,
@@ -73,7 +73,7 @@ def test_the_words_are_cxos():
 class TestGate:
     @pytest.mark.parametrize("text", BARE)
     def test_a_bare_affirmative_with_nothing_armed_gets_the_constant(self, service, text):
-        assert CONFIRM_ACCEPT_RE.match(text.strip())  # the confirm seam's own set
+        assert is_bare_accept(text)  # the confirm seam's own set
         out = service._bare_accept_nothing_open(_intent(text))
         assert isinstance(out, IntentProcessingResult)
         assert out.success is True and out.requires_clarification is False
@@ -98,6 +98,7 @@ class TestGate:
 
     @pytest.mark.parametrize("text", NOT_BARE)
     def test_a_turn_that_is_not_a_bare_affirmative_is_unchanged(self, service, text):
+        assert not is_bare_accept(text)
         assert service._bare_accept_nothing_open(_intent(text)) is None
 
     def test_other_categories_are_untouched(self, service):

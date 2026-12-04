@@ -20350,8 +20350,8 @@ Add any additional information here.
         floor, and the floor said "I've marked ... as done" with the todo still
         pending (3 of 3, local, OpenAI). The constant says nothing was done.
 
-        The vocabulary is the confirm seam's own closed set
-        (``soft_invocation.CONFIRM_ACCEPT_RE``: the whole message is crisp affirmative
+        The vocabulary is the confirm seam's own closed set, read through
+        ``soft_invocation.is_bare_accept`` (the whole message is crisp affirmative
         words). No new word list. The armed case never arrives here: the pop seam
         answers an accept before classification, and the ``armed_offer_rail`` stamp
         guards the rest, as for ``_bare_decline_nothing_open``."""
@@ -20363,9 +20363,9 @@ Add any additional information here.
         msg = intent.original_message or (
             intent.context.get("original_message", "") if intent.context else ""
         )
-        from services.intent_service.soft_invocation import CONFIRM_ACCEPT_RE
+        from services.intent_service.soft_invocation import is_bare_accept
 
-        if not CONFIRM_ACCEPT_RE.match((msg or "").strip()):
+        if not is_bare_accept(msg or ""):
             return None
         from services.ui_messages.keyless_pleasantry import BARE_ACCEPT_NOTHING_OPEN
 
