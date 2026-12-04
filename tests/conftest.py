@@ -15,6 +15,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 # Add project root to the Python path
 sys.path.insert(0, os.path.abspath(os.path.dirname(os.path.dirname(__file__))))
 
+# A run that names no database lands on the first test database, before anything below
+# or any test module can read the environment (Arch, 2026-12-04; see tests/db_url.py).
+from tests.db_url import NoTestDatabase, use_default_test_database  # noqa: E402
+
+try:
+    TEST_DATABASE_SOURCE = use_default_test_database()
+except NoTestDatabase as _no_test_database:
+    raise pytest.UsageError(str(_no_test_database)) from None
+
 # ============================================================================
 # JWT secret for tests (R5/#1845-security, 2026-10-04)
 # ============================================================================
@@ -168,13 +177,15 @@ def _use_in_memory_keyring() -> bool:
     return True
 
 
-#: The only databases a test run may point at (HOST's line 4, Arch's ruling, 2026-12-04).
-#: ``piper_morgan`` is the shared local database and CI's; ``piper_morgan_suite2`` is the
-#: second test database made by scripts/ensure-test-db-2.sh. The suite's fixtures delete
-#: every account in whatever database it points at, so any other name is refused before
-#: a single test runs. The next step (Arch) takes ``piper_morgan`` off this list unless a
-#: named variable says the run is deliberate.
-TEST_DATABASE_ALLOW_LIST = ("piper_morgan", "piper_morgan_suite2")
+#: The only databases a test run may point at (HOST's line 4; Arch's rulings of
+#: 2026-12-04). Both are made by scripts/ensure-test-db.sh, each with a role that can
+#: reach nothing else. The suite's fixtures delete every account in the database it
+#: points at, so any other name is refused before a single test runs.
+TEST_DATABASE_ALLOW_LIST = ("piper_morgan_suite1", "piper_morgan_suite2")
+#: The shared local database, the one a person's own local server uses. A test run may
+#: use it only when PIPER_TESTS_MAIN_DATABASE=deliberate is set. CI sets it: its
+#: database is a throwaway service container that happens to carry this name.
+MAIN_DATABASE_NAME = "piper_morgan"
 #: The hosted database is named ``piper_morgan`` too, so a name alone does not tell
 #: Amber's database from another one (HOST, 2026-12-04). A test run's database is on
 #: this machine: these hosts and no other. CI's service container is ``localhost``.
@@ -215,12 +226,27 @@ def refuse_unknown_test_database(environ=None) -> None:
             f"machine ({', '.join(TEST_DATABASE_LOCAL_HOSTS)}). Check DATABASE_URL and "
             "POSTGRES_HOST."
         )
+    from tests.db_url import (
+        MAIN_DATABASE_DELIBERATE,
+        MAIN_DATABASE_VARIABLE,
+        main_database_is_deliberate,
+    )
+
+    if name == MAIN_DATABASE_NAME and main_database_is_deliberate():
+        return
+    if name == MAIN_DATABASE_NAME:
+        raise pytest.UsageError(
+            f"refusing to run tests against {MAIN_DATABASE_NAME!r}, the database a person's "
+            "own local server uses: the suite deletes every account in the database it "
+            "points at. A plain run uses the first test database by itself; unset "
+            f"POSTGRES_DB and DATABASE_URL. To use {MAIN_DATABASE_NAME!r} on purpose, set "
+            f"{MAIN_DATABASE_VARIABLE}={MAIN_DATABASE_DELIBERATE}."
+        )
     if name not in TEST_DATABASE_ALLOW_LIST:
         raise pytest.UsageError(
             f"refusing to run tests against database {name!r}: the suite deletes every "
             f"account in the database it points at. Allowed: "
-            f"{', '.join(TEST_DATABASE_ALLOW_LIST)}. For the second test database, run "
-            "scripts/ensure-test-db-2.sh and source ~/.piper-shared/test-db-2.env."
+            f"{', '.join(TEST_DATABASE_ALLOW_LIST)} (scripts/ensure-test-db.sh makes them)."
         )
 
 

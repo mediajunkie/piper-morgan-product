@@ -24,6 +24,12 @@ permissions:
 # Quality/accuracy checks are in weekly-docs-audit.yml.
 # Split ratified 2026-07-04: HOST + CIO input, PM-authorized.
 
+env:
+  # Tests refuse the database named piper_morgan unless a run says it is deliberate
+  # (tests/conftest.py; Arch, 2026-12-04). CI's database is a throwaway service
+  # container that carries that name, and several jobs here run tests with no database.
+  PIPER_TESTS_MAIN_DATABASE: deliberate
+
 jobs:
   create-housekeeping-issue:
     runs-on: ubuntu-latest
