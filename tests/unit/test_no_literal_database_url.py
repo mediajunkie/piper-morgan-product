@@ -29,7 +29,7 @@ ALLOWED = {
     "unit/services/database/test_sync_migration_url_1299.py": (
         "asserts the application's DEFAULT migration address with the environment cleared"
     ),
-    "unit/scripts/test_ensure_test_db_2.py": (
+    "unit/scripts/test_ensure_test_db.py": (
         "addresses handed to the guard as inputs; nothing connects to them"
     ),
     "unit/scripts/test_guide_keyed_steps_run_2404.py": (
