@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Concept: .claude/skills/duty-cycle-tick/SKILL.md (Step 1k, the START owner-label check)
 """owner-label-check.py: open issues whose next step is this seat's, but which its standing list lacks.
 
 The 2457 retro (CIO, 2026-12-04; finding 01M9114F3B to Exec): an issue was placed with no owner a
