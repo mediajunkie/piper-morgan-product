@@ -53,13 +53,15 @@ RUN_RUFF=1
 # fifteen (Arch, Lead, 2026-11-17). Under --hook the hook runs it itself, with its own remembered
 # pass, so it is off here. --arch forces it; --no-arch leaves it out.
 RUN_ARCH=auto
+# Under --hook the mailbox bearer lint reads only the files the push adds or changes (see below).
+HOOK=0
 # Which workflow gate commands to run. --logs-and-mail narrows it to the three lints by name.
 GATE_FILTER='.'
 LOGS_AND_MAIL_RE='scripts/(mailbox_bearer_lint|mailbox_filename_lint|windows_filename_lint)\.py'
 for arg in "$@"; do
   case "$arg" in
     --no-mypy) RUN_MYPY=0 ;;
-    --hook) BUILD_MYPY=0; RUN_ARCH=0 ;;
+    --hook) BUILD_MYPY=0; RUN_ARCH=0; HOOK=1 ;;
     --logs-and-mail) RUN_MYPY=0; RUN_RUFF=0; RUN_ARCH=0; GATE_FILTER="$LOGS_AND_MAIL_RE" ;;
     --arch) RUN_ARCH=1 ;;
     --no-arch) RUN_ARCH=0 ;;
@@ -93,9 +95,55 @@ fi
 while IFS= read -r line; do
   cmd="${line#"${line%%[![:space:]]*}"}"   # strip leading whitespace
   cmd="${cmd#python }"
+  cmd_run="$cmd"
   ran=$((ran + 1))
-  # shellcheck disable=SC2086  # the workflow line is a command with arguments
-  if "$PY" $cmd >/tmp/run-push-gates.$$.out 2>&1; then
+  # THE BEARER LINT ON A PUSH (churn 1b; Arch 01M912J0HR, HOST 01M912HSVM, Lead 01M913JBD9;
+  # 2026-12-04). The whole-tree scan of mailboxes/, docs/ and dev/ took 24 of a cached attempt's
+  # 31 seconds (54,427 files), and code pushes lost their race to log pushes. A push can only
+  # bring in a credential through a file it adds, copies, modifies or renames, so under --hook
+  # the lint reads exactly those, including a seat's own log lines written after a remembered
+  # pass. The whole-tree scan stays in CI (lint.yml, the same line), on every push to main.
+  # - The narrowed command is the workflow's own line with `--roots <dirs>` replaced by
+  #   `--files <list>`, so its baseline and anything else on the line can't drift from CI's.
+  # - The diff reads the roots named after `--roots` on that same line, so a root added in CI is
+  #   read here too; a line with no `--roots` is not narrowed.
+  # - The list comes from `git diff -z` (NUL-separated, so no path is quoted or escaped).
+  # - An unknown never passes: if the diff fails, the workflow's whole-tree line runs as is.
+  #   An empty list from a diff that worked is a pass.
+  # - Every other gate runs exactly as before, word-split from the workflow line.
+  narrowed=0
+  if [ "$HOOK" -eq 1 ] && [ "${cmd%% *}" = "scripts/mailbox_bearer_lint.py" ]; then
+    # Split the workflow's line: the roots after --roots become the diff's pathspec, and every
+    # other token is kept. A line with no --roots is not narrowed (Arch 01M913WD7F).
+    argv=(); roots=(); in_roots=0
+    # shellcheck disable=SC2086  # the workflow line is a command with arguments
+    for tok in $cmd; do
+      if [ "$tok" = "--roots" ]; then in_roots=1; continue; fi
+      if [ $in_roots -eq 1 ] && [ "${tok#--}" = "$tok" ]; then roots+=("$tok"); continue; fi
+      in_roots=0
+      argv+=("$tok")
+    done
+    difflist="/tmp/run-push-gates.$$.diff"
+    if [ ${#roots[@]} -eq 0 ]; then
+      cmd="$cmd (no --roots on the workflow line, so the full command ran)"
+    elif git -c core.quotepath=false diff -z --name-only --diff-filter=ACMR origin/main...HEAD -- "${roots[@]}" >"$difflist" 2>/dev/null; then
+      files=()
+      while IFS= read -r -d '' f; do files+=("$f"); done <"$difflist"
+      argv+=(--files ${files[@]+"${files[@]}"})
+      narrowed=1
+      cmd="${cmd%% *} --files (${#files[@]} changed under ${roots[*]})"
+    else
+      cmd="$cmd (the push's diff could not be read, so the full scan ran)"
+    fi
+    rm -f "$difflist"
+  fi
+  if [ $narrowed -eq 1 ]; then
+    "$PY" "${argv[@]}" >/tmp/run-push-gates.$$.out 2>&1; rc=$?
+  else
+    # shellcheck disable=SC2086  # the workflow line is a command with arguments
+    "$PY" $cmd_run >/tmp/run-push-gates.$$.out 2>&1; rc=$?
+  fi
+  if [ $rc -eq 0 ]; then
     echo "PASS  $cmd"
   else
     echo "FAIL  $cmd"
