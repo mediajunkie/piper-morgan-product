@@ -3363,7 +3363,7 @@ class TodoIntentHandlers:
         wanted.discard("")
         if not wanted or not wanted <= said:
             return ""
-        return TodoIntentHandlers._typed_after_colon(args, message, text)
+        return TodoIntentHandlers._typed_after_colon(dict(args or {}), message, text)
 
     @staticmethod
     def _typed_after_colon(args: Dict[str, Any], message: str, text: str) -> str:
