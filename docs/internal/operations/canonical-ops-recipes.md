@@ -523,8 +523,10 @@ gives him one command instead of a list of steps with placeholders to edit. The 
    `!` prefix is still right for commands that take no secret.
 
 First instance: `scripts/github_app_refresh_check.py` (Lead, #2341, ADR-081 D3's refresh check).
-Second: `scripts/github_app_cutover_sitting.py` (Lead, #2343), section 11's sitting. It also sets Fly
-secrets, which go to `fly secrets import` on standard input.
+Second: `scripts/github_app_cutover_sitting.py` (Lead, #2343), section 11's sitting; retired in issue
+2503 (2026-12-04). The one that remains is `scripts/redis_password_rotate.py` (section 12), which keeps
+the shared helpers in `scripts/fly_sitting_helpers.py`. It sets Fly secrets through `fly secrets import`
+on standard input.
 
 This rule does not cover how a provider key reaches a seat for its own runs. That is open with xian
 through Exec (Arch, decisions.log 2026-11-11 18:43, #2340).
@@ -536,94 +538,32 @@ history. Pages point to a hidden prompt instead: `scripts/local_key_setup.py` (s
 keys, or `read -rs NAME` in a shell. `scripts/key_in_docs_lint.py` checks tracked Markdown outside
 `docs/internal/`, `dev/`, `mailboxes/` and archives. Whether it runs in CI and the push gates is Lead's call.
 
-## 11. The GitHub App cutover sitting: register, promote, set the secrets, run the cutover (#2342, Lead, 2026-11-12)
+## 11. The GitHub App cutover sitting (RETIRED, issue 2503, 2026-12-04) and setting the App's values
 
-ADR-081 D3 moves GitHub connect from the classic OAuth App to one published GitHub App. The code is on
-main and does nothing until the App's two variables are set on the main app. This is the order for the
-sitting in which xian turns it on. Every step is his hand. Steps 3 and 4 are one sitting, not two days
-(Arch, 2026-11-12 08:28): once the secrets are set, a classic token is refused by the main app but
-stays valid at GitHub, and still serves the Claude connector, until the script in step 4 has run.
+**Retired.** The cutover moved stored GitHub connections off the classic OAuth App (ADR-081 D3). xian's
+dry run on 2026-12-04 found `seen 0` classic grants on beta, so the data step and the sitting that ran it
+are deleted: `scripts/github_app_cutover.py`, `scripts/github_app_cutover_sitting.py` and
+`services/connectors/github_app_cutover.py`. The classic client's code path is gone too: nothing reads
+`GITHUB_OAUTH_CLIENT_ID` or `GITHUB_OAUTH_CLIENT_SECRET` any more. Removing the two Fly secrets is the
+owner's hand (`fly secrets unset`), and nothing depends on them. A stored grant with no App marker (a
+restored backup, a self-hosted copy that never ran the cutover) is not revoked at GitHub: Disconnect
+deletes Piper's copy, makes no call to GitHub, and says the access may stay valid there.
 
-**Before the sitting**
-
-1. **Register the published App** with HOST's settings on issue 2342: the four permissions, "Expire
-   user authorization tokens" on, no private key, webhook off. Callback URL, exact, one per hosted
-   origin that should connect: `<origin>/api/v1/settings/integrations/github/callback`, where
-   `<origin>` is that host's `PIPER_BASE_URL` (beta: `https://beta.pipermorgan.ai`). If
-   `GITHUB_OAUTH_REDIRECT_URI` is set on a host, the callback is that value instead; the App and the
-   classic app use the same one. No seat can read either value.
-   **Settled 2026-11-12 13:12 (Arch, HOST; Lead for the source):** the owner is org `pipermorgan`,
-   install scope "Only on this account", and the served rows run on a test repository in that org
-   (not the product repo; the rows write). List both the beta and the alpha callback, since a host
-   sends one and no seat can read which. Leave "Request user authorization (OAuth) during
-   installation" and "Enable Device Flow" unticked: the callback refuses a request without our
-   `state`, and device flow is unused.
-2. **Promote a build that carries the code**, at or after main `7f17d1a841`. It carries the migration
-   `u2342reason` (one nullable column), so it needs xian's explicit word, not the standing grant. With
-   the secrets unset the build behaves as the classic app does.
-   **Done 2026-11-12 11:52 PT:** beta serves `d4fd55e6c5` (run 43294075652, on xian's "Yes, promote.").
-   "Beta" is the Fly app `piper-morgan`; the deploy input is still named `promote_to_alpha`.
-2a. **Deploy the MCP app from main too** (PA, 2026-11-12 12:05). The MCP app (`piper-morgan-mcp`) is
-   its own image and isn't moved by step 2. At 11:57 it served `28911350bb` (11-05), which has none of
-   #2342's code. That build sends whatever is stored as the bearer (`Bearer {grant}` in
-   `_grant_headers_or_raise`), so once one account reconnects through the App it would forward the
-   whole grant record, refresh token included, the defect Lead fixed in unit 4 (`7e32d63f68`). Run
-   `git fetch -q origin main && git merge -q --ff-only origin/main && scripts/deploy-mcp.sh` from a
-   clean worktree, then check `https://mcp.pipermorgan.ai/health` serves a sha at or after `7e32d63f68`.
-   With the App values unset it behaves as today. **Don't start step 3 until it does.**
-   **Done 2026-11-12 13:12:** the MCP app serves `4666e38493` (xian's deploy; Exec's and Lead's reads).
-
-**The sitting**
-
-Steps 3 and 4 are one command (issue 2343). Run it in Terminal, from a clean worktree where `fly` is
-signed in, never through Claude Code's `!` prefix (section 10 rule 8; it refuses without a terminal):
-
-```
-python3 scripts/github_app_cutover_sitting.py
-```
-
-It checks first (step 2a's MCP build among the checks) and changes nothing until two typed `yes` answers: one before the values are set, one
-before `--apply`. It asks GitHub whether the client ID and secret belong together before setting
-them. It prints one block for issue 2342. If it stops after the main app's values are set, it says so
-and gives the line that finishes the job with nothing to type (`--cutover-only`). Not yet run against
-the hosts by anyone; xian's first run is the check. What it does, and the by-hand form if it fails:
+What stays from the sitting is how the App's values are set (by hand; the older steps used one command):
 
 3. **Set the values.** On the main app (`piper-morgan`): `GITHUB_APP_CLIENT_ID`,
    `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_SLUG`. On the MCP app (`piper-morgan-mcp`):
    `GITHUB_APP_SLUG` only (CXO, 08:28). The client ID and secret never go on the MCP app (Arch, PA;
    the note is in `fly.mcp.toml`). One alone on the main app leaves App mode off, and the startup log
    names the missing one. The client secret must not be typed into a command line or pasted into a
-   session. By hand, the form that keeps it off the command line is `fly secrets import -a <app>`,
+   session. The form that keeps it off the command line is `fly secrets import -a <app>`,
    which reads `NAME=VALUE` lines from standard input.
-4. **Run the cutover, in the main app's container.** The form is the one already used for every
-   script xian runs there (section 7's `erase_user.py`, the 10-18 password-reset mint): one
-   `fly ssh console -a piper-morgan -C "<command>"` per run, with the script's full path, since the
-   image's working directory is `/app` and it carries `scripts/` (`Dockerfile`: `WORKDIR /app`,
-   `COPY . .`). Settled from that record by Lead on 2026-11-12, not a question for xian (Exec, 11:44);
-   issue 2343's one command uses the same form. The three runs:
-   `fly ssh console -a piper-morgan -C "python /app/scripts/github_app_cutover.py"` (a dry run: it
-   prints what it would do), then the same line with `--apply` after the script name, then the dry
-   run again, which should find no classic grant. None of the three carries a secret: the script
-   reads the App's values from the container's environment. It prints counts and the time it ran, never a token. `--apply` is refused unless both App
-   variables are set. Put the three outputs on issue 2342. A revoke that failed is counted and does not
-   stop the run.
-5. **Check it took.** The main app's startup log reads "GitHub connect mode: GitHub App". On beta,
-   Settings, Integrations, GitHub: an account that was connected before reads CXO's cutover line and
-   offers Reconnect.
-
-**After**
-
-6. The served acceptance rows on issue 2342 (Web's browser, PA's connector turns, CXO's judgment).
-7. When they pass: widen who can install the App, and retire the classic app's client secret. Until
-   then the classic `GITHUB_OAUTH_CLIENT_ID` and secret stay set, because the script's revoke and the
-   disconnect of a classic grant read them.
-
-**To turn it off again:** unset the two App variables on the main app. Connect returns to the classic
-app. Accounts already moved keep their App grant, which then serves only until its access token
-expires (8 hours) and cannot be refreshed; accounts the script marked stay stale until they reconnect.
-So this is a way back for new connections, not an undo of the cutover.
+5. **Check it took.** The main app's startup log reads "GitHub connect mode: GitHub App". With the
+   App's values unset, connect is offered through the personal token only (ADR-081 D4).
 
 ## 12. Rotating the hosted Redis password: `scripts/redis_password_rotate.py` (#2335, Lead, 2026-11-12)
+
+Its terminal helpers (the step runner, the health read, the output scrub) live in `scripts/fly_sitting_helpers.py` since issue 2503 retired the cutover sitting they were written in.
 
 xian ruled the rotation on 11-12 as a precaution: Fly keeps 7 days of logs, so whether the old startup
 line ever wrote the password there cannot be shown. One command, run by xian in Terminal from a clean

@@ -218,15 +218,6 @@ class TestAgentScalability:
     @pytest.mark.asyncio
     async def test_cpu_usage_under_load(self, performance_monitor):
         """Test CPU usage under high agent load"""
-        import os
-
-        import psutil
-
-        process = psutil.Process(os.getpid())
-
-        # Baseline CPU usage
-        baseline_cpu = process.cpu_percent(interval=0.1)
-
         # Create high-load scenario
         large_agent_pool = create_mock_agent_pool(["code"] * 10 + ["architect"] * 10)
         coordinator = MockCoordinatorAgent()
@@ -246,7 +237,6 @@ class TestAgentScalability:
         # the process's objects takes longer than this work.
         import gc
 
-        process.cpu_percent(interval=None)  # start the CPU counter for the work below
         collector_was_on = gc.isenabled()
         gc.disable()
         try:
@@ -257,16 +247,13 @@ class TestAgentScalability:
             if collector_was_on:
                 gc.enable()
 
-        # CPU the process used since the counter was started, i.e. during the work
-        # itself (the old samples were all taken before the coroutines had started).
-        cpu_samples = [process.cpu_percent(interval=None)]
-
         # Validate performance and resource usage
         assert execution_time <= 200, f"CPU-intensive tasks exceeded target: {execution_time}ms"
 
-        # Validate CPU usage is reasonable
-        max_cpu = max(cpu_samples)
-        assert max_cpu <= 80, f"Excessive CPU usage detected: {max_cpu}%"
+        # Issue 2518 (Arch, 2026-12-04): no share-of-CPU bound. CPU time over wall time
+        # for a few milliseconds of a mock measures the runner's scheduler, and a process
+        # busy for the whole window reads about 100% by definition. It failed main at
+        # 88.8% against 80% on a commit with no code in it.
 
         # Validate all tasks completed
         success_count = sum(1 for r in results if r.success)

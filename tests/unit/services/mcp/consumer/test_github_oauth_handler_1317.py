@@ -31,12 +31,6 @@ def _state_redis():
         yield fake
 
 
-@pytest.fixture(autouse=True)
-def _creds(monkeypatch):
-    monkeypatch.setenv("GITHUB_OAUTH_CLIENT_ID", "cid")
-    monkeypatch.setenv("GITHUB_OAUTH_CLIENT_SECRET", "sec")
-
-
 @pytest.fixture
 def app_on(monkeypatch):
     """Issue 2261: a connect (state, exchange, callback) runs only in GitHub App mode."""
@@ -79,8 +73,8 @@ class _FakeSession:
 class TestAuthorizationUrl:
     async def test_classic_client_makes_no_url(self):
         # Issue 2261: was test_url_has_required_params, which pinned scope=repo on the
-        # classic OAuth App's URL. With only the classic client configured (this file's
-        # _creds fixture) there is no URL now: the named refusal.
+        # classic OAuth App's URL. With App mode off there is no URL now: the named refusal
+        # (issue 2503: the classic client's variables are not read at all).
         from services.mcp.consumer.github_oauth_handler import GitHubConnectNotConfigured
 
         with pytest.raises(GitHubConnectNotConfigured):

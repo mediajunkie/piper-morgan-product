@@ -104,12 +104,10 @@ def redis_down():
 
 @pytest.fixture(autouse=True)
 def _creds(monkeypatch):
-    monkeypatch.setenv("GITHUB_OAUTH_CLIENT_ID", "cid")
-    monkeypatch.setenv("GITHUB_OAUTH_CLIENT_SECRET", "csecret")
     monkeypatch.setenv("GOOGLE_CLIENT_ID", "gid")
     monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "gsecret")
     # Issue 2261: a GitHub connect runs only in App mode, so the App's (fake) values are
-    # set; the classic ones stay beside them and are not read by a connect.
+    # set (issue 2503: the classic client's variables are no longer read at all).
     monkeypatch.setenv(grant_mod.ENV_APP_CLIENT_ID, "test-app-client-id")
     monkeypatch.setenv(grant_mod.ENV_APP_CLIENT_SECRET, "test-app-client-secret")
 
