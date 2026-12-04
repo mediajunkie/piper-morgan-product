@@ -24,6 +24,38 @@ MAIN_DATABASE_DELIBERATE = "deliberate"
 DEFAULT_TEST_SETTINGS = Path.home() / ".piper-shared" / "test-db-1.env"
 
 
+#: The only names the settings file can set. ``DATABASE_URL`` is deliberately not one:
+#: it would win over every other name here, and so would let the file choose the host.
+DEFAULT_TEST_SETTING_NAMES = (
+    "POSTGRES_DB",
+    "POSTGRES_USER",
+    "POSTGRES_PASSWORD",
+    "POSTGRES_PORT",
+    "REDIS_URL",
+    "PIPER_PORT",
+)
+
+
+def _settings_file_problem(path: Path) -> str:
+    """Why the settings file must not be read, or "" when it may be: a regular file (no
+    symbolic link), owned by this user, mode 600."""
+    import stat
+
+    try:
+        info = path.lstat()
+    except OSError as exc:
+        return f"it could not be examined ({type(exc).__name__})"
+    if stat.S_ISLNK(info.st_mode):
+        return "it is a symbolic link"
+    if not stat.S_ISREG(info.st_mode):
+        return "it is not a regular file"
+    if hasattr(os, "getuid") and info.st_uid != os.getuid():
+        return "it belongs to another user"
+    if stat.S_IMODE(info.st_mode) != 0o600:
+        return f"its mode is {stat.S_IMODE(info.st_mode):o}, not 600"
+    return ""
+
+
 class NoTestDatabase(RuntimeError):
     """No database was named and the first test database is not set up here."""
 
@@ -45,9 +77,11 @@ def use_default_test_database(
     - ``PIPER_TESTS_MAIN_DATABASE=deliberate``: nothing is loaded; the run uses what the
       environment says (the application's default when it says nothing).
     - ``DATABASE_URL`` or ``POSTGRES_DB`` set: nothing is loaded; an explicit name wins.
-    - Otherwise the settings file's lines are put into the environment (database, role,
-      password, port, Redis index, server port) before anything connects. It prints
-      nothing. If the file is missing the run stops and says how to make it.
+    - Otherwise six named settings from the file (database, role, password, port, Redis
+      index, server port) are put into the environment before anything connects. A
+      variable that is already set is left alone, any other line is ignored, and
+      nothing from the file is printed. If the file is missing, or is not a regular
+      file of this user's with mode 600, the run stops and says so.
 
     Returns which of the three happened: ``"deliberate"``, ``"named"`` or ``"suite1"``.
     """
@@ -57,7 +91,7 @@ def use_default_test_database(
         return "deliberate"
     if env.get("DATABASE_URL") or env.get("POSTGRES_DB"):
         return "named"
-    if not path.is_file():
+    if not path.exists() and not path.is_symlink():
         raise NoTestDatabase(
             "no test database is named and the first test database is not set up on this "
             f"machine ({path} is missing). Run scripts/ensure-test-db.sh 1 once (it needs the "
@@ -66,10 +100,30 @@ def use_default_test_database(
             f"{MAIN_DATABASE_DELIBERATE}: the suite deletes every account in the database "
             "it points at."
         )
-    for line in path.read_text(encoding="utf-8").splitlines():
+    # HOST's conditions (2026-12-04, mail 01M91FT3AA): this process reads a file outside
+    # the repository, so the file must be one only this user could have written, and it
+    # may set only the six names below.
+    problem = _settings_file_problem(path)
+    if problem:
+        raise NoTestDatabase(
+            f"refusing to read the test database settings at {path}: {problem}. "
+            "Run scripts/ensure-test-db.sh 1 to write it again."
+        )
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
         key, sep, value = line.partition("=")
-        if sep and key.strip() and not key.lstrip().startswith("#"):
-            env[key.strip()] = value
+        key = key.strip()
+        if not sep or not key:
+            # The line's number, never its content.
+            raise NoTestDatabase(
+                f"refusing to read the test database settings at {path}: line {number} is "
+                "not NAME=value. Run scripts/ensure-test-db.sh 1 to write it again."
+            )
+        if key not in DEFAULT_TEST_SETTING_NAMES:
+            continue  # nothing else can be set into a test process from this file
+        if key not in env:
+            env[key] = value  # a variable already set is never overridden
     return "suite1"
 
 

@@ -135,9 +135,10 @@ def test_the_main_local_database_is_refused_unless_the_run_says_it_is_deliberate
 # --- a run that names no database lands on the first test database -------------------
 
 
-def _settings(tmp_path, text):
+def _settings(tmp_path, text, mode=0o600):
     path = tmp_path / "test-db-1.env"
     path.write_text(text, encoding="utf-8")
+    path.chmod(mode)
     return path
 
 
@@ -186,6 +187,77 @@ def test_a_missing_settings_file_stops_the_run_and_names_the_script(tmp_path):
         use_default_test_database({}, tmp_path / "absent.env")
     assert "scripts/ensure-test-db.sh 1" in str(exc.value)
     assert "PIPER_TESTS_MAIN_DATABASE=deliberate" in str(exc.value)
+
+
+# HOST's conditions for a test process that reads a file outside the repository.
+
+
+def test_only_the_six_named_settings_can_be_set_from_the_file(tmp_path):
+    """A planted or edited file cannot put DATABASE_URL, PYTHONPATH or anything else
+    into every seat's test process."""
+    from tests.db_url import DEFAULT_TEST_SETTING_NAMES, use_default_test_database
+
+    assert "DATABASE_URL" not in DEFAULT_TEST_SETTING_NAMES
+    planted = FILE + (
+        "DATABASE_URL=postgresql://u:p@some-host/piper_morgan\n"
+        "PYTHONPATH=/somewhere/else\nLD_PRELOAD=/x.so\n# a comment\n\n"
+    )
+    environ = {}
+    assert use_default_test_database(environ, _settings(tmp_path, planted)) == "suite1"
+    assert set(environ) == set(DEFAULT_TEST_SETTING_NAMES)
+
+
+def test_a_variable_already_set_is_never_overridden(tmp_path):
+    from tests.db_url import use_default_test_database
+
+    environ = {"POSTGRES_PORT": "6543", "REDIS_URL": "redis://localhost:6379/7"}
+    use_default_test_database(environ, _settings(tmp_path, FILE))
+    assert environ["POSTGRES_PORT"] == "6543"
+    assert environ["REDIS_URL"] == "redis://localhost:6379/7"
+    assert environ["POSTGRES_DB"] == "piper_morgan_suite1"
+
+
+def test_the_file_must_be_a_regular_file_of_this_users_with_mode_600(tmp_path):
+    from tests.db_url import NoTestDatabase, use_default_test_database
+
+    for mode in (0o644, 0o640, 0o666, 0o700):
+        with pytest.raises(NoTestDatabase) as exc:
+            use_default_test_database({}, _settings(tmp_path, FILE, mode))
+        assert "not 600" in str(exc.value)
+    real = _settings(tmp_path, FILE)
+    link = tmp_path / "link.env"
+    link.symlink_to(real)
+    with pytest.raises(NoTestDatabase) as exc:
+        use_default_test_database({}, link)
+    assert "symbolic link" in str(exc.value)
+    folder = tmp_path / "a-folder.env"
+    folder.mkdir()
+    with pytest.raises(NoTestDatabase) as exc:
+        use_default_test_database({}, folder)
+    assert "not a regular file" in str(exc.value)
+
+
+def test_a_bad_line_is_named_by_number_and_nothing_from_the_file_is_repeated(tmp_path):
+    from tests.db_url import NoTestDatabase, use_default_test_database
+
+    bad = "POSTGRES_DB=piper_morgan_suite1\nthis-line-holds-a-made-up-value-9f3c\n"
+    with pytest.raises(NoTestDatabase) as exc:
+        use_default_test_database({}, _settings(tmp_path, bad))
+    assert "line 2" in str(exc.value)
+    assert "9f3c" not in str(exc.value) and "piper_morgan_suite1" not in str(exc.value)
+
+
+def test_a_bad_value_in_the_file_is_still_judged_by_the_guard(tmp_path):
+    """The guard runs after the load and judges the address that results."""
+    from tests.conftest import refuse_unknown_test_database
+    from tests.db_url import use_default_test_database
+
+    environ = {}
+    use_default_test_database(
+        environ, _settings(tmp_path, "POSTGRES_DB=postgres\nPOSTGRES_USER=piper\n")
+    )
+    with pytest.raises(pytest.UsageError):
+        refuse_unknown_test_database(environ)
 
 
 def test_the_loader_runs_before_anything_in_the_test_setup_can_connect():
