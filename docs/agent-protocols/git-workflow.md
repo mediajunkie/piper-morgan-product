@@ -18,7 +18,7 @@ How agents use git in this repo. The rules live in `CLAUDE.md` ("Worktrees", "Ha
 - **Amber (the cohort host):** your stable worktree `~/Development/piper-morgan-worktrees/{role}` on branch `claude/{role}-cycle`, reused every session.
 - **Claude Desktop:** the ephemeral worktree Desktop creates for the session.
 - **Never** work in the shared checkout `~/Development/piper-morgan-product`. It is the PM's live workspace with uncommitted edits.
-- **Lane branches.** A worktree or subagent on `claude/{role}-{issue}` commits there and pushes the branch itself (`git push origin claude/{role}-{issue}`), never `HEAD:main`. The lane's owner merges it into their cycle branch, runs the landing gate and pushes to `main`, so a coding agent on a lane never lands its own work. Desktop and Web seats push `HEAD:main` the same way as any cycle branch.
+- **Lane branches.** A worktree or subagent on `claude/{role}-{issue}` commits there and pushes the branch itself (`git push origin claude/{role}-{issue}`), never `HEAD:main`. The lane's owner merges it into their cycle branch, runs the landing gate and pushes to `main`, so a coding agent on a lane never lands its own work. Desktop and Web seats push `HEAD:main` the same way as any cycle branch. A landed branch is deleted from origin by the weekly branch sweep, with its tip SHA logged on the "Branch sweep log" issue (`docs/internal/operations/branch-sweep.md`). To keep one, add it to `.github/branch-keep.txt` with a reason. A seat's `claude/{role}-cycle` branch, if it was ever pushed to origin, is swept the same way once its work is on main; the local worktree branch is untouched and only its upstream goes.
 
 ---
 

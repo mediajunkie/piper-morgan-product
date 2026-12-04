@@ -1,0 +1,75 @@
+# Concept: docs/internal/operations/branch-sweep.md (the rule lives in scripts/branch-sweep.sh); ruled by xian 2026-12-04 (Exec 01M90ZSNY5). CIO.
+name: Branch Sweep
+
+# Weekly: delete remote branches whose work is all on main (by content), list old ones whose
+# work is not, and post the report to the standing "Branch sweep log" issue.
+# GitHub's "Automatically delete head branches" covers only merged pull requests, and almost
+# nothing here lands by pull request, so this is the cleanup for branches pushed and rebased
+# onto main by hand.
+
+on:
+  schedule:
+    - cron: '0 17 * * 1'   # Mondays 17:00 UTC (09:00 PST)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Report only; delete nothing'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # delete branches
+  issues: write     # post the report
+  pull-requests: read
+
+concurrency:
+  group: branch-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sweep
+        id: sweep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          set -o pipefail
+          # stderr carries each deletion's restore line as it happens (Arch 01M911CSYG); keep a copy.
+          scripts/branch-sweep.sh $DRY > report.md 2> >(tee deletions.log >&2)
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post to the standing issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SWEEP_OUTCOME: ${{ steps.sweep.outcome }}
+        run: |
+          if [ "$SWEEP_OUTCOME" != "success" ]; then
+            {
+              echo "## Branch sweep run FAILED ($SWEEP_OUTCOME): $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              echo
+              echo "Deletions made before it stopped (restore with \`git push origin <tip>:refs/heads/<name>\`):"
+              echo
+              grep '^branch-sweep: deleted ' deletions.log 2>/dev/null | sed 's/^branch-sweep: deleted /- /' || true
+              grep -q '^branch-sweep: deleted ' deletions.log 2>/dev/null || echo "- none recorded"
+            } > report.md
+          fi
+          title="Branch sweep log"
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" \
+                --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -z "$n" ]; then
+            n=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" \
+                  --body "The weekly branch sweep (.github/workflows/branch-sweep.yml) posts each run's report here: branches deleted with their tip SHAs, and branches with work not on main. Keep this issue open." \
+                  | sed 's#.*/##')
+          fi
+          gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body-file report.md
