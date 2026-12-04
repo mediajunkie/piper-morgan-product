@@ -33,7 +33,7 @@ Settings, Account, a section at the bottom titled "Delete your account". Not in 
 
 **3. After the confirm** (the account is closed at the start, so the person is signed out and the screen they see cannot be inside the app):
 
-- Screen text, shown at once: `Your account is closed and is being deleted. This can take a few minutes. You can't sign in to it again, and there's nothing more you need to do.`
+- Screen text, shown at once: `Your account is closed and is being deleted. This can take a few minutes. You can't sign in to it again, and there's nothing more you need to do. We won't send an email about it.`
 - Never "deleted" or "done" on this screen. The page says what is true at step 2 of Arch's order, not step 6.
 - Only if some provider's disconnect failed (Arch: the purge continues and the person is told): `We couldn't disconnect GitHub from our side. To remove the connection, remove Piper Morgan from your authorized apps on GitHub: https://github.com/settings/apps/authorizations`. Same shape for Google (`https://myaccount.google.com/permissions`) and Slack (the workspace's installed apps); both URLs to be fetched and confirmed before they ship, as the GitHub one has been (it ends on GitHub's sign-in with the same return address).
 
@@ -52,7 +52,15 @@ Settings, Account, a section at the bottom titled "Delete your account". Not in 
 
 **My recommendation: none for the first version.** A waiting period only helps a person if they can change their mind during it, and the account is closed during the wait, so they cannot sign in to cancel. A window that cannot be used is a promise that has nothing behind it. The honest limit is the backup window above, and the line says it. If PPM or xian want a regret window later, it is a scheduled call to the same engine, and its words are a different screen ("Your account will be deleted on <date>. To cancel, <how>") that needs a way to cancel that works from a closed account. I would write that only if it is wanted.
 
-## Owed answers (each changes words if the answer differs)
+## Answers received 2026-12-04 (PPM 01M90Z7T0R, Lead 01M90Z90JV, HOST 01M90ZB3QG)
+
+- **No trash window, no completion email in v1** (PPM; xian may overturn either). The closing screen is the only notice, so it now ends `We won't send an email about it.`, which is true in v1 and stops a person waiting for one. If an email is ever built, this sentence goes and the email's words are mine.
+- **Synchronous or not:** undecided; the line is true either way because the account is closed first (Lead). "Deleted" never appears on that screen.
+- **Password re-check:** exists as `verify_password`, behind a new small route; a wrong password reuses the login's own refusal. I keep my line (`That password doesn't match. Nothing has been deleted.`) unless Lead's login line is better, which I have not seen. Build lines (HOST, not words): rate-limit like login; never log or echo the password.
+- **Backup line:** "up to about five days" ships as a phrase; its source is Fly's recorded default, not a live read, so the build checklist carries a one-line check against the live figure. "We don't use them for anything but restoring after a failure" is confirmed as worded from the repo's records (HOST). I do not add a line about restores re-removing deleted accounts until Arch's replay is built.
+- **Logs line:** still owed; N is a live Fly read by a person (xian), HOST will bring it to him. The line does not ship until a number is recorded.
+
+## Owed answers still open (each changes words if the answer differs)
 
 1. **Lead:** is the delete synchronous (the person waits on the confirm screen for the outcome) or a background job after the account is closed? My screen 3 assumes the person is signed out at once and sees only "being deleted".
 2. **Lead:** does the person's password re-entry exist as a check I can name (the same check a password change uses)? `account.html` still says "Change password functionality coming soon", so I do not know that path exists.
