@@ -45,3 +45,5 @@ The same row, `add octocat/hello-world to the project`, moved in all three. It i
 
 - **Proven when:** the routing doc's rule 7 section, or the brief for an args defect, carries "measure main's naming first; a consumer guard before a wording; cite methodology-60", and a later args defect is fixed without a description screen.
 - **Removed if:** a wording aimed at one argument lands cleanly under rule 7 at six samples with no attributed move.
+- **Progress (2026-12-04):** the first half is met the same day. Arch wrote the line into rule 7 in `intent-routing-stack.md` (`bff85bb4e9`, "Rule 7 and a wrong argument: measure first, guard the consumer before rewording"). What's left is a later args defect fixed without a description screen.
+- **Context added after filing:** Lead's 2512 probe (01M91HH895) found the router passed 54 of 54 real-looking titles whole on Anthropic; only the `zz` test prefix was dropped. So 2512 on create reads as a test-prefix defect (Arch 01M91HM88P). The instance still stands: the wording was screened, moved unrelated rows, and was dropped.
