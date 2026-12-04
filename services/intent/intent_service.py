@@ -4394,6 +4394,14 @@ class IntentService:
                     bare.suggestions = all_suggestions
                     bare.preferences = preferences
                     return bare
+                # Issue 2513 (Arch 2026-12-04): the accept side of the same rule. A
+                # bare "yes" with nothing armed never reaches the floor, which answered
+                # one with "I've marked ... as done" over a todo that was still open.
+                bare = self._bare_accept_nothing_open(intent)
+                if bare is not None:
+                    bare.suggestions = all_suggestions
+                    bare.preferences = preferences
+                    return bare
                 # #2209 (Arch 2026-10-30 08:57): a verdict that names a
                 # registered op (e.g. DISCOVERY/get_capabilities) is answered
                 # here by the floor, the same handler its rail adapter calls:
@@ -20328,6 +20336,47 @@ Add any additional information here.
                 "category": category,
                 "action": intent.action,
                 "bare_decline_nothing_open": True,
+            },
+        )
+
+    def _bare_accept_nothing_open(self, intent: Intent) -> Optional[IntentProcessingResult]:
+        """Issue 2513 (Arch's ruling and CXO's words, 2026-12-04): a FULL-MESSAGE
+        affirmative ("yes", "yep", "go ahead") on a floor-bound CONVERSATION/UNKNOWN
+        turn with no armed offer rail gets CXO's constant; everything else returns
+        None and the floor serves the turn.
+
+        Why: a confirm is dropped by any non-answer turn (the stateless default; Arch
+        ruled against re-arming it). A later "yes" then met no offer, went to the
+        floor, and the floor said "I've marked ... as done" with the todo still
+        pending (3 of 3, local, OpenAI). The constant says nothing was done.
+
+        The vocabulary is the confirm seam's own closed set
+        (``soft_invocation.CONFIRM_ACCEPT_RE``: the whole message is crisp affirmative
+        words). No new word list. The armed case never arrives here: the pop seam
+        answers an accept before classification, and the ``armed_offer_rail`` stamp
+        guards the rest, as for ``_bare_decline_nothing_open``."""
+        category = intent.category.value.upper()
+        if category not in ("CONVERSATION", "UNKNOWN"):
+            return None
+        if (intent.context or {}).get("armed_offer_rail"):
+            return None
+        msg = intent.original_message or (
+            intent.context.get("original_message", "") if intent.context else ""
+        )
+        from services.intent_service.soft_invocation import CONFIRM_ACCEPT_RE
+
+        if not CONFIRM_ACCEPT_RE.match((msg or "").strip()):
+            return None
+        from services.ui_messages.keyless_pleasantry import BARE_ACCEPT_NOTHING_OPEN
+
+        self.logger.info("bare_accept_nothing_open", category=category, action=intent.action)
+        return IntentProcessingResult(
+            success=True,
+            message=BARE_ACCEPT_NOTHING_OPEN,
+            intent_data={
+                "category": category,
+                "action": intent.action,
+                "bare_accept_nothing_open": True,
             },
         )
 
