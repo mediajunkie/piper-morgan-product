@@ -1,0 +1,11 @@
+distinct (ask, title) pairs found: 5; replies with no ask found nearby: 35
+  the ask contains the whole title (stays firm): 1
+  the ask does not contain the whole title (would newly confirm): 4
+    - ask 'Yes — that standup is done; the full report rendered above. Also: your todo ' -> title 'important thing'
+        [dev/2026/09/11/2026-09-11-0935-prog-code-log.md]
+    - ask 'make handle mean mark it done' -> title 'zz handle the vendor call'
+        [dev/2026/12/04/2026-12-04-0505-lead-code-log.md]
+    - ask ' as done since you mentioned making ' -> title 'zz handle the vendor call'
+        [dev/2026/12/04/2505-classifier-measurement/report-2513-pending-confirm-then-yes.md]
+    - ask ' as done, just let me know.' -> title 'zz handle the vendor call'
+        [dev/2026/12/04/2505-classifier-measurement/report-2513-pending-confirm-then-yes.md]
