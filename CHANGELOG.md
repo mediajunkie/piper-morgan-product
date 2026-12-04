@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- Self-hosters: the classic GitHub OAuth App client is gone. `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET` are no longer read, so you can remove them. GitHub connects through your own GitHub App (`GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_SLUG`) or a personal access token. Disconnecting an old connection that has no GitHub App marker deletes Piper's copy and does not revoke it at GitHub; Piper says so, and you remove Piper in GitHub's settings.
+
 ## [0.9.0.0] - 2026-10-31 — private beta
 
 MVP milestone closed 2026-10-30; first 0.9 release. Full notes:
