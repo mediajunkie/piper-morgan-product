@@ -803,6 +803,13 @@ class ConnectorBinding(Base, TimestampMixin):
     # in GitHub App mode) or ``refresh_rejected`` (GitHub refused the refresh token).
     # NULL for every other state, and cleared on rebind.
     status_reason = Column(String(32), nullable=True)
+    # Issue 2457 (Arch 2026-12-03, mail 01M8ZGYJ3X): the outside account this binding is
+    # to, by that service's own stable id (GitHub: the numeric user id, never the login).
+    # Written at connect, cleared in the same write that takes the binding UNBOUND. NULL
+    # = unknown, which never blocks anything. Indexed, deliberately NOT unique: one
+    # outside account per Piper account is decided in code at the one write
+    # (``persist_github_connection``). Not a credential; personal data, so never logged.
+    external_account_id = Column(String(64), nullable=True, index=True)
     # The bound server's capability profile (D3 "capability profile"). JSONB on Postgres /
     # JSON on the SQLite test backend (#1038 cross-dialect pattern). Holds NO credentials (D3).
     capability_profile = Column(
