@@ -442,11 +442,13 @@ async def test_the_left_count_comes_from_the_armed_record_not_the_words(
 
 
 @pytest.mark.asyncio
-async def test_yes_on_a_one_copy_delete_keeps_todays_summary(handlers, store, service, rows):
+async def test_yes_on_a_one_copy_delete_says_the_one_item_line(handlers, store, service, rows):
     await _show(handlers)
     await _delete(handlers, store, 1)
     msg, _ = await _say_yes_to_delete(handlers, store)
-    assert msg == "Deleted 1 todo:\n• urgent task"
+    assert (
+        msg == 'Deleted the todo "urgent task".'
+    )  # issue 2521 (CXO 2026-12-04): the one-item line
 
 
 @pytest.mark.asyncio

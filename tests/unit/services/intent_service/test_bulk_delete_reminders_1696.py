@@ -324,7 +324,9 @@ class TestBulkConfirmArms:
         confirmed = await live_service.process_intent(message="yes", session_id=sid, user_id=_USER)
         reminder_ids = {t.id for t in todo_boundary["todos"] if t.reminder_date is not None}
         assert set(todo_boundary["deleted"]) == reminder_ids
-        assert "Deleted 1 reminder" in confirmed.message
+        assert (
+            'Deleted the reminder "' in confirmed.message
+        )  # issue 2521 (CXO 2026-12-04): the one-item line
         assert "Call the vendor" in confirmed.message
         assert "Draft the retro notes" not in confirmed.message
 

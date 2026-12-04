@@ -440,7 +440,9 @@ class TestEndToEndVariantOne:
         todo_boundary["allow_delete"] = True
         confirmed = await live_service.process_intent(message="yes", session_id=sid, user_id=_USER)
         assert len(todo_boundary["deleted"]) == 1
-        assert "Deleted 1 reminder" in confirmed.message
+        assert (
+            'Deleted the reminder "' in confirmed.message
+        )  # issue 2521 (CXO 2026-12-04): the one-item line
 
     async def test_decline_variant_one_changes_nothing(
         self, live_service, monkeypatch, pref_store, todo_boundary
@@ -502,7 +504,9 @@ class TestEndToEndVariantTwo:
         todo_boundary["allow_delete"] = True
         confirmed = await live_service.process_intent(message="yes", session_id=sid, user_id=_USER)
         assert len(todo_boundary["deleted"]) == 1
-        assert "Deleted 1 reminder" in confirmed.message
+        assert (
+            'Deleted the reminder "' in confirmed.message
+        )  # issue 2521 (CXO 2026-12-04): the one-item line
         # This-time-only: the stored mapping did not flip.
         record = pref_store["verified_inferences"][rc.inference_key("clear")]
         assert record["value"] == "complete"
@@ -577,7 +581,9 @@ class TestEndToEndVariantThree:
         todo_boundary["allow_delete"] = True
         confirmed = await live_service.process_intent(message="yes", session_id=sid, user_id=_USER)
         assert len(todo_boundary["deleted"]) == 1
-        assert "Deleted 1 reminder" in confirmed.message
+        assert (
+            'Deleted the reminder "' in confirmed.message
+        )  # issue 2521 (CXO 2026-12-04): the one-item line
         assert "Review the PR" in confirmed.message
 
     async def test_no_cancels_honestly_and_nothing_fires(

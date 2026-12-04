@@ -2937,8 +2937,14 @@ async def run_clear_reminders_delete_workflow(
         session_id=session_id,
     )
     n = len(deleted)
-    lines = [f"Deleted {n} {_plural(noun, n)}:"]
-    lines.extend(f"• {text}" for text in deleted)
+    if n == 1 and not failed:
+        # Issue 2521 (CXO 2026-12-04): the one-item line, the same on every delete leg.
+        from services.intent_service.reminder_copy import one_item_deleted_line
+
+        lines = [one_item_deleted_line(deleted[0], noun)]
+    else:
+        lines = [f"Deleted {n} {_plural(noun, n)}:"]
+        lines.extend(f"• {text}" for text in deleted)
     if failed:
         lines.append(
             f"({failed} couldn't be deleted just now — it may already be gone. "

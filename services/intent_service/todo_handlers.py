@@ -637,6 +637,12 @@ def _delete_summary(
     done", and a missing id reports "already gone" (delete's own ``why``,
     parallel to complete's "no longer there"). Issue 2046: the one result
     line every delete leg says after a yes, in the user's noun."""
+    if len(done) == 1 and not failed and not left:
+        # Issue 2521 (CXO 2026-12-04): one item, plainly deleted, says the confirm's own
+        # noun and title back. Every other shape keeps the count-and-bullets summary.
+        from services.intent_service.reminder_copy import one_item_deleted_line
+
+        return one_item_deleted_line(done[0], noun)
     return _mutation_summary(
         "Deleted", "", "Deleted nothing:", "delete", "", done, failed, left, noun
     )
