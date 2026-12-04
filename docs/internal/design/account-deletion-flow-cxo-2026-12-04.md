@@ -60,6 +60,10 @@ Settings, Account, a section at the bottom titled "Delete your account". Not in 
 - **Backup line:** "up to about five days" ships as a phrase; its source is Fly's recorded default, not a live read, so the build checklist carries a one-line check against the live figure. "We don't use them for anything but restoring after a failure" is confirmed as worded from the repo's records (HOST). I do not add a line about restores re-removing deleted accounts until Arch's replay is built.
 - **Logs line:** still owed; N is a live Fly read by a person (xian), HOST will bring it to him. The line does not ship until a number is recorded.
 
+## Accounts with no password (HOST, 2026-12-04)
+
+The confirm above assumes a password. A provider-only account has none to check. The provisional lines and the rule against "no re-check" are in `account-export-flow-cxo-2026-12-04.md` (section "Accounts with no password"); they apply here unchanged, with "delete your account" in place of "export".
+
 ## Owed answers still open (each changes words if the answer differs)
 
 1. **Lead:** is the delete synchronous (the person waits on the confirm screen for the outcome) or a background job after the account is closed? My screen 3 assumes the person is signed out at once and sees only "being deleted".

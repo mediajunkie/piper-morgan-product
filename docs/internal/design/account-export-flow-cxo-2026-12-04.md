@@ -52,7 +52,8 @@ Then one line per inventory entry, in one of two forms:
 Fixed reasons for the always-excluded set (HOST's list plus session records and the GitHub App grant fields), each named, never lumped:
 
 - Your password: `left out, because it is stored only as a one-way scramble that cannot be turned back into your password, and a copy would be a risk without being useful.` (The build confirms it is a hash before this sentence ships.)
-- Keys for your connected apps and any API keys you gave us, sign-in tokens, sessions, invite and reset codes: `left out, because anyone holding this file could use them to act as you.`
+- Keys for your connected apps and any API keys you gave us, sign-in tokens, link codes, sessions and reset codes: `left out, because anyone holding this file could use them to act as you.`
+- Invite codes: `left out, because an invite code creates an account and isn't part of yours.` (HOST's point: the first reason is not true of an invite code.) The token blacklist is not named in the person-facing README; the census still forces its disposition (HOST).
 - Anything encrypted: `left out, because it is unreadable without a key we keep on our side, so it would be noise to you and a risk to you.`
 - Document chunks (the searchable pieces of your files): `left out, because they are made from your uploads, which are included.`
 - Rows another person's data could appear in (Arch: each table is read first; a field naming another account or an admin is dropped, or the row is left out): the README says which tables had a field dropped and what kind: `<table>: included, with <field kind> removed because it names someone else.`
@@ -62,6 +63,13 @@ The whole README is plain sentences with no internal table names as the only des
 ## The deletion section's export line, updated
 
 Today (flow file) it reads `Before you go: you can export the files you uploaded from the Files page. Conversations and todos can't be exported yet.` When export ships, it becomes: `Before you go, you can export everything first: see Export your data above.` The old line stays until export is served, because it is true until then.
+
+## Accounts with no password (HOST, 2026-12-04; applies to export and to deletion)
+
+`password_hash` is nullable and a provider-only sign-in exists. For such an account "Enter your password to confirm" has nothing to check. Lead or Arch must say what re-authentication means there before the words are final. My provisional lines, for whichever answer is chosen:
+- If re-sign-in through the provider: `This account signs in with <provider>, so confirm by signing in with <provider> again.`
+- If the section is not offered: `This account doesn't have a password, so we can't confirm it's you here yet. Email support@pipermorgan.ai and we'll help.`
+- Never: no re-check. That is the stolen-session case the re-check exists for.
 
 ## Owed answers (each changes words if the answer differs)
 
