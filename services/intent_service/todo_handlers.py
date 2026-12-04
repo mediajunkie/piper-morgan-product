@@ -269,12 +269,22 @@ def _router_target_tokens(value: Any) -> List[str]:
     return []
 
 
+def _norm_for_containment(text: Optional[str]) -> str:
+    """Lower case, one space between words, straight quotes: for asking whether the
+    person's message contains a stored title (issue 2513). No words are dropped."""
+    out = (text or "").casefold()
+    for curly, straight in (("’", "'"), ("‘", "'"), ("“", '"'), ("”", '"')):
+        out = out.replace(curly, straight)
+    return " ".join(out.split())
+
+
 def resolve_router_targets(
     tokens: List[str],
     candidates: List[Todo],
     ordinal_candidates: Optional[List[Todo]] = None,
     *,
     loose: Optional[set] = None,
+    said: Optional[str] = None,
 ) -> Tuple[List[Todo], List[str]]:
     """Resolve mini-grammar tokens against ``candidates`` (list order = the
     order the user saw). Returns (resolved, unresolved-tokens). Never guesses:
@@ -290,7 +300,16 @@ def resolve_router_targets(
     range and ``last`` are firm and never added. A caller that writes uses it to
     ask before acting on a loose binding: the router can lift a fragment the
     person never used as a reference to a todo ("make handle mean mark it done"
-    gave ``name:handle``), and a fragment is not permission."""
+    gave ``name:handle``), and a fragment is not permission.
+
+    ``said`` (issue 2513, Arch 2026-12-04): the person's own message. When it is
+    passed with ``loose``, an exact title the message does NOT contain (case and
+    whitespace normalised) is loose too. The router sees the stored titles in its
+    context and can pass a whole one for a fragment the person typed: served on beta
+    1804c804d2, "mark the room done" completed "zz book the room" at once. That was
+    the right todo; 2506 was the wrong-expansion case of the same thing. "The person
+    named it exactly" means their words held the title, not the router's."""
+    said_norm = _norm_for_containment(said) if said is not None else None
     picked: List[Todo] = []
     unresolved: List[str] = []
     seen: set = set()
@@ -358,8 +377,12 @@ def resolve_router_targets(
         if exact:
             for t in exact:
                 _add(t)
-                if loose is not None and not bound_by_exact_title:
+                if loose is None:
+                    continue
+                if not bound_by_exact_title:
                     loose.add(t.id)
+                elif said_norm is not None and _norm_for_containment(t.text) not in said_norm:
+                    loose.add(t.id)  # issue 2513: the router supplied the title
         else:
             unresolved.append(raw)
     return picked, unresolved
@@ -1084,7 +1107,12 @@ class TodoIntentHandlers:
 
         loosely_bound: set = set()  # issue 2506: ids bound by a partial name or "all"
         picked, unresolved = resolve_router_targets(
-            targets, name_pool, ordinal_candidates=ordinal_pool, loose=loosely_bound
+            targets,
+            name_pool,
+            ordinal_candidates=ordinal_pool,
+            loose=loosely_bound,
+            # Issue 2513: a title the person's own words did not contain is loose.
+            said=intent.original_message or ctx.get("original_message") or "",
         )
         excluded, unresolved_ex = (
             resolve_router_targets(exclude, name_pool, ordinal_candidates=ordinal_pool)
