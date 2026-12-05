@@ -369,3 +369,5 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 **Filed**: 2026-12-04. A status ask on a project with no repo, and on a project with a repo and no GitHub connection (Lead's issue text); check which seat has such projects (no connect, no reconnect); quote whole; CXO judges (Lead 01M921R9MY).
 
 **Update 2026-12-04**: web-2467-served also types the hint (link pipermorgan/piper-test to <project>), quotes the reply whole, answers no to the ask (Lead 01M9229YXR). Beta carries it after tomorrow's promotion window.
+
+**Closed 2026-12-05**: served on 73262b1c54, mail 01M93C75E1MR96NQAY4MNWFQGB (the typed hint links at once with no confirm; chat has no unlink; Launch on seat-tester-1 keeps the piper-test link). OWED-CLOSED[key: web-2467-served]
