@@ -352,3 +352,5 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 **Filed**: 2026-12-04. seat-tester-1, fresh chat: add a todo with a leading zz prefix (stored and echoed whole; delete afterwards); add a todo: tomorrow call mom (due date kept); a delete of a todo that is not there (reply quotes the person's words). Quote whole; CXO judges (CXO 01M91MPD3H).
 
 **Update 2026-12-04**: web-2512-2520-served also covers the one-item delete line (Deleted the todo "X".) and the single blank line before the dropped-confirm line (Lead 01M91RDKGE). Add a note: case (expect call mom). Trigger: beta moved.
+
+**Closed 2026-12-04**: web-2512-2520-served served on beta f832e61f51 (mail 01M91V2GCR); CXO to judge; finding: a mid-reply question above the dropped-confirm line is not removed.
