@@ -66,7 +66,7 @@ Ordered by what turns the MVP into an assistant. Each step is the smallest versi
 ## Open, and whose
 
 - PZ's read of xian's values (asked 12-05, 01M93HP5GQ). It shapes step 2, since learning includes values.
-- The hosted-for-teams objective: xian believes it's scheduled, and PPM can't find it written (asked of Exec, 01M93HP7NJ). Once found, it goes into sprint 4's goals beside step 3.
+- **Corrected `08:54` (xian):** not hosted-for-teams, which is an enterprise feature and too big. The goal is a **self-hosted beta** that can allow multiple logins at the host's discretion, and no more. The admin, invites and owner setup exist. The gap is how others reach the copy: https://github.com/mediajunkie/piper-morgan-product/issues/2533.
 - Self-host releases: https://github.com/mediajunkie/piper-morgan-product/issues/2532 (filed 12-05).
 
 Verified how: issue states by `gh` on 12-05 (1735, 2135 open; 1032 closed); PZ's mail read whole; xian's words from the conversation. The path, the ordering and the one-liner are PPM's judgment.
