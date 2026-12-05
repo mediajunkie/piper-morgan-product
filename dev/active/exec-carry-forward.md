@@ -60,3 +60,4 @@
 - PZ wants one fresh beta account for Q8 and Q6 (01M93N66FE); HOST yes (01M93NKWAS): xian mints one extra code in his next mint sitting; PZ redeems; erase after on his word.
 - 2526: mirror commit conforms (Arch 01M93NDZQ3); Lead sends the exact secret-edit ask for xian's by-name flip word (01M93NV5WN).
 - Watch: the Opus default for summarize on Anthropic accounts (PPM 01M93NWJSY). If Lead finds it was chosen, it goes to xian's planning session with a price table.
+- Smoke key without docs/ (CIO 01M93S438S): ready to land on Lead's or CIO's merge; installing it into the common hooks dir is xian's or Pard's hand. Ask Pard when it lands.
