@@ -65,7 +65,19 @@ Ordered by what turns the MVP into an assistant. Each step is the smallest versi
 
 ## Open, and whose
 
-- PZ's read of xian's values (asked 12-05, 01M93HP5GQ). It shapes step 2, since learning includes values.
+- **PZ's read of xian's values (01M93HWHK5, folded in `08:55`):**
+  1. the truth, the uncomfortable kind included;
+  2. real over claimed (it counts when a person can use it);
+  3. momentum without permission-seeking, inside clear lines;
+  4. trust earned, written down, and narrowed without punishment;
+  5. protecting people who aren't in the room;
+  6. attention and money are scarce;
+  7. structure over willpower, visible and portable;
+  8. craft and credibility in anything that leaves the building;
+  9. a calm pace, with no false urgency;
+  10. the work is also research, done in the open.
+
+  PZ's open question for xian: when 3 and 6 collide, is the rule "spend on what reaches users, save on process"? **PZ's product point:** an apprentice learns values from the narrowings as much as the grants. So step 1's visible grants need their mirror, "what you corrected me on, and why", readable by the person. That makes step 2 a log of corrections, not only of preferences.
 - **Corrected `08:54` (xian):** not hosted-for-teams, which is an enterprise feature and too big. The goal is a **self-hosted beta** that can allow multiple logins at the host's discretion, and no more. The admin, invites and owner setup exist. The gap is how others reach the copy: https://github.com/mediajunkie/piper-morgan-product/issues/2533.
 - Self-host releases: https://github.com/mediajunkie/piper-morgan-product/issues/2532 (filed 12-05).
 
