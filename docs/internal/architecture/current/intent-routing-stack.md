@@ -6919,10 +6919,17 @@ before the bound `Link {repo} to {project}? (yes/no)` gets its yes.
   `clarify_link_repo_project`), and each is in the release table.
 - **Answer or new request** on the which-project turn is the shared armed-turn consult's call
   (`classify_armed_reply`, `answering_operations = {link_repo}`; Arch's 10-07 rule). RELEASE
-  routes the turn normally (`show my projects` shows the projects). CONFIRM asks the same
-  question again. BIND looks the name up: the text as typed, or the router's `project` or `name`
-  arg when it read the turn as `link_repo`. The which-repository carrier still has its older
-  one-word release; converting it is a row on 2539.
+  routes the turn normally (`show my projects` shows the projects). BIND and CONFIRM both look the
+  name up among the person's own projects: the text as typed, or on a BIND the router's `project`
+  or `name` arg when it read the turn as `link_repo`. CONFIRM looks up too because, measured
+  locally on 2026-12-05, the stateless router on Anthropic answers `clarify` to every bare project
+  name; the bound yes/no is the confirm (it shows the value; only yes writes).
+- **A name that is not a project** gets `I couldn't find a project called '…'. Which project
+  should I link {repo} to? Say its name.`, re-armed for the same repository, for the first two
+  misses; the third gets the whole not-found line, disarmed (Arch and CXO, 2026-12-05). One final
+  full stop is dropped for the lookup's second try and from the quoted word; nothing else is.
+- The which-repository carrier still has its older one-word release; converting it is a row on
+  2539.
 - **Aliases** of `link_repo`'s entry, each a legacy-classifier spelling: `link_repository`,
   `link_repository_to_project`, `link_repo_to_project`, `link_github_repo` (2539). The corpus row
   `link pipermorgan/piper-test` measures the router's own miss on that sentence.

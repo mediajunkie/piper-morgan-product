@@ -56,6 +56,23 @@ from tests.unit.services.intent_service.test_link_repo_held_ask_2308 import (  #
 )
 
 _BARE = f"link {_REPO}"
+
+
+def _miss(name):
+    """CXO's words for a first or second miss (mail 01M93YFZF8)."""
+    return (
+        f"I couldn't find a project called '{name}'. "
+        f"Which project should I link {_REPO} to? Say its name."
+    )
+
+
+def _whole(name):
+    return (
+        f"I couldn't find a project called '{name}'. Check the name and try again, "
+        "or say 'show my projects' to see your project list."
+    )
+
+
 _CONSULT = "services.intent_service.armed_turn_consult.classify_armed_reply"
 
 
@@ -164,15 +181,49 @@ async def test_no_to_the_question_links_nothing(store, consult):
 
 
 @pytest.mark.asyncio
-async def test_a_name_that_is_not_a_project_gets_the_not_found_line(store, consult):
+async def test_a_miss_says_why_and_asks_again_and_the_corrected_name_binds(store, consult):
     service = _service("execution", "link_repo")
     sid = "s-2539-missing"
     await _ask(service, sid)
     out = await service.process_intent(message="Harbor", session_id=sid, user_id=_USER)
-    assert out.message.startswith("I couldn't find a project called 'Harbor'.")
+    assert out.message == _miss("Harbor")
     assert "GitHub" not in out.message
+    record = _pending(service, sid)
+    assert record["pending_action"]["kind"] == LINK_REPO_PROJECT_KIND
+    assert record["pending_action"]["misses"] == 1
+    assert record["pending_action"]["repo_name"] == _REPO
+    confirm = await service.process_intent(message=_PROJECT, session_id=sid, user_id=_USER)
+    assert confirm.message == _CONFIRM
+    done = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+    assert done.message == _LINKED and _linked(store) == [(_REPO, "proj-zz")]
+
+
+@pytest.mark.asyncio
+async def test_two_misses_ask_again_and_the_third_gets_the_whole_line_disarmed(store, consult):
+    """Arch: at most two re-asks. CXO: after the second miss, the whole line; never a
+    third question. Nobody is held in a loop."""
+    service = _service("execution", "link_repo")
+    sid = "s-2539-three-misses"
+    await _ask(service, sid)
+    first = await service.process_intent(message="Harbor", session_id=sid, user_id=_USER)
+    second = await service.process_intent(message="Harbour", session_id=sid, user_id=_USER)
+    assert first.message == _miss("Harbor") and second.message == _miss("Harbour")
+    assert _pending(service, sid)["pending_action"]["misses"] == 2
+    third = await service.process_intent(message="Harbr", session_id=sid, user_id=_USER)
+    assert third.message == _whole("Harbr")
+    assert "?" not in third.message
+    assert _pending(service, sid) is None
     assert store["links"] == [] and store["repos"] == []
-    assert _pending(service, sid) is None  # a statement; nothing armed
+
+
+@pytest.mark.asyncio
+async def test_a_bare_yes_between_misses_does_not_reset_the_cap(store, consult):
+    service = _service("execution", "link_repo")
+    sid = "s-2539-yes-between"
+    await _ask(service, sid)
+    await service.process_intent(message="Harbor", session_id=sid, user_id=_USER)
+    await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+    assert _pending(service, sid)["pending_action"]["misses"] == 1
 
 
 @pytest.mark.asyncio
@@ -258,9 +309,10 @@ async def test_confirm_with_a_name_that_is_not_a_project_gets_the_not_found_line
     out = await link_repo_ask.handle_link_repo_project_turn(
         _record(), "Harbor", "s-2539-confirm-missing", _USER, intent_service=svc
     )
-    assert out["message"].startswith("I couldn't find a project called 'Harbor'.")
-    assert out["requires_clarification"] is False
-    assert svc.workflow_offer_service.records == {} and store["links"] == []
+    assert out["message"] == _miss("Harbor") and out["requires_clarification"] is True
+    record = svc.workflow_offer_service.records["s-2539-confirm-missing"]
+    assert record["pending_action"]["misses"] == 1 and record["question"] == _miss("Harbor")
+    assert store["links"] == []
 
 
 @pytest.mark.asyncio
@@ -276,7 +328,7 @@ async def test_confirm_never_uses_the_routers_args_for_the_name(store, consult):
         _record(), "that one", "s-2539-confirm-args", _USER, intent_service=_Svc()
     )
     assert store["looked_up"] == ["that one"]
-    assert out["message"].startswith("I couldn't find a project called 'that one'.")
+    assert out["message"] == _miss("that one")
 
 
 @pytest.mark.asyncio
@@ -305,7 +357,7 @@ async def test_a_bind_with_an_arg_that_is_not_a_project_gets_the_not_found_line(
     out = await link_repo_ask.handle_link_repo_project_turn(
         _record(), "link it to Harbor", "s-2539-bind-missing", _USER, intent_service=_Svc()
     )
-    assert out["message"].startswith("I couldn't find a project called 'Harbor'.")
+    assert out["message"] == _miss("Harbor")
     assert store["links"] == []
 
 
@@ -331,9 +383,40 @@ async def test_nothing_else_is_trimmed(typed, store, consult):
     out = await link_repo_ask.handle_link_repo_project_turn(
         _record(), typed, "s-2539-no-trim", _USER, intent_service=_Svc()
     )
-    assert out["message"].startswith(f"I couldn't find a project called '{typed}'.")
+    # The quoted word drops the same one full stop the lookup tried without, and no more.
+    shown = typed[:-1] if typed.endswith(".") and not typed.endswith("..") else typed
+    assert out["message"] == _miss(shown)
     assert _PROJECT not in store["looked_up"]
     assert store["links"] == []
+
+
+@pytest.mark.asyncio
+async def test_a_miss_quotes_the_name_with_its_one_full_stop_trimmed(store, consult):
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        _record(), "Harbor.", "s-2539-stop-miss", _USER, intent_service=_Svc()
+    )
+    assert out["message"] == _miss("Harbor")
+    assert store["looked_up"] == ["Harbor.", "Harbor"]
+
+
+@pytest.mark.asyncio
+async def test_a_record_already_at_two_misses_gets_the_whole_line(store, consult):
+    record = _record()
+    record["pending_action"]["misses"] = 2
+    svc = _Svc()
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        record, "Harbor", "s-2539-capped", _USER, intent_service=svc
+    )
+    assert out["message"] == _whole("Harbor") and out["requires_clarification"] is False
+    assert svc.workflow_offer_service.records == {}
+
+
+def test_the_miss_line_is_cxos_and_the_cap_is_two():
+    assert link_repo_ask.PROJECT_NOT_FOUND_THEN_QUESTION == (
+        "I couldn't find a project called '{name}'. "
+        "Which project should I link {repo} to? Say its name."
+    )
+    assert link_repo_ask.MAX_PROJECT_REASKS == 2
 
 
 @pytest.mark.asyncio

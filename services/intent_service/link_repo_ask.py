@@ -51,7 +51,16 @@ CLARIFY_LINK_REPO_PROJECT_WORKFLOW = "clarify_link_repo_project"
 PROJECT_PENDING_FLAG = "link_repo_project_question_pending"
 # CXO 2026-12-05 (verbatim). Rendered only where its record is armed (the #1766 rule).
 WHICH_PROJECT_QUESTION = "Which project should I link {repo} to? Say its name."
-# PROPOSED (CXO to judge): a "no" to the which-project question. A statement.
+# Arch's ruling and CXO's words (2026-12-05, mails 01M93YBQKM and 01M93YFZF8): an answer
+# that is not one of the person's projects gets the not-found FACT and then the question
+# again, re-armed for the same repository, so a corrected name has a listener. At most
+# twice: a third miss gets the whole not-found line, disarmed, so nobody is held in a loop.
+PROJECT_NOT_FOUND_THEN_QUESTION = (
+    "I couldn't find a project called '{name}'. "
+    "Which project should I link {repo} to? Say its name."
+)
+MAX_PROJECT_REASKS = 2
+# CXO passed 2026-12-05 (mail 01M93WZPCD): a "no" to the which-project question.
 PROJECT_DECLINE_LINE = "Okay, I won't link {repo}. Nothing has been changed."
 # Arch 2026-12-05 (mail 01M93WG0RB, the 10-07 rule): whether a reply to the
 # which-project question is the ANSWER or a NEW request is decided by the shared
@@ -133,9 +142,13 @@ def arm_which_repository(
 
 
 def _project_record(
-    principal: Optional[str], repo_name: str, original_message: str
+    principal: Optional[str],
+    repo_name: str,
+    original_message: str,
+    misses: int = 0,
+    question: Optional[str] = None,
 ) -> Dict[str, Any]:
-    question = WHICH_PROJECT_QUESTION.format(repo=repo_name)
+    question = question or WHICH_PROJECT_QUESTION.format(repo=repo_name)
     return {
         "workflow_type": CLARIFY_LINK_REPO_PROJECT_WORKFLOW,
         "question": question,
@@ -144,6 +157,7 @@ def _project_record(
             "action": CLARIFY_LINK_REPO_PROJECT_WORKFLOW,
             "user_id": principal,
             "repo_name": repo_name,
+            "misses": misses,
             "original_message": original_message,
             "summary": f"link {repo_name} to a project",
         },
@@ -446,8 +460,7 @@ async def handle_link_repo_project_turn(
             if isinstance(value, str) and value.strip():
                 answer = value.strip()
                 break
-    # BIND and CONFIRM both look the name up (PROPOSED to Arch 2026-12-05, mail
-    # 01M93XRJP9, option A; not yet ruled). Measured locally: on Anthropic the stateless
+    # BIND and CONFIRM both look the name up (Arch's ruling 2026-12-05, mail 01M93YBQKM). Measured locally: on Anthropic the stateless
     # router answers ``clarify`` to every bare project name, which is CONFIRM, so a
     # CONFIRM that only re-asked meant a name never bound there. A found project leads to
     # the bound yes/no, which is itself the confirm ADR-078 D4 asks for: it shows the
@@ -462,8 +475,37 @@ async def handle_link_repo_project_turn(
         # cannot select a project the person did not name.
         project = await find_link_project(answer[:-1], str(user_id))
     if project is None:
+        # The person's own word, with the one full stop the lookup also tried without.
+        shown = answer[:-1] if answer.endswith(".") and not answer.endswith("..") else answer
+        try:
+            misses = int(payload.get("misses") or 0) + 1
+        except (TypeError, ValueError):
+            misses = MAX_PROJECT_REASKS + 1
+        if misses <= MAX_PROJECT_REASKS:
+            line = PROJECT_NOT_FOUND_THEN_QUESTION.format(name=shown, repo=repo_name)
+            record = _project_record(
+                str(user_id),
+                repo_name,
+                str(payload.get("original_message") or ""),
+                misses=misses,
+                question=line,
+            )
+            intent_service.workflow_offer_service.set_pending_offer(
+                session_id, record, user_id=str(user_id)
+            )
+            logger.info("link_repo_project_question_reasked", session_id=session_id, misses=misses)
+            return {
+                "message": line,
+                "intent_data": {
+                    "category": "portfolio",
+                    "action": CLARIFY_LINK_REPO_PROJECT_WORKFLOW,
+                    PROJECT_PENDING_FLAG: True,
+                    "context": {"repo_name": repo_name, "error": "project_not_found"},
+                },
+                "requires_clarification": True,
+            }
         return {
-            "message": PROJECT_NOT_FOUND_LINE.format(name=answer),
+            "message": PROJECT_NOT_FOUND_LINE.format(name=shown),
             "intent_data": {
                 "category": "portfolio",
                 "action": "link_repo",
@@ -513,10 +555,15 @@ async def run_clarify_link_repo_project_workflow(
             has_intent_service=intent_service is not None,
         )
         return None
+    try:
+        misses = int(payload.get("misses") or 0)
+    except (TypeError, ValueError):
+        misses = MAX_PROJECT_REASKS
     record = _project_record(
         payload.get("user_id"),
         str(payload.get("repo_name") or ""),
         str(payload.get("original_message") or ""),
+        misses=misses,  # a bare "yes" does not reset the two-miss cap
     )
     intent_service.workflow_offer_service.set_pending_offer(session_id, record, user_id=user_id)
     return {
