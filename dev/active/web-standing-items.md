@@ -364,3 +364,6 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 **Filed**: 2026-12-04. Run the delete-confirm then show-my-todos pair again only on Lead's or CXO's ask; quote whole.
 
 **Closed 2026-12-04**: web-bracket-aside-sample (the bounded five-try check ran on beta 58cc5e7f9d: aside appeared in none; all five passed the standing rule; mail 01M92120JZ).
+
+### OWED[key: web-2467-served; to: lead; by: trigger: Lead's mail that beta serves 2467]
+**Filed**: 2026-12-04. A status ask on a project with no repo, and on a project with a repo and no GitHub connection (Lead's issue text); check which seat has such projects (no connect, no reconnect); quote whole; CXO judges (Lead 01M921R9MY).
