@@ -51,3 +51,5 @@
 - OpenAI ceiling: $4/day and $20/month across seats in `scripts/dev_key_binding.py`; the key itself capped at $25/month.
 - Capacity (xian 12-04): subagents with anti-gaming briefs; one review for routine changes (CLAUDE.md); second test DB landed; no new seat.
 - 2512 back in Production at low priority; 2524 interim served ("tomorrow" kept, "next friday" not).
+- Two by-name flip words coming to xian (not yet ripe; each after Arch's conditions, local measure and mirror commit): (a) 2526 LINK_REPO with UNLINK_REPO (Arch 01M93CNMVQ, PPM 01M93CMKJ1); (b) 2303 archive_project with restore_project and a new delete_project READ entry, after a rule-7 screen (Arch 01M93CCFBK). Neither holds the lift. Card them when Lead reports the conditions met.
+- Spend 12-05: OpenAI $1.7826 (2510 screen), Anthropic $2.2793 (corpus x1, my go 01M93C42HW).
