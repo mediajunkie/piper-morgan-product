@@ -1269,3 +1269,33 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Owner labels (12-04, 2457 retro):** a label names the next step's owner. Every placement sets it in the same call and names a trigger in the mail; hazard items get a dated trigger. Memory `feedback_placement_is_not_handoff`.
 - **Fast Follow on triggers:** 2491, 2494, 2497, 2498, 2499, 2504, 2514.
 - **Rules carried:** mail IDs only from send output; read `mail4.py inbox` in full; retry on "cannot lock ref"; no estimated minutes (mail4 and the commit stamp-check both refuse them); re-read no-milestone in the same call as `gh issue create` (the 2511 duplicate); log commits batched with real work or about hourly.
+
+### 12-05 WORK update (`12:34`)
+
+- **The invite hold LIFTED** (xian, 07:52). Lift memo marked LIFTED; sprint 3 goal 1 DONE; briefing line refreshed.
+- **Closed 12-05:** 2457, 2467, 2525. **Filed and placed 12-05:** 2526, 2528, 2529, 2531, 2532, 2533, 2534, 2536, 2537, 2538, 2539, plus 2535 in Dot Releases. Production 358 = gh.
+- **xian in conversation today:**
+  - value-proposition v2 "speaks to me";
+  - learning and trust are "100%" the next value work;
+  - the correction log is loved;
+  - "spend on what reaches users, save on process" is his own principle;
+  - Pimento comes later;
+  - the self-hosted beta is the goal, not hosted-for-teams;
+  - his document answers are recorded;
+  - he'll narrate the projects sketch as the vision of record.
+- **Waiting on xian:**
+  - the planning session on `production-epics-proposal-2026-12-05.md` (sprint 4: (a) the documents pass or (b) V1 first; PPM recommends (b));
+  - the sketch narration (it unlocks P1 to P3);
+  - the cohort note's edit and send;
+  - the self-host notes' send and candidate B's code;
+  - the 2526 flip (two Fly commands, after promotion 10);
+  - the 2533 run with a second device;
+  - the `fly secrets list` read (2519 and 2516 row 3);
+  - the D3 memory read;
+  - the Anthropic day line number.
+- **In build:**
+  - 2539 (look up on CONFIRM, re-ask capped at two);
+  - 2534 (levers accepted, wait line; CXO judges a summary);
+  - 2536 landed on main, promotion pending; close after it's served;
+  - 2538 built, quoted in the 2533 run.
+- **After the session:** create the ratified epics on GitHub, rewrite the roadmap to the spine, update the sprint 4 draft and the map generator's SPRINT constant.
