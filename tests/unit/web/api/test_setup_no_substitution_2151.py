@@ -9,7 +9,7 @@ credential as the visitor's.
 """
 
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -51,6 +51,9 @@ async def test_local_check_keychain_still_reads_the_users_own_keychain():
     with (
         patch("services.infrastructure.deployment.is_hosted_deployment", return_value=False),
         patch.object(KeychainService, "get_api_key", return_value="fake-local-key"),
+        # Issue 2538: this test is about WHICH store is read; the made-up key is answered
+        # as passing the format check the account copy applies.
+        patch.object(setup_routes, "saved_key_would_be_refused", new=AsyncMock(return_value=False)),
     ):
         out = await setup_routes.check_keychain("openai")
     assert out.exists is True
