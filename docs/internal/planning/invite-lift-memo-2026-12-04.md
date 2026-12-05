@@ -8,7 +8,7 @@
 
 **Lift the hold once two things are done:**
 - 2457's second-account check passes. It's the next step on your card, about ten minutes in a private window.
-- The next promotion is served, with CXO's pass. It carries the fix for the one dropped-confirm variant that still failed (a bracketed closing question). Lead holds it until your 2457 check is finished, so it doesn't restart beta mid-check.
+- The next promotion is served, with CXO's pass. It carries the fix for the one dropped-confirm variant that still failed (a bracketed closing question). It goes out this evening while your check is paused (Exec 01M91YGRSA8DDVZN4MACQGK5PG), so it won't restart beta mid-check.
 
 Everything else is met and served on beta. If you'd rather lift first, the agreed fallback holds: run the 2457 check as the first step after the lift, before the first invitation is sent.
 
@@ -42,7 +42,7 @@ Everything else is met and served on beta. If you'd rather lift first, the agree
 ## Known issues to name in the cohort note (not hold items)
 
 - **OpenAI:** at least three accounts hold an OpenAI key. Whether their chats run on OpenAI is not read. On OpenAI, three router-hidden replies miss (2507 to 2509), giving a wrong reply. Any write they would trigger asks first (2506's fix), so nothing changes without the person's yes. The router's write screen on OpenAI (2510) runs on the next spend allowance. The invitation names Anthropic only.
-- **Dates in a todo:** "tomorrow call mom" will keep "tomorrow" in the title. That lands with the next promotion (held until your 2457 check is done) and isn't served yet. A two-word date ("next friday …") is still lost until todos store due dates (2524's real fix, placed next).
+- **Dates in a todo:** "tomorrow call mom" will keep "tomorrow" in the title. That lands with this evening's promotion and isn't served yet. A two-word date ("next friday …") is still lost until todos store due dates (2524's real fix, placed next).
 - **Search:** chat searches Notion only, and Notion isn't offered on beta, so a search says it can't search documents yet.
 
 ## Not changed by the lift
