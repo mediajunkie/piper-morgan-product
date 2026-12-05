@@ -9,10 +9,14 @@ from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 import pypdf
 
 from services.analysis.base_analyzer import BaseAnalyzer
-from services.analysis.summary_parser import SummaryParser
+from services.analysis.summary_parser import SummaryParser, SummaryUnreadable
 from services.analysis.text_pieces import split_pieces
 from services.domain.models import AnalysisResult, AnalysisType
-from services.prompts import get_document_map_prompt, get_json_summary_prompt
+from services.prompts import (
+    get_document_map_prompt,
+    get_document_reduce_prompt,
+    get_json_summary_prompt,
+)
 from services.shared_types import TaskType
 
 # ---------------------------------------------------------------------------
@@ -81,6 +85,9 @@ NO_TEXT_LINE = "I opened the file but found no text in it."
 READABLE_TYPES_HINT = "Piper can read {types} files."
 CANT_READ_TYPE_LINE = "Piper can't read {ext} files. It can read {types} files."
 CANT_READ_KIND_LINE = "Piper can't read that kind of file. It can read {types} files."
+# Issue 2542, CXO's words (2026-12-05, mail 01M940S1DV): said in place of a summary when
+# the model's reply was cut short or could not be read. No error text, no JSON message.
+SUMMARY_UNFINISHED_LINE = "I couldn't finish summarizing this file. Please try again."
 # Issue 2534, CXO's words (2026-12-05): said only when the file had more pieces than
 # were read. The numbers are the real ones.
 PARTIAL_READ_LINE = "I read the first {read} of {total} parts of this file."
@@ -394,6 +401,7 @@ class DocumentAnalyzer(BaseAnalyzer):
             metadata["summary"] = summary
             metadata["key_points"] = key_points
             self._note_coverage(metadata, reading)
+            self._note_unfinished(metadata, summary)
             # NOTE: key_points kept in metadata for backward compatibility.
             # Low-priority domain model alignment — not blocking any feature.
             return AnalysisResult(
@@ -432,6 +440,16 @@ class DocumentAnalyzer(BaseAnalyzer):
         )
 
     @staticmethod
+    def _note_unfinished(metadata: Dict[str, Any], summary: str) -> None:
+        """Issue 2542: a summary that could not be finished is one plain sentence, marked
+        ``refusal`` like a file that was not read, so no caller dresses it as a summary
+        ("Here's my summary of ...") or adds findings to it."""
+        if summary == SUMMARY_UNFINISHED_LINE:
+            metadata["refusal"] = True
+            metadata["error"] = summary
+            metadata["detected_kind"] = "summary_unfinished"
+
+    @staticmethod
     def _note_coverage(metadata: Dict[str, Any], reading: Optional[Reading]) -> None:
         """Issue 2534 (2444's place): when the model did not read all of the text (a
         file past the cap, or a piece whose call failed), the sentence that says so
@@ -459,6 +477,7 @@ class DocumentAnalyzer(BaseAnalyzer):
         metadata["summary"] = summary
         metadata["key_points"] = key_points
         self._note_coverage(metadata, reading)
+        self._note_unfinished(metadata, summary)
         return AnalysisResult(
             file_id=source_id,
             analysis_type=AnalysisType.TEXT,
@@ -491,6 +510,7 @@ class DocumentAnalyzer(BaseAnalyzer):
         metadata["summary"] = summary
         metadata["key_points"] = key_points
         self._note_coverage(metadata, reading)
+        self._note_unfinished(metadata, summary)
         return AnalysisResult(
             file_id=file_path,
             analysis_type=AnalysisType.DOCUMENT,
@@ -542,6 +562,8 @@ class DocumentAnalyzer(BaseAnalyzer):
                     document_summary.key_findings,
                     Reading(pieces_in_file=1, pieces_read=1),
                 )
+            except SummaryUnreadable:
+                return SUMMARY_UNFINISHED_LINE, [], None  # issue 2542; logged by the parser
             except Exception as e:
                 logger.error(f"LLM analysis failed: {e}")
                 return (
@@ -594,7 +616,7 @@ class DocumentAnalyzer(BaseAnalyzer):
         )
         json_response = await self.llm_client.complete(
             task_type="document_reduce",
-            prompt=get_json_summary_prompt().format(content=content),
+            prompt=get_document_reduce_prompt().format(content=content),
             response_format={"type": "json_object"},
             user_id=user_id,
         )

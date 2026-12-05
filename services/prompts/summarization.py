@@ -178,6 +178,24 @@ DOCUMENT_MAP_PROMPT = (
 )
 
 
+# Issue 2542 (Arch 2026-12-05, mail 01M9419P11): the reduce call asks for a BOUNDED
+# summary, so its reply has room inside the token cap and is not cut short. The bound is
+# one sentence added to the app's JSON summary prompt, before the content. The numbers
+# are Lead's (PROPOSED to Arch and CXO), checked by a measured run before landing.
+DOCUMENT_REDUCE_BOUND = (
+    "Keep the summary short: at most 5 key_findings, and at most 6 sections with at most "
+    "4 points each. Each finding and point is one sentence."
+)
+
+
+def get_document_reduce_prompt() -> str:
+    """Issue 2542: the JSON summary prompt with the bound, for the reduce call over a
+    long file's digests."""
+    marker = "Document content:\n{content}"
+    assert JSON_SUMMARY_PROMPT.count(marker) == 1
+    return JSON_SUMMARY_PROMPT.replace(marker, DOCUMENT_REDUCE_BOUND + "\n\n" + marker)
+
+
 def get_document_map_prompt() -> str:
     """Issue 2534: the per-piece digest prompt."""
     return DOCUMENT_MAP_PROMPT
