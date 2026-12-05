@@ -231,36 +231,24 @@ class TestTheParserKeepsTheTypedCase:
         )
 
 
-class TestARepositoryWithNoProjectIsAStatement:
-    """Arch's ruling and CXO's line (2026-12-05): the handler's second unarmed question
-    ("Which project should I link … to?") is a statement, with nothing armed."""
+class TestARepositoryWithNoProjectFallsBackToTheStatement:
+    """Issue 2539 (Arch reversing his 2526 statement for this branch, 2026-12-05): with an
+    offer service and a session the which-project question is ARMED (pinned in
+    ``test_link_repo_which_project_2539.py``). The statement below is what is said only
+    when nothing can be armed, so the branch is never a question with no listener."""
 
     LINE = f"To link {_REPO}, I also need the project. " f'Say: "link {_REPO} to [project name]".'
 
     @pytest.mark.asyncio
-    async def test_the_handler_says_cxos_line_and_arms_nothing(self, store):
-        service = _service("execution", "link_repo")
-        sid = "s-2526-no-project"
-        result = await CanonicalHandlers()._handle_link_repo(
-            _intent(f"link {_REPO}"), sid, _USER, intent_service=service
-        )
-        assert result["message"] == self.LINE
-        assert "?" not in result["message"]
-        assert result["requires_clarification"] is False
-        assert _pending(service, sid) is None
+    async def test_with_nowhere_to_arm_it_the_handler_says_the_statement(self, store):
+        for service, sid in ((None, "s-2526-np-none"), (_service("execution", "link_repo"), "")):
+            result = await CanonicalHandlers()._handle_link_repo(
+                _intent(f"link {_REPO}"), sid, _USER, intent_service=service
+            )
+            assert result["message"] == self.LINE
+            assert "?" not in result["message"]
+            assert result["requires_clarification"] is False
         assert store["links"] == [] and store["repos"] == [] and store["looked_up"] == []
-
-    @pytest.mark.asyncio
-    async def test_a_bare_project_name_on_the_next_turn_links_nothing(self, store):
-        """CXO's bar: nothing was armed, so a following bare name is a new turn."""
-        service = _service("execution", "link_repo")
-        sid = "s-2526-no-project-then-name"
-        await CanonicalHandlers()._handle_link_repo(
-            _intent(f"link {_REPO}"), sid, _USER, intent_service=service
-        )
-        assert _pending(service, sid) is None
-        await service.process_intent(message=_PROJECT, session_id=sid, user_id=_USER)
-        assert store["links"] == [] and store["repos"] == []
 
     def test_the_repo_is_quoted_as_typed(self):
         from services.intent_service.canonical_handlers import LINK_REPO_NEEDS_PROJECT_LINE
@@ -276,8 +264,9 @@ class TestARepositoryWithNoProjectIsAStatement:
     def test_the_handler_holds_no_question_it_does_not_arm(self):
         handler = inspect.getsource(CanonicalHandlers._handle_link_repo)
         code = "\n".join(l for l in handler.splitlines() if not l.strip().startswith("#"))
-        assert "Which project should I link" not in code
+        assert "Which project should I link" not in code  # the words live with the carrier
         assert "Please tell me the project name" not in code
+        assert "arm_which_project(" in code
 
 
 def test_the_unarmed_line_is_gone_and_the_rail_passes_the_offer_service():

@@ -168,6 +168,21 @@ Return only the JSON response:
 """
 
 
+# Issue 2534: the map call's prompt, one per piece of a long file. The model reads this;
+# no person does. "At most 5" and the 300-token cap on the task row are Arch's levers.
+DOCUMENT_MAP_PROMPT = (
+    "You are reading one part of a longer document. Return JSON with one key, "
+    '"points": a list of at most 5 short strings, the main points of this part with the '
+    "names, numbers, dates and decisions it states. Use only what this part says.\n\n"
+    "PART {n} OF {total}:\n\n{content}"
+)
+
+
+def get_document_map_prompt() -> str:
+    """Issue 2534: the per-piece digest prompt."""
+    return DOCUMENT_MAP_PROMPT
+
+
 def get_json_summary_prompt() -> str:
     """Get the JSON mode summary prompt."""
     return JSON_SUMMARY_PROMPT

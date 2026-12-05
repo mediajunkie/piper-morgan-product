@@ -844,6 +844,22 @@ HAND_ROWS = [
             "alone stores 'to web test one'."
         ),
     },
+    # Issue 2539 (2026-12-05): a repository named with no project. Routing row only.
+    {
+        "phrase": "link pipermorgan/piper-test",
+        "category": "PORTFOLIO",
+        "expected": "action:link_repo",
+        "source": "issue-2539 beta 0d82a686c6 2026-12-05 (Web's served run, Anthropic: not-recognized, action link_github_repo)",
+        "notes": (
+            "A repository named with no project. On Anthropic the router made two calls "
+            "and did not settle, 3 of 3 locally (dev/2026/12/05/2526-link-unlink-local/), "
+            "and the legacy classifier emitted link_github_repo, a name registered "
+            "nowhere. Arch 2026-12-05 (mail 01M93VNW4B): the name is aliased to "
+            "link_repo's entry, and the router's own miss is MEASURED by this row, not "
+            "patched; a render lever for it is its own candidate under rule 7. The "
+            "handler asks the armed which-project question and writes nothing."
+        ),
+    },
     # Issue 2512 (2026-12-04): a deliberate leading mark. Routing row only.
     {
         "phrase": "add a todo: zz handle the vendor call",

@@ -6430,12 +6430,37 @@ What would you like to set up first?"""
             )
 
         if not project_name:
-            # Issue 2526 (Arch's ruling, CXO's words, 2026-12-05): this was the handler's
-            # second question with nothing listening ("Which project should I link … to?
-            # Please tell me the project name."). With link_repo live a plain
-            # "link owner/repo" reaches it. It is a statement now: what is missing, then
-            # the one sentence that works. Nothing is armed; no which-project carrier
-            # exists, and a new one would be its own ruling.
+            # Issue 2539 (Arch reversing his 2526 statement for this branch; CXO's
+            # words, 2026-12-05). With only a statement here nothing listened for the
+            # person's next turn, and a bare project name went to the floor, which on
+            # OpenAI made up "GitHub isn't connected" 2 of 3. Now the which-project
+            # question is ARMED with the repository bound as typed; the answer arms the
+            # bound yes/no. When nothing can be armed (no session, no offer service) the
+            # 2526 statement stands, so this branch is never a question with no listener.
+            from services.intent_service import link_repo_ask as _lrp
+
+            asked = _lrp.arm_which_project(
+                getattr(intent_service, "workflow_offer_service", None),
+                session_id,
+                str(user_id),
+                repo_name,
+                original_message,
+            )
+            if asked is not None:
+                return {
+                    "message": asked,
+                    "intent": {
+                        "category": IntentCategoryEnum.PORTFOLIO.value,
+                        "action": "link_repo",
+                        "confidence": 1.0,
+                        "context": {
+                            "repo_name": repo_name,
+                            "needs": "project_name",
+                            _lrp.PROJECT_PENDING_FLAG: True,
+                        },
+                    },
+                    "requires_clarification": True,
+                }
             return {
                 "message": LINK_REPO_NEEDS_PROJECT_LINE.format(repo=repo_name),
                 "intent": {
