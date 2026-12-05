@@ -7089,14 +7089,14 @@ def resolve_link_repo_request(message: str) -> Tuple[Optional[str], Optional[str
     #2308: lifted unchanged out of ``CanonicalHandlers._handle_link_repo`` (#862's
     LINK branch) so the held write ask (``write_confirm_words.link_repo_write_ask``,
     ``link_repo_ask``) reads the SAME parse the handler writes from: the owner/name
-    from the message as typed, the project name from the lowercased message by the
-    two link patterns, trailing filler words dropped. Moved, not copied; same file,
+    from the message as typed, the project name by the two link patterns (case
+    ignored in the match, the name returned as typed since issue 2526), trailing
+    filler words dropped. Moved, not copied; same file,
     so TestBinderFileRatchet's per-file count is unchanged.
     """
     import re
 
     original_message = message or ""
-    message_lower = original_message.lower().strip()
 
     repo_name = None
     repo_match = re.search(r"([\w.-]+/[\w.-]+)", original_message)
@@ -7109,7 +7109,12 @@ def resolve_link_repo_request(message: str) -> Tuple[Optional[str], Optional[str
         r"\b(?:link|connect|add)\s+(?:(?:my|the|a)\s+)?(?:repo(?:sitory)?)\s+to\s+(?:(?:my|the)\s+)?(?:project\s+)?(.+)",
     ]
     for pattern in link_patterns:
-        match = re.search(pattern, message_lower, re.IGNORECASE)
+        # Issue 2526 (Arch, 2026-12-05; CXO's 2520 rule: a reply quotes the person's own
+        # word): the patterns carry IGNORECASE, so they run on the message as typed and
+        # the captured name keeps its case ("I couldn't find a project called 'Harbor'",
+        # not 'harbor'). The project lookup is case-insensitive, so what resolves is
+        # unchanged. The same two patterns; nothing new is matched.
+        match = re.search(pattern, original_message.strip(), re.IGNORECASE)
         if match:
             project_name = CanonicalHandlers._clean_trailing_words(match.group(1).strip())
             break

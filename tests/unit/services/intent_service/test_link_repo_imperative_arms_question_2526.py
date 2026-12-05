@@ -24,7 +24,10 @@ import inspect
 import pytest
 
 from services.domain.models import Intent
-from services.intent_service.canonical_handlers import CanonicalHandlers
+from services.intent_service.canonical_handlers import (
+    CanonicalHandlers,
+    resolve_link_repo_request,
+)
 from services.intent_service.link_repo_ask import (
     LINK_REPO_REPOSITORY_KIND,
     REPOSITORY_PENDING_FLAG,
@@ -95,7 +98,8 @@ async def test_a_project_that_does_not_exist_gets_the_not_found_line(store):
     result = await CanonicalHandlers()._handle_link_repo(
         _intent("link a repo to Harbor"), sid, _USER, intent_service=service
     )
-    assert result["message"].startswith("I couldn't find a project called 'harbor'.")
+    # The person's own word, in the case they typed it (Arch, 12-05; CXO's 2520 rule).
+    assert result["message"].startswith("I couldn't find a project called 'Harbor'.")
     assert result["requires_clarification"] is False
     assert _pending(service, sid) is None
     assert store["links"] == []
@@ -164,6 +168,67 @@ async def test_both_named_still_links_at_once_with_no_question(store):
     assert result["message"] == _LINKED
     assert _linked(store) == [(_REPO, "proj-zz")]
     assert _pending(service, sid) is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("turn", ["show my todos", "what's on my calendar today"])
+async def test_an_unrelated_turn_after_the_question_links_nothing(store, turn):
+    """CXO's bar: an unrelated turn is never taken as the answer."""
+    service = _service("execution", "link_repo")
+    sid = "s-2526-unrelated"
+    await service.process_intent(message=_IMPERATIVE, session_id=sid, user_id=_USER)
+    await service.process_intent(message=turn, session_id=sid, user_id=_USER)
+    assert store["links"] == [] and store["repos"] == []
+
+
+class TestTheParserKeepsTheTypedCase:
+    """Arch's two conditions for running the link patterns on the message as typed."""
+
+    def test_the_project_name_comes_back_as_typed(self):
+        assert resolve_link_repo_request("link a repo to Harbor") == (None, "Harbor")
+        assert resolve_link_repo_request("LINK A REPO TO Harbor Pilot please") == (
+            None,
+            "Harbor Pilot",
+        )
+        assert resolve_link_repo_request(f"Link {_REPO} to My Launch") == (_REPO, "Launch")
+
+    @pytest.mark.parametrize(
+        "message",
+        [
+            f"link {_REPO} to the project",
+            f"Link repo {_REPO} to Mobile Redesign",
+            f"connect my repository {_REPO} to my project Atlas",
+            f"add {_REPO} to Launch",
+            _REPO,
+            "link it up",
+        ],
+    )
+    def test_the_repo_capture_and_what_matches_are_unchanged(self, message):
+        """Same patterns: the parse of the lower-cased message and of the typed one
+        differ only in the case of the project name."""
+        typed_repo, typed_project = resolve_link_repo_request(message)
+        lower_repo, lower_project = resolve_link_repo_request(message.lower())
+        assert (typed_repo or "").lower() == (lower_repo or "").lower()
+        assert (typed_project or "").lower() == (lower_project or "")
+        if _REPO in message:
+            assert typed_repo == _REPO
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("typed", [_PROJECT, _PROJECT.upper(), _PROJECT.title()])
+    async def test_the_lookup_still_ignores_case(self, store, typed):
+        service = _service("execution", "link_repo")
+        result = await CanonicalHandlers()._handle_link_repo(
+            _intent(f"link {_REPO} to {typed}"), "s-2526-case", _USER, intent_service=service
+        )
+        assert result["message"] == _LINKED
+        assert _linked(store) == [(_REPO, "proj-zz")]
+
+    def test_the_real_lookup_compares_lower_case(self):
+        from services.database.repositories import ProjectRepository
+
+        assert "func.lower(ProjectDB.name) == name.lower()" in inspect.getsource(
+            ProjectRepository.find_by_name
+        )
 
 
 def test_the_unarmed_line_is_gone_and_the_rail_passes_the_offer_service():
