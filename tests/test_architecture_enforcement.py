@@ -4953,15 +4953,9 @@ class TestUnarmedAskSiteRatchet:
                 1,
                 "I noticed your calendar isn't connected yet — would you like",
             ),
-            (
-                "services/intent_service/canonical_handlers.py",
-                "CanonicalHandlers._handle_link_repo",
-                # 2026-12-05 (issue 2526): 2 -> 1. The missing-repository question is
-                # armed now (link_repo_ask.arm_which_repository). The one left is the
-                # missing-project question below.
-                1,
-                "Which project should I link {} to? Please tell me the projec",
-            ),
+            # 2026-12-05 (issue 2526): CanonicalHandlers._handle_link_repo 1 -> 0, row
+            # removed. Its missing-repository question is armed and its missing-project
+            # question is a statement (CXO's line), so the handler asks nothing unarmed.
             (
                 "services/intent_service/todo_handlers.py",
                 "TodoIntentHandlers.handle_complete_todo",
