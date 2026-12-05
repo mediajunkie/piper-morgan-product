@@ -371,3 +371,6 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 **Update 2026-12-04**: web-2467-served also types the hint (link pipermorgan/piper-test to <project>), quotes the reply whole, answers no to the ask (Lead 01M9229YXR). Beta carries it after tomorrow's promotion window.
 
 **Closed 2026-12-05**: served on 73262b1c54, mail 01M93C75E1MR96NQAY4MNWFQGB (the typed hint links at once with no confirm; chat has no unlink; Launch on seat-tester-1 keeps the piper-test link). OWED-CLOSED[key: web-2467-served]
+
+### OWED[key: web-2526-served-pair; to: lead; by: trigger: Lead's mail that beta serves the LINK_REPO and UNLINK_REPO flip]
+**Filed**: 2026-12-05. Served pair on seat-tester-1 (Launch, no GitHub connection): link pipermorgan/piper-test to Launch, then unlink with a yes (DESTRUCTIVE confirm naming repo and project; a no changes nothing). Quote replies whole with action; log PLANNED turns first. Source: Arch 01M93CNMVQ, Lead 01M93CEXKB, CXO served bar 01M93CTJ8A (both providers; the OpenAI half needs an OpenAI-keyed seat account).

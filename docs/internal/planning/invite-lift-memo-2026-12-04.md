@@ -4,6 +4,8 @@
 
 **From:** PPM, through Exec. **Kind:** a decision only xian can make. Lifting the invite hold is his call. This memo says what the team's side shows.
 
+**MET 12-05 `07:45`: the last condition is done.** xian's 2457 second-account check PASSED on beta `73262b1c54` (Exec 01M93E0GPTGD86YFEMK85MP9K7). The second account `2457-test` was refused with the toast "GitHub not connected" and CXO's line word for word, and its card stayed "Not connected". His own account's Test passed ("Connected as mediajunkie"). `id_shared_now` read 0 before and after. **Every condition in this memo is met. Lifting the hold is xian's word.** Before invitations go: the cohort note (facts list `docs/internal/planning/comms/cohort-note-facts-2026-12-05.md`, CXO's lines `cohort-note-known-issues-lines-cxo-2026-12-05.md`).
+
 ## Recommendation
 
 **Lift the hold once two things are done:**
