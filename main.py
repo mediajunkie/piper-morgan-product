@@ -197,6 +197,20 @@ def refuse_unsafe_owner_first_signup(bind_host: str) -> None:
     owner_first_signup.arm(bind_host)
 
 
+def refuse_plain_http_network_bind(bind_host: str) -> None:
+    """Issue 2533 (Arch, HOST, 2026-12-05): a self-hosted copy refuses to listen on a
+    network address unless the owner has said an HTTPS front stands before it
+    (``PIPER_HTTPS_FRONT=1``) and ``PIPER_BASE_URL`` is an https address. At every
+    start, not only before setup. Prints the named line and exits. On a hosted
+    deployment, and on a loopback bind, this does nothing at all."""
+    from services.auth import https_front
+
+    line = https_front.startup_refusal(bind_host)
+    if line is not None:
+        print(line, file=sys.stderr)
+        sys.exit(1)
+
+
 async def print_owner_first_signup_line() -> None:
     """Issue 2474: say once, at start, whether the next account becomes the owner.
     Printed whatever the log level, since the owner has to see it. A failed read
@@ -222,6 +236,8 @@ async def main():
     try:
         # Issue 2474: before any service starts, and before anything is served.
         refuse_unsafe_owner_first_signup(PIPER_HOST)
+        # Issue 2533: the same moment, for a network bind with no HTTPS front declared.
+        refuse_plain_http_network_bind(PIPER_HOST)
 
         # Human-readable startup messages (Issue #254 CORE-UX-QUIET)
         if args.verbose:
