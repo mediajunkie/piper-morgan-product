@@ -2308,3 +2308,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2524	OPEN	Production		A date word in a todo ask is lifted by the router and then dropped ('add a todo: tomorrow call mom' stores 'call mom' with no due date)	owner:lead		
 2525	OPEN	Production		On OpenAI a multi-todo create arrives as 'targets', which create doesn't read: nothing is stored and the person is told the ask wasn't caught (2510 screen)	owner:lead		
 2526	OPEN	Production		'unlink <repo> from <project>' names an op that doesn't exist (unlink_repository) and gets 'I didn't recognize that'; chat's unlink_repo isn't reached	owner:lead		
+2528	OPEN	Production		Developer docs still list model keys as server environment variables (CONTRIBUTING, TECHNICAL-DEVELOPERS)	owner:docs		
+2529	OPEN	Production		Delete KeychainService.check_migration_status (dead after 2519; reads env model keys)	owner:lead		
