@@ -72,17 +72,19 @@ _MAIL_ID = re.compile(r"^01[0-9A-HJKMNP-TV-Z]{24}$")
 # more than a per-run cap."; Arch's ruling the same day, mail 01M9105BQZ; a shrink
 # under ADR-084 D2). The OpenAI seat key's own limit is $25 a month, enforced by OpenAI
 # but not instantly (CIO, 2026-12-04), so the month line here sits under it.
-#
-# Anthropic joined at parity on 2026-12-05 (Arch's ruling, mail 01M93PC0Q5; HOST's five
-# conditions, mail 01M93PYPJW): that day's Anthropic spend passed $3.85 with nothing
-# counting it, and two seats believed a ceiling existed. Same lines, same ledger, same
-# lock and mode, and an unknown never passes. What these lines are NOT (HOST's
-# condition 3): a billing cap. They count only what runs through this binder; a call
-# made any other way is not seen. xian's per-run word ($10) and a $4 day line can
-# disagree: a run whose cap is more than the day's remainder is refused, and raising a
-# line is his word through Exec and a change to this guard file that HOST reads.
-PROVIDER_DAY_CEILING_USD: Dict[str, float] = {"openai": 4.00, "anthropic": 4.00}
-PROVIDER_MONTH_CEILING_USD: Dict[str, float] = {"openai": 20.00, "anthropic": 20.00}
+PROVIDER_DAY_CEILING_USD: Dict[str, float] = {"openai": 4.00}
+PROVIDER_MONTH_CEILING_USD: Dict[str, float] = {"openai": 20.00}
+# Providers whose spend is COUNTED on the shared ledger and printed, with NO day or month
+# line: a meter, not a guard (HOST's words, 2026-12-05). Anthropic, since that day
+# (Arch's ruling, mail 01M93QMHQA): its spend passed $3.85 with nothing counting it, two
+# seats believed a ceiling existed, and Lead was adding it up by hand. Counting changes
+# nothing xian ruled: no run is refused here and his $10-a-run word stands. Whether
+# Anthropic also gets a refusing line, and at what number, is his to choose; a line under
+# $10 would shrink the per-run word, because the check compares the run's CAP to what is
+# left. What the meter is NOT: a billing cap. It sees only runs that go through this
+# binder. And for a counted-only provider an unknown DOES pass: a ledger that is missing
+# or unreadable is said out loud and the run goes on.
+PROVIDER_COUNTED_ONLY: Tuple[str, ...] = ("anthropic",)
 # One file for all seats: provider, Pacific date, the time, the dollars and the run's
 # name. Never a key, a token or a prompt. HOST (2026-12-04): under ~/.piper-shared/,
 # mode 0600, written by this module only, and a name the fleet's deny patterns on that
@@ -333,6 +335,37 @@ def _checked_provider_ceilings(providers: Sequence[str], cap_usd: float) -> List
     return notes
 
 
+def _ledger_totals_or_none(provider: str) -> Optional[Tuple[float, float]]:
+    """(today, this month) for ``provider``, or None when the ledger cannot give them.
+    For the counted-only providers, where an unknown is reported and never refuses."""
+    try:
+        return recorded_provider_spend(provider)
+    except SystemExit:
+        return None
+
+
+def _counted_only_notes(providers: Sequence[str], when: str) -> List[str]:
+    """One sentence per counted-only provider this run names: what the ledger holds
+    ``when`` ("before" or "after") this run. Never refuses."""
+    notes: List[str] = []
+    for provider in providers:
+        if provider not in PROVIDER_COUNTED_ONLY:
+            continue
+        totals = _ledger_totals_or_none(provider)
+        if totals is None:
+            notes.append(
+                f"{provider} {when} this run: UNKNOWN. The shared spend ledger could not "
+                f"be read, so this provider's spend is not being counted. Not refused: "
+                f"{provider} is counted only and has no day line. Tell Lead."
+            )
+        else:
+            notes.append(
+                f"{provider} {when} this run: ${totals[0]:.2f} today, ${totals[1]:.2f} "
+                "this month, all seats (counted only; no day line)."
+            )
+    return notes
+
+
 def _developer_keys(providers: Sequence[str]) -> Dict[str, str]:
     """Resolve a key for each named provider; exit before any call if one is missing."""
     if not providers:
@@ -424,7 +457,7 @@ def developer_keys_bound(
             flush=True,
         )
     # Printed whether or not the script announces its own PLANNED line (a batch submit).
-    for note in ceiling_notes:
+    for note in ceiling_notes + _counted_only_notes(tuple(providers), "before"):
         print(note, flush=True)
     with spend_cap(cap_usd) as cap:
         try:
@@ -439,6 +472,21 @@ def developer_keys_bound(
             # to each capped one, since the cap keeps no split; it can only over-count.
             spent = cap.counted_usd + cap.reserved_usd
             for provider in providers:
+                if provider in PROVIDER_COUNTED_ONLY:
+                    # A meter: written when the ledger is there, said out loud when it
+                    # is not, and never a refusal. The ledger is not created here.
+                    try:
+                        if not SPEND_LEDGER_PATH.exists():
+                            raise FileNotFoundError(str(SPEND_LEDGER_PATH))
+                        record_provider_spend(provider, spent, os.path.basename(sys.argv[0] or "?"))
+                    except OSError as e:
+                        print(
+                            f"NOT COUNTED: this run cost ${spent:.4f} on {provider} and "
+                            f"that could not be written to the shared ledger "
+                            f"({type(e).__name__}). Tell Lead.",
+                            flush=True,
+                        )
+                    continue
                 if provider not in PROVIDER_DAY_CEILING_USD:
                     continue
                 try:
@@ -449,6 +497,8 @@ def developer_keys_bound(
                         f"written to the shared ledger ({type(e).__name__}). Tell Lead and "
                         "Arch before any further run on that provider."
                     )
+            for note in _counted_only_notes(tuple(providers), "after"):
+                print(note, flush=True)
             if cap.refused:
                 # Whatever caught the refusal in between, the run did not finish.
                 _refuse(
