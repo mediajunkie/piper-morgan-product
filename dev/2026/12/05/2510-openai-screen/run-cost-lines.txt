@@ -2,3 +2,5 @@ jobs to run: 3870 (already recorded: 0)
 PLANNED: 3870 model calls on openai. Cap $2.95. Nothing has been sent yet.
 wrote 3870 records to dev/2026/12/05/2510-openai-screen/results.jsonl; stopped early: False
 COST: $1.7771 from the provider's token counts (3875 calls, 11273105 input and 143534 output tokens), against the $2.95 cap.
+PLANNED: 635 model calls on anthropic. Cap $3.00. Nothing has been sent yet.
+COST: $2.2793 from the provider's token counts (636 calls, 2098400 input and 36184 output tokens), against the $3.00 cap.
