@@ -1,6 +1,6 @@
 # llms.txt for pipermorgan.ai: DRAFT for xian's yes
 
-**Status:** draft. Exec wrote it on 12-05, and Docs reads it next. Nothing ships before xian says yes to Janus's plan (Janus 12-04, `mailboxes/exec/inbox/answer-janus-to-exec-for-llms-page-plan-2026-12-04.md`).
+**Status:** draft, read by Docs, CXO, HOST and PZ on 12-05 and sent to Janus (in the plan, Janus 12-05). Open for xian: whether pages state licenses (Janus's call 4: product and plugin repos are Apache-2.0, the website has no LICENSE), and names versus roles (call 6). Nothing ships before xian says yes to Janus's plan (Janus 12-04, `mailboxes/exec/inbox/answer-janus-to-exec-for-llms-page-plan-2026-12-04.md`).
 **Where it goes:** `public/llms.txt` in the website repo (piper-morgan-website). Vercel deploys it on push to main, and Web places it (Web 01M91DS5A9). `https://pipermorgan.ai/llms.txt` returned 404 at 10:05 PT on 12-05.
 **Reviews:** Docs (accuracy and links), CXO (words a reader takes as promises), HOST (anything private). Janus checks it against the other projects for consistency.
 **Kept out on purpose:** people's names other than xian's, account addresses, machine names, seat and credential details, internal mail IDs, and anything about the invite roster.
@@ -19,7 +19,7 @@ Everything between the two rules below is the file as it would ship.
 - It's for people who own something that ships: product managers, founders and leads.
 - It's in beta. The hosted beta at beta.pipermorgan.ai is by invitation. A self-hosted copy is possible, using the guide below.
 - Each person brings their own model key (Anthropic or OpenAI). Piper spends no model key of its own: each account's messages use that person's own key.
-- It also answers inside Claude through a plugin bundle with a read-only hosted MCP connector (alpha, invitation only). A ChatGPT version is pending.
+- Piper can answer inside Claude through a read-only hosted connector. It is in alpha, open to a small list of people today.
 
 ## How it's built
 
@@ -31,7 +31,7 @@ Everything between the two rules below is the file as it would ship.
 ## Public repos and docs
 
 - [piper-morgan-product](https://github.com/mediajunkie/piper-morgan-product): the application, architecture decisions (ADRs), and product decisions (PDRs).
-- [piper-morgan-plugin](https://github.com/mediajunkie/piper-morgan-plugin): the plugin bundle for Claude (skills and the hosted MCP connector). A ChatGPT version is pending.
+- [piper-morgan-plugin](https://github.com/mediajunkie/piper-morgan-plugin): the plugin bundle for Claude (alpha; not yet listed in a directory).
 - [piper-morgan-website](https://github.com/mediajunkie/piper-morgan-website): this site.
 - [Self-host guide](https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/installation/self-host-guide.md): run your own copy (tested end to end on Linux).
 
@@ -56,7 +56,7 @@ Everything between the two rules below is the file as it would ship.
 
 ## Merge of the three reads (Exec, 12-05)
 
-Applied: HOST's three changes (no 'holds no model key' until xian's secret-names read; logs not named; the review sentence), CXO's changes 1 to 4 and 6 (CXO's memory line kept, since Docs found the served learning page with 'Clear my learning data'), and Docs' three (Claude only, ChatGPT pending; self-host tested on Linux). I also dropped 'keeps a dated session log in the repo' under HOST's point 2. **Still open before it ships:** CXO's point 5. PZ confirms the hosted connector works end to end for a signed-in user (Docs saw only the sign-in wall), or the connector line is cut.
+Applied: HOST's three changes (no 'holds no model key' until xian's secret-names read; logs not named; the review sentence), CXO's changes 1 to 4 and 6 (CXO's memory line kept, since Docs found the served learning page with 'Clear my learning data'), and Docs' three (Claude only, ChatGPT pending; self-host tested on Linux). I also dropped 'keeps a dated session log in the repo' under HOST's point 2. **CXO's point 5, closed by PZ (01M93QD8MN):** the connector works end to end for allowlisted accounts only (served 12-04 17:38), it's read-only by a build check, and the plugin isn't listed anywhere, so the line now says so. CXO's final wording (01M93QVSCH) applied after the send to Janus: ChatGPT not mentioned; plugin line says what it is today. Ready for Janus.
 
 ## Notes for reviewers (not part of the file)
 
