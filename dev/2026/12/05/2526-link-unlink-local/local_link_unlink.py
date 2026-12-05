@@ -37,6 +37,7 @@ SCENARIOS = {
     "link: corpus row 31 (no project named)": ["link mediajunkie/test-piper-morgan to the project"],
     "link: a project that does not exist": [f"link {REPO} to Harbor"],
     "link: no repository named": ["link a repo to Launch"],
+    "link: no repository named, then the name alone": ["link a repo to Launch", REPO, "yes"],
     "unlink: Web's served sentence, answered no then yes": [
         LINK,
         f"unlink {REPO} from Launch",
