@@ -1,6 +1,6 @@
 # Cohort note: known-issues lines (CXO words, 2026-12-05 06:48)
 
-Updated 12-05 after the 2467 pass, PPM's correction on 2225 and 2230, and Web's unlink find. Written from PPM's facts list (`cohort-note-facts-2026-12-05.md`, mail 01M93A2ZZS). Words only: PPM strikes at send by the 10-19 criterion (closed AND served). Nothing here is sent. xian reviews before any tester sees it. Each line says only what the facts list or a served read supports; where it does not, the line says less.
+**FINAL for the cohort note, 07:57 12-05 (CXO).** Updated 12-05 after the 2467 pass, PPM's correction on 2225 and 2230, and Web's unlink find. Written from PPM's facts list (`cohort-note-facts-2026-12-05.md`, mail 01M93A2ZZS). Words only: PPM strikes at send by the 10-19 criterion (closed AND served). Nothing here is sent. xian reviews before any tester sees it. Each line says only what the facts list or a served read supports; where it does not, the line says less.
 
 ## Lines that stay as written on 10-19
 
