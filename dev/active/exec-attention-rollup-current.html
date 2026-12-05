@@ -64,20 +64,35 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 5 December</h1>
-<p class="meta">Exec · v1318, rebuilt 07:52 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1319, rebuilt 08:13 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">3</div><div class="lbl">waiting on you</div></div>
+ <div><div class="n">5</div><div class="lbl">waiting on you</div></div>
  <div><div class="n">~20</div><div class="lbl">minutes in all</div></div>
- <div class="next"><div class="lbl">Next</div><b>Read the Ship 072 week review</b>, or write the blog post first; the testers&rsquo; note comes when HOST has it.</div>
+ <div class="next"><div class="lbl">Next</div><b>Your PPM talk on what Piper is for</b>, then the testers&rsquo; note below; the blog post after.</div>
 </div>
 
 <div class="q">
 
 <section class="task">
-<h3><span class="num">1</span> Send the note to testers <span class="chip">when HOST sends it &middot; 5 min</span></h3>
-<p class="why">You lifted the hold this morning. HOST is putting the note together: text, recipients and CXO&rsquo;s known-issues lines. You send it from your own mailbox. This card gets the paste-ready text when it arrives.</p>
+<h3><span class="num">1</span> Send the note to testers <span class="chip go">after your PPM talk &middot; 10 min</span></h3>
+<p class="why">HOST assembled it and CXO read it: nothing blocks pasting it. It goes to the 14 first-wave invitees (the one on hold is not included); their addresses are in your own mail and contacts. One section, &ldquo;What Piper is for&rdquo;, waits on your value-proposition talk with PPM; until then it keeps the 10-30 letter&rsquo;s words.</p>
+<ol class="steps">
+<li>Open the paste text (it&rsquo;s under &ldquo;Paste block&rdquo;):<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/comms/cohort-note-send-ready-2026-12-05.md</span></li>
+<li>One wording choice: &ldquo;Deleting a to-do is permanent for now&rdquo;. Keep &ldquo;for now&rdquo; (an undo is placed in Production, not yet scheduled) or drop it. The Disconnect bullet already uses CXO&rsquo;s safer wording.</li>
+<li>Replace the &ldquo;What Piper is for&rdquo; section with the line from your PPM talk, or keep the letter&rsquo;s words.</li>
+<li>Send from your own mailbox, one per person or bcc, with their name in the greeting.</li>
+</ol>
+<p class="done-when"><b>Done when</b> you tell me it&rsquo;s sent and to how many. HOST records it.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">&rarr;</span> Erase the test account <code>2457-test</code>, step 1: a count <span class="chip">2 min &middot; writes nothing</span></h3>
+<p class="why">You said delete it. HOST&rsquo;s erase runs on beta, so it&rsquo;s your terminal. Step 1 only counts what the account holds. In Terminal:</p>
+<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/erase_user.py 2457-test"</pre>
+<p class="done-when"><b>Done when</b> you send me three things from the output: the full account id, the verdict line, and any line about a GitHub, Calendar or model-key credential. HOST then sends the exact erase line (step 2).</p>
+<p class="stop"><b>Stop</b> and tell me if it shows a stored GitHub or Calendar credential for this account, or if the verdict is anything other than &ldquo;would erase cleanly&rdquo;.</p>
 </section>
 
 <section class="task">
