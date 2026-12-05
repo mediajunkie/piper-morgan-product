@@ -62,6 +62,22 @@ def split_pieces(text: str, limit: int = PIECE_CHARS) -> list:
     return pieces
 
 
+# Arch's levers for the re-price (2026-12-05, after 2536's tiers landed): the map call on
+# the LIGHT tier with a 300-token cap and at most five points; the reduce call on the
+# default tier (what "summarize" is now); at most 8 pieces. ``--levers`` prices that.
+# The light-tier map task is added to the model table IN THIS PROCESS ONLY: it is a
+# pricing stand-in, not an app task name.
+LEVER_MAP_TASK = "document_map_pricing_prototype"
+LEVER_MAP_CONFIG = {"model_tier": "light", "temperature": 0.2, "max_tokens": 300}
+LEVER_MAP_PROMPT = (
+    "You are reading one part of a longer document. Return JSON with one key, "
+    '"points": a list of at most 5 short strings, the main points of this part with the '
+    "names, numbers, dates and decisions it states. Use only what this part says.\n\n"
+    "PART {n} OF {total}:\n\n{content}"
+)
+LEVERS = False
+
+
 async def run(text: str, provider: str, mode: str) -> dict:
     from services.llm.clients import LLMClient
     from services.prompts.summarization import get_json_summary_prompt
@@ -71,10 +87,15 @@ async def run(text: str, provider: str, mode: str) -> dict:
     client._config_service.get_default_provider = lambda user_id=None: provider
     served_all = []
 
-    async def call(prompt: str) -> str:
+    if LEVERS:
+        from services.llm import config as llm_config
+
+        llm_config.MODEL_CONFIGS[LEVER_MAP_TASK] = dict(LEVER_MAP_CONFIG)
+
+    async def call(prompt: str, task: str = TaskType.SUMMARIZE.value) -> str:
         served: dict = {}
         out = await client.complete(
-            task_type=TaskType.SUMMARIZE.value,
+            task_type=task,
             prompt=prompt,
             response_format={"type": "json_object"},
             served=served,
@@ -95,6 +116,11 @@ async def run(text: str, provider: str, mode: str) -> dict:
 
         async def one(n, piece):
             async with sem:
+                if LEVERS:
+                    return await call(
+                        LEVER_MAP_PROMPT.format(n=n, total=len(used_pieces), content=piece),
+                        LEVER_MAP_TASK,
+                    )
                 return await call(MAP_PROMPT.format(n=n, total=len(used_pieces), content=piece))
 
         digests = await asyncio.gather(*(one(n, p) for n, p in enumerate(used_pieces, 1)))
@@ -102,14 +128,21 @@ async def run(text: str, provider: str, mode: str) -> dict:
         read_chars, used = sum(len(p) for p in used_pieces), len(used_pieces)
     return {
         "mode": mode,
+        "levers": LEVERS,
         "provider": provider,
+        "calls_by_model": sorted(
+            f"{m} x{sum(1 for _p, mm in served_all if mm == m)}"
+            for m in {m for _p, m in served_all}
+        ),
         "models": sorted({f"{p}/{m}" for p, m in served_all}),
         "text_chars": len(text),
         "pieces_in_file": len(pieces),
         "pieces_read": used,
         "chars_read": read_chars,
         "calls": len(served_all),
-        "expected_calls": 1 if (mode == "single" or len(pieces) == 1) else min(len(pieces), MAX_PIECES) + 1,
+        "expected_calls": 1
+        if (mode == "single" or len(pieces) == 1)
+        else min(len(pieces), MAX_PIECES) + 1,
         "digest_chars": sum(len(d) for d in digests),
         "wall_seconds": round(time.monotonic() - t0, 1),
         "summary_chars": len(summary),
@@ -128,11 +161,16 @@ def main():
     ap.add_argument("--mode", required=True, choices=["single", "pieces"])
     ap.add_argument("--max-usd", type=float, required=True)
     ap.add_argument("--pages", type=int)
+    ap.add_argument("--levers", action="store_true", help="price Arch's levers (see LEVER_*)")
     a = ap.parse_args()
+    global LEVERS
+    LEVERS = a.levers
     path = Path(a.file)
     text = extract_document_text(path.read_bytes(), filename=path.name, max_pages=a.pages)
     planned = 1 if a.mode == "single" else min(math.ceil(len(text) / PIECE_CHARS), MAX_PIECES) + 1
-    with developer_keys_bound(providers=[a.provider], max_usd=a.max_usd, planned_calls=planned, require=True):
+    with developer_keys_bound(
+        providers=[a.provider], max_usd=a.max_usd, planned_calls=planned, require=True
+    ):
         result = asyncio.run(run(text, a.provider, a.mode))
     result["file"] = f"{path.name}" + (f" (first {a.pages} pages)" if a.pages else "")
     print("RESULT " + json.dumps(result))
