@@ -59,3 +59,4 @@
 - Production epics proposal for xian's planning session (his step 4): docs/internal/planning/production-epics-proposal-2026-12-05.md (PPM 01M93NAMS1). V1-V4, D1-D8 (D3 split a/b/c), P1-P3 provisional, S1. Two non-code prerequisites are xian's hand through me (Arch 01M93NDZQ3): 2244's served row, and the beta machine's free memory read now.
 - PZ wants one fresh beta account for Q8 and Q6 (01M93N66FE); HOST yes (01M93NKWAS): xian mints one extra code in his next mint sitting; PZ redeems; erase after on his word.
 - 2526: mirror commit conforms (Arch 01M93NDZQ3); Lead sends the exact secret-edit ask for xian's by-name flip word (01M93NV5WN).
+- Watch: the Opus default for summarize on Anthropic accounts (PPM 01M93NWJSY). If Lead finds it was chosen, it goes to xian's planning session with a price table.
