@@ -639,11 +639,18 @@ CURRENT_LIVE_CATEGORIES: frozenset = frozenset(
         # 01M8J5WVGG, one op token, never QUERY): the title phrasings reached an
         # unwired action because the op was not live. Mirror commit lands BEFORE
         # xian sets the token on piper-morgan, as for ADD_PROJECT.
+        # + LINK_REPO and UNLINK_REPO (2026-12-05, Lead; Arch's ruling for issue 2526,
+        # mail 01M93CNMVQ, two op tokens, never PORTFOLIO): unlink had no door on beta
+        # (the legacy classifier named `unlink_repository`, registered nowhere), and
+        # link worked only through the legacy door. Local measure on both providers
+        # first (dev/2026/12/05/2526-link-unlink-local/). Mirror commit lands BEFORE
+        # xian sets the tokens on piper-morgan, as for ADD_PROJECT and UPDATE_ISSUE.
         "ADD_PROJECT",
         "COMPLETE_TODO",
         "CREATE_REMINDER",
         "CREATE_TODO",
         "DELETE_TODO",
+        "LINK_REPO",
         "READ_CANONICAL",
         "READ_FLOOR",
         "READ_FLOOR_2",
@@ -654,6 +661,7 @@ CURRENT_LIVE_CATEGORIES: frozenset = frozenset(
         "READ_SYNTHESIS",
         "READ_TEMPORAL",
         "SET_DEFAULT_REPO",
+        "UNLINK_REPO",
         "UPDATE_ISSUE",
     }
 )

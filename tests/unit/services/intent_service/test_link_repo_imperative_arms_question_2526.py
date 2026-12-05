@@ -231,6 +231,55 @@ class TestTheParserKeepsTheTypedCase:
         )
 
 
+class TestARepositoryWithNoProjectIsAStatement:
+    """Arch's ruling and CXO's line (2026-12-05): the handler's second unarmed question
+    ("Which project should I link … to?") is a statement, with nothing armed."""
+
+    LINE = f"To link {_REPO}, I also need the project. " f'Say: "link {_REPO} to [project name]".'
+
+    @pytest.mark.asyncio
+    async def test_the_handler_says_cxos_line_and_arms_nothing(self, store):
+        service = _service("execution", "link_repo")
+        sid = "s-2526-no-project"
+        result = await CanonicalHandlers()._handle_link_repo(
+            _intent(f"link {_REPO}"), sid, _USER, intent_service=service
+        )
+        assert result["message"] == self.LINE
+        assert "?" not in result["message"]
+        assert result["requires_clarification"] is False
+        assert _pending(service, sid) is None
+        assert store["links"] == [] and store["repos"] == [] and store["looked_up"] == []
+
+    @pytest.mark.asyncio
+    async def test_a_bare_project_name_on_the_next_turn_links_nothing(self, store):
+        """CXO's bar: nothing was armed, so a following bare name is a new turn."""
+        service = _service("execution", "link_repo")
+        sid = "s-2526-no-project-then-name"
+        await CanonicalHandlers()._handle_link_repo(
+            _intent(f"link {_REPO}"), sid, _USER, intent_service=service
+        )
+        assert _pending(service, sid) is None
+        await service.process_intent(message=_PROJECT, session_id=sid, user_id=_USER)
+        assert store["links"] == [] and store["repos"] == []
+
+    def test_the_repo_is_quoted_as_typed(self):
+        from services.intent_service.canonical_handlers import LINK_REPO_NEEDS_PROJECT_LINE
+
+        assert LINK_REPO_NEEDS_PROJECT_LINE == (
+            'To link {repo}, I also need the project. Say: "link {repo} to [project name]".'
+        )
+        assert (
+            LINK_REPO_NEEDS_PROJECT_LINE.format(repo="Acme/Widgets.io").count("Acme/Widgets.io")
+            == 2
+        )
+
+    def test_the_handler_holds_no_question_it_does_not_arm(self):
+        handler = inspect.getsource(CanonicalHandlers._handle_link_repo)
+        code = "\n".join(l for l in handler.splitlines() if not l.strip().startswith("#"))
+        assert "Which project should I link" not in code
+        assert "Please tell me the project name" not in code
+
+
 def test_the_unarmed_line_is_gone_and_the_rail_passes_the_offer_service():
     from services.intent_service import workflow_entries
 
