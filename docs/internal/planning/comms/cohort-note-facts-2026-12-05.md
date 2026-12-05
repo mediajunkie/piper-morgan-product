@@ -12,8 +12,8 @@
 | An answer about your own data can be wrong | 2042 | open (class tracker) | **Keep.** Last served instance 11-08. |
 | No undo for deleted to-dos; "delete all" goes one at a time | 2019 closed (the one-at-a-time cap); 2021 open (soft delete and undo) | **Keep.** Both halves are still true: the cap is the shipped behaviour, and there's no undo. |
 | Searching your documents from chat doesn't work yet | 2226 | open; gated behind 2465's fix | **Keep, reworded.** On beta, chat now says it can't search documents yet, and names Notion as the only search source (2517, served 12-04). Notion isn't offered on beta. The upload-and-ask-by-name workaround still holds. |
-| Answering "which repository?" adds the answer to the draft | 2225 | closed | **Strike if served.** It closed 10-30 with the fix on main and not served. Needs one served read before it is struck (Web). |
-| Can't change your default repository from chat | 2230 | closed | **Strike if served.** Same test as 2225. |
+| Answering "which repository?" adds the answer to the draft | 2225 | closed | **Strike** (*corrected `06:52`*). Served on 0.9.0.0 `5f0112c00c` on 10-31: PA's quotes, CXO PASS (issue comment 11-01). CXO's 10-31 note: strike except one sentence, because the re-ask on a reply that isn't `owner/name` wasn't served (it needs an account with no default repo). |
+| Can't change your default repository from chat | 2230 | closed | **Strike** (*corrected `06:52`*). Served on the promoted build `3297ea797b` on 11-02: PA, "Done — your default repo is now **dinp-machine/piper-test-activity**…" (the issue's status banner). Asking to set it right after a draft is armed gets an honest decline, by design. |
 | "What can you do?" may promise more than is there | 2236 | open | **Keep.** Arch's 10-30 correction stands: nothing starts a turn, and a new account gets no pushed insight. |
 | Milestone issues asked in two steps can be wrong | 2184 | open | **Keep.** Arch's 11-01 shape (op-local resolution) isn't built. |
 | Piper can state a record detail it didn't look up | 2042 class | open | **Keep**, or merge with the 2042 line above (CXO's call). |
@@ -36,4 +36,4 @@
 - "What Piper is for": one line, from xian's value-proposition talk (sprint 4 goal 4). Until he's had that talk, the invitation letter's own words stand.
 - One question for the cohort: which one thing they'd miss if it went away.
 
-Verified how: each issue's state by `gh issue view`, run 12-05 at the 06:33 START fire, 18 issues. The served claims (2524, 2513, 2517) are from those issues' served rows and the lift memo, which name Web's reads and CXO's passes; not re-served today. 2225's and 2230's served state is **unverified** (closed issues; no served read found in this pass).
+Verified how: each issue's state by `gh issue view`, run 12-05 at the 06:33 START fire, 18 issues. The served claims (2524, 2513, 2517) are from those issues' served rows and the lift memo, which name Web's reads and CXO's passes; not re-served today. *Corrected `06:52`:* the first version called 2225's and 2230's served state unverified. I had read only their state, not their bodies. Both were served (2225 on 10-31, 2230 on 11-02), read from each issue's served comment or status banner.
