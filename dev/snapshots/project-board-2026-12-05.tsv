@@ -2094,7 +2094,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2301	CLOSED	Production		'What's in my <project>?' fails twice, reads the project name as a milestone, and re-offers wording that fails again	bug		COMPLETED
 2297	CLOSED	Production		[UX] 'Add a task to <project>' makes a plain todo, and the project never shows it (Path B preview, 11-06)	UX		COMPLETED
 2302	CLOSED	Production		'What changed this week?' says 7 tasks created and names 3, with no word that the list is shortened	bug		COMPLETED
-2303	OPEN	Production		Make archive_project live in chat (a write flip on xian's secret), so the hide literal can be deleted against a live op	enhancement,owner:ppm		
+2303	OPEN	Production		Make archive_project live in chat (a write flip on xian's secret), so the hide literal can be deleted against a live op	enhancement,owner:arch		
 2304	OPEN	Production		Consent 'Quick check' asks print the internal op name ('update document query'); build the summary from the declared args	bug,owner:ppm		
 2305	OPEN	Production		Multi-intent turn: a CONVERSATION-filed write sibling neither writes nor asks; it renders 'trouble processing'	bug,owner:ppm		
 2306	OPEN	Production		TEST: unarmed-ask ratchet exempts *question* holders by name, not by armedness	innovation,owner:ppm,testing		
@@ -2306,4 +2306,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2522	OPEN	Ongoing		Tests: test_a_pulled_image_with_another_digest_refuses_before_push failed main once with empty output from its stub-docker step	owner:lead		
 2523	OPEN	Production		Staging deploy fails on a Fly-side status -1 after the release command exited 0 (three times in two weeks): retry once on exactly that shape	owner:exec		
 2524	OPEN	Production		A date word in a todo ask is lifted by the router and then dropped ('add a todo: tomorrow call mom' stores 'call mom' with no due date)	owner:lead		
-2525	OPEN	Production		On OpenAI the router passes a todo title as name, which the create handler doesn't read (2510 screen: 78 of 84)	owner:arch		
+2525	OPEN	Production		On OpenAI the router passes a todo title as name, which the create handler doesn't read (2510 screen: 78 of 84)	owner:lead		
+2526	OPEN	Production		'unlink <repo> from <project>' names an op that doesn't exist (unlink_repository) and gets 'I didn't recognize that'; chat's unlink_repo isn't reached	owner:lead		
