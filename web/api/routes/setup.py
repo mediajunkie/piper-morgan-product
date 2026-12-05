@@ -1088,7 +1088,7 @@ async def check_keychain(
         key = keychain.get_api_key(provider)
         exists = key is not None
 
-        if exists and await saved_key_would_be_refused(provider, key):
+        if key is not None and await saved_key_would_be_refused(provider, key):
             # Issue 2538 (a): a saved key the account copy would refuse is not offered.
             return KeychainCheckResponse(
                 provider=provider, exists=False, message=saved_key_fails_format_message(provider)
