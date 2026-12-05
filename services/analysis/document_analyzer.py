@@ -84,8 +84,8 @@ CANT_READ_KIND_LINE = "Piper can't read that kind of file. It can read {types} f
 # Issue 2534, CXO's words (2026-12-05): said only when the file had more pieces than
 # were read. The numbers are the real ones.
 PARTIAL_READ_LINE = "I read the first {read} of {total} parts of this file."
-# PROPOSED (CXO to word; asked in mail 01M93YP4WW): a piece whose call failed is named,
-# and the summary is made from the rest.
+# CXO passed these as written (2026-12-05, mail 01M93ZEB5N): a piece whose call failed is
+# named, and the summary is made from the rest. Three or more read "parts 3, 5 and 7".
 PIECE_FAILED_LINE = "I couldn't read part {parts} of this file, so this summary leaves it out."
 PIECES_FAILED_LINE = "I couldn't read parts {parts} of this file, so this summary leaves them out."
 #: A PDF pypdf cannot open (CXO 01M8HEQDYD, 2026-11-28). It claims no cause (damaged,

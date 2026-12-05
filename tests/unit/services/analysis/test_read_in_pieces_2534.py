@@ -5,7 +5,7 @@ Arch's mechanism ruling (on the issue) and levers (mail 01M93YBQKM): the extract
 split by length into pieces of about 12,000 characters; a file that fits one piece takes
 one call; a longer one takes one light-tier map call per piece (300 tokens, at most five
 points), at most four at once, for the first 8 pieces, then one reduce call on the default
-tier capped at 1,000 tokens. Past the cap the reply says how much was read (CXO's words).
+tier. Past the cap the reply says how much was read (CXO's words).
 A piece that fails is named and the rest is summarized.
 
 LAYER: ``DocumentAnalyzer`` with a stand-in model client that records every call and
@@ -205,7 +205,9 @@ def test_the_two_model_rows_are_arches_levers():
         "max_tokens": 300,
     }
     assert MODEL_CONFIGS["document_reduce"]["model_tier"] == "default"
-    assert MODEL_CONFIGS["document_reduce"]["max_tokens"] == 1000
+    # 2,000, not the 1,000 first ruled: measured 2026-12-05, the 1,000 cap cut the JSON
+    # summary short on Anthropic and the person saw "Parsing Error". See the row's comment.
+    assert MODEL_CONFIGS["document_reduce"]["max_tokens"] == 2000
     assert MODEL_CONFIGS["summarize"]["max_tokens"] == 2000  # the single call is unchanged
 
 

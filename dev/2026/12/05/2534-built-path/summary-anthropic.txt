@@ -1,0 +1,44 @@
+2026-12-05 13:07:14 [debug    ] Using default configuration (no user config found) path=config/PIPER.md
+2026-12-05 13:07:14 [info     ] PiperConfigLoader initialized  config_path=config/PIPER.md
+2026-12-05 13:07:14 [error    ] keychain_no_secure_store       effect=credential writes will raise; reads return None fallback_error=EncryptedDBCredentialStore requires ENCRYPTION_MASTER_KEY — refusing to store credentials without encryption (#1382). fix=Set ENCRYPTION_MASTER_KEY to use the encrypted database store (a local install: python scripts/local_key_setup.py creates it), or opt in to the OS keychain with PIPER_CREDENTIAL_STORE=keychain. os_backend=not consulted
+2026-12-05 13:07:14 [debug    ] Selection config loaded: env=development, excluded=[], default=anthropic
+PLANNED: 9 model calls on anthropic. Cap $0.15. Nothing has been sent yet.
+anthropic before this run: $5.32 today, $5.32 this month, all seats (counted only; no day line).
+2026-12-05 13:07:15 [error    ] keychain_no_secure_store       effect=credential writes will raise; reads return None fallback_error=EncryptedDBCredentialStore requires ENCRYPTION_MASTER_KEY — refusing to store credentials without encryption (#1382). fix=Set ENCRYPTION_MASTER_KEY to use the encrypted database store (a local install: python scripts/local_key_setup.py creates it), or opt in to the OS keychain with PIPER_CREDENTIAL_STORE=keychain. os_backend=not consulted
+2026-12-05 13:07:15 [debug    ] Selection config loaded: env=development, excluded=[], default=anthropic
+2026-12-05 13:07:20 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=155 model=claude-haiku-4-5 prompt_tokens=3045 provider=anthropic
+2026-12-05 13:07:20 [warning  ] llm_provider_phases            call_ms=2586 client_ms=9 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=2596
+2026-12-05 13:07:20 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=175 model=claude-haiku-4-5 prompt_tokens=2835 provider=anthropic
+2026-12-05 13:07:20 [warning  ] llm_provider_phases            call_ms=2615 client_ms=4 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=2619
+2026-12-05 13:07:20 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=188 model=claude-haiku-4-5 prompt_tokens=3343 provider=anthropic
+2026-12-05 13:07:20 [warning  ] llm_provider_phases            call_ms=2674 client_ms=132 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=2807
+2026-12-05 13:07:20 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=174 model=claude-haiku-4-5 prompt_tokens=2788 provider=anthropic
+2026-12-05 13:07:20 [warning  ] llm_provider_phases            call_ms=2916 client_ms=8 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=2924
+2026-12-05 13:07:23 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=210 model=claude-haiku-4-5 prompt_tokens=3029 provider=anthropic
+2026-12-05 13:07:23 [warning  ] llm_provider_phases            call_ms=2604 client_ms=4 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=2609
+2026-12-05 13:07:23 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=201 model=claude-haiku-4-5 prompt_tokens=2961 provider=anthropic
+2026-12-05 13:07:23 [warning  ] llm_provider_phases            call_ms=2867 client_ms=4 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=2871
+2026-12-05 13:07:23 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=195 model=claude-haiku-4-5 prompt_tokens=3064 provider=anthropic
+2026-12-05 13:07:23 [warning  ] llm_provider_phases            call_ms=2796 client_ms=4 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=2801
+2026-12-05 13:07:23 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=190 model=claude-haiku-4-5 prompt_tokens=3090 provider=anthropic
+2026-12-05 13:07:23 [warning  ] llm_provider_phases            call_ms=3163 client_ms=4 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=3168
+2026-12-05 13:07:34 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=1000 model=claude-sonnet-4-6 prompt_tokens=1973 provider=anthropic
+2026-12-05 13:07:34 [warning  ] llm_provider_phases            call_ms=10590 client_ms=4 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_reduce total_ms=10595
+Failed to parse JSON response: Expecting value: line 1 column 1 (char 0)
+Response was: '```json\n{\n  "title": "Product Management for UX People by Christian Crumlish",\n  "document_type": "Book summary and analysis",\n  "key_findings": [\n    "The book targets UX practitioners considering tr'
+FILE sample_document.pdf; text characters 405243; wall 19.2 s
+CALLS document_map on claude-haiku-4-5 x8; document_reduce on claude-sonnet-4-6 x1
+READING NOTE 'I read the first 8 of 34 parts of this file.'
+SUMMARY BEGINS
+# Parsing Error
+
+**Document Type:** Error
+
+## Key Findings
+
+- JSON parsing failed: Expecting value: line 1 column 1 (char 0)
+
+
+SUMMARY ENDS
+COST: $0.0525 from the provider's token counts (9 calls, 26128 input and 2488 output tokens), against the $0.15 cap.
+anthropic after this run: $5.37 today, $5.37 this month, all seats (counted only; no day line).
