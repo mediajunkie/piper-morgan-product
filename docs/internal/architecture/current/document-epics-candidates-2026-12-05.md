@@ -40,6 +40,7 @@ So the work is less about new features than about joining what exists and puttin
 - **Size**: S to M.
 
 ### D3. Uploads are indexed, locally (2226)
+- **Custody (HOST, CXO, 12-05):** D3b, indexing an upload by default, doesn't ship before D3a, local embedding. Until D3a a default index would send the file's text to the account's provider. The say-so line ("on this server … nothing was sent anywhere else") is true only after D3a.
 - **Builds**:
   - local MiniLM embeddings in their own collection (2226 as planned, C3: no hosted embedding vendor);
   - ingest on upload for every type the upload extractor reads (2443's one table feeds both), not PDF only;
@@ -64,6 +65,8 @@ So the work is less about new features than about joining what exists and puttin
 | **A. Typed link tables, documents first** | `project_documents (project_id, document_id, created_by, ratified)` and `conversation_documents (conversation_id, document_id, …)`, real foreign keys, the `project_repository_links` pattern | Real FKs and cascades, a simple erase plan, proven pattern, small | Each new object pair is a new table |
 | **B. One general association table** | `associations (subject_type, subject_id, object_type, object_id, kind, created_by, ratified)` | Any object to any object, which matches "one concept, universal" and the spatial model's links | No FK integrity (polymorphic ids), so erase and access must sweep by type. Every reader must filter by type and owner, and a missed filter reads another person's link |
 | **C. Reuse the knowledge graph's edges** | `KnowledgeEdgeDB` | It already exists | It's behind `ENABLE_KNOWLEDGE_GRAPH` (off), its ownership rules weren't designed for access decisions, and it would be a second meaning for those edges |
+
+  **HOST's custody rule (01M93NKYJ1), part of D4:** an association never confers access. Every read through the association service still checks that the reader owns the document, or was given it by the owner. A project shared by two people doesn't make either person's documents the other's (a pin, and CXO's served bar).
 
   **Settled by xian (12-05, Gall's law): documents first, in a shape that can generalize. That's option A behind one small association service.** Callers ask the service "which documents can this chat reach", never a table. A general model (B) can then replace the tables later without touching a caller. Both tables carry `created_by` (person or Piper) and `ratified` from day one, so "Piper proposes, the person ratifies" (his projects lean) needs no migration later. Go to B when a third object type needs associations, not before.
 - **Waits on**: D1 (a document id to associate). Not on D3.
