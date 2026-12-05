@@ -168,8 +168,10 @@ git ls-remote --heads origin | wc -l</pre>
 <section class="task">
 <h3><span class="num">&rarr;</span> Install the faster push check <span class="chip">1 paste</span></h3>
 <p class="why">A retried code push no longer re-runs the 80-second smoke tests when the only change in between was someone else&rsquo;s docs. Lead, HOST and Arch have read it. The hook lives where seats can&rsquo;t write, so it&rsquo;s your hand. In any Terminal on Amber:</p>
-<pre>git -C ~/Development/piper-morgan-product show 2bfe8d045c:scripts/git-hooks/pre-push &gt; ~/Development/piper-morgan-product/.git/hooks/pre-push</pre>
-<p class="done-when"><b>Done when</b> you tell me it ran. It prints nothing. CIO checks the installed copy against main afterwards.</p>
+<pre>cp -p ~/Development/piper-morgan-product/.git/hooks/pre-push ~/Development/piper-morgan-product/.git/hooks/pre-push.before-smoke-key &amp;&amp; git -C ~/Development/piper-morgan-product show 2bfe8d045c:scripts/git-hooks/pre-push &gt; ~/pre-push.new &amp;&amp; test -s ~/pre-push.new &amp;&amp; cat ~/pre-push.new &gt; ~/Development/piper-morgan-product/.git/hooks/pre-push &amp;&amp; rm ~/pre-push.new &amp;&amp; ls -l ~/Development/piper-morgan-product/.git/hooks/pre-push</pre>
+<p class="why">HOST&rsquo;s safer form: it keeps a backup, writes to a temp file first, and replaces the hook only if the new file isn&rsquo;t empty.</p>
+<p class="done-when"><b>Done when</b> you send me the one <code>ls -l</code> line it prints. Expected: <code>-rwxr-xr-x</code> and 32671 bytes.</p>
+<p class="stop"><b>Stop</b> if it shows anything else. To undo: <code>cp -p ~/Development/piper-morgan-product/.git/hooks/pre-push.before-smoke-key ~/Development/piper-morgan-product/.git/hooks/pre-push</code></p>
 </section>
 
 </div>
