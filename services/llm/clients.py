@@ -35,6 +35,7 @@ from .config import (
     LLMProvider,
     resolve_model,
     resolve_model_alias,
+    task_config_for,
 )
 
 
@@ -383,7 +384,8 @@ class LLMClient:
         aggregate SERVING_MODEL_RECORD, but scoped to this one call so a
         caller can attribute it correctly under concurrent traffic.
         """
-        task_config = MODEL_CONFIGS.get(task_type, MODEL_CONFIGS["reasoning"])
+        # Issue 2536: an unlisted task name gets the default-tier config, not "reasoning".
+        task_config = task_config_for(task_type)
         # #2320 (Arch 11-07 13:42): per-phase timing for the measurement window.
         _phase_started = time.monotonic()
         self._last_phases: Optional[Dict[str, Any]] = None
