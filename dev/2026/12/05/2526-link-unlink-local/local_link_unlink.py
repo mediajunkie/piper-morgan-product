@@ -43,6 +43,8 @@ SCENARIOS = {
     "rerun: missing repo, the answer, then no": ["link a repo to Launch", REPO, "no"],
     "rerun: missing repo, then an unrelated turn": ["link a repo to Launch", "show my todos"],
     "rerun: a project that does not exist": [f"link {REPO} to Harbor"],
+    "noproject: a repository and no project, then the bare project name": [f"link {REPO}", "Launch"],
+    "noproject: link repo with no project": [f"link repo {REPO}"],
     "unlink: Web's served sentence, answered no then yes": [
         LINK,
         f"unlink {REPO} from Launch",

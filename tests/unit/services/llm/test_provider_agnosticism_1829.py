@@ -148,7 +148,10 @@ class TestSilentFallbackIsNowLogged1829:
             f"captured events: {[e.get('event') for e in cap]}"
         )
         assert events[0]["task_type"] == unknown
-        assert events[0]["fallback_task_type"] == "reasoning"
+        # Issue 2536 (was "reasoning", the heavy tier): an unknown name costs the
+        # ordinary price, and still says so in the log.
+        assert events[0]["fallback_task_type"] == "default"
+        assert model == resolve_model(LLMProvider.ANTHROPIC, "conversation")
         assert events[0]["log_level"] == "warning"
 
     def test_unknown_provider_fires_a_structured_warning_and_still_resolves(self):

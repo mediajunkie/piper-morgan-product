@@ -73,6 +73,25 @@ PROVIDER_MODELS: Dict[str, Dict[str, LLMModel]] = {
 
 # Task configurations — provider-agnostic.
 # "model_tier" selects from PROVIDER_MODELS: "default" or "heavy".
+# Issue 2536 (Arch's ruling, 2026-12-05): what a task name with NO entry below gets.
+# It used to get ``MODEL_CONFIGS["reasoning"]``, the heavy tier, so a name nobody had
+# listed bought the top model on the person's own key (every document summary ran on
+# ``claude-opus-4-8`` on Anthropic). An unknown name now costs the ordinary price. The
+# fallback still logs its warning, so it stays loud; ``temperature`` and ``max_tokens``
+# are the values those callers were already getting from ``reasoning``.
+UNKNOWN_TASK_CONFIG: Dict[str, Any] = {
+    "model_tier": "default",
+    "temperature": 0.7,
+    "max_tokens": 2000,
+}
+
+
+def task_config_for(task_type: str) -> Dict[str, Any]:
+    """The config for ``task_type``, or ``UNKNOWN_TASK_CONFIG`` when it has no entry.
+    The one lookup ``resolve_model`` and the client share, so they cannot disagree."""
+    return MODEL_CONFIGS.get(task_type, UNKNOWN_TASK_CONFIG)
+
+
 MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
     # ADR-085 condition 5 (issue 2505): the router-hidden entries are reachable only when
     # this task's model names one of their keys. That was measured on these settings and
@@ -113,6 +132,47 @@ MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
         "model_tier": "default",
         "temperature": 0.2,
         "max_tokens": 400,
+    },
+    # Issue 2536 (Arch's ruling, 2026-12-05): seven task names the app passes had no
+    # entry and fell through to "reasoning", the heavy tier. Nobody chose the top model
+    # for them; each is on the default tier now (Sonnet on Anthropic, gpt-4o on OpenAI).
+    # Only the tier changes: temperature and max_tokens are what "reasoning" gave them.
+    # A new task name needs an entry here: tests/unit/services/llm/
+    # test_every_task_name_has_a_config_2536.py reads every ``task_type=`` the app passes.
+    "summarize": {  # document_analyzer: every document summary
+        "model_tier": "default",
+        "temperature": 0.7,
+        "max_tokens": 2000,
+    },
+    "question_answering": {  # document_handlers: a question about a document
+        "model_tier": "default",
+        "temperature": 0.7,
+        "max_tokens": 2000,
+    },
+    "document_comparison": {  # document_handlers
+        "model_tier": "default",
+        "temperature": 0.7,
+        "max_tokens": 2000,
+    },
+    "conversational_reference": {  # document_handlers
+        "model_tier": "default",
+        "temperature": 0.7,
+        "max_tokens": 2000,
+    },
+    "relationship_analysis": {  # knowledge_graph/ingestion
+        "model_tier": "default",
+        "temperature": 0.7,
+        "max_tokens": 2000,
+    },
+    "work_item_extraction": {  # domain/work_item_extractor
+        "model_tier": "default",
+        "temperature": 0.7,
+        "max_tokens": 2000,
+    },
+    "general": {  # domain/llm_domain_service
+        "model_tier": "default",
+        "temperature": 0.7,
+        "max_tokens": 2000,
     },
     # Issue #1126 (2026-05-27): Slot extraction — JSON extraction of structured
     # slot values from natural-language user messages. Use default-tier model
@@ -212,13 +272,14 @@ def resolve_model(provider: LLMProvider, task_type: str) -> LLMModel:
 
     config = MODEL_CONFIGS.get(task_type)
     if config is None:
+        # Issue 2536: falls to the DEFAULT tier (was "reasoning", the heavy tier).
         structlog.get_logger().warning(
             "resolve_model_unknown_task_type_fallback",
             task_type=task_type,
-            fallback_task_type="reasoning",
+            fallback_task_type="default",
             provider=getattr(provider, "value", provider),
         )
-        config = MODEL_CONFIGS["reasoning"]
+        config = UNKNOWN_TASK_CONFIG
     tier = config.get("model_tier", "default")
     provider_key = provider.value
     provider_models = PROVIDER_MODELS.get(provider_key)
