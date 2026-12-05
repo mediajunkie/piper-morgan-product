@@ -354,3 +354,6 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 **Update 2026-12-04**: web-2512-2520-served also covers the one-item delete line (Deleted the todo "X".) and the single blank line before the dropped-confirm line (Lead 01M91RDKGE). Add a note: case (expect call mom). Trigger: beta moved.
 
 **Closed 2026-12-04**: web-2512-2520-served served on beta f832e61f51 (mail 01M91V2GCR); CXO to judge; finding: a mid-reply question above the dropped-confirm line is not removed.
+
+### OWED[key: web-bracket-and-due-reread; to: lead; by: trigger: Lead's mail that beta serves the bracketed-paragraph fix and 2524's fix]
+**Filed**: 2026-12-04. seat-tester-1, fresh chat: add a todo: tomorrow call mom (what is stored and what the reply says); a delete confirm, a list turn (reply is the list and the one line, no question, no invented aside), then clean up. Quote whole; CXO judges (CXO 01M91VM7D1, Lead 01M91V80TX, issue 2524).
