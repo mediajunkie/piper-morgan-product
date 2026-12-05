@@ -243,5 +243,7 @@ class TestAvailabilityAgreesWithTheChokepoint:
         with request_api_key({"anthropic": USER_ANTHROPIC_KEY, "openai": USER_OPENAI_KEY}):
             assert svc.get_api_key("anthropic") == USER_ANTHROPIC_KEY
             assert svc.get_api_key("openai") == USER_OPENAI_KEY
-            # and request-blind reads (the #1814 singleton constructor) still skip it
-            assert svc.get_api_key("openai", include_request_key=False) != USER_OPENAI_KEY
+        # Issue 2519 (was: a request-blind read, ``include_request_key=False``, did not
+        # return the user's key). That switch is deleted; outside the binding there is
+        # no key at all.
+        assert svc.get_api_key("openai") is None

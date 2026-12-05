@@ -103,8 +103,9 @@ def test_no_principal_reads_the_global_slot_and_spend_still_refuses(server_env):
         request_spend_key("anthropic")
 
 
-def test_server_key_listing_is_operator_only(server_env):
-    # The CLI listing and startup validation describe the server's own keys.
+def test_a_server_env_key_is_listed_nowhere(server_env):
+    # Issue 2519 (was: the ``include_server_keys=True`` operator listing returned
+    # ["anthropic"] here). The operator listing is deleted with the server key.
     svc = LLMConfigService(keychain_service=_DictKeychain({}))
-    assert svc.get_configured_providers(include_server_keys=True) == ["anthropic"]
     assert svc.get_configured_providers() == []
+    assert svc.get_api_key("anthropic") is None

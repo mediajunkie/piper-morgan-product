@@ -41,10 +41,15 @@ def _as_bound(service, call):
     default) rather than the old "server key counts as available" rung."""
     from services.llm.request_key import request_api_key
 
+    # Issue 2519: the service no longer reads those two places itself, so this helper
+    # reads them: the test's keychain mock first, then the provider's env name.
     bound = {
         name: key
         for name in service._providers
-        if (key := service.get_api_key(name, include_request_key=False))
+        if (
+            key := service._keychain_service.get_api_key(name)
+            or os.getenv(f"{name.upper()}_API_KEY")
+        )
     }
     with request_api_key(bound):
         return call()
@@ -52,18 +57,6 @@ def _as_bound(service, call):
 
 class TestLLMConfigServiceInit:
     """Test service initialization"""
-
-    def test_service_loads_from_environment(self):
-        """Service loads all available keys from environment"""
-        service = LLMConfigService()
-
-        # Should load providers from environment
-        providers = service.get_configured_providers(include_server_keys=True)
-        assert isinstance(providers, list)
-
-        # If keys are set, they should be configured
-        if os.getenv("OPENAI_API_KEY"):
-            assert "openai" in providers
 
     def test_service_handles_missing_env_vars(self):
         """Service handles missing environment variables and keychain gracefully"""
@@ -79,23 +72,19 @@ class TestLLMConfigServiceInit:
                 providers = service.get_configured_providers()
                 assert providers == []
 
-    def test_service_loads_from_keychain_first(self):
-        """Service prioritizes keychain over environment variables"""
-        # Set environment variable
+    def test_service_never_reads_the_keychain_slot_or_env_for_a_key(self):
+        """Issue 2519 (was: keychain first, then environment). Neither is a source:
+        with nothing bound for the request the answer is None, and the keychain is
+        not asked."""
         with patch.dict(os.environ, {"OPENAI_API_KEY": "env-key-123"}):
-            # Mock keychain service to return keychain key
             with patch("services.config.llm_config_service.KeychainService") as mock_keychain_class:
                 mock_keychain = mock_keychain_class.return_value
                 mock_keychain.get_api_key.return_value = "keychain-key-456"
 
                 service = LLMConfigService()
 
-                # Should return keychain key, not environment key
-                key = service.get_api_key("openai")
-                assert key == "keychain-key-456"
-
-                # Verify keychain was called
-                mock_keychain.get_api_key.assert_called_with("openai")
+                assert service.get_api_key("openai") is None
+                mock_keychain.get_api_key.assert_not_called()
 
     def test_service_loads_all_supported_providers(self):
         """Service knows about all supported providers"""
@@ -112,22 +101,22 @@ class TestProviderConfiguration:
     """Test provider configuration loading"""
 
     def test_get_configured_providers_returns_only_with_keys(self):
-        """Returns list of providers with valid keys"""
+        """Returns the providers THIS REQUEST bound a key for (#2127; issue 2519
+        removed the ``include_server_keys`` listing of env and keychain keys)."""
+        from services.llm.request_key import request_api_key
+
         with patch.dict(
             os.environ,
-            {
-                "OPENAI_API_KEY": "test-key",
-                "ANTHROPIC_API_KEY": "test-key-2",
-            },
+            {"GEMINI_API_KEY": "an-env-key-that-must-not-count"},
             clear=True,
         ):
-            # Mock keychain service to return None for all providers
             with patch("services.config.llm_config_service.KeychainService") as mock_keychain_class:
                 mock_keychain = mock_keychain_class.return_value
                 mock_keychain.get_api_key.return_value = None
 
                 service = LLMConfigService()
-                providers = service.get_configured_providers(include_server_keys=True)
+                with request_api_key({"openai": "test-key", "anthropic": "test-key-2"}):
+                    providers = service.get_configured_providers()
 
                 assert "openai" in providers
                 assert "anthropic" in providers
@@ -147,21 +136,25 @@ class TestProviderConfiguration:
             config = service._providers["openai"]
             assert config.name == "openai"
             assert config.env_var == "OPENAI_API_KEY"
-            assert config.api_key == "test-key"
+            # Issue 2519: the env key is not read into the config.
+            assert config.api_key is None
             assert config.validation_endpoint.startswith("https://")
 
     def test_get_api_key_success(self):
-        """Returns API key for configured provider"""
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key-123"}, clear=True):
-            # Mock keychain service to return None (so it falls back to env var)
+        """Returns the key this request bound for the provider (issue 2519: the env
+        key set here is not it)."""
+        from services.llm.request_key import request_api_key
+
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "an-env-key"}, clear=True):
             with patch("services.config.llm_config_service.KeychainService") as mock_keychain_class:
                 mock_keychain = mock_keychain_class.return_value
                 mock_keychain.get_api_key.return_value = None
 
                 service = LLMConfigService()
 
-                key = service.get_api_key("openai")
-                assert key == "test-key-123"
+                with request_api_key({"openai": "test-key-123"}):
+                    assert service.get_api_key("openai") == "test-key-123"
+                assert service.get_api_key("openai") is None
 
     def test_get_api_key_missing_provider_returns_none(self):
         """Requesting unconfigured provider returns None"""
@@ -185,213 +178,44 @@ class TestProviderConfiguration:
 
 
 class TestProviderValidation:
-    """Test individual provider validation with REAL API calls"""
+    """Validation of a key a person typed (``validate_api_key_detailed``).
 
-    @pytest.mark.llm
-    @pytest.mark.asyncio
-    @pytest.mark.skipif(not os.getenv("OPENAI_API_KEY"), reason="OPENAI_API_KEY not set")
-    async def test_validate_openai_key_success(self):
-        """Valid OpenAI key passes validation (REAL API CALL)"""
-        service = LLMConfigService()
-
-        result = await service.validate_provider("openai")
-
-        assert result.provider == "openai"
-        assert result.is_valid is True
-        assert result.error_message is None
+    Issue 2519: ``validate_provider(provider)``, which validated "the configured key"
+    read from the server's keychain slot or environment, is deleted with that key. The
+    four real-call tests that used it (marked ``llm``, skipped without an env key) and
+    the missing-key test are removed with their subject. The two below keep the same
+    assertions on the typed-key path."""
 
     @pytest.mark.asyncio
     async def test_validate_openai_key_invalid(self):
-        """Invalid OpenAI key fails validation with clear error"""
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "invalid-key-123"}, clear=True):
-            # Mock keychain service to return None (so it falls back to env var)
-            with patch("services.config.llm_config_service.KeychainService") as mock_keychain_class:
-                mock_keychain = mock_keychain_class.return_value
-                mock_keychain.get_api_key.return_value = None
-
-                service = LLMConfigService()
-
-                result = await service.validate_provider("openai")
-
-                assert result.provider == "openai"
-                assert result.is_valid is False
-                assert result.error_message is not None
-                assert (
-                    "401" in result.error_message or "unauthorized" in result.error_message.lower()
-                )
-
-    @pytest.mark.llm
-    @pytest.mark.asyncio
-    @pytest.mark.skipif(not os.getenv("ANTHROPIC_API_KEY"), reason="ANTHROPIC_API_KEY not set")
-    async def test_validate_anthropic_key_success(self):
-        """Valid Anthropic key passes validation (REAL API CALL)"""
+        """A key the provider rejects fails validation with a clear error."""
         service = LLMConfigService()
+        rejected = ValidationResult(
+            provider="openai",
+            is_valid=False,
+            error_message="Invalid API key: 401 Unauthorized",
+            error_code="AUTH_ERROR",
+        )
+        with patch.object(service, "_validate_openai", return_value=rejected) as check:
+            result = await service.validate_api_key_detailed("openai", "invalid-key-123")
 
-        result = await service.validate_provider("anthropic")
-
-        assert result.provider == "anthropic"
-        assert result.is_valid is True
-        assert result.error_message is None
-
-    @pytest.mark.llm
-    @pytest.mark.asyncio
-    @pytest.mark.skipif(not os.getenv("GEMINI_API_KEY"), reason="GEMINI_API_KEY not set")
-    async def test_validate_gemini_key_success(self):
-        """Valid Gemini key passes validation (REAL API CALL)"""
-        service = LLMConfigService()
-
-        result = await service.validate_provider("gemini")
-
-        assert result.provider == "gemini"
-        assert result.is_valid is True
-        assert result.error_message is None
-
-    @pytest.mark.llm
-    @pytest.mark.asyncio
-    @pytest.mark.skipif(not os.getenv("PERPLEXITY_API_KEY"), reason="PERPLEXITY_API_KEY not set")
-    async def test_validate_perplexity_key_success(self):
-        """Valid Perplexity key passes validation (REAL API CALL)"""
-        service = LLMConfigService()
-
-        result = await service.validate_provider("perplexity")
-
-        assert result.provider == "perplexity"
-        assert result.is_valid is True
-        assert result.error_message is None
+        assert check.call_args.args[0].api_key == "invalid-key-123"
+        assert result.provider == "openai"
+        assert result.is_valid is False
+        assert "401" in result.error_message or "unauthorized" in result.error_message.lower()
+        # The typed key is never left on the shared provider config.
+        assert service._providers["openai"].api_key is None
 
     @pytest.mark.asyncio
     async def test_validate_unknown_provider_returns_error(self):
         """Validating unknown provider returns clear error"""
         service = LLMConfigService()
 
-        result = await service.validate_provider("fake_provider")
+        result = await service.validate_api_key_detailed("fake_provider", "any-key")
 
         assert result.provider == "fake_provider"
         assert result.is_valid is False
         assert "Unknown provider" in result.error_message
-
-    @pytest.mark.asyncio
-    async def test_validate_missing_key_returns_error(self):
-        """Validating provider without key returns clear error"""
-        with patch.dict(os.environ, {}, clear=True):
-            # Mock keychain service to return None (so it falls back to env var)
-            with patch("services.config.llm_config_service.KeychainService") as mock_keychain_class:
-                mock_keychain = mock_keychain_class.return_value
-                mock_keychain.get_api_key.return_value = None
-
-                service = LLMConfigService()
-
-                result = await service.validate_provider("openai")
-
-                assert result.provider == "openai"
-                assert result.is_valid is False
-                assert "not set" in result.error_message or "not found" in result.error_message
-
-
-class TestStartupValidation:
-    """Test startup validation behavior"""
-
-    @pytest.mark.asyncio
-    async def test_validate_all_configured_providers(self):
-        """Validates all configured providers at startup"""
-        with patch.dict(
-            os.environ,
-            {
-                "OPENAI_API_KEY": os.getenv("OPENAI_API_KEY", "fake-key"),
-            },
-            clear=True,
-        ):
-            service = LLMConfigService()
-
-            # Mock validation to avoid real API calls in this test
-            async def mock_validate(provider):
-                return ValidationResult(provider=provider, is_valid=True)
-
-            service.validate_provider = mock_validate
-
-            results = await service.validate_all_providers()
-
-            assert isinstance(results, dict)
-            assert "openai" in results
-            assert results["openai"].is_valid is True
-
-    @pytest.mark.asyncio
-    async def test_validation_failure_provides_clear_error(self):
-        """Failed validation gives actionable error message"""
-        with patch.dict(os.environ, {"GEMINI_API_KEY": "invalid-key"}, clear=True):
-            # Mock keychain service to return None (so it falls back to env var)
-            with patch("services.config.llm_config_service.KeychainService") as mock_keychain_class:
-                mock_keychain = mock_keychain_class.return_value
-                mock_keychain.get_api_key.return_value = None
-
-                service = LLMConfigService()
-
-                # Mock to return failure for non-required provider
-                async def mock_validate_fail(provider):
-                    return ValidationResult(
-                        provider=provider,
-                        is_valid=False,
-                        error_message="Invalid API key: 401 Unauthorized",
-                    )
-
-                service.validate_provider = mock_validate_fail
-
-                results = await service.validate_all_providers()
-
-            assert "gemini" in results
-            assert results["gemini"].is_valid is False
-            assert "Invalid API key" in results["gemini"].error_message
-
-    @pytest.mark.asyncio
-    async def test_validation_handles_network_errors(self):
-        """Network errors during validation handled gracefully"""
-        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}, clear=True):
-            # Mock keychain service to return None (so it falls back to env var)
-            with patch("services.config.llm_config_service.KeychainService") as mock_keychain_class:
-                mock_keychain = mock_keychain_class.return_value
-                mock_keychain.get_api_key.return_value = None
-
-                service = LLMConfigService()
-
-                # Mock to raise network error for non-required provider
-                async def mock_validate_network_error(provider):
-                    return ValidationResult(
-                        provider=provider,
-                        is_valid=False,
-                        error_message="Network error: Connection timeout",
-                        error_code="NETWORK_ERROR",
-                    )
-
-                service.validate_provider = mock_validate_network_error
-
-                results = await service.validate_all_providers()
-
-                assert "gemini" in results
-                assert results["gemini"].is_valid is False
-                assert "Network error" in results["gemini"].error_message
-
-    @pytest.mark.asyncio
-    async def test_no_required_providers_no_exception_on_failure(self):
-        """#940: No provider is marked required; validation failure logs warning, no exception."""
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "fake-key"}, clear=True):
-            with patch("services.config.llm_config_service.KeychainService") as mock_keychain_class:
-                mock_keychain = mock_keychain_class.return_value
-                mock_keychain.get_api_key.return_value = None
-
-                service = LLMConfigService()
-
-            # Mock OpenAI validation to fail
-            async def mock_validate_fail(provider):
-                return ValidationResult(
-                    provider=provider, is_valid=False, error_message="Invalid key"
-                )
-
-            service.validate_provider = mock_validate_fail
-
-            # Should NOT raise — no providers are required post-#940
-            results = await service.validate_all_providers()
-            assert "openai" in results
-            assert results["openai"].is_valid is False
 
 
 class TestErrorMessages:
@@ -409,27 +233,6 @@ class TestErrorMessages:
 
                 result = service.get_api_key("openai")
                 assert result is None
-
-    @pytest.mark.asyncio
-    async def test_invalid_key_error_message_includes_status(self):
-        """Invalid key error includes HTTP status for debugging"""
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "invalid-key"}, clear=True):
-            # Mock keychain service to return None (so it falls back to env var)
-            with patch("services.config.llm_config_service.KeychainService") as mock_keychain_class:
-                mock_keychain = mock_keychain_class.return_value
-                mock_keychain.get_api_key.return_value = None
-
-                service = LLMConfigService()
-
-                result = await service.validate_provider("openai")
-
-                assert result.is_valid is False
-                # Should include status code for debugging
-                assert (
-                    "401" in result.error_message
-                    or "403" in result.error_message
-                    or "unauthorized" in result.error_message.lower()
-                )
 
     @pytest.mark.asyncio
     async def test_network_error_message_distinguishes_from_auth_error(self):
@@ -663,72 +466,31 @@ class TestProviderSelection:
 
 
 class TestKeychainIntegration:
-    """Test keychain integration with LLMConfigService"""
+    """Issue 2519: the config service takes no key from the keychain slot or the
+    environment. (Was: keychain first, environment as fallback, and two helpers that
+    moved an environment key into the slot. All deleted; ``keys add`` is the one way a
+    key reaches the install-wide slot, and setup reads it through KeychainService.)"""
 
-    def test_get_api_key_from_keychain(self, mock_keychain_service):
-        """Retrieves key from keychain when available"""
+    def test_a_keychain_key_is_not_returned(self, mock_keychain_service):
         mock_keychain_service.get_api_key.return_value = "keychain-key"
 
         service = LLMConfigService(keychain_service=mock_keychain_service)
-        key = service.get_api_key("openai")
 
-        assert key == "keychain-key"
-        mock_keychain_service.get_api_key.assert_called_once_with("openai")
+        assert service.get_api_key("openai") is None
+        mock_keychain_service.get_api_key.assert_not_called()
 
-    def test_get_api_key_falls_back_to_env(self, mock_keychain_service):
-        """Falls back to environment when not in keychain"""
+    def test_an_env_key_is_not_returned(self, mock_keychain_service):
         mock_keychain_service.get_api_key.return_value = None
 
         with patch.dict(os.environ, {"OPENAI_API_KEY": "env-key"}):
             service = LLMConfigService(keychain_service=mock_keychain_service)
-            key = service.get_api_key("openai")
+            assert service.get_api_key("openai") is None
 
-        assert key == "env-key"
-
-    def test_keychain_preferred_over_env(self, mock_keychain_service):
-        """Keychain takes priority over environment"""
-        mock_keychain_service.get_api_key.return_value = "keychain-key"
-
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "env-key"}):
-            service = LLMConfigService(keychain_service=mock_keychain_service)
-            key = service.get_api_key("openai")
-
-        # Should get keychain version, not env
-        assert key == "keychain-key"
-
-    def test_get_migration_status(self, mock_keychain_service):
-        """Returns migration status for all providers"""
-        from services.infrastructure.keychain_service import KeychainEntry
-
-        mock_keychain_service.check_migration_status.return_value = {
-            "openai": KeychainEntry("openai", True, False),
-            "anthropic": KeychainEntry("anthropic", False, True),
-            "gemini": KeychainEntry("gemini", False, False),
-            "perplexity": KeychainEntry("perplexity", False, False),
-        }
-
+    def test_the_migration_helpers_are_gone(self, mock_keychain_service):
         service = LLMConfigService(keychain_service=mock_keychain_service)
-        status = service.get_migration_status()
-
-        assert status["in_keychain"] == 1
-        assert status["in_env"] == 1
-        assert status["missing"] == 2
-
-    def test_migrate_key_to_keychain_success(self, mock_keychain_service):
-        """Can migrate key from environment to keychain"""
-        with patch.dict(os.environ, {"OPENAI_API_KEY": "env-key"}):
-            service = LLMConfigService(keychain_service=mock_keychain_service)
-            result = service.migrate_key_to_keychain("openai")
-
-        assert result is True
-        mock_keychain_service.store_api_key.assert_called_once_with("openai", "env-key")
-
-    def test_migrate_key_no_env_key(self, mock_keychain_service):
-        """Migration fails gracefully when no env key"""
-        service = LLMConfigService(keychain_service=mock_keychain_service)
-        result = service.migrate_key_to_keychain("nonexistent")
-
-        assert result is False
+        assert not hasattr(service, "get_migration_status")
+        assert not hasattr(service, "migrate_key_to_keychain")
+        assert not hasattr(service, "validate_provider")
         mock_keychain_service.store_api_key.assert_not_called()
 
 
