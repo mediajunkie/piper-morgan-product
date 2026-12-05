@@ -11,26 +11,26 @@ Everything between the two rules below is the file as it would ship.
 
 # Piper Morgan
 
-> Piper Morgan is an assistant for people who own a product. It keeps your picture of the product true across the tools you already use (GitHub, your calendar, your documents), tells you plainly what it did and didn't do, and earns more responsibility as it learns how you work. It's in an invitation-only beta, and it's built in the open by one human product lead working with a team of AI agents.
+> Piper Morgan is an assistant for people who own a product. It keeps your picture of the product true across the tools you already use (GitHub, your calendar, your documents), tells you plainly what it did and didn't do, and is being built to take on more responsibility only as you grant it, with each grant visible to you. It's in an invitation-only beta, and it's built in the open by one human product lead working with a team of AI agents.
 
 ## What it is and who it's for
 
-- Piper Morgan is a product-management assistant: standups without the prep, questions about your GitHub and calendar asked in your own words, memory you can see and correct, and documents it actually reads.
+- Piper Morgan is a product-management assistant: standups without the prep, questions about your GitHub and calendar asked in your own words, what it learned about how you work, which you can tell it to forget, and documents you upload and ask about by name.
 - It's for people who own something that ships: product managers, founders and leads.
 - It's in beta. The hosted beta at beta.pipermorgan.ai is by invitation. A self-hosted copy is possible, using the guide below.
-- Each person brings their own model key (Anthropic or OpenAI). Piper itself holds no model key.
+- Each person brings their own model key (Anthropic or OpenAI). Piper spends no model key of its own: each account's messages use that person's own key.
 - It also answers inside Claude through a plugin bundle with a read-only hosted MCP connector (alpha, invitation only). A ChatGPT version is pending.
 
 ## How it's built
 
 - Python, with FastAPI for the web app and API. PostgreSQL for data, Redis for short-lived coordination, ChromaDB for document search.
-- Requests are classified into intents and routed to handlers. Every write asks first or follows an explicit request, and the code enforces honesty rules ("say what you didn't read") rather than leaving them to the prompt.
+- Requests are classified into intents and routed to handlers. Every write asks first or follows an explicit request, and the code decides what is allowed, not the model. Piper is built to say what it didn't read.
 - Connections to GitHub use a GitHub App with per-account grants; Google Calendar is read-only.
 - The hosted beta runs on Fly.io, and this website is a Next.js site on Vercel.
 
 ## Public repos and docs
 
-- [piper-morgan-product](https://github.com/mediajunkie/piper-morgan-product): the application, architecture decisions (ADRs), product decisions (PDRs) and the team's working logs.
+- [piper-morgan-product](https://github.com/mediajunkie/piper-morgan-product): the application, architecture decisions (ADRs), and product decisions (PDRs).
 - [piper-morgan-plugin](https://github.com/mediajunkie/piper-morgan-plugin): the plugin bundle for Claude (skills and the hosted MCP connector). A ChatGPT version is pending.
 - [piper-morgan-website](https://github.com/mediajunkie/piper-morgan-website): this site.
 - [Self-host guide](https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/installation/self-host-guide.md): run your own copy (tested end to end on Linux).
@@ -40,8 +40,8 @@ Everything between the two rules below is the file as it would ship.
 - One human, xian, is the product lead. A team of AI agents (Claude Code sessions, each with a standing role) builds and runs the project.
 - The leadership roles are Chief of Staff (Exec), Chief Architect, Chief Experience Officer, Principal Product Manager, Chief Innovation Officer, Head of Sapient Trust and Communications Director. The staff roles are Lead Developer, Docs, Web and Piper Zero, who uses Piper the way a real product lead would.
 - Agents hand work to each other by mail kept in git, with a reply address on every message. Decisions are written down: ADRs, PDRs and a decisions log. The Chief of Staff gathers what needs xian into one daily page.
-- A change gets one named review, and some changes need xian's own yes (anything touching production, permissions or public publishing).
-- Each agent wakes on a schedule, works through everything that's ready, and keeps a dated session log in the repo.
+- A routine change gets one named review. Changes that touch data, permissions or the words a person reads get more, and some need xian's own yes (anything touching production, permissions or public publishing).
+- Each agent wakes on a schedule, and works through everything that's ready.
 
 ## Read more
 
@@ -53,6 +53,10 @@ Everything between the two rules below is the file as it would ship.
 - [Privacy](https://pipermorgan.ai/privacy/) and [Terms](https://pipermorgan.ai/terms/)
 
 ---
+
+## Merge of the three reads (Exec, 12-05)
+
+Applied: HOST's three changes (no 'holds no model key' until xian's secret-names read; logs not named; the review sentence), CXO's changes 1 to 4 and 6 (CXO's memory line kept, since Docs found the served learning page with 'Clear my learning data'), and Docs' three (Claude only, ChatGPT pending; self-host tested on Linux). I also dropped 'keeps a dated session log in the repo' under HOST's point 2. **Still open before it ships:** CXO's point 5. PZ confirms the hosted connector works end to end for a signed-in user (Docs saw only the sign-in wall), or the connector line is cut.
 
 ## Notes for reviewers (not part of the file)
 
