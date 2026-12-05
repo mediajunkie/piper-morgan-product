@@ -13,7 +13,7 @@ import subprocess
 import urllib.parse
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, Optional
+from typing import Dict, Optional, Tuple
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -736,6 +736,50 @@ def provider_display_name(provider: str) -> str:
     return PROVIDER_DISPLAY_NAMES.get(provider, provider)
 
 
+# Issue 2538 (CXO's words, 2026-12-05; Arch's shape, mails 01M93VNW4B and 01M93VQXPC).
+# (a) Said at "Use saved key" when the key saved at the terminal fails the format check
+# the account copy applies. Setup stops there. No value is printed.
+SAVED_KEY_FAILS_FORMAT_LINE = (
+    "The key you saved doesn't look like {a_provider} key, so I haven't used it. "
+    "Run local_key_setup.py again to replace it."
+)
+# (b) Said in place of the setup-complete line when the copy into the account failed
+# for any other reason. It never says the saved key is in use.
+SETUP_COMPLETE_KEY_NOT_ADDED_LINE = (
+    "Setup is complete, but your saved key wasn't added to your account. "
+    "Add it in Settings → LLM API Keys."
+)
+SETUP_COMPLETE_LINE = "Setup complete! You're signed in."
+
+
+def saved_key_fails_format_message(provider: str) -> str:
+    name = provider_display_name(provider)
+    article = "an" if name[:1].lower() in "aeiou" else "a"
+    return SAVED_KEY_FAILS_FORMAT_LINE.format(a_provider=f"{article} {name}")
+
+
+async def saved_key_would_be_refused(provider: str, api_key: str) -> bool:
+    """Issue 2538 (a): whether the account copy would refuse this key.
+
+    ``_copy_saved_key_for_first_account`` stores through ``UserAPIKeyService.
+    store_user_key``, which runs ``APIKeyValidator.validate_api_key`` (the #268 format and
+    strength check) and raises when ``overall_valid`` is False. This asks that same
+    validator the same question, so "Use saved key" never says a key is in use that the
+    copy will then refuse. No provider is called and nothing is stored or logged.
+
+    Only for a provider the copy can apply to: ``saved_key_provider`` accepts the
+    providers in ``PER_REQUEST_CLIENT_PROVIDERS`` and nothing else (#2368), so a saved
+    key for any other provider (Notion, Gemini) is never copied and is not judged here.
+    Those routes answer as they did before."""
+    from services.llm.request_key import PER_REQUEST_CLIENT_PROVIDERS
+    from services.security.api_key_validator import APIKeyValidator
+
+    if provider not in PER_REQUEST_CLIENT_PROVIDERS:
+        return False
+    report = await APIKeyValidator().validate_api_key(provider, api_key)
+    return not report.overall_valid
+
+
 def saved_key_not_found_message(provider: str) -> str:
     """CXO 2026-11-12 (#2351): say only what was checked, that no saved key exists, never
     where a key lives. True on the database store, the keychain and the local helper's route."""
@@ -933,16 +977,21 @@ async def _copy_saved_key_for_first_account(
     principal: str,
     req: "SetupCompleteRequest",
     service: "UserAPIKeyService",
-) -> Optional[str]:
+) -> Tuple[Optional[str], bool]:
     """#2405 (Arch 2026-11-18, rules 1, 2, 4 and 6): give the first account on a local
     install its own row for the key saved at the terminal, so a turn spends it (#1812:
-    there is no server key; the key becomes this account's). Returns the provider copied,
-    or None. Copies only when every condition holds; otherwise logs the one that held it
-    back and copies nothing. The install-wide slot is left as it is (copy, not move). No
-    key text in any log line or exception."""
+    there is no server key; the key becomes this account's). Copies only when every
+    condition holds; otherwise logs the one that held it back and copies nothing. The
+    install-wide slot is left as it is (copy, not move). No key text in any log line or
+    exception.
+
+    Returns ``(provider copied or None, the copy failed)``. Issue 2538 (b): a copy that
+    was attempted and failed is a RESULT, told apart from "held back" and "nothing to
+    copy" (both ``(None, False)``), so the setup-complete reply can say the saved key was
+    not added. It used to be a warning in the log and the same None."""
     provider = req.saved_key_provider
     if not provider:
-        return None
+        return None, False
     from services.infrastructure.deployment import is_hosted_deployment
 
     def held(reason: str) -> None:
@@ -950,13 +999,13 @@ async def _copy_saved_key_for_first_account(
 
     if is_hosted_deployment():
         held("hosted")
-        return None
+        return None, False
     if getattr(req, f"{provider}_key", None):
         held("a pasted key was sent for this provider")  # a pasted key wins
-        return None
+        return None, False
     if await _another_account_completed_setup(principal):
         held("another account has completed setup on this install")
-        return None
+        return None, False
     from services.database.models import UserAPIKey
 
     existing = await session.execute(
@@ -966,7 +1015,7 @@ async def _copy_saved_key_for_first_account(
     )
     if existing.first() is not None:
         held("this account already has a key row for this provider")
-        return None
+        return None, False
     from services.infrastructure.keychain_service import KeychainService
 
     # #2405 (Arch): read only to copy it to the first local account, under every
@@ -975,7 +1024,7 @@ async def _copy_saved_key_for_first_account(
     saved = await KeychainService().aget_api_key(provider)
     if not saved:
         held("no saved key on this install")
-        return None
+        return None, False
     try:
         await service.store_user_key(
             user_id=principal,
@@ -988,9 +1037,9 @@ async def _copy_saved_key_for_first_account(
         raise  # the route's own 503: the server can't store keys
     except Exception as e:
         logger.warning("saved_key_copy_failed", provider=provider, error_type=type(e).__name__)
-        return None
+        return None, True
     logger.info("saved_key_copied_to_first_account", provider=provider)
-    return provider
+    return provider, False
 
 
 @router.get("/check-keychain/{provider}", response_model=KeychainCheckResponse)
@@ -1039,6 +1088,11 @@ async def check_keychain(
         key = keychain.get_api_key(provider)
         exists = key is not None
 
+        if key is not None and await saved_key_would_be_refused(provider, key):
+            # Issue 2538 (a): a saved key the account copy would refuse is not offered.
+            return KeychainCheckResponse(
+                provider=provider, exists=False, message=saved_key_fails_format_message(provider)
+            )
         if exists:
             message = f"A saved {provider_display_name(provider)} key was found."
         else:
@@ -1111,8 +1165,18 @@ async def use_keychain(
                 message=saved_key_not_found_message(req.provider),
             )
 
-        # Key exists in keychain - trust it was validated when stored
-        # We skip re-validation to avoid event loop issues with database sessions.
+        if await saved_key_would_be_refused(req.provider, api_key):
+            # Issue 2538 (a): the check that says "Using…" checks what the copy will
+            # check. Setup stops here; the person is sent back to the terminal step.
+            return KeychainUseResponse(
+                provider=req.provider,
+                success=False,
+                valid=False,
+                message=saved_key_fails_format_message(req.provider),
+            )
+
+        # Key exists in keychain and passes the format check the account copy applies.
+        # The provider is not asked here (#2117: say only what was checked).
         # #2117's rule (CXO): say only what was checked. Nothing here reached a model;
         # the old line named one from a constant table.
         return KeychainUseResponse(
@@ -1450,6 +1514,7 @@ async def complete_setup(
     Issue #527: Added Notion key storage support
     """
     user_id = _setup_principal(current_user, req.user_id)
+    saved_key_copy_failed = False  # issue 2538 (b): set by the copy below
     try:
         # Store API keys if provided
         service = UserAPIKeyService()
@@ -1483,7 +1548,7 @@ async def complete_setup(
                     logger.warning("anthropic_key_storage_failed", user_id=user_id, error=str(e))
 
             # #2405: the first local account's key saved at the terminal becomes its own.
-            copied_provider = await _copy_saved_key_for_first_account(
+            copied_provider, saved_key_copy_failed = await _copy_saved_key_for_first_account(
                 session, user_id, req, service
             )
 
@@ -1606,7 +1671,10 @@ async def complete_setup(
 
         return SetupCompleteResponse(
             success=True,
-            message="Setup complete! You're signed in.",
+            # Issue 2538 (b): a failed copy of the saved key is said, not only logged.
+            message=(
+                SETUP_COMPLETE_KEY_NOT_ADDED_LINE if saved_key_copy_failed else SETUP_COMPLETE_LINE
+            ),
             redirect_url="/",  # #2078: the session was issued at create-user
         )
 

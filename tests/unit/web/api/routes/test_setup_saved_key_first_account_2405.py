@@ -113,7 +113,7 @@ async def _copy(req, session=None, service=None):
 @pytest.mark.asyncio
 async def test_first_local_account_gets_its_own_copy(wired):
     copied, service = await _copy(_req(saved_key_provider="anthropic"))
-    assert copied == "anthropic"
+    assert copied == ("anthropic", False)  # issue 2538: (provider copied, the copy failed)
     assert service.calls == [
         {
             "user_id": PRINCIPAL,
@@ -129,7 +129,7 @@ async def test_first_local_account_gets_its_own_copy(wired):
 async def test_b_hosted_copies_nothing(wired):
     wired.hosted = True
     copied, service = await _copy(_req(saved_key_provider="anthropic"))
-    assert copied is None and service.calls == []
+    assert copied == (None, False) and service.calls == []
     assert (
         "saved_key_copy_skipped",
         {"provider": "anthropic", "reason": "hosted"},
@@ -140,14 +140,14 @@ async def test_b_hosted_copies_nothing(wired):
 async def test_c_a_later_account_copies_nothing(wired):
     wired.other_account = True
     copied, service = await _copy(_req(saved_key_provider="anthropic"))
-    assert copied is None and service.calls == []
+    assert copied == (None, False) and service.calls == []
 
 
 @pytest.mark.asyncio
 async def test_d_a_pasted_key_wins(wired):
     pasted = GOOD_ANTHROPIC_KEY[::-1]
     copied, service = await _copy(_req(saved_key_provider="anthropic", anthropic_key=pasted))
-    assert copied is None and service.calls == []  # the route stores the pasted key itself
+    assert copied == (None, False) and service.calls == []  # the route stores the pasted key itself
 
 
 @pytest.mark.asyncio
@@ -155,21 +155,21 @@ async def test_an_existing_row_is_never_overwritten(wired):
     copied, service = await _copy(
         _req(saved_key_provider="anthropic"), session=FakeSession(existing_row=(1,))
     )
-    assert copied is None and service.calls == []
+    assert copied == (None, False) and service.calls == []
 
 
 @pytest.mark.asyncio
 async def test_no_saved_key_copies_nothing(wired, monkeypatch):
     monkeypatch.setattr(FakeKeychain, "saved", None)
     copied, service = await _copy(_req(saved_key_provider="anthropic"))
-    assert copied is None and service.calls == []
+    assert copied == (None, False) and service.calls == []
 
 
 @pytest.mark.asyncio
 async def test_no_field_no_copy_even_with_a_null_key(wired):
     """Rule 1: the server never infers the copy from a null key."""
     copied, service = await _copy(_req(anthropic_key=None))
-    assert copied is None and service.calls == []
+    assert copied == (None, False) and service.calls == []
 
 
 @pytest.mark.asyncio
@@ -177,7 +177,8 @@ async def test_a_failed_store_breaks_nothing_and_logs_no_key(wired):
     copied, service = await _copy(
         _req(saved_key_provider="anthropic"), service=FakeService(fail=True)
     )
-    assert copied is None
+    # Issue 2538 (b): a failed copy is a result the caller can tell from "nothing to copy".
+    assert copied == (None, True)
     assert GOOD_ANTHROPIC_KEY not in repr(wired.log.lines)
     assert any(event == "saved_key_copy_failed" for event, _ in wired.log.lines)
 

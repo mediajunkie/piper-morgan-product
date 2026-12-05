@@ -49,7 +49,7 @@ It works once, for one account, so please don't share it. The next step asks for
 - An answer about your own data can be wrong. Now and then Piper states something about your projects, issues or to-dos that isn't right, such as a wrong count. If an answer looks off, check the source and tell us.
 - Piper can state a detail about one of your records, such as a milestone or when something last changed, that they did not look up. Check anything that matters in GitHub before you rely on it.
 - There is no undo for deleted to-dos. Deleting a to-do is permanent for now, and "delete all my to-dos" deletes one at a time.
-- Searching your documents from chat doesn't work. If you ask, Piper tells you so. You can upload a file and ask about it by name, or paste the text into the chat.
+- Searching your documents from chat doesn't work. If you ask, Piper tells you so. You can upload a file and ask Piper to summarize it by name, or paste the text into the chat.
 - A date of two words at the start of a to-do is dropped. "Add a todo: next friday call mom" saves "call mom" with no date, and Piper's reply doesn't say the date was left out. Check the title after you add a to-do that starts with a date.
 - You can link a repository to a project from chat, but you can't unlink it from chat. To unlink one, open the project and use the Config tab.
 - When you ask what Piper can do, the answer may promise more than is there today. For example, Piper may say they will notice things on their own. They don't start conversations or send anything unprompted.

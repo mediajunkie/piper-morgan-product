@@ -81,6 +81,11 @@ async def test_route_messages_say_saved_not_keychain(monkeypatch):
             return self.value
 
     monkeypatch.setattr("services.infrastructure.deployment.is_hosted_deployment", lambda: False)
+
+    async def _passes_the_format_check(provider, api_key):
+        return False  # issue 2538: this test is about the words for a key that is usable
+
+    monkeypatch.setattr(setup_routes, "saved_key_would_be_refused", _passes_the_format_check)
     for value, expect in (
         ("fake-value", "Using the Anthropic key you already saved."),
         (None, "I couldn't find a saved Anthropic key. Paste it above to save one."),
