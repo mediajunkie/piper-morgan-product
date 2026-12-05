@@ -45,6 +45,13 @@ SCENARIOS = {
     "rerun: a project that does not exist": [f"link {REPO} to Harbor"],
     "noproject: a repository and no project, then the bare project name": [f"link {REPO}", "Launch"],
     "noproject: link repo with no project": [f"link repo {REPO}"],
+    # Issue 2539: the armed which-project question (CXO's bar, 01M93WZPCD).
+    "2539: no project, then the project's name, then yes": [f"link {REPO}", "Launch", "yes"],
+    "2539: no project, then no": [f"link {REPO}", "no"],
+    "2539: no project, then show my projects": [f"link {REPO}", "show my projects"],
+    "2539: no project, then an unrelated turn": [f"link {REPO}", "show my todos"],
+    "2539: no project, then a name that is not a project": [f"link {REPO}", "Harbor"],
+    "2539: no project, then link it to the project": [f"link {REPO}", "link it to Launch"],
     "unlink: Web's served sentence, answered no then yes": [
         LINK,
         f"unlink {REPO} from Launch",
