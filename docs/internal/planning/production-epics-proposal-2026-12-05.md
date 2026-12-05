@@ -7,7 +7,7 @@
 - CXO's person-side table: `docs/internal/design/mux/document-epics-person-side-cxo-2026-12-05.md`.
 - PZ's first-use ranking: mail 01M93N4Z59.
 - The value-proposition v2.
-- **Lead's feasibility read is still to come** (D3 above all). This page changes when it lands.
+- Lead's feasibility read (01M93NAXD4), folded in below.
 
 ## The epics
 
@@ -66,6 +66,25 @@ The constraint is one builder (Lead, with coding agents) plus Arch's reads. So e
 - **Later:** D8.
 
 **The readiness bar for inviting the whole waitlist** (proposed in v2): V1 and V3 served. In this sequence that lands in sprint 5 or 6, not sprint 4.
+
+## Lead's feasibility read (01M93NAXD4, folded in `09:52`): it changes sprint 4
+
+- **All of it is buildable.** D3 is three pieces, each judged served on its own:
+  - **D3a**, the local embedding function and a new collection: about 3 Lead-days, no new behaviour for a person;
+  - **D3b**, an upload is ingested: about 3 days, a state the person sees, and CXO's words;
+  - **D3c**, every readable type: about a day per type.
+- **Do D1's and D2's schema with D3a's re-embed as one pass:** one migration and one index rebuild instead of three. About **two weeks of Lead's time**, which is roughly all of sprint 4's build.
+- **D4 (option A) is cheap and independent.** A coding agent can do it with a tight brief beside that pass.
+- **Two prerequisites aren't code, and both are xian's hand:**
+  1. a current memory reading from the beta machine (the last is 11-03, about 475 MB free of 1 GB);
+  2. 2244's served row, "an ingest survives a deploy", by the operator CLI on the host. D3 on beta shouldn't start until it's served.
+- Unmeasured until built: embed time on Fly's shared CPU (3 to 6 s for 10 pages, estimated), and int8 retrieval quality.
+
+**So sprint 4 holds one of two builds for Lead, not both. This is xian's choice:**
+- **(a) The documents pass first:** D1, D2 and D3a as one pass, with D4 by a coding agent alongside. V1's mechanism is ruled by Arch inside the sprint, and V1's build moves to sprint 5.
+- **(b) V1 first** (the value work he called "100%"): V1's build, with D2 alone (small, and it gates D3) and D4 by a coding agent. The documents pass moves to sprint 5.
+
+**PPM's recommendation: (b).** The value-proposition read concluded that learning and trust are what make Piper an assistant, and the waitlist bar waits on V1. The documents pass is sound, but nobody is waiting on it, because uploads already work, read and summarize. Either way, xian's two hand-steps (the memory read, 2244's CLI check) can happen in sprint 4 so D3 isn't blocked when it comes.
 
 ## The roadmap update
 
