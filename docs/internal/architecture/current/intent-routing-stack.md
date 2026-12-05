@@ -6917,9 +6917,12 @@ before the bound `Link {repo} to {project}? (yes/no)` gets its yes.
 - Both kinds are handled at the pop seam in `services/intent/intent_service.py`, each has a READ
   landing that re-asks on a bare "yes" (`clarify_link_repo_repository`,
   `clarify_link_repo_project`), and each is in the release table.
-- **Known limit of the which-project answer**: a turn of six words or fewer that the
-  pre-classifier does not claim is compared with project names, so an unrelated short turn gets
-  the not-found line. Nothing is linked.
+- **Answer or new request** on the which-project turn is the shared armed-turn consult's call
+  (`classify_armed_reply`, `answering_operations = {link_repo}`; Arch's 10-07 rule). RELEASE
+  routes the turn normally (`show my projects` shows the projects). CONFIRM asks the same
+  question again. BIND looks the name up: the text as typed, or the router's `project` or `name`
+  arg when it read the turn as `link_repo`. The which-repository carrier still has its older
+  one-word release; converting it is a row on 2539.
 - **Aliases** of `link_repo`'s entry, each a legacy-classifier spelling: `link_repository`,
   `link_repository_to_project`, `link_repo_to_project`, `link_github_repo` (2539). The corpus row
   `link pipermorgan/piper-test` measures the router's own miss on that sentence.

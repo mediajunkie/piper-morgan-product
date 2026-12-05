@@ -16,9 +16,13 @@ router's own miss.
 LAYER: the handler called directly and whole turns through ``process_intent`` on the 2219
 test service (the project and repository stores are the 2308 file's in-memory stand-ins; no
 model, no database, no GitHub).
-DENOMINATOR: the ask and its record; the answer found, not found, in another case; "no";
-a bare "yes"; an unrelated command; a turn naming its own repository; another account;
-the bound confirm then "yes" and then "no"; the alias; the corpus row.
+The router call (the shared armed-turn consult) is replaced by a stand-in that returns the
+outcome each test names; no test here says what a live model returns for any sentence.
+DENOMINATOR: the ask and its record; the consult's three outcomes (BIND bare, BIND on
+link_repo with a project arg found and not found, RELEASE, CONFIRM); what the consult is
+asked; "no" and a bare "yes" (neither reaches the consult); a turn naming its own
+repository; another account; no intent service; the bound confirm then "yes" and then
+"no"; the alias; the corpus row.
 """
 
 import inspect
@@ -27,6 +31,10 @@ import pytest
 
 from services.domain.models import Intent
 from services.intent_service import link_repo_ask
+from services.intent_service.armed_turn_consult import (  # noqa: E402
+    ArmedReplyDecision,
+    ArmedReplyOutcome,
+)
 from services.intent_service.canonical_handlers import CanonicalHandlers
 from services.intent_service.link_repo_ask import (
     CLARIFY_LINK_REPO_PROJECT_WORKFLOW,
@@ -47,6 +55,36 @@ from tests.unit.services.intent_service.test_link_repo_held_ask_2308 import (  #
 )
 
 _BARE = f"link {_REPO}"
+_CONSULT = "services.intent_service.armed_turn_consult.classify_armed_reply"
+
+
+@pytest.fixture
+def consult(monkeypatch):
+    """Stand in for the shared armed-turn consult (the router call). Each test says which
+    of the three outcomes the router gave; ``calls`` records what the carrier asked."""
+    state = {"decision": ArmedReplyDecision(outcome=ArmedReplyOutcome.BIND), "calls": []}
+
+    async def _classify(text, user_id, **kwargs):
+        state["calls"].append((text, user_id, kwargs))
+        return state["decision"]
+
+    monkeypatch.setattr(_CONSULT, _classify)
+    return state
+
+
+class _Offers:
+    def __init__(self):
+        self.records = {}
+
+    def set_pending_offer(self, session_id, record, user_id=None):
+        self.records[session_id] = record
+
+
+class _Svc:
+    def __init__(self):
+        self.workflow_offer_service = _Offers()
+
+
 _ASK = f"Which project should I link {_REPO} to? Say its name."
 
 
@@ -88,7 +126,7 @@ async def test_the_handler_asks_and_arms_with_the_repository_bound_as_typed(stor
 
 
 @pytest.mark.asyncio
-async def test_the_projects_name_gets_the_bound_ask_and_yes_links_exactly_that(store):
+async def test_the_projects_name_gets_the_bound_ask_and_yes_links_exactly_that(store, consult):
     service = _service("execution", "link_repo")
     sid = "s-2539-exchange"
     await _ask(service, sid)
@@ -102,7 +140,7 @@ async def test_the_projects_name_gets_the_bound_ask_and_yes_links_exactly_that(s
 
 
 @pytest.mark.asyncio
-async def test_the_name_then_no_links_nothing(store):
+async def test_the_name_then_no_links_nothing(store, consult):
     service = _service("execution", "link_repo")
     sid = "s-2539-name-no"
     await _ask(service, sid)
@@ -113,18 +151,19 @@ async def test_the_name_then_no_links_nothing(store):
 
 
 @pytest.mark.asyncio
-async def test_no_to_the_question_links_nothing(store):
+async def test_no_to_the_question_links_nothing(store, consult):
     service = _service("execution", "link_repo")
     sid = "s-2539-no"
     await _ask(service, sid)
     declined = await service.process_intent(message="no", session_id=sid, user_id=_USER)
     assert declined.message == f"Okay, I won't link {_REPO}. Nothing has been changed."
+    assert consult["calls"] == []  # a decline never reaches the router
     assert store["links"] == [] and store["repos"] == []
     assert _pending(service, sid) is None
 
 
 @pytest.mark.asyncio
-async def test_a_name_that_is_not_a_project_gets_the_not_found_line(store):
+async def test_a_name_that_is_not_a_project_gets_the_not_found_line(store, consult):
     service = _service("execution", "link_repo")
     sid = "s-2539-missing"
     await _ask(service, sid)
@@ -136,34 +175,15 @@ async def test_a_name_that_is_not_a_project_gets_the_not_found_line(store):
 
 
 @pytest.mark.asyncio
-async def test_a_bare_yes_asks_again_for_the_same_repository(store):
+async def test_a_bare_yes_asks_again_for_the_same_repository(store, consult):
     service = _service("execution", "link_repo")
     sid = "s-2539-yes"
     await _ask(service, sid)
     again = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
     assert again.message == _ASK
     assert _pending(service, sid)["pending_action"]["repo_name"] == _REPO
+    assert consult["calls"] == []  # a bare yes never reaches the router
     assert store["links"] == []
-
-
-@pytest.mark.asyncio
-async def test_a_turn_naming_its_own_repository_is_not_read_as_a_project_name(store):
-    out = await link_repo_ask.handle_link_repo_project_turn(
-        {
-            "question": _ASK,
-            "pending_action": {
-                "kind": LINK_REPO_PROJECT_KIND,
-                "user_id": _USER,
-                "repo_name": _REPO,
-            },
-        },
-        f"link other/thing to {_PROJECT}",
-        "s-2539-new",
-        _USER,
-        intent_service=None,
-    )
-    assert out is None  # falls through; routes as its own request
-    assert store["looked_up"] == []
 
 
 def _record():
@@ -174,66 +194,126 @@ def _record():
 
 
 @pytest.mark.asyncio
-async def test_a_long_or_claimed_turn_releases_the_question(store):
-    for text in (
-        "what is on my calendar tomorrow afternoon and the day after",  # longer than a name
-        "hello",  # claimed by the pre-classifier
-    ):
-        out = await link_repo_ask.handle_link_repo_project_turn(
-            _record(), text, "s-2539-release", _USER, intent_service=None
-        )
-        assert out is None, text
-    assert store["links"] == [] and store["looked_up"] == []
+async def test_a_turn_naming_its_own_repository_is_a_new_request(store, consult):
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        _record(), f"link other/thing to {_PROJECT}", "s-2539-new", _USER, intent_service=_Svc()
+    )
+    assert out is None  # falls through; routes as its own request
+    assert store["looked_up"] == [] and consult["calls"] == []
 
 
 @pytest.mark.asyncio
-async def test_a_short_unrelated_turn_is_taken_as_a_name_and_links_nothing(store):
-    """KNOWN LIMIT, pinned as it is and reported to Arch and CXO: a turn of six words or
-    fewer that the pre-classifier does not claim is compared with project names. It finds
-    none, so the reply is the not-found line and nothing is linked or armed. The code
-    reads no meaning from the answer, so it cannot tell such a turn from a name."""
-    out = await link_repo_ask.handle_link_repo_project_turn(
-        _record(), "show my projects", "s-2539-short", _USER, intent_service=None
+async def test_the_consult_is_asked_with_link_repo_as_the_answering_operation(store, consult):
+    svc = _Svc()
+    await link_repo_ask.handle_link_repo_project_turn(
+        _record(), _PROJECT, "s-2539-consult", _USER, intent_service=svc
     )
-    assert out["message"].startswith("I couldn't find a project called 'show my projects'.")
-    assert out["requires_clarification"] is False
-    assert store["links"] == [] and store["repos"] == []
+    ((text, user, kwargs),) = consult["calls"]
+    assert text == _PROJECT and user == _USER
+    assert kwargs["answering_operations"] == frozenset({"link_repo"})
+    assert kwargs["session_id"] == "s-2539-consult" and kwargs["intent_service"] is svc
+    assert "confirm_bare_reads" not in kwargs and "pending_offer_summary" not in kwargs
 
 
 @pytest.mark.asyncio
-async def test_another_accounts_turn_is_refused_and_looks_nothing_up(store):
-    out = await link_repo_ask.handle_link_repo_project_turn(
-        {
-            "question": _ASK,
-            "pending_action": {
-                "kind": LINK_REPO_PROJECT_KIND,
-                "user_id": _USER,
-                "repo_name": _REPO,
-            },
-        },
-        _PROJECT,
-        "s-2539-other",
-        "someone-else",
-        intent_service=None,
+async def test_release_routes_the_turn_normally_and_looks_nothing_up(store, consult):
+    """Arch's case: ``show my projects`` after the question is a new request."""
+    consult["decision"] = ArmedReplyDecision(
+        outcome=ArmedReplyOutcome.RELEASE, operation="list_projects", confidence=0.95
     )
-    assert out["message"] == link_repo_ask.PRINCIPAL_MISMATCH_LINE
-    assert out["intent_data"]["principal_mismatch"] is True
+    svc = _Svc()
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        _record(), "show my projects", "s-2539-release", _USER, intent_service=svc
+    )
+    assert out is None
+    assert store["looked_up"] == [] and store["links"] == []
+    assert svc.workflow_offer_service.records == {}  # nothing re-armed
+
+
+@pytest.mark.asyncio
+async def test_confirm_asks_the_same_question_again_and_never_looks_a_name_up(store, consult):
+    """Uncertain meaning (a clarify, a sub-threshold read, no key, a timeout): the
+    carrier's own re-ask. The turn never reaches the floor."""
+    consult["decision"] = ArmedReplyDecision(outcome=ArmedReplyOutcome.CONFIRM, reason="clarify")
+    svc = _Svc()
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        _record(), "hmm the one from last week", "s-2539-confirm", _USER, intent_service=svc
+    )
+    assert out["message"] == _ASK and out["requires_clarification"] is True
+    record = svc.workflow_offer_service.records["s-2539-confirm"]
+    assert record["pending_action"]["kind"] == LINK_REPO_PROJECT_KIND
+    assert record["pending_action"]["repo_name"] == _REPO
     assert store["looked_up"] == [] and store["links"] == []
 
 
 @pytest.mark.asyncio
-async def test_a_foreign_record_is_not_this_handlers(store):
-    out = await link_repo_ask.handle_link_repo_project_turn(
-        {"pending_action": {"kind": "something_else"}}, _PROJECT, "s", _USER, intent_service=None
+async def test_a_bind_on_link_repo_looks_up_the_routers_project_arg(store, consult):
+    """``link it to <project>``: the router reads link_repo; its project arg is the name
+    looked up among the person's own projects, and the repository stays the bound one."""
+    consult["decision"] = ArmedReplyDecision(
+        outcome=ArmedReplyOutcome.BIND,
+        operation="link_repo",
+        confidence=0.95,
+        args={"project": _PROJECT, "repo": "someone/else"},
     )
-    assert out is None
+    svc = _Svc()
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        _record(), f"link it to {_PROJECT}", "s-2539-bind-op", _USER, intent_service=svc
+    )
+    assert out["message"] == _CONFIRM  # the BOUND repository, not the router's
+    assert store["looked_up"] == [_PROJECT] and store["links"] == []
 
 
-def test_the_answer_is_compared_with_stored_names_and_nothing_is_parsed_from_it():
+@pytest.mark.asyncio
+async def test_a_bind_with_an_arg_that_is_not_a_project_gets_the_not_found_line(store, consult):
+    consult["decision"] = ArmedReplyDecision(
+        outcome=ArmedReplyOutcome.BIND, operation="link_repo", args={"name": "Harbor"}
+    )
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        _record(), "link it to Harbor", "s-2539-bind-missing", _USER, intent_service=_Svc()
+    )
+    assert out["message"].startswith("I couldn't find a project called 'Harbor'.")
+    assert store["links"] == []
+
+
+@pytest.mark.asyncio
+async def test_with_no_intent_service_the_turn_routes_normally(store, consult):
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        _record(), _PROJECT, "s-2539-none", _USER, intent_service=None
+    )
+    assert out is None and consult["calls"] == [] and store["looked_up"] == []
+
+
+@pytest.mark.asyncio
+async def test_another_accounts_turn_is_refused_and_looks_nothing_up(store, consult):
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        _record(), _PROJECT, "s-2539-other", "someone-else", intent_service=_Svc()
+    )
+    assert out["message"] == link_repo_ask.PRINCIPAL_MISMATCH_LINE
+    assert out["intent_data"]["principal_mismatch"] is True
+    assert store["looked_up"] == [] and store["links"] == [] and consult["calls"] == []
+
+
+@pytest.mark.asyncio
+async def test_a_foreign_record_is_not_this_handlers(store, consult):
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        {"pending_action": {"kind": "something_else"}}, _PROJECT, "s", _USER, intent_service=_Svc()
+    )
+    assert out is None and consult["calls"] == []
+
+
+def test_answer_or_new_request_is_the_shared_consults_call_not_a_rule_here():
+    """Arch's 10-07 rule, restated for this carrier 2026-12-05: no pre-classifier check,
+    no word count, no pattern. The project is resolved among the person's own."""
     src = inspect.getsource(link_repo_ask.handle_link_repo_project_turn)
-    assert "find_link_project(answer, str(user_id))" in src
-    for parse in ("re.search", "re.match", "re.compile", "re.sub", "re.findall"):
-        assert parse not in src
+    code = "\n".join(l for l in src.splitlines() if not l.strip().startswith("#"))
+    assert "classify_armed_reply(" in code
+    assert "answering_operations=PROJECT_ANSWERING_OPERATIONS" in code
+    assert link_repo_ask.PROJECT_ANSWERING_OPERATIONS == frozenset({"link_repo"})
+    for bespoke in ("PreClassifier", ".split()", "_MAX_", "re.search", "re.match", "re.compile"):
+        assert bespoke not in code, bespoke
+    assert "find_link_project(answer, str(user_id))" in code
+    assert not hasattr(link_repo_ask, "_MAX_PROJECT_ANSWER_WORDS")
 
 
 def test_the_landing_is_registered_read_and_not_action_triggered():

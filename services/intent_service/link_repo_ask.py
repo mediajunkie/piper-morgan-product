@@ -53,8 +53,11 @@ PROJECT_PENDING_FLAG = "link_repo_project_question_pending"
 WHICH_PROJECT_QUESTION = "Which project should I link {repo} to? Say its name."
 # PROPOSED (CXO to judge): a "no" to the which-project question. A statement.
 PROJECT_DECLINE_LINE = "Okay, I won't link {repo}. Nothing has been changed."
-# How long an answer to the which-project question may be and still be read as a name.
-_MAX_PROJECT_ANSWER_WORDS = 6
+# Arch 2026-12-05 (mail 01M93WG0RB, the 10-07 rule): whether a reply to the
+# which-project question is the ANSWER or a NEW request is decided by the shared
+# armed-turn consult, never by a word count here. A turn the router reads as link_repo
+# is itself an answer ("link it to Launch").
+PROJECT_ANSWERING_OPERATIONS = frozenset({"link_repo"})
 
 # CXO 11-06 15:58 (verbatim). Named *_QUESTION: rendered only where the record that
 # stores it as ``question`` is armed (the #1766 rule).
@@ -352,10 +355,11 @@ async def handle_link_repo_project_turn(
     ``Link {repo} to {project}? (yes/no)`` is armed, with the repository exactly as it
     was typed on the asking turn; nothing is written here. Not found: the not-found
     line, a statement, nothing armed. ``None`` falls through to the generic seam: a
-    decline, a bare "yes" (the registered landing re-asks), a state question, a turn
-    that names its own repository, or any claimed or longer command, which routes
-    normally (the record is already popped). No meaning is read from the answer: it is
-    compared with stored project names."""
+    decline, a bare "yes" (the registered landing re-asks), a state question, or a turn
+    that names its own repository. Whether any other turn is the answer or a new
+    request is the shared armed-turn consult's call (``classify_armed_reply``, Arch's
+    10-07 rule): RELEASE routes the turn normally, CONFIRM asks the question again, BIND
+    looks the name up. This code reads no meaning from the answer."""
     payload = pending_offer.get("pending_action") or {}
     if payload.get("kind") != LINK_REPO_PROJECT_KIND:
         return None
@@ -406,16 +410,60 @@ async def handle_link_repo_project_turn(
     if named_repo:
         return None  # a turn naming a repository is a new request: routes normally
 
-    from services.intent_service.pre_classifier import PreClassifier
+    if intent_service is None:
+        return None  # nothing to consult or arm with: the turn routes normally
 
-    if (
-        PreClassifier.pre_classify(text) is not None
-        or len(text.split()) > _MAX_PROJECT_ANSWER_WORDS
-    ):
-        logger.info("link_repo_project_question_released", session_id=session_id)
+    from services.intent_service.armed_turn_consult import (
+        ArmedReplyOutcome,
+        classify_armed_reply,
+    )
+
+    consult = await classify_armed_reply(
+        text,
+        user_id,
+        session_id=session_id,
+        intent_service=intent_service,
+        answering_operations=PROJECT_ANSWERING_OPERATIONS,
+    )
+    if consult.outcome is ArmedReplyOutcome.RELEASE:
+        logger.info(
+            "link_repo_project_question_released",
+            session_id=session_id,
+            operation=consult.operation,
+            confidence=consult.confidence,
+        )
         return None
+    if consult.outcome is ArmedReplyOutcome.CONFIRM:
+        # Meaning is uncertain (a clarify, a sub-threshold read, or no consult at all):
+        # ask the same question again for the same bound repository. It never goes to
+        # the floor, and nothing is looked up or written.
+        record = _project_record(
+            str(user_id), repo_name, str(payload.get("original_message") or "")
+        )
+        intent_service.workflow_offer_service.set_pending_offer(
+            session_id, record, user_id=str(user_id)
+        )
+        logger.info("link_repo_project_question_reasked", session_id=session_id)
+        return {
+            "message": record["question"],
+            "intent_data": {
+                "category": "portfolio",
+                "action": CLARIFY_LINK_REPO_PROJECT_WORKFLOW,
+                PROJECT_PENDING_FLAG: True,
+            },
+            "requires_clarification": True,
+        }
 
-    answer = text  # whitespace-trimmed above; compared with stored names, nothing else read
+    # BIND. A bare answer (the router found no command) is the name as typed. When the
+    # router read the turn as link_repo, its project or name arg is the name to LOOK UP;
+    # either way the project is resolved among the person's own, never trusted from args.
+    answer = text
+    if consult.operation in PROJECT_ANSWERING_OPERATIONS:
+        for key in ("project", "name"):
+            value = (consult.args or {}).get(key)
+            if isinstance(value, str) and value.strip():
+                answer = value.strip()
+                break
     project = await find_link_project(answer, str(user_id))
     if project is None:
         return {
