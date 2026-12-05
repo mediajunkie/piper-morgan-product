@@ -123,6 +123,36 @@ async def test_the_check_is_the_one_the_copy_applies():
     assert "validate_api_key(provider, api_key)" in store and "overall_valid" in store
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("key", [BAD, WELL_FORMED], ids=["a failing key", "a passing key"])
+async def test_the_saved_key_check_makes_no_outbound_call(key, monkeypatch):
+    """Arch's pin, HOST's condition of landing (2026-12-05). ``validate_api_key`` also runs
+    ``KeyLeakDetector.check_key_leaked``, which today does local checks only. If a
+    leak-database lookup is ever wired there (#932), this check would start sending
+    key-derived data out from both setup routes without anyone touching setup."""
+    import socket
+
+    why = (
+        "saved_key_would_be_refused opened a network connection. It runs on the setup "
+        "routes with the key saved at the terminal. If #932 (a leak-database lookup in "
+        "KeyLeakDetector) has been wired, decide this path on purpose with HOST: the "
+        "setup check must not send key-derived data to a third party."
+    )
+    attempts = []
+
+    def refuse(*args, **kwargs):
+        attempts.append(args[1:] or args)
+        raise AssertionError(why)
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket.socket, "connect_ex", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    monkeypatch.setattr(socket, "getaddrinfo", refuse)
+    refused = await setup.saved_key_would_be_refused("anthropic", key)
+    assert refused is (key == BAD)
+    assert attempts == [], why
+
+
 def test_both_routes_ask_before_they_answer():
     for route in (setup.use_keychain, setup.check_keychain):
         src = inspect.getsource(route)
