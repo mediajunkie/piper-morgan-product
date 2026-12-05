@@ -139,6 +139,20 @@ MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
     # Only the tier changes: temperature and max_tokens are what "reasoning" gave them.
     # A new task name needs an entry here: tests/unit/services/llm/
     # test_every_task_name_has_a_config_2536.py reads every ``task_type=`` the app passes.
+    # Issue 2534 (Arch's levers, 2026-12-05; measured in dev/2026/12/05/2534-pieces-pricing):
+    # a long file is read in pieces. The map call (one per piece) is on the LIGHT tier
+    # with a hard 300-token cap; the reduce call is on the default tier, capped at 1,000
+    # tokens, half of "summarize", so the summary is shorter and the wait with it.
+    "document_map": {  # document_analyzer: one digest per piece of a long file
+        "model_tier": "light",
+        "temperature": 0.2,
+        "max_tokens": 300,
+    },
+    "document_reduce": {  # document_analyzer: the summary over a long file's digests
+        "model_tier": "default",
+        "temperature": 0.7,
+        "max_tokens": 1000,
+    },
     "summarize": {  # document_analyzer: every document summary
         "model_tier": "default",
         "temperature": 0.7,
