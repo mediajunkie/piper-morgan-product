@@ -86,6 +86,15 @@ The constraint is one builder (Lead, with coding agents) plus Arch's reads. So e
 
 **PPM's recommendation: (b).** The value-proposition read concluded that learning and trust are what make Piper an assistant, and the waitlist bar waits on V1. The documents pass is sound, but nobody is waiting on it, because uploads already work, read and summarize. Either way, xian's two hand-steps (the memory read, 2244's CLI check) can happen in sprint 4 so D3 isn't blocked when it comes.
 
+## HOST's custody lines (01M93NKYJ1, folded in `10:00`)
+
+- **D4: an association never confers access.** It says where a document is relevant. Reading it still checks that the reader owns it, or that the owner gave it to them. This is a rule and a pin.
+- **D3: "index by default" waits on D3a.** Until local embeddings ship, indexing by default would send every uploaded document's chunks to OpenAI on the account's key. So the default turns on with D3a, and the words say "indexed on this server" only once that's true. This ties D3b's default to D3a's landing, in either sprint option.
+- **D2 and D6: every new store** (chunks, the new collection, the association rows) **is named in `erase_user.py`'s plan in the same change that creates it.**
+- 2534 adds volume, not a new recipient. HOST reads Lead's cost line.
+
+**Arch (01M93NDZQ3):** Lead's one-pass plan (D1, D2 and D3a) is accepted, and V1's mechanism ruling can come inside sprint 4. 2135 is now owner:arch and framed as V1.
+
 ## The roadmap update
 
 The Production milestone is 1.0. This proposal makes its spine:
