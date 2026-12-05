@@ -800,6 +800,11 @@ corpus:
     source: "phase3-args/create_todo text — #1976 alpha 4bd1a236e9 2026-10-11 (Web's served run: the stored title was 'to web test one')"
     expected_args: {"text": "web test one"}
     notes: "args row (Arch's (a) shape): the router must name the todo's own words WITHOUT the command lead-in — 'add a todo to X' is a todo ABOUT X. The handler consumes inversion_args.text (#1976) with the regex extractor as the fallback; the regex alone stores 'to web test one'."
+  - phrase: "link pipermorgan/piper-test"
+    category: PORTFOLIO
+    expected: action:link_repo
+    source: "issue-2539 beta 0d82a686c6 2026-12-05 (Web's served run, Anthropic: not-recognized, action link_github_repo)"
+    notes: "A repository named with no project. On Anthropic the router made two calls and did not settle, 3 of 3 locally (dev/2026/12/05/2526-link-unlink-local/), and the legacy classifier emitted link_github_repo, a name registered nowhere. Arch 2026-12-05 (mail 01M93VNW4B): the name is aliased to link_repo's entry, and the router's own miss is MEASURED by this row, not patched; a render lever for it is its own candidate under rule 7. The handler asks the armed which-project question and writes nothing."
   - phrase: "add a todo: zz handle the vendor call"
     category: EXECUTION
     expected: action:create_todo
