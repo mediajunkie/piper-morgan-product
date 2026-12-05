@@ -128,6 +128,44 @@ def test_any_closing_question_on_that_turn_goes_whatever_it_asks():
         assert without_closing_question(SERVED_LIST + question) == SERVED_LIST.rstrip()
 
 
+SERVED_LIST_3 = (
+    "Here are your open todos:\n\n1. send the invites\n2. book the venue\n3. order flyers\n"
+    "4. call the printer\n5. zz handle the vendor call\n\n"
+)
+#: Beta f832e61f51, Web 01M91V2GCR: the question sits in a bracketed last paragraph.
+SERVED_REPLY_3 = SERVED_LIST_3 + (
+    "(I see 5 here — the earlier view showed 7, so it looks like a couple may have shifted "
+    'since then. Want me to go ahead and delete "zz handle the vendor call" as we discussed?)'
+)
+
+
+def test_a_bracketed_last_paragraph_that_ends_in_a_question_goes_whole():
+    """Arch and CXO (issue 2521): the aside around a re-offer goes with it. This one also
+    held a claim the model made up ("the earlier view showed 7 ... shifted")."""
+    assert without_closing_question(SERVED_REPLY_3) == SERVED_LIST_3.rstrip()
+    note = note_from_ask(delete_confirm_question("zz handle the vendor call"))
+    assert finish_reply(SERVED_REPLY_3, note) == (
+        SERVED_LIST_3.rstrip() + '\n\nI haven\'t deleted "zz handle the vendor call".'
+    )
+    # In emphasis, and with trailing blank lines.
+    assert without_closing_question(SERVED_LIST + "*(Still want it deleted?)*\n\n") == (
+        SERVED_LIST.rstrip()
+    )
+
+
+def test_a_bracketed_last_paragraph_that_ends_in_a_statement_stays():
+    reply = SERVED_LIST + "(That is everything open right now.)"
+    assert without_closing_question(reply) == reply
+    # A question earlier in a bracketed paragraph that ends in a statement stays too.
+    reply = SERVED_LIST + "(Did the count change? It shows five now.)"
+    assert without_closing_question(reply) == reply
+
+
+def test_only_the_last_paragraph_is_ever_removed():
+    reply = "(Want the short version?)\n\n" + SERVED_LIST.rstrip()
+    assert without_closing_question(reply) == reply
+
+
 def test_a_reply_with_no_closing_question_is_unchanged():
     reply = SERVED_LIST.rstrip()
     assert without_closing_question(reply) == reply

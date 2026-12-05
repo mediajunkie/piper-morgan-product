@@ -161,11 +161,23 @@ def without_closing_question(message: str) -> str:
     closing offer on that turn goes too; that cost is accepted.
 
     A question that is not the last sentence stays. A reply with no closing question is
-    returned unchanged. A reply that is nothing but the question comes back empty, and
+    returned unchanged. A bracketed last paragraph that ends in a statement stays. A reply that is nothing but the question comes back empty, and
     :func:`finish_reply` then says the line alone."""
     from services.intent_service.unarmed_offer import _CLOSING_QUOTES, _split_sentences
 
     text = message.rstrip()
+    # A last paragraph in brackets that ends in a question goes WHOLE (Arch and CXO,
+    # 2026-12-04, issue 2521). Served on beta f832e61f51: "(I see 5 here — the earlier
+    # view showed 7, so it looks like a couple may have shifted since then. Want me to
+    # go ahead and delete "X" as we discussed?)". The question ended "?)" and so was
+    # not seen; and the aside around it held a claim the model made up. Removing only
+    # the question would have left that claim beside the true line. Bounded: the last
+    # paragraph only, only when it opens with a bracket and ends in a question mark and
+    # a closing bracket. Nothing reads what it says.
+    head, _blank, last_paragraph = text.rpartition("\n\n")
+    bare = last_paragraph.strip().strip("*_ ")
+    if bare.startswith("(") and bare.rstrip(_CLOSING_QUOTES + "*_ ").endswith("?)"):
+        return head.rstrip()
     spans = [(s, e) for s, e in _split_sentences(text) if text[s:e].strip()]
     if not spans:
         return message
