@@ -262,8 +262,10 @@ class TestCensusDenominators:
         claimed = sum(1 for r in records if r.claim.pattern_list is not None)
         unclaimed = sum(1 for r in records if r.claim.pattern_list is None)
         assert claimed + unclaimed == len(records)
-        assert claimed + unclaimed == 635, (
-            "the corpus is 635 rows as of the 2026-12-04 issue 2512 deliberate-mark row (+1, 'add a "
+        assert claimed + unclaimed == 636, (
+            "the corpus is 636 rows as of the 2026-12-05 issue 2539 row (+1, 'link "
+            "pipermorgan/piper-test', link_repo, routing only; Arch's ruling, mail 01M93VNW4B); "
+            "635 as of the 2026-12-04 issue 2512 deliberate-mark row (+1, 'add a "
             "todo: zz handle the vendor call', create_todo, routing only; Arch's re-ruling, mail "
             "01M91JY7F2); 634 as of the 2026-12-02 issue 2500 served row (+1, 'draft an "
             "issue: login page fails to load on Safari', create_issue, framing: compose; Arch's "
