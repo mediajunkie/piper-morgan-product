@@ -357,3 +357,8 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 
 ### OWED[key: web-bracket-and-due-reread; to: lead; by: trigger: Lead's mail that beta serves the bracketed-paragraph fix and 2524's fix]
 **Filed**: 2026-12-04. seat-tester-1, fresh chat: add a todo: tomorrow call mom (what is stored and what the reply says); a delete confirm, a list turn (reply is the list and the one line, no question, no invented aside), then clean up. Quote whole; CXO judges (CXO 01M91VM7D1, Lead 01M91V80TX, issue 2524).
+
+**Closed 2026-12-04**: web-bracket-and-due-reread served on beta 58cc5e7f9d (mail 01M91ZQ6CJ); the bracketed aside did not appear in the sample, so the new rule is untested served; residual row below.
+
+### OWED[key: web-bracket-aside-sample; to: lead; by: trigger: a natural occurrence of a bracketed closing question on a dropped-confirm turn, or Lead's ask for more samples]
+**Filed**: 2026-12-04. Run the delete-confirm then show-my-todos pair again only on Lead's or CXO's ask; quote whole.
