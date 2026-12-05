@@ -40,6 +40,22 @@ LINK_REPO_REPOSITORY_KIND = "link_repo_repository_question"
 CLARIFY_LINK_REPO_REPOSITORY_WORKFLOW = "clarify_link_repo_repository"
 REPOSITORY_PENDING_FLAG = "link_repo_repository_question_pending"
 
+# Issue 2539 (Arch's ruling reversing his 2526 statement for this branch, mail
+# 01M93VQXPC; CXO's words, 2026-12-05): a repository named and no project. The carrier
+# mirrors the which-repository one: the repository is bound at ask time exactly as typed;
+# the answer is resolved among the person's own projects (``find_link_project``); a found
+# project arms the same bound ``Link {repo} to {project}? (yes/no)``; a name that is not
+# found gets the not-found line; nothing is written before that "yes".
+LINK_REPO_PROJECT_KIND = "link_repo_project_question"
+CLARIFY_LINK_REPO_PROJECT_WORKFLOW = "clarify_link_repo_project"
+PROJECT_PENDING_FLAG = "link_repo_project_question_pending"
+# CXO 2026-12-05 (verbatim). Rendered only where its record is armed (the #1766 rule).
+WHICH_PROJECT_QUESTION = "Which project should I link {repo} to? Say its name."
+# PROPOSED (CXO to judge): a "no" to the which-project question. A statement.
+PROJECT_DECLINE_LINE = "Okay, I won't link {repo}. Nothing has been changed."
+# How long an answer to the which-project question may be and still be read as a name.
+_MAX_PROJECT_ANSWER_WORDS = 6
+
 # CXO 11-06 15:58 (verbatim). Named *_QUESTION: rendered only where the record that
 # stores it as ``question`` is armed (the #1766 rule).
 WHICH_REPOSITORY_QUESTION = "Which repository should I link to {project}? Say it as owner/name."
@@ -110,6 +126,44 @@ def arm_which_repository(
     record = _repository_record(principal, str(project.id), str(project.name), original_message)
     offers.set_pending_offer(session_id, record, user_id=principal)
     logger.info("link_repo_repository_question_armed", session_id=session_id)
+    return record["question"]
+
+
+def _project_record(
+    principal: Optional[str], repo_name: str, original_message: str
+) -> Dict[str, Any]:
+    question = WHICH_PROJECT_QUESTION.format(repo=repo_name)
+    return {
+        "workflow_type": CLARIFY_LINK_REPO_PROJECT_WORKFLOW,
+        "question": question,
+        "pending_action": {
+            "kind": LINK_REPO_PROJECT_KIND,
+            "action": CLARIFY_LINK_REPO_PROJECT_WORKFLOW,
+            "user_id": principal,
+            "repo_name": repo_name,
+            "original_message": original_message,
+            "summary": f"link {repo_name} to a project",
+        },
+        "decline_message": PROJECT_DECLINE_LINE.format(repo=repo_name),
+    }
+
+
+def arm_which_project(
+    offers: Any,
+    session_id: Optional[str],
+    principal: Optional[str],
+    repo_name: str,
+    original_message: str,
+) -> Optional[str]:
+    """Arm CXO's which-project question for ``repo_name`` and return it, or None when
+    there is nowhere to arm it (then it is not asked, and the caller says the
+    statement instead)."""
+    if offers is None or not session_id:
+        logger.warning("link_repo_project_question_not_armed", session_id=session_id)
+        return None
+    record = _project_record(principal, repo_name, original_message)
+    offers.set_pending_offer(session_id, record, user_id=principal)
+    logger.info("link_repo_project_question_armed", session_id=session_id)
     return record["question"]
 
 
@@ -279,6 +333,154 @@ async def run_clarify_link_repo_repository_workflow(
             "category": "portfolio",
             "action": CLARIFY_LINK_REPO_REPOSITORY_WORKFLOW,
             REPOSITORY_PENDING_FLAG: True,
+        },
+        "requires_clarification": True,
+    }
+
+
+async def handle_link_repo_project_turn(
+    pending_offer: Dict[str, Any],
+    message: str,
+    session_id: Optional[str],
+    user_id: Optional[str],
+    intent_service: Any,
+) -> Optional[Dict[str, Any]]:
+    """Issue 2539: the ANSWER half of the which-project question, at the pop seam.
+
+    The answer is taken as a project name and looked up among the person's own projects
+    with ``find_link_project`` (the handler's lookup, a read). Found: the bound
+    ``Link {repo} to {project}? (yes/no)`` is armed, with the repository exactly as it
+    was typed on the asking turn; nothing is written here. Not found: the not-found
+    line, a statement, nothing armed. ``None`` falls through to the generic seam: a
+    decline, a bare "yes" (the registered landing re-asks), a state question, a turn
+    that names its own repository, or any claimed or longer command, which routes
+    normally (the record is already popped). No meaning is read from the answer: it is
+    compared with stored project names."""
+    payload = pending_offer.get("pending_action") or {}
+    if payload.get("kind") != LINK_REPO_PROJECT_KIND:
+        return None
+    text = (message or "").strip()
+    if not text:
+        return None
+    from services.intent_service.reminder_clear import _principal_mismatch
+
+    if not user_id or _principal_mismatch(payload, user_id):
+        logger.warning(
+            "link_repo_project_principal_mismatch",
+            offer_user=payload.get("user_id"),
+            turn_user=user_id,
+        )
+        return {
+            "message": PRINCIPAL_MISMATCH_LINE,
+            "intent_data": {
+                "category": "portfolio",
+                "action": CLARIFY_LINK_REPO_PROJECT_WORKFLOW,
+                "principal_mismatch": True,
+            },
+        }
+
+    from services.intent_service.acceptance import (
+        AcceptanceVerdict,
+        declared_axes_for_workflow,
+        evaluate_acceptance,
+    )
+
+    axes = declared_axes_for_workflow(CLARIFY_LINK_REPO_PROJECT_WORKFLOW)
+    verdict = evaluate_acceptance(
+        text,
+        effect=axes[0] if axes else None,
+        outwardness=axes[1] if axes else None,
+        armed_question=pending_offer.get("question"),
+    )
+    if verdict in (
+        AcceptanceVerdict.STATE_QUESTION,
+        AcceptanceVerdict.DECLINE,
+        AcceptanceVerdict.ACCEPT,
+    ):
+        return None
+
+    repo_name = str(payload.get("repo_name") or "")
+    from services.intent_service.canonical_handlers import resolve_link_repo_request
+
+    named_repo, _named_project = resolve_link_repo_request(text)
+    if named_repo:
+        return None  # a turn naming a repository is a new request: routes normally
+
+    from services.intent_service.pre_classifier import PreClassifier
+
+    if (
+        PreClassifier.pre_classify(text) is not None
+        or len(text.split()) > _MAX_PROJECT_ANSWER_WORDS
+    ):
+        logger.info("link_repo_project_question_released", session_id=session_id)
+        return None
+
+    answer = text  # whitespace-trimmed above; compared with stored names, nothing else read
+    project = await find_link_project(answer, str(user_id))
+    if project is None:
+        return {
+            "message": PROJECT_NOT_FOUND_LINE.format(name=answer),
+            "intent_data": {
+                "category": "portfolio",
+                "action": "link_repo",
+                "confidence": 1.0,
+                "context": {"repo_name": repo_name, "error": "project_not_found"},
+            },
+            "requires_clarification": False,
+        }
+    offer = _bound_confirm(
+        str(user_id),
+        repo_name,
+        str(project.id),
+        str(project.name),
+        str(payload.get("original_message") or ""),
+    )
+    intent_service.workflow_offer_service.set_pending_offer(
+        session_id, offer.offer, user_id=str(user_id)
+    )
+    logger.info("link_repo_project_bound_confirm_armed", session_id=session_id)
+    return {
+        "message": offer.question,
+        "intent_data": {
+            "category": "portfolio",
+            "action": "link_repo",
+            "confidence": 1.0,
+            "destructive_confirmation_pending": True,
+        },
+        "requires_clarification": True,
+    }
+
+
+async def run_clarify_link_repo_project_workflow(
+    session_id: str,
+    user_id: Optional[str] = None,
+    context: Optional[Dict[str, Any]] = None,
+) -> Any:
+    """Generic-accept landing (registered ``clarify_link_repo_project``,
+    action_triggered=False): a bare "yes" names no project, so ask again for the same
+    bound repository and re-arm it. effect: READ."""
+    ctx = context or {}
+    payload = ctx.get("pending_action") or {}
+    intent_service = ctx.get("intent_service")
+    if payload.get("kind") != LINK_REPO_PROJECT_KIND or intent_service is None:
+        logger.error(
+            "link_repo_project_missing_or_foreign_payload",
+            kind=payload.get("kind"),
+            has_intent_service=intent_service is not None,
+        )
+        return None
+    record = _project_record(
+        payload.get("user_id"),
+        str(payload.get("repo_name") or ""),
+        str(payload.get("original_message") or ""),
+    )
+    intent_service.workflow_offer_service.set_pending_offer(session_id, record, user_id=user_id)
+    return {
+        "message": record["question"],
+        "intent_data": {
+            "category": "portfolio",
+            "action": CLARIFY_LINK_REPO_PROJECT_WORKFLOW,
+            PROJECT_PENDING_FLAG: True,
         },
         "requires_clarification": True,
     }
