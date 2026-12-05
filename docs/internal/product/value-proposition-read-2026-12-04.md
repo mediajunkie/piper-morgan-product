@@ -44,3 +44,29 @@ Thirty minutes, possibly beside the document discussion in sprint 4 week 1:
 I'd come out of it with one line for the cohort note's "what Piper is for".
 
 Verified how: the invitation draft's "What I'd love you to try" and "What this beta is" paragraphs, read 12-04 (`docs/internal/planning/comms/beta-invitation-letter-draft-2026-10-30.md`); PDR-005 Amendment 1's heading; the open Production counts by `gh issue list --milestone Production` titles, read 12-04; the served claims are from each issue's served rows as recorded this sprint (not re-read today, except PZ's connector read at 09:01). The judgment calls (what's distinctive, the stopping test) are mine.
+
+---
+
+## xian's first response (12-05, in conversation with PPM; recorded by PPM `08:26`)
+
+The opening frame: **separate the aspirational vision from what's true of the MVP, then decide the path.** His points on the one-line position:
+- How does it compare with the baseline of "a well-prompted consumer AI"?
+- It doesn't mention product management. Is Piper's value universal?
+- A colleague who reads everything and is honest is a passive observer. The missing piece is **what Piper actually does for you.**
+- Piper is an assistant: the intern, assistant or apprentice spectrum, with a path to more trust, a better grasp of what's needed, and more responsibility given by the principal.
+- The line is honest about the MVP, but on its own it doesn't sound minimally valuable yet.
+
+On the body of the read:
+- **Standup as the core value experience** points at first-time UX and onboarding: Piper should offer or invite the capability most likely to become a habit. Claude alone already does briefings in several ways, so Piper has to do it in a way that's smart about the product context.
+- **Learning:** beyond remembering, Piper is meant to learn. Does it yet?
+- **The trust gauge** that governs how proactive Piper is: worth putting up front? Is it built or working?
+- **"Doesn't lie":** frontier models are improving too. Is it a differentiator against the rising floor of generic services?
+- **The document model** intersects with this, hence talking it through directly first.
+- **Loop in PZ:** as a product lens, and as an agent with experience prototyping how xian would actually use Piper. PZ's cross-analysis with Piper Open counts too.
+- **Todos (side discussion):** AI makes personal todo-keeping easy for anyone. OneJob is better read as a demo of an interaction paradigm, a layer over any existing task manager or unstructured data. Piper should present tasks in the person's preferred view (a OneJob-style stack, a kanban) over sources that are integrated or local, ideally with two-way sync or MCP linking. The same principle applies to documents: federate with existing paradigms rather than duplicate, fight or silo. (OneJob's first integration was GitHub, which flooded the medium; it moved to Todoist pending better filtering.)
+- The hardest claims are about behaviour (habit). Those are goals to tune to.
+
+## PPM's answers on the facts xian asked (12-05, `gh` this hour)
+
+- **Learning:** not yet, beyond explicit teaching. https://github.com/mediajunkie/piper-morgan-product/issues/1735 (open, Production): the personalization learning loop is disconnected at every joint. What works is explicit: "make X mean Y", stored with an undo (955).
+- **The trust gauge:** built, but frozen. https://github.com/mediajunkie/piper-morgan-product/issues/2135 (open, Production): no turn path records an interaction, so every account stays at Stage 1. Push-mode insights (1032, closed) exist for Stage 3 and up, so no account can reach them.
