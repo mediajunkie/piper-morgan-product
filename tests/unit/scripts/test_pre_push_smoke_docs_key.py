@@ -215,3 +215,12 @@ def test_the_hook_treats_a_failed_write_as_ineligible_before_reading_the_file():
     failed = block.index('[ -e "$docs_reads.failed" ]')
     assert failed < block.index('[ -f "$docs_reads" ]') < block.index("pass_record smoke-nodocs")
     assert 'docs_note="docs_audit=write-failed"' in block[: block.index("elif")]
+
+
+def test_the_audit_file_lives_in_a_private_directory():
+    # HOST 01M93RCTJK: a bare mktemp name, deleted and re-created, could be taken first by
+    # another local user in a shared temp folder; mktemp -d is mode 0700.
+    text = HOOK.read_text()
+    assert 'docs_reads_dir="$(mktemp -d ' in text
+    assert 'docs_reads="$docs_reads_dir/reads"' in text
+    assert not re.search(r'docs_reads="\$\(mktemp ', text)

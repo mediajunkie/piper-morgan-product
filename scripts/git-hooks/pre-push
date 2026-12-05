@@ -497,7 +497,7 @@ if [ "$lock_acquired" -ne 1 ]; then
 fi
 
 cleanup() {
-  [ -n "${docs_reads:-}" ] && rm -f "$docs_reads" "$docs_reads.failed"
+  [ -n "${docs_reads_dir:-}" ] && rm -f "$docs_reads_dir/reads" "$docs_reads_dir/reads.failed" && rmdir "$docs_reads_dir" 2>/dev/null
   if [ "$lock_strategy" = "mkdir" ]; then
     rmdir "$common/piper-prepush-smoke.lock" 2>/dev/null
   fi
@@ -507,7 +507,10 @@ trap cleanup EXIT
 
 echo "pre-push: code path touched ($touched) — running the smoke set (~1 min, lock=$lock_strategy)…" >&2
 docs_audit_dir="$top/scripts/git-hooks/smoke-docs-audit"
-docs_reads="$(mktemp "${TMPDIR:-/tmp}/piper-smoke-docs.XXXXXX" 2>/dev/null)" && rm -f "$docs_reads"
+# A private directory (mktemp -d is mode 0700), so no other local user can create the file's
+# name first (HOST 01M93RCTJK). The audit creates "reads" inside it at startup.
+docs_reads=""
+docs_reads_dir="$(mktemp -d "${TMPDIR:-/tmp}/piper-smoke-docs.XXXXXX" 2>/dev/null)" && docs_reads="$docs_reads_dir/reads"
 out="$(cd "$top" && POSTGRES_PORT="${POSTGRES_PORT:-5433}" \
   PYTHONPATH="$docs_audit_dir${PYTHONPATH:+:$PYTHONPATH}" PIPER_SMOKE_DOCS_OUT="${docs_reads:-}" \
   PIPER_SMOKE_DOCS_ROOT="$top" PIPER_SMOKE_DOCS_KEPT="$smoke_docs_kept" \
