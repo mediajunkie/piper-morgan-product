@@ -184,16 +184,17 @@ class NotionIntegrationRouter:
     async def ais_available(self, user_id: Optional[str] = None) -> bool:
         """``is_available`` through the one read path (#2238): the user's key is
         read the way the save wrote it (``NotionConfigService.ais_configured``).
-        Same contract as :meth:`is_available`: principal-less callers fall back
-        to the global check, and it never raises."""
-        if user_id:
-            try:
-                cfg = self.config_service or NotionConfigService()
-                return await cfg.ais_configured(user_id)
-            except Exception:
-                return False
+        It never raises.
+
+        Issue 2519 (2026-12-05): with no principal the answer is False. It used to
+        fall back to the global ``is_configured()``, which a server-level Notion key
+        could satisfy for a caller nobody had identified. All three callers pass the
+        turn's user id (``intent_service.py``), so no served turn changes."""
+        if not user_id:
+            return False
         try:
-            return self.is_configured()
+            cfg = self.config_service or NotionConfigService()
+            return await cfg.ais_configured(user_id)
         except Exception:
             return False
 
