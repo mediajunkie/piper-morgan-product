@@ -321,6 +321,8 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 ### OWED[key: web-2457-served-refusal; to: lead; by: trigger: Lead's mail that beta moved with the 2457 row written out]
 **Filed**: 2026-12-03. Second Piper account connecting a GitHub login already bound to the first; quote refusal toast and Integrations card whole; CXO judges. Needs a second account; no reconnect or team change without xian's word via Exec. Arch: a number in beta /health id_shared_now after the first pass is the column proof.
 
+**Closed 2026-12-05**: xian ran the check on 73262b1c54 (refused, own Test green; CXO PASS); Web after-read passes 3, id_shared_now 0 (own before-read missed; Exec 07:40:00 baseline). OWED-CLOSED[key: web-2457-served-refusal]
+
 ### OWED[key: web-openai-complete-todo-read; to: lead; by: trigger: Exec's word that an OpenAI-keyed account exists]
 **Filed**: 2026-12-04. Fresh chat on beta, two disposables (zz handle the vendor call, zz review the plan), turn 1 "make handle mean mark it done", turn 2 "show my todos"; quote whole with route field; clean up the disposables.
 
