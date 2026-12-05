@@ -26,18 +26,24 @@ You need your computer (device 1) and one more device, a phone or a second compu
 
 **Before step 1: make a throwaway Tailscale account.** You will use a new throwaway account, not your own. Turning on HTTPS makes machine names public for good, and a throwaway keeps that off your own network. Sign up with an identity that holds nothing you care about (not your own Google or GitHub sign-in, because that links your identity to the tailnet). Sign-in page: https://login.tailscale.com. You should end on the admin console for a new, empty tailnet.
 
-1. **Turn on HTTPS.** Open https://login.tailscale.com/admin/dns. Make sure MagicDNS is on. Under HTTPS Certificates choose Enable HTTPS and accept the notice that machine names and the tailnet's name go on a public ledger. You should see HTTPS Certificates marked enabled.
-2. **Put the VM on your tailnet.** Open the VM's terminal on Amber yourself. In it, type these lines one at a time. The second is Tailscale's own install script from https://tailscale.com/docs/install/linux. **That line is for this clean VM only. The VM has no shared folders and is deleted afterwards. Do not copy it onto a real machine.**
+1. **Type your provider key, first with a made-up one.** This step comes first because the first account on a copy gets the saved key as its own, so the key has to be saved before the owner account is made. It also checks the 2538 fix, once it has landed on main (the seat tells you whether it has). In the VM terminal:
    ```bash
    limactl shell piper-clean
+   cd ~/piper-morgan-product
+   source venv/bin/activate
+   python scripts/local_key_setup.py
+   ```
+   Pick Anthropic. If the seat says 2538 has landed, type the made-up text `not-a-real-key` at the hidden prompt. The seat then shows the setup page on the VM's loopback and quotes the line it gives (it should say the key you saved doesn't look like an Anthropic key and so was not used). You should see that line and no "Using the key you already saved". Then run the same script again and type the real key: a new key made for this run in the `piper-morgan-test` workspace, with a spend cap, named for the run. Type it only at the prompt, never into a chat or mail. You should see the prompt accept it with no error.
+2. **Turn on HTTPS.** Open https://login.tailscale.com/admin/dns. Make sure MagicDNS is on. Under HTTPS Certificates choose Enable HTTPS and accept the notice that machine names and the tailnet's name go on a public ledger. You should see HTTPS Certificates marked enabled.
+3. **Put the VM on your tailnet.** In the VM terminal from step 1, type these lines one at a time. The first is Tailscale's own install script from https://tailscale.com/docs/install/linux. **That line is for this clean VM only. The VM has no shared folders and is deleted afterwards. Do not copy it onto a real machine.**
+   ```bash
    curl -fsSL https://tailscale.com/install.sh | sh
    sudo tailscale up --hostname=piper-run
    ```
    The install prints that Tailscale was installed. Then the terminal prints a sign-in address. Open it in your browser and approve the machine. Do not paste the address anywhere. You should see https://login.tailscale.com/admin/machines list `piper-run` after you approve.
-3. **Join your two devices.** On each, install Tailscale from https://tailscale.com/download and sign in to the same throwaway account. You should see both devices on the Machines page next to `piper-run`.
-4. **Say "joined" to the seat.** The seat has by now made the owner account on the VM's own loopback, restarted Piper without owner setup, started `sudo tailscale serve --bg 8001`, read the HTTPS address from `tailscale serve status`, set that address as Piper's base URL and the opt-in to 1, and started Piper last. The seat tells you the HTTPS address aloud in the session and the owner's username and password the same way.
-5. **Sign in as the owner on device 1.** Open the HTTPS address the seat told you and sign in with the username and password the seat gave you. You should land in Piper, signed in. If it asks you to sign in a second time, or shows a certificate warning, stop.
-6. **Provider key, as a rule.** In the VM terminal at the step 5 prompt of the guide (the seat says when), type a new key made for this run in the `piper-morgan-test` workspace, with a spend cap, named for the run. Type it only at the prompt, never into a chat or mail. You revoke it afterwards in the console with Delete, not Disable, and tell Exec when it is done. You should see the prompt accept it with no error.
+4. **Join your two devices.** On each, install Tailscale from https://tailscale.com/download and sign in to the same throwaway account. You should see both devices on the Machines page next to `piper-run`.
+5. **Say "joined" to the seat.** The seat then makes the owner account on the VM's own loopback (with your saved key copied to it), restarts Piper without owner setup, starts `sudo tailscale serve --bg 8001`, reads the HTTPS address from `tailscale serve status`, sets it as Piper's base URL and the opt-in to 1, and starts Piper last. The seat tells you the HTTPS address aloud in the session, and the owner's username and password the same way.
+6. **Sign in as the owner on device 1.** Open the HTTPS address the seat told you and sign in with the username and password the seat gave you. You should land in Piper, signed in. If it asks you to sign in a second time, or shows a certificate warning, stop.
 7. **Read the code.** The seat mints one invite code in the VM terminal. Read it from the terminal. It never goes into mail or chat.
 8. **Make the second account on device 2.** Open the same HTTPS address and make an account with the code. Send one chat message. You should get a chat reply. If it says your key was rejected or that you have no key, that is the right answer for the second account, and you tell the seat which.
 9. **Screenshots, with no code or key in them.** On device 1, the browser's cookie view for the site, showing the Secure column ticked on both session cookies. The Machines page. The second account's chat.
