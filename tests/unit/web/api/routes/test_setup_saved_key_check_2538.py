@@ -153,6 +153,24 @@ async def test_the_saved_key_check_makes_no_outbound_call(key, monkeypatch):
     assert attempts == [], why
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("provider", ["notion", "gemini"])
+async def test_a_provider_the_copy_never_applies_to_is_not_judged(provider):
+    """The copy takes ``saved_key_provider``, which accepts only the providers a reply can
+    be served on (#2368). A saved Notion or Gemini key is never copied, so this check
+    does not judge it and those routes answer as they did before 2538."""
+    from services.llm.request_key import PER_REQUEST_CLIENT_PROVIDERS
+
+    assert provider not in PER_REQUEST_CLIENT_PROVIDERS
+    assert {"anthropic", "openai"} <= set(PER_REQUEST_CLIENT_PROVIDERS)
+    assert await setup.saved_key_would_be_refused(provider, BAD) is False
+    with _keychain(BAD):
+        checked = await setup.check_keychain(provider)
+        used = await setup.use_keychain(setup.KeychainUseRequest(provider=provider))
+    assert checked.exists is True
+    assert used.success is True and "doesn't look like" not in used.message
+
+
 def test_both_routes_ask_before_they_answer():
     for route in (setup.use_keychain, setup.check_keychain):
         src = inspect.getsource(route)

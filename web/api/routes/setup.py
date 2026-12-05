@@ -765,9 +765,17 @@ async def saved_key_would_be_refused(provider: str, api_key: str) -> bool:
     store_user_key``, which runs ``APIKeyValidator.validate_api_key`` (the #268 format and
     strength check) and raises when ``overall_valid`` is False. This asks that same
     validator the same question, so "Use saved key" never says a key is in use that the
-    copy will then refuse. No provider is called and nothing is stored or logged."""
+    copy will then refuse. No provider is called and nothing is stored or logged.
+
+    Only for a provider the copy can apply to: ``saved_key_provider`` accepts the
+    providers in ``PER_REQUEST_CLIENT_PROVIDERS`` and nothing else (#2368), so a saved
+    key for any other provider (Notion, Gemini) is never copied and is not judged here.
+    Those routes answer as they did before."""
+    from services.llm.request_key import PER_REQUEST_CLIENT_PROVIDERS
     from services.security.api_key_validator import APIKeyValidator
 
+    if provider not in PER_REQUEST_CLIENT_PROVIDERS:
+        return False
     report = await APIKeyValidator().validate_api_key(provider, api_key)
     return not report.overall_valid
 
