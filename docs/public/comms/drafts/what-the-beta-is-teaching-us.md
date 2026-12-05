@@ -88,7 +88,7 @@ caption: ''
 - Beat 4: Nov 26 l40, l158, l41 (rulings 09:18 to 09:30, before the sitting), l63; all read this time.
 - Beat 5: Nov 27 l43, l45 (read this time), l44, l186. Issue 2261 CLOSED 11-27 16:56 PT per GitHub (the omnibus says 17:05). Issue 2468 (the defect) still OPEN 12-04.
 - Beat 6: Nov 28 l42, l88; Nov 29 l67. Issue 2476 CLOSED 12-02.
-- Beat 7: Dec 1 l47 (read this time); issue 2342 CLOSED 12-01 23:04 PT; issue 2282 OPEN 12-04; Dec 3 l46, l167 (read this time). Issue 2457 is still OPEN: landed, not closed.
+- Beat 7: Dec 1 l47 (read this time); issue 2342 CLOSED 12-01 23:04 PT; issue 2282 CLOSED 12-04 17:43 PT (after the dateline); Dec 3 l46, l167 (read this time). Issue 2457 is still OPEN: landed, not closed.
 
 ## Already told elsewhere
 
@@ -103,7 +103,7 @@ caption: ''
 - Test account names and handles stay out.
 - Prompt numbers (beat 6) were measured at one layer, not served to real testers. Don't write that Piper "now declines correctly".
 - The Dec 3 fix landed, but its issue is still open and it wasn't promoted until after your 22:02 yes. Re-check served status the week you write.
-- Status will move: re-check 2282 and the hold the week you write. If the hold lifts first, that's your ending.
+- Status moved after the dateline (read 12-05): 2282, the front door, CLOSED Dec 4 17:43 PT, so beat 7's "what's left" is true as of Dec 3 only. The hold has NOT lifted: the lift recommendation (`docs/internal/planning/invite-lift-memo-2026-12-04.md`) waits on 2457's second-account check. Re-check the week you write. If the hold lifts first, that's your ending, and the 12-10 post may already have told it.
 - No issue numbers in prose.
 
 ## Possible angles
