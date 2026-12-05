@@ -27,7 +27,7 @@ Everything else is met and served on beta. If you'd rather lift first, the agree
    - the dropped confirm's turn ends "I haven't deleted …" (or "marked … as done") with no question;
    - the todo is unchanged.
    
-   One variant, a bracketed closing question, failed on `f832e61f51`. The fix is on main and rides the next promotion; it isn't served yet. 2513's other rows (the plural pair, the OpenAI reads) moved to [2521](https://github.com/mediajunkie/piper-morgan-product/issues/2521).
+   One variant, a bracketed closing question, failed on `f832e61f51`. *Updated by PPM 12-04 `21:34`:* its fix is served on `58cc5e7f9d`, and the five-try check passed (CXO 01M921JYFBYSNM1DKQVMT6TRFP). 2513's other rows (the plural pair, the OpenAI reads) moved to [2521](https://github.com/mediajunkie/piper-morgan-product/issues/2521).
 2. **A second account can't take a GitHub login another account holds** ([2457](https://github.com/mediajunkie/piper-morgan-product/issues/2457)). The fix and its migration have been on beta since 12-04 07:23, and the shared-login count reads 0. **The one row left is the served refusal.** It needs your second account, which you said yes to this morning. HOST's card has the steps.
 
 ## What a tester gets that they'd notice (all served on beta `f832e61f51` or earlier)
@@ -42,7 +42,7 @@ Everything else is met and served on beta. If you'd rather lift first, the agree
 ## Known issues to name in the cohort note (not hold items)
 
 - **OpenAI:** at least three accounts hold an OpenAI key. Whether their chats run on OpenAI is not read. On OpenAI, three router-hidden replies miss (2507 to 2509), giving a wrong reply. Any write they would trigger asks first (2506's fix), so nothing changes without the person's yes. The router's write screen on OpenAI (2510) runs on the next spend allowance. The invitation names Anthropic only.
-- **Dates in a todo:** "tomorrow call mom" will keep "tomorrow" in the title. That lands with this evening's promotion and isn't served yet. A two-word date ("next friday …") is still lost until todos store due dates (2524's real fix, placed next).
+- **Dates in a todo:** "tomorrow call mom" will keep "tomorrow" in the title. *Updated by PPM 12-04 `21:34`:* that is served on `58cc5e7f9d` ("I've added 'tomorrow call mom' to your list."; Web 01M91ZQ6CJXT7ZZBCNR3GA6Y4B, CXO 01M9209T14CYQZR3MQ7VS50ZAD). A two-word date ("next friday …") is still lost until todos store due dates (2524's real fix, placed next).
 - **Search:** chat searches Notion only, and Notion isn't offered on beta, so a search says it can't search documents yet.
 
 ## Not changed by the lift
