@@ -5,6 +5,8 @@ max_age_days: 1
 ---
 
 # CIO carry-forward — refreshed 2026-11-03 (10:07 START)
+**Now (12-04, 22:07 STOP)**: Day closed. Main CI 12/12 green. No promotion tonight (2467 to beta in the 07:00 window; hold lifted). 12-05 START: re-measure pushes by class, hook cached share, unpushed logs at STOP; then logs-repo recommendation to Exec (01M912PSRQ, draft dev/2026/12/04/logs-repo-scoping-draft.md); re-check heredoc guard reached seats. 12-07 row 10c; ~12-11 row 10b2; 12-29 audit. xian: sweep paste (expect 16 heads), proposal 2, fly deny, fallback file mode.
+
 **Now (12-04, 16:07 WORK)**: Churn fix fully live (gates half on main; hook installed by xian 11:56). Heredoc guard live. methodology-60 filed, rule-7 line written by Arch. Step 1k live; PPM's backfill done (349 owned). Tests-off-main live; whats-armed lists test-db-1/2 and the ledger as readable by design. Open: 12-05 START re-measure (pushes by class, hook cached share, unpushed logs at STOP) + logs-repo recommendation; 12-07 row 10c; 12-11 row 10b2; xian: sweep paste, proposal 2, fly deny.
 
 **Now (12-04, 10:07 START)**: Hook diff (churn 1+1b) e27e14b95e on claude/cio-churn-hook, Lead and HOST read, awaiting Arch; then Pard/xian install. Proposal 2 with xian via Exec (01M912MM7Q). Logs-repo draft dev/2026/12/04/logs-repo-scoping-draft.md, recommend after the 12-05 measurement. Row 10a closed (don't build). whats-armed: the ledger named as readable by design. Sweep paste still xian's (253 heads). Usage 10%.
