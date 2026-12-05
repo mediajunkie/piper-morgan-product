@@ -61,4 +61,4 @@
 - 2526: mirror commit conforms (Arch 01M93NDZQ3); Lead sends the exact secret-edit ask for xian's by-name flip word (01M93NV5WN).
 - Watch: the Opus default for summarize on Anthropic accounts (PPM 01M93NWJSY). If Lead finds it was chosen, it goes to xian's planning session with a price table.
 - Smoke key without docs/ (CIO 01M93S438S): ready to land on Lead's or CIO's merge; installing it into the common hooks dir is xian's or Pard's hand. Ask Pard when it lands.
-- 2526 flip (Lead 01M93S5R4X): xian's two commands (printenv, then secrets set with link_repo,unlink_repo appended to the printed value). Card it ONLY after Lead's promotion 10 mail. Stop if the first prints nothing or either token already.
+- 2526 flip (Lead 01M93S5R4X): xian's two commands (printenv, then secrets set with link_repo,unlink_repo appended to the printed value). Promotion 10 landed 11:24 (beta 0d82a686c6, Lead 01M93TTDQ7); CARDED on rollup v1322. Stop if the first prints nothing or either token already.
