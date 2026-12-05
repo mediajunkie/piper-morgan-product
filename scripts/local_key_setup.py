@@ -21,9 +21,7 @@ What it does:
 
 What it never does: read or write the operating system's keychain, take a key on the
 command line, read a key from an environment variable, print a key, or contact the
-provider. Nothing checks the key against the provider at startup either (issue 2519:
-the server has no key of its own to check). A key the provider rejects shows up on the
-first chat turn, which says so and points at Settings → LLM API Keys.
+provider. Nothing checks the key against the provider at startup either.
 
 Keep ``.env``. The encryption key in it is the only thing that can read the stored
 provider keys; if it is lost, run this again to enter them again.

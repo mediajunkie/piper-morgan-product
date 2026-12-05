@@ -166,10 +166,13 @@ class TestHangDetection:
 
 
 class TestFailThrough:
-    def test_resolution_order_proceeds_to_env_var(self, service, monkeypatch):
-        """The server comes up keyless-but-honest: a hung keychain read falls
-        through to the env-var fallback (documented resolution order), so
-        startup validation proceeds instead of freezing."""
+    def test_a_hung_keychain_cannot_delay_a_key_lookup_and_env_is_no_fallback(
+        self, service, monkeypatch
+    ):
+        """Issue 2519 (was: a hung keychain read fell through to the env-var
+        fallback, 'sk-env-fallback'). ``get_api_key`` reads neither the keychain
+        slot nor the environment now, so a hung keychain cannot be reached from it:
+        the answer is None, at once, and the env key is not returned."""
         monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-env-fallback")
         config = LLMConfigService(keychain_service=service)
 
@@ -178,7 +181,7 @@ class TestFailThrough:
             key = config.get_api_key("anthropic")
             elapsed = time.monotonic() - start
 
-        assert key == "sk-env-fallback"
+        assert key is None
         assert elapsed < 2.0
 
     def test_no_keys_anywhere_returns_none_not_hang(self, service, monkeypatch):

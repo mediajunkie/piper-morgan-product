@@ -66,7 +66,7 @@ Putting a key in a shell profile leaves it in plain text and in shell history, s
 
 ### 3. Verify Setup
 
-Start Piper, sign in and send one chat message. A reply means the key works. If the provider rejects the key, the reply says so and points you to Settings → LLM API Keys, where you can replace it.
+Start Piper, sign in and send one chat message. If the key works, you get an answer to it.
 
 Piper does not check a key when it starts: it has no key of its own, and each account's key is used only for that account's messages.
 
