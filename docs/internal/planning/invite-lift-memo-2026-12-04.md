@@ -8,7 +8,7 @@
 
 **Lift the hold once two things are done:**
 - 2457's second-account check passes. It's the next step on your card, about ten minutes in a private window.
-- The next promotion is served, with CXO's pass. It carries the fix for the one dropped-confirm variant that still failed (a bracketed closing question). It goes out this evening while your check is paused (Exec 01M91YGRSA8DDVZN4MACQGK5PG), so it won't restart beta mid-check.
+- The fix for the one dropped-confirm variant that still failed (a bracketed closing question) is served. *Updated by PPM 12-04 `18:21`:* it's on beta `58cc5e7f9d` since 18:04, validated by Arch. The model writes that bracketed aside only sometimes (once in three sittings today), so a served pass can't be ordered up. The condition is Lead's bounded check (01M91ZVTZCC4X5S05WNKPKF1JD): Web runs the sequence up to five times in fresh chats. If the aside appears, the reply must end with the list and the one line. If it never appears, every sample must still pass the standing rule (the list, one blank line, the line, no question), and the variant is recorded as covered by the pin that runs the failed served reply through the code. CXO judges either way.
 
 Everything else is met and served on beta. If you'd rather lift first, the agreed fallback holds: run the 2457 check as the first step after the lift, before the first invitation is sent.
 
