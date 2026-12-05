@@ -106,7 +106,18 @@ def stored(monkeypatch):
     async def _active(user_id):
         return list(table["projects"])
 
+    # Issue 2467: whether the project has a repo linked. True here, so every pin from
+    # 2415 reads the GitHub state's own line; the no-repo pins set it False or None.
+    table["has_repo"] = True
+
+    table["repo_reads"] = []
+
+    async def _has_repo(project_id):
+        table["repo_reads"].append(project_id)
+        return table["has_repo"]
+
     monkeypatch.setattr(attach, "_active_projects", _active)
+    monkeypatch.setattr(pst, "has_repo", _has_repo)
     return table
 
 
@@ -152,21 +163,26 @@ async def _turn(
 LIST_BLOCK = "Open todos in Mobile Redesign:\n1. book the venue\n2. draft the brief"
 
 #: The three B replies, whole, as a person reads them (the report prints these).
+#: Issue 2467 (CXO): the todos lead; the one GitHub line follows.
 RENDERED = {
     "never_connected": (
-        "I can't give you GitHub status for Mobile Redesign yet: GitHub isn't connected. "
-        "You can connect it in Settings → Integrations → GitHub.\n\n" + LIST_BLOCK
+        LIST_BLOCK + "\n\nI can't give you GitHub status for Mobile Redesign yet: GitHub "
+        "isn't connected. You can connect it in Settings → Integrations → GitHub."
     ),
     "needs_reconnecting": (
+        "No open todos in Mobile Redesign.\n\n"
         "I can't give you GitHub status for Mobile Redesign right now: GitHub needs "
-        "reconnecting. You can do that in Settings → Integrations → GitHub.\n\n"
-        "No open todos in it."
+        "reconnecting. You can do that in Settings → Integrations → GitHub."
     ),
     "could_not_check": (
-        "I couldn't check GitHub for Mobile Redesign just now.\n\n"
-        "I couldn't check its todos just now."
+        "I couldn't check Mobile Redesign's todos just now.\n\n"
+        "I couldn't check GitHub for Mobile Redesign just now."
     ),
 }
+NO_REPO_LINE = (
+    "Mobile Redesign has no GitHub repo linked. To add one, say: "
+    "link [owner/repo] to Mobile Redesign."
+)
 
 
 @pytest.mark.asyncio
@@ -190,13 +206,35 @@ class TestTheReplyIsAllCode:
     async def test_could_not_check_comes_before_needs_reconnecting(self, service, stored):
         both = {**RECONNECT, "integrations_source_failed": True}
         result, _ = await _turn(service, both, todos=[], floor_allowed=False)
-        assert result.message.startswith("I couldn't check GitHub for Mobile Redesign")
+        assert result.message.endswith("I couldn't check GitHub for Mobile Redesign just now.")
 
     async def test_the_header_and_the_line_name_the_stored_project(self, service, stored):
         stored["projects"] = [types.SimpleNamespace(id="p1", name="mobile redesign")]
         result, _ = await _turn(service, NEVER, todos=[_todo("a", "x")], floor_allowed=False)
-        assert result.message.startswith("I can't give you GitHub status for mobile redesign yet")
-        assert "\n\nOpen todos in mobile redesign:\n1. x" in result.message
+        assert result.message.startswith("Open todos in mobile redesign:\n1. x\n\n")
+        assert "\n\nI can't give you GitHub status for mobile redesign yet" in result.message
+
+    async def test_a_project_with_no_repo_is_never_told_to_connect_github(self, service, stored):
+        """Issue 2467, served on beta 424ea62f12: a new project with no repo was told
+        "You can connect it in Settings", a step that would not give its status."""
+        stored["has_repo"] = False
+        todos = [_todo("a", "book the venue"), _todo("b", "draft the brief")]
+        for gathered in (NEVER, RECONNECT, COULDNT):
+            result, _ = await _turn(service, gathered, todos=todos, floor_allowed=False)
+            assert result.message == LIST_BLOCK + "\n\n" + NO_REPO_LINE
+            assert "Settings" not in result.message and "yet" not in result.message
+
+    async def test_a_repo_read_that_failed_says_the_states_own_line(self, service, stored):
+        stored["has_repo"] = None
+        todos = [_todo("a", "book the venue"), _todo("b", "draft the brief")]
+        result, _ = await _turn(service, NEVER, todos=todos, floor_allowed=False)
+        assert result.message == RENDERED["never_connected"]
+
+    async def test_the_todos_always_lead(self, service, stored):
+        for has_repo in (True, False, None):
+            stored["has_repo"] = has_repo
+            result, _ = await _turn(service, NEVER, todos=[_todo("a", "x")], floor_allowed=False)
+            assert result.message.startswith("Open todos in Mobile Redesign:\n1. x\n\n")
 
     async def test_the_result_shape_and_no_floor_instrumentation(self, service, stored):
         from services.intent_service.conversation_context import get_or_create_context
@@ -255,6 +293,25 @@ class TestTheFloorRunsAsToday:
         result, respond = await _turn(service, HEALTHY, todos=[], floor_allowed=True)
         respond.assert_awaited_once()
         assert result.message == "FLOOR: status.\n\nNo open todos in it."
+        # Issue 2467: a turn the floor answers makes no repo read.
+        assert stored["repo_reads"] == []
+
+    async def test_the_all_code_reply_reads_the_repo_once(self, service, stored):
+        await _turn(service, NEVER, todos=[], floor_allowed=False)
+        assert stored["repo_reads"] == ["p1"]
+
+    async def test_the_repo_read_is_only_ever_about_the_persons_own_project(self, service, stored):
+        """Arch, 12-04: the read is owner-scoped. The id it is given is the one project
+        ``resolve`` matched among THIS person's active projects, never one from the
+        router's args or the message."""
+        stored["projects"] = [types.SimpleNamespace(id="mine-7", name="Mobile Redesign")]
+        args = {"project": "Mobile Redesign", "project_id": "someone-elses"}
+        await _turn(service, NEVER, todos=[], args=args, floor_allowed=False)
+        assert stored["repo_reads"] == ["mine-7"]
+
+    async def test_where_the_block_follows_the_floor_its_lines_are_unchanged(self, service, stored):
+        result, _ = await _turn(service, HEALTHY, todos=[], floor_allowed=True)
+        assert result.message.endswith("\n\nNo open todos in it.")
 
     async def test_no_github_flags_because_the_status_gather_did_not_run(self, service, stored):
         bare = {k: v for k, v in NEVER.items() if not k.startswith("github_")}
@@ -346,13 +403,63 @@ class TestNoSeamForm:
 
     def test_no_reply_template_carries_a_seam_form(self):
         templates = list(sac.GITHUB_LINES.values()) + list(RENDERED.values())
+        templates.append(sac.NO_REPO_LINE)
         for text in templates:
             for form in self.SEAM_FORMS:
                 assert form not in text, (form, text)
 
     def test_no_reply_asks_a_question(self):
-        for text in sac.GITHUB_LINES.values():
+        for text in list(sac.GITHUB_LINES.values()) + [sac.NO_REPO_LINE]:
             assert "?" not in text
+
+    def test_the_no_repo_line_ends_with_the_sentence_add_a_project_offers(self):
+        """One sentence for "link a repo", wherever it is offered (issue 2467)."""
+        import inspect
+
+        from services.intent_service import canonical_handlers
+
+        assert sac.NO_REPO_LINE.format(project="Harbor") == (
+            "Harbor has no GitHub repo linked. To add one, say: link [owner/repo] to Harbor."
+        )
+        assert 'f"link [owner/repo] to {stored_name}."' in inspect.getsource(canonical_handlers)
+
+
+@pytest.mark.asyncio
+class TestTheRepoRead:
+    async def test_it_reads_the_projects_linked_repositories(self, monkeypatch):
+        import contextlib
+
+        from services.database import repositories, session_factory
+
+        seen = []
+
+        class _Repo:
+            def __init__(self, session):
+                pass
+
+            async def list_by_project(self, project_id):
+                seen.append(project_id)
+                return [object()] if project_id == "has" else []
+
+        @contextlib.asynccontextmanager
+        async def _scope():
+            yield object()
+
+        monkeypatch.setattr(repositories, "RepositoryRepository", _Repo)
+        monkeypatch.setattr(session_factory.AsyncSessionFactory, "session_scope", _scope)
+        assert await pst.has_repo("has") is True
+        assert await pst.has_repo("none") is False
+        assert seen == ["has", "none"]
+        assert await pst.has_repo(None) is None
+
+    async def test_a_failed_read_is_unknown_and_never_raises(self, monkeypatch):
+        from services.database import session_factory
+
+        def _scope():
+            raise OSError("db down")
+
+        monkeypatch.setattr(session_factory.AsyncSessionFactory, "session_scope", _scope)
+        assert await pst.has_repo("p1") is None
 
 
 class TestTheKeyClassification:
