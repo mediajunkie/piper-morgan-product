@@ -104,6 +104,8 @@ These follow from his 12-05 answers and the three reads. They may move after his
 
 ## Order, as the dependencies give it
 
+**Lead's feasibility read (01M93NAXD4), taken into the order:** D3 is three pieces: D3a, the local embedding function and the new collection; D3b, ingesting an upload; D3c, every readable type. D1's and D2's schema changes and D3a's re-embed are planned as **one pass**: one migration on `documents` (xian's word for the promotion that carries it) and one index rebuild, not three. Two prerequisites aren't code, and both are xian's hand: 2244's "an ingest survives a deploy" row served on beta, and a current free-memory read of the beta machine. Fly-CPU embed time and the int8 versus fp32 retrieval check are measured before a date is put on D3.
+
 1. **Now, in parallel:**
    - D2 (erase correctness);
    - D1 (one record);
