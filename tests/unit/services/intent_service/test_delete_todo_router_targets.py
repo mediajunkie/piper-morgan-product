@@ -486,7 +486,8 @@ class TestHandleDeleteTodoTargets:
             str(c.kwargs["todo_id"]) for c in handlers.todo_service.delete_todo.call_args_list
         ]
         assert called == [four[2].id]
-        assert msg.splitlines() == ["Deleted 1 todo:", "• review the pr"]
+        # Issue 2521 (CXO 2026-12-04): one item says the confirm's noun and title back.
+        assert msg == 'Deleted the todo "review the pr".'
         offers.set_pending_offer.assert_not_called()
 
     @pytest.mark.asyncio
