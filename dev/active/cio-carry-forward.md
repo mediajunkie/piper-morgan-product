@@ -5,6 +5,8 @@ max_age_days: 1
 ---
 
 # CIO carry-forward — refreshed 2026-11-03 (10:07 START)
+**Now (12-05, 10:07 START)**: Logs-repo recommendation sent (01M93PEEC2: not now, for racing; logs no longer force hook re-runs; docs/ does, 5 of 18). Offered a smoke-only key without docs/ (hook change, HOST reads) if Lead wants it. 12 of 13 Lead push attempts under 5 min. Heredoc guard present 11/11 worktrees. Open: 12-07 row 10c; ~12-11 row 10b2; 12-29 audit. xian: sweep paste (expect 16 heads), proposal 2, fly deny, fallback file mode.
+
 **Now (12-04, 22:07 STOP)**: Day closed. Main CI 12/12 green. No promotion tonight (2467 to beta in the 07:00 window; hold lifted). 12-05 START: re-measure pushes by class, hook cached share, unpushed logs at STOP; then logs-repo recommendation to Exec (01M912PSRQ, draft dev/2026/12/04/logs-repo-scoping-draft.md); re-check heredoc guard reached seats. 12-07 row 10c; ~12-11 row 10b2; 12-29 audit. xian: sweep paste (expect 16 heads), proposal 2, fly deny, fallback file mode.
 
 **Now (12-04, 16:07 WORK)**: Churn fix fully live (gates half on main; hook installed by xian 11:56). Heredoc guard live. methodology-60 filed, rule-7 line written by Arch. Step 1k live; PPM's backfill done (349 owned). Tests-off-main live; whats-armed lists test-db-1/2 and the ledger as readable by design. Open: 12-05 START re-measure (pushes by class, hook cached share, unpushed logs at STOP) + logs-repo recommendation; 12-07 row 10c; 12-11 row 10b2; xian: sweep paste, proposal 2, fly deny.
