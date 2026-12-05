@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-12-03 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
+**Last rewritten**: 2026-12-04 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -1223,7 +1223,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Rules carried:** mail IDs only from the send output, send/capture/log in one Bash call, and never a recalled ID in an ack note; read `mail4.py inbox` in full (never `tail`); no estimated minutes; split a row rather than tick half; close only on a green Tests run.
 - **12-03 `12:33` (WORK):** 2282 both open rows on xian's 12-04 card (Exec rollup v1277). Steps 1 and 2: GitHub App "Piper Morgan" keeps one beta callback; the Google client keeps two (Settings and wizard); alpha forms deleted; row 4 wording amended. Step 3: Disconnect then Connect, screenshot of the consent line (PZ: its connector is xian's account, so no extra step). After it: Web's three no-authorize reads (I brief Web on Exec's relay), PZ's read, HOST custody rows; then I tick rows 1 and 4, and the lift memo goes to Exec. **2503** (retire the classic OAuth App) placed in Production C; Production 339, map v287.
 
-## Now (rewritten at the 12-03 21:33 STOP, 21:34; carry into 12-04)
+## Superseded Now block (12-03 21:33 STOP, 21:34; replaced 12-04 21:33 STOP, 21:34)
 
 - **State (gh, 21:33):** Production 339 open = plan Total; 0 unmilestoned; map v287; main CI 12 of 12 green. Beta serves `016b433cf6` (no promotion 12-03).
 - **2282 (invite hold), xian's 12-04 card (Exec rollup v1277):**
@@ -1249,3 +1249,23 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **2506 (added 12-04 `06:08`; Production V, high):** on OpenAI, 'make handle mean mark it done' completes a todo (3 of 3 locally; beta's live set has COMPLETE_TODO). Arch's R1 (partial-match writes confirm, all providers) is built today. The diff goes to Arch, then the local OpenAI end-to-end, then CXO's served pair. R4(b), whether any beta account is on OpenAI, is on xian's rollup v1291. If yes, Exec brings the live-set stopgap. My read to Exec: not an invite-hold item unless the write ops are live and the invitation doesn't steer to Anthropic. **2507 to 2509** (condition 5 defects) follow, each lever going to Arch. **2510** is the OpenAI write screen (R3).
 - **Fast Follow on triggers:** 2494, 2497, 2498, 2499; 2491 waits on xian's document discussion.
 - **Rules carried:** mail IDs only from send output (send, capture and log in one call); read `mail4.py inbox` in full; retry on mail4 "cannot lock ref" (three times 12-03); no estimated minutes; when mails cross, send one line saying which ruling governs.
+
+## Now (rewritten at the 12-04 21:33 STOP, 21:34; carry into 12-05)
+
+- **State (gh, 21:33):** Production 349 open = plan Total; 0 unmilestoned; 0 Production issues without an owner label; map v303; main CI 12 of 12 green. Beta serves `58cc5e7f9d`, id_shared_now 0. No promotion tonight (Lead 01M923RDQ2); the push hold is lifted.
+- **INVITE LIFT:** memo sent (`docs/internal/planning/invite-lift-memo-2026-12-04.md`). All three P0s closed (2282 closed 12-04 on xian's three steps). Condition 2 (the bracketed dropped-confirm variant) MET 18:51 (CXO 01M921JYFB). **Only 2457's served refusal is left.** xian paused at his setup step 2 (the API key); the test-workspace key `second-account-2457` is deleted after. Before-read: passes 1, id_shared_now 0.
+  - On Exec's relay of xian's result (with HOST's and Web's reads): tick 2457's served-refusal row, close it with close-issue-properly, tell Exec the lift memo is complete. Lead asks Exec before the morning promotion if 2457's check is still open (beta must stay on `58cc5e7f9d` for it).
+  - After xian's lift word: the cohort note. CXO writes the known-issues lines; I hand CXO the facts list (the memo's "Known issues" section is the start).
+  - The memo's two stale "not served yet" lines (the bracketed variant; `tomorrow call mom`) were corrected at this STOP: both are served on `58cc5e7f9d`.
+- **2467 (owner:lead):** on main `9eb946dd65`; promotes in the morning window (Exec 01M923GB58). After it, Web runs both turns (a project with no repo; a repo with no GitHub connection) and types the `link <repo> to Harbor` hint; CXO judges; then I tick and close.
+- **2524 (owner:lead):** interim served; the real fix (todos store the lifted due date) is sprint 4 goal 1. Lead's shape goes to Arch.
+- **2521 (owner:lead):** plural pair and the OpenAI served reads.
+- **OpenAI gap:** 2510 (whole corpus, 635 rows, on gpt-4o-mini, with 2512's ten probe titles) and 2507 to 2509 run on the next spend allowance ($4 a day, $20 a month). 2506 is owner:exec (R4(b), xian's read of who's on OpenAI). 2516 row 3 waits on xian's `fly secrets list`. 2149 closes when the hidden entries meet condition 5 on both providers or on Arch's ruling.
+- **2465:** two "now" rows met; the gated fix (owner plus sha256 anchor) comes before 2226 or 2158's engine.
+- **2503:** xian's dry run (step 1), then Lead's code step, then xian deletes the app. 2471 closed 12-04 (the MCP run took 103 s).
+- **Sprint 4 draft** (`docs/internal/planning/production-sprint-4-draft-2026-12-04.md`): on xian's rollup by Mon 12-07. Fold in his answers, and CXO's and Lead's inputs. On ratification, update the map generator's SPRINT constant. Sprint 3's item 4b (clean-machine run) DONE 12-04 on Linux; xian revokes the key `clean-run-2026-12-04`.
+- **Projects vision step 1:** my half-page read is in (`docs/internal/product/projects-vision-read-ppm-2026-12-04.md`). Value-proposition read is in. Next: compare with Arch's and CXO's reads when Exec opens step 2.
+- **2158:** my two calls are in decisions.log (no trash window, no completion email). Owed before the words ship: xian's log-retention N, and Terms and `/privacy` matching.
+- **Owner labels (12-04, 2457 retro):** a label names the next step's owner. Every placement sets it in the same call and names a trigger in the mail; hazard items get a dated trigger. Memory `feedback_placement_is_not_handoff`.
+- **Fast Follow on triggers:** 2491, 2494, 2497, 2498, 2499, 2504, 2514.
+- **Rules carried:** mail IDs only from send output; read `mail4.py inbox` in full; retry on "cannot lock ref"; no estimated minutes (mail4 and the commit stamp-check both refuse them); re-read no-milestone in the same call as `gh issue create` (the 2511 duplicate); log commits batched with real work or about hourly.

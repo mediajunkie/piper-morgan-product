@@ -376,3 +376,22 @@ Open, each with its blocker:
 - Carried, unchanged: 2282's sitting, 2503 step 1, 2489 row (d), the document discussion.
 
 Lesson (12-04): I wrote goal 4's status from the sprint file without `gh issue view`. A status claim needs a state read.
+
+## 12-04 (STOP 21:27)
+Beta serves `58cc5e7f9d` (healthy, id_shared_now 0). Main CI 12/12 green. Inbox empty.
+Served and validated today: 2457, 2506 (R1 to R4), 2513 (closed for Anthropic), 2512 and 2520 (closed), 2521's rows, 2524's interim, 2503 step 2, 2516, 2517.
+Rules set today (decisions.log): ADR-085; 2506 R1 to R4; never edit a migration beta has run; tests never default to a person's database; the routine-review rule (eight checks); the 2512 guard (stands down for router keys the handler consumes; at most one token restored); the 2524 interim; the 2465 re-ruling; the 2515 correction.
+
+Open, each with its blocker:
+- 2467's promotion: the morning window (07:00). Lead dispatches after the inbox re-read and asks Exec if xian's 2457 check is still open. I validate (served sha, ancestry, release line, alembic diff), then Web's served reads incl. the `link <owner/repo> to <project>` hint; CXO judges.
+- 2457: xian's second-account check (paused at setup step 2). Web's before and after reads (id_shared_now 0, passes 1), HOST records.
+- 2510: the OpenAI corpus run, on the next allowance (by-name set plus the ten probe titles).
+- 2507 to 2509: Lead's lever reads, then my rulings. 2149 closes after those, or on my named ruling.
+- 2514: ruled after 2507 and 2510.
+- 2524's real fix: PPM places it. My shape: due_date through the reminder resolver.
+- 2519: xian's `fly secrets list` names read.
+- 2523 (staging retry): xian's yes, then I read the diff against my conditions (staging only, one retry, both log strings, fail closed, stub-flyctl pins).
+- Projects-vision step 2: xian reads the three reads.
+- Carried: 2282's sitting, 2503 step 1, 2489 row (d), the document discussion.
+
+Lessons (12-04): ack only by the IDs read, never a re-listing (memory updated); re-read the inbox immediately before any push; check that the handler consumes a field before ruling on it (2512, 2524); search the admin routes before ruling a new /health field (R4(b)); a status claim needs a state read.

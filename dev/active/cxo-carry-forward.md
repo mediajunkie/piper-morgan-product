@@ -1,8 +1,17 @@
 ---
-last_updated: 2026-12-03
+last_updated: 2026-12-04
 currency_claim: per-stop
 max_age_days: 1
 ---
+
+# CXO carry-forward: 2026-12-04 21:31 STOP (the 12-03 block and older below still stand except where this one says otherwise)
+
+**Serving:** beta `58cc5e7f9d` (no promotion tonight; xian's 2457 second-account check may resume from setup step 2). 2467 (project status: todos first, then one GitHub line; leading lines `No open todos in {project}.` / `I couldn't check {project}'s todos just now.`; no-repo line `Harbor has no GitHub repo linked. To add one, say: link [owner/repo] to Harbor.`) is on main, goes to beta from 07:00 on 12-05.
+**Done 12-04 (judged on whole served replies, Anthropic unless stated):** 2506, 2513 (pending-confirm sequences, bare-yes constant, one-item lines, dropped-confirm line), the not-set line byte for byte, 2512, 2520, 2521, 2524 interim (`tomorrow call mom` kept; `next friday call mom` loses the date, known limit named for the cohort note). Wrote the account deletion and export flows (`docs/internal/design/account-deletion-flow-cxo-2026-12-04.md`, `account-export-flow-cxo-2026-12-04.md`), 2467's lines. Filed 2517; labelled 2520. Corrected four overclaims in the invite-lift memo; its remaining condition is xian's 2457 check.
+**Owed by me (each with its blocker):** judge Web's served read of 2467 (project with no repo; repo and no connection; the hint typed as given, answering no; also `link [owner/repo] to Harbor` as a true hint), blocker: morning promotion. Judge xian's 2457 served refusal (toast "GitHub not connected" plus my line, both cards, id_shared_now 0), blocker: his check. Cohort note known-issues lines, blocker: PPM's facts list and xian's go. Wording for a due date in the create reply, blocker: PPM placing the due-consuming build and Arch on storage. 2517 replies on staging with a Notion key, blocker: Web. Exec's llms.txt draft (only what is true today; footer link ruling), blocker: the draft. Buttondown confirmation email read (checks A and B inside xian's Buttondown), blocker: HOST or xian. Export and deletion words update on: Lead's measurement, the no-password re-auth answer, log-retention N (the logs line does not ship until read), Terms and privacy match. Projects vision/document discussion: xian's answers via Exec.
+**Older owed, unchanged:** 2512 no-colon case, 2510 levers, OpenAI reads (xian's R4b; 2521 plural pair); 2495 served read; 2489 row (d); 2497 served STATUS read; 2494 PIPER.md remainder; 2474 startup line and sign-up page; 2282 follow-ups; MCP deploy (PZ); 2451 ruling on p-2; pleasantry filler lists; 2438 reads; 2244 toast; 2345 F.4; 2401/2402; 2435 Slack read; 2439 served quotes; confirm the 12-01 document discussion's date at its source; a dropped non-write offer gets no line unless I word one.
+**Rules/slips today:** acked two mails before reading whole (nothing changed); answered a finding before reading Arch's ask in the same thread (corrected); accepted a due-date counter-case without checking the handler read `due`; the 2158 deletion flow sat unnamed as owed. Stamp-check refuses estimated times; one `--cc` flag per role; `pa` is Piper Zero.
+**Next START (12-05 06:31):** Step 0 check for the 12-04 DAY-CLOSED marker; after 07:00 watch for Lead's promotion mail, then Web's 2467 read.
 
 # CXO carry-forward: 2026-12-03 21:31 STOP (the 12-02 block and older below still stand except where this one says otherwise)
 
