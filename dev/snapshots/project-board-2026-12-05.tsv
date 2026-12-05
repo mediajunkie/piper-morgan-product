@@ -2250,7 +2250,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2464	OPEN	Production		[UX] GitHub settings page says "Choose which repositories Piper can access" but offers no choice	UX,owner:ppm		
 2465	OPEN	Production		erase_user deletes index chunks another owner still reads (shared base id)	owner:lead		
 2466	OPEN	Production		GitHub settings, non-App install: a stale classic grant says Reconnect, which refuses; point it to the token form	owner:ppm		
-2467	OPEN	Production		Project status with no repo leads with a GitHub refusal and offers a connect that wouldn't help	UX,owner:lead		
+2467	CLOSED	Production		Project status with no repo leads with a GitHub refusal and offers a connect that wouldn't help	UX,owner:lead		COMPLETED
 2469	CLOSED	Production		'set the title of 7 to Fix login' reaches an unwired action (update_issue_title), not update_issue: "I didn't recognize that"			COMPLETED
 2468	OPEN	Production		MCP connector: connect-required line follows the MCP app's own App mode (always off) after 2261	owner:exec		
 2470	CLOSED	Production		Chat offers to add repositories ('I can link them up') but add_github_repo is unwired; the decline is generic	UX		COMPLETED
@@ -2306,5 +2306,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2522	OPEN	Ongoing		Tests: test_a_pulled_image_with_another_digest_refuses_before_push failed main once with empty output from its stub-docker step	owner:lead		
 2523	OPEN	Production		Staging deploy fails on a Fly-side status -1 after the release command exited 0 (three times in two weeks): retry once on exactly that shape	owner:exec		
 2524	OPEN	Production		A date word in a todo ask is lifted by the router and then dropped ('add a todo: tomorrow call mom' stores 'call mom' with no due date)	owner:lead		
-2525	OPEN	Production		On OpenAI the router passes a todo title as name, which the create handler doesn't read (2510 screen: 78 of 84)	owner:lead		
+2525	OPEN	Production		On OpenAI a multi-todo create arrives as 'targets', which create doesn't read: nothing is stored and the person is told the ask wasn't caught (2510 screen)	owner:lead		
 2526	OPEN	Production		'unlink <repo> from <project>' names an op that doesn't exist (unlink_repository) and gets 'I didn't recognize that'; chat's unlink_repo isn't reached	owner:lead		
