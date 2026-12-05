@@ -269,7 +269,9 @@ class TestTargetsPathNoListShown:
         todo_service.delete_todo.assert_not_awaited()
 
         done = await _say_yes(intent_service, store)
-        assert done.message == "Deleted 1 reminder:\n• buy milk"
+        assert (
+            done.message == 'Deleted the reminder "buy milk".'
+        )  # issue 2521 (CXO 2026-12-04): the one-item line
         todo_service.delete_todo.assert_awaited_once_with(
             todo_id=UUID(rows[1].id), user_id=UUID(_USER)
         )
@@ -490,7 +492,9 @@ class TestOneConfirmForm:
         msg = await intent_service.todo_handlers.handle_delete_todo(
             intent, _SESSION, user_id=UUID(_USER)
         )
-        assert msg == "Deleted 1 todo:\n• buy milk"
+        assert (
+            msg == 'Deleted the todo "buy milk".'
+        )  # issue 2521 (CXO 2026-12-04): the one-item line
         todo_service.delete_todo.assert_awaited_once_with(
             todo_id=UUID(rows[1].id), user_id=UUID(_USER)
         )
@@ -538,4 +542,6 @@ class TestOneConfirmForm:
         msg = await intent_service.todo_handlers.handle_delete_todo(
             bound, _SESSION, user_id=UUID(_USER)
         )
-        assert msg == "Deleted 1 reminder:\n• buy milk"
+        assert (
+            msg == 'Deleted the reminder "buy milk".'
+        )  # issue 2521 (CXO 2026-12-04): the one-item line

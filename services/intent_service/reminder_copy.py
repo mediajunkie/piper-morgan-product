@@ -113,6 +113,15 @@ def noun_plural(noun: str) -> str:
     return f"{noun_word(noun)}s"
 
 
+def one_item_deleted_line(title: str, noun: str = "todo") -> str:
+    """CXO's words (2026-12-04, mail 01M91P0PZJ), verbatim: the result of a delete of ONE
+    item where nothing failed and nothing was left out. It says back the noun and the
+    title of the confirm the person just answered (``Delete the todo "X"? (yes/no)``),
+    as ``Marked "X" as done.`` does for a completion. Issue 2521. The grouped-copy
+    line, the failed form and a carve-out's "Left ... as is" line are unchanged."""
+    return f'Deleted the {noun_word(noun)} "{title}".'
+
+
 def delete_confirm_question(title: str, noun: str = "todo", leaving: str = "") -> str:
     """``Delete the reminder "buy milk"? (yes/no)`` — the one-item confirm on
     every delete leg (numbered, by title, just-created referent, pick)."""

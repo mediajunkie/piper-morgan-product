@@ -145,7 +145,9 @@ class TestCopyStep:
         other = f"registry.fly.io/piper-morgan-staging@{D2}"
         r, log, out = _copy_run(tmp_path, self.SRC, [other])
         assert r.returncode != 0
-        assert "Digest mismatch" in r.stdout
+        # Issue 2522: this failed main once with empty standard output. The message now
+        # carries what the step wrote to standard error, so the next failure says why.
+        assert "Digest mismatch" in r.stdout, f"rc={r.returncode} stderr={r.stderr[-800:]!r}"
         assert " push " not in f" {log}" and "push registry" not in log
         assert out == ""
 
