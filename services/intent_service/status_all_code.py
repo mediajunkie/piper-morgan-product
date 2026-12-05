@@ -81,6 +81,27 @@ NO_REPO_LINE = (
 )
 
 
+#: Issue 2467: the two one-line blocks were written to follow a sentence that named the
+#: project ("No open todos in it."). Leading the reply, "it" points at nothing, so here
+#: they name the project. Where the block follows the floor's reply they are unchanged.
+LEADING_NO_OPEN_TODOS_LINE = "No open todos in {project}."
+LEADING_TODOS_READ_FAILED_LINE = "I couldn't check {project}'s todos just now."
+
+
+def leading_block(block: str, project: str) -> str:
+    """The block as it reads when it opens the reply."""
+    from services.intent_service.project_status_todos import (
+        NO_OPEN_TODOS_LINE,
+        TODOS_READ_FAILED_LINE,
+    )
+
+    if block == NO_OPEN_TODOS_LINE:
+        return LEADING_NO_OPEN_TODOS_LINE.format(project=project)
+    if block == TODOS_READ_FAILED_LINE:
+        return LEADING_TODOS_READ_FAILED_LINE.format(project=project)
+    return block
+
+
 def github_line(kind: str, project: str, has_repo: Optional[bool]) -> str:
     """The one GitHub line for this project and GitHub state (rules 3 and 5)."""
     if has_repo is False:
@@ -261,7 +282,7 @@ def status_all_code_result(
     )
     return IntentProcessingResult(
         success=True,
-        message=f"{block}\n\n{github_line(kind, project, has_repo)}",
+        message=f"{leading_block(block, project)}\n\n{github_line(kind, project, has_repo)}",
         intent_data={
             "category": category,
             "action": intent.action,

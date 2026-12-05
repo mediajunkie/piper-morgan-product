@@ -170,12 +170,12 @@ RENDERED = {
         "isn't connected. You can connect it in Settings → Integrations → GitHub."
     ),
     "needs_reconnecting": (
-        "No open todos in it.\n\n"
+        "No open todos in Mobile Redesign.\n\n"
         "I can't give you GitHub status for Mobile Redesign right now: GitHub needs "
         "reconnecting. You can do that in Settings → Integrations → GitHub."
     ),
     "could_not_check": (
-        "I couldn't check its todos just now.\n\n"
+        "I couldn't check Mobile Redesign's todos just now.\n\n"
         "I couldn't check GitHub for Mobile Redesign just now."
     ),
 }
@@ -299,6 +299,19 @@ class TestTheFloorRunsAsToday:
     async def test_the_all_code_reply_reads_the_repo_once(self, service, stored):
         await _turn(service, NEVER, todos=[], floor_allowed=False)
         assert stored["repo_reads"] == ["p1"]
+
+    async def test_the_repo_read_is_only_ever_about_the_persons_own_project(self, service, stored):
+        """Arch, 12-04: the read is owner-scoped. The id it is given is the one project
+        ``resolve`` matched among THIS person's active projects, never one from the
+        router's args or the message."""
+        stored["projects"] = [types.SimpleNamespace(id="mine-7", name="Mobile Redesign")]
+        args = {"project": "Mobile Redesign", "project_id": "someone-elses"}
+        await _turn(service, NEVER, todos=[], args=args, floor_allowed=False)
+        assert stored["repo_reads"] == ["mine-7"]
+
+    async def test_where_the_block_follows_the_floor_its_lines_are_unchanged(self, service, stored):
+        result, _ = await _turn(service, HEALTHY, todos=[], floor_allowed=True)
+        assert result.message.endswith("\n\nNo open todos in it.")
 
     async def test_no_github_flags_because_the_status_gather_did_not_run(self, service, stored):
         bare = {k: v for k, v in NEVER.items() if not k.startswith("github_")}

@@ -154,7 +154,10 @@ async def status_todos_for_project(
 
 async def has_repo(project_id: Optional[str]) -> Optional[bool]:
     """Whether a GitHub repo is linked to this project, or None when that could not be
-    read. Issue 2467: the all-code status reply must not tell the person that connecting
+    read. OWNER-SCOPED BY ITS ID: the only caller passes ``StatusTodos.project_id``,
+    which ``status_todos_for_project`` took from ``todo_project_attach.resolve``, and
+    that resolves only among the asking person's own active projects (Arch, 12-04).
+    Issue 2467: the all-code status reply must not tell the person that connecting
     GitHub would give status for a project with no repo on it. It never raises, for the
     reason ``status_todos_for_project`` does not."""
     if not project_id:
