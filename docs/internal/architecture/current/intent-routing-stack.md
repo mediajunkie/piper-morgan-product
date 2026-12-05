@@ -6897,6 +6897,33 @@ Pins: `tests/unit/services/intent_service/test_close_reopen_connection_first_244
 
 **2467: on that all-code reply the todos lead, and the GitHub line is true for the project (2026-12-04, CXO's words on the issue).** The reply is now the block, a blank line, then one GitHub line (it was the GitHub line first). When the one project has no repo linked, the line is `status_all_code.NO_REPO_LINE` ("{project} has no GitHub repo linked. To add one, say: link [owner/repo] to {project}.") whatever the GitHub state, so a project with no repo is never told that connecting GitHub is the step. The repo read (`project_status_todos.has_repo`, the project's rows in the repository link table) is made only when `all_code_kind` says the all-code reply will be said; a turn the floor answers makes no extra read. A failed repo read is unknown, and the GitHub state's own line is said. Nothing reads the person's words. Pins: `test_status_all_code_2415.py`.
 
+## Linking a repository: each missing half has an armed question (2026-12-05, issues 2526 and 2539)
+
+`_handle_link_repo` needs an owner/name and an existing project. Each missing half now has a
+question with a listener (`services/intent_service/link_repo_ask.py`), and nothing is written
+before the bound `Link {repo} to {project}? (yes/no)` gets its yes.
+
+- **Project named, repository missing** (2526): `arm_which_repository` asks `Which repository
+  should I link to {project}? Say it as owner/name.` The answer is read with the handler's own
+  parse.
+- **Repository named, project missing** (2539): `arm_which_project` asks `Which project should I
+  link {repo} to? Say its name.`, with the repository bound as typed. The answer is compared with
+  the person's own project names (`find_link_project`); no meaning is read from it. Found: the
+  bound yes/no. Not found: the not-found line, nothing armed. Arch first ruled a statement here
+  and reversed it the same day: with nothing listening, a bare project name went to the floor,
+  which on OpenAI said GitHub must be connected (2 of 3 locally).
+- **Nowhere to arm** (no session or offer service): a statement, never a question
+  (`NOT_SURE_STATEMENT`, or `LINK_REPO_NEEDS_PROJECT_LINE` for the missing project).
+- Both kinds are handled at the pop seam in `services/intent/intent_service.py`, each has a READ
+  landing that re-asks on a bare "yes" (`clarify_link_repo_repository`,
+  `clarify_link_repo_project`), and each is in the release table.
+- **Known limit of the which-project answer**: a turn of six words or fewer that the
+  pre-classifier does not claim is compared with project names, so an unrelated short turn gets
+  the not-found line. Nothing is linked.
+- **Aliases** of `link_repo`'s entry, each a legacy-classifier spelling: `link_repository`,
+  `link_repository_to_project`, `link_repo_to_project`, `link_github_repo` (2539). The corpus row
+  `link pipermorgan/piper-test` measures the router's own miss on that sentence.
+
 ## Pointers
 
 - Probe report + recalibration trace: `dev/2026/07/08/routing-probe-1283-run1.md`
