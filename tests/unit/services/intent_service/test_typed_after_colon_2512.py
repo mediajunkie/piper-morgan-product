@@ -58,24 +58,81 @@ def test_the_task_key_is_covered_too():
 @pytest.mark.parametrize(
     "message, args, stored",
     [
-        # The router moved the word into a field: its text stands (Arch's counter-case).
-        ("add a todo: tomorrow call mom", {"text": "call mom", "due": "tomorrow"}, "call mom"),
-        (
-            "add a todo: URGENT pay the invoice",
-            {"text": "pay the invoice", "priority": "urgent"},
-            "pay the invoice",
-        ),
+        # A project is CONSUMED by the create path: the router put the words there and
+        # they are kept, so its text stands.
         (
             "add a task to my Launch project: book the venue",
             {"text": "book the venue", "project": "Launch"},
             "book the venue",
         ),
-        # Any other key at all, even one this code has never seen.
-        ("add a todo: zz call mom", {"text": "call mom", "tag": "zz"}, "call mom"),
+        (
+            "add a task to my Launch project: zz book it",
+            {"text": "book it", "project": "Launch"},
+            "book it",
+        ),
     ],
 )
-def test_any_other_field_means_the_guard_stands_down(message, args, stored):
+def test_a_field_the_create_path_consumes_means_the_guard_stands_down(message, args, stored):
     assert _stored(message, args) == stored
+
+
+@pytest.mark.parametrize(
+    "message, args, stored",
+    [
+        # Issue 2524, served on beta f832e61f51: the router returns ``due`` and nothing
+        # reads it, so "tomorrow" was lost everywhere. It stays in the title as typed.
+        (
+            "add a todo: tomorrow call mom",
+            {"text": "call mom", "due": "tomorrow"},
+            "tomorrow call mom",
+        ),
+        # A priority field from the router is not read either (priority is read from the
+        # message itself), so the word the person typed stays in the title.
+        (
+            "add a todo: URGENT pay the invoice",
+            {"text": "pay the invoice", "priority": "urgent"},
+            "URGENT pay the invoice",
+        ),
+        # Any key this path has never heard of is, by definition, not consumed.
+        ("add a todo: zz call mom", {"text": "call mom", "tag": "zz"}, "zz call mom"),
+        # The known limit (Arch): a two-word date still goes to the router's text until
+        # ``due`` is consumed, because only one dropped word is restored.
+        (
+            "add a todo: next friday call mom",
+            {"text": "call mom", "due": "next friday"},
+            "call mom",
+        ),
+    ],
+)
+def test_a_field_that_is_returned_and_thrown_away_does_not_stand_the_guard_down(
+    message, args, stored
+):
+    """Arch's correction of his own ruling (mail 01M91VMSER): "the router moved those
+    words into a field" only counts when something reads the field."""
+    assert _stored(message, args) == stored
+
+
+def test_the_stand_down_set_is_the_create_paths_own_constant():
+    """The day the handler consumes ``due``, adding it to this one set makes the guard
+    stand down for it again. Pinned so the two cannot drift."""
+    import inspect
+
+    from services.intent_service.todo_project_attach import ROUTER_PROJECT_ARG
+
+    consumed = TodoIntentHandlers.create_consumed_router_keys()
+    assert consumed == ("text", "task", "items", ROUTER_PROJECT_ARG)
+    assert "due" not in consumed
+    guard = inspect.getsource(TodoIntentHandlers._typed_after_colon)
+    assert "create_consumed_router_keys()" in guard
+    # The keys the create path reads are the ones in the set: its title keys, its list
+    # key, and the project key the attach module reads.
+    assert TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS == ("text", "task")
+    items = inspect.getsource(TodoIntentHandlers._router_todo_items)
+    assert "ROUTER_TODO_ITEMS_KEY" in items
+    # Nothing in the create handler reads a due key from the router's args today. When
+    # that changes, this line fails and the set above must gain the key.
+    create = inspect.getsource(TodoIntentHandlers.handle_create_todo)
+    assert '"due"' not in create and "due_date" not in create
 
 
 def test_an_empty_other_field_is_not_a_field():

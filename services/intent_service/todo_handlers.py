@@ -3333,6 +3333,23 @@ class TodoIntentHandlers:
 
     #: The router's arg keys for one todo's title, in the order they are read (2411).
     ROUTER_TODO_TEXT_KEYS = ("text", "task")
+    #: The router arg that holds a list of titles (issue 2094), read by
+    #: ``_router_todo_items``.
+    ROUTER_TODO_ITEMS_KEY = "items"
+
+    @staticmethod
+    def create_consumed_router_keys() -> Tuple[str, ...]:
+        """Every router arg key the create-todo path CONSUMES: the title keys, the list
+        of titles, and the project (``todo_project_attach``). Issue 2524: a key the
+        router returns that is NOT here is thrown away by this path today (``due`` is
+        one), so nothing may treat it as kept. Add a key here in the commit that makes
+        the handler consume it."""
+        from services.intent_service.todo_project_attach import ROUTER_PROJECT_ARG
+
+        return TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS + (
+            TodoIntentHandlers.ROUTER_TODO_ITEMS_KEY,
+            ROUTER_PROJECT_ARG,
+        )
 
     @staticmethod
     def _router_todo_text(intent: Intent, message: str) -> str:
@@ -3384,8 +3401,10 @@ class TodoIntentHandlers:
         dropped them: ``add a todo: tomorrow call mom`` comes back with ``text`` AND
         ``due``; the ``zz`` rows come back with ``text`` alone. So:
 
-        1. only when the router's args hold the text key and NO other key (any other key
-           means the router put the words somewhere: its text stands);
+        1. only when the router's args hold the text key and no other key THIS PATH
+           CONSUMES (a project: the router put the words there and they are kept, so
+           its text stands). A key that is returned and thrown away, as ``due`` is
+           today, does not count (issue 2524);
         2. only when the message holds a colon, the person's own delimiter;
         3. the title becomes the message's words after a colon, as typed, only when the
            router's text is the end of them (the dropped words are the only
@@ -3400,8 +3419,17 @@ class TodoIntentHandlers:
         EXTRACTION LEDGER (``str.rpartition(":")`` and ``str.endswith``, no pattern),
         named beside ``TestExtractionPatternRatchet``'s ``todo-create`` entry; a third
         needs its own ruling."""
+        # Issue 2524 (Arch, 2026-12-04): the guard stands down only for a field the create
+        # path actually CONSUMES. The router returns ``due`` for "tomorrow call mom" and
+        # nothing here reads it, so standing down for it lost the word everywhere. A key
+        # that is returned but not consumed does not count. The set is the create path's
+        # own (``create_consumed_router_keys``): the day ``due`` is consumed it joins
+        # that set and the guard stands down for it again, with no edit here.
         keys = {k for k, v in args.items() if v not in (None, "", [], {})}
-        if not keys or not keys <= set(TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS):
+        text_keys = set(TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS)
+        if not keys & text_keys:
+            return text
+        if (keys - text_keys) & set(TodoIntentHandlers.create_consumed_router_keys()):
             return text
         # Walk the colons from the one nearest the end. At each, ``typed`` is what the
         # person wrote after it.
@@ -3452,7 +3480,7 @@ class TodoIntentHandlers:
         args = ctx.get("inversion_args")
         if not isinstance(args, dict):
             return []
-        raw = args.get("items")
+        raw = args.get(TodoIntentHandlers.ROUTER_TODO_ITEMS_KEY)
         if raw is None:
             raw = args.get("titles")
         if not isinstance(raw, list) or not raw:
