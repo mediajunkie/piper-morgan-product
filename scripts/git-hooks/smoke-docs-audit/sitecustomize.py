@@ -14,7 +14,11 @@ no `docs/` string appears in any smoke test. So the run reports what it read, an
 records a docs-free pass only when the report is empty.
 
 Known limits, stated in the hook's header too: reads by a non-Python child (git, bash) are not
-seen, and a bare existence check (os.stat, Path.exists) is not an audited event.
+seen; nor are reads by a Python child started with -S, -I or -E, or with an env that leaves out
+PYTHONPATH; and a bare existence check (os.stat, Path.exists) is not an audited event.
+
+If a read can't be written down, the run is made ineligible (Lead 01M93R1CZ9): the out file is
+removed and a "<out>.failed" marker is written, and the hook records only the plain pass.
 
 This file shadows any other sitecustomize on sys.path (Homebrew's Python ships one), so it runs
 the next one it finds after installing the hook.
@@ -66,6 +70,24 @@ def _audit(event, args):
     try:
         with open(_OUT, "a", encoding="utf-8") as f:  # _OUT is outside docs/, so no recursion
             f.write(rel + "\n")
+    except OSError:
+        _fail_closed()
+
+
+def _fail_closed():
+    """A read we could not record must not leave an empty file that says "nothing read".
+
+    Lead's condition (01M93R1CZ9): on a failed write, make the run ineligible. Remove the out
+    file (the hook then sees "absent") and also try a sidecar marker (the hook treats it as a
+    read). Either one is enough for the hook to record only the plain pass.
+    """
+    try:
+        os.remove(_OUT)
+    except OSError:
+        pass
+    try:
+        with open(_OUT + ".failed", "a", encoding="utf-8") as f:
+            f.write("write-failed\n")
     except OSError:
         pass
 

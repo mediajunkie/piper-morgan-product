@@ -192,3 +192,26 @@ def test_the_smoke_runs_with_the_audit_on():
         "PIPER_SMOKE_DOCS_KEPT=",
     ):
         assert needed in run, needed
+
+
+def test_a_read_that_cannot_be_written_makes_the_run_ineligible(tree):
+    # Lead's condition (01M93R1CZ9): with the out file unwritable after the audit loaded, a
+    # docs/ read must not leave an empty file that reads as "nothing read".
+    code = (
+        "import os\n"
+        "out = os.environ['PIPER_SMOKE_DOCS_OUT']\n"
+        "os.chmod(out, 0o444)\n"
+        "open('docs/a.md').read()\n"
+    )
+    out = _run_audited(tree, code)
+    failed = Path(str(out) + ".failed")
+    assert failed.exists() or not out.exists()
+    assert not (out.exists() and out.read_text() == "" and not failed.exists())
+
+
+def test_the_hook_treats_a_failed_write_as_ineligible_before_reading_the_file():
+    text = HOOK.read_text()
+    block = text[text.index('docs_note="docs_audit=absent"') :]
+    failed = block.index('[ -e "$docs_reads.failed" ]')
+    assert failed < block.index('[ -f "$docs_reads" ]') < block.index("pass_record smoke-nodocs")
+    assert 'docs_note="docs_audit=write-failed"' in block[: block.index("elif")]

@@ -140,8 +140,17 @@
 #   recorded only if that audit loaded and wrote nothing. Otherwise the log line says
 #   docs_reads=N and the first path, and only the plain pass is recorded. Arch's rule holds
 #   per run: a docs-free pass exists only for a run seen to read nothing it leaves out.
-# - Known limits: a non-Python child (git, bash) is not audited, and a bare existence check
-#   (os.stat, Path.exists) is not an audited event. Logged as outcome=smoke-cached-nodocs.
+# - Known limits (Lead 01M93R1CZ9 added the second and third):
+#   - a non-Python child (git, bash) is not audited;
+#   - nor is a Python child that skips sitecustomize or drops the environment: started with -S,
+#     -I or -E, or with an explicit env={...} that leaves out PYTHONPATH
+#     (scripts/guide_keyed_steps_run.py builds its children's environment, for one);
+#   - a bare existence check (os.stat, Path.exists) is not an audited event. The failure shape:
+#     a smoke test that only checks a docs/ file exists would still pass from the cache after
+#     that file is deleted. CI's Tests on main would then catch it. Accepted as residue.
+# - Fails closed: if the audit can't write a read down, it removes its file and writes
+#   "<file>.failed", and either one keeps the docs-free pass from being recorded.
+#   Logged as outcome=smoke-cached-nodocs.
 
 # THE ARCHITECTURE CHECK (CIO, 2026-11-17, standing row 9v; ruled by Arch, mail 01M7NA9QHN).
 # On 11-17 a push that added a local `escapeHtml` to a template passed the gates and the smoke
@@ -488,7 +497,7 @@ if [ "$lock_acquired" -ne 1 ]; then
 fi
 
 cleanup() {
-  [ -n "${docs_reads:-}" ] && rm -f "$docs_reads"
+  [ -n "${docs_reads:-}" ] && rm -f "$docs_reads" "$docs_reads.failed"
   if [ "$lock_strategy" = "mkdir" ]; then
     rmdir "$common/piper-prepush-smoke.lock" 2>/dev/null
   fi
@@ -517,7 +526,10 @@ fi
 echo "pre-push: smoke passed ($summary)." >&2
 # The docs-free pass is recorded only when the audit loaded (its file exists) and saw nothing.
 docs_note="docs_audit=absent"
-if [ -n "${docs_reads:-}" ] && [ -f "$docs_reads" ]; then
+if [ -n "${docs_reads:-}" ] && [ -e "$docs_reads.failed" ]; then
+  docs_note="docs_audit=write-failed"
+  rm -f "$docs_reads" "$docs_reads.failed"
+elif [ -n "${docs_reads:-}" ] && [ -f "$docs_reads" ]; then
   n_docs="$(sort -u "$docs_reads" | grep -c . 2>/dev/null)"
   docs_note="docs_reads=${n_docs:-0}"
   [ "${n_docs:-0}" = "0" ] && pass_record smoke-nodocs "$skey" "$push_sha"
