@@ -45,9 +45,9 @@ caption: ''
 
 # Beat 6: Where it stands now (re-check the week you write)
 
-- As of 12-03: the narrower GitHub access is done (one published GitHub App, with user tokens that expire and refresh)
-- The single front door (one public beta address, the old alpha address forwarding to it) is still open
-- No record of the hold lifting. If it lifts before you write, that's your ending
+- As of 12-05: all three things that held invitations are done. The narrower GitHub access and the published GitHub App closed by Dec 1. The single front door (one public beta address, the old alpha address forwarding to it) closed Dec 4 at 17:43, after your three setup steps
+- The hold itself has not lifted. The team's recommendation to you (Dec 4) is to lift it once one last check passes: a second account of yours can't take a GitHub login another account already holds
+- If it lifts before you write, that's your ending. If not, the ending is "everything that held the door is done, and the door is still yours to open"
 
 ---
 
@@ -74,7 +74,7 @@ caption: ''
 - Beat 3: Exec's Nov 4 log l227 (your words, verbatim), dl 3083, dl 3085 (an agent recording your words).
 - Beat 4: Nov 4 l46-48, dl 3095.
 - Beat 5: dl 3102 (recorded), dl 3135, dl 3175, PDR-008 l16 and l40.
-- Beat 6: issues 2342 (GitHub App, CLOSED 12-02), 2261 (narrow scope, CLOSED 11-28), 2282 (one public host, OPEN), read 12-03. Earlier: the callback gap, disconnect-really-revokes and email authentication closed by 11-19.
+- Beat 6: issues 2342 (GitHub App, CLOSED 12-02), 2261 (narrow scope, CLOSED 11-28), 2282 (one public host, CLOSED 12-04 17:43 PT per GitHub, after xian's three provider steps finished 17:37), read 12-05. Lift recommendation: `docs/internal/planning/invite-lift-memo-2026-12-04.md` (PPM via Exec), whose one open condition is 2457's second-account check (OPEN 12-05). Earlier: the callback gap, disconnect-really-revokes and email authentication closed by 11-19.
 
 ## Already told elsewhere
 
