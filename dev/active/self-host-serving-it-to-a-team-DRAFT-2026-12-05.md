@@ -1,6 +1,6 @@
 # DRAFT: the guide's "Serving it to a team" section (issue 2533)
 
-**Status:** Docs draft 2026-12-05, for CXO's words and HOST's read. It does not go into `docs/installation/self-host-guide.md` until Lead's guard has landed and the run has passed, because the section describes a setting that does not exist yet. Every command is a placeholder or marked **(to confirm in the run)**. Facts are HOST's nine (`docs/internal/operations/self-host-team-section-custody-lines-2533-DRAFT-2026-12-05.md`), the mechanism is Arch's (01M93JZNWR), the refusal lines are CXO's (01M93JYQ13, with HOST's change to line 2: scheme and host only, never the userinfo or path).
+**Status:** Docs draft 2026-12-05, revised after CXO 01M93KM3GH, HOST 01M93KV8QC and the Docker ruling (HOST 01M93KY6JY, Arch 01M93M12SK), for CXO's words and HOST's read. It does not go into `docs/installation/self-host-guide.md` until Lead's guard has landed and the run has passed, because the section describes a setting that does not exist yet. Every command is a placeholder or marked **(to confirm in the run)**. Facts are HOST's nine (`docs/internal/operations/self-host-team-section-custody-lines-2533-DRAFT-2026-12-05.md`), the mechanism is Arch's (01M93JZNWR), the refusal lines are CXO's (01M93JYQ13, with HOST's change to line 2: scheme and host only, never the userinfo or path).
 
 Placement: after "Check it works" and before "What your install offers", titled exactly `Serving it to a team`. One line goes into "Start here" step 3's neighbourhood only if CXO wants it: "To let other people use your copy, see Serving it to a team."
 
@@ -12,7 +12,7 @@ Placement: after "Check it works" and before "What your install offers", titled 
 
 **Read this before you invite anyone**
 
-- **You can read everything on your copy.** You hold the database, the disk and the encryption key. Everyone you invite types into your machine. You can read their chats and to-dos and use the keys they store. Piper keeps accounts apart from each other inside the app. It does not keep them apart from the person who runs it. Tell people this before they sign up. A line you can show them: *"This copy runs on [owner]'s computer. [Owner] can read what you type here and can use any key you store here."*
+- **You can read everything on your copy.** You hold the database, the disk and the encryption key. Everyone you invite types into your machine. You can read their chats and to-dos and use the keys they store. Piper keeps accounts apart from each other inside the app. It does not keep them apart from the person who runs it. A backup of your copy holds everyone's keys and chats, so keep it as carefully as you keep your own keys. Tell people this before they sign up. A line you can show them: *"This copy runs on [owner]'s computer. [Owner] can read what you type here and can use any key you store here."*
 - **Each person brings their own model key and their own GitHub token.** Yours is not spent for anyone else. A key a person types into your copy is stored on your machine, which means it has left their control. Say so when you invite them.
 - **Your HTTPS setting is your statement, and Piper cannot check it.** You tell Piper that HTTPS ends in front of it by setting `PIPER_HTTPS_FRONT=1` (exactly `1`, any other value means off). If the front is really plain HTTP, sign-ins cross the network in the clear.
 - **Not in this version:** Calendar (it needs your own Google client), a public internet address, and more than a small group of people you know.
@@ -40,11 +40,11 @@ Piper stays on your computer, bound to your own machine. A front that you run se
 
 **Taking someone off**
 
-To remove a person, you delete their account. The steps for a self-hosted copy are not written yet. Until they are, ask the team before you rely on it. Your own backups of the disk may still hold what that person typed.
+The steps to remove a person from a self-hosted copy are not written yet, so don't promise anyone their data can be removed. If you need to, write to support@pipermorgan.ai. Your own backups of the disk may still hold what that person typed.
 
 **If it will not start**
 
-Piper prints one of three lines. Each says what it refused and what to do, and none needs a link to be understood. For a container that only publishes to your own machine, set `PIPER_HTTPS_FRONT=1` as well.
+Piper prints one of three lines. Each says what it refused and what to do. This check does not run if you run Piper itself in a container. In that case your port publishing is the control: publish the port on 127.0.0.1 only.
 
 ---
 
