@@ -133,7 +133,13 @@ git ls-remote --heads origin | wc -l</pre>
 <section class="task">
 <h3><span class="num">&rarr;</span> Choose a daily limit for the team&rsquo;s Anthropic test spend <span class="chip">your decision</span></h3>
 <p class="why">OpenAI test runs stop at $4 a day and $20 a month. Anthropic runs have no limit at all; today they reached about $3.85 by hand-count. Arch and HOST propose the same guard for Anthropic. It counts only seat test runs, not anything a person spends on beta, so it isn&rsquo;t a billing cap. A run that needs more than the day&rsquo;s remainder is refused until you say yes.</p>
-<p class="done-when"><b>Done when</b> you pick one: &ldquo;same as OpenAI&rdquo; ($4 a day, $20 a month, raise per run on my word), or your own numbers.</p>
+<p class="why">Lead built it and found a catch: the guard compares each run&rsquo;s cap to what&rsquo;s left of the day, so a $4 day line also means no single Anthropic run above $4. That quietly ends your $10-a-run word for Anthropic. This morning&rsquo;s corpus sample would have been refused after earlier runs.</p>
+<ol class="steps">
+<li><b>$4 a day, like OpenAI.</b> Bigger runs need your yes each time.</li>
+<li><b>$10 a day</b> (my lean). It matches your per-run word: one full-size run, or several small ones, per day across all seats.</li>
+<li><b>Count but don&rsquo;t refuse.</b> The day&rsquo;s total is recorded and shown before each run, and nothing is stopped.</li>
+</ol>
+<p class="done-when"><b>Done when</b> you say 1, 2 or 3 (and a monthly number if you want one; OpenAI&rsquo;s is $20).</p>
 </section>
 
 </div>
