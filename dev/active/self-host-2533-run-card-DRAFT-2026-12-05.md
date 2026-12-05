@@ -1,60 +1,71 @@
-# DRAFT: xian's card for the 2533 run (Serving it to a team)
+# DRAFT v2: your card for the 2533 run (Serving it to a team)
 
-**Status:** Docs draft 2026-12-05, for Exec's card and HOST's read. Guard on main at 24f68be668 (Lead 01M93QEX2F). Tailscale facts come from Tailscale's own pages fetched this fire (serve CLI, set-up-https-certificates, install on Linux). Nothing here has been run. The exact output of each command is for the run to quote.
+**Status:** Docs draft v2, 2026-12-05, revised to HOST 01M93RB99K, Arch 01M93RD379 and CXO 01M93RH9TN. Guard on main at 24f68be668. Tailscale facts come from Tailscale's own pages, fetched 12-05 (serve CLI, set up HTTPS certificates, install on Linux, delete your tailnet). Part 1 is run by the seat before this card goes to xian. Parts 2 and 3 have not been run.
 
-**Who does what:** the seat (Docs) does the owner side in a clean Ubuntu 24.04 VM on Amber. xian does the parts that need his accounts and his two devices. No code, no auth link and no key goes through mail. Where a secret appears it is typed or read in the VM's terminal and nowhere else.
+**Who does what:** the seat (Docs) does the owner side in a clean Ubuntu 24.04 VM on Amber. You do the parts that need your accounts and your two devices. No code, no sign-in address and no key goes through mail. A secret appears only in the VM's terminal or is said aloud to you in the session. No file, mail or log in this repo carries the real machine name, the tailnet's generated name or the HTTPS address. They are written here as `YOUR-MACHINE.YOUR-NETWORK`.
 
-**Time:** the seat's part before xian is needed is about 45 minutes and finishes with a message to Exec saying "ready". xian's part is about 25 to 30 minutes in one sitting, with the seat on hand.
+**Time:** about 30 minutes for you, in one sitting with the seat on hand.
 
-**Choice for HOST (Exec's point 5):** use xian's own Tailscale account or a throwaway one. The note below assumes xian's own. Tailscale publishes each machine's name and the tailnet's generated name (it looks like `tailNNNN.ts.net`) on a public certificate ledger once HTTPS is enabled, and that cannot be taken back. The run machine is named `piper-run`, so that is the only name made public. A throwaway account would keep xian's own tailnet clear of it. HOST rules.
+**What changes on your own computer:** nothing except the Tailscale app on your two devices, which the afterwards list removes. (Docs confirms: the VM has no shared folders and everything else runs inside it.)
 
-## Part 1: the seat, before xian is needed (no action from xian)
+**If anything on your screen differs from what a step says, stop and tell the seat what you see. Do not guess and do not push on.**
 
-1. Build a fresh Ubuntu VM with no shared folders and clone the repo (same shape as the 12-04 run).
-2. Guide steps 1 to 4 and 6 (database tables, no key yet). Install the Tailscale package only, do not sign in. The install is Tailscale's own script, `curl -fsSL https://tailscale.com/install.sh | sh`, from https://tailscale.com/docs/install/linux.
-3. The three refusals, each quoted from the terminal:
-   - bind to a network address with no opt-in (expect CXO's line 1),
-   - opt-in set to something other than 1 (expect line 3), and
-   - opt-in 1 with an `http://` base URL (expect line 2).
-4. Tell Exec "ready". xian starts Part 2.
+## Part 1: the seat, before you are needed
 
-## Part 2: xian (about 25 to 30 minutes)
+The seat builds a clean VM with no shared folders and runs the guide's steps 1 to 4 and 6 in it, then quotes the three refusals from the terminal. The seat does not install Tailscale: the session's safety check refused a piped install script run from the seat, so you type that line yourself in step 2. Refusals:
 
-Needs: his computer (device 1) and one more device, a phone or second computer (device 2). Both will join the same tailnet.
+- a network bind with no opt-in (CXO's line 1),
+- the opt-in set to something other than 1 (line 3),
+- the opt-in set to 1 with an `http://` base URL (line 2).
 
-1. **Turn on HTTPS in his tailnet.** Open https://login.tailscale.com/admin/dns (it ends at Tailscale's sign-in page, then the DNS page). Make sure MagicDNS is on. Under HTTPS Certificates choose Enable HTTPS and accept the notice that machine names and the tailnet name go on a public ledger.
-2. **Put the VM on his tailnet.** The seat opens a terminal on Amber for him, or he opens one himself. In the VM terminal he runs:
+The seat then says "ready" to Exec.
+
+## Part 2: you
+
+You need your computer (device 1) and one more device, a phone or a second computer (device 2).
+
+**Before step 1: make a throwaway Tailscale account.** You will use a new throwaway account, not your own. Turning on HTTPS makes machine names public for good, and a throwaway keeps that off your own network. Sign up with an identity that holds nothing you care about (not your own Google or GitHub sign-in, because that links your identity to the tailnet). Sign-in page: https://login.tailscale.com. You should end on the admin console for a new, empty tailnet.
+
+1. **Turn on HTTPS.** Open https://login.tailscale.com/admin/dns. Make sure MagicDNS is on. Under HTTPS Certificates choose Enable HTTPS and accept the notice that machine names and the tailnet's name go on a public ledger. You should see HTTPS Certificates marked enabled.
+2. **Put the VM on your tailnet.** Open the VM's terminal on Amber yourself. In it, type these lines one at a time. The second is Tailscale's own install script from https://tailscale.com/docs/install/linux. **That line is for this clean VM only. The VM has no shared folders and is deleted afterwards. Do not copy it onto a real machine.**
    ```bash
    limactl shell piper-clean
+   curl -fsSL https://tailscale.com/install.sh | sh
    sudo tailscale up --hostname=piper-run
    ```
-   It prints a sign-in address. He opens it in his own browser and approves the machine. Do not paste the address anywhere.
-3. **Join device 1 and device 2.** On each, install Tailscale from https://tailscale.com/download and sign in to the same account. Check https://login.tailscale.com/admin/machines lists the VM `piper-run` and both devices.
-4. **The seat starts Piper and the front.** The seat sets the opt-in and the base URL and runs the front with `sudo tailscale serve --bg 8001`. The seat then reads the machine's HTTPS address from `tailscale serve status` and says it out loud to him in the session, not by mail.
-5. **Owner sign-in on device 1.** He opens that HTTPS address and creates the first account (owner setup, no invite code). Piper must sign him in over HTTPS.
-6. **Provider key, optional but HOST wants it.** For the isolation check, the owner stores a key as in guide step 5, typed in the VM terminal at the prompt, a new capped key made for this run and revoked after. Without it, the isolation check cannot show that the second account is refused the owner's key.
-7. **Mint one code.** In the VM terminal the seat mints one code for him. He reads it from the terminal. It never goes into mail or chat.
-8. **Second account on device 2.** He opens the same HTTPS address, makes an account with the code, and sends one chat message. He tells the seat what the chat said. If a key was stored, the second account must not be answered on the owner's key.
-9. **Screenshots (no codes, no key).** On device 1, the browser's cookie view for the site showing the Secure column ticked on both session cookies. The Machines page. The second account's chat.
+   The install prints that Tailscale was installed. Then the terminal prints a sign-in address. Open it in your browser and approve the machine. Do not paste the address anywhere. You should see https://login.tailscale.com/admin/machines list `piper-run` after you approve.
+3. **Join your two devices.** On each, install Tailscale from https://tailscale.com/download and sign in to the same throwaway account. You should see both devices on the Machines page next to `piper-run`.
+4. **Say "joined" to the seat.** The seat has by now made the owner account on the VM's own loopback, restarted Piper without owner setup, started `sudo tailscale serve --bg 8001`, read the HTTPS address from `tailscale serve status`, set that address as Piper's base URL and the opt-in to 1, and started Piper last. The seat tells you the HTTPS address aloud in the session and the owner's username and password the same way.
+5. **Sign in as the owner on device 1.** Open the HTTPS address the seat told you and sign in with the username and password the seat gave you. You should land in Piper, signed in. If it asks you to sign in a second time, or shows a certificate warning, stop.
+6. **Provider key, as a rule.** In the VM terminal at the step 5 prompt of the guide (the seat says when), type a new key made for this run in the `piper-morgan-test` workspace, with a spend cap, named for the run. Type it only at the prompt, never into a chat or mail. You revoke it afterwards in the console with Delete, not Disable, and tell Exec when it is done. You should see the prompt accept it with no error.
+7. **Read the code.** The seat mints one invite code in the VM terminal. Read it from the terminal. It never goes into mail or chat.
+8. **Make the second account on device 2.** Open the same HTTPS address and make an account with the code. Send one chat message. You should get a chat reply. If it says your key was rejected or that you have no key, that is the right answer for the second account, and you tell the seat which.
+9. **Screenshots, with no code or key in them.** On device 1, the browser's cookie view for the site, showing the Secure column ticked on both session cookies. The Machines page. The second account's chat.
 
-## Part 3: the seat checks from inside the VM
+## Part 3: the seat, from inside the VM and from device 2
 
-- A request to `http://` on the VM's network address and port 8001 does not reach the app (the app is bound to loopback).
+- A request to `http://` on the VM's network address and port 8001 does not reach the app (it is bound to loopback).
+- `tailscale funnel status` shows nothing is exposed to the public internet (Serve only).
+- From device 2, a sign-up without a code is refused.
+- From device 2, the owner route refuses (owner setup is off, since it finished on loopback before the front started).
+- The second account sees none of the owner's data (the owner's chat is not visible to it) and, with the key stored, is not answered on the owner's key.
 - The code works once: a second use is refused.
-- Whatever else HOST's three additions list.
 
 ## Stop conditions
 
-- A command prints something this card did not expect, or the HTTPS address does not load on device 1 after the front is on.
-- Any prompt that asks for a card, a paid plan or a company name. Stop and tell the seat.
-- Anything shows a key, a code or a sign-in address in a place other than the VM terminal.
+- A command prints something this card did not expect, or the HTTPS address does not load on device 1 after Piper is up.
+- A prompt asks for a card, a paid plan or a company name.
+- A key, a code or a sign-in address appears anywhere other than the VM terminal.
+- The card tells you something that does not match what you see.
 
-## Afterwards (the seat and xian)
+## Afterwards
 
-- Seat: `sudo tailscale serve reset`, `sudo tailscale logout`, stop Piper, delete the VM and its cache.
-- xian: on https://login.tailscale.com/admin/machines remove `piper-run`. If a throwaway account was used, close it. Revoke the run's model key.
-- Cannot be undone: the machine name and the tailnet's generated name stay on the public ledger.
+- **Seat:** `sudo tailscale serve reset`, `sudo tailscale logout`, stop Piper, delete the VM, its disk and the lima cache. The VM's `.env` holds the install's encryption key and goes with the VM. Masks any code to its first four and last four, once.
+- **You, key:** delete the run's key in the console (Delete, not Disable). Tell Exec when done, who confirms to HOST.
+- **You, Tailscale:** on both devices, sign out of Tailscale and remove the app profile. Remove `piper-run` on https://login.tailscale.com/admin/machines. Then delete the throwaway tailnet: its General settings page in the admin console has Delete tailnet (you must be the Owner). Tailscale's page https://tailscale.com/docs/account/delete-tailnet says this permanently deletes the tailnet's node and user data from its coordination server, with some data in diagnostic logs and backups rotating out within 60 days.
+- **You, both devices:** sign out of the HTTPS address and clear that site's cookies and data.
+- **Cannot be undone:** the machine name and the tailnet's generated name stay on the public certificate ledger.
 
 ## What the run quotes into the section
 
-The real command lines, the real refusal lines, what the two sign-ins did, and the cookie screenshot. CXO then re-reads the section against them and HOST reads the result.
+The command lines and the refusal lines, written with the placeholders above and never the real names. What the two sign-ins did and the cookie screenshot. CXO then re-reads the section against them and HOST reads the result.

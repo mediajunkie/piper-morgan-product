@@ -64,11 +64,11 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 5 December</h1>
-<p class="meta">Exec · v1320, rebuilt 10:25 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1321, rebuilt 10:59 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">7</div><div class="lbl">waiting on you</div></div>
+ <div><div class="n">8</div><div class="lbl">waiting on you</div></div>
  <div><div class="n">~20</div><div class="lbl">minutes in all</div></div>
  <div class="next"><div class="lbl">Next</div><b>Your PPM talk on what Piper is for</b>, then the testers&rsquo; note below; the blog post after.</div>
 </div>
@@ -139,6 +139,18 @@ git ls-remote --heads origin | wc -l</pre>
 <li><b>Count only, no stop.</b> A meter, not a guard: the total shows, and nothing is refused.</li>
 </ol>
 <p class="done-when"><b>Done when</b> you say 1, 2 or 3 (with a monthly number if you want one; OpenAI&rsquo;s is $20).</p>
+</section>
+
+<section class="task">
+<h3><span class="num">&rarr;</span> Test sharing a self-hosted copy over a VPN (2533) <span class="chip">one sitting &middot; about 30 min &middot; when you choose</span></h3>
+<p class="why">This is the test behind &ldquo;a self-hoster can let a few people in&rdquo;. Docs has a clean test machine ready on Amber and has already checked that Piper refuses the three unsafe network settings. Your part needs your computer, one more device (a phone is fine) and a <b>throwaway</b> Tailscale account. HOST ruled this, because turning on HTTPS puts the machine and network names on a public certificate log for good. Docs stays with you the whole time.</p>
+<ol class="steps">
+<li>Open the full card and follow Part 2. Each step says what you should see:<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md</span></li>
+<li>Tell me &ldquo;ready for 2533&rdquo; first, so Docs is at the keyboard.</li>
+<li>You make one capped key in <code>piper-morgan-test</code> for the run, and you type Tailscale&rsquo;s install line yourself, inside the test machine only (the seat&rsquo;s safety check won&rsquo;t run it).</li>
+</ol>
+<p class="done-when"><b>Done when</b> you&rsquo;ve sent three screenshots (Secure cookies, the Machines page, the second account&rsquo;s chat) and done the &ldquo;Afterwards&rdquo; list: delete the key, sign both devices out, delete the throwaway tailnet.</p>
+<p class="stop"><b>Stop</b> if anything on screen differs from the card, a page asks for a card or a paid plan, or a key, code or sign-in address shows up anywhere but the test machine&rsquo;s terminal.</p>
 </section>
 
 </div>
