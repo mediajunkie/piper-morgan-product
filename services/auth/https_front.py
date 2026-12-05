@@ -18,9 +18,13 @@ HOST's guard shapes (2026-12-05):
    line says which is missing.
 3. The opt-in lives in no shipped file, example or default. Nothing here sets it.
 4. The guard cannot see whether TLS really ends in front. The opt-in is the owner's
-   statement, not a check; the refusal line and the guide say so. A container that binds
-   wide inside and publishes to this machine only is refused too, and line 1 names the
-   opt-in for that owner.
+   statement, not a check; the guide says so. The guard also does not run when Piper
+   itself runs in a container: ``is_hosted_deployment()`` is True wherever
+   ``/.dockerenv`` exists, and HOST ruled (2026-12-05) that hosted keeps its one
+   definition. The self-host guide runs Piper with Python on the owner's machine and
+   uses Docker only for the data services, so every path the guide describes is
+   covered; an owner who puts the app in a container controls exposure by how the port
+   is published (on 127.0.0.1 only), and the guide's section says that.
 5. With the opt-in set, both session cookies carry ``Secure`` always
    (``secure_cookies_always``; read by ``session_cookies.is_https_request``). A front that
    drops ``X-Forwarded-Proto`` then fails closed: no cookie is kept, plainly broken,
@@ -51,8 +55,7 @@ REFUSED_NO_OPT_IN_LINE = (
     "sign-in would cross the network in the clear. To serve it to other people, put an "
     "HTTPS front in front of Piper and set PIPER_HTTPS_FRONT=1. The guide's "
     '"Serving it to a team" section says how. To use Piper only on this machine, remove '
-    "PIPER_HOST. If this runs in a container that only publishes to this machine, set "
-    "PIPER_HTTPS_FRONT=1 as well."
+    "PIPER_HOST."
 )
 REFUSED_BASE_URL_NOT_HTTPS_LINE = (
     "Piper didn't start: PIPER_HTTPS_FRONT says HTTPS ends in front of Piper, but "

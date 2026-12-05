@@ -133,9 +133,11 @@ def test_the_three_lines_are_cxos():
         "your sign-in would cross the network in the clear. To serve it to other people, "
         "put an HTTPS front in front of Piper and set PIPER_HTTPS_FRONT=1. The guide's "
         '"Serving it to a team" section says how. To use Piper only on this machine, '
-        "remove PIPER_HOST. If this runs in a container that only publishes to this "
-        "machine, set PIPER_HTTPS_FRONT=1 as well."
+        "remove PIPER_HOST."
     )
+    # HOST's ruling on the Docker finding (2026-12-05): a container reads as hosted and is
+    # never refused, so the line does not send a container's owner to the opt-in.
+    assert "container" not in hf.REFUSED_NO_OPT_IN_LINE
     assert hf.REFUSED_BASE_URL_NOT_HTTPS_LINE == (
         "Piper didn't start: PIPER_HTTPS_FRONT says HTTPS ends in front of Piper, but "
         'PIPER_BASE_URL doesn\'t start with "https://". Set PIPER_BASE_URL to the https:// '
