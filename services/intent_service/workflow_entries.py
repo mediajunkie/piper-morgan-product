@@ -2916,7 +2916,11 @@ async def run_link_repo_workflow(
         )
         return None
     canonical_handlers = intent_service.canonical_handlers
-    result = await canonical_handlers._handle_link_repo(intent, session_id, user_id)
+    # Issue 2526: the handler arms the which-repository question itself, so it needs
+    # the service that holds pending offers.
+    result = await canonical_handlers._handle_link_repo(
+        intent, session_id, user_id, intent_service=intent_service
+    )
     return await _finalize_canonical_rail_result(
         intent_service, intent, result, session_id, user_id
     )
