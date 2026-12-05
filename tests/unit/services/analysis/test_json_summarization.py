@@ -188,18 +188,14 @@ class TestSummaryParser:
         assert len(summary.sections) == 0
 
     @pytest.mark.smoke
-    def test_parse_invalid_json_returns_error_summary(self):
-        """Should gracefully handle malformed JSON"""
-        invalid_json = "{ invalid json structure"
+    def test_parse_invalid_json_raises_and_is_never_a_summary(self):
+        """Issue 2542 (CXO's bar): malformed JSON used to come back as a summary titled
+        "Parsing Error" with the decoder's message as a finding, and the person was shown
+        it. It is not a summary: the parser raises and the analyzer says one plain line."""
+        from services.analysis.summary_parser import SummaryUnreadable
 
-        parser = SummaryParser()
-        summary = parser.parse_json(invalid_json)
-
-        assert isinstance(summary, DocumentSummary)
-        assert "Error" in summary.title
-        assert summary.document_type == "Error"
-        assert len(summary.key_findings) > 0
-        assert "JSON parsing failed" in summary.key_findings[0]
+        with pytest.raises(SummaryUnreadable):
+            SummaryParser().parse_json("{ invalid json structure")
 
     @pytest.mark.smoke
     def test_parse_json_missing_required_fields(self):
