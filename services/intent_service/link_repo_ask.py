@@ -358,8 +358,8 @@ async def handle_link_repo_project_turn(
     decline, a bare "yes" (the registered landing re-asks), a state question, or a turn
     that names its own repository. Whether any other turn is the answer or a new
     request is the shared armed-turn consult's call (``classify_armed_reply``, Arch's
-    10-07 rule): RELEASE routes the turn normally, CONFIRM asks the question again, BIND
-    looks the name up. This code reads no meaning from the answer."""
+    10-07 rule): RELEASE routes the turn normally; BIND and CONFIRM look the name up
+    among the person's own projects. This code reads no meaning from the answer."""
     payload = pending_offer.get("pending_action") or {}
     if payload.get("kind") != LINK_REPO_PROJECT_KIND:
         return None
@@ -433,37 +433,26 @@ async def handle_link_repo_project_turn(
             confidence=consult.confidence,
         )
         return None
-    if consult.outcome is ArmedReplyOutcome.CONFIRM:
-        # Meaning is uncertain (a clarify, a sub-threshold read, or no consult at all):
-        # ask the same question again for the same bound repository. It never goes to
-        # the floor, and nothing is looked up or written.
-        record = _project_record(
-            str(user_id), repo_name, str(payload.get("original_message") or "")
-        )
-        intent_service.workflow_offer_service.set_pending_offer(
-            session_id, record, user_id=str(user_id)
-        )
-        logger.info("link_repo_project_question_reasked", session_id=session_id)
-        return {
-            "message": record["question"],
-            "intent_data": {
-                "category": "portfolio",
-                "action": CLARIFY_LINK_REPO_PROJECT_WORKFLOW,
-                PROJECT_PENDING_FLAG: True,
-            },
-            "requires_clarification": True,
-        }
-
-    # BIND. A bare answer (the router found no command) is the name as typed. When the
-    # router read the turn as link_repo, its project or name arg is the name to LOOK UP;
-    # either way the project is resolved among the person's own, never trusted from args.
+    # The name to look up. A bare answer is the text as typed. When the router read the
+    # turn as link_repo, its project or name arg is the name instead. Either way the
+    # project is resolved among the person's own, never trusted from the router's args.
     answer = text
-    if consult.operation in PROJECT_ANSWERING_OPERATIONS:
+    if (
+        consult.outcome is ArmedReplyOutcome.BIND
+        and consult.operation in PROJECT_ANSWERING_OPERATIONS
+    ):
         for key in ("project", "name"):
             value = (consult.args or {}).get(key)
             if isinstance(value, str) and value.strip():
                 answer = value.strip()
                 break
+    # BIND and CONFIRM both look the name up (PROPOSED to Arch 2026-12-05, mail
+    # 01M93XRJP9, option A; not yet ruled). Measured locally: on Anthropic the stateless
+    # router answers ``clarify`` to every bare project name, which is CONFIRM, so a
+    # CONFIRM that only re-asked meant a name never bound there. A found project leads to
+    # the bound yes/no, which is itself the confirm ADR-078 D4 asks for: it shows the
+    # value and writes only on yes (the add-project name carrier does the same on its
+    # CONFIRM). A real command is a RELEASE and has already left above.
     project = await find_link_project(answer, str(user_id))
     if project is None and answer.endswith(".") and not answer.endswith(".."):
         # Arch 2026-12-05 (mail 01M93X449F), CXO's note: a lookup fallback only. When the

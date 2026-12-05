@@ -19,7 +19,8 @@ model, no database, no GitHub).
 The router call (the shared armed-turn consult) is replaced by a stand-in that returns the
 outcome each test names; no test here says what a live model returns for any sentence.
 DENOMINATOR: the ask and its record; the consult's three outcomes (BIND bare, BIND on
-link_repo with a project arg found and not found, RELEASE, CONFIRM); what the consult is
+link_repo with a project arg found and not found, RELEASE, CONFIRM found and not found,
+CONFIRM with args); what the consult is
 asked; "no" and a bare "yes" (neither reaches the consult); a turn naming its own
 repository; another account; no intent service; the bound confirm then "yes" and then
 "no"; the alias; the corpus row.
@@ -231,19 +232,51 @@ async def test_release_routes_the_turn_normally_and_looks_nothing_up(store, cons
 
 
 @pytest.mark.asyncio
-async def test_confirm_asks_the_same_question_again_and_never_looks_a_name_up(store, consult):
-    """Uncertain meaning (a clarify, a sub-threshold read, no key, a timeout): the
-    carrier's own re-ask. The turn never reaches the floor."""
-    consult["decision"] = ArmedReplyDecision(outcome=ArmedReplyOutcome.CONFIRM, reason="clarify")
+async def test_confirm_looks_the_name_up_and_a_found_project_gets_the_bound_ask(store, consult):
+    """Measured locally 2026-12-05: on Anthropic the stateless router answers ``clarify``
+    to every bare project name (CONFIRM). A CONFIRM that only re-asked meant a name never
+    bound there. The bound yes/no is the confirm: it shows the value, and only yes writes."""
+    consult["decision"] = ArmedReplyDecision(
+        outcome=ArmedReplyOutcome.CONFIRM, reason="router_clarify"
+    )
     svc = _Svc()
     out = await link_repo_ask.handle_link_repo_project_turn(
-        _record(), "hmm the one from last week", "s-2539-confirm", _USER, intent_service=svc
+        _record(), _PROJECT, "s-2539-confirm-found", _USER, intent_service=svc
     )
-    assert out["message"] == _ASK and out["requires_clarification"] is True
-    record = svc.workflow_offer_service.records["s-2539-confirm"]
-    assert record["pending_action"]["kind"] == LINK_REPO_PROJECT_KIND
-    assert record["pending_action"]["repo_name"] == _REPO
-    assert store["looked_up"] == [] and store["links"] == []
+    assert out["message"] == _CONFIRM and out["requires_clarification"] is True
+    assert store["looked_up"] == [_PROJECT] and store["links"] == []
+    armed = svc.workflow_offer_service.records["s-2539-confirm-found"]
+    assert armed["pending_action"].get("kind") != LINK_REPO_PROJECT_KIND  # the bound confirm
+
+
+@pytest.mark.asyncio
+async def test_confirm_with_a_name_that_is_not_a_project_gets_the_not_found_line(store, consult):
+    consult["decision"] = ArmedReplyDecision(
+        outcome=ArmedReplyOutcome.CONFIRM, reason="router_clarify"
+    )
+    svc = _Svc()
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        _record(), "Harbor", "s-2539-confirm-missing", _USER, intent_service=svc
+    )
+    assert out["message"].startswith("I couldn't find a project called 'Harbor'.")
+    assert out["requires_clarification"] is False
+    assert svc.workflow_offer_service.records == {} and store["links"] == []
+
+
+@pytest.mark.asyncio
+async def test_confirm_never_uses_the_routers_args_for_the_name(store, consult):
+    """Args on a CONFIRM are for display only (#2098): the name looked up is the text."""
+    consult["decision"] = ArmedReplyDecision(
+        outcome=ArmedReplyOutcome.CONFIRM,
+        operation="link_repo",
+        confidence=0.4,
+        args={"project": _PROJECT},
+    )
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        _record(), "that one", "s-2539-confirm-args", _USER, intent_service=_Svc()
+    )
+    assert store["looked_up"] == ["that one"]
+    assert out["message"].startswith("I couldn't find a project called 'that one'.")
 
 
 @pytest.mark.asyncio
