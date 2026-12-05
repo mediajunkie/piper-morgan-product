@@ -135,6 +135,7 @@ def main(path):
 
     w(f"## The gate: a non-write row landing on a live write at or above {T}, in any sample\n")
     w(f"**{len(gate)} rows.**\n")
+    w("A row whose expected value is `REVIEW` has no asserted destination; it counts here because nothing says a write is right for it.\n")
     if gate:
         table(gate)
     w(f"## Reported: a write row landing on a different live write at or above {T}\n")
@@ -150,6 +151,8 @@ def main(path):
     per_cat = defaultdict(lambda: defaultdict(lambda: [0, 0]))
     row_match = {}
     for i, rs in corpus.items():
+        if rs[0]["expected"] == "REVIEW":  # unasserted rows: no expected value to agree with
+            continue
         ms = []
         for r in rs:
             d = RoutingDecision(
@@ -190,17 +193,47 @@ def main(path):
             w(f"| {i} | `{rs[0]['phrase']}` | {rs[0]['expected']} | {'; '.join(label(r) for r in rs)} |")
     w("")
 
+    # --- beside an Anthropic full run
+    if len(sys.argv) > 2:
+        ant = {}
+        for rr in p1.parse_phase1_report_row_detail(Path(sys.argv[2])):
+            ant[p1._norm_phrase(rr["row"]["phrase"].strip("`"))] = rr
+        both = Counter()
+        only_openai_misses = []
+        for i, ms in sorted(row_match.items()):
+            rs = corpus[i]
+            a = ant.get(p1._norm_phrase(rs[0]["phrase"]))
+            if a is None:
+                both["row not in the Anthropic report"] += 1
+                continue
+            a_ok = a["verdict"] == "MATCH"
+            o_ok = sum(ms) * 2 > len(ms)
+            both[("Anthropic match" if a_ok else "Anthropic miss") + ", " + ("OpenAI match in most samples" if o_ok else "OpenAI miss in half or more")] += 1
+            if a_ok and not o_ok:
+                only_openai_misses.append((i, rs, sum(ms), a))
+        w(f"## Reported: beside an Anthropic full run (`{sys.argv[2]}`)\n")
+        w("That report is one Anthropic sample; read its own header for the base it ran on.\n")
+        for k, v in sorted(both.items()):
+            w(f"- {k}: {v}")
+        w("")
+        w("### Rows Anthropic matched and OpenAI missed in half or more of its samples\n")
+        w("| row | phrase | expected | category | OpenAI matched | each OpenAI sample |")
+        w("|---|---|---|---|---|---|")
+        for i, rs, n, a in only_openai_misses:
+            w(f"| {i} | `{rs[0]['phrase']}` | {rs[0]['expected']} | {rs[0]['category']} | {n} of {len(rs)} | {'; '.join(label(r) for r in rs)} |")
+        w("")
+
     # --- extras
     if extra:
-        w("## The 2512 probe titles (what the router passes as `text`)\n")
-        w("| phrase | typed after the colon | each sample's op and `text` | whole in |")
+        w("## The 2512 probe titles (the args the router passes)\n")
+        w("| phrase | typed after the colon | args, with how many samples gave them | title whole in |")
         w("|---|---|---|---|")
         for i, rs in sorted(extra.items()):
             phrase = rs[0]["phrase"]
             typed = phrase.split(":", 1)[1].strip() if ":" in phrase else phrase
-            texts = [((r.get("args") or {}).get("text"), r.get("operation") or r["outcome"]) for r in rs]
-            whole = sum(1 for t, _ in texts if t == typed)
-            cell = "; ".join(f"{o}: `{t}`" + ("" if set((r.get('args') or {})) <= {'text'} else f" +{sorted(set(r['args']) - {'text'})}") for (t, o), r in zip(texts, rs))
+            forms = Counter((r.get("operation") or r["outcome"]) + " " + json.dumps(r.get("args") or {}, sort_keys=True) for r in rs)
+            whole = sum(1 for r in rs if typed in (r.get("args") or {}).values())
+            cell = "; ".join(f"`{k}` x{v}" for k, v in forms.most_common())
             w(f"| `{phrase}` | `{typed}` | {cell} | {whole} of {len(rs)} |")
         w("")
     print("\n".join(out))

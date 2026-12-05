@@ -21,7 +21,8 @@ Misreads (2195), wrong answer about your own data (2042), no undo and one-at-a-t
 
 ## Strike or keep, by trigger
 
-- Default repository from chat (2230) and "which repository" answer (2225): keep the 10-19 words until Web serves one read each. I will judge those on whole replies when Web quotes them. Closed is not struck.
+- Default repository from chat (2230): **struck** (PPM's correction 01M93B2P5H: served 11-02, first ask answered "Done — your default repo is now ..."). Asking right after a draft is armed gets an honest decline, by design, so no line.
+- "Which repository" answer (2225): served 10-31 and I passed it then. The 10-19 line is struck except one part, which was never served (it needs an account with no default repository): **If Piper asks which repository to create an issue in, answer with owner/name, such as "owner/name".** An answer in other words hasn't been tested. Keep it only if the note goes to accounts that may have no default repository (Lead: the wizard can finish with none, so it can happen). *(2225)*
 - 2467 line: strike at send if the served read passes first.
 - Nothing in the facts list's section C goes in the note.
 
