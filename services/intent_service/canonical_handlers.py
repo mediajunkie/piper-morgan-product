@@ -6430,11 +6430,14 @@ What would you like to set up first?"""
             )
 
         if not project_name:
+            # Issue 2526 (Arch's ruling, CXO's words, 2026-12-05): this was the handler's
+            # second question with nothing listening ("Which project should I link … to?
+            # Please tell me the project name."). With link_repo live a plain
+            # "link owner/repo" reaches it. It is a statement now: what is missing, then
+            # the one sentence that works. Nothing is armed; no which-project carrier
+            # exists, and a new one would be its own ruling.
             return {
-                "message": (
-                    f"Which project should I link {repo_name} to? "
-                    "Please tell me the project name."
-                ),
+                "message": LINK_REPO_NEEDS_PROJECT_LINE.format(repo=repo_name),
                 "intent": {
                     "category": IntentCategoryEnum.PORTFOLIO.value,
                     "action": "link_repo",
@@ -6444,7 +6447,7 @@ What would you like to set up first?"""
                         "needs": "project_name",
                     },
                 },
-                "requires_clarification": True,
+                "requires_clarification": False,
             }
 
         async with AsyncSessionFactory.session_scope() as session:
@@ -7081,6 +7084,14 @@ What would you like to set up first?"""
 
 # Global instance
 _canonical_handlers = None
+
+
+# Issue 2526 (CXO, 2026-12-05, verbatim). A statement: no question mark, nothing armed.
+# ``{repo}`` is the owner/name exactly as the person typed it; the square brackets match
+# the status reply's hint ("link [owner/repo] to Launch").
+LINK_REPO_NEEDS_PROJECT_LINE = (
+    'To link {repo}, I also need the project. Say: "link {repo} to [project name]".'
+)
 
 
 def resolve_link_repo_request(message: str) -> Tuple[Optional[str], Optional[str]]:
