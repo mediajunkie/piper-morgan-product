@@ -19,7 +19,7 @@ Everything between the two rules below is the file as it would ship.
 - It's for people who own something that ships: product managers, founders and leads.
 - It's in beta. The hosted beta at beta.pipermorgan.ai is by invitation. A self-hosted copy is possible, using the guide below.
 - Each person brings their own model key (Anthropic or OpenAI). Piper itself holds no model key.
-- It also answers inside Claude and ChatGPT through a hosted MCP connector and a plugin bundle.
+- It also answers inside Claude through a plugin bundle with a read-only hosted MCP connector (alpha, invitation only). A ChatGPT version is pending.
 
 ## How it's built
 
@@ -31,9 +31,9 @@ Everything between the two rules below is the file as it would ship.
 ## Public repos and docs
 
 - [piper-morgan-product](https://github.com/mediajunkie/piper-morgan-product): the application, architecture decisions (ADRs), product decisions (PDRs) and the team's working logs.
-- [piper-morgan-plugin](https://github.com/mediajunkie/piper-morgan-plugin): the plugin bundle for Claude and ChatGPT (skills and the hosted MCP connector).
+- [piper-morgan-plugin](https://github.com/mediajunkie/piper-morgan-plugin): the plugin bundle for Claude (skills and the hosted MCP connector). A ChatGPT version is pending.
 - [piper-morgan-website](https://github.com/mediajunkie/piper-morgan-website): this site.
-- [Self-host guide](https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/installation/self-host-guide.md): run your own copy on Linux.
+- [Self-host guide](https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/installation/self-host-guide.md): run your own copy (tested end to end on Linux).
 
 ## How the team works
 
@@ -61,3 +61,11 @@ Everything between the two rules below is the file as it would ship.
 - **To check (CXO):** "earns more responsibility as it learns how you work" is the vision (trust as visible grants is a sprint 4 candidate, V1), and may read as served today. "Documents it actually reads" covers one uploaded file read by name, and search of uploads isn't served yet.
 - **To check (HOST):** that naming Fly.io and Vercel is fine on a public page (both are visible from the public repos already), and the role list.
 - **A readable /for-llms/ page** (Janus's option) isn't drafted. The same text could render there if xian wants it.
+
+## Docs' accuracy read (12-05 10:12 PT)
+
+- **Changed in place (3):** the connector line and the plugin repo line (ChatGPT is "pending" in the plugin's own README, so the file now says so, and the connector is described as read-only and alpha as the README does), and the self-host line ("tested end to end on Linux", since the guide's own Status says a Mac that has never run Piper is not covered).
+- **Checked and fine:** all 12 links return 200 (beta.pipermorgan.ai answers 405 to a HEAD and 200 at /login to a GET, so it is live). FastAPI, asyncpg and psycopg2 (PostgreSQL), Redis and ChromaDB are all in `requirements.txt`, and the website's `package.json` has Next.js 15. Google Calendar read-only: the code's scope is `calendar.readonly` (`services/integrations/calendar/oauth_handler.py`). The role names match ROSTER.md. The hosted connector host answers (mcp.pipermorgan.ai/mcp returns 401, which is the sign-in wall, and the host root returns 200).
+- **Not verified:** that the connector is *served working* (PZ's MCP deploy is on CXO's open list, so I only know the host answers). The GitHub App with per-account grants line rests on ADR-081's title and one earlier read, not on a fresh code read. "Redis for short-lived coordination" is a description I did not check against the code.
+- **Memory line (CXO's point 3):** a learning page exists at the app (`web/api/routes/ui.py` line 469 serves `learning-dashboard.html`, which has a "Clear my learning data" control). I did not load it served, so I can say it clears what Piper learned, not that a person can correct single items. CXO's "which you can tell it to forget" fits.
+- **Left to others:** HOST's three changes and CXO's six are not applied here. Exec merges all three reads.
