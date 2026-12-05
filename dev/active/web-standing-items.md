@@ -367,3 +367,5 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 
 ### OWED[key: web-2467-served; to: lead; by: trigger: Lead's mail that beta serves 2467]
 **Filed**: 2026-12-04. A status ask on a project with no repo, and on a project with a repo and no GitHub connection (Lead's issue text); check which seat has such projects (no connect, no reconnect); quote whole; CXO judges (Lead 01M921R9MY).
+
+**Update 2026-12-04**: web-2467-served also types the hint (link pipermorgan/piper-test to <project>), quotes the reply whole, answers no to the ask (Lead 01M9229YXR). Beta carries it after tomorrow's promotion window.
