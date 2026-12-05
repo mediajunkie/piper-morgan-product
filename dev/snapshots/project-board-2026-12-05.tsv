@@ -1931,7 +1931,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2132	CLOSED	MVP		Document asks with no document in the chat are answered with repository metrics ("Analyze this document", "Compare these two documents")	close:pins-only		COMPLETED
 2133	OPEN	Production	PROD-CONVO - Conversation Reliability	"Create issues from this meeting's action items" gets a single-subject prompt: #886's batch decline is stranded by the create_ticket alias	journey:get-work-done,owner:ppm,surface:mcp,surface:web		
 2134	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Semantic boundary detector: a failed check is cached as clear and recorded as a pass (48/63 turns off, unseen, on PA's OpenAI run)	architecture,owner:ppm		
-2135	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Trust stage never progresses: no turn path records an interaction, so every account stays at Stage 1 and stage-gated features are unreachable	journey:come-back,owner:ppm,surface:web		
+2135	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Trust stage never progresses: no turn path records an interaction, so every account stays at Stage 1 and stage-gated features are unreachable	journey:come-back,owner:arch,surface:web		
 2137	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Stale-PR and list-PR answers count zero PRs on the native-PAT fallback: the filter reads a pull_request key neither open-issue path provides	close:served		COMPLETED
 2139	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	"Create a doc from this conversation" and "Synthesize these sources" on an OpenAI-only account reply with the internal string "Content type is required for content generation."	journey:something-goes-wrong,owner:ppm,surface:web		
 2140	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	"What changed since yesterday?" says 'No activity detected' without saying it checked only Piper's own records, not the repo (1386 Q29)			COMPLETED
@@ -2312,4 +2312,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2529	OPEN	Production		Delete KeychainService.check_migration_status (dead after 2519; reads env model keys)	owner:lead		
 2531	OPEN	Production		Served read: 'change the status of issue N to Done' asks to close, and 'In Progress' names the fields; nothing changes without a yes	owner:web		
 2532	OPEN	Production		Self-hosters get versioned 0.9.x releases, not main: a tagged release channel, a cadence, and a tested update step	owner:arch		
-2533	OPEN	Production		Self-hosted beta for a small group: a supported, custody-checked way for others to reach the owner's copy (it binds to 127.0.0.1 today), and one tested second login	owner:host		
+2533	OPEN	Production		Self-hosted beta for a small group: a supported, custody-checked way for others to reach the owner's copy (it binds to 127.0.0.1 today), and one tested second login	owner:lead		
+2534	OPEN	Production		Read long files in pieces: summaries and answers cover the whole document, not the first 3,000 characters	owner:arch		
+2535	OPEN	Dot Releases (Post-MVP)		Indexing choices beyond the default: ask until 'always', and per-document exceptions (post-1.0)	owner:ppm		
+2536	OPEN	Production		Seven LLM task names have no model config and fall through to the top model on Anthropic (every document summary runs on Opus)	owner:arch,owner:lead		

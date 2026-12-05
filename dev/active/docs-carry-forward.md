@@ -1,8 +1,15 @@
 # Docs Carry-Forward
 
-**Updated**: 2026-12-04 22:12. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
+**Updated**: 2026-12-05 10:14. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-04 START)
+## NOW (12-05)
+- **12-04 START/omnibus done at 12-05 START:** 12-04 omnibus landed (456 lines, 1413 and 833 commits), 11 rows (3525 to 3536), Step 10.6 passed.
+- **2533 section:** draft at dev/active/self-host-serving-it-to-a-team-DRAFT-2026-12-05.md, revised to CXO, HOST and the Docker ruling. Goes into the guide only after Lead's guard (3e49594cf1, d8f9b117c6) lands and the run passes. The run needs xian's second device and VPN sign-in through Exec. CXO re-reads against the run's commands, HOST reads the result.
+- **Self-host packet:** the guide is the packet (answered Exec 01M93F02Z4). Invitations go after 2519 lands and my key-step re-run on a fresh copy passes. Clean-Mac run is xian's hand if the tester is on a Mac.
+- **llms.txt:** my accuracy read done (01M93PKM6Y). Exec merges HOST and CXO changes, Web places on xian's yes.
+- **Owed:** Sat 12-05 piece publishes only on a Comms PUBLISH-READY. Lima cache waits on Pard or xian. Monthly audit Mon 12-07.
+
+## (earlier) NOW (12-04 START)
 - **Item 4b (13:54 PT):** steps 1 to 9 and a chat check ran on a clean Linux VM (the first VM was deleted by Pard's own heredoc at 11:14, rebuilt 11:24). xian typed step 5. VM deleted 13:54. Guide updated for Linux and the email field, still says Linux only. Open: the key `clean-run-2026-12-04` xian was revoking per Exec 14:26, ~/Library/Caches/lima (5.8G) not cleared because the auto-mode classifier refused rm and limactl prune, Pard asked for it. HOST records the custody row.
 - **12-04 START done:** 12-03 omnibus verified and pushed (281 non-merge, 428 total, 5a696ac is a website-repo hash), 11 CSV rows appended (3514 to 3525 lines), Step 10.6 passed, Step 1d 11 of 11, CI 12 of 12 green, mail 0 unacked. Friday has no post slot.
 - **2474 correction:** Exec's 12-03 log reads beta 016b433cf6 already carries w2474owner, so the "2474 waits on xian's migration word" blocker below is stale. The word that remained was for 2457 (x2457extid), which Exec relayed as a yes at 22:02. Not Docs' to promote. Re-verify live before saying anything about 2474.
