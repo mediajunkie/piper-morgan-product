@@ -317,7 +317,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #2478 | 'Set up a milestone' routes to the onboarding checklist (provide_setup_guidance; the served 'confidence 1' is a hard-coded constant, Arch), not the milestone decline (11-28, Web's served read 01M8J0T8S7 on Anthropic; router, not floor; the reason 2476's floor offer isn't reached with that wording) | — |
 | #2482 | Router: 'what labels does this repo have' asks to clarify (CLARIFY 6 of 6 on Haiku) instead of reaching list_labels (11-29, filed by PPM on Arch's ruling 01M8M7ZHH0, from Lead's 2476 slice screens; router lane, rule 7) | — |
 | #2489 | Floor's capability list is account-blind: on an account with GitHub not connected it offers GitHub writes ("create issues in `piper-test`") and once named an owner the account doesn't have (12-01, filed by Arch from Web's served five on `12c1e91542`; placed in V by PPM beside #2476, whose reads come first; the fact comes from the one connector-status resolver, ADR-082) | — |
-| #2543 | After a link question, the floor answers a released turn with a false claim that linking needs GitHub set up (OpenAI, 1 of 3; CXO's ruling, 2489's class; placed by PPM 13:15; owner:arch for the lever) | — |
+| #2543 | After a link question, the floor answers a released turn with a false claim that linking needs GitHub set up (OpenAI, 1 of 3; CXO's ruling, 2489's class; placed by PPM 13:15; Arch ruled: forward the consult's RELEASE through the same gates; owner:lead (15:34)) | — |
 | #2423 | Status turn with GitHub content: the output seam's say-it-again rewrite on a block turn (11-23, PPM, split from #2416 and #2415's connected case at Arch's ask, 01M84SW0HB; mechanism A held, Arch 01M84SB40Q; blocked: no seat has an App-connected account) | — |
 | #2309 | Repos for a project: 'which repos are on my X project?' captures the name as 'X project?' and says the project doesn't exist (11-06, PA on 7ffd460640; an untrue 'couldn't find' (#2151 family); corpus row) | — |
 | #2314 | Add project: 'add project zz link test' is refused as a duplicate of 'zz share-hide project' (11-06, PA on 06c71d53e2; the duplicate guard refuses a different name) | — |
@@ -479,7 +479,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #1658 | PROTOTYPE PARITY: chat-side file upload (UI element + drag-drop), file→project connection, and contextual l… | PUB (back to plan per PDR-009 §5, 11-13 09:40) |
 | #2534 | Read long files in pieces: summaries and answers cover the whole document (xian 12-05 'yes and yes'; placed by PPM 09:48; owner:arch for the mechanism; trigger: the document epics) | — |
 | #2540 | Chat page: say more than 'Thinking...' when a turn takes longer than about 8 seconds (2534's wait line, page-side; Lead; placed by PPM 12:52; owner:lead; CXO's words given) | — |
-| #2541 | A question about a document routes to analyze_document and gets the summary, not the answer (Web's 2536 served read; placed by PPM 12:52; owner:arch for the lever) | — |
+| #2541 | A question about a document routes to analyze_document and gets the summary, not the answer (Web's 2536 served read; placed by PPM 12:52; Arch ruled: a new answer_document_question entry; owner:lead (15:34)) | — |
 
 ### Dist: Distribution (8)
 
