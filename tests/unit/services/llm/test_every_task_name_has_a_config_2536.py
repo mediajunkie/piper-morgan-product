@@ -98,10 +98,31 @@ def census():
                         continue
                     name = _resolve(kw.value, constants)
                     if name is None:
-                        unresolved.append(f"{rel}:{kw.value.lineno}")
+                        unresolved.append((rel, ast.unparse(kw.value)))
                     else:
                         resolved.setdefault(name, set()).add(rel)
     return resolved, unresolved
+
+
+# Arch (2026-12-05): the sites the census cannot resolve without running code are a
+# NAMED, FROZEN list. A new one fails until someone resolves it (pass a literal or a
+# ``TaskType`` member) or adds it here with its reason. (file, expression): (count, why).
+KNOWN_UNRESOLVED = {
+    ("services/domain/llm_domain_service.py", "task_type"): (
+        3,
+        "LLMDomainService.complete passes its own parameter on and logs it twice; its "
+        "callers' names are censused at their own sites",
+    ),
+    ("services/ethics/semantic_boundary_detector.py", "self.TASK_TYPE"): (
+        1,
+        "a class attribute; its value is asserted by "
+        "test_the_boundary_detectors_class_constant_is_in_the_table below",
+    ),
+    ("services/llm/config.py", "task_type"): (
+        2,
+        "resolve_model's two warning log lines, which name the task they were asked for",
+    ),
+}
 
 
 def test_every_task_name_the_app_passes_is_in_the_table(capsys):
@@ -110,13 +131,33 @@ def test_every_task_name_the_app_passes_is_in_the_table(capsys):
     with capsys.disabled():
         print(
             f"\n[2536 census] {len(resolved)} task names passed by keyword in services/ and "
-            f"web/, {len(unresolved)} sites not resolvable statically: {unresolved}"
+            f"web/, {len(unresolved)} sites not resolvable statically (frozen list)"
         )
     assert missing == {}, (
         "task names passed to the LLM client with no MODEL_CONFIGS entry (each would run "
         f"on the unknown-name fallback): {missing}. Add an entry with a ruled tier."
     )
     assert len(resolved) >= 11  # the census is not vacuous
+
+
+def test_the_unresolvable_sites_are_exactly_the_frozen_list():
+    from collections import Counter
+
+    _, unresolved = census()
+    found = Counter(unresolved)
+    expected = {site: count for site, (count, _why) in KNOWN_UNRESOLVED.items()}
+    assert dict(found) == expected, (
+        "a task_type= site the census cannot resolve appeared or went away. Pass a string "
+        "literal or a TaskType member so it is censused, or record it in KNOWN_UNRESOLVED "
+        f"with its reason. found={dict(found)}"
+    )
+    assert all(why for _count, why in KNOWN_UNRESOLVED.values())
+
+
+def test_the_boundary_detectors_class_constant_is_in_the_table():
+    from services.ethics.semantic_boundary_detector import SemanticBoundaryDetector
+
+    assert SemanticBoundaryDetector.TASK_TYPE in MODEL_CONFIGS
 
 
 def test_the_census_sees_the_form_the_1829_test_missed():
