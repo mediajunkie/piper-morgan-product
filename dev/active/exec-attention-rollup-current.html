@@ -64,35 +64,20 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 5 December</h1>
-<p class="meta">Exec · v1316, rebuilt 06:02 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1317, rebuilt 07:44 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
  <div><div class="n">4</div><div class="lbl">waiting on you</div></div>
- <div><div class="n">~30</div><div class="lbl">minutes in all</div></div>
- <div class="next"><div class="lbl">Next</div><b>Try 2457&rsquo;s refusal with your own second account</b>, the last check before the lift memo.</div>
+ <div><div class="n">~20</div><div class="lbl">minutes in all</div></div>
+ <div class="next"><div class="lbl">Next</div><b>Lift the invite hold?</b> One word; every condition is met.</div>
 </div>
 
 <div class="q">
 
 <section class="task">
-<h3><span class="num">1</span> Try 2457&rsquo;s refusal with your own second account <span class="chip go">next &middot; 10 min</span></h3>
-<p class="why">This is the last check on the one-login fix: a second Piper account tries a GitHub login that you already hold, and beta should refuse it. It all happens in your own browser. No seat types anything.</p>
-<ol class="steps">
-<li><b>Mint one code</b>, in your normal window:<span class="url">https://beta.pipermorgan.ai/settings/invites</span>Leave &ldquo;How many&rdquo; at 1, press <b>Mint</b>, then <b>Copy all</b>. The code shows once, so don&rsquo;t paste it into chat or mail. If there&rsquo;s no Invites page, stop and tell me.</li>
-<li><b>Sign up</b> in a private window (Command-Shift-N) at <span class="url">https://beta.pipermorgan.ai/setup</span>You&rsquo;ve done the invite step. At <b>2. API Keys</b>: first make a key in the console&rsquo;s <code>piper-morgan-test</code> workspace named <code>second-account-2457</code> (<span class="url">https://platform.claude.com/keys/api-keys</span>), choose Anthropic, paste it, and press Continue. Then <b>3. Account</b>: a new username, a password you use nowhere else, and the code. Skip Projects and finish.</li>
-<li><b>Tell me you&rsquo;re starting</b>, so Web reads beta&rsquo;s count first.</li>
-<li>In the private window, open settings and press <b>Connect</b> on the GitHub card:<span class="url">https://beta.pipermorgan.ai/settings</span>If GitHub asks you to sign in, do it on GitHub&rsquo;s own page. If beta says the connection &ldquo;was started from a different Piper account&rdquo;, sign in as the new account and press Connect again. That isn&rsquo;t a stop.</li>
-<li>Screenshot the result, with the address bar cropped.</li>
-<li>In your normal window, press <b>Test</b> on your own GitHub card and screenshot that too.</li>
-</ol>
-<p class="done-when"><b>Paused at setup step 2 (12-04 17:50).</b> <b>Done when</b> you&rsquo;ve sent me two screenshots and one line. Expected: a toast starting &ldquo;GitHub not connected&rdquo;, the new card not connected, and your own Test green.</p>
-<p class="stop"><b>Stop</b>, with no second try and no Disconnect on either account, if the new card reads connected, your own card changes or goes red, or GitHub shows a consent page you didn&rsquo;t expect.</p>
-</section>
-
-<section class="task">
-<h3><span class="num">&rarr;</span> Then: lift the invite hold? <span class="chip">after 1 &middot; your decision</span></h3>
-<p class="why">All three hold issues are closed (2261, 2342, and 2282 Friday evening on your steps). PPM&rsquo;s memo recommends lifting once the 2457 check above passes. If you&rsquo;d rather lift first, the 2457 check runs before the first invitation. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/invite-lift-memo-2026-12-04.md">PPM&rsquo;s lift memo</a> also lists what testers would notice and the known issues for the cohort note.</p>
+<h3><span class="num">1</span> Lift the invite hold? <span class="chip go">next &middot; your decision</span></h3>
+<p class="why">All three hold issues are closed (2261, 2342, and 2282 Friday evening on your steps). Your 2457 check passed at 07:43 (the second account was refused, your own Test stayed green), so every condition in PPM&rsquo;s memo is met. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/invite-lift-memo-2026-12-04.md">PPM&rsquo;s lift memo</a> also lists what testers would notice and the known issues for the cohort note.</p>
 <p class="done-when"><b>Done when</b> you say &ldquo;lift&rdquo; (or &ldquo;lift after 2457&rdquo;). Then HOST gives you the cohort note to send from your own mailbox. Its known-issues facts are already checked (PPM, Saturday morning); CXO writes the lines.</p>
 </section>
 
@@ -136,6 +121,7 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 
 <h2>Since last night</h2>
 <ul class="feed">
+<li><b>2457 passed at 07:43.</b> Your second account (<code>2457-test</code>) was refused your GitHub login, and your own GitHub Test stayed green. Beta&rsquo;s count of shared logins stayed 0. Delete the key <code>second-account-2457</code> if you haven&rsquo;t; HOST deletes the test account when you say.</li>
 <li><b>Beta updated at 07:06</b> with the project-status fix (2467): your todos lead the reply, then one GitHub line. Healthy, 0 shared logins. Tell me before you resume the 2457 check so Web re-reads beta&rsquo;s count.</li>
 <li><b>OpenAI router screen ran</b> (2510, $1.78): no write happens without asking first. One new finding: on OpenAI a todo&rsquo;s typed title is ignored (2525); Arch has ruled the fix. A same-day Anthropic run (about $2.30) follows for a clean comparison.</li>
 <li><b>PPM&rsquo;s lift memo is current:</b> the only condition left is the 2457 check above.</li>
