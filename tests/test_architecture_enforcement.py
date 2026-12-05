@@ -3261,6 +3261,12 @@ class TestExtractionPatternRatchet:
         # (``str.rpartition(":")`` and ``str.endswith``), keeps the words the person typed
         # after a colon when the router returned the title and no other field. It reads
         # no meaning and no routing. A third such step needs its own ruling.
+        # NOT COUNTED HERE (Arch 2026-12-05, mail 01M93X449F, issue 2539): the third, with
+        # its own ruling. ``link_repo_ask.handle_link_repo_project_turn`` retries a project
+        # lookup once with exactly one final full stop removed (``str.endswith`` and a
+        # slice) when the name as typed finds nothing. A lookup fallback: it reads no
+        # meaning and cannot select a project the person did not name. A fourth such step
+        # needs its own ruling.
         "todo-create": 11,  # 5 + _extract_completion_text's 6, frozen at measured value 2026-09-01
         "reminder-extraction": 11,
         # NOT COUNTED HERE, and named so this ratchet is not read as the whole count (Arch

@@ -139,6 +139,24 @@ MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
     # Only the tier changes: temperature and max_tokens are what "reasoning" gave them.
     # A new task name needs an entry here: tests/unit/services/llm/
     # test_every_task_name_has_a_config_2536.py reads every ``task_type=`` the app passes.
+    # Issue 2534 (Arch's levers, 2026-12-05; measured in dev/2026/12/05/2534-pieces-pricing):
+    # a long file is read in pieces. The map call (one per piece) is on the LIGHT tier
+    # with a hard 300-token cap; the reduce call is on the default tier.
+    "document_map": {  # document_analyzer: one digest per piece of a long file
+        "model_tier": "light",
+        "temperature": 0.2,
+        "max_tokens": 300,
+    },
+    # document_reduce keeps a 2,000-token cap, the same as "summarize", NOT the 1,000
+    # first ruled: measured on the built path 2026-12-05, a 1,000 cap cut Sonnet's JSON
+    # summary short (it wrote 1,548 output tokens for the fixture book) and the person
+    # saw "Parsing Error". Lowering it needs a shorter summary asked for in the prompt
+    # and a measured run first.
+    "document_reduce": {  # document_analyzer: the summary over a long file's digests
+        "model_tier": "default",
+        "temperature": 0.7,
+        "max_tokens": 2000,
+    },
     "summarize": {  # document_analyzer: every document summary
         "model_tier": "default",
         "temperature": 0.7,

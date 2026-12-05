@@ -2823,6 +2823,27 @@ class IntentService:
                             intent_data=_lra_turn["intent_data"],
                             requires_clarification=_lra_turn.get("requires_clarification", False),
                         )
+                # Issue 2539: a pending WHICH-PROJECT question (armed by the link
+                # handler for a repository named with no project) takes the answer as a
+                # project name, looks it up among the person's own projects, and arms
+                # the bound "Link … to …? (yes/no)"; nothing is written here.
+                elif _vi_payload.get("kind") == "link_repo_project_question":
+                    from services.intent_service import link_repo_ask as _lrp
+
+                    _lrp_turn = await _lrp.handle_link_repo_project_turn(
+                        pending_offer,
+                        message,
+                        session_id=session_id,
+                        user_id=user_id,
+                        intent_service=self,
+                    )
+                    if _lrp_turn is not None:
+                        return IntentProcessingResult(
+                            success=True,
+                            message=_lrp_turn["message"],
+                            intent_data=_lrp_turn["intent_data"],
+                            requires_clarification=_lrp_turn.get("requires_clarification", False),
+                        )
                 elif _vi_payload.get("kind") == "reminder_time_question":
                     from services.intent_service import todo_handlers as _th
 
@@ -3506,6 +3527,8 @@ class IntentService:
                         "project_todos_pick_question": "project_todos_pick_question_released",
                         # #2308: a released which-repository question; nothing linked.
                         "link_repo_repository_question": "link_repo_repository_question_released",
+                        # Issue 2539: a released which-project question; nothing linked.
+                        "link_repo_project_question": "link_repo_project_question_released",
                         # #2035: an ignored yes/no add-project offer is
                         # dropped by the pop; nothing was created.
                         "add_project_offer_question": "add_project_offer_abandoned",

@@ -389,41 +389,30 @@ async def test_a_pdf_that_cannot_be_opened_is_marked_too():
     assert "Unable to analyze" not in result.summary
 
 
-# --- 2444: the coverage sentence -------------------------------------------------------
+# --- 2444's coverage sentence, replaced by issue 2534 -----------------------------------
+# 2444 gave the model the first 3,000 characters and said so. Issue 2534 (xian: read long
+# files in pieces) removes that slice: text that fits one piece is read whole in one call,
+# and longer text is read in pieces. The three tests that pinned the slice, its constant
+# and its sentence are replaced by these and by test_read_in_pieces_2534.py.
 
 
-def test_the_sentence_is_built_from_the_cut_and_shown_only_past_it():
-    cut = da.SUMMARY_READ_CHARS
-    assert da.summary_coverage_line(cut) is None and da.summary_coverage_line(0) is None
-    assert da.summary_coverage_line(41250) == (
-        "This summary covers the first 3,000 characters of a document of 41,250 characters."
-    )
-    assert f"{cut:,}" in da.summary_coverage_line(cut + 1)
-
-
-def test_one_constant_makes_the_slice_and_no_3000_is_typed_elsewhere():
+def test_the_3000_character_slice_and_its_sentence_are_gone():
     source = (ROOT / "services/analysis/document_analyzer.py").read_text()
-    assert source.count("3000") == 1 and "SUMMARY_READ_CHARS = 3000" in source
-    assert "text[:SUMMARY_READ_CHARS]" in source
+    for gone in ("SUMMARY_READ_CHARS", "3000", "summary_coverage_line", "covers the first"):
+        assert gone not in source, gone
+    assert not hasattr(da, "SUMMARY_READ_CHARS") and not hasattr(da, "SUMMARY_COVERAGE_LINE")
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("length,covered", [(7486, True), (3000, False), (12, False)])
-async def test_the_model_gets_the_cut_and_the_result_carries_the_sentence(
-    tmp_path, length, covered
+@pytest.mark.parametrize("length", [7486, 3000, 12])
+async def test_text_that_fits_one_piece_is_read_whole_in_one_call_with_no_sentence(
+    tmp_path, length
 ):
     text = ("harbor " * 2000)[:length]
     result, llm = await _analyze(tmp_path, "harbor-report.txt", text.encode())
-    sent = llm.complete.await_args.kwargs["prompt"]
-    assert text[: da.SUMMARY_READ_CHARS] in sent
-    assert (text[: da.SUMMARY_READ_CHARS] + "h") not in sent or length <= da.SUMMARY_READ_CHARS
-    line = result.metadata.get("summary_coverage")
-    if covered:
-        assert line == (
-            "This summary covers the first 3,000 characters of a document of 7,486 characters."
-        )
-    else:
-        assert line is None
+    assert llm.complete.await_count == 1
+    assert text in llm.complete.await_args.kwargs["prompt"]
+    assert result.metadata.get("summary_coverage") is None
 
 
 @pytest.mark.asyncio
