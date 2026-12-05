@@ -12,7 +12,7 @@
 
 ## Part 1: the seat, before you are needed
 
-The seat builds a clean VM with no shared folders and runs the guide's steps 1 to 4 and 6 in it, then installs the Tailscale package without signing in. The install uses Tailscale's own script, `curl -fsSL https://tailscale.com/install.sh | sh`, from https://tailscale.com/docs/install/linux. **That line is for this clean VM only. The VM has no shared folders and is deleted afterwards. Do not copy it onto a real machine.** Then the seat quotes the three refusals from the terminal:
+The seat builds a clean VM with no shared folders and runs the guide's steps 1 to 4 and 6 in it, then quotes the three refusals from the terminal. The seat does not install Tailscale: the session's safety check refused a piped install script run from the seat, so you type that line yourself in step 2. Refusals:
 
 - a network bind with no opt-in (CXO's line 1),
 - the opt-in set to something other than 1 (line 3),
@@ -27,12 +27,13 @@ You need your computer (device 1) and one more device, a phone or a second compu
 **Before step 1: make a throwaway Tailscale account.** You will use a new throwaway account, not your own. Turning on HTTPS makes machine names public for good, and a throwaway keeps that off your own network. Sign up with an identity that holds nothing you care about (not your own Google or GitHub sign-in, because that links your identity to the tailnet). Sign-in page: https://login.tailscale.com. You should end on the admin console for a new, empty tailnet.
 
 1. **Turn on HTTPS.** Open https://login.tailscale.com/admin/dns. Make sure MagicDNS is on. Under HTTPS Certificates choose Enable HTTPS and accept the notice that machine names and the tailnet's name go on a public ledger. You should see HTTPS Certificates marked enabled.
-2. **Put the VM on your tailnet.** The seat opens the VM's terminal for you, or you open it yourself on Amber. In it, type:
+2. **Put the VM on your tailnet.** Open the VM's terminal on Amber yourself. In it, type these lines one at a time. The second is Tailscale's own install script from https://tailscale.com/docs/install/linux. **That line is for this clean VM only. The VM has no shared folders and is deleted afterwards. Do not copy it onto a real machine.**
    ```bash
    limactl shell piper-clean
+   curl -fsSL https://tailscale.com/install.sh | sh
    sudo tailscale up --hostname=piper-run
    ```
-   The terminal prints a sign-in address. Open it in your browser and approve the machine. Do not paste the address anywhere. You should see https://login.tailscale.com/admin/machines list `piper-run` after you approve.
+   The install prints that Tailscale was installed. Then the terminal prints a sign-in address. Open it in your browser and approve the machine. Do not paste the address anywhere. You should see https://login.tailscale.com/admin/machines list `piper-run` after you approve.
 3. **Join your two devices.** On each, install Tailscale from https://tailscale.com/download and sign in to the same throwaway account. You should see both devices on the Machines page next to `piper-run`.
 4. **Say "joined" to the seat.** The seat has by now made the owner account on the VM's own loopback, restarted Piper without owner setup, started `sudo tailscale serve --bg 8001`, read the HTTPS address from `tailscale serve status`, set that address as Piper's base URL and the opt-in to 1, and started Piper last. The seat tells you the HTTPS address aloud in the session and the owner's username and password the same way.
 5. **Sign in as the owner on device 1.** Open the HTTPS address the seat told you and sign in with the username and password the seat gave you. You should land in Piper, signed in. If it asks you to sign in a second time, or shows a certificate warning, stop.
