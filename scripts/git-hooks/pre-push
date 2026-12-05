@@ -124,6 +124,40 @@
 #   A push of several code commits at once is unchanged. The skips below are not a way round
 #   this refusal; they skip checks, and here no check can be trusted.
 
+# THE SMOKE'S DOCS-FREE KEY (CIO, 2026-12-05; Lead 01M93PGTPJ asked for it, HOST reads the hook).
+# After churn 1, what still forced a full smoke re-run was docs/: of 18 full smoke runs from
+# 12-04 11:56 to 12-05 10:00, 5 were the same seat re-running 2 minutes later on a tree that
+# differed only in docs/ (and once a dev/snapshots/ file). Logs forced none.
+# - The smoke has a second remembered pass, kind=smoke-nodocs, under smoke_key: pass_key without
+#   docs/ except docs/internal/architecture/current/ ($smoke_docs_kept). It is looked up only
+#   after the plain smoke key misses; the gates and the architecture check keep pass_key.
+# - The smoke DOES read docs/: a traced run on 12-05 opened 150 files, every one under
+#   docs/internal/architecture/current/ (scripts/inversion_phase3_deletion_gate.py, reached from a
+#   smoke test, builds those paths with `/`, so no grep finds them). That prefix stays in the key.
+# - So the run audits itself: scripts/git-hooks/smoke-docs-audit/sitecustomize.py goes first on
+#   PYTHONPATH for the smoke only, and writes every docs/ file opened or directory listed outside
+#   the kept prefix, in the pytest process and every Python child. A smoke-nodocs pass is
+#   recorded only if that audit loaded and wrote nothing. Otherwise the log line says
+#   docs_reads=N and the first path, and only the plain pass is recorded. Arch's rule holds
+#   per run: a docs-free pass exists only for a run seen to read nothing it leaves out.
+# - Known limits (Lead 01M93R1CZ9 added the second and third):
+#   - a non-Python child (git, bash) is not audited;
+#   - nor is a Python child that skips sitecustomize or drops the environment: started with -S,
+#     -I or -E, or with an explicit env={...} that leaves out PYTHONPATH
+#     (scripts/guide_keyed_steps_run.py builds its children's environment, for one);
+#   - a bare existence check (os.stat, Path.exists) is not an audited event. The failure shape:
+#     a smoke test that only checks a docs/ file exists would still pass from the cache after
+#     that file is deleted. CI's Tests on main would then catch it. Accepted as residue.
+# - The smoke gets a fresh --basetemp inside the audit's private directory. Without it, pytest
+#   deletes its old numbered temp folders at startup, and shutil.rmtree opens each entry by a
+#   bare name relative to a directory handle the audit event doesn't carry. A temp folder named
+#   docs then read as the repo's docs/ (seen on the first end-to-end run, 12-05). The same
+#   ambiguity can only over-record: a handle into the real docs/ needs an open of a docs/ path
+#   first, and that open is recorded.
+# - Fails closed: if the audit can't write a read down, it removes its file and writes
+#   "<file>.failed", and either one keeps the docs-free pass from being recorded.
+#   Logged as outcome=smoke-cached-nodocs.
+
 # THE ARCHITECTURE CHECK (CIO, 2026-11-17, standing row 9v; ruled by Arch, mail 01M7NA9QHN).
 # On 11-17 a push that added a local `escapeHtml` to a template passed the gates and the smoke
 # and turned main red for 47 minutes: nothing at push ran tests/test_architecture_enforcement.py,
@@ -170,6 +204,17 @@ pass_key() {
   {
     git ls-tree "$1" 2>/dev/null | grep -vE "$(printf '\t')(dev|mailboxes)\$"
     git ls-tree "$1" dev/ 2>/dev/null | grep -vE "$(printf '\t')dev/(20[0-9][0-9]|active|heartbeats)\$"
+  } | git hash-object --stdin 2>/dev/null
+}
+# The smoke's own key (CIO, 2026-12-05; Lead 01M93PGTPJ). pass_key, also without docs/ except
+# the kept prefix. A pass is recorded under it (kind=smoke-nodocs) only when the run's own audit
+# saw no read under docs/ outside that prefix. See "THE SMOKE'S DOCS-FREE KEY" in the header.
+smoke_docs_kept="docs/internal/architecture/current"
+smoke_key() {
+  {
+    git ls-tree "$1" 2>/dev/null | grep -vE "$(printf '\t')(dev|mailboxes|docs)\$"
+    git ls-tree "$1" dev/ 2>/dev/null | grep -vE "$(printf '\t')dev/(20[0-9][0-9]|active|heartbeats)\$"
+    git ls-tree "$1" "$smoke_docs_kept" 2>/dev/null
   } | git hash-object --stdin 2>/dev/null
 }
 pass_remembered() {
@@ -250,8 +295,10 @@ start_ts=$(date +%s)
 logfile="$common/piper-prepush-smoke.log"
 
 key=""
+skey=""
 if [ "$push_count" -eq 1 ]; then
   key="$(pass_key "$push_sha")"
+  skey="$(smoke_key "$push_sha")"
   if [ "$(git rev-parse HEAD 2>/dev/null)" != "$push_sha" ]; then
     echo "❌ pre-push: REFUSED. The commit being pushed (${push_sha:0:10}) is not the one checked out. The checks read the WORKTREE, not that commit, so no result here would count. Check it out and push again. Nothing was run." >&2
     printf 'ts=%s worktree=%s code_path=%s outcome=not-checked-out-refused pushed=%s\n' \
@@ -392,6 +439,12 @@ if when="$(pass_remembered smoke "$key")"; then
   log_line "" "smoke-cached" "key=$key"
   exit 0
 fi
+if when="$(pass_remembered smoke-nodocs "$skey")"; then
+  if ! names_only_ok smoke; then log_line "" "smoke-cached-names-fail" "skey=$skey"; exit 1; fi
+  echo "pre-push: smoke already passed on this content $when (remembered; only logs, mail or docs/ outside $smoke_docs_kept differ, and that run read none of them). Not re-run." >&2
+  log_line "" "smoke-cached-nodocs" "skey=$skey"
+  exit 0
+fi
 
 py="$("$top/scripts/ensure-pytest-env.sh" 2>/dev/null)"
 if [ -z "$py" ] || [ ! -x "$py" ]; then
@@ -450,6 +503,9 @@ if [ "$lock_acquired" -ne 1 ]; then
 fi
 
 cleanup() {
+  case "${docs_reads_dir:-}" in
+    "${TMPDIR:-/tmp}"/piper-smoke-docs.*) rm -rf "$docs_reads_dir" ;;
+  esac
   if [ "$lock_strategy" = "mkdir" ]; then
     rmdir "$common/piper-prepush-smoke.lock" 2>/dev/null
   fi
@@ -458,7 +514,15 @@ cleanup() {
 trap cleanup EXIT
 
 echo "pre-push: code path touched ($touched) — running the smoke set (~1 min, lock=$lock_strategy)…" >&2
-out="$(cd "$top" && POSTGRES_PORT="${POSTGRES_PORT:-5433}" "$py" -m pytest -m smoke -q --tb=line -p no:cacheprovider \
+docs_audit_dir="$top/scripts/git-hooks/smoke-docs-audit"
+# A private directory (mktemp -d is mode 0700), so no other local user can create the file's
+# name first (HOST 01M93RCTJK). The audit creates "reads" inside it at startup.
+docs_reads=""
+docs_reads_dir="$(mktemp -d "${TMPDIR:-/tmp}/piper-smoke-docs.XXXXXX" 2>/dev/null)" && docs_reads="$docs_reads_dir/reads"
+out="$(cd "$top" && POSTGRES_PORT="${POSTGRES_PORT:-5433}" \
+  PYTHONPATH="$docs_audit_dir${PYTHONPATH:+:$PYTHONPATH}" PIPER_SMOKE_DOCS_OUT="${docs_reads:-}" \
+  PIPER_SMOKE_DOCS_ROOT="$top" PIPER_SMOKE_DOCS_KEPT="$smoke_docs_kept" \
+  "$py" -m pytest -m smoke ${docs_reads_dir:+--basetemp="$docs_reads_dir/tmp"} -q --tb=line -p no:cacheprovider \
   -o addopts="--ignore=tests/archive --ignore=*/archive/* --ignore=services/integrations/*/tests --ignore=services/mcp/server/test_*.py --ignore=dev/ --import-mode=importlib" \
   ${PIPER_PREPUSH_SMOKE_ARGS:-} 2>&1)"
 rc=$?
@@ -471,6 +535,18 @@ if [ $rc -ne 0 ]; then
   exit 1
 fi
 echo "pre-push: smoke passed ($summary)." >&2
-log_line "$py" "pass" "lock_strategy=$lock_strategy summary=\"$summary\""
+# The docs-free pass is recorded only when the audit loaded (its file exists) and saw nothing.
+docs_note="docs_audit=absent"
+if [ -n "${docs_reads:-}" ] && [ -e "$docs_reads.failed" ]; then
+  docs_note="docs_audit=write-failed"
+  rm -f "$docs_reads" "$docs_reads.failed"
+elif [ -n "${docs_reads:-}" ] && [ -f "$docs_reads" ]; then
+  n_docs="$(sort -u "$docs_reads" | grep -c . 2>/dev/null)"
+  docs_note="docs_reads=${n_docs:-0}"
+  [ "${n_docs:-0}" = "0" ] && pass_record smoke-nodocs "$skey" "$push_sha"
+  [ "${n_docs:-0}" != "0" ] && docs_note="$docs_note docs_first=$(sort -u "$docs_reads" | head -1)"
+  rm -f "$docs_reads"
+fi
+log_line "$py" "pass" "lock_strategy=$lock_strategy $docs_note summary=\"$summary\""
 pass_record smoke "$key" "$push_sha"
 exit 0
