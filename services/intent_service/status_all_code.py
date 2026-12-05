@@ -32,9 +32,14 @@ The rules:
    did not run): the floor runs as today. The connected case is held under a named
    blocker (no seat has an App-connected account to screen it on); nothing is built
    for it.
-4. The reply is one GitHub line, a blank line, then the block exactly as built. There
+4. The reply is the block exactly as built, a blank line, then one GitHub line. There
    is no bridge sentence. ``{project}`` is the STORED project name the block's header
-   shows.
+   shows. (Until issue 2467 the GitHub line came first. CXO, 2026-11-27: the person
+   asked what is on the project; the todos are the answer and lead.)
+5. Issue 2467: when the project has NO repo linked, the GitHub line is
+   ``NO_REPO_LINE`` whatever the GitHub state: connecting GitHub would not give status
+   for a project with no repo on it, so the reply never names that as the step. When
+   the repo read could not be made (``has_repo`` None), the state's own line is said.
 """
 
 from __future__ import annotations
@@ -67,6 +72,41 @@ GITHUB_LINES: Dict[str, str] = {
     ),
     KIND_COULD_NOT_CHECK: "I couldn't check GitHub for {project} just now.",
 }
+
+
+#: CXO's words (issue 2467). The second sentence is the one "add a project" already
+#: offers (``canonical_handlers``).
+NO_REPO_LINE = (
+    "{project} has no GitHub repo linked. To add one, say: link [owner/repo] to {project}."
+)
+
+
+#: Issue 2467: the two one-line blocks were written to follow a sentence that named the
+#: project ("No open todos in it."). Leading the reply, "it" points at nothing, so here
+#: they name the project. Where the block follows the floor's reply they are unchanged.
+LEADING_NO_OPEN_TODOS_LINE = "No open todos in {project}."
+LEADING_TODOS_READ_FAILED_LINE = "I couldn't check {project}'s todos just now."
+
+
+def leading_block(block: str, project: str) -> str:
+    """The block as it reads when it opens the reply."""
+    from services.intent_service.project_status_todos import (
+        NO_OPEN_TODOS_LINE,
+        TODOS_READ_FAILED_LINE,
+    )
+
+    if block == NO_OPEN_TODOS_LINE:
+        return LEADING_NO_OPEN_TODOS_LINE.format(project=project)
+    if block == TODOS_READ_FAILED_LINE:
+        return LEADING_TODOS_READ_FAILED_LINE.format(project=project)
+    return block
+
+
+def github_line(kind: str, project: str, has_repo: Optional[bool]) -> str:
+    """The one GitHub line for this project and GitHub state (rules 3 and 5)."""
+    if has_repo is False:
+        return NO_REPO_LINE.format(project=project)
+    return GITHUB_LINES[kind].format(project=project)
 
 
 @dataclass(frozen=True)
@@ -202,6 +242,22 @@ def github_kind(domain_context: Dict[str, Any]) -> Optional[str]:
     return None
 
 
+def all_code_kind(
+    block: str,
+    project: Optional[str],
+    domain_context: Dict[str, Any],
+    milestone_prefix: str,
+) -> Optional[str]:
+    """The GitHub state the all-code reply would be about, or None when the floor runs
+    as today (rules 1 to 3). The caller reads whether the project has a repo only when
+    this is not None, so a turn the floor answers makes no extra read."""
+    if not block or not project or milestone_prefix:
+        return None
+    if _content_keys(domain_context):
+        return None
+    return github_kind(domain_context)
+
+
 def status_all_code_result(
     intent: Any,
     category: str,
@@ -209,26 +265,24 @@ def status_all_code_result(
     project: Optional[str],
     domain_context: Dict[str, Any],
     milestone_prefix: str,
+    has_repo: Optional[bool] = None,
 ) -> Optional[Any]:
     """The all-code ``IntentProcessingResult`` for this status turn, or None (the floor
     runs as today). ``domain_context`` is the floor's context AFTER ``without_todo_keys``."""
-    if not block or not project or milestone_prefix:
-        return None
-    if _content_keys(domain_context):
-        return None
-    kind = github_kind(domain_context)
-    if kind is None:
+    kind = all_code_kind(block, project, domain_context, milestone_prefix)
+    if kind is None or not project:
         return None
     from services.intent.intent_service import IntentProcessingResult
 
     logger.info(
         "status_all_code_reply",
         kind=kind,
+        has_repo=has_repo,
         context_keys=sorted(domain_context.keys()),
     )
     return IntentProcessingResult(
         success=True,
-        message=f"{GITHUB_LINES[kind].format(project=project)}\n\n{block}",
+        message=f"{leading_block(block, project)}\n\n{github_line(kind, project, has_repo)}",
         intent_data={
             "category": category,
             "action": intent.action,

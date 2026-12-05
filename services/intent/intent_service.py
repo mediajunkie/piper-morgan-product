@@ -22224,7 +22224,10 @@ Add any additional information here.
                 status_todos_for_project,
                 without_todo_keys,
             )
-            from services.intent_service.status_all_code import status_all_code_result
+            from services.intent_service.status_all_code import (
+                all_code_kind,
+                status_all_code_result,
+            )
 
             _todos = await status_todos_for_project(intent, session_id, user_id, self.todo_handlers)
             _todos_block = _todos.block
@@ -22234,6 +22237,12 @@ Add any additional information here.
                     domain_context_provenance = without_todo_keys(domain_context_provenance)
                 # 2415/2416 (Arch 11-23, 01M84SB40Q): with no content key left and a
                 # GitHub state code has words for, the reply is all code; no floor call.
+                # 2467: the repo read is made only when the all-code reply will be said.
+                _has_repo = None
+                if all_code_kind(_todos_block, _todos.project, domain_context, _milestone_prefix):
+                    from services.intent_service.project_status_todos import has_repo
+
+                    _has_repo = await has_repo(_todos.project_id)
                 _all_code = status_all_code_result(
                     intent,
                     category,
@@ -22241,6 +22250,7 @@ Add any additional information here.
                     _todos.project,
                     domain_context,
                     _milestone_prefix,
+                    has_repo=_has_repo,
                 )
                 if _all_code is not None:
                     return _all_code

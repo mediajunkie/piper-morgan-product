@@ -88,6 +88,9 @@ class StatusTodos:
 
     block: str = ""
     project: Optional[str] = None
+    #: Issue 2467: the one project's id, so the all-code reply can ask ``has_repo``
+    #: about it. Read only on that reply, never on a turn the floor answers.
+    project_id: Optional[str] = None
 
 
 async def status_todos_block(
@@ -141,4 +144,35 @@ async def status_todos_for_project(
     ):  # silent-ok: Arch 11-20 (01M7Y4QVSY); stack logged, CXO's couldn't-check line is said
         logger.exception("project_status_todos_todo_read_failed")
         block = TODOS_READ_FAILED_LINE
-    return StatusTodos(block=block, project=name if block else None)
+    if not block:
+        return StatusTodos()
+    project_id = getattr(project, "id", None)
+    return StatusTodos(
+        block=block, project=name, project_id=str(project_id) if project_id else None
+    )
+
+
+async def has_repo(project_id: Optional[str]) -> Optional[bool]:
+    """Whether a GitHub repo is linked to this project, or None when that could not be
+    read. OWNER-SCOPED BY ITS ID: the only caller passes ``StatusTodos.project_id``,
+    which ``status_todos_for_project`` took from ``todo_project_attach.resolve``, and
+    that resolves only among the asking person's own active projects (Arch, 12-04).
+    Issue 2467: the all-code status reply must not tell the person that connecting
+    GitHub would give status for a project with no repo on it. It never raises, for the
+    reason ``status_todos_for_project`` does not."""
+    if not project_id:
+        return None
+    try:
+        from services.database.repositories import RepositoryRepository
+        from services.database.session_factory import AsyncSessionFactory
+
+        async with AsyncSessionFactory.session_scope() as session:
+            return bool(await RepositoryRepository(session).list_by_project(str(project_id)))
+    except (SQLAlchemyError, OSError) as e:
+        logger.error("project_status_todos_repo_read_failed", error=str(e))
+        return None
+    except (
+        Exception
+    ):  # silent-ok: issue 2467; stack logged, the reply falls back to the GitHub line it had
+        logger.exception("project_status_todos_repo_read_failed")
+        return None
