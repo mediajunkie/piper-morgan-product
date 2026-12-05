@@ -77,7 +77,7 @@ The constraint is one builder (Lead, with coding agents) plus Arch's reads. So e
 - **D4 (option A) is cheap and independent.** A coding agent can do it with a tight brief beside that pass.
 - **Two prerequisites aren't code, and both are xian's hand:**
   1. a current memory reading from the beta machine (the last is 11-03, about 475 MB free of 1 GB);
-  2. 2244's served row, "an ingest survives a deploy", by the operator CLI on the host. D3 on beta shouldn't start until it's served.
+  2. 2244's served row, "an ingest survives a deploy", by the operator CLI on the host. D3 on beta shouldn't start until it's served. *Updated `10:13` (Lead 01M93PJGB7):* that row **can't run before D3a**. The operator ingest embeds through a key-bound function, and since 1812 and 2519 there's no key behind it. Lead proposes it becomes D3a's own first check. So **xian has one prerequisite, the memory read** (bar: `MemAvailable` 300 MB or more), plus an optional `ls` before and after a deploy, which Exec puts on his card.
 - Unmeasured until built: embed time on Fly's shared CPU (3 to 6 s for 10 pages, estimated), and int8 retrieval quality.
 
 **So sprint 4 holds one of two builds for Lead, not both. This is xian's choice:**
