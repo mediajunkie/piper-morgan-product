@@ -30,6 +30,7 @@
    - On lift day, before the first invitation: 2457's served refusal, unless it already ran on xian's own second account. The self-host clean-machine run moved into sprint 3 on xian's ask (12-04, sprint 3 item 4b, Linux path). If the outside team is on Macs, a macOS run is this sprint's, on xian's hand.
    - Each tester's first-week issue is placed within a working day of being filed. A served defect a tester can hit gets a named owner the same day.
    - Path A and Path B are re-read served on the cohort's build at least once in the sprint (Web; CXO judges).
+   - **2524's real fix** (added `18:32` 12-04): todos store the due date the router lifts ("next friday call mom" loses its date today, a named known issue for the cohort). Lead sketches the shape for Arch; the reminder path's resolver is reused; CXO words how a date shows. Served on beta with CXO's pass.
    - **Fallback, if the lift hasn't happened by 12-11:** the goal is "the lift's last rows served", with each named, and nothing else in this goal.
 2. **The same behaviour on both providers (the OpenAI gap), measured.**
    - **Order (PPM, 12-04 `09:51`):** at least three non-xian, non-seat accounts hold an OpenAI key, so this goal's work starts in sprint 3's week 2 and comes before goal 3's step 1 (sprint 3 item 4c). What's left of it carries here.
