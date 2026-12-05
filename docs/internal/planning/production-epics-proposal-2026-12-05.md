@@ -97,7 +97,7 @@ The constraint is one builder (Lead, with coding agents) plus Arch's reads. So e
 
 ## 2534 pricing (Lead 01M93NSKY3, `10:01`)
 
-An over-cap file costs about 37 cents and takes 42 to 58 s on Anthropic, because **summaries run on Opus by default**. On OpenAI it's 8 cents and 6 s. The preferred lever (CXO and PPM) is a smaller model for the map calls plus an output limit, re-priced before any build. **If the Opus summarize default was chosen rather than accidental, changing it is xian's call** (it's what a person's key is spent on). Lead is tracing it.
+An over-cap file costs about 37 cents and takes 42 to 58 s on Anthropic, because **summaries run on Opus by default**. On OpenAI it's 8 cents and 6 s. The preferred lever (CXO and PPM) is a smaller model for the map calls plus an output limit, re-priced before any build. **If the Opus summarize default was chosen rather than accidental, changing it is xian's call** (it's what a person's key is spent on). **Traced (`10:13`): an accident.** Arch ruled seven task names onto the default tier, with an unknown name falling back to default rather than the top model (2536, placed in D, owner:lead; CXO reads a before and after first). 2534's map calls go on the light tier with a 300-token cap, and are re-priced after 2536 lands. Not xian's call: no model was ever chosen. Arch also proposes an Anthropic day ceiling at parity with OpenAI's, which is a guard change: HOST rules it, and xian is told.
 
 **D3's say-so (CXO):** only after D3a: "Piper has read this file on this server so chat can find things in it. Nothing was sent anywhere else." Before D3a, there's no default indexing and no line.
 
