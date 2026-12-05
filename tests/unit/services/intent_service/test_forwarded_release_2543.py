@@ -128,6 +128,30 @@ async def test_an_operation_outside_the_live_set_is_not_dispatched(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_a_forwarded_write_is_refused_outside_the_live_set_and_dispatched_inside_it(
+    monkeypatch,
+):
+    """HOST's suggested pin (mail 01M949HV2F): a forwarded WRITE with args meets the
+    live-set check like any other. On beta today ``link_repo`` is not live, so a forwarded
+    ``link_repo`` is not dispatched there. The confirm the policy requires runs
+    downstream on the Intent and is not driven here."""
+    write = _decision("link_repo", args={"repo": "acme/widgets", "project": "Launch"})
+    _router(monkeypatch)
+    monkeypatch.setenv(inversion_live.LIVE_CATEGORIES_ENV, "read_status")
+    assert (
+        await _consult(
+            "link acme/widgets to Launch", turn_had_pending_offer=True, forwarded_decision=write
+        )
+        is None
+    )
+    monkeypatch.setenv(inversion_live.LIVE_CATEGORIES_ENV, "read_status,link_repo")
+    inside = await _consult(
+        "link acme/widgets to Launch", turn_had_pending_offer=True, forwarded_decision=write
+    )
+    assert inside is not None and inside.action == "link_repo"
+
+
+@pytest.mark.asyncio
 async def test_with_no_live_set_nothing_is_dispatched(monkeypatch):
     monkeypatch.setenv(inversion_live.LIVE_CATEGORIES_ENV, "")
     _router(monkeypatch)
