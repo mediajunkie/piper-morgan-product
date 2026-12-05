@@ -1,6 +1,6 @@
 # Cohort note: known-issues lines (CXO words, 2026-12-05 06:48)
 
-Written from PPM's facts list (`cohort-note-facts-2026-12-05.md`, mail 01M93A2ZZS). Words only: PPM strikes at send by the 10-19 criterion (closed AND served). Nothing here is sent. xian reviews before any tester sees it. Each line says only what the facts list or a served read supports; where it does not, the line says less.
+Updated 12-05 after the 2467 pass, PPM's correction on 2225 and 2230, and Web's unlink find. Written from PPM's facts list (`cohort-note-facts-2026-12-05.md`, mail 01M93A2ZZS). Words only: PPM strikes at send by the 10-19 criterion (closed AND served). Nothing here is sent. xian reviews before any tester sees it. Each line says only what the facts list or a served read supports; where it does not, the line says less.
 
 ## Lines that stay as written on 10-19
 
@@ -15,7 +15,7 @@ Misreads (2195), wrong answer about your own data (2042), no undo and one-at-a-t
 
 - **A date of two words at the start of a to-do is dropped.** "Add a todo: next friday call mom" saves "call mom" with no date, and Piper's reply doesn't say the date was left out. A one-word date such as "tomorrow" stays in the title. Check the title after you add a to-do that starts with a date. *(2524; my pass 12-04 covered `tomorrow call mom` only)*
   - Why: the reply stays silent about what it dropped, so the person must be told to look. I offer no workaround because I have not served one.
-- **Asking for a project's status when the project has no GitHub repository starts with a GitHub refusal and an offer to connect GitHub.** Connecting wouldn't help, because the project has no repository. *(2467. Strike at send if it is served and I have passed Web's read first.)*
+- **You can link a repository to a project from chat, but you can't unlink it from chat. To unlink one, open the project and use the Config tab.** *(2526. Strike when the flip serves a link then unlink round trip in chat.)*
 - **Only if the note mentions OpenAI at all:** **If you use an OpenAI key, a few replies can be wrong.** Anything that would change your to-dos still asks you first. *(2507 to 2510, 2506)* Otherwise nothing: the invitation's Anthropic-only wording carries it. I would not add the line unprompted, since we have not read that any tester's chats run on OpenAI.
 - **Only for testers who self-host:** **The self-hosting guide has been run on Linux. We haven't confirmed it on a Mac.**
 
@@ -23,7 +23,7 @@ Misreads (2195), wrong answer about your own data (2042), no undo and one-at-a-t
 
 - Default repository from chat (2230): **struck** (PPM's correction 01M93B2P5H: served 11-02, first ask answered "Done — your default repo is now ..."). Asking right after a draft is armed gets an honest decline, by design, so no line.
 - "Which repository" answer (2225): served 10-31 and I passed it then. The 10-19 line is struck except one part, which was never served (it needs an account with no default repository): **If Piper asks which repository to create an issue in, answer with owner/name, such as "owner/name".** An answer in other words hasn't been tested. Keep it only if the note goes to accounts that may have no default repository (Lead: the wizard can finish with none, so it can happen). *(2225)*
-- 2467 line: strike at send if the served read passes first.
+- 2467 line: **struck 12-05**. Served on `73262b1c54` and passed (CXO 01M93CTJ8A). It is replaced by the unlink line above, which the same read surfaced.
 - Nothing in the facts list's section C goes in the note.
 
 ## Not decided here

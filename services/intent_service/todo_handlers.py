@@ -3336,6 +3336,10 @@ class TodoIntentHandlers:
     #: The router arg that holds a list of titles (issue 2094), read by
     #: ``_router_todo_items``.
     ROUTER_TODO_ITEMS_KEY = "items"
+    #: Issue 2525 (Arch, 2026-12-05): OpenAI's router returns a list of titles for one
+    #: create message under ``targets`` (6 of 6 on "Add three todos for the launch: …").
+    #: Read by ``_router_todo_items`` only when ``items`` and ``titles`` are absent.
+    ROUTER_TODO_TARGETS_KEY = "targets"
 
     @staticmethod
     def create_consumed_router_keys() -> Tuple[str, ...]:
@@ -3348,6 +3352,7 @@ class TodoIntentHandlers:
 
         return TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS + (
             TodoIntentHandlers.ROUTER_TODO_ITEMS_KEY,
+            TodoIntentHandlers.ROUTER_TODO_TARGETS_KEY,
             ROUTER_PROJECT_ARG,
         )
 
@@ -3475,6 +3480,18 @@ class TodoIntentHandlers:
         occurs in the user's message (the #1976 honesty guard, a word set);
         any element failing it empties the whole list (never a partial write
         from a half-trusted arg). Code never splits a string here.
+
+        Issue 2525 (Arch's ruling, 2026-12-05): OpenAI's router returns the same
+        list under ``targets``, which no create path read, so the turn said it
+        didn't catch the ask. ``targets`` is read only when ``items`` and
+        ``titles`` are both absent, and only as a list. On every other todo op
+        ``targets`` means REFERENCES to stored todos, so a reference token must
+        never become a title: one element that is ``all``, ``last``, an ordinal
+        or a range (the resolver's own ``_is_positional``, no new pattern)
+        empties the whole list and the path falls back as before. A ``name:``
+        prefix is dropped the way the resolver drops it. Each element then
+        meets the same word-set guard as ``items``. An arg-key alias, not a
+        binder: nothing here reads the person's words for meaning.
         """
         ctx = intent.context or {}
         args = ctx.get("inversion_args")
@@ -3483,6 +3500,10 @@ class TodoIntentHandlers:
         raw = args.get(TodoIntentHandlers.ROUTER_TODO_ITEMS_KEY)
         if raw is None:
             raw = args.get("titles")
+        from_targets = False
+        if raw is None:
+            raw = args.get(TodoIntentHandlers.ROUTER_TODO_TARGETS_KEY)
+            from_targets = True
         if not isinstance(raw, list) or not raw:
             return []
         said = {w.strip(string.punctuation).lower() for w in (message or "").split()}
@@ -3490,6 +3511,14 @@ class TodoIntentHandlers:
         for item in raw[:20]:
             if not isinstance(item, str) or not item.strip():
                 return []
+            if from_targets:
+                token = item.strip().strip("\"'“”‘’").strip()
+                if token.lower() == "all" or _is_positional(token):
+                    return []
+                if token.lower().startswith("name:"):
+                    item = token[5:].strip().strip("\"'“”‘’")
+                    if not item:
+                        return []
             text = " ".join(item.split())
             wanted = {w.strip(string.punctuation).lower() for w in text.split()}
             wanted.discard("")
