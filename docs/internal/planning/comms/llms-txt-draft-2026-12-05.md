@@ -19,7 +19,7 @@ Everything between the two rules below is the file as it would ship.
 - It's for people who own something that ships: product managers, founders and leads.
 - It's in beta. The hosted beta at beta.pipermorgan.ai is by invitation. A self-hosted copy is possible, using the guide below.
 - Each person brings their own model key (Anthropic or OpenAI). Piper spends no model key of its own: each account's messages use that person's own key.
-- It also answers inside Claude through a plugin bundle with a read-only hosted MCP connector (alpha, invitation only). A ChatGPT version is pending.
+- It also answers inside Claude through a read-only hosted MCP connector (alpha, by invitation: open to a small allowlist today). A ChatGPT version is pending.
 
 ## How it's built
 
@@ -31,7 +31,7 @@ Everything between the two rules below is the file as it would ship.
 ## Public repos and docs
 
 - [piper-morgan-product](https://github.com/mediajunkie/piper-morgan-product): the application, architecture decisions (ADRs), and product decisions (PDRs).
-- [piper-morgan-plugin](https://github.com/mediajunkie/piper-morgan-plugin): the plugin bundle for Claude (skills and the hosted MCP connector). A ChatGPT version is pending.
+- [piper-morgan-plugin](https://github.com/mediajunkie/piper-morgan-plugin): a plugin bundle for Claude (skills and the hosted MCP connector), not yet listed in any directory. A ChatGPT version is pending.
 - [piper-morgan-website](https://github.com/mediajunkie/piper-morgan-website): this site.
 - [Self-host guide](https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/installation/self-host-guide.md): run your own copy (tested end to end on Linux).
 
@@ -56,7 +56,7 @@ Everything between the two rules below is the file as it would ship.
 
 ## Merge of the three reads (Exec, 12-05)
 
-Applied: HOST's three changes (no 'holds no model key' until xian's secret-names read; logs not named; the review sentence), CXO's changes 1 to 4 and 6 (CXO's memory line kept, since Docs found the served learning page with 'Clear my learning data'), and Docs' three (Claude only, ChatGPT pending; self-host tested on Linux). I also dropped 'keeps a dated session log in the repo' under HOST's point 2. **Still open before it ships:** CXO's point 5. PZ confirms the hosted connector works end to end for a signed-in user (Docs saw only the sign-in wall), or the connector line is cut.
+Applied: HOST's three changes (no 'holds no model key' until xian's secret-names read; logs not named; the review sentence), CXO's changes 1 to 4 and 6 (CXO's memory line kept, since Docs found the served learning page with 'Clear my learning data'), and Docs' three (Claude only, ChatGPT pending; self-host tested on Linux). I also dropped 'keeps a dated session log in the repo' under HOST's point 2. **CXO's point 5, closed by PZ (01M93QD8MN):** the connector works end to end for allowlisted accounts only (served 12-04 17:38), it's read-only by a build check, and the plugin isn't listed anywhere, so the line now says so. Ready for Janus.
 
 ## Notes for reviewers (not part of the file)
 

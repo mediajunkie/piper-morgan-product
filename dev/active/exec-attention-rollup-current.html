@@ -132,14 +132,13 @@ git ls-remote --heads origin | wc -l</pre>
 
 <section class="task">
 <h3><span class="num">&rarr;</span> Choose a daily limit for the team&rsquo;s Anthropic test spend <span class="chip">your decision</span></h3>
-<p class="why">OpenAI test runs stop at $4 a day and $20 a month. Anthropic runs have no limit at all; today they reached about $3.85 by hand-count. Arch and HOST propose the same guard for Anthropic. It counts only seat test runs, not anything a person spends on beta, so it isn&rsquo;t a billing cap. A run that needs more than the day&rsquo;s remainder is refused until you say yes.</p>
-<p class="why">Lead built it and found a catch: the guard compares each run&rsquo;s cap to what&rsquo;s left of the day, so a $4 day line also means no single Anthropic run above $4. That quietly ends your $10-a-run word for Anthropic. This morning&rsquo;s corpus sample would have been refused after earlier runs.</p>
+<p class="why">Today the team&rsquo;s Anthropic test runs reached about $3.85 and nobody could see the total. From now on the total is counted and printed before every run, whatever you choose. The choice is only whether runs are also <b>stopped</b> at a daily line. It covers seat test runs only, not anything a person spends on beta.</p>
 <ol class="steps">
-<li><b>$4 a day, like OpenAI.</b> Bigger runs need your yes each time.</li>
-<li><b>$10 a day</b> (my lean). It matches your per-run word: one full-size run, or several small ones, per day across all seats.</li>
-<li><b>Count but don&rsquo;t refuse.</b> The day&rsquo;s total is recorded and shown before each run, and nothing is stopped.</li>
+<li><b>A stop at $10 a day</b> (HOST&rsquo;s pick and my lean). It matches your $10-a-run word: one full-size run, or several smaller ones, a day across all seats. Anything bigger needs your yes.</li>
+<li><b>A stop at $4 a day,</b> like OpenAI. It also means no single Anthropic run above $4, which in effect ends your $10-a-run word.</li>
+<li><b>Count only, no stop.</b> A meter, not a guard: the total shows, and nothing is refused.</li>
 </ol>
-<p class="done-when"><b>Done when</b> you say 1, 2 or 3 (and a monthly number if you want one; OpenAI&rsquo;s is $20).</p>
+<p class="done-when"><b>Done when</b> you say 1, 2 or 3 (with a monthly number if you want one; OpenAI&rsquo;s is $20).</p>
 </section>
 
 </div>
