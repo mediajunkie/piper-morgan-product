@@ -64,11 +64,11 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 5 December</h1>
-<p class="meta">Exec · v1322, rebuilt 11:29 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1323, rebuilt 11:42 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">9</div><div class="lbl">waiting on you</div></div>
+ <div><div class="n">10</div><div class="lbl">waiting on you</div></div>
  <div><div class="n">~20</div><div class="lbl">minutes in all</div></div>
  <div class="next"><div class="lbl">Next</div><b>Your PPM talk on what Piper is for</b>, then the testers&rsquo; note below; the blog post after.</div>
 </div>
@@ -154,7 +154,8 @@ git ls-remote --heads origin | wc -l</pre>
 </section>
 
 <section class="task">
-<h3><span class="num">&rarr;</span> Yes or no: turn on linking and unlinking repos from chat (2526) <span class="chip">your decision &middot; 3 min</span></h3>
+<h3><span class="num">&rarr;</span> Yes or no: turn on linking and unlinking repos from chat (2526) <span class="chip">HOLD: wait for my go</span></h3>
+<p class="stop"><b>Hold.</b> Web found at 11:31 that &ldquo;link owner/repo&rdquo; with no project still gets the &ldquo;didn&rsquo;t recognize&rdquo; reply on Anthropic. Lead thinks the change is still safe; Arch is deciding. I&rsquo;ll tell you when this is a go.</p>
 <p class="why">Today on beta you can link a repository to a project from chat, but not unlink it (&ldquo;I didn&rsquo;t recognize that&rdquo;). This puts both through the newer, tested path. Unlink always asks first, and link of a named repo to a named project happens at once, as now. Tested 3 of 3 on both providers, and the link half already passed on beta. Arch, HOST and CXO have all signed off. Beta restarts for about a minute, so do it when nobody is mid-check.</p>
 <ol class="steps">
 <li>Read the current setting, and send me what it prints:<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "printenv PIPER_INVERSION_LIVE_CATEGORIES"</pre></li>
@@ -162,6 +163,15 @@ git ls-remote --heads origin | wc -l</pre>
 </ol>
 <p class="done-when"><b>Done when</b> you send me step 1&rsquo;s printed value and step 2&rsquo;s output. Lead checks the value against our copy (16 names expected), then Web tests link and unlink on beta.</p>
 <p class="stop"><b>Stop</b> if step 1 prints nothing, or already shows <code>link_repo</code> or <code>unlink_repo</code>. To undo, run step 2 again with only step 1&rsquo;s value.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">&rarr;</span> Install the faster push check <span class="chip">1 paste</span></h3>
+<p class="why">A retried code push no longer re-runs the 80-second smoke tests when the only change in between was someone else&rsquo;s docs. Lead, HOST and Arch have read it. The hook lives where seats can&rsquo;t write, so it&rsquo;s your hand. In any Terminal on Amber:</p>
+<pre>cp -p ~/Development/piper-morgan-product/.git/hooks/pre-push ~/Development/piper-morgan-product/.git/hooks/pre-push.before-smoke-key &amp;&amp; git -C ~/Development/piper-morgan-product show 2bfe8d045c:scripts/git-hooks/pre-push &gt; ~/pre-push.new &amp;&amp; test -s ~/pre-push.new &amp;&amp; cat ~/pre-push.new &gt; ~/Development/piper-morgan-product/.git/hooks/pre-push &amp;&amp; rm ~/pre-push.new &amp;&amp; ls -l ~/Development/piper-morgan-product/.git/hooks/pre-push</pre>
+<p class="why">HOST&rsquo;s safer form: it keeps a backup, writes to a temp file first, and replaces the hook only if the new file isn&rsquo;t empty.</p>
+<p class="done-when"><b>Done when</b> you send me the one <code>ls -l</code> line it prints. Expected: <code>-rwxr-xr-x</code> and 32671 bytes.</p>
+<p class="stop"><b>Stop</b> if it shows anything else. To undo: <code>cp -p ~/Development/piper-morgan-product/.git/hooks/pre-push.before-smoke-key ~/Development/piper-morgan-product/.git/hooks/pre-push</code></p>
 </section>
 
 </div>

@@ -1,0 +1,73 @@
+guide keyed-steps run 2d0fbe0c (real)
+tree: 4c4c63035255f2450e7d3251d3bacd566abb9dc1
+scratch database piper_guide_run_2d0fbe0c, login role piper_guide_app_2d0fbe0c (non-superuser; table rights in this database only)
+run folder: links to the tree except .env, data
+PLANNED: 1 chat turn(s) of 'What can you help me with?'. A turn is usually 2 to 3 model calls (the router's, the reply's, sometimes one more), each counted from the server's llm_usage lines. Before that, the server's startup key check: one Messages call to claude-haiku-4-5 with max_tokens 1 per validation pass, at most $0.000032 each; a stub run on 2026-11-18 saw two passes (two requests to api.anthropic.com at the sink). Real run on PIPER_SEAT_ANTHROPIC_KEY: no other model call is sent by this script.
+credential store, from the server log's own line: backend=EncryptedDBCredentialStore (#1382 hosted fallback) os_backend=not consulted service_name=piper-morgan. (Lines worded 'from keychain': 0; that is the log's old wording for the store in use, not an OS keychain read.)
+COST: $0.000000 from 0 llm_usage line(s), the provider's own counts; plus the startup key check (0 'Validating LLM providers' line(s) in the server log), at most $0.000032 each
+STEP 5: Store your provider key
+  guide action: python scripts/local_key_setup.py
+  expected: not run by a seat: needs a person at a terminal
+  seen: not run by a seat: needs a person at a terminal
+  layer: none
+  note: The key was seeded by this driver through the call step 5 makes, in a process with the run's environment: store: db; stored with KeychainService().store_api_key; read back and matched
+STEP 6: Start Piper
+  guide action: python main.py
+  expected: It prints the setup address, `http://localhost:8001/setup`. (For this run the port is the run's own; the address ends in /setup.) Then the setup page answers HTTP 200.
+  seen: 👉 Visit: http://localhost:51888/setup
+  seen: Web Interface:     http://localhost:51888
+  seen: GET /setup -> 200
+  seen: GET / (no session) -> 302, Location /setup
+  layer: server stdout; HTTP reply
+STEP 7: Connect your AI
+  guide action: On the setup page choose Check System. Under "Connect Your AI" pick your provider and press Use saved key.
+  expected: After Check System, one line per service, each ✓ or ✗: Docker, PostgreSQL, Redis, ChromaDB, Temporal (optional); the message is "All services ready" or "Core services ready (Temporal optional)". Use saved key: success and valid true, and the page shows ✓ Using the Anthropic key you already saved.
+  seen: check-system -> 200
+  seen: ✓ Docker
+  seen: ✓ PostgreSQL
+  seen: ✓ Redis
+  seen: ✓ ChromaDB
+  seen: ✗ Temporal (optional)
+  seen: message: 'Core services ready (Temporal optional)'
+  seen: use-keychain -> 200: success True, valid True
+  seen: page line: ✓ Using the Anthropic key you already saved.
+  layer: HTTP reply (the page's two calls); the ✓/✗ lines are built from the reply the way setup.js builds them
+  note: store before the call: db (the run's own database); the key came from the run's database, seeded at step 5's call
+STEP 8: Create your account
+  guide action: PYTHONPATH=. python3 scripts/mint_invite_tokens.py 1 --apply, then the code, a username and a password on the account page
+  expected: It prints one code. The account is created and signed in.
+  seen: mint: === #1344 mint APPLY: 1 token(s) ===
+  seen: mint: --- target: localhost:5433/piper_guide_run_2d0fbe0c  (resolved via app config (services.database.connection))
+  seen: mint: --- rows: 0 -> 1 (expected +1)
+  seen: mint: Z0PW…41XZ
+  seen: create-user -> 200: 'Account created: guideruncff7f2'
+  seen: signed in: yes (session cookies set by create-user)
+  seen: complete -> 200: "Setup complete! You're signed in."
+  seen: server: {"provider": "anthropic", "error_type": "ValueError", "event": "saved_key_copy_failed", "logger": "web.api.routes.setup", "level": "warning", "timestamp": "2026-12-05T19:24:45.753325Z"}
+  layer: the mint's stdout (code masked); HTTP reply
+  note: The account was made with the guide's invite path (its mint command, then create-user). The mint's last line, about HOST's roster, is left out, as the guide says to ignore it. complete is the call setup.js makes after create-user: no key in it for a key taken by Use saved key, and (since #2405) saved_key_provider naming it. The server line shows whether it copied the key.
+STEP 9: Finish
+  guide action: Add a project or skip. Press Open Piper.
+  expected: The heading "Setup Complete", the text "You're all set. You're signed in, and Piper is ready to help.", a link "Open Piper" to /. A seat can't press the link: / answers 200 with the session.
+  seen: setup page HTML holds '<h2>Setup Complete</h2>': True
+  seen: setup page HTML holds "You're all set. You're signed in, and Piper is ready to help.": True
+  seen: setup page HTML holds '>Open Piper</a': True
+  seen: GET / with the session -> 200
+  layer: page HTML (the finish panel is in the page from the start; skip only shows it); HTTP reply
+  note: Skip was taken (no project). A seat can't press Open Piper; / was fetched with the session instead.
+CHECK IT WORKS: Check it works
+  guide action: Ask Piper a short question in the chat: 'What can you help me with?'
+  expected: A non-empty reply with no error banner. (Docs's proposal; the guide names no question and no pass rule.)
+  seen: turn 1: POST /api/v1/intent -> 200
+  seen: turn 1 reply: "I'd like to help with that. Piper runs on an LLM key of your own, not on anyone else's account. Add an OpenAI or Anthropic key in Settings and I'll be ready when you are."
+  seen: turn 1 error_type: 'user_key_required'
+  layer: HTTP reply of the call chat.js makes
+  note: Model calls, from the server log, are under COST.
+KEY CHECK: the key appears in none of the run's logs, outputs or step blocks
+TEARDOWN: server stopped (exit -15)
+TEARDOWN: Redis database 14: the server wrote 3 key(s); shapes: usage_cap:<id>, usage_cap:rate:ip:127.0.0.1, usage_cap:rate:user:<id>
+TEARDOWN: Redis database 14: deleted 4 key(s) by name; 0 left
+TEARDOWN: database piper_guide_run_2d0fbe0c dropped
+TEARDOWN: role piper_guide_app_2d0fbe0c dropped
+TEARDOWN: run folder /var/folders/jl/g34tk0xx7nj20xbjvyq6bskc0000gn/T/guide-run-qho6hrne removed: True
+TEARDOWN: shared Chroma folder /Users/xian/Development/piper-morgan-worktrees/lead/data/chromadb: unchanged
