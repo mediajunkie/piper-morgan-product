@@ -2312,4 +2312,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2529	OPEN	Production		Delete KeychainService.check_migration_status (dead after 2519; reads env model keys)	owner:lead		
 2531	OPEN	Production		Served read: 'change the status of issue N to Done' asks to close, and 'In Progress' names the fields; nothing changes without a yes	owner:web		
 2532	OPEN	Production		Self-hosters get versioned 0.9.x releases, not main: a tagged release channel, a cadence, and a tested update step	owner:arch		
-2533	OPEN	Production		Self-hosted beta for a small group: a supported, custody-checked way for others to reach the owner's copy (it binds to 127.0.0.1 today), and one tested second login	owner:host		
+2533	OPEN	Production		Self-hosted beta for a small group: a supported, custody-checked way for others to reach the owner's copy (it binds to 127.0.0.1 today), and one tested second login	owner:lead		
+2534	OPEN	Production		Read long files in pieces: summaries and answers cover the whole document, not the first 3,000 characters	owner:arch		
+2535	OPEN	Dot Releases (Post-MVP)		Indexing choices beyond the default: ask until 'always', and per-document exceptions (post-1.0)	owner:ppm		
