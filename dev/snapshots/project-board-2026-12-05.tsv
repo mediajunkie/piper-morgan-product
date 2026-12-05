@@ -2315,4 +2315,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2533	OPEN	Production		Self-hosted beta for a small group: a supported, custody-checked way for others to reach the owner's copy (it binds to 127.0.0.1 today), and one tested second login	owner:lead		
 2534	OPEN	Production		Read long files in pieces: summaries and answers cover the whole document, not the first 3,000 characters	owner:arch		
 2535	OPEN	Dot Releases (Post-MVP)		Indexing choices beyond the default: ask until 'always', and per-document exceptions (post-1.0)	owner:ppm		
-2536	OPEN	Production		Seven LLM task names have no model config and fall through to the top model on Anthropic (every document summary runs on Opus)	owner:arch,owner:lead		
+2536	OPEN	Production		Seven LLM task names have no model config and fall through to the top model on Anthropic (every document summary runs on Opus)	owner:lead		
+2537	OPEN	Production		One helper for unwrapping a model's JSON from a code fence (six copies, each different)	owner:lead		
