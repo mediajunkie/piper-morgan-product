@@ -86,7 +86,12 @@ async def test_use_keychain_names_no_model_and_renders_no_exception_text():
     renders the fixed line, not the exception."""
     keychain = MagicMock()
     keychain.get_api_key.return_value = "sk-ant-from-keychain-not-real"
-    with patch("services.infrastructure.keychain_service.KeychainService", return_value=keychain):
+    # Issue 2538: the made-up key here would fail the format check the account copy applies;
+    # this test is about the line's words, so the check is answered "passes".
+    with (
+        patch("services.infrastructure.keychain_service.KeychainService", return_value=keychain),
+        patch("web.api.routes.setup.saved_key_would_be_refused", new=AsyncMock(return_value=False)),
+    ):
         response = await use_keychain(KeychainUseRequest(provider="anthropic"))
     assert response.success is True
     assert response.message == "Using the Anthropic key you already saved."  # CXO: display name

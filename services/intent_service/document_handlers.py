@@ -310,7 +310,7 @@ async def handle_question_document(file_id: str, question: str, user_id: str) ->
         prompt = f"""You are answering a question about a document.
 
 Document content:
-{text_content[:4000]}  # Limit to avoid token overflow
+{text_content[:4000]}
 
 User question: {question}
 
@@ -627,7 +627,7 @@ async def handle_reference_in_conversation(
     prompt = f"""You are helping a user by synthesizing information from a document and conversation history.
 
 Document ({file_record.filename}):
-{text_content[:3000]}  # Limit document content
+{text_content[:3000]}
 
 Recent Conversation:
 {conversation_context if conversation_context else "(No prior conversation)"}
