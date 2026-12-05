@@ -20,7 +20,7 @@ ROOT = Path.cwd()
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-PROVIDER = "openai"
+PROVIDER = __import__("os").environ.get("SCREEN_PROVIDER", "openai")
 CONCURRENCY = 6
 
 
