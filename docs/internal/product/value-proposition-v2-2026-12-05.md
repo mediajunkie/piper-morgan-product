@@ -77,8 +77,11 @@ Ordered by what turns the MVP into an assistant. Each step is the smallest versi
   9. a calm pace, with no false urgency;
   10. the work is also research, done in the open.
 
-  PZ's open question for xian: when 3 and 6 collide, is the rule "spend on what reaches users, save on process"? **PZ's product point:** an apprentice learns values from the narrowings as much as the grants. So step 1's visible grants need their mirror, "what you corrected me on, and why", readable by the person. That makes step 2 a log of corrections, not only of preferences.
+  PZ asked xian: when 3 and 6 collide, is the rule "spend on what reaches users, save on process"? **xian, `09:02`: correct, and it's his own principle, not a Piper concept for all users.** **PZ's product point:** an apprentice learns values from the narrowings as much as the grants. So step 1's visible grants need their mirror, "what you corrected me on, and why", readable by the person. That makes step 2 a log of corrections, not only of preferences. **xian, `09:02`: "I love the correction log idea."**
 - **Corrected `08:54` (xian):** not hosted-for-teams, which is an enterprise feature and too big. The goal is a **self-hosted beta** that can allow multiple logins at the host's discretion, and no more. The admin, invites and owner setup exist. The gap is how others reach the copy: https://github.com/mediajunkie/piper-morgan-product/issues/2533.
 - Self-host releases: https://github.com/mediajunkie/piper-morgan-product/issues/2532 (filed 12-05).
 
 Verified how: issue states by `gh` on 12-05 (1735, 2135 open; 1032 closed); PZ's mail read whole; xian's words from the conversation. The path, the ordering and the one-liner are PPM's judgment.
+
+
+**For later (xian, `09:02`):** Pimento, xian's project outside Piper Morgan, guides people through product considerations. It may feed Piper's offerings eventually, perhaps as a skill. To be discussed; nothing is planned.
