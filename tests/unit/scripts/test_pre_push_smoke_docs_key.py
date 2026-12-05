@@ -224,3 +224,12 @@ def test_the_audit_file_lives_in_a_private_directory():
     assert 'docs_reads_dir="$(mktemp -d ' in text
     assert 'docs_reads="$docs_reads_dir/reads"' in text
     assert not re.search(r'docs_reads="\$\(mktemp ', text)
+
+
+def test_the_smoke_gets_a_fresh_basetemp_inside_the_private_directory():
+    # Found on the first end-to-end run (12-05): pytest's startup cleanup of old numbered temp
+    # folders opens a folder named docs by a name relative to a directory handle, which the
+    # audit can't see, so it read as the repo's docs/. A fresh basetemp has nothing to clean.
+    text = HOOK.read_text()
+    assert '"$py" -m pytest -m smoke ${docs_reads_dir:+--basetemp="$docs_reads_dir/tmp"}' in text
+    assert '"${TMPDIR:-/tmp}"/piper-smoke-docs.*) rm -rf "$docs_reads_dir" ;;' in text

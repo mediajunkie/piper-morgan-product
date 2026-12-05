@@ -148,6 +148,12 @@
 #   - a bare existence check (os.stat, Path.exists) is not an audited event. The failure shape:
 #     a smoke test that only checks a docs/ file exists would still pass from the cache after
 #     that file is deleted. CI's Tests on main would then catch it. Accepted as residue.
+# - The smoke gets a fresh --basetemp inside the audit's private directory. Without it, pytest
+#   deletes its old numbered temp folders at startup, and shutil.rmtree opens each entry by a
+#   bare name relative to a directory handle the audit event doesn't carry. A temp folder named
+#   docs then read as the repo's docs/ (seen on the first end-to-end run, 12-05). The same
+#   ambiguity can only over-record: a handle into the real docs/ needs an open of a docs/ path
+#   first, and that open is recorded.
 # - Fails closed: if the audit can't write a read down, it removes its file and writes
 #   "<file>.failed", and either one keeps the docs-free pass from being recorded.
 #   Logged as outcome=smoke-cached-nodocs.
@@ -497,7 +503,9 @@ if [ "$lock_acquired" -ne 1 ]; then
 fi
 
 cleanup() {
-  [ -n "${docs_reads_dir:-}" ] && rm -f "$docs_reads_dir/reads" "$docs_reads_dir/reads.failed" && rmdir "$docs_reads_dir" 2>/dev/null
+  case "${docs_reads_dir:-}" in
+    "${TMPDIR:-/tmp}"/piper-smoke-docs.*) rm -rf "$docs_reads_dir" ;;
+  esac
   if [ "$lock_strategy" = "mkdir" ]; then
     rmdir "$common/piper-prepush-smoke.lock" 2>/dev/null
   fi
@@ -514,7 +522,7 @@ docs_reads_dir="$(mktemp -d "${TMPDIR:-/tmp}/piper-smoke-docs.XXXXXX" 2>/dev/nul
 out="$(cd "$top" && POSTGRES_PORT="${POSTGRES_PORT:-5433}" \
   PYTHONPATH="$docs_audit_dir${PYTHONPATH:+:$PYTHONPATH}" PIPER_SMOKE_DOCS_OUT="${docs_reads:-}" \
   PIPER_SMOKE_DOCS_ROOT="$top" PIPER_SMOKE_DOCS_KEPT="$smoke_docs_kept" \
-  "$py" -m pytest -m smoke -q --tb=line -p no:cacheprovider \
+  "$py" -m pytest -m smoke ${docs_reads_dir:+--basetemp="$docs_reads_dir/tmp"} -q --tb=line -p no:cacheprovider \
   -o addopts="--ignore=tests/archive --ignore=*/archive/* --ignore=services/integrations/*/tests --ignore=services/mcp/server/test_*.py --ignore=dev/ --import-mode=importlib" \
   ${PIPER_PREPUSH_SMOKE_ARGS:-} 2>&1)"
 rc=$?
