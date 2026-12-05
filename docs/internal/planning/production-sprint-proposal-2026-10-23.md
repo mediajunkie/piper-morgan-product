@@ -364,7 +364,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #2508 | On OpenAI the classifier never names analyze_repository for its served phrasing (0 of 20); ADR-085 condition 5 (PPM 06:02) | — |
 | #2509 | On OpenAI the classifier names list_todos, not the project-todos read (6 of 40 land); ADR-085 condition 5 (PPM 06:02) | — |
 | #2510 | Router rule-7 screen of the live write ops on OpenAI's router model (gpt-4o-mini): never run (Arch's R3 on 2506; placed by PPM 06:07; PPM's #2511 closed as its duplicate) | — |
-| #2525 | On OpenAI the router passes a todo title as `name`, which the create handler doesn't read (Lead's 2510 screen, 78 of 84; placed by PPM 07:07; Arch ruled `07:09`: `name` joins the title keys after a free measure and a key census; owner:lead) | — |
+| #2525 | On OpenAI a multi-todo create arrives as `targets`, which create doesn't read: nothing stored, 'didn't catch' reply (Lead's 2510 screen; placed by PPM 07:07; retitled 07:19 on Lead's trace; `name` stays unread per Arch; Arch's `targets` alias after a free measure; owner:lead) | — |
 | #2526 | 'unlink <repo> from <project>' names an op that doesn't exist (`unlink_repository`) and gets 'I didn't recognize that'; chat's `unlink_repo` isn't reached (Web's 2467 served read; placed by PPM 07:15; owner:lead) | — |
 | #2516 | Default LLM provider falls back to OpenAI when PIPER_DEFAULT_PROVIDER is unset (beta logs default=openai; Arch, from xian's 2503 dry run; placed by PPM 09:34, owner:arch) | — |
 | #1011 | ARCH-DESIGN: Slash-command dispatch precedence — post-MVP design decision needed; closed 11-02 by PPM on Arch's ruling (decisions.log 10:52): slash commands go in the CommandRegistry after the permission gates; nothing owed until the first new one
