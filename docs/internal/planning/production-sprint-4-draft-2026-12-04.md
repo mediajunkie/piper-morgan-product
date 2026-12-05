@@ -31,6 +31,14 @@
    - Each tester's first-week issue is placed within a working day of being filed. A served defect a tester can hit gets a named owner the same day.
    - Path A and Path B are re-read served on the cohort's build at least once in the sprint (Web; CXO judges).
    - **2524's real fix** (added `18:32` 12-04): todos store the due date the router lifts ("next friday call mom" loses its date today, a named known issue for the cohort). Lead sketches the shape for Arch; the reminder path's resolver is reused; CXO words how a date shows. Served on beta with CXO's pass.
+   - **The self-hosted beta (added `08:55` 12-05, xian in conversation with PPM; Exec 01M93HVJ3K holds his 11-28 priority and 12-04 ASAP).** Get the waitlisted evaluator's team onto a **self-hosted beta**, which can allow multiple logins at the host's discretion, "and no more than that". Hosted-for-a-team is enterprise and out of scope (xian, 12-05). The parts:
+     - 2519 lands, and Docs' key re-run passes (the invitation trigger);
+     - https://github.com/mediajunkie/piper-morgan-product/issues/2533: a supported, custody-checked way for others to reach the owner's copy, plus one tested second login;
+     - https://github.com/mediajunkie/piper-morgan-product/issues/2532: tagged 0.9.x releases and a tested update;
+     - a clean-Mac run if either candidate is on a Mac (xian doesn't know yet).
+
+     xian mints the codes, including for the whole waitlist "when we are ready" (HOST's four custody asks, 01M93HVMHJ). The readiness bar for the whole waitlist is proposed in the value-proposition v2.
+   - **The value work from the value-proposition v2 (xian 12-05: learning and trust are "100%" the next real value work):** trust as visible grants, learning from correction, and a standup that saves a check. Arch, CXO and Lead sketch the first two before 12-11. See `docs/internal/product/value-proposition-v2-2026-12-05.md`.
    - **Fallback, if the lift hasn't happened by 12-11:** the goal is "the lift's last rows served", with each named, and nothing else in this goal.
 2. **The same behaviour on both providers (the OpenAI gap), measured.**
    - **Order (PPM, 12-04 `09:51`):** at least three non-xian, non-seat accounts hold an OpenAI key, so this goal's work starts in sprint 3's week 2 and comes before goal 3's step 1 (sprint 3 item 4c). What's left of it carries here.

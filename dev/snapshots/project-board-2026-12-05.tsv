@@ -2311,3 +2311,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2528	OPEN	Production		Developer docs still list model keys as server environment variables (CONTRIBUTING, TECHNICAL-DEVELOPERS)	owner:docs		
 2529	OPEN	Production		Delete KeychainService.check_migration_status (dead after 2519; reads env model keys)	owner:lead		
 2531	OPEN	Production		Served read: 'change the status of issue N to Done' asks to close, and 'In Progress' names the fields; nothing changes without a yes	owner:web		
+2532	OPEN	Production		Self-hosters get versioned 0.9.x releases, not main: a tagged release channel, a cadence, and a tested update step	owner:arch		
+2533	OPEN	Production		Self-hosted beta for a small group: a supported, custody-checked way for others to reach the owner's copy (it binds to 127.0.0.1 today), and one tested second login	owner:host		

@@ -10,9 +10,9 @@ UserAPIKeyService → user-scoped keychain → #1382 encrypted-DB store) was tol
 static/env config only — the user's token never reached the client.
 
 Contract pinned here (the GitHub #1220 shape):
-1. The gate is ``NotionIntegrationRouter.is_available(user_id)`` — per-user
-   config chain (env > user config > user-scoped keychain), global fallback
-   only for principal-less calls, never raises.
+1. The gate is ``NotionIntegrationRouter.ais_available(user_id)`` — per-user,
+   never raises. With no principal it answers False (issue 2519; it used to
+   fall back to the global check, through a sync twin that is now deleted).
 2. The connect is ``connect_for_user(user_id)`` — resolves the SAME chain and
    passes the user's token explicitly; legacy resolution when no principal.
 3. Handlers thread ``_principal_from_intent(intent)`` into both.
@@ -50,32 +50,41 @@ def _router_with_config(is_configured=None, api_key=None, raises=None):
 
 
 class TestIsAvailable:
-    def test_user_with_saved_key_passes_even_when_global_check_is_false(self):
+    """The per-user gate. Issue 2519 (2026-12-05): these ran on the sync
+    ``is_available``, which had no caller and is deleted; the same contract is
+    asserted on ``ais_available``, the method the three chat handlers call. The
+    principal-less case is INVERTED: it used to fall back to the global check and
+    now answers False without reading it."""
+
+    @pytest.mark.asyncio
+    async def test_user_with_saved_key_passes_even_when_global_check_is_false(self):
         """THE live bug: per-user key present, plugin's no-user check False."""
         r, cfg = _router_with_config(is_configured=True)
         with patch.object(r, "is_configured", return_value=False):
-            assert r.is_available("user-1") is True
-        cfg.is_configured.assert_called_once_with("user-1")
+            assert await r.ais_available("user-1") is True
+        cfg.ais_configured.assert_awaited_once_with("user-1")
 
-    def test_user_without_key_is_unavailable(self):
+    @pytest.mark.asyncio
+    async def test_user_without_key_is_unavailable(self):
         r, _ = _router_with_config(is_configured=False)
         with patch.object(r, "is_configured", return_value=True):
             # per-user answer wins for a principal'd call — no global bleed-through
-            assert r.is_available("user-1") is False
+            assert await r.ais_available("user-1") is False
 
-    def test_per_user_check_error_degrades_false_not_raise(self):
+    @pytest.mark.asyncio
+    async def test_per_user_check_error_degrades_false_not_raise(self):
         r, _ = _router_with_config(raises=RuntimeError("db down"))
-        assert r.is_available("user-1") is False
+        assert await r.ais_available("user-1") is False
 
-    def test_principal_less_falls_back_to_global(self):
-        r, _ = _router_with_config(is_configured=False)
-        with patch.object(r, "is_configured", return_value=True):
-            assert r.is_available(None) is True
+    @pytest.mark.asyncio
+    async def test_principal_less_is_false_and_never_reads_the_global_check(self):
+        r, _ = _router_with_config(is_configured=True)
+        with patch.object(r, "is_configured", return_value=True) as global_check:
+            assert await r.ais_available(None) is False
+        global_check.assert_not_called()
 
-    def test_principal_less_global_error_degrades_false(self):
-        r, _ = _router_with_config()
-        with patch.object(r, "is_configured", side_effect=RuntimeError("no integration")):
-            assert r.is_available(None) is False
+    def test_the_sync_twin_is_gone(self):
+        assert not hasattr(NotionIntegrationRouter, "is_available")
 
 
 class TestConnectForUser:
