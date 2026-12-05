@@ -12,7 +12,9 @@ never read or written and two seats can't collide. Every read is from origin/mai
   mail4.py send --to exec [--cc cio] --type fyi|task|decision-request|ruling-relay|reply \
                 --subject "..." [--due YYYY-MM-DD[' HH:MM']|none] [--in-reply-to ID] [--body-file F | < body]
   mail4.py inbox [--role R] [--show|--ids]  unacknowledged messages addressed to R
-  mail4.py read ID                          print one message
+  mail4.py read ID                          print one message (and mark it seen in this worktree)
+  mail4.py send ... --require-read          refuse while mail to you is unread (Arch 01M93WD4C9, HOST 01M93WG7GD)
+  mail4.py send ... --ignore-unread "why"   send anyway; the reason and the unread ids go in the footer
   mail4.py ack ID [read|done|declined] [--note "..."]
   mail4.py check [--canary]                 cohort-wide: denominator always printed, overdue listed
   mail4.py stats                            files and commits per message (pilot instrumentation)
@@ -315,6 +317,88 @@ DEADLINE = re.compile(
 )
 
 
+# --- Read-before-send (CIO 2026-12-05; Arch 01M93WD4C9 suggested it, HOST 01M93WG7GD shaped it) ---
+# Five of Arch's rulings in one day went out while replies on the same thread sat unread, and two
+# needed corrections. `send --require-read` (or PIPER_MAIL4_REQUIRE_READ=1) refuses while mail to the
+# sender is UNREAD, not unacknowledged: HOST's caution was that an unacked rule is passed fastest by
+# acking without reading, the very slip. So `read ID` (and `inbox --show`) writes the id to a local
+# seen list in this worktree's git dir; an ack does not count. The list starts the first time it is
+# made, so older mail doesn't count. `--ignore-unread "reason"` sends anyway and writes the reason and
+# the unread ids into the sent mail's footer, so overrides can be counted.
+
+
+def seen_path():
+    override = os.environ.get("PIPER_MAIL4_SEEN")
+    if override:
+        return Path(override)
+    r = subprocess.run(["git", "rev-parse", "--git-dir"], capture_output=True, text=True)
+    if r.returncode != 0 or not r.stdout.strip():
+        return None
+    return Path(r.stdout.strip()).resolve() / "mail4-seen.log"
+
+
+def seen_load():
+    """(start, ids): start is when the list began (None if there is none yet)."""
+    path = seen_path()
+    if path is None or not path.exists():
+        return None, set()
+    start, ids = None, set()
+    for line in path.read_text().splitlines():
+        if line.startswith("# start "):
+            start = start or line[len("# start ") :].strip()
+        elif line.strip():
+            ids.add(line.split()[0])
+    return start, ids
+
+
+def seen_mark(ids):
+    """Best effort: a failure here can only make --require-read refuse, never pass."""
+    path = seen_path()
+    if path is None or not ids:
+        return None
+    try:
+        new = not path.exists()
+        with open(path, "a", encoding="utf-8") as f:
+            stamp = now_pt().isoformat(timespec="seconds")
+            if new:
+                f.write(f"# start {stamp}\n")
+            for i in ids:
+                f.write(f"{i} {stamp}\n")
+        return path
+    except OSError:
+        return None
+
+
+def seen_start_now():
+    path = seen_path()
+    if path is None:
+        return None
+    stamp = now_pt().isoformat(timespec="seconds")
+    try:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(f"# start {stamp}\n")
+    except OSError:
+        return None
+    return stamp
+
+
+def unread_for(msgs, role, start, seen):
+    """Mail to `role` from someone else, sent since the seen list began, never printed by `read`."""
+    t0 = dt.datetime.fromisoformat(start)
+    return sorted(
+        (
+            m
+            for m in msgs
+            if role in recipients(m)
+            and m.get("from") != role
+            and m.get("type") != "canary"
+            and dt.datetime.fromisoformat(str(m["sent_at"])) >= t0
+            and m["id"] not in seen
+        ),
+        key=lambda m: str(m["sent_at"]),
+    )
+
+
 def cmd_send(a):
     sender = a.as_role or my_role()
     if not sender:
@@ -372,6 +456,46 @@ def cmd_send(a):
     warning = d6_warning(a.type, body)
     if warning:
         print(warning, file=sys.stderr)
+    if a.ignore_unread is not None and not a.ignore_unread.strip():
+        print("send: --ignore-unread needs a reason, which goes in the footer", file=sys.stderr)
+        return 2
+    if (
+        a.require_read
+        or a.ignore_unread is not None
+        or os.environ.get("PIPER_MAIL4_REQUIRE_READ") == "1"
+    ):
+        start, seen = seen_load()
+        if start is None:
+            start = seen_start_now()
+            if start is None:
+                print(
+                    "send: NOT SENT: --require-read can't keep its seen list here (no git dir)",
+                    file=sys.stderr,
+                )
+                return 2
+            print(
+                f"send: read-before-send list started {start}; mail before then doesn't count",
+                file=sys.stderr,
+            )
+        unread = unread_for(all_messages(tip), sender, start, seen)
+        if unread and a.ignore_unread is None:
+            print(
+                f"send: NOT SENT: {len(unread)} unread message(s) to {sender}. Read each with "
+                "`mail4.py read ID` (an ack doesn't count), then send again:",
+                file=sys.stderr,
+            )
+            for m in unread:
+                print(
+                    f"  {m['id']}  {m.get('from', '?'):>5}  {m.get('subject', '')}", file=sys.stderr
+                )
+            return 2
+        if unread:
+            body = (
+                body.rstrip("\n")
+                + "\n\n---\nSent with unread mail ("
+                + ", ".join(m["id"] for m in unread)
+                + f"); reason: {a.ignore_unread.strip()}\n"
+            )
     mid, t = ulid(), now_pt()
     meta = {
         "id": mid,
@@ -438,6 +562,8 @@ def cmd_inbox(a):
         print(f"  {m['id']}  {m['from']:>5} → {role}  {m['type']}{flag}  {m['subject']}")
         if a.show:
             print("    " + m["_body"].strip().replace("\n", "\n    ") + "\n")
+    if a.show and role == my_role():
+        seen_mark([m["id"] for m in open_])
     return rc
 
 
@@ -460,6 +586,7 @@ def cmd_read(a):
     for m in all_messages(tip):
         if m["id"] == a.id:
             print(show(tip, m["_path"]))
+            seen_mark([m["id"]])
             return 0
     print(f"read: no message {a.id}", file=sys.stderr)
     return 2
@@ -587,6 +714,16 @@ def build_parser():
     s.add_argument("--requires-ack", dest="requires_ack", action="store_true", default=None)
     s.add_argument("--no-ack", dest="requires_ack", action="store_false")
     s.add_argument("--as", dest="as_role")
+    s.add_argument(
+        "--require-read",
+        action="store_true",
+        help="refuse while mail to you is unread (printed by `read`); also PIPER_MAIL4_REQUIRE_READ=1",
+    )
+    s.add_argument(
+        "--ignore-unread",
+        metavar="REASON",
+        help="send even with unread mail; the reason and the unread ids go in the footer",
+    )
     i = sub.add_parser("inbox")
     i.add_argument("--role", help="a role, or with --ids several: --role lead,arch,web")
     i.add_argument("--show", action="store_true")
