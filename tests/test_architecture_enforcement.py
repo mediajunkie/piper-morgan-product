@@ -9260,7 +9260,8 @@ class TestSyncCredentialCallsInAsyncRatchet:
         # 2026-11-05: web/api/routes/integrations.py 2 -> 0, entry removed (#2284: _test_slack
         # reads through the offered-gated SlackConfigService.get_config, not the slot)
         "services/integrations/slack/oauth_handler.py": 2,
-        "services/config/llm_config_service.py": 1,
+        # 2026-12-05: services/config/llm_config_service.py 1 -> 0, entry removed (issue
+        # 2519: get_api_key no longer reads the server's keychain slot)
         "services/integrations/notion/notion_integration_router.py": 1,
         "services/mcp/consumer/notion_adapter.py": 1,
     }

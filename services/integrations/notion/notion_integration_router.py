@@ -159,41 +159,26 @@ class NotionIntegrationRouter:
         else:
             raise RuntimeError("No Notion integration available for test_connection")
 
-    def is_available(self, user_id: Optional[str] = None) -> bool:
-        """Per-user availability — the chat-gate check (#1383, GitHub #1220 shape).
-
-        The global ``is_configured()`` below has no user context, and the plugin
-        it delegates to returns False until one is established (#781) — so chat
-        gates using it told users with a UI-saved key "Notion isn't configured."
-        This check resolves the USER's config chain instead: env var > user
-        config > user-scoped keychain (on hosted, the #1382 encrypted-DB store).
-        Principal-less callers fall back to the global check. Never raises —
-        gates degrade, they don't 500.
-        """
-        if user_id:
-            try:
-                cfg = self.config_service or NotionConfigService()
-                return cfg.is_configured(user_id)
-            except Exception:
-                return False
-        try:
-            return self.is_configured()
-        except Exception:
-            return False
-
     async def ais_available(self, user_id: Optional[str] = None) -> bool:
-        """``is_available`` through the one read path (#2238): the user's key is
-        read the way the save wrote it (``NotionConfigService.ais_configured``).
-        Same contract as :meth:`is_available`: principal-less callers fall back
-        to the global check, and it never raises."""
-        if user_id:
-            try:
-                cfg = self.config_service or NotionConfigService()
-                return await cfg.ais_configured(user_id)
-            except Exception:
-                return False
+        """Per-user availability, the chat-gate check (#1383, GitHub #1220 shape),
+        through the one read path (#2238): the user's key is read the way the save
+        wrote it (``NotionConfigService.ais_configured``). The global
+        ``is_configured()`` below has no user context, so a chat gate using it told
+        users with a UI-saved key "Notion isn't configured." It never raises: gates
+        degrade, they don't 500.
+
+        The sync twin ``is_available`` is deleted (issue 2519, Arch 12-05): it had no
+        caller and carried the same principal-less fallback to the global check.
+
+        Issue 2519 (2026-12-05): with no principal the answer is False. It used to
+        fall back to the global ``is_configured()``, which a server-level Notion key
+        could satisfy for a caller nobody had identified. All three callers pass the
+        turn's user id (``intent_service.py``), so no served turn changes."""
+        if not user_id:
+            return False
         try:
-            return self.is_configured()
+            cfg = self.config_service or NotionConfigService()
+            return await cfg.ais_configured(user_id)
         except Exception:
             return False
 

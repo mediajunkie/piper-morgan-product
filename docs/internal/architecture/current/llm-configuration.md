@@ -264,16 +264,16 @@ has been removed from every entry in `MODEL_CONFIGS`.
 
 ### Access Control
 
-- Keys loaded once at `LLMClient._init_clients()` time
+- Piper Morgan has no model key of its own; every account brings its own (xian, 2026-10-29; issue 2519, 2026-12-05). A key is resolved per request for the acting account (`services/llm/request_key.py`) and is never held by a long-lived client.
 - Never logged or included in error messages sent to users
-- `LLMConfigService` centralizes the keychain-first, env-var-fallback logic
+- `LLMConfigService.get_api_key` returns the key this request bound, or nothing. It reads no server keychain slot and no `*_API_KEY` environment variable (both removed by issue 2519, with startup validation, `keys list`, `keys validate` and the env-to-keychain migration script).
+- On a self-hosted copy, `python main.py keys add <provider>` (or `scripts/local_key_setup.py`) stores a key in the install-wide slot, and setup copies it into the first account's own row. That slot is a hand-off, read only by setup through `KeychainService`.
 
 ### Rotating a Key
 
 1. Generate new key at the provider
-2. Open Settings UI and paste new key (or run
-   `python scripts/migrate_keys_to_keychain.py`)
-3. Restart the server so `_init_clients()` picks up the new key
+2. Open Settings → LLM API Keys and paste the new key
+3. The next message uses it; no restart is needed
 4. Revoke the old key at the provider
 
 ---
