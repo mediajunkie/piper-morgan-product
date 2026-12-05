@@ -277,6 +277,41 @@ async def test_a_bind_with_an_arg_that_is_not_a_project_gets_the_not_found_line(
 
 
 @pytest.mark.asyncio
+async def test_one_final_full_stop_is_tried_once_when_the_name_as_typed_finds_nothing(
+    store, consult
+):
+    """Arch's narrow fallback (2026-12-05): ``<name>.`` finds the project; the name as
+    typed is looked up FIRST; the confirm shows the stored name."""
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        _record(), f"{_PROJECT}.", "s-2539-stop", _USER, intent_service=_Svc()
+    )
+    assert out["message"] == _CONFIRM
+    assert store["looked_up"] == [f"{_PROJECT}.", _PROJECT]
+    assert store["links"] == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "typed", [f"{_PROJECT}..", f'"{_PROJECT}"', f"{_PROJECT}!", f"{_PROJECT}?."]
+)
+async def test_nothing_else_is_trimmed(typed, store, consult):
+    out = await link_repo_ask.handle_link_repo_project_turn(
+        _record(), typed, "s-2539-no-trim", _USER, intent_service=_Svc()
+    )
+    assert out["message"].startswith(f"I couldn't find a project called '{typed}'.")
+    assert _PROJECT not in store["looked_up"]
+    assert store["links"] == []
+
+
+@pytest.mark.asyncio
+async def test_a_name_found_as_typed_is_not_looked_up_twice(store, consult):
+    await link_repo_ask.handle_link_repo_project_turn(
+        _record(), _PROJECT, "s-2539-once", _USER, intent_service=_Svc()
+    )
+    assert store["looked_up"] == [_PROJECT]
+
+
+@pytest.mark.asyncio
 async def test_with_no_intent_service_the_turn_routes_normally(store, consult):
     out = await link_repo_ask.handle_link_repo_project_turn(
         _record(), _PROJECT, "s-2539-none", _USER, intent_service=None

@@ -465,6 +465,13 @@ async def handle_link_repo_project_turn(
                 answer = value.strip()
                 break
     project = await find_link_project(answer, str(user_id))
+    if project is None and answer.endswith(".") and not answer.endswith(".."):
+        # Arch 2026-12-05 (mail 01M93X449F), CXO's note: a lookup fallback only. When the
+        # name as typed finds nothing, try once more with exactly ONE final full stop
+        # removed, and nothing else (no quotes, no other punctuation). It matches a typed
+        # name to a stored one, like the case-insensitive match; it reads no meaning and
+        # cannot select a project the person did not name.
+        project = await find_link_project(answer[:-1], str(user_id))
     if project is None:
         return {
             "message": PROJECT_NOT_FOUND_LINE.format(name=answer),
