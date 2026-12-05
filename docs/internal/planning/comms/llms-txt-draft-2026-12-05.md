@@ -15,7 +15,7 @@ Everything between the two rules below is the file as it would ship.
 
 ## What it is and who it's for
 
-- Piper Morgan is a product-management assistant: standups without the prep, questions about your GitHub and calendar asked in your own words, what it learned about how you work, which you can tell it to forget, and documents you upload and ask about by name.
+- Piper Morgan is a product-management assistant: standups without the prep, questions about your GitHub and calendar asked in your own words, what it learned about how you work, which you can tell it to forget, and documents you upload and ask Piper to summarize by name.
 - It's for people who own something that ships: product managers, founders and leads.
 - It's in beta. The hosted beta at beta.pipermorgan.ai is by invitation. A self-hosted copy is possible, using the guide below.
 - Each person brings their own model key (Anthropic or OpenAI). Piper spends no model key of its own: each account's messages use that person's own key.
