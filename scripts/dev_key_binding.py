@@ -72,8 +72,17 @@ _MAIL_ID = re.compile(r"^01[0-9A-HJKMNP-TV-Z]{24}$")
 # more than a per-run cap."; Arch's ruling the same day, mail 01M9105BQZ; a shrink
 # under ADR-084 D2). The OpenAI seat key's own limit is $25 a month, enforced by OpenAI
 # but not instantly (CIO, 2026-12-04), so the month line here sits under it.
-PROVIDER_DAY_CEILING_USD: Dict[str, float] = {"openai": 4.00}
-PROVIDER_MONTH_CEILING_USD: Dict[str, float] = {"openai": 20.00}
+#
+# Anthropic joined at parity on 2026-12-05 (Arch's ruling, mail 01M93PC0Q5; HOST's five
+# conditions, mail 01M93PYPJW): that day's Anthropic spend passed $3.85 with nothing
+# counting it, and two seats believed a ceiling existed. Same lines, same ledger, same
+# lock and mode, and an unknown never passes. What these lines are NOT (HOST's
+# condition 3): a billing cap. They count only what runs through this binder; a call
+# made any other way is not seen. xian's per-run word ($10) and a $4 day line can
+# disagree: a run whose cap is more than the day's remainder is refused, and raising a
+# line is his word through Exec and a change to this guard file that HOST reads.
+PROVIDER_DAY_CEILING_USD: Dict[str, float] = {"openai": 4.00, "anthropic": 4.00}
+PROVIDER_MONTH_CEILING_USD: Dict[str, float] = {"openai": 20.00, "anthropic": 20.00}
 # One file for all seats: provider, Pacific date, the time, the dollars and the run's
 # name. Never a key, a token or a prompt. HOST (2026-12-04): under ~/.piper-shared/,
 # mode 0600, written by this module only, and a name the fleet's deny patterns on that

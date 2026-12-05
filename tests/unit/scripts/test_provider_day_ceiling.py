@@ -49,8 +49,11 @@ def _row(usd, provider="openai", date=TODAY):
 
 
 def test_the_ruled_numbers():
-    assert binder.PROVIDER_DAY_CEILING_USD == {"openai": 4.00}
-    assert binder.PROVIDER_MONTH_CEILING_USD == {"openai": 20.00}
+    # Anthropic at parity since 2026-12-05 (Arch, HOST; the numbers are xian's to confirm).
+    assert binder.PROVIDER_DAY_CEILING_USD == {"openai": 4.00, "anthropic": 4.00}
+    assert binder.PROVIDER_MONTH_CEILING_USD == {"openai": 20.00, "anthropic": 20.00}
+    assert set(binder.PROVIDER_DAY_CEILING_USD) == set(binder.KNOWN_PROVIDERS)
+    assert set(binder.PROVIDER_MONTH_CEILING_USD) == set(binder.KNOWN_PROVIDERS)
     assert binder.PER_RUN_USD_WITHOUT_ASKING == 10.00  # the per-run word stands
 
 
@@ -120,11 +123,38 @@ def test_last_month_and_other_providers_do_not_count(env, own_spend_ledger):
         pass
 
 
-def test_anthropic_has_no_ceiling_and_never_reads_the_ledger(env, own_spend_ledger):
-    own_spend_ledger.unlink()  # a missing ledger would refuse a capped provider
-    with binder.developer_keys_bound(providers=("anthropic",), max_usd=9.00):
-        pass
+def test_anthropic_is_capped_like_openai(env, own_spend_ledger):
+    """Was ``test_anthropic_has_no_ceiling_and_never_reads_the_ledger`` (a missing ledger
+    let an Anthropic run through). At parity since 2026-12-05: a missing ledger refuses,
+    a run past the day line refuses, and a finished run is written to the ledger."""
+    own_spend_ledger.unlink()
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(providers=("anthropic",), max_usd=0.10):
+            pytest.fail("the block ran")
+    assert "ledger is missing" in str(exc.value)
     assert not own_spend_ledger.exists()
+
+    own_spend_ledger.touch()
+    _write(own_spend_ledger, _row(3.50, provider="anthropic"), _row(3.90))
+    assert binder.recorded_provider_spend("anthropic") == (3.50, 3.50)  # openai's row is not its
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(providers=("anthropic",), max_usd=0.60):
+            pytest.fail("the block ran")
+    assert "anthropic has $3.50 recorded today" in str(exc.value)
+    assert "$4.00 day ceiling" in str(exc.value)
+
+    with binder.developer_keys_bound(providers=("anthropic",), max_usd=0.40):
+        pass
+    rows = [json.loads(line) for line in own_spend_ledger.read_text().splitlines()]
+    assert rows[-1]["provider"] == "anthropic" and rows[-1]["usd"] == 0.0
+    assert len(rows) == 3
+
+
+def test_one_providers_spend_never_counts_against_the_other(env, own_spend_ledger):
+    _write(own_spend_ledger, _row(3.99, provider="anthropic"))
+    assert binder.recorded_provider_spend("openai") == (0.0, 0.0)
+    with binder.developer_keys_bound(providers=("openai",), max_usd=4.00):
+        pass
 
 
 # --- an unknown never passes --------------------------------------------------------
