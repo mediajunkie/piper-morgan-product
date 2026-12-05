@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 4 December</h1>
-<p class="meta">Exec · v1313, rebuilt 17:37 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1315, rebuilt 17:46 PST Fri 12-04 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -80,14 +80,20 @@
 <p class="why">This is the last check on the one-login fix: a second Piper account tries a GitHub login that you already hold, and beta should refuse it. It all happens in your own browser. No seat types anything.</p>
 <ol class="steps">
 <li><b>Mint one code</b>, in your normal window:<span class="url">https://beta.pipermorgan.ai/settings/invites</span>Leave &ldquo;How many&rdquo; at 1, press <b>Mint</b>, then <b>Copy all</b>. The code shows once, so don&rsquo;t paste it into chat or mail. If there&rsquo;s no Invites page, stop and tell me.</li>
-<li><b>Sign up</b> in a private window (Command-Shift-N), at the account step:<span class="url">https://beta.pipermorgan.ai/setup</span>Use a new username and a password you use nowhere else, and paste the code.</li>
+<li><b>Sign up</b> in a private window (Command-Shift-N) at <span class="url">https://beta.pipermorgan.ai/setup</span>You&rsquo;ve done the invite step. At <b>2. API Keys</b>: first make a key in the console&rsquo;s <code>piper-morgan-test</code> workspace named <code>second-account-2457</code> (<span class="url">https://platform.claude.com/keys/api-keys</span>), choose Anthropic, paste it, and press Continue. Then <b>3. Account</b>: a new username, a password you use nowhere else, and the code. Skip Projects and finish.</li>
 <li><b>Tell me you&rsquo;re starting</b>, so Web reads beta&rsquo;s count first.</li>
 <li>In the private window, open settings and press <b>Connect</b> on the GitHub card:<span class="url">https://beta.pipermorgan.ai/settings</span>If GitHub asks you to sign in, do it on GitHub&rsquo;s own page. If beta says the connection &ldquo;was started from a different Piper account&rdquo;, sign in as the new account and press Connect again. That isn&rsquo;t a stop.</li>
 <li>Screenshot the result, with the address bar cropped.</li>
 <li>In your normal window, press <b>Test</b> on your own GitHub card and screenshot that too.</li>
 </ol>
-<p class="done-when"><b>Done when</b> you&rsquo;ve sent me two screenshots and one line. Expected: a toast starting &ldquo;GitHub not connected&rdquo;, the new card not connected, and your own Test green.</p>
+<p class="done-when"><b>Paused at setup step 2 (12-04 17:50).</b> <b>Done when</b> you&rsquo;ve sent me two screenshots and one line. Expected: a toast starting &ldquo;GitHub not connected&rdquo;, the new card not connected, and your own Test green.</p>
 <p class="stop"><b>Stop</b>, with no second try and no Disconnect on either account, if the new card reads connected, your own card changes or goes red, or GitHub shows a consent page you didn&rsquo;t expect.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">&rarr;</span> Then: lift the invite hold? <span class="chip">after 1 &middot; your decision</span></h3>
+<p class="why">All three hold issues are closed (2261, 2342, and 2282 this evening on your steps). PPM&rsquo;s memo recommends lifting once the 2457 check above passes. If you&rsquo;d rather lift first, the 2457 check runs before the first invitation. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/invite-lift-memo-2026-12-04.md">PPM&rsquo;s lift memo</a> also lists what testers would notice and the known issues for the cohort note.</p>
+<p class="done-when"><b>Done when</b> you say &ldquo;lift&rdquo; (or &ldquo;lift after 2457&rdquo;). Then HOST gives you the cohort note to send from your own mailbox.</p>
 </section>
 
 <section class="task">
