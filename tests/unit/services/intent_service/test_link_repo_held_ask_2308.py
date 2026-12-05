@@ -422,7 +422,8 @@ async def test_both_named_yes_writes_the_bound_values_when_the_message_is_swappe
         (
             "execution",
             "I want to add a repo to my Nonesuch",
-            "I couldn't find a project called 'nonesuch'. Check the name and try again, "
+            # Issue 2526: the name as the person typed it (was 'nonesuch').
+            "I couldn't find a project called 'Nonesuch'. Check the name and try again, "
             "or say 'show my projects' to see your project list.",
         ),
         ("conversation", "link it up", NOT_SURE_STATEMENT),

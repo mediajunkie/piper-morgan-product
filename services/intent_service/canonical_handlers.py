@@ -6295,7 +6295,11 @@ What would you like to set up first?"""
                 }
 
     async def _handle_link_repo(
-        self, intent: Intent, session_id: str, user_id: Optional[str] = None
+        self,
+        intent: Intent,
+        session_id: str,
+        user_id: Optional[str] = None,
+        intent_service: Any = None,
     ) -> Dict:
         """Link a GitHub repository to a project — the WRITE third of
         manage_repos (#1595 Phase 3, Arch's 2026-10-03 ruling,
@@ -6375,20 +6379,55 @@ What would you like to set up first?"""
             repo_name, project_name = resolve_link_repo_request(original_message)
 
         if not repo_name:
-            return {
-                "message": (
-                    "Which repository would you like to link? "
-                    "Please provide the repository name in owner/repo format "
-                    "(e.g., octocat/hello-world)."
-                ),
-                "intent": {
-                    "category": IntentCategoryEnum.PORTFOLIO.value,
-                    "action": "link_repo",
-                    "confidence": 1.0,
-                    "context": {"needs": "repo_name"},
-                },
-                "requires_clarification": True,
-            }
+            # Issue 2526 (2026-12-05, Arch's 11-06 15:59 (4)(b) carried to this path):
+            # the handler used to ask "Which repository would you like to link?" here
+            # with no carrier, so the answer on the next turn went nowhere (local
+            # measure, both providers: nothing linked 4 of 4, and one reply then said
+            # GitHub had to be connected first). An explicit imperative skips the
+            # consent ask (1510), so the armed question in ``link_repo_write_ask``
+            # never ran for "link a repo to Launch". Now this branch does what that ask
+            # does, through the same module: the project found, CXO's question ARMED on
+            # its own carrier; a named project that doesn't exist, the not-found line;
+            # no project named, or nowhere to arm, the not-sure statement. A question
+            # that cannot be armed is not asked (the #1730 rule).
+            from services.intent_service import link_repo_ask as _lra
+            from services.intent_service.write_confirm_words import NOT_SURE_STATEMENT
+
+            def _reply(message: str, context: Dict, clarify: bool) -> Dict:
+                return {
+                    "message": message,
+                    "intent": {
+                        "category": IntentCategoryEnum.PORTFOLIO.value,
+                        "action": "link_repo",
+                        "confidence": 1.0,
+                        "context": context,
+                    },
+                    "requires_clarification": clarify,
+                }
+
+            if not project_name:
+                return _reply(NOT_SURE_STATEMENT, {"needs": "repo_name"}, False)
+            project = await _lra.find_link_project(project_name, str(user_id))
+            if project is None:
+                return _reply(
+                    PROJECT_NOT_FOUND_LINE.format(name=project_name),
+                    {"project_name": project_name, "error": "project_not_found"},
+                    False,
+                )
+            asked = _lra.arm_which_repository(
+                getattr(intent_service, "workflow_offer_service", None),
+                session_id,
+                str(user_id),
+                project,
+                original_message,
+            )
+            if asked is None:
+                return _reply(NOT_SURE_STATEMENT, {"needs": "repo_name"}, False)
+            return _reply(
+                asked,
+                {"needs": "repo_name", _lra.REPOSITORY_PENDING_FLAG: True},
+                True,
+            )
 
         if not project_name:
             return {
@@ -7050,14 +7089,14 @@ def resolve_link_repo_request(message: str) -> Tuple[Optional[str], Optional[str
     #2308: lifted unchanged out of ``CanonicalHandlers._handle_link_repo`` (#862's
     LINK branch) so the held write ask (``write_confirm_words.link_repo_write_ask``,
     ``link_repo_ask``) reads the SAME parse the handler writes from: the owner/name
-    from the message as typed, the project name from the lowercased message by the
-    two link patterns, trailing filler words dropped. Moved, not copied; same file,
+    from the message as typed, the project name by the two link patterns (case
+    ignored in the match, the name returned as typed since issue 2526), trailing
+    filler words dropped. Moved, not copied; same file,
     so TestBinderFileRatchet's per-file count is unchanged.
     """
     import re
 
     original_message = message or ""
-    message_lower = original_message.lower().strip()
 
     repo_name = None
     repo_match = re.search(r"([\w.-]+/[\w.-]+)", original_message)
@@ -7070,7 +7109,12 @@ def resolve_link_repo_request(message: str) -> Tuple[Optional[str], Optional[str
         r"\b(?:link|connect|add)\s+(?:(?:my|the|a)\s+)?(?:repo(?:sitory)?)\s+to\s+(?:(?:my|the)\s+)?(?:project\s+)?(.+)",
     ]
     for pattern in link_patterns:
-        match = re.search(pattern, message_lower, re.IGNORECASE)
+        # Issue 2526 (Arch, 2026-12-05; CXO's 2520 rule: a reply quotes the person's own
+        # word): the patterns carry IGNORECASE, so they run on the message as typed and
+        # the captured name keeps its case ("I couldn't find a project called 'Harbor'",
+        # not 'harbor'). The project lookup is case-insensitive, so what resolves is
+        # unchanged. The same two patterns; nothing new is matched.
+        match = re.search(pattern, original_message.strip(), re.IGNORECASE)
         if match:
             project_name = CanonicalHandlers._clean_trailing_words(match.group(1).strip())
             break

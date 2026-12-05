@@ -57,7 +57,7 @@ async def test_the_emission_reaches_the_link_handler_not_the_decline(monkeypatch
 
     seen = []
 
-    async def _link(self, intent, session_id, user_id=None):
+    async def _link(self, intent, session_id, user_id=None, intent_service=None):
         seen.append(intent.context.get("original_message"))
         return {
             "message": "Linked dinp-machine/piper-test-activity to Piper Test Activity.",
