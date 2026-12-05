@@ -12,6 +12,10 @@ from services.domain.models import DocumentSummary, SummarySection
 logger = logging.getLogger(__name__)
 
 
+class SummaryUnreadable(Exception):
+    """Issue 2542: the model's summary reply was cut short or was not valid JSON."""
+
+
 class SummaryParser:
     """
     Parser service that converts JSON responses to DocumentSummary objects
@@ -33,13 +37,22 @@ class SummaryParser:
             cleaned_response = self._without_code_fence(json_response.strip())
             data = json.loads(cleaned_response)
             return self._parse_data(data)
-        except json.JSONDecodeError as e:
-            logger.error(f"Failed to parse JSON response: {e}")
-            logger.error(f"Response was: {repr(json_response[:200])}")
-            return self._create_error_summary(f"JSON parsing failed: {str(e)}")
         except Exception as e:
-            logger.error(f"Unexpected error parsing summary: {e}")
-            return self._create_error_summary(f"Parsing error: {str(e)}")
+            # Issue 2542 (CXO's bar, 2026-12-05): a reply that is cut short or is not the
+            # JSON asked for is NOT a summary. It used to come back as a summary titled
+            # "Parsing Error" carrying the decoder's message, and the person was shown
+            # that. Now it raises, and the analyzer says one plain line. The log records
+            # the shape of what failed and none of the reply's text (it is the document).
+            reply = json_response if isinstance(json_response, str) else ""
+            logger.error(
+                "Summary reply could not be read: %s; %d characters; opens with a code "
+                "fence: %s; closes with one: %s",
+                type(e).__name__,
+                len(reply),
+                reply.lstrip().startswith("```"),
+                reply.rstrip().endswith("```"),
+            )
+            raise SummaryUnreadable(type(e).__name__) from e
 
     @staticmethod
     def _without_code_fence(text: str) -> str:
@@ -185,9 +198,3 @@ class SummaryParser:
 
         # Fallback: treat as single item
         return [text]
-
-    def _create_error_summary(self, error_message: str) -> DocumentSummary:
-        """Create an error summary for parsing failures"""
-        return DocumentSummary(
-            title="Parsing Error", document_type="Error", key_findings=[error_message]
-        )

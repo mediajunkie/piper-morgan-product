@@ -59,9 +59,13 @@ def test_the_summary_is_read_whether_or_not_it_is_fenced(reply):
         "",
     ],
 )
-def test_anything_else_still_fails_loudly_as_before(reply):
-    summary = SummaryParser().parse_json(reply)
-    assert summary.title == "Parsing Error"
+def test_anything_else_still_fails_loudly(reply):
+    """Issue 2542 changed HOW it fails: it raises, where it used to return a summary
+    titled "Parsing Error" that the person was shown."""
+    from services.analysis.summary_parser import SummaryUnreadable
+
+    with pytest.raises(SummaryUnreadable):
+        SummaryParser().parse_json(reply)
 
 
 def test_only_the_exact_shape_is_unwrapped():
