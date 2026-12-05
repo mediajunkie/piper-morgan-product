@@ -1,3 +1,5 @@
+**LIFTED 12-05 (xian: "Yes, lift!", relayed by Exec 01M93EG9FWEHKPT0NBZCQ3DQ2P, recorded in decisions.log; marked by PPM `07:56`).** HOST assembles the cohort note; xian sends it from his own mailbox.
+
 # Invite-lift memo for xian (12-04)
 
 *Corrected 17:54 on CXO 01M91Y9RBW170VNFAJTN1JMFVK and Arch 01M91Y9SD84THPSHV5BY1NZVSV. Four claims went beyond what was served: one provider, not every provider; the bracketed variant isn't yet served; "never a wrong write" was too strong; the date change isn't yet served.*
