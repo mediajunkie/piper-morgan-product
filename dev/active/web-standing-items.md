@@ -362,3 +362,5 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 
 ### OWED[key: web-bracket-aside-sample; to: lead; by: trigger: a natural occurrence of a bracketed closing question on a dropped-confirm turn, or Lead's ask for more samples]
 **Filed**: 2026-12-04. Run the delete-confirm then show-my-todos pair again only on Lead's or CXO's ask; quote whole.
+
+**Closed 2026-12-04**: web-bracket-aside-sample (the bounded five-try check ran on beta 58cc5e7f9d: aside appeared in none; all five passed the standing rule; mail 01M92120JZ).
