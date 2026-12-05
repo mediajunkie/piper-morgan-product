@@ -95,6 +95,12 @@ The constraint is one builder (Lead, with coding agents) plus Arch's reads. So e
 
 **Arch (01M93NDZQ3):** Lead's one-pass plan (D1, D2 and D3a) is accepted, and V1's mechanism ruling can come inside sprint 4. 2135 is now owner:arch and framed as V1.
 
+## 2534 pricing (Lead 01M93NSKY3, `10:01`)
+
+An over-cap file costs about 37 cents and takes 42 to 58 s on Anthropic, because **summaries run on Opus by default**. On OpenAI it's 8 cents and 6 s. The preferred lever (CXO and PPM) is a smaller model for the map calls plus an output limit, re-priced before any build. **If the Opus summarize default was chosen rather than accidental, changing it is xian's call** (it's what a person's key is spent on). Lead is tracing it.
+
+**D3's say-so (CXO):** only after D3a: "Piper has read this file on this server so chat can find things in it. Nothing was sent anywhere else." Before D3a, there's no default indexing and no line.
+
 ## The roadmap update
 
 The Production milestone is 1.0. This proposal makes its spine:
