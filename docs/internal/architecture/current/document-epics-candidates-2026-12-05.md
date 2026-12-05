@@ -46,7 +46,7 @@ So the work is less about new features than about joining what exists and puttin
   - a chunk size that fits MiniLM's window (today's chunks are 1,000 words against a 256-token window, map 2.3);
   - the duplicated enrichment call removed (map 2.3);
   - the index survives deploys (2244; its last row is xian's CLI check).
-- **Open (xian, by his own lean, light)**: whether indexing asks first until the person says "always". If it does, that's a setting and one confirm, not a separate epic.
+- **xian, 12-05 (PPM 01M93N72CM):** for 1.0, uploads are indexed by default, and Piper says that it indexed them. Asking first, an "always" switch and per-document exceptions are future features (2535, Dot Releases).
 - **Waits on**: D2 and D1's `uploaded_file_id`. Lead reads 2226's feasibility; it is planned with no code yet.
 - **Size**: L.
 
@@ -65,7 +65,7 @@ So the work is less about new features than about joining what exists and puttin
 | **B. One general association table** | `associations (subject_type, subject_id, object_type, object_id, kind, created_by, ratified)` | Any object to any object, which matches "one concept, universal" and the spatial model's links | No FK integrity (polymorphic ids), so erase and access must sweep by type. Every reader must filter by type and owner, and a missed filter reads another person's link |
 | **C. Reuse the knowledge graph's edges** | `KnowledgeEdgeDB` | It already exists | It's behind `ENABLE_KNOWLEDGE_GRAPH` (off), its ownership rules weren't designed for access decisions, and it would be a second meaning for those edges |
 
-  **Arch's lean: A behind one small association service.** Callers ask the service "which documents can this chat reach", never a table. A general model (B) can then replace the tables later without touching a caller. Both tables carry `created_by` (person or Piper) and `ratified` from day one, so "Piper proposes, the person ratifies" (his projects lean) needs no migration later. Go to B when a third object type needs associations, not before.
+  **Settled by xian (12-05, Gall's law): documents first, in a shape that can generalize. That's option A behind one small association service.** Callers ask the service "which documents can this chat reach", never a table. A general model (B) can then replace the tables later without touching a caller. Both tables carry `created_by` (person or Piper) and `ratified` from day one, so "Piper proposes, the person ratifies" (his projects lean) needs no migration later. Go to B when a third object type needs associations, not before.
 - **Waits on**: D1 (a document id to associate). Not on D3.
 - **Size**: M for A, L for B.
 
@@ -74,7 +74,7 @@ So the work is less about new features than about joining what exists and puttin
   - chat's "search documents" searches Piper's own index, which covers uploads (after D3) and generated documents. Notion becomes one source among them, reached through the same entry once it's a federated source, never the meaning of "search";
   - the `search_notion` alias stops being the target of `search_documents`;
   - the reply names the documents it answered from, rendered by code from what retrieval returned (C4, ADR-080), never written by the model.
-- **Can start now, words first**: until D3, the reply says where it searched and that uploads aren't searched yet (CXO's words), so no reply implies search that doesn't exist.
+- **Words before D3 (CXO 01M93N5J27):** today's reply stands, because it is true: chat says it can't search the files you've uploaded. The source-agnostic reply ("I searched {sources}… I didn't search {source}, because…") ships with the index, not ahead of it. So there is no separate words-first step.
 - **Waits on**: D3 for uploads to be in it. The routing change is a rule-7 candidate (catalog change, both providers).
 - **Size**: M.
 
@@ -83,9 +83,9 @@ So the work is less about new features than about joining what exists and puttin
 - **Waits on**: D3 (there's nothing kept until uploads are indexed) and D1.
 - **Size**: S to M.
 
-### D7. Reading long files in pieces (xian's open Q4)
-- **Builds**: summary and question read the whole document through D3's chunker, instead of the first 3,000 or 4,000 characters (map 2.6), and the reply still says what it read (2444).
-- **Waits on**: xian's answer, and D3's chunker. Without D3 it means a separate long-read path, which I wouldn't build twice.
+### D7. Reading long files in pieces (2534; xian: "yes and yes", a Production need)
+- **Builds**: summary and question read the whole document in pieces, map then reduce, instead of the first 3,000 or 4,000 characters (map 2.6). The reply says how much it read only when a cap stopped it (2444). The mechanism is ruled on 2534 (Arch, 12-05).
+- **Waits on**: nothing. It uses plain text pieces with no embeddings, so it doesn't wait for D3. The splitter is one helper that D3's chunker reuses, so it isn't built twice.
 - **Size**: M.
 
 ### D8. Document viewer and lifecycle (712, 713)
@@ -104,13 +104,14 @@ These follow from his 12-05 answers and the three reads. They may move after his
 
 ## Order, as the dependencies give it
 
+**Lead's feasibility read (01M93NAXD4), taken into the order:** D3 is three pieces: D3a, the local embedding function and the new collection; D3b, ingesting an upload; D3c, every readable type. D1's and D2's schema changes and D3a's re-embed are planned as **one pass**: one migration on `documents` (xian's word for the promotion that carries it) and one index rebuild, not three. Two prerequisites aren't code, and both are xian's hand: 2244's "an ingest survives a deploy" row served on beta, and a current free-memory read of the beta machine. Fly-CPU embed time and the int8 versus fp32 retrieval check are measured before a date is put on D3.
+
 1. **Now, in parallel:**
    - D2 (erase correctness);
    - D1 (one record);
-   - D5's words-first step;
    - D4 option A (it needs only D1).
 2. **Then:** D3 (local embeddings and indexing), the long pole, Lead's feasibility read.
-3. **Then:** D5's real search, D6, and D7 if he answers Q4.
+3. **Then:** D5's real search and D6. D7 (2534) can run alongside step 1, since it doesn't wait on D3.
 4. **After his sketch:** P1 to P3.
 5. **Later:** D8.
 

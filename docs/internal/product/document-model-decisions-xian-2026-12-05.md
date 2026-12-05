@@ -9,13 +9,13 @@
 ## Documents (the map's six questions)
 
 1. **One concept per thing, whatever its source** (uploaded, generated, federated): yes. It's a document principle and probably a universal one, as with todos. Arch's "doesn't wait" list (section 4) is **greenlit**.
-2. **Should an upload be indexed? Yes.** He can imagine an advanced exception later. Piper might also offer and wait for confirmation until the person says "do it always, stop asking", but he doesn't want to overdetermine that. *Open (Arch, then PPM):* timing, since indexing needs the person's own OpenAI key until 2226's local embeddings, and 2465 must land first.
+2. **Should an upload be indexed? Yes.** He can imagine an advanced exception later. Piper might also offer and wait for confirmation until the person says "do it always, stop asking", but he doesn't want to overdetermine that. **xian, `09:48`: the 1.0 goal is to index by default and say that it did.** Asking until "always" and per-document exceptions are possible future features for the Dot Releases milestone, if wanted (https://github.com/mediajunkie/piper-morgan-product/issues/2535). *Open (Arch, then PPM):* timing, since indexing needs the person's own OpenAI key until 2226's local embeddings, and 2465 must land first.
 3. **What does a document belong to?**
    - **Distinguish buckets from tags or associations.** Looser is better.
    - Some documents transcend all projects.
    - **Which chat first ingested or started writing a document matters less than access.** A chat that needs a document's context, or the document verbatim, has access in one of three ways: inherently; inherited through an association (chat to project, document to project); or explicitly, added or selected and approved by the person.
-   - So this is associations, not ownership: Arch's 3.2 B (many to many) or a general association model, not A's single project. Provenance (D) is kept as a fact, not as ownership.
-4. **Reading long files in pieces:** not answered. **Open.**
+   - **Start with documents (xian, `09:48`, Gall's law):** get associations right for one object type before generalizing. So this is associations, not ownership: Arch's 3.2 B (many to many) or a general association model, not A's single project. Provenance (D) is kept as a fact, not as ownership.
+4. **Reading long files in pieces: yes, and it's a Production need** (xian, `09:48`, "yes and yes"). https://github.com/mediajunkie/piper-morgan-product/issues/2534.
 5. **`.docx`:** done (2443).
 6. **"Search documents" must not mean Notion.** That anchors on the first integration, at the wrong layer of the domain and object model. Search covers the documents Piper holds, whatever their source (uploaded, synthetic, federated). Notion is one source among them, when it's ready.
 
