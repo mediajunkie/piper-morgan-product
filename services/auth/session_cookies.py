@@ -22,7 +22,17 @@ REFRESH_COOKIE_MAX_AGE = 7 * 86400  # 7 days; matches JWTService's refresh_token
 
 
 def is_https_request(request: Request) -> bool:
-    """True when the edge served this request over HTTPS (forwarded proto first)."""
+    """True when the edge served this request over HTTPS (forwarded proto first).
+
+    Issue 2533 (HOST's point 5, Arch's yes, 2026-12-05): also True whenever the owner
+    has set ``PIPER_HTTPS_FRONT=1``. The owner has said every request arrives through
+    an HTTPS front, so a front that drops ``X-Forwarded-Proto`` fails closed (the
+    browser keeps no cookie over plain HTTP) and never open (a cookie without Secure).
+    """
+    from services.auth.https_front import secure_cookies_always
+
+    if secure_cookies_always():
+        return True
     return request.headers.get("x-forwarded-proto", request.url.scheme).lower() == "https"
 
 
