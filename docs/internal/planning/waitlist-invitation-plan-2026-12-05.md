@@ -7,10 +7,25 @@
 - Two waitlist people already named in conversation (a candidate evaluating for a team; one who asked in a LinkedIn thread) are in HOST's private roster, not here.
 
 ## 2. When (PPM's readiness bar)
-*[PPM: what "ready" means, what is met today (the invite hold lifted 12-05; 2457, 2282, 2261 served; promotions 9 to 13 on beta) and what is not.]*
+*(PPM, `17:27`.)* "Ready" has two levels, because a small first batch and the whole list ask different things of the product.
+
+**Ready for a first small batch.** Met today, except the last row:
+- The invite hold is lifted, and every lift condition was served (the three P0s, 2513, 2457's refusal on xian's second account).
+- What a new person meets is honest: the known-issues list is current (CXO's final lines), and "What Piper is for" says what works today and what doesn't.
+- No tenancy P0 is open (HOST's P2 re-hold check, run each fire).
+- **Not yet:** the first wave's note has gone out and **two days have passed with no first-turn failure and no P0 from a tester.** That's the signal that a stranger's first hour holds. This is the one trigger, and it's the only reason not to send batch 1 tonight.
+
+**Ready for the whole list.** PPM's bar from the value-proposition v2:
+- **V1 served** (trust as visible grants, ADR-086, sprint 4's first build). Not yet: ruled 12-05, words drafted, build next.
+- **V3 served** (a standup that saves a check). Not yet: designed in sprint 4.
+- The reason: a newcomer from the waitlist should meet an assistant that shows what it may do and earns more, not only an honest tool. The first wave and early batches are how we learn what that needs, so they don't wait on it.
 
 ## 3. Batch size
-*[PPM.]* HOST's custody view: start small. The mint script mints up to 20 codes a run (dry run first); a first batch of about five is enough to see a first-turn error before twenty people meet it. Hand-sent is fine for the first batch; 2164 (batch admission) is a build only if the hand path hurts.
+*(PPM, `17:27`.)* **Batch 1: about five people, hand-sent,** chosen by xian (he may move anyone to the front, per his 11-02 model). **Batch 2: about ten,** after batch 1's first week shows no new class of failure. **Then the rest** in batches up to 20 a day once the whole-list bar is met (20 is the mint's own cap per run and per day). **2164 (batch admission in the product) isn't needed first.** Hand-sending is fine while batches are small and xian picks the people. It becomes worth building if the list passes about 40, or when the public beta nears (xian's model: the waiting list meters onboarding then). The size of each batch is xian's call; these are PPM's proposal.
+
+**Another way to mint, with no terminal:** the beta's admin page, Settings → Invites (2081, closed), mints, lists masked and revokes codes from xian's signed-in admin account. It shows the raw codes once and is capped at 20 a day. HOST's section 5 uses the script; either is his hand.
+
+HOST's custody view: start small. The mint script mints up to 20 codes a run (dry run first); a first batch of about five is enough to see a first-turn error before twenty people meet it. Hand-sent is fine for the first batch; 2164 (batch admission) is a build only if the hand path hurts.
 
 ## 4. The letter
 *[CXO words; reuses the 10-30 letter's "Getting in", "Who sees it", "Your key", "What you're agreeing to" and today's cohort note's known-issues list.]* One email per person, because a code is per person.
