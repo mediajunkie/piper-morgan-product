@@ -133,3 +133,5 @@ Verified how: Arch's epics file read (sections D1 to P3 and the order); CXO's an
   - https://github.com/mediajunkie/piper-morgan-product/issues/2547 (a per-account spend cap that tells the person when it's reached);
   - https://github.com/mediajunkie/piper-morgan-product/issues/2548 (Piper steers model choice per task, including subagents under BYOC).
 - **A research question for CIO, with Pard:** how close local models, or a much cheaper hosted service, are to reading and indexing documents well. It feeds D3 and 2548.
+
+**Created on GitHub by PPM `16:51`:** V1 https://github.com/mediajunkie/piper-morgan-product/issues/2549, V2 2550, V3 2551, V4 2552, D1 2553, D2 2554, D3 2555, D4 2556, D5 2557, D6 2558, D7 2559, D8 2560, S1 2561. Label `epic`, Production milestone, board Todo, plan rows in T, Doc and Dist. P1 to P3 wait on the sketch.
