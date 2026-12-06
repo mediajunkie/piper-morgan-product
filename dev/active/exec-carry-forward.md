@@ -51,3 +51,4 @@
 - Self-host: two candidates in role words (A tester reluctant on hosted data; B waitlist, evaluating for a team). NO hosted-for-teams goal; self-hosted multi-login (2533 guard on main).
 - `ops/restarter` branch kept by repo rule GH013 (CIO: intended); 19 branches remain.
 - DONE 12-05: 2457 passed and test account erased; invites lifted; 2526 link/unlink live; OAuth vars and ANTHROPIC_API_KEY unset; keys clean-run-2026-12-04 and piper-alpha-hosted deleted; pre-push hook installed; letters rebuilt.
+- 2547 cap card: when Lead's census commit on 2547 lands, card xian's default cap and period (day or month) with a suggested figure (PPM 01M95W9T0W).
