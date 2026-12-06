@@ -230,8 +230,8 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #2335 | RedisFactory logs the full REDIS_URL at startup; an Upstash URL carries the password (11-09, Lead while building #2334; a credential in server logs, not in git; built, in the push gating now; placed by PPM 11:21) | — |
 | #2528 | Developer docs still list model keys as server environment variables (CONTRIBUTING, TECHNICAL-DEVELOPERS) (Arch, from 2519's diff; placed by PPM 08:08; owner:docs, with CXO's words; trigger: 2519 landing) | — |
 | #2529 | Delete KeychainService.check_migration_status (dead after 2519; reads env model keys) (Arch, from 2519; placed by PPM 08:08; owner:lead; trigger: 2519 landing) | — |
-| #2547 | Per-account spend cap on the person's own key: count from provider usage, tell the person when reached, configurable over time (xian 12-05; placed by PPM 16:48; owner:arch) | — |
-| #2548 | Piper steers model choice per task deliberately, including sub-steps and subagents on a person's key (BYOC) (xian 12-05; placed by PPM 16:48; owner:arch) | — |
+| #2547 | Per-account spend cap on the person's own key: count from provider usage, tell the person when reached, configurable over time (xian 12-05; placed by PPM 16:48; Arch ruled the mechanism 12-06, 01M95W583A; owner:lead) | — |
+| #2548 | Piper steers model choice per task deliberately, including sub-steps and subagents on a person's key (BYOC) (xian 12-05; placed by PPM 16:48; Arch ruled the mechanism 12-06, 01M95W583A; owner:lead) | — |
 
 ### C: Connectors complete (45)
 
