@@ -74,3 +74,4 @@
 - Approval relays for over-$10 Anthropic runs: name the run and cap in the mail subject (convention; the binder checks only that the id is a mail from exec).
 - Owed from xian: delete the beta ANTHROPIC_API_KEY's key in the Anthropic console and name it; then a fly secrets list re-read; then llms.txt 'holds no model key' (Docs, Janus).
 - Letters must lose the 'can't unlink from chat' line (2526 served, CXO 01M94MPJCQ). HOST strikes (01M94MR40E); I rebuild the letter merge page (docs/internal/planning/comms/beta-letter-merge-2026-12-05.html) from the files before xian sends.
+- V1 migration y2135grants (Lead 01M94N0V7R, built ae8df01cba, Arch and HOST reading): xian's one-sentence yes 'yes, the user_grants table may go to beta' needed before landing (a migration on main blocks promotions). Asked 12-05 evening.
