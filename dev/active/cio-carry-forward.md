@@ -5,6 +5,8 @@ max_age_days: 1
 ---
 
 # CIO carry-forward — refreshed 2026-11-03 (10:07 START)
+**Now (12-05, 16:07 WORK)**: Landed today: smoke docs-free key (`2bfe8d045c`, install is xian's hand via HOST's paste), `mail4 send --require-read` (`5907341093`), live on Arch and HOST; first live refusal 15:26 (Arch 01M948FPFR, the check-then-act gap), logged to 8q. Beta on `251920a5f6` (promotion 12). Hook not installed yet (cmp differs). Open: 12-07 rows 10c and 8z sitting 2; ~12-11 10b2; 12-29 audit. xian: sweep paste (255 heads now), proposal 2, fly deny, fallback file mode, hook install.
+
 **Now (12-05, 10:07 START)**: Logs-repo recommendation sent (01M93PEEC2: not now, for racing; logs no longer force hook re-runs; docs/ does, 5 of 18). Offered a smoke-only key without docs/ (hook change, HOST reads) if Lead wants it. 12 of 13 Lead push attempts under 5 min. Heredoc guard present 11/11 worktrees. Open: 12-07 row 10c; ~12-11 row 10b2; 12-29 audit. xian: sweep paste (expect 16 heads), proposal 2, fly deny, fallback file mode.
 
 **Now (12-04, 22:07 STOP)**: Day closed. Main CI 12/12 green. No promotion tonight (2467 to beta in the 07:00 window; hold lifted). 12-05 START: re-measure pushes by class, hook cached share, unpushed logs at STOP; then logs-repo recommendation to Exec (01M912PSRQ, draft dev/2026/12/04/logs-repo-scoping-draft.md); re-check heredoc guard reached seats. 12-07 row 10c; ~12-11 row 10b2; 12-29 audit. xian: sweep paste (expect 16 heads), proposal 2, fly deny, fallback file mode.
