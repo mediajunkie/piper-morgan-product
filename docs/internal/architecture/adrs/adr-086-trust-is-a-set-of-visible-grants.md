@@ -30,7 +30,7 @@
    - suggestions;
    - push insights (1032, the V4 cadence);
    - premonitions;
-   - acting without asking (today's conversational "execute" working mode, `users.preferences.working_mode`, folds in here, so it becomes visible and revocable).
+   - acting without asking (today's conversational "execute" working mode, `users.preferences.working_mode`, folds in here, so it becomes visible and revocable; see condition 8: nothing is converted by migration).
 
    A new capability is added only by an Arch ruling.
 3. **Every gate reads one service:** `has_grant(user, capability)`. Each reader of `get_trust_stage` moves to the capability it actually gates. That's the home page, the radar feed, push mode, the floor's soft offers through `ProactivityGate`, the insight rows' minimum, and navigation.
@@ -50,6 +50,12 @@
    - Revoking takes effect on the next turn.
    - Connected apps (1918) is linked from it or shown in it (CXO's call). It's a different kind of grant (an outside app's token), so it isn't folded into `user_grants`.
 7. **Explainability of the record (PZ's correction log) is not part of V1.** It's a later epic, built on the same recorded outcomes.
+8. **Custody conditions (HOST, 12-05, mail 01M94DWYA9), part of this decision:**
+   - **No grant is made by migration.** Folding `working_mode` in doesn't convert anyone's existing value into a grant: that would be consent by migration. Where a person's current working mode is more permissive than "no grants", the page says so the first time they see it and asks them. Until they answer, the existing behaviour holds.
+   - **Only the signed-in person writes their own grants:** through their own page, or by their own "yes" to an armed offer they were shown. Never chat text alone, an MCP or connector call, an agent, or another account. These are pinned as tests: another account, an MCP caller, and a model output all fail to write.
+   - **Every surface reads `has_grant`,** MCP and the plugin's tools included. A revoke is then true everywhere from the next call, not only the next chat turn.
+   - **Person data:** the grant record and the evidence behind a proposal join the erase plan, and the export path where one exists, in the change that creates them. The evidence holds counts and references, never content.
+   - **The migration** adds one table, changes no existing row, and rolls back by dropping it. xian's word is needed for the promotion that carries it.
 
 ## Consequences
 
