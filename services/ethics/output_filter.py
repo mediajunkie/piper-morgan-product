@@ -134,7 +134,23 @@ class Profile:
 #     is the row's, never the arg's.
 #   - ``rationale`` -> logged only (shadow / preclaim telemetry).
 # todo_selection and milestone_resolution return ids or names chosen from a list
-# code supplied. A NEW task type joins STRUCTURED only by editing this list, the
+# code supplied.
+#
+# Issue 2541 (Arch 2026-12-05, mail 01M94DMRNE, as the profile's author; HOST's read,
+# mail 01M94DWYA9): two more names, each with its own reason.
+#   - ``document_mode`` fits the promise as written: a validated one-key JSON object
+#     ("fact" or "whole") that code binds to a decision; never shown. Tier 2 could only
+#     turn it into a parse failure, which cost a fact question its answer.
+#   - ``document_map`` is NOT JSON that code parses into a decision, and is here on a
+#     different argument: its output is a short prose digest of one piece of the
+#     person's document, never shown; it is the INPUT of the ``document_reduce`` call.
+#     Tier 1 (PII and secrets) stays on every digest. The reduce call's output is what
+#     the person reads, and it passes the USER_VISIBLE filter in full, so the semantic
+#     check runs once on the shown text and not once per piece on intermediates. A
+#     digest quoted inside the reduce output is checked there.
+#   - ``document_reduce`` is deliberately NOT in this set and must not be added to make
+#     it faster: its output is shown, so it is USER_VISIBLE (unknown names fail closed).
+# A NEW task type joins STRUCTURED only by editing this list, the
 # registry and its pin (tests/ethics/test_output_filter.py, the STRUCTURED set).
 
 _PROFILE_REGISTRY: Dict[str, str] = {
@@ -155,6 +171,8 @@ _PROFILE_REGISTRY: Dict[str, str] = {
     "inversion_routing": Profile.STRUCTURED,
     "todo_selection": Profile.STRUCTURED,
     "milestone_resolution": Profile.STRUCTURED,
+    "document_mode": Profile.STRUCTURED,  # issue 2541: one-key JSON, code-bound
+    "document_map": Profile.STRUCTURED,  # issue 2541: prose digests, never shown (see above)
     # Mixed: depends on caller; default to user_visible (fail-closed).
     "general": Profile.MIXED,
 }
