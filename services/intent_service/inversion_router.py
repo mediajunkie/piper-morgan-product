@@ -37,9 +37,10 @@ parse is never turned into a guessed route; an LLM transport failure is
 recorded as ``error``, never faked (the Phase-0 scorer discipline).
 
 Model selection rides the app's standard config path: task type
-``inversion_routing`` (services/llm/config.py) resolves to the "light" tier —
-``claude-haiku-4-5`` on Anthropic, the cheapest current model. Changing the
-router's model is a config.py change, not a code change.
+``inversion_routing`` (services/llm/config.py) resolves to the "routing" tier,
+``claude-haiku-4-5`` on Anthropic and ``gpt-4o-mini`` on OpenAI. The router has its
+own tier (issue 2548) so a change to the light tier never moves it. Changing the
+router's model is a config.py change to that tier, under rule 7.
 
 EffectClass: n/a — nothing here dispatches; the router performs no reads or
 writes on behalf of the user (grammar derivation reads process-local
