@@ -984,6 +984,26 @@ async def read_op_claims_turn(
     return op
 
 
+def _routing_decision_from_release(release: Any) -> Any:
+    """Issue 2543: a carrier's RELEASE verdict (``ArmedReplyDecision``: operation,
+    confidence, rationale, args) as the routing decision the router returned for that
+    message. Built here because this module is the one sanctioned holder of the router's
+    decision type. A decision already in that type is passed through."""
+    from services.intent_service.inversion_router import RoutingDecision
+
+    if isinstance(release, RoutingDecision):
+        return release
+    operation = getattr(release, "operation", None)
+    confidence = getattr(release, "confidence", None)
+    return RoutingDecision(
+        outcome="operation" if operation else "none",
+        operation=operation,
+        confidence=confidence if isinstance(confidence, (int, float)) else None,
+        rationale=str(getattr(release, "rationale", None) or ""),
+        args=dict(getattr(release, "args", None) or {}),
+    )
+
+
 async def consult_inversion_live(
     message: str,
     *,
@@ -993,9 +1013,23 @@ async def consult_inversion_live(
     turn_had_pending_offer: bool = False,
     turn_bound_contextual_offer: bool = False,
     multi_intent_sibling: Optional[Tuple[int, int]] = None,
+    forwarded_decision: Any = None,
 ) -> Optional[Intent]:
     """One live routing consult. Returns a dispatch-ready ``Intent`` when the
     flip applies, else ``None`` (⇒ the legacy chain runs UNCHANGED).
+
+    ``forwarded_decision`` (issue 2543, Arch's ruling 2026-12-05): the verdict an armed
+    carrier's own router consult already produced for THIS message (its
+    ``ArmedReplyDecision``, or a ``RoutingDecision``), when that consult RELEASED the turn (``armed_turn_consult``'s header: a
+    caller may pass the decision forward as data). The turn's armed question was popped,
+    so without this the popped-offer guard below sends the turn to the legacy chain,
+    where the same sentence was measured taking three different routes and, on OpenAI,
+    being answered by the floor with a false line. With it, the router is not called a
+    second time and the popped-offer guard is not applied; EVERY other guard and every
+    dispatch condition below runs exactly as for a fresh decision (the split guard, the
+    snapshot guard, the live set, the threshold, the rail and effect checks, and the
+    consent and confirm gates downstream). It saves one classification and grants no
+    permission.
 
     ``turn_had_pending_offer`` — the #846 pop seam found (and popped) an
     offer this turn; even when the kind-specific handlers fell through
@@ -1038,7 +1072,7 @@ async def consult_inversion_live(
         }
 
     # ── Armed guard, part 1: what the seams already told us (no LLM spent).
-    if turn_had_pending_offer or turn_bound_contextual_offer:
+    if (turn_had_pending_offer and forwarded_decision is None) or turn_bound_contextual_offer:
         _log_decision(
             message,
             session_id=session_id,
@@ -1139,42 +1173,34 @@ async def consult_inversion_live(
 
     grammar = derive_routing_grammar()
     _llm = getattr(getattr(intent_service, "intent_classifier", None), "_llm", None)
-    _first_started = time.monotonic()
-    decision = await route(
-        message,
-        RouterSnapshot(state_block=block) if block else None,
-        llm_service=_llm,
-        grammar=grammar,
-        user_id=user_id,
-    )
-    first_call_elapsed_ms = int((time.monotonic() - _first_started) * 1000)
-    first_call_llm_ms = getattr(decision, "llm_latency_ms", None)
-    # ADR-083 D5: one more call only on CLARIFY with a list in scope; accepted only as
-    # the list family's op with positions, otherwise the CLARIFY stands.
-    decision = await consult_on_clarify(
-        message,
-        decision,
-        snapshot,
-        route=route,
-        router_snapshot=RouterSnapshot,
-        llm_service=_llm,
-        grammar=grammar,
-        user_id=user_id,
-        session_id=session_id,
-    )
-    # Issue 2425 (built on a branch, NOT landed: waits on xian's word): only when D5 is
-    # NOT in scope (Arch, 2425 part 2: one consult per turn), a CLARIFY gets one more
-    # call whose block is main's plus the person's stored project names; accepted only
-    # as create_todo into one of them, otherwise the CLARIFY stands.
-    from services.intent_service.list_consult import in_scope as d5_in_scope
-
-    if not d5_in_scope(snapshot):
-        from services.intent_service.project_consult import consult_projects_on_clarify
-
-        decision = await consult_projects_on_clarify(
+    if forwarded_decision is not None:
+        # Issue 2543: the carrier's consult already asked the router about this message.
+        decision = _routing_decision_from_release(forwarded_decision)
+        first_call_elapsed_ms = 0
+        first_call_llm_ms = None
+        logger.info(
+            "inversion_live_forwarded_release",
+            session_id=session_id,
+            operation=getattr(decision, "operation", None),
+            confidence=getattr(decision, "confidence", None),
+        )
+    else:
+        _first_started = time.monotonic()
+        decision = await route(
+            message,
+            RouterSnapshot(state_block=block) if block else None,
+            llm_service=_llm,
+            grammar=grammar,
+            user_id=user_id,
+        )
+        first_call_elapsed_ms = int((time.monotonic() - _first_started) * 1000)
+        first_call_llm_ms = getattr(decision, "llm_latency_ms", None)
+        # ADR-083 D5: one more call only on CLARIFY with a list in scope; accepted only as
+        # the list family's op with positions, otherwise the CLARIFY stands.
+        decision = await consult_on_clarify(
             message,
             decision,
-            block,
+            snapshot,
             route=route,
             router_snapshot=RouterSnapshot,
             llm_service=_llm,
@@ -1182,6 +1208,26 @@ async def consult_inversion_live(
             user_id=user_id,
             session_id=session_id,
         )
+        # Issue 2425 (built on a branch, NOT landed: waits on xian's word): only when D5 is
+        # NOT in scope (Arch, 2425 part 2: one consult per turn), a CLARIFY gets one more
+        # call whose block is main's plus the person's stored project names; accepted only
+        # as create_todo into one of them, otherwise the CLARIFY stands.
+        from services.intent_service.list_consult import in_scope as d5_in_scope
+
+        if not d5_in_scope(snapshot):
+            from services.intent_service.project_consult import consult_projects_on_clarify
+
+            decision = await consult_projects_on_clarify(
+                message,
+                decision,
+                block,
+                route=route,
+                router_snapshot=RouterSnapshot,
+                llm_service=_llm,
+                grammar=grammar,
+                user_id=user_id,
+                session_id=session_id,
+            )
 
     legacy_label, divergence = _legacy_preclassifier_comparison(message, decision, grammar)
 
