@@ -122,3 +122,14 @@ PPM rewrites the roadmap page to this spine once xian ratifies. No date is propo
 **Conflict to note:** CXO's table recommends D3 start on "ask me" once per account. xian's 12-05 ruling is that **1.0 indexes by default and says so**, with asking as a possible Dot Release feature (2535). PPM has told CXO that his ruling governs.
 
 Verified how: Arch's epics file read (sections D1 to P3 and the order); CXO's and PZ's mails read whole; issue numbers from those sources and today's filings. The size classes are Arch's. The sequence and the capacity rule are PPM's judgment.
+
+
+## xian's ruling, 12-05 `16:48`
+
+- **The epic set looks good.** P1 to P3 stay provisional until his sketch.
+- **Sprint 4: (b), V1 first.** The documents pass (D1, D2 schema, D3a) moves to sprint 5. D2's erase fix can go in sprint 4 if there's room. D4 goes to a coding agent alongside.
+- **Associations confer no permission** "at least for now". A future enterprise or teams feature might add richer permissions, not today. (HOST's custody line, now xian's.)
+- **New, placed in D:**
+  - https://github.com/mediajunkie/piper-morgan-product/issues/2547 (a per-account spend cap that tells the person when it's reached);
+  - https://github.com/mediajunkie/piper-morgan-product/issues/2548 (Piper steers model choice per task, including subagents under BYOC).
+- **A research question for CIO, with Pard:** how close local models, or a much cheaper hosted service, are to reading and indexing documents well. It feeds D3 and 2548.
