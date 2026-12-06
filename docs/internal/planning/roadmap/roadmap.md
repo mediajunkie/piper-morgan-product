@@ -120,7 +120,7 @@ Layer: the decision record, the tracker and served health. Not re-audited: any s
 - **The hosted connector** (Claude, through MCP) runs for an allowlist of xian's account only (2242; opening it is xian's call, via Exec).
 - Its completion is PDR-009's G6: increments 2 to 7, each served and judged against CXO's rubric (2168). With the plugin and listings (R7), it gates the **public** beta.
 - It isn't one of the 1.0 epics. That was PPM's omission in the proposal, not xian's choice.
-- The 11-12 gate map estimated G6 increments in sprints 3 to 6 for the same builder as V1. That isn't reconciled with the V1-first sequence yet: it's an open question in the sprint 4 draft.
+- The 11-12 gate map estimated G6 increments in sprints 3 to 6 for the same builder as V1. PZ's 12-06 readiness read (`../g6-mcp-increments-readiness-2026-12-06.md`) found none of the increments ready to build. They follow V1, V3 and the D epics as thin reads, and the writes wait on Arch's ruling. The remaining order question is in the sprint 4 draft.
 
 **What this section no longer claims** (true on 11-26, superseded since):
 - "No one new is invited yet" (lifted 12-05).

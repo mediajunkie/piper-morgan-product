@@ -24,3 +24,20 @@ def own_spend_ledger(tmp_path_factory, monkeypatch):
     ledger.touch(mode=0o600)
     monkeypatch.setattr(binder, "SPEND_LEDGER_PATH", ledger)
     return ledger
+
+
+@pytest.fixture(autouse=True)
+def approvals_are_looked_up_in_no_real_mail_repo(monkeypatch):
+    """The binder checks that an approval id is a mail Exec sent, by reading the mail
+    repo's clone. No test here may read that clone. By default an id of the right shape
+    counts as Exec's; a test that is about the lookup replaces this or calls the real
+    function against a repository of its own."""
+    import dev_key_binding as binder
+
+    real = binder.approval_is_exec_mail
+    monkeypatch.setattr(
+        binder,
+        "approval_is_exec_mail",
+        lambda mail_id: bool(mail_id and binder._MAIL_ID.match(mail_id)),
+    )
+    return real
