@@ -1,0 +1,16 @@
+diff --git a/services/intent_service/prompts.py b/services/intent_service/prompts.py
+index 457f48d0a9..b4eb261476 100644
+--- a/services/intent_service/prompts.py
++++ b/services/intent_service/prompts.py
+@@ -250,6 +250,7 @@ names are allowlisted there. Don't add examples with invented action names.)
+ - "create a ticket for the login bug" → {{"category": "execution", "action": "create_ticket", "confidence": 0.9}}
+ - "analyze the file I uploaded" → {{"category": "analysis", "action": "analyze_document", "confidence": 0.8}}
+ - "what does this document say?" → {{"category": "analysis", "action": "analyze_document", "confidence": 0.8}}
++- "how many items are listed in packing-notes.txt?" → {{"category": "analysis", "action": "analyze_document", "confidence": 0.85}}
+ - "compare these two documents" → {{"category": "analysis", "action": "compare_documents", "confidence": 0.85}}
+ - "summarize the document" → {{"category": "synthesis", "verb": "summarize", "source_type": "document", "action": "summarize_document", "confidence": 0.85}}
+ - "summarize github issue #123" → {{"category": "synthesis", "verb": "summarize", "source_type": "github_issue", "action": "generate_summary", "confidence": 0.85}}
+diff --git a/tests/fixtures/sample_document.pdf b/tests/fixtures/sample_document.pdf
+deleted file mode 100644
+index b85672efd1..0000000000
+Binary files a/tests/fixtures/sample_document.pdf and /dev/null differ

@@ -1,0 +1,7 @@
+what does this document say?
+analyze the file I uploaded
+summarize the document
+how many bags did section 2 collect in harbor-report.txt?
+how many bags did section 2 collect in harbor-report.md?
+how many bags did section 2 collect in harbor-report.csv?
+how many bags did section 2 collect in harbor-report.pdf?
