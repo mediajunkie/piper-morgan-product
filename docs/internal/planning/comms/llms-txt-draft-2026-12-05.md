@@ -2,6 +2,7 @@
 
 **Status:** FINAL for xian's yes or no (Exec, 12-05, after Janus's approved plan: one `/llms.txt`, no readable copy, names allowed). It keeps role names, which the plan allows. It says nothing about licenses (xian left that open). The key line now says "Piper holds no model key of its own": xian unset the server key and deleted it on 12-05, his secret-names re-read shows none, and Web served two turns on the accounts' own keys (HOST's three conditions, all met). Read by Docs, CXO, HOST and PZ. Nothing ships before xian's yes on this page.
 **Where it goes:** `public/llms.txt` in the website repo (piper-morgan-website). Vercel deploys it on push to main, and Web places it (Web 01M91DS5A9). `https://pipermorgan.ai/llms.txt` returned 404 at 10:05 PT on 12-05.
+**12-06 10:02 change:** line on writes replaced with CXO's words (01M9689FJN), after Comms' claims check failed the old line (01M96701R5) and HOST passed custody (01M96835Z0). No delete promise until V1 is public.
 **Reviews:** Docs (accuracy and links), CXO (words a reader takes as promises), HOST (anything private). Janus checks it against the other projects for consistency.
 **Kept out on purpose:** people's names other than xian's, account addresses, machine names, seat and credential details, internal mail IDs, and anything about the invite roster.
 
@@ -24,7 +25,7 @@ Everything between the two rules below is the file as it would ship.
 ## How it's built
 
 - Python, with FastAPI for the web app and API. PostgreSQL for data, Redis for short-lived coordination, ChromaDB for document search.
-- Requests are classified into intents and routed to handlers. Every write asks first or follows an explicit request, and the code decides what is allowed, not the model. Piper is built to say what it didn't read.
+- Requests are classified into intents and routed to handlers. Piper asks before it makes a change you didn't ask for outright. You can tell it to go ahead without asking, and tell it to ask again. The code, not the model, decides what's allowed. Piper is built to say what it didn't read.
 - Connections to GitHub use a GitHub App with per-account grants; Google Calendar is read-only.
 - The hosted beta runs on Fly.io, and this website is a Next.js site on Vercel.
 
