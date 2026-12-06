@@ -39,6 +39,12 @@ same figure here. A cap above $10.00 is refused unless the run passes
 ``PLANNED:`` line prints. A run in which any call was refused at the cap exits
 non-zero when the block ends.
 
+A known limit of "one approval pays for one run" (HOST, mail 01M95YZKW3; Arch,
+01M95Z1GEH; 2026-12-06): the used-id check reads the ledger when a run starts, and
+the run's own row is written when it ends. Two approved runs started together with
+the same id therefore both pass. Each is still capped at $25.00, and the day line is
+read the same way. Writing a zero row at the start would close it; not built.
+
 Usage::
 
     from dev_key_binding import developer_keys_bound
