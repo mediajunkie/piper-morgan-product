@@ -2341,3 +2341,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2560	OPEN	Production		EPIC D8: Document viewer and lifecycle	epic,owner:ppm		
 2561	OPEN	Production		EPIC S1: Self-hosted beta for a small group: owner setup, the key step, HTTPS group access on the owner's private network, releases	epic,owner:host		
 2562	OPEN	Production		On OpenAI a fact question about a person's file goes to the floor, which falsely says it can't read the file (2541 split; Anthropic answers)	owner:lead		
+2563	OPEN	Production		Chat answers 'what can you do without asking?' from the person's grants and points to the page (brings chat_invisible back to 32)	owner:lead		
