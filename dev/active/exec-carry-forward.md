@@ -52,3 +52,4 @@
 - `ops/restarter` branch kept by repo rule GH013 (CIO: intended); 19 branches remain.
 - DONE 12-05: 2457 passed and test account erased; invites lifted; 2526 link/unlink live; OAuth vars and ANTHROPIC_API_KEY unset; keys clean-run-2026-12-04 and piper-alpha-hosted deleted; pre-push hook installed; letters rebuilt.
 - 2547 cap: carded v1336 ($10 a day, CIO 01M95YHVCP + PPM). On xian's word: decisions.log, relay to Lead cc Arch HOST PPM.
+- Weekly meter pace word sent 12-06 (01M969C0WG). CIO re-reads 16:07 and 22:07; lift if rate drops, tighten if not. 95% = stop non-essential and tell xian.

@@ -36,7 +36,7 @@ log, never here. Bump `last_updated` to the newest line's date, or CI fails. Ski
 
 - **PM's open asks** *(Exec, 2026-11-30 10:18 PST, link re-read)*: on Exec's attention rollup at
   `claude.ai/artifact/719UZ4h1NELjEwWZbDCceT`; its header carries the live version. Don't copy the list here: it goes stale within hours.
-- **Usage** *(CIO, 2026-12-05 10:07 PST, `dev/heartbeats/usage-per-account.tsv` 09:23 row)*: the pipermorgan.ai weekly meter is at **30%**, resetting **12-10 21:00 PST** (12-11 05:00Z). The stop line is **95%** of the weekly meter (PM, 10-06).
+- **Usage** *(CIO, 2026-12-06 10:07 PST, `dev/heartbeats/usage-per-account.tsv` 09:23 row)*: the pipermorgan.ai weekly meter is at **53%** with the week 36% elapsed, resetting **12-10 21:00 PST** (12-11 05:00Z). At the 24-hour rate (30% to 53%, 12-05 to 12-06) it reaches the **95%** stop line (PM, 10-06) around Mon 12-08 05:00; told Exec 01M968P09G.
 - **Mail** *(CIO, 2026-11-30, from `dev/2026/11/23/mail-v4-review-2026-11-23.md` and CLAUDE.md's Mail section)*: **mail v4** (`scripts/mail4.py`, private `piper-morgan-mail` repo) is the cohort's mail. The v3 fallback ended for in-repo seat mail at the 11-23 review; v3 (`scripts/mail-send.sh`) stays only for a party not on v4 (Spec), a v4 failure, and mailbox-file changes such as `mailboxes/DIRECTORY.md`. Details: `docs/internal/operations/mail-v4-pilot.md`. No mail to PM: anything for PM goes to Exec (10-03).
 - **Ruleset refactor (R6)** *(CIO, 2026-10-20, from git log and CIO logs)*: steps 1 to 5 done. The slim CLAUDE.md landed 10-12
   (c3a7345cd3), after xian's D-D, D-E and D-F (e96a8b281b). Step 6: D-G (fleet CLI upgrade) was overtaken. The `piper-guards` plugin
