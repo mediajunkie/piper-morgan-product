@@ -1,0 +1,39 @@
+2026-12-06 08:27:18 [debug    ] Using default configuration (no user config found) path=config/PIPER.md
+2026-12-06 08:27:18 [info     ] PiperConfigLoader initialized  config_path=config/PIPER.md
+2026-12-06 08:27:19 [debug    ] Selection config loaded: env=development, excluded=[], default=anthropic
+HARNESS: anthropic light tier -> claude-haiku-5-5; arm off; shape row {'omit_temperature': True, 'thinking': {'type': 'disabled'}}
+PLANNED: 9 model calls on anthropic. Cap $0.15. Nothing has been sent yet.
+anthropic before this run: $3.70 of $10.00 today, $9.70 this month (no month line), all seats.
+2026-12-06 08:27:19 [debug    ] Selection config loaded: env=development, excluded=[], default=anthropic
+2026-12-06 08:27:20 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=116 model=claude-haiku-5-5 prompt_tokens=2381 provider=anthropic
+2026-12-06 08:27:20 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=95 model=claude-haiku-5-5 prompt_tokens=4788 provider=anthropic
+2026-12-06 08:27:25 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=271 model=claude-sonnet-4-6 prompt_tokens=644 provider=anthropic
+REDUCE REPLY 1005 characters; starts '```json\n{\n  '; ends 'mbering itself."\n      ]\n    }\n  ]\n}\n```'; usage {'input_tokens': 644, 'output_tokens': 271}
+FILE large_text.txt; text characters 17893; wall 6.1 s
+CALLS document_map on claude-haiku-5-5 x2; document_reduce on claude-sonnet-4-6 x1
+READING NOTE None
+SUMMARY BEGINS
+# Placeholder Line Sequence (Lines 1-1000)
+
+**Document Type:** Placeholder/Test Document
+
+## Key Findings
+
+- The document consists entirely of sequentially numbered placeholder lines following the pattern 'This is line N.'
+- The content spans lines 1 through 1000 with no gaps in the sequence.
+- No substantive information, names, dates, or meaningful data are present beyond the line numbers themselves.
+
+### Lines 1-672
+
+- This segment contains 672 sequential placeholder lines, each reading 'This is line N.'
+- No substantive content, names, dates, or decisions are present in this portion.
+
+### Lines 673-1000
+
+- This segment continues the placeholder sequence from line 673 through line 1000.
+- Like the first segment, it contains no meaningful information beyond the line numbering itself.
+
+
+SUMMARY ENDS
+COST: $0.0068 from the provider's token counts (3 calls, 7813 input and 482 output tokens), against the $0.15 cap.
+HARNESS: claude-haiku-5-5 arm off: 2 calls; 18389 prompt+system characters over 2381 input tokens (fresh 2381, cache write 0, cache read 0) = 7.72 characters per input token; 116 output tokens.
