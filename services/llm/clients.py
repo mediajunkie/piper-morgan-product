@@ -29,6 +29,7 @@ from services.llm.spend_cap import (
 
 from .config import (
     MODEL_CONFIGS,
+    MODEL_REQUEST_SHAPES,
     MODELS_WITHOUT_TEMPERATURE,
     PROVIDER_MODELS,
     LLMModel,
@@ -52,6 +53,27 @@ def _build_temperature_kwarg(model_value: str, configured_temperature: float) ->
     if model_value in MODELS_WITHOUT_TEMPERATURE:
         return {}
     return {"temperature": configured_temperature}
+
+
+def _apply_request_shape(request_params: Dict[str, Any]) -> Dict[str, Any]:
+    """Issue 2548: shape ``request_params`` by the model's row in MODEL_REQUEST_SHAPES.
+
+    Data decides, not a model-id test here. A model with no row is returned unchanged,
+    so every model the app calls today sends exactly what it sent before.
+    """
+    shape = MODEL_REQUEST_SHAPES.get(request_params.get("model", ""))
+    if not shape:
+        return request_params
+    if shape.get("omit_temperature"):
+        request_params.pop("temperature", None)
+    if "thinking" in shape:
+        request_params["thinking"] = dict(shape["thinking"])
+    if shape.get("extra_body"):
+        request_params["extra_body"] = dict(shape["extra_body"])
+    floor = shape.get("min_max_tokens")
+    if floor and request_params.get("max_tokens", 0) < floor:
+        request_params["max_tokens"] = floor
+    return request_params
 
 
 logger = structlog.get_logger()
@@ -683,6 +705,8 @@ class LLMClient:
         if system:
             # #2354: a CacheablePrompt system gets its own breakpoint after its prefix.
             request_params["system"] = anthropic_system_content(system)
+        # Issue 2548: a model with a request-shape row gets it (no row: unchanged).
+        request_params = _apply_request_shape(request_params)
 
         # Note: Anthropic doesn't support response_format like OpenAI
         # JSON mode must be handled via prompt engineering

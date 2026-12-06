@@ -65,12 +65,18 @@ PROVIDER_MODELS: Dict[str, Dict[str, LLMModel]] = {
 
 MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
     "intent_classification":      {"model_tier": "default", ...},
-    "reasoning":                  {"model_tier": "heavy",   ...},
     "code_generation":            {"model_tier": "default", ...},
-    "github_content_generation":  {"model_tier": "heavy",   ...},
     "conversation":               {"model_tier": "default", ...},
+    "document_map":               {"model_tier": "light",   ...},
 }
 ```
+
+**Tier policy (issue 2548, Arch 2026-12-06).** The tier is code's choice:
+`default` for anything that answers the person; `light` for a sub-step whose
+output feeds another call; `heavy` only with a `heavy_reason` string in the
+entry, which a census test requires. No entry is heavy today (`reasoning` and
+`github_content_generation` had no caller and were deleted). A name with no
+entry gets `UNKNOWN_TASK_CONFIG`, the default tier, and logs a warning.
 
 **Key invariant**: `MODEL_CONFIGS` contains **no provider field**. The
 provider is always resolved at runtime.
@@ -79,7 +85,7 @@ provider is always resolved at runtime.
 
 ```python
 def resolve_model(provider: LLMProvider, task_type: str) -> LLMModel:
-    config = MODEL_CONFIGS.get(task_type, MODEL_CONFIGS["reasoning"])
+    config = MODEL_CONFIGS.get(task_type, UNKNOWN_TASK_CONFIG)  # default tier; logs a warning
     tier = config.get("model_tier", "default")
     provider_models = PROVIDER_MODELS.get(provider.value, PROVIDER_MODELS["openai"])
     return provider_models.get(tier, provider_models["default"])
