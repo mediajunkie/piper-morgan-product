@@ -202,6 +202,19 @@ async def test_a_two_part_message_still_stands_down(monkeypatch):
     assert out is None
 
 
+@pytest.mark.asyncio
+async def test_the_carriers_verdict_is_accepted_as_it_is(monkeypatch):
+    """What the pop seam really passes is the consult's ``ArmedReplyDecision``."""
+    _router(monkeypatch)
+    release = ArmedReplyDecision(
+        outcome=ArmedReplyOutcome.RELEASE, operation="list_projects", confidence=0.95
+    )
+    intent = await _consult(turn_had_pending_offer=True, forwarded_decision=release)
+    assert intent is not None and intent.action == "list_projects"
+    empty = ArmedReplyDecision(outcome=ArmedReplyOutcome.RELEASE, operation=None)
+    assert await _consult(turn_had_pending_offer=True, forwarded_decision=empty) is None
+
+
 def test_only_the_popped_offer_guard_and_the_router_call_are_skipped():
     src = inspect.getsource(inversion_live.consult_inversion_live)
     assert src.count("forwarded_decision is None") == 1  # the popped-offer guard, once
@@ -253,12 +266,17 @@ async def test_the_carrier_hands_its_release_forward_as_a_routing_decision(monke
     )
     assert set(out) == {link_repo_ask.FORWARD_RELEASE_KEY}
     decision = out[link_repo_ask.FORWARD_RELEASE_KEY]
-    assert isinstance(decision, RoutingDecision)
-    assert (decision.outcome, decision.operation, decision.confidence) == (
+    assert isinstance(decision, ArmedReplyDecision)  # the consult's own verdict, as it is
+    assert (decision.operation, decision.confidence) == ("list_projects", 0.95)
+    routed = inversion_live._routing_decision_from_release(decision)
+    assert isinstance(routed, RoutingDecision)
+    assert (routed.outcome, routed.operation, routed.confidence) == (
         "operation",
         "list_projects",
         0.95,
     )
+    # The carrier does not import the router's decision type (the shadow boundary).
+    assert "inversion_router" not in inspect.getsource(link_repo_ask.handle_link_repo_project_turn)
     assert svc.workflow_offer_service.records == {}  # nothing re-armed, nothing dispatched
 
 

@@ -984,6 +984,26 @@ async def read_op_claims_turn(
     return op
 
 
+def _routing_decision_from_release(release: Any) -> Any:
+    """Issue 2543: a carrier's RELEASE verdict (``ArmedReplyDecision``: operation,
+    confidence, rationale, args) as the routing decision the router returned for that
+    message. Built here because this module is the one sanctioned holder of the router's
+    decision type. A decision already in that type is passed through."""
+    from services.intent_service.inversion_router import RoutingDecision
+
+    if isinstance(release, RoutingDecision):
+        return release
+    operation = getattr(release, "operation", None)
+    confidence = getattr(release, "confidence", None)
+    return RoutingDecision(
+        outcome="operation" if operation else "none",
+        operation=operation,
+        confidence=confidence if isinstance(confidence, (int, float)) else None,
+        rationale=str(getattr(release, "rationale", None) or ""),
+        args=dict(getattr(release, "args", None) or {}),
+    )
+
+
 async def consult_inversion_live(
     message: str,
     *,
@@ -998,9 +1018,9 @@ async def consult_inversion_live(
     """One live routing consult. Returns a dispatch-ready ``Intent`` when the
     flip applies, else ``None`` (⇒ the legacy chain runs UNCHANGED).
 
-    ``forwarded_decision`` (issue 2543, Arch's ruling 2026-12-05): a
-    ``RoutingDecision`` an armed carrier's own router consult already produced for THIS
-    message, when that consult RELEASED the turn (``armed_turn_consult``'s header: a
+    ``forwarded_decision`` (issue 2543, Arch's ruling 2026-12-05): the verdict an armed
+    carrier's own router consult already produced for THIS message (its
+    ``ArmedReplyDecision``, or a ``RoutingDecision``), when that consult RELEASED the turn (``armed_turn_consult``'s header: a
     caller may pass the decision forward as data). The turn's armed question was popped,
     so without this the popped-offer guard below sends the turn to the legacy chain,
     where the same sentence was measured taking three different routes and, on OpenAI,
@@ -1155,7 +1175,7 @@ async def consult_inversion_live(
     _llm = getattr(getattr(intent_service, "intent_classifier", None), "_llm", None)
     if forwarded_decision is not None:
         # Issue 2543: the carrier's consult already asked the router about this message.
-        decision = forwarded_decision
+        decision = _routing_decision_from_release(forwarded_decision)
         first_call_elapsed_ms = 0
         first_call_llm_ms = None
         logger.info(
