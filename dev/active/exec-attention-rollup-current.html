@@ -64,11 +64,11 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 5 December</h1>
-<p class="meta">Exec · v1329, rebuilt 17:28 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1330, rebuilt 18:42 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">9</div><div class="lbl">waiting on you</div></div>
+ <div><div class="n">4</div><div class="lbl">waiting on you</div></div>
  <div><div class="n">~20</div><div class="lbl">minutes in all</div></div>
  <div class="next"><div class="lbl">Next</div><b>Your PPM talk on what Piper is for</b>, then the testers&rsquo; note below; the blog post after.</div>
 </div>
@@ -94,38 +94,9 @@
 </section>
 
 <section class="task">
-<h3><span class="num">&rarr;</span> Erase the test account <code>2457-test</code>, step 1: a count <span class="chip">2 min &middot; writes nothing</span></h3>
-<p class="why">You said delete it. HOST&rsquo;s erase runs on beta, so it&rsquo;s your terminal. Step 1 only counts what the account holds. In Terminal:</p>
-<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/erase_user.py 2457-test"</pre>
-<p class="done-when"><b>Done when</b> you send me three things from the output: the full account id, the verdict line, and any line about a GitHub, Calendar or model-key credential. HOST then sends the exact erase line (step 2).</p>
-<p class="stop"><b>Stop</b> and tell me if it shows a stored GitHub or Calendar credential for this account, or if the verdict is anything other than &ldquo;would erase cleanly&rdquo;.</p>
-</section>
-
-<section class="task">
-<h3><span class="num">2</span> Remove the old GitHub app's two settings from beta <span class="chip">3 min</span></h3>
-<p class="why">Beta stopped using the old GitHub sign-in at 11:03 (issue 2503), but its two settings are still stored. The same read also answers whether beta holds a model key (issue 2519). Every command shows names only, never values.</p>
-<ol class="steps">
-<li>List the setting names, and send me the list:<pre>FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan</pre></li>
-<li>Remove exactly these two. Beta restarts once, for a minute or two:<pre>FLY_NO_UPDATE_CHECK=1 fly secrets unset GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET -a piper-morgan</pre></li>
-<li>List again and send me the names:<pre>FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan</pre></li>
-</ol>
-<p class="done-when"><b>Done when</b> the second list matches the first, minus those two names. Also tell me if any name contains ANTHROPIC, OPENAI, GEMINI or PERPLEXITY.</p>
-<p class="stop"><b>Stop</b> if any other name disappears, and tell me. Use only <code>-a piper-morgan</code>, never the staging or MCP apps. The removed values can&rsquo;t be brought back, but nothing reads them any more.</p>
-</section>
-
-<section class="task">
 <h3><span class="num">3</span> Read the Ship 072 week review <span class="chip">tomorrow, in conversation</span></h3>
 <p class="why"><a href="https://claude.ai/artifact/34A7yKLPyJZZs3GrE1M9g2">The week of Nov 27 to Dec 3.</a> Goals: 2 met, 1 met early, 1 partly, and the document discussion not held (it began Friday with the projects vision page).</p>
 <p class="done-when"><b>Done when</b> you&rsquo;ve answered four things: next week&rsquo;s goals, the theme, the writer, and the outline. You&rsquo;ve said the Ship template stays as it is.</p>
-</section>
-
-<section class="task">
-<h3><span class="num">4</span> Delete the old branches <span class="chip">2 min</span></h3>
-<p class="why">You said yes today. 237 old branches go, and every tip is logged so any of them can be restored. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/2026/12/03/branch-sweep/remote-branches-2026-12-03.md">CIO&rsquo;s list.</a> In Terminal:</p>
-<pre>cd ~/Development/piper-morgan-product
-cat dev/2026/12/03/branch-sweep/branch-sweep-delete-A.txt dev/2026/12/03/branch-sweep/branch-sweep-delete-DE.txt | xargs -n 20 git push origin --delete
-git ls-remote --heads origin | wc -l</pre>
-<p class="done-when"><b>Done when</b> the last line prints <b>18</b> (recounted Sat evening: two new branches since Thursday). Tell me the number.</p>
 </section>
 
 <section class="task">
@@ -138,27 +109,6 @@ git ls-remote --heads origin | wc -l</pre>
 </ol>
 <p class="done-when"><b>Done when</b> you&rsquo;ve sent three screenshots (Secure cookies, the Machines page, the second account&rsquo;s chat) and done the &ldquo;Afterwards&rdquo; list: delete the key, sign both devices out, delete the throwaway tailnet.</p>
 <p class="stop"><b>Stop</b> if anything on screen differs from the card, a page asks for a card or a paid plan, or a key, code or sign-in address shows up anywhere but the test machine&rsquo;s terminal.</p>
-</section>
-
-<section class="task">
-<h3><span class="num">&rarr;</span> Yes or no: turn on linking and unlinking repos from chat (2526) <span class="chip">your decision &middot; 3 min</span></h3>
-<p class="why"><b>Cleared at 11:43.</b> Web found that &ldquo;link owner/repo&rdquo; with no project still gets an honest &ldquo;didn&rsquo;t recognize&rdquo; reply on Anthropic. Arch and CXO agree that doesn&rsquo;t hold this change, and Lead fixes it separately.</p>
-<p class="why">Today on beta you can link a repository to a project from chat, but not unlink it (&ldquo;I didn&rsquo;t recognize that&rdquo;). This puts both through the newer, tested path. Unlink always asks first, and link of a named repo to a named project happens at once, as now. Tested 3 of 3 on both providers, and the link half already passed on beta. Arch, HOST and CXO have all signed off. Beta restarts for about a minute, so do it when nobody is mid-check.</p>
-<ol class="steps">
-<li>Read the current setting, and send me what it prints:<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "printenv PIPER_INVERSION_LIVE_CATEGORIES"</pre></li>
-<li>Set it again with the two new names added. Replace <code>PASTE_THE_PRINTED_VALUE_HERE</code> with exactly what step 1 printed, and add nothing else:<pre>FLY_NO_UPDATE_CHECK=1 fly secrets set -a piper-morgan PIPER_INVERSION_LIVE_CATEGORIES="PASTE_THE_PRINTED_VALUE_HERE,link_repo,unlink_repo"</pre></li>
-</ol>
-<p class="done-when"><b>Done when</b> you send me step 1&rsquo;s printed value and step 2&rsquo;s output. Lead checks the value against our copy (16 names expected), then Web tests link and unlink on beta.</p>
-<p class="stop"><b>Stop</b> if step 1 prints nothing, or already shows <code>link_repo</code> or <code>unlink_repo</code>. To undo, run step 2 again with only step 1&rsquo;s value.</p>
-</section>
-
-<section class="task">
-<h3><span class="num">&rarr;</span> Install the faster push check <span class="chip">1 paste</span></h3>
-<p class="why">A retried code push no longer re-runs the 80-second smoke tests when the only change in between was someone else&rsquo;s docs. Lead, HOST and Arch have read it. The hook lives where seats can&rsquo;t write, so it&rsquo;s your hand. In any Terminal on Amber:</p>
-<pre>cp -p ~/Development/piper-morgan-product/.git/hooks/pre-push ~/Development/piper-morgan-product/.git/hooks/pre-push.before-smoke-key &amp;&amp; git -C ~/Development/piper-morgan-product show 2bfe8d045c:scripts/git-hooks/pre-push &gt; ~/pre-push.new &amp;&amp; test -s ~/pre-push.new &amp;&amp; cat ~/pre-push.new &gt; ~/Development/piper-morgan-product/.git/hooks/pre-push &amp;&amp; rm ~/pre-push.new &amp;&amp; ls -l ~/Development/piper-morgan-product/.git/hooks/pre-push</pre>
-<p class="why">HOST&rsquo;s safer form: it keeps a backup, writes to a temp file first, and replaces the hook only if the new file isn&rsquo;t empty.</p>
-<p class="done-when"><b>Done when</b> you send me the one <code>ls -l</code> line it prints. Expected: <code>-rwxr-xr-x</code> and 32671 bytes.</p>
-<p class="stop"><b>Stop</b> if it shows anything else. To undo: <code>cp -p ~/Development/piper-morgan-product/.git/hooks/pre-push.before-smoke-key ~/Development/piper-morgan-product/.git/hooks/pre-push</code></p>
 </section>
 
 <section class="task">
@@ -186,6 +136,7 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>Your evening steps, all done:</b> the old test key deleted; the faster push check installed; 236 old branches deleted (one, <code>ops/restarter</code>, is protected by a repository rule, so 19 remain); link and unlink from chat turned on (2526; Web checks it next); the old GitHub app&rsquo;s two settings removed. The <code>2457-test</code> count came back clean, and HOST sends the delete line next. One finding: beta still holds an <code>ANTHROPIC_API_KEY</code> setting. I&rsquo;ve asked Lead, Arch and HOST whether anything still reads it. If nothing does, removing it is your next small step.</li>
 <li><b>Beta&rsquo;s memory read: done</b> (about 490 MB free at peak), so indexing uploads fits on today&rsquo;s machine. Asking chat a question about a document (2541) ships for Anthropic on your word, with the OpenAI gap tracked as 2562.</li>
 <li><b>Your planning, done with PPM:</b> epics ratified in shape; sprint 4 is trust as visible grants (V1) first, and the documents pass moves to sprint 5; associations confer no permission for now. New: a per-account spend cap people can see (2547) and deliberate model choice per task (2548). CIO and Pard are researching cheaper models for reading and indexing: Claude Haiku 5.5 looks like the biggest saving.</li>
 <li><b>Document work, from your talk with PPM:</b> your answers are recorded, and the team&rsquo;s gap assessment is assembled as <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-epics-proposal-2026-12-05.md">a Production proposal in epics</a> for your planning session. Nothing goes on GitHub until you ratify it. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/value-proposition-v2-2026-12-05.md">Value proposition v2</a> is up too.</li>
