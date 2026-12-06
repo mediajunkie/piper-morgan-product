@@ -41,6 +41,11 @@ TURNS = [
 ]
 
 
+_only = [t for t in os.environ.get("ONLY_TURNS", "").split("|") if t]
+if _only:
+    TURNS = [t for t in TURNS if any(o in t for o in _only)]
+
+
 def harbor_text() -> str:
     parts = ["Harbor Cleanup Report\n"]
     for n in range(1, 9):
