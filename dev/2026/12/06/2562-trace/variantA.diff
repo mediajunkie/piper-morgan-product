@@ -1,0 +1,17 @@
+diff --git a/services/intent_service/workflow_entries.py b/services/intent_service/workflow_entries.py
+index f3c1cf8b21..92f75cd40f 100644
+--- a/services/intent_service/workflow_entries.py
++++ b/services/intent_service/workflow_entries.py
+@@ -4831,9 +4831,9 @@ def register_default_workflows() -> None:
+                 # returned NONE for a question naming a .txt, .md or .csv file, reading it
+                 # as data and not a document (3 of 3 each; .pdf and .docx routed here). The
+                 # types are examples of "any type", never a closed list.
+-                "Analyze one document the user names: one of their uploaded files, of any "
+-                "type (a PDF, Word, text, Markdown or CSV file), or a Notion page by its "
+-                "title; with no document named, it asks them to paste the text.",
++                "Analyze one document the user names: one of their uploaded files "
++                "(any file type, a .txt or .csv as much as a .pdf), or a Notion page by "
++                "its title; with no document named, it asks them to paste the text.",
+                 # effect: READ — fetches and analyzes a Notion document; unlike
+                 # its update sibling, it never calls append_blocks/update_page.
+                 EffectClass.READ,
