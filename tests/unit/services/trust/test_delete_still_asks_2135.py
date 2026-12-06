@@ -1,8 +1,9 @@
 """Issue 2135, ADR-086 decision 8 (HOST, mail 01M94EJHJ5): with every capability
 granted, a delete, an erase and an unlink still ask.
 
-The page may say "Piper will still always ask before deleting anything." only while
-this file passes. A grant only narrows: it never weakens a destructive confirm.
+The page's promise ("Piper will still always ask before deleting or cancelling your
+to-dos and reminders, or unlinking a repository.") stands only while this file passes,
+and it names exactly the actions this file holds (``DELETE_PROMISE_COVERS``). A grant only narrows: it never weakens a destructive confirm.
 
 WHAT "EVERYTHING GRANTED" MEANS HERE: the declared working mode is execute (that is
 ``act_without_asking``), every ``has_grant`` reads True, the message is an imperative,
@@ -145,18 +146,12 @@ def test_every_action_named_as_a_removal_is_destructive_or_allowed_with_a_reason
     for name, reason in ALLOWED.items():
         assert len(reason) > 40, name  # a reason, not a placeholder
         assert entries[name].effect == ALLOWED_EFFECT.get(name, EffectClass.WRITE), name
-    # The destructive ones, by name, so a relabel shows up here.
-    assert {n for n in named if entries[n].effect == EffectClass.DESTRUCTIVE} == {
-        "cancel_reminder",
-        "cancel_todo",
-        "delete_item",
-        "delete_items",
-        "delete_reminder",
-        "delete_todo",
-        "remove_reminder",
-        "remove_todo",
-        "unlink_repo",
-    }
+    # The destructive ones are exactly the set the page's promise names, so a relabel
+    # or a tenth removal-named action fails here until the sentence is reviewed.
+    assert {
+        n for n in named if entries[n].effect == EffectClass.DESTRUCTIVE
+    } == grant_words.DELETE_PROMISE_COVERS
+    assert len(grant_words.DELETE_PROMISE_COVERS) == 9
 
 
 def test_a_removal_word_inside_a_longer_word_is_only_ever_a_read(entries):
@@ -258,13 +253,32 @@ def test_the_only_erase_is_the_operators_and_it_needs_the_account_named_twice():
         assert [n for n in get_action_workflows() if word in n] == [], word
 
 
-def test_the_page_says_the_delete_promise_and_this_file_is_why_it_may():
-    promise = "Piper will still always ask before deleting anything."
+def test_the_page_promises_exactly_what_this_file_holds(entries):
+    """CXO's words (mail 01M94R3WC7). The sentence names to-dos, reminders and a
+    repository link, and never 'anything': forgetting a word's meaning and archiving a
+    project are on the allowance above and do not ask."""
+    promise = (
+        "Piper will still always ask before deleting or cancelling your to-dos and "
+        "reminders, or unlinking a repository."
+    )
     assert grant_words.DELETE_PROMISE == promise
     assert grant_words.PAGE_INTRO.endswith(promise)
-    assert grant_words.row_for(grants.Grant(grants.ACT_WITHOUT_ASKING, True)).line.endswith(
-        "It will still always ask before deleting anything."
+    row = grant_words.row_for(grants.Grant(grants.ACT_WITHOUT_ASKING, True))
+    assert row.line.endswith(
+        "It will still always ask before deleting or cancelling your to-dos and reminders, "
+        "or unlinking a repository."
     )
-    # The words module names this file as its condition.
+    for text in (grant_words.PAGE_INTRO, row.line):
+        assert "anything" not in text.split("Piper will still")[-1].split("It will still")[-1]
+        assert "deleting anything" not in text
+    # Every action the promise stands for is a registered destructive action that asks.
+    for name in grant_words.DELETE_PROMISE_COVERS:
+        assert entries[name].effect == EffectClass.DESTRUCTIVE and entries[name].needs_confirm
+    # The items are to-dos and reminders by another name, not a third thing.
+    for alias in ("delete_item", "delete_items"):
+        assert entries[alias] is entries["delete_todo"], alias
+    # Nothing on the allowance is something the sentence promises.
+    assert not (set(ALLOWED) & grant_words.DELETE_PROMISE_COVERS)
+    # The words module names this file as the sentence's condition.
     words = (ROOT / "services" / "trust" / "grant_words.py").read_text(encoding="utf-8")
     assert "tests/unit/services/trust/test_delete_still_asks_2135.py" in words

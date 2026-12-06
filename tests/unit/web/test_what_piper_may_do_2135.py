@@ -161,13 +161,15 @@ async def test_the_page_for_an_account_with_nothing_on(client, two):
     assert "<h1>What Piper may do</h1>" in body
     assert (
         "This is what Piper may do without being asked. Anything not listed, Piper "
-        "doesn&#39;t do. Piper will still always ask before deleting anything." in body
+        "doesn&#39;t do. Piper will still always ask before deleting or cancelling your "
+        "to-dos and reminders, or unlinking a repository." in body
     )
     assert body.count('class="grant-row"') == 1  # one row: the one a person can meet
     assert "<h2>Doing routine things without asking first</h2>" in body
     assert (
         "Piper may do small routine changes without checking with you each time. It will "
-        "still always ask before deleting anything." in body
+        "still always ask before deleting or cancelling your to-dos and reminders, or "
+        "unlinking a repository." in body
     )
     assert '<p class="grant-state" data-role="state">Off</p>' in body
     assert "You can&#39;t turn this on from here right now." in body
@@ -214,6 +216,7 @@ async def test_the_page_never_says_these(client, two):
         visible = re.sub(r"<[^>]+>", " ", visible).lower()
         for word in ("trust level", "trust stage", "score", "earned", "autonomy", "coming soon"):
             assert word not in visible, word
+        assert "deleting anything" not in visible  # the promise is narrower than that
 
 
 def test_every_sentence_on_the_page_comes_from_the_words_module():

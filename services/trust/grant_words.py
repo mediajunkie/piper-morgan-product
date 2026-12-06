@@ -15,11 +15,14 @@ turned off here, and it cannot be turned on here. ``unprompted_updates`` and
 
 WORDS THAT MUST NOT APPEAR (CXO): trust level, trust stage, score, earned, autonomy.
 
-THE DELETE PROMISE ("Piper will still always ask before deleting anything.") is on
-the page because ``tests/unit/services/trust/test_delete_still_asks_2135.py`` pins it:
-with every capability granted, every destructive chat action still needs a confirm,
-and nothing that decides a confirm reads a grant (HOST's condition, ADR-086 decision
-8). If that file is ever weakened, the sentence comes off the page in the same change.
+THE DELETE PROMISE says exactly what is pinned and no more (CXO's words, mail
+01M94R3WC7; Arch and HOST: a promise that matches its pin can be kept, "anything"
+can't). ``DELETE_PROMISE_COVERS`` is the set of chat actions it stands for, and
+``tests/unit/services/trust/test_delete_still_asks_2135.py`` pins that each of them
+still asks with every capability granted and that they are ALL the removal-named
+destructive actions. A new one fails that test until the sentence is reviewed. Not
+promised, on purpose: archiving a project (reversible; its own confirm when live) and
+forgetting what a word means (an ordinary change that makes Piper ask again).
 """
 
 from dataclasses import dataclass
@@ -29,7 +32,30 @@ from services.trust.grants import ACT_WITHOUT_ASKING, CAPABILITIES, Grant
 
 PAGE_PATH = "/settings/what-piper-may-do"
 PAGE_TITLE = "What Piper may do"
-DELETE_PROMISE = "Piper will still always ask before deleting anything."
+DELETE_PROMISE = (
+    "Piper will still always ask before deleting or cancelling your to-dos and reminders, "
+    "or unlinking a repository."
+)
+ROW_DELETE_PROMISE = (
+    "It will still always ask before deleting or cancelling your to-dos and reminders, "
+    "or unlinking a repository."
+)
+# The chat actions the promise stands for: every one that deletes, removes or cancels a
+# to-do or a reminder (``delete_item`` and ``delete_items`` are other names for those),
+# and the unlink of a repository.
+DELETE_PROMISE_COVERS = frozenset(
+    {
+        "cancel_reminder",
+        "cancel_todo",
+        "delete_item",
+        "delete_items",
+        "delete_reminder",
+        "delete_todo",
+        "remove_reminder",
+        "remove_todo",
+        "unlink_repo",
+    }
+)
 PAGE_INTRO = (
     "This is what Piper may do without being asked. Anything not listed, Piper doesn't do. "
     + DELETE_PROMISE
@@ -43,7 +69,7 @@ _WORDS = {
     ACT_WITHOUT_ASKING: (
         "Doing routine things without asking first",
         "Piper may do small routine changes without checking with you each time. "
-        "It will still always ask before deleting anything.",
+        + ROW_DELETE_PROMISE,
         "doing small routine changes without asking first",
     ),
 }
