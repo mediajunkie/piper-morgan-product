@@ -63,65 +63,71 @@
  .feed{margin:.3rem 0 0 1.1rem;padding:0}.feed li{margin:.25rem 0}
 </style>
 <div class="wrap">
-<h1>Attention rollup — Saturday 5 December</h1>
-<p class="meta">Exec · v1331, rebuilt 19:08 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<h1>Attention rollup — Sunday 6 December</h1>
+<p class="meta">Exec · v1332, rebuilt 06:02 PST Sun 12-06 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">4</div><div class="lbl">waiting on you</div></div>
- <div><div class="n">~20</div><div class="lbl">minutes in all</div></div>
- <div class="next"><div class="lbl">Next</div><b>Your PPM talk on what Piper is for</b>, then the testers&rsquo; note below; the blog post after.</div>
+ <div><div class="n">6</div><div class="lbl">waiting on you</div></div>
+ <div><div class="n">~45</div><div class="lbl">minutes, besides the post</div></div>
+ <div class="next"><div class="lbl">Next</div><b>The blog post</b>, then the beta sends.</div>
 </div>
 
 <div class="q">
 <section class="task now">
-<h3><span class="num">&#9733;</span> Beta sends: run of show and letter merge <span class="chip go">start here</span></h3>
-<p class="why">All three sends in one place: the update to existing testers, the two self-host notes, and the waitlist invitations, in order, with your steps and calls. The letter merge builds each email (address, subject, finished letter, one-click Bcc for the update), like the 10-31 page.</p>
+<h3><span class="num">1</span> Write and publish &ldquo;Writing It Down Is Not Enough&rdquo; <span class="chip go">first, this morning</span></h3>
+<p class="why">Moved from Saturday on your word. Comms has moved the calendar date to today and is ready to review your draft; Docs publishes on Comms&rsquo; signal.</p>
+<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/public/comms/drafts/a-record-is-not-a-delivery.md</span>
+<p class="done-when"><b>Done when</b> you tell Comms the draft is written.</p>
+</section>
+
+<section class="task now">
+<h3><span class="num">2</span> The beta sends <span class="chip go">after the post &middot; about 30 min</span></h3>
+<p class="why">The run of show lists every step in order and ticks off as you go. The letter merge builds each email: address, subject and finished letter, with one click to copy all the update&rsquo;s addresses for Bcc. The letters already carry your tidy-ups: &ldquo;Hi,&rdquo;, &ldquo;for now&rdquo; dropped, and CXO&rsquo;s wording.</p>
 <span class="url">https://claude.ai/artifact/LQ1hwtSpFSguyQCGtgZTeR</span>
 <span class="url">https://claude.ai/artifact/SgVpRb2XWrpoBUTM6rSY17</span>
-</section>
-
-<section class="task">
-<h3><span class="num">1</span> Send the note to testers <span class="chip go">after your PPM talk &middot; 10 min</span></h3>
-<p class="why">HOST assembled it and CXO read it: nothing blocks pasting it. It goes to the 14 first-wave invitees (the one on hold is not included); their addresses are in your own mail and contacts. One section, &ldquo;What Piper is for&rdquo;, waits on your value-proposition talk with PPM; until then it keeps the 10-30 letter&rsquo;s words.</p>
 <ol class="steps">
-<li>Open the paste text (it&rsquo;s under &ldquo;Paste block&rdquo;):<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/comms/cohort-note-send-ready-2026-12-05.md</span></li>
-<li>One wording choice: &ldquo;Deleting a to-do is permanent for now&rdquo;. Keep &ldquo;for now&rdquo; (an undo is placed in Production, not yet scheduled) or drop it. The Disconnect bullet already uses CXO&rsquo;s safer wording.</li>
-<li>Replace the &ldquo;What Piper is for&rdquo; section with the line from your PPM talk, or keep the letter&rsquo;s words.</li>
-<li>Send it as one message from your pipermorgan.ai address (the one whose mail passed SPF, DKIM and DMARC on 11-05), with all 14 in <b>Bcc</b> and the greeting changed to &ldquo;Hi,&rdquo;. HOST&rsquo;s roster lists who; the addresses are in your contacts. Not Buttondown: there&rsquo;s no beta-tester list there.</li>
+<li><b>Update to testers:</b> one message to all 14 in Bcc, from your pipermorgan.ai address. Six addresses are in HOST&rsquo;s private list; the rest are in your 10-31 Sent mail (&ldquo;Your invitation to the Piper Morgan beta&rdquo;).</li>
+<li><b>Self-host notes A and B:</b> B needs one code. In Terminal on Amber, a dry run first, then one code:<pre>cd ~/Development/piper-morgan-product
+scripts/mint_prod_invite.sh
+scripts/mint_prod_invite.sh --apply 1</pre>Paste the code into B&rsquo;s letter only.</li>
+<li><b>Waitlist:</b> today, only read Buttondown&rsquo;s confirmed count on the <code>beta-waitlist</code> tag. The first batch of about five goes about two days after the update, if no tester&rsquo;s first chat fails.</li>
 </ol>
-<p class="done-when"><b>Done when</b> you tell me it&rsquo;s sent and to how many. HOST records it.</p>
+<p class="done-when"><b>Done when</b> you tell me what went, to how many, and B&rsquo;s code&rsquo;s first four and last four characters. HOST records it.</p>
 </section>
 
 <section class="task">
-<h3><span class="num">3</span> Read the Ship 072 week review <span class="chip">tomorrow, in conversation</span></h3>
-<p class="why"><a href="https://claude.ai/artifact/34A7yKLPyJZZs3GrE1M9g2">The week of Nov 27 to Dec 3.</a> Goals: 2 met, 1 met early, 1 partly, and the document discussion not held (it began Friday with the projects vision page).</p>
-<p class="done-when"><b>Done when</b> you&rsquo;ve answered four things: next week&rsquo;s goals, the theme, the writer, and the outline. You&rsquo;ve said the Ship template stays as it is.</p>
+<h3><span class="num">3</span> One sentence for trust as visible grants (V1) <span class="chip">1 min</span></h3>
+<p class="why">The first sprint 4 work is built and has passed Arch, HOST and CXO: a grants table, the &ldquo;What Piper may do&rdquo; page, and deletes that always ask first. It adds a table to beta&rsquo;s database, so it needs your word.</p>
+<p class="done-when"><b>Done when</b> you say: &ldquo;yes, the user_grants table may go to beta&rdquo;. It then goes out with the next beta update.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">4</span> Ship 072 week review <span class="chip">in conversation &middot; Ship publishes Tue 12-08</span></h3>
+<p class="why"><a href="https://claude.ai/artifact/34A7yKLPyJZZs3GrE1M9g2">The week of Nov 27 to Dec 3.</a> Goals: 2 met, 1 met early, 1 partly, and the document discussion begun.</p>
+<p class="done-when"><b>Done when</b> you&rsquo;ve answered four things: next week&rsquo;s goals, the theme, the writer, and the outline.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">5</span> Confirm how the $10 Anthropic day stop lifts <span class="chip">yes or correct me</span></h3>
+<p class="why">You agreed to a $10-a-day stop on the team&rsquo;s Anthropic test spend, with &ldquo;anything bigger needs your yes&rdquo;. My reading: your yes reaches the code as a same-day mail from me, which lifts the stop for that one named run, up to $25 a run. More than $25 would be a change to the guard, on your word.</p>
+<p class="done-when"><b>Done when</b> you say yes, or correct it.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">6</span> The &ldquo;For LLMs&rdquo; page (llms.txt) <span class="chip">yes or no</span></h3>
+<p class="why">Read by Docs, CXO, HOST and PZ. Its key line: &ldquo;Piper holds no model key of its own: each account&rsquo;s messages use that person&rsquo;s own key.&rdquo; Janus places it on the site on your yes.</p>
+<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/comms/llms-txt-draft-2026-12-05.md</span>
 </section>
 
 <section class="task">
 <h3><span class="num">&rarr;</span> Test sharing a self-hosted copy over a VPN (2533) <span class="chip">one sitting &middot; about 30 min &middot; when you choose</span></h3>
-<p class="why">This is the test behind &ldquo;a self-hoster can let a few people in&rdquo;. Docs has a clean test machine ready on Amber, updated at 13:04 with today&rsquo;s setup-key fix (2538), and has already checked that Piper refuses the three unsafe network settings. Your part needs your computer, one more device (a phone is fine) and a <b>throwaway</b> Tailscale account. HOST ruled this, because turning on HTTPS puts the machine and network names on a public certificate log for good. Docs stays with you the whole time.</p>
+<p class="why">The test behind &ldquo;a self-hoster can let a few people in&rdquo;. Docs has a clean test machine ready on Amber. You need your computer, one more device and a <b>throwaway</b> Tailscale account (turning on HTTPS puts machine names on a public log for good).</p>
 <ol class="steps">
-<li>Open the full card and follow Part 2. Each step says what you should see:<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md</span></li>
+<li>Follow Part 2 of the card:<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md</span></li>
 <li>Tell me &ldquo;ready for 2533&rdquo; first, so Docs is at the keyboard.</li>
-<li>You make one capped key in <code>piper-morgan-test</code> for the run, and you type Tailscale&rsquo;s install line yourself, inside the test machine only (the seat&rsquo;s safety check won&rsquo;t run it).</li>
 </ol>
-<p class="done-when"><b>Done when</b> you&rsquo;ve sent three screenshots (Secure cookies, the Machines page, the second account&rsquo;s chat) and done the &ldquo;Afterwards&rdquo; list: delete the key, sign both devices out, delete the throwaway tailnet.</p>
-<p class="stop"><b>Stop</b> if anything on screen differs from the card, a page asks for a card or a paid plan, or a key, code or sign-in address shows up anywhere but the test machine&rsquo;s terminal.</p>
-</section>
-
-<section class="task">
-<h3><span class="num">&rarr;</span> Send the two self-host invitations <span class="chip">your send &middot; 15 min</span></h3>
-<p class="why">The gate is met: the server-key change (2519) is on beta, and the guide&rsquo;s key step re-ran clean. HOST wrote one note per candidate in your voice: A, the beta tester who&rsquo;d rather keep real data off the hosted beta, and B, the person evaluating Piper for his team. Both point to the self-host guide, ask which machine they use (Linux is tested, Mac isn&rsquo;t yet), and carry one line on a known setup bug (2538). B&rsquo;s note also invites him to the hosted beta, so B needs a code. CXO re-read both notes and passed them. Two things to keep knowingly: B&rsquo;s &ldquo;about five days&rdquo; for backups is Fly&rsquo;s default, not yet read from beta; and both notes end &ldquo;Tell me which you use and I&rsquo;ll tell you what to expect&rdquo;, which promises a reply from you.</p>
-<ol class="steps">
-<li>Open the notes:<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/comms/self-host-invitation-notes-draft-2026-12-05.md</span></li>
-<li>For B&rsquo;s code, in Terminal on Amber, first a dry run that makes nothing, then one code:<pre>cd ~/Development/piper-morgan-product
-scripts/mint_prod_invite.sh
-scripts/mint_prod_invite.sh --apply 1</pre>Paste the printed code into B&rsquo;s note where <code>{CODE}</code> is, and nowhere else.</li>
-<li>Send each note from your pipermorgan.ai address, with their name in the greeting.</li>
-</ol>
-<p class="done-when"><b>Done when</b> you tell me both are sent, and the code&rsquo;s first four and last four characters. HOST records it by role.</p>
+<p class="stop"><b>Stop</b> if anything on screen differs from the card, or a key, code or sign-in address shows anywhere but the test machine&rsquo;s terminal.</p>
 </section>
 
 </div>
@@ -136,7 +142,12 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 
 <h2>Today</h2>
 <ul class="feed">
-<li><b>Your evening steps, all done:</b> the old test key deleted; the faster push check installed; 236 old branches deleted (one, <code>ops/restarter</code>, is protected by a repository rule, so 19 remain); link and unlink from chat turned on (2526; Web checks it next); the old GitHub app&rsquo;s two settings removed. The <code>2457-test</code> count came back clean, and HOST sends the delete line next. One finding: beta still holds an <code>ANTHROPIC_API_KEY</code> setting. I&rsquo;ve asked Lead, Arch and HOST whether anything still reads it. If nothing does, removing it is your next small step.</li>
+<li><b>Overnight, all quiet:</b> beta healthy on Saturday&rsquo;s last update, 0 shared GitHub logins; main&rsquo;s 12 checks green; every seat closed Saturday&rsquo;s log; Docs has Saturday&rsquo;s omnibus out.</li>
+</ul>
+
+<h2>Yesterday (Sat 12-05)</h2>
+<ul class="feed">
+<li><b>Your evening steps, all done:</b> the old test key deleted; the faster push check installed; 236 old branches deleted (one, <code>ops/restarter</code>, is protected by a repository rule, so 19 remain); link and unlink from chat turned on (2526; Web and CXO checked it served); the old GitHub app&rsquo;s two settings removed. The <code>2457-test</code> count came back clean, and the account was erased (total 0). Later: <code>ANTHROPIC_API_KEY</code> unset and the old server key <code>piper-alpha-hosted</code> deleted; beta holds 16 settings, none a model key.</li>
 <li><b>Beta&rsquo;s memory read: done</b> (about 490 MB free at peak), so indexing uploads fits on today&rsquo;s machine. Asking chat a question about a document (2541) ships for Anthropic on your word, with the OpenAI gap tracked as 2562.</li>
 <li><b>Your planning, done with PPM:</b> epics ratified in shape; sprint 4 is trust as visible grants (V1) first, and the documents pass moves to sprint 5; associations confer no permission for now. New: a per-account spend cap people can see (2547) and deliberate model choice per task (2548). CIO and Pard are researching cheaper models for reading and indexing: Claude Haiku 5.5 looks like the biggest saving.</li>
 <li><b>Document work, from your talk with PPM:</b> your answers are recorded, and the team&rsquo;s gap assessment is assembled as <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-epics-proposal-2026-12-05.md">a Production proposal in epics</a> for your planning session. Nothing goes on GitHub until you ratify it. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/value-proposition-v2-2026-12-05.md">Value proposition v2</a> is up too.</li>
@@ -151,19 +162,6 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 <li><b>PPM&rsquo;s lift memo is current:</b> the only condition left is the 2457 check above.</li>
 </ul>
 
-<h2>Yesterday (Fri 12-04)</h2>
-<ul class="feed">
-<li><b>Beta updated again at 11:03</b> with this morning&rsquo;s reply fixes (a bare &ldquo;yes&rdquo; now gets a truthful line), the old GitHub sign-in removed, Anthropic as the default provider, and the new search wording. Web checked it served.</li>
-<li><b>Beta updated at 07:23</b> with your database change for 2457 and the OpenAI todo fix (2506). It&rsquo;s healthy, with 0 shared logins.</li>
-<li><b>Connector deploy ran:</b> 3 of PZ&rsquo;s 4 checks pass. The fourth needs a seat connector, which is a small ask for later.</li>
-<li><b>Invitations: your steps are done.</b> The old alpha callbacks are gone from GitHub and Google, and GitHub&rsquo;s consent page redirects to beta (2282). The team checks it and PPM writes the lift memo.</li>
-<li><b>Self-host test run passed</b> on a clean Linux machine. If you haven&rsquo;t yet, delete the key <code>clean-run-2026-12-04</code> (Delete, not Disable).</li>
-<li><b>Local test database:</b> you confirmed nothing on Amber&rsquo;s copy mattered, so nothing was lost. Tests move to their own database.</li>
-<li><b>Your yeses acted on:</b> the connector deploy check (2504) is on main. Your own second account and the branch cleanup are on your list above.</li>
-<li><b>2503 dry run:</b> <code>seen</code> 0. No old-style grants are left, so retiring the old code can go ahead.</li>
-<li><b>OpenAI spend:</b> the key is capped at $25 a month. The seats&rsquo; $4-a-day and $20-a-month ceiling is now enforced in code from a shared ledger.</li>
-<li><b>Buttondown:</b> nothing to do. On your plan, neither the confirmation nor the welcome email can be edited, and CXO says Buttondown&rsquo;s defaults are fine as they are.</li>
-</ul>
 
 <h2>Coming</h2>
 <ul class="feed">
