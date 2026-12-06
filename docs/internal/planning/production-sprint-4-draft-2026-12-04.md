@@ -91,6 +91,12 @@
 
 **V1 first** (trust as visible grants): its design and first build are sprint 4's value work. The documents pass (D1, D2 schema, D3a, Lead's one pass) is sprint 5's. D2's erase fix can go in sprint 4 if there's room. See `production-epics-proposal-2026-12-05.md`. Export (2159) is held to steps 1 and 2 so V1 gets the build days (PPM's recommendation, not yet ruled).
 
+### Open: the hosted connector's increments (G6) against V1 first (PPM, 12-06, on PZ's question 01M95WPTD6)
+
+- **The collision:** the public-beta gate map (`public-beta-gate-map-2026-11-12.md`, an estimate, not a ratified schedule) put G6's 1705 and 1703 in sprint 4 for the same builder as V1. The epics proposal didn't count them. That was PPM's omission.
+- **PPM's recommendation:** V1 keeps sprint 4's build days (xian's ruling). G6's increments go after it, in the sprint 5 draft, beside the documents pass. That pushes the public beta's G6 row later than the 11-12 estimate. The date is xian's, so this only says the order.
+- **For xian, via Exec:** agree, or put G6 ahead of the documents pass in sprint 5. Separately, 2242 (who may connect beyond his own account) stays his call.
+
 ## Prep, across both weeks
 
 5. **Account deletion (2158): ready to build.** CXO's flow and words are written (`docs/internal/design/account-deletion-flow-cxo-2026-12-04.md`, 12-04). PPM's two calls on it are in decisions.log (12-04): no trash window and no completion email in the first version, either of which xian may overturn. Step 1 (the shared inventory move) is done by whichever of 2158 and 2159 goes first. Lead answered on 12-04 (01M90Z90JVPWVAQSZC51PAZNDS). Sync or async is a build decision, and CXO's "is being deleted" line is true either way. `verify_password` is reused behind a new small route. HOST answered on 12-04 (01M90ZB3QGSBM40WS494MA44FV): "up to about five days" can ship, since it rests on Fly's recorded default. Still owed before the words ship: the log-retention number N, which is xian's live read, and Terms and `/privacy` matching. 2465 (shared chunks) gets Arch's ruling. The build is a later sprint's.
