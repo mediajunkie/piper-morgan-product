@@ -72,19 +72,25 @@ _MAIL_ID = re.compile(r"^01[0-9A-HJKMNP-TV-Z]{24}$")
 # more than a per-run cap."; Arch's ruling the same day, mail 01M9105BQZ; a shrink
 # under ADR-084 D2). The OpenAI seat key's own limit is $25 a month, enforced by OpenAI
 # but not instantly (CIO, 2026-12-04), so the month line here sits under it.
-PROVIDER_DAY_CEILING_USD: Dict[str, float] = {"openai": 4.00}
+#
+# Anthropic (xian, 2026-12-05, relayed by Exec, mails 01M94EXYC6 and 01M94F4XAC): test
+# spend stops at $10.00 a day, with NO month line (he named none). The card he said yes
+# to read "A stop at $10 a day... It matches your $10-a-run word... Anything bigger needs
+# your yes", so a run that carries the mail id of Exec's relay of his approval may pass
+# the day line, for that one run only, and its ledger row says so. OpenAI's line has no
+# such lift: it is absolute.
+PROVIDER_DAY_CEILING_USD: Dict[str, float] = {"openai": 4.00, "anthropic": 10.00}
 PROVIDER_MONTH_CEILING_USD: Dict[str, float] = {"openai": 20.00}
+#: Providers whose DAY line an approved run (a valid ``approved_by``) may pass.
+DAY_LINE_LIFTED_BY_APPROVAL: Tuple[str, ...] = ("anthropic",)
 # Providers whose spend is COUNTED on the shared ledger and printed, with NO day or month
-# line: a meter, not a guard (HOST's words, 2026-12-05). Anthropic, since that day
-# (Arch's ruling, mail 01M93QMHQA): its spend passed $3.85 with nothing counting it, two
-# seats believed a ceiling existed, and Lead was adding it up by hand. Counting changes
-# nothing xian ruled: no run is refused here and his $10-a-run word stands. Whether
-# Anthropic also gets a refusing line, and at what number, is his to choose; a line under
-# $10 would shrink the per-run word, because the check compares the run's CAP to what is
-# left. What the meter is NOT: a billing cap. It sees only runs that go through this
-# binder. And for a counted-only provider an unknown DOES pass: a ledger that is missing
-# or unreadable is said out loud and the run goes on.
-PROVIDER_COUNTED_ONLY: Tuple[str, ...] = ("anthropic",)
+# line: a meter, not a guard (HOST's words, 2026-12-05). Anthropic was the one member
+# from that morning (Arch's ruling, mail 01M93QMHQA) until xian chose its refusing line
+# the same day; the set is empty now and the mechanism stays for a provider added later.
+# What the meter is NOT: a billing cap. It sees only runs that go through this binder. For
+# a counted-only provider an unknown DOES pass: a ledger that is missing or unreadable
+# is said out loud and the run goes on. For a provider with a line, an unknown refuses.
+PROVIDER_COUNTED_ONLY: Tuple[str, ...] = ()
 # One file for all seats: provider, Pacific date, the time, the dollars and the run's
 # name. Never a key, a token or a prompt. HOST (2026-12-04): under ~/.piper-shared/,
 # mode 0600, written by this module only, and a name the fleet's deny patterns on that
@@ -304,24 +310,59 @@ def record_provider_spend(provider: str, usd: float, run: str) -> None:
             fcntl.flock(ledger, fcntl.LOCK_UN)
 
 
-def _checked_provider_ceilings(providers: Sequence[str], cap_usd: float) -> List[str]:
+def approval_lifts_day_line(provider: str, approved_by: Optional[str]) -> bool:
+    """Whether this run may pass ``provider``'s day line: only a provider xian's ruling
+    names, and only with the mail id of Exec's relay of his approval."""
+    return provider in DAY_LINE_LIFTED_BY_APPROVAL and bool(
+        approved_by and _MAIL_ID.match(approved_by)
+    )
+
+
+def _checked_provider_ceilings(
+    providers: Sequence[str], cap_usd: float, approved_by: Optional[str] = None
+) -> List[str]:
     """For each named provider that has a ceiling: refuse when what the ledger holds plus
     this run's cap would pass the day line or the month line. Returns the sentences the
-    PLANNED line prints. Runs before any key lookup and before any call."""
+    PLANNED line prints. Runs before any key lookup and before any call.
+
+    A provider with no month line has only its day line checked. Where the ruling allows
+    it (``DAY_LINE_LIFTED_BY_APPROVAL``), a run carrying a valid approval passes the day
+    line for that run, and the note says so; the ledger is still read first, so an
+    unknown still refuses."""
     notes: List[str] = []
     for provider in providers:
         if provider not in PROVIDER_DAY_CEILING_USD:
             continue
         day_line = PROVIDER_DAY_CEILING_USD[provider]
-        month_line = PROVIDER_MONTH_CEILING_USD[provider]
+        month_line = PROVIDER_MONTH_CEILING_USD.get(provider)
         day_usd, month_usd = recorded_provider_spend(provider)
-        if day_usd + cap_usd > day_line + 1e-9:
+        over_day = day_usd + cap_usd > day_line + 1e-9
+        if over_day and approval_lifts_day_line(provider, approved_by):
+            notes.append(
+                f"{provider} before this run: ${day_usd:.2f} of ${day_line:.2f} today, all "
+                f"seats. This run's ${cap_usd:.2f} cap passes the day line ON APPROVAL "
+                f"{approved_by}, for this run only."
+            )
+            continue
+        if over_day:
             _refuse(
                 f"{provider} has ${day_usd:.2f} recorded today across all seats, and this "
                 f"run's ${cap_usd:.2f} cap would pass the ${day_line:.2f} day ceiling "
                 f"(${day_line - day_usd:.2f} is left). Refusing before the first call. "
                 "Lower --max-usd to what is left, or run it tomorrow."
+                + (
+                    " A larger run needs xian's yes: pass --approved-by with the mail id "
+                    "of Exec's relay of his approval."
+                    if provider in DAY_LINE_LIFTED_BY_APPROVAL
+                    else ""
+                )
             )
+        if month_line is None:
+            notes.append(
+                f"{provider} before this run: ${day_usd:.2f} of ${day_line:.2f} today, "
+                f"${month_usd:.2f} this month (no month line), all seats."
+            )
+            continue
         if month_usd + cap_usd > month_line + 1e-9:
             _refuse(
                 f"{provider} has ${month_usd:.2f} recorded this month across all seats, and "
@@ -447,7 +488,7 @@ def developer_keys_bound(
 
     cap_usd = _checked_cap(max_usd)
     _checked_approval(cap_usd, approved_by)
-    ceiling_notes = _checked_provider_ceilings(tuple(providers), cap_usd)
+    ceiling_notes = _checked_provider_ceilings(tuple(providers), cap_usd, approved_by)
     keys = _developer_keys(tuple(providers))
     if announce:
         print(
@@ -489,8 +530,12 @@ def developer_keys_bound(
                     continue
                 if provider not in PROVIDER_DAY_CEILING_USD:
                     continue
+                run_name = os.path.basename(sys.argv[0] or "?")
+                if approval_lifts_day_line(provider, approved_by):
+                    # The meter stays honest: the row says the run was approved.
+                    run_name += f" (approved by {approved_by})"
                 try:
-                    record_provider_spend(provider, spent, os.path.basename(sys.argv[0] or "?"))
+                    record_provider_spend(provider, spent, run_name)
                 except OSError as e:
                     _refuse(
                         f"this run cost ${spent:.4f} on {provider} and that could NOT be "
