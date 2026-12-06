@@ -193,6 +193,11 @@ CHAT_POINTERS = {
     "page:/work-items": CHAT_INVISIBLE(untracked=True, note="census direction-1 gap"),
     "page:/settings/privacy": CHAT_INVISIBLE(untracked=True, note="Coming Soon page"),
     "page:/settings/advanced": CHAT_INVISIBLE(untracked=True, note="Coming Soon page"),
+    "page:/settings/what-piper-may-do": CHAT_INVISIBLE(
+        issue=2135,
+        note="the person's grants page (ADR-086); the chat answer to 'what can you do "
+        "without asking?' is a later change and will point here",
+    ),
     "page:/settings/connected-apps": CHAT_INVISIBLE(
         issue=1918, note="settings-only MCP-connection revoke surface; no chat utterance maps here"
     ),
