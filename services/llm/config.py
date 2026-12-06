@@ -72,7 +72,16 @@ PROVIDER_MODELS: Dict[str, Dict[str, LLMModel]] = {
 }
 
 # Task configurations — provider-agnostic.
-# "model_tier" selects from PROVIDER_MODELS: "default" or "heavy".
+# "model_tier" selects from PROVIDER_MODELS: "default", "light" or "heavy".
+# Issue 2548 (Arch's ruling, 2026-12-06, mail 01M95Z1GEH): the tier is code's choice.
+#   default: anything that answers the person.
+#   light:   a sub-step whose output feeds another call (map, classify, extract).
+#   heavy:   only with a reason. A heavy entry carries a ``heavy_reason`` string, and the
+#            census test fails on one without it. A reason is Arch's ruling, not a
+#            default. No entry is heavy today: ``reasoning`` and
+#            ``github_content_generation`` were the last two, no call site named either
+#            (traced 2026-12-06), and both were deleted. A name with no entry gets
+#            ``UNKNOWN_TASK_CONFIG``, the default tier.
 # Issue 2536 (Arch's ruling, 2026-12-05): what a task name with NO entry below gets.
 # It used to get ``MODEL_CONFIGS["reasoning"]``, the heavy tier, so a name nobody had
 # listed bought the top model on the person's own key (every document summary ran on
@@ -104,20 +113,10 @@ MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
         "temperature": 0.3,
         "max_tokens": 500,
     },
-    "reasoning": {
-        "model_tier": "heavy",
-        "temperature": 0.7,
-        "max_tokens": 2000,
-    },
     "code_generation": {
         "model_tier": "default",
         "temperature": 0.5,
         "max_tokens": 1500,
-    },
-    "github_content_generation": {
-        "model_tier": "heavy",
-        "temperature": 0.7,
-        "max_tokens": 3000,
     },
     # Issue #907: Conversational floor — contextual LLM responses for unmatched queries
     "conversation": {
