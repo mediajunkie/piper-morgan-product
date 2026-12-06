@@ -7438,6 +7438,21 @@ class IntentService:
             )
 
         held = bound[0]
+        # Issue 2541 (Arch 2026-12-05, ADR-085 section 2 extended): one file of the
+        # person's is bound, so ask one small question of the model: does this turn
+        # want a fact from the file, or the file as a whole? Only "fact" changes
+        # anything; "whole", a failure or an unreadable reply render the analysis below.
+        from services.intent_service.document_mode_resolve import resolve_document_mode
+
+        mode = await resolve_document_mode(
+            message,
+            llm_service=self._document_mode_llm(),
+            user_id=str(user_id),
+        )
+        if mode.is_fact:
+            return await self._answer_question_about_held_file(
+                intent, workflow_id, held, message, str(user_id)
+            )
         try:
             analysis = await handle_analyze_document(held["file_id"], user_id)
         except FileNotFoundError:
@@ -7491,6 +7506,73 @@ class IntentService:
             },
             workflow_id=workflow_id,
             requires_clarification=False,
+        )
+
+    def _document_mode_llm(self) -> Any:
+        """The model client for the op-local mode call: the classifier's injected client
+        (the one the router consult uses), or None, which means "whole"."""
+        return getattr(self.intent_classifier, "_llm", None)
+
+    async def _answer_question_about_held_file(
+        self,
+        intent: Intent,
+        workflow_id: str,
+        held: Dict[str, Any],
+        message: str,
+        user_id: str,
+    ) -> IntentProcessingResult:
+        """Issue 2541: answer a fact question from the one file the analyze turn bound.
+
+        Served on beta 2026-12-05, "how many bags did section 2 collect in
+        harbor-report.pdf?" reached ``analyze_document`` and got the file's whole
+        summary. Now, when the op-local mode call says ``fact``, the person's whole
+        message goes to ``handle_question_document`` unchanged (no extraction: the model
+        reads the question with the file), and the reply's first line is written by code
+        (CXO's shape). The file was resolved by the owner-scoped resolver, and the
+        handler fetches it owner-scoped again.
+        """
+        from services.analysis.document_analyzer import UnsupportedDocumentTypeError
+        from services.intent_service.document_handlers import (
+            QUESTION_UNFINISHED_LINE,
+            QuestionReplyUnreadable,
+            handle_question_document,
+            question_reply,
+        )
+
+        intent_data = {
+            "category": intent.category.value,
+            "action": intent.action,
+            "confidence": intent.confidence,
+            "mode": "fact",
+        }
+
+        def _said(text: str, *, success: bool = True, **extra: Any) -> IntentProcessingResult:
+            return IntentProcessingResult(
+                success=success,
+                message=text,
+                intent_data={**intent_data, **extra},
+                workflow_id=workflow_id,
+                requires_clarification=False,
+            )
+
+        try:
+            result = await handle_question_document(held["file_id"], message, user_id)
+        except FileNotFoundError:
+            return _said(
+                f"I found '{held['filename'] or 'that file'}' in your files but couldn't "
+                "read its content. It may have been removed. Try uploading it again.",
+                success=False,
+                file_id=held["file_id"],
+            )
+        except UnsupportedDocumentTypeError as e:
+            return _said(str(e), success=False, file_id=held["file_id"])
+        except QuestionReplyUnreadable:
+            return _said(QUESTION_UNFINISHED_LINE, success=False, file_id=held["file_id"])
+        return _said(
+            question_reply(result),
+            file_id=result["file_id"],
+            filename=result["filename"],
+            found=result.get("found"),
         )
 
     async def _handle_update_document_notion(

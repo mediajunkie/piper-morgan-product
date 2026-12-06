@@ -1,0 +1,42 @@
+what shipped recently | 1 |  `shipped_this_week` @0.9 | MATCH  | $0.0005
+what shipped recently | 2 |  `NONE` @1.0 | MISMATCH  | $0.0005
+what shipped recently | 3 |  `shipped_this_week` @1.0 | MATCH  | $0.0005
+what shipped recently | 4 |  `NONE` @1.0 | MISMATCH  | $0.0005
+what shipped recently | 5 |  `shipped_this_week` @0.9 | MATCH  | $0.0005
+what shipped recently | 6 |  `NONE` @1.0 | MISMATCH  | $0.0005
+based on what? | 1 |  `CLARIFY` @0.9 | MISMATCH  | $0.0005
+based on what? | 2 |  `CLARIFY` @0.9 | MISMATCH  | $0.0005
+based on what? | 3 |  `CLARIFY` @0.9 | MISMATCH  | $0.0005
+based on what? | 4 |  `CLARIFY` @0.9 | MISMATCH  | $0.0005
+based on what? | 5 |  `CLARIFY` @0.9 | MISMATCH  | $0.0005
+based on what? | 6 |  `CLARIFY` @0.9 | MISMATCH  | $0.0005
+I need a progress report | 1 |  `generate_report` @0.9 | MATCH  | $0.0005
+I need a progress report | 2 |  `NONE` @1.0 | MISMATCH  | $0.0005
+I need a progress report | 3 |  `NONE` @1.0 | MISMATCH  | $0.0005
+I need a progress report | 4 |  `NONE` @1.0 | MISMATCH  | $0.0005
+I need a progress report | 5 |  `generate_report` @0.9 | MATCH  | $0.0005
+I need a progress report | 6 |  `generate_report` @0.9 | MATCH  | $0.0005
+What does this document say? | 1 |  `answer_document_question` @1.0 | MISMATCH  | $0.0005
+What does this document say? | 2 |  `answer_document_question` @0.9 | MISMATCH  | $0.0005
+What does this document say? | 3 |  `answer_document_question` @0.9 | MISMATCH  | $0.0005
+What does this document say? | 4 |  `answer_document_question` @0.9 | MISMATCH  | $0.0005
+What does this document say? | 5 |  `answer_document_question` @0.9 | MISMATCH  | $0.0005
+What does this document say? | 6 |  `answer_document_question` @0.9 | MISMATCH  | $0.0005
+schedule check for today | 1 |  `meeting_time` @0.9 | MISMATCH  | $0.0005
+schedule check for today | 2 |  `meeting_time` @0.9 | MISMATCH  | $0.0005
+schedule check for today | 3 |  `meeting_time` @0.9 | MISMATCH  | $0.0005
+schedule check for today | 4 |  `meeting_time` @0.9 | MISMATCH  | $0.0005
+schedule check for today | 5 |  `meeting_time` @0.9 | MISMATCH  | $0.0005
+schedule check for today | 6 |  `meeting_time` @0.9 | MISMATCH  | $0.0005
+can you run an impact analysis on this change | 1 |  `CLARIFY` @0.8 | MISMATCH  | $0.0005
+can you run an impact analysis on this change | 2 |  `CLARIFY` @0.8 | MISMATCH  | $0.0005
+can you run an impact analysis on this change | 3 |  `CLARIFY` @0.8 | MISMATCH  | $0.0005
+can you run an impact analysis on this change | 4 |  `CLARIFY` @0.8 | MISMATCH  | $0.0005
+can you run an impact analysis on this change | 5 |  `CLARIFY` @0.8 | MISMATCH  | $0.0005
+can you run an impact analysis on this change | 6 |  `CLARIFY` @0.8 | MISMATCH  | $0.0005
+when was the last time I worked on this | 1 |  `check_completion_status` @0.9 | MISMATCH  | $0.0005
+when was the last time I worked on this | 2 |  `session_activity_query` @0.9 | MISMATCH  | $0.0005
+when was the last time I worked on this | 3 |  `check_completion_status` @0.9 | MISMATCH  | $0.0005
+when was the last time I worked on this | 4 |  `session_activity_query` @0.9 | MISMATCH  | $0.0005
+when was the last time I worked on this | 5 |  `check_completion_status` @0.9 | MISMATCH  | $0.0005
+when was the last time I worked on this | 6 |  `check_completion_status` @0.9 | MISMATCH  | $0.0005
