@@ -64,11 +64,11 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Sunday 6 December</h1>
-<p class="meta">Exec · v1335, rebuilt 06:54 PST Sun 12-06 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1336, rebuilt 07:18 PST Sun 12-06 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">7</div><div class="lbl">waiting on you</div></div>
+ <div><div class="n">9</div><div class="lbl">waiting on you</div></div>
  <div><div class="n">~45</div><div class="lbl">minutes, besides the post</div></div>
  <div class="next"><div class="lbl">Next</div><b>The blog post</b>, then the beta sends.</div>
 </div>
@@ -110,7 +110,7 @@ scripts/mint_prod_invite.sh --apply 1</pre>Paste the code into B&rsquo;s letter 
 
 <section class="task">
 <h3><span class="num">5</span> Confirm how the $10 Anthropic day stop lifts <span class="chip">yes or correct me</span></h3>
-<p class="why">You agreed to a $10-a-day stop on the team&rsquo;s Anthropic test spend, with &ldquo;anything bigger needs your yes&rdquo;. My reading: your yes reaches the code as a same-day mail from me, which lifts the stop for that one named run, up to $25 a run. More than $25 would be a change to the guard, on your word.</p>
+<p class="why">You agreed to a $10-a-day stop on the team&rsquo;s Anthropic test spend, with &ldquo;anything bigger needs your yes&rdquo;. My reading: your yes reaches the code as a same-day mail from me, which lifts the stop for that one named run, up to $25 a run. More than $25 would be a change to the guard, on your word. Lead landed exactly this in code at 07:16, so a correction from you is a small change.</p>
 <p class="done-when"><b>Done when</b> you say yes, or correct it.</p>
 </section>
 
@@ -121,10 +121,23 @@ scripts/mint_prod_invite.sh --apply 1</pre>Paste the code into B&rsquo;s letter 
 </section>
 
 <section class="task">
-<h3><span class="num">7</span> Where the hosted Claude connector&rsquo;s remaining work goes <span class="chip">agree or reorder &middot; 1 min</span></h3>
-<p class="why">PZ noticed that the hosted connector&rsquo;s remaining work (G6, which gates the public beta) was left out of the epics you ratified. PPM says that was PPM&rsquo;s omission, not your choice. The November gate map had two of its pieces in sprint 4, on the same builder as V1. PPM recommends V1 keeps sprint 4, and the connector work goes in sprint 5 beside the documents pass, which moves the public beta&rsquo;s connector row later than the November estimate.</p>
+<h3><span class="num">7</span> A default spending limit for each tester (2547) <span class="chip">yes or another figure &middot; 1 min</span></h3>
+<p class="why">Piper will stop paid calls on a person&rsquo;s own key at about their limit and tell them; only they can raise it, in Settings. CIO measured turn costs from the team&rsquo;s own runs (local, not beta): a heavy day for one tester tops out near <b>$4.80</b> on Anthropic and $3.40 on OpenAI. CIO and PPM suggest <b>$10 a day</b>: twice that heavy day, and a runaway stops within about half an hour. A day bounds damage better than a month; a $100-a-month second ceiling could come later.</p>
+<p class="done-when"><b>Done when</b> you say &ldquo;$10 a day&rdquo;, or name another figure or a month.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">8</span> Ratify the checklist for the Claude connector&rsquo;s work (2168) <span class="chip">one read &middot; 2 pages</span></h3>
+<p class="why">CXO&rsquo;s acceptance checklist for the hosted connector, with four new checks: a write is drafted then confirmed; grants are read, never changed; documents are named with the part read; a reached spending limit reads in chat&rsquo;s words. No connector piece can close without a ratified checklist.</p>
+<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/testing/plugin-surface-acceptance-rubric-v0.1.md</span>
+<p class="done-when"><b>Done when</b> you say yes, or yes with edits.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">9</span> Connector writes before or after the documents work in sprint 5 <span class="chip">rides sprint 4&rsquo;s approval</span></h3>
+<p class="why">PZ found the connector&rsquo;s remaining work was left out of the epics you approved (PPM&rsquo;s omission). Since then most of it has become small reads that wait on V1 and V3, so it no longer competes with V1 in sprint 4. What&rsquo;s left: should the connector&rsquo;s write tools go ahead of the documents work in sprint 5? PPM&rsquo;s lean is no, documents first.</p>
 <span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-4-draft-2026-12-04.md</span>
-<p class="done-when"><b>Done when</b> you say &ldquo;agree with PPM&rdquo;, or &ldquo;connector ahead of the documents pass in sprint 5&rdquo;.</p>
+<p class="done-when"><b>Done when</b> you say &ldquo;documents first&rdquo; or &ldquo;connector writes first&rdquo;.</p>
 </section>
 
 <section class="task">
@@ -151,6 +164,9 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 <ul class="feed">
 <li><b>Overnight, all quiet:</b> beta healthy on Saturday&rsquo;s last update, 0 shared GitHub logins; main&rsquo;s 12 checks green; every seat closed Saturday&rsquo;s log; Docs has Saturday&rsquo;s omnibus out.</li>
 <li><b>Roadmap v19.4:</b> its current position now follows the 1.0 spine you ratified yesterday (cohort, self-hosted beta, assistant V1&ndash;V4, documents D1&ndash;D8, projects). Nothing needs your word. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/roadmap/roadmap.md">Read it</a> if you like.</li>
+<li><b>The $10 Anthropic day stop for team test runs is in code</b> (07:16). Today so far: OpenAI about $0.25, Anthropic about $0.55.</li>
+<li><b>Why some document questions on OpenAI got a non-answer:</b> plain-text, Markdown and CSV files weren&rsquo;t treated as documents. Arch chose the fix; Lead is testing it on both providers.</li>
+<li><b>The command-line document commands</b> have been broken for a while and nobody uses them; PPM&rsquo;s call is to remove them (2564).</li>
 </ul>
 
 <h2>Yesterday (Sat 12-05)</h2>
@@ -173,7 +189,6 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 
 <h2>Coming</h2>
 <ul class="feed">
-<li><b>Per-account spend cap (2547): two numbers will be yours.</b> Arch ruled how it works (06:29): Piper counts what it spends on each person&rsquo;s own key and stops paid calls at about their cap, telling them in chat and on the keys page; only the person can raise it, on their Settings page, never through chat. You pick the <b>default cap</b> and the <b>period</b> (a day or a month). PPM placed it after V1 (owner Lead). The numbers are needed before it lands, not before it starts: I&rsquo;ll bring them with a suggested figure when Lead&rsquo;s first commit on it lands.</li>
 <li><b>Projects vision, step 1:</b> <a href="https://claude.ai/artifact/UK6LB27QjfxtXDebF1LPrW">Arch, PPM and CXO&rsquo;s reads side by side</a>. They agree on the core and split on &ldquo;assembled&rdquo;, &ldquo;place&rdquo; and shared projects. First question for you: is there a source in your own words? The six document decisions wait behind this.</li>
 
 <li><b>To read when you like:</b> <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-4-draft-2026-12-04.md">the sprint 4 draft</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/value-proposition-read-2026-12-04.md">PPM&rsquo;s value-proposition page</a>.</li>
