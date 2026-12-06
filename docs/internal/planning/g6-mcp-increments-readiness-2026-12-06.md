@@ -4,6 +4,15 @@
 
 **Verified how:** `gh issue view` of 1701 to 1707 (bodies and latest comments), and of 1441, 1458, 1462, 1463, 1510, 2168, 2182, 2242, 2549 and 2551 (state); `services/mcp/server/app.py` (`_restrict_capabilities`) and `resources.py` (`READ_ONLY_TOOL_ALLOWLIST`) at `origin/main`; `docs/internal/planning/public-beta-gate-map-2026-11-12.md` (G6 rows); `docs/internal/testing/plugin-surface-acceptance-rubric-v0.1.md`; ADR-086 as relayed 12-05. Layer: issue text, repo source and planning docs. Nothing was built or run. The issue bodies date from 08-30, and none has been rewritten since the 12-05 rulings.
 
+## Status (updated 2026-12-06 07:16, from PPM `01M95YV3VX…` and CXO `01M95YGE08…`)
+
+- **Accepted** by PPM as the plan's G6 picture.
+- **1705, 1703 and 1704 rewritten** by PPM: each has a "Rescoped 12-06" block. The yes is Arch's.
+- **2168:** CXO added four proposed checks: A5 (a write is draft then confirm), B7 (grants read only, no proactivity claimed), B8 (documents named with the part read) and C6 (a reached spending limit). Ratification is on xian's card through PPM and Exec.
+- **Still Arch's, with HOST for the write shape:** the write-tool shape for 1701, 1702 and 1705; UQ-13 under ADR-085; whether 1707 closes as answered by ADR-086 (PPM's product read agrees).
+- **1702's reminder delivery:** PPM puts pull-only to xian when 1702 comes up.
+- **xian's order question narrows to:** whether the writes (1701, 1702) go ahead of the documents pass in sprint 5.
+
 ## What holds every increment
 
 1. **The server is read-only by construction.** `_restrict_capabilities` refuses to build unless the tool set equals `READ_ONLY_TOOL_ALLOWLIST` (one tool today, `what_piper_knows_about_me`) and every tool carries `readOnlyHint`. Its docstring: "A write tool needs Arch review first." 1701, 1702 and 1705 each add a write tool. So each needs Arch's review of the write, and it isn't routine under the 12-04 review rule: a new write path is a custody line, so HOST reads it too. **The first write tool is a ruling, not a build detail.** The ruling should set the write shape once, for all three: draft, then confirm through the existing consent gate; B4's outcome-from-code field; and the allowlist and capability test edited together.
