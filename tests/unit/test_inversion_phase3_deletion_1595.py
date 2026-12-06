@@ -262,8 +262,10 @@ class TestCensusDenominators:
         claimed = sum(1 for r in records if r.claim.pattern_list is not None)
         unclaimed = sum(1 for r in records if r.claim.pattern_list is None)
         assert claimed + unclaimed == len(records)
-        assert claimed + unclaimed == 638, (
-            "the corpus is 638 rows as of the 2026-12-05 issue 2541 rows (+2, the two "
+        assert claimed + unclaimed == 641, (
+            "the corpus is 641 rows as of the 2026-12-06 issue 2562 rows (+3, the 2541 "
+            "question naming a .txt, .md and .csv file, recorded as known OpenAI misses; "
+            "Arch's ruling, mail 01M95Z4FJ9); 638 as of the 2026-12-05 issue 2541 rows (+2, the two "
             "document-question forms, answer_document_question; Arch's ruling on the issue); "
             "636 as of the 2026-12-05 issue 2539 row (+1, 'link "
             "pipermorgan/piper-test', link_repo, routing only; Arch's ruling, mail 01M93VNW4B); "
