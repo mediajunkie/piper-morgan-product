@@ -7,6 +7,11 @@ the book fixture ``tests/fixtures/sample_document.pdf`` (34 pieces; a question r
 first). Each turn goes through ``IntentService.process_intent`` with the provider forced.
 Replies are written whole with the route and the models that served.
 
+HAZARD (found 2026-12-06): the book's upload row points at the tracked fixture itself.
+Erasing the made-up accounts with ``scripts/erase_user.py`` afterwards DELETES
+``tests/fixtures/sample_document.pdf`` from the working tree. Restore it with git, or use
+``dev/2026/12/06/2562-trace/trace_live_turn.py``, which uploads a copy.
+
 Usage (repository root):
     env -u ANTHROPIC_API_KEY ... PIPER_CREDENTIAL_STORE=db POSTGRES_PORT=5433 \\
         PIPER_INVERSION_LIVE_CATEGORIES=... PROVIDER=openai OPENAI_API_KEY=... MAX_USD=0.10 \\

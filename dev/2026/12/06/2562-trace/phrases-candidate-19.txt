@@ -1,0 +1,19 @@
+Compare launch-notes-tmp.txt with rollout-plan-tmp.txt
+Compare these two documents
+look at this project/repository. Give me quick feedback and then help me to move forward.
+show me the todos in the Launch project
+which todos are under Website Refresh?
+forget my clear preference
+forget my handle preference
+forget my take care of preference
+make clear mean delete
+make clear mean mark it done
+make take care of mean mark it done
+make handle mean mark it done
+what does this document say?
+analyze the file I uploaded
+summarize the document
+how many bags did section 2 collect in harbor-report.txt?
+how many bags did section 2 collect in harbor-report.md?
+how many bags did section 2 collect in harbor-report.csv?
+how many bags did section 2 collect in harbor-report.pdf?
