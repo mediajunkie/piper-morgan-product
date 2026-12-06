@@ -89,24 +89,36 @@ PROVIDER_MODELS: Dict[str, Dict[str, LLMModel]] = {
         # without an explicit light entry fall back to "default" in
         # resolve_model (provider_models.get(tier, provider_models["default"])).
         "light": LLMModel.CLAUDE_HAIKU,
+        # "routing" tier (issue 2548, Arch's ruling 2026-12-06, mail 01M962KS5M): the
+        # inversion router's model, on its own tier so that a cheap move of the light
+        # tier can never carry the router with it. The router's model is catalog-level:
+        # changing it changes every route. A change to THIS row is a router change:
+        # rule 7 (x6 on every row that moves, then the full run) against the bar in that
+        # mail (no asserted write row on a different write; no asserted row regressing
+        # outside its noise; the hidden-entry rows hold; no new gate row; net matches at
+        # least today's; the gate rows re-run with act_without_asking granted).
+        "routing": LLMModel.CLAUDE_HAIKU,
     },
     "openai": {
         "default": LLMModel.GPT4,
         "heavy": LLMModel.GPT4,
         "light": LLMModel.GPT35,
+        "routing": LLMModel.GPT35,
     },
     "gemini": {
         "default": LLMModel.GEMINI_FLASH,
         "heavy": LLMModel.GEMINI_PRO,
         "light": LLMModel.GEMINI_FLASH,
+        "routing": LLMModel.GEMINI_FLASH,
     },
 }
 
 # Task configurations — provider-agnostic.
-# "model_tier" selects from PROVIDER_MODELS: "default", "light" or "heavy".
+# "model_tier" selects from PROVIDER_MODELS: "default", "light", "routing" or "heavy".
 # Issue 2548 (Arch's ruling, 2026-12-06, mail 01M95Z1GEH): the tier is code's choice.
 #   default: anything that answers the person.
 #   light:   a sub-step whose output feeds another call (map, classify, extract).
+#   routing: the inversion router only. Its model changes only as a router change.
 #   heavy:   only with a reason. A heavy entry carries a ``heavy_reason`` string, and the
 #            census test fails on one without it. A reason is Arch's ruling, not a
 #            default. No entry is heavy today: ``reasoning`` and
@@ -240,8 +252,9 @@ MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
     # output is a small JSON object (operation/args/confidence/rationale).
     # Model tier is the configuration knob for the router's model (the app's
     # standard model-selection path — change it here, not in the router).
+    # Issue 2548: its own tier, "routing" (see PROVIDER_MODELS). Same models as before.
     "inversion_routing": {
-        "model_tier": "light",
+        "model_tier": "routing",
         "temperature": 0.1,
         "max_tokens": 400,
     },

@@ -73,7 +73,9 @@ MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
 
 **Tier policy (issue 2548, Arch 2026-12-06).** The tier is code's choice:
 `default` for anything that answers the person; `light` for a sub-step whose
-output feeds another call; `heavy` only with a `heavy_reason` string in the
+output feeds another call; `routing` for the inversion router alone (its own
+tier since 2026-12-06, so a move of the light tier never moves the router; a
+change to the routing tier's model is a router change under rule 7); `heavy` only with a `heavy_reason` string in the
 entry, which a census test requires. No entry is heavy today (`reasoning` and
 `github_content_generation` had no caller and were deleted). A name with no
 entry gets `UNKNOWN_TASK_CONFIG`, the default tier, and logs a warning.
