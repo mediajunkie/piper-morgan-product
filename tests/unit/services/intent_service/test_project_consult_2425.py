@@ -552,7 +552,9 @@ def test_corpus_dry_run_makes_no_call_and_prints_the_plan(monkeypatch, capsys):
     out = capsys.readouterr().out.splitlines()
     total = len(mod.load_corpus(mod.CORPUS_FIXTURE))
     # 633 + issue 2500's served row (2026-12-02) + issue 2512's deliberate-mark row (12-04)
-    assert rc == 0 and total == 638  # +2: issue 2541's two document-question rows (636 with 2539's)
+    # 641: +3, issue 2562's known-OpenAI-miss rows (.txt, .md, .csv); 638 with issue 2541's
+    # two document-question rows; 636 with 2539's.
+    assert rc == 0 and total == 641
     assert out == [
         f"rows: {total}",
         f"planned main calls: {total}",

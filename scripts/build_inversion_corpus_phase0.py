@@ -888,6 +888,49 @@ HAND_ROWS = [
             "Route analyze_document; mode resolved op-locally (see the row above)."
         ),
     },
+    # Issue 2562 (2026-12-06): the 2541 question naming a .txt, .md or .csv file. KNOWN
+    # MISSES ON OPENAI, recorded as such on Arch's ruling (mail 01M95Z4FJ9).
+    {
+        "phrase": "how many bags did section 2 collect in harbor-report.txt?",
+        "category": "ANALYSIS",
+        "expected": "action:analyze_document",
+        "source": (
+            "issue-2562 local 2026-12-06 (Lead's trace, OpenAI: the router returned NONE "
+            "3 of 3 and the floor said it could not read the file)"
+        ),
+        "notes": (
+            "KNOWN MISS ON OPENAI (issue 2562, open). Anthropic routes it 6 of 6. On "
+            "OpenAI the router returns NONE for the 2541 question when the file name "
+            "ends .txt, .md or .csv, reading the file as data, not a document; .pdf and "
+            ".docx route (dev/2026/12/06/2562-trace/). A word in analyze_document's "
+            "description was screened x6 in three wordings on 2026-12-06 and none "
+            "landed: .txt stayed NONE 6 of 6 and 'What does this document say?' moved "
+            "off summarize. No code step after NONE (ADR-080)."
+        ),
+    },
+    {
+        "phrase": "how many bags did section 2 collect in harbor-report.md?",
+        "category": "ANALYSIS",
+        "expected": "action:analyze_document",
+        "source": "issue-2562 local 2026-12-06 (Lead's trace, OpenAI: NONE 3 of 3)",
+        "notes": (
+            "KNOWN MISS ON OPENAI (issue 2562, open). The Markdown form of the row "
+            "above; Anthropic routes it 6 of 6."
+        ),
+    },
+    {
+        "phrase": "how many bags did section 2 collect in harbor-report.csv?",
+        "category": "ANALYSIS",
+        "expected": "action:analyze_document",
+        "source": (
+            "issue-2562 local 2026-12-06 (Lead's trace, OpenAI: NONE 3 of 3, 'a question "
+            "about data in a file')"
+        ),
+        "notes": (
+            "KNOWN MISS ON OPENAI (issue 2562, open). The CSV form of the row above; "
+            "Anthropic routes it 6 of 6."
+        ),
+    },
     # Issue 2512 (2026-12-04): a deliberate leading mark. Routing row only.
     {
         "phrase": "add a todo: zz handle the vendor call",
