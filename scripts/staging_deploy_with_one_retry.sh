@@ -17,6 +17,17 @@
 # or the build fails; or the health checks fail; or the deploy times out. Any of those
 # fails this step on the first attempt, exactly as before.
 #
+# THIS FILE IS PART OF THE DEPLOY PATH (HOST, 2026-12-05, mail 01M94GKD4X). The staging
+# step runs it with the step's FLY_API_TOKEN in its environment, exactly as it runs the
+# workflow's own lines. A change to this file is a deploy-path change under the review
+# rule, the same as a change to .github/workflows/fly-deploy.yml: it is not routine, HOST
+# reads it, and one that is not purely a tightening needs xian's yes (issue 2177). No
+# mechanical guard enforces that; the rule does.
+#
+# NOT SEEN, AND A CLAIM RATHER THAN A TEST: a deploy that carries a real migration, whose
+# release command exits 0 and then draws Fly's -1. The retry would run the release command
+# again; alembic should find nothing left to do. That has not happened and is not tested.
+#
 # A second failure, of any shape, fails the step. Both attempts' output stays in the log.
 # This script is used by the deploy-staging job only: never the promotion, never the MCP
 # deploy. It reads no secret itself; flyctl reads FLY_API_TOKEN from the step's env.

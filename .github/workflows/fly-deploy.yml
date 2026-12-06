@@ -35,6 +35,8 @@
 # second failure of any kind. The promotion to alpha and the MCP deploy are never retried.
 # The logic and its test: scripts/staging_deploy_with_one_retry.sh,
 # tests/unit/scripts/test_staging_deploy_retry_2523.py.
+# That script runs with the staging step's token, so it is part of the deploy path: a change to
+# it is reviewed as a change to this file is (not routine; HOST reads it; issue 2177's rule).
 
 name: Fly deploy
 

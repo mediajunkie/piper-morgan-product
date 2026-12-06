@@ -210,6 +210,17 @@ def test_the_header_says_what_a_real_failure_looks_like():
     assert "A REAL failure does not look like that" in head
 
 
+def test_the_script_and_the_workflow_say_the_script_is_part_of_the_deploy_path():
+    """HOST's ask: nothing mechanical guards the deploy path, the review rule does, so
+    the next person to touch the script must not take it for an ordinary one."""
+    src = SCRIPT.read_text(encoding="utf-8")
+    assert "THIS FILE IS PART OF THE DEPLOY PATH" in src
+    assert "deploy-path change under the review" in src and "HOST" in src
+    assert "NOT SEEN, AND A CLAIM RATHER THAN A TEST" in src
+    head = WORKFLOW.read_text(encoding="utf-8").split("name: Fly deploy", 1)[0]
+    assert "it is part of the deploy path" in head
+
+
 def test_the_script_reads_no_secret_and_touches_only_staging():
     src = SCRIPT.read_text(encoding="utf-8")
     code = "\n".join(l for l in src.splitlines() if not l.strip().startswith("#"))
