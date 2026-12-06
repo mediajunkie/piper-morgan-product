@@ -67,6 +67,11 @@ PROJECT_DECLINE_LINE = "Okay, I won't link {repo}. Nothing has been changed."
 # armed-turn consult, never by a word count here. A turn the router reads as link_repo
 # is itself an answer ("link it to Launch").
 PROJECT_ANSWERING_OPERATIONS = frozenset({"link_repo"})
+# Issue 2543 (Arch's ruling, 2026-12-05): on a RELEASE the which-project carrier hands
+# the router's decision forward, so the released turn is not classified a second time.
+# The answer-turn handler returns ``{FORWARD_RELEASE_KEY: ArmedReplyDecision}``; the pop
+# seam passes it to the live consult, which applies every gate a fresh decision gets.
+FORWARD_RELEASE_KEY = "forward_release"
 
 # CXO 11-06 15:58 (verbatim). Named *_QUESTION: rendered only where the record that
 # stores it as ``question`` is armed (the #1766 rule).
@@ -446,7 +451,10 @@ async def handle_link_repo_project_turn(
             operation=consult.operation,
             confidence=consult.confidence,
         )
-        return None
+        # The consult's own verdict is handed on as it is. The live consult (the one
+        # module allowed to hold the router's decision type) turns it into a routing
+        # decision and applies every gate to it.
+        return {FORWARD_RELEASE_KEY: consult}
     # The name to look up. A bare answer is the text as typed. When the router read the
     # turn as link_repo, its project or name arg is the name instead. Either way the
     # project is resolved among the person's own, never trusted from the router's args.

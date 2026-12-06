@@ -40,3 +40,6 @@
   2. He re-tells the vision: for projects, through the narrated sketch.
   3. The team gives him the assessed gap, both from what's built and from the plan and roadmap.
   4. We plan together.
+
+
+**xian, `16:48`:** "Agreed that at least for now no permission is automatically granted by adding a doc to a project (a future enterprise / teams feature might enable more complex permissioning but not today)."

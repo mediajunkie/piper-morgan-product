@@ -6924,6 +6924,15 @@ before the bound `Link {repo} to {project}? (yes/no)` gets its yes.
   or `name` arg when it read the turn as `link_repo`. CONFIRM looks up too because, measured
   locally on 2026-12-05, the stateless router on Anthropic answers `clarify` to every bare project
   name; the bound yes/no is the confirm (it shows the value; only yes writes).
+- **A released turn carries the decision forward** (issue 2543, Arch 2026-12-05). On a RELEASE
+  the which-project carrier returns the router's decision (`FORWARD_RELEASE_KEY`), the pop seam
+  passes it to `consult_inversion_live(forwarded_decision=…)`, and the live consult uses it in
+  place of a second router call. Only the popped-offer guard is skipped; the split guard, the
+  snapshot guard, the live set, the threshold and every dispatch condition apply as to a fresh
+  decision, and the consent and confirm gates downstream see the same Intent. Before this a
+  released turn went to the legacy chain, where `show my projects` was measured taking three
+  routes and, on OpenAI, being answered by the floor. Opt-in per carrier: the which-repository
+  carrier does not use the consult and forwards nothing.
 - **A name that is not a project** gets `I couldn't find a project called '…'. Which project
   should I link {repo} to? Say its name.`, re-armed for the same repository, for the first two
   misses; the third gets the whole not-found line, disarmed (Arch and CXO, 2026-12-05). One final

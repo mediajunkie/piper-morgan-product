@@ -2534,6 +2534,10 @@ class IntentService:
             # turn, so the turn stays out of the inversion's flip-1 scope
             # exactly as an off-intent abandon does.
             _offer_dropped_for_principal = False
+            # Issue 2543: an armed carrier's RELEASE verdict for this message, handed
+            # forward so the turn is not classified a second time (set at the pop seam
+            # below; read by the live consult, which applies every gate to it).
+            _forwarded_release = None
             if pending_offer:
                 # #2223 (Arch 2026-10-30 10:36, 11:14): an offer is acted on
                 # only under the principal that armed it. A record naming a
@@ -2837,7 +2841,11 @@ class IntentService:
                         user_id=user_id,
                         intent_service=self,
                     )
-                    if _lrp_turn is not None:
+                    if _lrp_turn is not None and _lrp.FORWARD_RELEASE_KEY in _lrp_turn:
+                        # Issue 2543: released. The turn routes normally, carrying the
+                        # consult's decision; nothing is returned or dispatched here.
+                        _forwarded_release = _lrp_turn[_lrp.FORWARD_RELEASE_KEY]
+                    elif _lrp_turn is not None:
                         return IntentProcessingResult(
                             success=True,
                             message=_lrp_turn["message"],
@@ -3936,6 +3944,7 @@ class IntentService:
                         pending_offer is not None or _offer_dropped_for_principal
                     ),
                     turn_bound_contextual_offer=contextual_offer_bound,
+                    forwarded_decision=_forwarded_release,  # issue 2543
                 )
             except Exception as e:  # silent-ok: LOGGED loudly right here — an inversion consult failure must never break the turn; the legacy chain below answers it (#1423 discipline)
                 self.logger.error("inversion_live_consult_failed", error=str(e), exc_info=True)

@@ -87,6 +87,10 @@
    - The team's commitment is the prep, ready by 12-11. Holding it is his hour.
    - **Beside it, the value-proposition talk** (xian, 12-04): PPM's one-page read is at `docs/internal/product/value-proposition-read-2026-12-04.md`. Thirty minutes. What comes out is one line for the cohort note's "what Piper is for", and an agreed stopping test for todo work.
 
+## xian's 12-05 ruling on the build (recorded by PPM `16:48`)
+
+**V1 first** (trust as visible grants): its design and first build are sprint 4's value work. The documents pass (D1, D2 schema, D3a, Lead's one pass) is sprint 5's. D2's erase fix can go in sprint 4 if there's room. See `production-epics-proposal-2026-12-05.md`. Export (2159) is held to steps 1 and 2 so V1 gets the build days (PPM's recommendation, not yet ruled).
+
 ## Prep, across both weeks
 
 5. **Account deletion (2158): ready to build.** CXO's flow and words are written (`docs/internal/design/account-deletion-flow-cxo-2026-12-04.md`, 12-04). PPM's two calls on it are in decisions.log (12-04): no trash window and no completion email in the first version, either of which xian may overturn. Step 1 (the shared inventory move) is done by whichever of 2158 and 2159 goes first. Lead answered on 12-04 (01M90Z90JVPWVAQSZC51PAZNDS). Sync or async is a build decision, and CXO's "is being deleted" line is true either way. `verify_password` is reused behind a new small route. HOST answered on 12-04 (01M90ZB3QGSBM40WS494MA44FV): "up to about five days" can ship, since it rests on Fly's recorded default. Still owed before the words ship: the log-retention number N, which is xian's live read, and Terms and `/privacy` matching. 2465 (shared chunks) gets Arch's ruling. The build is a later sprint's.
