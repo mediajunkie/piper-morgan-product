@@ -213,6 +213,61 @@ def test_xians_approval_lifts_the_anthropic_day_line_for_that_run_and_the_row_sa
             pytest.fail("the block ran")
 
 
+def test_a_relay_id_that_already_paid_for_a_run_today_is_refused_and_names_that_run(
+    env, own_spend_ledger
+):
+    """Arch's ask, HOST's yes: one relay id is for one run, read from the ledger's own
+    ``(approved by <id>)`` mark. No new store."""
+    used = {**_row(7.25, provider="anthropic"), "run": f"price_pieces.py (approved by {APPROVAL})"}
+    _write(own_spend_ledger, used)
+    assert binder.approval_used_today(APPROVAL) == f"price_pieces.py (approved by {APPROVAL})"
+    for cap in (1.00, 12.00, 25.00):  # under the line, over it, at the maximum
+        with pytest.raises(SystemExit) as exc:
+            with binder.developer_keys_bound(
+                providers=("anthropic",), max_usd=cap, approved_by=APPROVAL
+            ):
+                pytest.fail("the block ran")
+        assert "was already used today by a run that spent on it" in str(exc.value)
+        assert "price_pieces.py" in str(exc.value)
+    # A different relay id is not affected.
+    other = "01M94F4XACHR9B3EE8FHKWDYHK"
+    assert binder.approval_used_today(other) is None
+
+
+def test_an_approved_run_that_spent_nothing_does_not_burn_its_id(env, own_spend_ledger):
+    """HOST's case. The binder writes a row even for a run that made no call, a row of
+    zero. Such a row carries the mark and does NOT count as use; only a row that spent
+    does. So a run that failed before its first call can be run again on the same id."""
+    _write(own_spend_ledger, _row(9.50, provider="anthropic"))
+    with binder.developer_keys_bound(providers=("anthropic",), max_usd=2.00, approved_by=APPROVAL):
+        pass  # no call, so the row written is $0
+    last = json.loads(own_spend_ledger.read_text().splitlines()[-1])
+    assert last["usd"] == 0.0 and last["run"].endswith(f"(approved by {APPROVAL})")
+    assert binder.approval_used_today(APPROVAL) is None
+    with binder.developer_keys_bound(providers=("anthropic",), max_usd=2.00, approved_by=APPROVAL):
+        pass  # the same id starts again
+
+
+def test_a_use_on_another_day_is_not_looked_at(env, own_spend_ledger):
+    """Yesterday's id is refused by the same-day rule on the mail; the ledger check
+    reads today's rows only."""
+    yesterday = {
+        **_row(7.25, provider="anthropic", date="2026-12-03"),
+        "run": f"x.py (approved by {APPROVAL})",
+    }
+    _write(own_spend_ledger, yesterday)
+    assert binder.approval_used_today(APPROVAL) is None
+
+
+def test_the_used_check_adds_no_store():
+    import inspect
+
+    src = inspect.getsource(binder.approval_used_today)
+    assert "SPEND_LEDGER_PATH" in src
+    for write in (".write", '"a"', '"w"', "open("):
+        assert write not in src, write
+
+
 def test_an_approval_under_ten_dollars_also_passes_the_day_line(env, own_spend_ledger):
     """The lift is the approval, not the size of the cap: a small approved run on a day
     that is already at the line starts."""

@@ -407,6 +407,45 @@ def approval_is_exec_mail(mail_id: Optional[str]) -> bool:
     return from_exec and sent_today
 
 
+def approval_used_today(mail_id: Optional[str]) -> Optional[str]:
+    """The run that already spent on this relay id today, or None.
+
+    Arch's ask, HOST's yes (2026-12-05, mails 01M94GMG5E and 01M94GNHHT): one relay id is
+    for one run. No new store: an approved run's ledger row already ends
+    ``(approved by <id>)``, so the ledger the binder reads anyway says whether the id was
+    used. Only a row that SPENT counts. An approved run that stopped before its first
+    call leaves a row of zero, and that does not burn the id. Yesterday's rows are not
+    looked at: the same-day rule already refuses yesterday's id.
+
+    Called only after ``recorded_provider_spend`` has read and checked the ledger, so a
+    line that cannot be parsed has already refused the run; such a line is skipped here."""
+    if not mail_id:
+        return None
+    marker = f"(approved by {mail_id})"
+    today = _pacific_today()
+    try:
+        lines = SPEND_LEDGER_PATH.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(row, dict) or row.get("date") != today:
+            continue
+        run, usd = row.get("run"), row.get("usd")
+        if (
+            isinstance(run, str)
+            and run.endswith(marker)
+            and isinstance(usd, (int, float))
+            and not isinstance(usd, bool)
+            and usd > 0
+        ):
+            return run
+    return None
+
+
 def approval_lifts_day_line(provider: str, approved_by: Optional[str]) -> bool:
     """Whether this run may pass ``provider``'s day line: only a provider xian's ruling
     names, and only with the id of a mail Exec really sent (his relay of xian's
@@ -432,6 +471,13 @@ def _checked_provider_ceilings(
         day_line = PROVIDER_DAY_CEILING_USD[provider]
         month_line = PROVIDER_MONTH_CEILING_USD.get(provider)
         day_usd, month_usd = recorded_provider_spend(provider)
+        used_by = approval_used_today(approved_by)
+        if used_by is not None:
+            _refuse(
+                f"--approved-by {approved_by} was already used today by a run that spent "
+                f"on it: {used_by!r}. One relay id is for one run. Refusing before the "
+                "first call. A second approved run needs a new relay from Exec."
+            )
         over_day = day_usd + cap_usd > day_line + 1e-9
         if over_day and approval_lifts_day_line(provider, approved_by):
             notes.append(
@@ -629,8 +675,10 @@ def developer_keys_bound(
                 if provider not in PROVIDER_DAY_CEILING_USD:
                     continue
                 run_name = os.path.basename(sys.argv[0] or "?")
-                if approval_lifts_day_line(provider, approved_by):
-                    # The meter stays honest: the row says the run was approved.
+                if approved_by and approval_is_exec_mail(approved_by):
+                    # The meter stays honest: the row of ANY run that carried a valid
+                    # approval says so, on every provider it names. That mark is also what
+                    # ``approval_used_today`` reads, so the id cannot serve a second run.
                     run_name += f" (approved by {approved_by})"
                 try:
                     record_provider_spend(provider, spent, run_name)
