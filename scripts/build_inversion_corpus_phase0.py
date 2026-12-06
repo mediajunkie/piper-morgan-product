@@ -860,6 +860,33 @@ HAND_ROWS = [
             "handler asks the armed which-project question and writes nothing."
         ),
     },
+    # Issue 2541 (2026-12-05): a question about one named file. Two forms.
+    {
+        "phrase": "how many bags did section 2 collect in harbor-report.pdf?",
+        "category": "ANALYSIS",
+        "expected": "action:answer_document_question",
+        "source": "issue-2541 beta 310178415b 2026-12-05 (Web's served run, Anthropic: analyze_document, and the reply was the file's summary)",
+        "notes": (
+            "A question about a fact in one named file. Served, it reached "
+            "analyze_document and got the whole summary with the answer (28) inside it. "
+            "Arch 2026-12-05 (on the issue): a new READ entry, answer_document_question, "
+            "with the qa_document alias moved to it; the whole message goes to the "
+            "question handler, nothing extracted. CXO's bar is judged on a SERVED turn: "
+            "'From harbor-report.pdf:' and the answer in a sentence, no summary."
+        ),
+    },
+    {
+        "phrase": "what does harbor-report.pdf say about section 3?",
+        "category": "ANALYSIS",
+        "expected": "action:answer_document_question",
+        "source": "issue-2541 2026-12-05 (Lead; a second question form for the same entry, Arch's ruling)",
+        "notes": (
+            "The 'what does X say about Y' form. The legacy classifier normalizes "
+            "'what_does' to qa_document, which is this entry's alias since 2541. "
+            "Controls for the same screen: 'summarize the document' and 'analyze the "
+            "file I uploaded' keep their own operations."
+        ),
+    },
     # Issue 2512 (2026-12-04): a deliberate leading mark. Routing row only.
     {
         "phrase": "add a todo: zz handle the vendor call",
