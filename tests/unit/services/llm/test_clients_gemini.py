@@ -105,5 +105,9 @@ class TestGeminiConfig:
         result = resolve_model(LLMProvider.GEMINI, "conversation")
         assert result == LLMModel.GEMINI_FLASH  # default tier
 
-        result = resolve_model(LLMProvider.GEMINI, "reasoning")
-        assert result == LLMModel.GEMINI_PRO  # heavy tier
+        # Issue 2548: no task is on the heavy tier any more ("reasoning" was deleted, so
+        # the name falls to the default tier). The heavy mapping itself is still there.
+        from services.llm.config import PROVIDER_MODELS
+
+        assert resolve_model(LLMProvider.GEMINI, "reasoning") == LLMModel.GEMINI_FLASH
+        assert PROVIDER_MODELS["gemini"]["heavy"] == LLMModel.GEMINI_PRO

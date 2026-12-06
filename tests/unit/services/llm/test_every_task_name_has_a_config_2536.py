@@ -181,14 +181,54 @@ def test_the_seven_are_on_the_default_tier_on_every_provider(name):
 
 @pytest.mark.parametrize("name", SEVEN)
 def test_only_the_tier_changed_for_the_seven(name):
-    """They were getting ``reasoning``'s temperature and max_tokens; they still do."""
-    assert MODEL_CONFIGS[name]["temperature"] == MODEL_CONFIGS["reasoning"]["temperature"]
-    assert MODEL_CONFIGS[name]["max_tokens"] == MODEL_CONFIGS["reasoning"]["max_tokens"]
+    """They were getting ``reasoning``'s temperature and max_tokens (0.7 and 2000); they
+    still do. ``reasoning`` itself was deleted by issue 2548, so the values are named."""
+    assert MODEL_CONFIGS[name]["temperature"] == 0.7
+    assert MODEL_CONFIGS[name]["max_tokens"] == 2000
+    assert UNKNOWN_TASK_CONFIG["temperature"] == 0.7
+    assert UNKNOWN_TASK_CONFIG["max_tokens"] == 2000
 
 
-def test_the_two_chosen_heavy_tasks_stay_heavy():
-    assert MODEL_CONFIGS["reasoning"]["model_tier"] == "heavy"
-    assert MODEL_CONFIGS["github_content_generation"]["model_tier"] == "heavy"
+# Issue 2548 (Arch, mail 01M95Z1GEH): heavy only with a reason.
+def test_a_heavy_entry_carries_a_reason():
+    """REMOVED by issue 2548: ``test_the_two_chosen_heavy_tasks_stay_heavy``. Nothing
+    called ``reasoning`` or ``github_content_generation``, so both entries are gone and
+    this replaces that pin: any heavy entry must say why."""
+    for name, config in MODEL_CONFIGS.items():
+        if config.get("model_tier") == "heavy":
+            reason = config.get("heavy_reason")
+            assert (
+                isinstance(reason, str) and len(reason.strip()) >= 20
+            ), f"{name} is on the heavy tier with no heavy_reason; a reason is Arch's ruling"
+
+
+def test_the_reason_check_bites(monkeypatch):
+    monkeypatch.setitem(MODEL_CONFIGS, "made_up_heavy_2548", {"model_tier": "heavy"})
+    with pytest.raises(AssertionError, match="no heavy_reason"):
+        test_a_heavy_entry_carries_a_reason()
+    monkeypatch.setitem(
+        MODEL_CONFIGS,
+        "made_up_heavy_2548",
+        {"model_tier": "heavy", "heavy_reason": "a made-up reason long enough to count"},
+    )
+    test_a_heavy_entry_carries_a_reason()
+
+
+def test_no_entry_is_heavy_today_and_the_two_old_names_fall_to_default():
+    assert [n for n, c in MODEL_CONFIGS.items() if c.get("model_tier") == "heavy"] == []
+    for name in ("reasoning", "github_content_generation"):
+        assert name not in MODEL_CONFIGS
+        assert task_config_for(name) is UNKNOWN_TASK_CONFIG
+        for provider in (LLMProvider.ANTHROPIC, LLMProvider.OPENAI):
+            assert resolve_model(provider, name) == PROVIDER_MODELS[provider.value]["default"]
+
+
+def test_every_tier_named_in_the_table_exists_for_both_providers():
+    tiers = {c.get("model_tier", "default") for c in MODEL_CONFIGS.values()}
+    assert tiers <= {"default", "light", "heavy"}
+    for provider in ("anthropic", "openai"):
+        for tier in tiers:
+            assert tier in PROVIDER_MODELS[provider]
 
 
 def test_an_unknown_name_gets_the_default_tier_and_says_so():

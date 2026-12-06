@@ -23,6 +23,12 @@ class LLMModel(Enum):
     # claude-haiku-4-5 is the cheapest current Anthropic model ($1/$5 per MTok).
     CLAUDE_HAIKU = "claude-haiku-4-5"
 
+    # Issue 2548: named so a measurement harness can point a tier at it. NO tier in
+    # PROVIDER_MODELS and no alias resolves to it, so no app path sends to it (pinned in
+    # tests/unit/services/llm/test_haiku_55_measurement_shape_2548.py). Moving a tier to
+    # it is its own change under rule 7 (Arch, mail 01M95Z1GEH).
+    CLAUDE_HAIKU_55 = "claude-haiku-5-5"
+
     # OpenAI models
     GPT4 = "gpt-4o"
     GPT35 = "gpt-4o-mini"
@@ -42,6 +48,31 @@ class LLMModel(Enum):
 # do nothing here. If it doesn't, add the model-id string to this set.
 MODELS_WITHOUT_TEMPERATURE: set[str] = {
     "claude-opus-4-8",  # Extended-thinking model; temperature deprecated
+}
+
+
+# Issue 2548 (Arch, mail 01M95Z1GEH): what a model needs in its request, as DATA. The
+# Anthropic leg reads the row for the model it is about to call; it never tests a model
+# id itself. Keys, all optional:
+#   "omit_temperature": True  -> no ``temperature`` in the payload.
+#   "thinking": {...}         -> sent as the request's ``thinking``.
+#   "extra_body": {...}       -> sent through the SDK's ``extra_body`` (the pinned SDK,
+#                                anthropic 0.69.0, has no ``output_config`` parameter;
+#                                the upgrade is issue 2565).
+#   "min_max_tokens": N       -> ``max_tokens`` is raised to at least N (thinking counts
+#                                toward it).
+# claude-haiku-5-5 (source: Anthropic's API reference as packaged with the seat tooling,
+# cached 2026-11-03, and CIO's read of the pricing page, 2026-12-05): any non-default
+# ``temperature`` is a 400; thinking is on by default and may be disabled at effort
+# high or below. This row is the first measurement arm: thinking off, which is the
+# closest to how claude-haiku-4-5 is called today. The second arm (thinking on, effort
+# low) is set by the measurement harness, not here. What is measured is what ships:
+# the tier move uses this same row.
+MODEL_REQUEST_SHAPES: Dict[str, Dict[str, Any]] = {
+    "claude-haiku-5-5": {
+        "omit_temperature": True,
+        "thinking": {"type": "disabled"},
+    },
 }
 
 
@@ -72,7 +103,16 @@ PROVIDER_MODELS: Dict[str, Dict[str, LLMModel]] = {
 }
 
 # Task configurations — provider-agnostic.
-# "model_tier" selects from PROVIDER_MODELS: "default" or "heavy".
+# "model_tier" selects from PROVIDER_MODELS: "default", "light" or "heavy".
+# Issue 2548 (Arch's ruling, 2026-12-06, mail 01M95Z1GEH): the tier is code's choice.
+#   default: anything that answers the person.
+#   light:   a sub-step whose output feeds another call (map, classify, extract).
+#   heavy:   only with a reason. A heavy entry carries a ``heavy_reason`` string, and the
+#            census test fails on one without it. A reason is Arch's ruling, not a
+#            default. No entry is heavy today: ``reasoning`` and
+#            ``github_content_generation`` were the last two, no call site named either
+#            (traced 2026-12-06), and both were deleted. A name with no entry gets
+#            ``UNKNOWN_TASK_CONFIG``, the default tier.
 # Issue 2536 (Arch's ruling, 2026-12-05): what a task name with NO entry below gets.
 # It used to get ``MODEL_CONFIGS["reasoning"]``, the heavy tier, so a name nobody had
 # listed bought the top model on the person's own key (every document summary ran on
@@ -104,20 +144,10 @@ MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
         "temperature": 0.3,
         "max_tokens": 500,
     },
-    "reasoning": {
-        "model_tier": "heavy",
-        "temperature": 0.7,
-        "max_tokens": 2000,
-    },
     "code_generation": {
         "model_tier": "default",
         "temperature": 0.5,
         "max_tokens": 1500,
-    },
-    "github_content_generation": {
-        "model_tier": "heavy",
-        "temperature": 0.7,
-        "max_tokens": 3000,
     },
     # Issue #907: Conversational floor — contextual LLM responses for unmatched queries
     "conversation": {
