@@ -71,3 +71,4 @@
 - V1 (ADR-086, trust as visible grants): the one step on xian is his word on the promotion carrying the user_grants migration (Arch 01M94DWF08). Ask at promotion, not at build.
 - Sun 12-06: walk the Ship 072 week review with xian in conversation (his word 12-05: discuss tomorrow; Ship publishes Tue 12-08). Waitlist invitation plan (PPM, HOST; 01M94EYKZK) for him to read tomorrow.
 - Anthropic $10 day stop: I read xian's card 'Anything bigger needs your yes' as an approved relay lifting the line for that run (01M94F4XAC). Confirm with xian Sun 12-06; until then no run over $10 without my relay.
+- Approval relays for over-$10 Anthropic runs: name the run and cap in the mail subject (convention; the binder checks only that the id is a mail from exec).
