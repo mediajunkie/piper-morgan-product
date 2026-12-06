@@ -23,10 +23,10 @@ class LLMModel(Enum):
     # claude-haiku-4-5 is the cheapest current Anthropic model ($1/$5 per MTok).
     CLAUDE_HAIKU = "claude-haiku-4-5"
 
-    # Issue 2548: named so a measurement harness can point a tier at it. NO tier in
-    # PROVIDER_MODELS and no alias resolves to it, so no app path sends to it (pinned in
-    # tests/unit/services/llm/test_haiku_55_measurement_shape_2548.py). Moving a tier to
-    # it is its own change under rule 7 (Arch, mail 01M95Z1GEH).
+    # Issue 2548: Anthropic's light tier since 2026-12-06 (Arch's ruling, mail
+    # 01M963XP5R). The four light tasks resolve to it; the router does NOT (its tier is
+    # "routing", still claude-haiku-4-5). $0.10 / $0.50 per MTok up to a 100,000-token
+    # prompt (services/llm/spend_cap.py).
     CLAUDE_HAIKU_55 = "claude-haiku-5-5"
 
     # OpenAI models
@@ -64,10 +64,10 @@ MODELS_WITHOUT_TEMPERATURE: set[str] = {
 # claude-haiku-5-5 (source: Anthropic's API reference as packaged with the seat tooling,
 # cached 2026-11-03, and CIO's read of the pricing page, 2026-12-05): any non-default
 # ``temperature`` is a 400; thinking is on by default and may be disabled at effort
-# high or below. This row is the first measurement arm: thinking off, which is the
-# closest to how claude-haiku-4-5 is called today. The second arm (thinking on, effort
-# low) is set by the measurement harness, not here. What is measured is what ships:
-# the tier move uses this same row.
+# high or below. This row is the measured shape that ships: thinking off, the closest to
+# how claude-haiku-4-5 was called. The other arm (thinking on, effort low) was measured
+# on 2026-12-06 and came out close on every figure; thinking off is the simpler one.
+# Records: dev/2026/12/06/2548-haiku55/.
 MODEL_REQUEST_SHAPES: Dict[str, Dict[str, Any]] = {
     "claude-haiku-5-5": {
         "omit_temperature": True,
@@ -88,7 +88,13 @@ PROVIDER_MODELS: Dict[str, Dict[str, LLMModel]] = {
         # constrained classification-shaped calls (inversion routing). Providers
         # without an explicit light entry fall back to "default" in
         # resolve_model (provider_models.get(tier, provider_models["default"])).
-        "light": LLMModel.CLAUDE_HAIKU,
+        # Issue 2548 (2026-12-06): claude-haiku-5-5. Measured before the move, each task
+        # on its own evidence (Arch's bar, mail 01M962KS5M): document_map on eight
+        # summaries of three files (CXO); todo_selection 13 of 13 rows and document_mode
+        # 8 of 8 rows identical x6; milestone_resolution 7 of 8, where "when's the
+        # milestone deadline" now gets the list of milestones with their dates instead
+        # of the next one (CXO and PPM chose the list). The ROUTER is not on this tier.
+        "light": LLMModel.CLAUDE_HAIKU_55,
         # "routing" tier (issue 2548, Arch's ruling 2026-12-06, mail 01M962KS5M): the
         # inversion router's model, on its own tier so that a cheap move of the light
         # tier can never carry the router with it. The router's model is catalog-level:

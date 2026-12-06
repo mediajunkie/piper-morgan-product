@@ -61,6 +61,11 @@ PHRASES = [
     "status of the Fast Follow milestone",
     "any update on the next milestone",
     "what's the next milestone?",
+    # CHANGED EXPECTATION, 2026-12-06 (issue 2548; CXO 01M964GVZF and PPM 01M964H133, on
+    # the rendered replies): this sentence names no milestone, and the answer is the LIST
+    # of milestones with their due dates (outcome ``none``), not the next one. Haiku 4.5
+    # answered ``next`` 6 of 6; Haiku 5.5, the light tier since that day, answers
+    # ``none`` 5 of 6 and ``tie`` 1 of 6, and both of those render the list.
     "when's the milestone deadline",
     # two more "next" asks
     "which milestone is due next?",
