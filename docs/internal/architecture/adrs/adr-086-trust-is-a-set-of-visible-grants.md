@@ -56,6 +56,9 @@
    - **Every surface reads `has_grant`,** MCP and the plugin's tools included. A revoke is then true everywhere from the next call, not only the next chat turn.
    - **Person data:** the grant record and the evidence behind a proposal join the erase plan, and the export path where one exists, in the change that creates them. The evidence holds counts and references, never content.
    - **The migration** adds one table, changes no existing row, and rolls back by dropping it. xian's word is needed for the promotion that carries it.
+   - **The destructive-confirm promise is pinned** (HOST, 01M94EJHJ5): with every capability granted, a delete, an erase and an unlink still ask. The page doesn't say "Piper will always ask before deleting anything" until this pin exists.
+   - **Declines cool down for 14 days,** stored on the decline record, checked before any proposal of the same capability, and pinned (CXO's length, 01M94EGJBG).
+   - **First-build scope (PPM, 01M94EPVXZ):** hints, suggestions, push insights and premonitions are grantable. "Acting without asking" is shown and not grantable. An account whose `working_mode` is "execute" today sees it as on, with a way to turn it off.
 
 ## Consequences
 
