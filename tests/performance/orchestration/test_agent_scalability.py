@@ -335,9 +335,16 @@ class TestPerformanceRegression:
         std_dev = statistics.stdev(baseline_times)
         coefficient_of_variation = std_dev / mean_time
 
-        assert (
-            coefficient_of_variation <= 0.3
-        ), f"High performance variance: {coefficient_of_variation}"
+        # REMOVED BOUND, issue 2566 (Arch's ruling 2026-12-06, mail 01M965YEKY; the twin of
+        # 2518): this used to assert coefficient_of_variation <= 0.3. The coordinator is a
+        # mock, so the variation of its timings measures the machine, not our code. It
+        # failed once at 0.386 while two full suites ran at once, on a branch that changed
+        # only a test fixture, and passed alone straight after. The figure is printed,
+        # not asserted. The mean bound stays until it fails on the record.
+        print(
+            f"baseline timings: mean {mean_time:.1f} ms, "
+            f"coefficient of variation {coefficient_of_variation:.3f} (reported, not asserted)"
+        )
         assert mean_time <= 200, f"Baseline performance exceeded target: {mean_time}ms"
 
     @pytest.mark.asyncio
