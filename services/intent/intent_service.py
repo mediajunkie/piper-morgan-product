@@ -7493,6 +7493,86 @@ class IntentService:
             requires_clarification=False,
         )
 
+    async def _handle_answer_document_question(
+        self, intent: Intent, workflow_id: str
+    ) -> IntentProcessingResult:
+        """Issue 2541 (Arch's ruling, 2026-12-05): a question about one of the person's
+        own files is ANSWERED from that file, not summarized.
+
+        Until this entry, a document question was the analyze operation (the
+        ``qa_document`` alias, Arch's 10-23 ruling), and analyze summarizes: served on
+        beta 2026-12-05, "how many bags did section 2 collect in harbor-report.pdf?" got
+        the file's whole summary. The question handler existed with only a REST caller.
+
+        The file is resolved by the SAME owner-scoped resolver summarize and analyze use
+        (``resolve_held_files``); the person's whole message is passed to
+        ``handle_question_document`` unchanged (no extraction: the model reads the
+        question with the file). The reply's first line is written by code.
+        """
+        ctx = intent.context or {}
+        user_id = _principal_from_intent(intent)
+        message = getattr(intent, "original_message", None) or ctx.get("original_message") or ""
+        intent_data = {
+            "category": intent.category.value,
+            "action": "answer_document_question",
+            "confidence": intent.confidence,
+        }
+
+        def _said(text: str, *, success: bool = True, **extra: Any) -> IntentProcessingResult:
+            return IntentProcessingResult(
+                success=success,
+                message=text,
+                intent_data={**intent_data, **extra},
+                workflow_id=workflow_id,
+                requires_clarification=False,
+            )
+
+        from services.analysis.document_analyzer import UnsupportedDocumentTypeError
+        from services.intent_service.document_handlers import (
+            handle_question_document,
+            question_reply,
+            resolve_held_files,
+        )
+
+        bound = (
+            await resolve_held_files(message, user_id, "answer_document_question")
+            if user_id and message
+            else []
+        )
+        if not bound:
+            # The analyze path's existing line for the same case (#2138, CXO).
+            return _said(
+                "I don't see that document among your uploads. "
+                "Paste the text here and I'll work with it.",
+                reason="no_file_bound",
+            )
+        if len(bound) > 1:
+            listing = "\n".join(f"- {f['filename']}" for f in bound)
+            return _said(
+                "You've uploaded a few files and I'm not sure which one you mean:\n"
+                f"{listing}\nTell me the exact file name, or paste the text here.",
+                candidates=[f["filename"] for f in bound],
+            )
+
+        held = bound[0]
+        try:
+            result = await handle_question_document(held["file_id"], message, str(user_id))
+        except FileNotFoundError:
+            return _said(
+                f"I found '{held['filename'] or 'that file'}' in your files but couldn't "
+                "read its content. It may have been removed. Try uploading it again.",
+                success=False,
+                file_id=held["file_id"],
+            )
+        except UnsupportedDocumentTypeError as e:
+            return _said(str(e), success=False, file_id=held["file_id"])
+        return _said(
+            question_reply(result),
+            file_id=result["file_id"],
+            filename=result["filename"],
+            found=result.get("found"),
+        )
+
     async def _handle_update_document_notion(
         self, intent: Intent, workflow_id: str, session_id: str
     ) -> IntentProcessingResult:
