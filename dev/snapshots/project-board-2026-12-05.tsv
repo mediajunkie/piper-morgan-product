@@ -2319,7 +2319,24 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2537	OPEN	Production		One helper for unwrapping a model's JSON from a code fence (six copies, each different)	owner:lead		
 2538	OPEN	Production		Self-host setup says it is using a saved key that the account copy then refuses; the first chat turn says to add a key	owner:arch		
 2539	CLOSED	Production		'link owner/repo' with no project is not recognized on Anthropic (legacy name link_github_repo); on OpenAI the follow-up falsely says GitHub must be connected	owner:arch		COMPLETED
-2540	OPEN	Production		Chat page: say more than 'Thinking...' when a turn takes longer than about 8 seconds	owner:lead		
-2541	OPEN	Production		Chat has no path to a question about a document: 'how many bags did section 2 collect in harbor-report.pdf?' gets the summary, not the answer	owner:arch		
+2540	CLOSED	Production		Chat page: say more than 'Thinking...' when a turn takes longer than about 8 seconds	owner:lead		COMPLETED
+2541	OPEN	Production		Chat has no path to a question about a document: 'how many bags did section 2 collect in harbor-report.pdf?' gets the summary, not the answer	owner:lead		
 2542	CLOSED	Production		A cut or unparseable summary reply is shown to the person as 'Parsing Error'	owner:lead		COMPLETED
-2543	OPEN	Production		After a link question, the floor answers a released turn with a false claim that linking needs GitHub set up	owner:arch		
+2543	OPEN	Production		After a link question, the floor answers a released turn with a false claim that linking needs GitHub set up	owner:lead		
+2544	OPEN	Ongoing		Flaky test: a multi-intent pin compares two replies that include live git state, and fails when origin/main moves mid-test	owner:lead		
+2545	OPEN	Production		'I think I'm tracking 1 project for you.' hedges an exact count from the person's own data (list_projects route); the other route says 'You have 3 active projects:'	owner:lead		
+2547	OPEN	Production		Per-account spend cap on the person's own key: count from provider usage, tell the person when it's reached, configurable over time	owner:arch		
+2548	OPEN	Production		Piper steers model choice per task deliberately (tiers with reasons), including sub-steps and subagents on a person's key (BYOC)	owner:arch		
+2549	OPEN	Production		EPIC V1: Trust as visible grants: what Piper may do, readable and changeable by the person; Piper proposes a promotion from its track record	epic,owner:arch		
+2550	OPEN	Production		EPIC V2: Learning from correction: a correction log the person can read; a repeated correction becomes a proposed, visible, undoable preference	epic,owner:arch		
+2551	OPEN	Production		EPIC V3: A standup that saves a check: decisions first, live not merged, whose problem and blocking marked, says what it couldn't read, commitments aging; invited on day one	epic,owner:cxo		
+2552	OPEN	Production		EPIC V4: One cadence: Piper wakes once a day, only within what the person has granted	epic,owner:arch		
+2553	OPEN	Production		EPIC D1: One document record: one parent record per document whatever its source; the dead code goes	epic,owner:lead		
+2554	OPEN	Production		EPIC D2: Erase and derived data follow the document; every new store named in erase_user's plan in the change that creates it	epic,owner:lead		
+2555	OPEN	Production		EPIC D3: Uploads indexed by default, locally (D3a local embeddings, D3b ingest on upload, D3c every readable type); the reply says it indexed	epic,owner:lead		
+2556	OPEN	Production		EPIC D4: Associations, not buckets: documents with projects and chats, many to many, documents first; associations confer no access	epic,owner:lead		
+2557	OPEN	Production		EPIC D5: Search covers every document Piper holds; Notion is one source; the reply says what it searched and what it didn't	epic,owner:arch		
+2558	OPEN	Production		EPIC D6: What Piper kept is visible and removable, per document; removal never touches the original	epic,owner:lead		
+2559	OPEN	Production		EPIC D7: Long documents read whole: summaries (served 12-05) and questions in pieces	epic,owner:lead		
+2560	OPEN	Production		EPIC D8: Document viewer and lifecycle	epic,owner:ppm		
+2561	OPEN	Production		EPIC S1: Self-hosted beta for a small group: owner setup, the key step, HTTPS group access on the owner's private network, releases	epic,owner:host		
