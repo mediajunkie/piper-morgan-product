@@ -74,3 +74,12 @@ Only the person's own account can answer it, and only a yes grants.
 On a seat account: quote the page whole (heading, intro, five rows, Connected-apps line); turn one on through the confirm; reload and show its state and how it got there; turn it off and quote the line; send one turn and show the behaviour is off from the next message; the standup offer in chat, answered `no` (cooling), `yes` and with no offer pending. Each reply whole. A grant that appears on the page and doesn't change the behaviour, or the reverse, fails regardless of the words.
 
 Verified how: Arch's ADR mail, HOST's two mails read whole and PPM's rulings. Not verified: the ADR text itself, any code, any existing trust copy in the product.
+
+## Updates after the rulings (Arch 01M94F00JR, PPM 01M94EPVXZ, HOST 01M94EJHJ5), same day
+
+- **First-build scope:** four capabilities are grantable (hints, suggestions, push insights, premonitions). **"Doing routine things without asking first" is shown, off, and not grantable.** Its row has no `Turn on` button. Instead of the button, one line: `You can't turn this on from here right now.` (no "yet", no promise). Its one-line description stays and says plainly what it would cover.
+- **If an account's hidden working mode is on today,** the row shows `On` with `Turn off` and `Piper has been doing this since before this page existed.` (a true statement about a grant not made here). Turning it off follows the same revoke line.
+- **The delete promise** (`Piper will still always ask before deleting anything.`) is in the page's intro and the fifth row's line only once HOST's pin exists (with every capability granted, a delete, an erase and an unlink still ask). Until then the intro omits that sentence.
+- **Turning on from the page without a proposal is allowed,** with the confirm. The cooling is 14 days and enforced in code, so the "no" line may say `I won't ask again for two weeks.`
+- **Revoke:** no confirm; the row's state flips on the page itself, then the line `Turned off. Piper will stop {phrase} from your next message.` (HOST: show the flip, not only the sentence.)
+- **Still owed from Lead:** what each of the four grantable capabilities does today in one sentence. My one-liners wait on it.
