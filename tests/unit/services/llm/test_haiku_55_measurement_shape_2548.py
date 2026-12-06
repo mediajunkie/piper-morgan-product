@@ -1,10 +1,10 @@
-"""Issue 2548: claude-haiku-5-5 can be measured, and nothing in the app reaches it.
+"""Issue 2548: claude-haiku-5-5 is Anthropic's light tier; the router does not reach it.
 
 Arch's ruling (2026-12-06, mail 01M95Z1GEH) and HOST's conditions (01M95YZKW3):
 
 - the request shape is DATA (``MODEL_REQUEST_SHAPES``), read by the Anthropic leg;
-- no ``PROVIDER_MODELS`` tier and no alias resolves to ``claude-haiku-5-5``, so only a
-  measurement harness names it;
+- since 2026-12-06 exactly the four light tasks resolve to ``claude-haiku-5-5`` on
+  Anthropic; the router, every other task, every alias and every other provider do not;
 - a reply that starts with a thinking block is read by block type;
 - two rate cards: the settled amount takes the card the provider's counts select, the
   upper estimate always takes the dearer card, and a card that can't be chosen refuses.
@@ -59,21 +59,43 @@ def _config(model, temperature=0.3, max_tokens=300):
     }
 
 
-# --- nothing in the app reaches the model ---------------------------------------------
+# --- exactly the four light tasks reach the model, and the router does not -------------
+# REPLACED 2026-12-06 (Arch, mail 01M963XP5R): until the tier moved, two pins here said
+# that NO tier, alias or task name resolved to claude-haiku-5-5. The light tier on
+# Anthropic now names it, so the pins say exactly who reaches it.
+
+LIGHT_TASKS = {"document_map", "document_mode", "milestone_resolution", "todo_selection"}
 
 
-def test_no_tier_and_no_alias_resolves_to_haiku_55():
+def test_only_anthropics_light_tier_names_haiku_55_and_no_alias_does():
     assert LLMModel.CLAUDE_HAIKU_55.value == HAIKU_55
-    for provider, tiers in PROVIDER_MODELS.items():
-        for tier, model in tiers.items():
-            assert model.value != HAIKU_55, f"{provider}/{tier} points at {HAIKU_55}"
+    named = {
+        (provider, tier)
+        for provider, tiers in PROVIDER_MODELS.items()
+        for tier, model in tiers.items()
+        if model.value == HAIKU_55
+    }
+    assert named == {("anthropic", "light")}
     assert HAIKU_55 not in MODEL_ALIASES.values()
     assert HAIKU_55 not in MODEL_ALIASES
 
 
-def test_no_task_name_resolves_to_haiku_55_on_any_provider():
+def test_exactly_the_four_light_tasks_resolve_to_haiku_55_on_anthropic():
+    names = list(MODEL_CONFIGS) + ["a-name-nobody-listed-2548"]
+    reach = {n for n in names if resolve_model(LLMProvider.ANTHROPIC, n).value == HAIKU_55}
+    assert reach == LIGHT_TASKS
+
+
+def test_the_router_does_not_reach_haiku_55():
+    assert resolve_model(LLMProvider.ANTHROPIC, "inversion_routing").value == "claude-haiku-4-5"
+    assert MODEL_CONFIGS["inversion_routing"]["model_tier"] == "routing"
+
+
+def test_no_task_reaches_haiku_55_on_another_provider():
     names = list(MODEL_CONFIGS) + ["a-name-nobody-listed-2548"]
     for provider in LLMProvider:
+        if provider is LLMProvider.ANTHROPIC:
+            continue
         for name in names:
             assert resolve_model(provider, name).value != HAIKU_55
 
@@ -161,10 +183,38 @@ def test_cached_tokens_count_toward_the_prompt_length():
 
 
 def test_the_upper_estimate_always_takes_the_dearer_card():
+    """300 characters at this model's 2.78 characters per token is 108 tokens."""
     small = spend_cap.upper_usd(HAIKU_55, 300, 100)
-    assert small == pytest.approx((100 * 0.50 * 1.25 + 100 * 2.50) / 1e6)
+    assert small == pytest.approx((108 * 0.50 * 1.25 + 100 * 2.50) / 1e6)
     settled = spend_cap.usage_usd(HAIKU_55, {"input_tokens": 100, "output_tokens": 100})
     assert small > settled
+
+
+# --- characters per token for the upper estimate (Arch 01M962KS5M, HOST 01M9638QHT) ----
+
+
+def test_haiku_55_is_estimated_on_its_measured_characters_per_token():
+    assert spend_cap.chars_per_token_for(HAIKU_55) == 2.78
+    # The measurement this figure comes from: 113,322 characters over 40,710 tokens.
+    assert round(113_322 / 40_710, 2) == 2.78
+
+
+def test_a_model_with_no_figure_keeps_three_characters_per_token():
+    for model in ("claude-haiku-4-5", "claude-sonnet-4-6", "gpt-4o", "gpt-4o-mini"):
+        assert spend_cap.chars_per_token_for(model) == 3
+    assert spend_cap.upper_usd("claude-haiku-4-5", 300, 100) == pytest.approx(
+        (100 * 1.00 * 1.25 + 100 * 5.00) / 1e6
+    )
+
+
+def test_the_estimate_covers_the_measured_router_prompt():
+    """The router corpus measured 2.81 characters per token on this model, so an
+    estimate at 2.78 counts more tokens than were billed."""
+    chars, billed_tokens = 7_799_442, 2_773_808
+    import math
+
+    assert math.ceil(chars / spend_cap.chars_per_token_for(HAIKU_55)) >= billed_tokens
+    assert math.ceil(chars / 3) < billed_tokens  # what the default would have reserved
 
 
 def test_a_card_that_cannot_be_chosen_refuses():
