@@ -7529,6 +7529,8 @@ class IntentService:
 
         from services.analysis.document_analyzer import UnsupportedDocumentTypeError
         from services.intent_service.document_handlers import (
+            QUESTION_UNFINISHED_LINE,
+            QuestionReplyUnreadable,
             handle_question_document,
             question_reply,
             resolve_held_files,
@@ -7566,6 +7568,8 @@ class IntentService:
             )
         except UnsupportedDocumentTypeError as e:
             return _said(str(e), success=False, file_id=held["file_id"])
+        except QuestionReplyUnreadable:
+            return _said(QUESTION_UNFINISHED_LINE, success=False, file_id=held["file_id"])
         return _said(
             question_reply(result),
             file_id=result["file_id"],

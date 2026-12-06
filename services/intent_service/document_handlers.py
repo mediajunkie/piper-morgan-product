@@ -272,6 +272,12 @@ async def resolve_held_files(
 QUESTION_SOURCE_LINE = "From {filename}:"
 # Added by code after a not-found answer when only part of the file was read.
 QUESTION_MAYBE_UNREAD_LINE = "It may be in a part I didn't read."
+# CXO's two fixes (2026-12-05, mail 01M94B2H55). A question reads one piece, and "the
+# first 1 of N parts" reads wrong, so the question path has its own note.
+QUESTION_FIRST_PART_LINE = "I read only the first part of this file, 1 of {total}."
+# The sibling of issue 2542's line: a reply that set out to be JSON (it opens with a
+# brace or a code fence) and cannot be read is never shown to the person.
+QUESTION_UNFINISHED_LINE = "I couldn't finish answering that. Please try again."
 # The model reads this; no person does. The last sentence is CXO's prompt line; the
 # not-found sentence it asks for is hers too. A rule-7 candidate with the entry.
 QUESTION_PROMPT = (
@@ -351,7 +357,17 @@ async def handle_question_document(file_id: str, question: str, user_id: str) ->
             response_format={"type": "json_object"},
             user_id=user_id,
         )
-        answer, found = _read_question_reply(reply)
+        try:
+            answer, found = _read_question_reply(reply)
+        except QuestionReplyUnreadable as e:
+            # The log says what failed and none of the reply's text (it quotes the file).
+            logger.error(
+                "document_question_reply_unreadable",
+                file_id=file_id,
+                reason=str(e),
+                reply_chars=len(reply or ""),
+            )
+            raise
 
         return {
             "file_id": file_id,
@@ -364,20 +380,32 @@ async def handle_question_document(file_id: str, question: str, user_id: str) ->
         }
 
 
+class QuestionReplyUnreadable(Exception):
+    """Issue 2541 (CXO): the model's reply set out to be JSON and could not be read."""
+
+
 def _read_question_reply(reply: str):
     """Issue 2541: ``(answer, found)`` from the model's JSON reply. ``found`` is True or
-    False as the model set it, or None when the reply was not the JSON asked for; then
-    the reply's own text is the answer and nothing is claimed about the flag."""
+    False as the model set it, or None when the reply is plain prose; then the reply's
+    own text is the answer and nothing is claimed about the flag. A reply that opens
+    with a brace or a code fence and cannot be read raises ``QuestionReplyUnreadable``."""
     import json
 
     from services.analysis.summary_parser import SummaryParser
 
     text = (reply or "").strip()
+    # A reply that opens like JSON was meant to be the JSON asked for. If it cannot be
+    # read (cut short, malformed, or missing its answer), it is unreadable, not prose.
+    meant_as_json = text.startswith("{") or text.startswith("```")
     try:
         data = json.loads(SummaryParser._without_code_fence(text))
     except (ValueError, TypeError):
+        if meant_as_json:
+            raise QuestionReplyUnreadable("not valid JSON") from None
         return text, None
     if not isinstance(data, dict) or not isinstance(data.get("answer"), str):
+        if meant_as_json:
+            raise QuestionReplyUnreadable("no answer in the JSON")
         return text, None
     found = data.get("found")
     return data["answer"].strip(), found if isinstance(found, bool) else None
@@ -392,7 +420,11 @@ def question_reply(result: Dict) -> str:
     lines.append(result.get("answer") or "")
     read, total = result.get("parts_read") or 0, result.get("parts_in_file") or 0
     if 0 < read < total:
-        note = PARTIAL_READ_LINE.format(read=read, total=total)
+        note = (
+            QUESTION_FIRST_PART_LINE.format(total=total)
+            if read == 1
+            else PARTIAL_READ_LINE.format(read=read, total=total)
+        )
         if result.get("found") is False:
             note += " " + QUESTION_MAYBE_UNREAD_LINE
         lines.append(note)

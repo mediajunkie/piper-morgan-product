@@ -91,8 +91,8 @@ def test_a_not_found_answer_on_a_whole_read_gets_no_note():
 
 def test_a_partial_read_says_how_much_was_read_after_the_answer():
     reply = dh.question_reply(_result(parts_in_file=34, parts_read=1))
-    assert reply.endswith("\n\nI read the first 1 of 34 parts of this file.")
-    assert "It may be" not in reply
+    assert reply.endswith("\n\nI read only the first part of this file, 1 of 34.")
+    assert "It may be" not in reply and "first 1 of" not in reply
 
 
 def test_a_not_found_answer_on_a_partial_read_adds_the_one_sentence():
@@ -100,14 +100,15 @@ def test_a_not_found_answer_on_a_partial_read_adds_the_one_sentence():
         _result(answer="The file doesn't say.", found=False, parts_in_file=34, parts_read=1)
     )
     assert reply.endswith(
-        "\n\nI read the first 1 of 34 parts of this file. It may be in a part I didn't read."
+        "\n\nI read only the first part of this file, 1 of 34. "
+        "It may be in a part I didn't read."
     )
 
 
 def test_with_no_flag_the_code_claims_nothing_about_it():
     reply = dh.question_reply(_result(found=None, parts_in_file=3, parts_read=1))
     assert "It may be in a part I didn't read." not in reply
-    assert "I read the first 1 of 3 parts of this file." in reply
+    assert "I read only the first part of this file, 1 of 3." in reply
 
 
 def test_the_lines_are_cxos():
@@ -131,12 +132,47 @@ def test_the_flag_is_the_models_own():
     assert dh._read_question_reply(fenced) == ("28 bags.", True)
 
 
-@pytest.mark.parametrize(
-    "reply", ["Section 2 collected 28 bags.", '{"answer": 28}', "[1, 2]", '{"found": true}', ""]
-)
-def test_a_reply_that_is_not_the_json_asked_for_is_shown_as_text_with_no_flag(reply):
+@pytest.mark.parametrize("reply", ["Section 2 collected 28 bags.", "28 bags [section 2].", ""])
+def test_plain_prose_is_shown_as_the_answer_with_no_flag(reply):
     answer, found = dh._read_question_reply(reply)
     assert answer == reply.strip() and found is None
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        '{"answer": "Section 2 collected 28 ba',  # cut short
+        '```json\n{"answer": "Section 2 collec',  # cut inside a fence
+        '{"answer": 28}',  # the answer is not text
+        '{"found": true}',  # no answer
+        "{not json at all}",
+        "```json\n[1, 2]\n```",
+    ],
+)
+def test_a_reply_that_set_out_to_be_json_and_cannot_be_read_is_unreadable(reply):
+    """CXO's second fix: never shown to the person as the answer."""
+    with pytest.raises(dh.QuestionReplyUnreadable):
+        dh._read_question_reply(reply)
+
+
+@pytest.mark.asyncio
+async def test_an_unreadable_reply_says_cxos_line_and_none_of_the_reply(intent_service):
+    with (
+        patch(_HELD, new=AsyncMock(return_value=[_FILE])),
+        patch(_ASK, new=AsyncMock(side_effect=dh.QuestionReplyUnreadable("not valid JSON"))),
+    ):
+        out = await intent_service._handle_answer_document_question(_intent(), "wf-1")
+    assert out.message == "I couldn't finish answering that. Please try again."
+    assert out.success is False and "From harbor-report.pdf" not in out.message
+
+
+def test_the_two_fixed_lines_are_cxos():
+    assert dh.QUESTION_FIRST_PART_LINE == "I read only the first part of this file, 1 of {total}."
+    assert dh.QUESTION_UNFINISHED_LINE == "I couldn't finish answering that. Please try again."
+    # The summary path's own line is unchanged, and still used when more than one part is read.
+    assert dh.question_reply(_result(parts_in_file=34, parts_read=8)).endswith(
+        "I read the first 8 of 34 parts of this file."
+    )
 
 
 def test_a_flag_that_is_not_a_boolean_is_no_flag():
