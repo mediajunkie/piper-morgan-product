@@ -10,7 +10,8 @@ capability, a storage error); ``act_without_asking`` read from the working mode 
 never from a row; ``grant`` (both ways of saying yes, the refusals, evidence kept and
 evidence refused); ``revoke`` (a grant, nothing to revoke, the working mode, a failed
 working-mode write); the 14-day cooling (inside, at the edge, after, and a granted
-capability); ``list_grants``; the erase plan; the migration's shape against the model.
+capability); ``list_grants``; the erase plan; the migration's shape against the model; the audit row (one per
+change, in the same transaction, never the evidence, gone with the account).
 """
 
 import re
@@ -27,6 +28,7 @@ from services.trust import grants
 
 ROOT = Path(__file__).resolve().parents[4]
 NOW = datetime(2026, 12, 5, 12, 0, tzinfo=timezone.utc)
+DRAFT_ID = "0b6f0c2e-7d1a-4c55-9d0e-3a1f5b2c4d6e"  # an id: the only kind of string evidence keeps
 
 
 @pytest.fixture
@@ -60,6 +62,19 @@ async def accounts():
             )
             await session.execute(text("DELETE FROM users WHERE id = ANY(:ids)"), {"ids": ids})
             await session.commit()
+
+
+async def _audit(user_id):
+    """The account's grant audit rows, oldest first: (action, capability, how)."""
+    async with AsyncSessionFactory.session_scope() as session:
+        result = await session.execute(
+            text(
+                "SELECT action, resource_id, details FROM audit_logs "
+                "WHERE user_id = :u AND event_type = 'grant' ORDER BY created_at, action"
+            ),
+            {"u": user_id},
+        )
+        return [(r[0], r[1], (r[2] or {}).get("how")) for r in result.all()]
 
 
 async def _rows(user_id):
@@ -172,19 +187,27 @@ async def test_turning_off_acting_without_asking_sets_the_mode_back(accounts):
 
 
 @pytest.mark.asyncio
-async def test_a_working_mode_write_that_fails_is_not_reported_as_turned_off(accounts, monkeypatch):
-    from services.intent_service import collaboration_gate
+async def test_turning_off_the_working_mode_and_its_record_are_one_transaction(
+    accounts, monkeypatch
+):
     from services.intent_service.collaboration_gate import WorkingMode, set_working_mode
 
     a, _b = accounts
     await set_working_mode(a, WorkingMode.EXECUTE)
 
-    async def _not_saved(user_id, mode):
-        return False
+    def _no_record(*args, **kwargs):
+        raise RuntimeError("the record could not be written")
 
-    monkeypatch.setattr(collaboration_gate, "set_working_mode", _not_saved)
-    assert await grants.revoke(a, grants.ACT_WITHOUT_ASKING) is False
+    with monkeypatch.context() as patched:
+        patched.setattr(grants, "_audit_row", _no_record)
+        with pytest.raises(RuntimeError):
+            await grants.revoke(a, grants.ACT_WITHOUT_ASKING)
+    # Nothing changed: no turn-off without its record.
     assert await grants.has_grant(a, grants.ACT_WITHOUT_ASKING) is True
+    assert await _audit(a) == []
+    assert await grants.revoke(a, grants.ACT_WITHOUT_ASKING) is True
+    assert await grants.has_grant(a, grants.ACT_WITHOUT_ASKING) is False
+    assert await _audit(a) == [("grant_revoked", "act_without_asking", "page")]
 
 
 # ── grant ──
@@ -197,14 +220,14 @@ async def test_a_yes_to_an_offer_keeps_when_how_and_the_counts(accounts):
         a,
         grants.UNPROMPTED_UPDATES,
         grants.HOW_OFFER,
-        {"standups_drafted": 10, "used_unchanged": 8, "since": "2026-11-20"},
+        {"standups_drafted": 10, "used_unchanged": 8, "first_draft": DRAFT_ID},
         now=NOW,
     )
     assert made.granted and made.granted_at == NOW and made.granted_how == "offer"
     listed = {g.capability: g for g in await grants.list_grants(a)}
     kept = listed[grants.UNPROMPTED_UPDATES]
     assert kept.granted is True and kept.granted_how == "offer" and kept.granted_at == NOW
-    assert kept.evidence == {"standups_drafted": 10, "used_unchanged": 8, "since": "2026-11-20"}
+    assert kept.evidence == {"standups_drafted": 10, "used_unchanged": 8, "first_draft": DRAFT_ID}
 
 
 @pytest.mark.asyncio
@@ -252,6 +275,10 @@ async def test_an_account_that_does_not_exist_cannot_hold_a_grant():
         {f"k{i}": i for i in range(13)},
         ["standups_drafted", 10],
         {"ref": "x" * 65},
+        {"file": "harbor-report.pdf"},
+        {"project": "Launch"},
+        {"since": "2026-11-20"},
+        {"who": "someone@example.com"},
     ],
     ids=[
         "a-sentence",
@@ -263,15 +290,24 @@ async def test_an_account_that_does_not_exist_cannot_hold_a_grant():
         "too-many",
         "not-a-mapping",
         "a-long-reference",
+        "a-file-name",
+        "a-name",
+        "a-date",
+        "an-address",
     ],
 )
-def test_evidence_is_counts_and_short_references_never_content(evidence):
+def test_evidence_is_counts_and_ids_never_content(evidence):
     with pytest.raises(grants.GrantRefused):
         grants.checked_evidence(evidence)
 
 
-def test_evidence_that_is_counts_and_references_is_kept_as_given():
-    evidence = {"standups_drafted": 10, "used_unchanged": 8, "since": "2026-11-20"}
+def test_evidence_that_is_counts_and_ids_is_kept_as_given():
+    evidence = {
+        "standups_drafted": 10,
+        "used_unchanged": 8,
+        "first_draft": DRAFT_ID,
+        "relay": "01M94F4XACHR9B3EE8FHKWDYHJ",  # a ULID
+    }
     assert grants.checked_evidence(evidence) == evidence
     assert grants.checked_evidence(None) is None
 
@@ -367,6 +403,76 @@ async def test_no_proposal_without_an_account(user_id):
     assert await grants.may_propose(str(uuid4()), "suggestions") is False
 
 
+# ── the record of each change (Arch's addition; HOST's three conditions) ──
+
+
+@pytest.mark.asyncio
+async def test_every_change_leaves_one_record_and_it_never_holds_the_evidence(accounts):
+    a, b = accounts
+    await grants.grant(
+        a, grants.UNPROMPTED_UPDATES, grants.HOW_OFFER, {"standups_drafted": 10}, now=NOW
+    )
+    await grants.revoke(a, grants.UNPROMPTED_UPDATES, now=NOW)
+    await grants.record_decline(a, grants.HINTS, now=NOW)
+    await grants.grant(a, grants.HINTS, grants.HOW_PAGE, now=NOW)
+    assert sorted(await _audit(a)) == sorted(
+        [
+            ("grant_granted", "unprompted_updates", "offer"),
+            ("grant_revoked", "unprompted_updates", "page"),
+            ("grant_declined", "hints", "offer"),
+            ("grant_granted", "hints", "page"),
+        ]
+    )
+    assert await _audit(b) == []
+    async with AsyncSessionFactory.session_scope() as session:
+        result = await session.execute(
+            text(
+                "SELECT details::text, message, old_value::text, new_value::text "
+                "FROM audit_logs WHERE user_id = :u AND event_type = 'grant'"
+            ),
+            {"u": a},
+        )
+        held = " ".join(str(v) for row in result.all() for v in row)
+    assert "standups_drafted" not in held and "10" not in held
+
+
+@pytest.mark.asyncio
+async def test_a_change_that_changes_nothing_leaves_no_record(accounts):
+    a, _b = accounts
+    await grants.revoke(a, grants.HINTS)  # never granted
+    await grants.revoke(a, grants.ACT_WITHOUT_ASKING)  # the mode was never execute
+    with pytest.raises(grants.GrantRefused):
+        await grants.grant(a, "suggestions", grants.HOW_PAGE)
+    with pytest.raises(grants.GrantRefused):
+        await grants.revoke(a, grants.HINTS, how="chat")
+    assert await _audit(a) == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change", ["grant", "revoke", "decline"])
+async def test_no_change_without_its_record(accounts, monkeypatch, change):
+    """The same transaction: when the record cannot be written, the change is not made."""
+    a, _b = accounts
+    if change == "revoke":
+        await grants.grant(a, grants.HINTS, grants.HOW_PAGE, now=NOW)
+    before_rows, before_audit = await _rows(a), await _audit(a)
+
+    def _no_record(*args, **kwargs):
+        raise RuntimeError("the record could not be written")
+
+    with monkeypatch.context() as patched:
+        patched.setattr(grants, "_audit_row", _no_record)
+        with pytest.raises(RuntimeError):
+            if change == "grant":
+                await grants.grant(a, grants.HINTS, grants.HOW_PAGE)
+            elif change == "revoke":
+                await grants.revoke(a, grants.HINTS)
+            else:
+                await grants.record_decline(a, grants.HINTS)
+    assert await _rows(a) == before_rows
+    assert await _audit(a) == before_audit
+
+
 # ── the page's read ──
 
 
@@ -406,10 +512,13 @@ def test_the_erase_plan_deletes_an_accounts_grants():
     assert "user_id" in steps["user_grants"].where
     tables = [s.table for s in erase_user.PLAN]
     assert tables.index("user_grants") < tables.index("users")
+    # The record of each change lives in audit_logs, which the plan also deletes.
+    assert steps["audit_logs"].action == "delete" and "user_id" in steps["audit_logs"].where
+    assert tables.index("audit_logs") < tables.index("users")
 
 
 @pytest.mark.asyncio
-async def test_deleting_the_account_removes_its_grants():
+async def test_deleting_the_account_removes_its_grants_and_their_records():
     user_id = str(uuid4())
     async with AsyncSessionFactory.session_scope() as session:
         await session.execute(
@@ -429,10 +538,13 @@ async def test_deleting_the_account_removes_its_grants():
         )
         await session.commit()
     await grants.grant(user_id, grants.HINTS, grants.HOW_PAGE)
+    await grants.revoke(user_id, grants.HINTS)
+    assert len(await _audit(user_id)) == 2
     async with AsyncSessionFactory.session_scope() as session:
         await session.execute(text("DELETE FROM users WHERE id = :u"), {"u": user_id})
         await session.commit()
     assert await _rows(user_id) == []
+    assert await _audit(user_id) == []  # HOST's condition c: no grant record outlives the account
 
 
 def test_the_migration_adds_one_table_and_writes_no_row():

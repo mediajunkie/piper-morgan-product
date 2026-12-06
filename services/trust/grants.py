@@ -19,7 +19,16 @@ THE RULES THIS MODULE HOLDS (ADR-086, with HOST's custody conditions):
 - **A grant only narrows.** It never enables an operation the server doesn't already
   allow, and it never weakens a destructive confirm. This module returns a boolean
   and decides nothing else.
-- **Evidence is counts and references, never content** (``checked_evidence``).
+- **Evidence is counts and ids, never content** (``checked_evidence``): a whole
+  number, or an id in a UUID or ULID shape. A word a person wrote, a name or a file
+  name cannot be stored (HOST, mail 01M94NA0FC). The change that first writes
+  evidence also closes the NAMES per capability; nothing writes evidence yet.
+- **Every change leaves one ``audit_logs`` row, in the same transaction** (Arch's
+  addition, HOST's yes with conditions, 2026-12-05): the account, the capability,
+  the change (granted, revoked, declined) and how. Never the evidence. So there is
+  no change without its record and no record without its change, and a person who
+  asks "when did I turn this off?" can be answered. ``audit_logs`` is in the erase
+  plan, and its account key cascades on delete.
 - **A declined proposal cools for 14 days** (``DECLINE_COOLING_DAYS``, CXO's length),
   stored on the row and checked by ``may_propose``.
 
@@ -69,7 +78,16 @@ DECLINE_COOLING_DAYS = 14
 
 _EVIDENCE_MAX_KEYS = 12
 _EVIDENCE_KEY = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
-_EVIDENCE_REFERENCE = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
+# An id only: a UUID, or a ULID (26 characters of Crockford base 32, as mail ids are).
+_EVIDENCE_ID = re.compile(
+    r"^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+    r"|[0-9A-HJKMNP-TV-Z]{26})$"
+)
+
+CHANGE_GRANTED = "granted"
+CHANGE_REVOKED = "revoked"
+CHANGE_DECLINED = "declined"
+AUDIT_EVENT_TYPE = "grant"
 
 
 class GrantRefused(ValueError):
@@ -105,9 +123,9 @@ def _user_uuid(user_id: Any) -> Optional[UUID]:
 def checked_evidence(evidence: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     """The evidence as it may be stored, or ``GrantRefused``.
 
-    Counts and references only (HOST's custody condition): each value is a whole
-    number, or a short reference with no spaces (an id, a date, a name from code).
-    A sentence cannot pass, so no message text or document content can be kept here.
+    Counts and ids only (HOST's custody condition): each value is a whole number,
+    or an id in a UUID or ULID shape. A sentence, a name, a file name and a date
+    cannot pass, so nothing a person wrote can be kept here.
     """
     if evidence is None:
         return None
@@ -117,14 +135,14 @@ def checked_evidence(evidence: Optional[Dict[str, Any]]) -> Optional[Dict[str, A
         if not isinstance(key, str) or not _EVIDENCE_KEY.match(key):
             raise GrantRefused(f"evidence name {key!r} is not a short code name")
         if isinstance(value, bool):
-            raise GrantRefused(f"evidence {key!r} must be a count or a reference")
+            raise GrantRefused(f"evidence {key!r} must be a count or an id")
         if isinstance(value, int):
             if value < 0:
                 raise GrantRefused(f"evidence {key!r} is a negative count")
             continue
-        if isinstance(value, str) and _EVIDENCE_REFERENCE.match(value):
+        if isinstance(value, str) and _EVIDENCE_ID.match(value):
             continue
-        raise GrantRefused(f"evidence {key!r} must be a count or a short reference")
+        raise GrantRefused(f"evidence {key!r} must be a count or an id")
     return dict(evidence)
 
 
@@ -151,6 +169,26 @@ def _new_row(user: UUID, capability: str, state: str) -> Any:
 
     values: Dict[str, Any] = {"user_id": user, "capability": capability, "state": state}
     return UserGrantDB(**values)
+
+
+def _audit_row(user: UUID, capability: str, change: str, how: str) -> Any:
+    """The record of one change, added to the SAME session as the change so both
+    commit or neither does. It holds the account, the capability, the change and
+    how. It never holds evidence (HOST's condition a)."""
+    from services.database.models import AuditLog
+
+    values: Dict[str, Any] = {
+        "user_id": user,
+        "event_type": AUDIT_EVENT_TYPE,
+        "action": f"grant_{change}",
+        "resource_type": "capability",
+        "resource_id": capability,
+        "status": "success",
+        "severity": "info",
+        "message": f"{capability} {change}",
+        "details": {"how": how},
+    }
+    return AuditLog(**values)
 
 
 async def has_grant(user_id: Any, capability: str) -> bool:
@@ -265,13 +303,16 @@ async def grant(
         row.granted_how = how
         row.revoked_at = None
         row.evidence = kept
+        session.add(_audit_row(user, capability, CHANGE_GRANTED, how))
         await session.commit()
     return Grant(
         capability=capability, granted=True, granted_at=when, granted_how=how, evidence=kept
     )
 
 
-async def revoke(user_id: Any, capability: str, *, now: Optional[datetime] = None) -> bool:
+async def revoke(
+    user_id: Any, capability: str, *, how: str = HOW_PAGE, now: Optional[datetime] = None
+) -> bool:
     """Take it back. True when, after this call, the capability is not granted.
 
     Revoking something that was never granted is True and writes nothing. A storage
@@ -284,17 +325,10 @@ async def revoke(user_id: Any, capability: str, *, now: Optional[datetime] = Non
     user = _user_uuid(user_id)
     if user is None:
         raise GrantRefused("no account")
+    if how not in _HOWS:
+        raise GrantRefused(f"{how!r} is not a way a person changes this")
     if capability in _FROM_WORKING_MODE:
-        from services.intent_service.collaboration_gate import (
-            WorkingMode,
-            read_declared_working_mode,
-            set_working_mode,
-        )
-
-        if await read_declared_working_mode(str(user)) != "execute":
-            return True
-        # set_working_mode returns False when the write did not happen.
-        return await set_working_mode(str(user), WorkingMode.COLLABORATE)
+        return await _turn_off_working_mode(user, capability, how)
     from services.database.session_factory import AsyncSessionFactory
 
     async with AsyncSessionFactory.session_scope() as session:
@@ -303,6 +337,34 @@ async def revoke(user_id: Any, capability: str, *, now: Optional[datetime] = Non
             return True
         row.state = REVOKED
         row.revoked_at = now or _now()
+        session.add(_audit_row(user, capability, CHANGE_REVOKED, how))
+        await session.commit()
+    return True
+
+
+async def _turn_off_working_mode(user: UUID, capability: str, how: str) -> bool:
+    """Set the declared working mode back to collaborate, with its audit row, in one
+    transaction. True when the mode is not execute afterwards. The mode lives in
+    ``users.preferences`` (issue 1510); this writes the same key
+    ``collaboration_gate.set_working_mode`` writes, here so the record commits with it."""
+    from sqlalchemy import select
+
+    from services.database.models import User
+    from services.database.session_factory import AsyncSessionFactory
+    from services.intent_service.collaboration_gate import WORKING_MODE_PREF_KEY, WorkingMode
+
+    async with AsyncSessionFactory.session_scope() as session:
+        result = await session.execute(select(User).where(User.id == user))
+        account = result.scalar_one_or_none()
+        if account is None:
+            return True  # no such account, so nothing is on
+        prefs = dict(account.preferences or {})
+        if prefs.get(WORKING_MODE_PREF_KEY) != WorkingMode.EXECUTE.value:
+            return True
+        # A new dict on purpose: reassignment is what marks the JSONB column changed.
+        prefs[WORKING_MODE_PREF_KEY] = WorkingMode.COLLABORATE.value
+        setattr(account, "preferences", prefs)
+        session.add(_audit_row(user, capability, CHANGE_REVOKED, how))
         await session.commit()
     return True
 
@@ -324,6 +386,7 @@ async def record_decline(user_id: Any, capability: str, *, now: Optional[datetim
             row = _new_row(user, capability, NONE)
             session.add(row)
         row.declined_at = now or _now()
+        session.add(_audit_row(user, capability, CHANGE_DECLINED, HOW_OFFER))
         await session.commit()
 
 
