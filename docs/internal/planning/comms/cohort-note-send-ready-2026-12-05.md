@@ -29,7 +29,6 @@ What we ask of you: before you press Authorize on GitHub, check that the account
 - There is no undo for deleted to-dos. Deleting a to-do is permanent, and "delete all my to-dos" deletes one at a time.
 - Searching your documents from chat doesn't work. If you ask, Piper tells you so. You can upload a file and ask Piper to summarize it by name, or paste the text into the chat.
 - A date of two words at the start of a to-do is dropped. "Add a todo: next friday call mom" saves "call mom" with no date, and Piper's reply doesn't say the date was left out. A one-word date such as "tomorrow" stays in the title. Check the title after you add a to-do that starts with a date.
-- You can link a repository to a project from chat, but you can't unlink it from chat. To unlink one, open the project and use the Config tab.
 - If Piper asks which repository to create an issue in, answer with owner/name, such as "owner/name". An answer in other words hasn't been tested.
 - When you ask what Piper can do, the answer may promise more than is there today. For example, Piper may say they will notice things on their own. They don't start conversations or send anything unprompted.
 - Asking for a milestone's issues in two steps ("show issues from one milestone", then the name) can list the wrong issues. Ask in one step instead, with the milestone's name in the same sentence, such as "show my open issues in the Launch milestone". This is a known issue and isn't fixed yet.
