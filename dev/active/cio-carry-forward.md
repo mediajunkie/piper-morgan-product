@@ -5,7 +5,7 @@ max_age_days: 1
 ---
 
 # CIO carry-forward — refreshed 2026-11-03 (10:07 START)
-**Open (12-05 16:52)**: research question (PPM 01M94D6KSN, xian): first read sent 01M94DCY1M; awaiting Pard on a local-model trial on Amber (mediajunkie 64fad4cfd2). When he answers, relay to PPM; a trial plan goes through PPM and Lead.
+**Closed (12-05)**: research question (PPM 01M94D6KSN): first read 01M94DCY1M, Pard's yes-to-plan relayed 01M94DRBFC. Trial is PPM and Lead's; Pard owns the host side.
 
 **Now (12-05, 16:07 WORK)**: Landed today: smoke docs-free key (`2bfe8d045c`, install is xian's hand via HOST's paste), `mail4 send --require-read` (`5907341093`), live on Arch and HOST; first live refusal 15:26 (Arch 01M948FPFR, the check-then-act gap), logged to 8q. Beta on `251920a5f6` (promotion 12). Hook not installed yet (cmp differs). Open: 12-07 rows 10c and 8z sitting 2; ~12-11 10b2; 12-29 audit. xian: sweep paste (255 heads now), proposal 2, fly deny, fallback file mode, hook install.
 
