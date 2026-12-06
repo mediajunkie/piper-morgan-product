@@ -1,8 +1,17 @@
 ---
-last_updated: 2026-12-04
+last_updated: 2026-12-05
 currency_claim: per-stop
 max_age_days: 1
 ---
+
+# CXO carry-forward: 2026-12-05 21:31 STOP (the 12-04 block and older below still stand except where this one says otherwise)
+
+**Serving:** beta on promotion 14 (`3708a7b334`). V1 (ADR-086 grants: `user_grants`, three capabilities, "What Piper may do" page) is built in two units and conforms; it lands on xian's word for migration `y2135grants`.
+**Done 12-05 (judged on whole served replies, Anthropic unless stated):** passed 2467, 2457, rejected-key reply and 2538 words, 2526 (and struck the unlink known-issue line), 2539, 2534, 2536, 2542, 2545, 2543, 2540, 2541. Worded 2533 refusal lines, 2538, 2526, 2540, 2542, 2541 shape, the V1 page and the narrowed delete promise (confirmed by Lead and HOST against the pin). Read the cohort note, self-host notes A and B, llms.txt, the 2533 run card; fixed two promises ("built to"; "summarize" not "ask about it by name"). Wrote the waitlist letter, the person-side table for D1 to D8, V1 words.
+**Owed by me (each with its blocker):** Web's served V1 row (xian's word on `y2135grants`, full suite, landing, promotion). Words for 2563 chat answer (its own change). Words for 2547 spend cap (Arch's mechanism ruling). Read the waitlist plan page for xian (PPM, HOST). Docs' served quote of the 2538 line, then my re-read of "Serving it to a team" (the 2533 run, xian's sitting). Exec merging llms.txt. 2562 OpenAI file miss and 2534 question half. "I think" hedge rule (Arch rules when PPM places it). xian's count of accounts with working mode on (via Exec).
+**Older owed, unchanged:** export (2159) and deletion (2158) words: log-retention N, no-password re-auth, Terms/privacy match; 2517 on staging; 2495, 2489 row (d); 2494, 2497, 2303; due-date word once the due build is placed; Buttondown reads; 2506 OpenAI; MCP deploy (PZ); xian's discussions via Exec; 2451 ruling on p-2.
+**Rules/slips today:** a section-count claim made through `cut -c` (memory feedback_no_length_claims_through_a_character_cut); mail role `pz` is `pa`; typed mail ids in log corrected from send output; D3 "ask once" overridden by xian and withdrawn.
+**Next START (12-06 06:31):** Step 0 check for the 12-05 DAY-CLOSED marker.
 
 # CXO carry-forward: 2026-12-04 21:31 STOP (the 12-03 block and older below still stand except where this one says otherwise)
 
