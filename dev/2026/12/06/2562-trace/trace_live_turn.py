@@ -42,6 +42,12 @@ TURNS = [
 ]
 
 
+# Full-turn screen (option 3, the classifier example): PHRASES overrides the turns and
+# HARBOR_NAMES uploads one text file per name to each made-up account.
+if os.environ.get("PHRASES"):
+    TURNS = [t for t in os.environ["PHRASES"].split("|") if t]
+HARBOR_NAMES = [n for n in os.environ.get("HARBOR_NAMES", HARBOR).split("|") if n]
+
 _only = [t for t in os.environ.get("ONLY_TURNS", "").split("|") if t]
 if _only:
     TURNS = [t for t in TURNS if any(o in t for o in _only)]
@@ -92,9 +98,19 @@ async def main():
 
     store = Path(os.environ["STORE_DIR"]) / f"lead-2562-{uuid.uuid4().hex[:8]}"
     store.mkdir(parents=True)
-    harbor = store / HARBOR
-    harbor.write_text(harbor_text())
-    book = Path.cwd() / "tests" / "fixtures" / BOOK
+    harbors = []
+    for hname in HARBOR_NAMES:
+        hp = store / hname
+        hp.write_text(harbor_text())
+        harbors.append(hp)
+    harbor = harbors[0]
+    # A COPY, never the tracked fixture: erasing the made-up account afterwards deletes
+    # the file its upload row points at. On 2026-12-06 that removed
+    # tests/fixtures/sample_document.pdf from two working trees (restored from git).
+    import shutil
+
+    book = store / BOOK
+    shutil.copy(Path.cwd() / "tests" / "fixtures" / BOOK, book)
 
     lines = [
         f"# Issue 2541: questions about a file, a local end-to-end read on {PROVIDER}",
@@ -119,7 +135,7 @@ async def main():
                 )
             )
         async with AsyncSessionFactory.session_scope() as session:
-            for path, ftype in ((harbor, "text/plain"), (book, "application/pdf")):
+            for path, ftype in [(h, "text/plain") for h in harbors] + [(book, "application/pdf")]:
                 session.add(
                     UploadedFileDB(
                         id=str(uuid.uuid4()),

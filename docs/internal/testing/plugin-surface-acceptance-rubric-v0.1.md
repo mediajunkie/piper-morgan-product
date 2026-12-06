@@ -25,7 +25,7 @@ currency_claim: revise-on-first-use
 | A2 | The annotations are true. A tool that writes is not marked read-only; a read tool is. | Annotation vs handler. |
 | A3 | No model call inside the tool path (PDR-006). | Build-time allowlist and the capability test. |
 | A4 | The description tells the host how to relay empty, failed and not-connected sections (it says "report empty sections as empty" today; each increment adds its own). | Description text. |
-| A5 | **A write tool is draft then confirm** (proposed 12-06, Arch's G6 write-shape ruling pending): it returns a draft and changes nothing until the person confirms through the consent gate; the allowlist and the capability test are edited together. | Handler read; the unconfirmed call forced and shown to change nothing. |
+| A5 | **A write tool is draft on MCP, confirm on the web by the person** (Arch's G6 ruling 01M95Z3QZ2, 12-06): the tool changes no record and returns the draft and where to confirm; the yes is the signed-in person's own act on Piper's web page, never the MCP caller's or chat text; no destructive tool (delete, erase, export, unlink); the allowlist is two named lists edited with the capability test; no account id from the arguments. | Handler read; the unconfirmed draft shown to change nothing; the confirm page quoted. |
 
 ## B. The payload (every shape the tool can return)
 
