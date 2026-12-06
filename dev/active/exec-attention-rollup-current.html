@@ -64,11 +64,11 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 5 December</h1>
-<p class="meta">Exec · v1326, rebuilt 14:01 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1327, rebuilt 16:57 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">11</div><div class="lbl">waiting on you</div></div>
+ <div><div class="n">10</div><div class="lbl">waiting on you</div></div>
  <div><div class="n">~20</div><div class="lbl">minutes in all</div></div>
  <div class="next"><div class="lbl">Next</div><b>Your PPM talk on what Piper is for</b>, then the testers&rsquo; note below; the blog post after.</div>
 </div>
@@ -120,14 +120,6 @@
 cat dev/2026/12/03/branch-sweep/branch-sweep-delete-A.txt dev/2026/12/03/branch-sweep/branch-sweep-delete-DE.txt | xargs -n 20 git push origin --delete
 git ls-remote --heads origin | wc -l</pre>
 <p class="done-when"><b>Done when</b> the last line prints <b>16</b>. Tell me the number.</p>
-</section>
-
-<section class="task">
-<h3><span class="num">&rarr;</span> Before your planning session: read beta&rsquo;s free memory <span class="chip">1 min &middot; reads only</span></h3>
-<p class="why">Indexing uploads (document epic D3) runs a small search model on beta&rsquo;s own machine. Whether it fits decides if D3 gets a date or the machine needs more memory first. In Terminal:</p>
-<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "cat /proc/meminfo"</pre>
-<p class="why">Or, without a terminal, the Memory chart at <span class="url">https://fly.io/apps/piper-morgan/metrics</span>(Fly asks you to sign in first.) Read &ldquo;used&rdquo; and &ldquo;total&rdquo; at the highest point of the last 24 hours.</p>
-<p class="done-when"><b>Done when</b> you send me three lines: <code>MemTotal</code>, <code>MemFree</code>, <code>MemAvailable</code>. 300 MB or more available means it fits; 200 to 300, Lead measures on staging first; under 200, the machine grows first (your call).</p>
 </section>
 
 <section class="task">
@@ -200,6 +192,7 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>Beta&rsquo;s memory read: done</b> (about 490 MB free at peak), so indexing uploads fits on today&rsquo;s machine. Asking chat a question about a document (2541) ships for Anthropic on your word, with the OpenAI gap tracked as 2562.</li>
 <li><b>Your planning, done with PPM:</b> epics ratified in shape; sprint 4 is trust as visible grants (V1) first, and the documents pass moves to sprint 5; associations confer no permission for now. New: a per-account spend cap people can see (2547) and deliberate model choice per task (2548). CIO and Pard are researching cheaper models for reading and indexing: Claude Haiku 5.5 looks like the biggest saving.</li>
 <li><b>Document work, from your talk with PPM:</b> your answers are recorded, and the team&rsquo;s gap assessment is assembled as <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-epics-proposal-2026-12-05.md">a Production proposal in epics</a> for your planning session. Nothing goes on GitHub until you ratify it. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/value-proposition-v2-2026-12-05.md">Value proposition v2</a> is up too.</li>
 <li><b>Cheaper, sturdier document answers:</b> summaries and document questions on Anthropic accounts moved off Opus (an accident), on beta since 12:41. A summary no longer shows &ldquo;Parsing Error&rdquo;. Long files now read in pieces, at about 6&cent; and 25 seconds on Anthropic. On beta since 14:36, along with the &ldquo;which project?&rdquo; fix for linking. Web checks both next.</li>
