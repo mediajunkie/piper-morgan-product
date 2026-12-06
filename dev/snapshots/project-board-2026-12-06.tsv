@@ -1515,7 +1515,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1704	OPEN	Production		MCP-path increment 5: document knowledge base (upload → chunk → embed → cited answers)	journey:get-work-done,owner:ppm,promise:E6-surfaces,surface:mcp		
 1705	OPEN	Production		MCP-path increment 6: "same Piper" cross-session memory (preferences/working-mode, resource not tool)	journey:come-back,owner:ppm,promise:E6-surfaces,surface:mcp		
 1706	OPEN	Production		MCP-path increment 7: calendar tool exposure on the plugin surface (depends on #1441's connector port)	journey:connect-a-source,owner:ppm,promise:E6-surfaces,surface:mcp	1441	
-1707	OPEN	Production		MCP-path increment 8: trust-gated proactivity — PLACEHOLDER, do not build until the plugin-surface trust-gradient question is decided	journey:get-work-done,owner:ppm,surface:mcp		
+1707	CLOSED	Production		MCP-path increment 8: trust-gated proactivity — PLACEHOLDER, do not build until the plugin-surface trust-gradient question is decided	journey:get-work-done,owner:ppm,surface:mcp		NOT_PLANNED
 1717	CLOSED	MVP	Beta Blockers - Hard Gates Only	The #1425 honest-degrade directives compose additively — five sites now, no aggregation, and a multi-failure turn may enumerate every broken subsystem			COMPLETED
 1718	CLOSED	MVP	Beta Blockers - Hard Gates Only	BYOC key validation discards the failure reason — 'invalid' shown for auth errors AND quota/billing errors alike	bug		COMPLETED
 1719	CLOSED	Ongoing	FLYWHEEL - Process improvement	Structural: file-moved-but-cross-refs-not-updated recurs 3+ times, needs a systemic fix not repeated manual sweeps			COMPLETED
@@ -2343,3 +2343,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2562	OPEN	Production		On OpenAI a fact question about a person's file goes to the floor, which falsely says it can't read the file (2541 split; Anthropic answers)	owner:lead		
 2563	OPEN	Production		Chat answers 'what can you do without asking?' from the person's grants and points to the page (brings chat_invisible back to 32)	owner:lead		
 2564	OPEN	Production		CLI document commands all fail at bind: request_api_key(None) raises since the operator seam was deleted	owner:arch		
+2565	OPEN	Production		Upgrade the Anthropic SDK from 0.69.0 to a current 2.x release (effort and newer request shapes are not available on the pin)	owner:lead		
