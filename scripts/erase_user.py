@@ -188,6 +188,7 @@ PLAN: Tuple[Step, ...] = (
     Step("learned_patterns", _own("user_id")),
     Step("learning_settings", _own("user_id")),
     Step("user_trust_profiles", _own("user_id")),
+    Step("user_grants", _own("user_id"), why="what the person said Piper may do (ADR-086)"),
     # --- identity, auth and Slack linking ---
     Step("password_reset_tokens", _own("user_id"), why="user FK has no ondelete"),
     Step("slack_link_codes", _own("user_id"), why="user FK has no ondelete"),

@@ -3625,6 +3625,44 @@ class FlooredActionCountDB(Base):
     count = Column(Integer, nullable=False, server_default="0")
 
 
+class UserGrantDB(Base, TimestampMixin):
+    """Issue 2135, ADR-086: one thing a person has said Piper may do.
+
+    One row per (account, capability). ``state`` is ``granted``, ``revoked`` or
+    ``none`` (a row that exists only to remember a declined proposal). ``granted_how``
+    is ``offer`` (the person said yes to a proposal they were shown) or ``page`` (they
+    turned it on under "What Piper may do"). ``declined_at`` is when a proposal for
+    this capability was last declined; no new proposal is made for 14 days after it.
+    ``evidence`` is the counts behind an accepted proposal: numbers and short
+    references only, never content (HOST's custody condition).
+
+    Read and written only through ``services.trust.grants``. No row is ever created
+    by a migration, a model, an MCP call or another account. ``scripts/erase_user.py``
+    deletes an account's rows with the account.
+    """
+
+    __tablename__ = "user_grants"
+    __table_args__ = (
+        UniqueConstraint("user_id", "capability", name="uq_user_grants_user_capability"),
+        CheckConstraint("state IN ('granted', 'revoked', 'none')", name="ck_user_grants_state"),
+    )
+
+    id = Column(postgresql.UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(
+        postgresql.UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    capability = Column(String(40), nullable=False)
+    state = Column(String(16), nullable=False)
+    granted_at = Column(DateTime(timezone=True), nullable=True)
+    granted_how = Column(String(24), nullable=True)
+    revoked_at = Column(DateTime(timezone=True), nullable=True)
+    declined_at = Column(DateTime(timezone=True), nullable=True)
+    evidence = Column(postgresql.JSONB, nullable=True)
+
+
 class OwnerSetupMarkerDB(Base):
     """Issue 2474: the record that this copy's owner-first sign-up was used.
 
