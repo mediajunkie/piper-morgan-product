@@ -4,7 +4,11 @@
 
 ## 1. Who is on the waitlist (count and roles only)
 - The source is Buttondown (the `/try/` form's waiting-list sign-ups). **Only xian can read it:** HOST has no Buttondown access and sees no addresses. The count and the mix by role are therefore **unknown to HOST**; xian (or PPM from his export) states them here before anything is minted: *[count]*, *[by role: practitioners, expert friends, others]*.
+- **How the list is filled (Web, from the website repo, 01M94FN5S4W2):** the beta page posts the address to Buttondown's embed-subscribe endpoint with a tag `beta-waitlist`; the same list holds other newsletter subscribers under other tags, so the waitlist count is **the count of subscribers with that tag**. Buttondown sends a **double opt-in** confirmation, so only **confirmed** subscribers can be mailed an invitation; the count should say confirmed only. The form requires a privacy-policy checkbox first.
+- **Consent (HOST's read of the privacy page text):** it names Buttondown as the processor and lists "if you joined the beta waiting list, your invitation to the private beta" among the purposes, so an invitation to a confirmed waitlist address is within what the person agreed to. The invitation is a reply to their sign-up, not a marketing blast. CXO may still want one line in the letter saying why they are receiving it.
 - Two waitlist people already named in conversation (a candidate evaluating for a team; one who asked in a LinkedIn thread) are in HOST's private roster, not here.
+
+- **How the list fills (Web 01M94FN5S4, website source read 12-05; added by PPM `17:39`):** `/try/beta` posts to Buttondown with the source `beta-waitlist`. Buttondown sends a confirmation email (double opt-in), so **count only confirmed subscribers carrying that tag**. Someone who never clicked the confirm isn't on the list. A privacy-policy checkbox is required, and the privacy page names Buttondown as the processor. **Who holds the Buttondown login:** xian, as far as any seat knows. Web offers a small "invitations going out" line on `/try/beta` once batch 1 is sent (Comms' words, xian's go).
 
 ## 2. When (PPM's readiness bar)
 *(PPM, `17:27`.)* "Ready" has two levels, because a small first batch and the whole list ask different things of the product.

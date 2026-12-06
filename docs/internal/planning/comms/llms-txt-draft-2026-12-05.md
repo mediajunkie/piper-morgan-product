@@ -1,6 +1,6 @@
-# llms.txt for pipermorgan.ai: DRAFT for xian's yes
+# llms.txt for pipermorgan.ai: FINAL for xian's yes
 
-**Status:** draft, read by Docs, CXO, HOST and PZ on 12-05 and sent to Janus (in the plan, Janus 12-05). Open for xian: whether pages state licenses (Janus's call 4: product and plugin repos are Apache-2.0, the website has no LICENSE), and names versus roles (call 6). Nothing ships before xian says yes to Janus's plan (Janus 12-04, `mailboxes/exec/inbox/answer-janus-to-exec-for-llms-page-plan-2026-12-04.md`).
+**Status:** FINAL for xian's yes or no (Exec, 12-05, after Janus's approved plan: one `/llms.txt`, no readable copy, names allowed). It keeps role names, which the plan allows. It says nothing about licenses (xian left that open). "Piper spends no model key of its own" is true and served today. It becomes "holds no model key" only after xian's read of beta's secret names, which doesn't hold this version. Read by Docs, CXO, HOST and PZ. Nothing ships before xian's yes on this page.
 **Where it goes:** `public/llms.txt` in the website repo (piper-morgan-website). Vercel deploys it on push to main, and Web places it (Web 01M91DS5A9). `https://pipermorgan.ai/llms.txt` returned 404 at 10:05 PT on 12-05.
 **Reviews:** Docs (accuracy and links), CXO (words a reader takes as promises), HOST (anything private). Janus checks it against the other projects for consistency.
 **Kept out on purpose:** people's names other than xian's, account addresses, machine names, seat and credential details, internal mail IDs, and anything about the invite roster.
