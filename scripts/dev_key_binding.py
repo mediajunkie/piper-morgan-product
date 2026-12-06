@@ -54,6 +54,7 @@ import fcntl
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -65,6 +66,11 @@ KNOWN_PROVIDERS = ("anthropic", "openai")
 # docs/internal/architecture/adrs/adr-084-seat-resources-are-separate-granted-once-and-bounded.md).
 # A higher cap needs the mail id of Exec's relay of xian's approval.
 PER_RUN_USD_WITHOUT_ASKING = 10.00
+# The most ANY run may be capped at, approved or not. PROPOSED by HOST (mail 01M94FX36X:
+# "an approval is for a bounded run"; $25 is the figure xian's card and the approved-run
+# test used). It only tightens: before it, an approved run had no maximum at all. The
+# number is xian's to change; a larger run needs this line changed on his word.
+MAX_APPROVED_RUN_USD = 25.00
 _MAIL_ID = re.compile(r"^01[0-9A-HJKMNP-TV-Z]{24}$")
 
 # A provider's ceiling across EVERY seat on this machine, on top of the per-run cap
@@ -72,19 +78,25 @@ _MAIL_ID = re.compile(r"^01[0-9A-HJKMNP-TV-Z]{24}$")
 # more than a per-run cap."; Arch's ruling the same day, mail 01M9105BQZ; a shrink
 # under ADR-084 D2). The OpenAI seat key's own limit is $25 a month, enforced by OpenAI
 # but not instantly (CIO, 2026-12-04), so the month line here sits under it.
-PROVIDER_DAY_CEILING_USD: Dict[str, float] = {"openai": 4.00}
+#
+# Anthropic (xian, 2026-12-05, relayed by Exec, mails 01M94EXYC6 and 01M94F4XAC): test
+# spend stops at $10.00 a day, with NO month line (he named none). The card he said yes
+# to read "A stop at $10 a day... It matches your $10-a-run word... Anything bigger needs
+# your yes", so a run that carries the mail id of Exec's relay of his approval may pass
+# the day line, for that one run only, and its ledger row says so. OpenAI's line has no
+# such lift: it is absolute.
+PROVIDER_DAY_CEILING_USD: Dict[str, float] = {"openai": 4.00, "anthropic": 10.00}
 PROVIDER_MONTH_CEILING_USD: Dict[str, float] = {"openai": 20.00}
+#: Providers whose DAY line an approved run (a valid ``approved_by``) may pass.
+DAY_LINE_LIFTED_BY_APPROVAL: Tuple[str, ...] = ("anthropic",)
 # Providers whose spend is COUNTED on the shared ledger and printed, with NO day or month
-# line: a meter, not a guard (HOST's words, 2026-12-05). Anthropic, since that day
-# (Arch's ruling, mail 01M93QMHQA): its spend passed $3.85 with nothing counting it, two
-# seats believed a ceiling existed, and Lead was adding it up by hand. Counting changes
-# nothing xian ruled: no run is refused here and his $10-a-run word stands. Whether
-# Anthropic also gets a refusing line, and at what number, is his to choose; a line under
-# $10 would shrink the per-run word, because the check compares the run's CAP to what is
-# left. What the meter is NOT: a billing cap. It sees only runs that go through this
-# binder. And for a counted-only provider an unknown DOES pass: a ledger that is missing
-# or unreadable is said out loud and the run goes on.
-PROVIDER_COUNTED_ONLY: Tuple[str, ...] = ("anthropic",)
+# line: a meter, not a guard (HOST's words, 2026-12-05). Anthropic was the one member
+# from that morning (Arch's ruling, mail 01M93QMHQA) until xian chose its refusing line
+# the same day; the set is empty now and the mechanism stays for a provider added later.
+# What the meter is NOT: a billing cap. It sees only runs that go through this binder. For
+# a counted-only provider an unknown DOES pass: a ledger that is missing or unreadable
+# is said out loud and the run goes on. For a provider with a line, an unknown refuses.
+PROVIDER_COUNTED_ONLY: Tuple[str, ...] = ()
 # One file for all seats: provider, Pacific date, the time, the dollars and the run's
 # name. Never a key, a token or a prompt. HOST (2026-12-04): under ~/.piper-shared/,
 # mode 0600, written by this module only, and a name the fleet's deny patterns on that
@@ -204,6 +216,20 @@ def _checked_approval(cap_usd: float, approved_by: Optional[str]) -> None:
             "--approved-by takes the mail id of Exec's relay (26 characters, starting 01), "
             f"not {approved_by!r}."
         )
+    if cap_usd > MAX_APPROVED_RUN_USD + 1e-9:
+        _refuse(
+            f"a cap of ${cap_usd:.2f} is above ${MAX_APPROVED_RUN_USD:.2f}, the most an "
+            "approved run may spend. Refusing before the first call. A larger run needs "
+            "that figure changed on xian's word."
+        )
+    if not approval_is_exec_mail(approved_by):
+        # HOST (mail 01M94FX36X): the same check the day-line lift uses. Two rules that
+        # check one id differently is how the weaker one gets used.
+        _refuse(
+            f"--approved-by {approved_by} is not a mail Exec sent today (Pacific) on the "
+            "mail repo's origin/main. Fetch that clone if the relay is new. Refusing "
+            "before the first call."
+        )
 
 
 def _refuse(message: str) -> None:
@@ -304,24 +330,183 @@ def record_provider_spend(provider: str, usd: float, run: str) -> None:
             fcntl.flock(ledger, fcntl.LOCK_UN)
 
 
-def _checked_provider_ceilings(providers: Sequence[str], cap_usd: float) -> List[str]:
+#: The mail repo's local clone (the same default and override ``scripts/mail4.py`` uses).
+MAIL_REPO = Path(
+    os.environ.get("PIPER_MAIL4_REPO", str(Path.home() / "Development/piper-morgan-mail"))
+)
+
+
+def approval_is_exec_mail(mail_id: Optional[str]) -> bool:
+    """HOST's condition (2026-12-05, mail 01M94FBPSD): an id that lifts a guard must be
+    more than a string of the right shape. True only when ``mail_id`` is a message on
+    the mail repo's ``origin/main`` whose front matter says ``from: exec`` and whose
+    ``sent_at`` is today, Pacific (HOST, mail 01M94FX36X: a same-day act, so a stale relay
+    cannot be replayed).
+
+    A local git read of objects already fetched: no network call, nothing written, and
+    the mail's body is never read past its front matter. Anything that goes wrong (no
+    clone, no such message, a git error, a timeout) is False: the lift fails closed.
+
+    What it does NOT prove: that xian said yes, or that the mail is about this run. It
+    proves Exec sent a mail with that id today.
+    The relay id is a trust token, checked against the one seat that may relay him."""
+    if not mail_id or not _MAIL_ID.match(mail_id):
+        return False
+    try:
+        listed = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(MAIL_REPO),
+                "ls-tree",
+                "-r",
+                "--name-only",
+                "origin/main",
+                "--",
+                "messages",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=True,
+        )
+        paths = [p for p in listed.stdout.splitlines() if p.endswith(f"/{mail_id}.md")]
+        if len(paths) != 1:
+            return False
+        shown = subprocess.run(
+            ["git", "-C", str(MAIL_REPO), "show", f"origin/main:{paths[0]}"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    lines = shown.stdout.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return False
+    from_exec, sent_today = False, False
+    for line in lines[1:]:
+        text = line.strip()
+        if text == "---":
+            break
+        if text == "from: exec":
+            from_exec = True
+        elif text.startswith("sent_at:"):
+            # HOST (mail 01M94FX36X): the relay must be a same-day act, so an old mail of
+            # Exec's cannot be replayed on another day. The day is the Pacific date, the
+            # same day the ledger counts by.
+            stamp = text[len("sent_at:") :].strip().strip("'\"")
+            try:
+                sent = datetime.fromisoformat(stamp)
+            except ValueError:
+                return False
+            if sent.tzinfo is None:
+                return False
+            sent_today = sent.astimezone(_PACIFIC).strftime("%Y-%m-%d") == _pacific_today()
+    return from_exec and sent_today
+
+
+def approval_used_today(mail_id: Optional[str]) -> Optional[str]:
+    """The run that already spent on this relay id today, or None.
+
+    Arch's ask, HOST's yes (2026-12-05, mails 01M94GMG5E and 01M94GNHHT): one relay id is
+    for one run. No new store: an approved run's ledger row already ends
+    ``(approved by <id>)``, so the ledger the binder reads anyway says whether the id was
+    used. Only a row that SPENT counts. An approved run that stopped before its first
+    call leaves a row of zero, and that does not burn the id. Yesterday's rows are not
+    looked at: the same-day rule already refuses yesterday's id.
+
+    Called only after ``recorded_provider_spend`` has read and checked the ledger, so a
+    line that cannot be parsed has already refused the run; such a line is skipped here."""
+    if not mail_id:
+        return None
+    marker = f"(approved by {mail_id})"
+    today = _pacific_today()
+    try:
+        lines = SPEND_LEDGER_PATH.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(row, dict) or row.get("date") != today:
+            continue
+        run, usd = row.get("run"), row.get("usd")
+        if (
+            isinstance(run, str)
+            and run.endswith(marker)
+            and isinstance(usd, (int, float))
+            and not isinstance(usd, bool)
+            and usd > 0
+        ):
+            return run
+    return None
+
+
+def approval_lifts_day_line(provider: str, approved_by: Optional[str]) -> bool:
+    """Whether this run may pass ``provider``'s day line: only a provider xian's ruling
+    names, and only with the id of a mail Exec really sent (his relay of xian's
+    approval), for this run only."""
+    return provider in DAY_LINE_LIFTED_BY_APPROVAL and approval_is_exec_mail(approved_by)
+
+
+def _checked_provider_ceilings(
+    providers: Sequence[str], cap_usd: float, approved_by: Optional[str] = None
+) -> List[str]:
     """For each named provider that has a ceiling: refuse when what the ledger holds plus
     this run's cap would pass the day line or the month line. Returns the sentences the
-    PLANNED line prints. Runs before any key lookup and before any call."""
+    PLANNED line prints. Runs before any key lookup and before any call.
+
+    A provider with no month line has only its day line checked. Where the ruling allows
+    it (``DAY_LINE_LIFTED_BY_APPROVAL``), a run carrying a valid approval passes the day
+    line for that run, and the note says so; the ledger is still read first, so an
+    unknown still refuses."""
     notes: List[str] = []
     for provider in providers:
         if provider not in PROVIDER_DAY_CEILING_USD:
             continue
         day_line = PROVIDER_DAY_CEILING_USD[provider]
-        month_line = PROVIDER_MONTH_CEILING_USD[provider]
+        month_line = PROVIDER_MONTH_CEILING_USD.get(provider)
         day_usd, month_usd = recorded_provider_spend(provider)
-        if day_usd + cap_usd > day_line + 1e-9:
+        used_by = approval_used_today(approved_by)
+        if used_by is not None:
+            _refuse(
+                f"--approved-by {approved_by} was already used today by a run that spent "
+                f"on it: {used_by!r}. One relay id is for one run. Refusing before the "
+                "first call. A second approved run needs a new relay from Exec."
+            )
+        over_day = day_usd + cap_usd > day_line + 1e-9
+        if over_day and approval_lifts_day_line(provider, approved_by):
+            notes.append(
+                f"{provider} before this run: ${day_usd:.2f} of ${day_line:.2f} today, all "
+                f"seats. This run's ${cap_usd:.2f} cap passes the day line ON APPROVAL "
+                f"{approved_by} (a mail from exec, sent today), for this run only. An "
+                f"approved run may be capped at ${MAX_APPROVED_RUN_USD:.2f} at most."
+            )
+            continue
+        if over_day:
             _refuse(
                 f"{provider} has ${day_usd:.2f} recorded today across all seats, and this "
                 f"run's ${cap_usd:.2f} cap would pass the ${day_line:.2f} day ceiling "
                 f"(${day_line - day_usd:.2f} is left). Refusing before the first call. "
                 "Lower --max-usd to what is left, or run it tomorrow."
+                + (
+                    " A larger run needs xian's yes: pass --approved-by with the mail id "
+                    "of Exec's relay of his approval (it must be a mail from exec on the "
+                    "mail repo's origin/main; fetch that clone if the mail is new)."
+                    if provider in DAY_LINE_LIFTED_BY_APPROVAL
+                    else ""
+                )
             )
+        if month_line is None:
+            notes.append(
+                f"{provider} before this run: ${day_usd:.2f} of ${day_line:.2f} today, "
+                f"${month_usd:.2f} this month (no month line), all seats."
+            )
+            continue
         if month_usd + cap_usd > month_line + 1e-9:
             _refuse(
                 f"{provider} has ${month_usd:.2f} recorded this month across all seats, and "
@@ -447,7 +632,7 @@ def developer_keys_bound(
 
     cap_usd = _checked_cap(max_usd)
     _checked_approval(cap_usd, approved_by)
-    ceiling_notes = _checked_provider_ceilings(tuple(providers), cap_usd)
+    ceiling_notes = _checked_provider_ceilings(tuple(providers), cap_usd, approved_by)
     keys = _developer_keys(tuple(providers))
     if announce:
         print(
@@ -489,8 +674,14 @@ def developer_keys_bound(
                     continue
                 if provider not in PROVIDER_DAY_CEILING_USD:
                     continue
+                run_name = os.path.basename(sys.argv[0] or "?")
+                if approved_by and approval_is_exec_mail(approved_by):
+                    # The meter stays honest: the row of ANY run that carried a valid
+                    # approval says so, on every provider it names. That mark is also what
+                    # ``approval_used_today`` reads, so the id cannot serve a second run.
+                    run_name += f" (approved by {approved_by})"
                 try:
-                    record_provider_spend(provider, spent, os.path.basename(sys.argv[0] or "?"))
+                    record_provider_spend(provider, spent, run_name)
                 except OSError as e:
                     _refuse(
                         f"this run cost ${spent:.4f} on {provider} and that could NOT be "
