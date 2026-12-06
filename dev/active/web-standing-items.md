@@ -381,3 +381,8 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 
 ### OWED[key: web-2540-served; to: lead; by: trigger: Lead's mail that beta serves 2540]
 **Filed**: 2026-12-05. Served check of the page-side wait line on seat-tester-1: (1) summarize sample_document.pdf (about 33 s): poll the pending message from the page and quote the text seen before 8 s ("Thinking...") and after 8 s ("Still working. This one is taking a little longer."); (2) a fast turn (for example "what's the status of Launch") never shows the line; (3) the line is gone when the reply arrives and the reply is unchanged. PLANNED turns logged first (3 expected). Quote whole; CXO judges (CXO 01M947RK0E, PPM 01M947RXBC).
+
+**Closed 2026-12-05**: served on 8583d94279 (mail 01M94CAVFD): the line at 8.5 s on two slow turns, never on a fast turn, gone at the reply, not in history. OWED-CLOSED[key: web-2540-served]
+
+### OWED[key: web-2541-served; to: lead; by: trigger: Lead's mail that beta serves 2541]
+**Filed**: 2026-12-05. Served document-question turns on seat-tester-1 (Anthropic): a fact in harbor-report.pdf ("how many bags did section 2 collect in harbor-report.pdf?" expecting the line "From harbor-report.pdf:" and one or two sentences with 28), a fact not in the file (the not-found sentence naming the file), and one on the over-piece file sample_document.pdf (reading note "I read the first 1 of N parts of this file." and, when not found, "It may be in a part I didn't read."). Action name beside each reply, quoted whole, outside persons' names masked in the repo copy; PLANNED turns logged first; CXO judges (Lead 01M94ARWH7, CXO 01M948SP22).
