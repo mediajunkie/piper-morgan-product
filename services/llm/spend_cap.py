@@ -49,6 +49,19 @@ _USD_PER_MTOK: Dict[str, Tuple[float, float]] = {
     "gpt-4o-mini": (0.15, 0.60),
     "gpt-4o": (2.50, 10.00),
 }
+# Issue 2548: a model billed on two rate cards, chosen by the prompt's length.
+# model -> (prompt tokens at or below which the first card applies, first card, second).
+# claude-haiku-5-5: $0.10 / $0.50 per MTok for a prompt of 100,000 tokens or fewer,
+# $0.50 / $2.50 for a longer one (Anthropic's API reference as packaged with the seat
+# tooling, cached 2026-11-03; CIO read the pricing page 2026-12-05 and agrees). Cache
+# reads are 0.1 and 5-minute cache writes 1.25 times the input rate, as for the others.
+# The prompt's length is every input token: fresh, cache write and cache read.
+# The upper estimate ALWAYS uses the dearer card (HOST, mail 01M95YZKW3: the cap errs
+# toward counting more until the real length is known); the settled amount uses the
+# card the provider's own counts select.
+_USD_PER_MTOK_BY_PROMPT_SIZE: Dict[str, Tuple[int, Tuple[float, float], Tuple[float, float]]] = {
+    "claude-haiku-5-5": (100_000, (0.10, 0.50), (0.50, 2.50)),
+}
 # A dated snapshot shares its model's price only where that is sourced. Anthropic's
 # table prices a model and its dated snapshot alike (``claude-haiku-4-5-20251001``).
 # OpenAI's Standard table lists the bare ``gpt-4o`` and ``gpt-4o-mini`` only; dated
@@ -75,8 +88,22 @@ class SpendCapUncounted(Exception):
     """A spend the cap cannot count was reached under a cap, so it was not sent."""
 
 
-def price_for(model: str) -> Tuple[float, float]:
-    """(input, output) USD per million tokens, or ``SpendCapReached`` if unrecorded."""
+def price_for(model: str, prompt_tokens: Optional[int] = None) -> Tuple[float, float]:
+    """(input, output) USD per million tokens, or ``SpendCapReached`` if unrecorded.
+
+    ``prompt_tokens`` chooses the card for a model billed by prompt length. For such a
+    model with no length given the card can't be chosen, so the call is refused, as an
+    unpriced model is.
+    """
+    cards = _USD_PER_MTOK_BY_PROMPT_SIZE.get(model)
+    if cards is not None:
+        if prompt_tokens is None:
+            raise SpendCapReached(
+                f"REFUSED: {model!r} is priced by prompt length and no length was given, "
+                "so its rate can't be chosen. Nothing was sent."
+            )
+        threshold, at_or_below, above = cards
+        return at_or_below if prompt_tokens <= threshold else above
     for name, price in _USD_PER_MTOK.items():
         if model == name:
             return price
@@ -94,20 +121,31 @@ def price_for(model: str) -> Tuple[float, float]:
     )
 
 
+def _dearest_card_tokens(model: str) -> Optional[int]:
+    """A prompt length that selects the model's dearer card, or None for a flat price."""
+    cards = _USD_PER_MTOK_BY_PROMPT_SIZE.get(model)
+    return None if cards is None else cards[0] + 1
+
+
 def upper_usd(model: str, input_chars: int, max_tokens: int) -> float:
-    """The most one call could cost: every input token as a cache write, full output."""
-    usd_in, usd_out = price_for(model)
+    """The most one call could cost: every input token as a cache write, full output.
+    A model billed by prompt length is always estimated on its dearer card."""
+    usd_in, usd_out = price_for(model, _dearest_card_tokens(model))
     tokens_in = math.ceil(max(input_chars, 0) / _CEILING_CHARS_PER_TOKEN)
     return (tokens_in * usd_in * _CACHE_WRITE_FACTOR + max(max_tokens, 0) * usd_out) / 1_000_000
 
 
 def usage_usd(model: str, usage: Mapping[str, int]) -> float:
-    """What one call cost, from the provider's own counts."""
-    usd_in, usd_out = price_for(model)
+    """What one call cost, from the provider's own counts. The prompt's length (every
+    input token the provider counted) chooses the card where the model has two."""
+    fresh = usage.get("input_tokens") or 0
+    written = usage.get("cache_creation_input_tokens") or 0
+    read = usage.get("cache_read_input_tokens") or 0
+    usd_in, usd_out = price_for(model, fresh + written + read)
     return (
-        (usage.get("input_tokens") or 0) * usd_in
-        + (usage.get("cache_creation_input_tokens") or 0) * usd_in * _CACHE_WRITE_FACTOR
-        + (usage.get("cache_read_input_tokens") or 0) * usd_in * _CACHE_READ_FACTOR
+        fresh * usd_in
+        + written * usd_in * _CACHE_WRITE_FACTOR
+        + read * usd_in * _CACHE_READ_FACTOR
         + (usage.get("output_tokens") or 0) * usd_out
     ) / 1_000_000
 
