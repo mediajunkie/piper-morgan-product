@@ -1,0 +1,67 @@
+2026-12-06 08:26:52 [debug    ] Using default configuration (no user config found) path=config/PIPER.md
+2026-12-06 08:26:52 [info     ] PiperConfigLoader initialized  config_path=config/PIPER.md
+2026-12-06 08:26:52 [debug    ] Selection config loaded: env=development, excluded=[], default=anthropic
+HARNESS: anthropic light tier -> claude-haiku-5-5; arm off; shape row {'omit_temperature': True, 'thinking': {'type': 'disabled'}}
+PLANNED: 9 model calls on anthropic. Cap $0.15. Nothing has been sent yet.
+anthropic before this run: $3.67 of $10.00 today, $9.67 this month (no month line), all seats.
+2026-12-06 08:26:52 [debug    ] Selection config loaded: env=development, excluded=[], default=anthropic
+2026-12-06 08:26:54 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=160 model=claude-haiku-5-5 prompt_tokens=462 provider=anthropic
+2026-12-06 08:26:55 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=247 model=claude-haiku-5-5 prompt_tokens=3900 provider=anthropic
+2026-12-06 08:26:55 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=246 model=claude-haiku-5-5 prompt_tokens=3941 provider=anthropic
+2026-12-06 08:26:55 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=264 model=claude-haiku-5-5 prompt_tokens=3961 provider=anthropic
+2026-12-06 08:27:05 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=874 model=claude-sonnet-4-6 prompt_tokens=1132 provider=anthropic
+REDUCE REPLY 3914 characters; starts '```json\n{\n  '; ends 'e thrive on it."\n      ]\n    }\n  ]\n}\n```'; usage {'input_tokens': 1132, 'output_tokens': 874}
+FILE chapter.pdf; text characters 37071; wall 12.6 s
+CALLS document_map on claude-haiku-5-5 x4; document_reduce on claude-sonnet-4-6 x1
+READING NOTE None
+SUMMARY BEGINS
+# Product Management: Roles, Origins, and Considerations for UX Practitioners
+
+**Document Type:** Guide
+
+## Key Findings
+
+- Product managers are responsible for coordinating customer experiences so users find enough value to repeatedly use the product, making it sustainable within a broader vision.
+- The 'PM is the CEO of the product' saying is misleading because CEOs control budgets and hiring/firing, which product managers do not.
+- Marty Cagan advocates empowered product teams doing discovery and iterating experimentally, with roadmaps showing what is underway, next, and later rather than firm release dates.
+- Great PMs are curious, connecting, and courageous, acting as benign busybodies who weave together business, engineering, and design.
+- Pursuing product roles purely for ambition carries higher risk of unintended consequences, including losing what makes work meaningful.
+
+### Defining the Product Manager Role
+
+- A product manager is distinct from a project manager, who focuses on schedules, budgets, and on-time delivery.
+- A product manager is also distinct from a product owner, which is an engineering-centric, tactical role tracking tasks.
+- Jay Zaveri defines value as something customers experience that never existed for them before, warning that financial and growth metrics alone are not true value.
+- Microsoft's equivalent early role was called program manager; today program management is a separate operational discipline.
+
+### Historical and Organizational Context
+
+- Product management grew from 20th-century marketing and is historically tied to a business background.
+- Modern software is SaaS and service-oriented rather than packaged goods, distinguishing it from earlier product management contexts.
+- Product marketing is distinguished as message creation versus product management's strategic oversight.
+- AOL removed the MBA requirement from its product manager HR ladder, staying MBA-neutral rather than making it preferred.
+
+### Frameworks and Philosophies
+
+- Joff Redfern frames the PM role as thinking like a general manager, while Clement Kao calls PMs both coaches and janitors.
+- Product management is described as a 'build, measure, learn' cycle where learning and measuring usually come before building.
+- Insights from what is shipped feed back into discovery, making the process continuously iterative.
+- UX design and design thinking have been adopted by product management, and many UX practitioners now move into product roles.
+
+### UX Practitioners Moving into Product Roles
+
+- At Yahoo, Larry Cornett moved from VP of UED up to VP of Product for the search team, and Luke Wroblewski also took a product role.
+- Reasons to become a PM include career progression, organizational realities, ambition, and a waning interest in UX practice.
+- The author advises examining both external pressures and internal motivations before pursuing a product management role.
+
+### Risks and Rewards of Pursuing Product Management
+
+- Ambition and wanting a say in decisions are reasonable motives for considering product management roles.
+- One risk is perpetuating an inferior product management approach that dominates UX without using its value wisely.
+- Another risk is losing what makes work meaningful to the individual practitioner.
+- Taking on product roles guarantees experiencing the burden of heavy decision-making, though some people thrive on it.
+
+
+SUMMARY ENDS
+COST: $0.0182 from the provider's token counts (5 calls, 13396 input and 1791 output tokens), against the $0.15 cap.
+HARNESS: claude-haiku-5-5 arm off: 4 calls; 38063 prompt+system characters over 462 input tokens (fresh 462, cache write 0, cache read 0) = 82.39 characters per input token; 160 output tokens.
