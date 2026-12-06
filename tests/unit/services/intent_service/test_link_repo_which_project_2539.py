@@ -277,7 +277,10 @@ async def test_release_routes_the_turn_normally_and_looks_nothing_up(store, cons
     out = await link_repo_ask.handle_link_repo_project_turn(
         _record(), "show my projects", "s-2539-release", _USER, intent_service=svc
     )
-    assert out is None
+    # Issue 2543: a RELEASE hands the router's decision forward instead of returning
+    # None, so the released turn is not classified a second time.
+    assert set(out) == {link_repo_ask.FORWARD_RELEASE_KEY}
+    assert out[link_repo_ask.FORWARD_RELEASE_KEY].operation == "list_projects"
     assert store["looked_up"] == [] and store["links"] == []
     assert svc.workflow_offer_service.records == {}  # nothing re-armed
 
