@@ -1,0 +1,87 @@
+2026-12-06 08:17:25 [debug    ] Using default configuration (no user config found) path=config/PIPER.md
+2026-12-06 08:17:25 [info     ] PiperConfigLoader initialized  config_path=config/PIPER.md
+2026-12-06 08:17:25 [error    ] keychain_no_secure_store       effect=credential writes will raise; reads return None fallback_error=EncryptedDBCredentialStore requires ENCRYPTION_MASTER_KEY — refusing to store credentials without encryption (#1382). fix=Set ENCRYPTION_MASTER_KEY to use the encrypted database store (a local install: python scripts/local_key_setup.py creates it), or opt in to the OS keychain with PIPER_CREDENTIAL_STORE=keychain. os_backend=not consulted
+2026-12-06 08:17:25 [debug    ] Selection config loaded: env=development, excluded=[], default=anthropic
+HARNESS: anthropic light tier -> claude-haiku-5-5; arm off; shape row {'omit_temperature': True, 'thinking': {'type': 'disabled'}}
+PLANNED: 9 model calls on anthropic. Cap $0.15. Nothing has been sent yet.
+anthropic before this run: $3.58 of $10.00 today, $9.58 this month (no month line), all seats.
+2026-12-06 08:17:25 [error    ] keychain_no_secure_store       effect=credential writes will raise; reads return None fallback_error=EncryptedDBCredentialStore requires ENCRYPTION_MASTER_KEY — refusing to store credentials without encryption (#1382). fix=Set ENCRYPTION_MASTER_KEY to use the encrypted database store (a local install: python scripts/local_key_setup.py creates it), or opt in to the OS keychain with PIPER_CREDENTIAL_STORE=keychain. os_backend=not consulted
+2026-12-06 08:17:25 [debug    ] Selection config loaded: env=development, excluded=[], default=anthropic
+2026-12-06 08:17:30 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=242 model=claude-haiku-5-5 prompt_tokens=3783 provider=anthropic
+2026-12-06 08:17:30 [warning  ] llm_provider_phases            call_ms=1913 client_ms=7 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=1920
+2026-12-06 08:17:30 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=286 model=claude-haiku-5-5 prompt_tokens=4087 provider=anthropic
+2026-12-06 08:17:30 [warning  ] llm_provider_phases            call_ms=1956 client_ms=11 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=1969
+2026-12-06 08:17:30 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=294 model=claude-haiku-5-5 prompt_tokens=4656 provider=anthropic
+2026-12-06 08:17:30 [warning  ] llm_provider_phases            call_ms=2065 client_ms=88 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=2154
+2026-12-06 08:17:31 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=300 model=claude-haiku-5-5 prompt_tokens=3954 provider=anthropic
+2026-12-06 08:17:31 [warning  ] llm_provider_phases            call_ms=2638 client_ms=4 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=2643
+2026-12-06 08:17:32 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=300 model=claude-haiku-5-5 prompt_tokens=4145 provider=anthropic
+2026-12-06 08:17:32 [warning  ] llm_provider_phases            call_ms=2030 client_ms=4 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=2035
+2026-12-06 08:17:32 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=284 model=claude-haiku-5-5 prompt_tokens=4082 provider=anthropic
+2026-12-06 08:17:32 [warning  ] llm_provider_phases            call_ms=2113 client_ms=4 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=2118
+2026-12-06 08:17:33 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=290 model=claude-haiku-5-5 prompt_tokens=3955 provider=anthropic
+2026-12-06 08:17:33 [warning  ] llm_provider_phases            call_ms=2454 client_ms=4 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=2459
+2026-12-06 08:17:33 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=300 model=claude-haiku-5-5 prompt_tokens=4110 provider=anthropic
+2026-12-06 08:17:33 [warning  ] llm_provider_phases            call_ms=1895 client_ms=4 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_map total_ms=1900
+2026-12-06 08:17:50 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=1018 model=claude-sonnet-4-6 prompt_tokens=2110 provider=anthropic
+2026-12-06 08:17:50 [warning  ] llm_provider_phases            call_ms=17253 client_ms=4 http_status=200 provider=anthropic retries_taken=0 select_ms=0 task_type=document_reduce total_ms=17257
+REDUCE REPLY 4610 characters; starts '```json\n{\n  '; ends 'lls they cover."\n      ]\n    }\n  ]\n}\n```'; usage {'input_tokens': 2110, 'output_tokens': 1018}
+FILE sample_document.pdf; text characters 405243; wall 24.6 s
+CALLS document_map on claude-haiku-5-5 x8; document_reduce on claude-sonnet-4-6 x1
+READING NOTE 'I read the first 8 of 34 parts of this file.'
+SUMMARY BEGINS
+# Product Management for UX People by Christian Crumlish
+
+**Document Type:** Book summary/overview
+
+## Key Findings
+
+- Product management is responsible for value and strategy, distinct from project management and product ownership, which are more tactical or delivery-focused roles.
+- UX practitioners can transition into product management, but the day-to-day work differs significantly, shifting from design craft to writing, data analysis, and decision-making.
+- Information architecture is highlighted as the core UX aptitude most transferable to product management, providing a shared meaning layer for teams.
+- Product managers make dozens of decisions daily but should expect to get 25-35% wrong, and should make decisions collaboratively rather than unilaterally.
+- PMs must balance pragmatism and competing priorities, whereas UX often rewards idealism, making compromise a central and unavoidable aspect of the PM role.
+
+### Book Overview and Purpose
+
+- The book targets UX practitioners considering a move into product management and PMs working with UX teams.
+- The foreword frames the transition as starting with idealism that fades under deadlines and stakeholder pressure, while UX user-centric skills remain valuable.
+- The FAQ clarifies that becoming a PM while continuing heavy daily design work is unlikely due to significant differences in day-to-day responsibilities.
+
+### What Product Management Is
+
+- A product manager orchestrates a cross-disciplinary team to ship software experiences that accomplish strategic business goals.
+- Product management owns the business case, strategy, and financial viability, though the 'PM is the CEO of the product' analogy is misleading.
+- Product marketing focuses on messaging while product management focuses on strategic oversight, and the roles can conflict.
+- The product owner role is more tactical and engineering-centric, and is used inconsistently across teams and organizations.
+
+### UX-to-PM Transition
+
+- UX practitioners increasingly move into product management, with notable examples such as Larry Cornett and Luke Wroblewski at Yahoo.
+- Valid reasons to consider the transition include career progression and evolving interest toward strategic and business-level work.
+- Pursuing product management for ambition alone risks losing the meaning of work and perpetuating an inferior product approach.
+- Three self-check questions are offered: Do you love spreadsheets? Are you a good writer? Are you deeply curious about interpersonal dynamics?
+
+### Day-to-Day PM Work
+
+- PM work centers on Agile tools such as Jira and Confluence, including writing specs, grooming backlogs, planning sprints, and running retrospectives.
+- PMs work with data as their primary material, monitoring North Star metrics such as daily active users and sales.
+- Product managers spend their days writing emails, Slack messages, spec docs, and roadmaps, unlike designers who research, sketch, and prototype.
+
+### Decision-Making and Collaboration
+
+- Product managers make far more decisions than UX designers, but designers own critical UX choices and engineers own technical architecture decisions.
+- Putting off a decision is itself a decision with consequences, and PMs should expect to get roughly 25-35% of decisions wrong even when performing well.
+- Product managers should avoid doing wireframes or imposing design ideas on design teams, while still advocating for user experience.
+
+### Skills and UX-PM Collaboration
+
+- A skills histogram rates individuals on a 9-point scale across UX craft and product skills to identify strengths, gaps, and potential collaborators.
+- Information architecture is the core UX skill most applicable to product management, helping teams agree on what is being built and for whom.
+- Product managers should regularly talk with customers, ideally coordinating with UX researchers to avoid duplicated or wasted research effort.
+- UX and product management are both interdisciplinary fields, so teams vary widely in which skills they cover.
+
+
+SUMMARY ENDS
+COST: $0.0260 from the provider's token counts (9 calls, 34882 input and 3314 output tokens), against the $0.15 cap.
+HARNESS: claude-haiku-5-5 arm off: 8 calls; 97709 prompt+system characters over 20625 input tokens (fresh 20625, cache write 0, cache read 0) = 4.74 characters per input token; 1422 output tokens.
