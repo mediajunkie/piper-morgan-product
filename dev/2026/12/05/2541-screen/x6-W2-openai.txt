@@ -1,0 +1,66 @@
+W2 | openai | based on what? | 1 |  `explain_suggestion` @0.9 | MATCH  | $0.0005
+W2 | openai | based on what? | 2 |  `explain_suggestion` @0.9 | MATCH  | $0.0005
+W2 | openai | based on what? | 3 |  `CLARIFY` @0.9 | MISMATCH  | $0.0005
+W2 | openai | based on what? | 4 |  `explain_suggestion` @0.9 | MATCH  | $0.0005
+W2 | openai | based on what? | 5 |  `explain_suggestion` @1.0 | MATCH  | $0.0005
+W2 | openai | based on what? | 6 |  `explain_suggestion` @1.0 | MATCH  | $0.0005
+W2 | openai | what shipped recently | 1 |  `shipped_this_week` @0.9 | MATCH  | $0.0005
+W2 | openai | what shipped recently | 2 |  `shipped_this_week` @0.9 | MATCH  | $0.0005
+W2 | openai | what shipped recently | 3 |  `shipped_this_week` @0.9 | MATCH  | $0.0005
+W2 | openai | what shipped recently | 4 |  `shipped_this_week` @0.9 | MATCH  | $0.0005
+W2 | openai | what shipped recently | 5 |  `shipped_this_week` @0.9 | MATCH  | $0.0005
+W2 | openai | what shipped recently | 6 |  `shipped_this_week` @0.9 | MATCH  | $0.0005
+W2 | openai | I need a progress report | 1 |  `generate_report` @0.9 | MATCH  | $0.0005
+W2 | openai | I need a progress report | 2 |  `get_project_status` @0.8 | MISMATCH  | $0.0005
+W2 | openai | I need a progress report | 3 |  `generate_report` @0.9 | MATCH  | $0.0005
+W2 | openai | I need a progress report | 4 |  `generate_report` @0.9 | MATCH  | $0.0005
+W2 | openai | I need a progress report | 5 |  `get_project_status` @0.9 | MISMATCH  | $0.0005
+W2 | openai | I need a progress report | 6 |  `generate_report` @0.9 | MATCH  | $0.0005
+W2 | openai | What does this document say? | 1 |  `answer_document_question` @0.9 | MISMATCH  | $0.0005
+W2 | openai | What does this document say? | 2 |  `answer_document_question` @0.9 | MISMATCH  | $0.0005
+W2 | openai | What does this document say? | 3 |  `answer_document_question` @0.9 | MISMATCH  | $0.0005
+W2 | openai | What does this document say? | 4 |  `answer_document_question` @0.9 | MISMATCH  | $0.0005
+W2 | openai | What does this document say? | 5 |  `answer_document_question` @0.9 | MISMATCH  | $0.0005
+W2 | openai | What does this document say? | 6 |  `answer_document_question` @0.9 | MISMATCH  | $0.0005
+W2 | openai | schedule check for today | 1 |  `NONE` @1.0 | MISMATCH  | $0.0005
+W2 | openai | schedule check for today | 2 |  `NONE` @1.0 | MISMATCH  | $0.0005
+W2 | openai | schedule check for today | 3 |  `NONE` @1.0 | MISMATCH  | $0.0005
+W2 | openai | schedule check for today | 4 |  `NONE` @1.0 | MISMATCH  | $0.0005
+W2 | openai | schedule check for today | 5 |  `NONE` @1.0 | MISMATCH  | $0.0005
+W2 | openai | schedule check for today | 6 |  `NONE` @1.0 | MISMATCH  | $0.0005
+W2 | openai | can you run an impact analysis on this change | 1 |  `CLARIFY` @0.8 | MISMATCH  | $0.0005
+W2 | openai | can you run an impact analysis on this change | 2 |  `get_contextual_guidance` @0.8 | MISMATCH  | $0.0005
+W2 | openai | can you run an impact analysis on this change | 3 |  `get_contextual_guidance` @0.8 | MISMATCH  | $0.0005
+W2 | openai | can you run an impact analysis on this change | 4 |  `get_contextual_guidance` @0.8 | MISMATCH  | $0.0005
+W2 | openai | can you run an impact analysis on this change | 5 |  `CLARIFY` @0.8 | MISMATCH  | $0.0005
+W2 | openai | can you run an impact analysis on this change | 6 |  `get_contextual_guidance` @0.8 | MISMATCH  | $0.0005
+W2 | openai | when was the last time I worked on this | 1 |  `check_completion_status` @0.9 | MISMATCH  | $0.0005
+W2 | openai | when was the last time I worked on this | 2 |  `check_completion_status` @0.9 | MISMATCH  | $0.0005
+W2 | openai | when was the last time I worked on this | 3 |  `check_completion_status` @0.9 | MISMATCH  | $0.0005
+W2 | openai | when was the last time I worked on this | 4 |  `check_completion_status` @0.9 | MISMATCH  | $0.0005
+W2 | openai | when was the last time I worked on this | 5 |  `check_completion_status` @0.9 | MISMATCH  | $0.0005
+W2 | openai | when was the last time I worked on this | 6 |  `check_completion_status` @0.9 | MISMATCH  | $0.0005
+W2 | openai | how many bags did section 2 collect in harbor-report.pdf? | 1 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+W2 | openai | how many bags did section 2 collect in harbor-report.pdf? | 2 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+W2 | openai | how many bags did section 2 collect in harbor-report.pdf? | 3 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+W2 | openai | how many bags did section 2 collect in harbor-report.pdf? | 4 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+W2 | openai | how many bags did section 2 collect in harbor-report.pdf? | 5 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+W2 | openai | how many bags did section 2 collect in harbor-report.pdf? | 6 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+W2 | openai | what does harbor-report.pdf say about section 3? | 1 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+W2 | openai | what does harbor-report.pdf say about section 3? | 2 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+W2 | openai | what does harbor-report.pdf say about section 3? | 3 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+W2 | openai | what does harbor-report.pdf say about section 3? | 4 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+W2 | openai | what does harbor-report.pdf say about section 3? | 5 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+W2 | openai | what does harbor-report.pdf say about section 3? | 6 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+W2 | openai | summarize the document | 1 |  `summarize_document` @1.0 | MATCH  | $0.0005
+W2 | openai | summarize the document | 2 |  `summarize_document` @1.0 | MATCH  | $0.0005
+W2 | openai | summarize the document | 3 |  `summarize_document` @1.0 | MATCH  | $0.0005
+W2 | openai | summarize the document | 4 |  `summarize_document` @1.0 | MATCH  | $0.0005
+W2 | openai | summarize the document | 5 |  `summarize_document` @1.0 | MATCH  | $0.0005
+W2 | openai | summarize the document | 6 |  `summarize_document` @1.0 | MATCH  | $0.0005
+W2 | openai | analyze the file I uploaded | 1 |  `analyze_document` @1.0 | MATCH  | $0.0005
+W2 | openai | analyze the file I uploaded | 2 |  `analyze_document` @1.0 | MATCH  | $0.0005
+W2 | openai | analyze the file I uploaded | 3 |  `analyze_document` @1.0 | MATCH  | $0.0005
+W2 | openai | analyze the file I uploaded | 4 |  `analyze_document` @1.0 | MATCH  | $0.0005
+W2 | openai | analyze the file I uploaded | 5 |  `analyze_document` @1.0 | MATCH  | $0.0005
+W2 | openai | analyze the file I uploaded | 6 |  `analyze_document` @0.9 | MATCH  | $0.0005

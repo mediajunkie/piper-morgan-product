@@ -4846,6 +4846,11 @@ def register_default_workflows() -> None:
             # no rail key, so a question about one document fell through to the
             # category path with nothing bound. A question about one document is
             # the analyze op. Aliases are input-side only (never in the catalog).
+            # Issue 2541 (Arch 12-05, the op-local route): the alias stays. A question
+            # about one document still reaches analyze, which now asks one small mode
+            # call (fact or whole) after it binds the file, and answers a fact question
+            # instead of summarizing. A separate catalog entry for questions failed
+            # rule 7 three times (it moved unrelated rows on OpenAI).
             ["analyze_document", "analyze_file", "qa_document"],
         ),
         (
