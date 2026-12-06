@@ -1,6 +1,6 @@
 # llms.txt for pipermorgan.ai: FINAL for xian's yes
 
-**Status:** FINAL for xian's yes or no (Exec, 12-05, after Janus's approved plan: one `/llms.txt`, no readable copy, names allowed). It keeps role names, which the plan allows. It says nothing about licenses (xian left that open). "Piper spends no model key of its own" is true and served today. It becomes "holds no model key" only after xian's read of beta's secret names, which doesn't hold this version. Read by Docs, CXO, HOST and PZ. Nothing ships before xian's yes on this page.
+**Status:** FINAL for xian's yes or no (Exec, 12-05, after Janus's approved plan: one `/llms.txt`, no readable copy, names allowed). It keeps role names, which the plan allows. It says nothing about licenses (xian left that open). The key line now says "Piper holds no model key of its own": xian unset the server key and deleted it on 12-05, his secret-names re-read shows none, and Web served two turns on the accounts' own keys (HOST's three conditions, all met). Read by Docs, CXO, HOST and PZ. Nothing ships before xian's yes on this page.
 **Where it goes:** `public/llms.txt` in the website repo (piper-morgan-website). Vercel deploys it on push to main, and Web places it (Web 01M91DS5A9). `https://pipermorgan.ai/llms.txt` returned 404 at 10:05 PT on 12-05.
 **Reviews:** Docs (accuracy and links), CXO (words a reader takes as promises), HOST (anything private). Janus checks it against the other projects for consistency.
 **Kept out on purpose:** people's names other than xian's, account addresses, machine names, seat and credential details, internal mail IDs, and anything about the invite roster.
@@ -18,7 +18,7 @@ Everything between the two rules below is the file as it would ship.
 - Piper Morgan is a product-management assistant: standups without the prep, questions about your GitHub and calendar asked in your own words, what it learned about how you work, which you can tell it to forget, and documents you upload and ask Piper to summarize by name.
 - It's for people who own something that ships: product managers, founders and leads.
 - It's in beta. The hosted beta at beta.pipermorgan.ai is by invitation. A self-hosted copy is possible, using the guide below.
-- Each person brings their own model key (Anthropic or OpenAI). Piper spends no model key of its own: each account's messages use that person's own key.
+- Each person brings their own model key (Anthropic or OpenAI). Piper holds no model key of its own: each account's messages use that person's own key.
 - Piper can answer inside Claude through a read-only hosted connector. It is in alpha, open to a small list of people today.
 
 ## How it's built
