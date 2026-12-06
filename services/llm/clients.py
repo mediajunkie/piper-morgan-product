@@ -34,6 +34,7 @@ from .config import (
     PROVIDER_MODELS,
     LLMModel,
     LLMProvider,
+    fallback_model_for,
     resolve_model,
     resolve_model_alias,
     task_config_for,
@@ -53,6 +54,17 @@ def _build_temperature_kwarg(model_value: str, configured_temperature: float) ->
     if model_value in MODELS_WITHOUT_TEMPERATURE:
         return {}
     return {"temperature": configured_temperature}
+
+
+def _model_unavailable_to_this_key(error: BaseException) -> bool:
+    """True only for the Anthropic SDK's not-found and permission-denied errors: the two
+    classes the provider uses when a model is not available to the caller's organization
+    or is blocked by an access requirement. Type only, never the message. A timeout, an
+    overload, any 5xx, a rejected key (401), a rate limit and the spend cap are all False.
+    """
+    import anthropic
+
+    return isinstance(error, (anthropic.NotFoundError, anthropic.PermissionDeniedError))
 
 
 def _apply_request_shape(request_params: Dict[str, Any]) -> Dict[str, Any]:
@@ -465,6 +477,9 @@ class LLMClient:
             **task_config,
             "provider": primary_provider,
             "model": resolve_model(primary_provider, task_type),
+            # Issue 2548: the one named fallback, and who to log it for (an id, no text).
+            "fallback_model": fallback_model_for(primary_provider, task_type),
+            "account_id": user_id,
         }
 
         # Try primary provider first
@@ -558,6 +573,8 @@ class LLMClient:
                 **task_config,
                 "provider": fallback_provider,
                 "model": resolve_model(fallback_provider, task_type),
+                "fallback_model": fallback_model_for(fallback_provider, task_type),
+                "account_id": user_id,
             }
 
             logger.info(f"Falling back to {fallback_provider.value}")
@@ -736,9 +753,29 @@ class LLMClient:
                 response = raw_response.parse()
             else:
                 response = await run_provider_call(client.messages.create, **request_params)
-        except BaseException:
+        except BaseException as call_error:
             # A failed call may still have been billed: its upper estimate stays counted.
             settle_call(_reservation, None)
+            # Issue 2548 (Arch, mail 01M9659Z0Z): the provider says THIS KEY cannot use
+            # the tier's model. Only then, and only where the tier names a fallback, the
+            # call is made once more on the named model. Matched on the SDK's error type.
+            fallback = config.get("fallback_model")
+            if fallback is not None and _model_unavailable_to_this_key(call_error):
+                refused = request_params["model"]
+                # In place, so the caller records the model that actually answered, and
+                # so the second call has no fallback of its own.
+                config["model"] = fallback
+                config["fallback_model"] = None
+                logger.warning(
+                    "llm_light_tier_model_fallback",
+                    account_id=config.get("account_id"),
+                    refused_model=refused,
+                    fallback_model=fallback.value,
+                    error_type=type(call_error).__name__,
+                )
+                return await self._anthropic_complete(
+                    prompt, config, response_format, context, system
+                )
             raise
         settle_call(_reservation, _anthropic_usage_counts(response))
         self._last_phases = {
