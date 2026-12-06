@@ -13,9 +13,9 @@ LAYER: the registered chat actions (``register_default_workflows``), the consent
 decision (``decide_consent``, pure) and its async entry (``evaluate_consent``) with
 the working-mode read replaced to say execute. No model, no database.
 DENOMINATOR: every registered action marked DESTRUCTIVE (each must need a confirm);
-every registered action whose name says delete, remove, unlink, erase or cancel (each
-must be DESTRUCTIVE, or be on the short named list of entries that only store a
-preference); the 2 x 4 cells of the decision for a destructive act in execute mode;
+every registered action whose name carries one of thirteen removal words (each must be
+DESTRUCTIVE, or be on a named allowance with its reason; a removal word inside a longer
+word must be a READ); the 2 x 4 cells of the decision for a destructive act in execute mode;
 the async entry for a delete and an unlink, private and outward; and the three places
 the confirm is decided, none of which may read a grant.
 NOT COVERED HERE, and where it is: the stored "clear means delete" preference still
@@ -46,16 +46,62 @@ from services.trust import grant_words, grants
 
 ROOT = Path(__file__).resolve().parents[4]
 
-# Entries whose NAME says delete but which remove nothing: each stores what the person
-# means by a word ("when I say clear, delete"). The delete itself still goes through
-# ``delete_todo`` and its confirm.
-STORES_A_PREFERENCE_ONLY = {
-    "set_clear_preference_delete",
-    "set_handle_preference_delete",
-    "set_reset_preference_delete",
-    "set_take_care_of_preference_delete",
+# The words a removal goes by (HOST, mail 01M94Q7YPY: widened from delete, remove,
+# unlink, erase and cancel). A chat action whose name carries one of them is DESTRUCTIVE,
+# or it is on ``ALLOWED`` below with its reason. Nothing passes silently (Arch, mail
+# 01M94Q9T6B: the reasons are pinned text).
+REMOVAL_WORDS = {
+    "delete",
+    "remove",
+    "unlink",
+    "erase",
+    "cancel",
+    "clear",
+    "reset",
+    "forget",
+    "purge",
+    "wipe",
+    "disconnect",
+    "archive",
+    "revoke",
 }
-REMOVAL_WORD = re.compile(r"(^|_)(delete|remove|unlink|erase|cancel)(_|$)")
+
+_STORES_A_WORD = (
+    "stores what the person means by a word ('when I say clear, delete'); it removes "
+    "nothing. The delete itself goes through delete_todo and its confirm"
+)
+_FORGETS_A_WORD = (
+    "forgets a stored word-meaning preference, so Piper asks again next time; the "
+    "person's todos and reminders are untouched"
+)
+# name -> why it carries a removal word and is not DESTRUCTIVE.
+ALLOWED = {
+    "archive_project": (
+        "reversible (a flag, undone by restore_project); it gets its own always-confirm "
+        "per Arch's 2303 conditions when it goes live, not the DESTRUCTIVE class"
+    ),
+    "clear_todos": (
+        "a resolver: it works out whether 'clear' means done or delete and re-enters as "
+        "complete_todo or delete_todo; it changes nothing itself, and a delete goes "
+        "through delete_todo's own confirm"
+    ),
+    "set_clear_preference_ask": _STORES_A_WORD,
+    "set_clear_preference_delete": _STORES_A_WORD,
+    "set_clear_preference_done": _STORES_A_WORD,
+    "set_handle_preference_delete": _STORES_A_WORD,
+    "set_reset_preference_delete": _STORES_A_WORD,
+    "set_reset_preference_done": _STORES_A_WORD,
+    "set_take_care_of_preference_delete": _STORES_A_WORD,
+    "forget_clear_preference": _FORGETS_A_WORD,
+    "forget_handle_preference": _FORGETS_A_WORD,
+    "forget_reset_preference": _FORGETS_A_WORD,
+    "forget_take_care_of_preference": _FORGETS_A_WORD,
+}
+ALLOWED_EFFECT = {"clear_todos": EffectClass.READ}  # every other allowed entry is a WRITE
+
+
+def _removal_named(entries):
+    return sorted(n for n in entries if set(n.split("_")) & REMOVAL_WORDS)
 
 
 @pytest.fixture(scope="module")
@@ -91,13 +137,46 @@ def test_every_destructive_action_needs_a_confirm(entries):
         assert entries[name].needs_confirm is True, name
 
 
-def test_every_action_named_as_a_removal_is_destructive(entries):
-    named = sorted(n for n in entries if REMOVAL_WORD.search(n))
-    assert len(named) >= 12
+def test_every_action_named_as_a_removal_is_destructive_or_allowed_with_a_reason(entries):
+    named = _removal_named(entries)
+    assert len(named) >= 20
     not_destructive = {n for n in named if entries[n].effect != EffectClass.DESTRUCTIVE}
-    assert not_destructive == STORES_A_PREFERENCE_ONLY
-    for name in STORES_A_PREFERENCE_ONLY:
-        assert entries[name].effect == EffectClass.WRITE  # it stores a word's meaning
+    assert not_destructive == set(ALLOWED)
+    for name, reason in ALLOWED.items():
+        assert len(reason) > 40, name  # a reason, not a placeholder
+        assert entries[name].effect == ALLOWED_EFFECT.get(name, EffectClass.WRITE), name
+    # The destructive ones, by name, so a relabel shows up here.
+    assert {n for n in named if entries[n].effect == EffectClass.DESTRUCTIVE} == {
+        "cancel_reminder",
+        "cancel_todo",
+        "delete_item",
+        "delete_items",
+        "delete_reminder",
+        "delete_todo",
+        "remove_reminder",
+        "remove_todo",
+        "unlink_repo",
+    }
+
+
+def test_a_removal_word_inside_a_longer_word_is_only_ever_a_read(entries):
+    """'list_archived_projects' is not an archive. Anything that merely contains a
+    removal word must be a READ, so the split-by-underscore rule above hides nothing."""
+    inside = sorted(
+        n
+        for n in entries
+        if any(w in n for w in REMOVAL_WORDS) and not (set(n.split("_")) & REMOVAL_WORDS)
+    )
+    assert inside  # there are some today (the archived-projects reads)
+    for name in inside:
+        assert entries[name].effect == EffectClass.READ, name
+
+
+def test_the_archive_reason_is_archs_ruling_and_the_class_was_not_forced():
+    """Arch, mail 01M94Q9T6B: archive is a reversible WRITE with its own always-confirm
+    when live. Forcing it into DESTRUCTIVE would change its confirm wording and class."""
+    assert "reversible" in ALLOWED["archive_project"]
+    assert "2303" in ALLOWED["archive_project"]
 
 
 @pytest.mark.parametrize("outwardness", [Outwardness.PRIVATE, Outwardness.OUTWARD])
@@ -172,10 +251,11 @@ def test_nothing_that_decides_a_confirm_reads_a_grant():
 def test_the_only_erase_is_the_operators_and_it_needs_the_account_named_twice():
     src = (ROOT / "scripts" / "erase_user.py").read_text(encoding="utf-8")
     assert '"--erase"' in src and '"--confirm"' in src
-    # No chat action erases anything.
+    # No chat action erases, purges, wipes, disconnects or revokes anything.
     from services.intent_service.workflow_dispatcher import get_action_workflows
 
-    assert [n for n in get_action_workflows() if "erase" in n] == []
+    for word in ("erase", "purge", "wipe", "disconnect", "revoke"):
+        assert [n for n in get_action_workflows() if word in n] == [], word
 
 
 def test_the_page_says_the_delete_promise_and_this_file_is_why_it_may():

@@ -195,8 +195,10 @@ CHAT_POINTERS = {
     "page:/settings/advanced": CHAT_INVISIBLE(untracked=True, note="Coming Soon page"),
     "page:/settings/what-piper-may-do": CHAT_INVISIBLE(
         issue=2135,
-        note="the person's grants page (ADR-086); the chat answer to 'what can you do "
-        "without asking?' is a later change and will point here",
+        note="the person's grants page (ADR-086). Arch's ruling 2026-12-05 (mail "
+        "01M94Q7Z1S) raised the chat_invisible ceiling to 33 for it; issue 2563 gives "
+        "chat its 'what can you do without asking?' answer, makes this a POINTER and "
+        "lowers the ceiling to 32 in the same commit",
     ),
     "page:/settings/connected-apps": CHAT_INVISIBLE(
         issue=1918, note="settings-only MCP-connection revoke surface; no chat utterance maps here"
