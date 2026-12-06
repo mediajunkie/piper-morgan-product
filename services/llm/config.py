@@ -4,7 +4,7 @@ Central place for model selection and settings
 """
 
 from enum import Enum
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 
 class LLMProvider(Enum):
@@ -118,6 +118,29 @@ PROVIDER_MODELS: Dict[str, Dict[str, LLMModel]] = {
         "routing": LLMModel.GEMINI_FLASH,
     },
 }
+
+# Issue 2548 (Arch's ruling 2026-12-06, mail 01M9659Z0Z; PPM's bar, mail 01M96581P8): a
+# cost saving must not break a feature that works for someone today. Anthropic's own
+# reference says a model can be unavailable to an organization (a 404 ``not_found_error``)
+# or blocked by an access requirement (a 403 ``permission_error``), so a person's own key
+# may be refused the newer light model. For that ONE case the tier names the model it
+# used before. The Anthropic leg uses it only when the provider refuses the tier's model
+# with its not-found or permission-denied error TYPE (never on text, a timeout, an
+# overload, a 5xx, a rejected key or the spend cap), once, for that call. The fallback
+# call is reserved and settled like any call and is logged with both model names. It is
+# an explicit, logged choice named here as data; there is no other fallback between
+# models. The "routing" tier has NO entry: the router never falls back.
+TIER_FALLBACK_MODELS: Dict[str, Dict[str, LLMModel]] = {
+    "anthropic": {"light": LLMModel.CLAUDE_HAIKU},
+}
+
+
+def fallback_model_for(provider: LLMProvider, task_type: str) -> Optional[LLMModel]:
+    """The model to use if the provider refuses ``task_type``'s model as unavailable to
+    this key, or None (the usual case: the refusal stands)."""
+    tier = task_config_for(task_type).get("model_tier", "default")
+    return TIER_FALLBACK_MODELS.get(provider.value, {}).get(tier)
+
 
 # Task configurations — provider-agnostic.
 # "model_tier" selects from PROVIDER_MODELS: "default", "light", "routing" or "heavy".
