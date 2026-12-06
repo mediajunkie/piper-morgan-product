@@ -1,0 +1,41 @@
+2026-12-06 08:27:11 [debug    ] Using default configuration (no user config found) path=config/PIPER.md
+2026-12-06 08:27:11 [info     ] PiperConfigLoader initialized  config_path=config/PIPER.md
+2026-12-06 08:27:11 [debug    ] Selection config loaded: env=development, excluded=[], default=anthropic
+HARNESS: anthropic light tier -> claude-haiku-5-5; arm off; shape row {'omit_temperature': True, 'thinking': {'type': 'disabled'}}
+PLANNED: 9 model calls on anthropic. Cap $0.15. Nothing has been sent yet.
+anthropic before this run: $3.69 of $10.00 today, $9.70 this month (no month line), all seats.
+2026-12-06 08:27:11 [debug    ] Selection config loaded: env=development, excluded=[], default=anthropic
+2026-12-06 08:27:13 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=114 model=claude-haiku-5-5 prompt_tokens=4788 provider=anthropic
+2026-12-06 08:27:13 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=110 model=claude-haiku-5-5 prompt_tokens=2381 provider=anthropic
+2026-12-06 08:27:18 [info     ] llm_usage                      cache_read_tokens=0 cache_write_tokens=0 completion_tokens=300 model=claude-sonnet-4-6 prompt_tokens=651 provider=anthropic
+REDUCE REPLY 1209 characters; starts '```json\n{\n  '; ends 'holder content."\n      ]\n    }\n  ]\n}\n```'; usage {'input_tokens': 651, 'output_tokens': 300}
+FILE large_text.txt; text characters 17893; wall 6.7 s
+CALLS document_map on claude-haiku-5-5 x2; document_reduce on claude-sonnet-4-6 x1
+READING NOTE None
+SUMMARY BEGINS
+# Placeholder Line Sequence Document
+
+**Document Type:** Placeholder/Template
+
+## Key Findings
+
+- The document consists entirely of 1000 numbered placeholder lines, each reading 'This is line N.'
+- No substantive information, names, dates, or decisions are present anywhere in the document.
+- The content contains no meaningful data that can be summarized or analyzed.
+
+### Document Content Overview
+
+- Lines 1 through 672 consist solely of repetitive placeholder text following the pattern 'This is line N.'
+- Lines 673 through 1000 continue the same placeholder pattern with no variation in content.
+- No metadata, headers, or structural elements beyond line numbering are present.
+
+### Content Assessment
+
+- The document lacks any names, dates, decisions, or factual information.
+- The repetitive structure suggests this is a test, filler, or template document rather than a real content document.
+- No analysis or meaningful summary can be derived from the placeholder content.
+
+
+SUMMARY ENDS
+COST: $0.0073 from the provider's token counts (3 calls, 7820 input and 524 output tokens), against the $0.15 cap.
+HARNESS: claude-haiku-5-5 arm off: 2 calls; 18389 prompt+system characters over 4788 input tokens (fresh 4788, cache write 0, cache read 0) = 3.84 characters per input token; 114 output tokens.
