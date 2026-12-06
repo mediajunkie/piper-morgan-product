@@ -83,3 +83,20 @@ Verified how: Arch's ADR mail, HOST's two mails read whole and PPM's rulings. No
 - **Turning on from the page without a proposal is allowed,** with the confirm. The cooling is 14 days and enforced in code, so the "no" line may say `I won't ask again for two weeks.`
 - **Revoke:** no confirm; the row's state flips on the page itself, then the line `Turned off. Piper will stop {phrase} from your next message.` (HOST: show the flip, not only the sentence.)
 - **Still owed from Lead:** what each of the four grantable capabilities does today in one sentence. My one-liners wait on it.
+
+## Rows shown, after Lead's finding (01M94F4Z6A): only what exists for the person
+
+Lead's read of the code: of the five capabilities only "acting without asking" does anything for a real account today. Hints, suggestions, push insights and premonitions are off for everyone because nothing in the running app raises the stage. A page that lists four things no tester has ever seen, each `Off`, tells the person Piper might do things it has no way of doing. **So the first build shows a row only when the capability has a real behaviour for that person:**
+- **Always shown:** `Doing routine things without asking first` (live today; shown with its true state, `Turn off` where it is on, no `Turn on`, per PPM).
+- **Shown when the standup proposal exists (the first build's one flow):** `Updates without being asked` (the push insight capability, worded for the standup: `Piper may start a message with your standup each morning.`), grantable, with the confirm.
+- **Not shown until a real behaviour exists:** hints, suggestions, premonitions. Their registry entries can stay in code; the page doesn't list a row for a thing that never happens. No "coming soon" line (a promise).
+- **The intro changes with it:** `Piper only answers when you ask, until you say otherwise.` is true only if nothing is on. Use: `This is what Piper may do without being asked. Anything not listed, Piper doesn't do.` followed by the delete sentence only when HOST's pin exists.
+- **For an account that already said "just do things directly":** the row shows `On` and `Piper has been doing this since you said so on {date if kept, otherwise omit}.` plus `Turn off`. This is the one place the page corrects a hidden state, and it is the reason the page matters on day one.
+
+## Registry as ruled (Arch 01M94FQ4KM, PPM 01M94FERX5): three capabilities, one page
+
+The page lists a row only for a capability a person can meet: `act_without_asking`, `unprompted_updates`, `hints`. "Suggestions" gets no row. Order on the page: unprompted updates (the first grantable form is the morning standup), hints, acting without asking.
+- **`unprompted_updates`:** `Updates without being asked`. `Piper may start a message with your standup each morning, or share something it noticed.` The standup is the first grantable form; the noticed-insight form joins when it can be shown from a real record.
+- **`hints`:** `Offers after a reply`. `Piper may add a short offer after some replies, such as "A standup could help with that. Want me to start one?"` (Lead's quoted example; confirm the wording is the real one before shipping). Grantable when a proposal for it exists; until then the row shows its true state and no `Turn on` that does nothing.
+- **`act_without_asking`:** as above; shown with its true state and `Turn off` where on, no turn-on in the first build.
+- A failed trust read or an anonymous turn no longer counts as stage 2 for hints (`has_grant` fails closed): that is a behaviour change to pin, and from the person's side a quiet one, since nobody saw it.
