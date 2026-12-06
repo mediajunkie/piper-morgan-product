@@ -200,7 +200,10 @@ def test_xians_approval_lifts_the_anthropic_day_line_for_that_run_and_the_row_sa
     with binder.developer_keys_bound(providers=("anthropic",), max_usd=25.00, approved_by=APPROVAL):
         pass
     out = capsys.readouterr().out
-    assert f"passes the day line ON APPROVAL {APPROVAL}, for this run only" in out
+    assert (
+        f"passes the day line ON APPROVAL {APPROVAL} (a mail from exec), for this run only" in out
+    )
+    assert "$9.50 of $10.00 today" in out  # the printed line carries the day's total
     last = json.loads(own_spend_ledger.read_text().splitlines()[-1])
     assert last["provider"] == "anthropic" and f"(approved by {APPROVAL})" in last["run"]
     # The next run, with no approval, is refused again: the lift was for that run only.
@@ -224,6 +227,98 @@ def test_something_that_is_not_a_mail_id_lifts_nothing(env, own_spend_ledger, ba
         with binder.developer_keys_bound(providers=("anthropic",), max_usd=2.00, approved_by=bad):
             pytest.fail("the block ran")
     assert "$10.00 day ceiling" in str(exc.value)
+
+
+# --- HOST's condition: the id must be a mail Exec really sent ---------------------------
+
+
+def _mail_repo(tmp_path, messages):
+    """A git repository shaped like the mail repo, with ``origin/main`` pointing at a
+    commit that holds ``messages``: {mail id: front matter 'from' value}."""
+    import subprocess
+
+    repo = tmp_path / "mail"
+    day = repo / "messages" / "2026" / "12" / "05"
+    day.mkdir(parents=True)
+    for mail_id, sender in messages.items():
+        (day / f"{mail_id}.md").write_text(
+            f"---\nid: {mail_id}\nfrom: {sender}\nto:\n- lead\n---\n\nfrom: exec\n", "utf-8"
+        )
+
+    def git(*args):
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repo),
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@example.invalid",
+                *args,
+            ],
+            check=True,
+            capture_output=True,
+        )
+
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-q", "-m", "mail")
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
+    return repo
+
+
+def test_only_a_mail_from_exec_counts_as_an_approval(
+    tmp_path, monkeypatch, approvals_are_looked_up_in_no_real_mail_repo
+):
+    real = approvals_are_looked_up_in_no_real_mail_repo
+    from_arch = "01M94F086DVNY4GVDR3EYKPNZM"
+    not_there = "01M94ZZZZZZZZZZZZZZZZZZZZZ"
+    monkeypatch.setattr(
+        binder, "MAIL_REPO", _mail_repo(tmp_path, {APPROVAL: "exec", from_arch: "arch"})
+    )
+    assert real(APPROVAL) is True
+    # A mail from another seat, even one whose BODY says "from: exec" (the fixture's does).
+    assert real(from_arch) is False
+    assert real(not_there) is False  # the right shape, no such mail
+    assert real("yes") is False and real("") is False and real(None) is False
+
+
+def test_no_mail_repo_or_a_git_error_fails_closed(
+    tmp_path, monkeypatch, approvals_are_looked_up_in_no_real_mail_repo
+):
+    real = approvals_are_looked_up_in_no_real_mail_repo
+    monkeypatch.setattr(binder, "MAIL_REPO", tmp_path / "no-such-clone")
+    assert real(APPROVAL) is False
+    (tmp_path / "not-a-repo").mkdir()
+    monkeypatch.setattr(binder, "MAIL_REPO", tmp_path / "not-a-repo")
+    assert real(APPROVAL) is False
+
+
+def test_an_id_of_the_right_shape_that_is_not_execs_mail_lifts_nothing(
+    env, own_spend_ledger, monkeypatch
+):
+    """The case HOST named: a seat inventing an id."""
+    monkeypatch.setattr(binder, "approval_is_exec_mail", lambda mail_id: False)
+    _write(own_spend_ledger, _row(9.90, provider="anthropic"))
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(
+            providers=("anthropic",), max_usd=2.00, approved_by=APPROVAL
+        ):
+            pytest.fail("the block ran")
+    assert "$10.00 day ceiling" in str(exc.value)
+    assert "a mail from exec" in str(exc.value)
+
+
+def test_the_lookup_makes_no_network_call_and_writes_nothing(
+    approvals_are_looked_up_in_no_real_mail_repo,
+):
+    import inspect
+
+    src = inspect.getsource(approvals_are_looked_up_in_no_real_mail_repo)  # the real one
+    for forbidden in ('"fetch"', '"pull"', '"push"', "urllib", "requests", "open("):
+        assert forbidden not in src, forbidden
+    assert '"ls-tree"' in src and '"show"' in src and "origin/main" in src
 
 
 def test_an_approval_never_lifts_openais_line(env, own_spend_ledger):

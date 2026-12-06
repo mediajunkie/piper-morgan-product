@@ -54,6 +54,7 @@ import fcntl
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -310,12 +311,71 @@ def record_provider_spend(provider: str, usd: float, run: str) -> None:
             fcntl.flock(ledger, fcntl.LOCK_UN)
 
 
+#: The mail repo's local clone (the same default and override ``scripts/mail4.py`` uses).
+MAIL_REPO = Path(
+    os.environ.get("PIPER_MAIL4_REPO", str(Path.home() / "Development/piper-morgan-mail"))
+)
+
+
+def approval_is_exec_mail(mail_id: Optional[str]) -> bool:
+    """HOST's condition (2026-12-05, mail 01M94FBPSD): an id that lifts a guard must be
+    more than a string of the right shape. True only when ``mail_id`` is a message on
+    the mail repo's ``origin/main`` whose front matter says ``from: exec``.
+
+    A local git read of objects already fetched: no network call, nothing written, and
+    the mail's body is never read past its front matter. Anything that goes wrong (no
+    clone, no such message, a git error, a timeout) is False: the lift fails closed.
+
+    What it does NOT prove: that xian said yes. It proves Exec sent a mail with that id.
+    The relay id is a trust token, checked against the one seat that may relay him."""
+    if not mail_id or not _MAIL_ID.match(mail_id):
+        return False
+    try:
+        listed = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(MAIL_REPO),
+                "ls-tree",
+                "-r",
+                "--name-only",
+                "origin/main",
+                "--",
+                "messages",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=True,
+        )
+        paths = [p for p in listed.stdout.splitlines() if p.endswith(f"/{mail_id}.md")]
+        if len(paths) != 1:
+            return False
+        shown = subprocess.run(
+            ["git", "-C", str(MAIL_REPO), "show", f"origin/main:{paths[0]}"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    lines = shown.stdout.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return False
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        if line.strip() == "from: exec":
+            return True
+    return False
+
+
 def approval_lifts_day_line(provider: str, approved_by: Optional[str]) -> bool:
     """Whether this run may pass ``provider``'s day line: only a provider xian's ruling
-    names, and only with the mail id of Exec's relay of his approval."""
-    return provider in DAY_LINE_LIFTED_BY_APPROVAL and bool(
-        approved_by and _MAIL_ID.match(approved_by)
-    )
+    names, and only with the id of a mail Exec really sent (his relay of xian's
+    approval), for this run only."""
+    return provider in DAY_LINE_LIFTED_BY_APPROVAL and approval_is_exec_mail(approved_by)
 
 
 def _checked_provider_ceilings(
@@ -341,7 +401,7 @@ def _checked_provider_ceilings(
             notes.append(
                 f"{provider} before this run: ${day_usd:.2f} of ${day_line:.2f} today, all "
                 f"seats. This run's ${cap_usd:.2f} cap passes the day line ON APPROVAL "
-                f"{approved_by}, for this run only."
+                f"{approved_by} (a mail from exec), for this run only."
             )
             continue
         if over_day:
@@ -352,7 +412,8 @@ def _checked_provider_ceilings(
                 "Lower --max-usd to what is left, or run it tomorrow."
                 + (
                     " A larger run needs xian's yes: pass --approved-by with the mail id "
-                    "of Exec's relay of his approval."
+                    "of Exec's relay of his approval (it must be a mail from exec on the "
+                    "mail repo's origin/main; fetch that clone if the mail is new)."
                     if provider in DAY_LINE_LIFTED_BY_APPROVAL
                     else ""
                 )
