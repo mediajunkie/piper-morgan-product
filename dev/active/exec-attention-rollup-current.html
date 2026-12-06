@@ -172,7 +172,6 @@ scripts/mint_prod_invite.sh --apply 1</pre>Paste the printed code into B&rsquo;s
 
 <h2>Later, when you&rsquo;re free</h2>
 <div class="later">
-<details><summary>Yes or no: may the staging deploy retry once on Fly&rsquo;s &ldquo;status -1&rdquo; glitch? (issue 2523)</summary><p>Three times in two weeks, the staging deploy has failed with &ldquo;machine exited with non-zero status of -1&rdquo; right after the database step finished cleanly. The next deploy always passed. Meanwhile staging stays a commit behind, and &ldquo;deploy red&rdquo; starts to look like noise. Lead proposes one retry, only on that exact pair of log lines, only for staging. A real migration failure would never be retried. It changes the deploy workflow without tightening it, so it needs your yes (your 11-17 word covers tightening only). If yes, Arch and HOST read the diff. <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2523">Issue 2523.</a> My read: yes.</p></details>
 <details><summary>No seat can run <code>fly</code> (one paste, 1 min)</summary><pre>cd ~/Development/piper-morgan-worktrees/cio
 git pull -q --ff-only origin main
 python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 16 deny rule(s); 8 were already there. removed 1 retired allow rule(s).&rdquo; Tell me it ran.</p></details>
