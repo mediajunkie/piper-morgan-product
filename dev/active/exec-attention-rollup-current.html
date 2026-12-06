@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 5 December</h1>
-<p class="meta">Exec · v1330, rebuilt 18:42 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1331, rebuilt 19:08 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -131,7 +131,7 @@ scripts/mint_prod_invite.sh --apply 1</pre>Paste the printed code into B&rsquo;s
 <details><summary>No seat can run <code>fly</code> (one paste, 1 min)</summary><pre>cd ~/Development/piper-morgan-worktrees/cio
 git pull -q --ff-only origin main
 python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 16 deny rule(s); 8 were already there. removed 1 retired allow rule(s).&rdquo; Tell me it ran.</p></details>
-<details><summary>Three Fly reads only you can make</summary><p>Which account <code>fly</code> on Amber is signed in as; the MCP builder state (issue 2472); the app&rsquo;s log retention. Put <code>FLY_NO_UPDATE_CHECK=1</code> in front of each command, so <code>fly</code> doesn&rsquo;t try to upgrade itself.</p></details>
+<details><summary>How long beta&rsquo;s backups really last (four reads, prints only ids, sizes and dates)</summary><p>Checks the &ldquo;up to about five days&rdquo; in the notes. The first line of each pair prints a volume id (<code>vol_&hellip;</code>). Put it in place of <code>VOLUME_ID</code> in the second.</p><pre>FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db</pre><pre>FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list VOLUME_ID -a piper-morgan-db</pre><pre>FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan</pre><pre>FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list VOLUME_ID -a piper-morgan</pre><p>Send all four outputs. Never paste <code>fly logs</code> output anywhere (HOST).</p></details>
 </div>
 
 <h2>Today</h2>
