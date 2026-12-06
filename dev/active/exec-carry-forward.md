@@ -69,3 +69,4 @@
 - From 12-05: send seat mail with `--require-read` (mail4 on main 5907341093). I acked one mail before reading on 12-05 (fetch-lock race); this makes the read-first rule mechanical for sends.
 - xian (via PPM 01M94D6P5H): epics ratified in shape; sprint 4 is V1 first; D-pass to sprint 5; associations confer no permission; 2547 (per-account spend cap) and 2548 (model steering) filed; CIO plus Pard research cheaper models (Haiku 5.5 the lever).
 - V1 (ADR-086, trust as visible grants): the one step on xian is his word on the promotion carrying the user_grants migration (Arch 01M94DWF08). Ask at promotion, not at build.
+- Sun 12-06: walk the Ship 072 week review with xian in conversation (his word 12-05: discuss tomorrow; Ship publishes Tue 12-08). Waitlist invitation plan (PPM, HOST; 01M94EYKZK) for him to read tomorrow.
