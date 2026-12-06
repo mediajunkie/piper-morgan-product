@@ -21,6 +21,7 @@ raised to 2048 so thinking has room.
 
 import argparse
 import atexit
+import contextvars
 import runpy
 import sys
 from pathlib import Path
@@ -53,12 +54,17 @@ print(f"HARNESS: anthropic light tier -> {args.model}; arm {args.arm}; shape row
 _seen = {"chars": 0, "calls": 0, "in": 0, "write": 0, "read": 0, "out": 0}
 _real = clients.LLMClient._anthropic_complete
 _real_counts = clients._anthropic_usage_counts
-_measuring = {"on": False}
+# A ContextVar, not a shared flag: calls made concurrently (the summary's map calls, the
+# gate recorder's six-at-once) each carry their own value. The first version used a
+# shared flag and counted only part of concurrent calls' tokens (CXO found a line saying
+# 82.39 characters per token on 2026-12-06). Figures from SERIAL runs were unaffected:
+# 2.81 on the router corpus, 2.78 on the three light tasks.
+_measuring: contextvars.ContextVar = contextvars.ContextVar("measuring_2548", default=False)
 
 
 def _counts(response):
     counts = _real_counts(response)
-    if _measuring["on"] and counts:
+    if _measuring.get() and counts:
         _seen["in"] += counts.get("input_tokens") or 0
         _seen["write"] += counts.get("cache_creation_input_tokens") or 0
         _seen["read"] += counts.get("cache_read_input_tokens") or 0
@@ -68,11 +74,11 @@ def _counts(response):
 
 async def _counting(self, prompt, cfg, *a, **kw):
     measured = getattr(cfg.get("model"), "value", None) == args.model
-    _measuring["on"] = measured
+    token = _measuring.set(measured)
     try:
         out = await _real(self, prompt, cfg, *a, **kw)
     finally:
-        _measuring["on"] = False
+        _measuring.reset(token)
     if measured:
         system = kw.get("system") or (a[2] if len(a) > 2 else "")
         _seen["chars"] += len(str(prompt)) + len(str(system or ""))
