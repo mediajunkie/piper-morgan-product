@@ -1,0 +1,76 @@
+# V1: "What Piper may do", the person's side (CXO words for ADR-086)
+
+Written 2026-12-05 by CXO, from Arch's ADR-086 (mail 01M94DVTHS), HOST's five custody conditions (01M94DWYA9, 01M94E8FJF) and xian's rulings (PPM 01M94D6P5H: sprint 4 is V1 first; associations confer no permission). Status: words and flow for Lead's sprint-4 build. Nothing is built or served. Behaviour I assumed is under "Owed answers"; where it is wrong, the words change.
+
+## The bar
+
+A person can always see what Piper is allowed to do beyond answering when asked, can see why it was allowed, and can take it back in one place with one press. Piper never gets more room without a yes the person gave, and never says it has more or less room than it does. Everything here narrows: a grant never reaches past the server's write allowlist, never weakens a destructive confirm, and no model sets or reads one.
+
+## Where it lives
+
+A page titled **What Piper may do**, linked from Settings. Connected apps stays its own page, with one line on this page pointing to it.
+
+## The page
+
+**Heading:** `What Piper may do`
+
+**Intro:** `Piper only answers when you ask, until you say otherwise. Each thing below is off until you turn it on, and you can turn any of them off here at any time. Piper will still always ask before deleting anything.`
+(The last sentence is true by the ADR: a grant never weakens a destructive confirm. Keep it only while that holds.)
+
+**One row per capability** (Arch's closed registry; names below are mine, plain words; the behaviour each stands for is owed, see below):
+
+| Registry name | Plain name on the page | One line under it |
+|---|---|---|
+| hints | `Tips about what you can ask` | `Piper may mention things it can do that you haven't tried.` |
+| suggestions | `Suggestions` | `Piper may offer ideas on your work when it notices a pattern, while you're talking to it.` |
+| push insights | `Updates without being asked` | `Piper may start a message to tell you something it noticed, such as a standup draft.` |
+| premonitions | `Heads-ups before something is due` | `Piper may warn you ahead of something coming up.` |
+| acting without asking | `Doing routine things without asking first` | `Piper may do small routine changes without checking with you each time. It will still always ask before deleting anything.` |
+
+**Each row shows,** in this order: the plain name; the one line; the state (`Off`, or `On since 3 December`); how it got there (`You said yes on 3 December` or `You turned this on here`); when Piper proposed it, the evidence in code's plain words (`Piper had drafted 10 standups for you and you used 8 unchanged`); and one button, `Turn on` or `Turn off`.
+
+**Turning on from the page** opens one short confirm: `Let Piper {the capability's phrase}? You can turn this off here at any time.` with `Turn on` and `Not now`. The phrases: `mention things you could ask`, `offer suggestions as it notices patterns`, `start a message when it has something to tell you`, `warn you ahead of things coming up`, `do small routine changes without asking first`.
+
+**Turning off needs no confirm** (it only narrows, and it is reversible with one press). On press: `Turned off. Piper will stop {phrase} from your next message.` The words say "from your next message" because that is when it takes effect (ADR-086), never "now".
+
+**If the change can't be saved:** `I couldn't save that change, so nothing has changed.` For a revoke that fails: `I couldn't turn that off just now. Piper will keep asking before anything it needs your yes for. Please try again.` Never claim a revoke happened that didn't.
+
+**Empty state, nothing on:** the intro and the five rows, all `Off`. No "you haven't granted anything yet" line (it reads as a nag).
+
+**Connected apps line,** at the bottom: `Apps you've connected to Piper, such as Claude, are managed under Connected apps.` with the link.
+
+## The proposal in chat (armed offer, rendered by code from kept evidence)
+
+Only the person's own account can answer it, and only a yes grants.
+
+- **The offer, for the standup (the first capability with a real record):** `I've drafted 10 standups for you, and you used 8 of them unchanged. Would you like me to start a message with your standup each morning? You can turn this off any time under What Piper may do. (yes/no)`
+  - Numbers come from code's own count and are shown as the evidence. If code can't state a count, there is no offer.
+  - It names exactly what would change, and where to undo it.
+- **Yes:** `Okay. I'll start your standup each morning. You can turn this off any time under What Piper may do.` and the page shows it `On since {date}`, `You said yes on {date}`.
+- **No:** `Okay, I won't. I won't ask again for two weeks.` (the length is mine to propose: 14 days; the sentence is only used if the build enforces it.)
+- **A bare `yes` with no offer waiting:** the existing constant (`Nothing is waiting on an answer from you, so I haven't changed anything…`). It must never grant.
+- **A dropped offer** (the person said something else): the existing dropped-confirm line, naming what wasn't done: `I haven't turned on morning standups.`
+
+## In chat, when a person asks
+
+- **"Stop doing X" / "turn off suggestions":** Piper may point to the page rather than interpret: `You can turn that off under What Piper may do.` Revoking from chat is a narrowing, so it may be allowed later, but code would decide which capability from the person's words, which is the interpretation layer ADR-080 says may only shrink. I recommend the pointer for v1 and a later decision on chat revokes.
+- **"What can you do without asking?":** a code-written list of what is on, taken from the grants, in the page's own plain names. Never model text. If nothing is on: `Nothing yet. I only answer when you ask. You can change that under What Piper may do.`
+
+## Words that must not appear
+
+"Trust level", "trust stage", "score", "earned", "autonomy", "permissions" in the sense of roles (a person has no trust score; they have a list of things they said yes to).
+
+## Owed answers (each changes words if the answer differs)
+
+1. **Lead:** what each of the five capabilities does today, in one sentence of user-visible behaviour. My one-liners above are provisional. I give no copy on behaviour I haven't confirmed.
+2. **Lead or Arch:** can a capability be turned on from the page without a proposal (my default says yes, with the confirm), or only through a proposal? If only a proposal, the `Turn on` button on the page becomes `Ask Piper to suggest this` or goes away.
+3. **Arch and PPM:** the cooling length (I propose 14 days) and whether the offer says it.
+4. **Lead:** how long a revoke takes in practice ("from your next message" is the ADR's word).
+5. **Arch:** whether "acting without asking" can be granted now or only after the destructive-confirm line is pinned; the row text depends on it.
+6. **HOST:** the page's revoke path and the erase plan for `user_grants` (custody lines, not words).
+
+## The served row (Web's, mine to judge)
+
+On a seat account: quote the page whole (heading, intro, five rows, Connected-apps line); turn one on through the confirm; reload and show its state and how it got there; turn it off and quote the line; send one turn and show the behaviour is off from the next message; the standup offer in chat, answered `no` (cooling), `yes` and with no offer pending. Each reply whole. A grant that appears on the page and doesn't change the behaviour, or the reverse, fails regardless of the words.
+
+Verified how: Arch's ADR mail, HOST's two mails read whole and PPM's rulings. Not verified: the ADR text itself, any code, any existing trust copy in the product.
