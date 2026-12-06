@@ -2320,6 +2320,8 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2538	OPEN	Production		Self-host setup says it is using a saved key that the account copy then refuses; the first chat turn says to add a key	owner:arch		
 2539	CLOSED	Production		'link owner/repo' with no project is not recognized on Anthropic (legacy name link_github_repo); on OpenAI the follow-up falsely says GitHub must be connected	owner:arch		COMPLETED
 2540	OPEN	Production		Chat page: say more than 'Thinking...' when a turn takes longer than about 8 seconds	owner:lead		
-2541	OPEN	Production		Chat has no path to a question about a document: 'how many bags did section 2 collect in harbor-report.pdf?' gets the summary, not the answer	owner:arch		
+2541	OPEN	Production		Chat has no path to a question about a document: 'how many bags did section 2 collect in harbor-report.pdf?' gets the summary, not the answer	owner:lead		
 2542	CLOSED	Production		A cut or unparseable summary reply is shown to the person as 'Parsing Error'	owner:lead		COMPLETED
-2543	OPEN	Production		After a link question, the floor answers a released turn with a false claim that linking needs GitHub set up	owner:arch		
+2543	OPEN	Production		After a link question, the floor answers a released turn with a false claim that linking needs GitHub set up	owner:lead		
+2544	OPEN	Ongoing		Flaky test: a multi-intent pin compares two replies that include live git state, and fails when origin/main moves mid-test	owner:lead		
+2545	OPEN	Production		'I think I'm tracking 1 project for you.' hedges an exact count from the person's own data (list_projects route); the other route says 'You have 3 active projects:'	owner:lead		
