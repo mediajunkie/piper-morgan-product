@@ -2297,7 +2297,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2513	CLOSED	Production		[UX] While a todo confirm is pending, 'show my todos' gets a floor reply that offers the act again; and 'make handle mean mark it done' is answered as changing a preference that isn't set	UX,owner:lead		COMPLETED
 2514	OPEN	Fast Follow		Let 'make <word> mean <action>' set a meaning that isn't stored yet (reverses 955's 11-08 condition iii); after 2507 and 2510	owner:arch		
 2515	OPEN	Ongoing		Tests on main failed on a wall-clock bound again: test_feedback_performance took 57.45 ms against 50 ms, with the collector already paused	bug,owner:lead		
-2516	OPEN	Production		Default LLM provider falls back to OpenAI when PIPER_DEFAULT_PROVIDER is unset (beta logs default=openai)	owner:arch		
+2516	CLOSED	Production		Default LLM provider falls back to OpenAI when PIPER_DEFAULT_PROVIDER is unset (beta logs default=openai)	owner:arch		COMPLETED
 2517	OPEN	Production		[UX] Chat's document search: the no-results reply doesn't say it searched Notion only, so an uploaded file's absence reads as 'not in your file'	UX,owner:lead		
 2518	CLOSED	Ongoing		Tests: test_cpu_usage_under_load asserts a share-of-CPU bound on a mock and failed main (88.8% against 80%)	owner:lead		COMPLETED
 2519	CLOSED	Production		'Piper has no key' in code: remove the server-key steps (get_api_key 1-2, startup validation, legacy global choice, principal-less Notion fallback)	owner:lead		COMPLETED
@@ -2307,7 +2307,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2523	OPEN	Production		Staging deploy fails on a Fly-side status -1 after the release command exited 0 (three times in two weeks): retry once on exactly that shape	owner:exec		
 2524	OPEN	Production		A date word in a todo ask is lifted by the router and then dropped ('add a todo: tomorrow call mom' stores 'call mom' with no due date)	owner:lead		
 2525	CLOSED	Production		On OpenAI a multi-todo create arrives as 'targets', which create doesn't read: nothing is stored and the person is told the ask wasn't caught (2510 screen)	owner:lead		COMPLETED
-2526	OPEN	Production		'unlink <repo> from <project>' names an op that doesn't exist (unlink_repository) and gets 'I didn't recognize that'; chat's unlink_repo isn't reached	owner:lead		
+2526	CLOSED	Production		'unlink <repo> from <project>' names an op that doesn't exist (unlink_repository) and gets 'I didn't recognize that'; chat's unlink_repo isn't reached	owner:lead		COMPLETED
 2528	OPEN	Production		Developer docs still list model keys as server environment variables (CONTRIBUTING, TECHNICAL-DEVELOPERS)	owner:docs		
 2529	OPEN	Production		Delete KeychainService.check_migration_status (dead after 2519; reads env model keys)	owner:lead		
 2531	OPEN	Production		Served read: 'change the status of issue N to Done' asks to close, and 'In Progress' names the fields; nothing changes without a yes	owner:web		
