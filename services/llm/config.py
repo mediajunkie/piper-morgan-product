@@ -233,6 +233,14 @@ MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
         "temperature": 0.1,
         "max_tokens": 30,
     },
+    # Issue 2541 (Arch 2026-12-05): the op-local mode call inside analyze_document, one
+    # small call after one of the person's files is bound; its reply is a one-key JSON
+    # object ("fact" or "whole"). Same tier and temperature as the router.
+    "document_mode": {
+        "model_tier": "light",
+        "temperature": 0.1,
+        "max_tokens": 30,
+    },
 }
 
 

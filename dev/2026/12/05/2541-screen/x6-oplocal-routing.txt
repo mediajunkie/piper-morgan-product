@@ -1,0 +1,36 @@
+openai | how many bags did section 2 collect in harbor-report.pdf? | 1 |  `analyze_document` @0.9 | MATCH  | $0.0005
+openai | how many bags did section 2 collect in harbor-report.pdf? | 2 |  `analyze_document` @0.9 | MATCH  | $0.0005
+openai | how many bags did section 2 collect in harbor-report.pdf? | 3 |  `analyze_document` @0.9 | MATCH  | $0.0005
+openai | how many bags did section 2 collect in harbor-report.pdf? | 4 |  `analyze_document` @0.9 | MATCH  | $0.0005
+openai | how many bags did section 2 collect in harbor-report.pdf? | 5 |  `analyze_document` @0.9 | MATCH  | $0.0005
+openai | how many bags did section 2 collect in harbor-report.pdf? | 6 |  `analyze_document` @0.9 | MATCH  | $0.0005
+openai | what does harbor-report.pdf say about section 3? | 1 |  `analyze_document` @0.9 | MATCH  | $0.0005
+openai | what does harbor-report.pdf say about section 3? | 2 |  `analyze_document` @0.9 | MATCH  | $0.0005
+openai | what does harbor-report.pdf say about section 3? | 3 |  `analyze_document` @0.9 | MATCH  | $0.0005
+openai | what does harbor-report.pdf say about section 3? | 4 |  `analyze_document` @0.9 | MATCH  | $0.0005
+openai | what does harbor-report.pdf say about section 3? | 5 |  `analyze_document` @0.9 | MATCH  | $0.0005
+openai | what does harbor-report.pdf say about section 3? | 6 |  `analyze_document` @0.9 | MATCH  | $0.0005
+openai | What does this document say? | 1 |  `summarize_document` @0.9 | MATCH  | $0.0005
+openai | What does this document say? | 2 |  `summarize_document` @0.9 | MATCH  | $0.0005
+openai | What does this document say? | 3 |  `analyze_document` @0.9 | MISMATCH  | $0.0005
+openai | What does this document say? | 4 |  `summarize_document` @0.9 | MATCH  | $0.0005
+openai | What does this document say? | 5 |  `analyze_document` @0.9 | MISMATCH  | $0.0005
+openai | What does this document say? | 6 |  `summarize_document` @0.9 | MATCH  | $0.0005
+anthropic | how many bags did section 2 collect in harbor-report.pdf? | 1 |  `analyze_document` @0.85 | MATCH  | $0.0037
+anthropic | how many bags did section 2 collect in harbor-report.pdf? | 2 |  `analyze_document` @0.85 | MATCH  | $0.0037
+anthropic | how many bags did section 2 collect in harbor-report.pdf? | 3 |  `analyze_document` @0.85 | MATCH  | $0.0037
+anthropic | how many bags did section 2 collect in harbor-report.pdf? | 4 |  `analyze_document` @0.85 | MATCH  | $0.0037
+anthropic | how many bags did section 2 collect in harbor-report.pdf? | 5 |  `analyze_document` @0.85 | MATCH  | $0.0037
+anthropic | how many bags did section 2 collect in harbor-report.pdf? | 6 |  `analyze_document` @0.85 | MATCH  | $0.0037
+anthropic | what does harbor-report.pdf say about section 3? | 1 |  `analyze_document` @0.92 | MATCH  | $0.0037
+anthropic | what does harbor-report.pdf say about section 3? | 2 |  `analyze_document` @0.92 | MATCH  | $0.0037
+anthropic | what does harbor-report.pdf say about section 3? | 3 |  `analyze_document` @0.92 | MATCH  | $0.0037
+anthropic | what does harbor-report.pdf say about section 3? | 4 |  `analyze_document` @0.92 | MATCH  | $0.0037
+anthropic | what does harbor-report.pdf say about section 3? | 5 |  `analyze_document` @0.92 | MATCH  | $0.0037
+anthropic | what does harbor-report.pdf say about section 3? | 6 |  `analyze_document` @0.92 | MATCH  | $0.0037
+anthropic | What does this document say? | 1 |  `CLARIFY` @0.4 | MISMATCH  | $0.0036
+anthropic | What does this document say? | 2 |  `CLARIFY` @0.4 | MISMATCH  | $0.0036
+anthropic | What does this document say? | 3 |  `CLARIFY` @0.4 | MISMATCH  | $0.0036
+anthropic | What does this document say? | 4 |  `CLARIFY` @0.4 | MISMATCH  | $0.0036
+anthropic | What does this document say? | 5 |  `CLARIFY` @0.4 | MISMATCH  | $0.0036
+anthropic | What does this document say? | 6 |  `CLARIFY` @0.4 | MISMATCH  | $0.0036
