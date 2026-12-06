@@ -80,67 +80,42 @@ def empty_projects_offer(user_id: Optional[str] = None) -> Dict[str, Any]:
     return build_add_project_offer(question=question, user_id=user_id)
 
 
+# Issue 2545 (CXO's words and bar, 2026-12-05). The count comes straight from the
+# person's own data, so it is stated, never hedged. This was "I'm tracking N projects for
+# you." with "I think " put in front by the MVC gap-fixer, because the sentence had no
+# uncertainty marker: an exact count read as if Piper were unsure of its own list. The
+# other route for the same question (the manage_portfolio list) already said "You have N
+# active projects:"; both now give the same answer for the same data.
+NO_ACTIVE_PROJECTS_LINE = "You have no active projects."
+
+
+def project_count_line(active_count: int) -> str:
+    """``You have 1 active project:`` / ``You have 3 active projects:`` / none."""
+    if active_count <= 0:
+        return NO_ACTIVE_PROJECTS_LINE
+    return f"You have {active_count} active project{'s' if active_count != 1 else ''}:"
+
+
 def format_projects_conscious(projects: List[Dict[str, Any]]) -> str:
-    """
-    Format project listing with consciousness.
+    """The project list, as one plain statement of fact (issue 2545).
 
-    Transforms from:
-        "Projects:
-         1. Project A
-         2. Project B"
+    ``You have N active project(s):`` then one ``- name`` line per project, the same
+    shape the manage_portfolio list branch renders. A project that is not active is
+    listed after the active ones with ``(inactive)`` and is not counted. No "I think",
+    no closing question (#2010: nothing would be armed to keep it).
 
-    To:
-        "I'm tracking 2 projects for you.
-         - Project A (active)
-         - Project B (inactive)
-
-         (the list stands on its own; no closing offer, #2010)"
-
-    The empty state is NOT rendered here (#2010): its "Would you like to add
-    one?" must be armed in the same turn, which a formatter cannot do. Callers
-    render ``empty_projects_message()`` and arm ``empty_projects_offer()``
-    themselves; given an empty list, this returns a plain statement that asks
-    nothing.
+    The empty state with its offer is NOT rendered here (#2010): callers render
+    ``empty_projects_message()`` and arm ``empty_projects_offer()`` themselves. Given
+    an empty list, this returns the plain line that asks nothing.
 
     Args:
         projects: List of project dicts with 'name' and optional 'active' keys
-
-    Returns:
-        Conscious narrative string
     """
-    if not projects:
-        return "You don't have any active projects yet."
-
-    count = len(projects)
-    active_projects = [p for p in projects if p.get("active", True)]
-
-    sections = []
-
-    # Opening with identity and source transparency
-    if count == 1:
-        sections.append("I'm tracking 1 project for you.")
-    else:
-        sections.append(f"I'm tracking {count} projects for you.")
-
-    # List projects with context
-    project_lines = []
-    for project in projects:
-        name = project.get("name", "Untitled")
-        active = project.get("active", True)
-        status = " (active)" if active else " (inactive)"
-        project_lines.append(f"- **{name}**{status}")
-
-    sections.append("\n".join(project_lines))
-
-    # #2010: no closing question. "Show you the files in any of these" and
-    # "recent activity" had no armed flow behind them, so a "yes" held no
-    # state; a plain list is the honest ending.
-
-    narrative = "\n\n".join(sections)
-
-    # Validate MVC and fix if needed
-    mvc_result = validate_mvc(narrative)
-    if not mvc_result.passes:
-        narrative = _fix_mvc_gaps(narrative, mvc_result, skip_invitation=True)
-
-    return narrative
+    active = [p for p in projects if p.get("active", True)]
+    inactive = [p for p in projects if not p.get("active", True)]
+    lines = [f"- {p.get('name', 'Untitled')}" for p in active]
+    lines += [f"- {p.get('name', 'Untitled')} (inactive)" for p in inactive]
+    header = project_count_line(len(active))
+    if not lines:
+        return header
+    return header + "\n\n" + "\n".join(lines)
