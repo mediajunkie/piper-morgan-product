@@ -1,8 +1,15 @@
 # Docs Carry-Forward
 
-**Updated**: 2026-12-05 10:14. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
+**Updated**: 2026-12-05 19:12. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-05)
+## NOW (12-05 19:12 WORK)
+- **2533 run:** Part 1 DONE (VM `piper-clean` running on main with 2538, three refusals quoted, scratchpad part1.log). Parts 2 and 3 wait on xian's sitting, Exec to say go (told Exec in 01M940AR1K). Run card v2 and section draft in dev/active (DRAFT-2026-12-05). Guide's 2538 sentence comes out only after CXO passes the served line. Cleanup list is in the card (serve reset, logout, delete VM and lima cache; xian deletes run key, machine, tailnet).
+- **Held on a blocker:** guide "Serving it to a team" section (the run, then CXO, then HOST). llms.txt placement (xian's yes, Web places). Sat piece (Comms PUBLISH-READY). Lima cache (Pard or xian).
+- **Coming:** Exec will change llms.txt to "holds no model key" once Web's served turn passes (old server key deleted, 16 secret names, none a model key). On Exec's go I read the line against the guide and README wording.
+- **Rulings 12-05:** sprint 4 is V1 first, documents pass is sprint 5, associations confer no permission. Briefing sprint marker refresh at Monday audit 12-07, trim not add (11,997 of 12,000 bytes).
+- **22:12 STOP:** wrap entry, exact last line DAY-CLOSED 2026-12-05, then 12-06 04:12 START: 12-05 omnibus via Sonnet subagent, CSV rows, Step 10.6, Step 1d.
+
+## (earlier) NOW (12-05)
 - **12-04 START/omnibus done at 12-05 START:** 12-04 omnibus landed (456 lines, 1413 and 833 commits), 11 rows (3525 to 3536), Step 10.6 passed.
 - **2533 section:** draft at dev/active/self-host-serving-it-to-a-team-DRAFT-2026-12-05.md, revised to CXO, HOST and the Docker ruling. Goes into the guide only after Lead's guard (3e49594cf1, d8f9b117c6) lands and the run passes. The run needs xian's second device and VPN sign-in through Exec. CXO re-reads against the run's commands, HOST reads the result.
 - **Self-host packet:** the guide is the packet (answered Exec 01M93F02Z4). Invitations go after 2519 lands and my key-step re-run on a fresh copy passes. Clean-Mac run is xian's hand if the tester is on a Mac.
