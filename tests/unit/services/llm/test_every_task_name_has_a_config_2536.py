@@ -225,7 +225,7 @@ def test_no_entry_is_heavy_today_and_the_two_old_names_fall_to_default():
 
 def test_every_tier_named_in_the_table_exists_for_both_providers():
     tiers = {c.get("model_tier", "default") for c in MODEL_CONFIGS.values()}
-    assert tiers <= {"default", "light", "heavy"}
+    assert tiers <= {"default", "light", "routing", "heavy"}
     for provider in ("anthropic", "openai"):
         for tier in tiers:
             assert tier in PROVIDER_MODELS[provider]
@@ -248,3 +248,39 @@ def test_the_client_and_the_resolver_share_one_lookup():
     src = (ROOT / "services" / "llm" / "clients.py").read_text()
     assert "task_config_for(task_type)" in src
     assert 'MODEL_CONFIGS["reasoning"]' not in src
+
+
+# Issue 2548 (Arch, mail 01M962KS5M): the router has its own tier.
+ROUTING_TIER_MODELS = {
+    "anthropic": "claude-haiku-4-5",
+    "openai": "gpt-4o-mini",
+    "gemini": "gemini-2.5-flash",
+}
+
+
+def test_the_router_is_the_only_task_on_the_routing_tier():
+    on_routing = [n for n, c in MODEL_CONFIGS.items() if c.get("model_tier") == "routing"]
+    assert on_routing == ["inversion_routing"]
+
+
+def test_the_routing_tier_names_todays_router_models_on_every_provider():
+    """A failure here is a ROUTER change, not a pin to edit: rule 7 first (x6 on every
+    row that moves, the full run, and the bar in Arch's mail 01M962KS5M)."""
+    assert set(PROVIDER_MODELS) == set(ROUTING_TIER_MODELS)
+    for provider, model in ROUTING_TIER_MODELS.items():
+        assert PROVIDER_MODELS[provider]["routing"].value == model
+        assert resolve_model(LLMProvider(provider), "inversion_routing").value == model
+
+
+def test_moving_the_light_tier_does_not_move_the_router(monkeypatch):
+    before = resolve_model(LLMProvider.ANTHROPIC, "inversion_routing")
+    monkeypatch.setitem(
+        PROVIDER_MODELS["anthropic"], "light", PROVIDER_MODELS["anthropic"]["heavy"]
+    )
+    assert resolve_model(LLMProvider.ANTHROPIC, "inversion_routing") == before
+    assert resolve_model(LLMProvider.ANTHROPIC, "document_map") != before
+
+
+def test_the_light_tier_holds_the_four_sub_step_tasks():
+    on_light = sorted(n for n, c in MODEL_CONFIGS.items() if c.get("model_tier") == "light")
+    assert on_light == ["document_map", "document_mode", "milestone_resolution", "todo_selection"]
