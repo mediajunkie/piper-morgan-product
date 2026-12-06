@@ -1,8 +1,13 @@
 # Docs Carry-Forward
 
-**Updated**: 2026-12-05 19:12. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
+**Updated**: 2026-12-05 22:14. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-05 19:12 WORK)
+## NOW (12-05 22:12 STOP)
+- **Sat piece moved to Sun 12-06 morning** (xian via Exec 01M94X0ARM; Comms moved pubDate to 12-06, still `drafted`). On Comms PUBLISH-READY run the full routine the same fire; LinkedIn and Medium legs are xian's by hand, then `distributed`.
+- **Web's served turns passed** (01M94NEHKB): Exec changes llms.txt to "holds no model key"; I read the line against the guide on Exec's go.
+- **Owed 12-06 04:12 START:** 12-05 omnibus via Sonnet subagent, CSV rows with Step 10.6, Step 1d marker grep, CI, keychain.
+
+## (earlier) NOW (12-05 19:12 WORK)
 - **2533 run:** Part 1 DONE (VM `piper-clean` running on main with 2538, three refusals quoted, scratchpad part1.log). Parts 2 and 3 wait on xian's sitting, Exec to say go (told Exec in 01M940AR1K). Run card v2 and section draft in dev/active (DRAFT-2026-12-05). Guide's 2538 sentence comes out only after CXO passes the served line. Cleanup list is in the card (serve reset, logout, delete VM and lima cache; xian deletes run key, machine, tailnet).
 - **Held on a blocker:** guide "Serving it to a team" section (the run, then CXO, then HOST). llms.txt placement (xian's yes, Web places). Sat piece (Comms PUBLISH-READY). Lima cache (Pard or xian).
 - **Coming:** Exec will change llms.txt to "holds no model key" once Web's served turn passes (old server key deleted, 16 secret names, none a model key). On Exec's go I read the line against the guide and README wording.
