@@ -96,6 +96,14 @@
 - **The collision:** the public-beta gate map (`public-beta-gate-map-2026-11-12.md`, an estimate, not a ratified schedule) put G6's 1705 and 1703 in sprint 4 for the same builder as V1. The epics proposal didn't count them. That was PPM's omission.
 - **PPM's recommendation:** V1 keeps sprint 4's build days (xian's ruling). G6's increments go after it, in the sprint 5 draft, beside the documents pass. That pushes the public beta's G6 row later than the 11-12 estimate. The date is xian's, so this only says the order.
 - **For xian, via Exec:** agree, or put G6 ahead of the documents pass in sprint 5. Separately, 2242 (who may connect beyond his own account) stays his call.
+- **Updated `07:15` (PZ's readiness read, 01M95YC7BF; `g6-mcp-increments-readiness-2026-12-06.md`):** none of 1701 to 1707 is ready to build, so the collision mostly dissolves.
+  - 1705 becomes a read of V1's grants, after V1's table.
+  - 1703 returns V3's payload, after V3.
+  - 1704 becomes a read over D's record, after D1, D3 and D5.
+  - 1701 and 1702 wait on Arch's write-tool ruling (with HOST).
+  - 1706 waits on 1441. 1707 may close as answered by ADR-086 (Arch).
+  - PPM rewrote the bodies of 1705, 1703 and 1704 on 12-06, pending Arch's yes.
+  - **What sprint 4 holds for G6 needs no build days:** that ruling, CXO's rubric v0.2 for xian's ratification (2168), and Arch's answers on 1707 and UQ-13. xian's remaining G6 choice is narrower: whether the writes (1701, then 1702) go ahead of the documents pass in sprint 5.
 
 ## Prep, across both weeks
 
