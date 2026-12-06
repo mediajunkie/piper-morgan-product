@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-12-04 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
+**Last rewritten**: 2026-12-05 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -1250,7 +1250,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Fast Follow on triggers:** 2494, 2497, 2498, 2499; 2491 waits on xian's document discussion.
 - **Rules carried:** mail IDs only from send output (send, capture and log in one call); read `mail4.py inbox` in full; retry on mail4 "cannot lock ref" (three times 12-03); no estimated minutes; when mails cross, send one line saying which ruling governs.
 
-## Now (rewritten at the 12-04 21:33 STOP, 21:34; carry into 12-05)
+## Superseded Now block (12-04 21:33 STOP, with the 12-05 WORK update; replaced 12-05 21:34)
 
 - **State (gh, 21:33):** Production 349 open = plan Total; 0 unmilestoned; 0 Production issues without an owner label; map v303; main CI 12 of 12 green. Beta serves `58cc5e7f9d`, id_shared_now 0. No promotion tonight (Lead 01M923RDQ2); the push hold is lifted.
 - **INVITE LIFT:** memo sent (`docs/internal/planning/invite-lift-memo-2026-12-04.md`). All three P0s closed (2282 closed 12-04 on xian's three steps). Condition 2 (the bracketed dropped-confirm variant) MET 18:51 (CXO 01M921JYFB). **Only 2457's served refusal is left.** xian paused at his setup step 2 (the API key); the test-workspace key `second-account-2457` is deleted after. Before-read: passes 1, id_shared_now 0.
@@ -1299,3 +1299,15 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
   - 2536 landed on main, promotion pending; close after it's served;
   - 2538 built, quoted in the 2533 run.
 - **After the session:** create the ratified epics on GitHub, rewrite the roadmap to the spine, update the sprint 4 draft and the map generator's SPRINT constant.
+
+## Now (rewritten at the 12-05 21:33 STOP, 21:34; carry into 12-06)
+
+- **State (gh, 21:33):** Production 369 open = plan Total; 0 unmilestoned; 0 Production issues without an owner label; map v326; main CI 12 of 12 green. Beta serves `3708a7b334` (promotion 14) and holds no model key (16 secrets).
+- **The invite hold is LIFTED** (xian, 12-05 07:52). Cohort note send-ready (`docs/internal/planning/comms/cohort-note-send-ready-2026-12-05.md`) with xian's "What Piper is for" and CXO's edits; the send is xian's. My facts list (`cohort-note-facts-2026-12-05.md`): re-read every issue at send and strike closed-and-served lines.
+- **Sprint 4 = V1 first** (xian 16:48). Epics 2549 to 2561 created (P1 to P3 wait on his sketch). Proposal: `docs/internal/planning/production-epics-proposal-2026-12-05.md`.
+  - **V1 (2549, owner:cxo for words):** the branch is ready (Lead 01M94RB9V1, `df9d4b5ea3`); it waits only on xian's word for the promotion carrying `y2135grants` (Exec). Then Web's served read and CXO, then close the V1 children. Before the build ships: xian's count of accounts with "acting without asking" on. 2563 (chat_invisible ceiling 33 back to 32) is its follow-up.
+  - **After xian's session:** rewrite the roadmap to the spine (cohort, self-hosted beta, assistant V1 to V4, documents D1 to D7, projects); update the map generator's SPRINT constant on sprint 4's ratification.
+- **Closes pending:** 2523 (first observed retry); 2534 question half (owner:lead; light tier, 300-token map cap, re-priced); 2538 (quoted in the 2533 Tailscale run with xian); 2562 (OpenAI parity for 2541); 2563.
+- **xian's items (via Exec):** cohort note send; the waitlist plan read and the Buttondown count (`waitlist-invitation-plan-2026-12-05.md`, PPM's sections 2 and 3 filled); self-host notes send and Candidate B's code; the 2533 run; the projects sketch narration; the Anthropic day-line number.
+- **Research (CIO with Pard):** local models or a cheaper hosted service for reading and indexing; CIO's first read: Haiku 5.5 and Sonnet 5.5 are the big lever, local only for self-host. Feeds D3 (2555) and 2548.
+- **Rules carried:** mail IDs only from send output; read `mail4.py inbox` in full, never through `tail`; read an issue's body, not only its state, before calling it served or not; label a page by what it is when sending it to xian; retry on "cannot lock ref"; no estimated minutes.
