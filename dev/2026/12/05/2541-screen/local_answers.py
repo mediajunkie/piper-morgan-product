@@ -36,6 +36,8 @@ TURNS = [
     # "OKR" first appears in piece 6 of 34 and "pricing" in piece 13; neither is in piece 1.
     f"what does {BOOK} say about OKRs?",
     f"summarize {HARBOR}",
+    # The op-local route (Arch, mail 01M94C7K9E): the whole-file ask must still be analyzed.
+    f"analyze {HARBOR}",
 ]
 
 

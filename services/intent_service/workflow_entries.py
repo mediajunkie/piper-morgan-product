@@ -4846,27 +4846,12 @@ def register_default_workflows() -> None:
             # no rail key, so a question about one document fell through to the
             # category path with nothing bound. A question about one document is
             # the analyze op. Aliases are input-side only (never in the catalog).
-            # Issue 2541 (Arch 12-05): ``qa_document`` moved to the question entry
-            # below. A question about a document is not the analyze op: analyze
-            # summarizes, and the question got the file's summary.
-            ["analyze_document", "analyze_file"],
-        ),
-        (
-            _qentry(
-                _make_query_dispatch_entry_point("_handle_answer_document_question"),
-                # Issue 2541 (Arch's ruling 2026-12-05; a rule-7 candidate, screened on
-                # both providers before it lands): says what it answers and from what.
-                "Answer a question about what one of the user's uploaded files says: a "
-                "fact, figure or detail from that file's text. Not a summary or an "
-                "analysis of the whole file.",
-                # effect: READ: reads one of the person's own files (owner-scoped) and
-                # asks the model one question about it; nothing is written.
-                EffectClass.READ,
-                # flip_group: read_referent, beside analyze_document: it means
-                # anything only once a specific file of the person's is bound.
-                "read_referent",
-            ),
-            ["answer_document_question", "qa_document"],
+            # Issue 2541 (Arch 12-05, the op-local route): the alias stays. A question
+            # about one document still reaches analyze, which now asks one small mode
+            # call (fact or whole) after it binds the file, and answers a fact question
+            # instead of summarizing. A separate catalog entry for questions failed
+            # rule 7 three times (it moved unrelated rows on OpenAI).
+            ["analyze_document", "analyze_file", "qa_document"],
         ),
         (
             _qentry(

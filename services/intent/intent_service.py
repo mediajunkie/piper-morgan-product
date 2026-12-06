@@ -7438,6 +7438,21 @@ class IntentService:
             )
 
         held = bound[0]
+        # Issue 2541 (Arch 2026-12-05, ADR-085 section 2 extended): one file of the
+        # person's is bound, so ask one small question of the model: does this turn
+        # want a fact from the file, or the file as a whole? Only "fact" changes
+        # anything; "whole", a failure or an unreadable reply render the analysis below.
+        from services.intent_service.document_mode_resolve import resolve_document_mode
+
+        mode = await resolve_document_mode(
+            message,
+            llm_service=self._document_mode_llm(),
+            user_id=str(user_id),
+        )
+        if mode.is_fact:
+            return await self._answer_question_about_held_file(
+                intent, workflow_id, held, message, str(user_id)
+            )
         try:
             analysis = await handle_analyze_document(held["file_id"], user_id)
         except FileNotFoundError:
@@ -7493,29 +7508,42 @@ class IntentService:
             requires_clarification=False,
         )
 
-    async def _handle_answer_document_question(
-        self, intent: Intent, workflow_id: str
+    def _document_mode_llm(self) -> Any:
+        """The model client for the op-local mode call: the classifier's injected client
+        (the one the router consult uses), or None, which means "whole"."""
+        return getattr(self.intent_classifier, "_llm", None)
+
+    async def _answer_question_about_held_file(
+        self,
+        intent: Intent,
+        workflow_id: str,
+        held: Dict[str, Any],
+        message: str,
+        user_id: str,
     ) -> IntentProcessingResult:
-        """Issue 2541 (Arch's ruling, 2026-12-05): a question about one of the person's
-        own files is ANSWERED from that file, not summarized.
+        """Issue 2541: answer a fact question from the one file the analyze turn bound.
 
-        Until this entry, a document question was the analyze operation (the
-        ``qa_document`` alias, Arch's 10-23 ruling), and analyze summarizes: served on
-        beta 2026-12-05, "how many bags did section 2 collect in harbor-report.pdf?" got
-        the file's whole summary. The question handler existed with only a REST caller.
-
-        The file is resolved by the SAME owner-scoped resolver summarize and analyze use
-        (``resolve_held_files``); the person's whole message is passed to
-        ``handle_question_document`` unchanged (no extraction: the model reads the
-        question with the file). The reply's first line is written by code.
+        Served on beta 2026-12-05, "how many bags did section 2 collect in
+        harbor-report.pdf?" reached ``analyze_document`` and got the file's whole
+        summary. Now, when the op-local mode call says ``fact``, the person's whole
+        message goes to ``handle_question_document`` unchanged (no extraction: the model
+        reads the question with the file), and the reply's first line is written by code
+        (CXO's shape). The file was resolved by the owner-scoped resolver, and the
+        handler fetches it owner-scoped again.
         """
-        ctx = intent.context or {}
-        user_id = _principal_from_intent(intent)
-        message = getattr(intent, "original_message", None) or ctx.get("original_message") or ""
+        from services.analysis.document_analyzer import UnsupportedDocumentTypeError
+        from services.intent_service.document_handlers import (
+            QUESTION_UNFINISHED_LINE,
+            QuestionReplyUnreadable,
+            handle_question_document,
+            question_reply,
+        )
+
         intent_data = {
             "category": intent.category.value,
-            "action": "answer_document_question",
+            "action": intent.action,
             "confidence": intent.confidence,
+            "mode": "fact",
         }
 
         def _said(text: str, *, success: bool = True, **extra: Any) -> IntentProcessingResult:
@@ -7527,38 +7555,8 @@ class IntentService:
                 requires_clarification=False,
             )
 
-        from services.analysis.document_analyzer import UnsupportedDocumentTypeError
-        from services.intent_service.document_handlers import (
-            QUESTION_UNFINISHED_LINE,
-            QuestionReplyUnreadable,
-            handle_question_document,
-            question_reply,
-            resolve_held_files,
-        )
-
-        bound = (
-            await resolve_held_files(message, user_id, "answer_document_question")
-            if user_id and message
-            else []
-        )
-        if not bound:
-            # The analyze path's existing line for the same case (#2138, CXO).
-            return _said(
-                "I don't see that document among your uploads. "
-                "Paste the text here and I'll work with it.",
-                reason="no_file_bound",
-            )
-        if len(bound) > 1:
-            listing = "\n".join(f"- {f['filename']}" for f in bound)
-            return _said(
-                "You've uploaded a few files and I'm not sure which one you mean:\n"
-                f"{listing}\nTell me the exact file name, or paste the text here.",
-                candidates=[f["filename"] for f in bound],
-            )
-
-        held = bound[0]
         try:
-            result = await handle_question_document(held["file_id"], message, str(user_id))
+            result = await handle_question_document(held["file_id"], message, user_id)
         except FileNotFoundError:
             return _said(
                 f"I found '{held['filename'] or 'that file'}' in your files but couldn't "

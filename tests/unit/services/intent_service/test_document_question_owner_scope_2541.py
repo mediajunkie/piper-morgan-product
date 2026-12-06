@@ -75,7 +75,7 @@ async def _file(session, owner_id):
 def _view():
     return Intent(
         category=IntentCategory.ANALYSIS,
-        action="answer_document_question",
+        action="analyze_document",
         original_message=QUESTION,
         context={"original_message": QUESTION},
     )
@@ -202,7 +202,7 @@ def _service():
 def _turn(message, user_id):
     return Intent(
         category=IntentCategory.QUERY,
-        action="answer_document_question",
+        action="analyze_document",
         original_message=message,
         context={"original_message": message, "user_id": user_id},
     )
@@ -210,6 +210,20 @@ def _turn(message, user_id):
 
 def _model():
     return SimpleNamespace(complete=AsyncMock(return_value=ANSWER))
+
+
+@pytest.fixture(autouse=True)
+def fact_mode(monkeypatch):
+    """The op-local mode call answers ``fact`` in these cases, so each one reaches the
+    question path it is about. It is a stand-in: no model is asked for the mode either."""
+    from services.intent_service.document_mode_resolve import DocumentMode
+
+    async def _resolve(message, *, llm_service, user_id):
+        return DocumentMode(outcome="fact")
+
+    monkeypatch.setattr(
+        "services.intent_service.document_mode_resolve.resolve_document_mode", _resolve
+    )
 
 
 @pytest.mark.asyncio
@@ -226,7 +240,7 @@ async def test_case_1_each_account_is_answered_from_its_own_same_named_file(two_
             patch.object(dh, "llm_client", model),
             patch.object(dh, "read_file_from_storage", _spy),
         ):
-            out = await _service()._handle_answer_document_question(
+            out = await _service()._analyze_bound_held_file(
                 _turn(QUESTION, two_accounts.ids[asker]), "wf"
             )
         assert out.intent_data["file_id"] == two_accounts.files[own]
@@ -243,18 +257,14 @@ async def test_case_2_a_name_only_a_has_is_not_found_for_b_and_no_model_is_asked
 ):
     model = _model()
     with patch.object(dh, "llm_client", model):
-        out = await _service()._handle_answer_document_question(
+        out = await _service()._analyze_bound_held_file(
             _turn(f"what does {ONLY_A} say about section 2?", two_accounts.ids["b"]), "wf"
         )
     assert model.complete.await_count == 0
-    assert "ACCOUNT-A-PRIVATE" not in out.message and "28 bags" not in out.message
+    # Nothing of B's is bound by that name, so the held-file step answers nothing (the
+    # analyze handler then gives its own not-found line); A's file is never read.
+    assert out is None
     assert "ACCOUNT-A-PRIVATE" not in caplog.text
-    assert (
-        "file_id" not in out.intent_data
-        or out.intent_data["file_id"] != two_accounts.files["a_only"]
-    )
-    # B has one file of its own, so the resolver may bind that one; it never binds A's.
-    assert out.intent_data.get("file_id") in (None, two_accounts.files["b_report"])
 
 
 @pytest.mark.asyncio
@@ -268,7 +278,7 @@ async def test_case_3_as_file_id_in_bs_turn_is_not_found_and_no_model_is_asked(t
         # The same through the chat handler, with A's id handed to B's turn as a bound file.
         crafted = [{"file_id": two_accounts.files["a_only"], "filename": ONLY_A}]
         with patch.object(dh, "resolve_held_files", new=AsyncMock(return_value=crafted)):
-            out = await _service()._handle_answer_document_question(
+            out = await _service()._analyze_bound_held_file(
                 _turn(QUESTION, two_accounts.ids["b"]), "wf"
             )
     assert model.complete.await_count == 0
@@ -282,7 +292,7 @@ async def test_case_4_two_same_named_files_in_one_account_are_listed_and_none_is
 ):
     model = _model()
     with patch.object(dh, "llm_client", model):
-        out = await _service()._handle_answer_document_question(
+        out = await _service()._analyze_bound_held_file(
             _turn(QUESTION, two_accounts.ids["c"]), "wf"
         )
     assert model.complete.await_count == 0
