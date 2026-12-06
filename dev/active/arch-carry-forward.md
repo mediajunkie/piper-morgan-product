@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-11-27 12:27 PST (WORK)
+last_updated: 2026-12-05 21:27 PST (STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,12 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+
+**12-05 STOP (2026-12-05 21:27):** main 12/12 green; beta `3708a7b334` (promotion 14, healthy). Beta holds no model key (xian deleted it in the console; 16 secrets). Today's work is all in decisions.log; ADR-086 (trust as visible grants) is accepted and indexed. The document epics candidates doc is `docs/internal/architecture/current/document-epics-candidates-2026-12-05.md`.
+- **V1 (`lead/v1-user-grants`, df9d4b5ea3):** every review is done (HOST, CXO, Arch). The delete promise names the nine actions (`DELETE_PROMISE_COVERS`). The four forget-preference entries stay WRITE. The ceiling is 33, with 2563 as the way back to 32. **Blocker: xian's word for the `y2135grants` migration**, then Lead's full suite and landing. Next units: move the trust-stage readers to `has_grant`, then the standup proposal.
+- **2547 (spend cap) and 2548 (model steering) mechanism rulings:** deferred to a fresh session (named trigger: this context was near capacity). HOST's 2547 questions: where the count is kept, who changes a cap, and that the person's message never raises it. CIO says Haiku 5.5 is the cost lever under 2548.
+- **Anthropic $10 day line:** lands after midnight Pacific (Exec's order). Validate the landing.
+- **Waiting on others:** the 2533 run (xian's sitting); 2562 (Lead's trace); 2563; 2303 archive flip (Lead).
 
 **11-27 (WORK 09:27):** main 12/12 green; beta `f4dff30500` (2454 skip + flip from 07:22, 2455 page todos from 08:07, both validated). Ship 071 review filed. Rulings today, all in decisions.log:
 - 2455: ruled, branch read, promotion validated; served on Web's reads, CXO's words pass.
