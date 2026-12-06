@@ -78,6 +78,21 @@ _CACHE_READ_FACTOR = 0.10
 # Characters per token for the upper estimate. Lower than prompts measure, so the
 # estimate overstates the input side. Same figure as router_batch.py's ceiling.
 _CEILING_CHARS_PER_TOKEN = 3
+# A model whose prompts MEASURE below that figure gets its own, so the upper estimate
+# still overstates (Arch, mail 01M962KS5M; HOST, mail 01M9638QHT: the lowest figure
+# measured on text the app really sends, from calls made one at a time). A lower
+# measurement later moves the row down, with its source.
+# claude-haiku-5-5: 2.78, from 174 serial calls on the three light tasks' own prompts
+# (113,322 prompt and system characters over 40,710 input tokens, 2026-12-06,
+# dev/2026/12/06/2548-haiku55/). The router corpus measured 2.81 and book prose 3.10.
+_CEILING_CHARS_PER_TOKEN_BY_MODEL: Dict[str, float] = {
+    "claude-haiku-5-5": 2.78,
+}
+
+
+def chars_per_token_for(model: str) -> float:
+    """Characters per input token assumed for ``model``'s upper estimate."""
+    return _CEILING_CHARS_PER_TOKEN_BY_MODEL.get(model, _CEILING_CHARS_PER_TOKEN)
 
 
 class SpendCapReached(Exception):
@@ -131,7 +146,7 @@ def upper_usd(model: str, input_chars: int, max_tokens: int) -> float:
     """The most one call could cost: every input token as a cache write, full output.
     A model billed by prompt length is always estimated on its dearer card."""
     usd_in, usd_out = price_for(model, _dearest_card_tokens(model))
-    tokens_in = math.ceil(max(input_chars, 0) / _CEILING_CHARS_PER_TOKEN)
+    tokens_in = math.ceil(max(input_chars, 0) / chars_per_token_for(model))
     return (tokens_in * usd_in * _CACHE_WRITE_FACTOR + max(max_tokens, 0) * usd_out) / 1_000_000
 
 
