@@ -313,8 +313,7 @@ async def test_a_turn_off_that_fails_says_so_and_changes_nothing(client, two, mo
         r = _post(client, f"{API}/{CAPABILITY}/turn-off", on)
     assert r.status_code == 503
     assert r.json()["detail"] == (
-        "I couldn't turn that off just now. Piper will keep asking before anything it "
-        "needs your yes for. Please try again."
+        "I couldn't turn that off just now. It is still on. Please try again."
     )
     assert await db.mode(on) == "execute"
     assert await db.audit(on) == []

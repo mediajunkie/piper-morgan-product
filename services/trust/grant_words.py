@@ -58,10 +58,10 @@ CANT_TURN_ON_HERE_LINE = "You can't turn this on from here right now."
 TURN_OFF_BUTTON = "Turn off"
 
 TURNED_OFF_LINE = "Turned off. Piper will stop {phrase} from your next message."
-TURN_OFF_FAILED_LINE = (
-    "I couldn't turn that off just now. Piper will keep asking before anything it needs "
-    "your yes for. Please try again."
-)
+# CXO, mail 01M94PRXFX: the thing the person tried to stop is still happening, so the
+# line says so first. No sentence about deletes still asking (true, but it would read
+# as "so it's fine").
+TURN_OFF_FAILED_LINE = "I couldn't turn that off just now. It is still on. Please try again."
 # NEW WORDS, for CXO's read (the design gives a line for a failed save, none for a
 # failed load): the page must not show a state it could not read.
 LOAD_FAILED_LINE = (
