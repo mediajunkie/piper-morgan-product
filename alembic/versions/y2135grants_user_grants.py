@@ -30,15 +30,9 @@ branch_labels = None
 depends_on = None
 
 
-def _has_table(name: str) -> bool:
-    return sa.inspect(op.get_bind()).has_table(name)
-
-
 def upgrade() -> None:
-    # Skipped when the table is already there: a database built with
-    # ``DatabaseConnection.create_tables()`` has every model's table (see v2327floored).
-    if _has_table("user_grants"):
-        return
+    # Created plainly, with no skip-if-it-exists check (issue 2372, Arch 2026-11-14: such
+    # a check hides drift between a model and its migration).
     op.create_table(
         "user_grants",
         sa.Column("id", postgresql.UUID(as_uuid=True), nullable=False),
@@ -61,6 +55,5 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    if _has_table("user_grants"):
-        op.drop_index("ix_user_grants_user_id", table_name="user_grants")
-        op.drop_table("user_grants")
+    op.drop_index("ix_user_grants_user_id", table_name="user_grants")
+    op.drop_table("user_grants")

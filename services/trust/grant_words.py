@@ -15,10 +15,11 @@ turned off here, and it cannot be turned on here. ``unprompted_updates`` and
 
 WORDS THAT MUST NOT APPEAR (CXO): trust level, trust stage, score, earned, autonomy.
 
-THE DELETE PROMISE ("Piper will still always ask before deleting anything.") is NOT
-here yet. HOST's condition: the page says it only once a test pins that a delete, an
-erase and an unlink still ask with every capability granted. That pin is its own
-change, and it adds the sentence.
+THE DELETE PROMISE ("Piper will still always ask before deleting anything.") is on
+the page because ``tests/unit/services/trust/test_delete_still_asks_2135.py`` pins it:
+with every capability granted, every destructive chat action still needs a confirm,
+and nothing that decides a confirm reads a grant (HOST's condition, ADR-086 decision
+8). If that file is ever weakened, the sentence comes off the page in the same change.
 """
 
 from dataclasses import dataclass
@@ -28,7 +29,11 @@ from services.trust.grants import ACT_WITHOUT_ASKING, CAPABILITIES, Grant
 
 PAGE_PATH = "/settings/what-piper-may-do"
 PAGE_TITLE = "What Piper may do"
-PAGE_INTRO = "This is what Piper may do without being asked. Anything not listed, Piper doesn't do."
+DELETE_PROMISE = "Piper will still always ask before deleting anything."
+PAGE_INTRO = (
+    "This is what Piper may do without being asked. Anything not listed, Piper doesn't do. "
+    + DELETE_PROMISE
+)
 CONNECTED_APPS_LINE = (
     "Apps you've connected to Piper, such as Claude, are managed under Connected apps."
 )
@@ -37,7 +42,8 @@ CONNECTED_APPS_LINE = (
 _WORDS = {
     ACT_WITHOUT_ASKING: (
         "Doing routine things without asking first",
-        "Piper may do small routine changes without checking with you each time.",
+        "Piper may do small routine changes without checking with you each time. "
+        "It will still always ask before deleting anything.",
         "doing small routine changes without asking first",
     ),
 }

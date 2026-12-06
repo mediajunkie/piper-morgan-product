@@ -7,7 +7,7 @@ account, its declared working mode, its audit rows). The page's JavaScript is NO
 (that needs a browser); what it sends and reads is pinned as source.
 DENOMINATOR: the auth gate (page and both routes); the page for an account with the
 row off, for one with it on, and when the read fails; the words that must not appear
-and the delete promise that must not appear yet; the Settings card; the read route;
+with the delete promise (pinned true in test_delete_still_asks_2135.py); the Settings card; the read route;
 turning off (the reply, the stored mode, the record, a second press, a failure); what
 is not offered (no turn-on route, no route for a row that is not shown); and HOST's
 writer pins (another account, an MCP-style bearer, and no caller outside this route).
@@ -161,11 +161,14 @@ async def test_the_page_for_an_account_with_nothing_on(client, two):
     assert "<h1>What Piper may do</h1>" in body
     assert (
         "This is what Piper may do without being asked. Anything not listed, Piper "
-        "doesn&#39;t do." in body
+        "doesn&#39;t do. Piper will still always ask before deleting anything." in body
     )
     assert body.count('class="grant-row"') == 1  # one row: the one a person can meet
     assert "<h2>Doing routine things without asking first</h2>" in body
-    assert "Piper may do small routine changes without checking with you each time." in body
+    assert (
+        "Piper may do small routine changes without checking with you each time. It will "
+        "still always ask before deleting anything." in body
+    )
     assert '<p class="grant-state" data-role="state">Off</p>' in body
     assert "You can&#39;t turn this on from here right now." in body
     assert 'data-role="turn-off"' not in body.split("<script>")[0]  # no button when off
@@ -202,7 +205,7 @@ async def test_a_failed_read_shows_no_state_at_all(client, two, monkeypatch):
 
 
 async def test_the_page_never_says_these(client, two):
-    """CXO's list, and the delete promise HOST holds until its pin exists."""
+    """CXO's list of words that must not appear."""
     db, on, off = two
     for user in (on, off):
         visible = re.sub(
@@ -211,7 +214,6 @@ async def test_the_page_never_says_these(client, two):
         visible = re.sub(r"<[^>]+>", " ", visible).lower()
         for word in ("trust level", "trust stage", "score", "earned", "autonomy", "coming soon"):
             assert word not in visible, word
-        assert "always ask before deleting" not in visible
 
 
 def test_every_sentence_on_the_page_comes_from_the_words_module():
