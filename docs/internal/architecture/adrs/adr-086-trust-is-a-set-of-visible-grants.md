@@ -25,14 +25,13 @@
    - Shape: a capability, its state (granted, revoked), when and how it was granted (a proposal accepted, or a change on the page), and the evidence behind the proposal.
    - Storage: a new table `user_grants`. It joins the erase plan in the same change that creates it.
    - There is no score and no stage number in the person's view.
-2. **Capabilities are a closed registry in code.** Each names exactly what it allows. The first set maps today's stage gates one to one:
-   - hints;
-   - suggestions;
-   - push insights (1032, the V4 cadence);
-   - premonitions;
-   - acting without asking (today's conversational "execute" working mode, `users.preferences.working_mode`, folds in here, so it becomes visible and revocable; see condition 8: nothing is converted by migration).
+2. **Capabilities are a closed registry in code. A capability exists only if a live gate in code reads it** (amended 12-05 on Lead's trace, 01M94F4Z6A). Three capabilities:
+   - **`act_without_asking`:** live today as the conversational "execute" working mode (`users.preferences.working_mode`). It's visible and revocable here. See condition 8: nothing is converted by migration.
+   - **`unprompted_updates`:** one capability for what a person sees as Piper speaking first without being asked. It covers push insights (1032), the first-person premonition framing of a saved insight (the same behaviour seen from the other side), and the morning standup (V3 and V4). Its first grantable form is the standup, proposed from evidence.
+   - **`hints`:** the one-line offer after certain replies (`ProactivityGate`'s soft offers).
 
-   A new capability is added only by an Arch ruling.
+   ADR-053's separate "suggestions" flag has no live reader, so it gets no capability. A new capability is added only by an Arch ruling. **The page shows a row only for a capability with behaviour the person can actually meet** (CXO and PPM, 12-05). No row is ever shown "Off" for something that can't happen, and there are no "coming soon" rows.
+
 3. **Every gate reads one service:** `has_grant(user, capability)`. Each reader of `get_trust_stage` moves to the capability it actually gates. That's the home page, the radar feed, push mode, the floor's soft offers through `ProactivityGate`, the insight rows' minimum, and navigation.
    - A failed read means not granted (fail closed), as push mode already does.
    - The stage machine stops gating anything. Its tables and code stay dormant until a later deletion, ruled separately.
@@ -69,7 +68,7 @@
   - one proposal flow, for the capability with a real record source (the standup example).
 
   The table is a migration, so it needs xian's word for the promotion that carries it.
-- **Today's behaviour is the default:** no grants, so every account behaves as NEW does now. Nothing becomes more proactive until a person says yes.
+- **Today's behaviour is the default:** no grants, so every account behaves as NEW does now. The exception is accounts that once said the standing "just do things directly" phrase: their `working_mode` is shown as on, with a way off (condition 8). Nothing becomes more proactive until a person says yes.
 - ADR-053's counting thresholds are retired as gates. Whether any of its outcome classification is reused as the record source is ruled when the record source is built.
 - The value proposition's "the principal grants trust and responsibility" becomes literal.
 
