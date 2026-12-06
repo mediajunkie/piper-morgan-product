@@ -89,6 +89,12 @@ worktrees → main (CI) → staging env (auto-deploy from main) → production e
 ---
 *Update this doc when any phase-trigger fires; each phase transition is a decisions.log entry. A stale phase label here is worse than no doc — the noticer-updates-stale-state rule applies.*
 
+## The staging deploy retries once on one Fly-side failure (issue 2523, 2026-12-05)
+
+The staging step runs `scripts/staging_deploy_with_one_retry.sh` instead of calling `flyctl deploy` itself. The script runs the same deploy and retries it once, only when the failed attempt's output holds both `Main child exited normally with code: 0` (the release command succeeded) and `exited with non-zero status of -1` (Fly then failed the deploy). Any other failure fails on the first attempt, and a second failure of any kind fails the step. The promotion to alpha and the MCP deploy are never retried. xian approved it on 2026-12-05 after three such failures in two weeks with nothing wrong in the code.
+
+The script runs with the staging step's Fly token, so it is part of the deploy path: a change to it is reviewed as a change to `.github/workflows/fly-deploy.yml` is (not routine; HOST reads it; one that is not purely a tightening needs xian's yes). One case has not been seen and is a claim, not a test: a deploy with a real migration whose release command exits 0 and then draws the -1, so the retry runs the release command a second time.
+
 ## The MCP app deploys only behind beta's migrations (issue 2504, 2026-12-04)
 
 The MCP app (`piper-morgan-mcp`) shares beta's database, and its deploy job (`deploy-mcp` in `.github/workflows/fly-deploy.yml`) runs no migration. A migration reaches that database only through a promotion to beta, and a promotion carrying a migration needs xian's word.

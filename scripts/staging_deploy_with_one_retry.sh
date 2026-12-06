@@ -17,6 +17,8 @@
 # or the build fails; or the health checks fail; or the deploy times out. Any of those
 # fails this step on the first attempt, exactly as before.
 #
+# Concept: docs/internal/operations/deploy-environments-and-release-train.md (the section on issue 2523)
+#
 # THIS FILE IS PART OF THE DEPLOY PATH (HOST, 2026-12-05, mail 01M94GKD4X). The staging
 # step runs it with the step's FLY_API_TOKEN in its environment, exactly as it runs the
 # workflow's own lines. A change to this file is a deploy-path change under the review
