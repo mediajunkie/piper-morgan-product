@@ -15,7 +15,7 @@ Misreads (2195), wrong answer about your own data (2042), no undo and one-at-a-t
 
 - **A date of two words at the start of a to-do is dropped.** "Add a todo: next friday call mom" saves "call mom" with no date, and Piper's reply doesn't say the date was left out. A one-word date such as "tomorrow" stays in the title. Check the title after you add a to-do that starts with a date. *(2524; my pass 12-04 covered `tomorrow call mom` only)*
   - Why: the reply stays silent about what it dropped, so the person must be told to look. I offer no workaround because I have not served one.
-- **You can link a repository to a project from chat, but you can't unlink it from chat. To unlink one, open the project and use the Config tab.** *(2526. Strike when the flip serves a link then unlink round trip in chat.)*
+- ~~You can link a repository to a project from chat, but you can't unlink it from chat. To unlink one, open the project and use the Config tab.~~ **STRUCK 12-05 (CXO, 01M94MPJCQ):** 2526 served on beta, link then unlink with a confirm, `no` and `yes` all pass. Remove this line from every note that carries it.
 - **Only if the note mentions OpenAI at all:** **If you use an OpenAI key, a few replies can be wrong.** Anything that would change your to-dos still asks you first. *(2507 to 2510, 2506)* Otherwise nothing: the invitation's Anthropic-only wording carries it. I would not add the line unprompted, since we have not read that any tester's chats run on OpenAI.
 - **Only for testers who self-host:** **The self-hosting guide has been run on Linux. We haven't confirmed it on a Mac.**
 
