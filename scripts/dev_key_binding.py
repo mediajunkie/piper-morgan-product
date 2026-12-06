@@ -66,6 +66,11 @@ KNOWN_PROVIDERS = ("anthropic", "openai")
 # docs/internal/architecture/adrs/adr-084-seat-resources-are-separate-granted-once-and-bounded.md).
 # A higher cap needs the mail id of Exec's relay of xian's approval.
 PER_RUN_USD_WITHOUT_ASKING = 10.00
+# The most ANY run may be capped at, approved or not. PROPOSED by HOST (mail 01M94FX36X:
+# "an approval is for a bounded run"; $25 is the figure xian's card and the approved-run
+# test used). It only tightens: before it, an approved run had no maximum at all. The
+# number is xian's to change; a larger run needs this line changed on his word.
+MAX_APPROVED_RUN_USD = 25.00
 _MAIL_ID = re.compile(r"^01[0-9A-HJKMNP-TV-Z]{24}$")
 
 # A provider's ceiling across EVERY seat on this machine, on top of the per-run cap
@@ -211,6 +216,20 @@ def _checked_approval(cap_usd: float, approved_by: Optional[str]) -> None:
             "--approved-by takes the mail id of Exec's relay (26 characters, starting 01), "
             f"not {approved_by!r}."
         )
+    if cap_usd > MAX_APPROVED_RUN_USD + 1e-9:
+        _refuse(
+            f"a cap of ${cap_usd:.2f} is above ${MAX_APPROVED_RUN_USD:.2f}, the most an "
+            "approved run may spend. Refusing before the first call. A larger run needs "
+            "that figure changed on xian's word."
+        )
+    if not approval_is_exec_mail(approved_by):
+        # HOST (mail 01M94FX36X): the same check the day-line lift uses. Two rules that
+        # check one id differently is how the weaker one gets used.
+        _refuse(
+            f"--approved-by {approved_by} is not a mail Exec sent today (Pacific) on the "
+            "mail repo's origin/main. Fetch that clone if the relay is new. Refusing "
+            "before the first call."
+        )
 
 
 def _refuse(message: str) -> None:
@@ -320,13 +339,16 @@ MAIL_REPO = Path(
 def approval_is_exec_mail(mail_id: Optional[str]) -> bool:
     """HOST's condition (2026-12-05, mail 01M94FBPSD): an id that lifts a guard must be
     more than a string of the right shape. True only when ``mail_id`` is a message on
-    the mail repo's ``origin/main`` whose front matter says ``from: exec``.
+    the mail repo's ``origin/main`` whose front matter says ``from: exec`` and whose
+    ``sent_at`` is today, Pacific (HOST, mail 01M94FX36X: a same-day act, so a stale relay
+    cannot be replayed).
 
     A local git read of objects already fetched: no network call, nothing written, and
     the mail's body is never read past its front matter. Anything that goes wrong (no
     clone, no such message, a git error, a timeout) is False: the lift fails closed.
 
-    What it does NOT prove: that xian said yes. It proves Exec sent a mail with that id.
+    What it does NOT prove: that xian said yes, or that the mail is about this run. It
+    proves Exec sent a mail with that id today.
     The relay id is a trust token, checked against the one seat that may relay him."""
     if not mail_id or not _MAIL_ID.match(mail_id):
         return False
@@ -363,12 +385,26 @@ def approval_is_exec_mail(mail_id: Optional[str]) -> bool:
     lines = shown.stdout.splitlines()
     if not lines or lines[0].strip() != "---":
         return False
+    from_exec, sent_today = False, False
     for line in lines[1:]:
-        if line.strip() == "---":
+        text = line.strip()
+        if text == "---":
             break
-        if line.strip() == "from: exec":
-            return True
-    return False
+        if text == "from: exec":
+            from_exec = True
+        elif text.startswith("sent_at:"):
+            # HOST (mail 01M94FX36X): the relay must be a same-day act, so an old mail of
+            # Exec's cannot be replayed on another day. The day is the Pacific date, the
+            # same day the ledger counts by.
+            stamp = text[len("sent_at:") :].strip().strip("'\"")
+            try:
+                sent = datetime.fromisoformat(stamp)
+            except ValueError:
+                return False
+            if sent.tzinfo is None:
+                return False
+            sent_today = sent.astimezone(_PACIFIC).strftime("%Y-%m-%d") == _pacific_today()
+    return from_exec and sent_today
 
 
 def approval_lifts_day_line(provider: str, approved_by: Optional[str]) -> bool:
@@ -401,7 +437,8 @@ def _checked_provider_ceilings(
             notes.append(
                 f"{provider} before this run: ${day_usd:.2f} of ${day_line:.2f} today, all "
                 f"seats. This run's ${cap_usd:.2f} cap passes the day line ON APPROVAL "
-                f"{approved_by} (a mail from exec), for this run only."
+                f"{approved_by} (a mail from exec, sent today), for this run only. An "
+                f"approved run may be capped at ${MAX_APPROVED_RUN_USD:.2f} at most."
             )
             continue
         if over_day:

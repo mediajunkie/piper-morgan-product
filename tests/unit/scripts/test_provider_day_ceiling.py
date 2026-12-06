@@ -201,7 +201,8 @@ def test_xians_approval_lifts_the_anthropic_day_line_for_that_run_and_the_row_sa
         pass
     out = capsys.readouterr().out
     assert (
-        f"passes the day line ON APPROVAL {APPROVAL} (a mail from exec), for this run only" in out
+        f"passes the day line ON APPROVAL {APPROVAL} (a mail from exec, sent today), "
+        "for this run only. An approved run may be capped at $25.00 at most." in out
     )
     assert "$9.50 of $10.00 today" in out  # the printed line carries the day's total
     last = json.loads(own_spend_ledger.read_text().splitlines()[-1])
@@ -240,9 +241,12 @@ def _mail_repo(tmp_path, messages):
     repo = tmp_path / "mail"
     day = repo / "messages" / "2026" / "12" / "05"
     day.mkdir(parents=True)
-    for mail_id, sender in messages.items():
+    for mail_id, value in messages.items():
+        sender, sent_at = value if isinstance(value, tuple) else (value, f"{TODAY}T10:00:00-08:00")
+        stamp = f"sent_at: '{sent_at}'\n" if sent_at is not None else ""
         (day / f"{mail_id}.md").write_text(
-            f"---\nid: {mail_id}\nfrom: {sender}\nto:\n- lead\n---\n\nfrom: exec\n", "utf-8"
+            f"---\nid: {mail_id}\nfrom: {sender}\nto:\n- lead\n{stamp}---\n\nfrom: exec\n",
+            "utf-8",
         )
 
     def git(*args):
@@ -269,7 +273,7 @@ def _mail_repo(tmp_path, messages):
 
 
 def test_only_a_mail_from_exec_counts_as_an_approval(
-    tmp_path, monkeypatch, approvals_are_looked_up_in_no_real_mail_repo
+    env, tmp_path, monkeypatch, approvals_are_looked_up_in_no_real_mail_repo
 ):
     real = approvals_are_looked_up_in_no_real_mail_repo
     from_arch = "01M94F086DVNY4GVDR3EYKPNZM"
@@ -282,6 +286,63 @@ def test_only_a_mail_from_exec_counts_as_an_approval(
     assert real(from_arch) is False
     assert real(not_there) is False  # the right shape, no such mail
     assert real("yes") is False and real("") is False and real(None) is False
+
+
+def test_an_approval_mail_must_have_been_sent_today_pacific(
+    env, tmp_path, monkeypatch, approvals_are_looked_up_in_no_real_mail_repo
+):
+    """HOST (mail 01M94FX36X): the relay is a same-day act. An old mail of Exec's cannot
+    be replayed on another day."""
+    real = approvals_are_looked_up_in_no_real_mail_repo
+    ids = {
+        "today": "01M94F4XACHR9B3EE8FHKWDYH1",
+        "last_week": "01M94F4XACHR9B3EE8FHKWDYH2",
+        "no_stamp": "01M94F4XACHR9B3EE8FHKWDYH3",
+        "bad_stamp": "01M94F4XACHR9B3EE8FHKWDYH4",
+        "no_zone": "01M94F4XACHR9B3EE8FHKWDYH5",
+        "utc_today": "01M94F4XACHR9B3EE8FHKWDYH6",
+    }
+    repo = _mail_repo(
+        tmp_path,
+        {
+            ids["today"]: ("exec", f"{TODAY}T00:00:01-08:00"),
+            ids["last_week"]: ("exec", "2026-11-28T10:00:00-08:00"),
+            ids["no_stamp"]: ("exec", None),
+            ids["bad_stamp"]: ("exec", "this afternoon"),
+            ids["no_zone"]: ("exec", f"{TODAY}T10:00:00"),
+            # Noon Pacific today, written in UTC: the day is judged in Pacific.
+            ids["utc_today"]: ("exec", f"{TODAY}T20:00:00+00:00"),
+        },
+    )
+    monkeypatch.setattr(binder, "MAIL_REPO", repo)
+    assert real(ids["today"]) is True
+    assert real(ids["utc_today"]) is True
+    for stale in ("last_week", "no_stamp", "bad_stamp", "no_zone"):
+        assert real(ids[stale]) is False, stale
+
+
+def test_an_approved_run_has_a_maximum_and_the_older_rule_uses_the_same_lookup(
+    env, own_spend_ledger, monkeypatch
+):
+    """HOST's two other asks. An approval is for a bounded run: nothing above $25 starts,
+    approved or not. And a cap above $10 needs an id that is Exec's mail of today, not
+    only one of the right shape."""
+    assert binder.MAX_APPROVED_RUN_USD == 25.00
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(
+            providers=("anthropic",), max_usd=25.01, approved_by=APPROVAL
+        ):
+            pytest.fail("the block ran")
+    assert "$25.00, the most an approved run may spend" in str(exc.value)
+    with binder.developer_keys_bound(providers=("anthropic",), max_usd=25.00, approved_by=APPROVAL):
+        pass
+    monkeypatch.setattr(binder, "approval_is_exec_mail", lambda mail_id: False)
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(
+            providers=("anthropic",), max_usd=12.00, approved_by=APPROVAL
+        ):
+            pytest.fail("the block ran")
+    assert "is not a mail Exec sent today" in str(exc.value)
 
 
 def test_no_mail_repo_or_a_git_error_fails_closed(
