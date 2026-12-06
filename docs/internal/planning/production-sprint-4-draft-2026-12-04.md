@@ -105,6 +105,21 @@
   - PPM rewrote the bodies of 1705, 1703 and 1704 on 12-06, pending Arch's yes.
   - **What sprint 4 holds for G6 needs no build days:** that ruling, CXO's rubric v0.2 for xian's ratification (2168), and Arch's answers on 1707 and UQ-13. xian's remaining G6 choice is narrower: whether the writes (1701, then 1702) go ahead of the documents pass in sprint 5.
 
+### Since the ruling (12-06, PPM `09:34`): built while V1 waits on xian's migration word
+
+Lead had room while V1 is held, so these moved ahead of the sprint. None of them takes V1's days.
+- **2548 (model choice per task):**
+  - the top tier's two unused entries are deleted (on beta since promotion 15);
+  - the router has its own `routing` tier and stays on Haiku 4.5;
+  - Anthropic's light tier moves to Haiku 5.5 (thinking off) with a logged fallback to 4.5 for a key that's refused it. Arch, HOST and CXO have passed it; it lands next, then Web's served read.
+  - Haiku 5.5 is about an eighth of the cost on the router's own test set, and the long-file summary costs half.
+- **2547 (per-account spend cap):** ruled, worded and censused. The build follows V1. It needs xian's two numbers; PPM backs CIO's $10 a day.
+- **2562 (OpenAI file questions):** a known OpenAI miss, recorded by three corpus rows. The next look comes with a change to OpenAI's router.
+- **2564:** the CLI document commands are to be removed (PPM's call; Arch confirms).
+- **G6:** 1707 is closed as answered by ADR-086. The bodies of 1703, 1704 and 1705 are rescoped. The write shape for 1701 and 1702 is ruled: draft on MCP, confirm on the web.
+
+**Added to xian's hands:** 2547's default cap and period (PPM: $10 a day); ratify 2168's rubric (CXO's v0.1 plus four checks).
+
 ## Prep, across both weeks
 
 5. **Account deletion (2158): ready to build.** CXO's flow and words are written (`docs/internal/design/account-deletion-flow-cxo-2026-12-04.md`, 12-04). PPM's two calls on it are in decisions.log (12-04): no trash window and no completion email in the first version, either of which xian may overturn. Step 1 (the shared inventory move) is done by whichever of 2158 and 2159 goes first. Lead answered on 12-04 (01M90Z90JVPWVAQSZC51PAZNDS). Sync or async is a build decision, and CXO's "is being deleted" line is true either way. `verify_password` is reused behind a new small route. HOST answered on 12-04 (01M90ZB3QGSBM40WS494MA44FV): "up to about five days" can ship, since it rests on Fly's recorded default. Still owed before the words ship: the log-retention number N, which is xian's live read, and Terms and `/privacy` matching. 2465 (shared chunks) gets Arch's ruling. The build is a later sprint's.
