@@ -36,7 +36,8 @@ HOST's custody view: start small. The mint script mints up to 20 codes a run (dr
 3. The batch, with the count equal to the number of people in this batch (no spares): `scripts/mint_prod_invite.sh --apply 5` (change 5 to the count; the script refuses over 20)
 4. The codes print in that terminal. Each goes into one email to one person and nowhere else: not into mail to the team, chat, a repo file or a log.
 5. He tells HOST the date, the count and the batch by role (waitlist); I record it without names and with the masked form of each code (first four and last four) if he gives them.
-6. A code works once and never expires until used. A person who loses theirs asks him; he mints one more, and tells HOST.
+6. **Or from the admin page (Settings, Invites)**, which PPM says mints the same codes. The same rules hold: one code per person, none spare, the raw code only in the email to that person, the count and date to HOST afterwards. HOST has not read how that page shows or logs a minted code; if it keeps the raw code visible after the first view, that is a question for Lead before the first batch.
+7. A code works once and never expires until used. A person who loses theirs asks him; he mints one more, and tells HOST.
 
 ## 6. Where the addresses come from, and where they are kept
 - From Buttondown's export, in xian's own hands. The file stays on his machine or in his mailbox; **not in this repo, not in the mail repo, not in a seat's workspace.** The first-wave list HOST holds (names, few addresses) is in a gitignored file beside the roster in the shared checkout, for the cohort note only.
