@@ -1,5 +1,7 @@
 # ADR-086: Trust is a set of visible grants
 
+**Status**: ACCEPTED, 2026-12-05 (Arch). V1 (issue 2135): per-account grants in a closed capability registry replace the trust stage as every gate; Piper proposes from code-kept evidence; the person grants and can revoke on a "What Piper may do" page. (Its partial replacement of ADR-053 is in the bullets below.)
+
 - **Status:** ACCEPTED, 2026-12-05 (Arch). The mechanism for V1 (issue 2135), which xian ratified in shape on 12-05 ("Trust as visible grants": what Piper may do, readable and changeable by the person; Piper proposes a promotion from its track record; the person grants it).
 - **Supersedes, in part:** ADR-053. Two things are superseded:
   - its Q2 resolution ("conversational signals only, no settings toggle");
