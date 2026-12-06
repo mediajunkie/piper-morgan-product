@@ -106,7 +106,8 @@ async def resolve_document_mode(
         logger.warning("document_mode_failed", error_class=type(e).__name__)
         mode = DocumentMode(outcome=OUTCOME_FAILED)
     mode.latency_ms = int((time.monotonic() - started) * 1000)
-    usage = served.get("usage") if isinstance(served.get("usage"), dict) else {}
+    raw_usage = served.get("usage")
+    usage: Dict[str, Any] = raw_usage if isinstance(raw_usage, dict) else {}
     for key in ("input_tokens", "output_tokens"):
         value = usage.get(key)
         setattr(
