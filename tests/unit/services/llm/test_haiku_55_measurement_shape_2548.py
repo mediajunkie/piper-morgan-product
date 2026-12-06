@@ -188,3 +188,39 @@ def test_flat_priced_models_are_unchanged():
     )
     with pytest.raises(spend_cap.SpendCapReached, match="no price recorded"):
         spend_cap.price_for("claude-haiku-5-5-20260101")
+
+
+# --- the shape runs before the reservation (Arch, mail 01M95ZMJJF; HOST agrees) --------
+
+
+@pytest.mark.asyncio
+async def test_the_reservation_sees_the_shaped_request(monkeypatch):
+    """A raised ``max_tokens`` must be in what the cap reserves. If the shape were applied
+    after ``reserve_call``, the cap would under-reserve with every other test green."""
+    monkeypatch.setitem(
+        MODEL_REQUEST_SHAPES,
+        HAIKU_55,
+        {"omit_temperature": True, "min_max_tokens": 2048},
+    )
+    reserved = {}
+    real = spend_cap.reserve_call
+
+    def recording(model, input_chars, max_tokens):
+        reserved.update(model=model, max_tokens=max_tokens)
+        return real(model, input_chars, max_tokens)
+
+    monkeypatch.setattr("services.llm.clients.reserve_call", recording)
+    llm, client, sent = _leg([TEXT])
+    with spend_cap.spend_cap(1.00) as cap:
+        with patch("services.llm.request_key.anthropic_client_for_request", return_value=client):
+            await llm._anthropic_complete("p", _config(HAIKU_55, max_tokens=300))
+    assert reserved == {"model": HAIKU_55, "max_tokens": 2048}
+    assert sent["max_tokens"] == 2048
+    assert cap.calls == 1
+
+
+def test_only_the_anthropic_leg_reads_the_shape():
+    """HOST's note (01M95ZN8CE): the second leg with its own reserve is OpenAI's. It is not
+    shaped, and no OpenAI model has a row. A row for a non-Anthropic model would be read
+    by nothing, so the table is pinned to Anthropic ids."""
+    assert all(name.startswith("claude-") for name in MODEL_REQUEST_SHAPES)
