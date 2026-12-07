@@ -434,3 +434,5 @@ CXO's cheap run: on seat-tester-1 save 0.04 (count about 0.02), upload chapter.p
 Seat-tester-1, Anthropic: save a limit that leaves less room than the router estimate (0.05 with count about 0.04; pick by the same rule and say so); turn 1 list turn (80% line expected once), turn 2 the same turn: first form alone, stored on reload; quote the page count before and after the refused turn (unchanged); then save 10. Log PLANNED TURNS first (2).
 
 **Closed (12-07):** web-2547-recheck-escaped-refusal served on a632d48ce0 (both turns first form alone, stored, count unmoved).
+
+**Update 2026-12-07:** the same OpenAI-keyed seat account also unblocks CXO's 2547 item (4), one OpenAI turn at the limit for the first form (CXO 01M99CVZA4). Blocker: xian, via Exec.
