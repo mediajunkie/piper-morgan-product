@@ -2030,6 +2030,30 @@ class IntentService:
                 user_id=effective_user_id,
                 ctx=ctx,
             )
+        except Exception as turn_error:
+            # Issue 2547 (served on beta 2026-12-07, Web's mail 01M99872HQ): a call
+            # refused for the spending limit can escape the turn instead of being
+            # swallowed by a fallback. The route then answered "An unexpected error
+            # occurred". If the turn's mark says a spend refusal happened, the reply is
+            # CXO's line; any other failure is re-raised exactly as before. The mark is
+            # read, the exception is not inspected (Arch, mail 01M98N6KAR).
+            from services.llm.account_spend_words import no_reply_line_for_turn
+
+            _spend_line = no_reply_line_for_turn()
+            if _spend_line is None:
+                raise
+            self.logger.warning(
+                "intent_spend_refusal_escaped_2547", error_type=type(turn_error).__name__
+            )
+            result = IntentProcessingResult(
+                success=False,
+                message=_spend_line,
+                intent_data={"category": "unknown", "action": "clarify"},
+                requires_clarification=True,
+                clarification_type="spend_limit",
+                error=_spend_line,
+                error_type="spend_limit",
+            )
         finally:
             # #2209: the milestone pick's no-match marker never outlives the
             # turn, whichever way the turn ended.
@@ -2047,13 +2071,13 @@ class IntentService:
         # first form. (With a reply, the line is appended further down.)
         if not result.message:
             try:
-                from services.llm.account_spend_words import refusal_line
-                from services.llm.request_key import request_turn_spend
+                from services.llm.account_spend_words import no_reply_line_for_turn
 
-                _spend_turn = request_turn_spend()
-                if _spend_turn is not None and _spend_turn.refused is not None:
-                    result.message = refusal_line(_spend_turn.refused, "first")
-                    _spend_turn.refusal_said = True
+                # the first form only when no model call was sent in the turn (CXO,
+                # mail 01M98PN7ZC); otherwise the line that claims no "above"
+                _spend_line = no_reply_line_for_turn()
+                if _spend_line is not None:
+                    result.message = _spend_line
             except (
                 Exception
             ) as e:  # silent-ok: logged; the turn then ends as it would have without the line

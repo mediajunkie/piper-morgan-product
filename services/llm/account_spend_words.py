@@ -104,6 +104,44 @@ def summary_refusal_for_turn() -> Optional[str]:
     return refusal_line(turn.refused, "first")
 
 
+def no_answer_line(kind: str) -> str:
+    """For a turn the limit stopped after a model call was sent and before anything
+    could be replied: there is no "above", and "Nothing was sent" would be false.
+    Passed by CXO as drafted (mail 01M998TQ1S), for use only when a call was sent in the
+    turn and nothing can be replied."""
+    period = period_phrase()
+    if kind == CAP:
+        return (
+            "I stopped part way: the rest would take you past your spending limit for "
+            f"{period}, so I don't have an answer to give you. {SETTINGS_POINTER}"
+        )
+    return (
+        "I stopped part way because I couldn't check your spending count, so I don't "
+        f"have an answer to give you. {TRY_AGAIN}"
+    )
+
+
+def no_reply_line_for_turn(turn=None) -> Optional[str]:  # type: ignore[no-untyped-def]
+    """For a turn that ended with NO reply (it raised, or its reply is empty): if a call
+    in it was refused for the spending limit or an unreadable count, the line that is
+    the whole reply, else None. Reads the turn's mark and catches nothing (Arch, mail
+    01M98N6KAR, and for the route's own catch-all 01M998E8N3). With no model call sent in
+    the turn it is the first form, which is true
+    there; with one sent it is ``no_answer_line``. Marks the line as said, so the
+    reply's tail appends no second form."""
+    from services.llm.request_key import request_turn_spend
+
+    # ``turn`` is passed by a caller that is already outside the key binding (the chat
+    # route's catch-all) and kept a reference to the turn's record from inside it.
+    turn = turn if turn is not None else request_turn_spend()
+    if turn is None or turn.refused is None:
+        return None
+    turn.refusal_said = True
+    if turn.paid_calls > 0:
+        return no_answer_line(turn.refused)
+    return refusal_line(turn.refused, "first")
+
+
 def is_summary_refusal_line(text: str) -> bool:
     """True for any line ``summary_refusal_for_turn`` can return."""
     return any(
