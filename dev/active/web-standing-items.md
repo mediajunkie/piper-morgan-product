@@ -403,3 +403,4 @@ Four served turns on an Anthropic seat account, replies quoted whole, judged by 
 ### OWED[key: web-2548-milestones-close; to: exec; by: trigger: Lead or CXO's answer on one other wording for the milestone turn]
 **Filed**: 2026-12-06
 Seven open milestones "2548 served read 1" to "7" exist in pipermorgan/piper-test (xian's yes, Exec 01M973JGV8). Close all seven, never delete; send a gh api read showing all seven state=closed to CXO cc Exec; ack Exec's mail done. Turn 1 went to meeting_time on seat-github-1 (mail 01M973YCW3).
+**Closed 2026-12-06:** all seven milestones closed (gh read: 0 open, 7 closed); report 01M974JA2K. web-2548-served-four-turns: served in full (summary, fact, next todo, next milestone, show milestones); awaiting CXO's judgment on the last two.
