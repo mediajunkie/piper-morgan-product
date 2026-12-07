@@ -1726,39 +1726,21 @@ class CanonicalHandlers:
         try:
             from uuid import UUID
 
-            from services.database.session_factory import AsyncSessionFactory
             from services.domain.user_preference_manager import UserPreferenceManager
             from services.intent_service.calendar_offer_policy import (
                 decide_calendar_offer,
-            )
-            from services.repositories.user_trust_profile_repository import (
-                UserTrustProfileRepository,
-            )
-            from services.shared_types import TrustStage
-            from services.trust.trust_computation_service import (
-                TrustComputationService,
             )
 
             user_uuid = UUID(user_id)
             preference_manager = UserPreferenceManager()
             current_state = await preference_manager.get_calendar_setup_offer_state(user_uuid)
 
-            trust_stage = TrustStage.NEW
-            try:
-                async with AsyncSessionFactory.session_scope() as db_session:
-                    trust_repo = UserTrustProfileRepository(db_session)
-                    trust_service = TrustComputationService(trust_repo)
-                    resolved = await trust_service.get_trust_stage(user_uuid)
-                    if resolved is not None:
-                        trust_stage = resolved
-            except Exception as e:
-                logger.debug(f"Trust stage lookup failed for offer policy: {e}")
-
+            # No trust read (ADR-086; Arch's reader ruling 2026-12-06): this is a
+            # once-only setup prompt governed by its own offer state, not a grant.
             decision = decide_calendar_offer(
                 calendar_connected=False,
                 current_state=current_state,
                 user_intent_mentions_calendar=user_intent_mentions_calendar,
-                trust_stage=trust_stage,
             )
 
             if decision.new_state is not None and decision.new_state != current_state:

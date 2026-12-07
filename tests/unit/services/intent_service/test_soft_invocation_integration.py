@@ -103,11 +103,27 @@ def intent_service(mock_engine, mock_classifier, mock_canonical_handlers):
     return service
 
 
+_GRANTED_USER = "00000000-0000-0000-0000-0000000000a1"
+
+
+@pytest.fixture
+def hints_granted():
+    """The person has granted ``hints`` (ADR-086): the floor's soft offers may appear."""
+    with patch("services.trust.grants.has_grant", AsyncMock(return_value=True)) as m:
+        yield m
+
+
+@pytest.fixture
+def hints_not_granted():
+    with patch("services.trust.grants.has_grant", AsyncMock(return_value=False)) as m:
+        yield m
+
+
 class TestSoftOfferInCanonicalResponse:
     """Soft offers appear in canonical handler responses when triggered."""
 
     @pytest.mark.asyncio
-    async def test_meeting_offer_added(self, intent_service, mock_classifier):
+    async def test_meeting_offer_added(self, intent_service, mock_classifier, hints_granted):
         """Natural meeting expression → offer appended to response."""
         intent = _make_intent(IntentCategory.CONVERSATION, "greeting")
 
@@ -125,7 +141,7 @@ class TestSoftOfferInCanonicalResponse:
         result = await intent_service.process_intent(
             message="I need to get the team together Tuesday",
             session_id="sess1",
-            user_id=None,
+            user_id=_GRANTED_USER,
         )
 
         assert result.success
@@ -277,7 +293,9 @@ class TestSoftOfferOnOrchestratedResponses:
     """Issue #819: Soft offers now apply to multi-intent orchestrated responses."""
 
     @pytest.mark.asyncio
-    async def test_orchestrated_with_trigger_gets_offer(self, intent_service, mock_classifier):
+    async def test_orchestrated_with_trigger_gets_offer(
+        self, intent_service, mock_classifier, hints_granted
+    ):
         """Orchestrated response with meeting trigger → offer appended."""
         # Both intents must be substantive (non-CONVERSATION) for orchestration path,
         # and (#1763) both must be canonical-handleable or the branch skips
@@ -325,7 +343,7 @@ class TestSoftOfferOnOrchestratedResponses:
             result = await intent_service.process_intent(
                 message="Check status and priorities, I need to get the team together",
                 session_id="sess_orch_trigger",
-                user_id=None,
+                user_id=_GRANTED_USER,
             )
 
             assert result.success
@@ -392,155 +410,95 @@ class TestPendingOfferField:
         assert result.pending_offer["workflow_type"] == "meeting"
 
 
-class TestTrustStageGating:
-    """Issue #826: Soft offers gated by real trust stage, not hardcoded BUILDING."""
+class TestHintsGrantGating:
+    """ADR-086 decision 3 (Arch's reader ruling, 2026-12-06): the floor's soft offers
+    are gated by the person's ``hints`` grant, read through ``has_grant``, and no
+    longer by the trust stage. This class replaces ``TestTrustStageGating`` (issue
+    826). Two of its tests pinned the old defaults, that a turn with no account and
+    a failed stage read both counted as BUILDING and so got offers; the ruling
+    reverses both, and the tests below pin the reverse."""
 
-    @pytest.mark.asyncio
-    async def test_new_user_gets_no_offers(self, intent_service, mock_classifier):
-        """NEW trust stage → soft offer blocked (can_offer_hints=False)."""
+    async def _turn(self, intent_service, mock_classifier, user_id):
         intent = _make_intent(IntentCategory.CONVERSATION, "greeting")
-
         mock_classifier.classify_multiple.return_value = MultiIntentResult(
             intents=[intent],
             original_message="I need to get the team together Tuesday",
             is_multi_intent=False,
         )
-
         intent_service.canonical_handlers.handle.return_value = {
             "message": "That sounds like a plan!",
             "intent": {"category": "conversation", "action": "greeting"},
         }
+        return await intent_service.process_intent(
+            message="I need to get the team together Tuesday",
+            session_id="sess_hints",
+            user_id=user_id,
+        )
 
-        # Mock the trust stage resolution to return NEW
-        with patch("services.intent.intent_service.AsyncSessionFactory") as mock_factory:
-            from services.shared_types import TrustStage
-
-            mock_session = AsyncMock()
-            mock_context = AsyncMock()
-            mock_context.__aenter__ = AsyncMock(return_value=mock_session)
-            mock_context.__aexit__ = AsyncMock(return_value=False)
-            mock_factory.session_scope.return_value = mock_context
-
-            # Mock trust repo and service to return NEW
-            with (
-                patch("services.intent.intent_service.UserTrustProfileRepository") as mock_repo_cls,
-                patch("services.intent.intent_service.TrustComputationService") as mock_trust_cls,
-            ):
-                mock_trust_svc = AsyncMock()
-                mock_trust_svc.get_trust_stage.return_value = TrustStage.NEW
-                mock_trust_cls.return_value = mock_trust_svc
-
-                result = await intent_service.process_intent(
-                    message="I need to get the team together Tuesday",
-                    session_id="sess_new_user",
-                    user_id="00000000-0000-0000-0000-000000000001",
-                )
-
+    @pytest.mark.asyncio
+    async def test_no_grant_gets_no_offer(self, intent_service, mock_classifier, hints_not_granted):
+        result = await self._turn(intent_service, mock_classifier, _GRANTED_USER)
         assert result.success
-        # NEW user should NOT get a soft offer
         assert result.pending_offer is None
-        # But should still get the canonical response
         assert "plan" in result.message.lower()
+        hints_not_granted.assert_awaited_once_with(_GRANTED_USER, "hints")
 
     @pytest.mark.asyncio
-    async def test_building_user_gets_offers(self, intent_service, mock_classifier):
-        """BUILDING trust stage → soft offers allowed (same as current behavior)."""
-        intent = _make_intent(IntentCategory.CONVERSATION, "greeting")
-
-        mock_classifier.classify_multiple.return_value = MultiIntentResult(
-            intents=[intent],
-            original_message="I need to get the team together Tuesday",
-            is_multi_intent=False,
-        )
-
-        intent_service.canonical_handlers.handle.return_value = {
-            "message": "That sounds like a plan!",
-            "intent": {"category": "conversation", "action": "greeting"},
-        }
-
-        with patch("services.intent.intent_service.AsyncSessionFactory") as mock_factory:
-            from services.shared_types import TrustStage
-
-            mock_session = AsyncMock()
-            mock_context = AsyncMock()
-            mock_context.__aenter__ = AsyncMock(return_value=mock_session)
-            mock_context.__aexit__ = AsyncMock(return_value=False)
-            mock_factory.session_scope.return_value = mock_context
-
-            with (
-                patch("services.intent.intent_service.UserTrustProfileRepository") as mock_repo_cls,
-                patch("services.intent.intent_service.TrustComputationService") as mock_trust_cls,
-            ):
-                mock_trust_svc = AsyncMock()
-                mock_trust_svc.get_trust_stage.return_value = TrustStage.BUILDING
-                mock_trust_cls.return_value = mock_trust_svc
-
-                result = await intent_service.process_intent(
-                    message="I need to get the team together Tuesday",
-                    session_id="sess_building_user",
-                    user_id="00000000-0000-0000-0000-000000000002",
-                )
-
+    async def test_hints_granted_gets_the_offer(
+        self, intent_service, mock_classifier, hints_granted
+    ):
+        result = await self._turn(intent_service, mock_classifier, _GRANTED_USER)
         assert result.success
-        # BUILDING user SHOULD get a soft offer
         assert result.pending_offer is not None
         assert result.pending_offer["workflow_type"] == "meeting"
 
     @pytest.mark.asyncio
-    async def test_no_user_id_defaults_to_building(self, intent_service, mock_classifier):
-        """No user_id → defaults to BUILDING (backward-compatible)."""
-        intent = _make_intent(IntentCategory.CONVERSATION, "greeting")
-
-        mock_classifier.classify_multiple.return_value = MultiIntentResult(
-            intents=[intent],
-            original_message="I need to get the team together Tuesday",
-            is_multi_intent=False,
-        )
-
-        intent_service.canonical_handlers.handle.return_value = {
-            "message": "That sounds like a plan!",
-            "intent": {"category": "conversation", "action": "greeting"},
-        }
-
-        # No user_id — trust stage lookup should be skipped
-        result = await intent_service.process_intent(
-            message="I need to get the team together Tuesday",
-            session_id="sess_no_user",
-            user_id=None,
-        )
-
+    async def test_a_turn_with_no_account_gets_no_offer(
+        self, intent_service, mock_classifier, hints_granted
+    ):
+        """Was: no account counted as BUILDING and got the offer. Even with the read
+        patched to say yes, a turn with no account never asks it."""
+        result = await self._turn(intent_service, mock_classifier, None)
         assert result.success
-        # Should still get offer (BUILDING default allows hints)
-        assert result.pending_offer is not None
+        assert result.pending_offer is None
+        hints_granted.assert_not_awaited()
 
     @pytest.mark.asyncio
-    async def test_trust_lookup_failure_falls_back_to_building(
-        self, intent_service, mock_classifier
-    ):
-        """Trust stage lookup error → graceful fallback to BUILDING."""
-        intent = _make_intent(IntentCategory.CONVERSATION, "greeting")
-
-        mock_classifier.classify_multiple.return_value = MultiIntentResult(
-            intents=[intent],
-            original_message="I need to get the team together Tuesday",
-            is_multi_intent=False,
-        )
-
-        intent_service.canonical_handlers.handle.return_value = {
-            "message": "That sounds like a plan!",
-            "intent": {"category": "conversation", "action": "greeting"},
-        }
-
-        # Mock DB to throw an error
-        with patch("services.intent.intent_service.AsyncSessionFactory") as mock_factory:
+    async def test_a_failed_grant_read_gets_no_offer(self, intent_service, mock_classifier):
+        """Was: a failed stage read fell back to BUILDING and got the offer. The real
+        ``has_grant`` runs here over a store that raises, and answers no."""
+        with patch("services.database.session_factory.AsyncSessionFactory") as mock_factory:
             mock_factory.session_scope.side_effect = RuntimeError("DB down")
+            result = await self._turn(intent_service, mock_classifier, _GRANTED_USER)
+        assert result.success
+        assert result.pending_offer is None
 
-            result = await intent_service.process_intent(
-                message="I need to get the team together Tuesday",
-                session_id="sess_fallback",
-                user_id="00000000-0000-0000-0000-000000000003",
+    @pytest.mark.asyncio
+    async def test_the_reader_names_only_two_stages(self, intent_service, hints_granted):
+        from services.shared_types import TrustStage
+
+        assert await intent_service._resolve_trust_stage(_GRANTED_USER) is TrustStage.BUILDING
+        assert await intent_service._resolve_trust_stage(None) is TrustStage.NEW
+        hints_granted.return_value = False
+        assert await intent_service._resolve_trust_stage(_GRANTED_USER) is TrustStage.NEW
+
+    def test_a_caller_that_leaves_the_stage_out_gets_no_offer(self, intent_service):
+        """``_apply_soft_offer`` with no ``trust_stage`` used to mean BUILDING and
+        offered. It means NEW (Arch, 2026-12-06). The same call with BUILDING passed
+        does offer, so the message here is one that triggers."""
+        from services.shared_types import TrustStage
+
+        def _result():
+            return IntentProcessingResult(
+                success=True,
+                message="That sounds like a plan!",
+                intent_data={"category": "conversation", "action": "greeting"},
             )
 
-        assert result.success
-        # Should still work — falls back to BUILDING default
-        assert result.pending_offer is not None
+        text = "I need to get the team together Tuesday"
+        left_out = intent_service._apply_soft_offer(_result(), text, "sess_none")
+        assert left_out.pending_offer is None
+        passed = intent_service._apply_soft_offer(
+            _result(), text, "sess_building", trust_stage=TrustStage.BUILDING
+        )
+        assert passed.pending_offer is not None

@@ -123,48 +123,6 @@ def _extract_user_context(request: Request) -> dict:
     return {"user_id": user_id, "username": username, "is_admin": is_admin, "email": email.strip()}
 
 
-async def _resolve_trust_stage(user_context: dict) -> int:
-    """Resolve the user's real trust stage for server-rendering into window.trustStage.
-
-    #1031 Q4 / #1132 / #1147: templates (insights.html, documents.html) gate
-    content with data-min-stage against window.trustStage. The stage MUST be
-    server-rendered from TrustComputationService — hardcoding it (the original
-    Pattern-045 bug) collapses all users to Stage 1; NOT passing it leaves
-    window.trustStage undefined unless home.html ran first.
-
-    Shared helper (extracted when /documents became the 2nd route needing the
-    identical block). Fail-safe: any error → Stage 1 (privacy-leaning — better
-    to under-show gated content than over-show it).
-
-    Returns int stage (NEW=1, BUILDING=2, ESTABLISHED=3, TRUSTED=4).
-    """
-    raw_user_id = user_context.get("user_id")
-    if not raw_user_id or raw_user_id == "user":
-        return 1
-    try:
-        from uuid import UUID
-
-        from services.database.session_factory import AsyncSessionFactory
-        from services.repositories.user_trust_profile_repository import (
-            UserTrustProfileRepository,
-        )
-        from services.trust.trust_computation_service import TrustComputationService
-
-        async with AsyncSessionFactory.session_scope() as session:
-            trust_service = TrustComputationService(UserTrustProfileRepository(session))
-            stage_enum = await trust_service.get_trust_stage(UUID(str(raw_user_id)))
-            return int(stage_enum)  # TrustStage is IntEnum
-    except Exception as e:
-        import structlog
-
-        structlog.get_logger().warning(
-            "resolve_trust_stage_error",
-            user_id=str(raw_user_id),
-            error=str(e),
-        )
-        return 1
-
-
 @router.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     """
@@ -183,9 +141,7 @@ async def home(request: Request):
     from sqlalchemy import text
 
     from services.database.session_factory import AsyncSessionFactory
-    from services.repositories.user_trust_profile_repository import UserTrustProfileRepository
     from services.shared_types import TrustStage
-    from services.trust import TrustComputationService
 
     user_id = getattr(request.state, "user_id", None)
 
@@ -195,10 +151,13 @@ async def home(request: Request):
         user_context = _extract_user_context(request)
 
         # Issue #549: Get setup_complete and orientation_seen for orientation modal
-        # Issue #419: Get trust_stage for trust-gated home state
         setup_complete = False
         orientation_seen = True  # Default to True so modal doesn't show if lookup fails
-        trust_stage = TrustStage.NEW  # Default to NEW if lookup fails
+        # ADR-086 (Arch's reader ruling, 2026-12-06): the home page reads no trust
+        # stage. Its hardness floor and greeting hold the level every account has
+        # always been served, NEW; only the "Recently" insights vary, by the
+        # person's ``unprompted_updates`` grant, read below.
+        trust_stage = TrustStage.NEW
         try:
             async with AsyncSessionFactory.session_scope_fresh() as session:
                 result = await session.execute(
@@ -209,23 +168,20 @@ async def home(request: Request):
                 if row:
                     setup_complete = row[0]
                     orientation_seen = row[1]
-
-                # Issue #419: Get user's trust stage for consciousness-aware home state
-                trust_repo = UserTrustProfileRepository(session)
-                trust_service = TrustComputationService(trust_repo)
-                trust_stage = await trust_service.get_trust_stage(UUID(str(user_id)))
         except Exception as e:
             logger.warning(f"Error fetching user setup status: {e}, skipping orientation modal")
 
         # Issue #1194 / #1033: surface composted reflections ("Recently" module) on
-        # the home start-screen for Stage 3+ users. Degrades to [] on any failure so
-        # the home page never breaks on surfacing.
+        # the home start-screen for a person who granted ``unprompted_updates``
+        # (``has_grant`` fails closed). Degrades to [] on any failure so the home
+        # page never breaks on surfacing.
         surfaced_insights = []
         try:
             from datetime import datetime as _dt
             from datetime import timezone as _tz
 
             from services.home.home_state_service import HomeStateContext, HomeStateService
+            from services.trust.grants import UNPROMPTED_UPDATES, has_grant
 
             _hour = _dt.now().hour
             _tod = "morning" if 5 <= _hour < 12 else ("evening" if _hour >= 17 else "midday")
@@ -235,6 +191,7 @@ async def home(request: Request):
                     trust_stage=trust_stage,
                     timestamp=_dt.now(_tz.utc),
                     time_of_day=_tod,
+                    may_surface_insights=await has_grant(user_id, UNPROMPTED_UPDATES),
                 )
             )
             surfaced_insights = _home.surfaced_insights
@@ -647,17 +604,15 @@ async def insights_ui(request: Request):
     Control actions: Correct, Delete, Confirm, "Why?"
     Design: D2 Control Interface Patterns
 
-    Per #1031 Q4 (May 3): trust_stage is server-rendered into
-    `window.trustStage` so the page's `data-min-stage` gating works
-    against the actual user stage rather than defaulting to 1.
+    `window.trustStage` is the constant 1 here, as on every other page (the shell's
+    default): ADR-086 retired the stage as a gate, and no account was ever served
+    another value (Arch's reader ruling, 2026-12-06). The page's `data-min-stage`
+    gating therefore shows what it has always shown.
     """
     templates = _get_templates(request)
     user_context = _extract_user_context(request)
 
-    # #1031 Q4 / #1132: trust_stage server-rendered into window.trustStage so
-    # the page's data-min-stage gating works against the user's actual stage.
-    # Uses shared _resolve_trust_stage helper (Pattern-045 fix).
-    trust_stage = await _resolve_trust_stage(user_context)
+    trust_stage = 1
 
     return templates.TemplateResponse(
         "insights.html",

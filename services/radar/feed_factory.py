@@ -242,21 +242,11 @@ class PlaceProvider:
             from services.place.place_service import PlaceService
             from services.shared_types import TrustStage
 
-            # Trust stage gates which Places are visible (#684 hardness map); default NEW on failure.
+            # Which Places are visible is object visibility by hardness (#684), not Piper
+            # speaking first, so it reads no grant (ADR-086; Arch's reader ruling
+            # 2026-12-06). It holds the level every account has always been served,
+            # NEW. Showing more Places is a product decision (PPM), not a grant.
             trust_stage = TrustStage.NEW
-            try:
-                from services.database.session_factory import AsyncSessionFactory
-                from services.repositories.user_trust_profile_repository import (
-                    UserTrustProfileRepository,
-                )
-                from services.trust import TrustComputationService
-
-                async with AsyncSessionFactory.session_scope_fresh() as session:
-                    trust_stage = await TrustComputationService(
-                        UserTrustProfileRepository(session)
-                    ).get_trust_stage(UUID(user_id))
-            except Exception as e:
-                logger.warning("radar_place_trust_lookup_failed", error=str(e))
 
             # GitHub source — only if the user's GitHub is configured, by the same status
             # service the work-item source gates on (#1966: binding-first, then the
