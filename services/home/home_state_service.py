@@ -53,6 +53,10 @@ class HomeStateContext:
     time_of_day: str = "default"  # "morning", "midday", "evening", "default"
     # Optional: recent activity for context-aware display
     recent_conversation_ids: List[UUID] = field(default_factory=list)
+    # ADR-086 (Arch's reader ruling, 2026-12-06): whether the person has granted
+    # ``unprompted_updates``. The "Recently" surfaced insights read this and not
+    # the stage. Off unless the caller read the grant and it said yes.
+    may_surface_insights: bool = False
 
 
 @dataclass
@@ -193,7 +197,9 @@ class HomeStateService:
         surfaced_insights: List[Dict[str, str]] = []
         if context.trust_stage >= TrustStage.ESTABLISHED:
             briefing_summary = await self._generate_briefing_summary(context)
+        if context.may_surface_insights:
             # #1194 / #1033: surface composted insights with reflective framing.
+            # Gated by the person's grant (ADR-086), no longer by the stage.
             surfaced_insights = await self._surface_composted_insights(context)
 
         end_time = datetime.now(timezone.utc)

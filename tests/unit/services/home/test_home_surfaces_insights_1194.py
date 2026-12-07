@@ -14,10 +14,14 @@ from services.home.home_state_service import HomeStateContext, HomeStateService
 from services.shared_types import TrustStage
 
 
-def _ctx(stage):
+def _ctx(granted, stage=TrustStage.NEW):
+    """ADR-086 (Arch's reader ruling, 2026-12-06): the "Recently" insights follow the
+    person's ``unprompted_updates`` grant, carried as ``may_surface_insights``, and
+    not the stage. The stage stays NEW, as the home page now always passes it."""
     return HomeStateContext(
         user_id=uuid4(),
         trust_stage=stage,
+        may_surface_insights=granted,
         timestamp=datetime.now(timezone.utc),
         time_of_day="morning",
     )
@@ -47,12 +51,12 @@ def _insight(_id, description, context_tags=None):
 
 class TestHomeSurfacesInsights:
     @pytest.mark.asyncio
-    async def test_stage4_shows_recent_without_consuming(self):
+    async def test_granted_shows_recent_without_consuming(self):
         journal = _mock_journal(
             [_insight("i1", "the rail migration held"), _insight("i2", "tests stayed green")]
         )
         svc = HomeStateService(journal=journal)
-        res = await svc.generate_home_state(_ctx(TrustStage.TRUSTED))
+        res = await svc.generate_home_state(_ctx(True))
         assert len(res.surfaced_insights) == 2
         assert all("text" in s and "id" in s for s in res.surfaced_insights)
         assert "the rail migration held" in res.surfaced_insights[0]["text"]
@@ -61,19 +65,32 @@ class TestHomeSurfacesInsights:
         journal.mark_surfaced.assert_not_awaited()
 
     @pytest.mark.asyncio
-    async def test_stage2_does_not_surface(self):
+    async def test_not_granted_does_not_surface(self):
         journal = _mock_journal([_insight("i1", "should not surface")])
         svc = HomeStateService(journal=journal)
-        res = await svc.generate_home_state(_ctx(TrustStage.BUILDING))
+        res = await svc.generate_home_state(_ctx(False))
         assert res.surfaced_insights == []
         journal.list_for_user.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_the_highest_stage_without_the_grant_does_not_surface(self):
+        """The stage no longer opens this: only the grant does."""
+        journal = _mock_journal([_insight("i1", "should not surface")])
+        svc = HomeStateService(journal=journal)
+        res = await svc.generate_home_state(_ctx(False, stage=TrustStage.TRUSTED))
+        assert res.surfaced_insights == []
+        journal.list_for_user.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_the_grant_is_off_unless_the_caller_says_yes(self):
+        assert HomeStateContext.__dataclass_fields__["may_surface_insights"].default is False
 
     @pytest.mark.asyncio
     async def test_surfacing_failure_degrades_to_empty(self):
         journal = MagicMock()
         journal.list_for_user = AsyncMock(side_effect=RuntimeError("db down"))
         svc = HomeStateService(journal=journal)
-        res = await svc.generate_home_state(_ctx(TrustStage.TRUSTED))
+        res = await svc.generate_home_state(_ctx(True))
         assert res.surfaced_insights == []  # greeting still works; no crash
         assert res.greeting  # greeting unaffected
 
@@ -95,7 +112,7 @@ class TestHomeSurfacesInsights:
         ]
         journal = _mock_journal(insights)
         svc = HomeStateService(journal=journal)
-        res = await svc.generate_home_state(_ctx(TrustStage.TRUSTED))
+        res = await svc.generate_home_state(_ctx(True))
         ids = {s["id"] for s in res.surfaced_insights}
         texts = " ".join(s["text"] for s in res.surfaced_insights).lower()
         assert ids == {"real1", "real2"}  # only real insights surface
