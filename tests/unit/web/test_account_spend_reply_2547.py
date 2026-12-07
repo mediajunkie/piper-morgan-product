@@ -251,6 +251,119 @@ async def test_a_refused_turn_where_nothing_replied_gets_the_first_form_whole(st
     assert shown == stored == in_memory == CAP_FIRST
 
 
+@pytest.mark.asyncio
+async def test_an_empty_reply_after_a_sent_call_gets_the_no_answer_line(store):
+    store.cap = 0.02
+
+    async def one_call_then_refused():
+        r = await sc.reserve_account_call(MODEL, 300, 50)
+        await sc.settle_account_call(r, None)
+        store.counted = 0.02
+        with pytest.raises(sc.AccountSpendCapReached):
+            await sc.reserve_account_call(MODEL, 300, 50)
+
+    with bound():
+        shown, stored, _ = await _turn(one_call_then_refused, message="")
+    assert shown == stored == NO_ANSWER
+
+
+NO_ANSWER = (
+    "I stopped part way: the rest would take you past your spending limit for today, so I "
+    "don't have an answer to give you. You can change the limit in Settings, under "
+    "Spending limit."
+)
+
+
+async def _turn_that_raises(during, error):
+    """``process_intent``'s real wrapper and tail around a turn whose own work RAISES."""
+    import services.configuration.personalization_service as ps
+    from services.intent.intent_service import IntentService
+    from services.intent_service import conversation_context as cc
+
+    svc = IntentService.__new__(IntentService)
+    svc.conversation_manager = None
+    svc.logger = MagicMock()
+
+    async def internal(**kw):
+        await during()
+        raise error
+
+    svc._process_intent_internal = internal
+    svc._observe_action_verb = MagicMock()
+    svc._record_session_activity = AsyncMock()
+    svc._save_conversation_turn = AsyncMock()
+    fake_ps = SimpleNamespace(maybe_consume_first_response_notice=AsyncMock(return_value=None))
+    sid = "sess-2547-" + uuid4().hex[:8]
+    with (
+        patch(
+            "services.intent_service.todo_handlers.TodoIntentHandlers.get_due_reminder_rows",
+            AsyncMock(return_value=[]),
+        ),
+        patch.object(ps, "personalization_service", fake_ps),
+    ):
+        result = await svc.process_intent("what's on my list?", session_id=sid, user_id=ACCOUNT)
+    kw = svc._save_conversation_turn.call_args.kwargs
+    in_memory = cc.get_or_create_context(kw["session_id"], user_id=kw["user_id"]).turns[-1]
+    return result, kw["assistant_response"], in_memory.response
+
+
+@pytest.mark.asyncio
+async def test_a_refusal_that_escapes_the_turn_is_cxos_first_form_not_a_generic_error(store):
+    """Served on beta 2026-12-07 (Web, mail 01M99872HQ): the count was under the limit,
+    the turn's first model call did not fit, and the refusal escaped the turn. The
+    person read "An unexpected error occurred. Please try again later." They must read
+    the first form, alone, and the turn must be stored."""
+    store.counted, store.cap = 0.043, 0.05
+    raised = {}
+
+    async def first_call_refused():
+        try:
+            await sc.reserve_account_call(MODEL, 30_000, 4000)
+        except sc.SpendCapReached as refusal:
+            raised["error"] = refusal
+
+    with bound():
+        result, stored, in_memory = await _turn_that_raises(
+            first_call_refused, sc.AccountSpendCapReached("escaped", part_way=False)
+        )
+    assert raised  # the call really was refused
+    assert result.message == stored == in_memory == CAP_FIRST
+    assert "unexpected error" not in result.message.lower()
+    assert (result.success, result.error_type) == (False, "spend_limit")
+
+
+@pytest.mark.asyncio
+async def test_an_escaped_refusal_after_a_sent_call_never_says_nothing_was_sent(store):
+    store.cap = 0.02
+
+    async def one_call_then_refused():
+        r = await sc.reserve_account_call(MODEL, 300, 50)
+        await sc.settle_account_call(r, None)
+        store.counted = 0.02
+        with pytest.raises(sc.AccountSpendCapReached):
+            await sc.reserve_account_call(MODEL, 300, 50)
+
+    with bound():
+        result, stored, _ = await _turn_that_raises(
+            one_call_then_refused, RuntimeError("whatever the fallback raised")
+        )
+    assert result.message == stored == NO_ANSWER
+    assert "Nothing was sent" not in result.message and "above" not in result.message
+
+
+@pytest.mark.asyncio
+async def test_a_failure_with_no_spend_refusal_is_raised_as_before(store):
+    async def nothing():
+        return None
+
+    with bound():
+        with pytest.raises(RuntimeError, match="provider is down"):
+            await _turn_that_raises(nothing, RuntimeError("provider is down"))
+    # and with nobody signed in
+    with pytest.raises(RuntimeError, match="provider is down"):
+        await _turn_that_raises(nothing, RuntimeError("provider is down"))
+
+
 # --- (3) the chat route's check before the turn ---------------------------------------
 
 
