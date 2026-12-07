@@ -1,0 +1,147 @@
+"""Issue 2547: the lines a person reads about their spending limit. CXO's words.
+
+Sources: CXO's mails 01M95WCCG4 (lines 1 to 6), 01M95X4Q36 (lines 1 and 3 in two
+forms), 01M98GFH7N (the form after a handler replied without a model) and 01M98H67TN
+(its count-unreadable variant). Code picks
+the line from facts the turn holds; no model writes, picks or sees any of them.
+
+Which form (Arch, mail 01M98GHKM1):
+- ``first``: the turn made no model call and nothing else replied. Used by the check
+  before the turn starts, where no handler runs.
+- ``part_way``: at least one model call in the turn was sent before the refusal.
+  Appended after the reply.
+- ``after_handler``: the turn's first model call was refused and something replied
+  without a model. Appended after that reply, which is never replaced or edited.
+"""
+
+from __future__ import annotations
+
+from typing import List, Optional
+
+from services.llm.spend_cap import ACCOUNT_PERIOD
+
+CAP = "cap"
+UNREADABLE = "unreadable"
+
+_PERIOD_PHRASE = {"day": "today", "month": "this month"}
+SETTINGS_POINTER = "You can change the limit in Settings, under Spending limit."
+TRY_AGAIN = "Please try again in a little while."
+
+
+def period_phrase() -> str:
+    return _PERIOD_PHRASE[ACCOUNT_PERIOD]
+
+
+def refusal_line(kind: str, form: str) -> str:
+    """The line for a refused call. ``kind`` is ``cap`` or ``unreadable``; ``form`` is
+    ``first``, ``part_way`` or ``after_handler``."""
+    period = period_phrase()
+    lines = {
+        (CAP, "first"): (
+            f"I've stopped for now: this would take you past your spending limit for {period}. "
+            f"Nothing was sent. {SETTINGS_POINTER}"
+        ),
+        (CAP, "part_way"): (
+            f"I stopped part way: the rest would take you past your spending limit for {period}. "
+            f"What's above is as far as I got. {SETTINGS_POINTER}"
+        ),
+        (CAP, "after_handler"): (
+            "I couldn't use a model for the rest of this: it would take you past your "
+            f"spending limit for {period}. What's above was done without one. {SETTINGS_POINTER}"
+        ),
+        (UNREADABLE, "first"): (
+            "I couldn't check your spending count just now, so I haven't made this request. "
+            f"Nothing was sent. {TRY_AGAIN}"
+        ),
+        (UNREADABLE, "part_way"): (
+            "I stopped part way because I couldn't check your spending count. "
+            f"What's above is as far as I got. {TRY_AGAIN}"
+        ),
+        # Passed by CXO as drafted (mail 01M98H67TN).
+        (UNREADABLE, "after_handler"): (
+            "I couldn't use a model for the rest of this: I couldn't check your spending "
+            f"count just now. What's above was done without one. {TRY_AGAIN}"
+        ),
+    }
+    return lines[(kind, form)]
+
+
+def warning_line(percent: int) -> str:
+    """CXO's line 6: once a period, on the reply whose call crossed 80%."""
+    return f"You've used about {percent}% of your spending limit for {period_phrase()}."
+
+
+def spend_lines_for_turn() -> List[str]:
+    """The lines to append after this turn's reply, read from the turn's own record in
+    the key binding. Empty for a turn with no account, no refusal and no warning."""
+    from services.llm.request_key import request_turn_spend
+
+    turn = request_turn_spend()
+    if turn is None:
+        return []
+    if turn.refused is not None:
+        if turn.refusal_said:
+            return []
+        form = "part_way" if turn.refused_part_way else "after_handler"
+        return [refusal_line(turn.refused, form)]
+    if turn.warning_percent is not None:
+        return [warning_line(turn.warning_percent)]
+    return []
+
+
+# The whole-request forms as constants, for an HTTP error's detail (the page-line guard
+# takes a literal or an upper-case constant there, never a call).
+CAP_FIRST_LINE = refusal_line(CAP, "first")
+UNREADABLE_FIRST_LINE = refusal_line(UNREADABLE, "first")
+
+
+def precheck_line(kind: Optional[str]) -> Optional[str]:
+    """The whole reply for a turn stopped before it started, or None to let it run."""
+    return refusal_line(kind, "first") if kind else None
+
+
+# --- the Settings page (CXO's body v3, mail 01M98H67TN) ---------------------------------
+
+PAGE_TITLE = "Spending limit"
+PAGE_PATH = "/settings/spending-limit"
+PAGE_BODY = (
+    "Piper counts what its requests cost on your own keys and stops at about this limit. "
+    "The limit is one total for everything Piper runs on your keys. "
+    "This is Piper's count of its own requests, not your provider's bill, and two requests "
+    "at once can run slightly over. "
+    "Checking a key when you save it isn't counted, and the limit never stops it. "
+    "The limit covers requests made while you're signed in. "
+    "Check the bill with your provider."
+)
+_PERIOD_NOUN = {"day": "day", "month": "month"}
+FIELD_LABEL = f"Limit for each {_PERIOD_NOUN[ACCOUNT_PERIOD]}"
+SAVE_BUTTON = "Save limit"
+SAVED_LINE = "Limit saved. It applies from your next message."
+# CXO's mail 01M98HWGWR: the load-failed line passed as drafted, the card's description
+# is hers, and "today" stands where her template gave "this day".
+LOAD_FAILED_LINE = (
+    "I couldn't read your spending limit just now. Please try again in a little while."
+)
+CARD_DESCRIPTION = "See Piper's count of what your requests have cost, and change your limit"
+# CXO, mail 01M98KARY1: for a save whose answer never arrived or couldn't be understood.
+# The request may have reached the server, so the line claims neither "saved" nor
+# "it is still $X".
+SAVE_UNCONFIRMED_LINE = (
+    "I couldn't confirm that your limit was saved. Reload this page to see the limit in force."
+)
+_USED_PERIOD = {"day": "today", "month": "this month"}
+
+
+def dollars(amount: float) -> str:
+    return f"${amount:,.2f}"
+
+
+def used_line(used_usd: float) -> str:
+    """Beside the field. "About", always: it is Piper's count, not a bill."""
+    return f"Used so far {_USED_PERIOD[ACCOUNT_PERIOD]}: about {dollars(used_usd)}"
+
+
+def save_failed_line(current_cap_usd: float) -> str:
+    """For a save that failed and for a value that can't be a limit: both leave the
+    limit where it was, which is what the line says."""
+    return f"I couldn't save that limit. It is still {dollars(current_cap_usd)}. Please try again."

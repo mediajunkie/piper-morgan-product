@@ -23,8 +23,8 @@ from services.llm.request_key import LLMKeyRequiredError
 from services.llm.spend_cap import (
     SpendCapReached,
     SpendCapUncounted,
-    reserve_call,
-    settle_call,
+    areserve_call,
+    asettle_call,
 )
 
 from .config import (
@@ -738,9 +738,10 @@ class LLMClient:
         # (max_retries=1 hides one). Either way the provider method goes to the
         # executor BY REFERENCE (#2101's condition 3).
         raw_api = getattr(client.messages, "with_raw_response", None)
-        # #2383: under a script run's dollar cap, ask before sending. No cap is bound
-        # on a served request, and this returns None at once.
-        _reservation = reserve_call(
+        # #2383: under a script run's dollar cap, ask before sending.
+        # Issue 2547: and under the signed-in account's own spending limit. With neither
+        # bound (an anonymous header key, a shadow task) both halves are None.
+        _reservation = await areserve_call(
             request_params["model"],
             len(prompt) + len(system or ""),
             request_params["max_tokens"],
@@ -755,7 +756,11 @@ class LLMClient:
                 response = await run_provider_call(client.messages.create, **request_params)
         except BaseException as call_error:
             # A failed call may still have been billed: its upper estimate stays counted.
-            settle_call(_reservation, None)
+            # Issue 2547: on the ACCOUNT's count, a model the provider refused to this
+            # key is known not to be billed and counts nothing (Arch 01M965YEKY).
+            await asettle_call(
+                _reservation, None, not_billed=_model_unavailable_to_this_key(call_error)
+            )
             # Issue 2548 (Arch, mail 01M9659Z0Z): the provider says THIS KEY cannot use
             # the tier's model. Only then, and only where the tier names a fallback, the
             # call is made once more on the named model. Matched on the SDK's error type.
@@ -777,7 +782,7 @@ class LLMClient:
                     prompt, config, response_format, context, system
                 )
             raise
-        settle_call(_reservation, _anthropic_usage_counts(response))
+        await asettle_call(_reservation, _anthropic_usage_counts(response))
         self._last_phases = {
             "client_ms": _client_ms,
             "call_ms": int((time.monotonic() - _call_started) * 1000),
@@ -876,7 +881,7 @@ class LLMClient:
         # #2383: same cap hook as the Anthropic leg. A capped run on a model with no
         # recorded price is refused before anything is sent (gpt-4o and gpt-4o-mini have
         # sourced rows since 2026-11-26; see services/llm/spend_cap.py).
-        _reservation = reserve_call(
+        _reservation = await areserve_call(
             request_params["model"],
             len(prompt) + len(system or ""),
             request_params["max_tokens"],
@@ -885,9 +890,9 @@ class LLMClient:
         try:
             response = await run_provider_call(client.chat.completions.create, **request_params)
         except BaseException:
-            settle_call(_reservation, None)
+            await asettle_call(_reservation, None)
             raise
-        settle_call(
+        await asettle_call(
             _reservation,
             (
                 {
