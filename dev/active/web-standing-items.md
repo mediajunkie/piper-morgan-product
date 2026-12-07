@@ -426,3 +426,9 @@ Compose page wayfinding change (heading date and slot, next up, first-edit confi
 ### OWED[key: web-2547-80pct-longfile; to: Lead; by: trigger: Lead mail that beta serves f0d862edc5]
 **Filed**: 2026-12-07
 CXO's cheap run: on seat-tester-1 save 0.04 (count about 0.02), upload chapter.pdf, ask for a summary; quote whichever occurs whole (80% line appended once, or "I stopped part way through this file..." alone), then the page count, then save 10. Held by Lead until beta carries f0d862edc5. Log PLANNED TURNS first (about 2).
+
+**Closed (12-07):** web-2547-80pct-longfile: long-file line served on c07a5514b5; the 80% line not reached.
+
+### OWED[key: web-2547-recheck-escaped-refusal; to: Lead; by: trigger: Lead mail that beta carries the fix]
+**Filed**: 2026-12-07
+Seat-tester-1, Anthropic: save a limit that leaves less room than the router estimate (0.05 with count about 0.04; pick by the same rule and say so); turn 1 list turn (80% line expected once), turn 2 the same turn: first form alone, stored on reload; quote the page count before and after the refused turn (unchanged); then save 10. Log PLANNED TURNS first (2).
