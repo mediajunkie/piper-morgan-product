@@ -107,6 +107,53 @@ async def test_a_row_from_an_earlier_period_reads_as_zero_and_the_next_add_resta
 
 
 @pytest.mark.asyncio
+async def test_a_late_add_after_the_rollover_never_moves_the_row_backwards(accounts):
+    """Arch's pin (mail 01M98HY5Y2). A turn that fixed yesterday's key settles after
+    another turn has moved the row to today: its dollars are added to today's row, the
+    row stays on today, and nothing already counted today is lost."""
+    me = accounts[0]
+    await store.add(me, DAY1, 3.0, 0.0, **KW)
+    await store.add(me, DAY2, 9.0, 0.0, **KW)  # another turn starts the new day: $9, marked
+    marked = (await _row(me))["warned_at"]
+    assert marked is not None
+    assert await store.add(me, DAY1, 0.75, 0.0, **KW) is None  # the late settle
+    row = await _row(me)
+    assert row["period_key"] == DAY2
+    assert float(row["measured_usd"]) == 9.75
+    assert row["warned_at"] == marked
+    assert (await store.read(me, DAY2)).counted_usd == pytest.approx(9.75)
+
+
+@pytest.mark.asyncio
+async def test_a_timezone_moved_west_reads_and_adds_against_the_row_as_it_stands(accounts):
+    """Arch's pin: the person's day key steps back (their zone moved west). The row is
+    newer than the call's key, so it counts in full and is not reset: the cap can't be
+    emptied by changing a timezone."""
+    me = accounts[0]
+    await store.add(me, DAY2, 9.5, 0.0, **KW)
+    assert (await store.read(me, DAY1)).counted_usd == pytest.approx(9.5)
+    await store.add(me, DAY1, 0.25, 0.0, **KW)
+    row = await _row(me)
+    assert (row["period_key"], float(row["measured_usd"])) == (DAY2, 9.75)
+
+
+@pytest.mark.asyncio
+async def test_the_same_day_adds_and_keeps_its_mark(accounts):
+    """Arch's pin, the plain case: same key, the totals add and the mark stays."""
+    me = accounts[0]
+    assert await store.add(me, DAY1, 8.5, 0.0, **KW) == 85
+    marked = (await _row(me))["warned_at"]
+    assert await store.add(me, DAY1, 0.5, 0.25, **KW) is None
+    row = await _row(me)
+    assert (row["period_key"], float(row["measured_usd"]), float(row["estimated_usd"])) == (
+        DAY1,
+        9.0,
+        0.25,
+    )
+    assert row["warned_at"] == marked
+
+
+@pytest.mark.asyncio
 async def test_the_80_percent_mark_is_set_once_by_the_add_that_crosses_it(accounts):
     me = accounts[0]
     assert await store.add(me, DAY1, 7.99, 0.0, **KW) is None  # $7.99 of $10

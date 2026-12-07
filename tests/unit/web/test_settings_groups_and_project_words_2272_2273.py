@@ -25,9 +25,15 @@ GROUPS = [
     ),
     ("About you", ["/account", "/settings/preferences", "/personality-preferences", "/learning"]),
     # Issue 2135: "What Piper may do" (the person's grants) sits between them.
+    # Issue 2547: "Spending limit" (the person's own cap on Piper's spend) before it.
     (
         "Privacy and trust",
-        ["/settings/privacy", "/settings/what-piper-may-do", "/transparency"],
+        [
+            "/settings/privacy",
+            "/settings/spending-limit",
+            "/settings/what-piper-may-do",
+            "/transparency",
+        ],
     ),
     # #2327: Account flags is an admin-only card (it renders only for an admin), after
     # Invites, in the admins' group.
@@ -50,7 +56,8 @@ def test_every_card_has_a_group_and_integrations_is_first():
     hrefs = re.findall(r'<a href="([^"]+)" class="settings-card">', SETTINGS)
     # 14 since issue 2135 added "What Piper may do"; 13 since #2327 added the admin-only
     # Account flags card (12 before).
-    assert len(hrefs) == 14 and hrefs[0] == "/settings/integrations"
+    # 15 since issue 2547 added "Spending limit".
+    assert len(hrefs) == 15 and hrefs[0] == "/settings/integrations"
 
 
 def test_group_headings_are_h2_labelling_their_section():

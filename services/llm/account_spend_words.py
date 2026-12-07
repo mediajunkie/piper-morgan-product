@@ -80,6 +80,8 @@ def spend_lines_for_turn() -> List[str]:
     if turn is None:
         return []
     if turn.refused is not None:
+        if turn.refusal_said:
+            return []
         form = "part_way" if turn.refused_part_way else "after_handler"
         return [refusal_line(turn.refused, form)]
     if turn.warning_percent is not None:
@@ -96,3 +98,44 @@ UNREADABLE_FIRST_LINE = refusal_line(UNREADABLE, "first")
 def precheck_line(kind: Optional[str]) -> Optional[str]:
     """The whole reply for a turn stopped before it started, or None to let it run."""
     return refusal_line(kind, "first") if kind else None
+
+
+# --- the Settings page (CXO's body v3, mail 01M98H67TN) ---------------------------------
+
+PAGE_TITLE = "Spending limit"
+PAGE_PATH = "/settings/spending-limit"
+PAGE_BODY = (
+    "Piper counts what its requests cost on your own keys and stops at about this limit. "
+    "The limit is one total for everything Piper runs on your keys. "
+    "This is Piper's count of its own requests, not your provider's bill, and two requests "
+    "at once can run slightly over. "
+    "Checking a key when you save it isn't counted, and the limit never stops it. "
+    "The limit covers requests made while you're signed in. "
+    "Check the bill with your provider."
+)
+_PERIOD_NOUN = {"day": "day", "month": "month"}
+FIELD_LABEL = f"Limit for each {_PERIOD_NOUN[ACCOUNT_PERIOD]}"
+SAVE_BUTTON = "Save limit"
+SAVED_LINE = "Limit saved. It applies from your next message."
+# CXO's mail 01M98HWGWR: the load-failed line passed as drafted, the card's description
+# is hers, and "today" stands where her template gave "this day".
+LOAD_FAILED_LINE = (
+    "I couldn't read your spending limit just now. Please try again in a little while."
+)
+CARD_DESCRIPTION = "See Piper's count of what your requests have cost, and change your limit"
+_USED_PERIOD = {"day": "today", "month": "this month"}
+
+
+def dollars(amount: float) -> str:
+    return f"${amount:,.2f}"
+
+
+def used_line(used_usd: float) -> str:
+    """Beside the field. "About", always: it is Piper's count, not a bill."""
+    return f"Used so far {_USED_PERIOD[ACCOUNT_PERIOD]}: about {dollars(used_usd)}"
+
+
+def save_failed_line(current_cap_usd: float) -> str:
+    """For a save that failed and for a value that can't be a limit: both leave the
+    limit where it was, which is what the line says."""
+    return f"I couldn't save that limit. It is still {dollars(current_cap_usd)}. Please try again."

@@ -381,6 +381,7 @@ class TestArchsGuardOverEveryMarkedRaise:
             # 23: issue 2438 swapped the length check for the validator's picker and its
             # fallback (the account step now has three marked raises: match, rule, fallback).
             "web/api/routes/setup.py": 24,
+            "web/api/routes/spending_limit.py": 3,  # issue 2547: the count unreadable
             "web/api/routes/standup.py": 1,
             "web/api/routes/todos.py": 5,
             "web/api/routes/work_items.py": 1,

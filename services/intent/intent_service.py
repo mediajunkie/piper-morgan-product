@@ -2042,6 +2042,23 @@ class IntentService:
             # #2270: a note that never reached the floor (a rail op answered) is dropped.
             clear_unbound_analysis_answer(self, effective_session_id)
 
+        # Issue 2547 (CXO, mail 01M98HWGWR): a turn refused for the spending limit where
+        # nothing replied at all has no "above" to append to, so its whole reply is the
+        # first form. (With a reply, the line is appended further down.)
+        if not result.message:
+            try:
+                from services.llm.account_spend_words import refusal_line
+                from services.llm.request_key import request_turn_spend
+
+                _spend_turn = request_turn_spend()
+                if _spend_turn is not None and _spend_turn.refused is not None:
+                    result.message = refusal_line(_spend_turn.refused, "first")
+                    _spend_turn.refusal_said = True
+            except (
+                Exception
+            ) as e:  # silent-ok: logged; the turn then ends as it would have without the line
+                self.logger.warning("account_spend_line_failed", error=type(e).__name__)
+
         # Issue #563: Save conversation turn after processing (best-effort)
         # #2188 (Arch 2026-11-04 14:06): history records what the person was shown,
         # whatever the flag; #563's exclusion was of EMPTY results, which the message

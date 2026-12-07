@@ -124,6 +124,7 @@ class TurnSpend:
     # is refused the same way; the next turn starts fresh.
     refused: Optional[str] = None
     refused_part_way: bool = False
+    refusal_said: bool = False  # the turn's reply already IS the refusal's line
 
 
 @dataclass(frozen=True)

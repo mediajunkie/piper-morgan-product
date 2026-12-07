@@ -200,6 +200,13 @@ CHAT_POINTERS = {
         "chat its 'what can you do without asking?' answer, makes this a POINTER and "
         "lowers the ceiling to 32 in the same commit",
     ),
+    "page:/settings/spending-limit": CHAT_INVISIBLE(
+        issue=2547,
+        note="the person's own spending limit (Arch's ruling 01M95W583A item 4: only "
+        "the signed-in person, on this page, changes it; chat may point here and never "
+        "writes). Becomes a POINTER when the 'raise my cap' decline lands with its "
+        "corpus rows",
+    ),
     "page:/settings/connected-apps": CHAT_INVISIBLE(
         issue=1918, note="settings-only MCP-connection revoke surface; no chat utterance maps here"
     ),
