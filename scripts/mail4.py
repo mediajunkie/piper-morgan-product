@@ -15,6 +15,8 @@ never read or written and two seats can't collide. Every read is from origin/mai
   mail4.py read ID                          print one message (and mark it seen in this worktree)
   mail4.py send ... --require-read          refuse while mail to you is unread (Arch 01M93WD4C9, HOST 01M93WG7GD)
   mail4.py send ... --ignore-unread "why"   send anyway; the reason and the unread ids go in the footer
+  mail4.py send ... --git-unchecked "why"   send although a named hash/branch isn't so here (footer)
+  mail4.py send ... --evidence F [F ...]    warn on body numbers found in none of the files (trial)
   mail4.py ack ID [read|done|declined] [--note "..."]
   mail4.py check [--canary]                 cohort-wide: denominator always printed, overdue listed
   mail4.py stats                            files and commits per message (pilot instrumentation)
@@ -112,6 +114,158 @@ def clock_refusal(where, text):
 
 class Unmeasured(Exception):
     pass
+
+
+# The git-state check (xian's go 2026-12-07 via Exec 01M997KV2D; CIO's count 2eeaf95fec found 9 of 65
+# same-day corrections in one week were a mail naming git state that wasn't so). Send refuses a body or
+# subject that names a commit hash no local repo has, a branch said to be on origin that origin lacks,
+# or a placeholder where a hash should be. `--git-unchecked REASON` sends anyway, with the reason and
+# what failed in the footer. The checker fails open: if it can't look (no repo, no network), it says so
+# and sends, so a broken check never stops mail.
+HASH = re.compile(r"(?<![\w.\-])[0-9a-f]{7,40}(?![\w\-])")
+ORIGIN_BRANCH = re.compile(r"\borigin/([A-Za-z0-9_][A-Za-z0-9_./\-]*?)(?=\.\.|\.?(?:[^A-Za-z0-9_./\-*{]|$))")
+_BRANCH = r"(?<![\w/])((?:claude|feat|fix|chore|docs|lead|arch|web|hotfix|release)/[A-Za-z0-9_./\-]*[A-Za-z0-9_])(?![\w/*{])"
+# "`lead/x` is on origin", "Branch `lead/x` on origin", "on origin for your reads: `lead/x`"
+ON_ORIGIN = re.compile(_BRANCH + r"[^.\n]{0,60}?\b(?:on|pushed to)\s+origin\b")
+ORIGIN_THEN = re.compile(r"\b(?:on|pushed to)\s+origin\b[^.\n]{0,60}?" + _BRANCH)
+# A sentence about a branch going away names it without claiming it is there.
+GONE = re.compile(r"delet|remov|prun|\bgone\b|no longer|\bnot\b|n't\b", re.I)
+PLACEHOLDER = re.compile(
+    r"\b(?:commit|hash|sha)\s+(?:TBD|TODO|XXX+|xxx+|\?{2,}|<[^>\s]{1,20}>)"
+    r"|(?<![\w\-])(?:[0-9a-f]*x{4,}[0-9a-f]*|0{7,40}|abc1234|1234567|deadbeef)(?![\w\-])",
+)
+# A hash cut short where the whole one belongs (`7f…`, 12-04). Checked inside backticks too.
+CUT_HASH = re.compile(r"`(?=[0-9a-f]*\d)[0-9a-f]{2,6}(?:…|\.{3})`")
+# Lengths checked: this repo quotes 10-character hashes, and 11, 12 and 40 are the other forms in use.
+# 7 and 8 are skipped (other repos and content hashes use them), and 14 is a Fly machine id.
+HASH_LENGTHS = (10, 11, 12, 40)
+HOME = Path.home()
+PRODUCT = Path(__file__).resolve().parent.parent
+
+
+def hash_repos():
+    env = os.environ.get("PIPER_MAIL4_HASH_REPOS")
+    if env is not None:
+        return [Path(x) for x in env.split(os.pathsep) if x]
+    names = ("mediajunkie", "piper-morgan-website", "designinproduct", "dispatch", "piper-morgan-plugin")
+    return [PRODUCT, REPO, *[HOME / "Development" / n for n in names]]
+
+
+def _strip_quoted(text):
+    """Text with code fences and quoted lines removed: a hash someone else wrote is theirs to check."""
+    bare = re.sub(r"```.*?```", "", text or "", flags=re.S)
+    return "\n".join(l for l in bare.splitlines() if not l.lstrip().startswith(">"))
+
+
+def hash_tokens(text):
+    out = []
+    for m in HASH.finditer(_strip_quoted(text)):
+        t = m.group(0)
+        if len(t) in HASH_LENGTHS and re.search(r"[a-f]", t) and re.search(r"\d", t) and t not in out:
+            out.append(t)
+    return out
+
+
+def branch_tokens(text):
+    out = []
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", _strip_quoted(text)):
+        if GONE.search(re.sub(r"`[^`\n]*`|\S*/\S*", " ", sentence)):  # not inside a name
+            continue
+        found = [m.group(1) for m in ORIGIN_BRANCH.finditer(sentence)]
+        found += [m.group(1) for m in ON_ORIGIN.finditer(sentence)]
+        found += [m.group(1) for m in ORIGIN_THEN.finditer(sentence)]
+        for b in found:
+            b = b.rstrip(".")
+            if b and b != "HEAD" and not b.endswith("/") and b not in out:
+                out.append(b)
+    return out
+
+
+def placeholder_tokens(text):
+    quoted = _strip_quoted(text)
+    bare = re.sub(r"`[^`\n]*`", "", quoted)
+    return [m.group(0) for m in PLACEHOLDER.finditer(bare)] + [
+        m.group(0) for m in CUT_HASH.finditer(quoted)
+    ]
+
+
+def _has_commit(repo, h):
+    r = subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "-e", f"{h}^{{commit}}"], capture_output=True
+    )
+    return r.returncode == 0
+
+
+def missing_hashes(hashes, repos=None):
+    """The hashes no repo in ``repos`` has as a commit (after one fetch of the product repo)."""
+    repos = [r for r in (repos if repos is not None else hash_repos()) if (r / ".git").exists()]
+    left = [h for h in hashes if not any(_has_commit(r, h) for r in repos)]
+    if left and (PRODUCT / ".git").exists():
+        subprocess.run(["git", "-C", str(PRODUCT), "fetch", "-q", "origin"], capture_output=True)
+        left = [h for h in left if not _has_commit(PRODUCT, h)]
+    return left
+
+
+def origin_heads():
+    """Branch names on the product repo's origin, or None if it couldn't be read."""
+    r = subprocess.run(
+        ["git", "-C", str(PRODUCT), "ls-remote", "--heads", "origin"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    if r.returncode != 0:
+        return None
+    return {line.split("refs/heads/", 1)[1] for line in r.stdout.splitlines() if "refs/heads/" in line}
+
+
+def git_state_problems(text, heads_fn=origin_heads, missing_fn=missing_hashes):
+    """(problems, notes): what the git-state check refuses, and what it couldn't check."""
+    problems, notes = [], []
+    for p in placeholder_tokens(text):
+        problems.append(f"placeholder where a hash should be: {p}")
+    hashes = hash_tokens(text)
+    if hashes:
+        for h in missing_fn(hashes):
+            problems.append(f"no repo here has commit {h}")
+    branches = branch_tokens(text)
+    if branches:
+        heads = heads_fn()
+        if heads is None:
+            notes.append("couldn't read origin's branches; branch names not checked")
+        else:
+            for b in branches:
+                if b not in heads:
+                    problems.append(f"origin has no branch {b}")
+    return problems, notes
+
+
+# The numbers trial (same go): `--evidence FILE ...` warns about each number in the body that appears
+# in none of the files. A warning, never a refusal; the message records how many numbers it checked
+# and which didn't match, so the next weekly count can see whether the trial helped.
+NUMBER = re.compile(r"(?<![\w.:/\-])\d+(?:[.,]\d+)?%?(?![\w:/\-]|\.\d)")
+NOT_A_CLAIM = re.compile(
+    r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}-\d{2}\b|\b\d{1,2}:\d{2}\b|\b\d{4}/\d{2}/\d{2}\b"
+)
+
+
+def body_numbers(text):
+    bare = NOT_A_CLAIM.sub(" ", _strip_quoted(text))
+    out = []
+    for m in NUMBER.finditer(bare):
+        n = m.group(0).rstrip("%").replace(",", "")
+        if len(n.replace(".", "")) < 2 or n in out:
+            continue
+        out.append(n)
+    return out
+
+
+def unmatched_numbers(text, evidence):
+    ev = evidence.replace(",", "")
+    return [
+        n for n in body_numbers(text) if not re.search(rf"(?<![\d.]){re.escape(n)}(?![\d]|\.\d)", ev)
+    ]
+
 
 
 def git(*args, input=None, check=True):
@@ -456,6 +610,51 @@ def cmd_send(a):
     warning = d6_warning(a.type, body)
     if warning:
         print(warning, file=sys.stderr)
+    if a.git_unchecked is not None and not a.git_unchecked.strip():
+        print("send: --git-unchecked needs a reason, which goes in the footer", file=sys.stderr)
+        return 2
+    try:
+        problems, notes = git_state_problems(a.subject + "\n" + body)
+    except Exception as e:  # fail open: a broken check never stops mail
+        problems, notes = [], [f"git-state check failed ({type(e).__name__}: {e}); not checked"]
+    for n in notes:
+        print(f"send: note: {n}", file=sys.stderr)
+    if problems and a.git_unchecked is None:
+        print(
+            "send: NOT SENT (git-state check, xian 2026-12-07): the mail names git state that isn't so here:",
+            file=sys.stderr,
+        )
+        for p in problems:
+            print(f"  {p}", file=sys.stderr)
+        print(
+            "Fix the text, or send with --git-unchecked REASON (e.g. the hash is in a repo not on this "
+            "machine); the reason goes in the footer.",
+            file=sys.stderr,
+        )
+        return 2
+    if problems:
+        body = (
+            body.rstrip("\n")
+            + "\n\n---\nGit state not confirmed here ("
+            + "; ".join(problems)
+            + f"); reason: {a.git_unchecked.strip()}\n"
+        )
+    evidence_meta = None
+    if a.evidence:
+        try:
+            ev = "\n".join(Path(f).read_text() for f in a.evidence)
+        except OSError as e:
+            print(f"send: --evidence: {e}", file=sys.stderr)
+            return 2
+        nums = body_numbers(body)
+        miss = unmatched_numbers(body, ev)
+        evidence_meta = {"numbers": len(nums), "unmatched": miss}
+        if miss:
+            print(
+                f"send: note (numbers trial): {len(miss)} of {len(nums)} number(s) appear in none of the "
+                f"evidence files: {', '.join(miss)}. Sent anyway; check each was read, not typed.",
+                file=sys.stderr,
+            )
     if a.ignore_unread is not None and not a.ignore_unread.strip():
         print("send: --ignore-unread needs a reason, which goes in the footer", file=sys.stderr)
         return 2
@@ -512,6 +711,8 @@ def cmd_send(a):
         "subject": a.subject,
         "sent_at": t.isoformat(timespec="seconds"),
     }
+    if evidence_meta is not None:
+        meta["evidence"] = evidence_meta
     text = "---\n" + yaml.safe_dump(meta, sort_keys=False, allow_unicode=True) + "---\n\n" + body
     path = f"messages/{t:%Y/%m/%d}/{mid}.md"
     c = commit({path: lambda _old: text}, f"msg({sender}): {a.subject[:72]}")
@@ -723,6 +924,18 @@ def build_parser():
         "--ignore-unread",
         metavar="REASON",
         help="send even with unread mail; the reason and the unread ids go in the footer",
+    )
+    s.add_argument(
+        "--git-unchecked",
+        metavar="REASON",
+        help="send although the git-state check failed; the reason and what failed go in the footer",
+    )
+    s.add_argument(
+        "--evidence",
+        nargs="+",
+        action="extend",
+        metavar="FILE",
+        help="warn about numbers in the body that appear in none of these files (trial, 2026-12-07)",
     )
     i = sub.add_parser("inbox")
     i.add_argument("--role", help="a role, or with --ids several: --role lead,arch,web")
