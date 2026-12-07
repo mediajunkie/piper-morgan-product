@@ -251,6 +251,119 @@ async def test_a_refused_turn_where_nothing_replied_gets_the_first_form_whole(st
     assert shown == stored == in_memory == CAP_FIRST
 
 
+@pytest.mark.asyncio
+async def test_an_empty_reply_after_a_sent_call_gets_the_no_answer_line(store):
+    store.cap = 0.02
+
+    async def one_call_then_refused():
+        r = await sc.reserve_account_call(MODEL, 300, 50)
+        await sc.settle_account_call(r, None)
+        store.counted = 0.02
+        with pytest.raises(sc.AccountSpendCapReached):
+            await sc.reserve_account_call(MODEL, 300, 50)
+
+    with bound():
+        shown, stored, _ = await _turn(one_call_then_refused, message="")
+    assert shown == stored == NO_ANSWER
+
+
+NO_ANSWER = (
+    "I stopped part way: the rest would take you past your spending limit for today, so I "
+    "don't have an answer to give you. You can change the limit in Settings, under "
+    "Spending limit."
+)
+
+
+async def _turn_that_raises(during, error):
+    """``process_intent``'s real wrapper and tail around a turn whose own work RAISES."""
+    import services.configuration.personalization_service as ps
+    from services.intent.intent_service import IntentService
+    from services.intent_service import conversation_context as cc
+
+    svc = IntentService.__new__(IntentService)
+    svc.conversation_manager = None
+    svc.logger = MagicMock()
+
+    async def internal(**kw):
+        await during()
+        raise error
+
+    svc._process_intent_internal = internal
+    svc._observe_action_verb = MagicMock()
+    svc._record_session_activity = AsyncMock()
+    svc._save_conversation_turn = AsyncMock()
+    fake_ps = SimpleNamespace(maybe_consume_first_response_notice=AsyncMock(return_value=None))
+    sid = "sess-2547-" + uuid4().hex[:8]
+    with (
+        patch(
+            "services.intent_service.todo_handlers.TodoIntentHandlers.get_due_reminder_rows",
+            AsyncMock(return_value=[]),
+        ),
+        patch.object(ps, "personalization_service", fake_ps),
+    ):
+        result = await svc.process_intent("what's on my list?", session_id=sid, user_id=ACCOUNT)
+    kw = svc._save_conversation_turn.call_args.kwargs
+    in_memory = cc.get_or_create_context(kw["session_id"], user_id=kw["user_id"]).turns[-1]
+    return result, kw["assistant_response"], in_memory.response
+
+
+@pytest.mark.asyncio
+async def test_a_refusal_that_escapes_the_turn_is_cxos_first_form_not_a_generic_error(store):
+    """Served on beta 2026-12-07 (Web, mail 01M99872HQ): the count was under the limit,
+    the turn's first model call did not fit, and the refusal escaped the turn. The
+    person read "An unexpected error occurred. Please try again later." They must read
+    the first form, alone, and the turn must be stored."""
+    store.counted, store.cap = 0.043, 0.05
+    raised = {}
+
+    async def first_call_refused():
+        try:
+            await sc.reserve_account_call(MODEL, 30_000, 4000)
+        except sc.SpendCapReached as refusal:
+            raised["error"] = refusal
+
+    with bound():
+        result, stored, in_memory = await _turn_that_raises(
+            first_call_refused, sc.AccountSpendCapReached("escaped", part_way=False)
+        )
+    assert raised  # the call really was refused
+    assert result.message == stored == in_memory == CAP_FIRST
+    assert "unexpected error" not in result.message.lower()
+    assert (result.success, result.error_type) == (False, "spend_limit")
+
+
+@pytest.mark.asyncio
+async def test_an_escaped_refusal_after_a_sent_call_never_says_nothing_was_sent(store):
+    store.cap = 0.02
+
+    async def one_call_then_refused():
+        r = await sc.reserve_account_call(MODEL, 300, 50)
+        await sc.settle_account_call(r, None)
+        store.counted = 0.02
+        with pytest.raises(sc.AccountSpendCapReached):
+            await sc.reserve_account_call(MODEL, 300, 50)
+
+    with bound():
+        result, stored, _ = await _turn_that_raises(
+            one_call_then_refused, RuntimeError("whatever the fallback raised")
+        )
+    assert result.message == stored == NO_ANSWER
+    assert "Nothing was sent" not in result.message and "above" not in result.message
+
+
+@pytest.mark.asyncio
+async def test_a_failure_with_no_spend_refusal_is_raised_as_before(store):
+    async def nothing():
+        return None
+
+    with bound():
+        with pytest.raises(RuntimeError, match="provider is down"):
+            await _turn_that_raises(nothing, RuntimeError("provider is down"))
+    # and with nobody signed in
+    with pytest.raises(RuntimeError, match="provider is down"):
+        await _turn_that_raises(nothing, RuntimeError("provider is down"))
+
+
 # --- (3) the chat route's check before the turn ---------------------------------------
 
 
@@ -360,6 +473,67 @@ async def test_the_route_binds_the_signed_in_account_for_the_turn(store, route):
     req.app.state.intent_service.process_intent = AsyncMock(side_effect=turn)
     await intent_route.process_intent(req, current_user=_claims(USER_ID))
     assert seen == {"account": USER_ID}
+
+
+@pytest.mark.asyncio
+async def test_a_refusal_that_escapes_process_intent_too_is_never_the_generic_line(store, route):
+    """Arch (mail 01M998E8N3): every exit from the chat route reads the turn's mark,
+    including the route's own catch-all, which is outside the key binding."""
+    store.counted, store.cap = 0.043, 0.05
+
+    async def turn(**kw):
+        with pytest.raises(sc.AccountSpendCapReached):
+            await sc.reserve_account_call(MODEL, 30_000, 4000)  # the first call doesn't fit
+        raise RuntimeError("something outside process_intent's own handling")
+
+    req = _request(str(uuid4()))
+    req.app.state.intent_service.process_intent = AsyncMock(side_effect=turn)
+    reply = await intent_route.process_intent(req, current_user=_claims(USER_ID))
+    assert reply["message"] == CAP_FIRST
+    assert reply["error_type"] == "spend_limit_reached"
+    assert "unexpected error" not in reply["message"].lower()
+
+
+@pytest.mark.asyncio
+async def test_the_routes_catch_all_is_unchanged_when_nothing_is_marked(store, route):
+    async def turn(**kw):
+        raise RuntimeError("something else went wrong")
+
+    req = _request(str(uuid4()))
+    req.app.state.intent_service.process_intent = AsyncMock(side_effect=turn)
+    reply = await intent_route.process_intent(req, current_user=_claims(USER_ID))
+    assert reply["message"] == "An unexpected error occurred. Please try again later."
+
+
+@pytest.mark.asyncio
+async def test_the_error_the_classifier_raises_for_a_refused_call_still_gets_the_line(store):
+    """The escape point, read 2026-12-07 in ``services/intent_service/classifier.py``:
+    the classifier turns ANY failure of its model call into
+    ``IntentClassificationFailedError`` and raises it out of the turn. So the refusal's
+    own type never reaches the wrapper; the mark does, and the reply is the line."""
+    from services.api.errors import IntentClassificationFailedError
+
+    store.counted, store.cap = 0.043, 0.05
+
+    async def the_classifiers_call_is_refused():
+        with pytest.raises(sc.AccountSpendCapReached):
+            await sc.reserve_account_call(MODEL, 30_000, 4000)
+
+    with bound():
+        result, stored, _ = await _turn_that_raises(
+            the_classifiers_call_is_refused,
+            IntentClassificationFailedError(details={"original_error": "REFUSED"}),
+        )
+    assert result.message == stored == CAP_FIRST
+
+
+def test_the_classifier_still_wraps_every_failure_which_is_why_the_mark_is_read():
+    import inspect
+
+    from services.intent_service.classifier import IntentClassifier
+
+    source = inspect.getsource(IntentClassifier.classify)
+    assert "raise IntentClassificationFailedError(" in source
 
 
 # --- (4) a document route ---------------------------------------------------------------

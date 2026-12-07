@@ -8439,7 +8439,7 @@ class TestLogNeverSlicesUserText2059:
         "web/utils/error_responses.py:156": "`message` is the server's HTTP error summary (system copy)",
         "web/utils/error_responses.py:188": "`message` is the server's HTTP error summary (system copy)",
         "web/utils/error_responses.py:227": "`message` is the server's HTTP error summary (system copy)",
-        "web/api/routes/intent.py:525": "#1332 blank-payload diagnostic: only reached when `not message or not message.strip()`, so repr() is '', None or whitespace, never content",
+        "web/api/routes/intent.py:543": "#1332 blank-payload diagnostic: only reached when `not message or not message.strip()`, so repr() is '', None or whitespace, never content",
         "services/process/registry.py:827": "`_escape_word(message)` is only reached after `_is_escape_command(message)`, a closed vocabulary of escape words",
     }
 
