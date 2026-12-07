@@ -123,6 +123,12 @@ LOAD_FAILED_LINE = (
     "I couldn't read your spending limit just now. Please try again in a little while."
 )
 CARD_DESCRIPTION = "See Piper's count of what your requests have cost, and change your limit"
+# CXO, mail 01M98KARY1: for a save whose answer never arrived or couldn't be understood.
+# The request may have reached the server, so the line claims neither "saved" nor
+# "it is still $X".
+SAVE_UNCONFIRMED_LINE = (
+    "I couldn't confirm that your limit was saved. Reload this page to see the limit in force."
+)
 _USED_PERIOD = {"day": "today", "month": "this month"}
 
 

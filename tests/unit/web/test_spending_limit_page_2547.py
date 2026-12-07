@@ -209,6 +209,14 @@ def test_the_script_shows_only_what_the_server_sent():
     assert "JSON.stringify({ limit: input.value.trim() })" in script  # the number, nothing else
     assert "body.message" in script and "body.used_line" in script
     assert "input.value = saved" in script  # a failure puts the field back
+    # CXO (mail 01M98KARY1): a save whose answer was lost says neither "saved" nor "it
+    # is still $X", and never the line about reading the limit.
+    assert "words.SAVE_UNCONFIRMED_LINE | tojson" in script
+    assert "LOAD_FAILED_LINE" not in script
+    assert words.SAVE_UNCONFIRMED_LINE == (
+        "I couldn't confirm that your limit was saved. "
+        "Reload this page to see the limit in force."
+    )
     for written_here in ("Limit saved", "couldn't save", "Used so far"):
         assert written_here not in script, written_here
 
