@@ -22,7 +22,7 @@
 4. llms.txt v2 "Reading the docs" yes/no (draft `docs/internal/planning/comms/llms-txt-reading-the-docs-draft-2026-12-06.md`; CXO and Comms passed). On yes: decisions.log line, relay to Web cc Comms Docs, tell Janus (Janus asked to hear when v2 lands). Pointing llms.txt at NAVIGATION.md is a separate yes.
 
 ## Coming dates
-- `~/.claude-pm` sign-in ends 12-08 07:38 PT. Confirm with Pard on Mon 12-07 that it was renewed.
+- `~/.claude-pm` sign-in: renewed 12-01, ends 12-31 15:46 PT (Pard, read live 12-07 06:03). Pard's cycle-check warns 7 days ahead and brings xian the steps about 12-24. Row closed.
 - Weekly meter: 57% at 21:23 Sun, 0.33 an hour; projects about 89% (12 h) or 93% (24 h) at Thu 12-10 21:00. Pace word (01M969C0WG) held into Monday (01M97J3S4S to CIO cc HOST); re-decide on CIO's Mon 10:07 read. At 95%: stop non-essential work and tell xian.
 
 ## Settled on 12-06 (decisions.log, 17:56 PT lines; don't re-ask)
