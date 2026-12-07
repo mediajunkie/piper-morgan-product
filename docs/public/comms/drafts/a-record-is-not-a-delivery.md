@@ -1,6 +1,6 @@
 ---
-image: ''
-alt: ''
+image: 'a-record-is-not-a-delivery-town-crier-and-the-silent-bell.jpg'
+alt: 'A cloudlike town crier smiles over a freshly written ledger beside an untouched bell, while two townspeople wait expectantly, one cupping a hand to listen.'
 caption: ''
 ---
 
