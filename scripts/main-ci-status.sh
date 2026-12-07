@@ -109,11 +109,13 @@ cov=$(cd "$top" && git fetch -q origin main 2>/dev/null; python3 - "$top/.github
 import sys, yaml
 y = yaml.safe_load(open(sys.argv[1]))
 on = y.get(True, y.get("on")) or {}
-push = on.get("push") or {} if isinstance(on, dict) else {}
+push = (on.get("push") or {}) if isinstance(on, dict) else {}
+if not isinstance(push, dict):
+    push = {}
 print("\n".join(push.get("paths") or []))
 EOF
 )
-uncov=0
+uncov=0; covstate=unmeasured
 if [ -n "$cov" ]; then
   pathspec=(); while IFS= read -r _p; do [ -n "$_p" ] && pathspec+=(":(glob)$_p"); done <<< "$cov"
   csha=$(git -C "$top" log -1 --format=%H origin/main -- "${pathspec[@]}" 2>/dev/null)
@@ -126,16 +128,18 @@ if [ -n "$cov" ]; then
     for t in $tshas; do git -C "$top" merge-base --is-ancestor "$csha" "$t" 2>/dev/null && { covered="$t"; break; }; done
     mins=$(( ( $(date +%s) - ctime ) / 60 ))
     if [ -n "$covered" ]; then
-      echo "coverage: newest code commit ${csha:0:10} has a Tests run (for ${covered:0:10})"
+      covstate=ok; echo "coverage: newest code commit ${csha:0:10} has a Tests run (for ${covered:0:10})"
     elif [ "$mins" -ge "${PIPER_CI_UNCOVERED_MIN:-15}" ]; then
-      uncov=1; echo "coverage: UNCOVERED: code commit ${csha:0:10} on main for ${mins} min with no Tests run for it or a later commit; the green above predates it"
+      uncov=1; covstate=UNCOVERED; echo "coverage: UNCOVERED: code commit ${csha:0:10} on main for ${mins} min with no Tests run for it or a later commit; the green above predates it"
     else
-      echo "coverage: newest code commit ${csha:0:10} is ${mins} min old, no Tests run yet (under ${PIPER_CI_UNCOVERED_MIN:-15} min)"
+      covstate=pending; echo "coverage: newest code commit ${csha:0:10} is ${mins} min old, no Tests run yet (under ${PIPER_CI_UNCOVERED_MIN:-15} min)"
     fi
   fi
+else
+  echo "coverage: could not measure (no push paths read from test.yml)"
 fi
 n=${#wfs[@]}
-echo "main-ci-status: $n workflows: $g green, $r red, $u unmeasured, $st stalled, $uncov uncovered"
+echo "main-ci-status: $n workflows: $g green, $r red, $u unmeasured, $st stalled; coverage $covstate"
 [ "$r" -gt 0 ] || [ "$st" -gt 0 ] || [ "$uncov" -gt 0 ] && exit 1
 [ "$n" -eq 0 ] || [ "$u" -eq "$n" ] && exit 3
 exit 0
