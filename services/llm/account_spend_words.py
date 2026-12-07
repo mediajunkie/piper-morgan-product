@@ -107,8 +107,8 @@ def summary_refusal_for_turn() -> Optional[str]:
 def no_answer_line(kind: str) -> str:
     """For a turn the limit stopped after a model call was sent and before anything
     could be replied: there is no "above", and "Nothing was sent" would be false.
-    Lead's draft on CXO's long-file pattern, sent for her pass (mail to follow the
-    served finding in Web's 01M99872HQ)."""
+    Passed by CXO as drafted (mail 01M998TQ1S), for use only when a call was sent in the
+    turn and nothing can be replied."""
     period = period_phrase()
     if kind == CAP:
         return (
