@@ -31,7 +31,7 @@
 - [Mail v4 guide](internal/operations/mail-v4-pilot.md) - How the mail system works
 - [Decisions log](internal/architecture/decisions/decisions.log) - A running record of rulings, with older entries in mixed formats
 
-### Essential Briefings (Start Here)
+### Essential Briefings by Role
 
 - [Lead Developer](briefing/BRIEFING-ESSENTIAL-LEAD-DEV.md) - 2.5K tokens
 - [Piper Zero (PZ, formerly Piper Alpha)](briefing/BRIEFING-piper-alpha.md)
