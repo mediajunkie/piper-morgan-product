@@ -1,0 +1,197 @@
+"""mail4.py send: the git-state refusal and the --evidence numbers trial (CIO, 2026-12-07).
+
+xian's go via Exec 01M997KV2D on CIO's 01M9943G37. CIO's one-week count (dev/2026/12/07/
+claims-ahead-of-check-count-2026-12-07.md) found 9 of 65 same-day corrections were a mail naming git
+state that wasn't so: a hash typed or replaced, a placeholder where a hash belonged, a branch said to
+be on origin after its push was refused.
+
+Pinned here:
+- a 10/11/12/40-character hex token with a digit and a letter is a hash; 7, 8 and 14 characters are
+  not checked (other repos' short forms, content hashes, Fly machine ids); a quoted line or a code
+  fence is someone else's text and is not checked;
+- a branch is checked when it follows `origin/`, or sits within a clause of "on origin"; a sentence
+  about deleting or not having a branch is skipped, and so is a glob (`origin/lead/*`);
+- placeholders: `<sha>` after commit/hash/sha outside backticks, x-runs, all-zero hashes, and a
+  short hash cut with an ellipsis (`7f…`) even in backticks;
+- the refusal returns 2 and sends nothing; --git-unchecked REASON sends with the reason and the
+  problems in the footer; a checker that raises fails open;
+- --evidence warns (never refuses) on numbers found in none of the files, and the message records
+  how many it checked and which didn't match.
+"""
+
+import importlib.util
+import types
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+@pytest.fixture
+def mail4(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("mail4_gs", ROOT / "scripts" / "mail4.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.delenv("PIPER_MAIL4_REQUIRE_READ", raising=False)
+    return mod
+
+
+def test_hash_tokens_take_the_quoted_lengths_only(mail4):
+    text = (
+        "Landed `2eeaf95fec` and 4cc1e763cb10 and "
+        + "a" * 39
+        + "1. Not: 7756b594, 86dd34aee52d58, deadbeefca (no digit? has none), 1234567890, "
+        "the uuid 1f0970fd-60b7-4623-a166-a585af663839."
+    )
+    assert mail4.hash_tokens(text) == ["2eeaf95fec", "4cc1e763cb10", "a" * 39 + "1"]
+
+
+def test_quoted_lines_and_fences_are_not_checked(mail4):
+    text = "> you wrote aa1d11a9c4\n```\ngit show bb1d11a9c4\n```\nmine: cc1d11a9c4"
+    assert mail4.hash_tokens(text) == ["cc1d11a9c4"]
+
+
+def test_branch_tokens(mail4):
+    t = mail4.branch_tokens
+    assert t("compare origin/main..HEAD") == ["main"]
+    assert t("The branch is on origin for your reads: `lead/2547-account-cap`, four commits.") == [
+        "lead/2547-account-cap"
+    ]
+    assert t("Branch `lead/2547-slack-precheck` on origin, one commit.") == [
+        "lead/2547-slack-precheck"
+    ]
+    assert t("it pushed to origin/claude/cio-cycle.") == ["claude/cio-cycle"]
+    assert t("deleted origin/lead/2301-project-read and the rest") == []
+    assert t("`lead/x` is not on origin yet") == []
+    assert t("every branch matching origin/lead/* goes") == []
+
+
+def test_placeholders(mail4):
+    p = mail4.placeholder_tokens
+    assert p("the seed fix is commit `7f…`, one hunk") == ["`7f…`"]
+    assert p("commit <sha> landed") == ["commit <sha>"]
+    assert p("run `git show <sha>` to see it") == []
+    assert p("hash 0000000 on main") == ["0000000"]
+    assert p("content hash `7756b594…`") == []
+
+
+def test_problems_name_each_failure(mail4):
+    text = "Landed `aa1d11a9c4`; branch `lead/gone-now` is on origin; commit <sha> too."
+    problems, notes = mail4.git_state_problems(
+        text, heads_fn=lambda: {"main"}, missing_fn=lambda hs: list(hs)
+    )
+    assert problems == [
+        "placeholder where a hash should be: commit <sha>",
+        "no repo here has commit aa1d11a9c4",
+        "origin has no branch lead/gone-now",
+    ]
+    assert notes == []
+
+
+def test_unreadable_origin_is_a_note_not_a_refusal(mail4):
+    problems, notes = mail4.git_state_problems(
+        "see origin/claude/x", heads_fn=lambda: None, missing_fn=lambda hs: []
+    )
+    assert problems == [] and notes
+
+
+def test_missing_hashes_reads_real_repos(mail4, tmp_path):
+    head = mail4.subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True
+    ).stdout.strip()
+    assert mail4.missing_hashes([head[:10], "ab12ab12ab"], repos=[ROOT]) == ["ab12ab12ab"]
+
+
+def _args(**kw):
+    base = dict(
+        as_role="cio",
+        to=["cio"],
+        cc=None,
+        type="fyi",
+        subject="s",
+        due="none",
+        in_reply_to=None,
+        body_file=None,
+        requires_ack=None,
+        require_read=False,
+        ignore_unread=None,
+        git_unchecked=None,
+        evidence=None,
+    )
+    base.update(kw)
+    return types.SimpleNamespace(**base)
+
+
+@pytest.fixture
+def sender(mail4, monkeypatch, tmp_path):
+    sent = {}
+    monkeypatch.setattr(mail4, "fetch_tip", lambda: "tip")
+    monkeypatch.setattr(mail4, "load_roles", lambda tip: {"cio": {"pilot": True}})
+
+    def fake_commit(changes, message):
+        ((path, fn),) = changes.items()
+        sent["text"] = fn(None)
+        return "c" * 40
+
+    monkeypatch.setattr(mail4, "commit", fake_commit)
+
+    def send(body, **kw):
+        f = tmp_path / "body.md"
+        f.write_text(body)
+        sent.clear()
+        rc = mail4.cmd_send(_args(body_file=str(f), **kw))
+        return rc, sent.get("text")
+
+    return send
+
+
+def test_send_refuses_and_override_footers(mail4, sender, monkeypatch, capsys):
+    monkeypatch.setattr(
+        mail4, "git_state_problems", lambda text: (["no repo here has commit aa1d11a9c4"], [])
+    )
+    rc, text = sender("landed aa1d11a9c4")
+    assert rc == 2 and text is None
+    assert "NOT SENT (git-state check" in capsys.readouterr().err
+    rc, text = sender("landed aa1d11a9c4", git_unchecked="hash is in the website repo")
+    assert rc == 0
+    assert (
+        "Git state not confirmed here (no repo here has commit aa1d11a9c4); reason: hash is in"
+        in text
+    )
+    rc, _ = sender("x", git_unchecked="  ")
+    assert rc == 2
+
+
+def test_a_broken_checker_fails_open(mail4, sender, monkeypatch, capsys):
+    def boom(text):
+        raise OSError("no git")
+
+    monkeypatch.setattr(mail4, "git_state_problems", boom)
+    rc, text = sender("landed aa1d11a9c4")
+    assert rc == 0 and text
+    assert "git-state check failed" in capsys.readouterr().err
+
+
+def test_body_numbers_skip_dates_times_and_ids(mail4):
+    body = (
+        "On 2026-12-07 at 15:23 the meter read 60% (12-06: 55%). 0.67 an hour; 1,542 mails; "
+        "mail 01M993T01R; hash 2eeaf95fec; issue 2547; 3 hours."
+    )
+    assert mail4.body_numbers(body) == ["60", "55", "0.67", "1542", "2547"]
+
+
+def test_evidence_warns_records_and_still_sends(mail4, sender, monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(mail4, "git_state_problems", lambda text: ([], []))
+    ev = tmp_path / "ev.txt"
+    ev.write_text("seven_day=60%\nrows: 1542\n")
+    rc, text = sender("The meter read 60% on 1,542 rows and 61 more.", evidence=[str(ev)])
+    assert rc == 0
+    assert "1 of 3 number(s)" in capsys.readouterr().err
+    assert "evidence:\n  numbers: 3\n  unmatched:\n  - '61'\n" in text
+
+
+def test_without_evidence_no_record(mail4, sender, monkeypatch):
+    monkeypatch.setattr(mail4, "git_state_problems", lambda text: ([], []))
+    rc, text = sender("60% today")
+    assert rc == 0 and "evidence:" not in text
