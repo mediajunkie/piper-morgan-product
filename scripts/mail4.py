@@ -197,9 +197,9 @@ def branch_tokens(text):
 def placeholder_tokens(text):
     quoted = _strip_quoted(text)
     bare = re.sub(r"`[^`\n]*`", "", quoted)
-    return [m.group(0) for m in PLACEHOLDER.finditer(bare)] + [
-        m.group(0) for m in CUT_HASH.finditer(quoted)
-    ]
+    found = [m.group(0) for m in PLACEHOLDER.finditer(bare)]
+    found += [m.group(0) for m in CUT_HASH.finditer(quoted)]
+    return list(dict.fromkeys(found))  # each once, in order
 
 
 def _has_commit(repo, h):

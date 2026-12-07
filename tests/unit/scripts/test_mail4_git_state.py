@@ -74,6 +74,7 @@ def test_placeholders(mail4):
     assert p("run `git show <sha>` to see it") == []
     assert p("hash 0000000 on main") == ["0000000"]
     assert p("content hash `7756b594…`") == []
+    assert p("`7f…` here and `7f…` again") == ["`7f…`"]
 
 
 def test_problems_name_each_failure(mail4):
