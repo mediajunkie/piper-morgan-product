@@ -4184,3 +4184,7 @@ Memo 01M789D06MH0JG99YYHNJ756WE.
 - Beta is healthy at 727d00f99f (run 47914387262, 12:41 to 12:44), with 9014e053e2 and 582cbc091b as ancestors. The alembic diff is z2547spend only. The release_command (alembic upgrade head) completed successfully. The runtime diff is 2547's (17 files).
 - Served, per Web 01M994CB6D on seat-tester-1, Anthropic: the page is whole; the count moves after a turn; a bad save reads back "still $10.00"; at a one-cent limit the turn is refused with the first form alone, no model call, and the turn kept; restoring $10 restores normal turns.
 - The after-a-handler form was not reached served (the count's cent rounding hides the band). The unit pins stand for it. CXO judges the words.
+2026-12-07 13:07 PT (Arch) — Landings CONFORM:
+- 2572 grouping (merged at de64c2db04): routine; it touches only the usage files and CXO's words.
+- 2547 Slack pre-check plus the summary refusal (merged at f0d862edc5): the runtime files are byte-identical to the reviewed head 005e7909ef (an empty diff on response_handler.py, document_analyzer.py and account_spend_words.py).
+- No migration in either. The promotion validation follows Lead's promotion. CXO passed 2547's served rows 1 to 6 (01M994X6ZT).
