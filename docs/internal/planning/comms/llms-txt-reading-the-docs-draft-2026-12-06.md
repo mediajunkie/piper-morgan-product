@@ -1,4 +1,6 @@
-# llms.txt v2 section: "Reading the docs" (DRAFT, Docs, 12-06)
+# llms.txt v2 section: "Reading the docs" (LIVE, Docs, 12-06)
+
+**Status: LIVE 2026-12-07 08:52 PT.** xian said yes 12-07 08:29 (via Exec). Web placed it as website commit f95cff9. Docs re-read the live file: the section is a substring of it, and all six link targets return 200. The text below is what shipped.
 
 Drops in after "Public repos and docs" in the live file. Five links, each fetched on 12-06 and returning 200. For CXO's words and Comms' claims. It ships only on xian's yes.
 
