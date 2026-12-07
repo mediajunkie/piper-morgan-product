@@ -5,6 +5,15 @@ counted from rows only. The SQL selects no text a person wrote: no message, resp
 title, document name, address or preference. The owner of a conversation is
 ``conversations.user_id`` (a string, NOT NULL on every row); ``owner_id`` is nullable
 and only backfilled, so it is not used. A turn's time is ``conversation_turns.created_at``.
+
+What a row of ``conversation_turns`` is (Arch, mail 01M98TEYQX): one pair, the person's
+message and Piper's reply, on the same row. So counting rows counts the messages the
+account sent; Piper's replies add no rows. Traced 2026-12-07: the table has two
+writers, ``ConversationManager.save_conversation_turn`` (called at the end of
+``IntentService.process_intent``, whose three callers are the chat route and Slack's
+two entries, each on a person's message) and the chat route's refusal persist (the
+person's message with the refusal). Nothing writes a turn Piper started; a test pins
+that list, so a new writer has to be looked at here.
 Raises on a storage failure; the page decides what a failure means.
 """
 
@@ -20,10 +29,9 @@ USAGE_SQL = """
 WITH turns AS (
     SELECT c.user_id AS owner,
            COUNT(DISTINCT c.id) AS conversations,
-           COUNT(DISTINCT (ct.created_at AT TIME ZONE 'UTC')::date) AS session_days,
-           COUNT(ct.id) FILTER (WHERE ct.created_at >= :since_7d) AS turns_7d,
-           COUNT(ct.id) FILTER (WHERE ct.created_at >= :since_30d) AS turns_30d,
-           MAX(ct.created_at) AS last_turn
+           COUNT(DISTINCT (ct.created_at AT TIME ZONE 'UTC')::date) AS days_used,
+           COUNT(ct.id) FILTER (WHERE ct.created_at >= :since_7d) AS messages_7d,
+           COUNT(ct.id) FILTER (WHERE ct.created_at >= :since_30d) AS messages_30d
     FROM conversations c
     LEFT JOIN conversation_turns ct ON ct.conversation_id = c.id
     GROUP BY c.user_id
@@ -31,10 +39,9 @@ WITH turns AS (
 SELECT u.id, u.username, u.is_admin, u.created_at, u.last_login_at,
        EXISTS (SELECT 1 FROM invite_tokens i WHERE i.used_by_user_id = u.id) AS from_invite,
        COALESCE(t.conversations, 0) AS conversations,
-       COALESCE(t.session_days, 0) AS session_days,
-       COALESCE(t.turns_7d, 0) AS turns_7d,
-       COALESCE(t.turns_30d, 0) AS turns_30d,
-       t.last_turn
+       COALESCE(t.days_used, 0) AS days_used,
+       COALESCE(t.messages_7d, 0) AS messages_7d,
+       COALESCE(t.messages_30d, 0) AS messages_30d
 FROM users u
 LEFT JOIN turns t ON t.owner = CAST(u.id AS text)
 ORDER BY u.created_at, u.username
@@ -48,6 +55,11 @@ def account_kind(username: str, is_admin: bool) -> str:
     return "admin" if is_admin else "person"
 
 
+def counts_in_headline(kind: str) -> bool:
+    """The one predicate for the headline: a person, not a seat and not an admin."""
+    return kind == "person"
+
+
 @dataclass
 class UsageRow:
     account_id: str
@@ -57,18 +69,17 @@ class UsageRow:
     last_sign_in: Optional[datetime]
     from_invite: bool
     conversations: int
-    session_days: int
-    turns_7d: int
-    turns_30d: int
-    last_turn: Optional[datetime]
+    days_used: int
+    messages_7d: int
+    messages_30d: int
 
 
 @dataclass
 class UsageOverview:
     rows: List[UsageRow] = field(default_factory=list)
     accounts: int = 0
-    more_than_one_session: int = 0
-    active_7d: int = 0
+    more_than_one_day: int = 0
+    sent_in_7_days: int = 0
 
 
 async def read_usage_overview(now: Optional[datetime] = None) -> UsageOverview:
@@ -86,17 +97,18 @@ async def read_usage_overview(now: Optional[datetime] = None) -> UsageOverview:
             last_sign_in=r["last_login_at"],
             from_invite=bool(r["from_invite"]),
             conversations=int(r["conversations"]),
-            session_days=int(r["session_days"]),
-            turns_7d=int(r["turns_7d"]),
-            turns_30d=int(r["turns_30d"]),
-            last_turn=r["last_turn"],
+            days_used=int(r["days_used"]),
+            messages_7d=int(r["messages_7d"]),
+            messages_30d=int(r["messages_30d"]),
         )
         for r in records
     ]
-    counted = [r for r in rows if r.kind != "seat"]
+    # PPM (mail 01M98T6WTA): the headline counts people xian invited. Seat accounts and
+    # admin accounts are shown and marked, and left out of all three numbers.
+    counted = [r for r in rows if counts_in_headline(r.kind)]
     return UsageOverview(
         rows=rows,
         accounts=len(counted),
-        more_than_one_session=sum(1 for r in counted if r.session_days >= 2),
-        active_7d=sum(1 for r in counted if r.turns_7d >= 1),
+        more_than_one_day=sum(1 for r in counted if r.days_used >= 2),
+        sent_in_7_days=sum(1 for r in counted if r.messages_7d >= 1),
     )
