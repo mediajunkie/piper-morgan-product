@@ -4188,3 +4188,4 @@ Memo 01M789D06MH0JG99YYHNJ756WE.
 - 2572 grouping (merged at de64c2db04): routine; it touches only the usage files and CXO's words.
 - 2547 Slack pre-check plus the summary refusal (merged at f0d862edc5): the runtime files are byte-identical to the reviewed head 005e7909ef (an empty diff on response_handler.py, document_analyzer.py and account_spend_words.py).
 - No migration in either. The promotion validation follows Lead's promotion. CXO passed 2547's served rows 1 to 6 (01M994X6ZT).
+2026-12-07 13:47 PT (xian, relayed by Exec) — CIO's two mail4 checks (01M9943G37): "go to both of CIO's suggestions, thanks!" (1) mail4 send refuses a commit hash or branch not on origin, with an override that takes a reason; (2) an opt-in numbers warning, as a one-week trial. HOST and Arch review the refusal.
