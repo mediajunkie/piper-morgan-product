@@ -2344,3 +2344,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2563	OPEN	Production		Chat answers 'what can you do without asking?' from the person's grants and points to the page (brings chat_invisible back to 32)	owner:lead		
 2564	OPEN	Production		CLI document commands all fail at bind: request_api_key(None) raises since the operator seam was deleted	owner:arch		
 2565	OPEN	Production		Upgrade the Anthropic SDK from 0.69.0 to a current 2.x release (effort and newer request shapes are not available on the pin)	owner:lead		
+2566	CLOSED	Ongoing		Flaky test: test_baseline_performance_consistency fails on a variance bound when the machine is busy (0.386 against 0.3)	owner:lead		COMPLETED
+2567	OPEN	Production		ROUTE-MILESTONE-DEADLINE: "when's the milestone deadline" is answered by the calendar meeting-time handler	owner:lead		
