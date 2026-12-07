@@ -405,3 +405,4 @@ Four served turns on an Anthropic seat account, replies quoted whole, judged by 
 Seven open milestones "2548 served read 1" to "7" exist in pipermorgan/piper-test (xian's yes, Exec 01M973JGV8). Close all seven, never delete; send a gh api read showing all seven state=closed to CXO cc Exec; ack Exec's mail done. Turn 1 went to meeting_time on seat-github-1 (mail 01M973YCW3).
 **Closed 2026-12-06:** all seven milestones closed (gh read: 0 open, 7 closed); report 01M974JA2K. web-2548-served-four-turns: served in full (summary, fact, next todo, next milestone, show milestones); awaiting CXO's judgment on the last two.
 **Closed 2026-12-06:** web-2548-served-four-turns closed: CXO passed all served turns (01M96BKFHF, 01M9758EBE); refused-model case rests on Lead's pins.
+**Closed 2026-12-06:** web-v1-grants-served served for the first build's scope on bc8764fc34 (mail 01M978PZC1); CXO's judgment pending. Later V1 units get a new row when Lead says they are on beta.
