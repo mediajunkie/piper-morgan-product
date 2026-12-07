@@ -102,7 +102,6 @@ from services.process.standup_copy import (
     STANDUP_DROP_PAUSED_REPLY,
     STANDUP_RESUME_NOT_FOUND_REPLY,
 )
-from services.repositories.user_trust_profile_repository import UserTrustProfileRepository
 from services.security.consequential_outcomes import (
     github_write_outcome as _github_write_audit_outcome,
 )
@@ -116,7 +115,6 @@ from services.shared_types import IntentCategory, TrustStage
 from services.slot_filling.slot_filling_adapter import SlotFillingProcessAdapter
 from services.slot_filling.slot_template import MEETING_TEMPLATE
 from services.standup.greeting import standup_greeting_for
-from services.trust.trust_computation_service import TrustComputationService
 from services.ui_messages.user_friendly_errors import UserFriendlyErrorService
 from services.utils.datetime_utils import now_in_zone, user_timezone_name
 from services.utils.text_sanitation import display_title
@@ -21934,26 +21932,19 @@ Add any additional information here.
             return DEFAULT_WARMTH
 
     async def _resolve_trust_stage(self, user_id: Optional[str]):
-        """Issue #826: the user's trust stage from the real computation service
-        (None for anonymous or on failure — _apply_soft_offer defaults to
-        BUILDING). Factored out of _process_intent_internal (2026-10-02) for
-        the read_floor rail adapter."""
-        if not user_id:
-            return None
-        try:
-            async with AsyncSessionFactory.session_scope() as db_session:
-                trust_repo = UserTrustProfileRepository(db_session)
-                trust_service = TrustComputationService(trust_repo)
-                resolved = await trust_service.get_trust_stage(UUID(user_id))
-            self.logger.debug(
-                "trust_stage_resolved",
-                user_id=user_id,
-                trust_stage=resolved.name if resolved else None,
-            )
-            return resolved
-        except Exception as e:
-            self.logger.warning(f"Trust stage resolution failed: {e}")
-            return None
+        """The stage ``ProactivityGate`` reads for the floor's soft offers, from the
+        person's grants (ADR-086 decision 3; Arch's reader ruling 2026-12-06).
+
+        ``BUILDING`` when the person has granted ``hints``, ``NEW`` otherwise. An
+        anonymous turn and a failed read are ``NEW``: ``has_grant`` fails closed, so
+        neither counts as a stage that hints (before this they came back ``None``
+        and ``_apply_soft_offer`` treated that as ``BUILDING``). The stage machine
+        is not read here any more."""
+        from services.trust.grants import HINTS, has_grant
+
+        if user_id and await has_grant(user_id, HINTS):
+            return TrustStage.BUILDING
+        return TrustStage.NEW
 
     def _drop_milestone_pick_marker_at_dispatch(
         self, session_id: Optional[str], *, seam: str, action: Optional[str]
