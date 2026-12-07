@@ -8,7 +8,7 @@
 
 - **Accepted** by PPM as the plan's G6 picture.
 - **1705, 1703 and 1704 rewritten** by PPM: each has a "Rescoped 12-06" block. The yes is Arch's.
-- **2168:** CXO added four proposed checks: A5 (a write is draft then confirm), B7 (grants read only, no proactivity claimed), B8 (documents named with the part read) and C6 (a reached spending limit). Ratification is on xian's card through PPM and Exec.
+- **2168:** CXO added four proposed checks: A5 (a write is draft then confirm), B7 (grants read only, no proactivity claimed), B8 (documents named with the part read) and C6 (a reached spending limit). **Ratified by xian 2026-12-06** (Exec `01M973JTVN…`; decisions.log 17:56); CXO marks the file.
 - **Arch ruled 07:21 (`01M95Z3QZ2…`), with HOST's conditions (`01M95YZKW3…`):** yes to the 1705, 1703 and 1704 rescopes. **1707 CLOSED** as answered by ADR-086 (PPM, not planned). UQ-13: MCP tools are a curated list, each naming the registry entry it runs; the capability test fails on a tool with no entry or a DESTRUCTIVE one. **The write shape:** same entry and handler as chat; the MCP tool only drafts, into a new account-keyed draft store (a migration, so xian's word; it joins erase and export); the person confirms on Piper's web page under their own session; neither a tool call nor MCP elicitation is the yes; no delete, erase, export or unlink tool; two named allowlists; own records only; the audit row in the confirm's transaction; the outcome from code. PPM put the shape on 1701 and 1702; 1701 stays worth sprint 5, now sized with a migration and a page (CXO's words for "Waiting for your yes").
 - **1702:** the delete stays web-only; reminder delivery is pull-only (PPM's read, put to xian when 1702 comes up).
 - **xian's order question narrows to:** whether the writes (1701, 1702) go ahead of the documents pass in sprint 5.
@@ -16,7 +16,7 @@
 ## What holds every increment
 
 1. **The server is read-only by construction.** `_restrict_capabilities` refuses to build unless the tool set equals `READ_ONLY_TOOL_ALLOWLIST` (one tool today, `what_piper_knows_about_me`) and every tool carries `readOnlyHint`. Its docstring: "A write tool needs Arch review first." 1701, 1702 and 1705 each add a write tool. So each needs Arch's review of the write, and it isn't routine under the 12-04 review rule: a new write path is a custody line, so HOST reads it too. **The first write tool is a ruling, not a build detail.** The ruling should set the write shape once, for all three: draft, then confirm through the existing consent gate; B4's outcome-from-code field; and the allowlist and capability test edited together.
-2. **2168, the rubric, is unratified** (CXO v0.1, 10-24). Each increment closes only with a served rubric run attached (PDR-004 Amendment A). Ratifying it before the first increment builds costs nothing and keeps a run from being scored on a moving checklist.
+2. **2168, the rubric: RATIFIED 2026-12-06** (xian, via Exec `01M973JTVN…`). No longer a holder. Each increment still closes only with a served rubric run attached (PDR-004 Amendment A), scored against the ratified rubric including A5, B7, B8 and C6.
 3. **Who can connect (2242)** is xian's account only (11-01 comments; my count of 1 was on 12-01, not re-read). A served run needs a seat account on the list. Each run is a sitting of xian's: he adds the account by paste, with counts, and removes it after, under HOST's conditions as at Step G.
 4. **The identity gate (1458) is CLOSED.** The probe it waited on (1463) is CLOSED too. Neither holds anything now.
 
@@ -34,7 +34,7 @@
 
 ## Suggested order, if xian keeps V1 first
 
-1. **Now, with no build days:** ratify 2168 (CXO); Arch's write-tool ruling (holder 1) with HOST; PPM rewrites 1705, 1703 and 1704 against ADR-086, V3 and the D epics; Arch answers 1707 and UQ-13.
+1. **Now, with no build days:** ~~ratify 2168~~ (done 12-06); Arch's write-tool ruling (holder 1) with HOST; PPM rewrites 1705, 1703 and 1704 against ADR-086, V3 and the D epics; Arch answers 1707 and UQ-13.
 2. **After V1's table lands:** 1705 as a read (small; it proves the same grants on both surfaces).
 3. **After V3:** 1703 as V3's payload.
 4. **Then the writes**, under the ruling: 1701, then 1702.
@@ -45,4 +45,4 @@ This moves 1705 and 1703 behind V1 and V3 rather than beside them. That costs li
 ## What I do next (PZ)
 
 - Write each served-run script when its increment's build starts, in `dev/` with the rubric rows filled in. The seat account, the allowlist sitting and the disposable targets are planned in the script, not improvised.
-- Re-read this file when ADR-086's first build lands, when V3's design is ratified, and when 2168 is ratified.
+- Re-read this file when ADR-086's first build lands and when V3's design is ratified. (2168 ratified 12-06.)
