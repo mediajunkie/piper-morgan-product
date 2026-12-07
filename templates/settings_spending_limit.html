@@ -1,0 +1,161 @@
+{% extends "layouts/app_shell.html" %}
+{# Issue 2547: "Spending limit". CXO's words (mail 01M98H67TN). Every sentence a person #}
+{# reads here comes from services/llm/account_spend_words.py, so the page, its API and #}
+{# chat cannot say different things. The limit and the count are read on the server for #}
+{# the signed-in account; when they cannot be read the page says so and shows no number. #}
+
+{% block page_title %}{{ words.PAGE_TITLE }} - Piper Morgan{% endblock %}
+
+{% block head_extra %}
+<style>
+  .settings-container {
+    font-family: var(--font-family);
+    max-width: 700px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+  }
+
+  .page-header {
+    margin-bottom: var(--space-xl);
+  }
+
+  .page-header h1 {
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-sm) 0;
+  }
+
+  .page-description,
+  .limit-used,
+  .limit-result,
+  .limit-load-failed {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    margin: 0 0 var(--space-sm) 0;
+    line-height: var(--line-height-relaxed);
+  }
+
+  .limit-form {
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-card);
+    padding: var(--space-lg);
+    background: var(--surface-card);
+  }
+
+  .limit-form label {
+    display: block;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-xs) 0;
+  }
+
+  .limit-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin: 0 0 var(--space-sm) 0;
+  }
+
+  .limit-row input {
+    font: inherit;
+    width: 9em;
+    padding: var(--space-sm);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+  }
+
+  .limit-save {
+    font: inherit;
+    padding: var(--space-sm) var(--space-lg);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+    background: var(--surface-card);
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+
+  .limit-save[disabled] {
+    cursor: default;
+    opacity: 0.6;
+  }
+</style>
+{% endblock %}
+
+{% block main %}
+  {% set breadcrumbs = [
+    {"label": "Settings", "url": "/settings"},
+    {"label": words.PAGE_TITLE, "url": None}
+  ] %}
+  {% include 'components/breadcrumbs.html' %}
+
+  <div class="settings-container" id="spending-limit-page">
+    <div class="page-header">
+      <h1>{{ words.PAGE_TITLE }}</h1>
+      <p class="page-description">{{ words.PAGE_BODY }}</p>
+    </div>
+
+    {% if load_failed %}
+    <p class="limit-load-failed" id="limit-load-failed" role="alert">{{ words.LOAD_FAILED_LINE }}</p>
+    {% else %}
+    <form class="limit-form" id="limit-form" novalidate>
+      <label for="limit-input">{{ words.FIELD_LABEL }}</label>
+      <div class="limit-row">
+        <span aria-hidden="true">$</span>
+        <input type="text" inputmode="decimal" id="limit-input" name="limit" value="{{ cap_value }}" autocomplete="off">
+        <button type="submit" class="limit-save" id="limit-save">{{ words.SAVE_BUTTON }}</button>
+      </div>
+      <p class="limit-used" id="limit-used">{{ used_line }}</p>
+      <p class="limit-result" id="limit-result" role="status" aria-live="polite" hidden></p>
+    </form>
+    {% endif %}
+  </div>
+
+  <script>
+    // Saving the limit. The field and the result line change only to what the server
+    // sent back: its saved limit, its "used so far" line and its own sentence. A
+    // failure shows the server's failure line and puts the field back.
+    (function () {
+      const form = document.getElementById('limit-form');
+      if (!form) { return; }
+      const input = document.getElementById('limit-input');
+      const button = document.getElementById('limit-save');
+      const result = document.getElementById('limit-result');
+      const used = document.getElementById('limit-used');
+      // For a save whose answer never arrived or can't be understood: it claims
+      // neither "saved" nor "it is still $X". The server's own failure line (its
+      // detail) is shown as sent.
+      const UNCONFIRMED = {{ words.SAVE_UNCONFIRMED_LINE | tojson }};
+      let saved = input.value;
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        button.disabled = true;
+        try {
+          const response = await fetch('/api/v1/settings/spending-limit', {
+            method: 'PUT',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ limit: input.value.trim() })
+          });
+          const body = await response.json().catch(function () { return {}; });
+          if (!response.ok || typeof body.limit !== 'number' || !body.message) {
+            throw new Error(typeof body.detail === 'string' ? body.detail : UNCONFIRMED);
+          }
+          // saved or not, the field shows the limit the server says is in force
+          saved = body.limit.toFixed(2);
+          input.value = saved;
+          used.textContent = body.used_line;
+          result.textContent = body.message;
+        } catch (error) {
+          input.value = saved;
+          // back to the last limit the page knew, so the typed figure doesn't sit
+          // there looking like the limit
+          result.textContent = error instanceof TypeError || !error.message ? UNCONFIRMED : error.message;
+        } finally {
+          result.hidden = false;
+          button.disabled = false;
+        }
+      });
+    })();
+  </script>
+{% endblock %}

@@ -75,6 +75,7 @@ import contextlib
 import contextvars
 import os
 from contextvars import ContextVar
+from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Dict, Iterator, Mapping, Optional, Tuple, Union
 
 
@@ -94,6 +95,7 @@ class _UnboundType:
 
 _UNBOUND = _UnboundType()
 
+
 # #1809 INVERSION: default is the UNBOUND sentinel, and unbound is an ERROR at the
 # spend chokepoints (`UnboundLLMKeyError`), never a fallback to the server's key.
 # PM ruled the server key "is not a real concept" (#1812, decisions.log 2026-09-14 ×2).
@@ -101,7 +103,43 @@ _UNBOUND = _UnboundType()
 # {REQUEST_KEY_PROVIDER: key} at set time in `request_api_key`).
 # #1812 step 5: `None` is no longer a representable binding — the operator seam it
 # encoded is deleted, and `request_api_key(None)` raises at bind time.
-_user_api_key: ContextVar[Union[Dict[str, str], _UnboundType]] = ContextVar(
+# Issue 2547 (Arch, mail 01M95YAPBQ): the value is a ``_Binding``: the provider-keyed
+# keys AND the account they are spent for, in ONE value. The account rides with the
+# keys so that replacing the binding (``shadow_task_context``) drops the account by
+# construction; nobody has to remember to clear a second variable.
+@dataclass
+class TurnSpend:
+    """What the account spend cap remembers for ONE binding (one turn). Shared by
+    every task the turn starts, because they share the binding object."""
+
+    paid_calls: int = 0  # calls sent under this binding; picks CXO's "part way" form
+    period_key: Optional[str] = None  # the account's current period, read once a turn
+    # Set when a settle in this turn crossed the 80% line: the percent used, for the
+    # one warning line the reply carries.
+    warning_percent: Optional[int] = None
+    # Set when a call in this turn was refused for the account's limit ("cap") or an
+    # unreadable count ("unreadable"). Held here, by reference in the binding, so a
+    # refusal inside a child task reaches the route, and so it can never touch another
+    # account's turn (Arch 01M98GHKM1, HOST 01M98GGJPQ). Every later call in the turn
+    # is refused the same way; the next turn starts fresh.
+    refused: Optional[str] = None
+    refused_part_way: bool = False
+    refusal_said: bool = False  # the turn's reply already IS the refusal's line
+
+
+@dataclass(frozen=True)
+class _Binding:
+    keys: Dict[str, str] = field(default_factory=dict)
+    # The signed-in account these keys are spent for, or None: an anonymous header
+    # key, a seat's run, a shadow task. None means "no account spend cap applies".
+    account_id: Optional[str] = None
+    turn: TurnSpend = field(default_factory=TurnSpend, compare=False)
+
+    def __repr__(self) -> str:  # never print a key
+        return f"<request key binding: {sorted(self.keys)} account={'yes' if self.account_id else 'no'}>"
+
+
+_user_api_key: ContextVar[Union[_Binding, _UnboundType]] = ContextVar(
     "user_api_key", default=_UNBOUND
 )
 
@@ -216,7 +254,9 @@ def shadow_task_context() -> Tuple[Optional["contextvars.Context"], str]:
     shadow_key = os.environ.get(SHADOW_LLM_KEY_ENV, "").strip()
     if shadow_key:
         ctx = contextvars.copy_context()
-        ctx.run(_user_api_key.set, {REQUEST_KEY_PROVIDER: shadow_key})
+        # A new binding with no account: a shadow call is never counted against the
+        # person whose turn started it (issue 2547).
+        ctx.run(_user_api_key.set, _Binding(keys={REQUEST_KEY_PROVIDER: shadow_key}))
         return ctx, "shadow_key"
     if request_key_is_bound():
         return None, "user_key_bound"
@@ -236,14 +276,33 @@ def get_request_api_key(provider: str = REQUEST_KEY_PROVIDER) -> Optional[str]:
     is never reported for another.
     """
     value = _user_api_key.get()
-    if isinstance(value, dict):
-        key = value.get(provider)
+    if isinstance(value, _Binding):
+        key = value.keys.get(provider)
         return key if isinstance(key, str) and key else None
     return None
 
 
+def request_account_id() -> Optional[str]:
+    """The account this request's keys are spent for, or None (issue 2547).
+
+    None for an unbound context, an anonymous header key, a seat's script run and a
+    shadow task. The account spend cap reads this and nothing else to decide whose
+    count a paid call belongs to.
+    """
+    value = _user_api_key.get()
+    return value.account_id if isinstance(value, _Binding) else None
+
+
+def request_turn_spend() -> Optional[TurnSpend]:
+    """This binding's turn record for the account spend cap, or None when unbound."""
+    value = _user_api_key.get()
+    return value.turn if isinstance(value, _Binding) else None
+
+
 @contextlib.contextmanager
-def request_api_key(key: Union[str, Mapping[str, Optional[str]]]) -> Iterator[None]:
+def request_api_key(
+    key: Union[str, Mapping[str, Optional[str]]], account_id: Optional[str] = None
+) -> Iterator[None]:
     """Bind the per-request user API key(s) for the duration of the block, then reset.
 
     #1819 accepted forms:
@@ -258,6 +317,11 @@ def request_api_key(key: Union[str, Mapping[str, Optional[str]]]) -> Iterator[No
     operator concept is deleted; nothing legitimately produces a ``None`` binding,
     so accepting one silently would only let a stale caller re-encode the seam. A
     caller with no keys binds an empty mapping (refuses at spend) or binds nothing.
+
+    ``account_id`` (issue 2547): the signed-in account the keys are spent for. Pass it
+    wherever the caller is signed in, including when the key came from the header.
+    Leave it out for an anonymous header key and for a seat's run: those calls are
+    outside the account spend cap by design.
 
     The reset in the ``finally`` guarantees the binding never outlives the request —
     no cross-request leak, and the context returns to UNBOUND (refuse), not to any
@@ -274,7 +338,9 @@ def request_api_key(key: Union[str, Mapping[str, Optional[str]]]) -> Iterator[No
         normalized = {REQUEST_KEY_PROVIDER: key}
     else:
         normalized = {p: k for p, k in key.items() if isinstance(k, str) and k}
-    token = _user_api_key.set(normalized)
+    token = _user_api_key.set(
+        _Binding(keys=normalized, account_id=str(account_id) if account_id else None)
+    )
     try:
         yield
     finally:
@@ -303,8 +369,8 @@ def request_spend_key(provider: str) -> str:
         UnboundLLMKeyError: no binding usable for ``provider``.
     """
     bound = _user_api_key.get()
-    if isinstance(bound, dict):
-        key = bound.get(provider)
+    if isinstance(bound, _Binding):
+        key = bound.keys.get(provider)
         if isinstance(key, str) and key:
             return key
         raise UnboundLLMKeyError(
@@ -334,8 +400,8 @@ def provider_spend_entitled(provider: str) -> bool:
     operator arm; there is no server client to be entitled to).
     """
     bound = _user_api_key.get()
-    if isinstance(bound, dict):
-        key = bound.get(provider)
+    if isinstance(bound, _Binding):
+        key = bound.keys.get(provider)
         return provider in PER_REQUEST_CLIENT_PROVIDERS and isinstance(key, str) and bool(key)
     return False
 

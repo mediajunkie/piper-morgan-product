@@ -451,6 +451,12 @@ RouterInitializer.mount_router(
 )
 RouterInitializer.mount_router(
     app,
+    "web.api.routes.spending_limit",
+    "router",
+    "Settings Spending Limit API",  # Issue 2547
+)
+RouterInitializer.mount_router(
+    app,
     "web.api.routes.admin_invites",
     "router",
     "Admin Invites API",  # Issue #2081

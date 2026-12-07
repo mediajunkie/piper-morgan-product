@@ -389,6 +389,14 @@ TABLE = [
 # If a source list changes, the sentence changes and this pin fails until it is read again.
 COMPUTED = [
     (
+        # Issue 2547: a document request stopped by the person's spending limit (403).
+        # CXO's line 1, first form (mail 01M95X4Q36); the period phrase is filled by code.
+        "services.llm.account_spend_words",
+        "CAP_FIRST_LINE",
+        "I've stopped for now: this would take you past your spending limit for today. "
+        "Nothing was sent. You can change the limit in Settings, under Spending limit.",
+    ),
+    (
         "web.api.routes.artifacts",
         "DOWNLOAD_FORMAT_NOT_RECOGNISED_LINE",
         "I can't download it in that format. Choose one of: md, txt.",
@@ -542,7 +550,8 @@ class TestEveryKeptOrRewordedLine:
         # answers through ``password_rule_line`` (a picker, not a name) and the fallback,
         # which auth.py already raised.
         # 77 since issue 2474: the owner page's stale-form line.
-        assert len(seen) == 77
+        # 78 since issue 2547: the spending-limit line on the document routes.
+        assert len(seen) == 78
 
 
 class TestTheComputedLines:
