@@ -48,6 +48,12 @@ _USD_PER_MTOK: Dict[str, Tuple[float, float]] = {
     "claude-haiku-4-5": (1.00, 5.00),
     "gpt-4o-mini": (0.15, 0.60),
     "gpt-4o": (2.50, 10.00),
+    # Issue 2547: the embedding model the document index uses. OpenAI's pricing page
+    # (https://developers.openai.com/api/docs/pricing), the Embedding table, read
+    # 2026-12-07: text-embedding-ada-002, $0.10 per million input tokens; it has no
+    # output. Counted against an account only; a capped script run still refuses an
+    # embedding (``refuse_uncounted``).
+    "text-embedding-ada-002": (0.10, 0.0),
 }
 # Issue 2548: a model billed on two rate cards, chosen by the prompt's length.
 # model -> (prompt tokens at or below which the first card applies, first card, second).
