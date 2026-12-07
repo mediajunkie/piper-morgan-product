@@ -196,3 +196,41 @@ def test_without_evidence_no_record(mail4, sender, monkeypatch):
     monkeypatch.setattr(mail4, "git_state_problems", lambda text: ([], []))
     rc, text = sender("60% today")
     assert rc == 0 and "evidence:" not in text
+
+
+def test_an_ambiguous_prefix_with_a_commit_counts_as_found(mail4, monkeypatch):
+    err = (
+        "error: short object ID 5e7cef31e3 is ambiguous\nhint: The candidates are:\n"
+        "hint:   5e7cef31e3a commit 2026-12-07 - one\nhint:   5e7cef31e3b blob\n"
+        "fatal: Not a valid object name 5e7cef31e3^{commit}\n"
+    )
+    monkeypatch.setattr(
+        mail4.subprocess,
+        "run",
+        lambda *a, **k: types.SimpleNamespace(returncode=128, stderr=err, stdout=""),
+    )
+    assert mail4._has_commit(ROOT, "5e7cef31e3") is True
+    blobs_only = err.replace(" commit 2026-12-07 - one", " blob")
+    monkeypatch.setattr(
+        mail4.subprocess,
+        "run",
+        lambda *a, **k: types.SimpleNamespace(returncode=128, stderr=blobs_only, stdout=""),
+    )
+    assert mail4._has_commit(ROOT, "5e7cef31e3") is False
+
+
+def test_a_real_ambiguous_prefix(mail4):
+    head = mail4.subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True
+    ).stdout.strip()
+    # Some 4-character prefix of a commit in a repo this size is ambiguous; find one and check it.
+    for n in range(4, 6):
+        r = mail4.subprocess.run(
+            ["git", "-C", str(ROOT), "cat-file", "-e", f"{head[:n]}^{{commit}}"],
+            capture_output=True,
+            text=True,
+        )
+        if "is ambiguous" in r.stderr:
+            assert mail4._has_commit(ROOT, head[:n]) is True
+            return
+    pytest.skip("no ambiguous prefix of HEAD at 4-5 characters")

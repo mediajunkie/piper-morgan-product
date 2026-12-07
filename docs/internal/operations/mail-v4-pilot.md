@@ -63,7 +63,7 @@ Some text isn't checked:
 - a sentence about deleting a branch, or saying it isn't there;
 - 7-, 8- and 14-character hex, which other repos, content hashes and Fly machine ids use.
 
-If the hash is real but lives elsewhere, send with `--git-unchecked "why"`, and the reason and the problems go in the footer. A check that can't run (no network) prints a note and sends.
+Only the product repo is fetched. So a real hash from a repo not on that list, or one that exists only on another repo's origin, is refused. `--git-unchecked "why"` is the expected answer there, not a workaround: name the repo in the reason, and the reason and the problems go in the footer. A short hash that is ambiguous between a commit and other objects counts as found. A check that can't run (no network) prints a note and sends.
 
 On a replay of the 1,710 messages from 12-01 to 12-07, it refused 4:
 - 3 rightly: a typed hash and its correction, and a cut-short hash;
