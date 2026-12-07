@@ -4195,3 +4195,4 @@ Memo 01M789D06MH0JG99YYHNJ756WE.
 - Rule: every exit from the chat route reads the turn mark first, its catch-alls included, and answers with the refusal form (first if paid_calls == 0, else part-way). Still no catch by class.
 - Pin the served case, and find and pin the escape inside process_intent. 2547 does not close with it open.
 - Also: CIO's mail4 git-state refusal 91f3c202f5, no objection. Lengths 10/11/12/40, seven repos, fail open (HOST agrees). Notes sent: document the outside-repo override; pin the ambiguous-prefix edge.
+2026-12-07 14:13 PT (Arch) — 2547 escaped-refusal fix (mail 01M9993DYQ): Lead's placement in process_intent's wrapper is accepted (it reads the mark, re-raises other failures unchanged, covers Slack). The route's except Exception still reads the mark as the net, pinned. CXO passed the two part-way lines and the 80% line served (86%, once).
