@@ -22,6 +22,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    Numeric,
     String,
     Text,
     TypeDecorator,
@@ -3661,6 +3662,40 @@ class UserGrantDB(Base, TimestampMixin):
     revoked_at = Column(DateTime(timezone=True), nullable=True)
     declined_at = Column(DateTime(timezone=True), nullable=True)
     evidence = Column(postgresql.JSONB, nullable=True)
+
+
+class AccountSpendDB(Base, TimestampMixin):
+    """Issue 2547: Piper's count of what its model calls cost on one person's own key.
+
+    ONE row per account. ``period_key`` names the period the two totals belong to (a
+    day, ``YYYY-MM-DD`` in the person's timezone). A reader compares it with the
+    current period: a row from an earlier period counts as zero, so the count rolls
+    over with no job that could fail (HOST, mail 01M95Y8GY2). ``measured_usd`` is priced
+    from the provider's own token counts; ``estimated_usd`` is the upper estimate of
+    calls that returned no counts. ``cap_usd`` is the person's own limit, or NULL for
+    the default; it outlives the period. ``warned_at`` is when the 80% line was shown
+    this period.
+
+    Numbers only (HOST, mail 01M95WZ432): no prompt, reply, model output, key or key
+    tail. Written only by ``services.llm.account_spend_store``: the totals on the
+    settle path, the cap by the signed-in person's own Settings save.
+    ``scripts/erase_user.py`` deletes the row with the account.
+    """
+
+    __tablename__ = "account_spend"
+    __table_args__ = (UniqueConstraint("user_id", name="uq_account_spend_user"),)
+
+    id = Column(postgresql.UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(
+        postgresql.UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    period_key = Column(String(10), nullable=False)
+    measured_usd = Column(Numeric(14, 6), nullable=False, server_default="0")
+    estimated_usd = Column(Numeric(14, 6), nullable=False, server_default="0")
+    cap_usd = Column(Numeric(10, 2), nullable=True)
+    warned_at = Column(DateTime(timezone=True), nullable=True)
 
 
 class OwnerSetupMarkerDB(Base):
