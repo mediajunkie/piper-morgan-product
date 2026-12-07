@@ -4145,3 +4145,7 @@ Memo 01M789D06MH0JG99YYHNJ756WE.
 - 2547 lands without the chat decline (with PPM and CXO); the page entry stays CHAT_INVISIBLE at 34 until it lands. Landing waits on CXO's save-failure line and the full suite; the promotion on xian's word.
 - The decline's lever is (a), one classifier example giving one name, after landing. Rule 7 screen on both providers; the router's verdict read in the same screen; no extraction regex. (b) is rejected: decline rows keyed to names a model makes up are a moving target.
 - 2567 uses the same lever. The example targets the registered milestone op on both providers; OpenAI's made-up milestone_deadline gets no alias row. One screen may cover both.
+2026-12-07 08:25 PT (Arch) — 2547 (mail 01M98N6KAR):
+- Slack's pre-check dea6975d93 CONFORMS: the same precheck_account_turn after the sender's binding, returning before any pipeline step; it lands after the cap.
+- The long-file summary refused before it is written: its error path reads the turn's mark (never an except on SpendCapReached) and returns CXO's line as a refusal result (2542's shape), so the tail appends nothing. Pin the whole reply for both the limit and the unreadable-count cases.
+- Lead reports the cap's full suite green on 69ad5c7b55, held for xian's migration word.
