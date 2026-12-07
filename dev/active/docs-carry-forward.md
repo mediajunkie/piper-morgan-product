@@ -2,7 +2,15 @@
 
 **Updated**: 2026-12-05 22:14. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-05 22:12 STOP)
+## NOW (12-06 18:20)
+- **Sunday piece done:** "Writing It Down Is Not Enough" published (website eb6eb6e) and `distributed` (xian's Medium and LinkedIn), draft archived. Nothing owed.
+- **12-05 omnibus and 11 CSV rows done** at START (Step 10.6 passed).
+- **llms.txt is LIVE** (Web e489658, byte-identical, with "holds no model key" and "tested end to end on Linux"). Owed to Exec: the "Reading the docs" v2 section is drafted (docs/internal/planning/comms/llms-txt-reading-the-docs-draft-2026-12-06.md), NAVIGATION.md assessed as not yet ready to point at (header Aug 12, internal, no decisions.log or mail, 3 pmorgan.tech mentions). On xian's yes via Exec I do a narrow NAVIGATION refresh, checking every claim.
+- **2533 run is Mon 12-07 (xian).** I told Exec "ready": VM piper-clean on main eedf890b19, migrations at head, refusals re-run 18:11. Card in dev/active. If main moves before the time, fast-forward the VM first (git merge --ff-only, pip install, alembic upgrade head). After the run: section into the guide, CXO then HOST read, then remove the guide's 2538 sentence. Cleanup list is in the card.
+- **Mon 12-07:** monthly audit, narrow per Exec's weekend pace note (no subagents or tree sweeps). Briefing sprint marker trim, not add (11,997 of 12,000 bytes).
+- **Held:** lima cache (Pard or xian).
+
+## (earlier) NOW (12-05 22:12 STOP)
 - **Sat piece moved to Sun 12-06 morning** (xian via Exec 01M94X0ARM; Comms moved pubDate to 12-06, still `drafted`). On Comms PUBLISH-READY run the full routine the same fire; LinkedIn and Medium legs are xian's by hand, then `distributed`.
 - **Web's served turns passed** (01M94NEHKB): Exec changes llms.txt to "holds no model key"; I read the line against the guide on Exec's go.
 - **Owed 12-06 04:12 START:** 12-05 omnibus via Sonnet subagent, CSV rows with Step 10.6, Step 1d marker grep, CI, keychain.
