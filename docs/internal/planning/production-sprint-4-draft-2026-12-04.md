@@ -113,12 +113,22 @@ Lead had room while V1 is held, so these moved ahead of the sprint. None of them
   - the router has its own `routing` tier and stays on Haiku 4.5;
   - Anthropic's light tier moves to Haiku 5.5 (thinking off) with a logged fallback to 4.5 for a key that's refused it. Arch, HOST and CXO have passed it; it lands next, then Web's served read.
   - Haiku 5.5 is about an eighth of the cost on the router's own test set, and the long-file summary costs half.
+  - *Closed 12-06 (PPM): served on promotion 16, CXO passed 5 of 5 turns. Split out: 2568 (the default tier on Sonnet 5.5, Production) and 2569 (a person's cheaper setting, Dot Releases).*
 - **2547 (per-account spend cap):** ruled, worded and censused. The build follows V1. It needs xian's two numbers; PPM backs CIO's $10 a day.
 - **2562 (OpenAI file questions):** a known OpenAI miss, recorded by three corpus rows. The next look comes with a change to OpenAI's router.
 - **2564:** the CLI document commands are to be removed (PPM's call; Arch confirms).
 - **G6:** 1707 is closed as answered by ADR-086. The bodies of 1703, 1704 and 1705 are rescoped. The write shape for 1701 and 1702 is ruled: draft on MCP, confirm on the web.
 
 **Added to xian's hands:** 2547's default cap and period (PPM: $10 a day); ratify 2168's rubric (CXO's v0.1 plus four checks).
+
+### xian's rulings, 12-06 `17:56` (Exec 01M973J7EE and 01M973JTVN; decisions.log; recorded here by PPM `18:06`)
+- **V1:** the `user_grants` table may go to beta. `lead/v1-user-grants` and migration `y2135grants` land and ride the next promotion (recipe 14, Arch validates).
+- **2547:** the default per-account limit is **$10 a day**. Its build starts once V1 lands.
+- **The team's Anthropic $10-a-day stop:** a lift is a same-day Exec mail for one named run, up to $25. No code change.
+- **Sprint 5 order: documents first.** The documents pass goes ahead of the connector writes (1701, then 1702). This settles the G6 order question above.
+- **2168's rubric is ratified** ("good work by CXO, approved"). Connector pieces can now close against it.
+
+So the two items added to xian's hands above are answered, and the G6 question is closed.
 
 ## Prep, across both weeks
 

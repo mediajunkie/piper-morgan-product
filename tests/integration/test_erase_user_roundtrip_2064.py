@@ -96,6 +96,7 @@ _OVERRIDES = {
     ("artifacts", "lifecycle_state"): "emergent",
     ("items", "item_type"): "todo",
     ("lists", "item_type"): "todo",
+    ("user_grants", "state"): "granted",
 }
 
 

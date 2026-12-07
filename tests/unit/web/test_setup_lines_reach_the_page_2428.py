@@ -369,6 +369,9 @@ class TestArchsGuardOverEveryMarkedRaise:
             "web/api/routes/documents.py": 5,
             "web/api/routes/feedback.py": 1,
             "web/api/routes/files.py": 8,  # issue 2443: the type and extension refusals are one
+            # Issue 2135: "What Piper may do" could not be read (1) or turned off (2). Both
+            # are fixed lines in services/trust/grant_words.py, imported by name.
+            "web/api/routes/grants.py": 3,
             "web/api/routes/knowledge_graph.py": 6,
             "web/api/routes/lists.py": 6,
             "web/api/routes/preferences.py": 2,

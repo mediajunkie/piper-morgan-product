@@ -15,6 +15,7 @@ Routes:
 - GET /files - Files management page
 - GET /settings/integrations - Integrations management page
 - GET /settings/connected-apps - Connected apps (MCP OAuth clients) page (#1918)
+- GET /settings/what-piper-may-do - What Piper may do (grants) page (issue 2135)
 - GET /lists - Lists management page
 - GET /todos - Todos management page
 - GET /projects - Projects management page
@@ -528,6 +529,38 @@ async def feedback_page(request: Request):
             "request": request,
             "user": user_context,
             "from_path": request.query_params.get("from", ""),
+        },
+    )
+
+
+@router.get("/settings/what-piper-may-do", response_class=HTMLResponse)
+async def what_piper_may_do_page(request: Request):
+    """ "What Piper may do" (issue 2135, ADR-086): the signed-in person's grants,
+    readable and changeable by them. The rows are read on the server for the session's
+    own account and rendered from ``services.trust.grant_words`` (CXO's words, written
+    by code). When they cannot be read the page says so and shows no rows: it never
+    shows a state it could not read. Turning one off goes through
+    ``web/api/routes/grants.py``."""
+    from services.trust import grant_words, grants
+
+    templates = _get_templates(request)
+    user_context = _extract_user_context(request)
+    rows, load_failed = [], False
+    try:
+        rows = grant_words.rows_for(
+            await grants.list_grants(getattr(request.state, "user_id", None))
+        )
+    except Exception as e:
+        logger.error("what_piper_may_do_read_failed", error=type(e).__name__)
+        load_failed = True
+    return templates.TemplateResponse(
+        "settings_what_piper_may_do.html",
+        {
+            "request": request,
+            "user": user_context,
+            "words": grant_words,
+            "rows": rows,
+            "load_failed": load_failed,
         },
     )
 
