@@ -118,7 +118,7 @@ def _report_usage_from(delegate) -> None:  # type: ignore[no-untyped-def]
         return response
 
     try:
-        client.create = create_and_report
+        setattr(client, "create", create_and_report)
     except Exception:  # silent-ok: a client that can't be wrapped reports no usage, so the block counts the upper estimate; the embedding itself is unaffected
         return
 
