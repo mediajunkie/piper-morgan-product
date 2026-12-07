@@ -1,5 +1,16 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
+## DAY-END 2026-12-06 21:48 (read this first; it supersedes the blocks below)
+
+- **Beta serves `bc8764fc34`** (promotion 17, run 47741565564, 19:19 to 19:21 PT, with migration `y2135grants` on xian's word; `/health` read at the close: healthy). Main is green (12 of 12 workflows at 21:46; Tests green on `2ea1f9326d`). `piper_morgan` and both suite databases are at `y2135grants`.
+- **First thing, from 07:00: promote the six-reader move** (`09b6a3aed6` to `2ea1f9326d`, no migration): `MIGRATION_APPROVED=no scripts/promote_precheck.sh` READY, inbox re-read, dispatch in a separate command. Then ask Web for a smoke on the beta hash (home, the insights page, one chat turn); CXO judges. Served effect expected: none for an account with no grants; a turn with no account, or a failed grant read, gets no soft offer.
+- **Then 2547 (per-account spend cap), in this fresh session:** xian's default is $10 a day; mechanism, custody and words are ruled (ids in the standing row). One table, so a migration: its promotion needs xian's word. Rules for a new users-FK table: both cleanup helpers in `tests/conftest.py`, and `_OVERRIDES` in `tests/integration/test_erase_user_roundtrip_2064.py` if it has a CHECK; deselect `test_each_live_database_passes_its_own_check` until it lands; recipe 14 after.
+- **2567 (`when's the milestone deadline` lands on `meeting_time`):** router CLARIFY three of three; the pre-classifier returns None, so the legacy classifier picks. Arch ruled the classifier side with a corpus row (01M9796JRZ). Owed: the paid classifier read (PLANNED and ACTUAL to Exec), the example, a screen on both providers.
+- **V1 after the promotion:** the standup proposal (evidence names to CXO and HOST first). 2563 has CXO's words (01M97A0GGX) and, with 2568, waits on Exec's pace word (01M969C0WG, until CIO's Monday reading: the narrowest test set, no wide sweeps, one short mail per thread per wake).
+- **Spend on 12-06 (ledger read at the close):** OpenAI $2.7444 of $4.00; Anthropic $3.7829 of $10.00. December so far: OpenAI $10.0621 of $20.00; Anthropic $9.7881.
+- **Issues filed 12-06:** 2564, 2565, 2566, 2567. Split by PPM and mine: 2568, 2569. Closed: 2548 (PPM).
+- **Trees:** `../lead-2460b` is on `lead/v1-readers-has-grant` (landed; free to reuse). `../lead-2261` and `../lead-spend` are free. The remote branch `lead/v1-readers-has-grant` is still on origin: my seat's delete was refused. Untracked in `lead`: `dev/2026/12/05/2510-openai-screen/trial.log` (left alone).
+
 ## DAY-END 2026-12-05 21:48 (read this first; it supersedes the blocks below)
 
 - **Beta serves `3708a7b334`** (promotion 14, run 47598672998; no migration; `/health` read at the close). Eight promotions on 12-05 (7 to 14). Main is green (12 of 12 workflows at 21:46). On main and not on beta: 2523's one-retry staging deploy (`7514522642`) and a `fly.toml` comment (`e69f4c1c65`); neither changes what a person sees.
