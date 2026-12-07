@@ -218,6 +218,13 @@ CHAT_POINTERS = {
             "path sets an account flag (Arch 2026-11-14)"
         ),
     ),
+    "page:/settings/usage": CHAT_INVISIBLE(
+        issue=2572,
+        note=(
+            "admin-only operator page (require_admin); counts and dates only, by design: "
+            "no chat or agent path reads account usage"
+        ),
+    ),
     "page:/settings/invites": CHAT_INVISIBLE(
         issue=2081,
         note=(
