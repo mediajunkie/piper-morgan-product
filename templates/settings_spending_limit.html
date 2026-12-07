@@ -122,7 +122,10 @@
       const button = document.getElementById('limit-save');
       const result = document.getElementById('limit-result');
       const used = document.getElementById('limit-used');
-      const FALLBACK = {{ words.LOAD_FAILED_LINE | tojson }};
+      // For a save whose answer never arrived or can't be understood: it claims
+      // neither "saved" nor "it is still $X". The server's own failure line (its
+      // detail) is shown as sent.
+      const UNCONFIRMED = {{ words.SAVE_UNCONFIRMED_LINE | tojson }};
       let saved = input.value;
       form.addEventListener('submit', async function (event) {
         event.preventDefault();
@@ -136,7 +139,7 @@
           });
           const body = await response.json().catch(function () { return {}; });
           if (!response.ok || typeof body.limit !== 'number' || !body.message) {
-            throw new Error(typeof body.detail === 'string' ? body.detail : FALLBACK);
+            throw new Error(typeof body.detail === 'string' ? body.detail : UNCONFIRMED);
           }
           // saved or not, the field shows the limit the server says is in force
           saved = body.limit.toFixed(2);
@@ -145,7 +148,9 @@
           result.textContent = body.message;
         } catch (error) {
           input.value = saved;
-          result.textContent = error && error.message ? error.message : FALLBACK;
+          // back to the last limit the page knew, so the typed figure doesn't sit
+          // there looking like the limit
+          result.textContent = error instanceof TypeError || !error.message ? UNCONFIRMED : error.message;
         } finally {
           result.hidden = false;
           button.disabled = false;
