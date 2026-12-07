@@ -448,6 +448,14 @@ class DocumentAnalyzer(BaseAnalyzer):
             metadata["refusal"] = True
             metadata["error"] = summary
             metadata["detected_kind"] = "summary_unfinished"
+            return
+        # Issue 2547: the same shape for a summary the spending limit stopped.
+        from services.llm.account_spend_words import is_summary_refusal_line
+
+        if is_summary_refusal_line(summary):
+            metadata["refusal"] = True
+            metadata["error"] = summary
+            metadata["detected_kind"] = "summary_spend_stopped"
 
     @staticmethod
     def _note_coverage(metadata: Dict[str, Any], reading: Optional[Reading]) -> None:
@@ -566,6 +574,14 @@ class DocumentAnalyzer(BaseAnalyzer):
                 return SUMMARY_UNFINISHED_LINE, [], None  # issue 2542; logged by the parser
             except Exception as e:
                 logger.error(f"LLM analysis failed: {e}")
+                # Issue 2547 (Arch, mail 01M98N6KAR): if the person's spending limit (or
+                # its count) stopped a call in this turn, say that, in CXO's words, in
+                # place of a summary. Read from the turn's mark, not from this exception.
+                from services.llm.account_spend_words import summary_refusal_for_turn
+
+                spend_line = summary_refusal_for_turn()
+                if spend_line is not None:
+                    return spend_line, [], None
                 return (
                     f"Summary generation failed. Document contains {len(text)} characters.",
                     [],
