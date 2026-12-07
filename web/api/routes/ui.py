@@ -17,6 +17,7 @@ Routes:
 - GET /settings/connected-apps - Connected apps (MCP OAuth clients) page (#1918)
 - GET /settings/usage - admin Usage overview (issue 2572)
 - GET /settings/what-piper-may-do - What Piper may do (grants) page (issue 2135)
+- GET /settings/spending-limit - Spending limit page (issue 2547)
 - GET /lists - Lists management page
 - GET /todos - Todos management page
 - GET /projects - Projects management page
@@ -546,6 +547,37 @@ async def what_piper_may_do_page(request: Request):
             "user": user_context,
             "words": grant_words,
             "rows": rows,
+            "load_failed": load_failed,
+        },
+    )
+
+
+@router.get("/settings/spending-limit", response_class=HTMLResponse)
+async def spending_limit_page(request: Request):
+    """ "Spending limit" (issue 2547): the signed-in person's own limit and Piper's
+    count against it, read on the server for the session's own account. Every sentence
+    comes from ``services.llm.account_spend_words`` (CXO's words). When the count can't
+    be read the page says so and shows no number. Saving goes through
+    ``web/api/routes/spending_limit.py``."""
+    from services.llm import account_spend_store, account_spend_words
+
+    templates = _get_templates(request)
+    user_context = _extract_user_context(request)
+    view, load_failed = None, False
+    try:
+        view = await account_spend_store.view(str(getattr(request.state, "user_id", None)))
+    except Exception as e:
+        logger.error("spending_limit_read_failed", error=type(e).__name__)
+        load_failed = True
+    return templates.TemplateResponse(
+        "settings_spending_limit.html",
+        {
+            "request": request,
+            "user": user_context,
+            "words": account_spend_words,
+            "view": view,
+            "used_line": account_spend_words.used_line(view.used_usd) if view else "",
+            "cap_value": f"{view.cap_usd:.2f}" if view else "",
             "load_failed": load_failed,
         },
     )

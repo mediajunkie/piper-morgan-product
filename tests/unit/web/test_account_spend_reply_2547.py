@@ -234,6 +234,23 @@ async def test_a_turn_with_no_refusal_and_no_warning_is_unchanged(store):
     assert shown == stored == "Here you go."
 
 
+@pytest.mark.asyncio
+async def test_a_refused_turn_where_nothing_replied_gets_the_first_form_whole(store):
+    """CXO (mail 01M98HWGWR): with no reply there is no "above", so nothing is appended;
+    the whole reply is the first form, once."""
+    store.counted = 9.999
+
+    async def refused_and_nothing_replied():
+        try:
+            await sc.reserve_account_call(MODEL, 3000, 500)
+        except sc.SpendCapReached:
+            pass
+
+    with bound():
+        shown, stored, in_memory = await _turn(refused_and_nothing_replied, message="")
+    assert shown == stored == in_memory == CAP_FIRST
+
+
 # --- (3) the chat route's check before the turn ---------------------------------------
 
 

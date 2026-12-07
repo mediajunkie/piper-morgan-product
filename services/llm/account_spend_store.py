@@ -62,8 +62,9 @@ async def _fetch(session: Any, account_id: str) -> Any:
 
 
 async def read(account_id: str, period_key: str) -> AccountCount:
-    """The account's counted dollars for ``period_key`` and its limit. A row from
-    another period counts as zero: that comparison is the whole rollover."""
+    """The account's counted dollars for ``period_key`` and its limit. A row from an
+    OLDER period counts as zero: that comparison is the whole rollover. A row from a
+    newer period (this turn began before the row moved on) counts in full."""
     from services.database.session_factory import AsyncSessionFactory
 
     async with AsyncSessionFactory.session_scope() as session:
@@ -72,11 +73,16 @@ async def read(account_id: str, period_key: str) -> AccountCount:
         return AccountCount(counted_usd=0.0, cap_usd=ACCOUNT_DEFAULT_CAP_USD)
     counted = float(row.measured_usd) + float(row.estimated_usd)
     return AccountCount(
-        counted_usd=counted if row.period_key == period_key else 0.0,
+        counted_usd=counted if row.period_key >= period_key else 0.0,
         cap_usd=float(row.cap_usd) if row.cap_usd is not None else ACCOUNT_DEFAULT_CAP_USD,
     )
 
 
+# The rollover never moves backwards (Arch, mail 01M98HY5Y2). A row is reset only when
+# its period is OLDER than the call's. A call carrying an older key than the row (a turn
+# that began before midnight and settles after another turn moved the row on, or a
+# timezone moved west) adds to the row as it stands and leaves its period alone: a
+# slight over-count, on the safe side. ``YYYY-MM-DD`` compares correctly as text.
 _ADD = text(
     """
     INSERT INTO account_spend
@@ -90,21 +96,22 @@ _ADD = text(
         CAST(:now AS timestamptz), CAST(:now AS timestamptz)
     )
     ON CONFLICT (user_id) DO UPDATE SET
-        measured_usd = CASE WHEN account_spend.period_key = :pk
-                            THEN account_spend.measured_usd ELSE 0 END + CAST(:m AS numeric),
-        estimated_usd = CASE WHEN account_spend.period_key = :pk
-                             THEN account_spend.estimated_usd ELSE 0 END + CAST(:e AS numeric),
+        measured_usd = CASE WHEN account_spend.period_key < :pk
+                            THEN 0 ELSE account_spend.measured_usd END + CAST(:m AS numeric),
+        estimated_usd = CASE WHEN account_spend.period_key < :pk
+                             THEN 0 ELSE account_spend.estimated_usd END + CAST(:e AS numeric),
         warned_at = CASE
-            WHEN account_spend.period_key = :pk AND account_spend.warned_at IS NOT NULL
+            WHEN account_spend.period_key >= :pk AND account_spend.warned_at IS NOT NULL
                 THEN account_spend.warned_at
-            WHEN CASE WHEN account_spend.period_key = :pk
-                      THEN account_spend.measured_usd + account_spend.estimated_usd ELSE 0 END
+            WHEN CASE WHEN account_spend.period_key < :pk
+                      THEN 0 ELSE account_spend.measured_usd + account_spend.estimated_usd END
                  + CAST(:m AS numeric) + CAST(:e AS numeric)
                  >= CAST(:frac AS numeric)
                     * COALESCE(account_spend.cap_usd, CAST(:default_cap AS numeric))
                 THEN CAST(:now AS timestamptz)
             ELSE NULL END,
-        period_key = :pk,
+        period_key = CASE WHEN account_spend.period_key < :pk
+                          THEN :pk ELSE account_spend.period_key END,
         updated_at = CAST(:now AS timestamptz)
     RETURNING (warned_at IS NOT NULL AND warned_at = CAST(:now AS timestamptz)) AS crossed,
               measured_usd + estimated_usd AS used,
@@ -161,7 +168,7 @@ async def view(account_id: str) -> AccountSpendView:
         return AccountSpendView(0.0, ACCOUNT_DEFAULT_CAP_USD, True, period_key)
     used = float(row.measured_usd) + float(row.estimated_usd)
     return AccountSpendView(
-        used_usd=used if row.period_key == period_key else 0.0,
+        used_usd=used if row.period_key >= period_key else 0.0,
         cap_usd=float(row.cap_usd) if row.cap_usd is not None else ACCOUNT_DEFAULT_CAP_USD,
         is_default=row.cap_usd is None,
         period_key=period_key,
