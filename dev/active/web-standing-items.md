@@ -422,3 +422,7 @@ Served reads after promotion, CXO judges: the Settings "Spending limit" page and
 Compose page wayfinding change (heading date and slot, next up, first-edit confirm per CXO 01M991T9E4, nbsp strip on paste and save, save line that never lies), then the round-trip test on the five drafts Comms and Docs named. Web's read: 01M991TH87.
 
 **Closed (12-07):** web-2547-served rows 1 to 6 and the optional row served on beta 727d00f99f (mail 01M994CB6D); CXO judging. Later rows (80% warning, part-way on a long file, second provider) only when CXO asks.
+
+### OWED[key: web-2547-80pct-longfile; to: Lead; by: trigger: Lead mail that beta serves f0d862edc5]
+**Filed**: 2026-12-07
+CXO's cheap run: on seat-tester-1 save 0.04 (count about 0.02), upload chapter.pdf, ask for a summary; quote whichever occurs whole (80% line appended once, or "I stopped part way through this file..." alone), then the page count, then save 10. Held by Lead until beta carries f0d862edc5. Log PLANNED TURNS first (about 2).
