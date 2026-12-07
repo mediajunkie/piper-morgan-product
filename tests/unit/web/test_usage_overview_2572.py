@@ -175,7 +175,7 @@ async def test_a_non_admin_is_refused_and_an_admin_is_served(client, db):
     assert _get(client, PAGE, person).status_code == 403
     r = _get(client, PAGE, admin)
     assert r.status_code == 200
-    assert 'id="usage-table"' in r.text
+    assert 'class="usage-table"' in r.text
 
 
 # ── the numbers ──
@@ -322,7 +322,11 @@ def test_xians_test_account_is_marked_and_left_out_of_the_headline():
         "betaxian mvp-tester web-oauth-test web-pat-test web-fresh-test web-agent "
         "drive_test_1812 xian-dryrun"
     ).split()
-    assert usage_overview.TEST_ACCOUNT_NAMES == frozenset(xians) and len(xians) == 15
+    # and his own two, named after his first read of the page (Exec, mail 01M99142CG)
+    xians += ["xian", "hosted-xian"]
+    assert usage_overview.TEST_ACCOUNT_NAMES == frozenset(xians) and len(xians) == 17
+    assert account_kind("xian", True) == "test"  # even where it is an admin
+    assert account_kind("xiang", False) == "person"  # the whole name, never a prefix
     for name in xians:
         assert account_kind(name, False) == "test", name
     for name in ("seat-tester-1", "seat-github-1"):
@@ -379,6 +383,7 @@ def test_every_sentence_on_the_page_comes_from_the_words_module():
         "LOAD_FAILED_LINE",
         "NO_ACCOUNTS_LINE",
         "DEFINITIONS",
+        "GROUP_HEADINGS",
         "COLUMNS",
         "headline",
         "mark",
@@ -463,6 +468,40 @@ async def test_the_rendered_page_has_the_words_marks_and_dates(client, db):
     assert '<span class="usage-mark">admin</span>' in await row_of(admin)
     body = page.split('id="usage-page"', 1)[1]
     assert "—" not in body and "session" not in body.lower()
+
+
+async def test_the_rows_are_grouped_counted_first_then_seat_test_admin(client, db):
+    """xian's ask (Exec, mail 01M99142CG): group the accounts by their marking, the
+    ones the headline counts first, each group under its own heading."""
+    admin = await db.add_account("adm", is_admin=True)
+    person = await db.add_account("grouped")
+    seat = await db.add_account("seat-z")
+    page = html.unescape(_get(client, PAGE, admin).text)
+    order = re.findall(r'<h2 class="usage-group-heading" data-group="(\w+)">', page)
+    assert order == [k for k in ("person", "seat", "test", "admin") if k in order]
+    assert order[0] == "person" and {"seat", "admin"} <= set(order)
+
+    def group_of(label):
+        table = re.search(
+            r'<table class="usage-table" data-group="(\w+)">(?:(?!</table>).)*?data-account="%s"'
+            % re.escape(label),
+            page,
+            re.S,
+        )
+        return table.group(1)
+
+    assert await _group(group_of, db, person) == "person"
+    assert await _group(group_of, db, seat) == "seat"
+    assert await _group(group_of, db, admin) == "admin"
+    for kind in order:
+        assert usage_words.GROUP_HEADINGS[kind] in page
+    # a group with no rows has no heading and no empty table
+    got = usage_overview.UsageOverview(rows=[])
+    assert got.groups() == []
+
+
+async def _group(group_of, db, account):
+    return group_of(await db.label(account))
 
 
 async def test_an_empty_read_says_there_are_no_accounts(client, db, monkeypatch):

@@ -37,6 +37,14 @@ COLUMNS = (
     "Messages, last 7 days",
     "Messages, last 30 days",
 )
+# The heading over each group of rows. Lead's drafts, sent to CXO for her words (xian
+# asked for the grouping, Exec's mail 01M99142CG).
+GROUP_HEADINGS = {
+    "person": "Counted in the numbers above",
+    "seat": "Seat accounts",
+    "test": "Test accounts",
+    "admin": "Admin accounts",
+}
 YES = "Yes"
 NO = "No"
 NONE_RECORDED = "None recorded"
