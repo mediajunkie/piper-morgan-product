@@ -4,7 +4,7 @@ alt: ''
 caption: ''
 ---
 
-# Open, Then Hold
+# Stop the Presses!
 
 *November 4–7, 2026*
 
