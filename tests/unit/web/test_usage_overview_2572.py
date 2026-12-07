@@ -266,6 +266,42 @@ def test_the_sql_selects_no_text_a_person_wrote():
     assert "username" in low
 
 
+def test_the_sql_reads_only_the_allowed_columns():
+    """Arch's pin (mail 01M98SS0KM): the columns the read names are checked against an
+    allowlist, not only against words that must be absent. A column added to the read
+    fails here until it is added to this list on purpose."""
+    allowed = {
+        "u.id", "u.username", "u.is_admin", "u.created_at", "u.last_login_at",
+        "i.used_by_user_id",
+        "c.id", "c.user_id",
+        "ct.id", "ct.conversation_id", "ct.created_at",
+        # the read's own aggregates, by the names it gives them
+        "t.owner", "t.conversations", "t.session_days", "t.turns_7d", "t.turns_30d",
+        "t.last_turn",
+    }  # fmt: skip
+    named = set(re.findall(r"\b(?:u|i|c|ct|t)\.\w+", USAGE_SQL))
+    assert len(named) >= 12, "the pattern no longer finds the read's columns"
+    assert named <= allowed, sorted(named - allowed)
+    assert "*" not in USAGE_SQL.replace("COUNT(*)", "")
+    # every table the read touches, and no other
+    tables = set(re.findall(r"(?:FROM|JOIN)\s+(\w+)", USAGE_SQL))
+    assert tables == {"conversations", "conversation_turns", "invite_tokens", "users", "turns"}
+
+
+def test_one_service_function_owns_the_read():
+    """Arch: the routes call the service; nothing else holds the query."""
+    import subprocess
+
+    found = subprocess.run(
+        ["git", "grep", "-l", "-E", "read_usage_overview|USAGE_SQL", "--", "services", "web"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.split()
+    assert sorted(found) == ["services/admin/usage_overview.py", "web/api/routes/ui.py"]
+
+
 def test_every_sentence_on_the_page_comes_from_the_words_module():
     main = TEMPLATE.split("{% block main %}", 1)[1]
     text_nodes = [t.strip() for t in re.findall(r">([^<>{}]+)<", main) if t.strip()]
