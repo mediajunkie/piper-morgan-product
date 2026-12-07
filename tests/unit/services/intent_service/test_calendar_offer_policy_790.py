@@ -10,7 +10,6 @@ from services.intent_service.calendar_offer_policy import (
     CalendarOfferDecision,
     decide_calendar_offer,
 )
-from services.shared_types import TrustStage
 
 
 def _decide(
@@ -18,13 +17,11 @@ def _decide(
     calendar_connected: bool = False,
     current_state=None,
     user_intent_mentions_calendar: bool = False,
-    trust_stage: TrustStage = TrustStage.NEW,
 ) -> CalendarOfferDecision:
     return decide_calendar_offer(
         calendar_connected=calendar_connected,
         current_state=current_state,
         user_intent_mentions_calendar=user_intent_mentions_calendar,
-        trust_stage=trust_stage,
     )
 
 
@@ -46,15 +43,17 @@ class TestCalendarConnected:
         assert d.should_offer is False
         assert d.new_state is None
 
-    def test_connected_across_all_trust_stages(self):
-        for stage in (
-            TrustStage.NEW,
-            TrustStage.BUILDING,
-            TrustStage.ESTABLISHED,
-            TrustStage.TRUSTED,
-        ):
-            d = _decide(calendar_connected=True, trust_stage=stage)
-            assert d.should_offer is False, f"stage={stage}"
+    def test_the_decision_takes_no_trust_stage(self):
+        """ADR-086 (Arch's reader ruling, 2026-12-06): the stage input was never used
+        and is gone, so nothing about trust can vary this prompt. Replaces the two
+        tests that passed each stage and checked the answer was the same."""
+        import inspect
+
+        assert set(inspect.signature(decide_calendar_offer).parameters) == {
+            "calendar_connected",
+            "current_state",
+            "user_intent_mentions_calendar",
+        }
 
 
 class TestFirstEncounter:
@@ -71,21 +70,6 @@ class TestFirstEncounter:
         assert d.should_offer is True
         assert d.offer_text == OFFER_TEXT
         assert d.new_state == "offered"
-
-    def test_first_encounter_does_not_vary_by_trust_stage_for_mvp(self):
-        offers = [
-            _decide(current_state=None, trust_stage=stage)
-            for stage in (
-                TrustStage.NEW,
-                TrustStage.BUILDING,
-                TrustStage.ESTABLISHED,
-                TrustStage.TRUSTED,
-            )
-        ]
-        # All four should produce identical offer text per #790 Q2
-        # ("one wording for MVP"). If this test starts failing, it's because
-        # stage-variant copy was added — update the test to match the design.
-        assert {o.offer_text for o in offers} == {OFFER_TEXT}
 
 
 class TestDeclinedOrDeferredGreetingContext:

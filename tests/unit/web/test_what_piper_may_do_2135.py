@@ -417,11 +417,30 @@ def test_no_chat_handler_model_path_or_mcp_tool_can_write_a_grant():
     assert writers == ["web/api/routes/grants.py"]
     importers = _files(r"from services\.trust\.grants import|from services\.trust import .*grants")
     assert importers == [
+        "services/intent/intent_service.py",
+        "services/mux/push_mode.py",
         "services/trust/grant_words.py",
         "web/api/routes/grants.py",
         "web/api/routes/ui.py",
     ]
+    # The two gates that moved off the trust stage (Arch's reader ruling,
+    # 2026-12-06) import the module to READ one capability each. Each import line
+    # names ``has_grant`` and a capability constant, and nothing that writes.
+    for reader, capability in (
+        ("services/intent/intent_service.py", "HINTS"),
+        ("services/mux/push_mode.py", "UNPROMPTED_UPDATES"),
+    ):
+        lines = [
+            line.strip()
+            for line in (ROOT / reader).read_text(encoding="utf-8").splitlines()
+            if "services.trust.grants import" in line
+        ]
+        assert lines == [f"from services.trust.grants import {capability}, has_grant"], reader
     # The page route reads; it never writes.
     ui = (ROOT / "web" / "api" / "routes" / "ui.py").read_text(encoding="utf-8")
     for write in ("grants.revoke", "grants.grant(", "record_decline"):
         assert write not in ui, write
+    ui_imports = sorted(
+        line.strip() for line in ui.splitlines() if "services.trust.grants import" in line
+    )
+    assert "from services.trust.grants import UNPROMPTED_UPDATES, has_grant" in ui_imports
