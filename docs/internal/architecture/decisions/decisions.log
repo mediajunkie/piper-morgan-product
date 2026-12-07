@@ -4134,3 +4134,9 @@ Memo 01M789D06MH0JG99YYHNJ756WE.
 - The period is the person's day. The key is computed once per turn and used for the pre-check, every reserve and every settle.
 - Before landing: I read z2547spend and the store; HOST reads custody; CXO reads the lines.
 2026-12-07 07:15 PT (Arch) — Promotion 18 VALIDATED: beta healthy at f041c221c8 (run 47848761892, 07:00-07:03). bc8764fc34 and 2ea1f9326d are both its ancestors. The alembic diff from promotion 17 is empty. The runtime diff is exactly the reader move's eight files (+76/-209). release_command completed successfully. Web's smoke (01M98GS0T3) passes on all four with no grants: no Recently block, the insights page loads, the list turn carries no soft offer, the grants page is unchanged.
+2026-12-07 07:28 PT (Arch) — 2547 branch at 58a2871438, mail 01M98HY5Y2:
+- Migration z2547spend CONFORMS: one additive table after y2135grants; FK to users with cascade; unique user_id; no skip guard; numbers only; rollback drops the table. Its promotion needs xian's word.
+- Store: one fix. The rollover never moves backwards. A row counts as zero, and is reset, only when its period is older than the call's key. A newer row takes the add as it stands and keeps its period. read counts a newer row in full. Pins: a late settle after the rollover, a timezone moving west, the same day. Otherwise accepted: the one-statement add and 80% mark, fail closed, set_cap writing only cap_usd, checked_cap bounds.
+- Route tests that reach account_spend stay unstubbed: a test database at head is the contract.
+- Slack's pre-check is owed before 2547 closes.
+- chat_invisible goes 33 to 34 for page:/settings/spending-limit. The way back: the curated "raise my cap" decline turns it into a POINTER and lowers the ceiling one, in the same commit.
