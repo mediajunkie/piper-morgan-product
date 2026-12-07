@@ -1398,8 +1398,9 @@ class IntentService:
             message: Original user message
             session_id: Current session ID
             current_turn: Current conversation turn number
-            trust_stage: User's resolved trust stage (Issue #826).
-                None falls back to BUILDING for backward compatibility.
+            trust_stage: the stage ``_resolve_trust_stage`` answered from the
+                person's ``hints`` grant. None is treated as NEW, which offers
+                nothing (ADR-086: a caller that leaves it out fails closed).
             off_topic_prefix: #899/#1617 — honest pause/release copy from a
                 guided-process escape on THIS turn. Found while pinning #1617's
                 transcript: the end-of-method prefix prepend (#899) never ran
@@ -1588,9 +1589,10 @@ class IntentService:
             if not detection.has_offer or offer is None:
                 return result
 
-            # Issue #826: Use resolved trust stage from caller, default to BUILDING
+            # ADR-086 (Arch, 2026-12-06): a caller that leaves the stage out gets
+            # NEW, which never offers. (Until then None meant BUILDING, a fail-open.)
             if trust_stage is None:
-                trust_stage = TrustStage.BUILDING
+                trust_stage = TrustStage.NEW
             suggestions_count = 0  # TODO: Track across session
 
             allowed, reason = self.workflow_offer_service.should_offer(

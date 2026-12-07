@@ -481,3 +481,24 @@ class TestHintsGrantGating:
         assert await intent_service._resolve_trust_stage(None) is TrustStage.NEW
         hints_granted.return_value = False
         assert await intent_service._resolve_trust_stage(_GRANTED_USER) is TrustStage.NEW
+
+    def test_a_caller_that_leaves_the_stage_out_gets_no_offer(self, intent_service):
+        """``_apply_soft_offer`` with no ``trust_stage`` used to mean BUILDING and
+        offered. It means NEW (Arch, 2026-12-06). The same call with BUILDING passed
+        does offer, so the message here is one that triggers."""
+        from services.shared_types import TrustStage
+
+        def _result():
+            return IntentProcessingResult(
+                success=True,
+                message="That sounds like a plan!",
+                intent_data={"category": "conversation", "action": "greeting"},
+            )
+
+        text = "I need to get the team together Tuesday"
+        left_out = intent_service._apply_soft_offer(_result(), text, "sess_none")
+        assert left_out.pending_offer is None
+        passed = intent_service._apply_soft_offer(
+            _result(), text, "sess_building", trust_stage=TrustStage.BUILDING
+        )
+        assert passed.pending_offer is not None
