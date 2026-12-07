@@ -127,7 +127,7 @@ async def analyze_document(
         # #1185: bind the caller's stored Anthropic key for this request (header > stored
         # > server); else document analysis would silently use the server key, not theirs.
         resolved_key = await _resolve_key_or_refuse(current_user.sub)
-        with request_api_key(resolved_key):
+        with request_api_key(resolved_key, account_id=current_user.sub):
             result = await handle_analyze_document(file_id=file_id, user_id=current_user.user_id)
         logger.info(
             "Document analyzed",
@@ -196,7 +196,7 @@ async def ask_question_about_document(
     try:
         # #1185: bind the caller's stored Anthropic key for this request.
         resolved_key = await _resolve_key_or_refuse(current_user.sub)
-        with request_api_key(resolved_key):
+        with request_api_key(resolved_key, account_id=current_user.sub):
             result = await handle_question_document(
                 file_id=file_id, question=question, user_id=current_user.user_id
             )
@@ -265,7 +265,7 @@ async def summarize_document(
     try:
         # #1185: bind the caller's stored Anthropic key for this request.
         resolved_key = await _resolve_key_or_refuse(current_user.sub)
-        with request_api_key(resolved_key):
+        with request_api_key(resolved_key, account_id=current_user.sub):
             result = await handle_summarize_document(
                 file_id=file_id, format=format, user_id=current_user.user_id
             )
@@ -344,7 +344,7 @@ async def compare_documents(
 
         # #1185: bind the caller's stored Anthropic key for this request.
         resolved_key = await _resolve_key_or_refuse(current_user.sub)
-        with request_api_key(resolved_key):
+        with request_api_key(resolved_key, account_id=current_user.sub):
             result = await handle_compare_documents(file_ids=file_ids, user_id=current_user.user_id)
         logger.info(
             "Documents compared",
@@ -413,7 +413,7 @@ async def reference_in_conversation(
     try:
         # #1185: bind the caller's stored Anthropic key for this request.
         resolved_key = await _resolve_key_or_refuse(current_user.sub)
-        with request_api_key(resolved_key):
+        with request_api_key(resolved_key, account_id=current_user.sub):
             result = await handle_reference_in_conversation(
                 message=request.message,
                 file_id=request.file_id,
@@ -498,7 +498,7 @@ async def search_documents(
     # #1812 step 5: the resolver never returns None any more (the operator form is
     # deleted) — the binding is always the caller's own OpenAI key.
     try:
-        with request_api_key({"openai": embed_key}):
+        with request_api_key({"openai": embed_key}, account_id=current_user.sub):
             result = await handle_search_documents(query=q, user_id=current_user.user_id)
         logger.info(
             "Documents searched",

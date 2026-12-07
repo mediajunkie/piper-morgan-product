@@ -678,7 +678,9 @@ async def process_intent(
         # user's stored keys, whichever exist, so provider selection (#1415)
         # routes each turn to a leg their own key can serve. Refusal rungs ran
         # inside the resolver; the binding never grants what resolution refused.
-        with request_api_key(key_binding):
+        # Issue 2547: the signed-in account rides with the keys, header key or stored.
+        # An anonymous header caller has no account and is outside the account cap.
+        with request_api_key(key_binding, account_id=user_id):
             result = await intent_service.process_intent(
                 message=message, session_id=session_id, user_id=user_id, ctx=ctx
             )
