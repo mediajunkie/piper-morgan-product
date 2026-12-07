@@ -1,8 +1,19 @@
 # Docs Carry-Forward
 
-**Updated**: 2026-12-05 22:14. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
+**Updated**: 2026-12-07 13:13. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-06 18:20)
+## NOW (12-07 13:13)
+- **12-06 closed, 12-07 omnibus owed at 12-08 04:12 START** (Sonnet subagent, verify, CSV rows, Step 10.6, Step 1d).
+- **VM piper-clean is on main 60f06cae58**, migrations at head z2547spend, refusals re-run 12-07 13:13 (three exit 1). If main moves again before xian's 2533 run, fast-forward (git merge --ff-only, pip install, alembic upgrade head). Parts 2 and 3 wait on xian's time via Exec. Cleanup list is in dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md.
+- **llms.txt v2 LIVE** (website f95cff9, verified). Pointing it at NAVIGATION.md is a separate xian yes via Exec.
+- **Clean-Mac card v2** at dev/active/self-host-clean-mac-run-card-DRAFT-2026-12-07.md (HOST read, unrun). Waits on xian scheduling about 90 minutes via Exec. After it reports: guide gets Mac findings, then Windows card (carry HOST's advisor line, xian's call whether to ask one).
+- **Writing place:** xian ruled wayfinding fixes first, WYSIWYG after the round-trip test. Docs owes a file-contract read of Web's change. Round-trip drafts: Comms' four (Ship 070, ready-or-not, the-voice-of-a-denial, copy of open-then-hold) plus planted U+00A0 copy. My break-line claim for a-record-is-not-a-delivery was wrong (corrected).
+- **Guide still to do:** "Serving it to a team" section after the 2533 run (CXO then HOST), remove the 2538 sentence only after CXO passes the served line, fix the stale windows-setup-guide pointer on Exec's pick.
+- **Monthly audit wide parts** (dev/active triage, link sweep, docs-root scan) blocked on Exec's pace word (CIO read 10:07). Briefing Engineering focus refreshed 12-07.
+- **Held:** lima cache (Pard or xian), d-known-limits, b-github-access, 2249. Link-checker ceiling 50.
+- **22:12 STOP:** wrap entry with Drain line, exact last line DAY-CLOSED 2026-12-07, carry-forward update, push, STOP heartbeat.
+
+## (earlier) NOW (12-06 18:20)
 - **Sunday piece done:** "Writing It Down Is Not Enough" published (website eb6eb6e) and `distributed` (xian's Medium and LinkedIn), draft archived. Nothing owed.
 - **12-05 omnibus and 11 CSV rows done** at START (Step 10.6 passed).
 - **llms.txt is LIVE** (Web e489658, byte-identical, with "holds no model key" and "tested end to end on Linux"). Owed to Exec: the "Reading the docs" v2 section is drafted (docs/internal/planning/comms/llms-txt-reading-the-docs-draft-2026-12-06.md), NAVIGATION.md assessed as not yet ready to point at (header Aug 12, internal, no decisions.log or mail, 3 pmorgan.tech mentions). On xian's yes via Exec I do a narrow NAVIGATION refresh, checking every claim.
