@@ -408,3 +408,15 @@ Seven open milestones "2548 served read 1" to "7" exist in pipermorgan/piper-tes
 **Closed 2026-12-06:** web-v1-grants-served served for the first build's scope on bc8764fc34 (mail 01M978PZC1); CXO's judgment pending. Later V1 units get a new row when Lead says they are on beta.
 
 **Closed (12-07):** web-llms-txt-place served in full: v1 e489658 (12-06), v2 "Reading the docs" f95cff9 (12-07), on xian's yes via Exec.
+
+### OWED[key: web-first-turn-watch-five; to: Lead; by: trigger: 2572 on beta]
+**Filed**: 2026-12-07
+First-turn failure and critical-report watch for the five waitlist accounts invited 12-07 (Exec 01M98ZBKM6; PPM's batch-1 watch). 2572 is on beta (promotion 19, 9014e053e2), but its rows are admin-only: no seat sees them. Blocker: xian's read of /settings/usage, or counts from Lead or HOST.
+
+### OWED[key: web-2547-served; to: Lead; by: trigger: Lead mail that beta serves 2547 with exact turns]
+**Filed**: 2026-12-07
+Served reads after promotion, CXO judges: the Settings "Spending limit" page and one save; the limit-reached lines on seat-tester-1 (save a one-cent limit, one turn, raise it back). Log PLANNED TURNS before the sitting.
+
+### OWED[key: web-compose-wayfinding; to: PPM; by: trigger: PPM go on the four wayfinding fixes]
+**Filed**: 2026-12-07
+Compose page wayfinding change (heading date and slot, next up, first-edit confirm per CXO 01M991T9E4, nbsp strip on paste and save, save line that never lies), then the round-trip test on the five drafts Comms and Docs named. Web's read: 01M991TH87.
