@@ -110,9 +110,9 @@ Layer: the decision record, the tracker and served health. Not re-audited: any s
 - **Proposed after that** (PPM's sequence, not ratified as dates):
   - sprint 5: D3, D4 and V3's build;
   - sprint 6: D5, D7, D6, V2 and V4.
-- **Also placed 12-05:** a per-account spend cap (#2547) and model choice per task (#2548). Arch ruled the mechanism for both on 12-06. They go to Lead after V1. xian set the cap's default at $10 a day (12-06).
+- **Also placed 12-05:** a per-account spend cap (#2547) and model choice per task (#2548). Arch ruled the mechanism for both on 12-06. xian set the cap's default at $10 a day (12-06), and its build follows V1. #2548 closed on 12-06: Anthropic's light tier runs on Claude Haiku 5.5 on beta, with CXO's pass. Its follow-ons are #2568 (the default tier on Sonnet 5.5) and #2569 (a person's cheaper setting, Dot Releases).
 
-**Size:** 369 open in Production on 12-06 (`gh`). Every issue is in a section of `../production-sprint-proposal-2026-10-23.md`, with 0 unmilestoned and 0 without an owner label. The map is `../production-map.html` (v327). The map's headline still reads 0 of 5 1.0 promises with a closed issue.
+**Size:** 371 open in Production on 12-06 18:34 (`gh`). Every issue is in a section of `../production-sprint-proposal-2026-10-23.md`, with 0 unmilestoned and 0 without an owner label. The map is `../production-map.html` (v327). The map's headline still reads 0 of 5 1.0 promises with a closed issue.
 
 **Unchanged:** PDR-009 gates the public beta (rows G1 to G7). PDR-102 binds new document work (C1 to C8), and the D epics are placed under it.
 
