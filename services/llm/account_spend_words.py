@@ -66,6 +66,52 @@ def refusal_line(kind: str, form: str) -> str:
     return lines[(kind, form)]
 
 
+def summary_stopped_line(kind: str) -> str:
+    """CXO's words (mail 01M98NEH20) for a file summary the limit stopped before it was
+    written: the digest calls were sent, and nothing a person can read exists. Said
+    alone, as the whole reply: no "above", no other form after it."""
+    period = period_phrase()
+    if kind == CAP:
+        return (
+            "I stopped part way through this file: finishing would take you past your "
+            f"spending limit for {period}, so I don't have a summary to give you. "
+            f"{SETTINGS_POINTER}"
+        )
+    return (
+        "I stopped part way through this file because I couldn't check your spending "
+        f"count, so I don't have a summary to give you. {TRY_AGAIN}"
+    )
+
+
+def summary_refusal_for_turn() -> Optional[str]:
+    """For the file summary's own error path (Arch, mail 01M98N6KAR): if a call in this
+    turn was refused for the spending limit or an unreadable count, the line that
+    replaces the summary, else None. It reads the turn's mark and catches nothing, so a
+    refusal swallowed further down still reaches the line. It marks the line as said,
+    so the reply's tail appends no second form.
+
+    With a call already sent in the turn the line is ``summary_stopped_line``. With
+    none sent (the summary's own first call was refused) it is the first form, which
+    is true there: nothing was sent."""
+    from services.llm.request_key import request_turn_spend
+
+    turn = request_turn_spend()
+    if turn is None or turn.refused is None:
+        return None
+    turn.refusal_said = True
+    if turn.paid_calls > 0:
+        return summary_stopped_line(turn.refused)
+    return refusal_line(turn.refused, "first")
+
+
+def is_summary_refusal_line(text: str) -> bool:
+    """True for any line ``summary_refusal_for_turn`` can return."""
+    return any(
+        text in (summary_stopped_line(kind), refusal_line(kind, "first"))
+        for kind in (CAP, UNREADABLE)
+    )
+
+
 def warning_line(percent: int) -> str:
     """CXO's line 6: once a period, on the reply whose call crossed 80%."""
     return f"You've used about {percent}% of your spending limit for {period_phrase()}."
