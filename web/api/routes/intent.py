@@ -290,6 +290,28 @@ def _create_user_key_required_response(
     }
 
 
+def _create_spend_refusal_response(line: str, kind: str, session_id: Optional[str]) -> dict:
+    """Issue 2547: the reply when a turn is stopped before it starts, by the person's
+    own spending limit (``cap``) or by a count that can't be read (``unreadable``).
+    ``line`` is CXO's, chosen by code. A refusal is a correct answer, so 200 with the
+    message in the chat, the same shape as the key refusals above."""
+    error_type = "spend_limit_reached" if kind == "cap" else "spend_count_unreadable"
+    return {
+        "message": line,
+        "intent": {"type": "unknown", "confidence": 0, "action": "clarify"},
+        "workflow_id": None,
+        "requires_clarification": True,
+        "clarification_type": error_type,
+        # No chip for the limit: the line itself points to Settings, and a chip would
+        # be words CXO hasn't read. "Try again" is the consent refusal's existing chip.
+        "suggestions": [] if kind == "cap" else ["Try again"],
+        "preferences": {},
+        "session_id": session_id,
+        "error": line,
+        "error_type": error_type,
+    }
+
+
 def _create_consent_unreadable_response(original_message: str) -> dict:
     """#1816/#1815 Gap 2: the honest response when the CONSENT list could not be read.
 
@@ -678,7 +700,30 @@ async def process_intent(
         # user's stored keys, whichever exist, so provider selection (#1415)
         # routes each turn to a leg their own key can serve. Refusal rungs ran
         # inside the resolver; the binding never grants what resolution refused.
-        with request_api_key(key_binding):
+        # Issue 2547: the signed-in account rides with the keys, header key or stored.
+        # An anonymous header caller has no account and is outside the account cap.
+        with request_api_key(key_binding, account_id=user_id):
+            # Issue 2547 (Arch 01M98GHKM1): asked once before the turn runs. At or past
+            # the person's spending limit, or with a count that can't be read, no
+            # handler runs and the reply is CXO's line. A refusal DURING the turn is
+            # marked on the binding and its line is appended inside process_intent.
+            from services.llm.account_spend_words import precheck_line
+            from services.llm.spend_cap import precheck_account_turn
+
+            spend_stop = await precheck_account_turn()
+            if spend_stop is not None:
+                logger.warning("intent_spend_refusal_2547", user_id=user_id, kind=spend_stop)
+                stop_response = _create_spend_refusal_response(
+                    precheck_line(spend_stop) or "", spend_stop, session_id
+                )
+                if user_id and session_id and session_id != "default_session":
+                    await _persist_keyless_refusal_turn(
+                        session_id=session_id,
+                        user_id=user_id,
+                        user_message=message,
+                        assistant_message=stop_response["message"],
+                    )
+                return stop_response
             result = await intent_service.process_intent(
                 message=message, session_id=session_id, user_id=user_id, ctx=ctx
             )

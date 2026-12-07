@@ -423,7 +423,9 @@ class SlackResponseHandler:
                         # Bound only when the sender actually has AT LEAST ONE
                         # provider key. (Binding None raises since #1812 step 5 —
                         # the operator seam it once encoded is deleted.)
-                        stack.enter_context(request_api_key(sender_key_binding))
+                        stack.enter_context(
+                            request_api_key(sender_key_binding, account_id=piper_user_id)
+                        )
 
                     # Step 2: Create intent from spatial event with preserved context
                     intent = await self._create_intent_from_spatial_event(

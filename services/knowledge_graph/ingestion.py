@@ -4,11 +4,13 @@ PM-007 Enhancement: Dynamic knowledge hierarchy and relationships
 """
 
 # #2403: no .env load at import; entry points load it.
+import contextlib
 import hashlib
 import json
+from contextvars import ContextVar
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import AsyncIterator, Dict, List, Optional
 
 import chromadb
 import pypdf
@@ -17,9 +19,37 @@ from chromadb.utils import embedding_functions
 
 from services.configuration.piper_config_loader import piper_config_loader
 from services.llm.request_key import LLMKeyRequiredError, request_spend_key
-from services.llm.spend_cap import refuse_uncounted
+from services.llm.spend_cap import refuse_uncounted, reserve_account_call, settle_account_call
 
 logger = structlog.get_logger()
+
+# Issue 2547: the tokens OpenAI reported for the embedding calls made inside one
+# ``counted_embedding`` block. The embedding function is called by ChromaDB, in the
+# same context, once per batch; each call adds its count here.
+_embedding_tokens: ContextVar[Optional[List[int]]] = ContextVar("embedding_tokens", default=None)
+
+
+@contextlib.asynccontextmanager
+async def counted_embedding(input_chars: int) -> AsyncIterator[None]:
+    """Count the embedding calls made inside this block against the signed-in account
+    (issue 2547, Arch's item 7). Asks before: a reached limit or an unreadable count
+    refuses and nothing is embedded. Reports after: OpenAI's own token count when the
+    calls returned one, the upper estimate when they didn't or when one failed. With no
+    account bound (a seat's run, an anonymous key) it does nothing."""
+    reservation = await reserve_account_call(EMBEDDING_MODEL, input_chars, 0)
+    tokens: List[int] = []
+    marker = _embedding_tokens.set(tokens)
+    try:
+        yield
+    except BaseException:
+        await settle_account_call(reservation, None)  # may have been billed: the estimate
+        raise
+    finally:
+        _embedding_tokens.reset(marker)
+    await settle_account_call(reservation, {"input_tokens": sum(tokens)} if tokens else None)
+
+
+EMBEDDING_MODEL = "text-embedding-ada-002"
 
 
 class RequestKeyedOpenAIEmbeddingFunction:
@@ -51,7 +81,7 @@ class RequestKeyedOpenAIEmbeddingFunction:
     containment, applied to embeddings).
     """
 
-    _MODEL_NAME = "text-embedding-ada-002"
+    _MODEL_NAME = EMBEDDING_MODEL
 
     def __call__(self, input):  # noqa: A002 — chromadb's EmbeddingFunction protocol names it `input`
         # #2383: embeddings report no cost here, so a capped script run refuses them
@@ -63,7 +93,34 @@ class RequestKeyedOpenAIEmbeddingFunction:
         delegate = embedding_functions.OpenAIEmbeddingFunction(
             api_key=key, model_name=self._MODEL_NAME
         )
+        _report_usage_from(delegate)
         return delegate(input)
+
+
+def _report_usage_from(delegate) -> None:  # type: ignore[no-untyped-def]
+    """Have the delegate's OpenAI call add its reported tokens to the open
+    ``counted_embedding`` block. ChromaDB's function returns the vectors only and drops
+    the response's usage, so the count is read where the response still has it. If the
+    delegate has no such client (a different ChromaDB), nothing is reported and the
+    block counts its upper estimate instead: more, never less."""
+    tokens = _embedding_tokens.get()
+    client = getattr(delegate, "_client", None)
+    create = getattr(client, "create", None)
+    if tokens is None or create is None:
+        return
+
+    def create_and_report(*args, **kwargs):  # type: ignore[no-untyped-def]
+        response = create(*args, **kwargs)
+        usage = getattr(response, "usage", None)
+        count = getattr(usage, "prompt_tokens", None)
+        if isinstance(count, int) and not isinstance(count, bool):
+            tokens.append(count)
+        return response
+
+    try:
+        setattr(client, "create", create_and_report)
+    except Exception:  # silent-ok: a client that can't be wrapped reports no usage, so the block counts the upper estimate; the embedding itself is unaffected
+        return
 
 
 class DocumentIngester:
@@ -295,7 +352,9 @@ Be specific and concise. Extract real concepts from the content."""
 
         # Add to ChromaDB
         if documents:
-            self.collection.add(documents=documents, metadatas=metadatas, ids=ids)
+            # Issue 2547: the embedding spend, counted against the signed-in account.
+            async with counted_embedding(sum(len(d) for d in documents)):
+                self.collection.add(documents=documents, metadatas=metadatas, ids=ids)
             logger.info(f"Added {len(documents)} chunks with enhanced metadata to knowledge base")
 
         # Return summary
@@ -360,11 +419,12 @@ Be specific and concise. Extract real concepts from the content."""
         if hierarchy_preference:
             where_clause["hierarchy_level"] = {"$lte": hierarchy_preference}
 
-        results = self.collection.query(
-            query_texts=[query],
-            n_results=n_results * 2,  # Get more, then filter
-            where=where_clause if where_clause else None,
-        )
+        async with counted_embedding(len(query)):  # issue 2547
+            results = self.collection.query(
+                query_texts=[query],
+                n_results=n_results * 2,  # Get more, then filter
+                where=where_clause if where_clause else None,
+            )
 
         # Score results by relevance + relationship strength
         scored_results = []
