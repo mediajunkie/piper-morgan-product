@@ -458,7 +458,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #2135 | Trust stage never progresses: no turn path records an interaction, so every account stays at Stage 1 and st… | — |
 | #1509 | TRUST-CONSENT: consent gate + capability legibility — one feature (Jake alpha FTUX; PPM's hold-a-release … (added 10-24: missing from the plan, found by the map generator); closed 10-30 20:00 PT | — |
 | #1673 | AUDIT: held-state parity — equip Piper (the agent) with the operating discipline the cohort has proven on i… | PUB (back to plan per PDR-009 §5, 11-13 09:40) |
-| #2549 | EPIC V1: Trust as visible grants: what Piper may do, readable and changeable by the person; Piper proposes a p (ratified epic, xian 12-05; created by PPM 16:50) | — |
+| #2549 | EPIC V1: Trust as visible grants: what Piper may do, readable and changeable by the person; Piper proposes a p (ratified epic, xian 12-05; created by PPM 16:50; **first build served 12-06** on beta `bc8764fc34`, promotion 17: the page and the behaviour agree both ways, CXO pass 01M9799X85; next unit the six trust-stage readers, ruled by Arch 01M979683J; PPM 19:39) | — |
 | #2550 | EPIC V2: Learning from correction: a correction log the person can read; a repeated correction becomes a propo (ratified epic, xian 12-05; created by PPM 16:50) | — |
 | #2551 | EPIC V3: A standup that saves a check: decisions first, live not merged, whose problem and blocking marked, sa (ratified epic, xian 12-05; created by PPM 16:50) | — |
 | #2552 | EPIC V4: One cadence: Piper wakes once a day, only within what the person has granted (ratified epic, xian 12-05; created by PPM 16:50) | — |
