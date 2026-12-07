@@ -12,7 +12,7 @@
 - **Arch ruled 07:21 (`01M95Z3QZ2…`), with HOST's conditions (`01M95YZKW3…`):** yes to the 1705, 1703 and 1704 rescopes. **1707 CLOSED** as answered by ADR-086 (PPM, not planned). UQ-13: MCP tools are a curated list, each naming the registry entry it runs; the capability test fails on a tool with no entry or a DESTRUCTIVE one. **The write shape:** same entry and handler as chat; the MCP tool only drafts, into a new account-keyed draft store (a migration, so xian's word; it joins erase and export); the person confirms on Piper's web page under their own session; neither a tool call nor MCP elicitation is the yes; no delete, erase, export or unlink tool; two named allowlists; own records only; the audit row in the confirm's transaction; the outcome from code. PPM put the shape on 1701 and 1702; 1701 stays worth sprint 5, now sized with a migration and a page (CXO's words for "Waiting for your yes").
 - **1702:** the delete stays web-only; reminder delivery is pull-only (PPM's read, put to xian when 1702 comes up).
 - **V1's grants table served on beta 12-06** (`bc8764fc34`, migration `y2135grants_user_grants`; 2135 still OPEN). That is 1705's prerequisite ("after V1's table lands"); 1705 now waits only on its build slot. Read at PZ's 21:47 STOP.
-- **xian's order question narrows to:** whether the writes (1701, 1702) go ahead of the documents pass in sprint 5.
+- **Sprint 5 order: RULED 12-06 17:56** (xian, relayed by Exec; decisions.log): "agree, docs first". The documents work goes ahead of the connector's write tools (1701, 1702).
 
 ## What holds every increment
 
