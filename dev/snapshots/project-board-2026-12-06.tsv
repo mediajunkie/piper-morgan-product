@@ -2326,7 +2326,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2544	OPEN	Ongoing		Flaky test: a multi-intent pin compares two replies that include live git state, and fails when origin/main moves mid-test	owner:lead		
 2545	CLOSED	Production		'I think I'm tracking 1 project for you.' hedges an exact count from the person's own data (list_projects route); the other route says 'You have 3 active projects:'	owner:lead		COMPLETED
 2547	OPEN	Production		Per-account spend cap on the person's own key: count from provider usage, tell the person when it's reached, configurable over time	owner:lead		
-2548	OPEN	Production		Piper steers model choice per task deliberately (tiers with reasons), including sub-steps and subagents on a person's key (BYOC)	owner:lead		
+2548	CLOSED	Production		Piper steers model choice per task deliberately (tiers with reasons), including sub-steps and subagents on a person's key (BYOC)	owner:lead		COMPLETED
 2549	OPEN	Production		EPIC V1: Trust as visible grants: what Piper may do, readable and changeable by the person; Piper proposes a promotion from its track record	epic,owner:cxo		
 2550	OPEN	Production		EPIC V2: Learning from correction: a correction log the person can read; a repeated correction becomes a proposed, visible, undoable preference	epic,owner:arch		
 2551	OPEN	Production		EPIC V3: A standup that saves a check: decisions first, live not merged, whose problem and blocking marked, says what it couldn't read, commitments aging; invited on day one	epic,owner:cxo		
@@ -2346,3 +2346,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2565	OPEN	Production		Upgrade the Anthropic SDK from 0.69.0 to a current 2.x release (effort and newer request shapes are not available on the pin)	owner:lead		
 2566	CLOSED	Ongoing		Flaky test: test_baseline_performance_consistency fails on a variance bound when the machine is busy (0.386 against 0.3)	owner:lead		COMPLETED
 2567	OPEN	Production		ROUTE-MILESTONE-DEADLINE: "when's the milestone deadline" is answered by the calendar meeting-time handler	owner:lead		
+2568	OPEN	Production		MODEL-TIER-DEFAULT: measure Claude Sonnet 5.5 on Anthropic's default tier	owner:lead		
