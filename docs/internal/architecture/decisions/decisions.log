@@ -4159,3 +4159,10 @@ Memo 01M789D06MH0JG99YYHNJ756WE.
 - A conversation_turns row is one person message plus its reply, so 2572 counts rows as the person's messages, if no Piper-started writer exists (Lead traces). If one does, it is excluded by a non-text marker, never by reading user_message.
 - 2573: HOST's delete stands over my SET NULL default. people.user_id is a nullable FK with ON DELETE CASCADE, plus the erase-plan step and a round trip.
 - PPM put admins out of the 2572 headline; it is still one predicate.
+2026-12-07 10:11 PT (Arch) — 2572 at 2a2611969a CONFORMS (mail 01M98V753Q):
+- One grouped statement; counts and dates only, with username as the label.
+- The turn writers are traced and pinned: two, both on a person's message.
+- One kind predicate for the headline and the rows.
+- A failure is logged as its class only and shows the could-not-read state.
+- require_admin on the one server-rendered route; ceiling 34.
+- Order: 2572 lands first (no migration), and 2547 then takes chat_invisible to 35, with both clauses kept.
