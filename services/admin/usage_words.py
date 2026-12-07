@@ -13,17 +13,18 @@ PAGE_TITLE = "Usage"
 LOAD_FAILED_LINE = "I couldn't read the usage figures just now. Please try again in a little while."
 NO_ACCOUNTS_LINE = "There are no accounts to show."
 
-# One block under the headline. "Day used" is said once, here. CXO's words, whole
-# (mail 01M98W50YD). The test-account sentence says what the rule is and that the list
-# may be incomplete (HOST: it is a floor); it goes when issue 2573's second slice lands.
+# One block under the headline. "Day used" is said once, here. CXO's words, whole, v4
+# (mail 01M991T6Z2): the marked accounts are listed in their own groups, and the test
+# list is xian's own and the team's accounts and may be incomplete. The test-account
+# sentence goes when issue 2573's second slice lands.
 DEFINITIONS = (
     "A day used is a day (UTC) on which the account sent at least one message. "
     "All dates are UTC. "
-    'Seat, test and admin accounts are marked "seat", "test" or "admin" and left out of '
-    "the three numbers above. "
+    "Seat, test and admin accounts are listed in their own groups below the counted ones "
+    "and left out of the three numbers above. "
     "A seat account is one whose name starts with seat-. "
-    "A test account is one named on a short list kept for that purpose, which may not yet "
-    "name every one. "
+    "A test account is one named on a short list of xian's own and the team's accounts, "
+    "which may not yet name every one. "
     "Piper's replies don't count as use."
 )
 
@@ -37,6 +38,13 @@ COLUMNS = (
     "Messages, last 7 days",
     "Messages, last 30 days",
 )
+# The heading over each group of rows. Passed by CXO as drafted (mail 01M991T6Z2).
+GROUP_HEADINGS = {
+    "person": "Counted in the numbers above",
+    "seat": "Seat accounts",
+    "test": "Test accounts",
+    "admin": "Admin accounts",
+}
 YES = "Yes"
 NO = "No"
 NONE_RECORDED = "None recorded"
@@ -52,11 +60,6 @@ def headline(accounts: int, more_than_one_day: int, sent_in_7_days: int) -> str:
         f"{accounts} {noun}. {more_than_one_day} {has} used Piper on more than one day. "
         f"{sent_in_7_days} sent a message in the last 7 days."
     )
-
-
-def mark(kind: str) -> str:
-    """The mark shown beside an account's name: ``seat``, ``test``, ``admin`` or nothing."""
-    return {"seat": "seat", "test": "test", "admin": "admin", "person": ""}[kind]
 
 
 def date_or_none_recorded(value) -> str:

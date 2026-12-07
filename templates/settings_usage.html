@@ -63,17 +63,19 @@
     {% else %}
     <p class="usage-headline" id="usage-headline">{{ words.headline(overview.accounts, overview.more_than_one_day, overview.sent_in_7_days) }}</p>
     <p class="usage-definitions" id="usage-definitions">{{ words.DEFINITIONS }}</p>
+    {% for kind, rows in overview.groups() %}
+    <h2 class="usage-group-heading" data-group="{{ kind }}">{{ words.GROUP_HEADINGS[kind] }}</h2>
     <div class="usage-table-wrap">
-      <table class="usage-table" id="usage-table">
+      <table class="usage-table" data-group="{{ kind }}">
         <thead>
           <tr>
             {% for column in words.COLUMNS %}<th scope="col">{{ column }}</th>{% endfor %}
           </tr>
         </thead>
         <tbody>
-          {% for row in overview.rows %}
+          {% for row in rows %}
           <tr data-account="{{ row.label }}" data-kind="{{ row.kind }}">
-            <td>{{ row.label }}{% if words.mark(row.kind) %} <span class="usage-mark">{{ words.mark(row.kind) }}</span>{% endif %}</td>
+            <td>{{ row.label }}</td>
             <td>{{ words.date_or_none_recorded(row.created) }}</td>
             <td>{{ words.date_or_none_recorded(row.last_sign_in) }}</td>
             <td>{{ words.YES if row.from_invite else words.NO }}</td>
@@ -86,6 +88,7 @@
         </tbody>
       </table>
     </div>
+    {% endfor %}
     {% endif %}
   </div>
 {% endblock %}

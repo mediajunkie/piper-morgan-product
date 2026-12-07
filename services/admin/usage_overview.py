@@ -75,8 +75,16 @@ TEST_ACCOUNT_NAMES = frozenset(
         "web-scn-a-1020",
         "web-seed-1386",
         "xian-dryrun",
+        # xian's own two accounts, named by him after his first read of the page on beta
+        # (Exec, mail 01M99142CG): with them marked the headline counts outside people.
+        "hosted-xian",
+        "xian",
     }
 )
+
+# The order the page shows its groups in (xian's ask, the same mail): the accounts the
+# headline counts first, then the marked ones.
+GROUP_ORDER = ("person", "seat", "test", "admin")
 
 
 def account_kind(username: str, is_admin: bool) -> str:
@@ -112,6 +120,13 @@ class UsageRow:
 @dataclass
 class UsageOverview:
     rows: List[UsageRow] = field(default_factory=list)
+
+    def groups(self) -> List[tuple]:
+        """The rows by kind, in ``GROUP_ORDER``, leaving out a kind with no rows. Within
+        a group the read's own order stands (by when the account was made)."""
+        by_kind = [(kind, [r for r in self.rows if r.kind == kind]) for kind in GROUP_ORDER]
+        return [(kind, rows) for kind, rows in by_kind if rows]
+
     accounts: int = 0
     more_than_one_day: int = 0
     sent_in_7_days: int = 0
