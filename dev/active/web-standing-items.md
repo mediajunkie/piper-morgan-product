@@ -420,3 +420,5 @@ Served reads after promotion, CXO judges: the Settings "Spending limit" page and
 ### OWED[key: web-compose-wayfinding; to: PPM; by: trigger: PPM go on the four wayfinding fixes]
 **Filed**: 2026-12-07
 Compose page wayfinding change (heading date and slot, next up, first-edit confirm per CXO 01M991T9E4, nbsp strip on paste and save, save line that never lies), then the round-trip test on the five drafts Comms and Docs named. Web's read: 01M991TH87.
+
+**Closed (12-07):** web-2547-served rows 1 to 6 and the optional row served on beta 727d00f99f (mail 01M994CB6D); CXO judging. Later rows (80% warning, part-way on a long file, second provider) only when CXO asks.
