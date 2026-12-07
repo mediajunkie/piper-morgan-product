@@ -403,6 +403,10 @@ async def reserve_account_call(
     if not account_id or turn is None:
         return None
     part_way = turn.paid_calls > 0
+    if turn.refused is not None:
+        # One refusal ends the turn's model calls (the next turn starts fresh), so a
+        # smaller call can't slip through after a larger one was refused.
+        raise _refusal(turn.refused, part_way=turn.refused_part_way)
     upper = upper_usd(model, input_chars, max_tokens)  # an unpriced model is refused
     store = _account_store()
     try:
@@ -411,24 +415,57 @@ async def reserve_account_call(
         count = await store.read(account_id, turn.period_key)
     except Exception as error:  # fail closed: a count that can't be read sends nothing
         _log_account("account_spend_read_failed", account_id, error)
-        raise AccountSpendUnreadable(
-            "REFUSED: the account's spend count could not be read. Nothing was sent.",
-            part_way=part_way,
-        ) from error
+        turn.refused, turn.refused_part_way = "unreadable", part_way
+        raise _refusal("unreadable", part_way=part_way) from error
     with _account_lock:
         owed = _account_unrecorded.get(account_id, (0.0, 0.0))
         committed = count.counted_usd + _account_reserved.get(account_id, 0.0) + owed[0] + owed[1]
         if committed + upper > count.cap_usd:
-            raise AccountSpendCapReached(
-                "REFUSED: this call could take the account past its spending limit for "
-                "the period. Nothing was sent.",
-                part_way=part_way,
-            )
+            turn.refused, turn.refused_part_way = "cap", part_way
+            raise _refusal("cap", part_way=part_way)
         _account_reserved[account_id] = _account_reserved.get(account_id, 0.0) + upper
     turn.paid_calls += 1
     return AccountReservation(
         account_id=account_id, period_key=turn.period_key, model=model, upper=upper
     )
+
+
+def _refusal(kind: str, *, part_way: bool) -> Exception:
+    if kind == "cap":
+        return AccountSpendCapReached(
+            "REFUSED: this call could take the account past its spending limit for the "
+            "period. Nothing was sent.",
+            part_way=part_way,
+        )
+    return AccountSpendUnreadable(
+        "REFUSED: the account's spend count could not be read. Nothing was sent.",
+        part_way=part_way,
+    )
+
+
+async def precheck_account_turn() -> Optional[str]:
+    """Asked once by a route before a turn runs, inside the key binding. Returns
+    ``"cap"`` when the account is already at or past its limit, ``"unreadable"`` when
+    its count can't be read, and None to let the turn run (also when no account is
+    bound). It fixes the turn's period key, so the check, every reserve and every
+    settle in the turn count in the same day."""
+    from services.llm.request_key import request_account_id, request_turn_spend
+
+    account_id = request_account_id()
+    turn = request_turn_spend()
+    if not account_id or turn is None:
+        return None
+    store = _account_store()
+    try:
+        if turn.period_key is None:
+            turn.period_key = await store.current_period_key(account_id)
+        count = await store.read(account_id, turn.period_key)
+    except Exception as error:  # silent-ok: not silent, the caller gets "unreadable" and refuses the turn; logged by account id
+        _log_account("account_spend_read_failed", account_id, error)
+        return "unreadable"
+    if count.counted_usd + account_committed_in_memory(account_id) >= count.cap_usd:
+        return "cap"
+    return None
 
 
 def _release_account(reservation: AccountReservation) -> bool:
@@ -481,12 +518,12 @@ async def settle_account_call(
             _account_unrecorded[account_id] = (again[0] + measured, again[1] + estimated)
         _log_account("account_spend_write_failed", account_id, error)
         return
-    if crossed:
+    if crossed is not None:
         from services.llm.request_key import request_account_id, request_turn_spend
 
         turn = request_turn_spend()
         if turn is not None and request_account_id() == account_id:
-            turn.warning_crossed = True
+            turn.warning_percent = crossed
 
 
 def _log_account(event: str, account_id: str, error: BaseException) -> None:
