@@ -432,3 +432,5 @@ CXO's cheap run: on seat-tester-1 save 0.04 (count about 0.02), upload chapter.p
 ### OWED[key: web-2547-recheck-escaped-refusal; to: Lead; by: trigger: Lead mail that beta carries the fix]
 **Filed**: 2026-12-07
 Seat-tester-1, Anthropic: save a limit that leaves less room than the router estimate (0.05 with count about 0.04; pick by the same rule and say so); turn 1 list turn (80% line expected once), turn 2 the same turn: first form alone, stored on reload; quote the page count before and after the refused turn (unchanged); then save 10. Log PLANNED TURNS first (2).
+
+**Closed (12-07):** web-2547-recheck-escaped-refusal served on a632d48ce0 (both turns first form alone, stored, count unmoved).
