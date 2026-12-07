@@ -15,6 +15,7 @@ Routes:
 - GET /files - Files management page
 - GET /settings/integrations - Integrations management page
 - GET /settings/connected-apps - Connected apps (MCP OAuth clients) page (#1918)
+- GET /settings/usage - admin Usage overview (issue 2572)
 - GET /settings/what-piper-may-do - What Piper may do (grants) page (issue 2135)
 - GET /lists - Lists management page
 - GET /todos - Todos management page
@@ -455,6 +456,34 @@ async def invites_admin_page(request: Request, admin: JWTClaims = Depends(requir
     user_context = _extract_user_context(request)
     return templates.TemplateResponse(
         "settings_invites.html", {"request": request, "user": user_context}
+    )
+
+
+@router.get("/settings/usage", response_class=HTMLResponse)
+async def usage_admin_page(request: Request, admin: JWTClaims = Depends(require_admin)):
+    """Admin Usage page (issue 2572): counts and dates per account, never what anyone
+    wrote. Admin only (users.is_admin, live read, fail closed). Every sentence comes
+    from ``services.admin.usage_words``. When the read fails the page says so and shows
+    no headline and no table: it never shows a zero it could not read."""
+    from services.admin import usage_overview, usage_words
+
+    templates = _get_templates(request)
+    user_context = _extract_user_context(request)
+    overview, load_failed = None, False
+    try:
+        overview = await usage_overview.read_usage_overview()
+    except Exception as e:
+        logger.error("usage_overview_read_failed", error=type(e).__name__)
+        load_failed = True
+    return templates.TemplateResponse(
+        "settings_usage.html",
+        {
+            "request": request,
+            "user": user_context,
+            "words": usage_words,
+            "overview": overview,
+            "load_failed": load_failed,
+        },
     )
 
 
