@@ -100,8 +100,46 @@ else:
   case "$out" in *STALLED*) st=$((st+1));; esac
   printf '%-30s %s\n' "$name" "$out"
 done
+# Coverage (2026-12-07, Lead 01M990PM4K): during a GitHub Actions outage the 2547 landing (582cbc091b) got no
+# Tests run for 7 minutes, and this script still printed 12 green, because it reads the latest COMPLETED runs,
+# all from before the landing. So: find the newest origin/main commit that touches test.yml's own push paths
+# (read from the workflow, not copied here), and check that some Tests run on main, in any state, is for that
+# commit or a descendant. Older than PIPER_CI_UNCOVERED_MIN minutes (default 15) with none: UNCOVERED, exit 1.
+cov=$(cd "$top" && git fetch -q origin main 2>/dev/null; python3 - "$top/.github/workflows/test.yml" <<'EOF'
+import sys, yaml
+y = yaml.safe_load(open(sys.argv[1]))
+on = y.get(True, y.get("on")) or {}
+push = (on.get("push") or {}) if isinstance(on, dict) else {}
+if not isinstance(push, dict):
+    push = {}
+print("\n".join(push.get("paths") or []))
+EOF
+)
+uncov=0; covstate=unmeasured
+if [ -n "$cov" ]; then
+  pathspec=(); while IFS= read -r _p; do [ -n "$_p" ] && pathspec+=(":(glob)$_p"); done <<< "$cov"
+  csha=$(git -C "$top" log -1 --format=%H origin/main -- "${pathspec[@]}" 2>/dev/null)
+  ctime=$(git -C "$top" log -1 --format=%ct "$csha" 2>/dev/null)
+  tshas=$(gh run list --repo "$repo" --workflow test.yml --branch main --limit 20 --json headSha -q '.[].headSha' < /dev/null 2>/dev/null)
+  if [ -z "$csha" ] || [ -z "$tshas" ]; then
+    echo "coverage: could not measure (no code commit or no Tests runs read)"
+  else
+    covered=""
+    for t in $tshas; do git -C "$top" merge-base --is-ancestor "$csha" "$t" 2>/dev/null && { covered="$t"; break; }; done
+    mins=$(( ( $(date +%s) - ctime ) / 60 ))
+    if [ -n "$covered" ]; then
+      covstate=ok; echo "coverage: newest code commit ${csha:0:10} has a Tests run (for ${covered:0:10})"
+    elif [ "$mins" -ge "${PIPER_CI_UNCOVERED_MIN:-15}" ]; then
+      uncov=1; covstate=UNCOVERED; echo "coverage: UNCOVERED: code commit ${csha:0:10} on main for ${mins} min with no Tests run for it or a later commit; the green above predates it"
+    else
+      covstate=pending; echo "coverage: newest code commit ${csha:0:10} is ${mins} min old, no Tests run yet (under ${PIPER_CI_UNCOVERED_MIN:-15} min)"
+    fi
+  fi
+else
+  echo "coverage: could not measure (no push paths read from test.yml)"
+fi
 n=${#wfs[@]}
-echo "main-ci-status: $n workflows: $g green, $r red, $u unmeasured, $st stalled"
-[ "$r" -gt 0 ] || [ "$st" -gt 0 ] && exit 1
+echo "main-ci-status: $n workflows: $g green, $r red, $u unmeasured, $st stalled; coverage $covstate"
+[ "$r" -gt 0 ] || [ "$st" -gt 0 ] || [ "$uncov" -gt 0 ] && exit 1
 [ "$n" -eq 0 ] || [ "$u" -eq "$n" ] && exit 3
 exit 0
