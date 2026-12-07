@@ -107,12 +107,23 @@ _UNBOUND = _UnboundType()
 # keys AND the account they are spent for, in ONE value. The account rides with the
 # keys so that replacing the binding (``shadow_task_context``) drops the account by
 # construction; nobody has to remember to clear a second variable.
+@dataclass
+class TurnSpend:
+    """What the account spend cap remembers for ONE binding (one turn). Shared by
+    every task the turn starts, because they share the binding object."""
+
+    paid_calls: int = 0  # calls sent under this binding; picks CXO's "part way" form
+    period_key: Optional[str] = None  # the account's current period, read once a turn
+    warning_crossed: bool = False  # a settle in this turn crossed the 80% line
+
+
 @dataclass(frozen=True)
 class _Binding:
     keys: Dict[str, str] = field(default_factory=dict)
     # The signed-in account these keys are spent for, or None: an anonymous header
     # key, a seat's run, a shadow task. None means "no account spend cap applies".
     account_id: Optional[str] = None
+    turn: TurnSpend = field(default_factory=TurnSpend, compare=False)
 
     def __repr__(self) -> str:  # never print a key
         return f"<request key binding: {sorted(self.keys)} account={'yes' if self.account_id else 'no'}>"
@@ -270,6 +281,12 @@ def request_account_id() -> Optional[str]:
     """
     value = _user_api_key.get()
     return value.account_id if isinstance(value, _Binding) else None
+
+
+def request_turn_spend() -> Optional[TurnSpend]:
+    """This binding's turn record for the account spend cap, or None when unbound."""
+    value = _user_api_key.get()
+    return value.turn if isinstance(value, _Binding) else None
 
 
 @contextlib.contextmanager
