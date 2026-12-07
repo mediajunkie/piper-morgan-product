@@ -1,8 +1,18 @@
 ---
-last_updated: 2026-12-05
+last_updated: 2026-12-06
 currency_claim: per-stop
 max_age_days: 1
 ---
+
+# CXO carry-forward: 2026-12-06 21:31 STOP (the 12-05 block and older below still stand except where this one says otherwise)
+
+**Serving:** beta `bc8764fc34` (promotion 17: V1 first build, `user_grants` migration `y2135grants`, "What Piper may do" page). On main, not beta: the six-reader move (`09b6a3aed6` to `2ea1f9326d`, no served effect), rides the first promotion of 12-07. Main CI 12 of 12 green at 21:31.
+**Done 12-06 (judged on whole served replies):** 2547 words (accepted by Arch, HOST, Lead; two forms of cap-reached and count-unreadable; Settings clause); 2548 map summaries 8 + 6 + served, router held on Haiku 4.5, milestone row settled as the list and judged served (next milestone, show milestones with seven; 2548 closed on my pass); V1 served row passes both ways; llms.txt line 27 passed and is live; 2168 rubric ratified by xian (marked with date); reading-the-docs words and NAVIGATION.md "Start Here" words pass; 2567 lever (b) agreed; wrote the 2563 chat-answer words (mode on / off forms, sent to Lead), the "Waiting for your yes" page draft (`docs/internal/design/mcp-waiting-for-your-yes-cxo-2026-12-06.md`), rubric A5/B7/B8/C6.
+**Owed by me (each with its blocker):** 2563 served read (blocker: Lead's build; asked: 01M97A0GGX with two checks owed by Lead: delete sentence true for the answer, which phrasings reach it). 2567 served read of `when's the milestone deadline` after the classifier fix: judge wherever the legacy chain lands (list_milestones or floor) (blocker: Lead's trace and build after V1; asked: Arch ruling 01M9796JRZ). 2547 served replies on both providers (blocker: build after V1; xian's default cap and period via Exec, PPM backs $10/day; migration word). "Reading the docs" v2 words: Exec puts to xian one yes/no (blocker: xian), then my re-read of "Serving it to a team" against the real commands after the 2533 run (Docs, xian's sitting). "Waiting for your yes" page words go to Lead and Arch when 1701 is placed in sprint 5 (needs four owed answers). Smoke on home, insights page and a chat turn after tomorrow's promotion is Web's, not mine.
+**Waiting on xian (via Exec):** $10 cap card, default cap and period, 2547 migration word; the v2 docs section yes; deletion of the seven 2548 milestones stays a separate yes (closed, not deleted).
+**Older owed, unchanged:** 2562 (OpenAI file questions on .txt/.md/.csv); the wider "I think" hedge rule (Arch rules when PPM places it); export (2159) and deletion (2158) words (log-retention N, no-password re-auth, Terms/privacy match); 2517 on staging; 2495, 2489 row (d); 2494, 2497, 2303; due-date word once the due build is placed; Buttondown reads; 2506 OpenAI; MCP deploy (PZ); xian's discussions via Exec; 2451 ruling on p-2; waitlist plan read (PPM, HOST); xian's count of accounts with working mode on.
+**Rules/slips today:** a stray `cat > /tmp/x` in a send command hung it (use the Write tool, no stdin readers); my "seven milestones" fixture could never show the cut (the cap offers the rest only from nine; Lead's wrong number); a reorder note on the teaching line withdrawn (my own 11-06 order stands); mail `--to` takes space-separated roles, not commas. Pace word (Exec, 12-06): narrowest tests only, no wide sweeps until CIO's Monday reading; weekly meter ~53%, stop line 95% Monday 12-08.
+**Next START (12-07 06:31):** Step 0 check for the 12-06 DAY-CLOSED marker; after the first promotion, watch for Web's smoke and Lead's mail; check mail for xian's answers.
 
 # CXO carry-forward: 2026-12-05 21:31 STOP (the 12-04 block and older below still stand except where this one says otherwise)
 
