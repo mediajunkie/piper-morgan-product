@@ -4,7 +4,7 @@ alt: ''
 caption: ''
 ---
 
-# Stop the presses!
+# Stop the Presses!
 
 *November 4–7, 2026*
 
