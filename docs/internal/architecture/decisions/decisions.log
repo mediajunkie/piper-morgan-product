@@ -4140,3 +4140,8 @@ Memo 01M789D06MH0JG99YYHNJ756WE.
 - Route tests that reach account_spend stay unstubbed: a test database at head is the contract.
 - Slack's pre-check is owed before 2547 closes.
 - chat_invisible goes 33 to 34 for page:/settings/spending-limit. The way back: the curated "raise my cap" decline turns it into a POINTER and lowers the ceiling one, in the same commit.
+2026-12-07 07:53 PT (Arch) — 2547 (mail 01M98KBNTP):
+- The rollover fix at 2a81820bea CONFORMS: ordered compares, the period only moves forward, three pins.
+- 2547 lands without the chat decline (with PPM and CXO); the page entry stays CHAT_INVISIBLE at 34 until it lands. Landing waits on CXO's save-failure line and the full suite; the promotion on xian's word.
+- The decline's lever is (a), one classifier example giving one name, after landing. Rule 7 screen on both providers; the router's verdict read in the same screen; no extraction regex. (b) is rejected: decline rows keyed to names a model makes up are a moving target.
+- 2567 uses the same lever. The example targets the registered milestone op on both providers; OpenAI's made-up milestone_deadline gets no alias row. One screen may cover both.
