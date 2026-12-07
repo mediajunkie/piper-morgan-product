@@ -1,11 +1,11 @@
 ---
 type: acceptance-instrument
 name: Plugin Surface Acceptance Rubric
-version: v0.1 DRAFT (CXO, 2026-10-24), with v0.2 additions B7, B8, C6 and A5 proposed 2026-12-06 for ratification. Unratified instrument; the gate it serves is ratified (PDR-004 Amendment A, xian 2026-10-23 17:54).
+version: v0.1 DRAFT (CXO, 2026-10-24), with v0.2 additions A5, B7, B8 and C6. RATIFIED by xian 2026-12-06 ("good work by CXO, approved"; decisions.log 2026-12-06 17:56, relayed by Exec 01M973JTVN). The gate it serves is ratified (PDR-004 Amendment A, xian 2026-10-23 17:54).
 owner: CXO
 companion_to: byoc-recomposition-rubric-v0.1.md (scores the host's recomposed replies); colleague-test-rubric.md (scores replies Piper composes)
 serves: PUB #1701 to #1707 (MCP-path increments 2 to 8); production map finding F10; go-ahead approved by xian 2026-10-24 17:28
-last_updated: 2026-10-24
+last_updated: 2026-12-06
 currency_claim: revise-on-first-use
 ---
 
