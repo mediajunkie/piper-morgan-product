@@ -89,7 +89,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #2164 | Waitlist sign-up with batch admission (after the inner-circle invitations) (10-24); scope and acceptance updated 11-02 to xian's waiting-list model (waves or one named person, an early heads-up before the public beta, the list runs through the public beta and ends at production); mechanism pending HOST's comparison
 | #2361 | Pause admission: a switch that stops new accounts until it is turned back on (11-12, PDR-009 G7; PPM filed, Arch rules the mechanism; Lead 1–1.5 days; placed by PPM 18:54) | — |
 | #2165 | Per-account rate and abuse limits, with a user-facing line when a limit is hit (10-24) | — |
-| #2168 | Plugin surface rubric: ratify CXO's v0.1 and run it per increment as the precondition for #1701-#1707 (10-24) | PUB |
+| #2168 | Plugin surface rubric: ratify CXO's v0.1 and run it per increment as the precondition for #1701-#1707 (10-24; ratified by xian 12-06 17:56) | PUB |
 | #2175 | UX: a person arriving through the plugin or MCP endpoint has no clear path to an invite and an account (10-25, CXO; journey grid invited x MCP) | — |
 | #2242 | Hosted MCP: decide who may connect during the beta (no allowlist today; any signed-in account can) (10-31, PPM from PA's MCP ordering; xian's decision via Exec, PPM recommends an allowlist; allowlist served 11-03: MCP v19 `53685c4601`, a listed account reads through both gates, an unlisted one gets the 403 consent page (PA, 13:11); one tool is the whole served surface; last row, a held token refused after `remove`, waits on xian's remove and re-add via Exec) | — |
 | #2183 | Chat ignores a count in "show my last two new issues" and lists every open issue (10-28; moved from V 10-28 with its kin on xian's word) | V |
@@ -230,7 +230,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #2335 | RedisFactory logs the full REDIS_URL at startup; an Upstash URL carries the password (11-09, Lead while building #2334; a credential in server logs, not in git; built, in the push gating now; placed by PPM 11:21) | — |
 | #2528 | Developer docs still list model keys as server environment variables (CONTRIBUTING, TECHNICAL-DEVELOPERS) (Arch, from 2519's diff; placed by PPM 08:08; owner:docs, with CXO's words; trigger: 2519 landing) | — |
 | #2529 | Delete KeychainService.check_migration_status (dead after 2519; reads env model keys) (Arch, from 2519; placed by PPM 08:08; owner:lead; trigger: 2519 landing) | — |
-| #2547 | Per-account spend cap on the person's own key: count from provider usage, tell the person when reached, configurable over time (xian 12-05; placed by PPM 16:48; Arch ruled the mechanism 12-06, 01M95W583A; owner:lead) | — |
+| #2547 | Per-account spend cap on the person's own key: count from provider usage, tell the person when reached, configurable over time (xian 12-05; placed by PPM 16:48; Arch ruled the mechanism 12-06, 01M95W583A; xian set the default at $10 a day 12-06 17:56; builds after V1; owner:lead) | — |
 | #2548 | Piper steers model choice per task deliberately, including sub-steps and subagents on a person's key (BYOC) (xian 12-05; placed by PPM 16:48; Arch ruled the mechanism 12-06, 01M95W583A; owner:lead) | — |
 
 ### C: Connectors complete (45)

@@ -120,6 +120,15 @@ Lead had room while V1 is held, so these moved ahead of the sprint. None of them
 
 **Added to xian's hands:** 2547's default cap and period (PPM: $10 a day); ratify 2168's rubric (CXO's v0.1 plus four checks).
 
+### xian's rulings, 12-06 `17:56` (Exec 01M973J7EE and 01M973JTVN; decisions.log; recorded here by PPM `18:06`)
+- **V1:** the `user_grants` table may go to beta. `lead/v1-user-grants` and migration `y2135grants` land and ride the next promotion (recipe 14, Arch validates).
+- **2547:** the default per-account limit is **$10 a day**. Its build starts once V1 lands.
+- **The team's Anthropic $10-a-day stop:** a lift is a same-day Exec mail for one named run, up to $25. No code change.
+- **Sprint 5 order: documents first.** The documents pass goes ahead of the connector writes (1701, then 1702). This settles the G6 order question above.
+- **2168's rubric is ratified** ("good work by CXO, approved"). Connector pieces can now close against it.
+
+So the two items added to xian's hands above are answered, and the G6 question is closed.
+
 ## Prep, across both weeks
 
 5. **Account deletion (2158): ready to build.** CXO's flow and words are written (`docs/internal/design/account-deletion-flow-cxo-2026-12-04.md`, 12-04). PPM's two calls on it are in decisions.log (12-04): no trash window and no completion email in the first version, either of which xian may overturn. Step 1 (the shared inventory move) is done by whichever of 2158 and 2159 goes first. Lead answered on 12-04 (01M90Z90JVPWVAQSZC51PAZNDS). Sync or async is a build decision, and CXO's "is being deleted" line is true either way. `verify_password` is reused behind a new small route. HOST answered on 12-04 (01M90ZB3QGSBM40WS494MA44FV): "up to about five days" can ship, since it rests on Fly's recorded default. Still owed before the words ship: the log-retention number N, which is xian's live read, and Terms and `/privacy` matching. 2465 (shared chunks) gets Arch's ruling. The build is a later sprint's.
