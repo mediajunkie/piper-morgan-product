@@ -50,19 +50,31 @@ ORDER BY u.created_at, u.username
 
 # xian, 2026-12-07 (relayed by Exec, mail 01M98TNEPW): "My beta test account's username
 # is `mvp-tester`". His own test account, named by him; the page states it in words.
-# The other four are test accounts the agents and xian made on beta, from HOST's own
-# records (mail 01M98VZXWV); none was made by or for an outside person. The list is a
-# FLOOR: HOST knows of two more whose names it does not hold, and beta may hold others.
-# The page says so. The durable answer is issue 2573's second slice: the headline counts
-# only accounts linked to a person on the people list, and this list goes away.
+# The test accounts on beta that don't start with ``seat-``: xian's own list, read by
+# him from the Invites page on 2026-12-07 (Exec, mail 01M98X6RTG), which includes the
+# four HOST had on record (mail 01M98VZXWV). They are test sign-in names, not people.
+# By xian's read 6 accounts on beta belong to real people, so with these marked the
+# headline should count at most 6; more means a test account is missing here. The page
+# says the list may be incomplete. The durable answer is issue 2573's second slice: the
+# headline counts only accounts linked to a person on the people list, and this goes.
 SEAT_PREFIX = "seat-"
 TEST_ACCOUNT_NAMES = frozenset(
     {
+        "betaxian",
+        "drive_test_1812",
         "mvp-tester",
+        "sc-a3",
+        "sc4",
+        "scenario-a",
         "test-acct-2078",
+        "web-agent",
+        "web-fresh-test",
         "web-oauth-test",
         "web-openai-run",
+        "web-pat-test",
+        "web-scn-a-1020",
         "web-seed-1386",
+        "xian-dryrun",
     }
 )
 

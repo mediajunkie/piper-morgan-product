@@ -315,10 +315,18 @@ def test_xians_test_account_is_marked_and_left_out_of_the_headline():
     assert account_kind("mvp-tester", False) == "test"
     assert account_kind("mvp-tester", True) == "test"  # the name wins over the admin flag
     assert account_kind("mvp-tester-2", False) == "person"  # the whole name, not a prefix
-    # HOST's four (mail 01M98VZXWV): test accounts the agents and xian made on beta
-    for name in ("test-acct-2078", "web-oauth-test", "web-openai-run", "web-seed-1386"):
+    # xian's own list of beta's test accounts (Exec, mail 01M98X6RTG), fifteen names
+    # besides the two seat- ones the prefix rule covers.
+    xians = (
+        "web-scn-a-1020 sc-a3 test-acct-2078 web-seed-1386 web-openai-run scenario-a sc4 "
+        "betaxian mvp-tester web-oauth-test web-pat-test web-fresh-test web-agent "
+        "drive_test_1812 xian-dryrun"
+    ).split()
+    assert usage_overview.TEST_ACCOUNT_NAMES == frozenset(xians) and len(xians) == 15
+    for name in xians:
         assert account_kind(name, False) == "test", name
-    assert len(usage_overview.TEST_ACCOUNT_NAMES) == 5
+    for name in ("seat-tester-1", "seat-github-1"):
+        assert account_kind(name, False) == "seat", name
     counted = [
         k for k in ("person", "seat", "test", "admin") if usage_overview.counts_in_headline(k)
     ]
