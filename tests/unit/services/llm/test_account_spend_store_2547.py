@@ -80,8 +80,8 @@ async def test_no_row_reads_as_zero_against_the_default(accounts):
 @pytest.mark.asyncio
 async def test_adds_in_one_period_accumulate_per_account(accounts):
     me, other = accounts
-    assert await store.add(me, DAY1, 0.25, 0.0, **KW) is False
-    assert await store.add(me, DAY1, 0.50, 0.125, **KW) is False
+    assert await store.add(me, DAY1, 0.25, 0.0, **KW) is None
+    assert await store.add(me, DAY1, 0.50, 0.125, **KW) is None
     await store.add(other, DAY1, 1.0, 0.0, **KW)
     assert (await store.read(me, DAY1)).counted_usd == pytest.approx(0.875)
     assert (await store.read(other, DAY1)).counted_usd == pytest.approx(1.0)
@@ -98,7 +98,7 @@ async def test_a_row_from_an_earlier_period_reads_as_zero_and_the_next_add_resta
     # read time: the row still says day 1, so day 2 counts as zero, with no job run
     count = await store.read(me, DAY2)
     assert (count.counted_usd, count.cap_usd) == (0.0, 20.0)
-    assert await store.add(me, DAY2, 0.5, 0.0, **KW) is False
+    assert await store.add(me, DAY2, 0.5, 0.0, **KW) is None
     row = await _row(me)
     assert row["period_key"] == DAY2
     assert float(row["measured_usd"]) == 0.5 and float(row["estimated_usd"]) == 0.0
@@ -109,23 +109,23 @@ async def test_a_row_from_an_earlier_period_reads_as_zero_and_the_next_add_resta
 @pytest.mark.asyncio
 async def test_the_80_percent_mark_is_set_once_by_the_add_that_crosses_it(accounts):
     me = accounts[0]
-    assert await store.add(me, DAY1, 7.99, 0.0, **KW) is False  # $7.99 of $10
-    assert await store.add(me, DAY1, 0.01, 0.0, **KW) is True  # $8.00: this one crosses
-    assert await store.add(me, DAY1, 0.50, 0.0, **KW) is False  # already marked
-    assert await store.add(me, DAY1, 5.00, 0.0, **KW) is False  # past the limit, still once
+    assert await store.add(me, DAY1, 7.99, 0.0, **KW) is None  # $7.99 of $10
+    assert await store.add(me, DAY1, 0.01, 0.0, **KW) == 80  # $8.00: this one crosses
+    assert await store.add(me, DAY1, 0.50, 0.0, **KW) is None  # already marked
+    assert await store.add(me, DAY1, 5.00, 0.0, **KW) is None  # past the limit, still once
 
 
 @pytest.mark.asyncio
 async def test_a_first_add_that_alone_crosses_the_mark_says_so(accounts):
-    assert await store.add(accounts[0], DAY1, 0.0, 8.5, **KW) is True
+    assert await store.add(accounts[0], DAY1, 0.0, 8.5, **KW) == 85
 
 
 @pytest.mark.asyncio
 async def test_the_mark_follows_the_persons_own_limit(accounts):
     me = accounts[0]
     await store.set_cap(me, 100)
-    assert await store.add(me, DAY1, 79.0, 0.0, **KW) is False
-    assert await store.add(me, DAY1, 1.0, 0.0, **KW) is True
+    assert await store.add(me, DAY1, 79.0, 0.0, **KW) is None
+    assert await store.add(me, DAY1, 1.0, 0.0, **KW) == 80
 
 
 @pytest.mark.asyncio

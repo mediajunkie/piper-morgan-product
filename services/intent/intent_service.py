@@ -2134,6 +2134,21 @@ class IntentService:
             except Exception:
                 pass  # Best-effort — don't block response delivery
 
+            # Issue 2547: the spending-limit lines, CXO's words, placed by code LAST and
+            # before the turn is stored, so history holds what the person saw. A call
+            # refused during this turn appends the part-way form (a model call was sent
+            # first) or the after-a-handler form (none was); the reply above is never
+            # replaced or edited (Arch 01M98GHKM1). Else, once a period, the 80% line.
+            try:
+                from services.llm.account_spend_words import spend_lines_for_turn
+
+                for _spend_line in spend_lines_for_turn():
+                    result.message = f"{result.message}\n\n{_spend_line}"
+            except (
+                Exception
+            ) as e:  # silent-ok: logged; a line about the limit must never block the answer
+                self.logger.warning("account_spend_line_failed", error=type(e).__name__)
+
             await self._save_conversation_turn(
                 session_id=effective_session_id,
                 user_message=message,

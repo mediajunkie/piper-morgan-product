@@ -33,6 +33,7 @@ from services.llm.request_key import (  # #1185: per-user LLM key rail
     UserLLMKeyRequiredError,
     request_api_key,
 )
+from services.llm.spend_cap import SpendCapReached, SpendCapUncounted
 from web.utils.llm_key import (  # #1185; #1819/#1823 (any-provider binding + openai resolver)
     resolve_user_llm_binding,
     resolve_user_openai_key,
@@ -67,6 +68,20 @@ SEARCH_KEY_REQUIRED_DETAIL = (
     "Document search needs an OpenAI API key of your own. "
     "Add one in Settings → LLM API Keys, then try again. Nothing was charged."
 )
+
+
+def _spend_refusal_http(refusal: Exception, account_id: str) -> UserFacingHTTPException:
+    """Issue 2547: a document request stopped by the person's spending limit, or by a
+    count that can't be read. One request, so the whole-turn form of CXO's line."""
+    from services.llm.account_spend_words import CAP_FIRST_LINE, UNREADABLE_FIRST_LINE
+
+    if isinstance(refusal, SpendCapReached):
+        logger.warning("documents_spend_refusal_2547", user_id=account_id, kind="cap")
+        return UserFacingHTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=CAP_FIRST_LINE)
+    logger.warning("documents_spend_refusal_2547", user_id=account_id, kind="unreadable")
+    return UserFacingHTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=UNREADABLE_FIRST_LINE
+    )
 
 
 async def _resolve_key_or_refuse(user_id: str):
@@ -148,6 +163,11 @@ async def analyze_document(
             detail=DOCUMENT_NOT_FOUND_MESSAGE,  # issue 2432: never the exception's text
         )
 
+    except (SpendCapReached, SpendCapUncounted) as spend_refusal:
+        # Issue 2547: the person's own spending limit (or its count) stopped this. It
+        # gets CXO's line, never the 500 below and never the exception's text.
+        raise _spend_refusal_http(spend_refusal, current_user.sub)
+
     except HTTPException:
         # #1807: a deliberate HTTP refusal (the key-required 403, or a validation
         # 400) must reach the client as-is. Without this, the broad handler below
@@ -219,6 +239,11 @@ async def ask_question_about_document(
             detail=DOCUMENT_NOT_FOUND_MESSAGE,  # issue 2432: never the exception's text
         )
 
+    except (SpendCapReached, SpendCapUncounted) as spend_refusal:
+        # Issue 2547: the person's own spending limit (or its count) stopped this. It
+        # gets CXO's line, never the 500 below and never the exception's text.
+        raise _spend_refusal_http(spend_refusal, current_user.sub)
+
     except HTTPException:
         # #1807: a deliberate HTTP refusal (the key-required 403, or a validation
         # 400) must reach the client as-is. Without this, the broad handler below
@@ -288,6 +313,11 @@ async def summarize_document(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=DOCUMENT_NOT_FOUND_MESSAGE,  # issue 2432: never the exception's text
         )
+
+    except (SpendCapReached, SpendCapUncounted) as spend_refusal:
+        # Issue 2547: the person's own spending limit (or its count) stopped this. It
+        # gets CXO's line, never the 500 below and never the exception's text.
+        raise _spend_refusal_http(spend_refusal, current_user.sub)
 
     except HTTPException:
         # #1807: a deliberate HTTP refusal (the key-required 403, or a validation
@@ -365,6 +395,11 @@ async def compare_documents(
             detail=DOCUMENT_NOT_FOUND_MESSAGE,  # issue 2432: never the exception's text
         )
 
+    except (SpendCapReached, SpendCapUncounted) as spend_refusal:
+        # Issue 2547: the person's own spending limit (or its count) stopped this. It
+        # gets CXO's line, never the 500 below and never the exception's text.
+        raise _spend_refusal_http(spend_refusal, current_user.sub)
+
     except HTTPException:
         # Re-raise HTTP exceptions
         raise
@@ -439,6 +474,11 @@ async def reference_in_conversation(
             detail=DOCUMENT_NOT_FOUND_MESSAGE,  # issue 2432: never the exception's text
         )
 
+    except (SpendCapReached, SpendCapUncounted) as spend_refusal:
+        # Issue 2547: the person's own spending limit (or its count) stopped this. It
+        # gets CXO's line, never the 500 below and never the exception's text.
+        raise _spend_refusal_http(spend_refusal, current_user.sub)
+
     except HTTPException:
         # #1807: a deliberate HTTP refusal (the key-required 403, or a validation
         # 400) must reach the client as-is. Without this, the broad handler below
@@ -507,6 +547,11 @@ async def search_documents(
             user_id=current_user.user_id,
         )
         return result
+
+    except (SpendCapReached, SpendCapUncounted) as spend_refusal:
+        # Issue 2547: the person's own spending limit (or its count) stopped this. It
+        # gets CXO's line, never the 500 below and never the exception's text.
+        raise _spend_refusal_http(spend_refusal, current_user.sub)
 
     except LLMKeyRequiredError as e:
         # A spend refusal that surfaced from the embedding layer itself (#1819) —

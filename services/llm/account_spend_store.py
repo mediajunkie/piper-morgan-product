@@ -106,7 +106,9 @@ _ADD = text(
             ELSE NULL END,
         period_key = :pk,
         updated_at = CAST(:now AS timestamptz)
-    RETURNING (warned_at IS NOT NULL AND warned_at = CAST(:now AS timestamptz)) AS crossed
+    RETURNING (warned_at IS NOT NULL AND warned_at = CAST(:now AS timestamptz)) AS crossed,
+              measured_usd + estimated_usd AS used,
+              COALESCE(cap_usd, CAST(:default_cap AS numeric)) AS cap
     """
 )
 
@@ -120,10 +122,11 @@ async def add(
     default_cap_usd: float,
     warn_fraction: float,
     now: Optional[datetime] = None,
-) -> bool:
+) -> Optional[int]:
     """Add one call's dollars to the account's row in ONE statement, starting a new
-    period when the row's differs. Returns True when THIS add set the 80% mark, which
-    happens once a period: two turns at once can't both get True."""
+    period when the row's differs. Returns the percent of the limit now used when
+    THIS add set the 80% mark, else None. The mark is set once a period, so two turns
+    at once can't both get a number."""
     from services.database.session_factory import AsyncSessionFactory
 
     async with AsyncSessionFactory.session_scope() as session:
@@ -140,9 +143,11 @@ async def add(
                 "now": now or _now(),
             },
         )
-        crossed = bool(result.scalar())
+        row = result.first()
         await session.commit()
-    return crossed
+    if row is None or not row.crossed:
+        return None
+    return int(float(row.used) / float(row.cap) * 100) if float(row.cap) > 0 else None
 
 
 async def view(account_id: str) -> AccountSpendView:

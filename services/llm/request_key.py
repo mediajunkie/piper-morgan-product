@@ -114,7 +114,16 @@ class TurnSpend:
 
     paid_calls: int = 0  # calls sent under this binding; picks CXO's "part way" form
     period_key: Optional[str] = None  # the account's current period, read once a turn
-    warning_crossed: bool = False  # a settle in this turn crossed the 80% line
+    # Set when a settle in this turn crossed the 80% line: the percent used, for the
+    # one warning line the reply carries.
+    warning_percent: Optional[int] = None
+    # Set when a call in this turn was refused for the account's limit ("cap") or an
+    # unreadable count ("unreadable"). Held here, by reference in the binding, so a
+    # refusal inside a child task reaches the route, and so it can never touch another
+    # account's turn (Arch 01M98GHKM1, HOST 01M98GGJPQ). Every later call in the turn
+    # is refused the same way; the next turn starts fresh.
+    refused: Optional[str] = None
+    refused_part_way: bool = False
 
 
 @dataclass(frozen=True)

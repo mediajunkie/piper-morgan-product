@@ -32,7 +32,7 @@ class FakeStore:
         self.adds = []
         self.fail_read = False
         self.fail_add = False
-        self.crossed = False
+        self.crossed = None  # the percent the next add reports at the 80% mark
         self.period_reads = 0
 
     async def current_period_key(self, account_id):
@@ -178,8 +178,89 @@ async def test_a_refusal_is_per_call_a_raised_limit_lets_the_next_call_through(s
     with bound():
         with pytest.raises(sc.AccountSpendCapReached):
             await sc.reserve_account_call(MODEL, 3000, 500)
-        store.cap = 25.0  # the person saved a higher limit in Settings
+    store.cap = 25.0  # the person saved a higher limit in Settings
+    with bound():  # their next message
         assert await sc.reserve_account_call(MODEL, 3000, 500) is not None
+
+
+@pytest.mark.asyncio
+async def test_one_refusal_ends_the_turns_model_calls_even_a_smaller_one(store):
+    store.cap = 0.02
+    with bound():
+        with pytest.raises(sc.AccountSpendCapReached):
+            await sc.reserve_account_call(MODEL, 30_000, 4000)  # too big for $0.02
+        with pytest.raises(sc.AccountSpendCapReached) as again:
+            await sc.reserve_account_call(MODEL, 30, 5)  # would fit, but the turn is over
+        assert again.value.part_way is False
+        assert rk.request_turn_spend().refused == "cap"
+    with bound():
+        assert await sc.reserve_account_call(MODEL, 30, 5) is not None
+
+
+@pytest.mark.asyncio
+async def test_a_refusal_inside_a_gathered_task_is_seen_by_the_code_that_started_the_turn(store):
+    """Arch's pin: the mark is held by reference in the binding, not set on a copied
+    context, so the route sees a refusal that happened in a child task."""
+    import asyncio
+
+    store.counted = 10.0
+
+    async def child():
+        try:
+            await sc.reserve_account_call(MODEL, 3000, 500)
+        except sc.SpendCapReached:
+            return "swallowed, as the reply paths do"
+
+    with bound():
+        assert rk.request_turn_spend().refused is None
+        await asyncio.gather(child(), child())
+        await asyncio.get_running_loop().create_task(child())
+        assert rk.request_turn_spend().refused == "cap"
+
+
+@pytest.mark.asyncio
+async def test_one_accounts_refusal_leaves_another_accounts_concurrent_turn_untouched(
+    monkeypatch,
+):
+    """HOST's pin: the mark is per turn, never a module or process variable."""
+    import asyncio
+
+    other = "99999999-8888-7777-6666-555555555555"
+    stores = {ACCOUNT: FakeStore(counted=10.0), other: FakeStore()}
+
+    class Routed:
+        async def current_period_key(self, account_id):
+            return "2026-12-07"
+
+        async def read(self, account_id, period_key):
+            return await stores[account_id].read(account_id, period_key)
+
+        async def add(self, account_id, *a, **kw):
+            return await stores[account_id].add(account_id, *a, **kw)
+
+    monkeypatch.setattr(sc, "_account_store", lambda: Routed())
+    sc._account_reserved.clear()
+    sc._account_unrecorded.clear()
+    a_refused = asyncio.Event()
+    seen = {}
+
+    async def turn_a():
+        with bound(ACCOUNT):
+            with pytest.raises(sc.AccountSpendCapReached):
+                await sc.reserve_account_call(MODEL, 3000, 500)
+            a_refused.set()
+            seen["a"] = rk.request_turn_spend().refused
+
+    async def turn_b():
+        with bound(other):
+            await a_refused.wait()  # B's turn is open while A is refused
+            r = await sc.reserve_account_call(MODEL, 3000, 500)
+            await sc.settle_account_call(r, {"input_tokens": 1000, "output_tokens": 200})
+            seen["b"] = rk.request_turn_spend().refused
+
+    await asyncio.gather(turn_a(), turn_b())
+    assert seen == {"a": "cap", "b": None}
+    assert len(stores[other].adds) == 1 and stores[ACCOUNT].adds == []
 
 
 @pytest.mark.asyncio
@@ -195,12 +276,14 @@ async def test_a_new_period_lets_the_next_call_through(store):
 
 @pytest.mark.asyncio
 async def test_calls_in_flight_count_against_the_limit(store):
-    with bound():
+    with bound():  # one turn, its call still in flight
         first = await sc.reserve_account_call(MODEL, 3000, 500)
         store.cap = first.upper * 1.5  # room for one such call, not two
-        with pytest.raises(sc.AccountSpendCapReached):
-            await sc.reserve_account_call(MODEL, 3000, 500)
+        with bound():  # the same person's second turn, at the same time
+            with pytest.raises(sc.AccountSpendCapReached):
+                await sc.reserve_account_call(MODEL, 3000, 500)
         await sc.settle_account_call(first, {"input_tokens": 10, "output_tokens": 1})
+    with bound():
         assert await sc.reserve_account_call(MODEL, 3000, 500) is not None
 
 
@@ -274,11 +357,52 @@ async def test_the_settle_that_crosses_the_mark_tells_the_turn(store):
     with bound():
         r = await sc.reserve_account_call(MODEL, 300, 50)
         await sc.settle_account_call(r, {"input_tokens": 10, "output_tokens": 1})
-        assert rk.request_turn_spend().warning_crossed is False
-        store.crossed = True
+        assert rk.request_turn_spend().warning_percent is None
+        store.crossed = 83
         r = await sc.reserve_account_call(MODEL, 300, 50)
         await sc.settle_account_call(r, {"input_tokens": 10, "output_tokens": 1})
-        assert rk.request_turn_spend().warning_crossed is True
+        assert rk.request_turn_spend().warning_percent == 83
+
+
+# --- the check before a turn starts -------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_the_check_before_a_turn(store):
+    with bound():
+        assert await sc.precheck_account_turn() is None
+    store.counted = 10.0
+    with bound():
+        assert await sc.precheck_account_turn() == "cap"  # at the limit, not only past it
+    store.counted, store.fail_read = 0.0, True
+    with bound():
+        assert await sc.precheck_account_turn() == "unreadable"
+    with rk.request_api_key("anonymous-header-key"):
+        assert await sc.precheck_account_turn() is None
+    assert await sc.precheck_account_turn() is None  # nothing bound
+
+
+@pytest.mark.asyncio
+async def test_the_check_counts_what_this_process_holds_in_memory(store):
+    store.cap = 0.05
+    with bound():
+        r = await sc.reserve_account_call(MODEL, 300, 50)
+        store.fail_add = True
+        await sc.settle_account_call(r, {"input_tokens": 10_000, "output_tokens": 1_500})  # $0.0525
+    with bound():
+        assert await sc.precheck_account_turn() == "cap"
+
+
+@pytest.mark.asyncio
+async def test_the_check_and_every_call_in_the_turn_use_one_period_key(store):
+    with bound():
+        await sc.precheck_account_turn()
+        for _ in range(2):
+            r = await sc.reserve_account_call(MODEL, 300, 50)
+            await sc.settle_account_call(r, {"input_tokens": 10, "output_tokens": 1})
+        assert rk.request_turn_spend().period_key == "2026-12-07"
+    assert store.period_reads == 1
+    assert {add[1] for add in store.adds} == {"2026-12-07"}
 
 
 # --- the run cap beside it ----------------------------------------------------------
