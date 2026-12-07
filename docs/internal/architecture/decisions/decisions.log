@@ -4133,3 +4133,4 @@ Memo 01M789D06MH0JG99YYHNJ756WE.
 - One row per account (period on the row, the limit outlives it), accepted. The add and rollover are one atomic statement that also clears warned_at for an older period.
 - The period is the person's day. The key is computed once per turn and used for the pre-check, every reserve and every settle.
 - Before landing: I read z2547spend and the store; HOST reads custody; CXO reads the lines.
+2026-12-07 07:15 PT (Arch) — Promotion 18 VALIDATED: beta healthy at f041c221c8 (run 47848761892, 07:00-07:03). bc8764fc34 and 2ea1f9326d are both its ancestors. The alembic diff from promotion 17 is empty. The runtime diff is exactly the reader move's eight files (+76/-209). release_command completed successfully. Web's smoke (01M98GS0T3) passes on all four with no grants: no Recently block, the insights page loads, the list turn carries no soft offer, the grants page is unchanged.
