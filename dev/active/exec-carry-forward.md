@@ -16,7 +16,7 @@
 5. The first promotion of the day carries the V1 reader move (09b6a3aed6..2ea1f9326d, no migration); Web smoke-checks after. Watch for Lead's and Web's mail.
 
 ## xian's queue for Monday (rollup queue, in order)
-1. Beta sends, if not finished Sunday: run of show https://claude.ai/artifact/LQ1hwtSpFSguyQCGtgZTeR, letters https://claude.ai/artifact/SgVpRb2XWrpoBUTM6rSY17. Once done: send HOST the date and counts by role (tester update, self-host notes A and B, waitlist), no names, codes masked, for the custody row. Status unknown at close: xian has not reported.
+1. Beta sends: DONE 12-07 (update to 14; self-host A and B; five waitlist invitations; waitlist empty). HOST has names privately (designinproduct d26b17c051, 3ba71ed20c). Web auditing the sign-up path to Buttondown (01M98ZBKM6); Web and CXO watch new accounts' first turns.
 2. Ship 072 week review in conversation (he agreed: after the beta invitations). ship-kickoff says reviews 9/9, synthesis written, not discussed, no draft. Ship publishes Tue 12-08. Notify Janus after the talk.
 3. 2533 VPN self-host run, "Let's plan to do the VPN self-host test tomorrow" (12-06). About 30 minutes. Get a time; tell Docs (Docs fast-forwards the VM first). Card: `dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md`. Part 1 ready; 2538 landed.
 4. llms.txt v2: DONE 12-07, website f95cff9, verified live; Janus told (designinproduct 78daf7df28).
@@ -55,3 +55,4 @@
 - 2572 usage overview (read-only, no migration) then 2573 people list (migration, HOST custody, xian's word for promotion). PPM 01M98S4CXM. Correction (HOST 01M98SV4T1): HOST will NOT read beta by hand; a live read is xian's hand, and 2572's page replaces it. Before 2573's build: xian reads how many accounts have is_admin true (a count), or the people routes get a stricter gate; card it when Lead starts 2573. Arch's conditions 01M98SS0KM.
 - xian's minute: count Redeemed rows among the 14 testers' codes on beta Settings > Invites (HOST 01M98V9SA0 lists the masked codes); tell HOST the number. 2572 lands first, then promote; xian's own served look at the page (no seat is admin). HOST's human-side plan 01M98V9SA0 for xian to react to (dossier: HOST prefers role and purpose only).
 - 2547 APPROVED 10:20 (decisions.log; Lead 01M98VRCE7). Promotion after 2572's. Docs 01M98VS276: clean-Mac run card + Windows read. HOST 01M98VRWWC: A sent, Nancy note, her code row to reconcile.
+- xian's minutes (rollup): /settings/usage look (closes 2572); sprint 4 draft ratify (PPM 01M99066VZ); Buttondown Tags look. 2547 on main 582cbc091b, promotes on main green.

@@ -200,6 +200,13 @@ CHAT_POINTERS = {
         "chat its 'what can you do without asking?' answer, makes this a POINTER and "
         "lowers the ceiling to 32 in the same commit",
     ),
+    "page:/settings/spending-limit": CHAT_INVISIBLE(
+        issue=2547,
+        note="the person's own spending limit (Arch's ruling 01M95W583A item 4: only "
+        "the signed-in person, on this page, changes it; chat may point here and never "
+        "writes). Becomes a POINTER when the 'raise my cap' decline lands with its "
+        "corpus rows",
+    ),
     "page:/settings/connected-apps": CHAT_INVISIBLE(
         issue=1918, note="settings-only MCP-connection revoke surface; no chat utterance maps here"
     ),
@@ -216,6 +223,13 @@ CHAT_POINTERS = {
         note=(
             "admin-only operator page (require_admin); by design: no chat or agent "
             "path sets an account flag (Arch 2026-11-14)"
+        ),
+    ),
+    "page:/settings/usage": CHAT_INVISIBLE(
+        issue=2572,
+        note=(
+            "admin-only operator page (require_admin); counts and dates only, by design: "
+            "no chat or agent path reads account usage"
         ),
     ),
     "page:/settings/invites": CHAT_INVISIBLE(

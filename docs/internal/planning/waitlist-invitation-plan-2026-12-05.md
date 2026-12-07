@@ -2,6 +2,13 @@
 
 **Status:** DRAFT. Exec asked PPM and HOST for one page xian can act from (his 12-05 words: "All the waitlistees need invite codes, right? what is the plan for that?"). HOST wrote sections 1, 5, 6, 7 and the custody half of 8. PPM owns 2 and 3, CXO the words in 4. No name or address is in this file; nothing is minted or sent.
 
+## Outcome, 12-07 (recorded by PPM `11:26`, from Exec 01M98ZBKM6)
+
+- **xian invited the whole waitlist on 12-07**, five people, one code each, rather than in batches ("The waiting list is small … The wait list is now empty."). So sections 2 and 3 (the readiness bar and the batch sizes) are **superseded**: there are no more batches from this list.
+- **What still applies:** section 7's watch, now over these five. Web and CXO watch for a first-turn failure or a critical report. 2572's Usage page shows who has signed up and used it, once it's on beta.
+- **Section 1's tag claim, audited (Web 01M98ZKG4C):** the site's one form (`/try/beta/`) does POST `email` and `tag=beta-waitlist` to Buttondown's embed-subscribe endpoint, verified in source and on the live page. Whether the tag lands is a Buttondown setting: Tags must be switched on (Settings → General → Features), and the docs say the embed should be a plain form post, not a `fetch`. Both are unverified, and only xian can see them. Until one sign-up is seen carrying the tag, the waitlist can't be told apart from the rest of the list by tag.
+- **Future sign-ups** go to Buttondown as before, and xian tracks them on the people list (2573) when it exists.
+
 ## 1. Who is on the waitlist (count and roles only)
 - The source is Buttondown (the `/try/` form's waiting-list sign-ups). **Only xian can read it:** HOST has no Buttondown access and sees no addresses. The count and the mix by role are therefore **unknown to HOST**; xian (or PPM from his export) states them here before anything is minted: *[count]*, *[by role: practitioners, expert friends, others]*.
 - **How the list is filled (Web, from the website repo, 01M94FN5S4W2):** the beta page posts the address to Buttondown's embed-subscribe endpoint with a tag `beta-waitlist`; the same list holds other newsletter subscribers under other tags, so the waitlist count is **the count of subscribers with that tag**. Buttondown sends a **double opt-in** confirmation, so only **confirmed** subscribers can be mailed an invitation; the count should say confirmed only. The form requires a privacy-policy checkbox first.

@@ -1,3 +1,4 @@
+<!-- discussed: 2026-12-07 -->
 <title>Ship 072 Week Review</title>
 
 
@@ -32,11 +33,15 @@ footer{margin-top:36px;color:var(--muted);font-size:.82rem;border-top:1px solid 
 <h1>Ship #072: the week of Nov 27&ndash;Dec 3</h1>
 <p class="meta">Exec synthesis for our discussion, before any Ship draft. Sources: all ten workstream reviews (filed 05:07 to 05:21 today), my own logs, and counts run this morning. Draft 1, Fri 12-04, 05:13. This is sprint 3&rsquo;s first week (11-27 to 12-10). #072 publishes Tue 12-08.</p>
 
-<div class="bluf">
-<p><b>Bottom line.</b> Invitations are close. The team&rsquo;s side of the GitHub move is done: the classic connect is retired (2261, 11-27), and the App build closed after your sitting on 12-01 (2342). Two pieces remain. The callback steps on today&rsquo;s card (2282) are yours. The one-login-one-account fix (2457) is Lead&rsquo;s promotion this morning, on your yes from last night. Once both are served, PPM sends you the lift memo.</p>
-<p><b>Goals:</b> 2 met, 1 met a week early, 1 partly, 1 prepared but not held. Paths A and B were served on fresh accounts on day one. The documents build planned for week 2 was done on day two. The document-model discussion has its prep on main, but it hasn&rsquo;t been held.</p>
-<p><b>The week in numbers:</b> 25 updates to beta (one with a migration, on your yes), 36 issues closed and 50 opened, the failing-test backlog down from 20 to 0, main CI 12 of 12 green, and 3 posts out on their days.</p>
-</div>
+<h2>Sprint 3&rsquo;s goals, week 1</h2>
+<p><b>2 of 5 met</b> (one of them a week early), <b>3 in progress</b>: invitations mostly done, deletion prep partly, the document-model discussion prepared but not held.</p>
+<ul>
+<li><span class="tag warn">mostly</span> <b>1. Invitations: everything the team can do is done.</b> 2261 closed 11-27. 2342 closed 12-01 at 23:04, after your sitting (Step G parts 2 and 3, the revoke). Still open: 2282 (your callback steps today), and 2457, which is built and promotes this morning. Companion self-host copy: 2474 owner-first sign-up is on beta (12-01), and the guide is written through steps 6 and 8. It still marks the owner setup &ldquo;not yet run&rdquo; until someone runs it on a clean machine. 2473 (one Google project) waits on your choice of home; Lead and Arch both say the verified Alpha project.</li>
+<li><span class="tag ok">met</span> <b>2. Paths A and B on a fresh account.</b> Both were served 11-27, and CXO passed both on whole replies.</li>
+<li><span class="tag warn">not held</span> <b>3. The document-model discussion.</b> Prep done 11-27: Arch&rsquo;s map and comparison, CXO&rsquo;s person-side steps, PPM&rsquo;s read. It was one of your four asks on 12-01, and the Step G sitting took that day. I didn&rsquo;t put a new date to you after that. That one is mine.</li>
+<li><span class="tag ok">met early</span> <b>4. Documents tell the truth (a week-2 goal).</b> A <code>.docx</code> upload is read, and a summary says how much of the file it covered (2443, 2444). Served and closed 11-28.</li>
+<li><span class="tag warn">partly</span> <b>5. Account deletion prep.</b> Arch ruled 11-27: the purge engine exists, and every table needs a rule. Arch also filed 2465 for chunks shared by two owners. CXO&rsquo;s flow is still owed.</li>
+</ul>
 
 <h2>At a glance</h2>
 <div class="tbl"><table>
@@ -49,15 +54,6 @@ footer{margin-top:36px;color:var(--muted);font-size:.82rem;border-top:1px solid 
 <tr><td>Published</td><td>3 of 3</td><td>&ldquo;Mark One Eyeball&rdquo; (Sat 11-28), Ship #071 &ldquo;Signed In&rdquo; (Tue 12-01), &ldquo;Ready or Not&rdquo; (Thu 12-03). All on their days, all distributed (calendar CSV).</td></tr>
 <tr><td>Beta today</td><td><code>016b433cf6</code></td><td>Since 12-02 16:31. Lead promotes 2457 from 07:00 today.</td></tr>
 </table></div>
-
-<h2>Sprint 3&rsquo;s goals, week 1</h2>
-<ul>
-<li><span class="tag warn">mostly</span> <b>1. Invitations: everything the team can do is done.</b> 2261 closed 11-27. 2342 closed 12-01 at 23:04, after your sitting (Step G parts 2 and 3, the revoke). Still open: 2282 (your callback steps today), and 2457, which is built and promotes this morning. Companion self-host copy: 2474 owner-first sign-up is on beta (12-01), and the guide is written through steps 6 and 8. It still marks the owner setup &ldquo;not yet run&rdquo; until someone runs it on a clean machine. 2473 (one Google project) waits on your choice of home; Lead and Arch both say the verified Alpha project.</li>
-<li><span class="tag ok">met</span> <b>2. Paths A and B on a fresh account.</b> Both were served 11-27, and CXO passed both on whole replies.</li>
-<li><span class="tag warn">not held</span> <b>3. The document-model discussion.</b> Prep done 11-27: Arch&rsquo;s map and comparison, CXO&rsquo;s person-side steps, PPM&rsquo;s read. It was one of your four asks on 12-01, and the Step G sitting took that day. I didn&rsquo;t put a new date to you after that. That one is mine.</li>
-<li><span class="tag ok">met early</span> <b>4. Documents tell the truth (a week-2 goal).</b> A <code>.docx</code> upload is read, and a summary says how much of the file it covered (2443, 2444). Served and closed 11-28.</li>
-<li><span class="tag warn">partly</span> <b>5. Account deletion prep.</b> Arch ruled 11-27: the purge engine exists, and every table needs a rule. Arch also filed 2465 for chunks shared by two owners. CXO&rsquo;s flow is still owed.</li>
-</ul>
 
 <h2>What a user can do now that they couldn&rsquo;t on 11-26</h2>
 <p>Each line rests on a served read as recorded on its issue (Web&rsquo;s quotes, CXO&rsquo;s pass, PPM&rsquo;s tick). I re-ran none.</p>
@@ -92,20 +88,22 @@ footer{margin-top:36px;color:var(--muted);font-size:.82rem;border-top:1px solid 
 </ul>
 
 <h2>By workstream</h2>
+<p>Each line starts with how the workstream advanced sprint 3&rsquo;s five goals (from its own review), then what it did. Goals 3 and 5 were the two nobody moved this week.</p>
 <ul>
-<li><b>Engineering (Lead):</b> 25 promotions, the failure backlog to 0, time limits on all three deploy steps (2471; the limit fired for real on 12-03 and was followed), a promote precheck (2486), 2457 built, and 85 stale branches listed for you to delete.</li>
-<li><b>Architecture (Arch):</b> 200 rulings in decisions.log; the most were on 2476, 2460, 2261, 2459 and 2457. 2410 landed. New standing rule: deploy MCP only when beta has run every migration on main (the guard is 2504). 2149 (catalog shape) slipped and is next.</li>
-<li><b>Experience (CXO):</b> judged every served row on whole replies. Wrote the confirm, refusal and decline lines, including 2457&rsquo;s refusal, checked byte for byte against the diff. Filed 2487, 2488, 2493 and 2497.</li>
-<li><b>Product (PPM):</b> kept the Production plan matching GitHub daily (339 open). Rulings as acceptance owner for 2476, 2488, 2457 and 2503. Wrote your 2282 card from the code and corrected two errors in it.</li>
-<li><b>Methodology (CIO):</b> tests that can&rsquo;t fail, measured and fixed with Lead. The skill-candidate cycle: you accepted all ten. The fleet <code>fly</code> deny. The branch sweep: 237 more branches classed for deletion, waiting on your yes.</li>
-<li><b>Trust (HOST):</b> custody reads on 2475, 2443, 2469, 2471, 2468, 2282, 2503 and 2457. Option (b) for the callbacks was dropped as unsafe. Records your words as relayed.</li>
-<li><b>Connector (PZ):</b> read every promotion against the MCP server&rsquo;s imports, and filed 2468 and 2472. Proved on 12-01 that removing a connector cuts access in the same minute. Held the MCP deploy on 12-03 until 2457&rsquo;s column is on beta.</li>
-<li><b>Web:</b> every served row the seats could serve (about 125 turns), with <code>gh</code> before and after each write sitting. Deploy checks for both posts.</li>
-<li><b>Docs:</b> seven omnibus logs, a 326-row activity-log backfill, the self-host guide&rsquo;s &ldquo;Start here&rdquo; and steps 6 and 8, three posts published and distributed, the 11-30 weekly audit.</li>
-<li><b>Comms:</b> three posts reviewed, each publish-ready on its day. The new beat-outline scaffold format on your 12-03 word. The blog tooling split into scaffold and review skills.</li>
+<li><b>Engineering (Lead):</b> <i>Goals:</i> Goals 1, 2 and 4: moved goal 1 to its last two rows (2261 and 2342 closed; 2457 built; 2282 waiting on your sitting), served goal 2, and finished goal 4 a week early. Goals 3 and 5: no part this week. <i>Work:</i> 25 promotions, the failure backlog to 0, time limits on all three deploy steps (2471; the limit fired for real on 12-03 and was followed), a promote precheck (2486), 2457 built, and 85 stale branches listed for you to delete.</li>
+<li><b>Architecture (Arch):</b> <i>Goals:</i> Goals 1 and 2: the rulings that let both move. Goal 5: Arch&rsquo;s part done 11-27. Goal 3: prep written, discussion not held. Its own item, 2149, slipped. <i>Work:</i> 200 rulings in decisions.log; the most were on 2476, 2460, 2261, 2459 and 2457. 2410 landed. New standing rule: deploy MCP only when beta has run every migration on main (the guard is 2504). 2149 (catalog shape) slipped and is next.</li>
+<li><b>Experience (CXO):</b> <i>Goals:</i> Goals 1, 2 and 4: passed the words and served replies for all three (2282&rsquo;s consent words still open). Goal 5: the deletion flow was still owed at week&rsquo;s end. Goal 3: prep only. <i>Work:</i> judged every served row on whole replies. Wrote the confirm, refusal and decline lines, including 2457&rsquo;s refusal, checked byte for byte against the diff. Filed 2487, 2488, 2493 and 2497.</li>
+<li><b>Product (PPM):</b> <i>Goals:</i> Goal 1 about 90% (two rows left, both yours); goals 2 and 4 done; goal 3 prepared, not held; goal 5 not moved (CXO&rsquo;s flow owed). <i>Work:</i> kept the Production plan matching GitHub daily (339 open). Rulings as acceptance owner for 2476, 2488, 2457 and 2503. Wrote your 2282 card from the code and corrected two errors in it.</li>
+<li><b>Methodology (CIO):</b> <i>Goals:</i> Owns no sprint goal. Served goals 1 and 2 by keeping promotions moving (the renewed grant) and making the gates able to fail. <i>Work:</i> tests that can&rsquo;t fail, measured and fixed with Lead. The skill-candidate cycle: you accepted all ten. The fleet <code>fly</code> deny. The branch sweep: 237 more branches classed for deletion, waiting on your yes.</li>
+<li><b>Trust (HOST):</b> <i>Goals:</i> Goal 1: custody side done except your rows. Also custody reads for goals 2 and 4. Goals 3 and 5: no HOST part. <i>Work:</i> custody reads on 2475, 2443, 2469, 2471, 2468, 2282, 2503 and 2457. Option (b) for the callbacks was dropped as unsafe. Records your words as relayed.</li>
+<li><b>Connector (PZ):</b> <i>Goals:</i> Owns no sprint goal. Served goal 1 (Step G parts 2 and 3) and goal 2 (2454, 4 of 4 pass). Its own lane is the MCP server and its deploy path. <i>Work:</i> read every promotion against the MCP server&rsquo;s imports, and filed 2468 and 2472. Proved on 12-01 that removing a connector cuts access in the same minute. Held the MCP deploy on 12-03 until 2457&rsquo;s column is on beta.</li>
+<li><b>Web:</b> <i>Goals:</i> Served goals 1, 2 and 4 with seat reads (Paths A and B, the 2342 and 2261 rows, six document rows); built nothing new. <i>Work:</i> every served row the seats could serve (about 125 turns), with <code>gh</code> before and after each write sitting. Deploy checks for both posts.</li>
+<li><b>Docs:</b> <i>Goals:</i> Owns no sprint goal. Served goal 1&rsquo;s companion, the self-host guide, still marked not run on a clean machine. <i>Work:</i> seven omnibus logs, a 326-row activity-log backfill, the self-host guide&rsquo;s &ldquo;Start here&rdquo; and steps 6 and 8, three posts published and distributed, the 11-30 weekly audit.</li>
+<li><b>Comms:</b> <i>Goals:</i> Owns no sprint goal; editorial is standing. Three posts on their days, and the reader-facing scaffolds for the invitation posts. <i>Work:</i> three posts reviewed, each publish-ready on its day. The new beat-outline scaffold format on your 12-03 word. The blog tooling split into scaffold and review skills.</li>
 </ul>
 
 <h2>Where the sources disagreed</h2>
+<p>All five are reconciled: Arch confirmed the 2443/2444 correction on 12-04 (05:17), and the rest are settled by the records below. Nothing to track down.</p>
 <ul>
 <li><b>2443 and 2444:</b> Arch lists them as &ldquo;not started, starts 12-04&rdquo;. GitHub has both closed 11-28, and five reviews record them served. Arch&rsquo;s line is wrong. I&rsquo;ll tell Arch.</li>
 <li><b>Does beta carry 2443?</b> Web marked it unverified. It does: <code>fc476fe6d6</code>, where it was served, is an ancestor of beta&rsquo;s <code>016b433cf6</code> (<code>git merge-base --is-ancestor</code>).</li>
@@ -114,14 +112,17 @@ footer{margin-top:36px;color:var(--muted);font-size:.82rem;border-top:1px solid 
 <li><b>Lead&rsquo;s rename example</b> (&ldquo;set the title of 7&rdquo;) is illustrative. The test repo has one issue. The draft will quote the served turn instead.</li>
 </ul>
 
-<h2>Draft goals for 12-04 to 12-10 (sprint 3&rsquo;s second week)</h2>
+<h2>Goals for 12-04 to 12-10 (sprint 3&rsquo;s second week): the sprint&rsquo;s goals, carried</h2>
+<p>Revised in our talk on 12-07: week 2 carries the sprint&rsquo;s five goals, with Lead&rsquo;s build following the roadmap and PPM&rsquo;s sequence.</p>
 <ol>
-<li><b>Invitations: the lift memo in your hands.</b> 2457 is served on beta today. 2282 is served after your sitting: Web&rsquo;s reads, HOST&rsquo;s custody rows and PZ&rsquo;s read-back. PPM sends the lift memo the day both are served, with HOST&rsquo;s cohort note ready for your go.</li>
-<li><b>A week-2 build for Lead.</b> Documents finished early, so the slot is open. Lead&rsquo;s named work is the MCP deploy guard (2504, needs your yes), retiring the classic OAuth path (2503, after your dry-run read) and the MCP deploy. PPM names one more build from the Production plan by Monday. This answers your 11-27 question about fresh build work.</li>
-<li><b>The document-model discussion gets a date.</b> I put two times to you on the rollup, and CXO, Arch and PPM hold it.</li>
-<li><b>Deletion prep finished:</b> CXO&rsquo;s flow written, and PPM&rsquo;s recommendation ready for Lead.</li>
+<li><b>Invitations.</b> Carried. (Done after the week: hold lifted 12-05, sends 12-07.)</li>
+<li><b>Paths A and B.</b> Met in week 1.</li>
+<li><b>The document-model discussion.</b> Carried. (Held with PPM 12-05; tracked.)</li>
+<li><b>Documents tell the truth.</b> Met in week 1.</li>
+<li><b>Deletion prep finished:</b> CXO&rsquo;s flow written, and PPM&rsquo;s recommendation ready for Lead. (Done 12-04: <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/design/account-deletion-flow-cxo-2026-12-04.md">CXO&rsquo;s flow</a>; the sprint 4 plan lists 2158 as ready to build.)</li>
 <li><b>Arch rules 2149</b> (the catalog shape).</li>
-<li><i>Editorial is a standing commitment, not a goal:</i> &ldquo;Writing It Down Is Not Enough&rdquo; Sat 12-05, Ship #072 Tue 12-08, &ldquo;Open, Then Hold&rdquo; Thu 12-10.</li>
+<li><b>Lead&rsquo;s build, by the roadmap&rsquo;s order:</b> V1 (trust as visible grants) first, as sprint 4&rsquo;s value work started early; then the spend limit (2547); export (2159) and the deletion build are sprint 4&rsquo;s.</li>
+<li><i>Editorial is a standing commitment, not a goal:</i> &ldquo;Writing It Down Is Not Enough&rdquo; Sat 12-05, Ship #072 Tue 12-08, &ldquo;Stop the Presses!&rdquo; Thu 12-10.</li>
 </ol>
 
 <h2>For our discussion</h2>
@@ -131,6 +132,18 @@ footer{margin-top:36px;color:var(--muted);font-size:.82rem;border-top:1px solid 
 <li><b>Writer:</b> your prose as usual, with Comms fact-checking. Comms asked whether the Ship outline should use your new beat-outline format. That&rsquo;s my lane, and I&rsquo;ll write #072&rsquo;s outline that way unless you&rsquo;d rather not.</li>
 <li><b>Sprint 4:</b> sprint 3 ends Thu 12-10. PPM drafts sprint 4 before it ends.</li>
 </ol>
+
+<h2>Notes</h2>
+<div class="bluf">
+<p><b>Bottom line.</b> Invitations are close. The team&rsquo;s side of the GitHub move is done: the classic connect is retired (2261, 11-27), and the App build closed after your sitting on 12-01 (2342). Two pieces remain. The callback steps on today&rsquo;s card (2282) are yours. The one-login-one-account fix (2457) is Lead&rsquo;s promotion this morning, on your yes from last night. Once both are served, PPM sends you the lift memo.</p>
+<p><b>Goals:</b> 2 of 5 met (one a week early), 3 in progress. Paths A and B were served on fresh accounts on day one. The documents build planned for week 2 was done on day two. The document-model discussion has its prep on main, but it hasn&rsquo;t been held.</p>
+<p><b>The week in numbers:</b> 25 updates to beta (one with a migration, on your yes), 36 issues closed and 50 opened, the failing-test backlog down from 20 to 0, main CI 12 of 12 green, and 3 posts out on their days.</p>
+</div>
+
+<div class="bluf">
+<p><b>Since Friday (added Mon 12-07).</b> This review covers 11-27 to 12-03, and #072 goes out Tue 12-08. Since it was written: the invite hold was lifted on your word (12-05); this morning you sent the update to the 14 testers, both self-host notes and invitations to the five people on the waitlist (the waitlist is now empty). V1, the &ldquo;What Piper may do&rdquo; page with grants and deletes that always ask, is on beta and passed (12-06, second step 12-07). The cheaper model for Piper&rsquo;s small steps passed its checks (2548 closed). You approved the $10-a-day spending limit (2547), and the admin usage page (2572) is on main. Of the draft goals below, two are done: invitations, and the document-model discussion (held with PPM on 12-05; its rulings are in decisions.log, and sprint 5 does documents first). 2504, 2503, 2149 and 2158 are still open.</p>
+<p><b>On the theme:</b> &ldquo;Almost Open&rdquo; fits the week it covers, but by Tuesday the doors will be open. You could keep it as the week&rsquo;s story, or close with today&rsquo;s sends (&ldquo;Open&rdquo;, or &ldquo;Doors Open&rdquo;).</p>
+</div>
 
 <footer>Verified how: I read all ten reviews in full this morning. Counts I ran this morning: <code>gh-week-counts.py 2026-11-27</code> (50 opened, 36 closed); <code>gh run list -w fly-deploy.yml -e workflow_dispatch</code> for the Pacific week (25 success, 2 cancelled), converted to Pacific by hand from UTC; <code>gh issue view</code> on 12 issues (2443, 2444 closed 11-28; 2457, 2282, 2473, 2149, 2158, 2504, 2503, 2471, 2474, 2489 open); <code>git merge-base --is-ancestor fc476fe6d6 016b433cf6</code> (true). Served claims are the seats&rsquo; reads as recorded; I re-served nothing. Spend is Lead&rsquo;s logged days, not a week total. I didn&rsquo;t read the omnibus logs for this draft; the reviews and gh agree on every count I could check. Layer: GitHub and the seats&rsquo; logs.</footer>
 </div>
