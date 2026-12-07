@@ -7,8 +7,9 @@ offer state, and whether the user is currently asking about calendar, decide
 whether to surface a setup-help offer + what to persist back as the new
 offer state.
 
-Trust stage is accepted as an input for future stage-variant copy, but per
-PM disposition 2026-05-03 (#790 Q2), MVP uses one wording across stages.
+One wording for everyone (PM disposition 2026-05-03, #790 Q2). It reads no trust
+stage and no grant: it is a once-only setup prompt governed by its own offer state
+(ADR-086; Arch's reader ruling 2026-12-06, which removed the unused stage input).
 """
 
 from __future__ import annotations
@@ -17,7 +18,6 @@ from dataclasses import dataclass
 from typing import Optional
 
 from services.intent_service.capability_legibility import settings_place
-from services.shared_types import TrustStage
 
 CALENDAR_SETTINGS_PATH = "/settings/integrations/calendar"
 # CXO 10-24 09:33: the house path in the copy, never the raw URL. Read from the one
@@ -59,7 +59,6 @@ def decide_calendar_offer(
     calendar_connected: bool,
     current_state: Optional[str],
     user_intent_mentions_calendar: bool,
-    trust_stage: TrustStage,
 ) -> CalendarOfferDecision:
     """Decide whether to offer calendar setup help.
 
@@ -70,8 +69,6 @@ def decide_calendar_offer(
         user_intent_mentions_calendar: Whether the user's current message
             invoked a calendar-related intent (so guidance is appropriate
             even when prior state is "declined" or "deferred").
-        trust_stage: User's current trust stage. Accepted but not currently
-            used to vary copy (per #790 Q2: one wording for MVP).
 
     Returns:
         CalendarOfferDecision describing what to surface and what to persist.
