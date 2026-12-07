@@ -75,7 +75,7 @@
         <tbody>
           {% for row in rows %}
           <tr data-account="{{ row.label }}" data-kind="{{ row.kind }}">
-            <td>{{ row.label }}{% if words.mark(row.kind) %} <span class="usage-mark">{{ words.mark(row.kind) }}</span>{% endif %}</td>
+            <td>{{ row.label }}</td>
             <td>{{ words.date_or_none_recorded(row.created) }}</td>
             <td>{{ words.date_or_none_recorded(row.last_sign_in) }}</td>
             <td>{{ words.YES if row.from_invite else words.NO }}</td>

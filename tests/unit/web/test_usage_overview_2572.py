@@ -386,7 +386,6 @@ def test_every_sentence_on_the_page_comes_from_the_words_module():
         "GROUP_HEADINGS",
         "COLUMNS",
         "headline",
-        "mark",
         "date_or_none_recorded",
         "YES",
         "NO",
@@ -424,24 +423,26 @@ def test_the_words_are_cxos():
     )
     assert usage_words.NO_ACCOUNTS_LINE == "There are no accounts to show."
     assert usage_words.date_or_none_recorded(None) == "None recorded"
-    # CXO's block, whole (mail 01M98W50YD).
+    # CXO's block, whole, v4 (mail 01M991T6Z2).
     assert usage_words.DEFINITIONS == (
         "A day used is a day (UTC) on which the account sent at least one message. "
         "All dates are UTC. "
-        'Seat, test and admin accounts are marked "seat", "test" or "admin" and left out of '
-        "the three numbers above. "
+        "Seat, test and admin accounts are listed in their own groups below the counted "
+        "ones and left out of the three numbers above. "
         "A seat account is one whose name starts with seat-. "
-        "A test account is one named on a short list kept for that purpose, which may not "
-        "yet name every one. "
+        "A test account is one named on a short list of xian's own and the team's "
+        "accounts, which may not yet name every one. "
         "Piper's replies don't count as use."
     )
     assert "session" not in (usage_words.DEFINITIONS + " ".join(usage_words.COLUMNS)).lower()
-    assert [usage_words.mark(k) for k in ("seat", "test", "admin", "person")] == [
-        "seat",
-        "test",
-        "admin",
-        "",
+    # CXO's four headings, as passed, in the order the page shows them
+    assert [usage_words.GROUP_HEADINGS[k] for k in usage_overview.GROUP_ORDER] == [
+        "Counted in the numbers above",
+        "Seat accounts",
+        "Test accounts",
+        "Admin accounts",
     ]
+    assert not hasattr(usage_words, "mark")  # no per-row mark: the group heading says it
 
 
 async def test_the_rendered_page_has_the_words_marks_and_dates(client, db):
@@ -463,9 +464,8 @@ async def test_the_rendered_page_has_the_words_marks_and_dates(client, db):
     person_row = await row_of(acct)
     assert datetime.now(timezone.utc).strftime("%Y-%m-%d") in person_row  # created, in UTC
     assert "None recorded" in person_row  # a made-up account has never signed in
-    assert "usage-mark" not in person_row
-    assert '<span class="usage-mark">seat</span>' in await row_of(seat)
-    assert '<span class="usage-mark">admin</span>' in await row_of(admin)
+    for row in (person_row, await row_of(seat), await row_of(admin)):
+        assert "usage-mark" not in row  # CXO: no per-row mark, the heading says it
     body = page.split('id="usage-page"', 1)[1]
     assert "—" not in body and "session" not in body.lower()
 
