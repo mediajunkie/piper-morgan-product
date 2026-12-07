@@ -475,6 +475,67 @@ async def test_the_route_binds_the_signed_in_account_for_the_turn(store, route):
     assert seen == {"account": USER_ID}
 
 
+@pytest.mark.asyncio
+async def test_a_refusal_that_escapes_process_intent_too_is_never_the_generic_line(store, route):
+    """Arch (mail 01M998E8N3): every exit from the chat route reads the turn's mark,
+    including the route's own catch-all, which is outside the key binding."""
+    store.counted, store.cap = 0.043, 0.05
+
+    async def turn(**kw):
+        with pytest.raises(sc.AccountSpendCapReached):
+            await sc.reserve_account_call(MODEL, 30_000, 4000)  # the first call doesn't fit
+        raise RuntimeError("something outside process_intent's own handling")
+
+    req = _request(str(uuid4()))
+    req.app.state.intent_service.process_intent = AsyncMock(side_effect=turn)
+    reply = await intent_route.process_intent(req, current_user=_claims(USER_ID))
+    assert reply["message"] == CAP_FIRST
+    assert reply["error_type"] == "spend_limit_reached"
+    assert "unexpected error" not in reply["message"].lower()
+
+
+@pytest.mark.asyncio
+async def test_the_routes_catch_all_is_unchanged_when_nothing_is_marked(store, route):
+    async def turn(**kw):
+        raise RuntimeError("something else went wrong")
+
+    req = _request(str(uuid4()))
+    req.app.state.intent_service.process_intent = AsyncMock(side_effect=turn)
+    reply = await intent_route.process_intent(req, current_user=_claims(USER_ID))
+    assert reply["message"] == "An unexpected error occurred. Please try again later."
+
+
+@pytest.mark.asyncio
+async def test_the_error_the_classifier_raises_for_a_refused_call_still_gets_the_line(store):
+    """The escape point, read 2026-12-07 in ``services/intent_service/classifier.py``:
+    the classifier turns ANY failure of its model call into
+    ``IntentClassificationFailedError`` and raises it out of the turn. So the refusal's
+    own type never reaches the wrapper; the mark does, and the reply is the line."""
+    from services.api.errors import IntentClassificationFailedError
+
+    store.counted, store.cap = 0.043, 0.05
+
+    async def the_classifiers_call_is_refused():
+        with pytest.raises(sc.AccountSpendCapReached):
+            await sc.reserve_account_call(MODEL, 30_000, 4000)
+
+    with bound():
+        result, stored, _ = await _turn_that_raises(
+            the_classifiers_call_is_refused,
+            IntentClassificationFailedError(details={"original_error": "REFUSED"}),
+        )
+    assert result.message == stored == CAP_FIRST
+
+
+def test_the_classifier_still_wraps_every_failure_which_is_why_the_mark_is_read():
+    import inspect
+
+    from services.intent_service.classifier import IntentClassifier
+
+    source = inspect.getsource(IntentClassifier.classify)
+    assert "raise IntentClassificationFailedError(" in source
+
+
 # --- (4) a document route ---------------------------------------------------------------
 
 

@@ -121,16 +121,19 @@ def no_answer_line(kind: str) -> str:
     )
 
 
-def no_reply_line_for_turn() -> Optional[str]:
+def no_reply_line_for_turn(turn=None) -> Optional[str]:  # type: ignore[no-untyped-def]
     """For a turn that ended with NO reply (it raised, or its reply is empty): if a call
     in it was refused for the spending limit or an unreadable count, the line that is
     the whole reply, else None. Reads the turn's mark and catches nothing (Arch, mail
-    01M98N6KAR). With no model call sent in the turn it is the first form, which is true
+    01M98N6KAR, and for the route's own catch-all 01M998E8N3). With no model call sent in
+    the turn it is the first form, which is true
     there; with one sent it is ``no_answer_line``. Marks the line as said, so the
     reply's tail appends no second form."""
     from services.llm.request_key import request_turn_spend
 
-    turn = request_turn_spend()
+    # ``turn`` is passed by a caller that is already outside the key binding (the chat
+    # route's catch-all) and kept a reference to the turn's record from inside it.
+    turn = turn if turn is not None else request_turn_spend()
     if turn is None or turn.refused is None:
         return None
     turn.refusal_said = True

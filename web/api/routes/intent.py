@@ -31,7 +31,7 @@ Now: Extracted to separate router module
 """
 
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -310,6 +310,24 @@ def _create_spend_refusal_response(line: str, kind: str, session_id: Optional[st
         "error": line,
         "error_type": error_type,
     }
+
+
+def _spend_refusal_from_mark(spend_turn: Any, session_id: Optional[str]) -> Optional[dict]:
+    """Issue 2547 (Arch, mail 01M998E8N3): for an exit from the chat route that is
+    outside the key binding. Reads the turn's own record (kept by the route from inside
+    the binding); if a spending-limit refusal is marked on it, the reply is CXO's line.
+    None when nothing is marked, and the caller answers as it always did. The exception
+    itself is never inspected."""
+    if spend_turn is None or getattr(spend_turn, "refused", None) is None:
+        return None
+    from services.llm.account_spend_words import no_reply_line_for_turn
+
+    kind = spend_turn.refused
+    line = no_reply_line_for_turn(spend_turn)
+    if line is None:
+        return None
+    logger.warning("intent_spend_refusal_at_route_exit_2547", kind=kind)
+    return _create_spend_refusal_response(line, kind, session_id)
 
 
 def _create_consent_unreadable_response(original_message: str) -> dict:
@@ -708,7 +726,12 @@ async def process_intent(
             # handler runs and the reply is CXO's line. A refusal DURING the turn is
             # marked on the binding and its line is appended inside process_intent.
             from services.llm.account_spend_words import precheck_line
+            from services.llm.request_key import request_turn_spend
             from services.llm.spend_cap import precheck_account_turn
+
+            # Kept so that an exit OUTSIDE this binding (the catch-alls below) can still
+            # read the turn's mark (Arch, mail 01M998E8N3: every exit reads it).
+            spend_turn = request_turn_spend()
 
             spend_stop = await precheck_account_turn()
             if spend_stop is not None:
@@ -766,6 +789,11 @@ async def process_intent(
         # client as-is — never converted to a 200 degradation response.
         raise
     except ConsentUnreadableError:
+        spend_reply = _spend_refusal_from_mark(
+            locals().get("spend_turn"), locals().get("session_id")
+        )
+        if spend_reply is not None:
+            return spend_reply
         # #1816/#1815 Gap 2: the consent boundary refused this turn. Serve the
         # honest refusal, NOT `_extract_degradation_message`'s generic "service
         # unavailable" — nothing is unavailable, and the user did nothing wrong.
@@ -776,6 +804,13 @@ async def process_intent(
             request_data.get("message", "") if "request_data" in locals() else ""
         )
     except Exception as e:
+        # Issue 2547 (Arch, mail 01M998E8N3): a spending-limit refusal is never answered
+        # with the generic line. The safety net behind process_intent's own handling.
+        spend_reply = _spend_refusal_from_mark(
+            locals().get("spend_turn"), locals().get("session_id")
+        )
+        if spend_reply is not None:
+            return spend_reply
         # Pattern-007: Graceful degradation - return 200 with user-friendly message
         logger.error(f"Intent route error: {str(e)}", exc_info=True)
 
