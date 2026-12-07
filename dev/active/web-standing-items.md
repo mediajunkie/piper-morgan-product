@@ -406,3 +406,5 @@ Seven open milestones "2548 served read 1" to "7" exist in pipermorgan/piper-tes
 **Closed 2026-12-06:** all seven milestones closed (gh read: 0 open, 7 closed); report 01M974JA2K. web-2548-served-four-turns: served in full (summary, fact, next todo, next milestone, show milestones); awaiting CXO's judgment on the last two.
 **Closed 2026-12-06:** web-2548-served-four-turns closed: CXO passed all served turns (01M96BKFHF, 01M9758EBE); refused-model case rests on Lead's pins.
 **Closed 2026-12-06:** web-v1-grants-served served for the first build's scope on bc8764fc34 (mail 01M978PZC1); CXO's judgment pending. Later V1 units get a new row when Lead says they are on beta.
+
+**Closed (12-07):** web-llms-txt-place served in full: v1 e489658 (12-06), v2 "Reading the docs" f95cff9 (12-07), on xian's yes via Exec.

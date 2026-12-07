@@ -19,7 +19,7 @@
 1. Beta sends, if not finished Sunday: run of show https://claude.ai/artifact/LQ1hwtSpFSguyQCGtgZTeR, letters https://claude.ai/artifact/SgVpRb2XWrpoBUTM6rSY17. Once done: send HOST the date and counts by role (tester update, self-host notes A and B, waitlist), no names, codes masked, for the custody row. Status unknown at close: xian has not reported.
 2. Ship 072 week review in conversation (he agreed: after the beta invitations). ship-kickoff says reviews 9/9, synthesis written, not discussed, no draft. Ship publishes Tue 12-08. Notify Janus after the talk.
 3. 2533 VPN self-host run, "Let's plan to do the VPN self-host test tomorrow" (12-06). About 30 minutes. Get a time; tell Docs (Docs fast-forwards the VM first). Card: `dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md`. Part 1 ready; 2538 landed.
-4. llms.txt v2 "Reading the docs" yes/no (draft `docs/internal/planning/comms/llms-txt-reading-the-docs-draft-2026-12-06.md`; CXO and Comms passed). On yes: decisions.log line, relay to Web cc Comms Docs, tell Janus (Janus asked to hear when v2 lands). Pointing llms.txt at NAVIGATION.md is a separate yes.
+4. llms.txt v2: DONE 12-07, website f95cff9, verified live; Janus told (designinproduct 78daf7df28).
 
 ## Coming dates
 - `~/.claude-pm` sign-in: renewed 12-01, ends 12-31 15:46 PT (Pard, read live 12-07 06:03). Pard's cycle-check warns 7 days ahead and brings xian the steps about 12-24. Row closed.
