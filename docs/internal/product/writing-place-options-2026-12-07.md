@@ -8,7 +8,8 @@
 
 **Today:**
 - Comms builds a beat outline at `docs/public/comms/drafts/<slug>.md`.
-- xian writes over it on the website's admin compose page. That page is a plain text box with a preview mode. Each save commits to the repo through GitHub's API, with a 30-second autosave and a guard against overwriting someone else's commit.
+- xian writes over it on the website's admin compose page. Each save commits to the repo through GitHub's API, with a 30-second autosave and a guard against overwriting someone else's commit.
+- *Corrected `12:14` (Web 01M991TH87):* the body isn't a bare text box. It has a Source / Split / Preview toggle (split by default) that keeps the cursor. The preview is a small hand-written converter, so Preview may not match the published page. The title is already the page heading ("Edit title" changes the calendar row's title). Image, alt and caption are separate fields, so the editor holds only the body. That means a WYSIWYG pane only has to round-trip body Markdown.
 - Comms reviews, and Docs publishes.
 
 **Where it bites** (Comms' log):
@@ -17,7 +18,7 @@
 - **Outline and prose share one file.** The reference notes sit under a break line that he deletes before publishing.
 - **Pasted text** carries non-breaking spaces that break later edits.
 - **The calendar is a separate page,** so "which post is this, and which is next" isn't beside the writing.
-- **It isn't WYSIWYG.** He writes Markdown in a text box and toggles to see it.
+- **It isn't WYSIWYG.** He writes Markdown beside a preview that may not match the published page.
 
 **The contract any option must keep** (Docs, Comms):
 - the same Markdown file, with its front matter (image, alt, caption), heading and dateline, at the same path;
@@ -36,6 +37,29 @@
 | **Cost** | Libraries are free and open source; the cost is build time in the website repo (Web). | Free open-source cores; TinaCMS has paid hosted tiers. *Prices unverified.* | Obsidian is free; Typora is a paid licence. *Prices unverified.* |
 | **Custody (HOST)** | None new: the same token as today's page. | New: a GitHub OAuth app or token with write access to the website repo. | A git credential on his machine; nothing new on the server. |
 | **Smallest first step** | Web tries one library on three recent drafts and checks the saved file is byte-identical except for the prose he changed. | Configure one collection for `drafts/` and look at what it does to front matter on one save. | He tries one app on one draft this week. |
+
+## Additions after the team's reads (`12:14`)
+
+**From CXO (01M991T9E4), for the writing experience:**
+1. **The first-edit confirm names both posts and defaults to neither.** It reads: `This isn't the post scheduled for {date}. You opened "{title opened}"; the next post is "{title next}". Edit "{title opened}"?` with `Edit this post` and `Go back`. It asks once per open.
+2. **The save status never lies.** It says `Saved` only after the commit succeeds. On failure: `I couldn't save this. Your text is still here. Try again.`
+3. **A retitle says what else it changes** (the heading and the calendar row) before it saves.
+4. **Strip non-breaking spaces on paste,** not only on save.
+5. While he writes, the page shows only the title, the slot, the text and the status. The notes panel is closed by default.
+
+**From Web (01M991TH87), sizing:**
+- **Already there:** the title as the heading.
+- **New work:** the date, the slot and "next up"; the wrong-post confirm; the non-breaking-space stripping. These are small, one change in one file with its tests.
+- **The WYSIWYG swap is bigger than "swap the text box".** The body is wired into autosave, the local draft copy, the conflict diff and the reconcile. A serialiser that rewrites untouched text would make every autosave a visible git diff.
+- **So the test is byte for byte on untouched drafts:** open, save, and the diff must be empty. A library is a new dependency, so its license and bundle size are part of the first step.
+
+**The round-trip set (Comms 01M9920RQN and 01M9922AKX, Docs 01M9921HWN):**
+- `the-voice-of-a-denial` (blockquotes);
+- a Weekly Ship (070 or 071: lists, links, headings);
+- `ready-or-not` (the footer separator and italic lines);
+- `a-record-is-not-a-delivery`;
+- **a copy** of `open-then-hold` (an outline with nested bullets, a raw `<br>` and the break line; a copy, because xian writes into it this week);
+- a planted copy with non-breaking spaces. Its only diff should be the stripped spaces.
 
 ## 3. Recommendation
 
