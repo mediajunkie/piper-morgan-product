@@ -112,6 +112,22 @@ async def test_a_short_files_only_call_refused_says_nothing_was_sent(store):
 
 
 @pytest.mark.asyncio
+async def test_a_router_call_sent_earlier_in_the_turn_means_the_first_form_is_never_used(store):
+    """CXO's pin (mail 01M98PN7ZC): "Nothing was sent" is true only if no model call at
+    all was sent in the turn. A router call was sent, then the short file's summary
+    call is refused: the line is the part-way-through-this-file form."""
+    model = _CappedModel()
+    with bound():
+        router = await sc.reserve_account_call(MODEL, 300, 50)  # the turn's router call
+        await sc.settle_account_call(router, {"input_tokens": 10, "output_tokens": 1})
+        store.counted = 10.0
+        result = await _analyze(SHORT, model)
+    assert model.sent == []  # the summary's own call was not sent
+    assert result.summary == CAP_LINE
+    assert "Nothing was sent" not in result.summary
+
+
+@pytest.mark.asyncio
 async def test_a_summary_with_no_refusal_is_a_summary_as_before(store):
     with bound():
         result = await _analyze(LONG, _CappedModel())
