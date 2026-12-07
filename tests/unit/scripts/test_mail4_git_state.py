@@ -130,7 +130,7 @@ def sender(mail4, monkeypatch, tmp_path):
     monkeypatch.setattr(mail4, "load_roles", lambda tip: {"cio": {"pilot": True}})
 
     def fake_commit(changes, message):
-        (path, fn), = changes.items()
+        ((path, fn),) = changes.items()
         sent["text"] = fn(None)
         return "c" * 40
 
@@ -155,7 +155,10 @@ def test_send_refuses_and_override_footers(mail4, sender, monkeypatch, capsys):
     assert "NOT SENT (git-state check" in capsys.readouterr().err
     rc, text = sender("landed aa1d11a9c4", git_unchecked="hash is in the website repo")
     assert rc == 0
-    assert "Git state not confirmed here (no repo here has commit aa1d11a9c4); reason: hash is in" in text
+    assert (
+        "Git state not confirmed here (no repo here has commit aa1d11a9c4); reason: hash is in"
+        in text
+    )
     rc, _ = sender("x", git_unchecked="  ")
     assert rc == 2
 

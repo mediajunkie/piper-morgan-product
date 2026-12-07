@@ -123,7 +123,9 @@ class Unmeasured(Exception):
 # what failed in the footer. The checker fails open: if it can't look (no repo, no network), it says so
 # and sends, so a broken check never stops mail.
 HASH = re.compile(r"(?<![\w.\-])[0-9a-f]{7,40}(?![\w\-])")
-ORIGIN_BRANCH = re.compile(r"\borigin/([A-Za-z0-9_][A-Za-z0-9_./\-]*?)(?=\.\.|\.?(?:[^A-Za-z0-9_./\-*{]|$))")
+ORIGIN_BRANCH = re.compile(
+    r"\borigin/([A-Za-z0-9_][A-Za-z0-9_./\-]*?)(?=\.\.|\.?(?:[^A-Za-z0-9_./\-*{]|$))"
+)
 _BRANCH = r"(?<![\w/])((?:claude|feat|fix|chore|docs|lead|arch|web|hotfix|release)/[A-Za-z0-9_./\-]*[A-Za-z0-9_])(?![\w/*{])"
 # "`lead/x` is on origin", "Branch `lead/x` on origin", "on origin for your reads: `lead/x`"
 ON_ORIGIN = re.compile(_BRANCH + r"[^.\n]{0,60}?\b(?:on|pushed to)\s+origin\b")
@@ -147,7 +149,13 @@ def hash_repos():
     env = os.environ.get("PIPER_MAIL4_HASH_REPOS")
     if env is not None:
         return [Path(x) for x in env.split(os.pathsep) if x]
-    names = ("mediajunkie", "piper-morgan-website", "designinproduct", "dispatch", "piper-morgan-plugin")
+    names = (
+        "mediajunkie",
+        "piper-morgan-website",
+        "designinproduct",
+        "dispatch",
+        "piper-morgan-plugin",
+    )
     return [PRODUCT, REPO, *[HOME / "Development" / n for n in names]]
 
 
@@ -161,7 +169,12 @@ def hash_tokens(text):
     out = []
     for m in HASH.finditer(_strip_quoted(text)):
         t = m.group(0)
-        if len(t) in HASH_LENGTHS and re.search(r"[a-f]", t) and re.search(r"\d", t) and t not in out:
+        if (
+            len(t) in HASH_LENGTHS
+            and re.search(r"[a-f]", t)
+            and re.search(r"\d", t)
+            and t not in out
+        ):
             out.append(t)
     return out
 
@@ -216,7 +229,9 @@ def origin_heads():
     )
     if r.returncode != 0:
         return None
-    return {line.split("refs/heads/", 1)[1] for line in r.stdout.splitlines() if "refs/heads/" in line}
+    return {
+        line.split("refs/heads/", 1)[1] for line in r.stdout.splitlines() if "refs/heads/" in line
+    }
 
 
 def git_state_problems(text, heads_fn=origin_heads, missing_fn=missing_hashes):
@@ -263,9 +278,10 @@ def body_numbers(text):
 def unmatched_numbers(text, evidence):
     ev = evidence.replace(",", "")
     return [
-        n for n in body_numbers(text) if not re.search(rf"(?<![\d.]){re.escape(n)}(?![\d]|\.\d)", ev)
+        n
+        for n in body_numbers(text)
+        if not re.search(rf"(?<![\d.]){re.escape(n)}(?![\d]|\.\d)", ev)
     ]
-
 
 
 def git(*args, input=None, check=True):
