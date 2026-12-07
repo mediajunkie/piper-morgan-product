@@ -50,8 +50,21 @@ ORDER BY u.created_at, u.username
 
 # xian, 2026-12-07 (relayed by Exec, mail 01M98TNEPW): "My beta test account's username
 # is `mvp-tester`". His own test account, named by him; the page states it in words.
+# The other four are test accounts the agents and xian made on beta, from HOST's own
+# records (mail 01M98VZXWV); none was made by or for an outside person. The list is a
+# FLOOR: HOST knows of two more whose names it does not hold, and beta may hold others.
+# The page says so. The durable answer is issue 2573's second slice: the headline counts
+# only accounts linked to a person on the people list, and this list goes away.
 SEAT_PREFIX = "seat-"
-TEST_ACCOUNT_NAMES = frozenset({"mvp-tester"})
+TEST_ACCOUNT_NAMES = frozenset(
+    {
+        "mvp-tester",
+        "test-acct-2078",
+        "web-oauth-test",
+        "web-openai-run",
+        "web-seed-1386",
+    }
+)
 
 
 def account_kind(username: str, is_admin: bool) -> str:

@@ -13,15 +13,17 @@ PAGE_TITLE = "Usage"
 LOAD_FAILED_LINE = "I couldn't read the usage figures just now. Please try again in a little while."
 NO_ACCOUNTS_LINE = "There are no accounts to show."
 
-# One block under the headline. "Day used" is said once, here. CXO's v2 (mail
-# 01M98TNF6M) with two additions that await her pass: "test" (xian named his test
-# account after she wrote it) and the sentence that states the two rules in words
-# (HOST's condition 4, mail 01M98SV4T1: the rule is on the page).
+# One block under the headline. "Day used" is said once, here. CXO's words, whole
+# (mail 01M98W50YD). The test-account sentence says what the rule is and that the list
+# may be incomplete (HOST: it is a floor); it goes when issue 2573's second slice lands.
 DEFINITIONS = (
     "A day used is a day (UTC) on which the account sent at least one message. "
+    "All dates are UTC. "
     'Seat, test and admin accounts are marked "seat", "test" or "admin" and left out of '
     "the three numbers above. "
-    "A seat account is one whose name starts with seat-; the test account is mvp-tester. "
+    "A seat account is one whose name starts with seat-. "
+    "A test account is one named on a short list kept for that purpose, which may not yet "
+    "name every one. "
     "Piper's replies don't count as use."
 )
 

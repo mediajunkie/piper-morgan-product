@@ -315,6 +315,10 @@ def test_xians_test_account_is_marked_and_left_out_of_the_headline():
     assert account_kind("mvp-tester", False) == "test"
     assert account_kind("mvp-tester", True) == "test"  # the name wins over the admin flag
     assert account_kind("mvp-tester-2", False) == "person"  # the whole name, not a prefix
+    # HOST's four (mail 01M98VZXWV): test accounts the agents and xian made on beta
+    for name in ("test-acct-2078", "web-oauth-test", "web-openai-run", "web-seed-1386"):
+        assert account_kind(name, False) == "test", name
+    assert len(usage_overview.TEST_ACCOUNT_NAMES) == 5
     counted = [
         k for k in ("person", "seat", "test", "admin") if usage_overview.counts_in_headline(k)
     ]
@@ -407,10 +411,17 @@ def test_the_words_are_cxos():
     )
     assert usage_words.NO_ACCOUNTS_LINE == "There are no accounts to show."
     assert usage_words.date_or_none_recorded(None) == "None recorded"
-    assert usage_words.DEFINITIONS.startswith(
+    # CXO's block, whole (mail 01M98W50YD).
+    assert usage_words.DEFINITIONS == (
         "A day used is a day (UTC) on which the account sent at least one message. "
+        "All dates are UTC. "
+        'Seat, test and admin accounts are marked "seat", "test" or "admin" and left out of '
+        "the three numbers above. "
+        "A seat account is one whose name starts with seat-. "
+        "A test account is one named on a short list kept for that purpose, which may not "
+        "yet name every one. "
+        "Piper's replies don't count as use."
     )
-    assert usage_words.DEFINITIONS.endswith("Piper's replies don't count as use.")
     assert "session" not in (usage_words.DEFINITIONS + " ".join(usage_words.COLUMNS)).lower()
     assert [usage_words.mark(k) for k in ("seat", "test", "admin", "person")] == [
         "seat",
@@ -418,12 +429,6 @@ def test_the_words_are_cxos():
         "admin",
         "",
     ]
-    # the rules are on the page in words (HOST's condition 4)
-    assert "name starts with seat-" in usage_words.DEFINITIONS
-    assert "the test account is mvp-tester" in usage_words.DEFINITIONS
-    assert 'marked "seat", "test" or "admin" and left out of the three numbers above' in (
-        usage_words.DEFINITIONS
-    )
 
 
 async def test_the_rendered_page_has_the_words_marks_and_dates(client, db):
