@@ -35,6 +35,13 @@
    - https://github.com/mediajunkie/piper-morgan-product/issues/2568, Sonnet 5.5 on the default tier: a measurement inside the spend allowance, Rule 7, CXO judges.
 4. **V3, a standup that saves a check (https://github.com/mediajunkie/piper-morgan-product/issues/2551): design and words only.** CXO and Arch finish the design so its build can open sprint 6. It gets no build days here; the documents pass takes them.
 
+## Stretch, on xian's word that goals can reach further (added `12:05`, Exec 01M991GVMM)
+
+xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more ambitious next sprint". In order, each starting only when the one before is served:
+5. **D3b, an upload is ingested and indexed by default** (on D3a, about 3 Lead-days; CXO's say-so line "Piper has read this file on this server so chat can find things in it. Nothing was sent anywhere else."). Only after D3a is served on beta.
+6. **V3's first build by a coding agent** from Lead's brief, once its design is done (goal 4).
+7. **1701, the first connector write** (create a GitHub issue: draft on MCP, confirm on the web), judged against the ratified rubric, if the documents pass is done.
+
 ## After the documents pass (not this sprint; PPM's sequence, not dates)
 
 - **Sprint 6:**
@@ -59,7 +66,7 @@
 
 ## For xian to settle
 
-1. Is goal 1 the right size for a holiday sprint, or should D3a move to sprint 6 now and goal 1 be D1 and D2 only?
+1. The stretch order (D3b, then V3's build, then 1701): right order, or should the connector write come before V3? *(Replaced `12:05`: the earlier question asked whether to shrink goal 1 for the holidays; xian's 12-07 word points the other way, so goal 1 stays whole with its fallback.)*
 2. Anything that must be in sprint 5 that isn't.
 
 Verified how: issue states read with `gh issue view` 12-07 (2553 to 2556, 2551, 1701, 1702, 2159, 2465: all open); the sprint 4 draft and the epics proposal read for the sequence and the rulings; dates computed from 12-24 (Thursday) plus one day. Not verified: anything about sprint 4's close, which hasn't happened; the "expected" section is a forecast and is re-read on 12-24.
