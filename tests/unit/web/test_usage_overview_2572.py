@@ -309,6 +309,18 @@ def test_one_service_function_owns_the_read():
     assert sorted(found) == ["services/admin/usage_overview.py", "web/api/routes/ui.py"]
 
 
+def test_xians_test_account_is_marked_and_left_out_of_the_headline():
+    """xian named his own test account (Exec, mail 01M98TNEPW). One predicate decides
+    the headline for every kind."""
+    assert account_kind("mvp-tester", False) == "test"
+    assert account_kind("mvp-tester", True) == "test"  # the name wins over the admin flag
+    assert account_kind("mvp-tester-2", False) == "person"  # the whole name, not a prefix
+    counted = [
+        k for k in ("person", "seat", "test", "admin") if usage_overview.counts_in_headline(k)
+    ]
+    assert counted == ["person"]
+
+
 def test_nothing_writes_a_turn_piper_started():
     """Arch's condition (mail 01M98TEYQX): a turn row is the person's message and
     Piper's reply together, so counting rows counts the person's messages, as long as
@@ -400,10 +412,17 @@ def test_the_words_are_cxos():
     )
     assert usage_words.DEFINITIONS.endswith("Piper's replies don't count as use.")
     assert "session" not in (usage_words.DEFINITIONS + " ".join(usage_words.COLUMNS)).lower()
-    assert (usage_words.mark("seat"), usage_words.mark("admin"), usage_words.mark("person")) == (
+    assert [usage_words.mark(k) for k in ("seat", "test", "admin", "person")] == [
         "seat",
+        "test",
         "admin",
         "",
+    ]
+    # the rules are on the page in words (HOST's condition 4)
+    assert "name starts with seat-" in usage_words.DEFINITIONS
+    assert "the test account is mvp-tester" in usage_words.DEFINITIONS
+    assert 'marked "seat", "test" or "admin" and left out of the three numbers above' in (
+        usage_words.DEFINITIONS
     )
 
 
