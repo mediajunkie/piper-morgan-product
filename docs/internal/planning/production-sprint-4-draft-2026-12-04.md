@@ -1,6 +1,6 @@
 # Production sprint 4 (Fri 12-11 to Thu 12-24): draft
 
-**Status: DRAFT for xian**, started 12-04 on his ask ("Let's also start the planning process for sprint 4 now to take advantage of our longer cadence", in conversation, relayed by Exec 01M90YMT9PSSC1M9KFZZG00TNJ). Nothing here is ratified. The Sprint field isn't touched; as in sprints 2 and 3, the set lives here and on the map.
+**Status: RATIFIED by xian, 12-07 11:53 ("Approved!", via Exec 01M9913XDF; decisions.log), recorded by PPM `12:01`.** Sprint 4 runs 12-11 to 12-24. The map reads this file from 12-11. *Before ratification:* DRAFT for xian, started 12-04 on his ask ("Let's also start the planning process for sprint 4 now to take advantage of our longer cadence", in conversation, relayed by Exec 01M90YMT9PSSC1M9KFZZG00TNJ). The Sprint field isn't touched; as in sprints 2 and 3, the set lives here and on the map.
 **Dates:** fixed by xian's 11-26 rule (rigid two weeks, Friday to Thursday; not moved for holidays or slips). The last day is 12-24.
 **Ships:** #074 (12-11 to 12-17) reports progress, and #075 (12-18 to 12-24) reports the final score. #073 (12-04 to 12-10) reports sprint 3's score.
 **The close doesn't move** (carried): an item not done by 12-24 isn't stretched in. It goes to the retro and to sprint 5's plan as information.
