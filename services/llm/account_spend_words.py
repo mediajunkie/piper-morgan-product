@@ -1,7 +1,8 @@
 """Issue 2547: the lines a person reads about their spending limit. CXO's words.
 
 Sources: CXO's mails 01M95WCCG4 (lines 1 to 6), 01M95X4Q36 (lines 1 and 3 in two
-forms) and 01M98GFH7N (the form after a handler replied without a model). Code picks
+forms), 01M98GFH7N (the form after a handler replied without a model) and 01M98H67TN
+(its count-unreadable variant). Code picks
 the line from facts the turn holds; no model writes, picks or sees any of them.
 
 Which form (Arch, mail 01M98GHKM1):
@@ -56,8 +57,7 @@ def refusal_line(kind: str, form: str) -> str:
             "I stopped part way because I couldn't check your spending count. "
             f"What's above is as far as I got. {TRY_AGAIN}"
         ),
-        # Lead's draft on CXO's pattern, sent for CXO's read (she said she would send
-        # this variant once the carrier shape was confirmed).
+        # Passed by CXO as drafted (mail 01M98H67TN).
         (UNREADABLE, "after_handler"): (
             "I couldn't use a model for the rest of this: I couldn't check your spending "
             f"count just now. What's above was done without one. {TRY_AGAIN}"
