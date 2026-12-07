@@ -11,8 +11,8 @@
 > removed as they rot (each was stale when checked 2026-08-12); trust the directories, not the
 > parentheticals.
 
-**Last Updated**: August 12, 2026 (site-exclusion note + count removal; structural content July 14, 2026)
-**Status**: ✅ **Complete Internal Navigation System** - Role-based access for development teams
+**Last Updated**: December 6, 2026 (header, current-project entry points, Piper Zero label and omnibus line refreshed; the role sections below are unchanged since July 14, 2026 and have not been re-checked)
+**Status**: Internal entry points by role. Every link resolved when checked on 2026-12-06. Sections below the Quick Start are older and may describe the layout as it was in July.
 
 ---
 
@@ -22,10 +22,19 @@
 
 ## 🚀 Quick Start by Role
 
+### The Current Project (Start Here)
+
+- [CLAUDE.md](../CLAUDE.md) - The rules the project's agents follow, and where each rule's history lives
+- [Role roster](briefing/ROSTER.md) - Who does what, and each role's lane
+- [Current state briefing](briefing/BRIEFING-CURRENT-STATE.md) - The "Now" section says where the project stands
+- [Mailbox directory](../mailboxes/DIRECTORY.md) - How agents hand work to each other, and who gets what
+- [Mail v4 guide](internal/operations/mail-v4-pilot.md) - How the mail system works
+- [Decisions log](internal/architecture/decisions/decisions.log) - A running record of rulings, with older entries in mixed formats
+
 ### Essential Briefings (Start Here)
 
 - [Lead Developer](briefing/BRIEFING-ESSENTIAL-LEAD-DEV.md) - 2.5K tokens
-- [Piper Alpha (PA)](briefing/BRIEFING-piper-alpha.md)
+- [Piper Zero (PZ, formerly Piper Alpha)](briefing/BRIEFING-piper-alpha.md)
 - [Chief Architect](briefing/BRIEFING-ESSENTIAL-ARCHITECT.md) - 2.5K tokens
 - [Chief of Staff](briefing/BRIEFING-ESSENTIAL-CHIEF-STAFF.md) - 2.5K tokens
 - [CXO](briefing/BRIEFING-ESSENTIAL-CXO.md) - 2.5K tokens
@@ -456,7 +465,7 @@ Weekly/monthly session consolidations - 100+ consolidated logs for historical re
 
 ### For Research & Analysis
 
-- **[Omnibus Logs](omnibus-logs/)** - Strategic insights and weekly summaries (100+ logs)
+- **[Omnibus Logs](omnibus-logs/)** - A readable record of the team's days, from May 2025 (a few days are missing)
 - **[ADRs](internal/architecture/adrs/)** - Architectural decision records
 - **[Patterns Catalog](internal/architecture/patterns/)** - Implementation patterns
 - **[Session Logs](../dev/)** - Historical development sessions by date
