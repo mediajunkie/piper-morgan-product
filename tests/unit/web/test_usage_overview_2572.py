@@ -201,20 +201,19 @@ async def test_rows_and_headline_difference(db):
         for k, v in dict(two=two_days, one=one_day, none=none, seat=seat, admin=admin).items()
     }
 
-    assert (row["two"].kind, row["two"].conversations, row["two"].session_days) == ("person", 1, 2)
-    assert (row["two"].turns_7d, row["two"].turns_30d) == (2, 2)
-    assert row["two"].last_turn is not None
-    assert (row["one"].kind, row["one"].session_days, row["one"].turns_7d) == ("person", 1, 2)
-    assert (row["none"].conversations, row["none"].session_days, row["none"].turns_30d) == (0, 0, 0)
-    assert row["none"].last_turn is None
-    assert (row["seat"].kind, row["seat"].conversations, row["seat"].turns_7d) == ("seat", 5, 20)
-    assert (row["admin"].kind, row["admin"].session_days, row["admin"].turns_7d) == ("admin", 1, 1)
+    assert (row["two"].kind, row["two"].conversations, row["two"].days_used) == ("person", 1, 2)
+    assert (row["two"].messages_7d, row["two"].messages_30d) == (2, 2)
+    assert (row["one"].kind, row["one"].days_used, row["one"].messages_7d) == ("person", 1, 2)
+    assert (row["none"].conversations, row["none"].days_used, row["none"].messages_30d) == (0, 0, 0)
+    assert (row["seat"].kind, row["seat"].conversations, row["seat"].messages_7d) == ("seat", 5, 20)
+    assert (row["admin"].kind, row["admin"].days_used, row["admin"].messages_7d) == ("admin", 1, 1)
 
-    # Four non-seat accounts were added; of them only "two" has two or more session days;
-    # three have a message in the last 7 days (two, one, admin).
-    assert after.accounts - baseline.accounts == 4
-    assert after.more_than_one_session - baseline.more_than_one_session == 1
-    assert after.active_7d - baseline.active_7d == 3
+    # PPM (mail 01M98T6WTA): the seat and the admin are shown and left out of all three
+    # numbers. Three people were added; only "two" used Piper on two or more days; two
+    # of them sent a message in the last 7 days (two, one).
+    assert after.accounts - baseline.accounts == 3
+    assert after.more_than_one_day - baseline.more_than_one_day == 1
+    assert after.sent_in_7_days - baseline.sent_in_7_days == 2
 
 
 async def test_the_invite_flag(db):
@@ -231,9 +230,9 @@ async def test_seven_and_thirty_day_windows(db):
     acct = await db.add_account("win")
     await db.add_turns(acct, [now - timedelta(days=8), now - timedelta(days=31)])
     got = _by_label(await usage_overview.read_usage_overview(now), await db.label(acct))
-    assert got.turns_7d == 0  # 8 days ago is outside 7
-    assert got.turns_30d == 1  # 8 days ago is inside 30; 31 days ago is not
-    assert got.session_days == 2  # both days still count as session days
+    assert got.messages_7d == 0  # 8 days ago is outside 7
+    assert got.messages_30d == 1  # 8 days ago is inside 30; 31 days ago is not
+    assert got.days_used == 2  # both days still count as session days
 
 
 # ── a failed read ──
@@ -251,7 +250,7 @@ async def test_a_failed_read_shows_the_line_and_no_numbers(client, db, monkeypat
     assert usage_words.LOAD_FAILED_LINE in html.unescape(r.text)
     assert "<table" not in r.text
     assert 'id="usage-headline"' not in r.text
-    main = r.text.split('id="usage-page"', 1)[1].split(usage_words.COUNTS_ONLY_LINE, 1)[0]
+    main = r.text.split('id="usage-page"', 1)[1].split("</main>", 1)[0].split("<script", 1)[0]
     body = html.unescape(re.sub(r"<[^>]+>", " ", main))
     assert not re.search(r"\d", body)
 
@@ -261,7 +260,16 @@ async def test_a_failed_read_shows_the_line_and_no_numbers(client, db, monkeypat
 
 def test_the_sql_selects_no_text_a_person_wrote():
     low = USAGE_SQL.lower()
-    for word in ("message", "response", "title", "email", "preferences", "content", "filename"):
+    for word in (
+        "user_message",
+        "assistant_response",
+        "response",
+        "title",
+        "email",
+        "preferences",
+        "content",
+        "filename",
+    ):
         assert word not in low, word
     assert "username" in low
 
@@ -276,8 +284,7 @@ def test_the_sql_reads_only_the_allowed_columns():
         "c.id", "c.user_id",
         "ct.id", "ct.conversation_id", "ct.created_at",
         # the read's own aggregates, by the names it gives them
-        "t.owner", "t.conversations", "t.session_days", "t.turns_7d", "t.turns_30d",
-        "t.last_turn",
+        "t.owner", "t.conversations", "t.days_used", "t.messages_7d", "t.messages_30d",
     }  # fmt: skip
     named = set(re.findall(r"\b(?:u|i|c|ct|t)\.\w+", USAGE_SQL))
     assert len(named) >= 12, "the pattern no longer finds the read's columns"
@@ -302,50 +309,140 @@ def test_one_service_function_owns_the_read():
     assert sorted(found) == ["services/admin/usage_overview.py", "web/api/routes/ui.py"]
 
 
+def test_nothing_writes_a_turn_piper_started():
+    """Arch's condition (mail 01M98TEYQX): a turn row is the person's message and
+    Piper's reply together, so counting rows counts the person's messages, as long as
+    no writer stores a turn Piper started. These are the writers and the callers that
+    lead to them, traced 2026-12-07. A new one fails here and has to be looked at: if
+    it can write a row with no message from the person, the read must exclude it by a
+    non-text marker, never by reading the message."""
+    import subprocess
+
+    def files(pattern):
+        return sorted(
+            subprocess.run(
+                ["git", "grep", "-l", "-E", pattern, "--", "services", "web"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            ).stdout.split()
+        )
+
+    # who saves a row to conversation_turns
+    assert files(r"repo\.save_turn\(") == [
+        "services/conversation/conversation_manager.py",
+        "web/api/routes/intent.py",
+    ]
+    # who reaches the manager's save: the end of process_intent, and nobody else
+    assert files(r"conversation_manager\.save_conversation_turn\(") == [
+        "services/intent/intent_service.py"
+    ]
+    # who starts a turn: the chat route and Slack's two entries, each on a person's message
+    assert files(r"intent_service\.process_intent\(") == [
+        "services/integrations/slack/response_handler.py",
+        "services/integrations/slack/socket_mode_runner.py",
+        "web/api/routes/intent.py",
+    ]
+
+
 def test_every_sentence_on_the_page_comes_from_the_words_module():
     main = TEMPLATE.split("{% block main %}", 1)[1]
     text_nodes = [t.strip() for t in re.findall(r">([^<>{}]+)<", main) if t.strip()]
     assert text_nodes == []  # no sentence or label is written in the template
     for name in (
         "PAGE_TITLE",
-        "PAGE_INTRO",
         "LOAD_FAILED_LINE",
-        "COUNTS_ONLY_LINE",
+        "NO_ACCOUNTS_LINE",
+        "DEFINITIONS",
         "COLUMNS",
-        "DEFINITION_SESSION",
-        "DEFINITION_MORE_THAN_ONE",
-        "DEFINITION_ACTIVE_7D",
-        "SEAT_AND_ADMIN_LINE",
         "headline",
-        "kind_label",
-        "date_or_never",
+        "mark",
+        "date_or_none_recorded",
         "YES",
         "NO",
     ):
         assert f"words.{name}" in TEMPLATE, name
 
 
-async def test_the_rendered_page_has_the_words_and_dates(client, db):
+def test_the_words_are_cxos():
+    """CXO's words (mail 01M98SZC0X), whole. The definitions block also carries PPM's
+    ruling (admins left out, mail 01M98T6WTA) and the seat rule HOST asked to be on
+    the page; that block awaits CXO's pass. A change here goes back to CXO."""
+    assert usage_words.PAGE_TITLE == usage_words.CARD_TITLE == "Usage"
+    assert usage_words.CARD_DESCRIPTION == (
+        "See how many accounts there are and how often each has been used"
+    )
+    assert usage_words.headline(9, 2, 3) == (
+        "9 accounts. 2 have used Piper on more than one day. "
+        "3 sent a message in the last 7 days."
+    )
+    assert usage_words.headline(1, 1, 0) == (
+        "1 account. 1 has used Piper on more than one day. " "0 sent a message in the last 7 days."
+    )
+    assert usage_words.COLUMNS == (
+        "Account",
+        "Created",
+        "Last sign-in",
+        "From an invite",
+        "Conversations",
+        "Days used",
+        "Messages, last 7 days",
+        "Messages, last 30 days",
+    )
+    assert usage_words.LOAD_FAILED_LINE == (
+        "I couldn't read the usage figures just now. Please try again in a little while."
+    )
+    assert usage_words.NO_ACCOUNTS_LINE == "There are no accounts to show."
+    assert usage_words.date_or_none_recorded(None) == "None recorded"
+    assert usage_words.DEFINITIONS.startswith(
+        "A day used is a day (UTC) on which the account sent at least one message. "
+    )
+    assert usage_words.DEFINITIONS.endswith("Piper's replies don't count as use.")
+    assert "session" not in (usage_words.DEFINITIONS + " ".join(usage_words.COLUMNS)).lower()
+    assert (usage_words.mark("seat"), usage_words.mark("admin"), usage_words.mark("person")) == (
+        "seat",
+        "admin",
+        "",
+    )
+
+
+async def test_the_rendered_page_has_the_words_marks_and_dates(client, db):
     admin = await db.add_account("adm", is_admin=True)
     acct = await db.add_account("dated")
-    when = datetime(2026, 11, 3, 23, 30, tzinfo=timezone.utc)
-    await db.add_turns(acct, [when])
-    page = _get(client, PAGE, admin).text
-    for line in (
-        usage_words.DEFINITION_SESSION,
-        usage_words.DEFINITION_MORE_THAN_ONE,
-        usage_words.DEFINITION_ACTIVE_7D,
-        usage_words.COUNTS_ONLY_LINE,
-    ):
-        assert line in page
-    row = re.search(r'<tr data-account="%s".*?</tr>' % re.escape(await db.label(acct)), page, re.S)
-    assert "2026-11-03" in row.group(0)
-    assert "—" not in page.split('id="usage-page"', 1)[1]
+    seat = await db.add_account("seat-y")
+    await db.add_turns(acct, [datetime.now(timezone.utc)])
+    page = html.unescape(_get(client, PAGE, admin).text)
+    assert usage_words.DEFINITIONS in page
+    for column in usage_words.COLUMNS:
+        assert f'<th scope="col">{column}</th>' in page
+
+    async def row_of(account):
+        found = re.search(
+            r'<tr data-account="%s".*?</tr>' % re.escape(await db.label(account)), page, re.S
+        )
+        return found.group(0)
+
+    person_row = await row_of(acct)
+    assert datetime.now(timezone.utc).strftime("%Y-%m-%d") in person_row  # created, in UTC
+    assert "None recorded" in person_row  # a made-up account has never signed in
+    assert "usage-mark" not in person_row
+    assert '<span class="usage-mark">seat</span>' in await row_of(seat)
+    assert '<span class="usage-mark">admin</span>' in await row_of(admin)
+    body = page.split('id="usage-page"', 1)[1]
+    assert "—" not in body and "session" not in body.lower()
 
 
-def test_the_words_functions():
-    assert usage_words.headline(1, 0, 1).startswith("1 account:")
-    assert usage_words.date_or_never(None) == "never"
+async def test_an_empty_read_says_there_are_no_accounts(client, db, monkeypatch):
+    admin = await db.add_account("adm", is_admin=True)
+
+    async def nobody(now=None):
+        return usage_overview.UsageOverview()
+
+    monkeypatch.setattr(usage_overview, "read_usage_overview", nobody)
+    page = html.unescape(_get(client, PAGE, admin).text)
+    assert usage_words.NO_ACCOUNTS_LINE in page
+    assert "<table" not in page and 'id="usage-headline"' not in page
 
 
 # ── the settings index ──

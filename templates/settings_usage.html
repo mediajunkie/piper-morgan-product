@@ -54,19 +54,15 @@
   <div class="settings-container" id="usage-page">
     <div class="page-header">
       <h1>{{ words.PAGE_TITLE }}</h1>
-      <p class="page-description">{{ words.PAGE_INTRO }}</p>
     </div>
 
     {% if load_failed %}
     <p class="usage-load-failed" id="usage-load-failed" role="alert">{{ words.LOAD_FAILED_LINE }}</p>
+    {% elif not overview.rows %}
+    <p class="usage-empty" id="usage-empty">{{ words.NO_ACCOUNTS_LINE }}</p>
     {% else %}
-    <p class="usage-headline" id="usage-headline">{{ words.headline(overview.accounts, overview.more_than_one_session, overview.active_7d) }}</p>
-    <div class="usage-definitions" id="usage-definitions">
-      <p>{{ words.DEFINITION_SESSION }}</p>
-      <p>{{ words.DEFINITION_MORE_THAN_ONE }}</p>
-      <p>{{ words.DEFINITION_ACTIVE_7D }}</p>
-      <p>{{ words.SEAT_AND_ADMIN_LINE }}</p>
-    </div>
+    <p class="usage-headline" id="usage-headline">{{ words.headline(overview.accounts, overview.more_than_one_day, overview.sent_in_7_days) }}</p>
+    <p class="usage-definitions" id="usage-definitions">{{ words.DEFINITIONS }}</p>
     <div class="usage-table-wrap">
       <table class="usage-table" id="usage-table">
         <thead>
@@ -77,23 +73,19 @@
         <tbody>
           {% for row in overview.rows %}
           <tr data-account="{{ row.label }}" data-kind="{{ row.kind }}">
-            <td>{{ row.label }}</td>
-            <td>{{ words.kind_label(row.kind) }}</td>
-            <td>{{ words.date_or_never(row.created) }}</td>
-            <td>{{ words.date_or_never(row.last_sign_in) }}</td>
+            <td>{{ row.label }}{% if words.mark(row.kind) %} <span class="usage-mark">{{ words.mark(row.kind) }}</span>{% endif %}</td>
+            <td>{{ words.date_or_none_recorded(row.created) }}</td>
+            <td>{{ words.date_or_none_recorded(row.last_sign_in) }}</td>
             <td>{{ words.YES if row.from_invite else words.NO }}</td>
             <td>{{ row.conversations }}</td>
-            <td>{{ row.session_days }}</td>
-            <td>{{ row.turns_7d }}</td>
-            <td>{{ row.turns_30d }}</td>
-            <td>{{ words.date_or_never(row.last_turn) }}</td>
+            <td>{{ row.days_used }}</td>
+            <td>{{ row.messages_7d }}</td>
+            <td>{{ row.messages_30d }}</td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
     {% endif %}
-
-    <p class="usage-note">{{ words.COUNTS_ONLY_LINE }}</p>
   </div>
 {% endblock %}
