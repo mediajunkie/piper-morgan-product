@@ -24,16 +24,18 @@
    - https://github.com/mediajunkie/piper-morgan-product/issues/2553 (D1, one document record whatever its source; the dead code goes);
    - https://github.com/mediajunkie/piper-morgan-product/issues/2554 (D2, erase and derived data follow the document; includes 2465, another owner's chunks never erased; every new store named in `erase_user.py`'s plan in the same change, HOST);
    - https://github.com/mediajunkie/piper-morgan-product/issues/2555, **D3a only** (local embeddings and a new collection, about 3 Lead-days; no behaviour change a person sees).
-   - **One migration, one index rebuild.** Arch reads the migration; the promotion needs xian's word.
+   - **One migration, one index rebuild.** Arch reads the migration; the promotion needs xian's word. **One alembic head (Arch 01M991TA1A):** whichever of this sprint's migrations lands later re-parents its `down_revision` onto main's head at landing, and `alembic heads` reads one head after every landing (checked in each landing mail; Arch validates).
    - **D3a's first check is 2244's served row** (an ingest survives a deploy), run by the operator CLI on the host once D3a lands (Lead 01M93PJGB7).
    - **Not in this goal:** D3b (ingest on upload, the say-so line) and D3c (every readable type). "Index by default" turns on only after D3a is served, and the words "on this server" only once true (HOST, CXO). They are sprint 6's.
    - **The honest fallback,** given the holidays: if the pass doesn't fit, D1 and D2 land with their censuses green and D3a moves to sprint 6, reported as the score.
 2. **Associations, built alongside by a coding agent: D4 (https://github.com/mediajunkie/piper-morgan-product/issues/2556), option A.** Documents with projects and chats, many to many, behind one service, with `created_by` and `ratified` on every link. **An association never confers access** (xian 12-06, HOST's line). Lead briefs and reviews; Arch reads the table. If sprint 4 already landed it, this goal is its served read.
 3. **Close what sprint 4 opened (each small, mostly coding-agent work with Lead's review):**
    - V1's proposal flow, if it carried.
-   - https://github.com/mediajunkie/piper-morgan-product/issues/2573, xian's people list: a coding agent from Lead's brief, under HOST's eight custody rulings and Arch's table conditions. The promotion needs xian's migration word. Then its second slice: 2572's headline counts only accounts linked to a person on the list.
-   - https://github.com/mediajunkie/piper-morgan-product/issues/2568, Sonnet 5.5 on the default tier: a measurement inside the spend allowance, Rule 7, CXO judges.
+   - ~~2573, xian's people list~~ *Moved `12:13` (Lead 01M9922GGT): into this week's slack, on xian's word that the slack can take the top of the backlog. Lead briefs it once 2547 is on beta. Its second slice (the Usage headline counting only people on the list) retires the hand-kept test-account list sooner.*
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2568, Sonnet 5.5 on the default tier: a measurement inside the spend allowance, Rule 7, CXO judges. **First to drop** if the sprint runs short (Lead): it changes nothing a person sees.
 4. **V3, a standup that saves a check (https://github.com/mediajunkie/piper-morgan-product/issues/2551): design and words only.** CXO and Arch finish the design so its build can open sprint 6. It gets no build days here; the documents pass takes them.
+
+**What "coding-agent work with Lead's review" costs (Lead, `12:13`):** each item still takes Lead's brief, a read of the diff against every ruling, a re-run of its tests, a full suite and the landing, and for a migration the local databases and a promotion. 2572 took most of a morning around a seven-minute agent build. So goals 2 and 3 beside goal 1's L is at the edge for two holiday weeks. If V1's proposal flow carries a second time, that's the real warning.
 
 ## Stretch, on xian's word that goals can reach further (added `12:05`, Exec 01M991GVMM)
 
@@ -54,8 +56,8 @@ xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more am
 
 ## xian's hands (kept small)
 
-- **The beta machine's memory reading,** before D3a reaches beta: `MemAvailable` 300 MB or more (the last read is 11-03, about 475 MB free of 1 GB). It's his live read; HOST brings the exact command on his card. Optionally an `ls` of the upload folder before and after a deploy (Exec has it).
-- **Two migration words:** the documents pass, and 2573's people list (with his count of `is_admin` accounts, read once, HOST).
+- **The beta machine's memory reading,** before D3a reaches beta: `MemAvailable` 300 MB or more (the last read is 11-03, about 475 MB free of 1 GB). It's his live read. HOST's command (01M9929QE6): `fly ssh console -a piper-morgan -C "grep -E 'MemTotal|MemAvailable' /proc/meminfo"`. The bar (Arch, 12-05): 300 MB or more proceeds; 200 to 300 means measure on staging first; under 200 means grow the machine. Optionally an `ls` of the upload folder before and after a deploy (Exec has it).
+- **Two migration words** (corrected `12:13`, Arch and Lead): the documents pass, and **D4's association table, which carries its own migration** (a different hand builds it, so it doesn't ride the documents pass). 2573's word moves to this week, with his `is_admin` count read once (HOST).
 - **Optional:** narrate the projects sketch (it unlocks P1 to P3; nothing here waits on it).
 
 ## Not in the set, with why
