@@ -1,10 +1,8 @@
 """Issue 2572: the words of the admin Usage page, written by code.
 
 Concept: every sentence the Usage page shows lives here, so the page and its tests
-read one source. CXO's words (mail 01M98SZC0X), with the definitions block adjusted
-for PPM's ruling that admin accounts are left out of the headline (mail 01M98T6WTA)
-and HOST's condition that the seat rule is stated on the page (mail 01M98SV4T1); that
-one block awaits CXO's pass. Nothing here is model text and nothing decides anything.
+read one source. CXO's words (mails 01M98SZC0X and 01M98TNF6M). Nothing here is model
+text and nothing here decides anything.
 """
 
 from datetime import timezone
@@ -15,11 +13,15 @@ PAGE_TITLE = "Usage"
 LOAD_FAILED_LINE = "I couldn't read the usage figures just now. Please try again in a little while."
 NO_ACCOUNTS_LINE = "There are no accounts to show."
 
-# One block under the headline. "Day used" is said once, here.
+# One block under the headline. "Day used" is said once, here. CXO's v2 (mail
+# 01M98TNF6M) with two additions that await her pass: "test" (xian named his test
+# account after she wrote it) and the sentence that states the two rules in words
+# (HOST's condition 4, mail 01M98SV4T1: the rule is on the page).
 DEFINITIONS = (
     "A day used is a day (UTC) on which the account sent at least one message. "
-    'Accounts whose name starts with seat- are marked "seat", and admin accounts are '
-    'marked "admin"; both are left out of the three numbers above. '
+    'Seat, test and admin accounts are marked "seat", "test" or "admin" and left out of '
+    "the three numbers above. "
+    "A seat account is one whose name starts with seat-; the test account is mvp-tester. "
     "Piper's replies don't count as use."
 )
 
@@ -51,8 +53,8 @@ def headline(accounts: int, more_than_one_day: int, sent_in_7_days: int) -> str:
 
 
 def mark(kind: str) -> str:
-    """The mark shown beside an account's name: ``seat``, ``admin`` or nothing."""
-    return {"seat": "seat", "admin": "admin", "person": ""}[kind]
+    """The mark shown beside an account's name: ``seat``, ``test``, ``admin`` or nothing."""
+    return {"seat": "seat", "test": "test", "admin": "admin", "person": ""}[kind]
 
 
 def date_or_none_recorded(value) -> str:

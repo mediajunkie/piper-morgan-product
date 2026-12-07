@@ -48,15 +48,25 @@ ORDER BY u.created_at, u.username
 """
 
 
+# xian, 2026-12-07 (relayed by Exec, mail 01M98TNEPW): "My beta test account's username
+# is `mvp-tester`". His own test account, named by him; the page states it in words.
+SEAT_PREFIX = "seat-"
+TEST_ACCOUNT_NAMES = frozenset({"mvp-tester"})
+
+
 def account_kind(username: str, is_admin: bool) -> str:
-    """The one rule for an account's kind."""
-    if (username or "").startswith("seat-"):
+    """The one rule for an account's kind: ``seat`` (the name starts with ``seat-``),
+    ``test`` (xian's named test account), ``admin``, else ``person``."""
+    name = username or ""
+    if name.startswith(SEAT_PREFIX):
         return "seat"
+    if name in TEST_ACCOUNT_NAMES:
+        return "test"
     return "admin" if is_admin else "person"
 
 
 def counts_in_headline(kind: str) -> bool:
-    """The one predicate for the headline: a person, not a seat and not an admin."""
+    """The one predicate for the headline: a person; not a seat, a test or an admin."""
     return kind == "person"
 
 
@@ -103,7 +113,7 @@ async def read_usage_overview(now: Optional[datetime] = None) -> UsageOverview:
         )
         for r in records
     ]
-    # PPM (mail 01M98T6WTA): the headline counts people xian invited. Seat accounts and
+    # PPM (mail 01M98T6WTA): the headline counts people xian invited. Seat, test and
     # admin accounts are shown and marked, and left out of all three numbers.
     counted = [r for r in rows if counts_in_headline(r.kind)]
     return UsageOverview(
