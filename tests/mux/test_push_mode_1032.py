@@ -21,15 +21,13 @@ from services.mux.push_mode import (
     EXPLAIN_AFFORDANCE_TEXT,
     MUTE_AFFORDANCE_TEXT,
     SESSION_MUTE_PATTERNS,
-    TRUST_STAGE_PUSH_MIN,
     FramedPushPayload,
     PushContext,
     format_push_for_chat,
     get_min_confidence,
     get_min_interval_minutes,
     get_relevance_threshold,
-    get_stage_stability_hours,
-    is_eligible_by_trust,
+    is_eligible_by_grant,
     is_relevant,
     is_right_moment,
     is_session_mute_trigger,
@@ -55,12 +53,15 @@ class TestConfigDefaults:
     def test_min_interval_default(self):
         assert get_min_interval_minutes() == 30
 
-    def test_stability_hours_default(self):
-        assert get_stage_stability_hours() == 2
+    def test_the_stage_gate_and_its_stability_window_are_gone(self):
+        """ADR-086 (Arch's reader ruling, 2026-12-06): push reads the person's grant.
+        The Stage 3 minimum and the stability window (time since a stage promotion)
+        no longer exist, so the names that carried them must not come back."""
+        import services.mux.push_mode as push_mode
 
-    def test_trust_stage_push_min_is_3(self):
-        """Per D4 §Prerequisites: 'Trust level: Stage 3 or higher'."""
-        assert TRUST_STAGE_PUSH_MIN == 3
+        for name in ("TRUST_STAGE_PUSH_MIN", "get_stage_stability_hours", "is_eligible_by_trust"):
+            assert not hasattr(push_mode, name), name
+        assert "stage_promoted_at" not in PushContext.__dataclass_fields__
 
 
 # =============================================================================
@@ -68,73 +69,39 @@ class TestConfigDefaults:
 # =============================================================================
 
 
-def _trust_service(stage: int):
-    """Helper: build a mock trust service that returns the given stage."""
-    svc = AsyncMock()
-    svc.get_trust_stage = AsyncMock(return_value=stage)
-    return svc
+def _grant(granted: bool):
+    """A grant reader that answers the same for every account and capability."""
+    return AsyncMock(return_value=granted)
 
 
 @pytest.mark.asyncio
-class TestTrustGate:
-    async def test_stage_1_blocked(self):
-        eligible = await is_eligible_by_trust(user_id="alpha", trust_service=_trust_service(1))
-        assert eligible is False
+class TestGrantGate:
+    """Replaces ``TestTrustGate``. Removed with it, and why: the four stage tests and
+    the three stability-window tests pinned a gate that ADR-086 retires; the grant
+    takes the stage's place and nothing takes the window's (Arch, 2026-12-06)."""
 
-    async def test_stage_2_blocked(self):
-        eligible = await is_eligible_by_trust(user_id="alpha", trust_service=_trust_service(2))
-        assert eligible is False
+    async def test_no_grant_blocked(self):
+        assert await is_eligible_by_grant("alpha", grant_reader=_grant(False)) is False
 
-    async def test_stage_3_stable_eligible(self):
-        # No promotion timestamp = treated as stable (acceptable per design)
-        eligible = await is_eligible_by_trust(user_id="alpha", trust_service=_trust_service(3))
-        assert eligible is True
+    async def test_granted_eligible(self):
+        reader = _grant(True)
+        assert await is_eligible_by_grant("alpha", grant_reader=reader) is True
+        reader.assert_awaited_once_with("alpha", "unprompted_updates")
 
-    async def test_stage_4_stable_eligible(self):
-        eligible = await is_eligible_by_trust(user_id="alpha", trust_service=_trust_service(4))
-        assert eligible is True
+    async def test_a_reader_error_is_no_push(self):
+        """#1032 Q7 holds: an error is NO push (fail-safe, not default-allow)."""
+        reader = AsyncMock(side_effect=RuntimeError("simulated"))
+        assert await is_eligible_by_grant("alpha", grant_reader=reader) is False
 
-    async def test_stage_3_within_stability_window_blocked(self):
-        now = datetime(2026, 5, 3, 12, 0, 0, tzinfo=timezone.utc)
-        # promoted 1 hour ago (default stability is 2 hours)
-        promoted = now - timedelta(hours=1)
-        eligible = await is_eligible_by_trust(
-            user_id="alpha",
-            trust_service=_trust_service(3),
-            stage_promoted_at=promoted,
-            now=now,
+    async def test_a_truthy_answer_that_is_not_true_is_no_push(self):
+        assert (
+            await is_eligible_by_grant("alpha", grant_reader=AsyncMock(return_value="yes")) is False
         )
-        assert eligible is False
 
-    async def test_stage_3_past_stability_window_eligible(self):
-        now = datetime(2026, 5, 3, 12, 0, 0, tzinfo=timezone.utc)
-        promoted = now - timedelta(hours=5)
-        eligible = await is_eligible_by_trust(
-            user_id="alpha",
-            trust_service=_trust_service(3),
-            stage_promoted_at=promoted,
-            now=now,
-        )
-        assert eligible is True
-
-    async def test_trust_read_error_fail_safe(self):
-        """Q7: trust-read errors → NO Push (fail-safe, not default-allow)."""
-        svc = AsyncMock()
-        svc.get_trust_stage = AsyncMock(side_effect=RuntimeError("simulated"))
-        eligible = await is_eligible_by_trust(user_id="alpha", trust_service=svc)
-        assert eligible is False
-
-    async def test_naive_promotion_datetime_handled(self):
-        """Stage promotion timestamps may be naive datetime in some paths."""
-        now = datetime(2026, 5, 3, 12, 0, 0, tzinfo=timezone.utc)
-        promoted = datetime(2026, 5, 3, 5, 0, 0)  # naive, 7 hours ago
-        eligible = await is_eligible_by_trust(
-            user_id="alpha",
-            trust_service=_trust_service(3),
-            stage_promoted_at=promoted,
-            now=now,
-        )
-        assert eligible is True
+    async def test_the_default_reader_is_has_grant_and_fails_closed(self):
+        """No reader injected: the real ``has_grant`` runs. An id that is not an
+        account's is refused before any storage read."""
+        assert await is_eligible_by_grant("not-a-uuid") is False
 
 
 # =============================================================================
@@ -275,17 +242,17 @@ class TestSessionMuteTrigger:
 class TestMaybePush:
     async def test_session_muted_returns_none(self):
         ctx = PushContext(user_id="alpha", session_mute_active=True)
-        result = await maybe_push(ctx, journal=AsyncMock(), trust_service=_trust_service(4))
+        result = await maybe_push(ctx, journal=AsyncMock(), grant_reader=_grant(True))
         assert result is None
 
     async def test_mute_trigger_in_message_returns_none(self):
         ctx = PushContext(user_id="alpha", user_message="please mute insights")
-        result = await maybe_push(ctx, journal=AsyncMock(), trust_service=_trust_service(4))
+        result = await maybe_push(ctx, journal=AsyncMock(), grant_reader=_grant(True))
         assert result is None
 
     async def test_decline_state_returns_none(self):
         ctx = PushContext(user_id="alpha", in_decline_state=True)
-        result = await maybe_push(ctx, journal=AsyncMock(), trust_service=_trust_service(4))
+        result = await maybe_push(ctx, journal=AsyncMock(), grant_reader=_grant(True))
         assert result is None
 
     async def test_anti_spam_returns_none(self):
@@ -294,9 +261,7 @@ class TestMaybePush:
             user_id="alpha",
             last_push_at=now - timedelta(minutes=10),
         )
-        result = await maybe_push(
-            ctx, journal=AsyncMock(), trust_service=_trust_service(4), now=now
-        )
+        result = await maybe_push(ctx, journal=AsyncMock(), grant_reader=_grant(True), now=now)
         assert result is None
 
     async def test_stage_1_returns_none(self):
@@ -306,7 +271,7 @@ class TestMaybePush:
         mock_journal.get_unsurfaced = AsyncMock(
             return_value=[_make_insight(applies_to_entities=["x", "y", "z"])]
         )
-        result = await maybe_push(ctx, journal=mock_journal, trust_service=_trust_service(1))
+        result = await maybe_push(ctx, journal=mock_journal, grant_reader=_grant(False))
         assert result is None
 
     async def test_stage_2_returns_none(self):
@@ -316,7 +281,7 @@ class TestMaybePush:
         mock_journal.get_unsurfaced = AsyncMock(
             return_value=[_make_insight(applies_to_entities=["x", "y", "z"])]
         )
-        result = await maybe_push(ctx, journal=mock_journal, trust_service=_trust_service(2))
+        result = await maybe_push(ctx, journal=mock_journal, grant_reader=_grant(False))
         assert result is None
 
     async def test_no_relevant_insights_returns_none(self):
@@ -329,14 +294,14 @@ class TestMaybePush:
         mock_journal.get_unsurfaced = AsyncMock(
             return_value=[_make_insight(applies_to_entities=["other"])]
         )
-        result = await maybe_push(ctx, journal=mock_journal, trust_service=_trust_service(4))
+        result = await maybe_push(ctx, journal=mock_journal, grant_reader=_grant(True))
         assert result is None
 
     async def test_empty_candidate_set_returns_none(self):
         ctx = PushContext(user_id="alpha", context_entities=["x"])
         mock_journal = AsyncMock()
         mock_journal.get_unsurfaced = AsyncMock(return_value=[])
-        result = await maybe_push(ctx, journal=mock_journal, trust_service=_trust_service(4))
+        result = await maybe_push(ctx, journal=mock_journal, grant_reader=_grant(True))
         assert result is None
 
     async def test_all_gates_pass_returns_payload(self):
@@ -351,21 +316,20 @@ class TestMaybePush:
             topic_tags=["t1"],
         )
         mock_journal.get_unsurfaced = AsyncMock(return_value=[relevant_insight])
-        result = await maybe_push(ctx, journal=mock_journal, trust_service=_trust_service(4))
+        result = await maybe_push(ctx, journal=mock_journal, grant_reader=_grant(True))
         assert result is not None
         assert isinstance(result, FramedPushPayload)
         assert result.insight_id == relevant_insight.id
 
-    async def test_trust_read_error_returns_none(self):
-        """Fail-safe: trust-read raises → no push."""
+    async def test_grant_read_error_returns_none(self):
+        """Fail-safe: the grant read raises → no push."""
         ctx = PushContext(user_id="alpha")
-        svc = AsyncMock()
-        svc.get_trust_stage = AsyncMock(side_effect=RuntimeError("boom"))
+        reader = AsyncMock(side_effect=RuntimeError("boom"))
         mock_journal = AsyncMock()
         mock_journal.get_unsurfaced = AsyncMock(
             return_value=[_make_insight(applies_to_entities=["x"])]
         )
-        result = await maybe_push(ctx, journal=mock_journal, trust_service=svc)
+        result = await maybe_push(ctx, journal=mock_journal, grant_reader=reader)
         assert result is None
 
     async def test_picks_highest_relevance(self):
@@ -378,7 +342,7 @@ class TestMaybePush:
         high_relevance = _make_insight(applies_to_entities=["a", "b"], topic_tags=["t1"])  # 5
         mock_journal = AsyncMock()
         mock_journal.get_unsurfaced = AsyncMock(return_value=[low_relevance, high_relevance])
-        result = await maybe_push(ctx, journal=mock_journal, trust_service=_trust_service(4))
+        result = await maybe_push(ctx, journal=mock_journal, grant_reader=_grant(True))
         assert result is not None
         assert result.insight_id == high_relevance.id
 
