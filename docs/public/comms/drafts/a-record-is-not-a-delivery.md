@@ -54,39 +54,6 @@ Write it down, by all means, but then tell everybody you did, and make it easy f
 
 ---
 
-*Next on Building Piper Morgan: [TEASE: next non-Ship post. On the calendar today that is Thu 12-10 "Open, Then Hold" (tentative title, arc 3). Needs your final title before this goes to Docs.]*
+*Next on Building Piper Morgan, "Stop the Presses!" in which I launch the beta and then discover with the first live tester that I am not confident all account data is being kep separate as required, and pause the beta immediately. [Comms: please help rephrase this clumsy sentence, thanks!]*
 
-*[Reader question, yours to write. A start: "Where does your team write decisions down, and who makes sure the right person actually hears about them?"]*
-
-<br>
-
-=====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
-
-## About this outline
-
-- Outline, not a draft ("AI prompts human"). Comms supplies beats, facts and quotes. You write the prose. The beat headings are working labels, so rename, merge or cut freely.
-- Slot: Sat 2026-12-05, insight. Title set by you 12-03. Thu 12-03's live footer teases it: "in which the agent team realizes that logging a decision is not the same as telling whoever needs to abide by it."
-
-## Sources by beat (all facts re-opened at source, 5 of 5 quotes match)
-
-Files are docs/omnibus-logs/2026-11-DD-omnibus-log.md, cited "Nov DD lNN". "dl NNNN" is a line of docs/internal/architecture/decisions/decisions.log.
-
-- Beat 2: ruling dl 3133 (Nov 6 10:33). Window closed dl 3244 (Nov 9 12:11). "Inhumanely run-on" dl 3238 (an agent recording your words, maybe not verbatim).
-- Beat 3: dl 3244 and Nov 9 l67.
-- Beat 4: Nov 9 l113 and Nov 10 l50.
-- Beat 5: Nov 10 l50 (omnibus flag, CIO's line), l95 (Exec's slip and rule, times).
-- Beat 6: Nov 11 l51.
-
-## Careful with these (accuracy)
-
-- Low stakes. Nothing went wrong in the gap. The sprint ruling itself had already gone out, and only the tally was late. The cost was a delay, so don't overclaim harm.
-- "PPM never read decisions.log" comes from PPM's own log, and the Nov 9 omnibus (l113) couldn't confirm it independently. "PPM was waiting for mail" is safe.
-- Ship #069 "Off-Limits by Default" already told the keychain ruling. Use it as the rule's test, not as the story.
-- No quote from you exists about the gap itself. This is an agent-to-agent story that you watched.
-- Agents are "agents" or named by role, never "people" or "someone".
-
-## Possible angles
-
-- A decision log is a place to look things up, not a way to tell anyone. Whoever writes it down also has to send it.
-- The waiting agent did the right thing. The fix belonged to the sender.
-- A second, smaller example from the same days: Arch's mail wakes acted on 165 memos without filing them (Nov 10 l53). Only if you want a second case. It may muddy the theme.
+*If your team is writing stuff down already, kudos. No does everyone know where the canonical docs live? Are they current? Are updates announced? Would an agent taking them literally go astray? Maybe it's time to check!*
