@@ -57,7 +57,7 @@ xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more am
 ## xian's hands (kept small)
 
 - **The beta machine's memory reading,** before D3a reaches beta: `MemAvailable` 300 MB or more (the last read is 11-03, about 475 MB free of 1 GB). It's his live read. HOST's command (01M9929QE6): `fly ssh console -a piper-morgan -C "grep -E 'MemTotal|MemAvailable' /proc/meminfo"`. The bar (Arch, 12-05): 300 MB or more proceeds; 200 to 300 means measure on staging first; under 200 means grow the machine. Optionally an `ls` of the upload folder before and after a deploy (Exec has it).
-- **Two migration words** (corrected `12:13`, Arch and Lead): the documents pass, and **D4's association table, which carries its own migration** (a different hand builds it, so it doesn't ride the documents pass). 2573's word moves to this week, with his `is_admin` count read once (HOST).
+- **Given 12-07 12:40** ("I'm fine with database approvals", Exec 01M993SDFN): his word covers the planned migrations once each is built and reviewed. Exec tells him the same hour before each promotion. *Was:* **Two migration words** (corrected `12:13`, Arch and Lead): the documents pass, and **D4's association table, which carries its own migration** (a different hand builds it, so it doesn't ride the documents pass). 2573's word moves to this week, with his `is_admin` count read once (HOST).
 - **Optional:** narrate the projects sketch (it unlocks P1 to P3; nothing here waits on it).
 
 ## Not in the set, with why
