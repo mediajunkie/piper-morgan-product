@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-05 21:27 PST (STOP)
+last_updated: 2026-12-06 21:27 PST (STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,11 +26,14 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-05 STOP (2026-12-05 21:27):** main 12/12 green; beta `3708a7b334` (promotion 14, healthy). Beta holds no model key (xian deleted it in the console; 16 secrets). Today's work is all in decisions.log; ADR-086 (trust as visible grants) is accepted and indexed. The document epics candidates doc is `docs/internal/architecture/current/document-epics-candidates-2026-12-05.md`.
-- **V1 (`lead/v1-user-grants`, df9d4b5ea3):** every review is done (HOST, CXO, Arch). The delete promise names the nine actions (`DELETE_PROMISE_COVERS`). The four forget-preference entries stay WRITE. The ceiling is 33, with 2563 as the way back to 32. **Blocker: xian's word for the `y2135grants` migration**, then Lead's full suite and landing. Next units: move the trust-stage readers to `has_grant`, then the standup proposal.
-- **2547 (spend cap) and 2548 (model steering) mechanism rulings:** deferred to a fresh session (named trigger: this context was near capacity). HOST's 2547 questions: where the count is kept, who changes a cap, and that the person's message never raises it. CIO says Haiku 5.5 is the cost lever under 2548.
-- **Anthropic $10 day line:** lands after midnight Pacific (Exec's order). Validate the landing.
-- **Waiting on others:** the 2533 run (xian's sitting); 2562 (Lead's trace); 2563; 2303 archive flip (Lead).
+**12-06 STOP (2026-12-06 21:27):** main 12/12 green; beta `bc8764fc34` (promotion 17, V1 with `y2135grants`; validated). Every ruling is in decisions.log (12-06). Weekend pace (Exec 01M969C0WG) holds until CIO's Monday START read.
+- **xian's rulings tonight (Exec 01M973J7EE):** V1 to beta yes; 2547's default is $10 a day; the team $10/day stop reading is confirmed; Sprint 5 is docs first.
+- **V1:** the first build is served and CXO passed it. The reader move (09b6a3aed6..2ea1f9326d) is landed and validated, and rides the next promotion (no migration). I validate it: served sha, ancestry, release line, alembic diff empty. Web smokes home, insights and a chat turn. Next V1 units: 2563 (the chat answer; CXO's words in 01M97A0GGX; the chat_invisible ceiling goes 33 to 32 with the POINTER in the same commit), then the standup proposal. The working mode stays a preference with no date (01M979RX5T).
+- **2547 (spend cap):** unblocked once V1 landed; Lead builds on my mechanism at $10 a day. I read the branch: migration plus HOST's conditions.
+- **2548:** the light tier is on Haiku 5.5 and served (CXO passed three turns). The milestone turns wait on xian's word about the seven test milestones (HOST 01M96830P9).
+- **2567:** ruled (b), the classifier side with a corpus row, no new regex (01M9796JRZ). Lead reads the classifier output first; I validate the landing.
+- **Later rulings owed:** the stage machine's deletion, together with the insight rows' `min_trust_stage` and the unread `briefing_summary` branch. The G6 draft table (a migration) comes after V1.
+- **Waiting on others:** the 2533 run (xian's sitting); 2562 (it stays open until the OpenAI router changes).
 
 **11-27 (WORK 09:27):** main 12/12 green; beta `f4dff30500` (2454 skip + flip from 07:22, 2455 page todos from 08:07, both validated). Ship 071 review filed. Rulings today, all in decisions.log:
 - 2455: ruled, branch read, promotion validated; served on Web's reads, CXO's words pass.
