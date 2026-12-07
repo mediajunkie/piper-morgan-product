@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Sunday 6 December</h1>
-<p class="meta">Exec · v1383, rebuilt 14:00 PST Mon 12-07 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1384, rebuilt 14:07 PST Mon 12-07 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -95,9 +95,6 @@
 <h2>Later, when you&rsquo;re free</h2>
 <div class="later">
 <details><summary>Self-host test on a Mac (about 90 min, a fresh login on one of your laptops)</summary><p>Docs&rsquo; card, with HOST&rsquo;s custody rules (no Apple Account in the new login, nothing from your keychain, a new capped key deleted after, the login deleted at the end). HOST&rsquo;s lines are in; ready when you are. Nobody has run it on a Mac yet, so you type and tell the seat what you see. A Windows card follows after this run, for an advisor if you ask one.</p><span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-clean-mac-run-card-DRAFT-2026-12-07.md</span></details>
-<details><summary>No seat can run <code>fly</code> (one paste, 1 min)</summary><pre>cd ~/Development/piper-morgan-worktrees/cio
-git pull -q --ff-only origin main
-python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 16 deny rule(s); 8 were already there. removed 1 retired allow rule(s).&rdquo; Tell me it ran.</p></details>
 <details><summary>How long beta&rsquo;s backups really last (four reads, prints only ids, sizes and dates)</summary><p>Checks the &ldquo;up to about five days&rdquo; in the notes. The first line of each pair prints a volume id (<code>vol_&hellip;</code>). Put it in place of <code>VOLUME_ID</code> in the second.</p><pre>FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db</pre><pre>FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list VOLUME_ID -a piper-morgan-db</pre><pre>FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan</pre><pre>FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list VOLUME_ID -a piper-morgan</pre><p>Send all four outputs. Never paste <code>fly logs</code> output anywhere (HOST).</p></details>
 </div>
 
@@ -118,7 +115,7 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 <li><b>The Ship 072 outline</b> is ready for your prose: <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/public/comms/drafts/weekly-ship-072-draft-2026-12-07.md">open it</a>.</li>
 <li><b>The $10-a-day spending limit is on beta</b> (12:44, with its database change, on your word). Every account has a Settings &rarr; Spending limit page; nobody sees a difference until they reach it. Web is checking it as a tester; CXO judges.</li>
 <li><b>Go on both of CIO&rsquo;s checks</b> (your word): the mail tool will refuse a commit or branch that isn&rsquo;t on GitHub, and a numbers warning runs as a one-week trial. CIO re-counts each Monday.</li>
-<li><b>Spending limit, Web&rsquo;s tests:</b> the page, the stop and the long-file refusal all pass with CXO. The 80% warning shows. One bug found: a message right at the limit got &ldquo;An unexpected error occurred&rdquo; instead of the limit line. Lead is on it; it only touches someone at their limit.</li>
+<li><b>Spending limit, Web&rsquo;s tests:</b> the page, the stop and the long-file refusal all pass with CXO. The 80% warning shows. One bug found: a message within a cent or two of the limit got &ldquo;An unexpected error occurred&rdquo; instead of the limit line (wrong words, never wrong spend: nothing was sent). Lead&rsquo;s fix is written; CXO words one line.</li>
 </ul>
 
 <h2>Yesterday (Sun 12-06)</h2>
