@@ -61,3 +61,4 @@
 - 12-07 afternoon: sixth waitlist invite sent (HOST private memo 66502b0c1f; pointer 01M993RZ4C). Writing place: workflow first (decisions.log; relayed 01M993SDFN). Migrations: xian 'fine with database approvals'; my logged reading: 2573, documents pass, D4 may promote once built and reviewed; Lead tells Exec before each, Exec tells xian same hour. CIO asked on claims-ahead-of-count (01M993T01R). Ship 072 outline with xian; Comms only on his go.
 - CIO mail4 checks (01M9943G37): xian's go or no on the rollup.
 - CIO mail4 checks: xian GO 13:47 (decisions.log; 01M997KV2D). CIO reruns the count each Monday START.
+- 2533 VPN run moved: xian 'may not get to the VPN test till tomorrow' (Docs told 01M998WEQG). Snapshot reads done (HOST 01M998W8HH): daily, 5-day retention, both apps. Fleet deny: 24 of 24 already there; CIO runs refusal reads (01M998RRSG).
