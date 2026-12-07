@@ -113,6 +113,7 @@ Lead had room while V1 is held, so these moved ahead of the sprint. None of them
   - the router has its own `routing` tier and stays on Haiku 4.5;
   - Anthropic's light tier moves to Haiku 5.5 (thinking off) with a logged fallback to 4.5 for a key that's refused it. Arch, HOST and CXO have passed it; it lands next, then Web's served read.
   - Haiku 5.5 is about an eighth of the cost on the router's own test set, and the long-file summary costs half.
+  - *Closed 12-06 (PPM): served on promotion 16, CXO passed 5 of 5 turns. Split out: 2568 (the default tier on Sonnet 5.5, Production) and 2569 (a person's cheaper setting, Dot Releases).*
 - **2547 (per-account spend cap):** ruled, worded and censused. The build follows V1. It needs xian's two numbers; PPM backs CIO's $10 a day.
 - **2562 (OpenAI file questions):** a known OpenAI miss, recorded by three corpus rows. The next look comes with a change to OpenAI's router.
 - **2564:** the CLI document commands are to be removed (PPM's call; Arch confirms).
