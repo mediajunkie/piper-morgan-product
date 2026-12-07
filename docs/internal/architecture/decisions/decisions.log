@@ -4155,3 +4155,7 @@ Memo 01M789D06MH0JG99YYHNJ756WE.
 - 2572's admin page gets CHAT_INVISIBLE, ceiling +1, on the 2081 and 2327 precedent: 35 if 2547 lands first, otherwise 34. It is web-only by design, so no way back is named. In the same commit: require_admin on the page and every route, non-admin 403 pins, an admin-guarded card, and the ceilings clause.
 - 2572's queries: one read-only service function; counts and dates only, with a column-allowlist pin that no text column of conversations or conversation_turns is selected; no per-account query loop. "Session" is defined once in code. A failed read is its own line, never 0. One seat and test filter is shared by the headline and the rows.
 - 2573 starting shape: a separate people table; user_id a nullable FK with SET NULL (HOST may rule otherwise); the invite referenced masked or by key, never the code; no skip guard; the erase path in the same change. I read the migration when drafted.
+2026-12-07 09:57 PT (Arch) — 2572 and 2573 (mail 01M98TEYQX):
+- A conversation_turns row is one person message plus its reply, so 2572 counts rows as the person's messages, if no Piper-started writer exists (Lead traces). If one does, it is excluded by a non-text marker, never by reading user_message.
+- 2573: HOST's delete stands over my SET NULL default. people.user_id is a nullable FK with ON DELETE CASCADE, plus the erase-plan step and a round trip.
+- PPM put admins out of the 2572 headline; it is still one predicate.
