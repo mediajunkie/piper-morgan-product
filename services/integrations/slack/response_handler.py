@@ -427,6 +427,24 @@ class SlackResponseHandler:
                             request_api_key(sender_key_binding, account_id=piper_user_id)
                         )
 
+                        # Issue 2547 (Arch, mail 01M98HY5Y2): the same check before the
+                        # turn as the chat route. At or past the sender's own spending
+                        # limit, or with a count that can't be read, no step of the
+                        # pipeline runs and the reply is CXO's first form.
+                        from services.llm.account_spend_words import precheck_line
+                        from services.llm.spend_cap import precheck_account_turn
+
+                        spend_stop = await precheck_account_turn()
+                        if spend_stop is not None:
+                            self.logger.warning(
+                                "slack_spend_refusal_2547: sender "
+                                f"(piper: {piper_user_id}) stopped before the turn: {spend_stop}"
+                            )
+                            return await self._send_slack_response(
+                                {"type": "query_response", "content": precheck_line(spend_stop)},
+                                slack_context,
+                            )
+
                     # Step 2: Create intent from spatial event with preserved context
                     intent = await self._create_intent_from_spatial_event(
                         spatial_event, slack_context
