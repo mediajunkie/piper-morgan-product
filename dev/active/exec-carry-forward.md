@@ -52,4 +52,4 @@
 - NAVIGATION.md heading nit (CXO) is Docs's.
 - 2547 promotion carries migration z2547spend: needs xian's word through Exec (Arch 01M98HY5Y2). Card it when Lead lands it on main (after the Settings section and Arch's rollover fix).
 - 2547 migration promotion: carded as rollup card 5 (Lead 01M98K39GX). On his yes: decisions.log line, relay to Lead cc Arch HOST CXO PPM.
-- 2572 usage overview (read-only, no migration) then 2573 people list (migration, HOST custody, xian's word for promotion). PPM 01M98S4CXM. HOST can read 'used more than once' counts by hand if xian wants it sooner.
+- 2572 usage overview (read-only, no migration) then 2573 people list (migration, HOST custody, xian's word for promotion). PPM 01M98S4CXM. Correction (HOST 01M98SV4T1): HOST will NOT read beta by hand; a live read is xian's hand, and 2572's page replaces it. Before 2573's build: xian reads how many accounts have is_admin true (a count), or the people routes get a stricter gate; card it when Lead starts 2573. Arch's conditions 01M98SS0KM.
