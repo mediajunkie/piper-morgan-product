@@ -50,3 +50,4 @@
 - Optional for xian: fleet-deny paste; Staging GitHub app cleanup; `fly auth whoami`; four snapshot-retention reads.
 - Spend 12-06: Anthropic about $3.77 of $10 at the 2567 trace. Approval relays for over-$10 runs name the run and cap in the subject.
 - NAVIGATION.md heading nit (CXO) is Docs's.
+- 2547 promotion carries migration z2547spend: needs xian's word through Exec (Arch 01M98HY5Y2). Card it when Lead lands it on main (after the Settings section and Arch's rollover fix).
