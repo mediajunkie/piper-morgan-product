@@ -197,16 +197,25 @@ def branch_tokens(text):
 def placeholder_tokens(text):
     quoted = _strip_quoted(text)
     bare = re.sub(r"`[^`\n]*`", "", quoted)
-    return [m.group(0) for m in PLACEHOLDER.finditer(bare)] + [
-        m.group(0) for m in CUT_HASH.finditer(quoted)
-    ]
+    found = [m.group(0) for m in PLACEHOLDER.finditer(bare)]
+    found += [m.group(0) for m in CUT_HASH.finditer(quoted)]
+    return list(dict.fromkeys(found))  # each once, in order
 
 
 def _has_commit(repo, h):
+    """True if ``repo`` has ``h`` as a commit. A prefix that is ambiguous between objects, one of
+    them a commit, counts as found: the mail's claim isn't shown false (Arch 01M998FEX2)."""
     r = subprocess.run(
-        ["git", "-C", str(repo), "cat-file", "-e", f"{h}^{{commit}}"], capture_output=True
+        ["git", "-C", str(repo), "cat-file", "-e", f"{h}^{{commit}}"],
+        capture_output=True,
+        text=True,
     )
-    return r.returncode == 0
+    if r.returncode == 0:
+        return True
+    return (
+        "is ambiguous" in r.stderr
+        and re.search(r"^hint:\s+\S+ commit\b", r.stderr, re.M) is not None
+    )
 
 
 def missing_hashes(hashes, repos=None):
