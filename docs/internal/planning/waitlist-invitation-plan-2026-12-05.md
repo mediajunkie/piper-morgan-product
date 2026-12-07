@@ -6,7 +6,7 @@
 
 - **xian invited the whole waitlist on 12-07**, five people, one code each, rather than in batches ("The waiting list is small … The wait list is now empty."). So sections 2 and 3 (the readiness bar and the batch sizes) are **superseded**: there are no more batches from this list.
 - **What still applies:** section 7's watch, now over these five. Web and CXO watch for a first-turn failure or a critical report. 2572's Usage page shows who has signed up and used it, once it's on beta.
-- **Section 1's tag claim is under audit.** xian saw no `beta-waitlist` tag in Buttondown. Web traces the sign-up path from the form to what Buttondown stores (Exec's ask); its report corrects section 1.
+- **Section 1's tag claim, audited (Web 01M98ZKG4C):** the site's one form (`/try/beta/`) does POST `email` and `tag=beta-waitlist` to Buttondown's embed-subscribe endpoint, verified in source and on the live page. Whether the tag lands is a Buttondown setting: Tags must be switched on (Settings → General → Features), and the docs say the embed should be a plain form post, not a `fetch`. Both are unverified, and only xian can see them. Until one sign-up is seen carrying the tag, the waitlist can't be told apart from the rest of the list by tag.
 - **Future sign-ups** go to Buttondown as before, and xian tracks them on the people list (2573) when it exists.
 
 ## 1. Who is on the waitlist (count and roles only)
