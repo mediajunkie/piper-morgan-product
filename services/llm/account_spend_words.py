@@ -104,6 +104,41 @@ def summary_refusal_for_turn() -> Optional[str]:
     return refusal_line(turn.refused, "first")
 
 
+def no_answer_line(kind: str) -> str:
+    """For a turn the limit stopped after a model call was sent and before anything
+    could be replied: there is no "above", and "Nothing was sent" would be false.
+    Lead's draft on CXO's long-file pattern, sent for her pass (mail to follow the
+    served finding in Web's 01M99872HQ)."""
+    period = period_phrase()
+    if kind == CAP:
+        return (
+            "I stopped part way: the rest would take you past your spending limit for "
+            f"{period}, so I don't have an answer to give you. {SETTINGS_POINTER}"
+        )
+    return (
+        "I stopped part way because I couldn't check your spending count, so I don't "
+        f"have an answer to give you. {TRY_AGAIN}"
+    )
+
+
+def no_reply_line_for_turn() -> Optional[str]:
+    """For a turn that ended with NO reply (it raised, or its reply is empty): if a call
+    in it was refused for the spending limit or an unreadable count, the line that is
+    the whole reply, else None. Reads the turn's mark and catches nothing (Arch, mail
+    01M98N6KAR). With no model call sent in the turn it is the first form, which is true
+    there; with one sent it is ``no_answer_line``. Marks the line as said, so the
+    reply's tail appends no second form."""
+    from services.llm.request_key import request_turn_spend
+
+    turn = request_turn_spend()
+    if turn is None or turn.refused is None:
+        return None
+    turn.refusal_said = True
+    if turn.paid_calls > 0:
+        return no_answer_line(turn.refused)
+    return refusal_line(turn.refused, "first")
+
+
 def is_summary_refusal_line(text: str) -> bool:
     """True for any line ``summary_refusal_for_turn`` can return."""
     return any(
