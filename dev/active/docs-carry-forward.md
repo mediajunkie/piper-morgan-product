@@ -6,7 +6,7 @@
 - **Sunday piece done:** "Writing It Down Is Not Enough" published (website eb6eb6e) and `distributed` (xian's Medium and LinkedIn), draft archived. Nothing owed.
 - **12-05 omnibus and 11 CSV rows done** at START (Step 10.6 passed).
 - **llms.txt is LIVE** (Web e489658, byte-identical, with "holds no model key" and "tested end to end on Linux"). Owed to Exec: the "Reading the docs" v2 section is drafted (docs/internal/planning/comms/llms-txt-reading-the-docs-draft-2026-12-06.md), NAVIGATION.md assessed as not yet ready to point at (header Aug 12, internal, no decisions.log or mail, 3 pmorgan.tech mentions). On xian's yes via Exec I do a narrow NAVIGATION refresh, checking every claim.
-- **2533 run is Mon 12-07 (xian).** I told Exec "ready": VM piper-clean on main eedf890b19, migrations at head, refusals re-run 18:11. Card in dev/active. If main moves before the time, fast-forward the VM first (git merge --ff-only, pip install, alembic upgrade head). After the run: section into the guide, CXO then HOST read, then remove the guide's 2538 sentence. Cleanup list is in the card.
+- **2533 run is Mon 12-07 (xian).** I told Exec "ready": VM piper-clean on main c94533158b, migrations at head, refusals re-run 18:11. Card in dev/active. If main moves before the time, fast-forward the VM first (git merge --ff-only, pip install, alembic upgrade head). After the run: section into the guide, CXO then HOST read, then remove the guide's 2538 sentence. Cleanup list is in the card.
 - **Mon 12-07:** monthly audit, narrow per Exec's weekend pace note (no subagents or tree sweeps). Briefing sprint marker trim, not add (11,997 of 12,000 bytes).
 - **Held:** lima cache (Pard or xian).
 
