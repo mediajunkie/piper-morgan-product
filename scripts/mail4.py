@@ -203,10 +203,19 @@ def placeholder_tokens(text):
 
 
 def _has_commit(repo, h):
+    """True if ``repo`` has ``h`` as a commit. A prefix that is ambiguous between objects, one of
+    them a commit, counts as found: the mail's claim isn't shown false (Arch 01M998FEX2)."""
     r = subprocess.run(
-        ["git", "-C", str(repo), "cat-file", "-e", f"{h}^{{commit}}"], capture_output=True
+        ["git", "-C", str(repo), "cat-file", "-e", f"{h}^{{commit}}"],
+        capture_output=True,
+        text=True,
     )
-    return r.returncode == 0
+    if r.returncode == 0:
+        return True
+    return (
+        "is ambiguous" in r.stderr
+        and re.search(r"^hint:\s+\S+ commit\b", r.stderr, re.M) is not None
+    )
 
 
 def missing_hashes(hashes, repos=None):
