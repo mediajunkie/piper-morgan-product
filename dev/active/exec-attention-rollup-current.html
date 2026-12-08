@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Sunday 6 December</h1>
-<p class="meta">Exec · v1402, rebuilt 14:08 PST Tue 12-08 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1404, rebuilt 14:18 PST Tue 12-08 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -181,8 +181,12 @@
 </ol></div>
 
 <h2>To discuss</h2>
+<div class="card"><b>Saturday 12-19 insight pick:</b> Comms recommends &ldquo;A Plan Sent With the Action Is Not a Plan&rdquo;, from the latest log mining pass (Nov 17 to Dec 3). Yes, or another pick?</div>
 <div class="card"><b>Spec&rsquo;s open recommendations, soon:</b> four left (the fifth, approving invites, is done). (1) Take the old mailboxes and <code>data/postgres</code> out of the public repo; the outside review raised the same thing. (2) Whether cancelled CI runs count toward the green rate. (3) Archive the skunkworks repo. (4) A Claude directory listing, after beta opens.</div>
-<div class="card"><b>No more alpha.</b> Your word 14:03. Arch is writing a short retirement plan: what alpha still does (forward, connector sign-in, the promotion job&rsquo;s name), what breaks, and which steps are yours.</div>
+<div class="card"><b>No more alpha.</b> Arch&rsquo;s plan is in. Alpha still does one live job: it is the sign-in address every Claude and ChatGPT connector is registered against. Everything else on it already redirects to beta.
+<ol class="steps"><li><b>Rename our own machinery</b> (the promotion job, its health checks, a hold file). Safe, and nobody outside notices. Your one step: create a <code>beta</code> environment in GitHub holding the Fly deploy token.</li>
+<li><b>Move the connector sign-in. This is your decision.</b> Every connected user has to remove Piper and add it again. Moving it to beta means doing this a second time at 1.0. Arch and PPM both recommend moving it once, to a name that never retires (for example app.pipermorgan.ai), with alpha and beta as redirects.</li>
+<li><b>Keep alpha as a redirect for months</b>, then retire the address (DNS and the certificate are your steps).</li></ol></div>
 <div class="card"><b>Outside review, two of yours:</b> whether checks should run before code reaches main (CIO has a draft with three options; Arch adds his view), and what the public repo should carry (with Spec&rsquo;s first item).</div>
 <div class="card"><b>&ldquo;Hide this chat&rdquo;:</b> Settings and the privacy page once promised a way to remove a chat; the words were fixed in October (2065), and no control exists. A &ldquo;Hide this chat&rdquo; button would hide it from you while the rows are kept. Lean: not before more testers ask.</div>
 
