@@ -6,6 +6,7 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 
 **Rewritten 12-07 08:21 (START fire); read these first:**
 
+- **12-08 morning update (Exec 01M9BE4Z9W): loosened in one part only: Web and CXO may again read testers' served turns and pages normally. Still in force until CIO's 16:07 read: full suites only before a landing, one promotion a day, no new coding-agent builds (one possible exception: a small security fix from the outside review if xian says go; Exec tells Lead and HOST first), quiet fires quiet.**
 - **PACE WORD, tightened 12-07 afternoon through Thursday 12-10 21:00 (Exec 01M99FY4HJ):** full suites only before a landing that day; batch landings, one promotion a day where the work allows; no new coding-agent build before Friday (2573's is the only one); served reads only for a landing or a tester's report; quiet fires stay quiet (checks, mail, heartbeat; no wide sweeps or whole-file re-reads; short mail). The decline with 2567's example needs a paid screen and a full run: it waits for the reset unless Exec says otherwise. — **Filed**: 2026-12-07
 
 - **V1 (issue 2135, epic 2549), next unit:** the first build and the six-reader move are on main and on beta (`f041c221c8`, promotion 18, 12-07; Web's smoke passed, on the issue). Next: the standup proposal with closed evidence names (CXO and HOST read first). Left for later rulings by Arch: deleting the stage machine, the insight rows' `min_trust_stage`, the unread `briefing_summary`. — **Filed**: 2026-12-05
