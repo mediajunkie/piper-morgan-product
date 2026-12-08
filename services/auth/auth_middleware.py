@@ -133,7 +133,11 @@ EXEMPT_AUTH_AND_SETUP_PATHS: List[str] = [
 EXEMPT_OPTIONAL_AUTH_PATHS: List[str] = [
     "/api/v1/intent",
     "/api/v1/workflows",  # workflow status checks paired with intent
-    "/api/v1/standup",
+    # "/api/v1/standup" removed 2026-12-08 (HOST's and Arch's condition): every standup
+    # route that reads an account requires a session in the route itself, so the prefix
+    # bought nothing, and its only effect was to let a later route on it arrive
+    # unauthenticated. Its three descriptive routes (modes, formats, health) had no
+    # signed-out caller and now need a session like everything else.
 ]
 
 # OAuth callback URLs. Third-party OAuth providers POST here; the request
