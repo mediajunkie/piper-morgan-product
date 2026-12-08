@@ -285,12 +285,13 @@ def body_numbers(text):
 
 
 def unmatched_numbers(text, evidence):
-    ev = evidence.replace(",", "")
-    return [
-        n
-        for n in body_numbers(text)
-        if not re.search(rf"(?<![\d.]){re.escape(n)}(?![\d]|\.\d)", ev)
-    ]
+    """Body numbers whose value appears nowhere in ``evidence``. Compared by value, so 65 matches
+    the meter's 65.0% (12-07: the first real use flagged 11 of 11 on that alone)."""
+    ev = re.sub(  # a date or clock time in the evidence vouches for no count
+        r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?|\b\d{1,2}:\d{2}\b", " ", evidence
+    )
+    have = {float(x) for x in re.findall(r"\d+(?:\.\d+)?", ev.replace(",", ""))}
+    return [n for n in body_numbers(text) if float(n) not in have]
 
 
 def git(*args, input=None, check=True):

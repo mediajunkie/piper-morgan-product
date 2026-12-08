@@ -234,3 +234,11 @@ def test_a_real_ambiguous_prefix(mail4):
             assert mail4._has_commit(ROOT, head[:n]) is True
             return
     pytest.skip("no ambiguous prefix of HEAD at 4-5 characters")
+
+
+def test_evidence_matches_by_value(mail4):
+    ev = "seven_day=65.0% resets 2026-12-11T04:59\nrate 0.778\n"
+    assert mail4.unmatched_numbers("65% now; 0.778 an hour; 0.78 rounded; 12 more", ev) == [
+        "0.78",
+        "12",
+    ]
