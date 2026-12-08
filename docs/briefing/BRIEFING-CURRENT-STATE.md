@@ -2,7 +2,7 @@
 type: briefing
 title: BRIEFING-CURRENT-STATE.md - Where We Are Right Now
 valid_from: "2025-09-30"
-last_updated: 2026-12-07
+last_updated: 2026-12-08
 last_verified: 2026-12-01
 size_cap_bytes: 12000
 ---
@@ -27,7 +27,7 @@ log, never here. Bump `last_updated` to the newest line's date, or CI fails. Ski
 
 ## Now
 
-- **Beta, current build** *(Lead, 2026-12-07 15:14 PST, `curl …/health`, `gh run view 47941834612`)*: healthy, git_sha `a632d48ce0` (promotion 22, 12-07 15:11 to 15:13; no migration; the fifth promotion of 12-07). On beta from today: V1's six-reader move (#2135); the admin **Usage** page (#2572), grouped, with xian's own accounts marked (his re-read is asked, expected headline 6, 2, 0); **the per-account spending limit** (#2547, migration `z2547spend` on xian's word): $10 a day by default, the Settings page **Spending limit**, CXO's lines, Slack's check before a turn, the long-file line. Served and passed by CXO: rows 1 to 6, the long-file line, the 80% line. **A served defect found today** (a refusal just under the limit read "An unexpected error occurred") is fixed in this build; Web's re-check is asked (01M99CKCYS), not yet read. Nothing is on main that is not on beta. Known miss: `when's the milestone deadline` is answered by the calendar handler (#2567).
+- **Beta, current build** *(Lead, 2026-12-08 07:05 PST, `curl …/health`, `gh run view 48088355044`)*: healthy, git_sha `7d112993af` (promotion 23, 12-08 07:01 to 07:04, with migration `a2573people` on xian's word "fine with database approvals", Exec 01M993SDFN). New on beta: **the admin People page** (#2573) at `/settings/people`: xian's list of people invited or to invite (address, source, status, a masked invite code, a note), with paste, filter and copy-for-Bcc; admin only, empty until he adds to it; signed out it answers 401. His own use is the served check, not yet reported. Also on beta since 12-07: the per-account spending limit (#2547; served rows passed by CXO; one served defect fixed and re-checked), the admin Usage page (#2572, grouped), V1's six-reader move (#2135). Nothing is on main that is not on beta. Known miss: `when's the milestone deadline` is answered by the calendar handler (#2567).
 - **Promotions** *(Lead, 2026-11-30 10:25 PT, from `docs/internal/operations/alpha-promotion-standing-grant.md`)*: alpha 301s to beta.pipermorgan.ai (#2282). `origin/main` builds. Lead promotes under xian's standing grant (10-16): Step 0 READY, 07:00-21:00 PT, no daily count, beta's /health `chat_turns_last_30m.quiet` true and uptime ≥ 1800 s. A promotion carrying a migration needs xian's word. Exec pauses promotions while xian is in a live step (11-30). Served checks: `dev/active/pm-test-card.md`.
 - **Version** *(Docs, 2026-11-30 10:14 PST, `git ls-remote --tags origin`, `gh release list`: v0.9.0.0 still Latest)*: latest tag **v0.9.0.0** at `c44dd081cb74`, the private beta, served on alpha and beta. Prior tag v0.8.14.0 ("On Your Clock", 09-23). Release page: https://github.com/mediajunkie/piper-morgan-product/releases/tag/v0.9.0.0 (xian ran `gh release create`, 2026-11-01 11:10 PST, Latest); notes are `docs/releases/RELEASE-NOTES-v0.9.0.0.md`. 1.0.0.0 is the production release, cut when the Production milestone closes.
 - **MVP gate** *(PPM, 2026-10-30 17:11 PDT, `gh api …/milestones/5`)*: **PASSED; the MVP milestone closed on xian's Go.** The gate's ledger is `docs/internal/planning/beta-gate-standard.md`. History moved to `briefing-current-state-history.log` 11-05.
