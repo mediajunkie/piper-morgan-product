@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-06 21:27 PST (STOP)
+last_updated: 2026-12-07 21:27 PST (STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,13 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+
+**12-07 STOP (2026-12-07 21:27):** main 12/12 green (coverage ok); beta `a632d48ce0` (promotion 22, 2547's escaped-refusal fix; validated). Promotions 18 to 22 validated today. Every ruling is in decisions.log (12-07). Pace word tightened (Exec 01M99FY4HJ) through Thursday 21:00.
+- **2573 (people list, `a2573people`):** landed 4b814020e3, conforms, not promoted. The promotion gate reads staging's 4b814020e3, whose Tests run was red on the time-dependent 2572 test (fixed test-only at 34348214de). Lead asked xian via Exec (01M99SJ241) for one staging redeploy of main's head. I validate promotion 23: health at the new sha; 4b814020e3 and a632d48ce0 ancestors; alembic diff `a2573people` only; the release_command line. Window 07:00 to 21:00.
+- **2547 open before close:** the after-a-handler form served; Slack lines to the sender only (HOST reads the outbound part); the raise-my-cap decline plus 2567's classifier example (one rule-7 screen, router verdict, no regex); one OpenAI turn at the limit.
+- **Sprint 5 migrations:** read D4 and the documents pass; one `alembic heads`; later lands re-parent onto main's head (chain now y2135grants, z2547spend, a2573people).
+- **2548:** milestone turns wait on xian's word about the test milestones.
+- **Standing test rule (12-07):** day-bucketing tests use fixed instants, never offsets from now.
 
 **12-06 STOP (2026-12-06 21:27):** main 12/12 green; beta `bc8764fc34` (promotion 17, V1 with `y2135grants`; validated). Every ruling is in decisions.log (12-06). Weekend pace (Exec 01M969C0WG) holds until CIO's Monday START read.
 - **xian's rulings tonight (Exec 01M973J7EE):** V1 to beta yes; 2547's default is $10 a day; the team $10/day stop reading is confirmed; Sprint 5 is docs first.
