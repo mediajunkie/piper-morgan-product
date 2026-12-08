@@ -62,3 +62,4 @@
 - CIO mail4 checks (01M9943G37): xian's go or no on the rollup.
 - CIO mail4 checks: xian GO 13:47 (decisions.log; 01M997KV2D). CIO reruns the count each Monday START.
 - 2533 VPN run moved: xian 'may not get to the VPN test till tomorrow' (Docs told 01M998WEQG). Snapshot reads done (HOST 01M998W8HH): daily, 5-day retention, both apps. Fleet deny: 24 of 24 already there; CIO runs refusal reads (01M998RRSG).
+- PACE WORD TIGHTENED 12-07 16:13 (01M99FY4HJ): CIO 16:07 65%, ~0.78/h crosses 95% before Thu 21:00. Full suites only before landing; no new agent builds (2573 continues); writing-place change waits; quiet fires. Loosen if rate < 0.5/h; CIO re-reads 22:07 and Tue 10:07.
