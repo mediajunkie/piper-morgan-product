@@ -77,16 +77,15 @@ I also asked for improvements to the blog scaffolds Comms develops for me, askin
 
 Sprint 3 closes this coming week and I hope to complete the other three goals, with getting beta invitations out at the top of the list. Other goals for the week include an overdue discussion of the document model, how it's currently implemented, and a plan to close the doc before we get to the 1.0 release.
 
-
 # 🚧 Blockers & asks
 
 At week's end I was still the blocker for beta invitations, but ready to do my part. The waitlist remains open at pipermorgan.ai/try/beta/ for anyone ready to help test Piper Morgan.
 
-# 🔎 This week's learning pattern
+# 🔎 This week's learning pattern: A mechanism beats a reminder
 
-**▸ Write about** (your pick; one candidate)
-- **Candidate: "A mechanism beats a reminder."** Discovery: the same slip (a claim before the count) recurred across seats and was corrected each time by hand; the instances that stopped were the ones a check replaced (the semicolon grep, separate PLANNED and run steps). Example, why it matters, application: yours.
-- Alternative: "The team's side, then yours": the sprint 3 goals written as team-committable prep (#071's lesson) held up; the only open rows at the week's end were explicitly yours.
+This is not really a new learning but one I am still learning how and where to apply. In this case there were multiple relatively minor mistakes made by agents that were caught after the fact but could have been corrected on the first go. 
+
+In each case a reminder or some other written guidance existed and could eventually be consulted as a check, but this reminder did not prevent the initial error. In each case, a simple mechanism of one kind of another could ensure the error never happens and save the entire team time and energy. 
 
 **Thanks,**
 xian + Piper Morgan Development Team
