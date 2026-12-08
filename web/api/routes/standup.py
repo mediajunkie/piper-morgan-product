@@ -61,7 +61,7 @@ class StandupRequest(BaseModel):
     Attributes:
         mode: Generation mode (standard, issues, documents, calendar, trifecta)
         format: Output format (json, slack, markdown, text)
-        user_id: Optional user identifier (resolved from config if not provided)
+        user_id: Optional; must equal the signed-in account (any other value is refused)
     """
 
     mode: Literal["standard", "issues", "documents", "calendar", "trifecta"] = Field(
@@ -71,7 +71,8 @@ class StandupRequest(BaseModel):
         default="json", description="Output format"
     )
     user_id: Optional[str] = Field(
-        default=None, description="User identifier (resolved from config if not provided)"
+        default=None,
+        description="Optional. Must equal the signed-in account; any other value is refused.",
     )
 
     class Config:
@@ -657,24 +658,39 @@ async def generate_standup(
 
     Performance target: <2s end-to-end
 
-    Authentication (Task 2 vs Task 3):
-    - Task 2 (REQUIRE_AUTH=false): Auth optional, uses request.user_id or "default"
-    - Task 3+ (REQUIRE_AUTH=true): JWT required via Authorization: Bearer header
+    Authentication: a session is required (Authorization: Bearer header or the
+    auth_token cookie). The standup is generated for the session's account only.
 
     Args:
-        request: StandupRequest with mode, format, and optional user_id
+        request: StandupRequest with mode, format, and optional user_id (accepted only
+            when it equals the session's account)
         service: Injected StandupOrchestrationService
-        current_user: Optional JWT claims (None if auth disabled, JWTClaims if enabled)
+        current_user: the session's JWT claims
 
     Returns:
         StandupResponse with generated standup and metadata
 
     Raises:
-        401: Unauthorized (missing or invalid JWT token when REQUIRE_AUTH=true)
+        401: Unauthorized (no session, or an invalid one)
+        403: the body names an account other than the session's
         422: Validation error (invalid mode/format)
         500: Internal error (service failure)
     """
     start_time = time.time()
+
+    # The standup is always the signed-in account's own. The identity comes from the
+    # session and from nowhere else: a body `user_id` is accepted only when it names
+    # that same account, and with no session there is no standup, whatever
+    # REQUIRE_AUTH says (that flag exists for tests and must never choose an identity).
+    # Both refusals are raised before the try below, which answers every other failure
+    # with a 500.
+    from services.api.errors import AuthenticationRequiredError, PermissionDeniedError
+
+    if current_user is None:
+        raise AuthenticationRequiredError({"detail": "Authentication required"})
+    user_id = str(current_user.user_id)
+    if request.user_id is not None and str(request.user_id) != user_id:
+        raise PermissionDeniedError("another account's standup")
 
     try:
         # Map mode to workflow_type
@@ -702,15 +718,6 @@ async def generate_standup(
                 f"Invalid format: {request.format}",
                 {"field": "format", "valid_values": valid_formats},
             )
-
-        # Resolve user_id based on auth status
-        # Priority: request > JWT claims (if auth enabled) > None (service will use default)
-        if current_user:
-            # Auth enabled - use JWT claims
-            user_id = request.user_id or current_user.user_id
-        else:
-            # Auth disabled (Task 2 testing) - use request or None (service default)
-            user_id = request.user_id or None
 
         # Generate standup via service
         result: StandupResult = await service.orchestrate_standup_workflow(
