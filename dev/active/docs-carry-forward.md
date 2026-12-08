@@ -11,7 +11,8 @@
 - **Guide still to do:** "Serving it to a team" section after the 2533 run (CXO then HOST), remove the 2538 sentence only after CXO passes the served line, fix the stale windows-setup-guide pointer on Exec's pick.
 - **Monthly audit wide parts** (dev/active triage, link sweep, docs-root scan) blocked on Exec's pace word (CIO read 10:07). Briefing Engineering focus refreshed 12-07.
 - **Held:** lima cache (Pard or xian), d-known-limits, b-github-access, 2249. Link-checker ceiling 50.
-- **22:12 STOP:** wrap entry with Drain line, exact last line DAY-CLOSED 2026-12-07, carry-forward update, push, STOP heartbeat.
+- **Pace word (Exec 01M99FY4HJ, to Thu 21:00):** quiet fires stay quiet, no wide sweeps or subagents beyond the one omnibus draft. 2533 run moved to 12-08 at the earliest (Exec 01M998WEQG), VM stays on 60f06cae58 until a time is named, then confirm main and fast-forward.
+- **12-08 04:12 START:** the 12-07 omnibus (one Sonnet subagent, verify), CSV rows with Step 10.6, Step 1d marker check, CI, keychain check.
 
 ## (earlier) NOW (12-06 18:20)
 - **Sunday piece done:** "Writing It Down Is Not Enough" published (website eb6eb6e) and `distributed` (xian's Medium and LinkedIn), draft archived. Nothing owed.
