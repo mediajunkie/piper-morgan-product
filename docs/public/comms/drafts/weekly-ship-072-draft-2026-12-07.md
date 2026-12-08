@@ -38,70 +38,49 @@ Here's what a user can do now that they couldn't on November 26:
 - **Accept an offer** Piper just made, like opening the issue it just showed.
 - **Rename an issue from chat** and see the new title read back.
 - **See where a write will go** before it happens: when Piper has to settle which repository you meant, it shows the repository and the exact change together and waits. If it doesn't recognize the name, it asks. If the user says No, it changes nothing.
+- **Start a draft issue** with the topic in the same sentence: "draft an issue: login page fails on Safari" (2500, closed 12-02).
+- **Get honest answers about limits:** no more offers to create milestones or labels it can't make.
+- **Edit your Piper persona** without changing how your messages are routed.
 
-
-- Start a draft with the topic in the same sentence: "draft an issue: login page fails on Safari" (2500, closed 12-02).
-- Honest answers about limits: no more offers to create milestones or labels it can't make (2476, closed 12-02); no GitHub actions listed when GitHub isn't connected (2489 rows a to c; the issue stays open for row d).
-- Edit your Piper persona without changing how your messages are routed (2410, closed 12-01).
-- Not yet: a second Piper account can't take a GitHub login another account holds (2457, built that week, on beta 12-04, after the week).
-- CXO wrote the confirm, refusal and decline lines that week, including 2457's refusal, checked against the diff.
 
 ## 🔬 Methodology & process innovation
 
-**▸ Write about**
-- The pattern the reviews flagged: claims made ahead of the count, across seats, each caught and corrected the same day. Your question from our talk: is this fine, or a sign it needs a systemic fix? (My view: the fixes that stuck were mechanisms, like a grep for semicolons, not more care.)
-- An issue placed with a seat that never reached its list (2457 sat six days).
-- Optional: the paid run that started 28 seconds after Arch rejected it, and the fix (PLANNED and the run are now separate commands with an inbox read between).
+The weekly workstream review flagged a recurring pattern across the agent fleet: an agent makes a claim without checking it first, only to be caught by a cross-check from another agent after the fact and corrected. Given these errors were consistently caught in the same day and fixed, I asked, "Is this fine, or a sign it needs a systemic fix?" and Exec suggested that we do indeed need to implement a mechanism to require checking first, as this is one of those cases where just exhorting agents to be more careful will not work. 
 
-**▸ Facts**
-- 2457 went to Lead on 11-27 and sat six days until HOST caught it on 12-03; Lead now checks PPM's plan against his own list at every START.
-- Claims ahead of the count that week: PPM closed 2476 as "not reached" and reopened it the same day; PZ's import-walk script was keyed wrong so four "no MCP impact" reads rested on nothing (the re-run held); CXO withdrew a pass given before the "yes" turn was read; Comms said "no semicolons" by eye and the check is now a grep; Lead made several statements before counting, each corrected the same day.
-- A seat ran `fly` (PZ, 11-27) against ADR-084; CIO built a deny for every PM seat (waiting on your paste at the time).
-- CIO's skill-candidate cycle: you accepted all ten.
-- Your "Ready or Not" prose first landed in the next post's file; Comms restored that scaffold from git and the post went out on time. (You called this your own error; include only if you want to.)
+A simple example is that Comms scanned a draft for semicolons "by eye" (whatever that means) and missed one, so from now on Comms will run a grep command to be sure, rather than scanning.
+
 
 ## 🌍 External relations & community
 
-**▸ Write about**
-- Three posts, all on their days, all distributed.
+I'm settling into this new three-posts-a-week schedule:
 
 **▸ Facts** (calendar)
 - Sat 11-28, insight: ["Mark One Eyeball"](https://pipermorgan.ai/blog/mark-one-eyeball)
 - Tue 12-01, Ship #071: ["Signed In"](https://pipermorgan.ai/shipping-news/weekly-ship-071-signed-in)
 - Thu 12-03, narrative: ["Ready or Not"](https://pipermorgan.ai/blog/ready-or-not)
-- Comms moved post scaffolds to your new beat-outline format on your 12-03 word.
+
+I also asked for improvements to the blog scaffolds Comms develops for me, asking for an outline of beats I can write to. Comms updated the format the same day, ready for the next post I had queued up.
 
 ## 📊 Governance & operations
 
 **Operations numbers**
 
-**▸ Facts** (keep as bullets, not a table)
-- Updates to beta: 25 (one with a migration, on your yes); no MCP deploy
-- Issues filed / closed: 50 / 36 (`gh-week-counts.py 2026-11-27`, repo-wide)
-- Production issues: 40 opened, 36 closed; open went from 331 to 339 (PPM)
+- Updates to beta: 25 (one with a migration), no MCP deploy
+- Issues filed / closed: 50 / 36
+- Production issues: 40 opened, 36 closed (open went from 331 to 339)
 - Failing-test backlog: 20 to 0
 - Main CI: 12 of 12 green at week's end
 - Paid model calls by seats: $17.85 logged on the days with totals (not a week total)
-- Posts published: 3 of 3 slotted
-- Sprint 3 after week 1: 2 of 5 goals met, 3 in progress
+
 
 # 🎯 Coming up next week
 
-**▸ Write about**
-- Sprint 3's second week (Dec 4 to 10) carries the sprint's five goals; Lead's build follows the roadmap (V1, trust as visible grants, comes first).
+Sprint 3 closes this coming week and I hope to complete the other three goals, with getting beta invitations out at the top of the list. Other goals for the week include an overdue discussion of the document model, how it's currently implemented, and a plan to close the doc before we get to the 1.0 release.
 
-**▸ Facts** (as planned at the week's end; outcomes are next Ship's)
-1. Open beta invitations: 2457 promotes, 2282's callback steps on your hand, then PPM's lift memo.
-2. The document-model discussion gets held.
-3. Deletion prep finished: CXO's flow written, PPM's recommendation to Lead.
-4. Arch rules 2149 (the catalog shape).
-5. Lead's build by the roadmap: V1 first.
-6. Standing editorial: "Writing It Down Is Not Enough" (Sat Dec 5), this Ship (Tue Dec 8), "Stop the Presses!" (Thu Dec 10).
 
 # 🚧 Blockers & asks
 
-**▸ Write about**
-- At the week's end the invite hold waited on two rows: your callback steps (2282) and one promotion (2457). The waitlist was open at pipermorgan.ai/try/beta/.
+At week's end I was still the blocker for beta invitations, but ready to do my part. The waitlist remains open at pipermorgan.ai/try/beta/ for anyone ready to help test Piper Morgan.
 
 # 🔎 This week's learning pattern
 
