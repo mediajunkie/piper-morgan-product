@@ -232,6 +232,13 @@ CHAT_POINTERS = {
             "no chat or agent path reads account usage"
         ),
     ),
+    "page:/settings/people": CHAT_INVISIBLE(
+        issue=2573,
+        note=(
+            "admin-only operator page (require_admin); outside people's details, by design: "
+            "no chat or agent path reads or writes the people list"
+        ),
+    ),
     "page:/settings/invites": CHAT_INVISIBLE(
         issue=2081,
         note=(

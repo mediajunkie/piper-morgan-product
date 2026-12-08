@@ -13,6 +13,8 @@ PAGE_TITLE = "Usage"
 LOAD_FAILED_LINE = "I couldn't read the usage figures just now. Please try again in a little while."
 NO_ACCOUNTS_LINE = "There are no accounts to show."
 
+# CXO, mail 01M99NBZS8: the kind rule tests the seat prefix and the test list before the
+# admin flag, so an admin on those lists is not in the Admin group; the block says so.
 # One block under the headline. "Day used" is said once, here. CXO's words, whole, v4
 # (mail 01M991T6Z2): the marked accounts are listed in their own groups, and the test
 # list is xian's own and the team's accounts and may be incomplete. The test-account
@@ -20,8 +22,9 @@ NO_ACCOUNTS_LINE = "There are no accounts to show."
 DEFINITIONS = (
     "A day used is a day (UTC) on which the account sent at least one message. "
     "All dates are UTC. "
-    "Seat, test and admin accounts are listed in their own groups below the counted ones "
-    "and left out of the three numbers above. "
+    "Seat, test and admin accounts are listed in groups below the counted ones and left "
+    "out of the three numbers above. "
+    "An account on the seat or test list is shown there even if it is also an admin. "
     "A seat account is one whose name starts with seat-. "
     "A test account is one named on a short list of xian's own and the team's accounts, "
     "which may not yet name every one. "

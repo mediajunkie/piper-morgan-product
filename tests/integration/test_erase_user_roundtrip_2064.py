@@ -97,6 +97,8 @@ _OVERRIDES = {
     ("items", "item_type"): "todo",
     ("lists", "item_type"): "todo",
     ("user_grants", "state"): "granted",
+    ("people", "source"): "waitlist",
+    ("people", "status"): "invited",
 }
 
 
@@ -274,6 +276,66 @@ def test_count_then_erase_round_trip(seeded):
         out=lines.append,
     )
     assert again.total_rows() == 0
+
+
+def test_erase_removes_the_account_s_people_rows_linked_or_not_2573(seeded):
+    """Issue 2573 (Arch): the people link is only set when the page is read, so the erase
+    must not depend on it. A linked row (seeded generically) and an UNLINKED row whose
+    address is the account's email are both gone; a row for another address stays."""
+    engine, upload_base, a, b = seeded
+    people = mod_metadata().tables["people"]
+    email_a = a["rows"]["users"]["email"]
+    other = f"p2573_other_{uuid.uuid4().hex[:8]}@example.invalid"
+    with engine.begin() as conn:
+        for address in (email_a.upper(), other):
+            conn.execute(
+                people.insert().values(
+                    id=uuid.uuid4(), address=address, source="waitlist", status="waitlisted"
+                )
+            )
+    try:
+        with engine.connect() as conn:
+            n = conn.execute(
+                sa.text("SELECT count(*) FROM people WHERE user_id IS NULL AND address = :a"),
+                {"a": email_a.upper()},
+            ).scalar()
+            conn.rollback()
+        assert n == 1
+        mod.run(
+            a["uid"],
+            erase=True,
+            confirm=a["uid"],
+            engine=engine,
+            upload_base=upload_base,
+            disconnect=lambda uid, connector: _noop(),
+            out=lambda line: None,
+        )
+        with engine.connect() as conn:
+            gone = conn.execute(
+                sa.text(
+                    "SELECT count(*) FROM people WHERE user_id = CAST(:u AS uuid) "
+                    "OR lower(address) = :a"
+                ),
+                {"u": a["uid"], "a": email_a.lower()},
+            ).scalar()
+            kept = conn.execute(
+                sa.text("SELECT count(*) FROM people WHERE address = :o"), {"o": other}
+            ).scalar()
+            b_kept = conn.execute(
+                sa.text("SELECT count(*) FROM people WHERE user_id = CAST(:u AS uuid)"),
+                {"u": b["uid"]},
+            ).scalar()
+            conn.rollback()
+        assert gone == 0
+        assert kept == 1
+        assert b_kept == 1
+    finally:
+        with engine.begin() as conn:
+            conn.execute(sa.text("DELETE FROM people WHERE address = :o"), {"o": other})
+
+
+async def _noop():
+    return None
 
 
 def test_cross_user_reference_refuses_before_any_outside_store(seeded):

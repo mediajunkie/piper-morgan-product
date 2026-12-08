@@ -3698,6 +3698,46 @@ class AccountSpendDB(Base, TimestampMixin):
     warned_at = Column(DateTime(timezone=True), nullable=True)
 
 
+class PersonDB(Base, TimestampMixin):
+    """Issue 2573: one row per person xian invited or may invite (the people list).
+
+    Outside people's details, so readable and writable only through
+    ``services/admin/people_store.py``, by the admin-gated routes; never logged; deleted
+    with the linked account by the erase plan (and by ``ON DELETE CASCADE``).
+
+    ``status`` is one of the two things xian sets by hand: ``waitlisted`` or ``invited``.
+    "Account made" (``user_id`` is set) and "active" (the linked account sent a message on
+    a day) are derived at read and never stored. ``invite_code_masked`` is the first four
+    characters, an ellipsis and the last four; ``invite_code_sha256`` is the hex digest of
+    the whole code, used only to match a row to ``invite_tokens``. The code itself is
+    never stored here. ``note`` is plain text and never rendered as HTML.
+    """
+
+    __tablename__ = "people"
+    __table_args__ = (
+        UniqueConstraint("address", name="uq_people_address"),
+        CheckConstraint(
+            "source IN ('waitlist', 'inner_circle', 'alpha', 'other')", name="ck_people_source"
+        ),
+        CheckConstraint("status IN ('waitlisted', 'invited')", name="ck_people_status"),
+    )
+
+    id = Column(postgresql.UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    address = Column(String(320), nullable=False)
+    name = Column(String(200), nullable=True)
+    source = Column(String(20), nullable=False)
+    status = Column(String(20), nullable=False)
+    invited_on = Column(Date, nullable=True)
+    invite_code_masked = Column(String(16), nullable=True)
+    invite_code_sha256 = Column(String(64), nullable=True)
+    user_id = Column(
+        postgresql.UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True,
+    )
+    note = Column(String(500), nullable=True)
+
+
 class OwnerSetupMarkerDB(Base):
     """Issue 2474: the record that this copy's owner-first sign-up was used.
 
