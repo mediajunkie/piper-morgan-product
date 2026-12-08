@@ -31,7 +31,7 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **2465:** the first fix is served. The (owner, sha256) anchor is Arch's later build. — **Filed**: 2026-12-04
 - **2522 and 2523:** 2522 waits for the next failure's stderr. 2523's one retry is on main (`7514522642`) and its own staging deploy ran through the script; the retry itself has not been exercised. The close on the first observed retry is PPM's call. — **Filed**: 2026-12-04
 - **2461 ('add a task to the <project> project' stays CLARIFY):** a router lever, behind Arch's stop on router work. — **Filed**: 2026-12-04
-- **Remote branches my seat may not delete:** `lead/2282-alias-callback-count`, `lead/floor-pass` and `lead/v1-readers-has-grant` (landed 12-06; the delete was refused 12-06). Ask Exec who can, at the next rollup. — **Filed**: 2026-12-04
+- **Remote branches my seat may not delete:** `lead/2282-alias-callback-count`, `lead/floor-pass`, `lead/v1-readers-has-grant` (landed 12-06; the delete was refused 12-06), and the five landed on 12-07: `lead/2547-account-cap`, `lead/2547-escaped-refusal`, `lead/2547-slack-precheck`, `lead/2572-usage-overview`, `lead/2573-people-list`. Ask Exec who can, at the next rollup. — **Filed**: 2026-12-04
 
 - **2352 box 3 (Arch ruled 11-24):** `keys add` keeps its name and calls `local_key_setup.py`'s store path; no separate keychain write. Box 4 (the wizard reading keys from the environment) was not put to Arch. Placed in D, no sprint. PPM's sprint 3 draft (11-25) lists box 4 under Arch's rulings "if the local key commands are slotted"; the slot is xian's through that draft. — **Filed**: 2026-11-24
 
