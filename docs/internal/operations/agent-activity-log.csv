@@ -3556,3 +3556,14 @@ date,role,slug,environment,model,log_filename,notes
 2026-12-06,CXO,cxo,code,sonnet,2026-12-06-0634-cxo-code-log.md,Words for 2547; Haiku 5.5 summary reads; llms.txt line 27; 2548 milestone and V1 served judgements; 2168 ratified
 2026-12-06,Piper Zero,pa,code,opus,2026-12-06-0639-pa-code-log.md,G6 readiness file; three promotion-range MCP reads; 2168 ratification recorded
 2026-12-06,Lead Dev,lead,code,fable,2026-12-06-0646-lead-code-log.md,"Eight landings; promotions 15, 16, 17; day line; Haiku 5.5 measurement; 2562 trace; V1 and reader move"
+2026-12-07,Docs mgr,docs,code,sonnet,2026-12-07-0412-docs-code-log.md,12-06 omnibus and 11 CSV rows; briefing Engineering bullet for V1; VM piper-clean fast-forwarded; llms.txt v2 verified live; clean-Mac card v1 and v2 with Windows read; round-trip draft picks with one corrected claim
+2026-12-07,Chief of Staff,exec,code,opus,2026-12-07-0601-exec-code-log.md,"Rollups v1362 to v1392; relayed xian rulings; Ship 072 synthesis and scaffold; pace word decided 10:19, 16:13 and 22:17"
+2026-12-07,Web,web,code,sonnet,2026-12-07-0619-web-code-log.md,Smoke on the reader move; llms.txt v2 placed; sign-up audit; 2547 served rows in three sittings; privacy section placed
+2026-12-07,Comms,comms,code,opus,2026-12-07-0619-comms-code-log.md,V1 trust-copy grep; claims checks; four round-trip drafts and a correction; a missed trigger found and fixed
+2026-12-07,Head of Sapient Trust,host,code,sonnet,2026-12-07-0626-host-code-log.md,Custody reads on 2547 and 2573 steps; roster rewrite; tester and waitlist rows by role; snapshot retention row; admin condition ruling
+2026-12-07,Chief Architect,arch,code,opus,2026-12-07-0628-arch-code-log.md,Carrier ruling on 2547; backward-rollover find; validations of promotions 18 to 22; escaped-refusal amendment
+2026-12-07,Chief Innovation Officer,cio,code,opus,2026-12-07-0415-cio-code-log.md,"Meter reads 10:07, 16:07, 22:07; flyctl sitting; CI coverage line; claims-ahead-of-check count; mail4 refusal and numbers trial"
+2026-12-07,Principal PM,ppm,code,opus,2026-12-07-0633-ppm-code-log.md,"Filed and placed 2572, 2573, 2570, 2571, 2574 and website issue 54; writing-place options note; sprint 5 draft"
+2026-12-07,CXO,cxo,code,sonnet,2026-12-07-0631-cxo-code-log.md,"Words for 2547, 2572 and 2573; privacy section; served-row judgments"
+2026-12-07,Piper Zero,pa,code,opus,2026-12-07-0647-pa-code-log.md,Three promotion-range reads; G6 readiness file; a ripe deferral corrected
+2026-12-07,Lead Dev,lead,code,fable,2026-12-07-0647-lead-code-log.md,"Five promotions 18 to 22; eight landings; two Sonnet coding agents (2572, 2573, their prog logs unclosed); 2573 landed 18:01, main red 18:32"
