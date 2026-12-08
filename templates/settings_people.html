@@ -73,7 +73,10 @@
     if (!root) { return; }
     const W = {{ {
       'noAnswer': words.NO_ANSWER_LINE,
+      'confirmRemoveTitle': words.CONFIRM_REMOVE_TITLE,
       'confirmRemove': words.CONFIRM_REMOVE,
+      'remove': words.BUTTON_REMOVE,
+      'cancel': words.BUTTON_CANCEL,
       'copied': words.COPIED_LINE,
       'nothingToCopy': words.NOTHING_TO_COPY_LINE,
       'copyFailed': words.COPY_FAILED_LINE,
@@ -182,7 +185,16 @@
         form.scrollIntoView();
       });
       row.querySelector('[data-action="remove"]').addEventListener('click', async function () {
-        if (!window.confirm(W.confirmRemove)) { return; }
+        // The app's own dialog, never the browser's (the native-dialog gate). A real
+        // delete, so it asks first.
+        const ok = await Dialog.confirm({
+          title: W.confirmRemoveTitle,
+          message: W.confirmRemove,
+          confirmText: W.remove,
+          cancelText: W.cancel,
+          destructive: true,
+        });
+        if (!ok) { return; }
         try {
           await call('DELETE', '/' + encodeURIComponent(row.dataset.id));
           done('');
