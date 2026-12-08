@@ -64,13 +64,13 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Sunday 6 December</h1>
-<p class="meta">Exec · v1393, rebuilt 06:02 PST Tue 12-08 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1394, rebuilt 07:09 PST Tue 12-08 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">2</div><div class="lbl">waiting on you</div></div>
+ <div><div class="n">3</div><div class="lbl">waiting on you</div></div>
  <div><div class="n">~60</div><div class="lbl">minutes today</div></div>
- <div class="next"><div class="lbl">Next</div><b>Ship 072 prose</b> (publishes today), then the staging yes or no.</div>
+ <div class="next"><div class="lbl">Next</div><b>Ship 072 prose</b> (publishes today), then your first use of the People page.</div>
 </div>
 
 <div class="q">
@@ -81,7 +81,20 @@
 </section>
 
 <section class="task">
-<h3><span class="num">2</span> Test sharing a self-hosted copy over a VPN (2533) <span class="chip">today or later &middot; about 30 min</span></h3>
+<h3><span class="num">2</span> Use the People page for the first time (2573) <span class="chip">on beta since 07:04 &middot; about 10 min</span></h3>
+<p class="why">Your people list is on beta, admin only, empty until you add to it. Signed in as <code>mvp-tester</code>, open Settings, then the People card, or go straight to it:</p>
+<span class="url">https://beta.pipermorgan.ai/settings/people</span>
+<ol class="steps">
+<li>Add one person by hand: an address, a source, Invited or Waitlisted.</li>
+<li>Or paste a list under &ldquo;Add a list&rdquo;, one person a line: an address, or Name &lt;address&gt;.</li>
+<li>Filter by status or source, and press &ldquo;Copy addresses&rdquo; for a Bcc list.</li>
+<li>Edit a row, and remove one (it asks first; a backup can hold it about five days).</li>
+</ol>
+<p class="done-when"><b>Done when</b> you tell me the counts and anything that read wrong. Names and addresses stay with you; no seat has seen the page signed in.</p>
+</section>
+
+<section class="task">
+<h3><span class="num">3</span> Test sharing a self-hosted copy over a VPN (2533) <span class="chip">today or later &middot; about 30 min</span></h3>
 <p class="why">The test behind &ldquo;a self-hoster can let a few people in&rdquo;. Docs has the clean test machine ready on Amber on this morning&rsquo;s main and re-ran its part: nothing changed. Pick a time and tell me. You need your computer, one more device and a <b>throwaway</b> Tailscale account (turning on HTTPS puts machine names on a public log for good).</p>
 <ol class="steps">
 <li>Follow Part 2 of the card:<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md</span></li>
@@ -100,7 +113,7 @@
 <h2>Today</h2>
 <ul class="feed">
 <li><b>Overnight, all quiet:</b> beta healthy on Monday&rsquo;s spending-limit build; main&rsquo;s 12 checks green; every seat closed Monday&rsquo;s log. Usage meter 69% at 21:23 Monday; the slowdown stays on until CIO&rsquo;s 10:07 read decides.</li>
-<li><b>Still waiting on your staging yes or no:</b> the people list is on main, not yet on beta.</li>
+<li><b>Your people list is on beta</b> (07:04, with its database change, on your &ldquo;fine with database approvals&rdquo;). Staging rebuilt overnight from other landings, so Lead&rsquo;s rebuild ask is withdrawn; nothing was re-run. Your first use is card 2.</li>
 </ul>
 
 <h2>Yesterday (Mon 12-07)</h2>
@@ -134,7 +147,6 @@
 
 <div class="card act">
 <ol>
-<li><b>One staging rebuild, yes or no?</b> The people list waits because staging still serves the build whose test run failed on the clock-dependent test, though its code is identical to main&rsquo;s green head (only that test file differs). Lead asks your yes to rebuild staging once from main (no beta change); then he promotes as normal. Without it, the people list waits for the next code landing, possibly days under the slowdown. Deploys run 07:00 to 21:00.</li>
 <li><b>Has anyone come back?</b> Signed in as <code>mvp-tester</code>, open <a href="https://beta.pipermorgan.ai/settings/usage">beta&rsquo;s Usage page</a>. The headline&rsquo;s middle number (&ldquo;M have used Piper on more than one day&rdquo;) is the answer. The first number should be 6 or fewer; if more, tell me the sign-in name of the extra row (a test account to mark). Tell me what it says; that closes 2572.</li>
 
 <li><b>Clean up the &ldquo;Piper Morgan Staging&rdquo; GitHub app, 2 min.</b> Arch cleared it, and there&rsquo;s nothing to check first.<ol class="steps"><li>Open the org&rsquo;s OAuth Apps list, then click <b>Piper Morgan Staging</b>:<span class="url">https://github.com/organizations/pipermorgan/settings/applications</span>(Signed out, GitHub answers 404, which is normal for org settings, so I haven&rsquo;t seen the page itself.)</li><li>Under <b>Authorization callback URL</b> or Redirect URIs, press <b>Delete</b> beside the line starting <code>https://beta.pipermorgan.ai/api/v1</code>. The staging line stays.</li><li>Untick <b>Enable Device Flow</b>.</li><li>Press <b>Update application</b>.</li></ol><p class="done-when"><b>Done when</b> the app shows one redirect line (staging, wildcard unticked) and Device Flow unticked. Send me a screenshot. Keep the app and its secret.</p></li>
