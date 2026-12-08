@@ -140,10 +140,14 @@ def counts_line(counts) -> str:
     """One line of counts by shown status. ``counts`` has ``total`` and ``by_status``."""
     total = counts["total"]
     noun = "person" if total == 1 else "people"
-    parts = ", ".join(
-        f"{counts['by_status'].get(key, 0)} {label.lower()}" for key, label in SHOWN_STATUSES
+    # CXO (mail 01M9BN1QP0), after xian's first look on beta read "0 has used piper":
+    # the label first, as the page shows it everywhere else, and the count after a colon.
+    # A label is a status name, so no count can make it read wrong, and "Piper" keeps
+    # its capital.
+    parts = ". ".join(
+        f"{label}: {counts['by_status'].get(key, 0)}" for key, label in SHOWN_STATUSES
     )
-    return f"{total} {noun}: {parts}."
+    return f"{total} {noun}. {parts}."
 
 
 # The answer to a pasted list: counts only. The page fills the three numbers in.
