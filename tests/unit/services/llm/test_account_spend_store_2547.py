@@ -22,7 +22,12 @@ from services.llm import account_spend_store as store
 from services.llm.spend_cap import ACCOUNT_DEFAULT_CAP_USD, ACCOUNT_WARN_FRACTION
 
 ROOT = Path(__file__).resolve().parents[4]
-DAY1, DAY2 = "2026-12-07", "2026-12-08"
+# Two consecutive days that are always AFTER the real today. ``set_cap`` stamps a row with
+# the real current day, and the store never moves a row's period backwards, so a fixed
+# date that the calendar has passed would be the "older key" case and not the one these
+# tests mean. (The first version used 2026-12-07 and -08 and began failing the moment UTC
+# reached the 8th, caught by a full suite that afternoon.)
+DAY1, DAY2 = "2999-01-01", "2999-01-02"
 KW = {"default_cap_usd": ACCOUNT_DEFAULT_CAP_USD, "warn_fraction": ACCOUNT_WARN_FRACTION}
 
 
