@@ -26,6 +26,22 @@
 
 ## Goals
 
+### First, ahead of other new work: the outside review's agreed Major findings (added `14:12` 12-08)
+
+**xian, 12-08 14:03** (via Exec 01M9BV0XS9): "We should prioritize any of the 'major' issues called out in [the outside review] that we concur with." Arch agrees with all ten (01M9BV88AK). Eight are ours to build; two are decisions (below). These start now, inside sprint 3's last days where the pace word allows, and carry into sprint 4 ahead of goals 1 onward. Sequence for Lead (Arch's order, adopted by PPM):
+
+1. **S1, standup identity (P0).** Already with Lead and HOST (Exec 01M9BTY9KW); HOST's five conditions are the ruling. Details stay private until it is served.
+2. **Exposure and recovery:**
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2576 secret scanning (Dependabot alerts only; gitleaks over history once, then on push; HOST and Arch read the workflow);
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2577 rollback (promote a known-good commit, Arch's two conditions; a snapshot before a migration release).
+3. https://github.com/mediajunkie/piper-morgan-product/issues/2578 **requirements split** (shrinks the image and the attack surface; mechanical; Arch reads the split).
+4. **Numbers and ceilings, each small:** https://github.com/mediajunkie/piper-morgan-product/issues/2579 coverage number; https://github.com/mediajunkie/piper-morgan-product/issues/2580 the chat-module line ceiling; https://github.com/mediajunkie/piper-morgan-product/issues/2581 the layering ratchet.
+5. https://github.com/mediajunkie/piper-morgan-product/issues/2582 **one event loop, then remove the per-call engine.** Arch's plan first; no build until it is read.
+
+**Not ours to decide alone:** Q4 (gates run after the commit is on main): Arch and CIO frame it for xian, measuring hours main spent red first. S2 (what the public repo carries): xian's, with Spec's R-items; HOST lists what's sensitive meanwhile.
+
+**Pace:** S1 goes regardless. The rest follow CIO's meter reads under the pace word (no new coding-agent builds until it lifts); Arch's two plans (A1 extraction, A3) are drafted after CIO's 16:07 read. **What gives way:** these go ahead of other *new* work, so goal 2 onward slides before any of them; the cohort's served defects (goal 1) still get a same-day owner.
+
 1. **The first cohort in and supported.**
    - On lift day, before the first invitation: 2457's served refusal, unless it already ran on xian's own second account. The self-host clean-machine run moved into sprint 3 on xian's ask (12-04, sprint 3 item 4b, Linux path). If the outside team is on Macs, a macOS run is this sprint's, on xian's hand.
    - Each tester's first-week issue is placed within a working day of being filed. A served defect a tester can hit gets a named owner the same day.
