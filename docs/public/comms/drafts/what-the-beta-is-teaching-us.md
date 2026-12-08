@@ -103,6 +103,7 @@ caption: ''
 - Test account names and handles stay out.
 - Prompt numbers (beat 6) were measured at one layer, not served to real testers. Don't write that Piper "now declines correctly".
 - The Dec 3 fix landed, but its issue is still open and it wasn't promoted until after your 22:02 yes. Re-check served status the week you write.
+- Invitations went out Mon Dec 7 (Exec's log): six waitlist invitations plus the self-host note. The 12-10 post can end on that, so this one points back and may open on what the first invited testers teach.
 - Status moved after the dateline (read 12-05): 2282, the front door, CLOSED Dec 4 17:43 PT, so beat 7's "what's left" is true as of Dec 3 only. Then 2457 CLOSED Dec 5 07:47 PT after your second-account check, and you LIFTED the hold Dec 5 07:52 (decisions.log, "Yes, lift!"). The 12-10 post (Open, Then Hold) now ends on the lift, a week before this one. So here, a sentence pointing back to it is enough, or end on what the first invited testers teach, if any have arrived by the time you write. Don't retell the lift.
 - No issue numbers in prose.
 
