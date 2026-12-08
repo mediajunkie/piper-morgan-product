@@ -21,10 +21,11 @@ This module and the People page route in ``web/api/routes/ui.py`` are the only c
 
 from __future__ import annotations
 
+import uuid
 from typing import Any, Dict
 
 import structlog
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from services.admin import people_store
 from services.admin.people_words import (
@@ -44,6 +45,21 @@ ADD_KEYS = {"address", "name", "source", "status", "invited_on", "invite_code", 
 EDIT_KEYS = ADD_KEYS
 PASTE_KEYS = {"lines", "source", "status"}
 MAX_PASTE_CHARS = 200_000
+
+
+# HOST (mail 01M99J0HB1): a successful response here carries an address, so a browser or
+# a shared machine must not keep it. The refusals (400, 404, 409, 503) are fixed sentences
+# that carry no address, and the app's error handler writes its own headers for them.
+NO_STORE = {"Cache-Control": "no-store"}
+
+
+def _checked_id(person_id: str) -> str:
+    """The id from the URL, as a UUID's text, or a bare 404. It is checked HERE, before
+    any log line can carry it: an address typed into the path is never logged."""
+    try:
+        return str(uuid.UUID(person_id))
+    except (ValueError, AttributeError, TypeError):
+        raise HTTPException(status_code=404) from None
 
 
 def _bad_input() -> UserFacingHTTPException:
@@ -93,7 +109,10 @@ async def _row(person_id: str) -> Dict[str, Any]:
 
 
 @router.post("")
-async def add_person(request: Request, admin: JWTClaims = Depends(require_admin)):
+async def add_person(
+    request: Request, response: Response, admin: JWTClaims = Depends(require_admin)
+):
+    response.headers.update(NO_STORE)
     body = await _body(request, ADD_KEYS)
     try:
         person_id = await people_store.add_person(
@@ -120,7 +139,10 @@ async def add_person(request: Request, admin: JWTClaims = Depends(require_admin)
 
 
 @router.post("/paste")
-async def paste_people(request: Request, admin: JWTClaims = Depends(require_admin)):
+async def paste_people(
+    request: Request, response: Response, admin: JWTClaims = Depends(require_admin)
+):
+    response.headers.update(NO_STORE)
     body = await _body(request, PASTE_KEYS)
     lines = body.get("lines")
     if not isinstance(lines, str) or len(lines) > MAX_PASTE_CHARS:
@@ -146,7 +168,14 @@ async def paste_people(request: Request, admin: JWTClaims = Depends(require_admi
 
 
 @router.put("/{person_id}")
-async def edit_person(person_id: str, request: Request, admin: JWTClaims = Depends(require_admin)):
+async def edit_person(
+    person_id: str,
+    request: Request,
+    response: Response,
+    admin: JWTClaims = Depends(require_admin),
+):
+    response.headers.update(NO_STORE)
+    person_id = _checked_id(person_id)
     body = await _body(request, EDIT_KEYS)
     try:
         pid = await people_store.update_person(person_id, **body)
@@ -167,7 +196,11 @@ async def edit_person(person_id: str, request: Request, admin: JWTClaims = Depen
 
 
 @router.delete("/{person_id}")
-async def remove_person(person_id: str, admin: JWTClaims = Depends(require_admin)):
+async def remove_person(
+    person_id: str, response: Response, admin: JWTClaims = Depends(require_admin)
+):
+    response.headers.update(NO_STORE)
+    person_id = _checked_id(person_id)
     try:
         await people_store.delete_person(person_id)
     except people_store.PersonNotFound:
