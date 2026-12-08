@@ -436,3 +436,7 @@ Seat-tester-1, Anthropic: save a limit that leaves less room than the router est
 **Closed (12-07):** web-2547-recheck-escaped-refusal served on a632d48ce0 (both turns first form alone, stored, count unmoved).
 
 **Update 2026-12-07:** the same OpenAI-keyed seat account also unblocks CXO's 2547 item (4), one OpenAI turn at the limit for the first form (CXO 01M99CVZA4). Blocker: xian, via Exec.
+
+### OWED[key: web-privacy-people-list; to: Lead; by: trigger: Lead or CXO mail that 2573 is ready to promote with the words final]
+**Filed**: 2026-12-07
+Add the section "The list of people invited to the beta" after "Your Piper account" on the website privacy page (src/app/(public)/privacy/page.tsx), CXO's words with HOST's change (CXO 01M99F9C53, HOST 01M99FAEGV), update the page's Last updated date, check the served page. Ships with the 2573 promotion. HOST's condition: the removal mailbox is confirmed first.
