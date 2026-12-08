@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Sunday 6 December</h1>
-<p class="meta">Exec · v1401, rebuilt 13:57 PST Tue 12-08 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1402, rebuilt 14:08 PST Tue 12-08 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -93,6 +93,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>Your 14:03 answers acted on:</b> the outside review&rsquo;s security fix is P0 with Lead, HOST and Arch, to beta today. The &ldquo;one promotion a day&rdquo; was my rule, not yours, and is withdrawn. The review&rsquo;s Major findings we agree with go to the top of sprint 4. The alpha password item is closed. The client company name is being abstracted.</li>
 <li><b>People page (2573) checked on beta:</b> you added one person and it reads right (13:57). The counts wording fix rides tomorrow&rsquo;s promotion. Ship 072 is live on the blog and LinkedIn.</li>
 <li><b>Usage meter: slowdown loosened in one part.</b> 71% at 09:23; under the slowdown it climbs about 0.2 an hour, and 0.4 an hour is the room before Thursday&rsquo;s reset. Web and CXO may watch testers&rsquo; first chats again; the rest holds until CIO&rsquo;s 16:07 read.</li>
 <li><b>Outside review:</b> my plan for Piper Morgan (product and plugin) is with Duet, privately, 17 items in order. Nothing changes without your word.</li>
@@ -132,7 +133,6 @@
 
 <div class="card act">
 <ol>
-<li><b>One small security fix from the outside review, go or no?</b> Details are in our conversation, not here, until it&rsquo;s fixed. Lead fixes, HOST reviews, under an hour; then it goes to beta.</li>
 <li><b>Has anyone come back?</b> Signed in as <code>mvp-tester</code>, open <a href="https://beta.pipermorgan.ai/settings/usage">beta&rsquo;s Usage page</a>. The headline&rsquo;s middle number (&ldquo;M have used Piper on more than one day&rdquo;) is the answer. The first number should be 6 or fewer; if more, tell me the sign-in name of the extra row (a test account to mark). Tell me what it says; that closes 2572.</li>
 
 <li><b>Clean up the &ldquo;Piper Morgan Staging&rdquo; GitHub app, 2 min.</b> Arch cleared it, and there&rsquo;s nothing to check first.<ol class="steps"><li>Open the org&rsquo;s OAuth Apps list, then click <b>Piper Morgan Staging</b>:<span class="url">https://github.com/organizations/pipermorgan/settings/applications</span>(Signed out, GitHub answers 404, which is normal for org settings, so I haven&rsquo;t seen the page itself.)</li><li>Under <b>Authorization callback URL</b> or Redirect URIs, press <b>Delete</b> beside the line starting <code>https://beta.pipermorgan.ai/api/v1</code>. The staging line stays.</li><li>Untick <b>Enable Device Flow</b>.</li><li>Press <b>Update application</b>.</li></ol><p class="done-when"><b>Done when</b> the app shows one redirect line (staging, wildcard unticked) and Device Flow unticked. Send me a screenshot. Keep the app and its secret.</p></li>
@@ -169,37 +169,23 @@
 
 
 
-<div class="card act"><b>For you, in this order (none urgent):</b>
+<div class="card act"><b>For you, none urgent, each with its steps:</b>
 <ol style="margin:.3rem 0 .2rem 1.2rem;padding:0">
-
-
-
-<li><b>Two one-line questions:</b>
-<ul style="margin:.2rem 0 0 1.1rem;padding:0">
-<li>Was the June alpha gate password (user <code>piperalpha</code>, masked <code>ddb7…9184</code>), or its pattern, used anywhere else? If not, this closes.</li>
-<li>The client&rsquo;s <i>company</i> name (not the person) is in about 299 repo files as your dogfooding project. Fine to keep public, or abstract it too? The person&rsquo;s name is already gone from every file outside the logs (Lead, 14:33).</li>
-</ul></li>
-<li><b>Uninstall the skunkworks PoC plugin</b> (<code>piper-morgan</code> 0.4.0) and the standalone <code>consult-piper</code> skill in Claude&rsquo;s settings, so an old copy can&rsquo;t answer for Piper. PPM has closed #1242, #1244 and #1245.</li>
+<li><b>Uninstall the old plugin</b> (you said yes). In Claude Desktop&rsquo;s plugin list, under &ldquo;My Uploads&rdquo;, remove <code>piper-morgan</code> and <code>consult-piper</code>. The same list also has <code>piper-draft-issue</code>, <code>piper-draft-spec</code>, <code>piper-stakeholder-update</code>, <code>piper-synthesize-feedback</code> and <code>piper-sprint-plan</code>; they were not part of the ask, so keep or remove as you like.</li>
+<li><b>Delete old revisions on 15 issues</b> (an October scrub took outside people&rsquo;s names out of these, but the old text stays in each one&rsquo;s edit history): 297, 809, 1476, 1477, 1509, 1510, 1536&ndash;1540, 1718, 1830; comments on 377 and 646. On each, click &ldquo;edited&rdquo; at the top of the body or comment, pick an older revision, then Options, then &ldquo;Delete revision from history&rdquo;, then OK. Repeat for every older revision. The editor&rsquo;s name and time stay; the text goes.</li>
+<li><b>Optional, security log:</b> at https://github.com/settings/security-log search <code>Piper Morgan Alpha</code>. Your 10-19 screenshot showed nothing unusual, so this is a second look only.</li>
+<li><b>Optional, key name:</b> at https://platform.claude.com/keys/api-keys rename &ldquo;Web-key-for-testing&rdquo; to &ldquo;xian-key-for-testing&rdquo;. It is your own test key; the rename is cosmetic.</li>
+<li><b>Optional, Search Console:</b> at https://search.google.com/search-console, Indexing, then Pages. Under &ldquo;Why pages aren&rsquo;t indexed&rdquo; open each reason and use Export (top right). Send the files to Web; Web confirms which reasons are intended (the redirect ones were the sitemap, now fixed).</li>
+<li><b>Re-clone Kindbook:</b> the October history rewrite left old history in that laptop&rsquo;s copy. Move the old folder aside, clone fresh, compare for unpushed drafts. Your other laptop is done.</li>
+<li><b>GitHub App (2136):</b> two steps. Add the website, plugin and dispatch repos at https://github.com/settings/installations, Configure, then Repository access. Removing your admin login from Amber waits until Pard moves the seats onto the App&rsquo;s token.</li>
 </ol></div>
 
-<div class="card"><b>Optional, Search Console:</b> the sitemap fix is live (433 URLs, all 200, PA 18:30). If you paste the report&rsquo;s URL list per reason, Web can confirm the other reasons are intended.</div>
+<h2>To discuss</h2>
+<div class="card"><b>Spec&rsquo;s open recommendations, soon:</b> four left (the fifth, approving invites, is done). (1) Take the old mailboxes and <code>data/postgres</code> out of the public repo; the outside review raised the same thing. (2) Whether cancelled CI runs count toward the green rate. (3) Archive the skunkworks repo. (4) A Claude directory listing, after beta opens.</div>
+<div class="card"><b>No more alpha.</b> Your word 14:03. Arch is writing a short retirement plan: what alpha still does (forward, connector sign-in, the promotion job&rsquo;s name), what breaks, and which steps are yours.</div>
+<div class="card"><b>Outside review, two of yours:</b> whether checks should run before code reaches main (CIO has a draft with three options; Arch adds his view), and what the public repo should carry (with Spec&rsquo;s first item).</div>
+<div class="card"><b>&ldquo;Hide this chat&rdquo;:</b> Settings and the privacy page once promised a way to remove a chat; the words were fixed in October (2065), and no control exists. A &ldquo;Hide this chat&rdquo; button would hide it from you while the rows are kept. Lean: not before more testers ask.</div>
 
-<div class="card"><b>GitHub App (#2136):</b> working. What&rsquo;s left is yours: take your admin login and SSH key off Amber, and add piper-morgan-website, piper-morgan-plugin and dispatch to the App (one minute).</div>
-
-<h2>Next time you&rsquo;re here</h2>
-<div class="card"><b>Talk: alpha, beta and staging, what each is for now.</b> Your question 11-07. Today it&rsquo;s one production app answering at beta (the real address) and alpha (a forward, plus the Claude connector sign-in), fed from staging by Lead&rsquo;s promotions. I&rsquo;ve asked Arch for a short read on common practice (names, how many stages, when a separate beta tier earns its keep) before we talk.</div>
-<div class="card"><b>Spec&rsquo;s seven recommendations (R1&ndash;R7):</b> <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/audits/spec-recommendations-status-2026-10-23.md">one-page status</a>. Five decisions are yours, walked one at a time. First: should the old mailboxes and <code>data/postgres</code> come out of the public repo? My lean: yes, after the invites go out.</div>
-<div class="card act"><ol style="margin:.2rem 0 .2rem 1.2rem;padding:0">
-<li><b>Comms: the slate</b> (keep 12 or merge to 8).</li>
-</ol></div>
-<h2>Whenever</h2>
-<div class="card"><ol style="margin:.2rem 0 .2rem 1.2rem;padding:0">
-<li><b>Optional, about a minute: a fake test entry in your keychain (#2338).</b> Until 11-17 the Slack smoke test, which ran on every push, wrote a fake token <code>xoxb…oken</code> into your login keychain. Lead stopped it (tests now use an in-memory keychain). The leftover entry is harmless. To check it in your own terminal (this prints no secret): <code>security find-generic-password -s piper-morgan -a test-user-123_slack_bot_api_key</code>. To remove it: <code>security delete-generic-password -s piper-morgan -a test-user-123_slack_bot_api_key</code>. The name comes from reading the source; no agent has looked.</li>
-<li><b>Delete old revisions on 15 issues</b> (only you can): 297, 809, 1476, 1477, 1509, 1510, 1536&ndash;1540, 1718, 1830; comments on 377 and 646.</li>
-<li><b>&ldquo;Hide this chat&rdquo; control?</b> Lean: not before invites.</li>
-<li>Re-clone Kindbook; blog mining with Comms.</li>
-<li>Optional: search <code>Piper Morgan Alpha</code> in your GitHub security log; rename &ldquo;Web-key-for-testing&rdquo; in Console.</li>
-</ol></div>
 <h2>🚧 In motion, nothing for you</h2>
 <div class="card"><ul style="margin:.2rem 0 .2rem 1.2rem;padding:0">
 <li><b>#2151</b> (false &ldquo;none&rdquo; answers) and <b>#2155</b> (a meeting-time line for &ldquo;What&rsquo;s on my agenda?&rdquo;) are still open, in the same stream.</li>
