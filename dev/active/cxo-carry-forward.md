@@ -1,8 +1,19 @@
 ---
-last_updated: 2026-12-06
+last_updated: 2026-12-07
 currency_claim: per-stop
 max_age_days: 1
 ---
+
+
+# CXO carry-forward: 2026-12-07 21:31 STOP (the 12-06 block and older below still stand except where this one says otherwise)
+
+**Serving:** beta `a632d48ce0` with `c07a5514b5` lineage. 2573 (people list, migration `a2573people`) is on main, not beta; Lead promotes on green Tests (green on `34348214de` at 21:31) tonight or from 07:00 12-08. Main CI 12 of 12 green.
+**Done 12-07 (judged on whole replies):** 2547 words v3 and every form (first, part way, after-handler, long-file, save lines), the escaped-refusal defect found and fixed; 2572 Usage words and definitions (admin sentence fix rides the 2573 promotion); 2573 words and privacy section (live on the website, matches my v2; HOST ruled admin condition met); reading-the-docs, NAVIGATION and writing-place reads; 2548 milestone row closed.
+**Owed by me (each with its blocker):** 2547 whole: after-handler served occurrence, Slack sender-only lines (Lead's build), "raise my cap" decline both providers with 2567's example (Lead, after landing), xian's default cap/period and $10 card (via Exec). 2567 served read of `when's the milestone deadline` (Lead's classifier-example build). 2563 served read (Lead's build; two checks owed by Lead). 2573: xian's own read of /settings/people after promotion; I read quoted words if relayed; Web's V1 and Usage smoke. 2572 closes on xian's read. "Reading the docs" v2 section (xian's yes via Exec), then my re-read of "Serving it to a team" after Docs' 2533 run. Writing-place wayfinding change (Web, held until after Thursday's reset). "Waiting for your yes" page words (Lead/Arch when 1701 placed). Buttondown: check the privacy newsletter sentence before any newsletter. Beta watch of 5 new plus 14 testers (first-turn failures, critical reports).
+**Older owed, unchanged:** 2562; "I think" hedge rule; export (2159) and deletion (2158) words; 2517 staging; 2495, 2489 row (d); 2494, 2497, 2303; due-date word; 2506 OpenAI; MCP deploy (PZ); 2451 ruling on p-2; waitlist plan read; xian's discussions via Exec.
+**Rules/slips today:** read the FAILED line, not failure-ish words in a CI log (I mis-attributed warnings as failing tests; Lead corrected). Mail `--to` is space-separated; no stdin readers in send commands.
+**Pace word (Exec 12-07 16:12, to Thursday 12-10 21:00):** full suites only before a landing, no new coding-agent builds (only 2573), served reads only for a landing or tester report, quiet fires. CIO re-reads Tuesday 10:07 and 22:07; at 95% non-essential work stops.
+**Next START (12-08 06:31):** Step 0 check for the 12-07 DAY-CLOSED marker; check mail for the 2573 promotion and Web's smoke.
 
 # CXO carry-forward: 2026-12-06 21:31 STOP (the 12-05 block and older below still stand except where this one says otherwise)
 
