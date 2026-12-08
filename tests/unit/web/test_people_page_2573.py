@@ -613,3 +613,18 @@ def test_the_routes_use_no_pydantic_request_model():
     assert "(BaseModel)" not in source
     assert "request.json()" in source and "Depends(require_admin)" in source
     assert source.count("Depends(require_admin)") == 4
+
+
+def test_remove_asks_through_the_apps_own_dialog_never_the_browsers():
+    """The native-dialog gate (scripts/native_dialog_lint.py, baseline zero) forbids
+    ``confirm(``; a real delete still has to ask first, so it goes through ``Dialog``
+    with words from the words module."""
+    template = (ROOT / "templates" / "settings_people.html").read_text(encoding="utf-8")
+    assert "window.confirm(" not in template and "alert(" not in template
+    assert "await Dialog.confirm({" in template
+    assert "W.confirmRemoveTitle" in template and "W.confirmRemove," in template
+    assert "destructive: true" in template
+    from services.admin import people_words
+
+    assert people_words.CONFIRM_REMOVE_TITLE == "Remove this person from the list"
+    assert "?" not in people_words.CONFIRM_REMOVE_TITLE + people_words.CONFIRM_REMOVE

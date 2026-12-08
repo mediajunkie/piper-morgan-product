@@ -217,7 +217,11 @@ async def add_person(
 ) -> str:
     """Add one person; returns the new row's id. Validates every field first."""
     addr = checked_address(address)
-    values = dict(
+    # ``Dict[str, Any]``: the model declares columns, and the type checker reads a
+    # constructor argument against the column type, not the value's.
+    values: Dict[str, Any] = dict(
+        id=uuid.uuid4(),
+        address=addr,
         name=checked_name(name),
         source=checked_source(source),
         status=checked_status(status),
@@ -225,13 +229,9 @@ async def add_person(
         note=checked_note(note),
     )
     code = checked_invite_code(invite_code)
-    row = PersonDB(
-        id=uuid.uuid4(),
-        address=addr,
-        invite_code_masked=code[0] if code else None,
-        invite_code_sha256=code[1] if code else None,
-        **values,
-    )
+    values["invite_code_masked"] = code[0] if code else None
+    values["invite_code_sha256"] = code[1] if code else None
+    row = PersonDB(**values)
     try:
         async with AsyncSessionFactory.session_scope() as session:
             # global-ok: the list belongs to no account; only admin-gated routes reach it
@@ -336,7 +336,10 @@ async def add_many(lines: Any, source: Any, status: Any) -> PasteCounts:
                 already += 1
                 continue
             present.add(addr)
-            session.add(PersonDB(id=uuid.uuid4(), address=addr, name=name, source=src, status=stat))
+            new: Dict[str, Any] = dict(
+                id=uuid.uuid4(), address=addr, name=name, source=src, status=stat
+            )
+            session.add(PersonDB(**new))
             added += 1
     return PasteCounts(added=added, already_present=already, not_understood=not_understood)
 
@@ -379,7 +382,7 @@ async def link_accounts() -> int:
                 "AND lower(u.email) = people.address"
             )
         )
-        linked += result.rowcount or 0
+        linked += getattr(result, "rowcount", 0) or 0
     return linked
 
 
@@ -388,7 +391,9 @@ async def list_people() -> List[PersonRow]:
     async with AsyncSessionFactory.session_scope() as session:
         # global-ok: the list belongs to no account; only admin-gated routes reach it
         found = await session.execute(select(PersonDB).order_by(PersonDB.created_at, PersonDB.id))
-        people = found.scalars().all()
+        # Typed loosely on purpose: these are loaded rows, and the model's attributes are
+        # declared as columns, which the type checker reads as columns, not values.
+        people: List[Any] = list(found.scalars().all())
         # The one definition of "days used" lives in usage_overview (the Usage page's).
         days = await days_used_by_account([p.user_id for p in people if p.user_id is not None])
         rows = []
