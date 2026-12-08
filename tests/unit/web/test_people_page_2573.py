@@ -456,8 +456,8 @@ async def test_the_page_has_the_words_counts_and_definitions(client, db, admin):
     for column in people_words.COLUMNS:
         assert f'<th scope="col">{column}</th>' in page
     assert re.search(
-        r'id="people-counts">\d+ (person|people): \d+ waitlisted, \d+ invited, '
-        r"\d+ account made, \d+ has used piper\.",
+        r'id="people-counts">\d+ (person|people)\. Waitlisted: \d+\. Invited: \d+\. '
+        r"Account made: \d+\. Has used Piper: \d+\.",
         page,
     )
     # the four defined once each, and Days used pointing at the Usage page
@@ -555,10 +555,25 @@ async def test_the_settings_card_is_shown_to_an_admin_only(client, db, admin):
 
 def test_the_words_are_plain_and_carry_no_input():
     assert people_words.PAGE_PATH == PAGE and people_words.CARD_TITLE == "People"
-    assert (
-        people_words.counts_line({"total": 1, "by_status": {"waitlisted": 1}})
-        == "1 person: 1 waitlisted, 0 invited, 0 account made, 0 has used piper."
+    # CXO's three examples, byte for byte (mail 01M9BN1QP0). The first version read
+    # "0 has used piper" on xian's first look at the page on beta (2026-12-08).
+    line = people_words.counts_line
+    assert line({"total": 0, "by_status": {}}) == (
+        "0 people. Waitlisted: 0. Invited: 0. Account made: 0. Has used Piper: 0."
     )
+    assert line(
+        {
+            "total": 12,
+            "by_status": {"waitlisted": 5, "invited": 4, "account_made": 2, "has_used_piper": 1},
+        }
+    ) == ("12 people. Waitlisted: 5. Invited: 4. Account made: 2. Has used Piper: 1.")
+    assert line({"total": 1, "by_status": {"waitlisted": 1}}) == (
+        "1 person. Waitlisted: 1. Invited: 0. Account made: 0. Has used Piper: 0."
+    )
+    for counts in ({"total": 0, "by_status": {}}, {"total": 3, "by_status": {"account_made": 3}}):
+        said = line(counts)
+        assert "piper" not in said and "Piper" in said  # the name keeps its capital
+        assert " has used" not in said and " account made" not in said  # never after a count
     assert people_words.paste_result_line(2, 1, 3) == (
         "Added 2. 1 already on the list and left as they were. 3 not understood."
     )
