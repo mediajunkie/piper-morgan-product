@@ -326,6 +326,9 @@ def test_xians_test_account_is_marked_and_left_out_of_the_headline():
     xians += ["xian", "hosted-xian"]
     assert usage_overview.TEST_ACCOUNT_NAMES == frozenset(xians) and len(xians) == 17
     assert account_kind("xian", True) == "test"  # even where it is an admin
+    # which is why the block says an account on the seat or test list is shown there
+    # even if it is also an admin (found 12-07 when xian read the page for 2573)
+    assert account_kind("seat-anything", True) == "seat"
     assert account_kind("xiang", False) == "person"  # the whole name, never a prefix
     for name in xians:
         assert account_kind(name, False) == "test", name
@@ -423,12 +426,13 @@ def test_the_words_are_cxos():
     )
     assert usage_words.NO_ACCOUNTS_LINE == "There are no accounts to show."
     assert usage_words.date_or_none_recorded(None) == "None recorded"
-    # CXO's block, whole, v4 (mail 01M991T6Z2).
+    # CXO's block, whole, v5 (mails 01M991T6Z2 and 01M99NBZS8).
     assert usage_words.DEFINITIONS == (
         "A day used is a day (UTC) on which the account sent at least one message. "
         "All dates are UTC. "
-        "Seat, test and admin accounts are listed in their own groups below the counted "
-        "ones and left out of the three numbers above. "
+        "Seat, test and admin accounts are listed in groups below the counted ones and "
+        "left out of the three numbers above. "
+        "An account on the seat or test list is shown there even if it is also an admin. "
         "A seat account is one whose name starts with seat-. "
         "A test account is one named on a short list of xian's own and the team's "
         "accounts, which may not yet name every one. "
