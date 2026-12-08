@@ -8,49 +8,38 @@ caption: ''
 
 *November 27–December 3, 2026*
 
-> **SCAFFOLD for xian's prose (Exec, 2026-12-07).** Each section has ▸ Write about (what to cover) and ▸ Facts (with sources). Delete the scaffold lines as you write. The Ship covers only Nov 27 to Dec 3; anything after Dec 3 is marked "after the week" and is for "Coming up" at most. Source for everything unless noted: Exec's week review, https://claude.ai/artifact/34A7yKLPyJZZs3GrE1M9g2 (from the ten workstream reviews and GitHub).
+The team completed the first week of sprint 3 toward te Production milestone. The top priority of the sprint is to reopen beta invitations and invite the people on the waiting list.
 
-**▸ Write about (opening)**
-- The first week of sprint 3 (Nov 27 to Dec 10), whose top priority was opening beta invitations.
-- "Almost Open": the team finished its side of the invitation work; the last rows were your hand (the callback steps) and one promotion.
-- Progress against goals: 2 of 5 met (one a week early), 3 in progress.
-- Contrast with Ship #071's lesson ("write goals the team can commit to"): did it work this week?
+By the end of the week, the agent team had done tier part and the remaining steps were manual tasks waiting for me.
 
-**▸ Facts**
-- Sprint 3 goals at week's end: (1) Invitations, mostly done: team's side done, 2282 and 2457 left. (2) Paths A and B on a fresh account: met 11-27, CXO passed both on whole replies. (3) Document-model discussion: prepared 11-27 (Arch's map, CXO's person-side steps, PPM's read), not held that week. (4) Documents tell the truth: met 11-28, a week early (2443, 2444). (5) Account-deletion prep: partly (Arch ruled 11-27; CXO's flow still owed).
-- Thanksgiving was the first day of the week (11-26 was the last day of sprint 2; sprint 3 began Fri 11-27).
+Two of the five sprint goals closed in the first week. with the other three in progress. Our lesson last week was "write goals the team can commit to" and so far it looks like we may have managed to do that this time.
 
 # 🚀 Shipped this week
 
 ## ⚙️ Engineering & architecture
 
-**▸ Write about**
-- The GitHub move finished on the team's side: the classic connect (which reached every repository) is retired, and connecting goes through Piper's own published GitHub App only.
-- The failing-test backlog went to zero, and the gates were rebuilt so each one is shown to fail when tightened ("tests that can't fail").
-- 25 updates to beta in the week.
-- Arch's volume of rulings and the new standing rule on MCP deploys.
+The team completed work on the GitHub infrastructure migration and retired the "classic connect approach that automatically reached every repository. Connecting now goes through Piper's own published GitHub App only.
 
-**▸ Facts**
-- 2261 (classic `repo` scope) closed 11-27 16:56 PT. 2342 (connect through one published GitHub App) closed 12-01 23:04 PT, after your Step G sitting on 12-01. (GitHub)
-- 25 successful beta updates, Pacific week (11-27: 7, 11-28: 5, 12-01: 6, 12-02: 7), none on 11-29, 11-30 or 12-03; one carried migration w2474owner on your yes. No MCP deploy that week. (`gh run list -w fly-deploy.yml`)
-- Tests that can't fail: 20 to 0. CIO found 13 pass-only test functions and gates that couldn't fail; Lead emptied the failure backlog (11-29, 11-30) and rebuilt the gates; Arch validated both rounds.
-- Lead: time limits on all three deploy steps (2471; the limit fired for real on 12-03 and was followed); a promote precheck (2486); 2457 built (promoted after the week).
-- Arch: about 200 rulings in decisions.log, most on 2476, 2460, 2261, 2459 and 2457. New standing rule: deploy MCP only when beta has run every migration on main (guard is 2504). 2410 landed. 2149 (catalog shape) slipped.
-- Main CI 12 of 12 green at the week's end. One staging deploy failed on 12-03 (the machine exited); the next run passed.
-- Self-host: on a copy of your own, the first account is its owner, with no invite code (2474, on beta 12-01).
+The backlog of failing tests was reduced to zero, and twenty tests that could not fail were tightened to ensure that they can actually fail.
+
+The beta was updated 25 times this week.
+
+Arch tracked about 200 rulings in decisions.log, including s new standing rule: deploy MCP only when beta has run every migration on main. 
+
+We also establish it such that for self-hosting users, the owner can set up the first account with no invite code before inviting others.
 
 ## 🎯 Product & experience
 
-**▸ Write about**
-- "Here's what a user can do now that they couldn't on November 26" (same frame as #071).
-- What you can't do yet: get an invitation (the last two rows were yours and one promotion).
+Here's what a user can do now that they couldn't on November 26:
 
-**▸ Facts** (each on its issue's served read; Web's quotes, CXO's pass)
-- Connect GitHub through the published App only, choosing which repositories, with tokens that expire and refresh (2261, 2342).
-- Upload a Word file and have Piper read it; a summary says how much of a long file it covered (2443, 2444, closed 11-28).
-- Make a project and add tasks to it in chat (Path B). Follow an offer Piper just made, like opening the issue it just showed (Path A).
-- Rename an issue from chat and see the new title read back (2469, closed 12-01).
-- See where a write will go before it happens: when Piper had to settle which repository you meant, it shows the repository and the exact change together and waits; a name it can't find gets a question; "No" changes nothing (2492, 2496, 2500, 2501, 2502).
+- **Connect GitHub through the published App** only, choosing which repositories, with tokens that expire and refresh.
+- **Upload a Word file and have Piper read it.** If Piper only covers part of a long file, it says so in the summary.
+- **Make a project and add tasks** to it in chat
+- **Accept an offer** Piper just made, like opening the issue it just showed.
+- **Rename an issue from chat** and see the new title read back.
+- **See where a write will go** before it happens: when Piper has to settle which repository you meant, it shows the repository and the exact change together and waits. If it doesn't recognize the name, it asks. If the user says No, it changes nothing.
+
+
 - Start a draft with the topic in the same sentence: "draft an issue: login page fails on Safari" (2500, closed 12-02).
 - Honest answers about limits: no more offers to create milestones or labels it can't make (2476, closed 12-02); no GitHub actions listed when GitHub isn't connected (2489 rows a to c; the issue stays open for row d).
 - Edit your Piper persona without changing how your messages are routed (2410, closed 12-01).
