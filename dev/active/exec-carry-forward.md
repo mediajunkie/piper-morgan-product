@@ -22,7 +22,8 @@
 4. Later: clean-Mac self-host test (card v2 ready via Docs); Windows card after the Mac run. Sprint 5 draft (PPM 01M991M6Z9) on rollup Later.
 
 ## Coming dates
-- Weekly meter: CIO 22:07 read (01M9A48R1R) 69% at 21:23; 0.50/h over 24 h, every window crosses 95% before Thu 12-10 21:00; CIO's read: hold. Tue 10:07 read decides loosen or hold. Pace word TIGHTENED 12-07 16:13 (01M99FY4HJ): full suites only before a landing; no new agent builds (2573 continues); writing-place change waits; quiet fires.
+- Pace word PARTLY LOOSENED 12-08 10:19 (01M9BE4Z9W): served reads for testers back; rest holds to CIO 16:07. CIO 10:07: 71%, 0.20/h under word, room 0.40/h.
+- Weekly meter (older): CIO 22:07 read (01M9A48R1R) 69% at 21:23; 0.50/h over 24 h, every window crosses 95% before Thu 12-10 21:00; CIO's read: hold. Tue 10:07 read decides loosen or hold. Pace word TIGHTENED 12-07 16:13 (01M99FY4HJ): full suites only before a landing; no new agent builds (2573 continues); writing-place change waits; quiet fires.
 - `~/.claude-pm` sign-in ends 12-31 15:46 PT; Pard warns 7 days ahead.
 - Thu 12-10: "Stop the Presses!" post; sprint 3 ends.
 
