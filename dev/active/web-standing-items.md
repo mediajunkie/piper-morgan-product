@@ -440,3 +440,5 @@ Seat-tester-1, Anthropic: save a limit that leaves less room than the router est
 ### OWED[key: web-privacy-people-list; to: Lead; by: trigger: Lead or CXO mail that 2573 is ready to promote with the words final]
 **Filed**: 2026-12-07
 Add the section "The list of people invited to the beta" after "Your Piper account" on the website privacy page (src/app/(public)/privacy/page.tsx), CXO's words with HOST's change (CXO 01M99F9C53, HOST 01M99FAEGV), update the page's Last updated date, check the served page. Ships with the 2573 promotion. HOST's condition: the removal mailbox is confirmed first.
+
+**Update 2026-12-07:** web-compose-wayfinding is now also held by the pace word until after Thursday's 21:00 reset (Exec 01M99FY4HJ). web-privacy-people-list: CXO's v2 words final (01M99FY4MA); privacy@ is an alias to xian's mailbox (Exec 01M99G06T4), HOST condition 1 answered; still ships with the 2573 promotion.
