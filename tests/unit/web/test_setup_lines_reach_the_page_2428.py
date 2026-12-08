@@ -361,6 +361,7 @@ class TestArchsGuardOverEveryMarkedRaise:
         assert per_file == {
             "web/api/routes/admin_invites.py": 2,  # the daily limit, and the picker
             "web/api/routes/admin_ops.py": 1,
+            "web/api/routes/admin_people.py": 3,  # issue 2573: the 400, 409 and 503 lines
             "web/api/routes/admin_test_preferences.py": 2,
             "web/api/routes/api_keys.py": 4,
             "web/api/routes/artifacts.py": 3,

@@ -102,6 +102,7 @@ class TestANonAdminOpeningAnAdminOnlyPage:
         assert _admin_only_page_paths() == [
             "/settings/account-flags",
             "/settings/invites",
+            "/settings/people",
             "/settings/usage",
         ]
 

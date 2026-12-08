@@ -39,7 +39,13 @@ GROUPS = [
     # Invites, in the admins' group. Issue 2572 added the admin-only Usage card after Invites.
     (
         "For admins and developers",
-        ["/settings/invites", "/settings/usage", "/settings/account-flags", "/settings/advanced"],
+        [
+            "/settings/invites",
+            "/settings/usage",
+            "/settings/people",
+            "/settings/account-flags",
+            "/settings/advanced",
+        ],
     ),
 ]
 
@@ -56,8 +62,8 @@ def test_every_card_has_a_group_and_integrations_is_first():
     hrefs = re.findall(r'<a href="([^"]+)" class="settings-card">', SETTINGS)
     # 15 since issue 2572 added the admin-only Usage card; 14 since issue 2135 added "What Piper may do"; 13 since #2327 added the admin-only
     # Account flags card (12 before).
-    # 16 since issue 2547 added "Spending limit".
-    assert len(hrefs) == 16 and hrefs[0] == "/settings/integrations"
+    # 16 since issue 2547 added "Spending limit"; 17 since issue 2573 added the admin-only People card.
+    assert len(hrefs) == 17 and hrefs[0] == "/settings/integrations"
 
 
 def test_group_headings_are_h2_labelling_their_section():

@@ -1,0 +1,333 @@
+{% extends "layouts/app_shell.html" %}
+{# Issue 2573: admin People page. Every sentence and label a person reads here comes from #}
+{# services/admin/people_words.py: this template writes none of its own. Addresses, names #}
+{# and notes are outside people's details: they are rendered with Jinja autoescaping (never #}
+{# marked safe), and the script puts text on the page with textContent only. #}
+{# When the read fails the page shows the could-not-read line and no table and no counts. #}
+
+{% block page_title %}{{ words.PAGE_TITLE }} - Piper Morgan{% endblock %}
+
+{% block head_extra %}
+<style>
+  .settings-container {
+    font-family: var(--font-family);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+  }
+  .page-header { margin-bottom: var(--space-xl); }
+  .page-header h1 {
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-sm) 0;
+  }
+  .people-note, .people-definitions dd, .people-load-failed, .people-empty, .people-help {
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+    margin: 0 0 var(--space-sm) 0;
+  }
+  .people-counts {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-md) 0;
+  }
+  .people-definitions dt { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+  .people-definitions dd { margin-left: 0; }
+  .people-form { margin: var(--space-lg) 0; display: grid; gap: var(--space-sm); max-width: 640px; }
+  .people-form label { display: grid; gap: var(--space-xs); color: var(--color-text-primary); }
+  .people-form input, .people-form select, .people-form textarea, .people-filters select {
+    font: inherit;
+    padding: var(--space-sm);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+  }
+  .people-button {
+    font: inherit;
+    padding: var(--space-sm) var(--space-lg);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+    background: var(--surface-card);
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+  .people-filters { display: flex; gap: var(--space-md); flex-wrap: wrap; margin: var(--space-md) 0; align-items: end; }
+  .people-table-wrap { overflow-x: auto; }
+  .people-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+  .people-table th, .people-table td {
+    text-align: left;
+    padding: var(--space-xs) var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .people-table th { color: var(--color-text-secondary); font-weight: var(--font-weight-medium); }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const root = document.getElementById('people-page');
+    if (!root) { return; }
+    const W = {{ {
+      'noAnswer': words.NO_ANSWER_LINE,
+      'confirmRemove': words.CONFIRM_REMOVE,
+      'copied': words.COPIED_LINE,
+      'nothingToCopy': words.NOTHING_TO_COPY_LINE,
+      'copyFailed': words.COPY_FAILED_LINE,
+      'addHeading': words.ADD_HEADING,
+      'editHeading': words.EDIT_HEADING,
+      'add': words.BUTTON_ADD,
+      'save': words.BUTTON_SAVE,
+      'pasteResult': words.PASTE_RESULT_TEMPLATE
+    } | tojson }};
+    const API = '/api/v1/admin/people';
+    const result = document.getElementById('people-result');
+    const form = document.getElementById('people-form');
+    const heading = document.getElementById('people-form-heading');
+    const submit = document.getElementById('people-form-submit');
+    const cancel = document.getElementById('people-form-cancel');
+    const paste = document.getElementById('people-paste-form');
+    const rows = Array.prototype.slice.call(document.querySelectorAll('#people-table tbody tr'));
+    let editingId = null;
+
+    function say(text) {
+      result.textContent = text;
+      result.hidden = false;
+    }
+    try {
+      const kept = window.sessionStorage.getItem('people-result');
+      if (kept) { window.sessionStorage.removeItem('people-result'); say(kept); }
+    } catch (e) { /* the line is only a convenience */ }
+
+    async function call(method, path, payload) {
+      const options = { method: method, credentials: 'include', headers: { 'Content-Type': 'application/json' } };
+      if (payload !== undefined) { options.body = JSON.stringify(payload); }
+      let response;
+      try {
+        response = await fetch(API + path, options);
+      } catch (e) {
+        throw new Error(W.noAnswer);
+      }
+      const body = await response.json().catch(function () { return {}; });
+      if (!response.ok) {
+        throw new Error(typeof body.detail === 'string' ? body.detail : W.noAnswer);
+      }
+      return body;
+    }
+    function done(line) {
+      try { if (line) { window.sessionStorage.setItem('people-result', line); } } catch (e) { /* ignore */ }
+      window.location.reload();
+    }
+    function fail(error) { say(error && error.message ? error.message : W.noAnswer); }
+
+    function resetForm() {
+      editingId = null;
+      form.reset();
+      heading.textContent = W.addHeading;
+      submit.textContent = W.add;
+      cancel.hidden = true;
+    }
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const payload = {
+        address: form.elements.address.value,
+        name: form.elements.name.value,
+        source: form.elements.source.value,
+        status: form.elements.status.value,
+        invited_on: form.elements.invited_on.value,
+        note: form.elements.note.value
+      };
+      const code = form.elements.invite_code.value.trim();
+      if (code || editingId === null) { payload.invite_code = code; }
+      try {
+        if (editingId === null) { await call('POST', '', payload); }
+        else { await call('PUT', '/' + encodeURIComponent(editingId), payload); }
+        done('');
+      } catch (error) { fail(error); }
+    });
+    cancel.addEventListener('click', resetForm);
+
+    paste.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      try {
+        const body = await call('POST', '/paste', {
+          lines: paste.elements.lines.value,
+          source: paste.elements.source.value,
+          status: paste.elements.status.value
+        });
+        done(W.pasteResult
+          .replace('{added}', String(Number(body.added)))
+          .replace('{already}', String(Number(body.already_present)))
+          .replace('{not_understood}', String(Number(body.not_understood))));
+      } catch (error) { fail(error); }
+    });
+
+    rows.forEach(function (row) {
+      row.querySelector('[data-action="edit"]').addEventListener('click', function () {
+        editingId = row.dataset.id;
+        form.elements.address.value = row.dataset.address;
+        form.elements.name.value = row.dataset.name;
+        form.elements.source.value = row.dataset.source;
+        form.elements.status.value = row.dataset.status;
+        form.elements.invited_on.value = row.dataset.invitedOn;
+        form.elements.invite_code.value = '';
+        form.elements.note.value = row.dataset.note;
+        heading.textContent = W.editHeading;
+        submit.textContent = W.save;
+        cancel.hidden = false;
+        form.scrollIntoView();
+      });
+      row.querySelector('[data-action="remove"]').addEventListener('click', async function () {
+        if (!window.confirm(W.confirmRemove)) { return; }
+        try {
+          await call('DELETE', '/' + encodeURIComponent(row.dataset.id));
+          done('');
+        } catch (error) { fail(error); }
+      });
+    });
+
+    const filterStatus = document.getElementById('people-filter-status');
+    const filterSource = document.getElementById('people-filter-source');
+    function applyFilters() {
+      rows.forEach(function (row) {
+        const okStatus = !filterStatus.value || row.dataset.shownStatus === filterStatus.value;
+        const okSource = !filterSource.value || row.dataset.source === filterSource.value;
+        row.hidden = !(okStatus && okSource);
+      });
+    }
+    filterStatus.addEventListener('change', applyFilters);
+    filterSource.addEventListener('change', applyFilters);
+
+    // copy-handler-start
+    // Everything this needs is already on the page: the addresses of the rows the filters
+    // show now. It makes no call to the server.
+    function copyAddresses() {
+      const shown = rows.filter(function (row) { return !row.hidden; });
+      if (!shown.length) { say(W.nothingToCopy); return; }
+      const list = shown.map(function (row) { return row.dataset.address; }).join(', ');
+      if (!navigator.clipboard || !navigator.clipboard.writeText) { say(W.copyFailed); return; }
+      navigator.clipboard.writeText(list).then(function () { say(W.copied); }, function () { say(W.copyFailed); });
+    }
+    // copy-handler-end
+    document.getElementById('people-copy').addEventListener('click', copyAddresses);
+  })();
+</script>
+{% endblock %}
+
+{% block main %}
+  {% set breadcrumbs = [
+    {"label": "Settings", "url": "/settings"},
+    {"label": words.PAGE_TITLE, "url": None}
+  ] %}
+  {% include 'components/breadcrumbs.html' %}
+
+  <div class="settings-container" id="people-page">
+    <div class="page-header">
+      <h1>{{ words.PAGE_TITLE }}</h1>
+    </div>
+
+    {% if load_failed %}
+    <p class="people-load-failed" id="people-load-failed" role="alert">{{ words.LOAD_FAILED_LINE }}</p>
+    {% else %}
+    <p class="people-counts" id="people-counts">{{ words.counts_line(counts) }}</p>
+    <p class="people-note" id="people-removal-note">{{ words.REMOVAL_NOTE }}</p>
+    <p class="people-note" id="people-removal-no-account-note">{{ words.REMOVAL_NO_ACCOUNT_NOTE }}</p>
+
+    <section aria-labelledby="people-definitions-heading">
+      <h2 id="people-definitions-heading">{{ words.DEFINITIONS_HEADING }}</h2>
+      <dl class="people-definitions" id="people-definitions">
+        {% for term, meaning in words.DEFINITIONS %}
+        <dt>{{ term }}</dt>
+        <dd>{{ meaning }}</dd>
+        {% endfor %}
+      </dl>
+    </section>
+
+    <p class="people-note" id="people-result" role="status" aria-live="polite" hidden></p>
+
+    <form class="people-form" id="people-form" novalidate>
+      <h2 id="people-form-heading">{{ words.ADD_HEADING }}</h2>
+      <label>{{ words.LABEL_ADDRESS }}<input type="text" name="address" autocomplete="off"></label>
+      <label>{{ words.LABEL_NAME }}<input type="text" name="name" autocomplete="off"></label>
+      <label>{{ words.LABEL_SOURCE }}
+        <select name="source">{% for key, label in words.SOURCES %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+      </label>
+      <label>{{ words.LABEL_STATUS }}
+        <select name="status">{% for key, label in words.SETTABLE_STATUSES %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+      </label>
+      <label>{{ words.LABEL_INVITED_ON }}<input type="text" name="invited_on" autocomplete="off"></label>
+      <label>{{ words.LABEL_CODE }}<input type="text" name="invite_code" autocomplete="off"></label>
+      <p class="people-help">{{ words.LABEL_CODE_EDIT_HINT }}</p>
+      <label>{{ words.LABEL_NOTE }}<input type="text" name="note" autocomplete="off"></label>
+      <div>
+        <button type="submit" class="people-button" id="people-form-submit">{{ words.BUTTON_ADD }}</button>
+        <button type="button" class="people-button" id="people-form-cancel" hidden>{{ words.BUTTON_CANCEL }}</button>
+      </div>
+    </form>
+
+    <form class="people-form" id="people-paste-form" novalidate>
+      <h2>{{ words.PASTE_HEADING }}</h2>
+      <p class="people-help">{{ words.PASTE_HELP }}</p>
+      <label>{{ words.LABEL_LIST }}<textarea name="lines" rows="6" autocomplete="off"></textarea></label>
+      <label>{{ words.LABEL_SOURCE }}
+        <select name="source">{% for key, label in words.SOURCES %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+      </label>
+      <label>{{ words.LABEL_STATUS }}
+        <select name="status">{% for key, label in words.SETTABLE_STATUSES %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+      </label>
+      <div><button type="submit" class="people-button">{{ words.BUTTON_PASTE }}</button></div>
+    </form>
+
+    {% if not people %}
+    <p class="people-empty" id="people-empty">{{ words.NO_PEOPLE_LINE }}</p>
+    {% else %}
+    <div class="people-filters">
+      <label>{{ words.FILTER_STATUS_LABEL }}
+        <select id="people-filter-status">
+          <option value="">{{ words.FILTER_ALL }}</option>
+          {% for key, label in words.SHOWN_STATUSES %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>{{ words.FILTER_SOURCE_LABEL }}
+        <select id="people-filter-source">
+          <option value="">{{ words.FILTER_ALL }}</option>
+          {% for key, label in words.SOURCES %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <button type="button" class="people-button" id="people-copy">{{ words.BUTTON_COPY }}</button>
+    </div>
+    <div class="people-table-wrap">
+      <table class="people-table" id="people-table">
+        <thead>
+          <tr>
+            {% for column in words.COLUMNS %}<th scope="col">{{ column }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in people %}
+          <tr data-id="{{ p.id }}" data-address="{{ p.address }}" data-name="{{ p.name or '' }}" data-source="{{ p.source }}" data-status="{{ p.status }}" data-shown-status="{{ p.shown_status }}" data-invited-on="{{ p.invited_on.isoformat() if p.invited_on else '' }}" data-note="{{ p.note or '' }}">
+            <td>{{ p.address }}</td>
+            <td>{{ p.name or '' }}</td>
+            <td>{{ words.source_label(p.source) }}</td>
+            <td>{{ words.status_label(p.shown_status) }}</td>
+            <td>{{ words.date_or_none_recorded(p.invited_on) }}</td>
+            <td>{{ p.invite_code_masked or '' }}</td>
+            <td>{{ p.days_used if p.days_used is not none else '' }}</td>
+            <td>{{ p.note or '' }}</td>
+            <td>
+              <button type="button" class="people-button" data-action="edit">{{ words.BUTTON_EDIT }}</button>
+              <button type="button" class="people-button" data-action="remove">{{ words.BUTTON_REMOVE }}</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}

@@ -463,6 +463,12 @@ RouterInitializer.mount_router(
 )
 RouterInitializer.mount_router(
     app,
+    "web.api.routes.admin_people",
+    "router",
+    "Admin People API",  # Issue 2573
+)
+RouterInitializer.mount_router(
+    app,
     "web.api.routes.admin_ops",
     "router",
     "Admin operations reads and narrow account flags",  # Issue #2327

@@ -25,11 +25,15 @@ from sqlalchemy import text
 
 from services.database.session_factory import AsyncSessionFactory
 
-USAGE_SQL = """
+# The one definition of "days used": the distinct UTC days with at least one turn.
+# ``services/admin/people_store.py`` reuses it for the People page (issue 2573).
+DAYS_USED_EXPR = "COUNT(DISTINCT (ct.created_at AT TIME ZONE 'UTC')::date)"
+
+USAGE_SQL = f"""
 WITH turns AS (
     SELECT c.user_id AS owner,
            COUNT(DISTINCT c.id) AS conversations,
-           COUNT(DISTINCT (ct.created_at AT TIME ZONE 'UTC')::date) AS days_used,
+           {DAYS_USED_EXPR} AS days_used,
            COUNT(ct.id) FILTER (WHERE ct.created_at >= :since_7d) AS messages_7d,
            COUNT(ct.id) FILTER (WHERE ct.created_at >= :since_30d) AS messages_30d
     FROM conversations c
@@ -101,6 +105,28 @@ def account_kind(username: str, is_admin: bool) -> str:
 def counts_in_headline(kind: str) -> bool:
     """The one predicate for the headline: a person; not a seat, a test or an admin."""
     return kind == "person"
+
+
+DAYS_USED_BY_ACCOUNT_SQL = f"""
+SELECT c.user_id AS owner, {DAYS_USED_EXPR} AS days_used
+FROM conversations c
+JOIN conversation_turns ct ON ct.conversation_id = c.id
+WHERE c.user_id = ANY(:owners)
+GROUP BY c.user_id
+"""
+
+
+async def days_used_by_account(account_ids: List[str]) -> dict:
+    """Days used for each of the given account ids, as ``{id: days}``: the distinct UTC
+    days with at least one row in ``conversation_turns``, the same expression the Usage
+    read uses. An account with no turn is absent. Issue 2573: the People page reads its
+    "Days used" here and writes no count of its own. Raises on a storage failure."""
+    owners = sorted({str(a) for a in account_ids})
+    if not owners:
+        return {}
+    async with AsyncSessionFactory.session_scope() as session:
+        result = await session.execute(text(DAYS_USED_BY_ACCOUNT_SQL), {"owners": owners})
+        return {r["owner"]: int(r["days_used"]) for r in result.mappings().all()}
 
 
 @dataclass
