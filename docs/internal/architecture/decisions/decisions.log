@@ -4206,3 +4206,4 @@ Memo 01M789D06MH0JG99YYHNJ756WE.
 - Condition: the erase plan deletes people rows by user_id OR lower(address) = lower(account email), so erase never depends on the read-time link. The round trip seeds an unlinked matching row.
 - The link refresh at read is idempotent and never fails the page. Linking by email only when it is verified, or the page says "matched by address".
 - Days used comes from one function shared with the Usage page, pinned.
+2026-12-07 16:48 PT (Arch) — 2573 at 2013080d72 (mail 01M99HZ6VS): a2573people (after z2547spend, one head) and the erase step CONFORM. The people step deletes by user_id OR the account's email and runs before users (last), so it is safe within one run; a re-run needs no address capture. The agent's global-ok annotations in people_store.py are accepted, with callers pinned to the admin routes.
