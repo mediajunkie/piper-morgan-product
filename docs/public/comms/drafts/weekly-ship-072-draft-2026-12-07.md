@@ -8,23 +8,23 @@ caption: ''
 
 *November 27–December 3, 2026*
 
-The team completed the first week of sprint 3 toward te Production milestone. The top priority of the sprint is to reopen beta invitations and invite the people on the waiting list.
+The team completed the first week of sprint 3 toward the Production milestone. The top priority of the sprint is to reopen beta invitations and invite the people on the waiting list.
 
-By the end of the week, the agent team had done tier part and the remaining steps were manual tasks waiting for me.
+By the end of the week, the agent team had done their part and the remaining steps were manual tasks waiting for me.
 
-Two of the five sprint goals closed in the first week. with the other three in progress. Our lesson last week was "write goals the team can commit to" and so far it looks like we may have managed to do that this time.
+Two of the five sprint goals closed in the first week, with the other three in progress. Our lesson last week was "write goals the team can commit to" and so far it looks like we may have managed to do that this time.
 
 # 🚀 Shipped this week
 
 ## ⚙️ Engineering & architecture
 
-The team completed work on the GitHub infrastructure migration and retired the "classic connect approach that automatically reached every repository. Connecting now goes through Piper's own published GitHub App only.
+The team completed work on the GitHub infrastructure migration and retired the "classic connect" approach that automatically reached every repository. Connecting now goes through Piper's own published GitHub App only.
 
-The backlog of failing tests was reduced to zero, and twenty tests that could not fail were tightened to ensure that they can actually fail.
+The backlog of 20 failing tests went to zero. 13 tests that could never fail were removed, and the gates were rebuilt so each one can actually fail.
 
 The beta was updated 25 times this week.
 
-Arch tracked about 200 rulings in decisions.log, including s new standing rule: deploy MCP only when beta has run every migration on main. 
+Arch tracked about 200 rulings in decisions.log, including a new standing rule: deploy MCP only when beta has run every migration on main. 
 
 We also establish it such that for self-hosting users, the owner can set up the first account with no invite code before inviting others.
 
@@ -34,11 +34,11 @@ Here's what a user can do now that they couldn't on November 26:
 
 - **Connect GitHub through the published App** only, choosing which repositories, with tokens that expire and refresh.
 - **Upload a Word file and have Piper read it.** If Piper only covers part of a long file, it says so in the summary.
-- **Make a project and add tasks** to it in chat
+- **Make a project and add tasks** to it in chat.
 - **Accept an offer** Piper just made, like opening the issue it just showed.
 - **Rename an issue from chat** and see the new title read back.
 - **See where a write will go** before it happens: when Piper has to settle which repository you meant, it shows the repository and the exact change together and waits. If it doesn't recognize the name, it asks. If the user says No, it changes nothing.
-- **Start a draft issue** with the topic in the same sentence: "draft an issue: login page fails on Safari" (2500, closed 12-02).
+- **Start a draft issue** with the topic in the same sentence: "draft an issue: login page fails on Safari."
 - **Get honest answers about limits:** no more offers to create milestones or labels it can't make.
 - **Edit your Piper persona** without changing how your messages are routed.
 
@@ -54,7 +54,6 @@ A simple example is that Comms scanned a draft for semicolons "by eye" (whatever
 
 I'm settling into this new three-posts-a-week schedule:
 
-**▸ Facts** (calendar)
 - Sat 11-28, insight: ["Mark One Eyeball"](https://pipermorgan.ai/blog/mark-one-eyeball)
 - Tue 12-01, Ship #071: ["Signed In"](https://pipermorgan.ai/shipping-news/weekly-ship-071-signed-in)
 - Thu 12-03, narrative: ["Ready or Not"](https://pipermorgan.ai/blog/ready-or-not)
@@ -75,7 +74,7 @@ I also asked for improvements to the blog scaffolds Comms develops for me, askin
 
 # 🎯 Coming up next week
 
-Sprint 3 closes this coming week and I hope to complete the other three goals, with getting beta invitations out at the top of the list. Other goals for the week include an overdue discussion of the document model, how it's currently implemented, and a plan to close the doc before we get to the 1.0 release.
+Sprint 3 closes this coming week and I hope to complete the other three goals, with getting beta invitations out at the top of the list. Among them are an overdue discussion of the document model, how it's currently implemented, and a plan to close the gaps before we get to the 1.0 release.
 
 # 🚧 Blockers & asks
 
@@ -85,7 +84,7 @@ At week's end I was still the blocker for beta invitations, but ready to do my p
 
 This is not really a new learning but one I am still learning how and where to apply. In this case there were multiple relatively minor mistakes made by agents that were caught after the fact but could have been corrected on the first go. 
 
-In each case a reminder or some other written guidance existed and could eventually be consulted as a check, but this reminder did not prevent the initial error. In each case, a simple mechanism of one kind of another could ensure the error never happens and save the entire team time and energy. 
+In each case a reminder or some other written guidance existed and could eventually be consulted as a check, but this reminder did not prevent the initial error. In each case, a simple mechanism of one kind or another could ensure the error never happens and save the entire team time and energy. 
 
 **Thanks,**
 xian + Piper Morgan Development Team
