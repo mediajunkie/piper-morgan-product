@@ -190,7 +190,11 @@ async def test_rows_and_headline_difference(db):
     seat = await db.add_account("seat-x")
     admin = await db.add_account("adm", is_admin=True)
     await db.add_turns(two_days, [now - timedelta(hours=1), now - timedelta(days=2)])
-    await db.add_turns(one_day, [now - timedelta(hours=2), now - timedelta(hours=3)])
+    # Two turns on ONE UTC day, whatever the hour the test runs at. (The first version
+    # used two and three hours ago, which are two different UTC days for the three hours
+    # after midnight UTC: it failed main's full suite on 2026-12-08 UTC.)
+    yesterday_noon = (now - timedelta(days=1)).replace(hour=12, minute=0, second=0, microsecond=0)
+    await db.add_turns(one_day, [yesterday_noon, yesterday_noon + timedelta(hours=1)])
     for _ in range(5):
         await db.add_turns(seat, [now - timedelta(hours=1)] * 4)
     await db.add_turns(admin, [now - timedelta(minutes=5)])
