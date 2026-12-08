@@ -628,3 +628,102 @@ def test_remove_asks_through_the_apps_own_dialog_never_the_browsers():
 
     assert people_words.CONFIRM_REMOVE_TITLE == "Remove this person from the list"
     assert "?" not in people_words.CONFIRM_REMOVE_TITLE + people_words.CONFIRM_REMOVE
+
+
+# -- the reviewers' changes (CXO 01M99HY68S, HOST 01M99J0HB1) ---------------------------
+
+
+def test_the_remove_lines_say_what_a_backup_keeps_and_never_for_good():
+    assert people_words.REMOVAL_NOTE == (
+        "Removing a person deletes their entry. A hosting backup can keep it for about "
+        "five days. A person who asks to be forgotten is removed here."
+    )
+    assert people_words.CONFIRM_REMOVE == (
+        "This removes the person from the list and deletes their entry. A hosting backup "
+        "can keep it for about five days."
+    )
+    for line in (people_words.REMOVAL_NOTE, people_words.CONFIRM_REMOVE):
+        assert "for good" not in line
+
+
+def test_the_page_says_which_status_shows_and_the_code_uses_that_order():
+    assert people_words.FURTHEST_STATUS_NOTE == (
+        "A person shows the furthest of these: Waitlisted, then Invited, then Account "
+        "made, then Has used Piper."
+    )
+    template = (ROOT / "templates" / "settings_people.html").read_text(encoding="utf-8")
+    assert "words.FURTHEST_STATUS_NOTE" in template
+    shown = people_store.shown_status
+    assert shown("waitlisted", False, 0) == "waitlisted"
+    assert shown("invited", False, 0) == "invited"
+    assert shown("waitlisted", True, 0) == "account_made"  # an account outranks what was set
+    assert shown("invited", True, 0) == "account_made"
+    assert shown("invited", True, 3) == "has_used_piper"  # and use outranks an account
+    assert shown("waitlisted", True, 1) == "has_used_piper"
+
+
+def test_the_remove_dialog_opens_with_cancel_focused():
+    """CXO: a destructive confirm that a stray Enter completes is the wrong default. The
+    app's promise-style confirm lists Cancel first and the dialog focuses the first
+    action button; pinned here because this page depends on both."""
+    js = (ROOT / "web" / "static" / "js" / "dialog.js").read_text(encoding="utf-8")
+    body = js.split("// (3) Promise style", 1)[1].split("async _doConfirm()", 1)[0]
+    assert body.index("config.cancelText || 'Cancel'") < body.index(
+        "config.confirmText || 'Confirm'"
+    )
+    assert "const firstBtn = actionsEl.querySelector('button');" in js
+
+
+async def test_the_page_and_every_response_that_carries_an_address_say_no_store(client, db, admin):
+    """HOST: a response that carries an address is never kept by a browser. The refusals
+    carry no address (fixed sentences; pinned by the no-echo tests above)."""
+    assert _call(client, "GET", PAGE, admin).headers.get("cache-control") == "no-store"
+    address = f"p2573_ns{uuid.uuid4().hex[:6]}@example.invalid"
+    new = {"address": address, "source": "alpha", "status": "invited"}
+    added = _call(client, "POST", API, admin, json=new)
+    assert added.status_code == 200 and added.headers.get("cache-control") == "no-store"
+    person_id = added.json()["id"]
+    pasted = _call(
+        client,
+        "POST",
+        f"{API}/paste",
+        admin,
+        json={"lines": "", "source": "alpha", "status": "invited"},
+    )
+    edited = _call(client, "PUT", f"{API}/{person_id}", admin, json={"note": "made-up note"})
+    removed = _call(client, "DELETE", f"{API}/{person_id}", admin)
+    for answer in (pasted, edited, removed):
+        assert answer.status_code == 200, answer.request.method
+        assert answer.headers.get("cache-control") == "no-store", answer.request.method
+    # and a refusal carries no address at all
+    again = _call(client, "POST", API, admin, json={"address": "not an address"})
+    assert again.status_code == 400 and "@" not in again.text
+
+
+async def test_an_id_that_is_not_a_uuid_is_a_bare_404_and_this_modules_logs_never_carry_it(
+    client, db, admin
+):
+    """HOST: the id comes from the URL, so this module checks it is a UUID before any of
+    its own log lines can carry it. LIMIT, said plainly: the app's request-logging
+    middleware logs every request's path, for every route, so a value typed into a URL
+    path is in that line whatever this module does. The page never puts an address in a
+    URL: it sends ids only."""
+    from structlog.testing import capture_logs
+
+    marker = "leak_check_2573_path@example.invalid"
+    with capture_logs() as structured:
+        put = _call(client, "PUT", f"{API}/{marker}", admin, json={"note": "x"})
+        delete = _call(client, "DELETE", f"{API}/{marker}", admin)
+    assert (put.status_code, delete.status_code) == (404, 404)
+    assert marker not in put.text and marker not in delete.text
+    ours = [entry for entry in structured if str(entry.get("event", "")).startswith("people_")]
+    assert marker not in repr(ours)
+    # a failure AFTER the check logs the checked id, which is a UUID's text
+    assert all("person_id" not in e or len(str(e["person_id"])) == 36 for e in ours)
+
+
+def test_the_page_never_puts_an_address_in_a_url():
+    template = (ROOT / "templates" / "settings_people.html").read_text(encoding="utf-8")
+    script = template.split("<script>", 1)[1]
+    assert "encodeURIComponent(row.dataset.id)" in script
+    assert "dataset.address)" not in script.split("call(", 1)[1].split("applyFilters", 1)[0]

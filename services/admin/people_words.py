@@ -34,13 +34,21 @@ COULD_NOT_SAVE_LINE = (
 NO_ANSWER_LINE = "I didn't get an answer. Nothing may have been changed. Reload the page to check."
 
 # --- the page ---
+# CXO (mail 01M99HY68S): "for good" over-claimed. A hosting backup keeps a deleted entry
+# for about five days (HOST's custody record); the privacy page says the same sentence.
 REMOVAL_NOTE = (
-    "Removing a person deletes their entry for good. "
-    "A person who asks to be forgotten is removed here."
+    "Removing a person deletes their entry. A hosting backup can keep it for about five "
+    "days. A person who asks to be forgotten is removed here."
 )
 REMOVAL_NO_ACCOUNT_NOTE = (
     "A person who has no account, such as someone on the waitlist, is removed only here, "
     "by you. A person who has an account is also removed when their account is erased."
+)
+# CXO (mail 01M99HY68S): a person can fit several definitions; the table shows one.
+# The order is the code's own: ``people_store.shown_status``.
+FURTHEST_STATUS_NOTE = (
+    "A person shows the furthest of these: Waitlisted, then Invited, then Account made, "
+    "then Has used Piper."
 )
 DEFINITIONS_HEADING = "What each status means"
 DEFINITIONS = (
@@ -86,7 +94,10 @@ BUTTON_EDIT = "Edit"
 BUTTON_REMOVE = "Remove"
 BUTTON_COPY = "Copy addresses"
 CONFIRM_REMOVE_TITLE = "Remove this person from the list"
-CONFIRM_REMOVE = "This removes the person from the list and deletes their entry for good."
+CONFIRM_REMOVE = (
+    "This removes the person from the list and deletes their entry. A hosting backup can "
+    "keep it for about five days."
+)
 COPIED_LINE = "Copied."
 NOTHING_TO_COPY_LINE = "There are no addresses to copy."
 COPY_FAILED_LINE = "I couldn't copy them. Select the addresses in the table and copy them yourself."

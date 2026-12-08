@@ -511,7 +511,7 @@ async def people_admin_page(request: Request, admin: JWTClaims = Depends(require
     except Exception as e:
         logger.error("people_read_failed", error=type(e).__name__)
         load_failed = True
-    return templates.TemplateResponse(
+    page = templates.TemplateResponse(
         "settings_people.html",
         {
             "request": request,
@@ -522,6 +522,10 @@ async def people_admin_page(request: Request, admin: JWTClaims = Depends(require
             "load_failed": load_failed,
         },
     )
+    # HOST (mail 01M99J0HB1): the page carries addresses; no browser or shared machine
+    # keeps a copy.
+    page.headers["Cache-Control"] = "no-store"
+    return page
 
 
 @router.get("/settings/account-flags", response_class=HTMLResponse)
