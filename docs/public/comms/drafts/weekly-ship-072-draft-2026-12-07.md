@@ -24,9 +24,9 @@ The backlog of 20 failing tests went to zero. 13 tests that could never fail wer
 
 The beta was updated 25 times this week.
 
-Arch tracked about 200 rulings in decisions.log, including a new standing rule: deploy MCP only when beta has run every migration on main. 
+Arch tracked about 200 rulings in decisions.log, including a new standing rule: deploy MCP only when beta has run every migration on main.
 
-We also establish it such that for self-hosting users, the owner can set up the first account with no invite code before inviting others.
+We also set it up so that on a self-hosted copy, the owner sets up the first account with no invite code, then invites others.
 
 ## 🎯 Product & experience
 
@@ -37,18 +37,16 @@ Here's what a user can do now that they couldn't on November 26:
 - **Make a project and add tasks** to it in chat.
 - **Accept an offer** Piper just made, like opening the issue it just showed.
 - **Rename an issue from chat** and see the new title read back.
-- **See where a write will go** before it happens: when Piper has to settle which repository you meant, it shows the repository and the exact change together and waits. If it doesn't recognize the name, it asks. If the user says No, it changes nothing.
+- **See where a write will go** before it happens: when Piper has to settle which repository you meant, it shows the repository and the exact change together and waits. If it doesn't recognize the name, it asks. If you say no, it changes nothing.
 - **Start a draft issue** with the topic in the same sentence: "draft an issue: login page fails on Safari."
 - **Get honest answers about limits:** no more offers to create milestones or labels it can't make.
 - **Edit your Piper persona** without changing how your messages are routed.
 
-
 ## 🔬 Methodology & process innovation
 
-The weekly workstream review flagged a recurring pattern across the agent fleet: an agent makes a claim without checking it first, only to be caught by a cross-check from another agent after the fact and corrected. Given these errors were consistently caught in the same day and fixed, I asked, "Is this fine, or a sign it needs a systemic fix?" and Exec suggested that we do indeed need to implement a mechanism to require checking first, as this is one of those cases where just exhorting agents to be more careful will not work. 
+The weekly workstream review flagged a recurring pattern across the agent fleet: an agent makes a claim without checking it first, only to be caught by a cross-check from another agent after the fact and corrected. Given these errors were consistently caught in the same day and fixed, I asked, "Is this fine, or a sign it needs a systemic fix?" and Exec suggested that we do indeed need to implement a mechanism to require checking first, as this is one of those cases where just exhorting agents to be more careful will not work.
 
-A simple example is that Comms scanned a draft for semicolons "by eye" (whatever that means) and missed one, so from now on Comms will run a grep command to be sure, rather than scanning.
-
+A simple example is that Comms scanned a draft for semicolons "by eye" (whatever that means) and missed one, so Comms now runs a grep command to be sure, rather than scanning.
 
 ## 🌍 External relations & community
 
@@ -71,20 +69,19 @@ I also asked for improvements to the blog scaffolds Comms develops for me, askin
 - Main CI: 12 of 12 green at week's end
 - Paid model calls by seats: $17.85 logged on the days with totals (not a week total)
 
-
 # 🎯 Coming up next week
 
 Sprint 3 closes this coming week and I hope to complete the other three goals, with getting beta invitations out at the top of the list. Among them are an overdue discussion of the document model, how it's currently implemented, and a plan to close the gaps before we get to the 1.0 release.
 
 # 🚧 Blockers & asks
 
-At week's end I was still the blocker for beta invitations, but ready to do my part. The waitlist remains open at pipermorgan.ai/try/beta/ for anyone ready to help test Piper Morgan.
+At week's end I was still the blocker for beta invitations, but ready to do my part. (Update: the invitations went out on December 7.) The waitlist remains open at pipermorgan.ai/try/beta/ for anyone ready to help test Piper Morgan.
 
 # 🔎 This week's learning pattern: A mechanism beats a reminder
 
-This is not really a new learning but one I am still learning how and where to apply. In this case there were multiple relatively minor mistakes made by agents that were caught after the fact but could have been corrected on the first go. 
+This is not really a new learning but one I am still learning how and where to apply. In this case there were multiple relatively minor mistakes made by agents that were caught after the fact but could have been corrected on the first go.
 
-In each case a reminder or some other written guidance existed and could eventually be consulted as a check, but this reminder did not prevent the initial error. In each case, a simple mechanism of one kind or another could ensure the error never happens and save the entire team time and energy. 
+In each case a reminder or some other written guidance existed and could eventually be consulted as a check, but this reminder did not prevent the initial error. In each case, a simple mechanism of one kind or another could ensure the error never happens and save the entire team time and energy.
 
 **Thanks,**
 xian + Piper Morgan Development Team
