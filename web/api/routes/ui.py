@@ -488,6 +488,46 @@ async def usage_admin_page(request: Request, admin: JWTClaims = Depends(require_
     )
 
 
+@router.get("/settings/people", response_class=HTMLResponse)
+async def people_admin_page(request: Request, admin: JWTClaims = Depends(require_admin)):
+    """Admin People page (issue 2573): the list of people xian invited or may invite.
+    Admin only (users.is_admin, live read, fail closed). Every sentence comes from
+    ``services.admin.people_words``. The link refresh never fails the page: if it raises,
+    the page still renders from the read. When the read fails the page says so and shows
+    no table and no counts: never a zero it could not read. Nothing here logs an address,
+    a name or a note."""
+    from services.admin import people_store, people_words
+
+    templates = _get_templates(request)
+    user_context = _extract_user_context(request)
+    try:
+        await people_store.link_accounts()
+    except Exception as e:
+        logger.error("people_link_refresh_failed", error=type(e).__name__)
+    people, counts, load_failed = [], None, False
+    try:
+        people = await people_store.list_people()
+        counts = people_store.counts_of(people)
+    except Exception as e:
+        logger.error("people_read_failed", error=type(e).__name__)
+        load_failed = True
+    page = templates.TemplateResponse(
+        "settings_people.html",
+        {
+            "request": request,
+            "user": user_context,
+            "words": people_words,
+            "people": people,
+            "counts": counts,
+            "load_failed": load_failed,
+        },
+    )
+    # HOST (mail 01M99J0HB1): the page carries addresses; no browser or shared machine
+    # keeps a copy.
+    page.headers["Cache-Control"] = "no-store"
+    return page
+
+
 @router.get("/settings/account-flags", response_class=HTMLResponse)
 async def account_flags_admin_page(request: Request, admin: JWTClaims = Depends(require_admin)):
     """Account flags page (#2327): an admin gives one named account a narrow flag

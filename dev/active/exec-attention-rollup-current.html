@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Sunday 6 December</h1>
-<p class="meta">Exec · v1387, rebuilt 16:13 PST Mon 12-07 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1392, rebuilt 19:04 PST Mon 12-07 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -116,6 +116,7 @@
 <li><b>Go on both of CIO&rsquo;s checks</b> (your word): the mail tool will refuse a commit or branch that isn&rsquo;t on GitHub, and a numbers warning runs as a one-week trial. CIO re-counts each Monday.</li>
 <li><b>Spending limit, Web&rsquo;s tests:</b> the page, the stop and the long-file refusal all pass with CXO. The 80% warning shows. One bug found: a message within a cent or two of the limit got &ldquo;An unexpected error occurred&rdquo; instead of the limit line (wrong words, never wrong spend: nothing was sent). Fixed and on beta (15:13); Web&rsquo;s re-check shows the right line both times, with nothing spent.</li>
 <li><b>Your backup reads are in:</b> both beta apps take a snapshot a day and keep each for 5 days (5 snapshots each), so &ldquo;up to about five days&rdquo; in the self-host note is right. HOST records it. The fleet-deny paste found all 24 rules already in place.</li>
+<li><b>The people list is on main but not yet on beta:</b> one clock-dependent test failed in GitHub&rsquo;s run (fixed; main is green again). It waits on your yes to one staging rebuild (above).</li>
 </ul>
 
 <h2>Yesterday (Sun 12-06)</h2>
@@ -150,6 +151,7 @@
 
 <div class="card act">
 <ol>
+<li><b>One staging rebuild, yes or no?</b> The people list waits because staging still serves the build whose test run failed on the clock-dependent test, though its code is identical to main&rsquo;s green head (only that test file differs). Lead asks your yes to rebuild staging once from main (no beta change); then he promotes as normal. Without it, the people list waits for the next code landing, possibly days under the slowdown. A yes after 21:00 means it goes at 07:00.</li>
 <li><b>One re-look at the usage page</b> (optional): <a href="https://beta.pipermorgan.ai/settings/usage">beta&rsquo;s Usage page</a> is now grouped, with your two accounts under Test. The headline should read 6 accounts, 2 on more than one day, 0 in the last 7 days. If a test or own account is still in the first table, tell me its name.</li>
 <li><b>Has anyone come back?</b> Signed in as <code>mvp-tester</code>, open <a href="https://beta.pipermorgan.ai/settings/usage">beta&rsquo;s Usage page</a>. The headline&rsquo;s middle number (&ldquo;M have used Piper on more than one day&rdquo;) is the answer. The first number should be 6 or fewer; if more, tell me the sign-in name of the extra row (a test account to mark). Tell me what it says; that closes 2572.</li>
 <li><b>Buttondown tags:</b> in Settings &rarr; General &rarr; Features, is &ldquo;Tags&rdquo; on? And does one recent sign-up show the tag <code>beta-waitlist</code>? (Web&rsquo;s sign-up audit; it only matters for future sign-ups.)</li>

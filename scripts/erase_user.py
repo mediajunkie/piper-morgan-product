@@ -190,6 +190,13 @@ PLAN: Tuple[Step, ...] = (
     Step("user_trust_profiles", _own("user_id")),
     Step("user_grants", _own("user_id"), why="what the person said Piper may do (ADR-086)"),
     Step("account_spend", _own("user_id"), why="Piper's count of its spend on the person's key"),
+    Step(
+        "people",
+        f"{_own('user_id')} OR lower(address) = "
+        "(SELECT lower(email) FROM users WHERE id::text = :uid)",
+        why="the person's entry on the people list: the linked row, and an unlinked one "
+        "with the account's address (the link is only set when the page is read)",
+    ),
     # --- identity, auth and Slack linking ---
     Step("password_reset_tokens", _own("user_id"), why="user FK has no ondelete"),
     Step("slack_link_codes", _own("user_id"), why="user FK has no ondelete"),
