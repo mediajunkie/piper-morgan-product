@@ -14,6 +14,8 @@ Detectors:
   - unscoped_reads        -> scripts/check_unscoped_reads.py (#1419)
   - notimplementederror   -> raise-site count in production code (Census C)
   - todo_markers          -> TODO/FIXME/XXX/HACK comment count (Census C)
+  - chat_module_lines     -> line count of services/intent/intent_service.py (issue 2580)
+  - services_importing_web / routes_importing_storage -> top-level imports (issue 2581)
 
 Plan of record: docs/internal/operations/finish-the-unfinished-sprint-2026-07-16.md
 """
@@ -366,6 +368,99 @@ DARK_ASSET_ALLOWLIST = {
     "web/static/admin/compose.js",
     "web/static/css/skeleton.css",  # pairs with dark components/skeleton.html
 }
+
+
+# ---------------------------------------------------------------------------
+# Issue 2580: the chat module's size. Issue 2581: layering.
+# Both from an outside review's findings, 2026-12-08; Arch ruled a ratchet for each
+# (mail 01M9BV88AK). Same discipline as every count above: it may only go down, and
+# a change that lowers it lowers the ceiling in the same commit.
+# ---------------------------------------------------------------------------
+
+CHAT_MODULE = "services/intent/intent_service.py"
+
+
+def _chat_module_lines() -> int:
+    """Lines in the chat module, counted as `wc -l` counts them."""
+    return (REPO_ROOT / CHAT_MODULE).read_bytes().count(b"\n")
+
+
+@pytest.mark.smoke
+def test_chat_module_lines_ratchet():
+    """Issue 2580: the chat path is one module, and nothing stopped it growing. Its
+    line count may only go down. New chat behaviour goes in a module of its own and
+    is called from here; Arch's extraction plan says which family moves when."""
+    _assert_ratchet(
+        "chat_module_lines",
+        _chat_module_lines(),
+        "put the new code in its own module under services/intent/ or "
+        "services/intent_service/ and call it; no annotation lifts this one",
+    )
+
+
+def _top_level_imports(path: Path) -> list[str]:
+    """Absolute module names imported by a file's top-level statements."""
+    import ast
+
+    names: list[str] = []
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Import):
+            names.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names.append(node.module)
+    return names
+
+
+def _is_under(module: str, *packages: str) -> bool:
+    return any(module == package or module.startswith(package + ".") for package in packages)
+
+
+def _services_files_importing_web() -> list[str]:
+    hits = []
+    for path in sorted((REPO_ROOT / "services").rglob("*.py")):
+        if any(part in ("tests", "archive", "__pycache__") for part in path.parts):
+            continue
+        if any(_is_under(name, "web") for name in _top_level_imports(path)):
+            hits.append(str(path.relative_to(REPO_ROOT)))
+    return hits
+
+
+def _route_files_importing_storage() -> list[str]:
+    hits = []
+    for path in sorted((REPO_ROOT / "web" / "api" / "routes").glob("*.py")):
+        if any(
+            _is_under(name, "services.repositories", "services.database")
+            for name in _top_level_imports(path)
+        ):
+            hits.append(str(path.relative_to(REPO_ROOT)))
+    return hits
+
+
+@pytest.mark.smoke
+def test_services_do_not_import_web_ratchet():
+    """Issue 2581: a service module never imports the web layer at its top level.
+    The count is 0 and stays 0."""
+    hits = _services_files_importing_web()
+    assert CEILINGS["services_importing_web"] == 0
+    assert hits == [], (
+        f"\nservices_importing_web: {hits} import `web` at the top level (issue 2581 "
+        "ratchet, ceiling 0). A service is called by the web layer, not the other way "
+        "round: move what you need into services/, or pass it in."
+    )
+
+
+@pytest.mark.smoke
+def test_routes_importing_storage_ratchet():
+    """Issue 2581: route files that import services.repositories or
+    services.database at their top level may only decrease. A route asks a service;
+    the service owns the storage."""
+    hits = _route_files_importing_storage()
+    _assert_ratchet(
+        "routes_importing_storage",
+        len(hits),
+        "call a service from the route and let the service read the repository; "
+        f"no annotation lifts this one. Files counted now: {hits}",
+    )
 
 
 def _tracked(*roots: str) -> list[str]:
