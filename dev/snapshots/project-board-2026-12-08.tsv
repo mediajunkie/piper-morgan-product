@@ -2348,7 +2348,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2567	OPEN	Production		ROUTE-MILESTONE-DEADLINE: "when's the milestone deadline" is answered by the calendar meeting-time handler	owner:lead		
 2568	OPEN	Production		MODEL-TIER-DEFAULT: measure Claude Sonnet 5.5 on Anthropic's default tier	owner:lead		
 2572	OPEN	Production		USAGE-OVERVIEW: an admin page of usage per account (counts only), headed by who has used Piper in more than one session	owner:lead		
-2573	OPEN	Production		PEOPLE-LIST: an admin people list for xian (waitlist, invited, account made, active), kept in beta's database and edited only by him	owner:lead		
+2573	CLOSED	Production		PEOPLE-LIST: an admin people list for xian (waitlist, invited, account made, active), kept in beta's database and edited only by him	owner:lead		COMPLETED
 2576	OPEN	Production		SECRET-SCANNING: Dependabot alerts, gitleaks over history once, then on push	owner:lead		
 2577	OPEN	Production		ROLLBACK: promote a known-good commit without a revert, and snapshot before a migration release	owner:lead		
 2578	OPEN	Production		REQUIREMENTS-SPLIT: split runtime from dev, drop unused pins (torch, transformers), add hashes	owner:lead		
@@ -2356,3 +2356,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2580	OPEN	Production		CHAT-MODULE-CEILING: shrink-only line ceiling on intent_service.py, then an extraction plan	owner:lead		
 2581	OPEN	Production		LAYERING-RATCHET: pin services-to-web at 0 and routes-to-repository at 16, shrink-only	owner:lead		
 2582	OPEN	Production		ENGINE-PER-CALL: one event loop at start-up, then remove session_scope_fresh (plan first)	owner:arch		
+2583	OPEN	Production		PEOPLE-LIST-2: the Usage headline counts only accounts linked to a person on the people list; the code's test-account list goes	owner:lead		

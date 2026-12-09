@@ -40,6 +40,8 @@
 
 **Not ours to decide alone:** Q4 (gates run after the commit is on main): Arch and CIO frame it for xian, measuring hours main spent red first. S2 (what the public repo carries): xian's, with Spec's R-items; HOST lists what's sensitive meanwhile.
 
+**Status `16:11` 12-08:** S1 served (promotion 24) and recorded (2584, closed). After CIO's 16:07 meter read, Exec's word (01M9C26YM4): **go now** on 2576, then 2580 and 2581, then 2579; **hold** 2577 and 2578 until the reset, Thu 12-10 21:00 (blocker: the weekly meter). CIO re-reads at 22:07 and Wed 10:07; over 95% projected, Lead finishes the unit in hand and stops. 2582 waits on Arch's plan.
+
 **Pace:** S1 goes regardless. The rest follow CIO's meter reads under the pace word (no new coding-agent builds until it lifts); Arch's two plans (A1 extraction, A3) are drafted after CIO's 16:07 read. **What gives way:** these go ahead of other *new* work, so goal 2 onward slides before any of them; the cohort's served defects (goal 1) still get a same-day owner.
 
 1. **The first cohort in and supported.**
