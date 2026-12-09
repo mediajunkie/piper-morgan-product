@@ -1,0 +1,135 @@
+# Concept: docs/operations/regression-prevention.md (the workflow list names coverage.yml; added 2026-12-08; Lead)
+# Coverage number (issue 2579, from an outside review's findings, 2026-12-08).
+#
+# What it does: once a day, and on request, runs the full suite under coverage and
+# reports ONE number: the share of statements in services/ and web/ that the tests
+# reach. It is reported, not gating: there is no threshold, and this workflow is not
+# triggered by a push, so it is not one of main's push workflows and cannot turn main
+# red or delay the Tests verdict the promotion gate reads.
+#
+# Why it is not a flag on the Tests workflow's full-suite run: measured 2026-12-08 on
+# one tree, coverage made ten integration tests error in set-up that pass without it
+# (issue 2585) and lengthened the run from 15:40 to 21:36. A gate must not change its
+# verdict because it is being measured. When 2585 is fixed, Arch decides whether the
+# number moves into the gating run.
+#
+# Read the number in the run's summary, or in the log line that starts
+# "coverage: services and web". First local measurement, 2026-12-08: 82% of 74,751
+# statements.
+#
+# The job fails only when no number could be produced. Test failures under coverage
+# do not fail it; they are counted in the summary.
+name: Coverage (reported, not gating)
+
+on:
+  schedule:
+    - cron: '30 11 * * *'  # daily, 03:30 Pacific in winter: a quiet hour for runners
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage
+  cancel-in-progress: true
+
+env:
+  PIPER_TESTS_MAIN_DATABASE: deliberate
+
+jobs:
+  coverage:
+    name: Coverage over services and web
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5433
+      POSTGRES_USER: piper
+      POSTGRES_PASSWORD: dev_changeme_in_production
+      POSTGRES_DB: piper_morgan
+      # TEST-ONLY values, deliberately committed, the same as in test.yml: an
+      # ephemeral CI database, no real credential ever stored.
+      ENCRYPTION_MASTER_KEY: "Y2ktdGVzdC1vbmx5LTEzODItbmV2ZXItcHJvZCEhMzI="  # gitleaks:allow test-only, as in test.yml
+      JWT_SECRET_KEY: "ci-test-only-jwt-secret-never-used-in-any-deploy-32b"  # gitleaks:allow test-only, as in test.yml
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: piper
+          POSTGRES_PASSWORD: dev_changeme_in_production
+          POSTGRES_DB: piper_morgan
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the Tier 1 manifest tests read approval shas, as in test.yml
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Cache Python dependencies
+        uses: actions/cache@v3
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-3.11-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-3.11-
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run migrations
+        run: python -m alembic upgrade head
+
+      - name: Full suite under coverage
+        run: |
+          # Same selection and options as the gating run in test.yml, plus coverage.
+          # `|| true`: a test that fails under coverage is counted below, not fatal.
+          python -m pytest tests/ -m "not llm" -q --tb=no -rfE \
+            -o addopts="--ignore=tests/archive --ignore=services/integrations --ignore=dev/ --import-mode=importlib" \
+            --cov=services --cov=web --cov-report= \
+            2>&1 | tee /tmp/coverage-suite.out || true
+
+      - name: Report the number
+        run: |
+          set -euo pipefail
+          TOTAL=$(python -m coverage report --format=total)
+          STATEMENTS=$(python -m coverage report | tail -1 | awk '{print $2}')
+          RESULT=$(tail -1 /tmp/coverage-suite.out)
+          echo "coverage: services and web ${TOTAL}% of ${STATEMENTS} statements (commit ${GITHUB_SHA::10})"
+          echo "suite under coverage: ${RESULT}"
+          {
+            echo "### Coverage: ${TOTAL}% of ${STATEMENTS} statements in services and web"
+            echo ""
+            echo "Commit \`${GITHUB_SHA::10}\`. Reported, not gating (issue 2579)."
+            echo ""
+            echo "Suite under coverage: ${RESULT}"
+            echo ""
+            echo "A test that fails here and passes in the Tests workflow is sensitive to being measured (issue 2585)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          case "$TOTAL" in ''|*[!0-9]*) echo "no coverage number was produced"; exit 1;; esac
