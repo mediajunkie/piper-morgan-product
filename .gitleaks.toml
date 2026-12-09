@@ -1,0 +1,31 @@
+# Secret scanning for this public repo (issue 2576).
+#
+# Run by .github/workflows/secret-scan.yml on every push to main, over the pushed
+# commits, and by hand over the whole history (the header of that workflow says how).
+# The rules are gitleaks' own defaults. This file only removes two shapes of noise
+# that are not credentials, and it never allowlists a path for a provider's own key
+# shape: a Slack, GitHub, Google, Anthropic or OpenAI key is reported wherever it is.
+
+title = "piper-morgan-product"
+
+[extend]
+useDefault = true
+
+# 1. Our own bookkeeping. Standing items and logs name an owed item as
+#    `key: 2250-latency-after` or `key: pa-1386-signin-to-xian`, and mail carries a
+#    dedupe key in the same form. The generic rule reads "key: <something>" as a
+#    credential. The form allowed here is words joined by hyphens, lower case.
+[[allowlists]]
+description = "standing-item and mail keys: `key: lower-case-words-joined-by-hyphens`"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+regexes = ['''\bkey: [a-z0-9]+(?:-[a-z0-9]+)+[`;.,\]\s]''']
+
+# 2. Tests. A test of key handling has to hold something shaped like a key. Only the
+#    two catch-all rules are relaxed under tests/; a value with a real provider's
+#    prefix in a test still fails, and a deliberately fake one carries
+#    `gitleaks:allow` on its line with a word saying it is fake.
+[[allowlists]]
+description = "the two catch-all rules, under tests/ only"
+targetRules = ["generic-api-key", "curl-auth-header"]
+paths = ['''^tests/''']

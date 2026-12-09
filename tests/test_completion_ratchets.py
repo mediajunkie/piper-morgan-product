@@ -14,6 +14,8 @@ Detectors:
   - unscoped_reads        -> scripts/check_unscoped_reads.py (#1419)
   - notimplementederror   -> raise-site count in production code (Census C)
   - todo_markers          -> TODO/FIXME/XXX/HACK comment count (Census C)
+  - chat_module_lines     -> line count of services/intent/intent_service.py (issue 2580)
+  - services_importing_web / routes_importing_storage -> import statements anywhere in a file (issue 2581)
 
 Plan of record: docs/internal/operations/finish-the-unfinished-sprint-2026-07-16.md
 """
@@ -366,6 +368,113 @@ DARK_ASSET_ALLOWLIST = {
     "web/static/admin/compose.js",
     "web/static/css/skeleton.css",  # pairs with dark components/skeleton.html
 }
+
+
+# ---------------------------------------------------------------------------
+# Issue 2580: the chat module's size. Issue 2581: layering.
+# Both from an outside review's findings, 2026-12-08; Arch ruled a ratchet for each
+# (mail 01M9BV88AK). Same discipline as every count above: it may only go down, and
+# a change that lowers it lowers the ceiling in the same commit.
+# ---------------------------------------------------------------------------
+
+CHAT_MODULE = "services/intent/intent_service.py"
+
+
+def _chat_module_lines() -> int:
+    """Lines in the chat module, counted as `wc -l` counts them."""
+    return (REPO_ROOT / CHAT_MODULE).read_bytes().count(b"\n")
+
+
+@pytest.mark.smoke
+def test_chat_module_lines_ratchet():
+    """Issue 2580: the chat path is one module, and nothing stopped it growing. Its
+    line count may not exceed the ceiling. New chat behaviour goes in a module of its
+    own and is called from here; Arch's extraction plan says which family moves when.
+
+    "At most", not "equal" (Arch, mail 01M9C34E0B): a line count moves with every
+    edit by any seat, and an exact number would make the ceilings file a conflict
+    point for no gain. A commit that extracts code from the module lowers the ceiling
+    to the new count in the same commit."""
+    count, ceiling = _chat_module_lines(), CEILINGS["chat_module_lines"]
+    assert count <= ceiling, (
+        f"\nchat_module_lines: {CHAT_MODULE} has {count} lines, over its ceiling of "
+        f"{ceiling} (issue 2580). Put the new code in its own module under "
+        "services/intent/ or services/intent_service/ and call it. No annotation "
+        "lifts this one, and the ceiling is never raised."
+    )
+
+
+def _imports(path: Path) -> list[str]:
+    """Absolute module names imported anywhere in a file: top level, inside a
+    function, under TYPE_CHECKING. Every import statement counts (Arch, mail
+    01M9C34E0B), so moving one into a function does not get it past a ceiling."""
+    import ast
+
+    names: list[str] = []
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            names.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names.append(node.module)
+    return names
+
+
+def _is_under(module: str, *packages: str) -> bool:
+    return any(module == package or module.startswith(package + ".") for package in packages)
+
+
+def _services_files_importing_web() -> list[str]:
+    hits = []
+    for path in sorted((REPO_ROOT / "services").rglob("*.py")):
+        if any(part in ("tests", "archive", "__pycache__") for part in path.parts):
+            continue
+        if any(_is_under(name, "web") for name in _imports(path)):
+            hits.append(str(path.relative_to(REPO_ROOT)))
+    return hits
+
+
+def _route_files_importing_storage() -> list[str]:
+    hits = []
+    for path in sorted((REPO_ROOT / "web" / "api" / "routes").glob("*.py")):
+        if any(
+            _is_under(name, "services.repositories", "services.database") for name in _imports(path)
+        ):
+            hits.append(str(path.relative_to(REPO_ROOT)))
+    return hits
+
+
+# The one service file that imports the web layer today, inside a function: Slack's
+# reply path reads the request's model key through web.utils.llm_key. It is the known
+# case behind the ceiling of 1, not drift. When it goes, the ceiling goes to 0.
+KNOWN_SERVICE_IMPORTING_WEB = "services/integrations/slack/response_handler.py"
+
+
+@pytest.mark.smoke
+def test_services_importing_web_ratchet():
+    """Issue 2581: service files that import the web layer may only decrease. A
+    service is called by the web layer, not the other way round."""
+    hits = _services_files_importing_web()
+    _assert_ratchet(
+        "services_importing_web",
+        len(hits),
+        "move what you need into services/, or pass it in; no annotation lifts this "
+        f"one. Files counted now: {hits}",
+    )
+    assert hits == [KNOWN_SERVICE_IMPORTING_WEB], hits
+
+
+@pytest.mark.smoke
+def test_routes_importing_storage_ratchet():
+    """Issue 2581: route files that import services.repositories or
+    services.database may only decrease. A route asks a service; the service owns
+    the storage."""
+    hits = _route_files_importing_storage()
+    _assert_ratchet(
+        "routes_importing_storage",
+        len(hits),
+        "call a service from the route and let the service read the repository; "
+        f"no annotation lifts this one. Files counted now: {hits}",
+    )
 
 
 def _tracked(*roots: str) -> list[str]:
