@@ -31,8 +31,8 @@ DORMANT_OK=$(cat <<'EOF'
 Quarterly Maintenance Reminder	fires quarterly by design; 10-day liveness is the wrong clock for it
 Monthly Housekeeping Audit	fires monthly by design
 Windows Compatibility Tests	push-gated on rarely-touched paths; dormancy = no trigger, not death
-Restart alpha Postgres	dispatch-only; runs only when the health watch declares a database stall; last run healed alpha 2026-10-23 (CIO 2026-12-09, from the 1608 triage by Piper Duet)
-scope-guard (advisory, NOT ARMED — dispatch only)	dispatch-only until armed per its header checklist; arming is for Arch to decide; while dormant the deploy-trigger parity step (2369) does not run either (CIO 2026-12-09)
+Restart alpha Postgres	dispatch-only; runs only when the health watch declares a database stall; last run healed alpha 2026-10-23; Alpha Health Watch stays liveness-checked, so a dead watch shows red here, not behind this row (CIO 2026-12-09, 1608 triage)
+scope-guard (advisory, NOT ARMED — dispatch only)	dormant by ruling of Arch 2026-12-09: delivery targets retired v3 mail; re-design to v4 before arming
 EOF
 )
 
