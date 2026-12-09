@@ -15,7 +15,7 @@ Detectors:
   - notimplementederror   -> raise-site count in production code (Census C)
   - todo_markers          -> TODO/FIXME/XXX/HACK comment count (Census C)
   - chat_module_lines     -> line count of services/intent/intent_service.py (issue 2580)
-  - services_importing_web / routes_importing_storage -> top-level imports (issue 2581)
+  - services_importing_web / routes_importing_storage -> import statements anywhere in a file (issue 2581)
 
 Plan of record: docs/internal/operations/finish-the-unfinished-sprint-2026-07-16.md
 """
@@ -388,22 +388,30 @@ def _chat_module_lines() -> int:
 @pytest.mark.smoke
 def test_chat_module_lines_ratchet():
     """Issue 2580: the chat path is one module, and nothing stopped it growing. Its
-    line count may only go down. New chat behaviour goes in a module of its own and
-    is called from here; Arch's extraction plan says which family moves when."""
-    _assert_ratchet(
-        "chat_module_lines",
-        _chat_module_lines(),
-        "put the new code in its own module under services/intent/ or "
-        "services/intent_service/ and call it; no annotation lifts this one",
+    line count may not exceed the ceiling. New chat behaviour goes in a module of its
+    own and is called from here; Arch's extraction plan says which family moves when.
+
+    "At most", not "equal" (Arch, mail 01M9C34E0B): a line count moves with every
+    edit by any seat, and an exact number would make the ceilings file a conflict
+    point for no gain. A commit that extracts code from the module lowers the ceiling
+    to the new count in the same commit."""
+    count, ceiling = _chat_module_lines(), CEILINGS["chat_module_lines"]
+    assert count <= ceiling, (
+        f"\nchat_module_lines: {CHAT_MODULE} has {count} lines, over its ceiling of "
+        f"{ceiling} (issue 2580). Put the new code in its own module under "
+        "services/intent/ or services/intent_service/ and call it. No annotation "
+        "lifts this one, and the ceiling is never raised."
     )
 
 
-def _top_level_imports(path: Path) -> list[str]:
-    """Absolute module names imported by a file's top-level statements."""
+def _imports(path: Path) -> list[str]:
+    """Absolute module names imported anywhere in a file: top level, inside a
+    function, under TYPE_CHECKING. Every import statement counts (Arch, mail
+    01M9C34E0B), so moving one into a function does not get it past a ceiling."""
     import ast
 
     names: list[str] = []
-    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
         if isinstance(node, ast.Import):
             names.extend(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
@@ -420,7 +428,7 @@ def _services_files_importing_web() -> list[str]:
     for path in sorted((REPO_ROOT / "services").rglob("*.py")):
         if any(part in ("tests", "archive", "__pycache__") for part in path.parts):
             continue
-        if any(_is_under(name, "web") for name in _top_level_imports(path)):
+        if any(_is_under(name, "web") for name in _imports(path)):
             hits.append(str(path.relative_to(REPO_ROOT)))
     return hits
 
@@ -429,31 +437,37 @@ def _route_files_importing_storage() -> list[str]:
     hits = []
     for path in sorted((REPO_ROOT / "web" / "api" / "routes").glob("*.py")):
         if any(
-            _is_under(name, "services.repositories", "services.database")
-            for name in _top_level_imports(path)
+            _is_under(name, "services.repositories", "services.database") for name in _imports(path)
         ):
             hits.append(str(path.relative_to(REPO_ROOT)))
     return hits
 
 
+# The one service file that imports the web layer today, inside a function: Slack's
+# reply path reads the request's model key through web.utils.llm_key. It is the known
+# case behind the ceiling of 1, not drift. When it goes, the ceiling goes to 0.
+KNOWN_SERVICE_IMPORTING_WEB = "services/integrations/slack/response_handler.py"
+
+
 @pytest.mark.smoke
-def test_services_do_not_import_web_ratchet():
-    """Issue 2581: a service module never imports the web layer at its top level.
-    The count is 0 and stays 0."""
+def test_services_importing_web_ratchet():
+    """Issue 2581: service files that import the web layer may only decrease. A
+    service is called by the web layer, not the other way round."""
     hits = _services_files_importing_web()
-    assert CEILINGS["services_importing_web"] == 0
-    assert hits == [], (
-        f"\nservices_importing_web: {hits} import `web` at the top level (issue 2581 "
-        "ratchet, ceiling 0). A service is called by the web layer, not the other way "
-        "round: move what you need into services/, or pass it in."
+    _assert_ratchet(
+        "services_importing_web",
+        len(hits),
+        "move what you need into services/, or pass it in; no annotation lifts this "
+        f"one. Files counted now: {hits}",
     )
+    assert hits == [KNOWN_SERVICE_IMPORTING_WEB], hits
 
 
 @pytest.mark.smoke
 def test_routes_importing_storage_ratchet():
     """Issue 2581: route files that import services.repositories or
-    services.database at their top level may only decrease. A route asks a service;
-    the service owns the storage."""
+    services.database may only decrease. A route asks a service; the service owns
+    the storage."""
     hits = _route_files_importing_storage()
     _assert_ratchet(
         "routes_importing_storage",
