@@ -25,10 +25,14 @@ MAX_AGE_DAYS="${MAX_AGE_DAYS:-10}"
 # Deliberately-dormant workflows: name-pattern<TAB>reason. A row here is a
 # CLAIM with an owner-visible reason, reviewed when this list changes — never
 # a silent skip.
+# Rows carry no apostrophe: macOS bash 3.2 cannot parse one inside this command-substitution
+# heredoc, even quoted (CIO 2026-12-09, found adding two rows).
 DORMANT_OK=$(cat <<'EOF'
 Quarterly Maintenance Reminder	fires quarterly by design; 10-day liveness is the wrong clock for it
 Monthly Housekeeping Audit	fires monthly by design
 Windows Compatibility Tests	push-gated on rarely-touched paths; dormancy = no trigger, not death
+Restart alpha Postgres	dispatch-only; runs only when the health watch declares a database stall; last run healed alpha 2026-10-23; Alpha Health Watch stays liveness-checked, so a dead watch shows red here, not behind this row (CIO 2026-12-09, 1608 triage)
+scope-guard (advisory, NOT ARMED — dispatch only)	dormant by ruling of Arch 2026-12-09: delivery targets retired v3 mail; re-design to v4 before arming
 EOF
 )
 
