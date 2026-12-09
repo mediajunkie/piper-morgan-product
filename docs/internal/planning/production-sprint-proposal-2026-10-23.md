@@ -521,7 +521,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #2578 | REQUIREMENTS-SPLIT: runtime from dev, drop unused pins, hashes; outside review Major, agreed 12-08 (xian via Exec 01M9BV0XS9), sprint 4 order 4 | new 12-08 |
 | #2579 | COVERAGE-NUMBER: report a number from the full-suite job; outside review Major, agreed 12-08 (xian via Exec 01M9BV0XS9), sprint 4 order 5 | new 12-08 |
 | #2580 | CHAT-MODULE-CEILING: shrink-only ceiling on intent_service.py, then an extraction plan; outside review Major, agreed 12-08 (xian via Exec 01M9BV0XS9), sprint 4 order 5 | new 12-08 |
-| #2581 | LAYERING-RATCHET: services-to-web at 0, routes-to-repository at 16; outside review Major, agreed 12-08 (xian via Exec 01M9BV0XS9), sprint 4 order 5 | new 12-08 |
+| #2581 | LAYERING-RATCHET: every import counted; services-to-web at 1, routes-to-repository at 24 (Arch 12-08); outside review Major, agreed 12-08 (xian via Exec 01M9BV0XS9), sprint 4 order 5 | new 12-08 |
 | #2582 | ENGINE-PER-CALL: one event loop, then remove session_scope_fresh (Arch plan first); outside review Major, agreed 12-08 (xian via Exec 01M9BV0XS9), sprint 4 order 6 | new 12-08 |
 | #1224 | Pre-existing test failures (3 clusters: standup conversation-state, perf-indexes, error-message integration…; closed 11-02, Lead on the #2253 review: all three clusters pass | PROD-TECHDEBT |
 | #1349 | [BUG] test_github_place_has_name asserts repo name in Place.name but Place.name is just 'GitHub' (pre-exist… | PROD-TECHDEBT |
