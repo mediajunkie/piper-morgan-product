@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 2026-12-07 22:02 PST at STOP**. Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/12/07/2026-12-07-0601-exec-code-log.md` (closed).
+**Rewritten 2026-12-08 22:02 PST at STOP**. Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/12/08/2026-12-08-0602-exec-code-log.md` (closed).
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,24 +8,49 @@
 
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only. Never `git add` a mailbox file on a branch.
 
-## Tue 12-08 START
-1. Bump the rollup to Tuesday (source `dev/active/exec-attention-rollup-current.html`, v1392 at close; regex `v13\d\d, rebuilt [0-9:]+ PST Mon 12-07`). Move "Today" to yesterday; drop Sun's feed; keep the queue. Remove the answered Buttondown-tags item from "Your hand".
-2. Check the 12-07 closes: docs and cio were open at 22:01 (prog-2572 and prog-2573 are subagent logs); the other 8 seat logs closed.
+## Wed 12-09 START
+1. Bump the rollup to Wednesday (source `dev/active/exec-attention-rollup-current.html`, v1408 at close). Use the GENERAL regex `v(\d+), rebuilt [0-9:]+ PST Tue 12-08` with int+1. The v13(\d\d) form rolled over to "v13100" on 12-08. Move "Today" to yesterday, drop Mon's feed, keep the queue.
+2. Check the 12-08 closes. Docs and CIO were open at 22:01; the other 8 seats closed.
 3. `gh issue list --label owner:exec` against the rollup.
-4. Beta at close: a632d48ce0 (2547 and its tests), healthy; main CI 12 of 12 green on 34348214de, coverage ok.
-5. Read CIO's 22:07 meter line and the Tue 10:07 one; loosen the pace word if under 0.5 an hour; at 95% stop non-essential work and tell xian.
+4. At close, beta was healthy on 1af8c6f3a3 (promotion 25, the narrow upgrade). Main CI was 13 of 13 green (the coverage workflow is new).
+5. Read CIO's 22:07 meter line (it came after STOP) and the Wed 10:07 line. If a read projects over 95%, Lead finishes the unit in hand and stops (01M9C26YM4).
 
-## xian's queue for Tuesday
-1. **2573 people list ON BETA** 07:04 12-08 (Lead 01M9B30587, promotion 23, 7d112993af); staging ask withdrawn. xian's first use of /settings/people is the served check (rollup card 2); he reports counts only.
-2. **Ship 072 publishes Tue 12-08.** xian writes the prose from the scaffold `docs/public/comms/drafts/weekly-ship-072-draft-2026-12-07.md` (he said "later today" on 12-07; ship-kickoff at 22:01: draft yes, calendar drafted, NEXT xian's first look). When he says "to Comms", hand it to Comms for review. Week review: https://claude.ai/artifact/34A7yKLPyJZZs3GrE1M9g2 (discussed 12-07).
-3. **2533 VPN self-host run**, moved to Tue 12-08 or later. Get a time; tell Docs (Docs fast-forwards the VM first). Card: `dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md`.
-4. Later: clean-Mac self-host test (card v2 ready via Docs); Windows card after the Mac run. Sprint 5 draft (PPM 01M991M6Z9) on rollup Later.
+## xian's queue for Wednesday (rollup "Your hand" and "To discuss")
+1. **Signed-in check after the narrow upgrade** (served 18:47): he loads https://beta.pipermorgan.ai/settings. If he's bounced to sign-in, Lead reverts the pin (01M9CB7AMN). Optional: a PDF summary in chat.
+2. **JWT six-character compare** on piper-morgan and piper-morgan-staging against `ea31f4`. He reports match or no match only. On a match, HOST rotates first (01M9C361ST).
+3. **To discuss:**
+   - Spec's four open items (mailboxes and data/postgres out of the public repo, which is also the review's S2; cancelled CI runs; archiving skunkworks; directory listing). He said "asap".
+   - Alpha retirement: Arch 01M9BVAFF4. The issuer move is his call. Arch and PPM recommend a never-retiring name. HOST's custody lines are 01M9BVS8FY. Arch 01M9BWF8Z7: tokens survive an issuer move, so the move needs a revoke step or a window.
+   - Q4: CIO measured 2.0% red hours. CIO and Arch jointly recommend A plus migrations from a green branch.
+   - Sat 12-19 insight pick: Comms recommends "A Plan Sent With the Action Is Not a Plan".
+   - Hide-chat.
+4. **For him, with steps on the rollup:**
+   - uninstall the plugin (Claude Desktop, My Uploads);
+   - delete issue revisions;
+   - security log and key rename (optional);
+   - Search Console export;
+   - re-clone Kindbook;
+   - 2136, adding repos to the App.
+5. **2533 VPN self-host run:** get a time and tell Docs. Card: `dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md`.
+
+## Outside review (private: designinproduct docs/mail, plan memo 12-08 and decisions memo b3f673e602)
+- S1 standup identity: served 15:13 (promotion 24). HOST and Arch passed it; it's in decisions.log as "no known use". Done.
+- Majors:
+  - 2576 (secret scan plus Dependabot alerts), 2579 (coverage, 82%) and 2581: landed and closed.
+  - 2580: landed, open for Arch's extraction plan.
+  - Narrow dependency upgrade: served 18:47.
+  - Held to Thu 12-10 21:00 reset: 2577 rollback, 2578 requirements split (chromadb goes with it), 2582 and the A1 plans (Arch), and the company-name abstraction (about 299 files, Lead, 01M9C7RFEP).
+- HOST's S2 sensitive list now includes two history items: the 2025-11-04 db dump with one user row, and a Citrix launch file. Rewriting history is xian's call.
+- 2585: ten tests error under coverage only.
 
 ## Coming dates
-- Pace word PARTLY LOOSENED 12-08 10:19 (01M9BE4Z9W): served reads for testers back; rest holds to CIO 16:07. CIO 10:07: 71%, 0.20/h under word, room 0.40/h.
-- Weekly meter (older): CIO 22:07 read (01M9A48R1R) 69% at 21:23; 0.50/h over 24 h, every window crosses 95% before Thu 12-10 21:00; CIO's read: hold. Tue 10:07 read decides loosen or hold. Pace word TIGHTENED 12-07 16:13 (01M99FY4HJ): full suites only before a landing; no new agent builds (2573 continues); writing-place change waits; quiet fires.
+- **No daily promotion cap.** xian 12-08: "a hallucinated rule". It was mine and is retracted (01M9BTYM96).
+- Pace word: the rest stands (no new builds beyond the approved Majors; full suites only before a landing; quiet fires). The meter was 75% at 15:23, with a reset Thu 12-10 21:00.
 - `~/.claude-pm` sign-in ends 12-31 15:46 PT; Pard warns 7 days ahead.
-- Thu 12-10: "Stop the Presses!" post; sprint 3 ends.
+- Thu 12-10: "Stop the Presses!" post; sprint 3 ends; the meter resets at 21:00, and the held items start.
+
+## Settled 12-08 (don't re-ask)
+- Ship 072 is published and on LinkedIn (distributed). 2573 is closed, xian's check passed. Alpha gate password: not reused, closed. Client company name: abstract it. Uninstall the old plugin: yes. "There should be no alpha anymore" (direction; details to discuss). Prioritize the review's Majors we agree with.
 
 ## Settled 12-07 (decisions.log; don't re-ask)
 - 2547 spending-limit plan approved (10:20). llms.txt v2 yes. Sprint 4 approved. Buttondown free plan: every sign-up counts as waitlist; newsletter goes to everyone until people ask not to. Writing place: workflow first, WYSIWYG after a round-trip test. Migrations: "I'm fine with database approvals" (my reading logged: 2573, the documents pass, D4 once built and reviewed; Lead tells Exec before each). CIO's two mail4 suggestions: go (13:47).
