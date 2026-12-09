@@ -1,9 +1,20 @@
 ---
-last_updated: 2026-12-07
+last_updated: 2026-12-08
 currency_claim: per-stop
 max_age_days: 1
 ---
 
+
+
+# CXO carry-forward: 2026-12-08 21:31 STOP (the 12-07 block and older below still stand except where this one says otherwise)
+
+**Serving:** beta `a137462ad6` (promotion 24: standup identity fix, People counts line in my form `5036f39a0a`; promotion 23 had 2573 and `a2573people`). Main CI 13 of 13 green.
+**Done 12-08:** gave the 2573 counts-line words (label first, count after a colon; Lead landed them byte for byte); xian's served check of /settings/people passed; 2573 closed. Exec loosened the slowdown for served tester reads and withdrew "one promotion a day" (not xian's rule).
+**Owed by me (each with its blocker):** read the served People counts line when xian or Exec relays it. 2547 whole: after-handler served occurrence, Slack sender-only lines (Lead's build), "raise my cap" decline both providers (Lead), xian's default cap/period and $10 card (via Exec). 2567 served read of `when's the milestone deadline` (Lead's build). 2563 served read (Lead's build). "Reading the docs" v2 section (xian's yes via Exec), then my re-read of "Serving it to a team" after Docs' 2533 run. Writing-place wayfinding (Web; waits on the pace word). "Waiting for your yes" page words (Lead/Arch when 1701 placed). Buttondown privacy-sentence check before any newsletter. Beta watch of the 5 new plus 14 testers: I judge whole quoted first turns when Web, Lead or a tester report sends them (I have no beta account; a live database read is xian's hand).
+**Older owed, unchanged:** 2562; "I think" hedge rule; export (2159) and deletion (2158) words; 2517 staging; 2495, 2489 row (d); 2494, 2497, 2303; due-date word; 2506 OpenAI; MCP deploy (PZ); 2451 ruling on p-2; waitlist plan read; xian's discussions via Exec.
+**Rules/slips today:** none new. The 12-07 slip (read the FAILED line, not failure-ish words) stands.
+**Pace word:** still in force except served tester reads and promotions; CIO's 16:07 read decides the rest (its mail has not reached me).
+**Next START (12-09 06:31):** Step 0 check for the 12-08 DAY-CLOSED marker; mail; CIO's read.
 
 # CXO carry-forward: 2026-12-07 21:31 STOP (the 12-06 block and older below still stand except where this one says otherwise)
 
