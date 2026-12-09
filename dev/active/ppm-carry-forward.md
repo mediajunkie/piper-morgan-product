@@ -1354,5 +1354,6 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **2547:** three rows (Slack sender-only, the decline, one OpenAI turn at the limit), Web's and CXO's served reads now allowed.
 - **Held:** website#54 to Friday. **12-11:** set the map generator's SPRINT constant (line 22) to the sprint 4 file, regenerate, republish.
 - **Closes pending (owners'):** 2523, 2534, 2538, 2562.
+- **Daily at START (from 12-09, PPM's call on 1608):** `scripts/scope-drift-check.sh $(git rev-list -1 --before='24 hours ago' origin/main)..origin/main`; log its count line; act on any flag the same fire.
 - **Rules carried:** read `mail4.py inbox` whole; mail IDs only from send output (a heredoc in a separate shell loses `$ID`: write the log line in the same call as the send); a reply's body carries **my** reply-to line (12-08 slip: I pasted Lead's); `--cc` space-separated; never an estimated minute; text replaces assert one match; Total-clause replaces: check the joined text for a doubled date (12-08 slip); closed rows keep their line and leave the section count; `gh` open counts lag right after edits, re-read before calling a mismatch.
 
