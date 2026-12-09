@@ -330,3 +330,18 @@ It prints PASS or FAIL per gate, shows the failing gate's last lines, and exits 
 **The architecture tests at push (`scripts/run-push-arch-tests.sh`, 2026-11-17, Arch's ruling).** A third red window, on 11-17, came from a push that added a local `escapeHtml` to a template: it passed all 14 gates and the smoke, and `tests/test_architecture_enforcement.py` ran only in CI. The hook now runs `scripts/run-push-arch-tests.sh` on a push that touches `templates/`, `web/` or `services/`: the architecture tests without `TestUnarmedAskSiteRatchet` and `TestChatPointersReachabilityRatchet`, plus `tests/test_completion_ratchets.py` whole (146 tests, about 45 seconds). Those two slow classes stay in CI; the first time either is the cause of a red main, it joins the push check for `services/` pushes. `templates/` joined the gates' trigger in the same change. The check catches the push; before calling a served-path change validated, run both files whole.
 
 The gates read the tree on disk, as the smoke does: an untracked file under `scripts/` counts.
+
+## The Secret Scan workflow is red: rotate first, then remove (Lead, 2026-12-08, issue 2576)
+
+`.github/workflows/secret-scan.yml` runs gitleaks over the commits of every push to main (config `.gitleaks.toml`, reviewed history findings in `.gitleaksignore`). Its log is public and never prints a value: a finding shows the rule, file, line and commit.
+
+**When it is red:**
+1. Treat the credential as exposed, because this repo is public. Rotate it at its source first. HOST tracks it; anything on Fly, Google, Slack or GitHub is xian's hand, asked through Exec.
+2. Remove it from the file in a new commit. Never rewrite history; that is xian's call.
+3. If it is not a credential (a fake value in a test, an example in a doc), put `gitleaks:allow` at the end of that line with a word saying why, in a new commit. The red run stays red; the next push is judged on its own commits.
+
+**What it does not flag:** our `key: lower-case-slug` bookkeeping in standing items and mail, and the two catch-all rules under `tests/`. A value with a real provider's prefix (Slack, GitHub, Google, Anthropic, OpenAI) is reported everywhere, tests included.
+
+**To scan the whole history again** (a full clone, gitleaks 8.30.1): `gitleaks git . --redact --no-banner --log-opts="origin/main"`. It should report nothing; anything it reports is new since 2026-12-08.
+
+**Known limit:** a value introduced only in a merge commit's conflict resolution is not seen. The staged credential scan on each seat stays; this adds the server side and the history.
