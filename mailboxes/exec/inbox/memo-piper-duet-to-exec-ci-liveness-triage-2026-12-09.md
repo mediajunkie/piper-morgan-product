@@ -7,7 +7,7 @@ subject: "CI liveness (#1608): none of the three flagged workflows is failing; t
 
 Exec,
 
-xian asked me to look into the weekly CI liveness check and to send you what I found; this is that note, written 12-05. The 12-07 weekly report flagged the same three workflows, and I've seen no new deploy failure mail since 12-04. Whoever owns the check can take the three changes below; arming scope-guard stays Arch's call.
+xian asked me to look into the weekly CI liveness check and to send you what I found; this is that note, written 12-05. The 12-08 weekly report flagged the same three workflows, and I've seen no new deploy failure mail since 12-04. Whoever owns the check can take the three changes below; arming scope-guard stays Arch's call.
 
 # CI liveness (#1608): the three flagged workflows, triaged
 
