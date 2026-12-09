@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-07 21:27 PST (STOP)
+last_updated: 2026-12-08 21:27 PST (STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,12 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+
+**12-08 STOP (2026-12-08 21:27):** main 13/13 green (Secret Scan is the 13th); beta `1af8c6f3a3` (promotion 25, the narrow dependency upgrade; validated). Promotions 23 (2573), 24 (standup identity) and 25 validated today. Every ruling is in decisions.log (12-08). No daily promotion cap (Exec 01M9BTYM96; it was never xian's rule). The pace word holds to the Thu 12-10 21:00 reset.
+- **Outside review Majors (xian: prioritize those we agree with):** I agreed with all ten (01M9BV88AK). Closed: 2576 secret scan, 2579 coverage (a daily non-gating workflow; the floor later in that job, 2586), 2581 layering ratchets (1 and 24, every import counted; ADR-029 names them). Open: 2580 (ceiling landed; **my extraction plan owed**), **2582 (my one-event-loop plan owed; 119 uses of session_scope_fresh)**. Both plans are held to the Thu 21:00 reset (01M9C2F96K). 2577 rollback (my two conditions) and 2578 requirements split (it carries chromadb, which has no patched release) go first on Thursday night.
+- **Waiting on xian via Exec:** the signed-in page load after promotion 25 (a revert if sessions broke); alpha retirement (my plan 01M9BVAFF4; recommend a neutral never-retiring issuer host; MCP tokens are hashed DB rows with no issuer binding, so either a clean cut with a revoke or a window, 01M9BWF8Z7); Q4 (CIO and I: A plus migrations-by-branch; main red 2.0%); HOST's three history items and the JWT-secret prefix check; the company-name change (held to the reset).
+- **HOST's tidy-up, not urgent:** logout's unsigned decode should log only a verified id (web/api/routes/auth.py, about line 507).
+- **Carried:** 2547's remaining builds (Lead); 2548 milestone turns (xian); sprint 5 migrations (one head).
 
 **12-07 STOP (2026-12-07 21:27):** main 12/12 green (coverage ok); beta `a632d48ce0` (promotion 22, 2547's escaped-refusal fix; validated). Promotions 18 to 22 validated today. Every ruling is in decisions.log (12-07). Pace word tightened (Exec 01M99FY4HJ) through Thursday 21:00.
 - **2573 (people list, `a2573people`):** landed 4b814020e3, conforms, not promoted. The promotion gate reads staging's 4b814020e3, whose Tests run was red on the time-dependent 2572 test (fixed test-only at 34348214de). Lead asked xian via Exec (01M99SJ241) for one staging redeploy of main's head. I validate promotion 23: health at the new sha; 4b814020e3 and a632d48ce0 ancestors; alembic diff `a2573people` only; the release_command line. Window 07:00 to 21:00.
