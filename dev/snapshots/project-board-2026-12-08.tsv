@@ -2354,6 +2354,31 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2578	OPEN	Production		REQUIREMENTS-SPLIT: split runtime from dev, drop unused pins (torch, transformers), add hashes	owner:lead		
 2579	OPEN	Production		COVERAGE-NUMBER: report a coverage number from the full-suite job	owner:lead		
 2580	OPEN	Production		CHAT-MODULE-CEILING: shrink-only line ceiling on intent_service.py, then an extraction plan	owner:lead		
-2581	OPEN	Production		LAYERING-RATCHET: pin services-to-web at 0 and routes-to-repository at 16, shrink-only	owner:lead		
+2581	OPEN	Production		LAYERING-RATCHET: count every import; pin services-to-web at 1 and routes-to-repository at 24	owner:lead		
 2582	OPEN	Production		ENGINE-PER-CALL: one event loop at start-up, then remove session_scope_fresh (plan first)	owner:arch		
 2583	OPEN	Production		PEOPLE-LIST-2: the Usage headline counts only accounts linked to a person on the people list; the code's test-account list goes	owner:lead		
+2263	CLOSED			#1680 census gap: Piper's Notion writes (chat update-a-document, standup to Notion) write no audit row	UX		NOT_PLANNED
+2285	CLOSED			Calendar and Slack connect-failure toasts print the raw code ('Failed to connect: callback_failed') instead of a sentence	UX		NOT_PLANNED
+2289	CLOSED			GitHub card says 'Connected.' on a grant GitHub rejects: a 401 on the card's own login read should mark the binding stale			NOT_PLANNED
+2291	OPEN	Ongoing		Public website hosting split: static site to a static host (Cloudflare Pages), admin stays on Vercel; mail records first, zone diff reviewed by xian before cutover			
+2296	OPEN	Ongoing		AGENT-360: 2026-11-06	agent-360,process,sapient-trust		
+2329	CLOSED			complete_todo: a pronoun target ('them') says not-found instead of asking which			NOT_PLANNED
+2332	CLOSED	Ongoing		FLY-AUDIT: Weekly Docs Audit - 2026-11-09	documentation,fly-audit,maintenance,weekly-audit		COMPLETED
+2338	CLOSED			Tests and the documented server start read xian's macOS keychain by default (keychain rule, 11-11)			COMPLETED
+2398	CLOSED			Test fixtures that match a credential shape: build each from parts so the 2392 scan's baseline empties			NOT_PLANNED
+2421	CLOSED			ROLE-HEALTH-CHECK: 2026-11-23	process,role-health-check,sapient-trust		COMPLETED
+2442	CLOSED			Start script: guard the uploads chown against symlinks (-L test and chown -h), as 2244 does for the data root			NOT_PLANNED
+2452	CLOSED	Ongoing		Tests: test_concurrent_auth_requests asserts a 200 ms wall-clock bound and failed main on a slow runner (541 ms)	bug		COMPLETED
+2456	CLOSED			[UX] Project page says 'No work items for this project' while the project holds a todo added in chat			NOT_PLANNED
+2483	CLOSED			Router: 'what labels does this repo have' is CLARIFY 6 of 6 on main; list_labels is wired			NOT_PLANNED
+2486	CLOSED			SKILL-CANDIDATES-REVIEW: 2026-12	process,skill-candidates-review		COMPLETED
+2527	CLOSED			'unlink <owner/repo> from <project>' gets the not-recognized line on beta (action unlink_repository), though link works from chat	owner:lead		NOT_PLANNED
+2530	CLOSED			Two developer pages tell people to set OPENAI_API_KEY and ANTHROPIC_API_KEY in the environment; neither can serve a turn	documentation		NOT_PLANNED
+2546	CLOSED			'show my projects' says 'I think I'm tracking N project(s)' on one route: an exact count hedged; use 'You have N active project(s):'			NOT_PLANNED
+2569	OPEN	Dot Releases (Post-MVP)		MODEL-TIER-PREFERENCE: a person's cheaper setting that can only lower a task's tier	owner:lead		
+2570	OPEN	Ongoing		FLY-AUDIT: Monthly Housekeeping - 2026-12	documentation,fly-audit,maintenance,monthly-audit,owner:docs		
+2571	OPEN	Ongoing		FLY-AUDIT: Weekly Docs Audit - 2026-12-07	documentation,fly-audit,maintenance,owner:docs,weekly-audit		
+2574	OPEN	Ongoing		push-main.sh retries a pre-push hook refusal as a 'push race' and hides the hook's reason	owner:cio		
+2575	OPEN	Ongoing		Branch sweep log	owner:cio		
+2584	CLOSED	Production		STANDUP-IDENTITY: the standup route took its account from the request body (fixed, served 12-08)	owner:lead		COMPLETED
+2585	OPEN	Production		TESTS-UNDER-COVERAGE: ten integration tests error in set-up when the full suite runs under coverage, and pass without it	owner:lead		
