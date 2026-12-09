@@ -2349,12 +2349,12 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2568	OPEN	Production		MODEL-TIER-DEFAULT: measure Claude Sonnet 5.5 on Anthropic's default tier	owner:lead		
 2572	OPEN	Production		USAGE-OVERVIEW: an admin page of usage per account (counts only), headed by who has used Piper in more than one session	owner:lead		
 2573	CLOSED	Production		PEOPLE-LIST: an admin people list for xian (waitlist, invited, account made, active), kept in beta's database and edited only by him	owner:lead		COMPLETED
-2576	OPEN	Production		SECRET-SCANNING: Dependabot alerts, gitleaks over history once, then on push	owner:lead		
+2576	CLOSED	Production		SECRET-SCANNING: Dependabot alerts, gitleaks over history once, then on push	owner:lead		COMPLETED
 2577	OPEN	Production		ROLLBACK: promote a known-good commit without a revert, and snapshot before a migration release	owner:lead		
 2578	OPEN	Production		REQUIREMENTS-SPLIT: split runtime from dev, drop unused pins (torch, transformers), add hashes	owner:lead		
-2579	OPEN	Production		COVERAGE-NUMBER: report a coverage number from the full-suite job	owner:lead		
+2579	CLOSED	Production		COVERAGE-NUMBER: report a coverage number from the full-suite job	owner:lead		COMPLETED
 2580	OPEN	Production		CHAT-MODULE-CEILING: shrink-only line ceiling on intent_service.py, then an extraction plan	owner:lead		
-2581	OPEN	Production		LAYERING-RATCHET: count every import; pin services-to-web at 1 and routes-to-repository at 24	owner:lead		
+2581	CLOSED	Production		LAYERING-RATCHET: count every import; pin services-to-web at 1 and routes-to-repository at 24	owner:lead		COMPLETED
 2582	OPEN	Production		ENGINE-PER-CALL: one event loop at start-up, then remove session_scope_fresh (plan first)	owner:arch		
 2583	OPEN	Production		PEOPLE-LIST-2: the Usage headline counts only accounts linked to a person on the people list; the code's test-account list goes	owner:lead		
 2263	CLOSED			#1680 census gap: Piper's Notion writes (chat update-a-document, standup to Notion) write no audit row	UX		NOT_PLANNED
@@ -2382,3 +2382,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2575	OPEN	Ongoing		Branch sweep log	owner:cio		
 2584	CLOSED	Production		STANDUP-IDENTITY: the standup route took its account from the request body (fixed, served 12-08)	owner:lead		COMPLETED
 2585	OPEN	Production		TESTS-UNDER-COVERAGE: ten integration tests error in set-up when the full suite runs under coverage, and pass without it	owner:lead		
+2586	OPEN	Production		COVERAGE-FLOOR: a floor at the measured coverage number in the daily workflow (never gates a push)	owner:lead		
+2587	OPEN	Production		DEPS-NARROW-UPGRADE: re-pin PyJWT, aiohttp, pypdf, chromadb, GitPython to patched versions	owner:lead		
