@@ -514,6 +514,8 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 
 ### Q: Health lane (43)
 
+**Health numbers (12-08, recorded by PPM `17:38`):** coverage **82% of 74,751 statements** (`services` and `web`; the daily `coverage.yml`, first run 48202343969, matches Lead's local run; 2579). Ratchets added 12-08: `chat_module_lines` at most 22,883; `services_importing_web` 1; `routes_importing_storage` 24 (2580, 2581). Main red 14.4 h of about 734 since 11-08, 2.0% (CIO, Q4). Dependabot: 682 open alerts at the first read, 409 in `requirements.txt` (Lead 01M9C709CH; 2587 now, 2578 at the reset).
+
 | # | Title | was |
 |---|---|---|
 | #2587 | DEPS-NARROW-UPGRADE: re-pin PyJWT, aiohttp, pypdf, chromadb, GitPython (Dependabot's first list; Exec's go 12-08 01M9C71W0X; placed by PPM `17:36`; owner:lead; ahead of 2578) | new 12-08 |
