@@ -13,7 +13,7 @@
 2. Check the 12-08 closes. Docs and CIO were open at 22:01; the other 8 seats closed.
 3. `gh issue list --label owner:exec` against the rollup.
 4. At close, beta was healthy on 1af8c6f3a3 (promotion 25, the narrow upgrade). Main CI was 13 of 13 green (the coverage workflow is new).
-5. Read CIO's 22:07 meter line (it came after STOP) and the Wed 10:07 line. If a read projects over 95%, Lead finishes the unit in hand and stops (01M9C26YM4).
+5. CIO 22:07 (01M9CPNW9D, read 22:16 after STOP): 77%; today's pace projects 94.7% at the reset; hold the word, no more loosening; Wednesday can afford a day like today, not busier. Read the Wed 10:07 line. If a read projects over 95%, Lead finishes the unit in hand and stops (01M9C26YM4).
 
 ## xian's queue for Wednesday (rollup "Your hand" and "To discuss")
 1. **Signed-in check after the narrow upgrade** (served 18:47): he loads https://beta.pipermorgan.ai/settings. If he's bounced to sign-in, Lead reverts the pin (01M9CB7AMN). Optional: a PDF summary in chat.
