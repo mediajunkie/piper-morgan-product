@@ -10,7 +10,7 @@ caption: '"It's becoming a tradition!"'
 
 A few weeks ago I added a file called `DECISIONS.md` to one of my projects. It's a lightweight log — date, decision, rationale — meant to keep the morning-brief routine from re-litigating the same questions every Monday. The file has grown to a few dozen entries and it's saved me at least a dozen of those re-litigation cycles.
 
-I didn't invent it. The pattern came in from a sibling project. *Klatch*, an entity-management system being built in parallel, adopted `DECISIONS.md` the same day, independently, and a new project I'm doing at work for [OpenLaws.us](https://openlaws.us/) quickly adopted something very similar. Once the cross-pollination brief surfaced the convergence — *several sibling projects have the same file shape solving the same problem* — adopting it for Piper Morgan took five minutes.
+I didn't invent it. The pattern came in from a sibling project. *Klatch*, an entity-management system being built in parallel, adopted `DECISIONS.md` the same day, independently, and a new project I'm doing at work for [legal-tech-project.example](https://legal-tech-project.example/) quickly adopted something very similar. Once the cross-pollination brief surfaced the convergence — *several sibling projects have the same file shape solving the same problem* — adopting it for Piper Morgan took five minutes.
 
 Three projects. One file. Same shape. No pre-planning or mandated coordination.
 
@@ -28,7 +28,7 @@ The handoff-memo template I use when a Chat-based agent role migrates to Code ca
 
 It's worth noticing, equally, what hasn't crossed.
 
-The actual project work doesn't cross. Klatch's entity model isn't being imported into Piper Morgan, OpenLaws's business info isn't getting shared at all. The domain interiors of the projects are sovereign — each one is solving its own problem, with its own data shapes, its own product surface, its own users, its own posture in terms of private, confidential, public, open, and so on.
+The actual project work doesn't cross. Klatch's entity model isn't being imported into Piper Morgan, a legal-tech project's business info isn't getting shared at all. The domain interiors of the projects are sovereign — each one is solving its own problem, with its own data shapes, its own product surface, its own users, its own posture in terms of private, confidential, public, open, and so on.
 
 Specific tooling decisions also stay local. The choice to use one LLM provider over another, the particular vector store, the test-runner configuration, the CI provider — those propagate when there's a clean reason to copy them, but mostly they don't, because mostly they're shaped by constraints unique to each project. 
 

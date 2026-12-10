@@ -40,7 +40,7 @@ Piper Morgan project workstreams reorganized from 7 to 6 streams to reflect orga
 | **Architecture** | Mixed system architecture with work architecture (how we collaborate) |
 | **Documentation** | Manual session log assembly (PM's spreadsheet workaround) |
 | **Learning Curation** | No clear owner, monthly sweeps but daily patterns emerging |
-| **Kind Systems** | Too lightweight for dedicated stream |
+| **A government digital-services firm** | Too lightweight for dedicated stream |
 | **Public Content** | Comms Director underutilized strategically |
 | **Running Piper** | Premature - still in alpha, not operations |
 
@@ -151,7 +151,7 @@ Piper Morgan project workstreams reorganized from 7 to 6 streams to reflect orga
 - Newsletter and blog posts
 - Speaking engagements (IAC 2026)
 - Community engagement
-- Kind Systems relationship context
+- government digital-services firm relationship context
 
 **Why this workstream**:
 - Unifies all external-facing work
@@ -159,7 +159,7 @@ Piper Morgan project workstreams reorganized from 7 to 6 streams to reflect orga
 - Strategic coordination needed across advisors, content, community
 - Kind context tracked here (lightweight but important)
 
-**Expanded from**: Public Content + Kind Systems + advisor synthesis
+**Expanded from**: Public Content + a government digital-services firm + advisor synthesis
 
 ---
 
@@ -197,7 +197,7 @@ Piper Morgan project workstreams reorganized from 7 to 6 streams to reflect orga
 | Architecture | Engineering & Architecture + Methodology | System vs process separated |
 | Documentation | Governance & Operations | Operational coordination, not just docs |
 | Learning Curation | Learning & Knowledge | Explicit ownership (HOSR future) |
-| Kind Systems | External Relations & Community | Part of broader external function |
+| A government digital-services firm | External Relations & Community | Part of broader external function |
 | Public Content | External Relations & Community | Strategy + execution unified |
 | Running Piper | **Deferred** | Premature; lives in Product + Engineering for now |
 | *(implicit)* | **Product & Experience** | Formalized with PPM + CXO roles |

@@ -58,7 +58,7 @@ Read `docs/briefs/cross-pollination/current.md` if SessionStart hook flagged it 
 
 CIO-relevant signals to watch for:
 - **Klatch innovations**: AAXT/MAXT updates, scaffolded-probing implementation progress, six-failure-mode taxonomy refinements (this is the active S3 watch surface — when M2 testing track activates, surface to Lead Dev)
-- **OpenLaws innovations**: Calliope routing-pattern updates, coffee-spill / continuity-memo precedent reinforcements
+- **legal-tech project innovations**: Calliope routing-pattern updates, coffee-spill / continuity-memo precedent reinforcements
 - **DinP-ecosystem-wide**: new RFCs, shared-vocabulary additions, methodology cross-pollination candidates
 - **PM-targeted recommendations**: anything explicitly recommending PM read/adopt/evaluate something — these are CIO routing decisions
 
