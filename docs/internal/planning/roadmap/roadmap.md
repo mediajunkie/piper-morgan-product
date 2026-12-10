@@ -103,6 +103,7 @@ Layer: the decision record, the tracker and served health. Not re-audited: any s
    - D7, long files read in pieces (#2559);
    - D8, the viewer, later (#2560).
 5. **Projects:** P1 to P3, filed after xian narrates his projects sketch.
+6. **Mobile and tablet** (M1, #2591; added 12-09 `17:26` on xian's word, "We do need that as a production goal"): the app usable on a phone and a tablet. CXO sets the bar (widths, surfaces, what "usable" means); a surface inventory files the defects; a render test at a phone width holds it. Gathers #2590, #1907, #1564, #2278. **PPM's oversight:** until 12-09 no goal or sprint carried mobile, although xian's iPad was named as early as 10-07.
 
 **Sprints** (two weeks, Friday to Thursday; "sprints don't stretch", 11-20).
 - **Sprint 3, 11-27 to 12-10:** goal 1 (lift the hold) DONE 12-05.
