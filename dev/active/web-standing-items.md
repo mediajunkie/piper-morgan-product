@@ -450,3 +450,7 @@ Add the section "The list of people invited to the beta" after "Your Piper accou
 **Update 2026-12-09 (later):** web-compose-wayfinding: PPM go (01M9EMYZ1N). Built, website be34aef on side branch web/compose-wayfinding; waiting on CXO's read of the words (01M9ENK1D7) before merge to main. Then served check, CXO second read, xian's first write; round-trip test before any WYSIWYG.
 
 **Update 2026-12-09 (evening):** web-compose-wayfinding built and on main (website 3416e61), CXO words pass, Docs and Comms contract reads fixed. Served read and close evidence need xian (admin sign-in, his first write); mailed Exec 01M9EP8518. Round-trip test waits on a named candidate editor (PPM). Issue 55 (heading on retitle) low priority after the round trip.
+
+### OWED[key: web-chief-post-rendering; to: Exec; by: trigger: after 21:00 reset on 2026-12-10]
+**Filed**: 2026-12-10
+Exec 01M9GK730A, from xian: the post why-i-created-an-ai-chief renders only a short summary, about 270 words against about 1,450 for another post. Its body may exist only as a Medium-export HTML file under the blog export folder and not in blog-content.json (unverified). Find why, fix it, check whether other posts from the same import have the same problem, report the count. Part 1 of that mail (the name in one post) is Docs'.
