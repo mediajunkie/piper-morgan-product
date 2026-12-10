@@ -4,6 +4,13 @@
 
 **Pace note (12-09 `22:21`, Exec 01M9F9QDD8, CIO's 22:07 read at 85%):** Thursday is quiet until the 21:00 reset: no new builds, finish units in hand. 2577 now starts with 2578 after the reset, not Thursday morning. Sprint 4 starts Friday with fresh room.
 
+**Re-read Thu 12-10 `09:34` against the morning's state.** Changes since last night:
+- A second account-boundary fix (the work-items routes, found by Lead 12-09; details private until its record) is **served** in promotion 26 at 07:04 and passed by HOST; its record issue follows Lead's decisions.log line. Arch's class rule is placed as 2601 (sprint 4).
+- The same promotion hid Insights, Work Items and Advanced Settings (CXO: passes served for a non-admin; the admin half needs xian's eyes). Web's read found a false "Success Rate 0%" on the Learning page: 2602, placed in the honesty lane, after the reset.
+- **xian decided S2 at 06:42:** the in-repo mail moves out of the public tree in sprint 5 (2600, CIO), no history rewrite.
+- 2585 closed. Main is green. Open Production is 392.
+- Nothing else in the goals below moved overnight (each issue re-read open with `gh`). The capacity line stands: 2601 and 2602 are smalls and replace nothing.
+
 ## What landed early (from the outside review, 12-08 and 12-09)
 
 - **Served:** the standup identity fix (2584, P0); the narrow dependency upgrade (2587; it closes the one advisory path that was ours, crafted PDFs; waits on xian's fresh-sign-in check).
