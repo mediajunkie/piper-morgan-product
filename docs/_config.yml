@@ -52,6 +52,8 @@ exclude:
   - internal/architecture/essence-v1.1-draft-commitment-6-and-prd-note-2026-10-24.md
   - internal/architecture/evolution
   - internal/architecture/investigation-039-canonical-handler-routing.md
+  - internal/architecture/plan-2580-chat-module-extraction-2026-12-09.md
+  - internal/architecture/plan-2582-one-event-loop-2026-12-09.md
   - internal/architecture/reviews
   - omnibus-logs
   - public/comms

@@ -1,0 +1,83 @@
+# Plan: extract the chat module by intent family (issue 2580)
+
+**Author:** Arch, 2026-12-09. **Status:** plan for Lead to build in PPM's order. The ceiling half of 2580 already landed (`chat_module_lines`, "at most", 22,883).
+**Source:** an outside review's finding A1 (Major), agreed 12-08 (mail 01M9BV88AK).
+
+## What exists today (measured 12-09 on origin/main)
+
+`services/intent/intent_service.py` is 22,883 lines. Almost all of it is one class: `IntentService`, lines 1141 to 22883, with 203 methods totalling 21,426 lines.
+
+Its methods group by name into these families (a heuristic split by name; it is the sizing, not the cut):
+
+| Family | Lines | Largest methods |
+|---|---|---|
+| Pipeline (turn processing, dispatch) | 3,961 | `_process_intent_internal` 2,577; `_dispatch_action_rail` 556; `_maybe_dispatch_multi_intent_inversion` 433; `process_intent` 395 |
+| GitHub issues | 3,859 | `_handle_create_issue` 692; comment 412; close 402; reopen 396; update 393; review 324; list 314 |
+| Todos and lists | 1,043 | |
+| Standup | 867 | `_handle_standup_query` 460 |
+| Documents | 714 | `_handle_update_document_notion` 342 |
+| Calendar, meetings, week | 591 | |
+| Projects | 166 | |
+| Everything else (attention, changes, floor, productivity, shared helpers) | 10,225 | `_handle_attention_query` 437; `_handle_changes_query` 279 |
+
+**The precedent exists.** `services/intent_service/` already holds about 80 extracted modules. `document_handlers.py` is the handler-shaped one: module functions that call existing services, imported lazily inside the method that uses them.
+
+**The real coupling is the tests, not the callers.**
+- 136 test files read the module's source text: 267 references to `intent_service.py` or `inspect.getsource`. Most are source pins, such as "the only read of X is the refusing comparison". Moving a method out of the file breaks every pin that greps the file for it.
+- 17 test files patch `IntentService` methods by name (30 references).
+
+## The rules for every move
+
+1. **One family per change, by moving code, never rewriting it.** A method's body moves unchanged into `services/intent_service/handlers/<family>.py` as a module-level async function, `async def handle_<name>(svc: "IntentService", ...)`. `svc` is the service instance; the function reads only what the old method read from `self`.
+2. **The method stays as a one-line delegator** until no test patches it by name. Then it is deleted in a later change. This keeps the 17 patching files working without edits in the move itself.
+3. **No behaviour change in a move.** The diff is moves plus imports. The full suite and the corpus run must be unchanged. Any fix found while moving is its own commit, before or after.
+4. **The ceiling is lowered in the same commit**, to the new count (2580's "at most" rule).
+5. **No new dispatch sites.** Registration stays in `workflow_entries.py`, and `MAX_DISPATCH_SITES` never rises.
+6. Read `docs/internal/architecture/current/intent-routing-stack.md` before the pipeline step, and update it in that step.
+
+## Steps
+
+**Step 0: make the source pins follow the code (one change, tests only).**
+- Add one test helper, `chat_path_source()`. It returns the text of `intent_service.py` plus every file under `services/intent_service/handlers/`, each with its path as a header line.
+- Move the 136 files' source reads onto it: a scripted replace, then a read of each changed assertion.
+- A pin that must hold for one file only (for example "this name appears exactly once in the module") says which file. The helper exposes per-file text too.
+- With this landed, a move never breaks a pin that is still true, and a pin that breaks is telling the truth.
+
+**Step 1: GitHub issues (3,859 lines).**
+- It is the largest self-contained family, and its seven handlers share helpers (`_router_list_issue_args` and others at module top). Those helpers move with it.
+- The typed-number write gate (2459, 2460) moves untouched. HOST reads this step, because it is the write path to people's repositories.
+
+**Step 2: standup, documents, calendar, todos and lists, projects.** One change each. Each is under 1,100 lines and is mostly handler methods.
+
+**Step 3: the "other" 10,225 lines.**
+- First a sorting read: which are shared helpers, used by several families, and which are handlers. That read is a short note on the issue, and it decides the cut.
+- Helpers move to `services/intent_service/chat_helpers.py` (or join an existing module that already owns the concept).
+- Attention, changes, floor and productivity each become a handlers module.
+
+**Step 4: the pipeline, last.**
+- `_process_intent_internal` (2,577 lines) is split into named stages along the routing stack's own layers: pre-classification, classification, the rails, dispatch, and the reply floor.
+- This is the one step that changes structure, not just location. It gets its own short plan from me after steps 1 to 3 land, against the routing-stack doc and the corpus.
+- Target after step 4: `intent_service.py` holds the class, its constructor, `process_intent` and the delegators. Somewhere around 2,000 lines, to be measured, not promised.
+
+**Step 5: delete the delegators** that no test patches any more, file by file, lowering the ceiling each time.
+
+## Acceptance per step
+
+- The full suite and the corpus run are unchanged: same pass count, same skip count, no new xfail.
+- The ceiling is lowered to the measured count.
+- `git diff --stat` shows moves and imports only (moved bodies byte-identical, checked by a diff of each moved function's text between old and new place).
+- No route, dispatch site or reply text changed.
+- Each step is one landing; I validate it against this plan.
+
+## Not in this plan
+
+- Splitting `IntentService` into several services, or changing its constructor's dependencies. That is a later design question, once the code is visible in families.
+- The classifier and the router prompt files.
+
+## Verified how
+
+- An `ast` pass over the file: top-level spans, `IntentService` method count and lines, the largest methods, and the name-based family totals above.
+- The `services/intent_service/` listing and `document_handlers.py`'s head.
+- git grep counts in `tests/` of source reads (267 in 136 files) and of `IntentService` patches (30 in 17 files).
+- The `MAX_DISPATCH_SITES` references.
+- Not run: any move, the suite, the corpus.
