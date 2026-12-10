@@ -8,6 +8,10 @@ set -uo pipefail
 V3="$(cd "$(dirname "$0")" && pwd)/mail-send.sh"
 [ -f "$V3" ] || { echo "missing $V3"; exit 1; }
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=t@t
+# The cases below send between seats that are on mail v4 now, which the v4-route check refuses since 11-23.
+# This harness tests the v3 bridge's mechanics, so it takes the documented fallback for every send (CIO 12-09;
+# 9 of 67 cases had been failing on that refusal alone).
+export PIPER_V3_FALLBACK="test-mail-send.sh: v3 mechanics under test"
 T="$(mktemp -d "${TMPDIR:-/tmp}/mailtest.XXXXXX")"
 trap 'rm -rf "$T"' EXIT
 PASS=0; FAIL=0
@@ -26,8 +30,10 @@ printf 'manifest\n' > "$SEED/mailboxes/lead/read/MANIFEST.md"
 : > "$SEED/mailboxes/cxo/inbox/.gitkeep"
 git -C "$SEED" add -A; git -C "$SEED" commit -qm "seed"; git -C "$SEED" push -q origin HEAD:main
 SRC_SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
-# mail-send.sh runs the #1691 / #1845 / #1616 guards out of $REPO/scripts, so each clone needs them (untracked)
-clone(){ git clone -q "$ORIGIN" "$T/$1"; mkdir -p "$T/$1/scripts"; cp "$SRC_SCRIPTS"/check_autoclose_keywords.py "$SRC_SCRIPTS"/mailbox_bearer_lint.py "$SRC_SCRIPTS"/mailbox_filename_lint.py "$SRC_SCRIPTS"/stamp_check.py "$SRC_SCRIPTS"/draft_births.py "$SRC_SCRIPTS"/session_trailers.sh "$T/$1/scripts/"; }   # a fresh worktree-clone = one agent
+# mail-send.sh runs the #1691 / #1845 / #1616 guards out of $REPO/scripts, so each clone needs them (untracked).
+# v4_route_hint.py too (CIO 12-09): without it python exits 2, which mail-send.sh reads as the v4 refusal, so
+# every send in this harness was refused from 11-23 (when the check became a refusal) until this line.
+clone(){ git clone -q "$ORIGIN" "$T/$1"; mkdir -p "$T/$1/scripts"; cp "$SRC_SCRIPTS"/check_autoclose_keywords.py "$SRC_SCRIPTS"/mailbox_bearer_lint.py "$SRC_SCRIPTS"/mailbox_filename_lint.py "$SRC_SCRIPTS"/stamp_check.py "$SRC_SCRIPTS"/draft_births.py "$SRC_SCRIPTS"/session_trailers.sh "$SRC_SCRIPTS"/v4_route_hint.py "$T/$1/scripts/"; }   # a fresh worktree-clone = one agent
 
 echo "── T1: happy-path add (memo lands on origin/main) ──"
 clone wtA
@@ -467,6 +473,24 @@ AU_OUT=$(PIPER_REPO="$T/wtAU" bash "$V3" "mail(au): auth" mailboxes/cxo/inbox/me
 rm -f "$ORIGIN/hooks/pre-receive"
 [ "$AU_RC" -ne 0 ] && printf '%s' "$AU_OUT" | grep -q "refused by AUTHENTICATION" && ok "auth refusal named (rc $AU_RC)" || no "auth refusal not named (rc $AU_RC)"
 printf '%s' "$AU_OUT" | grep -qE "persistent contention|attempt 2" && no "still retried or said contention" || ok "no retry, no 'contention'"
+
+echo ""
+echo "── T-edit (12-09): MAIL_EDIT_EXISTING edits files already on origin/main; new files still refused ──"
+clone wtED
+printf -- '---\nfrom: a\ndate: 2026-01-01 09:00 PT\n---\nold body\n' > "$T/wtED/mailboxes/cxo/inbox/memo-ed.md"
+PIPER_REPO="$T/wtED" bash "$V3" "mail(ed): seed old memo" mailboxes/cxo/inbox/memo-ed.md >/dev/null 2>&1
+git -C "$T/wtED" fetch -q origin; git -C "$T/wtED" merge -q origin/main 2>/dev/null
+printf -- '---\nfrom: a\ndate: 2099-01-01 09:00 PT\n---\nedited body\n' > "$T/wtED/mailboxes/cxo/inbox/memo-ed.md"
+PIPER_REPO="$T/wtED" bash "$V3" "mail(ed): plain edit" mailboxes/cxo/inbox/memo-ed.md >/dev/null 2>&1; ED_RC=$?
+[ "$ED_RC" -ne 0 ] && ok "without the flag, a stamp ahead of the clock is refused (rc $ED_RC)" || no "plain edit with a future stamp went through"
+ED_OUT=$(MAIL_EDIT_EXISTING="reviewed rename, test" PIPER_REPO="$T/wtED" bash "$V3" "mail(ed): edit existing" mailboxes/cxo/inbox/memo-ed.md 2>&1); ED_RC=$?
+git -C "$T/wtED" fetch -q origin
+[ "$ED_RC" = 0 ] && git -C "$T/wtED" show origin/main:mailboxes/cxo/inbox/memo-ed.md | grep -q "edited body" && ok "edit-existing lands the edit" || no "edit-existing did not land (rc $ED_RC): $ED_OUT"
+git -C "$T/wtED" log -1 --format=%B origin/main | grep -q "Mail-Edit-Existing: reviewed rename, test" && ok "reason in the commit body" || no "reason missing from the commit body"
+printf 'brand new\n' > "$T/wtED/mailboxes/cxo/inbox/memo-new-ed.md"
+MAIL_EDIT_EXISTING="x" PIPER_REPO="$T/wtED" bash "$V3" "mail(ed): sneak a new file" mailboxes/cxo/inbox/memo-new-ed.md >/dev/null 2>&1; ED_RC=$?
+git -C "$T/wtED" fetch -q origin
+[ "$ED_RC" = 2 ] && gone "$T/wtED" mailboxes/cxo/inbox/memo-new-ed.md && ok "a new file is refused in edit mode (rc 2)" || no "new file not refused in edit mode (rc $ED_RC)"
 
 echo "════════ RESULT: $PASS passed, $FAIL failed ════════"
 [ "$FAIL" = 0 ] && exit 0 || exit 1

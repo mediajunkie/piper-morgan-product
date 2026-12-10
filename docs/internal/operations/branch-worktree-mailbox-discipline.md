@@ -207,6 +207,8 @@ Origin: 2026-06-07 — a Lead Dev Phase-3 re-scope request to Architect lived on
 
 ---
 
+**Editing mail that already exists (2026-12-09, CIO, on Lead's company-name change).** A reviewed content edit to files already on origin/main, such as a rename across old copies or an S2 sweep, isn't a new send. Use `MAIL_EDIT_EXISTING='<why>' scripts/mail-send.sh "mail(role): subject" <paths>`. It refuses unless every path exists on origin/main and on disk, so no add, delete or move can ride it. It skips only the three checks written for new memos: the stamp, the draft age and the v4 route. It writes the reason into the commit body as `Mail-Edit-Existing:`. Every other guard still runs.
+
 ## Rule 4 — Branch/worktree registry
 
 **Status: ADOPTED in shape; auto-population script IN FLIGHT**

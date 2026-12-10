@@ -133,6 +133,34 @@ then
     exit 1
 fi
 
+# --- EDIT-EXISTING MODE (CIO 2026-12-09, Lead's ask 01M9EZP4WW): a reviewed content edit to mail files that
+# already exist on origin/main (the company-name change; S2's later sweeps) is not a new send. The stamp,
+# draft-age and v4-route checks below judge NEW memos, so an old copy keeps its original date: and its
+# v4-only parties and is refused by both. MAIL_EDIT_EXISTING='<why>' skips only those three, and only after
+# every passed path is checked to exist on origin/main and on disk (no add, no delete, no move rides this
+# mode). Every other guard here still runs: the subject, bearer, path-length, nesting, gravestone and
+# retired-box guards above and below, the #1731 stale-base refusal and the #1840 intent check. The reason
+# goes into the commit body.
+EDIT_MODE=""
+if [ -n "${MAIL_EDIT_EXISTING:-}" ]; then
+    for f in "$@"; do
+        if [ ! -f "$REPO/$f" ] || ! G cat-file -e "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}:$f" 2>/dev/null; then
+            echo "mail-send: ⛔ REFUSING — MAIL_EDIT_EXISTING is for edits to files already on origin/main, and '$f' is new or deleted. Send new mail without it. Nothing was sent." >&2
+            exit 2
+        fi
+    done
+    if ! printf '%s' "$MAIL_EDIT_EXISTING" | python3 "$REPO/scripts/check_autoclose_keywords.py" -; then
+        echo "mail-send: ⛔ REFUSING — the MAIL_EDIT_EXISTING reason failed the commit-message guard (it goes into the commit body). Nothing was sent." >&2
+        exit 1
+    fi
+    EDIT_MODE=1
+    MSG="$MSG
+
+Mail-Edit-Existing: $(printf '%s' "$MAIL_EDIT_EXISTING" | tr -s '[:space:]' ' ')"
+    echo "mail-send: edit-existing mode ($# file(s), all on origin/main): stamp, draft-age and v4-route checks skipped; reason in the commit body." >&2
+fi
+
+if [ -z "$EDIT_MODE" ]; then
 # --- STAMP GUARD at the doorway (xian 2026-10-16, "Yes, date-check seems sound", via Exec): a memo's
 # `date:` must be a reading of the clock. 7 of 10 roles wrote guessed times in the week of 10-09; the
 # prose rule (duty-cycle-tick v1.50) didn't hold. Blocks a time ahead of now or an HH:Mx form
@@ -163,6 +191,7 @@ V4_RC=0
 if [ "$V4_RC" -eq 2 ]; then
   exit 2
 fi
+fi  # end of the new-mail-only checks skipped by MAIL_EDIT_EXISTING
 
 # Gravestoned-recipient guard: mailboxes/pard/ was ruled an orphan by PM 2026-09-12 (only PM team
 # members have mailboxes in this repo) — Pard's real inbox is ~/Development/mediajunkie/docs/mail/,
