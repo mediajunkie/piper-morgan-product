@@ -4,7 +4,7 @@ alt: ''
 caption: ''
 ---
 
-# [Title: yours, once the throughline settles. Calendar still says "A Deletion Can Fail Its Own Gate"]
+# Taking Out the Tripwire
 
 *November 13–26, 2026*
 
@@ -21,7 +21,7 @@ caption: ''
 - The cost showed up on beta: "add renew passport to my personal list" was declined as outside the professional scope, because of the word "personal"
 - Worth saying: in April the team knew this was a risk and wrote it down. The false-alarm test that cleared the check had no requests containing those words
 
-# Beat 3: The obvious fix, with the fence check built in (Nov 13, 13:21)
+# Beat 3: Chesterton's Word List (Nov 13, 13:21)
 
 - Arch ruled: delete the word list. Our own architecture rules say code doesn't get to decide meaning by matching strings
 - But the ruling wasn't blind. It came with a condition: after the deletion, every real violation the test probes declined before must still be declined, and no ordinary request may be declined
@@ -75,7 +75,7 @@ caption: ''
   - (a) In layered safety, you don't know which layer is doing the work until you take one away on paper and measure.
   - (b) The part you call brittle may be propping up the part you trust.
   - (c) The fix that had been sitting unused since April (a wiring story, like "The Trust Gate That Wasn't").
-- Title: deliberately left to you. A few in your register, if useful: "What Was the Word List Holding Up?", "Chesterton's Word List", "Taking Out the Tripwire". Your call once the throughline is set.
+- Title: your lean (12-10) is "Taking Out the Tripwire", with "Chesterton's Word List" as a section heading (beat 3, where the fence check sits). Confirm it as final when you write the 12-10 footer, which teases it. The calendar row changes then.
 - Slot: Sat 2026-12-12, insight. Dateline Nov 13 to 26. Shorten to Nov 13 if you drop beat 6.
 
 ## Sources by beat
