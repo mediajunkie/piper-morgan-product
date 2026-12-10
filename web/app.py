@@ -545,6 +545,15 @@ RouterInitializer.mount_router(
     "Transparency API (Issue #1018 audit-log surface)",
 )
 
+# Issue 2588 (Arch's ruling, 2026-12-09): these four were mounted from the lifespan
+# (APIRouterMountingPhase), so the route table changed when the app started, which is
+# how the re-mount defect of issue 2585 hid. Every router is now mounted here, at
+# import; only plugin routers, which exist after plugin start-up, mount later.
+RouterInitializer.mount_router(app, "web.api.routes.standup", "router", "Standup API")
+RouterInitializer.mount_router(app, "web.api.routes.learning", "router", "Learning API")
+RouterInitializer.mount_router(app, "web.api.routes.health", "router", "Health API")
+RouterInitializer.mount_router(app, "web.api.routes.api_keys", "router", "API Keys API")
+
 # #1462 unit 4: the MCP OAuth 2.1 authorization server lives HERE, in alpha,
 # because alpha is the host that holds the user's login session — the MCP server
 # (mcp.pipermorgan.ai) stays a pure resource server. Not RouterInitializer: these
