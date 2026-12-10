@@ -156,6 +156,7 @@ fi
 # retired-box guards above and below, the #1731 stale-base refusal and the #1840 intent check. The reason
 # goes into the commit body.
 EDIT_MODE=""
+DRAFT_AGE=""   # set below for new mail; edit mode skips that step, and set -u stops on an unset read (Lead, 12-09)
 if [ -n "${MAIL_EDIT_EXISTING:-}" ]; then
     if [ -z "${MAIL_EDIT_REVIEWED:-}" ]; then
         echo "mail-send: ⛔ REFUSING — MAIL_EDIT_EXISTING needs MAIL_EDIT_REVIEWED='<mail id or issue of the pass on this diff>' (HOST's condition). Nothing was sent." >&2
@@ -176,8 +177,9 @@ if [ -n "${MAIL_EDIT_EXISTING:-}" ]; then
         exit 1
     fi
     EDIT_MODE=1
-    # The patch-id of exactly this change (HOST, 01M9F0XM63): compare it with the id of the diff the reviewer passed.
-    PATCH_ID=$(G diff "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}" -- "$@" | G patch-id --stable | cut -d' ' -f1)
+    # The patch-id of exactly this change (HOST, 01M9F0XM63), zero-context (-U0) so it equals the id of a zero-context
+# review copy (12-09: Lead had to recompute by hand because the full-context form differed).
+    PATCH_ID=$(G diff -U0 "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}" -- "$@" | G patch-id --stable | cut -d' ' -f1)
     MSG="$MSG
 
 Mail-Edit-Existing: $(printf '%s' "$MAIL_EDIT_EXISTING" | tr -s '[:space:]' ' ')
