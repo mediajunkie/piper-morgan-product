@@ -4,7 +4,7 @@ number: 75
 title: "Configuration / Personalization Ownership — Per-User Scoping for Instance Config"
 status: "v0.2 ACCEPTED"
 valid_from: "2026-07-06"
-last_updated: "2026-12-01"
+last_updated: "2026-12-10"
 ---
 
 # ADR-075: Configuration / Personalization Ownership — Per-User Scoping for Instance Config
@@ -51,6 +51,9 @@ The user-facing contract this protects: **a user's Piper must never surface anot
 ---
 
 ## Decision
+
+> **Amendment (2026-12-10, Arch): learning has one home.** The `personalization_contexts` row gains a `learned` section, kept apart from what the person typed. It holds accepted items only, and they are proposed through ADR-086's grants. It is per person and never pooled, and it is covered by export and erase. Ruling and history: `docs/internal/architecture/learning-history-and-canonical-store-2026-12.md`, section 4.
+
 
 ### D1 — The three-category taxonomy (scope by category, never blanket)
 
