@@ -22,27 +22,19 @@ At my urging, the agents too a number of steps to check whether any page could s
 
 I ruled that we had to complete any needed isolation work before I sent out any more beta invitations, calling these tenancy risks "must-do P0 issues" and my chief of staff agent (Exec) recorded it as "No invitations of any kind go out until this is sorted."
 
+We made lifting the hold a sprint goal.
+
 # A proper attribution
 
 The GitHub permission page names the app's owner, and the owner was my personal account (mediajunkie). To remedy this, we also agreed that I should set up a Piper Morgan organization on GitHub and remake the app for connecting under that org, so that the authentication screen would make more sense. 
 
 I created the GitHub organization, moved both connection apps into it, and updated the callback URLs (how the authentication flow redirects the user back to Piper Morgan). along the may, my chief architect (Arch)  found a real gap in how the callbacks were checked, and it went on the must-fix list too.
 
-# Beat 5: Writing down what "sorted" means (Nov 5 to 7)
+# In the meantime
 
-- Nov 5: alpha should redirect to beta ("yes, alpha should now redirect to beta (imho)"), one front door before the first invite
-- Nov 6: "lift the hold" became a sprint goal
-- Nov 7: the invitation policy was accepted. It names three things that hold invitations: tenancy (whose work is whose), overreach (asking for more access than needed) and the front door
-- It treats rough edges as known issues, not reasons to hold
-- Its own line: "An invitation is a promise to a stranger that their work stays theirs."
-- And its last word: "xian says go. Silence isn't a go."
+It took until the following sprint to fully clear all the issues and lift the hold on new beta invitations. We also fully retired the old alpha URL. I personally verified that one Piper account could not access the GitHub connection of another, and I did finally life the hold just recently.
 
-# Beat 6: Where it stands now (re-check the week you write)
-
-- As of 12-05: all three things that held invitations are done. The narrower GitHub access and the published GitHub App closed by Dec 1. The single front door (one public beta address, the old alpha address forwarding to it) closed Dec 4 at 17:43, after your three setup steps
-- Dec 5, 07:43: your own last check passed (a second account of yours was refused a GitHub login your first account already holds)
-- Dec 5, 07:52: you lifted the hold ("Yes, lift!"). Next, the invitation note goes out from your own mailbox
-- That's your ending: a month of holding the door, then opening it yourself. Re-check before you write whether the first invitations have actually gone out, and say only what has happened
+It took nearly a month of fixing, checking, and manually verifying before I felt OK about opening the doors again, but I'd rather take a little more time than put my users' data or privacy at risk, even in a private beta.
 
 ---
 
