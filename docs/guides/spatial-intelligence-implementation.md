@@ -114,7 +114,7 @@ return {
 - `_format_consolidated_priorities()` - Brief top priority mention
 - `_format_standard_priorities()` - Top priority with context
 
-**Notes**: Removed hardcoded "VA Q4 Onramp" and "Kind Systems" references during implementation.
+**Notes**: Removed hardcoded "VA Q4 Onramp" and "a government digital-services firm" references during implementation.
 
 ### ✅ _handle_guidance_query
 **Lines**: 501-568
@@ -210,7 +210,7 @@ return {
 | Handler | Lines | Formatting Methods | Notes |
 |---------|-------|-------------------|-------|
 | STATUS | 45 | 3 methods | Removed hardcoded VA content |
-| PRIORITY | 90 | 3 methods | Removed hardcoded VA Q4/Kind Systems |
+| PRIORITY | 90 | 3 methods | Removed hardcoded VA Q4/a government digital-services firm |
 | TEMPORAL | 128 | Inline | Calendar integration complexity |
 | GUIDANCE | 89 | 4 methods (1 shared) | Refactored time-based logic |
 | IDENTITY | 20 | 3 methods | Minimal adjustment |

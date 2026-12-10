@@ -43,7 +43,7 @@ Surface column indicates where the innovation lives if Captured (or where it wou
 | 13 | CLAUDE.md "Session Log Maintenance (NON-NEGOTIABLE)" section | `CLAUDE.md` | Apr 19 | same as #12 |
 | 14 | CLAUDE.md "Git Worktrees" section | `CLAUDE.md` | Apr 22 | branch collision incident |
 | 15 | CLAUDE.md "Mailbox Discipline" section + `check-branch.sh` enforcement | `CLAUDE.md` + hook | Apr 26 | Ship #040 kickoff trapped on feature branch |
-| 16 | DECISIONS.md cross-project practice | repo root + per-project | Apr 18 | Klatch + OpenLaws cross-pollination |
+| 16 | DECISIONS.md cross-project practice | repo root + per-project | Apr 18 | Klatch + legal-tech project cross-pollination |
 | 17 | Workstream memo naming standard | `docs/internal/development/weekly-ship-process-guide.md` §Workstream memo naming convention (corrected 2026-08-30 — the originally-cited memo filename has no git history; the standard's live home is this guide, per Apr 19 omnibus's own "Effective Ship #040 onward" framing) | Apr 19 | Apr 19 six-way variant observation |
 | 18 | Verifiable-claims discipline | `docs/internal/development/methodology-core/methodology-25-WORKSTREAM-REVIEW-CADENCE.md` §Verifiable-Claims Discipline (corrected 2026-08-30 — same as #17: the cited memo filename has no git history; methodology-25 is where the norm actually lives and is enforced today, and still names the phantom memo as its own citation) | Apr 19 | HOST superlative caught in Ship #039 fact-check |
 | 19 | Per-memo commit-and-push norm | `CLAUDE.md` Mailbox Discipline section | Apr 26 (CXO origination) | CXO operational discipline established |
@@ -136,7 +136,7 @@ stated.
 ## Standing CIO Watch List (Cross-Pollination Feed)
 
 **Superseded wholesale by `docs/briefs/cross-pollination/current.md` (checked 08-25)** — that brief
-is actively maintained (dated to today, sourced from live commit logs across Klatch/OpenLaws/other
+is actively maintained (dated to today, sourced from live commit logs across Klatch/legal-tech project/other
 DinP projects, with per-issue "Sources Read" sections), a substantially higher-fidelity artifact than
 this static list ever was. The 7 bullets below are last-touched ~April 2026 with no update mechanism;
 several (Klatch AAXT/MAXT, six-failure-mode taxonomy) are already superseded by the current brief's
@@ -147,7 +147,7 @@ going forward, not this list.**
 - ~~Klatch six-failure-mode taxonomy~~ — superseded by cross-pollination brief
 - ~~Klatch scaffolded probing implementation~~ — superseded by cross-pollination brief (and its own
   trigger, #927-930, closed months ago with no walkthrough — see Emerging-tier disposition above)
-- OpenLaws coffee-spill handoff pattern — anticipatory continuity-memo origination; informed
+- legal-tech project coffee-spill handoff pattern — anticipatory continuity-memo origination; informed
   Pattern-065 (historical note, Pattern-065 is now Proven)
 - DinP five-layer context model (RFC-001) — shared vocabulary across all DinP projects; CIO
   endorsement Apr 1

@@ -2394,3 +2394,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2595	OPEN	Production	PROD-TECHDEBT - General Cleanup	USAGE-CAP-FAIL-CLOSED: start-up fails if the usage-cap middleware can't register	owner:lead		
 2596	OPEN	Production	PROD-TECHDEBT - General Cleanup	ENV-READS-DOCUMENTED: every environment variable read is documented; a shrink-only ratchet on the read count	owner:lead		
 2597	OPEN	Production	PROD-TECHDEBT - General Cleanup	SERVICE-CONTAINER-ONCE: measure whether start-up initializes the service container twice	owner:lead		
+2598	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	PUBLIC-REPO-INVENTORY stage 2: classify the public files that may hold outside details or old findings (no removals)	owner:host		
+2599	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	ROSTER-GUARD: a local pre-commit check against a salted hash list of outside people's details (no seat holds the names)	owner:cio		

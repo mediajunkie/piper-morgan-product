@@ -114,7 +114,7 @@ The ResponsePersonalityEnhancer emerged because:
 - 666 subscribers (!)
 - 42% open rate on Ship #007
 - Senior dev burned through Max subscription in weekend (different approach than ours)
-- Piper's privacy-preserving patterns helping OpenLaws project
+- Piper's privacy-preserving patterns helping a legal-tech project
 
 📈 **The Compound Effect**
 

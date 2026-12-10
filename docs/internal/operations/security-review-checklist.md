@@ -13,7 +13,7 @@
 ### File Security
 
 - [ ] PIPER.md contains zero personal data
-  - [ ] No mentions of: Q4, VA, DRAGONS, Kind Systems, Christian, xian
+  - [ ] No mentions of: Q4, VA, DRAGONS, a government digital-services firm, Christian, xian
   - [ ] No specific project names
   - [ ] No team structures or company info
   - [ ] No individual preferences or examples
