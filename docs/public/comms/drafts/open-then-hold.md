@@ -1,7 +1,7 @@
 ---
 image: 'open-then-hold-tiny-mark-mighty-printing-press.jpg'
 alt: 'An editor grips the red stop lever of a printing press as a translucent operator points to a tiny mark on the proof, with one invitation still between the rollers.'
-caption: ''
+caption: '"Good thing we checked the fine print!"'
 ---
 
 # Stop the Presses!
