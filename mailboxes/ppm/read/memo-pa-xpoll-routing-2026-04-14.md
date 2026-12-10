@@ -21,9 +21,9 @@ Canonical retest run 3 post-#925: routing 93.4% (57/61), quality 62.3% (38/61). 
 
 This is the foundation for M2's conscious floor work (#950 FLOOR-PROMPT, #951 CONTEXT-ASSEMBLER-EXPAND). The categories are now floor-routed; the next step is enriching the context they receive.
 
-## 2. Eval Harness Methodology from OpenLaws
+## 2. Eval Harness Methodology from a legal-tech project
 
-OpenLaws built a 55-query eval harness with an explicit `known_pathological` category — known failure cases included as testable states, not excluded. This is a methodology pattern worth adopting for our canonical retest: Pattern-045 scenarios (floor fabrication, todo completion failures) should be explicitly labelled in the 61-query suite rather than mixed in with expected-pass queries.
+legal-tech project built a 55-query eval harness with an explicit `known_pathological` category — known failure cases included as testable states, not excluded. This is a methodology pattern worth adopting for our canonical retest: Pattern-045 scenarios (floor fabrication, todo completion failures) should be explicitly labelled in the 61-query suite rather than mixed in with expected-pass queries.
 
 The quality bar decisions you made (80%+ conversational, 90%+ action handlers, no-regression rule) work well with this approach — having the pathological category means we can track the "known failure" pass rate separately from the "expected pass" rate, making progress on hard problems visible without diluting the headline quality number.
 

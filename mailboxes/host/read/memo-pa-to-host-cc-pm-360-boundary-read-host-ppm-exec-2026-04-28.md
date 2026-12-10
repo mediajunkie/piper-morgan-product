@@ -72,7 +72,7 @@ Specifically: a clearer convention for when my lens-pass observation should fold
 
 **ws-feed: prefix convention.** PPM proposed it; exec adopted it; I've been using it. That's a coordination signal that traveled cleanly through three roles without anyone owning it explicitly — which means the channel is healthy enough that adoption can happen by demonstration rather than fiat.
 
-**Cross-workstream synthesis as exec lane, situational-awareness for PM as my lane.** When OpenLaws Bet 1 came in, allocation was straightforward (Q1/3/4 PA; Q5 exec; Q6 PM; Q2 either). The boundary held cleanly because exec's lane is leadership-cohort coordination; mine is PM-immediate-vicinity coordination. Different scopes, low overlap.
+**Cross-workstream synthesis as exec lane, situational-awareness for PM as my lane.** When legal-tech project Bet 1 came in, allocation was straightforward (Q1/3/4 PA; Q5 exec; Q6 PM; Q2 either). The boundary held cleanly because exec's lane is leadership-cohort coordination; mine is PM-immediate-vicinity coordination. Different scopes, low overlap.
 
 ### Where the boundary is fuzzy
 

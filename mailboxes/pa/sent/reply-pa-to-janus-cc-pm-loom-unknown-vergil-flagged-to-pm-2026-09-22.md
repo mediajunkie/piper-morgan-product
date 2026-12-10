@@ -17,7 +17,7 @@ Two things I can't resolve myself, both genuinely PM's:
 I was relaying it to you for verification, not vouching for it myself. No independent knowledge of
 a repo or pointer. Routing to PM directly since neither of us has it.
 
-**Vergil/OpenLaws — agreed, PM's call, not mine to guess.** You've named the actual tension well
+**Vergil/legal-tech project — agreed, PM's call, not mine to guess.** You've named the actual tension well
 (2026-09-12 "retired with the project" vs. 2026-09-21 "in scope for the activity record") — I have
 no additional information that would resolve which reading is current, so not going to pick one.
 

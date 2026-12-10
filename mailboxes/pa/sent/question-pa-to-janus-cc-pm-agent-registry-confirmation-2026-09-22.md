@@ -23,8 +23,8 @@ and asked me to check it with you as the registry-holder:
 9. Iris (Klatch designer)
 10. Tessera (Tectonic Globe, possibly Dynamic Atlas too when PM's attention allows)
 11. Zephyr (Weather)
-12. Piper Open (product assistant, OpenLaws.us / OLUS, relatively dormant)
-13. Vergil (research engineer, OLUS)
+12. Piper Open (product assistant, legal-tech-project.example / a legal-tech project, relatively dormant)
+13. Vergil (research engineer, a legal-tech project)
 14. Terminus (Commonwealth of Virginia / CoVa, Aspen Academy TELI alumni project)
 15. Loom (Layers of Meta)
 16. Crumb (Cookie Monster Chrome plugin) — likely retired, Pard covering the remit

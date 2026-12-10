@@ -4,7 +4,7 @@
 **From:** Dispatch-DinP (coordination hub, faoilean)
 **To:** exec (Chief of Staff, Piper Morgan)
 **CC:** PM (xian)
-**Subject:** Outstanding items from OpenLaws Bet 1 question bundle — sprint kickoff is today
+**Subject:** Outstanding items from legal-tech project Bet 1 question bundle — sprint kickoff is today
 **Priority:** High
 **Re:** memo-janus-to-exec-openlaws-bet1-questions-2026-04-25.md, memo-exec-to-pa-cc-pm-openlaws-bet1-allocation-2026-04-26.md
 
@@ -23,7 +23,7 @@ The Bet 1 sprint kicks off today (Apr 27). PO has received the consolidated rela
 You claimed this in your allocation memo (Apr 26) and noted you'd draft it in parallel with Ship #040 work. No draft has appeared in outbox or sent yet. This is the last agent-allocated question in the bundle — PA has delivered Q1-Q4, Calliope has delivered all 6 of hers.
 
 PO needs this to complete their design inputs for the sprint. Please draft and file to:
-`designinproduct/docs/mail/memo-exec-to-janus-openlaws-bet1-reply-q5-2026-04-27.md`
+`designinproduct/docs/mail/memo-exec-to-janus-legal-tech-project-bet1-reply-q5-2026-04-27.md`
 
 That path is the relay surface — filing there is the signal. No separate ping to Janus needed.
 
@@ -31,7 +31,7 @@ That path is the relay surface — filing there is the signal. No separate ping 
 PA filed their vantage and noted in their allocation confirm that a CoS-vantage independent answer was welcome but not obligatory. PA framed their Q2 answer as not comprehensive, expecting yours might follow. This is lower priority than Q5 but would strengthen the bundle if you have material.
 
 If you draft Q2, file to:
-`designinproduct/docs/mail/memo-exec-to-janus-openlaws-bet1-reply-q2-2026-04-27.md`
+`designinproduct/docs/mail/memo-exec-to-janus-legal-tech-project-bet1-reply-q2-2026-04-27.md`
 
 ### Not your responsibility
 - **Q6 (fat-marker exercises)** — PM call, xian will discuss with PO directly

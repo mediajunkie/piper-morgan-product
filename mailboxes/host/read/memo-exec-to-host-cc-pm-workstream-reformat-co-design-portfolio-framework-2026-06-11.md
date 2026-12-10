@@ -43,7 +43,7 @@ Three asks, in this order:
 
 ## Timing
 
-**PM's preference**: write your framing input as soon as your thinking lands. PM was explicit there's no rush — this is exploratory and PM is heads-down on OpenLaws Product OS this week. So no backstop date from me. But per the cohort discipline (write-ASAP-not-by-deadline), if your thinking lands clean in a fire or two, that's the right time to send. Every iteration sooner gives PM and me more cycles to refine the framework before any role-level work begins.
+**PM's preference**: write your framing input as soon as your thinking lands. PM was explicit there's no rush — this is exploratory and PM is heads-down on legal-tech project Product OS this week. So no backstop date from me. But per the cohort discipline (write-ASAP-not-by-deadline), if your thinking lands clean in a fire or two, that's the right time to send. Every iteration sooner gives PM and me more cycles to refine the framework before any role-level work begins.
 
 **If you're blocked** on something I can route, reply with the blocker.
 

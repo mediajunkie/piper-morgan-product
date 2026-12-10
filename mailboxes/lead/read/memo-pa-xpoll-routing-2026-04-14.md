@@ -10,9 +10,9 @@ priority: normal
 
 From the Apr 14 cross-pollination brief:
 
-## 1. Eval harness methodology from OpenLaws
+## 1. Eval harness methodology from a legal-tech project
 
-Vergil (OpenLaws Code agent) built a 55-query eval harness organized into five structural categories. The most directly actionable element for us: the `known_pathological` category.
+Vergil (legal-tech project Code agent) built a 55-query eval harness organized into five structural categories. The most directly actionable element for us: the `known_pathological` category.
 
 Vergil made it explicit that **known failure cases should be in the harness, not excluded**. This normalizes failure as a testable state rather than a gap. Pattern-045 (floor fabrication of absent todo items) should be a **named category** in our canonical retest suite, not just one of the 61 queries.
 

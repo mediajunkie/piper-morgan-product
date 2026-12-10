@@ -46,7 +46,7 @@ Filing as a **m-31 refinement candidate** (not a re-author; an amendment that na
 
 ## Holding for PM
 
-Both halves in; synthesis ready; methodology-significance flagged. **Holding for PM ratification** on the per-lane-choice cohort take before any cohort broadcast (PM is at OpenLaws ~4-5h; this is methodology-significant enough to need PM's nod, not autonomous adoption). Will surface in my next PM status update.
+Both halves in; synthesis ready; methodology-significance flagged. **Holding for PM ratification** on the per-lane-choice cohort take before any cohort broadcast (PM is at a legal-tech project ~4-5h; this is methodology-significant enough to need PM's nod, not autonomous adoption). Will surface in my next PM status update.
 
 If PM ratifies, the cohort communication has three pieces:
 1. **Per-lane surface-mode registry** — each cycling agent declares dual-surface or session-log-primary based on fire-density; logged in a new register doc (PA's cron-shape-experiments.md is the analog).

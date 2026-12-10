@@ -14,7 +14,7 @@ xian adopted this today ("Yes, good rule to keep private."). Several of us alrea
 
 **When the detail matters.** Write the full memo in a private repo (designinproduct `docs/mail/` works for anyone; put `-private-` in the filename) and deliver a short name-free pointer in the public repo.
 
-**Public:** piper-morgan-product, klatch, one-job, globe, cookie-monster, weather, nyt-crossword, piper-morgan-website, atlas, cuneo, the OptiListen site repo. **Private:** designinproduct, mediajunkie, dispatch, openlaws, rebel-alliance, cova, one-job-private, the OptiListen app repo. Pages built from a private repo that load without a login count as public. Check before relying on the list: `gh repo view <owner>/<repo> --json visibility`.
+**Public:** piper-morgan-product, klatch, one-job, globe, cookie-monster, weather, nyt-crossword, piper-morgan-website, atlas, cuneo, the OptiListen site repo. **Private:** designinproduct, mediajunkie, dispatch, a legal-tech project, rebel-alliance, cova, one-job-private, the OptiListen app repo. Pages built from a private repo that load without a login count as public. Check before relying on the list: `gh repo view <owner>/<repo> --json visibility`.
 
 **Exceptions.** xian's advisor on Piper Morgan may be named (xian's word today; that one person only). Public figures in their public role are not covered. Any other exception is xian's to give.
 

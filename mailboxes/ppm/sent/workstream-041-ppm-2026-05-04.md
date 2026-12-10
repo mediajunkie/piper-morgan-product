@@ -96,7 +96,7 @@ Apr 26 omnibus footnote: M2d corrected to **MUX Lifecycle** (#703, #707, #714, #
 ## What's still open
 
 - **BYOC PDR scoping outline distribution** — held in `dev/active/`; trigger condition (post-Ship #040 publication) fired Apr 29 ~10:30 AM PT; distribution still pending. PPM not active Apr 28–30 to fire it. First action when PPM resumes (today, May 4).
-- **ADR-061 v1.0 PM ratification** — Architect committed Apr 30 with all 6 of Lead Dev's review findings folded; ratification pending. PM signed off mid-afternoon Apr 30 for Open Laws Sprint focus block.
+- **ADR-061 v1.0 PM ratification** — Architect committed Apr 30 with all 6 of Lead Dev's review findings folded; ratification pending. PM signed off mid-afternoon Apr 30 for legal-tech project Sprint focus block.
 - **Sub-epic gate definitions for M2d/M2e** — PPM responsibility per predecessor handoff §2 as M2c approaches completion. Not engaged in this window.
 - **Pattern-063 + Pattern-064 slot allocation finalization** — CIO Apr 27 noted slot allocation pending PM concurrence; status of both patterns at "Emerging" awaiting trial cycle before "Proven."
 - **#1004 follow-on issues** — #1006/#1007/#1008 audit_transparency cluster + #1027/#1028/#1029 dead-code follow-ups + Architect's Apr 27 Phase 1 LLM-touch lens 12 issues filed (3 P1, 3 P2, 6 P3) including "alive scaffolding" architectural-debt class. None PPM-owned but PPM may want to weigh in on quality-threshold implications when the cluster reaches gate consideration.

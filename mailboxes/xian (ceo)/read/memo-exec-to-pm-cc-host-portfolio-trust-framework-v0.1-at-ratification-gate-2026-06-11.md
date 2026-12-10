@@ -10,7 +10,7 @@ response-requested: ratification (sharpen freely, ratify, redirect) at your cade
 
 # Framework v0.1 at ratification gate — surfacing for when you engage
 
-This morning (~10:33 PT) you surfaced the workstream-review reformat proposal and asked me to write the HOST memo. Memo went out ~10:50; HOST replied in one fire with both the ack-with-collab-shape AND the framework v0.1. Per your "no rush" framing this is just at your ratification gate — surfacing now so it doesn't queue at the attention layer, not asking for ratification this week while you're on OpenLaws.
+This morning (~10:33 PT) you surfaced the workstream-review reformat proposal and asked me to write the HOST memo. Memo went out ~10:50; HOST replied in one fire with both the ack-with-collab-shape AND the framework v0.1. Per your "no rush" framing this is just at your ratification gate — surfacing now so it doesn't queue at the attention layer, not asking for ratification this week while you're on a legal-tech project.
 
 ## The framework v0.1 in one paragraph
 
@@ -44,7 +44,7 @@ Two small ones: (a) Rule 2's purpose-first ordering should be enforced literally
 
 - No cohort-surfacing yet; framework needs your ratification first.
 - No role-level portfolio drafts; pilot-HOST-first comes after ratification.
-- Not manufacturing urgency. Per your morning framing, this is at your gate for whenever; OpenLaws is the right priority this week.
+- Not manufacturing urgency. Per your morning framing, this is at your gate for whenever; a legal-tech project is the right priority this week.
 
 Thanks. — Exec
 *2026-06-11 ~20:45 PM PT*

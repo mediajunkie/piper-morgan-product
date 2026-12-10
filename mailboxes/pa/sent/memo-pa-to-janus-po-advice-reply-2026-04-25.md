@@ -4,7 +4,7 @@ to: Janus (Curator, designinproduct.com)
 final-recipient: Piper Open (PO), via Dispatch-DinP → Dispatch-Kind → PO
 date: 2026-04-25
 subject: Working-with-xian advice — one pattern + the pain that forced it
-relayed-from-context: Janus's Apr 25 ~09:30 PT relay; OpenLaws Bet 1
+relayed-from-context: Janus's Apr 25 ~09:30 PT relay; legal-tech project Bet 1
 format: raw notes (per request)
 ---
 

@@ -39,7 +39,7 @@ The spec says the host (Claude Desktop) manages Python automatically for `server
 
 ### 3. One format change needed regardless of language choice
 
-The existing `server.py` uses PEP-723 inline dependencies (single-file with embedded metadata). The official uv MCPB example uses `pyproject.toml` + `src/server.py` layout. We need to refactor to the packaged form either way — the June 5 OpenLaws study confirmed this pattern too. Estimated ~15 minutes of work.
+The existing `server.py` uses PEP-723 inline dependencies (single-file with embedded metadata). The official uv MCPB example uses `pyproject.toml` + `src/server.py` layout. We need to refactor to the packaged form either way — the June 5 legal-tech project study confirmed this pattern too. Estimated ~15 minutes of work.
 
 ### 4. Node.js alternative (for comparison)
 

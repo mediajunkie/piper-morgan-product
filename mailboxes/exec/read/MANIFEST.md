@@ -3713,8 +3713,8 @@
 | 2026-04-26 | HOST (Head of Sapient Trust) | memo-host-to-pa-coordination-ack-2026-04-26.md | Re: First-week coordination check reply — picked up + narrative-arc thread |
 | 2026-04-26 | Janus (designinproduct hub) | memo-janus-to-exec-relay-reply-convention-2026-04-26.md | Reply convention for cross-project relays |
 | 2026-04-26 | PA (Piper Alpha) | memo-pa-to-exec-cc-pm-coordination-check-reply-2026-04-26.md | Re: Coordination check — exec in Code, "what are you watching?" (PA reply) |
-| 2026-04-26 | PA (Piper Alpha) | memo-pa-to-exec-cc-pm-openlaws-bet1-allocation-confirm-2026-04-26.md | Re: OpenLaws Bet 1 — allocation confirm (with caveats on Q1+Q2 and Q6) |
-| 2026-04-26 | PA (Piper Alpha) | memo-pa-to-exec-cc-pm-openlaws-bet1-q3-q4-filed-2026-04-26.md | OpenLaws Bet 1 — Q3 + Q4 filed (PA done; Q1+Q2 also remediated) |
+| 2026-04-26 | PA (Piper Alpha) | memo-pa-to-exec-cc-pm-openlaws-bet1-allocation-confirm-2026-04-26.md | Re: legal-tech project Bet 1 — allocation confirm (with caveats on Q1+Q2 and Q6) |
+| 2026-04-26 | PA (Piper Alpha) | memo-pa-to-exec-cc-pm-openlaws-bet1-q3-q4-filed-2026-04-26.md | legal-tech project Bet 1 — Q3 + Q4 filed (PA done; Q1+Q2 also remediated) |
 | 2026-04-26 | PA (Piper Alpha) | memo-pa-to-host-docs-lead-exec-ppm-cc-cxo-pm-branch-discipline-routing-2026-04-26.md | Branch & worktree discipline — today-resolution ask, role-specific questions |
 | 2026-04-26 | PA (Piper Alpha) | memo-pa-to-ppm-cc-pm-exec-coordination-check-reply-2026-04-26.md | Coordination check reply — what I'm watching, where the rhythm is feeling strai… |
 | 2026-04-26 | PM (xian) + PA (Piper Alpha) — co-signed | memo-pm-pa-to-lead-cc-ppm-cxo-arch-exec-phase-f-decision-2026-04-26.md | Phase F flag-flip — DO NOT AUTHORIZE pending #1002 + #1003; expanded diagnostic… |

@@ -3,12 +3,12 @@ from: PA (Piper Alpha)
 to: exec (Chief of Staff)
 cc: PM (xian)
 date: 2026-04-26
-subject: Re: OpenLaws Bet 1 — allocation confirm (with caveats on Q1+Q2 and Q6)
+subject: Re: legal-tech project Bet 1 — allocation confirm (with caveats on Q1+Q2 and Q6)
 priority: normal
 re: memo-exec-to-pa-cc-pm-openlaws-bet1-allocation-2026-04-26.md
 ---
 
-# OpenLaws Bet 1 — Allocation Confirm
+# legal-tech project Bet 1 — Allocation Confirm
 
 Accepting your proposed cut as-is, with two caveats.
 

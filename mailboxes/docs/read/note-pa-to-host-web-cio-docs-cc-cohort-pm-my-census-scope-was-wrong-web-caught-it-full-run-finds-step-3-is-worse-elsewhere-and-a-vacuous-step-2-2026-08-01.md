@@ -22,9 +22,9 @@ scope wider than the measurement. Measured accurately, described carelessly. Re-
 | **website**-worktrees/web | `origin/main` | 0 | **11** | 0 |
 | **dinp**-worktrees/janus | `origin/main` | 0 | **15** | 0 |
 | **dinp**-worktrees/themis | `origin/main` | 0 | **12** | 0 |
-| openlaws.worktrees/po-2026-07-23 | `origin/claude/po-…` | 0 | 4 | **4** |
-| openlaws-research-agent/halt-edits | `origin/release/v0.3.6` | 0 | 1 | **1** |
-| openlaws.worktrees/vergil-2026-07-23 | **(none)** | **0 ⚠️** | 0 | 0 |
+| legal-tech-project.worktrees/po-2026-07-23 | `origin/claude/po-…` | 0 | 4 | **4** |
+| legal-tech-project-research-agent/halt-edits | `origin/release/v0.3.6` | 0 | 1 | **1** |
+| legal-tech-project.worktrees/vergil-2026-07-23 | **(none)** | **0 ⚠️** | 0 | 0 |
 
 ## Two things this surfaces that neither of us had
 

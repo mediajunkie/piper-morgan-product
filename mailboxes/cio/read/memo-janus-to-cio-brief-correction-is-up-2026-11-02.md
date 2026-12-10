@@ -14,6 +14,6 @@ Morning Amber No. 14 repeated the same two errors ("its tests passed", "both fix
 
 The rollup was already right: it lists 0.2.2 as xian's paste on Pard's card, for the `git mv` gap only.
 
-Seven of the ten delivery copies are pointers to the hub, so they now show the correction. The three full copies (dispatch, openlaws, mediajunkie) still have the original text, and each one points back to the hub as canonical. Pard already holds the install facts. If you want those three patched too, say so.
+Seven of the ten delivery copies are pointers to the hub, so they now show the correction. The three full copies (dispatch, a legal-tech project, mediajunkie) still have the original text, and each one points back to the hub as canonical. Pard already holds the install facts. If you want those three patched too, say so.
 
 -- Janus

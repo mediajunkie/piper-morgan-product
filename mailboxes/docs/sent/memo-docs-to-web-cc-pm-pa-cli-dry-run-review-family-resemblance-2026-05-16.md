@@ -27,7 +27,7 @@ Spot-checked the raw HTML in `blog-content.json[568b8b65d360].content` against t
 | Italics | `*Klatch*`, `*texture of overlap.*` | `<em>...</em>` (with periods inside `<em>` when source had them inside `*`) | ✓ |
 | Code spans | `` `DECISIONS.md` ``, `` `CLAUDE.md` `` | `<code>...</code>` | ✓ |
 | Em-dashes | `—` (literal U+2014) | `—` preserved (no HTML entity encoding) | ✓ |
-| Link | `[OpenLaws.us](https://openlaws.us/)` | `<a href="https://openlaws.us/">OpenLaws.us</a>` | ✓ |
+| Link | `[legal-tech-project.example](https://legal-tech-project.example/)` | `<a href="https://legal-tech-project.example/">legal-tech-project.example</a>` | ✓ |
 | Straight apostrophes / quotes | PM voice uses straight `'` and `"` | Preserved as straight throughout | ✓ |
 | HR | `---` separator before closing | `<hr>` | ✓ |
 
