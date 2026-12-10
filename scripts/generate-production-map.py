@@ -21,7 +21,20 @@ PLAN = "docs/internal/planning/production-sprint-proposal-2026-10-23.md"
 PROMISES = "docs/internal/product/promises.yaml"
 SPRINT = "docs/internal/planning/production-sprint-3-draft-2026-11-25.md"  # sprint 3, 11-27 to 12-10 (was sprint 2 until 11-27)
 REPO = "https://github.com/mediajunkie/piper-morgan-product/issues/"
-ROWS = ["H", "D", "PUB", "C", "V", "E", "M", "T", "Doc", "Dist", "Readiness", "Q"]  # M added 12-09 (mobile, epic 2591)
+ROWS = [
+    "H",
+    "D",
+    "PUB",
+    "C",
+    "V",
+    "E",
+    "M",
+    "T",
+    "Doc",
+    "Dist",
+    "Readiness",
+    "Q",
+]  # M added 12-09 (mobile, epic 2591)
 PLAN_LETTERS = {"PUB", "H", "D", "C", "V", "E", "M", "T", "Doc", "Dist", "Q"}
 READINESS = [2157, 2158, 2159, 2160, 2161, 2162]
 EXCLUDED_SPRINTS = {"Fast Follow", "Ongoing", "Dot Releases (Post-MVP)", "Enterprise"}
