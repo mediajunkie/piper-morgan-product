@@ -47,6 +47,7 @@
 - Beta sends done 12-07: waitlist empty; names are in HOST's private memos (designinproduct), never here.
 
 ## Standing word
+- Remind xian to make time for the projects sketch narration (sprint 4 goal 4, his words 12-10: "help me remember to make time for this"). Raise it on the rollup and at a quiet moment each week until done.
 - Promote gate: "Yes, changes that only make the check stricter can go ahead with Arch's approval, although I should still be informed." I tell him the same hour.
 - Tell-one-agent (11-23): he tells the agent he's working with; it propagates.
 - xian is working with Janus and relays answers from there; keep the rollup current.
