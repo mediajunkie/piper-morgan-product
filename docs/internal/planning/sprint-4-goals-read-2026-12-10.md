@@ -7,7 +7,7 @@
 ## What landed early (from the outside review, 12-08 and 12-09)
 
 - **Served:** the standup identity fix (2584, P0); the narrow dependency upgrade (2587; it closes the one advisory path that was ours, crafted PDFs; waits on xian's fresh-sign-in check).
-- **Closed:** secret scanning (2576), coverage as a daily number (2579, 82%), the layering ratchet (2581). **Landed, closing after its promotion:** ten tests that broke under coverage (2585).
+- **Closed:** secret scanning (2576), coverage as a daily number (2579, 82%), the layering ratchet (2581). Ten tests that broke under coverage (2585), closed 12-09 late (the cause was a start-up bug, not coverage).
 - **Still sprint 4's:** the dependency split (2578, Thu night first), rollback (2577), the router move (2588), step 0 of both of Arch's plans (2580, 2582), the company-name change.
 
 ## The goals
