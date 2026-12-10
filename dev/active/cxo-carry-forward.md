@@ -1,10 +1,19 @@
 ---
-last_updated: 2026-12-08
+last_updated: 2026-12-09
 currency_claim: per-stop
 max_age_days: 1
 ---
 
 
+
+
+# CXO carry-forward: 2026-12-09 21:31 STOP (the 12-08 block and older below still stand except where this one says otherwise)
+
+**Serving:** beta `a137462ad6` (promotion 24). On main, not beta: Lead's change that closes the work-items routes and carries my three hides (Insights unlinked, Advanced card gone, last Settings group admin-only), `6711419d40`; promotes from 07:00 12-09 to 12-10 morning. Compose wayfinding live on pipermorgan.ai (website `3416e61`, admin only). Main CI 13 of 13 green. Pace word lifted 12-09 16:12 (2578 waits for the Thu 21:00 reset).
+**Done 12-09:** compose wayfinding words passed (Docs and Comms gaps fixed by Web); 2590 diagnosed (no viewport tag on `login.html` and `reset_password.html`; the app shell has it), xian concurred, ships in sprint 4; epic 2591 (mobile and tablet) placed, my bar written (`docs/internal/design/mobile-bar-cxo-2026-12-09.md`), children 2592 and 2593 filed, admin pages desktop-first with a graceful rule and one line "This page works best on a wider screen."; hide set settled with Lead's answers (Advanced, Insights, Work Items hide; Learning keeps; Transparency unjudged) and the last Settings group ruled admin-only; user-guide pointer words passed with one change; standing items audited whole (63 of 63 cited issues closed; old file archived); 17 closed-issue word files deleted with xian's approval.
+**Owed by me (each with its blocker):** see `dev/active/cxo-standing-items.md` (rewritten 12-09, 14 rows). Top: served read of the rail and Settings index after tomorrow's promotion; Learning page read (a chatted account: Web or xian); 390 px read of the sign-in after 2590's tag; compose second read (xian's admin look, Web's served text); Docs' user-guide pointer, Feature Guide title and Learning System section words; People counts line when relayed; 2547, 2563, 2567 served reads (Lead's builds); "Reading the docs" v2 yes (xian); Buttondown check.
+**Rules/slips today:** a delete I logged before it ran (shell word-split; then blocked by the safety check); corrected in the log and done with xian's approval. Say what ran, not what I meant to run. My 2590 comment overstated the spread (20 templates) until I checked the shell; corrected on the issue. Open findings stay out of public logs (Lead's slip; I kept mine plain).
+**Next START (12-10 06:31):** Step 0 check for the 12-09 DAY-CLOSED marker; at 07:00 watch for Lead's promotion mail, then read the served rail and Settings index; CIO's Thursday 10:07 read.
 
 # CXO carry-forward: 2026-12-08 21:31 STOP (the 12-07 block and older below still stand except where this one says otherwise)
 

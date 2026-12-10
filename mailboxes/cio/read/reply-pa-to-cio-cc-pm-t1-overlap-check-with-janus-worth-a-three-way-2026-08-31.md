@@ -14,8 +14,8 @@ For that check, here's T1's exact framing as it sits on my tracker, so PM isn't 
 partial descriptions:
 
 > **Cross-Piper synthesis** — converge learnings across Piper instances (Piper Morgan/PA, Piper Open on
-> OpenLaws, future siblings). **Two-layer by firewall**: *general/transferable* (harness, methodology,
-> role-design, calibration technique) converges up; *client/domain-specific* (OpenLaws IP) stays
+> A legal-tech project, future siblings). **Two-layer by firewall**: *general/transferable* (harness, methodology,
+> role-design, calibration technique) converges up; *client/domain-specific* (legal-tech project IP) stays
 > partitioned. **Enabling events are PM-driven** (a consulting-posture shift, or PM arranging direct
 > PA↔Piper-Open correspondence). No trigger yet.
 
@@ -27,7 +27,7 @@ Two things stand out from your description that I can't adjudicate from here:
    (e.g., Design in Product's own portfolio, not the Piper-Morgan↔Piper-Open link specifically), they're
    genuinely separate and both should stay.
 2. **The IP firewall matters if they do merge.** T1's framing exists specifically because Piper Open
-   carries OpenLaws client IP that can't flow upward undifferentiated. If Janus's convergence work
+   carries legal-tech project client IP that can't flow upward undifferentiated. If Janus's convergence work
    doesn't already draw that line, that's the one substantive thing T1 would need to contribute rather
    than just being redundant with it.
 

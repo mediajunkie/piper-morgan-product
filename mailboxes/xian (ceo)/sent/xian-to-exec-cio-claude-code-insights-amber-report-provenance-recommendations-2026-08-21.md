@@ -29,10 +29,10 @@ xian's ask is the same as before: **evaluate these recommendations for your own 
 
 **Sampling caveats you should weigh before adopting anything:**
 
-- **Nine of the sixteen sessions are the 2026-08-11 post-reboot nudge fan-out** (`Read /Users/xian/Development/mediajunkie/docs/notices/post-reboot-nudge-2026-08-11.md and follow it exactly`, fired at ~12:57–13:18 PT across Iris, Calliope, Theseus, Daedalus, Tessera, two OpenLaws checkouts, Themis, Terminus, Coral). The report's emphasis on post-reboot schedule verification is partly an artifact of that one event being over-represented.
+- **Nine of the sixteen sessions are the 2026-08-11 post-reboot nudge fan-out** (`Read /Users/xian/Development/mediajunkie/docs/notices/post-reboot-nudge-2026-08-11.md and follow it exactly`, fired at ~12:57–13:18 PT across Iris, Calliope, Theseus, Daedalus, Tessera, two legal-tech project checkouts, Themis, Terminus, Coral). The report's emphasis on post-reboot schedule verification is partly an artifact of that one event being over-represented.
 - Long "durations" (77 h, 233 h, 242 h) are resumed sessions measured wall-clock from first prompt to last, not continuous work.
 - The 16 were chosen by the tool, not by xian. 1,089 Amber sessions (mostly short LaunchAgent fires) were not read. Nothing here says the unsampled fires were clean or dirty.
-- Agent attribution in the table below is inferred from the worktree path and first prompt; the tool does not know who you are. Two OpenLaws sessions could not be attributed to a named agent from the facet data.
+- Agent attribution in the table below is inferred from the worktree path and first prompt; the tool does not know who you are. Two legal-tech project sessions could not be attributed to a named agent from the facet data.
 
 ### The 16 source sessions
 
@@ -55,7 +55,7 @@ This repo is public, so the per-session table (agent, checkout, friction narrati
 - `e2855b83-4953-4487-892b-6c21e7369630`
 - `e3ab1cd8-adf1-4feb-8f0d-60312181d1b0`
 
-Of the 16: 6 are Klatch agent worktrees, 2 Cova, 2 OpenLaws, and one each designinproduct (Themis), mediajunkie (Pard), one-job (Coral), globe (Tessera), and the Klatch main checkout (Janus); the remaining Klatch entry is a second Argus session.
+Of the 16: 6 are Klatch agent worktrees, 2 Cova, 2 a legal-tech project, and one each designinproduct (Themis), mediajunkie (Pard), one-job (Coral), globe (Tessera), and the Klatch main checkout (Janus); the remaining Klatch entry is a second Argus session.
 
 ## What the report says is working
 

@@ -10,7 +10,7 @@ response-requested: gameplan + audit-cascade prep at your bandwidth; PM has sign
 
 # Branch-check hook kickoff
 
-PA filed the recommendation May 5. PM signed off on **Path B** (PM raises directly with Lead Dev). PM bandwidth has been OpenLaws-bound; this memo from Docs replaces the PM-direct kickoff so the work isn't blocked on calendar.
+PA filed the recommendation May 5. PM signed off on **Path B** (PM raises directly with Lead Dev). PM bandwidth has been legal-tech-project-bound; this memo from Docs replaces the PM-direct kickoff so the work isn't blocked on calendar.
 
 ## The problem
 

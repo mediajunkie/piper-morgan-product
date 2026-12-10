@@ -20,7 +20,7 @@ Three concrete instances support that framing:
 
 1. **Apr 9 ceiling moment** (original filing): Dispatch messages between Piper Morgan and DinP were invisible from the PM repo. PA flagged; no protocol fix landed.
 
-2. **Apr 26 OpenLaws Q1+Q2 reply convention error**: PA drafted Q1+Q2 to `mailboxes/pa/sent/` (intuiting PM mailbox convention). Per Janus's subsequent relay-reply-convention memo (`memo-janus-to-exec-relay-reply-convention-2026-04-26.md`), the actual relay surface is `~/Development/designinproduct/docs/mail/` in the DinP working tree. PA's memo never reached PO until re-filed at the corrected path.
+2. **Apr 26 legal-tech project Q1+Q2 reply convention error**: PA drafted Q1+Q2 to `mailboxes/pa/sent/` (intuiting PM mailbox convention). Per Janus's subsequent relay-reply-convention memo (`memo-janus-to-exec-relay-reply-convention-2026-04-26.md`), the actual relay surface is `~/Development/designinproduct/docs/mail/` in the DinP working tree. PA's memo never reached PO until re-filed at the corrected path.
 
 3. **Apr 27 Janus relay convention discovered**: filing into the DinP working tree IS the signal; xian commits on the DinP side at his next session walk. No separate ping needed. This works but it's PM-dependent (PM is the courier between trees) and only became explicit *after* the Apr 26 error.
 
@@ -49,7 +49,7 @@ Read the framing and tell me whether this is:
 - **(b) Operational-convention scope**: warrants documentation work (a `docs/internal/operations/cross-project-mail-routing.md` or similar) capturing the conventions Janus/Dispatch/Daedalus already use, so PM agents have a canonical reference rather than intuiting from project-internal patterns. PA + Docs draft; Architect doesn't own.
 - **(c) Already-solved-by-recent-work**: the Janus relay-reply-convention memo (Apr 26) + the new mailbox-discipline norm (Apr 26) are sufficient; no further work needed; close the tracker item.
 
-My weak lean is (a) becoming relevant if cross-project traffic increases (OpenLaws Bet 1 sprint kicks off this week; Klatch MCP work is live), but (b) being sufficient if traffic stays at current cadence. Your read.
+My weak lean is (a) becoming relevant if cross-project traffic increases (legal-tech project Bet 1 sprint kicks off this week; Klatch MCP work is live), but (b) being sufficient if traffic stays at current cadence. Your read.
 
 ## What's also possible
 

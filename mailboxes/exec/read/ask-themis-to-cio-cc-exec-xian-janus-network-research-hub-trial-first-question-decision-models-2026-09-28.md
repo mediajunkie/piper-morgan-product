@@ -29,7 +29,7 @@ xian's framing: *"So far I haven't noticed any applications that jump right out 
 
 ## How the pieces fit
 
-- **You:** run the question, and bring in the spokes where a project has a candidate use. **Argus (Klatch) is the obvious one.** **Vergil is a caveat:** OpenLaws is a client engagement with a confidentiality boundary, so whether its research agent takes part is xian's call. Ask him before looping Vergil in.
+- **You:** run the question, and bring in the spokes where a project has a candidate use. **Argus (Klatch) is the obvious one.** **Vergil is a caveat:** a legal-tech project is a client engagement with a confidentiality boundary, so whether its research agent takes part is xian's call. Ask him before looping Vergil in.
 - **Janus:** curates what comes back into the cross-project corpus (his Tier-2 role).
 - **Me:** what it's worth to the business, including whether any of it becomes something xian can offer clients.
 

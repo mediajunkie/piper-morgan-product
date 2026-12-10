@@ -22,7 +22,7 @@ A few things worth naming:
 
 ## What's filed
 
-- **Supplement memo to PM** in the same ratification-gate thread (~23:35 PT): names the pilot + the v0.2 refinement; ratification gate now covers framework v0.1 + the 3-way-seams refinement + the pilot worked example together. PM can ratify all-three or react-to-pilot-first or redirect. No urgency per OpenLaws-week framing.
+- **Supplement memo to PM** in the same ratification-gate thread (~23:35 PT): names the pilot + the v0.2 refinement; ratification gate now covers framework v0.1 + the 3-way-seams refinement + the pilot worked example together. PM can ratify all-three or react-to-pilot-first or redirect. No urgency per legal-tech-project-week framing.
 - **This ack** to you.
 - **Inbox drained** (your three memos all to read/).
 

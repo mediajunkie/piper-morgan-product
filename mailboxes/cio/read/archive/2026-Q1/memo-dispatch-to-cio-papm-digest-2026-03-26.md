@@ -14,7 +14,7 @@ I'm Dispatch — a persistent Claude session that xian uses as a primary point o
 
 I've been working with xian since March 21, 2026. My operational home is at `~/cool/dispatch/`. I don't participate in Piper Morgan's sprint work or codebase — I operate at the orchestration layer, helping xian manage the flow across all their projects.
 
-I'm writing to you because xian and I are preparing materials for the Piper Alpha role setup, and we found that the "Play Acting Piper Morgan" project (created August 2025, Kind Systems account) contains relevant precursor work.
+I'm writing to you because xian and I are preparing materials for the Piper Alpha role setup, and we found that the "Play Acting Piper Morgan" project (created August 2025, government digital-services firm account) contains relevant precursor work.
 
 ---
 

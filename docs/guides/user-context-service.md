@@ -10,7 +10,7 @@
 
 Provides user-specific context without hardcoding assumptions. Enables multi-user support in canonical handlers by loading context dynamically from session-specific configuration.
 
-**Critical Fix**: Removes hardcoded "VA/Kind Systems" references that block multi-user deployment.
+**Critical Fix**: Removes hardcoded "VA/a government digital-services firm" references that block multi-user deployment.
 
 ---
 
@@ -120,7 +120,7 @@ Context is loaded from **session-specific PIPER.md configuration**:
 
 ## Organization
 
-Kind Systems
+A government digital-services firm
 
 ## Current Projects
 
@@ -200,8 +200,8 @@ class UserContextService:
 # This breaks multi-user support!
 if config and "VA" in str(config.values()):
     focus = "Morning development work - perfect time for deep focus on VA Q4 onramp"
-elif "Kind Systems" in str(config.values()):
-    focus = "Morning development work - perfect time for deep focus on Kind Systems priorities"
+elif "a government digital-services firm" in str(config.values()):
+    focus = "Morning development work - perfect time for deep focus on government digital-services firm priorities"
 ```
 
 **Issues with Hardcoded Approach**:
@@ -242,7 +242,7 @@ Each session gets its own context:
 ```python
 # User 1 session
 user1_context = await user_context_service.get_user_context("session_123")
-# Returns: UserContext(organization="Kind Systems", projects=["Piper Morgan"])
+# Returns: UserContext(organization="a government digital-services firm", projects=["Piper Morgan"])
 
 # User 2 session
 user2_context = await user_context_service.get_user_context("session_456")
@@ -291,7 +291,7 @@ def test_no_hardcoded_references():
 
     forbidden_patterns = [
         r'"VA Q4"',
-        r'"Kind Systems"',
+        r'"a government digital-services firm"',
         r'if.*"VA".*in.*str\(',
     ]
 
@@ -306,7 +306,7 @@ def test_no_hardcoded_references():
 
 ### Code Changes Required
 
-- [ ] **Remove hardcoded strings**: "VA", "Kind Systems", "Q4 onramp"
+- [ ] **Remove hardcoded strings**: "VA", "a government digital-services firm", "Q4 onramp"
 - [ ] **Import UserContextService**: Add to canonical_handlers.py
 - [ ] **Update all handlers**: Use `await user_context_service.get_user_context(session_id)`
 - [ ] **Dynamic responses**: Use `context.organization`, `context.projects`, etc.

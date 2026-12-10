@@ -20,7 +20,7 @@ YYYY-MM-DD | What was decided | Participants
 
 Examples:
 ```
-2026-04-17 | OpenLaws excluded as cross-pollination source, kept as reader only | xian + Janus
+2026-04-17 | legal-tech project excluded as cross-pollination source, kept as reader only | xian + Janus
 2026-04-15 | Gemini wired as real primary/fallback (#988) | Lead Dev
 2026-04-10 | Argus sweep split: external automated, internal session-dependent | xian + Janus
 ```
@@ -54,7 +54,7 @@ The daily brief has been re-flagging resolved items because decisions live in se
 | Klatch | ~/cool/klatch/DECISIONS.md |
 | designinproduct | ~/cool/designinproduct/DECISIONS.md |
 | Piper Morgan | ~/cool/piper-morgan/piper-morgan-product/DECISIONS.md |
-| OpenLaws | ~/cool/OpenLaws/DECISIONS.md |
+| A legal-tech project | ~/cool/legal-tech-project/DECISIONS.md |
 | Dispatch | ~/cool/dispatch/DECISIONS.md |
 
 Each file is already seeded with recent decisions backfilled from the last 10 days. Add yours at the bottom.

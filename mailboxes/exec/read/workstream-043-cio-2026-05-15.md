@@ -44,7 +44,7 @@ The reframe: **the cohort's discipline-absorption speed exceeds the codification
 ## What's still open
 
 - **Pattern-070 (Cleanup-Job-with-Cancellation-Hygiene)** filing — Architect-authored, CIO co-signs methodology sidecar; Proven-promotion criterion is the fourth-instance (Anthropic Dreams Type 1 consolidation job) landing without re-discovery.
-- **Methodology-27 (Type 2 Dreaming)** entry — drafting Mon–Tue alongside cross-pollination distribution to Janus / Klatch / OpenLaws during publication week.
+- **Methodology-27 (Type 2 Dreaming)** entry — drafting Mon–Tue alongside cross-pollination distribution to Janus / Klatch / a legal-tech project during publication week.
 - **Tracker 12l (slot-availability check)** — formal methodology codification still pending; adoption preceded codification, but the codification still owes the corpus.
 - **Closure-audit cohort sweep**: Lead Dev's May 13 audit caught 13 misses on their own surface. Worth a CIO read on whether other roles' closures need the same audit pass.
 

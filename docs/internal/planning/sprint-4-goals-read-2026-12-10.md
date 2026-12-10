@@ -13,7 +13,7 @@
 | Goal | Where it stands | Proposed tweak |
 |---|---|---|
 | **1. The cohort in and supported** | The hold lifted 12-05; 14 testers and all 5 waitlisted invited. V1's first build served (grants readable); the one proposal flow is left. 2547 (spend limit) served, three rows before close. The People page (2573) closed; the usage overview (2572) waits on xian's re-read. The self-hosted beta (2533) waits on xian's VPN time. 2524 (todo dates) not started. | **Add served defects** that testers meet: 2590 (sign-in blank on a phone; see the next row), 2267 (email sign-in fails once a username is set, "just a bug" on 11-04), 2106 (creating a GitHub issue fails on the personal-token path). |
-| *On 2590 now or with epic 2591 (xian suspects recency bias; added `17:40`)* | **For now:** it's a gate. A phone user can't reach the sign-in form at all, and CXO calls it a two-file fix (the viewport tag on two templates). **Against:** a one-off fix may be redone when 2591's inventory sets the shared phone layout, and the other form factors wait for that epic's own sprint anyway. **Evidence on whether testers use phones:** none in the repo; nothing records devices, and a live read is xian's hand. **So it rests on judgment, and the default is xian's lean: hold 2590 with the rest of 2591.** PPM's own lean is mild: the fix is the viewport tag CXO's bar requires of every page anyway, so it wouldn't be redone. | Default: hold with 2591. |
+| *On 2590 now or with epic 2591 (xian suspects recency bias; added `17:40`)* | **For now:** it's a gate. A phone user can't reach the sign-in form at all, and CXO calls it a two-file fix (the viewport tag on two templates). **Against:** a one-off fix may be redone when 2591's inventory sets the shared phone layout, and the other form factors wait for that epic's own sprint anyway. **Evidence on whether testers use phones:** none in the repo; nothing records devices, and a live read is xian's hand. **So it rests on judgment, and the default is xian's lean: hold 2590 with the rest of 2591.** **CXO (01M9ET1AVM, `17:51`):** the tag is a prerequisite of 2591 (every layout it builds needs it first), so it can't be redone; what could be redone is the form's CSS, unchecked at 390 px. The one record signal is 2278 (11-04, one person's view, not a count). **CXO's and PPM's lean: ship the tag only now; hold the form's CSS and every other form factor for 2591's sprint.** | **Ruled 12-09 (`18:07`), xian: "CXO's view is sound. I concur."** The tag ships in sprint 4 (Lead, two templates; CXO reads sign-in at 390 px); the form's CSS and other form factors stay in 2591's sprint. |
 | **2. The same behaviour on both providers** | 2149, 2507 to 2510 and 2562 all open; xian believes no tester is on OpenAI. Nothing here has been hit by a person. | **Shrink to a rule:** the work moves when an account on OpenAI hits it (as sprint 5 already says). Frees Lead's days for the rows above. Keep the $4-a-day ceiling. |
 | **3. Export (2159), steps 1 and 2** | Not started; V1 and the review's fixes took the days. | **Keep**, but it's the first to slide if goal 1's defects need the room. Its delivery stays unplaced until the documents pass (sprint 5). |
 | **4. Projects and documents: shared vision** | Documents settled 12-05 (the D epics); the projects sketch still waits on xian's narration. | **Becomes xian's hand only:** narrate the sketch when he chooses; nothing in sprint 4 waits on it. |
@@ -29,12 +29,34 @@
 
   The rest (readiness epic R, the listing, export delivery, Notion on hosted) are proposed for sprints 5 and 6.
 
+## The outside review's other items (not Major), placed for xian (added `18:07`)
+
+xian asked whether we have fully digested the review (Exec 01M9ETQTHT). The Major findings are done or placed (above). The rest had no place until now. Numbers follow Exec's private plan memo; descriptions are ours.
+
+| # | Item | Owner | Proposed sprint | Overlaps PPM's ten lapses? |
+|---|---|---|---|---|
+| 5 | Hide links to unready pages; retire the stale user guide to a pointer | CXO (list), Lead (two templates), Docs (guide) | **4** (cheap). **Settled 12-09 by Lead's reading:** Advanced Settings, Insights and Work Items hide; Learning stays (chat writes patterns) and CXO reads the served page | No |
+| 6 | The README says what Piper is, what works, and how mature it is | Docs, Web | **4** | No |
+| 7 | A dated 1.0 cut or a fixed scope line (open Production grew 371 to 385 this week) | PPM proposes, **xian decides** | **4**, a decision | Yes: the lapses and mobile add scope, so the cut decides what they displace |
+| 8 | Change password and two-factor sign-in before a public beta | Lead builds, HOST reviews | **6**, in epic R | Yes: lapse 2 (the public-beta gate rows) |
+| 9 | Licence, pricing, privacy and retention | **xian's call** | When he chooses | Yes: lapse 1 (Terms 2062, legal review 2063) |
+| 10 | What the public repo carries (S2, S3, S8) | **xian's call**; HOST's stage 1 is done (12-09: counts and paths, memo private); Lead untracks the ignored-but-tracked files on his yes | Stage 2, the classified pass (2598), in **5**; moving the in-repo mail is bigger than first said (CIO: it's still the outside agents' inbound route, so Pard and Janus re-point too), a coordinated **5** item if xian wants it; `dev/` stays public, with a local guard against new leaks (2599, **4**, CIO and HOST, beside 11a); any history rewrite one event after sprint 4, **xian's call** | No |
+| 11 | Process cost: a size cap on files every fire reads; measure quiet fires; an on-demand wake trial; one record per change | CIO (with HOST, Docs, Pard) | a and b in **4**; c and d in **5**; c is **xian's call** (CIO 01M9EV71J6) | No |
+| 12 | Gates before merge (Q4) | **xian's call** (Arch and CIO recommend) | Decision now | No |
+| 13 | Minor architecture items, **triaged by Arch 12-09**: delete the root web scaffold (2594) and fail start-up without the usage cap (2595); document every env read (2596) and measure the double container start (2597) | Lead (HOST reads 2595) | 2594 and 2595 in **4** (together under an S); 2596 and 2597 in **5** | No |
+| 14 | Minor test items (Q5 to Q8) | Lead, a pruning pass | Later, when there's slack | No |
+| 15 | Hardening batch: response headers, the rate-limit key, prefix-matched auth exemptions (first), upload filenames, labelling third-party text in prompts | HOST and Lead | **5**, the prefix-match item first | Yes: lapse 2 (rate limits, 2165) |
+| 16 | Narrow the agents' permissions for unattended runs | CIO and HOST | **5** | No |
+| 17 | The plugin's README headline and a paragraph on what leaves Piper for the assistant | PZ, Docs | **5** (cheap, even while the plugin is paused) | Yes: lapse 3 (the listing) |
+
+**xian's calls in this table:** 7, 9, 10, 11c and 12. The rest are placed by owners' proposals and become issues once he agrees the sprint.
+
 ## The honest capacity read
 
 The ratified rule allows Lead one L and two Ms of new build. Sprint 4 now holds:
 - V1's proposal flow (M);
 - 2578 and 2577 (M each);
-- six smalls (2547's rows, 2588, the step 0s, 2590, 2267, the company name);
+- ten smalls (2594 and 2595, 2547's rows, 2588, the step 0s, the 2590 tag, 2267, the company name, and from the table above the unready-links change and the untracking);
 - 2106 (S to M).
 
 That's over the line by about one M. **What gives, in order:**

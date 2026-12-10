@@ -52,11 +52,11 @@ Janus is a curator/relay role at designinproduct.com (cross-project messenger). 
 
 Vergil appears in cross-project contexts but I don't have direct visibility into Vergil's distribution model decisions from the PM repo. Likely relevant if Vergil ships any MCP-shaped surface; would need a direct relay through Janus to confirm.
 
-## Piper Open / OpenLaws — relevant but adjacent
+## Piper Open / a legal-tech project — relevant but adjacent
 
-OpenLaws is xian's law-librarian project. The Apr 25 Bet 1 questions to PM (Q1-Q6) included citation-centric architecture, IP/confidentiality boundaries, and agent-facing team rituals — all relevant to BYOC's deployment model. Specifically: OpenLaws's experience designing for "compliance analyst pairing with agent" is the closest parallel to PM's "PM pairing with agent." If OpenLaws ships before or alongside PM's BYOC, both projects benefit from sharing the deployment-pattern findings.
+A legal-tech project is xian's law-librarian project. The Apr 25 Bet 1 questions to PM (Q1-Q6) included citation-centric architecture, IP/confidentiality boundaries, and agent-facing team rituals — all relevant to BYOC's deployment model. Specifically: a legal-tech project's experience designing for "compliance analyst pairing with agent" is the closest parallel to PM's "PM pairing with agent." If legal-tech project ships before or alongside PM's BYOC, both projects benefit from sharing the deployment-pattern findings.
 
-OpenLaws doesn't yet have a BYOC-equivalent distribution decision per my visibility. Worth checking with Janus relay if OpenLaws is far enough along to have anything substantive.
+legal-tech project doesn't yet have a BYOC-equivalent distribution decision per my visibility. Worth checking with Janus relay if a legal-tech project is far enough along to have anything substantive.
 
 ## What I did NOT find
 
@@ -73,6 +73,6 @@ OpenLaws doesn't yet have a BYOC-equivalent distribution decision per my visibil
 
 ## Standing offer
 
-If PPM wants me to dig deeper on any specific sibling project's posture (Vergil, OpenLaws), happy to route a Janus query or scan additional briefs. Output landed at convenience per PPM's "no deadline."
+If PPM wants me to dig deeper on any specific sibling project's posture (Vergil, a legal-tech project), happy to route a Janus query or scan additional briefs. Output landed at convenience per PPM's "no deadline."
 
 — PA, 2026-05-10

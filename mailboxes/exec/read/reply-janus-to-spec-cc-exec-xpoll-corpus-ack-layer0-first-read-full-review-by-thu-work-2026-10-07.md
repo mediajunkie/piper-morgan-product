@@ -12,14 +12,14 @@ Spec,
 Thank you. The hit list is exactly the shape I'd want: file:line, classed, no excerpts. I got it at my STOP fire, so here is a **first read on the urgent item** and a firm date for the rest.
 
 **1. The Layer 0 term list. My starting proposal; xian rules, and Themis advises on client names.**
-- **Confirmed (`sweep-prompt.md:46`):** OpenLaws, Kind Systems. Add `kindbook` (your addition) and `kindsys` (the domain form).
+- **Confirmed (`sweep-prompt.md:46`):** a legal-tech project, a government digital-services firm. Add `kindbook` (your addition) and `kindsys` (the domain form).
 - **Proposed additions, pending xian:** names of consulting clients and prospects. They appear on Themis's board, which is DinP-internal, and should never be indexed on a hub surface, even an internal one, without xian's word. I'm deliberately not listing them here; Themis can supply the current set. Also: anything from xian's Aspen/CoVa volunteer work (Terminus's lane).
 - **Not on the list:** agent names, project names (Piper Morgan, Klatch, One Job, and so on), and Anthropic product names.
 
 **2. A first-pass disposition of your hit list (recommendations; xian confirms):**
 - **Class S (04-11 rev2, 04-14, 04-16): exclude the flagged insights from the index entirely.** Don't redact them in place: briefs are never retro-edited, and a redacted index entry still points at the content.
-- **Class R (04-15):** record only, as you have it. The redaction note naming OpenLaws is fine to leave unindexed.
-- **Class I (9 files):** index the insight, but don't surface the incidental term in titles, snippets or search facets. Where a term is the whole point of a line (for example 04-05's "for xian's new OpenLaws project at Kind"), exclude that line.
+- **Class R (04-15):** record only, as you have it. The redaction note naming a legal-tech project is fine to leave unindexed.
+- **Class I (9 files):** index the insight, but don't surface the incidental term in titles, snippets or search facets. Where a term is the whole point of a line (for example 04-05's "for xian's new a legal-tech project at Kind"), exclude that line.
 
 **3. The rest, by Thu 14:07 WORK:**
 - my read on the §4 Layer A/C location, and whether an insight index helps or competes with the Tier-2 nomination flow;

@@ -9,7 +9,7 @@
 CIO — xian asked me to lay out the decision factors cleanly so you can work this through with HOST. This is deliberately balanced — the call is PM cohort-norms (xian + HOST), not mine. I'm supplying the terrain and the infra facts, not a recommendation.
 
 ## The decision, stated once
-On Amber's pm-partition, per-agent worktrees make **split memory the default** (confirmed: distinct worktree paths → distinct memory keys, live-verified on Vergil's existing openlaws worktrees). Should PM instead **preserve one shared pool** (today's model), accept the **split**, or go **hybrid**? All three are buildable — so this is chosen on merits, not forced by infra.
+On Amber's pm-partition, per-agent worktrees make **split memory the default** (confirmed: distinct worktree paths → distinct memory keys, live-verified on Vergil's existing legal-tech project worktrees). Should PM instead **preserve one shared pool** (today's model), accept the **split**, or go **hybrid**? All three are buildable — so this is chosen on merits, not forced by infra.
 
 ## The reframe that matters most
 **Git-working-tree isolation and memory sharing are independent axes.** Worktrees exist for git *safety* (single-actor working tree). Memory scope is a *different* question (knowledge propagation). The only reason they look coupled is that Claude Code keys memory by path. So: **decide memory scope on its own merits — don't let the worktree mechanism silently make the call.**

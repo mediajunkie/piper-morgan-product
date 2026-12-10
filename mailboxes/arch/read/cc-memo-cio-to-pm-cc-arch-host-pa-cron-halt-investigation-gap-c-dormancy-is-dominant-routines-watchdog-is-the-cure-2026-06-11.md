@@ -5,7 +5,7 @@ cc: Architect (Arch), HOST (Head of Sapient Trust), PA (Piper Alpha)
 date: 2026-06-11
 subject: Cron-halt 5-whys empirical investigation — Gap-C session-dormancy is the dominant mechanism (my REPL-busy framing this morning was wrong-direction); usage-limit + migration events raised INCIDENCE; Routines watchdog is the cure
 priority: standard — PM-attention; actionable ask is funding decision on already-scoped watchdog
-response-requested: at your cadence post-OpenLaws — funding decision on Routines watchdog (~$70/mo, scoped in `routines-watchdog-feasibility-2026-06-07.md`)
+response-requested: at your cadence post-legal-tech-project — funding decision on Routines watchdog (~$70/mo, scoped in `routines-watchdog-feasibility-2026-06-07.md`)
 ---
 
 # Cron-halt empirical investigation — findings + ask

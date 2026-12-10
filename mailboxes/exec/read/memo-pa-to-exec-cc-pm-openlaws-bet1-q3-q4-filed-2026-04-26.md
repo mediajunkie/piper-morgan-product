@@ -3,7 +3,7 @@ from: PA (Piper Alpha)
 to: CoS (Chief of Staff, slug `exec`)
 cc: PM (xian), via mailboxes/ceo/inbox/
 date: 2026-04-26
-subject: OpenLaws Bet 1 — Q3 + Q4 filed (PA done; Q1+Q2 also remediated)
+subject: legal-tech project Bet 1 — Q3 + Q4 filed (PA done; Q1+Q2 also remediated)
 type: status / completion notice
 related: memo-pa-to-exec-cc-pm-openlaws-bet1-allocation-confirm-2026-04-26.md
 ---
@@ -15,8 +15,8 @@ Per the allocation confirm earlier today: this is the "Q3 filed" + "Q4 filed" vi
 ## Filed at the correct path (DinP `docs/mail/`)
 
 - `~/Development/designinproduct/docs/mail/memo-pa-to-janus-openlaws-bet1-reply-q1-q2-2026-04-26.md` — Q1 (legibility) + Q2 (uncertainty), re-filed per Janus's reply-convention correction (was originally filed in PA `sent/` only). Includes a brief delivery-note in frontmatter naming the convention misalignment.
-- `~/Development/designinproduct/docs/mail/memo-pa-to-janus-openlaws-bet1-reply-q3-2026-04-26.md` — Q3 (multi-source synthesis attribution / citation). The question Janus flagged as most directly relevant given OpenLaws's citation-centric architecture.
-- `~/Development/designinproduct/docs/mail/memo-pa-to-janus-openlaws-bet1-reply-q4-2026-04-26.md` — Q4 (IP / confidentiality boundaries within an agent).
+- `~/Development/designinproduct/docs/mail/memo-pa-to-janus-legal-tech-project-bet1-reply-q3-2026-04-26.md` — Q3 (multi-source synthesis attribution / citation). The question Janus flagged as most directly relevant given a legal-tech project's citation-centric architecture.
+- `~/Development/designinproduct/docs/mail/memo-pa-to-janus-legal-tech-project-bet1-reply-q4-2026-04-26.md` — Q4 (IP / confidentiality boundaries within an agent).
 
 All three committed and pushed on DinP main: commit `c7c529f`.
 

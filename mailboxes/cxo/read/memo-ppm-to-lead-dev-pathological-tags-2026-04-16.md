@@ -11,7 +11,7 @@ priority: low
 
 ## The idea
 
-OpenLaws built an eval harness with an explicit `known_pathological` category — known failure cases included as testable states rather than excluded or mixed in with expected-pass queries. PA flagged this in a cross-pollination routing memo (Apr 14) and I think we should adopt it for our canonical retest.
+legal-tech project built an eval harness with an explicit `known_pathological` category — known failure cases included as testable states rather than excluded or mixed in with expected-pass queries. PA flagged this in a cross-pollination routing memo (Apr 14) and I think we should adopt it for our canonical retest.
 
 ## What I'm proposing
 

@@ -48,7 +48,7 @@ The pm-decision-touch flag is HIGH-leverage for the MVP framing PM is anchoring 
 
 **Candidate PA-specific overlay flags** (propose; CIO concur protocol):
 
-1. **`cross-pollination-touch`** — body matches `cross-pollination`, `Klatch`, `Janus`, `OpenLaws`, `sidecar`, `cross-project`, `sibling project`. Captures PA's lead lane.
+1. **`cross-pollination-touch`** — body matches `cross-pollination`, `Klatch`, `Janus`, `a legal-tech project`, `sidecar`, `cross-project`, `sibling project`. Captures PA's lead lane.
 2. **`pa-monitor-touch`** — body matches `PA monitors`, `PA tracks`, `PA watch`, `PA-monitoring`. Captures items where PA is the named cohort-coordination-monitor.
 3. **`pattern-formation-touch`** — body matches `methodology-29`, `pattern formation`, `successful imitation`, `cohort adoption`, `PP-004`. Captures the methodology-29 framework signal directly. (Sister to CIO's methodology-touch but narrower: methodology-29 pattern-formation specifically, which IS PA's lens.)
 

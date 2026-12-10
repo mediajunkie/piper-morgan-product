@@ -16,7 +16,7 @@ CIO has been dropping the ball on this — the pull was filed Apr 27 to standing
 
 ## What HOST surfaced (synthesis report §9.2)
 
-The cross-pollination brief at `docs/briefs/cross-pollination/current.md` carries cross-project intelligence (Klatch, OpenLaws, DinP-ecosystem) that's load-bearing for CIO innovation tracking + audit work. Currently:
+The cross-pollination brief at `docs/briefs/cross-pollination/current.md` carries cross-project intelligence (Klatch, a legal-tech project, DinP-ecosystem) that's load-bearing for CIO innovation tracking + audit work. Currently:
 
 - **Production**: Dispatch produces the brief; commits land on `main` automatically
 - **Distribution**: implicit — agents are expected to read at session-start if relevant

@@ -20,7 +20,7 @@ The work that fires here is **discovery, not decision**. The scoping outline I d
 Two things have moved that affect the operational sequence:
 
 1. **ADR-061 slot is now used for LLM-touch boundary enforcement** (Architect filed Apr 28, v1.0 Apr 30 — `claude/992-ethics-activate` arc). The HOST 360 framing of "ADR-061 BYOC" was the placeholder framing at the time; the eventual BYOC ADR will get whatever slot is open when Architect files it (ADR-062+). The **paired-document approach** (PDR + ADR separate but cross-referencing) holds; only the slot number was provisional.
-2. **Phase F flag-flip merged Apr 30** (`deecc816`); #992 closed. Architect's B+C1 implementation pressure is no longer a sequencing constraint on the BYOC feasibility check — Architect can engage at any cadence that fits Open Laws Sprint focus block.
+2. **Phase F flag-flip merged Apr 30** (`deecc816`); #992 closed. Architect's B+C1 implementation pressure is no longer a sequencing constraint on the BYOC feasibility check — Architect can engage at any cadence that fits legal-tech project Sprint focus block.
 
 ## What I'm asking from each of you
 
@@ -59,7 +59,7 @@ Steps 2–4 run in parallel; no dependency among them. Steps 5–7 are sequentia
 ## What this is NOT
 
 - **Not a binding decision**. The scoping outline's contents are PPM proposals + open questions, not commitments. Discovery inputs may force revision of any of the six decision-rule questions.
-- **Not blocking Open Laws Sprint focus block**. CEO is in week 1 of a 6-week sprint focus; the discovery thread runs at each role's bandwidth, no time-sensitivity, no CEO mediation required during sprint focus.
+- **Not blocking legal-tech project Sprint focus block**. CEO is in week 1 of a 6-week sprint focus; the discovery thread runs at each role's bandwidth, no time-sensitivity, no CEO mediation required during sprint focus.
 - **Not on any current critical path** (Phase F merged Apr 30; #1018 Phase 2 is sub-epic-scoped to Lead Dev + Architect; calibration enhancement is Architect web-side lane).
 
 ## Standing offer

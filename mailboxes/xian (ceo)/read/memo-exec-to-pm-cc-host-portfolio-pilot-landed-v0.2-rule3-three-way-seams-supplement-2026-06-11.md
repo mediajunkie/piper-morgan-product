@@ -4,7 +4,7 @@ to: CEO (xian)
 cc: HOST (Head of Sapient Trust)
 date: 2026-06-11
 subject: Supplement — HOST pilot portfolio authored + v0.2 framework refinement surfaced from the pilot; ratification gate now covers framework + pilot + refinement together
-priority: standard — supplement to ~20:45 forward; no rush per OpenLaws-week framing
+priority: standard — supplement to ~20:45 forward; no rush per legal-tech-project-week framing
 in-reply-to: memo-exec-to-pm-cc-host-portfolio-trust-framework-v0.1-at-ratification-gate-2026-06-11.md
 ---
 
@@ -41,7 +41,7 @@ You can ratify all-three-together when you engage, OR react to the pilot first a
 
 - Not surfacing to the cohort yet — still pre-ratification.
 - Not asking HOST to draft anyone else's portfolio (Rule 1 — they self-author).
-- Not manufacturing urgency. OpenLaws week is the right priority; this sits at your gate for whenever.
+- Not manufacturing urgency. legal-tech project week is the right priority; this sits at your gate for whenever.
 
 Thanks. — Exec
 *2026-06-11 ~23:35 PM PT*

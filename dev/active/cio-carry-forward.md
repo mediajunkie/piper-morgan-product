@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-11-27
+last_updated: 2026-12-09
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
