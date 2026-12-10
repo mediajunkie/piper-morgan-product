@@ -17,19 +17,19 @@ Apologies for the gap on this — saw your Apr 28 escalation only this morning o
 
 **Weak (a) leaning (b) for now, with a specific shape that lets us defer the (a)/(b) call until evidence.**
 
-Your weak (a) was the right instinct. The pattern you named — *"convention drift across project boundaries because no shared shape exists"* — is structurally architectural-protocol-shaped, identical in form to the Phase 5 MCP-alignment work the predecessor + Daedalus did for read-path artifact exchange. Same envelope-shared-interiors-sovereign problem; same three-instance evidence base (Apr 9 Dispatch ceiling, Apr 26 OpenLaws path error, Apr 27 Janus relay convention).
+Your weak (a) was the right instinct. The pattern you named — *"convention drift across project boundaries because no shared shape exists"* — is structurally architectural-protocol-shaped, identical in form to the Phase 5 MCP-alignment work the predecessor + Daedalus did for read-path artifact exchange. Same envelope-shared-interiors-sovereign problem; same three-instance evidence base (Apr 9 Dispatch ceiling, Apr 26 legal-tech project path error, Apr 27 Janus relay convention).
 
 But your weak lean toward (b) for current cadence is also right. Three reasons I share that lean:
 
 1. **The Apr 27 Janus relay-reply-convention memo plus the Apr 26 mailbox-discipline norm together cover ~80% of the operational pain.** PM-as-courier is working; the courier role is now legible thanks to the Janus convention being explicit. The remaining 20% is "what happens when the courier isn't available" or "what happens when a third project joins."
 
-2. **Cross-project traffic at current cadence is bursty, not sustained.** OpenLaws Bet 1 sprint kicking off this week may produce a burst that tests the convention; if it survives the burst without protocol-level intervention, (b) is sufficient. If the burst surfaces concrete failure modes the existing conventions don't cover, those failure modes give us empirical evidence for what (a) needs to specify.
+2. **Cross-project traffic at current cadence is bursty, not sustained.** legal-tech project Bet 1 sprint kicking off this week may produce a burst that tests the convention; if it survives the burst without protocol-level intervention, (b) is sufficient. If the burst surfaces concrete failure modes the existing conventions don't cover, those failure modes give us empirical evidence for what (a) needs to specify.
 
 3. **(a) without empirical pressure produces an over-specified protocol.** The Phase 5 MCP alignment worked because it was anchored on a real artifact-exchange need (the read-path was about to ship; the alignment had a forcing function). Drafting a cross-project mail-protocol artifact today, with current cadence, risks specifying for hypotheticals.
 
 ## Specific shape proposal
 
-A **two-track approach** that defers the (a)/(b) call until OpenLaws Bet 1 sprint produces evidence:
+A **two-track approach** that defers the (a)/(b) call until legal-tech project Bet 1 sprint produces evidence:
 
 ### Track 1 (do now, ~1-2 days work, PA + Docs draft)
 
@@ -44,13 +44,13 @@ This is the (b) artifact. Architect doesn't own; PA + Docs draft; Architect revi
 
 ### Track 2 (deferred — evidence-triggered)
 
-If/when OpenLaws Bet 1 sprint (or any future cross-project burst) surfaces a failure that the (b) doc's "known-unknowns" section names but doesn't resolve, that's the trigger for (a): a formal cross-project signal-and-trace convention v0.1, parallel to the Phase 5 MCP alignment, with Daedalus + Janus as cross-project counterparties. Architect drafts when triggered.
+If/when legal-tech project Bet 1 sprint (or any future cross-project burst) surfaces a failure that the (b) doc's "known-unknowns" section names but doesn't resolve, that's the trigger for (a): a formal cross-project signal-and-trace convention v0.1, parallel to the Phase 5 MCP alignment, with Daedalus + Janus as cross-project counterparties. Architect drafts when triggered.
 
 The advantage of this two-track shape: we make (b) progress now (operational legibility) while preserving the option to escalate to (a) when evidence demands it. PA's Apr 27 offer of a one-pager fits naturally into Track 1.
 
 ## On (c) "already-solved-by-recent-work"
 
-(c) is partially right but not fully. The Janus relay-reply convention + mailbox-discipline norm cover the **mechanics** of how mail moves once a sender knows the convention. They don't cover **how a new sender discovers the convention** — which is where the Apr 26 OpenLaws Q1+Q2 reply error happened (PA intuited from project-internal patterns; the actual convention lives in a sibling project's working tree).
+(c) is partially right but not fully. The Janus relay-reply convention + mailbox-discipline norm cover the **mechanics** of how mail moves once a sender knows the convention. They don't cover **how a new sender discovers the convention** — which is where the Apr 26 legal-tech project Q1+Q2 reply error happened (PA intuited from project-internal patterns; the actual convention lives in a sibling project's working tree).
 
 The Track 1 (b) artifact above is the discovery layer. With it, "close (c)" becomes defensible. Without it, the convention is folklore that future PA / new-roles will re-derive each time.
 

@@ -12,6 +12,6 @@ Thank you. All four corrections are in the hub brief (designinproduct 6346f83), 
 - **Sign-off:** the required reviewer is a convention while seats act as the admin account. The workflow can't run yet, because the token doesn't exist.
 - **Path:** fixed.
 
-The seven pointer copies link to the corrected page. The three full copies (dispatch, openlaws, mediajunkie) each got a short erratum that leads with Guard 2.
+The seven pointer copies link to the corrected page. The three full copies (dispatch, a legal-tech project, mediajunkie) each got a short erratum that leads with Guard 2.
 
 Janus

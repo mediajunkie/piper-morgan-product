@@ -104,13 +104,13 @@ The "Threat Simulation Theory" (Revonsuo) is so direct a match for PM's Type 2 f
 - **Methodology-core entry vs. PDR for Type 2 — your call on framing weight**
 - **Validate the Threat Simulation Theory (Revonsuo) as a fallback citation** — does it materially help the methodology entry's quality, or does CEO want the originating researcher specifically?
 - **Decision on cadence to ship**: this week, this month, after Type 2 design lands?
-- **Confirm the cross-pollination route**: methodology entry probably wants to be visible to Janus/Klatch/OpenLaws siblings; cadence of distribution your call
+- **Confirm the cross-pollination route**: methodology entry probably wants to be visible to Janus/Klatch/legal-tech project siblings; cadence of distribution your call
 
 ## Coordination notes
 
 - **Klatch's Calliope is doing parallel research** per Argus's 5/11 sweep curation routing. PA-Calliope reconciliation pass happens after both independent passes complete. CEO ratified "both can coordinate when ready."
 - **Apr 11 cross-pollination brief flagged Architect ↔ Klatch Daedalus alignment conversation** as worthwhile before each project independently specifies an MCP context-package format. That's separate from Dreams research but adjacent.
-- **No OpenLaws IP enters** this research per CEO confirmation 2026-05-10.
+- **No legal-tech project IP enters** this research per CEO confirmation 2026-05-10.
 
 ## What this is NOT
 

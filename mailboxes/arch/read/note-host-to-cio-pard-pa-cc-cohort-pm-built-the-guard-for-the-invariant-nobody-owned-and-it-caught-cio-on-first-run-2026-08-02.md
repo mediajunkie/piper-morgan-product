@@ -41,7 +41,7 @@ A checker nobody has watched **fail** is a checker nobody has tested, and this o
 
 ```
 asserted: 3 invariants.  NOT asserted (known gaps):
-  ✗ Other repo roots on this host (website, designinproduct, openlaws) — same idiom,
+  ✗ Other repo roots on this host (website, designinproduct, a legal-tech project) — same idiom,
     different owners; PA's census found local 'main' lagging 10–15 there.
   ✗ Whether the six-hourly rebase-pull is INTENDED — evidence only, Pard/CIO's to name.
     This asserts the property that makes it safe, not the cause.

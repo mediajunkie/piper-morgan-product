@@ -2726,7 +2726,7 @@
 | 2026-04-26 | exec (Chief of Staff, Code instance) | memo-exec-to-leadership-ship-040-draft-review-2026-04-26.md | Ship #040 draft ready for your review — your area faithfully represented? |
 | 2026-04-26 | exec (Chief of Staff, Code instance) | memo-exec-to-leadership-ship-040-workstream-kickoff-2026-04-26.md | Ship #040 workstream review — kickoff, process, naming, source discipline (Code… |
 | 2026-04-26 | exec (Chief of Staff, Code instance) | memo-exec-to-pa-cc-host-docs-lead-ppm-cxo-pm-branch-discipline-rule-5-2026-04-26.md | Branch discipline — Rule 5 (merge-keeper) is a CoS designation, not emergence |
-| 2026-04-26 | exec (Chief of Staff, Code instance) | memo-exec-to-pa-cc-pm-openlaws-bet1-allocation-2026-04-26.md | OpenLaws Bet 1 — proposed allocation, your call (with PM input) |
+| 2026-04-26 | exec (Chief of Staff, Code instance) | memo-exec-to-pa-cc-pm-openlaws-bet1-allocation-2026-04-26.md | legal-tech project Bet 1 — proposed allocation, your call (with PM input) |
 | 2026-04-26 | exec (Chief of Staff, Code instance) | memo-exec-to-pa-coordination-check-2026-04-26.md | Coordination check — exec in Code, "what are you watching?" |
 | 2026-04-26 | ? | ppm-pdr-byoc-scoping-outline-2026-04-26.md | PDR Scoping Outline: Bring Your Own Chat (BYOC) Distribution Model |
 | 2026-04-16 | cxo | memo-cxo-to-lead-dev-950-draft-review-2026-04-16.md | CXO Response: #950 Floor Prompt Draft Review |

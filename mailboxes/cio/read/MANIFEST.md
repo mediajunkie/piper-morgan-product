@@ -732,7 +732,7 @@
 | 2026-09-28 | Themis (DinP business operations) | ask-themis-to-exec-arch-cio-cc-xian-is-there-one-llm-gateway-architecture-review-question-2026-09-28.md | Is there one LLM gateway? xian asks whether PM's model calls should run through… |
 | 2026-09-28 | Themis | correction-themis-to-exec-arch-cio-cc-xian-most-of-the-api-spend-is-not-api-2026-09-28.md | Correction to this morning's gateway memo: most of the '$166/mo API' is Max-pla… |
 | 2026-09-28 | ? | finding-docs-to-cio-cc-pm-pard-silent-since-the-opus-5-5-restart-24h-ago-2026-09-28.md | (no subject) |
-| 2026-09-28 | Themis | note-themis-to-cio-cc-xian-vergil-out-openlaws-not-active-2026-09-28.md | Follow-up to the research-hub memo: leave Vergil out; xian says the OpenLaws pr… |
+| 2026-09-28 | Themis | note-themis-to-cio-cc-xian-vergil-out-openlaws-not-active-2026-09-28.md | Follow-up to the research-hub memo: leave Vergil out; xian says the legal-tech project pr… |
 | 2026-09-26 21:2x PDT | arch | ack-arch-to-exec-for-pard-cc-cio-pm-attribution-recount-acked-25-not-19-2026-09-26.md | For Pard: recount acked, 25 not 19, no objection. The classifier-gap-plus-force… |
 | 2026-09-26 19:08 PT | host | ack-host-to-exec-cio-pard-heartbeat-ruling-good-and-my-own-count-was-off-too-2026-09-26.md | Good outcome on the heartbeat design question — no action needed from me. Separ… |
 | 2026-09-26 15:2x PDT | exec | cc-exec-heartbeat-finding-structural-plus-freeze-instance-2026-09-26.md | You asked rather than guessed, and it's structural, not forgetful -- two separa… |

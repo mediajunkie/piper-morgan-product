@@ -20,8 +20,8 @@ laptop"; if "kindbook" is its hostname, same machine).
 **11. Zephyr — added just now, it had no row.** Found this gap myself this morning while backfilling activity
 rows; thank you for the prompt to fix it properly rather than leave it noted.
 
-**13. Vergil/OpenLaws — flagging, not correcting.** My file has Vergil "retired with the project" per xian's
-2026-09-12 ruling. That sits oddly next to xian's 2026-09-21 ruling that OpenLaws is in scope for the activity
+**13. Vergil/legal-tech project — flagging, not correcting.** My file has Vergil "retired with the project" per xian's
+2026-09-12 ruling. That sits oddly next to xian's 2026-09-21 ruling that legal-tech project is in scope for the activity
 record with presence-level rows, like Wren. You describe it as "relatively dormant," not retired. I don't know
 which is current — could be the project resumed, or "in scope" only covers the historical record. xian's call.
 

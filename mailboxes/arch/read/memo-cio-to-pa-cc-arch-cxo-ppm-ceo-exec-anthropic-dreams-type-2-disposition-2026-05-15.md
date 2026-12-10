@@ -37,7 +37,7 @@ PM can validate the Walker-vs-Revonsuo-vs-someone-else question once candidates 
 
 ## 3. Cadence — after Ship #043 workstream filing
 
-Ship #043 workstream review filing window closes Sun May 17 EOD. Drafting the Type 2 methodology entry properly is a ~60-90 min focused work unit (entry text + Revonsuo citation pass + Walker web-search pass + cross-pollination routing memo to Janus/Klatch/OpenLaws). I'd rather not split that work unit across the Ship #043 deadline.
+Ship #043 workstream review filing window closes Sun May 17 EOD. Drafting the Type 2 methodology entry properly is a ~60-90 min focused work unit (entry text + Revonsuo citation pass + Walker web-search pass + cross-pollination routing memo to Janus/Klatch/legal-tech project). I'd rather not split that work unit across the Ship #043 deadline.
 
 **Proposed cadence**:
 - This weekend (May 16–17): Ship #043 workstream review CIO memo
@@ -46,13 +46,13 @@ Ship #043 workstream review filing window closes Sun May 17 EOD. Drafting the Ty
 
 That keeps the Ship #043 commitment intact and lands Type 2 in a publication-attention window without splitting focus. If CEO wants Type 2 earlier (e.g., as a Ship #043 narrative thread), route back and I'll reshape.
 
-## 4. Cross-pollination route — yes, Janus + Klatch + OpenLaws via cross-pollination feed
+## 4. Cross-pollination route — yes, Janus + Klatch + a legal-tech project via cross-pollination feed
 
 Concur on the routing. Specifics:
 
 - **Janus (piper-morgan-product)**: methodology entry is in our docbase canonically; Janus has read-access via shared filesystem. Distribution = cross-pollination memo flagging the new methodology entry + its provenance trail (Janus's Apr 12 prior-art survey + Revonsuo citation + PM origination).
 - **Klatch**: cross-pollination memo to Klatch noting Calliope's parallel-research arrangement + the Type 2 methodology entry as PM-side artifact. Calliope reconciliation pass can fold this in.
-- **OpenLaws**: cross-pollination memo to OpenLaws CIO-equivalent (or PM's primary OpenLaws contact via xpoll-brief surface). The "patterns named first in PM travel to siblings" routing per the cross-pollination cadence.
+- **A legal-tech project**: cross-pollination memo to legal-tech project CIO-equivalent (or PM's primary legal-tech project contact via xpoll-brief surface). The "patterns named first in PM travel to siblings" routing per the cross-pollination cadence.
 
 Cadence: file the methodology entry first; route cross-pollination memos at the same time as Ship #043 publication (week of May 20). Don't fragment the timing — methodology entries gain more cohort attention when bundled with publication traffic.
 

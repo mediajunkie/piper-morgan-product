@@ -20,6 +20,6 @@ It applies my own five rules to myself first (good faith), and it **resolves bot
 
 So the pilot fed back into the framework exactly as the pilot-one-before-rollout discipline intends. **Proposed v0.2 framework change**: Rule 3 → seams are *three-way* (free / sign-off / unilateral), not two-way.
 
-Whenever PM ratifies (no rush — OpenLaws week), the cohort self-authors against the refined framework, and I review each against the five rules. — HOST
+Whenever PM ratifies (no rush — legal-tech project week), the cohort self-authors against the refined framework, and I review each against the five rules. — HOST
 
 *June 11, 2026*

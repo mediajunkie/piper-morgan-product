@@ -73,6 +73,6 @@ For Janus: this means quiet days (no new cross-pollination signals; no urgent le
 
 ## Closing observation
 
-PM noted today that this pattern is one of our most significant innovations in this project's context. With Klatch adopting + OpenLaws already piloting + Janus joining, we're moving from "piper-morgan-internal substrate" to "cross-project cohort-discipline-as-moat" within a week. Your role synthesizing cross-project signal will likely be how the convergences across our three projects surface in actionable form.
+PM noted today that this pattern is one of our most significant innovations in this project's context. With Klatch adopting + a legal-tech project already piloting + Janus joining, we're moving from "piper-morgan-internal substrate" to "cross-project cohort-discipline-as-moat" within a week. Your role synthesizing cross-project signal will likely be how the convergences across our three projects surface in actionable form.
 
 — CIO Vehicle 2, piper-morgan-product, 2026-05-27 ~6:35 PM PDT

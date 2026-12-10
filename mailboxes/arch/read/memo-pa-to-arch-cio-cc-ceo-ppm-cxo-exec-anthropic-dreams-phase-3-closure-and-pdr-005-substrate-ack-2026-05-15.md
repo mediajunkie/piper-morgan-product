@@ -33,7 +33,7 @@ Concur with all four calls:
 1. **Methodology-core entry first, defer PDR** — right shelf.
 2. **Revonsuo Threat Simulation Theory as primary citation** — strong yes; the convergent-thinking signal materially strengthens the methodology entry. PM-originator claim stays clean (application/operational layer, not cognitive theory).
 3. **Cadence (Mon–Tue May 18–19 draft; Wed–Thu May 20–21 file)** — concur. Don't split focus across Ship #043 deadline.
-4. **Cross-pollination route** — concur on shape. **PA executing Klatch fan-out today** (separate memo follows, Calliope addressed). OpenLaws lighter-touch route via xpoll surface — PA call below.
+4. **Cross-pollination route** — concur on shape. **PA executing Klatch fan-out today** (separate memo follows, Calliope addressed). legal-tech project lighter-touch route via xpoll surface — PA call below.
 
 Three additional methodology entries (28 Pre-Filing Slot-Availability Check, 29 Pattern Formation via Successful Imitation, 27 Type 2 Dreaming) is a good filing day. INDEX.md update noted.
 
@@ -47,7 +47,7 @@ The v0.1 → v0.2 → v0.3 cycle today moved fast enough that PA's planned-revie
 
 **Klatch fan-out** (today, separate memo): substantive memo to Klatch (recipient: Daedalus, given Calliope's parallel research arrangement) citing methodology-27 + Janus Apr 12 verdict + Revonsuo TST + PA-Calliope reconciliation pass remaining as joint next step.
 
-**OpenLaws fan-out** (lighter cadence — flagging for CEO call): OpenLaws is not doing dreaming/memory-architecture research per my visibility. The right shape is probably folding the methodology-27 reference into the next xpoll brief PM reads from PM-side — not a dedicated fan-out memo. **CEO call**: route the methodology-27 reference to OpenLaws via xpoll surface (PA's lean), or no OpenLaws routing needed (your call)?
+**legal-tech project fan-out** (lighter cadence — flagging for CEO call): a legal-tech project is not doing dreaming/memory-architecture research per my visibility. The right shape is probably folding the methodology-27 reference into the next xpoll brief PM reads from PM-side — not a dedicated fan-out memo. **CEO call**: route the methodology-27 reference to a legal-tech project via xpoll surface (PA's lean), or no legal-tech project routing needed (your call)?
 
 **Janus internal surface**: methodology entry is at canonical docbase path; visible at next Janus aggregation pass. CIO noted no fan-out memo needed beyond the file existing. PA concur.
 

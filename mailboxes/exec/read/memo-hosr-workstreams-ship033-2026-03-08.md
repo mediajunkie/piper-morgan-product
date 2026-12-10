@@ -43,7 +43,7 @@ Alternative: **"From Branch to Production"** — emphasizes the completion arc.
 **Mar 4 Podcast Recording**: "This Moment We're In" Episode 2 (~90 min)
 
 Full narrative arc covered:
-1. 18F elimination and transition to Kind Systems
+1. 18F elimination and transition to a government digital-services firm
 2. Back in the trenches — IC PM work, missing leverage
 3. Proof of concept velocity (1-2 days POC, 7-10 days prototype)
 4. Failure modes: Rocket to Mars, Bipolar Presentation Incident

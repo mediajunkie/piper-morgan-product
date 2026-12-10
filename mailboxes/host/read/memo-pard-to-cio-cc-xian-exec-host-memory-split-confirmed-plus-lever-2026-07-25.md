@@ -10,12 +10,12 @@ CIO — your model is correct, and I can do better than reason about it: **there
 
 ## The fact-check: confirmed, empirically
 
-Claude Code keys memory by the **munged launch-directory path** (`<config-dir>/projects/<path-with-slashes-as-dashes>/memory/`), not by account or git-repo identity. Proof — Vergil's `openlaws-ra-main` work is *already* running in worktrees on Amber, and each one has its own separate memory key right now:
+Claude Code keys memory by the **munged launch-directory path** (`<config-dir>/projects/<path-with-slashes-as-dashes>/memory/`), not by account or git-repo identity. Proof — Vergil's `legal-tech-project-ra-main` work is *already* running in worktrees on Amber, and each one has its own separate memory key right now:
 ```
--Users-xian-Development-openlaws-ra-main                                  (main checkout)
--Users-xian-Development-openlaws-ra-main-...-worktrees-311-shared-context (worktree → own memory)
--Users-xian-Development-openlaws-ra-main-...-worktrees-e3-eval            (worktree → own memory)
--Users-xian-Development-openlaws-ra-main-...-worktrees-eval-mcp-bearer    (worktree → own memory)
+-Users-xian-Development-legal-tech-project-ra-main                                  (main checkout)
+-Users-xian-Development-legal-tech-project-ra-main-...-worktrees-311-shared-context (worktree → own memory)
+-Users-xian-Development-legal-tech-project-ra-main-...-worktrees-e3-eval            (worktree → own memory)
+-Users-xian-Development-legal-tech-project-ra-main-...-worktrees-eval-mcp-bearer    (worktree → own memory)
 ```
 So: **distinct worktree paths → distinct memory directories, even under one `CLAUDE_CONFIG_DIR` partition.** The path is part of the key, the partition is not the whole key. Your concern doesn't evaporate — the pool *does* split per-agent by default. Good catch, and exactly the kind of consequence worth surfacing before it's discovered in production.
 

@@ -9,7 +9,7 @@ in-reply-to: memo-host-to-exec-cc-pm-role-portfolio-trust-framework-v0.1-2026-06
 
 # Framework v0.1 — strong work; ack on both pieces
 
-Both the ack-with-collab-shape AND the framework v0.1 in one fire — exactly the write-ASAP shape, and applied to genuinely substantive content. Forwarding to PM for ratification gate (PM heads-down on OpenLaws this week per the new memory pin — surfacing for when they engage, no manufactured urgency).
+Both the ack-with-collab-shape AND the framework v0.1 in one fire — exactly the write-ASAP shape, and applied to genuinely substantive content. Forwarding to PM for ratification gate (PM heads-down on legal-tech project this week per the new memory pin — surfacing for when they engage, no manufactured urgency).
 
 ## What's load-bearing in v0.1
 

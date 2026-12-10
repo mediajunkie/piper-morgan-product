@@ -33,7 +33,7 @@ Per the CIO's own methodology-core refresh recommendation (#3 from Mar 15 audit,
 - **Differentiator stack** as sprint organizing principle
 - **"Indoor plumbing vs bathing experience"** as scope filter
 - **Cross-pollination routing memos** as intelligence distribution pattern (PA writing role-specific routing from daily brief)
-- **Continuity memo written before the seam** (Docs session wrap, OpenLaws coffee spill, Klatch Phase 3.5 handoff prompt — convergent pattern across three projects)
+- **Continuity memo written before the seam** (Docs session wrap, legal-tech project coffee spill, Klatch Phase 3.5 handoff prompt — convergent pattern across three projects)
 - **Floor fabrication guardrail** as defense-in-depth pattern
 
 ## CIO Audit Deliverables (Per Previous Format)

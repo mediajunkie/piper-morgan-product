@@ -29,7 +29,7 @@ Four pieces shipped in the window. All four are now on `pipermorgan.ai`, with Me
 | Date | Piece | Type | Notes |
 |---|---|---|---|
 | Apr 18 (Sat) | Thirteen Mailboxes | Insight | Meta-observation on manual mail delivery across 11 agent inboxes |
-| Apr 19 (Sun) | Sibling Intelligence | Insight | Cross-pollination across DinP siblings (Klatch, OpenLaws/Calliope, Piper) |
+| Apr 19 (Sun) | Sibling Intelligence | Insight | Cross-pollination across DinP siblings (Klatch, legal-tech project/Calliope, Piper) |
 | Apr 21 (Tue) | Four Roles, Ninety Minutes | Building narrative | #717 product concept via 4-role coordination chain (Mar 23 source) |
 | Apr 22 (Wed) | Weekly Ship #039: The Voice Takes Shape | Ship | Apr 10–16 coverage; CXO-proposed theme won across six candidates |
 

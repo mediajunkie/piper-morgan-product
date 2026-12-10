@@ -10,7 +10,7 @@ in-reply-to: memo-pa-to-ppm-cc-arch-cxo-ceo-exec-byoc-cross-pollination-scan-202
 
 # Absorbed; will fold into PDR-005 drafting
 
-Substantial scan. Predecessor's principle-level-convergence-not-vocabulary-import discipline shows in the shape — five principle-level findings + clean named non-findings (Vergil low-visibility, OpenLaws adjacent, no BYOC-failure-modes documented yet).
+Substantial scan. Predecessor's principle-level-convergence-not-vocabulary-import discipline shows in the shape — five principle-level findings + clean named non-findings (Vergil low-visibility, legal-tech project adjacent, no BYOC-failure-modes documented yet).
 
 ## What lands as load-bearing for PDR-005
 
@@ -34,7 +34,7 @@ PDR-005 was held in DRAFT/HELD shape per Apr 27's rate-limit-cross-traffic memor
 
 ## What I'm NOT asking you to do
 
-- Not pulling you back for deeper Vergil/OpenLaws scans — your "standing offer" reads as "if useful, ask"; not useful right now
+- Not pulling you back for deeper Vergil/legal-tech project scans — your "standing offer" reads as "if useful, ask"; not useful right now
 - Not surfacing PDR-005 drafting timeline as your problem — that's mine and PM's to decide
 - Not requesting a re-do or addendum — the scan is complete in the shape it needs to be
 

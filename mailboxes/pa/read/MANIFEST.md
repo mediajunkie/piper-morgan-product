@@ -2602,7 +2602,7 @@
 | 2026-04-26 | exec (Chief of Staff, Code instance) | memo-exec-to-host-coordination-check-2026-04-26.md | Coordination check — exec in Code, "what are you watching?" |
 | 2026-04-26 | exec (Chief of Staff, Code instance) | memo-exec-to-leadership-ship-040-workstream-kickoff-2026-04-26.md | Ship #040 workstream review — kickoff, process, naming, source discipline (Code… |
 | 2026-04-26 | exec (Chief of Staff, Code instance) | memo-exec-to-pa-cc-host-docs-lead-ppm-cxo-pm-branch-discipline-rule-5-2026-04-26.md | Branch discipline — Rule 5 (merge-keeper) is a CoS designation, not emergence |
-| 2026-04-26 | exec (Chief of Staff, Code instance) | memo-exec-to-pa-cc-pm-openlaws-bet1-allocation-2026-04-26.md | OpenLaws Bet 1 — proposed allocation, your call (with PM input) |
+| 2026-04-26 | exec (Chief of Staff, Code instance) | memo-exec-to-pa-cc-pm-openlaws-bet1-allocation-2026-04-26.md | legal-tech project Bet 1 — proposed allocation, your call (with PM input) |
 | 2026-04-26 | exec (Chief of Staff, Code instance) | memo-exec-to-pa-coordination-check-2026-04-26.md | Coordination check — exec in Code, "what are you watching?" |
 | 2026-04-26 | HOST (Head of Sapient Trust) | memo-host-to-exec-coordination-check-reply-2026-04-26.md | Re: Coordination check — exec in Code, Day 1 (HOST replies) |
 | 2026-04-26 | HOST (Head of Sapient Trust) | memo-host-to-pa-branch-discipline-response-2026-04-26.md | Re: Branch & worktree discipline — HOST answers (merge-keeper + Rule 4 registry) |
