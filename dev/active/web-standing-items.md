@@ -446,3 +446,5 @@ Add the section "The list of people invited to the beta" after "Your Piper accou
 - Closed web-privacy-people-list: served on pipermorgan.ai/privacy, website commit 20cf69c (12-07).
 
 **Update 2026-12-09:** pace word lifted (Exec 01M9EMPGG5). web-compose-wayfinding now blocked only on PPM's placement (asked in mail to PPM, cc Exec).
+
+**Update 2026-12-09 (later):** web-compose-wayfinding: PPM go (01M9EMYZ1N). Built, website be34aef on side branch web/compose-wayfinding; waiting on CXO's read of the words (01M9ENK1D7) before merge to main. Then served check, CXO second read, xian's first write; round-trip test before any WYSIWYG.
