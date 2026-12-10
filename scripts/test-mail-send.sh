@@ -488,6 +488,7 @@ PIPER_REPO="$T/wtED" bash "$V3" "mail(ed): plain edit" mailboxes/cxo/inbox/memo-
 ED_OUT=$(MAIL_EDIT_EXISTING="reviewed rename, test" MAIL_EDIT_REVIEWED="test pass" PIPER_REPO="$T/wtED" bash "$V3" "mail(ed): edit existing" mailboxes/cxo/inbox/memo-ed.md 2>&1); ED_RC=$?
 git -C "$T/wtED" fetch -q origin
 [ "$ED_RC" = 0 ] && git -C "$T/wtED" show origin/main:mailboxes/cxo/inbox/memo-ed.md | grep -q "edited body" && ok "edit-existing lands the edit" || no "edit-existing did not land (rc $ED_RC): $ED_OUT"
+printf '%s' "$ED_OUT" | grep -q "unbound variable" && no "edit mode hit an unbound variable: $ED_OUT" || ok "edit mode runs to the end (no unbound variable)"
 git -C "$T/wtED" log -1 --format=%B origin/main | grep -q "Mail-Edit-Existing: reviewed rename, test" && ok "reason in the commit body" || no "reason missing from the commit body"
 git -C "$T/wtED" log -1 --format=%B origin/main | grep -qE "Mail-Edit-Patch-Id: [0-9a-f]{40}" && ok "patch-id in the commit body" || no "patch-id missing from the commit body"
 printf 'brand new\n' > "$T/wtED/mailboxes/cxo/inbox/memo-new-ed.md"
