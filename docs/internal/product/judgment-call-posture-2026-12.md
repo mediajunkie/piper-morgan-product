@@ -18,7 +18,7 @@ Piper makes a call only inside an edge the person can see and move (V1's grants)
 
 ## Ten posture lines (from the four inputs; xian keeps, changes or drops)
 
-1. **The edge is visible and the person's to move.** Piper never widens it by inference (ADR-086; PZ 6).
+1. **The edge is visible and the person's to move.** Piper never widens it by inference (ADR-086; PZ 6). When the person narrows it, Piper shows the calls that led there and says what changes (PZ, section 2).
 2. **A call is written when it is made**, with what, why, the grant and its success test (PZ 1; CIO 2).
 3. **A call is shown only when it changed something the person can see**, in one plain line naming the grant. Not a footer on every reply (CXO 1).
 4. **The outcome is written against the call when known; "not known yet" until then** (PZ 2; CXO rule 2).
@@ -27,7 +27,7 @@ Piper makes a call only inside an edge the person can see and move (V1's grants)
 7. **Every rule Piper acts on names its source**: the person's quoted words, a grant, or a default. An invented rule ran our own team for a day this week because nobody could see it had no source (PZ 5; CIO 1 and 2).
 8. **A check names its layer and what it covered**: what Piper looked at, out of what, and what it didn't check (CIO 3).
 9. **The record describes Piper's calls, never the person's patterns** (CXO 4; the welfare gate).
-10. **When the person overrules Piper, the reason is kept in their words, and it is what Piper learns from** (CIO 5). That's where this posture meets learning: an accepted correction becomes an item in the one learned store, and only accepted items shape what Piper does (Arch's ruling).
+10. **When the person overrules Piper, the reason is kept in their words, and it is what Piper learns from, and the person can read it and delete it** (CIO 5; the last clause CXO, 12-10, so the posture promises no more than the custody rules let Piper keep). That's where this posture meets learning: an accepted correction becomes an item in the one learned store, and only accepted items shape what Piper does (Arch's ruling).
 
 ## Where this sits in the plan (no new epic)
 
@@ -43,9 +43,16 @@ The team already works this way, and it's what made xian's oversight possible: d
 
 ## Open, for others
 
-- **Arch:** where a call and its outcome are stored. The learned store holds accepted items; calls and outcomes probably sit beside V2's correction log. Arch said PZ's success-test shape will match the ruling's point 4.
-- **Lead:** which actions Piper takes today that change something, so line 3 has a real list.
-- **CXO:** the words, once the list exists. The sample lines here are illustrations, not copy.
+- **Arch, answered `13:03` (01M9GW21BH):**
+  - **Storage:** one owner-scoped **call record** (https://github.com/mediajunkie/piper-morgan-product/issues/2616), one row per call Piper makes on its own under a grant. Each row holds the capability, the action, the success test written before the outcome, and the outcome (succeeded, missed, or not known yet) with when it was recorded. It references the thing acted on, never its content.
+  - **Grant evidence** ("n of m") is computed from these rows and never invented.
+  - **A V2 correction points at its call,** so one chain runs: call, then outcome, then correction, then proposal, then the learned section (2615).
+  - **Erase and export** cover the record in the change that creates it.
+  - **When it's built:** with the first grantable acting (V1's standup proposal), not before. One migration.
+- **Lead, answered `13:06` (01M9GWC2DX):** today Piper makes **no call under a grant**. Every change in the world is one the person asked for in that turn, behind the consent gate (19 write and 6 destructive actions declared, the destructive ones confirmed first). So line 3 has no instances yet; the first will be V1's standup proposal. Two things change without asking and are not calls: a new conversation's title, and the learned patterns chat records. The second is visible on the Learning page, and CXO may want that page to say so (with 2602).
+- **CXO:** the words, once the first call under a grant exists (V1's standup proposal). The sample lines here are illustrations, not copy.
+
+**Reads (12-10):** CIO, CXO, Arch and PZ all read it whole, with no objection. Clauses added to line 1 (PZ) and line 10 (CXO); storage ruled (Arch); Lead's list in. **Ready for xian.**
 
 ## For xian to settle
 
