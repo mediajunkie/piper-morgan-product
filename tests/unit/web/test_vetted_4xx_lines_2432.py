@@ -391,12 +391,8 @@ TABLE = [
         "I couldn't read that due date. Use a date like 2026-12-01.",
         CXO,
     ),
-    (
-        "web.api.routes.work_items",
-        "WORK_ITEM_TITLE_NEEDED_LINE",
-        "Give the work item a title first.",
-        CXO,
-    ),
+    # ("web.api.routes.work_items", "WORK_ITEM_TITLE_NEEDED_LINE") left 2026-12-09: the
+    # create route it answered was closed (it takes no body now), and the line went with it.
 ]
 
 # Computed once at import from a source of truth (CXO's "{LIST}" lines, Arch's item 3).
@@ -566,7 +562,9 @@ class TestEveryKeptOrRewordedLine:
         # 77 since issue 2474: the owner page's stale-form line.
         # 78 since issue 2547: the spending-limit line on the document routes.
         # 80 since issue 2573: the People page's 400 and 409 lines.
-        assert len(seen) == 80
+        # 79 since 2026-12-09: the work-items create route was closed and its one
+        # marked line (WORK_ITEM_TITLE_NEEDED_LINE) left the code with it.
+        assert len(seen) == 79
 
 
 class TestTheComputedLines:

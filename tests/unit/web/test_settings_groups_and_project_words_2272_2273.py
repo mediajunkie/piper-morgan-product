@@ -44,7 +44,6 @@ GROUPS = [
             "/settings/usage",
             "/settings/people",
             "/settings/account-flags",
-            "/settings/advanced",
         ],
     ),
 ]
@@ -63,7 +62,8 @@ def test_every_card_has_a_group_and_integrations_is_first():
     # 15 since issue 2572 added the admin-only Usage card; 14 since issue 2135 added "What Piper may do"; 13 since #2327 added the admin-only
     # Account flags card (12 before).
     # 16 since issue 2547 added "Spending limit"; 17 since issue 2573 added the admin-only People card.
-    assert len(hrefs) == 17 and hrefs[0] == "/settings/integrations"
+    # 16 since 2026-12-09: the Advanced card went (CXO's hide list; its page said "coming soon").
+    assert len(hrefs) == 16 and hrefs[0] == "/settings/integrations"
 
 
 def test_group_headings_are_h2_labelling_their_section():
@@ -96,11 +96,14 @@ def test_projects_list_has_no_edit_button():
     assert "Edit functionality coming soon" not in PROJECTS
 
 
-def test_admin_group_heading_is_advanced_for_a_non_admin():
+def test_the_last_group_shows_to_admins_only_with_its_admin_heading():
+    """2026-12-09 (CXO): with the Advanced card gone a non-admin would see a heading over
+    no cards, so the whole group is inside the admin check and its heading is fixed."""
     src = (REPO / "templates" / "settings-index.html").read_text(encoding="utf-8")
-    i = src.index('id="group-admin"')
-    h2 = src[i : src.index("</h2>", i)]
-    assert (
-        "{% if user and user.is_admin %}For admins and developers{% else %}Advanced{% endif %}"
-        in h2
-    )
+    i = src.index('<section class="settings-group" aria-labelledby="group-admin">')
+    assert src[:i].rstrip().endswith("{% if user and user.is_admin %}")
+    j = src.index("</section>", i) + len("</section>")
+    assert src[j:].lstrip().startswith("{% endif %}")
+    h2 = src[src.index('id="group-admin"', i) : src.index("</h2>", i)]
+    assert "For admins and developers" in h2 and "Advanced" not in h2
+    assert 'href="/settings/advanced"' not in src

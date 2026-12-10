@@ -385,7 +385,6 @@ class TestArchsGuardOverEveryMarkedRaise:
             "web/api/routes/spending_limit.py": 3,  # issue 2547: the count unreadable
             "web/api/routes/standup.py": 1,
             "web/api/routes/todos.py": 5,
-            "web/api/routes/work_items.py": 1,
             "services/api/transparency.py": 1,
             "services/auth/auth_middleware.py": 5,
             "services/integrations/integration_status_service.py": 1,

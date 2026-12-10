@@ -121,9 +121,6 @@
 
   <div class="page-header">
     <h1>Work Items</h1>
-    <button class="create-resource-btn" onclick="createWorkItem()">
-      + Add work item
-    </button>
   </div>
 
   <!-- Work items will be rendered here by JavaScript -->
@@ -237,93 +234,6 @@
         </div>
       `;
     }).join('');
-  }
-
-  // Create work item
-  function createWorkItem() {
-    Dialog.show({
-      mode: 'form',
-      title: 'Add Work Item',
-      confirmText: 'Create',
-      content: `
-        <div style="display: flex; flex-direction: column; gap: 16px;">
-          <div>
-            <label style="display: block; margin-bottom: 4px; font-weight: 500;">Title *</label>
-            <input type="text" id="work-item-title" placeholder="What needs to be done?"
-                   style="width: 100%; padding: 8px; border: 1px solid var(--color-border-light); border-radius: var(--border-radius-md); box-sizing: border-box;">
-          </div>
-          <div>
-            <label style="display: block; margin-bottom: 4px; font-weight: 500;">Description</label>
-            <textarea id="work-item-description" placeholder="Details about this work item..."
-                      style="width: 100%; padding: 8px; border: 1px solid var(--color-border-light); border-radius: var(--border-radius-md); min-height: 80px; box-sizing: border-box;"></textarea>
-          </div>
-          <div style="display: flex; gap: 12px;">
-            <div style="flex: 1;">
-              <label style="display: block; margin-bottom: 4px; font-weight: 500;">Type</label>
-              <select id="work-item-type" style="width: 100%; padding: 8px; border: 1px solid var(--color-border-light); border-radius: var(--border-radius-md);">
-                <option value="task">Task</option>
-                <option value="bug">Bug</option>
-                <option value="feature">Feature</option>
-                <option value="improvement">Improvement</option>
-              </select>
-            </div>
-            <div style="flex: 1;">
-              <label style="display: block; margin-bottom: 4px; font-weight: 500;">Priority</label>
-              <select id="work-item-priority" style="width: 100%; padding: 8px; border: 1px solid var(--color-border-light); border-radius: var(--border-radius-md);">
-                <option value="low">Low</option>
-                <option value="medium" selected>Medium</option>
-                <option value="high">High</option>
-                <option value="critical">Critical</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      `,
-      onConfirm: async () => {
-        const title = document.getElementById('work-item-title').value.trim();
-        const description = document.getElementById('work-item-description').value.trim();
-        const type = document.getElementById('work-item-type').value;
-        const priority = document.getElementById('work-item-priority').value;
-
-        if (!title) {
-          ToastMessages.error('validation_error', 'Title is required');
-          return;
-        }
-
-        try {
-          const response = await fetch('/api/v1/work-items', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title, description, type, priority }),
-            credentials: 'include'
-          });
-
-          if (!response.ok) {
-            throw new Error('Failed to create work item');
-          }
-
-          ToastMessages.success('work_item_created');
-          Dialog.close();
-
-          // Reload list separately so errors don't show as create errors
-          try {
-            await loadWorkItems();
-          } catch (reloadError) {
-            console.error('Error reloading work items:', reloadError);
-            // Don't show error toast - item was created successfully
-          }
-        } catch (error) {
-          console.error('Error creating work item:', error);
-          ToastMessages.error('create_error');
-        }
-      }
-    });
-
-    // Focus on title field after dialog opens
-    setTimeout(() => {
-      const titleInput = document.getElementById('work-item-title');
-      if (titleInput) titleInput.focus();
-    }, 100);
   }
 </script>
 {% endblock %}

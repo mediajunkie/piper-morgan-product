@@ -45,14 +45,16 @@ def test_new_chat_cta(html):
 
 
 def test_footer_utility_links(html):
-    # v2: compact footer utility links — Check in (Stage 3+), Insights, Learning, Settings.
+    # v2: compact footer utility links — Check in (Stage 3+), Learning, Settings.
+    # 2026-12-09: Insights is unlinked (CXO's hide list: nothing writes it for a tester yet).
     assert "nav-rail-utility" in html
-    for label in ("Check in", "Insights", "Learning", "Settings"):
+    for label in ("Check in", "Learning", "Settings"):
         assert label in html
+    assert 'href="/insights"' not in html and 'id="nav-insights"' not in html
 
 
 def test_check_in_is_the_only_trust_gated_item(html):
-    # v2: only "Check in" is gated (Stage 3+, link-level); Insights/Learning/Settings are plain.
+    # v2: only "Check in" is gated (Stage 3+, link-level); Learning/Settings are plain.
     assert 'data-min-trust-stage="3"' in html  # Check in
     assert 'data-min-trust-stage="1"' not in html  # no Stage-1 gating in the v2 footer
     assert "nav-item-trust-gated" in html
@@ -68,8 +70,11 @@ def test_your_stuff_in_avatar_menu(html):
     # #1270 beta band-aid (2026-06-19): Files collapsed into Documents — the /files page now
     # serves under the "Documents" label and /documents redirects to it — so 5 items, not 6.
     assert "Your work" in html  # the avatar-menu label
-    for label in ("To-dos", "Projects", "Work Items", "Documents", "Lists"):
+    # 2026-12-09: Work Items is unlinked (CXO's hide list; HOST's ruling on the
+    # work-items read), so the menu holds four items and the rail must not name it.
+    for label in ("To-dos", "Projects", "Documents", "Lists"):
         assert label in html
+    assert 'href="/work-items"' not in html and ">Work Items</a>" not in html
     assert (
         ">Files</a>" not in html
     )  # #1270: the separate Files nav item is collapsed into Documents
