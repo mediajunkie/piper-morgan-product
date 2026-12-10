@@ -11,6 +11,7 @@
   - Move exec-open-items-tracker.md and repoint the Chief of Staff briefing and CIO startup routine: Exec's confirm.
   - 26 handoff-* files at docs/ root (Aug and Sept, 7 referenced): no archive home decided.
   - Sprint 5 trial "one record per change" (Docs with CIO): when placed.
+- **12-10 03:17 (before START):** Pard asked about piper-clean (Amber disk 48 GB free, falling). Answered by memo (delivered to Pard) and mail to Exec: VM held for the 2533 run, lima cache deletion was refused in my seat so it is Pard's or xian's to remove. Log this in the 12-10 START log. If Exec says the 2533 run is off, delete the VM (needs xian's or Exec's word).
 - **VM piper-clean is on main 60f06cae58**, migrations at head z2547spend, refusals re-run 12-07. If main moves before xian's 2533 run, fast-forward (update procedure in the 12-07 log) and re-run refusals. No run time named (Exec).
 - **Clean-Mac card v2** at dev/active/self-host-clean-mac-run-card-DRAFT-2026-12-07.md (HOST read, unrun). Waits on xian scheduling about 90 minutes via Exec. After it reports: guide gets Mac findings, then the Windows card.
 - **Guide still to do:** "Serving it to a team" section after the 2533 run (CXO then HOST), remove the 2538 sentence after CXO passes the served line, fix the stale windows-setup-guide pointer on Exec's pick.
