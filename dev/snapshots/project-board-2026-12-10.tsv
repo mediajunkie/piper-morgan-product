@@ -2397,3 +2397,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2598	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	PUBLIC-REPO-INVENTORY stage 2: classify the public files that may hold outside details or old findings (no removals)	owner:host		
 2599	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	ROSTER-GUARD: a local pre-commit check against a salted hash list of outside people's details (no seat holds the names)	owner:cio		COMPLETED
 2600	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	MAIL-OUT-OF-PUBLIC-TREE: move the in-repo agent mail to a private place (sprint 5; no history rewrite)	owner:cio		
+2601	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	OWNERLESS-TABLES: every table is owner-bearing or listed with how it is scoped (ADR-079 D3 amendment)	owner:lead		
