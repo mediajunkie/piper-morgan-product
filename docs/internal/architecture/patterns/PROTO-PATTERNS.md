@@ -4,7 +4,7 @@ number: "N/A"
 title: "Proto-Pattern Tracking"
 status: "Index"
 valid_from: "2026-02-06"
-last_updated: "2026-11-23"
+last_updated: "2026-12-09"
 ---
 
 # Proto-Pattern Tracking
@@ -71,6 +71,29 @@ Elevated to **[Pattern-075: Load-Bearing Work Crowded Out by Commodity Work](pat
 - `feedback_session_start_config_ships_with_a_restart_ask` (memory): a change nobody loads; here nobody answers
 
 **Related**: duty-cycle-tick's heartbeat (a held fire never writes one, so the freeze check is the backstop); the seat role card's "never work around an auto-mode refusal" (a refusal ends a step visibly, which is the property a prompt lacks)
+
+### PP-005: The Gate Judges the Served Commit, Not Main's Head
+
+**Observed**: December 7, 2026 (2573's promotion held by its own red Tests run after main went green)
+**Source**: Lead's decision request 01M99SJ241 (v4, 12-07 19:01); CIO logs 2026-12-04 and 2026-12-07
+**CIO Decision**: Proto-pattern (CIO, 2026-12-09)
+**Elevation Criteria**: 2+ additional instances by the 2026-12-29 methodology audit
+
+**Description**: The promotion gate reads the commit staging *serves*, because that is the build that moves to beta. Main's head can be green while the served commit is red, or main can be ahead of what staging serves. When the fix that turned main green changes no runtime code (a test-only fix), staging doesn't redeploy, so the gate keeps judging the red build, even though the running code is identical. Two moves look like fixes and are workarounds: editing the gate, and re-running the red job until it passes. The second is the subtle one when the failing test is time-dependent, because a re-run outside the failing window passes without saying anything about the commit. The honest unblock is to make the served commit the green one (a staging deploy of main's head), which is a deploy and needs its owner's word.
+
+**Known Instances**:
+1. 2026-12-07, 2573: Tests failed on the landing commit `4b814020e3`, in a test that fails only in the three hours after midnight UTC. Lead's test-only fix made main green (`34348214de`), but staging still served `4b814020e3`, and the gate said NOT READY. Lead declined both a gate edit and a re-run, and asked xian (through Exec) for one staging deploy of main's head.
+2. 2026-12-04, promote-alpha: the parity step refused because main had moved past what staging served (Fly deploy run 47399648904). The retried promotion moved beta the same day. Same shape from the other side: the gate held because the served commit and main differed, and the refusal was correct.
+
+**What Would Make This a Pattern**:
+- Another promotion where served and head differ and someone has to choose between a redeploy and a workaround (negative instance: a re-run or gate edit that let through a commit nobody had tested)
+- Or a positive instance: a test-only landing that redeploys staging on purpose, or a precheck that names the served-vs-head gap before anyone pushes
+
+**Not the same as**:
+- `feedback_ancestor_commit_is_not_a_served_fix` (memory): there a fix is in history but not served; here the served build is the right code with the wrong verdict attached
+- Pattern-068 (silent state mutation): nothing changes silently here; the gate refuses loudly, and the question is what counts as answering it
+
+**Related**: Q4 (gates after the commit is on main; CIO's 12-08 measure, 2.0% of hours red); the "never work around a gate" rule in CLAUDE.md's review section
 
 ### PP-001: Design Archaeology
 
