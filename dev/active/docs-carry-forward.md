@@ -1,17 +1,22 @@
 # Docs Carry-Forward
 
-**Updated**: 2026-12-08 22:12 (12-08 STOP). Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
+**Updated**: 2026-12-09 22:13 (12-09 STOP). Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-08 STOP)
-- **12-08 done:** 12-07 omnibus and 11 CSV rows (START). Ship 072 "Almost Open" published (website 7e498d9 and 660bd28, live verified) and `distributed` (xian's LinkedIn URL via Exec). Nothing owed on it.
-- **12-09 04:12 START:** the 12-08 omnibus (one Sonnet subagent, verify, CSV rows with Step 10.6), Step 1d marker check, CI, keychain check.
-- **VM piper-clean is on main 60f06cae58**, migrations at head z2547spend, refusals re-run 12-07. If main moves before xian's 2533 run, fast-forward (update procedure in the 12-07 log) and re-run refusals. No run time named yet (Exec: Tue 12-08 at the earliest).
-- **llms.txt v2 LIVE.** Pointing it at NAVIGATION.md is a separate xian yes via Exec.
+## NOW (12-09 STOP)
+- **12-09 done:** 12-08 omnibus and 11 CSV rows (START). File-contract read of the compose wayfinding change (live, website 3416e61, both gaps closed). Monthly audit wide parts: dev/active triage (21 files archived to docs/internal/operations/dev-active-archived-2026-12/, 162 left), docs-root scan, link sweep (28 broken of 2,801, under the 50 ceiling). user-guide.md retired to a pointer (CXO's words), old text in docs/internal/operations/retired-docs-2026-12/. check-move-refs test fixed (CIO's sweep).
+- **12-10 04:12 START:** the 12-09 omnibus (one Sonnet subagent, verify, CSV rows with Step 10.6), Step 1d marker check, CI, keychain check. Thursday is the 21:00 reset (pace word's last limit, 2578 only).
+- **Owed, waiting on a named blocker:**
+  - Published-post name fix (website src/data/blog-content.json, one-line wording): xian's yes via Exec (HOST recommends yes, Comms checks served page). Keep the client's name out of every repo file and mail.
+  - BETA_FEATURE_GUIDE.md new title (no version number) plus Learning System section, sent to CXO together: after CXO's served read of the Learning page (needs a signed-in account that has chatted).
+  - Move exec-open-items-tracker.md and repoint the Chief of Staff briefing and CIO startup routine: Exec's confirm.
+  - 26 handoff-* files at docs/ root (Aug and Sept, 7 referenced): no archive home decided.
+  - Sprint 5 trial "one record per change" (Docs with CIO): when placed.
+- **VM piper-clean is on main 60f06cae58**, migrations at head z2547spend, refusals re-run 12-07. If main moves before xian's 2533 run, fast-forward (update procedure in the 12-07 log) and re-run refusals. No run time named (Exec).
 - **Clean-Mac card v2** at dev/active/self-host-clean-mac-run-card-DRAFT-2026-12-07.md (HOST read, unrun). Waits on xian scheduling about 90 minutes via Exec. After it reports: guide gets Mac findings, then the Windows card.
-- **Writing place:** wayfinding fixes first, WYSIWYG after the round-trip test. Docs owes a file-contract read of Web's change (front matter, paths, break line, NBSP). Round-trip drafts: Ship 070, ready-or-not, the-voice-of-a-denial, copy of open-then-hold, plus planted U+00A0 copy.
 - **Guide still to do:** "Serving it to a team" section after the 2533 run (CXO then HOST), remove the 2538 sentence after CXO passes the served line, fix the stale windows-setup-guide pointer on Exec's pick.
-- **Monthly audit wide parts** (dev/active triage, link sweep, docs-root scan): blocked on the pace word until Exec relays CIO's 16:07 read (not seen by 22:12). Exec withdrew "one promotion a day" (not xian's rule), rest of the pace word holds.
-- **Held:** lima cache (Pard or xian), d-known-limits, b-github-access, 2249. Link-checker ceiling 50.
+- **llms.txt v2 LIVE.** Pointing it at NAVIGATION.md is a separate xian yes via Exec.
+- **Pace word lifted 12-09 16:12** except 2578 (Thu 21:00 reset).
+- **Held:** lima cache (Pard or xian), d-known-limits, b-github-access, 2249. Link-checker ceiling 50. Scripts I own that no CI runs (test-*.sh) go red silently, CIO checks Mondays.
 
 ## (earlier) NOW (12-06 18:20)
 - **Sunday piece done:** "Writing It Down Is Not Enough" published (website eb6eb6e) and `distributed` (xian's Medium and LinkedIn), draft archived. Nothing owed.
