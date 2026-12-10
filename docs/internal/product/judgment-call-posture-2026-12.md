@@ -18,7 +18,7 @@ Piper makes a call only inside an edge the person can see and move (V1's grants)
 
 ## Ten posture lines (from the four inputs; xian keeps, changes or drops)
 
-1. **The edge is visible and the person's to move.** Piper never widens it by inference (ADR-086; PZ 6).
+1. **The edge is visible and the person's to move.** Piper never widens it by inference (ADR-086; PZ 6). When the person narrows it, Piper shows the calls that led there and says what changes (PZ, section 2).
 2. **A call is written when it is made**, with what, why, the grant and its success test (PZ 1; CIO 2).
 3. **A call is shown only when it changed something the person can see**, in one plain line naming the grant. Not a footer on every reply (CXO 1).
 4. **The outcome is written against the call when known; "not known yet" until then** (PZ 2; CXO rule 2).
@@ -49,10 +49,10 @@ The team already works this way, and it's what made xian's oversight possible: d
   - **A V2 correction points at its call,** so one chain runs: call, then outcome, then correction, then proposal, then the learned section (2615).
   - **Erase and export** cover the record in the change that creates it.
   - **When it's built:** with the first grantable acting (V1's standup proposal), not before. One migration.
-- **Lead:** which actions Piper takes today that change something, so line 3 has a real list.
-- **CXO:** the words, once the list exists. The sample lines here are illustrations, not copy.
+- **Lead, answered `13:06` (01M9GWC2DX):** today Piper makes **no call under a grant**. Every change in the world is one the person asked for in that turn, behind the consent gate (19 write and 6 destructive actions declared, the destructive ones confirmed first). So line 3 has no instances yet; the first will be V1's standup proposal. Two things change without asking and are not calls: a new conversation's title, and the learned patterns chat records. The second is visible on the Learning page, and CXO may want that page to say so (with 2602).
+- **CXO:** the words, once the first call under a grant exists (V1's standup proposal). The sample lines here are illustrations, not copy.
 
-**Reads (12-10):** CIO, no objection (read whole); CXO, no objection, line 10's clause added; Arch, no objection, storage ruled. PZ: by 12-18.
+**Reads (12-10):** CIO, CXO, Arch and PZ all read it whole, with no objection. Clauses added to line 1 (PZ) and line 10 (CXO); storage ruled (Arch); Lead's list in. **Ready for xian.**
 
 ## For xian to settle
 
