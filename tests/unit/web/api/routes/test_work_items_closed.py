@@ -1,10 +1,9 @@
 """The work-items routes are closed (2026-12-09, HOST's ruling; Arch concurs).
 
-The ``work_items`` table has no owner column. The list returned every account's rows to
-any signed-in account, and the create wrote rows nobody owned. Until an owner column
-exists (a migration) both routes refuse for everyone, before any repository is opened,
-whatever the body or the session. Nothing is deleted. The page stays at its address
-but is not linked, and it no longer offers to add an item.
+Both routes refuse for everyone, before any repository is opened, whatever the body or
+the session. Nothing is deleted. Reopening needs an owner column (a migration) and
+owner-scoped routes. The page stays at its address but is not linked, and it no longer
+offers to add an item.
 """
 
 from __future__ import annotations

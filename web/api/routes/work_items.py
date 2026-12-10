@@ -14,14 +14,9 @@ router = APIRouter(prefix="/api/v1/work-items", tags=["work-items"])
 logger = structlog.get_logger(__name__)
 
 
-# CLOSED 2026-12-09 (HOST's ruling, fix 1; Arch concurs). The work_items table has no
-# owner column, so the list returned every account's rows to any signed-in account and
-# the create wrote rows nobody owned (and could drop one into another account's project
-# view). Both routes now refuse for everyone, before any repository is opened, whatever
-# the body or the session. Nothing is deleted: the table, the model and any rows stay.
-# Reopening needs an owner column (a migration, Arch), list and create scoped to the
-# session's account, the store in the account-erase plan and the unscoped-read ratchet,
-# and the project id checked against the owner's own projects (HOST reads that diff).
+# Closed 2026-12-09: both routes refuse and read nothing. Reopening needs an owner
+# column (a migration), an owner-scoped list and create, the store in the account-erase
+# plan, and HOST's read of that diff.
 
 
 @router.get("")
