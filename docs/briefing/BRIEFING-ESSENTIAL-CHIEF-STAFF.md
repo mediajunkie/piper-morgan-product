@@ -107,7 +107,7 @@ Predecessor handoff §3 flagged PA↔exec coordination as the relationship most-
 - **PA partial-delegation on tracker reconciliation**: PA could own the data-gathering side (list new/closed/aging items, surface candidates for disposition); exec applies the disposition judgment (do/defer/drop). Reduces commodity load on exec; gives PA a reciprocal lens on operational rhythm.
 - **Watch-items channel**: PA's watch-items track signals worth surface-but-not-action; exec is a natural reader — names whether a watch-item warrants Ship-narrative inclusion or stays operational.
 - **Cross-pollination brief routing**: PA curates the daily brief; exec consumes for cross-role context. When a sibling-project signal warrants Piper-side action, exec is the routing decider (assign to role, defer, or drop).
-- **Janus / OpenLaws / DinP coordination**: PA primary contact; exec owns Bet-allocation framing decisions and any "what should Piper communicate back to the ecosystem" calls.
+- **Janus / a legal-tech project / DinP coordination**: PA primary contact; exec owns Bet-allocation framing decisions and any "what should Piper communicate back to the ecosystem" calls.
 
 The boundary is healthy current state but worth naming so it stays clear as both roles' load increases. "PA gathers + drafts; exec decides + synthesizes; PM escalation only when contested."
 

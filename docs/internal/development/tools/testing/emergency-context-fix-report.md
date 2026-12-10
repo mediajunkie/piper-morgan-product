@@ -40,7 +40,7 @@ portfolio_section = config[project_portfolio_key]
 
 if "VA/Decision Reviews" in portfolio_section or "Decision Reviews" in portfolio_section:
     message += "**VA/Decision Reviews Q4 Onramp (70%)** - Primary project and strategic priority\n"
-    message += "- Company Context: Kind Systems company initiative\n"
+    message += "- Company Context: government digital-services firm company initiative\n"
     message += "- Team Context: DRAGONS team collaboration\n\n"
 ```
 
@@ -52,7 +52,7 @@ if "VA/Decision Reviews" in portfolio_section or "Decision Reviews" in portfolio
 if "VA Q4 Onramp" in priorities_section or "Decision Reviews" in priorities_section:
     message = """Your top priority today is **VA Q4 Onramp system implementation and delivery**.
 
-**Company Context**: Kind Systems company initiative with DRAGONS team
+**Company Context**: government digital-services firm company initiative with DRAGONS team
 **Timeline**: Q4 2025 completion
 This aligns with your 70% allocation to VA/Decision Reviews work..."""
 ```
@@ -65,7 +65,7 @@ This aligns with your 70% allocation to VA/Decision Reviews work..."""
 if config and ("VA" in str(config.values()) or "Kind" in str(config.values())):
     message = f"""**Today's Key Focus**: VA Q4 Onramp system implementation with DRAGONS team coordination (70% allocation)
 
-**This Week**: VA decision review system development and Kind Systems collaboration"""
+**This Week**: VA decision review system development and government digital-services firm collaboration"""
 ```
 
 ### 4. Emoji-Aware Section Header Matching
@@ -99,7 +99,7 @@ Based on your current project portfolio:
 **VA/Decision Reviews Q4 Onramp (70%)** - Primary project and strategic priority
 - Status: Active development and implementation
 - Focus: VA decision review system onramp for Q4 2025
-- Company Context: Kind Systems company initiative
+- Company Context: government digital-services firm company initiative
 - Team Context: DRAGONS team collaboration
 
 **Piper Morgan AI Assistant (25%)** - Secondary project and AI development focus
@@ -134,14 +134,14 @@ Based on your current project portfolio:
 - VA/Decision Reviews (70%)
 - Piper Morgan AI (25%)
 - OneJob/Other (5%)
-- Kind Systems collaboration
+- government digital-services firm collaboration
 - DRAGONS team references
 
 **Piper Morgan Context (NOW)**:
 - ✅ VA/Decision Reviews Q4 Onramp (70%)
 - ✅ Piper Morgan AI Assistant (25%)
 - ✅ OneJob/Content/Other (5%)
-- ✅ Kind Systems company initiative
+- ✅ government digital-services firm company initiative
 - ✅ DRAGONS team collaboration
 
 **PARITY STATUS**: 🎉 **ACHIEVED**

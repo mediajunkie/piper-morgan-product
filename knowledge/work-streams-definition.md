@@ -142,7 +142,7 @@ During the foundation building phase, work streams were **project-structure focu
 3. Debugging patterns
 4. Documentation status
 5. Learning Curation pipeline
-6. Kind Systems updates
+6. government digital-services firm updates
 7. Public Content metrics
 
 **Context**: Building from scratch, focus on what parts of system exist and their maturity.
@@ -175,7 +175,7 @@ Current formalized structure addresses previous limitations:
 - Clarified System Health scope beyond just debt
 - Added phase sensitivity indicators
 - Defined clear scope and status indicators for each stream
-- Removed external work tracking (Kind Systems, VA work)
+- Removed external work tracking (a government digital-services firm, VA work)
 
 ---
 
@@ -211,7 +211,7 @@ Review work stream definitions when:
 ## Non-Goals
 
 **What We Don't Track Here**:
-- External work (Kind Systems 25%, VA work 70%)
+- External work (a government digital-services firm 25%, VA work 70%)
 - Personal health/wellness tracking
 - Client work unrelated to Piper Morgan
 - Individual task-level tracking (use GitHub issues for that)

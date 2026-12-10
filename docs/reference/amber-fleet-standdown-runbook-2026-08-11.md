@@ -323,7 +323,7 @@ true rather than approximately — *"similar to resuming any session,"* not 24 m
 2. Verify host services returned *before* touching the fleet — a fleet standing up on a
    host whose services are still down produces confusing failures:
    ```bash
-   launchctl list | grep -E 'klatch|janus|verify-hooks|troll|crossword|colima|ollama|openlaws'
+   launchctl list | grep -E 'klatch|janus|verify-hooks|troll|crossword|colima|ollama|a legal-tech project'
    colima status && crontab -l
    ```
 3. **Coral's partition move, done while she is down** — this window is the only cheap moment,
