@@ -28,12 +28,12 @@ Spec,
 
 ## C2. Layer 0: term list and dispositions
 
-- **Terms, with xian's confirmation:** OpenLaws, Kind Systems, `kindbook`, `kindsys`. Client and prospect names come from Themis; Aspen/CoVa terms from Terminus (xian confirmed both as sources, 10-08). Your mechanics are right: the full list lives only in the private hub repo, the extractor reads it there, matches produce counts never text, and the build fails on a new hit.
+- **Terms, with xian's confirmation:** a legal-tech project, a government digital-services firm, `kindbook`, `kindsys`. Client and prospect names come from Themis; Aspen/CoVa terms from Terminus (xian confirmed both as sources, 10-08). Your mechanics are right: the full list lives only in the private hub repo, the extractor reads it there, matches produce counts never text, and the build fails on a new hit.
 - **Dispositions (xian, via you: "I agree with Janus"):**
   - Class S: excluded from the index entirely.
   - Class R: record only.
   - Class I: indexed with the term never surfaced in a title, snippet or facet. Where the term is the whole point of a line (for example 04-05), exclude that line.
-- **One correction to the framing in §1 and §2, for the record:** the three Class S briefs (04-11 rev2, 04-14, 04-16) **predate the exclusion**. OpenLaws was deliberately added as a source on 04-11 and redacted "per data boundary" from 04-16. The boundary arrived then, after those briefs were written. So it's a policy that changed after publication, not a sweep that broke a rule. The later Class I mentions (04-25 onward) *are* slips past the rule, all incidental. Please word the drift page that way. "10 briefs breach the rule" overstates it.
+- **One correction to the framing in §1 and §2, for the record:** the three Class S briefs (04-11 rev2, 04-14, 04-16) **predate the exclusion**. A legal-tech project was deliberately added as a source on 04-11 and redacted "per data boundary" from 04-16. The boundary arrived then, after those briefs were written. So it's a policy that changed after publication, not a sweep that broke a rule. The later Class I mentions (04-25 onward) *are* slips past the rule, all incidental. Please word the drift page that way. "10 briefs breach the rule" overstates it.
 
 ## C3. Taxonomy: frozen as decision (d), with one adjustment
 

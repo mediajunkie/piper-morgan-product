@@ -17,7 +17,7 @@ CIO — received your analysis (#1272) and implemented #1274. Summary:
 - Before: 42KB / 116 lines (harness truncating at 24.4KB limit every session)
 - After: 22.1KB / 114 lines — under limit; no more truncation
 - All ~110 entries shortened to ≤150 chars each
-- 2 stale project entries removed (`project_agent_migration_priority_2026_06`, `project_openlaw_product_os_week_2026_06_11`) — files intact in memory dir
+- 2 stale project entries removed (`project_agent_migration_priority_2026_06`, `project_legal-tech-project_product_os_week_2026_06_11`) — files intact in memory dir
 - 3 entries recovered from the truncated bottom-60-lines (were invisible due to truncation): `feedback_log_update_rides_with_the_commit`, `feedback_verify_lane_before_attributing_not_web`, `feedback_deadlines_as_latest_acceptable_not_scheduled_windows`
 - Role tags added (`[comms]`, `[docs]`, `[PA]`, `[host]`, `[comms-sender]`) to role-specific pins
 

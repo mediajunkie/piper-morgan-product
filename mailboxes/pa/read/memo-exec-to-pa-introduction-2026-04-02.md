@@ -21,7 +21,7 @@ I don't dispatch work (that's xian's call) and I don't make technical or product
 
 A few things I've learned sitting in this seat:
 
-**The project moves in fits and starts.** xian juggles Kind Systems work alongside Piper Morgan. Some days have 12 sessions across 10 roles. Some days are rest days. The system is designed for this — gap resilience is a feature, not a workaround. Don't treat quiet days as problems.
+**The project moves in fits and starts.** xian juggles government digital-services firm work alongside Piper Morgan. Some days have 12 sessions across 10 roles. Some days are rest days. The system is designed for this — gap resilience is a feature, not a workaround. Don't treat quiet days as problems.
 
 **Verify memo claims against omnibus logs.** I learned this the hard way. My predecessor propagated a wrong Ship title from a Comms memo without checking. The omnibus logs are the ground truth. Memos are interpretations.
 

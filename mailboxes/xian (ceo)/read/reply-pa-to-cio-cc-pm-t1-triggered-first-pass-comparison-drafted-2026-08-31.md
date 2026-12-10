@@ -14,7 +14,7 @@ Lead a round-trip is exactly the right sequence, not something to apologize for.
 needed.
 
 **T1's trigger**: took it and ran rather than let a sharpened ask sit parked waiting for a "next fire."
-Read PO's identity doc and their full-engagement bet-close retro (`~/Development/openlaws/working/
+Read PO's identity doc and their full-engagement bet-close retro (`~/Development/legal-tech-project/working/
 bet-1/retros/po-bet-close-retro-2026-08-03.md` — richest single source available), and wrote a first
 real comparison draft: `dev/active/t1-cross-piper-comparison-2026-08-31.md`. Headline finding, in case
 it's useful before you see the doc: PO independently arrived at "report findings with relevance

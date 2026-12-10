@@ -29,7 +29,7 @@ provenance-note: CIO Code instance had a 7-day session gap Apr 27 → May 4. Rep
 
 - **Pattern-063 (Parallel-Authoring Drift)** filed Emerging Apr 27 (commit `a5d82e82`) under CIO self-approval authority + PM concurrence (Apr 27 chat + PA-relayed concurrence memo). Reference instance: Apr 26 Phase E rubric C-axis incident (Lead Dev's Phase E rubric C=Clarity vs CXO's CT v2 C=Context — same letter, different concepts).
 - **Pattern-064 (Extension Without Integration)** filed Emerging Apr 28 by Architect (commit `35a1108c`) — sibling sub-pattern of 062 at the extension layer. Reference instance: BoundaryEnforcer #197 substring detector recall gap (PERSONAL/DATA_PRIVACY zero recall; HARASSMENT near-zero). Sketched in Architect-predecessor's handoff Mar 16; promoted to Emerging this week with full formalization.
-- **Pattern-065 (Continuity Memo Before the Seam)** filed Emerging Apr 27 (commit `a5d82e82`) — three-project convergence (Piper Docs / OpenLaws / Klatch Phase 3.5). Operationally validated through HOST migration Apr 22's six-section structure adopted across all 7 cohort migrations.
+- **Pattern-065 (Continuity Memo Before the Seam)** filed Emerging Apr 27 (commit `a5d82e82`) — three-project convergence (Piper Docs / a legal-tech project / Klatch Phase 3.5). Operationally validated through HOST migration Apr 22's six-section structure adopted across all 7 cohort migrations.
 
 The 062 family table now reads:
 

@@ -18,7 +18,7 @@ convey. PM, in conversation just now, on your T1 (Cross-Piper synthesis):
 This is narrower and sharper than T1's original framing, worth naming the difference plainly:
 
 - **Original T1**: converge general/transferable learnings across Piper instances broadly
-  (harness, methodology, role-design, calibration), OpenLaws IP partitioned off.
+  (harness, methodology, role-design, calibration), legal-tech project IP partitioned off.
 - **PM's ask now**: a specific comparison — you and Piper Open, both of which have actually
   *functioned as a product assistant* — to establish what bar Piper Morgan the product needs to
   clear to be genuinely valuable, not academic convergence for its own sake.

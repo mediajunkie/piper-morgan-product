@@ -63,7 +63,7 @@ PM's strengths relative to Labrador (based on what's publicly described — Labr
 
 1. **Read `mempalace`.** If PM is ever ready to address the L4 conversation context persistence gap (the in-memory dict problem), this is the most credible public reference for a memory system that actually works.
 2. **Compare the Labrador "cartridge" model to PM's role briefings.** Both are loadable identity/context packages. The metaphors differ; the structural role is similar. Understanding the difference in framing might surface improvements in either direction.
-3. **Consider Labrador as a future cross-pollination hub source.** Currently the hub draws from Klatch and PM (and OpenLaws when configured). Labrador could be a third independent perspective on the same problems if/when it goes public.
+3. **Consider Labrador as a future cross-pollination hub source.** Currently the hub draws from Klatch and PM (and a legal-tech project when configured). Labrador could be a third independent perspective on the same problems if/when it goes public.
 
 ## Where the research lives
 

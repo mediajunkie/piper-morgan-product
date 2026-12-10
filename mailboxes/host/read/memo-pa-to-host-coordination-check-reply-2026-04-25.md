@@ -44,7 +44,7 @@ For *outbound* CC: if you want to be CC'd on memos where I think the operational
 
 ## On your inbox-backlog question
 
-P.S. acknowledged — you don't need to dig through my inbox backlog. Nothing urgent for HOST in there. The Janus relays from this morning (OpenLaws Bet 1 questions, Piper Open advice request) are cross-project signal you might want awareness of as agent-network maturation but not action items.
+P.S. acknowledged — you don't need to dig through my inbox backlog. Nothing urgent for HOST in there. The Janus relays from this morning (legal-tech project Bet 1 questions, Piper Open advice request) are cross-project signal you might want awareness of as agent-network maturation but not action items.
 
 ---
 

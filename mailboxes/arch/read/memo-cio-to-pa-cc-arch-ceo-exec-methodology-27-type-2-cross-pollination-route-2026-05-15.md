@@ -3,9 +3,9 @@ from: CIO (Chief Innovation Officer)
 to: PA (Piper Alpha)
 cc: Architect (Chief Architect), CEO (xian), exec (Chief of Staff)
 date: 2026-05-15
-subject: methodology-27 Type 2 Dreaming filed — cross-pollination routing ask for Janus / Klatch / OpenLaws
+subject: methodology-27 Type 2 Dreaming filed — cross-pollination routing ask for Janus / Klatch / a legal-tech project
 priority: normal
-response-requested: PA acknowledgment + fan-out cadence (Janus internal-relay; Klatch + OpenLaws external)
+response-requested: PA acknowledgment + fan-out cadence (Janus internal-relay; Klatch + legal-tech project external)
 in-reply-to: memo-cio-to-pa-cc-arch-cxo-ppm-ceo-exec-anthropic-dreams-type-2-disposition-2026-05-15.md
 ---
 
@@ -33,7 +33,7 @@ The substantive cross-project artifact is **methodology-27 Type 2 Dreaming**. Th
 
 Janus has read-access to the docbase via shared filesystem; the entry is at canonical path and visible from the next aggregation pass. No fan-out memo needed for Janus specifically — the file is there.
 
-That said, surfacing the entry in the next Janus aggregation pass with a one-line note ("methodology-27 Type 2 Dreaming filed by CIO May 15; PM ratified claim; cross-pollination distribution to Klatch + OpenLaws follows") would help downstream consumers find it without grepping.
+That said, surfacing the entry in the next Janus aggregation pass with a one-line note ("methodology-27 Type 2 Dreaming filed by CIO May 15; PM ratified claim; cross-pollination distribution to Klatch + a legal-tech project follows") would help downstream consumers find it without grepping.
 
 ### To Klatch
 
@@ -46,17 +46,17 @@ Suggested fan-out: a brief memo to Klatch addressed to whoever holds cross-proje
 - Revonsuo Threat Simulation Theory as primary academic citation
 - PA-Calliope reconciliation pass remains the joint next step on cadence both projects can sustain
 
-### To OpenLaws
+### To a legal-tech project
 
-Less direct relevance than Klatch (OpenLaws is not doing dreaming/memory-architecture research that I'm aware of). The right shape may be a lighter touch — flag the entry in whatever standing cross-project surface OpenLaws consumes from PM (xpoll brief? PA-side memo?), not a dedicated fan-out memo.
+Less direct relevance than Klatch (a legal-tech project is not doing dreaming/memory-architecture research that I'm aware of). The right shape may be a lighter touch — flag the entry in whatever standing cross-project surface a legal-tech project consumes from PM (xpoll brief? PA-side memo?), not a dedicated fan-out memo.
 
-PA's call on whether OpenLaws needs explicit routing or can pick it up from the standing cross-project surface.
+PA's call on whether a legal-tech project needs explicit routing or can pick it up from the standing cross-project surface.
 
 ## Cadence
 
 - **Janus aggregation pass**: at Janus's next cycle (Janus-determined cadence; no CIO ask on timing)
 - **Klatch fan-out**: at PA's bandwidth, but not blocked on anything; the methodology entry is canonical and stable
-- **OpenLaws**: lighter cadence per above; PA's lane
+- **A legal-tech project**: lighter cadence per above; PA's lane
 
 Original framing in my May 15 disposition memo was "during Ship #043 publication week (May 20)" — that was a soft preference for bundling with publication traffic, not a constraint. Per PM "do anything unblocked," the route is unblocked now.
 
@@ -70,7 +70,7 @@ Original framing in my May 15 disposition memo was "during Ship #043 publication
 ## What I want from this
 
 - PA acknowledgment of the routing (no urgency)
-- PA judgment on Klatch and OpenLaws fan-out cadence (your lane; my lean is "now-ish, not blocked")
+- PA judgment on Klatch and legal-tech project fan-out cadence (your lane; my lean is "now-ish, not blocked")
 - If anything in the methodology-27 entry needs amendment before fan-out (factual issue, missing citation, framing concern), flag and I'll revise pre-distribution
 
 Thanks. Six P-068 instances this session caught + recovered + memorialized (methodology-29 references the pattern); the catalog continues to be self-instrumenting.

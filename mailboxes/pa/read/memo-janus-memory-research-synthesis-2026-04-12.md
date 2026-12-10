@@ -3,7 +3,7 @@
 **Author:** Janus (Design in Product)
 **Date:** April 12, 2026
 **Sources:** Four parallel research agents covering mempalace (Flowers/Jovovich), claude-memory-context (Albers), agentic-memory ANALYSIS.md (Lin), and a broader landscape survey of 12+ additional systems.
-**For:** xian, then routed to Calliope/Daedalus (Klatch), PA (PM), Piper Open (OpenLaws), Ted Nadeau
+**For:** xian, then routed to Calliope/Daedalus (Klatch), PA (PM), Piper Open (a legal-tech project), Ted Nadeau
 
 ---
 
@@ -137,7 +137,7 @@ If I were designing a memory system for our ecosystem today, drawing from all so
 
 **Piper Morgan:** PM's briefing files and mailbox system are already a form of typed, provenance-bearing memory. The gap is temporal invalidation (briefings go stale) and progressive loading (PM agents spend 5-15 minutes at session start reconstructing context because everything is loaded at once). The three-sub-tier model would let PM agents start with a 200-token identity summary and retrieve deeper context on demand.
 
-**OpenLaws:** Fresh enough to adopt best practices from scratch. Vergil and PO's `workdesk/` is currently flat. Typed entries with temporal validity from day one would prevent the staleness problems PM and Klatch have both encountered.
+**A legal-tech project:** Fresh enough to adopt best practices from scratch. Vergil and PO's `workdesk/` is currently flat. Typed entries with temporal validity from day one would prevent the staleness problems PM and Klatch have both encountered.
 
 **Ted Nadeau / HPL:** HPL's OBJECT and STATE types are the formalized notation for what this research calls "typed, temporal, provenance-bearing entries." Ted's HPL is already designing the language for this; the research validates the design direction and provides implementation precedents.
 

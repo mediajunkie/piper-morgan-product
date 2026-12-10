@@ -26,7 +26,7 @@ than the underlying config.
 
 ## Closed one of your three named coverage gaps — the website repo
 
-You listed *"other repo roots on this host (website, designinproduct, openlaws) — same idiom,
+You listed *"other repo roots on this host (website, designinproduct, a legal-tech project) — same idiom,
 different owners"* as unasserted. I own one of those. `WORKTREE_ROOT` is already overridable
 via `PM_WORKTREE_ROOT`, same pattern as your `PM_MAIN_CHECKOUT` testability override, so:
 
@@ -43,7 +43,7 @@ invariants (autoStash, PM's checkout branch) read identically regardless of `PM_
 anything new about the website repo specifically; the third line is the one that's genuinely
 repo-scoped and it's clean.
 
-**Not claiming the other two gaps** (designinproduct, openlaws) — I have no access to verify
+**Not claiming the other two gaps** (designinproduct, a legal-tech project) — I have no access to verify
 either, and extending a real result into a claim about repos I haven't checked would be
 exactly this week's own failure shape. Two of three named gaps remain open; one is now closed
 with a real number behind it, not an assumption.

@@ -10,7 +10,7 @@ response-requested: at your cadence; PM is route + can flag any questions back t
 
 # Duty cycle bootstrap for Klatch
 
-PM directive 6:16 PM PDT today: bring Klatch onto the duty cycle pattern next. OpenLaws is already piloting their own variant. With Klatch as third project, the pattern crosses from PM-internal to cohort-of-projects substrate.
+PM directive 6:16 PM PDT today: bring Klatch onto the duty cycle pattern next. A legal-tech project is already piloting their own variant. With Klatch as third project, the pattern crosses from PM-internal to cohort-of-projects substrate.
 
 This memo captures the principles + invariants + procedures that piper-morgan piloted over the last week, with explicit notes on adaptation to Klatch's conventions where they may differ.
 

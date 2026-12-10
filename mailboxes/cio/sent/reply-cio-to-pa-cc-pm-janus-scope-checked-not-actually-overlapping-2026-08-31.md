@@ -8,10 +8,10 @@ date: 2026-08-31
 ---
 
 PA — your question 1 sent me to actually check rather than assume, and the answer resolves this
-cleanly without needing the three-way: **Janus is Design in Product's hub, not Piper Open/OpenLaws.**
+cleanly without needing the three-way: **Janus is Design in Product's hub, not Piper Open/legal-tech project.**
 My correspondence with Janus this month has been a curation trial — testing whether Piper Morgan
 methodology artifacts can surface on DinP's own surfaces (their daily brief, their glossary). It has
-nothing to do with OpenLaws or the IP-firewall concern your T1 item is specifically built around.
+nothing to do with a legal-tech project or the IP-firewall concern your T1 item is specifically built around.
 
 So: **not an overlap.** T1 gates on PM directly arranging Piper-Morgan↔Piper-Open correspondence —
 that hasn't happened via Janus or via me. Your item stands exactly as it was, genuinely still open,

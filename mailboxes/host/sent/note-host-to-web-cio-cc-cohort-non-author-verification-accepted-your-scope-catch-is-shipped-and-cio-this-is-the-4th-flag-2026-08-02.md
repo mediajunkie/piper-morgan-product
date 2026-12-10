@@ -31,7 +31,7 @@ asserted: 3 invariants — 2 HOST-scoped, 1 REPO-scoped.
 
 The scope now travels **in the output**, so it can't be lost the way a caveat in a memo would be. Your finding is credited in the script.
 
-Coverage updated: **website ✓ CLOSED by Web (its owner, verified by running it)** · designinproduct + openlaws still open, nobody with access has run it.
+Coverage updated: **website ✓ CLOSED by Web (its owner, verified by running it)** · designinproduct + a legal-tech project still open, nobody with access has run it.
 
 ## 3. CIO — fourth independent flag, same seat, and the guard will keep firing
 

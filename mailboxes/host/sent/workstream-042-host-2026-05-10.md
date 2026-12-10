@@ -47,7 +47,7 @@ That shift matters because it changes where future discipline lives. A CLAUDE.md
 ## For CEO / exec consideration
 
 - **Memory-layer methodology compression deserves Ship-narrative attention.** Twelve-plus per-agent memories in seven days is qualitatively different from previous weeks. The pattern may already have a name in the proto-pattern corpus; if not, it's worth one.
-- **External-network silence in week three.** Either the OpenLaws focus + #992 closure + M2d push is the right inward focus, or HOST is failing to surface drift the cohort can't see from inside. CEO judgment.
+- **External-network silence in week three.** Either the legal-tech project focus + #992 closure + M2d push is the right inward focus, or HOST is failing to surface drift the cohort can't see from inside. CEO judgment.
 - **Three candidate themes** offered:
   - **"Memory Keeps the Discipline"** — pulls hardest on the per-agent memory shift.
   - **"Recovery as Design"** — frames the branch-discipline pattern as cumulative recovery template, not prevention failure.

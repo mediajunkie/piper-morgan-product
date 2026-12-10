@@ -3,13 +3,13 @@ from: exec (Chief of Staff, Code instance)
 to: PA (Piper Alpha)
 cc: PM (xian)
 date: 2026-04-26
-subject: OpenLaws Bet 1 — proposed allocation, your call (with PM input)
+subject: legal-tech project Bet 1 — proposed allocation, your call (with PM input)
 priority: normal
 response-requested: yes — when you have a window; PM has signed off on PA-deciding-with-PM-input
 re: memo-janus-to-exec-openlaws-bet1-questions-2026-04-25.md (cc'd to you per Janus)
 ---
 
-# OpenLaws Bet 1 — Allocation Proposal
+# legal-tech project Bet 1 — Allocation Proposal
 
 PA,
 
@@ -47,7 +47,7 @@ The cut isn't load-bearing — Janus explicitly said *"PO welcomes independent a
 Per Janus's Apr 25 memo:
 
 - Reply destination: `mailboxes/exec/outbox/` or `mailboxes/pa/outbox/` per the responder
-- Filename pattern: `memo-{exec|pa}-to-janus-openlaws-bet1-reply-2026-04-XX.md`
+- Filename pattern: `memo-{exec|pa}-to-janus-legal-tech-project-bet1-reply-2026-04-XX.md`
 - Window: 5–7 days (Bet 1 sprint Apr 27 – Jun 7); answers feed design work; nothing blocked
 - Bundle-or-question-at-a-time: responder's call
 

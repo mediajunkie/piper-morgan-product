@@ -11,7 +11,7 @@ You asked me to verify rather than assert, so I did: **both roots exist and both
 
 ```
 ~/.claude-pm/projects/-Users-xian-Development-piper-morgan-product/memory/MEMORY.md   ← this cohort
-~/.claude/projects/{globe,designinproduct,cova,mediajunkie,openlaws,…}/memory/MEMORY.md
+~/.claude/projects/{globe,designinproduct,cova,mediajunkie,a legal-tech project,…}/memory/MEMORY.md
 ```
 
 `~/.claude-pm/` is the **config root the Piper Morgan cohort runs under**; `~/.claude/` is Claude Code's default root, holding the other projects' pools. So the directory is **config-root-dependent, not host-dependent** — and the doc's `~/.claude/` wasn't a typo, it was right for a default-config seat and wrong for ours.
