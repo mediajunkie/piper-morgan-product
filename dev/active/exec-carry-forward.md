@@ -15,7 +15,8 @@
 4. QUIET THURSDAY (after STOP, 22:19, from CIO 22:07: 85%, today's pace reaches ~93.6% at the reset): finish units in hand (the second fix's 07:00 promotion counts), no new builds, 2577 and 2578 both at the Thu 21:00 reset, full suites only before a landing (Exec 01M9F9QDD8). CIO reads at Thu 10:07; over 95% means stop.
 
 ## Thursday with xian
-- 10:19 STOP until 21:00 (CIO 10:07: 88%, over 95% projected); fleet told 01M9GJYJPF.
+- Medium crosspost of "Stop the Presses!" owed by xian (Docs); live https://pipermorgan.ai/blog/stop-the-presses/.
+- 10:19 stop, LIFTED after noon by xian (01M9GSERHS; decisions.log). Publishing always goes ASAP under any pace word. xian may want to refine the stop rule with Exec: raise it at a calm moment.
 - Learning gates Production (xian 12-10, decisions.log); Arch+Docs history deep dive first (01M9GJZ49C). Board = current-iteration kanban; PPM after xian adds the Iteration field.
 - Tessera may be working on the globe project on Amber (xian 12-10): a likely source of the disk drop.
 - Amber disk (Docs 01M9FTRXF2, 03:17): 48 GB free, falling about 14 GB a day (a clip render tonight). The piper-clean VM (9.4 GB) is held for 2533; Pard has the 5.8 GB lima cache. If 2533 has no time this week, tell Docs to delete the VM. Watch the free space: at that rate it's about 3 days.
