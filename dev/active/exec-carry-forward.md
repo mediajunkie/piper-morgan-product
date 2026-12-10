@@ -15,6 +15,9 @@
 4. QUIET THURSDAY (after STOP, 22:19, from CIO 22:07: 85%, today's pace reaches ~93.6% at the reset): finish units in hand (the second fix's 07:00 promotion counts), no new builds, 2577 and 2578 both at the Thu 21:00 reset, full suites only before a landing (Exec 01M9F9QDD8). CIO reads at Thu 10:07; over 95% means stop.
 
 ## Thursday with xian
+- 10:19 STOP until 21:00 (CIO 10:07: 88%, over 95% projected); fleet told 01M9GJYJPF.
+- Learning gates Production (xian 12-10, decisions.log); Arch+Docs history deep dive first (01M9GJZ49C). Board = current-iteration kanban; PPM after xian adds the Iteration field.
+- Tessera may be working on the globe project on Amber (xian 12-10): a likely source of the disk drop.
 - Amber disk (Docs 01M9FTRXF2, 03:17): 48 GB free, falling about 14 GB a day (a clip render tonight). The piper-clean VM (9.4 GB) is held for 2533; Pard has the 5.8 GB lima cache. If 2533 has no time this week, tell Docs to delete the VM. Watch the free space: at that rate it's about 3 days.
 - **Sprint 4 walk-through.** PPM's read: https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/sprint-4-goals-read-2026-12-10.md (PPM re-reads it in the morning; Lead and Arch correct capacity by 09:30). It carries the non-Major items table (01M9EVA9CN), the ten lapses (01M9ES4ZJ3: epic R "Ready for outside users" is the biggest), the board question (an Iteration field for two-week sprints, which xian would add in the GitHub UI), and Q4 (CIO and Arch measured 2.0% red; they recommend A plus migrations from a green branch).
 - **The second security fix** (details private, in mail) promotes from 07:00 (Lead 01M9F4MKKQ). Then HOST's served read and a decisions.log line. xian's optional row count (the steps are in chat, never in a public file).
