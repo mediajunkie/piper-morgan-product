@@ -42,7 +42,7 @@ xian asked whether we have fully digested the review (Exec 01M9ETQTHT). The Majo
 | 7 | A dated 1.0 cut or a fixed scope line (open Production grew 371 to 385 this week) | PPM proposes, **xian decides** | **4**, a decision | Yes: the lapses and mobile add scope, so the cut decides what they displace |
 | 8 | Change password and two-factor sign-in before a public beta | Lead builds, HOST reviews | **6**, in epic R | Yes: lapse 2 (the public-beta gate rows) |
 | 9 | Licence, pricing, privacy and retention | **xian's call** | When he chooses | Yes: lapse 1 (Terms 2062, legal review 2063) |
-| 10 | What the public repo carries (S2, S3, S8) | **xian's call**; HOST's stage 1 is done (12-09: counts and paths, memo private); Lead untracks the ignored-but-tracked files on his yes | Stage 2, the classified pass (2598), in **5**; moving the in-repo mail is bigger than first said (CIO: it's still the outside agents' inbound route, so Pard and Janus re-point too), a coordinated **5** item if xian wants it; `dev/` stays public, with a local guard against new leaks (2599, **4**, CIO and HOST, beside 11a); any history rewrite one event after sprint 4, **xian's call** | No |
+| 10 | What the public repo carries (S2, S3, S8) | **xian's call**; HOST's stage 1 is done (12-09: counts and paths, memo private); Lead untracks the ignored-but-tracked files on his yes | Stage 2, the classified pass (2598), in **5**; **xian decided 12-10 06:42:** move the in-repo mail out of the public tree in **5** (2600, CIO; Pard and Janus re-point), **no history rewrite**; `dev/` stays public, with a local guard against new leaks (2599, **4**, CIO and HOST, beside 11a); the history rewrite stays his separate decision (held) | No |
 | 11 | Process cost: a size cap on files every fire reads; measure quiet fires; an on-demand wake trial; one record per change | CIO (with HOST, Docs, Pard) | a and b in **4**; c and d in **5**; c is **xian's call** (CIO 01M9EV71J6) | No |
 | 12 | Gates before merge (Q4) | **xian's call** (Arch and CIO recommend) | Decision now | No |
 | 13 | Minor architecture items, **triaged by Arch 12-09**: delete the root web scaffold (2594) and fail start-up without the usage cap (2595); document every env read (2596) and measure the double container start (2597) | Lead (HOST reads 2595) | 2594 and 2595 in **4** (together under an S); 2596 and 2597 in **5** | No |
@@ -51,7 +51,7 @@ xian asked whether we have fully digested the review (Exec 01M9ETQTHT). The Majo
 | 16 | Narrow the agents' permissions for unattended runs | CIO and HOST | **5** | No |
 | 17 | The plugin's README headline and a paragraph on what leaves Piper for the assistant | PZ, Docs | **5** (cheap, even while the plugin is paused) | Yes: lapse 3 (the listing) |
 
-**xian's calls in this table:** 7, 9, 10, 11c and 12. The rest are placed by owners' proposals and become issues once he agrees the sprint.
+**xian's calls in this table:** 7, 9, 11c and 12 (10 decided 12-10). The rest are placed by owners' proposals and become issues once he agrees the sprint.
 
 ## The honest capacity read
 
