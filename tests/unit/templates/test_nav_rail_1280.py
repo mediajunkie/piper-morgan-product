@@ -45,14 +45,16 @@ def test_new_chat_cta(html):
 
 
 def test_footer_utility_links(html):
-    # v2: compact footer utility links — Check in (Stage 3+), Insights, Learning, Settings.
+    # v2: compact footer utility links — Check in (Stage 3+), Learning, Settings.
+    # 2026-12-09: Insights is unlinked (CXO's hide list: nothing writes it for a tester yet).
     assert "nav-rail-utility" in html
-    for label in ("Check in", "Insights", "Learning", "Settings"):
+    for label in ("Check in", "Learning", "Settings"):
         assert label in html
+    assert 'href="/insights"' not in html and 'id="nav-insights"' not in html
 
 
 def test_check_in_is_the_only_trust_gated_item(html):
-    # v2: only "Check in" is gated (Stage 3+, link-level); Insights/Learning/Settings are plain.
+    # v2: only "Check in" is gated (Stage 3+, link-level); Learning/Settings are plain.
     assert 'data-min-trust-stage="3"' in html  # Check in
     assert 'data-min-trust-stage="1"' not in html  # no Stage-1 gating in the v2 footer
     assert "nav-item-trust-gated" in html
