@@ -2385,7 +2385,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2586	OPEN	Production	PROD-TECHDEBT - General Cleanup	COVERAGE-FLOOR: a floor at the measured coverage number in the daily workflow (never gates a push)	owner:lead		
 2587	OPEN	Production	PROD-INFRA - Infra & Security Hardening	DEPS-NARROW-UPGRADE: re-pin PyJWT, aiohttp, pypdf, GitPython to patched versions (chromadb moved to 2578)	owner:lead		
 2589	CLOSED	Production		ROUTERS-AT-IMPORT: mount the four API routers at import, not from the lifespan	owner:lead		NOT_PLANNED
-2588	OPEN	Production	PROD-TECHDEBT - General Cleanup	ROUTERS-AT-IMPORT: mount the four lifespan-mounted API routers at import time; the route table must not change at start-up	owner:lead		
+2588	CLOSED	Production	PROD-TECHDEBT - General Cleanup	ROUTERS-AT-IMPORT: mount the four lifespan-mounted API routers at import time; the route table must not change at start-up	owner:lead		COMPLETED
 2590	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Beta sign-in page on a phone: the form renders below and to the right of the viewport, so the first screen looks blank	UX,owner:lead		
 2591	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC M1: Mobile and tablet: the app usable on a phone and a tablet	owner:cxo		
 2592	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] A: Settings pages on a phone and a tablet: inventory and defects (epic 2591)	UX,owner:cxo		
