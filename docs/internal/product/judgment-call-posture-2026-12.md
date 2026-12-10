@@ -27,7 +27,7 @@ Piper makes a call only inside an edge the person can see and move (V1's grants)
 7. **Every rule Piper acts on names its source**: the person's quoted words, a grant, or a default. An invented rule ran our own team for a day this week because nobody could see it had no source (PZ 5; CIO 1 and 2).
 8. **A check names its layer and what it covered**: what Piper looked at, out of what, and what it didn't check (CIO 3).
 9. **The record describes Piper's calls, never the person's patterns** (CXO 4; the welfare gate).
-10. **When the person overrules Piper, the reason is kept in their words, and it is what Piper learns from** (CIO 5). That's where this posture meets learning: an accepted correction becomes an item in the one learned store, and only accepted items shape what Piper does (Arch's ruling).
+10. **When the person overrules Piper, the reason is kept in their words, and it is what Piper learns from, and the person can read it and delete it** (CIO 5; the last clause CXO, 12-10, so the posture promises no more than the custody rules let Piper keep). That's where this posture meets learning: an accepted correction becomes an item in the one learned store, and only accepted items shape what Piper does (Arch's ruling).
 
 ## Where this sits in the plan (no new epic)
 
@@ -43,9 +43,16 @@ The team already works this way, and it's what made xian's oversight possible: d
 
 ## Open, for others
 
-- **Arch:** where a call and its outcome are stored. The learned store holds accepted items; calls and outcomes probably sit beside V2's correction log. Arch said PZ's success-test shape will match the ruling's point 4.
+- **Arch, answered `13:03` (01M9GW21BH):**
+  - **Storage:** one owner-scoped **call record** (https://github.com/mediajunkie/piper-morgan-product/issues/2616), one row per call Piper makes on its own under a grant. Each row holds the capability, the action, the success test written before the outcome, and the outcome (succeeded, missed, or not known yet) with when it was recorded. It references the thing acted on, never its content.
+  - **Grant evidence** ("n of m") is computed from these rows and never invented.
+  - **A V2 correction points at its call,** so one chain runs: call, then outcome, then correction, then proposal, then the learned section (2615).
+  - **Erase and export** cover the record in the change that creates it.
+  - **When it's built:** with the first grantable acting (V1's standup proposal), not before. One migration.
 - **Lead:** which actions Piper takes today that change something, so line 3 has a real list.
 - **CXO:** the words, once the list exists. The sample lines here are illustrations, not copy.
+
+**Reads (12-10):** CIO, no objection (read whole); CXO, no objection, line 10's clause added; Arch, no objection, storage ruled. PZ: by 12-18.
 
 ## For xian to settle
 
