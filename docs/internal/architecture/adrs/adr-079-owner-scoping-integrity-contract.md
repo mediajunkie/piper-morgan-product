@@ -4,7 +4,7 @@ number: 79
 title: "Owner-Scoping Integrity Contract (unscoped reads impossible-by-construction, mechanically enforced)"
 status: "ACCEPTED"
 valid_from: "2026-07-16"
-last_updated: "2026-08-29"
+last_updated: "2026-12-09"
 ---
 
 # ADR-079 — Owner-Scoping Integrity Contract (unscoped reads impossible-by-construction, mechanically enforced)
@@ -32,6 +32,12 @@ This ADR promotes the discipline from a repeated ruling to **one contract with m
 Warn-mode → count-as-ceiling → migrations lower it in the same commit (the `MAX_DISPATCH_SITES` ratchet discipline); the CI-blocking flip is Arch-gated.
 
 **D3 — DERIVE the owner-bearing table set; never hand-list it.** The set of owner-bearing tables is computed at lint-time (any model with an `owner_id`/`user_id` column), not enumerated in the lint. This is make-drift-impossible applied to the enforcement itself: a hand-list drifts the moment a new owner-bearing table is added — the exact failure the lint exists to prevent, one level up. A new owner-bearing table is **auto-covered** (and auto-flagged if its reads are unscoped).
+
+**D3 amendment (2026-12-09, Arch; mail 01M9EWDR58, HOST concurring 01M9EWET01): an ownerless table must say how it is scoped.** D3 covers only tables that have an owner column. A table that holds a person's words but has no owner column was invisible to it: the work-items table was readable across accounts, with no owner at all. Today 13 of the 51 tables under `services/` carry no `owner_id` or `user_id` (a regex count). So:
+- every declared table is either owner-bearing (D3 as written), or listed in one `OWNERLESS_BY_DESIGN` map in `scripts/check_unscoped_reads.py`;
+- each entry names how that table is scoped: through a parent's owner, system-wide by design, or "none: refused at the route";
+- a new ownerless table fails the check until it is listed with its reason;
+- HOST reads the reasons, `secure_credentials` and `invite_tokens` first.
 
 **D4 — The allowlist is justified-exceptions only, and the rationale names HOW.** A legitimately-global credential/read (the CLEARED set: server-fallback LLM keys, OAuth *app* credentials, Slack socket-mode token) is allowlisted with a one-line rationale that states *why it is global / how it is scoped* — not a bare "cleared." An unjustified unscoped read fails the build. (The #1308 exempt-list lesson: an exemption that isn't recorded with its reason is an abuse surface.)
 
