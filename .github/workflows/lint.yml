@@ -47,6 +47,12 @@ concurrency:
   # same shape test.yml took at 3b92152c14.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # This workflow runs one pytest step (the site-children gate), which touches no
+  # database. Every workflow that runs pytest says so anyway (tests/conftest.py; the
+  # rule is pinned in tests/unit/scripts/test_ensure_test_db.py).
+  PIPER_TESTS_MAIN_DATABASE: deliberate
+
 jobs:
   lint:
     runs-on: ubuntu-latest
