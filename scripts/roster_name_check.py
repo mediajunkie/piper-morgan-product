@@ -27,6 +27,12 @@ are the ones to rely on, which is why first names match only beside a context wo
 library only (Arch): a third-party import would become exit 3, a silent pass-through, on a seat
 without the venv.
 
+Only NEW matches stop a commit (12-10): an added line counts if it carries a list entry that the same
+file's removed lines in the change didn't. Two limits, stated by HOST: it is per file, so a listed word
+already on a removed line can be re-added on another line of that file without stopping (narrow: the
+removed line must carry the exact same entry; for a regenerated file it is the point); and text moved
+between files counts as new in the destination, which is right.
+
 Exit codes: 0 clean, skipped or overridden; 1 refused; 3 could not run (bad hash file). The caller
 (.claude/hooks/check-branch.sh) blocks only on 1, so a broken check never blocks a commit; it says so.
 
@@ -76,46 +82,72 @@ def load(path):
     }
 
 
-def line_matches(line, h):
-    """True when a word of this line is on the list. Never returns or prints the word."""
+CONTEXT_WINDOW = 8  # words either side of a context word (HOST 01M9GS1NBR)
+
+
+def line_hits(line, h):
+    """The set of list entries this line matches, as their digests. Never the words themselves.
+
+    Tokens and two-word pairs count anywhere on the line. A first name counts only within
+    CONTEXT_WINDOW words of a context word, so a long generated line (a whole calendar as one JSON
+    line) doesn't match a common first name far from any "tester" (HOST, 12-10)."""
     low = line.lower()
     salt = h["salt"]
+    hits = set()
     candidates = set(EMAIL.findall(low))
     for tok in TOKEN.findall(low):
         tok = tok.strip(".+-")
         if tok:
             candidates.add(tok)
             candidates.update(p for p in re.split(r"[._+-]", tok) if p)
-    if any(digest(salt, c) in h["tokens"] for c in candidates):
-        return True
+    for c in candidates:
+        d = digest(salt, c)
+        if d in h["tokens"]:
+            hits.add("t:" + d)
     words = WORD.findall(low)
-    if h["pairs"] and any(
-        digest(salt, f"{a} {b}") in h["pairs"] for a, b in zip(words, words[1:], strict=False)
-    ):
-        return True
-    if h["context_first"] and any(w.startswith(h["context_words"]) for w in words):
-        if any(digest(salt, w) in h["context_first"] for w in words):
-            return True
-    return False
+    if h["pairs"]:
+        for a, b in zip(words, words[1:], strict=False):
+            d = digest(salt, f"{a} {b}")
+            if d in h["pairs"]:
+                hits.add("p:" + d)
+    if h["context_first"]:
+        ctx = [i for i, w in enumerate(words) if w.startswith(h["context_words"])]
+        for i in ctx:
+            for w in words[max(0, i - CONTEXT_WINDOW) : i + CONTEXT_WINDOW + 1]:
+                d = digest(salt, w)
+                if d in h["context_first"]:
+                    hits.add("c:" + d)
+    return hits
+
+
+def line_matches(line, h):
+    """True when a word of this line is on the list. Never returns or prints the word."""
+    return bool(line_hits(line, h))
 
 
 def _parse_diff(out):
+    """Yield (sign, path, line_number, text) for added (+) and removed (-) lines."""
     path, n = None, 0
     for raw in out.splitlines():
         if raw.startswith("+++ "):
             path = raw[6:] if raw.startswith("+++ b/") else None
             continue
+        if raw.startswith("--- "):
+            continue
         m = HUNK.match(raw)
         if m:
             n = int(m.group(1))
             continue
-        if path and raw.startswith("+"):
-            yield path, n, raw[1:]
+        if not path:
+            continue
+        if raw.startswith("+"):
+            yield "+", path, n, raw[1:]
             n += 1
+        elif raw.startswith("-"):
+            yield "-", path, None, raw[1:]
 
 
-def staged_added_lines(cwd=None):
-    """Yield (path, line_number, text) for each line the staged change adds."""
+def staged_diff_lines(cwd=None):
     out = subprocess.run(
         ["git", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--diff-filter=d"],
         capture_output=True,
@@ -126,10 +158,10 @@ def staged_added_lines(cwd=None):
     yield from _parse_diff(out)
 
 
-def added_lines_against(ref, paths, cwd=None):
-    """Lines the working-tree copies of PATHS add over REF (mail-send.sh builds commits with
-    commit-tree, so no git hook sees them; it calls this instead). A path absent at REF is new:
-    every line of it counts as added. A path absent on disk (the delete half of a move) adds nothing."""
+def diff_lines_against(ref, paths, cwd=None):
+    """Lines the working-tree copies of PATHS add and remove over REF (mail-send.sh builds commits with
+    commit-tree, so no git hook sees them; it calls this instead). A path absent at REF is new: every
+    line counts as added. A path absent on disk (the delete half of a move) adds nothing."""
     base = Path(cwd or ".")
     for p in paths:
         f = base / p
@@ -143,7 +175,7 @@ def added_lines_against(ref, paths, cwd=None):
         )
         if not at_ref:
             for i, line in enumerate(f.read_text(errors="replace").splitlines(), 1):
-                yield p, i, line
+                yield "+", p, i, line
             continue
         out = subprocess.run(
             ["git", "diff", ref, "-U0", "--no-color", "--no-ext-diff", "--", p],
@@ -156,8 +188,19 @@ def added_lines_against(ref, paths, cwd=None):
 
 
 def check(h, cwd=None, against=None, paths=None):
-    lines = added_lines_against(against, paths, cwd) if against else staged_added_lines(cwd)
-    return [(p, n) for p, n, text in lines if line_matches(text, h)]
+    """(path, line) for each added line that brings a NEW match: one the same file's removed lines in
+    this change did not already carry. A regenerated line that keeps an old row passes; a row that adds
+    a listed name stops (Docs' calendar view, 12-10)."""
+    lines = list(diff_lines_against(against, paths, cwd) if against else staged_diff_lines(cwd))
+    removed = {}
+    for sign, p, _, text in lines:
+        if sign == "-":
+            removed.setdefault(p, set()).update(line_hits(text, h))
+    out = []
+    for sign, p, n, text in lines:
+        if sign == "+" and line_hits(text, h) - removed.get(p, set()):
+            out.append((p, n))
+    return out
 
 
 def log_override(reason, count, cwd=None):

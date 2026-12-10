@@ -162,3 +162,28 @@ def test_against_ref_checks_what_paths_add(repo, hashes):
     assert r.returncode == 1
     assert "a.md:2" in r.stderr and "new.md:2" in r.stderr
     assert "quillon" not in r.stderr.lower()
+
+
+def test_context_rule_is_local(rnc, hashes):
+    """HOST 12-10: a first name counts only within the window of a context word."""
+    h = rnc.load(hashes)
+    far = "the tester asked " + "word " * 20 + "and quillon replied"
+    assert not rnc.line_matches(far, h)
+    assert rnc.line_matches("word " * 20 + "the tester quillon replied", h)
+
+
+def test_only_new_matches_stop(repo, hashes):
+    """Docs 12-10: a regenerated line that keeps an old match passes; a new match still stops."""
+    stage(repo, '{"rows": ["the tester Quillon asked"]}\n')
+    subprocess.run(
+        ["git", "-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", "old"], cwd=repo, check=True
+    )
+    (repo / "a.md").write_text('start\n{"rows": ["the tester Quillon asked", "a new row"]}\n')
+    subprocess.run(["git", "add", "a.md"], cwd=repo, check=True)
+    assert run(repo, hashes).returncode == 0, "the old match re-added by regeneration passes"
+    (repo / "a.md").write_text(
+        'start\n{"rows": ["the tester Quillon asked", "mail qvantwerp77 now"]}\n'
+    )
+    subprocess.run(["git", "add", "a.md"], cwd=repo, check=True)
+    r = run(repo, hashes)
+    assert r.returncode == 1 and "a.md:2" in r.stderr, "a new listed token on the same line stops"

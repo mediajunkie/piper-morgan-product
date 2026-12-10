@@ -44,7 +44,10 @@ fi
 # Roster name check (issue 2599; HOST's design 01M9EWT3NN, CIO 01M9EX7RYN): a staged added line whose word
 # matches HOST's salted-hash list of outside people blocks the commit (rule 8). The word is never printed.
 # Its exit 1 is a refusal; 3 (could not run) and 0 (clean, no list, or PIPER_ROSTER_OVERRIDE) let it through.
-if [ -f "$TOP/scripts/roster_name_check.py" ]; then
+# Git layer only (12-10, Docs' find): the PreToolUse run gets Claude's environment, not a command's inline
+# PIPER_ROSTER_OVERRIDE, and sees the index before a same-line `git add`. The git pre-commit run (no hook JSON)
+# is the enforcing one.
+if [ -z "${HOOK_INPUT:-}" ] && [ -f "$TOP/scripts/roster_name_check.py" ]; then
     (cd "$TOP" && python3 scripts/roster_name_check.py --staged)
     [ $? -eq 1 ] && exit 2
 fi
