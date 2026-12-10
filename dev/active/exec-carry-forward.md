@@ -17,6 +17,7 @@
 
 ## Thursday 12-10 (xian 12-09)
 - Assess sprint 4 goals against sprint 3 close: PPM one-page read by 10:00 (01M9ERN6CY); walk xian through it.
+- With it: PPM's ten lapses (01M9ES4ZJ3; biggest is epic R "Ready for outside users", the public-beta gate rows dropped after the 12-05 re-plan) and the board question (add an Iteration field for two-week sprints? xian's hand in the GitHub UI). Mobile epic 2591; admin pages desktop-only, degrade gracefully (decided).
 - Company name: both; labels "a legal-tech project" and "a government digital-services firm" (Lead 01M9ERMY5D, HOST checks).
 
 ## xian's queue for Wednesday (rollup "Your hand" and "To discuss")
