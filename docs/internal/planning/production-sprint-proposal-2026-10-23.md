@@ -189,7 +189,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | # | Title | was |
 |---|---|---|
 | #2598 | PUBLIC-REPO-INVENTORY stage 2: classify about 1,600 public files that may hold outside details or old findings, no removals (xian 12-09: in stages; HOST; placed by PPM `18:33`; sprint 5) | new 12-09 |
-| #2599 | ROSTER-GUARD: a local pre-commit check against a salted hash list of outside people's details; no seat holds the names (CIO builds, HOST's hash file; placed by PPM `18:35`; sprint 5) | new 12-09 |
+| #2599 | ROSTER-GUARD: a local pre-commit check against a salted hash list of outside people's details; no seat holds the names (CIO builds, HOST's hash file; placed by PPM `18:35`; sprint 4, moved `18:56` on CIO's suggestion; a Claude hook, nothing installed) | new 12-09 |
 | #2352 | Local key commands: rotate-key shows the pasted key, keys add writes the OS keychain by default (11-12, Lead from #2351; CIO and Docs keep the guide off them; placed by PPM 17:28) | — |
 | #2360 | Notion CLI setup text tells the reader to export a token on a command line (11-12, Docs found it in the self-host key-page pass, CIO filed; Lead's fix; Notion isn't offered; placed by PPM 18:34) | — |
 | #2372 | create_all in the fresh-database test and setup_wizard pre-empts alembic (shared DB, self-host) (11-14, Lead found it in 2327, CIO filed; Arch picks the option; the wizard branch is unverified; placed by PPM 12:34); closed 11-15 08:35 by Lead, on main a626f3eaaa, CI scratch test PASSED (Arch), served on beta ddd3d49240 09:08 | — |
