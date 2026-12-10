@@ -119,24 +119,10 @@ class TestCriticalEndpoints:
 
         assert len(missing) == 0, f"Missing required endpoints: {missing}"
 
-        # #1452: the standup surface (now /api/v1/standup, API-conventions)
-        # mounts in a LIFESPAN phase (web/startup.py APIRouterMountingPhase),
-        # so it is invisible on app.routes without booting the app. Assert
-        # the wiring chain instead: the router carries the canonical GET and
-        # the mounting phase is registered in the startup sequence.
-        from web.api.routes.standup import router as standup_router
-        from web.startup import APIRouterMountingPhase, StartupManager
-
-        standup_paths = {
-            (r.path, m) for r in standup_router.routes for m in getattr(r, "methods", [])
-        }
-        assert ("/api/v1/standup/today", "GET") in standup_paths
-
-        import inspect as _inspect
-
-        manager = StartupManager(app)
-        assert APIRouterMountingPhase in manager.phases
-        assert "web.api.routes.standup" in _inspect.getsource(APIRouterMountingPhase.startup)
+        # Issue 2588: the standup surface is mounted at import now (it used to mount
+        # in a lifespan phase), so it is on app.routes without booting the app.
+        assert ("/api/v1/standup/today", "GET") in actual_routes
+        assert ("/api/v1/standup/generate", "POST") in actual_routes
 
     def test_intent_endpoint_returns_valid_response(self):
         """Intent endpoint must process requests and return valid responses."""
