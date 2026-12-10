@@ -2,7 +2,7 @@
 
 **For:** xian's ask of 12-10 ("not production ready until some form of end-to-end learning is in place"; "a deep dive through the full history ... so that we don't have to rediscover or reinvent", Exec 01M9GJZ49C).
 **Authors:** Arch (the design record and the code: this half, 2026-12-10) and Docs (the chronology: section 3, to come).
-**Status:** findings plus a *proposed* ruling. The ruling is final only after Docs' chronology is in, so that it doesn't reinvent anything said earlier.
+**Status:** findings and a ruling (Arch, 2026-12-10). The ruling in section 4 was made final after Docs' chronology (section 3), which it was checked against.
 
 ## 1. What the design record says
 
@@ -121,7 +121,7 @@ There are four stores, and the joints between them are partly fixed since 1735 w
 
 Three lines could not be dated: the project briefing and the legacy CLI guide (both in the promises table above), and the trust-scoring replacement post, whose header gives April 7 to 8 with no year.
 
-## 4. Proposed ruling: one canonical store (final after section 3)
+## 4. Ruling: one canonical store (final, 2026-12-10)
 
 1. **What Piper has learned about a person lives in one place:** the person's `personalization_contexts` row (ADR-075's server-owned, owner-scoped store), in a `learned` section kept apart from what the person typed. A learned item says what it is, where it came from (the evidence counts, never content), when, and whether the person accepted it.
 2. **Every prompt-shaping reader reads learned items only from there,** and only the accepted ones. The profile's questionnaire keys stay the person's declared answers. A learned item never overwrites a declared one; it is proposed as a change to it.
@@ -129,6 +129,16 @@ Three lines could not be dated: the project briefing and the legacy CLI guide (b
 4. **`learned_patterns` stays the raw record of actions,** the evidence. It is never read directly into a prompt. Its success counts come from real outcomes, not only the Learning page (2602's fix).
 5. **The correction log (V2) is the first writer into the `learned` section.** That makes V2 the first end-to-end path: a correction, then a log entry, then a proposal, then the person's yes, then an accepted learned item, then the prompt.
 6. **The erase plan and export cover the `learned` section** in the same change that creates it (ADR-086 condition 8).
+7. **It holds what the history already promised.**
+   - **Per person, never pooled.** The pooled design (2025-08) was purged on xian's word (2026-08-31), and the public promise of 08-13 ("No cross-user learning, enforced in the architecture itself") depends on that. The learned section is owner-scoped like the row it lives in, and is covered by ADR-079's owner rule.
+   - **Learned from metadata, never content** (2025-08-02's principle). Evidence holds counts and references (ADR-086 condition 8), not what the person wrote.
+   - **The person can see it and it stays with them** ("What Piper learns about you stays with you", 2026-02-16): visible, and it goes with export and erase (point 6).
+8. **Out of scope, said so to save rediscovering them:**
+   - **Dreaming jobs:** specified in 2026-01 and never built; still held for a talk with xian.
+   - **The delegation matrix:** zero production callers (2026-08-07); ADR-086's grants replaced it as the permission model.
+   - **Composting and the Insight Journal:** they turn experiences into insights, a different path from what Piper learns about a person's preferences. They don't write into the learned section unless a later ruling says how.
+   - **Cross-user patterns of any kind.**
+9. **Where this lands.** This section is the ruling of record for "learning works end to end" (the 1.0 condition PPM proposed, 2026-12-10). It amends ADR-075, whose `personalization_contexts` store now holds a `learned` section, and it binds V2 (2550) as the first writer. The build is Lead's, in PPM's order; the store change is a migration, so it is my read and xian's word for its promotion.
 
 ## Verified how
 
