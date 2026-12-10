@@ -26,7 +26,7 @@ MVP milestone. Three documents carry the actual state, read in this order:
 1. `dev/active/byoc-parallel-work-plan-2026-09-15.md` — the ruling, quoted verbatim, and the
    three-phase split (design work now / infra-only DNS-TLS / real build routed to a `prog` instance,
    not Lead's queue).
-2. `dev/active/byoc-hosted-alpha-readiness-checklist-2026-09-15.md` — a live-status pass against
+2. `docs/internal/operations/dev-active-archived-2026-12/byoc-hosted-alpha-readiness-checklist-2026-09-15.md` — a live-status pass against
    `#1462` (the actual ratified hosted-MCP epic — read that issue directly, it has the full
    requirements/AC/sequencing; this checklist is a thin overlay, not a duplicate). Named next step:
    Phase B, the `mcp.pipermorgan.ai` DNS/TLS stand-up — it unlocks retesting two mitigations
