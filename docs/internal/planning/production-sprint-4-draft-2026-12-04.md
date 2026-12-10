@@ -42,6 +42,8 @@
 
 **Status `16:11` 12-08:** S1 served (promotion 24) and recorded (2584, closed). After CIO's 16:07 meter read, Exec's word (01M9C26YM4): **go now** on 2576, then 2580 and 2581, then 2579; **hold** 2577 and 2578 until the reset, Thu 12-10 21:00 (blocker: the weekly meter). CIO re-reads at 22:07 and Wed 10:07; over 95% projected, Lead finishes the unit in hand and stops. 2582 waits on Arch's plan. **Added `17:36`:** Dependabot's first list (682 open, 12 critical in `requirements.txt`) brings https://github.com/mediajunkie/piper-morgan-product/issues/2587, a narrow re-pin of the five packages our code imports, ahead of everything else today (Exec 01M9C71W0X); **2578 goes first on Thursday night**, since it clears the rest.
 
+**Arch's plans are in (12-09, recorded `16:29`):** 2582 and 2580 now carry their step lists as rows (one landing each). Order after 2578 (Thu night) and 2577: **2580 step 0** (the test helper) and **2582 step 0** (measure the loop mismatch, a day on beta) are small and go first; then one move or one family per landing beside the cohort's defects. 2580's pipeline step and 2582's auth family carry HOST's or Arch's own reads. The pace word lifted 12-09 16:12 (Exec 01M9EMPGG5); 2578 still waits for Thu 21:00.
+
 **Pace:** S1 goes regardless. The rest follow CIO's meter reads under the pace word (no new coding-agent builds until it lifts); Arch's two plans (A1 extraction, A3) are drafted after CIO's 16:07 read. **What gives way:** these go ahead of other *new* work, so goal 2 onward slides before any of them; the cohort's served defects (goal 1) still get a same-day owner.
 
 1. **The first cohort in and supported.**
