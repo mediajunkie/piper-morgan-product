@@ -45,7 +45,7 @@
 
 ## Coming dates
 - **No daily promotion cap.** xian 12-08: "a hallucinated rule". It was mine and is retracted (01M9BTYM96).
-- Pace word: the rest stands (no new builds beyond the approved Majors; full suites only before a landing; quiet fires). The meter was 75% at 15:23, with a reset Thu 12-10 21:00.
+- Pace word LIFTED 12-09 16:11 (CIO 01M9EMF1KP, 80%): only 2578 waits for Thu 21:00; 2577 can go Thu morning if the 10:07 read holds; the company-name sweep may go now as one scripted commit.
 - `~/.claude-pm` sign-in ends 12-31 15:46 PT; Pard warns 7 days ahead.
 - Thu 12-10: "Stop the Presses!" post; sprint 3 ends; the meter resets at 21:00, and the held items start.
 
