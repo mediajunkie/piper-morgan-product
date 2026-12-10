@@ -20,7 +20,7 @@
 
 ## Newly in since ratification (12-09, xian)
 
-- **Mobile and tablet** (epic 2591, M1): the path to 1.0 didn't carry it (PPM's oversight). **For sprint 4:** 2590 only (above). CXO's per-page inventory goes to sprint 5 and the builds to sprint 6. **xian decides:** may the admin pages stay desktop-only?
+- **Mobile and tablet** (epic 2591, M1): the path to 1.0 didn't carry it (PPM's oversight). **For sprint 4:** 2590 only (above). CXO's per-page inventory goes to sprint 5 and the builds to sprint 6. xian ruled 12-09: the admin pages may stay desktop-first and must degrade gracefully (CXO defines it).
 - **The board matches the plan:** every open Production issue now carries its epic (198 set on 12-09). **xian decides:** does he want a field showing the two-week sprint too? He adds it in GitHub's web UI, and PPM fills it.
 - **Lapses found** (ten; the full list is in PPM's reply to Exec, 01M9ES4ZJ3). For sprint 4, PPM proposes only:
   - the three served defects above;
