@@ -2388,3 +2388,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2588	OPEN	Production	PROD-TECHDEBT - General Cleanup	ROUTERS-AT-IMPORT: mount the four lifespan-mounted API routers at import time; the route table must not change at start-up	owner:lead		
 2590	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Beta sign-in page on a phone: the form renders below and to the right of the viewport, so the first screen looks blank	UX,owner:lead		
 2591	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC M1: Mobile and tablet: the app usable on a phone and a tablet	owner:cxo		
+2592	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] A: Settings pages on a phone and a tablet: inventory and defects (epic 2591)	UX,owner:cxo		
+2593	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] B: Admin pages degrade gracefully on a phone and a tablet (epic 2591, item 5)	UX,owner:cxo		
