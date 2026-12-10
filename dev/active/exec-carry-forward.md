@@ -12,7 +12,7 @@
 1. Bump the rollup to Thursday (v1415 at close; regex `v(\d+), rebuilt [0-9:]+ PST Wed 12-09`, int+1; title "Thursday 10 December"; Wed's feed to Yesterday, drop Tue's). Sprint 3 ends today (day 14 of 14).
 2. Closes at 22:01: docs, arch and cio were open; the other 7 seats closed.
 3. Beta at close: 1af8c6f3a3. Main CI: 13 of 13 green.
-4. CIO's Thu 10:07 meter read. The pace word is lifted (12-09 16:11). The meter resets Thu 21:00. 2577 can go in the morning if the 10:07 read holds. 2578 goes after 21:00.
+4. QUIET THURSDAY (after STOP, 22:19, from CIO 22:07: 85%, today's pace reaches ~93.6% at the reset): finish units in hand (the second fix's 07:00 promotion counts), no new builds, 2577 and 2578 both at the Thu 21:00 reset, full suites only before a landing (Exec 01M9F9QDD8). CIO reads at Thu 10:07; over 95% means stop.
 
 ## Thursday with xian
 - **Sprint 4 walk-through.** PPM's read: https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/sprint-4-goals-read-2026-12-10.md (PPM re-reads it in the morning; Lead and Arch correct capacity by 09:30). It carries the non-Major items table (01M9EVA9CN), the ten lapses (01M9ES4ZJ3: epic R "Ready for outside users" is the biggest), the board question (an Iteration field for two-week sprints, which xian would add in the GitHub UI), and Q4 (CIO and Arch measured 2.0% red; they recommend A plus migrations from a green branch).
@@ -28,7 +28,7 @@
 - Done today: company-name change (both parts, HOST verified). 2599 roster check landed with HOST's hash file. Mobile epic 2591 (CXO bar; admin pages degrade gracefully; the 2590 tag ships in sprint 4). The site-children step in lint.yml passed HOST and Arch.
 
 ## Coming dates
-- Pace word LIFTED 12-09 16:11 (CIO 01M9EMF1KP). 2578 waits for the reset (Thu 21:00).
+- Pace word LIFTED 12-09 16:11, then TIGHTENED again 22:19 for Thursday (01M9F9QDD8).
 - Thu 12-10: "Stop the Presses!" post; sprint 3 ends; the meter resets at 21:00. Sprint 4 starts Fri 12-11.
 - `~/.claude-pm` sign-in ends 12-31 15:46 PT; Pard warns 7 days ahead.
 - **Own rule from 12-09:** write the log line only after a send confirms, never in the same command as the send. Open findings and history items never go in a public file before they're served.
