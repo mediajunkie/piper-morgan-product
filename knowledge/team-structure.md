@@ -158,7 +158,7 @@ Dominique D. (was the most recent active tester in late Apr) folded into beta co
 - Coordination Queue pattern
 - Advisor Mailbox pattern
 - Cross-agent handoff protocols (codification pending HOST end-May target)
-- Cross-project coordination (Janus relay; DinP ecosystem: Klatch / OpenLaws / Piper Open / Calliope)
+- Cross-project coordination (Janus relay; DinP ecosystem: Klatch / a legal-tech project / Piper Open / Calliope)
 
 ---
 

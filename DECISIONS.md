@@ -18,7 +18,7 @@ For major architectural decisions, write a full ADR. This log is the lightweight
 2026-04-16 | CLAUDE.md Option B — operational principles stand without the Flywheel label (avoid per-role paraphrase drift) | CIO + PM
 2026-04-16 | Add "Audit the composition" as 5th Flywheel practice — Pattern-062 formalization | CIO
 2026-04-16 | Flywheel reformulation is the M1 audit's headline deliverable (not a parallel track) | CIO
-2026-04-16 | Adopt known_pathological tagging for v2 canonical retest corpus (from OpenLaws eval harness) — labeling only, no query changes | PPM + PA
+2026-04-16 | Adopt known_pathological tagging for v2 canonical retest corpus (from legal-tech project eval harness) — labeling only, no query changes | PPM + PA
 2026-04-16 | Adopt AAXT six-failure-mode vocabulary in #929 DeepEval scorer (if vocabulary still mutable) | Architect + CXO
 2026-04-16 | Build 5-10 fabrication probes across 5 absence categories — M2a or standalone | Architect
 2026-04-16 | Fabrication probes are a separate instrument (not a Colleague Test rubric dimension) — rubric stays at R/C/T | Architect + CXO

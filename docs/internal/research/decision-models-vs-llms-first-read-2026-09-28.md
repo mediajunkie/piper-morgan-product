@@ -87,7 +87,7 @@ silent." Revisit only if candidate 1 shows calibration actually holds on our dat
   with an uncalibrated self-reported confidence). The AAXT scorer may be the cheaper first trial,
   because it's internal test tooling with no user path and isn't in Piper Morgan's MVP queue. That
   choice belongs to Klatch and xian.
-- **Vergil (OpenLaws)**: out, per xian 9/28 (project not active).
+- **Vergil (a legal-tech project)**: out, per xian 9/28 (project not active).
 - **Janus**: cc'd for corpus curation.
 
 ## Verified how

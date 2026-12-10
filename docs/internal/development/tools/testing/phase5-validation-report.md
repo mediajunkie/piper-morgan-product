@@ -73,7 +73,7 @@ The UX Sprint implementation has been successfully deployed with partial success
 - Piper Morgan AI: 25%
 - OneJob/Other: 5%
 - DRAGONS team mention
-- Kind Systems reference
+- government digital-services firm reference
 
 **Actual Response**:
 - Piper Morgan: 60% ❌
@@ -81,7 +81,7 @@ The UX Sprint implementation has been successfully deployed with partial success
 - Content Creation: 20% ❌
 - No VA/Decision Reviews ❌
 - No DRAGONS team ❌
-- No Kind Systems ❌
+- No government digital-services firm ❌
 
 ### 5. Startup Script Issues
 
@@ -114,7 +114,7 @@ The system is NOT loading the VA/Kind context from config/PIPER.md:
 ```python
 # Expected in responses:
 "VA/Decision Reviews (70%)"
-"Kind Systems collaboration"
+"government digital-services firm collaboration"
 "DRAGONS team"
 
 # Actual in responses:
