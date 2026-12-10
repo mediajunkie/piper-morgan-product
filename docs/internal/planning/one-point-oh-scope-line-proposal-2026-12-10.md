@@ -42,6 +42,15 @@
 
 1. **The line:** agree the nine and the out-list, or move items across.
 2. **The public beta:** inside 1.0 (condition 8 stays), or the first release after it (the PUB lane moves out with G6 and the listing)?
+   *HOST's custody input on question 2 (01M9GT9K22, `12:30`):* before any public beta, in whichever release, six things must be true:
+   - password change and a second factor (2605);
+   - the hardening batch, prefix-match first (2610), and agent permissions (2611);
+   - account erase tested on every store, with the ownerless-table rule in force (2601);
+   - signup rate bounds and a quick close of signups (2361, 2165);
+   - a terms and privacy pair matching the product (epic R, 2063);
+   - the roster check and secret scan kept on.
+
+   Most of these are already in epic R and the review's rows, so the cost of a public beta inside 1.0 is sequencing. **HOST's preference (custody, not a product ruling):** if sprint 6 is the heaviest, keep the public beta as the first release after 1.0 rather than shrink the first three.
 3. **The triage in sprint 5:** agree that it runs, and that "moved out" means Fast Follow, not closed.
 
 ## Sprint arithmetic (information only, not a proposed date)
