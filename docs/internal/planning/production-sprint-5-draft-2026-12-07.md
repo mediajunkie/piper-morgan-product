@@ -39,6 +39,12 @@
 
 **Added 12-10 `06:50` (xian, S2):** https://github.com/mediajunkie/piper-morgan-product/issues/2600, the in-repo agent mail moves out of the public tree (CIO's plan and build, with Pard and Janus; Arch reads the 107 readers; HOST counts after), with the inventory's stage 2 (https://github.com/mediajunkie/piper-morgan-product/issues/2598) alongside or just before as its checklist. No history rewrite. It spends CIO's and HOST's days, not Lead's; sized against the meter.
 
+**The ten lapses, placed on xian's 12-10 word ("Yes to PPM's placement"; recorded `09:53`).** Each can be cherry-picked into sprint 4 if the team runs ahead.
+- **Here (sprint 5):** what's left of the 11-04 beta session, in goal 3's close-outs (2276 the feedback shortcut, 2268 the wizard's GitHub, 2274 the key step, 2275 the sign-in screen); 2157 backups beside the documents migration (epic R, https://github.com/mediajunkie/piper-morgan-product/issues/2613); the legal review under way (2063); 2473 one Google Cloud project, if it still needs a team build.
+- **Into epics:** 1538 (the first exchange) as V3's onboarding half; 2021 (soft delete with undo) under V1.
+- **Sprint 6:** epic R's account-safety rows, support, incident notice, staging and export delivery; Notion on hosted (2238); the plugin and its public listing (1462 with G6), after the documents pass.
+- **Already in sprint 4:** 2267, 2106 (goal 1).
+
 ## Stretch, on xian's word that goals can reach further (added `12:05`, Exec 01M991GVMM)
 
 xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more ambitious next sprint". In order, each starting only when the one before is served:
