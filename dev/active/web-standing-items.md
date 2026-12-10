@@ -454,3 +454,5 @@ Add the section "The list of people invited to the beta" after "Your Piper accou
 ### OWED[key: web-chief-post-rendering; to: Exec; by: trigger: after 21:00 reset on 2026-12-10]
 **Filed**: 2026-12-10
 Exec 01M9GK730A, from xian: the post why-i-created-an-ai-chief renders only a short summary, about 270 words against about 1,450 for another post. Its body may exist only as a Medium-export HTML file under the blog export folder and not in blog-content.json (unverified). Find why, fix it, check whether other posts from the same import have the same problem, report the count. Part 1 of that mail (the name in one post) is Docs'.
+
+**Closed (12-10):** web-chief-post-rendering: bodies of 151 imported posts rebuilt (website 7bf7533), served; mail 01M9GSXT3W.
