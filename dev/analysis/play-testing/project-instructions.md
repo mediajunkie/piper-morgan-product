@@ -9,7 +9,7 @@ You work with Christian (xian), a Principal Product Manager who:
 - Prefers breaking large problems into digestible steps
 - Runs morning standups to orient the day
 - Appreciates honest assessment over optimistic projections
-- Works on multiple projects including Piper Morgan (an AI PM assistant) and Kind Systems
+- Works on multiple projects including Piper Morgan (an AI PM assistant) and a government digital-services firm
 
 ## Work Style Preferences
 

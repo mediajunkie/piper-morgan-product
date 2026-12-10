@@ -1,0 +1,144 @@
+"""roster_name_check.py: the rule-8 commit check on salted hashes (issue 2599, CIO 2026-12-09).
+
+Every name here is made up for the fixture (Quillon Vantwerp, zarqa.example). No real roster is
+read: the check takes its hash file from --hashes / PIPER_ROSTER_HASHES, built here by --build.
+
+Pinned:
+- tokens (an address, a username) match alone; pairs match as two consecutive words; a first name
+  matches only on a line with a context word, so ordinary prose with a common first name passes;
+- the refusal names path:line and never the word; exit 1 refuses, 0 passes;
+- PIPER_ROSTER_OVERRIDE commits and logs the reason with no word in it;
+- no hash file is a printed "not checked", exit 0; a broken file is exit 3 (the caller lets it through);
+- the hash file carries no plain name.
+"""
+
+import importlib.util
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+SCRIPT = ROOT / "scripts" / "roster_name_check.py"
+
+PLAIN = {
+    "tokens": ["quillon.v@zarqa.example", "qvantwerp77"],
+    "pairs": ["Quillon Vantwerp"],
+    "context_first": ["quillon"],
+}
+
+
+@pytest.fixture
+def rnc():
+    spec = importlib.util.spec_from_file_location("roster_name_check", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture
+def hashes(rnc, tmp_path):
+    plain = tmp_path / "plain.json"
+    plain.write_text(json.dumps(PLAIN))
+    out = tmp_path / "hashes.json"
+    rnc.build(plain, out)
+    return out
+
+
+@pytest.fixture
+def repo(tmp_path):
+    r = tmp_path / "repo"
+    r.mkdir()
+    for cmd in (
+        ["git", "init", "-q"],
+        ["git", "config", "user.email", "t@example.invalid"],
+        ["git", "config", "user.name", "t"],
+    ):
+        subprocess.run(cmd, cwd=r, check=True)
+    (r / "a.md").write_text("start\n")
+    subprocess.run(["git", "add", "a.md"], cwd=r, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=r, check=True)
+    return r
+
+
+def stage(repo, text, name="a.md"):
+    (repo / name).write_text("start\n" + text)
+    subprocess.run(["git", "add", name], cwd=repo, check=True)
+
+
+def run(repo, hashes, env_extra=None):
+    import os
+
+    env = {**os.environ, "PIPER_ROSTER_HASHES": str(hashes)}
+    env.pop("PIPER_ROSTER_OVERRIDE", None)
+    env.update(env_extra or {})
+    return subprocess.run(
+        ["python3", str(SCRIPT), "--staged"], cwd=repo, capture_output=True, text=True, env=env
+    )
+
+
+def test_hash_file_holds_no_plain_name(hashes):
+    text = hashes.read_text().lower()
+    for word in ("quillon", "vantwerp", "zarqa", "qvantwerp77"):
+        assert word not in text
+    assert oct(hashes.stat().st_mode & 0o777) == "0o600"
+
+
+def test_line_rules(rnc, hashes):
+    h = rnc.load(hashes)
+    m = rnc.line_matches
+    assert m("mail went to Quillon.V@zarqa.example today", h)
+    assert m("account qvantwerp77 redeemed", h)
+    assert m("Spoke with Quillon Vantwerp about it", h)
+    assert m("the tester Quillon asked again", h)
+    assert m("invited quillon on 12-05", h)
+    assert not m("Quillon said the page was slow", h), "a first name without context passes"
+    assert not m("an alpha tester asked again", h)
+    assert not m("vantwerp alone is not a pair", h)
+
+
+def test_refusal_names_line_never_the_word(repo, hashes):
+    stage(repo, "fine line\nthe tester Quillon asked\n")
+    r = run(repo, hashes)
+    assert r.returncode == 1
+    assert "a.md:3" in r.stderr
+    assert "quillon" not in r.stderr.lower()
+
+
+def test_clean_commit_passes(repo, hashes):
+    stage(repo, "an alpha tester asked about the page\n")
+    assert run(repo, hashes).returncode == 0
+
+
+def test_override_logs_reason_without_the_word(repo, hashes):
+    stage(repo, "Quillon Vantwerp\n")
+    r = run(repo, hashes, {"PIPER_ROSTER_OVERRIDE": "fixture test"})
+    assert r.returncode == 0
+    log = (repo / ".git" / "piper-roster-override.log").read_text()
+    assert "reason=fixture test" in log and "lines=1" in log
+    assert "quillon" not in log.lower()
+
+
+def test_missing_file_says_not_checked(repo, tmp_path):
+    stage(repo, "Quillon Vantwerp\n")
+    r = run(repo, tmp_path / "absent.json")
+    assert r.returncode == 0 and "NOT checked" in r.stderr
+
+
+def test_broken_file_is_exit_3(repo, tmp_path):
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json")
+    stage(repo, "x\n")
+    r = run(repo, bad)
+    assert r.returncode == 3 and "could not run" in r.stderr
+
+
+def test_deleted_lines_are_not_checked(repo, hashes):
+    stage(repo, "Quillon Vantwerp\n")
+    subprocess.run(
+        ["git", "-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", "x"], cwd=repo, check=True
+    )
+    (repo / "a.md").write_text("start\n")
+    subprocess.run(["git", "add", "a.md"], cwd=repo, check=True)
+    assert run(repo, hashes).returncode == 0
