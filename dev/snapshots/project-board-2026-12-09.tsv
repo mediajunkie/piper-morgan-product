@@ -2386,3 +2386,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2587	OPEN	Production		DEPS-NARROW-UPGRADE: re-pin PyJWT, aiohttp, pypdf, GitPython to patched versions (chromadb moved to 2578)	owner:lead		
 2589	CLOSED	Production		ROUTERS-AT-IMPORT: mount the four API routers at import, not from the lifespan	owner:lead		NOT_PLANNED
 2588	OPEN	Production		ROUTERS-AT-IMPORT: mount the four lifespan-mounted API routers at import time; the route table must not change at start-up	owner:lead		
+2590	OPEN	Production		Beta sign-in page loads blank on a phone until scrolled down and right	UX,owner:lead		
