@@ -2408,7 +2408,8 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2609	OPEN	Ongoing		ONE-RECORD-PER-CHANGE: a trial of recording each change once	owner:docs		
 2610	OPEN	Production	PROD-INFRA - Infra & Security Hardening	HARDENING-BATCH: headers, the rate-limit key, prefix-matched auth exemptions (first), upload filenames, labelled third-party text	owner:host		
 2611	OPEN	Ongoing		AGENT-PERMISSIONS: narrow the agents' tool permissions for unattended runs	owner:cio		
-2612	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	PLUGIN-ACCURACY: the plugin README's headline and a paragraph on what leaves Piper	owner:pa		
+2612	CLOSED	Production	PROD-DIST - MCP Marketplace Distribution	PLUGIN-ACCURACY: the plugin README's headline and a paragraph on what leaves Piper	owner:pa		COMPLETED
 2613	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	EPIC R: Ready for outside users: Terms and legal review, backups, support, incident notice, account safety, export	owner:ppm		
 2615	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	LEARNED-SECTION: one canonical store for what Piper learns about a person (V2's first child; one migration)	owner:lead		
 2614	OPEN	Production	PROD-HONESTY - Failed Reads Say So	MCP colleague model: a failed preferences or priorities read is sent as empty, not as failed	owner:lead		
+2616	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	CALL-RECORD: one owner-scoped record of the calls Piper makes under a grant, with success test and outcome (V1 child; one migration)	owner:lead		
