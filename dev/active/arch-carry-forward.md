@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-08 21:27 PST (STOP)
+last_updated: 2026-12-09 21:27 PST (STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,15 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+
+**12-09 STOP (2026-12-09 21:27):** main 13/13 green; beta `1af8c6f3a3` (promotion 25). The pace word was lifted at 16:12 (Exec 01M9EMPGG5); 2578 still waits on the Thu 21:00 reset. Every ruling is in decisions.log (12-09).
+- **First at 07:00: validate the work-items closure promotion.** Landed 6711419d40 (validated); Lead promotes from 07:00. Check served sha, ancestry, empty alembic diff, release line. Then Lead files the ownerless-table map issue (the ADR-079 D3 amendment I wrote today; 13 of 51 tables ownerless; HOST reads the reasons). xian owes a row count on that table.
+- **2585** landed 4f43c11caf (validated); promotes with the above or alongside it. 2588 (four API routers to import time) is filed.
+- **My plans are on main:** plan-2582-one-event-loop and plan-2580-chat-module-extraction (both excluded from the public site; my miss turned Tests red 17:40 to the next code push). Step 0 of each is sprint 4.
+- **Rulings today:** scope-guard dormant (1608); the site-children test into lint.yml (Lead's to place); routers mount at import; review A5 to A8 triaged (A8 delete the root web scaffold and A7 fail start-up without the usage cap, both sprint 4); ADR-079 D3 amended; 2599 roster check passed (hashes stop accidents, not a determined seat).
+- **S2:** stage 1 done (HOST, CIO, me). mailboxes/ is still the outside agents' inbound route, so moving it is a sprint 5 coordinated item; dev/ stays public with the 2599 guard; stage 2 is PPM's to place.
+- **Waiting on xian via Exec:** the signed-in check after promotion 25; the alpha issuer host; Q4; the JWT prefix compare; the work-items row count; the admin pages desktop-only (decided: degrade gracefully).
+- **Coverage schedule:** the 11:30 UTC run did not fire on 12-09; Lead checks 12-10's.
 
 **12-08 STOP (2026-12-08 21:27):** main 13/13 green (Secret Scan is the 13th); beta `1af8c6f3a3` (promotion 25, the narrow dependency upgrade; validated). Promotions 23 (2573), 24 (standup identity) and 25 validated today. Every ruling is in decisions.log (12-08). No daily promotion cap (Exec 01M9BTYM96; it was never xian's rule). The pace word holds to the Thu 12-10 21:00 reset.
 - **Outside review Majors (xian: prioritize those we agree with):** I agreed with all ten (01M9BV88AK). Closed: 2576 secret scan, 2579 coverage (a daily non-gating workflow; the floor later in that job, 2586), 2581 layering ratchets (1 and 24, every import counted; ADR-029 names them). Open: 2580 (ceiling landed; **my extraction plan owed**), **2582 (my one-event-loop plan owed; 119 uses of session_scope_fresh)**. Both plans are held to the Thu 21:00 reset (01M9C2F96K). 2577 rollback (my two conditions) and 2578 requirements split (it carries chromadb, which has no patched release) go first on Thursday night.
