@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Refuse a commit whose added lines name an outside person on the private roster (issue 2599).
+
+CLAUDE.md rule 8 says no outside person's name, address or account goes into this public repo.
+This check enforces it at commit time without any seat holding the names: HOST keeps the roster and
+builds a file of SALTED HASHES from it (`--build`); the check hashes each word of each staged added
+line with the same salt and looks for it in that set. A seat can read the hash file and learn
+nothing from it. Design: HOST 01M9EWT3NN, CIO 01M9EX7RYN, placed by PPM as 2599 (2026-12-09).
+
+What matches (HOST's scope rule, to keep common first names from stopping ordinary prose):
+- `tokens`: whole words that identify on their own (email addresses, account usernames);
+- `pairs`: two consecutive words ("first last");
+- `context_first`: a first name, but only on a line that also carries a context word
+  (tester, invite, alpha, beta, waitlist, roster, cohort, redeem by default).
+
+A refusal names the path and line number and says a word matched; it NEVER prints the word, so
+nothing lands in a log. Override, for a false stop: set PIPER_ROSTER_OVERRIDE="<why>" on the commit.
+The override is logged (time, branch, how many lines, the reason; no words) in the git common dir's
+piper-roster-override.log, which is CIO's to read.
+
+What the hashes do and don't do (HOST and Arch, 2026-12-09): they keep the names out of this hook,
+its output and its log. They are not a secrecy boundary. The salt sits in the same file, every seat
+runs as the same user, and names are low-entropy, so a seat that guesses a candidate (a common first
+name most easily) can confirm it. That suits the threat this guards, a seat writing a name by
+accident. The plain list stays HOST's alone, and the strong sets (addresses, usernames, full names)
+are the ones to rely on, which is why first names match only beside a context word. Standard
+library only (Arch): a third-party import would become exit 3, a silent pass-through, on a seat
+without the venv.
+
+Exit codes: 0 clean, skipped or overridden; 1 refused; 3 could not run (bad hash file). The caller
+(.claude/hooks/check-branch.sh) blocks only on 1, so a broken check never blocks a commit; it says so.
+
+Hash file: PIPER_ROSTER_HASHES, default ~/.piper-shared/roster-name-hashes.json (HOST's, mode 0600).
+No file means "not checked", printed once per commit, not silence.
+
+Concept: docs/internal/operations/hooks-registry.md (the check-branch.sh row)
+
+HOST builds it from a private plain list (JSON with the same three keys, plain lowercase strings):
+    scripts/roster_name_check.py --build PLAIN.json --out ~/.piper-shared/roster-name-hashes.json
+"""
+
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import re
+import secrets
+import subprocess
+import sys
+from pathlib import Path
+
+DEFAULT_FILE = Path.home() / ".piper-shared" / "roster-name-hashes.json"
+CONTEXT_WORDS = ("tester", "invite", "alpha", "beta", "waitlist", "roster", "cohort", "redeem")
+EMAIL = re.compile(r"[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}")
+WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?", re.UNICODE)
+TOKEN = re.compile(r"[\w.+-]+", re.UNICODE)
+HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+
+
+def digest(salt, text):
+    return hashlib.sha256(f"{salt}:{text}".encode()).hexdigest()
+
+
+def load(path):
+    data = json.loads(Path(path).read_text())
+    salt = data["salt"]
+    if not isinstance(salt, str) or len(salt) < 16:
+        raise ValueError("salt missing or short")
+    return {
+        "salt": salt,
+        "tokens": set(data.get("tokens", [])),
+        "pairs": set(data.get("pairs", [])),
+        "context_first": set(data.get("context_first", [])),
+        "context_words": tuple(data.get("context_words", CONTEXT_WORDS)),
+    }
+
+
+def line_matches(line, h):
+    """True when a word of this line is on the list. Never returns or prints the word."""
+    low = line.lower()
+    salt = h["salt"]
+    candidates = set(EMAIL.findall(low))
+    for tok in TOKEN.findall(low):
+        tok = tok.strip(".+-")
+        if tok:
+            candidates.add(tok)
+            candidates.update(p for p in re.split(r"[._+-]", tok) if p)
+    if any(digest(salt, c) in h["tokens"] for c in candidates):
+        return True
+    words = WORD.findall(low)
+    if h["pairs"] and any(
+        digest(salt, f"{a} {b}") in h["pairs"] for a, b in zip(words, words[1:], strict=False)
+    ):
+        return True
+    if h["context_first"] and any(w.startswith(h["context_words"]) for w in words):
+        if any(digest(salt, w) in h["context_first"] for w in words):
+            return True
+    return False
+
+
+def staged_added_lines(cwd=None):
+    """Yield (path, line_number, text) for each line the staged change adds."""
+    out = subprocess.run(
+        ["git", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--diff-filter=d"],
+        capture_output=True,
+        text=True,
+        cwd=cwd,
+        errors="replace",
+    ).stdout
+    path, n = None, 0
+    for raw in out.splitlines():
+        if raw.startswith("+++ "):
+            path = raw[6:] if raw.startswith("+++ b/") else None
+            continue
+        m = HUNK.match(raw)
+        if m:
+            n = int(m.group(1))
+            continue
+        if path and raw.startswith("+"):
+            yield path, n, raw[1:]
+            n += 1
+
+
+def check(h, cwd=None):
+    return [(p, n) for p, n, text in staged_added_lines(cwd) if line_matches(text, h)]
+
+
+def log_override(reason, count, cwd=None):
+    common = subprocess.run(
+        ["git", "rev-parse", "--git-common-dir"], capture_output=True, text=True, cwd=cwd
+    ).stdout.strip()
+    branch = subprocess.run(
+        ["git", "branch", "--show-current"], capture_output=True, text=True, cwd=cwd
+    ).stdout.strip()
+    base = Path(cwd or ".") / common if common and not os.path.isabs(common) else Path(common)
+    stamp = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    reason = " ".join(reason.split())
+    with open(base / "piper-roster-override.log", "a") as f:
+        f.write(f"ts={stamp} branch={branch} lines={count} reason={reason}\n")
+
+
+def build(plain_path, out_path):
+    plain = json.loads(Path(plain_path).read_text())
+    salt = secrets.token_hex(16)
+
+    def hashed(key):
+        return sorted({digest(salt, " ".join(str(v).lower().split())) for v in plain.get(key, [])})
+
+    data = {
+        "version": 1,
+        "salt": salt,
+        "tokens": hashed("tokens"),
+        "pairs": hashed("pairs"),
+        "context_first": hashed("context_first"),
+        "context_words": list(plain.get("context_words", CONTEXT_WORDS)),
+    }
+    out = Path(out_path)
+    out.write_text(json.dumps(data, indent=1) + "\n")
+    os.chmod(out, 0o600)
+    print(
+        f"wrote {out}: {len(data['tokens'])} tokens, {len(data['pairs'])} pairs, "
+        f"{len(data['context_first'])} context first names (hashes only)"
+    )
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--staged", action="store_true", help="check the staged change (the default)")
+    ap.add_argument("--hashes", default=os.environ.get("PIPER_ROSTER_HASHES", str(DEFAULT_FILE)))
+    ap.add_argument("--build", metavar="PLAIN_JSON", help="HOST only: build the hash file")
+    ap.add_argument("--out", help="with --build: where to write the hash file")
+    args = ap.parse_args(argv)
+
+    if args.build:
+        if not args.out:
+            ap.error("--build needs --out")
+        build(args.build, args.out)
+        return 0
+
+    if not Path(args.hashes).exists():
+        print(f"roster check: no hash file at {args.hashes}; names NOT checked.", file=sys.stderr)
+        return 0
+    try:
+        h = load(args.hashes)
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as e:
+        print(
+            f"roster check could not run ({type(e).__name__}); names NOT checked.", file=sys.stderr
+        )
+        return 3
+
+    hits = check(h)
+    if not hits:
+        return 0
+    override = os.environ.get("PIPER_ROSTER_OVERRIDE", "").strip()
+    if override:
+        log_override(override, len(hits))
+        print(
+            f"roster check: {len(hits)} line(s) match the private list; committed under "
+            "PIPER_ROSTER_OVERRIDE, and the override is logged.",
+            file=sys.stderr,
+        )
+        return 0
+    print(
+        "BLOCKED (rule 8, issue 2599): a word on these staged lines matches the private",
+        file=sys.stderr,
+    )
+    print("roster of outside people. The word is not shown here, on purpose.", file=sys.stderr)
+    for p, n in hits:
+        print(f"  {p}:{n}", file=sys.stderr)
+    print(
+        'Use a role label instead ("an alpha tester"). If this is a false stop, commit with\n'
+        'PIPER_ROSTER_OVERRIDE="<why>"; the override is logged for CIO.',
+        file=sys.stderr,
+    )
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
