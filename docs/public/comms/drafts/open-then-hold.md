@@ -8,6 +8,14 @@ caption: ''
 
 *November 4–7, 2026*
 
+In the first week of beta testing, a trusted advisor who had also explored the alpha sent detailed feedback on some challenges they had run into during setup and some observations they had made. This alone was extremely valuable, and when they agreed to hop on a call with a screenshare this became even more useful.
+
+As I walked them through connecting their Piper Morgan account to their GitHub account, I was alarmed to see my GitHub username on the green authentication button and asked that we pause the process there so I could investigate. One of the prerequisites for opening the private hosted beta was ensuring that connect accounts were isolate by tenant (user) and could not leak to others. 
+
+On review, it turned out that I was misreading the screen, and my username appeared where it did because I had set up the GitHub "app" for connecting to Piper Morgan under my personal account there, but the fact that it disconcerted me persuaded me that it might alarm or confuse an ordinary user (who's "mediajunkie"?). 
+
+Along the way we did find a potential edge case that could leak a credential, so I held up further beta invitations until we could be sure things were locked down tight and that a regular person could feel comfortable using Piper.
+
 # Beat 1: Your name on someone else's screen (Nov 4, 12:37)
 
 - On a call with a tester, you saw our GitHub connection showing your own login, as if your credentials were "hard-wired"
