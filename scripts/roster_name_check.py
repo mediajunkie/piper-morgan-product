@@ -27,6 +27,12 @@ are the ones to rely on, which is why first names match only beside a context wo
 library only (Arch): a third-party import would become exit 3, a silent pass-through, on a seat
 without the venv.
 
+Only NEW matches stop a commit (12-10): an added line counts if it carries a list entry that the same
+file's removed lines in the change didn't. Two limits, stated by HOST: it is per file, so a listed word
+already on a removed line can be re-added on another line of that file without stopping (narrow: the
+removed line must carry the exact same entry; for a regenerated file it is the point); and text moved
+between files counts as new in the destination, which is right.
+
 Exit codes: 0 clean, skipped or overridden; 1 refused; 3 could not run (bad hash file). The caller
 (.claude/hooks/check-branch.sh) blocks only on 1, so a broken check never blocks a commit; it says so.
 
