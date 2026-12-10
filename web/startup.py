@@ -354,6 +354,14 @@ class WebComponentsInitializationPhase:
             app.state.port_config = None
 
 
+def _mount_plugin_routers_once(app, routers) -> int:
+    """Include each plugin router in the app unless one with the same routes is
+    already there (``include_router_once``). Returns how many were included now."""
+    from web.router_initializer import include_router_once
+
+    return sum(1 for router in routers if include_router_once(app, router))
+
+
 class PluginInitializationPhase:
     """Phase 3B: Plugin system initialization"""
 
@@ -389,12 +397,12 @@ class PluginInitializationPhase:
 
             print(f"  ✅ Initialized {success_count}/{total_count} plugin(s)")
 
-            # Mount plugin routers
+            # Mount plugin routers, once per app: this phase runs every time the app's
+            # lifespan starts (issue 2585; see `include_router_once`).
             routers = registry.get_routers()
-            for router in routers:
-                app.include_router(router)
+            mounted = _mount_plugin_routers_once(app, routers)
 
-            print(f"  ✅ Mounted {len(routers)} router(s)")
+            print(f"  ✅ Mounted {mounted} router(s) ({len(routers) - mounted} already mounted)")
 
             # Store registry in app state for access
             app.state.plugin_registry = registry
