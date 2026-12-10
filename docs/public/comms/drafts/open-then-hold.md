@@ -16,31 +16,17 @@ On review, it turned out that I was misreading the screen, and my username appea
 
 Along the way we did find a potential edge case that could leak a credential, so I held up further beta invitations until we could be sure things were locked down tight and that a regular person could feel comfortable using Piper.
 
-# Beat 1: Your name on someone else's screen (Nov 4, 12:37)
+# The investigation
 
-- On a call with a tester, you saw our GitHub connection showing your own login, as if your credentials were "hard-wired"
-- The fear: one user's connection reaching another user's account
-- The beta had opened four days earlier
+At my urging, the agents too a number of steps to check whether any page could show another user's name. To my relief, a check of every readable connection found none mapped to my login. The strict search did find some scenarios in which a failure to find a credential could fall back to another's as a default. The lead developer agent (Lead) added a guard that "fails closed" for further protection. 
 
-# Beat 2: Contain, then look (Nov 4 afternoon)
+I ruled that we had to complete any needed isolation work before I sent out any more beta invitations, calling these tenancy risks "must-do P0 issues" and my chief of staff agent (Exec) recorded it as "No invitations of any kind go out until this is sorted."
 
-- The agents checked whether any page could show another user's name. None could
-- Lead put in a fail-closed guard, served on alpha by 13:39
-- You read GitHub's own permission page and concluded the name came from there: very likely no crossing
-- A 16:06 check of every readable connection found none mapped to your login
-- You ruled that the isolation work lands before any new invitation
+# A proper attribution
 
-# Beat 3: The hold (Nov 4, 19:31)
+The GitHub permission page names the app's owner, and the owner was my personal account (mediajunkie). To remedy this, we also agreed that I should set up a Piper Morgan organization on GitHub and remake the app for connecting under that org, so that the authentication screen would make more sense. 
 
-- Your words: "tenancy: 1, 2, and 5 are must-do P0 issues. the other two matter but are P1s and don't jump the line. no more invitations going out till we sort this. no design partners yet. no lawyer lined up yet."
-- Exec's record: "No invitations of any kind go out until this is sorted."
-- Ten minutes later: "trust me, the alpha is over. the beta has started. the alpha ended when the MVP milestone closed."
-
-# Beat 4: The actual fix for what you saw (Nov 4 evening)
-
-- GitHub's permission page names the app's owner, and the owner was your personal account
-- You created a GitHub organization and moved both connection apps into it by 20:49, then tightened the callbacks by 20:56
-- Arch then found a real gap in how the callbacks were checked, and it went on the must-fix list
+I created the GitHub organization, moved both connection apps into it, and updated the callback URLs (how the authentication flow redirects the user back to Piper Morgan). along the may, my chief architect (Arch)  found a real gap in how the callbacks were checked, and it went on the must-fix list too.
 
 # Beat 5: Writing down what "sorted" means (Nov 5 to 7)
 
