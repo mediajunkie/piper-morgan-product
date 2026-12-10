@@ -37,6 +37,8 @@
 
 **What "coding-agent work with Lead's review" costs (Lead, `12:13`):** each item still takes Lead's brief, a read of the diff against every ruling, a re-run of its tests, a full suite and the landing, and for a migration the local databases and a promotion. 2572 took most of a morning around a seven-minute agent build. So goals 2 and 3 beside goal 1's L is at the edge for two holiday weeks. If V1's proposal flow carries a second time, that's the real warning.
 
+**Added 12-10 `06:50` (xian, S2):** https://github.com/mediajunkie/piper-morgan-product/issues/2600, the in-repo agent mail moves out of the public tree (CIO's plan and build, with Pard and Janus; Arch reads the 107 readers; HOST counts after), with the inventory's stage 2 (https://github.com/mediajunkie/piper-morgan-product/issues/2598) alongside or just before as its checklist. No history rewrite. It spends CIO's and HOST's days, not Lead's; sized against the meter.
+
 ## Stretch, on xian's word that goals can reach further (added `12:05`, Exec 01M991GVMM)
 
 xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more ambitious next sprint". In order, each starting only when the one before is served:
