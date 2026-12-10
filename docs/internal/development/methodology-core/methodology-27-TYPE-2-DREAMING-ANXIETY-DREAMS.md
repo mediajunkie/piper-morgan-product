@@ -80,7 +80,7 @@ The two are complementary, not competing. A multi-agent product-memory system th
 
 This entry claims the **framing**. The operational design of Type 2 (triggers, scope, surfacing UX, the algorithmic shape of "recombine into adversarial configurations") is deferred to a future PDR (Product Design Document) when Type 2 implementation begins — likely post-M3 per the Anthropic Dreams research findings recommendation timeline.
 
-Cross-pollination distribution to sibling projects (Janus, Klatch, OpenLaws) follows this filing per the CIO disposition memo. The methodology entry stands as the canonical PM-side artifact; cross-pollination memos route to siblings during Ship #043 publication week (week of May 20, 2026).
+Cross-pollination distribution to sibling projects (Janus, Klatch, a legal-tech project) follows this filing per the CIO disposition memo. The methodology entry stands as the canonical PM-side artifact; cross-pollination memos route to siblings during Ship #043 publication week (week of May 20, 2026).
 
 ---
 

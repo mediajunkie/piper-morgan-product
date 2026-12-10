@@ -42,7 +42,7 @@
 **Status**: Active Development
 **Phase**: Q4 onramp questionnaire development + ongoing maintenance
 **Team Size**: 9-person DRAGONS team (mix of A6, Kind, CoA contractors)
-**Your Role**: Director of Product Management for Kind Systems, subcontracting to Agile6
+**Your Role**: Director of Product Management for a government digital-services firm, subcontracting to Agile6
 
 **Current Sprint Focus**:
 - Developing onramp questionnaire to help Veterans choose the right DR path
@@ -222,12 +222,12 @@
 ### Short-term (Next Month)
 - Production deployment readiness assessment
 - Early user testing program design
-- Kind Systems strategic roadmap development
+- government digital-services firm strategic roadmap development
 
 ### Long-term (Next Quarter)
 - Piper Morgan public beta launch
 - Team collaboration features specification
-- Kind Systems MVP planning and resource allocation
+- government digital-services firm MVP planning and resource allocation
 
 ---
 
