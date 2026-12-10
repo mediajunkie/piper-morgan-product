@@ -339,8 +339,11 @@
     </div>
   </section>
 
+  {# 2026-12-09 (CXO): the Advanced card went (its page says "coming soon"), which left a
+     non-admin a group with no cards, so the whole group shows to admins only. #}
+  {% if user and user.is_admin %}
   <section class="settings-group" aria-labelledby="group-admin">
-    <h2 class="settings-group-title" id="group-admin">{% if user and user.is_admin %}For admins and developers{% else %}Advanced{% endif %}</h2>
+    <h2 class="settings-group-title" id="group-admin">For admins and developers</h2>
     <div class="settings-grid">
       {% if user and user.is_admin %}
       <a href="/settings/invites" class="settings-card">
@@ -379,20 +382,9 @@
         </div>
       </a>
       {% endif %}
-
-      <a href="/settings/advanced" class="settings-card">
-        <div class="card-icon">⚙️</div>
-        <h3 class="card-title">Advanced</h3>
-        <p class="card-description">
-          Developer options, experimental features, and system configuration
-        </p>
-        <div class="card-meta">
-          <span class="meta-item">API access</span>
-          <span class="meta-item">Debug mode</span>
-        </div>
-      </a>
     </div>
   </section>
+  {% endif %}
 
   <!-- Version Footer -->
   <div class="settings-footer">

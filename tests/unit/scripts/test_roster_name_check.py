@@ -142,3 +142,23 @@ def test_deleted_lines_are_not_checked(repo, hashes):
     (repo / "a.md").write_text("start\n")
     subprocess.run(["git", "add", "a.md"], cwd=repo, check=True)
     assert run(repo, hashes).returncode == 0
+
+
+def test_against_ref_checks_what_paths_add(repo, hashes):
+    """mail-send.sh's mode: lines PATHS add over a ref; a new file counts whole; deleted adds nothing."""
+    (repo / "a.md").write_text("start\nthe tester Quillon wrote\n")
+    (repo / "new.md").write_text("clean\nQuillon Vantwerp\n")
+    import os
+
+    env = {**os.environ, "PIPER_ROSTER_HASHES": str(hashes)}
+    env.pop("PIPER_ROSTER_OVERRIDE", None)
+    r = subprocess.run(
+        ["python3", str(SCRIPT), "--against", "HEAD", "a.md", "new.md", "gone.md"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert r.returncode == 1
+    assert "a.md:2" in r.stderr and "new.md:2" in r.stderr
+    assert "quillon" not in r.stderr.lower()

@@ -99,15 +99,7 @@ def line_matches(line, h):
     return False
 
 
-def staged_added_lines(cwd=None):
-    """Yield (path, line_number, text) for each line the staged change adds."""
-    out = subprocess.run(
-        ["git", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--diff-filter=d"],
-        capture_output=True,
-        text=True,
-        cwd=cwd,
-        errors="replace",
-    ).stdout
+def _parse_diff(out):
     path, n = None, 0
     for raw in out.splitlines():
         if raw.startswith("+++ "):
@@ -122,8 +114,50 @@ def staged_added_lines(cwd=None):
             n += 1
 
 
-def check(h, cwd=None):
-    return [(p, n) for p, n, text in staged_added_lines(cwd) if line_matches(text, h)]
+def staged_added_lines(cwd=None):
+    """Yield (path, line_number, text) for each line the staged change adds."""
+    out = subprocess.run(
+        ["git", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--diff-filter=d"],
+        capture_output=True,
+        text=True,
+        cwd=cwd,
+        errors="replace",
+    ).stdout
+    yield from _parse_diff(out)
+
+
+def added_lines_against(ref, paths, cwd=None):
+    """Lines the working-tree copies of PATHS add over REF (mail-send.sh builds commits with
+    commit-tree, so no git hook sees them; it calls this instead). A path absent at REF is new:
+    every line of it counts as added. A path absent on disk (the delete half of a move) adds nothing."""
+    base = Path(cwd or ".")
+    for p in paths:
+        f = base / p
+        if not f.is_file():
+            continue
+        at_ref = (
+            subprocess.run(
+                ["git", "cat-file", "-e", f"{ref}:{p}"], capture_output=True, cwd=cwd
+            ).returncode
+            == 0
+        )
+        if not at_ref:
+            for i, line in enumerate(f.read_text(errors="replace").splitlines(), 1):
+                yield p, i, line
+            continue
+        out = subprocess.run(
+            ["git", "diff", ref, "-U0", "--no-color", "--no-ext-diff", "--", p],
+            capture_output=True,
+            text=True,
+            cwd=cwd,
+            errors="replace",
+        ).stdout
+        yield from _parse_diff(out)
+
+
+def check(h, cwd=None, against=None, paths=None):
+    lines = added_lines_against(against, paths, cwd) if against else staged_added_lines(cwd)
+    return [(p, n) for p, n, text in lines if line_matches(text, h)]
 
 
 def log_override(reason, count, cwd=None):
@@ -167,6 +201,8 @@ def build(plain_path, out_path):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--staged", action="store_true", help="check the staged change (the default)")
+    ap.add_argument("--against", metavar="REF", help="check PATHS on disk against REF instead")
+    ap.add_argument("paths", nargs="*", help="with --against: the paths to check")
     ap.add_argument("--hashes", default=os.environ.get("PIPER_ROSTER_HASHES", str(DEFAULT_FILE)))
     ap.add_argument("--build", metavar="PLAIN_JSON", help="HOST only: build the hash file")
     ap.add_argument("--out", help="with --build: where to write the hash file")
@@ -189,7 +225,7 @@ def main(argv=None):
         )
         return 3
 
-    hits = check(h)
+    hits = check(h, against=args.against, paths=args.paths)
     if not hits:
         return 0
     override = os.environ.get("PIPER_ROSTER_OVERRIDE", "").strip()

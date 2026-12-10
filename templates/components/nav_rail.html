@@ -42,7 +42,7 @@
     <!-- Utility links: separator-joined inline, .62rem, muted. "Check in" is Stage 3+ (link-level gate). -->
     <nav class="nav-rail-utility" id="nav-menu" aria-label="Sections">
       <a href="/standup" class="nav-rail-utility-link nav-item-trust-gated" data-min-trust-stage="3" id="nav-standup" data-nav-path="/standup">Check in</a>
-      <a href="/insights" class="nav-rail-utility-link" id="nav-insights" data-nav-path="/insights">Insights</a>
+      {# Insights: unlinked 2026-12-09 (CXO's hide list: nothing writes it for a tester yet). #}
       <a href="/learning" class="nav-rail-utility-link" id="nav-learning" data-nav-path="/learning">Learning</a>
       <a href="/settings" class="nav-rail-utility-link" id="nav-settings" data-nav-path="/settings">Settings</a>
     </nav>
@@ -60,7 +60,7 @@
         <p class="user-dropdown-label">Your work</p>
         <a href="/todos" class="dropdown-item" id="nav-todos" data-nav-path="/todos" role="menuitem">To-dos</a>
         <a href="/projects" class="dropdown-item" id="nav-projects" data-nav-path="/projects" role="menuitem">Projects</a>
-        <a href="/work-items" class="dropdown-item" id="nav-work-items" data-nav-path="/work-items" role="menuitem">Work Items</a>
+        {# Work Items: unlinked 2026-12-09 (CXO's hide list; HOST's ruling on the work-items read). #}
         <!-- #1270 beta band-aid (PM-approved 2026-06-19): /files and /documents read as near-duplicates
              (PM UAT). Collapsed to the single working surface — /files (the fuller browser) — under the
              "Documents" label; /documents redirects here. Full source-type refactor is #1270 in D2.
