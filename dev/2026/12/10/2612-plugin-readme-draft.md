@@ -50,3 +50,48 @@ The "0.00 without" compares against a run that has no connector at all, so it sa
 - "assignees (including anyone else assigned)", in HOST's words.
 - The profile-or-issues wording and the scope phrase were already in from Comms' check. 2614 is filed for the preferences read.
 - **Remaining read: CXO** (the headline, and the words overall).
+
+## FINAL TEXT (12-10, after CXO `01M9GVBXVN…`): the sections as they will ship, whole
+
+CXO's two changes are applied: the run count says what it is, and the limit sentence is added. Everything outside these three sections stays as it is.
+
+### Opening paragraph (replaces README lines 3 to 5)
+
+```markdown
+Piper Morgan is a product-management colleague. This plugin connects Claude (and, via OpenAI's
+plugin format, ChatGPT) to what Piper knows about you (your organization, projects, stated priorities,
+how you like to work, and the open GitHub issues assigned to you), and adds skills that use it:
+```
+
+### New paragraph (after the read-only paragraph, before "Status")
+
+```markdown
+**What Piper sends your assistant.** When your assistant asks, Piper sends:
+- your organization, projects and priorities, as you set them in Piper;
+- the preferences you've confirmed in Piper;
+- the open GitHub issues assigned to you (up to 50), in the repositories your GitHub connection can
+  see, archived ones left out: number, title, repository, state, labels, assignees (including anyone
+  else assigned), dates and link. Never the issue's text.
+
+That's all. Piper calls no AI model to make it. Once sent, it's part of your conversation with the
+assistant, and that assistant's own terms cover it from there. Piper can't take it back from your
+assistant; to stop it being asked again, disconnect Piper in **Settings → Connected apps**. If Piper
+can't read your profile or your issues, it says so rather than sending an empty list.
+```
+
+### Evals section (replaces the "## Evals" section whole)
+
+```markdown
+## Evals
+
+**Does Claude reach Piper when you ask?** In our routing eval (2026-10-15, Claude Code, a stand-in
+connector), Claude called Piper in **15 of 15** runs with the plugin installed and in **33 of 45** with
+the connector alone (105 runs in all; the other 45 tested a rewritten tool description). Without the
+plugin, every miss was a question that names GitHub ("How many open GitHub issues do I have?"), where
+Claude sometimes picks another route; "What should I work on today?" reached Piper every time, with or
+without the plugin. One test, one model, a stand-in connector: it shows the plugin helps routing, not
+how often Claude will reach Piper on a given day. Details and limits:
+[`evals-routing/RESULTS-2026-10-15.md`](evals-routing/RESULTS-2026-10-15.md).
+
+`evals/` also holds a skill suite against a mocked connector (fixed data, no sign-in). Run
+`claude plugin eval .` from this folder.
