@@ -43,7 +43,7 @@ xian asked whether we have fully digested the review (Exec 01M9ETQTHT). The Majo
 | 10 | What the public repo carries (S2, S3, S8) | **xian's call**; HOST lists what's sensitive; Lead untracks the ignored-but-tracked files on his yes | **4** for HOST's list and the untracking | No (it's the S2 decision already with him) |
 | 11 | Process cost: a size cap on files every fire reads; measure quiet fires; an on-demand wake trial; one record per change | CIO (with HOST, Docs, Pard) | a and b in **4**; c and d in **5**; c is **xian's call** (CIO 01M9EV71J6) | No |
 | 12 | Gates before merge (Q4) | **xian's call** (Arch and CIO recommend) | Decision now | No |
-| 13 | Minor architecture items (A5 to A8) | Arch triages | **5** | No |
+| 13 | Minor architecture items, **triaged by Arch 12-09**: delete the root web scaffold (2594) and fail start-up without the usage cap (2595); document every env read (2596) and measure the double container start (2597) | Lead (HOST reads 2595) | 2594 and 2595 in **4** (together under an S); 2596 and 2597 in **5** | No |
 | 14 | Minor test items (Q5 to Q8) | Lead, a pruning pass | Later, when there's slack | No |
 | 15 | Hardening batch: response headers, the rate-limit key, prefix-matched auth exemptions (first), upload filenames, labelling third-party text in prompts | HOST and Lead | **5**, the prefix-match item first | Yes: lapse 2 (rate limits, 2165) |
 | 16 | Narrow the agents' permissions for unattended runs | CIO and HOST | **5** | No |
@@ -56,7 +56,7 @@ xian asked whether we have fully digested the review (Exec 01M9ETQTHT). The Majo
 The ratified rule allows Lead one L and two Ms of new build. Sprint 4 now holds:
 - V1's proposal flow (M);
 - 2578 and 2577 (M each);
-- eight smalls (2547's rows, 2588, the step 0s, the 2590 tag, 2267, the company name, and from the table above the unready-links change and the untracking);
+- ten smalls (2594 and 2595, 2547's rows, 2588, the step 0s, the 2590 tag, 2267, the company name, and from the table above the unready-links change and the untracking);
 - 2106 (S to M).
 
 That's over the line by about one M. **What gives, in order:**
