@@ -18,6 +18,15 @@ nothing lands in a log. Override, for a false stop: set PIPER_ROSTER_OVERRIDE="<
 The override is logged (time, branch, how many lines, the reason; no words) in the git common dir's
 piper-roster-override.log, which is CIO's to read.
 
+What the hashes do and don't do (HOST and Arch, 2026-12-09): they keep the names out of this hook,
+its output and its log. They are not a secrecy boundary. The salt sits in the same file, every seat
+runs as the same user, and names are low-entropy, so a seat that guesses a candidate (a common first
+name most easily) can confirm it. That suits the threat this guards, a seat writing a name by
+accident. The plain list stays HOST's alone, and the strong sets (addresses, usernames, full names)
+are the ones to rely on, which is why first names match only beside a context word. Standard
+library only (Arch): a third-party import would become exit 3, a silent pass-through, on a seat
+without the venv.
+
 Exit codes: 0 clean, skipped or overridden; 1 refused; 3 could not run (bad hash file). The caller
 (.claude/hooks/check-branch.sh) blocks only on 1, so a broken check never blocks a commit; it says so.
 
