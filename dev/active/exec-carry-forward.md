@@ -17,7 +17,7 @@
 
 ## Thursday 12-10 (xian 12-09)
 - Assess sprint 4 goals against sprint 3 close: PPM one-page read ON MAIN already: https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/sprint-4-goals-read-2026-12-10.md (01M9ES8AXK; PPM re-reads Thu AM; Lead/Arch correct capacity by 09:30); walk xian through it.
-- With it: PPM's ten lapses (01M9ES4ZJ3; biggest is epic R "Ready for outside users", the public-beta gate rows dropped after the 12-05 re-plan) and the board question (add an Iteration field for two-week sprints? xian's hand in the GitHub UI). Mobile epic 2591; admin pages desktop-only, degrade gracefully (decided).
+- With it: PPM's ten lapses (01M9ES4ZJ3; biggest is epic R "Ready for outside users", the public-beta gate rows dropped after the 12-05 re-plan) and the board question (add an Iteration field for two-week sprints? xian's hand in the GitHub UI). Mobile epic 2591; admin pages desktop-only, degrade gracefully (decided). 2590 viewport tag ships in sprint 4 (xian concurs with CXO). Outside review non-Major items 5-17: PPM's table in the read (01M9ETQTHT); Q4 still xian's ruling. Company name: HOST passed; 8 detector files keep the name in public code until moved to a private list (xian's call, 01M9ETSGTX). CXO's hide-unready-nav list 01M9ETXWA2.
 - Company name: both; labels "a legal-tech project" and "a government digital-services firm" (Lead 01M9ERMY5D, HOST checks).
 
 ## xian's queue for Wednesday (rollup "Your hand" and "To discuss")
