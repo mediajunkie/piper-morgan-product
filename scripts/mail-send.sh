@@ -85,6 +85,18 @@ if ! python3 "$REPO/scripts/mailbox_bearer_lint.py" --files "$@"; then
     exit 1
 fi
 
+# --- ROSTER NAME CHECK at the doorway (issue 2599, CIO 2026-12-09, HOST's condition): mail-send.sh builds its
+# commit with commit-tree, so the git pre-commit hook (and the roster check in check-branch.sh) never sees it.
+# Run the same check on the lines the passed files add over origin/main. Exit 1 refuses; 0 (clean, no hash
+# file, or PIPER_ROSTER_OVERRIDE) and 3 (could not run) let the send through. The word is never printed.
+if [ -f "$REPO/scripts/roster_name_check.py" ]; then
+    (cd "$REPO" && python3 "$REPO/scripts/roster_name_check.py" --against "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}" "$@")
+    if [ $? -eq 1 ]; then
+        echo "mail-send: ⛔ REFUSING — rule 8, see the roster check above. Nothing was sent." >&2
+        exit 1
+    fi
+fi
+
 # --- #1923 PATH-LENGTH GUARD at the doorway: the #1616 Windows-length lint is CI-only by design --
 # so the sender never sees it. A 181-char cc path from a retraction kept main red ~2.5h on 2026-10-03.
 # Same shape as the guards above: refuse here, where the sender can still rename. Uses the lint's OWN
@@ -138,25 +150,38 @@ fi
 # draft-age and v4-route checks below judge NEW memos, so an old copy keeps its original date: and its
 # v4-only parties and is refused by both. MAIL_EDIT_EXISTING='<why>' skips only those three, and only after
 # every passed path is checked to exist on origin/main and on disk (no add, no delete, no move rides this
-# mode). Every other guard here still runs: the subject, bearer, path-length, nesting, gravestone and
+# mode). It also needs MAIL_EDIT_REVIEWED='<the pass on this diff>' and takes at most MAIL_EDIT_MAX (500)
+# paths (HOST's conditions, 01M9F08FDC); each use is logged in the git common dir's piper-mail-edit.log. Every other guard here still runs: the subject, bearer, path-length, nesting, gravestone and
 # retired-box guards above and below, the #1731 stale-base refusal and the #1840 intent check. The reason
 # goes into the commit body.
 EDIT_MODE=""
 if [ -n "${MAIL_EDIT_EXISTING:-}" ]; then
+    if [ -z "${MAIL_EDIT_REVIEWED:-}" ]; then
+        echo "mail-send: ⛔ REFUSING — MAIL_EDIT_EXISTING needs MAIL_EDIT_REVIEWED='<mail id or issue of the pass on this diff>' (HOST's condition). Nothing was sent." >&2
+        exit 2
+    fi
+    if [ "$#" -gt "${MAIL_EDIT_MAX:-500}" ]; then
+        echo "mail-send: ⛔ REFUSING — $# paths is over the edit-existing cap of ${MAIL_EDIT_MAX:-500}; a larger edit needs CIO's say. Nothing was sent." >&2
+        exit 2
+    fi
     for f in "$@"; do
         if [ ! -f "$REPO/$f" ] || ! G cat-file -e "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}:$f" 2>/dev/null; then
             echo "mail-send: ⛔ REFUSING — MAIL_EDIT_EXISTING is for edits to files already on origin/main, and '$f' is new or deleted. Send new mail without it. Nothing was sent." >&2
             exit 2
         fi
     done
-    if ! printf '%s' "$MAIL_EDIT_EXISTING" | python3 "$REPO/scripts/check_autoclose_keywords.py" -; then
-        echo "mail-send: ⛔ REFUSING — the MAIL_EDIT_EXISTING reason failed the commit-message guard (it goes into the commit body). Nothing was sent." >&2
+    if ! printf '%s %s' "$MAIL_EDIT_EXISTING" "$MAIL_EDIT_REVIEWED" | python3 "$REPO/scripts/check_autoclose_keywords.py" -; then
+        echo "mail-send: ⛔ REFUSING — the MAIL_EDIT_EXISTING reason or MAIL_EDIT_REVIEWED failed the commit-message guard (it goes into the commit body). Nothing was sent." >&2
         exit 1
     fi
     EDIT_MODE=1
     MSG="$MSG
 
-Mail-Edit-Existing: $(printf '%s' "$MAIL_EDIT_EXISTING" | tr -s '[:space:]' ' ')"
+Mail-Edit-Existing: $(printf '%s' "$MAIL_EDIT_EXISTING" | tr -s '[:space:]' ' ')
+Mail-Edit-Reviewed: $(printf '%s' "$MAIL_EDIT_REVIEWED" | tr -s '[:space:]' ' ')"
+    EDIT_LOG="$(G rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/piper-mail-edit.log"
+    printf 'ts=%s branch=%s files=%s reviewed=%s reason=%s\n' "$(date +%Y-%m-%dT%H:%M:%S%z)" "$(G branch --show-current 2>/dev/null)" "$#" \
+        "$(printf '%s' "$MAIL_EDIT_REVIEWED" | tr -s '[:space:]' ' ')" "$(printf '%s' "$MAIL_EDIT_EXISTING" | tr -s '[:space:]' ' ')" >> "$EDIT_LOG" 2>/dev/null || true
     echo "mail-send: edit-existing mode ($# file(s), all on origin/main): stamp, draft-age and v4-route checks skipped; reason in the commit body." >&2
 fi
 
