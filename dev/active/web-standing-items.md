@@ -444,3 +444,5 @@ Add the section "The list of people invited to the beta" after "Your Piper accou
 **Update 2026-12-07:** web-compose-wayfinding is now also held by the pace word until after Thursday's 21:00 reset (Exec 01M99FY4HJ). web-privacy-people-list: CXO's v2 words final (01M99FY4MA); privacy@ is an alias to xian's mailbox (Exec 01M99G06T4), HOST condition 1 answered; still ships with the 2573 promotion.
 
 - Closed web-privacy-people-list: served on pipermorgan.ai/privacy, website commit 20cf69c (12-07).
+
+**Update 2026-12-09:** pace word lifted (Exec 01M9EMPGG5). web-compose-wayfinding now blocked only on PPM's placement (asked in mail to PPM, cc Exec).
