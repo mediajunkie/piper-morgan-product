@@ -651,6 +651,8 @@ description: testing the description}` (census 597). Regression: `test_add_proje
 
 **#2197 a progress ask about a named milestone is answered about THAT milestone, op-locally (2026-11-01; Arch 10:48 (2), 11:01, 11:14, 11:28; CXO's words 11:17; PPM's placement 11:18/11:19).** Destination (A): no router, description, pre-classifier or prompt change. Two branches, both after a read code ran THIS turn: (1) `_handle_floor_with_context`, for `get_project_status` under STATUS only (both its paths, the `read_floor_2` adapter and the Action Gate, end there; GUIDANCE and every other action skip it), right after the #2209 no-match head and before context assembly, calls `_try_resolved_milestone_status`: `list_milestones_via_mcp(state="all")`; a `GitHubReadFailed` (failed or not performed) or an empty read falls through silently (#2151's assembler handling stands). (2) `_handle_list_milestones_query`, after its own non-empty open read. Each calls `services/intent_service/milestone_resolve.py::resolve_milestone`: one small LLM call (`task_type="milestone_resolution"`, light tier) with the message and the candidates as read; the model replies `{"indices": [...]}`, `{"selector": "next"}`, `{"index": null}` or `{"index": null, "named_absent": true}`. Code keeps only in-range indices: one → picked, two or more → tie (never inferred by code), zero → none / named_absent. `next` is code's: earliest `due_on` among OPEN candidates (`pick_next_index`), an undated or tied earliest → tie. Any key refusal, provider error, timeout or bad JSON → `failed` → the default. Picked / next → `milestone_render.render_one_milestone` (CXO's words, every value from the read dict, `due_on`'s date part as given) and, when open > 0 and a repo resolved, `OPEN_ISSUES_OFFER_QUESTION` with a ONE-title #2184 pick armed (`pick_origin: resolved`, which sets no #2209 marker); the floor is not called and never receives the milestone. Named-absent / tie → the fixed line plus `STATUS_LEAD_IN` before the floor's answer, or plus `LIST_LEAD_IN` before today's list. None / failed / skipped → today's answer unchanged. A one-title pick's bare affirmative (the generic seam's accept landing `clarify_milestone_pick`) runs the bound issues read for that title instead of re-asking. One log line per call, `milestone_resolver_call`, with the provider's own token counts from `served["usage"]`. Not a dispatch site. Pins: `test_milestone_resolve_2197.py`, `test_milestone_render_2197.py`, `test_milestone_resolved_handlers_2197.py`. Cost probe `scripts/probe_milestone_resolver.py`. **#2250 (PPM 2026-11-01 12:35; Arch's allowed shape 12:10):** on the status branch the milestones read and the resolver run concurrently with the floor's context gather (an `asyncio` task started on the router's pick, no wording gate); a resolved milestone discards the gather and the floor is never called; none, failed or skipped let the gathered context reach the floor as before; a gather failure after a pick still answers with the render. The `list_milestones` branch stays serial (the resolver is the point of a milestones ask). Pins: `tests/unit/services/intent_service/test_concurrent_status_branch_2250.py` (a gated resolver that only answers once the gather has started proves the concurrency).
 
+**#2548 the milestone resolver's model, and one changed expectation (2026-12-06).** Anthropic's light tier is `claude-haiku-5-5` (thinking off) for the four sub-step tasks (`document_map`, `document_mode`, `milestone_resolution`, `todo_selection`). The router is not on that tier: `inversion_routing` has its own `routing` tier, still `claude-haiku-4-5`, and a change there is a router change under rule 7 (Arch, mail 01M962KS5M). Measured ×6 on each task's own rows before the move (`dev/2026/12/06/2548-haiku55/`): one row changed. `when's the milestone deadline` names no milestone; Haiku 4.5 returned `next` and code rendered the next milestone due; Haiku 5.5 returns `none` (or `tie`), and the handler renders the list of milestones with their due dates. CXO and PPM chose the list on the rendered replies (it answers "when" for every milestone in one reply and does not guess). `what's the next milestone?` and the other `next` phrasings still return `next`.
+
 **#2186 list_issues consumes the router's `milestone` / `label` / `state` / `repo` / `count` args
 (2026-10-28)**: `_handle_list_issues_query` reads `context["inversion_args"]` through
 `_router_list_issue_args` (the #1976 honesty guard, `user_said_every_word`, on every string value; a
@@ -6896,6 +6898,52 @@ Pins: `tests/unit/services/intent_service/test_close_reopen_connection_first_244
 **2415/2416 on a status turn with nothing for the floor to say, the reply is all code (2026-11-23, Arch 01M84SB40Q and 01M84SMP0J, CXO 01M84S7E7T, PPM 01M84SKC86).** No catalog, router, classifier, floor-prompt or `unarmed_offer` text changed. On 2301's block path only (`project_status_todos.status_todos_for_project` returned a non-empty block for exactly one project, and no #2197 milestone line went first), `status_all_code.status_all_code_result` decides from state whether the floor runs; it reads neither the person's words nor the floor's. The switch is a key set: after `without_todo_keys`, every key left in the floor's context must be on `KEY_CLASSIFICATION.status_or_own_record` (the clock, GitHub's status flags and failed GitHub reads, the person's projects, priorities and organization). Any content key (a calendar meeting, a due reminder, blocked items, milestones, recent activity, issues, a session rider), or any key the classification does not know, keeps the floor running as today; three keys the high-priority gatherer emits even when empty count only with a value. A guard (`test_status_all_code_2415.py::TestTheKeyGuard`) parses `context_assembler.py` with `ast` and fails when a STATUS gatherer emits a literal key the classification lacks. B also needs one of three GitHub states, in order: could not check (`integrations_source_failed`), needs reconnecting, never connected (`github_connected` present and false). Then the floor is not called and no floor instrumentation is written: the reply is CXO's GitHub line for that state, a blank line, and the block as built (`intent_data["status_all_code"]` names the state, `floor_hit` is False). GitHub connected and healthy, no GitHub flags, a named milestone absent or tied, no project arg, no match, several matches: the floor's reply as before. Pins: `tests/unit/services/intent_service/test_status_all_code_2415.py`.
 
 **2467: on that all-code reply the todos lead, and the GitHub line is true for the project (2026-12-04, CXO's words on the issue).** The reply is now the block, a blank line, then one GitHub line (it was the GitHub line first). When the one project has no repo linked, the line is `status_all_code.NO_REPO_LINE` ("{project} has no GitHub repo linked. To add one, say: link [owner/repo] to {project}.") whatever the GitHub state, so a project with no repo is never told that connecting GitHub is the step. The repo read (`project_status_todos.has_repo`, the project's rows in the repository link table) is made only when `all_code_kind` says the all-code reply will be said; a turn the floor answers makes no extra read. A failed repo read is unknown, and the GitHub state's own line is said. Nothing reads the person's words. Pins: `test_status_all_code_2415.py`.
+
+## Linking a repository: each missing half has an armed question (2026-12-05, issues 2526 and 2539)
+
+`_handle_link_repo` needs an owner/name and an existing project. Each missing half now has a
+question with a listener (`services/intent_service/link_repo_ask.py`), and nothing is written
+before the bound `Link {repo} to {project}? (yes/no)` gets its yes.
+
+- **Project named, repository missing** (2526): `arm_which_repository` asks `Which repository
+  should I link to {project}? Say it as owner/name.` The answer is read with the handler's own
+  parse.
+- **Repository named, project missing** (2539): `arm_which_project` asks `Which project should I
+  link {repo} to? Say its name.`, with the repository bound as typed. The answer is compared with
+  the person's own project names (`find_link_project`); no meaning is read from it. Found: the
+  bound yes/no. Not found: the not-found line, nothing armed. Arch first ruled a statement here
+  and reversed it the same day: with nothing listening, a bare project name went to the floor,
+  which on OpenAI said GitHub must be connected (2 of 3 locally).
+- **Nowhere to arm** (no session or offer service): a statement, never a question
+  (`NOT_SURE_STATEMENT`, or `LINK_REPO_NEEDS_PROJECT_LINE` for the missing project).
+- Both kinds are handled at the pop seam in `services/intent/intent_service.py`, each has a READ
+  landing that re-asks on a bare "yes" (`clarify_link_repo_repository`,
+  `clarify_link_repo_project`), and each is in the release table.
+- **Answer or new request** on the which-project turn is the shared armed-turn consult's call
+  (`classify_armed_reply`, `answering_operations = {link_repo}`; Arch's 10-07 rule). RELEASE
+  routes the turn normally (`show my projects` shows the projects). BIND and CONFIRM both look the
+  name up among the person's own projects: the text as typed, or on a BIND the router's `project`
+  or `name` arg when it read the turn as `link_repo`. CONFIRM looks up too because, measured
+  locally on 2026-12-05, the stateless router on Anthropic answers `clarify` to every bare project
+  name; the bound yes/no is the confirm (it shows the value; only yes writes).
+- **A released turn carries the decision forward** (issue 2543, Arch 2026-12-05). On a RELEASE
+  the which-project carrier returns the router's decision (`FORWARD_RELEASE_KEY`), the pop seam
+  passes it to `consult_inversion_live(forwarded_decision=…)`, and the live consult uses it in
+  place of a second router call. Only the popped-offer guard is skipped; the split guard, the
+  snapshot guard, the live set, the threshold and every dispatch condition apply as to a fresh
+  decision, and the consent and confirm gates downstream see the same Intent. Before this a
+  released turn went to the legacy chain, where `show my projects` was measured taking three
+  routes and, on OpenAI, being answered by the floor. Opt-in per carrier: the which-repository
+  carrier does not use the consult and forwards nothing.
+- **A name that is not a project** gets `I couldn't find a project called '…'. Which project
+  should I link {repo} to? Say its name.`, re-armed for the same repository, for the first two
+  misses; the third gets the whole not-found line, disarmed (Arch and CXO, 2026-12-05). One final
+  full stop is dropped for the lookup's second try and from the quoted word; nothing else is.
+- The which-repository carrier still has its older one-word release; converting it is a row on
+  2539.
+- **Aliases** of `link_repo`'s entry, each a legacy-classifier spelling: `link_repository`,
+  `link_repository_to_project`, `link_repo_to_project`, `link_github_repo` (2539). The corpus row
+  `link pipermorgan/piper-test` measures the router's own miss on that sentence.
 
 ## Pointers
 

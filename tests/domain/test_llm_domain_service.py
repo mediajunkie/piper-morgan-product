@@ -19,9 +19,9 @@ class TestLLMDomainService:
         mock.get_configured_providers.return_value = ["openai", "gemini"]
         mock.get_default_provider.return_value = "openai"
         mock.get_api_key.return_value = "test-key"
-        mock.validate_all_providers = AsyncMock(
-            return_value={"openai": Mock(is_valid=True), "gemini": Mock(is_valid=True)}
-        )
+        # Issue 2519: startup validates no provider. The mock keeps the old method
+        # only so the test below can assert it is never called.
+        mock.validate_all_providers = AsyncMock(return_value={})
         return mock
 
     @pytest.fixture
@@ -41,7 +41,9 @@ class TestLLMDomainService:
             await service.initialize()
 
             assert service.is_initialized()
-            mock_config_service.validate_all_providers.assert_called_once()
+            # Issue 2519 (was assert_called_once): no key is validated at startup.
+            mock_config_service.validate_all_providers.assert_not_called()
+            mock_config_service.get_api_key.assert_not_called()
 
     async def test_complete_with_task_type(self, mock_config_service, mock_llm_client):
         """Complete uses task_type parameter"""

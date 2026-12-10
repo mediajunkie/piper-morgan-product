@@ -1,9 +1,10 @@
 """
 Push-mode insight surfacing (#1032 MUX-INSIGHT-PUSH).
 
-Piper proactively surfaces insights to Stage 3+ users at contextually
-appropriate moments. Most-constrained mode: multi-axis gating
-(trust + confidence + relevance + cooldown + mute + user availability)
+Piper proactively surfaces insights, at contextually appropriate moments, to a
+person who has granted ``unprompted_updates`` (ADR-086; before 2026-12-06 the gate
+was trust Stage 3+, which no account ever reached). Most-constrained mode: multi-axis gating
+(the grant + confidence + relevance + cooldown + mute + user availability)
 must all pass before any output reaches the user.
 
 Per `docs/internal/design/mux/insight-surfacing-rules.md` §"Push Mode" (D4)
@@ -77,86 +78,35 @@ def get_min_interval_minutes() -> int:
     return _env_int("PIPER_PUSH_MIN_INTERVAL_MINUTES", 30)
 
 
-def get_stage_stability_hours() -> int:
-    return _env_int("PIPER_PUSH_STAGE_STABILITY_HOURS", 2)
-
-
 # =============================================================================
-# Trust Gate (Phase 2)
+# Grant gate (Phase 2; ADR-086)
 # =============================================================================
 
 
-# Stage 3 (ESTABLISHED) is the canonical "Push eligible" threshold per D1.
-TRUST_STAGE_PUSH_MIN = 3
+async def is_eligible_by_grant(user_id: str, grant_reader=None) -> bool:
+    """Has this person said Piper may speak first? (``unprompted_updates``.)
 
-
-async def is_eligible_by_trust(
-    user_id: str,
-    trust_service=None,
-    stage_promoted_at: Optional[datetime] = None,
-    now: Optional[datetime] = None,
-) -> bool:
-    """Per Q7 hard gate: Stage 3+ required; trust-read errors → fail-safe.
+    ADR-086 decision 3, Arch's reader ruling 2026-12-06: this replaces the Stage 3
+    hard gate and its stability window. The window measured time since a stage
+    promotion, which no longer exists, and nothing stands in for it. Anything but
+    a clear yes is no push: ``has_grant`` fails closed, and an error here does too
+    (the fail-safe of #1032 Q7).
 
     Args:
-        user_id: User to check
-        trust_service: optional injected trust service for testing.
-            If None, dynamically imports TrustComputationService.
-        stage_promoted_at: optional timestamp of last stage transition.
-            If provided, stability window is enforced (must be ≥ N hours).
-            None means stability unknown → treated as stable (acceptable
-            during MVP since trust-stage history isn't always available).
-        now: override for time injection in tests
-
-    Returns:
-        True only if Stage 3+ AND past stability window (when known) AND
-        no exceptions raised. Any error → False (fail-safe per Q7).
+        user_id: the account to check.
+        grant_reader: for tests; an async ``(user_id, capability) -> bool``.
+            Defaults to ``services.trust.grants.has_grant``.
     """
     try:
-        from services.shared_types import TrustStage
+        from services.trust.grants import UNPROMPTED_UPDATES, has_grant
 
-        if trust_service is None:
-            from uuid import UUID
-
-            # In real wiring, the route resolves a TrustComputationService
-            # via dependency injection. For module-level callers, late-bind.
-            # Defensive: callers should pass trust_service explicitly when
-            # they have one to avoid the import cost + object creation cost.
-            from services.database.session_factory import AsyncSessionFactory
-            from services.repositories.user_trust_profile_repository import (
-                UserTrustProfileRepository,
-            )
-            from services.trust.trust_computation_service import TrustComputationService
-
-            async with AsyncSessionFactory.session_scope() as session:
-                trust_repo = UserTrustProfileRepository(session)
-                trust_service = TrustComputationService(trust_repo)
-                stage = await trust_service.get_trust_stage(UUID(user_id))
-        else:
-            stage = await trust_service.get_trust_stage(user_id)
-
-        # Convert stage to int for comparison (TrustStage is IntEnum)
-        stage_value = int(stage) if stage is not None else 0
-        if stage_value < TRUST_STAGE_PUSH_MIN:
-            return False
-
-        # Stability window check (when promotion timestamp known)
-        if stage_promoted_at is not None:
-            now_aware = now or datetime.now(timezone.utc)
-            if stage_promoted_at.tzinfo is None:
-                stage_promoted_at = stage_promoted_at.replace(tzinfo=timezone.utc)
-            elapsed = now_aware - stage_promoted_at
-            stability_hours = get_stage_stability_hours()
-            if elapsed < timedelta(hours=stability_hours):
-                return False
-
-        return True
+        reader = grant_reader or has_grant
+        return (await reader(user_id, UNPROMPTED_UPDATES)) is True
     except Exception as e:
         logger.warning(
-            "push_trust_read_error",
-            extra={"user_id": user_id, "error": str(e)},
+            "push_grant_read_error",
+            extra={"user_id": user_id, "error": type(e).__name__},
         )
-        # Fail-safe: any error → no push
         return False
 
 
@@ -342,7 +292,6 @@ class PushContext:
     context_topics: List[str] = field(default_factory=list)
     session_mute_active: bool = False
     last_push_at: Optional[datetime] = None
-    stage_promoted_at: Optional[datetime] = None  # for stability window
     in_decline_state: bool = False
     in_onboarding: bool = False
 
@@ -350,7 +299,7 @@ class PushContext:
 async def maybe_push(
     ctx: PushContext,
     journal=None,
-    trust_service=None,
+    grant_reader=None,
     now: Optional[datetime] = None,
 ) -> Optional[FramedPushPayload]:
     """Channel-agnostic Push eligibility orchestrator.
@@ -360,7 +309,7 @@ async def maybe_push(
     2. NL session-mute trigger in current user message → no push (caller
        is expected to flip session_mute_active before next call)
     3. Right-moment + anti-spam (Q3) → no push
-    4. Trust gate Stage 3+ + stability (Q7) → no push
+    4. Grant gate: the person granted ``unprompted_updates`` (ADR-086) → else no push
     5. Retrieve unsurfaced insights for user (existing repo method
        already excludes deleted, dismissed, recently-surfaced)
     6. Score relevance for each candidate (Q2 Option B)
@@ -371,7 +320,7 @@ async def maybe_push(
     Args:
         ctx: PushContext populated by caller
         journal: optional InsightJournal; defaults to durable journal
-        trust_service: optional trust service for testing
+        grant_reader: optional grant reader for testing
         now: time injection for tests
 
     Returns:
@@ -400,13 +349,8 @@ async def maybe_push(
         )
         return None
 
-    # Gate 4: trust gate (hard + stability)
-    eligible = await is_eligible_by_trust(
-        user_id=ctx.user_id,
-        trust_service=trust_service,
-        stage_promoted_at=ctx.stage_promoted_at,
-        now=now,
-    )
+    # Gate 4: the person's grant
+    eligible = await is_eligible_by_grant(ctx.user_id, grant_reader=grant_reader)
     if not eligible:
         return None
 

@@ -124,7 +124,6 @@ scripts/mcp_file_server.py
 scripts/measure-editorial-drift.py
 scripts/merge-keeper-sweep.py
 scripts/migrate_add_created_at_to_tasks.py
-scripts/migrate_keys_to_keychain.py
 scripts/migrate_personal_data.py
 scripts/mint_invite_tokens.py
 scripts/mint_mcp_token.py
@@ -197,7 +196,6 @@ scripts/test_breakthrough_detector.py
 scripts/test_cli_standup.py
 scripts/test_error_scenarios.py
 scripts/test_integration_flow.py
-scripts/test_llm_keys.py
 scripts/test_morning_standup_sequence.py
 scripts/test_morning_standup_ui_experience.py
 scripts/test_semantic_analyzer.py

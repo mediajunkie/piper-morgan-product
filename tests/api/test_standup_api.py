@@ -89,9 +89,14 @@ def mock_standup_result():
 # ============================================================================
 
 
-def test_health_endpoint(client):
+def test_health_endpoint(client, auth_token):
     """Test health check endpoint returns correct status"""
-    response = client.get("/api/v1/standup/health")
+    # 2026-12-08: the standup prefix left the middleware's exempt list, so every
+    # route on it needs a session. Signed out, the middleware answers 401.
+    assert client.get("/api/v1/standup/health").status_code == 401
+    response = client.get(
+        "/api/v1/standup/health", headers={"Authorization": f"Bearer {auth_token}"}
+    )
 
     assert response.status_code == 200
     data = response.json()
@@ -107,9 +112,14 @@ def test_health_endpoint(client):
 # ============================================================================
 
 
-def test_modes_endpoint(client):
+def test_modes_endpoint(client, auth_token):
     """Test modes endpoint returns all supported modes"""
-    response = client.get("/api/v1/standup/modes")
+    # 2026-12-08: the standup prefix left the middleware's exempt list, so every
+    # route on it needs a session. Signed out, the middleware answers 401.
+    assert client.get("/api/v1/standup/modes").status_code == 401
+    response = client.get(
+        "/api/v1/standup/modes", headers={"Authorization": f"Bearer {auth_token}"}
+    )
 
     assert response.status_code == 200
     data = response.json()
@@ -128,9 +138,14 @@ def test_modes_endpoint(client):
 # ============================================================================
 
 
-def test_formats_endpoint(client):
+def test_formats_endpoint(client, auth_token):
     """Test formats endpoint returns all supported formats"""
-    response = client.get("/api/v1/standup/formats")
+    # 2026-12-08: the standup prefix left the middleware's exempt list, so every
+    # route on it needs a session. Signed out, the middleware answers 401.
+    assert client.get("/api/v1/standup/formats").status_code == 401
+    response = client.get(
+        "/api/v1/standup/formats", headers={"Authorization": f"Bearer {auth_token}"}
+    )
 
     assert response.status_code == 200
     data = response.json()

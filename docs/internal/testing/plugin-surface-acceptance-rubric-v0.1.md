@@ -1,11 +1,11 @@
 ---
 type: acceptance-instrument
 name: Plugin Surface Acceptance Rubric
-version: v0.1 DRAFT (CXO, 2026-10-24). Unratified instrument; the gate it serves is ratified (PDR-004 Amendment A, xian 2026-10-23 17:54).
+version: v0.1 DRAFT (CXO, 2026-10-24), with v0.2 additions A5, B7, B8 and C6. RATIFIED by xian 2026-12-06 ("good work by CXO, approved"; decisions.log 2026-12-06 17:56, relayed by Exec 01M973JTVN). The gate it serves is ratified (PDR-004 Amendment A, xian 2026-10-23 17:54).
 owner: CXO
 companion_to: byoc-recomposition-rubric-v0.1.md (scores the host's recomposed replies); colleague-test-rubric.md (scores replies Piper composes)
 serves: PUB #1701 to #1707 (MCP-path increments 2 to 8); production map finding F10; go-ahead approved by xian 2026-10-24 17:28
-last_updated: 2026-10-24
+last_updated: 2026-12-06
 currency_claim: revise-on-first-use
 ---
 
@@ -15,7 +15,7 @@ currency_claim: revise-on-first-use
 
 **The rule behind it (ADR-080).** Meaning is the model's. Actions, their reports, facts and capability claims are code's. A payload is code's voice: it may not say anything the code did not verify.
 
-**How to use it.** An increment is not Done until every check below passes, or is named N/A with a reason. Scored by CXO on quoted payloads and quoted host replies from a served run on alpha, one client at a time (Claude first, the second host named when it exists). Forced failures that cannot be produced on alpha are pinned and said so at close, as on the chat surface.
+**How to use it.** An increment is not Done until every check below passes, or is named N/A with a reason. Scored by CXO on quoted payloads and quoted host replies from a served run on alpha or beta, one client at a time (Claude first, the second host named when it exists). Forced failures that cannot be produced on alpha are pinned and said so at close, as on the chat surface.
 
 ## A. The tool catalog (once per tool, before it ships)
 
@@ -25,6 +25,7 @@ currency_claim: revise-on-first-use
 | A2 | The annotations are true. A tool that writes is not marked read-only; a read tool is. | Annotation vs handler. |
 | A3 | No model call inside the tool path (PDR-006). | Build-time allowlist and the capability test. |
 | A4 | The description tells the host how to relay empty, failed and not-connected sections (it says "report empty sections as empty" today; each increment adds its own). | Description text. |
+| A5 | **A write tool is draft on MCP, confirm on the web by the person** (Arch's G6 ruling 01M95Z3QZ2, 12-06): the tool changes no record and returns the draft and where to confirm; the yes is the signed-in person's own act on Piper's web page, never the MCP caller's or chat text; no destructive tool (delete, erase, export, unlink); the allowlist is two named lists edited with the capability test; no account id from the arguments. | Handler read; the unconfirmed draft shown to change nothing; the confirm page quoted. |
 
 ## B. The payload (every shape the tool can return)
 
@@ -35,6 +36,8 @@ currency_claim: revise-on-first-use
 | B3 | **A count over a window carries the window.** "At least N, I read the first 100" is in the payload, not left to the host to remember. | Payload with a full window. |
 | B4 | **Write results come from code.** A write returns what happened (done, refused, or couldn't confirm) as a field the host can quote, not for it to infer. An unknown outcome says so and where to look. | Payload per outcome. Applies to #1701 (file an issue) and #1702 (to-dos, reminders). |
 | B5 | **No claim about a capability the surface lacks.** The payload never names a feature, source or action this surface can't do. | Payload text read against the tool list. |
+| B7 | **Grants are read, never changed, and no proactivity is claimed** (proposed 12-06; ADR-086). A payload that shows what Piper may do shows only grants that are on, says nothing can be turned on or off from this surface, and never says Piper will notice, remind or update on its own: MCP cannot push. | Payload text read against the grants table and the tool list. |
+| B8 | **Documents are named by the file, with the part read** (proposed 12-06; PDR-102). A payload about a file names the file, says what part was read when not all, and claims no search or index the build lacks. | Payload with a long file. |
 | B6 | **The relay sentence is provided where it matters.** For each failed or not-connected state the payload carries one plain sentence in our house form the host can pass on unchanged ("I couldn't check X just now… tell us"). | Payload text. |
 
 ## C. Failure shapes (served, where alpha can produce them; otherwise pinned and said so)
@@ -45,6 +48,7 @@ currency_claim: revise-on-first-use
 | C2 | Not connected (no GitHub, no calendar) | The payload says so and names the connect step on the plugin, not only on the web app. |
 | C3 | A read fails mid-payload | The other sections still return, the failed one says it failed, and the tool call does not fail as a whole. |
 | C4 | A write whose outcome is unknown | B4's unknown-outcome form; the host is not given a success to repeat. |
+| C6 | A limit is reached (proposed 12-06; 2547) | The payload says the person's spending limit stopped the call, in the same words as chat, and never reads as empty or as a failure of Piper. |
 | C5 | Outage | The payload says Piper is unreachable and does not read as an empty account. |
 
 ## D. Run it

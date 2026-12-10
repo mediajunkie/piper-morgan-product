@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-11-27 12:27 PST (WORK)
+last_updated: 2026-12-08 21:27 PST (STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,28 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+
+**12-08 STOP (2026-12-08 21:27):** main 13/13 green (Secret Scan is the 13th); beta `1af8c6f3a3` (promotion 25, the narrow dependency upgrade; validated). Promotions 23 (2573), 24 (standup identity) and 25 validated today. Every ruling is in decisions.log (12-08). No daily promotion cap (Exec 01M9BTYM96; it was never xian's rule). The pace word holds to the Thu 12-10 21:00 reset.
+- **Outside review Majors (xian: prioritize those we agree with):** I agreed with all ten (01M9BV88AK). Closed: 2576 secret scan, 2579 coverage (a daily non-gating workflow; the floor later in that job, 2586), 2581 layering ratchets (1 and 24, every import counted; ADR-029 names them). Open: 2580 (ceiling landed; **my extraction plan owed**), **2582 (my one-event-loop plan owed; 119 uses of session_scope_fresh)**. Both plans are held to the Thu 21:00 reset (01M9C2F96K). 2577 rollback (my two conditions) and 2578 requirements split (it carries chromadb, which has no patched release) go first on Thursday night.
+- **Waiting on xian via Exec:** the signed-in page load after promotion 25 (a revert if sessions broke); alpha retirement (my plan 01M9BVAFF4; recommend a neutral never-retiring issuer host; MCP tokens are hashed DB rows with no issuer binding, so either a clean cut with a revoke or a window, 01M9BWF8Z7); Q4 (CIO and I: A plus migrations-by-branch; main red 2.0%); HOST's three history items and the JWT-secret prefix check; the company-name change (held to the reset).
+- **HOST's tidy-up, not urgent:** logout's unsigned decode should log only a verified id (web/api/routes/auth.py, about line 507).
+- **Carried:** 2547's remaining builds (Lead); 2548 milestone turns (xian); sprint 5 migrations (one head).
+
+**12-07 STOP (2026-12-07 21:27):** main 12/12 green (coverage ok); beta `a632d48ce0` (promotion 22, 2547's escaped-refusal fix; validated). Promotions 18 to 22 validated today. Every ruling is in decisions.log (12-07). Pace word tightened (Exec 01M99FY4HJ) through Thursday 21:00.
+- **2573 (people list, `a2573people`):** landed 4b814020e3, conforms, not promoted. The promotion gate reads staging's 4b814020e3, whose Tests run was red on the time-dependent 2572 test (fixed test-only at 34348214de). Lead asked xian via Exec (01M99SJ241) for one staging redeploy of main's head. I validate promotion 23: health at the new sha; 4b814020e3 and a632d48ce0 ancestors; alembic diff `a2573people` only; the release_command line. Window 07:00 to 21:00.
+- **2547 open before close:** the after-a-handler form served; Slack lines to the sender only (HOST reads the outbound part); the raise-my-cap decline plus 2567's classifier example (one rule-7 screen, router verdict, no regex); one OpenAI turn at the limit.
+- **Sprint 5 migrations:** read D4 and the documents pass; one `alembic heads`; later lands re-parent onto main's head (chain now y2135grants, z2547spend, a2573people).
+- **2548:** milestone turns wait on xian's word about the test milestones.
+- **Standing test rule (12-07):** day-bucketing tests use fixed instants, never offsets from now.
+
+**12-06 STOP (2026-12-06 21:27):** main 12/12 green; beta `bc8764fc34` (promotion 17, V1 with `y2135grants`; validated). Every ruling is in decisions.log (12-06). Weekend pace (Exec 01M969C0WG) holds until CIO's Monday START read.
+- **xian's rulings tonight (Exec 01M973J7EE):** V1 to beta yes; 2547's default is $10 a day; the team $10/day stop reading is confirmed; Sprint 5 is docs first.
+- **V1:** the first build is served and CXO passed it. The reader move (09b6a3aed6..2ea1f9326d) is landed and validated, and rides the next promotion (no migration). I validate it: served sha, ancestry, release line, alembic diff empty. Web smokes home, insights and a chat turn. Next V1 units: 2563 (the chat answer; CXO's words in 01M97A0GGX; the chat_invisible ceiling goes 33 to 32 with the POINTER in the same commit), then the standup proposal. The working mode stays a preference with no date (01M979RX5T).
+- **2547 (spend cap):** unblocked once V1 landed; Lead builds on my mechanism at $10 a day. I read the branch: migration plus HOST's conditions.
+- **2548:** the light tier is on Haiku 5.5 and served (CXO passed three turns). The milestone turns wait on xian's word about the seven test milestones (HOST 01M96830P9).
+- **2567:** ruled (b), the classifier side with a corpus row, no new regex (01M9796JRZ). Lead reads the classifier output first; I validate the landing.
+- **Later rulings owed:** the stage machine's deletion, together with the insight rows' `min_trust_stage` and the unread `briefing_summary` branch. The G6 draft table (a migration) comes after V1.
+- **Waiting on others:** the 2533 run (xian's sitting); 2562 (it stays open until the OpenAI router changes).
 
 **11-27 (WORK 09:27):** main 12/12 green; beta `f4dff30500` (2454 skip + flip from 07:22, 2455 page todos from 08:07, both validated). Ship 071 review filed. Rulings today, all in decisions.log:
 - 2455: ruled, branch read, promotion validated; served on Web's reads, CXO's words pass.

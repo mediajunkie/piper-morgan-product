@@ -63,98 +63,51 @@
  .feed{margin:.3rem 0 0 1.1rem;padding:0}.feed li{margin:.25rem 0}
 </style>
 <div class="wrap">
-<h1>Attention rollup — Saturday 5 December</h1>
-<p class="meta">Exec · v1319, rebuilt 08:13 PST Sat 12-05 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<h1>Attention rollup — Wednesday 9 December</h1>
+<p class="meta">Exec · v1414, rebuilt 17:21 PST Wed 12-09 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">5</div><div class="lbl">waiting on you</div></div>
- <div><div class="n">~20</div><div class="lbl">minutes in all</div></div>
- <div class="next"><div class="lbl">Next</div><b>Your PPM talk on what Piper is for</b>, then the testers&rsquo; note below; the blog post after.</div>
+ <div><div class="n">2</div><div class="lbl">quick checks</div></div>
+ <div><div class="n">5</div><div class="lbl">to discuss</div></div>
+ <div class="next"><div class="lbl">Next</div><b>Are you still signed in?</b> Thirty seconds, then the six-character secret check, then Spec&rsquo;s four items when you have ten minutes.</div>
 </div>
 
 <div class="q">
-
-<section class="task">
-<h3><span class="num">1</span> Send the note to testers <span class="chip go">after your PPM talk &middot; 10 min</span></h3>
-<p class="why">HOST assembled it and CXO read it: nothing blocks pasting it. It goes to the 14 first-wave invitees (the one on hold is not included); their addresses are in your own mail and contacts. One section, &ldquo;What Piper is for&rdquo;, waits on your value-proposition talk with PPM; until then it keeps the 10-30 letter&rsquo;s words.</p>
+<section class="task now">
+<h3><span class="num">1</span> Test sharing a self-hosted copy over a VPN (2533) <span class="chip">today or later &middot; about 30 min</span></h3>
+<p class="why">The test behind &ldquo;a self-hoster can let a few people in&rdquo;. Docs has the clean test machine ready on Amber on this morning&rsquo;s main and re-ran its part: nothing changed. Pick a time and tell me. You need your computer, one more device and a <b>throwaway</b> Tailscale account (turning on HTTPS puts machine names on a public log for good).</p>
 <ol class="steps">
-<li>Open the paste text (it&rsquo;s under &ldquo;Paste block&rdquo;):<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/comms/cohort-note-send-ready-2026-12-05.md</span></li>
-<li>One wording choice: &ldquo;Deleting a to-do is permanent for now&rdquo;. Keep &ldquo;for now&rdquo; (an undo is placed in Production, not yet scheduled) or drop it. The Disconnect bullet already uses CXO&rsquo;s safer wording.</li>
-<li>Replace the &ldquo;What Piper is for&rdquo; section with the line from your PPM talk, or keep the letter&rsquo;s words.</li>
-<li>Send from your own mailbox, one per person or bcc, with their name in the greeting.</li>
+<li>Follow Part 2 of the card:<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md</span></li>
+<li>Tell me &ldquo;ready for 2533&rdquo; first, so Docs is at the keyboard.</li>
 </ol>
-<p class="done-when"><b>Done when</b> you tell me it&rsquo;s sent and to how many. HOST records it.</p>
-</section>
-
-<section class="task">
-<h3><span class="num">&rarr;</span> Erase the test account <code>2457-test</code>, step 1: a count <span class="chip">2 min &middot; writes nothing</span></h3>
-<p class="why">You said delete it. HOST&rsquo;s erase runs on beta, so it&rsquo;s your terminal. Step 1 only counts what the account holds. In Terminal:</p>
-<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/erase_user.py 2457-test"</pre>
-<p class="done-when"><b>Done when</b> you send me three things from the output: the full account id, the verdict line, and any line about a GitHub, Calendar or model-key credential. HOST then sends the exact erase line (step 2).</p>
-<p class="stop"><b>Stop</b> and tell me if it shows a stored GitHub or Calendar credential for this account, or if the verdict is anything other than &ldquo;would erase cleanly&rdquo;.</p>
-</section>
-
-<section class="task">
-<h3><span class="num">2</span> Remove the old GitHub app's two settings from beta <span class="chip">3 min</span></h3>
-<p class="why">Beta stopped using the old GitHub sign-in at 11:03 (issue 2503), but its two settings are still stored. The same read also answers whether beta holds a model key (issue 2519). Every command shows names only, never values.</p>
-<ol class="steps">
-<li>List the setting names, and send me the list:<pre>FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan</pre></li>
-<li>Remove exactly these two. Beta restarts once, for a minute or two:<pre>FLY_NO_UPDATE_CHECK=1 fly secrets unset GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET -a piper-morgan</pre></li>
-<li>List again and send me the names:<pre>FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan</pre></li>
-</ol>
-<p class="done-when"><b>Done when</b> the second list matches the first, minus those two names. Also tell me if any name contains ANTHROPIC, OPENAI, GEMINI or PERPLEXITY.</p>
-<p class="stop"><b>Stop</b> if any other name disappears, and tell me. Use only <code>-a piper-morgan</code>, never the staging or MCP apps. The removed values can&rsquo;t be brought back, but nothing reads them any more.</p>
-</section>
-
-<section class="task">
-<h3><span class="num">3</span> Read the Ship 072 week review <span class="chip">before Tue 12-08 &middot; 15 min</span></h3>
-<p class="why"><a href="https://claude.ai/artifact/34A7yKLPyJZZs3GrE1M9g2">The week of Nov 27 to Dec 3.</a> Goals: 2 met, 1 met early, 1 partly, and the document discussion not held (it began Friday with the projects vision page).</p>
-<p class="done-when"><b>Done when</b> you&rsquo;ve answered four things: next week&rsquo;s goals, the theme, the writer, and the outline. You&rsquo;ve said the Ship template stays as it is.</p>
-</section>
-
-<section class="task">
-<h3><span class="num">4</span> Delete the old branches <span class="chip">2 min</span></h3>
-<p class="why">You said yes today. 237 of 251 old branches go, and every tip is logged so any of them can be restored. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/2026/12/03/branch-sweep/remote-branches-2026-12-03.md">CIO&rsquo;s list.</a> In Terminal:</p>
-<pre>cd ~/Development/piper-morgan-product
-cat dev/2026/12/03/branch-sweep/branch-sweep-delete-A.txt dev/2026/12/03/branch-sweep/branch-sweep-delete-DE.txt | xargs -n 20 git push origin --delete
-git ls-remote --heads origin | wc -l</pre>
-<p class="done-when"><b>Done when</b> the last line prints <b>16</b>. Tell me the number.</p>
+<p class="stop"><b>Stop</b> if anything on screen differs from the card, or a key, code or sign-in address shows anywhere but the test machine&rsquo;s terminal.</p>
 </section>
 
 </div>
 
 <h2>Later, when you&rsquo;re free</h2>
 <div class="later">
-<details><summary>Yes or no: may the staging deploy retry once on Fly&rsquo;s &ldquo;status -1&rdquo; glitch? (issue 2523)</summary><p>Three times in two weeks, the staging deploy has failed with &ldquo;machine exited with non-zero status of -1&rdquo; right after the database step finished cleanly. The next deploy always passed. Meanwhile staging stays a commit behind, and &ldquo;deploy red&rdquo; starts to look like noise. Lead proposes one retry, only on that exact pair of log lines, only for staging. A real migration failure would never be retried. It changes the deploy workflow without tightening it, so it needs your yes (your 11-17 word covers tightening only). If yes, Arch and HOST read the diff. <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2523">Issue 2523.</a> My read: yes.</p></details>
-<details><summary>No seat can run <code>fly</code> (one paste, 1 min)</summary><pre>cd ~/Development/piper-morgan-worktrees/cio
-git pull -q --ff-only origin main
-python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 16 deny rule(s); 8 were already there. removed 1 retired allow rule(s).&rdquo; Tell me it ran.</p></details>
-<details><summary>Three Fly reads only you can make</summary><p>Which account <code>fly</code> on Amber is signed in as; the MCP builder state (issue 2472); the app&rsquo;s log retention. Put <code>FLY_NO_UPDATE_CHECK=1</code> in front of each command, so <code>fly</code> doesn&rsquo;t try to upgrade itself.</p></details>
+<details><summary>Self-host test on a Mac (about 90 min, a fresh login on one of your laptops)</summary><p>Docs&rsquo; card, with HOST&rsquo;s custody rules (no Apple Account in the new login, nothing from your keychain, a new capped key deleted after, the login deleted at the end). HOST&rsquo;s lines are in; ready when you are. Nobody has run it on a Mac yet, so you type and tell the seat what you see. A Windows card follows after this run, for an advisor if you ask one.</p><span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-clean-mac-run-card-DRAFT-2026-12-07.md</span></details>
 </div>
 
-<h2>Since last night</h2>
+<h2>Today</h2>
 <ul class="feed">
-<li><b>Invite hold lifted</b> on your word. Every condition in PPM&rsquo;s memo was met.</li>
-<li><b>2457 passed at 07:43.</b> Your second account (<code>2457-test</code>) was refused your GitHub login, and your own GitHub Test stayed green. Beta&rsquo;s count of shared logins stayed 0. Delete the key <code>second-account-2457</code> if you haven&rsquo;t; HOST deletes the test account when you say.</li>
-<li><b>Beta updated at 07:06</b> with the project-status fix (2467): your todos lead the reply, then one GitHub line. Healthy, 0 shared logins. Tell me before you resume the 2457 check so Web re-reads beta&rsquo;s count.</li>
-<li><b>OpenAI router screen ran</b> (2510, $1.78): no write happens without asking first. One new finding: on OpenAI a todo&rsquo;s typed title is ignored (2525); Arch has ruled the fix. A same-day Anthropic run (about $2.30) follows for a clean comparison.</li>
-<li><b>PPM&rsquo;s lift memo is current:</b> the only condition left is the 2457 check above.</li>
+<li><b>Sprint 3: all five goals met.</b> Tomorrow we check whether sprint 4&rsquo;s goals need tweaking; PPM has a one-page read ready by 10:00. Mobile is now a Production goal, and PPM is grooming GitHub to match the plan and scanning for other gaps. Company name: both go, replaced with business-type labels; Lead is doing it, and HOST checks.</li>
+<li><b>CI health check (1608) settled</b>, from Piper Duet&rsquo;s review you asked for. None of the three flagged workflows was broken. Two are now marked quiet by design. The retired <code>ci.yml</code> is switched off. scope-guard stays off by Arch&rsquo;s ruling, and PPM runs its check by hand. Usage meter at 79% this morning; a day like yesterday fits under the 95% line.</li>
+<li><b>Overnight, all quiet:</b> beta healthy on the package update; main&rsquo;s 13 checks green; every seat closed Tuesday&rsquo;s log.</li>
 </ul>
 
-<h2>Yesterday (Fri 12-04)</h2>
+<h2>Yesterday (Tue 12-08)</h2>
 <ul class="feed">
-<li><b>Beta updated again at 11:03</b> with this morning&rsquo;s reply fixes (a bare &ldquo;yes&rdquo; now gets a truthful line), the old GitHub sign-in removed, Anthropic as the default provider, and the new search wording. Web checked it served.</li>
-<li><b>Beta updated at 07:23</b> with your database change for 2457 and the OpenAI todo fix (2506). It&rsquo;s healthy, with 0 shared logins.</li>
-<li><b>Connector deploy ran:</b> 3 of PZ&rsquo;s 4 checks pass. The fourth needs a seat connector, which is a small ask for later.</li>
-<li><b>Invitations: your steps are done.</b> The old alpha callbacks are gone from GitHub and Google, and GitHub&rsquo;s consent page redirects to beta (2282). The team checks it and PPM writes the lift memo.</li>
-<li><b>Self-host test run passed</b> on a clean Linux machine. If you haven&rsquo;t yet, delete the key <code>clean-run-2026-12-04</code> (Delete, not Disable).</li>
-<li><b>Local test database:</b> you confirmed nothing on Amber&rsquo;s copy mattered, so nothing was lost. Tests move to their own database.</li>
-<li><b>Your yeses acted on:</b> the connector deploy check (2504) is on main. Your own second account and the branch cleanup are on your list above.</li>
-<li><b>2503 dry run:</b> <code>seen</code> 0. No old-style grants are left, so retiring the old code can go ahead.</li>
-<li><b>OpenAI spend:</b> the key is capped at $25 a month. The seats&rsquo; $4-a-day and $20-a-month ceiling is now enforced in code from a shared ledger.</li>
-<li><b>Buttondown:</b> nothing to do. On your plan, neither the confirmation nor the welcome email can be edited, and CXO says Buttondown&rsquo;s defaults are fine as they are.</li>
+<li><b>Ship 072 published</b> on the blog and LinkedIn, with all four of Comms&rsquo;s edits.</li>
+<li><b>The outside review&rsquo;s security fix went to beta</b> about three hours after your go (15:13). HOST passed it, and it&rsquo;s written up as &ldquo;no known use&rdquo;.</li>
+<li><b>Four more review fixes landed:</b> secret scanning, Dependabot alerts, two size limits and a daily coverage number (82%). A package update closing the PDF-upload stall went to beta at 18:47.</li>
+<li><b>People page (2573)</b> checked by you and closed. The counts wording fix is live.</li>
+<li><b>&ldquo;One promotion a day&rdquo; was my rule, not yours</b>, and is withdrawn everywhere.</li>
+<li><b>Usage meter</b> at 77% at 21:23. At yesterday&rsquo;s pace it reaches 94.7% at Thursday&rsquo;s reset, just under the line. So today can be a day like yesterday, not a busier one.</li>
 </ul>
+
 
 <h2>Coming</h2>
 <ul class="feed">
@@ -164,7 +117,7 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 </ul>
 
 <h2>Sprint 3 progress</h2>
-<div class="card"><p class="ct"><b>Sprint 3 (11-27 to 12-10), day 9 of 14: progress toward its goals</b></p><div class="pg"><div class="l"><span>Invitations: invite-hold issues closed</span><span>lifted 12-05 on your word</span></div><div class="t" role="img" aria-label="Invitations: invite-hold issues closed: 100 percent"><div class="f w" style="width:100%"></div></div></div><div class="pg"><div class="l"><span>Paths A and B served on a fresh account</span><span>2 of 2 (11-27)</span></div><div class="t" role="img" aria-label="Paths A and B served on a fresh account: 100 percent"><div class="f " style="width:100%"></div></div></div><div class="pg"><div class="l"><span>Document model discussion: prep ready</span><span>prep done 11-27; not held; I&rsquo;ll put two times to you</span></div><div class="t" role="img" aria-label="Document model discussion: prep ready: 50 percent"><div class="f w" style="width:50%"></div></div></div><div class="pg"><div class="l"><span>Lead build: Documents tell the truth (2443, 2444)</span><span>done: both closed</span></div><div class="t" role="img" aria-label="Lead build: Documents tell the truth (2443, 2444): 100 percent"><div class="f " style="width:100%"></div></div></div><div class="pg"><div class="l"><span>Prep: account deletion (2158)</span><span>Arch ruled, HOST note written; CXO flow next</span></div><div class="t" role="img" aria-label="Prep: account deletion (2158): 60 percent"><div class="f w" style="width:60%"></div></div></div><p class="ct" style="font-size:.82rem;color:var(--mute)">Bars are rough fractions of each goal, from the ten weekly reviews and GitHub, Friday morning; editorial is standing and not shown.</p></div><h2>Your word, one each</h2>
+<div class="card"><p class="ct"><b>Sprint 3 (11-27 to 12-10), day 13 of 14: progress toward its goals</b></p><div class="pg"><div class="l"><span>Invitations: invite-hold issues closed</span><span>lifted 12-05 on your word</span></div><div class="t" role="img" aria-label="Invitations: invite-hold issues closed: 100 percent"><div class="f w" style="width:100%"></div></div></div><div class="pg"><div class="l"><span>Paths A and B served on a fresh account</span><span>2 of 2 (11-27)</span></div><div class="t" role="img" aria-label="Paths A and B served on a fresh account: 100 percent"><div class="f " style="width:100%"></div></div></div><div class="pg"><div class="l"><span>Document model discussion</span><span>held with PPM (your word, 12-07)</span></div><div class="t" role="img" aria-label="Document model discussion: 100 percent"><div class="f " style="width:100%"></div></div></div><div class="pg"><div class="l"><span>Lead build: Documents tell the truth (2443, 2444)</span><span>done: both closed</span></div><div class="t" role="img" aria-label="Lead build: Documents tell the truth (2443, 2444): 100 percent"><div class="f " style="width:100%"></div></div></div><div class="pg"><div class="l"><span>Prep: account deletion (2158)</span><span>done 12-04</span></div><div class="t" role="img" aria-label="Prep: account deletion (2158): 100 percent"><div class="f " style="width:100%"></div></div></div><p class="ct" style="font-size:.82rem;color:var(--mute)">Bars are rough fractions of each goal, from the week review and your 12-07 words; editorial is standing and not shown.</p></div><h2>Your word, one each</h2>
 
 <div class="card act">
 <p class="ct"><b>One optional question.</b></p>
@@ -177,6 +130,14 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 
 <div class="card act">
 <ol>
+<li><b>Your writing page has the wayfinding fixes</b> (live 16:39). Next time you write, open https://pipermorgan.ai/admin/calendar/compose/. Open a post that isn&rsquo;t the next one and type one character: a confirm should appear once. The header should show the weekday and a &ldquo;Next up&rdquo; line, and &ldquo;Reference notes&rdquo; should open the side panel. Tell me how many things read wrong, if any. Nothing saves until you change something.</li>
+<li><b>Optional, a minute:</b> sign in fresh on beta, then open a second page within 30 minutes. That shows the updated sign-in library working end to end. Yesterday&rsquo;s check couldn&rsquo;t tell: your session had simply expired. No revert. The phone sign-in page is filed as 2590.</li>
+<li><b>One check from the secret scan, two minutes.</b> An old release note shows an example session secret. If a server ever copied it, anyone could forge a sign-in. Show only the first six characters of each server&rsquo;s secret, in your own terminal:
+<pre>fly ssh console -a piper-morgan -C 'sh -c "printenv JWT_SECRET_KEY | cut -c1-6"'
+fly ssh console -a piper-morgan-staging -C 'sh -c "printenv JWT_SECRET_KEY | cut -c1-6"'</pre>
+Compare each to <code>ea31f4</code> and tell me only &ldquo;match&rdquo; or &ldquo;no match&rdquo; for each. Expected: no match. If one matches, HOST rotates that secret first (everyone is signed out once).</li>
+<li><b>Optional, one minute:</b> open https://beta.pipermorgan.ai/standup and check that your standup shows as usual. No seat can sign in on beta, so this is the only check of the fixed route in ordinary use.</li>
+<li><b>Has anyone come back?</b> Signed in as <code>mvp-tester</code>, open <a href="https://beta.pipermorgan.ai/settings/usage">beta&rsquo;s Usage page</a>. The headline&rsquo;s middle number (&ldquo;M have used Piper on more than one day&rdquo;) is the answer. The first number should be 6 or fewer; if more, tell me the sign-in name of the extra row (a test account to mark). Tell me what it says; that closes 2572.</li>
 
 <li><b>Clean up the &ldquo;Piper Morgan Staging&rdquo; GitHub app, 2 min.</b> Arch cleared it, and there&rsquo;s nothing to check first.<ol class="steps"><li>Open the org&rsquo;s OAuth Apps list, then click <b>Piper Morgan Staging</b>:<span class="url">https://github.com/organizations/pipermorgan/settings/applications</span>(Signed out, GitHub answers 404, which is normal for org settings, so I haven&rsquo;t seen the page itself.)</li><li>Under <b>Authorization callback URL</b> or Redirect URIs, press <b>Delete</b> beside the line starting <code>https://beta.pipermorgan.ai/api/v1</code>. The staging line stays.</li><li>Untick <b>Enable Device Flow</b>.</li><li>Press <b>Update application</b>.</li></ol><p class="done-when"><b>Done when</b> the app shows one redirect line (staging, wildcard unticked) and Device Flow unticked. Send me a screenshot. Keep the app and its secret.</p></li>
 
@@ -212,37 +173,27 @@ python3 scripts/seat_settings_grant.py fleet-deny</pre><p>Expect: &ldquo;added 1
 
 
 
-<div class="card act"><b>For you, in this order (none urgent):</b>
+<div class="card act"><b>For you, none urgent, each with its steps:</b>
 <ol style="margin:.3rem 0 .2rem 1.2rem;padding:0">
-
-
-
-<li><b>Two one-line questions:</b>
-<ul style="margin:.2rem 0 0 1.1rem;padding:0">
-<li>Was the June alpha gate password (user <code>piperalpha</code>, masked <code>ddb7…9184</code>), or its pattern, used anywhere else? If not, this closes.</li>
-<li>The client&rsquo;s <i>company</i> name (not the person) is in about 299 repo files as your dogfooding project. Fine to keep public, or abstract it too? The person&rsquo;s name is already gone from every file outside the logs (Lead, 14:33).</li>
-</ul></li>
-<li><b>Uninstall the skunkworks PoC plugin</b> (<code>piper-morgan</code> 0.4.0) and the standalone <code>consult-piper</code> skill in Claude&rsquo;s settings, so an old copy can&rsquo;t answer for Piper. PPM has closed #1242, #1244 and #1245.</li>
+<li><b>Uninstall the old plugin</b> (you said yes). In Claude Desktop&rsquo;s plugin list, under &ldquo;My Uploads&rdquo;, remove <code>piper-morgan</code> and <code>consult-piper</code>. The same list also has <code>piper-draft-issue</code>, <code>piper-draft-spec</code>, <code>piper-stakeholder-update</code>, <code>piper-synthesize-feedback</code> and <code>piper-sprint-plan</code>; they were not part of the ask, so keep or remove as you like.</li>
+<li><b>Delete old revisions on 15 issues</b> (an October scrub took outside people&rsquo;s names out of these, but the old text stays in each one&rsquo;s edit history): 297, 809, 1476, 1477, 1509, 1510, 1536&ndash;1540, 1718, 1830; comments on 377 and 646. On each, click &ldquo;edited&rdquo; at the top of the body or comment, pick an older revision, then Options, then &ldquo;Delete revision from history&rdquo;, then OK. Repeat for every older revision. The editor&rsquo;s name and time stay; the text goes.</li>
+<li><b>Optional, security log:</b> at https://github.com/settings/security-log search <code>Piper Morgan Alpha</code>. Your 10-19 screenshot showed nothing unusual, so this is a second look only.</li>
+<li><b>Optional, key name:</b> at https://platform.claude.com/keys/api-keys rename &ldquo;Web-key-for-testing&rdquo; to &ldquo;xian-key-for-testing&rdquo;. It is your own test key; the rename is cosmetic.</li>
+<li><b>Optional, Search Console:</b> at https://search.google.com/search-console, Indexing, then Pages. Under &ldquo;Why pages aren&rsquo;t indexed&rdquo; open each reason and use Export (top right). Send the files to Web; Web confirms which reasons are intended (the redirect ones were the sitemap, now fixed).</li>
+<li><b>Re-clone Kindbook:</b> the October history rewrite left old history in that laptop&rsquo;s copy. Move the old folder aside, clone fresh, compare for unpushed drafts. Your other laptop is done.</li>
+<li><b>GitHub App (2136):</b> two steps. Add the website, plugin and dispatch repos at https://github.com/settings/installations, Configure, then Repository access. Removing your admin login from Amber waits until Pard moves the seats onto the App&rsquo;s token.</li>
 </ol></div>
 
-<div class="card"><b>Optional, Search Console:</b> the sitemap fix is live (433 URLs, all 200, PA 18:30). If you paste the report&rsquo;s URL list per reason, Web can confirm the other reasons are intended.</div>
+<h2>To discuss</h2>
+<div class="card"><b>Saturday 12-19 insight pick:</b> Comms recommends &ldquo;A Plan Sent With the Action Is Not a Plan&rdquo;, from the latest log mining pass (Nov 17 to Dec 3). Yes, or another pick?</div>
+<div class="card"><b>Spec&rsquo;s open recommendations, soon:</b> four left (the fifth, approving invites, is done). (1) Take the old mailboxes and <code>data/postgres</code> out of the public repo; the outside review raised the same thing. (2) Whether cancelled CI runs count toward the green rate. (3) Archive the skunkworks repo. (4) A Claude directory listing, after beta opens.</div>
+<div class="card"><b>No more alpha.</b> Arch&rsquo;s plan is in. Alpha still does one live job: it is the sign-in address every Claude and ChatGPT connector is registered against. Everything else on it already redirects to beta.
+<ol class="steps"><li><b>Rename our own machinery</b> (the promotion job, its health checks, a hold file). Safe, and nobody outside notices. Your one step: create a <code>beta</code> environment in GitHub holding the Fly deploy token.</li>
+<li><b>Move the connector sign-in. This is your decision.</b> Every connected user has to remove Piper and add it again. Moving it to beta means doing this a second time at 1.0. Arch and PPM both recommend moving it once, to a name that never retires (for example app.pipermorgan.ai), with alpha and beta as redirects.</li>
+<li><b>Keep alpha as a redirect for months</b>, then retire the address (DNS and the certificate are your steps).</li></ol></div>
+<div class="card"><b>Outside review, two of yours.</b> (1) <b>Should checks run before code reaches main?</b> CIO measured it: since 11-08, main was red 14.4 of 734 hours (2%), and no spell ran longer than 2.5 hours. The promotion gate already keeps a red build off beta. CIO and Arch recommend keeping pushes to main, with two additions: count pushes that skip the local checks, and stop code pushes while main is red. Migrations would land only from a branch whose checks have passed. Yes, or talk it through? (2) <b>What the public repo should carry</b>, together with Spec&rsquo;s first item.</div>
+<div class="card"><b>&ldquo;Hide this chat&rdquo;:</b> Settings and the privacy page once promised a way to remove a chat; the words were fixed in October (2065), and no control exists. A &ldquo;Hide this chat&rdquo; button would hide it from you while the rows are kept. Lean: not before more testers ask.</div>
 
-<div class="card"><b>GitHub App (#2136):</b> working. What&rsquo;s left is yours: take your admin login and SSH key off Amber, and add piper-morgan-website, piper-morgan-plugin and dispatch to the App (one minute).</div>
-
-<h2>Next time you&rsquo;re here</h2>
-<div class="card"><b>Talk: alpha, beta and staging, what each is for now.</b> Your question 11-07. Today it&rsquo;s one production app answering at beta (the real address) and alpha (a forward, plus the Claude connector sign-in), fed from staging by Lead&rsquo;s promotions. I&rsquo;ve asked Arch for a short read on common practice (names, how many stages, when a separate beta tier earns its keep) before we talk.</div>
-<div class="card"><b>Spec&rsquo;s seven recommendations (R1&ndash;R7):</b> <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/audits/spec-recommendations-status-2026-10-23.md">one-page status</a>. Five decisions are yours, walked one at a time. First: should the old mailboxes and <code>data/postgres</code> come out of the public repo? My lean: yes, after the invites go out.</div>
-<div class="card act"><ol style="margin:.2rem 0 .2rem 1.2rem;padding:0">
-<li><b>Comms: the slate</b> (keep 12 or merge to 8).</li>
-</ol></div>
-<h2>Whenever</h2>
-<div class="card"><ol style="margin:.2rem 0 .2rem 1.2rem;padding:0">
-<li><b>Optional, about a minute: a fake test entry in your keychain (#2338).</b> Until 11-17 the Slack smoke test, which ran on every push, wrote a fake token <code>xoxb…oken</code> into your login keychain. Lead stopped it (tests now use an in-memory keychain). The leftover entry is harmless. To check it in your own terminal (this prints no secret): <code>security find-generic-password -s piper-morgan -a test-user-123_slack_bot_api_key</code>. To remove it: <code>security delete-generic-password -s piper-morgan -a test-user-123_slack_bot_api_key</code>. The name comes from reading the source; no agent has looked.</li>
-<li><b>Delete old revisions on 15 issues</b> (only you can): 297, 809, 1476, 1477, 1509, 1510, 1536&ndash;1540, 1718, 1830; comments on 377 and 646.</li>
-<li><b>&ldquo;Hide this chat&rdquo; control?</b> Lean: not before invites.</li>
-<li>Re-clone Kindbook; blog mining with Comms.</li>
-<li>Optional: search <code>Piper Morgan Alpha</code> in your GitHub security log; rename &ldquo;Web-key-for-testing&rdquo; in Console.</li>
-</ol></div>
 <h2>🚧 In motion, nothing for you</h2>
 <div class="card"><ul style="margin:.2rem 0 .2rem 1.2rem;padding:0">
 <li><b>#2151</b> (false &ldquo;none&rdquo; answers) and <b>#2155</b> (a meeting-time line for &ldquo;What&rsquo;s on my agenda?&rdquo;) are still open, in the same stream.</li>

@@ -48,6 +48,25 @@ _USD_PER_MTOK: Dict[str, Tuple[float, float]] = {
     "claude-haiku-4-5": (1.00, 5.00),
     "gpt-4o-mini": (0.15, 0.60),
     "gpt-4o": (2.50, 10.00),
+    # Issue 2547: the embedding model the document index uses. OpenAI's pricing page
+    # (https://developers.openai.com/api/docs/pricing), the Embedding table, read
+    # 2026-12-07: text-embedding-ada-002, $0.10 per million input tokens; it has no
+    # output. Counted against an account only; a capped script run still refuses an
+    # embedding (``refuse_uncounted``).
+    "text-embedding-ada-002": (0.10, 0.0),
+}
+# Issue 2548: a model billed on two rate cards, chosen by the prompt's length.
+# model -> (prompt tokens at or below which the first card applies, first card, second).
+# claude-haiku-5-5: $0.10 / $0.50 per MTok for a prompt of 100,000 tokens or fewer,
+# $0.50 / $2.50 for a longer one (Anthropic's API reference as packaged with the seat
+# tooling, cached 2026-11-03; CIO read the pricing page 2026-12-05 and agrees). Cache
+# reads are 0.1 and 5-minute cache writes 1.25 times the input rate, as for the others.
+# The prompt's length is every input token: fresh, cache write and cache read.
+# The upper estimate ALWAYS uses the dearer card (HOST, mail 01M95YZKW3: the cap errs
+# toward counting more until the real length is known); the settled amount uses the
+# card the provider's own counts select.
+_USD_PER_MTOK_BY_PROMPT_SIZE: Dict[str, Tuple[int, Tuple[float, float], Tuple[float, float]]] = {
+    "claude-haiku-5-5": (100_000, (0.10, 0.50), (0.50, 2.50)),
 }
 # A dated snapshot shares its model's price only where that is sourced. Anthropic's
 # table prices a model and its dated snapshot alike (``claude-haiku-4-5-20251001``).
@@ -65,6 +84,21 @@ _CACHE_READ_FACTOR = 0.10
 # Characters per token for the upper estimate. Lower than prompts measure, so the
 # estimate overstates the input side. Same figure as router_batch.py's ceiling.
 _CEILING_CHARS_PER_TOKEN = 3
+# A model whose prompts MEASURE below that figure gets its own, so the upper estimate
+# still overstates (Arch, mail 01M962KS5M; HOST, mail 01M9638QHT: the lowest figure
+# measured on text the app really sends, from calls made one at a time). A lower
+# measurement later moves the row down, with its source.
+# claude-haiku-5-5: 2.78, from 174 serial calls on the three light tasks' own prompts
+# (113,322 prompt and system characters over 40,710 input tokens, 2026-12-06,
+# dev/2026/12/06/2548-haiku55/). The router corpus measured 2.81 and book prose 3.10.
+_CEILING_CHARS_PER_TOKEN_BY_MODEL: Dict[str, float] = {
+    "claude-haiku-5-5": 2.78,
+}
+
+
+def chars_per_token_for(model: str) -> float:
+    """Characters per input token assumed for ``model``'s upper estimate."""
+    return _CEILING_CHARS_PER_TOKEN_BY_MODEL.get(model, _CEILING_CHARS_PER_TOKEN)
 
 
 class SpendCapReached(Exception):
@@ -75,8 +109,22 @@ class SpendCapUncounted(Exception):
     """A spend the cap cannot count was reached under a cap, so it was not sent."""
 
 
-def price_for(model: str) -> Tuple[float, float]:
-    """(input, output) USD per million tokens, or ``SpendCapReached`` if unrecorded."""
+def price_for(model: str, prompt_tokens: Optional[int] = None) -> Tuple[float, float]:
+    """(input, output) USD per million tokens, or ``SpendCapReached`` if unrecorded.
+
+    ``prompt_tokens`` chooses the card for a model billed by prompt length. For such a
+    model with no length given the card can't be chosen, so the call is refused, as an
+    unpriced model is.
+    """
+    cards = _USD_PER_MTOK_BY_PROMPT_SIZE.get(model)
+    if cards is not None:
+        if prompt_tokens is None:
+            raise SpendCapReached(
+                f"REFUSED: {model!r} is priced by prompt length and no length was given, "
+                "so its rate can't be chosen. Nothing was sent."
+            )
+        threshold, at_or_below, above = cards
+        return at_or_below if prompt_tokens <= threshold else above
     for name, price in _USD_PER_MTOK.items():
         if model == name:
             return price
@@ -94,20 +142,31 @@ def price_for(model: str) -> Tuple[float, float]:
     )
 
 
+def _dearest_card_tokens(model: str) -> Optional[int]:
+    """A prompt length that selects the model's dearer card, or None for a flat price."""
+    cards = _USD_PER_MTOK_BY_PROMPT_SIZE.get(model)
+    return None if cards is None else cards[0] + 1
+
+
 def upper_usd(model: str, input_chars: int, max_tokens: int) -> float:
-    """The most one call could cost: every input token as a cache write, full output."""
-    usd_in, usd_out = price_for(model)
-    tokens_in = math.ceil(max(input_chars, 0) / _CEILING_CHARS_PER_TOKEN)
+    """The most one call could cost: every input token as a cache write, full output.
+    A model billed by prompt length is always estimated on its dearer card."""
+    usd_in, usd_out = price_for(model, _dearest_card_tokens(model))
+    tokens_in = math.ceil(max(input_chars, 0) / chars_per_token_for(model))
     return (tokens_in * usd_in * _CACHE_WRITE_FACTOR + max(max_tokens, 0) * usd_out) / 1_000_000
 
 
 def usage_usd(model: str, usage: Mapping[str, int]) -> float:
-    """What one call cost, from the provider's own counts."""
-    usd_in, usd_out = price_for(model)
+    """What one call cost, from the provider's own counts. The prompt's length (every
+    input token the provider counted) chooses the card where the model has two."""
+    fresh = usage.get("input_tokens") or 0
+    written = usage.get("cache_creation_input_tokens") or 0
+    read = usage.get("cache_read_input_tokens") or 0
+    usd_in, usd_out = price_for(model, fresh + written + read)
     return (
-        (usage.get("input_tokens") or 0) * usd_in
-        + (usage.get("cache_creation_input_tokens") or 0) * usd_in * _CACHE_WRITE_FACTOR
-        + (usage.get("cache_read_input_tokens") or 0) * usd_in * _CACHE_READ_FACTOR
+        fresh * usd_in
+        + written * usd_in * _CACHE_WRITE_FACTOR
+        + read * usd_in * _CACHE_READ_FACTOR
         + (usage.get("output_tokens") or 0) * usd_out
     ) / 1_000_000
 
@@ -248,3 +307,252 @@ def refuse_uncounted(what: str) -> None:
             f"REFUSED: {what} has no cost count, so a capped run can't include it. "
             "Nothing was sent."
         )
+
+
+# ---------------------------------------------------------------------------
+# Issue 2547: the ACCOUNT cap. A person's own key, counted per account per period.
+#
+# Same price table, same two hooks in the provider legs (Arch, mails 01M95W583A and
+# 01M95YAPBQ). What differs from the run cap above:
+# - the total is stored (``services.llm.account_spend_store``), one row per account,
+#   and rolls over when the row's period differs from the current one;
+# - a refusal is per call: a raised limit or a new period lets the next call through;
+# - reservations for calls in flight are held in memory only, so a crash can't leave
+#   one stuck; two turns at once can run over by at most their own calls;
+# - a count that can't be read refuses the call (``AccountSpendUnreadable``);
+# - a call that was sent and can't be recorded keeps its amount in memory, is added at
+#   the next successful write, and is logged by account id (HOST, mail 01M95WZ432);
+# - a call the provider refused as "model not available to this key" settles at zero,
+#   because it is known not to be billed (Arch 01M965YEKY, HOST 01M965Z5V3).
+# An unbound account (an anonymous header key, a seat's run, a shadow task) is outside
+# this cap by design.
+# ---------------------------------------------------------------------------
+
+# xian, 2026-12-06 (relayed by Exec): the default limit is $10 a day.
+ACCOUNT_DEFAULT_CAP_USD = 10.00
+ACCOUNT_PERIOD = "day"
+ACCOUNT_WARN_FRACTION = 0.80
+
+
+class AccountSpendCapReached(SpendCapReached):
+    """The call was not sent: it could take the account past its limit for the period.
+    ``part_way`` is True when an earlier call in the same turn was already sent."""
+
+    def __init__(self, message: str, *, part_way: bool):
+        super().__init__(message)
+        self.part_way = part_way
+
+
+class AccountSpendUnreadable(SpendCapUncounted):
+    """The call was not sent: the account's count could not be read."""
+
+    def __init__(self, message: str, *, part_way: bool):
+        super().__init__(message)
+        self.part_way = part_way
+
+
+@dataclass
+class AccountCount:
+    counted_usd: float  # measured plus estimated, for the CURRENT period
+    cap_usd: float  # the person's own limit, or the default
+
+
+@dataclass
+class AccountReservation:
+    account_id: str
+    period_key: str
+    model: str
+    upper: float
+    settled: bool = False
+
+
+@dataclass
+class CallReservation:
+    """What a provider leg holds between asking and reporting: either half may be None."""
+
+    run: Optional[Reservation] = None
+    account: Optional[AccountReservation] = None
+
+
+_account_lock = threading.Lock()
+_account_reserved: Dict[str, float] = {}  # calls in flight, by account
+_account_unrecorded: Dict[str, Tuple[float, float]] = {}  # (measured, estimated) owed to the row
+
+
+def _account_store():  # type: ignore[no-untyped-def]
+    from services.llm import account_spend_store
+
+    return account_spend_store
+
+
+def account_committed_in_memory(account_id: str) -> float:
+    """Dollars this process holds for the account that the stored row doesn't show yet."""
+    with _account_lock:
+        owed = _account_unrecorded.get(account_id, (0.0, 0.0))
+        return _account_reserved.get(account_id, 0.0) + owed[0] + owed[1]
+
+
+async def reserve_account_call(
+    model: str, input_chars: int, max_tokens: int
+) -> Optional[AccountReservation]:
+    """Ask before a send on a person's key. ``None`` when no account is bound."""
+    from services.llm.request_key import request_account_id, request_turn_spend
+
+    account_id = request_account_id()
+    turn = request_turn_spend()
+    if not account_id or turn is None:
+        return None
+    part_way = turn.paid_calls > 0
+    if turn.refused is not None:
+        # One refusal ends the turn's model calls (the next turn starts fresh), so a
+        # smaller call can't slip through after a larger one was refused.
+        raise _refusal(turn.refused, part_way=turn.refused_part_way)
+    upper = upper_usd(model, input_chars, max_tokens)  # an unpriced model is refused
+    store = _account_store()
+    try:
+        if turn.period_key is None:
+            turn.period_key = await store.current_period_key(account_id)
+        count = await store.read(account_id, turn.period_key)
+    except Exception as error:  # fail closed: a count that can't be read sends nothing
+        _log_account("account_spend_read_failed", account_id, error)
+        turn.refused, turn.refused_part_way = "unreadable", part_way
+        raise _refusal("unreadable", part_way=part_way) from error
+    with _account_lock:
+        owed = _account_unrecorded.get(account_id, (0.0, 0.0))
+        committed = count.counted_usd + _account_reserved.get(account_id, 0.0) + owed[0] + owed[1]
+        if committed + upper > count.cap_usd:
+            turn.refused, turn.refused_part_way = "cap", part_way
+            raise _refusal("cap", part_way=part_way)
+        _account_reserved[account_id] = _account_reserved.get(account_id, 0.0) + upper
+    turn.paid_calls += 1
+    return AccountReservation(
+        account_id=account_id, period_key=turn.period_key, model=model, upper=upper
+    )
+
+
+def _refusal(kind: str, *, part_way: bool) -> Exception:
+    if kind == "cap":
+        return AccountSpendCapReached(
+            "REFUSED: this call could take the account past its spending limit for the "
+            "period. Nothing was sent.",
+            part_way=part_way,
+        )
+    return AccountSpendUnreadable(
+        "REFUSED: the account's spend count could not be read. Nothing was sent.",
+        part_way=part_way,
+    )
+
+
+async def precheck_account_turn() -> Optional[str]:
+    """Asked once by a route before a turn runs, inside the key binding. Returns
+    ``"cap"`` when the account is already at or past its limit, ``"unreadable"`` when
+    its count can't be read, and None to let the turn run (also when no account is
+    bound). It fixes the turn's period key, so the check, every reserve and every
+    settle in the turn count in the same day."""
+    from services.llm.request_key import request_account_id, request_turn_spend
+
+    account_id = request_account_id()
+    turn = request_turn_spend()
+    if not account_id or turn is None:
+        return None
+    store = _account_store()
+    try:
+        if turn.period_key is None:
+            turn.period_key = await store.current_period_key(account_id)
+        count = await store.read(account_id, turn.period_key)
+    except Exception as error:  # silent-ok: not silent, the caller gets "unreadable" and refuses the turn; logged by account id
+        _log_account("account_spend_read_failed", account_id, error)
+        return "unreadable"
+    if count.counted_usd + account_committed_in_memory(account_id) >= count.cap_usd:
+        return "cap"
+    return None
+
+
+def _release_account(reservation: AccountReservation) -> bool:
+    """Drop the in-flight hold. False when it was already settled."""
+    with _account_lock:
+        if reservation.settled:
+            return False
+        reservation.settled = True
+        left = _account_reserved.get(reservation.account_id, 0.0) - reservation.upper
+        if left > 1e-12:
+            _account_reserved[reservation.account_id] = left
+        else:
+            _account_reserved.pop(reservation.account_id, None)
+        return True
+
+
+async def settle_account_call(
+    reservation: Optional[AccountReservation],
+    usage: Optional[Mapping[str, int]],
+    *,
+    not_billed: bool = False,
+) -> None:
+    """Report after the call. Usage gives the measured cost; none keeps the estimate;
+    ``not_billed`` (the provider refused the model to this key) counts nothing."""
+    if reservation is None or not _release_account(reservation):
+        return
+    if not_billed:
+        return
+    measured = usage_usd(reservation.model, usage) if usage else 0.0
+    estimated = 0.0 if usage else reservation.upper
+    account_id = reservation.account_id
+    with _account_lock:
+        owed = _account_unrecorded.pop(account_id, (0.0, 0.0))
+    measured += owed[0]
+    estimated += owed[1]
+    try:
+        crossed = await _account_store().add(
+            account_id,
+            reservation.period_key,
+            measured,
+            estimated,
+            default_cap_usd=ACCOUNT_DEFAULT_CAP_USD,
+            warn_fraction=ACCOUNT_WARN_FRACTION,
+        )
+    except Exception as error:  # silent-ok: the call was already sent; its amount is kept in memory, added at the next write and logged (HOST, mail 01M95WZ432), so the reply is not lost to a count failure
+        # The call was sent and cost money. Keep its amount here and add it at the next
+        # write that works; say so in the log by account id only.
+        with _account_lock:
+            again = _account_unrecorded.get(account_id, (0.0, 0.0))
+            _account_unrecorded[account_id] = (again[0] + measured, again[1] + estimated)
+        _log_account("account_spend_write_failed", account_id, error)
+        return
+    if crossed is not None:
+        from services.llm.request_key import request_account_id, request_turn_spend
+
+        turn = request_turn_spend()
+        if turn is not None and request_account_id() == account_id:
+            turn.warning_percent = crossed
+
+
+def _log_account(event: str, account_id: str, error: BaseException) -> None:
+    import structlog
+
+    structlog.get_logger(__name__).warning(
+        event, account_id=account_id, error_type=type(error).__name__
+    )
+
+
+async def areserve_call(model: str, input_chars: int, max_tokens: int) -> CallReservation:
+    """The provider legs' one question before a send: the account cap, then the run cap."""
+    account = await reserve_account_call(model, input_chars, max_tokens)
+    try:
+        run = reserve_call(model, input_chars, max_tokens)
+    except BaseException:
+        if account is not None:
+            _release_account(account)  # not sent, so nothing to count
+        raise
+    return CallReservation(run=run, account=account)
+
+
+async def asettle_call(
+    reservation: CallReservation,
+    usage: Optional[Mapping[str, int]],
+    *,
+    not_billed: bool = False,
+) -> None:
+    """The legs' one report after a call. The run cap keeps its estimate for a failed
+    call whatever the reason; the account cap counts nothing for ``not_billed``."""
+    settle_call(reservation.run, usage)
+    await settle_account_call(reservation.account, usage, not_billed=not_billed)

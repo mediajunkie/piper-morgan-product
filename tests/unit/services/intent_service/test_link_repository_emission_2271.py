@@ -23,7 +23,12 @@ _PHRASE = "link repo dinp-machine/piper-test-activity to Piper Test Activity"
 
 
 # The legacy classifier's invented spellings seen on alpha (#2271): 10:49, 11:26, 15:59.
-_LINK_ALIASES = ("link_repository", "link_repository_to_project", "link_repo_to_project")
+_LINK_ALIASES = (
+    "link_repository",
+    "link_repository_to_project",
+    "link_repo_to_project",
+    "link_github_repo",  # issue 2539
+)
 
 
 class _PinnedEmissionLLM:
@@ -57,7 +62,7 @@ async def test_the_emission_reaches_the_link_handler_not_the_decline(monkeypatch
 
     seen = []
 
-    async def _link(self, intent, session_id, user_id=None):
+    async def _link(self, intent, session_id, user_id=None, intent_service=None):
         seen.append(intent.context.get("original_message"))
         return {
             "message": "Linked dinp-machine/piper-test-activity to Piper Test Activity.",

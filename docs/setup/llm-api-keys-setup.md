@@ -66,15 +66,9 @@ Putting a key in a shell profile leaves it in plain text and in shell history, s
 
 ### 3. Verify Setup
 
-```bash
-# Test that keys work
-python scripts/test_llm_keys.py
+Start Piper, sign in and send one chat message. If the key works, you get an answer to it. If the provider rejects the key, the reply says your key isn't valid and points you to Settings → LLM API Keys, where you can replace it.
 
-# Expected output:
-# ✓ openai      - Valid
-# ✓ anthropic   - Valid
-# ...
-```
+Piper does not check a key when it starts: it has no key of its own, and each account's key is used only for that account's messages.
 
 ---
 
@@ -135,12 +129,6 @@ pip install keyring --break-system-packages
 
 ### "No API key found for provider"
 
-Run the test script to diagnose:
-
-```bash
-python scripts/test_llm_keys.py
-```
-
 Check:
 
 1. Keys are stored: `python scripts/local_key_setup.py --list` (if you chose the OS keychain, look in Keychain Access.app for "piper-morgan")
@@ -179,7 +167,7 @@ First access requires keychain password. If prompted:
 ## Getting Help
 
 - Check logs: `logs/piper.log`
-- Run diagnostics: `python scripts/test_llm_keys.py`
+- See which keys your account has: Settings → LLM API Keys
 - See architecture docs: `docs/architecture/llm-configuration.md`
 
 ---

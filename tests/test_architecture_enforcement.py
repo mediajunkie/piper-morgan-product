@@ -3261,6 +3261,12 @@ class TestExtractionPatternRatchet:
         # (``str.rpartition(":")`` and ``str.endswith``), keeps the words the person typed
         # after a colon when the router returned the title and no other field. It reads
         # no meaning and no routing. A third such step needs its own ruling.
+        # NOT COUNTED HERE (Arch 2026-12-05, mail 01M93X449F, issue 2539): the third, with
+        # its own ruling. ``link_repo_ask.handle_link_repo_project_turn`` retries a project
+        # lookup once with exactly one final full stop removed (``str.endswith`` and a
+        # slice) when the name as typed finds nothing. A lookup fallback: it reads no
+        # meaning and cannot select a project the person did not name. A fourth such step
+        # needs its own ruling.
         "todo-create": 11,  # 5 + _extract_completion_text's 6, frozen at measured value 2026-09-01
         "reminder-extraction": 11,
         # NOT COUNTED HERE, and named so this ratchet is not read as the whole count (Arch
@@ -4953,12 +4959,9 @@ class TestUnarmedAskSiteRatchet:
                 1,
                 "I noticed your calendar isn't connected yet — would you like",
             ),
-            (
-                "services/intent_service/canonical_handlers.py",
-                "CanonicalHandlers._handle_link_repo",
-                2,
-                "Which project should I link {} to? Please tell me the projec",
-            ),
+            # 2026-12-05 (issue 2526): CanonicalHandlers._handle_link_repo 1 -> 0, row
+            # removed. Its missing-repository question is armed and its missing-project
+            # question is a statement (CXO's line), so the handler asks nothing unarmed.
             (
                 "services/intent_service/todo_handlers.py",
                 "TodoIntentHandlers.handle_complete_todo",
@@ -8436,7 +8439,7 @@ class TestLogNeverSlicesUserText2059:
         "web/utils/error_responses.py:156": "`message` is the server's HTTP error summary (system copy)",
         "web/utils/error_responses.py:188": "`message` is the server's HTTP error summary (system copy)",
         "web/utils/error_responses.py:227": "`message` is the server's HTTP error summary (system copy)",
-        "web/api/routes/intent.py:503": "#1332 blank-payload diagnostic: only reached when `not message or not message.strip()`, so repr() is '', None or whitespace, never content",
+        "web/api/routes/intent.py:543": "#1332 blank-payload diagnostic: only reached when `not message or not message.strip()`, so repr() is '', None or whitespace, never content",
         "services/process/registry.py:827": "`_escape_word(message)` is only reached after `_is_escape_command(message)`, a closed vocabulary of escape words",
     }
 
@@ -9260,7 +9263,8 @@ class TestSyncCredentialCallsInAsyncRatchet:
         # 2026-11-05: web/api/routes/integrations.py 2 -> 0, entry removed (#2284: _test_slack
         # reads through the offered-gated SlackConfigService.get_config, not the slot)
         "services/integrations/slack/oauth_handler.py": 2,
-        "services/config/llm_config_service.py": 1,
+        # 2026-12-05: services/config/llm_config_service.py 1 -> 0, entry removed (issue
+        # 2519: get_api_key no longer reads the server's keychain slot)
         "services/integrations/notion/notion_integration_router.py": 1,
         "services/mcp/consumer/notion_adapter.py": 1,
     }

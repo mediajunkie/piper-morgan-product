@@ -4,7 +4,7 @@ alt: ''
 caption: ''
 ---
 
-# Open, Then Hold
+# Stop the Presses!
 
 *November 4–7, 2026*
 
@@ -46,8 +46,9 @@ caption: ''
 # Beat 6: Where it stands now (re-check the week you write)
 
 - As of 12-05: all three things that held invitations are done. The narrower GitHub access and the published GitHub App closed by Dec 1. The single front door (one public beta address, the old alpha address forwarding to it) closed Dec 4 at 17:43, after your three setup steps
-- The hold itself has not lifted. The team's recommendation to you (Dec 4) is to lift it once one last check passes: a second account of yours can't take a GitHub login another account already holds
-- If it lifts before you write, that's your ending. If not, the ending is "everything that held the door is done, and the door is still yours to open"
+- Dec 5, 07:43: your own last check passed (a second account of yours was refused a GitHub login your first account already holds)
+- Dec 5, 07:52: you lifted the hold ("Yes, lift!"). Next, the invitation note goes out from your own mailbox
+- That's your ending: a month of holding the door, then opening it yourself. Re-check before you write whether the first invitations have actually gone out, and say only what has happened
 
 ---
 
@@ -63,6 +64,7 @@ caption: ''
 
 - Outline, not a draft ("AI prompts human"). Beat headings are working labels: rename, merge or cut freely.
 - Slot: Thu 2026-12-10, building, arc 3 (tentative per your 11-18 yes to the sketch). Title is the arc's working title: confirm or retitle before Sat 12-05's footer teases it.
+- Dateline: the beats run Nov 4 to 7, and beat 6 now ends on the Dec 5 lift. Either keep "November 4–7" and treat beat 6 as a coda, or widen it to "November 4 – December 5". Your call.
 - Correction to the calendar's sketch note: it wasn't a sign-in page, and a tester didn't report it. You saw your own login on GitHub's permission page during a call with a tester.
 
 ## Sources by beat (8 of 8 quotes re-opened at source)
@@ -74,7 +76,7 @@ caption: ''
 - Beat 3: Exec's Nov 4 log l227 (your words, verbatim), dl 3083, dl 3085 (an agent recording your words).
 - Beat 4: Nov 4 l46-48, dl 3095.
 - Beat 5: dl 3102 (recorded), dl 3135, dl 3175, PDR-008 l16 and l40.
-- Beat 6: issues 2342 (GitHub App, CLOSED 12-02), 2261 (narrow scope, CLOSED 11-28), 2282 (one public host, CLOSED 12-04 17:43 PT per GitHub, after xian's three provider steps finished 17:37), read 12-05. Lift recommendation: `docs/internal/planning/invite-lift-memo-2026-12-04.md` (PPM via Exec), whose one open condition is 2457's second-account check (OPEN 12-05). Earlier: the callback gap, disconnect-really-revokes and email authentication closed by 11-19.
+- Beat 6: issues 2342 (GitHub App, CLOSED 12-02), 2261 (narrow scope, CLOSED 11-28), 2282 (one public host, CLOSED 12-04 17:43 PT per GitHub, after xian's three provider steps finished 17:37), read 12-05. Lift recommendation: `docs/internal/planning/invite-lift-memo-2026-12-04.md` (PPM via Exec), whose last condition, 2457's second-account check, passed 12-05 07:43 (2457 CLOSED 12-05 07:47 PT per GitHub). Hold LIFTED 12-05 07:52, decisions.log (Exec relaying xian: "Yes, lift!"). The cohort note is HOST's text, sent by xian (PDR-008 3.3). Not yet confirmed sent as of 12-05 12:19: it is with you to edit and send (HOST's log). Separately, two self-host invitation notes (HOST's draft, CXO passed) are on your card, so the first invitations may include self-hosted ones. Re-check which went out, and to how many people by role, before beat 6 says anything about them. UPDATE 12-07 (Exec's log 11:23 and 12:41): invitations went out Mon Dec 7. xian sent the self-host note to one tester and invitations to all six waitlist people, each with its own code. The waitlist is now empty. Counts are by role only, with no names (rule 8). CONFIRMED 12-09 (Exec 01M9E7JQMQ, from Exec's 12-07 log 10:01 "xian: update sent (14)"): the update to existing testers went first, Mon Dec 7, reported by 10:01 (exact minute not recorded): 14 testers, the cohort note carrying your "What Piper is for" paragraph. So the Dec 7 order was: update to 14 existing testers, the self-host notes, then six waitlist invitations. Counts by role only. Earlier: the callback gap, disconnect-really-revokes and email authentication closed by 11-19.
 
 ## Already told elsewhere
 

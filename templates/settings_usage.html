@@ -1,0 +1,94 @@
+{% extends "layouts/app_shell.html" %}
+{# Issue 2572: admin Usage page. Every sentence a person reads here comes from #}
+{# services/admin/usage_words.py. The page shows counts and dates only. When the #}
+{# read fails it shows the could-not-read line and no headline and no table. #}
+
+{% block page_title %}{{ words.PAGE_TITLE }} - Piper Morgan{% endblock %}
+
+{% block head_extra %}
+<style>
+  .settings-container {
+    font-family: var(--font-family);
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+  }
+  .page-header { margin-bottom: var(--space-xl); }
+  .page-header h1 {
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-sm) 0;
+  }
+  .page-description, .usage-note, .usage-definitions p, .usage-load-failed {
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+    margin: 0 0 var(--space-sm) 0;
+  }
+  .usage-headline {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-md) 0;
+  }
+  .usage-definitions { margin-bottom: var(--space-lg); }
+  .usage-table-wrap { overflow-x: auto; }
+  .usage-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+  .usage-table th, .usage-table td {
+    text-align: left;
+    padding: var(--space-xs) var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: top;
+  }
+  .usage-table th { color: var(--color-text-secondary); font-weight: var(--font-weight-medium); }
+</style>
+{% endblock %}
+
+{% block main %}
+  {% set breadcrumbs = [
+    {"label": "Settings", "url": "/settings"},
+    {"label": words.PAGE_TITLE, "url": None}
+  ] %}
+  {% include 'components/breadcrumbs.html' %}
+
+  <div class="settings-container" id="usage-page">
+    <div class="page-header">
+      <h1>{{ words.PAGE_TITLE }}</h1>
+    </div>
+
+    {% if load_failed %}
+    <p class="usage-load-failed" id="usage-load-failed" role="alert">{{ words.LOAD_FAILED_LINE }}</p>
+    {% elif not overview.rows %}
+    <p class="usage-empty" id="usage-empty">{{ words.NO_ACCOUNTS_LINE }}</p>
+    {% else %}
+    <p class="usage-headline" id="usage-headline">{{ words.headline(overview.accounts, overview.more_than_one_day, overview.sent_in_7_days) }}</p>
+    <p class="usage-definitions" id="usage-definitions">{{ words.DEFINITIONS }}</p>
+    {% for kind, rows in overview.groups() %}
+    <h2 class="usage-group-heading" data-group="{{ kind }}">{{ words.GROUP_HEADINGS[kind] }}</h2>
+    <div class="usage-table-wrap">
+      <table class="usage-table" data-group="{{ kind }}">
+        <thead>
+          <tr>
+            {% for column in words.COLUMNS %}<th scope="col">{{ column }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr data-account="{{ row.label }}" data-kind="{{ row.kind }}">
+            <td>{{ row.label }}</td>
+            <td>{{ words.date_or_none_recorded(row.created) }}</td>
+            <td>{{ words.date_or_none_recorded(row.last_sign_in) }}</td>
+            <td>{{ words.YES if row.from_invite else words.NO }}</td>
+            <td>{{ row.conversations }}</td>
+            <td>{{ row.days_used }}</td>
+            <td>{{ row.messages_7d }}</td>
+            <td>{{ row.messages_30d }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+{% endblock %}

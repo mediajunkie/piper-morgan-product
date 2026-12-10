@@ -65,12 +65,21 @@ PROVIDER_MODELS: Dict[str, Dict[str, LLMModel]] = {
 
 MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
     "intent_classification":      {"model_tier": "default", ...},
-    "reasoning":                  {"model_tier": "heavy",   ...},
     "code_generation":            {"model_tier": "default", ...},
-    "github_content_generation":  {"model_tier": "heavy",   ...},
     "conversation":               {"model_tier": "default", ...},
+    "document_map":               {"model_tier": "light",   ...},
 }
 ```
+
+**Tier policy (issue 2548, Arch 2026-12-06).** The tier is code's choice:
+`default` for anything that answers the person; `light` for a sub-step whose
+output feeds another call (on Anthropic this tier is `claude-haiku-5-5` since
+2026-12-06, sent with the request shape in `MODEL_REQUEST_SHAPES`); `routing` for the inversion router alone (its own
+tier since 2026-12-06, so a move of the light tier never moves the router; a
+change to the routing tier's model is a router change under rule 7); `heavy` only with a `heavy_reason` string in the
+entry, which a census test requires. No entry is heavy today (`reasoning` and
+`github_content_generation` had no caller and were deleted). A name with no
+entry gets `UNKNOWN_TASK_CONFIG`, the default tier, and logs a warning.
 
 **Key invariant**: `MODEL_CONFIGS` contains **no provider field**. The
 provider is always resolved at runtime.
@@ -79,7 +88,7 @@ provider is always resolved at runtime.
 
 ```python
 def resolve_model(provider: LLMProvider, task_type: str) -> LLMModel:
-    config = MODEL_CONFIGS.get(task_type, MODEL_CONFIGS["reasoning"])
+    config = MODEL_CONFIGS.get(task_type, UNKNOWN_TASK_CONFIG)  # default tier; logs a warning
     tier = config.get("model_tier", "default")
     provider_models = PROVIDER_MODELS.get(provider.value, PROVIDER_MODELS["openai"])
     return provider_models.get(tier, provider_models["default"])
@@ -264,16 +273,16 @@ has been removed from every entry in `MODEL_CONFIGS`.
 
 ### Access Control
 
-- Keys loaded once at `LLMClient._init_clients()` time
+- Piper Morgan has no model key of its own; every account brings its own (xian, 2026-10-29; issue 2519, 2026-12-05). A key is resolved per request for the acting account (`services/llm/request_key.py`) and is never held by a long-lived client.
 - Never logged or included in error messages sent to users
-- `LLMConfigService` centralizes the keychain-first, env-var-fallback logic
+- `LLMConfigService.get_api_key` returns the key this request bound, or nothing. It reads no server keychain slot and no `*_API_KEY` environment variable (both removed by issue 2519, with startup validation, `keys list`, `keys validate` and the env-to-keychain migration script).
+- On a self-hosted copy, `python main.py keys add <provider>` (or `scripts/local_key_setup.py`) stores a key in the install-wide slot, and setup copies it into the first account's own row. That slot is a hand-off, read only by setup through `KeychainService`.
 
 ### Rotating a Key
 
 1. Generate new key at the provider
-2. Open Settings UI and paste new key (or run
-   `python scripts/migrate_keys_to_keychain.py`)
-3. Restart the server so `_init_clients()` picks up the new key
+2. Open Settings → LLM API Keys and paste the new key
+3. The next message uses it; no restart is needed
 4. Revoke the old key at the provider
 
 ---

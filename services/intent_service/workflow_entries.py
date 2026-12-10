@@ -30,6 +30,7 @@ from services.intent_service.delete_todo_pick import (
 )
 from services.intent_service.floor_write_ask import complete_todo_write_ask
 from services.intent_service.link_repo_ask import (
+    run_clarify_link_repo_project_workflow,
     run_clarify_link_repo_repository_workflow,
 )
 from services.intent_service.milestone_pick import (
@@ -2916,7 +2917,11 @@ async def run_link_repo_workflow(
         )
         return None
     canonical_handlers = intent_service.canonical_handlers
-    result = await canonical_handlers._handle_link_repo(intent, session_id, user_id)
+    # Issue 2526: the handler arms the which-repository question itself, so it needs
+    # the service that holds pending offers.
+    result = await canonical_handlers._handle_link_repo(
+        intent, session_id, user_id, intent_service=intent_service
+    )
     return await _finalize_canonical_rail_result(
         intent_service, intent, result, session_id, user_id
     )
@@ -4212,6 +4217,17 @@ def register_default_workflows() -> None:
             description="Re-ask the #2308 which-repository-to-link question on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
+        # Issue 2539 (CXO 2026-12-05): generic-accept landing for the armed "Which
+        # project should I link {repo} to?" question (link_repo_ask). effect: READ: a
+        # bare "yes" re-asks and re-arms for the same bound repository; the project-name
+        # answer arms the bound yes/no at the pop seam, and only that yes writes.
+        # action_triggered=False (the #1987 precedent).
+        "clarify_link_repo_project": WorkflowEntry(
+            entry_point=run_clarify_link_repo_project_workflow,
+            effect=EffectClass.READ,
+            description="Re-ask the 2539 which-project-to-link question on a bare affirmative",
+            requires_context=["pending_action", "intent_service"],
+        ),
         "reminder_clear_pick_target": WorkflowEntry(
             entry_point=run_reminder_clear_pick_target_workflow,
             effect=EffectClass.READ,
@@ -4350,6 +4366,12 @@ def register_default_workflows() -> None:
         # #2271 (PA's served run on 7ffd460640; Arch 11-06 15:59, the standing alias
         # rule): a third invented spelling for the same write, "link repo X to <project>".
         "link_repo_to_project": link_repo_entry,
+        # Issue 2539 (Web's served run on 0d82a686c6; Arch 2026-12-05, mail 01M93VNW4B,
+        # the standing alias rule of 11-06 15:59): a fourth invented spelling, emitted by
+        # the legacy classifier for "link owner/name" with no project. Same entry, every
+        # gate inherited; with no project the handler asks the armed which-project
+        # question and writes nothing.
+        "link_github_repo": link_repo_entry,
         # #1926 / #1595 Phase 3 (CXO's 2026-10-03 ruling, Arch's ruling
         # 2026-10-03 §2): the DESTRUCTIVE third of manage_repos — unlink_repo.
         # Confirms via the #1190 gate before anything executes (see
@@ -4824,6 +4846,11 @@ def register_default_workflows() -> None:
             # no rail key, so a question about one document fell through to the
             # category path with nothing bound. A question about one document is
             # the analyze op. Aliases are input-side only (never in the catalog).
+            # Issue 2541 (Arch 12-05, the op-local route): the alias stays. A question
+            # about one document still reaches analyze, which now asks one small mode
+            # call (fact or whole) after it binds the file, and answers a fact question
+            # instead of summarizing. A separate catalog entry for questions failed
+            # rule 7 three times (it moved unrelated rows on OpenAI).
             ["analyze_document", "analyze_file", "qa_document"],
         ),
         (

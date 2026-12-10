@@ -1726,39 +1726,21 @@ class CanonicalHandlers:
         try:
             from uuid import UUID
 
-            from services.database.session_factory import AsyncSessionFactory
             from services.domain.user_preference_manager import UserPreferenceManager
             from services.intent_service.calendar_offer_policy import (
                 decide_calendar_offer,
-            )
-            from services.repositories.user_trust_profile_repository import (
-                UserTrustProfileRepository,
-            )
-            from services.shared_types import TrustStage
-            from services.trust.trust_computation_service import (
-                TrustComputationService,
             )
 
             user_uuid = UUID(user_id)
             preference_manager = UserPreferenceManager()
             current_state = await preference_manager.get_calendar_setup_offer_state(user_uuid)
 
-            trust_stage = TrustStage.NEW
-            try:
-                async with AsyncSessionFactory.session_scope() as db_session:
-                    trust_repo = UserTrustProfileRepository(db_session)
-                    trust_service = TrustComputationService(trust_repo)
-                    resolved = await trust_service.get_trust_stage(user_uuid)
-                    if resolved is not None:
-                        trust_stage = resolved
-            except Exception as e:
-                logger.debug(f"Trust stage lookup failed for offer policy: {e}")
-
+            # No trust read (ADR-086; Arch's reader ruling 2026-12-06): this is a
+            # once-only setup prompt governed by its own offer state, not a grant.
             decision = decide_calendar_offer(
                 calendar_connected=False,
                 current_state=current_state,
                 user_intent_mentions_calendar=user_intent_mentions_calendar,
-                trust_stage=trust_stage,
             )
 
             if decision.new_state is not None and decision.new_state != current_state:
@@ -6295,7 +6277,11 @@ What would you like to set up first?"""
                 }
 
     async def _handle_link_repo(
-        self, intent: Intent, session_id: str, user_id: Optional[str] = None
+        self,
+        intent: Intent,
+        session_id: str,
+        user_id: Optional[str] = None,
+        intent_service: Any = None,
     ) -> Dict:
         """Link a GitHub repository to a project — the WRITE third of
         manage_repos (#1595 Phase 3, Arch's 2026-10-03 ruling,
@@ -6375,27 +6361,90 @@ What would you like to set up first?"""
             repo_name, project_name = resolve_link_repo_request(original_message)
 
         if not repo_name:
-            return {
-                "message": (
-                    "Which repository would you like to link? "
-                    "Please provide the repository name in owner/repo format "
-                    "(e.g., octocat/hello-world)."
-                ),
-                "intent": {
-                    "category": IntentCategoryEnum.PORTFOLIO.value,
-                    "action": "link_repo",
-                    "confidence": 1.0,
-                    "context": {"needs": "repo_name"},
-                },
-                "requires_clarification": True,
-            }
+            # Issue 2526 (2026-12-05, Arch's 11-06 15:59 (4)(b) carried to this path):
+            # the handler used to ask "Which repository would you like to link?" here
+            # with no carrier, so the answer on the next turn went nowhere (local
+            # measure, both providers: nothing linked 4 of 4, and one reply then said
+            # GitHub had to be connected first). An explicit imperative skips the
+            # consent ask (1510), so the armed question in ``link_repo_write_ask``
+            # never ran for "link a repo to Launch". Now this branch does what that ask
+            # does, through the same module: the project found, CXO's question ARMED on
+            # its own carrier; a named project that doesn't exist, the not-found line;
+            # no project named, or nowhere to arm, the not-sure statement. A question
+            # that cannot be armed is not asked (the #1730 rule).
+            from services.intent_service import link_repo_ask as _lra
+            from services.intent_service.write_confirm_words import NOT_SURE_STATEMENT
+
+            def _reply(message: str, context: Dict, clarify: bool) -> Dict:
+                return {
+                    "message": message,
+                    "intent": {
+                        "category": IntentCategoryEnum.PORTFOLIO.value,
+                        "action": "link_repo",
+                        "confidence": 1.0,
+                        "context": context,
+                    },
+                    "requires_clarification": clarify,
+                }
+
+            if not project_name:
+                return _reply(NOT_SURE_STATEMENT, {"needs": "repo_name"}, False)
+            project = await _lra.find_link_project(project_name, str(user_id))
+            if project is None:
+                return _reply(
+                    PROJECT_NOT_FOUND_LINE.format(name=project_name),
+                    {"project_name": project_name, "error": "project_not_found"},
+                    False,
+                )
+            asked = _lra.arm_which_repository(
+                getattr(intent_service, "workflow_offer_service", None),
+                session_id,
+                str(user_id),
+                project,
+                original_message,
+            )
+            if asked is None:
+                return _reply(NOT_SURE_STATEMENT, {"needs": "repo_name"}, False)
+            return _reply(
+                asked,
+                {"needs": "repo_name", _lra.REPOSITORY_PENDING_FLAG: True},
+                True,
+            )
 
         if not project_name:
+            # Issue 2539 (Arch reversing his 2526 statement for this branch; CXO's
+            # words, 2026-12-05). With only a statement here nothing listened for the
+            # person's next turn, and a bare project name went to the floor, which on
+            # OpenAI made up "GitHub isn't connected" 2 of 3. Now the which-project
+            # question is ARMED with the repository bound as typed; the answer arms the
+            # bound yes/no. When nothing can be armed (no session, no offer service) the
+            # 2526 statement stands, so this branch is never a question with no listener.
+            from services.intent_service import link_repo_ask as _lrp
+
+            asked = _lrp.arm_which_project(
+                getattr(intent_service, "workflow_offer_service", None),
+                session_id,
+                str(user_id),
+                repo_name,
+                original_message,
+            )
+            if asked is not None:
+                return {
+                    "message": asked,
+                    "intent": {
+                        "category": IntentCategoryEnum.PORTFOLIO.value,
+                        "action": "link_repo",
+                        "confidence": 1.0,
+                        "context": {
+                            "repo_name": repo_name,
+                            "needs": "project_name",
+                            _lrp.PROJECT_PENDING_FLAG: True,
+                        },
+                    },
+                    "requires_clarification": True,
+                }
             return {
-                "message": (
-                    f"Which project should I link {repo_name} to? "
-                    "Please tell me the project name."
-                ),
+                "message": LINK_REPO_NEEDS_PROJECT_LINE.format(repo=repo_name),
                 "intent": {
                     "category": IntentCategoryEnum.PORTFOLIO.value,
                     "action": "link_repo",
@@ -6405,7 +6454,7 @@ What would you like to set up first?"""
                         "needs": "project_name",
                     },
                 },
-                "requires_clarification": True,
+                "requires_clarification": False,
             }
 
         async with AsyncSessionFactory.session_scope() as session:
@@ -7044,20 +7093,28 @@ What would you like to set up first?"""
 _canonical_handlers = None
 
 
+# Issue 2526 (CXO, 2026-12-05, verbatim). A statement: no question mark, nothing armed.
+# ``{repo}`` is the owner/name exactly as the person typed it; the square brackets match
+# the status reply's hint ("link [owner/repo] to Launch").
+LINK_REPO_NEEDS_PROJECT_LINE = (
+    'To link {repo}, I also need the project. Say: "link {repo} to [project name]".'
+)
+
+
 def resolve_link_repo_request(message: str) -> Tuple[Optional[str], Optional[str]]:
     """link_repo's parse: ``(owner/name as typed, project name)``, either None.
 
     #2308: lifted unchanged out of ``CanonicalHandlers._handle_link_repo`` (#862's
     LINK branch) so the held write ask (``write_confirm_words.link_repo_write_ask``,
     ``link_repo_ask``) reads the SAME parse the handler writes from: the owner/name
-    from the message as typed, the project name from the lowercased message by the
-    two link patterns, trailing filler words dropped. Moved, not copied; same file,
+    from the message as typed, the project name by the two link patterns (case
+    ignored in the match, the name returned as typed since issue 2526), trailing
+    filler words dropped. Moved, not copied; same file,
     so TestBinderFileRatchet's per-file count is unchanged.
     """
     import re
 
     original_message = message or ""
-    message_lower = original_message.lower().strip()
 
     repo_name = None
     repo_match = re.search(r"([\w.-]+/[\w.-]+)", original_message)
@@ -7070,7 +7127,12 @@ def resolve_link_repo_request(message: str) -> Tuple[Optional[str], Optional[str
         r"\b(?:link|connect|add)\s+(?:(?:my|the|a)\s+)?(?:repo(?:sitory)?)\s+to\s+(?:(?:my|the)\s+)?(?:project\s+)?(.+)",
     ]
     for pattern in link_patterns:
-        match = re.search(pattern, message_lower, re.IGNORECASE)
+        # Issue 2526 (Arch, 2026-12-05; CXO's 2520 rule: a reply quotes the person's own
+        # word): the patterns carry IGNORECASE, so they run on the message as typed and
+        # the captured name keeps its case ("I couldn't find a project called 'Harbor'",
+        # not 'harbor'). The project lookup is case-insensitive, so what resolves is
+        # unchanged. The same two patterns; nothing new is matched.
+        match = re.search(pattern, original_message.strip(), re.IGNORECASE)
         if match:
             project_name = CanonicalHandlers._clean_trailing_words(match.group(1).strip())
             break

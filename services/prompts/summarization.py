@@ -168,6 +168,39 @@ Return only the JSON response:
 """
 
 
+# Issue 2534: the map call's prompt, one per piece of a long file. The model reads this;
+# no person does. "At most 5" and the 300-token cap on the task row are Arch's levers.
+DOCUMENT_MAP_PROMPT = (
+    "You are reading one part of a longer document. Return JSON with one key, "
+    '"points": a list of at most 5 short strings, the main points of this part with the '
+    "names, numbers, dates and decisions it states. Use only what this part says.\n\n"
+    "PART {n} OF {total}:\n\n{content}"
+)
+
+
+# Issue 2542 (Arch 2026-12-05, mail 01M9419P11): the reduce call asks for a BOUNDED
+# summary, so its reply has room inside the token cap and is not cut short. The bound is
+# one sentence added to the app's JSON summary prompt, before the content. The numbers
+# are Lead's (PROPOSED to Arch and CXO), checked by a measured run before landing.
+DOCUMENT_REDUCE_BOUND = (
+    "Keep the summary short: at most 5 key_findings, and at most 6 sections with at most "
+    "4 points each. Each finding and point is one sentence."
+)
+
+
+def get_document_reduce_prompt() -> str:
+    """Issue 2542: the JSON summary prompt with the bound, for the reduce call over a
+    long file's digests."""
+    marker = "Document content:\n{content}"
+    assert JSON_SUMMARY_PROMPT.count(marker) == 1
+    return JSON_SUMMARY_PROMPT.replace(marker, DOCUMENT_REDUCE_BOUND + "\n\n" + marker)
+
+
+def get_document_map_prompt() -> str:
+    """Issue 2534: the per-piece digest prompt."""
+    return DOCUMENT_MAP_PROMPT
+
+
 def get_json_summary_prompt() -> str:
     """Get the JSON mode summary prompt."""
     return JSON_SUMMARY_PROMPT

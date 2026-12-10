@@ -22,6 +22,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    Numeric,
     String,
     Text,
     TypeDecorator,
@@ -3623,6 +3624,118 @@ class FlooredActionCountDB(Base):
     site = Column(String(64), primary_key=True)
     day = Column(Date, primary_key=True)
     count = Column(Integer, nullable=False, server_default="0")
+
+
+class UserGrantDB(Base, TimestampMixin):
+    """Issue 2135, ADR-086: one thing a person has said Piper may do.
+
+    One row per (account, capability). ``state`` is ``granted``, ``revoked`` or
+    ``none`` (a row that exists only to remember a declined proposal). ``granted_how``
+    is ``offer`` (the person said yes to a proposal they were shown) or ``page`` (they
+    turned it on under "What Piper may do"). ``declined_at`` is when a proposal for
+    this capability was last declined; no new proposal is made for 14 days after it.
+    ``evidence`` is the counts behind an accepted proposal: numbers and short
+    references only, never content (HOST's custody condition).
+
+    Read and written only through ``services.trust.grants``. No row is ever created
+    by a migration, a model, an MCP call or another account. ``scripts/erase_user.py``
+    deletes an account's rows with the account.
+    """
+
+    __tablename__ = "user_grants"
+    __table_args__ = (
+        UniqueConstraint("user_id", "capability", name="uq_user_grants_user_capability"),
+        CheckConstraint("state IN ('granted', 'revoked', 'none')", name="ck_user_grants_state"),
+    )
+
+    id = Column(postgresql.UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(
+        postgresql.UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    capability = Column(String(40), nullable=False)
+    state = Column(String(16), nullable=False)
+    granted_at = Column(DateTime(timezone=True), nullable=True)
+    granted_how = Column(String(24), nullable=True)
+    revoked_at = Column(DateTime(timezone=True), nullable=True)
+    declined_at = Column(DateTime(timezone=True), nullable=True)
+    evidence = Column(postgresql.JSONB, nullable=True)
+
+
+class AccountSpendDB(Base, TimestampMixin):
+    """Issue 2547: Piper's count of what its model calls cost on one person's own key.
+
+    ONE row per account. ``period_key`` names the period the two totals belong to (a
+    day, ``YYYY-MM-DD`` in the person's timezone). A reader compares it with the
+    current period: a row from an earlier period counts as zero, so the count rolls
+    over with no job that could fail (HOST, mail 01M95Y8GY2). ``measured_usd`` is priced
+    from the provider's own token counts; ``estimated_usd`` is the upper estimate of
+    calls that returned no counts. ``cap_usd`` is the person's own limit, or NULL for
+    the default; it outlives the period. ``warned_at`` is when the 80% line was shown
+    this period.
+
+    Numbers only (HOST, mail 01M95WZ432): no prompt, reply, model output, key or key
+    tail. Written only by ``services.llm.account_spend_store``: the totals on the
+    settle path, the cap by the signed-in person's own Settings save.
+    ``scripts/erase_user.py`` deletes the row with the account.
+    """
+
+    __tablename__ = "account_spend"
+    __table_args__ = (UniqueConstraint("user_id", name="uq_account_spend_user"),)
+
+    id = Column(postgresql.UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(
+        postgresql.UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    period_key = Column(String(10), nullable=False)
+    measured_usd = Column(Numeric(14, 6), nullable=False, server_default="0")
+    estimated_usd = Column(Numeric(14, 6), nullable=False, server_default="0")
+    cap_usd = Column(Numeric(10, 2), nullable=True)
+    warned_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class PersonDB(Base, TimestampMixin):
+    """Issue 2573: one row per person xian invited or may invite (the people list).
+
+    Outside people's details, so readable and writable only through
+    ``services/admin/people_store.py``, by the admin-gated routes; never logged; deleted
+    with the linked account by the erase plan (and by ``ON DELETE CASCADE``).
+
+    ``status`` is one of the two things xian sets by hand: ``waitlisted`` or ``invited``.
+    "Account made" (``user_id`` is set) and "active" (the linked account sent a message on
+    a day) are derived at read and never stored. ``invite_code_masked`` is the first four
+    characters, an ellipsis and the last four; ``invite_code_sha256`` is the hex digest of
+    the whole code, used only to match a row to ``invite_tokens``. The code itself is
+    never stored here. ``note`` is plain text and never rendered as HTML.
+    """
+
+    __tablename__ = "people"
+    __table_args__ = (
+        UniqueConstraint("address", name="uq_people_address"),
+        CheckConstraint(
+            "source IN ('waitlist', 'inner_circle', 'alpha', 'other')", name="ck_people_source"
+        ),
+        CheckConstraint("status IN ('waitlisted', 'invited')", name="ck_people_status"),
+    )
+
+    id = Column(postgresql.UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    address = Column(String(320), nullable=False)
+    name = Column(String(200), nullable=True)
+    source = Column(String(20), nullable=False)
+    status = Column(String(20), nullable=False)
+    invited_on = Column(Date, nullable=True)
+    invite_code_masked = Column(String(16), nullable=True)
+    invite_code_sha256 = Column(String(64), nullable=True)
+    user_id = Column(
+        postgresql.UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True,
+    )
+    note = Column(String(500), nullable=True)
 
 
 class OwnerSetupMarkerDB(Base):

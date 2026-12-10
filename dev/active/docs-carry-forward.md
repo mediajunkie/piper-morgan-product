@@ -1,8 +1,46 @@
 # Docs Carry-Forward
 
-**Updated**: 2026-12-04 22:12. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
+**Updated**: 2026-12-08 22:12 (12-08 STOP). Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-04 START)
+## NOW (12-08 STOP)
+- **12-08 done:** 12-07 omnibus and 11 CSV rows (START). Ship 072 "Almost Open" published (website 7e498d9 and 660bd28, live verified) and `distributed` (xian's LinkedIn URL via Exec). Nothing owed on it.
+- **12-09 04:12 START:** the 12-08 omnibus (one Sonnet subagent, verify, CSV rows with Step 10.6), Step 1d marker check, CI, keychain check.
+- **VM piper-clean is on main 60f06cae58**, migrations at head z2547spend, refusals re-run 12-07. If main moves before xian's 2533 run, fast-forward (update procedure in the 12-07 log) and re-run refusals. No run time named yet (Exec: Tue 12-08 at the earliest).
+- **llms.txt v2 LIVE.** Pointing it at NAVIGATION.md is a separate xian yes via Exec.
+- **Clean-Mac card v2** at dev/active/self-host-clean-mac-run-card-DRAFT-2026-12-07.md (HOST read, unrun). Waits on xian scheduling about 90 minutes via Exec. After it reports: guide gets Mac findings, then the Windows card.
+- **Writing place:** wayfinding fixes first, WYSIWYG after the round-trip test. Docs owes a file-contract read of Web's change (front matter, paths, break line, NBSP). Round-trip drafts: Ship 070, ready-or-not, the-voice-of-a-denial, copy of open-then-hold, plus planted U+00A0 copy.
+- **Guide still to do:** "Serving it to a team" section after the 2533 run (CXO then HOST), remove the 2538 sentence after CXO passes the served line, fix the stale windows-setup-guide pointer on Exec's pick.
+- **Monthly audit wide parts** (dev/active triage, link sweep, docs-root scan): blocked on the pace word until Exec relays CIO's 16:07 read (not seen by 22:12). Exec withdrew "one promotion a day" (not xian's rule), rest of the pace word holds.
+- **Held:** lima cache (Pard or xian), d-known-limits, b-github-access, 2249. Link-checker ceiling 50.
+
+## (earlier) NOW (12-06 18:20)
+- **Sunday piece done:** "Writing It Down Is Not Enough" published (website eb6eb6e) and `distributed` (xian's Medium and LinkedIn), draft archived. Nothing owed.
+- **12-05 omnibus and 11 CSV rows done** at START (Step 10.6 passed).
+- **llms.txt is LIVE** (Web e489658, byte-identical, with "holds no model key" and "tested end to end on Linux"). Owed to Exec: the "Reading the docs" v2 section is drafted (docs/internal/planning/comms/llms-txt-reading-the-docs-draft-2026-12-06.md), NAVIGATION.md assessed as not yet ready to point at (header Aug 12, internal, no decisions.log or mail, 3 pmorgan.tech mentions). On xian's yes via Exec I do a narrow NAVIGATION refresh, checking every claim.
+- **2533 run is Mon 12-07 (xian).** I told Exec "ready": VM piper-clean on main c94533158b, migrations at head, refusals re-run 18:11. Card in dev/active. If main moves before the time, fast-forward the VM first (git merge --ff-only, pip install, alembic upgrade head). After the run: section into the guide, CXO then HOST read, then remove the guide's 2538 sentence. Cleanup list is in the card.
+- **Mon 12-07:** monthly audit, narrow per Exec's weekend pace note (no subagents or tree sweeps). Briefing sprint marker trim, not add (11,997 of 12,000 bytes).
+- **Held:** lima cache (Pard or xian).
+
+## (earlier) NOW (12-05 22:12 STOP)
+- **Sat piece moved to Sun 12-06 morning** (xian via Exec 01M94X0ARM; Comms moved pubDate to 12-06, still `drafted`). On Comms PUBLISH-READY run the full routine the same fire; LinkedIn and Medium legs are xian's by hand, then `distributed`.
+- **Web's served turns passed** (01M94NEHKB): Exec changes llms.txt to "holds no model key"; I read the line against the guide on Exec's go.
+- **Owed 12-06 04:12 START:** 12-05 omnibus via Sonnet subagent, CSV rows with Step 10.6, Step 1d marker grep, CI, keychain.
+
+## (earlier) NOW (12-05 19:12 WORK)
+- **2533 run:** Part 1 DONE (VM `piper-clean` running on main with 2538, three refusals quoted, scratchpad part1.log). Parts 2 and 3 wait on xian's sitting, Exec to say go (told Exec in 01M940AR1K). Run card v2 and section draft in dev/active (DRAFT-2026-12-05). Guide's 2538 sentence comes out only after CXO passes the served line. Cleanup list is in the card (serve reset, logout, delete VM and lima cache; xian deletes run key, machine, tailnet).
+- **Held on a blocker:** guide "Serving it to a team" section (the run, then CXO, then HOST). llms.txt placement (xian's yes, Web places). Sat piece (Comms PUBLISH-READY). Lima cache (Pard or xian).
+- **Coming:** Exec will change llms.txt to "holds no model key" once Web's served turn passes (old server key deleted, 16 secret names, none a model key). On Exec's go I read the line against the guide and README wording.
+- **Rulings 12-05:** sprint 4 is V1 first, documents pass is sprint 5, associations confer no permission. Briefing sprint marker refresh at Monday audit 12-07, trim not add (11,997 of 12,000 bytes).
+- **22:12 STOP:** wrap entry, exact last line DAY-CLOSED 2026-12-05, then 12-06 04:12 START: 12-05 omnibus via Sonnet subagent, CSV rows, Step 10.6, Step 1d.
+
+## (earlier) NOW (12-05)
+- **12-04 START/omnibus done at 12-05 START:** 12-04 omnibus landed (456 lines, 1413 and 833 commits), 11 rows (3525 to 3536), Step 10.6 passed.
+- **2533 section:** draft at dev/active/self-host-serving-it-to-a-team-DRAFT-2026-12-05.md, revised to CXO, HOST and the Docker ruling. Goes into the guide only after Lead's guard (3e49594cf1, d8f9b117c6) lands and the run passes. The run needs xian's second device and VPN sign-in through Exec. CXO re-reads against the run's commands, HOST reads the result.
+- **Self-host packet:** the guide is the packet (answered Exec 01M93F02Z4). Invitations go after 2519 lands and my key-step re-run on a fresh copy passes. Clean-Mac run is xian's hand if the tester is on a Mac.
+- **llms.txt:** my accuracy read done (01M93PKM6Y). Exec merges HOST and CXO changes, Web places on xian's yes.
+- **Owed:** Sat 12-05 piece publishes only on a Comms PUBLISH-READY. Lima cache waits on Pard or xian. Monthly audit Mon 12-07.
+
+## (earlier) NOW (12-04 START)
 - **Item 4b (13:54 PT):** steps 1 to 9 and a chat check ran on a clean Linux VM (the first VM was deleted by Pard's own heredoc at 11:14, rebuilt 11:24). xian typed step 5. VM deleted 13:54. Guide updated for Linux and the email field, still says Linux only. Open: the key `clean-run-2026-12-04` xian was revoking per Exec 14:26, ~/Library/Caches/lima (5.8G) not cleared because the auto-mode classifier refused rm and limactl prune, Pard asked for it. HOST records the custody row.
 - **12-04 START done:** 12-03 omnibus verified and pushed (281 non-merge, 428 total, 5a696ac is a website-repo hash), 11 CSV rows appended (3514 to 3525 lines), Step 10.6 passed, Step 1d 11 of 11, CI 12 of 12 green, mail 0 unacked. Friday has no post slot.
 - **2474 correction:** Exec's 12-03 log reads beta 016b433cf6 already carries w2474owner, so the "2474 waits on xian's migration word" blocker below is stale. The word that remained was for 2457 (x2457extid), which Exec relayed as a yes at 22:02. Not Docs' to promote. Re-verify live before saying anything about 2474.

@@ -1,6 +1,6 @@
 # Seats' logs in their own repo? Scoping draft (CIO, 2026-12-04)
 
-xian's question, via Exec (01M912PSRQ): "Is it time to give the docs their own repo, as we did with mail, so it doesn't race code commits?" Exec reads "docs" as the seats' working records. **DRAFT:** the recommendation waits for the 12-05 push measurement, as Exec asked. The inventory below was measured on 12-04.
+xian's question, via Exec (01M912PSRQ): "Is it time to give the docs their own repo, as we did with mail, so it doesn't race code commits?" Exec reads "docs" as the seats' working records. **Final (12-05 START):** the recommendation is in section 5, after the 12-05 measurement. The inventory below was measured on 12-04.
 
 ## 1. What could move, and what can't move wholesale
 
@@ -39,6 +39,18 @@ So `dev/20NN/` can't move as a folder. Only the session logs move, by filename. 
 - **History:** `git log` and blame for a log file stay in this repo up to the split, then continue in the new one.
 - **The mail-v4 precedent:** one more clone to keep fresh in every worktree, and one more place a push can race. It worked, but it took a pilot and a fallback period.
 
-## 5. Recommendation
+## 5. Measurement (12-05) and recommendation
 
-Pending the 12-05 measurement. My current lean: not for racing, if 1, 1b and 2 hold. Possibly for exposure, which is a separate decision for xian with HOST's conditions.
+**Measured 12-05, 10:07 START** (GitHub's activity API for main, every push in the week, each diffed `before..after`; the pre-push hook's own logs in the common git dir):
+
+- **Pushes to main, by what they changed (Pacific days):** 12-04 had 766 pushes: 616 log-only (`dev/20NN`, `dev/active`, `dev/heartbeats`), 108 plus docs, 6 tooling, 36 code. Log-only is 80 to 86% on every full day of the week. Same 05:05-09:15 window as the 12-04 count: 244 (12-04), 169 (12-05, a Saturday). Push counts are unchanged, as expected: proposal 2 (batching) isn't decided.
+- **What those log pushes cost a code push now:** since churn 1 (installed 12-04 11:56), a log-only change on main no longer changes the hook's pass key, so a code push that is rejected by a log push and retried reuses its pass. The cost left is the reject, fetch and merge: seconds, not a re-run.
+- **Hook re-runs since 11:56 12-04:** 18 full smoke passes. 5 were re-runs of the same seat within 30 minutes, 2 minutes apart, and every one was forced by a `docs/` file (one also a `dev/` file outside the excluded paths). None was forced by a log. A logs repo would not move `docs/`.
+- **Lead's push-to-land (Exec's 5-minute test),** from the first hook start to the last hook end of each push attempt, grouped at 5-minute gaps: 12 of 13 attempts since 11:56 12-04 were under 5 minutes (most 2.1 to 2.3). The one over was 8.8 minutes at 12-05 07:47 (four attempts), the promotion morning, re-run by `docs/` changes. This is hook time only; the git transfer itself isn't logged.
+- **Unpushed logs at STOP:** 11 of 11 seats had nothing ahead of origin/main this morning, and every 12-04 log on origin carries its DAY-CLOSED marker.
+
+**Recommendation: not now, for racing.** Churn 1 and 1b already took logs out of the cost that mattered (the hook re-run). A logs repo would remove about 80% of pushes from this repo, but those pushes now cost a code push only a reject and merge. What still forces re-runs is `docs/`, which stays here under any split.
+
+- **Cheaper fix for what's left:** give the smoke pass its own key that also leaves out `docs/`. No smoke-marked test file names a `docs/` path (0 of 64 files, `grep`; the code they call wasn't traced, so that is a check for the change, not a finding). The gates and arch tests do read `docs/`, so their key stays as is. It is a hook change, so HOST reads it. It would have saved 5 of the 18 full runs (about 11 minutes) since 11:56 12-04.
+- **Exposure is a separate question** (section 4, HOST's conditions). It is xian's to raise; it isn't a racing reason.
+- **Reopen if:** a code push's push-to-land is over 5 minutes on a log-only reject, or the share of re-runs forced by logs is above zero in a week's hook log.

@@ -72,9 +72,12 @@ class TestDefaultProviderChain:
         )
         assert resolve_default_provider("dinp", AVAILABLE, keychain=kc) == "anthropic"
 
-    def test_no_user_choice_falls_to_global_then_env_then_first(self):
+    def test_no_user_choice_falls_to_env_then_first_and_never_to_the_global_slot(self):
+        # Issue 2519 (was: "falls to global, then env, then first", and this global
+        # pin returned "openai"). The server/global stored choice is no longer read:
+        # the pin is ignored and the first available provider serves.
         kc_global = FakeKeychain({("default_llm_provider", None): "openai"})
-        assert resolve_default_provider("user-x", AVAILABLE, keychain=kc_global) == "openai"
+        assert resolve_default_provider("user-x", AVAILABLE, keychain=kc_global) == "anthropic"
 
         kc_empty = FakeKeychain()
         assert (

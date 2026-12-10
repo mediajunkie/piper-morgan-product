@@ -186,8 +186,8 @@ def resolve_default_provider(
 ) -> Optional[str]:
     """Resolve the provider to use for the acting principal.
 
-    Chain: the user's own stored choice -> the server/global stored choice ->
-    the env default -> first available. Every step is validated against
+    Chain: the user's own stored choice -> the env default name -> first
+    available (issue 2519 removed the server/global stored choice). Every step is validated against
     ``available`` (already consent-filtered by the caller), so a stored choice
     pointing at an unavailable/de-authorized provider falls through instead of
     hard-failing (PM 2026-07-16: selection must never lock a user out).
@@ -210,16 +210,13 @@ def resolve_default_provider(
                     choice=choice,
                     available=available,
                 )
-        except Exception as e:  # silent-ok: selection falls through to the server default; failure never widens access, only affects which authorized provider serves (#1415)
+        except Exception as e:  # silent-ok: selection falls through to the default name; failure never widens access, only affects which authorized provider serves (#1415)
             logger.warning("user_provider_choice_read_failed", error=str(e))
 
-    try:
-        # global-ok: server-level default — the per-user slot was checked first (#1415)
-        choice = kc.get_api_key(DEFAULT_SLOT)
-        if choice and choice in available:
-            return choice
-    except Exception as e:  # silent-ok: selection falls through to the env default; failure never widens access (#1415)
-        logger.warning("server_provider_choice_read_failed", error=str(e))
+    # Issue 2519 (2026-12-05): the server/global stored choice used to be read here,
+    # between the user's own choice and the env default name. It was a single-user
+    # remnant: a provider NAME with no principal. It is gone; an account with no
+    # stored choice takes the default name, then the first provider it has a key for.
 
     if env_default and env_default in available:
         return env_default

@@ -51,7 +51,14 @@ def test_each_deploy_step_has_its_ruled_limit(jobs, job, name, step_id, minutes,
     # Above the longest measured step plus everything flyctl itself waits for, so the
     # limit fires only on a real hang.
     assert minutes * 60 > measured + FLYCTL_WAIT_SECONDS
-    assert f"--wait-timeout {FLYCTL_WAIT_SECONDS}" in step["run"]
+    # Issue 2523: the staging step runs its flyctl deploy through a script (one retry on
+    # one Fly-side failure shape), so the wait flag is read from the script it names.
+    run = step["run"]
+    if "scripts/staging_deploy_with_one_retry.sh" in run:
+        run = (WORKFLOW.parents[2] / "scripts" / "staging_deploy_with_one_retry.sh").read_text(
+            encoding="utf-8"
+        )
+    assert f"--wait-timeout {FLYCTL_WAIT_SECONDS}" in run
     assert "continue-on-error" not in step
 
 

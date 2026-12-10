@@ -49,8 +49,18 @@ def _row(usd, provider="openai", date=TODAY):
 
 
 def test_the_ruled_numbers():
-    assert binder.PROVIDER_DAY_CEILING_USD == {"openai": 4.00}
+    # xian, 2026-12-05 (Exec's relays 01M94EXYC6 and 01M94F4XAC): Anthropic test spend stops
+    # at $10 a day, with no month line; his approval for a larger run lifts the day line
+    # for that run. OpenAI is unchanged and its line is absolute.
+    assert binder.PROVIDER_DAY_CEILING_USD == {"openai": 4.00, "anthropic": 10.00}
     assert binder.PROVIDER_MONTH_CEILING_USD == {"openai": 20.00}
+    assert binder.DAY_LINE_LIFTED_BY_APPROVAL == ("anthropic",)
+    # Counted-only is empty since Anthropic got its line. Every known provider is capped
+    # or counted, never both, and none is neither.
+    assert binder.PROVIDER_COUNTED_ONLY == ()
+    capped, counted = set(binder.PROVIDER_DAY_CEILING_USD), set(binder.PROVIDER_COUNTED_ONLY)
+    assert capped.isdisjoint(counted)
+    assert capped | counted == set(binder.KNOWN_PROVIDERS)
     assert binder.PER_RUN_USD_WITHOUT_ASKING == 10.00  # the per-run word stands
 
 
@@ -120,11 +130,357 @@ def test_last_month_and_other_providers_do_not_count(env, own_spend_ledger):
         pass
 
 
-def test_anthropic_has_no_ceiling_and_never_reads_the_ledger(env, own_spend_ledger):
-    own_spend_ledger.unlink()  # a missing ledger would refuse a capped provider
+# --- anthropic: counted and printed, never refused (a meter, not a guard) -----------
+
+
+APPROVAL = "01M94F4XACHR9B3EE8FHKWDYHJ"  # shaped like a mail id; the binder checks the shape
+
+
+def test_an_anthropic_run_inside_its_day_line_starts_and_is_written_to_the_ledger(
+    env, own_spend_ledger, capsys
+):
+    """Since 2026-12-05 Anthropic has a refusing day line of $10 and no month line. This
+    test was the counted-only one; the run is still written and its totals printed."""
+    _write(own_spend_ledger, _row(3.50, provider="anthropic"), _row(3.90))
+    with binder.developer_keys_bound(providers=("anthropic",), max_usd=0.40):
+        pass
+    out = capsys.readouterr().out
+    assert (
+        "anthropic before this run: $3.50 of $10.00 today, $3.50 this month "
+        "(no month line), all seats." in out
+    )
+    rows = [json.loads(line) for line in own_spend_ledger.read_text().splitlines()]
+    assert len(rows) == 3
+    assert rows[-1]["provider"] == "anthropic" and rows[-1]["usd"] == 0.0
+    assert set(rows[-1]) == {"provider", "date", "at", "usd", "run"}  # never a key or a prompt
+    assert "approved" not in rows[-1]["run"]
+
+
+@pytest.mark.parametrize(
+    "held,cap,starts",
+    [
+        (0.0, 10.00, True),
+        (6.00, 4.00, True),
+        (6.01, 4.00, False),
+        (9.99, 0.02, False),
+        (50.00, 5.00, False),
+    ],
+)
+def test_an_anthropic_run_whose_cap_would_pass_ten_dollars_today_refuses(
+    env, own_spend_ledger, held, cap, starts
+):
+    """Was ``test_no_amount_recorded_refuses_an_anthropic_run`` (the meter never refused).
+    xian's line: today's total plus the run's cap may not pass $10. A $10 cap still fits
+    a fresh day, so his $10-a-run word holds."""
+    _write(own_spend_ledger, _row(held, provider="anthropic"))
+    if starts:
+        with binder.developer_keys_bound(providers=("anthropic",), max_usd=cap):
+            pass
+        return
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(providers=("anthropic",), max_usd=cap):
+            pytest.fail("the block ran")
+    assert "$10.00 day ceiling" in str(exc.value)
+    assert "--approved-by" in str(exc.value)  # the refusal says how a larger run is allowed
+
+
+def test_last_months_anthropic_spend_never_refuses_there_is_no_month_line(env, own_spend_ledger):
+    earlier = TODAY[:8] + ("01" if TODAY[8:] != "01" else "02")
+    _write(own_spend_ledger, _row(500.00, provider="anthropic", date=earlier))
     with binder.developer_keys_bound(providers=("anthropic",), max_usd=9.00):
         pass
+
+
+def test_xians_approval_lifts_the_anthropic_day_line_for_that_run_and_the_row_says_so(
+    env, own_spend_ledger, capsys
+):
+    """Exec's relay of xian's word (01M94F4XAC): "an approved relay lifts the day line
+    for that one run", recorded in the ledger as approved."""
+    _write(own_spend_ledger, _row(9.50, provider="anthropic"))
+    with binder.developer_keys_bound(providers=("anthropic",), max_usd=25.00, approved_by=APPROVAL):
+        pass
+    out = capsys.readouterr().out
+    assert (
+        f"passes the day line ON APPROVAL {APPROVAL} (a mail from exec, sent today), "
+        "for this run only. An approved run may be capped at $25.00 at most." in out
+    )
+    assert "$9.50 of $10.00 today" in out  # the printed line carries the day's total
+    last = json.loads(own_spend_ledger.read_text().splitlines()[-1])
+    assert last["provider"] == "anthropic" and f"(approved by {APPROVAL})" in last["run"]
+    # The next run, with no approval, is refused again: the lift was for that run only.
+    with pytest.raises(SystemExit):
+        with binder.developer_keys_bound(providers=("anthropic",), max_usd=1.00):
+            pytest.fail("the block ran")
+
+
+def test_a_relay_id_that_already_paid_for_a_run_today_is_refused_and_names_that_run(
+    env, own_spend_ledger
+):
+    """Arch's ask, HOST's yes: one relay id is for one run, read from the ledger's own
+    ``(approved by <id>)`` mark. No new store."""
+    used = {**_row(7.25, provider="anthropic"), "run": f"price_pieces.py (approved by {APPROVAL})"}
+    _write(own_spend_ledger, used)
+    assert binder.approval_used_today(APPROVAL) == f"price_pieces.py (approved by {APPROVAL})"
+    for cap in (1.00, 12.00, 25.00):  # under the line, over it, at the maximum
+        with pytest.raises(SystemExit) as exc:
+            with binder.developer_keys_bound(
+                providers=("anthropic",), max_usd=cap, approved_by=APPROVAL
+            ):
+                pytest.fail("the block ran")
+        assert "was already used today by a run that spent on it" in str(exc.value)
+        assert "price_pieces.py" in str(exc.value)
+    # A different relay id is not affected.
+    other = "01M94F4XACHR9B3EE8FHKWDYHK"
+    assert binder.approval_used_today(other) is None
+
+
+def test_an_approved_run_that_spent_nothing_does_not_burn_its_id(env, own_spend_ledger):
+    """HOST's case. The binder writes a row even for a run that made no call, a row of
+    zero. Such a row carries the mark and does NOT count as use; only a row that spent
+    does. So a run that failed before its first call can be run again on the same id."""
+    _write(own_spend_ledger, _row(9.50, provider="anthropic"))
+    with binder.developer_keys_bound(providers=("anthropic",), max_usd=2.00, approved_by=APPROVAL):
+        pass  # no call, so the row written is $0
+    last = json.loads(own_spend_ledger.read_text().splitlines()[-1])
+    assert last["usd"] == 0.0 and last["run"].endswith(f"(approved by {APPROVAL})")
+    assert binder.approval_used_today(APPROVAL) is None
+    with binder.developer_keys_bound(providers=("anthropic",), max_usd=2.00, approved_by=APPROVAL):
+        pass  # the same id starts again
+
+
+def test_a_use_on_another_day_is_not_looked_at(env, own_spend_ledger):
+    """Yesterday's id is refused by the same-day rule on the mail; the ledger check
+    reads today's rows only."""
+    yesterday = {
+        **_row(7.25, provider="anthropic", date="2026-12-03"),
+        "run": f"x.py (approved by {APPROVAL})",
+    }
+    _write(own_spend_ledger, yesterday)
+    assert binder.approval_used_today(APPROVAL) is None
+
+
+def test_the_used_check_adds_no_store():
+    import inspect
+
+    src = inspect.getsource(binder.approval_used_today)
+    assert "SPEND_LEDGER_PATH" in src
+    for write in (".write", '"a"', '"w"', "open("):
+        assert write not in src, write
+
+
+def test_an_approval_under_ten_dollars_also_passes_the_day_line(env, own_spend_ledger):
+    """The lift is the approval, not the size of the cap: a small approved run on a day
+    that is already at the line starts."""
+    _write(own_spend_ledger, _row(9.90, provider="anthropic"))
+    with binder.developer_keys_bound(providers=("anthropic",), max_usd=2.00, approved_by=APPROVAL):
+        pass
+
+
+@pytest.mark.parametrize("bad", ["yes", "xian said ok", "01M7", ""])
+def test_something_that_is_not_a_mail_id_lifts_nothing(env, own_spend_ledger, bad):
+    _write(own_spend_ledger, _row(9.90, provider="anthropic"))
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(providers=("anthropic",), max_usd=2.00, approved_by=bad):
+            pytest.fail("the block ran")
+    assert "$10.00 day ceiling" in str(exc.value)
+
+
+# --- HOST's condition: the id must be a mail Exec really sent ---------------------------
+
+
+def _mail_repo(tmp_path, messages):
+    """A git repository shaped like the mail repo, with ``origin/main`` pointing at a
+    commit that holds ``messages``: {mail id: front matter 'from' value}."""
+    import subprocess
+
+    repo = tmp_path / "mail"
+    day = repo / "messages" / "2026" / "12" / "05"
+    day.mkdir(parents=True)
+    for mail_id, value in messages.items():
+        sender, sent_at = value if isinstance(value, tuple) else (value, f"{TODAY}T10:00:00-08:00")
+        stamp = f"sent_at: '{sent_at}'\n" if sent_at is not None else ""
+        (day / f"{mail_id}.md").write_text(
+            f"---\nid: {mail_id}\nfrom: {sender}\nto:\n- lead\n{stamp}---\n\nfrom: exec\n",
+            "utf-8",
+        )
+
+    def git(*args):
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repo),
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@example.invalid",
+                *args,
+            ],
+            check=True,
+            capture_output=True,
+        )
+
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-q", "-m", "mail")
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
+    return repo
+
+
+def test_only_a_mail_from_exec_counts_as_an_approval(
+    env, tmp_path, monkeypatch, approvals_are_looked_up_in_no_real_mail_repo
+):
+    real = approvals_are_looked_up_in_no_real_mail_repo
+    from_arch = "01M94F086DVNY4GVDR3EYKPNZM"
+    not_there = "01M94ZZZZZZZZZZZZZZZZZZZZZ"
+    monkeypatch.setattr(
+        binder, "MAIL_REPO", _mail_repo(tmp_path, {APPROVAL: "exec", from_arch: "arch"})
+    )
+    assert real(APPROVAL) is True
+    # A mail from another seat, even one whose BODY says "from: exec" (the fixture's does).
+    assert real(from_arch) is False
+    assert real(not_there) is False  # the right shape, no such mail
+    assert real("yes") is False and real("") is False and real(None) is False
+
+
+def test_an_approval_mail_must_have_been_sent_today_pacific(
+    env, tmp_path, monkeypatch, approvals_are_looked_up_in_no_real_mail_repo
+):
+    """HOST (mail 01M94FX36X): the relay is a same-day act. An old mail of Exec's cannot
+    be replayed on another day."""
+    real = approvals_are_looked_up_in_no_real_mail_repo
+    ids = {
+        "today": "01M94F4XACHR9B3EE8FHKWDYH1",
+        "last_week": "01M94F4XACHR9B3EE8FHKWDYH2",
+        "no_stamp": "01M94F4XACHR9B3EE8FHKWDYH3",
+        "bad_stamp": "01M94F4XACHR9B3EE8FHKWDYH4",
+        "no_zone": "01M94F4XACHR9B3EE8FHKWDYH5",
+        "utc_today": "01M94F4XACHR9B3EE8FHKWDYH6",
+    }
+    repo = _mail_repo(
+        tmp_path,
+        {
+            ids["today"]: ("exec", f"{TODAY}T00:00:01-08:00"),
+            ids["last_week"]: ("exec", "2026-11-28T10:00:00-08:00"),
+            ids["no_stamp"]: ("exec", None),
+            ids["bad_stamp"]: ("exec", "this afternoon"),
+            ids["no_zone"]: ("exec", f"{TODAY}T10:00:00"),
+            # Noon Pacific today, written in UTC: the day is judged in Pacific.
+            ids["utc_today"]: ("exec", f"{TODAY}T20:00:00+00:00"),
+        },
+    )
+    monkeypatch.setattr(binder, "MAIL_REPO", repo)
+    assert real(ids["today"]) is True
+    assert real(ids["utc_today"]) is True
+    for stale in ("last_week", "no_stamp", "bad_stamp", "no_zone"):
+        assert real(ids[stale]) is False, stale
+
+
+def test_an_approved_run_has_a_maximum_and_the_older_rule_uses_the_same_lookup(
+    env, own_spend_ledger, monkeypatch
+):
+    """HOST's two other asks. An approval is for a bounded run: nothing above $25 starts,
+    approved or not. And a cap above $10 needs an id that is Exec's mail of today, not
+    only one of the right shape."""
+    assert binder.MAX_APPROVED_RUN_USD == 25.00
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(
+            providers=("anthropic",), max_usd=25.01, approved_by=APPROVAL
+        ):
+            pytest.fail("the block ran")
+    assert "$25.00, the most an approved run may spend" in str(exc.value)
+    with binder.developer_keys_bound(providers=("anthropic",), max_usd=25.00, approved_by=APPROVAL):
+        pass
+    monkeypatch.setattr(binder, "approval_is_exec_mail", lambda mail_id: False)
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(
+            providers=("anthropic",), max_usd=12.00, approved_by=APPROVAL
+        ):
+            pytest.fail("the block ran")
+    assert "is not a mail Exec sent today" in str(exc.value)
+
+
+def test_no_mail_repo_or_a_git_error_fails_closed(
+    tmp_path, monkeypatch, approvals_are_looked_up_in_no_real_mail_repo
+):
+    real = approvals_are_looked_up_in_no_real_mail_repo
+    monkeypatch.setattr(binder, "MAIL_REPO", tmp_path / "no-such-clone")
+    assert real(APPROVAL) is False
+    (tmp_path / "not-a-repo").mkdir()
+    monkeypatch.setattr(binder, "MAIL_REPO", tmp_path / "not-a-repo")
+    assert real(APPROVAL) is False
+
+
+def test_an_id_of_the_right_shape_that_is_not_execs_mail_lifts_nothing(
+    env, own_spend_ledger, monkeypatch
+):
+    """The case HOST named: a seat inventing an id."""
+    monkeypatch.setattr(binder, "approval_is_exec_mail", lambda mail_id: False)
+    _write(own_spend_ledger, _row(9.90, provider="anthropic"))
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(
+            providers=("anthropic",), max_usd=2.00, approved_by=APPROVAL
+        ):
+            pytest.fail("the block ran")
+    assert "$10.00 day ceiling" in str(exc.value)
+    assert "a mail from exec" in str(exc.value)
+
+
+def test_the_lookup_makes_no_network_call_and_writes_nothing(
+    approvals_are_looked_up_in_no_real_mail_repo,
+):
+    import inspect
+
+    src = inspect.getsource(approvals_are_looked_up_in_no_real_mail_repo)  # the real one
+    for forbidden in ('"fetch"', '"pull"', '"push"', "urllib", "requests", "open("):
+        assert forbidden not in src, forbidden
+    assert '"ls-tree"' in src and '"show"' in src and "origin/main" in src
+
+
+def test_an_approval_never_lifts_openais_line(env, own_spend_ledger):
+    """OpenAI's line is absolute: no approval passes it."""
+    _write(own_spend_ledger, _row(3.90))
+    assert binder.approval_lifts_day_line("openai", APPROVAL) is False
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(providers=("openai",), max_usd=0.50, approved_by=APPROVAL):
+            pytest.fail("the block ran")
+    assert "$4.00 day ceiling" in str(exc.value)
+    assert "--approved-by" not in str(exc.value)
+
+
+def test_a_missing_or_unreadable_ledger_now_refuses_an_anthropic_run(env, own_spend_ledger):
+    """Were two tests that an unknown PASSED for Anthropic while it was counted only.
+    With a refusing line an unknown never passes, approved or not: the same rule as
+    OpenAI's. The binder still never creates the ledger by itself."""
+    own_spend_ledger.write_text("this is not a ledger line\n", encoding="utf-8")
+    for approved in (None, APPROVAL):
+        with pytest.raises(SystemExit):
+            with binder.developer_keys_bound(
+                providers=("anthropic",), max_usd=1.00, approved_by=approved
+            ):
+                pytest.fail("the block ran")
+    own_spend_ledger.unlink()
+    with pytest.raises(SystemExit):
+        with binder.developer_keys_bound(providers=("anthropic",), max_usd=1.00):
+            pytest.fail("the block ran")
     assert not own_spend_ledger.exists()
+
+
+def test_one_providers_spend_never_counts_against_the_other(env, own_spend_ledger):
+    _write(own_spend_ledger, _row(3.99, provider="anthropic"))
+    assert binder.recorded_provider_spend("openai") == (0.0, 0.0)
+    with binder.developer_keys_bound(providers=("openai",), max_usd=4.00):
+        pass
+    _write(own_spend_ledger, _row(3.99))
+    assert binder.recorded_provider_spend("anthropic") == (0.0, 0.0)
+
+
+def test_openai_still_refuses_at_its_line_beside_anthropic(env, own_spend_ledger):
+    _write(own_spend_ledger, _row(3.90))
+    with pytest.raises(SystemExit) as exc:
+        with binder.developer_keys_bound(providers=("openai", "anthropic"), max_usd=0.50):
+            pytest.fail("the block ran")
+    assert "$4.00 day ceiling" in str(exc.value)
 
 
 # --- an unknown never passes --------------------------------------------------------

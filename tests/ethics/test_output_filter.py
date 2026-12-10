@@ -68,20 +68,52 @@ class TestProfileFor:
         assert profile_for("intent_classification") == Profile.INTERNAL
 
     @pytest.mark.parametrize(
-        "task_type", ["inversion_routing", "todo_selection", "milestone_resolution"]
+        "task_type",
+        [
+            "inversion_routing",
+            "todo_selection",
+            "milestone_resolution",
+            "document_mode",
+            "document_map",
+        ],
     )
     def test_machine_read_json_is_structured(self, task_type):
         """#2320 (Arch 11-07 15:08): validated JSON parsed by code; Tier 1 only."""
         assert profile_for(task_type) == Profile.STRUCTURED
 
-    def test_the_structured_set_is_exactly_the_three(self):
+    def test_the_structured_set_is_exactly_the_five(self):
         """#2320 condition (iv) (Arch 15:28, HOST 15:27): the profile is chosen by the
         task_type string and nothing else checks it, so the STRUCTURED set is pinned.
-        Adding a name means editing this test AND the registry comment's arg list."""
+        Adding a name means editing this test AND the registry comment's arg list.
+
+        Issue 2541 (Arch 2026-12-05 as the profile's author, HOST's read): two names
+        joined. ``document_mode`` is one-key JSON that code binds to a decision.
+        ``document_map`` is prose digests that are never shown and only feed the reduce
+        call, whose output is USER_VISIBLE."""
         from services.ethics.output_filter import _PROFILE_REGISTRY
 
         structured = {t for t, p in _PROFILE_REGISTRY.items() if p == Profile.STRUCTURED}
-        assert structured == {"inversion_routing", "todo_selection", "milestone_resolution"}
+        assert structured == {
+            "inversion_routing",
+            "todo_selection",
+            "milestone_resolution",
+            "document_mode",
+            "document_map",
+        }
+
+    def test_the_reduce_call_is_not_structured_and_the_comment_says_why(self):
+        """HOST's condition: the reduce call's output is what the person reads, so it
+        stays USER_VISIBLE, and the comment must not call the map digests JSON."""
+        import inspect
+
+        from services.ethics import output_filter
+
+        assert profile_for("document_reduce") == Profile.USER_VISIBLE
+        assert profile_for("summarize") == Profile.USER_VISIBLE
+        assert profile_for("question_answering") == Profile.USER_VISIBLE
+        src = inspect.getsource(output_filter)
+        assert "``document_map`` is NOT JSON" in src
+        assert "``document_reduce`` is deliberately NOT in this set" in src
 
     def test_general_falls_to_user_visible(self):
         """`general` mapped to mixed → user_visible (fail-closed)."""

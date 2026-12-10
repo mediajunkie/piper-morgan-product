@@ -197,6 +197,20 @@ def refuse_unsafe_owner_first_signup(bind_host: str) -> None:
     owner_first_signup.arm(bind_host)
 
 
+def refuse_plain_http_network_bind(bind_host: str) -> None:
+    """Issue 2533 (Arch, HOST, 2026-12-05): a self-hosted copy refuses to listen on a
+    network address unless the owner has said an HTTPS front stands before it
+    (``PIPER_HTTPS_FRONT=1``) and ``PIPER_BASE_URL`` is an https address. At every
+    start, not only before setup. Prints the named line and exits. On a hosted
+    deployment, and on a loopback bind, this does nothing at all."""
+    from services.auth import https_front
+
+    line = https_front.startup_refusal(bind_host)
+    if line is not None:
+        print(line, file=sys.stderr)
+        sys.exit(1)
+
+
 async def print_owner_first_signup_line() -> None:
     """Issue 2474: say once, at start, whether the next account becomes the owner.
     Printed whatever the log level, since the owner has to see it. A failed read
@@ -222,6 +236,8 @@ async def main():
     try:
         # Issue 2474: before any service starts, and before anything is served.
         refuse_unsafe_owner_first_signup(PIPER_HOST)
+        # Issue 2533: the same moment, for a network bind with no HTTPS front declared.
+        refuse_plain_http_network_bind(PIPER_HOST)
 
         # Human-readable startup messages (Issue #254 CORE-UX-QUIET)
         if args.verbose:
@@ -344,8 +360,7 @@ if __name__ == "__main__":
             # Lightweight key management CLI (keychain-first)
             # Usage:
             #   python main.py keys add <provider>
-            #   python main.py keys list
-            #   python main.py keys validate [provider]
+            # (``keys list`` and ``keys validate`` were removed by issue 2519.)
             from getpass import getpass
 
             from services.config.llm_config_service import LLMConfigService
@@ -353,11 +368,15 @@ if __name__ == "__main__":
 
             subargs = unknown  # remaining argv after first parse
 
+            # Issue 2519: said for ``keys list`` and ``keys validate``, which are gone.
+            KEYS_COMMAND_REMOVED_LINE = (
+                "`keys {action}` was removed. Each account's keys are shown and checked "
+                "in Settings → LLM API Keys."
+            )
+
             def print_keys_help():
                 print("Usage:")
                 print("  python main.py keys add <provider>")
-                print("  python main.py keys list")
-                print("  python main.py keys validate [provider]")
                 print()
                 print("Providers: openai, anthropic, gemini, perplexity")
 
@@ -403,48 +422,12 @@ if __name__ == "__main__":
                     print(f"⚠ Validation error: {e}")
                 sys.exit(0)
 
-            elif action == "list":
-                configured = llm_config.get_configured_providers(include_server_keys=True)
-                if not configured:
-                    print("No providers configured.")
-                else:
-                    print("Configured providers:")
-                    for p in configured:
-                        print(f"  - {p}")
-                sys.exit(0)
-
-            elif action == "validate":
-                # Validate one or all configured providers
-                if len(subargs) >= 2:
-                    provider = subargs[1].lower()
-                    try:
-                        result = asyncio.run(llm_config.validate_provider(provider))
-                        if result.is_valid:
-                            print(f"✓ {provider}: valid")
-                            sys.exit(0)
-                        else:
-                            print(f"❌ {provider}: {result.error_message}")
-                            sys.exit(2)
-                    except Exception as e:
-                        print(f"❌ Validation error for {provider}: {e}")
-                        sys.exit(2)
-                else:
-                    try:
-                        results = asyncio.run(llm_config.validate_all_providers())
-                        if not results:
-                            print("No providers configured.")
-                            sys.exit(1)
-                        exit_code = 0
-                        for provider, res in results.items():
-                            if res.is_valid:
-                                print(f"✓ {provider}: valid")
-                            else:
-                                print(f"❌ {provider}: {res.error_message}")
-                                exit_code = 2
-                        sys.exit(exit_code)
-                    except Exception as e:
-                        print(f"❌ Validation error: {e}")
-                        sys.exit(2)
+            elif action in ("list", "validate"):
+                # Issue 2519 (2026-12-05): these two described the server's own keys.
+                # Piper Morgan keeps no model key of its own, so there is nothing to
+                # list or check here. The words are CXO's.
+                print(KEYS_COMMAND_REMOVED_LINE.format(action=action))
+                sys.exit(1)
             else:
                 print_keys_help()
                 sys.exit(1)

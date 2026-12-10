@@ -12,6 +12,10 @@ from services.domain.models import DocumentSummary, SummarySection
 logger = logging.getLogger(__name__)
 
 
+class SummaryUnreadable(Exception):
+    """Issue 2542: the model's summary reply was cut short or was not valid JSON."""
+
+
 class SummaryParser:
     """
     Parser service that converts JSON responses to DocumentSummary objects
@@ -30,16 +34,50 @@ class SummaryParser:
         """
         try:
             # Strip whitespace and handle potential formatting issues
-            cleaned_response = json_response.strip()
+            cleaned_response = self._without_code_fence(json_response.strip())
             data = json.loads(cleaned_response)
             return self._parse_data(data)
-        except json.JSONDecodeError as e:
-            logger.error(f"Failed to parse JSON response: {e}")
-            logger.error(f"Response was: {repr(json_response[:200])}")
-            return self._create_error_summary(f"JSON parsing failed: {str(e)}")
         except Exception as e:
-            logger.error(f"Unexpected error parsing summary: {e}")
-            return self._create_error_summary(f"Parsing error: {str(e)}")
+            # Issue 2542 (CXO's bar, 2026-12-05): a reply that is cut short or is not the
+            # JSON asked for is NOT a summary. It used to come back as a summary titled
+            # "Parsing Error" carrying the decoder's message, and the person was shown
+            # that. Now it raises, and the analyzer says one plain line. The log records
+            # the shape of what failed and none of the reply's text (it is the document).
+            reply = json_response if isinstance(json_response, str) else ""
+            logger.error(
+                "Summary reply could not be read: %s; %d characters; opens with a code "
+                "fence: %s; closes with one: %s",
+                type(e).__name__,
+                len(reply),
+                reply.lstrip().startswith("```"),
+                reply.rstrip().endswith("```"),
+            )
+            raise SummaryUnreadable(type(e).__name__) from e
+
+    @staticmethod
+    def _without_code_fence(text: str) -> str:
+        """The JSON inside a Markdown code fence, when the whole reply is one fence.
+
+        Issue 2536 (found 2026-12-05 by the before-and-after read): Anthropic's models
+        are asked for JSON but nothing enforces it there, and they sometimes wrap it:
+        a first line of three backticks (with or without ``json``) and a last line of
+        three backticks. ``json.loads`` then failed on the first character and the
+        person was shown a summary titled "Parsing Error". Seen on claude-opus-4-8
+        (1 of 4 summaries that morning) and on claude-sonnet-4-6 (1 of 1).
+
+        Only that exact shape is unwrapped: the text starts with a fence line and ends
+        with a closing fence. Anything else is returned unchanged, so a reply that is
+        not JSON still fails loudly as before. No pattern; two line checks.
+        """
+        if not text.startswith("```"):
+            return text
+        first_line, newline, rest = text.partition("\n")
+        if not newline or first_line.strip("`").strip().lower() not in ("", "json"):
+            return text
+        body = rest.rstrip()
+        if not body.endswith("```"):
+            return text
+        return body[:-3].strip()
 
     def _parse_data(self, data: Dict[str, Any]) -> DocumentSummary:
         """Parse validated JSON data into DocumentSummary"""
@@ -160,9 +198,3 @@ class SummaryParser:
 
         # Fallback: treat as single item
         return [text]
-
-    def _create_error_summary(self, error_message: str) -> DocumentSummary:
-        """Create an error summary for parsing failures"""
-        return DocumentSummary(
-            title="Parsing Error", document_type="Error", key_findings=[error_message]
-        )

@@ -3534,3 +3534,47 @@ date,role,slug,environment,model,log_filename,notes
 2026-12-04,Lead Dev,lead,code,fable,2026-12-04-0505-lead-code-log.md,"Six beta promotions, 2505 measurement, 2506, 2513, 2504, 2515, push holds, 2467"
 2026-12-04,Piper Zero,pa,code,opus,2026-12-04-0506-pa-code-log.md,"Ship 072 review, 2504 read, MCP clearance, six promotion reads, 2282 read-back PASS"
 2026-12-04,Chief Innovation Officer,cio,code,opus,2026-12-04-0509-cio-code-log.md,"Capacity read, branch sweep landed, churn hook, heredoc guard, methodology-60 filed"
+2026-12-05,Docs mgr,docs,code,sonnet,2026-12-05-0412-docs-code-log.md,"12-04 omnibus and 11 CSV rows, 2538 guide sentence and Status line, Serving-it-to-a-team draft and run card v2, 2533 Part 1 on a Lima VM with three refusals quoted, llms.txt accuracy read"
+2026-12-05,Chief of Staff,exec,code,opus,2026-12-05-0601-exec-code-log.md,"Rollup v1316 to v1331, relays of xian's words, llms.txt draft and merge, run of show and letter-merge artifacts, 2457 card, spend words"
+2026-12-05,Web,web,code,sonnet,2026-12-05-0618-web-code-log.md,"47 chat turns in 10 sittings, 2457 after-read, Buttondown waitlist facts, no-server-key served turns"
+2026-12-05,Comms,comms,code,opus,2026-12-05-0619-comms-code-log.md,"Scaffold notes for the 12-10 and 12-17 posts, invite thread read, weekend post row moved to 12-06"
+2026-12-05,Head of Sapient Trust,host,code,sonnet,2026-12-05-0626-host-code-log.md,"Custody reads on 2519, 2533 guard, 2538, 2541, spend line, cohort note, self-host notes, roster file, 2457-test erase"
+2026-12-05,Chief Architect,arch,code,opus,2026-12-05-0628-arch-code-log.md,"Rulings on 2510, 2519, 2525, 2526, 2533, 2534, 2536, 2539, 2541, 2543, ADR-086, epics D1 to D8 and P1 to P3, validation of promotions 7 to 14"
+2026-12-05,CXO,cxo,code,sonnet,2026-12-05-0631-cxo-code-log.md,"Words for the cohort note and 2533 refusal lines, V1 page, served-read judgments on 2467, 2457, 2526, 2534, 2536, 2539 to 2545"
+2026-12-05,Principal PM,ppm,code,opus,2026-12-05-0634-ppm-code-log.md,"Facts list, value proposition v2, epics proposal and 13 epics, Production 349 to 369, ratified rulings relayed"
+2026-12-05,Lead Dev,lead,code,fable,2026-12-05-0646-lead-code-log.md,"Eight beta promotions, 15 full-suite landings, 2519, 2533, 2536, 2538 to 2543, 2545, three V1 units"
+2026-12-05,Piper Zero,pa,code,opus,2026-12-05-0647-pa-code-log.md,"Four promotion-range reads for MCP impact, value-proposition lens, connector fact, Connected apps note, 2472 close"
+2026-12-05,Chief Innovation Officer,cio,code,opus,2026-12-05-1007-cio-code-log.md,"START 10:07, docs-free smoke key, require-read, cheaper-models read and Pard relay, hook check"
+2026-12-06,Docs mgr,docs,code,sonnet,2026-12-06-0412-docs-code-log.md,12-05 omnibus and 11 CSV rows; Sunday post published 17:36 and distributed; llms.txt accuracy; NAVIGATION.md refresh; Reading-the-docs v2 draft; VM piper-clean kept on main
+2026-12-06,Chief of Staff,exec,code,opus,2026-12-06-0601-exec-code-log.md,Rollups v1332 to v1361; relayed xian rulings at 17:56; llms.txt line 27; pace word 10:20 held into Monday
+2026-12-06,Web,web,code,sonnet,2026-12-06-0619-web-code-log.md,"Served reads on promotions 16 and 17; llms.txt placed live 18:03; seven test milestones created and closed; second file 0618 has no header and is closed, 0619 has no DAY-CLOSED"
+2026-12-06,Comms,comms,code,opus,2026-12-06-0619-comms-code-log.md,llms.txt claims check; weekend post fact check and template audit; crosspost relay; Reading-the-docs claims check
+2026-12-06,Head of Sapient Trust,host,code,sonnet,2026-12-06-0626-host-code-log.md,"Custody reads on 2547, 2548, the day line, fallback, V1 and the reader move; two custody rows"
+2026-12-06,Chief Architect,arch,code,opus,2026-12-06-0628-arch-code-log.md,"Rulings on 2547, 2548, G6, 2562, 2566, 2567 and six readers; validated promotions 15 to 17"
+2026-12-06,Chief Innovation Officer,cio,code,opus,2026-12-06-0630-cio-code-log.md,"2547 cap figures; Haiku 5.5 estimate check; meter reads 10:07, 16:07, 22:07 behind the pace word"
+2026-12-06,Principal PM,ppm,code,opus,2026-12-06-0631-ppm-code-log.md,"Roadmap v19.4; placements; closed 1707, 2566, 2548; filed 2568 and 2569; 2549 epic scope call"
+2026-12-06,CXO,cxo,code,sonnet,2026-12-06-0634-cxo-code-log.md,Words for 2547; Haiku 5.5 summary reads; llms.txt line 27; 2548 milestone and V1 served judgements; 2168 ratified
+2026-12-06,Piper Zero,pa,code,opus,2026-12-06-0639-pa-code-log.md,G6 readiness file; three promotion-range MCP reads; 2168 ratification recorded
+2026-12-06,Lead Dev,lead,code,fable,2026-12-06-0646-lead-code-log.md,"Eight landings; promotions 15, 16, 17; day line; Haiku 5.5 measurement; 2562 trace; V1 and reader move"
+2026-12-07,Docs mgr,docs,code,sonnet,2026-12-07-0412-docs-code-log.md,12-06 omnibus and 11 CSV rows; briefing Engineering bullet for V1; VM piper-clean fast-forwarded; llms.txt v2 verified live; clean-Mac card v1 and v2 with Windows read; round-trip draft picks with one corrected claim
+2026-12-07,Chief of Staff,exec,code,opus,2026-12-07-0601-exec-code-log.md,"Rollups v1362 to v1392; relayed xian rulings; Ship 072 synthesis and scaffold; pace word decided 10:19, 16:13 and 22:17"
+2026-12-07,Web,web,code,sonnet,2026-12-07-0619-web-code-log.md,Smoke on the reader move; llms.txt v2 placed; sign-up audit; 2547 served rows in three sittings; privacy section placed
+2026-12-07,Comms,comms,code,opus,2026-12-07-0619-comms-code-log.md,V1 trust-copy grep; claims checks; four round-trip drafts and a correction; a missed trigger found and fixed
+2026-12-07,Head of Sapient Trust,host,code,sonnet,2026-12-07-0626-host-code-log.md,Custody reads on 2547 and 2573 steps; roster rewrite; tester and waitlist rows by role; snapshot retention row; admin condition ruling
+2026-12-07,Chief Architect,arch,code,opus,2026-12-07-0628-arch-code-log.md,Carrier ruling on 2547; backward-rollover find; validations of promotions 18 to 22; escaped-refusal amendment
+2026-12-07,Chief Innovation Officer,cio,code,opus,2026-12-07-0415-cio-code-log.md,"Meter reads 10:07, 16:07, 22:07; flyctl sitting; CI coverage line; claims-ahead-of-check count; mail4 refusal and numbers trial"
+2026-12-07,Principal PM,ppm,code,opus,2026-12-07-0633-ppm-code-log.md,"Filed and placed 2572, 2573, 2570, 2571, 2574 and website issue 54; writing-place options note; sprint 5 draft"
+2026-12-07,CXO,cxo,code,sonnet,2026-12-07-0631-cxo-code-log.md,"Words for 2547, 2572 and 2573; privacy section; served-row judgments"
+2026-12-07,Piper Zero,pa,code,opus,2026-12-07-0647-pa-code-log.md,Three promotion-range reads; G6 readiness file; a ripe deferral corrected
+2026-12-07,Lead Dev,lead,code,fable,2026-12-07-0647-lead-code-log.md,"Five promotions 18 to 22; eight landings; two Sonnet coding agents (2572, 2573, their prog logs unclosed); 2573 landed 18:01, main red 18:32"
+2026-12-08,Docs mgr,docs,code,sonnet,2026-12-08-0412-docs-code-log.md,"12-07 omnibus and 11 CSV rows at START, Ship 072 published and distributed to LinkedIn, calendar and draft archive, carry-forward rewritten, STOP 22:12"
+2026-12-08,Chief of Staff,exec,code,opus,2026-12-08-0602-exec-code-log.md,"Rollup v1393 to v1408, pass on xian ship prose, outside-audit plan, pace-word changes and retraction of the daily promotion cap, Majors routed"
+2026-12-08,Web,web,code,sonnet,2026-12-08-0618-web-code-log.md,"Five fires and STOP, no planned turns, watched beta move through three promotions"
+2026-12-08,Comms,comms,code,opus,2026-12-08-0619-comms-code-log.md,"Ship 072 review, four approved edits applied, PUBLISH-READY, served check, retired slate and mining row"
+2026-12-08,Head of Sapient Trust,host,code,sonnet,2026-12-08-0626-host-code-log.md,"Custody rows 23 to 25, five conditions on the P0 fix, conditions on the alpha plan, secret scan and Dependabot"
+2026-12-08,Chief Architect,arch,code,opus,2026-12-08-0627-arch-code-log.md,"Validated promotions 23 to 25, agreed with all ten Majors, alpha plan, ceilings rulings"
+2026-12-08,Chief Innovation Officer,cio,code,opus,2026-12-08-1007-cio-code-log.md,"Three meter reads, Q4 framing and measurement, smoke gap found in the pre-push hook"
+2026-12-08,Principal PM,ppm,code,opus,2026-12-08-0634-ppm-code-log.md,"Filed and placed issues 2575 to 2587, sprint 4 draft re-ordered, Production count 373 to 380"
+2026-12-08,CXO,cxo,code,sonnet,2026-12-08-0631-cxo-code-log.md,"Counts-line wording, no tester first turn reached CXO"
+2026-12-08,Piper Zero,pa,code,opus,2026-12-08-0647-pa-code-log.md,"Three promotion-range reads, import-closure check on the middleware, MCP healthy all day"
+2026-12-08,Lead Dev,lead,code,fable,2026-12-08-0647-lead-code-log.md,"Promotions 23 to 25, four landings, the P0 fix, secret scan, ceilings, coverage, Dependabot, narrow upgrade"

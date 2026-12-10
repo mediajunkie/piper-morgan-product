@@ -1,0 +1,165 @@
+{% extends "layouts/app_shell.html" %}
+{# Issue 2135, ADR-086: "What Piper may do". CXO's words: #}
+{# docs/internal/design/v1-what-piper-may-do-cxo-2026-12-05.md. Every sentence a person #}
+{# reads here comes from services/trust/grant_words.py, so the page, its API and chat #}
+{# cannot say different things. The rows are read on the server for the signed-in #}
+{# account; when they cannot be read the page says so and shows none. #}
+
+{% block page_title %}{{ words.PAGE_TITLE }} - Piper Morgan{% endblock %}
+
+{% block head_extra %}
+<style>
+  .settings-container {
+    font-family: var(--font-family);
+    max-width: 700px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-lg);
+  }
+
+  .page-header {
+    margin-bottom: var(--space-xl);
+  }
+
+  .page-header h1 {
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-sm) 0;
+  }
+
+  .page-description {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    margin: 0;
+    line-height: var(--line-height-relaxed);
+  }
+
+  .grant-row {
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-card);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-md);
+    background: var(--surface-card);
+  }
+
+  .grant-row h2 {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-xs) 0;
+  }
+
+  .grant-line,
+  .grant-how,
+  .grant-result,
+  .grant-apps-line,
+  .grant-load-failed {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+    margin: 0 0 var(--space-sm) 0;
+  }
+
+  .grant-state {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-xs) 0;
+  }
+
+  .grant-turn-off {
+    font: inherit;
+    padding: var(--space-sm) var(--space-lg);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+    background: var(--surface-card);
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+
+  .grant-turn-off[disabled] {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .grant-apps-line {
+    margin-top: var(--space-xl);
+  }
+</style>
+{% endblock %}
+
+{% block main %}
+  {% set breadcrumbs = [
+    {"label": "Settings", "url": "/settings"},
+    {"label": words.PAGE_TITLE, "url": None}
+  ] %}
+  {% include 'components/breadcrumbs.html' %}
+
+  <div class="settings-container" id="what-piper-may-do-page">
+    <div class="page-header">
+      <h1>{{ words.PAGE_TITLE }}</h1>
+      <p class="page-description">{{ words.PAGE_INTRO }}</p>
+    </div>
+
+    {% if load_failed %}
+    <p class="grant-load-failed" id="grants-load-failed" role="alert">{{ words.LOAD_FAILED_LINE }}</p>
+    {% else %}
+    <div id="grant-rows">
+      {% for row in rows %}
+      <section class="grant-row" data-capability="{{ row.capability }}" data-on="{{ 'true' if row.on else 'false' }}">
+        <h2>{{ row.name }}</h2>
+        <p class="grant-line">{{ row.line }}</p>
+        <p class="grant-state" data-role="state">{{ row.state }}</p>
+        {% if row.how_line %}<p class="grant-how" data-role="how">{{ row.how_line }}</p>{% endif %}
+        {% if row.can_turn_off %}
+        <button type="button" class="grant-turn-off" data-role="turn-off">{{ row.turn_off_button }}</button>
+        {% endif %}
+        <p class="grant-result" data-role="result" role="status" aria-live="polite" hidden></p>
+      </section>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <p class="grant-apps-line">
+      {{ words.CONNECTED_APPS_LINE }}
+      <a href="/settings/connected-apps">Connected apps</a>
+    </p>
+  </div>
+
+  <script>
+    // Turning a row off. No confirm: it only narrows. The row's state changes on the
+    // page only after the server says it is off, and it shows the server's own row
+    // and sentence, never words written here. A failure leaves the row as it was and
+    // shows the server's failure line.
+    (function () {
+      const FALLBACK = {{ words.TURN_OFF_FAILED_LINE | tojson }};
+      document.querySelectorAll('.grant-row [data-role="turn-off"]').forEach(function (button) {
+        button.addEventListener('click', async function () {
+          const section = button.closest('.grant-row');
+          const result = section.querySelector('[data-role="result"]');
+          button.disabled = true;
+          try {
+            const response = await fetch(
+              '/api/v1/settings/grants/' + encodeURIComponent(section.dataset.capability) + '/turn-off',
+              { method: 'POST', credentials: 'include' }
+            );
+            const body = await response.json().catch(function () { return {}; });
+            if (!response.ok || body.on !== false || !body.row) {
+              throw new Error(typeof body.detail === 'string' ? body.detail : FALLBACK);
+            }
+            section.dataset.on = 'false';
+            section.querySelector('[data-role="state"]').textContent = body.row.state;
+            const how = section.querySelector('[data-role="how"]');
+            if (how) { how.textContent = body.row.how_line || ''; }
+            button.remove();
+            result.textContent = body.message;
+            result.hidden = false;
+          } catch (error) {
+            button.disabled = false;
+            result.textContent = error && error.message ? error.message : FALLBACK;
+            result.hidden = false;
+          }
+        });
+      });
+    })();
+  </script>
+{% endblock %}

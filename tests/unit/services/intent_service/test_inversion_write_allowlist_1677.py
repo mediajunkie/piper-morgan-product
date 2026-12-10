@@ -450,6 +450,7 @@ class TestConstructorGuard:
             "link_repository",  # #2271: the classifier's raw emission, link_repo's entry
             "link_repository_to_project",  # #2271 (Arch 11-06 11:26): same entry
             "link_repo_to_project",  # #2271 (Arch 11-06 15:59): same entry
+            "link_github_repo",  # issue 2539 (Arch 12-05): same entry
             "unlink_repo",
             # Issue 2469 (Arch's GO 01M8J5WVGG): update_issue's entry and its aliases.
             "update_issue",
@@ -469,6 +470,7 @@ class TestConstructorGuard:
         ), "#2271: link_repository is link_repo's entry"
         assert wf["link_repository_to_project"] is wf["link_repo"], "#2271: same entry"
         assert wf["link_repo_to_project"] is wf["link_repo"], "#2271 (15:59): same entry"
+        assert wf["link_github_repo"] is wf["link_repo"], "2539: same entry"
         assert wf["hide_project"] is wf["archive_project"], "#2271: same entry"
         for alias in ("update_github_issue", "update_ticket", "modify_issue"):
             assert wf[alias] is wf["update_issue"], f"2469: {alias} is update_issue's entry"

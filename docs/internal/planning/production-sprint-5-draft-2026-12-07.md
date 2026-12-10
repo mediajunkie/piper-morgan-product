@@ -1,0 +1,74 @@
+# Production sprint 5 (Fri 12-25 to Thu 01-07): draft
+
+**Status: DRAFT for xian.** Started 12-07 by PPM, on the same morning xian ratified sprint 4 ("Approved!", via Exec 01M9913XDF). Nothing here is ratified. The Sprint field isn't touched; as in sprints 2 to 4, the set lives here and on the map.
+**Dates:** fixed by xian's 11-26 rule (rigid two weeks, Friday to Thursday; not moved for holidays or slips). The sprint spans the winter holidays, so the build plan below assumes fewer working days than a normal sprint and says what drops first.
+**The close doesn't move** (carried): an item not done by 01-07 isn't stretched in. It goes to the retro and to sprint 6's plan as information.
+**Rules carried:** no more than one named item behind any single unanswered decision (xian, 11-06). Goals are what the team can commit to. Where a goal depends on xian, the goal is the team's prep, and his part is under "xian's hands" (11-27). Editorial is a standing commitment, not a goal. At most one L and two Ms of new build per sprint for Lead, beside the cohort's defects (the epics proposal's capacity rule).
+
+**Sources:** the sprint 4 draft (ratified 12-07); `production-epics-proposal-2026-12-05.md` with xian's 12-05 ruling (V1 first, the documents pass in sprint 5); xian's 12-06 ruling "agree, docs first" (the documents pass goes ahead of the connector writes; Exec 01M973J7EE); Lead's feasibility read 01M93NAXD4 (the one-pass plan); HOST's custody lines 01M93NKYJ1; Arch 01M93NDZQ3.
+
+## Expected at sprint 4's close (to be re-read on 12-24, not assumed)
+
+- **V1:** first build served 12-06 (CXO pass); the reader move on beta; the one proposal flow (the standup example) is sprint 4's remaining V1 build. If it isn't served by 12-24, it carries as goal 3's first row, ahead of anything new.
+- **2547 (spending limit):** on main 12-07, promoted when GitHub Actions recovers. Its before-close rows (Slack's check and the summary case, Slack lines to the sender only, the "raise my cap" decline with 2567's example, served reads) should all close in sprint 4.
+- **2572 (usage overview):** served 12-07; closes on the grouped page.
+- **The cohort:** 14 testers and 5 waitlist invitees in; the waitlist is empty (12-07).
+
+## Proposed main focus
+
+**Documents done right, step one: one record, erase that follows the document, and local embeddings.** This is xian's order ("docs first"), and Lead's one pass makes it one migration and one index rebuild instead of three.
+
+## Goals
+
+1. **The documents pass (Lead's L): D1, D2's schema and D3a as one pass.**
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2553 (D1, one document record whatever its source; the dead code goes);
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2554 (D2, erase and derived data follow the document; includes 2465, another owner's chunks never erased; every new store named in `erase_user.py`'s plan in the same change, HOST);
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2555, **D3a only** (local embeddings and a new collection, about 3 Lead-days; no behaviour change a person sees).
+   - **One migration, one index rebuild.** Arch reads the migration; the promotion needs xian's word. **One alembic head (Arch 01M991TA1A):** whichever of this sprint's migrations lands later re-parents its `down_revision` onto main's head at landing, and `alembic heads` reads one head after every landing (checked in each landing mail; Arch validates).
+   - **D3a's first check is 2244's served row** (an ingest survives a deploy), run by the operator CLI on the host once D3a lands (Lead 01M93PJGB7).
+   - **Not in this goal:** D3b (ingest on upload, the say-so line) and D3c (every readable type). "Index by default" turns on only after D3a is served, and the words "on this server" only once true (HOST, CXO). They are sprint 6's.
+   - **The honest fallback,** given the holidays: if the pass doesn't fit, D1 and D2 land with their censuses green and D3a moves to sprint 6, reported as the score.
+2. **Associations, built alongside by a coding agent: D4 (https://github.com/mediajunkie/piper-morgan-product/issues/2556), option A.** Documents with projects and chats, many to many, behind one service, with `created_by` and `ratified` on every link. **An association never confers access** (xian 12-06, HOST's line). Lead briefs and reviews; Arch reads the table. If sprint 4 already landed it, this goal is its served read.
+3. **Close what sprint 4 opened (each small, mostly coding-agent work with Lead's review):**
+   - V1's proposal flow, if it carried.
+   - ~~2573, xian's people list~~ *Moved `12:13` (Lead 01M9922GGT): into this week's slack, on xian's word that the slack can take the top of the backlog. Lead briefs it once 2547 is on beta. Its second slice (the Usage headline counting only people on the list) retires the hand-kept test-account list sooner.*
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2568, Sonnet 5.5 on the default tier: a measurement inside the spend allowance, Rule 7, CXO judges. **First to drop** if the sprint runs short (Lead): it changes nothing a person sees.
+4. **V3, a standup that saves a check (https://github.com/mediajunkie/piper-morgan-product/issues/2551): design and words only.** CXO and Arch finish the design so its build can open sprint 6. It gets no build days here; the documents pass takes them.
+
+**What "coding-agent work with Lead's review" costs (Lead, `12:13`):** each item still takes Lead's brief, a read of the diff against every ruling, a re-run of its tests, a full suite and the landing, and for a migration the local databases and a promotion. 2572 took most of a morning around a seven-minute agent build. So goals 2 and 3 beside goal 1's L is at the edge for two holiday weeks. If V1's proposal flow carries a second time, that's the real warning.
+
+## Stretch, on xian's word that goals can reach further (added `12:05`, Exec 01M991GVMM)
+
+xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more ambitious next sprint". In order, each starting only when the one before is served:
+5. **D3b, an upload is ingested and indexed by default** (on D3a, about 3 Lead-days; CXO's say-so line "Piper has read this file on this server so chat can find things in it. Nothing was sent anywhere else."). Only after D3a is served on beta.
+6. **V3's first build by a coding agent** from Lead's brief, once its design is done (goal 4).
+7. **1701, the first connector write** (create a GitHub issue: draft on MCP, confirm on the web), judged against the ratified rubric, if the documents pass is done.
+
+## After the documents pass (not this sprint; PPM's sequence, not dates)
+
+- **Sprint 6:**
+  - D3b and D3c (ingest on upload, every readable type);
+  - V3's build;
+  - **the connector writes (G6): 1701 (create a GitHub issue) then 1702 (todos and reminders)**, after the documents pass as xian ruled, each judged against CXO's ratified rubric (2168);
+  - D5 (search covers every document) and D7 (long files in pieces, on D3's chunker) start.
+- **Later:** D6, V2, V4, D8; P1 to P3 after xian narrates the projects sketch.
+- **Export (2159):** steps 1 and 2 were sprint 4's (the inventory move shared with 2158, and the disposition census). Its delivery isn't proposed until the documents pass lands, because D1 changes what a document is.
+
+## xian's hands (kept small)
+
+- **The beta machine's memory reading,** before D3a reaches beta: `MemAvailable` 300 MB or more (the last read is 11-03, about 475 MB free of 1 GB). It's his live read. HOST's command (01M9929QE6): `fly ssh console -a piper-morgan -C "grep -E 'MemTotal|MemAvailable' /proc/meminfo"`. The bar (Arch, 12-05): 300 MB or more proceeds; 200 to 300 means measure on staging first; under 200 means grow the machine. Optionally an `ls` of the upload folder before and after a deploy (Exec has it).
+- **Given 12-07 12:40** ("I'm fine with database approvals", Exec 01M993SDFN): his word covers the planned migrations once each is built and reviewed. Exec tells him the same hour before each promotion. *Was:* **Two migration words** (corrected `12:13`, Arch and Lead): the documents pass, and **D4's association table, which carries its own migration** (a different hand builds it, so it doesn't ride the documents pass). 2573's word moves to this week, with his `is_admin` count read once (HOST).
+- **Optional:** narrate the projects sketch (it unlocks P1 to P3; nothing here waits on it).
+
+## Not in the set, with why
+
+- The connector writes (1701, 1702): after the documents pass (xian 12-06).
+- OpenAI parity work that isn't a served defect (2149, 2507 to 2510): placed as before; it moves only when an account on OpenAI hits it.
+- D5's real search, D6, D7: they need D3's index.
+
+## For xian to settle
+
+1. The stretch order (D3b, then V3's build, then 1701): right order, or should the connector write come before V3? *(Replaced `12:05`: the earlier question asked whether to shrink goal 1 for the holidays; xian's 12-07 word points the other way, so goal 1 stays whole with its fallback.)*
+2. Anything that must be in sprint 5 that isn't.
+
+Verified how: issue states read with `gh issue view` 12-07 (2553 to 2556, 2551, 1701, 1702, 2159, 2465: all open); the sprint 4 draft and the epics proposal read for the sequence and the rulings; dates computed from 12-24 (Thursday) plus one day. Not verified: anything about sprint 4's close, which hasn't happened; the "expected" section is a forecast and is re-read on 12-24.

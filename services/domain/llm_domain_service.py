@@ -58,7 +58,8 @@ class LLMDomainService:
         """
         Initialize service (called from main.py at startup)
 
-        Validates all providers and initializes clients.
+        Initializes the client. Validates no provider (issue 2519: keys are per
+        account, and there is no account at startup).
         Must be called before any LLM operations.
 
         Raises:
@@ -71,20 +72,14 @@ class LLMDomainService:
             if not self._config_service:
                 self._config_service = LLMConfigService()
 
-            # Validate all providers
-            logger.info("Validating LLM providers...")
-            validation_results = await self._config_service.validate_all_providers()
-
-            # Log validation results
-            for provider, result in validation_results.items():
-                if result.is_valid:
-                    logger.info(f"✅ {provider}: Valid")
-                else:
-                    logger.warning(f"⚠️ {provider}: {result.error_message}")
-
-            # Count valid providers
-            valid_count = sum(1 for r in validation_results.values() if r.is_valid)
-            logger.info(f"LLM providers validated: {valid_count}/{len(validation_results)}")
+            # Issue 2519 (2026-12-05): no provider is validated at startup. There is no
+            # principal here, so there is no account's key to check, and Piper Morgan
+            # has no model key of its own (xian's rule, 10-29). A key is checked when a
+            # person saves it (Settings, setup) and refused honestly on a turn.
+            logger.info(
+                "llm_keys_are_per_account",
+                note="no provider validated at startup; each account brings its own key",
+            )
 
             # Initialize LLM client
             self._initialize_client()

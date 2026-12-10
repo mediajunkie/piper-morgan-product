@@ -171,6 +171,8 @@ external/ted-multichat/
 # Alpha tester data — contains PII (names, status); not for public repos
 dev/alpha/alpha-tester-roster.md
 dev/alpha/host-alpha-reping-tiering*.md
+dev/alpha/alpha-tester-roster-archive*.md
+dev/alpha/alpha-tester-list*.md
 
 # #1344 minted invite-token batches — live, valid, single-use auth secrets;
 # never commit raw tokens to a public repo. Kept separate from the roster

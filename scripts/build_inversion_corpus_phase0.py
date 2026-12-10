@@ -844,6 +844,93 @@ HAND_ROWS = [
             "alone stores 'to web test one'."
         ),
     },
+    # Issue 2539 (2026-12-05): a repository named with no project. Routing row only.
+    {
+        "phrase": "link pipermorgan/piper-test",
+        "category": "PORTFOLIO",
+        "expected": "action:link_repo",
+        "source": "issue-2539 beta 0d82a686c6 2026-12-05 (Web's served run, Anthropic: not-recognized, action link_github_repo)",
+        "notes": (
+            "A repository named with no project. On Anthropic the router made two calls "
+            "and did not settle, 3 of 3 locally (dev/2026/12/05/2526-link-unlink-local/), "
+            "and the legacy classifier emitted link_github_repo, a name registered "
+            "nowhere. Arch 2026-12-05 (mail 01M93VNW4B): the name is aliased to "
+            "link_repo's entry, and the router's own miss is MEASURED by this row, not "
+            "patched; a render lever for it is its own candidate under rule 7. The "
+            "handler asks the armed which-project question and writes nothing."
+        ),
+    },
+    # Issue 2541 (2026-12-05): a question about one named file. Two forms. The ROUTE is
+    # analyze_document; the fact-or-whole choice is made op-locally after the file is bound.
+    {
+        "phrase": "how many bags did section 2 collect in harbor-report.pdf?",
+        "category": "ANALYSIS",
+        "expected": "action:analyze_document",
+        "source": "issue-2541 beta 310178415b 2026-12-05 (Web's served run, Anthropic: analyze_document, and the reply was the file's summary)",
+        "notes": (
+            "A question about a fact in one named file. The router sends it to "
+            "analyze_document (served, and 6 of 6 on main). A separate catalog entry for "
+            "document questions was screened under rule 7 three times on 2026-12-05 and "
+            "HELD: on OpenAI it moved unrelated rows. Arch's ruling (mail 01M94C7K9E; "
+            "ADR-085 section 2 extended): no catalog change; after analyze binds the "
+            "person's file, one light-tier mode call answers fact or whole, and fact goes "
+            "to the question path. CXO's bar is judged on a SERVED turn: 'From "
+            "harbor-report.pdf:' and the answer in a sentence, no summary."
+        ),
+    },
+    {
+        "phrase": "what does harbor-report.pdf say about section 3?",
+        "category": "ANALYSIS",
+        "expected": "action:analyze_document",
+        "source": "issue-2541 2026-12-05 (Lead; a second question form, Arch's ruling)",
+        "notes": (
+            "The 'what does X say about Y' form: a fact question about one named file. "
+            "Route analyze_document; mode resolved op-locally (see the row above)."
+        ),
+    },
+    # Issue 2562 (2026-12-06): the 2541 question naming a .txt, .md or .csv file. KNOWN
+    # MISSES ON OPENAI, recorded as such on Arch's ruling (mail 01M95Z4FJ9).
+    {
+        "phrase": "how many bags did section 2 collect in harbor-report.txt?",
+        "category": "ANALYSIS",
+        "expected": "action:analyze_document",
+        "source": (
+            "issue-2562 local 2026-12-06 (Lead's trace, OpenAI: the router returned NONE "
+            "3 of 3 and the floor said it could not read the file)"
+        ),
+        "notes": (
+            "KNOWN MISS ON OPENAI (issue 2562, open). Anthropic routes it 6 of 6. On "
+            "OpenAI the router returns NONE for the 2541 question when the file name "
+            "ends .txt, .md or .csv, reading the file as data, not a document; .pdf and "
+            ".docx route (dev/2026/12/06/2562-trace/). A word in analyze_document's "
+            "description was screened x6 in three wordings on 2026-12-06 and none "
+            "landed: .txt stayed NONE 6 of 6 and 'What does this document say?' moved "
+            "off summarize. No code step after NONE (ADR-080)."
+        ),
+    },
+    {
+        "phrase": "how many bags did section 2 collect in harbor-report.md?",
+        "category": "ANALYSIS",
+        "expected": "action:analyze_document",
+        "source": "issue-2562 local 2026-12-06 (Lead's trace, OpenAI: NONE 3 of 3)",
+        "notes": (
+            "KNOWN MISS ON OPENAI (issue 2562, open). The Markdown form of the row "
+            "above; Anthropic routes it 6 of 6."
+        ),
+    },
+    {
+        "phrase": "how many bags did section 2 collect in harbor-report.csv?",
+        "category": "ANALYSIS",
+        "expected": "action:analyze_document",
+        "source": (
+            "issue-2562 local 2026-12-06 (Lead's trace, OpenAI: NONE 3 of 3, 'a question "
+            "about data in a file')"
+        ),
+        "notes": (
+            "KNOWN MISS ON OPENAI (issue 2562, open). The CSV form of the row above; "
+            "Anthropic routes it 6 of 6."
+        ),
+    },
     # Issue 2512 (2026-12-04): a deliberate leading mark. Routing row only.
     {
         "phrase": "add a todo: zz handle the vendor call",
@@ -4811,9 +4898,9 @@ HAND_ROWS = [
     {
         "phrase": "What does this document say?",
         "category": "ANALYSIS",
-        "expected": "action:analyze_document",
+        "expected": "action:summarize_document",
         "source": "issue-2132 deictic document ask (Arch 15:05)",
-        "notes": "a question about one document is the analyze op; never analyze_data",
+        "notes": "RULED 2026-12-05 (Arch, mail 01M94C7K9E; CXO 01M94CDNJY): a bare 'what does this document say' asks for the gist, not a fact, and main sends it to summarize 6 of 6; was action:analyze_document (Arch's 10-23 line, 'too fine')",
     },
     {
         "phrase": "Summarize this file",

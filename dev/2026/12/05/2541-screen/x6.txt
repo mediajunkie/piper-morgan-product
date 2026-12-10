@@ -1,0 +1,48 @@
+openai | how many bags did section 2 collect in harbor-report.pdf? | 1 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+openai | how many bags did section 2 collect in harbor-report.pdf? | 2 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+openai | how many bags did section 2 collect in harbor-report.pdf? | 3 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+openai | how many bags did section 2 collect in harbor-report.pdf? | 4 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+openai | how many bags did section 2 collect in harbor-report.pdf? | 5 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+openai | how many bags did section 2 collect in harbor-report.pdf? | 6 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+openai | what does harbor-report.pdf say about section 3? | 1 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+openai | what does harbor-report.pdf say about section 3? | 2 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+openai | what does harbor-report.pdf say about section 3? | 3 |  `answer_document_question` @1.0 | MATCH  | $0.0005
+openai | what does harbor-report.pdf say about section 3? | 4 |  `answer_document_question` @0.9 | MATCH  | $0.0005
+openai | what does harbor-report.pdf say about section 3? | 5 |  `answer_document_question` @1.0 | MATCH  | $0.0005
+openai | what does harbor-report.pdf say about section 3? | 6 |  `answer_document_question` @1.0 | MATCH  | $0.0005
+openai | summarize the document | 1 |  `summarize_document` @1.0 | MATCH  | $0.0005
+openai | summarize the document | 2 |  `summarize_document` @1.0 | MATCH  | $0.0005
+openai | summarize the document | 3 |  `summarize_document` @1.0 | MATCH  | $0.0005
+openai | summarize the document | 4 |  `summarize_document` @1.0 | MATCH  | $0.0005
+openai | summarize the document | 5 |  `summarize_document` @1.0 | MATCH  | $0.0005
+openai | summarize the document | 6 |  `summarize_document` @1.0 | MATCH  | $0.0005
+openai | analyze the file I uploaded | 1 |  `analyze_document` @1.0 | MATCH  | $0.0005
+openai | analyze the file I uploaded | 2 |  `analyze_document` @1.0 | MATCH  | $0.0005
+openai | analyze the file I uploaded | 3 |  `analyze_document` @1.0 | MATCH  | $0.0005
+openai | analyze the file I uploaded | 4 |  `analyze_document` @1.0 | MATCH  | $0.0005
+openai | analyze the file I uploaded | 5 |  `analyze_document` @1.0 | MATCH  | $0.0005
+openai | analyze the file I uploaded | 6 |  `analyze_document` @1.0 | MATCH  | $0.0005
+anthropic | how many bags did section 2 collect in harbor-report.pdf? | 1 |  `answer_document_question` @0.92 | MATCH  | $0.0038
+anthropic | how many bags did section 2 collect in harbor-report.pdf? | 2 |  `answer_document_question` @0.92 | MATCH  | $0.0038
+anthropic | how many bags did section 2 collect in harbor-report.pdf? | 3 |  `answer_document_question` @0.92 | MATCH  | $0.0038
+anthropic | how many bags did section 2 collect in harbor-report.pdf? | 4 |  `answer_document_question` @0.92 | MATCH  | $0.0038
+anthropic | how many bags did section 2 collect in harbor-report.pdf? | 5 |  `answer_document_question` @0.92 | MATCH  | $0.0038
+anthropic | how many bags did section 2 collect in harbor-report.pdf? | 6 |  `answer_document_question` @0.92 | MATCH  | $0.0038
+anthropic | what does harbor-report.pdf say about section 3? | 1 |  `answer_document_question` @0.95 | MATCH  | $0.0038
+anthropic | what does harbor-report.pdf say about section 3? | 2 |  `answer_document_question` @0.95 | MATCH  | $0.0038
+anthropic | what does harbor-report.pdf say about section 3? | 3 |  `answer_document_question` @0.95 | MATCH  | $0.0038
+anthropic | what does harbor-report.pdf say about section 3? | 4 |  `answer_document_question` @0.95 | MATCH  | $0.0038
+anthropic | what does harbor-report.pdf say about section 3? | 5 |  `answer_document_question` @0.95 | MATCH  | $0.0038
+anthropic | what does harbor-report.pdf say about section 3? | 6 |  `answer_document_question` @0.95 | MATCH  | $0.0038
+anthropic | summarize the document | 1 |  `summarize_document` @0.95 | MATCH  | $0.0036
+anthropic | summarize the document | 2 |  `summarize_document` @0.95 | MATCH  | $0.0036
+anthropic | summarize the document | 3 |  `summarize_document` @0.95 | MATCH  | $0.0036
+anthropic | summarize the document | 4 |  `summarize_document` @0.95 | MATCH  | $0.0036
+anthropic | summarize the document | 5 |  `summarize_document` @0.95 | MATCH  | $0.0036
+anthropic | summarize the document | 6 |  `summarize_document` @0.95 | MATCH  | $0.0036
+anthropic | analyze the file I uploaded | 1 |  `analyze_document` @0.95 | MATCH  | $0.0037
+anthropic | analyze the file I uploaded | 2 |  `analyze_document` @0.95 | MATCH  | $0.0037
+anthropic | analyze the file I uploaded | 3 |  `analyze_document` @0.95 | MATCH  | $0.0037
+anthropic | analyze the file I uploaded | 4 |  `analyze_document` @0.95 | MATCH  | $0.0037
+anthropic | analyze the file I uploaded | 5 |  `analyze_document` @0.95 | MATCH  | $0.0037
+anthropic | analyze the file I uploaded | 6 |  `analyze_document` @0.95 | MATCH  | $0.0037

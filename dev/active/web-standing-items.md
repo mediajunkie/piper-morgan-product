@@ -375,4 +375,78 @@ Closed 2026-12-02: web-2492-2501-served-reads (2492 pairs on f172651279, 2501 ro
 **Closed 2026-12-05**: served on 73262b1c54, mail 01M93C75E1MR96NQAY4MNWFQGB (the typed hint links at once with no confirm; chat has no unlink; Launch on seat-tester-1 keeps the piper-test link). OWED-CLOSED[key: web-2467-served]
 
 ### OWED[key: web-2526-served-pair; to: lead; by: trigger: Lead's mail that beta serves the LINK_REPO and UNLINK_REPO flip]
-**Filed**: 2026-12-05. Served pair on seat-tester-1 (Launch, no GitHub connection): link pipermorgan/piper-test to Launch, then unlink with a yes (DESTRUCTIVE confirm naming repo and project; a no changes nothing). Quote replies whole with action; log PLANNED turns first. Also the armed missing-repo scenario (a plain link-a-repo-to-Launch turn, answer owner/name links it, a no or unrelated turn leaves nothing linked; CXO 01M93FESZ9, Arch 01M93FNT2S). Source: Arch 01M93CNMVQ, Lead 01M93CEXKB, CXO served bar 01M93CTJ8A (both providers; the OpenAI half needs an OpenAI-keyed seat account).
+**Partial 2026-12-05 (2)**: 2539 served on 251920a5f6 (mail 01M945YM7J: question, bind, yes, capped misses, show my projects, plus two long-file summaries); only the flip half remains (link then unlink with yes, unlink with no; Lead's beta-moved mail after xian's word).
+
+**Closed 2026-12-05 (served)**: flip half served on 3708a7b334 after xian flipped link_repo and unlink_repo (mail 01M94M3G3P); the earlier halves are in mails 01M93QNG50, 01M93V1539, 01M945YM7J. OWED-CLOSED[key: web-2526-served-pair]
+**Partial 2026-12-05**: armed missing-repo scenario and Harbour served on ff15ce25a0 (mail 01M93QNG50). Still owed: the flip (unlink in chat) and the no-project statement.
+**Filed**: 2026-12-05. Served pair on seat-tester-1 (plus the no-project turns: "link pipermorgan/piper-test" then "Launch"; now expected to ask "Which project should I link pipermorgan/piper-test to? Say its name." and bind the answer to the bound ask, per Arch 01M93VQXPC and CXO 01M93VMQ7K; a no and a yes quoted whole; also "show my projects" after the question (releases it and shows projects) and a mistyped name (not-found line quoting the word); Anthropic only on a seat; CXO bar 01M93WZPCD, Arch 01M93WG0RB) (Launch, no GitHub connection): link pipermorgan/piper-test to Launch, then unlink with a yes (DESTRUCTIVE confirm naming repo and project; a no changes nothing). Quote replies whole with action; log PLANNED turns first. Also the armed missing-repo scenario (a plain link-a-repo-to-Launch turn, answer owner/name links it, a no or unrelated turn leaves nothing linked; CXO 01M93FESZ9, Arch 01M93FNT2S). Also (PPM 01M9448XP3): ONE long-file summary on seat-tester-1 (a file over one piece; tests/fixtures/sample_document.pdf, uploaded on the Documents page) quoted whole, covering 2534 and 2542; send quotes to CXO and PPM; action name beside each reply (Arch 01M944AERG). Source: Arch 01M93CNMVQ, Lead 01M93CEXKB, CXO served bar 01M93CTJ8A (both providers; the OpenAI half needs an OpenAI-keyed seat account).
+
+### OWED[key: web-2540-served; to: lead; by: trigger: Lead's mail that beta serves 2540]
+**Filed**: 2026-12-05. Served check of the page-side wait line on seat-tester-1: (1) summarize sample_document.pdf (about 33 s): poll the pending message from the page and quote the text seen before 8 s ("Thinking...") and after 8 s ("Still working. This one is taking a little longer."); (2) a fast turn (for example "what's the status of Launch") never shows the line; (3) the line is gone when the reply arrives and the reply is unchanged. PLANNED turns logged first (3 expected). Quote whole; CXO judges (CXO 01M947RK0E, PPM 01M947RXBC).
+
+**Closed 2026-12-05**: served on 8583d94279 (mail 01M94CAVFD): the line at 8.5 s on two slow turns, never on a fast turn, gone at the reply, not in history. OWED-CLOSED[key: web-2540-served]
+
+### OWED[key: web-2541-served; to: lead; by: trigger: Lead's mail that beta serves 2541]
+**Filed**: 2026-12-05. Served document-question turns on seat-tester-1 (Anthropic): a fact in harbor-report.pdf ("how many bags did section 2 collect in harbor-report.pdf?" expecting the line "From harbor-report.pdf:" and one or two sentences with 28), a fact not in the file (the not-found sentence naming the file), and one on the over-piece file sample_document.pdf (reading note "I read the first 1 of N parts of this file." and, when not found, "It may be in a part I didn't read."). Action name beside each reply, quoted whole, outside persons' names masked in the repo copy; PLANNED turns logged first; CXO judges (Lead 01M94ARWH7, CXO 01M948SP22). Update 2026-12-05: on the op-local route the question is not-in-file or fact via one light-tier mode call; the bags question should answer 28 with "From harbor-report.pdf:" (closes 2541 with CXO, PPM 01M94DNQK2); add one more timed turn: "summarize sample_document.pdf" again to see whether the wait falls from the 33 to 36 s seen today (CXO 01M94DSA5D). Anthropic only; OpenAI miss is 2562.
+
+**Closed 2026-12-05 (served)**: 3708a7b334, mail 01M94KGR0C; waits on CXO and PPM to judge. OWED-CLOSED[key: web-2541-served]
+
+### OWED[key: web-v1-grants-served; to: lead; by: trigger: Lead's mail that beta serves V1's "What Piper may do" page]
+**Filed**: 2026-12-05. Served row from CXO's V1 file (docs/internal/design/v1-what-piper-may-do-cxo-2026-12-05.md, "The served row"): on a seat account quote the page whole; turn one capability on through the confirm; reload and show state and how it got there; turn it off and quote the line; one turn showing the behaviour is off from the next message; the standup offer answered no, yes, and with none pending. PLANNED turns logged first; every reply whole; a grant that shows on the page but doesn't change behaviour (or the reverse) fails. Not built yet (CXO 01M94EGJBG). Update 2026-12-05 (Lead 01M94PBD3G): first unit is the page with ONE row (Doing routine things without asking first) and Turn off only; no turn-on; needs a migration and xian's word before it reaches beta; the standup-offer and turn-on parts of the row wait on later units. Check the account has the mode on before the turn-off read. CXO row (01M94PRXFX): the Settings card; the page whole; an account with the mode on (set by saying the "just do things directly" phrase) shows On, "Piper has been doing this since you said so." and Turn off; press flips and shows "Turned off. Piper will stop doing small routine changes without asking first from your next message."; the next turn shows the old behaviour gone (a drafted-and-asked reply where it used to act); a fresh account shows Off and "You can't turn this on from here right now." with no button.
+
+### OWED[key: web-2548-served-four-turns; to: lead; by: trigger: Lead's mail that beta serves 2548 step 4 (784a43fd26 or successor) with the refused-model path settled]
+**Filed**: 2026-12-06
+Four served turns on an Anthropic seat account, replies quoted whole, judged by CXO: long-file summary, fact question about a named file, "what's my next todo?", the milestone phrasing (note the six-printed-against-cap-5 question). Plus the refused-model case (CXO's failed-piece or failed-step line, never a raw error) if the seat key can be refused; otherwise Lead pins it at the leg. Log PLANNED turns first. Source: Arch 01M96585DP, 01M9659Z0Z; PPM 01M96581P8.
+**Update 2026-12-06 (CXO 01M965W4JS):** add a fifth turn: on an account with more than six open milestones, "when's the milestone deadline", then "the rest" (second run: a bare "yes"); all replies whole; if the rest doesn't come the offer fails on this path. Refused-model case rests on Lead's pins (seat key reaches Haiku 5.5).
+**Update 2026-12-06:** beta on 622bacaa53; first three turns served and mailed to CXO (01M96B75XF). Remaining: the milestone turns, on xian's word via Exec for seven test milestones in piper-test (HOST's edges: piper-test only, quote open list before, after creates, after closes; close, never delete).
+
+### OWED[key: web-2548-milestones-close; to: exec; by: trigger: Lead or CXO's answer on one other wording for the milestone turn]
+**Filed**: 2026-12-06
+Seven open milestones "2548 served read 1" to "7" exist in pipermorgan/piper-test (xian's yes, Exec 01M973JGV8). Close all seven, never delete; send a gh api read showing all seven state=closed to CXO cc Exec; ack Exec's mail done. Turn 1 went to meeting_time on seat-github-1 (mail 01M973YCW3).
+**Closed 2026-12-06:** all seven milestones closed (gh read: 0 open, 7 closed); report 01M974JA2K. web-2548-served-four-turns: served in full (summary, fact, next todo, next milestone, show milestones); awaiting CXO's judgment on the last two.
+**Closed 2026-12-06:** web-2548-served-four-turns closed: CXO passed all served turns (01M96BKFHF, 01M9758EBE); refused-model case rests on Lead's pins.
+**Closed 2026-12-06:** web-v1-grants-served served for the first build's scope on bc8764fc34 (mail 01M978PZC1); CXO's judgment pending. Later V1 units get a new row when Lead says they are on beta.
+
+**Closed (12-07):** web-llms-txt-place served in full: v1 e489658 (12-06), v2 "Reading the docs" f95cff9 (12-07), on xian's yes via Exec.
+
+### OWED[key: web-first-turn-watch-five; to: Lead; by: trigger: 2572 on beta]
+**Filed**: 2026-12-07
+First-turn failure and critical-report watch for the five waitlist accounts invited 12-07 (Exec 01M98ZBKM6; PPM's batch-1 watch). 2572 is on beta (promotion 19, 9014e053e2), but its rows are admin-only: no seat sees them. Blocker: xian's read of /settings/usage, or counts from Lead or HOST.
+
+### OWED[key: web-2547-served; to: Lead; by: trigger: Lead mail that beta serves 2547 with exact turns]
+**Filed**: 2026-12-07
+Served reads after promotion, CXO judges: the Settings "Spending limit" page and one save; the limit-reached lines on seat-tester-1 (save a one-cent limit, one turn, raise it back). Log PLANNED TURNS before the sitting.
+
+### OWED[key: web-compose-wayfinding; to: PPM; by: trigger: PPM go on the four wayfinding fixes]
+**Filed**: 2026-12-07
+Compose page wayfinding change (heading date and slot, next up, first-edit confirm per CXO 01M991T9E4, nbsp strip on paste and save, save line that never lies), then the round-trip test on the five drafts Comms and Docs named. Web's read: 01M991TH87.
+
+**Closed (12-07):** web-2547-served rows 1 to 6 and the optional row served on beta 727d00f99f (mail 01M994CB6D); CXO judging. Later rows (80% warning, part-way on a long file, second provider) only when CXO asks.
+
+### OWED[key: web-2547-80pct-longfile; to: Lead; by: trigger: Lead mail that beta serves f0d862edc5]
+**Filed**: 2026-12-07
+CXO's cheap run: on seat-tester-1 save 0.04 (count about 0.02), upload chapter.pdf, ask for a summary; quote whichever occurs whole (80% line appended once, or "I stopped part way through this file..." alone), then the page count, then save 10. Held by Lead until beta carries f0d862edc5. Log PLANNED TURNS first (about 2).
+
+**Closed (12-07):** web-2547-80pct-longfile: long-file line served on c07a5514b5; the 80% line not reached.
+
+### OWED[key: web-2547-recheck-escaped-refusal; to: Lead; by: trigger: Lead mail that beta carries the fix]
+**Filed**: 2026-12-07
+Seat-tester-1, Anthropic: save a limit that leaves less room than the router estimate (0.05 with count about 0.04; pick by the same rule and say so); turn 1 list turn (80% line expected once), turn 2 the same turn: first form alone, stored on reload; quote the page count before and after the refused turn (unchanged); then save 10. Log PLANNED TURNS first (2).
+
+**Closed (12-07):** web-2547-recheck-escaped-refusal served on a632d48ce0 (both turns first form alone, stored, count unmoved).
+
+**Update 2026-12-07:** the same OpenAI-keyed seat account also unblocks CXO's 2547 item (4), one OpenAI turn at the limit for the first form (CXO 01M99CVZA4). Blocker: xian, via Exec.
+
+### OWED[key: web-privacy-people-list; to: Lead; by: trigger: Lead or CXO mail that 2573 is ready to promote with the words final]
+**Filed**: 2026-12-07
+Add the section "The list of people invited to the beta" after "Your Piper account" on the website privacy page (src/app/(public)/privacy/page.tsx), CXO's words with HOST's change (CXO 01M99F9C53, HOST 01M99FAEGV), update the page's Last updated date, check the served page. Ships with the 2573 promotion. HOST's condition: the removal mailbox is confirmed first.
+
+**Update 2026-12-07:** web-compose-wayfinding is now also held by the pace word until after Thursday's 21:00 reset (Exec 01M99FY4HJ). web-privacy-people-list: CXO's v2 words final (01M99FY4MA); privacy@ is an alias to xian's mailbox (Exec 01M99G06T4), HOST condition 1 answered; still ships with the 2573 promotion.
+
+- Closed web-privacy-people-list: served on pipermorgan.ai/privacy, website commit 20cf69c (12-07).
+
+**Update 2026-12-09:** pace word lifted (Exec 01M9EMPGG5). web-compose-wayfinding now blocked only on PPM's placement (asked in mail to PPM, cc Exec).
+
+**Update 2026-12-09 (later):** web-compose-wayfinding: PPM go (01M9EMYZ1N). Built, website be34aef on side branch web/compose-wayfinding; waiting on CXO's read of the words (01M9ENK1D7) before merge to main. Then served check, CXO second read, xian's first write; round-trip test before any WYSIWYG.
+
+**Update 2026-12-09 (evening):** web-compose-wayfinding built and on main (website 3416e61), CXO words pass, Docs and Comms contract reads fixed. Served read and close evidence need xian (admin sign-in, his first write); mailed Exec 01M9EP8518. Round-trip test waits on a named candidate editor (PPM). Issue 55 (heading on retitle) low priority after the round trip.

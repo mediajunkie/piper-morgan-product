@@ -212,10 +212,9 @@ SYSTEM_ONLY: Dict[Tuple[str, str], str] = {
         "services/infrastructure/keychain_service.py",
         "unresolved",
     ): "an existence bool for the operator's migration report",
-    (
-        "services/config/llm_config_service.py",
-        "unresolved",
-    ): "386 under the 1812 keyless-refusal pin; 442 the operator's migrate command",
+    # 2026-12-05 (issue 2519): services/config/llm_config_service.py's "unresolved" entry
+    # and its four provider-key entries are removed. That file reads no model key from
+    # the environment any more, so a new such read there fails as a site.
     (
         "services/integrations/github/config_service.py",
         "unresolved",
@@ -227,22 +226,6 @@ SYSTEM_ONLY: Dict[Tuple[str, str], str] = {
     ): "read only when user_id is None after the 18:34 fix (ADR-081 D1 shape)",
     # key is reached (tests/unit/services/llm/test_operator_seam_retired_1812.py::
     # test_authenticated_keyless_refuses_unconditionally, #1807/#1320).
-    (
-        "services/config/llm_config_service.py",
-        "ANTHROPIC_API_KEY",
-    ): "platform key; a keyless user turn refuses first (1812 pin)",
-    (
-        "services/config/llm_config_service.py",
-        "OPENAI_API_KEY",
-    ): "platform key; a keyless user turn refuses first (1812 pin)",
-    (
-        "services/config/llm_config_service.py",
-        "GEMINI_API_KEY",
-    ): "platform key; a keyless user turn refuses first (1812 pin)",
-    (
-        "services/config/llm_config_service.py",
-        "PERPLEXITY_API_KEY",
-    ): "platform key; a keyless user turn refuses first (1812 pin)",
 }
 
 
@@ -389,7 +372,6 @@ def _snip(node: ast.AST) -> str:
 # so a new one (an ``X_API_KEY`` row in a mapping loop) would pass silently. One more
 # unresolved read than the count fails as a site; one fewer is a ratchet to lower here.
 UNRESOLVED_COUNTS: Dict[str, int] = {
-    "services/config/llm_config_service.py": 2,
     "services/connectors/server_ref_resolver.py": 1,
     "services/infrastructure/config/feature_flags.py": 3,
     "services/infrastructure/config/file_configuration.py": 3,

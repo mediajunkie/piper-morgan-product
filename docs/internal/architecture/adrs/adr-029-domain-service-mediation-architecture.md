@@ -4,7 +4,7 @@ number: 29
 title: "Domain Service Mediation Architecture"
 status: "Accepted"
 valid_from: "2025-09-15"
-last_updated: "2026-08-29"
+last_updated: "2026-12-08"
 ---
 
 # ADR-029: Domain Service Mediation Architecture
@@ -12,6 +12,12 @@ last_updated: "2026-08-29"
 ## Status
 
 Accepted (September 12, 2025)
+
+**Enforcement (2026-12-08, Arch; issue 2581, from an outside review's finding that layering was looser than this record):** the boundary is held by two shrink-only ratchets in `scripts/ratchet_ceilings.json`, measured by `tests/test_completion_ratchets.py`. They count every import statement, function-level ones included:
+- `services_importing_web`, ceiling 1. The known case is `services/integrations/slack/response_handler.py`.
+- `routes_importing_storage`, ceiling 24: route files under `web/api/routes/` that import `services.repositories` or `services.database` directly.
+
+A change may lower either ceiling, never raise it. The rule and the numbers are in decisions.log, 2026-12-08.
 
 ## Context
 

@@ -1,0 +1,132 @@
+<title>Beta Sends Run of Show</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one column. Three tracks as cards, each with status, steps (checkable, saved in this browser only), and the decisions that are xian's. */
+:root{--bg:#f6f5f1;--paper:#fff;--ink:#1d201f;--mute:#646b67;--line:#dcdcd6;--wash:#eeeee8;--go:#2d7a4b;--wait:#a86d17;--stop:#b23c2b;--t1:#2f5f8a;--t2:#7a4f8f;--t3:#2e7a5c;
+--display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151716;--paper:#1d201f;--ink:#e7e8e6;--mute:#9aa19d;--line:#2f3431;--wash:#252927;--go:#69c08a;--wait:#e0a95a;--stop:#e8705f;--t1:#7fb0dc;--t2:#c39ad6;--t3:#79c7a4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151716;--paper:#1d201f;--ink:#e7e8e6;--mute:#9aa19d;--line:#2f3431;--wash:#252927;--go:#69c08a;--wait:#e0a95a;--stop:#e8705f;--t1:#7fb0dc;--t2:#c39ad6;--t3:#79c7a4;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:2rem 3rem}
+.col{max-width:50rem;margin:0 auto}
+h1{font:600 1.8rem/1.15 var(--display);margin:0 0 .3rem;text-wrap:balance}
+h2{font:600 1.2rem/1.25 var(--display);margin:0;text-wrap:balance}
+.meta{color:var(--mute);font-size:.85rem;margin:0 0 1rem}
+p{margin:.45rem 0}
+code{font:.84em ui-monospace,Menlo,monospace;background:var(--wash);padding:.05em .3em;border-radius:3px;overflow-wrap:anywhere}
+pre{font:.82rem/1.45 ui-monospace,Menlo,monospace;background:var(--wash);border:1px solid var(--line);border-radius:5px;padding:.55rem .7rem;margin:.35rem 0;overflow-x:auto;white-space:pre}
+.url{display:block;font:.8rem ui-monospace,Menlo,monospace;background:var(--wash);border-radius:4px;padding:.25rem .45rem;margin:.2rem 0;overflow-wrap:anywhere}
+.order{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;margin:0 0 1.2rem}
+.order ol{margin:.3rem 0 0 1.2rem;padding:0}.order li{margin:.25rem 0}
+.track{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:1rem 1.1rem;margin:1rem 0;border-top:4px solid var(--c)}
+.track.t1{--c:var(--t1)}.track.t2{--c:var(--t2)}.track.t3{--c:var(--t3)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:baseline;margin-bottom:.4rem}
+.chip{font-size:.72rem;font-weight:600;border-radius:999px;padding:.08rem .55rem;white-space:nowrap;color:var(--paper)}
+.chip.go{background:var(--go)}.chip.wait{background:var(--wait)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.4rem .9rem;font-size:.88rem;margin:.4rem 0 .6rem}
+.facts div{min-width:0}.facts b{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:600}
+ul.steps{list-style:none;margin:.3rem 0;padding:0}
+ul.steps li{display:flex;gap:.55rem;align-items:flex-start;padding:.35rem 0;border-top:1px solid var(--line)}
+ul.steps li:first-child{border-top:0}
+ul.steps input{margin-top:.3rem;flex:none;width:1.05rem;height:1.05rem;accent-color:var(--c)}
+ul.steps .s{min-width:0;flex:1}
+ul.steps input:checked + .s{color:var(--mute)}
+.who{font-size:.72rem;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-right:.3rem}
+.yours{background:var(--wash);border-radius:6px;padding:.5rem .75rem;margin:.6rem 0 0;font-size:.9rem}
+.yours b{color:var(--c)}
+.stop{font-size:.86rem;border-left:3px solid var(--stop);padding:.3rem .6rem;margin:.6rem 0 0;background:var(--wash);border-radius:0 4px 4px 0}
+.small{font-size:.82rem;color:var(--mute)}
+</style>
+
+<div class="col">
+<p class="meta">Exec &middot; Sat 12-05 &middot; ticks are saved in this browser only</p>
+<h1>Beta Sends Run of Show</h1>
+<p class="meta">Three sends, in order, each with what&rsquo;s ready, the steps (yours marked <span class="who">you</span>), and the calls only you make. Names and addresses never appear here or in the repo.</p>
+
+<div class="order">
+<b>The order I recommend</b>
+<ol>
+<li><b>Tonight: the update to existing testers.</b> Ready to send now.</li>
+<li><b>Tonight or tomorrow: the two self-host notes.</b> A is ready now. B needs one code you make first.</li>
+<li><b>From tomorrow: the waitlist, in small batches.</b> Waiting on your waitlist count and PPM&rsquo;s readiness bar. The first batch is about five people.</li>
+</ol>
+<p class="small">One send at a time, so a problem in one doesn&rsquo;t reach the next group (HOST&rsquo;s advice).</p>
+<p><b>To build each email, use the letter merge</b>, the same kind of page as 10-31. Paste or add people, pick one, and copy the address, subject and finished letter. It has a one-click Bcc copy for the update.<span class="url">https://claude.ai/artifact/SgVpRb2XWrpoBUTM6rSY17</span></p>
+</div>
+
+<section class="track t1" data-track="t1">
+<div class="head"><h2>1. Update to existing beta testers</h2><span class="chip go">ready now</span></div>
+<div class="facts">
+<div><b>Who</b>The 14 first-wave invitees from 10-31 (the one on hold is left out)</div>
+<div><b>Codes</b>None needed. They got theirs on 10-31, and an unused code still works.</div>
+<div><b>How</b>One email from your pipermorgan.ai address, all 14 in Bcc, greeting &ldquo;Hi,&rdquo;</div>
+<div><b>Words</b>Final: your &ldquo;What Piper is for&rdquo;, CXO&rsquo;s fixes, tidied by HOST at 17:25</div>
+</div>
+<ul class="steps">
+<li><input type="checkbox" id="t1a"><span class="s"><span class="who">you</span>Open the text, under &ldquo;Paste block&rdquo;, and copy it into a new email:<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/comms/cohort-note-send-ready-2026-12-05.md</span></span></li>
+<li><input type="checkbox" id="t1b"><span class="s"><span class="who">you</span>Addresses: HOST&rsquo;s private list beside the roster has the 14 names and the addresses it holds (6 by count), and marks the gaps. Fill the gaps from your Sent mail of 10-31, subject &ldquo;Your invitation to the Piper Morgan beta&rdquo;.</span></li>
+<li><input type="checkbox" id="t1c"><span class="s"><span class="who">you</span>Send. Tell me &ldquo;sent, 14&rdquo; (or the real count).</span></li>
+<li><input type="checkbox" id="t1d"><span class="s"><span class="who">HOST</span>Records the date and count by role, no names.</span></li>
+</ul>
+<p class="yours"><b>Your calls:</b> none left. You&rsquo;ve approved the words. Optional: greet each person by name in 14 separate sends instead of one Bcc.</p>
+</section>
+
+<section class="track t2" data-track="t2">
+<div class="head"><h2>2. Notes to the two possible self-hosters</h2><span class="chip go">A ready &middot; B needs a code</span></div>
+<div class="facts">
+<div><b>Who</b>A: an existing tester who&rsquo;d rather keep real data off the hosted beta. B: on the waitlist, evaluating for a team.</div>
+<div><b>What they get</b>The self-host guide (tested on Linux; Mac not yet). B also gets the hosted beta invitation.</div>
+<div><b>How</b>One email each, from your pipermorgan.ai address, their name in the greeting</div>
+<div><b>Words</b>Final, read by CXO; a one-line note on the setup bug, already fixed on main</div>
+</div>
+<ul class="steps">
+<li><input type="checkbox" id="t2a"><span class="s"><span class="who">you</span>Open both notes:<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/comms/self-host-invitation-notes-draft-2026-12-05.md</span></span></li>
+<li><input type="checkbox" id="t2b"><span class="s"><span class="who">you</span>Send A.</span></li>
+<li><input type="checkbox" id="t2c"><span class="s"><span class="who">you</span>Make B&rsquo;s code in Terminal on Amber: a dry run that makes nothing, then one code. Paste it into B&rsquo;s note where <code>{CODE}</code> is, and nowhere else.<pre>cd ~/Development/piper-morgan-product
+scripts/mint_prod_invite.sh
+scripts/mint_prod_invite.sh --apply 1</pre></span></li>
+<li><input type="checkbox" id="t2d"><span class="s"><span class="who">you</span>Send B. Tell me both are sent, plus the code&rsquo;s first four and last four characters.</span></li>
+<li><input type="checkbox" id="t2e"><span class="s"><span class="who">HOST</span>Records both sends and the masked code, by role.</span></li>
+<li><input type="checkbox" id="t2f"><span class="s"><span class="who">you</span>When they answer which machine they use, tell me. A Mac needs a clean-Mac run of the guide first.</span></li>
+</ul>
+<p class="yours"><b>Your calls:</b> both notes end &ldquo;Tell me which you use and I&rsquo;ll tell you what to expect&rdquo;, which promises a reply from you. Keep it knowingly, or cut it. B&rsquo;s &ldquo;about five days&rdquo; for backups is Fly&rsquo;s default, not yet read from beta.</p>
+</section>
+
+<section class="track t3" data-track="t3">
+<div class="head"><h2>3. Invitations to the waitlist</h2><span class="chip wait">plan ready to read &middot; first batch about two days after the update</span></div>
+<div class="facts">
+<div><b>Who</b>Everyone on the waitlist (your word, 12-05). The list lives in Buttondown, which only you can read.</div>
+<div><b>Codes</b>One per person, made by you in batches. Each code works once, for one account.</div>
+<div><b>How</b>One email per person (a code can&rsquo;t ride a Bcc), from your pipermorgan.ai address</div>
+<div><b>Words</b>Drafted by CXO: the 10-30 letter&rsquo;s getting-in sections, your &ldquo;What Piper is for&rdquo;, today&rsquo;s known issues</div>
+</div>
+<ul class="steps">
+<li><input type="checkbox" id="t3a"><span class="s"><span class="who">you</span>In Buttondown, filter subscribers by the tag <code>beta-waitlist</code> (the same list also holds newsletter readers), confirmed subscribers only, since unconfirmed sign-ups never finished the opt-in. Export that, and tell me the count, plus a rough mix by role if you know it. The file stays on your machine.</span></li>
+<li><input type="checkbox" id="t3b"><span class="s"><span class="who">PPM</span>Readiness bar, written: batch 1 is about five people, sent by hand, two days after the tester update goes out with no first-turn failure or critical tester report. Then about ten. The whole list once V1 and V3 are served. The batch-admission feature (2164) isn&rsquo;t needed first. You can also make codes on beta&rsquo;s Settings &rarr; Invites page.</span></li>
+<li><input type="checkbox" id="t3c"><span class="s"><span class="who">you</span>Read the plan and the letter, and edit the words:<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/waitlist-invitation-plan-2026-12-05.md</span><span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/comms/waitlist-invitation-letter-cxo-2026-12-05.md</span></span></li>
+<li><input type="checkbox" id="t3d"><span class="s"><span class="who">you</span>Per batch: make exactly as many codes as people (the script stops at 20), one email each with its own code, then tell HOST the date, count and masked codes.<pre>cd ~/Development/piper-morgan-product
+scripts/mint_prod_invite.sh
+scripts/mint_prod_invite.sh --apply 5</pre></span></li>
+<li><input type="checkbox" id="t3e"><span class="s"><span class="who">team</span>Watch each batch before the next: codes used, first-turn errors (Web and CXO), and HOST&rsquo;s standing re-hold check.</span></li>
+</ul>
+<p class="yours"><b>Your calls:</b> when &ldquo;ready&rdquo; is reached, the first batch&rsquo;s size, the letter&rsquo;s words, and whether to wait for the batch-admission feature (2164) or keep sending by hand. HOST&rsquo;s view: by hand is fine to start.</p>
+<p class="stop"><b>Stop the batches</b> if HOST&rsquo;s re-hold check fires (a new critical issue about one person seeing another&rsquo;s data), or if the first batch shows a first-turn error we didn&rsquo;t expect.</p>
+</section>
+
+<p class="small">Sources: HOST&rsquo;s cohort note (tidied 17:25), the self-host notes and waitlist plan; CXO&rsquo;s reads and waitlist letter; PPM&rsquo;s plan sections (owed). This page: <code>docs/internal/planning/comms/beta-sends-run-of-show-2026-12-05.html</code>.</p>
+</div>
+
+<script>
+(function(){
+  var KEY='beta-sends-run-of-show-2026-12-05';
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){state={};}
+  document.querySelectorAll('ul.steps input[type=checkbox]').forEach(function(cb){
+    if(state[cb.id]) cb.checked=true;
+    cb.addEventListener('change',function(){
+      state[cb.id]=cb.checked;
+      try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+    });
+  });
+})();
+</script>

@@ -352,11 +352,32 @@ class TestRepoManagementHandler:
         """'link repo to project' without owner/repo → asks for repo name."""
         # #2057: the legacy manage_repos branch hands this to its rail op,
         # which calls the hoisted method directly; tested there.
+        # Issue 2526 (2026-12-05; was: the handler's own "…in owner/repo format" line,
+        # asked with no carrier, so the answer went nowhere). The branch now arms CXO's
+        # which-repository question for the found project, as the held ask does.
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock
+
         intent = _make_intent("link my repo to Piper Morgan")
-        result = await handler._handle_link_repo(intent, "sess", user_id="u1")
+        offers = MagicMock()
+
+        async def _found(name, user_id):
+            return SimpleNamespace(id="proj-pm", name="Piper Morgan")
+
+        with patch("services.intent_service.link_repo_ask.find_link_project", new=_found):
+            result = await handler._handle_link_repo(
+                intent,
+                "sess",
+                user_id="u1",
+                intent_service=SimpleNamespace(workflow_offer_service=offers),
+            )
 
         assert result["requires_clarification"] is True
-        assert "owner/repo" in result["message"]
+        assert result["message"] == (
+            "Which repository should I link to Piper Morgan? Say it as owner/name."
+        )
+        offers.set_pending_offer.assert_called_once()
+        assert offers.set_pending_offer.call_args.args[0] == "sess"
 
     @pytest.mark.asyncio
     async def test_link_without_project_falls_to_list(self, handler):

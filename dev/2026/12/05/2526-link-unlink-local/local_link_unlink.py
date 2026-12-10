@@ -38,6 +38,36 @@ SCENARIOS = {
     "link: a project that does not exist": [f"link {REPO} to Harbor"],
     "link: no repository named": ["link a repo to Launch"],
     "link: no repository named, then the name alone": ["link a repo to Launch", REPO, "yes"],
+    "rerun: missing repo, the answer, then yes": ["link a repo to Launch", REPO, "yes"],
+    "rerun: missing repo, no to the question": ["link a repo to Launch", "no"],
+    "rerun: missing repo, the answer, then no": ["link a repo to Launch", REPO, "no"],
+    "rerun: missing repo, then an unrelated turn": ["link a repo to Launch", "show my todos"],
+    "rerun: a project that does not exist": [f"link {REPO} to Harbor"],
+    "noproject: a repository and no project, then the bare project name": [
+        f"link {REPO}",
+        "Launch",
+    ],
+    "noproject: link repo with no project": [f"link repo {REPO}"],
+    # Issue 2539: the armed which-project question (CXO's bar, 01M93WZPCD).
+    "2539: no project, then the project's name, then yes": [f"link {REPO}", "Launch", "yes"],
+    "2539: no project, then no": [f"link {REPO}", "no"],
+    "2539: no project, then show my projects": [f"link {REPO}", "show my projects"],
+    "2539: no project, then an unrelated turn": [f"link {REPO}", "show my todos"],
+    "2539: no project, then a name that is not a project": [f"link {REPO}", "Harbor"],
+    "2539: no project, then link it to the project": [f"link {REPO}", "link it to Launch"],
+    # After Arch's and CXO's rulings (01M93YBQKM, 01M93YFZF8): the three rows that failed
+    # on Anthropic, a corrected name after a miss, three misses, and a two-word name.
+    "2539b: the project's name, then yes": [f"link {REPO}", "Launch", "yes"],
+    "2539b: a miss, then the corrected name, then yes": [f"link {REPO}", "Harbor", "Launch", "yes"],
+    "2539b: three misses": [f"link {REPO}", "Harbor", "Harbour", "Harbr"],
+    "2539b: link it to the project": [f"link {REPO}", "link it to Launch"],
+    "2539b: a two-word project name, then yes": [
+        "add a project called Side Quest",
+        f"link {REPO}",
+        "Side Quest",
+        "yes",
+    ],
+    "2539b: show my projects stays released": [f"link {REPO}", "show my projects"],
     "unlink: Web's served sentence, answered no then yes": [
         LINK,
         f"unlink {REPO} from Launch",
@@ -46,8 +76,16 @@ SCENARIOS = {
         "yes",
     ],
     "unlink: corpus row 82's shape, answered yes": [LINK, f"unlink repo {REPO} from Launch", "yes"],
-    "unlink: corpus row 495, answered no": [LINK, "please unlink my repository from this project", "no"],
-    "unlink: corpus row 497, answered no": [LINK, "please disconnect my repository from this project", "no"],
+    "unlink: corpus row 495, answered no": [
+        LINK,
+        "please unlink my repository from this project",
+        "no",
+    ],
+    "unlink: corpus row 497, answered no": [
+        LINK,
+        "please disconnect my repository from this project",
+        "no",
+    ],
     "round trip: link, unlink yes, link again": [LINK, f"unlink {REPO} from Launch", "yes", LINK],
 }
 ONLY = [s for s in os.environ.get("ONLY", "").split("|") if s]
@@ -61,12 +99,16 @@ async def _linked(uid):
     out = {}
     async with AsyncSessionFactory.session_scope() as session:
         portfolio = PortfolioService(ProjectRepository(session))
-        for name in ("Launch", "Harbor"):
-            project = await portfolio.find_project_by_name(name=name, user_id=uid, include_archived=True)
+        for name in ("Launch", "Harbor", "Side Quest"):
+            project = await portfolio.find_project_by_name(
+                name=name, user_id=uid, include_archived=True
+            )
             if project is None:
                 continue
             repos = await RepositoryRepository(session).list_by_project(str(project.id))
-            out[name] = sorted(str(getattr(r, "full_name", None) or getattr(r, "name", r)) for r in repos)
+            out[name] = sorted(
+                str(getattr(r, "full_name", None) or getattr(r, "name", r)) for r in repos
+            )
     return out
 
 
@@ -81,7 +123,9 @@ async def main():
     served_seen = []
     real = llm_clients.LLMClient.complete
 
-    async def recording(self, task_type, prompt, context=None, response_format=None, system=None, **kw):
+    async def recording(
+        self, task_type, prompt, context=None, response_format=None, system=None, **kw
+    ):
         self._config_service.get_default_provider = lambda user_id=None: PROVIDER
         served = kw.get("served")
         if served is None:
@@ -113,7 +157,12 @@ async def main():
             name = "lead_2526_" + uid[:8]
             async with AsyncSessionFactory.session_scope() as session:
                 session.add(
-                    User(id=uid, username=name, email=name + "@example.invalid", password_hash=secrets.token_hex(32))
+                    User(
+                        id=uid,
+                        username=name,
+                        email=name + "@example.invalid",
+                        password_hash=secrets.token_hex(32),
+                    )
                 )
             sid = "s2526-" + uuid.uuid4().hex[:8]
             lines += [f"### sample {n}", ""]

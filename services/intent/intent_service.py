@@ -102,7 +102,6 @@ from services.process.standup_copy import (
     STANDUP_DROP_PAUSED_REPLY,
     STANDUP_RESUME_NOT_FOUND_REPLY,
 )
-from services.repositories.user_trust_profile_repository import UserTrustProfileRepository
 from services.security.consequential_outcomes import (
     github_write_outcome as _github_write_audit_outcome,
 )
@@ -116,7 +115,6 @@ from services.shared_types import IntentCategory, TrustStage
 from services.slot_filling.slot_filling_adapter import SlotFillingProcessAdapter
 from services.slot_filling.slot_template import MEETING_TEMPLATE
 from services.standup.greeting import standup_greeting_for
-from services.trust.trust_computation_service import TrustComputationService
 from services.ui_messages.user_friendly_errors import UserFriendlyErrorService
 from services.utils.datetime_utils import now_in_zone, user_timezone_name
 from services.utils.text_sanitation import display_title
@@ -1400,8 +1398,9 @@ class IntentService:
             message: Original user message
             session_id: Current session ID
             current_turn: Current conversation turn number
-            trust_stage: User's resolved trust stage (Issue #826).
-                None falls back to BUILDING for backward compatibility.
+            trust_stage: the stage ``_resolve_trust_stage`` answered from the
+                person's ``hints`` grant. None is treated as NEW, which offers
+                nothing (ADR-086: a caller that leaves it out fails closed).
             off_topic_prefix: #899/#1617 — honest pause/release copy from a
                 guided-process escape on THIS turn. Found while pinning #1617's
                 transcript: the end-of-method prefix prepend (#899) never ran
@@ -1590,9 +1589,10 @@ class IntentService:
             if not detection.has_offer or offer is None:
                 return result
 
-            # Issue #826: Use resolved trust stage from caller, default to BUILDING
+            # ADR-086 (Arch, 2026-12-06): a caller that leaves the stage out gets
+            # NEW, which never offers. (Until then None meant BUILDING, a fail-open.)
             if trust_stage is None:
-                trust_stage = TrustStage.BUILDING
+                trust_stage = TrustStage.NEW
             suggestions_count = 0  # TODO: Track across session
 
             allowed, reason = self.workflow_offer_service.should_offer(
@@ -2030,6 +2030,30 @@ class IntentService:
                 user_id=effective_user_id,
                 ctx=ctx,
             )
+        except Exception as turn_error:
+            # Issue 2547 (served on beta 2026-12-07, Web's mail 01M99872HQ): a call
+            # refused for the spending limit can escape the turn instead of being
+            # swallowed by a fallback. The route then answered "An unexpected error
+            # occurred". If the turn's mark says a spend refusal happened, the reply is
+            # CXO's line; any other failure is re-raised exactly as before. The mark is
+            # read, the exception is not inspected (Arch, mail 01M98N6KAR).
+            from services.llm.account_spend_words import no_reply_line_for_turn
+
+            _spend_line = no_reply_line_for_turn()
+            if _spend_line is None:
+                raise
+            self.logger.warning(
+                "intent_spend_refusal_escaped_2547", error_type=type(turn_error).__name__
+            )
+            result = IntentProcessingResult(
+                success=False,
+                message=_spend_line,
+                intent_data={"category": "unknown", "action": "clarify"},
+                requires_clarification=True,
+                clarification_type="spend_limit",
+                error=_spend_line,
+                error_type="spend_limit",
+            )
         finally:
             # #2209: the milestone pick's no-match marker never outlives the
             # turn, whichever way the turn ended.
@@ -2041,6 +2065,23 @@ class IntentService:
             clear_no_match_marker(self, effective_session_id)
             # #2270: a note that never reached the floor (a rail op answered) is dropped.
             clear_unbound_analysis_answer(self, effective_session_id)
+
+        # Issue 2547 (CXO, mail 01M98HWGWR): a turn refused for the spending limit where
+        # nothing replied at all has no "above" to append to, so its whole reply is the
+        # first form. (With a reply, the line is appended further down.)
+        if not result.message:
+            try:
+                from services.llm.account_spend_words import no_reply_line_for_turn
+
+                # the first form only when no model call was sent in the turn (CXO,
+                # mail 01M98PN7ZC); otherwise the line that claims no "above"
+                _spend_line = no_reply_line_for_turn()
+                if _spend_line is not None:
+                    result.message = _spend_line
+            except (
+                Exception
+            ) as e:  # silent-ok: logged; the turn then ends as it would have without the line
+                self.logger.warning("account_spend_line_failed", error=type(e).__name__)
 
         # Issue #563: Save conversation turn after processing (best-effort)
         # #2188 (Arch 2026-11-04 14:06): history records what the person was shown,
@@ -2133,6 +2174,21 @@ class IntentService:
                     result.message = f"{result.message}\n\n{notice}"
             except Exception:
                 pass  # Best-effort — don't block response delivery
+
+            # Issue 2547: the spending-limit lines, CXO's words, placed by code LAST and
+            # before the turn is stored, so history holds what the person saw. A call
+            # refused during this turn appends the part-way form (a model call was sent
+            # first) or the after-a-handler form (none was); the reply above is never
+            # replaced or edited (Arch 01M98GHKM1). Else, once a period, the 80% line.
+            try:
+                from services.llm.account_spend_words import spend_lines_for_turn
+
+                for _spend_line in spend_lines_for_turn():
+                    result.message = f"{result.message}\n\n{_spend_line}"
+            except (
+                Exception
+            ) as e:  # silent-ok: logged; a line about the limit must never block the answer
+                self.logger.warning("account_spend_line_failed", error=type(e).__name__)
 
             await self._save_conversation_turn(
                 session_id=effective_session_id,
@@ -2534,6 +2590,10 @@ class IntentService:
             # turn, so the turn stays out of the inversion's flip-1 scope
             # exactly as an off-intent abandon does.
             _offer_dropped_for_principal = False
+            # Issue 2543: an armed carrier's RELEASE verdict for this message, handed
+            # forward so the turn is not classified a second time (set at the pop seam
+            # below; read by the live consult, which applies every gate to it).
+            _forwarded_release = None
             if pending_offer:
                 # #2223 (Arch 2026-10-30 10:36, 11:14): an offer is acted on
                 # only under the principal that armed it. A record naming a
@@ -2822,6 +2882,31 @@ class IntentService:
                             message=_lra_turn["message"],
                             intent_data=_lra_turn["intent_data"],
                             requires_clarification=_lra_turn.get("requires_clarification", False),
+                        )
+                # Issue 2539: a pending WHICH-PROJECT question (armed by the link
+                # handler for a repository named with no project) takes the answer as a
+                # project name, looks it up among the person's own projects, and arms
+                # the bound "Link … to …? (yes/no)"; nothing is written here.
+                elif _vi_payload.get("kind") == "link_repo_project_question":
+                    from services.intent_service import link_repo_ask as _lrp
+
+                    _lrp_turn = await _lrp.handle_link_repo_project_turn(
+                        pending_offer,
+                        message,
+                        session_id=session_id,
+                        user_id=user_id,
+                        intent_service=self,
+                    )
+                    if _lrp_turn is not None and _lrp.FORWARD_RELEASE_KEY in _lrp_turn:
+                        # Issue 2543: released. The turn routes normally, carrying the
+                        # consult's decision; nothing is returned or dispatched here.
+                        _forwarded_release = _lrp_turn[_lrp.FORWARD_RELEASE_KEY]
+                    elif _lrp_turn is not None:
+                        return IntentProcessingResult(
+                            success=True,
+                            message=_lrp_turn["message"],
+                            intent_data=_lrp_turn["intent_data"],
+                            requires_clarification=_lrp_turn.get("requires_clarification", False),
                         )
                 elif _vi_payload.get("kind") == "reminder_time_question":
                     from services.intent_service import todo_handlers as _th
@@ -3506,6 +3591,8 @@ class IntentService:
                         "project_todos_pick_question": "project_todos_pick_question_released",
                         # #2308: a released which-repository question; nothing linked.
                         "link_repo_repository_question": "link_repo_repository_question_released",
+                        # Issue 2539: a released which-project question; nothing linked.
+                        "link_repo_project_question": "link_repo_project_question_released",
                         # #2035: an ignored yes/no add-project offer is
                         # dropped by the pop; nothing was created.
                         "add_project_offer_question": "add_project_offer_abandoned",
@@ -3913,6 +4000,7 @@ class IntentService:
                         pending_offer is not None or _offer_dropped_for_principal
                     ),
                     turn_bound_contextual_offer=contextual_offer_bound,
+                    forwarded_decision=_forwarded_release,  # issue 2543
                 )
             except Exception as e:  # silent-ok: LOGGED loudly right here — an inversion consult failure must never break the turn; the legacy chain below answers it (#1423 discipline)
                 self.logger.error("inversion_live_consult_failed", error=str(e), exc_info=True)
@@ -7406,6 +7494,21 @@ class IntentService:
             )
 
         held = bound[0]
+        # Issue 2541 (Arch 2026-12-05, ADR-085 section 2 extended): one file of the
+        # person's is bound, so ask one small question of the model: does this turn
+        # want a fact from the file, or the file as a whole? Only "fact" changes
+        # anything; "whole", a failure or an unreadable reply render the analysis below.
+        from services.intent_service.document_mode_resolve import resolve_document_mode
+
+        mode = await resolve_document_mode(
+            message,
+            llm_service=self._document_mode_llm(),
+            user_id=str(user_id),
+        )
+        if mode.is_fact:
+            return await self._answer_question_about_held_file(
+                intent, workflow_id, held, message, str(user_id)
+            )
         try:
             analysis = await handle_analyze_document(held["file_id"], user_id)
         except FileNotFoundError:
@@ -7459,6 +7562,73 @@ class IntentService:
             },
             workflow_id=workflow_id,
             requires_clarification=False,
+        )
+
+    def _document_mode_llm(self) -> Any:
+        """The model client for the op-local mode call: the classifier's injected client
+        (the one the router consult uses), or None, which means "whole"."""
+        return getattr(self.intent_classifier, "_llm", None)
+
+    async def _answer_question_about_held_file(
+        self,
+        intent: Intent,
+        workflow_id: str,
+        held: Dict[str, Any],
+        message: str,
+        user_id: str,
+    ) -> IntentProcessingResult:
+        """Issue 2541: answer a fact question from the one file the analyze turn bound.
+
+        Served on beta 2026-12-05, "how many bags did section 2 collect in
+        harbor-report.pdf?" reached ``analyze_document`` and got the file's whole
+        summary. Now, when the op-local mode call says ``fact``, the person's whole
+        message goes to ``handle_question_document`` unchanged (no extraction: the model
+        reads the question with the file), and the reply's first line is written by code
+        (CXO's shape). The file was resolved by the owner-scoped resolver, and the
+        handler fetches it owner-scoped again.
+        """
+        from services.analysis.document_analyzer import UnsupportedDocumentTypeError
+        from services.intent_service.document_handlers import (
+            QUESTION_UNFINISHED_LINE,
+            QuestionReplyUnreadable,
+            handle_question_document,
+            question_reply,
+        )
+
+        intent_data = {
+            "category": intent.category.value,
+            "action": intent.action,
+            "confidence": intent.confidence,
+            "mode": "fact",
+        }
+
+        def _said(text: str, *, success: bool = True, **extra: Any) -> IntentProcessingResult:
+            return IntentProcessingResult(
+                success=success,
+                message=text,
+                intent_data={**intent_data, **extra},
+                workflow_id=workflow_id,
+                requires_clarification=False,
+            )
+
+        try:
+            result = await handle_question_document(held["file_id"], message, user_id)
+        except FileNotFoundError:
+            return _said(
+                f"I found '{held['filename'] or 'that file'}' in your files but couldn't "
+                "read its content. It may have been removed. Try uploading it again.",
+                success=False,
+                file_id=held["file_id"],
+            )
+        except UnsupportedDocumentTypeError as e:
+            return _said(str(e), success=False, file_id=held["file_id"])
+        except QuestionReplyUnreadable:
+            return _said(QUESTION_UNFINISHED_LINE, success=False, file_id=held["file_id"])
+        return _said(
+            question_reply(result),
+            file_id=result["file_id"],
+            filename=result["filename"],
+            found=result.get("found"),
         )
 
     async def _handle_update_document_notion(
@@ -21820,26 +21990,19 @@ Add any additional information here.
             return DEFAULT_WARMTH
 
     async def _resolve_trust_stage(self, user_id: Optional[str]):
-        """Issue #826: the user's trust stage from the real computation service
-        (None for anonymous or on failure — _apply_soft_offer defaults to
-        BUILDING). Factored out of _process_intent_internal (2026-10-02) for
-        the read_floor rail adapter."""
-        if not user_id:
-            return None
-        try:
-            async with AsyncSessionFactory.session_scope() as db_session:
-                trust_repo = UserTrustProfileRepository(db_session)
-                trust_service = TrustComputationService(trust_repo)
-                resolved = await trust_service.get_trust_stage(UUID(user_id))
-            self.logger.debug(
-                "trust_stage_resolved",
-                user_id=user_id,
-                trust_stage=resolved.name if resolved else None,
-            )
-            return resolved
-        except Exception as e:
-            self.logger.warning(f"Trust stage resolution failed: {e}")
-            return None
+        """The stage ``ProactivityGate`` reads for the floor's soft offers, from the
+        person's grants (ADR-086 decision 3; Arch's reader ruling 2026-12-06).
+
+        ``BUILDING`` when the person has granted ``hints``, ``NEW`` otherwise. An
+        anonymous turn and a failed read are ``NEW``: ``has_grant`` fails closed, so
+        neither counts as a stage that hints (before this they came back ``None``
+        and ``_apply_soft_offer`` treated that as ``BUILDING``). The stage machine
+        is not read here any more."""
+        from services.trust.grants import HINTS, has_grant
+
+        if user_id and await has_grant(user_id, HINTS):
+            return TrustStage.BUILDING
+        return TrustStage.NEW
 
     def _drop_milestone_pick_marker_at_dispatch(
         self, session_id: Optional[str], *, seam: str, action: Optional[str]

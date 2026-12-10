@@ -1931,7 +1931,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2132	CLOSED	MVP		Document asks with no document in the chat are answered with repository metrics ("Analyze this document", "Compare these two documents")	close:pins-only		COMPLETED
 2133	OPEN	Production	PROD-CONVO - Conversation Reliability	"Create issues from this meeting's action items" gets a single-subject prompt: #886's batch decline is stranded by the create_ticket alias	journey:get-work-done,owner:ppm,surface:mcp,surface:web		
 2134	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Semantic boundary detector: a failed check is cached as clear and recorded as a pass (48/63 turns off, unseen, on PA's OpenAI run)	architecture,owner:ppm		
-2135	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Trust stage never progresses: no turn path records an interaction, so every account stays at Stage 1 and stage-gated features are unreachable	journey:come-back,owner:ppm,surface:web		
+2135	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Trust stage never progresses: no turn path records an interaction, so every account stays at Stage 1 and stage-gated features are unreachable	journey:come-back,owner:arch,surface:web		
 2137	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Stale-PR and list-PR answers count zero PRs on the native-PAT fallback: the filter reads a pull_request key neither open-issue path provides	close:served		COMPLETED
 2139	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	"Create a doc from this conversation" and "Synthesize these sources" on an OpenAI-only account reply with the internal string "Content type is required for content generation."	journey:something-goes-wrong,owner:ppm,surface:web		
 2140	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	"What changed since yesterday?" says 'No activity detected' without saying it checked only Piper's own records, not the repo (1386 Q29)			COMPLETED
@@ -2255,7 +2255,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2468	OPEN	Production		MCP connector: connect-required line follows the MCP app's own App mode (always off) after 2261	owner:exec		
 2470	CLOSED	Production		Chat offers to add repositories ('I can link them up') but add_github_repo is unwired; the decline is generic	UX		COMPLETED
 2471	CLOSED	Production		Deploy workflow: no job has a time limit, so a hung deploy can roll out hours later (MCP deploy hung 30 minutes on 11-27)			COMPLETED
-2472	OPEN	Production		deploy_mcp dispatch hangs in the flyctl deploy step (two runs, 11-27); no timeout bounds it	owner:pa		
+2472	CLOSED	Production		deploy_mcp dispatch hangs in the flyctl deploy step (two runs, 11-27); no timeout bounds it	owner:pa		NOT_PLANNED
 2473	OPEN	Production		Google: Piper uses two Cloud projects (beta's Calendar on 'Piper Morgan (Alpha)', other work on 'Piper Morgan'); consolidate on one without reopening Google verification	owner:exec		
 2474	OPEN	Production		Self-hosted copy: the first account skips the invite code and is the admin, behind an explicit setting the hosted service refuses (Arch's owner-first ruling)	owner:docs		
 2475	CLOSED	Production		Integrations page: Test All fails while each card's Test passes; header counts the out-of-beta Slack; GitHub card wordy			COMPLETED
@@ -2297,16 +2297,48 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2513	CLOSED	Production		[UX] While a todo confirm is pending, 'show my todos' gets a floor reply that offers the act again; and 'make handle mean mark it done' is answered as changing a preference that isn't set	UX,owner:lead		COMPLETED
 2514	OPEN	Fast Follow		Let 'make <word> mean <action>' set a meaning that isn't stored yet (reverses 955's 11-08 condition iii); after 2507 and 2510	owner:arch		
 2515	OPEN	Ongoing		Tests on main failed on a wall-clock bound again: test_feedback_performance took 57.45 ms against 50 ms, with the collector already paused	bug,owner:lead		
-2516	OPEN	Production		Default LLM provider falls back to OpenAI when PIPER_DEFAULT_PROVIDER is unset (beta logs default=openai)	owner:arch		
+2516	CLOSED	Production		Default LLM provider falls back to OpenAI when PIPER_DEFAULT_PROVIDER is unset (beta logs default=openai)	owner:arch		COMPLETED
 2517	OPEN	Production		[UX] Chat's document search: the no-results reply doesn't say it searched Notion only, so an uploaded file's absence reads as 'not in your file'	UX,owner:lead		
 2518	CLOSED	Ongoing		Tests: test_cpu_usage_under_load asserts a share-of-CPU bound on a mock and failed main (88.8% against 80%)	owner:lead		COMPLETED
-2519	OPEN	Production		'Piper has no key' in code: remove the server-key steps (get_api_key 1-2, startup validation, legacy global choice, principal-less Notion fallback)	owner:lead		
+2519	CLOSED	Production		'Piper has no key' in code: remove the server-key steps (get_api_key 1-2, startup validation, legacy global choice, principal-less Notion fallback)	owner:lead		COMPLETED
 2520	CLOSED	Production		A delete's not-found reply quotes a name the person didn't type ('handle the vendor call' quoted back as 'handle vendor call')	UX,owner:lead		COMPLETED
 2521	OPEN	Production		2513 residuals: blank lines after the dropped-confirm line; one-item delete wording; plural pair and OpenAI served reads	owner:lead		
 2522	OPEN	Ongoing		Tests: test_a_pulled_image_with_another_digest_refuses_before_push failed main once with empty output from its stub-docker step	owner:lead		
 2523	OPEN	Production		Staging deploy fails on a Fly-side status -1 after the release command exited 0 (three times in two weeks): retry once on exactly that shape	owner:exec		
 2524	OPEN	Production		A date word in a todo ask is lifted by the router and then dropped ('add a todo: tomorrow call mom' stores 'call mom' with no due date)	owner:lead		
-2525	OPEN	Production		On OpenAI a multi-todo create arrives as 'targets', which create doesn't read: nothing is stored and the person is told the ask wasn't caught (2510 screen)	owner:lead		
-2526	OPEN	Production		'unlink <repo> from <project>' names an op that doesn't exist (unlink_repository) and gets 'I didn't recognize that'; chat's unlink_repo isn't reached	owner:lead		
+2525	CLOSED	Production		On OpenAI a multi-todo create arrives as 'targets', which create doesn't read: nothing is stored and the person is told the ask wasn't caught (2510 screen)	owner:lead		COMPLETED
+2526	CLOSED	Production		'unlink <repo> from <project>' names an op that doesn't exist (unlink_repository) and gets 'I didn't recognize that'; chat's unlink_repo isn't reached	owner:lead		COMPLETED
 2528	OPEN	Production		Developer docs still list model keys as server environment variables (CONTRIBUTING, TECHNICAL-DEVELOPERS)	owner:docs		
 2529	OPEN	Production		Delete KeychainService.check_migration_status (dead after 2519; reads env model keys)	owner:lead		
+2531	OPEN	Production		Served read: 'change the status of issue N to Done' asks to close, and 'In Progress' names the fields; nothing changes without a yes	owner:web		
+2532	OPEN	Production		Self-hosters get versioned 0.9.x releases, not main: a tagged release channel, a cadence, and a tested update step	owner:arch		
+2533	OPEN	Production		Self-hosted beta for a small group: a supported, custody-checked way for others to reach the owner's copy (it binds to 127.0.0.1 today), and one tested second login	owner:lead		
+2534	OPEN	Production		Read long files in pieces: summaries and answers cover the whole document, not the first 3,000 characters	owner:lead		
+2535	OPEN	Dot Releases (Post-MVP)		Indexing choices beyond the default: ask until 'always', and per-document exceptions (post-1.0)	owner:ppm		
+2536	CLOSED	Production		Seven LLM task names have no model config and fall through to the top model on Anthropic (every document summary runs on Opus)	owner:lead		COMPLETED
+2537	OPEN	Production		One helper for unwrapping a model's JSON from a code fence (six copies, each different)	owner:lead		
+2538	OPEN	Production		Self-host setup says it is using a saved key that the account copy then refuses; the first chat turn says to add a key	owner:arch		
+2539	CLOSED	Production		'link owner/repo' with no project is not recognized on Anthropic (legacy name link_github_repo); on OpenAI the follow-up falsely says GitHub must be connected	owner:arch		COMPLETED
+2540	CLOSED	Production		Chat page: say more than 'Thinking...' when a turn takes longer than about 8 seconds	owner:lead		COMPLETED
+2541	CLOSED	Production		Chat has no path to a question about a document: 'how many bags did section 2 collect in harbor-report.pdf?' gets the summary, not the answer	owner:lead		COMPLETED
+2542	CLOSED	Production		A cut or unparseable summary reply is shown to the person as 'Parsing Error'	owner:lead		COMPLETED
+2543	CLOSED	Production		After a link question, the floor answers a released turn with a false claim that linking needs GitHub set up	owner:lead		COMPLETED
+2544	OPEN	Ongoing		Flaky test: a multi-intent pin compares two replies that include live git state, and fails when origin/main moves mid-test	owner:lead		
+2545	CLOSED	Production		'I think I'm tracking 1 project for you.' hedges an exact count from the person's own data (list_projects route); the other route says 'You have 3 active projects:'	owner:lead		COMPLETED
+2547	OPEN	Production		Per-account spend cap on the person's own key: count from provider usage, tell the person when it's reached, configurable over time	owner:arch		
+2548	OPEN	Production		Piper steers model choice per task deliberately (tiers with reasons), including sub-steps and subagents on a person's key (BYOC)	owner:arch		
+2549	OPEN	Production		EPIC V1: Trust as visible grants: what Piper may do, readable and changeable by the person; Piper proposes a promotion from its track record	epic,owner:cxo		
+2550	OPEN	Production		EPIC V2: Learning from correction: a correction log the person can read; a repeated correction becomes a proposed, visible, undoable preference	epic,owner:arch		
+2551	OPEN	Production		EPIC V3: A standup that saves a check: decisions first, live not merged, whose problem and blocking marked, says what it couldn't read, commitments aging; invited on day one	epic,owner:cxo		
+2552	OPEN	Production		EPIC V4: One cadence: Piper wakes once a day, only within what the person has granted	epic,owner:arch		
+2553	OPEN	Production		EPIC D1: One document record: one parent record per document whatever its source; the dead code goes	epic,owner:lead		
+2554	OPEN	Production		EPIC D2: Erase and derived data follow the document; every new store named in erase_user's plan in the change that creates it	epic,owner:lead		
+2555	OPEN	Production		EPIC D3: Uploads indexed by default, locally (D3a local embeddings, D3b ingest on upload, D3c every readable type); the reply says it indexed	epic,owner:lead		
+2556	OPEN	Production		EPIC D4: Associations, not buckets: documents with projects and chats, many to many, documents first; associations confer no access	epic,owner:lead		
+2557	OPEN	Production		EPIC D5: Search covers every document Piper holds; Notion is one source; the reply says what it searched and what it didn't	epic,owner:arch		
+2558	OPEN	Production		EPIC D6: What Piper kept is visible and removable, per document; removal never touches the original	epic,owner:lead		
+2559	OPEN	Production		EPIC D7: Long documents read whole: summaries (served 12-05) and questions in pieces	epic,owner:lead		
+2560	OPEN	Production		EPIC D8: Document viewer and lifecycle	epic,owner:ppm		
+2561	OPEN	Production		EPIC S1: Self-hosted beta for a small group: owner setup, the key step, HTTPS group access on the owner's private network, releases	epic,owner:host		
+2562	OPEN	Production		On OpenAI a fact question about a person's file goes to the floor, which falsely says it can't read the file (2541 split; Anthropic answers)	owner:lead		
+2563	OPEN	Production		Chat answers 'what can you do without asking?' from the person's grants and points to the page (brings chat_invisible back to 32)	owner:lead		

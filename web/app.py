@@ -445,9 +445,27 @@ RouterInitializer.mount_router(
 )
 RouterInitializer.mount_router(
     app,
+    "web.api.routes.grants",
+    "router",
+    "Settings Grants API",  # Issue 2135, ADR-086
+)
+RouterInitializer.mount_router(
+    app,
+    "web.api.routes.spending_limit",
+    "router",
+    "Settings Spending Limit API",  # Issue 2547
+)
+RouterInitializer.mount_router(
+    app,
     "web.api.routes.admin_invites",
     "router",
     "Admin Invites API",  # Issue #2081
+)
+RouterInitializer.mount_router(
+    app,
+    "web.api.routes.admin_people",
+    "router",
+    "Admin People API",  # Issue 2573
 )
 RouterInitializer.mount_router(
     app,

@@ -361,14 +361,18 @@ class TestArchsGuardOverEveryMarkedRaise:
         assert per_file == {
             "web/api/routes/admin_invites.py": 2,  # the daily limit, and the picker
             "web/api/routes/admin_ops.py": 1,
+            "web/api/routes/admin_people.py": 3,  # issue 2573: the 400, 409 and 503 lines
             "web/api/routes/admin_test_preferences.py": 2,
             "web/api/routes/api_keys.py": 4,
             "web/api/routes/artifacts.py": 3,
             "web/api/routes/auth.py": 10,
             "web/api/routes/conversations.py": 7,
-            "web/api/routes/documents.py": 5,
+            "web/api/routes/documents.py": 7,  # +2, issue 2547: the spending-limit lines
             "web/api/routes/feedback.py": 1,
             "web/api/routes/files.py": 8,  # issue 2443: the type and extension refusals are one
+            # Issue 2135: "What Piper may do" could not be read (1) or turned off (2). Both
+            # are fixed lines in services/trust/grant_words.py, imported by name.
+            "web/api/routes/grants.py": 3,
             "web/api/routes/knowledge_graph.py": 6,
             "web/api/routes/lists.py": 6,
             "web/api/routes/preferences.py": 2,
@@ -378,6 +382,7 @@ class TestArchsGuardOverEveryMarkedRaise:
             # 23: issue 2438 swapped the length check for the validator's picker and its
             # fallback (the account step now has three marked raises: match, rule, fallback).
             "web/api/routes/setup.py": 24,
+            "web/api/routes/spending_limit.py": 3,  # issue 2547: the count unreadable
             "web/api/routes/standup.py": 1,
             "web/api/routes/todos.py": 5,
             "web/api/routes/work_items.py": 1,

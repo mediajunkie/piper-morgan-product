@@ -19,7 +19,12 @@ import structlog
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from services.analysis.document_analyzer import DocumentAnalyzer, extract_document_text
+from services.analysis.document_analyzer import (
+    PARTIAL_READ_LINE,
+    DocumentAnalyzer,
+    extract_document_text,
+)
+from services.analysis.text_pieces import split_pieces
 from services.database.connection import db
 from services.database.models import UploadedFileDB
 from services.database.session_factory import AsyncSessionFactory
@@ -262,11 +267,40 @@ async def resolve_held_files(
     return []
 
 
+# Issue 2541 (CXO's words and shape, 2026-12-05). The first line of a document answer is
+# written by code, so the person always knows which file answered.
+QUESTION_SOURCE_LINE = "From {filename}:"
+# Added by code after a not-found answer when only part of the file was read.
+QUESTION_MAYBE_UNREAD_LINE = "It may be in a part I didn't read."
+# CXO's two fixes (2026-12-05, mail 01M94B2H55). A question reads one piece, and "the
+# first 1 of N parts" reads wrong, so the question path has its own note.
+QUESTION_FIRST_PART_LINE = "I read only the first part of this file, 1 of {total}."
+# The sibling of issue 2542's line: a reply that set out to be JSON (it opens with a
+# brace or a code fence) and cannot be read is never shown to the person.
+QUESTION_UNFINISHED_LINE = "I couldn't finish answering that. Please try again."
+# The model reads this; no person does. The last sentence is CXO's prompt line; the
+# not-found sentence it asks for is hers too. A rule-7 candidate with the entry.
+QUESTION_PROMPT = (
+    "You are answering a question about a document, using only the document content "
+    "below.\n\n"
+    "Document ({filename}) content:\n{content}\n\n"
+    "The person's message: {question}\n\n"
+    'Return JSON with two keys. "answer": one or two sentences, from the document only; '
+    "you may include one short quoted phrase from it. No summary of the file and no "
+    'list. "found": true if the document content contains the answer, false if it does '
+    "not. If the file does not contain the answer, say so in one sentence and do not "
+    'summarize the file: "{filename} doesn\'t say anything about" followed by what '
+    "they asked about."
+)
+
+
 async def handle_question_document(file_id: str, question: str, user_id: str) -> Dict:
     """
-    Test 20: Answer question about document.
+    Answer a question about one of the person's own uploaded files (issue 2541).
 
-    Uses existing DocumentService + LLM Q&A.
+    ``question`` is the person's whole message; nothing is extracted from it. The file is
+    fetched owner-scoped (``_get_uploaded_file``), so another account's file with the
+    same id, name or content is never read.
 
     Args:
         file_id: UUID of uploaded file
@@ -306,29 +340,95 @@ async def handle_question_document(file_id: str, question: str, user_id: str) ->
             filename=file_record.filename,
         )
 
-        # 4. Build Q&A prompt
-        prompt = f"""You are answering a question about a document.
-
-Document content:
-{text_content[:4000]}  # Limit to avoid token overflow
-
-User question: {question}
-
-Answer based ONLY on the document content above.
-Cite specific sections when possible.
-If the answer is not in the document, say so clearly."""
+        # 4. Issue 2541: read the first piece of the file (the same length-only splitter
+        # the summary uses, so a file that fits one piece is read whole), and ask for a
+        # short answer plus one flag. Code never reads the answer's wording: whether the
+        # file held the answer is the model's own ``found`` flag.
+        pieces = split_pieces(text_content)
+        content = pieces[0] if pieces else ""
+        prompt = QUESTION_PROMPT.format(
+            filename=file_record.filename, content=content, question=question
+        )
 
         # 5. Call LLM
-        answer = await llm_client.complete(
-            task_type="question_answering", prompt=prompt, user_id=user_id
+        reply = await llm_client.complete(
+            task_type="question_answering",
+            prompt=prompt,
+            response_format={"type": "json_object"},
+            user_id=user_id,
         )
+        try:
+            answer, found = _read_question_reply(reply)
+        except QuestionReplyUnreadable as e:
+            # The log says what failed and none of the reply's text (it quotes the file).
+            logger.error(
+                "document_question_reply_unreadable",
+                file_id=file_id,
+                reason=str(e),
+                reply_chars=len(reply or ""),
+            )
+            raise
 
         return {
             "file_id": file_id,
             "filename": file_record.filename,
             "question": question,
             "answer": answer,
+            "found": found,
+            "parts_in_file": len(pieces),
+            "parts_read": 1 if pieces else 0,
         }
+
+
+class QuestionReplyUnreadable(Exception):
+    """Issue 2541 (CXO): the model's reply set out to be JSON and could not be read."""
+
+
+def _read_question_reply(reply: str):
+    """Issue 2541: ``(answer, found)`` from the model's JSON reply. ``found`` is True or
+    False as the model set it, or None when the reply is plain prose; then the reply's
+    own text is the answer and nothing is claimed about the flag. A reply that opens
+    with a brace or a code fence and cannot be read raises ``QuestionReplyUnreadable``."""
+    import json
+
+    from services.analysis.summary_parser import SummaryParser
+
+    text = (reply or "").strip()
+    # A reply that opens like JSON was meant to be the JSON asked for. If it cannot be
+    # read (cut short, malformed, or missing its answer), it is unreadable, not prose.
+    meant_as_json = text.startswith("{") or text.startswith("```")
+    try:
+        data = json.loads(SummaryParser._without_code_fence(text))
+    except (ValueError, TypeError):
+        if meant_as_json:
+            raise QuestionReplyUnreadable("not valid JSON") from None
+        return text, None
+    if not isinstance(data, dict) or not isinstance(data.get("answer"), str):
+        if meant_as_json:
+            raise QuestionReplyUnreadable("no answer in the JSON")
+        return text, None
+    found = data.get("found")
+    return data["answer"].strip(), found if isinstance(found, bool) else None
+
+
+def question_reply(result: Dict) -> str:
+    """Issue 2541, CXO's shape (2026-12-05, mail 01M948SP22): code names the source on
+    the first line, the model's answer follows, and code adds what only code knows:
+    how much of the file was read, and, when the answer was not found in a partial
+    read, that it may be in a part that was not read."""
+    lines = [QUESTION_SOURCE_LINE.format(filename=result.get("filename") or "that file")]
+    lines.append(result.get("answer") or "")
+    read, total = result.get("parts_read") or 0, result.get("parts_in_file") or 0
+    if 0 < read < total:
+        note = (
+            QUESTION_FIRST_PART_LINE.format(total=total)
+            if read == 1
+            else PARTIAL_READ_LINE.format(read=read, total=total)
+        )
+        if result.get("found") is False:
+            note += " " + QUESTION_MAYBE_UNREAD_LINE
+        lines.append(note)
+    return "\n\n".join(lines)
 
 
 async def handle_summarize_document(file_id: str, format: str, user_id: str) -> Dict:
@@ -627,7 +727,7 @@ async def handle_reference_in_conversation(
     prompt = f"""You are helping a user by synthesizing information from a document and conversation history.
 
 Document ({file_record.filename}):
-{text_content[:3000]}  # Limit document content
+{text_content[:3000]}
 
 Recent Conversation:
 {conversation_context if conversation_context else "(No prior conversation)"}

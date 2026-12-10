@@ -1,5 +1,7 @@
+import asyncio
 import io
 import zipfile
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, FrozenSet, List, Optional, Tuple
@@ -7,9 +9,14 @@ from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 import pypdf
 
 from services.analysis.base_analyzer import BaseAnalyzer
-from services.analysis.summary_parser import SummaryParser
+from services.analysis.summary_parser import SummaryParser, SummaryUnreadable
+from services.analysis.text_pieces import split_pieces
 from services.domain.models import AnalysisResult, AnalysisType
-from services.prompts import get_json_summary_prompt
+from services.prompts import (
+    get_document_map_prompt,
+    get_document_reduce_prompt,
+    get_json_summary_prompt,
+)
 from services.shared_types import TaskType
 
 # ---------------------------------------------------------------------------
@@ -58,13 +65,18 @@ GENERIC_MIME_TYPES: FrozenSet[str] = frozenset({"", "application/octet-stream"})
 #: ``word/document.xml`` was bounded), so the bound is on the WHOLE package: the sum of
 #: every entry's declared size, read from the zip's directory before anything is parsed.
 MAX_DOCX_PACKAGE_BYTES = 50 * 1024 * 1024
-#: The most text kept from one .docx. Summarize reads 3,000 characters and a question
+#: The most text kept from one .docx. Summarize reads up to 8 pieces of 12,000 and a question
 #: 4,000, so this is generous.
 MAX_DOCX_TEXT_CHARS = 300_000
 
-#: Issue 2444: how much of a document's text the summary call is given. The slice and
-#: the sentence that tells the person about it are both built from this one number.
-SUMMARY_READ_CHARS = 3000
+#: Issue 2534 (Arch's mechanism ruling and levers, 2026-12-05): a file longer than one
+#: piece is read with one light-tier map call per piece and one reduce call over the
+#: digests. At most this many pieces are read, the first ones in order, and at most
+#: ``MAP_CALLS_AT_ONCE`` map calls run together. A file that fits one piece takes one call
+#: over all of its text. Issue 2444's 3,000-character slice and its sentence are gone:
+#: nothing is summarized from its start only any more, except past the cap, which says so.
+MAX_PIECES_READ = 8
+MAP_CALLS_AT_ONCE = 4
 
 # CXO's words (issue 2443 comment, 2026-11-27), verbatim. ``{types}`` is always
 # ``readable_types_phrase()``; no type is typed into a line by hand.
@@ -73,9 +85,16 @@ NO_TEXT_LINE = "I opened the file but found no text in it."
 READABLE_TYPES_HINT = "Piper can read {types} files."
 CANT_READ_TYPE_LINE = "Piper can't read {ext} files. It can read {types} files."
 CANT_READ_KIND_LINE = "Piper can't read that kind of file. It can read {types} files."
-SUMMARY_COVERAGE_LINE = (
-    "This summary covers the first {cut:,} characters of a document of {n:,} characters."
-)
+# Issue 2542, CXO's words (2026-12-05, mail 01M940S1DV): said in place of a summary when
+# the model's reply was cut short or could not be read. No error text, no JSON message.
+SUMMARY_UNFINISHED_LINE = "I couldn't finish summarizing this file. Please try again."
+# Issue 2534, CXO's words (2026-12-05): said only when the file had more pieces than
+# were read. The numbers are the real ones.
+PARTIAL_READ_LINE = "I read the first {read} of {total} parts of this file."
+# CXO passed these as written (2026-12-05, mail 01M93ZEB5N): a piece whose call failed is
+# named, and the summary is made from the rest. Three or more read "parts 3, 5 and 7".
+PIECE_FAILED_LINE = "I couldn't read part {parts} of this file, so this summary leaves it out."
+PIECES_FAILED_LINE = "I couldn't read parts {parts} of this file, so this summary leaves them out."
 #: A PDF pypdf cannot open (CXO 01M8HEQDYD, 2026-11-28). It claims no cause (damaged,
 #: password, scanned), because the code does not know which.
 PDF_UNREADABLE_LINE = (
@@ -126,12 +145,27 @@ def cant_read_line(display_type: str = "") -> str:
     return CANT_READ_KIND_LINE.format(types=types)
 
 
-def summary_coverage_line(text_chars: int) -> Optional[str]:
-    """Issue 2444: the sentence that says the summary read only the start of the text.
-    None when the whole text was read."""
-    if text_chars <= SUMMARY_READ_CHARS:
-        return None
-    return SUMMARY_COVERAGE_LINE.format(cut=SUMMARY_READ_CHARS, n=text_chars)
+@dataclass
+class Reading:
+    """Issue 2534: how a text was read by the model. ``failed`` holds the 1-based
+    numbers of the pieces whose map call failed."""
+
+    pieces_in_file: int
+    pieces_read: int
+    failed: List[int] = field(default_factory=list)
+
+    def line(self) -> Optional[str]:
+        """What the person must be told about the reading, or None when the whole text
+        was read and every piece answered."""
+        parts: List[str] = []
+        if self.pieces_read < self.pieces_in_file:
+            parts.append(PARTIAL_READ_LINE.format(read=self.pieces_read, total=self.pieces_in_file))
+        if len(self.failed) == 1:
+            parts.append(PIECE_FAILED_LINE.format(parts=self.failed[0]))
+        elif self.failed:
+            named = ", ".join(str(n) for n in self.failed[:-1]) + f" and {self.failed[-1]}"
+            parts.append(PIECES_FAILED_LINE.format(parts=named))
+        return " ".join(parts) or None
 
 
 def _unsupported_message(display_type: str) -> str:
@@ -359,14 +393,15 @@ class DocumentAnalyzer(BaseAnalyzer):
                 refused.metadata["page_count"] = page_count
                 return refused
             metadata: Dict[str, Any] = {"page_count": page_count, "text": text}
-            summary, key_points, read_by_model = await self._summarize_text(
+            summary, key_points, reading = await self._summarize_text(
                 text,
                 user_id=user_id,
                 no_llm_summary=f"PDF with {page_count} pages and {len(text)} characters of text.",
             )
             metadata["summary"] = summary
             metadata["key_points"] = key_points
-            self._note_coverage(metadata, text, read_by_model)
+            self._note_coverage(metadata, reading)
+            self._note_unfinished(metadata, summary)
             # NOTE: key_points kept in metadata for backward compatibility.
             # Low-priority domain model alignment — not blocking any feature.
             return AnalysisResult(
@@ -405,11 +440,30 @@ class DocumentAnalyzer(BaseAnalyzer):
         )
 
     @staticmethod
-    def _note_coverage(metadata: Dict[str, Any], text: str, read_by_model: bool) -> None:
-        """Issue 2444: when the model summarized only the start of the text, the
-        sentence that says so rides in the result. Nothing is added when the whole
-        text was read, or when no model summary was made."""
-        line = summary_coverage_line(len(text)) if read_by_model else None
+    def _note_unfinished(metadata: Dict[str, Any], summary: str) -> None:
+        """Issue 2542: a summary that could not be finished is one plain sentence, marked
+        ``refusal`` like a file that was not read, so no caller dresses it as a summary
+        ("Here's my summary of ...") or adds findings to it."""
+        if summary == SUMMARY_UNFINISHED_LINE:
+            metadata["refusal"] = True
+            metadata["error"] = summary
+            metadata["detected_kind"] = "summary_unfinished"
+            return
+        # Issue 2547: the same shape for a summary the spending limit stopped.
+        from services.llm.account_spend_words import is_summary_refusal_line
+
+        if is_summary_refusal_line(summary):
+            metadata["refusal"] = True
+            metadata["error"] = summary
+            metadata["detected_kind"] = "summary_spend_stopped"
+
+    @staticmethod
+    def _note_coverage(metadata: Dict[str, Any], reading: Optional[Reading]) -> None:
+        """Issue 2534 (2444's place): when the model did not read all of the text (a
+        file past the cap, or a piece whose call failed), the sentence that says so
+        rides in the result. Nothing is added when the whole text was read, or when no
+        model summary was made (``reading`` is None)."""
+        line = reading.line() if reading is not None else None
         if line:
             metadata["summary_coverage"] = line
 
@@ -427,10 +481,11 @@ class DocumentAnalyzer(BaseAnalyzer):
         same summary shape.
         """
         metadata: Dict[str, Any] = {"text": text}
-        summary, key_points, read_by_model = await self._summarize_text(text, user_id=user_id)
+        summary, key_points, reading = await self._summarize_text(text, user_id=user_id)
         metadata["summary"] = summary
         metadata["key_points"] = key_points
-        self._note_coverage(metadata, text, read_by_model)
+        self._note_coverage(metadata, reading)
+        self._note_unfinished(metadata, summary)
         return AnalysisResult(
             file_id=source_id,
             analysis_type=AnalysisType.TEXT,
@@ -459,10 +514,11 @@ class DocumentAnalyzer(BaseAnalyzer):
         if not text.strip():
             return self._refusal(file_path, NO_TEXT_LINE, None, "no_text")
         metadata: Dict[str, Any] = {"text": text}
-        summary, key_points, read_by_model = await self._summarize_text(text, user_id=user_id)
+        summary, key_points, reading = await self._summarize_text(text, user_id=user_id)
         metadata["summary"] = summary
         metadata["key_points"] = key_points
-        self._note_coverage(metadata, text, read_by_model)
+        self._note_coverage(metadata, reading)
+        self._note_unfinished(metadata, summary)
         return AnalysisResult(
             file_id=file_path,
             analysis_type=AnalysisType.DOCUMENT,
@@ -479,37 +535,110 @@ class DocumentAnalyzer(BaseAnalyzer):
         *,
         user_id: Optional[str],
         no_llm_summary: Optional[str] = None,
-    ) -> Tuple[str, List[str], bool]:
+    ) -> Tuple[str, List[str], Optional[Reading]]:
         """The one LLM-summarize step for every text source (#1657 artifacts, #1659
         plain text, PDFs, and a .docx's text since issue 2443): JSON-mode summary via
         SummaryParser, with the same honest fallbacks.
 
-        Returns ``(summary, key_findings, read_by_model)``. ``read_by_model`` is True
-        only when the model's summary is what came back, so the caller knows whether
-        the issue 2444 sentence applies. The model is given the first
-        ``SUMMARY_READ_CHARS`` characters and no more.
+        Returns ``(summary, key_findings, reading)``. ``reading`` is a ``Reading`` only
+        when the model's summary is what came back, and None otherwise, so the caller
+        knows whether a reading note applies.
+
+        Issue 2534: text that fits one piece takes ONE call over all of it. Longer text
+        is read in pieces (``_summarize_in_pieces``).
         """
         if not text:
-            return "", [], False
+            return "", [], None
         if self.llm_client is not None:
             import structlog
 
             logger = structlog.get_logger()
             try:
+                pieces = split_pieces(text)
+                if len(pieces) > 1:
+                    return await self._summarize_in_pieces(pieces, user_id=user_id)
                 json_prompt = get_json_summary_prompt()
                 json_response = await self.llm_client.complete(
                     task_type=TaskType.SUMMARIZE.value,
-                    prompt=json_prompt.format(content=text[:SUMMARY_READ_CHARS]),
+                    prompt=json_prompt.format(content=text),
                     response_format={"type": "json_object"},
                     user_id=user_id,
                 )
                 document_summary = self.summary_parser.parse_json(json_response)
-                return document_summary.to_markdown(), document_summary.key_findings, True
+                return (
+                    document_summary.to_markdown(),
+                    document_summary.key_findings,
+                    Reading(pieces_in_file=1, pieces_read=1),
+                )
+            except SummaryUnreadable:
+                return SUMMARY_UNFINISHED_LINE, [], None  # issue 2542; logged by the parser
             except Exception as e:
                 logger.error(f"LLM analysis failed: {e}")
+                # Issue 2547 (Arch, mail 01M98N6KAR): if the person's spending limit (or
+                # its count) stopped a call in this turn, say that, in CXO's words, in
+                # place of a summary. Read from the turn's mark, not from this exception.
+                from services.llm.account_spend_words import summary_refusal_for_turn
+
+                spend_line = summary_refusal_for_turn()
+                if spend_line is not None:
+                    return spend_line, [], None
                 return (
                     f"Summary generation failed. Document contains {len(text)} characters.",
                     [],
-                    False,
+                    None,
                 )
-        return no_llm_summary or f"Document with {len(text)} characters of text.", [], False
+        return no_llm_summary or f"Document with {len(text)} characters of text.", [], None
+
+    async def _summarize_in_pieces(
+        self, pieces: List[str], *, user_id: Optional[str]
+    ) -> Tuple[str, List[str], Reading]:
+        """Issue 2534 (Arch's shape): map, then reduce.
+
+        MAP: one ``document_map`` call (light tier, 300 tokens) per piece, for the first
+        ``MAX_PIECES_READ`` pieces in order, at most ``MAP_CALLS_AT_ONCE`` at a time. A
+        piece whose call fails does not fail the summary: its number is recorded and the
+        rest go on. REDUCE: one ``document_reduce`` call (default tier) with the app's
+        JSON summary prompt over the digests. If every piece fails this raises, and the
+        caller's error path runs. Every call carries the request's ``user_id``, so it is
+        made on that person's own key."""
+        import structlog
+
+        logger = structlog.get_logger()
+        used = pieces[:MAX_PIECES_READ]
+        gate = asyncio.Semaphore(MAP_CALLS_AT_ONCE)
+        map_prompt = get_document_map_prompt()
+
+        async def digest(n: int, piece: str) -> Optional[str]:
+            async with gate:
+                try:
+                    return await self.llm_client.complete(
+                        task_type="document_map",
+                        prompt=map_prompt.format(n=n, total=len(used), content=piece),
+                        response_format={"type": "json_object"},
+                        user_id=user_id,
+                    )
+                except Exception as e:
+                    logger.warning(
+                        "document_piece_failed", piece=n, of=len(used), error_type=type(e).__name__
+                    )
+                    return None
+
+        digests = await asyncio.gather(*(digest(n, p) for n, p in enumerate(used, 1)))
+        failed = [n for n, d in enumerate(digests, 1) if not d]
+        if len(failed) == len(used):
+            raise RuntimeError("every piece of the document failed to read")
+        content = "\n\n".join(
+            f"PART {n} OF {len(used)}:\n{d}" for n, d in enumerate(digests, 1) if d
+        )
+        json_response = await self.llm_client.complete(
+            task_type="document_reduce",
+            prompt=get_document_reduce_prompt().format(content=content),
+            response_format={"type": "json_object"},
+            user_id=user_id,
+        )
+        document_summary = self.summary_parser.parse_json(json_response)
+        return (
+            document_summary.to_markdown(),
+            document_summary.key_findings,
+            Reading(pieces_in_file=len(pieces), pieces_read=len(used), failed=failed),
+        )

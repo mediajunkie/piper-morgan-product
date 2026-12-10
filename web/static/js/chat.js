@@ -689,6 +689,8 @@
       // Show a temporary 'thinking' message
       const thinkingDiv = appendMessage("Thinking...");
       thinkingDiv.classList.add("thinking");
+      // Issue 2540: after about 8 seconds, say more than "Thinking..." (longer-wait.js).
+      if (typeof armLongerWait === 'function') armLongerWait(thinkingDiv);
 
       try {
         // First, try to process as a permission intent

@@ -58,6 +58,7 @@ def _render(args) -> None:
         LLMProvider,
         resolve_model,
         resolve_model_alias,
+        task_config_for,
     )
 
     grammar = derive_routing_grammar()
@@ -71,7 +72,7 @@ def _render(args) -> None:
         args.phrase = [
             r["phrase"] for r in corpus if not (r["phrase"] in seen or seen.add(r["phrase"]))
         ]
-    task = MODEL_CONFIGS.get(TASK_TYPE, MODEL_CONFIGS["reasoning"])
+    task = task_config_for(TASK_TYPE)
     model = resolve_model(LLMProvider.ANTHROPIC, TASK_TYPE)
     # --model overrides the configured router model for a screen of another
     # model on the same tree (the Haiku 5.5 screen, Arch 2026-10-30 14:54).

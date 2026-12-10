@@ -6,3 +6,11 @@ PLANNED: 120 model calls on openai. Cap $0.30. Nothing has been sent yet.
 COST: $0.1017 from the provider's token counts (17 calls, 59752 input and 973 output tokens), against the $0.30 cap.
 PLANNED: 120 model calls on anthropic. Cap $0.30. Nothing has been sent yet.
 COST: $0.1215 from the provider's token counts (20 calls, 73916 input and 1414 output tokens), against the $0.30 cap.
+PLANNED: 180 model calls on openai. Cap $0.60. Nothing has been sent yet.
+COST: $0.0999 from the provider's token counts (38 calls, 119868 input and 1690 output tokens), against the $0.60 cap.
+PLANNED: 180 model calls on anthropic. Cap $0.60. Nothing has been sent yet.
+COST: $0.1963 from the provider's token counts (38 calls, 134619 input and 2412 output tokens), against the $0.60 cap.
+PLANNED: 180 model calls on openai. Cap $0.40. Nothing has been sent yet.
+COST: $0.1216 from the provider's token counts (25 calls, 86419 input and 1371 output tokens), against the $0.40 cap.
+PLANNED: 180 model calls on anthropic. Cap $0.40. Nothing has been sent yet.
+COST: $0.2011 from the provider's token counts (33 calls, 127769 input and 2791 output tokens), against the $0.40 cap.

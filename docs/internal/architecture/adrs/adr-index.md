@@ -3,17 +3,17 @@ type: adr
 title: "Architectural Decision Records (ADR) Index — DERIVED VIEW"
 status: "Index"
 valid_from: "2025-08-29"
-last_updated: "2026-11-16"
+last_updated: "2026-12-04"
 ---
 
 # Architectural Decision Records (ADR) Index — DERIVED VIEW
 
 > 🤖 **GENERATED FILE — DO NOT EDIT.** Regenerate with `python3 scripts/derive-adr-index.py`; verify with `--check`. The individual ADR files' own Status lines are the single source of truth; this index is a build artifact (Architectural Review 2026 workstream B4, closes #1455). Per the B3 rule: counts here TRIAGE, they never DISPOSE — check the live document before treating any status as the whole story.
 
-**Total ADR files**: 83 · **Numbering gaps (never filed)**: 067, 068 · **Counts by status**: Accepted: 57 · Proposed: 11 · Dormant (Proposed, unratified): 2 · Superseded: 9 · Other: 4
+**Total ADR files**: 85 · **Numbering gaps (never filed)**: 067, 068 · **Counts by status**: Accepted: 59 · Proposed: 11 · Dormant (Proposed, unratified): 2 · Superseded: 9 · Other: 4
 
 
-## Accepted (57)
+## Accepted (59)
 
 - [ADR-001: MCP Integration Pilot](adr-001-mcp-integration.md) — Accepted · July 3, 2025
 - [ADR-002: Claude Code Integration](adr-002-claude-code-integration.md) — Accepted · July 6, 2025
@@ -72,7 +72,8 @@ last_updated: "2026-11-16"
 - [ADR-082: The offered-connector set is the one gate](adr-082-the-offered-connector-set-is-the-one-gate.md) — **ACCEPTED, 2026-11-06** (Arch-authored). This ADR records rulings already made and landed (decisions.log, 2026-10-30 to 2026-11-05) as one decision, so the next change to the offer set has a single place to read. It changes no code.
 - [ADR-083: The router may see the kind of numbered list Piper just showed](adr-083-the-router-may-see-the-last-numbered-list-kind.md) — **ACCEPTED, 2026-11-07, as D5 only.** xian said go by 08:03 (relayed by Exec, decisions.log 11-07 08:04): his explicit word on this ADR-078 amendment, not a lapsed window. D1–D3 (the slot on every router call) FAILED their screen and are not accepted. D5 is the decision; D1a (the wording) and D3a (the expiry) are accepted as the parts D5 uses. Lead lands `claude/lead-adr083` through the normal gate. PA checks it served.
 - [ADR-084: Seat resources are separate, granted once, and bounded](adr-084-seat-resources-are-separate-granted-once-and-bounded.md) — **ACCEPTED, 2026-11-16.** xian's word at 06:20 PT, relayed by Exec (mail 01M7JBP51M), verbatim: "1. Yes to ADR-084 and budget 2. Nothing I run personally uses that key, no". The figures: a seat may spend **$10 a run** without asking, and the `lead-scoring` workspace's **$150 monthly limit** is the hard cap. Paid runs stay stopped until Step A has put the seat key where a seat can use it and Lead's check passes. Drafted 2026-11-15 (Arch-authored, from Exec's `docs/internal/operations/seat-test-harness-proposal-2026-11-15.md`, draft 2 at 7c571b8fec, with CIO's, HOST's and PA's replies of 19:26 to 19:28).
-- [ADR-085: The router is one flat catalog, with a bounded hidden tier](adr-085-the-router-is-one-flat-catalog-with-a-bounded-hidden-tier.md) — **ACCEPTED, 2026-12-04 (Arch).** Closes the shape question of issue 2149: flat catalog under Rule 7; op-local sub-choices; router-hidden entries kept under five conditions (including a recorded classifier measurement, issue 2505).
+- [ADR-085: The router is one flat catalog, with a bounded hidden tier](adr-085-the-router-is-one-flat-catalog-with-a-bounded-hidden-tier.md) — **ACCEPTED, 2026-12-04 05:29 PT (Arch).** Decided under Arch's authority over routing shape. Lead's mechanism read: mail 01M90JX1FM. PPM's yes to the acceptance amendment on issue 2149: mails 01M90KB6EC and 01M90KCQ3G.
+- [ADR-086: Trust is a set of visible grants](adr-086-trust-is-a-set-of-visible-grants.md) — ACCEPTED, 2026-12-05 (Arch). V1 (issue 2135): per-account grants in a closed capability registry replace the trust stage as every gate; Piper proposes from code-kept evidence; the person grants and can revoke on a "What Piper may do" page. (Its partial replacement of ADR-053 is in the bullets below.)
 
 ## Proposed (11)
 

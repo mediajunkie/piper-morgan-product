@@ -161,7 +161,7 @@ def writes(monkeypatch):
             "requires_clarification": False,
         }
 
-    async def _link(self_, intent, session_id, user_id=None):
+    async def _link(self_, intent, session_id, user_id=None, intent_service=None):
         log.append(("link", intent.context.get("original_message")))
         return {"message": "linked", "intent": {"action": "link_repo"}}
 

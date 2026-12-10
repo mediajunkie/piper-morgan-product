@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-12-04 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
+**Last rewritten**: 2026-12-08 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -1250,7 +1250,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Fast Follow on triggers:** 2494, 2497, 2498, 2499; 2491 waits on xian's document discussion.
 - **Rules carried:** mail IDs only from send output (send, capture and log in one call); read `mail4.py inbox` in full; retry on mail4 "cannot lock ref" (three times 12-03); no estimated minutes; when mails cross, send one line saying which ruling governs.
 
-## Now (rewritten at the 12-04 21:33 STOP, 21:34; carry into 12-05)
+## Superseded Now block (12-04 21:33 STOP, with the 12-05 WORK update; replaced 12-05 21:34)
 
 - **State (gh, 21:33):** Production 349 open = plan Total; 0 unmilestoned; 0 Production issues without an owner label; map v303; main CI 12 of 12 green. Beta serves `58cc5e7f9d`, id_shared_now 0. No promotion tonight (Lead 01M923RDQ2); the push hold is lifted.
 - **INVITE LIFT:** memo sent (`docs/internal/planning/invite-lift-memo-2026-12-04.md`). All three P0s closed (2282 closed 12-04 on xian's three steps). Condition 2 (the bracketed dropped-confirm variant) MET 18:51 (CXO 01M921JYFB). **Only 2457's served refusal is left.** xian paused at his setup step 2 (the API key); the test-workspace key `second-account-2457` is deleted after. Before-read: passes 1, id_shared_now 0.
@@ -1269,3 +1269,91 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Owner labels (12-04, 2457 retro):** a label names the next step's owner. Every placement sets it in the same call and names a trigger in the mail; hazard items get a dated trigger. Memory `feedback_placement_is_not_handoff`.
 - **Fast Follow on triggers:** 2491, 2494, 2497, 2498, 2499, 2504, 2514.
 - **Rules carried:** mail IDs only from send output; read `mail4.py inbox` in full; retry on "cannot lock ref"; no estimated minutes (mail4 and the commit stamp-check both refuse them); re-read no-milestone in the same call as `gh issue create` (the 2511 duplicate); log commits batched with real work or about hourly.
+
+### 12-05 WORK update (`12:34`)
+
+- **The invite hold LIFTED** (xian, 07:52). Lift memo marked LIFTED; sprint 3 goal 1 DONE; briefing line refreshed.
+- **Closed 12-05:** 2457, 2467, 2525. **Filed and placed 12-05:** 2526, 2528, 2529, 2531, 2532, 2533, 2534, 2536, 2537, 2538, 2539, plus 2535 in Dot Releases. Production 358 = gh.
+- **xian in conversation today:**
+  - value-proposition v2 "speaks to me";
+  - learning and trust are "100%" the next value work;
+  - the correction log is loved;
+  - "spend on what reaches users, save on process" is his own principle;
+  - Pimento comes later;
+  - the self-hosted beta is the goal, not hosted-for-teams;
+  - his document answers are recorded;
+  - he'll narrate the projects sketch as the vision of record.
+- **Waiting on xian:**
+  - the planning session on `production-epics-proposal-2026-12-05.md` (sprint 4: (a) the documents pass or (b) V1 first; PPM recommends (b));
+  - the sketch narration (it unlocks P1 to P3);
+  - the cohort note's edit and send;
+  - the self-host notes' send and candidate B's code;
+  - the 2526 flip (two Fly commands, after promotion 10);
+  - the 2533 run with a second device;
+  - the `fly secrets list` read (2519 and 2516 row 3);
+  - the D3 memory read;
+  - the Anthropic day line number.
+- **In build:**
+  - 2539 (look up on CONFIRM, re-ask capped at two);
+  - 2534 (levers accepted, wait line; CXO judges a summary);
+  - 2536 landed on main, promotion pending; close after it's served;
+  - 2538 built, quoted in the 2533 run.
+- **After the session:** create the ratified epics on GitHub, rewrite the roadmap to the spine, update the sprint 4 draft and the map generator's SPRINT constant.
+
+## Superseded Now block (12-05 21:33 STOP, 21:34; replaced 12-06 21:34)
+
+- **State (gh, 21:33):** Production 369 open = plan Total; 0 unmilestoned; 0 Production issues without an owner label; map v326; main CI 12 of 12 green. Beta serves `3708a7b334` (promotion 14) and holds no model key (16 secrets).
+- **The invite hold is LIFTED** (xian, 12-05 07:52). Cohort note send-ready (`docs/internal/planning/comms/cohort-note-send-ready-2026-12-05.md`) with xian's "What Piper is for" and CXO's edits; the send is xian's. My facts list (`cohort-note-facts-2026-12-05.md`): re-read every issue at send and strike closed-and-served lines.
+- **Sprint 4 = V1 first** (xian 16:48). Epics 2549 to 2561 created (P1 to P3 wait on his sketch). Proposal: `docs/internal/planning/production-epics-proposal-2026-12-05.md`.
+  - **V1 (2549, owner:cxo for words):** the branch is ready (Lead 01M94RB9V1, `df9d4b5ea3`); it waits only on xian's word for the promotion carrying `y2135grants` (Exec). Then Web's served read and CXO, then close the V1 children. Before the build ships: xian's count of accounts with "acting without asking" on. 2563 (chat_invisible ceiling 33 back to 32) is its follow-up.
+  - **After xian's session:** rewrite the roadmap to the spine (cohort, self-hosted beta, assistant V1 to V4, documents D1 to D7, projects); update the map generator's SPRINT constant on sprint 4's ratification.
+- **Closes pending:** 2523 (first observed retry); 2534 question half (owner:lead; light tier, 300-token map cap, re-priced); 2538 (quoted in the 2533 Tailscale run with xian); 2562 (OpenAI parity for 2541); 2563.
+- **xian's items (via Exec):** cohort note send; the waitlist plan read and the Buttondown count (`waitlist-invitation-plan-2026-12-05.md`, PPM's sections 2 and 3 filled); self-host notes send and Candidate B's code; the 2533 run; the projects sketch narration; the Anthropic day-line number.
+- **Research (CIO with Pard):** local models or a cheaper hosted service for reading and indexing; CIO's first read: Haiku 5.5 and Sonnet 5.5 are the big lever, local only for self-host. Feeds D3 (2555) and 2548.
+- **Rules carried:** mail IDs only from send output; read `mail4.py inbox` in full, never through `tail`; read an issue's body, not only its state, before calling it served or not; label a page by what it is when sending it to xian; retry on "cannot lock ref"; no estimated minutes.
+
+## Superseded Now block (12-06 21:33 STOP, 21:34; replaced 12-07 21:34)
+
+- **State (gh, 21:33):** Production 371 open = plan Total; 0 unmilestoned; 0 Production issues without an owner label; map v331; main CI 12 of 12 green. Beta serves `bc8764fc34` (promotion 17, V1's first build with `y2135grants`).
+- **xian's 12-06 17:56 rulings (Exec 01M973J7EE, 01M973JTVN):** V1 to beta yes; 2547's default $10 a day (build now unblocked, Lead's); the team's $10-a-day stop lifts by a same-day Exec mail for one named run up to $25; **sprint 5 docs first** (documents pass ahead of connector writes 1701, 1702); **2168's rubric ratified**. All recorded in the sprint 4 draft, roadmap (v19.4 text) and plan rows.
+- **V1 (2549):** first build served and passed by CXO (01M9799X85). The six-reader move is on main (`09b6a3aed6` to `2ea1f9326d`) and rides 12-07's first promotion; Web owes only a smoke. Open children: 2135 (owner:arch), 2563 (chat answer; CXO's words sent to Lead). **PPM scope call on the epic body:** page turn-on for "act without asking" comes after the readers and the one proposal flow; it writes a grant with a date then. Later Arch rulings: the stage machine's deletion, `min_trust_stage`, `briefing_summary`. Arch noted radar hardness is held at NEW and "showing more Places is PPM's call" (no change asked).
+- **Closed today:** 2548 (Haiku 5.5 light tier, 5 of 5 served turns); 2566; 1707. **Filed:** 2567 (milestone phrase lands on the calendar handler; Arch ruled (b), the classifier side, with a corpus row; V, owner:lead), 2568 (Sonnet 5.5 default tier, D, owner:lead), 2569 (a person's cheaper setting, Dot Releases).
+- **Closes pending:** 2523 (owner:exec, first observed retry); 2534 question half (owner:lead); 2538 (owner:arch, the 2533 run); 2562 (owner:lead, next OpenAI router change).
+- **Next PPM work:** the sprint 5 draft once xian ratifies sprint 4 (his rollup by 12-07), with docs first; the map generator's SPRINT constant at that ratification. At the cohort note's send, re-read every issue in `cohort-note-facts-2026-12-05.md`.
+- **xian's items (via Exec):** cohort note send; waitlist decisions; self-host notes and the 2533 run; the projects sketch narration.
+- **Pace word** (Exec 01M969C0WG) holds until CIO's next reading (22:07 tonight, then Monday): narrow reads, one short mail per thread, hold fyis that change nothing.
+- **Rules carried:** mail IDs only from send output; read `mail4.py inbox` in full, never through `tail` (missed today on several wakes: no mail lost, since a skipped item stays unacked, but read it whole); `mail4.py send --cc` takes space-separated roles, not a comma list; read an issue's body before calling it served; when replacing text by string in the plan, check the match count (a shared phrase hit 2548's row too today); retry on "cannot lock ref"; no estimated minutes.
+
+## Superseded Now block (12-07 21:33 STOP, 21:34; replaced 12-08 21:34)
+
+- **State (gh, 21:33):** Production 373 open = plan Total; 0 unmilestoned; 0 Production issues without an owner label; map v332; main CI 12 of 12 green. Beta serves `a632d48ce0` (promotion 22).
+- **Pace word** (Exec 01M99FY4HJ) through Thu 12-10 21:00: full suites only before landings; no new coding-agent builds before Friday (2573 excepted); served reads only for landings or reports; quiet fires, short mail, no wide sweeps.
+- **Sprint 4 RATIFIED** (xian 12-07 11:53). **Sprint 5 draft** (`production-sprint-5-draft-2026-12-07.md`, 12-25 to 01-07) waits on xian: the stretch order (D3b, V3 build, 1701). xian gave migration approvals 12-07 12:40.
+- **2573 (people list):** on main `4b814020e3` (migration `a2573people`); main green after the test fix `34348214de`. The promotion gate reads staging's failed commit; **Lead asked xian (via Exec 01M99SJ241) for one staging deploy of main's head**, else it waits for the next runtime landing. After it serves, xian's first look at /settings/people closes it (close-issue-properly). Second slice (Usage headline counts people only) after the reset.
+- **2572 (usage overview):** served, grouped (promotion 21). Closes on xian's re-read (6/2/0 expected), via Exec.
+- **2547 (spending limit):** served and passed; three rows before close: Slack lines to the sender only; the "raise my cap" decline with 2567's example; one OpenAI turn at the limit. The after-a-handler form is not a close condition (PPM).
+- **Waitlist:** all five invited 12-07; Buttondown stays free; every sign-up is waitlist; newsletter only to /try/beta sign-ups (HOST). Plan file has the Outcome block.
+- **Writing place:** options note `docs/internal/product/writing-place-options-2026-12-07.md` (recommend A after the wayfinding fixes). website#54 (wayfinding) **held until Friday** (pace word).
+- **12-11:** set the map generator's SPRINT constant (`scripts/generate-production-map.py` line 22) to the sprint 4 file, regenerate, republish the map Artifact.
+- **Closes pending (owners'):** 2523, 2534, 2538, 2562 carried from 12-06.
+- **Rules carried:** mail IDs only from send output; read `mail4.py inbox` whole; `--cc` takes space-separated roles; a live beta database read is xian's hand, not HOST's; never write an estimated minute, not even quoted (the stamp hook reads the command and the index); text replaces assert one match; read the website repo with `git -C`, never `cd`.
+
+## Now (rewritten at the 12-08 21:33 STOP, 21:34; carry into 12-09)
+
+- **State (gh, 21:33):** Production 380 open = plan Total; 0 unmilestoned; 0 without an owner label; map v336; main CI **13 of 13** green (the secret scan is the 13th). Beta `1af8c6f3a3` (promotion 25, the narrow upgrade).
+- **Pace word** (Exec 01M99FY4HJ, loosened 12-08 10:19 for testers' served reads; "one promotion a day" withdrawn, not xian's rule) holds through Thu 12-10 21:00. CIO re-reads the meter 22:07 and Wed 10:07; over 95% projected, Lead finishes the unit in hand and stops.
+- **The outside review's agreed Majors (xian 12-08 14:03), atop sprint 4** (block above goal 1 in the sprint 4 draft):
+  - Done: S1 standup identity (served, promotion 24; record 2584 closed); 2576 secret scan, 2579 coverage (82%, daily non-gating), 2581 layering (1 and 24): closed, rows checked by PPM.
+  - **2587** narrow upgrade (PyJWT, aiohttp, pypdf 6.x, GitPython): on beta, promotion 25. **Closes on xian's signed-in page load** (via Exec); Lead closes.
+  - 2580: open for Arch's extraction plan (Thursday). 2582: Arch's plan first.
+  - **At the reset, Thu 21:00:** 2578 first (requirements split; now carries chromadb, no patched release, HOST reads how beta reaches Chroma), then 2577 rollback, then the company-name change (Exec).
+  - Decisions with xian: Q4 (CIO measured main red 2.0%; recommends A plus migrations by branch; if ruled, PPM files the push stop); S2 (public repo contents; HOST's sensitive list incl. the 2025 dump and the Citrix file in history); the JWT-example six-character check (xian's hand).
+- **Alpha retirement:** Arch's plan to Exec (01M9BVAFF4). PPM agreed (01M9BVJ7WS): move the sign-in issuer once to a never-retiring name. Waits on xian.
+- **2573 closed** 12-08 (xian's check, counts line served). **2583** (second slice) placed in Dist, after the reset.
+- **Waiting on xian:** 2572's re-read; sprint 5 ratification (stretch order); Q4; alpha; S2.
+- **2547:** three rows (Slack sender-only, the decline, one OpenAI turn at the limit), Web's and CXO's served reads now allowed.
+- **Held:** website#54 to Friday. **12-11:** set the map generator's SPRINT constant (line 22) to the sprint 4 file, regenerate, republish.
+- **Closes pending (owners'):** 2523, 2534, 2538, 2562.
+- **Daily at START (from 12-09, PPM's call on 1608):** `scripts/scope-drift-check.sh $(git rev-list -1 --before='24 hours ago' origin/main)..origin/main`; log its count line; act on any flag the same fire.
+- **Rules carried:** read `mail4.py inbox` whole; mail IDs only from send output (a heredoc in a separate shell loses `$ID`: write the log line in the same call as the send); a reply's body carries **my** reply-to line (12-08 slip: I pasted Lead's); `--cc` space-separated; never an estimated minute; text replaces assert one match; Total-clause replaces: check the joined text for a doubled date (12-08 slip); closed rows keep their line and leave the section count; `gh` open counts lag right after edits, re-read before calling a mismatch.
+

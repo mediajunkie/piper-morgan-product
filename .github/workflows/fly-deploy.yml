@@ -24,6 +24,20 @@
 # explanation rather than failing. A workflow that red-Xes every push to main trains people to
 # ignore it, and this one has to be trusted on the day it matters.
 
+# ONE RETRY, STAGING ONLY (issue 2523; xian's yes, 2026-12-05). Three times in two weeks the
+# staging deploy went red on Fly's side with nothing wrong in the code. That failure reads:
+#     Main child exited normally with code: 0          <- the release command succeeded
+#     ... exited with non-zero status of -1            <- Fly then failed the deploy
+# The staging step retries once when BOTH lines are in the failed attempt's output, and says so
+# in a notice. A REAL failure does not look like that: a migration that fails makes the release
+# command exit non-zero, so there is no "code: 0" line; a build failure, a failed health check
+# and a timeout have neither pair. Those fail on the first attempt, as always, and so does a
+# second failure of any kind. The promotion to alpha and the MCP deploy are never retried.
+# The logic and its test: scripts/staging_deploy_with_one_retry.sh,
+# tests/unit/scripts/test_staging_deploy_retry_2523.py.
+# That script runs with the staging step's token, so it is part of the deploy path: a change to
+# it is reviewed as a change to this file is (not routine; HOST reads it; issue 2177's rule).
+
 name: Fly deploy
 
 on:
@@ -260,11 +274,14 @@ jobs:
         run: |
           # --build-arg PIPER_GIT_SHA is the whole point: the running app attests the commit it was
           # built from, with nobody typing `git rev-parse` by hand. Dockerfile:61-62 consumes it.
-          flyctl deploy \
-            --app piper-morgan-staging \
-            --remote-only \
-            --build-arg PIPER_GIT_SHA="${GITHUB_SHA}" \
-            --wait-timeout 600
+          #
+          # Issue 2523 (xian's yes, 2026-12-05): the same `flyctl deploy`, run by a script that
+          # retries it ONCE, and only when the failed attempt's output holds both
+          # "Main child exited normally with code: 0" (the release command succeeded) and
+          # "exited with non-zero status of -1" (Fly's side). A real failure looks different
+          # and is never retried: a release command that exits non-zero has no "code: 0" line.
+          # Staging only: the promotion and the MCP deploy below do not use it.
+          bash scripts/staging_deploy_with_one_retry.sh
 
       - name: After a failed or timed-out staging deploy, the state is UNKNOWN
         # Issue 2471 (Arch, 2026-11-27; xian's yes, 2026-12-02). A deploy step that fails or

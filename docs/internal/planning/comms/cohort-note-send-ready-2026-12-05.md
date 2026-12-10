@@ -8,7 +8,7 @@
 
 **Subject:** An update on the Piper Morgan beta: what we fixed, what still doesn't work, and one question
 
-Hi {NAME},
+Hi,
 
 Thank you for being part of the Piper Morgan beta. This note covers what we found and fixed in early November, what we know still doesn't work, and one question for you. If you haven't used your invitation yet, it still works.
 
@@ -26,19 +26,14 @@ What we ask of you: before you press Authorize on GitHub, check that the account
 - Piper sometimes misreads what you ask. They may answer a different question or give a general reply. Rephrasing usually works.
 - An answer about your own data can be wrong. Now and then Piper states something about your projects, issues or to-dos that isn't right, such as a wrong count. If an answer looks off, check the source and tell us.
 - Piper can state a detail about one of your records, such as a milestone or when something last changed, that they did not look up. Check anything that matters in GitHub before you rely on it.
-- There is no undo for deleted to-dos. Deleting a to-do is permanent for now, and "delete all my to-dos" deletes one at a time.
-- Searching your documents from chat doesn't work. If you ask, Piper tells you so. You can upload a file and ask about it by name, or paste the text into the chat.
+- There is no undo for deleted to-dos. Deleting a to-do is permanent, and "delete all my to-dos" deletes one at a time.
+- Searching your documents from chat doesn't work. If you ask, Piper tells you so. You can upload a file and ask Piper to summarize it by name, or paste the text into the chat.
 - A date of two words at the start of a to-do is dropped. "Add a todo: next friday call mom" saves "call mom" with no date, and Piper's reply doesn't say the date was left out. A one-word date such as "tomorrow" stays in the title. Check the title after you add a to-do that starts with a date.
-- You can link a repository to a project from chat, but you can't unlink it from chat. To unlink one, open the project and use the Config tab.
 - If Piper asks which repository to create an issue in, answer with owner/name, such as "owner/name". An answer in other words hasn't been tested.
 - When you ask what Piper can do, the answer may promise more than is there today. For example, Piper may say they will notice things on their own. They don't start conversations or send anything unprompted.
 - Asking for a milestone's issues in two steps ("show issues from one milestone", then the name) can list the wrong issues. Ask in one step instead, with the milestone's name in the same sentence, such as "show my open issues in the Launch milestone". This is a known issue and isn't fixed yet.
 
-[WAITS ON XIAN'S VALUE-PROPOSITION TALK WITH PPM: "What Piper is for". Until then the 10-30 letter's words stand, below.]
-
-**What this beta is.** The goal is for Piper Morgan to be a helpful product assistant who, over time, learns enough about your work and how you like to do it to be of more and more help to you. Being a beta means we believe most of the core functionality of a Minimum Valuable Product is now in place. It isn't a production release yet. There are still bugs and known issues keeping it from being ready for prime time, and the ones we know about are listed above.
-
-[END OF THE SECTION THAT WAITS]
+**What Piper is for.** Piper is an assistant for anyone who owns a product. Piper aims to keep an accurate picture of the state of your product (what's moved, stuck, next), handle the routine parts, and take on more as it learns how you work. Today it's at the start of that path. It can give you a standup without the prep, answer questions about your GitHub in your own words, make small changes when you ask, and remember what you tell it. It's built to tell you clearly what it did and didn't do. It doesn't yet learn from you on its own, beyond what you tell it directly. That's what the team is working on now. This beta is going to help us figure out which parts of Piper Morgan are worth your time.
 
 **One question.** If Piper went away tomorrow, which one thing would you miss? A one-line answer is plenty. Reply to this note with it, and with anything else you'd like us to know.
 
@@ -52,3 +47,5 @@ xian
 - **Left out on purpose:** the OpenAI line (the note does not mention OpenAI); the self-host line (this note does not go to self-hosters). The 2225 line stays in only if some recipient's account may have no default repository; CXO and Lead say it can happen.
 - **For xian to decide:** the sentence "If you haven't used your invitation yet, it still works" (true while a code has no expiry and is unused; it also tells outside people they can sign up, so say if you would rather leave it out); whether to name the date a tester stopped; and the section that waits.
 - **Not in this file:** any name, address, code or handle. After the send, tell HOST the date and the count, and HOST records it by role, no names.
+
+*"What Piper is for" is xian's own wording (12-05, edited from PPM's draft of the value-proposition v2 line; recorded by PPM `17:09`). It replaces the held 10-30 "What this beta is" paragraph. PPM's only change was a missing space ("stuck, next"). CXO reads it before the send.*

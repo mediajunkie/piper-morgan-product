@@ -169,16 +169,35 @@ class TestSecurityAuthentication:
     async def test_token_tampering_prevention(self, test_client, valid_jwt_token):
         """Tampered tokens are rejected"""
 
-        # Test token tampering prevention
-        tampered_token = valid_jwt_token[:-5] + "tampered"
+        # 1. A signature of the right length with one character changed: the signature
+        #    check itself must refuse it.
+        head, payload, signature = valid_jwt_token.split(".")
+        middle = len(signature) // 2
+        swapped = "A" if signature[middle] != "A" else "B"
+        same_length = ".".join(
+            [head, payload, signature[:middle] + swapped + signature[middle + 1 :]]
+        )
+        with pytest.raises(jwt.InvalidSignatureError):
+            jwt.decode(same_length, TEST_SECRET_KEY, algorithms=[TEST_ALGORITHM])
 
-        # Test that tampered tokens are rejected
-        try:
-            # Test with tampered token
+        # 2. The original case: the signature's tail replaced by text of another length.
+        #    PyJWT 2.11 read this as a bad signature; from 2.12 it is refused earlier, as
+        #    a token that cannot be decoded ("Invalid crypto padding"). Both are
+        #    InvalidTokenError, which is what the session service catches, so a person
+        #    sees the same refusal on either release. (Pin moved 2026-12-08.)
+        tampered_token = valid_jwt_token[:-5] + "tampered"
+        with pytest.raises(jwt.InvalidTokenError):
             jwt.decode(tampered_token, TEST_SECRET_KEY, algorithms=[TEST_ALGORITHM])
-            assert False, "Tampered token should have been rejected"
-        except jwt.InvalidSignatureError:
-            assert True, "Tampered token correctly rejected"
+
+        # 3. And a changed payload under the original signature.
+        with pytest.raises(jwt.InvalidSignatureError):
+            other = jwt.encode(
+                {"sub": "someone-else"},
+                "another-secret-entirely-000000000000",
+                algorithm=TEST_ALGORITHM,
+            )
+            forged = ".".join([head, other.split(".")[1], signature])
+            jwt.decode(forged, TEST_SECRET_KEY, algorithms=[TEST_ALGORITHM])
 
     async def test_algorithm_restriction(self, test_client):
         """Only allowed algorithms are accepted"""

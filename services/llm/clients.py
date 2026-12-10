@@ -23,18 +23,21 @@ from services.llm.request_key import LLMKeyRequiredError
 from services.llm.spend_cap import (
     SpendCapReached,
     SpendCapUncounted,
-    reserve_call,
-    settle_call,
+    areserve_call,
+    asettle_call,
 )
 
 from .config import (
     MODEL_CONFIGS,
+    MODEL_REQUEST_SHAPES,
     MODELS_WITHOUT_TEMPERATURE,
     PROVIDER_MODELS,
     LLMModel,
     LLMProvider,
+    fallback_model_for,
     resolve_model,
     resolve_model_alias,
+    task_config_for,
 )
 
 
@@ -51,6 +54,38 @@ def _build_temperature_kwarg(model_value: str, configured_temperature: float) ->
     if model_value in MODELS_WITHOUT_TEMPERATURE:
         return {}
     return {"temperature": configured_temperature}
+
+
+def _model_unavailable_to_this_key(error: BaseException) -> bool:
+    """True only for the Anthropic SDK's not-found and permission-denied errors: the two
+    classes the provider uses when a model is not available to the caller's organization
+    or is blocked by an access requirement. Type only, never the message. A timeout, an
+    overload, any 5xx, a rejected key (401), a rate limit and the spend cap are all False.
+    """
+    import anthropic
+
+    return isinstance(error, (anthropic.NotFoundError, anthropic.PermissionDeniedError))
+
+
+def _apply_request_shape(request_params: Dict[str, Any]) -> Dict[str, Any]:
+    """Issue 2548: shape ``request_params`` by the model's row in MODEL_REQUEST_SHAPES.
+
+    Data decides, not a model-id test here. A model with no row is returned unchanged,
+    so every model the app calls today sends exactly what it sent before.
+    """
+    shape = MODEL_REQUEST_SHAPES.get(request_params.get("model", ""))
+    if not shape:
+        return request_params
+    if shape.get("omit_temperature"):
+        request_params.pop("temperature", None)
+    if "thinking" in shape:
+        request_params["thinking"] = dict(shape["thinking"])
+    if shape.get("extra_body"):
+        request_params["extra_body"] = dict(shape["extra_body"])
+    floor = shape.get("min_max_tokens")
+    if floor and request_params.get("max_tokens", 0) < floor:
+        request_params["max_tokens"] = floor
+    return request_params
 
 
 logger = structlog.get_logger()
@@ -383,7 +418,8 @@ class LLMClient:
         aggregate SERVING_MODEL_RECORD, but scoped to this one call so a
         caller can attribute it correctly under concurrent traffic.
         """
-        task_config = MODEL_CONFIGS.get(task_type, MODEL_CONFIGS["reasoning"])
+        # Issue 2536: an unlisted task name gets the default-tier config, not "reasoning".
+        task_config = task_config_for(task_type)
         # #2320 (Arch 11-07 13:42): per-phase timing for the measurement window.
         _phase_started = time.monotonic()
         self._last_phases: Optional[Dict[str, Any]] = None
@@ -441,6 +477,9 @@ class LLMClient:
             **task_config,
             "provider": primary_provider,
             "model": resolve_model(primary_provider, task_type),
+            # Issue 2548: the one named fallback, and who to log it for (an id, no text).
+            "fallback_model": fallback_model_for(primary_provider, task_type),
+            "account_id": user_id,
         }
 
         # Try primary provider first
@@ -534,6 +573,8 @@ class LLMClient:
                 **task_config,
                 "provider": fallback_provider,
                 "model": resolve_model(fallback_provider, task_type),
+                "fallback_model": fallback_model_for(fallback_provider, task_type),
+                "account_id": user_id,
             }
 
             logger.info(f"Falling back to {fallback_provider.value}")
@@ -681,6 +722,8 @@ class LLMClient:
         if system:
             # #2354: a CacheablePrompt system gets its own breakpoint after its prefix.
             request_params["system"] = anthropic_system_content(system)
+        # Issue 2548: a model with a request-shape row gets it (no row: unchanged).
+        request_params = _apply_request_shape(request_params)
 
         # Note: Anthropic doesn't support response_format like OpenAI
         # JSON mode must be handled via prompt engineering
@@ -695,9 +738,10 @@ class LLMClient:
         # (max_retries=1 hides one). Either way the provider method goes to the
         # executor BY REFERENCE (#2101's condition 3).
         raw_api = getattr(client.messages, "with_raw_response", None)
-        # #2383: under a script run's dollar cap, ask before sending. No cap is bound
-        # on a served request, and this returns None at once.
-        _reservation = reserve_call(
+        # #2383: under a script run's dollar cap, ask before sending.
+        # Issue 2547: and under the signed-in account's own spending limit. With neither
+        # bound (an anonymous header key, a shadow task) both halves are None.
+        _reservation = await areserve_call(
             request_params["model"],
             len(prompt) + len(system or ""),
             request_params["max_tokens"],
@@ -710,11 +754,35 @@ class LLMClient:
                 response = raw_response.parse()
             else:
                 response = await run_provider_call(client.messages.create, **request_params)
-        except BaseException:
+        except BaseException as call_error:
             # A failed call may still have been billed: its upper estimate stays counted.
-            settle_call(_reservation, None)
+            # Issue 2547: on the ACCOUNT's count, a model the provider refused to this
+            # key is known not to be billed and counts nothing (Arch 01M965YEKY).
+            await asettle_call(
+                _reservation, None, not_billed=_model_unavailable_to_this_key(call_error)
+            )
+            # Issue 2548 (Arch, mail 01M9659Z0Z): the provider says THIS KEY cannot use
+            # the tier's model. Only then, and only where the tier names a fallback, the
+            # call is made once more on the named model. Matched on the SDK's error type.
+            fallback = config.get("fallback_model")
+            if fallback is not None and _model_unavailable_to_this_key(call_error):
+                refused = request_params["model"]
+                # In place, so the caller records the model that actually answered, and
+                # so the second call has no fallback of its own.
+                config["model"] = fallback
+                config["fallback_model"] = None
+                logger.warning(
+                    "llm_light_tier_model_fallback",
+                    account_id=config.get("account_id"),
+                    refused_model=refused,
+                    fallback_model=fallback.value,
+                    error_type=type(call_error).__name__,
+                )
+                return await self._anthropic_complete(
+                    prompt, config, response_format, context, system
+                )
             raise
-        settle_call(_reservation, _anthropic_usage_counts(response))
+        await asettle_call(_reservation, _anthropic_usage_counts(response))
         self._last_phases = {
             "client_ms": _client_ms,
             "call_ms": int((time.monotonic() - _call_started) * 1000),
@@ -813,7 +881,7 @@ class LLMClient:
         # #2383: same cap hook as the Anthropic leg. A capped run on a model with no
         # recorded price is refused before anything is sent (gpt-4o and gpt-4o-mini have
         # sourced rows since 2026-11-26; see services/llm/spend_cap.py).
-        _reservation = reserve_call(
+        _reservation = await areserve_call(
             request_params["model"],
             len(prompt) + len(system or ""),
             request_params["max_tokens"],
@@ -822,9 +890,9 @@ class LLMClient:
         try:
             response = await run_provider_call(client.chat.completions.create, **request_params)
         except BaseException:
-            settle_call(_reservation, None)
+            await asettle_call(_reservation, None)
             raise
-        settle_call(
+        await asettle_call(
             _reservation,
             (
                 {

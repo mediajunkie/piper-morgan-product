@@ -1,6 +1,6 @@
 # Production sprint 4 (Fri 12-11 to Thu 12-24): draft
 
-**Status: DRAFT for xian**, started 12-04 on his ask ("Let's also start the planning process for sprint 4 now to take advantage of our longer cadence", in conversation, relayed by Exec 01M90YMT9PSSC1M9KFZZG00TNJ). Nothing here is ratified. The Sprint field isn't touched; as in sprints 2 and 3, the set lives here and on the map.
+**Status: RATIFIED by xian, 12-07 11:53 ("Approved!", via Exec 01M9913XDF; decisions.log), recorded by PPM `12:01`.** Sprint 4 runs 12-11 to 12-24. The map reads this file from 12-11. *Before ratification:* DRAFT for xian, started 12-04 on his ask ("Let's also start the planning process for sprint 4 now to take advantage of our longer cadence", in conversation, relayed by Exec 01M90YMT9PSSC1M9KFZZG00TNJ). The Sprint field isn't touched; as in sprints 2 and 3, the set lives here and on the map.
 **Dates:** fixed by xian's 11-26 rule (rigid two weeks, Friday to Thursday; not moved for holidays or slips). The last day is 12-24.
 **Ships:** #074 (12-11 to 12-17) reports progress, and #075 (12-18 to 12-24) reports the final score. #073 (12-04 to 12-10) reports sprint 3's score.
 **The close doesn't move** (carried): an item not done by 12-24 isn't stretched in. It goes to the retro and to sprint 5's plan as information.
@@ -26,11 +26,39 @@
 
 ## Goals
 
+### First, ahead of other new work: the outside review's agreed Major findings (added `14:12` 12-08)
+
+**xian, 12-08 14:03** (via Exec 01M9BV0XS9): "We should prioritize any of the 'major' issues called out in [the outside review] that we concur with." Arch agrees with all ten (01M9BV88AK). Eight are ours to build; two are decisions (below). These start now, inside sprint 3's last days where the pace word allows, and carry into sprint 4 ahead of goals 1 onward. Sequence for Lead (Arch's order, adopted by PPM):
+
+1. **S1, standup identity (P0).** Already with Lead and HOST (Exec 01M9BTY9KW); HOST's five conditions are the ruling. Details stay private until it is served.
+2. **Exposure and recovery:**
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2576 secret scanning (Dependabot alerts only; gitleaks over history once, then on push; HOST and Arch read the workflow);
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2577 rollback (promote a known-good commit, Arch's two conditions; a snapshot before a migration release).
+3. https://github.com/mediajunkie/piper-morgan-product/issues/2578 **requirements split** (shrinks the image and the attack surface; mechanical; Arch reads the split).
+4. **Numbers and ceilings, each small:** https://github.com/mediajunkie/piper-morgan-product/issues/2579 coverage number; https://github.com/mediajunkie/piper-morgan-product/issues/2580 the chat-module line ceiling; https://github.com/mediajunkie/piper-morgan-product/issues/2581 the layering ratchet.
+5. https://github.com/mediajunkie/piper-morgan-product/issues/2582 **one event loop, then remove the per-call engine.** Arch's plan first; no build until it is read.
+
+**Not ours to decide alone:** Q4 (gates run after the commit is on main): Arch and CIO frame it for xian, measuring hours main spent red first. S2 (what the public repo carries): xian's, with Spec's R-items; HOST lists what's sensitive meanwhile.
+
+**Status `16:11` 12-08:** S1 served (promotion 24) and recorded (2584, closed). After CIO's 16:07 meter read, Exec's word (01M9C26YM4): **go now** on 2576, then 2580 and 2581, then 2579; **hold** 2577 and 2578 until the reset, Thu 12-10 21:00 (blocker: the weekly meter). CIO re-reads at 22:07 and Wed 10:07; over 95% projected, Lead finishes the unit in hand and stops. 2582 waits on Arch's plan. **Added `17:36`:** Dependabot's first list (682 open, 12 critical in `requirements.txt`) brings https://github.com/mediajunkie/piper-morgan-product/issues/2587, a narrow re-pin of the five packages our code imports, ahead of everything else today (Exec 01M9C71W0X); **2578 goes first on Thursday night**, since it clears the rest.
+
+**Arch's plans are in (12-09, recorded `16:29`):** 2582 and 2580 now carry their step lists as rows (one landing each). Order after 2578 (Thu night) and 2577: **2580 step 0** (the test helper) and **2582 step 0** (measure the loop mismatch, a day on beta) are small and go first; then one move or one family per landing beside the cohort's defects. 2580's pipeline step and 2582's auth family carry HOST's or Arch's own reads. The pace word lifted 12-09 16:12 (Exec 01M9EMPGG5); 2578 still waits for Thu 21:00.
+
+**Pace:** S1 goes regardless. The rest follow CIO's meter reads under the pace word (no new coding-agent builds until it lifts); Arch's two plans (A1 extraction, A3) are drafted after CIO's 16:07 read. **What gives way:** these go ahead of other *new* work, so goal 2 onward slides before any of them; the cohort's served defects (goal 1) still get a same-day owner.
+
 1. **The first cohort in and supported.**
    - On lift day, before the first invitation: 2457's served refusal, unless it already ran on xian's own second account. The self-host clean-machine run moved into sprint 3 on xian's ask (12-04, sprint 3 item 4b, Linux path). If the outside team is on Macs, a macOS run is this sprint's, on xian's hand.
    - Each tester's first-week issue is placed within a working day of being filed. A served defect a tester can hit gets a named owner the same day.
    - Path A and Path B are re-read served on the cohort's build at least once in the sprint (Web; CXO judges).
    - **2524's real fix** (added `18:32` 12-04): todos store the due date the router lifts ("next friday call mom" loses its date today, a named known issue for the cohort). Lead sketches the shape for Arch; the reminder path's resolver is reused; CXO words how a date shows. Served on beta with CXO's pass.
+   - **The self-hosted beta (added `08:55` 12-05, xian in conversation with PPM; Exec 01M93HVJ3K holds his 11-28 priority and 12-04 ASAP).** Get the waitlisted evaluator's team onto a **self-hosted beta**, which can allow multiple logins at the host's discretion, "and no more than that". Hosted-for-a-team is enterprise and out of scope (xian, 12-05). The parts:
+     - 2519 lands, and Docs' key re-run passes (the invitation trigger);
+     - https://github.com/mediajunkie/piper-morgan-product/issues/2533: a supported, custody-checked way for others to reach the owner's copy, plus one tested second login;
+     - https://github.com/mediajunkie/piper-morgan-product/issues/2532: tagged 0.9.x releases and a tested update;
+     - a clean-Mac run if either candidate is on a Mac (xian doesn't know yet).
+
+     xian mints the codes, including for the whole waitlist "when we are ready" (HOST's four custody asks, 01M93HVMHJ). The readiness bar for the whole waitlist is proposed in the value-proposition v2.
+   - **The value work from the value-proposition v2 (xian 12-05: learning and trust are "100%" the next real value work):** trust as visible grants, learning from correction, and a standup that saves a check. Arch, CXO and Lead sketch the first two before 12-11. See `docs/internal/product/value-proposition-v2-2026-12-05.md`.
    - **Fallback, if the lift hasn't happened by 12-11:** the goal is "the lift's last rows served", with each named, and nothing else in this goal.
 2. **The same behaviour on both providers (the OpenAI gap), measured.**
    - **Order (PPM, 12-04 `09:51`):** at least three non-xian, non-seat accounts hold an OpenAI key, so this goal's work starts in sprint 3's week 2 and comes before goal 3's step 1 (sprint 3 item 4c). What's left of it carries here.
@@ -78,6 +106,49 @@
    - Held with xian in week 1, on a date he picks. It no longer gates a build. It sets compare_documents' hidden-entry fate (ADR-085) and the next documents build.
    - The team's commitment is the prep, ready by 12-11. Holding it is his hour.
    - **Beside it, the value-proposition talk** (xian, 12-04): PPM's one-page read is at `docs/internal/product/value-proposition-read-2026-12-04.md`. Thirty minutes. What comes out is one line for the cohort note's "what Piper is for", and an agreed stopping test for todo work.
+
+## xian's 12-05 ruling on the build (recorded by PPM `16:48`)
+
+**V1 first** (trust as visible grants): its design and first build are sprint 4's value work. The documents pass (D1, D2 schema, D3a, Lead's one pass) is sprint 5's. D2's erase fix can go in sprint 4 if there's room. See `production-epics-proposal-2026-12-05.md`. Export (2159) is held to steps 1 and 2 so V1 gets the build days (PPM's recommendation, not yet ruled).
+
+### Open: the hosted connector's increments (G6) against V1 first (PPM, 12-06, on PZ's question 01M95WPTD6)
+
+- **The collision:** the public-beta gate map (`public-beta-gate-map-2026-11-12.md`, an estimate, not a ratified schedule) put G6's 1705 and 1703 in sprint 4 for the same builder as V1. The epics proposal didn't count them. That was PPM's omission.
+- **PPM's recommendation:** V1 keeps sprint 4's build days (xian's ruling). G6's increments go after it, in the sprint 5 draft, beside the documents pass. That pushes the public beta's G6 row later than the 11-12 estimate. The date is xian's, so this only says the order.
+- **For xian, via Exec:** agree, or put G6 ahead of the documents pass in sprint 5. Separately, 2242 (who may connect beyond his own account) stays his call.
+- **Updated `07:15` (PZ's readiness read, 01M95YC7BF; `g6-mcp-increments-readiness-2026-12-06.md`):** none of 1701 to 1707 is ready to build, so the collision mostly dissolves.
+  - 1705 becomes a read of V1's grants, after V1's table.
+  - 1703 returns V3's payload, after V3.
+  - 1704 becomes a read over D's record, after D1, D3 and D5.
+  - 1701 and 1702 wait on Arch's write-tool ruling (with HOST).
+  - 1706 waits on 1441. 1707 may close as answered by ADR-086 (Arch).
+  - PPM rewrote the bodies of 1705, 1703 and 1704 on 12-06, pending Arch's yes.
+  - **What sprint 4 holds for G6 needs no build days:** that ruling, CXO's rubric v0.2 for xian's ratification (2168), and Arch's answers on 1707 and UQ-13. xian's remaining G6 choice is narrower: whether the writes (1701, then 1702) go ahead of the documents pass in sprint 5.
+
+### Since the ruling (12-06, PPM `09:34`): built while V1 waits on xian's migration word
+
+Lead had room while V1 is held, so these moved ahead of the sprint. None of them takes V1's days.
+- **2548 (model choice per task):**
+  - the top tier's two unused entries are deleted (on beta since promotion 15);
+  - the router has its own `routing` tier and stays on Haiku 4.5;
+  - Anthropic's light tier moves to Haiku 5.5 (thinking off) with a logged fallback to 4.5 for a key that's refused it. Arch, HOST and CXO have passed it; it lands next, then Web's served read.
+  - Haiku 5.5 is about an eighth of the cost on the router's own test set, and the long-file summary costs half.
+  - *Closed 12-06 (PPM): served on promotion 16, CXO passed 5 of 5 turns. Split out: 2568 (the default tier on Sonnet 5.5, Production) and 2569 (a person's cheaper setting, Dot Releases).*
+- **2547 (per-account spend cap):** ruled, worded and censused. The build follows V1. It needs xian's two numbers; PPM backs CIO's $10 a day.
+- **2562 (OpenAI file questions):** a known OpenAI miss, recorded by three corpus rows. The next look comes with a change to OpenAI's router.
+- **2564:** the CLI document commands are to be removed (PPM's call; Arch confirms).
+- **G6:** 1707 is closed as answered by ADR-086. The bodies of 1703, 1704 and 1705 are rescoped. The write shape for 1701 and 1702 is ruled: draft on MCP, confirm on the web.
+
+**Added to xian's hands:** 2547's default cap and period (PPM: $10 a day); ratify 2168's rubric (CXO's v0.1 plus four checks).
+
+### xian's rulings, 12-06 `17:56` (Exec 01M973J7EE and 01M973JTVN; decisions.log; recorded here by PPM `18:06`)
+- **V1:** the `user_grants` table may go to beta. `lead/v1-user-grants` and migration `y2135grants` land and ride the next promotion (recipe 14, Arch validates).
+- **2547:** the default per-account limit is **$10 a day**. Its build starts once V1 lands.
+- **The team's Anthropic $10-a-day stop:** a lift is a same-day Exec mail for one named run, up to $25. No code change.
+- **Sprint 5 order: documents first.** The documents pass goes ahead of the connector writes (1701, then 1702). This settles the G6 order question above.
+- **2168's rubric is ratified** ("good work by CXO, approved"). Connector pieces can now close against it.
+
+So the two items added to xian's hands above are answered, and the G6 question is closed.
 
 ## Prep, across both weeks
 

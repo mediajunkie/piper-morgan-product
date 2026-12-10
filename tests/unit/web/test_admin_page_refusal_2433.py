@@ -98,8 +98,13 @@ BROWSER = {"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;
 
 
 class TestANonAdminOpeningAnAdminOnlyPage:
-    def test_the_router_has_the_two_admin_only_pages(self):
-        assert _admin_only_page_paths() == ["/settings/account-flags", "/settings/invites"]
+    def test_the_router_has_the_three_admin_only_pages(self):
+        assert _admin_only_page_paths() == [
+            "/settings/account-flags",
+            "/settings/invites",
+            "/settings/people",
+            "/settings/usage",
+        ]
 
     @pytest.mark.parametrize("path", _admin_only_page_paths())
     def test_a_browser_gets_a_page_with_cxos_line_and_the_way_back(self, client, path):
