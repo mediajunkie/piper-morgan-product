@@ -58,7 +58,8 @@ echo "== T4: real repo — denominator honesty: files with no parseable date col
 # If this test starts failing because MORE roles have since adopted a format, that is
 # the mechanism working, not a regression — update this list to match, don't just widen
 # the match to make it pass.
-for role in arch comms lead; do
+# 2026-12-09 (CIO): arch and comms have adopted a date column since; the live gap is lead alone.
+for role in lead; do
     echo "$real_out" | grep -A20 "no parseable per-item date column" | grep -q "· $role$" \
         && ok "$role correctly named in the no-date-column coverage gap" \
         || no "$role missing from the no-date-column coverage gap"
