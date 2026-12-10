@@ -85,6 +85,18 @@ if ! python3 "$REPO/scripts/mailbox_bearer_lint.py" --files "$@"; then
     exit 1
 fi
 
+# --- ROSTER NAME CHECK at the doorway (issue 2599, CIO 2026-12-09, HOST's condition): mail-send.sh builds its
+# commit with commit-tree, so the git pre-commit hook (and the roster check in check-branch.sh) never sees it.
+# Run the same check on the lines the passed files add over origin/main. Exit 1 refuses; 0 (clean, no hash
+# file, or PIPER_ROSTER_OVERRIDE) and 3 (could not run) let the send through. The word is never printed.
+if [ -f "$REPO/scripts/roster_name_check.py" ]; then
+    (cd "$REPO" && python3 "$REPO/scripts/roster_name_check.py" --against "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}" "$@")
+    if [ $? -eq 1 ]; then
+        echo "mail-send: ⛔ REFUSING — rule 8, see the roster check above. Nothing was sent." >&2
+        exit 1
+    fi
+fi
+
 # --- #1923 PATH-LENGTH GUARD at the doorway: the #1616 Windows-length lint is CI-only by design --
 # so the sender never sees it. A 181-char cc path from a retraction kept main red ~2.5h on 2026-10-03.
 # Same shape as the guards above: refuse here, where the sender can still rename. Uses the lint's OWN
@@ -133,6 +145,51 @@ then
     exit 1
 fi
 
+# --- EDIT-EXISTING MODE (CIO 2026-12-09, Lead's ask 01M9EZP4WW): a reviewed content edit to mail files that
+# already exist on origin/main (the company-name change; S2's later sweeps) is not a new send. The stamp,
+# draft-age and v4-route checks below judge NEW memos, so an old copy keeps its original date: and its
+# v4-only parties and is refused by both. MAIL_EDIT_EXISTING='<why>' skips only those three, and only after
+# every passed path is checked to exist on origin/main and on disk (no add, no delete, no move rides this
+# mode). It also needs MAIL_EDIT_REVIEWED='<the pass on this diff>' and takes at most MAIL_EDIT_MAX (500)
+# paths (HOST's conditions, 01M9F08FDC); the change's patch-id goes in the body and the log so it can be
+# compared with the diff the reviewer passed (HOST 01M9F0XM63); each use is logged in the git common dir's piper-mail-edit.log. Every other guard here still runs: the subject, bearer, path-length, nesting, gravestone and
+# retired-box guards above and below, the #1731 stale-base refusal and the #1840 intent check. The reason
+# goes into the commit body.
+EDIT_MODE=""
+if [ -n "${MAIL_EDIT_EXISTING:-}" ]; then
+    if [ -z "${MAIL_EDIT_REVIEWED:-}" ]; then
+        echo "mail-send: ⛔ REFUSING — MAIL_EDIT_EXISTING needs MAIL_EDIT_REVIEWED='<mail id or issue of the pass on this diff>' (HOST's condition). Nothing was sent." >&2
+        exit 2
+    fi
+    if [ "$#" -gt "${MAIL_EDIT_MAX:-500}" ]; then
+        echo "mail-send: ⛔ REFUSING — $# paths is over the edit-existing cap of ${MAIL_EDIT_MAX:-500}; a larger edit needs CIO's say. Nothing was sent." >&2
+        exit 2
+    fi
+    for f in "$@"; do
+        if [ ! -f "$REPO/$f" ] || ! G cat-file -e "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}:$f" 2>/dev/null; then
+            echo "mail-send: ⛔ REFUSING — MAIL_EDIT_EXISTING is for edits to files already on origin/main, and '$f' is new or deleted. Send new mail without it. Nothing was sent." >&2
+            exit 2
+        fi
+    done
+    if ! printf '%s %s' "$MAIL_EDIT_EXISTING" "$MAIL_EDIT_REVIEWED" | python3 "$REPO/scripts/check_autoclose_keywords.py" -; then
+        echo "mail-send: ⛔ REFUSING — the MAIL_EDIT_EXISTING reason or MAIL_EDIT_REVIEWED failed the commit-message guard (it goes into the commit body). Nothing was sent." >&2
+        exit 1
+    fi
+    EDIT_MODE=1
+    # The patch-id of exactly this change (HOST, 01M9F0XM63): compare it with the id of the diff the reviewer passed.
+    PATCH_ID=$(G diff "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}" -- "$@" | G patch-id --stable | cut -d' ' -f1)
+    MSG="$MSG
+
+Mail-Edit-Existing: $(printf '%s' "$MAIL_EDIT_EXISTING" | tr -s '[:space:]' ' ')
+Mail-Edit-Reviewed: $(printf '%s' "$MAIL_EDIT_REVIEWED" | tr -s '[:space:]' ' ')
+Mail-Edit-Patch-Id: ${PATCH_ID:-unknown}"
+    EDIT_LOG="$(G rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/piper-mail-edit.log"
+    printf 'ts=%s branch=%s files=%s patch_id=%s reviewed=%s reason=%s\n' "$(date +%Y-%m-%dT%H:%M:%S%z)" "$(G branch --show-current 2>/dev/null)" "$#" "${PATCH_ID:-unknown}" \
+        "$(printf '%s' "$MAIL_EDIT_REVIEWED" | tr -s '[:space:]' ' ')" "$(printf '%s' "$MAIL_EDIT_EXISTING" | tr -s '[:space:]' ' ')" >> "$EDIT_LOG" 2>/dev/null || true
+    echo "mail-send: edit-existing mode ($# file(s), all on origin/main): stamp, draft-age and v4-route checks skipped; reason in the commit body." >&2
+fi
+
+if [ -z "$EDIT_MODE" ]; then
 # --- STAMP GUARD at the doorway (xian 2026-10-16, "Yes, date-check seems sound", via Exec): a memo's
 # `date:` must be a reading of the clock. 7 of 10 roles wrote guessed times in the week of 10-09; the
 # prose rule (duty-cycle-tick v1.50) didn't hold. Blocks a time ahead of now or an HH:Mx form
@@ -163,6 +220,7 @@ V4_RC=0
 if [ "$V4_RC" -eq 2 ]; then
   exit 2
 fi
+fi  # end of the new-mail-only checks skipped by MAIL_EDIT_EXISTING
 
 # Gravestoned-recipient guard: mailboxes/pard/ was ruled an orphan by PM 2026-09-12 (only PM team
 # members have mailboxes in this repo) — Pard's real inbox is ~/Development/mediajunkie/docs/mail/,

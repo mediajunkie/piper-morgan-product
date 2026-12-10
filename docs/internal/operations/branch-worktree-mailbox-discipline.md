@@ -207,6 +207,8 @@ Origin: 2026-06-07 — a Lead Dev Phase-3 re-scope request to Architect lived on
 
 ---
 
+**Editing mail that already exists (2026-12-09, CIO, on Lead's company-name change).** A reviewed content edit to files already on origin/main, such as a rename across old copies or an S2 sweep, isn't a new send. Use `MAIL_EDIT_EXISTING='<why>' scripts/mail-send.sh "mail(role): subject" <paths>`. It refuses unless every path exists on origin/main and on disk, so no add, delete or move can ride it. It skips only the three checks written for new memos: the stamp, the draft age and the v4 route. It also needs `MAIL_EDIT_REVIEWED='<the mail id or issue of the pass on this diff>'`, takes at most 500 paths per call (`MAIL_EDIT_MAX`), writes both into the commit body (`Mail-Edit-Existing:`, `Mail-Edit-Reviewed:`) and logs each use in the git common dir's `piper-mail-edit.log` (HOST's conditions). Every other guard still runs, including the roster name check, which `mail-send.sh` now runs on every send (issue 2599: `commit-tree` skips the git hook that runs it elsewhere). Keeping organisation names out of the subject is the sender's job; no tool checks it.
+
 ## Rule 4 — Branch/worktree registry
 
 **Status: ADOPTED in shape; auto-population script IN FLIGHT**

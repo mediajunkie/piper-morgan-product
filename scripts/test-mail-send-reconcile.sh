@@ -35,7 +35,10 @@ W config user.name "reconcile-test"
 # 10-04 guards: all three cases failed on "can't open check_autoclose_keywords.py" (found 2026-10-14).
 mkdir -p "$S/wt/scripts"
 SRC="$(cd "$(dirname "$SCRIPT")" && pwd)"
-cp "$SRC"/check_autoclose_keywords.py "$SRC"/mailbox_bearer_lint.py "$SRC"/mailbox_filename_lint.py "$SRC"/stamp_check.py "$SRC"/draft_births.py "$SRC"/session_trailers.sh "$S/wt/scripts/"
+cp "$SRC"/check_autoclose_keywords.py "$SRC"/mailbox_bearer_lint.py "$SRC"/mailbox_filename_lint.py "$SRC"/stamp_check.py "$SRC"/draft_births.py "$SRC"/session_trailers.sh "$SRC"/v4_route_hint.py "$S/wt/scripts/"
+# v4_route_hint.py and the fallback (CIO 12-09): without the file python exits 2, read as the v4 refusal; with it,
+# the sandbox sends between v4 seats, refused since 11-23. This tests v3 mechanics, so it takes the fallback.
+export PIPER_V3_FALLBACK="test-mail-send-reconcile.sh: v3 mechanics under test"
 echo "scripts/" >> "$S/wt/.git/info/exclude"
 
 mkdir -p "$S/wt/mailboxes/lead/inbox" "$S/wt/mailboxes/lead/read"
