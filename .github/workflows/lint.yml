@@ -47,6 +47,12 @@ concurrency:
   # same shape test.yml took at 3b92152c14.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # This workflow runs one pytest step (the site-children gate), which touches no
+  # database. Every workflow that runs pytest says so anyway (tests/conftest.py; the
+  # rule is pinned in tests/unit/scripts/test_ensure_test_db.py).
+  PIPER_TESTS_MAIN_DATABASE: deliberate
+
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -206,6 +212,20 @@ jobs:
           # dispatch-only, so a drift sat unseen. A shell step, so scripts/run-push-gates.sh
           # (which reads the `python scripts/` lines here) does not run it.
           ./scripts/check-deploy-trigger-parity.sh
+
+      - name: Site-children gate (a new file under docs/internal/ is excluded or published on purpose)
+        run: |
+          # Arch's ruling, 2026-12-09. docs/_config.yml excludes docs/internal/ child by
+          # child, so a new file or folder there is PUBLIC on pmorgan.tech by default
+          # until someone adds it. The test that checks this ran only in the Tests
+          # workflow, which a docs-only push does not trigger: two new plan files
+          # reddened main's Tests on the next code push instead of on their own push.
+          # This workflow runs on every push to main with no path filter, so the test
+          # runs here too. It needs git, pytest and PyYAML, no database and no app, so
+          # it runs without the suite's conftest. The full suite keeps it as well.
+          pip install pytest==7.4.3 PyYAML==6.0.3
+          python -m pytest tests/unit/scripts/test_site_internal_children_reviewed.py \
+            --noconftest -o addopts="" -p no:cacheprovider -q
 
       - name: Quality summary
         run: |
