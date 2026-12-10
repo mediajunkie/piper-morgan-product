@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Thursday 10 December</h1>
-<p class="meta">Exec · v1416, rebuilt 06:02 PST Thu 12-10 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1418, rebuilt 07:06 PST Thu 12-10 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -93,6 +93,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>Second security fix on beta</b> (07:04, promotion 26): the Work Items list and its Add form no longer show or take rows across accounts, and the page is hidden. Insights and Advanced Settings are hidden too. Recorded as &ldquo;no known use&rdquo;, with your optional count still open.</li>
 <li><b>Overnight, quiet:</b> main&rsquo;s 13 checks green; beta healthy; every seat closed Wednesday&rsquo;s log. The second security fix promotes from 07:00. Sprint 3 ends today, and the usage meter resets at 21:00.</li>
 </ul>
 
@@ -127,8 +128,13 @@
 
 <div class="card act">
 <ol>
+<li><b>Optional, one look next time you&rsquo;re on beta.</b> A screenshot is enough for CXO to check three hidden pages. (1) The left rail: no Insights link. (2) The menu: no Work Items. (3) The last Settings group: &ldquo;For admins and developers&rdquo; with Invites, Usage, People and Account flags, and no Advanced card. Open Learning too, if you like.</li>
 <li><b>Does the company-name change cover published posts?</b> 8 website files still carry one of the names, including one live post. HOST says yes, with two caveats: editing doesn&rsquo;t unpublish caches or the Medium and LinkedIn copies; and was the client ever OK with being named? Yes or no. Docs edits the site files, and Comms checks the live pages.</li>
-<li><b>One count on beta, two minutes.</b> It goes with a second small security fix Lead is making now. The steps and details are in our conversation, not here, until the fix is on beta.</li>
+<li><b>Optional, two minutes: one count on beta.</b> The Work Items list used to show rows from every account. It&rsquo;s closed now (on beta 07:04). HOST would like to know whether anything was ever typed there. Numbers only. In your terminal:
+<pre>fly postgres connect -a piper-morgan-db</pre>
+then at the prompt:
+<pre>SELECT count(*), count(project_id) FROM work_items;</pre>
+If it says the table doesn&rsquo;t exist, run <code>\l</code>, switch with <code>\c</code> to the app&rsquo;s database, and run it again. (The database name is unverified.)</li>
 <li><b>Your writing page has the wayfinding fixes</b> (live 16:39). Next time you write, open https://pipermorgan.ai/admin/calendar/compose/. Open a post that isn&rsquo;t the next one and type one character: a confirm should appear once. The header should show the weekday and a &ldquo;Next up&rdquo; line, and &ldquo;Reference notes&rdquo; should open the side panel. Tell me how many things read wrong, if any. Nothing saves until you change something.</li>
 <li><b>Optional, a minute:</b> sign in fresh on beta, then open a second page within 30 minutes. That shows the updated sign-in library working end to end. Yesterday&rsquo;s check couldn&rsquo;t tell: your session had simply expired. No revert. The phone sign-in page is filed as 2590.</li>
 <li><b>One check from the secret scan, two minutes.</b> An old release note shows an example session secret. If a server ever copied it, anyone could forge a sign-in. Show only the first six characters of each server&rsquo;s secret, in your own terminal:
