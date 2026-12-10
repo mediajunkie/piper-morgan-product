@@ -68,8 +68,11 @@ def test_your_stuff_in_avatar_menu(html):
     # #1270 beta band-aid (2026-06-19): Files collapsed into Documents — the /files page now
     # serves under the "Documents" label and /documents redirects to it — so 5 items, not 6.
     assert "Your work" in html  # the avatar-menu label
-    for label in ("To-dos", "Projects", "Work Items", "Documents", "Lists"):
+    # 2026-12-09: Work Items is unlinked (CXO's hide list; HOST's ruling on the
+    # work-items read), so the menu holds four items and the rail must not name it.
+    for label in ("To-dos", "Projects", "Documents", "Lists"):
         assert label in html
+    assert 'href="/work-items"' not in html and ">Work Items</a>" not in html
     assert (
         ">Files</a>" not in html
     )  # #1270: the separate Files nav item is collapsed into Documents
