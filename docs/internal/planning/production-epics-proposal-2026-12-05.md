@@ -40,6 +40,14 @@ Four families. Each epic lists the open issues it gathers (already in Production
 | **P2. Piper proposes, the person ratifies** | The same `ratified` mechanism as D4. | L |
 | **P3. Simple lists exposed** | Lists are already a primitive. | S to M |
 
+### Mobile and tablet (added 12-09 `17:26`, xian via Exec 01M9ERDKYQ)
+
+| Epic | What it delivers | Gathers | Size |
+|---|---|---|---|
+| **M1. Mobile and tablet** (https://github.com/mediajunkie/piper-morgan-product/issues/2591) | The app usable on a phone and a tablet: CXO's bar, a surface inventory at those widths, a render test that holds it, xian's served read on his phone and iPad. | 2590, 1907, 1564, 2278 | M to L, unsized (Arch sizes after CXO's bar) |
+
+Proposed placement (xian decides): 2590 in sprint 4 as a served defect; the bar and the inventory in sprint 5 beside V3's design; the builds in sprint 6.
+
 ### The self-hosted beta (sprint 4 goal 1)
 | Epic | What it delivers | Gathers | Size |
 |---|---|---|---|

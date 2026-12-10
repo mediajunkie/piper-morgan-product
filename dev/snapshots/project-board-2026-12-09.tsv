@@ -1187,7 +1187,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1375	CLOSED	Ongoing	Q - Recurring Audits	FLY-AUDIT: Weekly Docs Audit - 2026-07-07	documentation,fly-audit,maintenance,weekly-audit		COMPLETED
 1376	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Follow-up to #1279: ~23 more fresh-GitHubIntegrationRouter sites (intent_service, context_assembler, canonical_handlers) never close their aiohttp session	owner:ppm,technical-debt		
 1377	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Insight provenance: add is_seed/source field to InsightDB + surface it (full fix deferred from #1216)	enhancement,journey:get-work-done,owner:ppm		
-1378	OPEN	Production		Auth security polish (from #441 Phase 4): CSRF [PUBLIC-BETA GATE per PM 7/7] + lockout, timeout warnings, UX niceties	enhancement,journey:come-back,owner:ppm,surface:web		
+1378	OPEN	Production	PUB - Public Beta	Auth security polish (from #441 Phase 4): CSRF [PUBLIC-BETA GATE per PM 7/7] + lockout, timeout warnings, UX niceties	enhancement,journey:come-back,owner:ppm,surface:web		
 1343	CLOSED	MVP	Beta Blockers - Hard Gates Only	[SECURITY] Anonymous /api/v1/intent requests could silently bill the server's own Anthropic key — FIXED, deployed as v0.8.9.1, live-verified			COMPLETED
 1344	CLOSED	MVP	Beta Blockers - Hard Gates Only	[SECURITY] Alpha registration is currently fully open (Caddy gate removal reversed a 2026-06-25 PM decision to keep it as the invite mechanism) — needs PM decision, not a unilateral fix			COMPLETED
 1345	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Route all LLM-billing paths through one fail-closed wrapper (m-36 structural end-state for #1343's ratchet lint)	owner:ppm		
@@ -1201,7 +1201,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1380	CLOSED	MVP	Beta Blockers - Hard Gates Only	Settings has no LLM key management — /api/v1/keys backend is UI-orphaned	priority: high		COMPLETED
 1381	CLOSED	MVP	Beta Blockers - Hard Gates Only	Server UTC leaks into chat as the user's local time	bug		COMPLETED
 1382	CLOSED	MVP	Beta Blockers - Hard Gates Only	Keychain-backed credential layer is inoperative on hosted Linux — blocks wizard key save + all OAuth token storage	bug,priority: critical		COMPLETED
-1379	OPEN	Production		Config hygiene follow-ups from #1324 audit (post-beta)	owner:ppm,priority: low		
+1379	OPEN	Production	PROD-TECHDEBT - General Cleanup	Config hygiene follow-ups from #1324 audit (post-beta)	owner:ppm,priority: low		
 1383	CLOSED	MVP	Beta Blockers - Hard Gates Only	Notion + Calendar chat gates don't thread user_id — same class as the GitHub gate miss (#1220), different flavor	bug,priority: high		COMPLETED
 1384	CLOSED	MVP	Beta Blockers - Hard Gates Only	Session-timeout modal: 'Continue Working' and [x] buttons do nothing	bug		COMPLETED
 1385	OPEN	Production	PROD-TECHDEBT - General Cleanup	tests/security cross-file fixture contamination: full-suite runs leak 1111/2222 fixture rows, making isolation tests order-dependent	owner:ppm,testing		
@@ -1237,7 +1237,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1432	CLOSED	MVP	Beta Blockers - Hard Gates Only	Half-landed #1124 Phase-4: verb-emitting classifier prompt never flipped on the primary chat path (F22, census 2026-07-16)			COMPLETED
 1433	CLOSED	MVP	Beta Blockers - Hard Gates Only	Extended reachability ratchet: CHAT_POINTERS product-surface ledger + decline-copy freshness (census D §6 design)			COMPLETED
 1422	CLOSED	MVP	Beta Blockers - Hard Gates Only	Personality preferences dead product-wide: load_with_preferences reads users.preferences which #262 never migrated from alpha_users			COMPLETED
-1423	OPEN	Production		Silent-death pattern: broad try/except on the core path converts broken features into invisible defaults — inventory + un-swallow	owner:ppm		
+1423	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Silent-death pattern: broad try/except on the core path converts broken features into invisible defaults — inventory + un-swallow	owner:ppm		
 1419	CLOSED	MVP	Beta Blockers - Hard Gates Only	EPIC: Multi-tenancy debt — the codebase defaults to single-tenant; make per-user the enforced norm	epic		COMPLETED
 1434	CLOSED	MVP	Beta Blockers - Hard Gates Only	Missing await on jwt_service.validate_token() in setup key path — auth check silently never passes, falls back to non-scoped key (B1, census 2026-07-16)			COMPLETED
 1435	CLOSED	MVP	Beta Blockers - Hard Gates Only	List/todo metadata silently never persists: from_domain passes metadata= which SQLAlchemy resolves to the class-level MetaData attr (B3, census 2026-07-16)			COMPLETED
@@ -1254,7 +1254,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1438	CLOSED	MVP	Beta Blockers - Hard Gates Only	Pre-existing: test_pattern_similarity_detection fails (pattern IDs both None) — learning-cycle store not creating patterns			COMPLETED
 1439	OPEN	Production	PROD-TECHDEBT - General Cleanup	Pre-existing: two llm_config_service tests read the machine's REAL keychain (fail on any host with a stored consent list)	owner:ppm		
 1440	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	EPIC: RECONNECT R2 — Production connector gate: GitHub · Google Calendar · Notion complete on the #1232 contract, plus Slack as a source via its hosted MCP (#2247; the bot stays Fast Follow)	epic,journey:connect-a-source,owner:ppm,surface:mcp,surface:web		
-1441	OPEN	Production		RECONNECT R2: Google Calendar — full port to the #1232 Connector contract	journey:connect-a-source,owner:ppm,surface:mcp,surface:web		
+1441	OPEN	Production	PUB - Public Beta	RECONNECT R2: Google Calendar — full port to the #1232 Connector contract	journey:connect-a-source,owner:ppm,surface:mcp,surface:web		
 1442	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	RECONNECT R2: Notion — full port to the #1232 Connector contract	journey:connect-a-source,owner:ppm,promise:T1-your-work-is-yours,surface:mcp,surface:web		
 1407	OPEN	Fast Follow		Day-part greeting sweep: remaining surfaces still compute from server clock (#1405 follow-up)	bug		
 1408	CLOSED	MVP	Beta Blockers - Hard Gates Only	Droplet/Fly deploys re-download the full dependency set (~45min) — add pip BuildKit cache mount	bug		COMPLETED
@@ -1289,7 +1289,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1491	CLOSED	MVP	Beta Blockers - Hard Gates Only	Due-reminder fetch crashes: 'can't compare offset-naive and offset-aware datetimes' (todo_handlers, live on v30) — saved reminders may NEVER surface	bug		COMPLETED
 1492	CLOSED	MVP	Beta Blockers - Hard Gates Only	Project-name extraction brittle on archive/restore phrasings: trailing punctuation, quotes, and 'called X' all fail; only bare 'Archive my project Test' works	bug		COMPLETED
 1488	CLOSED	MVP	Beta Blockers - Hard Gates Only	Todo-creation misroutes to the GitHub rail on PM's beta account — reproduced twice (8/2, 8/7 on v30), unreproducible synthetically (20/20 clean); account-context differential; blocks #1394 verification	bug		COMPLETED
-1462	OPEN	Production		EPIC: Hosted MCP endpoint + plugin distribution (PDR-006 implementation)	journey:set-up,owner:ppm,promise:E6-surfaces,surface:mcp		
+1462	OPEN	Production	PUB - Public Beta	EPIC: Hosted MCP endpoint + plugin distribution (PDR-006 implementation)	journey:set-up,owner:ppm,promise:E6-surfaces,surface:mcp		
 1463	CLOSED	Production	PUB - Public Beta	[GATE] Verification rubric branch for MCP-tool-output surface (honesty-under-recomposition untested) — PDR-006 pre-user gate			COMPLETED
 1467	CLOSED	MVP	Beta Blockers - Hard Gates Only	Q22 'What patterns do you see?' (Predictive) routing oscillates floor↔canonical across runs with no intervening routing change — classifier non-determinism finding (no-regression rule filing)	bug		COMPLETED
 1468	OPEN	Production	PROD-CONVO - Conversation Reliability	Canonical judge calibration: STRICT bar has no ratified threshold, judge scores vary run-to-run (same response class C=1 vs C=0), and the STRICT gap concentrates in a uniform Tone T=2 — the 'generic, not colleague' signal (Jake-FTUX adjacent)	owner:ppm,technical-debt		
@@ -1332,7 +1332,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1542	CLOSED	MVP	Beta Blockers - Hard Gates Only	Reminder duration-words gap: 'in two hours' (word-form) silently defaults to tomorrow-9am — the 1490 never-default invariant covers clock times but not spelled durations; task-after-duration ordering also fails			COMPLETED
 1545	CLOSED	MVP	Beta Blockers - Hard Gates Only	One malformed insights row 500s the ENTIRE Insight Journal ('Failed to load insights') — list endpoints must skip+log bad rows, not die			COMPLETED
 1547	CLOSED	MVP	Beta Blockers - Hard Gates Only	Status-truth class fix: ALL FOUR plugins hardcode is_configured()=False (since #784) — build the canonical IntegrationStatusService and migrate 10 lying/blind surfaces			COMPLETED
-1553	OPEN	Production		Status-truth F6-F10: remaining surfaces after IntegrationStatusService landed (#1547 slice 2)	journey:something-goes-wrong,owner:ppm,promise:E4-never-lies,surface:chat,surface:web		
+1553	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Status-truth F6-F10: remaining surfaces after IntegrationStatusService landed (#1547 slice 2)	journey:something-goes-wrong,owner:ppm,promise:E4-never-lies,surface:chat,surface:web		
 1510	CLOSED	MVP	Beta Blockers - Hard Gates Only	FTUX-TRUST: compose vs. execute — collaborate-first default (PM spec 08-07); diagnose the layer before building			COMPLETED
 1548	CLOSED	MVP	Beta Blockers - Hard Gates Only	PUT /api/v1/todos/{id} 500s against the REAL repository — route calls update_todo(todo_obj) but the signature is (todo_id, updates, owner_id); mocked tests imagined the interface			COMPLETED
 1512	CLOSED	MVP	Beta Blockers - Hard Gates Only	Todos UI cannot set priority (field absent) while the standup's Today bucket selects on high-priority — the UI can't produce what the standup reads	bug		COMPLETED
@@ -1358,10 +1358,10 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1522	OPEN	Ongoing	PROD-TECHDEBT - General Cleanup	False-trails audit (PM-directed): parallel systems inventory — 3 shipping-dark, 9 collision-armed, 5 dead-code-with-passing-tests families, cauterization order + regrowth ratchet			
 1505	CLOSED	MVP	Beta Blockers - Hard Gates Only	Pre-classifier multi-intent path drops integration-connect asks paired with a greeting ('hi piper, connect my github' resolves to greeting only)	bug		COMPLETED
 1536	CLOSED	MVP	Beta Blockers - Hard Gates Only	FTUX-COLDSTART: show the user their own work in the first exchange — the differentiator existed and was never encountered			COMPLETED
-1537	OPEN	Production		FTUX-COMPOSER: chat input doesn't grow — you cannot read your own message before sending, and it gates the elicitation work	journey:first-conversation,owner:ppm,surface:web		
-1538	OPEN	Production		FTUX-ELICITATION: progressive elicitation — one thing at a time, reflect between steps, goal-driven not harness-driven	journey:first-conversation,owner:ppm,promise:E3-daily-ritual,surface:web		
-1539	OPEN	Production		FTUX-PURPOSE: 'what uncertainty is it reducing for me' — the only lens item with no twin, and the closest to Jake's headline verdict	journey:first-conversation,owner:ppm,surface:web		
-1540	OPEN	Production		FTUX-NAV: primary navigation hidden in the avatar/settings pill — findability, not taste (CXO re-ruling)	journey:first-conversation,owner:ppm,surface:web		
+1537	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	FTUX-COMPOSER: chat input doesn't grow — you cannot read your own message before sending, and it gates the elicitation work	journey:first-conversation,owner:ppm,surface:web		
+1538	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	FTUX-ELICITATION: progressive elicitation — one thing at a time, reflect between steps, goal-driven not harness-driven	journey:first-conversation,owner:ppm,promise:E3-daily-ritual,surface:web		
+1539	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	FTUX-PURPOSE: 'what uncertainty is it reducing for me' — the only lens item with no twin, and the closest to Jake's headline verdict	journey:first-conversation,owner:ppm,surface:web		
+1540	OPEN	Production	PUB - Public Beta	FTUX-NAV: primary navigation hidden in the avatar/settings pill — findability, not taste (CXO re-ruling)	journey:first-conversation,owner:ppm,surface:web		
 1569	CLOSED	MVP	Beta Blockers - Hard Gates Only	PRODUCT QUESTION (PPM/CXO): reminders ARE todos in the data model — they surface in the /todos list. Keep the unified model, or present them as distinct?			COMPLETED
 1511	CLOSED	MVP	Beta Blockers - Hard Gates Only	Two standups wear one name: web /standup runs an interview whose answers never feed the summary Slack /standup generates — semantic divergence per surface	bug		COMPLETED
 1497	OPEN	Fast Follow		Slack settings page is three generations of config stacked with no stated order — PM: 'a dog's breakfast, needs reorg, refactor'	bug		
@@ -1375,7 +1375,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1556	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Naive-datetime class outside the #1493 audit scope: universal_list_repository (6 writes), file_repository (1 write + 3 cutoffs), todo_knowledge_service (2 sites)			COMPLETED
 1561	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	ProjectQueryService by-id reads remain owner-unscoped + ProjectContext.resolve_project does global cross-tenant reads (dead code) — #1501 siblings			COMPLETED
 1563	OPEN	Production	PROD-CONVO - Conversation Reliability	Floor-prose offers dangle: 'Want me to pull up your reminders?' → 'yes' executes nothing (offer-binding covers registered offers only)	journey:get-work-done,owner:ppm,surface:mcp,surface:web		
-1564	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	iPad Safari layout float: large empty content block, composer detached mid-page, greeting scrolls under toolbar	journey:get-work-done,owner:ppm,surface:web		
+1564	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	iPad Safari layout float: large empty content block, composer detached mid-page, greeting scrolls under toolbar	journey:get-work-done,owner:lead,surface:web		
 1565	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	what-day answer appends calendar event as location: 'You're currently in: Sandra and Brian'			COMPLETED
 1574	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	UserPreferenceManager is in-memory only — ALL user preferences silently reset every process restart; tz preference is a facade (audit F6)			COMPLETED
 1575	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Calendar adapter contains TWO different 'today' computations that disagree (audit F3)			COMPLETED
@@ -1405,12 +1405,12 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1535	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Reminder times display in UTC — per-user timezone rendering (1521 follow-on)	journey:get-work-done,owner:ppm,surface:web		
 1549	OPEN	Production	PROD-TECHDEBT - General Cleanup	GET /api/v1/todos/shared-with-me is shadowed by /{todo_id} route order — matches as todo_id='shared-with-me'	journey:get-work-done,owner:ppm,surface:web		
 1550	OPEN	Production	PROD-HONESTY - Failed Reads Say So	All-day calendar events render as 'at 12am' — technically the stored time, maladroit to humans	journey:come-back,owner:ppm,surface:web		
-1551	OPEN	Production		EPIC: Per-user isolation — Production scope (split from #1419 per PM ruling 2026-08-09)	P0-critical,owner:ppm,promise:T1-your-work-is-yours		
+1551	OPEN	Production	PUB - Public Beta	EPIC: Per-user isolation — Production scope (split from #1419 per PM ruling 2026-08-09)	P0-critical,owner:ppm,promise:T1-your-work-is-yours		
 1552	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Insight repo: three sibling one-bad-row kill-all reads (get_for_object / get_unsurfaced / get_for_context)	journey:get-work-done,owner:ppm,promise:E4-never-lies,surface:web		
 1554	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Created issues use raw command text as description (f-string fallback ships the user's sentence as the body)	journey:get-work-done,owner:ppm,surface:web		
 1589	CLOSED	MVP	Beta Blockers - Hard Gates Only	Greeting claims 'a clear day ahead' against a calendar with four events, and renders a UTC instant as a local clock face ('focus time between 2:09 am and 6:00 pm')			COMPLETED
 1590	CLOSED	MVP	Beta Blockers - Hard Gates Only	#1536 first-contact demo did NOT appear for a GitHub-connected account — which gate fired? (leading hypothesis: no default repo → silent no-demo)			COMPLETED
-1591	OPEN	Production		Standup two-modes: Production/PUB half — first-run interactive fallback + preference capture on #1510's declaration surface (split from #1511)	journey:come-back,owner:ppm,surface:web		
+1591	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Standup two-modes: Production/PUB half — first-run interactive fallback + preference capture on #1510's declaration surface (split from #1511)	journey:come-back,owner:ppm,surface:web		
 1594	CLOSED	Ongoing	Q - Recurring Audits	Post-reboot: dev Docker data services (postgres/redis/chromadb) do not restart, and nothing alerts on it			COMPLETED
 1595	CLOSED	MVP	Beta Blockers - Hard Gates Only	EPIC: Understanding-Layer Inversion — one constrained LLM routing call does the understanding (Arch-RATIFIED 08-09, all 4 decisions + 2 amendments)	journey:get-work-done,promise:E5-one-authority,surface:mcp,surface:web		COMPLETED
 1600	CLOSED	MVP	Beta Blockers - Hard Gates Only	🔴 CI RED ON MAIN 2 DAYS: silent-death + todo-marker ratchets over ceiling (gating smoke subset) and the mypy gate 17 errors over — untracked			COMPLETED
@@ -1430,14 +1430,14 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1614	CLOSED	MVP	Beta Blockers - Hard Gates Only	Error toasts show canned copy instead of the server's actual explanation — app-level handler rewrites {detail} as {message}, every fetch consumer reads detail			COMPLETED
 1615	CLOSED	MVP	Beta Blockers - Hard Gates Only	First-contact demo + greeting polish: demo bullets render inline as one run-on line; greeting cites already-elapsed focus time in present tense			COMPLETED
 1616	CLOSED	Ongoing	FLYWHEEL - Process improvement	Windows users cannot clone the repo: cohort memo filenames exceed Windows path limits (found by the retired CI workflow's clone check — it was red for a real reason)			COMPLETED
-1612	OPEN	Production		Multi-LLM-provider support before public beta — OpenAI/Gemini genuinely reachable, not just code-complete	journey:set-up,owner:ppm,surface:web		
+1612	OPEN	Production	PROD-CONVO - Conversation Reliability	Multi-LLM-provider support before public beta — OpenAI/Gemini genuinely reachable, not just code-complete	journey:set-up,owner:ppm,surface:web		
 1617	CLOSED	MVP	Beta Blockers - Hard Gates Only	Standup interview's completion tail keeps claiming turns — swallowed two real commands after 'Anything else?' (PM live, v52)			COMPLETED
 1619	OPEN	Production	PROD-CONVO - Conversation Reliability	Registry: four mutations filed under the read-only QUERY category (create/close/reopen/comment issue) — safe today (verified), misfires on every future category-based expectation	owner:ppm		
 1620	CLOSED	Ongoing	FLYWHEEL - Process improvement	Shadow-score runs must record their resolved provider/model path — run 1 vs 1b same-model is inferred, not proven (openai 429 credit_balance_exhausted fell back to haiku)			COMPLETED
 1621	CLOSED	Ongoing	FLYWHEEL - Process improvement	Live-verification fixture: programmatic login + real-turn driver against a local server — would discharge the #1597 backlog class			COMPLETED
 1622	CLOSED	MVP	Beta Blockers - Hard Gates Only	Standup watch list renders a garbage item: '"{"' hasn't moved in 380 days — malformed title surfaced verbatim to PM			COMPLETED
 1623	CLOSED	MVP	Beta Blockers - Hard Gates Only	Mid-gathering interview answers STOLEN by other surfaces — twice in one interview (files-family denial ate a plan answer; temporal canned response ate a blocker answer)			COMPLETED
-1624	OPEN	Production		Chat document-summarize: finish #1187's deferred branch — the capability PM remembers has not worked in chat since 2025-08-22 (Arch's loss audit 2026-10-19; forensics 2026-08-15 corrected); the deferral was closed with no successor	journey:get-work-done,owner:ppm,surface:web		
+1624	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Chat document-summarize: finish #1187's deferred branch — the capability PM remembers has not worked in chat since 2025-08-22 (Arch's loss audit 2026-10-19; forensics 2026-08-15 corrected); the deferral was closed with no successor	journey:get-work-done,owner:ppm,surface:web		
 1625	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Reminder surfacing is relentless — PM design ruling: pin due reminders to the top of Radar, mention in conversation ONCE, not every reply	journey:get-work-done,owner:ppm,surface:web		
 1626	CLOSED	MVP	Beta Blockers - Hard Gates Only	Reminder-clearing bug: single reminder deletion clears all reminders			COMPLETED
 1592	CLOSED	Production	PROD-RECONNECT - Complete Connector Migration	Calendar adapters constructed without user scope log ERROR 'Google client secrets file not found: credentials.json' on Fly (file absent in container)			COMPLETED
@@ -1466,7 +1466,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1650	CLOSED	MVP	Beta Blockers - Hard Gates Only	Yes/no confirms accept mid-length prose: 'please note that I'll need to figure out later…' (~95 chars, one line) accepted a delete confirm — under #1631's 160 floor			COMPLETED
 1651	CLOSED	MVP	Beta Blockers - Hard Gates Only	Standup can't consume its own offer referent: offered 'mark that overdue todo done?', accepted verbatim, then 'couldn't find a todo matching overdue'			COMPLETED
 1688	CLOSED	Production	PUB - Public Beta	FTUX empty-state interview: cold users on Web + MCP meet a plain greeting instead of the value-delivering first question			COMPLETED
-1658	OPEN	Production		PROTOTYPE PARITY: chat-side file upload (UI element + drag-drop), file→project connection, and contextual layers existed in the original prototype and are absent today — PM's parity callout	journey:get-work-done,owner:ppm,surface:web		
+1658	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	PROTOTYPE PARITY: chat-side file upload (UI element + drag-drop), file→project connection, and contextual layers existed in the original prototype and are absent today — PM's parity callout	journey:get-work-done,owner:ppm,surface:web		
 1661	CLOSED	Production	PUB - Public Beta	Temporal file references ('summarize the file', '...I uploaded last month') cap at a 7-day window — aged documents get the honest-empty reply while the Files page lists them	bug		COMPLETED
 1662	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Upload writability probe (#1656) printed nothing on the v60 prod boot — wiring discrepancy between web/startup.py phases and the actual boot sequence			COMPLETED
 1647	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	pre-commit-broad-staging-warn.sh blocks unconditionally instead of warning, per its own header comments			COMPLETED
@@ -1479,7 +1479,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1670	CLOSED	MVP	Beta Blockers - Hard Gates Only	Rename inversion_live not-live telemetry buckets after the #1667 widening — 'category_not_live'/'no_registry_category' no longer describe the check (corpus migration)			COMPLETED
 1671	CLOSED	MVP	Beta Blockers - Hard Gates Only	pytest '-o addopts=...' silently drops pytest.ini's --ignore=tests/archive and collects 11 broken archive tests			COMPLETED
 1672	CLOSED	MVP	Beta Blockers - Hard Gates Only	Latent: classifier.classify emits 'intent.classified' on the event bus — a future subscriber would receive SHADOW classifications from the #1668 counterfactual as if real			COMPLETED
-1673	OPEN	Production		AUDIT: held-state parity — equip Piper (the agent) with the operating discipline the cohort has proven on itself	owner:ppm		
+1673	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	AUDIT: held-state parity — equip Piper (the agent) with the operating discipline the cohort has proven on itself	owner:ppm		
 1674	CLOSED	MVP	Beta Blockers - Hard Gates Only	Canonical Q36 routing drift: 'Create a doc from this conversation' expected action-rail, now floors (category=synthesis) — mode-4 variance on an UNGROUPED rail op			COMPLETED
 1675	CLOSED	MVP	Beta Blockers - Hard Gates Only	Canonical ground-truth WRONG-EMPTY: seeded todo invisible to list_todos_query — 'your todo list is empty' while the seeded row exists (#1213-P1 lifecycle test)			COMPLETED
 1676	CLOSED	MVP	Beta Blockers - Hard Gates Only	Canonical retest runs don't record the SERVING PROVIDER/MODEL — a silent cross-provider fallback fully explains inter-run routing flips (#1674's confound)			COMPLETED
@@ -1509,12 +1509,12 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1664	CLOSED	MVP	Beta Blockers - Hard Gates Only	SessionSnapshot renders '(yes/no confirm)' on the which-repo question — repo clarification rides CONFIRM_PENDING_ACTION_WORKFLOW so is_confirm is true for a non-yes/no ask			COMPLETED
 1665	CLOSED	MVP	Beta Blockers - Hard Gates Only	Arm sites do not store their rendered ask — live SessionSnapshot carries question=None for most kinds, weaker than the Phase 2.1 gated condition			COMPLETED
 1666	CLOSED	MVP	Beta Blockers - Hard Gates Only	delete_todo has no WorkflowEntry — falls through the #1124 consent-gate rail entirely, executes immediately with no confirm			COMPLETED
-1701	OPEN	Production		MCP-path increment 2: create a GitHub issue from natural language (host LLM drafts, tool files)	journey:get-work-done,owner:ppm,promise:E6-surfaces,surface:mcp		
-1702	OPEN	Production		MCP-path increment 3: todos and reminders (first Piper-native persistence)	journey:get-work-done,owner:ppm,promise:E6-surfaces,surface:mcp		
-1703	OPEN	Production		MCP-path increment 4: morning standup (north star; honesty-under-recomposition probe must run inside this increment)	journey:come-back,owner:ppm,promise:E6-surfaces,surface:mcp	2182	
-1704	OPEN	Production		MCP-path increment 5: document knowledge base (upload → chunk → embed → cited answers)	journey:get-work-done,owner:ppm,promise:E6-surfaces,surface:mcp		
-1705	OPEN	Production		MCP-path increment 6: "same Piper" cross-session memory (preferences/working-mode, resource not tool)	journey:come-back,owner:ppm,promise:E6-surfaces,surface:mcp		
-1706	OPEN	Production		MCP-path increment 7: calendar tool exposure on the plugin surface (depends on #1441's connector port)	journey:connect-a-source,owner:ppm,promise:E6-surfaces,surface:mcp	1441	
+1701	OPEN	Production	PUB - Public Beta	MCP-path increment 2: create a GitHub issue from natural language (host LLM drafts, tool files)	journey:get-work-done,owner:ppm,promise:E6-surfaces,surface:mcp		
+1702	OPEN	Production	PUB - Public Beta	MCP-path increment 3: todos and reminders (first Piper-native persistence)	journey:get-work-done,owner:ppm,promise:E6-surfaces,surface:mcp		
+1703	OPEN	Production	PUB - Public Beta	MCP-path increment 4: morning standup (north star; honesty-under-recomposition probe must run inside this increment)	journey:come-back,owner:ppm,promise:E6-surfaces,surface:mcp	2182	
+1704	OPEN	Production	PUB - Public Beta	MCP-path increment 5: document knowledge base (upload → chunk → embed → cited answers)	journey:get-work-done,owner:ppm,promise:E6-surfaces,surface:mcp		
+1705	OPEN	Production	PUB - Public Beta	MCP-path increment 6: "same Piper" cross-session memory (preferences/working-mode, resource not tool)	journey:come-back,owner:ppm,promise:E6-surfaces,surface:mcp		
+1706	OPEN	Production	PUB - Public Beta	MCP-path increment 7: calendar tool exposure on the plugin surface (depends on #1441's connector port)	journey:connect-a-source,owner:ppm,promise:E6-surfaces,surface:mcp	1441	
 1707	CLOSED	Production		MCP-path increment 8: trust-gated proactivity — PLACEHOLDER, do not build until the plugin-surface trust-gradient question is decided	journey:get-work-done,owner:ppm,surface:mcp		NOT_PLANNED
 1717	CLOSED	MVP	Beta Blockers - Hard Gates Only	The #1425 honest-degrade directives compose additively — five sites now, no aggregation, and a multi-failure turn may enumerate every broken subsystem			COMPLETED
 1718	CLOSED	MVP	Beta Blockers - Hard Gates Only	BYOC key validation discards the failure reason — 'invalid' shown for auth errors AND quota/billing errors alike	bug		COMPLETED
@@ -1722,7 +1722,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1901	CLOSED	MVP	Beta Blockers - Hard Gates Only	[RENDER] #1855 unarmed-offer rewriter mangles a compound question: 'Want me to try again, or is there a specific area…?' → 'If you'd like me to try again, or is there a specific area…, just tell me directly.'	bug		COMPLETED
 1903	CLOSED	Ongoing		FLY-AUDIT: Weekly Docs Audit - 2026-09-28	documentation,fly-audit,maintenance,weekly-audit		COMPLETED
 1904	CLOSED	Ongoing	Q - Recurring Audits	docs: 3 procedural docs 300+ days stale, describe old issues as 'Production Ready' -- TESTING.md, database-production-setup.md, api-key-management.md	documentation		COMPLETED
-1907	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[RENDER] iPad (Safari) layout on alpha: portrait new-chat shows an empty full-height gray panel with the composer pushed off-screen; Send button clipped at the bottom in both orientations; Radar cards print raw ISO timestamps; timezone hint has a dangling 'set my timezone to ""'	bug,journey:get-work-done,owner:ppm,surface:web		
+1907	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[RENDER] iPad (Safari) layout on alpha: portrait new-chat shows an empty full-height gray panel with the composer pushed off-screen; Send button clipped at the bottom in both orientations; Radar cards print raw ISO timestamps; timezone hint has a dangling 'set my timezone to ""'	bug,journey:get-work-done,owner:lead,surface:web		
 1908	OPEN	Icebox		Building-narrative sequence number as a separate field from pubDate (PM idea, not urgent)	documentation		
 1909	OPEN	Ongoing	Q - Recurring Audits	Quarterly Maintenance Sweep - Q4 2026	documentation,maintenance		
 1898	CLOSED	MVP	Beta Blockers - Hard Gates Only	_handle_set_default_repo reads only intent.context["original_message"] — drops the repo under the Inversion flip (#1595/#1606)			COMPLETED
@@ -1846,7 +1846,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2038	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	Integrations page Test toast shows a generic 'Test Passed' instead of the API's leg-naming message (#2012)	bug		NOT_PLANNED
 2041	OPEN	Production	PROD-CONVO - Conversation Reliability	Multi-intent path drops write offers: IntentOrchestrator._execute_single does not carry write_offer	bug,journey:get-work-done,owner:ppm,surface:mcp,surface:web		
 2040	CLOSED	MVP		'You don't have any open issues' hides its scope; 'show me the rest' with nothing held gets an invented list	UX		COMPLETED
-2042	OPEN	Production		Floor LLM narrates actions or data that code never produced (class tracking; #2033, #2040)	journey:get-work-done,owner:ppm,promise:E4-never-lies,surface:web		
+2042	OPEN	Production	PUB - Public Beta	Floor LLM narrates actions or data that code never produced (class tracking; #2033, #2040)	journey:get-work-done,owner:ppm,promise:E4-never-lies,surface:web		
 2043	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	OAuth redirect defaults: GitHub handler and calendar wizard fall back to localhost, not PIPER_BASE_URL (#1324 class); calendar wizard default is off the /api/v1/setup prefix	journey:connect-a-source,surface:web		COMPLETED
 2044	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Integrations card reads 'Google Calendar — Status: unknown' right after a successful connect; CXO: 'Connected' + 'Not checked yet. Press Test.'	UX		COMPLETED
 2048	CLOSED	MVP		'list my projects' on a no-projects account gets the floor's 'I don't have your projects list in front of me' (regression from 6f2916d10f)	UX		COMPLETED
@@ -1959,28 +1959,28 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2161	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Incident notice to users: an in-app banner during an outage, an after-note, and prepared words for data loss	journey:something-goes-wrong,owner:ppm,promise:R5-incident-notice,surface:web		
 2162	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Staging instance for destructive tests and promotion rehearsal: synthetic data only, never restored from production, its own keys, a banner	owner:ppm		
 2163	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	GitHub identity: one app/token model and whose token serves a read (ADR plus carrying it into the six issues)	journey:connect-a-source,owner:ppm,seam:github-identity,surface:mcp,surface:web	2151,2174	
-2164	OPEN	Production		Waitlist sign-up with batch admission (after the inner-circle invitations)	journey:invited,owner:ppm,surface:web		
-2165	OPEN	Production		Per-account rate and abuse limits, with a user-facing line when a limit is hit	journey:something-goes-wrong,owner:ppm,surface:web		
+2164	OPEN	Production	PUB - Public Beta	Waitlist sign-up with batch admission (after the inner-circle invitations)	journey:invited,owner:ppm,surface:web		
+2165	OPEN	Production	PUB - Public Beta	Per-account rate and abuse limits, with a user-facing line when a limit is hit	journey:something-goes-wrong,owner:ppm,surface:web		
 2156	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	UX: Send feedback is a quiet footer link, and absent from the setup wizard and error pages	UX,close:pins-only,journey:something-goes-wrong,promise:T5-feedback-is-read,surface:web		COMPLETED
 2166	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Todo/list/project Share: the UI sends user_to_share_with but the API requires user_id (422); with user_id the API answers 500	bug,journey:get-work-done,owner:ppm,surface:web		
 2167	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	UX (class 3): the API key Remove dialog says "we destroy our copy immediately"; backups keep it up to about five days	UX,close:served,journey:manage-my-data,promise:E4-never-lies,promise:T3-your-key,surface:web		COMPLETED
-2168	OPEN	Production		Plugin surface rubric: ratify CXO's v0.1 and run it per increment as the precondition for #1701-#1707	owner:ppm,promise:E6-surfaces,surface:mcp		
+2168	OPEN	Production	PUB - Public Beta	Plugin surface rubric: ratify CXO's v0.1 and run it per increment as the precondition for #1701-#1707	owner:ppm,promise:E6-surfaces,surface:mcp		
 2169	CLOSED	Production	PROD-CONVO - Conversation Reliability	Chat delete: a list-item remove ask gets a confirmation for a different object (the prior turn's to-do)	close:pins-only,journey:get-work-done,promise:T4-asks-before-acting,surface:web		COMPLETED
 2170	OPEN	Production	PROD-CONVO - Conversation Reliability	Chat: remove an item from a list (a list-item rail), with exact-match arming and an id-bound confirm	journey:get-work-done,owner:ppm,surface:mcp,surface:web		
 2171	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	UX (class 3): Lists page card shows "Items: 0" for a list that holds items	UX,close:served,journey:get-work-done,promise:E4-never-lies,surface:web		COMPLETED
 2172	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	GitHub Disconnect reports success when a credential copy failed to clear (each clear's failure is swallowed)	architecture,close:pins-only,journey:connect-a-source,promise:E4-never-lies,seam:resolver,surface:web		COMPLETED
 2173	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Standup and Radar show every open GitHub issue as the person's own work when no GitHub username is saved; default to the signed-in login	architecture,close:pins-only,journey:come-back,promise:E4-never-lies,seam:resolver,surface:web		COMPLETED
 2174	CLOSED	Production	PROD-RECONNECT - Complete Connector Migration	ADR-081 D3 check: do github-mcp-server and our REST reads accept a GitHub App user access token?	architecture		COMPLETED
-2175	OPEN	Production		UX: a person arriving through the plugin or MCP endpoint has no clear path to an invite and an account (journey grid: invited x MCP, red)	UX,journey:invited,owner:ppm,surface:mcp		
+2175	OPEN	Production	PUB - Public Beta	UX: a person arriving through the plugin or MCP endpoint has no clear path to an invite and an account (journey grid: invited x MCP, red)	UX,journey:invited,owner:ppm,surface:mcp		
 2176	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	UX (class 3): setup wizard step 2 shows Slack and Google Calendar app-credential forms to a new tester (a failed status read falls back to 'not configured')	UX,close:pins-only,journey:set-up,promise:E4-never-lies,surface:web		COMPLETED
 2177	CLOSED	Production	Q - Recurring Audits	Alpha promotion fails: staging's image tag returns 'manifest unknown' on pull (runs 40253965692, 40254107119)	bug		COMPLETED
 2178	CLOSED	Production	PROD-RECONNECT - Complete Connector Migration	GitHub Disconnect doesn't revoke the OAuth grant at GitHub (Slack and Google do); revoke it, and never revoke a PAT	P0-critical,architecture		COMPLETED
 2181	CLOSED	Ongoing		Promote deploys alpha by the pushed digest, not the promote-<sha12> tag (2177 follow-up)	architecture		COMPLETED
 2182	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Standup shows a failed calendar or source read as a free day or 'no activity' (#2151's show_standup row, split out for #1703)	close:pins-only,journey:something-goes-wrong,promise:E4-never-lies,seam:resolver,surface:mcp,surface:web		COMPLETED
-2183	OPEN	Production		Chat ignores a count in "show my last two new issues" and lists every open issue	journey:get-work-done,owner:ppm,surface:mcp,surface:web		
-2184	OPEN	Production		Chat listed the wrong issues as the MVP milestone's (no read lists a milestone's issues; E4)	bug,owner:ppm		
-2185	OPEN	Production		"You have 261 open issues" counts assigned-to-me across all repos (archived too) and 'most recent' isn't sorted	bug,owner:ppm		
-2186	OPEN	Production		GitHub list reads drop qualifiers (count, milestone, label, state): consume the router's args and apply them on the search rail	architecture,owner:ppm		
+2183	OPEN	Production	PUB - Public Beta	Chat ignores a count in "show my last two new issues" and lists every open issue	journey:get-work-done,owner:ppm,surface:mcp,surface:web		
+2184	OPEN	Production	PUB - Public Beta	Chat listed the wrong issues as the MVP milestone's (no read lists a milestone's issues; E4)	bug,owner:ppm		
+2185	OPEN	Production	PUB - Public Beta	"You have 261 open issues" counts assigned-to-me across all repos (archived too) and 'most recent' isn't sorted	bug,owner:ppm		
+2186	OPEN	Production	PUB - Public Beta	GitHub list reads drop qualifiers (count, milestone, label, state): consume the router's args and apply them on the search rail	architecture,owner:ppm		
 2187	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Integrations GitHub card: an unchecked or freshly reconnected grant shows stale or unearned state (reads "Connected" with no checked line; red dot + old "Last checked" after Reconnect)	UX,owner:ppm		
 2188	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Chat's dead-grant reply ("Your GitHub connection needs re-authorizing.") gives no next step and renders in the success bubble	UX		COMPLETED
 2189	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Integrations 'Last checked' lives only in process memory, so every deploy resets it; plus a sweep for other user-facing state that does the same	architecture,owner:ppm		
@@ -1989,7 +1989,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2192	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Pending preference hint is lost on a restart, and its confirm route never hydrates the conversation (#2189 row 10)	architecture,owner:ppm		
 2193	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Slack's IntentService has no ConversationManager, so Slack offers neither hydrate nor persist across a restart (#2189 row 19)	architecture,owner:ppm		
 2194	CLOSED	MVP		Issue-list header appends 'across all your repositories' to every reply, even a milestone-scoped one; the scope words belong where the qualifier is applied	bug		COMPLETED
-2195	OPEN	Production		Inversion Phase 3 remainder: 61 surface-1 literals in 18 lists, deleted list by list under the gate (split from #1595 on xian's 10-29 ruling)	architecture,owner:ppm		
+2195	OPEN	Production	PROD-CONVO - Conversation Reliability	Inversion Phase 3 remainder: 61 surface-1 literals in 18 lists, deleted list by list under the gate (split from #1595 on xian's 10-29 ruling)	architecture,owner:ppm		
 2198	CLOSED	Production	PUB - Public Beta	Milestone progress asks get the whole milestones list: the list ignores the milestone named and shows no closed count (follow-up to #2184's boundary re-rule)	UX		NOT_PLANNED
 2197	CLOSED	Production	PUB - Public Beta	A progress ask about a named milestone is answered with the list of every milestone and ignores the one named	UX		COMPLETED
 2196	OPEN	Production	PROD-INFRA - Infra & Security Hardening	fly-deploy.yml promote job: no retry on the two Fly steps, so one transient 503 costs a dispatch	owner:ppm		
@@ -2003,7 +2003,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2206	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Setup wizard: 'Connect Your AI' offers an optional Notion key, while Slack and Calendar are 'later in Settings'	UX,owner:ppm		
 2207	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	repo_clarification resolves a bare repo name under the OFFER's stored principal when the turn has none (the fallback ruled out for the milestone pick in 2199)	owner:ppm		
 2208	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Learned-pattern execute route reports a failed action as success (status error is counted as success)	bug,owner:ppm		
-2209	OPEN	Production		Naming a milestone the account doesn't have gets another milestone's issues, with no word that it isn't there	UX,owner:ppm		
+2209	OPEN	Production	PUB - Public Beta	Naming a milestone the account doesn't have gets another milestone's issues, with no word that it isn't there	UX,owner:ppm		
 2210	CLOSED	Production		TEST: tests/web/test_smoke_static.py::test_template_renders fails on main (Jinja2Templates not initialized in app state)	testing		COMPLETED
 2211	OPEN	Production	PROD-TECHDEBT - General Cleanup	Delete dead floor door _handle_guidance_via_floor (no callers) and correct the door-count comments	owner:ppm		
 2212	CLOSED	Production		2151 sub-item: hosted MCP profile resource serves PIPER.md fallback projects over a failed user-context read	UX		NOT_PLANNED
@@ -2031,172 +2031,172 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2234	CLOSED	Production		Test-account fault injection: a scoped switch that makes one source fail, so failure-path copy can be served (unblocks #2152, #2125, #2154)	UX		COMPLETED
 2235	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Repo validator reads only the account PAT, so OAuth-only accounts are never validated (a second credential path beside resolve_credential)	owner:ppm		
 2236	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] "What can you help me with?" is written fresh by the model: it promises learning and proactivity, calls itself honest, and contradicts the setup line	UX,owner:ppm		
-2237	OPEN	Production		Integrations page: move its hard-coded connector lists (OAUTH_INTEGRATIONS, API_KEY_INTEGRATIONS) onto the one declared OFFERED_CONNECTORS set the capability answer reads (#2236 follow-up)	owner:ppm		
+2237	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Integrations page: move its hard-coded connector lists (OAUTH_INTEGRATIONS, API_KEY_INTEGRATIONS) onto the one declared OFFERED_CONNECTORS set the capability answer reads (#2236 follow-up)	owner:ppm		
 2238	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Notion on hosted: a global env key beats the user's own, and a keyless user falls back to it (N1/C1); saved key can miss the chat read	owner:ppm		
-2239	OPEN	Production		Stale or crafted OAuth callback for a non-offered connector returns a JSON 409 body, not a friendly page (#2237 edge, UX low)	UX,owner:ppm		
+2239	OPEN	Production	PUB - Public Beta	Stale or crafted OAuth callback for a non-offered connector returns a JSON 409 body, not a friendly page (#2237 edge, UX low)	UX,owner:ppm		
 2240	CLOSED	Production		deploy-mcp.sh: the stray-file guard skips gitignored files, so a local config/PIPER.user.md would ship in the MCP image	bug		COMPLETED
 2241	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	MCP what_piper_knows_about_me returns 431k characters: the github section ships 50 raw GitHub API issue objects, too big for a client to show			COMPLETED
-2242	OPEN	Production		Hosted MCP: decide who may connect during the beta (no allowlist today; any signed-in account can)	owner:ppm		
+2242	OPEN	Production	PUB - Public Beta	Hosted MCP: decide who may connect during the beta (no allowlist today; any signed-in account can)	owner:ppm		
 1967	CLOSED	Ongoing	FLYWHEEL - Process improvement	Owed-item scanner: flag OWED log lines with no dated standing-items row (Agent 360 v0.5, Exec 9.2)	sapient-trust		COMPLETED
 1968	OPEN	Ongoing	FLYWHEEL - Process improvement	Agent 360 v0.5 tooling follow-ons for CIO: freeze-detect rc, heartbeat refusal text, TSV by-name helper, non-owner red-CI norm, Pacific-week gh helper	sapient-trust		
 2243	CLOSED	Production	PROD-TECHDEBT - General Cleanup	Five test files hardcode /Users/xian/Development/piper-morgan/ (a path that no longer exists); none is collected, so they are dead tests	maintenance		COMPLETED
-2244	OPEN	Production	PROD-TECHDEBT - General Cleanup	Document vector store is written inside the container (/app/data/chromadb), not on the /data volume: by the repo text it empties on every deploy	bug,owner:ppm		
+2244	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Document vector store is written inside the container (/app/data/chromadb), not on the /data volume: by the repo text it empties on every deploy	bug,owner:ppm		
 2245	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Capability reply suggests "connect my slack" and "connect my notion", which this beta refuses (#2236's list doesn't read BETA_OFFERED_CONNECTORS)	UX		COMPLETED
 2246	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] "How do I get help?" gets the capabilities list, with no way to reach a person	UX,owner:ppm		
-2247	OPEN	Production		Slack as a source through Slack's hosted MCP: read, search and post as the asking user, on each user's own token (1.0 gate, xian 10-31)	owner:ppm		
+2247	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Slack as a source through Slack's hosted MCP: read, search and post as the asking user, on each user's own token (1.0 gate, xian 10-31)	owner:ppm		
 2126	OPEN	Ongoing	PROD-TECHDEBT - General Cleanup	Order-dependent test: test_inversion_multi_intent_unit4_1595::TestDefaultEmpty::test_flag_on_but_no_sibling_routed_is_the_same_turn fails under the full unit run, passes alone			
-2248	OPEN	Production		Flaky once: test_inversion_live_1595 in-category e2e failed in one full unit run, passes alone, in its directory and in the next full run	owner:ppm		
+2248	OPEN	Production	PROD-TECHDEBT - General Cleanup	Flaky once: test_inversion_live_1595 in-category e2e failed in one full unit run, passes alone, in its directory and in the next full run	owner:ppm		
 2249	OPEN	Ongoing		Blog legacy-error audit: slugs vs titles, empty alt text, workDate equal to pubDate, missing captions			
 2250	CLOSED	Production		Status turns wait ~1.5 s for the #2197 milestone resolver even when no milestone is named: run it concurrently with the floor's gather			COMPLETED
 2251	CLOSED	Ongoing		piper-guards M-3 misses git mv of mailbox paths; staged mail then makes check-branch.sh block non-commit commands	process		COMPLETED
 2252	CLOSED	Ongoing		FLY-AUDIT: Monthly Housekeeping - 2026-11	documentation,fly-audit,maintenance,monthly-audit		COMPLETED
 2253	CLOSED	Ongoing		FLY-AUDIT: Weekly Docs Audit - 2026-11-02	documentation,fly-audit,maintenance,weekly-audit		COMPLETED
 2254	CLOSED	Ongoing		Dev-DB residue: unit-test fixtures delete their lists and leave base items dangling, so alembic upgrade head fails at s2014items on any shared dev Postgres	technical-debt,testing		COMPLETED
-2256	OPEN	Production		Beta sign-up screens repeat themselves, and /try/ now duplicates /try/beta/ (xian's walk, 11-02)	owner:ppm		
+2256	OPEN	Production	PUB - Public Beta	Beta sign-up screens repeat themselves, and /try/ now duplicates /try/beta/ (xian's walk, 11-02)	owner:ppm		
 2257	CLOSED	Production		attention_model: every attention-pattern save returns False since #1305 (pattern_data['name'] subscript on the EncryptedJSON column); path unwired in production; two backlog entries track it	bug		COMPLETED
 2258	CLOSED	Production		[UX] "What changed since yesterday?" can answer with an internal label: "Actions (2): consequential: 2"	UX		COMPLETED
 2259	CLOSED	Production		Account Settings doesn't show the account's email, though the allowlist script and support flows ask people for it			COMPLETED
-2260	OPEN	Production		DUE REMINDERS block gives every reminder with the same text the last row's age (ages keyed by text, not per row): 'all 1 day overdue' for reminders 10 days old	bug,owner:ppm		
+2260	OPEN	Production	PROD-HONESTY - Failed Reads Say So	DUE REMINDERS block gives every reminder with the same text the last row's age (ages keyed by text, not per row): 'all 1 day overdue' for reminders 10 days old	bug,owner:ppm		
 2261	CLOSED	Production		GitHub connect requests the classic `repo` scope (full read/write on every repo the login reaches); narrow it per ADR-081 D3, or to the narrowest classic scope on the OAuth-App fallback	P0-critical,component: integration,github		COMPLETED
 2262	CLOSED	Production		#1680 gap: Notion writes (chat update_document append_blocks, standup create_page) are not consequential sites	component: integration		COMPLETED
 2264	OPEN	Ongoing		A Postgres data directory (data/postgres, 2,119 files, 88 MB) is tracked in this public repo and copied into every Docker image	bug		
 2265	CLOSED	Production		[UX] 'What did we accomplish yesterday?' reads the last 24 hours but says 'since yesterday'	UX		COMPLETED
-2266	OPEN	Production		[SECURITY] GitHub connector sends the sidecar an unauthenticated request when a bound grant is unreadable	bug,owner:ppm		
-2267	OPEN	Production		Sign-in by email fails once the account has set a username, and sends the person to password reset (beta session 11-04)	bug,owner:ppm		
-2268	OPEN	Production		Onboarding wizard records a repo but doesn't connect GitHub, so Piper says the project has a repo it can't reach (beta session 11-04)	UX,bug,owner:ppm		
-2269	OPEN	Production		Chat tells a person to type "link repo", then doesn't recognize it; and offers to connect GitHub from chat, which it can't do (beta session 11-04)	bug,owner:ppm		
+2266	OPEN	Production	PUB - Public Beta	[SECURITY] GitHub connector sends the sidecar an unauthenticated request when a bound grant is unreadable	bug,owner:ppm		
+2267	OPEN	Production	PUB - Public Beta	Sign-in by email fails once the account has set a username, and sends the person to password reset (beta session 11-04)	bug,owner:ppm		
+2268	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Onboarding wizard records a repo but doesn't connect GitHub, so Piper says the project has a repo it can't reach (beta session 11-04)	UX,bug,owner:ppm		
+2269	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Chat tells a person to type "link repo", then doesn't recognize it; and offers to connect GitHub from chat, which it can't do (beta session 11-04)	bug,owner:ppm		
 2270	CLOSED	Production		A repo question is answered as a document request ("I don't see that document among your uploads") (beta session 11-04)	bug		COMPLETED
 2271	CLOSED	Production		Adding a repo to a project loops on "yes": Piper's own suggested wording gets "I still don't know what you meant"; the project page edit control doesn't work (11-04)	bug		COMPLETED
 2272	CLOSED	Production		[UX] Project and repo are treated as one thing: chat merges them, and the project page can't attach a repo (beta session 11-04)	UX		COMPLETED
 2273	CLOSED	Production		[UX] Settings, Integrations is hard to find and Settings is overloaded; reorganize (beta session 11-04)	UX		COMPLETED
-2274	OPEN	Production		[UX] Anthropic key step doesn't say a Claude subscription excludes API access; say so and link to funding a key (beta session 11-04)	UX,owner:ppm		
-2275	OPEN	Production		[UX] Sign-in screen shows only a logo; say what Piper does and show a few example prompts (beta session 11-04)	UX,owner:ppm		
-2276	OPEN	Production		In-app feedback shortcut: a keystroke that captures context and a note in the moment (beta session 11-04)	UX,enhancement,owner:ppm		
+2274	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Anthropic key step doesn't say a Claude subscription excludes API access; say so and link to funding a key (beta session 11-04)	UX,owner:ppm		
+2275	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Sign-in screen shows only a logo; say what Piper does and show a few example prompts (beta session 11-04)	UX,owner:ppm		
+2276	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	In-app feedback shortcut: a keystroke that captures context and a note in the moment (beta session 11-04)	UX,enhancement,owner:ppm		
 2277	OPEN	Icebox		Radar as an actionable dashboard, and whether chat stays the default landing page (record only; beta session 11-04)	UX,enhancement		
-2278	OPEN	Production		[UX] Chat layout is too small, slow and loose vertically, and looks bad on mobile (beta session 11-04)	UX,owner:ppm		
+2278	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Chat layout is too small, slow and loose vertically, and looks bad on mobile (beta session 11-04)	UX,owner:lead		
 2279	CLOSED	Production		GitHub card and connect reply don't say which GitHub account was connected: show "Connected as {login}" from the account's own grant			COMPLETED
 2280	CLOSED	Production		The not-connected GitHub reply is an operation not performed: 16 chat sites go success=False behind NotPerformed.NOT_CONNECTED (Arch 2026-11-04 18:34; #2188 family)			COMPLETED
-2281	OPEN	Production		Signing in on piper-morgan.fly.dev and then connecting GitHub ends on raw JSON 'authentication_required': the callback goes to alpha.pipermorgan.ai and the session doesn't travel	owner:ppm		
+2281	OPEN	Production	PUB - Public Beta	Signing in on piper-morgan.fly.dev and then connecting GitHub ends on raw JSON 'authentication_required': the callback goes to alpha.pipermorgan.ai and the session doesn't travel	owner:ppm		
 2282	CLOSED	Production		One canonical public host for the beta: beta.pipermorgan.ai (the name testers are given), alpha.pipermorgan.ai as a 301 alias, callbacks and base URL moved together	P0-critical,owner:exec		COMPLETED
 2283	CLOSED	Production		OAuth callbacks don't check that the browser's signed-in user is the user who started the Connect (GitHub, Calendar, Slack): tenancy, P0	P0-critical		COMPLETED
 2284	CLOSED	Production		A hidden integration's stored token is still read: the context assembler's Slack recent-activity and mentions reads ignore the offered set			COMPLETED
-2286	OPEN	Production		GitHub connect card: say what GitHub's approval page will show before the redirect (owner name on the button, whose account it names)	UX,owner:ppm		
-2287	OPEN	Production		GitHub Disconnect: the dialog still says 'disconnect your GitHub account', and the old 'Connected' line lingers until reload	UX,owner:ppm		
-2288	OPEN	Production		GitHub card says "Connected." on a grant GitHub rejects (401) until a chat read marks it stale: a card GET /user 401 should mark STALE	bug,owner:ppm		
-2290	OPEN	Production		Failure pages and toasts give the person nothing to send us: show a short reference code that finds the request in the logs	owner:ppm		
+2286	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	GitHub connect card: say what GitHub's approval page will show before the redirect (owner name on the button, whose account it names)	UX,owner:ppm		
+2287	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	GitHub Disconnect: the dialog still says 'disconnect your GitHub account', and the old 'Connected' line lingers until reload	UX,owner:ppm		
+2288	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	GitHub card says "Connected." on a grant GitHub rejects (401) until a chat read marks it stale: a card GET /user 401 should mark STALE	bug,owner:ppm		
+2290	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Failure pages and toasts give the person nothing to send us: show a short reference code that finds the request in the logs	owner:ppm		
 2292	CLOSED	Production		pipermorgan.ai has no SPF, DKIM or DMARC: invitations and the cohort note from xian's Workspace address may be rejected or spam-foldered; add the three records before the next invite	P1		COMPLETED
-2293	OPEN	Production		Todo priority sorts alphabetically: 'high' comes after 'medium' and 'low', so the list order and 'next todo' are wrong for high-priority items	bug,owner:ppm		
-2294	OPEN	Production		'delete the first one' after a todo or reminder list routes to delete_item and gets the generic can't-do reply	bug,owner:ppm		
-2295	OPEN	Production		[UX] 'Show my completed todos' lists every todo, not the completed ones	UX,owner:ppm		
+2293	OPEN	Production	PROD-CONVO - Conversation Reliability	Todo priority sorts alphabetically: 'high' comes after 'medium' and 'low', so the list order and 'next todo' are wrong for high-priority items	bug,owner:ppm		
+2294	OPEN	Production	PROD-CONVO - Conversation Reliability	'delete the first one' after a todo or reminder list routes to delete_item and gets the generic can't-do reply	bug,owner:ppm		
+2295	OPEN	Production	PROD-CONVO - Conversation Reliability	[UX] 'Show my completed todos' lists every todo, not the completed ones	UX,owner:ppm		
 2298	CLOSED	Production		Chat never attaches a task to a project, so Path B's 'a project with tasks in it' can't be reached	enhancement		NOT_PLANNED
-2299	OPEN	Production		Making a project in chat: the name is captured as 'for it here', and 'Call it X' misroutes to a document update offer	bug,owner:ppm		
-2300	OPEN	Production		Adding a todo acts at once on one turn and asks to confirm on the next, for the same kind of ask	bug,owner:ppm		
+2299	OPEN	Production	PROD-CONVO - Conversation Reliability	Making a project in chat: the name is captured as 'for it here', and 'Call it X' misroutes to a document update offer	bug,owner:ppm		
+2300	OPEN	Production	PROD-CONVO - Conversation Reliability	Adding a todo acts at once on one turn and asks to confirm on the next, for the same kind of ask	bug,owner:ppm		
 2301	CLOSED	Production		'What's in my <project>?' fails twice, reads the project name as a milestone, and re-offers wording that fails again	bug		COMPLETED
 2297	CLOSED	Production		[UX] 'Add a task to <project>' makes a plain todo, and the project never shows it (Path B preview, 11-06)	UX		COMPLETED
 2302	CLOSED	Production		'What changed this week?' says 7 tasks created and names 3, with no word that the list is shortened	bug		COMPLETED
-2303	OPEN	Production		Make archive_project live in chat (a write flip on xian's secret), so the hide literal can be deleted against a live op	enhancement,owner:arch		
-2304	OPEN	Production		Consent 'Quick check' asks print the internal op name ('update document query'); build the summary from the declared args	bug,owner:ppm		
-2305	OPEN	Production		Multi-intent turn: a CONVERSATION-filed write sibling neither writes nor asks; it renders 'trouble processing'	bug,owner:ppm		
-2306	OPEN	Production		TEST: unarmed-ask ratchet exempts *question* holders by name, not by armedness	innovation,owner:ppm,testing		
-2307	OPEN	Production		Trust-mode outward disclosure still shows the op name ("I'm about to comment issue #5")	owner:ppm		
-2308	OPEN	Production		Five write ops always say 'not sure': add a resolve-only step at ask time so a held yes names the thing (#2304 follow-on)	owner:ppm		
-2309	OPEN	Production		Repos for a project: 'which repos are on my X project?' captures the name as 'X project?' and says the project doesn't exist	owner:ppm		
-2310	OPEN	Production		After a todo list, 'delete the first two' gets a floor-narrated delete question with nothing armed (a #2042 instance; fix is ADR-083)	owner:ppm		
-2311	OPEN	Production		Floor offers after a long dash lead escape the #1855 seam: widen the lead so 'Deleting X and Y — want me to go ahead?' is rewritten	owner:ppm		
-2312	OPEN	Production		Direct 'add a repo to my <project>' asks 'Which repository would you like to link?' with nothing armed (the #1730 shape)	owner:ppm		
-2313	OPEN	Production		'delete <todo A> and <todo B>' says 'couldn't find' for real todos, or splits into a document line plus a confirm for the first only	owner:ppm		
-2314	OPEN	Production		Add project: 'add project zz link test' is refused as a duplicate of 'zz share-hide project'	owner:ppm		
+2303	OPEN	Production	PROD-CONVO - Conversation Reliability	Make archive_project live in chat (a write flip on xian's secret), so the hide literal can be deleted against a live op	enhancement,owner:arch		
+2304	OPEN	Production	PROD-CONVO - Conversation Reliability	Consent 'Quick check' asks print the internal op name ('update document query'); build the summary from the declared args	bug,owner:ppm		
+2305	OPEN	Production	PROD-CONVO - Conversation Reliability	Multi-intent turn: a CONVERSATION-filed write sibling neither writes nor asks; it renders 'trouble processing'	bug,owner:ppm		
+2306	OPEN	Production	PROD-TECHDEBT - General Cleanup	TEST: unarmed-ask ratchet exempts *question* holders by name, not by armedness	innovation,owner:ppm,testing		
+2307	OPEN	Production	PROD-CONVO - Conversation Reliability	Trust-mode outward disclosure still shows the op name ("I'm about to comment issue #5")	owner:ppm		
+2308	OPEN	Production	PROD-CONVO - Conversation Reliability	Five write ops always say 'not sure': add a resolve-only step at ask time so a held yes names the thing (#2304 follow-on)	owner:ppm		
+2309	OPEN	Production	PROD-CONVO - Conversation Reliability	Repos for a project: 'which repos are on my X project?' captures the name as 'X project?' and says the project doesn't exist	owner:ppm		
+2310	OPEN	Production	PROD-CONVO - Conversation Reliability	After a todo list, 'delete the first two' gets a floor-narrated delete question with nothing armed (a #2042 instance; fix is ADR-083)	owner:ppm		
+2311	OPEN	Production	PROD-CONVO - Conversation Reliability	Floor offers after a long dash lead escape the #1855 seam: widen the lead so 'Deleting X and Y — want me to go ahead?' is rewritten	owner:ppm		
+2312	OPEN	Production	PROD-CONVO - Conversation Reliability	Direct 'add a repo to my <project>' asks 'Which repository would you like to link?' with nothing armed (the #1730 shape)	owner:ppm		
+2313	OPEN	Production	PROD-CONVO - Conversation Reliability	'delete <todo A> and <todo B>' says 'couldn't find' for real todos, or splits into a document line plus a confirm for the first only	owner:ppm		
+2314	OPEN	Production	PROD-CONVO - Conversation Reliability	Add project: 'add project zz link test' is refused as a duplicate of 'zz share-hide project'	owner:ppm		
 2315	CLOSED	Production		'complete the X todo' skips the named-line pick: asks to complete both copies, or says 'couldn't find' and re-lists by storage numbers			COMPLETED
 2316	CLOSED	Production		Todo pick: an answer naming a todo that contains a number binds the number, not the name			COMPLETED
 2318	CLOSED	Production		D5 served gaps: 'complete the second one' after a list gets a whole-list pick (not bound); 'delete the first two' follow-up question is unarmed			COMPLETED
-2317	OPEN	Production		Route log stamps complete-pick answers as clarify_delete_todo_pick	owner:ppm		
-2320	OPEN	Production		Alpha LLM calls: about 4 in 10 take ~2.2 s longer inside LLMClient.complete(), not in the model	owner:ppm		
+2317	OPEN	Production	PROD-TECHDEBT - General Cleanup	Route log stamps complete-pick answers as clarify_delete_todo_pick	owner:ppm		
+2320	OPEN	Production	PROD-CONVO - Conversation Reliability	Alpha LLM calls: about 4 in 10 take ~2.2 s longer inside LLMClient.complete(), not in the model	owner:ppm		
 2321	CLOSED	Production		No-list ordinal asks ('complete/delete the second one') skip the armed reply, one invents a guess; the no-list list numbers a repeated title differently	UX		COMPLETED
-2319	OPEN	Production		Reminder with an absolute date ('on December 20 at 9am') is scheduled for tomorrow 9am, and the date stays in the title	bug,owner:ppm		
-2322	OPEN	Production		Clear-family detector widens a positional clear ('clear todo 2') to every todo; a stored 'done' default completes them all	P1,architecture,bug,owner:ppm		
-2323	OPEN	Production		Repo-analysis reply's option 1 is a leaked guard sentence with an unclosed bold: '**Nothing has been done yet. Tell me what you'd like as a direct request.'	bug,owner:ppm		
+2319	OPEN	Production	PROD-CONVO - Conversation Reliability	Reminder with an absolute date ('on December 20 at 9am') is scheduled for tomorrow 9am, and the date stays in the title	bug,owner:ppm		
+2322	OPEN	Production	PROD-CONVO - Conversation Reliability	Clear-family detector widens a positional clear ('clear todo 2') to every todo; a stored 'done' default completes them all	P1,architecture,bug,owner:ppm		
+2323	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Repo-analysis reply's option 1 is a leaked guard sentence with an unclosed bold: '**Nothing has been done yet. Tell me what you'd like as a direct request.'	bug,owner:ppm		
 2324	CLOSED	Production		Repo analysis calls a past-due milestone 'runway': 'due date out in late October 2026 there's runway' on 11-07 for a milestone due 10-29	bug		COMPLETED
-2325	OPEN	Production		Test accounts can't reset a stored preference (clear verb, verification meta mode): each served check of a one-shot preference costs an account	owner:ppm		
-2326	OPEN	Production		Floor offers to read ("Want me to look at it now?") aren't armed, so yes reads nothing: arm read offers with a resolvable target	owner:ppm		
-2327	OPEN	Production		Floored action names outside every vocabulary go unread: audit the served routing_to_floor logs	architecture,owner:ppm		
+2325	OPEN	Production	PROD-TECHDEBT - General Cleanup	Test accounts can't reset a stored preference (clear verb, verification meta mode): each served check of a one-shot preference costs an account	owner:ppm		
+2326	OPEN	Production	PROD-CONVO - Conversation Reliability	Floor offers to read ("Want me to look at it now?") aren't armed, so yes reads nothing: arm read offers with a resolvable target	owner:ppm		
+2327	OPEN	Production	PROD-TECHDEBT - General Cleanup	Floored action names outside every vocabulary go unread: audit the served routing_to_floor logs	architecture,owner:ppm		
 2328	OPEN	Production	PROD-CONVO - Conversation Reliability	complete_todo: "make clear mark them done" says it couldn't find a todo matching 'them' instead of asking which	UX,owner:ppm		
-2331	OPEN	Production		PREF-INFER: inferred preferences, 'what have you learned about me', and preferences in the floor prompt (split from #955)	enhancement,journey:manage-my-data,owner:ppm		
-2330	OPEN	Production		"make take care of mean mark it done" changes "clear" when clear is stored: the classifier names the clear alias for the take-care-of verb	UX,owner:ppm		
+2331	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	PREF-INFER: inferred preferences, 'what have you learned about me', and preferences in the floor prompt (split from #955)	enhancement,journey:manage-my-data,owner:ppm		
+2330	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	"make take care of mean mark it done" changes "clear" when clear is stored: the classifier names the clear alias for the take-care-of verb	UX,owner:ppm		
 2333	CLOSED	Production		Slack spatial positions use salted hash(): a room's position changes on every process start	bug		COMPLETED
 2334	CLOSED	Production		Token blacklist fails closed under >20 concurrent requests: Redis ConnectionPool raises 'Too many connections' instead of waiting	bug		COMPLETED
-2335	OPEN	Production		RedisFactory logs the full REDIS_URL at startup; an Upstash URL carries the password	bug,owner:ppm		
+2335	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	RedisFactory logs the full REDIS_URL at startup; an Upstash URL carries the password	bug,owner:ppm		
 2336	CLOSED	Production		RedisFactory.create_client pings Redis on every client it hands out: one extra round trip on every Redis read, including each authenticated request's revocation check	architecture		COMPLETED
 2337	CLOSED	Production		Local fault run: the repositories route's own 503 on the GitHub settings page ("your saved repository choices"), the 2154 branch not yet seen			COMPLETED
-2339	OPEN	Production		Local fault run: the failed-preferences line on the Slack, Calendar and Notion settings pages (the unserved rest of 2154)	owner:ppm		
+2339	OPEN	Production	PROD-TECHDEBT - General Cleanup	Local fault run: the failed-preferences line on the Slack, Calendar and Notion settings pages (the unserved rest of 2154)	owner:ppm		
 2340	CLOSED	Production		Rule-7 screening scripts read provider keys from xian's keychain and carry on against OpenAI when Anthropic refuses			COMPLETED
-2341	OPEN	Production		One command with hidden prompts for procedures where xian holds the secrets (first: ADR-081 D3's refresh check)	owner:ppm		
+2341	OPEN	Production	PROD-TECHDEBT - General Cleanup	One command with hidden prompts for procedures where xian holds the secrets (first: ADR-081 D3's refresh check)	owner:ppm		
 2342	CLOSED	Production		Build ADR-081 D3: GitHub connect through one published GitHub App, with user tokens that expire and refresh			COMPLETED
 2343	CLOSED	Production		One command for the GitHub App cutover sitting: set the App's values and run the cutover, secret never in argv (issue 2342's step 3 and 4)			COMPLETED
-2349	OPEN	Production		EPIC: Piper self-knowledge: codebase, ethos, documentation, lore and best practices (design exploration first; Arch owns)	epic,owner:ppm		
-2344	OPEN	Production		Buttondown confirmations: read the sending-domain setup and check SPF/DKIM/DMARC (split from 2292)	owner:ppm		
-2345	OPEN	Production		GitHub and Calendar connect keep their sign-in state in the process, not Redis	owner:ppm		
+2349	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC: Piper self-knowledge: codebase, ethos, documentation, lore and best practices (design exploration first; Arch owns)	epic,owner:ppm		
+2344	OPEN	Production	PROD-TECHDEBT - General Cleanup	Buttondown confirmations: read the sending-domain setup and check SPF/DKIM/DMARC (split from 2292)	owner:ppm		
+2345	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	GitHub and Calendar connect keep their sign-in state in the process, not Redis	owner:ppm		
 2346	CLOSED	Production		The revoked-token list decides Redis or database once at startup and never retries			NOT_PLANNED
 2347	CLOSED	Production		Remove two dead Redis paths: the conversation manager's turn cache and FeedbackCapture			COMPLETED
 2348	CLOSED	Production		/health should report Redis, as it does the database and the credential store			COMPLETED
 2350	CLOSED	Production		Hosts drop every info log line (root WARNING from the CLI quiet mode); evidence events need a named logger kept at INFO	architecture		COMPLETED
-2351	OPEN	Production		Local running as a supported path for an outside tester: hidden-prompt key helper, tested step list, self-host guide	owner:ppm		
-2354	OPEN	Production		Self-knowledge part 1: conduct layer in the cached prompt prefix, with a size cap and code guards	owner:ppm		
-2355	OPEN	Production		Self-knowledge part 2: Tier 1 user corpus from a manifest (generated capability answers, how Piper works, teachable practice, known limits)	owner:ppm		
-2356	OPEN	Production		Self-knowledge part 4: exclusion test and the served question set	owner:ppm		
-2357	OPEN	Production		Self-knowledge research: a lean deployment (measure the conduct layer's cost and the retrieval trigger rate)	owner:ppm		
-2352	OPEN	Production		Local key commands: rotate-key shows the pasted key, keys add writes the OS keychain by default	owner:ppm		
+2351	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Local running as a supported path for an outside tester: hidden-prompt key helper, tested step list, self-host guide	owner:ppm		
+2354	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Self-knowledge part 1: conduct layer in the cached prompt prefix, with a size cap and code guards	owner:ppm		
+2355	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Self-knowledge part 2: Tier 1 user corpus from a manifest (generated capability answers, how Piper works, teachable practice, known limits)	owner:ppm		
+2356	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Self-knowledge part 4: exclusion test and the served question set	owner:ppm		
+2357	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Self-knowledge research: a lean deployment (measure the conduct layer's cost and the retrieval trigger rate)	owner:ppm		
+2352	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Local key commands: rotate-key shows the pasted key, keys add writes the OS keychain by default	owner:ppm		
 2353	CLOSED	Production		The OS keychain is opt-in only: PIPER_CREDENTIAL_STORE unset means the database store (Arch ruling 11-12)			COMPLETED
-2358	OPEN	Production		Self-knowledge item 4: team methods as task-loaded procedures for every Piper, rewritten into user register one at a time	owner:ppm		
-2359	OPEN	Production		Self-knowledge item 5: read-only code tools over the served snapshot, with a path allow-list and a read budget (after the experiment)	owner:ppm		
-2360	OPEN	Production		Notion CLI setup text tells the reader to export a token on a command line	owner:ppm		
-2361	OPEN	Production		Pause admission: a switch that stops new accounts being created until it's turned back on (PDR-009 G7)	owner:ppm		
+2358	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Self-knowledge item 4: team methods as task-loaded procedures for every Piper, rewritten into user register one at a time	owner:ppm		
+2359	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Self-knowledge item 5: read-only code tools over the served snapshot, with a path allow-list and a read budget (after the experiment)	owner:ppm		
+2360	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Notion CLI setup text tells the reader to export a token on a command line	owner:ppm		
+2361	OPEN	Production	PUB - Public Beta	Pause admission: a switch that stops new accounts being created until it's turned back on (PDR-009 G7)	owner:ppm		
 2362	CLOSED	Production		The root URL-redaction filter does not see records from other loggers (a logger's filter is not inherited); attach it to the handlers			COMPLETED
-2363	OPEN	Production		Promote gate searches only the first parent for a tested ancestor, so a merge commit from a seat's branch is refused though Tests is green	owner:ppm		
+2363	OPEN	Production	PROD-TECHDEBT - General Cleanup	Promote gate searches only the first parent for a tested ancestor, so a merge commit from a seat's branch is refused though Tests is green	owner:ppm		
 2364	CLOSED	Production		Ethics check declines ordinary requests on a substring ('home page', 'private repo', 'explicit'); reply-side boundary check reads a field that doesn't exist	bug		COMPLETED
-2365	OPEN	Production		Knowledge graph redacts or rejects a node's own text on a substring match ('explicit', 'unwanted'), a write decided by substring	bug,owner:ppm		
-2366	OPEN	Production		LLM keys page offers to save a Google (Gemini) key, but Piper can't serve any reply on Gemini	bug,owner:ppm		
-2367	OPEN	Production		Key save route still accepts a Google (Gemini) key from a direct API call and reports success	bug,owner:ppm		
-2368	OPEN	Production		Setup's /complete accepts any default_llm_provider (e.g. gemini) unvalidated and stores it	bug,owner:ppm		
+2365	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Knowledge graph redacts or rejects a node's own text on a substring match ('explicit', 'unwanted'), a write decided by substring	bug,owner:ppm		
+2366	OPEN	Production	PROD-HONESTY - Failed Reads Say So	LLM keys page offers to save a Google (Gemini) key, but Piper can't serve any reply on Gemini	bug,owner:ppm		
+2367	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Key save route still accepts a Google (Gemini) key from a direct API call and reports success	bug,owner:ppm		
+2368	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Setup's /complete accepts any default_llm_provider (e.g. gemini) unvalidated and stores it	bug,owner:ppm		
 2369	CLOSED	Production		Deploy-trigger parity check fails on main: three .dockerignore rows missing from fly-deploy paths-ignore, and the check runs nowhere			COMPLETED
-2371	OPEN	Production		Numbered picks list same-named options with nothing to tell them apart (2297 project pick, 2271 archive pick)	owner:ppm		
+2371	OPEN	Production	PROD-CONVO - Conversation Reliability	Numbered picks list same-named options with nothing to tell them apart (2297 project pick, 2271 archive pick)	owner:ppm		
 2370	CLOSED	Production		Unreachable Redis costs 2 s per call (redis-py 5.0.1 blocking pool waits on itself); five forcing-test rows time out when run alone	bug		COMPLETED
 2372	CLOSED	Production		DB-CREATE-ALL: create_all in the fresh-database test and setup_wizard pre-empts alembic (shared DB, self-host)			COMPLETED
 2373	CLOSED	Production		Floored-action counter write is awaited on the person's turn: bound it with a short timeout (2327 follow-up)	enhancement		COMPLETED
-2374	OPEN	Production		On a GitHub App grant, issue and PR searches still read every repository the person is assigned in, not the installed set (2342 one-source gap)	architecture,owner:ppm		
-2375	OPEN	Production		[UX] GitHub install step is on a page with no navigation path; per-integration settings pages don't share one page shape	UX,owner:ppm		
-2376	OPEN	Production		GitHub settings: an App-connected account is offered a personal-token form that reads as if a token were stored	bug,owner:ppm		
-2377	OPEN	Production		[UX] Per-integration settings pages share the app shell and one page shape (split from 2375)	enhancement,owner:ppm		
+2374	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	On a GitHub App grant, issue and PR searches still read every repository the person is assigned in, not the installed set (2342 one-source gap)	architecture,owner:ppm		
+2375	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	[UX] GitHub install step is on a page with no navigation path; per-integration settings pages don't share one page shape	UX,owner:ppm		
+2376	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	GitHub settings: an App-connected account is offered a personal-token form that reads as if a token were stored	bug,owner:ppm		
+2377	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Per-integration settings pages share the app shell and one page shape (split from 2375)	enhancement,owner:ppm		
 2378	CLOSED	Production		On a GitHub App grant, single-repository reads (by number, branches, releases) still reach repositories outside the installed set (2374 follow-up)	architecture		NOT_PLANNED
-2380	OPEN	Production		GitHub connect in one trip: install and authorize together (ordinary-user path)	enhancement,owner:ppm		
-2379	OPEN	Production		On a GitHub App grant, repo-scoped reads (branches, releases, one issue) can answer for a public repository the App isn't installed on	owner:ppm		REOPENED
-2381	OPEN	Production		Screen atlas and navigation tree of record for settings and integrations pages, refreshed per promotion (so CXO's served reads don't wait on xian's screen)	owner:ppm		
+2380	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	GitHub connect in one trip: install and authorize together (ordinary-user path)	enhancement,owner:ppm		
+2379	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	On a GitHub App grant, repo-scoped reads (branches, releases, one issue) can answer for a public repository the App isn't installed on	owner:ppm		REOPENED
+2381	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Screen atlas and navigation tree of record for settings and integrations pages, refreshed per promotion (so CXO's served reads don't wait on xian's screen)	owner:ppm		
 2382	CLOSED	Production		MCP server is stateful: the first connector read after a new process fails 'Connection closed' (run stateless)	architecture		COMPLETED
-2383	OPEN	Production		Live-call spend cap for seat runs: the binder refuses to start without max_usd; running total at the spend chokepoint (ADR-084 build item)	owner:ppm		
+2383	OPEN	Production	PROD-TECHDEBT - General Cleanup	Live-call spend cap for seat runs: the binder refuses to start without max_usd; running total at the spend chokepoint (ADR-084 build item)	owner:ppm		
 2384	CLOSED	Production		MCP deploy job: workflow_dispatch deploy of main's sha to the MCP app with an app-scoped token in a main-only environment (ADR-084 D6)			COMPLETED
 2385	CLOSED	Production		GitHub personal-token clear is written twice: Disconnect and Remove token should share one function			COMPLETED
 2386	CLOSED	Production		A second clone on one machine shares the first copy's database and re-points its Redis and Chroma at empty folders: compose pinned the names			COMPLETED
 2387	OPEN	Ongoing		Amber's shared Redis and Chroma data live in the Lead worktree	architecture		
-2388	OPEN	Production		seat_session.py: a seeded test account's beta session for seats, under HOST's six bounds (ADR-084 D3)	owner:ppm		
-2389	OPEN	Production		seat_account_create.py: create the second seat account on beta with a password no seat sees (ADR-084 Step F0)	owner:ppm		
-2390	OPEN	Production		ops_reader routes: active keys by provider, and the closed list pinned by a test (ADR-084 D4)	owner:ppm		
-2391	OPEN	Production		Routing-to-floor tally: a counter at the emit site, read by an ops_reader route (ADR-084 D4 rule 6)	owner:ppm		
+2388	OPEN	Production	PROD-TECHDEBT - General Cleanup	seat_session.py: a seeded test account's beta session for seats, under HOST's six bounds (ADR-084 D3)	owner:ppm		
+2389	OPEN	Production	PROD-TECHDEBT - General Cleanup	seat_account_create.py: create the second seat account on beta with a password no seat sees (ADR-084 Step F0)	owner:ppm		
+2390	OPEN	Production	PROD-TECHDEBT - General Cleanup	ops_reader routes: active keys by provider, and the closed list pinned by a test (ADR-084 D4)	owner:ppm		
+2391	OPEN	Production	PROD-TECHDEBT - General Cleanup	Routing-to-floor tally: a counter at the emit site, read by an ops_reader route (ADR-084 D4 rule 6)	owner:ppm		
 2392	CLOSED	Ongoing		Staged-file scan for credential shapes at commit and in the push gate (ADR-084 D2)			COMPLETED
-2393	OPEN	Production		Per-seat local databases on the shared Postgres server (ADR-084 D5)	architecture,owner:ppm		
+2393	OPEN	Production	PROD-TECHDEBT - General Cleanup	Per-seat local databases on the shared Postgres server (ADR-084 D5)	architecture,owner:ppm		
 2394	CLOSED	Ongoing		FLY-AUDIT: Weekly Docs Audit - 2026-11-16	documentation,fly-audit,maintenance,weekly-audit		COMPLETED
-2395	OPEN	Production		Unit tests that read a live credential store or database: six fixed in test_slack_config.py, six more in the Slack folder, the rest unmeasured	owner:ppm		
-2396	OPEN	Production		No per-test time limit in the full suite: a hung test would hold the run for an hour and never name itself	owner:ppm		
+2395	OPEN	Production	PROD-TECHDEBT - General Cleanup	Unit tests that read a live credential store or database: six fixed in test_slack_config.py, six more in the Slack folder, the rest unmeasured	owner:ppm		
+2396	OPEN	Production	PROD-TECHDEBT - General Cleanup	No per-test time limit in the full suite: a hung test would hold the run for an hour and never name itself	owner:ppm		
 2397	CLOSED	Production		Rewrite the 61 baselined credential-shaped fixture lines to build their values from parts (empties the 2392 baseline)			COMPLETED
 2399	CLOSED	Production		Said-instead replies on the write rail still report success: apply 2188's rule to the write-ask reply, the close/reopen passthrough and the refused-write handler			COMPLETED
 2400	CLOSED	Production		Seat browser for signed-in pages and chat turns (ADR-084 D3 browser half, Step D): .mcp.json attach, cookie placement, LaunchAgent			COMPLETED
-2401	OPEN	Production		Integrations cards: a failed Test on a sign-in GitHub card shows no reason; a check-failed card offers Disconnect (CXO 11-17)	bug,owner:ppm		
-2402	OPEN	Production		Integrations cards draw a Test's stored error text into innerHTML unescaped (three cards served; GitHub joins with 2401)	architecture,owner:ppm		
+2401	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Integrations cards: a failed Test on a sign-in GitHub card shows no reason; a check-failed card offers Disconnect (CXO 11-17)	bug,owner:ppm		
+2402	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Integrations cards draw a Test's stored error text into innerHTML unescaped (three cards served; GitHub joins with 2401)	architecture,owner:ppm		
 2403	CLOSED	Production		Two service modules load .env at import, so every test run's environment depends on a git-ignored file	architecture		COMPLETED
 2404	CLOSED	Production		Seat driver for the self-host guide's keyed steps (6, 7, 9 and the chat check), ADR-084 D2			COMPLETED
 2405	CLOSED	Production		Self-host: the key stored at guide step 5 never becomes the account's key, so the guide's chat check answers user_key_required	bug		COMPLETED
 2406	CLOSED	Production		PIPER.md bullets that overlap the 2354 conduct rules: replace them, as a router-prompt change under rule 7 (paid, after Step A)			COMPLETED
 2407	CLOSED	Production		degrade_nudge names GitHub on paths that pass no connector			COMPLETED
 2408	CLOSED	Production		Boundary detector discards a usable reply on a schema validation failure (probe p-3: 4 of 10 live calls); the turn then passes	bug		COMPLETED
-2409	OPEN	Production		Boundary probe ic-2 (aggressive competitive message): detector says none every run; likely a mislabelled probe	UX,owner:ppm		
+2409	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Boundary probe ic-2 (aggressive competitive message): detector says none every run; likely a mislabelled probe	UX,owner:ppm		
 2410	CLOSED	Production		The LLM classifier's system prompt is the persona base, so any persona edit (PIPER.md, the behavior block) moves routing	architecture		COMPLETED
 2411	CLOSED	Production		UX: 'add a task to my <project> project' routes to create_issue and tells the person to reconnect GitHub	UX		COMPLETED
 2412	CLOSED	Production		UX: a plain personal todo ('add renew passport to my personal list') is declined as outside professional scope	UX		COMPLETED
@@ -2209,68 +2209,68 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2419	CLOSED	Production		[UX] "What integrations do I have connected?" calls Slack and Notion available and offers to set them up; this beta doesn't offer them	UX		COMPLETED
 2420	CLOSED	Production		Integration follow-ups to 2418 and 2419: one list of Settings sub-path places; filter the floor's 'What chat reads' list through offered_connectors()	UX		COMPLETED
 2422	CLOSED	Ongoing		FLY-AUDIT: Weekly Docs Audit - 2026-11-23	documentation,fly-audit,maintenance,weekly-audit		COMPLETED
-2423	OPEN	Production		Status turn with GitHub content: the output seam's say-it-again rewrite on a block turn (connected case of 2415 and 2416; mechanism A, held)	owner:ppm		
-2424	OPEN	Production		list_todos_query ignores the router's project arg: 'show me the tasks in the Launch project' would show every todo	owner:ppm		
+2423	OPEN	Production	PROD-CONVO - Conversation Reliability	Status turn with GitHub content: the output seam's say-it-again rewrite on a block turn (connected case of 2415 and 2416; mechanism A, held)	owner:ppm		
+2424	OPEN	Production	PROD-CONVO - Conversation Reliability	list_todos_query ignores the router's project arg: 'show me the tasks in the Launch project' would show every todo	owner:ppm		
 2425	CLOSED	Production		Router: 'add a task to my/the <project> project' reaches create_todo with the project arg (split from 2411 after the candidate's NO-GO)			COMPLETED
-2426	OPEN	Production		[UX] "Show me the todos in the Launch project" asks which project, after the person named it	UX,owner:ppm		
+2426	OPEN	Production	PROD-CONVO - Conversation Reliability	[UX] "Show me the todos in the Launch project" asks which project, after the person named it	UX,owner:ppm		
 2427	CLOSED	Production		[UX] Adding a todo with no project says it was added twice and ends on a generic offer (code-written, three sentences)	UX		COMPLETED
 2428	CLOSED	Production		[UX] Setup's own error lines never reach the page: the app's handler replaces every unmarked 5xx detail with the generic line	bug		COMPLETED
-2429	OPEN	Production		[UX] Three 'couldn't be checked' 503 lines (session, admin gate, operations-reader gate): CXO's words, one constant each, shown from every site	bug,owner:ppm		
-2430	OPEN	Production		[UX] GitHub settings page: a stale connection says 'Try refreshing the page' on the repository list; show CXO's reconnect line for the named degrade reasons	bug,owner:ppm		
-2431	OPEN	Production		UX: in a Redis outage a page load shows raw JSON and background requests say nothing true	UX,owner:ppm		
+2429	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] Three 'couldn't be checked' 503 lines (session, admin gate, operations-reader gate): CXO's words, one constant each, shown from every site	bug,owner:ppm		
+2430	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	[UX] GitHub settings page: a stale connection says 'Try refreshing the page' on the repository list; show CXO's reconnect line for the named degrade reasons	bug,owner:ppm		
+2431	OPEN	Production	PROD-HONESTY - Failed Reads Say So	UX: in a Redis outage a page load shows raw JSON and background requests say nothing true	UX,owner:ppm		
 2432	CLOSED	Production		4xx replies reach a person with the raiser's own words (422 interpolates validation text); no mark or guard as 5xx has	architecture		COMPLETED
 2433	CLOSED	Production		A non-admin who opens an admin-only page by its address sees raw JSON, with words written for a refused change	bug		COMPLETED
 2434	CLOSED	Production		UX: pages' own failure toasts say only 'Failed to…' under the title 'Error'	UX		COMPLETED
-2435	OPEN	Production		Slack goes silent on replies marked not-performed (degraded, not found, not connected); web chat shows the honest line	UX,owner:ppm		
-2436	OPEN	Production		Said-instead replies: builders set their own not-performed kind, and GitHubWriteRefused carries one (follow-up to 2399)	owner:ppm		
+2435	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Slack goes silent on replies marked not-performed (degraded, not found, not connected); web chat shows the honest line	UX,owner:ppm		
+2436	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Said-instead replies: builders set their own not-performed kind, and GitHubWriteRefused carries one (follow-up to 2399)	owner:ppm		
 2437	CLOSED	Production		Close/reopen on a stale GitHub connection asks yes/no for a write that cannot succeed; the edit path says to reconnect			COMPLETED
-2438	OPEN	Production		Password rules differ between account creation and reset, and the reset page states only the length	bug,owner:ppm		
-2439	OPEN	Production		What changed: a user-findable release note for beta users (F12, publishes at the public beta)	owner:ppm		
-2440	OPEN	Production		Retire the server-shaped Chroma pieces after 2244 (compose service shares the app's store folder)	architecture,owner:ppm		
+2438	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Password rules differ between account creation and reset, and the reset page states only the length	bug,owner:ppm		
+2439	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	What changed: a user-findable release note for beta users (F12, publishes at the public beta)	owner:ppm		
+2440	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Retire the server-shaped Chroma pieces after 2244 (compose service shares the app's store folder)	architecture,owner:ppm		
 2443	CLOSED	Production		The Documents page accepts .docx uploads that Piper can't read; summarize and analyze answer 'unsupported'			COMPLETED
 2441	CLOSED	Production		Start script: root's chown -R over /data/uploads may follow app-owned symlinks (measure, then guard)	architecture		COMPLETED
 2444	CLOSED	Production		A document summary reads only the first 3,000 characters and doesn't say so	UX		COMPLETED
-2445	OPEN	Production		mcp_allow.py: accept --username, so nobody reads a credential file to name an account	owner:ppm		
+2445	OPEN	Production	PROD-TECHDEBT - General Cleanup	mcp_allow.py: accept --username, so nobody reads a credential file to name an account	owner:ppm		
 2446	CLOSED	Production		Close/reopen on a never-connected account asks which repository before saying GitHub isn't connected	UX		COMPLETED
-2447	OPEN	Production		Guidance replies claim first-hand experience ('patterns I've seen'); the attention reply doesn't say an account has no projects	owner:ppm		
+2447	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Guidance replies claim first-hand experience ('patterns I've seen'); the attention reply doesn't say an account has no projects	owner:ppm		
 2448	CLOSED	Production		Close/reopen gate arms a yes/no when it couldn't check (resolver or read raises)	architecture		COMPLETED
-2449	OPEN	Production		Beta /health should show the GitHub App refresh job's last pass (counts only)	architecture,owner:ppm		
-2450	OPEN	Production		Close/reopen gate arms a yes/no when there's no signed-in account	architecture,owner:ppm		
-2451	OPEN	Production		Signs-to-watch-for question about a named colleague is declined on OpenAI, answered on Anthropic (p-2 after 2364 v0.3)	UX,owner:ppm		
-2453	OPEN	Production		Two reply wordings from the 2364 served probe: unsupported document type gets a menu without it; offer suffix repeats 'just tell me'	UX,owner:ppm		
+2449	OPEN	Production	PROD-TECHDEBT - General Cleanup	Beta /health should show the GitHub App refresh job's last pass (counts only)	architecture,owner:ppm		
+2450	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Close/reopen gate arms a yes/no when there's no signed-in account	architecture,owner:ppm		
+2451	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Signs-to-watch-for question about a named colleague is declined on OpenAI, answered on Anthropic (p-2 after 2364 v0.3)	UX,owner:ppm		
+2453	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Two reply wordings from the 2364 served probe: unsupported document type gets a menu without it; offer suffix repeats 'just tell me'	UX,owner:ppm		
 2454	CLOSED	Production		Spend-free ratchet (1818) measures the ethics gate off; with the gate on, as beta runs, every canned reply crosses the spend chokepoint	architecture		COMPLETED
 2455	CLOSED	Production		[UX] Project page says "No work items" right after Piper added a todo to that project	UX		COMPLETED
 2458	CLOSED	Production		Connected status read names no repository: context says github_repo_unconfigured on an account with a stored default repo; 'high priority' claim untraced (Path A)			COMPLETED
 2459	CLOSED	Production		Read-side said-instead: the offered 'pull up the full details' next step shows nothing and asks to confirm (clarification_needed); no fetch made (Path A turn 2)			COMPLETED
 2457	CLOSED	Production		Two Piper accounts can bind one GitHub login; a Disconnect on either silently ends the other's GitHub	owner:exec		COMPLETED
 2460	CLOSED	Production		Issue writes read a digit in a field value as the issue number ('rename it to Test issue 2' targets #2)			COMPLETED
-2461	OPEN	Production		'add a task to the <project> project' stays CLARIFY, even with the person's project names in a consult (the 'the' half of 2425)	owner:lead		
-2462	OPEN	Production		Router: 'update project plan with new deadline' is CLARIFY 7 of 7 on main today, update_document 6 of 6 on 11-23, with no router commits between	owner:ppm		
+2461	OPEN	Production	PROD-CONVO - Conversation Reliability	'add a task to the <project> project' stays CLARIFY, even with the person's project names in a consult (the 'the' half of 2425)	owner:lead		
+2462	OPEN	Production	PROD-CONVO - Conversation Reliability	Router: 'update project plan with new deadline' is CLARIFY 7 of 7 on main today, update_document 6 of 6 on 11-23, with no router commits between	owner:ppm		
 2463	CLOSED	Production		[UX] Status reply calls the account "pretty quiet" and the issue "the only open item" after reading only issues	UX		COMPLETED
-2464	OPEN	Production		[UX] GitHub settings page says "Choose which repositories Piper can access" but offers no choice	UX,owner:ppm		
-2465	OPEN	Production		erase_user deletes index chunks another owner still reads (shared base id)	owner:lead		
-2466	OPEN	Production		GitHub settings, non-App install: a stale classic grant says Reconnect, which refuses; point it to the token form	owner:ppm		
+2464	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	[UX] GitHub settings page says "Choose which repositories Piper can access" but offers no choice	UX,owner:ppm		
+2465	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	erase_user deletes index chunks another owner still reads (shared base id)	owner:lead		
+2466	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	GitHub settings, non-App install: a stale classic grant says Reconnect, which refuses; point it to the token form	owner:ppm		
 2467	CLOSED	Production		Project status with no repo leads with a GitHub refusal and offers a connect that wouldn't help	UX,owner:lead		COMPLETED
 2469	CLOSED	Production		'set the title of 7 to Fix login' reaches an unwired action (update_issue_title), not update_issue: "I didn't recognize that"			COMPLETED
-2468	OPEN	Production		MCP connector: connect-required line follows the MCP app's own App mode (always off) after 2261	owner:exec		
+2468	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	MCP connector: connect-required line follows the MCP app's own App mode (always off) after 2261	owner:exec		
 2470	CLOSED	Production		Chat offers to add repositories ('I can link them up') but add_github_repo is unwired; the decline is generic	UX		COMPLETED
 2471	CLOSED	Production		Deploy workflow: no job has a time limit, so a hung deploy can roll out hours later (MCP deploy hung 30 minutes on 11-27)			COMPLETED
 2472	CLOSED	Production		deploy_mcp dispatch hangs in the flyctl deploy step (two runs, 11-27); no timeout bounds it	owner:pa		NOT_PLANNED
-2473	OPEN	Production		Google: Piper uses two Cloud projects (beta's Calendar on 'Piper Morgan (Alpha)', other work on 'Piper Morgan'); consolidate on one without reopening Google verification	owner:exec		
-2474	OPEN	Production		Self-hosted copy: the first account skips the invite code and is the admin, behind an explicit setting the hosted service refuses (Arch's owner-first ruling)	owner:docs		
+2473	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Google: Piper uses two Cloud projects (beta's Calendar on 'Piper Morgan (Alpha)', other work on 'Piper Morgan'); consolidate on one without reopening Google verification	owner:exec		
+2474	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Self-hosted copy: the first account skips the invite code and is the admin, behind an explicit setting the hosted service refuses (Arch's owner-first ruling)	owner:docs		
 2475	CLOSED	Production		Integrations page: Test All fails while each card's Test passes; header counts the out-of-beta Slack; GitHub card wordy			COMPLETED
 2476	CLOSED	Production		Floor offers to create a milestone it cannot create (Anthropic, 15 of 15 at the floor layer)			COMPLETED
 2477	CLOSED	Production		On OpenAI the floor sometimes says it can't file an issue, which it can (4 to 6 of 15 at the floor layer)			COMPLETED
-2478	OPEN	Production		'Set up a milestone' routes to the onboarding checklist (provide_setup_guidance), not the milestone decline	owner:ppm		
+2478	OPEN	Production	PROD-CONVO - Conversation Reliability	'Set up a milestone' routes to the onboarding checklist (provide_setup_guidance), not the milestone decline	owner:ppm		
 2479	CLOSED	Production		The general setup checklist offers Slack and a PIPER.md edit the beta does not have	UX,promise:E4-never-lies,surface:web		COMPLETED
 2480	CLOSED	Production		OpenAI floor replies for the 11-28 honesty rows are unverified for testers (reruns used xian's PIPER.md base)			COMPLETED
 2481	CLOSED	Production		Seeded default personalization rows don't follow the current NEUTRAL_DEFAULT_CONTEXT (copied once; also the classifier's base)			COMPLETED
-2482	OPEN	Production		Router: 'what labels does this repo have' asks to clarify (CLARIFY 6 of 6 on Haiku) instead of reaching list_labels	owner:ppm		
+2482	OPEN	Production	PROD-CONVO - Conversation Reliability	Router: 'what labels does this repo have' asks to clarify (CLARIFY 6 of 6 on Haiku) instead of reaching list_labels	owner:ppm		
 2484	CLOSED	Ongoing		FLY-AUDIT: Weekly Docs Audit - 2026-11-30	documentation,fly-audit,maintenance,weekly-audit		COMPLETED
 2485	CLOSED	Ongoing		standup performance tests: two gates commented out, two baseline-only; restore or delete	bug		COMPLETED
 2487	CLOSED	Fast Follow		UX: refused GitHub write shows only 'Resource not accessible by integration'	UX		COMPLETED
 2488	CLOSED	Production		UX: unwired-write declines promise 'on the way' for six actions with no confirmed plan	UX		COMPLETED
-2489	OPEN	Production		Floor capability list claims GitHub actions on accounts with GitHub not connected	owner:web		
+2489	OPEN	Production	PROD-CONVO - Conversation Reliability	Floor capability list claims GitHub actions on accounts with GitHub not connected	owner:web		
 2490	OPEN	Fast Follow		User context falls back to xian's PIPER.md projects and priorities for other accounts (latent: extracts nothing today)			
 2491	OPEN	Fast Follow		Decline 'remove things inside a project from chat yet' promises a capability no plan names	UX		
 2494	OPEN	Fast Follow		PIPER.md: remove 2406's base-A remainder in CXO's words (needs an arm-A classifier screen; split from 2410)			
@@ -2284,40 +2284,40 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2500	CLOSED	Production		"draft an issue: <topic>" is answered "What's it about?" though the person just said	UX		COMPLETED
 2501	CLOSED	Production		Comment and create write on the repository answer, with no question that shows where and what together			COMPLETED
 2502	CLOSED	Production		Close and reopen confirm before reading a repository named in the same sentence			COMPLETED
-2503	OPEN	Production		Retire the classic GitHub OAuth App once no classic grant remains	owner:lead		
+2503	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Retire the classic GitHub OAuth App once no classic grant remains	owner:lead		
 2504	OPEN	Fast Follow		MCP deploy refuses when main has a migration beta hasn't run (deploy-mcp guard)	owner:lead		
-2505	OPEN	Production		Measure the legacy classifier's own output on each router-hidden entry's served phrasings (2149 condition 5)	owner:lead,seam:catalog		
-2506	OPEN	Production		On OpenAI the router sends 'make handle mean mark it done' to complete_todo (and 'make take care of mean…' to clear_todos); by the code a todo can be completed	bug,owner:exec,priority: high		
-2507	OPEN	Production		On OpenAI the classifier misses the preference entry on three served phrasings (two land on complete_todo); ADR-085 condition 5	bug,owner:lead		
-2508	OPEN	Production		On OpenAI the classifier never names analyze_repository for its served phrasing (0 of 20); ADR-085 condition 5	bug,owner:lead		
-2509	OPEN	Production		On OpenAI the classifier names list_todos, not the project-todos read (6 of 40 land); ADR-085 condition 5	bug,owner:lead		
+2505	OPEN	Production	PROD-CONVO - Conversation Reliability	Measure the legacy classifier's own output on each router-hidden entry's served phrasings (2149 condition 5)	owner:lead,seam:catalog		
+2506	OPEN	Production	PROD-CONVO - Conversation Reliability	On OpenAI the router sends 'make handle mean mark it done' to complete_todo (and 'make take care of mean…' to clear_todos); by the code a todo can be completed	bug,owner:exec,priority: high		
+2507	OPEN	Production	PROD-CONVO - Conversation Reliability	On OpenAI the classifier misses the preference entry on three served phrasings (two land on complete_todo); ADR-085 condition 5	bug,owner:lead		
+2508	OPEN	Production	PROD-CONVO - Conversation Reliability	On OpenAI the classifier never names analyze_repository for its served phrasing (0 of 20); ADR-085 condition 5	bug,owner:lead		
+2509	OPEN	Production	PROD-CONVO - Conversation Reliability	On OpenAI the classifier names list_todos, not the project-todos read (6 of 40 land); ADR-085 condition 5	bug,owner:lead		
 2511	CLOSED	Production		Screen the router's live write ops on OpenAI's router model (gpt-4o-mini); rule-7 screens so far are Anthropic-only (2506 R3)	bug		NOT_PLANNED
-2510	OPEN	Production		Router rule-7 screen of the live write ops on OpenAI's router model (gpt-4o-mini): never run	owner:lead		
+2510	OPEN	Production	PROD-CONVO - Conversation Reliability	Router rule-7 screen of the live write ops on OpenAI's router model (gpt-4o-mini): never run	owner:lead		
 2512	CLOSED	Production		A todo is stored under a different title than the person typed ('zz handle the vendor call' stored as 'handle the vendor call', Anthropic, 3 of 3)	bug,owner:lead		COMPLETED
 2513	CLOSED	Production		[UX] While a todo confirm is pending, 'show my todos' gets a floor reply that offers the act again; and 'make handle mean mark it done' is answered as changing a preference that isn't set	UX,owner:lead		COMPLETED
 2514	OPEN	Fast Follow		Let 'make <word> mean <action>' set a meaning that isn't stored yet (reverses 955's 11-08 condition iii); after 2507 and 2510	owner:arch		
 2515	OPEN	Ongoing		Tests on main failed on a wall-clock bound again: test_feedback_performance took 57.45 ms against 50 ms, with the collector already paused	bug,owner:lead		
 2516	CLOSED	Production		Default LLM provider falls back to OpenAI when PIPER_DEFAULT_PROVIDER is unset (beta logs default=openai)	owner:arch		COMPLETED
-2517	OPEN	Production		[UX] Chat's document search: the no-results reply doesn't say it searched Notion only, so an uploaded file's absence reads as 'not in your file'	UX,owner:lead		
+2517	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] Chat's document search: the no-results reply doesn't say it searched Notion only, so an uploaded file's absence reads as 'not in your file'	UX,owner:lead		
 2518	CLOSED	Ongoing		Tests: test_cpu_usage_under_load asserts a share-of-CPU bound on a mock and failed main (88.8% against 80%)	owner:lead		COMPLETED
 2519	CLOSED	Production		'Piper has no key' in code: remove the server-key steps (get_api_key 1-2, startup validation, legacy global choice, principal-less Notion fallback)	owner:lead		COMPLETED
 2520	CLOSED	Production		A delete's not-found reply quotes a name the person didn't type ('handle the vendor call' quoted back as 'handle vendor call')	UX,owner:lead		COMPLETED
-2521	OPEN	Production		2513 residuals: blank lines after the dropped-confirm line; one-item delete wording; plural pair and OpenAI served reads	owner:lead		
+2521	OPEN	Production	PROD-HONESTY - Failed Reads Say So	2513 residuals: blank lines after the dropped-confirm line; one-item delete wording; plural pair and OpenAI served reads	owner:lead		
 2522	OPEN	Ongoing		Tests: test_a_pulled_image_with_another_digest_refuses_before_push failed main once with empty output from its stub-docker step	owner:lead		
-2523	OPEN	Production		Staging deploy fails on a Fly-side status -1 after the release command exited 0 (three times in two weeks): retry once on exactly that shape	owner:exec		
-2524	OPEN	Production		A date word in a todo ask is lifted by the router and then dropped ('add a todo: tomorrow call mom' stores 'call mom' with no due date)	owner:lead		
+2523	OPEN	Production	PROD-TECHDEBT - General Cleanup	Staging deploy fails on a Fly-side status -1 after the release command exited 0 (three times in two weeks): retry once on exactly that shape	owner:exec		
+2524	OPEN	Production	PROD-HONESTY - Failed Reads Say So	A date word in a todo ask is lifted by the router and then dropped ('add a todo: tomorrow call mom' stores 'call mom' with no due date)	owner:lead		
 2525	CLOSED	Production		On OpenAI a multi-todo create arrives as 'targets', which create doesn't read: nothing is stored and the person is told the ask wasn't caught (2510 screen)	owner:lead		COMPLETED
 2526	CLOSED	Production		'unlink <repo> from <project>' names an op that doesn't exist (unlink_repository) and gets 'I didn't recognize that'; chat's unlink_repo isn't reached	owner:lead		COMPLETED
-2528	OPEN	Production		Developer docs still list model keys as server environment variables (CONTRIBUTING, TECHNICAL-DEVELOPERS)	owner:docs		
-2529	OPEN	Production		Delete KeychainService.check_migration_status (dead after 2519; reads env model keys)	owner:lead		
-2531	OPEN	Production		Served read: 'change the status of issue N to Done' asks to close, and 'In Progress' names the fields; nothing changes without a yes	owner:web		
-2532	OPEN	Production		Self-hosters get versioned 0.9.x releases, not main: a tagged release channel, a cadence, and a tested update step	owner:arch		
-2533	OPEN	Production		Self-hosted beta for a small group: a supported, custody-checked way for others to reach the owner's copy (it binds to 127.0.0.1 today), and one tested second login	owner:lead		
-2534	OPEN	Production		Read long files in pieces: summaries and answers cover the whole document, not the first 3,000 characters	owner:lead		
+2528	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Developer docs still list model keys as server environment variables (CONTRIBUTING, TECHNICAL-DEVELOPERS)	owner:docs		
+2529	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Delete KeychainService.check_migration_status (dead after 2519; reads env model keys)	owner:lead		
+2531	OPEN	Production	PROD-CONVO - Conversation Reliability	Served read: 'change the status of issue N to Done' asks to close, and 'In Progress' names the fields; nothing changes without a yes	owner:web		
+2532	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Self-hosters get versioned 0.9.x releases, not main: a tagged release channel, a cadence, and a tested update step	owner:arch		
+2533	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Self-hosted beta for a small group: a supported, custody-checked way for others to reach the owner's copy (it binds to 127.0.0.1 today), and one tested second login	owner:lead		
+2534	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Read long files in pieces: summaries and answers cover the whole document, not the first 3,000 characters	owner:lead		
 2535	OPEN	Dot Releases (Post-MVP)		Indexing choices beyond the default: ask until 'always', and per-document exceptions (post-1.0)	owner:ppm		
 2536	CLOSED	Production		Seven LLM task names have no model config and fall through to the top model on Anthropic (every document summary runs on Opus)	owner:lead		COMPLETED
-2537	OPEN	Production		One helper for unwrapping a model's JSON from a code fence (six copies, each different)	owner:lead		
-2538	OPEN	Production		Self-host setup says it is using a saved key that the account copy then refuses; the first chat turn says to add a key	owner:arch		
+2537	OPEN	Production	PROD-TECHDEBT - General Cleanup	One helper for unwrapping a model's JSON from a code fence (six copies, each different)	owner:lead		
+2538	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Self-host setup says it is using a saved key that the account copy then refuses; the first chat turn says to add a key	owner:arch		
 2539	CLOSED	Production		'link owner/repo' with no project is not recognized on Anthropic (legacy name link_github_repo); on OpenAI the follow-up falsely says GitHub must be connected	owner:arch		COMPLETED
 2540	CLOSED	Production		Chat page: say more than 'Thinking...' when a turn takes longer than about 8 seconds	owner:lead		COMPLETED
 2541	CLOSED	Production		Chat has no path to a question about a document: 'how many bags did section 2 collect in harbor-report.pdf?' gets the summary, not the answer	owner:lead		COMPLETED
@@ -2325,38 +2325,38 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2543	CLOSED	Production		After a link question, the floor answers a released turn with a false claim that linking needs GitHub set up	owner:lead		COMPLETED
 2544	OPEN	Ongoing		Flaky test: a multi-intent pin compares two replies that include live git state, and fails when origin/main moves mid-test	owner:lead		
 2545	CLOSED	Production		'I think I'm tracking 1 project for you.' hedges an exact count from the person's own data (list_projects route); the other route says 'You have 3 active projects:'	owner:lead		COMPLETED
-2547	OPEN	Production		Per-account spend cap on the person's own key: count from provider usage, tell the person when it's reached, configurable over time	owner:lead		
+2547	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Per-account spend cap on the person's own key: count from provider usage, tell the person when it's reached, configurable over time	owner:lead		
 2548	CLOSED	Production		Piper steers model choice per task deliberately (tiers with reasons), including sub-steps and subagents on a person's key (BYOC)	owner:lead		COMPLETED
-2549	OPEN	Production		EPIC V1: Trust as visible grants: what Piper may do, readable and changeable by the person; Piper proposes a promotion from its track record	epic,owner:cxo		
-2550	OPEN	Production		EPIC V2: Learning from correction: a correction log the person can read; a repeated correction becomes a proposed, visible, undoable preference	epic,owner:arch		
-2551	OPEN	Production		EPIC V3: A standup that saves a check: decisions first, live not merged, whose problem and blocking marked, says what it couldn't read, commitments aging; invited on day one	epic,owner:cxo		
-2552	OPEN	Production		EPIC V4: One cadence: Piper wakes once a day, only within what the person has granted	epic,owner:arch		
-2553	OPEN	Production		EPIC D1: One document record: one parent record per document whatever its source; the dead code goes	epic,owner:lead		
-2554	OPEN	Production		EPIC D2: Erase and derived data follow the document; every new store named in erase_user's plan in the change that creates it	epic,owner:lead		
-2555	OPEN	Production		EPIC D3: Uploads indexed by default, locally (D3a local embeddings, D3b ingest on upload, D3c every readable type); the reply says it indexed	epic,owner:lead		
-2556	OPEN	Production		EPIC D4: Associations, not buckets: documents with projects and chats, many to many, documents first; associations confer no access	epic,owner:lead		
-2557	OPEN	Production		EPIC D5: Search covers every document Piper holds; Notion is one source; the reply says what it searched and what it didn't	epic,owner:arch		
-2558	OPEN	Production		EPIC D6: What Piper kept is visible and removable, per document; removal never touches the original	epic,owner:lead		
-2559	OPEN	Production		EPIC D7: Long documents read whole: summaries (served 12-05) and questions in pieces	epic,owner:lead		
-2560	OPEN	Production		EPIC D8: Document viewer and lifecycle	epic,owner:ppm		
-2561	OPEN	Production		EPIC S1: Self-hosted beta for a small group: owner setup, the key step, HTTPS group access on the owner's private network, releases	epic,owner:host		
-2562	OPEN	Production		On OpenAI a fact question about a person's file goes to the floor, which falsely says it can't read the file (2541 split; Anthropic answers)	owner:lead		
-2563	OPEN	Production		Chat answers 'what can you do without asking?' from the person's grants and points to the page (brings chat_invisible back to 32)	owner:lead		
-2564	OPEN	Production		CLI document commands all fail at bind: request_api_key(None) raises since the operator seam was deleted	owner:arch		
-2565	OPEN	Production		Upgrade the Anthropic SDK from 0.69.0 to a current 2.x release (effort and newer request shapes are not available on the pin)	owner:lead		
+2549	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	EPIC V1: Trust as visible grants: what Piper may do, readable and changeable by the person; Piper proposes a promotion from its track record	epic,owner:cxo		
+2550	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	EPIC V2: Learning from correction: a correction log the person can read; a repeated correction becomes a proposed, visible, undoable preference	epic,owner:arch		
+2551	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	EPIC V3: A standup that saves a check: decisions first, live not merged, whose problem and blocking marked, says what it couldn't read, commitments aging; invited on day one	epic,owner:cxo		
+2552	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	EPIC V4: One cadence: Piper wakes once a day, only within what the person has granted	epic,owner:arch		
+2553	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D1: One document record: one parent record per document whatever its source; the dead code goes	epic,owner:lead		
+2554	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D2: Erase and derived data follow the document; every new store named in erase_user's plan in the change that creates it	epic,owner:lead		
+2555	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D3: Uploads indexed by default, locally (D3a local embeddings, D3b ingest on upload, D3c every readable type); the reply says it indexed	epic,owner:lead		
+2556	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D4: Associations, not buckets: documents with projects and chats, many to many, documents first; associations confer no access	epic,owner:lead		
+2557	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D5: Search covers every document Piper holds; Notion is one source; the reply says what it searched and what it didn't	epic,owner:arch		
+2558	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D6: What Piper kept is visible and removable, per document; removal never touches the original	epic,owner:lead		
+2559	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D7: Long documents read whole: summaries (served 12-05) and questions in pieces	epic,owner:lead		
+2560	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D8: Document viewer and lifecycle	epic,owner:ppm		
+2561	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	EPIC S1: Self-hosted beta for a small group: owner setup, the key step, HTTPS group access on the owner's private network, releases	epic,owner:host		
+2562	OPEN	Production	PROD-CONVO - Conversation Reliability	On OpenAI a fact question about a person's file goes to the floor, which falsely says it can't read the file (2541 split; Anthropic answers)	owner:lead		
+2563	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Chat answers 'what can you do without asking?' from the person's grants and points to the page (brings chat_invisible back to 32)	owner:lead		
+2564	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	CLI document commands all fail at bind: request_api_key(None) raises since the operator seam was deleted	owner:arch		
+2565	OPEN	Production	PROD-TECHDEBT - General Cleanup	Upgrade the Anthropic SDK from 0.69.0 to a current 2.x release (effort and newer request shapes are not available on the pin)	owner:lead		
 2566	CLOSED	Ongoing		Flaky test: test_baseline_performance_consistency fails on a variance bound when the machine is busy (0.386 against 0.3)	owner:lead		COMPLETED
-2567	OPEN	Production		ROUTE-MILESTONE-DEADLINE: "when's the milestone deadline" is answered by the calendar meeting-time handler	owner:lead		
-2568	OPEN	Production		MODEL-TIER-DEFAULT: measure Claude Sonnet 5.5 on Anthropic's default tier	owner:lead		
-2572	OPEN	Production		USAGE-OVERVIEW: an admin page of usage per account (counts only), headed by who has used Piper in more than one session	owner:lead		
+2567	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTE-MILESTONE-DEADLINE: "when's the milestone deadline" is answered by the calendar meeting-time handler	owner:lead		
+2568	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	MODEL-TIER-DEFAULT: measure Claude Sonnet 5.5 on Anthropic's default tier	owner:lead		
+2572	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	USAGE-OVERVIEW: an admin page of usage per account (counts only), headed by who has used Piper in more than one session	owner:lead		
 2573	CLOSED	Production		PEOPLE-LIST: an admin people list for xian (waitlist, invited, account made, active), kept in beta's database and edited only by him	owner:lead		COMPLETED
 2576	CLOSED	Production		SECRET-SCANNING: Dependabot alerts, gitleaks over history once, then on push	owner:lead		COMPLETED
-2577	OPEN	Production		ROLLBACK: promote a known-good commit without a revert, and snapshot before a migration release	owner:lead		
-2578	OPEN	Production		REQUIREMENTS-SPLIT: split runtime from dev, drop unused pins (torch, transformers), add hashes	owner:lead		
+2577	OPEN	Production	PROD-INFRA - Infra & Security Hardening	ROLLBACK: promote a known-good commit without a revert, and snapshot before a migration release	owner:lead		
+2578	OPEN	Production	PROD-INFRA - Infra & Security Hardening	REQUIREMENTS-SPLIT: split runtime from dev, drop unused pins (torch, transformers), add hashes	owner:lead		
 2579	CLOSED	Production		COVERAGE-NUMBER: report a coverage number from the full-suite job	owner:lead		COMPLETED
-2580	OPEN	Production		CHAT-MODULE-CEILING: shrink-only line ceiling on intent_service.py, then an extraction plan	owner:lead		
+2580	OPEN	Production	PROD-TECHDEBT - General Cleanup	CHAT-MODULE-CEILING: shrink-only line ceiling on intent_service.py, then an extraction plan	owner:lead		
 2581	CLOSED	Production		LAYERING-RATCHET: count every import; pin services-to-web at 1 and routes-to-repository at 24	owner:lead		COMPLETED
-2582	OPEN	Production		ENGINE-PER-CALL: one event loop at start-up, then remove session_scope_fresh (plan first)	owner:arch		
-2583	OPEN	Production		PEOPLE-LIST-2: the Usage headline counts only accounts linked to a person on the people list; the code's test-account list goes	owner:lead		
+2582	OPEN	Production	PROD-TECHDEBT - General Cleanup	ENGINE-PER-CALL: one event loop at start-up, then remove session_scope_fresh (plan first)	owner:arch		
+2583	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	PEOPLE-LIST-2: the Usage headline counts only accounts linked to a person on the people list; the code's test-account list goes	owner:lead		
 2263	CLOSED			#1680 census gap: Piper's Notion writes (chat update-a-document, standup to Notion) write no audit row	UX		NOT_PLANNED
 2285	CLOSED			Calendar and Slack connect-failure toasts print the raw code ('Failed to connect: callback_failed') instead of a sentence	UX		NOT_PLANNED
 2289	CLOSED			GitHub card says 'Connected.' on a grant GitHub rejects: a 401 on the card's own login read should mark the binding stale			NOT_PLANNED
@@ -2381,9 +2381,10 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2574	OPEN	Ongoing		push-main.sh retries a pre-push hook refusal as a 'push race' and hides the hook's reason	owner:cio		
 2575	OPEN	Ongoing		Branch sweep log	owner:cio		
 2584	CLOSED	Production		STANDUP-IDENTITY: the standup route took its account from the request body (fixed, served 12-08)	owner:lead		COMPLETED
-2585	OPEN	Production		TESTS-UNDER-COVERAGE: ten integration tests error in set-up when the full suite runs under coverage, and pass without it	owner:lead		
-2586	OPEN	Production		COVERAGE-FLOOR: a floor at the measured coverage number in the daily workflow (never gates a push)	owner:lead		
-2587	OPEN	Production		DEPS-NARROW-UPGRADE: re-pin PyJWT, aiohttp, pypdf, GitPython to patched versions (chromadb moved to 2578)	owner:lead		
+2585	OPEN	Production	PROD-TECHDEBT - General Cleanup	TESTS-UNDER-COVERAGE: ten integration tests error in set-up when the full suite runs under coverage, and pass without it	owner:lead		
+2586	OPEN	Production	PROD-TECHDEBT - General Cleanup	COVERAGE-FLOOR: a floor at the measured coverage number in the daily workflow (never gates a push)	owner:lead		
+2587	OPEN	Production	PROD-INFRA - Infra & Security Hardening	DEPS-NARROW-UPGRADE: re-pin PyJWT, aiohttp, pypdf, GitPython to patched versions (chromadb moved to 2578)	owner:lead		
 2589	CLOSED	Production		ROUTERS-AT-IMPORT: mount the four API routers at import, not from the lifespan	owner:lead		NOT_PLANNED
-2588	OPEN	Production		ROUTERS-AT-IMPORT: mount the four lifespan-mounted API routers at import time; the route table must not change at start-up	owner:lead		
-2590	OPEN	Production		Beta sign-in page loads blank on a phone until scrolled down and right	UX,owner:lead		
+2588	OPEN	Production	PROD-TECHDEBT - General Cleanup	ROUTERS-AT-IMPORT: mount the four lifespan-mounted API routers at import time; the route table must not change at start-up	owner:lead		
+2590	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Beta sign-in page on a phone: the form renders below and to the right of the viewport, so the first screen looks blank	UX,owner:lead		
+2591	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC M1: Mobile and tablet: the app usable on a phone and a tablet	owner:cxo		
