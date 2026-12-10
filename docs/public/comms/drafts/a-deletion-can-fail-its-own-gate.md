@@ -75,7 +75,7 @@ caption: ''
   - (a) In layered safety, you don't know which layer is doing the work until you take one away on paper and measure.
   - (b) The part you call brittle may be propping up the part you trust.
   - (c) The fix that had been sitting unused since April (a wiring story, like "The Trust Gate That Wasn't").
-- Title: your lean (12-10) is "Taking Out the Tripwire", with "Chesterton's Word List" as a section heading (beat 3, where the fence check sits). Confirm it as final when you write the 12-10 footer, which teases it. The calendar row changes then.
+- Title: FINAL "Taking Out the Tripwire" (xian 12-10: the 12-10 footer teases it, and the calendar row carries it). "Chesterton's Word List" is a section heading (beat 3, where the fence check sits).
 - Slot: Sat 2026-12-12, insight. Dateline Nov 13 to 26. Shorten to Nov 13 if you drop beat 6.
 
 ## Sources by beat
