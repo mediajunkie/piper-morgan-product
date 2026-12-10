@@ -26,9 +26,9 @@ The "0.00 without" compares against a run that has no connector at all, so it sa
 > **What Piper sends your assistant.** When your assistant asks, Piper sends:
 > - your organization, projects and priorities, as you set them in Piper;
 > - the preferences you've confirmed in Piper;
-> - the open GitHub issues assigned to you (up to 50), in the repositories your GitHub connection can see, archived ones left out: number, title, repository, state, labels, assignees (GitHub usernames, which can include other people's), dates and link. Never the issue's text.
+> - the open GitHub issues assigned to you (up to 50), in the repositories your GitHub connection can see, archived ones left out: number, title, repository, state, labels, assignees (including anyone else assigned), dates and link. Never the issue's text.
 >
-> That's all. Piper calls no AI model to make it. Once sent, it's part of your conversation with the assistant, and that assistant's own terms cover it from there. If Piper can't read your profile or your issues, it says so rather than sending an empty list.
+> That's all. Piper calls no AI model to make it. Once sent, it's part of your conversation with the assistant, and that assistant's own terms cover it from there. Piper can't take it back from your assistant; to stop it being asked again, disconnect Piper in **Settings → Connected apps**. If Piper can't read your profile or your issues, it says so rather than sending an empty list.
 
 ## Open points for the reviewers
 
@@ -43,3 +43,10 @@ The "0.00 without" compares against a run that has no connector at all, so it sa
 - The scope uses the code's own phrase (`render_issues_scope`): "the repositories your GitHub connection can see", with archived repositories left out.
 - "Assignees" now says it can include other people's GitHub usernames (HOST's point to rule on).
 - Comms: the date and "Claude Code, a mocked connector" are dated enough, and the tool description hasn't changed since the eval.
+
+## Revised 12-10 after HOST's read (`01M9GV4P3F…`): HOST passes the paragraph
+
+- Added: "Piper can't take it back from your assistant; to stop it being asked again, disconnect Piper in Settings → Connected apps."
+- "assignees (including anyone else assigned)", in HOST's words.
+- The profile-or-issues wording and the scope phrase were already in from Comms' check. 2614 is filed for the preferences read.
+- **Remaining read: CXO** (the headline, and the words overall).
