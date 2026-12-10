@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 
 from web.router_initializer import RouterInitializer, include_router_once
 from web.router_initializer import router_key as _plugin_router_key
-from web.startup import APIRouterMountingPhase, _mount_plugin_routers_once
+from web.startup import _mount_plugin_routers_once
 
 
 def _router(prefix: str, *paths: str) -> APIRouter:
@@ -133,16 +133,42 @@ def test_mount_router_by_name_is_once_per_app_too():
     assert app.router.lifespan_context is lifespan
 
 
-async def test_the_api_router_phase_adds_nothing_on_a_second_start():
-    """The phase that mounts standup, learning, health and API keys from the lifespan."""
-    app = FastAPI()
-    await APIRouterMountingPhase.startup(app)
-    routes, lifespan = len(app.router.routes), app.router.lifespan_context
-    assert routes > 4
-    for _ in range(3):
-        await APIRouterMountingPhase.startup(app)
-    assert len(app.router.routes) == routes
-    assert app.router.lifespan_context is lifespan
+def test_the_route_table_at_import_is_the_table_that_serves_less_the_plugin_routes():
+    """Issue 2588 (Arch): no router but a plugin's is mounted by the lifespan, so the app
+    before start-up is the app that serves, apart from the plugin routers."""
+    import contextlib
+    import io
+
+    from fastapi.testclient import TestClient
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        from web.app import app
+
+        at_import = {
+            (r.path, tuple(sorted(getattr(r, "methods", None) or ()))) for r in app.router.routes
+        }
+        with TestClient(app):
+            after_start = {
+                (r.path, tuple(sorted(getattr(r, "methods", None) or ())))
+                for r in app.router.routes
+            }
+    added = after_start - at_import
+    assert at_import <= after_start
+    assert all(path.startswith("/api/v1/integrations/") for path, _ in added), sorted(added)
+    assert ("/api/v1/standup/today", ("GET",)) in at_import
+    assert ("/api/v1/health", ("GET",)) in at_import or any(
+        path.startswith("/api/v1/health") for path, _ in at_import
+    )
+
+
+def test_no_lifespan_phase_mounts_a_router_by_name():
+    import inspect
+
+    import web.startup as startup
+
+    source = inspect.getsource(startup)
+    assert "APIRouterMountingPhase" not in source
+    assert "RouterInitializer.mount_router" not in source
 
 
 def test_include_router_once_says_whether_it_included():
