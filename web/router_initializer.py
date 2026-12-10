@@ -38,6 +38,12 @@ def include_router_once(app, router) -> bool:
     the lifespan one level deeper per router, until start-up hit Python's recursion
     limit after about sixty starts in one process. The record lives on ``app.state``,
     which outlives a lifespan, so a restart of the same app adds nothing.
+
+    The key is the router's prefix and each route's path and methods. It does NOT
+    include a route's dependencies. A rebuilt router with the same routes and
+    different auth dependencies is therefore skipped, and the first one stays
+    mounted: do not rely on this function to re-mount a router with stronger auth
+    (HOST, 2026-12-09).
     """
     seen = getattr(app.state, "mounted_router_keys", None)
     if seen is None:

@@ -1290,3 +1290,5 @@ ts_local	account	config_dir	five_hour_pct	five_hour_reset	seven_day_pct	seven_da
 2026-12-09 18:23 PST	designinproduct.com	~/.claude	NO-WINDOW				usage-read.sh	five_hour is null (no open window); seven_day=61.0% resets 2026-12-10T04:00			
 2026-12-09 21:23 PST	pipermorgan.ai	~/.claude-pm	NO-WINDOW				usage-read.sh	five_hour is null (no open window); seven_day=85.0% resets 2026-12-11T04:59			
 2026-12-09 21:23 PST	designinproduct.com	~/.claude	NO-WINDOW				usage-read.sh	five_hour is null (no open window); seven_day=4.0% resets 2026-12-17T04:00			
+2026-12-10 00:23 PST	pipermorgan.ai	~/.claude-pm	NO-WINDOW				usage-read.sh	five_hour is null (no open window); seven_day=86.0% resets 2026-12-11T05:00			
+2026-12-10 00:23 PST	designinproduct.com	~/.claude	NO-WINDOW				usage-read.sh	five_hour is null (no open window); seven_day=5.0% resets 2026-12-17T04:00			
