@@ -489,6 +489,7 @@ ED_OUT=$(MAIL_EDIT_EXISTING="reviewed rename, test" MAIL_EDIT_REVIEWED="test pas
 git -C "$T/wtED" fetch -q origin
 [ "$ED_RC" = 0 ] && git -C "$T/wtED" show origin/main:mailboxes/cxo/inbox/memo-ed.md | grep -q "edited body" && ok "edit-existing lands the edit" || no "edit-existing did not land (rc $ED_RC): $ED_OUT"
 git -C "$T/wtED" log -1 --format=%B origin/main | grep -q "Mail-Edit-Existing: reviewed rename, test" && ok "reason in the commit body" || no "reason missing from the commit body"
+git -C "$T/wtED" log -1 --format=%B origin/main | grep -qE "Mail-Edit-Patch-Id: [0-9a-f]{40}" && ok "patch-id in the commit body" || no "patch-id missing from the commit body"
 printf 'brand new\n' > "$T/wtED/mailboxes/cxo/inbox/memo-new-ed.md"
 MAIL_EDIT_EXISTING="x" MAIL_EDIT_REVIEWED="y" PIPER_REPO="$T/wtED" bash "$V3" "mail(ed): sneak a new file" mailboxes/cxo/inbox/memo-new-ed.md >/dev/null 2>&1; ED_RC=$?
 git -C "$T/wtED" fetch -q origin
@@ -500,6 +501,7 @@ MAIL_EDIT_EXISTING="no reviewer" PIPER_REPO="$T/wtED" bash "$V3" "mail(ed): no r
 MAIL_EDIT_EXISTING="cap" MAIL_EDIT_REVIEWED="r" MAIL_EDIT_MAX=0 PIPER_REPO="$T/wtED" bash "$V3" "mail(ed): over cap" mailboxes/cxo/inbox/memo-ed.md >/dev/null 2>&1; ED_RC=$?
 [ "$ED_RC" = 2 ] && ok "edit mode over the cap is refused (rc 2)" || no "edit mode over the cap not refused (rc $ED_RC)"
 grep -q "reviewed=test pass" "$(git -C "$T/wtED" rev-parse --path-format=absolute --git-common-dir)/piper-mail-edit.log" && ok "edit use logged with its reviewer" || no "edit use not logged"
+grep -qE "patch_id=[0-9a-f]{40} reviewed=test pass" "$(git -C "$T/wtED" rev-parse --path-format=absolute --git-common-dir)/piper-mail-edit.log" && ok "the log carries the patch-id" || no "patch-id missing from the log"
 
 echo ""
 echo "── T-roster (12-09): mail-send runs the roster check on what the passed files add (made-up names) ──"

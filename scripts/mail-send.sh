@@ -151,7 +151,8 @@ fi
 # v4-only parties and is refused by both. MAIL_EDIT_EXISTING='<why>' skips only those three, and only after
 # every passed path is checked to exist on origin/main and on disk (no add, no delete, no move rides this
 # mode). It also needs MAIL_EDIT_REVIEWED='<the pass on this diff>' and takes at most MAIL_EDIT_MAX (500)
-# paths (HOST's conditions, 01M9F08FDC); each use is logged in the git common dir's piper-mail-edit.log. Every other guard here still runs: the subject, bearer, path-length, nesting, gravestone and
+# paths (HOST's conditions, 01M9F08FDC); the change's patch-id goes in the body and the log so it can be
+# compared with the diff the reviewer passed (HOST 01M9F0XM63); each use is logged in the git common dir's piper-mail-edit.log. Every other guard here still runs: the subject, bearer, path-length, nesting, gravestone and
 # retired-box guards above and below, the #1731 stale-base refusal and the #1840 intent check. The reason
 # goes into the commit body.
 EDIT_MODE=""
@@ -175,12 +176,15 @@ if [ -n "${MAIL_EDIT_EXISTING:-}" ]; then
         exit 1
     fi
     EDIT_MODE=1
+    # The patch-id of exactly this change (HOST, 01M9F0XM63): compare it with the id of the diff the reviewer passed.
+    PATCH_ID=$(G diff "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}" -- "$@" | G patch-id --stable | cut -d' ' -f1)
     MSG="$MSG
 
 Mail-Edit-Existing: $(printf '%s' "$MAIL_EDIT_EXISTING" | tr -s '[:space:]' ' ')
-Mail-Edit-Reviewed: $(printf '%s' "$MAIL_EDIT_REVIEWED" | tr -s '[:space:]' ' ')"
+Mail-Edit-Reviewed: $(printf '%s' "$MAIL_EDIT_REVIEWED" | tr -s '[:space:]' ' ')
+Mail-Edit-Patch-Id: ${PATCH_ID:-unknown}"
     EDIT_LOG="$(G rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/piper-mail-edit.log"
-    printf 'ts=%s branch=%s files=%s reviewed=%s reason=%s\n' "$(date +%Y-%m-%dT%H:%M:%S%z)" "$(G branch --show-current 2>/dev/null)" "$#" \
+    printf 'ts=%s branch=%s files=%s patch_id=%s reviewed=%s reason=%s\n' "$(date +%Y-%m-%dT%H:%M:%S%z)" "$(G branch --show-current 2>/dev/null)" "$#" "${PATCH_ID:-unknown}" \
         "$(printf '%s' "$MAIL_EDIT_REVIEWED" | tr -s '[:space:]' ' ')" "$(printf '%s' "$MAIL_EDIT_EXISTING" | tr -s '[:space:]' ' ')" >> "$EDIT_LOG" 2>/dev/null || true
     echo "mail-send: edit-existing mode ($# file(s), all on origin/main): stamp, draft-age and v4-route checks skipped; reason in the commit body." >&2
 fi
