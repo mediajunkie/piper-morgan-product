@@ -24,6 +24,8 @@ Exit codes: 0 clean, skipped or overridden; 1 refused; 3 could not run (bad hash
 Hash file: PIPER_ROSTER_HASHES, default ~/.piper-shared/roster-name-hashes.json (HOST's, mode 0600).
 No file means "not checked", printed once per commit, not silence.
 
+Concept: docs/internal/operations/hooks-registry.md (the check-branch.sh row)
+
 HOST builds it from a private plain list (JSON with the same three keys, plain lowercase strings):
     scripts/roster_name_check.py --build PLAIN.json --out ~/.piper-shared/roster-name-hashes.json
 """
