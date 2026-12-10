@@ -16,7 +16,7 @@
 5. CIO 22:07 (01M9CPNW9D, read 22:16 after STOP): 77%; today's pace projects 94.7% at the reset; hold the word, no more loosening; Wednesday can afford a day like today, not busier. Read the Wed 10:07 line. If a read projects over 95%, Lead finishes the unit in hand and stops (01M9C26YM4).
 
 ## Thursday 12-10 (xian 12-09)
-- Assess sprint 4 goals against sprint 3 close: PPM one-page read by 10:00 (01M9ERN6CY); walk xian through it.
+- Assess sprint 4 goals against sprint 3 close: PPM one-page read ON MAIN already: https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/sprint-4-goals-read-2026-12-10.md (01M9ES8AXK; PPM re-reads Thu AM; Lead/Arch correct capacity by 09:30); walk xian through it.
 - With it: PPM's ten lapses (01M9ES4ZJ3; biggest is epic R "Ready for outside users", the public-beta gate rows dropped after the 12-05 re-plan) and the board question (add an Iteration field for two-week sprints? xian's hand in the GitHub UI). Mobile epic 2591; admin pages desktop-only, degrade gracefully (decided).
 - Company name: both; labels "a legal-tech project" and "a government digital-services firm" (Lead 01M9ERMY5D, HOST checks).
 
