@@ -2,6 +2,8 @@
 
 **Author:** PPM, written 12-09 evening on xian's ask ("Tomorrow let's assess if Sprint 4's goals need any tweaking given the status at close of sprint 3", via Exec 01M9ERN6CY). Re-read Thu morning before Exec walks him through it. **Sprint 4:** Fri 12-11 to Thu 12-24, ratified 12-07. **Sprint 3:** all five goals met (Exec).
 
+**Pace note (12-09 `22:21`, Exec 01M9F9QDD8, CIO's 22:07 read at 85%):** Thursday is quiet until the 21:00 reset: no new builds, finish units in hand. 2577 now starts with 2578 after the reset, not Thursday morning. Sprint 4 starts Friday with fresh room.
+
 ## What landed early (from the outside review, 12-08 and 12-09)
 
 - **Served:** the standup identity fix (2584, P0); the narrow dependency upgrade (2587; it closes the one advisory path that was ours, crafted PDFs; waits on xian's fresh-sign-in check).
