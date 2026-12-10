@@ -431,22 +431,6 @@ class PluginInitializationPhase:
         print("🛑 Plugin system shutdown complete")
 
 
-class APIRouterMountingPhase:
-    """Phase 1.6: Mount API routers using factory pattern"""
-
-    @staticmethod
-    async def startup(app) -> None:
-        """Mount all configured API routers"""
-        # Phase 1.6: Mount API Routers using factory pattern (Issue #385 - INFR-MAINT-REFACTOR)
-        # This replaces 100+ lines of duplicate try/catch boilerplate
-        from web.router_initializer import RouterInitializer
-
-        RouterInitializer.mount_router(app, "web.api.routes.standup", "router", "Standup API")
-        RouterInitializer.mount_router(app, "web.api.routes.learning", "router", "Learning API")
-        RouterInitializer.mount_router(app, "web.api.routes.health", "router", "Health API")
-        RouterInitializer.mount_router(app, "web.api.routes.api_keys", "router", "API Keys API")
-
-
 class BackgroundCleanupPhase:
     """Background cleanup job for token blacklist (Issue #227 - CORE-USERS-JWT)"""
 
@@ -801,7 +785,6 @@ class StartupManager:
             ServiceRetrievalPhase,
             WebComponentsInitializationPhase,
             PluginInitializationPhase,
-            APIRouterMountingPhase,
             BackgroundCleanupPhase,
             AttentionDecayPhase,  # Issue #365: SLACK-ATTENTION-DECAY
             EthicsAuditCleanupPhase,  # Issue #1018 Phase 2: ethics_audit_log retention sweep
