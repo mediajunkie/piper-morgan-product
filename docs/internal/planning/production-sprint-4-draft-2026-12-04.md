@@ -24,6 +24,22 @@
 
 **The first cohort in and supported, and the product's behaviour the same on both providers.**
 
+## Re-ratified with tweaks, 12-10 (xian, about 09:50 in chat with Exec, 01M9GGYQ0X; recorded by PPM `09:50`)
+
+From PPM's read at sprint 3's close (`sprint-4-goals-read-2026-12-10.md`); all ten points as proposed. These **supersede** the goals below where they differ.
+1. **Goal 1 adds three served defects:** the 2590 viewport tag (xian: "CXO's view is sound. I concur."), 2267 (email sign-in once a username is set), 2106 (GitHub create on the personal token). "Add."
+2. **Goal 2 shrinks to a rule:** the OpenAI parity work moves when an account on OpenAI hits it. "Yes agreed."
+3. **Goal 3 (export steps 1 and 2) stays, and is the first to slide.** "yes."
+4. **Goal 4 becomes xian's hand only** (the projects sketch); Exec keeps the reminder.
+5. **The review's fixes stay first:** 2578 and 2577 from the Thu 21:00 reset, then the step 0s of 2580 and 2582, 2588, 2594 and 2595, 2601.
+6. **The Terms legal review (2063) starts:** Docs (owner) and PPM prepare the packet by **Thu 12-17**; xian engages the review. "yes agreed."
+7. **The board:** xian renames the "Sprint" field to "Epic" and adds a two-week-sprint field; PPM fills it for this sprint's set and reconciles again.
+8. **The ten lapses** go where PPM proposed (sprints 5 and 6, a readiness epic R), and are "prime items to cherrypick in sprint 4 or 5" if the team runs ahead.
+9. **The review's non-Major table** as proposed: in sprint 4, hiding unready links (done 12-10), the README, CIO's size cap and quiet-fire measure, the roster guard (done 12-09).
+10. **Q4: option A** (count `--no-verify` pushes; stop code pushes while main is red; migrations land from a green branch): https://github.com/mediajunkie/piper-morgan-product/issues/2603, CIO and Arch, sprint 4.
+
+Also in since ratification: mobile epic 2591 (only 2590's tag in sprint 4), the board groomed (12-09), 2600 (the mail move) for sprint 5. Capacity: about one M over Lead's rule; what gives, in order: export steps, then 2577 into sprint 5's first week.
+
 ## Goals
 
 ### First, ahead of other new work: the outside review's agreed Major findings (added `14:12` 12-08)

@@ -2399,3 +2399,14 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2600	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	MAIL-OUT-OF-PUBLIC-TREE: move the in-repo agent mail to a private place (sprint 5; no history rewrite)	owner:cio		
 2601	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	OWNERLESS-TABLES: every table is owner-bearing or listed with how it is scoped (ADR-079 D3 amendment)	owner:lead		
 2602	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] Learning page shows "Success Rate 0%" when nothing has been rated	UX,owner:lead		
+2603	OPEN	Production	PROD-TECHDEBT - General Cleanup	Q4 option A: count --no-verify pushes, stop code pushes while main is red, migrations from a green branch	owner:cio		
+2604	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	README-SAYS-WHAT-IT-IS: the repo's README states what Piper is, what works today and how mature it is	owner:docs		
+2605	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	PASSWORD-AND-2FA: change password and two-factor sign-in before a public beta	owner:lead		
+2606	OPEN	Ongoing		FIRE-READ-SIZE-CAP: a shrink-only byte ceiling on the files every fire reads	owner:cio		
+2607	OPEN	Ongoing		QUIET-FIRE-COST: measure what quiet fires cost, by seat	owner:cio		
+2608	OPEN	Ongoing		WAKE-ON-DEMAND-TRIAL: a one-sprint trial of waking seats on demand (xian decides)	owner:cio		
+2609	OPEN	Ongoing		ONE-RECORD-PER-CHANGE: a trial of recording each change once	owner:docs		
+2610	OPEN	Production	PROD-INFRA - Infra & Security Hardening	HARDENING-BATCH: headers, the rate-limit key, prefix-matched auth exemptions (first), upload filenames, labelled third-party text	owner:host		
+2611	OPEN	Ongoing		AGENT-PERMISSIONS: narrow the agents' tool permissions for unattended runs	owner:cio		
+2612	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	PLUGIN-ACCURACY: the plugin README's headline and a paragraph on what leaves Piper	owner:pa		
+2613	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	EPIC R: Ready for outside users: Terms and legal review, backups, support, incident notice, account safety, export	owner:ppm		
