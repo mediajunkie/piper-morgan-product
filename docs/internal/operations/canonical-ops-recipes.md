@@ -698,7 +698,7 @@ The rule:
    Arch ruled on 12-11 (01M9K6NWP3) that no ruleset can enforce it here: both rulesets carry only
    `deletion` and `non_fast_forward`, and a required status check can't be scoped to `alembic/`. So the
    pre-push hook enforces it (2624): a push to main that adds or edits `alembic/versions/` is refused
-   unless the newest completed Tests run for the pushed tip is a success (`gh run list --workflow test.yml --commit <tip> --status completed --limit 1`; a run still in progress refuses). It
+   unless the newest completed Tests run for the pushed tip is a success (`gh run list --workflow test.yml --commit <tip> --status completed --limit 1`). A run still in progress isn't counted: with no completed run the push refuses, and with an earlier green one it passes (HOST 01M9K8E3QT). It
    fails closed: if the runs can't be read, the migration waits. There is no override variable; a
    `--no-verify` push is the only way past, and `scripts/no-verify-count.py` counts it. Logged as
    `outcome=migration-green`, `migration-refused` or `migration-unreadable-refused`.

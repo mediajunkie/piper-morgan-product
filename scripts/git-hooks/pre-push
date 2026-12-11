@@ -377,8 +377,8 @@ fi
 # There is no override variable; `git push --no-verify` is the only way past, and no-verify-count.py
 # counts it.
 for tip in $mig_tips; do
-  # The newest completed run only (Arch 01M9K83KYZ): a green run followed by a failed re-run refuses, and
-  # a run still in progress refuses too.
+  # The newest completed run only (Arch 01M9K83KYZ): a green run followed by a failed re-run refuses. A run
+  # in progress isn't counted: no completed run refuses; an earlier green one passes (HOST 01M9K8E3QT).
   ok_runs="$(gh run list --repo mediajunkie/piper-morgan-product --workflow test.yml \
     --commit "$tip" --status completed --limit 1 --json conclusion -q '.[].conclusion' 2>/dev/null)"; rc_runs=$?
   if [ $rc_runs -ne 0 ]; then
