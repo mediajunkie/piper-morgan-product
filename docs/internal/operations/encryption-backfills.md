@@ -44,3 +44,7 @@ old code can read.
 
 A row the app re-saves while the backfill runs is left as the app wrote it: the UPDATE carries the
 plaintext filter, so a row that is already ciphertext matches nothing and counts as skipped.
+
+## Names-only counts on beta
+
+`scripts/beta_counts_names_only.py` (HOST's ask, 12-11) prints the counts HOST's custody record needs, as one command xian runs instead of hand-typed SQL: `repositories.deactivated`, `work_items.rows`, `work_items.naming_a_project`, and `secure_credentials.without_an_account_id`. It also prints `uploaded_files.encrypted`, `.plain` and `.missing_on_disk`: for each stored path it reads only the first seven bytes, looking for the `PMENC1:` marker. And it prints `chroma.pm_knowledge`, the collection's `.count()`, which reads no document, or "absent". That one is the only count that isn't a plain `SELECT`: it opens the app's Chroma store (a second process on the same volume) and only when the store's `chroma.sqlite3` already exists, so it never creates one. It prints no value (it reads stored paths to open the files, and never prints them), writes nothing, and on an error prints the error's class only. Each count stands alone, so one error doesn't hide the rest.

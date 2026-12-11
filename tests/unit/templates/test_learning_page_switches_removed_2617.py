@@ -43,6 +43,9 @@ def test_no_switch_no_save_button_no_noted_toast():
 def test_cxo_line_sits_above_the_data_management_card():
     html = _render()
     assert LINE in html
+    # CXO, after the served read: a heading over a sentence with no setting must not promise one.
+    assert '<h2 class="card-title">Notes Piper keeps</h2>' in html
+    assert "Privacy Settings" not in html
     assert html.index(LINE) < html.index("Data Management")  # "below" points at that card
 
 
