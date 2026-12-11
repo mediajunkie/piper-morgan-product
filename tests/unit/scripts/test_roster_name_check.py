@@ -187,3 +187,37 @@ def test_only_new_matches_stop(repo, hashes):
     subprocess.run(["git", "add", "a.md"], cwd=repo, check=True)
     r = run(repo, hashes)
     assert r.returncode == 1 and "a.md:2" in r.stderr, "a new listed token on the same line stops"
+
+
+def test_default_name_and_transitional_fallback(repo, hashes, tmp_path):
+    """12-11 rename (HOST 01M9K4T8C5): the default is the *secret* name, and the old name is read
+    only while the new one is absent, so the check is never off during HOST's mv."""
+    import os
+    import shutil
+
+    home = tmp_path / "home"
+    shared = home / ".piper-shared"
+    shared.mkdir(parents=True)
+    stage(repo, "the tester Quillon asked\n")
+
+    def run_default():
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in ("PIPER_ROSTER_HASHES", "PIPER_ROSTER_OVERRIDE")
+        }
+        env["HOME"] = str(home)
+        return subprocess.run(
+            ["python3", str(SCRIPT), "--staged"], cwd=repo, capture_output=True, text=True, env=env
+        )
+
+    r = run_default()
+    assert r.returncode == 0 and "NOT checked" in r.stderr, "neither name: not checked, said so"
+
+    shutil.copy(hashes, shared / "roster-name-hashes.json")
+    assert run_default().returncode == 1, "old name only: the fallback still refuses"
+
+    (shared / "roster-name-hashes.json").rename(shared / "roster-name-hashes-secret.json")
+    r = run_default()
+    assert r.returncode == 1, "new name only: refuses"
+    assert "roster-name-hashes.json" not in r.stderr

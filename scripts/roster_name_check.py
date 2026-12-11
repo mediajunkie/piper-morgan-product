@@ -36,13 +36,14 @@ between files counts as new in the destination, which is right.
 Exit codes: 0 clean, skipped or overridden; 1 refused; 3 could not run (bad hash file). The caller
 (.claude/hooks/check-branch.sh) blocks only on 1, so a broken check never blocks a commit; it says so.
 
-Hash file: PIPER_ROSTER_HASHES, default ~/.piper-shared/roster-name-hashes.json (HOST's, mode 0600).
+Hash file: PIPER_ROSTER_HASHES, default ~/.piper-shared/roster-name-hashes-secret.json (HOST's, mode
+0600; the name sits under the fleet's *secret* Read deny, HOST 01M9K4T8C5, 2026-12-11).
 No file means "not checked", printed once per commit, not silence.
 
 Concept: docs/internal/operations/hooks-registry.md (the check-branch.sh row)
 
 HOST builds it from a private plain list (JSON with the same three keys, plain lowercase strings):
-    scripts/roster_name_check.py --build PLAIN.json --out ~/.piper-shared/roster-name-hashes.json
+    scripts/roster_name_check.py --build PLAIN.json --out ~/.piper-shared/roster-name-hashes-secret.json
 """
 
 import argparse
@@ -56,7 +57,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-DEFAULT_FILE = Path.home() / ".piper-shared" / "roster-name-hashes.json"
+DEFAULT_FILE = Path.home() / ".piper-shared" / "roster-name-hashes-secret.json"
+# Transitional: the name before 12-11. Read only when the new name is absent, so the check is never
+# off while HOST renames the file. Comes out once the rename is done (HOST 01M9K4T8C5, step 3).
+OLD_DEFAULT_FILE = Path.home() / ".piper-shared" / "roster-name-hashes.json"
 CONTEXT_WORDS = ("tester", "invite", "alpha", "beta", "waitlist", "roster", "cohort", "redeem")
 EMAIL = re.compile(r"[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}")
 WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?", re.UNICODE)
@@ -257,6 +261,13 @@ def main(argv=None):
         build(args.build, args.out)
         return 0
 
+    if (
+        "PIPER_ROSTER_HASHES" not in os.environ
+        and args.hashes == str(DEFAULT_FILE)
+        and not DEFAULT_FILE.exists()
+        and OLD_DEFAULT_FILE.exists()
+    ):
+        args.hashes = str(OLD_DEFAULT_FILE)
     if not Path(args.hashes).exists():
         print(f"roster check: no hash file at {args.hashes}; names NOT checked.", file=sys.stderr)
         return 0
