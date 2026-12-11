@@ -691,12 +691,17 @@ The rule:
      and open a **draft** pull request to main. The Tests workflow runs on `pull_request`, not on a
      branch push, so the draft is what makes the branch's CI run;
    - land that same commit on main only once the pull request's Tests run is green. Then close the
-     pull request; the push to main is the landing, and point 1 follows;
+     pull request; the push to main is the landing, and point 1 follows. "That same commit" means the
+     pushed tip is the tested one: a seat that merges main in after the green run has a new tip, and
+     re-runs the draft pull request before landing (HOST 01M9K8CER2);
    - main never takes the migration first and is fixed after. The promotion gate is the backstop.
-   For now this is a convention. Arch ruled on 12-11 (01M9K6NWP3) that no ruleset can enforce it here: both
-   rulesets carry only `deletion` and `non_fast_forward`, and a required status check can't be scoped to
-   `alembic/`. The enforceable form is a pre-push check that fails closed:
-   https://github.com/mediajunkie/piper-morgan-product/issues/2624.
+   Arch ruled on 12-11 (01M9K6NWP3) that no ruleset can enforce it here: both rulesets carry only
+   `deletion` and `non_fast_forward`, and a required status check can't be scoped to `alembic/`. So the
+   pre-push hook enforces it (2624): a push to main that adds or edits `alembic/versions/` is refused
+   unless the newest completed Tests run for the pushed tip is a success (`gh run list --workflow test.yml --commit <tip> --status completed --limit 1`). A run still in progress isn't counted: with no completed run the push refuses, and with an earlier green one it passes (HOST 01M9K8E3QT). It
+   fails closed: if the runs can't be read, the migration waits. There is no override variable; a
+   `--no-verify` push is the only way past, and `scripts/no-verify-count.py` counts it. Logged as
+   `outcome=migration-green`, `migration-refused` or `migration-unreadable-refused`.
 
 **Tests do not use this database (xian approved a second test database on 2026-12-04; Arch, HOST and CIO
 ruled the shape, and Arch ruled the same day that tests never default to a database a person uses).** A
