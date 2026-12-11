@@ -15,7 +15,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 **With xian (via Exec):** 2608 trial decision (01M9K8HZTR; smallest answer: "(a) yes", "(a) and (b) yes" or "no").
 
 **Waiting on others:**
-- 2603 and 2624 hook install: Pard (asked mediajunkie `e6fb06b465`, addendum `7df352e0ff`); xian's paste the fallback. After install: `cmp` check; first push-seen line; HOST runs the harness; first no-verify number a week later at a Monday START.
+- 2603 and 2624 hook install: Pard's copy refused by auto mode (his memo, read 12-11); xian's paste (asked Exec 01M9K8MWQ4); xian's paste the fallback. After install: `cmp` check; first push-seen line; HOST runs the harness; first no-verify number a week later at a Monday START.
 - Roster rename: HOST writes the custody row (step 3 landed `a20964df8e`, told 01M9K653GR).
 - 2600: xian confirms and creates the private mail repo (asked Exec 01M9HVGWMF); then the Pard/Janus routing ask.
 
