@@ -29,7 +29,13 @@
 - Run the full suite once with that event counted. Leave it on beta for a day of normal use.
 - Expected: mismatches in tests, zero on hosted. If hosted shows any, that entry point is found and fixed first, and the rest of the plan waits.
 
-**Step 1: give tests one loop per session, or a per-loop engine for tests only.**
+**Amended 2026-12-11 (Arch, after step 0's count):** the suite already bypasses the global engine on the `session_scope` path, through conftest's autouse `_1452_session_scope_nullpool` fixture (a NullPool engine per test). Step 0 counted 2 mismatches on a clean suite (one each from `schema_validator` and `ethics_audit_cleanup_job`), with the weak-reference comparison. "Mismatches expected in tests" was wrong. The revised step 1 is below; the original text follows it, superseded.
+- A total-calls counter sits beside the mismatch counter (`get_session calls: N, loop mismatches: M`), so the suite's number has a denominator.
+- Step 1 is now: trace why each of the two stray callers reaches `get_session` past the fixture, and fix it. Then the suite reads 0. The fixture stays; no run without it.
+- The gate before step 2 is a day of beta's log after step 0's promotion (the count of `db_engine_loop_mismatch` and its `caller` values; xian's read, through Exec).
+- Step 4's suite pin guards callers that bypass `session_scope`; beta's log guards the server.
+
+**Step 1 (original, superseded 2026-12-11): give tests one loop per session, or a per-loop engine for tests only.**
 - Preferred: a test-session-scoped event loop in conftest. pytest-asyncio 0.21's `event_loop` fixture can be overridden at session scope. The global engine then lives on one loop for the whole run.
 - If test isolation needs per-test loops, the fallback is an autouse fixture that disposes the global engine after each test (`await db.close()`), so the next test opens a fresh one on its own loop.
 - Either way, the full suite with step 0's counter must read **zero** mismatches before step 2.

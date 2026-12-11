@@ -2044,7 +2044,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2245	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Capability reply suggests "connect my slack" and "connect my notion", which this beta refuses (#2236's list doesn't read BETA_OFFERED_CONNECTORS)	UX		COMPLETED
 2246	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] "How do I get help?" gets the capabilities list, with no way to reach a person	UX,owner:ppm		
 2247	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Slack as a source through Slack's hosted MCP: read, search and post as the asking user, on each user's own token (1.0 gate, xian 10-31)	owner:ppm		
-2126	OPEN	Ongoing	PROD-TECHDEBT - General Cleanup	Order-dependent test: test_inversion_multi_intent_unit4_1595::TestDefaultEmpty::test_flag_on_but_no_sibling_routed_is_the_same_turn fails under the full unit run, passes alone			
+2126	CLOSED	Ongoing	PROD-TECHDEBT - General Cleanup	Order-dependent test: test_inversion_multi_intent_unit4_1595::TestDefaultEmpty::test_flag_on_but_no_sibling_routed_is_the_same_turn fails under the full unit run, passes alone			NOT_PLANNED
 2248	OPEN	Production	PROD-TECHDEBT - General Cleanup	Flaky once: test_inversion_live_1595 in-category e2e failed in one full unit run, passes alone, in its directory and in the next full run	owner:ppm		
 2249	OPEN	Ongoing		Blog legacy-error audit: slugs vs titles, empty alt text, workDate equal to pubDate, missing captions			
 2250	CLOSED	Production		Status turns wait ~1.5 s for the #2197 milestone resolver even when no milestone is named: run it concurrently with the floor's gather			COMPLETED
@@ -2323,7 +2323,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2541	CLOSED	Production		Chat has no path to a question about a document: 'how many bags did section 2 collect in harbor-report.pdf?' gets the summary, not the answer	owner:lead		COMPLETED
 2542	CLOSED	Production		A cut or unparseable summary reply is shown to the person as 'Parsing Error'	owner:lead		COMPLETED
 2543	CLOSED	Production		After a link question, the floor answers a released turn with a false claim that linking needs GitHub set up	owner:lead		COMPLETED
-2544	OPEN	Ongoing		Flaky test: a multi-intent pin compares two replies that include live git state, and fails when origin/main moves mid-test	owner:lead		
+2544	CLOSED	Ongoing		Flaky test: a multi-intent pin compares two replies that include live git state, and fails when origin/main moves mid-test	owner:lead		COMPLETED
 2545	CLOSED	Production		'I think I'm tracking 1 project for you.' hedges an exact count from the person's own data (list_projects route); the other route says 'You have 3 active projects:'	owner:lead		COMPLETED
 2547	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Per-account spend cap on the person's own key: count from provider usage, tell the person when it's reached, configurable over time	owner:lead		
 2548	CLOSED	Production		Piper steers model choice per task deliberately (tiers with reasons), including sub-steps and subagents on a person's key (BYOC)	owner:lead		COMPLETED
@@ -2355,7 +2355,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2579	CLOSED	Production		COVERAGE-NUMBER: report a coverage number from the full-suite job	owner:lead		COMPLETED
 2580	OPEN	Production	PROD-TECHDEBT - General Cleanup	CHAT-MODULE-CEILING: shrink-only line ceiling on intent_service.py, then an extraction plan	owner:lead		
 2581	CLOSED	Production		LAYERING-RATCHET: count every import; pin services-to-web at 1 and routes-to-repository at 24	owner:lead		COMPLETED
-2582	OPEN	Production	PROD-TECHDEBT - General Cleanup	ENGINE-PER-CALL: one event loop at start-up, then remove session_scope_fresh (plan first)	owner:arch		
+2582	OPEN	Production	PROD-TECHDEBT - General Cleanup	ENGINE-PER-CALL: one event loop at start-up, then remove session_scope_fresh (plan first)	owner:lead		
 2583	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	PEOPLE-LIST-2: the Usage headline counts only accounts linked to a person on the people list; the code's test-account list goes	owner:lead		
 2263	CLOSED			#1680 census gap: Piper's Notion writes (chat update-a-document, standup to Notion) write no audit row	UX		NOT_PLANNED
 2285	CLOSED			Calendar and Slack connect-failure toasts print the raw code ('Failed to connect: callback_failed') instead of a sentence	UX		NOT_PLANNED
@@ -2397,7 +2397,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2598	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	PUBLIC-REPO-INVENTORY stage 2: classify the public files that may hold outside details or old findings (no removals)	owner:host		
 2599	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	ROSTER-GUARD: a local pre-commit check against a salted hash list of outside people's details (no seat holds the names)	owner:cio		COMPLETED
 2600	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	MAIL-OUT-OF-PUBLIC-TREE: move the in-repo agent mail to a private place (sprint 5; no history rewrite)	owner:cio		
-2601	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	OWNERLESS-TABLES: every table is owner-bearing or listed with how it is scoped (ADR-079 D3 amendment)	owner:lead		
+2601	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	OWNERLESS-TABLES: every table is owner-bearing or listed with how it is scoped (ADR-079 D3 amendment)	owner:lead		COMPLETED
 2602	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	[UX] Learning page shows "Success Rate 0%" when nothing has been rated	UX,owner:lead		COMPLETED
 2603	OPEN	Production	PROD-TECHDEBT - General Cleanup	Q4 option A: count --no-verify pushes, stop code pushes while main is red, migrations from a green branch	owner:cio		
 2604	CLOSED	Production	PROD-DIST - MCP Marketplace Distribution	README-SAYS-WHAT-IT-IS: the repo's README states what Piper is, what works today and how mature it is	owner:docs		COMPLETED

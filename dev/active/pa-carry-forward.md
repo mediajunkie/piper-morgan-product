@@ -8,9 +8,9 @@
 
 ---
 
-## Now (written 2026-12-11 14:17, before Pard's restart; replace, don't annotate)
+## Now (written 2026-12-11 15:49 WORK fire; replace, don't annotate)
 
-- **Served (12-11 14:05):** beta is on `11da29d767` (promotion 33), and MCP is on `10f4dc8530` (no restart since 12-04). Promotion reads are done through `11da29d767`; 12-11 had four, none with MCP impact: `e671f71b4f` (2621 standup encryption), `0a06ca004a` (repository delete), `1160b09fcc` (2595 start-up), and `11da29d767` (2614's code). `alembic` beta..main: empty.
+- **Served (re-checked 12-11 15:49, unchanged since 14:05):** beta is on `11da29d767` (promotion 33), and MCP is on `10f4dc8530` (no restart since 12-04; no deploy yet — xian hasn't dispatched). Promotion reads are done through `11da29d767`; 12-11 had four, none with MCP impact: `e671f71b4f` (2621 standup encryption), `0a06ca004a` (repository delete), `1160b09fcc` (2595 start-up), and `11da29d767` (2614's code). `alembic` beta..main: empty.
 - **2614 LANDED 12-11** (`0264d870ee`; Arch passed it as routine, `01M9KF7KJM…`). The MCP app serves it at its next deploy (xian's hand). **PZ's MCP deploy pre-read went to Exec `01M9KGNBAH…`: clear to go when xian chooses.** The deploy carries 2614, 2503 step 2 and 2578's smaller image; 2578's import test covers `main_mcp.py`, and the MCP libraries are in `requirements-runtime.txt`.
   - **After the dispatch, PZ reads four things:** `/health` (SHA and uptime); 2504's guard step line (its first served run); `what_piper_knows_about_me` on the seat connector (a healthy read has no `*_status` field; the failure path is pinned by tests only); and flyctl's time against 2471's 20 min.
   - **Then:** widen the plugin README's last sentence to all three reads, and close 2614's third row. The served-read plan is on 2614 (issuecomment-7635142445).

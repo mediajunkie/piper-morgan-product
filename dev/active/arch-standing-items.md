@@ -54,7 +54,4 @@
 
 *(filed 2026-12-04)* Condition iii (11-08) stands meanwhile. **Clearing condition**: 2507's lever lands and 2510's screen reads the preference sentences at the bar on both providers; then I rule.
 
-### 2516 default provider to Anthropic: served; hand the close on
-**Filed**: 2026-12-04
-
-*(filed 2026-12-04)* Code default ruled and built (203db40fd0), served on beta 1804c804d2 (validated). Remaining: acceptance row 3 (beta's env value recorded) rides xian's `fly secrets list` read (2519's card). **Clearing condition**: that read is recorded; then I move the label to the closer.
+### 2516 default provider to Anthropic: CLOSED 2026-12-06 (closed on GitHub: xian's secret-names read and fly.toml, per Exec 01M94MKRNS and 01M94MQZ2G). Row cleared 2026-12-11.
