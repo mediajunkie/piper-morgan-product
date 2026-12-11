@@ -19,8 +19,11 @@ from sqlalchemy import text
 from scripts.backfill_encrypt_standup_2621 import (
     JSON_TARGETS,
     TEXT_TARGETS,
+    BackfillStopped,
     backfill_all,
-    count_plaintext,
+    count_by_column,
+    require_encryptor,
+    verify_key,
 )
 from services.database.repositories import StandupConversationRepository
 from services.domain.models import (
@@ -136,52 +139,61 @@ async def test_an_update_stays_encrypted(db_session):
         await _delete(db_session, user_id)
 
 
+PLAIN = {
+    "turns": [{"user_message": TURN_TEXT, "assistant_response": REPLY_TEXT}],
+    "context": {"calendar_events": [{"title": EVENT_TITLE}]},
+    "standup_versions": [OLD_VERSION],
+    "partial_capture": {"yesterday": [], "today": [], "blockers": [{"display": BLOCKER}]},
+}
+TMP = "standup_conv_2621_tmp"
+
+
+async def _temp_table_with_one_plain_row(conn) -> None:
+    """A TEMP copy of the table (this connection only), so the shared test database's other
+    standup rows never meet this test's throwaway key."""
+    await conn.execute(
+        text(f"CREATE TEMP TABLE {TMP} (LIKE standup_conversations INCLUDING DEFAULTS)")
+    )
+    await conn.execute(
+        text(
+            f"INSERT INTO {TMP} (id, session_id, user_id, state, preferences, "
+            "current_standup, standup_versions, turns, context, partial_capture, "
+            "created_at, updated_at) VALUES ('p1', 's', 'u', 'initiated', '{}'::jsonb, :cs, "
+            "CAST(:sv AS jsonb), CAST(:t AS jsonb), CAST(:c AS jsonb), CAST(:pc AS jsonb), "
+            "now(), now())"
+        ),
+        {
+            "cs": STANDUP_TEXT,
+            "sv": json.dumps(PLAIN["standup_versions"]),
+            "t": json.dumps(PLAIN["turns"]),
+            "c": json.dumps(PLAIN["context"]),
+            "pc": json.dumps(PLAIN["partial_capture"]),
+        },
+    )
+
+
+async def _raw_tmp(conn) -> dict[str, str]:
+    cols = ", ".join(f'"{c}"::text' for c in COLUMNS)
+    return dict(zip(COLUMNS, (await conn.execute(text(f"SELECT {cols} FROM {TMP}"))).one()))
+
+
 @pytest.mark.usefixtures("_master_key_env")
 async def test_the_backfill_converts_old_plaintext_rows_once_and_the_count_reads_zero(db_session):
-    """Rows written before 2621 are plain; the backfill encrypts them in place, a re-run converts
-    nothing, each value decrypts to the original, and the names-only count is 0 on all five.
-
-    Runs against a TEMP copy of the table (visible to this connection only), so the shared test
-    database's other standup rows are never touched by this test's throwaway key.
-    """
-    tmp = "standup_conv_2621_tmp"
-    plain = {
-        "turns": [{"user_message": TURN_TEXT, "assistant_response": REPLY_TEXT}],
-        "context": {"calendar_events": [{"title": EVENT_TITLE}]},
-        "standup_versions": [OLD_VERSION],
-        "partial_capture": {"yesterday": [], "today": [], "blockers": [{"display": BLOCKER}]},
-    }
+    """Plain rows are encrypted in place, each read back before its batch commits; a re-run
+    converts nothing; every value decrypts to the original; the count is 0 on all five."""
     conn = await db_session.connection()
-    await conn.execute(
-        text(f"CREATE TEMP TABLE {tmp} (LIKE standup_conversations INCLUDING DEFAULTS)")
-    )
+    await _temp_table_with_one_plain_row(conn)
     try:
-        await conn.execute(
-            text(
-                f"INSERT INTO {tmp} (id, session_id, user_id, state, preferences, "
-                "current_standup, standup_versions, turns, context, partial_capture, "
-                "created_at, updated_at) VALUES ('p1', 's', 'u', 'initiated', '{}'::jsonb, :cs, "
-                "CAST(:sv AS jsonb), CAST(:t AS jsonb), CAST(:c AS jsonb), CAST(:pc AS jsonb), "
-                "now(), now())"
-            ),
-            {
-                "cs": STANDUP_TEXT,
-                "sv": json.dumps(plain["standup_versions"]),
-                "t": json.dumps(plain["turns"]),
-                "c": json.dumps(plain["context"]),
-                "pc": json.dumps(plain["partial_capture"]),
-            },
-        )
-
-        assert await count_plaintext(conn, tmp) == {c: 1 for c in COLUMNS}
+        before = await count_by_column(conn, TMP)
+        assert before == {c: {"rows": 1, "not_encrypted": 1} for c in COLUMNS}
 
         encryptor = FieldEncryptionService.from_env()
-        assert await backfill_all(conn, encryptor, tmp) == {c: 1 for c in COLUMNS}
-        assert await count_plaintext(conn, tmp) == {c: 0 for c in COLUMNS}
-        assert await backfill_all(conn, encryptor, tmp) == {c: 0 for c in COLUMNS}
+        assert await backfill_all(conn, encryptor, TMP) == {c: 1 for c in COLUMNS}
+        after = await count_by_column(conn, TMP)
+        assert after == {c: {"rows": 1, "not_encrypted": 0} for c in COLUMNS}
+        assert await backfill_all(conn, encryptor, TMP) == {c: 0 for c in COLUMNS}
 
-        cols = ", ".join(f'"{c}"::text' for c in COLUMNS)
-        raw = dict(zip(COLUMNS, (await conn.execute(text(f"SELECT {cols} FROM {tmp}"))).one()))
+        raw = await _raw_tmp(conn)
         joined = " ".join(raw.values())
         for phrase in (TURN_TEXT, REPLY_TEXT, STANDUP_TEXT, OLD_VERSION, EVENT_TITLE, BLOCKER):
             assert phrase not in joined
@@ -189,9 +201,67 @@ async def test_the_backfill_converts_old_plaintext_rows_once_and_the_count_reads
         contexts = dict(TEXT_TARGETS + JSON_TARGETS)
         token = raw["current_standup"]
         assert encryptor.decrypt(token[len(MARKER) :], contexts["current_standup"]) == STANDUP_TEXT
-        for column, original in plain.items():
+        for column, original in PLAIN.items():
             token = json.loads(raw[column])  # a JSON string holding the marker and token
             assert json.loads(encryptor.decrypt(token[len(MARKER) :], contexts[column])) == original
     finally:
-        await conn.execute(text(f"DROP TABLE IF EXISTS {tmp}"))
+        await conn.execute(text(f"DROP TABLE IF EXISTS {TMP}"))
         await db_session.rollback()
+
+
+@pytest.mark.usefixtures("_master_key_env")
+async def test_a_row_that_does_not_read_back_rolls_the_batch_back_and_stops(db_session):
+    conn = await db_session.connection()
+    await _temp_table_with_one_plain_row(conn)
+    await conn.commit()
+    try:
+        real = FieldEncryptionService.from_env()
+
+        class _Corrupting:
+            def encrypt(self, value, context):
+                return real.encrypt(value, context)
+
+            def decrypt(self, token, context):
+                return "something else"
+
+        with pytest.raises(BackfillStopped) as stopped:
+            await backfill_all(conn, _Corrupting(), TMP)
+        assert STANDUP_TEXT not in str(stopped.value)  # the message carries no content
+        raw = await _raw_tmp(conn)
+        assert raw["current_standup"] == STANDUP_TEXT  # rolled back: still the original
+    finally:
+        await conn.execute(text(f"DROP TABLE IF EXISTS {TMP}"))
+        await conn.commit()
+
+
+async def test_a_key_the_app_does_not_use_is_refused_before_any_write(db_session, monkeypatch):
+    """Condition 2: a value written under the app's key does not decrypt under another key."""
+    import base64 as b64
+    import os as _os
+
+    conn = await db_session.connection()
+    probe = "keyprobe_2621_tmp"
+    await conn.execute(text(f"CREATE TEMP TABLE {probe} (v text)"))
+    try:
+        monkeypatch.setenv("ENCRYPTION_MASTER_KEY", b64.b64encode(_os.urandom(32)).decode())
+        app_key = FieldEncryptionService.from_env()
+        await conn.execute(
+            text(f"INSERT INTO {probe} VALUES (:v)"),
+            {"v": MARKER + app_key.encrypt("an app value", "probe.v")},
+        )
+        assert await verify_key(conn, app_key, (probe, "v", "probe.v")) is True
+
+        monkeypatch.setenv("ENCRYPTION_MASTER_KEY", b64.b64encode(_os.urandom(32)).decode())
+        other_key = FieldEncryptionService.from_env()
+        with pytest.raises(BackfillStopped) as stopped:
+            await verify_key(conn, other_key, (probe, "v", "probe.v"))
+        assert "an app value" not in str(stopped.value)
+    finally:
+        await conn.execute(text(f"DROP TABLE IF EXISTS {probe}"))
+        await db_session.rollback()
+
+
+def test_writing_refuses_without_a_key(monkeypatch):
+    monkeypatch.delenv("ENCRYPTION_MASTER_KEY", raising=False)
+    with pytest.raises(BackfillStopped):
+        require_encryptor()

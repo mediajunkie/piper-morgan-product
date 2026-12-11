@@ -3,24 +3,30 @@
 Concept: docs/internal/operations/encryption-backfills.md
 
 The ORM types changed in 2621 (no DDL: the columns stay Text and JSONB). New writes are encrypted;
-a plain row still reads back, so the rollout is safe while rows are mixed. This converts the rows
-written before it, using the two recipes already run on beta:
+a plain row still reads back, so the deploy is safe while rows are mixed. This converts the rows
+written before it. HOST's conditions (01M9JNMBND) and Arch's (01M9JN27KM), in order:
 
-- ``current_standup`` (Text): 358-B's ``backfill_column``;
-- ``turns``, ``context``, ``standup_versions``, ``partial_capture`` (JSONB): 1305's
-  ``backfill_full_value``.
+1. **Count-only by default.** With no flag it prints, per column, the rows with content and the
+   rows not yet ciphertext, and writes nothing. Writing needs ``--write``.
+2. **Refuses without the key, and refuses a key the app does not use.** Before writing it
+   round-trips a throwaway value and decrypts one value the app already encrypted
+   (conversation_turns.user_message, encrypted since 358-B). A wrong key stops it before any write.
+3. **Reads back before a batch counts.** Every row it writes is read back raw, decrypted and
+   compared with the value it started from; one mismatch rolls the batch back and stops.
+4. **Prints no content.** Output is column names and counts. Errors print their class only, since a
+   message can echo a value. Nothing is copied to a file or a table.
+5. **Idempotent, no OFFSET.** An encrypted row stops matching the plaintext filter; a re-run
+   converts nothing.
+6. **Runs on beta by xian's hand** (through Exec), after the build is promoted and read. It makes no
+   outbound call.
 
-Idempotent and resumable: an encrypted row no longer matches the plaintext filter, so batches advance
-without OFFSET and a re-run converts nothing. REFUSES to run without ``ENCRYPTION_MASTER_KEY``.
+A value is ciphertext when it carries the types' own marker (``MARKER`` from
+services/security/encrypted_types.py): a Text value that starts with it, or a JSONB string that
+starts with it, which is exactly what ``EncryptedString`` and ``EncryptedJSON`` write.
 
-``--count`` needs no key and changes nothing: for each column it prints how many rows are not
-ciphertext. Names only, no values. Arch's condition: run it before and after; after must be 0 on all
-five.
-
-    POSTGRES_PORT=5433 venv/bin/python -m scripts.backfill_encrypt_standup_2621 --count
+    POSTGRES_PORT=5433 venv/bin/python -m scripts.backfill_encrypt_standup_2621
     ENCRYPTION_MASTER_KEY=<base64-32B> POSTGRES_PORT=5433 \
-        venv/bin/python -m scripts.backfill_encrypt_standup_2621
-    POSTGRES_PORT=5433 venv/bin/python -m scripts.backfill_encrypt_standup_2621 --count
+        venv/bin/python -m scripts.backfill_encrypt_standup_2621 --write
 
 The database comes from ``DATABASE_URL`` when set (as on beta), else the ``POSTGRES_*`` variables.
 """
@@ -29,14 +35,15 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
+import sys
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from scripts.backfill_encrypt_content_358b import backfill_column
-from scripts.backfill_encrypt_json_1305 import backfill_full_value, require_encryptor
 from services.database.session_factory import _get_database_url
 from services.security.encrypted_types import MARKER
+from services.security.field_encryption import FieldEncryptionService
 
 TABLE = "standup_conversations"
 
@@ -49,61 +56,171 @@ JSON_TARGETS = [
     ("partial_capture", "standup_conversations.partial_capture"),
 ]
 
+# A value the app already encrypted, to prove the key is the app's (condition 2).
+KEY_PROBE = ("conversation_turns", "user_message", "conversation_turns.user_message")
 
-async def count_plaintext(conn, table: str = TABLE) -> dict[str, int]:
-    """Rows per column whose value is not ciphertext. NULL and '' are not content and not counted.
 
-    ``table`` exists for the test, which runs against a temporary copy of the table.
+class BackfillStopped(Exception):
+    """Raised to stop the run; its message never holds row content."""
+
+
+def _plain_filter_text(column: str) -> str:
+    return f"{column} IS NOT NULL AND {column} <> '' AND {column} NOT LIKE :marker"
+
+
+def _plain_filter_json(column: str) -> str:
+    return (
+        f'"{column}" IS NOT NULL AND NOT ('
+        f"jsonb_typeof(\"{column}\"::jsonb) = 'string' "
+        f"AND (\"{column}\"::jsonb #>> '{{}}') LIKE :marker)"
+    )
+
+
+def _has_content_text(column: str) -> str:
+    return f"{column} IS NOT NULL AND {column} <> ''"
+
+
+def _has_content_json(column: str) -> str:
+    return f'"{column}" IS NOT NULL'
+
+
+async def count_by_column(conn, table: str = TABLE) -> dict[str, dict[str, int]]:
+    """Per column: rows with content, and rows whose value is not ciphertext. Selects no value."""
+    out: dict[str, dict[str, int]] = {}
+    targets = [(c, _has_content_text(c), _plain_filter_text(c)) for c, _ in TEXT_TARGETS] + [
+        (c, _has_content_json(c), _plain_filter_json(c)) for c, _ in JSON_TARGETS
+    ]
+    for column, has_content, plain in targets:
+        total = (
+            await conn.execute(text(f"SELECT count(*) FROM {table} WHERE {has_content}"))
+        ).scalar_one()
+        not_encrypted = (
+            await conn.execute(
+                text(f"SELECT count(*) FROM {table} WHERE {plain}"), {"marker": MARKER + "%"}
+            )
+        ).scalar_one()
+        out[column] = {"rows": total, "not_encrypted": not_encrypted}
+    return out
+
+
+def require_encryptor() -> FieldEncryptionService:
+    enc = FieldEncryptionService.from_env()
+    if enc is None:
+        raise BackfillStopped("ENCRYPTION_MASTER_KEY is unset; refusing to write")
+    return enc
+
+
+async def verify_key(conn, encryptor: FieldEncryptionService, probe=KEY_PROBE) -> bool:
+    """Condition 2. Round-trip a throwaway value, then decrypt one value the app wrote.
+
+    Returns True when an app-written value was found and decrypted; False when there was none to
+    check (the round trip still passed). Raises BackfillStopped on any mismatch.
     """
-    counts: dict[str, int] = {}
-    for column, _ in TEXT_TARGETS:
-        counts[column] = (
-            await conn.execute(
-                text(
-                    f"SELECT count(*) FROM {table} WHERE {column} IS NOT NULL "
-                    f"AND {column} <> '' AND {column} NOT LIKE :marker"
-                ),
-                {"marker": MARKER + "%"},
-            )
-        ).scalar_one()
-    for column, _ in JSON_TARGETS:
-        counts[column] = (
-            await conn.execute(
-                text(
-                    f'SELECT count(*) FROM {table} WHERE "{column}" IS NOT NULL AND NOT ('
-                    f"  jsonb_typeof(\"{column}\"::jsonb) = 'string' "
-                    f"  AND (\"{column}\"::jsonb #>> '{{}}') LIKE :marker)"
-                ),
-                {"marker": MARKER + "%"},
-            )
-        ).scalar_one()
-    return counts
+    sentinel = "2621 key check"
+    if encryptor.decrypt(encryptor.encrypt(sentinel, "backfill.keycheck"), "backfill.keycheck") != (
+        sentinel
+    ):
+        raise BackfillStopped("the key does not round-trip")
+    table, column, context = probe
+    token = (
+        await conn.execute(
+            text(f"SELECT {column} FROM {table} WHERE {column} LIKE :marker LIMIT 1"),
+            {"marker": MARKER + "%"},
+        )
+    ).scalar_one_or_none()
+    if token is None:
+        return False
+    try:
+        encryptor.decrypt(token[len(MARKER) :], context)
+    except Exception as exc:  # the class only; never the message
+        raise BackfillStopped(
+            f"the key does not decrypt a value the app wrote ({type(exc).__name__})"
+        ) from None
+    return True
 
 
-async def backfill_all(conn, encryptor, table: str = TABLE) -> dict[str, int]:
+async def _encrypt_column(conn, table, column, context, encryptor, is_json, batch) -> int:
+    """Encrypt one column's plaintext rows, reading each back before the batch commits."""
+    plain = _plain_filter_json(column) if is_json else _plain_filter_text(column)
+    select_value = f'"{column}"::text' if is_json else column
+    done = 0
+    while True:
+        rows = (
+            await conn.execute(
+                text(f"SELECT id, {select_value} FROM {table} WHERE {plain} LIMIT :lim"),
+                {"marker": MARKER + "%", "lim": batch},
+            )
+        ).fetchall()
+        if not rows:
+            return done
+        for rid, raw in rows:
+            original = json.loads(raw) if is_json else raw
+            payload = json.dumps(original, default=str) if is_json else original
+            token = MARKER + encryptor.encrypt(payload, context)
+            if is_json:
+                write = f'UPDATE {table} SET "{column}" = to_jsonb(CAST(:v AS text)) WHERE id = :id'
+            else:
+                write = f"UPDATE {table} SET {column} = :v WHERE id = :id"
+            await conn.execute(text(write), {"v": token, "id": rid})
+            stored = (
+                await conn.execute(
+                    text(f"SELECT {select_value} FROM {table} WHERE id = :id"), {"id": rid}
+                )
+            ).scalar_one()
+            stored_token = json.loads(stored) if is_json else stored
+            back = encryptor.decrypt(stored_token[len(MARKER) :], context)
+            if (json.loads(back) if is_json else back) != original:
+                await conn.rollback()
+                raise BackfillStopped(f"{column}: a row did not read back; batch rolled back")
+        await conn.commit()
+        done += len(rows)
+
+
+async def backfill_all(conn, encryptor, table: str = TABLE, batch: int = 200) -> dict[str, int]:
+    """Encrypt every plaintext row in the five columns. ``table`` exists for the test."""
     done: dict[str, int] = {}
     for column, context in TEXT_TARGETS:
-        done[column] = await backfill_column(conn, table, column, context, encryptor)
+        done[column] = await _encrypt_column(conn, table, column, context, encryptor, False, batch)
     for column, context in JSON_TARGETS:
-        done[column] = await backfill_full_value(conn, table, column, context, encryptor)
+        done[column] = await _encrypt_column(conn, table, column, context, encryptor, True, batch)
     return done
 
 
-async def _main(count_only: bool) -> None:
-    encryptor = None if count_only else require_encryptor()
+def _print_counts(label: str, counts: dict[str, dict[str, int]]) -> None:
+    for column, c in counts.items():
+        print(f"{label} {TABLE}.{column}: {c['rows']} rows, {c['not_encrypted']} not encrypted")
+
+
+async def _main(write: bool) -> int:
     engine = create_async_engine(_get_database_url(), pool_size=1, max_overflow=0)
     try:
         async with engine.connect() as conn:
-            if not count_only:
-                for column, n in (await backfill_all(conn, encryptor)).items():
-                    print(f"{TABLE}.{column}: encrypted {n} rows")
-            for column, n in (await count_plaintext(conn)).items():
-                print(f"{TABLE}.{column}: {n} rows not encrypted")
+            _print_counts("before" if write else "count", await count_by_column(conn))
+            if not write:
+                return 0
+            encryptor = require_encryptor()
+            checked = await verify_key(conn, encryptor)
+            print(
+                "key check: decrypted a value the app wrote"
+                if checked
+                else "key check: round trip only (no app-written ciphertext found to compare)"
+            )
+            for column, n in (await backfill_all(conn, encryptor)).items():
+                print(f"encrypted {TABLE}.{column}: {n} rows")
+            _print_counts("after", await count_by_column(conn))
+        return 0
     finally:
         await engine.dispose()
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--count", action="store_true", help="count only; change nothing")
-    asyncio.run(_main(parser.parse_args().count))
+    parser = argparse.ArgumentParser(description="2621: encrypt standup conversations' content")
+    parser.add_argument("--write", action="store_true", help="encrypt; without it, count only")
+    try:
+        sys.exit(asyncio.run(_main(parser.parse_args().write)))
+    except BackfillStopped as stop:
+        print(f"STOPPED: {stop}", file=sys.stderr)
+        sys.exit(1)
+    except Exception as exc:  # the class only; a message can echo a value
+        print(f"STOPPED: {type(exc).__name__}", file=sys.stderr)
+        sys.exit(1)
