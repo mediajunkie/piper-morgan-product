@@ -1403,3 +1403,9 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
   - `gh` counts lag after edits;
   - ruff before a script commit;
   - check an issue's milestone before naming it (12-10: I called 2490 Production; it's Fast Follow).
+
+**Restart handoff (12-11 14:17, Pard's restart notice; read this with the "Now" above):** the session log `dev/2026/12/11/2026-12-11-0633-ppm-code-log.md` holds the day; this is what is open.
+- **Plan:** Total 398, matching `gh`; map v365. Closed today and marked: 2604, 2602, 2620, 2623, 2617, 2619, 2578, 2587, 2594, 2595. Placed today: 2619 to 2625.
+- **Lead's order (01M9KGPCCS):** 2580 step 0, then 2582 step 0 (relabelled owner:lead on Arch's word, 01M9KH9Z5H), then 2622 (the census passed Arch with one correction), then 2618. 2622 and 2618 are sprint 4 pull-ins; the slide order is 2618, then 2622, then 2621. Mark each row when Lead closes it. 2601 is Lead's to close (Arch: done).
+- **Waiting on xian via Exec:** 2625 (delete his mobile prototype, 01M9KAR1WV); 2267's three-step served sign-in (option A, 01M9KH9AYM); 2624 and 2603's install; 2621's backfill commands; 2577's yes; plus the carried items (scope line, posture, Terms card and undo, vendor facts, five rows).
+- **Next owed by PPM:** the 2063 packet with Docs by Thu 12-17; the first Thursday checkbook on 12-17; STOP at 21:33.
