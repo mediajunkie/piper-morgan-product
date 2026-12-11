@@ -6,6 +6,7 @@ Handles PostgreSQL connections using asyncpg and SQLAlchemy
 import asyncio
 import os
 import sys
+import weakref
 from collections import Counter
 from types import FrameType
 from typing import Optional
@@ -54,7 +55,13 @@ class DatabaseConnection:
         self.engine = None
         self.async_session = None
         self._initialized = False
-        self._engine_loop_id: Optional[int] = None  # 2582 step 0: the loop the engine was made on
+        # 2582 step 0: the loop the engine was made on. A WEAK REFERENCE, not ``id(loop)``:
+        # CPython reuses a freed object's address, and pytest-asyncio makes and closes a loop per
+        # test, so a new loop often lands at the dead engine loop's address and an id comparison
+        # reads "same loop" on exactly the fault being counted (Arch measured 20 loops made and
+        # closed in a row: 2 distinct ids). The id is kept for the log event only.
+        self._engine_loop_ref: Optional["weakref.ReferenceType[asyncio.AbstractEventLoop]"] = None
+        self._engine_loop_id: Optional[int] = None
 
     async def initialize(self):
         """Initialize database connection"""
@@ -88,7 +95,9 @@ class DatabaseConnection:
         )
 
         self._initialized = True
-        self._engine_loop_id = id(asyncio.get_running_loop())
+        engine_loop = asyncio.get_running_loop()
+        self._engine_loop_ref = weakref.ref(engine_loop)
+        self._engine_loop_id = id(engine_loop)
         logger.info("Database connection initialized")
 
     def _build_database_url(self) -> str:
@@ -163,14 +172,17 @@ class DatabaseConnection:
             await self.initialize()
 
         # 2582 step 0: one structured event on a loop mismatch, then carry on as before.
-        current_loop_id = id(asyncio.get_running_loop())
-        if self._engine_loop_id is not None and current_loop_id != self._engine_loop_id:
+        # The comparison is by identity through the weak reference. A dead reference (None) is a
+        # mismatch too: the engine has outlived the loop its pool belongs to.
+        current_loop = asyncio.get_running_loop()
+        if self._engine_loop_ref is not None and self._engine_loop_ref() is not current_loop:
             caller = _caller_outside_database()
             LOOP_MISMATCHES[caller] += 1
             logger.warning(
                 "db_engine_loop_mismatch",
                 engine_loop_id=self._engine_loop_id,
-                current_loop_id=current_loop_id,
+                current_loop_id=id(current_loop),
+                engine_loop_alive=self._engine_loop_ref() is not None,
                 caller=caller,
             )
 
@@ -183,12 +195,14 @@ class DatabaseConnection:
                 # Close all connections in the pool gracefully
                 await self.engine.dispose()
                 self._initialized = False
+                self._engine_loop_ref = None
                 self._engine_loop_id = None
                 logger.info("Database connection closed")
             except Exception as e:
                 # Log but don't raise errors during cleanup
                 logger.warning(f"Error during database cleanup: {e}")
                 self._initialized = False
+                self._engine_loop_ref = None
                 self._engine_loop_id = None
 
 
