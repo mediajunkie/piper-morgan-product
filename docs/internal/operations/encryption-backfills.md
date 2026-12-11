@@ -22,10 +22,13 @@ unmarked value through), so the change is safe to deploy before the backfill run
 
 ## Running one on beta (xian's hand)
 
-The 2621 script also has a names-only count, `--count`, which needs no key and changes nothing. It
-prints, for each column, how many rows are not ciphertext. Arch's condition for 2621: run the count
-before and after the backfill; after must read 0 on all five columns. That number is what takes
-"Standups aren't encrypted yet" off /terms, /privacy and the Feature Guide.
+The 2621 script counts by default and writes only with `--write` (HOST's conditions). The count
+needs no key and prints, for each column, the rows with content and the rows not yet ciphertext:
+names and numbers only. With `--write` it first checks the key decrypts a value the app already
+wrote, then reads every row back before its batch commits. Arch's condition for 2621: the count
+before and after; after must read 0 on all five columns. That number is what takes "Standups
+aren't encrypted yet" off /terms, /privacy and the Feature Guide.
 
-Order: the deploy that carries the new types first, then the count, the backfill, the count again.
+Order: the deploy that carries the new types first, then the count, the backfill (`--write`, which
+prints its own before and after), and the count again on its own.
 HOST reads the before and after counts; the numbers go on the issue.
