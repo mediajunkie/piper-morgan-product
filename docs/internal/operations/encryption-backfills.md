@@ -32,3 +32,15 @@ aren't encrypted yet" off /terms, /privacy and the Feature Guide.
 Order: the deploy that carries the new types first, then the count, the backfill (`--write`, which
 prints its own before and after), and the count again on its own.
 HOST reads the before and after counts; the numbers go on the issue.
+
+## Rollback after a backfill is forward-only
+
+HOST's note, Arch's 2577 condition (12-11). Before `--write` runs, rolling back to the previous image
+is safe: plain rows still read. **After `--write`, the previous image cannot read the converted
+rows** (it finds a ciphertext string where it expects text, a list or an object), so recovery is a
+roll forward, not a redeploy of the previous image. Each backfill's promotion note names the
+previous image's sha and says this; 2577's rollback plan names every backfill that changed what
+old code can read.
+
+A row the app re-saves while the backfill runs is left as the app wrote it: the UPDATE carries the
+plaintext filter, so a row that is already ciphertext matches nothing and counts as skipped.

@@ -234,6 +234,49 @@ async def test_a_row_that_does_not_read_back_rolls_the_batch_back_and_stops(db_s
         await conn.commit()
 
 
+@pytest.mark.usefixtures("_master_key_env")
+async def test_a_row_the_app_resaves_mid_run_is_left_as_the_app_wrote_it(db_session):
+    """HOST's and Arch's fix: if the app saves the standup between the backfill's SELECT and its
+    UPDATE, the newer (already encrypted) value stands, and the row counts as skipped."""
+    conn = await db_session.connection()
+    await _temp_table_with_one_plain_row(conn)
+    try:
+        encryptor = FieldEncryptionService.from_env()
+        app_value = MARKER + encryptor.encrypt("the app's newer standup", "x")
+
+        class _AppSavesFirst:
+            """Forwards to the real connection; just before the first UPDATE, the 'app' writes."""
+
+            def __init__(self, real):
+                self._real, self._fired = real, False
+
+            async def execute(self, stmt, params=None):
+                if not self._fired and str(stmt).lstrip().upper().startswith("UPDATE"):
+                    self._fired = True
+                    await self._real.execute(
+                        text(f"UPDATE {TMP} SET current_standup = :v WHERE id = 'p1'"),
+                        {"v": app_value},
+                    )
+                return await self._real.execute(stmt, params or {})
+
+            async def commit(self):
+                await self._real.commit()
+
+            async def rollback(self):
+                await self._real.rollback()
+
+        skipped: dict[str, int] = {}
+        done = await backfill_all(_AppSavesFirst(conn), encryptor, TMP, skipped=skipped)
+
+        assert done["current_standup"] == 0 and skipped == {"current_standup": 1}
+        raw = await _raw_tmp(conn)
+        assert raw["current_standup"] == app_value  # the newer write stands
+        assert all(done[c] == 1 for c in COLUMNS if c != "current_standup")
+    finally:
+        await conn.execute(text(f"DROP TABLE IF EXISTS {TMP}"))
+        await db_session.rollback()
+
+
 async def test_a_key_the_app_does_not_use_is_refused_before_any_write(db_session, monkeypatch):
     """Condition 2: a value written under the app's key does not decrypt under another key."""
     import base64 as b64

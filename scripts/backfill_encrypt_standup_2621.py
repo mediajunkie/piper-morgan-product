@@ -139,7 +139,7 @@ async def verify_key(conn, encryptor: FieldEncryptionService, probe=KEY_PROBE) -
     return True
 
 
-async def _encrypt_column(conn, table, column, context, encryptor, is_json, batch) -> int:
+async def _encrypt_column(conn, table, column, context, encryptor, is_json, batch, skipped) -> int:
     """Encrypt one column's plaintext rows, reading each back before the batch commits."""
     plain = _plain_filter_json(column) if is_json else _plain_filter_text(column)
     select_value = f'"{column}"::text' if is_json else column
@@ -157,11 +157,22 @@ async def _encrypt_column(conn, table, column, context, encryptor, is_json, batc
             original = json.loads(raw) if is_json else raw
             payload = json.dumps(original, default=str) if is_json else original
             token = MARKER + encryptor.encrypt(payload, context)
+            # HOST's and Arch's fix: the plain filter rides the UPDATE too. If the app saved this
+            # standup since the SELECT (new code writes ciphertext), the row no longer matches,
+            # nothing is written, and the newer value stands. Counted as skipped, not converted.
             if is_json:
-                write = f'UPDATE {table} SET "{column}" = to_jsonb(CAST(:v AS text)) WHERE id = :id'
+                write = (
+                    f'UPDATE {table} SET "{column}" = to_jsonb(CAST(:v AS text)) '
+                    f"WHERE id = :id AND {plain}"
+                )
             else:
-                write = f"UPDATE {table} SET {column} = :v WHERE id = :id"
-            await conn.execute(text(write), {"v": token, "id": rid})
+                write = f"UPDATE {table} SET {column} = :v WHERE id = :id AND {plain}"
+            written = await conn.execute(
+                text(write), {"v": token, "id": rid, "marker": MARKER + "%"}
+            )
+            if written.rowcount == 0:
+                skipped[column] = skipped.get(column, 0) + 1
+                continue
             stored = (
                 await conn.execute(
                     text(f"SELECT {select_value} FROM {table} WHERE id = :id"), {"id": rid}
@@ -172,17 +183,28 @@ async def _encrypt_column(conn, table, column, context, encryptor, is_json, batc
             if (json.loads(back) if is_json else back) != original:
                 await conn.rollback()
                 raise BackfillStopped(f"{column}: a row did not read back; batch rolled back")
+            done += 1
         await conn.commit()
-        done += len(rows)
 
 
-async def backfill_all(conn, encryptor, table: str = TABLE, batch: int = 200) -> dict[str, int]:
-    """Encrypt every plaintext row in the five columns. ``table`` exists for the test."""
+async def backfill_all(
+    conn, encryptor, table: str = TABLE, batch: int = 200, skipped: dict[str, int] | None = None
+) -> dict[str, int]:
+    """Encrypt every plaintext row in the five columns; return rows converted per column.
+
+    ``skipped`` (optional) collects, per column, rows the app re-saved between the SELECT and the
+    UPDATE, which were left as the app wrote them. ``table`` exists for the test.
+    """
+    skipped = {} if skipped is None else skipped
     done: dict[str, int] = {}
     for column, context in TEXT_TARGETS:
-        done[column] = await _encrypt_column(conn, table, column, context, encryptor, False, batch)
+        done[column] = await _encrypt_column(
+            conn, table, column, context, encryptor, False, batch, skipped
+        )
     for column, context in JSON_TARGETS:
-        done[column] = await _encrypt_column(conn, table, column, context, encryptor, True, batch)
+        done[column] = await _encrypt_column(
+            conn, table, column, context, encryptor, True, batch, skipped
+        )
     return done
 
 
@@ -205,8 +227,12 @@ async def _main(write: bool) -> int:
                 if checked
                 else "key check: round trip only (no app-written ciphertext found to compare)"
             )
-            for column, n in (await backfill_all(conn, encryptor)).items():
-                print(f"encrypted {TABLE}.{column}: {n} rows")
+            skipped: dict[str, int] = {}
+            for column, n in (await backfill_all(conn, encryptor, skipped=skipped)).items():
+                print(
+                    f"encrypted {TABLE}.{column}: {n} rows; "
+                    f"{skipped.get(column, 0)} skipped (the app had already re-saved them)"
+                )
             _print_counts("after", await count_by_column(conn))
         return 0
     finally:
