@@ -267,6 +267,7 @@ push_sha=""
 push_count=0
 to_main=0
 main_ranges=""
+mig_tips=""
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$zero" ] && continue                   # branch deletion
   if [ "$remote_sha" = "$zero" ]; then
@@ -291,6 +292,9 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     if [ "$remote_ref" = "refs/heads/main" ]; then
       to_main=1
       main_ranges="$main_ranges ${remote_sha}..${local_sha}"
+      if printf '%s\n' "$files" | grep -qE '^alembic/versions/'; then
+        mig_tips="$mig_tips $local_sha"
+      fi
     fi
   fi
 done <<< "$pushes"
@@ -365,6 +369,31 @@ if [ "$to_main" = 1 ]; then
     fi
   fi
 fi
+
+# --- A migration lands from a green branch (2624; Arch's ruling 01M9K6NWP3, recipe 14 point 5). A push to
+# main that adds or edits alembic/versions/ is refused unless the pushed tip has a successful Tests
+# workflow run, which the draft pull request in recipe 14 produces. It FAILS CLOSED: if the runs can't
+# be read, the migration waits (migrations are rare, and a revert doesn't undo one a database ran).
+# There is no override variable; `git push --no-verify` is the only way past, and no-verify-count.py
+# counts it.
+for tip in $mig_tips; do
+  # The newest completed run only (Arch 01M9K83KYZ): a green run followed by a failed re-run refuses, and
+  # a run still in progress refuses too.
+  ok_runs="$(gh run list --repo mediajunkie/piper-morgan-product --workflow test.yml \
+    --commit "$tip" --status completed --limit 1 --json conclusion -q '.[].conclusion' 2>/dev/null)"; rc_runs=$?
+  if [ $rc_runs -ne 0 ]; then
+    echo "❌ pre-push: REFUSED. This push adds a migration, and the Tests runs for ${tip:0:10} couldn't be read. A migration waits for a readable green run (it fails closed)." >&2
+    red_main_log "migration-unreadable-refused" "tip=$tip"
+    exit 1
+  fi
+  if [ "$ok_runs" != "success" ]; then
+    echo "❌ pre-push: REFUSED. This push adds a migration, and the newest completed Tests run for ${tip:0:10} isn't a success (${ok_runs:-none})." >&2
+    echo "   Push it to a branch, open a draft pull request so Tests runs, and land this same commit when it's green (canonical-ops-recipes.md, recipe 14 point 5)." >&2
+    red_main_log "migration-refused" "tip=$tip"
+    exit 1
+  fi
+  red_main_log "migration-green" "tip=$tip"
+done
 
 key=""
 skey=""
