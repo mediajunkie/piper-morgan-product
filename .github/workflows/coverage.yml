@@ -23,7 +23,9 @@ name: Coverage (reported, not gating)
 
 on:
   schedule:
-    - cron: '30 11 * * *'  # daily, 03:30 Pacific in winter: a quiet hour for runners
+    # 2586 (Arch, 12-10): off the half hour. GitHub queues scheduled runs at :00 and :30 behind
+    # everyone else's; the :30 slot ran 14 to 17 hours late on 12-09, 12-10 and 12-11.
+    - cron: '37 11 * * *'  # daily, 03:37 Pacific in winter
   workflow_dispatch:
 
 permissions:
