@@ -16,6 +16,7 @@ from __future__ import annotations
 import ast
 import importlib.metadata as md
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,8 +26,13 @@ DOCKERFILE = ROOT / "Dockerfile"
 
 PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s;\\]+)")
 APP_DIRS = ("services", "web", "cli", "alembic")
-APP_FILES = ("main.py",)
+APP_FILES = ("main.py", "main_mcp.py")  # main_mcp.py: the MCP app's entry (Arch, 2578 review)
 DROPPED = {"torch", "transformers", "sentence-transformers"}
+
+# An import of a package that is not installed here has no owner in packages_distributions(),
+# so it would pass the runtime check silently. Optional imports guarded by try/except go here,
+# each with its reason. None today (Arch's 2578 review: closing that blind spot).
+OPTIONAL_UNOWNED: dict[str, str] = {}
 
 
 def _norm(name: str) -> str:
@@ -93,6 +99,7 @@ def test_every_package_app_code_imports_is_in_the_runtime_set():
     owners = md.packages_distributions()
     runtime = set(_pins(RUNTIME))
     outside: dict[str, set[str]] = {}
+    unowned: dict[str, set[str]] = {}
     for path in _app_files():
         try:
             tree = ast.parse(path.read_text())
@@ -109,9 +116,19 @@ def test_every_package_app_code_imports_is_in_the_runtime_set():
                 top = name.split(".")[0]
                 if (ROOT / top).is_dir() or (ROOT / f"{top}.py").exists():
                     continue  # first-party (services, web, ...), even when metadata claims it
-                for dist in owners.get(top, []):
+                if top in sys.stdlib_module_names or top in OPTIONAL_UNOWNED:
+                    continue
+                dists = owners.get(top, [])
+                if not dists:
+                    unowned.setdefault(top, set()).add(str(path.relative_to(ROOT)))
+                for dist in dists:
                     if _norm(dist) not in runtime:
                         outside.setdefault(_norm(dist), set()).add(str(path.relative_to(ROOT)))
+    assert not unowned, (
+        "app code imports modules no installed package provides (not first-party, not stdlib): "
+        f"{ {k: sorted(v)[:3] for k, v in unowned.items()} }. Pin the package in "
+        "requirements-runtime.in, or list a guarded optional import in OPTIONAL_UNOWNED with why."
+    )
     assert not outside, (
         "app code imports packages that are not in requirements-runtime.txt; add them to "
         f"requirements-runtime.in and recompile: { {k: sorted(v)[:3] for k, v in outside.items()} }"

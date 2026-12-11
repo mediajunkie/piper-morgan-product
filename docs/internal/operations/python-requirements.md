@@ -33,7 +33,10 @@ is listed there.
 `tests/unit/test_requirements_split_2578.py`: the two sets agree on every shared package, every
 runtime pin carries a hash, the Dockerfile installs only the runtime set, torch, transformers and
 sentence-transformers stay out, and every third-party package app code imports is in the runtime
-set. A runtime import of a test-only package fails that last test.
+set (app code: `services/`, `web/`, `cli/`, `alembic/`, `main.py`, `main_mcp.py`). A runtime import of a
+test-only package fails that test, and so does an import that no installed package provides
+(not first-party, not stdlib); a guarded optional import goes in the test's `OPTIONAL_UNOWNED`
+with its reason.
 
 ## Not covered
 
