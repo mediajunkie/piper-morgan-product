@@ -82,6 +82,7 @@ from services.intent_service.verified_inference import (
 )
 from services.intent_service.write_confirm_words import ConfirmWords
 from services.shared_types import EffectClass, IntentCategory
+from tests.utils.chat_path_source import chat_path_function_source
 
 # #2304: a consent check is built from the op's own words (write_confirm_words).
 _UPDATE_WORDS = ConfirmWords(
@@ -754,9 +755,6 @@ class TestKindLiteralDriftPins:
     def test_unmapped_kind_literal_matches_arm_site(self):
         """The intent_service arm site writes its kind as a literal too —
         grep-level pin so a rename there breaks here."""
-        import inspect
 
-        from services.intent import intent_service as isvc
-
-        src = inspect.getsource(isvc.IntentService._offer_status_close_clarification)
+        src = chat_path_function_source("_offer_status_close_clarification")
         assert '"unmapped_field_value_clarification"' in src

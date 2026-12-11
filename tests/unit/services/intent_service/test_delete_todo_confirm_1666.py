@@ -53,6 +53,7 @@ from services.intent_service.reminder_clear import variant_one_question
 from services.intent_service.workflow_dispatcher import get_action_workflows
 from services.intent_service.workflow_entries import register_default_workflows
 from services.shared_types import EffectClass, IntentCategory, Outwardness
+from tests.utils.chat_path_source import chat_path_source
 
 _USER = "3f7b8a52-1666-4b00-9e00-000000001666"  # valid UUID: survives principal parsing
 
@@ -213,8 +214,7 @@ class TestDeleteTodoRailEntries:
     def test_legacy_elif_removed(self):
         """Migration completion (#1411 precedent): the ungated elif branch is
         GONE — the rail is the single dispatch surface for delete_todo."""
-        with open("services/intent/intent_service.py", encoding="utf-8") as fh:
-            src = fh.read()
+        src = chat_path_source()
         assert 'mapped_action == "delete_todo"' not in src, (
             "the legacy delete_todo elif is back — it dispatches an ungated "
             "immediate delete (#1666's whole finding)"

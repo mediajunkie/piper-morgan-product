@@ -6,9 +6,7 @@ and a promise to search the whole workspace. CXO's words replace it; the
 developer clause is gone from every partner-facing Notion line.
 """
 
-import inspect
-
-from services.intent import intent_service as svc
+from tests.utils.chat_path_source import chat_path_function_source, chat_path_source
 
 CXO_LINE = (
     "I can't search your documents from chat yet, and I can't read your Notion pages "
@@ -17,19 +15,19 @@ CXO_LINE = (
 
 
 def test_the_search_handler_serves_cxo_line():
-    src = inspect.getsource(svc.IntentService._handle_search_documents_notion)
+    src = chat_path_function_source("_handle_search_documents_notion")
     assert "I can't search your documents from chat yet, and I can't read your " in src
     assert "entire Notion workspace" not in src
 
 
 def test_no_partner_facing_line_names_the_env_var():
-    assert "NOTION_API_KEY locally" not in inspect.getsource(svc)
+    assert "NOTION_API_KEY locally" not in chat_path_source()
 
 
 def test_the_analyze_and_update_handlers_serve_cxo_lines():
     """CXO 18:17: #2100's rule covers all three strings; no 'once connected' promise."""
-    analyze = inspect.getsource(svc.IntentService._handle_analyze_document_notion)
-    update = inspect.getsource(svc.IntentService._handle_update_document_notion)
+    analyze = chat_path_function_source("_handle_analyze_document_notion")
+    update = chat_path_function_source("_handle_update_document_notion")
     # #2138 (CXO and Arch, 2026-10-22): the analyze handler reads held files first,
     # so its Notion-unavailable branch never claims "can't analyze" and names no Notion.
     assert "I can't analyze your documents from chat yet" not in analyze
