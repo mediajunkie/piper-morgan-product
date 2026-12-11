@@ -35,7 +35,9 @@ These are the findings that change a sentence on a live page. Each is the reader
 
 ## Rulings and planned page changes since the second reads (12-11, newest source wins over a Part's own notes)
 
-Nothing below has landed on a page yet unless it says so. Each line names who owns it. When one lands, re-read the rows named.
+**Landed (Web, website commit d01d101, served and read back 12-11):** the /privacy set (deleting-your-data, conversations bullet, what-we-store with the standup clause and the feedback bullet, calendar paragraph, website improvement, cookies with the two cookie names). Rows PA21, PA38, PA41, PA52, PA54, PA56, PW08, PW12, PW30 now describe a page that has changed, so the verdict columns above still describe the page as it stood at draft 1 and need one more read by the readers. **Still not landed:** every Terms change (xian's card), the Sentry sentence (xian reads Vercel), and one leftover: /privacy's "Where it lives" still ends "the stored copies are encrypted", which is wider than the new what-we-store text (Web found it, Comms to word it). **Newer ruling:** issue 2622 (delete one conversation for good) is ruled by Arch as a purge at delete in one transaction with no window, so once served the page says deleting a conversation removes it and the hosting provider's backups can keep it up to about five days. Arch also fixed the repository sentence: the row goes when its last project link goes.
+
+Everything else below is still waiting unless it says so. Each line names who owns it. When one lands, re-read the rows named.
 
 | Change | Rows | Owner and state |
 |---|---|---|
