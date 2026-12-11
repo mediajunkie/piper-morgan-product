@@ -143,6 +143,9 @@ def derive_owner_models() -> dict[str, str]:
 # listed with its reason. A reason takes one of four forms: "through <parent>
 # (parent)", "system-wide: ...", "keyed by ...", or "none: ...". HOST reads each one.
 # Derived the same way as derive_owner_models (class bodies, not imported metadata).
+# The check verifies that each reason exists and has one of the four forms, NOT that it
+# is true: a "through <parent> (parent)" reader is not checked to resolve the parent's
+# owner. HOST's read of each reason and the D2b rule on the parent cover that (Arch).
 # ---------------------------------------------------------------------------
 
 OWNERLESS_BY_DESIGN: dict[str, str] = {
@@ -172,9 +175,11 @@ OWNERLESS_BY_DESIGN: dict[str, str] = {
         "person's content"
     ),
     "secure_credentials": (
-        "keyed by name: a per-person credential's name embeds the account "
-        "('<username>_<provider>_api_key'); every read goes through KeychainService, whose "
-        "reads without a principal the D2a rule counts"
+        "keyed by name: a per-person credential's name embeds the account id "
+        "('<account id>_<provider>_api_key': every per-person KeychainService call passes "
+        "the account id as its username argument), which the erase step matches; every "
+        "read and write goes through KeychainService, the GitHub PAT store included (via "
+        "UserAPIKeyService), and its reads without a principal the D2a rule counts"
     ),
     "slack_link_attempts": (
         "keyed by Slack identity (slack_user_id, slack_team_id): attempt times for the "
@@ -185,8 +190,11 @@ OWNERLESS_BY_DESIGN: dict[str, str] = {
         "day (the floored-action audit records no user, by HOST's bar)"
     ),
     "workflows": (
-        "none: read only by id (WorkflowRepository.find_by_id; no caller found 2026-12-10); the HTTP route, "
-        "GET /api/v1/workflows/{id}, answers a fixed status and reads no row"
+        "none: no reader or writer is reached: WorkflowRepository's find and create paths "
+        "have no caller, the one INSERT is in an unimported legacy file, and "
+        "GET /api/v1/workflows/{id} answers a fixed status and reads no row (checked "
+        "2026-12-10); a writer added later would make this a person's-words table with no "
+        "owner and no erase step"
     ),
     "work_items": (
         "none: refused at the route (2026-12-10, HOST's ruling): both work-items routes "
