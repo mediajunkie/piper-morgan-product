@@ -42,8 +42,34 @@ Columns: `q.med` and `w.med` are the median quiet fire and the median working fi
 3. **A quiet fire still costs about 225k,** the median across the seats that have them. The 101 KB of capped fire-read files (2606) is about 25k tokens of that. Most of the rest is the session's own accumulated context, re-read at each wake. So the length of a seat's session matters as much as the size of its files.
 4. **Lead's turns are the most expensive by far** (working fire median 2.1M, wake median 686k): 256M, 28% of the fleet, with the build work in its turns.
 
-## For 2608 (proposal, CIO and HOST)
+## For 2608: the proposal (CIO and HOST, draft for xian)
 
-On this data, waking on demand instead of on a schedule touches 5% of the cost. A trial that coalesces mail wakes (one wake for several memos that land within a few minutes, or the cc-hold for cc-only mail approved 10-16, whose state I haven't checked) would touch the 75%. The proposal should compare those two before xian decides. Next, two measures, both from the same transcripts: cost per wake against the session's age in hours (a fresh session or a compaction at STOP cuts the price of each wake, as coalescing cuts their number; Arch), and the share of wakes whose mail was only fyi or already handled. HOST's rule for any coalescing: keep an immediate wake for mail that carries a gate (review requests, promotion notices, decision requests) and batch the rest (HOST 01M9K67R41, Arch 01M9K6P27F). Then count how many wakes found mail already handled (the "if you already handled it, ignore this" case), which this report doesn't yet measure.
+Two more measures, from the same transcripts (12-11 11:05 PT, seven days, 1,884 wakes). The second read adds only the mail ids a wake prompt names, to look up each message's type, recipients and subject in the mail repo. It prints counts only.
+
+**What a wake carried:**
+
+| the wake's mail | wakes | share of wake cost |
+|---|---|---|
+| a task, decision request or ruling relay | 741 | 42% |
+| replies (often a review verdict) | 733 | 41% |
+| fyi that carries a gate (the seat in `to:`, an ack asked, a promotion notice or ruling) | 252 | 11% |
+| **fyi that could wait** (the seat only in `cc:`, no ack, not a promotion or ruling) | **130** | **3.6%** |
+| ids not resolved | 28 | 3% |
+
+**The context the session carried at the wake's first request:**
+
+| context at wake | wakes | median cost | share of wake cost |
+|---|---|---|---|
+| 100k-200k | 448 | 120k | 14% |
+| 200k-400k | 654 | 143k | 26% |
+| over 400k | 770 | 285k | 59% |
+
+**Proposal, a one-sprint trial:**
+- **(a) Cheaper wakes, the main lever.** Each seat's session is restarted fresh, or compacted, after its STOP entry and sign-off are written and pushed, never before. A seat in the middle of a custody read finishes it and restarts at the next STOP (HOST). Pard owns how a seat restarts. If the 770 wakes over 400k had cost the 200k-400k median, about 109M (12% of the week) would have been saved. That's a rough bound, not a forecast. **Rollback:** stop the restarts.
+- **(b) Fewer wakes, small.** An fyi in which the seat is only `cc:`, with no ack asked, and whose subject doesn't begin with "Promotion" or "Ruling", doesn't wake the seat. It's delivered at the seat's next scheduled fire, or with its next gate-carrying wake, whichever comes first. At most about 3.6% of wake cost (2.7% of the fleet). It's worth it only if it's cheap to build. **Rollback:** one switch back to waking on any new mail. **Guard:** no gate-carrying mail waited more than one fire, checked from the mail log.
+- **(c) Not proposed:** waking on demand in place of the schedule. Quiet scheduled fires are 5%, and the schedule is the liveness signal.
+- **Measure** with `scripts/fire-cost.py` and these two reads before and after. If it's simpler, start with (a) alone.
+
+An earlier figure in this thread said fyi wakes were 15% of wake cost. That counted every fyi. HOST's correction (promotion notices and fyi addressed to the seat carry a gate) brings it to 3.6%.
 
 Verified how: `python3 scripts/fire-cost.py --days 7`, run 2026-12-11 10:23 PT, output above verbatim. The parser's tests (`tests/unit/scripts/test_fire_cost.py`) pin the turn boundaries, single counting per request, the quiet rule and the weights. CIO's 21 fires match its three a day for seven days. The other seats' fire counts were not checked against their registry rows.
