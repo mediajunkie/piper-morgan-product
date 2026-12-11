@@ -169,3 +169,16 @@ def test_without_the_flag_send_is_unchanged(mail4, monkeypatch, tmp_path):
     _stub_repo(mail4, monkeypatch, _future_msgs(), sent)
     assert _send(mail4, tmp_path) == 0
     assert len(sent) == 1 and "Sent with unread mail" not in sent[0]
+
+
+def test_refusal_says_which_ids_are_acked_but_unread(mail4, monkeypatch, tmp_path, capsys):
+    """Arch 12-10: an acked id named 'unread' next to an inbox reading 0 looked like a bug."""
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs(), sent)
+    monkeypatch.setattr(mail4, "acks", lambda tip, role: {"U1": "done"})
+    assert _send(mail4, tmp_path, "--require-read") == 2
+    err = capsys.readouterr().err
+    u1 = next(line for line in err.splitlines() if "U1" in line)
+    u2 = next(line for line in err.splitlines() if "U2" in line)
+    assert "(acked, never printed by read here)" in u1
+    assert "(unacked)" in u2
