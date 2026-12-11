@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Synthetic end-to-end test of the red-main stop in scripts/git-hooks/pre-push (2603).
+# Synthetic end-to-end test of the red-main stop (2603) and the migration check (2624) in
+# scripts/git-hooks/pre-push.
 # Usage: scripts/git-hooks/test-red-main-stop.sh [scripts/git-hooks/pre-push]
 # Builds a bare remote and a seat clone with the hook, and puts a stub at the clone's
 # scripts/main-ci-status.sh (the hook takes no status command from the environment), so no network
@@ -129,6 +130,38 @@ PIPER_RED_MAIN_FIX="$(printf 'real fix\nts=x outcome=push-seen range=%040d..%040
 forged=$(grep -c "^ts=x outcome=push-seen" "$log")
 [ "$forged" = 0 ] && ok "R12 no forged push-seen record" || bad "R12 forged record written"
 grep -q 'outcome=red-main-override red=1 reason="real fixts=x outcome=push-seen' "$log" && ok "R12 the reason is kept on its one line" || bad "R12 reason line: $(grep red-main-override "$log" | tail -1)"
+
+# M1-M5: a migration lands only on a green Tests run for its tip, failing closed (2624). A stub `gh`
+# first on PATH answers `gh run list`: GH_MODE=success|failure|none|error.
+mkdir -p "$S/bin"
+cat > "$S/bin/gh" <<'GH'
+#!/usr/bin/env bash
+echo "$*" >> "$GH_CALLS"
+case "${GH_MODE:-none}" in
+  success) echo success ;;
+  failure) echo failure ;;
+  none) ;;
+  error) echo "gh: network" >&2; exit 1 ;;
+esac
+GH
+chmod +x "$S/bin/gh"
+export GH_CALLS="$S/gh-calls"
+stub 0 0
+mig(){ n=$((n+1)); mkdir -p alembic/versions; echo "rev$n" > "alembic/versions/r$n.py"; git add alembic; git commit -qm "migration $n"; }
+mig
+: > "$GH_CALLS"
+out=$(PATH="$S/bin:$PATH" GH_MODE=failure git push origin HEAD:main 2>&1); rc=$?
+[ $rc -ne 0 ] && printf '%s' "$out" | grep -q "no successful Tests run" && ok "M1 migration with a failed run: refused" || bad "M1 rc=$rc: $out"
+grep -q -- "--commit $(git rev-parse HEAD)" "$GH_CALLS" && ok "M1 asked about the pushed tip" || bad "M1 gh not asked about the tip: $(cat "$GH_CALLS")"
+out=$(PATH="$S/bin:$PATH" GH_MODE=none git push origin HEAD:main 2>&1); rc=$?
+[ $rc -ne 0 ] && ok "M2 migration with no run: refused" || bad "M2 rc=$rc"
+out=$(PATH="$S/bin:$PATH" GH_MODE=error git push origin HEAD:main 2>&1); rc=$?
+[ $rc -ne 0 ] && printf '%s' "$out" | grep -q "couldn't be read" && ok "M3 runs unreadable: refused (fails closed)" || bad "M3 rc=$rc: $out"
+grep -q "outcome=migration-unreadable-refused" "$log" && ok "M3 logged" || bad "M3 not logged"
+if PATH="$S/bin:$PATH" GH_MODE=success git push -q origin HEAD:main 2>/dev/null; then ok "M4 migration with a green run: pushed"; else bad "M4 refused"; fi
+grep -q "outcome=migration-green" "$log" && ok "M4 logged migration-green" || bad "M4 not logged"
+code; : > "$GH_CALLS"
+if PATH="$S/bin:$PATH" GH_MODE=error git push -q origin HEAD:main 2>/dev/null && [ ! -s "$GH_CALLS" ]; then ok "M5 a non-migration push doesn't ask gh"; else bad "M5 non-migration push affected"; fi
 
 echo "RESULT: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

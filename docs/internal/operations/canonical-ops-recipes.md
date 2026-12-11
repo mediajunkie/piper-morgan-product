@@ -693,10 +693,13 @@ The rule:
    - land that same commit on main only once the pull request's Tests run is green. Then close the
      pull request; the push to main is the landing, and point 1 follows;
    - main never takes the migration first and is fixed after. The promotion gate is the backstop.
-   For now this is a convention. Arch ruled on 12-11 (01M9K6NWP3) that no ruleset can enforce it here: both
-   rulesets carry only `deletion` and `non_fast_forward`, and a required status check can't be scoped to
-   `alembic/`. The enforceable form is a pre-push check that fails closed:
-   https://github.com/mediajunkie/piper-morgan-product/issues/2624.
+   Arch ruled on 12-11 (01M9K6NWP3) that no ruleset can enforce it here: both rulesets carry only
+   `deletion` and `non_fast_forward`, and a required status check can't be scoped to `alembic/`. So the
+   pre-push hook enforces it (2624): a push to main that adds or edits `alembic/versions/` is refused
+   unless the pushed tip has a successful Tests run (`gh run list --workflow test.yml --commit <tip>`). It
+   fails closed: if the runs can't be read, the migration waits. There is no override variable; a
+   `--no-verify` push is the only way past, and `scripts/no-verify-count.py` counts it. Logged as
+   `outcome=migration-green`, `migration-refused` or `migration-unreadable-refused`.
 
 **Tests do not use this database (xian approved a second test database on 2026-12-04; Arch, HOST and CIO
 ruled the shape, and Arch ruled the same day that tests never default to a database a person uses).** A
