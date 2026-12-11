@@ -1,6 +1,6 @@
 # Draft: the repo README's opening (issue 2604)
 
-**Status:** Docs draft, 2026-12-11, for Comms' claim-check and then CXO's read of the words (the issue's two acceptance lines). Nothing lands in README.md before both. No semicolons (CXO's rule). Every line below is taken from a page xian already approved or a doc a role has passed, and the right column says which. **Not yet re-verified against the served app today: that is the claim-check's job.**
+**Status:** Docs draft v2, 2026-12-11 04:30 after Comms' claim-check (no fails, two lines changed) and CXO's read (Learning line and first not-yet line rewritten, install-steps sentence passed). **One hold: the word "export" waits on Web's single click of Export My Data (JSON), then the README lands.** The first draft's wording is replaced below. Nothing lands in README.md before both. No semicolons (CXO's rule). Every line below is taken from a page xian already approved or a doc a role has passed, and the right column says which. **Not yet re-verified against the served app today: that is the claim-check's job.**
 
 **Where it goes:** replaces README.md lines 1 to 8 (the title, the three badges stay, the one-line tagline goes). Everything from "Quick Start" down stays as it is for now.
 
@@ -17,18 +17,18 @@ Piper Morgan is an assistant for people who own a product. It keeps your picture
 
 - Standups without the prep, from your GitHub and your calendar.
 - Questions about your GitHub issues and your calendar, asked in your own words. The calendar is read-only.
-- What Piper has learned about how you work, which you can see and tell it to forget.
+- A Learning page that shows how much Piper has noticed about how you work, with buttons to export it or clear it.
 - A document you upload, which you can ask Piper to summarize by name.
 - Your own model key, Anthropic or OpenAI. Piper holds no model key of its own.
 
 ## What isn't there yet
 
-- Deleting a single conversation, exporting your conversations and to-dos, and undo.
+- Deleting a conversation for good, deleting your account in the app, exporting your conversations and to-dos, and undo.
 - Searching across your uploads. Piper reads one uploaded file when you name it.
 
 ## How mature it is
 
-A private beta. The hosted beta at beta.pipermorgan.ai is by invitation, and you will hit rough edges. You can also run your own copy with the [self-host guide](docs/installation/self-host-guide.md), tested end to end on Linux. A Mac that has never run Piper and Windows are not tested yet.
+A private beta. The hosted beta at beta.pipermorgan.ai is by invitation, and you will hit rough edges. You can also run your own copy with the [self-host guide](docs/installation/self-host-guide.md). Its install steps are tested end to end on Linux. A Mac that has never run Piper and Windows are not tested yet.
 ```
 
 ## Where each line comes from (for the claim-check)
