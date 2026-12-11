@@ -186,3 +186,7 @@ recommend a specific token threshold as the trigger rather than a time-based one
 roles). MANIFEST read-instruction claim confirmed by grepping every skill and CLAUDE.md for
 `MANIFEST` and finding no content-read instruction outside a test fixture. MANIFEST sizes measured
 directly (`wc -c`). Everything else in this doc is a proposal, not a finding, and is written as such.
+
+## 2606: a shrink-only byte ceiling on the files every fire reads (CIO, 2026-12-11)
+
+`scripts/fire-read-size-cap.py` caps the duty-cycle skill (84,681 bytes) and `CLAUDE.md` (16,230) at their 12-11 sizes, in the lint workflow. Over its ceiling fails; more than 1 KB under fails too, until the ceiling comes down in the same commit, so the number only goes down. The trim of the skill into a short procedure plus a history file follows, lowering the ceiling as it lands. `--report` lists the per-seat carry-forward and standing-items files, advisory only: on 12-11 they were 22 files, 1,568,361 bytes, against 100,911 for the two capped files. Shrinking those is each seat's own job; this check only makes the size visible.
