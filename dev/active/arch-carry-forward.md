@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-10 21:27 PST (STOP)
+last_updated: 2026-12-11 06:45 PST (START)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,16 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+
+**12-11 so far (to START 06:27):** main 13/13 green; beta still `9768a7c1de`. The 2063 legal packet is read for my rows (mail 01M9JJ9CWN). Rulings today, all in decisions.log:
+- 2619: repositories are removed (unlink deletes the row on its last link); settings are described, not deleted.
+- 2622: a conversation is purged at delete.
+- Finding 1: keep the #960 calendar baseline.
+- 2578: passes with four conditions (01M9JN2RYZ).
+- 2621: filed by me; no DDL; five columns; the count is taken by column (01M9JN27KM).
+- 2617: remove the four Learning switches.
+- 2605: TOTP and recovery codes.
+**Read when they land:** 2578's landing and its promotion (alone, with the previous sha); 2621's types and the after-count (then tell Comms, CXO and Docs to drop "Standups aren't encrypted yet"); 2619's repositories half (HOST too); 2622's build and its dialog (CXO's words); 2615's migration (plus the clear-route condition); 2616.
 
 **12-10 STOP (2026-12-10 21:27):** main 13/13 green; beta `9768a7c1de` (promotion 27: 2590 viewport, 2588 routers at import). Promotions 26 (work items closed) and 27 validated today. The weekly meter reset at 21:00; sprint 4 opens Friday (2578 first, then 2577). Every ruling is in decisions.log (12-10).
 - **Learning (xian: end-to-end learning gates the Production milestone):** the deep dive and the ruling are in `docs/internal/architecture/learning-history-and-canonical-store-2026-12.md` (Arch sections 1, 2 and 4; Docs section 3). Ruled: a `learned` section in `personalization_contexts` (ADR-075 amended); accepted items only, through ADR-086 grants; `learned_patterns` is evidence only; V2 is the first writer; per person, never pooled. Deliberate correction words are kept, visible and deletable; no content is extracted from a person's work (posture line 10). Build is 2615 (Lead, PPM's order; a migration: my read, HOST custody, xian's word).
