@@ -2383,15 +2383,15 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2584	CLOSED	Production		STANDUP-IDENTITY: the standup route took its account from the request body (fixed, served 12-08)	owner:lead		COMPLETED
 2585	CLOSED	Production	PROD-TECHDEBT - General Cleanup	TESTS-UNDER-COVERAGE: ten integration tests error in set-up when the full suite runs under coverage, and pass without it	owner:lead		COMPLETED
 2586	OPEN	Production	PROD-TECHDEBT - General Cleanup	COVERAGE-FLOOR: a floor at the measured coverage number in the daily workflow (never gates a push)	owner:lead		
-2587	OPEN	Production	PROD-INFRA - Infra & Security Hardening	DEPS-NARROW-UPGRADE: re-pin PyJWT, aiohttp, pypdf, GitPython to patched versions (chromadb moved to 2578)	owner:lead		
+2587	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	DEPS-NARROW-UPGRADE: re-pin PyJWT, aiohttp, pypdf, GitPython to patched versions (chromadb moved to 2578)	owner:lead		COMPLETED
 2589	CLOSED	Production		ROUTERS-AT-IMPORT: mount the four API routers at import, not from the lifespan	owner:lead		NOT_PLANNED
 2588	CLOSED	Production	PROD-TECHDEBT - General Cleanup	ROUTERS-AT-IMPORT: mount the four lifespan-mounted API routers at import time; the route table must not change at start-up	owner:lead		COMPLETED
 2590	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Beta sign-in page on a phone: the form renders below and to the right of the viewport, so the first screen looks blank	UX,owner:lead		
 2591	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC M1: Mobile and tablet: the app usable on a phone and a tablet	owner:cxo		
 2592	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] A: Settings pages on a phone and a tablet: inventory and defects (epic 2591)	UX,owner:cxo		
 2593	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] B: Admin pages degrade gracefully on a phone and a tablet (epic 2591, item 5)	UX,owner:cxo		
-2594	OPEN	Production	PROD-TECHDEBT - General Cleanup	ROOT-SCAFFOLD: delete the leftover web-site scaffold at the repo root (package.json, lock file, next.config.ts)	owner:lead		
-2595	OPEN	Production	PROD-TECHDEBT - General Cleanup	USAGE-CAP-FAIL-CLOSED: start-up fails if the usage-cap middleware can't register	owner:lead		
+2594	CLOSED	Production	PROD-TECHDEBT - General Cleanup	ROOT-SCAFFOLD: delete the leftover web-site scaffold at the repo root (package.json, lock file, next.config.ts)	owner:lead		COMPLETED
+2595	CLOSED	Production	PROD-TECHDEBT - General Cleanup	USAGE-CAP-FAIL-CLOSED: start-up fails if the usage-cap middleware can't register	owner:lead		COMPLETED
 2596	OPEN	Production	PROD-TECHDEBT - General Cleanup	ENV-READS-DOCUMENTED: every environment variable read is documented; a shrink-only ratchet on the read count	owner:lead		
 2597	OPEN	Production	PROD-TECHDEBT - General Cleanup	SERVICE-CONTAINER-ONCE: measure whether start-up initializes the service container twice	owner:lead		
 2598	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	PUBLIC-REPO-INVENTORY stage 2: classify the public files that may hold outside details or old findings (no removals)	owner:host		
@@ -2413,9 +2413,9 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2615	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	LEARNED-SECTION: one canonical store for what Piper learns about a person (V2's first child; one migration)	owner:lead		
 2614	OPEN	Production	PROD-HONESTY - Failed Reads Say So	MCP colleague model: a failed preferences or priorities read is sent as empty, not as failed	owner:lead		
 2616	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	CALL-RECORD: one owner-scoped record of the calls Piper makes under a grant, with success test and outcome (V1 child; one migration)	owner:lead		
-2617	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] Learning page: switches that promise things nothing does (automation, sharing across users, suggestions)	UX,owner:lead		
+2617	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	[UX] Learning page: switches that promise things nothing does (automation, sharing across users, suggestions)	UX,owner:lead		COMPLETED
 2618	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Sign-in, reset and setup pages: controls below touch size on a phone (epic 2591)	UX,owner:lead		
-2619	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	DELETE-SAYS-WHAT-IT-DOES: /privacy says settings and linked repositories are removed on delete; settings have no delete route and repositories are only deactivated	owner:lead		
+2619	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	DELETE-SAYS-WHAT-IT-DOES: /privacy says settings and linked repositories are removed on delete; settings have no delete route and repositories are only deactivated	owner:lead		COMPLETED
 2620	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Learning page export says 'Data exported successfully' without checking the server's answer	owner:lead		COMPLETED
 2621	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	STANDUP-AT-REST: standup conversation turns, the generated standup and its context are stored as plain text; the pages say conversations are encrypted	owner:lead		
 2622	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	CONVERSATION-DELETE-FOR-GOOD: the Terms promise deleting a conversation for good before Production; today's delete is a soft delete with no purge	owner:lead		
