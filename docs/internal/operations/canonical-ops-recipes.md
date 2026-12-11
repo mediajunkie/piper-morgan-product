@@ -223,7 +223,7 @@ hand. The CIO methodology audit of 2026-10-14 (R9) found five push/commit wrappe
 
 | script | born | verdict |
 |---|---|---|
-| `push-main.sh` | 2026-08-15 (Agent 360) | **canonical.** `git push origin HEAD:main`; on a race (fetch first / non-fast-forward / cannot lock ref / behind) it fetches, `git merge --no-edit origin/main`, retries, bounded (`MAX_RETRIES`, default 4). A non-race error is surfaced, never retried. A merge conflict stops it. Never force, never stash, never rebase, never checkout. |
+| `push-main.sh` | 2026-08-15 (Agent 360) | **canonical.** `git push origin HEAD:main`; on a race (git's own `[rejected]` or `[remote rejected]` line naming fetch first, non-fast-forward or a ref lock) it fetches, `git merge --no-edit origin/main`, retries, bounded (`MAX_RETRIES`, default 4). Anything else, a pre-push hook refusal included, is printed in full and never retried (2574, 12-11: the old word match took a hook's "behind" for a race and re-ran the hook up to `MAX_RETRIES` times with its reason hidden). Harness: `scripts/test-push-main.sh`. A merge conflict stops it. Never force, never stash, never rebase, never checkout. |
 | `safe-push.sh` | 2026-05-15 | retired. Its loop was stash → fetch → rebase → push: `git stash` is forbidden in the shared store (every worktree shares one stash stack) and a rebase of a shared branch is the wrong recovery; referenced only by May 2026 records. |
 | `commit.sh` | 2025-10-15 | retired. `git add -u` stages every modified file, which the mailbox hook and the "stage in one call, your own files" rule forbid; referenced only by the P4 retrospective. |
 | `pull.sh` | 2025-09-02 | retired. Not a pull: a hard-coded `git add` + commit message for PM-009. Never referenced. |

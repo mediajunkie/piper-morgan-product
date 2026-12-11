@@ -8,17 +8,27 @@
 #
 # Concept: docs/internal/operations/canonical-ops-recipes.md §5 (the canonical push
 # wrapper; CLAUDE.md's raw `git push origin HEAD:main` is the same command without
-# the retry). Canonical since 2026-10-14 (Lead, CIO methodology audit R9); the
+# the retry). Test: scripts/test-push-main.sh. Canonical since 2026-10-14 (Lead, CIO methodology audit R9); the
 # earlier wrappers safe-push.sh / commit.sh / pull.sh / preserve.sh were retired then.
 set -u
 MAX=${MAX_RETRIES:-4}
+# A race is only git's own rejection of the ref update: a "[rejected]" or "[remote rejected]" line
+# naming fetch first, non-fast-forward or a ref lock, or a local tracking-ref lock after the push.
+# Matching words anywhere in the output (the form before 2574) also matched a hook's own message
+# ("behind", "fast-forward"), so a refused push looped as a "race" with the reason hidden.
+is_race() {
+  printf '%s\n' "$1" | grep -qE '^ ! \[(remote )?rejected\].*\((fetch first|non-fast-forward|cannot lock ref)|^error: update_ref failed.*cannot lock ref'
+}
 for i in $(seq 1 "$MAX"); do
   if OUT=$(git push origin HEAD:main 2>&1); then
     echo "$OUT" | grep -E -- "->|up-to-date" | tail -1 || echo "pushed"
     exit 0
   fi
-  if ! echo "$OUT" | grep -qiE "fetch first|fast-forward|cannot lock ref|behind"; then
-    # not a race — surface the real error, do not retry blindly
+  if ! is_race "$OUT"; then
+    # Not a race: surface the real error, never retry it. A pre-push hook refusal lands here: git
+    # prints the hook's output and "failed to push some refs" with no [rejected] line, and nothing
+    # changed on origin, so a retry would only run the hook again (2574).
+    echo "push refused, not a race (a pre-push hook refusal or another error); not retrying. Output:" >&2
     echo "$OUT" >&2
     exit 1
   fi
