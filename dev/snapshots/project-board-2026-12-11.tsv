@@ -2351,7 +2351,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2573	CLOSED	Production		PEOPLE-LIST: an admin people list for xian (waitlist, invited, account made, active), kept in beta's database and edited only by him	owner:lead		COMPLETED
 2576	CLOSED	Production		SECRET-SCANNING: Dependabot alerts, gitleaks over history once, then on push	owner:lead		COMPLETED
 2577	OPEN	Production	PROD-INFRA - Infra & Security Hardening	ROLLBACK: promote a known-good commit without a revert, and snapshot before a migration release	owner:lead		
-2578	OPEN	Production	PROD-INFRA - Infra & Security Hardening	REQUIREMENTS-SPLIT: split runtime from dev, drop unused pins (torch, transformers), add hashes	owner:lead		
+2578	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	REQUIREMENTS-SPLIT: split runtime from dev, drop unused pins (torch, transformers), add hashes	owner:lead		COMPLETED
 2579	CLOSED	Production		COVERAGE-NUMBER: report a coverage number from the full-suite job	owner:lead		COMPLETED
 2580	OPEN	Production	PROD-TECHDEBT - General Cleanup	CHAT-MODULE-CEILING: shrink-only line ceiling on intent_service.py, then an extraction plan	owner:lead		
 2581	CLOSED	Production		LAYERING-RATCHET: count every import; pin services-to-web at 1 and routes-to-repository at 24	owner:lead		COMPLETED
@@ -2398,7 +2398,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2599	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	ROSTER-GUARD: a local pre-commit check against a salted hash list of outside people's details (no seat holds the names)	owner:cio		COMPLETED
 2600	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	MAIL-OUT-OF-PUBLIC-TREE: move the in-repo agent mail to a private place (sprint 5; no history rewrite)	owner:cio		
 2601	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	OWNERLESS-TABLES: every table is owner-bearing or listed with how it is scoped (ADR-079 D3 amendment)	owner:lead		
-2602	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] Learning page shows "Success Rate 0%" when nothing has been rated	UX,owner:lead		
+2602	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	[UX] Learning page shows "Success Rate 0%" when nothing has been rated	UX,owner:lead		COMPLETED
 2603	OPEN	Production	PROD-TECHDEBT - General Cleanup	Q4 option A: count --no-verify pushes, stop code pushes while main is red, migrations from a green branch	owner:cio		
 2604	CLOSED	Production	PROD-DIST - MCP Marketplace Distribution	README-SAYS-WHAT-IT-IS: the repo's README states what Piper is, what works today and how mature it is	owner:docs		COMPLETED
 2605	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	PASSWORD-AND-2FA: change password and two-factor sign-in before a public beta	owner:lead		
@@ -2416,7 +2416,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2617	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] Learning page: switches that promise things nothing does (automation, sharing across users, suggestions)	UX,owner:lead		
 2618	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Sign-in, reset and setup pages: controls below touch size on a phone (epic 2591)	UX,owner:lead		
 2619	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	DELETE-SAYS-WHAT-IT-DOES: /privacy says settings and linked repositories are removed on delete; settings have no delete route and repositories are only deactivated	owner:lead		
-2620	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Learning page export says 'Data exported successfully' without checking the server's answer	owner:lead		
+2620	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Learning page export says 'Data exported successfully' without checking the server's answer	owner:lead		COMPLETED
 2621	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	STANDUP-AT-REST: standup conversation turns, the generated standup and its context are stored as plain text; the pages say conversations are encrypted	owner:lead		
 2622	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	CONVERSATION-DELETE-FOR-GOOD: the Terms promise deleting a conversation for good before Production; today's delete is a soft delete with no purge	owner:lead		
-2623	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Privacy settings page calls Documents 'the Files page' and Learning 'the learning dashboard'	UX,owner:lead		
+2623	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Privacy settings page calls Documents 'the Files page' and Learning 'the learning dashboard'	UX,owner:lead		COMPLETED
