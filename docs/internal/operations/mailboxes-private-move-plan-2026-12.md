@@ -35,7 +35,15 @@ The layout stays identical (`mailboxes/<role>/{inbox,read,sent}/…`), so every 
    - **Claude hooks (4):** `session-start.sh` (the unread counts), `check-branch.sh`, `pre-commit-broad-staging-warn.sh`, `precompact-signoff-warning.sh`.
    - **Git hooks:** `scripts/git-hooks/pre-push` and its test.
    - **Scripts:** the 41 that name the path. Arch's list of 107 includes them.
-6. **Code, workflows and tests (Arch rules, Lead or CIO builds).** 13 workflows mention `mailboxes/`, among them `lint.yml`, `test.yml`, `fly-deploy.yml`, `agent-360-check.yml`, `role-health-check.yml`, and `scope-guard.yml`, which is dormant and gets its delivery deleted. For each, Arch says re-point or delete. The mailbox lints (filename length, nesting) move into `mail-send.sh`, which already runs them at send time, and into a small check in the new repo. A public CI job can't read a private tree.
+6. **Code, workflows and tests: Arch's rulings (01M9HVPRQT, 12-10).** No served path reads `mailboxes/`: `.dockerignore` line 7 excludes it, and the 14 files in services/ and web/ mention it only in comments, which stay. The 13 workflows:
+   - **Leave** (a header comment only): test.yml, docker.yml, config-validation.yml, e2e-aaxt.yml, router-enforcement.yml.
+   - **Delete the line at cutover:** fly-deploy.yml's `'mailboxes/**'` ignore entry.
+   - **Delete the step and path at cutover:** lint.yml's mailbox filename-length and nesting gate. It moves to `mail-send.sh` (which already runs it at send time) and to the new repo's own check.
+   - **Delete the memo step, keep the issue:** agent-360-check.yml, role-health-check.yml, skill-candidates-review-check.yml. Don't re-point them: writing to the private repo from Actions would need a cross-repo token, which is a new credential. The owning seat polls the label at each fire (HOST's Step 1a is the precedent; add a row for Exec's skill-candidates label). All three lose `contents: write`.
+   - **Re-point the checklist text** to the new clone's path: monthly-housekeeping-audit.yml, quarterly-maintenance.yml.
+   - **Delete the delivery:** scope-guard.yml (dormant by Arch's 12-09 ruling; PPM declined it). The detection script stays.
+
+   Tests that read the real tree fail at cutover, and that's the signal to fix them then. **Arch's cutover condition:** afterwards, `git grep -l "mailboxes/"` over .github, scripts, .claude/hooks and tests returns only the comment-only workflows, `MAILBOXES.md` and check-branch.sh's refusal rule.
 7. **The outside agents (Pard and Janus, by their hand).**
    - `dispatch/CLAUDE.md` line 79 and the DinP registry name the new repo. Each outside agent's sender pushes there.
    - Pard's mail-wake rows that watch `mailboxes/<role>/inbox/` here point at the new clone.
@@ -54,6 +62,20 @@ The layout stays identical (`mailboxes/<role>/{inbox,read,sent}/…`), so every 
 
 **Rollback:** revert the cutover commit, which brings the files back on public main, and point the helper back at this repo. The new repo stays as a copy. Nothing in steps 2 to 7 deletes anything.
 
+## Custody conditions (HOST, 01M9HVPT05, 12-10)
+
+- **Access, by xian's hand, recorded by HOST from his own report:**
+  - private, with the same collaborators as `piper-morgan-mail` and no more;
+  - forks off, no Pages, no wiki, no Actions with secrets;
+  - the seats' GitHub App installation extended to this repo with contents write only. No repo-wide token is created for the move.
+- **Outside agents** deliver with the access they already have. Any account that needs write gets this one repo only, recorded by HOST. Each test message must appear under the sender's own identity, not a seat's.
+- **The checks follow the files:**
+  - `mail-send.sh`'s bearer, path-length and roster checks run on every write to the new repo;
+  - the secret scan runs there too. A credential in a private repo is still in a repo with a collaborator list. The gitleaks workflow needs no secret, so it fits "no Actions with secrets".
+- **The public pointer** names no file and no count of files that carried testers' words.
+- **HOST's count after cutover:** the S2 stage 1 search against the new tree. Expected: the 618 mailbox files gone from the 1,147, and about 530 left in dev/ and docs/ for 2598.
+- **Removed from the tree isn't removed from every disk.** Old clones (the seats on Amber, xian's laptops, the self-host VM) keep the files in their working trees after the removal commit. That's acceptable for private data, and it's stated here so nobody claims otherwise.
+
 ## Order and size
 
 - **Sprint 5, as one planned change.** HOST's file-by-file pass (2598) runs alongside or just before, as its checklist.
@@ -66,7 +88,6 @@ The layout stays identical (`mailboxes/<role>/{inbox,read,sent}/…`), so every 
 ## Open, for others
 
 - **xian:** the repo name above, or another, and that it gets the same access as `piper-morgan-mail`.
-- **Arch:** whether any served code path reads `mailboxes/` at runtime. 12-09's read found citations in comments only, and `.dockerignore` already excludes it.
 - **Pard:** whether mail-wake can watch a second repo's inbox paths with the existing row type, or needs a new one.
 - **Spec,** which has no seat: its three unread memos move with the rest. Nothing reads them today.
 

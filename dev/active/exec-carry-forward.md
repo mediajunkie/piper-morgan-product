@@ -15,6 +15,8 @@
 4. Beta 9768a7c1de, main CI 13 of 13 green. The meter resets at 21:00 Thu, and CIO's 22:07 read sets the new week's baseline. 2578 is first after the reset, then 2577.
 
 ## Waiting on xian (all on the rollup)
+- **2600 repo** (after STOP, 22:20): CIO's plan on main (mailboxes-private-move-plan-2026-12.md); xian creates private `piper-morgan-mailboxes` with HOST's conditions (HOST 22:12 mail; same collaborators as piper-morgan-mail, files only, App contents write only); Arch step 6 done (no runtime reader). Card on rollup.
+- CIO 22:07: last week closed 92%, reset on time; new week even pace 0.57/h.
 - **1.0 scope line** (PPM): https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/one-point-oh-scope-line-proposal-2026-12-10.md. Three questions: the nine and the out-list, the public beta in or out (HOST's custody input 01M9GT9K22), and a sprint 5 triage.
 - **Judgment-call posture paper:** https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/judgment-call-posture-2026-12.md. Two questions: which lines to keep, and the order V1 then V2 then V4. All five contributors have read it whole (Arch corrected his read, 19:05).
 - **Learning deep dive** is done: docs/internal/architecture/learning-history-and-canonical-store-2026-12.md. The canonical store is ruled. Learning gates the Production milestone (decisions.log 12-10). The build needs a migration word later.
