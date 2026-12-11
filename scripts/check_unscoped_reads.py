@@ -136,6 +136,108 @@ def derive_owner_models() -> dict[str, str]:
 
 
 # ---------------------------------------------------------------------------
+# D3 amendment (issue 2601; Arch, mail 01M9EWDR58, after a table with no owner column
+# was found listed in full to every signed-in account): every declared table is either
+# owner-bearing (derived above) or listed here with how it is scoped. A new table with
+# no owner_id or user_id column fails tests/test_ownerless_tables_2601.py until it is
+# listed with its reason. A reason takes one of four forms: "through <parent>
+# (parent)", "system-wide: ...", "keyed by ...", or "none: ...". HOST reads each one.
+# Derived the same way as derive_owner_models (class bodies, not imported metadata).
+# ---------------------------------------------------------------------------
+
+OWNERLESS_BY_DESIGN: dict[str, str] = {
+    "conversation_links": (
+        "through conversations (parent): every row names its conversation_id; "
+        "a reader must resolve the conversation for its owner first"
+    ),
+    "conversation_turns": (
+        "through conversations (parent): every row names its conversation_id; "
+        "a reader must resolve the conversation for its owner first"
+    ),
+    "items": "through lists (parent): list_id is a foreign key to lists, which is owner-bearing",
+    "project_repository_links": (
+        "through projects (parent): project_id is a foreign key to projects, which is owner-bearing"
+    ),
+    "users": (
+        "system-wide: one row per account; a request reads its own row by the session's "
+        "account id; admin pages read all"
+    ),
+    "owner_setup_marker": "system-wide: one row naming the first account (the self-host owner)",
+    "invite_tokens": (
+        "system-wide: codes an admin mints; read by the admin Invites page and by the redeem "
+        "path (by code); used_by_user_id records the redeemer"
+    ),
+    "mcp_oauth_clients": (
+        "keyed by client_id: connector apps registered with the MCP sign-in server; no "
+        "person's content"
+    ),
+    "secure_credentials": (
+        "keyed by name: a per-person credential's name embeds the account "
+        "('<username>_<provider>_api_key'); every read goes through KeychainService, whose "
+        "reads without a principal the D2a rule counts"
+    ),
+    "slack_link_attempts": (
+        "keyed by Slack identity (slack_user_id, slack_team_id): attempt times for the "
+        "link rate limit; no person's content"
+    ),
+    "floored_action_counts": (
+        "none: unscoped by design, no person's content: a count per action name, site and "
+        "day (the floored-action audit records no user, by HOST's bar)"
+    ),
+    "workflows": (
+        "none: read only by id (WorkflowRepository.find_by_id; no caller found 2026-12-10); the HTTP route, "
+        "GET /api/v1/workflows/{id}, answers a fixed status and reads no row"
+    ),
+    "work_items": (
+        "none: refused at the route (2026-12-10, HOST's ruling): both work-items routes "
+        "read and write nothing until the table has an owner column"
+    ),
+}
+
+REASON_FORMS = ("through ", "system-wide:", "keyed by ", "none:")
+
+
+def derive_declared_tables() -> dict[str, str]:
+    """Return {table_name: model_class_name} for every class in services/ with a
+    string __tablename__, found the way derive_owner_models finds owner-bearing ones."""
+    tables: dict[str, str] = {}
+    for f in _iter_py(REPO_ROOT / "services"):
+        tree = _parse(f)
+        if tree is None:
+            continue
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            for stmt in node.body:
+                if (
+                    isinstance(stmt, ast.Assign)
+                    and any(
+                        isinstance(t, ast.Name) and t.id == "__tablename__" for t in stmt.targets
+                    )
+                    and isinstance(stmt.value, ast.Constant)
+                    and isinstance(stmt.value.value, str)
+                ):
+                    tables[stmt.value.value] = node.name
+    return tables
+
+
+def ownerless_tables() -> tuple[list[str], list[str], list[str]]:
+    """(unlisted, stale, badly_worded): tables with no owner column and no entry in
+    OWNERLESS_BY_DESIGN; entries naming no such table; entries in no allowed form."""
+    owner_models = set(derive_owner_models())
+    declared = derive_declared_tables()
+    ownerless = {table for table, model in declared.items() if model not in owner_models}
+    unlisted = sorted(ownerless - set(OWNERLESS_BY_DESIGN))
+    stale = sorted(set(OWNERLESS_BY_DESIGN) - ownerless)
+    badly_worded = sorted(
+        table
+        for table, reason in OWNERLESS_BY_DESIGN.items()
+        if not reason.startswith(REASON_FORMS)
+    )
+    return unlisted, stale, badly_worded
+
+
+# ---------------------------------------------------------------------------
 # D2a — credential/config reads (v1 rule set, unchanged semantics)
 # ---------------------------------------------------------------------------
 
@@ -263,7 +365,22 @@ def main() -> int:
     parser.add_argument("--count", action="store_true", help="D2a credential-rule count")
     parser.add_argument("--count-repo", action="store_true", help="D2b repo-read-rule count")
     parser.add_argument("--models", action="store_true", help="print the derived model set")
+    parser.add_argument(
+        "--ownerless", action="store_true", help="print the ownerless tables and their reasons"
+    )
     args = parser.parse_args()
+
+    if args.ownerless:
+        unlisted, stale, badly_worded = ownerless_tables()
+        for table, reason in sorted(OWNERLESS_BY_DESIGN.items()):
+            print(f"{table}: {reason}")
+        for table in unlisted:
+            print(f"UNLISTED {table}: no owner column and no reason (issue 2601)")
+        for table in stale:
+            print(f"STALE {table}: listed but not a declared ownerless table")
+        for table in badly_worded:
+            print(f"WORDING {table}: the reason is in none of the allowed forms")
+        return 1 if (unlisted or stale or badly_worded) else 0
 
     if args.models:
         for name, where in sorted(derive_owner_models().items()):
