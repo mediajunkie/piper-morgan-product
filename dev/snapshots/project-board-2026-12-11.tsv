@@ -2416,3 +2416,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2617	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] Learning page: switches that promise things nothing does (automation, sharing across users, suggestions)	UX,owner:lead		
 2618	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Sign-in, reset and setup pages: controls below touch size on a phone (epic 2591)	UX,owner:lead		
 2619	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	DELETE-SAYS-WHAT-IT-DOES: /privacy says settings and linked repositories are removed on delete; settings have no delete route and repositories are only deactivated	owner:arch		
+2620	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Learning page export says 'Data exported successfully' without checking the server's answer	owner:lead		

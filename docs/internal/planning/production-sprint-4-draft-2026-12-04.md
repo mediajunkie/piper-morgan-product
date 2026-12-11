@@ -166,6 +166,10 @@ Lead had room while V1 is held, so these moved ahead of the sprint. None of them
 
 So the two items added to xian's hands above are answered, and the G6 question is closed.
 
+## Pull-ins (small, added after the set was ratified; goals unchanged)
+
+- **2602 (Learning page: "No ratings yet" instead of a false 0%)**, added 12-11 `04:40` on Lead's yes (01M9JHMKSY): one template and a render test, CXO's words already ruled. Order: after 2578 and the review fixes. Why now: 2604's README sends people to that page. Owner Lead.
+
 ## Prep, across both weeks
 
 5. **Account deletion (2158): ready to build.** CXO's flow and words are written (`docs/internal/design/account-deletion-flow-cxo-2026-12-04.md`, 12-04). PPM's two calls on it are in decisions.log (12-04): no trash window and no completion email in the first version, either of which xian may overturn. Step 1 (the shared inventory move) is done by whichever of 2158 and 2159 goes first. Lead answered on 12-04 (01M90Z90JVPWVAQSZC51PAZNDS). Sync or async is a build decision, and CXO's "is being deleted" line is true either way. `verify_password` is reused behind a new small route. HOST answered on 12-04 (01M90ZB3QGSBM40WS494MA44FV): "up to about five days" can ship, since it rests on Fly's recorded default. Still owed before the words ship: the log-retention number N, which is xian's live read, and Terms and `/privacy` matching. 2465 (shared chunks) gets Arch's ruling. The build is a later sprint's.
