@@ -927,7 +927,7 @@ Puts a build beta **served before** back on beta, without a revert commit. Dispa
 2. **Then for real:** the same with `-f rollback_dry_run=false` (and `-f quiet_override=true` only on xian's word).
 
 What refuses, and why (Arch, 12-11):
-- **(a) Not served before:** there's no `piper-morgan:promote-<sha12>` image in beta's repository, or the image's baked `PIPER_GIT_SHA` differs. An image beta never ran is a promotion, not a rollback.
+- **(a) Not served before:** there's no `piper-morgan:promote-<sha12>` image in beta's repository, the image's baked `PIPER_GIT_SHA` differs, or no finished release in beta's Fly release history ran that digest. The tag alone isn't proof, because the promote job writes it before it deploys. If alpha's token can't read the release history, it refuses too. An image beta never ran is a promotion, not a rollback.
 - **(b) Across a migration:** `scripts/rollback_guard.py` refuses any `alembic/` difference between the target and the sha beta serves. In this first build that includes an additive one, which is a hand step (Arch reads the migration, xian decides). The job never runs a downgrade. Fly's release step still runs `alembic upgrade head`, and it's a no-op because the schema is the same.
 - **(c) Behind a forward-only point:** `ops/forward-only.txt` lists changes older code can't read (the first is 2621, the standup encryption). The change that creates such a point adds its line, naming its first served sha. A rollback behind one is refused, and recovery is a roll forward.
 - Also: a hold file on main, beta not answering `/health`, the target being the sha already served, or not quiet without `quiet_override`.

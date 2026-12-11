@@ -10,8 +10,10 @@
 # only to read the image's digest and its baked PIPER_GIT_SHA, then deploys BY DIGEST, never by tag
 # (#2177, #2181).
 # THE RULES (Arch):
-#   (a) only a sha beta has served before: no promote-<sha12> image, or a baked sha that differs,
-#       refuses. An image beta never ran is a promotion, not a rollback.
+#   (a) only a sha beta has SERVED before: the promote-<sha12> image must exist with that baked sha,
+#       AND a finished release in beta's Fly release history must have run its digest (the tag alone
+#       is written before the promote job deploys, so a failed promotion leaves one; Arch 12-11).
+#       An image beta never ran is a promotion, not a rollback.
 #   (b) never across a migration in this first build: scripts/rollback_guard.py refuses any
 #       alembic/ difference between the target and the served sha. An additive one is a hand step
 #       (Arch reads the migration, xian decides). Fly's release_command (alembic upgrade head) still
@@ -105,7 +107,7 @@ jobs:
           fi
           python3 scripts/rollback_guard.py --target "$TARGET" --served "$SERVED"
 
-      - name: Find the image beta served for that sha
+      - name: Find the image promoted for that sha
         id: img
         env:
           ALPHA_TOKEN: ${{ secrets.FLY_API_TOKEN_ALPHA }}
@@ -131,6 +133,23 @@ jobs:
           fi
           echo "rollback image: $digest (baked sha ${baked})"
           echo "ref=$digest" >> "$GITHUB_OUTPUT"
+
+      # Pinned as in fly-deploy.yml (Arch review, 2026-09-29).
+      - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # 1.5
+
+      - name: Prove beta served that image (Fly release history, rule a)
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_ALPHA }}
+          REF: ${{ steps.img.outputs.ref }}
+        run: |
+          # Arch (12-11): the promote- tag is written BEFORE the promote job deploys and attests, so
+          # a failed promotion still leaves one. A finished release of beta that ran this digest is
+          # what proves it was served. flyctl's output is not printed (only the verdict line).
+          if ! flyctl releases --app piper-morgan --image --json > "$RUNNER_TEMP/releases.json" 2>/dev/null; then
+            echo "::error title=Release history unreadable::alpha's token could not list beta's releases, so 'served' cannot be proven. Refusing (rule a). The fallback is Arch's second option: a served- tag written by the promote job after its attestation."
+            exit 1
+          fi
+          python3 scripts/rollback_guard.py --releases-json "$RUNNER_TEMP/releases.json" --digest "$REF"
 
       - name: Alpha must be quiet (or xian's word, quiet_override)
         env:
@@ -161,9 +180,6 @@ jobs:
           REF: ${{ steps.img.outputs.ref }}
         run: |
           echo "::notice title=Rollback dry run passed::${TARGET:0:10} would be deployed as ${REF}. Nothing was deployed. Dispatch again with rollback_dry_run=false to roll back."
-
-      - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # 1.5
-        if: ${{ !inputs.rollback_dry_run }}
 
       - name: Roll beta back to that image
         id: rollback

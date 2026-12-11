@@ -149,3 +149,42 @@ def test_no_forward_only_point_on_main_was_removed_without_its_trailer():
     if shallow == "true":
         pytest.skip("shallow checkout: history cannot be read (Tests and coverage run full depth)")
     assert unexplained_removals() == []
+
+
+D = "sha256:" + "a" * 64
+
+
+@pytest.mark.parametrize(
+    "releases,expected",
+    [
+        (
+            [
+                {
+                    "Version": 41,
+                    "Status": "complete",
+                    "ImageRef": f"registry.fly.io/piper-morgan@{D}",
+                }
+            ],
+            True,
+        ),
+        ([{"version": 41, "status": "succeeded", "image": {"ref": f"x@{D}"}}], True),
+        ([{"Version": 41, "Status": "failed", "ImageRef": f"x@{D}"}], False),  # tried, not served
+        ([{"Version": 41, "Status": "complete", "ImageRef": "x@sha256:" + "b" * 64}], False),
+        ([{"Version": 41, "ImageRef": f"x@{D}"}], False),  # no status: not proven
+        ({"not": "a list"}, False),
+        ([], False),
+    ],
+)
+def test_rule_a_needs_a_finished_release_of_that_image(releases, expected):
+    from scripts.rollback_guard import served_in_release_history
+
+    assert served_in_release_history(releases, f"registry.fly.io/piper-morgan@{D}") is expected
+
+
+def test_rule_a_cli_refuses_an_image_no_finished_release_ran(tmp_path, capsys):
+    import json
+
+    f = tmp_path / "rel.json"
+    f.write_text(json.dumps([{"Status": "failed", "ImageRef": f"x@{D}"}]))
+    assert main(["--releases-json", str(f), "--digest", f"x@{D}"]) == 1
+    assert "never served" in capsys.readouterr().out

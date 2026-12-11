@@ -105,14 +105,69 @@ def check(target: str, served: str, cwd: Path = ROOT, points_file: Path = FORWAR
     return f"OK: {target[:10]} passes the forward-only points and has the same alembic/ as {served[:10]}"
 
 
+DONE_STATES = {"complete", "completed", "succeeded", "success"}
+
+
+def _strings(value) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [s for v in value.values() for s in _strings(v)]
+    if isinstance(value, list):
+        return [s for v in value for s in _strings(v)]
+    return []
+
+
+def served_in_release_history(releases: object, digest: str) -> bool:
+    """Arch's rule (a), 12-11: True only if a finished release of beta ran the image ``digest``.
+
+    The ``promote-<sha12>`` tag is written BEFORE the promote job deploys and attests, so a failed
+    promotion still leaves one; the release history is what proves beta served the image. flyctl's
+    JSON shape is read defensively: the digest may sit in any string field of the release (its
+    image reference), and a field named like "status" must read one of DONE_STATES.
+    """
+    if "@sha256:" in digest:
+        digest = digest.split("@", 1)[1]
+    if not digest.startswith("sha256:") or not isinstance(releases, list):
+        return False
+    for release in releases:
+        if not isinstance(release, dict):
+            continue
+        if not any(digest in s for s in _strings(release)):
+            continue
+        states = {
+            v.strip().lower()
+            for k, v in release.items()
+            if "status" in str(k).lower() and isinstance(v, str)
+        }
+        if states & DONE_STATES:
+            return True
+    return False
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Refuse a rollback that crosses a migration or a forward-only point"
     )
-    ap.add_argument("--target", required=True)
-    ap.add_argument("--served", required=True)
+    ap.add_argument("--target")
+    ap.add_argument("--served")
+    ap.add_argument("--releases-json", help="flyctl releases --image --json output (rule a)")
+    ap.add_argument("--digest", help="the image digest resolved for the target (rule a)")
     args = ap.parse_args(argv)
     try:
+        if args.releases_json:
+            import json
+
+            releases = json.loads(Path(args.releases_json).read_text())
+            if not served_in_release_history(releases, args.digest or ""):
+                raise Refused(
+                    "no finished release of beta ran that image, so it was never served "
+                    "(a promotion that failed still leaves its promote- tag). Refusing (rule a)."
+                )
+            print(f"OK: a finished release of beta ran {args.digest}")
+            return 0
+        if not (args.target and args.served):
+            ap.error("--target and --served are required")
         print(check(args.target, args.served))
         return 0
     except (Refused, ValueError) as exc:
