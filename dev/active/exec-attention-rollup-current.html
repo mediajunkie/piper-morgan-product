@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 11 December</h1>
-<p class="meta">Exec · v1439, rebuilt 11:05 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1440, rebuilt 11:10 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -94,7 +94,7 @@
 <h2>Today</h2>
 <ul class="feed">
 <li><b>10:45, two measures from CIO, nothing to decide yet:</b> (1) Over the last week, mail wakes were 75% of the team&rsquo;s tokens and quiet scheduled fires only 5%. So waking seats only on demand (2608, your call later) would touch about 5% of the cost. The bigger levers are fewer wakes (batch the fyi mail, keep instant wakes for reviews, promotions and decisions) and cheaper ones (a long session re-reads its own history at every wake). HOST and CIO will bring you 2608&rsquo;s proposal on that basis. Report: <span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/quiet-fire-cost-2026-12.md</span> (2) Your 12-04 question, a week on: mail to Lead per code change fell 29% (4.46 to 3.17) after the one-review rule, while Lead landed 58% more code. Total mail rose a third, and more of Lead&rsquo;s inbox is now rulings than reviews.</li>
-<li><b>10:55, the rollback button (2577):</b> Arch read Lead&rsquo;s build and passed it with one fix: it must only accept versions beta actually served, not ones a promotion merely tried. After HOST&rsquo;s read and that fix, it comes to you for a yes (it&rsquo;s a new step on the deploy path).</li>
+<li><b>10:55, the rollback button (2577):</b> Arch read Lead&rsquo;s build and passed it with one fix: it must only accept versions beta actually served, not ones a promotion merely tried. HOST passed it too, adding that it must never roll back past this month&rsquo;s security fixes and that every real rollback needs your word. Both changes are in, and Arch passed the final version at 11:08: the card is under &ldquo;Your word&rdquo;.</li>
 <li><b>09:22, standups encrypted from now on:</b> beta now encrypts every new or updated standup conversation. The ones saved before stay plain until you run three commands (card under &ldquo;Your hand&rdquo;, after HOST&rsquo;s read). Web is checking a live standup on it.</li>
 <li><b>08:21, beta slimmer:</b> beta&rsquo;s image dropped about 2 GB of libraries nothing used (torch and its family). Nothing a person sees changes. Web is checking one signed-in chat turn on it. The connector app builds from the same recipe, so its next deploy (your hand, when PZ says it&rsquo;s due) gets the smaller image too. Main went red briefly on the build check and is green again, 13 of 13.</li>
 <li><b>07:48, beta updated:</b> the Learning page now says &ldquo;No ratings yet&rdquo; instead of 0%, a failed export says so plainly, and the four privacy switches that did nothing are gone. The privacy page&rsquo;s Export line names the right pages. Web, CXO and HOST are reading it now. Next from Lead: the requirements split (2578), then the standups encryption fix (2621), which ends with a one-off step on beta for your hand. I&rsquo;ll card it when it&rsquo;s ready.</li>
@@ -160,6 +160,11 @@
 <ul>
 <li><b>Piper Zero (PZ): the name change is done; one optional question.</b> PA&rsquo;s internal ID is still <code>pa</code>, which keeps mail safe. Changing it to <code>pz</code> risks lost messages and changes nothing a reader sees. PZ and HOST both recommend leaving it. Say only if you want it changed.<br><i>Your answer (12-04): leave <code>pa</code>, on the condition that someone new can tell what it means. Open asks: (1) confirm the PA&rarr;PZ reason is written down beside the ID; (2) a fleet-wide record of agent renames (old name, new name, internal ID, date, why) that feeds Janus and the agent registry.</i></li>
 </ul>
+</div>
+
+<div class="card act">
+<p class="ct"><b>The beta rollback button (2577): yes or not yet?</b></p>
+<p>Today, undoing a bad beta update means a hand revert. Lead built a button that puts beta back on an earlier version. Arch passed the final version (11:08); HOST&rsquo;s changes are in it, and HOST re-reads them. It refuses: any version beta never actually ran; any step back across a database change (that stays a hand step: Arch reads, you decide); and any step back past a security fix or this morning&rsquo;s standup encryption. It swaps only the app&rsquo;s version, never keys or data. Every real rollback needs your word each time; a test run that changes nothing doesn&rsquo;t. After your yes it lands, and its first run is a test that should refuse today&rsquo;s case, which proves the refusals work. It&rsquo;s a new step on the deploy path, so it needs your yes.</p>
 </div>
 
 <h2>Your hand, a minute each</h2>
