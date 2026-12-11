@@ -1315,7 +1315,7 @@ from services.intent_service.chat_pointers import (  # noqa: E402
     POINTER,
     UNTRACKED_BASELINE,
 )
-from tests.utils.chat_path_source import chat_path_files, chat_path_source
+from tests.utils.chat_path_source import chat_path_function_nodes, chat_path_source
 
 # _get_contextual_fallback denial rows — the curated bridge between the
 # denial STRINGS in services/intent/intent_service.py and the capability
@@ -1403,21 +1403,24 @@ class TestChatPointersReachabilityRatchet:
         import ast
 
         # 2580 step 0: the function is looked for across the chat path's files, so the pin
-        # follows it when it moves out of intent_service.py.
-        trees = [ast.parse(chat_file) for chat_file in chat_path_files().values()]
-        for node in (n for tree in trees for n in ast.walk(tree)):
-            if isinstance(node, ast.FunctionDef) and node.name == "_get_contextual_fallback":
-                return [
-                    const.value
-                    for const in ast.walk(node)
-                    if isinstance(const, ast.Constant)
-                    and isinstance(const.value, str)
-                    and "can't" in const.value
-                ]
-        raise AssertionError(
-            "_get_contextual_fallback not found in intent_service.py — the "
-            "extraction idiom changed; fix _fallback_denial_fragments()."
-        )
+        # follows it when it moves out of intent_service.py. EVERY match is read (the method and,
+        # after a move, the body named without its leading underscore): a delegator found first
+        # must not hide the body (Arch, 01M9KKPEDQ).
+        try:
+            nodes = chat_path_function_nodes("_get_contextual_fallback")
+        except LookupError as exc:
+            raise AssertionError(
+                "_get_contextual_fallback not found on the chat path — the "
+                "extraction idiom changed; fix _fallback_denial_fragments()."
+            ) from exc
+        return [
+            const.value
+            for _path, node in nodes
+            for const in ast.walk(node)
+            if isinstance(const, ast.Constant)
+            and isinstance(const.value, str)
+            and "can't" in const.value
+        ]
 
     def _derived_surfaces(self) -> set:
         from services.intent_service.unwired_writes import UNWIRED_WRITE_DECLINES

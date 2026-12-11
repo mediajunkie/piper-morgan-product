@@ -18,7 +18,11 @@ move while still being true. These helpers make source pins follow the code:
   thin delegator with the real body in a handlers module; ``inspect.getsource`` on the method
   would then read the delegator and a body pin would pass or fail for the wrong reason. This
   returns the delegator AND the body, so "X is in the handler" stays true and "X is never in the
-  handler" stays strict. Raises if no such function exists (a renamed handler must fail loudly).
+  handler" stays strict. The plan's rule 1 names a moved body after the method without its
+  leading underscores (``_handle_x`` moves to ``handle_x``), so both spellings are matched: a
+  "never" pin must not pass by reading a one-line delegator (Arch, 01M9KKPEDQ). Raises if no
+  such function exists (a renamed handler must fail loudly).
+- ``chat_path_function_nodes(name)``: the same functions as AST nodes, for a pin that walks them.
 
 A pin that breaks after these helpers are in use is telling the truth.
 """
@@ -80,19 +84,38 @@ def chat_path_source() -> str:
     )
 
 
-def chat_path_function_source(name: str) -> str:
-    """Every ``def``/``async def`` called ``name`` on the chat path, each under a header line."""
-    found = []
-    files = chat_path_files()
+def _names_after_a_move(name: str) -> set[str]:
+    """``name`` and the name its body takes when it moves (leading underscores dropped)."""
+    return {name, name.lstrip("_")}
+
+
+def chat_path_function_nodes(name: str) -> list[tuple[str, ast.FunctionDef | ast.AsyncFunctionDef]]:
+    """(path, node) for EVERY ``def``/``async def`` on the chat path called ``name`` or, after a
+    move, ``name`` without its leading underscores. Never the first match alone: a delegator
+    found first must not hide the body."""
+    wanted = _names_after_a_move(name)
+    found: list[tuple[str, ast.FunctionDef | ast.AsyncFunctionDef]] = []
     for path, tree in _trees().items():
-        text = files[path]
         for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name:
-                segment = ast.get_source_segment(text, node)
-                if segment:
-                    found.append(
-                        _HEADER.format(path=f"{path}:{node.lineno} {name}") + segment + "\n"
-                    )
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in wanted:
+                found.append((path, node))
     if not found:
-        raise LookupError(f"no function named {name!r} on the chat path ({chat_path_paths()})")
+        raise LookupError(
+            f"no function named {' or '.join(sorted(map(repr, wanted)))} on the chat path "
+            f"({chat_path_paths()})"
+        )
+    return found
+
+
+def chat_path_function_source(name: str) -> str:
+    """Every ``def``/``async def`` called ``name`` (or ``name`` without its leading underscores)
+    on the chat path, each under a header line."""
+    files = chat_path_files()
+    found = []
+    for path, node in chat_path_function_nodes(name):
+        segment = ast.get_source_segment(files[path], node)
+        if segment:
+            found.append(_HEADER.format(path=f"{path}:{node.lineno} {node.name}") + segment + "\n")
+    if not found:
+        raise LookupError(f"no source for function {name!r} on the chat path")
     return "".join(found)

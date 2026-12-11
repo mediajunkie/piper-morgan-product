@@ -83,3 +83,52 @@ def test_after_a_move_the_pins_follow_the_body(tmp_path, monkeypatch):
 
     for text in cps.chat_path_files().values():
         ast.parse(text)
+
+
+def test_a_body_moved_under_the_plans_name_is_read_with_its_delegator(tmp_path, monkeypatch):
+    """Rule 1 of the plan: ``_handle_x`` stays as a one-line delegator and its body moves to
+    ``handle_x`` (the method's name without its leading underscores). A "never in the handler" pin
+    that read the delegator alone would pass on one line; the helper must return both
+    (Arch, 01M9KKPEDQ)."""
+    module = tmp_path / "services" / "intent" / "intent_service.py"
+    handlers = tmp_path / "services" / "intent_service" / "handlers"
+    module.parent.mkdir(parents=True)
+    handlers.mkdir(parents=True)
+    module.write_text(
+        "from __future__ import annotations\n\n\n"
+        "class IntentService:\n"
+        "    async def _handle_x(self, intent):\n"
+        "        return await notion.handle_x(self, intent)\n\n"
+        "    def _get_fallback(self):\n"
+        "        return fallbacks.get_fallback(self)\n"
+    )
+    (handlers / "notion.py").write_text(
+        "from __future__ import annotations\n\n\n"
+        "async def handle_x(service, intent):\n"
+        "    properties = {}  # the thing a 'never' pin forbids\n"
+        "    return properties\n"
+    )
+    (handlers / "fallbacks.py").write_text(
+        "from __future__ import annotations\n\n\n"
+        "def get_fallback(service):\n"
+        '    return "I can\'t do that yet"\n'
+    )
+    monkeypatch.setattr(cps, "ROOT", tmp_path)
+
+    fn = cps.chat_path_function_source("_handle_x")
+    assert "return await notion.handle_x(self, intent)" in fn  # the delegator
+    assert "properties = {}" in fn  # and the moved body, so a "never" pin still sees it
+    assert fn.count("# ==== ") == 2
+    assert "intent_service.py:5 _handle_x" in fn
+    assert "handlers/notion.py:4 handle_x" in fn
+
+    # the node form returns every match too, the delegator never alone
+    nodes = cps.chat_path_function_nodes("_get_fallback")
+    assert [(path, node.name) for path, node in nodes] == [
+        ("services/intent/intent_service.py", "_get_fallback"),
+        ("services/intent_service/handlers/fallbacks.py", "get_fallback"),
+    ]
+
+    # only leading underscores are dropped, and only from the name asked for
+    with pytest.raises(LookupError, match="no function named"):
+        cps.chat_path_function_source("handle_y")
