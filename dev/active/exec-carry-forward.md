@@ -17,6 +17,7 @@
 4. Beta 9768a7c1de, main CI 13 of 13 green. The meter resets at 21:00 Thu, and CIO's 22:07 read sets the new week's baseline. 2578 is first after the reset, then 2577.
 
 ## Waiting on xian (all on the rollup)
+- **Next MCP deploy (xian's hand):** card it when PZ says it is due (PZ waits on 2614's build). The card says: it carries 2504's guard (first run, quote the step), and the image is about 2 GB smaller (2578, Lead 01M9JYKATE); nothing a person sees changes. It must follow any beta promotion that runs a migration (2621 has one, check), since the guard refuses otherwise.
 - **2600 repo** (after STOP, 22:20): CIO's plan on main (mailboxes-private-move-plan-2026-12.md); xian creates private `piper-morgan-mailboxes` with HOST's conditions (HOST 22:12 mail; same collaborators as piper-morgan-mail, files only, App contents write only); Arch step 6 done (no runtime reader). Card on rollup.
 - CIO 22:07: last week closed 92%, reset on time; new week even pace 0.57/h.
 - **1.0 scope line** (PPM): https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/one-point-oh-scope-line-proposal-2026-12-10.md. Three questions: the nine and the out-list, the public beta in or out (HOST's custody input 01M9GT9K22), and a sprint 5 triage.

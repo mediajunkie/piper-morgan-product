@@ -84,12 +84,14 @@ jobs:
       - name: Test container functionality
         run: |
           echo "=== Container Functionality Test ==="
-          # Test that the container can import key modules
+          # Test that the container can import key modules. Issue 2578: the image installs
+          # requirements-runtime.txt only, so test and lint tools must be ABSENT.
           docker run --rm piper-morgan python -c "
-          import fastapi
-          import sqlalchemy
-          import pytest
-          print('✅ Key dependencies import successfully')
+          import fastapi, sqlalchemy, jinja2, psycopg2, asyncpg, chromadb, multipart
+          import importlib.util
+          dev = [m for m in ('pytest', 'ruff', 'torch', 'transformers') if importlib.util.find_spec(m)]
+          assert not dev, f'dev or dropped packages in the runtime image: {dev}'
+          print('✅ Runtime dependencies import; no test or dropped packages in the image')
           "
 
       - name: Docker summary
