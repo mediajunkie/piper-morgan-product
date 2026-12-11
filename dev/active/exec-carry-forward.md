@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 2026-12-09 22:02 PST at STOP**. Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/12/09/2026-12-09-0602-exec-code-log.md` (closed).
+**Rewritten 2026-12-10 22:02 PST at STOP**. Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/12/10/2026-12-10-0602-exec-code-log.md` (closed).
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,35 +8,32 @@
 
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only. Never `git add` a mailbox file on a branch.
 
-## Thu 12-10 START
-1. Bump the rollup to Thursday (v1415 at close; regex `v(\d+), rebuilt [0-9:]+ PST Wed 12-09`, int+1; title "Thursday 10 December"; Wed's feed to Yesterday, drop Tue's). Sprint 3 ends today (day 14 of 14).
-2. Closes at 22:01: docs, arch and cio were open; the other 7 seats closed.
-3. Beta at close: 1af8c6f3a3. Main CI: 13 of 13 green.
-4. QUIET THURSDAY (after STOP, 22:19, from CIO 22:07: 85%, today's pace reaches ~93.6% at the reset): finish units in hand (the second fix's 07:00 promotion counts), no new builds, 2577 and 2578 both at the Thu 21:00 reset, full suites only before a landing (Exec 01M9F9QDD8). CIO reads at Thu 10:07; over 95% means stop.
+## Fri 12-11 START (sprint 4 day 1; Ship 073 week)
+1. Bump the rollup to Friday (v1427 at close; regex `v(\d+), rebuilt [0-9:]+ PST Thu 12-10`, int+1; title "Friday 11 December"; Thu's feed to Yesterday, drop Wed's). Swap the "Sprint 3 progress" card for a sprint 4 card: sprint 4 runs 12-11 to 12-24, and its ratified goals are in docs/internal/planning/sprint-4-goals-read-2026-12-10.md.
+2. **Ship 073 kickoff:** `scripts/ship-kickoff.sh --if-due` sends it at the first Friday fire (window Fri 12-04 to Thu 12-10). Then the workstream reviews, the week review synthesis (layout per feedback_ship_week_review_layout_goals_first), and the scaffold.
+3. Closes at 22:01: docs, exec, cio and one lead log (0646) were open. The other seats closed.
+4. Beta 9768a7c1de, main CI 13 of 13 green. The meter resets at 21:00 Thu, and CIO's 22:07 read sets the new week's baseline. 2578 is first after the reset, then 2577.
 
-## Thursday with xian
-- Medium crosspost of "Stop the Presses!" owed by xian (Docs); live https://pipermorgan.ai/blog/stop-the-presses/.
-- 10:19 stop, LIFTED after noon by xian (01M9GSERHS; decisions.log). Publishing always goes ASAP under any pace word. xian may want to refine the stop rule with Exec: raise it at a calm moment.
-- Learning gates Production (xian 12-10, decisions.log); Arch+Docs history deep dive first (01M9GJZ49C). Board = current-iteration kanban; PPM after xian adds the Iteration field.
-- Tessera may be working on the globe project on Amber (xian 12-10): a likely source of the disk drop.
-- Amber disk (Docs 01M9FTRXF2, 03:17): 48 GB free, falling about 14 GB a day (a clip render tonight). The piper-clean VM (9.4 GB) is held for 2533; Pard has the 5.8 GB lima cache. If 2533 has no time this week, tell Docs to delete the VM. Watch the free space: at that rate it's about 3 days.
-- **Sprint 4 walk-through.** PPM's read: https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/sprint-4-goals-read-2026-12-10.md (PPM re-reads it in the morning; Lead and Arch correct capacity by 09:30). It carries the non-Major items table (01M9EVA9CN), the ten lapses (01M9ES4ZJ3: epic R "Ready for outside users" is the biggest), the board question (an Iteration field for two-week sprints, which xian would add in the GitHub UI), and Q4 (CIO and Arch measured 2.0% red; they recommend A plus migrations from a green branch).
-- **The second security fix** (details private, in mail) promotes from 07:00 (Lead 01M9F4MKKQ). Then HOST's served read and a decisions.log line. xian's optional row count (the steps are in chat, never in a public file).
-- **Company name, published posts:** does the ruling cover them? Comms 01M9F6AJ7H. HOST says yes, with two caveats: edits don't unpublish, and was consent ever given (01M9F6NM4S). 8 website files carry either name. Asked xian in chat at 21:39; no answer yet.
-- **S2 archive:** my report to Janus (designinproduct 688e3d1401): move old mail out in sprint 5, keep dev/ public with the guard, hold the history rewrite. xian answers via Janus. The old dump row is xian's own test account: change that password anywhere real he reused it (designinproduct 600cd57b6b).
-- **Row 8 push paths:** proposal sent (95e57fc7d7); review-rule words sent (1e1356c151). Janus puts all three repos to xian as one yes or no.
-- **Still on his rollup:** the JWT six-character compare; an optional fresh sign-in check; the compose page's first look; the discussion items (Spec's four, alpha's issuer move, the 12-19 pick, hide-chat); the whenever steps; 2533 VPN.
+## Waiting on xian (all on the rollup)
+- **1.0 scope line** (PPM): https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/one-point-oh-scope-line-proposal-2026-12-10.md. Three questions: the nine and the out-list, the public beta in or out (HOST's custody input 01M9GT9K22), and a sprint 5 triage.
+- **Judgment-call posture paper:** https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/judgment-call-posture-2026-12.md. Two questions: which lines to keep, and the order V1 then V2 then V4. All five contributors have read it whole (Arch corrected his read, 19:05).
+- **Learning deep dive** is done: docs/internal/architecture/learning-history-and-canonical-store-2026-12.md. The canonical store is ruled. Learning gates the Production milestone (decisions.log 12-10). The build needs a migration word later.
+- **Board fields:** rename Sprint to Epic, and add an Iteration "Sprint" (PPM's steps on the rollup). PPM fills the field when told. Board Status meanings note: docs/internal/operations/board-status-meanings.md.
+- **Optional:** HOST's three counts on beta; the JWT six-character compare; the admin Settings look; a phone check of /login (CXO already passed it on Web's measurements); a fresh sign-in check.
+- **Projects sketch reminder** (goal 4; "help me remember to make time for this").
+- **Medium and LinkedIn copies of The Family Resemblance:** his hand, if he wants the label there too. Comms offered "a legal-tech company" as wording.
 
-## Outside review (private: designinproduct docs/mail)
-- Majors: S1 served. Closed: 2576, 2579 and 2581. 2580 is open for extraction (Arch's plan on main). The narrow upgrade is served. 2582's plan is on main. Held: 2577 and 2578.
-- Non-Majors: placed in PPM's sprint 4 table. Item 5 (hide unready nav) is in the second fix. user-guide.md retires to a pointer (CXO passed the words). Arch's A8 and A7 are in sprint 4.
-- Done today: company-name change (both parts, HOST verified). 2599 roster check landed with HOST's hash file. Mobile epic 2591 (CXO bar; admin pages degrade gracefully; the 2590 tag ships in sprint 4). The site-children step in lint.yml passed HOST and Arch.
+## Done 12-10
+- Sprint 4 ratified, all ten (decisions.log). Epic R is 2613, plus 2604 to 2612. The 2063 legal packet is due 12-17 (Docs).
+- The second security fix is served and HOST passed it; the decisions.log line reads "no known use, count open".
+- Stop the Presses! is live and crossposted. Publishing always goes ASAP under any pace word (decisions.log). The 12-10 stop was lifted.
+- S2: the old mail moves out in sprint 5 (2600, CIO), with no history rewrite (decisions.log).
+- Web fixed 151 posts that had been cut at their first section. The Family Resemblance label is live.
+- 2590 phone viewport served and passed by CXO. The touch-size work is filed separately under 2591.
+- Roster guard fixed (new matches only, an 8-word window).
 
-## Coming dates
-- Pace word LIFTED 12-09 16:11, then TIGHTENED again 22:19 for Thursday (01M9F9QDD8).
-- Thu 12-10: "Stop the Presses!" post; sprint 3 ends; the meter resets at 21:00. Sprint 4 starts Fri 12-11.
-- `~/.claude-pm` sign-in ends 12-31 15:46 PT; Pard warns 7 days ahead.
-- **Own rule from 12-09:** write the log line only after a send confirms, never in the same command as the send. Open findings and history items never go in a public file before they're served.
+## Settled 12-10 (don't re-ask)
+- Learning gates Production; no sprint reorder. Board = current-iteration kanban via clean metadata + owners moving Status. Company-name: only The Family Resemblance obfuscated; other mentions innocent. Customer feedback: federate + native (epic after documents). Q4 option A (2603).
 
 ## Settled 12-09 (don't re-ask)
 - Sprint 3: all five goals met. Mobile is a Production goal (2591); admin pages desktop-only, degrading gracefully. 2590 tag in sprint 4. Company names: both, "a legal-tech project" and "a government digital-services firm". S2: pace it in stages. Kudos to the team on the outside review.
