@@ -24,11 +24,18 @@ from services.database.repositories import RepositoryRepository
 from services.shared_types import IntegrationType
 
 
-def _result(scalar=None, scalars=None):
+def _result(scalar=None, scalars=None, first=None):
     r = MagicMock()
     r.scalar_one_or_none.return_value = scalar
     r.scalars.return_value.all.return_value = list(scalars or [])
+    r.first.return_value = first
     return r
+
+
+# 2619: after the unlink, the repository row is deleted when no link is left. These tests keep
+# another link in place so they pin only the mirror rule; the row's own deletion is pinned in
+# tests/unit/services/database/test_repository_removed_with_last_link_2619.py (real Postgres).
+_ANOTHER_LINK_REMAINS = ("another-link-id",)
 
 
 def _integration(repository: str, type_=IntegrationType.GITHUB):
@@ -54,6 +61,7 @@ async def test_unlink_deletes_the_matching_github_mirror():
         _result(scalar=link),  # the ProjectRepositoryLink row
         _result(scalar="owner/repo"),  # RepositoryDB.full_name
         _result(scalars=[mirror]),  # active GITHUB integrations in the project
+        _result(first=_ANOTHER_LINK_REMAINS),  # 2619: links left for the repository
     )
 
     assert await repo.unlink_from_project("r1", "p1") is True
@@ -71,6 +79,7 @@ async def test_unlink_leaves_a_github_integration_for_a_different_repo():
         _result(scalar=link),
         _result(scalar="owner/repo"),
         _result(scalars=[other]),
+        _result(first=_ANOTHER_LINK_REMAINS),
     )
 
     assert await repo.unlink_from_project("r1", "p1") is True
@@ -95,13 +104,14 @@ async def test_unlink_tolerates_a_vanished_repository_row():
     repo, session = _repo_with(
         _result(scalar=link),
         _result(scalar=None),  # repository row gone: nothing to match on
+        _result(first=_ANOTHER_LINK_REMAINS),  # 2619: the links-left check
     )
 
     assert await repo.unlink_from_project("r1", "p1") is True
 
     deleted = [c.args[0] for c in session.delete.await_args_list]
     assert deleted == [link]
-    assert session.execute.await_count == 2
+    assert session.execute.await_count == 3  # link, full_name, links left (2619); no mirror read
 
 
 def test_the_dormant_fallback_reader_is_gone():
