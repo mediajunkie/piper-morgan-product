@@ -988,8 +988,50 @@ class RepositoryRepository(BaseRepository):
             await self.session.delete(link)
             await self._delete_github_mirror(repository_id, project_id)
             await self.session.flush()
+            await self._delete_if_unlinked(repository_id)
             return True
         return False
+
+    async def _delete_if_unlinked(self, repository_id: str) -> bool:
+        """2619 (Arch's ruling, 12-11): a repository row exists only to be linked. When its last
+        project link goes, the row goes with it, in the same session as the unlink. Linking the
+        repository again creates a fresh row (the project panel POSTs /api/v1/repositories first).
+        Returns True when the row was deleted.
+        """
+        remaining = (
+            await self.session.execute(
+                # global-ok: FK read of a caller-owner-verified repository_id (see unlink_from_project)
+                select(ProjectRepositoryLinkDB.id)
+                .where(ProjectRepositoryLinkDB.repository_id == repository_id)
+                .limit(1)
+            )
+        ).first()
+        if remaining is not None:
+            return False
+        return await self.delete(repository_id)
+
+    async def delete_with_links(self, repository_id: str) -> bool:
+        """2619: DELETE /api/v1/repositories/{id} deletes the repository and every link to it
+        (each link's GitHub mirror too, as an unlink does), instead of setting is_active=False.
+        The caller owner-verifies repository_id first. Returns False when there was no row.
+        """
+        links = (
+            (
+                await self.session.execute(
+                    # global-ok: FK read of a caller-owner-verified repository_id
+                    select(ProjectRepositoryLinkDB).where(
+                        ProjectRepositoryLinkDB.repository_id == repository_id
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        for link in links:
+            await self.session.delete(link)
+            await self._delete_github_mirror(repository_id, str(link.project_id))
+        await self.session.flush()
+        return await self.delete(repository_id)
 
     async def _delete_github_mirror(self, repository_id: str, project_id: str) -> int:
         """#1945 slice 2 (CXO ruling 2026-10-05): unlinking a repo also deletes
