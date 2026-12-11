@@ -192,6 +192,14 @@ jobs:
           # comes down in the commit that adds a line. CIO's proposal; Lead's gate.
           python scripts/check-concept-links.py --ratchet
 
+      - name: Fire-read size cap (2606)
+        run: |
+          # The duty-cycle skill and CLAUDE.md are read by every seat at every fire.
+          # Shrink-only: over the ceiling fails; more than 1 KB under fails until the
+          # ceiling comes down in the same commit (scripts/fire-read-size-cap.py).
+          # xian 12-10 via Exec; CIO's check, HOST's read.
+          python scripts/fire-read-size-cap.py
+
       - name: Key-in-docs gate (CIO, 2026-11-12; canonical-ops-recipes section 10)
         run: |
           # Reader-facing Markdown must not tell anyone to put a key, token, secret or
