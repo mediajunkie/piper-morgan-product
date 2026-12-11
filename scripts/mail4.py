@@ -709,9 +709,17 @@ def cmd_send(a):
                 "`mail4.py read ID` (an ack doesn't count), then send again:",
                 file=sys.stderr,
             )
+            # Arch 12-10: an acked-but-never-read id looked like a bug next to an inbox reading 0.
+            # Say which it is, so the fix (read it) is obvious and the check isn't overridden.
+            try:
+                done = acks(tip, sender)
+            except Exception:
+                done = set()
             for m in unread:
+                why = "acked, never printed by read here" if m["id"] in done else "unacked"
                 print(
-                    f"  {m['id']}  {m.get('from', '?'):>5}  {m.get('subject', '')}", file=sys.stderr
+                    f"  {m['id']}  {m.get('from', '?'):>5}  ({why})  {m.get('subject', '')}",
+                    file=sys.stderr,
                 )
             return 2
         if unread:
