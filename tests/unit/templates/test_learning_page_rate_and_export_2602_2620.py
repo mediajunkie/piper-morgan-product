@@ -4,8 +4,8 @@ LAYER: the rendered template's inline script, run by Node against a minimal fake
 stubbed ``fetch``. Not a browser: layout, the toast component and the real download are not
 exercised. Web's served click is the layer above this.
 
-- 2602: with no ratings (no success or failure on any pattern) the rate reads "No ratings yet",
-  never "0%"; with ratings it is the real percentage.
+- 2602: with no ratings (no success or failure on any pattern) the rate and Avg Confidence both
+  read "No ratings yet", never "0%" or a starting 0.50; with ratings, the real figures.
 - 2620: a non-200 export answer shows CXO's line through showError and hands over no file and no
   success; a 200 answer downloads the file and says so.
 """
@@ -69,6 +69,7 @@ async function run(scenario) {
     error: el('errorMessage').textContent,
     success: el('successMessage').textContent,
     rate: el('successRate').textContent,
+    conf: el('avgConfidence').textContent,
   };
 }
 run(%SCENARIO%).then(r => console.log(JSON.stringify(r)), e => { console.error(e); process.exit(2); });
@@ -106,11 +107,14 @@ def _pattern(success: int, failure: int) -> dict:
 def test_no_ratings_reads_no_ratings_yet_not_zero_percent():
     r = _run({"fn": "loadMetrics", "patterns": [_pattern(0, 0) for _ in range(10)]})
     assert r["rate"] == "No ratings yet"
+    # Every unrated pattern holds its starting 0.50, so the average measures nothing either (CXO).
+    assert r["conf"] == "No ratings yet"
 
 
 def test_ratings_show_the_real_percentage():
     r = _run({"fn": "loadMetrics", "patterns": [_pattern(3, 1), _pattern(0, 0)]})
     assert r["rate"] == "75%"
+    assert r["conf"] == "0.50"
 
 
 def test_all_ratings_failed_still_reads_zero_percent():
