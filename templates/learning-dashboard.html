@@ -735,7 +735,10 @@
                 });
 
                 document.getElementById('totalPatterns').textContent = totalPatterns;
-                document.getElementById('successRate').textContent = (successRate * 100).toFixed(0) + '%';
+                // 2602: with nothing rated there is no rate to show; 0% would claim one (CXO's words).
+                document.getElementById('successRate').textContent = totalAttempts > 0
+                    ? (successRate * 100).toFixed(0) + '%'
+                    : 'No ratings yet';
                 document.getElementById('avgConfidence').textContent = avgConfidence.toFixed(2);
                 document.getElementById('recentPatterns').textContent = recentPatterns;
 
@@ -892,11 +895,18 @@
         /**
          * Export user data
          */
+        const EXPORT_FAILED = "I couldn't export your data. Try again in a moment.";
+
         async function exportData() {
             try {
                 const response = await fetch(`${API_BASE}/controls/export?format=json`, {
                     credentials: 'include'
                 });
+                // 2620: only a 200 is an export; anything else gets no file and no success (CXO's line).
+                if (!response.ok) {
+                    showError(EXPORT_FAILED);
+                    return;
+                }
                 const data = await response.json();
 
                 // Create download
@@ -913,7 +923,7 @@
                 showSuccess('Data exported successfully');
                 setTimeout(() => hideMessage('success'), 3000);
             } catch (error) {
-                showError(`Failed to export data: ${error.message}`);
+                showError(EXPORT_FAILED);
             }
         }
 
