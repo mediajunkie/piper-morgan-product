@@ -32,6 +32,19 @@ def pytest_report_header(config):
     return [NOT_SET_UP_LINE] if TEST_DATABASE_SOURCE == "not-set-up" else []
 
 
+def pytest_terminal_summary(terminalreporter):
+    """Issue 2582 step 0: how many times a session was asked for on a loop other than the one
+    the global engine was made on, by entry point. A measurement, never a failure; Arch's plan
+    needs this number to read 0 before step 2. Printed only when it is not 0, plus one line a
+    script can grep either way."""
+    from services.database.connection import LOOP_MISMATCHES
+
+    total = sum(LOOP_MISMATCHES.values())
+    terminalreporter.write_line(f"db_engine_loop_mismatch: {total}")
+    for caller, n in LOOP_MISMATCHES.most_common(15):
+        terminalreporter.write_line(f"  {n:6}  {caller}")
+
+
 # ============================================================================
 # JWT secret for tests (R5/#1845-security, 2026-10-04)
 # ============================================================================
