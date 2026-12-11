@@ -244,6 +244,31 @@ def _rail_registered():
     register_default_workflows()
 
 
+# 2544: the git-status half of these turns read the LIVE state of the checkout the suite runs in
+# ("N ahead / M behind"). Every worktree on the host shares its refs, so any seat's `git fetch`
+# between two calls changed M, and the A/B pin below (flag off vs flag on, same reply) failed as
+# the suite's only failure, each time costing a whole-suite rerun. The inspector's snapshot is
+# fixed for this file; nothing here tests the inspector
+# (tests/unit/services/integrations/test_local_git_inspector_1044.py does).
+FIXED_GIT_BEHIND = 7
+
+
+@pytest.fixture(autouse=True)
+def _fixed_git_status(monkeypatch):
+    from services.integrations.local_git.inspector import LocalGitInspector, LocalGitStatus
+
+    snapshot = LocalGitStatus(
+        current_branch="fixture-branch-2544",
+        is_clean=True,
+        uncommitted_files_count=0,
+        untracked_files_count=0,
+        commits_ahead=0,
+        commits_behind=FIXED_GIT_BEHIND,
+        upstream="origin/main",
+    )
+    monkeypatch.setattr(LocalGitInspector, "get_status", lambda self: snapshot)
+
+
 @pytest.fixture
 def todo_boundary(monkeypatch):
     """The owner-scoped todo list, deterministic; delete EXPLOSIVE unless a
@@ -571,6 +596,9 @@ class TestDefaultEmpty:
 
         assert live.message == dark.message
         assert live.intent_data.get("multi_intent_inversion") is None
+        # 2544: the reply shows the fixed snapshot, so the comparison above no longer depends on
+        # where origin/main is while the suite runs.
+        assert "fixture-branch-2544" in dark.message, dark.message
 
 
 # ---------------------------------------------------------------------------
