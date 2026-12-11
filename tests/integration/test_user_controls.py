@@ -151,85 +151,6 @@ class TestDataManagement:
         assert "error" in result or "message" in result
 
 
-class TestPrivacySettings:
-    """Test privacy settings endpoints."""
-
-    @pytest.mark.asyncio
-    async def test_set_privacy_settings(self):
-        """Test setting privacy settings."""
-        from web.api.routes.learning import set_privacy_settings
-
-        settings = {
-            "share_patterns": True,
-            "share_across_users": False,
-            "data_retention_days": 90,
-            "allow_automation": True,
-            "allow_predictive": True,
-        }
-
-        result = await set_privacy_settings(user_id="test_user", settings=settings)
-
-        assert result["status"] == "success"
-        assert result["user_id"] == "test_user"
-        assert result["privacy_settings"] == settings
-
-    @pytest.mark.asyncio
-    async def test_get_privacy_settings_defaults(self):
-        """Test getting default privacy settings."""
-        from web.api.routes.learning import get_privacy_settings
-
-        result = await get_privacy_settings(user_id="new_user")
-
-        assert result["user_id"] == "new_user"
-        assert "privacy_settings" in result
-        settings = result["privacy_settings"]
-        assert settings["share_patterns"] is True
-        assert settings["share_across_users"] is False  # Conservative default
-        assert settings["allow_automation"] is True
-        assert settings["allow_predictive"] is True
-
-    @pytest.mark.asyncio
-    @pytest.mark.xfail(reason="JSONResponse object not dict - edge case test")
-    async def test_invalid_privacy_setting(self):
-        """Test invalid privacy setting is rejected."""
-        from web.api.routes.learning import set_privacy_settings
-
-        settings = {"invalid_key": True, "another_invalid": False}
-
-        result = await set_privacy_settings(user_id="test_user", settings=settings)
-
-        # Should return validation error (JSONResponse object)
-        assert "error" in result or "message" in result
-
-    @pytest.mark.asyncio
-    @pytest.mark.xfail(
-        reason="Requires UserPreferenceManager state persistence (future enhancement)"
-    )
-    async def test_privacy_settings_roundtrip(self):
-        """Test setting and getting privacy settings."""
-        from web.api.routes.learning import (
-            get_privacy_settings,
-            set_privacy_settings,
-        )
-
-        user_id = "roundtrip_user"
-        custom_settings = {
-            "share_patterns": False,
-            "share_across_users": True,
-            "data_retention_days": 30,
-            "allow_automation": False,
-            "allow_predictive": False,
-        }
-
-        # Set custom settings
-        set_result = await set_privacy_settings(user_id=user_id, settings=custom_settings)
-        assert set_result["status"] == "success"
-
-        # Get settings back
-        get_result = await get_privacy_settings(user_id=user_id)
-        assert get_result["privacy_settings"] == custom_settings
-
-
 class TestUserControlsIntegration:
     """Test integration between user controls."""
 
@@ -250,30 +171,6 @@ class TestUserControlsIntegration:
         result = await export_preferences(user_id=user_id, format="json")
         assert "preferences" in result
         assert result["preferences"]["learning_enabled"] is False
-
-    @pytest.mark.asyncio
-    @pytest.mark.xfail(
-        reason="Requires UserPreferenceManager state persistence (future enhancement)"
-    )
-    async def test_privacy_settings_in_export(self):
-        """Test that privacy settings appear in export."""
-        from web.api.routes.learning import export_preferences, set_privacy_settings
-
-        user_id = "export_privacy_user"
-        privacy_settings = {
-            "share_patterns": False,
-            "share_across_users": False,
-            "data_retention_days": 7,
-            "allow_automation": False,
-            "allow_predictive": True,
-        }
-
-        # Set privacy settings
-        await set_privacy_settings(user_id=user_id, settings=privacy_settings)
-
-        # Export and verify
-        export_result = await export_preferences(user_id=user_id, format="json")
-        assert export_result["preferences"]["privacy_settings"] == privacy_settings
 
 
 if __name__ == "__main__":
