@@ -2400,7 +2400,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2601	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	OWNERLESS-TABLES: every table is owner-bearing or listed with how it is scoped (ADR-079 D3 amendment)	owner:lead		
 2602	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] Learning page shows "Success Rate 0%" when nothing has been rated	UX,owner:lead		
 2603	OPEN	Production	PROD-TECHDEBT - General Cleanup	Q4 option A: count --no-verify pushes, stop code pushes while main is red, migrations from a green branch	owner:cio		
-2604	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	README-SAYS-WHAT-IT-IS: the repo's README states what Piper is, what works today and how mature it is	owner:docs		
+2604	CLOSED	Production	PROD-DIST - MCP Marketplace Distribution	README-SAYS-WHAT-IT-IS: the repo's README states what Piper is, what works today and how mature it is	owner:docs		COMPLETED
 2605	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	PASSWORD-AND-2FA: change password and two-factor sign-in before a public beta	owner:lead		
 2606	OPEN	Ongoing		FIRE-READ-SIZE-CAP: a shrink-only byte ceiling on the files every fire reads	owner:cio		
 2607	OPEN	Ongoing		QUIET-FIRE-COST: measure what quiet fires cost, by seat	owner:cio		
@@ -2418,3 +2418,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2619	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	DELETE-SAYS-WHAT-IT-DOES: /privacy says settings and linked repositories are removed on delete; settings have no delete route and repositories are only deactivated	owner:lead		
 2620	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Learning page export says 'Data exported successfully' without checking the server's answer	owner:lead		
 2621	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	STANDUP-AT-REST: standup conversation turns, the generated standup and its context are stored as plain text; the pages say conversations are encrypted	owner:lead		
+2622	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	CONVERSATION-DELETE-FOR-GOOD: the Terms promise deleting a conversation for good before Production; today's delete is a soft delete with no purge	owner:lead		

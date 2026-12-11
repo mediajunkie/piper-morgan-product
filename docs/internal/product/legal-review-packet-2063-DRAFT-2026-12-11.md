@@ -14,7 +14,7 @@
 | C | /privacy, the website sections | 42 | 6 | 12 | 0 | 23 | 1 |
 | | All | 163 | 59 | 53 | 6 | 42 | 3 |
 
-**Draft 2 (12-11 04:55):** second reads from Arch, HOST, Comms and Web are folded in. Thirteen rows carry a dated second-read note, five verdicts moved (T21 and T48 to PARTLY, PA49 to BACKED, PA41 to NOT BACKED, and the totals recomputed by script). Where a finding above and a Gaps or Drift section inside a Part disagree, the finding above is newer. CXO's read of the plain-layer promises is still owed.
+**Draft 3 (12-11 05:10) adds the rulings table below the findings.** Draft 2 (12-11 04:55): second reads from Arch, HOST, Comms and Web are folded in. Thirteen rows carry a dated second-read note, five verdicts moved (T21 and T48 to PARTLY, PA49 to BACKED, PA41 to NOT BACKED, and the totals recomputed by script). Where a finding above and a Gaps or Drift section inside a Part disagree, the finding above is newer. CXO's read of the plain-layer promises is still owed.
 
 Verdicts: BACKED (the code or config does it, with a quoted line), PARTLY (true with a stated limit), NOT BACKED (the code does not do it or contradicts it), NOT CODE (a practice or a vendor setting, with who could show it), STALE (true once, no longer).
 
@@ -32,6 +32,25 @@ These are the findings that change a sentence on a live page. Each is the reader
 8. **Encryption scope (Arch 12-11, verified).** Chat turns, conversation context, artifacts, patterns and the connector client secret are encrypted. Plain: feedback comments, topic summaries in conversational memory, and **standup conversations (turns, the generated standup text and context), which the pages' "your conversations are encrypted" does not hold for** (issue 2621, Lead to encrypt with a backfill, a migration so Arch and HOST review). Unmarked legacy uploads read as plaintext, and whether any remain on beta is a live count for HOST or xian (last reading 10-17: zero).
 9. **The trash (PPM 12-11: no plan holds it, closest are issues 1516 and 2158, so the Terms line "the roadmap includes the ability to put things in trash" is a hope stated as a plan).** Exec asked Comms for a replacement sentence or a removal, to go under the same Terms card for xian.
 10. **The connector.** Token hashing and the one-hour and 30-day expiries are in code, and the one-hour expiry is pinned by a test, the 30-day figure is not. Refresh tokens renew on each use, so a connection used monthly never lapses. The connector works only for allowlisted beta accounts. "Read-only" is enforced at build time, though the connector writes a last-used time and mints tokens.
+
+## Rulings and planned page changes since the second reads (12-11, newest source wins over a Part's own notes)
+
+Nothing below has landed on a page yet unless it says so. Each line names who owns it. When one lands, re-read the rows named.
+
+| Change | Rows | Owner and state |
+|---|---|---|
+| "Always asks before deleting" narrowed to "a to-do, a reminder, a list item, a repository link or your key" (CXO: every item pinned by a test or a dialog) | T25 | CXO ruled the words, on xian's Terms card (register T4) |
+| Trash line: "We'd like you to be able to put things in a trash and empty it for good yourself, but that isn't planned yet" (CXO). Deleting one conversation for good is now planned (issue 2622, filed by PPM, Production). A trash still is not. Same fix on /privacy's Conversations line | T43, PA56 | Terms card (xian) and /privacy (Comms writes, CXO reads, Web lands) |
+| Undo: only to-dos have an undo planned (issue 2021). PPM asks xian which undo he means: to-dos only (Comms words it "undo for to-dos") or more, which PPM then files and places | Terms "Before Production" sentence | xian, through the same card |
+| Encryption sentences name what is encrypted (Comms' revision after Arch: more than standups is plain, also past-conversation summaries and feedback): Terms "Your chat messages and Piper's replies, uploaded files, AI provider key and connected-account access are encrypted when stored. Standups aren't encrypted yet, and we're fixing that." and /privacy "Chat messages and replies are encrypted when stored. Standups aren't encrypted yet, and we're fixing that." The clause comes out when issue 2621 lands and the backfill count reads zero. /privacy also says nothing about stored feedback text, a disclosure gap Comms offers to close with one bullet | T04, PA21, PA41 | Terms card (clause) and /privacy, in the same change (HOST). The Feature Guide gets the same clause |
+| Calendar paragraph describes the code, keep the code (CXO, Arch) | PA38 | /privacy, Comms' words passed by CXO |
+| Cookie words: two analytics cookies named (`_ga`, `_ga_SVPLRHEEBP`, Web). "We look at this data only in totals" is withdrawn because nobody has shown who reads per-visitor data (xian's practice to state), so "Website Improvement" becomes "We use analytics data to improve our content and the site." The Sentry sentence is held until xian reads the server-side setting in Vercel | PW08, PW30, PW12 | Comms, Web has the cookie names and fixed the misleading code comment, CXO reads |
+| Settings sentence: "You can change your settings at any time, and they are removed when your account is erased". Repository stopgap: "unlinking removes the link, and the repository's name stays in your list until your account is erased" until issue 2619's delete lands (Lead) | PA52, PA54 | Passed by CXO, Comms writes |
+| Provider names (Anthropic or OpenAI) in the Terms: option A needs a served chat turn on an OpenAI account first (CXO, HOST, PPM), ideally showing the spend limit counting on the OpenAI key | T10, T11, T15, T22 | Web or Lead runs it, not run yet |
+| "Encrypted backups": HOST recommends keeping "encrypted" with the basis in the packet (our volumes are recorded encrypted from xian's own Fly output, Fly's documentation says snapshots of encrypted volumes are encrypted, no read of our snapshots). Fallback if xian wants only what a read of ours shows: "Our backups can keep it for up to about five days" | T21 | xian chooses, on the card |
+| "We don't read it on purpose" stays as intent (CXO). CXO's answer to counsel's first question: keep a plain promise where a test or a dialog pins it, and where it rests on a practice say it is intent | T19 | No change |
+
+**Live counts HOST asks xian for, numbers only:** unmarked plaintext files on the beta volume, chunks in beta's document index from older paths, key rows with no ciphertext, and (after issue 2621 lands) plaintext standup rows remaining. HOST reads the migration and backfill for 2621, the delete path for 2619's repository half, and the learned-section clear for issue 2615.
 
 ## Questions for counsel (from the maps and issue 2063)
 
