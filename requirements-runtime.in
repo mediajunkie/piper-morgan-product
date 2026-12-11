@@ -1,0 +1,57 @@
+# Runtime set: what the app imports, plus what it needs by name at run time.
+# Compile with scripts/compile-requirements.sh; never edit requirements-runtime.txt by hand.
+# Issue 2578. Every pin here was the version in the single freeze it replaces.
+
+# Imported by services/, web/, cli/, main.py, alembic/
+aiohttp==3.14.4
+alembic==1.16.2
+anthropic==0.69.0
+asyncpg==0.29.0
+bcrypt==4.3.0
+beautifulsoup4==4.13.4
+chromadb==0.4.22
+click==8.3.1
+cryptography==46.0.5
+fastapi==0.115.14
+GitPython==3.2.1
+google-ai-generativelanguage==0.6.15
+google-api-core==2.28.1
+google-api-python-client==2.187.0
+google-auth==2.40.2
+google-auth-oauthlib==1.2.3
+google-generativeai==0.8.6
+googleapis-common-protos==1.70.0
+httpx==0.28.1
+keyring==25.6.0
+mcp==1.26.0
+notion-client==2.5.0
+numpy==1.26.4
+openai==1.82.1
+protobuf==5.29.5
+psutil==7.0.0
+pydantic==2.12.5
+PyJWT==2.15.0
+pypdf==6.21.4
+python-docx==1.1.2
+python-dotenv==1.2.1
+PyYAML==6.0.3
+redis==5.0.8
+slack_sdk==3.43.0
+SQLAlchemy==2.0.23
+starlette==0.46.2
+sse-starlette==2.4.1
+structlog==23.2.0
+tenacity==9.1.2
+uvicorn==0.41.0
+
+# Needed by name, not by an import line
+# psycopg2: the sync "postgresql://" URLs (alembic, the credential store, migration_checker)
+psycopg2-binary==2.9.10
+# Jinja2: FastAPI's Jinja2Templates renders every page
+Jinja2==3.1.6
+# python-multipart: FastAPI form and upload parsing
+python-multipart==0.0.22
+# hiredis: redis-py's parser when present (it was in the image before the split)
+hiredis==3.2.1
+# tzdata: zoneinfo on the slim image
+tzdata==2025.2

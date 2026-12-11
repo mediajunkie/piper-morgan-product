@@ -115,10 +115,9 @@ jobs:
               Update dependencies immediately:
 
               \`\`\`bash
-              pip install --upgrade anthropic openai
-              pip freeze > requirements.txt
+              scripts/compile-requirements.sh --upgrade-package anthropic --upgrade-package openai
               pytest tests/ -v  # Verify no breakage
-              git add requirements.txt
+              git add requirements.txt requirements-runtime.txt
               git commit -m "deps: Update critical LLM libraries"
               \`\`\`
 
