@@ -739,7 +739,11 @@
                 document.getElementById('successRate').textContent = totalAttempts > 0
                     ? (successRate * 100).toFixed(0) + '%'
                     : 'No ratings yet';
-                document.getElementById('avgConfidence').textContent = avgConfidence.toFixed(2);
+                // 2602 (CXO): with nothing rated every pattern holds its starting 0.50, so the
+                // average measures nothing; same condition and words as the rate.
+                document.getElementById('avgConfidence').textContent = totalAttempts > 0
+                    ? avgConfidence.toFixed(2)
+                    : 'No ratings yet';
                 document.getElementById('recentPatterns').textContent = recentPatterns;
 
                 // Update pattern distribution
