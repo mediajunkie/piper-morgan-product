@@ -1374,7 +1374,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 ## Now (rewritten at the 12-10 21:33 STOP, 21:34; carry into 12-11, sprint 4's first day)
 
 - **State (gh, 21:33):** Production 401 open = plan Total; 0 unmilestoned; 0 without an owner label; every open issue has a Status; map v354; main CI 13 of 13 green. Beta `9768a7c1de` (promotion 27). The board has **no Iteration field yet** (xian adds it; steps sent 12-10 via Exec).
-- **12-11 first:** set the map generator's SPRINT constant (`scripts/generate-production-map.py` line 22) to `production-sprint-4-draft-2026-12-04.md`; regenerate; republish. Sprint 4 is re-ratified (the block above its goals).
+- **12-11 first (DONE before START, map v355):** set the map generator's SPRINT constant (`scripts/generate-production-map.py` line 22) to `production-sprint-4-draft-2026-12-04.md`; regenerate; republish. Sprint 4 is re-ratified (the block above its goals).
 - **When xian adds the Iteration field:** fill it for sprint 4's set (goal 1's defects 2590, 2267, 2106; the review's fixes 2577, 2578, 2580 and 2582 step 0s, 2594, 2595, 2601, 2603; 2063's packet; 2604, 2606, 2607; V1's proposal flow 2549; 2547's rows), move them to Sprint Backlog, reconcile.
 - **Thursday checkbook** (`docs/internal/operations/board-status-meanings.md`): first run Thu 12-17, four flags. 321 open issues still carry owner:ppm; re-label as touched.
 - **Deliverables out, waiting on xian:**
