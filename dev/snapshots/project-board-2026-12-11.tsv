@@ -2419,3 +2419,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2620	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Learning page export says 'Data exported successfully' without checking the server's answer	owner:lead		
 2621	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	STANDUP-AT-REST: standup conversation turns, the generated standup and its context are stored as plain text; the pages say conversations are encrypted	owner:lead		
 2622	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	CONVERSATION-DELETE-FOR-GOOD: the Terms promise deleting a conversation for good before Production; today's delete is a soft delete with no purge	owner:lead		
+2623	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Privacy settings page calls Documents 'the Files page' and Learning 'the learning dashboard'	UX,owner:lead		

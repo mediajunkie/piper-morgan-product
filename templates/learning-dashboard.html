@@ -232,81 +232,11 @@
             background: #229954;
         }
 
-        /* Privacy Settings */
-        .privacy-settings {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-md);
-        }
-
-        .setting-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: var(--space-md);
-            background: var(--color-background-secondary);
-            border-radius: var(--border-radius-md);
-            border: 1px solid var(--color-border-light);
-        }
-
-        .setting-info {
-            flex: 1;
-        }
-
-        .setting-name {
-            font-weight: var(--font-weight-semibold);
-            color: var(--color-text-primary);
-            margin-bottom: 4px;
-        }
-
-        .setting-description {
-            font-size: var(--font-size-sm);
+        /* 2617: what Piper notes (the four switches that stored nothing are gone) */
+        .learning-note {
             color: var(--color-text-secondary);
-        }
-
-        /* Toggle Switch */
-        .toggle-switch {
-            position: relative;
-            width: 50px;
-            height: 26px;
-        }
-
-        .toggle-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .toggle-slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: var(--color-text-secondary);
-            transition: var(--transition-all);
-            border-radius: 26px;
-        }
-
-        .toggle-slider:before {
-            position: absolute;
-            content: "";
-            height: 18px;
-            width: 18px;
-            left: 4px;
-            bottom: 4px;
-            background-color: var(--color-neutral-white);
-            transition: var(--transition-all);
-            border-radius: 50%;
-        }
-
-        input:checked + .toggle-slider {
-            background-color: var(--color-primary);
-        }
-
-        input:checked + .toggle-slider:before {
-            transform: translateX(24px);
+            line-height: 1.5;
+            margin: 0;
         }
 
         /* Loading State */
@@ -532,51 +462,9 @@
                 <div class="card-header">
                     <h2 class="card-title">Privacy Settings</h2>
                 </div>
-                <div class="privacy-settings">
-                    <div class="setting-item">
-                        <div class="setting-info">
-                            <div class="setting-name">Share Patterns Across Features</div>
-                            <div class="setting-description">Allow patterns to improve other features</div>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="sharePatterns" onchange="onPrivacyChange()">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="setting-item">
-                        <div class="setting-info">
-                            <div class="setting-name">Anonymized Sharing</div>
-                            <div class="setting-description">Share anonymized patterns to improve system</div>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="shareAcrossUsers" onchange="onPrivacyChange()">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="setting-item">
-                        <div class="setting-info">
-                            <div class="setting-name">Allow Intelligent Automation</div>
-                            <div class="setting-description">Enable automated actions based on patterns</div>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="allowAutomation" onchange="onPrivacyChange()">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="setting-item">
-                        <div class="setting-info">
-                            <div class="setting-name">Allow Predictive Assistance</div>
-                            <div class="setting-description">Show suggestions based on learned patterns</div>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="allowPredictive" onchange="onPrivacyChange()">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <button class="success" id="savePrivacyBtn" onclick="savePrivacySettings()" style="margin-top: 10px; display: none;">
-                        Save Privacy Settings
-                    </button>
-                </div>
+                <!-- 2617 (Arch's ruling, CXO's words): the four switches stored nothing, so the
+                     page states what happens instead of offering a choice it doesn't keep. -->
+                <p class="learning-note">Piper keeps a note of what you ask it to do. It does this without being asked, and these notes don't change what Piper does yet. You can export or clear them below.</p>
             </div>
 
             <!-- Data Management Card -->
@@ -638,7 +526,6 @@
         // #1430: no client-side user identity — every endpoint derives the
         // principal from the authenticated session (credentials: 'include').
 
-        let privacySettingsChanged = false;
 
         // Initialize dashboard on load
         window.addEventListener('load', async () => {
@@ -654,8 +541,7 @@
             try {
                 await Promise.all([
                     loadLearningStatus(),
-                    loadMetrics(),
-                    loadPrivacySettings()
+                    loadMetrics()
                 ]);
 
                 hideMessage('error');
@@ -735,8 +621,15 @@
                 });
 
                 document.getElementById('totalPatterns').textContent = totalPatterns;
-                document.getElementById('successRate').textContent = (successRate * 100).toFixed(0) + '%';
-                document.getElementById('avgConfidence').textContent = avgConfidence.toFixed(2);
+                // 2602: with nothing rated there is no rate to show; 0% would claim one (CXO's words).
+                document.getElementById('successRate').textContent = totalAttempts > 0
+                    ? (successRate * 100).toFixed(0) + '%'
+                    : 'No ratings yet';
+                // 2602 (CXO): with nothing rated every pattern holds its starting 0.50, so the
+                // average measures nothing; same condition and words as the rate.
+                document.getElementById('avgConfidence').textContent = totalAttempts > 0
+                    ? avgConfidence.toFixed(2)
+                    : 'No ratings yet';
                 document.getElementById('recentPatterns').textContent = recentPatterns;
 
                 // Update pattern distribution
@@ -786,33 +679,6 @@
         }
 
         /**
-         * Load privacy settings (stubbed - privacy controls are Level 3 feature)
-         */
-        async function loadPrivacySettings() {
-            try {
-                // Privacy controls not implemented in Level 1 (Basic Auto-Learning)
-                // Set default values for UI
-                const settings = {
-                    share_patterns: false,  // Default: don't share (privacy-first)
-                    share_across_users: false,  // Default: no cross-user sharing
-                    allow_automation: true,  // Default: allow automation (core feature)
-                    allow_predictive: false  // Default: no predictive (Level 4 feature)
-                };
-
-                document.getElementById('sharePatterns').checked = settings.share_patterns;
-                document.getElementById('shareAcrossUsers').checked = settings.share_across_users;
-                document.getElementById('allowAutomation').checked = settings.allow_automation;
-                document.getElementById('allowPredictive').checked = settings.allow_predictive;
-
-                privacySettingsChanged = false;
-                document.getElementById('savePrivacyBtn').style.display = 'none';
-            } catch (error) {
-                console.error('Failed to load privacy settings:', error);
-                throw error;
-            }
-        }
-
-        /**
          * Toggle learning on/off
          */
         async function toggleLearning() {
@@ -855,48 +721,20 @@
         document.getElementById('toggleLearningBtn').addEventListener('click', toggleLearning);
 
         /**
-         * Mark privacy settings as changed
-         */
-        function onPrivacyChange() {
-            privacySettingsChanged = true;
-            document.getElementById('savePrivacyBtn').style.display = 'block';
-        }
-
-        /**
-         * Save privacy settings
-         */
-        async function savePrivacySettings() {
-            // Privacy controls not implemented in Level 1 (Basic Auto-Learning)
-            // Stubbed for alpha - will be implemented in Level 3 (Collaborative Learning)
-            const settings = {
-                share_patterns: document.getElementById('sharePatterns').checked,
-                share_across_users: document.getElementById('shareAcrossUsers').checked,
-                data_retention_days: 0,
-                allow_automation: document.getElementById('allowAutomation').checked,
-                allow_predictive: document.getElementById('allowPredictive').checked
-            };
-
-            try {
-                // Simulate save (no backend endpoint yet)
-                console.info('Privacy settings (Level 3 feature - not persisted in alpha):', settings);
-
-                privacySettingsChanged = false;
-                document.getElementById('savePrivacyBtn').style.display = 'none';
-                showSuccess('Privacy settings noted (will be persisted in Level 3)');
-                setTimeout(() => hideMessage('success'), 3000);
-            } catch (error) {
-                showError(`Failed to save privacy settings: ${error.message}`);
-            }
-        }
-
-        /**
          * Export user data
          */
+        const EXPORT_FAILED = "I couldn't export your data. Try again in a moment.";
+
         async function exportData() {
             try {
                 const response = await fetch(`${API_BASE}/controls/export?format=json`, {
                     credentials: 'include'
                 });
+                // 2620: only a 200 is an export; anything else gets no file and no success (CXO's line).
+                if (!response.ok) {
+                    showError(EXPORT_FAILED);
+                    return;
+                }
                 const data = await response.json();
 
                 // Create download
@@ -913,7 +751,7 @@
                 showSuccess('Data exported successfully');
                 setTimeout(() => hideMessage('success'), 3000);
             } catch (error) {
-                showError(`Failed to export data: ${error.message}`);
+                showError(EXPORT_FAILED);
             }
         }
 

@@ -1,0 +1,169 @@
+<title>Ship 073 Week Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* Layout: one reading column, bottom line first, a glance table, then short scannable sections; tables scroll in their own box. Same system as the Ship 072 review. */
+:root{
+  --bg:#f6f7f9; --fg:#1d232b; --muted:#5b6673; --rule:#d9dee5; --accent:#2b5d8a; --warn:#9a5a00; --ok:#2f6b3f; --card:#ffffff;
+  --display:"Source Serif 4",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181d;--fg:#e4e8ee;--muted:#9aa5b2;--rule:#2c333c;--accent:#7fb1dc;--warn:#e0a54a;--ok:#7cc48e;--card:#1b2027;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181d;--fg:#e4e8ee;--muted:#9aa5b2;--rule:#2c333c;--accent:#7fb1dc;--warn:#e0a54a;--ok:#7cc48e;--card:#1b2027;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body)}
+.wrap{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:28px 48px}
+h1{font:600 1.9rem/1.2 var(--display);margin:0 0 4px;text-wrap:balance}
+h2{font:600 1.25rem/1.3 var(--display);margin:32px 0 8px;padding-top:12px;border-top:1px solid var(--rule);text-wrap:balance}
+h3{font:600 1rem/1.3 var(--body);margin:18px 0 4px}
+.meta{color:var(--muted);font-size:.85rem;margin:0 0 20px}
+.bluf{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);padding:14px 16px;border-radius:4px}
+.bluf p{margin:.3em 0}
+ul{padding-left:1.2em;margin:.4em 0}
+li{margin:.3em 0}
+code{font:0.88em var(--mono)}
+.tag{font:600 .72rem var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:3px;border:1px solid currentColor;margin-right:4px;white-space:nowrap}
+.ok{color:var(--ok)} .warn{color:var(--warn)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{margin-top:36px;color:var(--muted);font-size:.82rem;border-top:1px solid var(--rule);padding-top:10px}
+</style>
+<div class="wrap">
+<h1>Ship #073: the week of Dec 4&ndash;10</h1>
+<p class="meta">Exec synthesis for our discussion, before any Ship draft. Sources: all ten workstream reviews (filed 05:09 to 05:30 today, plus Lead&rsquo;s correction), the seven omnibus logs for 12-04 to 12-10 (their themes, technical details, ledgers, xian&rsquo;s words and impact sections), and counts run this morning. Draft 1, Fri 12-11. This is sprint 3&rsquo;s second and last week (11-27 to 12-10). #073 publishes Tue 12-15.</p>
+
+<div class="bluf">
+<p>The doors opened. The invite hold lifted on 12-05, and on 12-07 the 14 testers got an update and all six people on the waitlist were invited.</p>
+<p>An outside review checked the work, and its Major findings were fixed or placed within two days. Two account-boundary holes were closed before anyone reported using them.</p>
+<p>Sprint 3 closed with all five goals met, and sprint 4 was ratified with your ten tweaks.</p>
+</div>
+
+<h2>Sprint 3&rsquo;s goals, at the close</h2>
+<p><b>5 of 5 met.</b> Week 2&rsquo;s two added goals were met too: Arch ruled the catalog shape, and Lead built V1 and then the spend limit.</p>
+<ul>
+<li><span class="tag ok">met</span> <b>1. Invitations.</b> You lifted the hold on 12-05 at 07:52, after your second-account check passed at 07:43 (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2457">2457</a> closed 07:47). The update to the 14 testers and the invitations to the six waitlisted people went out on 12-07.</li>
+<li><span class="tag ok">met</span> <b>2. Paths A and B on a fresh account.</b> Met in week 1 (11-27). Nothing needed moving this week.</li>
+<li><span class="tag ok">met</span> <b>3. The document-model discussion.</b> Held with PPM on 12-05. Its answers became D1 to D8, and sprint 5&rsquo;s documents pass is drafted.</li>
+<li><span class="tag ok">met</span> <b>4. Documents tell the truth.</b> Met in week 1 (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2443">2443</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2444">2444</a> closed 11-28).</li>
+<li><span class="tag ok">met</span> <b>5. Account deletion prep.</b> CXO&rsquo;s flow landed 12-04, and PPM&rsquo;s two calls are in decisions.log (no trash window, no completion email). <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2158">2158</a>, the build itself, is still open and isn&rsquo;t in sprint 4. CXO counts the on-screen words for that build as not started (see Where the sources disagreed).</li>
+<li><span class="tag ok">met</span> <b>Week 2: Arch rules <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2149">2149</a>.</b> ADR-085, the catalog shape, decided 12-04. The issue stays open for its build.</li>
+<li><span class="tag ok">met</span> <b>Week 2: Lead&rsquo;s build by the roadmap.</b> V1 (visible grants) served 12-06 with its migration on your word. The per-account spending limit (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2547">2547</a>) served 12-07.</li>
+</ul>
+
+<h2>At a glance</h2>
+<div class="tbl"><table>
+<tr><th>Measure</th><th>This week</th><th>Note</th></tr>
+<tr><td>Updates to beta</td><td>27 promotions</td><td>Numbered 1 to 27 (Lead): 6 on 12-04, 8 on 12-05, 3 on 12-06, 5 on 12-07, 3 on 12-08, none on 12-09, 2 on 12-10. <code>gh run list</code> on the deploy workflow shows 28 successful dispatches and 1 failure in the Pacific week. The 28th is your 12-04 MCP deploy (run 47380848216, 08:52), and the failure is Lead&rsquo;s 10:36 dispatch that the parity gate refused (12-04 omnibus). Three carried migrations, each on your word: grants (12-06), spend (12-07) and people (12-08).</td></tr>
+<tr><td>Issues filed / closed</td><td>114 / 38</td><td><code>gh-week-counts.py 2026-12-04</code>, repo-wide. PPM: 32 Production issues closed, and the plan went from 349 to 401 open as the review&rsquo;s items and the lapses were placed.</td></tr>
+<tr><td>Main CI</td><td>13 of 13 green</td><td>At the window&rsquo;s close (Web) and again this morning (<code>main-ci-status.sh</code>). Six red spells in the week, each fixed the same day: three on 12-04 (two timing tests, then a Tests run and a staging deploy), two on 12-07 (time-dependent tests) and about three hours on 12-09 (a docs-only slip). GitHub Actions itself was down 11:42 to about 11:56 on 12-07.</td></tr>
+<tr><td>Paid model calls</td><td>$23.66 logged</td><td>Lead&rsquo;s day ledgers, 12-04 to 12-08: OpenAI $10.19 (under its $4 day ceiling each day) and Anthropic $13.47. 12-08 recorded none. I didn&rsquo;t find a 12-09 or 12-10 figure, so this isn&rsquo;t a week total.</td></tr>
+<tr><td>Served chat turns</td><td>152</td><td>Web&rsquo;s turns on the seat test account, by the omnibus sums: 83 (12-04), 47 (12-05), 12 (12-06), 10 (12-07), then 0 from 12-08. All on Anthropic, since no seat account holds an OpenAI key.</td></tr>
+<tr><td>Usage meter</td><td>peak 92%</td><td>At 18:23 on 12-10, and it reset on time at 21:00 (CIO). A precautionary stop ran 10:20 to 12:14 on 12-10 until you lifted it.</td></tr>
+<tr><td>Outside review</td><td>Majors done or placed</td><td>Secret scan on every push (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2576">2576</a>), coverage as a daily number at 82% (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2579">2579</a>), three shrink-only ceilings (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2581">2581</a>) and a narrow dependency upgrade. Dependabot alerts went from 682 to 511 open (Lead).</td></tr>
+<tr><td>Published</td><td>3 of 3</td><td>&ldquo;Writing It Down Is Not Enough&rdquo; (Sun 12-06, moved from Sat on your word), Ship #072 &ldquo;Almost Open&rdquo; (Tue 12-08), &ldquo;Stop the Presses!&rdquo; (Thu 12-10, through the usage stop). All distributed.</td></tr>
+<tr><td>Beta today</td><td><code>9768a7c1de</code></td><td>Unchanged since promotion 27 (beta /health this morning). The MCP server ran <code>10f4dc8530</code> all week (PZ).</td></tr>
+</table></div>
+
+<h2>What a user can do now that they couldn&rsquo;t on 12-03</h2>
+<p>Each line rests on a served read as the seats recorded it. I re-ran none.</p>
+<ul>
+<li><b>Get in.</b> Invited testers can sign up again (hold lifted 12-05).</li>
+<li><b>See and change what Piper may do for them,</b> as visible grants, and every delete asks first (V1, ADR-086, served 12-06).</li>
+<li><b>Know Piper runs only on their own key.</b> The server&rsquo;s model key was unset and deleted on 12-05, and Web&rsquo;s served turns ran without it (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2519">2519</a>).</li>
+<li><b>Give Piper a long file.</b> It reads it in pieces, says how much it covered (&ldquo;I read the first 8 of 34 parts&rdquo;), answers a fact from a named file, never shows &ldquo;Parsing Error&rdquo;, and says &ldquo;Still working&rdquo; after 8 seconds (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2534">2534</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2536">2536</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2540">2540</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2541">2541</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2542">2542</a>).</li>
+<li><b>Link and unlink a repository from a project in chat,</b> with a confirm that names both, and &ldquo;no&rdquo; changes nothing (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2526">2526</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2539">2539</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2543">2543</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2545">2545</a>).</li>
+<li><b>Get asked before a partial match is acted on.</b> A sentence that only partly matches a to-do now asks before writing, and a run of false &ldquo;done&rdquo; claims was fixed (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2506">2506</a> and the <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2513">2513</a> family, served on Anthropic).</li>
+<li><b>Set a daily spending limit on their own key,</b> and get a clear refusal when they reach it instead of a failed turn (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2547">2547</a>).</li>
+<li><b>Trust that their standup and their work items are theirs alone.</b> Both now take the account from the session only. The work-items page is unlinked. Neither had a reported use (unverified for the standup, Lead).</li>
+<li><b>Reach the sign-in, reset and setup pages on a phone</b> (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2590">2590</a>, 12-10). Your own phone check is still open, and touch size is filed as <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2618">2618</a>.</li>
+<li><b>Stop meeting half-built screens.</b> Advanced Settings, Insights and Work Items are hidden for a non-admin.</li>
+<li><b>Read the whole post.</b> 151 imported blog posts that showed only their first section now serve in full (Web).</li>
+<li><b>For you:</b> a People page with usage counts and no conversation text (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2573">2573</a>), an admin Usage page (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2572">2572</a>), and a compose page that shows which post is next. Nobody has signed in and saved on the compose page yet.</li>
+<li><b>Self-hosters:</b> the guide ran end to end on a clean Linux machine (12-04) and now says what that run found. A Mac and Windows are still untested.</li>
+</ul>
+
+<h2>What went wrong, and the patterns in it</h2>
+<ul>
+<li><b>Claims ahead of the act, across six seats.</b>
+  <ul>
+  <li>Arch acked four mails by subject and gave PPM &ldquo;no objection&rdquo; before reading the posture paper. CIO&rsquo;s read-before-send check caught it.</li>
+  <li>CIO wrote placeholder mail IDs and a &ldquo;read all&rdquo; claim before the acts.</li>
+  <li>PZ wrote &ldquo;12+ promotions&rdquo; without counting, and a &ldquo;grep confirms&rdquo; from a grep run before syncing.</li>
+  <li>CXO logged a delete before it ran.</li>
+  <li>PPM filed two duplicate issues and overclaimed in the invite lift memo, each corrected.</li>
+  <li>I acked a mail in a loop before reading it, and typed a mail id instead of copying it (12-04 omnibus).</li>
+  </ul>
+  Every one was caught within the day. CIO&rsquo;s rule, now shared: a claim is written only from the act&rsquo;s output.</li>
+<li><b>An open finding was described in a public log before it was served</b> (12-09). It was replaced with a pointer the same day, but it stays in history. The rule is now explicit: nothing about an open finding goes in a public file until it is served.</li>
+<li><b>Main went red six times from our own commits:</b> three on 12-04 (two timing tests, filed as <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2515">2515</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2518">2518</a>, then a Tests run and a staging deploy), two time-dependent tests on 12-07, and Arch&rsquo;s new plan files missing their exclude line on 12-09. A docs-only push doesn&rsquo;t run Tests, so that one stayed red about three hours. All were fixed the same day.</li>
+<li><b>Push races on 12-04.</b> 245 pushes in four hours, 199 of them log-only, and a code push lost ten race retries. Lead held the fleet for short windows. CIO&rsquo;s hook fix took a cached pass from 31.4 s to about 1 s.</li>
+<li><b>A docstring edit to a migration beta had already run</b> rode <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2503">2503</a>&rsquo;s cleanup. PZ caught it and it was reverted. Arch&rsquo;s rule since: a migration beta has run is never edited.</li>
+<li><b>A heredoc deleted Docs&rsquo; test machine</b> (12-04), after the same machine had briefly forwarded its services onto Amber&rsquo;s own ports. CIO built a guard that day, and a backtest found 30 more such heredocs, all real bugs.</li>
+<li><b>Usage:</b> the 12-09 evening&rsquo;s builds weren&rsquo;t sized against the meter (CIO), which led to the 12-10 stop. Comms&rsquo; publish-ready note left it unclear whether to publish through the stop. Your ruling settled it: publishing always goes ahead.</li>
+<li><b>Ship #072&rsquo;s first commit served a 404</b> because a data file was missing. Docs&rsquo; own live check caught it, and the second commit fixed it.</li>
+</ul>
+
+<h2>By workstream</h2>
+<p>Each line starts with how the workstream advanced sprint 3&rsquo;s goals (from its own review), then what it did. Goals 2 and 4 were met in week 1, so nobody needed to move them.</p>
+<ul>
+<li><b>Engineering (Lead):</b> <i>Goals:</i> Goal 1: built and served <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2457">2457</a>, the last condition before the lift. Week 2: V1&rsquo;s first slice and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2547">2547</a>. Goal 5: prep only, as planned (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2465">2465</a> still open). <i>Work:</i> 27 promotions. 12-04: measured the OpenAI classifier gap (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2505">2505</a>) and fixed what it found on the Anthropic path (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2506">2506</a>, the <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2513">2513</a> family, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2512">2512</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2520">2520</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2524">2524</a>), retired the classic GitHub connect (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2503">2503</a> step 2), and built the OpenAI $4 day and $20 month ceiling. 12-05: the self-host guard (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2533">2533</a>), no shared model key (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2519">2519</a>), long-file reading, and repository link and unlink in chat. 12-06: the $10 Anthropic day line and the cheaper light tier on Haiku 5.5 (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2548">2548</a>, closed). 12-07: the six-reader move for V1 and the <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2547">2547</a> escaped-refusal fix. Then <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2572">2572</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2573">2573</a>, the standup identity fix, the work-items routes closed, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2585">2585</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2588">2588</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2590">2590</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2601">2601</a>. The review&rsquo;s Majors: <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2576">2576</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2579">2579</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2581">2581</a> and the dependency upgrade. The company-name change across every file outside the dated logs.</li>
+<li><b>Architecture (Arch):</b> <i>Goals:</i> Goal 1 and week 2: ADR-086 (trust as visible grants) on 12-05 and the <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2547">2547</a>/<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2548">2548</a> mechanism rulings, so both were built against a ruling. Week 2&rsquo;s <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2149">2149</a>: ADR-085 on 12-04. <i>Work:</i> validated each promotion it read (7 to 27). Caught a backward rollover in <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2547">2547</a> that would have failed the cap open at midnight, and a left-out stage in V1&rsquo;s reader move that would have counted as trusted. Ruled the self-host guard with HOST (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2533">2533</a>). Plans for <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2580">2580</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2582">2582</a>. Rulings on the review&rsquo;s items, ADR-079 D3 (every table owner-bearing or named, built as <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2601">2601</a>), and the learning-store ruling (ADR-075 amended, 12-10).</li>
+<li><b>Experience (CXO):</b> <i>Goals:</i> Goal 1: passed the served words for <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2457">2457</a>, the spend cap, V1&rsquo;s grants page and the People page, and diagnosed <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2590">2590</a>. Goal 5: the flow was done 12-04, and CXO counts the build&rsquo;s on-screen words as not started. <i>Work:</i> served passes judged on whole replies on every day of the window (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2467">2467</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2457">2457</a> and the link and document rows on 12-05 alone). The mobile bar (epic <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2591">2591</a>). The hide set. Filed <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2602">2602</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2617">2617</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2618">2618</a>.</li>
+<li><b>Product (PPM):</b> <i>Goals:</i> marked all five met, with each condition read. Wrote the lift memo for goal 1, and turned goal 3&rsquo;s discussion into D1 to D8. <i>Work:</i> every Production issue given an owner label (10 labels, 349 of 349 on 12-04). Sprint 4 drafted and ratified twice. The board groomed (198 epic values, 58 Status fixes). Mobile made a Production exit condition. The review&rsquo;s Majors placed in Arch&rsquo;s order. The 1.0 scope line and the posture paper, both ahead of their dates.</li>
+<li><b>Methodology (CIO):</b> <i>Goals:</i> owns no goal. Served goal 1 and week 2 by taking time and risk out of Lead&rsquo;s pushes (the pre-push smoke key, a second test database) and by the meter reads that kept builds running to the reset. <i>Work:</i> read-before-send for mail, the heredoc guard, the roster check (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2599">2599</a>), the branch sweep, PP-005, and the plan for moving old mail to a private repo (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2600">2600</a>). Also the mail git-state check, the pre-push smoke key without docs/, both mail-send test harnesses back to green (red since 11-23), a claims count of 65 same-day corrections in 1,542 mails (about 4 per 100), and the Q4 measure (main red 14.4 h of 734).</li>
+<li><b>Trust (HOST):</b> <i>Goals:</i> Goal 1: custody half done except your live reads (three counts, the JWT compare). <i>Work:</i> its own read of every promotion from 12 to 27. Passed both account-boundary fixes, the secret scan and the roster check. The dependency upgrade and Dependabot alerts. The company-name sweep (36 files and 248 old mail copies). S2 stage 1 (detail private). Ruled &ldquo;holds no model key&rdquo; sayable on 12-05 once served turns ran without it. Recorded your fleet-deny read (24 of 24 rules present) and your snapshot reads (daily, 5-day retention) on 12-07.</li>
+<li><b>Connector (PZ):</b> <i>Goals:</i> owns no goal. Goal 1: the 12-04 read-back that cleared the MCP deploy carrying <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2457">2457</a>. Goal 3: a first-use ranking for the documents. <i>Work:</i> read every promotion for MCP impact (none found). The G6 readiness read that drew five seats&rsquo; rulings in an hour. <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2612">2612</a> (the plugin README) closed after three reads. Filed <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2614">2614</a>.</li>
+<li><b>Web:</b> <i>Goals:</i> Goal 1: the served reads the seats asked for, all run (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2467">2467</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2457">2457</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2548">2548</a>, the hidden pages, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2590">2590</a>). <i>Work:</i> 152 served chat turns from 12-04 to 12-07, every one on Anthropic. The 151-post body fix, the beta-list section on /privacy, llms.txt v2, and the compose page&rsquo;s wayfinding.</li>
+<li><b>Docs:</b> <i>Goals:</i> owns no goal. Served goal 1&rsquo;s self-host companion: the clean Linux run and Part 1 of the <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2533">2533</a> run. <i>Work:</i> seven omnibus logs, three posts published and distributed, the monthly audit (21 stale files archived), the user guide retired to a pointer, and the 83-item chronology for the learning deep dive.</li>
+<li><b>Comms:</b> <i>Goals:</i> owns no goal. Editorial is standing. Served goal 1 by telling the hold-and-lift story to readers. <i>Work:</i> three posts reviewed and published on time. The llms.txt claims check. The README claim check that found the false line behind <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2614">2614</a>. The client name taken out of &ldquo;The Family Resemblance&rdquo;.</li>
+</ul>
+
+<h2>Where the sources disagreed</h2>
+<p>Five of six are reconciled. One needs a line from CXO.</p>
+<ul>
+<li><b>How many promotions.</b> Lead says 27. Arch says 21 (7 to 27), PZ&rsquo;s table adds to 21, and HOST&rsquo;s custody rows run from 12 to 27. <i>Reconciled:</i> the 12-04 and 12-05 omnibus logs agree with Lead (six on 12-04, then 7 to 14 on 12-05). The others counted the promotions they themselves read.</li>
+<li><b>How many migrations.</b> Lead names two (grants, people), HOST names two (people, spend), PZ names three. <i>Reconciled:</i> three migration files were added in the window (<code>git log</code> on <code>alembic/versions</code>).</li>
+<li><b>When the hold lifted.</b> Lead says 07:41 and PPM says 07:52. <i>Reconciled:</i> your check ran 07:41 to 07:43, and you said &ldquo;Yes, lift!&rdquo; at 07:52 (decisions.log).</li>
+<li><b>&ldquo;No seat stopped&rdquo; (CIO)</b> against the 12-10 stop. <i>Reconciled:</i> the meter never hit its limit. The stop was a precautionary call (10:20) that you lifted at 12:14.</li>
+<li><b>&ldquo;Neither had a known use.&rdquo;</b> <i>Reconciled by Lead&rsquo;s own correction:</i> verified for the work-items routes only. For the standup fix read it as &ldquo;closed before any report of use&rdquo;, unverified.</li>
+<li><b>Goal 5.</b> PPM marks deletion prep done. CXO says its part, the deletion and export words, is not started. <i>Not yet reconciled:</i> my reading is that the 12-04 flow was the prep and the on-screen words belong to the build, which isn&rsquo;t placed yet. I&rsquo;ll ask CXO to confirm before the draft.</li>
+</ul>
+<p>Also noted, not a conflict: Arch scored its week against sprint 4&rsquo;s goals and everyone else against sprint 3&rsquo;s. The sprint 4 read says five waitlisted people were invited, and the 12-07 omnibus counts six (the sixth, an 11-02 entry, at 12:41). I used six.</p>
+
+<h2>Goals for 12-11 to 12-17 (sprint 4, week 1)</h2>
+<p>As you ratified them on 12-10 (decisions.log, PPM&rsquo;s read).</p>
+<ol>
+<li><b>First, the outside review&rsquo;s fixes:</b> the dependency split (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2578">2578</a>), then rollback (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2577">2577</a>), then step 0 of <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2580">2580</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2582">2582</a>, and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2588">2588</a>.</li>
+<li><b>The cohort in and supported:</b> V1&rsquo;s proposal flow, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2547">2547</a>&rsquo;s last rows, the <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2590">2590</a> tag (served), <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2267">2267</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2106">2106</a>. The self-hosted beta (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2533">2533</a>) waits on your time.</li>
+<li><b>Same behaviour on both providers:</b> now a rule. The work moves when an account on OpenAI hits it.</li>
+<li><b>Export (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2159">2159</a>), steps 1 and 2:</b> kept, first to slide.</li>
+<li><b>Projects and documents:</b> your narration of the projects sketch, when you choose.</li>
+<li><b>The Terms legal review (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2063">2063</a>):</b> the packet ready for counsel by 12-17.</li>
+<li><i>Editorial is standing:</i> &ldquo;Taking Out the Tripwire&rdquo; Sat 12-12, Ship #073 Tue 12-15, &ldquo;What the Beta Is Teaching Us&rdquo; Thu 12-17 (title to confirm).</li>
+</ol>
+
+<h2>For our discussion</h2>
+<ol>
+<li><b>The goals count above:</b> does &ldquo;5 of 5 met&rdquo; match your read? Sprint 4&rsquo;s goals are already ratified (12-10), so there&rsquo;s no new goal list to approve this week.</li>
+<li><b>Theme:</b> yours to pick. A suggestion from the week: &ldquo;Doors Open&rdquo;, since #072 was &ldquo;Almost Open&rdquo; and this week the invitations went out. Another angle is the outside review: &ldquo;Checked&rdquo;.</li>
+<li><b>Writer:</b> your prose as usual, with Comms fact-checking, and the beat-outline format as for #072.</li>
+<li><b>Items the reviews name as yours that aren&rsquo;t on the rollup yet:</b>
+  <ul>
+  <li>the next MCP deploy, which will carry <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2504">2504</a>&rsquo;s guard (PZ)</li>
+  <li>one extra invite code for PZ&rsquo;s fresh account, and a sitting for <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2468">2468</a> (PZ)</li>
+  <li>the Family Resemblance two-word option, and whether Comms scaffolds the V1 story (Comms)</li>
+  <li>your current Medium text, so Docs can check the 15 hand-edited posts after Web&rsquo;s body fix (Docs)</li>
+  </ul>
+  I&rsquo;ll add these to the rollup after we talk.</li>
+</ol>
+
+<h2>Notes</h2>
+<div class="bluf">
+<p><b>Your own hands this week, from the omnibus logs:</b> the MCP deploy (12-04), the second-account check and the lift (12-05), the server key unset and deleted (12-05), the branch sweep (255 remote branches to 19, 12-05), the 14 updates and six invitations (12-07), the fleet-deny and snapshot reads (12-07), and the People page&rsquo;s first use (12-08).</p>
+</div>
+<div class="bluf">
+<p><b>Since Thursday (not for the Ship).</b> This review covers 12-04 to 12-10. Since then, early on 12-11: Docs&rsquo; draft legal-review packet (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2063">2063</a>) is on main. Its first findings put a Terms card and six vendor checks on your rollup. Arch found that standup conversations are stored unencrypted (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2621">2621</a>, second in Lead&rsquo;s pull-ins), and the pages will say so until it lands. PPM filed <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2619">2619</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2622">2622</a>. The corrected /privacy text is landing (Web).</p>
+</div>
+
+<footer>Verified how: I read all ten reviews in full this morning, plus Lead&rsquo;s correction. I read the seven omnibus logs (12-04 to 12-10, none missing) in full for Core Themes, Technical Details, the promotion, served-read and xian&rsquo;s-words ledgers, and Impact Measurement. The logs have no section named Carry-Forward, and I didn&rsquo;t read their Gaps and flags or Timeline sections. Counts I ran this morning: <code>gh-week-counts.py 2026-12-04</code> (114 opened, 38 closed). <code>gh run list</code> on <code>fly-deploy.yml</code> dispatches, grouped by Pacific day (28 success, 1 failure). <code>git log --diff-filter=A</code> on <code>alembic/versions</code> (three migrations). <code>main-ci-status.sh</code> (13 of 13 green). Beta <code>/health</code> (<code>9768a7c1de</code>). <code>gh issue view</code> on <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2149">2149</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2158">2158</a> (both open). decisions.log for the lift time and sprint 4&rsquo;s ratification. Served claims are the seats&rsquo; reads as recorded, and I re-served nothing. <code>gh run view 47380848216</code> (Fly deploy, workflow dispatch, success, 08:52 on 12-04, the MCP deploy). The omnibus logs confirm the meter peak (92% at 18:23 on 12-10), the 151 posts, Dependabot 682 to 511, and the 36 and 248 files. Spend and served-turn totals are my sums of the omnibus figures. Not verified: the standup half of &ldquo;no reported use&rdquo;. Layer: GitHub, the seats&rsquo; logs and the reviews.</footer>
+</div>
