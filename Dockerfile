@@ -22,26 +22,25 @@ RUN apt-get update && \
         build-essential \
         && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements first for better Docker layer caching
-COPY requirements.txt .
+# Copy requirements first for better Docker layer caching.
+# The image installs the runtime set only (issue 2578): requirements-runtime.txt, compiled
+# with hashes by scripts/compile-requirements.sh. requirements.txt (runtime plus tests and
+# lint) is for development and CI and is not installed here.
+COPY requirements-runtime.txt .
 
 # Install Python dependencies.
 # BuildKit cache mount (#1408): persists pip's download/wheel cache across builds
 # in BuildKit storage — NOT in the image layer — so a code-only rebuild whose
 # docker layer-cache misses re-installs from local wheels instead of re-downloading
-# the whole dep set. torch alone is 821MB; at the droplet's ~290kB/s that download
+# the whole dep set. torch alone was 821MB (dropped in 2578); at the droplet's ~290kB/s that download
 # was ~45min of every dot-deploy. The mount keeps the image slim (cache isn't a
 # layer) while killing the re-download. Requires BuildKit (the `# syntax` directive
 # above enables it; the droplet + Fly builders both use buildx).
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --upgrade pip && \
-    # #1409: pre-seed the CPU-only torch wheel BEFORE the requirements install.
-    # `pip install torch` on Linux defaults to the CUDA build and drags ~4GB of
-    # nvidia_*_cu12 wheels no CPU-only host (droplet, Fly) ever uses. With
-    # torch already satisfied at the same version, the requirements resolve
-    # skips it entirely. Keep the version in lockstep with requirements.txt.
-    pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu && \
-    pip install -r requirements.txt
+    # --require-hashes: every package, direct or not, must match a hash in the file.
+    # (The torch pre-seed of #1409 is gone with torch itself: nothing imports it, 2578.)
+    pip install --require-hashes -r requirements-runtime.txt
 
 # Add Python version verification during build
 RUN python --version && \
