@@ -19,7 +19,7 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAN = "docs/internal/planning/production-sprint-proposal-2026-10-23.md"
 PROMISES = "docs/internal/product/promises.yaml"
-SPRINT = "docs/internal/planning/production-sprint-3-draft-2026-11-25.md"  # sprint 3, 11-27 to 12-10 (was sprint 2 until 11-27)
+SPRINT = "docs/internal/planning/production-sprint-4-draft-2026-12-04.md"  # sprint 4, 12-11 to 12-24 (was sprint 3 until 12-11)
 REPO = "https://github.com/mediajunkie/piper-morgan-product/issues/"
 ROWS = [
     "H",
