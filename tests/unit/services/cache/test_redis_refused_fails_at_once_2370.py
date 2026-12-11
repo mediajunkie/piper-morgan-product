@@ -6,7 +6,7 @@ needs the same lock, so the pool waited on itself until ``async_timeout(timeout)
 fired: our 2 seconds (#2334's setting), on EVERY call. One status turn makes about
 ten cache calls, so an unreachable Redis added about 20 seconds to it, and the
 revoked-token check paid 2 seconds per request. Arch ruled the fix is the upgrade
-(2026-11-14); 5.0.2 and later connect outside the lock. ``requirements.txt`` pins
+(2026-11-14); 5.0.2 and later connect outside the lock. ``requirements-runtime.txt`` (the image's set) pins
 5.0.8 (CIO's weighing: patch releases only).
 
 These pins fail on 5.0.1 (each call takes the full 2 s) and pass on the fixed
@@ -56,9 +56,12 @@ def test_the_pinned_client_has_the_fix():
     assert installed >= (5, 0, 2), f"redis {redis.__version__} has the blocking-pool self-wait"
     from pathlib import Path
 
-    pins = Path(__file__).resolve().parents[4].joinpath("requirements.txt").read_text()
+    # 2578: the image installs requirements-runtime.txt, compiled with hashes, so a pin
+    # line reads ``redis==5.0.8 \`` with the hashes on the lines below it.
+    pins = Path(__file__).resolve().parents[4].joinpath("requirements-runtime.txt").read_text()
     line = next(ln for ln in pins.splitlines() if ln.startswith("redis=="))
-    pinned = tuple(int(p) for p in line.split("==")[1].split(".")[:3])
+    version = line.split("==")[1].split()[0]
+    pinned = tuple(int(p) for p in version.split(".")[:3])
     assert pinned >= (5, 0, 2), line
 
 

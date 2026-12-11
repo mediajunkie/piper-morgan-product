@@ -1,0 +1,18 @@
+# The full set for development and CI (compiles to requirements.txt): the runtime set plus
+# tests, lint and scripts. The image installs requirements-runtime.txt only.
+# Compile with scripts/compile-requirements.sh; never edit requirements.txt by hand.
+# Issue 2578.
+-r requirements-runtime.in
+-c requirements-runtime.txt
+
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==7.0.0
+coverage==7.10.7
+# aiosqlite: test DB backend for about 50 repository and security test files (Pard 2026-10-04)
+aiosqlite==0.22.1
+ruff==0.6.9
+pre_commit==4.2.0
+# Imported by tests or scripts only
+PyGithub==1.59.1
+reportlab==4.4.2
