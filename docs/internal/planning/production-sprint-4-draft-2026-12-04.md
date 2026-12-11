@@ -169,6 +169,10 @@ So the two items added to xian's hands above are answered, and the G6 question i
 ## Pull-ins (small, added after the set was ratified; goals unchanged)
 
 - **2602 (Learning page: "No ratings yet" instead of a false 0%)**, added 12-11 `04:40` on Lead's yes (01M9JHMKSY): one template and a render test, CXO's words already ruled. Order: after 2578 and the review fixes. Why now: 2604's README sends people to that page. Owner Lead.
+- **2620 (Learning page export: check the answer before saying "exported")**, added 12-11 `04:52` on Lead's yes (01M9JJAVPM): same template, lands with 2602; waits only on CXO's failure line. Owner Lead.
+- **2621 (standup turns, standup text and its context stored plain; the Terms say conversations are encrypted)**, added 12-11 `04:52`, filed by Arch from the 2063 packet. A ratified promise (T04) is false today, so it comes before other backlog. One migration: Arch's and HOST's review. Order: after 2602 and 2620. Owner Lead.
+- **2619, the repositories half (unlink removes the repository row with its last link; the delete route deletes, not deactivates)**, added 12-11 `04:52` on Arch's ruling. A delete path: HOST and Arch read it. Order: after 2621. The settings half is words (Comms, CXO, Web) in the /privacy fixes. Owner Lead.
+- **If the goals are at risk,** these pull-ins slide first, behind goal 3, in reverse order (2619, then 2621). PPM records any slide here.
 
 ## Prep, across both weeks
 
