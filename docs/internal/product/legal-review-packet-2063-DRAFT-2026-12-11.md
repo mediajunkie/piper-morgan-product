@@ -147,7 +147,7 @@ rows 52, BACKED 18, PARTLY 19, NOT BACKED 1, NOT CODE 12, STALE 2
 
 # Part B: /privacy, the Piper app sections
 
-Page text read: privacy-served-2026-12-11.txt. Code read: product repo worktree at HEAD d12b24bc3c, with `git rev-list --count HEAD..origin/main` = 0 after fetch. I could not run pytest here (no venv in this worktree), so every test named below was read, not run. Paths are relative to the product repo root.
+Page text read as served 2026-12-11. Code read: product repo worktree at HEAD d12b24bc3c, with `git rev-list --count HEAD..origin/main` = 0 after fetch. I could not run pytest here (no venv in this worktree), so every test named below was read, not run. Paths are relative to the product repo root.
 
 Slice: "Using Piper from ChatGPT, Claude and other AI assistants" (PA01 to PA19), "Your Piper account" (PA20 to PA59), "The list of people invited to the beta" (PA60 to PA69).
 
