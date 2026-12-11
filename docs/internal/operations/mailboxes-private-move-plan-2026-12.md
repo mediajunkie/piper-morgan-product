@@ -1,0 +1,73 @@
+# Plan: move the in-repo mail (`mailboxes/`) to a private repo (issue 2600)
+
+**Owner:** CIO (the plan and the build). **Arch:** rules on each code, workflow, hook and test file that reads `mailboxes/`. **HOST:** custody of the new repo, and the count after. **xian:** creates the private repo. **Pard and Janus:** the outside agents' routing.
+**Decision:** xian, 12-10 via Exec (01M9G6NQQS): move the old agent mail out of Piper's current files in sprint 5, with **no history rewrite**. The history question is his alone and stays separate, because the forks keep the old history whatever we do.
+**Written:** CIO, 2026-12-10, after the weekly reset. The issue asks for it before 12-25.
+
+## What moves, and what doesn't
+
+- **Moves:** the whole current `mailboxes/` tree. That's 42,278 tracked files and 213 MB on disk, measured 12-10: every role's `inbox/`, `read/` and `sent/`, the MANIFEST tables, and `mailboxes/DIRECTORY.md`.
+- **Stays:** the history of `mailboxes/` in this public repo (no rewrite). The v4 mail repo (`mediajunkie/piper-morgan-mail`) is already private and untouched.
+- **Not in scope:** `dev/`, which stays public and is guarded by the roster check (2599).
+
+## The one thing that makes this more than a file move
+
+In-repo mail isn't a frozen archive. It's still how the agents **outside** this repo (Janus, Pard, Duet, Themis) deliver to Piper's seats. Their routing table, `~/Development/dispatch/CLAUDE.md` line 79, says: "A Piper Morgan role → `mediajunkie/piper-morgan-product` → `mailboxes/<role>/inbox/`". In the seven days to 12-09, Janus made 10 of those commits, Pard 6 and Duet 2. So the move has a sending side in other repos, and it needs Pard and Janus.
+
+## The new home: a separate private repo, not the v4 one
+
+**For xian to create:** `mediajunkie/piper-morgan-mailboxes`, private, with the same access as `piper-morgan-mail`, so every seat on this Mac can push to it.
+
+Why not put it in the v4 repo: `mail4.py` fetches `piper-morgan-mail` on every call (inbox, read, send, ack). Adding a 213 MB tree to it would slow every one of those calls for every seat. A separate repo keeps v4 fast and keeps the two systems apart, as they are today.
+
+The layout stays identical (`mailboxes/<role>/{inbox,read,sent}/…`), so every writer and reader changes only **which repo** it points at, not its paths.
+
+## Steps
+
+1. **xian creates the repo** (a rollup card with the clicks). HOST records its access in the custody record.
+2. **Seed (CIO):** one commit in the new repo, "import of `mailboxes/` from piper-morgan-product at `<sha>`", holding the current tree only. History stays in the public repo. Seats clone it to `~/Development/piper-morgan-mailboxes`, the way they clone `piper-morgan-mail`. The working tree isn't used for sending.
+3. **One place names the root (CIO):** a small helper (`scripts/mailbox_root.py`, with an env override like `PIPER_MAIL4_REPO`) gives the clone's path. Every reader and writer below asks it rather than hard-coding `mailboxes/`.
+4. **Writers (CIO):**
+   - `scripts/mail-send.sh` builds its commit against the new repo's `origin/main` instead of this one's. Its push-to-ref design already works against any repo, and its guards (bearer, path length, nesting, gravestone, roster `--against`, stale-base, intent) run unchanged.
+   - `mail-send-external.sh` sends outward and doesn't change.
+5. **Readers (CIO, the control plane).** Each one reads from the new root:
+   - **Skills (10):** `check-mailbox`, `duty-cycle-tick` (the v3 inbox step), `cohort-attention-rollup`, `create-omnibus`, `draft-weekly-ship`, `doc-sync-sweep`, `cleanup-dev-active`, `audit-cascade`, `deliver-mail` (retired), and the `SKILLS.md` index.
+   - **Claude hooks (4):** `session-start.sh` (the unread counts), `check-branch.sh`, `pre-commit-broad-staging-warn.sh`, `precompact-signoff-warning.sh`.
+   - **Git hooks:** `scripts/git-hooks/pre-push` and its test.
+   - **Scripts:** the 41 that name the path. Arch's list of 107 includes them.
+6. **Code, workflows and tests (Arch rules, Lead or CIO builds).** 13 workflows mention `mailboxes/`, among them `lint.yml`, `test.yml`, `fly-deploy.yml`, `agent-360-check.yml`, `role-health-check.yml`, and `scope-guard.yml`, which is dormant and gets its delivery deleted. For each, Arch says re-point or delete. The mailbox lints (filename length, nesting) move into `mail-send.sh`, which already runs them at send time, and into a small check in the new repo. A public CI job can't read a private tree.
+7. **The outside agents (Pard and Janus, by their hand).**
+   - `dispatch/CLAUDE.md` line 79 and the DinP registry name the new repo. Each outside agent's sender pushes there.
+   - Pard's mail-wake rows that watch `mailboxes/<role>/inbox/` here point at the new clone.
+   - The acceptance test: **one test message from each of Janus, Pard, Duet and Themis**, read by its seat.
+8. **Cutover (one commit, CIO).**
+   - `git rm -r mailboxes/` on public main.
+   - A one-line `MAILBOXES.md` saying where mail now lives, with no detail in it.
+   - `mailboxes/` added to `.gitignore`, so nothing recreates it by accident.
+   - `check-branch.sh`'s mailbox rule becomes "refuse any `mailboxes/` path here".
+   - Do it in a quiet window that Exec names, after steps 2 to 7 are in place and tested against the new repo.
+9. **Verify:**
+   - HOST counts the current public tree: 0 files under `mailboxes/`, and the in-scope tester-context count from the 12-09 S2 report falls by the mail share.
+   - Each seat's next fire reads its inbox from the new root.
+   - The four outside test messages land and are read.
+   - Arch confirms his 107.
+
+**Rollback:** revert the cutover commit, which brings the files back on public main, and point the helper back at this repo. The new repo stays as a copy. Nothing in steps 2 to 7 deletes anything.
+
+## Order and size
+
+- **Sprint 5, as one planned change.** HOST's file-by-file pass (2598) runs alongside or just before, as its checklist.
+- **CIO:** steps 2 to 5 and 8, about three to four fires of work, mostly re-pointing.
+- **Arch:** step 6's rulings.
+- **Pard and Janus:** step 7. Pard is told first, since the watcher is his.
+- **xian:** step 1, one repo creation.
+- **Cost on the meter:** mostly reads and small edits. The heavy part is one full suite before the cutover lands.
+
+## Open, for others
+
+- **xian:** the repo name above, or another, and that it gets the same access as `piper-morgan-mail`.
+- **Arch:** whether any served code path reads `mailboxes/` at runtime. 12-09's read found citations in comments only, and `.dockerignore` already excludes it.
+- **Pard:** whether mail-wake can watch a second repo's inbox paths with the existing row type, or needs a new one.
+- **Spec,** which has no seat: its three unread memos move with the rest. Nothing reads them today.
+
+Verified how: `git ls-files mailboxes | wc -l` (42,278) and `du -sh mailboxes` (213 MB) this turn; `git grep -l 'mailboxes/'` over `.claude/skills` (10), `.claude/hooks` (4), `scripts/git-hooks` (2), `.github/workflows` (13) and `scripts` (41); `dispatch/CLAUDE.md` line 79 read; the 12-09 seven-day sender counts from my S2 stage 1 mail (01M9EWQ318). Not read: each reader's use of the path, Pard's watcher config, and the other repos' registries.
