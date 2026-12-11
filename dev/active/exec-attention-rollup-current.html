@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 11 December</h1>
-<p class="meta">Exec · v1438, rebuilt 10:57 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1439, rebuilt 11:05 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -166,6 +166,12 @@
 
 <div class="card act">
 <ol>
+<li><b>Install the updated push check on Amber (2603), four lines, one minute.</b> The check every seat&rsquo;s push runs now also stops a code push while main is red, and records each push. Arch and HOST passed it; it only adds stops. Pard&rsquo;s copy into git&rsquo;s hooks folder was refused (as on 12-04, it&rsquo;s your hand). Paste in a terminal on Amber:
+<pre>cd ~/Development/piper-morgan-product
+git pull --ff-only
+cp scripts/git-hooks/pre-push "$(git rev-parse --git-common-dir)/hooks/pre-push"
+cmp scripts/git-hooks/pre-push "$(git rev-parse --git-common-dir)/hooks/pre-push" &amp;&amp; echo installed-same</pre>
+You should see <code>installed-same</code>. Tell me &ldquo;done&rdquo; and Pard confirms it.</li>
 <li><b>Encrypt the standups already stored on beta (2621), three commands, about a minute. Clear to run all three now: HOST passed today&rsquo;s update (09:24), and Web&rsquo;s live standup wrote and read back the encrypted columns (09:39, Arch confirmed).</b> Since 09:22, beta encrypts every new standup. This step encrypts the ones saved before that. When it&rsquo;s done, &ldquo;Standups aren&rsquo;t encrypted yet&rdquo; comes off the Terms, /privacy and the Feature Guide. Run each in a terminal where <code>fly</code> is signed in, one at a time, each to its end. The first and third only count.
 <ol class="steps"><li>Count. You&rsquo;ll see five lines like <code>count standup_conversations.turns: N rows, M not encrypted</code> (names and numbers only).<pre>fly ssh console -a piper-morgan -C "python -m scripts.backfill_encrypt_standup_2621"</pre></li>
 <li>Encrypt. You&rsquo;ll see <code>before</code> lines, <code>key check: decrypted a value the app wrote</code>, five <code>encrypted ...</code> lines, then <code>after</code> lines each reading <code>0 not encrypted</code>. If it says <code>STOPPED: ...</code>, send me that one line. After this step, beta can&rsquo;t go back to the image from before 09:22, only forward.<pre>fly ssh console -a piper-morgan -C "python -m scripts.backfill_encrypt_standup_2621 --write"</pre></li>
