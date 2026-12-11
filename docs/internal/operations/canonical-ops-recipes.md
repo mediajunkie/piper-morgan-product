@@ -932,7 +932,11 @@ What refuses, and why (Arch, 12-11):
 - **(c) Behind a forward-only point:** `ops/forward-only.txt` lists changes older code can't read (the first is 2621, the standup encryption). The change that creates such a point adds its line, naming its first served sha. A rollback behind one is refused, and recovery is a roll forward.
 - Also: a hold file on main, beta not answering `/health`, the target being the sha already served, or not quiet without `quiet_override`.
 
-After a real rollback, the job checks that beta attests the target sha. Write the served note as for a promotion: the sha, the image, and why.
+After a real rollback, the job checks that beta attests the target sha. Write the served note as for a promotion: who dispatched it, the target and the sha it replaced, the refusals it passed, and the served sha read after. HOST writes a custody row from their own `/health` read.
+
+**What a rollback does not undo:** it changes the image only. Fly secrets, the database and anything a backfill wrote stay as they are (backfills are what the forward-only list is for). Removing or editing a line in `ops/forward-only.txt` goes to HOST and Arch by mail first.
+
+**A snapshot is a restore point, not a rollback.** A migration release needs xian's database snapshot taken just before it: `promote_precheck.sh` with `MIGRATION_APPROVED=yes` refuses without `SNAPSHOT_ID` and `SNAPSHOT_CREATED_AT`, and the served note pastes his `fly volumes snapshots list` line for that id (ids, sizes and times only). Restoring a snapshot loses everything written since, and until 2158's deletion record exists it brings back an erased account. So a restore is Arch's and HOST's joint read and xian's word, never part of any job.
 
 ## Promotion checklist: read staging's sha from staging, not from the deploy-run list (Lead, 2026-10-16)
 
