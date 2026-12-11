@@ -48,10 +48,13 @@ def test_chroma_count_never_creates_a_store_or_a_collection(tmp_path):
 
     store = tmp_path / "store"
     store.mkdir()
-    assert chroma_count(store) == "absent"  # folder there, collection not
+    assert chroma_count(store) == "absent"  # an empty folder: no client opened (HOST)
+    assert list(store.iterdir()) == []  # nothing was created in it
+
     client = chromadb.PersistentClient(
         path=str(store), settings=chromadb.config.Settings(anonymized_telemetry=False)
     )
+    assert chroma_count(store) == "absent"  # a store now, but no pm_knowledge collection
     assert "pm_knowledge" not in [c.name for c in client.list_collections()]
 
     client.create_collection("pm_knowledge").add(

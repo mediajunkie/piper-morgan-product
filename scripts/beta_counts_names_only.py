@@ -89,8 +89,14 @@ def file_marker_counts(paths: list[str]) -> dict[str, int]:
 
 
 def chroma_count(store: Path) -> int | str:
-    """``pm_knowledge``'s item count without reading a document; "absent" if there is none."""
-    if not store.is_dir():
+    """``pm_knowledge``'s item count without reading a document; "absent" if there is none.
+
+    HOST: no client is opened unless Chroma's database file is already there, since opening one
+    on an empty folder creates a store (a write on beta's volume). chromadb 0.4.22 names that file
+    ``chroma.sqlite3`` (chromadb/db/impl/sqlite.py). Arch: only a missing collection (chromadb's
+    ValueError) reads "absent"; any other failure reaches the caller and prints as an error.
+    """
+    if not (store / "chroma.sqlite3").is_file():
         return "absent"
     import chromadb
 
@@ -99,7 +105,7 @@ def chroma_count(store: Path) -> int | str:
     )
     try:
         collection = client.get_collection("pm_knowledge")
-    except Exception:  # chromadb raises when the collection does not exist
+    except ValueError:  # chromadb 0.4.22: the collection does not exist
         return "absent"
     return collection.count()
 
