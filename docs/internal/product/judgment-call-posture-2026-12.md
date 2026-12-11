@@ -52,7 +52,7 @@ The team already works this way, and it's what made xian's oversight possible: d
 - **Lead, answered `13:06` (01M9GWC2DX):** today Piper makes **no call under a grant**. Every change in the world is one the person asked for in that turn, behind the consent gate (19 write and 6 destructive actions declared, the destructive ones confirmed first). So line 3 has no instances yet; the first will be V1's standup proposal. Two things change without asking and are not calls: a new conversation's title, and the learned patterns chat records. The second is visible on the Learning page, and CXO may want that page to say so (with 2602).
 - **CXO:** the words, once the first call under a grant exists (V1's standup proposal). The sample lines here are illustrations, not copy.
 
-**Reads (12-10):** CIO, CXO, Arch and PZ all read it whole, with no objection. Clauses added to line 1 (PZ) and line 10 (CXO); storage ruled (Arch); Lead's list in. **Ready for xian.**
+**Reads (12-10):** CIO, CXO and PZ read it whole, with no objection. Arch answered the storage question at 13:03 and read it whole at 19:05, with no objection (his correction to this record). Clauses were added to line 1 (PZ) and line 10 (CXO), and Lead's list is in. Line 10 fits Arch's learning ruling as written: Piper never extracts content from a person's work, and it keeps the words a person chooses to give as a correction, shown to them and deletable by them (ruling point 7, as amended). **Ready for xian.**
 
 ## For xian to settle
 
