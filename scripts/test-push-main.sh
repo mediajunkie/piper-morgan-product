@@ -10,7 +10,9 @@
 #      matcher took for a race) stops at once: exit 1, the hook's message printed, no "push race"
 #      line, the hook run exactly once;
 #   P3 a real race (another clone pushed first) is fetched, merged and retried, and lands;
-#   P4 a refusal by origin's own hook ("[remote rejected] ... (hook declined)") isn't a race either.
+#   P4 a refusal by origin's own hook ("[remote rejected] ... (hook declined)") isn't a race either;
+#   P5 GitHub's real "[remote rejected] ... (cannot lock ref" line (Lead, 12-11) is a race, while a
+#      hook's message using the same words, or a protected-branch decline, is not.
 set -uo pipefail
 
 SCRIPT="$(cd "$(dirname "$0")" && pwd)/push-main.sh"
@@ -74,6 +76,15 @@ commit "$T/a" four
 out=$(pm "$T/a" 2); rc=$?
 [ "$rc" = 1 ] && printf '%s' "$out" | grep -q "hook declined" && ! printf '%s' "$out" | grep -q "push race" && ok "remote hook refusal not retried" || no "remote refusal mishandled (rc $rc): $out"
 rm -f "$T/origin.git/hooks/update"
+
+echo "── P5: GitHub's real lock-race line is a race; a hook's words are not ──"
+# The line is copied from Lead's push output, 2026-12-11 10:21 PT (mail 01M9K5N0FT), shas unchanged.
+eval "$(sed -n '/^is_race() {/,/^}/p' "$SCRIPT")"
+GH=" ! [remote rejected]       HEAD -> main (cannot lock ref 'refs/heads/main': is at bf3448d709d445879332e9a6db39493cc8fbd5f8 but expected f4575f8a3d041d6eabd0c38e2891b846188fcd3e)
+error: failed to push some refs to 'https://github.com/mediajunkie/piper-morgan-product.git'"
+is_race "$GH" && ok "GitHub's cannot-lock-ref line is a race" || no "GitHub's lock line not taken as a race"
+is_race "pre-push: REFUSED: branch is behind; not a fast-forward; cannot lock ref in the test" && no "a hook's words taken as a race" || ok "a hook's words are not a race"
+is_race " ! [remote rejected] HEAD -> main (protected branch hook declined)" && no "a protected-branch decline taken as a race" || ok "a protected-branch decline is not a race"
 
 echo "════════ RESULT: $PASS passed, $FAIL failed ════════"
 [ "$FAIL" = 0 ]

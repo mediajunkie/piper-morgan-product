@@ -189,9 +189,9 @@ def test_only_new_matches_stop(repo, hashes):
     assert r.returncode == 1 and "a.md:2" in r.stderr, "a new listed token on the same line stops"
 
 
-def test_default_name_and_transitional_fallback(repo, hashes, tmp_path):
-    """12-11 rename (HOST 01M9K4T8C5): the default is the *secret* name, and the old name is read
-    only while the new one is absent, so the check is never off during HOST's mv."""
+def test_default_name_is_under_the_secret_deny(repo, hashes, tmp_path):
+    """12-11 rename (HOST 01M9K4T8C5): the default name sits under the fleet's *secret* Read deny,
+    and the old name is no longer read (the transitional fallback came out after HOST's mv)."""
     import os
     import shutil
 
@@ -211,13 +211,9 @@ def test_default_name_and_transitional_fallback(repo, hashes, tmp_path):
             ["python3", str(SCRIPT), "--staged"], cwd=repo, capture_output=True, text=True, env=env
         )
 
-    r = run_default()
-    assert r.returncode == 0 and "NOT checked" in r.stderr, "neither name: not checked, said so"
-
     shutil.copy(hashes, shared / "roster-name-hashes.json")
-    assert run_default().returncode == 1, "old name only: the fallback still refuses"
-
-    (shared / "roster-name-hashes.json").rename(shared / "roster-name-hashes-secret.json")
     r = run_default()
-    assert r.returncode == 1, "new name only: refuses"
-    assert "roster-name-hashes.json" not in r.stderr
+    assert r.returncode == 0 and "NOT checked" in r.stderr, "old name alone is not read"
+
+    shutil.copy(hashes, shared / "roster-name-hashes-secret.json")
+    assert run_default().returncode == 1, "the secret name is the default and refuses"

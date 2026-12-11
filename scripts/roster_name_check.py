@@ -58,9 +58,6 @@ import sys
 from pathlib import Path
 
 DEFAULT_FILE = Path.home() / ".piper-shared" / "roster-name-hashes-secret.json"
-# Transitional: the name before 12-11. Read only when the new name is absent, so the check is never
-# off while HOST renames the file. Comes out once the rename is done (HOST 01M9K4T8C5, step 3).
-OLD_DEFAULT_FILE = Path.home() / ".piper-shared" / "roster-name-hashes.json"
 CONTEXT_WORDS = ("tester", "invite", "alpha", "beta", "waitlist", "roster", "cohort", "redeem")
 EMAIL = re.compile(r"[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}")
 WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?", re.UNICODE)
@@ -261,13 +258,6 @@ def main(argv=None):
         build(args.build, args.out)
         return 0
 
-    if (
-        "PIPER_ROSTER_HASHES" not in os.environ
-        and args.hashes == str(DEFAULT_FILE)
-        and not DEFAULT_FILE.exists()
-        and OLD_DEFAULT_FILE.exists()
-    ):
-        args.hashes = str(OLD_DEFAULT_FILE)
     if not Path(args.hashes).exists():
         print(f"roster check: no hash file at {args.hashes}; names NOT checked.", file=sys.stderr)
         return 0
