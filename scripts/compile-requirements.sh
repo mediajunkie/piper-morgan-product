@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Concept: docs/internal/operations/python-requirements.md
 # Compile requirements-runtime.txt (the image) and requirements.txt (development and CI:
 # runtime plus dev), with hashes, from the .in files. It runs inside the base image the
 # Dockerfile uses, so the resolution is the one the image installs. Issue 2578.
