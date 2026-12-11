@@ -35,6 +35,7 @@ import routing_vocabulary_full  # noqa: E402
 from services.intent_service.action_registry import ACTION_REGISTRY
 from services.intent_service.workflow_dispatcher import get_action_workflows
 from services.intent_service.workflow_entries import register_default_workflows
+from tests.utils.chat_path_source import chat_path_source
 
 _ROOT = Path(__file__).parents[4]
 CORPUS = _ROOT / "tests" / "fixtures" / "routing_corpus_1283.yaml"
@@ -156,12 +157,10 @@ class TestForwardGuardExecutionCohort:
     surface). Before this guard, mapped_action was a fourth vocabulary
     invisible to every rail check (census D, sprint #1424)."""
 
-    INTENT_SERVICE = _ROOT / "services" / "intent" / "intent_service.py"
-
     def _elif_dispatched_tokens(self) -> set:
         """Derive the tokens _handle_execution_intent actually branches on:
         ``mapped_action == "x"`` and ``mapped_action in ["x", "y"]``."""
-        src = self.INTENT_SERVICE.read_text()
+        src = chat_path_source()
         eq = set(re.findall(r'mapped_action\s*==\s*"([a-z_]+)"', src))
         for group in re.findall(r"mapped_action\s+in\s+\[([^\]]+)\]", src):
             eq |= set(re.findall(r'"([a-z_]+)"', group))

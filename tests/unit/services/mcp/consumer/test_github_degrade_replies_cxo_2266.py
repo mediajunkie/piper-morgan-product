@@ -15,6 +15,7 @@ from services.mcp.consumer.github_adapter import (
     GitHubMCPSpatialAdapter,
     github_degrade_reply,
 )
+from tests.utils.chat_path_source import chat_path_files, chat_path_source
 
 REPO = Path(__file__).resolve().parents[5]
 
@@ -52,7 +53,7 @@ class TestCxosTwoLines:
 
 class TestTheStandaloneRendersUseTheHelper:
     def test_no_chat_site_renders_a_github_degrade_message_raw(self):
-        src = (REPO / "services/intent/intent_service.py").read_text()
+        src = chat_path_source()
         assert "message=connector_result.degradation.user_message" not in src
         assert src.count("github_degrade_reply(connector_result.degradation)") == 5
 
@@ -64,7 +65,7 @@ class TestTheStandaloneRendersUseTheHelper:
     def test_the_composers_still_take_the_short_phrase(self):
         """The default-repo check composes its own sentence from the short phrase; it is
         not routed through the helper and its wording is CXO's 10-30 line."""
-        src = (REPO / "services/intent/intent_service.py").read_text()
+        src = chat_path_source()
         assert "GitHub no longer accepts your connection, so I couldn't check" in src
-        tree = ast.parse(src)
-        assert tree  # parses: the sed left the module whole
+        for chat_file in chat_path_files().values():
+            assert ast.parse(chat_file)  # parses: the sed left the module whole

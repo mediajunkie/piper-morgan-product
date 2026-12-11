@@ -21,7 +21,6 @@ lint (test_routing_vocabulary_1283) instead.
 """
 
 import re
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -33,10 +32,9 @@ from services.intent_service.workflow_dispatcher import (
     get_action_workflows,
 )
 from services.intent_service.workflow_entries import register_default_workflows
+from tests.utils.chat_path_source import chat_path_source
 
 _ALIASES = ["update_issue", "modify_issue", "update_ticket", "update_github_issue"]
-
-_INTENT_SERVICE_PY = Path(__file__).parents[4] / "services" / "intent" / "intent_service.py"
 
 
 class TestUpdateIssueReachability:
@@ -73,7 +71,7 @@ class TestUpdateIssueElifRetired:
     def _elif_tokens(self) -> set:
         """Same derivation as TestForwardGuardExecutionCohort / the #1433
         ratchet's _elif_tokens: the tokens _handle_execution_intent branches on."""
-        src = _INTENT_SERVICE_PY.read_text()
+        src = chat_path_source()
         tokens = set(re.findall(r'mapped_action\s*==\s*"([a-z_]+)"', src))
         for group in re.findall(r"mapped_action\s+in\s+\[([^\]]+)\]", src):
             tokens |= set(re.findall(r'"([a-z_]+)"', group))

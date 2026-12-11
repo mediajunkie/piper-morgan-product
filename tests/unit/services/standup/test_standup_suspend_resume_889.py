@@ -31,6 +31,7 @@ from services.standup.conversation_manager import StandupConversationManager
 from tests.unit.services.standup._fake_conversation_manager import (
     FakeStandupConversationManager,
 )
+from tests.utils.chat_path_source import chat_path_function_source
 
 
 class TestSuspendedExclusionInLookups:
@@ -468,20 +469,14 @@ class TestDeprecatedCheckActiveStandup:
 
     def test_deprecation_noted_in_docstring(self):
         """The method's docstring notes its deprecation."""
-        import inspect
 
-        from services.intent.intent_service import IntentService
-
-        source = inspect.getsource(IntentService._check_active_standup)
+        source = chat_path_function_source("_check_active_standup")
         assert "DEPRECATED" in source or "deprecated" in source
 
     def test_no_debug_prints(self):
         """Issue #889 cleanup: debug print statements removed."""
-        import inspect
 
-        from services.intent.intent_service import IntentService
-
-        source = inspect.getsource(IntentService._check_active_standup)
+        source = chat_path_function_source("_check_active_standup")
         assert "print(" not in source
 
 
