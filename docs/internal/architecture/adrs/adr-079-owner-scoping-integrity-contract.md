@@ -38,6 +38,7 @@ Warn-mode → count-as-ceiling → migrations lower it in the same commit (the `
 - each entry names how that table is scoped: through a parent's owner, system-wide by design, or "none: refused at the route";
 - a new ownerless table fails the check until it is listed with its reason;
 - HOST reads the reasons, `secure_credentials` and `invite_tokens` first.
+- **Built (2601, landed e1fd1355a9, 2026-12-10):** `OWNERLESS_BY_DESIGN` in `scripts/check_unscoped_reads.py`, checked by `tests/test_ownerless_tables_2601.py`. Thirteen entries, each with its reason; HOST passed all thirteen. The check fails on an unlisted ownerless table, on a stale entry and on a reason not in one of the four forms. It checks a reason's form, not its truth: HOST's read and D2b on the parent cover the truth.
 
 **D4 — The allowlist is justified-exceptions only, and the rationale names HOW.** A legitimately-global credential/read (the CLEARED set: server-fallback LLM keys, OAuth *app* credentials, Slack socket-mode token) is allowlisted with a one-line rationale that states *why it is global / how it is scoped* — not a bare "cleared." An unjustified unscoped read fails the build. (The #1308 exempt-list lesson: an exemption that isn't recorded with its reason is an abuse surface.)
 
