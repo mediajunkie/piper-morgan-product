@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-09
+last_updated: 2026-12-10
 currency_claim: rewritten when an item changes state; audited whole at least monthly
 max_age_days: 31
 ---
