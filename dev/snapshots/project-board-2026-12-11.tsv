@@ -2378,7 +2378,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2569	OPEN	Dot Releases (Post-MVP)		MODEL-TIER-PREFERENCE: a person's cheaper setting that can only lower a task's tier	owner:lead		
 2570	OPEN	Ongoing		FLY-AUDIT: Monthly Housekeeping - 2026-12	documentation,fly-audit,maintenance,monthly-audit,owner:docs		
 2571	OPEN	Ongoing		FLY-AUDIT: Weekly Docs Audit - 2026-12-07	documentation,fly-audit,maintenance,owner:docs,weekly-audit		
-2574	OPEN	Ongoing		push-main.sh retries a pre-push hook refusal as a 'push race' and hides the hook's reason	owner:cio		
+2574	CLOSED	Ongoing		push-main.sh retries a pre-push hook refusal as a 'push race' and hides the hook's reason	owner:cio		COMPLETED
 2575	OPEN	Ongoing		Branch sweep log	owner:cio		
 2584	CLOSED	Production		STANDUP-IDENTITY: the standup route took its account from the request body (fixed, served 12-08)	owner:lead		COMPLETED
 2585	CLOSED	Production	PROD-TECHDEBT - General Cleanup	TESTS-UNDER-COVERAGE: ten integration tests error in set-up when the full suite runs under coverage, and pass without it	owner:lead		COMPLETED
@@ -2402,8 +2402,8 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2603	OPEN	Production	PROD-TECHDEBT - General Cleanup	Q4 option A: count --no-verify pushes, stop code pushes while main is red, migrations from a green branch	owner:cio		
 2604	CLOSED	Production	PROD-DIST - MCP Marketplace Distribution	README-SAYS-WHAT-IT-IS: the repo's README states what Piper is, what works today and how mature it is	owner:docs		COMPLETED
 2605	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	PASSWORD-AND-2FA: change password and two-factor sign-in before a public beta	owner:lead		
-2606	OPEN	Ongoing		FIRE-READ-SIZE-CAP: a shrink-only byte ceiling on the files every fire reads	owner:cio		
-2607	OPEN	Ongoing		QUIET-FIRE-COST: measure what quiet fires cost, by seat	owner:cio		
+2606	CLOSED	Ongoing		FIRE-READ-SIZE-CAP: a shrink-only byte ceiling on the files every fire reads	owner:cio		COMPLETED
+2607	CLOSED	Ongoing		QUIET-FIRE-COST: measure what quiet fires cost, by seat	owner:cio		COMPLETED
 2608	OPEN	Ongoing		WAKE-ON-DEMAND-TRIAL: a one-sprint trial of waking seats on demand (xian decides)	owner:cio		
 2609	OPEN	Ongoing		ONE-RECORD-PER-CHANGE: a trial of recording each change once	owner:docs		
 2610	OPEN	Production	PROD-INFRA - Infra & Security Hardening	HARDENING-BATCH: headers, the rate-limit key, prefix-matched auth exemptions (first), upload filenames, labelled third-party text	owner:host		
@@ -2420,3 +2420,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2621	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	STANDUP-AT-REST: standup conversation turns, the generated standup and its context are stored as plain text; the pages say conversations are encrypted	owner:lead		
 2622	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	CONVERSATION-DELETE-FOR-GOOD: the Terms promise deleting a conversation for good before Production; today's delete is a soft delete with no purge	owner:lead		
 2623	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Privacy settings page calls Documents 'the Files page' and Learning 'the learning dashboard'	UX,owner:lead		COMPLETED
+2624	OPEN	Production	PROD-TECHDEBT - General Cleanup	MIGRATION-GREEN-BRANCH-HOOK: pre-push refuses a migration to main unless its tip has a green Tests run (2603 follow-up)	owner:cio		
+2625	OPEN	Production	PROD-TECHDEBT - General Cleanup	MOBILE-POC-LOCKFILE: the skunkworks mobile prototype's lock file holds 161 open Dependabot alerts; delete the prototype or keep it	owner:lead		
