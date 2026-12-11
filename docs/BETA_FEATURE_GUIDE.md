@@ -1,7 +1,4 @@
-# Alpha Feature Guide (v0.8.6)
-
-**Version**: 0.8.6
-**Last Updated**: April 11, 2026
+# Beta Feature Guide
 
 > ⚠️ **This guide describes the April 2026 (v0.8.6) alpha — the product has moved substantially
 > since** (current release: v0.8.11.0; the alpha is now **hosted at
@@ -242,12 +239,14 @@ Run `python main.py preferences` to set your preferences across 5 dimensions:
 
 ### Learning System
 
-Piper learns from your interactions over time:
-- Communication patterns
-- Preferred workflows
-- Common requests
+Piper keeps a count of what it has noticed about how you work. The Learning page shows how many patterns it has noticed, how many of those are recent, and a chart of them by kind. It does not list what each pattern says.
 
-This is experimental — feedback welcome on whether personalization feels accurate.
+Two buttons sit on that page:
+
+- **Export My Data (JSON)** downloads a file with your learning settings and your patterns.
+- **Clear My Learning Data** asks you to confirm, then removes what Piper has noticed. You can rebuild it just by using Piper normally.
+
+This is experimental, and feedback is welcome on whether personalization feels accurate.
 
 ---
 
