@@ -12,6 +12,7 @@
 1. Bump the rollup to Friday (v1427 at close; regex `v(\d+), rebuilt [0-9:]+ PST Thu 12-10`, int+1; title "Friday 11 December"; Thu's feed to Yesterday, drop Wed's). Swap the "Sprint 3 progress" card for a sprint 4 card: sprint 4 runs 12-11 to 12-24, and its ratified goals are in docs/internal/planning/sprint-4-goals-read-2026-12-10.md.
 2. **Ship 073 kickoff:** `scripts/ship-kickoff.sh --if-due` sends it at the first Friday fire (window Fri 12-04 to Thu 12-10). Then the workstream reviews, the week review synthesis (layout per feedback_ship_week_review_layout_goals_first), and the scaffold.
 3. Closes at 22:01: docs, exec, cio and one lead log (0646) were open. The other seats closed.
+5. **Mail before START (read and acked):** Docs' 2063 legal packet draft 1 (01M9JH1S8Z, to PPM, cc Exec), docs/internal/product/legal-review-packet-2063-DRAFT-2026-12-11.md. PPM owns the routing. Exec's part: ask (d), the vendor-dashboard rows, goes to xian when PPM says; findings 1 to 3 change live /privacy and Terms sentences, so watch for PPM's call. Log this at START.
 4. Beta 9768a7c1de, main CI 13 of 13 green. The meter resets at 21:00 Thu, and CIO's 22:07 read sets the new week's baseline. 2578 is first after the reset, then 2577.
 
 ## Waiting on xian (all on the rollup)
