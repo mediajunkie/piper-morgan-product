@@ -132,6 +132,7 @@ Three lines could not be dated: the project briefing and the legacy CLI guide (b
 7. **It holds what the history already promised.**
    - **Per person, never pooled.** The pooled design (2025-08) was purged on xian's word (2026-08-31), and the public promise of 08-13 ("No cross-user learning, enforced in the architecture itself") depends on that. The learned section is owner-scoped like the row it lives in, and is covered by ADR-079's owner rule.
    - **Learned from metadata, never content** (2025-08-02's principle). Evidence holds counts and references (ADR-086 condition 8), not what the person wrote.
+     The one exception is words the person gives Piper on purpose as a correction (V2; posture line 10). They are kept in the person's words, shown to them, and deletable by them. Piper never extracts content from the person's work to learn from it; it keeps what they chose to tell it, visibly.
    - **The person can see it and it stays with them** ("What Piper learns about you stays with you", 2026-02-16): visible, and it goes with export and erase (point 6).
 8. **Out of scope, said so to save rediscovering them:**
    - **Dreaming jobs:** specified in 2026-01 and never built; still held for a talk with xian.
