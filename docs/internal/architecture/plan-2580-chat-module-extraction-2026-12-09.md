@@ -28,7 +28,7 @@ Its methods group by name into these families (a heuristic split by name; it is 
 
 ## The rules for every move
 
-1. **One family per change, by moving code, never rewriting it.** A method's body moves unchanged into `services/intent_service/handlers/<family>.py` as a module-level async function, `async def handle_<name>(svc: "IntentService", ...)`. `svc` is the service instance; the function reads only what the old method read from `self`.
+1. **One family per change, by moving code, never rewriting it.** A method's body moves unchanged into `services/intent_service/handlers/<family>.py` as a module-level async function, `async def handle_<name>(svc: "IntentService", ...)`, where `handle_<name>` is the method's name without its leading underscores (`_handle_x` becomes `handle_x`; a moved helper `_helper` keeps its name or becomes `helper`, nothing else). The test helper `chat_path_function_source` matches both spellings (12-11 ruling). `svc` is the service instance; the function reads only what the old method read from `self`.
 2. **The method stays as a one-line delegator** until no test patches it by name. Then it is deleted in a later change. This keeps the 17 patching files working without edits in the move itself.
 3. **No behaviour change in a move.** The diff is moves plus imports. The full suite and the corpus run must be unchanged. Any fix found while moving is its own commit, before or after.
 4. **The ceiling is lowered in the same commit**, to the new count (2580's "at most" rule).
@@ -39,9 +39,10 @@ Its methods group by name into these families (a heuristic split by name; it is 
 
 **Step 0: make the source pins follow the code (one change, tests only).**
 - Add one test helper, `chat_path_source()`. It returns the text of `intent_service.py` plus every file under `services/intent_service/handlers/`, each with its path as a header line.
-- Move the 136 files' source reads onto it: a scripted replace, then a read of each changed assertion.
+- Move the source reads onto it (136 was every test file naming the path or using any `getsource`; Lead counted 56 that read the chat module's source, 45 needing a change, 12-11): a scripted replace, then a read of each changed assertion.
 - A pin that must hold for one file only (for example "this name appears exactly once in the module") says which file. The helper exposes per-file text too.
 - With this landed, a move never breaks a pin that is still true, and a pin that breaks is telling the truth.
+- **Pins keyed by path** (per-file ratchets, allowlists, file lists, the line ceiling) stay keyed by path. The move that relocates their code updates them in the same commit: a per-file count or allowlist entry moves with the code so the chat-path total is unchanged, and the commit body names each pin it moved. A rise in the total is a new site, not a move (12-11 ruling).
 
 **Step 1: GitHub issues (3,859 lines).**
 - It is the largest self-contained family, and its seven handlers share helpers (`_router_list_issue_args` and others at module top). Those helpers move with it.

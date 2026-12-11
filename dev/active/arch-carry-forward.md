@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-11 12:40 PST (WORK; trimmed)
+last_updated: 2026-12-11 14:20 PST (pre-restart handoff)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,10 +26,10 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-11 so far (to WORK 12:27):** main 13/13 green; beta `0a06ca004a` (promotion 31). Promotions 29 (2578 alone), 30 (2621 alone) and 31 (2619 repositories, the 2617 heading, the counts script) validated today. Every ruling is in decisions.log (12-11).
+**12-11 so far (to 14:20, before Pard's restart for Claude Code 2.1.346):** main 13/13 green at 12:27; beta `11da29d767` (promotion 33). Promotions 29 (2578 alone), 30 (2621 alone), 31 (2619 repositories, the 2617 heading, the counts script), 32 (2595 alone) and 33 (2614 code; the MCP app serves it at xian's deploy) validated today. 2619 served on both halves (close it). 2622 census read (links by turn id; feedback.conversation_context added; widened test rule). Every ruling is in decisions.log (12-11).
 - **Ruled today:** 2619, 2622, 2621's shape, 2617, 2605 (with HOST's 13 conditions), and the 2577 design and diff. Passed: 2578 (four conditions, all met), 2606 both parts, 2607, 2603, 2624, 2574, the mail4 NOT SENT line, 2595, the counts script. 2063 packet read for my rows.
 - **With xian (via Exec):** the 2577 landing yes; the 2608 trial; the 2621 backfill (count, then --write, then count; at 0 on all five columns I tell Comms, CXO and Docs to remove "Standups aren't encrypted yet"); the counts command; 2625 (the mobile prototype: delete or keep); the 2600 repo creation.
-- **Read when they land:** 2595's solo promotion (previous image 0a06ca004a); 2619's served unlink (Web), then Comms' /privacy sentence; the 2622 build and its dialog; 2615's migration (with the clear-route condition); 2616; step 0 of 2580 and 2582; the first 2577 dry run (a release-history refusal means the served- tag gets its own yes).
+- **Read when they land:** 2580 step 0 (Lead, now); 2582 step 0 (Lead builds, Arch reads); the 2622 build and its dialog; 2615's migration (with the clear-route condition); 2616; step 0 of 2580 and 2582; the first 2577 dry run (a release-history refusal means the served- tag gets its own yes).
 - **Habits from today:** Drain lines in the skill's full form (blocker; clears; asked). cc Lead only on rulings Lead builds. When a change alters what's installed, grep .github/workflows for code run inside the image.
 
 **12-10 STOP (2026-12-10 21:27):** main 13/13 green; beta `9768a7c1de` (promotion 27: 2590 viewport, 2588 routers at import). Promotions 26 (work items closed) and 27 validated today. The weekly meter reset at 21:00; sprint 4 opens Friday (2578 first, then 2577). Every ruling is in decisions.log (12-10).
