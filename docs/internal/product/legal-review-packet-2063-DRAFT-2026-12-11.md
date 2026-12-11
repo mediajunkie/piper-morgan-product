@@ -14,7 +14,7 @@
 | C | /privacy, the website sections | 42 | 6 | 12 | 0 | 23 | 1 |
 | | All | 163 | 59 | 53 | 6 | 42 | 3 |
 
-**Draft 3 (12-11 05:10) adds the rulings table below the findings.** Draft 2 (12-11 04:55): second reads from Arch, HOST, Comms and Web are folded in. Thirteen rows carry a dated second-read note, five verdicts moved (T21 and T48 to PARTLY, PA49 to BACKED, PA41 to NOT BACKED, and the totals recomputed by script). Where a finding above and a Gaps or Drift section inside a Part disagree, the finding above is newer. CXO's read of the plain-layer promises is still owed.
+**Draft 4 (12-11 05:30) re-reads the nine /privacy sentences that changed after the pages landed.** **Draft 3 (12-11 05:10) adds the rulings table below the findings.** Draft 2 (12-11 04:55): second reads from Arch, HOST, Comms and Web are folded in. Thirteen rows carry a dated second-read note, five verdicts moved (T21 and T48 to PARTLY, PA49 to BACKED, PA41 to NOT BACKED, and the totals recomputed by script). Where a finding above and a Gaps or Drift section inside a Part disagree, the finding above is newer. CXO's read of the plain-layer promises is still owed.
 
 Verdicts: BACKED (the code or config does it, with a quoted line), PARTLY (true with a stated limit), NOT BACKED (the code does not do it or contradicts it), NOT CODE (a practice or a vendor setting, with who could show it), STALE (true once, no longer).
 
@@ -53,6 +53,24 @@ Everything else below is still waiting unless it says so. Each line names who ow
 | "We don't read it on purpose" stays as intent (CXO). CXO's answer to counsel's first question: keep a plain promise where a test or a dialog pins it, and where it rests on a practice say it is intent | T19 | No change |
 
 **Live counts HOST asks xian for, numbers only:** unmarked plaintext files on the beta volume, chunks in beta's document index from older paths, key rows with no ciphertext, and (after issue 2621 lands) plaintext standup rows remaining. HOST reads the migration and backfill for 2621, the delete path for 2619's repository half, and the learned-section clear for issue 2615.
+
+## /privacy as served at 05:25 on 12-11: the nine sentences that changed, re-read
+
+The page was fetched again after Web's second change (diff against the 04:14 fetch shows exactly these nine edits and nothing else). Each row replaces the Part rows named, which describe the page as it stood at 04:14. The verdicts rest on the owner roles' reads named in the last column, not on a new reader pass, and none was run.
+
+| Where | Served now (quoted in part) | Replaces | Verdict | Basis |
+|---|---|---|---|---|
+| What we store, conversations | "Chat messages and replies are encrypted when stored. Standups aren't encrypted yet, and we're fixing that." | PA21 | BACKED | Arch read the column types: chat turns and conversation fields encrypted, standup tables plain, issue 2621 filed and placed second in Lead's pull-ins |
+| What we store, feedback (new bullet) | "Feedback you send from the app, as you wrote it. It isn't encrypted." | none (a disclosure the page lacked) | BACKED | `feedback.comment` is a plain text column (Arch) |
+| Where it lives | "On our hosting provider, Fly.io, in San Jose, California. Our admin tools don't display your conversations." (the "stored copies are encrypted" clause is gone) | PA26, PA27 | PARTLY | Admin claim: no admin route reads turn text (Arch). Region: the two app machines are sjc in config, the database and Redis regions are not shown (HOST), so "in San Jose" stays PARTLY |
+| Calendar, reads | "when it answers you in chat ... your standup, questions about your schedule, and other questions ... today's events and the past week's ... up to five minutes" | PA38 | BACKED | Comms read the assembler: today's events 60 seconds, the seven-day list 5 minutes, general-answer branch included. Not a served turn |
+| Calendar, answer | "Piper's answer is kept with your conversations. For a standup, the events it used are kept with that standup too." | PA41 | BACKED | `standup_conversations.context` holds the events in plain JSONB (Arch, HOST passed) |
+| Deleting your data | "files you uploaded, your AI provider key, what Piper has learned about you, and your to-dos and projects ... unlink a repository ... the repository's name stays in your list until your account is erased ... settings ... removed when your account is erased" | PA49, PA52, PA54 | PARTLY | Files and key delete (Arch). Learned data clears (CXO, Web served click, 12-11). Repository unlink leaves the row until erase (Arch). Settings removal at erase rests on the erase plan naming `personalization_contexts` and `learning_settings` and a census test (Arch). The repository sentence changes again when issue 2619 is served |
+| Conversations | "Deleting a conversation for good is planned. A trash ... isn't planned yet." | PA56 | BACKED | Issue 2622 is open and placed in Production, and no plan holds a trash (PPM). Plans are not code, so counsel should read this as a statement of plan |
+| Website improvement | "We use analytics data to improve our content and the site." | PW12 | no checkable claim | The earlier "cannot be used to identify individual users" is gone |
+| Cookies | "Google Analytics 4 sets two cookies, `_ga` and `_ga_SVPLRHEEBP`, when a page first loads ... about 400 days. We don't use them for advertising." | PW30, and the "minimal cookies" and "Essential cookies" lines | BACKED | Web served read of the home page, signed out, first load, 12-11: those two cookies, first-party, about 400 days, set before any choice, no others. "Not for advertising" matches the denied ad consent defaults |
+
+**Still open on /privacy:** the Sentry sentence (xian reads Vercel), the analytics retention line (page says 2 years, repo guide says 14 months, xian shows the setting), the unsubscribe link, the 7-business-day response aim, the Standard Contractual Clauses line, and the 14-day deletion window (all vendor settings or practices, on xian's card).
 
 ## Questions for counsel (from the maps and issue 2063)
 
