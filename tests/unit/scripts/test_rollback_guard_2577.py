@@ -1,0 +1,122 @@
+"""2577: the rollback guard refuses across a migration or behind a forward-only point.
+
+LAYER: real git. The refusals run against a throwaway repository built in a temp directory; the
+forward-only file's own check (Arch, 12-11) runs against this repository's history.
+"""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from scripts.rollback_guard import (
+    FORWARD_ONLY,
+    ROOT,
+    Refused,
+    check,
+    forward_only_points,
+    is_ancestor,
+    main,
+)
+
+
+def _git(repo: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=repo, check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+def _commit(repo: Path, path: str, text: str) -> str:
+    f = repo / path
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(text)
+    _git(repo, "add", path)
+    _git(repo, "commit", "-q", "-m", path)
+    return _git(repo, "rev-parse", "HEAD")
+
+
+@pytest.fixture
+def history(tmp_path):
+    """a -- b (app change) -- c (forward-only point) -- d (migration) -- e (app change)."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "t@test.invalid")
+    _git(repo, "config", "user.name", "t")
+    shas = {
+        "a": _commit(repo, "app.py", "1"),
+        "b": _commit(repo, "app.py", "2"),
+        "c": _commit(repo, "app.py", "3"),
+        "d": _commit(repo, "alembic/versions/x.py", "migration"),
+        "e": _commit(repo, "app.py", "4"),
+    }
+    points = tmp_path / "forward-only.txt"
+    points.write_text(f"# comment\n\n{shas['c']} 2621 the point\n")
+    return repo, shas, points
+
+
+def test_a_rollback_with_the_same_schema_after_the_point_passes(history):
+    repo, s, points = history
+    assert check(s["d"], s["e"], cwd=repo, points_file=points).startswith("OK")
+
+
+def test_a_rollback_across_a_migration_is_refused(history):
+    repo, s, points = history
+    with pytest.raises(Refused, match="alembic/ differ.*hand step"):
+        check(s["c"], s["e"], cwd=repo, points_file=points)
+
+
+def test_a_rollback_behind_a_forward_only_point_is_refused(history):
+    repo, s, points = history
+    with pytest.raises(Refused, match="forward-only point.*roll forward"):
+        check(s["b"], s["c"], cwd=repo, points_file=points)
+
+
+def test_a_malformed_sha_or_unknown_commit_is_refused(history):
+    repo, s, points = history
+    with pytest.raises(Refused, match="40 lowercase hex"):
+        check(s["e"][:12], s["e"], cwd=repo, points_file=points)
+    with pytest.raises(Refused, match="not a commit"):
+        check("0" * 40, s["e"], cwd=repo, points_file=points)
+
+
+def test_a_malformed_forward_only_line_fails_loudly(tmp_path):
+    bad = tmp_path / "f.txt"
+    bad.write_text("e671f71b4f 2621 short sha\n")
+    with pytest.raises(ValueError, match="line 1"):
+        forward_only_points(bad)
+
+
+def test_the_cli_prints_one_line_and_exits_by_verdict(history, capsys, monkeypatch):
+    import scripts.rollback_guard as guard
+
+    repo, s, points = history
+    monkeypatch.setattr(guard, "ROOT", repo)
+    monkeypatch.setattr(guard, "FORWARD_ONLY", points)
+    monkeypatch.setattr(guard, "check", lambda t, v: check(t, v, cwd=repo, points_file=points))
+    assert main(["--target", s["b"], "--served", s["e"]]) == 1
+    assert capsys.readouterr().out.startswith("REFUSED: ")
+
+
+def test_the_real_forward_only_file_is_valid_and_every_point_is_on_main():
+    """Arch: a typo in a sha must fail CI, not quietly let a rollback through.
+
+    Tests and coverage check out full history, so this runs where it gates. Two scheduled
+    workflows (dependency-health, monthly housekeeping) check out one commit, where no ancestry can
+    be read; only there does it skip, and it says so.
+    """
+    shallow = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT, capture_output=True, text=True
+    ).stdout.strip()
+    if shallow == "true":
+        pytest.skip("shallow checkout: ancestry cannot be read (Tests and coverage run full depth)")
+    points = forward_only_points(FORWARD_ONLY)
+    assert points, "ops/forward-only.txt has no points (2621's is the first)"
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    for sha, issue, why in points:
+        assert int(issue) > 0 and why.strip(), sha
+        assert is_ancestor(sha, head), f"{sha} is not an ancestor of this checkout's HEAD"

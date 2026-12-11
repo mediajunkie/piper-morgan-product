@@ -1,0 +1,9 @@
+# Forward-only points: changes that older code cannot read. A rollback (fly-deploy.yml, rollback_to_sha)
+# to a sha that does not descend from EVERY line here is refused. Issue 2577, Arch's rule (12-11):
+#   - the change that creates such a point (an encryption backfill, a stored-format change) adds its
+#     line in the SAME commit, or in the commit after its first promotion, naming that served sha;
+#   - the sha is the first SERVED sha that carries the change (beta's /health git_sha), full 40 hex;
+#   - one line each: <40-hex sha> <issue number> <why older code cannot read past it>.
+# tests/unit/scripts/test_rollback_guard_2577.py checks every line parses, names an issue, and is an
+# ancestor of main.
+e671f71b4ffe42f24b6cc68fc7d5ee469af01073 2621 standups encrypted at rest; the previous image cannot read them

@@ -1,0 +1,198 @@
+# Concept: docs/internal/operations/canonical-ops-recipes.md (section "Rolling beta back", issue 2577)
+#
+# ROLLBACK OF BETA TO A BUILD IT SERVED BEFORE, without a revert commit. Issue 2577; Arch's rulings
+# 12-11 (mail 01M9K5YX6A). Its own workflow, not an input on fly-deploy.yml: that workflow takes no
+# free-text input by HOST's bound (ADR-084 D6; tests/unit/test_mcp_deploy_job_2384.py), and a rollback
+# needs a sha. It shares fly-deploy.yml's 'alpha' concurrency group, so it never overlaps a promotion.
+#
+# THE IMAGE. Every promotion copies its image into alpha's own repository as
+# `piper-morgan:promote-<sha12>` (fly-deploy.yml, "Copy that exact image..."). This job pulls that tag
+# only to read the image's digest and its baked PIPER_GIT_SHA, then deploys BY DIGEST, never by tag
+# (#2177, #2181).
+# THE RULES (Arch):
+#   (a) only a sha beta has served before: no promote-<sha12> image, or a baked sha that differs,
+#       refuses. An image beta never ran is a promotion, not a rollback.
+#   (b) never across a migration in this first build: scripts/rollback_guard.py refuses any
+#       alembic/ difference between the target and the served sha. An additive one is a hand step
+#       (Arch reads the migration, xian decides). Fly's release_command (alembic upgrade head) still
+#       runs on deploy and is a no-op here, because (b) guarantees the same schema: it is NOT a
+#       downgrade, and nothing here runs one.
+#   (c) never behind a forward-only point (ops/forward-only.txt): changes older code cannot read.
+# dry_run (default TRUE) resolves and checks everything, then stops before the deploy.
+# A rollback changes beta, so it is dispatched on xian's word or the standing grant, like a promotion.
+# THIS FILE IS PART OF THE DEPLOY PATH: a change to it is a deploy-path change under the review rule.
+name: Fly rollback (beta)
+
+on:
+  workflow_dispatch:
+    inputs:
+      rollback_to_sha:
+        description: "The full 40-hex sha of a build beta has SERVED before (a past promotion)"
+        type: string
+        required: true
+      rollback_dry_run:
+        description: "Resolve the image and run every refusal, then stop before deploying"
+        type: boolean
+        default: true
+      quiet_override:
+        description: "Roll back while an account was active in the last 30 minutes (xian's word)"
+        type: boolean
+        default: false
+
+concurrency:
+  # The same group name fly-deploy.yml gives a promotion: groups are repository-wide, so a rollback
+  # and a promotion never run at once. Never cancel in progress (a half-applied deploy is worse).
+  group: fly-deploy-alpha
+  cancel-in-progress: false
+
+jobs:
+  rollback-alpha:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: alpha
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the guard reads ancestry and alembic/ between two shas
+
+      - name: The target is a full sha and a commit on main
+        env:
+          TARGET: ${{ inputs.rollback_to_sha }}
+        run: |
+          case "$TARGET" in
+            *[!0-9a-f]*|"") echo "::error title=Not a sha::rollback_to_sha must be 40 lowercase hex characters."; exit 1 ;;
+          esac
+          if [ "${#TARGET}" -ne 40 ]; then
+            echo "::error title=Not a full sha::rollback_to_sha must be the full 40-character sha."; exit 1
+          fi
+          git fetch --no-tags --quiet origin main
+          if ! git merge-base --is-ancestor "$TARGET" origin/main; then
+            echo "::error title=Not on main::${TARGET:0:10} is not an ancestor of origin/main. Refusing."; exit 1
+          fi
+
+      - name: No hold may be on (ops/alpha-hold.md or ops/promote-hold.md on origin/main)
+        run: |
+          for f in ops/alpha-hold.md ops/promote-hold.md; do
+            if git cat-file -e "origin/main:$f" 2>/dev/null; then
+              echo "::error::A hold is on: $f exists on origin/main. Rollback refused. Its holder removes it when the hold clears."
+              git show "origin/main:$f"
+              exit 1
+            fi
+          done
+          echo "No hold on origin/main $(git rev-parse --short=10 origin/main)."
+
+      - name: Read the sha beta serves now
+        id: served
+        run: |
+          served="$(curl -fsS --max-time 10 https://alpha.pipermorgan.ai/health \
+                    | python3 -c 'import sys,json; print(json.load(sys.stdin).get("git_sha",""))' 2>/dev/null || true)"
+          case "$served" in
+            ????????????????????????????????????????) ;;
+            *) echo "::error title=Served sha unreadable::beta /health did not give a full git_sha. Refusing: the guard needs the served sha. A down beta is an incident for xian, not a rollback this job can reason about."; exit 1 ;;
+          esac
+          echo "beta serves ${served}"
+          echo "sha=$served" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse across a migration or behind a forward-only point
+        env:
+          TARGET: ${{ inputs.rollback_to_sha }}
+          SERVED: ${{ steps.served.outputs.sha }}
+        run: |
+          if [ "$TARGET" = "$SERVED" ]; then
+            echo "::error title=Already served::beta already serves ${TARGET:0:10}. Nothing to roll back."; exit 1
+          fi
+          python3 scripts/rollback_guard.py --target "$TARGET" --served "$SERVED"
+
+      - name: Find the image beta served for that sha
+        id: img
+        env:
+          ALPHA_TOKEN: ${{ secrets.FLY_API_TOKEN_ALPHA }}
+          TARGET: ${{ inputs.rollback_to_sha }}
+        run: |
+          set -euo pipefail
+          TAG="registry.fly.io/piper-morgan:promote-${TARGET:0:12}"
+          echo "$ALPHA_TOKEN" | docker login registry.fly.io -u x --password-stdin
+          if ! docker pull -q "$TAG" >/dev/null 2>&1; then
+            docker logout registry.fly.io
+            echo "::error title=Never served::no promotion image ${TAG#registry.fly.io/} in beta's repository, so beta never served ${TARGET:0:10} through a promotion. Refusing (rule a)."
+            exit 1
+          fi
+          baked="$(docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$TAG" | sed -n 's/^PIPER_GIT_SHA=//p')"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$TAG" \
+                    | grep -oE '^registry\.fly\.io/piper-morgan@sha256:[0-9a-f]{64}$' | head -n1 || true)"
+          docker logout registry.fly.io
+          if [ "$baked" != "$TARGET" ]; then
+            echo "::error title=Image sha mismatch::the image tagged for ${TARGET:0:10} carries PIPER_GIT_SHA='${baked}'. Refusing."; exit 1
+          fi
+          if [ -z "$digest" ]; then
+            echo "::error title=No digest::could not read the image's digest in beta's repository. Refusing; no tag fallback."; exit 1
+          fi
+          echo "rollback image: $digest (baked sha ${baked})"
+          echo "ref=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Alpha must be quiet (or xian's word, quiet_override)
+        env:
+          QUIET_OVERRIDE: ${{ inputs.quiet_override }}
+        run: |
+          # The promote job's rule, in short: a rollback restarts beta, so it waits for no chat turn
+          # in the last 30 minutes unless xian's word sets quiet_override (a rollback is often that).
+          body="$(curl -fsS --max-time 10 https://alpha.pipermorgan.ai/health || true)"
+          verdict="$(printf '%s' "$body" | python3 -c 'import sys,json
+          try:
+              v=(json.load(sys.stdin).get("services") or {}).get("chat_turns_last_30m")
+          except Exception:
+              v=None
+          print("quiet" if isinstance(v, dict) and v.get("quiet") is True and v.get("error") is None and v.get("record_failed_in_window") is not True else "not-quiet")' 2>/dev/null || echo not-quiet)"
+          if [ "$verdict" = "quiet" ]; then
+            echo "Alpha is quiet: no account sent a chat turn in the last 30 minutes."
+          elif [ "$QUIET_OVERRIDE" = "true" ]; then
+            echo "::warning title=Quiet overridden::rolling back on quiet_override (xian's word)."
+          else
+            echo "::error title=Alpha is not quiet::an account was active in the last 30 minutes, or the count could not be read. Dispatch again when quiet, or with quiet_override=true on xian's word."
+            exit 1
+          fi
+
+      - name: Dry run stops here
+        if: ${{ inputs.rollback_dry_run }}
+        env:
+          TARGET: ${{ inputs.rollback_to_sha }}
+          REF: ${{ steps.img.outputs.ref }}
+        run: |
+          echo "::notice title=Rollback dry run passed::${TARGET:0:10} would be deployed as ${REF}. Nothing was deployed. Dispatch again with rollback_dry_run=false to roll back."
+
+      - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # 1.5
+        if: ${{ !inputs.rollback_dry_run }}
+
+      - name: Roll beta back to that image
+        id: rollback
+        if: ${{ !inputs.rollback_dry_run }}
+        timeout-minutes: 15
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_ALPHA }}
+        run: |
+          # By digest, never a rebuild and never a tag. release_command runs and is a no-op (rule b).
+          flyctl deploy \
+            --app piper-morgan \
+            --image "${{ steps.img.outputs.ref }}" \
+            --wait-timeout 600
+
+      - name: After a failed or timed-out rollback, the state is UNKNOWN
+        if: ${{ failure() && steps.rollback.outcome != 'success' && steps.rollback.outcome != 'skipped' }}
+        run: |
+          echo "::error title=Rollback: state unknown::The rollback step failed or reached its time limit. The state of piper-morgan (beta) is UNKNOWN. Read the served sha at https://beta.pipermorgan.ai/health and this run's own state before anything else. Do not re-run this job. Fly's releases are read by xian's hands only."
+
+      - name: Verify beta serves the sha rolled back to
+        if: ${{ !inputs.rollback_dry_run }}
+        env:
+          EXPECTED: ${{ inputs.rollback_to_sha }}
+        run: |
+          for _ in $(seq 1 30); do
+            got="$(curl -fsS --max-time 10 https://alpha.pipermorgan.ai/health \
+                   | python3 -c 'import sys,json; print(json.load(sys.stdin).get("git_sha",""))' 2>/dev/null || true)"
+            [ -n "$got" ] && [ "$got" = "$EXPECTED" ] && { echo "beta attests ${got}, the sha rolled back to"; exit 0; }
+            sleep 10
+          done
+          echo "::error title=Rollback not attested::beta reports '${got:-<unreadable>}', expected ${EXPECTED}."
+          exit 1

@@ -919,6 +919,21 @@ setting), and the page is read in a browser. It is a local render: not beta, and
   promotion, or a named reason the state can't be reached there. A local render can be cited for
   the words and the layout, never for "it works on beta".
 
+## 17. Rolling beta back: `.github/workflows/fly-rollback.yml` (issue 2577, Lead, 2026-12-11)
+
+Puts a build beta **served before** back on beta, without a revert commit. Dispatch it from main on xian's word or under the standing grant, as you would a promotion. Its own workflow, because `fly-deploy.yml` takes no free-text input (HOST's bound). It shares the promotion's concurrency group, so the two never overlap.
+
+1. **Dry run first (the default):** `gh workflow run fly-rollback.yml -R mediajunkie/piper-morgan-product --ref main -f rollback_to_sha=<40-hex sha>`. It resolves the image and runs every refusal, then stops. Read its notice line.
+2. **Then for real:** the same with `-f rollback_dry_run=false` (and `-f quiet_override=true` only on xian's word).
+
+What refuses, and why (Arch, 12-11):
+- **(a) Not served before:** there's no `piper-morgan:promote-<sha12>` image in beta's repository, or the image's baked `PIPER_GIT_SHA` differs. An image beta never ran is a promotion, not a rollback.
+- **(b) Across a migration:** `scripts/rollback_guard.py` refuses any `alembic/` difference between the target and the sha beta serves. In this first build that includes an additive one, which is a hand step (Arch reads the migration, xian decides). The job never runs a downgrade. Fly's release step still runs `alembic upgrade head`, and it's a no-op because the schema is the same.
+- **(c) Behind a forward-only point:** `ops/forward-only.txt` lists changes older code can't read (the first is 2621, the standup encryption). The change that creates such a point adds its line, naming its first served sha. A rollback behind one is refused, and recovery is a roll forward.
+- Also: a hold file on main, beta not answering `/health`, the target being the sha already served, or not quiet without `quiet_override`.
+
+After a real rollback, the job checks that beta attests the target sha. Write the served note as for a promotion: the sha, the image, and why.
+
 ## Promotion checklist: read staging's sha from staging, not from the deploy-run list (Lead, 2026-10-16)
 
 **Why:** the 10:51 dispatch under the standing grant was refused by the promote gate. The gate reads the sha staging's
