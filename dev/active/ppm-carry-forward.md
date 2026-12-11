@@ -1381,6 +1381,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
   - the 1.0 scope line (`docs/internal/planning/one-point-oh-scope-line-proposal-2026-12-10.md`, three questions; HOST's public-beta input folded in);
   - the posture paper (`docs/internal/product/judgment-call-posture-2026-12.md`, ready, two questions).
 - **Production exit conditions** (in the milestone's description): end-to-end learning (xian 12-10) and mobile. Learning: Arch's ruling final; 2615 (learned store) and 2616 (call record) placed; V2 widened to all four joints.
+- **After the 12-10 close (log at 12-11 START):** CIO 01M9HVGWMF: 2600's plan on main; xian creates `mediajunkie/piper-morgan-mailboxes` (Exec cards it); noted on 2600 and acked.
 - **Due dates I own:** the 2063 legal packet with Docs, **Thu 12-17**.
 - **Closes pending:**
   - 2590 (xian's phone);
