@@ -34,6 +34,7 @@ import pytest
 from services.domain.models import Intent
 from services.intent.intent_service import IntentProcessingResult, IntentService
 from services.shared_types import IntentCategory
+from tests.utils.chat_path_source import chat_path_function_source
 
 REPORT_TEACHING_LINE = "Want the guided version instead? Say 'my standup interview'."
 # #1591 updated the taught report phrase: the generic 'give me my standup' now
@@ -317,9 +318,8 @@ class TestSessionThreading:
     def test_deterministic_claim_site_threads_session_id(self):
         """The #1269 pre-classification claim passes session_id through to the
         handler (source-level pin, same style as the #585 routing tests)."""
-        import inspect
 
-        source = inspect.getsource(IntentService._process_intent_internal)
+        source = chat_path_function_source("_process_intent_internal")
         call = re.search(r"_handle_standup_query\((.*?)\)", source, re.DOTALL)
         assert call, "deterministic claim site must dispatch _handle_standup_query"
         assert "session_id" in call.group(1), (

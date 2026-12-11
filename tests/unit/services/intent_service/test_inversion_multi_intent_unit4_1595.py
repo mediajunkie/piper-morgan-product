@@ -82,6 +82,7 @@ from services.intent_service.workflow_entries import (  # noqa: E402
     register_default_workflows,
 )
 from services.shared_types import EffectClass  # noqa: E402
+from tests.utils.chat_path_source import chat_path_function_source, chat_path_source
 
 _USER = "3f7b8a52-1595-4b00-9e00-000000001595"  # valid UUID: survives principal parsing
 
@@ -1052,11 +1053,8 @@ class TestNoSecondDispatchSite:
         rail-dispatchable. That is a refusal and an effect lookup, not a
         dispatch; nothing is invoked from it. The dispatch decision itself
         remains in one function, which is the property Arch ruled on."""
-        import inspect
 
-        from services.intent import intent_service as mod
-
-        source = inspect.getsource(mod)
+        source = chat_path_source()
         # Three call sites in the module, unchanged by this unit and named so
         # the number is a measurement rather than a magic constant: the
         # CLASSIFIED-turn rail (_dispatch_action_rail, the one under test),
@@ -1065,9 +1063,9 @@ class TestNoSecondDispatchSite:
         # none — it reuses the first.
         assert source.count("await dispatch_workflow(") == 3
         assert source.count("_action_workflows = get_action_workflows()") == 1
-        rail_src = inspect.getsource(mod.IntentService._dispatch_action_rail)
+        rail_src = chat_path_function_source("_dispatch_action_rail")
         assert "await dispatch_workflow(" in rail_src
-        multi_src = inspect.getsource(mod.IntentService._maybe_dispatch_multi_intent_inversion)
+        multi_src = chat_path_function_source("_maybe_dispatch_multi_intent_inversion")
         assert "dispatch_workflow" not in multi_src
         assert "self._dispatch_action_rail(" in multi_src
 
@@ -1075,11 +1073,8 @@ class TestNoSecondDispatchSite:
         """The siblings never touch ``IntentOrchestrator._execute_single`` /
         ``CanonicalHandlers.can_handle`` — the measured reason option (a) was
         unbuildable (0 of 127 rail keys clear that gate)."""
-        import inspect
 
-        from services.intent import intent_service as mod
-
-        body = inspect.getsource(mod.IntentService._maybe_dispatch_multi_intent_inversion)
+        body = chat_path_function_source("_maybe_dispatch_multi_intent_inversion")
         code = "\n".join(line for line in body.splitlines() if not line.lstrip().startswith("#"))
         assert "_execute_single" not in code
         assert "can_handle" not in code
@@ -1338,11 +1333,8 @@ class TestPlanOutcome:
         """Same structural property section 9 pins for the split path: the
         plan branch reuses ``_dispatch_action_rail`` and never touches
         ``dispatch_workflow`` or the orchestrator directly."""
-        import inspect
 
-        from services.intent import intent_service as mod
-
-        multi_src = inspect.getsource(mod.IntentService._maybe_dispatch_multi_intent_inversion)
+        multi_src = chat_path_function_source("_maybe_dispatch_multi_intent_inversion")
         assert "dispatch_workflow" not in multi_src
         assert multi_src.count("self._dispatch_action_rail(") == 1
         assert "PLAN_STAND_DOWN" in multi_src
@@ -1429,11 +1421,8 @@ class TestPlanFloorElement:
         ``if intent.action in [...]`` chain — the ratchet in
         tests/test_architecture_enforcement.py holds (run there); here, the
         source of the plan loop names the ONE floor entry point."""
-        import inspect
 
-        from services.intent.intent_service import IntentService
-
-        src = inspect.getsource(IntentService._maybe_dispatch_multi_intent_inversion)
+        src = chat_path_function_source("_maybe_dispatch_multi_intent_inversion")
         assert src.count("_handle_floor_with_context(") == 1
 
 

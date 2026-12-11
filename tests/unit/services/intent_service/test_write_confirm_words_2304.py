@@ -13,14 +13,12 @@ would change, from that op's own args, and never shows an op name.
   (the #2219 harness).
 """
 
-import inspect
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
 
 from services.domain.models import Intent
-from services.intent.intent_service import IntentService
 from services.intent_service.add_project_clarify import ADD_PROJECT_NAME_QUESTION_KIND
 from services.intent_service.todo_handlers import TodoIntentHandlers
 from services.intent_service.workflow_dispatcher import get_action_workflows
@@ -38,6 +36,7 @@ from tests.unit.services.intent_service.test_floor_category_write_2219 import ( 
     _wrote,
     boundary,
 )
+from tests.utils.chat_path_source import chat_path_function_source
 
 
 class _Offers:
@@ -360,7 +359,7 @@ async def test_empty_args_never_show_the_op_name(action):
 
 
 def test_the_2219_elif_is_deleted_and_complete_rides_its_entry():
-    source = inspect.getsource(IntentService._dispatch_action_rail)
+    source = chat_path_function_source("_dispatch_action_rail")
     assert "elif _floor_write" not in source
     assert "build_floor_write_complete_ask" not in source
     register_default_workflows()

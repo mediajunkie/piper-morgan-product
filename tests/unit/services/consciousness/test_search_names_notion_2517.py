@@ -5,13 +5,12 @@ person who had uploaded a file reads as "your file does not contain that". Piper
 search looks in Notion only. Both replies are code-built strings; no model call.
 """
 
-import inspect
-
 from services.consciousness.search_consciousness import (
     UPLOADS_NOT_SEARCHED_LINE,
     format_no_results_conscious,
     format_search_results_conscious,
 )
+from tests.utils.chat_path_source import chat_path_function_source
 
 
 def test_the_line_is_cxos_words():
@@ -47,9 +46,7 @@ def test_other_callers_are_unchanged_by_default():
 
 
 def test_the_notion_search_turn_asks_for_both_lines():
-    from services.intent.intent_service import IntentService
-
-    src = inspect.getsource(IntentService._handle_search_documents_notion)
+    src = chat_path_function_source("_handle_search_documents_notion")
     assert "format_no_results_conscious(search_query, notion_only=True)" in src
     assert src.count("notion_only=True") == 2
     assert 'connector_offered("notion")' in src

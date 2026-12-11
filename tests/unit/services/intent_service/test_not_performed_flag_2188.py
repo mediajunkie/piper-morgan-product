@@ -28,6 +28,7 @@ from services.mcp.consumer.github_adapter import (
     github_degrade_reply,
 )
 from services.shared_types import IntentCategory
+from tests.utils.chat_path_source import chat_path_source
 
 REPO = Path(__file__).resolve().parents[4]
 _ADAPTER = "services.mcp.consumer.github_adapter.GitHubMCPSpatialAdapter"
@@ -166,7 +167,7 @@ class TestTheFiveChatSitesAnswerFalse:
 
     def test_every_degrade_site_carries_the_marker(self):
         """The five ``github_degrade_reply`` sites each open with the marker and False."""
-        src = (REPO / "services/intent/intent_service.py").read_text()
+        src = chat_path_source()
         sites = re.findall(
             r"success=(\w+),[^\n]*\n\s*message=github_degrade_reply\(connector_result\.degradation\),\n"
             r"\s*intent_data=\{\n\s*([A-Z_]+): NotPerformed\.DEGRADED,",
@@ -287,7 +288,7 @@ class TestLearningSkipsOnTheMarker:
         s.learning_handler.record_outcome.assert_not_awaited()
 
     def test_the_service_has_one_record_site_and_it_is_the_method(self):
-        src = (REPO / "services/intent/intent_service.py").read_text()
+        src = chat_path_source()
         assert src.count("self.learning_handler.record_outcome(") == 1
         assert "await self._record_learning_outcome(result, pattern_id, learning_user_id)" in src
 

@@ -24,7 +24,6 @@ and no floor. Not a served run; Web's re-run after promotion is the acceptance.
 
 from __future__ import annotations
 
-import inspect
 import json
 from unittest.mock import MagicMock, patch
 from uuid import uuid4
@@ -52,6 +51,7 @@ from services.ui_messages.keyless_pleasantry import (
 from tests.unit.services.standup._fake_conversation_manager import (
     FakeStandupConversationManager,
 )
+from tests.utils.chat_path_source import chat_path_function_source
 
 _USER = "3f7b8a52-2033-4b00-9e00-000000002033"
 
@@ -333,9 +333,7 @@ class TestSeamUnit:
         assert out is None
 
     def test_runs_before_classification_after_the_arms(self):
-        import services.intent.intent_service as mod
-
-        src = inspect.getsource(mod.IntentService._process_intent_internal)
+        src = chat_path_function_source("_process_intent_internal")
         step = src.index("await self._nothing_running_reply(")
         assert src.index("await self._check_pending_resume_offer(") < step
         assert src.index("self._check_pending_list_remainder(") < step

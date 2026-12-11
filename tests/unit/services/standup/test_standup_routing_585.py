@@ -27,6 +27,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from tests.utils.chat_path_source import chat_path_function_source, chat_path_source
+
 # ============================================================================
 # PART 1: FAILING TESTS - Prove the routing gap exists
 # ============================================================================
@@ -56,7 +58,6 @@ class TestStandupRoutingGap585:
 
         This test verifies the fix is in place.
         """
-        import inspect
 
         from services.intent.intent_service import IntentService
 
@@ -67,7 +68,7 @@ class TestStandupRoutingGap585:
         ), "IntentService should have _start_standup_conversation method"
 
         # Verify _process_intent_internal checks for /standup command
-        source = inspect.getsource(IntentService._process_intent_internal)
+        source = chat_path_function_source("_process_intent_internal")
         assert (
             '"/standup"' in source or "'/standup'" in source
         ), "_process_intent_internal should check for /standup command"
@@ -87,12 +88,9 @@ class TestStandupRoutingGap585:
         Note: _handle_standup_query() still exists for QUERY intents like "what's my standup"
         but /standup command goes through the new interactive path.
         """
-        import inspect
-
-        from services.intent.intent_service import IntentService
 
         # Verify _start_standup_conversation uses StandupConversationHandler
-        source = inspect.getsource(IntentService._start_standup_conversation)
+        source = chat_path_function_source("_start_standup_conversation")
 
         # It should import from conversation_handler (via _get_standup_components)
         assert (
@@ -115,12 +113,11 @@ class TestStandupRoutingGap585:
 
         Updated for ADR-049: Two-Tier Intent Architecture.
         """
-        import inspect
 
         from services.intent.intent_service import IntentService
 
         # Get the source of _process_intent_internal
-        internal_source = inspect.getsource(IntentService._process_intent_internal)
+        internal_source = chat_path_function_source("_process_intent_internal")
 
         # ADR-049: Now uses unified _check_active_guided_process which checks all
         # registered processes including standup via ProcessRegistry
@@ -139,7 +136,7 @@ class TestStandupRoutingGap585:
         ), "IntentService should have _check_active_guided_process method (ADR-049)"
 
         # Verify ProcessRegistry is used
-        check_source = inspect.getsource(IntentService._check_active_guided_process)
+        check_source = chat_path_function_source("_check_active_guided_process")
         assert (
             "get_process_registry" in check_source or "ProcessRegistry" in check_source
         ), "_check_active_guided_process should use ProcessRegistry"
@@ -149,7 +146,7 @@ class TestStandupRoutingGap585:
             IntentService, "_check_active_standup"
         ), "IntentService should still have _check_active_standup method"
 
-        legacy_source = inspect.getsource(IntentService._check_active_standup)
+        legacy_source = chat_path_function_source("_check_active_standup")
         assert (
             "get_conversation_by_session" in legacy_source
         ), "_check_active_standup should use get_conversation_by_session"
@@ -171,10 +168,8 @@ class TestStandupRoutingGap585:
         - Manager tracks sessions: get_conversation_by_session()
         - Active check in process flow: _check_active_standup() runs before classification
         """
-        import inspect
 
         from services.conversation.conversation_handler import _get_standup_components
-        from services.intent.intent_service import IntentService
 
         # Verify singleton pattern exists for state persistence
         manager1, handler1 = _get_standup_components()
@@ -184,7 +179,7 @@ class TestStandupRoutingGap585:
         assert handler1 is handler2, "Handler should be singleton - same instance across calls"
 
         # Verify IntentService has the session continuity mechanism
-        class_source = inspect.getsource(IntentService)
+        class_source = chat_path_source()
 
         # Check for _check_active_standup which provides session continuity
         has_session_continuity = (
@@ -287,11 +282,8 @@ class TestStandupSingletonGap585:
         - Imported via _get_standup_components function
         - Ensures state persistence across requests
         """
-        import inspect
 
-        from services.intent.intent_service import IntentService
-
-        source = inspect.getsource(IntentService)
+        source = chat_path_source()
 
         # The fix: Uses _get_standup_components from conversation_handler
         has_components_import = "_get_standup_components" in source
@@ -331,7 +323,6 @@ class TestStandupSingletonGap585:
         "what's my standup status" can still use the orchestration service.
         Both paths are available.
         """
-        import inspect
 
         from services.intent.intent_service import IntentService
 
