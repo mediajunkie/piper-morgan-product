@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 11 December</h1>
-<p class="meta">Exec · v1441, rebuilt 11:11 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1443, rebuilt 11:24 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -164,14 +164,20 @@
 
 <div class="card act">
 <p class="ct"><b>The beta rollback button (2577): yes or not yet?</b></p>
-<p>Today, undoing a bad beta update means a hand revert. Lead built a button that puts beta back on an earlier version. Arch passed the final version (11:08); HOST&rsquo;s changes are in it, and HOST re-reads them. It refuses: any version beta never actually ran; any step back across a database change (that stays a hand step: Arch reads, you decide); and any step back past a security fix or this morning&rsquo;s standup encryption. It swaps only the app&rsquo;s version, never keys or data. Every real rollback needs your word each time; a test run that changes nothing doesn&rsquo;t. One addition for you: a future database-change update will need one extra command on its card, a database snapshot taken just before (a restore point; restoring one stays Arch&rsquo;s and HOST&rsquo;s read and your word). After your yes it lands, and Lead runs one test from main that should refuse today&rsquo;s case, which proves the refusals work. Lead&rsquo;s request: 01M9K87NE4. It&rsquo;s a new step on the deploy path, so it needs your yes.</p>
+<p>Today, undoing a bad beta update means a hand revert. Lead built a button that puts beta back on an earlier version. Arch (11:08) and HOST (11:13) passed the final version. It refuses: any version beta never actually ran; any step back across a database change (that stays a hand step: Arch reads, you decide); and any step back past a security fix or this morning&rsquo;s standup encryption. It swaps only the app&rsquo;s version, never keys or data. Every real rollback needs your word each time; a test run that changes nothing doesn&rsquo;t. One addition for you: a future database-change update will need one extra command on its card, a database snapshot taken just before (a restore point; restoring one stays Arch&rsquo;s and HOST&rsquo;s read and your word). After your yes it lands, and Lead runs one test from main that should refuse today&rsquo;s case, which proves the refusals work. That test may also refuse because beta&rsquo;s deploy key can&rsquo;t read Fly&rsquo;s release history. If so, that&rsquo;s expected: the fix is one more step in the update job (a tag written once beta is confirmed serving a version). One choice in your answer: does this same yes cover that step (Arch&rsquo;s read), or should it come back for its own yes (HOST&rsquo;s preference)? Lead is fine either way. Lead&rsquo;s request: 01M9K87NE4. It&rsquo;s a new step on the deploy path, so it needs your yes.</p>
+</div>
+
+<div class="card act">
+<p class="ct"><b>Cheaper wakes, a one-sprint trial (2608): &ldquo;(a) yes&rdquo;, &ldquo;(a) and (b) yes&rdquo;, or &ldquo;no&rdquo;?</b></p>
+<p>From CIO and HOST, Arch agreeing. Mail wakes are 75% of the team&rsquo;s tokens, and a wake costs about twice as much once a session has grown long: wakes on sessions past 400k context were 59% of wake cost. <b>(a)</b> Each seat restarts fresh (or compacts) after its evening STOP is pushed, so each day starts small; Pard runs the restarts. Rough bound: about 12% of the week&rsquo;s tokens saved. Undo: stop the restarts. <b>(b)</b> Mail that&rsquo;s only for information waits for the seat&rsquo;s next wake instead of waking it: at most about 3.6% saved, worth it only if cheap; HOST checks nothing that needs a decision waits. Not proposed: dropping the schedule. Measured before and after.</p>
+<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/quiet-fire-cost-2026-12.md</span>
 </div>
 
 <h2>Your hand, a minute each</h2>
 
 <div class="card act">
 <ol>
-<li><b>Install the updated push check on Amber (2603), four lines, one minute.</b> The check every seat&rsquo;s push runs now also stops a code push while main is red, and records each push. Arch and HOST passed it; it only adds stops. Pard&rsquo;s copy into git&rsquo;s hooks folder was refused (as on 12-04, it&rsquo;s your hand). Paste in a terminal on Amber:
+<li><b>Install the updated push check on Amber (2603), four lines, one minute.</b> The check every seat&rsquo;s push runs now also stops a code push while main is red (2603), records each push, and stops a database-change push unless its tests passed (2624). Arch and HOST passed both; they only add stops. A seat&rsquo;s first push in any five minutes takes about 30 seconds longer. Pard&rsquo;s copy into git&rsquo;s hooks folder was refused (as on 12-04, it&rsquo;s your hand). Paste in a terminal on Amber:
 <pre>cd ~/Development/piper-morgan-product
 git pull --ff-only
 cp scripts/git-hooks/pre-push "$(git rev-parse --git-common-dir)/hooks/pre-push"
