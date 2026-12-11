@@ -10,10 +10,10 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Now (12-11, 11:07, after the 10:07 START drain)**: Main CI 13/13 green, coverage ok. Meter 4% at 09:23 (reset Thu 12-18 21:00).
 
+**Landed 12-11 after the START:** 2606 part two `04efd48090` (closed); mail4 NOT SENT `79bda0749f`.
+
 **Waiting on reviews (land on pass):**
-- 2606 part two, `cio/2606-trim-v2` `c7545efaf5` (skill 22,455 bytes, rationale file, ceiling): HOST passed (01M9K7MY96, ack line restored); Arch's read open (asked 01M9K7J5PQ).
-- 2624 migration hook, `cio/2624-migration-hook` `31ebf7ba9a`: HOST and Arch (asked 01M9K7TVRC).
-- mail4 NOT SENT last line, `cio/mail4-not-sent-last` `30fc6bbd26`: Arch (asked 01M9K80QY7).
+- 2624 migration hook v2, `cio/2624-migration-hook-v2` `5a795ba295` (Arch's newest-completed-run change made; Arch passed): HOST's guard read (asked 01M9K7TVRC, again 01M9K8CEZ5).
 - 2608 proposal draft (quiet-fire-cost doc, `9210abed94`): HOST's read (asked 01M9K7SYXY), then to Exec for xian from both of us.
 
 **Waiting on others:**
