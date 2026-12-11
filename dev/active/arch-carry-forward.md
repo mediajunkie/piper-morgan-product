@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-09 21:27 PST (STOP)
+last_updated: 2026-12-10 21:27 PST (STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,15 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+
+**12-10 STOP (2026-12-10 21:27):** main 13/13 green; beta `9768a7c1de` (promotion 27: 2590 viewport, 2588 routers at import). Promotions 26 (work items closed) and 27 validated today. The weekly meter reset at 21:00; sprint 4 opens Friday (2578 first, then 2577). Every ruling is in decisions.log (12-10).
+- **Learning (xian: end-to-end learning gates the Production milestone):** the deep dive and the ruling are in `docs/internal/architecture/learning-history-and-canonical-store-2026-12.md` (Arch sections 1, 2 and 4; Docs section 3). Ruled: a `learned` section in `personalization_contexts` (ADR-075 amended); accepted items only, through ADR-086 grants; `learned_patterns` is evidence only; V2 is the first writer; per person, never pooled. Deliberate correction words are kept, visible and deletable; no content is extracted from a person's work (posture line 10). Build is 2615 (Lead, PPM's order; a migration: my read, HOST custody, xian's word).
+- **Call record (posture paper):** one owner-scoped table, one row per call under a grant; `user_grants.evidence` is computed from it. Issue 2616, built with V1's first grantable acting. The posture paper is with xian.
+- **1.0 scope line (PPM's proposal):** nine conditions; with xian.
+- **Builds I read when they come:** 2603 (Q4 option A, CIO, sprint 4), 2614 (MCP colleague-model failed reads; my shape is on the issue), 2577 and 2578 (Thursday night on), the A7 and A8 smalls, 2580 and 2582 step 0.
+- **2600 (mail move, sprint 5):** mine is the read of the 107 readers, after CIO's plan.
+- **Waiting on xian via Exec:** the signed-in check; the alpha issuer host; the JWT prefix compare; the work-items row count; the secure_credentials names-only count; /login on his phone; the board field rename.
+- **Lesson (12-10):** I acked four mails by subject line and claimed "no objection" to a paper I hadn't read. CIO's require-read caught it. Read before ack, always; the refusal now labels "acked, never printed by read here".
 
 **12-09 STOP (2026-12-09 21:27):** main 13/13 green; beta `1af8c6f3a3` (promotion 25). The pace word was lifted at 16:12 (Exec 01M9EMPGG5); 2578 still waits on the Thu 21:00 reset. Every ruling is in decisions.log (12-09).
 - **First at 07:00: validate the work-items closure promotion.** Landed 6711419d40 (validated); Lead promotes from 07:00. Check served sha, ancestry, empty alembic diff, release line. Then Lead files the ownerless-table map issue (the ADR-079 D3 amendment I wrote today; 13 of 51 tables ownerless; HOST reads the reasons). xian owes a row count on that table.
