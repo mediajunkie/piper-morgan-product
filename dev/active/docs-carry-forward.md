@@ -2,7 +2,18 @@
 
 **Updated**: 2026-12-10 22:13 (12-10 STOP). Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-## NOW (12-10 STOP)
+**Updated 12-11 14:30 (pre-restart handoff, not the STOP).** Older state below.
+
+## NOW (12-11, pre-restart)
+- **Done 12-11:** 12-10 omnibus and 11 CSV rows; 2604 README landed and closed; Feature Guide title, Learning, banner and Security landed; 2063 packet at **draft 5** (docs/internal/product/legal-review-packet-2063-DRAFT-2026-12-11.md, PA52 and PA54 BACKED after issue 2619 served, totals 61 BACKED / 4 NOT BACKED); Ship 073 review filed; Klatch hold lifted (no action). Session log: dev/2026/12/11/2026-12-11-0412-docs-code-log.md (resume it; STOP at 22:12 must end with the exact line `<!-- DAY-CLOSED: 2026-12-11 -->`).
+- **Still to do tonight:** 22:12 STOP wrap entry with Drain line, DAY-CLOSED line, push, heartbeat STOP. Rewrite this file at STOP.
+- **Next START (Sat 12-12):** 12-11 omnibus (Sonnet subagent, verify, CSV rows, Step 10.6), Step 1d, CI, keychain; Saturday insight only on a Comms PUBLISH-READY.
+- **2063 packet waits (named blockers):** xian's Terms card via Exec (provider names option A, T04 clause, T25, T43 sentence, date line, undo question, "encrypted backups" choice); served OpenAI chat turn (xian's hand, OpenAI-keyed seat account); Sentry sentence (xian reads Vercel); xian's vendor facts (analytics retention, unsubscribe link, SCC, Google verification, 14-day window, Redis region); HOST live counts. Packet date Thu 12-17, then xian engages counsel.
+- **When these land, re-read packet rows and edit pages:** issue 2622 served -> /privacy sentence "Deleting a conversation removes it. Our hosting provider's backups can keep it for up to about five days." (Comms, CXO, Web own the words); issue 2621 served and Arch/HOST confirm backfill 0 -> remove "Standups aren't encrypted yet, and we're fixing that." from guide (mine), /privacy and Terms together; issue 2602 lands -> add CXO's one clause to the guide Learning section.
+- **Pard restart notice 12-11:** worktree clean; a stray unsent-copy mail file moved to scratchpad.
+- Items below from 12-10 still stand (15 posts skim, exec tracker move, 26 handoff files, VM piper-clean held for 2533, clean-Mac card v2, llms.txt, windows-setup pointer, issue 2609 sprint 5).
+
+## 12-10 STOP state (older)
 - **12-10 done:** 12-09 omnibus and 11 CSV rows (START, nudged arch cxo pa to move DAY-CLOSED to the last line, done). "Stop the Presses!" published (website 69314de) and `distributed` (Medium and LinkedIn). The Family Resemblance client label done (website 947ebfa, Comms served read passes, xian may pick "a legal-tech company" via Comms). Web fixed the 151 cut post bodies (website 7bf7533). Learning chronology (section 3) written into Arch's deep-dive document and the ruling is final (Arch). Roster guard false stop fixed (CIO e87b5a6204), calendar view regenerated and current. Pard's disk question answered (VM held for the 2533 run, lima cache left to Pard).
 - **12-11 04:12 START (Friday, sprint 4 opens):** the 12-10 omnibus (one Sonnet subagent, verify, CSV rows with Step 10.6), Step 1d marker check, CI, keychain check.
 - **Owned and due:** the 2063 legal-review packet (Docs with PPM, ready **Thu 12-17**): the Terms' two layers (issue 2062), the /privacy commitments, and the commitment-to-mechanism map, then xian engages counsel. Start Friday. Issue 2604 README (sprint 4): text goes to Comms for the claim-check before it lands, no semicolons, name only what is verified (CXO's rule from the plugin README). Sprint 5 trial "one record per change" (issue 2609, Docs with CIO).
