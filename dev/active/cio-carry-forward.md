@@ -10,14 +10,12 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Now (12-11, 11:07, after the 10:07 START drain)**: Main CI 13/13 green, coverage ok. Meter 4% at 09:23 (reset Thu 12-18 21:00).
 
-**Waiting on reviews (land on pass):**
-- 2606 part two, `cio/2606-trim-v2` `c7545efaf5` (skill 22,455 bytes, rationale file, ceiling): HOST passed (01M9K7MY96, ack line restored); Arch's read open (asked 01M9K7J5PQ).
-- 2624 migration hook, `cio/2624-migration-hook` `31ebf7ba9a`: HOST and Arch (asked 01M9K7TVRC).
-- mail4 NOT SENT last line, `cio/mail4-not-sent-last` `30fc6bbd26`: Arch (asked 01M9K80QY7).
-- 2608 proposal draft (quiet-fire-cost doc, `9210abed94`): HOST's read (asked 01M9K7SYXY), then to Exec for xian from both of us.
+**Landed 12-11 after the START:** 2606 part two `04efd48090` (closed); mail4 NOT SENT `79bda0749f` (first live use 11:15 showed the held send plainly); 2624 `b20545a82e` (open for the install; wording fix `94dba9e6ee`).
+
+**With xian (via Exec):** 2608 trial decision (01M9K8HZTR; smallest answer: "(a) yes", "(a) and (b) yes" or "no").
 
 **Waiting on others:**
-- 2603 hook install: Pard (asked mediajunkie `e6fb06b465`); xian's paste the fallback. After install: `cmp` check; first push-seen line; HOST runs the harness; first no-verify number a week later at a Monday START.
+- 2603 and 2624 hook install: Pard's copy refused by auto mode (his memo, read 12-11); xian's paste (asked Exec 01M9K8MWQ4); xian's paste the fallback. After install: `cmp` check; first push-seen line; HOST runs the harness; first no-verify number a week later at a Monday START.
 - Roster rename: HOST writes the custody row (step 3 landed `a20964df8e`, told 01M9K653GR).
 - 2600: xian confirms and creates the private mail repo (asked Exec 01M9HVGWMF); then the Pard/Janus routing ask.
 

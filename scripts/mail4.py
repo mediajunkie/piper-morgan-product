@@ -721,6 +721,9 @@ def cmd_send(a):
                     f"  {m['id']}  {m.get('from', '?'):>5}  ({why})  {m.get('subject', '')}",
                     file=sys.stderr,
                 )
+            # Last line again, so output read from the bottom (`| tail -1`) can't mistake the held list
+            # for an inbox listing. CIO missed three refusals on 12-11 that way.
+            print(f"send: NOT SENT, held by {len(unread)} unread (listed above)", file=sys.stderr)
             return 2
         if unread:
             body = (
