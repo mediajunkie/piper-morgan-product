@@ -54,6 +54,7 @@ def intent_service():
 from services.intent_service.document_mode_resolve import (  # noqa: E402
     resolve_document_mode as _REAL_RESOLVE,  # the real one, before the stand-in below
 )
+from tests.utils.chat_path_source import chat_path_function_source
 
 _MODE = "services.intent_service.document_mode_resolve.resolve_document_mode"
 
@@ -498,7 +499,7 @@ def test_no_catalog_entry_was_added_and_the_question_alias_stays_on_analyze():
 
 
 def test_the_analyze_handler_asks_the_mode_only_after_one_file_is_bound():
-    src = inspect.getsource(IntentService._analyze_bound_held_file)
+    src = chat_path_function_source("_analyze_bound_held_file")
     assert src.index("if len(bound) > 1:") < src.index("resolve_document_mode(")
     assert src.index("resolve_document_mode(") < src.index("handle_analyze_document(held")
     assert "if mode.is_fact:" in src

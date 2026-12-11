@@ -456,3 +456,7 @@ Add the section "The list of people invited to the beta" after "Your Piper accou
 Exec 01M9GK730A, from xian: the post why-i-created-an-ai-chief renders only a short summary, about 270 words against about 1,450 for another post. Its body may exist only as a Medium-export HTML file under the blog export folder and not in blog-content.json (unverified). Find why, fix it, check whether other posts from the same import have the same problem, report the count. Part 1 of that mail (the name in one post) is Docs'.
 
 **Closed (12-10):** web-chief-post-rendering: bodies of 151 imported posts rebuilt (website 7bf7533), served; mail 01M9GSXT3W.
+
+### OWED[key: web-2267-email-signin; to: PPM; by: trigger: xian runs the steps or a helper mode is allowed (via Exec)]
+**Filed**: 2026-12-11
+2267 served check (email sign-in after a username is set) needs a password sign-in a seat never does (ADR-084). Option A (xian runs three steps) agreed by PPM and sent to Exec for xian (13:53). If xian's result comes to Web, quote it to Lead (pass closes the issue; fail goes to Lead).

@@ -22,7 +22,6 @@ the process registry is inert. Not a served run.
 
 from __future__ import annotations
 
-import inspect
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -47,6 +46,7 @@ from services.intent_service.pre_classifier import MultiIntentResult
 from services.intent_service.workflow_entries import register_default_workflows
 from services.mcp.consumer.github_adapter import GitHubIssuesResult
 from services.shared_types import IntentCategory
+from tests.utils.chat_path_source import chat_path_function_source
 
 _USER = "7c4e3f50-2040-4b00-9e00-000000002041"
 _REPO = "dinp-machine/piper-test-activity"
@@ -464,9 +464,7 @@ class TestSeamUnit:
         assert live_service._nothing_held_reply("the rest", session_id=None, user_id=_USER) is None
 
     def test_runs_after_the_remainder_check_and_before_classification(self):
-        import services.intent.intent_service as mod
-
-        src = inspect.getsource(mod.IntentService._process_intent_internal)
+        src = chat_path_function_source("_process_intent_internal")
         step = src.index("self._nothing_held_reply(")
         assert src.index("self._check_pending_list_remainder(") < step
         assert step < src.index("await self._nothing_running_reply(")

@@ -29,6 +29,7 @@ from services.intent_service import todo_project_attach as attach
 from services.intent_service import workflow_entries
 from services.intent_service.todo_handlers import TodoIntentHandlers
 from services.shared_types import IntentCategory
+from tests.utils.chat_path_source import chat_path_source
 
 REPO = Path(__file__).resolve().parents[4]
 USER = "11111111-1111-1111-1111-111111111111"
@@ -237,7 +238,7 @@ class TestTheBlockCannotFailTheStatusReply:
     def test_the_status_reply_stands_with_the_right_tail(self):
         """The call site joins the block to the floor's message and has no path
         that drops ``response.message``."""
-        source = (REPO / "services" / "intent" / "intent_service.py").read_text()
+        source = chat_path_source()
         start = source.index("_todos = await status_todos_for_project(")
         tail = source[start : source.index("return IntentProcessingResult(", start)]
         assert "_status_message = _milestone_prefix + response.message" in tail
@@ -253,7 +254,7 @@ class TestTheMainListIsUnchanged:
 
 
 class TestWhereTheBlockGoes:
-    SOURCE = (REPO / "services" / "intent" / "intent_service.py").read_text()
+    SOURCE = chat_path_source()
 
     def test_code_resolves_it_before_the_floor_and_joins_it_after(self):
         """Condition 3, as Arch changed it on 11-22 (01M8270WE5): the block is

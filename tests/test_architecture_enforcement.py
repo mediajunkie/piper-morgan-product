@@ -529,9 +529,7 @@ class TestPreFloorDispatchSiteRatchet:
     DISPATCH_RE = re.compile(r"^[ \t]*(?:if|elif) intent\.action in \[", re.MULTILINE)
 
     def _count_dispatch_sites(self) -> int:
-        with open("services/intent/intent_service.py", encoding="utf-8") as fh:
-            content = fh.read()
-        return len(self.DISPATCH_RE.findall(content))
+        return len(self.DISPATCH_RE.findall(chat_path_source()))
 
     def test_no_new_pre_floor_dispatch_sites(self):
         """Fails if a new hand-coded `if/elif intent.action in [...]` site is added.
@@ -1317,6 +1315,7 @@ from services.intent_service.chat_pointers import (  # noqa: E402
     POINTER,
     UNTRACKED_BASELINE,
 )
+from tests.utils.chat_path_source import chat_path_function_nodes, chat_path_source
 
 # _get_contextual_fallback denial rows — the curated bridge between the
 # denial STRINGS in services/intent/intent_service.py and the capability
@@ -1354,7 +1353,6 @@ class TestChatPointersReachabilityRatchet:
     _SETTINGS_INTEGRATIONS_PY = os.path.join(
         _ROOT, "web", "api", "routes", "settings_integrations.py"
     )
-    _INTENT_SERVICE_PY = os.path.join(_ROOT, "services", "intent", "intent_service.py")
     _CEILINGS_JSON = os.path.join(_ROOT, "scripts", "ratchet_ceilings.json")
 
     # ---- derived enumeration (membership by existing) ----
@@ -1404,21 +1402,25 @@ class TestChatPointersReachabilityRatchet:
         deliberately don't match."""
         import ast
 
-        with open(self._INTENT_SERVICE_PY, encoding="utf-8") as fh:
-            tree = ast.parse(fh.read())
-        for node in ast.walk(tree):
-            if isinstance(node, ast.FunctionDef) and node.name == "_get_contextual_fallback":
-                return [
-                    const.value
-                    for const in ast.walk(node)
-                    if isinstance(const, ast.Constant)
-                    and isinstance(const.value, str)
-                    and "can't" in const.value
-                ]
-        raise AssertionError(
-            "_get_contextual_fallback not found in intent_service.py — the "
-            "extraction idiom changed; fix _fallback_denial_fragments()."
-        )
+        # 2580 step 0: the function is looked for across the chat path's files, so the pin
+        # follows it when it moves out of intent_service.py. EVERY match is read (the method and,
+        # after a move, the body named without its leading underscore): a delegator found first
+        # must not hide the body (Arch, 01M9KKPEDQ).
+        try:
+            nodes = chat_path_function_nodes("_get_contextual_fallback")
+        except LookupError as exc:
+            raise AssertionError(
+                "_get_contextual_fallback not found on the chat path — the "
+                "extraction idiom changed; fix _fallback_denial_fragments()."
+            ) from exc
+        return [
+            const.value
+            for _path, node in nodes
+            for const in ast.walk(node)
+            if isinstance(const, ast.Constant)
+            and isinstance(const.value, str)
+            and "can't" in const.value
+        ]
 
     def _derived_surfaces(self) -> set:
         from services.intent_service.unwired_writes import UNWIRED_WRITE_DECLINES
@@ -1441,8 +1443,7 @@ class TestChatPointersReachabilityRatchet:
     def _elif_tokens(self) -> set:
         """The EXECUTION elif-dispatched tokens (same derivation as
         TestForwardGuardExecutionCohort in test_routing_vocabulary_1283)."""
-        with open(self._INTENT_SERVICE_PY, encoding="utf-8") as fh:
-            src = fh.read()
+        src = chat_path_source()
         eq = set(re.findall(r'mapped_action\s*==\s*"([a-z_]+)"', src))
         for group in re.findall(r"mapped_action\s+in\s+\[([^\]]+)\]", src):
             eq |= set(re.findall(r'"([a-z_]+)"', group))
@@ -3190,9 +3191,7 @@ class TestInversionShadowNoExecutionBoundary:
         router import, no awaiting the shadow task. Unchanged by the Phase-2.2
         relaxation — the consult module returns Intent-or-None, so the
         dispatch layer still never sees a RoutingDecision."""
-        path = os.path.normpath("services/intent/intent_service.py")
-        with open(path, encoding="utf-8") as fh:
-            content = fh.read()
+        content = chat_path_source()
         assert "maybe_schedule_shadow_check" in content, (
             "the standing shadow-check hook is gone from process_intent — "
             "the continuous falsifiability property (#1595 point 3) is dead"
@@ -4370,9 +4369,7 @@ class TestAcceptanceContractRatchet:
             "state change on PM's question. The predicate is the only "
             "acceptance authority (#1739)."
         )
-        intent_svc = os.path.join(root, "services", "intent", "intent_service.py")
-        with open(intent_svc, encoding="utf-8") as fh:
-            intent_src = fh.read()
+        intent_src = chat_path_source()
         assert "evaluate_acceptance" in intent_src, (
             "services/intent/intent_service.py no longer consults "
             "acceptance.evaluate_acceptance — the READ-tier offer-seam "

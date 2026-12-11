@@ -19,6 +19,7 @@ from services.intent_service.not_performed import (
     was_said_instead,
 )
 from services.mcp.consumer.connector import DegradationReason
+from tests.utils.chat_path_source import chat_path_source
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
@@ -154,7 +155,7 @@ def test_every_action_says_what_it_said_before(action, verb, reason, message):
 
 def test_the_table_covers_every_call_site():
     """Each (action, verb) pair the service passes is in the table, with both reasons."""
-    src = (REPO_ROOT / "services/intent/intent_service.py").read_text()
+    src = chat_path_source()
     sites = set(
         re.findall(r'self\._github_gate_failed\(\s*_gate_failed,\s*"(\w+)",\s*"([^"]+)"', src)
     )

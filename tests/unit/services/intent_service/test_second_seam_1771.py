@@ -25,7 +25,6 @@ patched at its import seam and an explosive LLM). Not a served run; Web's
 re-run after promotion is the acceptance.
 """
 
-import pathlib
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
@@ -52,6 +51,7 @@ from services.shared_types import IntentCategory, StandupConversationState
 from tests.unit.services.standup._fake_conversation_manager import (
     FakeStandupConversationManager,
 )
+from tests.utils.chat_path_source import chat_path_source
 
 _USER = "3f7b8a52-1771-4b00-9e00-000000001771"
 # The continue/restart ask (#585 copy, unchanged), rendered and armed by
@@ -207,13 +207,7 @@ class TestRuledStrings:
         assert RESUME_DEFER_REPLY == CXO_DEFER  # unchanged since 10-14 11:20
 
     def test_cleared_and_slash_form_are_gone_from_the_abandon_path(self):
-        src = (
-            pathlib.Path(__file__).resolve().parents[4]
-            / "services"
-            / "intent"
-            / "intent_service.py"
-        )
-        text = src.read_text()
+        text = chat_path_source()
         assert "The paused standup has been cleared" not in text
         assert "/standup" not in RESUME_ABANDON_REPLY
 

@@ -21,10 +21,12 @@ from pathlib import Path
 
 import pytest
 
+from tests.utils.chat_path_source import chat_path_source
+
 
 @pytest.fixture
 def intent_service_source() -> str:
-    return Path("services/intent/intent_service.py").read_text()
+    return chat_path_source()
 
 
 @pytest.fixture

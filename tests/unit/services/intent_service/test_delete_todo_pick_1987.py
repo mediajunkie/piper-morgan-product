@@ -60,6 +60,7 @@ from services.intent_service.workflow_entries import (
     run_delete_todo_workflow,
 )
 from services.shared_types import EffectClass, IntentCategory
+from tests.utils.chat_path_source import chat_path_source
 
 _USER = "3f7b8a52-1987-4b00-9e00-000000001988"
 _SESSION = "sess-1987-pick"
@@ -522,9 +523,7 @@ class TestWiring:
         assert declared_axes_for_workflow(CLARIFY_DELETE_PICK_WORKFLOW)[0] is EffectClass.READ
 
     def test_pop_seam_consults_the_kind_before_generic_accept(self):
-        from services.intent import intent_service as mod
-
-        src = inspect.getsource(mod)
+        src = chat_path_source()
         branch = src.index('elif _vi_payload.get("kind") == "delete_todo_pick_question":')
         generic = src.index("# ADR-059: Unified offer acceptance via workflow dispatcher.")
         assert generic < branch
@@ -532,9 +531,7 @@ class TestWiring:
         assert '"delete_todo_pick_question": "delete_todo_pick_question_released"' in src
 
     def test_no_clobber_flag_listed(self):
-        from services.intent import intent_service as mod
-
-        src = inspect.getsource(mod)
+        src = chat_path_source()
         flags = src[src.index("_pending_flags = (") : src.index("_pending_flags = (") + 1800]
         assert f'"{PICK_PENDING_FLAG}"' in flags
 

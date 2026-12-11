@@ -54,6 +54,7 @@ from tests.unit.services.intent_service.test_link_repo_held_ask_2308 import (  #
     _pending,
     store,
 )
+from tests.utils.chat_path_source import chat_path_source
 
 _BARE = f"link {_REPO}"
 
@@ -483,9 +484,7 @@ def test_the_landing_is_registered_read_and_not_action_triggered():
 
 
 def test_the_seam_and_the_release_table_know_the_kind():
-    from services.intent import intent_service
-
-    src = inspect.getsource(intent_service)
+    src = chat_path_source()
     assert '_vi_payload.get("kind") == "link_repo_project_question"' in src
     assert '"link_repo_project_question": "link_repo_project_question_released"' in src
     assert "handle_link_repo_project_turn(" in src

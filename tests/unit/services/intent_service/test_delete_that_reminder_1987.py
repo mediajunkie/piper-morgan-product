@@ -44,6 +44,7 @@ from services.intent_service.destructive_confirm import (
 )
 from services.intent_service.todo_handlers import TodoIntentHandlers
 from services.shared_types import IntentCategory
+from tests.utils.chat_path_source import chat_path_function_source
 
 _USER = "3f7b8a52-1987-4b00-9e00-000000001987"
 _SESSION = "sess-1987"
@@ -145,9 +146,8 @@ class TestCreatedRecord:
     def test_rail_caller_threads_the_session(self):
         """Source pin: the consent-gate call site passes session_id, or the
         leg can never see the record."""
-        from services.intent.intent_service import IntentService
 
-        src = inspect.getsource(IntentService._dispatch_action_rail)
+        src = chat_path_function_source("_dispatch_action_rail")
         call = src[src.index("await build_todo_delete_confirmation(") :]
         # up to the call's own closing paren (the first argument carries one)
         assert "session_id=session_id" in call[: call.index("\n                )")]
