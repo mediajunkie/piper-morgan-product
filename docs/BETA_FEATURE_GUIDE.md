@@ -1,17 +1,8 @@
-# Alpha Feature Guide (v0.8.6)
+# Beta Feature Guide
 
-**Version**: 0.8.6
-**Last Updated**: April 11, 2026
+> **This guide describes Piper as of the April 2026 build and may be behind.** The hosted beta is at [beta.pipermorgan.ai](https://beta.pipermorgan.ai) and is by invitation, so there is nothing to install. Some things below were written for the older alpha and a self-hosted copy. For current setup use the **[Beta Quick Start](BETA_QUICKSTART.md)**. For what changed in each release see the **[Release Notes](releases/)**.
 
-> ⚠️ **This guide describes the April 2026 (v0.8.6) alpha — the product has moved substantially
-> since** (current release: v0.8.11.0; the alpha is now **hosted at
-> [alpha.pipermorgan.ai](https://alpha.pipermorgan.ai)** — no local install needed). Newer
-> capabilities not yet covered here include the hosted setup, GitHub connector via OAuth, morning
-> standup, and the Radar view. For current setup use the
-> **[Beta Quick Start](BETA_QUICKSTART.md)**; for what changed each release, see
-> **[Release Notes](releases/)**. A v0.8.11 refresh of this guide is in progress (2026-08-13).
-
-A guide to what Piper Morgan can do in the current alpha release.
+A guide to what Piper Morgan can do in the beta.
 
 ---
 
@@ -57,7 +48,6 @@ The easiest way to get started. Visit http://localhost:8001/setup after starting
 
 **About the provider choice**: you only need *one* provider to use Piper. Whichever you already have an account and key for is fine. You can swap later from Settings.
 
-> **Known wrinkle**: See [#946](https://github.com/mediajunkie/piper-morgan-product/issues/946) — setup may occasionally pick up a stale key from the system keychain. If it does, clear old "Piper" entries from Keychain Access. A consent prompt is coming in M2.
 
 ### CLI Alternative
 
@@ -242,12 +232,14 @@ Run `python main.py preferences` to set your preferences across 5 dimensions:
 
 ### Learning System
 
-Piper learns from your interactions over time:
-- Communication patterns
-- Preferred workflows
-- Common requests
+Piper keeps a count of what it has noticed about how you work. The Learning page shows how many patterns it has noticed, how many of those are recent, and a chart of them by kind. It does not list what each pattern says.
 
-This is experimental — feedback welcome on whether personalization feels accurate.
+Two buttons sit on that page:
+
+- **Export My Data (JSON)** downloads a file with your learning settings and your patterns.
+- **Clear My Learning Data** asks you to confirm, then removes what Piper has noticed. You can rebuild it just by using Piper normally.
+
+This is experimental, and feedback is welcome on whether personalization feels accurate.
 
 ---
 
@@ -269,15 +261,16 @@ Piper is designed to be accessible:
 
 | Data | Protection |
 |------|------------|
-| API keys | Encrypted in system keychain |
-| Passwords | Bcrypt hashed (12 rounds) |
-| Sessions | JWT tokens with expiration |
-| Resources | Owner-based access control |
+| Chat messages and Piper's replies, uploaded files, your AI provider key and connected-account access | Encrypted when stored |
+| Passwords | Stored only as a one-way hash |
+| Sessions | Sign-in tokens that expire |
+| Your data | Each account sees only its own |
 
-### What's Not Yet Protected
+Standups aren't encrypted yet, and we're fixing that.
 
-- Data at rest (database contents) — **use test data only**
-- Full encryption at rest planned for beta
+### What's Not Encrypted by the App
+
+To-dos, projects, lists and account details are stored but not encrypted by the app. Everything lives on our hosting provider, Fly.io, in San Jose, California. See [Terms](https://pipermorgan.ai/terms/) and [Privacy](https://pipermorgan.ai/privacy/) for what we keep and for how to leave with your data.
 
 ### Audit Logging
 
@@ -313,7 +306,7 @@ All sensitive operations are logged:
 
 ## Technical Details
 
-For alpha testers who want to know what's under the hood:
+For testers who want to know what's under the hood:
 
 - **Database**: PostgreSQL (via Docker on port 5433)
 - **Test coverage**: 6,250+ tests passing (post-Apr 11 dead code cleanup [#963](https://github.com/mediajunkie/piper-morgan-product/issues/963))

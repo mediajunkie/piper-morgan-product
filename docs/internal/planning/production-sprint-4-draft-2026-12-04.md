@@ -166,6 +166,14 @@ Lead had room while V1 is held, so these moved ahead of the sprint. None of them
 
 So the two items added to xian's hands above are answered, and the G6 question is closed.
 
+## Pull-ins (small, added after the set was ratified; goals unchanged)
+
+- **2602 (Learning page: "No ratings yet" instead of a false 0%)**, added 12-11 `04:40` on Lead's yes (01M9JHMKSY): one template and a render test, CXO's words already ruled. Order: after 2578 and the review fixes. Why now: 2604's README sends people to that page. Owner Lead.
+- **2620 (Learning page export: check the answer before saying "exported")**, added 12-11 `04:52` on Lead's yes (01M9JJAVPM): same template, lands with 2602; waits only on CXO's failure line. Owner Lead.
+- **2621 (standup turns, standup text and its context stored plain; the Terms say conversations are encrypted)**, added 12-11 `04:52`, filed by Arch from the 2063 packet. A ratified promise (T04) is false today, so it comes before other backlog. One migration: Arch's and HOST's review. Order: after 2602 and 2620. Owner Lead.
+- **2619, the repositories half (unlink removes the repository row with its last link; the delete route deletes, not deactivates)**, added 12-11 `04:52` on Arch's ruling. A delete path: HOST and Arch read it. Order: after 2621. The settings half is words (Comms, CXO, Web) in the /privacy fixes. Owner Lead.
+- **If the goals are at risk,** these pull-ins slide first, behind goal 3, in reverse order (2619, then 2621). PPM records any slide here.
+
 ## Prep, across both weeks
 
 5. **Account deletion (2158): ready to build.** CXO's flow and words are written (`docs/internal/design/account-deletion-flow-cxo-2026-12-04.md`, 12-04). PPM's two calls on it are in decisions.log (12-04): no trash window and no completion email in the first version, either of which xian may overturn. Step 1 (the shared inventory move) is done by whichever of 2158 and 2159 goes first. Lead answered on 12-04 (01M90Z90JVPWVAQSZC51PAZNDS). Sync or async is a build decision, and CXO's "is being deleted" line is true either way. `verify_password` is reused behind a new small route. HOST answered on 12-04 (01M90ZB3QGSBM40WS494MA44FV): "up to about five days" can ship, since it rests on Fly's recorded default. Still owed before the words ship: the log-retention number N, which is xian's live read, and Terms and `/privacy` matching. 2465 (shared chunks) gets Arch's ruling. The build is a later sprint's.
