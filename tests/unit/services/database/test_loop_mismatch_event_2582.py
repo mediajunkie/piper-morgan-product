@@ -19,6 +19,7 @@ def _connection(monkeypatch) -> DatabaseConnection:
     # Each test counts into its own Counter, so a deliberate mismatch here never shows in the
     # suite's real count (the terminal summary line Arch's plan reads).
     monkeypatch.setattr(connection, "LOOP_MISMATCHES", Counter())
+    monkeypatch.setattr(connection, "SESSION_CALLS", Counter())
     monkeypatch.setattr(connection, "create_async_engine", lambda *a, **k: object())
     monkeypatch.setattr(connection, "async_sessionmaker", lambda *a, **k: lambda: "a-session")
     return DatabaseConnection()
@@ -37,6 +38,7 @@ def test_the_same_loop_counts_nothing(monkeypatch):
     finally:
         loop.close()
     assert sum(connection.LOOP_MISMATCHES.values()) == 0
+    assert connection.SESSION_CALLS == {"get_session": 2}  # the denominator counts every ask
 
 
 def test_another_loop_is_counted_by_entry_point_and_the_session_still_comes_back(monkeypatch):
@@ -55,6 +57,7 @@ def test_another_loop_is_counted_by_entry_point_and_the_session_still_comes_back
         second.close()
 
     assert connection.LOOP_MISMATCHES == {__name__: 1}  # this test module is the entry point
+    assert connection.SESSION_CALLS == {"get_session": 1}
     (event, fields) = events[0]
     assert event == "db_engine_loop_mismatch"
     assert fields["engine_loop_id"] == made_on and fields["current_loop_id"] != made_on

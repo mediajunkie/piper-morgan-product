@@ -30,6 +30,10 @@ Base = declarative_base()
 # changes nothing. Expected: mismatches in tests, zero on a hosted server. The count is read
 # by tests/conftest.py's terminal summary and by tests; on a server the event is in the log.
 LOOP_MISMATCHES: Counter = Counter()
+# The denominator (Arch, 01M9KQWEAA): how many sessions were asked of the global engine at all.
+# Without it a small mismatch count can't be read: the suite's 1452 fixture sends every
+# ``session_scope`` to a NullPool engine, so most tests never reach ``get_session``.
+SESSION_CALLS: Counter = Counter()
 
 _NOT_A_CALLER = ("services.database.", "contextlib", "asyncio.", "sqlalchemy.")
 
@@ -172,6 +176,7 @@ class DatabaseConnection:
             await self.initialize()
 
         # 2582 step 0: one structured event on a loop mismatch, then carry on as before.
+        SESSION_CALLS["get_session"] += 1
         # The comparison is by identity through the weak reference. A dead reference (None) is a
         # mismatch too: the engine has outlived the loop its pool belongs to.
         current_loop = asyncio.get_running_loop()

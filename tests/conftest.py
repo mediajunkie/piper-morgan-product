@@ -37,9 +37,13 @@ def pytest_terminal_summary(terminalreporter):
     the global engine was made on, by entry point. A measurement, never a failure; Arch's plan
     needs this number to read 0 before step 2. Printed only when it is not 0, plus one line a
     script can grep either way."""
-    from services.database.connection import LOOP_MISMATCHES
+    from services.database.connection import LOOP_MISMATCHES, SESSION_CALLS
 
     total = sum(LOOP_MISMATCHES.values())
+    # The denominator first (Arch): a count of 2 means little without the calls it is out of.
+    terminalreporter.write_line(
+        f"get_session calls: {SESSION_CALLS['get_session']}, loop mismatches: {total}"
+    )
     terminalreporter.write_line(f"db_engine_loop_mismatch: {total}")
     for caller, n in LOOP_MISMATCHES.most_common(15):
         terminalreporter.write_line(f"  {n:6}  {caller}")
