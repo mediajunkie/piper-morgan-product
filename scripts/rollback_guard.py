@@ -48,6 +48,37 @@ def forward_only_points(path: Path = FORWARD_ONLY) -> list[tuple[str, str, str]]
     return points
 
 
+def _points_at(rev: str, cwd: Path, rel: str) -> set[str]:
+    out = _git("show", f"{rev}:{rel}", cwd=cwd)
+    if out.returncode != 0:
+        return set()
+    return {
+        line.split()[0]
+        for line in out.stdout.splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    }
+
+
+def unexplained_removals(cwd: Path = ROOT, rel: str = "ops/forward-only.txt") -> list[str]:
+    """Commits that removed a forward-only point without a ``forward-only-removed: <sha> <reason>``
+    trailer naming it (HOST and Arch, 12-11: the file only grows; a removal also goes to both by
+    mail). Needs full history."""
+    commits = _git("log", "--format=%H", "--", rel, cwd=cwd).stdout.split()
+    found = []
+    for c in commits:
+        removed = _points_at(f"{c}^", cwd, rel) - _points_at(c, cwd, rel)
+        if not removed:
+            continue
+        body = _git("log", "-1", "--format=%B", c, cwd=cwd).stdout
+        named = {
+            line.split(":", 1)[1].split()[0]
+            for line in body.splitlines()
+            if line.startswith("forward-only-removed:") and line.split(":", 1)[1].split()
+        }
+        found += [f"{c[:10]} removed {sha[:10]}" for sha in sorted(removed) if sha not in named]
+    return found
+
+
 def is_ancestor(older: str, newer: str, cwd: Path = ROOT) -> bool:
     return _git("merge-base", "--is-ancestor", older, newer, cwd=cwd).returncode == 0
 

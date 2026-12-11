@@ -120,3 +120,32 @@ def test_the_real_forward_only_file_is_valid_and_every_point_is_on_main():
     for sha, issue, why in points:
         assert int(issue) > 0 and why.strip(), sha
         assert is_ancestor(sha, head), f"{sha} is not an ancestor of this checkout's HEAD"
+
+
+def test_removing_a_point_without_its_trailer_is_caught(history):
+    from scripts.rollback_guard import unexplained_removals
+
+    repo, s, _ = history
+    rel = "ops/forward-only.txt"
+    _commit(repo, rel, f"{s['c']} 2621 the point\n{s['b']} 9 another\n")
+    assert unexplained_removals(cwd=repo, rel=rel) == []
+    _commit(repo, rel, f"{s['c']} 2621 the point\n")  # removes s['b'] with no trailer
+    assert unexplained_removals(cwd=repo, rel=rel) == [
+        f"{_git(repo, 'rev-parse', 'HEAD')[:10]} removed {s['b'][:10]}"
+    ]
+    (repo / rel).write_text("")
+    _git(repo, "add", rel)
+    _git(repo, "commit", "-q", "-m", f"drop it\n\nforward-only-removed: {s['c']} mailed HOST, Arch")
+    assert len(unexplained_removals(cwd=repo, rel=rel)) == 1  # the earlier one is still unexplained
+
+
+def test_no_forward_only_point_on_main_was_removed_without_its_trailer():
+    """HOST and Arch (12-11): the file only grows unless a removal carries its trailer."""
+    from scripts.rollback_guard import unexplained_removals
+
+    shallow = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT, capture_output=True, text=True
+    ).stdout.strip()
+    if shallow == "true":
+        pytest.skip("shallow checkout: history cannot be read (Tests and coverage run full depth)")
+    assert unexplained_removals() == []
