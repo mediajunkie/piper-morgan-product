@@ -318,7 +318,7 @@
   - Server-rendered (not SPA)
   - Component library in `templates/components/`
   - JS utilities: toast.js, dialog.js, permissions.js
-  - CSS: Tailwind config in `tailwind.config.ts`
+  - CSS: plain stylesheets under `web/static/`; the root `tailwind.config.ts` belonged to an unused website scaffold and was removed (issue 2594)
 
 ---
 
