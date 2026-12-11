@@ -223,7 +223,7 @@ hand. The CIO methodology audit of 2026-10-14 (R9) found five push/commit wrappe
 
 | script | born | verdict |
 |---|---|---|
-| `push-main.sh` | 2026-08-15 (Agent 360) | **canonical.** `git push origin HEAD:main`; on a race (git's own `[rejected]` or `[remote rejected]` line naming fetch first, non-fast-forward or a ref lock) it fetches, `git merge --no-edit origin/main`, retries, bounded (`MAX_RETRIES`, default 4). Anything else, a pre-push hook refusal included, is printed in full and never retried (2574, 12-11: the old word match took a hook's "behind" for a race and re-ran the hook up to `MAX_RETRIES` times with its reason hidden). Harness: `scripts/test-push-main.sh`. A merge conflict stops it. Never force, never stash, never rebase, never checkout. |
+| `push-main.sh` | 2026-08-15 (Agent 360) | **canonical.** `git push origin HEAD:main`; on a race (git's own `[rejected]` or `[remote rejected]` line naming fetch first, non-fast-forward or a ref lock) it fetches, `git merge --no-edit origin/main`, retries, bounded (`MAX_RETRIES`, default 4). Anything else, a pre-push hook refusal included, is printed in full and never retried (2574, 12-11: the old word match took a hook's "behind" for a race and re-ran the hook up to `MAX_RETRIES` times with its reason hidden). Harness: `scripts/test-push-main.sh`. **Red main (2603):** the pre-push hook refuses a code or gate push to main while a gating workflow is red on main (`scripts/main-ci-status.sh`, cached 5 minutes in the common dir); the push that fixes it sets `PIPER_RED_MAIN_FIX="<why>"`, logged. Every code push to main it sees is logged as `outcome=push-seen range=<base>..<tip>`, and `scripts/no-verify-count.py` counts the code commits on main that fall in no logged range (pushed without the hook). Harness: `scripts/git-hooks/test-red-main-stop.sh`. A merge conflict stops it. Never force, never stash, never rebase, never checkout. |
 | `safe-push.sh` | 2026-05-15 | retired. Its loop was stash → fetch → rebase → push: `git stash` is forbidden in the shared store (every worktree shares one stash stack) and a rebase of a shared branch is the wrong recovery; referenced only by May 2026 records. |
 | `commit.sh` | 2025-10-15 | retired. `git add -u` stages every modified file, which the mailbox hook and the "stage in one call, your own files" rule forbid; referenced only by the P4 retrospective. |
 | `pull.sh` | 2025-09-02 | retired. Not a pull: a hard-coded `git add` + commit message for PM-009. Never referenced. |
@@ -684,6 +684,18 @@ The rule:
    Name the downgrade in that mail.
 4. **Found behind with no owner:** whoever finds it mails CIO the two readings. An additive gap is
    run by the finder; a destructive one follows point 3.
+5. **A migration lands from a green branch** (2603, Q4 option A; xian 12-10 via Exec, as CIO and Arch
+   recommended). Main's gates run after a push lands, and a migration is the one change a later revert
+   doesn't undo on a database that already ran it. So:
+   - push the commit that adds or edits `alembic/versions/` to a branch (`<seat>/migration-<revision>`)
+     and open a **draft** pull request to main. The Tests workflow runs on `pull_request`, not on a
+     branch push, so the draft is what makes the branch's CI run;
+   - land that same commit on main only once the pull request's Tests run is green. Then close the
+     pull request; the push to main is the landing, and point 1 follows;
+   - main never takes the migration first and is fixed after. The promotion gate is the backstop.
+   This is a convention, not a guard. Whether a path ruleset could enforce it on this repo is Arch's to
+   state (12-11: the repo has two rulesets, `main - bot delivery (#1744)` and `restarter`, read with
+   `gh api repos/mediajunkie/piper-morgan-product/rulesets`; their rules weren't read).
 
 **Tests do not use this database (xian approved a second test database on 2026-12-04; Arch, HOST and CIO
 ruled the shape, and Arch ruled the same day that tests never default to a database a person uses).** A
