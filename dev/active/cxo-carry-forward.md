@@ -1,11 +1,20 @@
 ---
-last_updated: 2026-12-09
+last_updated: 2026-12-10
 currency_claim: per-stop
 max_age_days: 1
 ---
 
 
 
+
+
+# CXO carry-forward: 2026-12-10 21:31 STOP (the 12-09 block and older below still stand except where this one says otherwise)
+
+**Serving:** beta `9768a7c1de` (promotion 27: 2590 viewport tag on sign-in, reset and setup, and 2588; promotion 26 earlier today had the work-items closure and my three hides). Main CI 13 of 13 green. xian lifted the 12-10 stop at noon; 2578 and 2577 start after the 21:00 reset.
+**Done 12-10:** hides read served as a non-admin (rail, menu, Settings) by Web: pass; Learning page real but shows a false "Success Rate 0%" (2602) and four switches that promise things nothing does (2617); 2590 judged on Web's 390 and 360 px measurements (acceptance met, closes on xian's phone check), touch size filed as 2618; posture paper: my person-side input (`docs/internal/product/posture-input-cxo-person-side-2026-12-10.md`), PPM's draft read (one clause on line 10; Arch reconciled it); 2612 plugin README headline and final text passed with two edits (shorter data line, no semicolons); standing items already current.
+**Owed by me (each with its blocker):** see `dev/active/cxo-standing-items.md` (12-09). New or changed: xian's phone check of 2590 (he opens beta `/login` on his phone); admin half of the Settings group (needs xian); 2602, 2617, 2618 placement (PPM); words for 2617's replacement line once Lead and HOST confirm what each switch does; Lead's list now says line 3 reads "Today: nothing; first call under a grant: V1's standup proposal", so the posture's sample lines wait on V1's standup proposal; the 12-18 contributor window for the posture paper is open (PPM sends to xian after it). Compose second read, People counts line, "Reading the docs" yes, 2547/2563/2567 served reads, $10 cap card: unchanged blockers.
+**Rules/slips today:** the 12-09 DAY-CLOSED marker sat mid-file after a late entry (Docs caught it; moved to the last line). Rule: after the STOP, any later entry goes above the marker or the marker is moved to the end. A 12-09 log entry briefly claimed a delete that had not run (corrected same day).
+**Next START (12-11 06:31):** Step 0 check for the 12-10 DAY-CLOSED marker as the last line; sprint 4 opens Friday; mail; the 2590 phone check; 21:00 reset has passed, so 2578 and 2577 begin.
 
 # CXO carry-forward: 2026-12-09 21:31 STOP (the 12-08 block and older below still stand except where this one says otherwise)
 
