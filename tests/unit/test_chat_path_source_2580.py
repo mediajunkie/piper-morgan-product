@@ -1,0 +1,85 @@
+"""2580 step 0: the helper source pins read the chat path through.
+
+LAYER: the helper itself. Against the real tree it must agree with the module's own text; against
+a throwaway tree shaped like the plan's end state (a delegator left in the module, the body moved
+to a handlers file) it must follow the code.
+"""
+
+from __future__ import annotations
+
+import inspect
+
+import pytest
+
+import tests.utils.chat_path_source as cps
+from services.intent.intent_service import IntentService
+
+
+def test_today_the_chat_path_is_the_one_module():
+    assert cps.chat_path_paths()[0] == cps.CHAT_MODULE
+    module_text = (cps.ROOT / cps.CHAT_MODULE).read_text(encoding="utf-8")
+    assert cps.chat_path_file_source() == module_text
+    joined = cps.chat_path_source()
+    assert joined.startswith(f"# ==== {cps.CHAT_MODULE} ====\n")
+    assert module_text in joined
+
+
+def test_function_source_matches_what_inspect_reads_today():
+    """Same lines as ``inspect.getsource`` on the method, apart from the first line's indent."""
+    ours = cps.chat_path_function_source("_check_active_standup")
+    theirs = inspect.getsource(IntentService._check_active_standup)
+    body = ours.split("\n", 1)[1]  # drop the header line
+    assert [ln.strip() for ln in body.strip().splitlines()] == [
+        ln.strip() for ln in theirs.strip().splitlines()
+    ]
+
+
+def test_a_function_that_does_not_exist_fails_loudly():
+    with pytest.raises(LookupError, match="no function named"):
+        cps.chat_path_function_source("_handle_nothing_like_this_2580")
+
+
+def test_a_file_outside_the_chat_path_is_refused():
+    with pytest.raises(KeyError):
+        cps.chat_path_file_source("services/intent_service/canonical_handlers.py")
+
+
+def test_after_a_move_the_pins_follow_the_body(tmp_path, monkeypatch):
+    """The plan's end state: IntentService keeps a delegator, the body lives in handlers/."""
+    module = tmp_path / "services" / "intent" / "intent_service.py"
+    handlers = tmp_path / "services" / "intent_service" / "handlers"
+    module.parent.mkdir(parents=True)
+    handlers.mkdir(parents=True)
+    module.write_text(
+        "from __future__ import annotations\n\n\n"
+        "class IntentService:\n"
+        "    async def _handle_thing(self, intent):\n"
+        "        return await issues._handle_thing(self, intent)\n"
+    )
+    (handlers / "issues.py").write_text(
+        "from __future__ import annotations\n\n\n"
+        "async def _handle_thing(service, intent):\n"
+        "    marker = 'the refusing comparison'\n"
+        "    return marker\n"
+    )
+    monkeypatch.setattr(cps, "ROOT", tmp_path)
+
+    assert cps.chat_path_paths() == [
+        "services/intent/intent_service.py",
+        "services/intent_service/handlers/issues.py",
+    ]
+    joined = cps.chat_path_source()
+    assert "the refusing comparison" in joined  # a whole-path pin still finds moved text
+    assert "# ==== services/intent_service/handlers/issues.py ====" in joined
+
+    fn = cps.chat_path_function_source("_handle_thing")
+    assert "return await issues._handle_thing(self, intent)" in fn  # the delegator
+    assert "marker = 'the refusing comparison'" in fn  # and the body it moved to
+    assert fn.count("# ==== ") == 2
+
+    # one-file pins say which file, and each file still parses on its own
+    assert "the refusing comparison" not in cps.chat_path_file_source(cps.CHAT_MODULE)
+    import ast
+
+    for text in cps.chat_path_files().values():
+        ast.parse(text)
