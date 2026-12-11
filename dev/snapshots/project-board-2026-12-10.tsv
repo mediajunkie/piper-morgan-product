@@ -2414,3 +2414,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2614	OPEN	Production	PROD-HONESTY - Failed Reads Say So	MCP colleague model: a failed preferences or priorities read is sent as empty, not as failed	owner:lead		
 2616	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	CALL-RECORD: one owner-scoped record of the calls Piper makes under a grant, with success test and outcome (V1 child; one migration)	owner:lead		
 2617	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] Learning page: switches that promise things nothing does (automation, sharing across users, suggestions)	UX,owner:lead		
+2618	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Sign-in, reset and setup pages: controls below touch size on a phone (epic 2591)	UX,owner:lead		
