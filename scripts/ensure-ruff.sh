@@ -11,7 +11,7 @@
 # Prints the binary path on stdout and exits 0, or prints nothing and exits 1. Never fails loudly.
 set -u
 top="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 1
-ver="$(grep -E '^ruff==' "$top/requirements.txt" 2>/dev/null | head -1 | cut -d= -f3)"
+ver="$(grep -E '^ruff==' "$top/requirements.txt" 2>/dev/null | head -1 | sed -E 's/^ruff==([^ ;\\]+).*/\1/')"   # 2578: the pin line ends in a backslash (hashes follow)
 [ -n "$ver" ] || exit 1
 base="${XDG_CACHE_HOME:-$HOME/.cache}/piper-morgan"
 env="$base/ruff-$ver"
