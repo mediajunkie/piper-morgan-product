@@ -19,9 +19,11 @@
 #       (Arch reads the migration, xian decides). Fly's release_command (alembic upgrade head) still
 #       runs on deploy and is a no-op here, because (b) guarantees the same schema: it is NOT a
 #       downgrade, and nothing here runs one.
-#   (c) never behind a forward-only point (ops/forward-only.txt): changes older code cannot read.
+#   (c) never behind a forward-only point (ops/forward-only.txt): changes older code cannot read, and
+#       security fixes older code would reopen (HOST).
 # dry_run (default TRUE) resolves and checks everything, then stops before the deploy.
-# A rollback changes beta, so it is dispatched on xian's word or the standing grant, like a promotion.
+# WHO DISPATCHES (HOST, 12-11): a DRY RUN under the standing grant; a REAL rollback only on xian's word,
+# each time, written into the dispatch note. A rollback can reverse a fix; the grant does not cover it.
 # THIS FILE IS PART OF THE DEPLOY PATH: a change to it is a deploy-path change under the review rule.
 name: Fly rollback (beta)
 

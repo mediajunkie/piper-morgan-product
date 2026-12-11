@@ -1,11 +1,15 @@
-# Forward-only points: changes that older code cannot read. A rollback (fly-deploy.yml, rollback_to_sha)
+# Forward-only points: changes that older code cannot read, or that older code reopens (a security
+# fix: rolling back behind it puts the hole back; HOST, 12-11). A rollback (fly-deploy.yml, rollback_to_sha)
 # to a sha that does not descend from EVERY line here is refused. Issue 2577, Arch's rule (12-11):
 #   - the change that creates such a point (an encryption backfill, a stored-format change) adds its
 #     line in the SAME commit, or in the commit after its first promotion, naming that served sha;
 #   - the sha is the first SERVED sha that carries the change (beta's /health git_sha), full 40 hex;
-#   - one line each: <40-hex sha> <issue number> <why older code cannot read past it>.
+#   - one line each: <40-hex sha> <issue number> <why a rollback must not go behind it>.
 #   - REMOVING or EDITING a line reopens rollbacks across a data change: it goes to HOST and Arch by
 #     mail first, never in a commit alone (HOST, 12-11).
 # tests/unit/scripts/test_rollback_guard_2577.py checks every line parses, names an issue, and is an
 # ancestor of main.
+a137462ad6070f8ed73a028556a2e8963b203f99 2584 a cross-account hole is closed at this sha; older code reopens it
+1af8c6f3a3e1d03259bcf6fe010bb4c4b75c9b78 2587 dependencies with open advisories re-pinned to patched releases; older images carry them
+588287cc32ef18b54c1b7c91600093d5a870382b 2601 a cross-account hole is closed at this sha; older code reopens it
 e671f71b4ffe42f24b6cc68fc7d5ee469af01073 2621 standups encrypted at rest; the previous image cannot read them

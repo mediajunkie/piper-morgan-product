@@ -93,7 +93,7 @@ def check(target: str, served: str, cwd: Path = ROOT, points_file: Path = FORWAR
         if not is_ancestor(point, target, cwd=cwd):
             raise Refused(
                 f"{target[:10]} is behind forward-only point {point[:10]} (issue {issue}: {why}). "
-                "Older code cannot read what that change wrote, so recovery is a roll forward."
+                "A rollback must not go behind it; recovery is a roll forward."
             )
     changed = _git("diff", "--name-only", target, served, "--", "alembic/", cwd=cwd).stdout.split()
     if changed:
