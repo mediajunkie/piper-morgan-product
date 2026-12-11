@@ -50,7 +50,7 @@ Also in since ratification: mobile epic 2591 (only 2590's tag in sprint 4), the 
 2. **Exposure and recovery:**
    - https://github.com/mediajunkie/piper-morgan-product/issues/2576 secret scanning (Dependabot alerts only; gitleaks over history once, then on push; HOST and Arch read the workflow);
    - https://github.com/mediajunkie/piper-morgan-product/issues/2577 rollback (promote a known-good commit, Arch's two conditions; a snapshot before a migration release).
-3. https://github.com/mediajunkie/piper-morgan-product/issues/2578 **requirements split** (shrinks the image and the attack surface; mechanical; Arch reads the split).
+3. https://github.com/mediajunkie/piper-morgan-product/issues/2578 **requirements split** **[CLOSED 12-11, served promotion 29, Arch validated; PPM `09:35`]** (shrinks the image and the attack surface; mechanical; Arch reads the split).
 4. **Numbers and ceilings, each small:** https://github.com/mediajunkie/piper-morgan-product/issues/2579 coverage number; https://github.com/mediajunkie/piper-morgan-product/issues/2580 the chat-module line ceiling; https://github.com/mediajunkie/piper-morgan-product/issues/2581 the layering ratchet.
 5. https://github.com/mediajunkie/piper-morgan-product/issues/2582 **one event loop, then remove the per-call engine.** Arch's plan first; no build until it is read.
 
@@ -168,9 +168,9 @@ So the two items added to xian's hands above are answered, and the G6 question i
 
 ## Pull-ins (small, added after the set was ratified; goals unchanged)
 
-- **2602 (Learning page: "No ratings yet" instead of a false 0%)**, added 12-11 `04:40` on Lead's yes (01M9JHMKSY): one template and a render test, CXO's words already ruled. Order: after 2578 and the review fixes. Why now: 2604's README sends people to that page. Owner Lead.
-- **2620 (Learning page export: check the answer before saying "exported")**, added 12-11 `04:52` on Lead's yes (01M9JJAVPM): same template, lands with 2602; waits only on CXO's failure line. Owner Lead.
-- **2623 (privacy settings page: 'Documents' and 'Learning', not 'the Files page' and 'the learning dashboard')**, added 12-11 `05:45` on CXO's ask: two words, beside 2602 and 2620, or on its own. Owner Lead.
+- **[CLOSED 12-11, served promotion 28; PPM `09:35`]** **2602 (Learning page: "No ratings yet" instead of a false 0%)**, added 12-11 `04:40` on Lead's yes (01M9JHMKSY): one template and a render test, CXO's words already ruled. Order: after 2578 and the review fixes. Why now: 2604's README sends people to that page. Owner Lead.
+- **[CLOSED 12-11, served promotion 28; PPM `09:35`]** **2620 (Learning page export: check the answer before saying "exported")**, added 12-11 `04:52` on Lead's yes (01M9JJAVPM): same template, lands with 2602; waits only on CXO's failure line. Owner Lead.
+- **[CLOSED 12-11, served promotion 28; PPM `09:35`]** **2623 (privacy settings page: 'Documents' and 'Learning', not 'the Files page' and 'the learning dashboard')**, added 12-11 `05:45` on CXO's ask: two words, beside 2602 and 2620, or on its own. Owner Lead.
 - **2617 (Learning page: remove the four switches that store nothing, the Save button and the toast; delete the two unrouted functions)**, added 12-11 `06:30` on Arch's ruling (CXO's replacement line, HOST: no path exists). Same template as 2602: beside it, or right after. Owner Lead.
 - **2621 (standup turns, standup text and its context stored plain; the Terms say conversations are encrypted)**, added 12-11 `04:52`, filed by Arch from the 2063 packet. A ratified promise (T04) is false today, so it comes before other backlog. One migration: Arch's and HOST's review. Order: after 2602 and 2620. Owner Lead.
 - **2619, the repositories half (unlink removes the repository row with its last link; the delete route deletes, not deactivates)**, added 12-11 `04:52` on Arch's ruling. A delete path: HOST and Arch read it. Order: after 2621. The settings half is words (Comms, CXO, Web) in the /privacy fixes. Owner Lead.
