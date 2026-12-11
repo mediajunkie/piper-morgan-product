@@ -265,6 +265,8 @@ gates_touched=""
 arch_touched=""
 push_sha=""
 push_count=0
+to_main=0
+main_ranges=""
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$zero" ] && continue                   # branch deletion
   if [ "$remote_sha" = "$zero" ]; then
@@ -286,6 +288,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   if [ -n "$hit" ] || [ -n "$ghit" ]; then
     [ "$local_sha" != "$push_sha" ] && push_count=$((push_count + 1))
     push_sha="$local_sha"
+    if [ "$remote_ref" = "refs/heads/main" ]; then
+      to_main=1
+      main_ranges="$main_ranges ${remote_sha}..${local_sha}"
+    fi
   fi
 done <<< "$pushes"
 
@@ -293,6 +299,72 @@ done <<< "$pushes"
 
 start_ts=$(date +%s)
 logfile="$common/piper-prepush-smoke.log"
+
+# --- Red-main stop (2603, Q4 option A; xian 12-10 via Exec; HOST and Arch review). A push to main that
+# touches code or gate paths is refused while a gating workflow is red on main, so a red main isn't
+# built on. Docs, logs and mail never reach this line. The push that fixes the red sets
+# PIPER_RED_MAIN_FIX="<why>", which is logged. The verdict comes from scripts/main-ci-status.sh (about
+# 30 s, many gh calls), cached in the common dir for PIPER_RED_MAIN_TTL seconds (default 300, at most 900) and
+# shared by every worktree on the host. A stalled run alone doesn't refuse (main-ci-status names it,
+# and cancelling it is xian's hand). If the status can't be read, the push goes on, loudly: this is
+# a stop for a known red, not a reason to block on a network error. Branch pushes are never checked.
+red_main_log() {
+  # One record per call, always: line breaks are stripped from every value, so nothing in an override
+  # reason can forge a second record (a fake push-seen line would hide a --no-verify push; HOST).
+  printf 'ts=%s worktree=%s code_path=%s outcome=%s%s' "$(date +%Y-%m-%dT%H:%M:%S%z)" "$top" \
+    "${gates_touched:-$touched}" "$1" "${2:+ $2}" | tr -d '\r\n' >> "$logfile" 2>/dev/null
+  printf '\n' >> "$logfile" 2>/dev/null
+}
+# Every code or gate push to main this hook sees is recorded with its range, before any check can
+# refuse it. scripts/no-verify-count.py counts landed code commits that fall in no recorded range: those
+# reached main without this hook (2603 requirement 1; `git push --no-verify`, or a push from elsewhere).
+for r in $main_ranges; do
+  red_main_log "push-seen" "range=$r"
+done
+if [ "$to_main" = 1 ]; then
+  # Always this tree's own script: no command from the environment, so the only way past a red is the
+  # named, logged override (Arch 01M9K6NWP3). The TTL is capped at 900 s so a large value can't pin
+  # a stale green.
+  status_cmd="$top/scripts/main-ci-status.sh"
+  ttl="${PIPER_RED_MAIN_TTL:-300}"
+  case "$ttl" in ''|*[!0-9]*) ttl=300 ;; esac
+  [ "$ttl" -gt 900 ] && ttl=900
+  cache="$common/piper-main-ci-cache"
+  now=$(date +%s)
+  red="" red_names="" measured=""
+  if [ -f "$cache" ]; then
+    IFS=$'\t' read -r c_ts c_red c_names < "$cache" || true
+    if [ -n "${c_ts:-}" ] && [ $((now - c_ts)) -lt "$ttl" ]; then
+      red="$c_red" red_names="${c_names:-}" measured=cached
+    fi
+  fi
+  if [ -z "$measured" ] && [ -x "$status_cmd" ]; then
+    ci_out="$("$status_cmd" 2>/dev/null || true)"
+    den="$(printf '%s\n' "$ci_out" | grep -E '^main-ci-status: [0-9]+ workflows: ' | tail -1)"
+    red="$(printf '%s\n' "$den" | sed -nE 's/.* ([0-9]+) red,.*/\1/p')"
+    if [ -n "$red" ]; then
+      red_names="$(printf '%s\n' "$ci_out" | grep -E ' FAILURE ' | sed -E 's/ +FAILURE .*//' | paste -sd ',' -)"
+      printf '%s\t%s\t%s\n' "$now" "$red" "$red_names" > "$cache.$$" 2>/dev/null && mv "$cache.$$" "$cache" 2>/dev/null
+      measured=fresh
+    fi
+  fi
+  if [ -z "$red" ]; then
+    echo "⚠️  pre-push: main's CI status could not be read, so the red-main stop did not run. Pushing anyway." >&2
+    red_main_log "red-main-unmeasured"
+  elif [ "$red" -gt 0 ]; then
+    fix_reason="$(printf '%s' "${PIPER_RED_MAIN_FIX:-}" | tr -d '\r\n')"
+    if [ -n "$fix_reason" ]; then
+      echo "⚠️  pre-push: main is red ($red_names), pushing as its fix: ${fix_reason}" >&2
+      red_main_log "red-main-override" "red=$red reason=\"${fix_reason//\"/\'}\""
+    else
+      echo "❌ pre-push: REFUSED. Main is red: $red_names ($measured read). A code push now builds on a red main." >&2
+      echo "   If this push is the fix: PIPER_RED_MAIN_FIX=\"<why>\" git push … (logged). Otherwise wait for main to go green." >&2
+      echo "   Status: scripts/main-ci-status.sh" >&2
+      red_main_log "red-main-refused" "red=$red"
+      exit 1
+    fi
+  fi
+fi
 
 key=""
 skey=""
