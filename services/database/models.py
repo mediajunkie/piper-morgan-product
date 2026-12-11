@@ -3456,28 +3456,38 @@ class StandupConversationDB(Base, TimestampMixin):
         postgresql.JSONB().with_variant(JSON(), "sqlite"), nullable=False, default=dict
     )
 
-    # Generated content (evolves through refinement)
-    current_standup = Column(Text, nullable=True)
+    # Generated content (evolves through refinement).
+    # 2621: every column below that holds a person's words or their calendar and GitHub items is
+    # encrypted at rest, each with its own context label; `preferences` above stays plain
+    # (configuration). The types keep Text / JSONB, so there is no DDL; existing rows are
+    # converted by scripts/backfill_encrypt_standup_2621.py, and a plain row still reads back.
+    current_standup = Column(
+        EncryptedString(context="standup_conversations.current_standup"), nullable=True
+    )
     standup_versions = Column(
-        postgresql.JSONB().with_variant(JSON(), "sqlite"), nullable=False, default=list
+        EncryptedJSON(context="standup_conversations.standup_versions"),
+        nullable=False,
+        default=list,
     )
 
     # Conversation turns — stored as JSONB array of ConversationTurn dicts.
     # Standup conversations are short-lived (<30 turns typical) so a
     # nested-JSONB shape avoids the overhead of a separate turns table while
     # preserving the existing ConversationTurn.to_dict() shape.
-    turns = Column(postgresql.JSONB().with_variant(JSON(), "sqlite"), nullable=False, default=list)
+    turns = Column(
+        EncryptedJSON(context="standup_conversations.turns"), nullable=False, default=list
+    )
 
     # Context from integrations (e.g., {"github_activity": [...], "calendar_events": [...]})
     context = Column(
-        postgresql.JSONB().with_variant(JSON(), "sqlite"), nullable=False, default=dict
+        EncryptedJSON(context="standup_conversations.context"), nullable=False, default=dict
     )
 
     # Issue #900 Phase 2: 3-part structured collection (yesterday/today/blockers).
     # Persists across escape/timeout → resume so partial captures aren't lost.
     # Shape: {"yesterday": [StandupItem.to_dict(), ...], "today": [...], "blockers": [...]}
     partial_capture = Column(
-        postgresql.JSONB().with_variant(JSON(), "sqlite"),
+        EncryptedJSON(context="standup_conversations.partial_capture"),
         nullable=False,
         default=lambda: {"yesterday": [], "today": [], "blockers": []},
     )
