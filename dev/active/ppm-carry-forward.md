@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-12-09 21:35 PT (21:33 STOP; the current block is at the bottom, "Now").
+**Last rewritten**: 2026-12-10 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -1357,7 +1357,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Daily at START (from 12-09, PPM's call on 1608):** `scripts/scope-drift-check.sh $(git rev-list -1 --before='24 hours ago' origin/main)..origin/main`; log its count line; act on any flag the same fire.
 - **Rules carried:** read `mail4.py inbox` whole; mail IDs only from send output (a heredoc in a separate shell loses `$ID`: write the log line in the same call as the send); a reply's body carries **my** reply-to line (12-08 slip: I pasted Lead's); `--cc` space-separated; never an estimated minute; text replaces assert one match; Total-clause replaces: check the joined text for a doubled date (12-08 slip); closed rows keep their line and leave the section count; `gh` open counts lag right after edits, re-read before calling a mismatch.
 
-## Now (rewritten at the 12-09 21:33 STOP, 21:35; carry into 12-10)
+## Superseded Now block (12-09 21:33 STOP, 21:35; replaced 12-10 21:34)
 
 - **State (gh, 21:33):** Production 390 open = plan Total; 0 unmilestoned; 0 without an owner label; **every open Production issue carries its epic in the Sprint field** (198 set 12-09); map v344; main CI 13 of 13 green. Beta `1af8c6f3a3` (promotion 25). New plan section **M** (mobile); generator ROWS and PLAN_LETTERS include M.
 - **Quiet Thursday** (Exec 01M9F9QDD8, 12-09 22:19; CIO 22:07 at 85%): finish units in hand, no new builds, full suites only before landings, quiet fires, until the Thu 21:00 reset. 2577 and 2578 both start after the reset. CIO re-reads Thu 10:07. (Was: pace word lifted 16:12.) 12-10 START: log this mail (acked after the 12-09 DAY-CLOSED).
@@ -1370,3 +1370,35 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **12-11:** set the map generator's SPRINT constant to the sprint 4 file, regenerate, republish.
 - **Daily at START:** `scripts/scope-drift-check.sh $(git rev-list -1 --before='24 hours ago' origin/main)..origin/main`; log its count line.
 - **Rules carried:** read `mail4.py inbox` whole; mail IDs only from send output, logged in the same call; my reply-to line in my bodies; `--cc` space-separated; never an estimated minute, not even in a log line about a past unit (12-09: refused again); text replaces assert one match; a formatted .py before committing a script change (the push gate runs ruff); check the newest issue numbers before filing a follow-up someone else may own (12-09 duplicate); `gh` counts lag right after edits.
+
+## Now (rewritten at the 12-10 21:33 STOP, 21:34; carry into 12-11, sprint 4's first day)
+
+- **State (gh, 21:33):** Production 401 open = plan Total; 0 unmilestoned; 0 without an owner label; every open issue has a Status; map v354; main CI 13 of 13 green. Beta `9768a7c1de` (promotion 27). The board has **no Iteration field yet** (xian adds it; steps sent 12-10 via Exec).
+- **12-11 first:** set the map generator's SPRINT constant (`scripts/generate-production-map.py` line 22) to `production-sprint-4-draft-2026-12-04.md`; regenerate; republish. Sprint 4 is re-ratified (the block above its goals).
+- **When xian adds the Iteration field:** fill it for sprint 4's set (goal 1's defects 2590, 2267, 2106; the review's fixes 2577, 2578, 2580 and 2582 step 0s, 2594, 2595, 2601, 2603; 2063's packet; 2604, 2606, 2607; V1's proposal flow 2549; 2547's rows), move them to Sprint Backlog, reconcile.
+- **Thursday checkbook** (`docs/internal/operations/board-status-meanings.md`): first run Thu 12-17, four flags. 321 open issues still carry owner:ppm; re-label as touched.
+- **Deliverables out, waiting on xian:**
+  - the 1.0 scope line (`docs/internal/planning/one-point-oh-scope-line-proposal-2026-12-10.md`, three questions; HOST's public-beta input folded in);
+  - the posture paper (`docs/internal/product/judgment-call-posture-2026-12.md`, ready, two questions).
+- **Production exit conditions** (in the milestone's description): end-to-end learning (xian 12-10) and mobile. Learning: Arch's ruling final; 2615 (learned store) and 2616 (call record) placed; V2 widened to all four joints.
+- **Due dates I own:** the 2063 legal packet with Docs, **Thu 12-17**.
+- **Closes pending:**
+  - 2590 (xian's phone);
+  - 2587 (xian's fresh sign-in check);
+  - website 54 (xian's first write);
+  - 2601 (Arch's ADR-079 D3 amendment);
+  - the work-items fix's record issue (Lead's decisions.log line, wording "no known use" unless xian's count says otherwise);
+  - 2547's rows;
+  - 2572 (xian's re-read).
+- **Pace:** the meter resets 21:00 tonight; 2578 first, then 2577, as sprint 4's order.
+- **Daily at START:** `scripts/scope-drift-check.sh $(git rev-list -1 --before='24 hours ago' origin/main)..origin/main`; log its count line.
+- **Rules carried:**
+  - read `mail4.py inbox` whole;
+  - mail IDs only from send output, logged in the same call;
+  - my reply-to line in my bodies;
+  - no estimated minutes;
+  - text replaces assert one match;
+  - **list the newest issues before filing a follow-up** (the 2589 duplicate; it worked twice on 12-10 for 2601 and 2603);
+  - `gh` counts lag after edits;
+  - ruff before a script commit;
+  - check an issue's milestone before naming it (12-10: I called 2490 Production; it's Fast Follow).
