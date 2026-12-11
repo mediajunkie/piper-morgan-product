@@ -113,7 +113,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 |---|---|---|
 | #2623 | Privacy settings page calls Documents 'the Files page' and Learning 'the learning dashboard' (CXO, 12-11; two words; sprint 4 pull-in beside 2602) | new 12-11 |
 | #2620 | Learning page export says 'Data exported successfully' without checking the server's answer (Web's served click, 12-11) | new 12-11 |
-| #2617 | Learning page: switches that promise things nothing does (automation, sharing across users, suggestions) (CXO 12-10; placed by PPM `15:34`; owner:lead, HOST says whether anything is shared; with 2602) | new 12-10 |
+| #2617 | Learning page: switches that promise things nothing does (automation, sharing across users, suggestions) (CXO 12-10; placed by PPM `15:34`; owner:lead, HOST says whether anything is shared; with 2602; Arch ruled 12-11: remove; sprint 4 pull-in beside 2602) | new 12-10 |
 | #2614 | MCP colleague model: a failed preferences or priorities read is sent as empty, not as failed (found by Comms in 2612's claim-check; filed by PZ; placed by PPM `12:51`; owner:lead, Arch's shape) | new 12-10 |
 | #2602 | Learning page shows "Success Rate 0%" when nothing has been rated; say "No ratings yet" (CXO 12-10 from promotion 26's served read; placed by PPM `07:29`; owner:lead, CXO's words; sprint 4, after the reset) | new 12-10 |
 | #1427 | /api/v1/todos REST surface is mocked end-to-end: fabricated responses, nothing persists, hardcoded default-… | — |
