@@ -1,5 +1,7 @@
 """2622 one-off: purge the conversations a person deleted before deleting meant "for good".
 
+Concept: docs/internal/architecture/current/data-model.md
+
 Until 2622 the delete was a soft delete: the row moved to ``lifecycle_state = 'deleted'`` and its
 turns, summary and derived rows stayed. Each such row is a conversation a person asked to delete.
 Since 2622 the app purges at delete (``services/database/conversation_purge.py``); this script
