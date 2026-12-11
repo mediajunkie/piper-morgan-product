@@ -9,12 +9,10 @@ from typing import Optional
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
-from sqlalchemy import update as sa_update
 
 from services.api.errors import UserFacingHTTPException
 from services.auth.auth_middleware import get_current_user
 from services.auth.jwt_service import JWTClaims
-from services.database.models import RepositoryDB
 from services.domain import models as domain
 from services.infrastructure.github_repo_validator import (
     apply_validation_metadata,
@@ -141,22 +139,19 @@ async def get_repository(
 
 
 @router.delete("/{repo_id}")
-async def deactivate_repository(
+async def delete_repository(
     repo_id: str,
     current_user: JWTClaims = Depends(get_current_user),
     repo_repo=Depends(get_repository_repository),
 ):
-    """Deactivate a repository (soft delete)."""
+    """Delete a repository and its project links (2619: delete, not deactivate)."""
     repo = await repo_repo.get_by_id(repo_id, owner_id=current_user.sub)
     if not repo:
         raise HTTPException(status_code=404, detail="Repository not found")
 
-    await repo_repo.session.execute(
-        sa_update(RepositoryDB).where(RepositoryDB.id == repo_id).values(is_active=False)
-    )
-    await repo_repo.session.flush()
+    await repo_repo.delete_with_links(repo_id)
 
-    return {"message": f"Repository '{repo.full_name}' deactivated"}
+    return {"message": f"Repository '{repo.full_name}' deleted"}
 
 
 # -- Project-Repository linking --
