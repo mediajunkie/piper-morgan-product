@@ -99,6 +99,13 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **2149 docstring rewrite:** landed 12-04 (`9b1593622a`); Arch validates. 2149 stays open until each hidden entry meets condition 5 on both providers. — **Filed**: 2026-12-04
 - **2497, 2498 (Fast Follow):** CXO's and mine (projects render on STATUS, not GUIDANCE). Placed by PPM outside the current queue. — **Filed**: 2026-12-02
 
+- **2652 delete-dialog smalls** (owner:lead, PPM 01M9P980QR; **Filed**: 2026-12-12): the keyboard-instruction toast becomes a polite live region nobody sees (`web/static/js/dialog.js` about line 122); "to-do" in the to-do remove dialog heading; long repository and project names wrap in the unlink dialog. Three served rows; CXO reads the quotes.
+- **2650 chat reply to "delete this conversation"** (owner:lead, PPM 01M9P9Q35Z; **Filed**: 2026-12-12): CXO's sentence is on the issue (01M9P9KRXN). Read `intent-routing-stack.md` first; a corpus row, not a regex. Served: Web types the phrase, quotes the reply; conversation count unchanged.
+- **2651 spending page split by provider and model** (owner:lead, PPM's bar: the split rows; **Filed**: 2026-12-12): needs provider and model in the spend store (a migration: Arch), CXO's rows and the "Not split by model" row. The last-reply line is optional; say on the issue if it is not cheap.
+- **2532 self-host update script** (Arch's ruling, issue comment 7662004701; **Filed**: 2026-12-12): `scripts/self_host_update.sh`: refuses local changes, forward only, stops for a backup when `alembic/` changed between tags, then checks out the tag, installs, migrates. Tests on a fake three-tag repo. PPM places the order.
+- **2577 remaining** (**Filed**: 2026-12-12): a dry run that passes every check (needs a target with no forward-only point after it); a forward-only line for 2646 at its first served sha `761934f683e2d40c33a2cd004a1225157f2915ad`; no real rollback until xian's `beta-rollback` environment and token exist (Exec's card).
+- **2582 second read** (**Filed**: 2026-12-12): at least 8 h after 15:11 with no restart (not before 23:12); promotions held until then (said in 01M9P9H74H); the 2647 line `53a8cc865a` rides the next promotion.
+
 ## Waiting on a named seat (each was asked; mail id given)
 
 - **2431 (outage screens):** on main `f4a5baa9b6`, on beta since 11-24 12:30. Web's happy-path read passed (01M87M994Q); I read the sign-in form's failed branch on beta. Refusal states were rendered locally only. Rows are Arch's and CXO's to tick. — **Filed**: 2026-11-24
