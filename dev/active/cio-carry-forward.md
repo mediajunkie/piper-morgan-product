@@ -15,10 +15,10 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 **Item 10, guard install route (xian YES 12-11 19:05, Exec 01M9M3ER8A; plan `docs/internal/operations/guard-install-route-setup-2026-12-11.md`):**
   - step 1 with Pard (mediajunkie `1a8895b85e`; HOST reads the job before it loads);
   - step 2 CLOSED (merged `b40a3ca1cf`);
-  - step 3 on `cio/guard-step3` `1e74983ddc`, waiting on HOST and Arch (01M9M59ZKE);
-  - step 4 on `cio/guard-step4` `8f959b0bef`, waiting on HOST plus the roster ruling (01M9M509JR);
-  - land each branch as one commit carrying its reader's `Custody-Read:` id;
-  - after item 10: 2634 and 2635.
+  - steps 3 and 4 CLOSED (`c0c6deb2a5`, `c207ef11c0`, trailer HOST 01M9M5NSNC); the Guard custody workflow is live (first run green);
+  - waiting on HOST's read of Pard's job and the undo line (01M9M6C5N3), then Exec cards xian: load the job, two runs, the switch, the undo line;
+  - day 1 after the switch: archive the old `.git/hooks` (dated suffix, not deleted);
+  - 2634 and 2635 next (guard changes now need a `Custody-Read:` trailer).
   - step 5 recovery text in the plan, HOST to read;
   - step 6 xian's paste only after 1 to 5 close;
   - step 7 a day later.
