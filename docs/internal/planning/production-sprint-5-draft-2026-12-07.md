@@ -59,14 +59,14 @@ xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more am
   - V3's build;
   - **the connector writes (G6): 1701 (create a GitHub issue) then 1702 (todos and reminders)**, after the documents pass as xian ruled, each judged against CXO's ratified rubric (2168);
   - D5 (search covers every document) and D7 (long files in pieces, on D3's chunker) start.
-- **Later:** D6, V2, V4, D8; P1 to P3 after xian narrates the projects sketch.
+- **Later:** D6, V2, V4, D8; P1 to P3, sequenced by PPM when a sprint has room (no projects sketch gates them: xian 12-11, Exec 01M9M0W3XF).
 - **Export (2159):** steps 1 and 2 were sprint 4's (the inventory move shared with 2158, and the disposition census). Its delivery isn't proposed until the documents pass lands, because D1 changes what a document is.
 
 ## xian's hands (kept small)
 
 - **The beta machine's memory reading,** before D3a reaches beta: `MemAvailable` 300 MB or more (the last read is 11-03, about 475 MB free of 1 GB). It's his live read. HOST's command (01M9929QE6): `fly ssh console -a piper-morgan -C "grep -E 'MemTotal|MemAvailable' /proc/meminfo"`. The bar (Arch, 12-05): 300 MB or more proceeds; 200 to 300 means measure on staging first; under 200 means grow the machine. Optionally an `ls` of the upload folder before and after a deploy (Exec has it).
 - **Given 12-07 12:40** ("I'm fine with database approvals", Exec 01M993SDFN): his word covers the planned migrations once each is built and reviewed. Exec tells him the same hour before each promotion. *Was:* **Two migration words** (corrected `12:13`, Arch and Lead): the documents pass, and **D4's association table, which carries its own migration** (a different hand builds it, so it doesn't ride the documents pass). 2573's word moves to this week, with his `is_admin` count read once (HOST).
-- **Optional:** narrate the projects sketch (it unlocks P1 to P3; nothing here waits on it).
+- ~~**Optional:** narrate the projects sketch (it unlocks P1 to P3; nothing here waits on it).~~ Moot: xian 12-11, there is no projects sketch to narrate (Exec 01M9M0W3XF).
 
 ## Not in the set, with why
 
