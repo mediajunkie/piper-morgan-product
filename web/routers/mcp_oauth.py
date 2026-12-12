@@ -271,6 +271,7 @@ _CONSENT_PAGE = """<!DOCTYPE html>
 <main>
   <div class="brand">Piper Morgan</div>
   <h1>{client_label} wants read-only access to your Piper Morgan account</h1>
+  {destination_html}
   <p>If you approve, it will be able to read:</p>
   <ul>
     <li>your profile — organization, active projects, stated priorities
@@ -360,10 +361,58 @@ def _hidden(name: str, value: str | None) -> str:
     return f'<input type="hidden" name="{html.escape(name)}" value="{html.escape(value)}">'
 
 
+_LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+_DEFAULT_PORTS = {"https": 443, "http": 80}
+
+
+def redirect_destination(redirect_uri: str) -> tuple[str, bool]:
+    """Where an approval sends the person: ``(host as shown, is this computer)``.
+
+    Issue 2642 (HOST's custody rulings, 2026-12-12). An app chooses its own name, so the
+    consent page also states the host it sends the person back to:
+
+    - the host comes from the standard library's parse of the address, never from
+      splitting the string, so ``https://familiar.example@other.example/`` reads
+      ``other.example``;
+    - it is shown in its ASCII form (``xn--``), so look-alike letters show as such, and
+      whole: never shortened;
+    - a port that is not the scheme's own is shown, and so is a scheme that is not https
+      anywhere but on this computer (registration refuses those; a row stored before
+      that rule would still say what it is).
+
+    Raises ``ValueError`` for an address with no host.
+    """
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(redirect_uri)
+    host = parts.hostname
+    if not host:
+        raise ValueError("redirect address has no host")
+    if not host.isascii():
+        host = host.encode("idna").decode("ascii")
+    local = host in _LOOPBACK_HOSTS
+    shown = f"[{host}]" if ":" in host else host
+    if parts.port is not None and parts.port != _DEFAULT_PORTS.get(parts.scheme):
+        shown = f"{shown}:{parts.port}"
+    if parts.scheme != "https" and not local:
+        shown = f"{parts.scheme}://{shown}"
+    return shown, local
+
+
+def _destination_html(redirect_uri: str) -> str:
+    """CXO's sentence (2026-12-12), placed under the heading. The host is escaped."""
+    shown, local = redirect_destination(redirect_uri)
+    host = f"<code>{html.escape(shown)}</code>"
+    if local:
+        return f"<p>If you approve, it sends you back to an app on this computer ({host}).</p>"
+    return f"<p>If you approve, it sends you back to {host}.</p>"
+
+
 async def _render_consent_page(
     *,
     user_id: str,
     client_label: str,
+    redirect_uri: str,
     params: dict[str, str | None],
     consent_token: str,
 ) -> HTMLResponse:
@@ -383,6 +432,7 @@ async def _render_consent_page(
     return HTMLResponse(
         _CONSENT_PAGE.format(
             client_label=html.escape(client_label),
+            destination_html=_destination_html(redirect_uri),
             who_html=who_html,
             profile_uri=html.escape(PROFILE_URI),
             colleague_uri=html.escape(COLLEAGUE_MODEL_URI),
@@ -472,10 +522,19 @@ def build_authorize_endpoint(provider: PiperMCPOAuthProvider):
             )
 
         if request.method == "GET":
+            try:
+                redirect_destination(str(redirect_uri))
+            except ValueError:
+                # Registration only accepts addresses with a host, so this is a row
+                # from before that rule or a host that has no ASCII form. A consent
+                # page that cannot say where it sends the person is not shown (2642).
+                return _oauth_error("invalid_request", "redirect_uri has no usable host")
             expires_at = int(time.time()) + CONSENT_TTL_SECONDS
             return await _render_consent_page(
                 user_id=user_id,
                 client_label=client.client_name or "This application",
+                # The same validated address the approval redirects to (HOST, 2642).
+                redirect_uri=str(redirect_uri),
                 params=params,
                 consent_token=_sign_consent(user_id, client_id, code_challenge, expires_at),
             )
