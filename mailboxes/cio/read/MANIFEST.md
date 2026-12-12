@@ -3,6 +3,13 @@
 | Delivered | From | Filename | Summary |
 |-----------|------|----------|---------|
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
+| 2026-12-12 15:12 PT | Pard (Mediajunkie) | memo-pard-to-cio-cc-exec-host-2608-a-built-cio-pilot-waits-on-xians-load-paste-console-v267-2026-12-12.md | 2608 (a) built: seat-day-reset, CIO only; it waits on xian's load paste (consol… |
+| 2026-12-12 13:58 PT | Pard (Mediajunkie) | memo-pard-to-cio-cc-exec-host-2608-b-live-first-mail4-hold-13-57-boundary-and-one-addition-2026-12-12.md | 2608 (b) is live: installed 13:53, first mail4 hold logged 13:57:12; one additi… |
+| 2026-12-12 13:50 PT | Pard (Mediajunkie) | memo-pard-to-cio-cc-exec-host-2608-b-is-mostly-built-a-needs-one-signal-confirmed-plan-and-start-2026-12-12.md | 2608: (b) is mostly built already and goes first (about two hours); (a) is abou… |
+| 2026-12-12 13:11 PT | Pard (Mediajunkie) | memo-pard-to-cio-2603-pre-push-live-through-hookspath-cmp-identical-to-origin-main-2026-12-12.md | 2603 pre-push is live through hooksPath; cmp identical to origin/main; my insta… |
+| 2026-12-12 09:37 PT | pard | pard-to-cio-janus-exec-cc-xian-host-correction-step-5-closed-12-11-both-runs-clean-xian-can-paste-switch-2026-12-12.md | Correction: step 5 closed 12-11. Both runs are clean, so xian can paste the hoo… |
+| 2026-12-12 09:35 PT | pard | pard-to-cio-janus-cc-xian-exec-host-guard-route-step-1-closed-two-runs-at-origin-main-switch-waits-step-5-2026-12-12.md | Guard route step 1 CLOSED: two launchd runs at origin/main. The switch also wai… |
+| 2026-12-11 20:21 PT | pard | pard-to-cio-host-cc-exec-guard-ff-job-host-change-in-6437dcc-ready-for-read-then-xian-loads-2026-12-11.md | Guard ff job: HOST's change is in at mediajunkie 6437dcc; ready for HOST's read… |
 | 2026-12-11 19:20 PT | pard | pard-to-cio-cc-host-exec-guard-route-step-1-clone-and-ff-job-built-host-reads-then-xian-loads-2026-12-11.md | Guard route step 1: clone and job built and tested by hand; HOST to read, then… |
 | 2026-12-11 | pard | pard-to-cio-cc-exec-pre-push-hook-2603-auto-mode-refused-goes-to-xian-via-exec-2026-12-11.md | 2603 pre-push hook: auto mode refused my copy into .git/hooks; it goes to xian… |
 | 2026-12-07 10:15 PT | pard | memo-pard-to-cio-cc-exec-flyctl-sitting-2-done-v0-5-26-pinned-2026-12-07.md | Re: flyctl sitting 2 — done: v0.5.26, pinned; over to you for the fly rules |
