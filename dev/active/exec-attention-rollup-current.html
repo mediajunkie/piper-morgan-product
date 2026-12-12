@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 11 December</h1>
-<p class="meta">Exec · v1457, rebuilt 18:29 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1458, rebuilt 18:46 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -93,6 +93,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>18:38, beta updated (1516, 2618):</b> each conversation in the left rail now has a &times; that asks first and then deletes it for good. Sign-in, reset and setup have bigger tap targets on a phone. Web will click through it, and the phone check is yours (under Your hand). Also: PPM filed the three projects epics (2628 to 2630, not in a sprint), and Arch and CXO are doing goal 4&rsquo;s gap read.</li>
 <li><b>17:28, beta updated (2622):</b> deleting a conversation now removes it for good: its messages, what Piper remembered from it, and any standup given in it. A saved document stays. Nobody can reach delete from a page yet; that button (1516) comes in the next update, together with bigger tap targets on the sign-in pages for phones (2618). A one-off cleanup of conversations the old delete left behind is under Your hand.</li>
 <li><b>16:45, beta updated (2582, first step):</b> the app now writes one log line whenever a database call comes from the wrong place. Nothing you see changes. Arch confirmed it. Before 2582&rsquo;s next step, Arch wants a day of beta&rsquo;s log: you run one read-only command twice on Saturday (under Your hand). Next up: 2622, deleting a conversation for good.</li>
 <li><b>13:12, beta updated (2595):</b> the server now refuses to start if its usage cap can&rsquo;t switch on, rather than running without one. Nothing you see changes. Beta came up healthy, which means the cap is on. Web runs one signed-in chat turn to confirm it.</li>
@@ -184,6 +185,11 @@
 <span class="url">https://github.com/mediajunkie/piper-morgan-product/issues/2625</span>
 </div>
 
+<div class="card"><b>CIO&rsquo;s fix for recurring slips: three answers.</b> As you asked, it finds the root causes rather than patching. 279 &ldquo;claims ahead of the act&rdquo; in three weeks, and checks caught only 28 of them. The causes: values are typed instead of looked up; the places a value is written never ask where it came from; and the checks we have are optional, advisory or never installed. The fix in each place puts the check inside the command that writes, on by default, with any override recorded. There are 15 checks, five of them for the mail pile-up (marking a message read when you act on it, a limit at day close, a recorded archive). What can&rsquo;t be checked (is &ldquo;served&rdquo; true?) gets counted weekly instead.
+<ol><li><b>Is the shape right?</b></li><li><b>Item 10, how guards get installed.</b> Today every new guard waits on a paste from you, because auto mode stops seats from doing it. That&rsquo;s why the push check from 12-04 still isn&rsquo;t live. The proposal: one paste from you points git at the repo&rsquo;s guard folder, and after that a guard changes by commit, with HOST&rsquo;s review, which the review rule already requires for any guard. The trade-off: you stop being the last hand on each guard, and HOST&rsquo;s review is. My recommendation is yes, after HOST&rsquo;s custody read of that one paste.</li><li><b>Make it sprint 4&rsquo;s process goal, owned by CIO?</b> I recommend yes. The first batch is mail changes CIO owns, each read by HOST, and nothing gets built before your answer.</li></ol>
+<span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/recurring-patterns-root-cause-proposal-2026-12-11.md</span>
+</div>
+
 <h2>Your hand, a minute each</h2>
 
 <div class="card act">
@@ -226,7 +232,8 @@ You should see <code>installed-same</code>. Tell me &ldquo;done&rdquo; and Pard 
 Paste me the output of the first and third. In the same sitting, one more read-only line gives HOST the other counts you owe (2619&rsquo;s repositories and the earlier ones), names and numbers only. Paste its output back too:<pre>fly ssh console -a piper-morgan -C "python -m scripts.beta_counts_names_only"</pre></li>
 <li><b>Six vendor facts for the legal packet (2063), only you can see them; before 12-17, sooner is better.</b> Answer each in a word: (1) Google Analytics, Admin, Data retention: 2 months or 14? (/privacy says 2 years, which isn&rsquo;t one of Google&rsquo;s options.) (2) Does a sent Buttondown newsletter carry an unsubscribe link, and do invitations go through Buttondown? (3) Are data processing agreements accepted in Buttondown, Vercel and Google, and do they mention Standard Contractual Clauses? (4) Is a Sentry address set in the website&rsquo;s Vercel settings (yes or no, not the value), and is session replay on? (5) Is the Google Calendar sign-in screen verified, or still in testing, in the Cloud console? (6) Who reads support@pipermorgan.ai, and do deletions happen within the promised 14 days? Packet: <span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/legal-review-packet-2063-DRAFT-2026-12-11.md</span></li>
 <li><b>Create one private repo for the old-mail move (2600), five minutes, no rush (before 12-25).</b> Name it <code>mediajunkie/piper-morgan-mailboxes</code>, or another name you prefer. Make it private, with the same collaborators as <code>piper-morgan-mail</code> and no more. Turn off forks, Pages and wiki. Extend the seats&rsquo; GitHub App to it with contents write only. Then tell me the collaborator and app names (no tokens), and HOST writes the custody row. CIO&rsquo;s plan: <span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/mailboxes-private-move-plan-2026-12.md</span></li>
-<li><b>Phone sign-in fixed (on beta 15:50).</b> On your phone, open https://beta.pipermorgan.ai/login. The form should show on first load, with no sideways scroll. Say yes or no.</li>
+<li><b>Phone check, 2 minutes (2618, and the earlier 2590).</b> On your phone, open each page and tap into a field. The fields, buttons and links should be easy to hit with a thumb, and the page shouldn&rsquo;t zoom in when you tap. Yes or no for each:
+<span class="url">https://beta.pipermorgan.ai/login</span><br><span class="url">https://beta.pipermorgan.ai/reset-password</span><br><span class="url">https://beta.pipermorgan.ai/setup</span></li>
 <li><b>Board fields, two minutes (your board cleanup).</b>
 <ol class="steps"><li>Rename &ldquo;Sprint&rdquo; to &ldquo;Epic&rdquo;: open the field&rsquo;s settings, change the name to <code>Epic</code>, and Save. Values stay, and scripts use the field&rsquo;s ID, so nothing breaks.<span class="url">https://github.com/users/mediajunkie/projects/1/settings/fields/228678088</span></li>
 <li>Add the two-week field: open the project settings and add a field named <code>Sprint</code> of type <b>Iteration</b>, starting 2026-12-11, 2 weeks long, then Save. If you rename the first iteration &ldquo;Sprint 4&rdquo;, the next ones follow.<span class="url">https://github.com/users/mediajunkie/projects/1/settings</span></li>
