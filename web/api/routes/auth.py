@@ -15,7 +15,13 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, 
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import func, select
 
-from services.api.errors import SESSION_COULD_NOT_BE_CHECKED_MESSAGE, UserFacingHTTPException
+from services.api.errors import (
+    SESSION_COULD_NOT_BE_CHECKED_MESSAGE,
+    SIGN_IN_COULD_NOT_BE_CHECKED_MESSAGE,
+    SIGN_IN_LIMITED_MESSAGE,
+    UserFacingHTTPException,
+)
+from services.auth import sign_in_limit
 from services.auth.auth_middleware import get_current_user
 from services.auth.jwt_service import BlacklistUnavailable, JWTClaims, JWTService
 from services.auth.models import (
@@ -92,6 +98,50 @@ async def get_jwt_service(request: Request) -> JWTService:
     return AuthContainer.get_jwt_service()
 
 
+async def _reserve_sign_in_try(*names: str) -> None:
+    """Issue 2646: count this try against each name before the password is looked at.
+
+    Raises CXO's 429 when a name has had too many tries in its window, and CXO's 503 when
+    the counters cannot be reached (fail closed). Both before any write."""
+    try:
+        wait = await sign_in_limit.reserve(*names)
+    except sign_in_limit.SignInLimitUnavailable:
+        raise UserFacingHTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=SIGN_IN_COULD_NOT_BE_CHECKED_MESSAGE,
+            headers={"Retry-After": "120"},
+        )
+    if wait > 0:
+        raise UserFacingHTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=SIGN_IN_LIMITED_MESSAGE,
+            headers={"Retry-After": str(wait)},
+        )
+
+
+_NO_ACCOUNT_HASH: Optional[str] = None
+
+
+def _spend_a_password_check(password: str, password_hash: Optional[str] = None) -> None:
+    """Issue 2646 (Arch): a refused sign-in does the same work whatever the reason.
+
+    An unknown name, an inactive account and an account with no password each run one
+    bcrypt comparison before the wrong-credentials line, as a wrong password does, so the
+    time a refusal takes does not say which case it was. Where there is no hash to compare
+    against, a fixed one is used: made once per process from a random value nobody knows,
+    so it never matches. The result is thrown away.
+    """
+    global _NO_ACCOUNT_HASH
+    service = PasswordService()
+    if not password_hash:
+        if _NO_ACCOUNT_HASH is None:
+            import secrets
+
+            _NO_ACCOUNT_HASH = service.hash_password(secrets.token_urlsafe(32))
+        password_hash = _NO_ACCOUNT_HASH
+    service.verify_password(password, password_hash)
+
+
 # #2267 (CXO 11-06 11:02): the wrong-credentials line. web/app.py's 401 handler
 # keeps it rather than replacing it with the expired-session sentence, which is
 # for an actual expired session.
@@ -150,6 +200,11 @@ async def login(
                 detail=BAD_CREDENTIALS_DETAIL,
             )
 
+        # Issue 2646: count this try, and refuse, before the password is looked at. The
+        # same reply whether or not the name is an account.
+        tried_names = [username]
+        await _reserve_sign_in_try(username)
+
         # Initialize database if needed
         if not db._initialized:
             await db.initialize()
@@ -186,33 +241,34 @@ async def login(
                     username=username,
                     ip_address=request.client.host if request.client else None,
                 )
+                _spend_a_password_check(password)
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail=BAD_CREDENTIALS_DETAIL,
                 )
 
-            # Check if user is active
-            if not user.is_active:
-                logger.warning(
-                    "login_failed_user_inactive",
-                    user_id=str(user.id),
-                    username=user.username,
-                )
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Account is inactive. Please contact administrator.",
-                )
+            # Issue 2646: the account's own username is counted with the name tried, so the
+            # username and the email of one account share one count.
+            if user.username and user.username.strip().lower() != username.strip().lower():
+                tried_names.append(user.username)
+                await _reserve_sign_in_try(user.username)
 
-            # Check if password is set
-            if not user.password_hash:
+            # Issue 2646 (xian, 2026-12-12: "better practice not to reveal if an account
+            # exists"; HOST and Arch): an inactive account and one with no password answer
+            # the wrong-credentials line, after the same work as any other failed try. Each
+            # used to answer a line of its own, which told a caller the name was real.
+            if not user.is_active or not user.password_hash:
                 logger.warning(
-                    "login_failed_no_password",
+                    "login_failed_user_inactive"
+                    if not user.is_active
+                    else "login_failed_no_password",
                     user_id=str(user.id),
                     username=user.username,
                 )
+                _spend_a_password_check(password, user.password_hash)
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Password not set for this account. Please contact administrator.",
+                    detail=BAD_CREDENTIALS_DETAIL,
                 )
 
             # Verify password
@@ -267,6 +323,9 @@ async def login(
             user_id = str(user.id)
             username = user.username
             user_email = user.email
+
+        # Issue 2646: a success clears the counts for the names it used.
+        await sign_in_limit.clear(*tried_names)
 
         # Generate JWT token (after session closed)
         audit_context = build_audit_context(request)

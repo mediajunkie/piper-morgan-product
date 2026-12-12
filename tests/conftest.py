@@ -572,6 +572,13 @@ class _PermissiveFakeRedis:
     async def ttl(self, key):
         return -1
 
+    # Issue 2646: the sign-in limit reads and clears a count. Permissive, like the rest.
+    async def get(self, key):
+        return None
+
+    async def delete(self, *keys):
+        return 0
+
     async def zadd(self, key, mapping):
         return len(mapping)
 
