@@ -42,6 +42,10 @@ case "$MODE" in
   full)
     # keeps every default ignore, drops -x/--maxfail so the backlog judge sees
     # the whole picture; ALWAYS judge with scripts/check_fullsuite_backlog.py
+    # Issue 2645: the first line records what the run was on, so a landing can be tied to
+    # it: `scripts/push-main.sh --suite-result FILE` refuses unless FILE is green, was run
+    # on a clean tree, and its commit is in the history being pushed.
+    echo "run-sweep full: commit=$(git rev-parse HEAD 2>/dev/null) dirty=$(git status --porcelain --untracked-files=no 2>/dev/null | wc -l | tr -d ' ')"
     exec "${STRIP[@]}" "$PG" "$PY" -m pytest tests/ -m "not llm" -q --ignore=tests/frontend \
       -o addopts="--ignore=tests/archive --ignore=services/integrations/*/tests --ignore=services/mcp/server/test_*.py --ignore=dev/ --tb=no --import-mode=importlib" "$@";;
   ratchets)

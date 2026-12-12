@@ -9,7 +9,7 @@ import sys
 import weakref
 from collections import Counter
 from types import FrameType
-from typing import Optional
+from typing import Dict, Optional
 
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -34,6 +34,21 @@ LOOP_MISMATCHES: Counter = Counter()
 # Without it a small mismatch count can't be read: the suite's 1452 fixture sends every
 # ``session_scope`` to a NullPool engine, so most tests never reach ``get_session``.
 SESSION_CALLS: Counter = Counter()
+
+
+def session_counts() -> Dict[str, int]:
+    """The two numbers, since this process started, as ``/health`` reports them (2582).
+
+    Arch and HOST, 2026-12-12: the gate for step 2 is read from these with a plain curl,
+    not from a log window. ``db_sessions_since_start`` is the denominator: a zero in
+    ``loop_mismatches_since_start`` means something only beside sessions that could have
+    mismatched. Counts only; a restart sets both to zero.
+    """
+    return {
+        "db_sessions_since_start": SESSION_CALLS["get_session"],
+        "loop_mismatches_since_start": sum(LOOP_MISMATCHES.values()),
+    }
+
 
 _NOT_A_CALLER = ("services.database.", "contextlib", "asyncio.", "sqlalchemy.")
 
