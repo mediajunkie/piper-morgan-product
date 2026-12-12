@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1491, rebuilt 13:35 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1492, rebuilt 13:36 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -160,14 +160,14 @@
 If you&rsquo;d rather not, nothing breaks: the check waits until a test account is on the list for another reason.</li>
 <li><b>Optional, one line (2622): the cleanup&rsquo;s write run.</b> The count found nothing to delete, and HOST says go. The write still deletes nothing, but it&rsquo;s the only run that prints the final check HOST wants before the /privacy line about the safety-check record goes live. Paste me its output, or tell me to skip it:
 <pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python -m scripts.purge_deleted_conversations_2622 --write"</pre></li>
-<li><b>Sat 12-12 morning, after the blog post: PZ&rsquo;s invite code, then the 2468 sitting (about 15 minutes).</b> Run both from <code>~/Development/piper-morgan-product</code>.<br><b>Code (Q8 and Q6 reads).</b> Mint one:
+<li><b>PZ&rsquo;s invite code, then the 2468 sitting (about 15 minutes).</b> Run the mint from <code>~/Development/piper-morgan-product</code>; the 2468 lines run on beta through <code>fly ssh</code> (corrected 13:40: they first said to run the script on your Mac, which would have written to the local database). Each prints its <code>--- target</code> line first; it should not say localhost.<br><b>Code (Q8 and Q6 reads).</b> Mint one:
 <pre>scripts/mint_prod_invite.sh --apply</pre>
 It prints <code>rows: N -&gt; N+1</code> and then the code. Save it where PZ can read it, without it going into your shell history. This asks for the code and hides what you type:
 <pre>(umask 077; read -rs "c?code: "; printf 'invite: %s\n' "$c" &gt; ~/.piper-shared/pz-q8q6-invite-token.txt); ls -l ~/.piper-shared/pz-q8q6-invite-token.txt</pre>
 Clear the terminal&rsquo;s scrollback, then send me only the first 4 and last 4 characters (like <code>AB3K…9XQ2</code>). PZ signs up with it in its own browser.<br><b>2468, the Claude connector before GitHub is connected.</b> (1) Add the test account to the connector allowlist. Replace ADDRESS with seat-tester-1&rsquo;s email from its own file, and don&rsquo;t send me the address:
-<pre>scripts/mcp_allow.py add --user-email ADDRESS --apply</pre>
+<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py add --user-email ADDRESS --apply"</pre>
 Tell me the two &ldquo;listed&rdquo; numbers, before and after, like &ldquo;listed 2 before, 3 after, seat-tester-1 added&rdquo;. (2) Wait while PZ signs in as that account in its own browser, connects, and does its two reads. (3) Remove it again, and quote the numbers the same way:
-<pre>scripts/mcp_allow.py remove --user-email ADDRESS --apply</pre>
+<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py remove --user-email ADDRESS --apply"</pre>
 Then remove the &ldquo;Piper Morgan (seat)&rdquo; connector in claude.ai by hand. Nothing in this touches a password or key.</li>
 <li><b>Saturday 12-12, twice: count one log line on beta (2582), read only. Run 1 done 12:11: 0 problem lines, but its 23 minutes may have held no signed-in use, so HOST counts it as thin, not a pass.</b> <b>Hold run 2:</b> Lead is adding the two numbers to beta&rsquo;s health page (Arch and HOST agree), so HOST can read them with no log pull and no step of yours. If that&rsquo;s served before 20:09, this card comes off; if not, I&rsquo;ll tell you when to run it, with Web using beta just before. Run it once after 09:00 and again at least 8 hours later. It prints only how many lines the log holds, the time span they cover, how many are the new warning line, and where those calls came from. No log text is shown. Fly will ask you to allow <code>fly logs</code>, which is expected. Paste:
 <pre>FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | awk 'NR==1{f=$1} {l=$1;n++} /db_engine_loop_mismatch/{m++; if (match($0,/caller"?[=: ]+"?[A-Za-z0-9_.]+/)) c[substr($0,RSTART,RLENGTH)]++} END{print n" lines, "f" to "l", "m+0" mismatch lines"; for(k in c) print c[k], k}'</pre>
