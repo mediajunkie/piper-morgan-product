@@ -74,6 +74,23 @@ out="$(commit "plain subject")"
 rc=$?
 if [ $rc -eq 0 ]; then ok "D committed"; else bad "D rc=$rc: $out"; fi
 
+echo "== F: a guard file missing from the clone refuses the commit (HOST 01M9M5NSNC)"
+mv "$CLONE/scripts/staged_credential_scan.py" "$T/scan.bak"
+echo f > "$SEAT/f.txt"
+git -C "$SEAT" add f.txt
+out="$(commit "plain subject")"
+rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "guard file is missing"; then ok "F refused"; else bad "F rc=$rc: $out"; fi
+mv "$T/scan.bak" "$CLONE/scripts/staged_credential_scan.py"
+
+echo "== G: the auto-close checker missing from the clone refuses too"
+mv "$CLONE/scripts/check_autoclose_keywords.py" "$T/ac.bak"
+out="$(commit "plain subject")"
+rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "guard file is missing"; then ok "G refused"; else bad "G rc=$rc: $out"; fi
+mv "$T/ac.bak" "$CLONE/scripts/check_autoclose_keywords.py"
+git -C "$SEAT" reset -q
+
 echo "== E: the old route (.git/hooks) still runs the worktree's own copy, as before"
 git -C "$SEAT" config --unset core.hooksPath
 for h in pre-commit commit-msg; do cp "$CLONE/scripts/git-hooks/$h" "$SEAT/.git/hooks/$h"; chmod +x "$SEAT/.git/hooks/$h"; done

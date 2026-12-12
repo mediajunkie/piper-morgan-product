@@ -14,6 +14,17 @@ hook_dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd -P)"
 case "$hook_dir" in
   */scripts/git-hooks) GUARD_ROOT="${hook_dir%/scripts/git-hooks}" ;;
 esac
-[ -n "$GUARD_ROOT" ] || GUARD_ROOT="$top"
+top_p="$(cd "$top" 2>/dev/null && pwd -P)"
+[ -n "$GUARD_ROOT" ] || GUARD_ROOT="$top_p"
 export GUARD_ROOT
+# On the clone route a missing guard file means the clone is broken, so the hook refuses rather
+# than waving the commit or push through (HOST 01M9M5NSNC). The old route keeps today's behaviour.
+guard_missing() {
+  if [ "$GUARD_ROOT" != "$top_p" ] && [ ! -f "$1" ]; then
+    echo "❌ $(basename "$0"): REFUSED. A guard file is missing from the guard clone: $1" >&2
+    echo "   The clone at $GUARD_ROOT is incomplete; tell HOST and Pard. Recovery: the card's" >&2
+    echo "   'git config --unset core.hooksPath' line puts the old hooks back." >&2
+    exit 1
+  fi
+}
 exec "$GUARD_ROOT/.claude/hooks/post-commit.sh"

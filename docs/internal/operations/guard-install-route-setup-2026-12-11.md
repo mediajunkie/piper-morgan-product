@@ -87,11 +87,11 @@ Each step names its owner, what it produces, and the check that closes it. Steps
 
 **Step 2 status (12-11): CLOSED.** HOST passed the diff (01M9M48D9D) and also ran the 2603/2624 harness on the folder's pre-push: 32 passed, 0 failed. Merged to main at `b40a3ca1cf`. The branch was `cio/guard-folder-step2` (`3ad05a4144`). `commit-msg` changed mode only (content identical to `.git/hooks`). `post-commit` matches `.git/hooks` plus one `Concept:` comment line, which the concept-links ratchet requires. All 15 push gates passed. Diff: `git diff origin/main...cio/guard-folder-step2`.
 
-**Step 3 status (12-11):** built on branch `cio/guard-step3`, held for HOST's read of the nine rows against the code, and Arch's.
+**Step 3 status (12-11): CLOSED.** HOST's custody read passed it (01M9M5NSNC) after one fix: on the clone route, a guard file missing from the clone refuses the commit or push (`guard_missing`), where before it waved it through. The old route is unchanged.
 - Each hook (`pre-commit`, `commit-msg`, `post-commit`, `pre-push`) sets `GUARD_ROOT` unconditionally from its own path.
 - `check-branch.sh` and `main-ci-status.sh` take their helpers and workflow files from `GUARD_ROOT` when the hook sets it.
 - `staged_credential_scan.py` gained `--repo`. Without it, run from the clone, it would have scanned the clone's empty index and passed every commit silently.
-- Test: `scripts/git-hooks/test-guard-root.sh`, 5 of 5. It fails 4 of 5 against main's current hooks.
+- Test: `scripts/git-hooks/test-guard-root.sh`, 7 of 7, including F and G (a guard file removed from the clone is refused). F fails against the pre-fix commit `1e74983ddc`, and the original cases fail against the old hooks.
 
 **Step 4: the CI checks.** Owner: CIO. Reader: HOST (a CI check is a guard).
 - **(a) Trailer check:** a workflow fails any push to main that touches `scripts/git-hooks/` (or a script a hook loads from `guard_root`) without a `Custody-Read: <mail id>` trailer naming a mail id that exists in the mail repo.

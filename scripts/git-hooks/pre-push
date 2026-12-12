@@ -190,8 +190,19 @@ hook_dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd -P)"
 case "$hook_dir" in
   */scripts/git-hooks) GUARD_ROOT="${hook_dir%/scripts/git-hooks}" ;;
 esac
-[ -n "$GUARD_ROOT" ] || GUARD_ROOT="$top"
+top_p="$(cd "$top" 2>/dev/null && pwd -P)"
+[ -n "$GUARD_ROOT" ] || GUARD_ROOT="$top_p"
 export GUARD_ROOT
+# On the clone route a missing guard file means the clone is broken, so the hook refuses rather
+# than waving the commit or push through (HOST 01M9M5NSNC). The old route keeps today's behaviour.
+guard_missing() {
+  if [ "$GUARD_ROOT" != "$top_p" ] && [ ! -f "$1" ]; then
+    echo "❌ $(basename "$0"): REFUSED. A guard file is missing from the guard clone: $1" >&2
+    echo "   The clone at $GUARD_ROOT is incomplete; tell HOST and Pard. Recovery: the card's" >&2
+    echo "   'git config --unset core.hooksPath' line puts the old hooks back." >&2
+    exit 1
+  fi
+}
 # The smoke's trigger. cli/ joined 2026-11-17 (Lead: a CLI-only push ran nothing locally, and 5
 # smoke files name the CLI). templates/ is left out ON PURPOSE (Lead, same day: the architecture
 # check already reads every template; the smoke would add two files for about 75 s).
@@ -342,6 +353,7 @@ if [ "$to_main" = 1 ]; then
   # named, logged override (Arch 01M9K6NWP3). The TTL is capped at 900 s so a large value can't pin
   # a stale green.
   status_cmd="$GUARD_ROOT/scripts/main-ci-status.sh"
+  guard_missing "$status_cmd"
   ttl="${PIPER_RED_MAIN_TTL:-300}"
   case "$ttl" in ''|*[!0-9]*) ttl=300 ;; esac
   [ "$ttl" -gt 900 ] && ttl=900
