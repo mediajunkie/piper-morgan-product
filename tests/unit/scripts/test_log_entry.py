@@ -69,7 +69,14 @@ def test_bad_usage_is_refused(repo, args):
 
 
 @pytest.mark.parametrize(
-    "title", ["Mail wake [19:3x drain]: x", "Wake [~19:31]: x", "Wake at 19:31-ish", "wake 9:0X"]
+    "title",
+    [
+        "Mail wake [19:3x drain]: x",
+        "Wake [~19:31]: x",
+        "Wake at 19:31-ish",
+        "Wake at 19:31 ish",
+        "wake 9:0X",
+    ],
 )
 def test_a_guessed_time_in_the_title_is_refused(repo, title):
     """Issue 2634: refused where it is typed, and nothing is written."""

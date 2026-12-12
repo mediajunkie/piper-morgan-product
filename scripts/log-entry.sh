@@ -37,7 +37,7 @@ case "$level" in 2|3|4) ;; *) echo "log-entry: --level is 2, 3 or 4" >&2; exit 2
 # typed, not only at commit by stamp_check.py (issue 2634; CIO wrote "[19:3x drain]" on 12-11).
 # A time quoted from someone else goes in backticks, which pass.
 bare=$(printf '%s' "$title" | sed -E 's/`[^`]*`//g')
-if printf '%s' "$bare" | grep -Eq '(^|[^0-9])[0-9]{1,2}:[0-9][xX]([^A-Za-z0-9]|$)|~ ?[0-9]{1,2}:[0-9]{2}|[0-9]{1,2}:[0-9]{2}-?ish'; then
+if printf '%s' "$bare" | grep -Eq '(^|[^0-9])[0-9]{1,2}:[0-9][xX]([^A-Za-z0-9]|$)|~ ?[0-9]{1,2}:[0-9]{2}|[0-9]{1,2}:[0-9]{2}[- ]?ish'; then
     echo "log-entry: the title holds a guessed time; read the minute from date, or say 'time not recorded'" >&2
     exit 2
 fi
