@@ -90,11 +90,6 @@ caption: ''
 - Thu 12-10, narrative, published through the usage stop on your ruling: ["Stop the Presses!"](https://pipermorgan.ai/blog/stop-the-presses)
 - Comms took a client's name out of an older post, "The Family Resemblance".
 
-**▸ Hero image** (your pick to keep or drop). The skill asks for a Medium-only narrative post's image. This week's narrative, "Stop the Presses!", was also on LinkedIn, so strictly none qualifies; #072 ran without one. If you want it:
-
-[![An editor grips the red stop lever of a printing press as a translucent operator points to a tiny mark on the proof, with one invitation still between the rollers.](https://pipermorgan.ai/assets/blog-images/stop-the-presses.webp)](https://pipermorgan.ai/blog/stop-the-presses)
-*"Good thing we checked the fine print!"*
-
 ## 📊 Governance & operations
 
 **Operations numbers**

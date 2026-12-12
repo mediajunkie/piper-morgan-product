@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 11 December</h1>
-<p class="meta">Exec · v1456, rebuilt 18:23 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1457, rebuilt 18:29 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -188,8 +188,15 @@
 
 <div class="card act">
 <ol>
-<li><b>One invite code for PZ&rsquo;s fresh test account (Q8 and Q6 reads).</b> Mint it on beta&rsquo;s Invites page as you do for the waitlist. Don&rsquo;t send it to anyone: PZ redeems it in the seat browser itself (HOST&rsquo;s conditions, 12-05). I&rsquo;ve asked PZ for the exact place to leave it, and the step will appear here.</li>
-<li><b>A 2468 sitting, about 15 minutes, not urgent.</b> It checks what Piper tells someone through the Claude connector before they&rsquo;ve connected GitHub. PZ runs the seat browser as the test account. Your hand does two things: add the test account to the connector allowlist (one paste, counts before and after), and after PZ&rsquo;s reads, remove it again. HOST&rsquo;s six conditions apply. I&rsquo;ve asked PZ for the exact pastes, and they&rsquo;ll appear here.</li>
+<li><b>Sat 12-12 morning, after the blog post: PZ&rsquo;s invite code, then the 2468 sitting (about 15 minutes).</b> Run both from <code>~/Development/piper-morgan-product</code>.<br><b>Code (Q8 and Q6 reads).</b> Mint one:
+<pre>scripts/mint_prod_invite.sh --apply</pre>
+It prints <code>rows: N -&gt; N+1</code> and then the code. Save it where PZ can read it, without it going into your shell history. This asks for the code and hides what you type:
+<pre>(umask 077; read -rs "c?code: "; printf 'invite: %s\n' "$c" &gt; ~/.piper-shared/pz-q8q6-invite-token.txt); ls -l ~/.piper-shared/pz-q8q6-invite-token.txt</pre>
+Clear the terminal&rsquo;s scrollback, then send me only the first 4 and last 4 characters (like <code>AB3K…9XQ2</code>). PZ signs up with it in its own browser.<br><b>2468, the Claude connector before GitHub is connected.</b> (1) Add the test account to the connector allowlist. Replace ADDRESS with seat-tester-1&rsquo;s email from its own file, and don&rsquo;t send me the address:
+<pre>scripts/mcp_allow.py add --user-email ADDRESS --apply</pre>
+Tell me the two &ldquo;listed&rdquo; numbers, before and after, like &ldquo;listed 2 before, 3 after, seat-tester-1 added&rdquo;. (2) Wait while PZ signs in as that account in its own browser, connects, and does its two reads. (3) Remove it again, and quote the numbers the same way:
+<pre>scripts/mcp_allow.py remove --user-email ADDRESS --apply</pre>
+Then remove the &ldquo;Piper Morgan (seat)&rdquo; connector in claude.ai by hand. Nothing in this touches a password or key.</li>
 <li><b>Clean up conversations the old delete left behind (2622), count first. The write has no undo.</b> Step 1 only counts and changes nothing. It prints nine lines of numbers and &ldquo;count only: nothing written&rdquo;:
 <pre>fly ssh console -a piper-morgan -C "python -m scripts.purge_deleted_conversations_2622"</pre>
 Paste that to me. I pass it to HOST, who answers go or hold. Step 2, only on HOST&rsquo;s go:
