@@ -6,7 +6,7 @@ This directory contains documentation for features in the Piper Morgan system.
 
 ## Documentation Files
 
-- **[Document Memory](document-memory.md)** - Documentation and guidance
+- **[Document Memory](document-memory.md)** - Record of the 2025 command-line design; the commands were removed 2026-12-12
 - **[Integration Guide](integration-guide.md)** - Documentation and guidance
 - **[Morning Standup](morning-standup.md)** - Documentation and guidance
 - **[Notion Integration](notion-integration.md)** - Documentation and guidance

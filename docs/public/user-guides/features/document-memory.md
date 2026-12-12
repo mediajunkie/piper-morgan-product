@@ -3,7 +3,9 @@
 > **Note on `PM-NNN` references** (added 2026-08-13): IDs like PM-011/PM-124/PM-126 are the project's 2025-era internal ticket numbers, predating the move to GitHub Issues as the sole tracker. They're kept as historical references; where a GitHub mapping is known it's shown inline (e.g. PM-126 = GitHub #132). They are not links and have no current lookup surface.
 
 
-**Status**: ✅ **OPERATIONAL** - Complete CLI integration with DocumentService extensions
+> **Removed 2026-12-12 (issue 2564):** the five `documents` commands this page describes (`status`, `decide`, `context`, `review`, `add`) no longer exist. They had failed since the server stopped lending its own model key to command-line runs, and `cli/commands/documents.py` is deleted. Documents are handled in the web app. The rest of this page is kept as a record of the 2025 design.
+
+**Status**: REMOVED 2026-12-12 (was: complete CLI integration with DocumentService extensions)
 **Date**: August 25, 2025
 **Issue**: PM-126 (GitHub #132)
 **Architecture**: Extends existing PM-011 infrastructure exclusively
