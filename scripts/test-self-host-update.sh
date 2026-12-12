@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # test-self-host-update.sh — harness for scripts/self_host_update.sh (issue 2532).
 #
-# Concept: docs/installation/self-host-guide.md ("Update later"); Arch's ruling, issue 2532.
+# Concept: docs/internal/operations/canonical-ops-recipes.md (section 18, the self-host release
+# channel); issue 2532, Arch's ruling of 2026-12-12 (issue comment 7662004701). The guide's
+# "Update later" section (docs/installation/self-host-guide.md) is rewritten around it by Docs.
 #
 # Real git against a throwaway origin with three release tags: v0.9.0.0, v0.9.1.0 (no database
 # change) and v0.9.2.0 (changes alembic/). The interpreter is a stub that records its arguments,

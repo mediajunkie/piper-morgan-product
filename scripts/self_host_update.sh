@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # self_host_update.sh — move a self-hosted copy of Piper Morgan to the newest 0.9.x release.
 #
-# Concept: docs/installation/self-host-guide.md ("Update later"); issue 2532, Arch's ruling of
-# 2026-12-12 (issue comment 7662004701).
+# Concept: docs/internal/operations/canonical-ops-recipes.md (section 18, the self-host release
+# channel); issue 2532, Arch's ruling of 2026-12-12 (issue comment 7662004701). The guide's
+# "Update later" section (docs/installation/self-host-guide.md) is rewritten around it by Docs.
 #
 # Self-hosters follow release tags (v0.9.N.0), never a branch. In order, this script:
 #   1. refuses if the folder has local changes to tracked files;
@@ -33,7 +34,7 @@ for arg in "$@"; do
   case "$arg" in
     --i-have-a-backup) BACKED_UP=1 ;;
     --check) CHECK_ONLY=1 ;;
-    -h|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "self_host_update: I don't know the option '$arg'. Nothing was changed." >&2; exit 1 ;;
   esac
 done

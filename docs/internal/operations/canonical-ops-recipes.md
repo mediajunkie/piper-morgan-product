@@ -960,6 +960,12 @@ After a real rollback, the job checks that beta attests the target sha. Write th
 
 **A snapshot is a restore point, not a rollback.** A migration release needs xian's database snapshot taken just before it: `promote_precheck.sh` with `MIGRATION_APPROVED=yes` refuses without `SNAPSHOT_ID` and `SNAPSHOT_CREATED_AT`, and the served note pastes his `fly volumes snapshots list` line for that id (ids, sizes and times only). Restoring a snapshot loses everything written since, and until 2158's deletion record exists it brings back an erased account. So a restore is Arch's and HOST's joint read and xian's word, never part of any job.
 
+## 18. The self-host release channel: `scripts/self_host_update.sh` (issue 2532, Arch's ruling, 2026-12-12)
+
+Self-hosters follow annotated release tags `v0.9.N.0`, never a branch. A tag is cut only on a sha beta has served and Arch has validated, through the `cut-release` skill with PZ. `scripts/self_host_update.sh` is what the guide's "Update later" section tells a self-hoster to run. In order it: refuses if tracked files have local changes; fetches tags and finds the newest `v0.9.*`; refuses to move backwards, or from a commit the release does not contain; stops for a database backup (it prints the `pg_dump` line) when `alembic/` changed between the two, and goes on only on a typed `yes` or `--i-have-a-backup`; checks out the tag, runs `pip install -r requirements.txt` and `alembic upgrade head`; prints the from and to releases and the release-notes link. `--check` says what would happen and changes nothing. It never opens `.env`.
+
+Its harness is `scripts/test-self-host-update.sh` (real git, a throwaway origin with three release tags, a stub interpreter; 19 cases), and `tests/unit/scripts/test_self_host_update_2532.py` runs that harness in CI. **Not yet run against a real install:** Docs's run from the previous tag to a new one, migrations included, is the gate for publishing the guide's section (the ruling's row 5).
+
 ## Promotion checklist: read staging's sha from staging, not from the deploy-run list (Lead, 2026-10-16)
 
 **Why:** the 10:51 dispatch under the standing grant was refused by the promote gate. The gate reads the sha staging's
