@@ -5,6 +5,8 @@
 **Last Updated**: January 23, 2026
 **Status**: On Hold (Not Abandoned)
 
+> **2026-12-12: the prototype's code is no longer in this repo.** It was removed from main in commit 19ffe99472 (issue 2625), and 1e0b5cc99b is the last commit that holds `skunkworks/mobile/piper-mobile-poc/`. A verified copy (15 of 15 files, as a tar archive) is kept in xian's private design repo. What the work taught us is in [what-we-learned-2026-12-12.md](what-we-learned-2026-12-12.md). The text below is frozen at 2026-01-23.
+
 ---
 
 ## Executive Summary
