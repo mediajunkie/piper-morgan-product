@@ -74,6 +74,16 @@ Each step names its owner, what it produces, and the check that closes it. Steps
   - The remaining weak point: a seat can weaken a pushed-content gate on its branch. CI on main is what catches that, and that's already true today.
   - **What step 3's code has to do:** each hook sets `guard_root` from its own location and calls the guard rows from there. The guard scripts that build helper paths from the working directory (`check-branch.sh`, `main-ci-status.sh`) take `guard_root` from the environment when it's set, and fall back to today's behaviour when it isn't.
 
+**Step 1 status (12-11, Pard's memo of 19:20):**
+- **Built:** the clone `/Users/xian/Development/piper-guards`, the script `mediajunkie/scripts/piper-guards-ff.sh` (`314b04a`), and the plist `com.xian.piper-guards-ff` (every 300 s).
+- **Tested by hand:**
+  - a fast-forward to origin/main;
+  - REFUSED on a diverged scratch copy;
+  - clean on a copy two commits behind.
+- **Not loaded.** HOST reads it first. The load is xian's two-line paste, in Pard's memo, because auto mode won't load a LaunchAgent for Pard.
+- **The closing check (two launchd runs at origin/main) comes after the load.**
+- **The hooks path waits for this step.** The step 6 paste must point at `/Users/xian/Development/piper-guards/scripts/git-hooks`. Pard's clone is single-branch `main`, so step 2 must be merged to main before step 6.
+
 **Step 2 status (12-11):** ready on branch `cio/guard-folder-step2` (`3ad05a4144`), held for HOST's diff. `commit-msg` changed mode only (content identical to `.git/hooks`). `post-commit` matches `.git/hooks` plus one `Concept:` comment line, which the concept-links ratchet requires. All 15 push gates passed. Diff: `git diff origin/main...cio/guard-folder-step2`.
 
 **Step 4: the CI checks.** Owner: CIO. Reader: HOST (a CI check is a guard).
