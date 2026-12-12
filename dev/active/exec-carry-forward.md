@@ -82,3 +82,4 @@
 
 - **2267 email sign-in served check (xian's hand, carded):** Web is blocked (01M9KGVRY8). On xian's result: relay each step's page text to Web, PPM and Lead.
 - **2611 row 1, seat permissions inventory (xian's word, carded):** CIO's read was refused by auto mode (01M9KS9S06). I recommended "I'll run it" and asked CIO for a one-paste masked listing script, with one HOST read (01M9KSDY51). When the script lands, put its paste line on the card. On xian's output or "allow it", tell CIO and HOST.
+- **Fly snapshot read for 2622's backup line (xian's hand, carded):** HOST 01M9KSFA0M (detail 01M9KSF75Y). On xian's count and oldest/newest dates, relay them to HOST (cc CIO).
