@@ -171,6 +171,7 @@ marked accordingly rather than silently dropped.*
 | Issue 2528 (CLOSED 2026-12-12, 3a9ad88034) | Carry only: send CXO the privacy draft line 89 (says a server-side model key is set) when the 2063 packet reaches that file | **Filed**: 2026-12-12 |
 | Issue 2474 self-hosted first account is admin | Guide wording after Lead's build lands, CXO then HOST read | **Filed**: 2026-12-04 |
 | Issue 2609 ONE-RECORD-PER-CHANGE trial (Docs with CIO) | Sprint 5 opens, CIO and Docs agree the trial's record | **Filed**: 2026-12-10 |
+| Issue 2532 self-host release channel: "Update later" in the self-host guide rewritten around the update script, plus a tested run from the previous tag to the new one with migrations (that run gates publishing, Arch ruling) | Lead lands the update script, PZ cuts the first tag after xian approves PPM's cadence, so two tags exist | **Filed** 2026-12-12 |
 
 ---
 
