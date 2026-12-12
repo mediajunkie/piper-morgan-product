@@ -94,6 +94,13 @@ Each step names its owner, what it produces, and the check that closes it. Steps
   - One known case: pre-push calls `main-ci-status.sh`, which uses `gh` for the red-main check (2603). That is a network read by design. The pin lists it by name, and HOST decides whether it stays.
 - **Closes when:** both checks run green on main, and a probe push without the trailer goes red.
 
+**Step 4 status (12-11):** built on branch `cio/guard-step4`, held for HOST's read.
+- `scripts/check_custody_trailer.py`, run by `.github/workflows/guard-custody.yml`: each commit touching a guard file needs a trailer with a mail id's shape. CI checks the shape only, per HOST 01M9M48D9D.
+- `scripts/git-hooks/guard-files.txt`: the one list of guard files. The workflow's path filter is pinned to it by a test.
+- `tests/unit/scripts/test_git_hooks_offline.py`: the offline pin, with three named allowances (the two red-main `gh` reads, and `roster_name_check.py`'s hash-file read, which waits on HOST's ruling).
+- Tests: `tests/unit/scripts/test_check_custody_trailer.py`.
+- The landing commit carries HOST's pass as its own `Custody-Read:` trailer.
+
 **Step 5: recovery, written down before the switch.** Owner: CIO writes it, HOST reads it.
 - **Produces:** a two-line recovery for xian, printed on the card beside the paste.
   - To go back: `git config --unset core.hooksPath` in the shared checkout, which falls back to `.git/hooks`.
