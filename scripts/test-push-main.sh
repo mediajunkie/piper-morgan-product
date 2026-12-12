@@ -117,7 +117,7 @@ out=$( (cd "$T/a" && bash "$SCRIPT" --suite-result 2>&1) ); rc=$?
 printf "run-sweep full: commit=$RAN dirty=0\n$GREEN\n" > "$T/green.txt"
 commit "$T/a" six
 out=$(psr "$T/a" "$T/green.txt"); rc=$?
-[ "$rc" = 0 ] && [ "$(tip)" = "$(git -C "$T/a" rev-parse HEAD)" ] && printf '%s' "$out" | grep -q "suite result accepted" && ok "a green result for a commit in the pushed history lands" || no "green result did not land (rc $rc): $out"
+[ "$rc" = 0 ] && [ "$(tip)" = "$(git -C "$T/a" rev-parse HEAD)" ] && printf '%s' "$out" | grep -q "suite result accepted (ran on ${RAN:0:10}, judge passed; 1 commit(s) since the run)" && ok "a green result for a commit in the pushed history lands, and says 1 commit since the run" || no "green result did not land (rc $rc): $out"
 
 echo "════════ RESULT: $PASS passed, $FAIL failed ════════"
 [ "$FAIL" = 0 ]
