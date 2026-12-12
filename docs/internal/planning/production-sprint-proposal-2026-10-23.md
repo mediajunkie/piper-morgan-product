@@ -189,7 +189,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #2524 | A todo's due date the router lifts ('add a todo: tomorrow call mom' gives due: tomorrow) is thrown away: the handler never reads `due`, so the word is gone everywhere (Lead, from 2512's served read; placed by PPM 17:03, owner:arch; meaning loss, above 2512's priority) | — |
 | #2517 | [UX] Chat's document search: the no-results reply doesn't say it searched Notion only (CXO; document page decision 1's honesty; placed by PPM 09:34, owner:lead) | — |
 | #2638 | Slack settings: a failed channel load shows a technical message instead of our own sentence (Lead, follow-up to 2636, built on the same branch; CXO's sentence 12-12; HOST reads the route, Arch the code; owner:lead, In Progress; rides the next promotion, Lead 01M9NDX5G7; CXO passes the words on source 01M9NES1QG; served row moved to 2247 by PPM 01M9NEW8BW, Slack not offered on beta; landed 215cea1840 with 2636's second branch, Lead 01M9NFS6HA) | new 12-12; closed 12-12 by Lead as landed, not served-verified (CXO's instruction; 0 unchecked boxes; served read on 2247 and CXO's row served-slack-load-2638) |
-| #2651 | A person cannot see which provider or model answered a turn (PPM's option `15:25`: the spending-limit page splits today's count by provider and model; CXO's words, then Lead; separate from the held Terms provider line) | new 12-12 |
+| #2651 | A person cannot see which provider or model answered a turn (PPM's option `15:25`: the spending-limit page splits today's count by provider and model; CXO's words in 01M9P9KRXN; the last-reply line is optional if costly; owner:lead; separate from the held Terms provider line) | new 12-12 |
 
 ### D: Data boundaries and terms (37)
 
@@ -453,7 +453,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #1538 | FTUX-ELICITATION: progressive elicitation — one thing at a time, reflect between steps, goal-driven not har… | PUB (back to plan per PDR-009 §5, 11-13 09:40) |
 | #1539 | FTUX-PURPOSE: 'what uncertainty is it reducing for me' — the only lens item with no twin, and the closest t… | PUB (back to plan per PDR-009 §5, 11-13 09:40) |
 | #1591 | Standup two-modes: Production/PUB half — first-run interactive fallback + preference capture on #1510's dec… | PUB (back to plan per PDR-009 §5, 11-13 09:40) |
-| #2650 | UX: asking chat to delete a conversation points to the wrong places (the reply should name the conversation list, where Piper asks first; CXO's words first; keeps the Terms sentence true; filed by CXO 12-12; owner:cxo) | new 12-12 |
+| #2650 | UX: asking chat to delete a conversation points to the wrong places (the reply should name the conversation list, where Piper asks first; CXO's words first; keeps the Terms sentence true; filed by CXO 12-12; CXO's words in 01M9P9KRXN; owner:lead) | new 12-12 |
 | #2652 | UX: delete dialogs raise a keyboard-instruction toast; "todo" spelling; long unlink heading (announcement to a hidden live region; "to-do" as in the Terms; filed by CXO 12-12; small; owner:lead) | new 12-12 |
 
 ### M: Mobile and tablet (9)
