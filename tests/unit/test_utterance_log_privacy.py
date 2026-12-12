@@ -35,6 +35,7 @@ from services.utils.utterance_log import (
     utterance_fields,
     utterance_sha256,
 )
+from tests.utils.chat_path_source import chat_path_source
 
 _MSG = "remind me to send the invoice on Friday"
 _SHA = hashlib.sha256(_MSG.encode()).hexdigest()
@@ -152,7 +153,7 @@ class TestSourceSweep:
         assert "os.environ.get(KNOB, DEFAULT)" in self._read("services/utils/utterance_log.py")
 
     def test_intent_service_processing_line_is_fingerprinted(self):
-        src = self._read("services/intent/intent_service.py")
+        src = chat_path_source()
         assert 'self.logger.info("Processing intent", **_utterance_fields(message))' in src
         assert 'f"Processing intent: {message}"' not in src
 

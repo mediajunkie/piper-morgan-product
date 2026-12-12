@@ -30,6 +30,7 @@ from services.mcp.consumer.github_app_install import (
     InstallationReadFailed,
     InstalledRepositories,
 )
+from tests.utils.chat_path_source import chat_path_source
 from web.api.routes import settings_integrations as routes
 
 _OWNER = "11111111-1111-1111-1111-111111111111"
@@ -632,9 +633,7 @@ class TestRepliesArePickedByDetail:
         # The get-issue handler arms a "which repo?" follow-up on REPO_UNRESOLVED; the
         # install step's statement must not arm it. A source pin: no handler-level
         # fixture exists for that branch.
-        source = (
-            Path(__file__).resolve().parents[5] / "services" / "intent" / "intent_service.py"
-        ).read_text(encoding="utf-8")
+        source = chat_path_source()
         branch = source[
             source.index("requires_clarification=(\n                        connector_result") :
         ]

@@ -28,6 +28,7 @@ from services.domain.models import Intent
 from services.intent.intent_service import IntentService
 from services.intent_service.classifier import IntentClassifier
 from services.shared_types import IntentCategory
+from tests.utils.chat_path_source import chat_path_source
 
 _USER = "3f7b8a52-1666-4b00-9e00-000000002010"
 EXPECTED = "You don't have any active projects yet. Would you like to add a project?"
@@ -125,7 +126,7 @@ class TestEmptyState:
         assert "empty_projects_offer(user_id)" in canon
         assert '"Would you like to add a project?"' not in canon
         assert "Would you like to add a project?" in Path(fc.__file__).read_text()
-        svc = Path("services/intent/intent_service.py").read_text()
+        svc = chat_path_source()
         assert "message = empty_projects_message()" in svc
         assert "empty_projects_offer(user_id)" in svc
         assert "empty_projects_offer_hint" not in canon + svc

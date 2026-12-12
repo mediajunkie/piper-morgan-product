@@ -35,6 +35,8 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "scripts"))
 import floored_action_tally as tally_script  # noqa: E402
 
+from tests.utils.chat_path_source import chat_path_files, chat_path_source
+
 MESSAGE = "quick feedback and help me tidy this repository"
 SHA = utterance_sha256(MESSAGE)
 
@@ -232,10 +234,10 @@ class TestTheFourSites:
     def test_each_floor_site_calls_the_note_with_its_own_site(self):
         """Each of the four ``*_routing_to_floor`` log calls is followed by the note,
         awaited, with that site's constant, the intent's action and its message."""
-        src = (ROOT / "services/intent/intent_service.py").read_text()
-        tree = ast.parse(src)
+        src = chat_path_source()
+        trees = [ast.parse(chat_file) for chat_file in chat_path_files().values()]
         seen = []
-        for node in ast.walk(tree):
+        for node in (n for tree in trees for n in ast.walk(tree)):
             if isinstance(node, ast.Await) and isinstance(node.value, ast.Call):
                 call = node.value
                 if ast.unparse(call.func) == "_floored_action_audit.note_floored_action":

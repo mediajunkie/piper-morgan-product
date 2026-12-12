@@ -24,6 +24,7 @@ from services.database.models import SessionActivityDB
 from services.database.repositories import SessionActivityRepository
 from services.intent.intent_service import IntentProcessingResult, IntentService
 from services.intent_service.session_activity_read import INTERNAL_RECORD_KINDS, LEDGER_ACTION_TYPES
+from tests.utils.chat_path_source import chat_path_function_source
 
 pytestmark = pytest.mark.asyncio
 
@@ -105,7 +106,7 @@ class TestSideChannelForStringHandlers:
 
 class TestRecallNamesTheRecord:
     async def test_every_ledger_kind_has_a_label(self):
-        src = inspect.getsource(IntentService._handle_session_activity_query)
+        src = chat_path_function_source("_handle_session_activity_query")
         for kind in LEDGER_ACTION_TYPES:
             assert f'"{kind}"' in src, f"recall has no label for {kind}"
 
