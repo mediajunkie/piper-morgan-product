@@ -151,6 +151,11 @@ class TestRedirectDestination:
             "<p>If you approve, it sends you back to <code>old.test</code>, "
             "over a connection that is not secure.</p>"
         )
+        # CXO: only plain http is called not secure; another scheme with a host is not.
+        assert redirect_destination("myapp://example.test/cb") == ("example.test", False, False)
+        assert mcp_oauth._destination_html("myapp://example.test/cb") == (
+            "<p>If you approve, it sends you back to <code>example.test</code>.</p>"
+        )
         with pytest.raises(ValueError):
             redirect_destination("myapp:/cb")
 

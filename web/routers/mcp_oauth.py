@@ -395,7 +395,9 @@ def redirect_destination(redirect_uri: str) -> tuple[str, bool, bool]:
     shown = f"[{host}]" if ":" in host else host
     if parts.port is not None and parts.port != _DEFAULT_PORTS.get(parts.scheme):
         shown = f"{shown}:{parts.port}"
-    return shown, local, (parts.scheme != "https" and not local)
+    # CXO (2642): "not secure" is a claim about plain http only. Any other scheme with a
+    # host (registration refuses them; an old row might hold one) gets the plain sentence.
+    return shown, local, (parts.scheme == "http" and not local)
 
 
 def _destination_html(redirect_uri: str) -> str:
