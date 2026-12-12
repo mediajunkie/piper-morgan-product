@@ -57,13 +57,50 @@ def test_listed_paths_exist():
     assert not missing, f"guard-files.txt names missing paths: {missing}"
 
 
-def test_workflow_paths_match_the_list():
-    """The workflow's path filter is the list plus the folder, never typed apart from it."""
+def _glob_re(glob):
+    out = ""
+    i = 0
+    while i < len(glob):
+        if glob.startswith("**", i):
+            out += ".*"
+            i += 2
+        elif glob[i] == "*":
+            out += "[^/]*"
+            i += 1
+        else:
+            out += re.escape(glob[i])
+            i += 1
+    return re.compile(out + "$")
+
+
+def test_every_guard_path_triggers_the_workflow():
+    """The workflow's path globs cover every guard path, so no guard change skips the check."""
     wf = (ROOT / ".github/workflows/guard-custody.yml").read_text()
     block = wf.split("paths:", 1)[1].split("permissions:", 1)[0]
-    in_wf = set(re.findall(r'^\s*-\s*"([^"]+)"\s*$', block, re.M))
-    listed = cct.guard_paths(cct.LIST.read_text())
-    assert in_wf == listed | {"scripts/git-hooks/**"}
+    globs = [_glob_re(g) for g in re.findall(r'^\s*-\s*"([^"]+)"\s*$', block, re.M)]
+    guards = cct.all_guards(cct.LIST.read_text(), (ROOT / cct.LINT).read_text())
+    guards |= {"scripts/git-hooks/pre-push", ".token-lint-baseline.txt"}
+    uncovered = sorted(g for g in guards if not any(r.match(g) for r in globs))
+    assert uncovered == []
+
+
+def test_push_gates_are_guards():
+    """Arch 01M9M4E6FF: the gates and their data need a custody read too."""
+    guards = cct.all_guards(cct.LIST.read_text(), (ROOT / cct.LINT).read_text())
+    for p in (
+        "scripts/run-push-gates.sh",
+        "scripts/ratchet_ceilings.json",
+        "scripts/token_lint.py",
+    ):
+        assert cct.is_guard(p, guards), p
+    assert cct.is_guard(".token-lint-baseline.txt", guards)
+    assert not cct.is_guard("docs/x.md", guards)
+    assert not cct.is_guard("scripts/some_new_tool.py", guards)
+
+
+def test_lint_gates_read_from_lint_yml():
+    text = "jobs:\n  x:\n    steps:\n      - run: |\n          python scripts/a_lint.py --all\n"
+    assert cct.lint_gates(text) == {"scripts/a_lint.py"}
 
 
 def test_bad_range_cannot_measure():

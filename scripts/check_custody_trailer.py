@@ -3,8 +3,15 @@
 
 Concept: docs/internal/operations/guard-install-route-setup-2026-12-11.md (step 4)
 
-Every non-merge commit in RANGE that touches scripts/git-hooks/ or a path in
-scripts/git-hooks/guard-files.txt must carry a trailer
+Every non-merge commit in RANGE that touches a guard must carry a trailer. A guard is:
+- anything under scripts/git-hooks/, or a path in scripts/git-hooks/guard-files.txt (the
+  hooks and the guard scripts they load);
+- the push gates and their data (Arch 01M9M4E6FF): the gate scripts lint.yml runs as
+  `python scripts/X.py` (read from lint.yml at run time, the same list run-push-gates.sh
+  reads), lint.yml itself, the fixed push-gate files in PUSH_GATES, and the baseline and
+  ceiling files the gates read (BASELINE).
+
+The commit needs
 
     Custody-Read: <mail id>
 
@@ -33,6 +40,21 @@ ROOT = Path(__file__).resolve().parent.parent
 HOOKS_DIR = "scripts/git-hooks/"
 LIST = ROOT / "scripts/git-hooks/guard-files.txt"
 ID = re.compile(r"^Custody-Read:\s*(01[0-9A-HJKMNP-TV-Z]{24})\s*$", re.M)
+LINT = ".github/workflows/lint.yml"
+GATE_LINE = re.compile(r"^[ \t]+python (scripts/[A-Za-z0-9_./-]+\.py)", re.M)
+PUSH_GATES = {
+    LINT,
+    "scripts/run-push-gates.sh",
+    "scripts/run-push-arch-tests.sh",
+    "scripts/check_mypy_gate.py",
+    "scripts/bootstrap-mypy-gate-venv.sh",
+    "tests/test_architecture_enforcement.py",
+    "tests/test_completion_ratchets.py",
+    "scripts/ratchet_ceilings.json",
+    "scripts/check-concept-links-baseline.txt",
+}
+# Root-level gate baselines (.token-lint-baseline.txt and the like): a new entry is a weaker gate.
+BASELINE = re.compile(r"^\.[a-z0-9-]+-baseline\.txt$")
 
 
 def guard_paths(text):
@@ -44,8 +66,16 @@ def guard_paths(text):
     return out
 
 
+def lint_gates(text):
+    return set(GATE_LINE.findall(text))
+
+
+def all_guards(list_text, lint_text):
+    return guard_paths(list_text) | lint_gates(lint_text) | PUSH_GATES
+
+
 def is_guard(path, listed):
-    return path.startswith(HOOKS_DIR) or path in listed
+    return path.startswith(HOOKS_DIR) or path in listed or bool(BASELINE.match(path))
 
 
 def git(*args):
@@ -77,7 +107,7 @@ def main(argv):
         print(__doc__.split("Usage:")[1].split("Exit:")[0].strip(), file=sys.stderr)
         return 3
     try:
-        listed = guard_paths(LIST.read_text())
+        listed = all_guards(LIST.read_text(), (ROOT / LINT).read_text())
         commits = list(commits_in(argv[1]))
     except (OSError, subprocess.CalledProcessError) as e:
         print(f"custody-trailer: could not measure: {e}", file=sys.stderr)
