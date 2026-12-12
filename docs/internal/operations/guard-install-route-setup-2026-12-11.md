@@ -87,6 +87,12 @@ Each step names its owner, what it produces, and the check that closes it. Steps
 
 **Step 2 status (12-11): CLOSED.** HOST passed the diff (01M9M48D9D) and also ran the 2603/2624 harness on the folder's pre-push: 32 passed, 0 failed. Merged to main at `b40a3ca1cf`. The branch was `cio/guard-folder-step2` (`3ad05a4144`). `commit-msg` changed mode only (content identical to `.git/hooks`). `post-commit` matches `.git/hooks` plus one `Concept:` comment line, which the concept-links ratchet requires. All 15 push gates passed. Diff: `git diff origin/main...cio/guard-folder-step2`.
 
+**Step 3 status (12-11): CLOSED.** HOST's custody read passed it (01M9M5NSNC) after one fix: on the clone route, a guard file missing from the clone refuses the commit or push (`guard_missing`), where before it waved it through. The old route is unchanged.
+- Each hook (`pre-commit`, `commit-msg`, `post-commit`, `pre-push`) sets `GUARD_ROOT` unconditionally from its own path.
+- `check-branch.sh` and `main-ci-status.sh` take their helpers and workflow files from `GUARD_ROOT` when the hook sets it.
+- `staged_credential_scan.py` gained `--repo`. Without it, run from the clone, it would have scanned the clone's empty index and passed every commit silently.
+- Test: `scripts/git-hooks/test-guard-root.sh`, 7 of 7, including F and G (a guard file removed from the clone is refused). F fails against the pre-fix commit `1e74983ddc`, and the original cases fail against the old hooks.
+
 **Step 4: the CI checks.** Owner: CIO. Reader: HOST (a CI check is a guard).
 - **(a) Trailer check:** a workflow fails any push to main that touches `scripts/git-hooks/` (or a script a hook loads from `guard_root`) without a `Custody-Read: <mail id>` trailer naming a mail id that exists in the mail repo.
   - The list of loaded scripts is read from the hooks, not typed.
@@ -94,6 +100,20 @@ Each step names its owner, what it produces, and the check that closes it. Steps
 - **(b) Offline pin:** a test fails if any file in the folder, or a script it loads, contains a network call or a credential read. It greps for `curl`, `wget`, `gh api`, `requests`, `urllib`, `security find`, and the keychain and `.env` paths, with an allowlist file that HOST reads.
   - One known case: pre-push calls `main-ci-status.sh`, which uses `gh` for the red-main check (2603). That is a network read by design. The pin lists it by name, and HOST decides whether it stays.
 - **Closes when:** both checks run green on main, and a probe push without the trailer goes red.
+
+**Step 4 status (12-11): CLOSED.** HOST's custody read passed it (01M9M5NSNC) after three fixes:
+- the checker's own files are guards;
+- lint.yml's `./scripts/*.sh` and pytest gates are found, with a test that the gates found equal the gate steps (14);
+- this residual is stated.
+
+The roster read is allowed by its exact line only (HOST's ruling). Squash of `cio/guard-step4` (`3a5f47747c`).
+
+**Residual, stated plainly (HOST):** CI checks the trailer's shape, not that the mail exists. A well-formed made-up id passes until the seat-side lookup lands in the commit hook (proposal item 5). Until then the trailer is only as strong as the author's honesty. The paste for xian doesn't wait on the lookup.
+- `scripts/check_custody_trailer.py`, run by `.github/workflows/guard-custody.yml`: each commit touching a guard file needs a trailer with a mail id's shape. CI checks the shape only, per HOST 01M9M48D9D.
+- `scripts/git-hooks/guard-files.txt`: the one list of guard files. The workflow's path filter is pinned to it by a test.
+- `tests/unit/scripts/test_git_hooks_offline.py`: the offline pin, with three named allowances (the two red-main `gh` reads, and `roster_name_check.py`'s hash-file read, which waits on HOST's ruling).
+- Tests: `tests/unit/scripts/test_check_custody_trailer.py`.
+- The landing commit carries HOST's pass as its own `Custody-Read:` trailer.
 
 **Step 5: recovery, written down before the switch.** Owner: CIO writes it, HOST reads it.
 - **Produces:** a two-line recovery for xian, printed on the card beside the paste.
