@@ -50,6 +50,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from services.auth.auth_middleware import JWTClaims, require_admin
+from services.database.connection import session_counts
 
 logger = structlog.get_logger()
 
@@ -281,6 +282,10 @@ async def health(request: Request):
         # Seconds since the process started: a promotion restarts alpha and zeroes the
         # count, so the dispatcher reads this beside it (grant condition 3, CIO 10-21).
         "uptime_seconds": _uptime_seconds(),
+        # Issue 2582 (Arch and HOST, 2026-12-12): sessions asked of the global engine and
+        # event-loop mismatches among them, both since this process started. Counts only.
+        # Read beside `uptime_seconds`: a restart zeroes them. Informational.
+        **session_counts(),
         # #2125: a box that cannot store keys reads degraded before anyone presses Validate,
         # and the promote step's health refusal holds a promotion onto it.
         "credential_store": _credential_store_status(),
