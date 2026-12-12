@@ -4,6 +4,18 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 
 ## Mine when slotted (every issue named in this file re-read 11-28 at START; closed rows removed: 2384, 2364, 2454, 2425, 2470's decline. **12-02 18:46: state of each named issue re-read with `gh`; removed 2475 and 2452 (CLOSED) and the `lead/rerun-served-base` row (both commits are on main); 2195's row rewritten; the four rows below added.** **2026-12-04 21:48 STOP: 22 rows removed or rewritten against `gh` state and the day's log (2513, 2512, 2282, 2471 CLOSED; the ceiling, the second test database and the precheck parity line landed; CXO's search-reply question became 2517); thirteen current rows lead the list.**)
 
+**Added 12-12 START (owner-label check listed these with no row here):**
+
+- **2632 (security fix in hand):** on main, not served. Next: promotion, Web's served check, HOST's read of the served pages; then the full account on the issue and close. The issue stays neutral until then. Trigger: the 12-12 promotion. — **Filed**: 2026-12-12
+- **2631 (/lists heading is a button):** on main, not served. Next: promotion, Web's keyboard walk, CXO's line on the look; then close. Trigger: the 12-12 promotion. — **Filed**: 2026-12-12
+- **2636 (follow-up read of the remaining template lines):** mine, unblocked; start with `templates/integrations.html`. Trigger: this session, after 2564. — **Filed**: 2026-12-12
+- **2618 (touch sizes on sign-in pages):** served; waits on xian's phone check (Exec, 01M9M2217X). Follow-up 2627. — **Filed**: 2026-12-12
+- **2627 (setup page: two fields set text size in a style attribute):** small, mine, unblocked; with the next change to the setup page or after 2636. Trigger: this session if time, else the next fresh session. — **Filed**: 2026-12-12
+- **2622 (delete a conversation for good):** served; waits on HOST's go for xian's `--write` run and HOST's two reads; then close. — **Filed**: 2026-12-12
+- **2625 (mobile prototype lock file, 161 Dependabot alerts):** waits on xian's delete-or-keep word (through Exec). — **Filed**: 2026-12-12
+- **2616 (CALL-RECORD, V1 child, one migration):** not started; a migration, so Arch's shape first and PM's word for the promotion. Trigger: after 2580 step 2. — **Filed**: 2026-12-12
+- **2564 (remove the five CLI document commands):** Arch confirmed 12-12 (01M9NAFW58); building this fire. — **Filed**: 2026-12-12
+
 **Rewritten 12-07 08:21 (START fire); read these first:**
 
 - **P0 "standup identity": ON BETA 12-08 (promotion 24, `a137462ad6`); HOST and Arch passed the diff; signed out all five standup routes answer 401.** Open: HOST's custody read on beta; after it, add the decisions.log line (the details may go public then, Exec 01M9BTY9KW) and ask PPM for a record issue; a signed-in 403 check needs two test accounts (Web, if Exec asks). — **Filed**: 2026-12-08

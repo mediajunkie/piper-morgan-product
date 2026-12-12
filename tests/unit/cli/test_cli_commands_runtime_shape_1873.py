@@ -11,7 +11,7 @@ ever assigned.
 This file adds two instruments, run BEFORE any fix in the same investigation
 so the findings are real (not narrated):
 
-1. **Entry-shape construction** -- for each of the 8 cli/commands/*.py
+1. **Entry-shape construction** -- for each of the 7 cli/commands/*.py
    modules, exercise its actual argparse/click entry point far enough to
    prove the parser/group constructs (a `--help` invocation reaches
    `parser.exit()`/click's help path *after* every subparser, subcommand,
@@ -33,9 +33,10 @@ so the findings are real (not narrated):
    legitimate pattern as a false positive while still catching an attribute
    that is NEVER assigned anywhere, which is the actual #1873 defect shape).
    The set difference (loads - stores) is the unassigned-attribute finding.
-   Denominator: every top-level class with an `__init__` across all 8
-   modules (modules with no such class -- documents.py, keys.py --
-   contribute 0 handler classes and are counted, not silently omitted).
+   Denominator: every top-level class with an `__init__` across all 7
+   modules (a module with no such class -- keys.py -- contributes 0
+   handler classes and is counted, not silently omitted). documents.py
+   was the eighth; it was removed with its entry here (issue 2564).
 
 3. **Signature-bind check** -- for the two commands #1873 named as having
    signature drift (keys.py's calls into UserAPIKeyService; notion.py's
@@ -161,7 +162,6 @@ ENTRY_SHAPE_CHECKS: dict[str, Callable[[], None]] = {
     "cli.commands.cal": lambda: _run_argparse_help(
         "cli.commands.cal", is_async=True, argv_prog="cal.py"
     ),
-    "cli.commands.documents": lambda: _run_click_help("cli.commands.documents", "documents"),
     "cli.commands.issues": lambda: _run_click_help("cli.commands.issues", "issues"),
     "cli.commands.keys": _check_keys_entry_shape,
     "cli.commands.notion": lambda: _run_argparse_help(
@@ -226,8 +226,8 @@ def _discover_handler_classes(module_name: str) -> dict[str, tuple[set[str], set
     module's source that defines __init__ (the handler-class shape this
     codebase's cli/commands/*.py files use: NotionCommand, StandupCommand,
     IssuesCommand, CalendarCommand, PersonalityCLI, PublishCommand). A
-    module with no such class (documents.py's bare click functions,
-    keys.py's bare async functions) contributes an empty dict -- counted in
+    module with no such class (keys.py's bare async functions)
+    contributes an empty dict -- counted in
     the denominator, not silently skipped."""
     stem = module_name.rsplit(".", 1)[-1]
     source_path = COMMANDS_DIR / f"{stem}.py"
@@ -272,7 +272,7 @@ def _discover_handler_classes(module_name: str) -> dict[str, tuple[set[str], set
 
 
 def _all_handler_classes() -> list[tuple[str, str, set[str], set[str]]]:
-    """Flatten to (module_name, class_name, loads, stores) across all 8
+    """Flatten to (module_name, class_name, loads, stores) across all 7
     modules -- the denominator for the unassigned-attr finding."""
     rows = []
     for module_name in COMMAND_MODULES:
