@@ -524,7 +524,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #2558 | EPIC D6: What Piper kept is visible and removable, per document; removal never touches the original (ratified epic, xian 12-05; created by PPM 16:50) | — |
 | #2559 | EPIC D7: Long documents read whole: summaries (served 12-05) and questions in pieces (ratified epic, xian 12-05; created by PPM 16:50) | — |
 | #2560 | EPIC D8: Document viewer and lifecycle (ratified epic, xian 12-05; created by PPM 16:50) | — |
-| #2564 | CLI document commands all fail at bind since the operator seam went; PPM's call: remove (no person uses them; 2244's served check moves to a web upload), Arch confirms (filed by Lead 12-06; placed by PPM 07:15; owner:arch) | — |
+| #2564 | CLI document commands all fail at bind since the operator seam went; PPM's call: remove (no person uses them; 2244's served check moves to a web upload), Arch confirmed the mechanism 12-12 (01M9NAFW58), Lead builds, routine (filed by Lead 12-06; placed by PPM 07:15; owner:lead) | — |
 
 ### Dist: Distribution (11)
 
