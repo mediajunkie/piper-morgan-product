@@ -1395,7 +1395,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1509	CLOSED	Production	PROD-TRUST - Trust + Learning Continuation	TRUST-CONSENT: consent gate + capability legibility — one feature (Jake alpha FTUX; PPM's hold-a-release item)	journey:get-work-done,promise:T4-asks-before-acting,surface:mcp,surface:web		COMPLETED
 1514	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Published OAuth apps for ALL FOUR core connectors (Calendar, Slack, GitHub, Notion) — kill bring-your-own-client setup	enhancement,journey:connect-a-source,owner:ppm,surface:web	2174	
 1515	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Conversation switching flash-rebuilds the entire screen — PM: 'a distracting, sloppy, unprofessional experience'	bug,journey:get-work-done,owner:ppm,surface:web		
-1516	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Conversation delete/archive have NO reachable UI — the affordances live in home.html's superseded sidebar, while the nav rail everyone sees (#1280) renders bare titles	bug,journey:manage-my-data,owner:lead,surface:web		
+1516	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	Conversation delete/archive have NO reachable UI — the affordances live in home.html's superseded sidebar, while the nav rail everyone sees (#1280) renders bare titles	bug,journey:manage-my-data,surface:web		COMPLETED
 1519	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Insight Journal page ignores the design system — PM: 'designed randomly… breaks the nav. Really goofy looking'	journey:get-work-done,owner:ppm,surface:web		
 1523	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	SessionTimeout.logoutUrl points at nonexistent /logout UI route — works only via the login-bounce accident	journey:come-back,owner:ppm,surface:web		
 1524	CLOSED	MVP	Beta Blockers - Hard Gates Only	GitHub query cohort (PRs/milestones/releases/labels/branches) returns success=True on failure — and existing tests ASSERT the lie			COMPLETED
@@ -2417,7 +2417,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2618	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Sign-in, reset and setup pages: controls below touch size on a phone (epic 2591)	UX,owner:lead		
 2619	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	DELETE-SAYS-WHAT-IT-DOES: /privacy says settings and linked repositories are removed on delete; settings have no delete route and repositories are only deactivated	owner:lead		COMPLETED
 2620	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Learning page export says 'Data exported successfully' without checking the server's answer	owner:lead		COMPLETED
-2621	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	STANDUP-AT-REST: standup conversation turns, the generated standup and its context are stored as plain text; the pages say conversations are encrypted	owner:lead		
+2621	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	STANDUP-AT-REST: standup conversation turns, the generated standup and its context are stored as plain text; the pages say conversations are encrypted	owner:lead		COMPLETED
 2622	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	CONVERSATION-DELETE-FOR-GOOD: the Terms promise deleting a conversation for good before Production; today's delete is a soft delete with no purge	owner:lead		
 2623	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Privacy settings page calls Documents 'the Files page' and Learning 'the learning dashboard'	UX,owner:lead		COMPLETED
 2624	OPEN	Production	PROD-TECHDEBT - General Cleanup	MIGRATION-GREEN-BRANCH-HOOK: pre-push refuses a migration to main unless its tip has a green Tests run (2603 follow-up)	owner:cio		
@@ -2426,4 +2426,8 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2627	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Setup page: two fields set their text size in a style attribute, forcing an !important in auth.css	owner:lead		
 2628	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P1: products and projects, many to many (neither derives from the other)	epic,owner:ppm		
 2629	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P2: Piper proposes a project's associations, the person ratifies	epic,owner:ppm		
-2630	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P3: simple lists exposed (define 'exposed' first: lists are already stored, routed and in the nav)	epic,owner:ppm		
+2630	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P3: lists from chat (make a list, add, read and remove items by name); the /lists page already exists	epic,owner:ppm		
+2631	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] /lists: a list's items open only by clicking a heading that isn't a button (no keyboard or screen-reader path)	UX,owner:lead		
+2632	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Security fix in hand: details after it is served	bug,owner:lead		
+2633	OPEN	Production	PROD-TECHDEBT - General Cleanup	Routing corpora: a shrink-only row floor, so a removed corpus row fails the build	architecture,owner:ppm		
+2636	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Follow-up to 2632: read the remaining listed template lines one by one	owner:lead		

@@ -12,6 +12,17 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Landed 12-11 after the START:** 2606 part two `04efd48090` (closed); mail4 NOT SENT `79bda0749f` (first live use 11:15 showed the held send plainly); 2624 `b20545a82e` (open for the install; wording fix `94dba9e6ee`).
 
+**Item 10, guard install route (xian YES 12-11 19:05, Exec 01M9M3ER8A; plan `docs/internal/operations/guard-install-route-setup-2026-12-11.md`):**
+  - step 1 with Pard (mediajunkie `1a8895b85e`; HOST reads the job before it loads);
+  - step 2 CLOSED (merged `b40a3ca1cf`);
+  - steps 3 and 4 CLOSED (`c0c6deb2a5`, `c207ef11c0`, trailer HOST 01M9M5NSNC); the Guard custody workflow is live (first run green);
+  - waiting on HOST's read of Pard's job and the undo line (01M9M6C5N3), then Exec cards xian: load the job, two runs, the switch, the undo line;
+  - day 1 after the switch: archive the old `.git/hooks` (dated suffix, not deleted);
+  - 2634 (`cio/2634` e51c09fdb6) and 2635 (`cio/2635` 32f487b598) built, waiting on HOST (01M9M6M4SV).
+  - step 5 recovery text in the plan, HOST to read;
+  - step 6 xian's paste only after 1 to 5 close;
+  - step 7 a day later.
+
 **With xian (via Exec): root-cause proposal** (xian's 12-11 18:28 direction; `docs/internal/operations/recurring-patterns-root-cause-proposal-2026-12-11.md`, sent 01M9M21PSZ, updated 01M9M245E5): asks are the shape, item 10 (guard install route) and the sprint 4 process goal. Build nothing before his answer; first batch on yes is mail4 items 1, 2, 11 and 12 (HOST reads each diff). Weekly claims count at Monday START now uses the proposal's method (review + omnibus + subjects), not subjects alone. **With xian (via Exec):** 2608 trial decision (01M9K8HZTR; smallest answer: "(a) yes", "(a) and (b) yes" or "no"). 2611 row 1: Exec carded "I'll run it"; script `dev/active/list-seat-permissions-2611.py` (untested; HOST passed it 01M9KTVQEE; paste line in 01M9KT6XDT). xian's output goes to a private note; HOST writes a per-seat summary; CIO then writes row 1 on the issue from that summary only (no rule text).
 
 **Waiting on others:**

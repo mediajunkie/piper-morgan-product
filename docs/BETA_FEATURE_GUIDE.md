@@ -261,12 +261,10 @@ Piper is designed to be accessible:
 
 | Data | Protection |
 |------|------------|
-| Chat messages and Piper's replies, uploaded files, your AI provider key and connected-account access | Encrypted when stored |
+| Chat messages and Piper's replies, standups, uploaded files, your AI provider key and connected-account access | Encrypted when stored |
 | Passwords | Stored only as a one-way hash |
 | Sessions | Sign-in tokens that expire |
 | Your data | Each account sees only its own |
-
-Standups aren't encrypted yet, and we're fixing that.
 
 ### What's Not Encrypted by the App
 
