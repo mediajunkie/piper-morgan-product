@@ -2431,6 +2431,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2632	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Security fix in hand: details after it is served	bug,owner:lead		COMPLETED
 2633	OPEN	Production	PROD-TECHDEBT - General Cleanup	Routing corpora: a shrink-only row floor, so a removed corpus row fails the build	architecture,owner:ppm		
 2636	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Follow-up to 2632: read the remaining listed template lines one by one	owner:lead		
-2638	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Slack settings: a failed channel load shows a technical message instead of our own sentence	owner:lead		
+2638	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Slack settings: a failed channel load shows a technical message instead of our own sentence	owner:lead		COMPLETED
 2639	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Templates: a per-file census of link and address writes, like the HTML one	owner:lead		
 2640	OPEN	Production	PROD-INFRA - Infra & Security Hardening	The log redaction filter covers more forms of a secret	owner:lead		
+2641	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Served reads waiting on a beta condition (GitHub reconnected, sharing on), carried from 2632 and 2636	owner:web		
