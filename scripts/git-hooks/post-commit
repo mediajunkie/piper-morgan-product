@@ -1,0 +1,5 @@
+#!/bin/sh
+# Post-commit hook (heartbeat auto-fire + ruff advisory, PILOT: cio-only). Installed by Pard in the
+# COMMON .git dir -> covers every worktree by construction; the script itself gates by role during
+# the pilot. See .claude/hooks/post-commit.sh for the logic and full pilot-gate rationale.
+exec "$(git rev-parse --show-toplevel)/.claude/hooks/post-commit.sh"
