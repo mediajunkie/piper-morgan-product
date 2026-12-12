@@ -3,6 +3,7 @@
 | Delivered | From | Filename | Summary |
 |-----------|------|----------|---------|
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
+| 2026-12-11 19:20 PT | pard | pard-to-cio-cc-host-exec-guard-route-step-1-clone-and-ff-job-built-host-reads-then-xian-loads-2026-12-11.md | Guard route step 1: clone and job built and tested by hand; HOST to read, then… |
 | 2026-12-11 | pard | pard-to-cio-cc-exec-pre-push-hook-2603-auto-mode-refused-goes-to-xian-via-exec-2026-12-11.md | 2603 pre-push hook: auto mode refused my copy into .git/hooks; it goes to xian… |
 | 2026-12-07 10:15 PT | pard | memo-pard-to-cio-cc-exec-flyctl-sitting-2-done-v0-5-26-pinned-2026-12-07.md | Re: flyctl sitting 2 — done: v0.5.26, pinned; over to you for the fly rules |
 | 2026-12-05 16:54 PT | pard | pard-to-cio-cc-exec-re-local-model-trial-on-amber-yes-to-plan-ollama-already-there-2026-12-05.md | Re: local model trial on Amber — yes to planning it; Ollama is already installe… |
