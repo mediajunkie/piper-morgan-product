@@ -10,8 +10,37 @@
 # wrapper; CLAUDE.md's raw `git push origin HEAD:main` is the same command without
 # the retry). Test: scripts/test-push-main.sh. Canonical since 2026-10-14 (Lead, CIO methodology audit R9); the
 # earlier wrappers safe-push.sh / commit.sh / pull.sh / preserve.sh were retired then.
+#
+# Issue 2645 (HOST, 2026-12-12): `push-main.sh --suite-result FILE` ties a landing to a full-suite
+# run. FILE is the saved output of `scripts/run-sweep.sh full`. Before anything is pushed it must
+# (1) open with run-sweep's "run-sweep full: commit=<sha> dirty=0" line, (2) name a commit that is
+# in the history being pushed, and (3) pass scripts/check_fullsuite_backlog.py. Any miss exits 2
+# and pushes nothing. Without the option the script behaves as before.
 set -u
 MAX=${MAX_RETRIES:-4}
+SUITE_RESULT=""
+if [ "${1:-}" = "--suite-result" ]; then
+  SUITE_RESULT="${2:-}"
+  [ -n "$SUITE_RESULT" ] || { echo "push-main: --suite-result needs a file; nothing pushed" >&2; exit 2; }
+fi
+if [ -n "$SUITE_RESULT" ]; then
+  refuse() { echo "push-main: suite result refused ($1); nothing pushed" >&2; exit 2; }
+  [ -r "$SUITE_RESULT" ] || refuse "cannot read $SUITE_RESULT"
+  STAMP=$(grep -m1 '^run-sweep full: commit=' "$SUITE_RESULT") || refuse "no 'run-sweep full: commit=' line, so what it ran on is unknown"
+  RAN_ON=$(printf '%s' "$STAMP" | sed -E 's/^run-sweep full: commit=([0-9a-f]*) dirty=.*$/\1/')
+  DIRTY=$(printf '%s' "$STAMP" | sed -E 's/^.* dirty=([0-9]*).*$/\1/')
+  [ "${#RAN_ON}" = 40 ] || refuse "the commit in its first line is not a full hash"
+  [ "$DIRTY" = 0 ] || refuse "it ran on a tree with $DIRTY uncommitted change(s)"
+  git merge-base --is-ancestor "$RAN_ON" HEAD 2>/dev/null || refuse "it ran on ${RAN_ON:0:10}, which is not in the history being pushed"
+  JUDGE="$(cd "$(dirname "$0")" && pwd)/check_fullsuite_backlog.py"
+  if ! JOUT=$(python3 "$JUDGE" "$SUITE_RESULT" 2>&1); then
+    printf '%s\n' "$JOUT" >&2
+    refuse "the full-suite judge did not pass it"
+  fi
+  # Arch, 2026-12-12: the count keeps "commits added after the run" visible at every landing.
+  # Nothing is enforced on it; a large number is the signal to run the suite again.
+  echo "push-main: suite result accepted (ran on ${RAN_ON:0:10}, judge passed; $(git rev-list --count "$RAN_ON"..HEAD) commit(s) since the run)"
+fi
 # A race is only git's own rejection of the ref update: a "[rejected]" or "[remote rejected]" line
 # naming fetch first, non-fast-forward or a ref lock, or a local tracking-ref lock after the push.
 # Matching words anywhere in the output (the form before 2574) also matched a hook's own message
