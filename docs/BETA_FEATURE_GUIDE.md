@@ -266,8 +266,6 @@ Piper is designed to be accessible:
 | Sessions | Sign-in tokens that expire |
 | Your data | Each account sees only its own |
 
-Standups aren't encrypted yet, and we're fixing that.
-
 ### What's Not Encrypted by the App
 
 To-dos, projects, lists and account details are stored but not encrypted by the app. Everything lives on our hosting provider, Fly.io, in San Jose, California. See [Terms](https://pipermorgan.ai/terms/) and [Privacy](https://pipermorgan.ai/privacy/) for what we keep and for how to leave with your data.
