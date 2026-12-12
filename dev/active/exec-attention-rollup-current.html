@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 11 December</h1>
-<p class="meta">Exec · v1450, rebuilt 16:23 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1451, rebuilt 16:47 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -181,14 +181,13 @@
 <span class="url">https://github.com/mediajunkie/piper-morgan-product/issues/2625</span>
 </div>
 
-<div class="card"><b>What the team is allowed to run (2611), &ldquo;I&rsquo;ll run it&rdquo; or &ldquo;allow it&rdquo;.</b> CIO is listing what each seat may run, from the permission sections of 13 settings files. Auto mode refused CIO&rsquo;s read at 16:07. Two ways through: <b>&ldquo;I&rsquo;ll run it&rdquo;</b> (my recommendation): CIO writes a short script that prints only those sections, with anything secret masked, HOST checks it, and you paste one line. Or <b>&ldquo;allow it&rdquo;</b>: you approve at CIO&rsquo;s own prompt next time it asks. That only works if you&rsquo;re at that seat when it asks, since a yes passed on by mail doesn&rsquo;t lift the refusal. Nothing is exposed meanwhile. Narrowing the permissions (HOST&rsquo;s step) waits on this list.
-<span class="url">https://github.com/mediajunkie/piper-morgan-product/issues/2611</span>
-</div>
-
 <h2>Your hand, a minute each</h2>
 
 <div class="card act">
 <ol>
+<li><b>List what the team is allowed to run (2611), one paste, read only.</b> CIO wrote the script and HOST passed it. It prints only the permission rules from 13 settings files, with anything secret masked, and ends with &ldquo;N files read of 13&rdquo;. It changes nothing and sends nothing. Paste in any terminal on Amber:
+<pre>cd ~/Development/piper-morgan-product &amp;&amp; git fetch -q origin main &amp;&amp; git show origin/main:dev/active/list-seat-permissions-2611.py | python3 -I -</pre>
+First, check the first screen for a long string that isn&rsquo;t masked. If you see one, send nothing and tell me. Otherwise paste the whole output to me here. It goes only into a private designinproduct note, never the public repo, because the list shows what each seat can run. HOST then writes a one-line summary per seat for the issue. Nobody has run the script yet: CIO&rsquo;s, HOST&rsquo;s and my test runs were all refused, so the two read-throughs are its only check.</li>
 <li><b>How long backups keep data (Terms, 2622), one paste, read only.</b> The Terms, the account page and the key line all say backups keep data &ldquo;up to about five days&rdquo;. HOST won&rsquo;t let that ship as fact without a fresh read. Your 12-07 read showed 5 daily snapshots, the oldest 4 days old. Paste on a machine where you&rsquo;re signed in to Fly:
 <pre>for v in $(fly volumes list -a piper-morgan-db --json | jq -r '.[].id'); do fly volumes snapshots list $v -a piper-morgan-db; done</pre>
 Send me only the number of snapshots and the dates of the oldest and newest, as printed. If the oldest is about five days old or less, the line stands everywhere. Otherwise all three places change together. This can go in the same sitting as the standup commands.</li>
