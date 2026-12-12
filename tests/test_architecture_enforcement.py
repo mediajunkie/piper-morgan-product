@@ -7707,7 +7707,11 @@ class TestGuidedProcessStartersRegistered1867:
                 "standup",
             ),
             ("services/intent/intent_service.py", "_process_intent_internal", "standup"),
-            ("services/intent/intent_service.py", "_handle_standup_query", "standup"),
+            # Issue 2580 step 2 (2026-12-12): the standup handlers moved to
+            # services/intent_service/handlers/standup.py with their bodies unchanged, so
+            # _handle_standup_query's entry is now handle_standup_query in that file. The
+            # methods left in the chat module are delegators, which the scan skips.
+            ("services/intent_service/handlers/standup.py", "handle_standup_query", "standup"),
         }
     )
 
@@ -9409,8 +9413,11 @@ class TestBinderFileRatchet:
         "services/intent_service/classifier.py": 51,
         # Issue 2580 step 1: 34 -> 19 + 15. The GitHub issue handlers moved to the handlers
         # module and their 15 binders moved with them; the chat-path total is still 34.
-        "services/intent/intent_service.py": 19,  # 2460: three write parses moved to typed_issue_number
+        # Issue 2580 step 2 (standup): 19 -> 17 + 2. Two binders moved with the standup
+        # handlers; the chat-path total is unchanged.
+        "services/intent/intent_service.py": 17,  # 2460: three write parses moved to typed_issue_number
         "services/intent_service/handlers/github_issues.py": 15,
+        "services/intent_service/handlers/standup.py": 2,
         "services/intent_service/todo_handlers.py": 33,
         "services/intent_service/reminder_clear.py": 18,
         "services/intent_service/repo_clarification.py": 14,
