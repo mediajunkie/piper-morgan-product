@@ -10,6 +10,15 @@ handler must be one of the listed ones, all read on 2026-12-12 as server-made id
 A new expression fails here until someone reads it and either moves it to a data attribute or
 adds it below with its reason.
 
+What the list rests on (HOST, 2026-12-12): the ids are safe because a create route issues them,
+not because the page checks them. On 2026-12-12 no request model of a create route in
+``web/api`` carried an id field, and the domain models make their own (``uuid4`` defaults, the
+upload route's ``uuid4``, the analyzer's ``_next_hint_id``). ``escapeAttr`` around an entry is
+for the attribute it sits in; it is not what makes the value safe inside the handler.
+
+The list only shrinks (Arch, 2026-12-12). New code writes no interpolation inside a handler at
+all, not even an id: ``data-`` plus ``this.dataset``.
+
 The runtime half is ``tests/frontend/unit/handler-data-attributes-2636.test.js``.
 """
 
@@ -20,8 +29,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 
-_HANDLER = re.compile(r"""\bon[a-z]+\s*=\s*(['"])((?:(?!\1).)*\$\{.*)""")
-_EXPRESSION = re.compile(r"\$\{([^}]*)\}")
+_HANDLER_START = re.compile(r"""\bon[a-z]+\s*=\s*(['"])""")
+_JINJA = re.compile(r"\{\{.*?\}\}", re.DOTALL)
 
 # expression -> why it is safe inside a handler
 ALLOWED: dict[str, str] = {
@@ -37,6 +46,7 @@ ALLOWED: dict[str, str] = {
     "escapeAttr(file.file_id)": "a file's server-made id",
     "escapeAttr(kind)": "the page's own fixed word for the row's kind",
     "hint.id": "a preference hint's server-made id",
+    "{{ hint.id }}": "the same id in the server-side partial, which no template includes today",
     "i": "an index into the page's own array",
     "integration.name": "a registry key; a card whose name fails ^[a-z0-9_-]+$ is not drawn",
     "API_KEY_INTEGRATIONS.includes(integration.name) ? 'disconnectAPIKeyIntegration' : "
@@ -44,32 +54,55 @@ ALLOWED: dict[str, str] = {
 }
 
 
-def _handler_text(quote: str, rest: str) -> str:
-    """The attribute's value: up to its closing quote, not counting quotes inside ``${...}``."""
-    out, depth, i = [], 0, 0
-    while i < len(rest):
-        if rest.startswith("${", i):
-            depth += 1
-            out.append("${")
-            i += 2
+def _handler_values(text: str) -> list[str]:
+    """Each inline handler's whole value, wherever its closing quote is.
+
+    The value runs from the opening quote to the matching quote, across lines; quotes inside a
+    ``${...}`` do not close it. (Arch, 2026-12-12: a line-at-a-time read passes a handler whose
+    interpolation wraps onto the next line.)
+    """
+    values = []
+    for match in _HANDLER_START.finditer(text):
+        quote, i, depth, out = match.group(1), match.end(), 0, []
+        while i < len(text):
+            if text.startswith("${", i):
+                depth += 1
+                out.append("${")
+                i += 2
+                continue
+            ch = text[i]
+            if depth and ch == "{":
+                depth += 1
+            elif depth and ch == "}":
+                depth -= 1
+            elif ch == quote and depth == 0:
+                break
+            out.append(ch)
+            i += 1
+        values.append("".join(out))
+    return values
+
+
+def _interpolations(value: str) -> list[str]:
+    """The ``${...}`` expressions in a handler's value (nested braces kept whole), and any Jinja
+    ``{{ ... }}``: autoescape is HTML escaping too, so it is the same class."""
+    found, i = [], 0
+    while i < len(value):
+        if value.startswith("${", i):
+            depth, j = 1, i + 2
+            while j < len(value) and depth:
+                depth += {"{": 1, "}": -1}.get(value[j], 0)
+                j += 1
+            found.append(" ".join(value[i + 2 : j - 1].split()))
+            i = j
             continue
-        ch = rest[i]
-        if ch == "}" and depth:
-            depth -= 1
-        elif ch == quote and depth == 0:
-            break
-        out.append(ch)
         i += 1
-    return "".join(out)
+    found += [" ".join(m.split()) for m in _JINJA.findall(value)]
+    return found
 
 
 def _expressions_in(text: str) -> list[str]:
-    found = []
-    for line in text.splitlines():
-        match = _HANDLER.search(line)
-        if match:
-            found += [e.strip() for e in _EXPRESSION.findall(_handler_text(*match.groups()))]
-    return found
+    return [expr for value in _handler_values(text) for expr in _interpolations(value)]
 
 
 def _all() -> dict[str, list[str]]:
@@ -98,6 +131,17 @@ def test_the_check_sees_the_shapes_this_issue_removed():
     assert any(e.startswith("JSON.stringify(integ)") for e in found)
     assert any(e.startswith("escapeHtml(name)") for e in found)
     assert "escapeAttr(x.name)" not in found
+
+
+def test_the_check_reads_a_handler_that_wraps_onto_the_next_line():
+    wrapped = """<button onclick="remove('${row.id}',
+                 '${escapeHtml(row.name)}')">"""
+    assert _expressions_in(wrapped) == ["row.id", "escapeHtml(row.name)"]
+
+
+def test_the_check_reads_a_jinja_value_inside_a_handler():
+    assert _expressions_in("""<a onclick="go('{{ item.name }}')">""") == ["{{ item.name }}"]
+    assert _expressions_in("""<a onclick="go()" title="{{ item.name }}">""") == []
 
 
 def test_every_expression_inside_a_handler_is_a_listed_id_or_fixed_word():
