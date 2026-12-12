@@ -12,6 +12,8 @@ response behavior, the dispatch rail, prompt vocabulary, routing tests — read 
 first. If your change makes it stale, update it in the same commit (agent-who-notices
 rule applies).
 
+**Where a handler's body lives (issue 2580, from 2026-12-11).** The chat module is being split by intent family (plan: `docs/internal/architecture/plan-2580-chat-module-extraction-2026-12-09.md`). A handler named below as `IntentService._handle_x` may now be a one-line delegator, with its body in `services/intent_service/handlers/<family>.py` as `handle_x(svc, ...)`. Moved so far: the GitHub issue handlers (create, update, close, reopen, comment, review, list, with `_slotfill_issue_request` and `_router_list_issue_args`), in `handlers/github_issues.py`. Dispatch and registration are unchanged. A test that pins what a handler's code says reads it by name through `tests/utils/chat_path_source.py`. Moved code reads module-level names from the handlers module, so a test that patches one must patch it there.
+
 ## The chain (in execution order)
 
 A user message traverses up to FOUR dispatch surfaces (plus a Stage-0 resolver in

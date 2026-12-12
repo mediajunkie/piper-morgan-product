@@ -3780,7 +3780,9 @@ class TestExtractionPatternRatchet:
                 ],
             ),
             (
-                "services/intent/intent_service.py",
+                # Issue 2580 step 1: the function moved here with its patterns; the count is
+                # unchanged. (The method left on IntentService is a delegator with none.)
+                "services/intent_service/handlers/github_issues.py",
                 ["_slotfill_issue_request"],  # _qspan + the marker patterns live here
             ),
         ],
@@ -4780,8 +4782,9 @@ class TestUnarmedAskSiteRatchet:
                 "I can close issues! Just tell me the issue number, like 'clo",
             ),
             (
-                "services/intent/intent_service.py",
-                "IntentService._handle_close_issue_query",
+                # Issue 2580 step 1: moved with the handler; count and fingerprint unchanged.
+                "services/intent_service/handlers/github_issues.py",
+                "handle_close_issue_query",
                 # 2 -> 1 (2026-10-06, CXO 10-05 flag): the multi-match "Which one would
                 # you like to ...?" became a declarative "Say '... issue #N' with the
                 # number you mean." The confirm literal below remains.
@@ -4791,8 +4794,9 @@ class TestUnarmedAskSiteRatchet:
                 "Are you sure you want to close issue #{}: **{}**? Say 'yes, ",
             ),
             (
-                "services/intent/intent_service.py",
-                "IntentService._handle_reopen_issue_query",
+                # Issue 2580 step 1: moved with the handler; count and fingerprint unchanged.
+                "services/intent_service/handlers/github_issues.py",
+                "handle_reopen_issue_query",
                 # 2 -> 1 (2026-10-06, CXO 10-05 flag): the multi-match "Which one would
                 # you like to ...?" became a declarative "Say '... issue #N' with the
                 # number you mean." The confirm literal below remains.
@@ -9320,7 +9324,10 @@ class TestBinderFileRatchet:
     CEILINGS = {
         "services/intent_service/canonical_handlers.py": 81,
         "services/intent_service/classifier.py": 51,
-        "services/intent/intent_service.py": 34,  # 2460: three write parses moved to typed_issue_number
+        # Issue 2580 step 1: 34 -> 19 + 15. The GitHub issue handlers moved to the handlers
+        # module and their 15 binders moved with them; the chat-path total is still 34.
+        "services/intent/intent_service.py": 19,  # 2460: three write parses moved to typed_issue_number
+        "services/intent_service/handlers/github_issues.py": 15,
         "services/intent_service/todo_handlers.py": 33,
         "services/intent_service/reminder_clear.py": 18,
         "services/intent_service/repo_clarification.py": 14,
