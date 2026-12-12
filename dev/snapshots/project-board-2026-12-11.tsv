@@ -2426,4 +2426,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2627	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Setup page: two fields set their text size in a style attribute, forcing an !important in auth.css	owner:lead		
 2628	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P1: products and projects, many to many (neither derives from the other)	epic,owner:ppm		
 2629	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P2: Piper proposes a project's associations, the person ratifies	epic,owner:ppm		
-2630	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P3: simple lists exposed (define 'exposed' first: lists are already stored, routed and in the nav)	epic,owner:ppm		
+2630	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P3: lists from chat (make a list, add, read and remove items by name); the /lists page already exists	epic,owner:ppm		
+2631	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] /lists: a list's items open only by clicking a heading that isn't a button (no keyboard or screen-reader path)	UX,owner:lead		
