@@ -55,6 +55,7 @@ Its methods group by name into these families (a heuristic split by name; it is 
 - First a sorting read: which are shared helpers, used by several families, and which are handlers. That read is a short note on the issue, and it decides the cut.
 - Helpers move to `services/intent_service/chat_helpers.py` (or join an existing module that already owns the concept).
 - Attention, changes, floor and productivity each become a handlers module.
+- Module-level constants and helpers left behind by step 2's family moves go here too (12-12 ruling, documents move). A constant or helper with exactly one reader moves into that reader's handlers module. One with several readers goes to the shared helpers module. The step 2 moves stay pure function moves, because the checker counts any other changed statement. Known so far: `_clarification_truncation_tail` (read by `handlers/github_issues.py` and the chat module), and `_MAX_DOCUMENT_TITLE_CHARS`, `_MAX_DOCUMENT_TITLE_WORDS` and `_NOT_A_DOCUMENT_NAME_WORDS` (read only by `handlers/documents.py`).
 
 **Step 4: the pipeline, last.**
 - `_process_intent_internal` (2,577 lines) is split into named stages along the routing stack's own layers: pre-classification, classification, the rails, dispatch, and the reply floor.
