@@ -115,6 +115,8 @@ Also in since ratification: mobile epic 2591 (only 2590's tag in sprint 4), the 
    4. the work factored into the Production milestone and sketched into sprints.
    
    **Sprint 4's commitment:** steps 1 to 3 done, and step 4 drafted for xian. The builds it produces are later sprints'.
+
+   **Where it stands (PPM `18:38` 12-11):** documents: steps 1 to 4 done 12-05 (the D epics). Projects: step 1 is xian's 12-05 answers. On 12-11 the narration was dropped as a blocker ("proceed on the understanding developed in the documents chat", Exec 01M9M1B7AC). Step 4 is drafted as three epics: P1 https://github.com/mediajunkie/piper-morgan-product/issues/2628, P2 https://github.com/mediajunkie/piper-morgan-product/issues/2629 and P3 https://github.com/mediajunkie/piper-morgan-product/issues/2630, in E, not in a sprint. Step 3, the projects gap read, is asked of Arch with CXO (PPM's source facts are on each epic). Step 2 for projects is the 'place' design read on P2. Done for this goal: the gap read in, each epic's acceptance revised from it, and the sequence for xian through Exec.
    
    *The text below is the earlier version of this goal, kept for the record:*
    **The document-model discussion: refreshed and held.**
