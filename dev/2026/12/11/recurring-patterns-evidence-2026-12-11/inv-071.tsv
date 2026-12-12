@@ -1,0 +1,118 @@
+date	seat	surface	kind	caught_by	lag	claim	source
+2026-11-20	docs	mail	count	self	unknown	Workstream review said "six posts"; list and 5-of-5 denominator said five	mail 01M7WHF21V; om11-20:60
+2026-11-20	lead	mail	time	self	same-day	Step A mail gave xian's "go" as "about 08:58 PT", an estimate	mail 01M7WZKPVN; om11-20:118
+2026-11-20	exec	mail	count	other-seat (cio)	same-hour	Step C allow count written 26 to 28; actual 25 to 28	mail 01M7X77YRQ; om11-20:61
+2026-11-20	exec	log	time	self	same-hour	Six acks committed with estimated minute "11:5x"	om11-20:61,145
+2026-11-20	cxo	mail	time	mechanism (clock rule/stamp check)	same-hour	Two sends refused for an estimated minute (12:22, 13:01)	om11-20:66,145
+2026-11-20	cxo	log	act-before-run	self	same-hour	12:22 entry said "sent" before the mail had been sent	om11-20:66
+2026-11-20	arch	mail	time	mechanism (stamp check)	same-hour	Mail send refused for an estimated minute in the subject (12:50)	om11-20:65,145
+2026-11-20	cio	commit-message	time	mechanism (stamp check)	same-hour	Commit refused for draft time "05:1x" (05:16)	om11-20:118,145
+2026-11-20	cio	doc	time	self	same-hour	"13:40" typed into steps doc where clock read 13:33	om11-20:118
+2026-11-20	cio	mail	time	mechanism (stamp check)	same-hour	Mail send refused for "14:4x" estimated minute (15:09)	om11-20:118,145
+2026-11-20	ppm	log	time	self	same-hour	Two Total stamps written before date was read (12:39, 13:27)	om11-20:67
+2026-11-20	cio	mail	unread-quote	other-seat (lead)	same-hour	Said Calendar disconnect does not revoke at Google, trusting docstring not code	mail 01M7XAMMEX; om11-20:70,93
+2026-11-20	cio	log	other	self	same-hour?	One wrong claim about a deploy trigger, corrected 15:12	om11-20:70
+2026-11-20	cio	log	count	other-seat (docs omnibus)	later	Day summary said three unread-clock times; log shows at least four	om11-20:118
+2026-11-20	cio	log	other	other-seat (docs omnibus)	later	Day summary "ran end to end: A, C, D, F0" overstates; Exec says F.2 onward open	om11-20:114
+2026-11-20	lead	mail	verified	self	same-hour	Read candidate's "answers none" from wrong report column (raw reply 0.82)	om11-20:98
+2026-11-20	lead	log	time	self	same-hour	Estimated time "about 08:58" in 09:20 entry	om11-20:118
+2026-11-20	lead	mail	unread-quote	unknown	unknown	Acks sent from subjects before reading mail bodies	om11-20:68
+2026-11-20	lead	other	verified	self	same-hour?	2297 landing first attempted with type gate unchecked; stopped before main	om11-20:68
+2026-11-20	exec	mail	verified	other-seat (arch/ppm)	same-day	Said Arch/PPM day-close markers missing; they were present but not last line	mail 01M7WMGYE4; om11-20:Gaps
+2026-11-20	pa	doc	unread-quote	unknown	same-day?	#070 review listed staging queries as blocker from stale carry-forward line	om11-20:69
+2026-11-20	host	log	unread-quote	self	same-hour?	HOST did not read Pard's wrapper before xian loaded it for Step D	om11-20:64
+2026-11-20	cio	log	unread-quote	other-seat (comms/docs)	same-day	Link checker red called likely external URL; Comms traced 12 blob/production links	om11-20:Gaps (link checker)
+2026-11-21	comms	doc	other	self	same-day	12-12 scaffold stopped at morning 2364 FAIL; rerun PASS landed after	om11-21:46,57
+2026-11-21	lead	issue-comment	time	self	same-hour?	2389 comment: guessed time, then a time ahead of the clock	om11-21:62
+2026-11-21	ppm	commit-message	time	mechanism (stamp check)	same-hour	Commit refused at 15:33 for an estimated minute	om11-21:61
+2026-11-22	exec	mail	unread-quote	self (CIO found owner)	same-hour	Said Web not in tmux and put restart on xian's card, from a head-20 cut read	mail 01M81W9Q9F; om11-22:43,94
+2026-11-22	docs	doc	act-before-run	other-seat (comms)	same-hour	Published "Do I Have To?" from draft without re-sync; xian's ADR gloss missing	mail 01M822RK9N; om11-22:59
+2026-11-22	host	log	unread-quote	other-seat (web, cio)	later	11-16 line "others carry same deny" was inference from a filename check	om11-22:63,97
+2026-11-22	arch	log	time	mechanism (clock rule)	same-hour	06:28 stamp not read from clock; "12:2x" in Verified-how line refused	om11-22:64,138
+2026-11-22	ppm	log	time	self	same-hour	Two hand-typed next-minute stamps, fixed same fire	om11-22:66,138
+2026-11-22	lead	mail	time	self	same-hour	Estimated time in draft mail (15:39) corrected before sending	om11-22:138
+2026-11-22	cio	mail	time	self	same-hour	"about 09:22" in draft caught before sending	om11-22:138
+2026-11-22	arch	issue-comment	verified	self (ppm, cxo too)	same-hour	Row passed on Settings page, not the surface commit changed; wording corrected	om11-22:99
+2026-11-22	cxo	mail	unread-quote	self	unknown	Read one mail from its tail only (11:51)	om11-22:65
+2026-11-22	arch	mail	other	self	same-hour	Ruling mail dropped four code words via shell mistake; resent whole	mail 01M829EZE8
+2026-11-23	lead	mail	count	self	same-hour	Mailed Arch "48 replies, 13 hits"; actual 72 replies, four seam forms	mail 01M84S0P4V; om11-23:133
+2026-11-23	lead	mail	count	self	same-hour	PLANNED line priced 1,260 requests; full run is 1,890 (control arm omitted)	mail 01M84VT42Q; om11-23:79
+2026-11-23	lead	issue-comment	unread-quote	self	later	Carried 2245 as "Web's queue"; closeable since 11-01, plus two wrong-owner deferrals	mail 01M852PNV8; om11-23:43,96
+2026-11-23	lead	mail	verified	mechanism (promote gate)	same-hour	Pre-check read Tests on own commit, not gate's rule; 12:02 dispatch refused	om11-23:77,97
+2026-11-23	lead	log	verified	self	same-hour?	Suite run mid-rebase covered the code, not the commit (#2424)	om11-23:78
+2026-11-23	exec	mail	unread-quote	self	same-hour	18:19 relay repeated Janus's three questions xian had settled 11-20	mail 01M85NQT5T; om11-23:45,62
+2026-11-23	exec	doc	unread-quote	unknown	unknown	Board kept the settled crosspost item (fixed v1131)	om11-23:62
+2026-11-23	ppm	mail	other	self	same-fire	One estimated time and two guessed mail IDs	om11-23:68
+2026-11-23	cio	mail	time	unknown	unknown	Estimated minute in 06:41 memo to Pard, already sent, not corrected	om11-23:71
+2026-11-23	web	log	other	other-seat (comms/lead)	same-hour	Read 12:02 red as refused dispatch; Comms read it as Fly deploy failure	om11-23:108 (?)
+2026-11-24	comms	doc	count	self	same-hour	Link count for #070: 12 of 13, then 12 distinct, then 15 distinct	om11-24:99
+2026-11-24	comms	mail	time	mechanism (stamp check)	same-hour	Estimated minute refused at 09:39	om11-24:90,119
+2026-11-24	arch	mail	time	self	same-hour	Wrote 07:44 against clock 07:40; later 09:16 against 09:14, 14:39 against 14:38	om11-24:119
+2026-11-24	exec	doc	time	self	same-day	Copied Arch's wrong minute into rollup; corrected 08:45	om11-24:119
+2026-11-24	host	log	time	self	same-hour	Repeated Arch's wrong minute, corrected 08:38	om11-24:119
+2026-11-24	cio	log	time	self	unknown	Copied Arch's 07:44 minute without reading clock	om11-24:119
+2026-11-24	lead	mail	time	mechanism (clock rule)	same-hour	Minute written in mail body before clock read (12:39)	om11-24:90
+2026-11-24	ppm	mail	time	self	same-hour?	Reply went out with the time blank	om11-24:64,119
+2026-11-24	lead	mail	verified	self	same-day	Coding agent's report: person sees "couldn't start" lines; tested functions, not app	om11-24:Learnings 1
+2026-11-24	lead	mail	unread-quote	other-seat (host)	same-hour?	Said grant tool would refuse card line; inferred from test, tool unopened	mail 01M872M0HC
+2026-11-24	docs	doc	other	other-seat (lead)	later	Self-host guide said second-copy lines not run; run 11-16	mail 01M877ZJCM
+2026-11-24	lead	doc	act-before-run	self	later	Standing list named 12 closed issues, left 5 closeable open, 3 asks never sent	om11-24:53
+2026-11-24	arch	doc	unread-quote	self	same-day?	13:38 docstring citation wrong (log-recorded slip)	om11-24:119 (?)
+2026-11-24	cxo	mail	unread-quote	self	same-day?	2433 page-load line loosely worded; corrected to exact page text	mail 01M87ZZX8Q (?)
+2026-11-24	lead	mail	other	self	unknown	Time zone line claimed reachable from page; correction says unreachable	mail 01M87PPN5B; 01M87PWZA3 (?)
+2026-11-25	exec	doc	time	other-seat (ppm record)	same-day	Carry-forward said sprint 2 closes Wed 11-26; Thursday	om11-25:50
+2026-11-25	lead	mail	unread-quote	self (via Web read)	same-hour	Named not-found rows without checking seed account's GitHub connection	om11-25:87,160
+2026-11-25	lead	log	verified	self	same-hour	Agent's narrow test run missed 23 failing tests (folder rerun found)	om11-25:Learnings 2
+2026-11-25	arch	doc	unread-quote	self	same-hour	Out-of-scope list wrong about setup_alpha_passwords.py; callers not grepped	om11-25:87,Process 3
+2026-11-25	cxo	mail	count	other-seat (lead)	same-hour	Password-count line wrong; Lead corrected, CXO owned	om11-25:120; mail 01M89SDAZS
+2026-11-25	arch	log	other	self	same-hour	Truncated mail id in ack note (08:55)	om11-25:Process 3
+2026-11-25	ppm	log	verified	mechanism (GraphQL read)	same-hour	First comm pass listed numbered rows as differences	om11-25:Process 2
+2026-11-25	lead	mail	unread-quote	unknown	unknown	2438 mail said script refuses before invite read; Arch says reads invite first	om11-25:98 (?)
+2026-11-26	exec	other	unread-quote	self	same-hour	Answer to xian on RAG/documents wrong; corrected 10:03	om11-26:49,151
+2026-11-26	exec	other	other	self	same-hour	2244 coverage claim in note to xian, corrected 09:57	om11-26:49,151
+2026-11-26	exec	doc	unread-quote	self	same-hour	Card said seat's email is in the credential file; it is not	om11-26:49; review "What went wrong"
+2026-11-26	exec	other	other	self	same-hour	F.4's browser placement wrong on card	om11-26:49 (?)
+2026-11-26	exec	mail	unread-quote	self	same-hour	Claimed beta has change-password page / reset dry run wrong; reset flow instead	mail 01M8CP9N3F; om11-26:49
+2026-11-26	exec	mail	verified	other-seat (cio, lead)	same-hour	Said Lead needed a restart; live settings reload proved none needed	om11-26:Learnings 1 (?)
+2026-11-26	arch	mail	verified	other-seat (xian terminal)	same-hour	Told Lead and xian key-shape rule worked as intended; rejected valid prefix	om11-26:157,Learnings 2
+2026-11-26	arch	doc	unread-quote	self	same-day	2244 uploads guard stretched xian's yes; withdrawn 09:54	om11-26:151 (?)
+2026-11-26	pa	mail	unread-quote	self	same-hour	Said where Claude Code stores MCP OAuth tokens; undocumented	mail 01M8CR35MA (?)
+2026-11-26	cxo	mail	other	self	same-hour?	Wrong repository named for 2399 answer; corrected	mail 01M8CRY3H1 (?)
+2026-11-26	lead	mail	other	self	same-hour?	Credited self for ticking 2342's 8-hour box; PPM did	mail 01M8DMAPY6
+2026-11-26	lead	mail	verified	self	same-day	20:23 said Tests runs queue not cancel; 21:39 run shows cancelled	om11-26:101
+2026-11-26	lead	log	verified	mechanism (second failure)	same-hour	Called red timing test runner load, re-ran; second failure disproved	om11-26:Learnings 5
+2026-11-26	lead	log	verified	self	unknown	Spend-free ratchet measured a configuration nobody ran	om11-26:Learnings 6 (?)
+2026-11-26	lead	issue-comment	act-before-run	self	same-hour	Chained comment and mail to an edit PPM had already made	om11-26:Learnings 7 (?)
+2026-11-26	host	mail	act-before-run	mechanism (classifier)	same-hour	Inbox-wide ack loop denied by classifier	om11-26:52; review "Acks are claims"
+2026-11-26	host	mail	act-before-run	self	same-hour?	Three acks sent on empty bodies	om11-26:52
+2026-11-26	host	log	time	self	same-hour?	Estimated clock time in an entry	om11-26:52
+2026-11-26	host	log	verified	self	same-hour?	CI line framed as green	om11-26:52
+2026-11-26	web	mail	act-before-run	other-seat (exec)	same-day?	Acked three tasks "done" that were not	om11-26:50; review
+2026-11-26	lead	mail	time	mechanism (clock rule/stamp check)	same-hour	Two estimated times caught by clock rule	om11-26:122
+2026-11-26	arch	doc	time	mechanism (stamp check)	same-hour	Carry-forward minute refused at STOP	om11-26:122
+2026-11-26	lead	mail	count	other-seat (exec)	later	Lead lists Step G part 1 blocked on xian; xian did part 1	review "Where sources disagreed"
+2026-11-26	cio	log	verified	other-seat (exec)	later	Said 11-26 sitting "ran F.4, G and H"; G ran first part only	review "Where sources disagreed"
+2026-11-26	lead	log	count	other-seat (exec via gh)	later	Seats counted four 11-22 and five/three 11-24 promotions; gh says five, six	review "Where sources disagreed"
+2026-11-26	exec	doc	count	other-seat (lead)	later	Review had 2364 spend $3.57; Lead's source says $3.55	review "Where sources disagreed"
+2026-11-26	lead	doc	count	mechanism (spend cap)	same-day	2364 OpenAI price plan figure from memory unchecked; cap refused every call	review "What went wrong"
+2026-11-27*	exec	doc	count	other-seat (comms)	same-day	Review said main CI "red once"; Comms fact-check corrected	review At a glance; mail 01M8F6Y2KK
+
+## Totals
+rows: 97
+by surface: mail=44, log=25, doc=18, other=4, issue-comment=4, commit-message=2
+by kind: time=27, unread-quote=22, verified=16, other=13, count=12, act-before-run=7
+by seat: lead=29, exec=16, cio=12, arch=11, host=7, cxo=6, ppm=6, docs=3, comms=3, pa=2, web=2
+by caught_by (first word): self=56, other-seat=21, mechanism=15, unknown=5
+by lag: same-hour=50, same-hour?=12, same-day=11, later=10, unknown=9, same-day?=4, same-fire=1
+by day: 2026-11-20=23, 2026-11-21=3, 2026-11-22=10, 2026-11-23=10, 2026-11-24=15, 2026-11-25=8, 2026-11-26=27, 2026-11-27*=1
+non-canary mail per day: 11-20=187, 11-21=0 (11 files, all canary), 11-22=207, 11-23=88, 11-24=149, 11-25=57, 11-26=280; total 968
+
+## Notes
+1. Window check: Ship 071 review header says Nov 20-26, same as the task window; drafted 11-27 05:14 (one row, dated 11-27*, concerns the week's CI row).
+2. Time-stamp slips are the largest single cluster and were mostly caught by a mechanism (stamp/clock-rule refusal) before or at commit; the right value was one `date` call away.
+3. Several count errors (Exec 26 vs 25 start; Lead 48 vs 72 replies; Lead 1,260 vs 1,890; Comms link count) were computed from a partial read (first post-add line, two of four seam forms, control arm omitted).
+4. Unread-quote cases often rested on a docstring, comment, carry-forward line or truncated listing (head -20) where the code or full output was available (CIO docstring, Lead tool/test, Exec tmux, HOST 11-16 inference).
+5. Waits named on another seat without an ask existing (Lead 2245, 2415/2416; review: Path B) show claims about other seats' state carried forward unverified.
+6. Acks reported done without reading (Web x3, HOST empty bodies, Lead acks from subjects) are act-before-run; HOST's inbox-wide loop was stopped by the classifier, not by the seat.
+7. Many corrections were same-hour and self-caught, so lag is short; the long-lag rows are stale carried-forward items (2245 22 days, docs guide sentence, HOST 11-16 inference).
+8. Coverage limit: omnibus lists slips only as seats logged them; Lead's own 8/12/5/12 mistake lists, Arch's decisions.log amendments and issue/commit text were not opened, so issue-comment and commit-message surfaces are undercounted. Rows marked ? are less certain.
