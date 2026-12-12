@@ -1405,7 +1405,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
   - check an issue's milestone before naming it (12-10: I called 2490 Production; it's Fast Follow).
 
 **State at 12-11 STOP (21:33 fire); the session log `dev/2026/12/11/2026-12-11-0633-ppm-code-log.md` holds the day.**
-- **Plan (12-12 START):** Total 403, matching `gh` (2528 closed overnight, marked); map v372 (artifact version id `1797086173-4d9d`, base_version for the next publish). Section counts E 47, D 37, Q 49, M 9. 2637 (tests that name a changed file; CIO) placed in Ongoing, no plan row, like 2634 and 2635.
+- **Plan (12-12 07:57):** Total 404, matching `gh` (closed and marked: 2528, 2564, 2631; placed 2638 in H, 2639 and 2640 in Q); map v374 (artifact version id `1797091010-3504`, base_version for the next publish). Section counts E 46, D 37, H 58, Doc 22, Q 51, M 9. Beta serves 83c47a052e (promotion 37). 2632 closes after Web's three share calls read 422 and HOST says close; its two unreached served reads are rows on 2636. 2638's served read moved to 2247.
 - **Closed today and marked:** 2604, 2602, 2620, 2623, 2617, 2619, 2578, 2587, 2594, 2595, 2601, 1516, 2621.
 - **Rows to mark when Lead closes them:** 2622 (waits on xian's one-off purge: count, HOST's go, `--write`; and `feedback.conversation_context_not_empty` reading 0, OWED key 2622-feedback-context); 2618 (xian's phone check); 2632 and 2631 (landed 6e777d74bf; promotion tonight or 12-12 from 07:00; then Web's served check and keyboard walk). 2632 is a sprint 4 pull-in that does not slide.
 - **Steps:** 2580 step 1 landed and validated (f5e6350ab4), rides the same promotion; step 2 is Lead's. 2582 step 2 gate is xian's two log-count reads on 12-12, at least 8 h apart, the first after 09:00.

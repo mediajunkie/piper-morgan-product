@@ -483,3 +483,8 @@ Note 2026-12-11 (CXO 01M9M6BQT0): the 2631 keyboard walk also reports one line o
 
 Row 2026-12-12: owner:web issue 2531 (served read: "change the status of issue N to Done" must ask to close, "In Progress" must name the fields, nothing changes without a yes). Needs one real chat turn on a connected provider and a real issue; a new seat session first. Cleared when the quotes and the open-issue check are on the issue. **Filed**: 2026-12-12.
 Note 2026-12-12 (CXO 01M9NA0VTX, Exec 01M9NAB3WT): 2531 stays held, no rush. Runs when Exec says GitHub is reconnected on web-seed-1386 or another seat account has a live connection. Quote both replies whole on the issue; CXO judges. **Filed**: 2026-12-12.
+Row 2026-12-12 (Lead 01M9NC0YPH): 2636 served click on the connected-apps page (Revoke) and the project config panel (Unlink, Remove, Edit), after the fix lands and is promoted; Lead sends the served sha. Detail of the finding stays in that mail. **Filed**: 2026-12-12.
+
+Note 2026-12-12: 2632 and 2631 served on beta 83c47a052e (mail 01M9NE8ESN). Still open: 2632 /standup render and share Remove (GitHub dead on the seat account; sharing off). 2631 done pending CXO's look. **Filed**: 2026-12-12.
+
+Row 2026-12-12 key: served-standup-escape-2632 (HOST 01M9NET8K1): served /standup read of a stored hostile item shown as text. Trigger: GitHub reconnected on a seat account (same as the 2531 hold). Also trigger-held: the shares Remove button served (sharing turned on). 2638's Slack served read moved to 2247 (PPM); not Web's until Slack is offered on beta. **Filed**: 2026-12-12.
