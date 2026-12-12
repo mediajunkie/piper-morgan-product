@@ -384,7 +384,7 @@
   function createNewTodo() {
     Dialog.show({
       mode: 'form',
-      title: 'Add a Todo',
+      title: 'Add a to-do',
       confirmText: 'Add it',
       content: `
         <div class="form-group">
@@ -516,7 +516,7 @@
   // Delete todo
   function deleteTodo(todoId) {
     Dialog.confirm({
-      title: 'Remove this todo?',
+      title: 'Remove this to-do?',
       message: "I'll remove this from your list. This can't be undone.",
       onConfirm: async () => {
         try {

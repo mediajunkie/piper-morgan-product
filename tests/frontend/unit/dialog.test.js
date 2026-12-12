@@ -264,5 +264,37 @@ describe('Dialog primitive (F1 #1170)', () => {
       expect(legacy.classList.contains('active')).toBe(true);
       expect(legacy.querySelector('.confirmation-dialog-title').textContent).toBe('Remove?');
     });
+
+    // Issue 2652: the keyboard instructions go to a hidden live region, not a toast.
+    test('the legacy dialog announces to a polite live region and raises no toast', () => {
+      const info = jest.fn();
+      global.Toast = { info, warning: jest.fn(), success: jest.fn(), error: jest.fn() };
+      document.body.innerHTML = `
+        <div id="confirmation-dialog" class="confirmation-dialog" aria-hidden="true">
+          <div class="confirmation-dialog-content">
+            <div class="confirmation-dialog-icon"></div>
+            <h2 class="confirmation-dialog-title"></h2>
+            <div class="confirmation-dialog-message"></div>
+            <div class="confirmation-dialog-actions">
+              <button onclick="Dialog.cancel()"></button>
+              <button id="dialog-confirm-btn" onclick="Dialog._doConfirm()"></button>
+            </div>
+          </div>
+        </div>`;
+      Dialog.confirm({ title: 'Remove this to-do?', message: 'gone', onConfirm: jest.fn() });
+      Dialog.confirm({ title: 'Delete this list?', message: 'gone', onConfirm: jest.fn() });
+
+      expect(info).not.toHaveBeenCalled();
+      const regions = document.querySelectorAll('#dialog-announcer');
+      expect(regions.length).toBe(1); // two dialogs in a row reuse one region
+      const region = regions[0];
+      expect(region.getAttribute('aria-live')).toBe('polite');
+      expect(region.getAttribute('role')).toBe('status');
+      expect(region.className).toBe('dialog-announcer');
+      expect(region.textContent).toBe(
+        'Delete this list?. Press Tab to navigate buttons, Enter to confirm, Escape to cancel'
+      );
+      delete global.Toast;
+    });
   });
 });

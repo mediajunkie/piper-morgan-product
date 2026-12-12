@@ -98,6 +98,8 @@
   color: var(--color-accent-danger);
   font-weight: var(--font-weight-semibold);
   text-align: center;
+  /* Issue 2652: a long repository or project name wraps inside the dialog. */
+  overflow-wrap: anywhere;
 }
 
 .confirmation-dialog-message {
@@ -106,6 +108,20 @@
   line-height: var(--line-height-relaxed);
   margin: 0 0 var(--space-3xl) 0;
   text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Issue 2652: the dialog's screen-reader announcement. Read aloud, never shown. */
+.dialog-announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .confirmation-dialog-actions {

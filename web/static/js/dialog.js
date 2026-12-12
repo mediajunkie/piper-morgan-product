@@ -117,10 +117,30 @@ const Dialog = {
     // Set up keyboard handler for Escape key
     document.addEventListener('keydown', Dialog._handleKeydown);
 
-    // Announce to screen readers
-    if (typeof Toast !== 'undefined' && Toast.warning) {
-      Toast.info(config.title || 'Confirm Action', 'Press Tab to navigate buttons, Enter to confirm, Escape to cancel');
+    // Announce to screen readers (issue 2652): a polite live region that is never shown.
+    // This used to raise a toast, which every sighted person saw under each dialog.
+    Dialog._announce(
+      (config.title || 'Confirm Action') +
+        '. Press Tab to navigate buttons, Enter to confirm, Escape to cancel'
+    );
+  },
+
+  /**
+   * Put text in the dialog's screen-reader-only live region, creating it once.
+   * @param {string} text
+   */
+  _announce(text) {
+    let region = document.getElementById('dialog-announcer');
+    if (!region) {
+      region = document.createElement('div');
+      region.id = 'dialog-announcer';
+      region.className = 'dialog-announcer';
+      region.setAttribute('role', 'status');
+      region.setAttribute('aria-live', 'polite');
+      region.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(region);
     }
+    region.textContent = text;
   },
 
   /**
