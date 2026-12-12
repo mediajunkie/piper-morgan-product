@@ -172,6 +172,7 @@ Each item below names its surface, what it refuses, how its override is recorded
 | **Push races** | **Can't be measured today.** `push-main.sh` prints retries and records nothing. | Unknown until there's a record. | First step: `push-main.sh` appends one line per attempt to a log in the common git dir, like the stamp-refusal log. Decide a check once two weeks of data exist. |
 | **Advisory warnings pushed past** | Ruff, twice by CIO (11-15 and today) | A warning in the same output as the act gets read after the act | Item 9 |
 | **Guards waiting on an install** | 2603 since 12-04 | No route except xian's paste | Item 10 |
+| **Tests chosen by folder** | 2 on 12-11: CIO's hook change missed the drift test that names the hook (Amber red); Lead's template change missed a standup pin naming the template (main's Tests red, run 48931514714) | A seat runs the tests it expects to matter, and the push's smoke set is fixed, so a test elsewhere that names the changed file doesn't run | pre-push runs the tests whose text names a changed file, bounded, and prints what it skipped: https://github.com/mediajunkie/piper-morgan-product/issues/2637 (owner CIO; HOST reads) |
 
 ## What xian is asked
 
