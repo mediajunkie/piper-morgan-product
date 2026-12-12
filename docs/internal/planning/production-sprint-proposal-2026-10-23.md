@@ -454,7 +454,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #1539 | FTUX-PURPOSE: 'what uncertainty is it reducing for me' — the only lens item with no twin, and the closest t… | PUB (back to plan per PDR-009 §5, 11-13 09:40) |
 | #1591 | Standup two-modes: Production/PUB half — first-run interactive fallback + preference capture on #1510's dec… | PUB (back to plan per PDR-009 §5, 11-13 09:40) |
 | #2650 | UX: asking chat to delete a conversation points to the wrong places (the reply should name the conversation list, where Piper asks first; CXO's words first; keeps the Terms sentence true; filed by CXO 12-12; CXO's words in 01M9P9KRXN; owner:lead) | new 12-12 |
-| #2652 | UX: delete dialogs raise a keyboard-instruction toast; "todo" spelling; long unlink heading (announcement to a hidden live region; "to-do" as in the Terms; filed by CXO 12-12; small; owner:lead) | new 12-12 |
+| #2652 | UX: delete dialogs raise a keyboard-instruction toast; "todo" spelling; long unlink heading (announcement to a hidden live region; "to-do" as in the Terms; filed by CXO 12-12; small; owner:lead; built on branch bc7f5ed03a, Arch passes, CXO reads the headings; served rows Web's after promotion) | new 12-12 |
 
 ### M: Mobile and tablet (9)
 
