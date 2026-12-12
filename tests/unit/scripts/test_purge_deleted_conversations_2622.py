@@ -14,8 +14,10 @@ from sqlalchemy import text
 
 from scripts.purge_deleted_conversations_2622 import (
     COUNT_QUERIES,
+    SCRUB_CHECKS,
     count_deleted,
     purge_all_deleted,
+    scrub_checks,
 )
 from services.database.conversation_purge import COUNT_NAMES
 from services.database.models import ConversationDB, ConversationTurnDB
@@ -52,7 +54,7 @@ async def _exists(db_session, cid: str) -> bool:
 
 
 def test_every_count_query_selects_a_count_and_writes_nothing():
-    for name, sql in COUNT_QUERIES:
+    for name, sql in COUNT_QUERIES + SCRUB_CHECKS:
         assert sql.upper().startswith("SELECT COUNT(*) FROM"), name
         assert not re.search(r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE)\b", sql.upper()), name
 
@@ -94,5 +96,66 @@ async def test_write_purges_deleted_and_leaves_active_and_archived(db_session, m
         assert await _exists(db_session, archived)
         after = await count_deleted(db_session)
         assert all(n == 0 for n in after.values()), after
+    finally:
+        await db_session.rollback()
+
+
+async def _ethics_row(db_session, session_id, details) -> str:
+    from datetime import datetime, timezone
+
+    from services.database.models import EthicsAuditLogDB
+
+    entry_id = _id("e")
+    db_session.add(
+        EthicsAuditLogDB(
+            entry_id=entry_id,
+            event_type="ethics_decision",
+            timestamp=datetime.now(timezone.utc),
+            session_id=session_id,
+            details=details,
+        )
+    )
+    await db_session.flush()
+    return entry_id
+
+
+async def test_the_after_check_counts_scrubbed_rows_and_can_fail(db_session, monkeypatch):
+    """HOST's read (01M9KRSPKR): an after-count keyed on the deleted set reads 0 whatever the
+    scrub did. ``scrub_checks`` reads every row carrying the marker. A purge moves
+    ``scrubbed_rows`` up by the rows it scrubbed and leaves ``still_holding_text`` at 0; a row
+    that carries the marker and still has text is counted, so the check is able to fail."""
+    monkeypatch.setattr(db_session, "commit", db_session.flush)
+    try:
+        gone = await _conversation(db_session, "deleted", turns=1)
+        await _ethics_row(
+            db_session,
+            gone,
+            {
+                "boundary_type": "harassment",
+                "explanation": "words about the message",
+                "audit_data": {"confidence": 0.9, "semantic_reasoning": "more words"},
+            },
+        )
+        before = await scrub_checks(db_session)
+
+        totals = await purge_all_deleted(db_session)
+
+        after = await scrub_checks(db_session)
+        assert totals["ethics_audit_rows_scrubbed"] >= 1
+        assert (
+            after["ethics_audit_log.scrubbed_rows"]
+            == before["ethics_audit_log.scrubbed_rows"] + totals["ethics_audit_rows_scrubbed"]
+        )
+        assert after["ethics_audit_log.scrubbed_rows_still_holding_text"] == 0
+
+        # a row that says it was scrubbed and was not: the check sees it
+        await _ethics_row(
+            db_session,
+            None,
+            {"scrubbed": "conversation_deleted", "explanation": "left behind"},
+        )
+        assert (await scrub_checks(db_session))[
+            "ethics_audit_log.scrubbed_rows_still_holding_text"
+        ] == 1
     finally:
         await db_session.rollback()

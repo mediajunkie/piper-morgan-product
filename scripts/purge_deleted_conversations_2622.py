@@ -17,8 +17,14 @@ applies the same purge to the rows the old delete left. Arch's ruling and HOST's
    after the count is skipped and counted as skipped, never purged.
 4. **One transaction per conversation.** A failure rolls that conversation back, stops the run and
    exits 1; conversations purged before it stay purged, and a re-run picks up the rest.
-5. **Reads back.** After ``--write`` it counts again; the DELETED count should read 0.
-6. **Runs on beta by xian's hand** (through Exec), after HOST's read. It makes no outbound call.
+5. **Reads back.** After ``--write`` it counts again; the DELETED count should read 0. The two
+   ethics lines are NOT read back that way: once the conversations are gone and the scrub has
+   nulled ``session_id``, a count keyed on the deleted set reads 0 whatever happened (HOST's read,
+   01M9KRSPKR). The check that can fail is ``SCRUB_CHECKS``: every scrubbed ethics row in the
+   table, and how many of them still hold text (must be 0).
+6. **Count first, then HOST's go.** ``--write`` has no undo. xian runs the count and sends HOST
+   the numbers as printed; HOST answers go or hold before ``--write``.
+7. **Runs on beta by xian's hand** (through Exec), after HOST's read. It makes no outbound call.
 
     POSTGRES_PORT=5433 venv/bin/python -m scripts.purge_deleted_conversations_2622
     POSTGRES_PORT=5433 venv/bin/python -m scripts.purge_deleted_conversations_2622 --write
@@ -94,6 +100,29 @@ COUNT_QUERIES = [
 ]
 
 
+# After --write (HOST's condition 5). These do not depend on the deleted set, which the purge
+# empties: they read every ethics row that carries the scrub's marker. ``scrubbed_rows`` is all
+# such rows in the table (this run's and any from deletes in the app since 2622), to set beside
+# ``removed.ethics_audit_rows_scrubbed``; ``scrubbed_rows_still_holding_text`` must read 0.
+_SCRUBBED = "details ->> 'scrubbed' = 'conversation_deleted'"
+SCRUB_CHECKS = [
+    ("ethics_audit_log.scrubbed_rows", f"SELECT count(*) FROM ethics_audit_log WHERE {_SCRUBBED}"),
+    (
+        "ethics_audit_log.scrubbed_rows_still_holding_text",
+        f"SELECT count(*) FROM ethics_audit_log WHERE {_SCRUBBED} AND ("
+        "session_id IS NOT NULL OR "
+        "coalesce(details ->> 'explanation', '') <> '' OR "
+        "coalesce(details ->> 'context_preview', '') <> '' OR "
+        "coalesce(details -> 'audit_data' ->> 'semantic_reasoning', '') <> '')",
+    ),
+]
+_NOT_READ_BACK = ("ethics_audit_log.of_deleted", "ethics_audit_log.of_deleted_with_reasoning")
+
+
+async def scrub_checks(session: AsyncSession) -> dict[str, int]:
+    return {name: (await session.execute(text(sql))).scalar_one() for name, sql in SCRUB_CHECKS}
+
+
 async def count_deleted(session: AsyncSession) -> dict[str, int]:
     out: dict[str, int] = {}
     for name, sql in COUNT_QUERIES:
@@ -139,7 +168,14 @@ async def _main(write: bool) -> int:
             for name, n in totals.items():
                 print(f"removed.{name}: {n}" if name in COUNT_NAMES else f"{name}: {n}")
             for name, n in (await count_deleted(session)).items():
+                if name not in _NOT_READ_BACK:  # vacuous after a purge; see SCRUB_CHECKS
+                    print(f"after.{name}: {n}")
+            checks = await scrub_checks(session)
+            for name, n in checks.items():
                 print(f"after.{name}: {n}")
+            if checks["ethics_audit_log.scrubbed_rows_still_holding_text"] != 0:
+                print("STOPPED: a scrubbed ethics row still holds text or its link")
+                return 1
             return 0
     finally:
         await engine.dispose()
