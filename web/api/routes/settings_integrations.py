@@ -757,6 +757,15 @@ async def disconnect_slack(current_user: JWTClaims = Depends(get_current_user)):
 # ============================================================================
 
 
+# CXO 2026-12-12 (issue 2636's follow-up): a person never sees Slack's own error text
+# or an exception on the Slack settings page. Both failure paths below answer this one
+# sentence; what actually happened goes to the log line beside each.
+SLACK_CHANNELS_LOAD_FAILED = (
+    "Piper couldn't load your Slack channels. Nothing was changed. "
+    "Reload to try again, and if it keeps happening, reconnect Slack."
+)
+
+
 @router.get("/slack/channels", response_model=SlackChannelsResponse)
 async def get_slack_channels(current_user: JWTClaims = Depends(get_current_user)):
     """
@@ -781,7 +790,7 @@ async def get_slack_channels(current_user: JWTClaims = Depends(get_current_user)
             )
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
-                detail=f"Failed to fetch Slack channels: {response.error.message if response.error else 'Unknown error'}",
+                detail=SLACK_CHANNELS_LOAD_FAILED,
             )
 
         # Parse channels from Slack API response
@@ -806,7 +815,7 @@ async def get_slack_channels(current_user: JWTClaims = Depends(get_current_user)
         logger.error("slack_channels_fetch_error", error=str(e), exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to fetch Slack channels: {str(e)}",
+            detail=SLACK_CHANNELS_LOAD_FAILED,
         )
 
 

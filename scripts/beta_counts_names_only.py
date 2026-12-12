@@ -23,6 +23,13 @@ Counts:
   words print (``KNOWN_WORDS``); a run of digits reads ``<number>`` and anything else ``<other>``,
   so a username or an email address never prints. Identical lines print once with their number.
   The name is the row's label, never its value: no other column is selected. At most 25 lines.
+- ``<table>.<column>.holding_markup`` (HOST and Exec, 12-12, after issue 2632 closed): for each
+  stored name, title or description a page shows, how many rows hold something a browser could
+  read as markup: a tag opening (``<`` then a letter, ``/`` or ``!``), a handler (a word starting
+  ``on``, then ``=``), or ``javascript:``. A bare ``<`` or ``&`` does not count ("a < b"). A count
+  above 0 is a lead, not proof of misuse. The counts cover every row ever stored, not a window.
+  No value, row id or owner is selected. Standup text is not counted: it is encrypted at rest,
+  and a count would mean decrypting it.
 
 Each count stands alone: an error prints ``<name>: error <class>`` and the rest still run.
 """
@@ -118,6 +125,30 @@ QUERIES = [
         "SELECT count(*) FROM feedback WHERE conversation_context IS NOT NULL "
         "AND conversation_context::text NOT IN ('{}', 'null')",
     ),
+]
+# HOST, 12-12: the narrow match. Postgres regular expression, case-insensitive (``~*``);
+# ``\m`` is the start of a word, so "decision = yes" and "option=1" do not count.
+MARKUP_SQL = r"(<[a-z/!]|\mon[a-z]+\s*=|javascript\s*:)"
+# (table, column): the stored text that issues 2632 and 2636 made pages show as text.
+MARKUP_FIELDS = [
+    ("lists", "name"),
+    ("lists", "description"),
+    ("projects", "name"),
+    ("projects", "description"),
+    ("items", "text"),  # to-do titles and list item text
+    ("todo_items", "description"),
+    ("mcp_oauth_clients", "client_name"),
+    ("project_integrations", "name"),
+    ("repositories", "full_name"),
+    ("repositories", "display_name"),
+    ("repositories", "description"),
+]
+QUERIES += [
+    (
+        f"{table}.{column}.holding_markup",
+        f"SELECT count(*) FROM {table} WHERE {column} ~* '{MARKUP_SQL}'",
+    )
+    for table, column in MARKUP_FIELDS
 ]
 STORAGE_PATHS = "SELECT storage_path FROM uploaded_files WHERE storage_path IS NOT NULL"
 

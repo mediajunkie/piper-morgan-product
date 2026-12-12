@@ -182,27 +182,57 @@ describe('settings_connected_apps.html (issue 2636)', () => {
 });
 
 describe('settings_slack.html (issue 2636)', () => {
-  test('a failed channel load draws the route\'s message as text', async () => {
+  const LINE =
+    "Piper couldn't load your Slack channels. Nothing was changed. " +
+    'Reload to try again, and if it keeps happening, reconnect Slack.';
+
+  async function failedLoad(fetchImpl) {
     const { script } = inlineScript('settings_slack.html');
     expect(script).toContain('function loadChannelSettings');
     document.body.innerHTML =
       '<div id="channel-settings-content"></div><div id="channel-settings-form"></div>';
     global.parseApiDetail = (detail, fallback) => detail || fallback;
-    global.fetch.mockImplementation(async () => ({
-      ok: false,
-      status: 500,
-      json: async () => ({ detail: `Failed to fetch Slack channels: ${MARKUP}` }),
-    }));
+    global.fetch.mockImplementation(fetchImpl);
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     // eslint-disable-next-line no-new-func
     const page = new Function(`${ESCAPE_JS}\n${script}\nreturn { loadChannelSettings };`)();
     await page.loadChannelSettings();
     errorSpy.mockRestore();
     delete global.parseApiDetail;
+    return document.getElementById('channel-settings-content');
+  }
 
-    const content = document.getElementById('channel-settings-content');
+  test('a failed channel load shows our one sentence and none of the reply\'s text', async () => {
+    const content = await failedLoad(async () => ({
+      ok: false,
+      status: 502,
+      json: async () => ({ detail: `Failed to fetch Slack channels: ${MARKUP}` }),
+    }));
     expect(content.querySelectorAll('img')).toHaveLength(0);
-    expect(content.textContent).toContain(`Failed to fetch Slack channels: ${MARKUP}`);
+    expect(content.textContent.trim()).toBe(LINE);
+    expect(content.querySelector('[role="alert"]')).not.toBeNull();
     expect(window.__ran2636).toBeUndefined();
+  });
+
+  test('a request that never reaches the server shows its own line (CXO)', async () => {
+    const content = await failedLoad(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    expect(content.textContent.trim()).toBe(
+      "Piper couldn't reach the server to load your Slack channels. " +
+        'Check your connection and reload the page.'
+    );
+    expect(content.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  test('a reply that is not JSON still shows the first sentence', async () => {
+    const content = await failedLoad(async () => ({
+      ok: false,
+      status: 502,
+      json: async () => {
+        throw new SyntaxError('Unexpected token <');
+      },
+    }));
+    expect(content.textContent.trim()).toBe(LINE);
   });
 });

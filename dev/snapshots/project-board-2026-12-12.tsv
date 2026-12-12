@@ -2427,8 +2427,11 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2628	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P1: products and projects, many to many (neither derives from the other)	epic,owner:ppm		
 2629	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P2: Piper proposes a project's associations, the person ratifies	epic,owner:ppm		
 2630	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P3: lists from chat (make a list, add, read and remove items by name); the /lists page already exists	epic,owner:ppm		
-2631	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] /lists: a list's items open only by clicking a heading that isn't a button (no keyboard or screen-reader path)	UX,owner:lead		
-2632	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Security fix in hand: details after it is served	bug,owner:lead		
+2631	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	[UX] /lists: a list's items open only by clicking a heading that isn't a button (no keyboard or screen-reader path)	UX,owner:lead		COMPLETED
+2632	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Security fix in hand: details after it is served	bug,owner:lead		COMPLETED
 2633	OPEN	Production	PROD-TECHDEBT - General Cleanup	Routing corpora: a shrink-only row floor, so a removed corpus row fails the build	architecture,owner:ppm		
 2636	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Follow-up to 2632: read the remaining listed template lines one by one	owner:lead		
-2638	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Slack settings: a failed channel load shows a technical message instead of our own sentence	owner:lead		
+2638	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Slack settings: a failed channel load shows a technical message instead of our own sentence	owner:lead		COMPLETED
+2639	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Templates: a per-file census of link and address writes, like the HTML one	owner:lead		
+2640	OPEN	Production	PROD-INFRA - Infra & Security Hardening	The log redaction filter covers more forms of a secret	owner:lead		
+2641	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Served reads waiting on a beta condition (GitHub reconnected, sharing on), carried from 2632 and 2636	owner:web		
