@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1480, rebuilt 10:07 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1482, rebuilt 10:46 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -93,6 +93,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>10:38, item 10 switched on:</b> every commit and push on Amber now runs main&rsquo;s reviewed checks from one copy, kept current by Pard&rsquo;s job. A new check never needs your paste again. HOST&rsquo;s check passed at 10:43 (a refused and an accepted test commit, and a push, all ran from the copy). CIO re-runs the install test. The undo, if ever needed: <code>git -C /Users/xian/Development/piper-morgan-product config --unset core.hooksPath</code></li>
 <li><b>08:33, beta updated (promotion 38):</b> the rest of the security fixes of the same kind (2636) and a plainer Slack error message (2638). Web checked the project settings panel on beta and it passes; HOST closes 2636, with three spots beta can&rsquo;t reach yet carried as owed checks.</li>
 <li><b>08:10, two fixes closed:</b> the security fix (2632) passed Web&rsquo;s check on beta and HOST&rsquo;s read; the standup page and the share button are carried as owed checks, since beta can&rsquo;t reach them yet. The Lists keyboard fix (2631) passed CXO. The rest of the same kind of fix (2636) and a plainer Slack error (2638) are on main and go out in the next beta update.</li>
 <li><b>07:27, beta updated (promotion 37):</b> a security fix (2632), a list&rsquo;s name on Lists is now a button you can reach with the keyboard (2631), and two behind-the-scenes steps (2580, 2564). Web is checking the security fix and walking the keyboard, then HOST and CXO read. The counts rerun on your card is ready now. Next promotion: more fixes of the same kind as 2632 (2636) and a plainer Slack error message (2638), after HOST, Arch and CXO read them.</li>
@@ -178,13 +179,6 @@
 
 <div class="card act">
 <ol>
-<li><b>Item 10, the guard switch: two pastes about 10 minutes apart. HOST and Arch passed every step.</b> Afterwards every commit and push on Amber runs main&rsquo;s reviewed checks from one copy, and a new check never needs your paste again. The copy only fetches a public repo, with no credential helper and no prompt, so it never reads your keychain.<br><b>1. Load the job that keeps the copy current</b> (every 5 minutes):
-<pre>cp ~/Development/mediajunkie/scripts/launchd/com.xian.piper-guards-ff.plist ~/Library/LaunchAgents/
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.xian.piper-guards-ff.plist</pre>
-<b>Done 09:30.</b> <b>2. Two clean runs: done</b> (09:30:26 and 09:35:28, exit 0 both, error log empty; read by me on Amber). <b>3. Paste the switch now:</b>
-<pre>git -C /Users/xian/Development/piper-morgan-product config core.hooksPath /Users/xian/Development/piper-guards/scripts/git-hooks</pre>
-HOST checks it afterwards. <b>If anything goes wrong, the undo</b> puts every worktree back on the old checks, which stay untouched for a day:
-<pre>git -C /Users/xian/Development/piper-morgan-product config --unset core.hooksPath</pre></li>
 <li><b>Ready now (beta updated 09:50): rerun the counts once.</b> It now also prints eleven lines ending <code>.holding_markup</code>, numbers only, checking whether the security fix&rsquo;s gap was ever used, plus the two credential lines. Paste me the output; HOST reads it, and anything above 0 goes to HOST the same turn. (One more line, about hidden characters in app names, is built and waiting on HOST&rsquo;s read; it should ride the next beta update. If you haven&rsquo;t run this yet and the next update lands first, you get it in the same run; I&rsquo;ll say so on the card. Otherwise it&rsquo;s a short second run.)
 <pre>fly ssh console -a piper-morgan -C "python -m scripts.beta_counts_names_only"</pre></li>
 <li><b>Optional, one line (2622): the cleanup&rsquo;s write run.</b> The count found nothing to delete, and HOST says go. The write still deletes nothing, but it&rsquo;s the only run that prints the final check HOST wants before the /privacy line about the safety-check record goes live. Paste me its output, or tell me to skip it:

@@ -16,7 +16,7 @@
 5. Sync-pm-local failed at STOP (fast-forward refused, left untouched). Re-run at START; if it fails again, say so to xian; never touch PM's checkout.
 
 ## Saturday's hand items for xian (all carded)
-- **Item 10 guard switch (yes 19:05):** (1) load Pard's job (two lines); on "loaded", tell CIO, HOST and Pard; Pard confirms two clean runs; (2) only then tell xian to paste the switch; HOST checks; CIO re-runs the install test and whats-armed.sh. The undo line is on the card. The 2603 hook card was removed (the switch turns on 2603 and 2624). The commit-msg drift test is red on Amber until the switch.
+- **Item 10: DONE 12-12.** Job loaded 09:30, runs clean, switch 10:38, HOST step 6 passed 10:43. CIO step 7 due 12-13. Card retired; undo line in the feed.
 - **2582 log reads:** two runs of HOST's command, the first after 09:00 and the second at least 8 hours later; relay to HOST and Lead (cc Arch), with whether the spans held signed-in use.
 - **PZ's code, then the 2468 sitting (Sat morning, after the blog post):** masked code back, then tell PZ and HOST; the listed counts for the allowlist add and remove, relayed to PZ and HOST.
 - **2611 rerun on Amber** (the first ran on faoilean, 0 of 13): the output goes only to a private designinproduct note; tell HOST and CIO the path; HOST writes the per-seat summary.
