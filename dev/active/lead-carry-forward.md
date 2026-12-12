@@ -1,5 +1,18 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
+## STATE 2026-12-11 15:59 (read this first; it supersedes the blocks below)
+
+- **Model:** Fable 5.2. The day is NOT closed: the STOP fire runs at 21:46. Log: `dev/2026/12/11/2026-12-11-0416-lead-code-log.md`.
+- **2580 step 0: landed** (`552a33f5cb`, tests only). Next is step 1 of Arch's plan (first handler family), not started.
+- **2582 step 0: passed by Arch (01M9KQWEAA).** Branch `lead/2582-step0-loop-mismatch` in `../lead-spend`, `f5c43ef8f6` (weak reference, total-calls counter, main merged). Its final full suite was running at this write (output: scratchpad `2582-final-suite.txt`; if the scratchpad is gone, rerun). On a clean result: push the branch, land, promote ALONE, send the served note, and note the promotion's time: a day later ask xian through Exec for "count of `db_engine_loop_mismatch` lines and the `caller` values" in beta's log for that window. Then step 1: find which tests reach `get_session` for `schema_validator` and `ethics_audit_cleanup_job` (a run that records `PYTEST_CURRENT_TEST` at the mismatch) and fix the test or the caller, so the suite reads 0 beside the calls line.
+- **2622: built, with HOST and Arch (01M9KRQ8FC, correction 01M9KRQRE3).** Branch `lead/2622-purge-at-delete` in `../lead-2261`, `e9bff6345a`, pushed; suite 25,553 passed on `33f9359fa4`. Lands on both passes (re-merge main; rerun the suite if runtime paths moved), promotes alone. After it is served: the card for xian's one-off (`scripts/purge_deleted_conversations_2622.py`, count first, then `--write`) goes to Exec after HOST's read; the beta count `feedback.conversation_context_not_empty` must read 0 or the column gets a plan line; Web lands the /terms and /privacy sentence (Arch's words, CXO reads). The delete control and CXO's dialog (mail 01M9JM1TTZWGV8QPVBJT0XCW47) are issue 1516: PPM asked whose.
+- **Then 2618** (touch sizes on the phone sign-in, reset and setup pages; CXO reads).
+- **Closed since the restart:** 2544 (flaky multi-intent pin, `ec41f57bb1`), 2126 (same test).
+- **Waiting on xian (through Exec), unchanged:** 2577's yes (rollback workflow, `lead/2577-rollback` at `f028e0862c`); the 2621 backfill's three commands and the counts command; the MCP app's deploy (serves 2614); 2590's phone check; 2625; 2267's own sign-in.
+- **Waiting on time:** 2586's coverage floor (a week of daily runs from 12-08; read tomorrow's first run at the :37 slot).
+- **Rules learned since the restart:** `git fetch` during a suite no longer fails the multi-intent pin (2544 fixed); a suite count needs its denominator (the 1452 fixture bypasses the global engine); compare loops by weak reference, never `id()`; a census by column name misses the same id under another name (`session_id` is the conversation id on the chat path); a new script needs a `Concept:` line naming a doc that names it back, or the push gate refuses; count things from a command's output before putting the number in mail; side trees need `ln -s ../lead/venv venv`, removed after.
+- **Trees:** `../lead-2460b` free (2580 step 0 landed); `../lead-spend` on 2582 step 0; `../lead-2261` on 2622.
+
 ## RESTART HANDOFF 2026-12-11 14:29 (read this first; it supersedes the blocks below)
 
 - **Why:** Pard restarted the seat to move it to Claude Code 2.1.346 (xian's go). The day is NOT closed: resume `dev/2026/12/11/2026-12-11-0416-lead-code-log.md`; the STOP fire is still to run at 21:46.
