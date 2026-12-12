@@ -24,6 +24,14 @@
 # dry_run (default TRUE) resolves and checks everything, then stops before the deploy.
 # WHO DISPATCHES (HOST, 12-11): a DRY RUN under the standing grant; a REAL rollback only on xian's word,
 # each time, written into the dispatch note. A rollback can reverse a fix; the grant does not cover it.
+# TWO JOBS (HOST and Arch, 12-12). `rollback-alpha` runs every check in the `alpha` environment and
+# deploys nothing. `rollback-deploy` runs only when rollback_dry_run is false, in its own
+# environment, `beta-rollback`, whose only required reviewer is xian: GitHub holds the job at
+# "Review deployments" until he approves that one run, and the run records who approved. That
+# environment holds its own Fly deploy token scoped to the beta app
+# (FLY_API_TOKEN_BETA_ROLLBACK), minted by xian; it is not a copy of alpha's. While a run waits for
+# his approval it holds the shared concurrency group, so no promotion starts until he approves or
+# rejects it. After approval the job reads beta's served sha again and refuses if it changed.
 # THIS FILE IS PART OF THE DEPLOY PATH: a change to it is a deploy-path change under the review rule.
 name: Fly rollback (beta)
 
@@ -56,6 +64,9 @@ jobs:
     environment: alpha
     permissions:
       contents: read
+    outputs:
+      served: ${{ steps.served.outputs.sha }}
+      ref: ${{ steps.img.outputs.ref }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -181,19 +192,58 @@ jobs:
           TARGET: ${{ inputs.rollback_to_sha }}
           REF: ${{ steps.img.outputs.ref }}
         run: |
-          echo "::notice title=Rollback dry run passed::${TARGET:0:10} would be deployed as ${REF}. Nothing was deployed. Dispatch again with rollback_dry_run=false to roll back."
+          echo "::notice title=Rollback dry run passed::${TARGET:0:10} would be deployed as ${REF}. Nothing was deployed. Dispatch again with rollback_dry_run=false to roll back; that run waits for xian's approval in the beta-rollback environment."
+
+  rollback-deploy:
+    # The only job that changes beta. Its environment requires xian's approval for each run.
+    needs: rollback-alpha
+    if: ${{ !inputs.rollback_dry_run && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: beta-rollback
+    permissions:
+      contents: read
+    steps:
+      - name: The environment holds its own deploy token
+        env:
+          TOKEN: ${{ secrets.FLY_API_TOKEN_BETA_ROLLBACK }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error title=No rollback token::the beta-rollback environment has no FLY_API_TOKEN_BETA_ROLLBACK. Nothing was deployed. xian mints an app-scoped deploy token for it (HOST's record)."
+            exit 1
+          fi
+
+      - name: Beta still serves the sha the checks read
+        env:
+          SERVED_AT_CHECK: ${{ needs.rollback-alpha.outputs.served }}
+        run: |
+          # The approval can come long after the checks. A promotion cannot start while this run
+          # holds the concurrency group, but anything else that changed beta must stop this job.
+          now="$(curl -fsS --max-time 10 https://alpha.pipermorgan.ai/health \
+                 | python3 -c 'import sys,json; print(json.load(sys.stdin).get("git_sha",""))' 2>/dev/null || true)"
+          if [ -z "$SERVED_AT_CHECK" ] || [ "$now" != "$SERVED_AT_CHECK" ]; then
+            echo "::error title=Beta changed since the checks::the checks read ${SERVED_AT_CHECK:-<nothing>}, beta now reports '${now:-<unreadable>}'. Nothing was deployed. Dispatch again so every check runs against what beta serves now."
+            exit 1
+          fi
+          echo "beta still serves ${now}"
+
+      # Pinned as in fly-deploy.yml (Arch review, 2026-09-29).
+      - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # 1.5
 
       - name: Roll beta back to that image
         id: rollback
-        if: ${{ !inputs.rollback_dry_run }}
         timeout-minutes: 15
         env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_ALPHA }}
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_BETA_ROLLBACK }}
+          REF: ${{ needs.rollback-alpha.outputs.ref }}
         run: |
+          case "$REF" in
+            registry.fly.io/piper-morgan@sha256:????????????????????????????????????????????????????????????????) ;;
+            *) echo "::error title=No digest from the checks::the checks job passed no image digest. Nothing was deployed."; exit 1 ;;
+          esac
           # By digest, never a rebuild and never a tag. release_command runs and is a no-op (rule b).
           flyctl deploy \
             --app piper-morgan \
-            --image "${{ steps.img.outputs.ref }}" \
+            --image "$REF" \
             --wait-timeout 600
 
       - name: After a failed or timed-out rollback, the state is UNKNOWN
@@ -202,7 +252,6 @@ jobs:
           echo "::error title=Rollback: state unknown::The rollback step failed or reached its time limit. The state of piper-morgan (beta) is UNKNOWN. Read the served sha at https://beta.pipermorgan.ai/health and this run's own state before anything else. Do not re-run this job. Fly's releases are read by xian's hands only."
 
       - name: Verify beta serves the sha rolled back to
-        if: ${{ !inputs.rollback_dry_run }}
         env:
           EXPECTED: ${{ inputs.rollback_to_sha }}
         run: |

@@ -188,3 +188,47 @@ def test_rule_a_cli_refuses_an_image_no_finished_release_ran(tmp_path, capsys):
     f.write_text(json.dumps([{"Status": "failed", "ImageRef": f"x@{D}"}]))
     assert main(["--releases-json", str(f), "--digest", f"x@{D}"]) == 1
     assert "never served" in capsys.readouterr().out
+
+
+# --- The two-job shape (HOST and Arch, 2026-12-12): only the approved job can change beta ---
+
+
+def _rollback_workflow():
+    import yaml
+
+    return yaml.safe_load((ROOT / ".github" / "workflows" / "fly-rollback.yml").read_text())
+
+
+def _job_text(job) -> str:
+    return "\n".join(str(step.get("run", "")) + str(step.get("env", "")) for step in job["steps"])
+
+
+def test_only_the_approved_job_deploys_and_it_never_holds_alphas_token():
+    jobs = _rollback_workflow()["jobs"]
+    assert set(jobs) == {"rollback-alpha", "rollback-deploy"}
+    checks, deploy = jobs["rollback-alpha"], jobs["rollback-deploy"]
+
+    assert checks["environment"] == "alpha"
+    assert "flyctl deploy" not in _job_text(checks), "the checks job must not deploy"
+    assert "FLY_API_TOKEN_BETA_ROLLBACK" not in _job_text(checks)
+
+    assert deploy["environment"] == "beta-rollback"
+    assert deploy["needs"] == "rollback-alpha"
+    assert "!inputs.rollback_dry_run" in deploy["if"], "a dry run must never reach the deploy job"
+    assert "refs/heads/main" in deploy["if"]
+    assert "flyctl deploy" in _job_text(deploy)
+    assert "FLY_API_TOKEN_ALPHA" not in _job_text(deploy), "the deploy job uses its own token"
+
+
+def test_the_approved_job_rechecks_the_served_sha_and_the_token_before_it_deploys():
+    steps = _rollback_workflow()["jobs"]["rollback-deploy"]["steps"]
+    names = [step.get("name", step.get("uses", "")) for step in steps]
+    deploy_at = names.index("Roll beta back to that image")
+    assert names.index("The environment holds its own deploy token") < deploy_at
+    assert names.index("Beta still serves the sha the checks read") < deploy_at
+    recheck = steps[names.index("Beta still serves the sha the checks read")]
+    assert "needs.rollback-alpha.outputs.served" in str(recheck["env"])
+    assert "exit 1" in recheck["run"]
+    deploy_step = steps[deploy_at]
+    assert "needs.rollback-alpha.outputs.ref" in str(deploy_step["env"])
+    assert "steps.img" not in deploy_step["run"], "the digest comes from the checks job's output"

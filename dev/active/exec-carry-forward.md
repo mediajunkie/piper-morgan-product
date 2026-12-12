@@ -31,6 +31,8 @@
 
 - **Last on the topic list (xian 13:50):** which seats mostly react to mail, and what backlog each could pick up; for PZ, the next MCP and plugin steps. Bring a per-seat read: last real work, open standing items, next steps.
 
+- **2577 environment card: CARDED 15:19 (v1498).** Next: xian creates the environment, then HOST reads, then the token (masked form to HOST).
+
 ## Waiting on the team
 - CXO and Web unacked backlogs: CIO's mail4 archive (proposal item 14) under HOST's conditions; CXO may use my filter (01M9M1J9XE).
 - Arch reads Lead's 1576 pin change (an assertion change).
