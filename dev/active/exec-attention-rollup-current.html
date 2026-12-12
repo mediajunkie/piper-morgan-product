@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1477, rebuilt 08:45 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1478, rebuilt 09:35 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -181,7 +181,7 @@
 <li><b>Item 10, the guard switch: two pastes about 10 minutes apart. HOST and Arch passed every step.</b> Afterwards every commit and push on Amber runs main&rsquo;s reviewed checks from one copy, and a new check never needs your paste again. The copy only fetches a public repo, with no credential helper and no prompt, so it never reads your keychain.<br><b>1. Load the job that keeps the copy current</b> (every 5 minutes):
 <pre>cp ~/Development/mediajunkie/scripts/launchd/com.xian.piper-guards-ff.plist ~/Library/LaunchAgents/
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.xian.piper-guards-ff.plist</pre>
-Tell me &ldquo;loaded&rdquo;. <b>2. Wait</b> for Pard to confirm two clean runs, about 10 minutes. I&rsquo;ll tell you. <b>3. Then the switch:</b>
+<b>Done 09:30.</b> <b>2. Two clean runs: done</b> (09:30:26 and 09:35:28, exit 0 both, error log empty; read by me on Amber). <b>3. Paste the switch now:</b>
 <pre>git -C /Users/xian/Development/piper-morgan-product config core.hooksPath /Users/xian/Development/piper-guards/scripts/git-hooks</pre>
 HOST checks it afterwards. <b>If anything goes wrong, the undo</b> puts every worktree back on the old checks, which stay untouched for a day:
 <pre>git -C /Users/xian/Development/piper-morgan-product config --unset core.hooksPath</pre></li>
