@@ -11,6 +11,8 @@ import re
 from scripts.beta_counts_names_only import (
     CREDENTIAL_NAMES,
     KNOWN_WORDS,
+    MARKUP_FIELDS,
+    MARKUP_SQL,
     MAX_NAME_LINES,
     QUERIES,
     chroma_count,
@@ -223,3 +225,50 @@ async def test_the_two_credential_counts_split_by_whether_the_name_holds_a_uuid(
     shown = "\n".join(masked_name_lines(names))
     assert "not-a-real-value" not in shown and str(user.id) not in shown
     assert orphan.split("_")[0] not in shown.lower()
+
+
+def test_the_markup_counts_select_no_value_and_cover_the_listed_fields():
+    """HOST, 12-12: one count per field; no value, row id or owner is selected."""
+    names = [name for name, _ in QUERIES if name.endswith(".holding_markup")]
+    assert names == [f"{table}.{column}.holding_markup" for table, column in MARKUP_FIELDS]
+    assert len(names) == 11
+    for name, sql in QUERIES:
+        if name.endswith(".holding_markup"):
+            assert re.fullmatch(r"SELECT count\(\*\) FROM \w+ WHERE \w+ ~\* '[^']+'", sql), name
+            # no bind parameter hides in the pattern (SQLAlchemy reads ``:word`` as one)
+            assert not re.search(r":\w", sql), name
+
+
+async def test_the_markup_count_is_narrow_a_tag_a_handler_or_a_script_address(db_session):
+    """Counted against real Postgres: three names count, four ordinary ones do not."""
+    import uuid
+
+    from sqlalchemy import text
+
+    from services.auth.password_service import PasswordService
+    from services.database.models import ListDB, User
+
+    sql = dict(QUERIES)["lists.name.holding_markup"]
+    assert MARKUP_SQL in sql
+    username = f"mark_{uuid.uuid4().hex[:10]}"
+    user = User(
+        id=uuid.uuid4(),
+        username=username,
+        email=f"{username}@test.invalid",
+        password_hash=PasswordService().hash_password("Xx-test-pass-1!"),
+        is_active=True,
+    )
+    db_session.add(user)
+    await db_session.flush()
+    before = (await db_session.execute(text(sql))).scalar_one()
+
+    async def add(names):
+        for name in names:
+            db_session.add(ListDB(id=str(uuid.uuid4()), name=name, owner_id=str(user.id)))
+        await db_session.flush()
+        return (await db_session.execute(text(sql))).scalar_one()
+
+    ordinary = ["a < b", "Research & plans", "option=1", "decision = yes"]
+    assert await add(ordinary) == before
+    counted = ["<B>bold</b>", "x ONERROR = y", "JavaScript :run"]
+    assert await add(counted) == before + 3
