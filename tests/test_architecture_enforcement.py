@@ -7734,6 +7734,11 @@ class TestGuidedProcessStartersRegistered1867:
         call to the imported name: the shape ``scripts/check_chat_move.py`` checks. A
         function with any other statement is not one, so a real start beside a delegation
         is still found.
+
+        HOST, 2026-12-12: this is sound only while ``services/intent_service/handlers`` is
+        inside ``_SCAN_ROOTS`` (it is, under ``services``). The start a delegator hands
+        off is counted in the handlers file. Never narrow the roots so that folder drops
+        out: a start would then vanish from the census.
         """
         try:
             tree = ast.parse(source)
