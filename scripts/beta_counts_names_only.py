@@ -15,6 +15,9 @@ Counts:
 - ``work_items.rows`` and ``work_items.naming_a_project``: the closed work-items table (12-09).
 - ``secure_credentials.without_an_account_id``: credential rows whose name contains no user's id
   (per-person names are ``<account id>_<provider>_api_key``).
+- ``feedback.conversation_context_not_empty``: feedback rows whose ``conversation_context`` holds
+  anything (2622: the one route that writes feedback never passes it, so the service stores ``{}``;
+  0 here lets the conversation purge's census allow-list the column; HOST's find, 12-11).
 - ``uploaded_files.encrypted`` / ``.plain`` / ``.missing_on_disk``: for each row's ``storage_path``,
   the first seven bytes are compared with the ``PMENC1:`` marker the storage seam writes (the same
   test ``read_file_from_storage`` uses), and nothing more is read or printed (Arch, 12-11).
@@ -49,6 +52,11 @@ QUERIES = [
         "secure_credentials.without_an_account_id",
         "SELECT count(*) FROM secure_credentials c WHERE NOT EXISTS "
         "(SELECT 1 FROM users u WHERE strpos(c.name, u.id::text) > 0)",
+    ),
+    (
+        "feedback.conversation_context_not_empty",
+        "SELECT count(*) FROM feedback WHERE conversation_context IS NOT NULL "
+        "AND conversation_context::text NOT IN ('{}', 'null')",
     ),
 ]
 STORAGE_PATHS = "SELECT storage_path FROM uploaded_files WHERE storage_path IS NOT NULL"
