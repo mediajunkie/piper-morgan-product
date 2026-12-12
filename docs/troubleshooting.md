@@ -451,9 +451,9 @@ python -c "from services.domain.models import Project; print('OK')"
 ### Environment Variables Not Loading
 
 **Symptoms:**
-- `None` values for API keys
+- `None` values for settings read from `.env`
 - Services failing with authentication errors
-- "API key not found" messages
+- "Setting not found" messages
 
 **Resolution:**
 ```bash
@@ -469,7 +469,7 @@ python -c "
 from dotenv import load_dotenv
 import os
 load_dotenv()
-print('ANTHROPIC_API_KEY set:', bool(os.getenv('ANTHROPIC_API_KEY')))
+print('DATABASE_URL set:', bool(os.getenv('DATABASE_URL')))
 "
 ```
 
@@ -480,8 +480,10 @@ from dotenv import load_dotenv
 load_dotenv()  # BEFORE any os.getenv() calls
 
 import os
-api_key = os.getenv('ANTHROPIC_API_KEY')
+database_url = os.getenv('DATABASE_URL')
 ```
+
+A model key is not read from `.env`. If Piper says it has no key to use for you, add one with `python scripts/local_key_setup.py` or in Settings → LLM API Keys.
 
 ## Runtime Issues
 

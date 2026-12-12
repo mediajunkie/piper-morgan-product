@@ -57,16 +57,12 @@ Copy the example environment file and configure:
 ```bash
 # Copy environment template
 cp .env.example .env
-# Edit .env with your API keys and configuration
+# Edit .env with your configuration
 ```
 
 **Required Environment Variables:**
 
 ```bash
-# AI Integration
-ANTHROPIC_API_KEY=required
-OPENAI_API_KEY=required
-
 # GitHub Integration
 GITHUB_TOKEN=for_gh_commands
 
@@ -78,7 +74,7 @@ REDIS_URL=redis://localhost:6379
 ```
 
 **Configuration Notes:**
-- All API keys are required for full functionality
+- Model keys are added per account, not set here. See Settings → LLM API Keys, or run `python scripts/local_key_setup.py` on a local install
 - Database runs on port 5433 (not default 5432) to avoid conflicts
 - Redis uses default port 6379
 

@@ -26,6 +26,8 @@ Session logs (all in `dev/2026/12/10/`), line counts from `wc -l`. Every log was
 - `2026-12-10-0647-lead-code-log.md` (Lead Developer, 23, START entry only, **no DAY-CLOSED marker**)
 - `2026-12-10-1007-cio-code-log.md` (CIO, 171, first entry 10:07 because CIO's cycle starts at 10:07, with a block of earlier mail handled at wakes)
 
+**Correction, added 2026-12-12 by Docs:** at its 12-11 04:16 entry Lead folded the two 12-10 files into `2026-12-10-0647-lead-code-log.md` and removed `2026-12-10-0646-lead-code-log.md`. The 0646 file named above no longer exists, and the 12-10 activity-log row that names it points at the folded file's content. Source: the 12-11 omnibus, gap 5, and git commit 399beb44eb.
+
 Total 1,358 lines and 28,474 words, against 1,536 lines and 30,103 words on 12-09. The methodology (`methodology-20-OMNIBUS-SESSION-LOGS.md`) and the `create-omnibus` skill were read first and the 12-09 omnibus was read for shape. The compression ratio is on the last line.
 
 Same-day artifacts in `dev/active/` (names only, not read): 22 files carry 2026-12-10 in the name, 11 `delta-{role}-2026-12-10.md` files (one for each seat that has a log) and 11 CXO word files (2590, 2612, hides, learning evidence and posture). Each is attributed by name to a seat that has a log. `dev/2026/12/10/2612-plugin-readme-draft.md` is PZ's draft and is described in PZ's own log.

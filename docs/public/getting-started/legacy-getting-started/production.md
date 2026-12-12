@@ -36,7 +36,6 @@ services:
     environment:
       - DATABASE_URL=postgresql://user:pass@postgres:5432/piper_morgan
       - REDIS_URL=redis://redis:6379
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - ENVIRONMENT=production
     ports:
       - "8001:8001"
@@ -128,9 +127,7 @@ ENVIRONMENT=production
 DEBUG=false
 LOG_LEVEL=INFO
 
-# API Keys
-ANTHROPIC_API_KEY=your-production-key
-OPENAI_API_KEY=your-production-key
+# Tokens
 GITHUB_TOKEN=your-production-token
 
 # Database
@@ -151,6 +148,8 @@ CORS_ORIGINS=https://yourdomain.com
 SENTRY_DSN=your-sentry-dsn
 DATADOG_API_KEY=your-datadog-key
 ```
+
+Model keys are added per account, not set here. See Settings → LLM API Keys.
 
 ### Security Configuration
 
