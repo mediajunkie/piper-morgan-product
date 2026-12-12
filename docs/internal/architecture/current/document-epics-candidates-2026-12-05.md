@@ -100,10 +100,35 @@ So the work is less about new features than about joining what exists and puttin
 
 These follow from his 12-05 answers and the three reads. **Updated 2026-12-11:** there is no projects sketch to wait for. xian, quoted by Exec (mail 01M9M0W3XF): "Not sure there is a project sketch to narrate. I think that was my misunderstanding that we were discussing the document sketch at the time, which was proven moot." P1 to P3 are gated by nothing but sequencing (PPM). Their open design questions belong to sprint 4 goal 4's shared-vision step, not to his narration.
 
-- **P1. Products and projects, many to many (PDR-003's target).** What's built is one to many, with Product as a grouping. His answer says neither comes from the other. It needs a link table (D4's pattern) and a migration of today's grouping. **Size**: M. **Waits on**: sequencing only. His 12-05 answer already gives the target (neither comes from the other).
+- **P1. Products and projects, many to many (PDR-003's target).** What's built (corrected 12-11): no product store at all. The `products` table was dropped as dead in 1797, and `work_items.product_id` is a bare column no code reads. His answer says neither comes from the other. It needs a link table (D4's pattern) and a migration of today's grouping. **Size**: M. **Waits on**: sequencing only. His 12-05 answer already gives the target (neither comes from the other).
 - **P2. Piper proposes, the person ratifies (assembled projects).** A proposed project, or a proposed association, is stored with `ratified = false`. It's never spoken of as the person's until ratified (CXO's commitment). D4's `created_by` and `ratified` columns are the same mechanism for documents. **Size**: L. **Waits on**: sequencing, plus one design read: what "place" means in practice, settled in goal 4's shared-vision step.
 - **P3. Lists as a primitive, simple lists exposed.** `lists` and `list_items` exist (models.py). Todo lists are one type. Exposing simple lists is mostly UX. **Size**: S to M. **Waits on**: his yes to exposing them.
 - **Shared projects** stay out, as he said ("not the focus yet").
+
+### Projects gap read (Arch, 2026-12-11, sprint 4 goal 4 step 3; issues 2628, 2629, 2630)
+
+Source read at origin/main 12-11. Served pages not clicked (signed out, `/lists` answers 401).
+
+**P3, simple lists (2630).** xian's 12-05 line was that simple lists "aren't exposed in the UX but could be". The code says the page half already exists:
+- `/lists` is in the user menu ("Your work", beside To-dos, Projects and Documents) and served by `ui.py`.
+- The page creates, renames and deletes lists. It adds text items through `POST /api/v1/lists/{id}/items`, which stores a plain `items` row with the person's text. A to-do is a subtype of the same `items` table (`TodoDB(ItemDB)`, `todo_items`). So "todo lists are a type of list" is how it's stored.
+- **Not built:** chat reach. No chat handler or workflow entry passes a `list_id`, or names a list. "Add milk to my groceries list" has no path. `TodoManagementService` takes a `list_id`, but chat never passes one.
+- **Also present and unused:** `lists.project_ids` (JSONB, GIN-indexed). It's an old, unratified list-to-project link that no page or chat reads.
+- **My read: P3 is (b), chat reach, size S to M.** Make a list, add, read and remove an item, by the list's name, owner-scoped, through the WorkflowEntry rail (no new elif). (a) isn't P3's: lists become a place's contents through the association model once it generalizes (P2). `lists.project_ids` is then migrated into it or dropped, never read as an association in the meantime. Before scoping, Web should click `/lists` on beta (make a list, add two items, reload). xian may not know the page exists; PPM shows him in the sequence mail.
+
+**P1, products and projects (2628).**
+- A product becomes a stored object again: `products (id, owner_id, name, description, timestamps)`, unique name per owner, every read owner-checked. That's the same shape as `projects`, without integrations.
+- The link is D4's option A: one more typed table, `product_projects (product_id, project_id, created_by, ratified)`, with real FKs, **behind the same association service**. Callers never read the table.
+- On D4's "go to B when a third object type needs associations": products are that third type. I still keep A for P1, because a typed table with real FKs is cheaper to erase and check than a polymorphic one, and the service hides the choice. The move to B is decided at P2, where Piper proposes links across several object types at once.
+- `work_items.product_id` is left alone (work items are unlinked, 12-09), and dropped in the same migration if 2158's erase plan agrees.
+- Migration: one, with HOST's custody read and xian's word. Erase (2158) and export (2159) gain the two tables. **Size M. After D4.**
+
+**P2, Piper proposes, the person ratifies; place (2629).**
+- Projects have no `created_by` or `ratified` today. Adding them, so a Piper-proposed project exists unratified and is never spoken of as the person's, is small. The proposing is the large part: what signal makes Piper propose a project or a link, and where a proposal appears (CXO).
+- "Place" (xian 12-05: "more a room with things in it, or where discussions happen") is, in data terms, a project as the subject of associations: its documents (D4), its chats, its lists and to-dos, and its products (P1). A chat inside a project reaches those things through the association rule. Access is decided in code from stored links, and an association never confers access (HOST).
+- So P2 depends on D4 and P1, and it's where the A-versus-B decision is made. **Size L.** CXO owns how a proposal shows and is ratified, and how the room reads to a person.
+
+**Order:** P3's chat reach any time (independent of D4). P1 after D4. P2 after P1.
 
 ## Order, as the dependencies give it
 

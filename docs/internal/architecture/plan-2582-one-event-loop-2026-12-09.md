@@ -42,7 +42,7 @@
 
 **Step 2: own the engine in the server's lifespan.**
 - `web/startup.py`'s lifespan calls `await db.initialize()` at start-up and `await db.close()` at shutdown, so the engine is created on the server's loop, once.
-- The seven hand-written `await db.initialize()` calls stay as harmless no-ops (they return early when initialized). They are removed in step 4.
+- The 16 hand-written `await db.initialize()` calls in services and web (files.py 8, auth.py 5, user_timezone.py 2, user_context_service.py 1; counted 12-11, the plan first said seven) stay as harmless no-ops (they return early when initialized). They are removed in step 4.
 - Add `read_scope()` (or `session_scope(commit=False)`) next to `session_scope()`.
 
 **Step 3: move the call sites behind a ratchet.**
