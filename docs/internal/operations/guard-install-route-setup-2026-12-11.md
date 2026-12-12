@@ -83,6 +83,7 @@ Each step names its owner, what it produces, and the check that closes it. Steps
   - clean on a copy two commits behind.
 - **Not loaded.** HOST reads it first. The load is xian's two-line paste, in Pard's memo, because auto mode won't load a LaunchAgent for Pard.
 - **The closing check (two launchd runs at origin/main) comes after the load.**
+- **HOST's read (01M9M73X73): passes with one change before the load.** The machine's git config sets `credential.helper = osxkeychain`, so a GitHub challenge would make the job read xian's login keychain. Pard adds `-c credential.helper=` to the script's git calls and `GIT_TERMINAL_PROMPT=0` to its environment; HOST reads the changed file, then the load goes on the card. Asked of Pard: mediajunkie `8398447327`.
 - **The hooks path waits for this step.** The step 6 paste must point at `/Users/xian/Development/piper-guards/scripts/git-hooks`. Pard's clone is single-branch `main`, so step 2 must be merged to main before step 6.
 
 **Step 2 status (12-11): CLOSED.** HOST passed the diff (01M9M48D9D) and also ran the 2603/2624 harness on the folder's pre-push: 32 passed, 0 failed. Merged to main at `b40a3ca1cf`. The branch was `cio/guard-folder-step2` (`3ad05a4144`). `commit-msg` changed mode only (content identical to `.git/hooks`). `post-commit` matches `.git/hooks` plus one `Concept:` comment line, which the concept-links ratchet requires. All 15 push gates passed. Diff: `git diff origin/main...cio/guard-folder-step2`.
@@ -119,7 +120,7 @@ The roster read is allowed by its exact line only (HOST's ruling). Squash of `ci
 - **Produces:** a two-line recovery for xian, printed on the card beside the paste.
   - To go back: `git config --unset core.hooksPath` in the shared checkout, which falls back to `.git/hooks`.
   - The current `.git/hooks` stays untouched until the new route has run one full day.
-- **Closes when:** HOST has read it.
+- **Closes when:** HOST has read it. **CLOSED 12-11:** HOST read it (01M9M73X73). The unset removes the setting from the common config, so every worktree returns to `.git/hooks`.
 
 **Step 6: xian's paste.** Owner: xian. It goes on his card only after HOST has read the results of steps 1 to 5.
 - **The paste,** in the shared checkout: `git config core.hooksPath <absolute clone path>/scripts/git-hooks`. Nothing else.
