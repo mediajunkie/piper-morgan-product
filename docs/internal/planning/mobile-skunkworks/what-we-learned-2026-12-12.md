@@ -28,6 +28,14 @@ These came from the exploration and design sessions (December 2025). They hold w
 - The trigger for revisiting is still the one in ADR-042 (sustained mobile use, plus explicit requests), plus xian's wish to return to it.
 - The code is kept in a private place, per xian's order. This note does not name the place; it lives in the removal's record.
 
+## Product side (PPM, 13:39 12-12)
+
+- **Where it sits in 1.0.** The phone is served pages at phone and tablet widths (M, epic 2591). 2591 puts a native app and offline use out of scope, so the gestures and phone notifications this prototype explored aren't in 1.0. Nothing in the Production plan builds on this code, which is why removing it costs nothing now.
+- **Where the ideas already live without a phone.** Idea 4's "Piper proposes, the person confirms" is the shape of the projects epic P2 (https://github.com/mediajunkie/piper-morgan-product/issues/2629: Piper proposes a project's associations, the person ratifies). Idea 5's pull-first, then proactive, is the trust gradient the rest of Piper already follows. Idea 3 (the gesture follows the kind of object) matches how the web app names things: entities, moments, places.
+- **If mobile returns,** start from ideas 1, 2 and 4, and from the briefing's five open questions. The unfinished tactile test (the swipes never fired their actions) would be the first thing to settle, before anything is built on it.
+
 ## Pointer
 
-Link this note from the projects or experience plan (PPM places it). The briefing stays where it is, with one line added that points here.
+Linked from the Production plan's M section (PPM, 12-12).
+
+The briefing stays where it is, with one line added that points here.
