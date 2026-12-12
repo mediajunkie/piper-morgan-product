@@ -61,7 +61,22 @@ for h in log-maintenance-reminder.sh issue-checkbox-lint.sh memory-index-overlim
 done
 
 # 3. File layer: shared git hooks match their tracked source.
+# Item 10 (12-11): under core.hooksPath (the guard clone, step 6) the hooks git runs are the clone's,
+# which tracks main, so each is compared with origin/main's copy, not this worktree's (a branch may edit one).
+hooks_path="$(git config --get core.hooksPath 2>/dev/null || true)"
+if [ -n "$hooks_path" ]; then
+  case "$hooks_path" in /*|~*) ;; *) hooks_path="$(git rev-parse --show-toplevel)/$hooks_path" ;; esac
+  hooks_path="${hooks_path/#\~/$HOME}"
+  row ARMED file "hooks route" "core.hooksPath=$hooks_path"
+fi
 for h in pre-commit pre-push commit-msg post-commit; do
+  if [ -n "$hooks_path" ]; then
+    inst="$hooks_path/$h"
+    if [ ! -x "$inst" ]; then row "NOT ARMED" file "git hook $h" "missing or not executable under core.hooksPath"
+    elif git show "origin/main:scripts/git-hooks/$h" 2>/dev/null | cmp -s - "$inst"; then row ARMED file "git hook $h" "clone copy matches origin/main"
+    else row "NOT ARMED" file "git hook $h" "clone copy differs from origin/main (fast-forward job behind?)"; fi
+    continue
+  fi
   inst="$common/hooks/$h"; src="scripts/git-hooks/$h"
   if [ ! -e "$inst" ]; then
     if [ -e "$src" ]; then row "NOT ARMED" file "git hook $h" "source exists, not installed"; else row UNMEASURED file "git hook $h" "no source, not installed"; fi

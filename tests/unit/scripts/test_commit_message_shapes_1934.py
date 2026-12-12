@@ -19,6 +19,7 @@ test_check_autoclose_keywords_1691.py and test_bearer_credential_in_commit_messa
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -201,6 +202,21 @@ def test_commit_msg_hook_is_a_git_hook_and_any_install_matches_source():
     common_dir = subprocess.run(
         ["git", "rev-parse", "--git-common-dir"], capture_output=True, text=True, cwd=REPO
     ).stdout.strip()
+    # Item 10 (12-11): the active hook is the one git runs. Under core.hooksPath pointing at the
+    # guard clone (step 6), that clone is main kept current by Pard's fast-forward job, so its copy
+    # is checked for being a runnable hook there; comparing it with this worktree's source would
+    # fail on any branch that edits the hook. Under the old route (.git/hooks) the installed copy
+    # must still match the source, as before.
+    hooks_path = subprocess.run(
+        ["git", "config", "--get", "core.hooksPath"], capture_output=True, text=True, cwd=REPO
+    ).stdout.strip()
+    if hooks_path:
+        active = Path(hooks_path).expanduser()
+        active = active if active.is_absolute() else REPO / active
+        assert active.name == "git-hooks" and active.parent.name == "scripts", hooks_path
+        hook = active / "commit-msg"
+        assert hook.is_file() and os.access(hook, os.X_OK), hook
+        return
     installed = Path(REPO / common_dir / "hooks" / "commit-msg")
     if installed.exists():
         assert installed.read_text() == COMMIT_MSG_HOOK.read_text()
