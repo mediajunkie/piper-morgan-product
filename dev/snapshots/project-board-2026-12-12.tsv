@@ -2435,5 +2435,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2639	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Templates: a per-file census of link and address writes, like the HTML one	owner:lead		
 2640	OPEN	Production	PROD-INFRA - Infra & Security Hardening	The log redaction filter covers more forms of a secret	owner:lead		
 2641	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Served reads waiting on a beta condition (GitHub reconnected, sharing on), carried from 2632 and 2636	owner:web		
-2642	OPEN	Production	PROD-INFRA - Infra & Security Hardening	App registration: bounds on the name a registering app gives itself	owner:lead		
+2642	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	App registration: bounds on the name a registering app gives itself	owner:lead		COMPLETED
 2643	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Registered apps have no limit or expiry	owner:lead		
+2644	OPEN	Production	PROD-INFRA - Infra & Security Hardening	The rate limit reads the client address from the platform's header	owner:lead		
