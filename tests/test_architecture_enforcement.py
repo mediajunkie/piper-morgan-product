@@ -8741,6 +8741,231 @@ class TestEraseUserCensus2064:
         assert not stale, f"erase_user.PLAN names tables that no longer exist: {stale}"
 
 
+class TestConversationPurgeCensus2622:
+    """2622 (Arch's ruling and the corrected census on the issue, 2026-12-11): the Terms promise
+    deleting a conversation for good, and ``services/database/conversation_purge.py`` is the one
+    path that keeps it. This census keeps a new store from escaping that path.
+
+    Walks ``Base.metadata``. A column is in the census when it has a foreign key to
+    ``conversations.id`` or ``conversation_turns.id``, or its name contains ``conversation``, or
+    its name is ``turn_id`` or ``session_id``. The rule is by foreign key AND by name because each
+    misses something alone: the first census, by the name ``conversation_id``, missed the link
+    table's turn pointers (``source_id``, ``target_id``) and ``feedback.conversation_context``;
+    the second missed that on the chat path the conversation's id IS the session id, so a standup
+    interview and the ethics audit rows carried it under ``session_id``. Every census column must
+    be in ``conversation_purge.PLAN`` or in ``ALLOW_LIST`` with a written reason. Ceiling 0
+    unplaced, never raised. An allow-list reason that says "never holds a conversation id" is
+    pinned below against the code that writes the column.
+    """
+
+    @staticmethod
+    def _calls(method_names: set, skip: set) -> list:
+        """(path, call node, file text) for every ``<x>.<method>(...)`` in services/ and web/."""
+        root = Path(__file__).resolve().parents[1]
+        found = []
+        for folder in ("services", "web"):
+            for path in sorted((root / folder).rglob("*.py")):
+                rel = str(path.relative_to(root))
+                if rel in skip or "__pycache__" in path.parts:
+                    continue
+                text = path.read_text(encoding="utf-8")
+                if not any(name in text for name in method_names):
+                    continue
+                for node in ast.walk(ast.parse(text)):
+                    if (
+                        isinstance(node, ast.Call)
+                        and isinstance(node.func, ast.Attribute)
+                        and node.func.attr in method_names
+                    ):
+                        found.append((rel, node, text))
+        return found
+
+    @staticmethod
+    def _census() -> dict:
+        import services.database.models  # noqa: F401  (registers every model table)
+        from services.database.models import Base
+
+        targets = {"conversations.id", "conversation_turns.id"}
+        found = {}
+        for table in Base.metadata.tables.values():
+            for column in table.columns:
+                fks = {fk.target_fullname for fk in column.foreign_keys}
+                why = []
+                if fks & targets:
+                    why.append("foreign key to " + ", ".join(sorted(fks & targets)))
+                if "conversation" in column.name:
+                    why.append("named for a conversation")
+                if column.name in ("turn_id", "session_id"):
+                    why.append(f"named {column.name}")
+                if why:
+                    found[f"{table.name}.{column.name}"] = "; ".join(why)
+        return found
+
+    def test_denominator_the_census_sees_the_known_columns(self):
+        """A pass means nothing if the walk found nothing."""
+        found = self._census()
+        for known in (
+            "conversation_turns.conversation_id",
+            "conversation_turns.parent_id",
+            "conversation_links.source_id",
+            "conversation_links.target_id",
+            "conversational_memory_entries.conversation_id",
+            "session_activity.conversation_id",
+            "session_activity.turn_id",
+            "artifacts.source_conversation_id",
+            "feedback.conversation_context",
+            "conversations.session_id",
+            "standup_conversations.session_id",
+            "ethics_audit_log.session_id",
+            "audit_logs.session_id",
+            "feedback.session_id",
+            "knowledge_nodes.session_id",
+            "knowledge_edges.session_id",
+        ):
+            assert known in found, f"the census walk no longer finds {known}"
+        assert len(found) >= 17, f"only {len(found)} census columns: {sorted(found)}"
+
+    def test_every_census_column_is_planned_or_allow_listed_ceiling_zero(self):
+        from services.database import conversation_purge
+
+        found = self._census()
+        placed = conversation_purge.planned_columns() | set(conversation_purge.ALLOW_LIST)
+        unplaced = sorted(set(found) - placed)
+        assert not unplaced, (
+            "2622: columns that could hold a conversation or turn id and that deleting a "
+            "conversation would leave behind: "
+            + "; ".join(f"{c} ({found[c]})" for c in unplaced)
+            + ". Add a statement to purge_conversation and a PLAN line in "
+            "services/database/conversation_purge.py, or an ALLOW_LIST entry with the reason the "
+            "row outlives the conversation. Ceiling 0, never raised."
+        )
+
+    def test_plan_and_allow_list_name_only_real_columns_and_do_not_overlap(self):
+        from services.database import conversation_purge
+        from services.database.models import Base
+
+        real = {f"{t.name}.{c.name}" for t in Base.metadata.tables.values() for c in t.columns}
+        planned = conversation_purge.planned_columns()
+        stale = sorted((planned | set(conversation_purge.ALLOW_LIST)) - real)
+        assert not stale, f"conversation_purge names columns that no longer exist: {stale}"
+        both = sorted(planned & set(conversation_purge.ALLOW_LIST))
+        assert not both, f"both planned and allow-listed: {both}"
+        for column, reason in conversation_purge.ALLOW_LIST.items():
+            assert len(reason.split()) >= 8, f"ALLOW_LIST[{column!r}] needs a written reason"
+
+    def test_the_link_tables_pointers_are_what_the_purge_assumes(self):
+        """The purge matches ``conversation_id`` against the conversation and ``source_id`` /
+        ``target_id`` against its TURN ids. The first census had the last two as conversation ids,
+        which would have deleted nothing (Arch's correction)."""
+        from services.database.models import Base
+
+        links = Base.metadata.tables["conversation_links"]
+        targets = {
+            name: {fk.target_fullname for fk in links.columns[name].foreign_keys}
+            for name in ("conversation_id", "source_id", "target_id")
+        }
+        assert targets == {
+            "conversation_id": {"conversations.id"},
+            "source_id": {"conversation_turns.id"},
+            "target_id": {"conversation_turns.id"},
+        }
+
+    def test_feedbacks_conversation_context_is_never_written(self):
+        """The allow-list reason for ``feedback.conversation_context`` is that nothing passes it.
+        One caller of ``capture_feedback`` in ``services/`` and ``web/``, and it names no
+        ``conversation_context``. A second caller, or one that passes it, fails here: then the
+        column needs a PLAN line (clear the embedded context, keep the feedback)."""
+        root = Path(__file__).resolve().parents[1]
+        callers = []
+        for folder in ("services", "web"):
+            for path in (root / folder).rglob("*.py"):
+                text = path.read_text(encoding="utf-8")
+                if re.search(r"\.capture_feedback\(", text):
+                    callers.append((str(path.relative_to(root)), text))
+        assert [name for name, _ in callers] == ["web/api/routes/feedback.py"], [
+            name for name, _ in callers
+        ]
+        assert "conversation_context" not in callers[0][1]
+
+    def test_no_caller_passes_a_session_id_to_the_audit_logger(self):
+        """``audit_logs.session_id`` is allow-listed because nothing passes the chat's session id
+        (HOST's trace). One caller passes a session id at all: the token refresh in
+        ``services/auth/jwt_service.py`` passes the sign-in token's own ``claims.session_id``,
+        which every mint leaves ``None`` or carries forward from the token before it (the routes
+        that mint tokens pass ``session_id=None``). That is a sign-in's id, never a conversation's.
+        Any other value passed makes the column a PLAN row."""
+        logger_methods = {
+            "log_consequential_action",
+            "log_event",
+            "log_auth_event",
+            "log_api_key_event",
+            "log_security_event",
+        }
+        calls = self._calls(logger_methods, skip={"services/security/audit_logger.py"})
+        assert len(calls) >= 10, f"only {len(calls)} audit-logger calls found; the walk broke"
+        passing = sorted(
+            f"{rel}:{node.lineno} session_id={ast.get_source_segment(text, kw.value)}"
+            for rel, node, text in calls
+            for kw in node.keywords
+            if kw.arg == "session_id"
+            and ast.get_source_segment(text, kw.value) != "claims.session_id"
+        )
+        assert not passing, (
+            f"2622: audit-logger calls that pass a session_id: {passing}. On the chat path that "
+            "is the conversation's id; give audit_logs.session_id a PLAN line in "
+            "services/database/conversation_purge.py instead of its allow-list entry."
+        )
+
+    def test_feedbacks_session_id_is_built_from_the_account(self):
+        root = Path(__file__).resolve().parents[1]
+        route = (root / "web/api/routes/feedback.py").read_text(encoding="utf-8")
+        assert 'session_id=f"api-{current_user.sub}"' in route
+
+    def test_knowledge_graph_writers_pass_the_account_id_or_nothing(self):
+        """``knowledge_nodes`` / ``knowledge_edges`` ``.session_id`` are allow-listed because
+        every writer passes the account id (the route) or the to-do's user id, or nothing."""
+        skip = {
+            "services/knowledge/knowledge_graph_service.py",
+            "services/database/repositories.py",
+        }
+        writers = self._calls({"create_node", "create_edge"}, skip=skip)
+        assert len(writers) >= 4, f"only {len(writers)} knowledge-graph writer calls found"
+        allowed = {"current_user.sub", "user_id"}
+        wrong = sorted(
+            f"{rel}:{node.lineno} session_id={ast.get_source_segment(text, kw.value)}"
+            for rel, node, text in writers
+            for kw in node.keywords
+            if kw.arg == "session_id" and ast.get_source_segment(text, kw.value) not in allowed
+        )
+        assert not wrong, (
+            f"2622: knowledge-graph writes whose session_id is not the account id: {wrong}. If it "
+            "can be a chat session, the column needs a PLAN line in conversation_purge.py."
+        )
+        bulk = self._calls({"create_nodes_bulk", "create_edges_bulk"}, skip=skip)
+        assert not bulk, (
+            "2622: a bulk knowledge-graph writer gained a caller; read what session_id it "
+            f"passes and extend this pin: {sorted(rel for rel, _, _ in bulk)}"
+        )
+
+    def test_the_ethics_keep_list_holds_no_text_field(self):
+        """HOST's condition: ``details`` is rebuilt from a keep-list. None of the fields that
+        carry words about the message may be on it, and the link's second copy may not either."""
+        from services.database import conversation_purge
+
+        kept = set(conversation_purge.ETHICS_DETAILS_KEEP) | set(
+            conversation_purge.ETHICS_AUDIT_DATA_KEEP
+        )
+        forbidden = {
+            "explanation",
+            "context_preview",
+            "semantic_reasoning",
+            "session_id",
+            "redirect_hint",
+            "semantic_redirect_hint",
+        }
+        assert not kept & forbidden, sorted(kept & forbidden)
+
+
 class TestPerPrincipalTestResultRatchet2071:
     """2071 (Arch-ruled shape, 2026-10-16): the Integrations Test result is keyed by
     ``(principal, integration)`` in ``services/integrations/principal_test_results.py``.

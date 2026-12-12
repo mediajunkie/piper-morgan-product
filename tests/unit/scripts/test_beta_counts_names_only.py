@@ -68,3 +68,46 @@ async def test_database_counts_run_and_return_numbers_only(db_session):
     counts = await database_counts(conn)
     assert set(counts) == {name for name, _ in QUERIES}
     assert all(isinstance(n, int) and n >= 0 for n in counts.values())
+
+
+async def test_feedback_context_count_sees_a_row_that_holds_something_2622(db_session):
+    """2622: ``{}`` (what the service writes) and null are not counted; a stored context is."""
+    import json
+    import uuid
+
+    from sqlalchemy import text
+
+    from services.auth.password_service import PasswordService
+    from services.database.models import User
+
+    name = "feedback.conversation_context_not_empty"
+    sql = dict(QUERIES)[name]
+    try:
+        username = f"fb2622_{uuid.uuid4().hex[:10]}"
+        user = User(
+            id=uuid.uuid4(),
+            username=username,
+            email=f"{username}@test.invalid",
+            password_hash=PasswordService().hash_password("Xx-test-pass-1!"),
+            is_active=True,
+        )
+        db_session.add(user)
+        await db_session.flush()
+        before = (await db_session.execute(text(sql))).scalar_one()
+        for context in ({}, None, {"last_message": "something a person said"}):
+            await db_session.execute(
+                text(
+                    "INSERT INTO feedback (id, session_id, user_id, feedback_type, comment, "
+                    "conversation_context, created_at, updated_at) VALUES "
+                    "(:id, :sid, :uid, 'general', 'c', CAST(:ctx AS jsonb), now(), now())"
+                ),
+                {
+                    "id": str(uuid.uuid4()),
+                    "sid": f"api-2622-{uuid.uuid4().hex[:8]}",
+                    "uid": user.id,
+                    "ctx": None if context is None else json.dumps(context),
+                },
+            )
+        assert (await db_session.execute(text(sql))).scalar_one() == before + 1
+    finally:
+        await db_session.rollback()
