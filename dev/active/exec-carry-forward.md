@@ -31,7 +31,7 @@
 
 - **Last on the topic list (xian 13:50):** which seats mostly react to mail, and what backlog each could pick up; for PZ, the next MCP and plugin steps. Bring a per-seat read: last real work, open standing items, next steps.
 
-- **2577 environment card (when 2d1ec47d3e is on main):** (1) xian creates the GitHub environment `beta-rollback` with himself as the only required reviewer; (2) HOST reads its protection rules and records them; (3) only then xian mints `FLY_NO_UPDATE_CHECK=1 fly tokens create deploy -a piper-morgan -n beta-rollback -x 8760h` (HOST: one year, rotation row) and adds it as the environment secret `FLY_API_TOKEN_BETA_ROLLBACK`, masked form to HOST. Card note (HOST): the quiet check runs before the wait, so his approval is his word on activity since.
+- **2577 environment card: CARDED 15:19 (v1498).** Next: xian creates the environment, then HOST reads, then the token (masked form to HOST).
 
 ## Waiting on the team
 - CXO and Web unacked backlogs: CIO's mail4 archive (proposal item 14) under HOST's conditions; CXO may use my filter (01M9M1J9XE).
