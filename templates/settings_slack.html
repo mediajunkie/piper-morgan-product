@@ -1069,6 +1069,11 @@
         if (btn) btn.disabled = true;
       }
 
+      // The same words as SLACK_CHANNELS_LOAD_FAILED in web/api/routes/settings_integrations.py.
+      const SLACK_CHANNELS_LOAD_FAILED_LINE =
+        "Piper couldn't load your Slack channels. Nothing was changed. " +
+        "Reload to try again, and if it keeps happening, reconnect Slack.";
+
       async function loadChannelSettings() {
         const contentEl = document.getElementById('channel-settings-content');
         const formEl = document.getElementById('channel-settings-form');
@@ -1082,7 +1087,7 @@
 
           if (!channelsRes.ok) {
             const errorData = await channelsRes.json();
-            throw new Error(parseApiDetail(errorData.detail, 'Failed to load channels'));
+            throw new Error(parseApiDetail(errorData.detail, SLACK_CHANNELS_LOAD_FAILED_LINE));
           }
 
           const channelsData = await channelsRes.json();
@@ -1110,8 +1115,10 @@
 
         } catch (error) {
           console.error('Failed to load channel settings:', error);
-          contentEl.innerHTML = `<div class="loading-channels" style="color: #e74c3c;">
-            Failed to load channels: ${escapeHtml(error.message)}
+          // CXO 2026-12-12: one sentence of ours for any failed channel load. The route
+          // answers the same sentence; what happened is in the console and the server log.
+          contentEl.innerHTML = `<div class="loading-channels" style="color: #e74c3c;" role="alert">
+            ${escapeHtml(SLACK_CHANNELS_LOAD_FAILED_LINE)}
           </div>`;
         }
       }
