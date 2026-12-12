@@ -1,0 +1,43 @@
+# Concept: docs/internal/operations/guard-install-route-setup-2026-12-11.md (item 10, step 4(a))
+# guard-custody.yml: a push to main that changes a guard file must name its custody read.
+# The guard files are scripts/git-hooks/ and the paths in scripts/git-hooks/guard-files.txt.
+# Each such commit carries `Custody-Read: <mail id>` (shape checked here; the seat-side hook
+# looks the id up in the private mail repo, which CI may not read: HOST 01M9M48D9D).
+# Red after the fact, like every check on main: the push has landed, and the red names the
+# commit that needs its read.
+name: Guard custody
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/git-hooks/**"
+      - ".claude/hooks/check-branch.sh"
+      - "scripts/stamp_check.py"
+      - "scripts/roster_name_check.py"
+      - "scripts/check-current-state.py"
+      - "scripts/staged_credential_scan.py"
+      - ".staged-credential-scan-baseline.txt"
+      - "scripts/check_autoclose_keywords.py"
+      - "scripts/main-ci-status.sh"
+      - ".claude/hooks/pre-commit-broad-staging-warn.sh"
+      - ".claude/hooks/pre-commit-ruff-warn.sh"
+      - ".claude/hooks/post-commit.sh"
+
+permissions:
+  contents: read
+
+jobs:
+  custody-trailer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Every guard commit names its custody read
+        run: |
+          BEFORE="${{ github.event.before }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            BEFORE="$(git rev-parse HEAD~1)"
+          fi
+          python3 scripts/check_custody_trailer.py "$BEFORE..${{ github.sha }}"
