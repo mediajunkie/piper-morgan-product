@@ -98,11 +98,13 @@ async def get_jwt_service(request: Request) -> JWTService:
     return AuthContainer.get_jwt_service()
 
 
-async def _refuse_if_sign_in_limited(names: list) -> None:
-    """Issue 2646: raise CXO's 429 when any of these names is in its refusal window, and
-    CXO's 503 when the counters cannot be read (fail closed). Both before any write."""
+async def _reserve_sign_in_try(*names: str) -> None:
+    """Issue 2646: count this try against each name before the password is looked at.
+
+    Raises CXO's 429 when a name has had too many tries in its window, and CXO's 503 when
+    the counters cannot be reached (fail closed). Both before any write."""
     try:
-        wait = await sign_in_limit.seconds_locked(*names)
+        wait = await sign_in_limit.reserve(*names)
     except sign_in_limit.SignInLimitUnavailable:
         raise UserFacingHTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -117,13 +119,27 @@ async def _refuse_if_sign_in_limited(names: list) -> None:
         )
 
 
-async def _count_failed_sign_in(names: list) -> None:
-    """Issue 2646: count one failure. If it cannot be counted the sign-in was refused
-    anyway (the caller raises its 401 next), so the outage is logged and not raised."""
-    try:
-        await sign_in_limit.record_failure(*names)
-    except sign_in_limit.SignInLimitUnavailable:
-        pass
+_NO_ACCOUNT_HASH: Optional[str] = None
+
+
+def _spend_a_password_check(password: str, password_hash: Optional[str] = None) -> None:
+    """Issue 2646 (Arch): a refused sign-in does the same work whatever the reason.
+
+    An unknown name, an inactive account and an account with no password each run one
+    bcrypt comparison before the wrong-credentials line, as a wrong password does, so the
+    time a refusal takes does not say which case it was. Where there is no hash to compare
+    against, a fixed one is used: made once per process from a random value nobody knows,
+    so it never matches. The result is thrown away.
+    """
+    global _NO_ACCOUNT_HASH
+    service = PasswordService()
+    if not password_hash:
+        if _NO_ACCOUNT_HASH is None:
+            import secrets
+
+            _NO_ACCOUNT_HASH = service.hash_password(secrets.token_urlsafe(32))
+        password_hash = _NO_ACCOUNT_HASH
+    service.verify_password(password, password_hash)
 
 
 # #2267 (CXO 11-06 11:02): the wrong-credentials line. web/app.py's 401 handler
@@ -184,10 +200,10 @@ async def login(
                 detail=BAD_CREDENTIALS_DETAIL,
             )
 
-        # Issue 2646: refuse before the password is looked at when this name has had too
-        # many failed sign-ins in the window. The same reply whether or not it is an account.
+        # Issue 2646: count this try, and refuse, before the password is looked at. The
+        # same reply whether or not the name is an account.
         tried_names = [username]
-        await _refuse_if_sign_in_limited(tried_names)
+        await _reserve_sign_in_try(username)
 
         # Initialize database if needed
         if not db._initialized:
@@ -225,7 +241,7 @@ async def login(
                     username=username,
                     ip_address=request.client.host if request.client else None,
                 )
-                await _count_failed_sign_in(tried_names)
+                _spend_a_password_check(password)
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail=BAD_CREDENTIALS_DETAIL,
@@ -233,32 +249,26 @@ async def login(
 
             # Issue 2646: the account's own username is counted with the name tried, so the
             # username and the email of one account share one count.
-            if user.username and user.username not in tried_names:
+            if user.username and user.username.strip().lower() != username.strip().lower():
                 tried_names.append(user.username)
-                await _refuse_if_sign_in_limited(tried_names)
+                await _reserve_sign_in_try(user.username)
 
-            # Check if user is active
-            if not user.is_active:
+            # Issue 2646 (xian, 2026-12-12: "better practice not to reveal if an account
+            # exists"; HOST and Arch): an inactive account and one with no password answer
+            # the wrong-credentials line, after the same work as any other failed try. Each
+            # used to answer a line of its own, which told a caller the name was real.
+            if not user.is_active or not user.password_hash:
                 logger.warning(
-                    "login_failed_user_inactive",
+                    "login_failed_user_inactive"
+                    if not user.is_active
+                    else "login_failed_no_password",
                     user_id=str(user.id),
                     username=user.username,
                 )
+                _spend_a_password_check(password, user.password_hash)
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Account is inactive. Please contact administrator.",
-                )
-
-            # Check if password is set
-            if not user.password_hash:
-                logger.warning(
-                    "login_failed_no_password",
-                    user_id=str(user.id),
-                    username=user.username,
-                )
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Password not set for this account. Please contact administrator.",
+                    detail=BAD_CREDENTIALS_DETAIL,
                 )
 
             # Verify password
@@ -272,7 +282,6 @@ async def login(
                     username=user.username,
                     ip_address=request.client.host if request.client else None,
                 )
-                await _count_failed_sign_in(tried_names)
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail=BAD_CREDENTIALS_DETAIL,

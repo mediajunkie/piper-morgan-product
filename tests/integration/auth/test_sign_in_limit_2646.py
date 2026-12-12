@@ -90,6 +90,29 @@ async def test_ten_failures_then_refused_even_with_the_right_password(real_clien
 
 @pytest.mark.integration
 @pytest.mark.asyncio
+async def test_thirty_tries_sent_together_get_at_most_ten_password_checks(
+    real_client, user, store, monkeypatch
+):
+    """Arch, 2026-12-12. Reading the count before the password check and adding to it
+    after let every try in flight through; the count is now taken first."""
+    import asyncio
+
+    checks = []
+    real_verify = PasswordService.verify_password
+
+    def _counted(self, password, password_hash):
+        checks.append(1)
+        return real_verify(self, password, password_hash)
+
+    monkeypatch.setattr(PasswordService, "verify_password", _counted)
+    replies = await asyncio.gather(*(_try(real_client, user.username) for _ in range(30)))
+    assert len(checks) <= _LIMIT, f"{len(checks)} password checks for 30 tries sent together"
+    assert sorted({r.status_code for r in replies}) == [401, 429]
+    assert sum(1 for r in replies if r.status_code == 429) == 30 - _LIMIT
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
 async def test_an_unknown_name_counts_and_is_refused_in_the_same_words(real_client, store):
     name = f"nobody_{uuid4().hex[:8]}@example.com"
     for _ in range(_LIMIT):
@@ -138,3 +161,59 @@ async def test_with_the_store_down_sign_in_refuses_in_its_own_words(real_client,
     assert response.status_code == 503, response.text
     assert response.json()["detail"] == SIGN_IN_COULD_NOT_BE_CHECKED_MESSAGE
     assert response.json()["detail"] != SIGN_IN_LIMITED_MESSAGE
+
+
+# --- xian, 2026-12-12: sign-in does not reveal whether an account exists ---
+
+
+def _count_password_checks(monkeypatch):
+    checks = []
+    real_verify = PasswordService.verify_password
+
+    def _counted(self, password, password_hash):
+        checks.append(password_hash)
+        return real_verify(self, password, password_hash)
+
+    monkeypatch.setattr(PasswordService, "verify_password", _counted)
+    return checks
+
+
+async def _same_as_a_wrong_password(response):
+    assert response.status_code == 401, response.text
+    assert response.json()["detail"] == BAD_CREDENTIALS_DETAIL
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_an_inactive_account_answers_the_wrong_credentials_line(
+    real_client, user, db_session, store, monkeypatch
+):
+    user.is_active = False
+    await db_session.commit()
+    checks = _count_password_checks(monkeypatch)
+    # Even the right password: the reply must not say the account exists.
+    await _same_as_a_wrong_password(await _try(real_client, user.username, _PASSWORD))
+    assert len(checks) == 1, "one password comparison, as for any failed try"
+    assert [k for k in store.values if k.startswith(sign_in_limit.KEY_PREFIX)], "it counts"
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_an_account_with_no_password_answers_the_wrong_credentials_line(
+    real_client, user, db_session, store, monkeypatch
+):
+    user.password_hash = None
+    await db_session.commit()
+    checks = _count_password_checks(monkeypatch)
+    await _same_as_a_wrong_password(await _try(real_client, user.username, _PASSWORD))
+    assert len(checks) == 1 and checks[0], "compared against the stand-in hash"
+    assert [k for k in store.values if k.startswith(sign_in_limit.KEY_PREFIX)], "it counts"
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_an_unknown_name_also_spends_one_password_comparison(real_client, store, monkeypatch):
+    checks = _count_password_checks(monkeypatch)
+    name = f"nobody_{uuid4().hex[:8]}@example.com"
+    await _same_as_a_wrong_password(await _try(real_client, name))
+    assert len(checks) == 1 and checks[0]
