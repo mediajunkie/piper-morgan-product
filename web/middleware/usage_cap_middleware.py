@@ -83,24 +83,41 @@ RATE_EXEMPT_PATHS: List[str] = [
 ]
 
 
-def _resolve_principal(request: Request) -> str:
-    """The identity both mechanisms key on: authenticated user_id, else client IP.
+# Issue 2644: the one header the signed-out principal may be read from, and only on the
+# hosting platform. Starlette's header lookup ignores case.
+PLATFORM_CLIENT_ADDRESS_HEADER = "fly-client-ip"
 
-    Falls back to IP (not a shared "anonymous" bucket) so one unauthenticated
+
+def _resolve_principal(request: Request) -> str:
+    """The identity both mechanisms key on: authenticated user_id, else client address.
+
+    Falls back to the address (not a shared "anonymous" bucket) so one unauthenticated
     caller can't exhaust a pool shared by every other unauthenticated caller —
     the same per-principal welfare rationale ADR-076 D3 states for authenticated
     users.
+
+    Issue 2644 (Arch's ruling, HOST agreeing, 2026-12-12): where the address comes from.
+
+    - On the hosting platform (``FLY_APP_NAME`` set, read at call time) it is the header
+      the platform's proxy adds, ``Fly-Client-IP``.
+    - Anywhere else (a local run, tests, another host) it is the socket's peer address,
+      and that header is ignored.
+    - On the platform with the header missing it is the socket's peer address, and one
+      line is logged without any value. It should not happen behind the platform's proxy.
+    - No forwarded-for value is ever read here.
     """
     user_id = getattr(request.state, "user_id", None)
     if user_id:
         return f"user:{user_id}"
 
-    forwarded_for = request.headers.get("x-forwarded-for")
-    if forwarded_for:
-        ip = forwarded_for.split(",")[0].strip()
-    else:
-        ip = request.client.host if request.client else "unknown"
-    return f"ip:{ip}"
+    socket_address = request.client.host if request.client else "unknown"
+    if not os.environ.get("FLY_APP_NAME"):
+        return f"ip:{socket_address}"
+    platform_address = (request.headers.get(PLATFORM_CLIENT_ADDRESS_HEADER) or "").strip()
+    if not platform_address:
+        logger.warning("usage_cap_principal_header_missing")
+        return f"ip:{socket_address}"
+    return f"ip:{platform_address}"
 
 
 def _rate_limited_response(request: Request, retry_after: int) -> Response:

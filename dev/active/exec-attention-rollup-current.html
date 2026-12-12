@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1484, rebuilt 11:13 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1485, rebuilt 11:49 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -175,6 +175,9 @@
 <ol><li><b>Is the shape right?</b></li><li><b>Item 10, how guards get installed: you said yes (19:05).</b> CIO is putting the setup in order, and your one paste comes after HOST&rsquo;s read.  Today every new guard waits on a paste from you, because auto mode stops seats from doing it. That&rsquo;s why the push check from 12-04 still isn&rsquo;t live. The proposal: one paste from you points git at the repo&rsquo;s guard folder, and after that a guard changes by commit, with HOST&rsquo;s review, which the review rule already requires for any guard. The trade-off: you stop being the last hand on each guard, and HOST&rsquo;s review is. HOST recommends yes too (18:54), with five conditions:<ul><li>Arch and HOST read every change to that folder.</li><li>A CI check refuses a change without a named reader.</li><li>The guards make no network call and read no credential.</li><li>Your paste is that one setting and nothing else.</li><li>Today&rsquo;s guards are copied in first, and HOST compares them before you paste.</li></ul>The cost HOST names: one commit to that folder changes what every seat&rsquo;s commits run. CIO adds one point (18:57): the setting must point at one fixed copy kept in step with main, not at each seat&rsquo;s own worktree. Otherwise a seat could change its own guards without committing anything. So there&rsquo;s one setup step, by Pard or you, before the paste, and HOST weighs it first. I recommend yes, with HOST&rsquo;s conditions.</li><li><b>Make it sprint 4&rsquo;s process goal, owned by CIO?</b> I recommend yes. The first batch is mail changes CIO owns, each read by HOST, and nothing gets built before your answer.</li></ol>
 <span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/recurring-patterns-root-cause-proposal-2026-12-11.md</span>
 </div>
+
+<div class="card act"><p class="ct"><b>One yes or no: rewrite history for a public log slip? (11:45; I recommend no)</b></p>
+<p>Two of Arch&rsquo;s public log commits this morning named how an open security finding (2644) works, before its fix is served. Arch has reworded them on main and owned it; the earlier wording stays in git history, and rewriting history is yours. <b>My recommendation: no rewrite.</b> The fix is small, its shape is agreed (Arch and HOST), and HOST has ranked it first, so it should be served soon, after which the detail doesn&rsquo;t matter; a rewrite of a busy public repo costs every seat a recovery, and forks keep the old text anyway. <b>Yes</b> or <b>no</b> is enough.</p></div>
 
 <h2>Your hand, a minute each</h2>
 
