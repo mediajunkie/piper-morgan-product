@@ -68,6 +68,23 @@
     .resource-item.expanded {
       background-color: var(--color-accent-info-light);
     }
+    /* Issue 2631: the list's name is a real button, so the keyboard and a screen reader can
+       open a list. It looks like the heading text it replaced; its click bubbles to the card's
+       own handler, so a mouse click anywhere on the card behaves as before. */
+    .list-toggle {
+      background: none;
+      border: 0;
+      margin: 0;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .list-toggle:focus-visible {
+      outline: var(--focus-outline-width) solid var(--focus-outline-color);
+      outline-offset: var(--focus-outline-offset);
+    }
     /* #714: stale list muted treatment — informational, not punitive.
        Vocabulary per audit Q5: "stale" / "old" / "untouched" / "last updated"
        (NEVER "archived" / lifecycle stage names). */
@@ -322,7 +339,8 @@
             <div class="resource-header">
               <div>
                 <h3 class="resource-title">
-                  ${escapeHtml(list.name)}
+                  <button type="button" class="list-toggle" id="list-toggle-${list.id}"
+                          aria-expanded="false" aria-controls="items-panel-${list.id}">${escapeHtml(list.name)}</button>
                   <span class="${getRoleBadgeClass(role)}">
                     ${roleDisplay}
                   </span>
@@ -650,14 +668,19 @@
       const listEl = document.getElementById(`list-${listId}`);
       const panel = document.getElementById(`items-panel-${listId}`);
 
+      // Issue 2631: the heading button reports the panel's state to a screen reader.
+      const toggle = document.getElementById(`list-toggle-${listId}`);
+
       if (panel.classList.contains('visible')) {
         // Collapse
         panel.classList.remove('visible');
         listEl.classList.remove('expanded');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
       } else {
         // Expand and load items
         panel.classList.add('visible');
         listEl.classList.add('expanded');
+        if (toggle) toggle.setAttribute('aria-expanded', 'true');
         await loadItems(listId);
       }
     }
