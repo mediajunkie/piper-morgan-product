@@ -67,6 +67,12 @@ if [ "\${1:-}" = "--names-only" ]; then
   echo "run-push-arch-tests: passed (1 passed)"; exit 0
 fi
 echo run >> "$S/arch.count"
+# Stand-in for the docs-read audit (2648): the real audit creates its file at startup and writes
+# each docs/ read; here templates/READS-DOCS makes the run "read" one.
+if [ -n "\${PIPER_SMOKE_DOCS_OUT:-}" ] && [ -n "\${PIPER_ARCH_DOCS_AUDIT:-}" ]; then
+  : > "\$PIPER_SMOKE_DOCS_OUT"
+  [ -e templates/READS-DOCS ] && echo docs/notes.md >> "\$PIPER_SMOKE_DOCS_OUT"
+fi
 if [ -e templates/FAIL-ARCH ]; then echo "FAILED tests/stand-in"; echo "run-push-arch-tests: FAILED (1 failed)"; exit 1; fi
 echo "run-push-arch-tests: passed (1 passed)"
 EOS
@@ -218,6 +224,33 @@ grep -q "outcome=arch-cached-names-fail" "$LOG" && ok "T19b the block is logged"
 git rm -q dev/2026/11/16/a-log.md.bak; git commit -qm "backup file removed"
 out=$(git push origin HEAD:refs/heads/a8 2>&1); rc=$?
 if [ $rc -eq 0 ] && [ "$(arch_runs)" = "$a" ]; then ok "T20 file removed: remembered pass honoured, landed"; else bad "T20 rc=$rc arch=$(arch_runs)/$a: $out"; fi
+
+# --- The architecture check's docs-free key (2648) ---
+# T21: an architecture run whose audit saw no docs/ read records the docs-free pass too.
+git push -q origin HEAD:main 2>/dev/null; git fetch -q origin
+echo t2 > templates/page2.html; git add -A; git commit -qm template2
+a=$(arch_runs)
+out=$(git push origin HEAD:refs/heads/d1 2>&1); rc=$?
+if [ $rc -eq 0 ] && [ "$(arch_runs)" = $((a+1)) ] && grep -qE "outcome=arch-pass duration=[0-9]+s docs_reads=0 " "$LOG" && grep -q "kind=arch-nodocs" "$(git rev-parse --git-common-dir)/piper-prepush-pass.log"; then ok "T21 an audited run with no docs/ read records the docs-free pass"; else bad "T21 rc=$rc arch=$(arch_runs)/$a: $out"; fi
+# T22: a retry whose only change is under docs/ is not re-run; the file-name ratchet still runs.
+mkdir -p docs; echo n >> docs/notes.md; git add -A; git commit -qm "docs only"
+a=$(arch_runs); n=$(names_runs)
+out=$(git push origin HEAD:refs/heads/d2 2>&1); rc=$?
+if [ $rc -eq 0 ] && [ "$(arch_runs)" = "$a" ] && [ "$(names_runs)" -gt "$n" ] && grep -q "outcome=arch-cached-nodocs" "$LOG"; then ok "T22 a docs-only change: the docs-free pass is honoured, the ratchet runs"; else bad "T22 rc=$rc arch=$(arch_runs)/$a names=$(names_runs)/$n: $out"; fi
+# T23: a run that read docs/ records no docs-free pass, so the next docs-only change runs it again.
+echo r > templates/READS-DOCS; git add -A; git commit -qm "a run that reads docs"
+git push -q origin HEAD:refs/heads/d3 2>/dev/null
+grep -qE "outcome=arch-pass duration=[0-9]+s docs_reads=1 docs_first=docs/notes.md " "$LOG" && ok "T23 a run that read docs/ says so in its log line" || bad "T23 log line"
+echo n2 >> docs/notes.md; git add -A; git commit -qm "docs only, after a reading run"
+a=$(arch_runs)
+git push -q origin HEAD:refs/heads/d4 2>/dev/null
+if [ "$(arch_runs)" = $((a+1)) ]; then ok "T23b after a run that read docs/, a docs-only change runs it again"; else bad "T23b arch=$(arch_runs)/$a"; fi
+# T24: a change outside docs/ runs it again.
+git rm -q templates/READS-DOCS; git commit -qm "stop reading"; git push -q origin HEAD:refs/heads/d5 2>/dev/null
+echo t3 > templates/page3.html; git add -A; git commit -qm template3
+a=$(arch_runs)
+git push -q origin HEAD:refs/heads/d6 2>/dev/null
+if [ "$(arch_runs)" = $((a+1)) ]; then ok "T24 a template change runs it again"; else bad "T24 arch=$(arch_runs)/$a"; fi
 
 echo "remembered-pass: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
