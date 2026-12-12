@@ -9,10 +9,15 @@ from __future__ import annotations
 import re
 
 from scripts.beta_counts_names_only import (
+    CREDENTIAL_NAMES,
+    KNOWN_WORDS,
+    MAX_NAME_LINES,
     QUERIES,
     chroma_count,
     database_counts,
     file_marker_counts,
+    masked_name,
+    masked_name_lines,
 )
 from services.security.encrypted_types import MARKER
 
@@ -111,3 +116,110 @@ async def test_feedback_context_count_sees_a_row_that_holds_something_2622(db_se
         assert (await db_session.execute(text(sql))).scalar_one() == before + 1
     finally:
         await db_session.rollback()
+
+
+# --- the credential count, split in two, and the masked names (Arch and HOST, 12-11) ---------
+
+_U1 = "5a2c9d10-0810-4b00-9e00-00000000aaaa"
+
+
+def test_a_masked_name_keeps_the_provider_word_and_no_identifier():
+    assert masked_name(f"{_U1}_openai_api_key") == "<uuid>_openai_api_key"
+    assert masked_name(f"{_U1.upper()}_anthropic_api_key") == "<uuid>_anthropic_api_key"
+    assert masked_name(f"github_app_{_U1}_{_U1}") == "github_app_<uuid>"
+    assert masked_name("github_installation_48211937_token") == "github_installation_<number>_token"
+    assert masked_name("platform_anthropic_api_key") == "platform_anthropic_api_key"
+    assert masked_name("slack_3f9a1c2b7d4e5f60_bot") == "slack_<other>_bot"
+    assert masked_name(f"{_U1}x_openai_api_key") == "<uuid>_<other>_openai_api_key"
+
+
+def test_a_username_or_an_email_never_prints():
+    """HOST's change, 12-11: only known words print; a person's handle is one ``<other>``."""
+    for name, shown in [
+        ("test-user-123_slack_bot_api_key", "<other>_slack_bot_api_key"),
+        ("first_last_openai_api_key", "<other>_openai_api_key"),
+        ("someone.else+x@example.org_notion_api_key", "<other>_notion_api_key"),
+        ("first_last@example.co.uk_github_token_api_key", "<other>_github_token_api_key"),
+        ("Jordan_slack_client_secret_api_key", "<other>_slack_client_secret_api_key"),
+        ("12345_google_calendar_client_id_api_key", "<number>_google_calendar_client_id_api_key"),
+        ("justaname", "<other>"),
+    ]:
+        assert masked_name(name) == shown
+    printed = set(
+        re.findall(r"[A-Za-z0-9.@+-]+", masked_name("a.b@c.io_zed-9_first_last_slack_key"))
+    )
+    assert printed <= {"other", "slack", "key"}
+
+
+def test_every_printed_word_is_a_known_word_or_a_placeholder():
+    for name in ("x_y_z", f"{_U1}_cli_session_api_key", "A_B@c.d_77_mux_webhook_secret"):
+        for part in masked_name(name).split("_"):
+            assert part in KNOWN_WORDS or part in {"<uuid>", "<number>", "<other>"}, part
+
+
+def test_masked_names_collapse_sort_and_cap():
+    lines = masked_name_lines([f"{_U1}_openai_api_key", "slack", f"{_U1[:-1]}b_openai_api_key"])
+    assert lines == [
+        "secure_credentials.name: <uuid>_openai_api_key x2",
+        "secure_credentials.name: slack x1",
+    ]
+    words = sorted(KNOWN_WORDS)
+    many = masked_name_lines(
+        [f"{words[i // 6]}_{words[6 + i % 6]}" for i in range(36)] + ["api", "key", "bot", "cli"]
+    )
+    assert len(many) == MAX_NAME_LINES + 1
+    assert many[-1] == f"secure_credentials.name: ...and {40 - MAX_NAME_LINES} more"
+    assert masked_name_lines([]) == []
+
+
+def test_the_names_query_selects_the_label_only():
+    """One column, ``name``. Never ``encrypted_value`` or ``*``."""
+    sql = CREDENTIAL_NAMES.upper()
+    assert sql.startswith("SELECT C.NAME FROM SECURE_CREDENTIALS C WHERE")
+    assert "ENCRYPTED_VALUE" not in sql and "*" not in sql.split("FROM")[0]
+    assert not re.search(r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE)\b", sql)
+
+
+async def test_the_two_credential_counts_split_by_whether_the_name_holds_a_uuid(db_session):
+    """A current user's row is in neither count; an unknown UUID is in the first; none, the second."""
+    import uuid
+
+    from sqlalchemy import text
+
+    from services.auth.password_service import PasswordService
+    from services.database.models import SecureCredentialDB, User
+
+    gone = dict(QUERIES)["secure_credentials.uuid_not_a_current_user"]
+    none_sql = dict(QUERIES)["secure_credentials.no_uuid_in_name"]
+    assert "secure_credentials.without_an_account_id" not in dict(QUERIES)
+    username = f"cred_{uuid.uuid4().hex[:10]}"
+    user = User(
+        id=uuid.uuid4(),
+        username=username,
+        email=f"{username}@test.invalid",
+        password_hash=PasswordService().hash_password("Xx-test-pass-1!"),
+        is_active=True,
+    )
+    db_session.add(user)
+    await db_session.flush()
+    before = (
+        (await db_session.execute(text(gone))).scalar_one(),
+        (await db_session.execute(text(none_sql))).scalar_one(),
+    )
+    tag = uuid.uuid4().hex[:6]
+    orphan = f"{uuid.uuid4()}_openai_api_key"
+    shared = f"zz{tag[:2]}_shared_slot"  # no run of eight hex characters
+    for name in (f"{user.id}_openai_api_key", str(orphan).upper(), shared):
+        db_session.add(SecureCredentialDB(name=name, encrypted_value="not-a-real-value"))
+    await db_session.flush()
+    after = (
+        (await db_session.execute(text(gone))).scalar_one(),
+        (await db_session.execute(text(none_sql))).scalar_one(),
+    )
+    assert (after[0] - before[0], after[1] - before[1]) == (1, 1)
+    names = [r[0] for r in (await db_session.execute(text(CREDENTIAL_NAMES))).fetchall()]
+    assert str(orphan).upper() in names and shared in names
+    assert f"{user.id}_openai_api_key" not in names
+    shown = "\n".join(masked_name_lines(names))
+    assert "not-a-real-value" not in shown and str(user.id) not in shown
+    assert orphan.split("_")[0] not in shown.lower()

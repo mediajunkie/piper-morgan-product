@@ -170,17 +170,17 @@
           const all = items || [];
           let out = all.slice(0, STANDUP_ITEM_CAP).map((item) => {
             if (typeof item !== 'object' || item === null) {
-              return `<li>${item}</li>`;
+              return `<li>${escapeHtml(item)}</li>`;
             }
-            const iconPart = item.icon ? item.icon + ' ' : '';
+            const iconPart = item.icon ? escapeHtml(item.icon) + ' ' : '';
             // #704: lifecycle-slot placeholder, replaced post-render with
             // LifecycleIndicator.create() when lifecycle_state is present.
             // Items without lifecycle_state emit no slot — graceful degradation.
             const lifecycleSlot = item.lifecycle_state
-              ? `<span class="lifecycle-slot" data-stage="${item.lifecycle_state}"></span> `
+              ? `<span class="lifecycle-slot" data-stage="${escapeAttr(item.lifecycle_state)}"></span> `
               : '';
-            const metaPart = item.meta ? ` <span class="standup-item-meta">— ${item.meta}</span>` : '';
-            return `<li>${iconPart}${lifecycleSlot}${item.display || ''}${metaPart}</li>`;
+            const metaPart = item.meta ? ` <span class="standup-item-meta">— ${escapeHtml(item.meta)}</span>` : '';
+            return `<li>${iconPart}${lifecycleSlot}${escapeHtml(item.display || '')}${metaPart}</li>`;
           }).join("");
           if (all.length > STANDUP_ITEM_CAP) {
             out += `<li class="standup-item-more">…and ${all.length - STANDUP_ITEM_CAP} more</li>`;
@@ -252,21 +252,21 @@
         ToastMessages.error('create_error', { title: 'Generation failed', body: data.detail || 'Please try again' });
         results.innerHTML = `
                     <div class="error">❌ Error generating standup: ${
-                      data.detail || "Unknown error"
+                      escapeHtml(data.detail || "Unknown error")
                     }</div>
                     <div class="section">
                         <h2>Debug Information</h2>
-                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                        <pre>${escapeHtml(JSON.stringify(data, null, 2))}</pre>
                     </div>
                 `;
       }
     } catch (error) {
       ToastMessages.error('network_error', { body: error.message || 'Check your internet connection' });
       results.innerHTML = `
-                <div class="error">❌ Network error: ${error.message}</div>
+                <div class="error">❌ Network error: ${escapeHtml(error.message)}</div>
                 <div class="section">
                     <h2>Debug Information</h2>
-                    <pre>Error: ${error.toString()}</pre>
+                    <pre>Error: ${escapeHtml(error.toString())}</pre>
                 </div>
             `;
     } finally {

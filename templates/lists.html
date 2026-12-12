@@ -68,6 +68,23 @@
     .resource-item.expanded {
       background-color: var(--color-accent-info-light);
     }
+    /* Issue 2631: the list's name is a real button, so the keyboard and a screen reader can
+       open a list. It looks like the heading text it replaced; its click bubbles to the card's
+       own handler, so a mouse click anywhere on the card behaves as before. */
+    .list-toggle {
+      background: none;
+      border: 0;
+      margin: 0;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .list-toggle:focus-visible {
+      outline: var(--focus-outline-width) solid var(--focus-outline-color);
+      outline-offset: var(--focus-outline-offset);
+    }
     /* #714: stale list muted treatment — informational, not punitive.
        Vocabulary per audit Q5: "stale" / "old" / "untouched" / "last updated"
        (NEVER "archived" / lifecycle stage names). */
@@ -295,7 +312,7 @@
 
         if (SHARING_ENABLED && canShare(list)) {
           actionButtons += `
-            <button class="share-btn" onclick="shareList('${list.id}', '${list.name}')">
+            <button class="share-btn" data-list-name="${escapeAttr(list.name)}" onclick="shareList('${list.id}', this.dataset.listName)">
               Share
             </button>
           `;
@@ -304,7 +321,7 @@
         // Build owner indicator
         const ownerIndicator = !isOwner(list) ?
           `<div class="shared-indicator">
-             Owned by: ${list.owner_username || list.owner_id}
+             Owned by: ${escapeHtml(list.owner_username || list.owner_id)}
            </div>` : '';
 
         // #714: staleness signal — when list.staleness.is_stale is true,
@@ -322,7 +339,8 @@
             <div class="resource-header">
               <div>
                 <h3 class="resource-title">
-                  ${list.name}
+                  <button type="button" class="list-toggle" id="list-toggle-${list.id}"
+                          aria-expanded="false" aria-controls="items-panel-${list.id}">${escapeHtml(list.name)}</button>
                   <span class="${getRoleBadgeClass(role)}">
                     ${roleDisplay}
                   </span>
@@ -333,7 +351,7 @@
                 ${actionButtons}
               </div>
             </div>
-            ${list.description ? `<p>${list.description}</p>` : ''}
+            ${list.description ? `<p>${escapeHtml(list.description)}</p>` : ''}
             ${typeof list.item_count === 'number'
               ? `<small>Items: <span id="item-count-${list.id}">${list.item_count}</span></small>`
               : ''}
@@ -575,10 +593,12 @@
         <div style="display: flex; justify-content: space-between; align-items: center;
                     padding: var(--space-sm); border: 1px solid var(--color-border-light); border-radius: var(--border-radius-md); margin-bottom: var(--space-xs);">
           <div>
-            <strong>${share.user_email || share.user_id}</strong>
+            <strong>${escapeHtml(share.user_email || share.user_id)}</strong>
             <span class="${getRoleBadgeClass(share.role)}">${formatRole(share.role)}</span>
           </div>
-          <button onclick="removeShare('${resourceType}', '${resourceId}', '${share.user_id}')"
+          <button data-resource-type="${escapeAttr(resourceType)}" data-resource-id="${escapeAttr(resourceId)}"
+                  data-share-user-id="${escapeAttr(share.user_id)}"
+                  onclick="removeShare(this.dataset.resourceType, this.dataset.resourceId, this.dataset.shareUserId)"
                   style="background: var(--color-accent-error); color: var(--color-neutral-white); padding: 6px var(--space-sm);
                          border: none; border-radius: var(--border-radius-sm); cursor: pointer;">
             Remove
@@ -626,7 +646,7 @@
     async function removeShare(resourceType, resourceId, userId) {
       try {
         const response = await fetch(
-          `/api/v1/${resourceType}/${resourceId}/share/${userId}`,
+          `/api/v1/${encodeURIComponent(resourceType)}/${encodeURIComponent(resourceId)}/share/${encodeURIComponent(userId)}`,
           { method: 'DELETE', credentials: 'include' }
         );
 
@@ -650,14 +670,19 @@
       const listEl = document.getElementById(`list-${listId}`);
       const panel = document.getElementById(`items-panel-${listId}`);
 
+      // Issue 2631: the heading button reports the panel's state to a screen reader.
+      const toggle = document.getElementById(`list-toggle-${listId}`);
+
       if (panel.classList.contains('visible')) {
         // Collapse
         panel.classList.remove('visible');
         listEl.classList.remove('expanded');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
       } else {
         // Expand and load items
         panel.classList.add('visible');
         listEl.classList.add('expanded');
+        if (toggle) toggle.setAttribute('aria-expanded', 'true');
         await loadItems(listId);
       }
     }
