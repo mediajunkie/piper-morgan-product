@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1497, rebuilt 14:44 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1498, rebuilt 15:19 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -92,6 +92,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>15:08, beta updated (promotion 42):</b> the sign-in limit is live (after 10 wrong passwords for one account in 15 minutes it pauses, then unlocks on its own), and beta&rsquo;s health page now shows the two database counts, so <b>your second log read is no longer needed</b>: HOST reads the counts tonight. The rollback approval split is on main; its setup is on your card.</li>
 <li><b>13:31, your nine answers, all relayed and in decisions.log:</b> no history rewrite; Terms provider A (after one OpenAI test chat, below), the &ldquo;always asks&rdquo; list yes, &ldquo;undo for to-dos&rdquo; yes; the rollback button yes; cheaper wakes (a) and (b) as a trial; the mobile prototype kept privately, deleted from main, with a note on what it taught us; CIO&rsquo;s proposal good and sprint 4&rsquo;s stretch process goal, CIO owns. Also 13:16: sign-in never reveals whether an account exists.</li>
 <li><b>12:42, your counts rerun:</b> every check for signs the security gap was used reads 0, the hidden-character line reads 0, and no stored key belongs to a missing account. HOST reads the rest. Thanks also for the <code>.zshrc</code> line: fly won&rsquo;t try to update itself in new windows now.</li>
 <li><b>10:47, beta updated (promotion 40):</b> outside apps that register with Piper now have their names checked (at most 100 characters, no hidden characters) and odd return addresses refused; Web saw each refusal on beta. The approval page will show where an app sends you back to. The counts command now prints everything in one run.</li>
@@ -153,6 +154,13 @@
 
 <div class="card act">
 <ol>
+<li><b>The rollback button&rsquo;s approval step (2577), three steps in this order, about 10 minutes.</b> A real rollback will then wait for your click in GitHub; trial runs stay free. The order matters: a token added before the reviewer rule would leave it unguarded.
+<ol class="steps">
+<li>In the repository&rsquo;s Settings &gt; Environments (https://github.com/mediajunkie/piper-morgan-product/settings/environments, signed in; GitHub&rsquo;s guide: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), create an environment named <code>beta-rollback</code> and add yourself as its only required reviewer. Save, then tell me; HOST reads the rule and records it.</li>
+<li>Only after HOST&rsquo;s read: mint a one-year deploy token for beta in a terminal on Amber:
+<pre>FLY_NO_UPDATE_CHECK=1 fly tokens create deploy -a piper-morgan -n beta-rollback -x 8760h</pre></li>
+<li>Paste it as a secret named <code>FLY_API_TOKEN_BETA_ROLLBACK</code> in that environment (not the repository&rsquo;s secrets), then clear the terminal (Cmd+K). Send me only its first 4 and last 4 characters for HOST&rsquo;s record.</li></ol>
+When a real rollback ever asks you to approve: the quiet check ran before the wait, so your approval also covers any activity on beta since. A rollback left unapproved for 2 hours gets cancelled by whoever started it, since it holds promotions.</li>
 <li><b>Seat settings tidy-up from HOST&rsquo;s permissions read (2611), a few minutes in a text editor.</b> Seats never edit their own rules, so these are yours.
 <ol class="steps">
 <li>In <code>~/Development/piper-morgan-worktrees/lead/.claude/settings.local.json</code>, delete the two allow lines that start <code>Bash(ssh -o BatchMode=yes</code> and <code>Bash(scp -o BatchMode=yes</code>. Lead: nothing needs them; they date from the July host, before Fly.</li>
@@ -184,9 +192,6 @@ Clear the terminal&rsquo;s scrollback, then send me only the first 4 and last 4 
 Tell me the two &ldquo;listed&rdquo; numbers, before and after, like &ldquo;listed 2 before, 3 after, seat-tester-1 added&rdquo;. (2) Wait while PZ signs in as that account in its own browser, connects, and does its two reads. (3) Remove it again, and quote the numbers the same way:
 <pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py remove --user-email ADDRESS --apply"</pre>
 Then remove the &ldquo;Piper Morgan (seat)&rdquo; connector in claude.ai by hand. Nothing in this touches a password or key.</li>
-<li><b>Saturday 12-12, twice: count one log line on beta (2582), read only. Run 1 done 12:11: 0 problem lines, but its 23 minutes may have held no signed-in use, so HOST counts it as thin, not a pass.</b> <b>Hold run 2:</b> Lead is adding the two numbers to beta&rsquo;s health page (Arch and HOST agree), so HOST can read them with no log pull and no step of yours. If that&rsquo;s served before 20:09, this card comes off; if not, I&rsquo;ll tell you when to run it, with Web using beta just before. Run it once after 09:00 and again at least 8 hours later. It prints only how many lines the log holds, the time span they cover, how many are the new warning line, and where those calls came from. No log text is shown. Fly will ask you to allow <code>fly logs</code>, which is expected. Paste:
-<pre>FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | awk 'NR==1{f=$1} {l=$1;n++} /db_engine_loop_mismatch/{m++; if (match($0,/caller"?[=: ]+"?[A-Za-z0-9_.]+/)) c[substr($0,RSTART,RLENGTH)]++} END{print n" lines, "f" to "l", "m+0" mismatch lines"; for(k in c) print c[k], k}'</pre>
-Paste both outputs to me as printed. Two zeros over time when people were using beta means Lead can take the next step, and any warning line stops the plan.</li>
 <li><b>Rerun the permissions listing on Amber itself (2611).</b> Tonight&rsquo;s run was on your other Mac, so it found 0 of 13 files and printed nothing. All 13 are on Amber. In a terminal on Amber:
 <pre>cd ~/Development/piper-morgan-product &amp;&amp; git fetch -q origin main &amp;&amp; git show origin/main:dev/active/list-seat-permissions-2611.py | python3 -I -</pre>
 Check the first screen for a long string that isn&rsquo;t masked. If there isn&rsquo;t one, paste the output to me, and it goes only into a private note.</li>
