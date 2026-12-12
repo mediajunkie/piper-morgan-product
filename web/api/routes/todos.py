@@ -12,14 +12,18 @@ from typing import List, Optional
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from services.api.errors import UserFacingHTTPException
 from services.auth.auth_middleware import get_current_user
 from services.auth.jwt_service import JWTClaims
 from services.domain import models as domain
 from web.api.dependencies import get_todo_repository
-from web.api.exceptions import ROLE_NOT_RECOGNISED_LINE, SHARE_ROLES
+from web.api.exceptions import (
+    ROLE_NOT_RECOGNISED_LINE,
+    SHARE_ROLES,
+    share_target_account_id,
+)
 
 router = APIRouter(prefix="/api/v1/todos", tags=["todos"])
 logger = structlog.get_logger(__name__)
@@ -35,6 +39,9 @@ class ShareTodoRequest(BaseModel):
 
     user_id: str
     role: str = "viewer"  # Default to viewer (read-only) - can be viewer, editor, admin
+
+    # Issue 2632: an account id is a UUID; anything else is refused before it is stored.
+    _user_id_is_an_account_id = field_validator("user_id")(share_target_account_id)
 
 
 class TodoSharePermissionResponse(BaseModel):

@@ -432,13 +432,13 @@
       const phrase = LifecycleIndicator.getPhrase(project.lifecycle_state);
       lifecycleIndicator = `
         <div class="lifecycle-indicator"
-             data-lifecycle-stage="${project.lifecycle_state}"
+             data-lifecycle-stage="${escapeAttr(project.lifecycle_state)}"
              role="status"
              tabindex="0"
-             aria-label="Lifecycle: ${phrase}">
+             aria-label="Lifecycle: ${escapeAttr(phrase)}">
           <span class="lifecycle-dot" aria-hidden="true"></span>
-          <span class="lifecycle-phrase">${phrase}</span>
-          <span class="lifecycle-tooltip" role="tooltip">${phrase}</span>
+          <span class="lifecycle-phrase">${escapeHtml(phrase)}</span>
+          <span class="lifecycle-tooltip" role="tooltip">${escapeHtml(phrase)}</span>
         </div>
       `;
     }
@@ -490,12 +490,12 @@
 
     container.innerHTML = workItems.map(item => {
       // Build type badge
-      const typeClass = `work-item-type-${item.type || 'task'}`;
-      const typeBadge = `<span class="work-item-type ${typeClass}">${item.type || 'task'}</span>`;
+      const typeClass = `work-item-type-${escapeAttr(item.type || 'task')}`;
+      const typeBadge = `<span class="work-item-type ${typeClass}">${escapeHtml(item.type || 'task')}</span>`;
 
       // Build status badge
-      const statusClass = `work-item-status-${(item.status || 'open').replace(' ', '_')}`;
-      const statusBadge = `<span class="work-item-status ${statusClass}">${item.status || 'open'}</span>`;
+      const statusClass = `work-item-status-${escapeAttr((item.status || 'open').replace(' ', '_'))}`;
+      const statusBadge = `<span class="work-item-status ${statusClass}">${escapeHtml(item.status || 'open')}</span>`;
 
       // Build lifecycle indicator if present
       let lifecycleIndicator = '';
@@ -503,15 +503,15 @@
         const phrase = LifecycleIndicator.getPhrase(item.lifecycle_state);
         lifecycleIndicator = `
           <div class="lifecycle-indicator"
-               data-lifecycle-stage="${item.lifecycle_state}"
+               data-lifecycle-stage="${escapeAttr(item.lifecycle_state)}"
                data-compact="true"
                role="status"
                tabindex="0"
-               aria-label="Lifecycle: ${phrase}"
+               aria-label="Lifecycle: ${escapeAttr(phrase)}"
                style="margin-left: 8px;">
             <span class="lifecycle-dot" aria-hidden="true"></span>
-            <span class="lifecycle-phrase">${phrase}</span>
-            <span class="lifecycle-tooltip" role="tooltip">${phrase}</span>
+            <span class="lifecycle-phrase">${escapeHtml(phrase)}</span>
+            <span class="lifecycle-tooltip" role="tooltip">${escapeHtml(phrase)}</span>
           </div>
         `;
       }
@@ -525,8 +525,8 @@
           </div>
           <div class="work-item-meta">
             ${statusBadge}
-            ${item.priority ? `<span>Priority: ${item.priority}</span>` : ''}
-            ${item.assignee ? `<span>Assigned: ${item.assignee}</span>` : ''}
+            ${item.priority ? `<span>Priority: ${escapeHtml(item.priority)}</span>` : ''}
+            ${item.assignee ? `<span>Assigned: ${escapeHtml(item.assignee)}</span>` : ''}
           </div>
         </div>
       `;
