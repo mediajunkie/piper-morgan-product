@@ -11,13 +11,13 @@ to its first and last four characters.
 Usage:  python3 -I dev/active/list-seat-permissions-2611.py
         (--root DIR replaces the home directory, for a test on fixture files)
 """
+
 import json
 import os
 import re
 import sys
 
-SEATS = ["arch", "cio", "comms", "cxo", "docs", "exec", "host",
-         "lead", "pa", "ppm", "web"]
+SEATS = ["arch", "cio", "comms", "cxo", "docs", "exec", "host", "lead", "pa", "ppm", "web"]
 KEYS = ["defaultMode", "allow", "ask", "deny", "additionalDirectories"]
 
 # Credential shapes, masked wherever they appear in a rule.
@@ -31,8 +31,8 @@ PATTERNS = [
     re.compile(r"\b(fo1_[A-Za-z0-9_\-]{16,})"),
     re.compile(r"(?i)((?:key|token|secret|password|passwd|pwd|auth)[A-Za-z0-9_]*=[^\s\"')]{4,})"),
     re.compile(r"(?i)(bearer\s+[A-Za-z0-9._\-]{8,})"),
-    re.compile(r"://([^/\s:@]+:[^/\s@]+)@"),          # user:password in a URL
-    re.compile(r"\b([A-Za-z0-9_\-+/]{32,}={0,2})"),   # any long opaque string
+    re.compile(r"://([^/\s:@]+:[^/\s@]+)@"),  # user:password in a URL
+    re.compile(r"\b([A-Za-z0-9_\-+/]{32,}={0,2})"),  # any long opaque string
 ]
 
 
@@ -49,11 +49,20 @@ def mask(text):
 def files(home):
     out = [
         ("shared user layer", os.path.join(home, ".claude-pm/settings.json")),
-        ("repo project layer", os.path.join(home, "Development/piper-morgan-product/.claude/settings.json")),
+        (
+            "repo project layer",
+            os.path.join(home, "Development/piper-morgan-product/.claude/settings.json"),
+        ),
     ]
     for s in SEATS:
-        out.append((f"seat {s} local layer",
-                    os.path.join(home, f"Development/piper-morgan-worktrees/{s}/.claude/settings.local.json")))
+        out.append(
+            (
+                f"seat {s} local layer",
+                os.path.join(
+                    home, f"Development/piper-morgan-worktrees/{s}/.claude/settings.local.json"
+                ),
+            )
+        )
     return out
 
 
