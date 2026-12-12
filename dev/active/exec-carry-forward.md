@@ -9,7 +9,7 @@
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only. Never `git add` or `git mv` a mailbox file on a branch (plain `mv` plus `scripts/mail-send.sh`).
 
 ## Sat 12-12 START
-1. Bump the rollup to Saturday (v1464 at close; regex `v(\d+), rebuilt [0-9:]+ PST Fri 12-11` int+1, to "Sat 12-12"; title "Saturday 12 December"; Friday's feed to Yesterday, drop Thursday's).
+1. DONE 06:01. (Bump the rollup with `scripts/exec-rollup-bump.py`, `--new-day` at the first rebuild of a day; never type the stamp.) title "Saturday 12 December"; Friday's feed to Yesterday, drop Thursday's).
 2. Closes at 22:01: docs and cio were open; the other nine seats closed.
 3. Ship 073: discussed 12-11, theme "Doors Open". Outline at docs/public/comms/drafts/weekly-ship-073-draft-2026-12-11.md (calendar drafted). NEXT: xian writes the prose after the weekend post, then his first look gates the Comms handoff; publishes Tue 12-15. No hero image (Step 4c retired v1.16).
 4. Promotion 37 is from 07:00 (Lead): 2580 step 1, 2632 (security; keep everything plain until served, HOST trimmed the issue) and 2631. Main is 14/14 green at STOP (the 2632 pin fix at 53ce76228e). After it is served: the counts rerun (carded), then Web's 2632 served check and 2631 keyboard walk.
@@ -64,7 +64,7 @@
 - When xian states a preference, write it into the skill, template or script that does the work in the same turn.
 
 ## Rules I keep
-- Timestamps only from `TZ=America/Los_Angeles date`. No seat runs `fly`; a live read of beta's database or Fly is xian's hand. A refusal is final. Keychain off-limits without his permission. Never direct a seat to read its `.env`.
+- Timestamps only from `TZ=America/Los_Angeles date`. The rollup stamp only via `scripts/exec-rollup-bump.py` (12-12 slip: typed 06:30 and 06:33 at 06:26). No seat runs `fly`; a live read of beta's database or Fly is xian's hand. A refusal is final. Keychain off-limits without his permission. Never direct a seat to read its `.env`.
 - Outside people's names and addresses: never in this repo, logs, mail v4 or the rollup; private designinproduct memo plus a name-free pointer. In conversation with xian, name the person.
 - Pages and steps for xian link every file; check a source holds what a step needs before naming it.
 - Before re-asking xian anything, grep decisions.log.
