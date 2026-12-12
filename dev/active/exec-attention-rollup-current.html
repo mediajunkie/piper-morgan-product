@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1482, rebuilt 10:46 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1484, rebuilt 11:13 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -93,6 +93,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>10:47, beta updated (promotion 40):</b> outside apps that register with Piper now have their names checked (at most 100 characters, no hidden characters) and odd return addresses refused; Web saw each refusal on beta. The approval page will show where an app sends you back to. The counts command now prints everything in one run.</li>
 <li><b>10:38, item 10 switched on:</b> every commit and push on Amber now runs main&rsquo;s reviewed checks from one copy, kept current by Pard&rsquo;s job. A new check never needs your paste again. HOST&rsquo;s check passed at 10:43 (a refused and an accepted test commit, and a push, all ran from the copy). CIO re-runs the install test. The undo, if ever needed: <code>git -C /Users/xian/Development/piper-morgan-product config --unset core.hooksPath</code></li>
 <li><b>08:33, beta updated (promotion 38):</b> the rest of the security fixes of the same kind (2636) and a plainer Slack error message (2638). Web checked the project settings panel on beta and it passes; HOST closes 2636, with three spots beta can&rsquo;t reach yet carried as owed checks.</li>
 <li><b>08:10, two fixes closed:</b> the security fix (2632) passed Web&rsquo;s check on beta and HOST&rsquo;s read; the standup page and the share button are carried as owed checks, since beta can&rsquo;t reach them yet. The Lists keyboard fix (2631) passed CXO. The rest of the same kind of fix (2636) and a plainer Slack error (2638) are on main and go out in the next beta update.</li>
@@ -179,7 +180,12 @@
 
 <div class="card act">
 <ol>
-<li><b>Ready now (beta updated 09:50): rerun the counts once.</b> It now also prints eleven lines ending <code>.holding_markup</code>, numbers only, checking whether the security fix&rsquo;s gap was ever used, plus the two credential lines. Paste me the output; HOST reads it, and anything above 0 goes to HOST the same turn. (One more line, about hidden characters in app names, is built and waiting on HOST&rsquo;s read; it should ride the next beta update. If you haven&rsquo;t run this yet and the next update lands first, you get it in the same run; I&rsquo;ll say so on the card. Otherwise it&rsquo;s a short second run.)
+<li><b>Optional, one short sitting (2642, HOST yes 11:08): let Web see the new app-approval page.</b> The page now shows where an app sends you back to, and nobody has seen it on beta, because Web&rsquo;s test account isn&rsquo;t allowed to connect apps. CXO thinks it&rsquo;s worth it, mildly. Three steps, same day:
+<ol class="steps"><li>Add the test account to the connect list:<pre>fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py add --user-email web-seed-1386@test.invalid --apply"</pre>Tell me &ldquo;added&rdquo; and paste only the two <code>--- listed: N</code> lines (no addresses).</li>
+<li>Web opens the two test apps&rsquo; approval pages and presses nothing. I tell you when it&rsquo;s done.</li>
+<li>Take it off again, then check the list is back to before:<pre>fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py remove --user-email web-seed-1386@test.invalid --apply"</pre><pre>fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py list"</pre>Paste me only the <code>--- listed: N</code> lines; HOST reads them.</li></ol>
+If you&rsquo;d rather not, nothing breaks: the check waits until a test account is on the list for another reason.</li>
+<li><b>Ready now, one run covers it all (beta updated 10:47): rerun the counts once.</b> It now also prints eleven lines ending <code>.holding_markup</code>, numbers only, checking whether the security fix&rsquo;s gap was ever used, plus the two credential lines. Paste me the output; HOST reads it, and anything above 0 goes to HOST the same turn. Since 10:47 it also prints <code>mcp_oauth_clients.client_name.holding_hidden_character</code>, so one run now covers everything.
 <pre>fly ssh console -a piper-morgan -C "python -m scripts.beta_counts_names_only"</pre></li>
 <li><b>Optional, one line (2622): the cleanup&rsquo;s write run.</b> The count found nothing to delete, and HOST says go. The write still deletes nothing, but it&rsquo;s the only run that prints the final check HOST wants before the /privacy line about the safety-check record goes live. Paste me its output, or tell me to skip it:
 <pre>fly ssh console -a piper-morgan -C "python -m scripts.purge_deleted_conversations_2622 --write"</pre></li>
