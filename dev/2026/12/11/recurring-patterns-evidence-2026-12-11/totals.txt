@@ -1,0 +1,17 @@
+rows per window: {'071': 97, '072': 80, '073': 102} total 279
+surface {'mail': 164, 'log': 72, 'doc': 23, 'issue-comment': 10, 'other': 6, 'commit-message': 3, 'rollup': 1}
+kind {'unread-quote': 81, 'verified': 54, 'count': 48, 'time': 42, 'act-before-run': 33, 'other': 21}
+caught_by {'self': 181, 'other-seat': 62, 'mechanism': 28, 'unknown': 8}
+seat {'lead': 67, 'arch': 41, 'exec': 34, 'cio': 33, 'ppm': 25, 'host': 20, 'cxo': 19, 'pa': 13, 'docs': 12, 'web': 8, 'comms': 7}
+kind by window:
+  071 {'unread-quote': 22, 'verified': 16, 'count': 12, 'time': 27, 'act-before-run': 7, 'other': 13}
+  072 {'unread-quote': 27, 'verified': 13, 'count': 14, 'time': 5, 'act-before-run': 13, 'other': 8}
+  073 {'unread-quote': 32, 'verified': 25, 'count': 22, 'time': 10, 'act-before-run': 13, 'other': 0}
+surface x kind:
+  mail {'unread-quote': 57, 'verified': 31, 'count': 32, 'time': 18, 'act-before-run': 17, 'other': 9}
+  log {'unread-quote': 8, 'verified': 18, 'count': 9, 'time': 17, 'act-before-run': 13, 'other': 7}
+  doc {'unread-quote': 7, 'verified': 2, 'count': 5, 'time': 4, 'act-before-run': 2, 'other': 3}
+  issue-comment {'unread-quote': 6, 'verified': 1, 'count': 1, 'time': 1, 'act-before-run': 1}
+  other {'unread-quote': 3, 'verified': 1, 'other': 2}
+  commit-message {'verified': 1, 'time': 2}
+  rollup {'count': 1}
