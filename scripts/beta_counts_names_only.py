@@ -13,8 +13,16 @@ Counts:
 - ``repositories.deactivated``: rows with ``is_active = false`` (2619: these are rows someone once
   asked the API to delete; since 2619 nothing writes that flag).
 - ``work_items.rows`` and ``work_items.naming_a_project``: the closed work-items table (12-09).
-- ``secure_credentials.without_an_account_id``: credential rows whose name contains no user's id
-  (per-person names are ``<account id>_<provider>_api_key``).
+- ``secure_credentials.uuid_not_a_current_user``: credential rows whose name holds a UUID that
+  is no row in ``users`` (a row left by an erased account would read here; Arch, 12-11).
+- ``secure_credentials.no_uuid_in_name``: rows whose name holds no UUID at all (a shared or
+  system credential). Per-person names are ``<account id>_<provider>_api_key``. Until 12-11 the two
+  were one line, ``without_an_account_id``.
+- ``secure_credentials.name``: the names of the rows in those two counts, masked (HOST, 12-11):
+  every UUID reads ``<uuid>``, any other run of eight or more digits or hex characters reads
+  ``<id>``, and anything shaped like an email address reads ``<email>``. Identical masked names
+  print once with their number. The name is the row's label, never its value: no other column is
+  selected. At most 25 lines.
 - ``feedback.conversation_context_not_empty``: feedback rows whose ``conversation_context`` holds
   anything (2622: the one route that writes feedback never passes it, so the service stores ``{}``;
   0 here lets the conversation purge's census allow-list the column; HOST's find, 12-11).
@@ -32,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import re
 import sys
 from pathlib import Path
 
@@ -41,6 +50,40 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from services.database.session_factory import _get_database_url
 from services.security.encrypted_types import MARKER
 
+UUID_SQL = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+NO_CURRENT_USER = (
+    "NOT EXISTS (SELECT 1 FROM users u WHERE strpos(lower(c.name), lower(u.id::text)) > 0)"
+)
+# The names behind the two credential counts. One column, the label; never a value.
+CREDENTIAL_NAMES = f"SELECT c.name FROM secure_credentials c WHERE {NO_CURRENT_USER}"
+MAX_NAME_LINES = 25
+
+_UUID = re.compile(UUID_SQL, re.IGNORECASE)
+# Everything before the @ goes: a local part can hold underscores, and half a name is still a name.
+_EMAIL = re.compile(r"[^\s@]+@[^\s@_]+\.[^\s@_]+")
+_LONG_ID = re.compile(r"[0-9a-fA-F]{8,}|[0-9]{6,}")
+
+
+def masked_name(name: str) -> str:
+    """A credential row's label with every identifier taken out; the provider word stays."""
+    out = _UUID.sub("<uuid>", name)
+    out = _EMAIL.sub("<email>", out)
+    return _LONG_ID.sub("<id>", out)
+
+
+def masked_name_lines(names: list[str]) -> list[str]:
+    """One line per distinct masked name with its number, sorted; capped, with the remainder said."""
+    counts: dict[str, int] = {}
+    for name in names:
+        key = masked_name(str(name))
+        counts[key] = counts.get(key, 0) + 1
+    lines = [f"secure_credentials.name: {k} x{n}" for k, n in sorted(counts.items())]
+    if len(lines) > MAX_NAME_LINES:
+        rest = len(lines) - MAX_NAME_LINES
+        lines = lines[:MAX_NAME_LINES] + [f"secure_credentials.name: ...and {rest} more"]
+    return lines
+
+
 QUERIES = [
     ("repositories.deactivated", "SELECT count(*) FROM repositories WHERE is_active = false"),
     ("work_items.rows", "SELECT count(*) FROM work_items"),
@@ -49,9 +92,12 @@ QUERIES = [
         "SELECT count(*) FROM work_items WHERE project_id IS NOT NULL AND project_id <> ''",
     ),
     (
-        "secure_credentials.without_an_account_id",
-        "SELECT count(*) FROM secure_credentials c WHERE NOT EXISTS "
-        "(SELECT 1 FROM users u WHERE strpos(c.name, u.id::text) > 0)",
+        "secure_credentials.uuid_not_a_current_user",
+        f"SELECT count(*) FROM secure_credentials c WHERE c.name ~* '{UUID_SQL}' AND {NO_CURRENT_USER}",
+    ),
+    (
+        "secure_credentials.no_uuid_in_name",
+        f"SELECT count(*) FROM secure_credentials c WHERE c.name !~* '{UUID_SQL}'",
     ),
     (
         "feedback.conversation_context_not_empty",
@@ -124,6 +170,13 @@ async def _main() -> int:
         async with engine.connect() as conn:
             for name, n in (await database_counts(conn)).items():
                 print(f"{name}: {n}")
+            try:
+                rows = (await conn.execute(text(CREDENTIAL_NAMES))).fetchall()
+                for line in masked_name_lines([r[0] for r in rows]):
+                    print(line)
+            except Exception as exc:  # the class only
+                print(f"secure_credentials.name: error {type(exc).__name__}")
+                await conn.rollback()
             try:
                 paths = [r[0] for r in (await conn.execute(text(STORAGE_PATHS))).fetchall()]
                 counts: dict[str, int | str] = dict(file_marker_counts(paths))
