@@ -10,6 +10,7 @@ import re
 
 from scripts.beta_counts_names_only import (
     CREDENTIAL_NAMES,
+    KNOWN_WORDS,
     MAX_NAME_LINES,
     QUERIES,
     chroma_count,
@@ -125,23 +126,47 @@ _U1 = "5a2c9d10-0810-4b00-9e00-00000000aaaa"
 def test_a_masked_name_keeps_the_provider_word_and_no_identifier():
     assert masked_name(f"{_U1}_openai_api_key") == "<uuid>_openai_api_key"
     assert masked_name(f"{_U1.upper()}_anthropic_api_key") == "<uuid>_anthropic_api_key"
-    assert masked_name(f"github_app_{_U1}_{_U1}") == "github_app_<uuid>_<uuid>"
-    assert masked_name("github_installation_48211937_token") == "github_installation_<id>_token"
-    assert masked_name("someone.else+x@example.org_notion_api_key") == "<email>_notion_api_key"
-    assert masked_name("slack_3f9a1c2b7d4e5f60_bot") == "slack_<id>_bot"
-    assert masked_name("first_last@example.co.uk_notion_api_key") == "<email>_notion_api_key"
+    assert masked_name(f"github_app_{_U1}_{_U1}") == "github_app_<uuid>"
+    assert masked_name("github_installation_48211937_token") == "github_installation_<number>_token"
     assert masked_name("platform_anthropic_api_key") == "platform_anthropic_api_key"
-    for shown in (masked_name(f"{_U1}_x"), masked_name("a@b.co_x"), masked_name("k_123456789")):
-        assert _U1 not in shown and "@" not in shown and not re.search(r"\d{6,}", shown)
+    assert masked_name("slack_3f9a1c2b7d4e5f60_bot") == "slack_<other>_bot"
+    assert masked_name(f"{_U1}x_openai_api_key") == "<uuid>_<other>_openai_api_key"
+
+
+def test_a_username_or_an_email_never_prints():
+    """HOST's change, 12-11: only known words print; a person's handle is one ``<other>``."""
+    for name, shown in [
+        ("test-user-123_slack_bot_api_key", "<other>_slack_bot_api_key"),
+        ("first_last_openai_api_key", "<other>_openai_api_key"),
+        ("someone.else+x@example.org_notion_api_key", "<other>_notion_api_key"),
+        ("first_last@example.co.uk_github_token_api_key", "<other>_github_token_api_key"),
+        ("Jordan_slack_client_secret_api_key", "<other>_slack_client_secret_api_key"),
+        ("12345_google_calendar_client_id_api_key", "<number>_google_calendar_client_id_api_key"),
+        ("justaname", "<other>"),
+    ]:
+        assert masked_name(name) == shown
+    printed = set(
+        re.findall(r"[A-Za-z0-9.@+-]+", masked_name("a.b@c.io_zed-9_first_last_slack_key"))
+    )
+    assert printed <= {"other", "slack", "key"}
+
+
+def test_every_printed_word_is_a_known_word_or_a_placeholder():
+    for name in ("x_y_z", f"{_U1}_cli_session_api_key", "A_B@c.d_77_mux_webhook_secret"):
+        for part in masked_name(name).split("_"):
+            assert part in KNOWN_WORDS or part in {"<uuid>", "<number>", "<other>"}, part
 
 
 def test_masked_names_collapse_sort_and_cap():
-    lines = masked_name_lines([f"{_U1}_openai_api_key", "zeta", f"{_U1[:-1]}b_openai_api_key"])
+    lines = masked_name_lines([f"{_U1}_openai_api_key", "slack", f"{_U1[:-1]}b_openai_api_key"])
     assert lines == [
         "secure_credentials.name: <uuid>_openai_api_key x2",
-        "secure_credentials.name: zeta x1",
+        "secure_credentials.name: slack x1",
     ]
-    many = masked_name_lines([f"provider_{chr(97 + i // 26)}{chr(97 + i % 26)}" for i in range(40)])
+    words = sorted(KNOWN_WORDS)
+    many = masked_name_lines(
+        [f"{words[i // 6]}_{words[6 + i % 6]}" for i in range(36)] + ["api", "key", "bot", "cli"]
+    )
     assert len(many) == MAX_NAME_LINES + 1
     assert many[-1] == f"secure_credentials.name: ...and {40 - MAX_NAME_LINES} more"
     assert masked_name_lines([]) == []

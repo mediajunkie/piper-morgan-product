@@ -18,20 +18,11 @@ Counts:
 - ``secure_credentials.no_uuid_in_name``: rows whose name holds no UUID at all (a shared or
   system credential). Per-person names are ``<account id>_<provider>_api_key``. Until 12-11 the two
   were one line, ``without_an_account_id``.
-- ``secure_credentials.name``: the names of the rows in those two counts, masked (HOST, 12-11):
-  every UUID reads ``<uuid>``, any other run of eight or more digits or hex characters reads
-  ``<id>``, and anything shaped like an email address reads ``<email>``. Identical masked names
-  print once with their number. The name is the row's label, never its value: no other column is
-  selected. At most 25 lines.
-- ``feedback.conversation_context_not_empty``: feedback rows whose ``conversation_context`` holds
-  anything (2622: the one route that writes feedback never passes it, so the service stores ``{}``;
-  0 here lets the conversation purge's census allow-list the column; HOST's find, 12-11).
-- ``uploaded_files.encrypted`` / ``.plain`` / ``.missing_on_disk``: for each row's ``storage_path``,
-  the first seven bytes are compared with the ``PMENC1:`` marker the storage seam writes (the same
-  test ``read_file_from_storage`` uses), and nothing more is read or printed (Arch, 12-11).
-- ``chroma.pm_knowledge``: ``.count()`` on the app's document collection, which reads no document;
-  "absent" when the store's folder or the collection does not exist (``get_collection``, never
-  ``get_or_create``, and no client is opened on a missing folder, which would create it).
+- ``secure_credentials.name``: the names of the rows in those two counts, reduced to their kind
+  (HOST, 12-11): every UUID reads ``<uuid>``; of the other parts, only known provider and generic
+  words print (``KNOWN_WORDS``); a run of digits reads ``<number>`` and anything else ``<other>``,
+  so a username or an email address never prints. Identical lines print once with their number.
+  The name is the row's label, never its value: no other column is selected. At most 25 lines.
 
 Each count stands alone: an error prints ``<name>: error <class>`` and the rest still run.
 """
@@ -59,16 +50,39 @@ CREDENTIAL_NAMES = f"SELECT c.name FROM secure_credentials c WHERE {NO_CURRENT_U
 MAX_NAME_LINES = 25
 
 _UUID = re.compile(UUID_SQL, re.IGNORECASE)
-# Everything before the @ goes: a local part can hold underscores, and half a name is still a name.
-_EMAIL = re.compile(r"[^\s@]+@[^\s@_]+\.[^\s@_]+")
-_LONG_ID = re.compile(r"[0-9a-fA-F]{8,}|[0-9]{6,}")
+# HOST, 12-11: a name shows its kind and never a username. Only these words are printed as they
+# are: the provider words the code builds names from, and the generic ones around them. Any other
+# part of a name prints as a placeholder for what it looks like.
+KNOWN_WORDS = frozenset(
+    "access anthropic api app bot calendar cli client fly gemini github google id installation "
+    "key mcp mux notion oauth openai perplexity platform refresh secret session shared slack "
+    "system token webhook".split()
+)
 
 
 def masked_name(name: str) -> str:
-    """A credential row's label with every identifier taken out; the provider word stays."""
-    out = _UUID.sub("<uuid>", name)
-    out = _EMAIL.sub("<email>", out)
-    return _LONG_ID.sub("<id>", out)
+    """A credential row's label reduced to its kind: known words kept, everything else replaced.
+
+    Each UUID reads ``<uuid>``. The rest is split on ``_``: a known word stays, a run of digits
+    reads ``<number>``, anything else reads ``<other>``. Repeats of one placeholder collapse, so a
+    username or an email address, however many parts it has, prints as a single ``<other>``.
+    """
+    parts: list[str] = []
+    for token in _UUID.sub("\x00", str(name)).split("_"):
+        for piece in re.split("(\x00)", token):
+            if piece == "":
+                continue
+            if piece == "\x00":
+                shown = "<uuid>"
+            elif piece.lower() in KNOWN_WORDS:
+                shown = piece.lower()
+            elif piece.isdigit():
+                shown = "<number>"
+            else:
+                shown = "<other>"
+            if not (shown.startswith("<") and parts and parts[-1] == shown):
+                parts.append(shown)
+    return "_".join(parts)
 
 
 def masked_name_lines(names: list[str]) -> list[str]:
