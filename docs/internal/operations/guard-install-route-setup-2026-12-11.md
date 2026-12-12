@@ -125,7 +125,7 @@ The roster read is allowed by its exact line only (HOST's ruling). Squash of `ci
 
 **Step 5 status (12-11): CLOSED.** HOST read the recovery (01M9M73X73). This line repeats the close above in the same shape as the other steps' status lines, because a check for that shape missed it on 12-12.
 
-**Step 6 status (12-12): clear to paste.** Steps 1 to 5 are all closed. The paste and its undo are on xian's card (01M9M86Q7B).
+**Step 6 status (12-12): CLOSED.** xian pasted the switch at `10:38` (Exec 01M9NS0QPE). HOST's check passed (01M9NS2EQ3, 01M9NS3A32): the setting is in the shared checkout's config; a probe commit ran the clone's `pre-commit`, `commit-msg` and `post-commit`; the clone's `commit-msg` refused an auto-close probe; a real push ran the clone's `pre-push`. CIO's re-run at `10:46` (01M9NS8ZFG): `test_commit_message_shapes_1934.py` 49 passed; `whats-armed.sh` 33 armed, 0 NOT ARMED, 1 unmeasured. Step 7 is due at CIO's 16:07 fire on 12-13.
 
 **Step 6: xian's paste.** Owner: xian. It goes on his card only after HOST has read the results of steps 1 to 5.
 - **The paste,** in the shared checkout: `git config core.hooksPath <absolute clone path>/scripts/git-hooks`. Nothing else.
