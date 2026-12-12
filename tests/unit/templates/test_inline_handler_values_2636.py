@@ -5,7 +5,7 @@ decodes the attribute before the script engine reads it (the note in ``web/stati
 So a handler's text holds ids and fixed words only. Anything a person or another system named
 rides in a ``data-`` attribute and is read with ``this.dataset``.
 
-This is a source check on every template and page script. Each expression interpolated inside a
+This is a source check on every template and page script (the five folders in ``_all``). Each expression interpolated inside a
 handler must be one of the listed ones, all read on 2026-12-12 as server-made ids or fixed words.
 A new expression fails here until someone reads it and either moves it to a data attribute or
 adds it below with its reason.
@@ -46,6 +46,7 @@ ALLOWED: dict[str, str] = {
     "escapeAttr(file.file_id)": "a file's server-made id",
     "escapeAttr(kind)": "the page's own fixed word for the row's kind",
     "hint.id": "a preference hint's server-made id",
+    "safePatternId": "a learned pattern's database id (str(pattern.id)), in the chat renderer",
     "{{ hint.id }}": "the same id in the server-side partial, which no template includes today",
     "i": "an index into the page's own array",
     "integration.name": "a registry key; a card whose name fails ^[a-z0-9_-]+$ is not drawn",
@@ -107,7 +108,7 @@ def _expressions_in(text: str) -> list[str]:
 
 def _all() -> dict[str, list[str]]:
     seen: dict[str, list[str]] = {}
-    for base in ("templates", "web/static/js"):
+    for base in ("templates", "web/static/js", "web/static/admin", "web/assets", "web/templates"):
         for path in sorted((ROOT / base).rglob("*")):
             if path.suffix not in (".html", ".js") or not path.is_file():
                 continue

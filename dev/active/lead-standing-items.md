@@ -6,9 +6,27 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 
 **Added 12-12 START (owner-label check listed these with no row here):**
 
-- **2632 (security fix in hand):** on main, not served. Next: promotion, Web's served check, HOST's read of the served pages; then the full account on the issue and close. The issue stays neutral until then. Trigger: the 12-12 promotion. — **Filed**: 2026-12-12
-- **2631 (/lists heading is a button):** on main, not served. Next: promotion, Web's keyboard walk, CXO's line on the look; then close. Trigger: the 12-12 promotion. — **Filed**: 2026-12-12
-- **2636 (follow-up read of the remaining template lines):** mine, unblocked; start with `templates/integrations.html`. Trigger: this session, after 2564. — **Filed**: 2026-12-12
+- **2632 (security fix in hand):** SERVED on `83c47a052e`. HOST accepts the close on the four served pages (01M9NEYWV7) after one gate: Web's three signed-in share calls reading the 422 (asked 01M9NF3F3BJSSZYG2F43RHJCR8; the routes are not behind the sharing flag). HOST then says "close" on the issue; I write the full account and close. The two unreached rows are carried: key: served-standup-escape-2632 (to Web; trigger: the seat account's GitHub is reconnected, the 2531 hold) and key: served-shares-remove-2632 (to Web; trigger: sharing is turned on). PPM adds both to 2636. — **Filed**: 2026-12-12
+- **2636 (follow-up read of the remaining template lines):** first branch on main `6740f497c3`, not served. Second branch `lead/2636-sink-census` passed by Arch and HOST with notes, notes worked (`77c3115c2c`); full suite, then land, promote, Web's served clicks, the account on the issue, close. Detail in mail only until served. — **Filed**: 2026-12-12
+- **2638 (Slack settings: our own sentence on a failed channel load):** built on the second 2636 branch with CXO's two lines; lands with it. Closes as LANDED, not served-verified (CXO 01M9NEVTSV): Slack is not offered on beta, so the served read moved to issue 2247's acceptance (PPM 01M9NEW8BW) and CXO holds key served-slack-load-2638. — **Filed**: 2026-12-12
+- **2639 (census of link and address writes):** filed from Arch's note; mine, not started; readers Arch and HOST. Trigger: after 2636's second branch lands. — **Filed**: 2026-12-12
+- **2640 (the log redaction filter covers more forms of a secret):** filed neutral on HOST's ruling (01M9NET8K1); detail in mail only. One shared list for the filter and the credential scanner; test values built at run time; HOST reads the diff before it lands. Unblocked build. Trigger: after 2636's second branch lands. — **Filed**: 2026-12-12
+
+**Added 12-12 after the promotion (the owner-label check's whole list: 19 with no row; at START I read only the end of its output). Each issue opened before its row was written:**
+
+- **2533 (self-hosted beta for a small group):** last comment names Lead as next owner: build the guard, then Docs places the section, then the run (Arch 01M93KKWSD). Unblocked build. Trigger: after 2636's second branch lands. — **Filed**: 2026-12-12
+- **2605 (change password and two-factor sign-in):** Lead builds, HOST reviews; Arch's ruling amended with HOST's thirteen conditions (12-11). Unblocked build, large. Trigger: sprint 4 order after 2533. — **Filed**: 2026-12-12
+- **2615 (one canonical store for what Piper learns):** Lead builds, Arch reads the migration, xian's word for its promotion. Trigger: sprint order; a migration, so recipe 14. — **Filed**: 2026-12-12
+- **2582 (one event loop at start-up):** step 1 served 12-12. Step 2 waits on two beta log reads (xian's hand, asked through Exec; id in the carry-forward). — **Filed**: 2026-12-12
+- **2614 (MCP colleague model: a failed read sent as empty):** waits on xian's MCP app deploy (asked through Exec; id in the carry-forward). — **Filed**: 2026-12-12
+- **2597 (does start-up initialize the service container twice):** Lead measures, Arch rules. Small, unblocked. Trigger: the next gap between builds. — **Filed**: 2026-12-12
+- **2596 (every environment read documented; shrink-only ratchet):** Lead; Arch ruled the shape. Trigger: sprint order. — **Filed**: 2026-12-12
+- **2529 (delete KeychainService.check_migration_status):** dead after 2519; a delete, so skill `delete-module-safely` and HOST as reader. Small. Trigger: the next gap between builds. — **Filed**: 2026-12-12
+- **2537 (one helper for unwrapping a model's JSON):** six copies. Trigger: sprint order. — **Filed**: 2026-12-12
+- **2568 (measure Sonnet 5.5 on the default tier):** a priced measurement run; price it before running. Trigger: sprint order. — **Filed**: 2026-12-12
+- **2569 (a person's cheaper model setting):** milestone Dot Releases (after MVP). Trigger: that milestone. — **Filed**: 2026-12-12
+- **2553, 2554, 2555, 2556, 2558 (document epics D1, D2, D3, D4, D6):** epics with children to be filed; D2 gates D3; D3's memory prerequisite was read by xian 12-05. Trigger: sprint order, D1 and D2's shared first step first. — **Filed**: 2026-12-12
+- **1564, 1907 (iPad Safari layout) and 2278 (chat layout small and loose on mobile):** Production; no comments on any of the three. They need a device or Web's browser lane to reproduce before a build. Trigger: sprint order; ask Web for a reproduction when started. — **Filed**: 2026-12-12
 - **2618 (touch sizes on sign-in pages):** served; waits on xian's phone check (Exec, 01M9M2217X). Follow-up 2627. — **Filed**: 2026-12-12
 - **2627 (setup page: two fields set text size in a style attribute):** small, mine, unblocked; with the next change to the setup page or after 2636. Trigger: this session if time, else the next fresh session. — **Filed**: 2026-12-12
 - **2622 (delete a conversation for good):** served; waits on HOST's go for xian's `--write` run and HOST's two reads; then close. — **Filed**: 2026-12-12

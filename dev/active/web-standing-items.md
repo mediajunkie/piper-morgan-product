@@ -486,3 +486,5 @@ Note 2026-12-12 (CXO 01M9NA0VTX, Exec 01M9NAB3WT): 2531 stays held, no rush. Run
 Row 2026-12-12 (Lead 01M9NC0YPH): 2636 served click on the connected-apps page (Revoke) and the project config panel (Unlink, Remove, Edit), after the fix lands and is promoted; Lead sends the served sha. Detail of the finding stays in that mail. **Filed**: 2026-12-12.
 
 Note 2026-12-12: 2632 and 2631 served on beta 83c47a052e (mail 01M9NE8ESN). Still open: 2632 /standup render and share Remove (GitHub dead on the seat account; sharing off). 2631 done pending CXO's look. **Filed**: 2026-12-12.
+
+Row 2026-12-12 key: served-standup-escape-2632 (HOST 01M9NET8K1): served /standup read of a stored hostile item shown as text. Trigger: GitHub reconnected on a seat account (same as the 2531 hold). Also trigger-held: the shares Remove button served (sharing turned on). 2638's Slack served read moved to 2247 (PPM); not Web's until Slack is offered on beta. **Filed**: 2026-12-12.

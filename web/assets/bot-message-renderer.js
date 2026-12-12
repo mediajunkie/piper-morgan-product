@@ -532,11 +532,17 @@ function handleWorkflowResponse(data, element) {
         // GitHub issue logic (keep existing special case)
         const finalResult = data.tasks && data.tasks[data.tasks.length - 1]?.result?.issue;
         if (finalResult && finalResult.url) {
+            // Issue 2636: the issue's number, title and address are text from GitHub.
+            // They are escaped, and the address becomes a link only when it is http(s).
+            const issueUrl = /^https?:\/\//i.test(String(finalResult.url)) ? String(finalResult.url) : '';
+            const issueLink = issueUrl
+                ? `<a href="${_escapeAttr(issueUrl)}" target="_blank" rel="noopener">View on GitHub</a>`
+                : _escapeHtml(finalResult.url);
             element.innerHTML = `
                 <div class="result success">
                     <strong>✅ GitHub Issue Created!</strong><br>
-                    <strong>#${finalResult.number}:</strong> ${finalResult.title}<br>
-                    <strong>URL:</strong> <a href="${finalResult.url}" target="_blank">View on GitHub</a>
+                    <strong>#${_escapeHtml(finalResult.number)}:</strong> ${_escapeHtml(finalResult.title)}<br>
+                    <strong>URL:</strong> ${issueLink}
                 </div>`;
         } else {
             const message = data.message || 'Workflow completed successfully!';
