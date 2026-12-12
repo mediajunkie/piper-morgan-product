@@ -2424,3 +2424,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2625	OPEN	Production	PROD-TECHDEBT - General Cleanup	MOBILE-POC-LOCKFILE: the skunkworks mobile prototype's lock file holds 161 open Dependabot alerts; delete the prototype or keep it	owner:lead		
 2626	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	CONVERSATION-ARCHIVE-RENAME: the rail has no archive or rename (split from 1516); archive needs a way back	journey:manage-my-data,owner:ppm,surface:web		
 2627	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Setup page: two fields set their text size in a style attribute, forcing an !important in auth.css	owner:lead		
+2628	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P1: products and projects, many to many (neither derives from the other)	epic,owner:ppm		
+2629	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P2: Piper proposes a project's associations, the person ratifies	epic,owner:ppm		
+2630	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P3: simple lists exposed (define 'exposed' first: lists are already stored, routed and in the nav)	epic,owner:ppm		

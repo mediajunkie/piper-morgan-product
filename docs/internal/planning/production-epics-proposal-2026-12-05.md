@@ -33,7 +33,7 @@ Four families. Each epic lists the open issues it gathers (already in Production
 | **D7. Long files read in pieces** | "yes and yes" (xian). | 2534 | M, on D3's chunker |
 | **D8. Viewer and lifecycle** | Later. | 712, 713 | M |
 
-### Projects (provisional until xian narrates his sketch)
+### Projects (P1 https://github.com/mediajunkie/piper-morgan-product/issues/2628, P2 https://github.com/mediajunkie/piper-morgan-product/issues/2629, P3 https://github.com/mediajunkie/piper-morgan-product/issues/2630; filed 12-11, no longer provisional: xian dropped the sketch, Exec 01M9M0W3XF)
 | Epic | What it delivers | Size |
 |---|---|---|
 | **P1. Products and projects, many to many** | Neither derives from the other. | M |
