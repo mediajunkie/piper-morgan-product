@@ -1,0 +1,101 @@
+date	seat	surface	kind	caught_by	lag	claim	source
+2026-11-27	lead	mail	count	self	same-day	2458 new test file "51 cases", actually 37, written without counting	01M8ETKESQ
+2026-11-27	lead	mail	count	self	same-hour	paid today $3.0328, sentinel added twice; actually $2.9959	01M8F0T73Q
+2026-11-27	exec	rollup	count	other-seat(comms)	same-day	Ship 071 review row "Main CI red once", actually four days	01M8F6Y2KK
+2026-11-27	cio	mail	unread-quote	other-seat(arch/lead)	same-day	every promotion carries Arch's grant; grants ran only 11-13..11-17	01M8F42S56
+2026-11-27	arch	doc	unread-quote	other-seat(cio)	same-hour	grant page note called 11-13..17 grants a pacing; they lifted a hold	01M8F4G4XZ
+2026-11-27	arch	issue-comment	unread-quote	self	same-day	2158 described purge engine as new build; erase_user.py exists, script not opened	01M8F8W9J7
+2026-11-27	pa	mail	other	other-seat(ppm)	same-day	GitHub move state "can't be reached without uninstalling App for everyone"	01M8F7HD9F
+2026-11-27	arch	mail	unread-quote	other-seat(pa)	same-day	2471: flyctl releases read "xian's hands or PA's"; ADR-084 bars seats	01M8G0QNGE
+2026-11-27	cxo	mail	unread-quote	other-seat(ppm)	same-day	2474 line variant "would apply again" false under Arch's no-re-arm ruling	01M8GCN3EA
+2026-11-27	cxo	mail	other	self	same-hour	token-form hint not in 2261; corrected same afternoon, "after all" in 2261	01M8FGWCHE
+2026-11-27	cxo	doc	other	self	same-day	CXO page cost line about 2244 stale, fixed "served since 11-26" ?	01M8F98W25
+2026-11-27	exec	other	unread-quote	self	same-hour	message to xian said other Google project type reverse of 2087 record	omni 11-27:110
+2026-11-27	comms	log	time	mechanism(clock rule)	same-hour	typed 12:19 time in a log	omni 11-27:133
+2026-11-27	lead	log	act-before-run	self	same-day	three placeholder mail ids typed in log or comment	omni 11-27:118
+2026-11-27	ppm	log	act-before-run	self	same-day	four placeholder mail ids typed in log or comment	omni 11-27:118
+2026-11-27	cxo	log	act-before-run	self	same-day	two typed placeholder/estimated values	omni 11-27:133
+2026-11-27	pa	mail	act-before-run	mechanism(send refusal)	same-hour	one send refused for typed value	omni 11-27:133
+2026-11-28	arch	mail	unread-quote	self	same-hour	set-up request routing described before reading handler; substring "piper" fired checklist	01M8J5Z9V0
+2026-11-28	ppm	issue-comment	unread-quote	other-seat(arch)	same-day	2478 titled "confidence 1" as router's; actually hard-coded constant	01M8J1P8NJ
+2026-11-28	lead	mail	verified	self	same-hour	declined reply is success=False; actually True; census mostly unverified	01M8J8BKX7
+2026-11-28	arch	mail	unread-quote	other-seat(lead)	same-day	issue 1333 marks claim; decline-only lever premise (self-correction 10)	01M8J8NCWA
+2026-11-28	arch	log	verified	other-seat(ppm)	same-day	11-27 clearance of alias-callback counter missed unread secret (self-corr 8)	omni 11-28:191
+2026-11-28	lead	mail	verified	other-seat(web)	same-hour	predicted milestone reply from handler call; served path hit floor, a false offer	01M8JC99R9
+2026-11-28	ppm	mail	verified	other-seat(web,cxo)	same-day	closed 2476 "not reached" on router reads; reopened same day	01M8JCSTR1
+2026-11-28	arch	mail	verified	other-seat(cxo)	same-day	"negative list lets omissions read allowed" generalised from one run	01M8JHD9E1
+2026-11-28	arch	log	verified	other-seat(lead/web)	same-hour	withdrawal premise a wrong-layer read; no revert ruled (self-corr 11)	omni 11-28:207
+2026-11-28	lead	mail	count	self	same-hour	many test stand-ins take fixed args, "had not counted"; 29 all accept	01M8JMW2JP
+2026-11-28	lead	log	act-before-run	other-seat(arch)	same-hour	paid run started 28 seconds after Arch's rejection, PLANNED and run one command ?	omni 11-28:90
+2026-11-28	ppm	log	unread-quote	self	same-day	accepted reruns as OpenAI evidence without asking the base	omni 11-28:57
+2026-11-28	comms	other	unread-quote	self	same-day	suggested sentence described unbuilt screen atlas; xian adopted it	omni 11-28:53
+2026-11-29	host	mail	unread-quote	other-seat(pa)	same-day	repeated custody record's spoken repo name in bound unchecked	omni 11-29:54,59
+2026-11-29	cio	log	count	self	same-hour	push count 0 because git grep -E lacks word boundary	omni 11-29:60
+2026-11-30	ppm	mail	unread-quote	other-seat(web)	same-day	named wrong repository in 11-29 and 11-30 release; real is piper-test	omni 11-30:57
+2026-11-30	pa	mail	unread-quote	other-seat(exec)	same-day	told Exec Step G (a) "didn't run" without reading Exec's 11-29 log	omni 11-30:59
+2026-11-30	docs	log	time	mechanism(commit hook)	same-hour	estimated minute typed in carry-forward	omni 11-30:50
+2026-11-30	cio	log	time	self	same-hour	placeholder minute 10:3x written in Usage line	omni 11-30:60
+2026-12-01	exec	mail	unread-quote	other-seat(cio)	same-day	2486 lean "feed reshaped in November"; clock check exists; skill step outlived ruling (3 corrections)	01M8S77BQK
+2026-12-01	pa	mail	count	self	same-hour	MCP uptime figure typed before curl output returned	01M8S9KRY9
+2026-12-01	host	mail	unread-quote	other-seat(pa)	same-day	called assignee line weak evidence before reading resource (assignee:@me)	01M8SCM5F6
+2026-12-01	arch	mail	count	other-seat(lead)	same-day	2410 bar count sentence withdrawn; bar contradicted itself	01M8SNPMTY
+2026-12-01	lead	mail	count	self	same-day	2476 read: 2 of 10 replies ask details	01M8SWBJ7T
+2026-12-01	arch	mail	act-before-run	self	same-day	create_issue "cannot set milestone" clause never landed	01M8SXZ71Y
+2026-12-01	web	mail	other	self	same-hour	item 1 lost two words (backtick in heredoc)	01M8T545Y7
+2026-12-01	cxo	mail	count	self	same-day	row (c) soft unlock sentence 1 of 10, not 2	01M8TBP2SY
+2026-12-01	lead	mail	act-before-run	self	same-day	"not done from chat" block said on main, not yet	01M8TEFCCK
+2026-12-01	arch	mail	unread-quote	unknown	unknown	ADR-082 citation wrong	dev/2026/12/07/claims-ahead-of-check-count-2026-12-07.md:49
+2026-12-01	exec	mail	time	other-seat(xian)	same-day	told Comms/Docs Ship 071 slips to Wed; publishes Tue	01M8TT4D41
+2026-12-01	lead	mail	verified	self	same-day	2342 revoke estimate "rejected 1" would show; /health read 0 ?	01M8T87WCT
+2026-12-01	comms	mail	verified	self	same-day	"no semicolons" said by eye; item 2 had one (now a grep)	omni 12-01:57
+2026-12-01	cxo	log	act-before-run	self	same-day	worded ruled-but-unlanded block as "landed on main" (20:06)	omni 12-01:60
+2026-12-01	cxo	log	count	self	same-hour	count from flags without reading reply 2 whole (19:10)	omni 12-01:60
+2026-12-01	arch	log	act-before-run	self	same-hour	pre-rebase hashes cited (18:11 caught)	omni 12-01:97
+2026-12-01	lead	log	act-before-run	other-seat(arch)	same-day	2493 hashes wrong in 16:25 entry; corrected 18:54	omni 12-01:120
+2026-12-01	ppm	log	act-before-run	self	same-hour	partial mail id typed in later call (15:21)	omni 12-01:61
+2026-12-01	host	mail	unread-quote	self	same-day	a mail misdescribed an earlier mail ?	omni 12-01:58
+2026-12-01	exec	log	verified	other-seat(host)	same-day	seat connector "consented as xian" stated flatly; HOST said likely not proved	omni 12-01:110
+2026-12-02	lead	mail	count	self	same-day	2492 pin cases 9, actually 8	01M8VRMW8A
+2026-12-02	arch	mail	unread-quote	self	same-hour	said mail late; inbox read piped through tail truncated it	01M8VRWJXS
+2026-12-02	lead	mail	verified	self	same-day	"Tests did not run" from stale branch-filtered run list; ran and passed	01M8VY3RJZ
+2026-12-02	lead	mail	unread-quote	self	same-day	2492 typed-title-with-repo behaviour misdescribed; writes by design (1509)	01M8W4BBKG
+2026-12-02	arch	issue-comment	unread-quote	other-seat(lead)	same-hour	2304 reason withdrawn after Lead's premise correction	omni 12-02:250
+2026-12-02	ppm	mail	unread-quote	other-seat(lead)	same-hour	2492 premise corrected (11:46)	omni 12-02:60
+2026-12-02	lead	mail	act-before-run	self	same-day	quoted diff is the commit's own, not the stated one	01M8W6KVZV
+2026-12-02	lead	issue-comment	count	self	same-hour	truncated mail id and hand count in issue comment (12:34)	omni 12-02:104
+2026-12-02	ppm	mail	act-before-run	self	same-day	recalled wrong mail id in two ack notes (08:17)	omni 12-02:60
+2026-12-02	ppm	log	unread-quote	self	same-day	read inbox through tail (08:27); lead (08:24) same ?	omni 12-02:47
+2026-12-02	lead	log	verified	self	same-day	first 2496 read used test fixture's summary string (08:24)	omni 12-02:47
+2026-12-02	cxo	log	verified	self	same-hour	pass given on first reply, second (yes) turn unread; later FAIL (11:12)	omni 12-02:59
+2026-12-02	pa	log	count	self	same-day	carry-forward "2468 alone"; diff showed 7 unserved MCP commits	omni 12-02:62
+2026-12-02	exec	mail	other	self	same-day	note to xian called typed-title case worse in principle; corrected 11:23 ?	omni 12-02:54
+2026-12-03	arch	mail	unread-quote	other-seat(unknown)	same-day	11-04 condition "exactly one" Google beta callback; two exist	01M8YH6JWF
+2026-12-03	host	mail	unread-quote	self	same-day	said 2457 diff waits on HOST; waits on Lead sending it	01M8ZFF3KA
+2026-12-03	arch	mail	time	mechanism(stamp-check)	same-hour	typed stamp 19:50, 6 min ahead; sent_at 19:44	omni 12-03:105
+2026-12-03	arch	mail	unread-quote	other-seat(host)	same-day	"months" token lifetime and "OAuth App" name unverified	omni 12-03:100
+2026-12-03	lead	log	unread-quote	unknown	same-day	read only top of 2457's fourth comment; said CXO words not on issue	omni 12-03:100
+2026-12-03	exec	log	other	self	same-day	2282 carry-forward line stale (10:02)	omni 12-03:99
+2026-12-03	ppm	log	other	self	same-day	12-02 carry-forward stale line (06:34)	omni 12-03:50
+2026-12-03	lead	log	other	self	same-day	Engineering focus line stale (06:49)	omni 12-03:99
+2026-12-03	pa	mail	verified	self	later	import-walk keyed on module names; four "no MCP impact" reads rested on nothing	omni 12-03:103
+2026-12-03	lead	log	count	self	same-day	2457 missing from its own 21:47 slip list	omni 12-03:142
+
+## Totals
+rows: 80
+by surface: mail 45, log 26, issue-comment 4, doc 2, other 2, rollup 1
+by kind: unread-quote 27, count 14, act-before-run 13, verified 13, other 8, time 5
+by seat: lead 20, arch 17, ppm 10, cxo 8, exec 7, pa 6, host 4, cio 3, comms 3, docs 1, web 1
+by caught_by: self 47, other-seat(lead) 4, other-seat(ppm) 3, other-seat(pa) 3, other-seat(arch) 3, other-seat(cio) 2, other-seat(web) 2, unknown 2, other-seat(host) 2, other-seat(comms) 1, other-seat(arch/lead) 1, mechanism(clock rule) 1, mechanism(send refusal) 1, other-seat(web,cxo) 1, other-seat(cxo) 1, other-seat(lead/web) 1, other-seat(exec) 1, mechanism(commit hook) 1, other-seat(xian) 1, other-seat(unknown) 1, mechanism(stamp-check) 1
+by lag: same-day 52, same-hour 26, unknown 1, later 1
+by day: 11-27 17, 11-28 13, 11-29 2, 11-30 4, 12-01 20, 12-02 14, 12-03 10
+per-day non-canary mail: 2026-11-27 369, 2026-11-28 170, 2026-11-29 73, 2026-11-30 34, 2026-12-01 273, 2026-12-02 115, 2026-12-03 82; week total 1116
+
+## Notes
+1. Window check: review header says "Nov 27-Dec 3", same as the task window. Review item names 6 instances; all captured (PPM 2476, PZ import walk, CXO pass, Comms semicolons, Lead statements, paid run).
+2. Mail-subject filter alone finds 12-01..12-03 and most 11-27/11-28 rows; 11-29..11-30 and many log-only rows (placeholder ids, typed times, stale carry-forward lines, tail-truncated inbox) appear only in omnibus logs, so the mail-only method undercounts.
+3. Lead and Arch logged 18 and 7 own mistakes on 11-27 (omnibus 11-27:47) but the omnibus does not itemize them; they are NOT in the rows. Seat logs would be the next source.
+4. Several rows record a check that already existed and was not run before the claim: git rev-list / cat-file for hashes, pytest --collect-only for counts, gh run view by id for CI, reading the handler or script before describing it, clock command for times.
+5. Right value was often in output already in hand: Lead 37 vs 51 (collect-only), Lead $ total (sentinel added twice, summed by script after), 12-02 run list (id read fixed it), PZ uptime (curl pending).
+6. Repeated shape across days: reading through a truncated or wrong layer (inbox via tail x3 on 12-02, router not served path 11-28, branch-filtered run list, module names not paths) and then reporting the full conclusion.
+7. Typed-placeholder pattern (mail ids, minutes, hashes): 11-27 five seats, 11-30 two, 12-01 two, 12-02 two, 12-03 one; clock-rule/stamp-check/commit-hook catch some mechanically, others caught only by the seat.
+8. Classification caveats: rows marked ? are uncertain; downstream seats that relied on another seat claim (12-02 arch, ppm on 2492) are counted separately; "lag" is inferred from timestamps in mail sent_at and omnibus entries, not re-verified against logs.
