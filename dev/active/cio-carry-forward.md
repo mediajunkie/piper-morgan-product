@@ -19,7 +19,8 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
   - waiting on HOST's read of Pard's job and the undo line (01M9M6C5N3), then Exec cards xian: load the job, two runs, the switch, the undo line;
   - day 1 after the switch: archive the old `.git/hooks` (dated suffix, not deleted);
   - 2634 CLOSED (814e0503e4). 2635 landed (e845ad2a33, piper-guards 0.2.3): it closes at the next mod install (Pard/xian).
-  - Step 1: Pard adds `-c credential.helper=` and `GIT_TERMINAL_PROMPT=0` (asked: mediajunkie 8398447327), then HOST reads it, then the card goes through Exec.
+  - Card with Exec (01M9M86Q7B): load, two runs, the switch, HOST's check. After the switch: confirm test_commit_message_shapes_1934 and whats-armed go green on Amber; day 1 after, archive `.git/hooks`.
+  - `cio/hooks-route-aware` 98cdf59986: waiting on HOST and Arch (01M9M866EB).
   - step 5 recovery text in the plan, HOST to read;
   - step 6 xian's paste only after 1 to 5 close;
   - step 7 a day later.
