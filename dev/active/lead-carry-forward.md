@@ -1,6 +1,23 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
-## STATE 2026-12-11 18:44 (read this first; it supersedes the blocks below)
+## STATE 2026-12-11 19:24 (read this first; it supersedes the blocks below)
+
+- **Model:** Fable 5.2. The day is NOT closed: the STOP fire runs at 21:46. Log: `dev/2026/12/11/2026-12-11-0416-lead-code-log.md`.
+- **Beta serves `8c8764fefd`** (promotion 36, 18:38 PST). 1516 is CLOSED (Web's served click and CXO's read passed).
+- **Four changes are on pushed branches, in review, none landed. Land each only on its reviewers' pass; merge origin/main into the branch first and re-run its tests:**
+  - **2580 step 1:** branch `lead/2580-step1-github-issues` (`3122dfd488`, `06fbbde8a6`), tree `../lead-2460b`. HOST's custody read PASSED (01M9M5PWFJ; condition answered in 01M9M5X2N4K1A985RP5Q4HRM83). **Waiting on Arch** (01M9M5A7705KQVYW862X4HNYB1): validation, five rulings (the annotation commit, five methods not moved, 17 unused imports, the pins, my line in his plan) and whether he wants the corpus run first. The full suite was not re-run after the last two fixes.
+  - **2632:** branch `lead/2632-escape-stored-text` (`d28f75d3d5`), tree `../lead-spend`. An open security finding: **its detail stays in mail (01M9M4BC3J, 01M9M5QZ7KK48HNGC55SRH8P4E) until served**; nothing about it in the issue, a commit message or the log before then. Waiting on HOST and Arch. After landing: promote (window 07:00 to 21:00 PT), Web's served check, then the full account on the issue.
+  - **2631:** same branch, second commit `8f3fc32c7b` (lists heading is a button). Waiting on Arch and CXO (01M9M5R2S8QZYY2J70M3DV1ZHA). Not seen in a browser. After promotion: Web's keyboard walk.
+  - **Credential count split:** branch `lead/counts-credential-names` (`b05474d4af`), tree `../lead-2261`. Waiting on HOST's read (same mail as 2632); then it goes on xian's card through Exec. Any non-zero `uuid_not_a_current_user` goes to HOST the same turn.
+- **Waiting on others, all asked:**
+  - **2621: CLOSED tonight.**
+  - **2622:** HOST's go or hold on the purge `--write` (count is all 0) and HOST's two reads for the /terms and /privacy lines; then close.
+  - **2618:** xian's phone check, through Exec (01M9M2217X).
+  - **2582:** two reads of beta's log on 12-12 (xian, through Exec; HOST's command), both 0. Step 2's shape PASSED by Arch (01M9M29A0T): build after the reads; add a shutdown-order pin; one beta log read after step 2's promotion gates step 3; routine, copy HOST on the landing.
+- **Waiting on xian (through Exec), from before:** 2577's yes; the MCP app's deploy (2614); 2590's phone check; 2625; 2267's own sign-in. Waiting on time: 2586's coverage floor (tomorrow's :37 run).
+- **Slips today, to watch:** counts typed from memory (three times); a mail id placeholder; jsdom tests run while a full suite ran (twice); a cause stated before it was measured; `git grep -E` with `\b` silently matched nothing on this Mac and I reported a zero from it (use a Python scan for a negative claim).
+
+## STATE 2026-12-11 18:44 (superseded by the block above)
 
 - **Model:** Fable 5.2. The day is NOT closed: the STOP fire runs at 21:46. Log: `dev/2026/12/11/2026-12-11-0416-lead-code-log.md`.
 - **Beta serves `8c8764fefd`** since 18:38 PST. Three promotions this afternoon, each healthy: 34 (2582 step 0, `27c7a63734`, 16:45), 35 (2622, `590ec26d23`, 17:28), 36 (1516 and 2618, 18:38; run 48920093439). Nothing on main waits for a promotion: 2582 step 1 (`67c6717dfa`) is tests only.

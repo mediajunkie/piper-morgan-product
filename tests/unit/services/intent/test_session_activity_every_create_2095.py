@@ -145,7 +145,11 @@ class TestEveryRoutedCreateDeclares:
             "services.intent_service.canonical_handlers",
             "CanonicalHandlers._create_or_report_project",
         ),
-        "create_issue": ("services.intent.intent_service", "IntentService._handle_create_issue"),
+        # Issue 2580 step 1: the body moved; IntentService._handle_create_issue is a delegator.
+        "create_issue": (
+            "services.intent_service.handlers.github_issues",
+            "handle_create_issue",
+        ),
     }
 
     def test_create_paths_declare_or_park(self):
