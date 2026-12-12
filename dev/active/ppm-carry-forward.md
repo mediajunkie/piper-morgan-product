@@ -1404,10 +1404,11 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
   - ruff before a script commit;
   - check an issue's milestone before naming it (12-10: I called 2490 Production; it's Fast Follow).
 
-**Restart handoff (12-11 14:17, Pard's restart notice; read this with the "Now" above):** the session log `dev/2026/12/11/2026-12-11-0633-ppm-code-log.md` holds the day; this is what is open.
-- **Plan (18:33 fire):** Total 402, matching `gh`; map v368. Placed today after 15:33: 2626 (archive and rename, E), 2627 (setup inline styles, M), 2628 to 2630 (projects epics P1 to P3, E; goal 4 step 4 drafted; gap read asked of Arch and CXO 01M9M1TQ03). 2622 served in promotion 35; 1516 landed, next promotion with 2618; 2582 step 2 gate is xian's two log reads on 12-12. OWED key 2622-feedback-context.
-- **Earlier (15:33 fire):** Total 397, matching `gh` (2601 closed); map v366. 2580 step 0 landed (552a33f5cb); 2582 step 0 recount running; 2622 fully ruled (standup purge, ethics keep-list scrub, census widened), acceptance +3, Lead builds.
-- **Earlier:** Total 398, map v365. Closed today and marked: 2604, 2602, 2620, 2623, 2617, 2619, 2578, 2587, 2594, 2595. Placed today: 2619 to 2625.
-- **Lead's order (01M9KGPCCS):** 2580 step 0, then 2582 step 0 (relabelled owner:lead on Arch's word, 01M9KH9Z5H), then 2622 (the census passed Arch with one correction), then 2618. 2622 and 2618 are sprint 4 pull-ins; the slide order is 2618, then 2622, then 2621. Mark each row when Lead closes it. 2601 is Lead's to close (Arch: done).
-- **Waiting on xian via Exec:** 2625 (delete his mobile prototype, 01M9KAR1WV); 2267's three-step served sign-in (option A, 01M9KH9AYM); 2624 and 2603's install; 2621's backfill commands; 2577's yes; plus the carried items (scope line, posture, Terms card and undo, vendor facts, five rows).
-- **Next owed by PPM:** the 2063 packet with Docs by Thu 12-17; the first Thursday checkbook on 12-17; STOP at 21:33.
+**State at 12-11 STOP (21:33 fire); the session log `dev/2026/12/11/2026-12-11-0633-ppm-code-log.md` holds the day.**
+- **Plan:** Total 404, matching `gh` (checked 21:33); map v371 (artifact version id `1797047748-95b3`, base_version for the next publish). Section counts E 47, D 38, Q 49, M 9. 2637 (tests that name a changed file; CIO) placed in Ongoing, no plan row, like 2634 and 2635.
+- **Closed today and marked:** 2604, 2602, 2620, 2623, 2617, 2619, 2578, 2587, 2594, 2595, 2601, 1516, 2621.
+- **Rows to mark when Lead closes them:** 2622 (waits on xian's one-off purge: count, HOST's go, `--write`; and `feedback.conversation_context_not_empty` reading 0, OWED key 2622-feedback-context); 2618 (xian's phone check); 2632 and 2631 (landed 6e777d74bf; promotion tonight or 12-12 from 07:00; then Web's served check and keyboard walk). 2632 is a sprint 4 pull-in that does not slide.
+- **Steps:** 2580 step 1 landed and validated (f5e6350ab4), rides the same promotion; step 2 is Lead's. 2582 step 2 gate is xian's two log-count reads on 12-12, at least 8 h apart, the first after 09:00.
+- **Goal 4 met:** projects epics 2628 (P1), 2629 (P2), 2630 (P3) in E; order to xian via Exec 01M9M2HABD: P3 any time, P1 after D4, P2 after P1. 2626 (archive and rename, split from 1516) in E.
+- **Waiting on xian via Exec:** 2625 (01M9KAR1WV); 2267 three-step sign-in (01M9KH9AYM); 2624 and 2603 installs; 2622's purge; the Fly snapshot read (five-day backup figure); the 2582 log reads; 2618's phone check; the counts command; plus the carried items (scope line, posture, Terms card and undo, vendor facts, five rows).
+- **Next owed by PPM:** the 2063 packet with Docs by Thu 12-17; the first Thursday checkbook on 12-17.
