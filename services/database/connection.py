@@ -3,7 +3,12 @@ Database Connection Management
 Handles PostgreSQL connections using asyncpg and SQLAlchemy
 """
 
+import asyncio
 import os
+import sys
+import weakref
+from collections import Counter
+from types import FrameType
 from typing import Optional
 
 import structlog
@@ -19,6 +24,33 @@ logger = structlog.get_logger()
 # Base class for all models
 Base = declarative_base()
 
+# Issue 2582 step 0 (Arch's plan, plan-2582-one-event-loop-2026-12-09.md): MEASURE ONLY.
+# The global engine's pool belongs to the event loop that created it. A session asked for on
+# another loop is the fault the plan removes; this counts it, by the caller's module, and
+# changes nothing. Expected: mismatches in tests, zero on a hosted server. The count is read
+# by tests/conftest.py's terminal summary and by tests; on a server the event is in the log.
+LOOP_MISMATCHES: Counter = Counter()
+# The denominator (Arch, 01M9KQWEAA): how many sessions were asked of the global engine at all.
+# Without it a small mismatch count can't be read: the suite's 1452 fixture sends every
+# ``session_scope`` to a NullPool engine, so most tests never reach ``get_session``.
+SESSION_CALLS: Counter = Counter()
+
+_NOT_A_CALLER = ("services.database.", "contextlib", "asyncio.", "sqlalchemy.")
+
+
+def _caller_outside_database() -> str:
+    """The module of the first frame above this package: the entry point that asked for a
+    session. ``db.get_session()`` itself is called only by ``session_factory``, so the direct
+    caller would read the same on every event. Awaiting frames are on the stack while a
+    coroutine runs, so walking ``f_back`` reaches them."""
+    frame: Optional[FrameType] = sys._getframe(2)
+    while frame is not None:
+        name = frame.f_globals.get("__name__", "")
+        if name and name != "contextlib" and not name.startswith(_NOT_A_CALLER):
+            return name
+        frame = frame.f_back
+    return "unknown"
+
 
 class DatabaseConnection:
     """Manages database connections and sessions"""
@@ -27,6 +59,13 @@ class DatabaseConnection:
         self.engine = None
         self.async_session = None
         self._initialized = False
+        # 2582 step 0: the loop the engine was made on. A WEAK REFERENCE, not ``id(loop)``:
+        # CPython reuses a freed object's address, and pytest-asyncio makes and closes a loop per
+        # test, so a new loop often lands at the dead engine loop's address and an id comparison
+        # reads "same loop" on exactly the fault being counted (Arch measured 20 loops made and
+        # closed in a row: 2 distinct ids). The id is kept for the log event only.
+        self._engine_loop_ref: Optional["weakref.ReferenceType[asyncio.AbstractEventLoop]"] = None
+        self._engine_loop_id: Optional[int] = None
 
     async def initialize(self):
         """Initialize database connection"""
@@ -60,6 +99,9 @@ class DatabaseConnection:
         )
 
         self._initialized = True
+        engine_loop = asyncio.get_running_loop()
+        self._engine_loop_ref = weakref.ref(engine_loop)
+        self._engine_loop_id = id(engine_loop)
         logger.info("Database connection initialized")
 
     def _build_database_url(self) -> str:
@@ -133,6 +175,22 @@ class DatabaseConnection:
         if not self._initialized:
             await self.initialize()
 
+        # 2582 step 0: one structured event on a loop mismatch, then carry on as before.
+        SESSION_CALLS["get_session"] += 1
+        # The comparison is by identity through the weak reference. A dead reference (None) is a
+        # mismatch too: the engine has outlived the loop its pool belongs to.
+        current_loop = asyncio.get_running_loop()
+        if self._engine_loop_ref is not None and self._engine_loop_ref() is not current_loop:
+            caller = _caller_outside_database()
+            LOOP_MISMATCHES[caller] += 1
+            logger.warning(
+                "db_engine_loop_mismatch",
+                engine_loop_id=self._engine_loop_id,
+                current_loop_id=id(current_loop),
+                engine_loop_alive=self._engine_loop_ref() is not None,
+                caller=caller,
+            )
+
         return self.async_session()
 
     async def close(self):
@@ -142,11 +200,15 @@ class DatabaseConnection:
                 # Close all connections in the pool gracefully
                 await self.engine.dispose()
                 self._initialized = False
+                self._engine_loop_ref = None
+                self._engine_loop_id = None
                 logger.info("Database connection closed")
             except Exception as e:
                 # Log but don't raise errors during cleanup
                 logger.warning(f"Error during database cleanup: {e}")
                 self._initialized = False
+                self._engine_loop_ref = None
+                self._engine_loop_id = None
 
 
 # Global database connection

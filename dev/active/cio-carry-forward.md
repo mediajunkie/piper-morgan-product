@@ -8,11 +8,11 @@ max_age_days: 1
 
 Current state only. Earlier blocks (through 12-10 22:07) are in git history of this file and in the session logs (`dev/2026/*/*/*-cio-code-log.md`); cut on 12-11 from 87,666 bytes, as HOST and Arch are doing with theirs (2606's soft line).
 
-**Now (12-11, 11:07, after the 10:07 START drain)**: Main CI 13/13 green, coverage ok. Meter 4% at 09:23 (reset Thu 12-18 21:00).
+**Now (12-11, 16:10, after the 16:07 WORK drain; v3 inbox cleared of four acted-on Pard memos)**: Main CI 13/13 green, coverage ok. Meter 4% at 09:23 (reset Thu 12-18 21:00).
 
 **Landed 12-11 after the START:** 2606 part two `04efd48090` (closed); mail4 NOT SENT `79bda0749f` (first live use 11:15 showed the held send plainly); 2624 `b20545a82e` (open for the install; wording fix `94dba9e6ee`).
 
-**With xian (via Exec):** 2608 trial decision (01M9K8HZTR; smallest answer: "(a) yes", "(a) and (b) yes" or "no").
+**With xian (via Exec):** 2608 trial decision (01M9K8HZTR; smallest answer: "(a) yes", "(a) and (b) yes" or "no"). 2611 row 1, the allowlist read that auto mode refused at 16:07 (01M9KS9S06; smallest answer: "allow it" or "I'll run it").
 
 **Waiting on others:**
 - 2603 and 2624 hook install: Pard's copy refused by auto mode (his memo, read 12-11); xian's paste (asked Exec 01M9K8MWQ4); xian's paste the fallback. After install: `cmp` check; first push-seen line; HOST runs the harness; first no-verify number a week later at a Monday START.
@@ -23,7 +23,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **🔒 xian-gated (re-verified 12-11 against the 12-10 list; no answer since):** proposal 2; fallback file mode (key: cio-fallback-file-mode-read, only if PA reports Step G (c)'s token used the file fallback); optional delete of merged heads (cio/1608-dormant-rows, cio/2599-roster-guard, cio/mail-edit-existing, cio/mail-send-draft-age, cio/roster-new-only, cio/require-read-label, cio/2574-push-main, cio/2606-size-cap, cio/2607-fire-cost, cio/2607-fire-cost-v2, cio/2603-red-main, cio/2603-red-main-v2, cio/roster-step3, plus the two older ones).
 
-**Sprint 5 (proposed, not started):** 2611 agent permissions; 2600 mail move; 2608 trial if xian says yes.
+**Sprint 5 (proposed, not started):** 2600 mail move; 2608 trial if xian says yes.
 
 **Criteria line**: `label:methodology,process,innovation`, open count 4 on 12-11 (2306, 2296, 1174, 329; none new).
 
