@@ -36,8 +36,12 @@ fi
 # an HH:Mx form or a heading time ahead of the clock blocks the commit. scripts/stamp_check.py has the rules;
 # its exit 1 is a refusal, and any other non-zero (it could not run) lets the commit through.
 TOP=$(git rev-parse --show-toplevel 2>/dev/null)
-if [ -f "$TOP/scripts/stamp_check.py" ]; then
-    (cd "$TOP" && python3 scripts/stamp_check.py --log-staged)
+# Item 10 step 3: helpers come from the hook's GUARD_ROOT (main's reviewed copy under the deploy
+# clone); the checks still run in, and read, this worktree ($TOP). Run by hand, GUARD_ROOT is unset
+# and this is today's behaviour.
+G="${GUARD_ROOT:-$TOP}"
+if [ -f "$G/scripts/stamp_check.py" ]; then
+    (cd "$TOP" && python3 "$G/scripts/stamp_check.py" --log-staged)
     [ $? -eq 1 ] && exit 2
 fi
 
@@ -47,8 +51,8 @@ fi
 # Git layer only (12-10, Docs' find): the PreToolUse run gets Claude's environment, not a command's inline
 # PIPER_ROSTER_OVERRIDE, and sees the index before a same-line `git add`. The git pre-commit run (no hook JSON)
 # is the enforcing one.
-if [ -z "${HOOK_INPUT:-}" ] && [ -f "$TOP/scripts/roster_name_check.py" ]; then
-    (cd "$TOP" && python3 scripts/roster_name_check.py --staged)
+if [ -z "${HOOK_INPUT:-}" ] && [ -f "$G/scripts/roster_name_check.py" ]; then
+    (cd "$TOP" && python3 "$G/scripts/roster_name_check.py" --staged)
     [ $? -eq 1 ] && exit 2
 fi
 
@@ -56,10 +60,10 @@ fi
 # turned Code Quality red on main for three pushes): when the briefing is staged, run the same check CI runs
 # (scripts/check-current-state.py) on the staged copy, and block on a FAIL. CI still enforces it.
 BRIEF=docs/briefing/BRIEFING-CURRENT-STATE.md
-if [ -f "$TOP/scripts/check-current-state.py" ] && (cd "$TOP" && git diff --cached --name-only | grep -qx "$BRIEF"); then
+if [ -f "$G/scripts/check-current-state.py" ] && (cd "$TOP" && git diff --cached --name-only | grep -qx "$BRIEF"); then
     TMPB=$(mktemp "${TMPDIR:-/tmp}/brief-staged.XXXXXX")
     (cd "$TOP" && git show ":$BRIEF" > "$TMPB" 2>/dev/null)
-    OUT=$(cd "$TOP" && python3 scripts/check-current-state.py "$TMPB" 2>&1)
+    OUT=$(cd "$TOP" && python3 "$G/scripts/check-current-state.py" "$TMPB" 2>&1)
     RC=$?
     rm -f "$TMPB"
     if [ "$RC" -eq 1 ]; then
