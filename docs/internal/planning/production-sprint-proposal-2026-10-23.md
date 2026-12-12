@@ -457,7 +457,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #2591 | EPIC M1: Mobile and tablet: the app usable on a phone and a tablet (owner:cxo; children below) | new 12-09 |
 | #2592 | [UX] A: Settings pages on a phone and a tablet: inventory and defects (CXO 12-09; placed by PPM `17:40`; owner:cxo) | new 12-09 |
 | #2593 | [UX] B: Admin pages degrade gracefully on a phone and a tablet (xian 12-09: desktop-first, degrade gracefully; CXO; placed by PPM `17:40`; owner:cxo) | new 12-09 |
-| #2618 | Public pages' touch targets below the mobile bar (fields 34 px, button 32 px; CSS only; CXO from Web's 390 px measurements; placed by PPM `16:08`; owner:lead; epic 2591's first page group; built fd704dc5d4, 44 px and 16 px at 390 and 360, Arch's review and CXO's read asked, Lead 01M9KVQT7A) | new 12-10 |
+| #2618 | Public pages' touch targets below the mobile bar (fields 34 px, button 32 px; CSS only; CXO from Web's 390 px measurements; placed by PPM `16:08`; owner:lead; epic 2591's first page group; built fd704dc5d4, 44 px and 16 px at 390 and 360, Lead 01M9KVQT7A; Arch passed as routine 01M9KVZ9SN; CXO reads the measurements; xian's phone check on the acceptance) | new 12-10 |
 | #2590 | Beta sign-in page loads blank on a phone until scrolled down and right (xian 12-09 via Exec 01M9EQH87C; placed by PPM `17:07`; owner:lead, CXO words and layout; a tester's first screen, so ahead of other E items) | new 12-09 |
 | #1907 | [RENDER] iPad (Safari) layout on alpha: portrait new-chat shows an empty full-height gray panel with the co… | PROD-DESIGN |
 | #1564 | iPad Safari layout float: large empty content block, composer detached mid-page, greeting scrolls under too… | — |
