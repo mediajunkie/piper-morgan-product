@@ -56,7 +56,8 @@ class TestLifecycleSlotEmission:
         """When item.lifecycle_state is truthy, render emits a
         <span class="lifecycle-slot" data-stage="..."> placeholder."""
         assert "lifecycle-slot" in standup_html
-        assert 'data-stage="${item.lifecycle_state}"' in standup_html
+        # Issue 2632: the value is attribute-escaped where it is written.
+        assert 'data-stage="${escapeAttr(item.lifecycle_state)}"' in standup_html
 
     def test_slot_omitted_when_no_lifecycle_state(self, standup_html: str):
         """The render loop conditionally emits the slot — items without
@@ -71,7 +72,8 @@ class TestLifecycleSlotEmission:
         """Per Q1 disposition Option (b): icon BEFORE indicator slot, display AFTER.
         The render loop builds `${iconPart}${lifecycleSlot}${item.display ...}`."""
         # Verify the order of variables in the template literal
-        assert "${iconPart}${lifecycleSlot}${item.display" in standup_html
+        # Issue 2632: the display text is escaped where it is written; the order is unchanged.
+        assert "${iconPart}${lifecycleSlot}${escapeHtml(item.display" in standup_html
 
     def test_render_loop_handles_legacy_string_items(self, standup_html: str):
         """Per #1034 Q4 safety fallback: if item is a bare string (legacy

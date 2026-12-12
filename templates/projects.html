@@ -124,7 +124,7 @@
 
       if (SHARING_ENABLED && canShare(project)) {
         actionButtons += `
-          <button class="share-btn" onclick="shareProject('${project.id}', '${project.name}')">
+          <button class="share-btn" data-project-name="${escapeAttr(project.name)}" onclick="shareProject('${project.id}', this.dataset.projectName)">
             Share
           </button>
         `;
@@ -133,7 +133,7 @@
       // Build owner indicator
       const ownerIndicator = !isOwner(project) ?
         `<div class="shared-indicator">
-           Owned by: ${project.owner_username || project.owner_id}
+           Owned by: ${escapeHtml(project.owner_username || project.owner_id)}
          </div>` : '';
 
       // Build lifecycle indicator (#709 MUX-LIFECYCLE-UI-PROJECTS)
@@ -143,15 +143,15 @@
         const phrase = LifecycleIndicator.getPhrase(project.lifecycle_state);
         lifecycleIndicator = `
           <div class="lifecycle-indicator"
-               data-lifecycle-stage="${project.lifecycle_state}"
+               data-lifecycle-stage="${escapeAttr(project.lifecycle_state)}"
                data-compact="true"
                role="status"
                tabindex="0"
-               aria-label="Lifecycle: ${phrase}"
+               aria-label="Lifecycle: ${escapeAttr(phrase)}"
                style="margin-left: 8px;">
             <span class="lifecycle-dot" aria-hidden="true"></span>
-            <span class="lifecycle-phrase">${phrase}</span>
-            <span class="lifecycle-tooltip" role="tooltip">${phrase}</span>
+            <span class="lifecycle-phrase">${escapeHtml(phrase)}</span>
+            <span class="lifecycle-tooltip" role="tooltip">${escapeHtml(phrase)}</span>
           </div>
         `;
       }
@@ -162,7 +162,7 @@
             <div>
               <h3 class="resource-title">
                 <a href="/projects/${project.id}" class="project-link" style="color: inherit; text-decoration: none;">
-                  ${project.name}
+                  ${escapeHtml(project.name)}
                 </a>
                 ${lifecycleIndicator}
                 <span class="${getRoleBadgeClass(role)}">
@@ -175,8 +175,8 @@
               ${actionButtons}
             </div>
           </div>
-          ${project.description ? `<p>${project.description}</p>` : ''}
-          ${project.start_date ? `<small>Start: ${project.start_date}</small>` : ''}
+          ${project.description ? `<p>${escapeHtml(project.description)}</p>` : ''}
+          ${project.start_date ? `<small>Start: ${escapeHtml(project.start_date)}</small>` : ''}
         </div>
       `;
     }).join('');
@@ -363,10 +363,10 @@
       <div style="display: flex; justify-content: space-between; align-items: center;
                   padding: 12px; border: 1px solid var(--color-border-light); border-radius: var(--border-radius-md); margin-bottom: 8px;">
         <div>
-          <strong>${share.user_email || share.user_id}</strong>
+          <strong>${escapeHtml(share.user_email || share.user_id)}</strong>
           <span class="${getRoleBadgeClass(share.role)}">${formatRole(share.role)}</span>
         </div>
-        <button onclick="removeShare('${resourceType}', '${resourceId}', '${share.user_id}')"
+        <button onclick="removeShare('${escapeAttr(resourceType)}', '${escapeAttr(resourceId)}', '${escapeAttr(share.user_id)}')"
                 style="background: var(--color-accent-error); color: var(--color-neutral-white); padding: 6px 12px;
                        border: none; border-radius: var(--border-radius-sm); cursor: pointer;">
           Remove

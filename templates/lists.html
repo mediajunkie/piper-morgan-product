@@ -295,7 +295,7 @@
 
         if (SHARING_ENABLED && canShare(list)) {
           actionButtons += `
-            <button class="share-btn" onclick="shareList('${list.id}', '${list.name}')">
+            <button class="share-btn" data-list-name="${escapeAttr(list.name)}" onclick="shareList('${list.id}', this.dataset.listName)">
               Share
             </button>
           `;
@@ -304,7 +304,7 @@
         // Build owner indicator
         const ownerIndicator = !isOwner(list) ?
           `<div class="shared-indicator">
-             Owned by: ${list.owner_username || list.owner_id}
+             Owned by: ${escapeHtml(list.owner_username || list.owner_id)}
            </div>` : '';
 
         // #714: staleness signal — when list.staleness.is_stale is true,
@@ -322,7 +322,7 @@
             <div class="resource-header">
               <div>
                 <h3 class="resource-title">
-                  ${list.name}
+                  ${escapeHtml(list.name)}
                   <span class="${getRoleBadgeClass(role)}">
                     ${roleDisplay}
                   </span>
@@ -333,7 +333,7 @@
                 ${actionButtons}
               </div>
             </div>
-            ${list.description ? `<p>${list.description}</p>` : ''}
+            ${list.description ? `<p>${escapeHtml(list.description)}</p>` : ''}
             ${typeof list.item_count === 'number'
               ? `<small>Items: <span id="item-count-${list.id}">${list.item_count}</span></small>`
               : ''}
@@ -575,10 +575,10 @@
         <div style="display: flex; justify-content: space-between; align-items: center;
                     padding: var(--space-sm); border: 1px solid var(--color-border-light); border-radius: var(--border-radius-md); margin-bottom: var(--space-xs);">
           <div>
-            <strong>${share.user_email || share.user_id}</strong>
+            <strong>${escapeHtml(share.user_email || share.user_id)}</strong>
             <span class="${getRoleBadgeClass(share.role)}">${formatRole(share.role)}</span>
           </div>
-          <button onclick="removeShare('${resourceType}', '${resourceId}', '${share.user_id}')"
+          <button onclick="removeShare('${escapeAttr(resourceType)}', '${escapeAttr(resourceId)}', '${escapeAttr(share.user_id)}')"
                   style="background: var(--color-accent-error); color: var(--color-neutral-white); padding: 6px var(--space-sm);
                          border: none; border-radius: var(--border-radius-sm); cursor: pointer;">
             Remove
