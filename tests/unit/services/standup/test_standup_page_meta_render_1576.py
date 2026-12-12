@@ -41,9 +41,12 @@ def test_the_page_actually_renders(rendered_page):
 
 
 def test_item_meta_is_interpolated_verbatim(rendered_page):
-    """``item.meta`` — which carries the calendar time face — goes straight into
-    the markup."""
-    assert re.search(r"class=\"standup-item-meta\">[^<]*\$\{item\.meta\}", rendered_page), (
+    """``item.meta`` — which carries the calendar time face — goes into the markup with its
+    text unchanged. Since issue 2632 it passes through ``escapeHtml``, which changes how the
+    text is written into the page and not what a person reads; nothing else may wrap it."""
+    assert re.search(
+        r"class=\"standup-item-meta\">[^<]*\$\{escapeHtml\(item\.meta\)\}", rendered_page
+    ), (
         "item.meta is no longer interpolated verbatim; re-check whether the "
         "server-side zone label is still the one the user sees"
     )
