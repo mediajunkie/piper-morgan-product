@@ -73,6 +73,7 @@ Each step names its owner, what it produces, and the check that closes it. Steps
   - Four guards (check-branch, the credential scan, the auto-close checker, the red-main verdict), two advisories and post-commit move to the clone. The pushed-content checks stay where they are.
   - The remaining weak point: a seat can weaken a pushed-content gate on its branch. CI on main is what catches that, and that's already true today.
   - **What step 3's code has to do:** each hook sets `guard_root` from its own location and calls the guard rows from there. The guard scripts that build helper paths from the working directory (`check-branch.sh`, `main-ci-status.sh`) take `guard_root` from the environment when it's set, and fall back to today's behaviour when it isn't.
+  - **HOST's condition (01M9M48D9D): a seat must not be able to set `guard_root`.** So the hook always computes `guard_root` from its own path and overwrites any inherited value before it calls a guard. A guard script called with a `guard_root` that isn't the hook's own clone (when called by hand, say) runs as today, from the worktree, and never treats the value as trusted. Step 3's test sets a hostile `guard_root` in the environment and shows the clone's checker still runs.
 
 **Step 1 status (12-11, Pard's memo of 19:20):**
 - **Built:** the clone `/Users/xian/Development/piper-guards`, the script `mediajunkie/scripts/piper-guards-ff.sh` (`314b04a`), and the plist `com.xian.piper-guards-ff` (every 300 s).
@@ -84,7 +85,7 @@ Each step names its owner, what it produces, and the check that closes it. Steps
 - **The closing check (two launchd runs at origin/main) comes after the load.**
 - **The hooks path waits for this step.** The step 6 paste must point at `/Users/xian/Development/piper-guards/scripts/git-hooks`. Pard's clone is single-branch `main`, so step 2 must be merged to main before step 6.
 
-**Step 2 status (12-11):** ready on branch `cio/guard-folder-step2` (`3ad05a4144`), held for HOST's diff. `commit-msg` changed mode only (content identical to `.git/hooks`). `post-commit` matches `.git/hooks` plus one `Concept:` comment line, which the concept-links ratchet requires. All 15 push gates passed. Diff: `git diff origin/main...cio/guard-folder-step2`.
+**Step 2 status (12-11): CLOSED.** HOST passed the diff (01M9M48D9D) and also ran the 2603/2624 harness on the folder's pre-push: 32 passed, 0 failed. Merged to main at `b40a3ca1cf`. The branch was `cio/guard-folder-step2` (`3ad05a4144`). `commit-msg` changed mode only (content identical to `.git/hooks`). `post-commit` matches `.git/hooks` plus one `Concept:` comment line, which the concept-links ratchet requires. All 15 push gates passed. Diff: `git diff origin/main...cio/guard-folder-step2`.
 
 **Step 4: the CI checks.** Owner: CIO. Reader: HOST (a CI check is a guard).
 - **(a) Trailer check:** a workflow fails any push to main that touches `scripts/git-hooks/` (or a script a hook loads from `guard_root`) without a `Custody-Read: <mail id>` trailer naming a mail id that exists in the mail repo.
