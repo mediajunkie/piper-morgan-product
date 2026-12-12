@@ -70,7 +70,7 @@ The constraint is one builder (Lead, with coding agents) plus Arch's reads. So e
   - export (2159), as already in the draft, competes for the same builder. PPM's recommendation: hold it to steps 1 and 2 (the inventory move shared with D2) so V1 gets the build days.
 - **Sprint 5:** D3 (the L), D4 (option A), V3's build.
 - **Sprint 6:** D5's real search, D7 on D3's chunker, D6, V2, V4.
-- **After the sketch:** P1 to P3, sequenced when the projects vision is on record.
+- **After the sketch:** P1 to P3, sequenced when the projects vision is on record. *Updated 12-11:* xian says there is no projects sketch (the document sketch was meant, and is moot; Exec 01M9M0W3XF). P1 to P3 no longer wait on one; PPM sequences them when a sprint has room.
 - **Later:** D8.
 
 **The readiness bar for inviting the whole waitlist** (proposed in v2): V1 and V3 served. In this sequence that lands in sprint 5 or 6, not sprint 4.
