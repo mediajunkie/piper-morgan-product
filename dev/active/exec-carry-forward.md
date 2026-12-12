@@ -81,3 +81,4 @@
 - Owed row key 1715-review (Filed: 2026-10-31): issue closed; walk only if xian wants it.
 
 - **2267 email sign-in served check (xian's hand, carded):** Web is blocked (01M9KGVRY8). On xian's result: relay each step's page text to Web, PPM and Lead.
+- **2611 row 1, seat permissions inventory (xian's word, carded):** CIO's read was refused by auto mode (01M9KS9S06). I recommended "I'll run it" and asked CIO for a one-paste masked listing script, with one HOST read (01M9KSDY51). When the script lands, put its paste line on the card. On xian's output or "allow it", tell CIO and HOST.
