@@ -420,7 +420,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #1483 | TRUST-COPY follow-on: four latent 'cannot be undone' defaults remain in dialog.js — unreachable today, but … | — |
 | #1495 | localStorage chat fallback never persists assistant replies — the degraded-render surface that made #1489 p… | — |
 | #1515 | Conversation switching flash-rebuilds the entire screen — PM: 'a distracting, sloppy, unprofessional experi… | — |
-| #1516 | Conversation delete/archive have NO reachable UI — the affordances live in home.html's superseded sidebar, … (owner:lead from 12-11; sprint 4 pull-in after 2622, which needs it to be usable; PPM 01M9KRST45; built 6292c92eb1, delete only, reads asked of Arch, CXO, HOST, Lead 01M9KVQQX9; archive and rename split to 2626) | — |
+| #1516 | Conversation delete/archive have NO reachable UI — the affordances live in home.html's superseded sidebar, … (owner:lead from 12-11; sprint 4 pull-in after 2622, which needs it to be usable; PPM 01M9KRST45; built 6292c92eb1, delete only, Lead 01M9KVQQX9; Arch passed with one fix (chat cache cleared only for the open conversation) 01M9KVZ7D5; HOST and CXO reads still owed; archive and rename split to 2626) | — |
 | #2626 | CONVERSATION-ARCHIVE-RENAME: the rail has no archive or rename (split from 1516 at Lead's ask, 01M9KVQQX9); archive needs a way back; CXO decides whether archive is wanted at all | new 12-11 |
 | #1519 | Insight Journal page ignores the design system — PM: 'designed randomly… breaks the nav. Really goofy looking' | — |
 | #1523 | SessionTimeout.logoutUrl points at nonexistent /logout UI route — works only via the login-bounce accident | — |
