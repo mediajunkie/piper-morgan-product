@@ -29,6 +29,8 @@
 - **2577 rollback** yes or not yet; **2608** (a) / (a)+(b) / no; **2625** 1, 2 or 3; **Terms** four answers. These four are the next walk-through item after the hand items.
 - 1.0 scope line; posture paper; six vendor facts; 2600 repo; board fields; phone login; Medium skim (Docs suggests dropping it); P3 sooner? (projects plan; nothing required).
 
+- **Last on the topic list (xian 13:50):** which seats mostly react to mail, and what backlog each could pick up; for PZ, the next MCP and plugin steps. Bring a per-seat read: last real work, open standing items, next steps.
+
 ## Waiting on the team
 - CXO and Web unacked backlogs: CIO's mail4 archive (proposal item 14) under HOST's conditions; CXO may use my filter (01M9M1J9XE).
 - Arch reads Lead's 1576 pin change (an assertion change).
