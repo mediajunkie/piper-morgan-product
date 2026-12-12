@@ -54,7 +54,9 @@ yarn-error.log*
 next-env.d.ts
 
 # Python virtual environment and cache
-venv/
+# No trailing slash: a side worktree's `venv` link (ln -s ../lead/venv venv) must read as
+# ignored, or the pre-push hook sees a dirty tree and never records a pass (2648, Lead 12-12).
+venv
 # CI-faithful env for the #1436 mypy gate — scripts/bootstrap-mypy-gate-venv.sh
 venv-mypy-gate/
 # ruffenv2/ — the pinned ruff 0.6.9 venv every lane builds to match CI's
