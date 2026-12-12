@@ -33,6 +33,11 @@ _NATIVE = "services.integrations.github.github_integration_router.GitHubIntegrat
 _HITS = "services.intent.intent_service.IntentService._bare_repo_hits"
 
 
+# Issue 2580 step 1: the list handler moved to the handlers module, which reads this name from
+# its own globals. A patch on the chat module would no longer reach it.
+_PRINCIPAL = "services.intent_service.handlers.github_issues._principal_from_intent"
+
+
 @pytest.fixture
 def intent_service():
     with patch("services.intent.intent_service.LearningHandler"):
@@ -295,7 +300,7 @@ async def test_bare_router_repo_without_a_user_is_named_not_dropped(intent_servi
 @pytest.mark.asyncio
 async def test_bare_router_repo_with_a_user_resolves(intent_service):
     uid = "11111111-1111-1111-1111-111111111111"
-    with patch("services.intent.intent_service._principal_from_intent", return_value=uid):
+    with patch(_PRINCIPAL, return_value=uid):
         with patch(_HITS, new=AsyncMock(return_value=["mediajunkie/piper-morgan-product"])):
             stub, res = await _run(
                 intent_service,
@@ -313,7 +318,7 @@ async def test_bare_router_repo_with_several_hits_is_named_not_guessed(intent_se
     # The same lookup as #1944 (_bare_repo_hits). Two registered repos share the
     # bare name: the read must not pick one; the qualifier is named as unapplied.
     uid = "11111111-1111-1111-1111-111111111111"
-    with patch("services.intent.intent_service._principal_from_intent", return_value=uid):
+    with patch(_PRINCIPAL, return_value=uid):
         with patch(
             _HITS,
             new=AsyncMock(

@@ -566,10 +566,14 @@ class TestATopicAfterTheColonStartsTheDraft2500:
         text = {p: p.read_text(encoding="utf-8") for p in root.rglob("*.py")}
         for name in ("first_answer_in_ask(", "start_draft_from_first_answer("):
             hits = {p.name: t.count(name) for p, t in text.items() if name in t}
-            assert hits == {"drafted_issue.py": 1, "intent_service.py": 1}, (name, hits)
+            # Issue 2580 step 1: the create handler, and this one call with it, moved to the
+            # GitHub issues handlers module. The count per file moved with the code.
+            assert hits == {"drafted_issue.py": 1, "github_issues.py": 1}, (name, hits)
 
         gate = next(
-            t for p, t in text.items() if p.name == "intent_service.py" and "intent" in p.parts[-2:]
+            t
+            for p, t in text.items()
+            if p.name == "github_issues.py" and "handlers" in p.parts[-2:]
         )
         guard = gate[gate.index("_first_answer = (") : gate.index("if _first_answer:")]
         assert "if (_gate_subject or _gate_body)" in guard

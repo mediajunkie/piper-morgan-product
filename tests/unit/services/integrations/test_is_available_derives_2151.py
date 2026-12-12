@@ -19,7 +19,11 @@ import pytest
 from services.infrastructure.keychain_service import SecretProvenance, SecretRead
 from services.integrations.github.read_failed import GitHubReadFailed
 from services.mcp.consumer.connector import DegradationReason, DegradationResponse
-from tests.utils.chat_path_source import chat_path_files, chat_path_source
+from tests.utils.chat_path_source import (
+    chat_path_files,
+    chat_path_function_nodes,
+    chat_path_source,
+)
 
 USER = "694d8f4e-0000-0000-0000-000000000042"
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -420,7 +424,7 @@ class TestGateLine:
         assert "set GITHUB_TOKEN for local use" not in source
         assert (
             '"GitHub isn\'t connected yet. Connect it in Settings → "\n'
-            '                    "Integrations and I can manage GitHub issues for you."'
+            '                "Integrations and I can manage GitHub issues for you."'
         ) in source
 
     @pytest.mark.parametrize(
@@ -440,7 +444,9 @@ class TestGateLine:
         from services.intent.intent_service import _GITHUB_WRITE_GATE_ACTIONS
 
         src = chat_path_source()
-        actions = set(re.findall(r'self\._github_gate_failed\(\s*_gate_failed,\s*"(\w+)"', src))
+        actions = set(
+            re.findall(r'(?:self|svc)\._github_gate_failed\(\s*_gate_failed,\s*"(\w+)"', src)
+        )
         reads = {"shipped_this_week", "stale_prs", "review_issue", "list_prs"}
         assert actions == set(_GITHUB_WRITE_GATE_ACTIONS) | reads
 
@@ -581,18 +587,23 @@ def test_no_github_write_precedes_the_gate():
     in each write handler, the only call before ``is_available()`` is ``initialize()``,
     and no write-shaped call on any object comes before it either."""
     seen = set()
-    for fn in (
-        node for chat_file in chat_path_files().values() for node in ast.walk(ast.parse(chat_file))
+    for name, fn in (
+        (name, fn)
+        for name in sorted(WRITE_GATE_HANDLERS)
+        for _path, fn in chat_path_function_nodes(name)
     ):
-        if not isinstance(fn, (ast.AsyncFunctionDef, ast.FunctionDef)):
-            continue
-        if fn.name not in WRITE_GATE_HANDLERS:
-            continue
-        seen.add(fn.name)
         calls = [
             c for c in ast.walk(fn) if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)
         ]
-        gate = min(c.lineno for c in calls if c.func.attr == "is_available")
+        gates = [c.lineno for c in calls if c.func.attr == "is_available"]
+        if not gates:
+            # Issue 2580: a handler moved out of the chat module leaves a delegator with no gate
+            # of its own. The moved body is read under the same name and must carry the gate:
+            # ``seen`` below fails for a handler with no gate in any of its functions.
+            assert len(fn.body) == 2, f"{fn.name}: no is_available gate and not a delegator"
+            continue
+        seen.add(name)
+        gate = min(gates)
         early = [
             (c.lineno, c.func.attr)
             for c in calls

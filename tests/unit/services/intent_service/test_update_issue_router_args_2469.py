@@ -125,14 +125,21 @@ def test_the_handler_and_the_question_share_the_one_resolver():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[4]
+    # Issue 2580 step 1: the update handler moved out of the chat module, so the file that must
+    # call the resolver is the handlers module. The two "never" lines read the whole chat path.
     for path in (
-        "services/intent/intent_service.py",
+        "services/intent_service/handlers/github_issues.py",
         "services/intent_service/write_confirm_words.py",
     ):
         source = (root / path).read_text()
         assert "resolve_update_issue_values(" in source, path
         assert 'ctx.get("title") or slots.get("title")' not in source
         assert 'intent.context.get("title") or slots.get("title")' not in source
+    from tests.utils.chat_path_source import chat_path_source
+
+    whole = chat_path_source()
+    assert 'ctx.get("title") or slots.get("title")' not in whole
+    assert 'intent.context.get("title") or slots.get("title")' not in whole
 
 
 # --- CXO's words (condition 7) --------------------------------------------------------
