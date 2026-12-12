@@ -19,6 +19,7 @@ from pathlib import Path
 
 import services.conversation.conversation_manager as manager_mod
 from services.conversation.conversation_manager import ConversationManager
+from tests.utils.chat_path_source import chat_path_source
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
@@ -51,7 +52,7 @@ class TestSingleWorkingStateMappingPoint:
         conv_context.turns` history builders drifting apart (7 copies at
         peak, two with the [:-1] bug). All history reads go through
         build_recent_history."""
-        src = (REPO_ROOT / "services" / "intent" / "intent_service.py").read_text()
+        src = chat_path_source()
         inline_builders = re.findall(r"for\s+turn\s+in\s+\w*conv\w*\.turns\[", src)
         assert inline_builders == [], (
             "Inline conversation-history builder(s) found in intent_service.py — "
@@ -66,7 +67,7 @@ class TestSingleWorkingStateMappingPoint:
         ws_src = (REPO_ROOT / "services" / "intent_service" / "conversation_context.py").read_text()
         assert "get_recent_turns" in ws_src  # the sanctioned mapping point exists
 
-        intent_src = (REPO_ROOT / "services" / "intent" / "intent_service.py").read_text()
+        intent_src = chat_path_source()
         # intent_service may call hydrate_turns_from_db, but must not call
         # the manager's read API directly and hand-map turns itself.
         assert ".get_recent_turns(" not in intent_src, (

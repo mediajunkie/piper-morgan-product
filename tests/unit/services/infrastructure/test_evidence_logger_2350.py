@@ -209,7 +209,16 @@ def test_no_listed_event_is_logged_on_a_plain_logger():
     """Moving an evidence line back to ``logger.info`` puts it under the root's
     WARNING again, where a host drops it."""
     plain = _calls(
-        {"logger.info", "logger.debug", "self.logger.info", "log.info", "self.logger.debug"}
+        {
+            "logger.info",
+            "logger.debug",
+            "self.logger.info",
+            "log.info",
+            "self.logger.debug",
+            # Issue 2580: a handler moved out of the chat module reads the service as ``svc``.
+            "svc.logger.info",
+            "svc.logger.debug",
+        }
     )
     back = [c for c in plain if c[2] in ev.EVIDENCE_EVENTS]
     assert back == [], back

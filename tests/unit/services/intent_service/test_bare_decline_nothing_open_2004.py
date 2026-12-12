@@ -12,7 +12,6 @@ promotion.
 
 from __future__ import annotations
 
-import inspect
 from unittest.mock import MagicMock
 
 import pytest
@@ -26,6 +25,7 @@ from services.intent_service.soft_invocation import (
 )
 from services.shared_types import IntentCategory
 from services.ui_messages.keyless_pleasantry import BARE_DECLINE_NOTHING_OPEN
+from tests.utils.chat_path_source import chat_path_source
 
 
 class TestVocabulary:
@@ -126,9 +126,7 @@ class TestGate:
 
 class TestSourcePin:
     def test_gate_sits_before_the_floor_call_at_the_action_gate(self):
-        import services.intent.intent_service as mod
-
-        src = inspect.getsource(mod)
+        src = chat_path_source()
         gate = src.index("self._bare_decline_nothing_open(intent)")
         floor = src.index("await self._handle_floor_with_context(", gate)
         assert gate < floor

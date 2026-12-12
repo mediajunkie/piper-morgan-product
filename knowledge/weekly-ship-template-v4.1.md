@@ -45,7 +45,7 @@
 - Alpha tester communications
 - External meetings or collaborations
 
-**Hero image (REQUIRED, follows the publication list)**: one illustration pulled from one of the week's two Tuesday/Thursday narrative posts — the ones that publish to Medium only, not directly to LinkedIn (per `publishing-cadence.md`'s slot map). Format:
+**Hero image: none (retired 2026-12-11, xian).** Every post now also appears on LinkedIn, so the Ship no longer cross-promotes a Medium-only narrative with its image. The External section is the publication list alone.
 
 ```
 ![Alt text from the post's frontmatter](image URL)
@@ -185,7 +185,7 @@ The "Shipped this week" section MUST use these 5 workstream categories in this o
 1. **âš™ï¸ Engineering & architecture** - Releases, bug fixes, technical infrastructure, ADRs, performance
 2. **ðŸŽ¯ Product & experience** - Features, UX improvements, user-facing changes, mobile updates
 3. **ðŸ”¬ Methodology & process innovation** - Patterns formalized, process improvements, methodology evolution
-4. **ðŸŒ External relations & community** - Publications, alpha tester comms, external meetings, content pipeline, hero image from a non-LinkedIn narrative post
+4. **ðŸŒ External relations & community** - Publications, alpha tester comms, external meetings, content pipeline
 5. **ðŸ“Š Governance & operations** - Metrics (bullet list), leadership coordination, role health, operational notes
 
 **Order changed at Ship #058 (PM ratified 2026-08-29)**: Engineering & architecture now leads, Product & experience second. PM's reasoning: the original order was a deliberate signal that this project was not just shipping code, and it served that purpose; the current phase calls for re-emphasizing shipping. Phase-keyed, not permanent -- expect it to flip back when the emphasis does.
@@ -199,7 +199,7 @@ Before publishing, verify:
 - [ ] Workstreams use correct emoji prefixes
 - [ ] Sentence case on all headings (not Title Case)
 - [ ] Metrics included in Governance & operations as a bullet list, never a table
-- [ ] Hero image present in External relations, sourced from one of the two Tue/Thu narrative posts (Medium-only, not LinkedIn), with alt text + caption pulled verbatim from that post's frontmatter and linked to pipermorgan.ai
+- [ ] No hero image in the body (retired 2026-12-11)
 - [ ] Previous Ship linked in footer
 - [ ] Phase tag at bottom matches current project phase
 - [ ] Learning pattern has all 5 components (Discovery, Example, Why it matters, Application, Related)

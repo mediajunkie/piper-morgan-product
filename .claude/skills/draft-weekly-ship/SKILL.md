@@ -2,7 +2,7 @@
 name: draft-weekly-ship
 description: Draft the Piper Morgan Weekly Ship newsletter from collected workstream memos. Use when PM says "draft the Ship", "draft Ship #NNN", "synthesize the workstream memos", or when all 6 workstream-NNN memos have landed in `mailboxes/exec/inbox/` and a theme has been picked. Loads the canonical artifacts before drafting so memory-of-past-Ships doesn't substitute for structure.
 scope: exec
-version: 1.15
+version: 1.16
 created: 2026-05-19
 concept: "Concept: docs/internal/operations/weekly-cycle-runbook.md (added 2026-10-14, sunset-or-renew inventory; CIO)"
 ---
@@ -175,7 +175,12 @@ with open('docs/internal/planning/comms/editorial-calendar.csv') as f:
 
 **Anti-pattern explicit**: do NOT pattern-match to a prior Ship's External-section shape (Sat insight / Sun insight / Tue narrative / Thu narrative) and fill the bullets with plausible-sounding invented titles. The cadence varies week to week. Use the CSV.
 
-### Step 4c: REQUIRED — Select the hero image for the External section
+### Step 4c: RETIRED (v1.16, 2026-12-11) — no hero image in the External section
+
+**xian, 2026-12-11:** "We've stopped featuring a blog post image in the Ship mainly because all the posts appear in LinkedIn again anyhow and that was a way of cross-touting the narrative posts that were only going to Medium outside of our site." **So a Ship draft carries no in-body hero image.** The External section is the published-pieces list alone. The rest of this step is kept as history only; don't follow it.
+
+<details><summary>Retired text (v1.5 to v1.15)</summary>
+
 
 **Always follow the published-pieces list with one hero image**, sourced from one of the window's **Tuesday/Thursday narrative posts specifically** — the category that publishes to Medium only, not directly to LinkedIn (`publishing-cadence.md`'s slot map). Not any illustration from the window; not an insight post's image (those already go to LinkedIn on their own). If the window has two narrative posts, either is fine — pick the one with the stronger illustration or the one most relevant to the Ship's theme. If it has one, use that one. If it has zero, say so explicitly in the draft rather than omitting the element silently or substituting an insight-post image.
 
@@ -194,11 +199,14 @@ Link the image to the post on pipermorgan.ai. Format:
 
 (PM, Ship #053 review, 2026-07-29 — codified as a standing requirement in `weekly-ship-template-v4.1.md` (its hero-image checklist line; a planned v4.2 was never created, CIO R6 P4, 2026-10-08) and the process guide. Supersedes v1.5's softer "can be followed by" wording below. Image-URL derivation rule added 2026-08-20 after the Ship #054/#056 live-404 incidents — the original wording said "pull the image URL... verbatim," which is what caused both breakages.)
 
+
+</details>
+
 ### Step 5: Draft using the template structure
 
 Required sections in this order (per template v4.1):
 
-1. **Frontmatter** (image + alt + caption): **always the standard Ship image**, copied from the last published Ship's frontmatter (`image: 'piper-ship.png'` and its alt). **Never the hero image.** The site always shows `piper-ship.webp` for a Ship. The Step 4c hero image goes in the body, under External relations, and nowhere else. (xian, 11-18: the hero image in Ship #069's frontmatter was an error.)
+1. **Frontmatter** (image + alt + caption): **always the standard Ship image**, copied from the last published Ship's frontmatter (`image: 'piper-ship.png'` and its alt). **Never the hero image.** The site always shows `piper-ship.webp` for a Ship. No other image goes anywhere in a Ship (Step 4c retired 2026-12-11). (xian, 11-18: the hero image in Ship #069's frontmatter was an error.)
 2. **Title**: `# Weekly Ship #{NNN}: {Theme}` — **title case for the whole H1, theme included** (template-audit #2, after Ship #058 shipped in sentence case). Sentence case is for the section headings below, not the title
 3. **Dateline**: `*{Month DD–DD, YYYY}*`
 4. **Opening**: 2–3 paragraphs capturing the theme or major milestone. Reference the previous Ship's theme for continuity if natural.
@@ -206,7 +214,7 @@ Required sections in this order (per template v4.1):
    - `## ⚙️ Engineering & architecture` ⬅ **FIRST as of #058** (PM ratified 2026-08-29)
    - `## 🎯 Product & experience`
    - `## 🔬 Methodology & process innovation`
-   - `## 🌍 External relations & community` (publication list, then the REQUIRED hero image per Step 4c)
+   - `## 🌍 External relations & community` (publication list only; no hero image since v1.16)
    - `## 📊 Governance & operations` (includes metrics as a **bullet list**, never a table — PM 2026-07-08)
 
    ⚠️ **Order changed at #058 — Engineering & architecture now leads.** PM, 2026-08-29: *"I did put
@@ -296,7 +304,7 @@ Verify before declaring done:
 - [ ] Section heading names are noun phrases, not verb phrases
 - [ ] Word count check: no fixed range for Ships, norm ~1,630 (template-audit calibration table). Flag a notably long draft to PM as a question, not a defect
 - [ ] **External section sanity check** — every title is character-for-character from the CSV; every date matches the CSV's `pubDate`; every URL pasted from the CSV (no invented slugs); every description is grounded in the post's actual content (not inferred from title); any held/queued posts named separately
-- [ ] **Hero image present, from the right source** — one image follows the publication list, pulled from one of the window's Tue/Thu narrative posts (Medium-only, not LinkedIn-syndicated) specifically, not any insight post's image; alt text and caption verbatim from that post's frontmatter; linked to pipermorgan.ai (Step 4c)
+- [ ] **No hero image in the body** (Step 4c retired 2026-12-11, xian). The frontmatter image is always the standard Ship image.
 - [ ] **Day-of-week sanity check** — every dated reference (e.g., "Tuesday May 13") matches the actual calendar; verify with `python3 -c "from datetime import date; print(date(YYYY,MM,DD).strftime('%A'))"` if uncertain
 - [ ] **Role-attribution sanity check** — every "the X-role did Y" claim is traceable to a specific memo or omnibus entry (no invented attributions; no swapping who did what)
 - [ ] **Time-since-codification claims** — any "the methodology was N days/weeks old when..." claim verified against the codification commit date (`git log -- docs/internal/development/methodology-core/methodology-NN-*` if applicable)
@@ -317,7 +325,7 @@ xian may hold the pen himself. The order is: he reads the workstream reviews and
 A scaffold is the template with the facts laid out, and no prose. In xian's words: "You don't need to write the prose but you do need to provide me with the facts that I am supposed to write about and any details or references... presented to me here as bullet items, talking points or prompts/reminders about what to address."
 - **In every section, two visible lists:** **▸ Write about** (the points to cover) and **▸ Facts** (figures, issue numbers, links, each with its source). Bring over the synthesis's full content: the user-facing changes, the patterns, each lane's results, the numbers, and the disagreements among sources where they matter.
 - **Never put the facts in `<!-- -->` comments.** A rendered preview hides them, and that is how #067's first scaffold reached him looking empty.
-- **Fixed elements go in ready to use:** the title once he picks it, the dateline, the External list from the calendar (Step 4b), the hero image (Step 4c, link checked live), the footer and the previous-Ship link.
+- **Fixed elements go in ready to use:** the title once he picks it, the dateline, the External list from the calendar (Step 4b), the footer and the previous-Ship link.
 - **Before the scaffold goes to him, re-check every fact against decisions.log and the issues.** Pay most attention to lines carried from the synthesis that were written before the week ended. #067's scaffold carried a stale "screen waits for approval" line for a run that had already happened.
 - Same commit rules as Step 7: the calendar row's `draftPath` goes in the same commit, and so does the discussed marker.
 

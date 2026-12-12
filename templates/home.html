@@ -798,7 +798,7 @@
 
         const greetingElement = document.getElementById("greeting-text");
         if (greetingElement) {
-          greetingElement.innerHTML = `${timeGreeting}, <span class="greeting-name">${displayName}</span>`;
+          greetingElement.innerHTML = `${escapeHtml(timeGreeting)}, <span class="greeting-name">${escapeHtml(displayName)}</span>`;
         }
 
         const timeElement = document.getElementById("greeting-time");

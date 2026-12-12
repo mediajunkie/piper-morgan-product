@@ -13,6 +13,10 @@ test('M-3 parses mailbox staging, including the compound idiom', async () => {
   expect(ops('git commit --all -m x')).toEqual(['commit-all'])
   expect(ops('git mv mailboxes/cio/inbox/m.md mailboxes/cio/read/m.md')).toEqual(['add'])
   expect(ops('git rm -q mailboxes/cio/inbox/m.md')).toEqual(['add'])
+  // issue 2635: a path relative to a directory inside mailboxes/
+  expect(ops('cd mailboxes/cio && git mv inbox/m.md read/m.md')).toEqual(['add'])
+  expect(ops('git -C mailboxes/cio add read/m.md')).toEqual(['add'])
+  expect(ops(`cd ${WT}/mailboxes/cio/inbox && git add .`)).toEqual(['add'])
 })
 
 test('M-3 ignores everything else', async () => {
@@ -22,6 +26,7 @@ test('M-3 ignores everything else', async () => {
   expect(ops('git status')).toEqual([])
   expect(ops('mv mailboxes/cio/inbox/m.md mailboxes/cio/read/m.md')).toEqual([])
   expect(ops('git mv docs/a.md docs/b.md')).toEqual([])
+  expect(ops('cd docs && git mv a.md b.md')).toEqual([])
 })
 
 const run = (stdout: string, exitCode = 0) => ({ exitCode, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false })

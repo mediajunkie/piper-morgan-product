@@ -189,7 +189,14 @@ async def _read_colleague_model() -> str:
     a single unit-2 consumer.
     """
     user_id = current_user_id()
-    verified: list[dict[str, Any]] = []
+    # 2614 (Arch's shape, 12-10): a REPORT is fail-visible. A failed read reads as failed
+    # (``null`` plus ``*_status: "read_failed"``, the same field-level contract as
+    # ``_profile_payload``), never as an empty list. "nothing confirmed yet" is said only
+    # when the read SUCCEEDED and found nothing. ``get_verified_inference``'s own fail-safe
+    # (a storage error means "nothing confirmed") is right where it gates an action; it is
+    # the wrong precedent for a report to the person's assistant.
+    entries: list[dict[str, Any]] = []
+    verified: list[dict[str, Any]] | None = entries
     try:
         from services.intent_service.collaboration_gate import _load_preferences
         from services.intent_service.verified_inference import VERIFIED_INFERENCES_PREF_KEY
@@ -198,34 +205,47 @@ async def _read_colleague_model() -> str:
         for key, record in store.items():
             if not isinstance(record, dict):
                 continue  # malformed row: skip rather than surface a raw/unconfirmed shape
-            verified.append(
+            entries.append(
                 {
                     "key": key,
                     "value": record.get("value"),
                     "verified_at": record.get("verified_at"),
                 }
             )
-    except Exception as e:  # silent-ok: fail-safe DIRECTION — a storage error reads as "nothing confirmed", mirrors get_verified_inference's own fail-safe
+    except (
+        Exception
+    ) as e:  # silent-ok: surfaced, not swallowed: verified_status "read_failed" (2614)
         logger.warning(
             "mcp_resource_colleague_model_verified_read_failed", user_id=user_id, error=str(e)
         )
-        verified = []
+        verified = None
 
-    priorities: list[Any] = []
+    priorities: list[Any] | None
     try:
         ctx = await user_context_service.get_user_context(
             session_id=f"mcp:{user_id}", user_id=UUID(user_id)
         )
-        priorities = ctx.priorities
-    except Exception as e:  # silent-ok: honest-empty priorities list, never fabricated
+        # The service may return its fallback with the failure flag set rather than raise;
+        # ``is True``: only the service's own bool arms the withhold (as _profile_payload).
+        if getattr(ctx, "preferences_read_failed", False) is True:
+            priorities = None
+        else:
+            priorities = ctx.priorities
+    except (
+        Exception
+    ) as e:  # silent-ok: surfaced, not swallowed: priorities_status "read_failed" (2614)
         logger.warning(
             "mcp_resource_colleague_model_priorities_read_failed", user_id=user_id, error=str(e)
         )
-        priorities = []
+        priorities = None
 
     payload: dict[str, Any] = {"verified": verified, "priorities": priorities}
-    if not verified:
+    if verified is None:
+        payload["verified_status"] = "read_failed"
+    elif not verified:
         payload["note"] = "nothing confirmed yet"
+    if priorities is None:
+        payload["priorities_status"] = "read_failed"
     return _json(payload)
 
 

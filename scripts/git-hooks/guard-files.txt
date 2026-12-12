@@ -1,0 +1,21 @@
+# Guard files: every file whose change alters what a seat's git hooks enforce.
+# Concept: docs/internal/operations/guard-install-route-setup-2026-12-11.md (steps 3 and 4)
+#
+# A commit that touches any path listed here, or anything under scripts/git-hooks/, needs a
+# `Custody-Read: <mail id>` trailer naming HOST's (or Arch's) read: scripts/check_custody_trailer.py,
+# run by .github/workflows/guard-custody.yml. The same list scopes the offline pin
+# (tests/unit/scripts/test_git_hooks_offline.py).
+#
+# Source: the step 3 table's guard and advisory rows (CIO 2026-12-11; HOST to read the rows
+# against the scripts). One path per line; blank lines and # comments are ignored.
+.claude/hooks/check-branch.sh
+scripts/stamp_check.py
+scripts/roster_name_check.py
+scripts/check-current-state.py
+scripts/staged_credential_scan.py
+.staged-credential-scan-baseline.txt
+scripts/check_autoclose_keywords.py
+scripts/main-ci-status.sh
+.claude/hooks/pre-commit-broad-staging-warn.sh
+.claude/hooks/pre-commit-ruff-warn.sh
+.claude/hooks/post-commit.sh

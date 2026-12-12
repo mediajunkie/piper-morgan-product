@@ -49,6 +49,21 @@ PERMISSIONS_COULD_NOT_BE_CHECKED_MESSAGE = (
 )
 
 
+# --- The sign-in limit's two lines (CXO, mail 01M9NXFTPD, HOST accepting; issue 2646) ---
+# The first is the same whether or not an account has the name being tried, and names no
+# account. "Up to 15 minutes" is the window in ``services/auth/sign_in_limit.py``; a test
+# pins the two together. The second is for the counters' store being out of reach: not
+# the person's doing, so it does not send them to wait or reset. Both refusals happen
+# before any write.
+SIGN_IN_LIMITED_MESSAGE = (
+    "Too many sign-in attempts. Nothing was changed. "
+    "Wait up to 15 minutes and try again, or reset your password."
+)
+SIGN_IN_COULD_NOT_BE_CHECKED_MESSAGE = (
+    "Piper can't check your sign-in right now. Nothing was changed. " "Try again in a few minutes."
+)
+
+
 # --- The capacity guard's three refusals (CXO, issue 2431) ---
 # One constant per line. Each refusal happens before the route runs, so "Nothing was
 # changed." is true for every request it answers (pinned in

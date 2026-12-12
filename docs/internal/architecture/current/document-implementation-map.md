@@ -129,7 +129,6 @@ Columns follow `docs/internal/design/mux/objects-catalog.md` (identity, persiste
 | `/api/v1/documents/search` | index | B, K (no reachable page) |
 | `/api/v1/documents/{id}/question`, `/compare`, `/reference` | upload store | B, L (no reachable page) |
 | `templates/documents.html`, `components/document_window.html` | the above | B: redirected; listed as dead in `tests/test_completion_ratchets.py:334-336` |
-| `python -m cli.commands.documents` | index ingest and search | operator only, K |
 | `scripts/backfill_documents_1238.py`, `scripts/erase_user.py` | index and anchor | operator only |
 
 Settings that touch documents:

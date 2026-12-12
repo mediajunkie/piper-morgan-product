@@ -6,6 +6,12 @@
 
 ## Open
 
+### Epics V4 (2552) and D5 (2557): owner:arch, shape before children are filed
+**Filed**: 2026-12-12
+
+*(filed 2026-12-12, from owner-label-check)* PPM placed both epics `owner:arch`. Sprint 6 in the epics proposal: "D5's real search, D7 on D3's chunker, D6, V2, V4". D5's words-first step "can start now". **Owed:** a short shape for each before the children are filed. D5: one search over every document Piper holds, with the reply saying what it searched (CXO). V4: one daily cadence inside the person's grants, after V1. **Trigger:** PPM's sprint 5/6 planning names either one, or D5's words-first child is filed. Watch, not ripe today: the sources (D3b store, V1 grants) aren't built.
+
+
 ### Bets 001–003: PM's fields (PM TO FILL)
 **Filed**: 2026-09-18
 
@@ -54,7 +60,4 @@
 
 *(filed 2026-12-04)* Condition iii (11-08) stands meanwhile. **Clearing condition**: 2507's lever lands and 2510's screen reads the preference sentences at the bar on both providers; then I rule.
 
-### 2516 default provider to Anthropic: served; hand the close on
-**Filed**: 2026-12-04
-
-*(filed 2026-12-04)* Code default ruled and built (203db40fd0), served on beta 1804c804d2 (validated). Remaining: acceptance row 3 (beta's env value recorded) rides xian's `fly secrets list` read (2519's card). **Clearing condition**: that read is recorded; then I move the label to the closer.
+### 2516 default provider to Anthropic: CLOSED 2026-12-06 (closed on GitHub: xian's secret-names read and fly.toml, per Exec 01M94MKRNS and 01M94MQZ2G). Row cleared 2026-12-11.

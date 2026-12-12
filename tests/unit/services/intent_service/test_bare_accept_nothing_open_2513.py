@@ -16,7 +16,6 @@ served read.
 
 from __future__ import annotations
 
-import inspect
 from unittest.mock import MagicMock
 
 import pytest
@@ -29,6 +28,7 @@ from services.ui_messages.keyless_pleasantry import (
     BARE_ACCEPT_NOTHING_OPEN,
     BARE_DECLINE_NOTHING_OPEN,
 )
+from tests.utils.chat_path_source import chat_path_source
 
 BARE = ["yes", "Yes.", "yes!", "yep", "y", "sure", "ok", "okay", "go ahead", "do it", "yes please"]
 NOT_BARE = [
@@ -122,9 +122,7 @@ class TestGate:
 
 
 def test_the_gate_sits_before_the_floor_call_and_beside_the_decline_gate():
-    import services.intent.intent_service as mod
-
-    src = inspect.getsource(mod)
+    src = chat_path_source()
     decline = src.index("self._bare_decline_nothing_open(intent)")
     accept = src.index("self._bare_accept_nothing_open(intent)")
     floor = src.index("await self._handle_floor_with_context(", accept)

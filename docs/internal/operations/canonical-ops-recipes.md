@@ -223,13 +223,15 @@ hand. The CIO methodology audit of 2026-10-14 (R9) found five push/commit wrappe
 
 | script | born | verdict |
 |---|---|---|
-| `push-main.sh` | 2026-08-15 (Agent 360) | **canonical.** `git push origin HEAD:main`; on a race (git's own `[rejected]` or `[remote rejected]` line naming fetch first, non-fast-forward or a ref lock) it fetches, `git merge --no-edit origin/main`, retries, bounded (`MAX_RETRIES`, default 4). Anything else, a pre-push hook refusal included, is printed in full and never retried (2574, 12-11: the old word match took a hook's "behind" for a race and re-ran the hook up to `MAX_RETRIES` times with its reason hidden). Harness: `scripts/test-push-main.sh`. A merge conflict stops it. Never force, never stash, never rebase, never checkout. |
+| `push-main.sh` | 2026-08-15 (Agent 360) | **canonical.** `git push origin HEAD:main`; on a race (git's own `[rejected]` or `[remote rejected]` line naming fetch first, non-fast-forward or a ref lock) it fetches, `git merge --no-edit origin/main`, retries, bounded (`MAX_RETRIES`, default 4). Anything else, a pre-push hook refusal included, is printed in full and never retried (2574, 12-11: the old word match took a hook's "behind" for a race and re-ran the hook up to `MAX_RETRIES` times with its reason hidden). Harness: `scripts/test-push-main.sh`. **Red main (2603):** the pre-push hook refuses a code or gate push to main while a gating workflow is red on main (`scripts/main-ci-status.sh`, cached 5 minutes in the common dir); the push that fixes it sets `PIPER_RED_MAIN_FIX="<why>"`, logged. Every code push to main it sees is logged as `outcome=push-seen range=<base>..<tip>`, and `scripts/no-verify-count.py` counts the code commits on main that fall in no logged range (pushed without the hook). Like every hook it is a convention with a record, not a lock: `--no-verify` skips it, and so does a push that edits `scripts/main-ci-status.sh` itself, since the hook runs the tree's own copy. The counter's UNSEEN lines are where a bypass shows, and the count is at most the true number (a range is recorded before another gate refuses, so commits refused once and then pushed with `--no-verify` read as seen). Each Monday the counter's report, with the stop's overrides (and their reasons) and unmeasured reads, goes to HOST (HOST 01M9K6WB1W). Harness: `scripts/git-hooks/test-red-main-stop.sh`. A merge conflict stops it. Never force, never stash, never rebase, never checkout. |
 | `safe-push.sh` | 2026-05-15 | retired. Its loop was stash → fetch → rebase → push: `git stash` is forbidden in the shared store (every worktree shares one stash stack) and a rebase of a shared branch is the wrong recovery; referenced only by May 2026 records. |
 | `commit.sh` | 2025-10-15 | retired. `git add -u` stages every modified file, which the mailbox hook and the "stage in one call, your own files" rule forbid; referenced only by the P4 retrospective. |
 | `pull.sh` | 2025-09-02 | retired. Not a pull: a hard-coded `git add` + commit message for PM-009. Never referenced. |
 | `preserve.sh` | 2025-09-02 | retired. A one-off June 2025 preservation-branch recipe. Never referenced. |
 
 The four retired files are in git history if a line of them is ever wanted.
+
+**A landing that rests on a full-suite run (issue 2645, 2026-12-12):** save the run (`scripts/run-sweep.sh full -rfE > FILE`), read its verdict, then land with `scripts/push-main.sh --suite-result FILE` as its own command. It refuses (exit 2, nothing pushed) unless FILE opens with run-sweep's `run-sweep full: commit=<sha> dirty=0` line, that commit is in the history being pushed, and `scripts/check_fullsuite_backlog.py` passes FILE. A merge of main after the run is fine: the run's commit stays in the history, and the acceptance line prints how many commits were added since the run (a large number is the signal to run again). It catches a mistake, not a bypass: the stamp is a line in a file the seat holds (HOST, 2026-12-12).
 
 **Use:** from your worktree, after committing, `scripts/push-main.sh` (or the raw command when you expect no contention; they are the
 same push). Then verify on origin, whichever you used: `git fetch -q origin main && git rev-list --count origin/main..HEAD` must print
@@ -684,6 +686,24 @@ The rule:
    Name the downgrade in that mail.
 4. **Found behind with no owner:** whoever finds it mails CIO the two readings. An additive gap is
    run by the finder; a destructive one follows point 3.
+5. **A migration lands from a green branch** (2603, Q4 option A; xian 12-10 via Exec, as CIO and Arch
+   recommended). Main's gates run after a push lands, and a migration is the one change a later revert
+   doesn't undo on a database that already ran it. So:
+   - push the commit that adds or edits `alembic/versions/` to a branch (`<seat>/migration-<revision>`)
+     and open a **draft** pull request to main. The Tests workflow runs on `pull_request`, not on a
+     branch push, so the draft is what makes the branch's CI run;
+   - land that same commit on main only once the pull request's Tests run is green. Then close the
+     pull request; the push to main is the landing, and point 1 follows. "That same commit" means the
+     pushed tip is the tested one: a seat that merges main in after the green run has a new tip, and
+     re-runs the draft pull request before landing (HOST 01M9K8CER2);
+   - main never takes the migration first and is fixed after. The promotion gate is the backstop.
+   Arch ruled on 12-11 (01M9K6NWP3) that no ruleset can enforce it here: both rulesets carry only
+   `deletion` and `non_fast_forward`, and a required status check can't be scoped to `alembic/`. So the
+   pre-push hook enforces it (2624): a push to main that adds or edits `alembic/versions/` is refused
+   unless the newest completed Tests run for the pushed tip is a success (`gh run list --workflow test.yml --commit <tip> --status completed --limit 1`). A run still in progress isn't counted: with no completed run the push refuses, and with an earlier green one it passes (HOST 01M9K8E3QT). It
+   fails closed: if the runs can't be read, the migration waits. There is no override variable; a
+   `--no-verify` push is the only way past, and `scripts/no-verify-count.py` counts it. Logged as
+   `outcome=migration-green`, `migration-refused` or `migration-unreadable-refused`.
 
 **Tests do not use this database (xian approved a second test database on 2026-12-04; Arch, HOST and CIO
 ruled the shape, and Arch ruled the same day that tests never default to a database a person uses).** A

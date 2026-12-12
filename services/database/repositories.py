@@ -2084,33 +2084,43 @@ class ConversationRepository(BaseRepository):
         )
         return db_conv.to_domain()
 
-    async def delete_conversation(self, conversation_id: str) -> Optional[domain.Conversation]:
+    async def delete_conversation(self, conversation_id: str) -> Optional[Dict[str, int]]:
         """
-        Soft-delete a conversation (ACTIVE or ARCHIVED → DELETED).
+        Delete a conversation for good (issue 2622; Arch's ruling, 2026-12-11).
 
-        Issue #715: Sets lifecycle_state=DELETED, records deleted_at timestamp.
-        Spec #858 Section 2: Terminal state, no return path.
+        Before 2622 this was a soft delete: the row moved to DELETED and its text stayed. The
+        Terms promise deleting a conversation for good, and nothing can restore a deleted
+        conversation, so the delete now removes it: the turns, the memory entries, the links and
+        the session activity go, an artifact made in it loses its source pointer and stays, and
+        the row goes last. One transaction (``services/database/conversation_purge.py`` holds the
+        plan and the census that guards it).
+
+        A row left in DELETED by the old soft delete is purged the same way: the person already
+        asked for it to go.
+
+        The caller checks ownership first (the route does, at the data layer).
 
         Args:
-            conversation_id: The conversation ID to soft-delete
+            conversation_id: The conversation ID to delete
 
         Returns:
-            Updated Conversation domain object, or None if not found/already deleted
+            Rows removed per store, or None if there is no such conversation
         """
-        from services.database.models import ConversationDB
+        from services.database.conversation_purge import purge_conversation
 
-        db_conv = await self.session.get(ConversationDB, conversation_id)
-        if not db_conv or db_conv.lifecycle_state == ConversationLifecycleState.DELETED.value:
-            return None
+        try:
+            counts = await purge_conversation(self.session, conversation_id)
+            if counts is None:
+                await self.session.rollback()
+                return None
+            await self.session.commit()
+        except Exception:
+            await self.session.rollback()
+            raise
 
-        db_conv.lifecycle_state = ConversationLifecycleState.DELETED.value
-        db_conv.deleted_at = datetime.now(timezone.utc)
-        db_conv.is_active = False  # Keep is_active in sync during deprecation period
-        await self.session.commit()
-        await self.session.refresh(db_conv)
-
-        logger.info("conversation_deleted", conversation_id=conversation_id)
-        return db_conv.to_domain()
+        # Counts only: never a title or a turn's text.
+        logger.info("conversation_purged", conversation_id=conversation_id, **counts)
+        return counts
 
     async def reactivate_conversation(self, conversation_id: str) -> Optional[domain.Conversation]:
         """

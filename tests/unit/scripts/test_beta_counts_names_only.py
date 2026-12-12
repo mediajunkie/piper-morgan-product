@@ -9,10 +9,17 @@ from __future__ import annotations
 import re
 
 from scripts.beta_counts_names_only import (
+    CREDENTIAL_NAMES,
+    KNOWN_WORDS,
+    MARKUP_FIELDS,
+    MARKUP_SQL,
+    MAX_NAME_LINES,
     QUERIES,
     chroma_count,
     database_counts,
     file_marker_counts,
+    masked_name,
+    masked_name_lines,
 )
 from services.security.encrypted_types import MARKER
 
@@ -68,3 +75,255 @@ async def test_database_counts_run_and_return_numbers_only(db_session):
     counts = await database_counts(conn)
     assert set(counts) == {name for name, _ in QUERIES}
     assert all(isinstance(n, int) and n >= 0 for n in counts.values())
+
+
+async def test_feedback_context_count_sees_a_row_that_holds_something_2622(db_session):
+    """2622: ``{}`` (what the service writes) and null are not counted; a stored context is."""
+    import json
+    import uuid
+
+    from sqlalchemy import text
+
+    from services.auth.password_service import PasswordService
+    from services.database.models import User
+
+    name = "feedback.conversation_context_not_empty"
+    sql = dict(QUERIES)[name]
+    try:
+        username = f"fb2622_{uuid.uuid4().hex[:10]}"
+        user = User(
+            id=uuid.uuid4(),
+            username=username,
+            email=f"{username}@test.invalid",
+            password_hash=PasswordService().hash_password("Xx-test-pass-1!"),
+            is_active=True,
+        )
+        db_session.add(user)
+        await db_session.flush()
+        before = (await db_session.execute(text(sql))).scalar_one()
+        for context in ({}, None, {"last_message": "something a person said"}):
+            await db_session.execute(
+                text(
+                    "INSERT INTO feedback (id, session_id, user_id, feedback_type, comment, "
+                    "conversation_context, created_at, updated_at) VALUES "
+                    "(:id, :sid, :uid, 'general', 'c', CAST(:ctx AS jsonb), now(), now())"
+                ),
+                {
+                    "id": str(uuid.uuid4()),
+                    "sid": f"api-2622-{uuid.uuid4().hex[:8]}",
+                    "uid": user.id,
+                    "ctx": None if context is None else json.dumps(context),
+                },
+            )
+        assert (await db_session.execute(text(sql))).scalar_one() == before + 1
+    finally:
+        await db_session.rollback()
+
+
+# --- the credential count, split in two, and the masked names (Arch and HOST, 12-11) ---------
+
+_U1 = "5a2c9d10-0810-4b00-9e00-00000000aaaa"
+
+
+def test_a_masked_name_keeps_the_provider_word_and_no_identifier():
+    assert masked_name(f"{_U1}_openai_api_key") == "<uuid>_openai_api_key"
+    assert masked_name(f"{_U1.upper()}_anthropic_api_key") == "<uuid>_anthropic_api_key"
+    assert masked_name(f"github_app_{_U1}_{_U1}") == "github_app_<uuid>"
+    assert masked_name("github_installation_48211937_token") == "github_installation_<number>_token"
+    assert masked_name("platform_anthropic_api_key") == "platform_anthropic_api_key"
+    assert masked_name("slack_3f9a1c2b7d4e5f60_bot") == "slack_<other>_bot"
+    assert masked_name(f"{_U1}x_openai_api_key") == "<uuid>_<other>_openai_api_key"
+
+
+def test_a_username_or_an_email_never_prints():
+    """HOST's change, 12-11: only known words print; a person's handle is one ``<other>``."""
+    for name, shown in [
+        ("test-user-123_slack_bot_api_key", "<other>_slack_bot_api_key"),
+        ("first_last_openai_api_key", "<other>_openai_api_key"),
+        ("someone.else+x@example.org_notion_api_key", "<other>_notion_api_key"),
+        ("first_last@example.co.uk_github_token_api_key", "<other>_github_token_api_key"),
+        ("Jordan_slack_client_secret_api_key", "<other>_slack_client_secret_api_key"),
+        ("12345_google_calendar_client_id_api_key", "<number>_google_calendar_client_id_api_key"),
+        ("justaname", "<other>"),
+    ]:
+        assert masked_name(name) == shown
+    printed = set(
+        re.findall(r"[A-Za-z0-9.@+-]+", masked_name("a.b@c.io_zed-9_first_last_slack_key"))
+    )
+    assert printed <= {"other", "slack", "key"}
+
+
+def test_every_printed_word_is_a_known_word_or_a_placeholder():
+    for name in ("x_y_z", f"{_U1}_cli_session_api_key", "A_B@c.d_77_mux_webhook_secret"):
+        for part in masked_name(name).split("_"):
+            assert part in KNOWN_WORDS or part in {"<uuid>", "<number>", "<other>"}, part
+
+
+def test_masked_names_collapse_sort_and_cap():
+    lines = masked_name_lines([f"{_U1}_openai_api_key", "slack", f"{_U1[:-1]}b_openai_api_key"])
+    assert lines == [
+        "secure_credentials.name: <uuid>_openai_api_key x2",
+        "secure_credentials.name: slack x1",
+    ]
+    words = sorted(KNOWN_WORDS)
+    many = masked_name_lines(
+        [f"{words[i // 6]}_{words[6 + i % 6]}" for i in range(36)] + ["api", "key", "bot", "cli"]
+    )
+    assert len(many) == MAX_NAME_LINES + 1
+    assert many[-1] == f"secure_credentials.name: ...and {40 - MAX_NAME_LINES} more"
+    assert masked_name_lines([]) == []
+
+
+def test_the_names_query_selects_the_label_only():
+    """One column, ``name``. Never ``encrypted_value`` or ``*``."""
+    sql = CREDENTIAL_NAMES.upper()
+    assert sql.startswith("SELECT C.NAME FROM SECURE_CREDENTIALS C WHERE")
+    assert "ENCRYPTED_VALUE" not in sql and "*" not in sql.split("FROM")[0]
+    assert not re.search(r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE)\b", sql)
+
+
+async def test_the_two_credential_counts_split_by_whether_the_name_holds_a_uuid(db_session):
+    """A current user's row is in neither count; an unknown UUID is in the first; none, the second."""
+    import uuid
+
+    from sqlalchemy import text
+
+    from services.auth.password_service import PasswordService
+    from services.database.models import SecureCredentialDB, User
+
+    gone = dict(QUERIES)["secure_credentials.uuid_not_a_current_user"]
+    none_sql = dict(QUERIES)["secure_credentials.no_uuid_in_name"]
+    assert "secure_credentials.without_an_account_id" not in dict(QUERIES)
+    username = f"cred_{uuid.uuid4().hex[:10]}"
+    user = User(
+        id=uuid.uuid4(),
+        username=username,
+        email=f"{username}@test.invalid",
+        password_hash=PasswordService().hash_password("Xx-test-pass-1!"),
+        is_active=True,
+    )
+    db_session.add(user)
+    await db_session.flush()
+    before = (
+        (await db_session.execute(text(gone))).scalar_one(),
+        (await db_session.execute(text(none_sql))).scalar_one(),
+    )
+    tag = uuid.uuid4().hex[:6]
+    orphan = f"{uuid.uuid4()}_openai_api_key"
+    shared = f"zz{tag[:2]}_shared_slot"  # no run of eight hex characters
+    for name in (f"{user.id}_openai_api_key", str(orphan).upper(), shared):
+        db_session.add(SecureCredentialDB(name=name, encrypted_value="not-a-real-value"))
+    await db_session.flush()
+    after = (
+        (await db_session.execute(text(gone))).scalar_one(),
+        (await db_session.execute(text(none_sql))).scalar_one(),
+    )
+    assert (after[0] - before[0], after[1] - before[1]) == (1, 1)
+    names = [r[0] for r in (await db_session.execute(text(CREDENTIAL_NAMES))).fetchall()]
+    assert str(orphan).upper() in names and shared in names
+    assert f"{user.id}_openai_api_key" not in names
+    shown = "\n".join(masked_name_lines(names))
+    assert "not-a-real-value" not in shown and str(user.id) not in shown
+    assert orphan.split("_")[0] not in shown.lower()
+
+
+def test_the_markup_counts_select_no_value_and_cover_the_listed_fields():
+    """HOST, 12-12: one count per field; no value, row id or owner is selected."""
+    names = [name for name, _ in QUERIES if name.endswith(".holding_markup")]
+    assert names == [f"{table}.{column}.holding_markup" for table, column in MARKUP_FIELDS]
+    assert len(names) == 11
+    for name, sql in QUERIES:
+        if name.endswith(".holding_markup"):
+            assert re.fullmatch(r"SELECT count\(\*\) FROM \w+ WHERE \w+ ~\* '[^']+'", sql), name
+            # no bind parameter hides in the pattern (SQLAlchemy reads ``:word`` as one)
+            assert not re.search(r":\w", sql), name
+
+
+async def test_the_markup_count_is_narrow_a_tag_a_handler_or_a_script_address(db_session):
+    """Counted against real Postgres: three names count, four ordinary ones do not."""
+    import uuid
+
+    from sqlalchemy import text
+
+    from services.auth.password_service import PasswordService
+    from services.database.models import ListDB, User
+
+    sql = dict(QUERIES)["lists.name.holding_markup"]
+    assert MARKUP_SQL in sql
+    username = f"mark_{uuid.uuid4().hex[:10]}"
+    user = User(
+        id=uuid.uuid4(),
+        username=username,
+        email=f"{username}@test.invalid",
+        password_hash=PasswordService().hash_password("Xx-test-pass-1!"),
+        is_active=True,
+    )
+    db_session.add(user)
+    await db_session.flush()
+    before = (await db_session.execute(text(sql))).scalar_one()
+
+    async def add(names):
+        for name in names:
+            db_session.add(ListDB(id=str(uuid.uuid4()), name=name, owner_id=str(user.id)))
+        await db_session.flush()
+        return (await db_session.execute(text(sql))).scalar_one()
+
+    ordinary = ["a < b", "Research & plans", "option=1", "decision = yes"]
+    assert await add(ordinary) == before
+    counted = ["<B>bold</b>", "x ONERROR = y", "JavaScript :run"]
+    assert await add(counted) == before + 3
+
+
+def test_the_client_names_query_selects_the_one_column_and_writes_nothing():
+    """Issue 2642, HOST: one column, no id, no secret, no write."""
+    from scripts.beta_counts_names_only import CLIENT_NAMES
+
+    sql = CLIENT_NAMES.upper()
+    assert sql.startswith("SELECT CLIENT_NAME FROM MCP_OAUTH_CLIENTS")
+    assert "SECRET" not in sql and "*" not in sql and "CLIENT_ID" not in sql
+    assert not re.search(r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE)\b", sql)
+
+
+def test_the_hidden_character_count_is_registrations_own_rule():
+    """Four hidden characters count; accents, other scripts, quotes and markup do not."""
+    from scripts.beta_counts_names_only import hidden_character_count
+    from services.mcp.server import oauth_provider
+
+    hidden = ["My\u202eApp", "My\u200dApp", "My\u00adApp", "My\nApp"]
+    plain = ["Caf\u00e9 Notes", "\u65e5\u672c\u8a9e", 'A & B\'s "tool"', "<b>x</b>", "", "ChatGPT"]
+    assert hidden_character_count(hidden + plain) == 4
+    assert hidden_character_count(iter(plain)) == 0
+    assert hidden_character_count([]) == 0
+    for name in hidden + plain:
+        assert hidden_character_count([name]) == int(
+            oauth_provider._has_control_or_format_character(name)
+        )
+
+
+async def test_the_hidden_character_count_reads_stored_app_names(db_session):
+    """Against real Postgres: the query returns the stored names and the count sees two of three."""
+    import uuid
+
+    from sqlalchemy import text
+
+    from scripts.beta_counts_names_only import CLIENT_NAMES, hidden_character_count
+    from services.database.models import MCPOAuthClient
+
+    before = hidden_character_count(
+        r[0] for r in (await db_session.execute(text(CLIENT_NAMES))).fetchall()
+    )
+    for name in ["Plain App", "Hid\u200bden", "Over\u202eride", None]:
+        db_session.add(
+            MCPOAuthClient(
+                client_id=f"t-{uuid.uuid4().hex}",
+                redirect_uris=["https://app.test/cb"],
+                client_name=name,
+                token_endpoint_auth_method="none",
+                grant_types=["authorization_code"],
+                response_types=["code"],
+            )
+        )
+    await db_session.flush()
+    rows = (await db_session.execute(text(CLIENT_NAMES))).fetchall()
+    assert all(len(r) == 1 and r[0] is not None for r in rows)
+    assert hidden_character_count(r[0] for r in rows) == before + 2

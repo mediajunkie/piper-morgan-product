@@ -311,11 +311,9 @@ class IntentCategory(Enum):
 
 ```bash
 # Required
-OPENAI_API_KEY=sk-...
 GITHUB_TOKEN=ghp_...
 
 # Optional
-ANTHROPIC_API_KEY=sk-ant-...
 SLACK_BOT_TOKEN=xoxb-...
 CALENDAR_CREDENTIALS=...
 
@@ -323,6 +321,8 @@ CALENDAR_CREDENTIALS=...
 DATABASE_URL=postgresql://piper:password@localhost:5433/piper_morgan
 REDIS_URL=redis://localhost:6379
 ```
+
+**Model keys don't go in .env.** Piper has no model key of its own. Each account brings its own, and Piper stores it encrypted in the database. The running app never reads a model key from the environment. On a local install, once the Docker services are up and the database is migrated, add yours at a hidden prompt with `python scripts/local_key_setup.py`. In a running copy, a person adds or removes a key in Settings → LLM API Keys. A developer script that calls a model puts its key on that run's command line, not in .env, and binds it through `scripts/dev_key_binding.py`, which says how at the top of the file.
 
 ### Settings File
 

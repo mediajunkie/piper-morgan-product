@@ -13,7 +13,6 @@ question that was asked.
 from __future__ import annotations
 
 import ast
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -25,9 +24,8 @@ from services.intent_service.not_performed import (
     mark_not_performed,
     was_not_performed,
 )
+from tests.utils.chat_path_source import chat_path_files, chat_path_source
 
-ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "services/intent/intent_service.py"
 REPLY = "isn't connected yet"
 
 
@@ -38,9 +36,9 @@ def _strings(node: ast.AST) -> str:
 
 
 def _reply_sites():
-    tree = ast.parse(SRC.read_text(encoding="utf-8"))
+    trees = [ast.parse(chat_file) for chat_file in chat_path_files().values()]
     sites = []
-    for node in ast.walk(tree):
+    for node in (n for tree in trees for n in ast.walk(tree)):
         if not (
             isinstance(node, ast.Call) and getattr(node.func, "id", "") == "IntentProcessingResult"
         ):
@@ -74,7 +72,7 @@ def test_each_site_is_not_performed(line, kw):
 
 
 def test_the_reply_text_is_unchanged():
-    src = SRC.read_text(encoding="utf-8")
+    src = chat_path_source()
     assert src.count("GitHub isn't connected yet. Connect it in Settings → Integrations, ") == 10
     assert "Google Calendar isn't connected yet, so I can't see your meetings. " in src
 

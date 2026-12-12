@@ -305,6 +305,17 @@ class TestMemoryUsageBaseline:
         metrics: StandupPerformanceMetrics,
     ):
         """Measure memory usage for a single conversation."""
+        # Issue 2582 step 1: one warm-up conversation first, outside the measurement.
+        # The first turn in a process pays one-time costs that are not a conversation's
+        # memory: imports (5.9 MB when this test ran alone) and SQLAlchemy compiling each
+        # statement once per engine (about 140 KB). The test passed only when an earlier
+        # test had left a warm engine behind, and failed alone. The bound is unchanged.
+        warm = await manager.create_conversation(
+            user_id="memory-warmup-user",
+            session_id="memory-warmup-session",
+        )
+        await handler.handle_turn(conversation=warm, user_message="Start my standup")
+
         gc.collect()
         tracemalloc.start()
 

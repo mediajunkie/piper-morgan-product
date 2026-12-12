@@ -15,6 +15,7 @@ from services.domain.models import Intent, IntentCategory
 from services.intent.intent_service import IntentService
 from services.intent_service.conversation_context import clear_context, get_or_create_context
 from services.intent_service.pre_classifier import MultiIntentResult
+from tests.utils.chat_path_source import chat_path_function_source
 
 
 def _stub_classifier(mock_classifier, intent):
@@ -1168,9 +1169,8 @@ class TestHandlerIntegration:
         # If method exists, it should not be used for EXECUTION/ANALYSIS
         if hasattr(intent_service, "_handle_generic_intent"):
             # Check it's not called in main routing
-            import inspect
 
-            source = inspect.getsource(intent_service.process_intent)
+            source = chat_path_function_source("process_intent")
 
             # Should have specific handlers for EXECUTION/ANALYSIS
             assert "_handle_execution_intent" in source or "EXECUTION" in source

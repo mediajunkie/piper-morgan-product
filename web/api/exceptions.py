@@ -9,6 +9,7 @@ need to clear cookies as part of a 4xx raise this subclass and the
 handler applies `delete_cookie` to the rebuilt response.
 """
 
+import uuid
 from typing import List, Optional
 
 from fastapi import HTTPException
@@ -25,6 +26,18 @@ SHARE_ROLES = tuple(role.value for role in ShareRole)
 ROLE_NOT_RECOGNISED_LINE = (
     "That isn't a role I recognise. Choose one of: " + ", ".join(SHARE_ROLES) + "."
 )
+
+
+def share_target_account_id(value: str) -> str:
+    """Issue 2632: a share names an account by its id, and an account id is a UUID.
+
+    Used as the ``user_id`` validator of the three share request models, so anything else is
+    refused with a 422 before it is stored. Returns the canonical lower-case form.
+    """
+    try:
+        return str(uuid.UUID(str(value).strip()))
+    except (ValueError, AttributeError, TypeError):
+        raise ValueError("user_id must be an account id") from None
 
 
 class HTTPExceptionWithCookieClear(HTTPException):

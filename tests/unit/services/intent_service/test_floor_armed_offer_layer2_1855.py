@@ -67,6 +67,7 @@ from services.intent_service.unarmed_offer import (
     detect_offer_questions,
     enforce_armed_offers,
 )
+from tests.utils.chat_path_source import chat_path_source
 
 # PM's verbatim transcript turns (issue #1855, alpha 2026-09-23).
 PM_OFFER = "Want me to add 'One Job' with the Design-in-Product/one-job repo to your projects now?"
@@ -384,11 +385,7 @@ class TestFloorOutputSeam:
 
     def test_the_callback_is_threaded_at_every_floor_door(self):
         """m-44: the denominator is FOUR doors, and all four state it."""
-        import inspect
-
-        import services.intent.intent_service as isvc
-
-        src = inspect.getsource(isvc)
+        src = chat_path_source()
         assert src.count("arm_offer=self._floor_arming_callback(") == 4
 
     def test_the_callback_is_none_when_the_store_is_unreadable(self):

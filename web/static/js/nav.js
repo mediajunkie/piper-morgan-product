@@ -303,7 +303,20 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  function buildRailChatRow(c, activeConvId) {
+  // Issue 1516: a listed conversation's row is the link plus a delete button
+  // (rail-chat-delete.js). The synthesized "Current chat" row has no server row yet, so it
+  // gets no button: there is nothing to delete.
+  function onRailChatDeleted(wasCurrent) {
+    if (wasCurrent) {
+      window.location.href = '/?new=1';  // the open conversation is gone: start a fresh one
+    } else {
+      loadRailChats();
+    }
+  }
+
+  function buildRailChatRow(c, activeConvId, listed) {
+    const row = document.createElement('div');
+    row.className = 'nav-rail-chat-row';
     const a = document.createElement('a');
     a.className = 'nav-rail-chat-item';
     a.href = '/?conversation=' + encodeURIComponent(c.id);
@@ -312,7 +325,11 @@ document.addEventListener('DOMContentLoaded', function() {
       a.classList.add('active');
       a.setAttribute('aria-current', 'page');
     }
-    return a;
+    row.appendChild(a);
+    if (listed && typeof buildRailDeleteButton === 'function') {
+      row.appendChild(buildRailDeleteButton(c, onRailChatDeleted));
+    }
+    return row;
   }
 
   function loadRailChats() {
@@ -325,18 +342,31 @@ document.addEventListener('DOMContentLoaded', function() {
         const convs = data.conversations || [];
         const activeListed = activeConvId &&
           convs.some(function(c) { return String(c.id) === String(activeConvId); });
-        if (!convs.length && !activeConvId) return;  // keep the honest placeholder
+        if (!convs.length && !activeConvId) {
+          // Nothing listed and no open chat. On the first load the template's placeholder is
+          // still there; after a delete emptied the list (1516) the old rows must go and the
+          // placeholder come back.
+          if (railChats.querySelector('.nav-rail-chat-row')) {
+            railChats.innerHTML = '';
+            const empty = document.createElement('p');
+            empty.className = 'nav-rail-chats-empty';
+            empty.id = 'nav-rail-chats-empty';
+            empty.textContent = 'No conversations yet.';
+            railChats.appendChild(empty);
+          }
+          return;
+        }
         railChats.innerHTML = '';
         // #1477: the current chat is ALWAYS present. If the server list doesn't
         // carry it yet (row lands with the first exchange), synthesize its row
         // at the top, marked active, under an honest generic title.
         if (activeConvId && !activeListed) {
           railChats.appendChild(
-            buildRailChatRow({ id: activeConvId, title: 'Current chat' }, activeConvId)
+            buildRailChatRow({ id: activeConvId, title: 'Current chat' }, activeConvId, false)
           );
         }
         convs.forEach(function(c) {
-          railChats.appendChild(buildRailChatRow(c, activeConvId));
+          railChats.appendChild(buildRailChatRow(c, activeConvId, true));
         });
       })
       .catch(function() { /* leave the previous render; the rail's nav still works */ });

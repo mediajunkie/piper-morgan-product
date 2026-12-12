@@ -173,7 +173,9 @@ export function mailboxGitOps(cmd, cwd, home) {
   for (const g of gitInvocations(cmd, cwd, home)) {
     // mv and rm stage too: `git mv inbox/x read/x` slipped past an add-only check on 11-01 (#2251).
     if (g.sub === 'add' || g.sub === 'mv' || g.sub === 'rm') {
-      if (g.args.some((a) => !a.startsWith('-') && /(^|\/)mailboxes(\/|$)/.test(a))) ops.push({ kind: 'add', seg: g.seg, dir: g.dir })
+      // Judge the path git will touch, not the text typed: `cd mailboxes/cio && git mv inbox/x read/x` passed a
+      // text-only match on 12-11 (issue 2635). Each path is resolved against the directory the git call runs in.
+      if (g.args.some((a) => !a.startsWith('-') && /(^|\/)mailboxes(\/|$)/.test(resolve(a, g.dir, home)))) ops.push({ kind: 'add', seg: g.seg, dir: g.dir })
     } else if (g.sub === 'commit') {
       if (g.args.some((a) => a === '--all' || /^-[a-zA-Z]*a[a-zA-Z]*$/.test(a))) ops.push({ kind: 'commit-all', seg: g.seg, dir: g.dir })
     }

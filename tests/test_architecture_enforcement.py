@@ -529,9 +529,7 @@ class TestPreFloorDispatchSiteRatchet:
     DISPATCH_RE = re.compile(r"^[ \t]*(?:if|elif) intent\.action in \[", re.MULTILINE)
 
     def _count_dispatch_sites(self) -> int:
-        with open("services/intent/intent_service.py", encoding="utf-8") as fh:
-            content = fh.read()
-        return len(self.DISPATCH_RE.findall(content))
+        return len(self.DISPATCH_RE.findall(chat_path_source()))
 
     def test_no_new_pre_floor_dispatch_sites(self):
         """Fails if a new hand-coded `if/elif intent.action in [...]` site is added.
@@ -1317,6 +1315,7 @@ from services.intent_service.chat_pointers import (  # noqa: E402
     POINTER,
     UNTRACKED_BASELINE,
 )
+from tests.utils.chat_path_source import chat_path_function_nodes, chat_path_source
 
 # _get_contextual_fallback denial rows — the curated bridge between the
 # denial STRINGS in services/intent/intent_service.py and the capability
@@ -1354,7 +1353,6 @@ class TestChatPointersReachabilityRatchet:
     _SETTINGS_INTEGRATIONS_PY = os.path.join(
         _ROOT, "web", "api", "routes", "settings_integrations.py"
     )
-    _INTENT_SERVICE_PY = os.path.join(_ROOT, "services", "intent", "intent_service.py")
     _CEILINGS_JSON = os.path.join(_ROOT, "scripts", "ratchet_ceilings.json")
 
     # ---- derived enumeration (membership by existing) ----
@@ -1404,21 +1402,25 @@ class TestChatPointersReachabilityRatchet:
         deliberately don't match."""
         import ast
 
-        with open(self._INTENT_SERVICE_PY, encoding="utf-8") as fh:
-            tree = ast.parse(fh.read())
-        for node in ast.walk(tree):
-            if isinstance(node, ast.FunctionDef) and node.name == "_get_contextual_fallback":
-                return [
-                    const.value
-                    for const in ast.walk(node)
-                    if isinstance(const, ast.Constant)
-                    and isinstance(const.value, str)
-                    and "can't" in const.value
-                ]
-        raise AssertionError(
-            "_get_contextual_fallback not found in intent_service.py — the "
-            "extraction idiom changed; fix _fallback_denial_fragments()."
-        )
+        # 2580 step 0: the function is looked for across the chat path's files, so the pin
+        # follows it when it moves out of intent_service.py. EVERY match is read (the method and,
+        # after a move, the body named without its leading underscore): a delegator found first
+        # must not hide the body (Arch, 01M9KKPEDQ).
+        try:
+            nodes = chat_path_function_nodes("_get_contextual_fallback")
+        except LookupError as exc:
+            raise AssertionError(
+                "_get_contextual_fallback not found on the chat path — the "
+                "extraction idiom changed; fix _fallback_denial_fragments()."
+            ) from exc
+        return [
+            const.value
+            for _path, node in nodes
+            for const in ast.walk(node)
+            if isinstance(const, ast.Constant)
+            and isinstance(const.value, str)
+            and "can't" in const.value
+        ]
 
     def _derived_surfaces(self) -> set:
         from services.intent_service.unwired_writes import UNWIRED_WRITE_DECLINES
@@ -1441,8 +1443,7 @@ class TestChatPointersReachabilityRatchet:
     def _elif_tokens(self) -> set:
         """The EXECUTION elif-dispatched tokens (same derivation as
         TestForwardGuardExecutionCohort in test_routing_vocabulary_1283)."""
-        with open(self._INTENT_SERVICE_PY, encoding="utf-8") as fh:
-            src = fh.read()
+        src = chat_path_source()
         eq = set(re.findall(r'mapped_action\s*==\s*"([a-z_]+)"', src))
         for group in re.findall(r"mapped_action\s+in\s+\[([^\]]+)\]", src):
             eq |= set(re.findall(r'"([a-z_]+)"', group))
@@ -3190,9 +3191,7 @@ class TestInversionShadowNoExecutionBoundary:
         router import, no awaiting the shadow task. Unchanged by the Phase-2.2
         relaxation — the consult module returns Intent-or-None, so the
         dispatch layer still never sees a RoutingDecision."""
-        path = os.path.normpath("services/intent/intent_service.py")
-        with open(path, encoding="utf-8") as fh:
-            content = fh.read()
+        content = chat_path_source()
         assert "maybe_schedule_shadow_check" in content, (
             "the standing shadow-check hook is gone from process_intent — "
             "the continuous falsifiability property (#1595 point 3) is dead"
@@ -3781,7 +3780,9 @@ class TestExtractionPatternRatchet:
                 ],
             ),
             (
-                "services/intent/intent_service.py",
+                # Issue 2580 step 1: the function moved here with its patterns; the count is
+                # unchanged. (The method left on IntentService is a delegator with none.)
+                "services/intent_service/handlers/github_issues.py",
                 ["_slotfill_issue_request"],  # _qspan + the marker patterns live here
             ),
         ],
@@ -4370,9 +4371,7 @@ class TestAcceptanceContractRatchet:
             "state change on PM's question. The predicate is the only "
             "acceptance authority (#1739)."
         )
-        intent_svc = os.path.join(root, "services", "intent", "intent_service.py")
-        with open(intent_svc, encoding="utf-8") as fh:
-            intent_src = fh.read()
+        intent_src = chat_path_source()
         assert "evaluate_acceptance" in intent_src, (
             "services/intent/intent_service.py no longer consults "
             "acceptance.evaluate_acceptance — the READ-tier offer-seam "
@@ -4783,8 +4782,9 @@ class TestUnarmedAskSiteRatchet:
                 "I can close issues! Just tell me the issue number, like 'clo",
             ),
             (
-                "services/intent/intent_service.py",
-                "IntentService._handle_close_issue_query",
+                # Issue 2580 step 1: moved with the handler; count and fingerprint unchanged.
+                "services/intent_service/handlers/github_issues.py",
+                "handle_close_issue_query",
                 # 2 -> 1 (2026-10-06, CXO 10-05 flag): the multi-match "Which one would
                 # you like to ...?" became a declarative "Say '... issue #N' with the
                 # number you mean." The confirm literal below remains.
@@ -4794,8 +4794,9 @@ class TestUnarmedAskSiteRatchet:
                 "Are you sure you want to close issue #{}: **{}**? Say 'yes, ",
             ),
             (
-                "services/intent/intent_service.py",
-                "IntentService._handle_reopen_issue_query",
+                # Issue 2580 step 1: moved with the handler; count and fingerprint unchanged.
+                "services/intent_service/handlers/github_issues.py",
+                "handle_reopen_issue_query",
                 # 2 -> 1 (2026-10-06, CXO 10-05 flag): the multi-match "Which one would
                 # you like to ...?" became a declarative "Say '... issue #N' with the
                 # number you mean." The confirm literal below remains.
@@ -7706,7 +7707,11 @@ class TestGuidedProcessStartersRegistered1867:
                 "standup",
             ),
             ("services/intent/intent_service.py", "_process_intent_internal", "standup"),
-            ("services/intent/intent_service.py", "_handle_standup_query", "standup"),
+            # Issue 2580 step 2 (2026-12-12): the standup handlers moved to
+            # services/intent_service/handlers/standup.py with their bodies unchanged, so
+            # _handle_standup_query's entry is now handle_standup_query in that file. The
+            # methods left in the chat module are delegators, which the scan skips.
+            ("services/intent_service/handlers/standup.py", "handle_standup_query", "standup"),
         }
     )
 
@@ -7718,6 +7723,109 @@ class TestGuidedProcessStartersRegistered1867:
     # vanishing along with the table.
     KNOWN_DARK_SITES = frozenset()
 
+    @staticmethod
+    def _delegator_lines(source: str) -> set:
+        """Line numbers inside delegators: functions that only hand off to a handlers module.
+
+        Arch, 2026-12-12 (issue 2580): the census asks "which process is started from
+        where", and a delegator is a hand-off, not a "where". A delegator is a function
+        whose body, a docstring aside, is exactly one import from
+        ``services.intent_service.handlers`` and one ``return`` (or ``return await``) of a
+        call to the imported name: the shape ``scripts/check_chat_move.py`` checks. A
+        function with any other statement is not one, so a real start beside a delegation
+        is still found.
+
+        HOST, 2026-12-12: this is sound only while ``services/intent_service/handlers`` is
+        inside ``_SCAN_ROOTS`` (it is, under ``services``). The start a delegator hands
+        off is counted in the handlers file. Never narrow the roots so that folder drops
+        out: a start would then vanish from the census.
+        """
+        try:
+            tree = ast.parse(source)
+        except SyntaxError:
+            return set()
+        skipped: set = set()
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            body = list(node.body)
+            if (
+                body
+                and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant)
+                and isinstance(body[0].value.value, str)
+            ):
+                body = body[1:]
+            if len(body) != 2:
+                continue
+            imp, ret = body
+            if not (
+                isinstance(imp, ast.ImportFrom)
+                and (imp.module or "").startswith("services.intent_service.handlers")
+                and len(imp.names) == 1
+                and isinstance(ret, ast.Return)
+            ):
+                continue
+            call = ret.value.value if isinstance(ret.value, ast.Await) else ret.value
+            imported = imp.names[0].asname or imp.names[0].name
+            if (
+                isinstance(call, ast.Call)
+                and isinstance(call.func, ast.Name)
+                and call.func.id == imported
+            ):
+                skipped.update(range(node.lineno, node.end_lineno + 1))
+        return skipped
+
+    def _sites_in(self, rel: str, source: str) -> set:
+        """The (file, enclosing function, process) sites in one file's text."""
+        # Sites are keyed by (file, ENCLOSING FUNCTION, process) — never by line number.
+        # Line numbers shift on every unrelated edit above a site (the #1565 lane had to
+        # re-measure this table twice in one session, once after ruff), which turns a
+        # census into churn; the enclosing def is stable across edits and still unique.
+        found = set()
+        delegator_lines = self._delegator_lines(source)
+        enclosing = "<module>"
+        for number, line in enumerate(source.splitlines(), start=1):
+            stripped = line.strip()
+            m = re.match(r"(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", stripped)
+            if m:
+                enclosing = m.group(1)
+                continue
+            if number in delegator_lines:
+                continue
+            for pattern, process_type in self._SITE_PATTERNS:
+                if pattern.search(line):
+                    found.add((rel, enclosing, process_type.value))
+        return found
+
+    def test_a_delegator_is_not_a_site_and_a_real_start_beside_one_still_is(self):
+        """Arch's two pins for the delegator skip (2026-12-12)."""
+        delegator = (
+            "class S:\n"
+            "    async def _start_standup_conversation(self, a, b=None):\n"
+            '        """Kept as a delegator."""\n'
+            "        from services.intent_service.handlers.standup import (\n"
+            "            _start_standup_conversation,\n"
+            "        )\n"
+            "\n"
+            "        return await _start_standup_conversation(self, a, b=b)\n"
+        )
+        assert self._sites_in("x.py", delegator) == set()
+        with_a_real_start = (
+            "class S:\n"
+            "    async def _handle(self, a):\n"
+            "        from services.intent_service.handlers.standup import handle\n"
+            "\n"
+            "        await self._start_standup_conversation(a)\n"
+            "        return await handle(self, a)\n"
+        )
+        assert self._sites_in("x.py", with_a_real_start) == {("x.py", "_handle", "standup")}
+        # Not from the handlers package, or not a call to the imported name: not a delegator.
+        other_import = delegator.replace("services.intent_service.handlers.standup", "services.x")
+        assert self._sites_in("x.py", other_import) == {
+            ("x.py", "_start_standup_conversation", "standup")
+        }
+
     def _scan_sites(self) -> set:
         repo_root = Path(__file__).resolve().parents[1]
         found = set()
@@ -7726,22 +7834,7 @@ class TestGuidedProcessStartersRegistered1867:
                 if "tests" in path.parts or "__pycache__" in path.parts:
                     continue
                 rel = path.relative_to(repo_root).as_posix()
-                lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
-                # Sites are keyed by (file, ENCLOSING FUNCTION, process) — never by
-                # line number. Line numbers shift on every unrelated edit above a
-                # site (the #1565 lane had to re-measure this table twice in one
-                # session, once after ruff), which turns a census into churn; the
-                # enclosing def is stable across edits and still unique per site.
-                enclosing = "<module>"
-                for line in lines:
-                    stripped = line.strip()
-                    m = re.match(r"(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", stripped)
-                    if m:
-                        enclosing = m.group(1)
-                        continue
-                    for pattern, process_type in self._SITE_PATTERNS:
-                        if pattern.search(line):
-                            found.add((rel, enclosing, process_type.value))
+                found |= self._sites_in(rel, path.read_text(encoding="utf-8", errors="ignore"))
         return found
 
     def test_census_matches_measured_sites(self):
@@ -8744,6 +8837,231 @@ class TestEraseUserCensus2064:
         assert not stale, f"erase_user.PLAN names tables that no longer exist: {stale}"
 
 
+class TestConversationPurgeCensus2622:
+    """2622 (Arch's ruling and the corrected census on the issue, 2026-12-11): the Terms promise
+    deleting a conversation for good, and ``services/database/conversation_purge.py`` is the one
+    path that keeps it. This census keeps a new store from escaping that path.
+
+    Walks ``Base.metadata``. A column is in the census when it has a foreign key to
+    ``conversations.id`` or ``conversation_turns.id``, or its name contains ``conversation``, or
+    its name is ``turn_id`` or ``session_id``. The rule is by foreign key AND by name because each
+    misses something alone: the first census, by the name ``conversation_id``, missed the link
+    table's turn pointers (``source_id``, ``target_id``) and ``feedback.conversation_context``;
+    the second missed that on the chat path the conversation's id IS the session id, so a standup
+    interview and the ethics audit rows carried it under ``session_id``. Every census column must
+    be in ``conversation_purge.PLAN`` or in ``ALLOW_LIST`` with a written reason. Ceiling 0
+    unplaced, never raised. An allow-list reason that says "never holds a conversation id" is
+    pinned below against the code that writes the column.
+    """
+
+    @staticmethod
+    def _calls(method_names: set, skip: set) -> list:
+        """(path, call node, file text) for every ``<x>.<method>(...)`` in services/ and web/."""
+        root = Path(__file__).resolve().parents[1]
+        found = []
+        for folder in ("services", "web"):
+            for path in sorted((root / folder).rglob("*.py")):
+                rel = str(path.relative_to(root))
+                if rel in skip or "__pycache__" in path.parts:
+                    continue
+                text = path.read_text(encoding="utf-8")
+                if not any(name in text for name in method_names):
+                    continue
+                for node in ast.walk(ast.parse(text)):
+                    if (
+                        isinstance(node, ast.Call)
+                        and isinstance(node.func, ast.Attribute)
+                        and node.func.attr in method_names
+                    ):
+                        found.append((rel, node, text))
+        return found
+
+    @staticmethod
+    def _census() -> dict:
+        import services.database.models  # noqa: F401  (registers every model table)
+        from services.database.models import Base
+
+        targets = {"conversations.id", "conversation_turns.id"}
+        found = {}
+        for table in Base.metadata.tables.values():
+            for column in table.columns:
+                fks = {fk.target_fullname for fk in column.foreign_keys}
+                why = []
+                if fks & targets:
+                    why.append("foreign key to " + ", ".join(sorted(fks & targets)))
+                if "conversation" in column.name:
+                    why.append("named for a conversation")
+                if column.name in ("turn_id", "session_id"):
+                    why.append(f"named {column.name}")
+                if why:
+                    found[f"{table.name}.{column.name}"] = "; ".join(why)
+        return found
+
+    def test_denominator_the_census_sees_the_known_columns(self):
+        """A pass means nothing if the walk found nothing."""
+        found = self._census()
+        for known in (
+            "conversation_turns.conversation_id",
+            "conversation_turns.parent_id",
+            "conversation_links.source_id",
+            "conversation_links.target_id",
+            "conversational_memory_entries.conversation_id",
+            "session_activity.conversation_id",
+            "session_activity.turn_id",
+            "artifacts.source_conversation_id",
+            "feedback.conversation_context",
+            "conversations.session_id",
+            "standup_conversations.session_id",
+            "ethics_audit_log.session_id",
+            "audit_logs.session_id",
+            "feedback.session_id",
+            "knowledge_nodes.session_id",
+            "knowledge_edges.session_id",
+        ):
+            assert known in found, f"the census walk no longer finds {known}"
+        assert len(found) >= 17, f"only {len(found)} census columns: {sorted(found)}"
+
+    def test_every_census_column_is_planned_or_allow_listed_ceiling_zero(self):
+        from services.database import conversation_purge
+
+        found = self._census()
+        placed = conversation_purge.planned_columns() | set(conversation_purge.ALLOW_LIST)
+        unplaced = sorted(set(found) - placed)
+        assert not unplaced, (
+            "2622: columns that could hold a conversation or turn id and that deleting a "
+            "conversation would leave behind: "
+            + "; ".join(f"{c} ({found[c]})" for c in unplaced)
+            + ". Add a statement to purge_conversation and a PLAN line in "
+            "services/database/conversation_purge.py, or an ALLOW_LIST entry with the reason the "
+            "row outlives the conversation. Ceiling 0, never raised."
+        )
+
+    def test_plan_and_allow_list_name_only_real_columns_and_do_not_overlap(self):
+        from services.database import conversation_purge
+        from services.database.models import Base
+
+        real = {f"{t.name}.{c.name}" for t in Base.metadata.tables.values() for c in t.columns}
+        planned = conversation_purge.planned_columns()
+        stale = sorted((planned | set(conversation_purge.ALLOW_LIST)) - real)
+        assert not stale, f"conversation_purge names columns that no longer exist: {stale}"
+        both = sorted(planned & set(conversation_purge.ALLOW_LIST))
+        assert not both, f"both planned and allow-listed: {both}"
+        for column, reason in conversation_purge.ALLOW_LIST.items():
+            assert len(reason.split()) >= 8, f"ALLOW_LIST[{column!r}] needs a written reason"
+
+    def test_the_link_tables_pointers_are_what_the_purge_assumes(self):
+        """The purge matches ``conversation_id`` against the conversation and ``source_id`` /
+        ``target_id`` against its TURN ids. The first census had the last two as conversation ids,
+        which would have deleted nothing (Arch's correction)."""
+        from services.database.models import Base
+
+        links = Base.metadata.tables["conversation_links"]
+        targets = {
+            name: {fk.target_fullname for fk in links.columns[name].foreign_keys}
+            for name in ("conversation_id", "source_id", "target_id")
+        }
+        assert targets == {
+            "conversation_id": {"conversations.id"},
+            "source_id": {"conversation_turns.id"},
+            "target_id": {"conversation_turns.id"},
+        }
+
+    def test_feedbacks_conversation_context_is_never_written(self):
+        """The allow-list reason for ``feedback.conversation_context`` is that nothing passes it.
+        One caller of ``capture_feedback`` in ``services/`` and ``web/``, and it names no
+        ``conversation_context``. A second caller, or one that passes it, fails here: then the
+        column needs a PLAN line (clear the embedded context, keep the feedback)."""
+        root = Path(__file__).resolve().parents[1]
+        callers = []
+        for folder in ("services", "web"):
+            for path in (root / folder).rglob("*.py"):
+                text = path.read_text(encoding="utf-8")
+                if re.search(r"\.capture_feedback\(", text):
+                    callers.append((str(path.relative_to(root)), text))
+        assert [name for name, _ in callers] == ["web/api/routes/feedback.py"], [
+            name for name, _ in callers
+        ]
+        assert "conversation_context" not in callers[0][1]
+
+    def test_no_caller_passes_a_session_id_to_the_audit_logger(self):
+        """``audit_logs.session_id`` is allow-listed because nothing passes the chat's session id
+        (HOST's trace). One caller passes a session id at all: the token refresh in
+        ``services/auth/jwt_service.py`` passes the sign-in token's own ``claims.session_id``,
+        which every mint leaves ``None`` or carries forward from the token before it (the routes
+        that mint tokens pass ``session_id=None``). That is a sign-in's id, never a conversation's.
+        Any other value passed makes the column a PLAN row."""
+        logger_methods = {
+            "log_consequential_action",
+            "log_event",
+            "log_auth_event",
+            "log_api_key_event",
+            "log_security_event",
+        }
+        calls = self._calls(logger_methods, skip={"services/security/audit_logger.py"})
+        assert len(calls) >= 10, f"only {len(calls)} audit-logger calls found; the walk broke"
+        passing = sorted(
+            f"{rel}:{node.lineno} session_id={ast.get_source_segment(text, kw.value)}"
+            for rel, node, text in calls
+            for kw in node.keywords
+            if kw.arg == "session_id"
+            and ast.get_source_segment(text, kw.value) != "claims.session_id"
+        )
+        assert not passing, (
+            f"2622: audit-logger calls that pass a session_id: {passing}. On the chat path that "
+            "is the conversation's id; give audit_logs.session_id a PLAN line in "
+            "services/database/conversation_purge.py instead of its allow-list entry."
+        )
+
+    def test_feedbacks_session_id_is_built_from_the_account(self):
+        root = Path(__file__).resolve().parents[1]
+        route = (root / "web/api/routes/feedback.py").read_text(encoding="utf-8")
+        assert 'session_id=f"api-{current_user.sub}"' in route
+
+    def test_knowledge_graph_writers_pass_the_account_id_or_nothing(self):
+        """``knowledge_nodes`` / ``knowledge_edges`` ``.session_id`` are allow-listed because
+        every writer passes the account id (the route) or the to-do's user id, or nothing."""
+        skip = {
+            "services/knowledge/knowledge_graph_service.py",
+            "services/database/repositories.py",
+        }
+        writers = self._calls({"create_node", "create_edge"}, skip=skip)
+        assert len(writers) >= 4, f"only {len(writers)} knowledge-graph writer calls found"
+        allowed = {"current_user.sub", "user_id"}
+        wrong = sorted(
+            f"{rel}:{node.lineno} session_id={ast.get_source_segment(text, kw.value)}"
+            for rel, node, text in writers
+            for kw in node.keywords
+            if kw.arg == "session_id" and ast.get_source_segment(text, kw.value) not in allowed
+        )
+        assert not wrong, (
+            f"2622: knowledge-graph writes whose session_id is not the account id: {wrong}. If it "
+            "can be a chat session, the column needs a PLAN line in conversation_purge.py."
+        )
+        bulk = self._calls({"create_nodes_bulk", "create_edges_bulk"}, skip=skip)
+        assert not bulk, (
+            "2622: a bulk knowledge-graph writer gained a caller; read what session_id it "
+            f"passes and extend this pin: {sorted(rel for rel, _, _ in bulk)}"
+        )
+
+    def test_the_ethics_keep_list_holds_no_text_field(self):
+        """HOST's condition: ``details`` is rebuilt from a keep-list. None of the fields that
+        carry words about the message may be on it, and the link's second copy may not either."""
+        from services.database import conversation_purge
+
+        kept = set(conversation_purge.ETHICS_DETAILS_KEEP) | set(
+            conversation_purge.ETHICS_AUDIT_DATA_KEEP
+        )
+        forbidden = {
+            "explanation",
+            "context_preview",
+            "semantic_reasoning",
+            "session_id",
+            "redirect_hint",
+            "semantic_redirect_hint",
+        }
+        assert not kept & forbidden, sorted(kept & forbidden)
+
+
 class TestPerPrincipalTestResultRatchet2071:
     """2071 (Arch-ruled shape, 2026-10-16): the Integrations Test result is keyed by
     ``(principal, integration)`` in ``services/integrations/principal_test_results.py``.
@@ -9098,7 +9416,13 @@ class TestBinderFileRatchet:
     CEILINGS = {
         "services/intent_service/canonical_handlers.py": 81,
         "services/intent_service/classifier.py": 51,
-        "services/intent/intent_service.py": 34,  # 2460: three write parses moved to typed_issue_number
+        # Issue 2580 step 1: 34 -> 19 + 15. The GitHub issue handlers moved to the handlers
+        # module and their 15 binders moved with them; the chat-path total is still 34.
+        # Issue 2580 step 2 (standup): 19 -> 17 + 2. Two binders moved with the standup
+        # handlers; the chat-path total is unchanged.
+        "services/intent/intent_service.py": 17,  # 2460: three write parses moved to typed_issue_number
+        "services/intent_service/handlers/github_issues.py": 15,
+        "services/intent_service/handlers/standup.py": 2,
         "services/intent_service/todo_handlers.py": 33,
         "services/intent_service/reminder_clear.py": 18,
         "services/intent_service/repo_clarification.py": 14,

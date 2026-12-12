@@ -11,7 +11,7 @@ from typing import List, Optional
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from sqlalchemy import select
 
 from services.api.errors import UserFacingHTTPException
@@ -22,7 +22,11 @@ from services.database.session_factory import AsyncSessionFactory
 from services.domain import models as domain
 from services.domain.primitives import Item
 from web.api.dependencies import get_list_repository
-from web.api.exceptions import ROLE_NOT_RECOGNISED_LINE, SHARE_ROLES
+from web.api.exceptions import (
+    ROLE_NOT_RECOGNISED_LINE,
+    SHARE_ROLES,
+    share_target_account_id,
+)
 
 router = APIRouter(prefix="/api/v1/lists", tags=["lists"])
 logger = structlog.get_logger(__name__)
@@ -38,6 +42,9 @@ class ShareListRequest(BaseModel):
 
     user_id: str
     role: str = "viewer"  # Default to viewer (read-only) - can be viewer, editor, admin
+
+    # Issue 2632: an account id is a UUID; anything else is refused before it is stored.
+    _user_id_is_an_account_id = field_validator("user_id")(share_target_account_id)
 
 
 class SharePermissionResponse(BaseModel):

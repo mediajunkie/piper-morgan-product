@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.utils.chat_path_source import chat_path_source
+
 REPO = Path(__file__).resolve().parents[3]
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not on PATH")
 
@@ -66,12 +68,15 @@ def test_no_user_facing_template_says_app_credentials_configured():
 
 
 def test_the_meeting_time_not_connected_line_has_no_analysis_tail():
-    src = (REPO / "services/intent/intent_service.py").read_text()
+    src = chat_path_source()
     assert "once it's connected I can analyze your meeting time" not in src
+    # Issue 2580 (calendar move): the two string pieces are compared with the whitespace
+    # between them collapsed. The handler moved to a module-level function and its body
+    # is indented four columns less; the words and their order are what this pins.
     assert (
-        "Google Calendar isn't connected yet, so I can't see your meetings. \"\n"
-        "                        'Ask me \"how do I connect Google Calendar?\" and I\\'ll walk you through it.'"
-    ) in src
+        "Google Calendar isn't connected yet, so I can't see your meetings. \" "
+        "'Ask me \"how do I connect Google Calendar?\" and I\\'ll walk you through it.'"
+    ) in " ".join(src.split())
 
 
 @needs_node

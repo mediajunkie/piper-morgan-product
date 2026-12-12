@@ -52,13 +52,16 @@ app = FastAPI(
 # it must be registered BEFORE AuthMiddleware's own add_middleware() call
 # below, not after, or it would run before Auth and never see the resolved
 # principal (verified empirically, not assumed — see usage_cap_middleware.py).
-try:
-    from web.middleware.usage_cap_middleware import UsageCapMiddleware
+#
+# Issue 2595 (2026-12-11, the outside review, Arch's triage): FAIL-CLOSED, like AuthMiddleware
+# below. It was a try/except that logged and carried on, so a server could boot with no usage
+# cap at all. The cap is what stops one account exhausting the shared budget and capacity, so
+# "the server does not start" is the right answer to a registration failure, not "the server
+# starts uncapped". No try/except here on purpose.
+from web.middleware.usage_cap_middleware import UsageCapMiddleware  # noqa: E402
 
-    app.add_middleware(UsageCapMiddleware)
-    logger.info("✅ UsageCapMiddleware registered (ADR-076 - usage-cap enforcement)")
-except Exception as e:
-    logger.error(f"⚠️ Failed to register UsageCapMiddleware: {e}")
+app.add_middleware(UsageCapMiddleware)
+logger.info("✅ UsageCapMiddleware registered (ADR-076 - usage-cap enforcement)")
 
 # Issue #393: Register AuthMiddleware to enable cookie-based authentication
 # Must be registered before other middleware so it sets request.state.user_id early
@@ -202,6 +205,13 @@ try:
             status_code=exc.status_code,
             content={"message": friendly_message, "detail": friendly_message},
         )
+
+        # Issue 2646: the rebuild above drops the raiser's headers. ``Retry-After`` is the
+        # one that is passed on (the sign-in limit's 429 and 503 say when to try again);
+        # every other header a raiser sets is still dropped, as before.
+        retry_after = (getattr(exc, "headers", None) or {}).get("Retry-After")
+        if retry_after is not None:
+            response.headers["Retry-After"] = str(retry_after)
 
         # #1078: HTTPExceptionWithCookieClear signals that auth cookies must
         # be cleared as part of this 4xx — apply to the rebuilt response so

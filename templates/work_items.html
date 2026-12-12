@@ -177,12 +177,12 @@
 
     container.innerHTML = workItems.map(item => {
       // Build type badge
-      const typeClass = `work-item-type-${item.type || 'task'}`;
-      const typeBadge = `<span class="work-item-type ${typeClass}">${item.type || 'task'}</span>`;
+      const typeClass = `work-item-type-${escapeAttr(item.type || 'task')}`;
+      const typeBadge = `<span class="work-item-type ${typeClass}">${escapeHtml(item.type || 'task')}</span>`;
 
       // Build status badge
-      const statusClass = `work-item-status-${(item.status || 'open').replace(' ', '_')}`;
-      const statusBadge = `<span class="work-item-status ${statusClass}">${item.status || 'open'}</span>`;
+      const statusClass = `work-item-status-${escapeAttr((item.status || 'open').replace(' ', '_'))}`;
+      const statusBadge = `<span class="work-item-status ${statusClass}">${escapeHtml(item.status || 'open')}</span>`;
 
       // Build lifecycle indicator (#710 MUX-WORKITEMS-VIEW)
       // Only show when lifecycle_state is present (Lifecycle Optionality principle)
@@ -191,15 +191,15 @@
         const phrase = LifecycleIndicator.getPhrase(item.lifecycle_state);
         lifecycleIndicator = `
           <div class="lifecycle-indicator"
-               data-lifecycle-stage="${item.lifecycle_state}"
+               data-lifecycle-stage="${escapeAttr(item.lifecycle_state)}"
                data-compact="true"
                role="status"
                tabindex="0"
-               aria-label="Lifecycle: ${phrase}"
+               aria-label="Lifecycle: ${escapeAttr(phrase)}"
                style="margin-left: 8px;">
             <span class="lifecycle-dot" aria-hidden="true"></span>
-            <span class="lifecycle-phrase">${phrase}</span>
-            <span class="lifecycle-tooltip" role="tooltip">${phrase}</span>
+            <span class="lifecycle-phrase">${escapeHtml(phrase)}</span>
+            <span class="lifecycle-tooltip" role="tooltip">${escapeHtml(phrase)}</span>
           </div>
         `;
       }
@@ -208,7 +208,9 @@
       let externalLink = '';
       if (item.external_url) {
         const sourceName = item.source_system || 'External';
-        externalLink = `<a href="${item.external_url}" target="_blank" rel="noopener noreferrer" class="work-item-external-link">View in ${sourceName} ↗</a>`;
+        // Issue 2632: only an http(s) address becomes a link, and both values are escaped.
+        const safeUrl = /^https?:\/\//i.test(String(item.external_url)) ? item.external_url : '';
+        externalLink = !safeUrl ? '' : `<a href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer" class="work-item-external-link">View in ${escapeHtml(sourceName)} ↗</a>`;
       }
 
       return `
@@ -217,18 +219,18 @@
             <div>
               <h3 class="resource-title">
                 ${typeBadge}
-                ${item.title}
+                ${escapeHtml(item.title)}
                 ${lifecycleIndicator}
               </h3>
               <div style="margin-top: 4px;">
                 ${statusBadge}
-                ${item.priority ? `<span style="margin-left: 8px; color: var(--color-text-secondary); font-size: 0.85em;">Priority: ${item.priority}</span>` : ''}
+                ${item.priority ? `<span style="margin-left: 8px; color: var(--color-text-secondary); font-size: 0.85em;">Priority: ${escapeHtml(item.priority)}</span>` : ''}
               </div>
             </div>
           </div>
-          ${item.description ? `<p style="color: var(--color-text-tertiary); margin: 12px 0;">${item.description.substring(0, 200)}${item.description.length > 200 ? '...' : ''}</p>` : ''}
+          ${item.description ? `<p style="color: var(--color-text-tertiary); margin: 12px 0;">${escapeHtml(item.description.substring(0, 200))}${item.description.length > 200 ? '...' : ''}</p>` : ''}
           <div style="display: flex; gap: 16px; align-items: center; margin-top: 8px; font-size: 0.85em; color: var(--color-text-secondary);">
-            ${item.assignee ? `<span>Assigned: ${item.assignee}</span>` : ''}
+            ${item.assignee ? `<span>Assigned: ${escapeHtml(item.assignee)}</span>` : ''}
             ${externalLink}
           </div>
         </div>

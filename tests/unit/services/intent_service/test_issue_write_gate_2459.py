@@ -36,6 +36,7 @@ from services.intent_service.shown_issue import (
     record_shown_issues,
 )
 from services.shared_types import IntentCategory
+from tests.utils.chat_path_source import chat_path_function_source
 
 LEDGER = "services.intent_service.session_activity_read.list_session_activities"
 ROUTER = "services.integrations.github.github_integration_router.GitHubIntegrationRouter"
@@ -760,9 +761,7 @@ class TestTypedIssueNumber2460:
         assert (
             "milestone" not in inspect.signature(GitHubIntegrationRouter.update_issue).parameters
         ), add_it
-        assert (
-            "milestone" not in inspect.getsource(IntentService._handle_update_issue).lower()
-        ), add_it
+        assert "milestone" not in chat_path_function_source("_handle_update_issue").lower(), add_it
 
         intent = _intent("update_issue", "move it to milestone 3", repository=SHOWN_REPO)
         result, router = await _run(svc, sid, "update_issue", intent, [])
@@ -860,9 +859,8 @@ class TestTypedIssueNumber2460:
 
     def test_the_read_keeps_its_own_parse(self):
         """Rule 3: review_issue_query still reads the first number, as on main."""
-        import inspect
 
-        src = inspect.getsource(IntentService._handle_review_issue_query)
+        src = chat_path_function_source("_handle_review_issue_query")
         assert 're.search(r"#?(\\d+)", original_message)' in src
 
 

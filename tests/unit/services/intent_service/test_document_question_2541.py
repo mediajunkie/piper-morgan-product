@@ -54,6 +54,7 @@ def intent_service():
 from services.intent_service.document_mode_resolve import (  # noqa: E402
     resolve_document_mode as _REAL_RESOLVE,  # the real one, before the stand-in below
 )
+from tests.utils.chat_path_source import chat_path_function_source
 
 _MODE = "services.intent_service.document_mode_resolve.resolve_document_mode"
 
@@ -282,7 +283,9 @@ async def test_with_no_person_nothing_is_looked_up(intent_service, mode):
     intent.context.pop("user_id")
     with (
         patch(_HELD, new=AsyncMock()) as held,
-        patch("services.intent.intent_service._principal_from_intent", return_value=None),
+        patch(
+            "services.intent_service.handlers.documents._principal_from_intent", return_value=None
+        ),
     ):
         out = await intent_service._analyze_bound_held_file(intent, "wf-1")
     held.assert_not_awaited()
@@ -498,7 +501,7 @@ def test_no_catalog_entry_was_added_and_the_question_alias_stays_on_analyze():
 
 
 def test_the_analyze_handler_asks_the_mode_only_after_one_file_is_bound():
-    src = inspect.getsource(IntentService._analyze_bound_held_file)
+    src = chat_path_function_source("_analyze_bound_held_file")
     assert src.index("if len(bound) > 1:") < src.index("resolve_document_mode(")
     assert src.index("resolve_document_mode(") < src.index("handle_analyze_document(held")
     assert "if mode.is_fact:" in src

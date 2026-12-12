@@ -32,6 +32,23 @@ def pytest_report_header(config):
     return [NOT_SET_UP_LINE] if TEST_DATABASE_SOURCE == "not-set-up" else []
 
 
+def pytest_terminal_summary(terminalreporter):
+    """Issue 2582 step 0: how many times a session was asked for on a loop other than the one
+    the global engine was made on, by entry point. A measurement, never a failure; Arch's plan
+    needs this number to read 0 before step 2. Printed only when it is not 0, plus one line a
+    script can grep either way."""
+    from services.database.connection import LOOP_MISMATCHES, SESSION_CALLS
+
+    total = sum(LOOP_MISMATCHES.values())
+    # The denominator first (Arch): a count of 2 means little without the calls it is out of.
+    terminalreporter.write_line(
+        f"get_session calls: {SESSION_CALLS['get_session']}, loop mismatches: {total}"
+    )
+    terminalreporter.write_line(f"db_engine_loop_mismatch: {total}")
+    for caller, n in LOOP_MISMATCHES.most_common(15):
+        terminalreporter.write_line(f"  {n:6}  {caller}")
+
+
 # ============================================================================
 # JWT secret for tests (R5/#1845-security, 2026-10-04)
 # ============================================================================
@@ -555,6 +572,13 @@ class _PermissiveFakeRedis:
     async def ttl(self, key):
         return -1
 
+    # Issue 2646: the sign-in limit reads and clears a count. Permissive, like the rest.
+    async def get(self, key):
+        return None
+
+    async def delete(self, *keys):
+        return 0
+
     async def zadd(self, key, mapping):
         return len(mapping)
 
@@ -1055,6 +1079,21 @@ async def _1452_session_scope_nullpool(_1452_nullpool_engine, monkeypatch):
 
     monkeypatch.setattr(_ASF, "session_scope", staticmethod(_scope))
     yield
+
+
+# ---------------------------------------------------------------------------
+# Issue 2582 step 1: no test leaves the global engine behind for the next one.
+# Before the test, an engine whose loop is gone is forgotten. After it, an engine
+# the test built on its own loop is closed there. The rule and its reasons are in
+# tests/utils/global_engine.py; a test that never touched ``db`` pays one read.
+# ---------------------------------------------------------------------------
+@pytest_asyncio.fixture(autouse=True)
+async def _2582_no_leftover_global_engine():
+    from tests.utils.global_engine import close_or_forget_global_engine
+
+    await close_or_forget_global_engine()
+    yield
+    await close_or_forget_global_engine()
 
 
 # ---------------------------------------------------------------------------

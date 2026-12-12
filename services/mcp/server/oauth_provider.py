@@ -127,6 +127,10 @@ OAUTH_LABEL_PREFIX = "oauth:"
 
 # Registration limits (the "sane limits" half of ClientRegistrationOptions).
 MAX_REDIRECT_URIS = 10
+# Issue 2642 (HOST, 2026-12-12): the name an app gives itself is shown whole on the consent
+# page and the connected-apps page. A longer one used to fail at the database (the column
+# holds 255) instead of with the protocol's registration error.
+MAX_CLIENT_NAME_LENGTH = 100
 
 
 class _Refusal(str, enum.Enum):
@@ -347,7 +351,32 @@ class PiperMCPOAuthProvider:
                 error="invalid_client_metadata",
                 error_description=f"At most {MAX_REDIRECT_URIS} redirect URIs may be registered.",
             )
+        client_name = client_info.client_name
+        if client_name is not None and len(client_name) > MAX_CLIENT_NAME_LENGTH:
+            raise RegistrationError(
+                error="invalid_client_metadata",
+                error_description=(
+                    f"client_name may be at most {MAX_CLIENT_NAME_LENGTH} characters."
+                ),
+            )
+        if client_name is not None and _has_control_or_format_character(client_name):
+            # Arch (2642): escaping does not touch these. A right-to-left override or a
+            # zero-width character can reorder or hide part of the consent heading.
+            raise RegistrationError(
+                error="invalid_client_metadata",
+                error_description=(
+                    "client_name must not contain control or formatting characters."
+                ),
+            )
         for uri in redirect_uris:
+            if _has_user_info(uri):
+                # Issue 2642 (HOST): ``https://familiar.example@other.example/`` goes to
+                # other.example. The consent page shows the parsed host either way; a
+                # registration is the place to refuse the shape outright.
+                raise RegistrationError(
+                    error="invalid_redirect_uri",
+                    error_description="A redirect_uri must not carry a user name or password.",
+                )
             if not _is_acceptable_redirect_uri(uri):
                 raise RegistrationError(
                     error="invalid_redirect_uri",
@@ -989,6 +1018,21 @@ class PiperMCPOAuthProvider:
                 user_id=str(row.user_id),
                 client_id=str(row.client_id),
             )
+
+
+def _has_control_or_format_character(text: str) -> bool:
+    """True when any character is Unicode category ``Cc`` (control) or ``Cf`` (format)."""
+    import unicodedata
+
+    return any(unicodedata.category(ch) in ("Cc", "Cf") for ch in text)
+
+
+def _has_user_info(uri: str) -> bool:
+    """True when the address carries ``user@`` or ``user:password@`` before its host."""
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(uri)
+    return parts.username is not None or parts.password is not None
 
 
 def _is_acceptable_redirect_uri(uri: str) -> bool:

@@ -67,3 +67,5 @@ No Comms kickoff memo as of last check — status unknown, unverified.
 ---
 
 *Duty-cycle: drain in priority order until blocked or empty. Rewrite this file each fire.*
+
+- **key: 2622-feedback-context** · **Filed**: 2026-12-11 · Trigger: xian's `beta_counts_names_only` output (Exec card, Lead 01M9KY5VSD). If `feedback.conversation_context_not_empty` > 0, place a plan line for that column before 2622 closes.

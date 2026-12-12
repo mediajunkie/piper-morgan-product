@@ -36,6 +36,14 @@ EARLIER = "constant worded before 2432, kept as written"
 
 # (module, constant, exact words, source)
 TABLE = [
+    (
+        # Issue 2646: the sign-in limit's refusal (429). CXO, mail 01M9NXFTPD; HOST accepted.
+        "web.api.routes.auth",
+        "SIGN_IN_LIMITED_MESSAGE",
+        "Too many sign-in attempts. Nothing was changed. "
+        "Wait up to 15 minutes and try again, or reset your password.",
+        "CXO mail 01M9NXFTPD",
+    ),
     ("services.api.transparency", "ADMIN_ACCOUNT_NEEDED_LINE", "This needs an admin account.", CXO),
     (
         "services.auth.auth_middleware",
@@ -564,7 +572,8 @@ class TestEveryKeptOrRewordedLine:
         # 80 since issue 2573: the People page's 400 and 409 lines.
         # 79 since 2026-12-09: the work-items create route was closed and its one
         # marked line (WORK_ITEM_TITLE_NEEDED_LINE) left the code with it.
-        assert len(seen) == 79
+        # 80 since issue 2646: the sign-in limit's 429 line.
+        assert len(seen) == 80
 
 
 class TestTheComputedLines:

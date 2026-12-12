@@ -13,14 +13,29 @@ Counts:
 - ``repositories.deactivated``: rows with ``is_active = false`` (2619: these are rows someone once
   asked the API to delete; since 2619 nothing writes that flag).
 - ``work_items.rows`` and ``work_items.naming_a_project``: the closed work-items table (12-09).
-- ``secure_credentials.without_an_account_id``: credential rows whose name contains no user's id
-  (per-person names are ``<account id>_<provider>_api_key``).
-- ``uploaded_files.encrypted`` / ``.plain`` / ``.missing_on_disk``: for each row's ``storage_path``,
-  the first seven bytes are compared with the ``PMENC1:`` marker the storage seam writes (the same
-  test ``read_file_from_storage`` uses), and nothing more is read or printed (Arch, 12-11).
-- ``chroma.pm_knowledge``: ``.count()`` on the app's document collection, which reads no document;
-  "absent" when the store's folder or the collection does not exist (``get_collection``, never
-  ``get_or_create``, and no client is opened on a missing folder, which would create it).
+- ``secure_credentials.uuid_not_a_current_user``: credential rows whose name holds a UUID that
+  is no row in ``users`` (a row left by an erased account would read here; Arch, 12-11).
+- ``secure_credentials.no_uuid_in_name``: rows whose name holds no UUID at all (a shared or
+  system credential). Per-person names are ``<account id>_<provider>_api_key``. Until 12-11 the two
+  were one line, ``without_an_account_id``.
+- ``secure_credentials.name``: the names of the rows in those two counts, reduced to their kind
+  (HOST, 12-11): every UUID reads ``<uuid>``; of the other parts, only known provider and generic
+  words print (``KNOWN_WORDS``); a run of digits reads ``<number>`` and anything else ``<other>``,
+  so a username or an email address never prints. Identical lines print once with their number.
+  The name is the row's label, never its value: no other column is selected. At most 25 lines.
+- ``<table>.<column>.holding_markup`` (HOST and Exec, 12-12, after issue 2632 closed): for each
+  stored name, title or description a page shows, how many rows hold something a browser could
+  read as markup: a tag opening (``<`` then a letter, ``/`` or ``!``), a handler (a word starting
+  ``on``, then ``=``), or ``javascript:``. A bare ``<`` or ``&`` does not count ("a < b"). A count
+  above 0 is a lead, not proof of misuse. The counts cover every row ever stored, not a window.
+  No value, row id or owner is selected. Standup text is not counted: it is encrypted at rest,
+  and a count would mean decrypting it.
+- ``mcp_oauth_clients.client_name.holding_hidden_character`` (HOST, 12-12, issue 2642): how many
+  registered apps have a name holding a control or formatting character (a right-to-left
+  override, a zero-width character, a soft hyphen, a newline). Registration refuses those since
+  2642; this counts names stored before. The one column is selected and each name is tested in
+  this process by the function registration itself uses, so the count and the refusal cannot
+  disagree. No name is printed or kept past the loop. Every row ever stored, not a window.
 
 Each count stands alone: an error prints ``<name>: error <class>`` and the rest still run.
 """
@@ -29,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import re
 import sys
 from pathlib import Path
 
@@ -38,6 +54,63 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from services.database.session_factory import _get_database_url
 from services.security.encrypted_types import MARKER
 
+UUID_SQL = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+NO_CURRENT_USER = (
+    "NOT EXISTS (SELECT 1 FROM users u WHERE strpos(lower(c.name), lower(u.id::text)) > 0)"
+)
+# The names behind the two credential counts. One column, the label; never a value.
+CREDENTIAL_NAMES = f"SELECT c.name FROM secure_credentials c WHERE {NO_CURRENT_USER}"
+MAX_NAME_LINES = 25
+
+_UUID = re.compile(UUID_SQL, re.IGNORECASE)
+# HOST, 12-11: a name shows its kind and never a username. Only these words are printed as they
+# are: the provider words the code builds names from, and the generic ones around them. Any other
+# part of a name prints as a placeholder for what it looks like.
+KNOWN_WORDS = frozenset(
+    "access anthropic api app bot calendar cli client fly gemini github google id installation "
+    "key mcp mux notion oauth openai perplexity platform refresh secret session shared slack "
+    "system token webhook".split()
+)
+
+
+def masked_name(name: str) -> str:
+    """A credential row's label reduced to its kind: known words kept, everything else replaced.
+
+    Each UUID reads ``<uuid>``. The rest is split on ``_``: a known word stays, a run of digits
+    reads ``<number>``, anything else reads ``<other>``. Repeats of one placeholder collapse, so a
+    username or an email address, however many parts it has, prints as a single ``<other>``.
+    """
+    parts: list[str] = []
+    for token in _UUID.sub("\x00", str(name)).split("_"):
+        for piece in re.split("(\x00)", token):
+            if piece == "":
+                continue
+            if piece == "\x00":
+                shown = "<uuid>"
+            elif piece.lower() in KNOWN_WORDS:
+                shown = piece.lower()
+            elif piece.isdigit():
+                shown = "<number>"
+            else:
+                shown = "<other>"
+            if not (shown.startswith("<") and parts and parts[-1] == shown):
+                parts.append(shown)
+    return "_".join(parts)
+
+
+def masked_name_lines(names: list[str]) -> list[str]:
+    """One line per distinct masked name with its number, sorted; capped, with the remainder said."""
+    counts: dict[str, int] = {}
+    for name in names:
+        key = masked_name(str(name))
+        counts[key] = counts.get(key, 0) + 1
+    lines = [f"secure_credentials.name: {k} x{n}" for k, n in sorted(counts.items())]
+    if len(lines) > MAX_NAME_LINES:
+        rest = len(lines) - MAX_NAME_LINES
+        lines = lines[:MAX_NAME_LINES] + [f"secure_credentials.name: ...and {rest} more"]
+    return lines
+
+
 QUERIES = [
     ("repositories.deactivated", "SELECT count(*) FROM repositories WHERE is_active = false"),
     ("work_items.rows", "SELECT count(*) FROM work_items"),
@@ -46,12 +119,56 @@ QUERIES = [
         "SELECT count(*) FROM work_items WHERE project_id IS NOT NULL AND project_id <> ''",
     ),
     (
-        "secure_credentials.without_an_account_id",
-        "SELECT count(*) FROM secure_credentials c WHERE NOT EXISTS "
-        "(SELECT 1 FROM users u WHERE strpos(c.name, u.id::text) > 0)",
+        "secure_credentials.uuid_not_a_current_user",
+        f"SELECT count(*) FROM secure_credentials c WHERE c.name ~* '{UUID_SQL}' AND {NO_CURRENT_USER}",
+    ),
+    (
+        "secure_credentials.no_uuid_in_name",
+        f"SELECT count(*) FROM secure_credentials c WHERE c.name !~* '{UUID_SQL}'",
+    ),
+    (
+        "feedback.conversation_context_not_empty",
+        "SELECT count(*) FROM feedback WHERE conversation_context IS NOT NULL "
+        "AND conversation_context::text NOT IN ('{}', 'null')",
     ),
 ]
+# HOST, 12-12: the narrow match. Postgres regular expression, case-insensitive (``~*``);
+# ``\m`` is the start of a word, so "decision = yes" and "option=1" do not count.
+MARKUP_SQL = r"(<[a-z/!]|\mon[a-z]+\s*=|javascript\s*:)"
+# (table, column): the stored text that issues 2632 and 2636 made pages show as text.
+MARKUP_FIELDS = [
+    ("lists", "name"),
+    ("lists", "description"),
+    ("projects", "name"),
+    ("projects", "description"),
+    ("items", "text"),  # to-do titles and list item text
+    ("todo_items", "description"),
+    ("mcp_oauth_clients", "client_name"),
+    ("project_integrations", "name"),
+    ("repositories", "full_name"),
+    ("repositories", "display_name"),
+    ("repositories", "description"),
+]
+QUERIES += [
+    (
+        f"{table}.{column}.holding_markup",
+        f"SELECT count(*) FROM {table} WHERE {column} ~* '{MARKUP_SQL}'",
+    )
+    for table, column in MARKUP_FIELDS
+]
 STORAGE_PATHS = "SELECT storage_path FROM uploaded_files WHERE storage_path IS NOT NULL"
+CLIENT_NAMES = "SELECT client_name FROM mcp_oauth_clients WHERE client_name IS NOT NULL"
+
+
+def hidden_character_count(names) -> int:
+    """How many of the names registration would now refuse for a control or format character.
+
+    HOST, 12-12: registration's own function, so there is one rule and no second copy of it.
+    Takes any iterable and keeps nothing.
+    """
+    from services.mcp.server.oauth_provider import _has_control_or_format_character
+
+    return sum(1 for name in names if _has_control_or_format_character(str(name)))
 
 
 async def database_counts(conn) -> dict[str, int | str]:
@@ -116,6 +233,20 @@ async def _main() -> int:
         async with engine.connect() as conn:
             for name, n in (await database_counts(conn)).items():
                 print(f"{name}: {n}")
+            try:
+                rows = (await conn.execute(text(CREDENTIAL_NAMES))).fetchall()
+                for line in masked_name_lines([r[0] for r in rows]):
+                    print(line)
+            except Exception as exc:  # the class only
+                print(f"secure_credentials.name: error {type(exc).__name__}")
+                await conn.rollback()
+            hidden = "mcp_oauth_clients.client_name.holding_hidden_character"
+            try:
+                result = await conn.execute(text(CLIENT_NAMES))
+                print(f"{hidden}: {hidden_character_count(r[0] for r in result)}")
+            except Exception as exc:  # the class only
+                print(f"{hidden}: error {type(exc).__name__}")
+                await conn.rollback()
             try:
                 paths = [r[0] for r in (await conn.execute(text(STORAGE_PATHS))).fetchall()]
                 counts: dict[str, int | str] = dict(file_marker_counts(paths))

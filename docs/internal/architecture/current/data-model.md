@@ -447,7 +447,7 @@ Rows that belong to a user carry an owner column and repositories filter on it (
 
 #### Lifecycle and deletion
 
-There is no single soft-delete mechanism. `lifecycle_state` (the `LifecycleState` enum from `services/mux/lifecycle.py`, stored as a string) exists on `work_items`, `projects`, `artifacts`, `conversations` and `todo_items`. Separate flags: `projects.is_archived`, `lists.is_archived`, `insights.is_deleted`, `conversations.archived_at` / `deleted_at`. Other tables delete rows physically.
+There is no single soft-delete mechanism. `lifecycle_state` (the `LifecycleState` enum from `services/mux/lifecycle.py`, stored as a string) exists on `work_items`, `projects`, `artifacts`, `conversations` and `todo_items`. Separate flags: `projects.is_archived`, `lists.is_archived`, `insights.is_deleted`, `conversations.archived_at` / `deleted_at`. Other tables delete rows physically. Since issue 2622 deleting a conversation purges it in one transaction (`services/database/conversation_purge.py` holds the plan: turns, memory entries, links, session activity and a standup given in it go; an artifact stays without its source pointer; ethics audit rows stay with the link and the text removed). `conversations.deleted_at` and the DELETED state are now only on rows the old soft delete left, until `scripts/purge_deleted_conversations_2622.py` has run.
 
 #### Encryption at rest
 

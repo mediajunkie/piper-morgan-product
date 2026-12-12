@@ -58,6 +58,7 @@ from services.intent_service.todo_handlers import (
 from services.intent_service.workflow_dispatcher import get_action_workflows
 from services.intent_service.workflow_entries import register_default_workflows
 from services.shared_types import EffectClass, IntentCategory, Outwardness
+from tests.utils.chat_path_source import chat_path_source
 
 _USER = "3f7b8a52-1685-4b00-9e00-000000001685"  # valid UUID: survives principal parsing
 
@@ -224,8 +225,7 @@ class TestCreateTodoRailEntries:
         a 'backstop' it would be reachable only when rail dispatch returned
         None (i.e. the handler RAISED), making it a silent retry of a failed
         write."""
-        with open("services/intent/intent_service.py", encoding="utf-8") as fh:
-            src = fh.read()
+        src = chat_path_source()
         assert 'mapped_action == "create_todo"' not in src, (
             "the legacy create_todo elif is back — it dispatches a write that "
             "consent_gate never evaluates (#1685's whole finding)"

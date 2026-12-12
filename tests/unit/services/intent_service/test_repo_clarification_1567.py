@@ -45,6 +45,7 @@ from services.intent_service.repo_clarification import (
     strip_trailing_repo_clause,
 )
 from services.shared_types import IntentCategory
+from tests.utils.chat_path_source import chat_path_function_source
 
 ROUTER = "services.integrations.github.github_integration_router.GitHubIntegrationRouter"
 RESOLVER = "services.integrations.github.repo_resolver"
@@ -1079,13 +1080,12 @@ class TestHandlerArmedCloseAndReopenConfirmWithTheRepository2501:
         repository a sentence names."""
         import inspect
 
-        from services.intent.intent_service import IntentService
         from services.intent_service import destructive_confirm as dc
 
         for source in (
             inspect.getsource(dc.build_close_reopen_confirmation),
-            inspect.getsource(IntentService._handle_close_issue_query),
-            inspect.getsource(IntentService._handle_reopen_issue_query),
+            chat_path_function_source("_handle_close_issue_query"),
+            chat_path_function_source("_handle_reopen_issue_query"),
         ):
             assert source.count("named_repository_in(") == 1
             assert "extract_natural_repo_name(" not in source

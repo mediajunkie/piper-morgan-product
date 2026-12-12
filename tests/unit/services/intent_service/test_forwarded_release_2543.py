@@ -33,6 +33,7 @@ from services.intent_service import inversion_router as ir
 from services.intent_service.armed_turn_consult import ArmedReplyDecision, ArmedReplyOutcome
 from services.intent_service.inversion_router import RoutingDecision
 from services.intent_service.workflow_entries import register_default_workflows
+from tests.utils.chat_path_source import chat_path_source
 
 LIVE = "read_status,link_repo"  # list_projects is in the read_status group
 MESSAGE = "show my projects"
@@ -281,9 +282,7 @@ async def test_the_carrier_hands_its_release_forward_as_a_routing_decision(monke
 
 
 def test_the_pop_seam_passes_it_to_the_live_consult_and_returns_nothing_itself():
-    from services.intent import intent_service
-
-    src = inspect.getsource(intent_service)
+    src = chat_path_source()
     assert "_forwarded_release = None" in src
     assert "_forwarded_release = _lrp_turn[_lrp.FORWARD_RELEASE_KEY]" in src
     assert "forwarded_decision=_forwarded_release" in src

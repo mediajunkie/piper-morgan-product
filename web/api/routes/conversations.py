@@ -724,10 +724,11 @@ async def delete_conversation(
     conv_repo: ConversationRepository = Depends(get_conversation_repository),
 ) -> StateTransitionResponse:
     """
-    Soft-delete a conversation.
+    Delete a conversation for good (issue 2622).
 
-    Issue #715: Conversation lifecycle state transitions.
-    Spec #858 Section 2: ACTIVE/ARCHIVED → DELETED (terminal, no return).
+    The repository purges it in one transaction: its turns, memory entries, links and session
+    activity go, and an artifact made in it stays without its source pointer. Before 2622 this
+    was a soft delete (issue 715, spec 858 section 2). The response keeps its shape.
 
     Args:
         conversation_id: The conversation ID to delete

@@ -40,11 +40,17 @@ def client():
     # Ensure project root is in path
     sys.path.insert(0, os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))))
 
+    from tests.utils.global_engine import forget_global_engine
     from web.app import app  # Import the actual FastAPI app
 
+    # Issue 2582: this fixture is module-scoped, so it sets up before any function-scoped
+    # teardown has run for it. Startup must build its own engine on the client's loop, not
+    # use one an earlier test left on another loop. After the client closes, its loop is gone.
+    forget_global_engine()
     # Use context manager to properly trigger lifespan events
     with TestClient(app) as test_client:
         yield test_client
+    forget_global_engine()
 
 
 @pytest.fixture

@@ -48,6 +48,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mailbox_bearer_lint as bearer  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+# The repository whose index or tree is scanned. Defaults to this script's own repo; the
+# pre-commit hook passes --repo with the seat's worktree, because under the guard install route
+# (item 10) this script runs from the deploy clone and must still read the seat's staged change.
+TARGET = ROOT
 
 # Shapes the bearer lint doesn't name: GitHub app tokens (server, user, refresh) and a Fly
 # macaroon written without its "FlyV1 " scheme word.
@@ -147,7 +151,7 @@ def hits_in(
 
 def _git(args: List[str], ok_codes: Tuple[int, ...] = (0,)) -> str:
     try:
-        done = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, check=False)
+        done = subprocess.run(["git", "-C", str(TARGET), *args], capture_output=True, check=False)
     except OSError:
         raise GitError("git could not be run") from None
     if done.returncode not in ok_codes:
@@ -246,7 +250,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     mode.add_argument("--tracked", action="store_true", help="tracked files at HEAD")
     parser.add_argument("--baseline", type=Path, help="ignore the lines listed here")
     parser.add_argument("--write-baseline", type=Path, help="with --tracked: write current hits")
+    parser.add_argument(
+        "--repo", type=Path, help="scan this repository (default: the one holding this script)"
+    )
     args = parser.parse_args(argv)
+    global TARGET
+    TARGET = args.repo.resolve() if args.repo else ROOT
     if args.staged and args.write_baseline:
         parser.error("the baseline is written from --tracked")
 

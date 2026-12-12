@@ -85,7 +85,13 @@ def patched_redis(fake_redis):
         yield fake_redis
 
 
-def _make_request(path="/api/v1/intent", user_id=None, client_ip="1.2.3.4", forwarded_for=None):
+def _make_request(
+    path="/api/v1/intent",
+    user_id=None,
+    client_ip="1.2.3.4",
+    forwarded_for=None,
+    platform_address=None,
+):
     request = Mock(spec=Request)
     request.url.path = path
     request.state = Mock()
@@ -95,6 +101,8 @@ def _make_request(path="/api/v1/intent", user_id=None, client_ip="1.2.3.4", forw
     headers = {}
     if forwarded_for:
         headers["x-forwarded-for"] = forwarded_for
+    if platform_address is not None:
+        headers["fly-client-ip"] = platform_address
     request.headers = headers
     return request
 
@@ -113,9 +121,54 @@ class TestPrincipalResolution:
         request = _make_request(user_id=None, client_ip="9.8.7.6")
         assert _resolve_principal(request) == "ip:9.8.7.6"
 
-    def test_unauthenticated_prefers_forwarded_for(self):
-        request = _make_request(user_id=None, client_ip="9.8.7.6", forwarded_for="1.1.1.1, 2.2.2.2")
-        assert _resolve_principal(request) == "ip:1.1.1.1"
+    # Issue 2644 replaces ``test_unauthenticated_prefers_forwarded_for``, which asserted
+    # that the first forwarded-for value was the key. Arch's ruling: it is never read.
+
+    @pytest.mark.parametrize("on_platform", [True, False])
+    def test_a_forwarded_for_value_never_changes_the_key(self, monkeypatch, on_platform):
+        if on_platform:
+            monkeypatch.setenv("FLY_APP_NAME", "some-app")
+        else:
+            monkeypatch.delenv("FLY_APP_NAME", raising=False)
+        plain = _make_request(client_ip="9.8.7.6", platform_address="5.5.5.5")
+        forged = _make_request(
+            client_ip="9.8.7.6", platform_address="5.5.5.5", forwarded_for="1.1.1.1, 2.2.2.2"
+        )
+        assert _resolve_principal(forged) == _resolve_principal(plain)
+        assert "1.1.1.1" not in _resolve_principal(forged)
+        assert "2.2.2.2" not in _resolve_principal(forged)
+
+    def test_on_the_platform_the_key_is_the_platforms_header(self, monkeypatch):
+        monkeypatch.setenv("FLY_APP_NAME", "some-app")
+        request = _make_request(client_ip="9.8.7.6", platform_address=" 5.5.5.5 ")
+        assert _resolve_principal(request) == "ip:5.5.5.5"
+
+    def test_off_the_platform_that_header_is_ignored(self, monkeypatch):
+        monkeypatch.delenv("FLY_APP_NAME", raising=False)
+        request = _make_request(client_ip="9.8.7.6", platform_address="5.5.5.5")
+        assert _resolve_principal(request) == "ip:9.8.7.6"
+
+    @pytest.mark.parametrize("sent", [None, "", "   "])
+    def test_on_the_platform_without_the_header_it_is_the_socket_and_one_line_is_logged(
+        self, monkeypatch, sent
+    ):
+        from web.middleware import usage_cap_middleware
+
+        monkeypatch.setenv("FLY_APP_NAME", "some-app")
+        seen = []
+        monkeypatch.setattr(
+            usage_cap_middleware.logger, "warning", lambda *a, **k: seen.append((a, k))
+        )
+        request = _make_request(client_ip="9.8.7.6", platform_address=sent, forwarded_for="1.1.1.1")
+        assert _resolve_principal(request) == "ip:9.8.7.6"
+        assert seen == [(("usage_cap_principal_header_missing",), {})], "one line, no value"
+
+    def test_a_signed_in_account_is_keyed_by_account_whatever_the_headers(self, monkeypatch):
+        monkeypatch.setenv("FLY_APP_NAME", "some-app")
+        request = _make_request(
+            user_id="user-42", platform_address="5.5.5.5", forwarded_for="1.1.1.1"
+        )
+        assert _resolve_principal(request) == "user:user-42"
 
 
 class TestExemptPaths:

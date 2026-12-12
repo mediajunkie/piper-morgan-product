@@ -365,7 +365,7 @@ class TestArchsGuardOverEveryMarkedRaise:
             "web/api/routes/admin_test_preferences.py": 2,
             "web/api/routes/api_keys.py": 4,
             "web/api/routes/artifacts.py": 3,
-            "web/api/routes/auth.py": 10,
+            "web/api/routes/auth.py": 12,  # +2, issue 2646: the sign-in limit's 429 and 503
             "web/api/routes/conversations.py": 7,
             "web/api/routes/documents.py": 7,  # +2, issue 2547: the spending-limit lines
             "web/api/routes/feedback.py": 1,

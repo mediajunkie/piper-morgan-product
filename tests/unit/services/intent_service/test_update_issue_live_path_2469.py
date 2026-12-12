@@ -41,6 +41,7 @@ from tests.unit.services.intent_service.test_floor_category_write_2219 import ( 
     boundary,
 )
 from tests.unit.services.intent_service.test_write_ask_binding_2304 import ROUTER
+from tests.utils.chat_path_source import chat_path_function_source
 
 STATUS_ASK = "change the status of issue #108 in acme/web to Done"
 NO_REFERENT_ASK = "change its title to Fix login"
@@ -547,11 +548,10 @@ def test_the_ask_and_the_handler_read_the_name_through_one_function():
     two functions under it directly."""
     import inspect
 
-    from services.intent.intent_service import IntentService
     from services.intent_service import write_confirm_words as words
 
     ask = inspect.getsource(words.update_issue_write_ask)
-    handler = inspect.getsource(IntentService._handle_update_issue)
+    handler = chat_path_function_source("_handle_update_issue")
     for source in (ask, handler):
         assert "named_repository_in(" in source
         assert "extract_natural_repo_name" not in source

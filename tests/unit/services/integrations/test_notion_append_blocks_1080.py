@@ -18,10 +18,11 @@ Now: handler builds a paragraph block from `update_content`, calls
 """
 
 import inspect
-from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+
+from tests.utils.chat_path_source import chat_path_function_source
 
 # ===== Adapter layer =====
 
@@ -151,13 +152,7 @@ async def test_router_append_blocks_raises_when_no_integration():
 def test_handler_no_longer_calls_update_page_with_empty_properties():
     """Pattern-073 fix: the handler source no longer calls update_page with
     empty properties + lying message."""
-    src = Path("services/intent/intent_service.py").read_text()
-    start = src.find("async def _handle_update_document_notion")
-    # Find the end of this function (next async def at same indent)
-    end = src.find("\n    async def ", start + 1)
-    if end == -1:
-        end = len(src)
-    block = src[start:end]
+    block = chat_path_function_source("_handle_update_document_notion")
 
     # The previous bug: passing empty `properties={}` to update_page
     # with no actual property name/value pairs. After fix, the handler
@@ -178,10 +173,7 @@ def test_handler_no_longer_calls_update_page_with_empty_properties():
 def test_handler_documents_pattern_073_instance_12():
     """The handler change includes a comment citing #1080 + Pattern-073
     Instance 12 so future readers see the discipline."""
-    src = Path("services/intent/intent_service.py").read_text()
-    start = src.find("async def _handle_update_document_notion")
-    end = src.find("\n    async def ", start + 1)
-    block = src[start:end]
+    block = chat_path_function_source("_handle_update_document_notion")
     assert "#1080" in block, "Handler change must cite #1080"
     assert "Pattern-073" in block, "Handler change must cite Pattern-073"
     assert "Instance 12" in block, "Comment should call out this is Instance 12 (handler-layer)"
@@ -190,10 +182,7 @@ def test_handler_documents_pattern_073_instance_12():
 def test_handler_has_honest_failure_fallback():
     """When append_blocks returns None, the handler reports honestly rather
     than claiming success."""
-    src = Path("services/intent/intent_service.py").read_text()
-    start = src.find("async def _handle_update_document_notion")
-    end = src.find("\n    async def ", start + 1)
-    block = src[start:end]
+    block = chat_path_function_source("_handle_update_document_notion")
     assert (
         "append_result is None" in block
     ), "Handler must check the append result + branch on failure"
@@ -205,10 +194,7 @@ def test_handler_has_honest_failure_fallback():
 
 def test_handler_builds_paragraph_block_with_correct_shape():
     """The paragraph block follows Notion's schema (object/type/paragraph/rich_text)."""
-    src = Path("services/intent/intent_service.py").read_text()
-    start = src.find("async def _handle_update_document_notion")
-    end = src.find("\n    async def ", start + 1)
-    block = src[start:end]
+    block = chat_path_function_source("_handle_update_document_notion")
     # The block dict must include the canonical Notion shape
     assert '"object": "block"' in block
     assert '"type": "paragraph"' in block

@@ -21,6 +21,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
+from services.api.client_address import client_address
 from services.api.errors import (
     ADMIN_PERMISSIONS_COULD_NOT_BE_CHECKED_MESSAGE,
     PERMISSIONS_COULD_NOT_BE_CHECKED_MESSAGE,
@@ -511,14 +512,13 @@ class AuthMiddleware(BaseHTTPMiddleware):
         return None
 
     def _get_client_ip(self, request: Request) -> str:
-        """Get client IP address from request"""
-        # Check X-Forwarded-For header first (for proxied requests)
-        forwarded_for = request.headers.get("x-forwarded-for")
-        if forwarded_for:
-            return forwarded_for.split(",")[0].strip()
+        """The caller's address for the sign-in log lines.
 
-        # Fall back to direct client IP
-        return request.client.host if request.client else "unknown"
+        Issue 2644's rule, one function (``services.api.client_address``): the platform's
+        header on the platform, the socket's peer address otherwise, never a
+        forwarded-for value. A caller could otherwise write any address into these lines.
+        """
+        return client_address(request)[0]
 
     def _service_unavailable_response(
         self, message: str, request: Optional[Request] = None

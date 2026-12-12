@@ -182,3 +182,14 @@ def test_refusal_says_which_ids_are_acked_but_unread(mail4, monkeypatch, tmp_pat
     u2 = next(line for line in err.splitlines() if "U2" in line)
     assert "(acked, never printed by read here)" in u1
     assert "(unacked)" in u2
+
+
+def test_refusal_ends_with_not_sent(mail4, monkeypatch, tmp_path, capsys):
+    """CIO 12-11: three refusals were read as inbox rows through `| tail -1`. The last line says it."""
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs(), sent)
+    monkeypatch.setattr(mail4, "acks", lambda tip, role: {})
+    assert _send(mail4, tmp_path, "--require-read") == 2
+    last = capsys.readouterr().err.rstrip("\n").splitlines()[-1]
+    assert last.startswith("send: NOT SENT") and "unread" in last
+    assert sent == []

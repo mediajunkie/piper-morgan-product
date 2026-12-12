@@ -101,7 +101,10 @@ class TestChatAppendSite:
                 new_callable=AsyncMock,
                 return_value={"doc_name": "README", "content": "new text"},
             ),
-            patch("services.intent.intent_service._principal_from_intent", return_value=_USER),
+            patch(
+                "services.intent_service.handlers.documents._principal_from_intent",
+                return_value=_USER,
+            ),
             patch.object(al.audit_logger, "log_consequential_action", audit),
         ):
             result = await IntentService()._handle_update_document_notion(intent, "wf", "s")

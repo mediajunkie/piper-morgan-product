@@ -24,6 +24,7 @@ from services.database.models import SessionActivityDB
 from services.database.repositories import SessionActivityRepository
 from services.intent.intent_service import IntentProcessingResult, IntentService
 from services.intent_service.session_activity_read import INTERNAL_RECORD_KINDS, LEDGER_ACTION_TYPES
+from tests.utils.chat_path_source import chat_path_function_source
 
 pytestmark = pytest.mark.asyncio
 
@@ -105,7 +106,7 @@ class TestSideChannelForStringHandlers:
 
 class TestRecallNamesTheRecord:
     async def test_every_ledger_kind_has_a_label(self):
-        src = inspect.getsource(IntentService._handle_session_activity_query)
+        src = chat_path_function_source("_handle_session_activity_query")
         for kind in LEDGER_ACTION_TYPES:
             assert f'"{kind}"' in src, f"recall has no label for {kind}"
 
@@ -144,7 +145,11 @@ class TestEveryRoutedCreateDeclares:
             "services.intent_service.canonical_handlers",
             "CanonicalHandlers._create_or_report_project",
         ),
-        "create_issue": ("services.intent.intent_service", "IntentService._handle_create_issue"),
+        # Issue 2580 step 1: the body moved; IntentService._handle_create_issue is a delegator.
+        "create_issue": (
+            "services.intent_service.handlers.github_issues",
+            "handle_create_issue",
+        ),
     }
 
     def test_create_paths_declare_or_park(self):

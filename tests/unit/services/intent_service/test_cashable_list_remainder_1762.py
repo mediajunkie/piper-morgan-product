@@ -66,6 +66,7 @@ from services.intent_service.list_remainder import (
 )
 from services.intent_service.workflow_entries import register_default_workflows
 from services.shared_types import IntentCategory
+from tests.utils.chat_path_source import chat_path_function_source
 
 _USER = "5a2c9d10-1762-4b00-9e00-000000001762"  # valid UUID: survives principal parsing
 
@@ -382,11 +383,6 @@ class TestTheSixHandlers:
     async def test_no_site_still_makes_the_uncashable_and_n_more_claim(self, live_service):
         """The #1762 class-(b) defect itself: none of the six may emit a bare
         '…and N more' any more — the claim it made was one it could not cash."""
-        import inspect
-
-        import services.intent.intent_service as mod
-
-        source = inspect.getsource(mod)
         for handler in (
             "_handle_list_issues_query",
             "_handle_list_prs_query",
@@ -395,7 +391,9 @@ class TestTheSixHandlers:
             "_handle_list_labels_query",
             "_handle_list_branches_query",
         ):
-            body = source.split(f"async def {handler}(")[1].split("\n    async def ")[0]
+            # Issue 2580: by name, so a handler moved out of the chat module is read in its new
+            # place too (a split of the module's text would read only the delegator left behind).
+            body = chat_path_function_source(handler)
             assert "...and " not in body, f"{handler} still makes an uncashable claim"
 
     async def test_a_small_list_is_rendered_whole_with_no_offer(self, live_service):
@@ -918,11 +916,7 @@ class TestPrecedence:
             message="…That's 5 of 179 — say the word and I'll show you those.",
             intent_data={"list_remainder_offer_pending": True},
         )
-        import inspect
-
-        from services.intent.intent_service import IntentService as _IS
-
-        source = inspect.getsource(_IS._apply_soft_offer)
+        source = chat_path_function_source("_apply_soft_offer")
         assert "list_remainder_offer_pending" in source
         assert armed.intent_data["list_remainder_offer_pending"] is True
 

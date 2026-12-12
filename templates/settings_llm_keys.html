@@ -112,10 +112,15 @@
     statusEl.className = "llmkeys-status " + (ok ? "ok" : "err");
   }
 
+  // Issue 2636: all five characters, so the result is also safe inside an attribute
+  // (the earlier DOM-based copy left quotes as they were).
   function esc(text) {
-    const div = document.createElement("div");
-    div.textContent = String(text ?? "");
-    return div.innerHTML;
+    return String(text ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
   }
 
   async function refresh() {

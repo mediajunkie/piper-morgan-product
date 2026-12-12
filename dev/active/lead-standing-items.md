@@ -4,6 +4,37 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 
 ## Mine when slotted (every issue named in this file re-read 11-28 at START; closed rows removed: 2384, 2364, 2454, 2425, 2470's decline. **12-02 18:46: state of each named issue re-read with `gh`; removed 2475 and 2452 (CLOSED) and the `lead/rerun-served-base` row (both commits are on main); 2195's row rewritten; the four rows below added.** **2026-12-04 21:48 STOP: 22 rows removed or rewritten against `gh` state and the day's log (2513, 2512, 2282, 2471 CLOSED; the ceiling, the second test database and the precheck parity line landed; CXO's search-reply question became 2517); thirteen current rows lead the list.**)
 
+**Added 12-12 START (owner-label check listed these with no row here):**
+
+- **2639 (census of link and address writes):** filed from Arch's note; mine, not started; readers Arch and HOST. Trigger: after 2636's second branch lands. — **Filed**: 2026-12-12
+- **2640 (the log redaction filter covers more forms of a secret):** filed neutral on HOST's ruling (01M9NET8K1); detail in mail only. One shared list for the filter and the credential scanner; test values built at run time; HOST reads the diff before it lands. Unblocked build. Trigger: after 2636's second branch lands. — **Filed**: 2026-12-12
+- **Stored-names count (2632 and 2642 follow-up, no issue):** served on beta `83c68b8f5e`, including the hidden-character line. Waits on xian's run (card with Exec, 01M9NP25MXT8TFVNS3NE9S71GG and 01M9NSHSP3YZ0QTGVT4X5AR3R8); HOST reads the output; any count above 0 goes to HOST the same turn. — **Filed**: 2026-12-12
+- **2580 step 2:** standup `9dec14278d` and documents `5011bd884d` on main. Calendar held on branch `lead/2580-step2-calendar-b` (move `77eed86ca5`, pin fix `537da83fa4`): one source pin failed on indentation; the fix loosens a test and waits on Arch's read (asked 01M9NVTYNE7V4V2YA931VRPS8F), then a full suite on both commits, then land in its own command. Then todos and lists, projects. Before moving a helper, count its uses outside the moved code in every module. Mover: `/private/tmp/claude-501/s/864106691684/scratchpad/move_calendar.py`. — **Filed**: 2026-12-12
+- **2643 (registered apps have no limit or expiry):** HOST's shape is on the issue (a cap, and one scheduled prune of never-connected rows, count first, HOST reads the script). Not started; needs Arch's word on a job or a migration. — **Filed**: 2026-12-12
+- **2644 (the rate limit reads the client address from the platform's header):** filed neutral; detail in mail 01M9NTTV00GG2VCAT8A99H46D6. Build: read the platform header with a stated fallback, test pins which header decides. Any check against a deployed host needs HOST's word. Not started. — **Filed**: 2026-12-12
+
+**Added 12-12 after the promotion (the owner-label check's whole list: 19 with no row; at START I read only the end of its output). Each issue opened before its row was written:**
+
+- **2533 (self-hosted beta for a small group):** last comment names Lead as next owner: build the guard, then Docs places the section, then the run (Arch 01M93KKWSD). Unblocked build. Trigger: after 2636's second branch lands. — **Filed**: 2026-12-12
+- **2605 (change password and two-factor sign-in):** Lead builds, HOST reviews; Arch's ruling amended with HOST's thirteen conditions (12-11). Unblocked build, large. Trigger: sprint 4 order after 2533. — **Filed**: 2026-12-12
+- **2615 (one canonical store for what Piper learns):** Lead builds, Arch reads the migration, xian's word for its promotion. Trigger: sprint order; a migration, so recipe 14. — **Filed**: 2026-12-12
+- **2582 (one event loop at start-up):** step 1 served 12-12. Step 2 waits on two beta log reads (xian's hand, asked through Exec; id in the carry-forward). — **Filed**: 2026-12-12
+- **2614 (MCP colleague model: a failed read sent as empty):** waits on xian's MCP app deploy (asked through Exec; id in the carry-forward). — **Filed**: 2026-12-12
+- **2597 (does start-up initialize the service container twice):** Lead measures, Arch rules. Small, unblocked. Trigger: the next gap between builds. — **Filed**: 2026-12-12
+- **2596 (every environment read documented; shrink-only ratchet):** Lead; Arch ruled the shape. Trigger: sprint order. — **Filed**: 2026-12-12
+- **2529 (delete KeychainService.check_migration_status):** dead after 2519; a delete, so skill `delete-module-safely` and HOST as reader. Small. Trigger: the next gap between builds. — **Filed**: 2026-12-12
+- **2537 (one helper for unwrapping a model's JSON):** six copies. Trigger: sprint order. — **Filed**: 2026-12-12
+- **2568 (measure Sonnet 5.5 on the default tier):** a priced measurement run; price it before running. Trigger: sprint order. — **Filed**: 2026-12-12
+- **2569 (a person's cheaper model setting):** milestone Dot Releases (after MVP). Trigger: that milestone. — **Filed**: 2026-12-12
+- **2553, 2554, 2555, 2556, 2558 (document epics D1, D2, D3, D4, D6):** epics with children to be filed; D2 gates D3; D3's memory prerequisite was read by xian 12-05. Trigger: sprint order, D1 and D2's shared first step first. — **Filed**: 2026-12-12
+- **1564, 1907 (iPad Safari layout) and 2278 (chat layout small and loose on mobile):** Production; no comments on any of the three. They need a device or Web's browser lane to reproduce before a build. Trigger: sprint order; ask Web for a reproduction when started. — **Filed**: 2026-12-12
+- **2618 (touch sizes on sign-in pages):** served; waits on xian's phone check (Exec, 01M9M2217X). Follow-up 2627. — **Filed**: 2026-12-12
+- **2627 (setup page: two fields set text size in a style attribute):** small, mine, unblocked; with the next change to the setup page or after 2636. Trigger: this session if time, else the next fresh session. — **Filed**: 2026-12-12
+- **2622 (delete a conversation for good):** served; waits on HOST's go for xian's `--write` run and HOST's two reads; then close. — **Filed**: 2026-12-12
+- **2625 (mobile prototype lock file, 161 Dependabot alerts):** waits on xian's delete-or-keep word (through Exec). — **Filed**: 2026-12-12
+- **2616 (CALL-RECORD, V1 child, one migration):** not started; a migration, so Arch's shape first and PM's word for the promotion. Trigger: after 2580 step 2. — **Filed**: 2026-12-12
+- **2564 (remove the five CLI document commands):** Arch confirmed 12-12 (01M9NAFW58); building this fire. — **Filed**: 2026-12-12
+
 **Rewritten 12-07 08:21 (START fire); read these first:**
 
 - **P0 "standup identity": ON BETA 12-08 (promotion 24, `a137462ad6`); HOST and Arch passed the diff; signed out all five standup routes answer 401.** Open: HOST's custody read on beta; after it, add the decisions.log line (the details may go public then, Exec 01M9BTY9KW) and ask PPM for a record issue; a signed-in 403 check needs two test accounts (Web, if Exec asks). — **Filed**: 2026-12-08

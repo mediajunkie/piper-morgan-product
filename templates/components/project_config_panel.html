@@ -166,7 +166,9 @@
         </div>
         <div class="item-actions">
           <button class="btn btn-danger btn-sm"
-                  onclick="PiperProjectConfigPanel.unlinkRepo('${escapeHtml(repo.id)}', '${escapeHtml(repo.full_name)}')"
+                  data-repo-id="${escapeAttr(repo.id)}"
+                  data-repo-name="${escapeAttr(repo.full_name)}"
+                  onclick="PiperProjectConfigPanel.unlinkRepo(this.dataset.repoId, this.dataset.repoName)"
                   aria-label="Unlink ${escapeHtml(repo.full_name)}">
             Unlink
           </button>
@@ -396,11 +398,14 @@
             </div>
           </div>
           <div class="item-actions">
-            <button class="btn btn-secondary btn-sm" onclick='PiperProjectConfigPanel.showEditIntegrationDialog(${JSON.stringify(integ).replace(/'/g, "&#39;")})'
+            <button class="btn btn-secondary btn-sm" data-integration-id="${escapeAttr(integ.id)}"
+                    onclick="PiperProjectConfigPanel.editIntegrationById(this.dataset.integrationId)"
                     aria-label="Edit ${escapeHtml(integ.name)}">
               Edit
             </button>
-            <button class="btn btn-danger btn-sm" onclick="PiperProjectConfigPanel.removeIntegration('${escapeHtml(integ.id)}', '${escapeHtml(integ.name)}')"
+            <button class="btn btn-danger btn-sm" data-integration-id="${escapeAttr(integ.id)}"
+                    data-integration-name="${escapeAttr(integ.name)}"
+                    onclick="PiperProjectConfigPanel.removeIntegration(this.dataset.integrationId, this.dataset.integrationName)"
                     aria-label="Remove ${escapeHtml(integ.name)}">
               Remove
             </button>
@@ -468,6 +473,13 @@
         }
       },
     });
+  }
+
+  // Issue 2636: a button carries only the integration's id, in a data attribute;
+  // the record is looked up here, never written into the handler's text.
+  function editIntegrationById(integrationId) {
+    const integration = _integrations.find(i => String(i.id) === String(integrationId));
+    if (integration) showEditIntegrationDialog(integration);
   }
 
   function showEditIntegrationDialog(integration) {
@@ -650,6 +662,7 @@
     unlinkRepo,
     showAddIntegrationDialog,
     showEditIntegrationDialog,
+    editIntegrationById,
     removeIntegration,
     updateConfigFields,
   };

@@ -28,6 +28,7 @@ from services.intent_service.conversational_floor import (
     FloorContext,
     FloorResponse,
 )
+from tests.utils.chat_path_source import chat_path_source
 
 SECRET_PROMPT = "the person's own words 7f3a"
 SECRET_REPLY = "the model's reply 91bc"
@@ -140,9 +141,8 @@ def test_every_place_a_floor_reply_becomes_intent_data_adds_the_key():
     ethics decline, and the three floor handlers). Each one spreads
     ``served_model_data()`` into the turn's ``intent_data``; a fifth caller that
     forgets it fails here."""
-    from services.intent import intent_service
 
-    src = inspect.getsource(intent_service)
+    src = chat_path_source()
     callers = len(re.findall(r"= await floor\.respond\(floor_ctx\)", src))
     spreads = len(re.findall(r"\*\*(?:floor_)?response\.served_model_data\(\)", src))
     assert callers == 4, "a floor caller was added or removed; update this pin with it"

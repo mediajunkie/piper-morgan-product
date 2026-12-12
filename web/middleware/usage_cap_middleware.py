@@ -42,6 +42,7 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from services.api.client_address import client_address
 from services.api.errors import (
     PIPER_CANT_TAKE_REQUESTS_MESSAGE,
     PIPER_IS_FULL_MESSAGE,
@@ -84,23 +85,31 @@ RATE_EXEMPT_PATHS: List[str] = [
 
 
 def _resolve_principal(request: Request) -> str:
-    """The identity both mechanisms key on: authenticated user_id, else client IP.
+    """The identity both mechanisms key on: authenticated user_id, else client address.
 
-    Falls back to IP (not a shared "anonymous" bucket) so one unauthenticated
+    Falls back to the address (not a shared "anonymous" bucket) so one unauthenticated
     caller can't exhaust a pool shared by every other unauthenticated caller —
     the same per-principal welfare rationale ADR-076 D3 states for authenticated
     users.
+
+    Issue 2644 (Arch's ruling, HOST agreeing, 2026-12-12): where the address comes from.
+
+    - On the hosting platform (``FLY_APP_NAME`` set, read at call time) it is the header
+      the platform's proxy adds, ``Fly-Client-IP``.
+    - Anywhere else (a local run, tests, another host) it is the socket's peer address,
+      and that header is ignored.
+    - On the platform with the header missing it is the socket's peer address, and one
+      line is logged without any value. It should not happen behind the platform's proxy.
+    - No forwarded-for value is ever read here.
     """
     user_id = getattr(request.state, "user_id", None)
     if user_id:
         return f"user:{user_id}"
 
-    forwarded_for = request.headers.get("x-forwarded-for")
-    if forwarded_for:
-        ip = forwarded_for.split(",")[0].strip()
-    else:
-        ip = request.client.host if request.client else "unknown"
-    return f"ip:{ip}"
+    address, platform_header_missing = client_address(request)
+    if platform_header_missing:
+        logger.warning("usage_cap_principal_header_missing")
+    return f"ip:{address}"
 
 
 def _rate_limited_response(request: Request, retry_after: int) -> Response:

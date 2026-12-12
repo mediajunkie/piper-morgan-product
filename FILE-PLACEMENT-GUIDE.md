@@ -15,7 +15,7 @@
 - Essential project docs: `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CLAUDE.md`
 - Core configuration: `.env.example`, `.gitignore`, `Makefile`, `pyproject.toml`
 - Container config: `docker-compose.yml`, `Dockerfile`
-- Package files: `package.json`, `tsconfig.json` (for web components)
+- No Node package files at the root (the website scaffold was removed in issue 2594; the website is its own repo, and `tests/frontend/` keeps its own `package.json`). `.npmrc` stays: it sets `ignore-scripts=true` for any npm or npx run from the root.
 - PM convenience scripts: `ba.sh` (marked with "do not move" comment)
 
 ### Pending Chief Architect Review

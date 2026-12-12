@@ -1,0 +1,124 @@
+date	seat	surface	kind	caught_by	lag	claim	source
+12-04	arch	mail	unread-quote	self	same-day	compare_documents fate misstated (later corrected)	prior-count 12-04; mail id not recovered
+12-04	arch	mail	unread-quote	other-seat (exec)	same-day	2443/2444 said to start 12-04; both closed 11-28	mail 01M90K2PVA, 01M90K7XQB
+12-04	arch	mail	unread-quote	self	same-day	R4(b) /health boolean withdrawn; active-keys endpoint already exists	mail 01M91081RC
+12-04	pa	mail	verified	self	same-day	seat-tester-1 sitting covers 2468 only, not the other read	mail 01M910NFNW
+12-04	host	mail	unread-quote?	self	same-day	clean-run card: two corrections (new key, no mounts)	mail 01M910WA3T
+12-04	cio	mail	count	self	same-day	branch sweep: name filter hid 13 cohort branches	mail 01M9111NAY
+12-04	cio	mail	count	self	same-day	counted commits not pushes in capacity addendum	mail 01M911CK72
+12-04	cio	mail	count	other-seat (lead)	same-hour?	CIO's own correction withdrawn: first-parent undercounts pushes	mail 01M911E9NT
+12-04	docs	mail	time	self	same-day	service start was 09:40 PT, not 09:46	mail 01M9129RWT
+12-04	docs	mail	verified	self	same-day	port fix claimed tested; now tested with services running	mail 01M9129AFW
+12-04	arch	mail	verified	self	same-day	"reached real accounts" overstated; 3+ accounts hold OpenAI key	mail 01M912TTJ8
+12-04	host	mail	verified	self	same-day	same OpenAI-accounts overstatement repeated by HOST	mail 01M912WHP3
+12-04	host	mail	unread-quote?	self	same-day	owner-count idea withdrawn; schema refuted it	mail 01M912Q529
+12-04	cio	mail	act-before-run	self	same-day	revised hook commit hash typed wrong (e27e14b95e is right)	mail 01M913TZY5
+12-04	arch	mail	unread-quote	self	same-day	brief-skill read: two file names wrong	mail 01M9159E7E
+12-04	web	mail	count	self	same-day	served turns were 12, not 14	mail 01M917D3KX
+12-04	arch	mail	unread-quote	self	same-day	2465 premise (11-27) wrong; upsert refuses cross-owner	mail 01M9193ZXR
+12-04	lead	mail	act-before-run	self	same-day	erase seed fix hash placeholder; real hash bc8ab552c1	mail 01M91941TN
+12-04	exec	mail	verified	self	same-day	heredoc guard "in HEAD" claim; refused only after merging main	mail 01M91ADN5A, 01M91AEAX8
+12-04	cio	mail	verified	self	same-day	guard check order wrong; merge origin/main first	mail 01M91AN3TN
+12-04	host	mail	time	self	same-day	time taken from a mail, not the clock	mail 01M91D32AJ
+12-04	cio	mail	count	self	same-day	Arch's three missing items typed wrong (2149, 2514, 2516)	mail 01M91DBWB6
+12-04	lead	mail	count	self	same-day	Anthropic running total 3.36, not 3.58/3.80	mail 01M91HJY25
+12-04	ppm	mail	verified	other-seat (arch, cxo)	same-hour	invite-lift memo four overclaims ("never a wrong write")	mail 01M91Y9SD8, 01M91YJ7NM; omnibus 04:422
+12-04	web	mail	count	self	same-day	frequency figure in five-try mail dropped	mail 01M92129QP
+12-04	ppm	mail	verified	self	same-day	two "not served yet" lines were already served	mail 01M92B5JC5
+12-04	ppm	issue-comment	unread-quote	self	same-day	2511 filed as duplicate of an existing issue	omnibus 04:79; ship review line 93
+12-04	exec	mail	unread-quote	self	same-day	acked two mails unread (ack loop)	omnibus 04:73; ship review line 94
+12-04	exec	mail	act-before-run	self	same-day	mail id typed instead of copied from send output	ship review line 94 (12-04 omnibus)
+12-04	exec	mail	verified?	self	same-day	statement to xian overstated OpenAI use	omnibus 04:73
+12-04	web	mail	act-before-run	self	same-hour?	ack sent before the send landed	omnibus 04:74
+12-04	comms	log	time	mechanism (clock rule)	same-hour	estimated minute typed, refused by clock rule	omnibus 04:74 (Web/Comms slip)
+12-04	cxo	mail	unread-quote	self	same-day	acks before reading whole; counter-case accepted unchecked	omnibus 04:78
+12-05	ppm	mail	verified	self	same-day	2225 and 2230 were served 10-31/11-02; no Web reads needed	mail 01M93B2P5H
+12-05	arch	mail	count	self	same-day	setup doc names the file three times	mail 01M93CCQMG
+12-05	pa	mail	count	self	same-day	"12+ beta promotions" typed without counting	mail 01M93GM2QK; ship review line 91
+12-05	lead	mail	count	self	same-day	2519 pin count corrected	mail 01M93FA68A
+12-05	ppm	mail	unread-quote	other-seat (host)	same-day	"hosted-for-teams" objective not in records; means self-hosted multi	mail 01M93J3AV7
+12-05	lead	mail	count?	self	same-day	PLANNED cost Opus 1.00 not 0.30	mail 01M93C2DPV? (body unopened)
+12-05	cio	mail	count	self	same-hour?	new test file has 16 tests, not 25	mail 01M93QZ16D
+12-05	cio	mail	act-before-run	self	same-day	revised hook hash replaced (2bfe8d045c)	mail 01M93VAW1T
+12-05	arch	mail	unread-quote	self	same-day	back-fill: Arch had ruled already; correction	mail 01M93REGTH
+12-05	lead	mail	unread-quote	self	same-day	back-fill decision-request withdrawn; already ruled	mail 01M93X4C02
+12-05	cio	mail	unread-quote	self	same-day	back-fill flag wrong; Arch had settled it	mail 01M93X757Q
+12-05	lead	mail	count	self	same-day	2539 Anthropic runs not counted by the binder	mail 01M93XWA5R
+12-05	lead	mail	verified	self	same-day	wrong "0 such replies"; one OpenAI reply does say set up GitHub	mail 01M940RRB7; omnibus 05:79
+12-05	lead	mail	act-before-run	self	same-day	wrong evidence link for 2542 comment (placeholder-like)	mail 01M9446K23
+12-05	web	mail	unread-quote	self	same-day	reply A quoted whole; correction	mail 01M945YYJH
+12-05	arch	mail	unread-quote	self	same-day	V1 migration-guard praise wrong	mail 01M94Q7Z1S
+12-05	exec	mail	unread-quote	self	same-day	relayed an Anthropic ceiling that does not exist	omnibus 05:72
+12-05	host	mail	unread-quote	self	same-day	assumed Anthropic ceiling (10:09)	omnibus 05:75
+12-05	host	log	act-before-run	self	same-hour?	"sent" written before result (11:57, 19:22)	omnibus 05:75, 05:154
+12-05	arch	log	act-before-run	self	same-hour?	"pushed" said before the push (17:33)	omnibus 05:207
+12-05	arch	mail	unread-quote	mechanism (require-read, built after)	same-day	five sends over unread mail; acks by subject	omnibus 05:76, 05:154
+12-05	cxo	mail	unread-quote	other-seat (lead)	same-day	"four sections" read of 2542; it had six, not cut	omnibus 05:77; mail 01M942HGG2
+12-06	cxo	mail	verified?	other-seat (host)	same-day	2547 words "Nothing was sent" corrected by HOST	mail 01M95WZ432
+12-06	host	mail	verified	other-seat (arch)	same-hour	second reserve path was the OpenAI leg	mail 01M960G8ZZ; omnibus 06:238
+12-06	cio	mail	unread-quote	other-seat (cxo)	same-day	summary baseline $0.0525 quoted second-hand; is $0.0538	mail 01M962JFJW; omnibus 06:136
+12-06	cio	log	count	self	same-hour	arithmetic double count caught at 16:07	omnibus 06:182
+12-06	cio	log	time	self	same-hour?	"Friday" written for a Saturday at 22:07	omnibus 06:182
+12-06	lead	mail	count	self	same-day	harness chars-per-token figures withdrawn	mail 01M963ECYR; omnibus 06:76
+12-06	lead	mail	count	self	same-day	milestone cap "seven" wrong; five shown, offer at nine	mail 01M975ZHTJ
+12-06	arch	mail	unread-quote	self	same-day	V1 readers 2,5,6 corrected	mail 01M9796
+12-06	ppm	log	time	mechanism (clock rule)	same-hour	estimated minute typed in two places	omnibus 06:75
+12-06	docs	log	unread-quote	self	same-hour?	"pmorgan.tech" misread (corrected in log)	omnibus 06:68
+12-07	lead	mail	act-before-run	self	same-hour	branch said on origin; two pushes refused	mail 01M98HM053; omnibus 07:245; ev:no
+12-07	web	mail	count	self	same-day	2547 read: 4 sends, 3 ran, 1 refused	mail 01M994CQ4T; ev:no
+12-07	docs	mail	unread-quote	other-seat (comms)	same-hour	published draft "carries break line"; Comms grep says 0	mail 01M992P9JB; omnibus 07:311; ev:no
+12-07	exec	doc	count	self	same-day	run of show: six addresses, roster has four unique	omnibus 07:153, 07:267; ev:n/a
+12-07	host	log	count	self	same-hour	redemptions counted 3, were 6	omnibus 07:287; ev:n/a
+12-07	exec	mail	verified	mechanism (CIO's four refusal reads)	same-day	stale fly-deny read: "24 of 24 already in place"	mail 01M998RRSG; omnibus 07:153; ev:no
+12-07	cio	log	verified	self	same-day	carried "waiting on xian: fly deny" never re-read	mail 01M999B9YW; omnibus 07:338; ev:no
+12-07	cxo	log	verified	self	same-hour	listed failure-looking words, not the one FAILED line	omnibus 07:158; ev:n/a
+12-07	lead	mail	unread-quote	mechanism (require-read guard)	same-hour	mail acked from its subject line	omnibus 07:158; ev:no
+12-07	pa	log	verified?	self	same-day	12:47 deferral named a trigger that did not block it	omnibus 07:154, 07:344; ev:n/a
+12-08	exec	mail	unread-quote	other-seat (xian)	same-day	"one promotion a day" pace clause was never xian's rule	mail 01M9BTYM96; omnibus 08:258; ev:no
+12-08	docs	commit-message	verified	self	same-hour	Ship 072 publish served 404; data file missing	omnibus 08:46; ev:n/a
+12-08	lead	mail	count	other-seat (arch)	same-day	layering ceilings counted top-level imports only	mail 01M9C4FHXN; omnibus 08:88; ev:no
+12-08	lead	log	verified?	self	same-day	counts line read without numbers (2573)	omnibus 08:195; ev:n/a
+12-08	exec	mail	time	other-seat (pard)	later	12-08 sign-in date wrong; Pard corrects	omnibus 08:229 (the 12-08 log header); ev:unchecked
+12-08	exec	log	time	mechanism (clock hook)	same-hour	typed log time refused by hook	omnibus 08:195; ev:n/a
+12-08	cio	log	unread-quote?	self	same-hour	header misread after a sed cut	omnibus 08:195; ev:n/a
+12-09	exec	log	act-before-run	self	same-hour?	three sends logged before they went through	omnibus 09:189; ev:n/a
+12-09	lead	mail	count	self	same-day	wrong acronym count in private memo	omnibus 09:189; ev:unchecked
+12-09	lead	log	verified	self	same-day	"new code" check counted a merge	omnibus 09:189; ev:n/a
+12-09	lead	mail	act-before-run	self	same-day	review request never resent, found at close	omnibus 09:189; ev:n/a
+12-09	docs	log	time	self	later	12-08 STOP entry misdated (two items were 12-07)	omnibus 09:215; ev:n/a
+12-09	docs	mail	time	mechanism (clock rule)	same-hour	typed "16:50-ish"	omnibus 09:189; ev:n/a
+12-09	cio	mail	verified	self	same-day	wrong parity claim	omnibus 09:189; ev:unchecked
+12-09	cio	log	time	self	same-day	stale carry-forward date	omnibus 09:189; ev:n/a
+12-09	cxo	log	act-before-run	self	same-hour	16:41 logged 18 files deleted; delete had not run	omnibus 09:161; ship review line 92; ev:n/a
+12-09	ppm	issue-comment	unread-quote	self	same-day	duplicate issue filed (second of the week)	omnibus 09:189; ship review line 93
+12-09	host	mail	verified	other-seat (cio, arch)	same-hour	old mail folder called "frozen"	omnibus 09:258; mail 01M9EWQ318 (correcting mail ev:yes)
+12-10	cio	mail	act-before-run	self	same-hour	two placeholder mail ids written before send	omnibus 10:138, 10:189; ev:unchecked
+12-10	cio	mail	unread-quote	self	same-hour	"read all 55 lines" before reading	mail 01M9GW0KD8, 01M9GW1FGF; ev:no
+12-10	arch	mail	unread-quote	mechanism (CIO diagnosis of ack report)	same-day	"no objection" and "read it whole" before reading	mail 01M9HH2S8N; omnibus 10:156, 10:277; ev:no
+12-10	pa	log	verified	self	same-hour?	"grep confirms" from a grep run before syncing	omnibus 10:138; ev:n/a
+12-10	pa	doc	verified?	unknown	unknown	false README line	omnibus 10:189; ev:n/a
+12-10	ppm	mail	unread-quote	self	same-hour	2490 called Production; it is Fast Follow, latent	mail 01M9GVRJT0; omnibus 10:256; ev:no
+12-10	ppm	log	count	self	unknown	Total of 399 written for 398	omnibus 10:189; ev:n/a
+12-10	lead	doc	verified	other-seat (host)	same-day	2601 table: two of 13 reasons wrong	mail 01M9HGBFVT, 01M9HH1PF4; omnibus 10:97; ev:no
+12-10	docs	mail	unread-quote	mechanism (existence check)	same-hour	guessed filename caught by an existence check	omnibus 10:189; ev:n/a
+
+## Totals
+rows: 102
+by surface: mail 75, log 21, doc 3, issue-comment 2, commit-message 1
+by kind (? stripped): unread-quote 32, verified 25, count 22, act-before-run 13, time 10
+by seat: cio 18, lead 18, arch 13, exec 11, host 9, ppm 9, docs 8, pa 5, web 5, cxo 5, comms 1
+by day: 12-04 33, 12-05 22, 12-09 11, 12-06 10, 12-07 10, 12-10 9, 12-08 7
+by caught_by (first word): self 78, other-seat 14, mechanism 9, unknown 1
+by lag: same-day 69, same-hour 20, same-hour? 9, later 2, unknown 2
+mail totals (non-canary): 12-04 455, 12-05 443, 12-06 148, 12-07 182, 12-08 64, 12-09 110, 12-10 104; week 1506 (12-07 earlier partial count was 26; the full day is 182)
+window confirmed: Ship 073 header says Dec 4-10; matches
+
+## Notes
+1. Seat self-reports ("own slips") in omnibus Process Findings say the same: most are "a typed or second-hand value where a read was available" and "an ack or send before reading". The right value was in the sender's own output in the count and hash rows (e.g. 16 vs 25 tests, 12 vs 14 turns, 3.36 total).
+2. The 12-07 opt-in --evidence numbers check was used by CIO only (21 mails 12-07..11, 0 by any other seat). None of the wrong-claim mails from 12-07 on carried an evidence block (checked for mail rows with ids; log rows n/a).
+3. Act-before-run rows (placeholder ids, "sent", "pushed", delete logged, branch on origin) cluster where the seat wrote the report in the same step as, or before, the act; the 12-07 mail4 git-state refusal covers hashes/branches but not log lines or "sent" prose.
+4. Many unread-quote rows are acks/sends over unread mail; the --require-read guard (12-05) caught or followed these, yet 12-07 (Lead) and 12-10 (Arch, CIO) still recur. Mechanism exists; opt-in/override or same-command gaps remain.
+5. Several corrections arrive from a check the seat had not run: Comms grep (12-07), CIO four refusal reads (12-07), Hook/clock rules refusing typed times (12-04 to 12-09). Typed times were refused by the clock hook in about 5 rows; a mechanism catches time claims, which suggests mechanisms work where they exist.
+6. Severity is uneven: lag same-day is nearly universal (selection effect: the method keeps same-day corrections). Rows that stayed uncorrected would not appear.
+7. Caveats: 12-08..12-10 mail-correction subject filter was narrow; log-only rows rely on the omnibus naming them. Rows marked ? are uncertain. Dedupe: PPM memo overclaims (Arch flag and PPM fix) counted once; Lead 2601 "reason written as fact" and HOST 2601 corrections counted once; the prior 65-correction count included rulings/opinions removed here.
+8. Rows per 100 mails are not comparable across days: 12-04/05 55 rows in 898 mails (6.1), 12-06/07 20 in 330 (6.1), 12-08..10 27 in 278 (9.7), but later days were found mostly via omnibus self-reports, not subject grep, and 12-04..07 mail rows come from the prior subject-grep.

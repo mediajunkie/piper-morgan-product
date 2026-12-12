@@ -1403,3 +1403,12 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
   - `gh` counts lag after edits;
   - ruff before a script commit;
   - check an issue's milestone before naming it (12-10: I called 2490 Production; it's Fast Follow).
+
+**State at 12-11 STOP (21:33 fire); the session log `dev/2026/12/11/2026-12-11-0633-ppm-code-log.md` holds the day.**
+- **Plan (12-12 13:51):** Total 404, matching `gh` (closed and marked today: 2528, 2564, 2631, 2632, 2638, 2636, 2642, 2644, 2624; placed 2638 in H, 2639 to 2644, 2646 and 2647 in Q; 2645, 2648, 2649 to Ongoing); map v381 (artifact version id `1797112277-47f3`, base_version for the next publish). Section counts E 46, D 37, H 57, Doc 22, Q 52, M 9. Beta serves a3a1e7a5d4 (promotion 41). Sprint 4 goal 6 (stretch, CIO) added. 2625: deleted from main after the private copy; closes on CXO's briefing line and the Dependabot re-scan. xian 12-12: Terms undo for to-dos only.
+- **Closed today and marked:** 2604, 2602, 2620, 2623, 2617, 2619, 2578, 2587, 2594, 2595, 2601, 1516, 2621.
+- **Rows to mark when Lead closes them:** 2622 (waits on xian's one-off purge: count, HOST's go, `--write`; and `feedback.conversation_context_not_empty` reading 0, OWED key 2622-feedback-context); 2618 (xian's phone check); 2632 and 2631 (landed 6e777d74bf; promotion tonight or 12-12 from 07:00; then Web's served check and keyboard walk). 2632 is a sprint 4 pull-in that does not slide.
+- **Steps:** 2580 step 1 landed and validated (f5e6350ab4), rides the same promotion; step 2 is Lead's. 2582 step 2 gate is xian's two log-count reads on 12-12, at least 8 h apart, the first after 09:00.
+- **Goal 4 met:** projects epics 2628 (P1), 2629 (P2), 2630 (P3) in E; order to xian via Exec 01M9M2HABD: P3 any time, P1 after D4, P2 after P1. 2626 (archive and rename, split from 1516) in E.
+- **Waiting on xian via Exec:** 2625 (01M9KAR1WV); 2267 three-step sign-in (01M9KH9AYM); 2624 and 2603 installs; 2622's purge; the Fly snapshot read (five-day backup figure); the 2582 log reads; 2618's phone check; the counts command; plus the carried items (scope line, posture, Terms card and undo, vendor facts, five rows).
+- **Next owed by PPM:** the 2063 packet with Docs by Thu 12-17; the first Thursday checkbook on 12-17.

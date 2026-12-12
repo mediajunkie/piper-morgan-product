@@ -29,14 +29,20 @@
 - Run the full suite once with that event counted. Leave it on beta for a day of normal use.
 - Expected: mismatches in tests, zero on hosted. If hosted shows any, that entry point is found and fixed first, and the rest of the plan waits.
 
-**Step 1: give tests one loop per session, or a per-loop engine for tests only.**
+**Amended 2026-12-11 (Arch, after step 0's count):** the suite already bypasses the global engine on the `session_scope` path, through conftest's autouse `_1452_session_scope_nullpool` fixture (a NullPool engine per test). Step 0 counted 2 mismatches on a clean suite (one each from `schema_validator` and `ethics_audit_cleanup_job`), with the weak-reference comparison. "Mismatches expected in tests" was wrong. The revised step 1 is below; the original text follows it, superseded.
+- A total-calls counter sits beside the mismatch counter (`get_session calls: N, loop mismatches: M`), so the suite's number has a denominator.
+- Step 1 is now: trace why each of the two stray callers reaches `get_session` past the fixture, and fix it. Then the suite reads 0. The fixture stays; no run without it.
+- The gate before step 2 is beta's log after step 0's promotion (34, `27c7a63734`, 12-11 16:45 PST). Fly's log buffer may not hold a day, so xian reads it twice on 12-12, at least 8 hours apart, with HOST's command (a count, the buffer's span and the caller values). The gate passes on 0 mismatch lines in both reads, with the spans covering some signed-in use. Any mismatch stops the plan until that caller is fixed.
+- Step 4's suite pin guards callers that bypass `session_scope`; beta's log guards the server.
+
+**Step 1 (original, superseded 2026-12-11): give tests one loop per session, or a per-loop engine for tests only.**
 - Preferred: a test-session-scoped event loop in conftest. pytest-asyncio 0.21's `event_loop` fixture can be overridden at session scope. The global engine then lives on one loop for the whole run.
 - If test isolation needs per-test loops, the fallback is an autouse fixture that disposes the global engine after each test (`await db.close()`), so the next test opens a fresh one on its own loop.
 - Either way, the full suite with step 0's counter must read **zero** mismatches before step 2.
 
 **Step 2: own the engine in the server's lifespan.**
 - `web/startup.py`'s lifespan calls `await db.initialize()` at start-up and `await db.close()` at shutdown, so the engine is created on the server's loop, once.
-- The seven hand-written `await db.initialize()` calls stay as harmless no-ops (they return early when initialized). They are removed in step 4.
+- The 16 hand-written `await db.initialize()` calls in services and web (files.py 8, auth.py 5, user_timezone.py 2, user_context_service.py 1; counted 12-11, the plan first said seven) stay as harmless no-ops (they return early when initialized). They are removed in step 4.
 - Add `read_scope()` (or `session_scope(commit=False)`) next to `session_scope()`.
 
 **Step 3: move the call sites behind a ratchet.**

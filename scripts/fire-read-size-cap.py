@@ -29,8 +29,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 # path -> ceiling in bytes. Set 2026-12-11 at the files' sizes that day (wc -c).
+# 2026-12-11, 2606 part two: the skill cut to the procedure, 84681 -> 22455 (HOST and Arch read it).
 CEILINGS = {
-    ".claude/skills/duty-cycle-tick/SKILL.md": 84681,
+    ".claude/skills/duty-cycle-tick/SKILL.md": 22455,
     "CLAUDE.md": 16230,
 }
 # A file may sit this far under its ceiling before the ceiling must come down, so a small cut

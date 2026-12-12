@@ -42,7 +42,31 @@
 set -u
 
 top="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
-checker="$top/scripts/check_autoclose_keywords.py"
+# GUARD_ROOT (item 10, step 3): the repo this hook file lives in, assigned unconditionally from the
+# hook's own path, never read from the environment (HOST 01M9M48D9D, Arch 01M9M4E6FF). Under
+# core.hooksPath=<deploy clone>/scripts/git-hooks it is the clone, so the guards below run main's
+# reviewed copy while still checking this worktree. Under .git/hooks (the old route) it is this
+# worktree, exactly as before.
+GUARD_ROOT=""
+hook_dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd -P)"
+case "$hook_dir" in
+  */scripts/git-hooks) GUARD_ROOT="${hook_dir%/scripts/git-hooks}" ;;
+esac
+top_p="$(cd "$top" 2>/dev/null && pwd -P)"
+[ -n "$GUARD_ROOT" ] || GUARD_ROOT="$top_p"
+export GUARD_ROOT
+# On the clone route a missing guard file means the clone is broken, so the hook refuses rather
+# than waving the commit or push through (HOST 01M9M5NSNC). The old route keeps today's behaviour.
+guard_missing() {
+  if [ "$GUARD_ROOT" != "$top_p" ] && [ ! -f "$1" ]; then
+    echo "❌ $(basename "$0"): REFUSED. A guard file is missing from the guard clone: $1" >&2
+    echo "   The clone at $GUARD_ROOT is incomplete; tell HOST and Pard. Recovery: the card's" >&2
+    echo "   'git config --unset core.hooksPath' line puts the old hooks back." >&2
+    exit 1
+  fi
+}
+checker="$GUARD_ROOT/scripts/check_autoclose_keywords.py"
+guard_missing "$checker"
 [ -f "$checker" ] || exit 0
 msgfile="${1:-}"
 [ -n "$msgfile" ] && [ -f "$msgfile" ] || exit 0
