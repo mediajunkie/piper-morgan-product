@@ -67,6 +67,7 @@ Its methods group by name into these families (a heuristic split by name; it is 
 - The full suite and the corpus run are unchanged: same pass count, same skip count, no new xfail.
 - The ceiling is lowered to the measured count.
 - `git diff --stat` shows moves and imports only (moved bodies byte-identical, checked by a diff of each moved function's text between old and new place).
+- The "moved bodies identical" row is checked by `scripts/check_chat_move.py BASE HANDLERS_FILE` (added with step 1 by Lead): it compares each moved function's syntax tree with the method at the base ref, each delegator's shape and signature, and that nothing else in the chat module changed.
 - No route, dispatch site or reply text changed.
 - Each step is one landing; I validate it against this plan.
 
