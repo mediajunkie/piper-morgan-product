@@ -19,6 +19,8 @@ const {
   RAIL_DELETE_CONFIRM,
   RAIL_DELETE_FAILED_TITLE,
   RAIL_DELETE_FAILED_MESSAGE,
+  RAIL_DELETE_UNKNOWN_TITLE,
+  RAIL_DELETE_UNKNOWN_MESSAGE,
 } = require(path.join(__dirname, '../../../web/static/js/rail-chat-delete.js'));
 
 const CONV = { id: 'c-123', title: 'Quarterly plan <b>draft</b>' };
@@ -117,6 +119,11 @@ test('a 404 means it is already gone: the rail refreshes and nothing is reported
   expect(Dialog.alert).not.toHaveBeenCalled();
 });
 
+test("the failure words are CXO's", () => {
+  expect(RAIL_DELETE_FAILED_TITLE).toBe("That conversation wasn't deleted");
+  expect(RAIL_DELETE_FAILED_MESSAGE).toBe('Nothing was removed. Try again in a moment.');
+});
+
 test('a server error says nothing was removed and leaves the rail alone', async () => {
   localStorage.setItem('piper_active_conversation_id', CONV.id);
   Dialog.confirm.mockResolvedValue(true);
@@ -131,26 +138,44 @@ test('a server error says nothing was removed and leaves the rail alone', async 
   expect(localStorage.getItem('piper_active_conversation_id')).toBe(CONV.id); // still there
 });
 
-test("a 409 shows the route's own vetted line", async () => {
+test('a 409 means two deletes raced and it is gone: the row goes and nothing is reported', async () => {
   Dialog.confirm.mockResolvedValue(true);
   fetch.mockResolvedValue(response(409, { detail: 'That conversation has already been deleted.' }));
-  expect(await deleteRailConversation(CONV, jest.fn())).toBe('failed');
-  expect(Dialog.alert).toHaveBeenCalledWith({
-    title: RAIL_DELETE_FAILED_TITLE,
-    message: 'That conversation has already been deleted.',
-  });
+  const onDeleted = jest.fn();
+  expect(await deleteRailConversation(CONV, onDeleted)).toBe('deleted');
+  expect(onDeleted).toHaveBeenCalled();
+  expect(Dialog.alert).not.toHaveBeenCalled();
 });
 
-test('a network failure is a failure, not a delete', async () => {
+test("no reply does not claim nothing was removed: it says we couldn't tell", async () => {
+  localStorage.setItem('piper_active_conversation_id', CONV.id);
   Dialog.confirm.mockResolvedValue(true);
   fetch.mockRejectedValue(new Error('offline'));
   const onDeleted = jest.fn();
-  expect(await deleteRailConversation(CONV, onDeleted)).toBe('failed');
+  expect(await deleteRailConversation(CONV, onDeleted)).toBe('unknown');
   expect(onDeleted).not.toHaveBeenCalled();
+  expect(Dialog.alert).toHaveBeenCalledTimes(1);
   expect(Dialog.alert).toHaveBeenCalledWith({
-    title: RAIL_DELETE_FAILED_TITLE,
-    message: RAIL_DELETE_FAILED_MESSAGE,
+    title: "We couldn't confirm the delete",
+    message: "We couldn't tell whether it was deleted. Reload the page to check.",
   });
+  expect(RAIL_DELETE_UNKNOWN_TITLE).toBe("We couldn't confirm the delete");
+  expect(RAIL_DELETE_UNKNOWN_MESSAGE).toBe(
+    "We couldn't tell whether it was deleted. Reload the page to check."
+  );
+  expect(localStorage.getItem('piper_active_conversation_id')).toBe(CONV.id); // not forgotten
+});
+
+test("deleting another conversation leaves the open chat's cached transcript alone", async () => {
+  localStorage.setItem('piper_active_conversation_id', 'the-open-one');
+  localStorage.setItem('piper_chat_history', '[open chat]');
+  Dialog.confirm.mockResolvedValue(true);
+  fetch.mockResolvedValue(response(200, {}));
+  const onDeleted = jest.fn();
+  await deleteRailConversation(CONV, onDeleted);
+  expect(onDeleted).toHaveBeenCalledWith(false);
+  expect(localStorage.getItem('piper_chat_history')).toBe('[open chat]');
+  expect(localStorage.getItem('piper_active_conversation_id')).toBe('the-open-one');
 });
 
 test('clicking the button asks; it does not follow the row link', async () => {

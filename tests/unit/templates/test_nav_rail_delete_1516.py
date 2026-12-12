@@ -118,5 +118,11 @@ def test_a_failed_delete_is_shown_without_the_toast_partial(delete_js):
     """A toast needs ``components/toast.html`` on the page, and 12 of the 36 pages that carry
     the rail do not include it: there a failure would show nothing. ``Dialog.alert`` builds
     its own element."""
-    assert "Dialog.alert({ title: RAIL_DELETE_FAILED_TITLE, message: line })" in delete_js
-    assert "Toast" not in delete_js.split("*/", 1)[1].replace("A toast needs the toast partial", "")
+    assert "Dialog.alert({ title: title, message: message })" in delete_js
+    assert "Toast" not in delete_js.replace("A toast needs the toast partial", "")
+
+
+def test_the_open_chats_cached_transcript_goes_only_with_the_open_conversation(delete_js):
+    """``piper_chat_history`` is the open chat's cache (chat.js). Arch's read of 1516."""
+    assert delete_js.count("piper_chat_history'") == 1
+    assert "if (wasCurrent) localStorage.removeItem('piper_chat_history');" in delete_js
