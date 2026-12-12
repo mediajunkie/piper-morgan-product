@@ -63,7 +63,34 @@
 
 /* Conversation list (Slack-style) */
 .nav-rail-chats { display: flex; flex-direction: column; gap: 2px; }
+/* Issue 1516: a row is the conversation's link and its delete button. */
+.nav-rail-chat-row { display: flex; align-items: center; gap: 2px; border-radius: var(--border-radius-md); }
+.nav-rail-chat-row:hover { background: var(--color-nav-item-hover); }
+.nav-rail-chat-delete {
+  flex: 0 0 auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: var(--border-radius-md);
+  background: transparent;
+  color: var(--color-nav-text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;  /* shown on hover or focus below; always shown where there is no hover */
+}
+.nav-rail-chat-row:hover .nav-rail-chat-delete,
+.nav-rail-chat-row:focus-within .nav-rail-chat-delete { opacity: 1; }
+.nav-rail-chat-delete:hover,
+.nav-rail-chat-delete:focus-visible { color: var(--color-nav-text); background: var(--color-nav-item-active); }
+.nav-rail-chat-delete:focus-visible { outline: 2px solid var(--color-nav-text); outline-offset: -2px; }
+@media (hover: none) {
+  /* Touch: no hover to reveal it, and a finger needs 44px. */
+  .nav-rail-chat-delete { opacity: 1; width: 2.75rem; height: 2.75rem; }
+}
 .nav-rail-chat-item {
+  flex: 1 1 auto;
+  min-width: 0;
   display: block;
   padding: 0.35rem var(--space-sm);
   border-radius: var(--border-radius-md);
