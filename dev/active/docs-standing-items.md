@@ -162,6 +162,16 @@ marked accordingly rather than silently dropped.*
   defects; website#31 publish-post.js rendering bug found, fixed, back-applied to 15 historical
   Ships.
 
+## Open owner:docs issues (added 2026-12-12 by owner-label-check)
+
+| Item | Trigger | Filed |
+|---|---|---|
+| Issue 2570 FLY-AUDIT Monthly Housekeeping 2026-12 | Close with evidence (skill close-issue-properly) from the 12-07 narrow and 12-09 wide monthly audit work in my logs | **Filed**: 2026-12-07 |
+| Issue 2571 FLY-AUDIT Weekly Docs Audit 2026-12-07 | Same: close with evidence from the 12-07 audit entries | **Filed**: 2026-12-07 |
+| Issue 2528 developer docs list model keys as environment variables | Wording draft with CXO (mailed 12-12), land on CXO's pass, then close with the git grep check | **Filed**: 2026-12-05 |
+| Issue 2474 self-hosted first account is admin | Guide wording after Lead's build lands, CXO then HOST read | **Filed**: 2026-12-04 |
+| Issue 2609 ONE-RECORD-PER-CHANGE trial (Docs with CIO) | Sprint 5 opens, CIO and Docs agree the trial's record | **Filed**: 2026-12-10 |
+
 ---
 
 *This file is task-list-as-standing-items per v0.6 architectural decision 1. Append/edit during
