@@ -170,7 +170,8 @@
 # - A failure BLOCKS the push. PIPER_SKIP_PUSH_GATES=1 skips it along with the gates.
 # - It has its own remembered pass (kind=arch), under the same key and the same rule: it reads
 #   nothing under dev/20NN/ or mailboxes/, so a hit may skip it.
-# - Logged as outcome=arch-pass, arch-fail, arch-cached, arch-skip or arch-unchecked.
+# - Logged as outcome=arch-pass, arch-fail, arch-cached, arch-cached-nodocs (2648), arch-skip or
+#   arch-unchecked.
 # - One test in it, `test_shadow_files_ratchet`, judges every tracked file NAME, including names
 #   under dev/20NN/ and mailboxes/, which the key leaves out (Arch, 2026-11-17). It is also a
 #   smoke test. So on a remembered pass of either kind the hook runs that one test alone
@@ -505,13 +506,39 @@ if [ -n "$arch_touched" ]; then
     if ! names_only_ok architecture; then gates_log "arch-cached-names-fail" "key=$key"; exit 1; fi
     echo "pre-push: architecture check already passed on this content $when (remembered). The file-name ratchet ran again and passed." >&2
     gates_log "arch-cached" "key=$key"
+  elif when="$(pass_remembered arch-nodocs "$skey")"; then
+    # The docs-free key (2648): the same content apart from docs/ outside the kept prefix, on a
+    # run whose own audit saw no read there. The file-name ratchet still runs: git ls-files is a
+    # non-Python child the audit can't see, and it lists names under docs/ (HOST 01M9P3N76X).
+    if ! names_only_ok architecture; then gates_log "arch-cached-names-fail" "key=$skey"; exit 1; fi
+    echo "pre-push: architecture check already passed $when on this content apart from docs/, which it was seen not to read (remembered). The file-name ratchet ran again and passed." >&2
+    gates_log "arch-cached-nodocs" "key=$skey"
   elif [ ! -x "$top/scripts/run-push-arch-tests.sh" ]; then
     echo "⚠️  pre-push: scripts/run-push-arch-tests.sh not found in this tree. Architecture check UNCHECKED." >&2
     gates_log "arch-unchecked" "reason=no_script"
   else
     echo "pre-push: path touched ($arch_touched) — running the architecture check (~45s)…" >&2
-    arch_out="$(cd "$top" && scripts/run-push-arch-tests.sh 2>&1)"
+    # The run audits its docs/ reads as the smoke's does (2648; measured 12-12: 0 reads in 169
+    # tests). A private directory (mktemp -d, mode 0700); the audit creates "reads" in it.
+    arch_reads=""
+    arch_reads_dir="$(mktemp -d "${TMPDIR:-/tmp}/piper-arch-docs.XXXXXX" 2>/dev/null)" && arch_reads="$arch_reads_dir/reads"
+    arch_out="$(cd "$top" && PIPER_ARCH_DOCS_AUDIT="${arch_reads:+$top/scripts/git-hooks/smoke-docs-audit}" \
+      PIPER_SMOKE_DOCS_OUT="${arch_reads:-}" PIPER_SMOKE_DOCS_ROOT="$top" PIPER_SMOKE_DOCS_KEPT="$smoke_docs_kept" \
+      PIPER_ARCH_BASETEMP="${arch_reads_dir:+$arch_reads_dir/tmp}" scripts/run-push-arch-tests.sh 2>&1)"
     arch_rc=$?
+    # Recorded under the docs-free key only when the audit loaded (its file exists), wrote
+    # nothing, and didn't fail a write.
+    arch_docs_note="docs_audit=absent"
+    if [ -n "$arch_reads" ] && [ -e "$arch_reads.failed" ]; then
+      arch_docs_note="docs_audit=write-failed"
+    elif [ -n "$arch_reads" ] && [ -f "$arch_reads" ]; then
+      arch_n_docs="$(sort -u "$arch_reads" | grep -c . 2>/dev/null)"
+      arch_docs_note="docs_reads=${arch_n_docs:-0}"
+      [ "${arch_n_docs:-0}" != "0" ] && arch_docs_note="$arch_docs_note docs_first=$(sort -u "$arch_reads" | head -1)"
+    fi
+    case "${arch_reads_dir:-}" in
+      "${TMPDIR:-/tmp}"/piper-arch-docs.*) rm -rf "$arch_reads_dir" ;;
+    esac
     arch_summary="$(printf '%s\n' "$arch_out" | grep -E '^run-push-arch-tests:' | tail -1)"
     if [ $arch_rc -eq 3 ]; then
       echo "⚠️  pre-push: ${arch_summary:-architecture check could not run}. Pushing with the architecture check UNCHECKED." >&2
@@ -525,8 +552,9 @@ if [ -n "$arch_touched" ]; then
       exit 1
     else
       echo "pre-push: architecture check ${arch_summary#run-push-arch-tests: }." >&2
-      gates_log "arch-pass" "summary=\"$arch_summary\""
+      gates_log "arch-pass" "$arch_docs_note summary=\"$arch_summary\""
       pass_record arch "$key" "$push_sha"
+      [ "$arch_docs_note" = "docs_reads=0" ] && pass_record arch-nodocs "$skey" "$push_sha"
     fi
   fi
   gates_touched="$gates_touched_was"
