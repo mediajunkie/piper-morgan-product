@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 11 December</h1>
-<p class="meta">Exec · v1462, rebuilt 19:25 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1463, rebuilt 20:38 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -196,6 +196,15 @@
 
 <div class="card act">
 <ol>
+<li><b>Item 10, the guard switch: two pastes about 10 minutes apart. HOST and Arch passed every step.</b> Afterwards every commit and push on Amber runs main&rsquo;s reviewed checks from one copy, and a new check never needs your paste again. The copy only fetches a public repo, with no credential helper and no prompt, so it never reads your keychain.<br><b>1. Load the job that keeps the copy current</b> (every 5 minutes):
+<pre>cp ~/Development/mediajunkie/scripts/launchd/com.xian.piper-guards-ff.plist ~/Library/LaunchAgents/
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.xian.piper-guards-ff.plist</pre>
+Tell me &ldquo;loaded&rdquo;. <b>2. Wait</b> for Pard to confirm two clean runs, about 10 minutes. I&rsquo;ll tell you. <b>3. Then the switch:</b>
+<pre>git -C /Users/xian/Development/piper-morgan-product config core.hooksPath /Users/xian/Development/piper-guards/scripts/git-hooks</pre>
+HOST checks it afterwards. <b>If anything goes wrong, the undo</b> puts every worktree back on the old checks, which stay untouched for a day:
+<pre>git -C /Users/xian/Development/piper-morgan-product config --unset core.hooksPath</pre></li>
+<li><b>After the next beta update (tonight or tomorrow morning): rerun the counts once.</b> It&rsquo;s the same command as before, now with two credential lines that show only the kind of each name. Paste me the output:
+<pre>fly ssh console -a piper-morgan -C "python -m scripts.beta_counts_names_only"</pre></li>
 <li><b>Optional, one line (2622): the cleanup&rsquo;s write run.</b> The count found nothing to delete, and HOST says go. The write still deletes nothing, but it&rsquo;s the only run that prints the final check HOST wants before the /privacy line about the safety-check record goes live. Paste me its output, or tell me to skip it:
 <pre>fly ssh console -a piper-morgan -C "python -m scripts.purge_deleted_conversations_2622 --write"</pre></li>
 <li><b>Sat 12-12 morning, after the blog post: PZ&rsquo;s invite code, then the 2468 sitting (about 15 minutes).</b> Run both from <code>~/Development/piper-morgan-product</code>.<br><b>Code (Q8 and Q6 reads).</b> Mint one:
