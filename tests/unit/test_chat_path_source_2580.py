@@ -26,8 +26,10 @@ def test_today_the_chat_path_is_the_one_module():
 
 def test_function_source_matches_what_inspect_reads_today():
     """Same lines as ``inspect.getsource`` on the method, apart from the first line's indent."""
-    ours = cps.chat_path_function_source("_check_active_standup")
-    theirs = inspect.getsource(IntentService._check_active_standup)
+    # A method the plan leaves in the class until step 5 (the error result builder). Until
+    # step 2 this read ``_check_active_standup``, which moved with the standup family.
+    ours = cps.chat_path_function_source("_make_error_result")
+    theirs = inspect.getsource(IntentService._make_error_result)
     body = ours.split("\n", 1)[1]  # drop the header line
     assert [ln.strip() for ln in body.strip().splitlines()] == [
         ln.strip() for ln in theirs.strip().splitlines()
