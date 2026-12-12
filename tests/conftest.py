@@ -1075,6 +1075,21 @@ async def _1452_session_scope_nullpool(_1452_nullpool_engine, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
+# Issue 2582 step 1: no test leaves the global engine behind for the next one.
+# Before the test, an engine whose loop is gone is forgotten. After it, an engine
+# the test built on its own loop is closed there. The rule and its reasons are in
+# tests/utils/global_engine.py; a test that never touched ``db`` pays one read.
+# ---------------------------------------------------------------------------
+@pytest_asyncio.fixture(autouse=True)
+async def _2582_no_leftover_global_engine():
+    from tests.utils.global_engine import close_or_forget_global_engine
+
+    await close_or_forget_global_engine()
+    yield
+    await close_or_forget_global_engine()
+
+
+# ---------------------------------------------------------------------------
 # #1452: THE one test-user cascade delete. 26 FK references from 24 tables
 # point at users (information_schema-derived 2026-07-21); per-site cleanup
 # lists drift every time a table lands (personalization_contexts bit three
