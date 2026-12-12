@@ -51,6 +51,29 @@ Each step names its owner, what it produces, and the check that closes it. Steps
   - So step 3 starts with a per-hook table: each called script, which tree it must read, and whether it runs from the clone or from the seat's worktree. Arch and HOST read the table before any code.
   - The fallback stays: under `.git/hooks` (today's route), a hook behaves exactly as now.
 
+  **The table, first draft (CIO, 12-11, from grepping each hook and each script it calls).**
+
+  "Finds the repo by" means how the script locates the files it uses:
+  - "worktree" means `git rev-parse --show-toplevel` from the working directory, which is always the seat's worktree;
+  - "own folder" means its own path (`__file__` or `BASH_SOURCE`), which would be the clone if it ran from there.
+
+  | Hook | Script it calls | Finds the repo by | Kind | Proposed source |
+  |---|---|---|---|---|
+  | pre-commit | `.claude/hooks/check-branch.sh` (calls `stamp_check.py`, `roster_name_check.py`, `check-current-state.py`) | worktree | guard | the clone. Its internal calls must also use the clone: today it builds them from the worktree path. |
+  | pre-commit | `.claude/hooks/pre-commit-broad-staging-warn.sh` | worktree | advisory | the clone |
+  | pre-commit | `.claude/hooks/pre-commit-ruff-warn.sh` | worktree | advisory; item 9 makes it a refusal at push | the clone |
+  | pre-commit | `scripts/staged_credential_scan.py` and `.staged-credential-scan-baseline.txt` | own folder | guard and its data | the clone. It reads the index through the working directory, so the seat's staged change is still what it checks. To confirm in step 3's test. |
+  | commit-msg | `scripts/check_autoclose_keywords.py` | own folder | guard | the clone. It reads the message file named as its argument. |
+  | post-commit | `.claude/hooks/post-commit.sh` (heartbeat, ruff advisory) | worktree | not a guard | either; the clone for one copy |
+  | pre-push | `scripts/main-ci-status.sh` (the red-main verdict, 2603) | worktree | guard | the clone |
+  | pre-push | `scripts/run-push-gates.sh` and the gates it runs (concept links, mypy, bearer lint, ruff) | own folder | checks of what's pushed | **the seat's worktree**, as today. They must read the pushed tree, and CI on main runs the same gates as the backstop. |
+  | pre-push | `scripts/run-push-arch-tests.sh`, `ensure-pytest-env.sh`, the smoke tests and `smoke-docs-audit` | own folder or worktree | checks of what's pushed | the seat's worktree, as today |
+
+  **Reading of the table:**
+  - Four guards (check-branch, the credential scan, the auto-close checker, the red-main verdict), two advisories and post-commit move to the clone. The pushed-content checks stay where they are.
+  - The remaining weak point: a seat can weaken a pushed-content gate on its branch. CI on main is what catches that, and that's already true today.
+  - **What step 3's code has to do:** each hook sets `guard_root` from its own location and calls the guard rows from there. The guard scripts that build helper paths from the working directory (`check-branch.sh`, `main-ci-status.sh`) take `guard_root` from the environment when it's set, and fall back to today's behaviour when it isn't.
+
 **Step 2 status (12-11):** ready on branch `cio/guard-folder-step2` (`3ad05a4144`), held for HOST's diff. `commit-msg` changed mode only (content identical to `.git/hooks`). `post-commit` matches `.git/hooks` plus one `Concept:` comment line, which the concept-links ratchet requires. All 15 push gates passed. Diff: `git diff origin/main...cio/guard-folder-step2`.
 
 **Step 4: the CI checks.** Owner: CIO. Reader: HOST (a CI check is a guard).
