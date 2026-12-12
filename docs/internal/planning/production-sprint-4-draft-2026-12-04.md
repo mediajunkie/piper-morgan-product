@@ -30,7 +30,7 @@ From PPM's read at sprint 3's close (`sprint-4-goals-read-2026-12-10.md`); all t
 1. **Goal 1 adds three served defects:** the 2590 viewport tag (xian: "CXO's view is sound. I concur."), 2267 (email sign-in once a username is set), 2106 (GitHub create on the personal token). "Add."
 2. **Goal 2 shrinks to a rule:** the OpenAI parity work moves when an account on OpenAI hits it. "Yes agreed."
 3. **Goal 3 (export steps 1 and 2) stays, and is the first to slide.** "yes."
-4. **Goal 4 becomes xian's hand only** (the projects sketch); Exec keeps the reminder.
+4. ~~**Goal 4 becomes xian's hand only** (the projects sketch); Exec keeps the reminder.~~ **Moot (xian 12-11 evening, via Exec 01M9M0W3XF, PPM `18:22`):** "Not sure there is a project sketch to narrate. I think that was my misunderstanding that we were discussing the document sketch at the time, which was proven moot." Goal 4 has no open hand for xian; Exec has dropped the reminder. Nothing else in sprint 4 rests on it.
 5. **The review's fixes stay first:** 2578 and 2577 from the Thu 21:00 reset, then the step 0s of 2580 and 2582, 2588, 2594 and 2595, 2601.
 6. **The Terms legal review (2063) starts:** Docs (owner) and PPM prepare the packet by **Thu 12-17**; xian engages the review. "yes agreed."
 7. **The board:** xian renames the "Sprint" field to "Epic" and adds a two-week-sprint field; PPM fills it for this sprint's set and reconciles again.

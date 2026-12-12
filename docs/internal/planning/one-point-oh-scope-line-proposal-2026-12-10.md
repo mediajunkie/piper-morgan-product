@@ -26,7 +26,7 @@
 ## What moves out (proposed for Fast Follow; xian decides)
 
 - **D5 to D8:** search across every document, what Piper kept made visible, long files read in pieces, the viewer. The exception is any piece learning needs.
-- **V4** (one cadence) and **P1 to P3** (projects, after his sketch).
+- **V4** (one cadence) and **P1 to P3** (projects; no sketch gates them, xian 12-11).
 - **Customer feedback, federated plus native** (proposed 12-10): first after 1.0, unless he puts it in.
 - **The connector writes beyond the first** (1702 onward). 1701 stays if G6 is inside 1.0.
 - **The OpenAI parity work**, under the rule he ratified: it moves only when an account on OpenAI hits it.
