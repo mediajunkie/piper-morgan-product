@@ -550,3 +550,7 @@ When a card asks xian to run commands, put them in **one copyable block** in the
   (coordinated with CIO) would make the verification pass mechanical rather than manual.
 - **Adapt freely.** The "On your plate (non-cohort)" section, the exact role list, and the cadence are
   starting points. Shape them to how org-attention oversight actually works in your cycle.
+
+## Version stamp
+
+Bump the rollup's `vN, rebuilt HH:MM PST Day MM-DD` line only with `scripts/exec-rollup-bump.py` (add `--new-day` at the first rebuild of a day). It takes the time from the Pacific clock in the same command, so the stamp is never typed. Added 2026-12-12 after Exec typed 06:30 and 06:33 while the clock read 06:26.
