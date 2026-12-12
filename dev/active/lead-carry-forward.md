@@ -1,18 +1,17 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
-## STATE 2026-12-12 07:00 (read this first)
+## STATE 2026-12-12 12:48 (read this first)
 
-- **Model:** Fable 5.2. Log: `dev/2026/12/12/2026-12-12-0637-lead-code-log.md`. START ran at 06:36 on a mail wake.
-- **This file was cut down on 12-12** from 143 blocks (398,372 bytes). Older blocks are in git history (`git log -- dev/active/lead-carry-forward.md`) and in each day's session log.
-- **Beta serves `83c47a052e`** since 07:27 PST 12-12 (run 48991263918). It carries 2632, 2631, 2580 step 1, 2582 step 1, the credential count and 2564. Served note 01M9NDX5G7W1AZP9DXXC0NWA9C.
-- **2564:** landed and served, In Review; waits on Arch's read of the landing (01M9NBCDGYS6VQDD0DWCJRZQ2E). Then close with `close-issue-properly`.
-- **2636:** both branches on main (`6740f497c3`, `215cea1840`), not served. Next: promotion, Web's served clicks on the Revoke and Remove buttons, the greeting and the issue card; then the account on the issue and close. **Detail in mail only until served.** 2638 rode the second branch and closes as landed. 2632 waits on HOST's "close". 2580 step 2 (standup) is drafted, uncommitted, in `../lead-2460b`.
-- **Asked after the promotion:** Web's served check for 2632 and keyboard walk for 2631; HOST's read of served pages; CXO's line on the button's look; then the full account on 2632 and close both. xian's counts run through Exec; any `uuid_not_a_current_user` row goes to HOST the same turn.
-- **Next unblocked build:** 2580 step 2 (Arch: mine to start), in `../lead-2460b`. Then 2627, 2616 (needs Arch's shape; a migration).
-- **Waiting on others, all asked:** 2622 (HOST's go for xian's `--write`, HOST's two reads); 2618 (xian's phone check, 01M9M2217X); 2582 step 2 (two beta log reads today, xian through Exec, 01M9M249K4); 2531 (a GitHub reconnect on a seat account; carded by Exec as no rush).
-- **Waiting on xian (through Exec), from before:** 2577's yes; the MCP app's deploy (2614); 2590's phone check; 2625; 2267's own sign-in. Waiting on time: 2586's coverage floor.
-- **Known red on Amber only:** `test_commit_message_shapes_1934::test_commit_msg_hook_is_a_git_hook_and_any_install_matches_source` until xian's hooks switch (CIO, 01M9M866EB).
-- **To watch:** a collection run with `-o addopts=""` shows 29 false errors; collect with the project's own options. Count nothing from memory.
+- **Model:** Fable 5.2. Log: `dev/2026/12/12/2026-12-12-0637-lead-code-log.md`. Fires today so far: START 06:36, WORK 09:46 and 12:46. The 21:46 fire is the STOP.
+- **Beta serves `83c68b8f5e`** (promotion 40, 10:47 PST). On main and not on beta: 2580 step 2 documents and calendar (`890bed7d85`), 2644 (`b7eeaef9a4`).
+- **FIRST: promote 2644.** `MIGRATION_APPROVED=no scripts/promote_precheck.sh`; it read NOT READY at 12:37 only for Tests on staging's commit and a deploy run in progress. On READY: re-read the inbox, dispatch in its own command, verify beta's sha, tell HOST and Arch. Then, with HOST's word already given (01M9P00MDF), one count on beta: one public route, 110 requests, status codes only (script `rate_phase.sh` in the session scratchpad; phase B is the telling one).
+- **THEN land the batch** in `../lead-2261` on `lead/combined-suite` (tip `337208c76e`): the sign-in log follow-up `9e0543225b`, 2645 (`376d548771`, `eebb5a49ea`), the 2582 health counts `24715f01e3`. All reviewed by HOST and Arch. Suite result file `full-combined.txt` in the session scratchpad `2564/` folder, for commit `e072054ee3`: 25,724 passed, 0 failed. Merge main, then `scripts/push-main.sh --suite-result <that file>` as its own command, never during a promotion. If the scratchpad is gone, rerun the suite.
+- **2644 detail stays in mail** until it is served on beta; issues 2644, 2646, 2643 and 2640 stay neutral. After beta serves it, the full account may go on 2644 and it closes with `close-issue-properly`.
+- **Next builds, in order:** 2646 sign-in limit (per account first; HOST's numbers 01M9NXBYMR, CXO's lines 01M9NXFTPD, Arch's mechanism 01M9NX7KEA, served test on a tester-owned name on HOST's word 01M9NXYMWY; after 2644 is on beta); 2580 step 2 todos and lists, then projects (mover scripts in the scratchpad; rules in the plan and in today's log); 2643 (needs Arch's word on a job or migration; add an `mcp_oauth_clients` rows line to the counts script in the same change); 2640 (diff to HOST first; fake values built at run time).
+- **2582 gate:** once the health counts are served, two `curl https://beta.pipermorgan.ai/health` reads at least 8 h apart, `db_sessions_since_start` rising, `loop_mismatches_since_start` 0, no restart between. HOST reads them. xian's run 2 tonight is the same log command.
+- **Waiting on others, all asked:** 2564 close (Arch's read, 01M9NBCDGY); 2641 consent-page row (xian's optional sitting, Exec's card); 2622 (HOST's go); 2618 (xian's phone check); 2531; 2614; earlier xian items through Exec (2577, 2590, 2625, 2267); 2586.
+- **Rule from today:** a landing is its own command after the suite verdict is read; use `push-main.sh --suite-result` once 2645 is on main.
+- **Known red on Amber only, intermittent:** `test_commit_message_shapes_1934::test_commit_msg_hook_is_a_git_hook_and_any_install_matches_source`.
 
 ## STATE 2026-12-11 19:24 (superseded by the block above)
 
