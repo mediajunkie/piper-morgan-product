@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1495, rebuilt 14:21 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1496, rebuilt 14:31 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -153,6 +153,13 @@
 
 <div class="card act">
 <ol>
+<li><b>Seat settings tidy-up from HOST&rsquo;s permissions read (2611), a few minutes in a text editor.</b> Seats never edit their own rules, so these are yours.
+<ol class="steps">
+<li>In <code>~/Development/piper-morgan-worktrees/lead/.claude/settings.local.json</code>, delete the two allow lines that start <code>Bash(ssh -o BatchMode=yes</code> and <code>Bash(scp -o BatchMode=yes</code>. Lead: nothing needs them; they date from the July host, before Fly.</li>
+<li>In <code>~/Development/piper-morgan-worktrees/pa/.claude/settings.local.json</code>, delete the allow line <code>"Bash(scripts/deploy-mcp.sh)"</code> and keep the <code>--dry-run</code> one. PZ hasn&rsquo;t run the plain form since 11-03; real MCP deploys are yours.</li>
+<li>Two questions first (answer me): did you mean Web to read its test account&rsquo;s credentials file? And drop the shared layer&rsquo;s read of your Downloads folder? Then one more line each, which I&rsquo;ll give you.</li>
+<li>Separately: does the old July droplet still exist, holding a copy of the app or its data? Lead doesn&rsquo;t know; if it does, it&rsquo;s outside the custody record.</li></ol>
+Tell me when done; HOST checks by running the listing again.</li>
 <li><b>The OpenAI test for the Terms (about 15 minutes, schedule when you like; HOST&rsquo;s route, Lead&rsquo;s steps).</b> One chat on beta answered by OpenAI lets the Terms name &ldquo;Anthropic or OpenAI&rdquo;. The key never goes to a seat, a mail, a log or this page.
 <ol class="steps">
 <li>Signed in to beta as yourself, open https://beta.pipermorgan.ai/settings/llm-keys and read the &ldquo;Your stored keys&rdquo; table. <b>No Anthropic row:</b> use your own account. <b>An Anthropic row:</b> don&rsquo;t remove it; use a fresh account instead, which takes one more invite (mint it as you did PZ&rsquo;s, send me the masked form, then sign up yourself and choose OpenAI at setup). An account holding only an OpenAI key can&rsquo;t be answered by anything else; there&rsquo;s no switch.</li>
