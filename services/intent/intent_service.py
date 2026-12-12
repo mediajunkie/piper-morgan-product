@@ -14353,7 +14353,7 @@ class IntentService:
         )
 
     async def _handle_create_issue(
-        self, intent: Intent, workflow_id: str, session_id: str, user_id: str = None
+        self, intent: Intent, workflow_id: str, session_id: str, user_id: Optional[str] = None
     ) -> IntentProcessingResult:
         """
         Handle create_issue/create_ticket action.
