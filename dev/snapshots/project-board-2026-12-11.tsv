@@ -2422,3 +2422,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2623	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Privacy settings page calls Documents 'the Files page' and Learning 'the learning dashboard'	UX,owner:lead		COMPLETED
 2624	OPEN	Production	PROD-TECHDEBT - General Cleanup	MIGRATION-GREEN-BRANCH-HOOK: pre-push refuses a migration to main unless its tip has a green Tests run (2603 follow-up)	owner:cio		
 2625	OPEN	Production	PROD-TECHDEBT - General Cleanup	MOBILE-POC-LOCKFILE: the skunkworks mobile prototype's lock file holds 161 open Dependabot alerts; delete the prototype or keep it	owner:lead		
+2626	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	CONVERSATION-ARCHIVE-RENAME: the rail has no archive or rename (split from 1516); archive needs a way back	journey:manage-my-data,owner:ppm,surface:web		
