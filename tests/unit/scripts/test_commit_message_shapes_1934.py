@@ -19,6 +19,7 @@ test_check_autoclose_keywords_1691.py and test_bearer_credential_in_commit_messa
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -190,6 +191,41 @@ def test_proposed_commit_msg_hook_passes_a_safe_message():
     assert r.returncode == 0, (r.stdout, r.stderr)
 
 
+def main_commit_msg() -> str:
+    """origin/main's commit-msg hook, as of this worktree's last fetch."""
+    return subprocess.run(
+        ["git", "show", "origin/main:scripts/git-hooks/commit-msg"],
+        capture_output=True,
+        text=True,
+        cwd=REPO,
+        check=True,
+    ).stdout
+
+
+def clone_route_problem(hook: Path, main_text: str):
+    """None when the hook git runs under core.hooksPath is main's copy and runnable."""
+    if not (hook.is_file() and os.access(hook, os.X_OK)):
+        return f"{hook}: missing or not executable"
+    if hook.read_text() != main_text:
+        return f"{hook}: differs from origin/main's copy (as of the last fetch)"
+    return None
+
+
+def test_clone_route_check_refuses_an_edited_worktree_copy(tmp_path):
+    """Arch 01M9M8NCHB: a hooksPath into a seat's worktree, with a branch-edited hook, is red."""
+    main_text = main_commit_msg()
+    hook = tmp_path / "scripts" / "git-hooks" / "commit-msg"
+    hook.parent.mkdir(parents=True)
+    hook.write_text(main_text)
+    hook.chmod(0o755)
+    assert clone_route_problem(hook, main_text) is None
+    hook.write_text(main_text + "exit 0\n")
+    assert "differs from origin/main" in clone_route_problem(hook, main_text)
+    hook.write_text(main_text)
+    hook.chmod(0o644)
+    assert "not executable" in clone_route_problem(hook, main_text)
+
+
 def test_commit_msg_hook_is_a_git_hook_and_any_install_matches_source():
     """The candidate was adopted: xian installed it in the shared .git on 2026-10-15
     (docs/internal/operations/commit-message-guards.md, doorway 3). It stays a git hook,
@@ -201,6 +237,19 @@ def test_commit_msg_hook_is_a_git_hook_and_any_install_matches_source():
     common_dir = subprocess.run(
         ["git", "rev-parse", "--git-common-dir"], capture_output=True, text=True, cwd=REPO
     ).stdout.strip()
+    # Item 10 (12-11): the active hook is the one git runs. Under core.hooksPath (the guard clone,
+    # step 6) its bytes must equal origin/main's copy (HOST 01M9M8QAW7, Arch 01M9M8NCHB, option b):
+    # a hooksPath into a seat's worktree, whose copy a branch can edit, then fails. Under the old
+    # route (.git/hooks) the installed copy must still match this worktree's source, as before.
+    hooks_path = subprocess.run(
+        ["git", "config", "--get", "core.hooksPath"], capture_output=True, text=True, cwd=REPO
+    ).stdout.strip()
+    if hooks_path:
+        active = Path(hooks_path).expanduser()
+        active = active if active.is_absolute() else REPO / active
+        problem = clone_route_problem(active / "commit-msg", main_commit_msg())
+        assert problem is None, problem
+        return
     installed = Path(REPO / common_dir / "hooks" / "commit-msg")
     if installed.exists():
         assert installed.read_text() == COMMIT_MSG_HOOK.read_text()
