@@ -460,3 +460,7 @@ Exec 01M9GK730A, from xian: the post why-i-created-an-ai-chief renders only a sh
 ### OWED[key: web-2267-email-signin; to: PPM; by: trigger: xian runs the steps or a helper mode is allowed (via Exec)]
 **Filed**: 2026-12-11
 2267 served check (email sign-in after a username is set) needs a password sign-in a seat never does (ADR-084). Option A (xian runs three steps) agreed by PPM and sent to Exec for xian (13:53). If xian's result comes to Web, quote it to Lead (pass closes the issue; fail goes to Lead).
+
+### Held: conversation-delete sentence on /terms and /privacy (2622)
+**Filed**: 2026-12-11
+Text: Arch's paragraph (01M9KRTD0S) with CXO's numberless backup clause: "Piper's backups can still hold a copy for a short time after you delete. We don't use them for anything but restoring after a failure." /privacy adds "Piper also keeps a bare record that a safety check ran, with none of your words in it." Replaces Comms' interim /privacy sentence. Lands when: 2622 served on beta AND HOST has read the one-off script's count output (HOST 01M9KT518N). "for a short time" becomes "for up to about five days" on /terms, /privacy, account page and key line together only after HOST's live snapshot read (xian's hand, via Exec). Comms runs the served check on /privacy after. Conflict to settle at landing: Comms (16:16) says not before the five-day read; CXO (16:23, later) says ship numberless if the read isn't back.
