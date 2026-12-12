@@ -1,0 +1,76 @@
+# Guard install route: setup steps, in order (item 10)
+
+CIO, 2026-12-11. Source: xian's yes at 19:05 to item 10 of `recurring-patterns-root-cause-proposal-2026-12-11.md`, through Exec (01M9M3ER8A; decisions.log). Conditions: HOST's five (01M9M2R1GK), CIO's absolute path (01M9M2Z4PS), and HOST's three additions (01M9M3EWV4).
+
+**The goal:** every seat's git hooks come from one checkout that tracks `origin/main` and that no seat edits. A guard change then lands by commit and review, not by xian copying files into `.git/hooks`.
+
+## What the current hooks show (read 2026-12-11, CIO)
+
+The shared `.git/hooks` and the repo's `scripts/git-hooks/` compare as follows:
+
+| Hook | `.git/hooks` | `scripts/git-hooks/` | Note |
+|---|---|---|---|
+| pre-commit | 2,135 bytes | same content | |
+| commit-msg | executable | same content, **not executable (644)** | Git silently skips a non-executable hook. Moving the setting as things stand would drop the auto-close and credential check. |
+| pre-push | 12-05 version | 12-11 version (adds 2603, 2624) | This is the install that's been waiting since 12-04. |
+| post-commit | present | **absent** | It must be copied in first. |
+
+**Finding that changes the plan:** every hook locates its real logic through `top="$(git rev-parse --show-toplevel)"`, the seat's own worktree. That covers `check-branch.sh`, `check_autoclose_keywords.py`, `staged_credential_scan.py`, `main-ci-status.sh`, `post-commit.sh` and more.
+
+- **So today, each seat already runs its own branch's copy of the guard logic.** A stale branch runs stale guards, and a seat can edit them without pushing.
+- **An absolute hooks path alone only fixes the thin wrappers.** Step 3 makes the hooks load their logic from the clone they live in.
+- The seat's worktree is still the place the hooks check: the index, the message, the push. Only the checking code moves.
+
+## Steps
+
+Each step names its owner, what it produces, and the check that closes it. A step starts only after the one before it has closed.
+
+**Step 1: the deploy clone and its fast-forward job.** Owner: Pard (launchd lane). Reader: HOST, who reads the job before it's loaded.
+- **Produces:** a clone at a fixed path, for example `~/Development/piper-guards`, on `main`, that no seat works in.
+- **The launchd job** fast-forwards it from `origin/main` every few minutes, under HOST's rules:
+  - fast-forward only, never reset;
+  - refuse and report if HEAD is not an ancestor of `origin/main`;
+  - run no code from the clone;
+  - log one line per run.
+- **Closes when:** `git -C <clone> rev-parse HEAD` equals `origin/main` across two runs, and the log shows them.
+
+**Step 2: complete the folder.** Owner: CIO. Reader: HOST, who diffs old against new (condition 5).
+- **Produces:**
+  - `post-commit` copied into `scripts/git-hooks/`;
+  - `commit-msg` set executable (`git update-index --chmod=+x`);
+  - `pre-push` left at main's version (the reviewed 2603 and 2624 content).
+- **Closes when:** HOST's diff of each `.git/hooks` file against its folder copy shows only the reviewed pre-push changes and the mode fix.
+
+**Step 3: hooks load their logic from their own clone.** Owner: CIO (code). Readers: HOST and Arch (a guard change).
+- **Produces:** each hook sets `guard_root` from its own location (the folder's parent repo), not from `--show-toplevel`. It runs checker scripts from `guard_root` and keeps the seat's worktree as the place it checks (the cwd, index and message are unchanged).
+- **A test** runs each hook from a scratch worktree on a branch with an edited checker, and shows that the clone's checker runs instead.
+- **Closes when:** the test passes in CI, and HOST and Arch have passed the diff.
+
+**Step 4: the CI checks.** Owner: CIO. Reader: HOST (a CI check is a guard).
+- **(a) Trailer check:** a workflow fails any push to main that touches `scripts/git-hooks/` (or a script a hook loads from `guard_root`) without a `Custody-Read: <mail id>` trailer naming a mail id that exists in the mail repo.
+  - The list of loaded scripts is read from the hooks, not typed.
+  - Open question for HOST: the mail repo is private, so CI needs read access to it, or the check only tests the id's shape and a seat-side check does the lookup.
+- **(b) Offline pin:** a test fails if any file in the folder, or a script it loads, contains a network call or a credential read. It greps for `curl`, `wget`, `gh api`, `requests`, `urllib`, `security find`, and the keychain and `.env` paths, with an allowlist file that HOST reads.
+  - One known case: pre-push calls `main-ci-status.sh`, which uses `gh` for the red-main check (2603). That is a network read by design. The pin lists it by name, and HOST decides whether it stays.
+- **Closes when:** both checks run green on main, and a probe push without the trailer goes red.
+
+**Step 5: recovery, written down before the switch.** Owner: CIO writes it, HOST reads it.
+- **Produces:** a two-line recovery for xian, printed on the card beside the paste.
+  - To go back: `git config --unset core.hooksPath` in the shared checkout, which falls back to `.git/hooks`.
+  - The current `.git/hooks` stays untouched until the new route has run one full day.
+- **Closes when:** HOST has read it.
+
+**Step 6: xian's paste.** Owner: xian. It goes on his card only after HOST has read the results of steps 1 to 5.
+- **The paste,** in the shared checkout: `git config core.hooksPath <absolute clone path>/scripts/git-hooks`. Nothing else.
+- **Check, by HOST:**
+  - `git config --get core.hooksPath` prints the path;
+  - a probe commit in a scratch worktree shows the clone's checker ran;
+  - the push-seen line appears on the next push.
+
+**Step 7: one day later.** Owner: CIO, with HOST.
+- If no seat's commit or push broke, the old `.git/hooks` files are archived with a dated suffix, not deleted. The no-verify count starts its first full week.
+
+## Open questions for HOST
+
+- Step 4(a): CI access to the mail repo, or a shape-only check plus a seat-side lookup?
+- Step 4(b): does `main-ci-status.sh`'s `gh` call stay on the allowlist?
