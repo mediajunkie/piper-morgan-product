@@ -30,6 +30,12 @@ Counts:
   above 0 is a lead, not proof of misuse. The counts cover every row ever stored, not a window.
   No value, row id or owner is selected. Standup text is not counted: it is encrypted at rest,
   and a count would mean decrypting it.
+- ``mcp_oauth_clients.client_name.holding_hidden_character`` (HOST, 12-12, issue 2642): how many
+  registered apps have a name holding a control or formatting character (a right-to-left
+  override, a zero-width character, a soft hyphen, a newline). Registration refuses those since
+  2642; this counts names stored before. The one column is selected and each name is tested in
+  this process by the function registration itself uses, so the count and the refusal cannot
+  disagree. No name is printed or kept past the loop. Every row ever stored, not a window.
 
 Each count stands alone: an error prints ``<name>: error <class>`` and the rest still run.
 """
@@ -151,6 +157,18 @@ QUERIES += [
     for table, column in MARKUP_FIELDS
 ]
 STORAGE_PATHS = "SELECT storage_path FROM uploaded_files WHERE storage_path IS NOT NULL"
+CLIENT_NAMES = "SELECT client_name FROM mcp_oauth_clients WHERE client_name IS NOT NULL"
+
+
+def hidden_character_count(names) -> int:
+    """How many of the names registration would now refuse for a control or format character.
+
+    HOST, 12-12: registration's own function, so there is one rule and no second copy of it.
+    Takes any iterable and keeps nothing.
+    """
+    from services.mcp.server.oauth_provider import _has_control_or_format_character
+
+    return sum(1 for name in names if _has_control_or_format_character(str(name)))
 
 
 async def database_counts(conn) -> dict[str, int | str]:
@@ -221,6 +239,13 @@ async def _main() -> int:
                     print(line)
             except Exception as exc:  # the class only
                 print(f"secure_credentials.name: error {type(exc).__name__}")
+                await conn.rollback()
+            hidden = "mcp_oauth_clients.client_name.holding_hidden_character"
+            try:
+                result = await conn.execute(text(CLIENT_NAMES))
+                print(f"{hidden}: {hidden_character_count(r[0] for r in result)}")
+            except Exception as exc:  # the class only
+                print(f"{hidden}: error {type(exc).__name__}")
                 await conn.rollback()
             try:
                 paths = [r[0] for r in (await conn.execute(text(STORAGE_PATHS))).fetchall()]

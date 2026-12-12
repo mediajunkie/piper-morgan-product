@@ -272,3 +272,58 @@ async def test_the_markup_count_is_narrow_a_tag_a_handler_or_a_script_address(db
     assert await add(ordinary) == before
     counted = ["<B>bold</b>", "x ONERROR = y", "JavaScript :run"]
     assert await add(counted) == before + 3
+
+
+def test_the_client_names_query_selects_the_one_column_and_writes_nothing():
+    """Issue 2642, HOST: one column, no id, no secret, no write."""
+    from scripts.beta_counts_names_only import CLIENT_NAMES
+
+    sql = CLIENT_NAMES.upper()
+    assert sql.startswith("SELECT CLIENT_NAME FROM MCP_OAUTH_CLIENTS")
+    assert "SECRET" not in sql and "*" not in sql and "CLIENT_ID" not in sql
+    assert not re.search(r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE)\b", sql)
+
+
+def test_the_hidden_character_count_is_registrations_own_rule():
+    """Four hidden characters count; accents, other scripts, quotes and markup do not."""
+    from scripts.beta_counts_names_only import hidden_character_count
+    from services.mcp.server import oauth_provider
+
+    hidden = ["My\u202eApp", "My\u200dApp", "My\u00adApp", "My\nApp"]
+    plain = ["Caf\u00e9 Notes", "\u65e5\u672c\u8a9e", 'A & B\'s "tool"', "<b>x</b>", "", "ChatGPT"]
+    assert hidden_character_count(hidden + plain) == 4
+    assert hidden_character_count(iter(plain)) == 0
+    assert hidden_character_count([]) == 0
+    for name in hidden + plain:
+        assert hidden_character_count([name]) == int(
+            oauth_provider._has_control_or_format_character(name)
+        )
+
+
+async def test_the_hidden_character_count_reads_stored_app_names(db_session):
+    """Against real Postgres: the query returns the stored names and the count sees two of three."""
+    import uuid
+
+    from sqlalchemy import text
+
+    from scripts.beta_counts_names_only import CLIENT_NAMES, hidden_character_count
+    from services.database.models import MCPOAuthClient
+
+    before = hidden_character_count(
+        r[0] for r in (await db_session.execute(text(CLIENT_NAMES))).fetchall()
+    )
+    for name in ["Plain App", "Hid\u200bden", "Over\u202eride", None]:
+        db_session.add(
+            MCPOAuthClient(
+                client_id=f"t-{uuid.uuid4().hex}",
+                redirect_uris=["https://app.test/cb"],
+                client_name=name,
+                token_endpoint_auth_method="none",
+                grant_types=["authorization_code"],
+                response_types=["code"],
+            )
+        )
+    await db_session.flush()
+    rows = (await db_session.execute(text(CLIENT_NAMES))).fetchall()
+    assert all(len(r) == 1 and r[0] is not None for r in rows)
+    assert hidden_character_count(r[0] for r in rows) == before + 2
