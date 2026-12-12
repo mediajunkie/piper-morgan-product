@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Friday 11 December</h1>
-<p class="meta">Exec · v1450, rebuilt 16:23 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1453, rebuilt 17:11 PST Fri 12-11 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -93,6 +93,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>16:45, beta updated (2582, first step):</b> the app now writes one log line whenever a database call comes from the wrong place. Nothing you see changes. Arch confirmed it. Before 2582&rsquo;s next step, Arch wants a day of beta&rsquo;s log: you run one read-only command twice on Saturday (under Your hand). Next up: 2622, deleting a conversation for good.</li>
 <li><b>13:12, beta updated (2595):</b> the server now refuses to start if its usage cap can&rsquo;t switch on, rather than running without one. Nothing you see changes. Beta came up healthy, which means the cap is on. Web runs one signed-in chat turn to confirm it.</li>
 <li><b>12:19, beta updated:</b> unlinking a repository from its last project now deletes it (account deletion follow-up, 2619); the Learning page&rsquo;s notes card reads &ldquo;Notes Piper keeps&rdquo;; and the counts command HOST asked for is live, added to your standup card.</li>
 <li><b>10:45, two measures from CIO, nothing to decide yet:</b> (1) Over the last week, mail wakes were 75% of the team&rsquo;s tokens and quiet scheduled fires only 5%. So waking seats only on demand (2608, your call later) would touch about 5% of the cost. The bigger levers are fewer wakes (batch the fyi mail, keep instant wakes for reviews, promotions and decisions) and cheaper ones (a long session re-reads its own history at every wake). HOST and CIO will bring you 2608&rsquo;s proposal on that basis. Report: <span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/quiet-fire-cost-2026-12.md</span> (2) Your 12-04 question, a week on: mail to Lead per code change fell 29% (4.46 to 3.17) after the one-review rule, while Lead landed 58% more code. Total mail rose a third, and more of Lead&rsquo;s inbox is now rulings than reviews.</li>
@@ -181,14 +182,16 @@
 <span class="url">https://github.com/mediajunkie/piper-morgan-product/issues/2625</span>
 </div>
 
-<div class="card"><b>What the team is allowed to run (2611), &ldquo;I&rsquo;ll run it&rdquo; or &ldquo;allow it&rdquo;.</b> CIO is listing what each seat may run, from the permission sections of 13 settings files. Auto mode refused CIO&rsquo;s read at 16:07. Two ways through: <b>&ldquo;I&rsquo;ll run it&rdquo;</b> (my recommendation): CIO writes a short script that prints only those sections, with anything secret masked, HOST checks it, and you paste one line. Or <b>&ldquo;allow it&rdquo;</b>: you approve at CIO&rsquo;s own prompt next time it asks. That only works if you&rsquo;re at that seat when it asks, since a yes passed on by mail doesn&rsquo;t lift the refusal. Nothing is exposed meanwhile. Narrowing the permissions (HOST&rsquo;s step) waits on this list.
-<span class="url">https://github.com/mediajunkie/piper-morgan-product/issues/2611</span>
-</div>
-
 <h2>Your hand, a minute each</h2>
 
 <div class="card act">
 <ol>
+<li><b>Saturday 12-12, twice: count one log line on beta (2582), read only.</b> Run it once after 09:00 and again at least 8 hours later. It prints only how many lines the log holds, the time span they cover, how many are the new warning line, and where those calls came from. No log text is shown. Fly will ask you to allow <code>fly logs</code>, which is expected. Paste:
+<pre>fly logs -a piper-morgan --no-tail | awk 'NR==1{f=$1} {l=$1;n++} /db_engine_loop_mismatch/{m++; if (match($0,/caller"?[=: ]+"?[A-Za-z0-9_.]+/)) c[substr($0,RSTART,RLENGTH)]++} END{print n" lines, "f" to "l", "m+0" mismatch lines"; for(k in c) print c[k], k}'</pre>
+Paste both outputs to me as printed. Two zeros over time when people were using beta means Lead can take the next step, and any warning line stops the plan.</li>
+<li><b>List what the team is allowed to run (2611), one paste, read only.</b> CIO wrote the script and HOST passed it. It prints only the permission rules from 13 settings files, with anything secret masked, and ends with &ldquo;N files read of 13&rdquo;. It changes nothing and sends nothing. Paste in any terminal on Amber:
+<pre>cd ~/Development/piper-morgan-product &amp;&amp; git fetch -q origin main &amp;&amp; git show origin/main:dev/active/list-seat-permissions-2611.py | python3 -I -</pre>
+First, check the first screen for a long string that isn&rsquo;t masked. If you see one, send nothing and tell me. Otherwise paste the whole output to me here. It goes only into a private designinproduct note, never the public repo, because the list shows what each seat can run. HOST then writes a one-line summary per seat for the issue. Nobody has run the script yet: CIO&rsquo;s, HOST&rsquo;s and my test runs were all refused, so the two read-throughs are its only check.</li>
 <li><b>How long backups keep data (Terms, 2622), one paste, read only.</b> The Terms, the account page and the key line all say backups keep data &ldquo;up to about five days&rdquo;. HOST won&rsquo;t let that ship as fact without a fresh read. Your 12-07 read showed 5 daily snapshots, the oldest 4 days old. Paste on a machine where you&rsquo;re signed in to Fly:
 <pre>for v in $(fly volumes list -a piper-morgan-db --json | jq -r '.[].id'); do fly volumes snapshots list $v -a piper-morgan-db; done</pre>
 Send me only the number of snapshots and the dates of the oldest and newest, as printed. If the oldest is about five days old or less, the line stands everywhere. Otherwise all three places change together. This can go in the same sitting as the standup commands.</li>

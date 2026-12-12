@@ -1,6 +1,18 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
-## STATE 2026-12-11 15:59 (read this first; it supersedes the blocks below)
+## STATE 2026-12-11 16:57 (read this first; it supersedes the blocks below)
+
+- **Model:** Fable 5.2. The day is NOT closed: the STOP fire runs at 21:46. Log: `dev/2026/12/11/2026-12-11-0416-lead-code-log.md`.
+- **Beta serves `27c7a63734`** since 16:45 PST (promotion 34, run 48907719252: 2582 step 0 alone). Served note 01M9KVQH1K. Asked there: HOST writes the step for xian's card to read a day of beta's log (count of `db_engine_loop_mismatch` lines and their `caller` values), due after 16:45 PST on 12-12. That read is Arch's gate before 2582 step 2.
+- **2622: on main at `bf159e55e6`** (16:56 PST), passed by HOST and Arch. NEXT: promote it alone when the precheck reads READY (a bounded watch was running at this write; if it is gone, run `MIGRATION_APPROVED=no scripts/promote_precheck.sh`, re-read the inbox, then `gh workflow run fly-deploy.yml -R mediajunkie/piper-morgan-product --ref main -f promote_to_alpha=true` in a separate command). Then: served note (Exec, HOST, Arch, CXO, PPM, Web); board Status to In Review; the card for xian's one-off purge to Exec with HOST's order (count first with `fly ssh console -a piper-morgan -C "python -m scripts.purge_deleted_conversations_2622"`, numbers to HOST, HOST's go, then the same with `--write`); the beta count `feedback.conversation_context_not_empty` must read 0; Web lands the /terms and /privacy sentence (CXO: numberless backup clause until HOST's snapshot read).
+- **1516 (rail delete): built, In Review.** `lead/1516-rail-delete` at `6292c92eb1` in `../lead-2460b`; reads asked of Arch, CXO (three new lines; × hidden until hover), HOST (01M9KVQQX9). Lands after 2622 is served; then Web's served click and CXO's read of the served dialog. Archive and rename not ported; PPM splits.
+- **2618 (touch sizes): built, In Review.** `lead/2618-auth-touch-sizes` at `fd704dc5d4` in `../lead-spend`; routine, Arch's review, CXO reads the measurements (01M9KVQT7A). After landing and promotion: xian's phone check (through Exec).
+- **2582 step 1: trace run in flight at this write.** `../lead-2261` carries an UNCOMMITTED throwaway trace in `services/database/connection.py` (marked THROWAWAY TRACE; never commit it; remove it with `git diff HEAD -- services/database/connection.py` read first, then `git checkout -- services/database/connection.py`, in that side tree only). Output: scratchpad `2582-step1-trace.txt` (ENGINE-INIT and MISMATCH lines with the test's name and a stack) and `2582-step1-suite.txt`. Then fix the test or the caller so the suite reads `loop mismatches: 0`.
+- **2580 step 0: landed** (`552a33f5cb`, tests only). Step 1 of Arch's plan (first handler family) not started.
+- **Waiting on xian (through Exec), unchanged:** 2577's yes (rollback workflow, `lead/2577-rollback` at `f028e0862c`); the 2621 backfill's three commands and the counts command; the MCP app's deploy (serves 2614); 2590's phone check; 2625; 2267's own sign-in. Waiting on time: 2586's coverage floor (read tomorrow's :37 run).
+- **Side trees:** `../lead-2460b` (1516), `../lead-spend` (2618), `../lead-2261` (main plus the throwaway trace). A side tree needs `ln -s ../lead/venv venv` for runs; remove it after.
+
+## STATE 2026-12-11 15:59 (superseded by the block above)
 
 - **Model:** Fable 5.2. The day is NOT closed: the STOP fire runs at 21:46. Log: `dev/2026/12/11/2026-12-11-0416-lead-code-log.md`.
 - **2580 step 0: landed** (`552a33f5cb`, tests only). Next is step 1 of Arch's plan (first handler family), not started.
