@@ -359,6 +359,15 @@ class PiperMCPOAuthProvider:
                     f"client_name may be at most {MAX_CLIENT_NAME_LENGTH} characters."
                 ),
             )
+        if client_name is not None and _has_control_or_format_character(client_name):
+            # Arch (2642): escaping does not touch these. A right-to-left override or a
+            # zero-width character can reorder or hide part of the consent heading.
+            raise RegistrationError(
+                error="invalid_client_metadata",
+                error_description=(
+                    "client_name must not contain control or formatting characters."
+                ),
+            )
         for uri in redirect_uris:
             if _has_user_info(uri):
                 # Issue 2642 (HOST): ``https://familiar.example@other.example/`` goes to
@@ -1009,6 +1018,13 @@ class PiperMCPOAuthProvider:
                 user_id=str(row.user_id),
                 client_id=str(row.client_id),
             )
+
+
+def _has_control_or_format_character(text: str) -> bool:
+    """True when any character is Unicode category ``Cc`` (control) or ``Cf`` (format)."""
+    import unicodedata
+
+    return any(unicodedata.category(ch) in ("Cc", "Cf") for ch in text)
 
 
 def _has_user_info(uri: str) -> bool:

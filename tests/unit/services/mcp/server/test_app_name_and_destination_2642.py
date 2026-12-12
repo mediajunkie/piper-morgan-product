@@ -61,6 +61,37 @@ class TestTheNameCap:
             )
         assert resp.status_code == 201, resp.text
 
+    @pytest.mark.parametrize(
+        "hidden",
+        ["\u202e", "\u200d", "\u200b", "\x07", "\n"],
+        ids=["right-to-left-override", "zero-width-joiner", "zero-width-space", "bell", "newline"],
+    )
+    async def test_a_name_with_a_control_or_format_character_is_refused(
+        self, wired, hidden
+    ) -> None:
+        from services.database.models import MCPOAuthClient
+
+        async with alpha_client() as client:
+            resp = await client.post(
+                mcp_oauth.REGISTER_PATH,
+                json={"redirect_uris": ["https://app.test/cb"], "client_name": f"My{hidden}App"},
+            )
+        assert resp.status_code == 400, resp.text
+        assert resp.json()["error"] == "invalid_client_metadata"
+        assert "control or formatting" in resp.json()["error_description"]
+        assert await _rows(wired[0], MCPOAuthClient) == []
+
+    async def test_ordinary_names_in_other_scripts_and_with_marks_still_register(
+        self, wired
+    ) -> None:
+        async with alpha_client() as client:
+            for name in [
+                "Caf\u00e9 Notes",
+                "\u65e5\u672c\u8a9e\u30a2\u30d7\u30ea",
+                'A & B\'s "tool"',
+            ]:
+                await _register_client(client, name=name)
+
     async def test_an_address_with_a_user_name_before_the_host_is_refused(self, wired) -> None:
         from services.database.models import MCPOAuthClient
 
