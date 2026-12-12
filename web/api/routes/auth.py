@@ -145,9 +145,9 @@ def _spend_a_password_check(password: str, password_hash: Optional[str] = None) 
 # #2267 (CXO 11-06 11:02): the wrong-credentials line. web/app.py's 401 handler
 # keeps it rather than replacing it with the expired-session sentence, which is
 # for an actual expired session.
-BAD_CREDENTIALS_DETAIL = (
-    "That email and password didn't work. Check both and try again, or use Forgot password."
-)
+# Issue 2647 (CXO 12-12): the field is labelled "Username or email", so the line names both,
+# and it ends with the link's own words, "Forgot password?".
+BAD_CREDENTIALS_DETAIL = "That username or email and password didn't work. Check both and try again, or use Forgot password?"
 
 
 @router.post("/login", response_model=LoginResponse)
