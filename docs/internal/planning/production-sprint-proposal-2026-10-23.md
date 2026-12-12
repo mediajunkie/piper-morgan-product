@@ -193,7 +193,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 
 | # | Title | was |
 |---|---|---|
-| #2622 | CONVERSATION-DELETE-FOR-GOOD: the Terms promise deleting a conversation for good before Production; today's delete is a soft delete with no purge (from the 2063 packet; Arch rules the mechanism; with 1516; Arch ruled purge at delete; 12-11 Arch 01M9KMDHGQ: standup interview rows purged, ethics audit rows lose their link and the message-drawn text, census covers session_id columns; acceptance +3) | new 12-11 |
+| #2622 | CONVERSATION-DELETE-FOR-GOOD: the Terms promise deleting a conversation for good before Production; today's delete is a soft delete with no purge (from the 2063 packet; Arch rules the mechanism; with 1516; Arch ruled purge at delete; 12-11 Arch 01M9KMDHGQ: standup interview rows purged, ethics audit rows lose their link and the message-drawn text, census covers session_id columns; acceptance +3; purge built e9bff6345a, Arch passed 01M9KRTD0S, HOST passed 01M9KRSPKR with one fix (the script's after-check); CXO passed the page sentence (01M9KSEN3W; /privacy adds the safety-check line); its backup clause waits on xian's Fly snapshot read via HOST (01M9KSF75Y); xian's count run before --write, HOST says go; 1516 lands with it) | new 12-11 |
 | #2621 | STANDUP-AT-REST: standup conversation turns, the generated standup and its context are stored as plain text; the pages say conversations are encrypted (Arch, from the 2063 packet; one migration; sprint 4 pull-in) | new 12-11 |
 | #2619 | DELETE-SAYS-WHAT-IT-DOES: /privacy says settings and linked repositories are removed on delete; settings have no delete route and repositories are only deactivated (from the 2063 packet, rows PA52 and PA54; Arch rules remove or say) | new 12-11; closed 12-11 by Lead (both halves served: repositories in promotion 31 with Web's unlink read, the words on /privacy; Arch 01M9KDN1P5; rows checked by PPM `12:49`) |
 | #2613 | EPIC R: Ready for outside users: Terms and legal review, backups, support, incident notice, account safety, export (children stay in their lanes; xian ratified 12-10 via Exec 01M9GGYQ0X; placed by PPM `09:52`; owner:ppm) | new 12-10 |
@@ -420,7 +420,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #1483 | TRUST-COPY follow-on: four latent 'cannot be undone' defaults remain in dialog.js — unreachable today, but … | — |
 | #1495 | localStorage chat fallback never persists assistant replies — the degraded-render surface that made #1489 p… | — |
 | #1515 | Conversation switching flash-rebuilds the entire screen — PM: 'a distracting, sloppy, unprofessional experi… | — |
-| #1516 | Conversation delete/archive have NO reachable UI — the affordances live in home.html's superseded sidebar, … | — |
+| #1516 | Conversation delete/archive have NO reachable UI — the affordances live in home.html's superseded sidebar, … (owner:lead from 12-11; sprint 4 pull-in after 2622, which needs it to be usable; PPM 01M9KRST45) | — |
 | #1519 | Insight Journal page ignores the design system — PM: 'designed randomly… breaks the nav. Really goofy looking' | — |
 | #1523 | SessionTimeout.logoutUrl points at nonexistent /logout UI route — works only via the login-bounce accident | — |
 | #1546 | Dialog copy voice pass: honest but awkward phrasing on delete/remove dialogs — PM: 'strangely written, soun… | — |

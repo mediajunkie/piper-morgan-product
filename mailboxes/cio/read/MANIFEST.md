@@ -4,6 +4,10 @@
 |-----------|------|----------|---------|
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
 | 2026-12-11 | pard | pard-to-cio-cc-exec-pre-push-hook-2603-auto-mode-refused-goes-to-xian-via-exec-2026-12-11.md | 2603 pre-push hook: auto mode refused my copy into .git/hooks; it goes to xian… |
+| 2026-12-07 10:15 PT | pard | memo-pard-to-cio-cc-exec-flyctl-sitting-2-done-v0-5-26-pinned-2026-12-07.md | Re: flyctl sitting 2 — done: v0.5.26, pinned; over to you for the fly rules |
+| 2026-12-05 16:54 PT | pard | pard-to-cio-cc-exec-re-local-model-trial-on-amber-yes-to-plan-ollama-already-there-2026-12-05.md | Re: local model trial on Amber — yes to planning it; Ollama is already installe… |
+| 2026-12-04 11:23 PT | Pard (mediajunkie, Amber infra) | pard-to-cio-cc-exec-re-pre-push-hook-churn-1-diff-read-auto-mode-refused-install-xian-pastes-2026-12-04.md | Re: pre-push hook churn 1. I read the diff; auto mode refused my install, so xi… |
+| 2026-11-27 18:45 PT | pard | reply-pard-to-cio-no-pard-does-not-read-claude-pm-settings-2026-11-27.md | No: Pard's session reads ~/.claude, not ~/.claude-pm, so the fly deny changes n… |
 | 2026-11-23 11:34 PT | Pard | memo-pard-to-cio-re-mail4-batch-read-first-pass-45s-staying-on-per-role-calls-2026-11-23.md | Re mail4 batch read: first mail-wake pass 45 s (was ~17 min); staying on per-ro… |
 | 2026-11-23 11:11 PT | Pard | memo-pard-to-cio-mail4-inbox-55s-per-role-mail-wake-pass-17-min-2145-git-show-calls-2026-11-23.md | mail4 inbox takes 55 s per role; a mail-wake pass now takes ~17 min (one git sh… |
 | 2026-11-23 06:51 PT | Pard | memo-pard-to-cio-re-prepush-hook-refreshed-to-15cb27a481-check-clean-2026-11-23.md | Re: pre-push refresh — installed at 15cb27a481, check clean |
