@@ -7707,7 +7707,11 @@ class TestGuidedProcessStartersRegistered1867:
                 "standup",
             ),
             ("services/intent/intent_service.py", "_process_intent_internal", "standup"),
-            ("services/intent/intent_service.py", "_handle_standup_query", "standup"),
+            # Issue 2580 step 2 (2026-12-12): the standup handlers moved to
+            # services/intent_service/handlers/standup.py with their bodies unchanged, so
+            # _handle_standup_query's entry is now handle_standup_query in that file. The
+            # methods left in the chat module are delegators, which the scan skips.
+            ("services/intent_service/handlers/standup.py", "handle_standup_query", "standup"),
         }
     )
 
@@ -7719,6 +7723,109 @@ class TestGuidedProcessStartersRegistered1867:
     # vanishing along with the table.
     KNOWN_DARK_SITES = frozenset()
 
+    @staticmethod
+    def _delegator_lines(source: str) -> set:
+        """Line numbers inside delegators: functions that only hand off to a handlers module.
+
+        Arch, 2026-12-12 (issue 2580): the census asks "which process is started from
+        where", and a delegator is a hand-off, not a "where". A delegator is a function
+        whose body, a docstring aside, is exactly one import from
+        ``services.intent_service.handlers`` and one ``return`` (or ``return await``) of a
+        call to the imported name: the shape ``scripts/check_chat_move.py`` checks. A
+        function with any other statement is not one, so a real start beside a delegation
+        is still found.
+
+        HOST, 2026-12-12: this is sound only while ``services/intent_service/handlers`` is
+        inside ``_SCAN_ROOTS`` (it is, under ``services``). The start a delegator hands
+        off is counted in the handlers file. Never narrow the roots so that folder drops
+        out: a start would then vanish from the census.
+        """
+        try:
+            tree = ast.parse(source)
+        except SyntaxError:
+            return set()
+        skipped: set = set()
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            body = list(node.body)
+            if (
+                body
+                and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant)
+                and isinstance(body[0].value.value, str)
+            ):
+                body = body[1:]
+            if len(body) != 2:
+                continue
+            imp, ret = body
+            if not (
+                isinstance(imp, ast.ImportFrom)
+                and (imp.module or "").startswith("services.intent_service.handlers")
+                and len(imp.names) == 1
+                and isinstance(ret, ast.Return)
+            ):
+                continue
+            call = ret.value.value if isinstance(ret.value, ast.Await) else ret.value
+            imported = imp.names[0].asname or imp.names[0].name
+            if (
+                isinstance(call, ast.Call)
+                and isinstance(call.func, ast.Name)
+                and call.func.id == imported
+            ):
+                skipped.update(range(node.lineno, node.end_lineno + 1))
+        return skipped
+
+    def _sites_in(self, rel: str, source: str) -> set:
+        """The (file, enclosing function, process) sites in one file's text."""
+        # Sites are keyed by (file, ENCLOSING FUNCTION, process) — never by line number.
+        # Line numbers shift on every unrelated edit above a site (the #1565 lane had to
+        # re-measure this table twice in one session, once after ruff), which turns a
+        # census into churn; the enclosing def is stable across edits and still unique.
+        found = set()
+        delegator_lines = self._delegator_lines(source)
+        enclosing = "<module>"
+        for number, line in enumerate(source.splitlines(), start=1):
+            stripped = line.strip()
+            m = re.match(r"(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", stripped)
+            if m:
+                enclosing = m.group(1)
+                continue
+            if number in delegator_lines:
+                continue
+            for pattern, process_type in self._SITE_PATTERNS:
+                if pattern.search(line):
+                    found.add((rel, enclosing, process_type.value))
+        return found
+
+    def test_a_delegator_is_not_a_site_and_a_real_start_beside_one_still_is(self):
+        """Arch's two pins for the delegator skip (2026-12-12)."""
+        delegator = (
+            "class S:\n"
+            "    async def _start_standup_conversation(self, a, b=None):\n"
+            '        """Kept as a delegator."""\n'
+            "        from services.intent_service.handlers.standup import (\n"
+            "            _start_standup_conversation,\n"
+            "        )\n"
+            "\n"
+            "        return await _start_standup_conversation(self, a, b=b)\n"
+        )
+        assert self._sites_in("x.py", delegator) == set()
+        with_a_real_start = (
+            "class S:\n"
+            "    async def _handle(self, a):\n"
+            "        from services.intent_service.handlers.standup import handle\n"
+            "\n"
+            "        await self._start_standup_conversation(a)\n"
+            "        return await handle(self, a)\n"
+        )
+        assert self._sites_in("x.py", with_a_real_start) == {("x.py", "_handle", "standup")}
+        # Not from the handlers package, or not a call to the imported name: not a delegator.
+        other_import = delegator.replace("services.intent_service.handlers.standup", "services.x")
+        assert self._sites_in("x.py", other_import) == {
+            ("x.py", "_start_standup_conversation", "standup")
+        }
+
     def _scan_sites(self) -> set:
         repo_root = Path(__file__).resolve().parents[1]
         found = set()
@@ -7727,22 +7834,7 @@ class TestGuidedProcessStartersRegistered1867:
                 if "tests" in path.parts or "__pycache__" in path.parts:
                     continue
                 rel = path.relative_to(repo_root).as_posix()
-                lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
-                # Sites are keyed by (file, ENCLOSING FUNCTION, process) — never by
-                # line number. Line numbers shift on every unrelated edit above a
-                # site (the #1565 lane had to re-measure this table twice in one
-                # session, once after ruff), which turns a census into churn; the
-                # enclosing def is stable across edits and still unique per site.
-                enclosing = "<module>"
-                for line in lines:
-                    stripped = line.strip()
-                    m = re.match(r"(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", stripped)
-                    if m:
-                        enclosing = m.group(1)
-                        continue
-                    for pattern, process_type in self._SITE_PATTERNS:
-                        if pattern.search(line):
-                            found.add((rel, enclosing, process_type.value))
+                found |= self._sites_in(rel, path.read_text(encoding="utf-8", errors="ignore"))
         return found
 
     def test_census_matches_measured_sites(self):
@@ -9326,8 +9418,11 @@ class TestBinderFileRatchet:
         "services/intent_service/classifier.py": 51,
         # Issue 2580 step 1: 34 -> 19 + 15. The GitHub issue handlers moved to the handlers
         # module and their 15 binders moved with them; the chat-path total is still 34.
-        "services/intent/intent_service.py": 19,  # 2460: three write parses moved to typed_issue_number
+        # Issue 2580 step 2 (standup): 19 -> 17 + 2. Two binders moved with the standup
+        # handlers; the chat-path total is unchanged.
+        "services/intent/intent_service.py": 17,  # 2460: three write parses moved to typed_issue_number
         "services/intent_service/handlers/github_issues.py": 15,
+        "services/intent_service/handlers/standup.py": 2,
         "services/intent_service/todo_handlers.py": 33,
         "services/intent_service/reminder_clear.py": 18,
         "services/intent_service/repo_clarification.py": 14,
