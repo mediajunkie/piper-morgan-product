@@ -164,3 +164,30 @@
     font-size: var(--font-size-sm);
     margin-bottom: var(--space-md);
 }
+
+/* Issue 2618 (CXO's mobile bar, rule 4): on a phone or any touch screen, every field and
+   button on the sign-in, reset and setup pages is at least 44px tall to touch, a field's
+   text is at least 16px so the phone does not zoom in on focus, and each link under the form
+   has a 44px tap area (its text keeps its size). Sizes only: no words change, and a wide
+   screen with a mouse is laid out as before. The selectors carry .auth-container so they
+   outrank the setup page's own inline rules for its key and Slack fields. */
+@media (max-width: 768px), (pointer: coarse) {
+    .auth-container input:not([type="hidden"]),
+    .auth-container select {
+        min-height: 44px;
+        /* !important: two setup fields set 14px in a style attribute, which no selector outranks. */
+        font-size: 16px !important; /* token-lint-allow: the zoom threshold is 16 CSS px, whatever the root size (2618) */
+        box-sizing: border-box;
+    }
+
+    .auth-container button,
+    .auth-container .auth-button {
+        min-height: 44px;
+    }
+
+    .auth-footer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}
