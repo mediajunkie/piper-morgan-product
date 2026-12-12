@@ -2,4 +2,5 @@
 # Post-commit hook (heartbeat auto-fire + ruff advisory, PILOT: cio-only). Installed by Pard in the
 # COMMON .git dir -> covers every worktree by construction; the script itself gates by role during
 # the pilot. See .claude/hooks/post-commit.sh for the logic and full pilot-gate rationale.
+# Concept: docs/internal/operations/hooks-registry.md (the post-commit row); install route: docs/internal/operations/guard-install-route-setup-2026-12-11.md
 exec "$(git rev-parse --show-toplevel)/.claude/hooks/post-commit.sh"
