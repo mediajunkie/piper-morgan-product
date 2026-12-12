@@ -2417,7 +2417,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2618	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Sign-in, reset and setup pages: controls below touch size on a phone (epic 2591)	UX,owner:lead		
 2619	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	DELETE-SAYS-WHAT-IT-DOES: /privacy says settings and linked repositories are removed on delete; settings have no delete route and repositories are only deactivated	owner:lead		COMPLETED
 2620	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Learning page export says 'Data exported successfully' without checking the server's answer	owner:lead		COMPLETED
-2621	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	STANDUP-AT-REST: standup conversation turns, the generated standup and its context are stored as plain text; the pages say conversations are encrypted	owner:lead		
+2621	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	STANDUP-AT-REST: standup conversation turns, the generated standup and its context are stored as plain text; the pages say conversations are encrypted	owner:lead		COMPLETED
 2622	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	CONVERSATION-DELETE-FOR-GOOD: the Terms promise deleting a conversation for good before Production; today's delete is a soft delete with no purge	owner:lead		
 2623	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Privacy settings page calls Documents 'the Files page' and Learning 'the learning dashboard'	UX,owner:lead		COMPLETED
 2624	OPEN	Production	PROD-TECHDEBT - General Cleanup	MIGRATION-GREEN-BRANCH-HOOK: pre-push refuses a migration to main unless its tip has a green Tests run (2603 follow-up)	owner:cio		
@@ -2428,4 +2428,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2629	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P2: Piper proposes a project's associations, the person ratifies	epic,owner:ppm		
 2630	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P3: lists from chat (make a list, add, read and remove items by name); the /lists page already exists	epic,owner:ppm		
 2631	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] /lists: a list's items open only by clicking a heading that isn't a button (no keyboard or screen-reader path)	UX,owner:lead		
-2632	OPEN	Production	PROD-INFRA - Infra & Security Hardening	[SECURITY] Lists and Projects pages write a name, description and owner into the page unescaped (the 1581 and 1741 class, two pages missed)	bug,owner:lead		
+2632	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Security fix in hand: details after it is served	bug,owner:lead		
+2633	OPEN	Production	PROD-TECHDEBT - General Cleanup	Routing corpora: a shrink-only row floor, so a removed corpus row fails the build	architecture,owner:ppm		
+2636	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Follow-up to 2632: read the remaining listed template lines one by one	owner:lead		
