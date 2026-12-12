@@ -2,7 +2,7 @@
 
 ## STATE 2026-12-11 19:24 (read this first; it supersedes the blocks below)
 
-- **Model:** Fable 5.2. The day is NOT closed: the STOP fire runs at 21:46. Log: `dev/2026/12/11/2026-12-11-0416-lead-code-log.md`.
+- **Model:** Fable 5.2. **12-11 is CLOSED** (STOP fire 21:46; main 14 of 14 green on `065f2e0f53`, Tests run 48936051621). Next: the 12-12 START. Banked for that fresh session: 2580 step 2 and issue 2636's read. Log: `dev/2026/12/11/2026-12-11-0416-lead-code-log.md`.
 - **Beta serves `8c8764fefd`** (promotion 36, 18:38 PST). 1516 is CLOSED (Web's served click and CXO's read passed).
 - **All four of tonight's changes are on main, none served. FIRST THING after 07:00 PT on 12-12: `MIGRATION_APPROVED=no scripts/promote_precheck.sh`; on READY, re-read the inbox, then dispatch the promotion in its own command** (`gh workflow run fly-deploy.yml -R mediajunkie/piper-morgan-product --ref main -f promote_to_alpha=true`). No migration. Then mail the served sha to Web, HOST, CXO, Arch, Exec.
   - **2580 step 1** (`f5e6350ab4`): Arch validated it on main. Step 2 is mine to start. Tree `../lead-2460b` is free.
