@@ -17,7 +17,8 @@ never read or written and two seats can't collide. Every read is from origin/mai
   mail4.py send ... --ignore-unread "why"   send anyway; the reason and the unread ids go in the footer
   mail4.py send ... --git-unchecked "why"   send although a named hash/branch isn't so here (footer)
   mail4.py send ... --evidence F [F ...]    warn on body numbers found in none of the files (trial)
-  mail4.py ack ID [read|done|declined] [--note "..."]
+  mail4.py ack ID [read|done|declined] [--note "..."]   refused if `read` never printed ID here
+  mail4.py ack ... --unread-ok "why"        ack anyway; the reason goes in the ack line (Exec, HOST 12-12)
   mail4.py check [--canary]                 cohort-wide: denominator always printed, overdue listed
   mail4.py stats                            files and commits per message (pilot instrumentation)
 
@@ -830,6 +831,28 @@ def cmd_read(a):
     return 2
 
 
+# --- Read-before-ack (CIO 2026-12-12; Exec 01M9P934W2 asked, HOST 01M9P99VMV agreed) ---
+# Exec acked unread mail three times on 12-12, each time from a loop, and once on 12-11. The send
+# refusal already knows which ids `read` printed in this worktree (the seen list above), so `ack`
+# uses the same list: an id never printed here is refused, naming it, with a non-zero exit.
+# Mail sent before the list began and canaries are exempt, as they are for send. `--unread-ok
+# "reason"` acks anyway and writes `[acked unread: reason]` into the ack line in the mail repo,
+# so every override can be counted from acks/<role>.log.
+
+
+def ack_unread_refusal(m, start, seen):
+    """None if `m` may be acked here, else the refusal text."""
+    if m["id"] in seen or m.get("type") == "canary":
+        return None
+    if start and dt.datetime.fromisoformat(str(m["sent_at"])) < dt.datetime.fromisoformat(start):
+        return None
+    return (
+        f"ack: refused: {m['id']} was never printed by `mail4.py read` in this worktree. "
+        f"Read it first (`mail4.py read {m['id']}`), or ack anyway with --unread-ok \"why\", "
+        "which writes the reason into the ack line."
+    )
+
+
 def cmd_ack(a):
     role = a.as_role or my_role()
     tip = fetch_tip()
@@ -840,13 +863,21 @@ def cmd_ack(a):
     if role not in recipients(m):
         print(f"ack: {role} is not a recipient of {a.id}", file=sys.stderr)
         return 2
-    refusal = clock_refusal("ack", a.note)
+    refusal = clock_refusal("ack", a.note) or clock_refusal("ack", a.unread_ok)
     if refusal:
         print(refusal, file=sys.stderr)
+        return 2
+    unread_ok = (a.unread_ok or "").strip()
+    start, seen = seen_load()
+    unread = ack_unread_refusal(m, start, seen)
+    if unread and not unread_ok:
+        print(unread, file=sys.stderr)
         return 2
     line = f"{a.id} {now_pt().isoformat(timespec='seconds')} {a.state}"
     if a.note:
         line += " " + a.note.replace("\n", " ")
+    if unread:
+        line += " [acked unread: " + unread_ok.replace("\n", " ") + "]"
     c = commit(
         {f"acks/{role}.log": lambda old: (old or "") + line + "\n"},
         f"ack({role}): {a.state} {a.id}",
@@ -984,6 +1015,11 @@ def build_parser():
     k.add_argument("id")
     k.add_argument("state", nargs="?", default="read", choices=ACK_STATES)
     k.add_argument("--note")
+    k.add_argument(
+        "--unread-ok",
+        metavar="REASON",
+        help="ack an id `read` never printed here; the reason is written into the ack line",
+    )
     k.add_argument("--as", dest="as_role")
     c = sub.add_parser("check")
     c.add_argument("--canary", action="store_true")
