@@ -170,7 +170,9 @@
    text is at least 16px so the phone does not zoom in on focus, and each link under the form
    has a 44px tap area (its text keeps its size). Sizes only: no words change, and a wide
    screen with a mouse is laid out as before. The selectors carry .auth-container so they
-   outrank the setup page's own inline rules for its key and Slack fields. */
+   outrank the setup page's own inline rules for its key and Slack fields.
+   These pages have no checkbox or radio today. If one is added, exclude it here with
+   :not([type="checkbox"]):not([type="radio"]), or it is stretched to 44px (Arch). */
 @media (max-width: 768px), (pointer: coarse) {
     .auth-container input:not([type="hidden"]),
     .auth-container select {
