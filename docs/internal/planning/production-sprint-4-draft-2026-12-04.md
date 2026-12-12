@@ -176,7 +176,8 @@ So the two items added to xian's hands above are answered, and the G6 question i
 - **[CLOSED 12-11, both halves served, promotion 31; PPM `12:49`]** **2619, the repositories half (unlink removes the repository row with its last link; the delete route deletes, not deactivates)**, added 12-11 `04:52` on Arch's ruling. A delete path: HOST and Arch read it. Order: after 2621. The settings half is words (Comms, CXO, Web) in the /privacy fixes. Owner Lead.
 - **2622 (deleting a conversation for good: purge at delete in one transaction, census test)**, added 12-11 `13:38` on Lead's room (01M9KGGCCC) after the step 0s of 2580 and 2582. It backs a ratified Terms promise. HOST and Arch read it; the one-off purge of rows already DELETED is xian's hand. Owner Lead.
 - **2618 (phone sign-in, reset and setup controls below touch size; epic 2591)**, added 12-11 `13:38`, after 2622. Three templates; CXO reads. Owner Lead.
-- **If the goals are at risk,** these pull-ins slide first, behind goal 3, in reverse order (2618, then 2622, then 2621). PPM records any slide here.
+- **1516 (delete reachable from the nav rail, with CXO's dialog; archive and rename optional)**, added 12-11 `16:00` on Lead's question (01M9KRQ8FC): 2622 isn't usable without it. Lands after 2622 (same promotion, or just after), ahead of 2618. Web runs the served click; CXO reads the dialog. Owner Lead (PPM 01M9KRST45).
+- **If the goals are at risk,** these pull-ins slide first, behind goal 3, in reverse order (2618, then 1516 with 2622, then 2621). PPM records any slide here.
 
 ## Prep, across both weeks
 
