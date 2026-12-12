@@ -18,7 +18,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
   - steps 3 and 4 CLOSED (`c0c6deb2a5`, `c207ef11c0`, trailer HOST 01M9M5NSNC); the Guard custody workflow is live (first run green);
   - waiting on HOST's read of Pard's job and the undo line (01M9M6C5N3), then Exec cards xian: load the job, two runs, the switch, the undo line;
   - day 1 after the switch: archive the old `.git/hooks` (dated suffix, not deleted);
-  - 2634 and 2635 next (guard changes now need a `Custody-Read:` trailer).
+  - 2634 (`cio/2634` e51c09fdb6) and 2635 (`cio/2635` 32f487b598) built, waiting on HOST (01M9M6M4SV).
   - step 5 recovery text in the plan, HOST to read;
   - step 6 xian's paste only after 1 to 5 close;
   - step 7 a day later.
