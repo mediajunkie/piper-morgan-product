@@ -283,3 +283,46 @@ describe('standup.html (issue 2632)', () => {
     expect(holder.querySelector('.standup-item-more').textContent).toBe('…and 2 more');
   });
 });
+
+// HOST's read (12-11): the Remove button on a share row. Its three values ride in data
+// attributes; none is written inside the handler's text, where an attribute-escaped quote is
+// decoded again before the script engine reads it.
+describe.each([
+  ['lists.html', 'lists', 'l1'],
+  ['projects.html', 'projects', 'p1'],
+  ['todos.html', 'todos', 't1'],
+])('%s share row Remove button (issue 2632)', (template, resourceType, resourceId) => {
+  const QUOTE_BREAK = "x'),window.__ran2632=1,('";
+
+  afterEach(() => {
+    delete window.__ran2632;
+    delete window.removeShare;
+    global.fetch.mockReset();
+  });
+
+  test('a stored id with quotes in it stays data, and Remove sends it as one path part', async () => {
+    const page = loadPage(template, ['renderCurrentShares', 'removeShare']);
+    window.removeShare = page.removeShare;
+    global.fetch.mockImplementation(async () => ({ ok: false, json: async () => ({}) }));
+    document.body.innerHTML = `<div id="holder">${page.renderCurrentShares(
+      [{ user_id: QUOTE_BREAK, user_email: null, role: 'VIEWER' }],
+      resourceType,
+      resourceId
+    )}</div>`;
+    const button = document.querySelector('#holder button');
+    expect(button.getAttribute('onclick')).toBe(
+      'removeShare(this.dataset.resourceType, this.dataset.resourceId, this.dataset.shareUserId)'
+    );
+    expect(button.dataset.shareUserId).toBe(QUOTE_BREAK);
+    expect(button.dataset.resourceType).toBe(resourceType);
+    expect(button.dataset.resourceId).toBe(resourceId);
+
+    button.click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(window.__ran2632).toBeUndefined();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(global.fetch.mock.calls[0][0]).toBe(
+      `/api/v1/${resourceType}/${resourceId}/share/${encodeURIComponent(QUOTE_BREAK)}`
+    );
+  });
+});

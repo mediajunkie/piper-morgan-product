@@ -620,7 +620,9 @@
           <strong>${escapeHtml(share.user_email || share.user_id)}</strong>
           <span class="${escapeAttr(getRoleBadgeClass(share.role))}">${escapeHtml(formatRole(share.role))}</span>
         </div>
-        <button onclick="removeShare('${escapeAttr(resourceType)}', '${escapeAttr(resourceId)}', '${escapeAttr(share.user_id)}')"
+        <button data-resource-type="${escapeAttr(resourceType)}" data-resource-id="${escapeAttr(resourceId)}"
+                  data-share-user-id="${escapeAttr(share.user_id)}"
+                  onclick="removeShare(this.dataset.resourceType, this.dataset.resourceId, this.dataset.shareUserId)"
                 style="background: var(--color-accent-error); color: var(--color-neutral-white); padding: var(--space-xs) var(--space-sm);
                        border: none; border-radius: var(--border-radius-sm); cursor: pointer;">
           Remove
@@ -668,7 +670,7 @@
   async function removeShare(resourceType, resourceId, userId) {
     try {
       const response = await fetch(
-        `/api/v1/${resourceType}/${resourceId}/share/${userId}`,
+        `/api/v1/${encodeURIComponent(resourceType)}/${encodeURIComponent(resourceId)}/share/${encodeURIComponent(userId)}`,
         { method: 'DELETE', credentials: 'include' }
       );
 
