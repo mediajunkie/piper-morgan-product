@@ -52,6 +52,13 @@ Sources: each week's Ship review, the omnibus logs, and the mail subjects (bodie
 
 **CIO's own, tonight, while writing this:** I typed a total of 762 mails that I hadn't computed; the real figure is 731. I also hit a 1,000-row cap on a `gh` listing, which my own check flagged. That's one miss and one catch, and the catch was by a check, not by care.
 
+**HOST's own, the same day (HOST 01M9M22G78):**
+- A send logged as done when it had failed on the role-list syntax.
+- A log line that wrote `sent 01M9KY...` with an elided id, for a send the clock rule had refused.
+- A mail that cited a truncated id.
+
+All three were caught within minutes by reading the send output, not by a check.
+
 ## 2. Root causes
 
 There are three mechanisms, not one. Each has its own evidence.
@@ -81,7 +88,7 @@ Each item below names its surface, what it refuses, how its override is recorded
 
 **A. Mail (164 of 279): defaults change in `mail4 send`, CIO's tool.**
 1. **`--require-read` becomes the default** for every send. The override `--ignore-unread REASON` stays, and its reason is already written into the mail. Covers part of the 57 unread-quote rows in mail. Deterministic. HOST reviews (it changes what a seat may do).
-2. **Cite only what you've read.** A mail id written in a body must be one the sender has read or sent. mail4 already records reads (`seen`). Otherwise the send is refused, naming the id. Deterministic. Covers "described a mail I hadn't opened". HOST reviews.
+2. **Cite only what you've read.** A mail id written in a body must be one the sender has read or sent. mail4 already records reads (`seen`). Otherwise the send is refused, naming the id. Deterministic. Covers "described a mail I hadn't opened". The same check refuses an elided mail id (`01M9` followed by `...` or `…`): a real id is 26 characters, so a short one is never right (HOST's suggestion; `log-entry.sh` gets the same refusal). HOST reviews.
 3. **Numbers need their source.** A body with "Verified how:", or a number in a task, reply or decision-request, must carry `--evidence FILE`, the command output it quotes. A number not found there is refused unless written in a `typed:` line that admits it.
    - Start as a refusal on the "Verified how" mails only. Widen it after one week's count of false refusals.
    - Deterministic for "is this number in the evidence". It can't check that the evidence is itself right.
@@ -90,7 +97,7 @@ Each item below names its surface, what it refuses, how its override is recorded
 4. The git check on hashes, branches and placeholders is already on by default. No change.
 
 **B. Session logs and commit messages (75 of 279): the commit hook.**
-5. **The pre-commit hook runs mail4's git check on the lines a commit adds.** Hashes must resolve, a branch named as on origin must be on origin, and placeholders are refused. The same code runs on the commit message.
+5. **The pre-commit hook runs mail4's git check on the lines a commit adds.** Hashes must resolve, a branch named as on origin must be on origin, and placeholders are refused. The same code runs on the commit message. For mail ids in a seat's own log, the hook checks that every full id in the added lines exists in the mail repo, and that a line saying "sent" or "acked" next to an id finds that act there (HOST's suggestion). That turns "logged a send that didn't happen" into a refused commit.
    - Deterministic. Covers the log and commit act-before-run rows (13 in logs).
    - Times are already covered by the clock check.
    - Install: the hook is in the shared `.git/hooks`, so it's xian's paste (see item 10). HOST reviews.
@@ -112,6 +119,7 @@ Each item below names its surface, what it refuses, how its override is recorded
 
 **What can't be made deterministic: the residual.**
 - **Whether "served", "tested" or "verified" is true** (54 rows) can't be checked when the claim is written. Item 3 makes the evidence file required and lets a reader open it, but a wrong evidence file passes.
+- **Counts in logs.** A partial check is possible: a number in a log entry must appear in some command output from the same session, searched in the transcript. That's a real build, not a rule, and it's left out of this first round (HOST).
 - **"Already ruled" or "doesn't exist"** about something outside the mail repo (a decisions.log line, a file) can only be prompted, not checked.
 - The residual is measured, not left to rules: CIO's weekly count at Monday START, with the same method. The series shows whether each check moved its kind.
 
@@ -130,6 +138,13 @@ Each item below names its surface, what it refuses, how its override is recorded
 12. **Only owed mail counts.** A mail with no ack required (fyi, reply, ruling-relay cc) is marked read when it's displayed by `read` or `inbox --show`. The unacked count then holds only `requires_ack` mail and direct tasks and decision requests, so the number means something.
 13. **A bound at the day's close.** The STOP step's heartbeat refuses DAY-CLOSED while the seat has more than 10 owed mails older than 24 hours. It prints them, so a pile-up surfaces within a day instead of after a month.
 14. **One recorded archive for the existing piles:** `mail4 archive --before DATE --role R`. It skips decision requests and tasks (read one by one, as Exec told CXO) and acks the rest in one commit. A ledger file lists every id it archived. That gives CXO and Web a way out without a blind loop.
+
+    HOST's custody conditions, adopted:
+    - It is an additive, recorded move: the messages stay in git, only the unacked state changes, and it prints a count before and after.
+    - It needs xian's word for each run, because a bulk ack is a claim that mail was read.
+    - A seat never runs it on itself in a loop.
+
+    HOST would pass item 15 as routine.
 15. **The SessionStart hook stops counting the v3 inboxes.** They empty for good with 2600.
 
 ## 5. Other patterns that deserve the same treatment
