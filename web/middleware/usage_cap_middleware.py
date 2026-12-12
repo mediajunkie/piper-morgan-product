@@ -42,6 +42,7 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from services.api.client_address import client_address
 from services.api.errors import (
     PIPER_CANT_TAKE_REQUESTS_MESSAGE,
     PIPER_IS_FULL_MESSAGE,
@@ -83,11 +84,6 @@ RATE_EXEMPT_PATHS: List[str] = [
 ]
 
 
-# Issue 2644: the one header the signed-out principal may be read from, and only on the
-# hosting platform. Starlette's header lookup ignores case.
-PLATFORM_CLIENT_ADDRESS_HEADER = "fly-client-ip"
-
-
 def _resolve_principal(request: Request) -> str:
     """The identity both mechanisms key on: authenticated user_id, else client address.
 
@@ -110,14 +106,10 @@ def _resolve_principal(request: Request) -> str:
     if user_id:
         return f"user:{user_id}"
 
-    socket_address = request.client.host if request.client else "unknown"
-    if not os.environ.get("FLY_APP_NAME"):
-        return f"ip:{socket_address}"
-    platform_address = (request.headers.get(PLATFORM_CLIENT_ADDRESS_HEADER) or "").strip()
-    if not platform_address:
+    address, platform_header_missing = client_address(request)
+    if platform_header_missing:
         logger.warning("usage_cap_principal_header_missing")
-        return f"ip:{socket_address}"
-    return f"ip:{platform_address}"
+    return f"ip:{address}"
 
 
 def _rate_limited_response(request: Request, retry_after: int) -> Response:
