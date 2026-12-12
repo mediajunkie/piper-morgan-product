@@ -50,7 +50,13 @@ if [ "${1:-}" = "--names-only" ]; then
   out="$(PYTHONPATH=. "$py" -m pytest "tests/test_completion_ratchets.py::test_shadow_files_ratchet" \
     -q --tb=line -p no:cacheprovider -o addopts="--import-mode=importlib" 2>&1)"
 else
-  out="$(PYTHONPATH=. "$py" -m pytest tests/test_architecture_enforcement.py tests/test_completion_ratchets.py \
+  # PIPER_ARCH_DOCS_AUDIT (2648): the pre-push hook sets it to the smoke's docs-read audit folder,
+  # with PIPER_SMOKE_DOCS_OUT, so the run records what it reads under docs/ and the hook can keep a
+  # docs-free pass. PIPER_ARCH_BASETEMP gives pytest a fresh temp folder inside the audit's private
+  # directory (the smoke's reason: pytest's cleanup of old temp folders reads as a docs/ read).
+  # Unset, the run is exactly as before.
+  out="$(PYTHONPATH="${PIPER_ARCH_DOCS_AUDIT:+$PIPER_ARCH_DOCS_AUDIT:}." "$py" -m pytest tests/test_architecture_enforcement.py tests/test_completion_ratchets.py \
+    ${PIPER_ARCH_BASETEMP:+--basetemp="$PIPER_ARCH_BASETEMP"} \
     -q --tb=line -p no:cacheprovider -o addopts="--import-mode=importlib" -k "$SLOW" 2>&1)"
 fi
 rc=$?
