@@ -67,14 +67,16 @@ hooks_path="$(git config --get core.hooksPath 2>/dev/null || true)"
 if [ -n "$hooks_path" ]; then
   case "$hooks_path" in /*|~*) ;; *) hooks_path="$(git rev-parse --show-toplevel)/$hooks_path" ;; esac
   hooks_path="${hooks_path/#\~/$HOME}"
-  row ARMED file "hooks route" "core.hooksPath=$hooks_path"
+  n=0; for h in pre-commit pre-push commit-msg post-commit; do [ -x "$hooks_path/$h" ] && n=$((n+1)); done
+  if [ "$n" -eq 4 ]; then row ARMED file "hooks route" "core.hooksPath=$hooks_path (4 of 4 hooks present)"
+  else row "NOT ARMED" file "hooks route" "core.hooksPath=$hooks_path ($n of 4 hooks present)"; fi
 fi
 for h in pre-commit pre-push commit-msg post-commit; do
   if [ -n "$hooks_path" ]; then
     inst="$hooks_path/$h"
     if [ ! -x "$inst" ]; then row "NOT ARMED" file "git hook $h" "missing or not executable under core.hooksPath"
-    elif git show "origin/main:scripts/git-hooks/$h" 2>/dev/null | cmp -s - "$inst"; then row ARMED file "git hook $h" "clone copy matches origin/main"
-    else row "NOT ARMED" file "git hook $h" "clone copy differs from origin/main (fast-forward job behind?)"; fi
+    elif git show "origin/main:scripts/git-hooks/$h" 2>/dev/null | cmp -s - "$inst"; then row ARMED file "git hook $h" "clone copy matches origin/main (as of the last fetch)"
+    else row "NOT ARMED" file "git hook $h" "clone copy differs from origin/main as of the last fetch (fast-forward job behind, or this worktree's ref stale?)"; fi
     continue
   fi
   inst="$common/hooks/$h"; src="scripts/git-hooks/$h"
