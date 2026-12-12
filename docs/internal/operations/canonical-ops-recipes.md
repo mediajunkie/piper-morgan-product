@@ -231,6 +231,8 @@ hand. The CIO methodology audit of 2026-10-14 (R9) found five push/commit wrappe
 
 The four retired files are in git history if a line of them is ever wanted.
 
+**A landing that rests on a full-suite run (issue 2645, 2026-12-12):** save the run (`scripts/run-sweep.sh full -rfE > FILE`), read its verdict, then land with `scripts/push-main.sh --suite-result FILE` as its own command. It refuses (exit 2, nothing pushed) unless FILE opens with run-sweep's `run-sweep full: commit=<sha> dirty=0` line, that commit is in the history being pushed, and `scripts/check_fullsuite_backlog.py` passes FILE. A merge of main after the run is fine: the run's commit stays in the history, and the acceptance line prints how many commits were added since the run (a large number is the signal to run again). It catches a mistake, not a bypass: the stamp is a line in a file the seat holds (HOST, 2026-12-12).
+
 **Use:** from your worktree, after committing, `scripts/push-main.sh` (or the raw command when you expect no contention; they are the
 same push). Then verify on origin, whichever you used: `git fetch -q origin main && git rev-list --count origin/main..HEAD` must print
 `0`. Do not decide "landed" by grepping push output for `HEAD -> main`: the rejected line carries the same text. Mail goes through

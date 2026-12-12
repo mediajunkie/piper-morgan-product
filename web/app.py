@@ -206,6 +206,13 @@ try:
             content={"message": friendly_message, "detail": friendly_message},
         )
 
+        # Issue 2646: the rebuild above drops the raiser's headers. ``Retry-After`` is the
+        # one that is passed on (the sign-in limit's 429 and 503 say when to try again);
+        # every other header a raiser sets is still dropped, as before.
+        retry_after = (getattr(exc, "headers", None) or {}).get("Retry-After")
+        if retry_after is not None:
+            response.headers["Retry-After"] = str(retry_after)
+
         # #1078: HTTPExceptionWithCookieClear signals that auth cookies must
         # be cleared as part of this 4xx — apply to the rebuilt response so
         # the Set-Cookie headers actually reach the client. The rebuild in

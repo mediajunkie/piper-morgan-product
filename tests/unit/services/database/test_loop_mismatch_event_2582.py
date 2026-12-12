@@ -128,3 +128,43 @@ def test_a_dead_engine_loop_is_a_mismatch_even_when_the_new_loop_reuses_its_addr
     assert fields["engine_loop_id"] == address_of_a
     if not held:  # B took A's address at once: the ids are equal and it is still a mismatch
         assert fields["current_loop_id"] == address_of_a
+
+
+def test_session_counts_reports_both_numbers(monkeypatch):
+    """What ``/health`` prints: the denominator and the mismatches, since process start."""
+    db = _connection(monkeypatch)
+    made_on, other = asyncio.new_event_loop(), asyncio.new_event_loop()
+    try:
+        assert connection.session_counts() == {
+            "db_sessions_since_start": 0,
+            "loop_mismatches_since_start": 0,
+        }
+        _run(made_on, db.get_session())
+        _run(made_on, db.get_session())
+        _run(other, db.get_session())
+    finally:
+        made_on.close()
+        other.close()
+    assert connection.session_counts() == {
+        "db_sessions_since_start": 3,
+        "loop_mismatches_since_start": 1,
+    }
+
+
+def test_health_carries_the_two_counts():
+    """The health route spreads ``session_counts()`` into its services map (source pin: the
+    route needs a live app and a database probe to call)."""
+    import ast
+    from pathlib import Path
+
+    tree = ast.parse(Path("web/api/routes/admin.py").read_text())
+    spreads = [
+        ast.unparse(value)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "services_status" for t in node.targets)
+        and isinstance(node.value, ast.Dict)
+        for key, value in zip(node.value.keys, node.value.values)
+        if key is None
+    ]
+    assert spreads == ["session_counts()"]
