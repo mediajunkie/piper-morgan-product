@@ -186,6 +186,10 @@ So the two items added to xian's hands above are answered, and the G6 question i
 
 5. **Account deletion (2158): ready to build.** CXO's flow and words are written (`docs/internal/design/account-deletion-flow-cxo-2026-12-04.md`, 12-04). PPM's two calls on it are in decisions.log (12-04): no trash window and no completion email in the first version, either of which xian may overturn. Step 1 (the shared inventory move) is done by whichever of 2158 and 2159 goes first. Lead answered on 12-04 (01M90Z90JVPWVAQSZC51PAZNDS). Sync or async is a build decision, and CXO's "is being deleted" line is true either way. `verify_password` is reused behind a new small route. HOST answered on 12-04 (01M90ZB3QGSBM40WS494MA44FV): "up to about five days" can ship, since it rests on Fly's recorded default. Still owed before the words ship: the log-retention number N, which is xian's live read, and Terms and `/privacy` matching. 2465 (shared chunks) gets Arch's ruling. The build is a later sprint's.
 
+## Goal 6 (stretch, process): root causes wired into the workflow (xian 12-12)
+
+6. **CIO's root-cause proposal, as sprint 4's optional process goal.** Owner: CIO. xian, 12-12 13:31 (Exec 01M9P2TMBC, decisions.log): "it should be a process goal, an optional one called a stretch goal, but a process goal owned by CIO." The plan is https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/recurring-patterns-root-cause-proposal-2026-12-11.md: root causes and deterministic checks in place of rules carried in heads. HOST reviews every check that touches a hook, gate or what a seat may do. Issues that cite it so far: 2634 (closed) and 2637 (open), both in the Ongoing milestone, not in the Production plan; CIO names any others. **As a stretch goal it slides before goals 1 to 5**, and what isn't done by 12-24 goes to the retro as information. This fits the weekly-goals rule (xian 12-11): a week's goals are drawn from the sprint's, plus at most one optional process goal. Added by PPM `13:36`.
+
 ## xian's hands (kept small; each is a decision or a step only he can take)
 
 - 2282's two rows, if they aren't done in sprint 3.
