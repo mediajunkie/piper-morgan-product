@@ -157,7 +157,9 @@ def test_the_table_covers_every_call_site():
     """Each (action, verb) pair the service passes is in the table, with both reasons."""
     src = chat_path_source()
     sites = set(
-        re.findall(r'self\._github_gate_failed\(\s*_gate_failed,\s*"(\w+)",\s*"([^"]+)"', src)
+        re.findall(
+            r'(?:self|svc)\._github_gate_failed\(\s*_gate_failed,\s*"(\w+)",\s*"([^"]+)"', src
+        )
     )
     pinned = {(a, v) for a, v, _r, _m in GATE_FAILED_BEFORE}
     assert sites == pinned

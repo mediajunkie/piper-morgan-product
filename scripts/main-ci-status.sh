@@ -27,7 +27,7 @@ set -u
 top="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "main-ci-status: not in a repo" >&2; exit 3; }
 repo="${PIPER_GH_REPO:-mediajunkie/piper-morgan-product}"
 wfs=()
-while IFS= read -r _l; do [ -n "$_l" ] && wfs+=("$_l"); done < <(python3 - "$top/.github/workflows" <<'EOF'
+while IFS= read -r _l; do [ -n "$_l" ] && wfs+=("$_l"); done < <(python3 - "${GUARD_ROOT:-$top}/.github/workflows" <<'EOF'
 import sys, os, yaml
 d = sys.argv[1]
 for f in sorted(os.listdir(d)):
@@ -105,7 +105,7 @@ done
 # all from before the landing. So: find the newest origin/main commit that touches test.yml's own push paths
 # (read from the workflow, not copied here), and check that some Tests run on main, in any state, is for that
 # commit or a descendant. Older than PIPER_CI_UNCOVERED_MIN minutes (default 15) with none: UNCOVERED, exit 1.
-cov=$(cd "$top" && git fetch -q origin main 2>/dev/null; python3 - "$top/.github/workflows/test.yml" <<'EOF'
+cov=$(cd "$top" && git fetch -q origin main 2>/dev/null; python3 - "${GUARD_ROOT:-$top}/.github/workflows/test.yml" <<'EOF'
 import sys, yaml
 y = yaml.safe_load(open(sys.argv[1]))
 on = y.get(True, y.get("on")) or {}

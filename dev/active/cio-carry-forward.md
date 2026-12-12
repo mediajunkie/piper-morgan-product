@@ -14,9 +14,11 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Item 10, guard install route (xian YES 12-11 19:05, Exec 01M9M3ER8A; plan `docs/internal/operations/guard-install-route-setup-2026-12-11.md`):**
   - step 1 with Pard (mediajunkie `1a8895b85e`; HOST reads the job before it loads);
-  - step 2 on branch `cio/guard-folder-step2` `3ad05a4144`, waiting on HOST's diff, then merge;
-  - step 3 table waiting on Arch and HOST (01M9M3XNQF), then code;
-  - step 4 waiting on HOST's two questions (CI access to the mail repo; the gh allowlist) and the step 3 table;
+  - step 2 CLOSED (merged `b40a3ca1cf`);
+  - steps 3 and 4 CLOSED (`c0c6deb2a5`, `c207ef11c0`, trailer HOST 01M9M5NSNC); the Guard custody workflow is live (first run green);
+  - waiting on HOST's read of Pard's job and the undo line (01M9M6C5N3), then Exec cards xian: load the job, two runs, the switch, the undo line;
+  - day 1 after the switch: archive the old `.git/hooks` (dated suffix, not deleted);
+  - 2634 (`cio/2634` e51c09fdb6) and 2635 (`cio/2635` 32f487b598) built, waiting on HOST (01M9M6M4SV).
   - step 5 recovery text in the plan, HOST to read;
   - step 6 xian's paste only after 1 to 5 close;
   - step 7 a day later.
