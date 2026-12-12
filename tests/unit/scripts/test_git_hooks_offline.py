@@ -7,6 +7,7 @@ ALLOWED, each with its reason and its ruling. A new outbound call or secret read
 and goes to HOST.
 """
 
+import ast
 import re
 from pathlib import Path
 
@@ -30,8 +31,12 @@ ALLOWED = {
     ("scripts/main-ci-status.sh", "gh run list --repo"): (
         "the same red-main and CI status read; HOST 01M9M48D9D"
     ),
-    ("scripts/roster_name_check.py", ".piper-shared"): (
-        "the roster guard reads HOST's name-hash file by design; HOST to rule (CIO 12-11)"
+    (
+        "scripts/roster_name_check.py",
+        'DEFAULT_FILE = Path.home() / ".piper-shared" / "roster-name-hashes-secret.json"',
+    ): (
+        "the roster guard (hard rule 8) reads HOST's name-hash file locally and prints no name; "
+        "allowed by this exact line only, HOST 01M9M5NSNC"
     ),
 }
 
@@ -45,10 +50,24 @@ def files():
     return [f"scripts/git-hooks/{h}" for h in HOOKS] + listed
 
 
+def _docstring_lines(text):
+    """Line numbers inside Python docstrings: prose about a path is not a read of it."""
+    skip = set()
+    for node in ast.walk(ast.parse(text)):
+        body = getattr(node, "body", None)
+        if isinstance(body, list) and body and isinstance(body[0], ast.Expr):
+            value = body[0].value
+            if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                skip.update(range(body[0].lineno, body[0].end_lineno + 1))
+    return skip
+
+
 def code_lines(path):
-    for n, line in enumerate((ROOT / path).read_text().splitlines(), 1):
+    text = (ROOT / path).read_text()
+    skip = _docstring_lines(text) if path.endswith(".py") else set()
+    for n, line in enumerate(text.splitlines(), 1):
         stripped = line.strip()
-        if stripped.startswith("#") or stripped.startswith('"""') or not stripped:
+        if n in skip or stripped.startswith("#") or not stripped:
             continue
         yield n, line
 

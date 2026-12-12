@@ -98,6 +98,33 @@ def test_push_gates_are_guards():
     assert not cct.is_guard("scripts/some_new_tool.py", guards)
 
 
+def test_every_lint_gate_step_is_found():
+    """HOST 01M9M5NSNC: the gates found equal the gate steps in lint.yml, counted by step."""
+    text = (ROOT / cct.LINT).read_text()
+    steps = re.split(r"^\s+- name:", text, flags=re.M)[1:]
+    gate_steps = [
+        st
+        for st in steps
+        if re.search(r"^\s+(python scripts/|\./scripts/|python -m pytest tests/)", st, re.M)
+    ]
+    found = cct.lint_gates(text)
+    assert len(found) == len(gate_steps), (sorted(found), len(gate_steps))
+    assert "scripts/check-deploy-trigger-parity.sh" in found
+    assert "tests/unit/scripts/test_site_internal_children_reviewed.py" in found
+
+
+def test_checker_files_are_guards():
+    """HOST 01M9M5NSNC: a commit weakening the checker must not pass itself."""
+    guards = cct.all_guards(cct.LIST.read_text(), (ROOT / cct.LINT).read_text())
+    for p in (
+        "scripts/check_custody_trailer.py",
+        ".github/workflows/guard-custody.yml",
+        "tests/unit/scripts/test_check_custody_trailer.py",
+        "tests/unit/scripts/test_git_hooks_offline.py",
+    ):
+        assert cct.is_guard(p, guards), p
+
+
 def test_lint_gates_read_from_lint_yml():
     text = "jobs:\n  x:\n    steps:\n      - run: |\n          python scripts/a_lint.py --all\n"
     assert cct.lint_gates(text) == {"scripts/a_lint.py"}

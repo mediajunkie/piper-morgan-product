@@ -41,7 +41,14 @@ HOOKS_DIR = "scripts/git-hooks/"
 LIST = ROOT / "scripts/git-hooks/guard-files.txt"
 ID = re.compile(r"^Custody-Read:\s*(01[0-9A-HJKMNP-TV-Z]{24})\s*$", re.M)
 LINT = ".github/workflows/lint.yml"
-GATE_LINE = re.compile(r"^[ \t]+python (scripts/[A-Za-z0-9_./-]+\.py)", re.M)
+# The three forms lint.yml runs a gate in (HOST 01M9M5NSNC): `python scripts/X.py`,
+# `./scripts/X.sh`, and `python -m pytest tests/...py`.
+GATE_LINE = re.compile(
+    r"^[ \t]+(?:python (scripts/[A-Za-z0-9_./-]+\.py)"
+    r"|\./(scripts/[A-Za-z0-9_./-]+\.sh)"
+    r"|python -m pytest (tests/[A-Za-z0-9_./-]+\.py))",
+    re.M,
+)
 PUSH_GATES = {
     LINT,
     "scripts/run-push-gates.sh",
@@ -52,6 +59,12 @@ PUSH_GATES = {
     "tests/test_completion_ratchets.py",
     "scripts/ratchet_ceilings.json",
     "scripts/check-concept-links-baseline.txt",
+    # The checker's own files (HOST 01M9M5NSNC): the workflow runs the pushed copy, so a commit
+    # that weakened any of these would otherwise pass itself.
+    "scripts/check_custody_trailer.py",
+    ".github/workflows/guard-custody.yml",
+    "tests/unit/scripts/test_check_custody_trailer.py",
+    "tests/unit/scripts/test_git_hooks_offline.py",
 }
 # Root-level gate baselines (.token-lint-baseline.txt and the like): a new entry is a weaker gate.
 BASELINE = re.compile(r"^\.[a-z0-9-]+-baseline\.txt$")
@@ -67,7 +80,7 @@ def guard_paths(text):
 
 
 def lint_gates(text):
-    return set(GATE_LINE.findall(text))
+    return {path for groups in GATE_LINE.findall(text) for path in groups if path}
 
 
 def all_guards(list_text, lint_text):
