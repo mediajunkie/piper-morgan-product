@@ -4,11 +4,13 @@
 
 - **Model:** Fable 5.2. The day is NOT closed: the STOP fire runs at 21:46. Log: `dev/2026/12/11/2026-12-11-0416-lead-code-log.md`.
 - **Beta serves `8c8764fefd`** (promotion 36, 18:38 PST). 1516 is CLOSED (Web's served click and CXO's read passed).
-- **Four changes are on pushed branches, in review, none landed. Land each only on its reviewers' pass; merge origin/main into the branch first and re-run its tests:**
-  - **2580 step 1: LANDED on main** (`49295901e2`, `f5e6350ab4`, merged `a4b2966471`). Not served; its served check rides the next promotion. Tree `../lead-2460b` is free. Step 2 is next after Arch checks the landing.
-  - **2632 + 2631:** branch `lead/2632-escape-stored-text`, head `0e14af2cce` (three commits: `d28f75d3d5`, `8f3fc32c7b` for 2631, `6a573b28d6` for HOST's finding), tree `../lead-spend`. An open security finding: **detail stays in mail until served.** Arch passed with HOST's condition; CXO passed 2631. **Waiting on HOST's re-read** (01M9M7WXJFGG9YBZVF0ZDSV739). Then: merge main, land, promote (07:00 to 21:00 PT; precheck READY), Web's served check and keyboard walk, then the full account on issue 2632.
-  - **Credential count:** branch `lead/counts-credential-names`, head `26a1fda51e`, tree `../lead-2261`. Arch passed; HOST's change made (`44213da7c7`). Waiting on HOST's confirmation (same mail); then land and put the run on xian's card through Exec.
-  - **A red on Amber only:** `test_commit_message_shapes_1934::test_commit_msg_hook_is_a_git_hook_and_any_install_matches_source` fails on plain main (installed hook older than source). CIO asked. Until fixed a full suite reads 1 failed; `check_fullsuite_backlog.py` will list it as new.
+- **All four of tonight's changes are on main, none served. FIRST THING after 07:00 PT on 12-12: `MIGRATION_APPROVED=no scripts/promote_precheck.sh`; on READY, re-read the inbox, then dispatch the promotion in its own command** (`gh workflow run fly-deploy.yml -R mediajunkie/piper-morgan-product --ref main -f promote_to_alpha=true`). No migration. Then mail the served sha to Web, HOST, CXO, Arch, Exec.
+  - **2580 step 1** (`f5e6350ab4`): Arch validated it on main. Step 2 is mine to start. Tree `../lead-2460b` is free.
+  - **2632** (`d28f75d3d5`, `6a573b28d6`, landed `6e777d74bf`): an open security finding until served. **Detail stays in mail; issue 2632 stays neutral.** After promotion: Web's served check, HOST's read of the served pages, then I write the full account on the issue and close it properly. Follow-up read is issue 2636 (start with `templates/integrations.html`).
+  - **2631** (`8f3fc32c7b`): after promotion, Web's keyboard walk and CXO's line on the look; then close.
+  - **Credential count** (`44213da7c7`, landed `5b2b2f5ab4`): after promotion xian's usual counts command prints the two credential counts and masked names (asked through Exec, 01M9M8JVSERBXD3HGEW16W7PPW). Any `uuid_not_a_current_user` row goes to HOST the same turn.
+  - **Known red on Amber only:** `test_commit_message_shapes_1934::test_commit_msg_hook_is_a_git_hook_and_any_install_matches_source` fails until xian's hooks switch (CIO owns it, 01M9M866EB). A full suite reads 1 failed until then.
+  - Side trees `../lead-spend`, `../lead-2261`, `../lead-2460b` are clean and free.
 - **Waiting on others, all asked:**
   - **2621: CLOSED tonight.**
   - **2622:** HOST's go or hold on the purge `--write` (count is all 0) and HOST's two reads for the /terms and /privacy lines; then close.
