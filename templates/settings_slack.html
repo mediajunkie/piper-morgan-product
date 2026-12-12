@@ -1074,16 +1074,35 @@
         "Piper couldn't load your Slack channels. Nothing was changed. " +
         "Reload to try again, and if it keeps happening, reconnect Slack.";
 
+      const SLACK_CHANNELS_UNREACHABLE_LINE =
+        "Piper couldn't reach the server to load your Slack channels. " +
+        "Check your connection and reload the page.";
+
+      function showChannelLoadFailed(el, line) {
+        el.innerHTML = `<div class="loading-channels" style="color: #e74c3c;" role="alert">
+            ${escapeHtml(line)}
+          </div>`;
+      }
+
       async function loadChannelSettings() {
         const contentEl = document.getElementById('channel-settings-content');
         const formEl = document.getElementById('channel-settings-form');
 
         try {
           // Fetch channels and preferences in parallel
-          const [channelsRes, prefsRes] = await Promise.all([
-            fetch('/api/v1/settings/integrations/slack/channels', { credentials: 'include' }),
-            fetch('/api/v1/settings/integrations/slack/preferences', { credentials: 'include' })
-          ]);
+          // CXO 2026-12-12: a request that never reaches the server gets its own line;
+          // "reconnect Slack" is wrong advice for a dropped connection.
+          let channelsRes, prefsRes;
+          try {
+            [channelsRes, prefsRes] = await Promise.all([
+              fetch('/api/v1/settings/integrations/slack/channels', { credentials: 'include' }),
+              fetch('/api/v1/settings/integrations/slack/preferences', { credentials: 'include' })
+            ]);
+          } catch (networkError) {
+            console.error('Could not reach the server for channel settings:', networkError);
+            showChannelLoadFailed(contentEl, SLACK_CHANNELS_UNREACHABLE_LINE);
+            return;
+          }
 
           if (!channelsRes.ok) {
             const errorData = await channelsRes.json();
@@ -1117,9 +1136,7 @@
           console.error('Failed to load channel settings:', error);
           // CXO 2026-12-12: one sentence of ours for any failed channel load. The route
           // answers the same sentence; what happened is in the console and the server log.
-          contentEl.innerHTML = `<div class="loading-channels" style="color: #e74c3c;" role="alert">
-            ${escapeHtml(SLACK_CHANNELS_LOAD_FAILED_LINE)}
-          </div>`;
+          showChannelLoadFailed(contentEl, SLACK_CHANNELS_LOAD_FAILED_LINE);
         }
       }
 

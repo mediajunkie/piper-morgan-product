@@ -214,10 +214,25 @@ describe('settings_slack.html (issue 2636)', () => {
     expect(window.__ran2636).toBeUndefined();
   });
 
-  test('a request that never reaches the server shows the same sentence', async () => {
+  test('a request that never reaches the server shows its own line (CXO)', async () => {
     const content = await failedLoad(async () => {
       throw new TypeError('Failed to fetch');
     });
+    expect(content.textContent.trim()).toBe(
+      "Piper couldn't reach the server to load your Slack channels. " +
+        'Check your connection and reload the page.'
+    );
+    expect(content.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  test('a reply that is not JSON still shows the first sentence', async () => {
+    const content = await failedLoad(async () => ({
+      ok: false,
+      status: 502,
+      json: async () => {
+        throw new SyntaxError('Unexpected token <');
+      },
+    }));
     expect(content.textContent.trim()).toBe(LINE);
   });
 });
