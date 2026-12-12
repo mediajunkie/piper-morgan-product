@@ -45,7 +45,7 @@ STATUS_LINES = {
 CATCH_ALL = "I couldn't do that. Try again; if it keeps failing, tell us."
 
 # Today's 401 and 404 replies, pinned from the handler before the change (2026-11-24).
-BAD_CREDENTIALS = "That username or email and password didn't work. Check both and try again, or use Forgot password?"
+BAD_CREDENTIALS = "That sign-in didn't work. Check your username or email and your password and try again, or use the Forgot password link."
 SESSION_EXPIRED = "Let's try logging in again. Your session may have expired."
 NOT_FOUND = "I couldn't find that. It may have been moved or deleted."
 GENERIC_5XX = "Something went wrong on my end. I've logged the details for debugging."
