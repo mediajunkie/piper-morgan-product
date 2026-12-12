@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1487, rebuilt 12:16 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1488, rebuilt 12:25 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -201,7 +201,7 @@ Clear the terminal&rsquo;s scrollback, then send me only the first 4 and last 4 
 Tell me the two &ldquo;listed&rdquo; numbers, before and after, like &ldquo;listed 2 before, 3 after, seat-tester-1 added&rdquo;. (2) Wait while PZ signs in as that account in its own browser, connects, and does its two reads. (3) Remove it again, and quote the numbers the same way:
 <pre>scripts/mcp_allow.py remove --user-email ADDRESS --apply</pre>
 Then remove the &ldquo;Piper Morgan (seat)&rdquo; connector in claude.ai by hand. Nothing in this touches a password or key.</li>
-<li><b>Saturday 12-12, twice: count one log line on beta (2582), read only. Run 1 done 12:11 (0 mismatch lines in 100); run 2 after 20:09.</b> Lead and HOST may hand me a wider command for run 2, since run 1&rsquo;s 100 lines covered only 23 minutes; I&rsquo;ll swap it in here if so. Run it once after 09:00 and again at least 8 hours later. It prints only how many lines the log holds, the time span they cover, how many are the new warning line, and where those calls came from. No log text is shown. Fly will ask you to allow <code>fly logs</code>, which is expected. Paste:
+<li><b>Saturday 12-12, twice: count one log line on beta (2582), read only. Run 1 done 12:11: 0 problem lines, but its 23 minutes may have held no signed-in use, so HOST counts it as thin, not a pass.</b> <b>Hold run 2:</b> Lead is adding the two numbers to beta&rsquo;s health page (Arch and HOST agree), so HOST can read them with no log pull and no step of yours. If that&rsquo;s served before 20:09, this card comes off; if not, I&rsquo;ll tell you when to run it, with Web using beta just before. Run it once after 09:00 and again at least 8 hours later. It prints only how many lines the log holds, the time span they cover, how many are the new warning line, and where those calls came from. No log text is shown. Fly will ask you to allow <code>fly logs</code>, which is expected. Paste:
 <pre>FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | awk 'NR==1{f=$1} {l=$1;n++} /db_engine_loop_mismatch/{m++; if (match($0,/caller"?[=: ]+"?[A-Za-z0-9_.]+/)) c[substr($0,RSTART,RLENGTH)]++} END{print n" lines, "f" to "l", "m+0" mismatch lines"; for(k in c) print c[k], k}'</pre>
 Paste both outputs to me as printed. Two zeros over time when people were using beta means Lead can take the next step, and any warning line stops the plan.</li>
 <li><b>Rerun the permissions listing on Amber itself (2611).</b> Tonight&rsquo;s run was on your other Mac, so it found 0 of 13 files and printed nothing. All 13 are on Amber. In a terminal on Amber:
