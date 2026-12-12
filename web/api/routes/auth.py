@@ -15,7 +15,13 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, 
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import func, select
 
-from services.api.errors import SESSION_COULD_NOT_BE_CHECKED_MESSAGE, UserFacingHTTPException
+from services.api.errors import (
+    SESSION_COULD_NOT_BE_CHECKED_MESSAGE,
+    SIGN_IN_COULD_NOT_BE_CHECKED_MESSAGE,
+    SIGN_IN_LIMITED_MESSAGE,
+    UserFacingHTTPException,
+)
+from services.auth import sign_in_limit
 from services.auth.auth_middleware import get_current_user
 from services.auth.jwt_service import BlacklistUnavailable, JWTClaims, JWTService
 from services.auth.models import (
@@ -92,6 +98,34 @@ async def get_jwt_service(request: Request) -> JWTService:
     return AuthContainer.get_jwt_service()
 
 
+async def _refuse_if_sign_in_limited(names: list) -> None:
+    """Issue 2646: raise CXO's 429 when any of these names is in its refusal window, and
+    CXO's 503 when the counters cannot be read (fail closed). Both before any write."""
+    try:
+        wait = await sign_in_limit.seconds_locked(*names)
+    except sign_in_limit.SignInLimitUnavailable:
+        raise UserFacingHTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=SIGN_IN_COULD_NOT_BE_CHECKED_MESSAGE,
+            headers={"Retry-After": "120"},
+        )
+    if wait > 0:
+        raise UserFacingHTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=SIGN_IN_LIMITED_MESSAGE,
+            headers={"Retry-After": str(wait)},
+        )
+
+
+async def _count_failed_sign_in(names: list) -> None:
+    """Issue 2646: count one failure. If it cannot be counted the sign-in was refused
+    anyway (the caller raises its 401 next), so the outage is logged and not raised."""
+    try:
+        await sign_in_limit.record_failure(*names)
+    except sign_in_limit.SignInLimitUnavailable:
+        pass
+
+
 # #2267 (CXO 11-06 11:02): the wrong-credentials line. web/app.py's 401 handler
 # keeps it rather than replacing it with the expired-session sentence, which is
 # for an actual expired session.
@@ -150,6 +184,11 @@ async def login(
                 detail=BAD_CREDENTIALS_DETAIL,
             )
 
+        # Issue 2646: refuse before the password is looked at when this name has had too
+        # many failed sign-ins in the window. The same reply whether or not it is an account.
+        tried_names = [username]
+        await _refuse_if_sign_in_limited(tried_names)
+
         # Initialize database if needed
         if not db._initialized:
             await db.initialize()
@@ -186,10 +225,17 @@ async def login(
                     username=username,
                     ip_address=request.client.host if request.client else None,
                 )
+                await _count_failed_sign_in(tried_names)
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail=BAD_CREDENTIALS_DETAIL,
                 )
+
+            # Issue 2646: the account's own username is counted with the name tried, so the
+            # username and the email of one account share one count.
+            if user.username and user.username not in tried_names:
+                tried_names.append(user.username)
+                await _refuse_if_sign_in_limited(tried_names)
 
             # Check if user is active
             if not user.is_active:
@@ -226,6 +272,7 @@ async def login(
                     username=user.username,
                     ip_address=request.client.host if request.client else None,
                 )
+                await _count_failed_sign_in(tried_names)
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail=BAD_CREDENTIALS_DETAIL,
@@ -267,6 +314,9 @@ async def login(
             user_id = str(user.id)
             username = user.username
             user_email = user.email
+
+        # Issue 2646: a success clears the counts for the names it used.
+        await sign_in_limit.clear(*tried_names)
 
         # Generate JWT token (after session closed)
         audit_context = build_audit_context(request)
