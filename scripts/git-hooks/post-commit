@@ -3,4 +3,17 @@
 # COMMON .git dir -> covers every worktree by construction; the script itself gates by role during
 # the pilot. See .claude/hooks/post-commit.sh for the logic and full pilot-gate rationale.
 # Concept: docs/internal/operations/hooks-registry.md (the post-commit row); install route: docs/internal/operations/guard-install-route-setup-2026-12-11.md
-exec "$(git rev-parse --show-toplevel)/.claude/hooks/post-commit.sh"
+top="$(git rev-parse --show-toplevel)"
+# GUARD_ROOT (item 10, step 3): the repo this hook file lives in, assigned unconditionally from the
+# hook's own path, never read from the environment (HOST 01M9M48D9D, Arch 01M9M4E6FF). Under
+# core.hooksPath=<deploy clone>/scripts/git-hooks it is the clone, so the guards below run main's
+# reviewed copy while still checking this worktree. Under .git/hooks (the old route) it is this
+# worktree, exactly as before.
+GUARD_ROOT=""
+hook_dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd -P)"
+case "$hook_dir" in
+  */scripts/git-hooks) GUARD_ROOT="${hook_dir%/scripts/git-hooks}" ;;
+esac
+[ -n "$GUARD_ROOT" ] || GUARD_ROOT="$top"
+export GUARD_ROOT
+exec "$GUARD_ROOT/.claude/hooks/post-commit.sh"
