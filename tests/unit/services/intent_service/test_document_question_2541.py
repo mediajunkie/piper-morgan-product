@@ -283,7 +283,9 @@ async def test_with_no_person_nothing_is_looked_up(intent_service, mode):
     intent.context.pop("user_id")
     with (
         patch(_HELD, new=AsyncMock()) as held,
-        patch("services.intent.intent_service._principal_from_intent", return_value=None),
+        patch(
+            "services.intent_service.handlers.documents._principal_from_intent", return_value=None
+        ),
     ):
         out = await intent_service._analyze_bound_held_file(intent, "wf-1")
     held.assert_not_awaited()
