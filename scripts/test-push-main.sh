@@ -13,6 +13,9 @@
 #   P4 a refusal by origin's own hook ("[remote rejected] ... (hook declined)") isn't a race either;
 #   P5 GitHub's real "[remote rejected] ... (cannot lock ref" line (Lead, 12-11) is a race, while a
 #      hook's message using the same words, or a protected-branch decline, is not.
+#   P6 (2645) --suite-result: a green result for a commit in the pushed history lands; a result
+#      with a failure, one from another history, one from a dirty tree, one with no stamp and a
+#      missing file each exit 2 and push nothing.
 set -uo pipefail
 
 SCRIPT="$(cd "$(dirname "$0")" && pwd)/push-main.sh"
@@ -85,6 +88,36 @@ error: failed to push some refs to 'https://github.com/mediajunkie/piper-morgan-
 is_race "$GH" && ok "GitHub's cannot-lock-ref line is a race" || no "GitHub's lock line not taken as a race"
 is_race "pre-push: REFUSED: branch is behind; not a fast-forward; cannot lock ref in the test" && no "a hook's words taken as a race" || ok "a hook's words are not a race"
 is_race " ! [remote rejected] HEAD -> main (protected branch hook declined)" && no "a protected-branch decline taken as a race" || ok "a protected-branch decline is not a race"
+
+echo "── P6: --suite-result ties the landing to a full-suite run (2645) ──"
+psr(){ (cd "$1" && bash "$SCRIPT" --suite-result "$2" 2>&1); }
+tip(){ git -C "$T/origin.git" rev-parse main; }
+git -C "$T/a" pull -q origin main 2>/dev/null
+commit "$T/a" five
+RAN=$(git -C "$T/a" rev-parse HEAD)
+GREEN="....\n25715 passed, 364 skipped, 395 deselected, 3 xfailed in 1043.95s (0:17:23)"
+RED="..F.\nFAILED tests/unit/test_x.py::test_new_failure\n1 failed, 25714 passed, 364 skipped in 1043.95s (0:17:23)"
+before=$(tip)
+printf "run-sweep full: commit=$RAN dirty=0\n$RED\n" > "$T/red.txt"
+out=$(psr "$T/a" "$T/red.txt"); rc=$?
+[ "$rc" = 2 ] && [ "$(tip)" = "$before" ] && printf '%s' "$out" | grep -q "test_new_failure" && ok "a result with a new failure: exit 2, nothing pushed, the failure named" || no "red result not refused (rc $rc): $out"
+printf "run-sweep full: commit=$RAN dirty=2\n$GREEN\n" > "$T/dirty.txt"
+out=$(psr "$T/a" "$T/dirty.txt"); rc=$?
+[ "$rc" = 2 ] && [ "$(tip)" = "$before" ] && printf '%s' "$out" | grep -q "uncommitted" && ok "a result from a dirty tree: exit 2, nothing pushed" || no "dirty result not refused (rc $rc): $out"
+printf "run-sweep full: commit=%040d dirty=0\n$GREEN\n" 7 > "$T/other.txt"
+out=$(psr "$T/a" "$T/other.txt"); rc=$?
+[ "$rc" = 2 ] && [ "$(tip)" = "$before" ] && printf '%s' "$out" | grep -q "not in the history being pushed" && ok "a result from another history: exit 2, nothing pushed" || no "foreign result not refused (rc $rc): $out"
+printf "$GREEN\n" > "$T/nostamp.txt"
+out=$(psr "$T/a" "$T/nostamp.txt"); rc=$?
+[ "$rc" = 2 ] && [ "$(tip)" = "$before" ] && ok "a result with no stamp line: exit 2, nothing pushed" || no "unstamped result not refused (rc $rc): $out"
+out=$(psr "$T/a" "$T/absent.txt"); rc=$?
+[ "$rc" = 2 ] && [ "$(tip)" = "$before" ] && ok "a missing file: exit 2, nothing pushed" || no "missing file not refused (rc $rc): $out"
+out=$( (cd "$T/a" && bash "$SCRIPT" --suite-result 2>&1) ); rc=$?
+[ "$rc" = 2 ] && [ "$(tip)" = "$before" ] && ok "the option with no file: exit 2, nothing pushed" || no "bare option not refused (rc $rc): $out"
+printf "run-sweep full: commit=$RAN dirty=0\n$GREEN\n" > "$T/green.txt"
+commit "$T/a" six
+out=$(psr "$T/a" "$T/green.txt"); rc=$?
+[ "$rc" = 0 ] && [ "$(tip)" = "$(git -C "$T/a" rev-parse HEAD)" ] && printf '%s' "$out" | grep -q "suite result accepted" && ok "a green result for a commit in the pushed history lands" || no "green result did not land (rc $rc): $out"
 
 echo "════════ RESULT: $PASS passed, $FAIL failed ════════"
 [ "$FAIL" = 0 ]
