@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1485, rebuilt 11:49 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1487, rebuilt 12:16 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -184,14 +184,14 @@
 <div class="card act">
 <ol>
 <li><b>Optional, one short sitting (2642, HOST yes 11:08): let Web see the new app-approval page.</b> The page now shows where an app sends you back to, and nobody has seen it on beta, because Web&rsquo;s test account isn&rsquo;t allowed to connect apps. CXO thinks it&rsquo;s worth it, mildly. Three steps, same day:
-<ol class="steps"><li>Add the test account to the connect list:<pre>fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py add --user-email web-seed-1386@test.invalid --apply"</pre>Tell me &ldquo;added&rdquo; and paste only the two <code>--- listed: N</code> lines (no addresses).</li>
+<ol class="steps"><li>Add the test account to the connect list:<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py add --user-email web-seed-1386@test.invalid --apply"</pre>Tell me &ldquo;added&rdquo; and paste only the two <code>--- listed: N</code> lines (no addresses).</li>
 <li>Web opens the two test apps&rsquo; approval pages and presses nothing. I tell you when it&rsquo;s done.</li>
-<li>Take it off again, then check the list is back to before:<pre>fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py remove --user-email web-seed-1386@test.invalid --apply"</pre><pre>fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py list"</pre>Paste me only the <code>--- listed: N</code> lines; HOST reads them.</li></ol>
+<li>Take it off again, then check the list is back to before:<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py remove --user-email web-seed-1386@test.invalid --apply"</pre><pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py list"</pre>Paste me only the <code>--- listed: N</code> lines; HOST reads them.</li></ol>
 If you&rsquo;d rather not, nothing breaks: the check waits until a test account is on the list for another reason.</li>
 <li><b>Ready now, one run covers it all (beta updated 10:47): rerun the counts once.</b> It now also prints eleven lines ending <code>.holding_markup</code>, numbers only, checking whether the security fix&rsquo;s gap was ever used, plus the two credential lines. Paste me the output; HOST reads it, and anything above 0 goes to HOST the same turn. Since 10:47 it also prints <code>mcp_oauth_clients.client_name.holding_hidden_character</code>, so one run now covers everything.
-<pre>fly ssh console -a piper-morgan -C "python -m scripts.beta_counts_names_only"</pre></li>
+<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python -m scripts.beta_counts_names_only"</pre></li>
 <li><b>Optional, one line (2622): the cleanup&rsquo;s write run.</b> The count found nothing to delete, and HOST says go. The write still deletes nothing, but it&rsquo;s the only run that prints the final check HOST wants before the /privacy line about the safety-check record goes live. Paste me its output, or tell me to skip it:
-<pre>fly ssh console -a piper-morgan -C "python -m scripts.purge_deleted_conversations_2622 --write"</pre></li>
+<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python -m scripts.purge_deleted_conversations_2622 --write"</pre></li>
 <li><b>Sat 12-12 morning, after the blog post: PZ&rsquo;s invite code, then the 2468 sitting (about 15 minutes).</b> Run both from <code>~/Development/piper-morgan-product</code>.<br><b>Code (Q8 and Q6 reads).</b> Mint one:
 <pre>scripts/mint_prod_invite.sh --apply</pre>
 It prints <code>rows: N -&gt; N+1</code> and then the code. Save it where PZ can read it, without it going into your shell history. This asks for the code and hides what you type:
@@ -201,8 +201,8 @@ Clear the terminal&rsquo;s scrollback, then send me only the first 4 and last 4 
 Tell me the two &ldquo;listed&rdquo; numbers, before and after, like &ldquo;listed 2 before, 3 after, seat-tester-1 added&rdquo;. (2) Wait while PZ signs in as that account in its own browser, connects, and does its two reads. (3) Remove it again, and quote the numbers the same way:
 <pre>scripts/mcp_allow.py remove --user-email ADDRESS --apply</pre>
 Then remove the &ldquo;Piper Morgan (seat)&rdquo; connector in claude.ai by hand. Nothing in this touches a password or key.</li>
-<li><b>Saturday 12-12, twice: count one log line on beta (2582), read only.</b> Run it once after 09:00 and again at least 8 hours later. It prints only how many lines the log holds, the time span they cover, how many are the new warning line, and where those calls came from. No log text is shown. Fly will ask you to allow <code>fly logs</code>, which is expected. Paste:
-<pre>fly logs -a piper-morgan --no-tail | awk 'NR==1{f=$1} {l=$1;n++} /db_engine_loop_mismatch/{m++; if (match($0,/caller"?[=: ]+"?[A-Za-z0-9_.]+/)) c[substr($0,RSTART,RLENGTH)]++} END{print n" lines, "f" to "l", "m+0" mismatch lines"; for(k in c) print c[k], k}'</pre>
+<li><b>Saturday 12-12, twice: count one log line on beta (2582), read only. Run 1 done 12:11 (0 mismatch lines in 100); run 2 after 20:09.</b> Lead and HOST may hand me a wider command for run 2, since run 1&rsquo;s 100 lines covered only 23 minutes; I&rsquo;ll swap it in here if so. Run it once after 09:00 and again at least 8 hours later. It prints only how many lines the log holds, the time span they cover, how many are the new warning line, and where those calls came from. No log text is shown. Fly will ask you to allow <code>fly logs</code>, which is expected. Paste:
+<pre>FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | awk 'NR==1{f=$1} {l=$1;n++} /db_engine_loop_mismatch/{m++; if (match($0,/caller"?[=: ]+"?[A-Za-z0-9_.]+/)) c[substr($0,RSTART,RLENGTH)]++} END{print n" lines, "f" to "l", "m+0" mismatch lines"; for(k in c) print c[k], k}'</pre>
 Paste both outputs to me as printed. Two zeros over time when people were using beta means Lead can take the next step, and any warning line stops the plan.</li>
 <li><b>Rerun the permissions listing on Amber itself (2611).</b> Tonight&rsquo;s run was on your other Mac, so it found 0 of 13 files and printed nothing. All 13 are on Amber. In a terminal on Amber:
 <pre>cd ~/Development/piper-morgan-product &amp;&amp; git fetch -q origin main &amp;&amp; git show origin/main:dev/active/list-seat-permissions-2611.py | python3 -I -</pre>
@@ -221,7 +221,7 @@ Check the first screen for a long string that isn&rsquo;t masked. If there isn&r
 <li><b>Optional, one look next time you&rsquo;re on beta.</b> Web has already read the non-admin view, and it&rsquo;s right. Only your admin view is left: the last Settings group should read &ldquo;For admins and developers&rdquo;, with Invites, Usage, People and Account flags, and no Advanced card. A screenshot is enough.</li>
 <li><b>Does the company-name change cover published posts?</b> 8 website files still carry one of the names, including one live post. HOST says yes, with two caveats: editing doesn&rsquo;t unpublish caches or the Medium and LinkedIn copies; and was the client ever OK with being named? Yes or no. Docs edits the site files, and Comms checks the live pages.</li>
 <li><b>Optional, two minutes: three counts on beta (HOST).</b> Numbers only, no names. They close two open checks: whether anything was typed into the old Work Items list, and whether any stored credential uses an older name that account erase would miss. In your terminal:
-<pre>fly postgres connect -a piper-morgan-db</pre>
+<pre>FLY_NO_UPDATE_CHECK=1 fly postgres connect -a piper-morgan-db</pre>
 then at the prompt, one line at a time:
 <pre>select count(*) from work_items;
 select count(*) from work_items where project_id is not null;
@@ -230,8 +230,8 @@ Send me the three numbers. Zero means closed; anything else goes to HOST first. 
 <li><b>Your writing page has the wayfinding fixes</b> (live 16:39). Next time you write, open https://pipermorgan.ai/admin/calendar/compose/. Open a post that isn&rsquo;t the next one and type one character: a confirm should appear once. The header should show the weekday and a &ldquo;Next up&rdquo; line, and &ldquo;Reference notes&rdquo; should open the side panel. Tell me how many things read wrong, if any. Nothing saves until you change something.</li>
 <li><b>Optional, a minute:</b> sign in fresh on beta, then open a second page within 30 minutes. That shows the updated sign-in library working end to end. Yesterday&rsquo;s check couldn&rsquo;t tell: your session had simply expired. No revert. The phone sign-in page is filed as 2590.</li>
 <li><b>One check from the secret scan, two minutes.</b> An old release note shows an example session secret. If a server ever copied it, anyone could forge a sign-in. Show only the first six characters of each server&rsquo;s secret, in your own terminal:
-<pre>fly ssh console -a piper-morgan -C 'sh -c "printenv JWT_SECRET_KEY | cut -c1-6"'
-fly ssh console -a piper-morgan-staging -C 'sh -c "printenv JWT_SECRET_KEY | cut -c1-6"'</pre>
+<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c "printenv JWT_SECRET_KEY | cut -c1-6"'
+FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c "printenv JWT_SECRET_KEY | cut -c1-6"'</pre>
 Compare each to <code>ea31f4</code> and tell me only &ldquo;match&rdquo; or &ldquo;no match&rdquo; for each. Expected: no match. If one matches, HOST rotates that secret first (everyone is signed out once).</li>
 <li><b>Optional, one minute:</b> open https://beta.pipermorgan.ai/standup and check that your standup shows as usual. No seat can sign in on beta, so this is the only check of the fixed route in ordinary use.</li>
 <li><b>Has anyone come back?</b> Signed in as <code>mvp-tester</code>, open <a href="https://beta.pipermorgan.ai/settings/usage">beta&rsquo;s Usage page</a>. The headline&rsquo;s middle number (&ldquo;M have used Piper on more than one day&rdquo;) is the answer. The first number should be 6 or fewer; if more, tell me the sign-in name of the extra row (a test account to mark). Tell me what it says; that closes 2572.</li>
