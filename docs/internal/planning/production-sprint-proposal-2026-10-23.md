@@ -455,7 +455,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 
 ### M: Mobile and tablet (9)
 
-**New 12-09 `17:25`, on xian's word** ("We do need that as a production goal", via Exec 01M9ERDKYQ). Epic https://github.com/mediajunkie/piper-morgan-product/issues/2591: the app usable on a phone and a tablet. CXO sets the bar; the four defects moved here from E. PPM's oversight: until 12-09 no goal or sprint carried mobile.
+**New 12-09 `17:25`, on xian's word** ("We do need that as a production goal", via Exec 01M9ERDKYQ). Epic https://github.com/mediajunkie/piper-morgan-product/issues/2591: the app usable on a phone and a tablet. **What the 2025 native prototype taught us** (kept when its code leaves main, xian 12-12, 2625): https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/mobile-skunkworks/what-we-learned-2026-12-12.md (CXO, with PPM's product note). CXO sets the bar; the four defects moved here from E. PPM's oversight: until 12-09 no goal or sprint carried mobile.
 
 | # | Title | was |
 |---|---|---|
