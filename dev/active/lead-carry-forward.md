@@ -1,6 +1,20 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
-## STATE 2026-12-11 16:57 (read this first; it supersedes the blocks below)
+## STATE 2026-12-11 18:44 (read this first; it supersedes the blocks below)
+
+- **Model:** Fable 5.2. The day is NOT closed: the STOP fire runs at 21:46. Log: `dev/2026/12/11/2026-12-11-0416-lead-code-log.md`.
+- **Beta serves `8c8764fefd`** since 18:38 PST. Three promotions this afternoon, each healthy: 34 (2582 step 0, `27c7a63734`, 16:45), 35 (2622, `590ec26d23`, 17:28), 36 (1516 and 2618, 18:38; run 48920093439). Nothing on main waits for a promotion: 2582 step 1 (`67c6717dfa`) is tests only.
+- **Waiting on others, all asked:**
+  - **1516:** Web's served click and CXO's read of the served dialog (click list in 01M9M2217X). Then close with `close-issue-properly`. Archive and rename are issue 2626 (PPM's).
+  - **2618:** xian's phone check, through Exec (01M9M2217X). CXO will not close on emulation. Follow-up filed: issue 2627.
+  - **2622:** xian's one-off purge (card in 01M9KY5VSD: count, numbers to HOST, HOST's go, `--write`; after-lines `after.conversations.deleted` and `after.ethics_audit_log.scrubbed_rows_still_holding_text` must read 0); the counts line `feedback.conversation_context_not_empty` must read 0; Web's one change to /terms and /privacy after the click. Then close.
+  - **2582:** the gate before step 2 is two reads of beta's log on 12-12, at least 8 hours apart, first after 09:00 PST, both 0 mismatch lines (xian, through Exec; HOST's command). Step 2's shape is with Arch (01M9M249K4): an engine phase first in `web/startup.py`'s list, `read_scope()` beside `session_scope()`; the plan's "seven" hand `db.initialize()` calls are 16 in services and web. Build only after the reads come back at 0 and Arch has answered.
+- **Next unblocked work:** 2580 step 1 (first handler family of Arch's extraction plan; not started; read the plan and the helper in `tests/utils/chat_path_source.py` first).
+- **Waiting on xian (through Exec), from before:** 2577's yes (rollback workflow, `lead/2577-rollback` at `f028e0862c`); the 2621 backfill's three commands and the counts command; the MCP app's deploy (serves 2614); 2590's phone check; 2625; 2267's own sign-in. Waiting on time: 2586's coverage floor (read tomorrow's :37 run).
+- **Side trees, all clean and landed:** `../lead-2460b` (was 1516), `../lead-spend` (was 2618), `../lead-2261` (was 2622, then 2582 step 1). A side tree needs `ln -s ../lead/venv venv` for runs; remove it after.
+- **Slips today, to watch:** counts typed from memory (three times: a mail, a commit message, an issue comment); a mail id placeholder written before the send; the jsdom tests run while a full suite ran (twice); a cause stated in a code comment before it was measured (reverted before commit).
+
+## STATE 2026-12-11 16:57 (superseded by the block above)
 
 - **Model:** Fable 5.2. The day is NOT closed: the STOP fire runs at 21:46. Log: `dev/2026/12/11/2026-12-11-0416-lead-code-log.md`.
 - **Beta serves `27c7a63734`** since 16:45 PST (promotion 34, run 48907719252: 2582 step 0 alone). Served note 01M9KVQH1K. Asked there: HOST writes the step for xian's card to read a day of beta's log (count of `db_engine_loop_mismatch` lines and their `caller` values), due after 16:45 PST on 12-12. That read is Arch's gate before 2582 step 2.
