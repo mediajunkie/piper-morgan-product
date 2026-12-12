@@ -37,7 +37,9 @@ if [ -n "$SUITE_RESULT" ]; then
     printf '%s\n' "$JOUT" >&2
     refuse "the full-suite judge did not pass it"
   fi
-  echo "push-main: suite result accepted (ran on ${RAN_ON:0:10}, judge passed)"
+  # Arch, 2026-12-12: the count keeps "commits added after the run" visible at every landing.
+  # Nothing is enforced on it; a large number is the signal to run the suite again.
+  echo "push-main: suite result accepted (ran on ${RAN_ON:0:10}, judge passed; $(git rev-list --count "$RAN_ON"..HEAD) commit(s) since the run)"
 fi
 # A race is only git's own rejection of the ref update: a "[rejected]" or "[remote rejected]" line
 # naming fetch first, non-fast-forward or a ref lock, or a local tracking-ref lock after the push.
