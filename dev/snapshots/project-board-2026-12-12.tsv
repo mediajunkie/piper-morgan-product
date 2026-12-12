@@ -2342,7 +2342,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2561	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	EPIC S1: Self-hosted beta for a small group: owner setup, the key step, HTTPS group access on the owner's private network, releases	epic,owner:host		
 2562	OPEN	Production	PROD-CONVO - Conversation Reliability	On OpenAI a fact question about a person's file goes to the floor, which falsely says it can't read the file (2541 split; Anthropic answers)	owner:lead		
 2563	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Chat answers 'what can you do without asking?' from the person's grants and points to the page (brings chat_invisible back to 32)	owner:lead		
-2564	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	CLI document commands all fail at bind: request_api_key(None) raises since the operator seam was deleted	owner:lead		
+2564	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	CLI document commands all fail at bind: request_api_key(None) raises since the operator seam was deleted	owner:lead		COMPLETED
 2565	OPEN	Production	PROD-TECHDEBT - General Cleanup	Upgrade the Anthropic SDK from 0.69.0 to a current 2.x release (effort and newer request shapes are not available on the pin)	owner:lead		
 2566	CLOSED	Ongoing		Flaky test: test_baseline_performance_consistency fails on a variance bound when the machine is busy (0.386 against 0.3)	owner:lead		COMPLETED
 2567	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTE-MILESTONE-DEADLINE: "when's the milestone deadline" is answered by the calendar meeting-time handler	owner:lead		
@@ -2431,3 +2431,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2632	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Security fix in hand: details after it is served	bug,owner:lead		
 2633	OPEN	Production	PROD-TECHDEBT - General Cleanup	Routing corpora: a shrink-only row floor, so a removed corpus row fails the build	architecture,owner:ppm		
 2636	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Follow-up to 2632: read the remaining listed template lines one by one	owner:lead		
+2638	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Slack settings: a failed channel load shows a technical message instead of our own sentence	owner:lead		
