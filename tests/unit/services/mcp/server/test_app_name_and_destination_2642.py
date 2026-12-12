@@ -78,31 +78,48 @@ class TestRedirectDestination:
     """The pure function: HOST's five rulings."""
 
     def test_the_host_comes_from_the_parser_not_from_the_text(self) -> None:
-        assert redirect_destination("https://familiar.test@other.test/cb") == ("other.test", False)
-        assert redirect_destination("https://a.test/cb?next=https://b.test") == ("a.test", False)
+        assert redirect_destination("https://familiar.test@other.test/cb") == (
+            "other.test",
+            False,
+            False,
+        )
+        assert redirect_destination("https://a.test/cb?next=https://b.test") == (
+            "a.test",
+            False,
+            False,
+        )
 
     def test_a_port_that_is_not_the_schemes_own_is_shown(self) -> None:
-        assert redirect_destination("https://app.test:8443/cb") == ("app.test:8443", False)
-        assert redirect_destination("https://app.test:443/cb") == ("app.test", False)
+        assert redirect_destination("https://app.test:8443/cb") == ("app.test:8443", False, False)
+        assert redirect_destination("https://app.test:443/cb") == ("app.test", False, False)
 
     def test_this_computer_is_recognised_in_its_three_forms(self) -> None:
-        assert redirect_destination("http://localhost:33418/cb") == ("localhost:33418", True)
-        assert redirect_destination("http://127.0.0.1:5000/cb") == ("127.0.0.1:5000", True)
-        assert redirect_destination("http://[::1]:5000/cb") == ("[::1]:5000", True)
+        assert redirect_destination("http://localhost:33418/cb") == ("localhost:33418", True, False)
+        assert redirect_destination("http://127.0.0.1:5000/cb") == ("127.0.0.1:5000", True, False)
+        assert redirect_destination("http://[::1]:5000/cb") == ("[::1]:5000", True, False)
 
     def test_an_international_name_is_shown_in_its_ascii_form(self) -> None:
-        assert redirect_destination("https://bücher.test/cb") == ("xn--bcher-kva.test", False)
+        assert redirect_destination("https://b\u00fccher.test/cb") == (
+            "xn--bcher-kva.test",
+            False,
+            False,
+        )
         assert redirect_destination("https://xn--bcher-kva.test/cb") == (
             "xn--bcher-kva.test",
+            False,
             False,
         )
 
     def test_a_long_host_is_shown_whole(self) -> None:
         host = ".".join(["a" * 60] * 4) + ".test"
-        assert redirect_destination(f"https://{host}/cb") == (host, False)
+        assert redirect_destination(f"https://{host}/cb") == (host, False, False)
 
     def test_plain_http_elsewhere_says_so_and_no_host_raises(self) -> None:
-        assert redirect_destination("http://old.test/cb") == ("http://old.test", False)
+        assert redirect_destination("http://old.test/cb") == ("old.test", False, True)
+        assert mcp_oauth._destination_html("http://old.test/cb") == (
+            "<p>If you approve, it sends you back to <code>old.test</code>, "
+            "over a connection that is not secure.</p>"
+        )
         with pytest.raises(ValueError):
             redirect_destination("myapp:/cb")
 

@@ -365,8 +365,8 @@ _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 _DEFAULT_PORTS = {"https": 443, "http": 80}
 
 
-def redirect_destination(redirect_uri: str) -> tuple[str, bool]:
-    """Where an approval sends the person: ``(host as shown, is this computer)``.
+def redirect_destination(redirect_uri: str) -> tuple[str, bool, bool]:
+    """Where an approval sends the person: ``(host as shown, is this computer, not secure)``.
 
     Issue 2642 (HOST's custody rulings, 2026-12-12). An app chooses its own name, so the
     consent page also states the host it sends the person back to:
@@ -376,9 +376,10 @@ def redirect_destination(redirect_uri: str) -> tuple[str, bool]:
       ``other.example``;
     - it is shown in its ASCII form (``xn--``), so look-alike letters show as such, and
       whole: never shortened;
-    - a port that is not the scheme's own is shown, and so is a scheme that is not https
-      anywhere but on this computer (registration refuses those; a row stored before
-      that rule would still say what it is).
+    - a port that is not the scheme's own is shown with the host, as one address;
+    - ``not secure`` is true for plain http anywhere but on this computer. Registration
+      refuses those, and custom schemes too; a row stored before that rule would still
+      be described as what it is (CXO's sentence for it, 2026-12-12).
 
     Raises ``ValueError`` for an address with no host.
     """
@@ -394,17 +395,20 @@ def redirect_destination(redirect_uri: str) -> tuple[str, bool]:
     shown = f"[{host}]" if ":" in host else host
     if parts.port is not None and parts.port != _DEFAULT_PORTS.get(parts.scheme):
         shown = f"{shown}:{parts.port}"
-    if parts.scheme != "https" and not local:
-        shown = f"{parts.scheme}://{shown}"
-    return shown, local
+    return shown, local, (parts.scheme != "https" and not local)
 
 
 def _destination_html(redirect_uri: str) -> str:
     """CXO's sentence (2026-12-12), placed under the heading. The host is escaped."""
-    shown, local = redirect_destination(redirect_uri)
+    shown, local, not_secure = redirect_destination(redirect_uri)
     host = f"<code>{html.escape(shown)}</code>"
     if local:
         return f"<p>If you approve, it sends you back to an app on this computer ({host}).</p>"
+    if not_secure:
+        return (
+            f"<p>If you approve, it sends you back to {host}, "
+            "over a connection that is not secure.</p>"
+        )
     return f"<p>If you approve, it sends you back to {host}.</p>"
 
 
