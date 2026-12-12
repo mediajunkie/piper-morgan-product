@@ -83,6 +83,7 @@ Each step names its owner, what it produces, and the check that closes it. Steps
   - clean on a copy two commits behind.
 - **Not loaded.** HOST reads it first. The load is xian's two-line paste, in Pard's memo, because auto mode won't load a LaunchAgent for Pard.
 - **The closing check (two launchd runs at origin/main) comes after the load.**
+- **CLOSED 12-12:** xian loaded the job at `09:30`. Pard's memo of `09:35` (mediajunkie `docs/mail`) quotes its first two launchd runs, each ending with HEAD equal to origin/main (`1c027daa58` to `e383f06648`, then to `2d95cbd27c`), the clone clean, the `.err` file empty and the last exit 0.
 - **HOST's read (01M9M73X73): passes with one change before the load.** The machine's git config sets `credential.helper = osxkeychain`, so a GitHub challenge would make the job read xian's login keychain. Pard adds `-c credential.helper=` to the script's git calls and `GIT_TERMINAL_PROMPT=0` to its environment; HOST reads the changed file, then the load goes on the card. Asked of Pard: mediajunkie `8398447327`. **Done:** Pard's `6437dcc` (on mediajunkie origin/main); HOST's re-read passed it (01M9M80QMT). The card went to Exec at 01M9M86Q7B.
 - **The hooks path waits for this step.** The step 6 paste must point at `/Users/xian/Development/piper-guards/scripts/git-hooks`. Pard's clone is single-branch `main`, so step 2 must be merged to main before step 6.
 
@@ -121,6 +122,10 @@ The roster read is allowed by its exact line only (HOST's ruling). Squash of `ci
   - To go back: `git config --unset core.hooksPath` in the shared checkout, which falls back to `.git/hooks`.
   - The current `.git/hooks` stays untouched until the new route has run one full day.
 - **Closes when:** HOST has read it. **CLOSED 12-11:** HOST read it (01M9M73X73). The unset removes the setting from the common config, so every worktree returns to `.git/hooks`.
+
+**Step 5 status (12-11): CLOSED.** HOST read the recovery (01M9M73X73). This line repeats the close above in the same shape as the other steps' status lines, because a check for that shape missed it on 12-12.
+
+**Step 6 status (12-12): clear to paste.** Steps 1 to 5 are all closed. The paste and its undo are on xian's card (01M9M86Q7B).
 
 **Step 6: xian's paste.** Owner: xian. It goes on his card only after HOST has read the results of steps 1 to 5.
 - **The paste,** in the shared checkout: `git config core.hooksPath <absolute clone path>/scripts/git-hooks`. Nothing else.
