@@ -132,6 +132,9 @@ echo stray > stray.txt
 g=$(gates_runs)
 git push -q origin HEAD:refs/heads/side3 2>/dev/null; git push -q origin HEAD:refs/heads/side4 2>/dev/null
 if [ "$(gates_runs)" = $((g+2)) ]; then ok "T7 a dirty tree's pass is not remembered"; else bad "T7 gates=$(gates_runs) g=$g"; fi
+# T7b (2648): the skip says why, once per push, naming the first dirty path.
+nr=$(grep -c "outcome=pass-not-recorded kind=gates reason=dirty first=stray.txt" "$(git rev-parse --git-common-dir)/piper-prepush-smoke.log" 2>/dev/null || echo 0)
+if [ "$nr" = 2 ]; then ok "T7b a skipped record is logged with its reason, once per push"; else bad "T7b pass-not-recorded lines=$nr (want 2)"; fi
 rm stray.txt
 
 # T8: PIPER_PREPUSH_NO_CACHE=1 forces a full run.
