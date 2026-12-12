@@ -939,6 +939,25 @@ setting), and the page is read in a browser. It is a local render: not beta, and
   promotion, or a named reason the state can't be reached there. A local render can be cited for
   the words and the layout, never for "it works on beta".
 
+## 17. Rolling beta back: `.github/workflows/fly-rollback.yml` (issue 2577, Lead, 2026-12-11)
+
+Puts a build beta **served before** back on beta, without a revert commit. Dispatch it from main. **A dry run may go under the standing grant. A real rollback needs xian's word each time, written into the dispatch note** (HOST, 12-11), because a rollback can reverse a fix. Its own workflow, because `fly-deploy.yml` takes no free-text input (HOST's bound). It shares the promotion's concurrency group, so the two never overlap.
+
+1. **Dry run first (the default):** `gh workflow run fly-rollback.yml -R mediajunkie/piper-morgan-product --ref main -f rollback_to_sha=<40-hex sha>`. It resolves the image and runs every refusal, then stops. Read its notice line.
+2. **Then for real:** the same with `-f rollback_dry_run=false` (and `-f quiet_override=true` only on xian's word).
+
+What refuses, and why (Arch, 12-11):
+- **(a) Not served before:** there's no `piper-morgan:promote-<sha12>` image in beta's repository, the image's baked `PIPER_GIT_SHA` differs, or no finished release in beta's Fly release history ran that digest. The tag alone isn't proof, because the promote job writes it before it deploys. If alpha's token can't read the release history, it refuses too. An image beta never ran is a promotion, not a rollback.
+- **(b) Across a migration:** `scripts/rollback_guard.py` refuses any `alembic/` difference between the target and the sha beta serves. In this first build that includes an additive one, which is a hand step (Arch reads the migration, xian decides). The job never runs a downgrade. Fly's release step still runs `alembic upgrade head`, and it's a no-op because the schema is the same.
+- **(c) Behind a forward-only point:** `ops/forward-only.txt` lists changes older code can't read (2621, the standup encryption), and security fixes older code would reopen (2584, 2587, 2601's work-items closure). The change that creates such a point adds its line, naming its first served sha. A rollback behind one is refused, and recovery is a roll forward.
+- Also: a hold file on main, beta not answering `/health`, the target being the sha already served, or not quiet without `quiet_override`.
+
+After a real rollback, the job checks that beta attests the target sha. Write the served note as for a promotion: who dispatched it, the target and the sha it replaced, the refusals it passed, and the served sha read after. HOST writes a custody row from their own `/health` read.
+
+**What a rollback does not undo:** it changes the image only. Fly secrets, the database and anything a backfill wrote stay as they are (backfills are what the forward-only list is for). Removing or editing a line in `ops/forward-only.txt` goes to HOST and Arch by mail first.
+
+**A snapshot is a restore point, not a rollback.** A migration release needs xian's database snapshot taken just before it: `promote_precheck.sh` with `MIGRATION_APPROVED=yes` refuses without `SNAPSHOT_ID` and `SNAPSHOT_CREATED_AT`, and the served note pastes his `fly volumes snapshots list` line for that id (ids, sizes and times only). Restoring a snapshot loses everything written since, and until 2158's deletion record exists it brings back an erased account. So a restore is Arch's and HOST's joint read and xian's word, never part of any job.
+
 ## Promotion checklist: read staging's sha from staging, not from the deploy-run list (Lead, 2026-10-16)
 
 **Why:** the 10:51 dispatch under the standing grant was refused by the promote gate. The gate reads the sha staging's

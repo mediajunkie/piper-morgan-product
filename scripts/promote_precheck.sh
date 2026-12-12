@@ -138,7 +138,17 @@ if [ -n "$sha" ] && [ -n "$beta_sha" ] && [ "$beta_sha" != "none" ]; then
   if git cat-file -e "${beta_sha}^{commit}" 2>/dev/null; then
     mig="$(git diff --name-only "$beta_sha" "$sha" -- alembic/versions)"
     if [ -z "$mig" ]; then ok "no migration between beta and staging"
-    elif [ "${MIGRATION_APPROVED:-}" = "yes" ]; then ok "migration(s), approved by the caller (MIGRATION_APPROVED=yes): $(echo "$mig" | tr '\n' ' ')"
+    elif [ "${MIGRATION_APPROVED:-}" = "yes" ]; then
+      ok "migration(s), approved by the caller (MIGRATION_APPROVED=yes): $(echo "$mig" | tr '\n' ' ')"
+      # Issue 2577, HOST's fork-2 ruling (A): a migration release needs a database snapshot
+      # taken by xian just before it (fly volumes snapshots create <vol> -a piper-morgan-db),
+      # named here with its created-at time. This cannot verify the id (no token for the db
+      # app, by HOST's choice); the served note carries xian's own `snapshots list` line.
+      if [ -z "${SNAPSHOT_ID:-}" ] || [ -z "${SNAPSHOT_CREATED_AT:-}" ]; then
+        no "a migration release needs SNAPSHOT_ID and SNAPSHOT_CREATED_AT from xian's snapshot taken just before it (issue 2577)"
+      else
+        ok "snapshot named for this migration release: ${SNAPSHOT_ID} created ${SNAPSHOT_CREATED_AT} (paste xian's snapshots-list line into the served note)"
+      fi
     else no "migration(s) need xian's word (rerun with MIGRATION_APPROVED=yes once you hold it): $(echo "$mig" | tr '\n' ' ')"; fi
     if [ "$beta_sha" = "$sha" ]; then no "beta already serves ${sha:0:10}; nothing to promote"; fi
   else
