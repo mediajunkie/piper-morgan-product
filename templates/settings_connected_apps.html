@@ -372,7 +372,9 @@
               <p class="connection-meta">${escapeHtml(connectionSubtitle(conn))}</p>
             </div>
             <button type="button" class="btn-revoke"
-                    onclick="revokeConnection('${escapeHtml(conn.client_id)}', '${escapeHtml(name).replace(/'/g, "\\'")}')">
+                    data-client-id="${escapeAttr(conn.client_id)}"
+                    data-client-name="${escapeAttr(name)}"
+                    onclick="revokeConnection(this.dataset.clientId, this.dataset.clientName)">
               Revoke
             </button>
           </div>
