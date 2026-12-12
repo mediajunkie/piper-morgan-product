@@ -1111,7 +1111,7 @@
         } catch (error) {
           console.error('Failed to load channel settings:', error);
           contentEl.innerHTML = `<div class="loading-channels" style="color: #e74c3c;">
-            Failed to load channels: ${error.message}
+            Failed to load channels: ${escapeHtml(error.message)}
           </div>`;
         }
       }

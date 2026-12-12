@@ -180,3 +180,29 @@ describe('settings_connected_apps.html (issue 2636)', () => {
     expect(window.revokeConnection).toHaveBeenCalledWith('c1', name);
   });
 });
+
+describe('settings_slack.html (issue 2636)', () => {
+  test('a failed channel load draws the route\'s message as text', async () => {
+    const { script } = inlineScript('settings_slack.html');
+    expect(script).toContain('function loadChannelSettings');
+    document.body.innerHTML =
+      '<div id="channel-settings-content"></div><div id="channel-settings-form"></div>';
+    global.parseApiDetail = (detail, fallback) => detail || fallback;
+    global.fetch.mockImplementation(async () => ({
+      ok: false,
+      status: 500,
+      json: async () => ({ detail: `Failed to fetch Slack channels: ${MARKUP}` }),
+    }));
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    // eslint-disable-next-line no-new-func
+    const page = new Function(`${ESCAPE_JS}\n${script}\nreturn { loadChannelSettings };`)();
+    await page.loadChannelSettings();
+    errorSpy.mockRestore();
+    delete global.parseApiDetail;
+
+    const content = document.getElementById('channel-settings-content');
+    expect(content.querySelectorAll('img')).toHaveLength(0);
+    expect(content.textContent).toContain(`Failed to fetch Slack channels: ${MARKUP}`);
+    expect(window.__ran2636).toBeUndefined();
+  });
+});

@@ -56,7 +56,6 @@ CEILINGS: dict[str, int] = {
     "templates/learning-dashboard.html": 3,  # an Error's message
     "templates/project_detail.html": 1,  # document.title, which is text
     "templates/settings_invites.html": 1,  # a server status word, in a class name
-    "templates/settings_slack.html": 1,  # an Error's message
     "web/static/js/chat.js": 1,  # a workflow's message handed to the chat renderer, which sanitizes
     "web/static/js/form-validation.js": 1,  # a form field's own name, set with setAttribute
     "web/static/js/permission-intents.js": 6,  # share commands, off while SHARING_ENABLED is false; chat-rendered
