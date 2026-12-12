@@ -26,13 +26,19 @@ run for it, and again after, because the client's loop closes with it.
 from __future__ import annotations
 
 import asyncio
+import sys
 from typing import Optional
 
 
 def _db():
-    from services.database.connection import db
+    """The global connection, or None when its module was never imported.
 
-    return db
+    Read from ``sys.modules``, not imported: this runs around every test, and a test may have
+    made imports fail on purpose (``test_backfill_database_url_1306`` does). A module nobody
+    imported has built no engine.
+    """
+    module = sys.modules.get("services.database.connection")
+    return getattr(module, "db", None)
 
 
 def _engine_loop(db) -> Optional[asyncio.AbstractEventLoop]:
@@ -43,7 +49,7 @@ def _engine_loop(db) -> Optional[asyncio.AbstractEventLoop]:
 def forget_global_engine() -> bool:
     """Drop the global engine without disposing it. True when there was one."""
     db = _db()
-    if not db._initialized:
+    if db is None or not db._initialized:
         return False
     db.engine = None
     db.async_session = None
@@ -59,7 +65,7 @@ async def close_or_forget_global_engine() -> str:
     Returns what it did: ``"none"``, ``"closed"``, ``"forgotten"`` or ``"left"``.
     """
     db = _db()
-    if not db._initialized:
+    if db is None or not db._initialized:
         return "none"
     loop = _engine_loop(db)
     if loop is asyncio.get_running_loop():

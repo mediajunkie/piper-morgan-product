@@ -105,6 +105,26 @@ async def test_an_engine_on_another_open_loop_is_left_to_its_owner(connection):
         other.close()
 
 
+async def test_a_module_nobody_imported_has_built_nothing(monkeypatch):
+    """The helper never imports: a test may have broken imports on purpose, and the rule runs
+    around it (the full suite caught this as a teardown error in the 1306 backfill test)."""
+    import builtins
+    import sys
+
+    monkeypatch.delitem(sys.modules, "services.database.connection", raising=False)
+
+    def _refuse(name, *args, **kwargs):
+        raise ImportError(f"import refused in this test: {name}")
+
+    # only around the two calls: pytest itself imports between a test and its teardown
+    with monkeypatch.context() as refused:
+        refused.setattr(builtins, "__import__", _refuse)
+        closed = await close_or_forget_global_engine()
+        forgot = forget_global_engine()
+    assert closed == "none"
+    assert forgot is False
+
+
 def test_forget_clears_every_field_step_0_reads(connection):
     loop = asyncio.new_event_loop()
     try:
