@@ -7,6 +7,7 @@ Why: Exec typed rebuilt times by hand on 12-12 (06:30, 06:33 while the clock
 read 06:26). The stamp now only ever comes from the clock, in this command.
 Usage: scripts/exec-rollup-bump.py [--new-day]   prints the new version.
 --new-day also replaces the day label (e.g. "Fri 12-11" -> "Sat 12-12").
+Refuses while any fly line on the page lacks the FLY_NO_UPDATE_CHECK=1 prefix.
 """
 
 import os
@@ -20,6 +21,12 @@ hhmm, day = (
     subprocess.check_output(["date", "+%H:%M|%a %m-%d"], env=env, text=True).strip().split("|")
 )
 s = open(PATH).read()
+bare = re.findall(r"(?m)(?:^|<pre>)fly ", s)
+if bare:
+    sys.exit(
+        f"exec-rollup-bump: {len(bare)} fly line(s) lack FLY_NO_UPDATE_CHECK=1; "
+        "xian's shell doesn't set it, so fly self-upgrades and stops (Janus 12-12)"
+    )
 pat = r"v(\d+), rebuilt [0-9:]+ PST " + (
     r"\w{3} \d\d-\d\d" if "--new-day" in sys.argv else re.escape(day)
 )

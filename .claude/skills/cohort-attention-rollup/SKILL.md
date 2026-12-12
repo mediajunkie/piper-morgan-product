@@ -553,4 +553,4 @@ When a card asks xian to run commands, put them in **one copyable block** in the
 
 ## Version stamp
 
-Bump the rollup's `vN, rebuilt HH:MM PST Day MM-DD` line only with `scripts/exec-rollup-bump.py` (add `--new-day` at the first rebuild of a day). It takes the time from the Pacific clock in the same command, so the stamp is never typed. Added 2026-12-12 after Exec typed 06:30 and 06:33 while the clock read 06:26.
+Bump the rollup's `vN, rebuilt HH:MM PST Day MM-DD` line only with `scripts/exec-rollup-bump.py`. It also refuses while any fly line lacks the `FLY_NO_UPDATE_CHECK=1` prefix (xian's shell doesn't set it; Janus 12-12) (add `--new-day` at the first rebuild of a day). It takes the time from the Pacific clock in the same command, so the stamp is never typed. Added 2026-12-12 after Exec typed 06:30 and 06:33 while the clock read 06:26.
