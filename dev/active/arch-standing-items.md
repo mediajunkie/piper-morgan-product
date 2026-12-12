@@ -6,6 +6,31 @@
 
 ## Open
 
+### 2303 make archive_project live: conditions ruled; waits for xian's by-name word (owner:arch)
+**Filed**: 2026-12-12
+
+Arch's flip conditions (consent tier, delete_project as a READ entry, restore live first, pins) are on the issue; CXO's words are recorded (12-05). Next: xian's by-name word, and the flip with his secret (the #2230 pattern). **Owed by Arch:** read the flip's diff and the served quote, then re-gate 2271's hide literal. **Trigger:** PPM places it in a sprint, or Exec cards xian's word. It's not on his card that I know of (unverified).
+
+### 2135 trust stage never progresses: the six-reader move is served (12-07); watch (owner:arch)
+**Filed**: 2026-12-12
+
+Served on beta at promotion 18 (f041c221c8); Web's smoke passed with no grants on. Not covered: an account with a grant turned on. **Owed by Arch:** the closing read once a grant-on account is read served. **Trigger:** the first grant-on served read (Web), or PPM's placement.
+
+### 2532 self-host release channel: shape ruled 12-12; watch the build (owner:arch)
+**Filed**: 2026-12-12
+
+Ruled on the issue (https://github.com/mediajunkie/piper-morgan-product/issues/2532#issuecomment-7662004701): annotated `v0.9.N.0` tags on validated promotion shas; `scripts/self_host_update.sh`, forward-only with a migration-backup stop. **Owed by Arch:** read Lead's script when built; validate the first tag's sha against decisions.log. **Trigger:** Lead's branch mail, or PZ's first cut.
+
+### 2538 self-host saved-key check: landed b4b563f9e2; served quote pending (owner:arch)
+**Filed**: 2026-12-12
+
+The fix is on main (PPM's note 12-05). Open on the rendered page quote, which rides Docs' 2533 run with xian. **Owed by Arch:** close it when that quote passes, or move the label to Docs if Docs runs the close. **Trigger:** Docs' 2533 run.
+
+### 2550 EPIC V2, learning from correction: the canonical store is ruled; watch the children (owner:arch)
+**Filed**: 2026-12-12
+
+The shape is ruled (`docs/internal/architecture/learning-history-and-canonical-store-2026-12.md` section 4; ADR-075 amended). Children: 2615 (store, one migration, Arch reads the migration), 1735 (the four joints), 2602 and 2617. **Trigger:** 2615's branch for the migration read.
+
 ### Epics V4 (2552) and D5 (2557): owner:arch, shape before children are filed
 **Filed**: 2026-12-12
 
