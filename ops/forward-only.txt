@@ -13,3 +13,6 @@ a137462ad6070f8ed73a028556a2e8963b203f99 2584 a cross-account hole is closed at 
 1af8c6f3a3e1d03259bcf6fe010bb4c4b75c9b78 2587 dependencies with open advisories re-pinned to patched releases; older images carry them
 588287cc32ef18b54c1b7c91600093d5a870382b 2601 a cross-account hole is closed at this sha; older code reopens it
 e671f71b4ffe42f24b6cc68fc7d5ee469af01073 2621 standups encrypted at rest; the previous image cannot read them
+83c47a052e7fd11fdd5cac4f4d1a68a86f6c2c95 2632 a hole is closed at this sha; older code reopens it
+83c68b8f5ed406f92f8b38a881dc8ee1551a890b 2642 a hole is closed at this sha; older code reopens it
+a3a1e7a5d4e26d8d120068a02f399730da96e9f4 2644 a hole is closed at this sha; older code reopens it
