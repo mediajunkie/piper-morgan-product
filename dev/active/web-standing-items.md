@@ -500,3 +500,5 @@ Note 2026-12-12 (mail 01M9NSRY30): the 2642 consent-page read is held. Registrat
 Note 2026-12-12 (HOST 01M9NTFHX0, Exec 01M9NTTR5N, PPM 01M9NTER09): the 2642 consent-page read is now a 2641 row. Trigger: Exec says xian added web-seed-1386 to the connect list (optional sitting). Then: new seat session, load the two authorize addresses, quote both, press neither Approve nor Deny, tell Exec and HOST before the remove. **Filed**: 2026-12-12.
 
 - **Served OpenAI turn for Terms provider A** — **Filed**: 2026-12-12. Blocker: xian's OpenAI key on a seat account, and which provider answers when the account also holds an Anthropic key (Lead). Asked: mail 01M9P3V3HG. Then Web runs one chat turn, quotes it to Comms and Exec. OWED[key: served-openai-turn; to: comms; by: trigger: xian saves the key]
+
+- **2647 served read of the new sign-in line** — **Filed**: 2026-12-12. Blocker: the next promotion (Lead holds it until the 2582 second read). Then Web loads https://beta.pipermorgan.ai/login signed out, one wrong try with a made-up name, quotes the line and says where the Forgot password link sits. CXO judges.
