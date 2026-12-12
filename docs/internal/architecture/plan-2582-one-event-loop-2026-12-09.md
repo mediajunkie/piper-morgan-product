@@ -32,7 +32,7 @@
 **Amended 2026-12-11 (Arch, after step 0's count):** the suite already bypasses the global engine on the `session_scope` path, through conftest's autouse `_1452_session_scope_nullpool` fixture (a NullPool engine per test). Step 0 counted 2 mismatches on a clean suite (one each from `schema_validator` and `ethics_audit_cleanup_job`), with the weak-reference comparison. "Mismatches expected in tests" was wrong. The revised step 1 is below; the original text follows it, superseded.
 - A total-calls counter sits beside the mismatch counter (`get_session calls: N, loop mismatches: M`), so the suite's number has a denominator.
 - Step 1 is now: trace why each of the two stray callers reaches `get_session` past the fixture, and fix it. Then the suite reads 0. The fixture stays; no run without it.
-- The gate before step 2 is a day of beta's log after step 0's promotion (the count of `db_engine_loop_mismatch` and its `caller` values; xian's read, through Exec).
+- The gate before step 2 is beta's log after step 0's promotion (34, `27c7a63734`, 12-11 16:45 PST). Fly's log buffer may not hold a day, so xian reads it twice on 12-12, at least 8 hours apart, with HOST's command (a count, the buffer's span and the caller values). The gate passes on 0 mismatch lines in both reads, with the spans covering some signed-in use. Any mismatch stops the plan until that caller is fixed.
 - Step 4's suite pin guards callers that bypass `session_scope`; beta's log guards the server.
 
 **Step 1 (original, superseded 2026-12-11): give tests one loop per session, or a per-loop engine for tests only.**
