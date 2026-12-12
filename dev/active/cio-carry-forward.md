@@ -12,7 +12,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Landed 12-11 after the START:** 2606 part two `04efd48090` (closed); mail4 NOT SENT `79bda0749f` (first live use 11:15 showed the held send plainly); 2624 `b20545a82e` (open for the install; wording fix `94dba9e6ee`).
 
-**With xian (via Exec):** 2608 trial decision (01M9K8HZTR; smallest answer: "(a) yes", "(a) and (b) yes" or "no"). 2611 row 1: Exec carded "I'll run it"; script `dev/active/list-seat-permissions-2611.py` (untested; HOST reads first; paste line in 01M9KT6XDT). After xian's output: write the row 1 inventory where HOST says.
+**With xian (via Exec):** 2608 trial decision (01M9K8HZTR; smallest answer: "(a) yes", "(a) and (b) yes" or "no"). 2611 row 1: Exec carded "I'll run it"; script `dev/active/list-seat-permissions-2611.py` (untested; HOST passed it 01M9KTVQEE; paste line in 01M9KT6XDT). xian's output goes to a private note; HOST writes a per-seat summary; CIO then writes row 1 on the issue from that summary only (no rule text).
 
 **Waiting on others:**
 - 2603 and 2624 hook install: Pard's copy refused by auto mode (his memo, read 12-11); xian's paste (asked Exec 01M9K8MWQ4); xian's paste the fallback. After install: `cmp` check; first push-seen line; HOST runs the harness; first no-verify number a week later at a Monday START.
