@@ -124,6 +124,16 @@ Each item below names its surface, what it refuses, how its override is recorded
       5. The existing `.git/hooks` content is copied into the folder first, and HOST diffs old against new before the paste.
     - **CIO's addition to condition 4:** a relative path (`scripts/git-hooks`) resolves inside each worktree. Every seat would then run the copy on its own branch: a stale branch runs stale guards, and a seat can change its own guards without pushing. The setting should be an absolute path to one checkout that tracks `origin/main` and that no seat edits. For example, a dedicated clone that a launchd job fast-forwards (Pard's lane), with a check that its HEAD is `origin/main`. Decide this before the paste.
 
+**G. An unwritten rule: open security findings stay out of public files until the fix is served (Exec 01M9M4HVT7, issue 2632).**
+- **The rule exists only in a Ship review and people's heads.** Exec searched decisions.log, CLAUDE.md and the operations docs and found it nowhere. On 12-11, a public issue described an unfixed hole, and a comment added the path to it before anyone saw it (Lead deleted the comment).
+- **The root cause is the same as above:** a rule that's carried, not checked.
+16. **Write it down, then make it fire.**
+    - HOST, who owns custody, writes the rule in `decisions.log` and CLAUDE.md's hard rules, so it exists somewhere a check can cite.
+    - The issue route (item 8) refuses `gh issue create`, `comment` or `edit` when the issue's title or labels mark a security finding, unless the body is the neutral form or a served sha is given as `--served <sha>` and resolves on main.
+    - The commit hook warns, rather than refuses, on a security-labelled issue number in a commit subject before it's served. A subject can't be judged mechanically beyond that.
+    - Deterministic for the issue surface. The residual is wording elsewhere (a log line, a mail to an outside party), which is measured, not checked.
+    - HOST reviews; Arch reads the hook part.
+
 **What can't be made deterministic: the residual.**
 - **Whether "served", "tested" or "verified" is true** (54 rows) can't be checked when the claim is written. Item 3 makes the evidence file required and lets a reader open it, but a wrong evidence file passes.
 - **Counts in logs.** A partial check is possible: a number in a log entry must appear in some command output from the same session, searched in the transcript. That's a real build, not a rule, and it's left out of this first round (HOST).
