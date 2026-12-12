@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1475, rebuilt 08:19 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1476, rebuilt 08:31 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -184,7 +184,7 @@ Tell me &ldquo;loaded&rdquo;. <b>2. Wait</b> for Pard to confirm two clean runs,
 <pre>git -C /Users/xian/Development/piper-morgan-product config core.hooksPath /Users/xian/Development/piper-guards/scripts/git-hooks</pre>
 HOST checks it afterwards. <b>If anything goes wrong, the undo</b> puts every worktree back on the old checks, which stay untouched for a day:
 <pre>git -C /Users/xian/Development/piper-morgan-product config --unset core.hooksPath</pre></li>
-<li><b>Rerun the counts once, but hold until I say it&rsquo;s final (08:18).</b> HOST may add a few count lines that check whether the security fix&rsquo;s gap was ever used (numbers only), so that you run it once, not twice. It&rsquo;s the same command as before, now with two credential lines that show only the kind of each name. Paste me the output:
+<li><b>Rerun the counts once, but hold until I say it&rsquo;s final (08:18).</b> HOST said yes (08:19): the command gains eleven count lines checking whether the security fix&rsquo;s gap was ever used (numbers only, no names). They print only after HOST&rsquo;s read and the next beta update, so you run it once, not twice. Same command. It&rsquo;s the same command as before, now with two credential lines that show only the kind of each name. Paste me the output:
 <pre>fly ssh console -a piper-morgan -C "python -m scripts.beta_counts_names_only"</pre></li>
 <li><b>Optional, one line (2622): the cleanup&rsquo;s write run.</b> The count found nothing to delete, and HOST says go. The write still deletes nothing, but it&rsquo;s the only run that prints the final check HOST wants before the /privacy line about the safety-check record goes live. Paste me its output, or tell me to skip it:
 <pre>fly ssh console -a piper-morgan -C "python -m scripts.purge_deleted_conversations_2622 --write"</pre></li>
