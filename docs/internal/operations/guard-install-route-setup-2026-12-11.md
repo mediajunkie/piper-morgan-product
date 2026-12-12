@@ -23,7 +23,7 @@ The shared `.git/hooks` and the repo's `scripts/git-hooks/` compare as follows:
 
 ## Steps
 
-Each step names its owner, what it produces, and the check that closes it. A step starts only after the one before it has closed.
+Each step names its owner, what it produces, and the check that closes it. Steps 1 to 5 can run side by side, because none needs another's output (step 3's test uses a scratch clone, not Pard's). Step 6 starts only after all five have closed, and step 7 a day after step 6.
 
 **Step 1: the deploy clone and its fast-forward job.** Owner: Pard (launchd lane). Reader: HOST, who reads the job before it's loaded.
 - **Produces:** a clone at a fixed path, for example `~/Development/piper-guards`, on `main`, that no seat works in.
@@ -45,6 +45,13 @@ Each step names its owner, what it produces, and the check that closes it. A ste
 - **Produces:** each hook sets `guard_root` from its own location (the folder's parent repo), not from `--show-toplevel`. It runs checker scripts from `guard_root` and keeps the seat's worktree as the place it checks (the cwd, index and message are unchanged).
 - **A test** runs each hook from a scratch worktree on a branch with an edited checker, and shows that the clone's checker runs instead.
 - **Closes when:** the test passes in CI, and HOST and Arch have passed the diff.
+- **A design question to settle first (found 12-11 while preparing step 2).** Not every script a hook calls is a guard.
+  - Some check what's being committed or pushed and locate the repo from their own position. For example, `run-push-gates.sh` runs gates such as `check-concept-links.py`, whose `ROOT` is its own parent folder. Run from the clone, those would check the clone, not the push.
+  - Others are the guard itself, where main's copy should run: `check-branch.sh`, `check_autoclose_keywords.py`, `staged_credential_scan.py`, the red-main verdict.
+  - So step 3 starts with a per-hook table: each called script, which tree it must read, and whether it runs from the clone or from the seat's worktree. Arch and HOST read the table before any code.
+  - The fallback stays: under `.git/hooks` (today's route), a hook behaves exactly as now.
+
+**Step 2 status (12-11):** ready on branch `cio/guard-folder-step2` (`3ad05a4144`), held for HOST's diff. `commit-msg` changed mode only (content identical to `.git/hooks`). `post-commit` matches `.git/hooks` plus one `Concept:` comment line, which the concept-links ratchet requires. All 15 push gates passed. Diff: `git diff origin/main...cio/guard-folder-step2`.
 
 **Step 4: the CI checks.** Owner: CIO. Reader: HOST (a CI check is a guard).
 - **(a) Trailer check:** a workflow fails any push to main that touches `scripts/git-hooks/` (or a script a hook loads from `guard_root`) without a `Custody-Read: <mail id>` trailer naming a mail id that exists in the mail repo.
