@@ -6,6 +6,11 @@
 
 ## Open
 
+### 2625: delete the mobile prototype from main, after the private copy lands (key: 2625-mobile-delete)
+**Filed**: 2026-12-12
+
+xian's word, 12-12 at 13:31 (Exec 01M9P2W9G5): keep a private copy first, then delete `skunkworks/mobile/piper-mobile-poc/` from main, with no history rewrite. Copy asked of Janus (designinproduct `docs/mail/`, commit 1c64aadd7c): a tarball at `docs/archive/piper-morgan/`. **Trigger:** Janus's commit on designinproduct's origin/main (verify it there). Then: delete the folder (skill `delete-module-safely`), tell CXO (the briefing line is CXO's, per PPM 01M9P3590M), close 2625 with evidence. The "what we learned" note is CXO's and PPM's.
+
 ### Epics V4 (2552) and D5 (2557): owner:arch, shape before children are filed
 **Filed**: 2026-12-12
 
