@@ -96,12 +96,12 @@ So the work is less about new features than about joining what exists and puttin
 - **Waits on**: D1. Nothing in his 12-05 answers asks for it now.
 - **Size**: M. A later candidate.
 
-## Projects epics (provisional, until xian narrates his sketch)
+## Projects epics
 
-These follow from his 12-05 answers and the three reads. They may move after his step 2.
+These follow from his 12-05 answers and the three reads. **Updated 2026-12-11:** there is no projects sketch to wait for. xian, quoted by Exec (mail 01M9M0W3XF): "Not sure there is a project sketch to narrate. I think that was my misunderstanding that we were discussing the document sketch at the time, which was proven moot." P1 to P3 are gated by nothing but sequencing (PPM). Their open design questions belong to sprint 4 goal 4's shared-vision step, not to his narration.
 
-- **P1. Products and projects, many to many (PDR-003's target).** What's built is one to many, with Product as a grouping. His answer says neither comes from the other. It needs a link table (D4's pattern) and a migration of today's grouping. **Size**: M. **Waits on**: his sketch confirming it.
-- **P2. Piper proposes, the person ratifies (assembled projects).** A proposed project, or a proposed association, is stored with `ratified = false`. It's never spoken of as the person's until ratified (CXO's commitment). D4's `created_by` and `ratified` columns are the same mechanism for documents. **Size**: L. **Waits on**: his sketch (what "place" means in practice).
+- **P1. Products and projects, many to many (PDR-003's target).** What's built is one to many, with Product as a grouping. His answer says neither comes from the other. It needs a link table (D4's pattern) and a migration of today's grouping. **Size**: M. **Waits on**: sequencing only. His 12-05 answer already gives the target (neither comes from the other).
+- **P2. Piper proposes, the person ratifies (assembled projects).** A proposed project, or a proposed association, is stored with `ratified = false`. It's never spoken of as the person's until ratified (CXO's commitment). D4's `created_by` and `ratified` columns are the same mechanism for documents. **Size**: L. **Waits on**: sequencing, plus one design read: what "place" means in practice, settled in goal 4's shared-vision step.
 - **P3. Lists as a primitive, simple lists exposed.** `lists` and `list_items` exist (models.py). Todo lists are one type. Exposing simple lists is mostly UX. **Size**: S to M. **Waits on**: his yes to exposing them.
 - **Shared projects** stay out, as he said ("not the focus yet").
 
@@ -115,7 +115,7 @@ These follow from his 12-05 answers and the three reads. They may move after his
    - D4 option A (it needs only D1).
 2. **Then:** D3 (local embeddings and indexing), the long pole, Lead's feasibility read.
 3. **Then:** D5's real search and D6. D7 (2534) can run alongside step 1, since it doesn't wait on D3.
-4. **After his sketch:** P1 to P3.
+4. **When PPM sequences them:** P1 to P3 (no sketch gates them, 12-11).
 5. **Later:** D8.
 
 ## Verified how
