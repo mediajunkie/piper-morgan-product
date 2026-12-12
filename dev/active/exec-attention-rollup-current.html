@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1472, rebuilt 06:35 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1473, rebuilt 07:31 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -93,6 +93,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>07:27, beta updated (promotion 37):</b> a security fix (2632), a list&rsquo;s name on Lists is now a button you can reach with the keyboard (2631), and two behind-the-scenes steps (2580, 2564). Web is checking the security fix and walking the keyboard, then HOST and CXO read. The counts rerun on your card is ready now. Next promotion: more fixes of the same kind as 2632 (2636) and a plainer Slack error message (2638), after HOST, Arch and CXO read them.</li>
 <li><b>06:01, quiet:</b> main&rsquo;s 14 checks green; beta healthy on 8c8764fefd; every seat closed Friday&rsquo;s log; your main checkout on Amber is up to date again (11f23f2fd1). Beta&rsquo;s next update goes from 07:00: the security fix (2632), the Lists keyboard fix (2631) and the chat-code move (2580). Your Saturday items are under Your hand; Ship 073&rsquo;s prose is yours after the weekend post.</li>
 </ul>
 
@@ -182,7 +183,7 @@ Tell me &ldquo;loaded&rdquo;. <b>2. Wait</b> for Pard to confirm two clean runs,
 <pre>git -C /Users/xian/Development/piper-morgan-product config core.hooksPath /Users/xian/Development/piper-guards/scripts/git-hooks</pre>
 HOST checks it afterwards. <b>If anything goes wrong, the undo</b> puts every worktree back on the old checks, which stay untouched for a day:
 <pre>git -C /Users/xian/Development/piper-morgan-product config --unset core.hooksPath</pre></li>
-<li><b>After the next beta update (tonight or tomorrow morning): rerun the counts once.</b> It&rsquo;s the same command as before, now with two credential lines that show only the kind of each name. Paste me the output:
+<li><b>Now ready (beta updated 07:27): rerun the counts once.</b> It&rsquo;s the same command as before, now with two credential lines that show only the kind of each name. Paste me the output:
 <pre>fly ssh console -a piper-morgan -C "python -m scripts.beta_counts_names_only"</pre></li>
 <li><b>Optional, one line (2622): the cleanup&rsquo;s write run.</b> The count found nothing to delete, and HOST says go. The write still deletes nothing, but it&rsquo;s the only run that prints the final check HOST wants before the /privacy line about the safety-check record goes live. Paste me its output, or tell me to skip it:
 <pre>fly ssh console -a piper-morgan -C "python -m scripts.purge_deleted_conversations_2622 --write"</pre></li>
