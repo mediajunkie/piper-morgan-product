@@ -54,6 +54,7 @@ xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more am
 
 **Beside the documents pass, not after it (PPM, added 12-13 `06:10`):**
 8. **P3, lists from chat** (https://github.com/mediajunkie/piper-morgan-product/issues/2662, epic https://github.com/mediajunkie/piper-morgan-product/issues/2630). It has no dependency on D4, P1 or the documents pass (Arch's gap read 01M9M2CKQZ), and it's size S to M. It starts whenever Lead or a coding agent Lead briefs has room. It doesn't wait on 5 to 7, and it is the first to slide if the documents pass needs the hands. CXO writes the words after the build; Web runs the served script.
+9. **D5 step 2, the search source list with uploads searched by file name** (https://github.com/mediajunkie/piper-morgan-product/issues/2663, Arch's shape 12-13). It doesn't need D3, so it moves up from sprint 6's D5 start. On the same terms as 8: beside the documents pass, and it slides first. Steps 3 and 4 (2664, 2665) stay after D3b. (PPM, 12-13 `06:15`.)
 
 ## After the documents pass (not this sprint; PPM's sequence, not dates)
 
