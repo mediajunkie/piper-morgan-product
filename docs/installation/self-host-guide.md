@@ -77,16 +77,42 @@ A self-hosted install offers the same connectors as the private beta, GitHub and
 
 ## Update later
 
-**(not yet run)** From the `piper-morgan-product` folder, with Docker running:
+**(Not yet tested from one release to the next. The first release this updates to, v0.9.0.1, has not been published, and Docs has not run an update between two releases. Until that run is done, treat these steps as untested and back up your database before you try them.)**
+
+A self-hosted copy updates to numbered releases, not to whatever is newest on the main branch. A release is a tag with a name like `v0.9.0.1`, cut only on a version the hosted beta has already served. We aim for a new one about every two weeks, and sooner for a security fix.
+
+From the `piper-morgan-product` folder, with Docker running:
 
 ```bash
-git pull
-source venv/bin/activate
-pip install -r requirements.txt
-alembic upgrade head
+scripts/self_host_update.sh
 ```
 
-Then stop Piper with Ctrl-C and run `python main.py` again. Your `.env` and your database are kept.
+The script does these things in order:
+
+1. It stops if you have changed any of Piper's own files. Your `.env`, your `venv` folder and your data are not counted. It lists the files and tells you how to undo the changes. Save a copy of anything you want to keep, then undo them. That throws the change away.
+2. It finds the newest release and moves forward to it only. It never moves you back to an older one.
+3. If the release changes the database, it stops and shows a backup command to run first. It goes on only when you type `yes` at the prompt (or run it with `--i-have-a-backup` where there is no terminal).
+4. It switches the folder to the release, installs its requirements and runs the database update. It uses the `venv` folder's Python if you made one, as the Install section says.
+5. It prints the release you moved from and to, and a link to the release notes.
+
+To see what it would do without changing anything, run `scripts/self_host_update.sh --check`.
+
+Then stop Piper with Ctrl-C and run `python main.py` again. The script does not read or change your `.env`, and your database keeps its contents apart from the database update in step 4.
+
+**If you don't have the script yet.** A copy made before the first release has no `scripts/self_host_update.sh`. Run the newest release's copy of it once, without switching the folder first, from the `piper-morgan-product` folder:
+
+```bash
+git fetch --tags
+newest=$(git tag --list 'v0.9.*' --sort=-v:refname | head -n 1)
+git show "$newest":scripts/self_host_update.sh > ../self_host_update.sh
+bash ../self_host_update.sh
+```
+
+The file goes in the folder above yours, so Piper's own files stay unchanged and the script's first check passes. After this one update the script is in your copy, and later updates use `scripts/self_host_update.sh` as above. If git says the file does not exist in that release, that release came out before the script. Wait for the next release and try again. If the script tells you your copy is newer than the newest release, nothing is wrong: that is the next paragraph.
+
+**If you followed the older advice (`git pull`).** Your copy is probably newer than the first release. The script says: "This copy is newer than the newest release. Keep using it as it is. When the next release comes out, run this again and it will move you onto it. Nothing was changed."
+
+**If a step fails after the files have moved.** The script says which one and prints the exact commands to run. It does not move your files back, because undoing them after a database update has started would be worse than finishing it.
 
 ## Managing your keys
 
