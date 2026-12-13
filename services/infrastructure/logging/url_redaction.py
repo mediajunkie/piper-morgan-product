@@ -64,7 +64,14 @@ class URLRedactionFilter(logging.Filter):
     # Issue 2640: header names whose value is a credential, matched in the colon form
     # (``Name: value`` or ``"Name": "value"``). "authorization" also matches
     # "Proxy-Authorization".
-    SENSITIVE_HEADER_NAMES: List[str] = ["authorization", "x-api-key", "api-key"]
+    # Issue 2661 (HOST): "x-auth-token" and "x-access-token" carry a session token.
+    SENSITIVE_HEADER_NAMES: List[str] = [
+        "authorization",
+        "x-api-key",
+        "api-key",
+        "x-auth-token",
+        "x-access-token",
+    ]
     # What a line becomes when the 2640 steps fail on it (see ``redact_message``).
     UNCHECKED_LINE = "[REDACTED: this log line could not be checked for secrets]"
 
@@ -108,6 +115,15 @@ class URLRedactionFilter(logging.Filter):
             rf"((?:{header_names})[\"']?\s*:\s*[\"']?)" r"([^\s\"',;]+)(?:([ \t]+)([^\s\"',;]+))?",
             re.IGNORECASE,
         )
+        # Issue 2661 (HOST): a cookie header holds several ``name=value`` pairs, so it
+        # has its own rule: the header's whole value (to the end of the line, or to the
+        # closing quote of a JSON pair) is taken, and every pair's value in it is masked.
+        # "cookie" also matches "Set-Cookie".
+        self._cookie_pattern = re.compile(
+            r"((?<![A-Za-z])(?:set-)?cookie[\"']?\s*:\s*[\"']?)([^\r\n\"']+)", re.IGNORECASE
+        )
+        self._cookie_pair_value = re.compile(r"=[ \t]*[^;,\s]+")
+        self._cookie_bare_token = re.compile(r"[^;,\s]{16,}")
         # 2. A bearer value anywhere. Sixteen characters or more, so "bearer token" in
         #    prose is left alone.
         self._bearer_pattern = re.compile(
@@ -135,6 +151,7 @@ class URLRedactionFilter(logging.Filter):
         redacted = self._query_only_pattern.sub(r"\1[REDACTED]", redacted)
         try:
             redacted = self._header_pattern.sub(self._mask_header, redacted)
+            redacted = self._cookie_pattern.sub(self._mask_cookie, redacted)
             redacted = self._bearer_pattern.sub(r"\1[REDACTED]", redacted)
             for pattern in self._shape_patterns:
                 redacted = pattern.sub(self._mask_shape, redacted)
@@ -158,6 +175,17 @@ class URLRedactionFilter(logging.Filter):
         if second is not None and len(second) >= 16:
             return f"{lead}[REDACTED]{gap}[REDACTED]"
         return f"{lead}[REDACTED]{gap or ''}{second or ''}"
+
+    def _mask_cookie(self, match: "re.Match[str]") -> str:
+        """``Cookie: a=1; b=2``: every pair keeps its name and loses its value. Anything
+        after the header on the same line is treated as part of it, so a ``name=value``
+        there is masked too: the rule errs toward masking. A value with no ``=`` at all
+        is masked where it is a long token; short words are prose ("no cookie: sign in
+        again") and stay."""
+        lead, value = match.group(1), match.group(2)
+        if "=" in value:
+            return lead + self._cookie_pair_value.sub("=[REDACTED]", value)
+        return lead + self._cookie_bare_token.sub("[REDACTED]", value)
 
     @staticmethod
     def _mask_shape(match: "re.Match[str]") -> str:
