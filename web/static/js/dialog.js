@@ -117,9 +117,32 @@ const Dialog = {
     // Set up keyboard handler for Escape key
     document.addEventListener('keydown', Dialog._handleKeydown);
 
-    // Announce to screen readers
-    if (typeof Toast !== 'undefined' && Toast.warning) {
-      Toast.info(config.title || 'Confirm Action', 'Press Tab to navigate buttons, Enter to confirm, Escape to cancel');
+    // Tell screen readers the keys (issue 2652). This used to be a toast, which every
+    // sighted person saw under each dialog. It is hidden text inside the dialog, named in
+    // aria-describedby, so it is read with the message when focus enters. A live region
+    // outside an aria-modal dialog may never be read (Arch and CXO, 12-12).
+    Dialog._describeKeys(dialog);
+  },
+
+  /**
+   * Put the keyboard hint inside the dialog as visually hidden text and name it in the
+   * dialog's aria-describedby, once.
+   * @param {HTMLElement} dialog
+   */
+  _describeKeys(dialog) {
+    const hintId = 'dialog-keys-hint';
+    let hint = dialog.querySelector('#' + hintId);
+    if (!hint) {
+      hint = document.createElement('span');
+      hint.id = hintId;
+      hint.className = 'dialog-sr-only';
+      hint.textContent = 'Press Tab to navigate buttons, Enter to confirm, Escape to cancel';
+      (dialog.querySelector('.confirmation-dialog-content') || dialog).appendChild(hint);
+    }
+    const described = (dialog.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    if (!described.includes(hintId)) {
+      described.push(hintId);
+      dialog.setAttribute('aria-describedby', described.join(' '));
     }
   },
 

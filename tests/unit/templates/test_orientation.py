@@ -42,7 +42,7 @@ class TestOrientationModal:
         assert "suggestion-github" in home_template_content
         assert "suggestion-calendar" in home_template_content
         # Always-available todo suggestion should be visible
-        assert "Add a todo" in home_template_content
+        assert "Add a to-do: [task]" in home_template_content
         # Check that conditional suggestions are hidden by default
         assert (
             'id="suggestion-github" class="orientation-suggestion hidden"' in home_template_content
