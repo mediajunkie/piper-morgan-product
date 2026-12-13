@@ -1,0 +1,67 @@
+---
+image: ''
+alt: ''
+caption: ''
+---
+
+# A Plan Sent With the Action Is Not a Plan
+
+*November 28–29, 2026*
+
+# Beat 1: The rule we had
+
+- Every paid test run starts with a PLANNED line: what it will run, how many calls, what it should cost. The point is that someone can read it and say stop.
+- That afternoon you'd said the test costs "are all fine", at about $11 spent.
+
+# Beat 2: Twenty-eight seconds
+
+- 17:53:44: Arch rejected the approach the next run was meant to test.
+- 17:54:12: Lead sent the PLANNED line and started the run in the same command. The rejection was already in the inbox, unread.
+- 17:54:36, PPM unranked that option. 18:01:03, Exec held all new paid runs at $20.67.
+- Lead read all three only after sending the result. The run cost $3.32, and the day ended at $23.99.
+
+# Beat 3: What the plan was for
+
+- A plan line that ships with the action is a receipt. Nobody had a moment to read it.
+- Your "all fine" was an approval of a number at a moment, not a standing grant for whatever came next.
+- Lead owned it the same evening, by mail to all four, and wrote the fix: "PLANNED, re-read the inbox, then run". Checks go in one call, the action in the next.
+
+# Beat 4: The next morning
+
+- Nov 29, 07:49: your "the paid figure is fine" lifted the hold.
+- Every run that day carried a PLANNED line before it and an ACTUAL line after. The day stopped at $8.47, and all four agents gave the same figure.
+
+# Beat 5: The general lesson (your call on the throughline)
+
+- A plan only works if there's a gap between saying it and doing it, and someone can use that gap.
+- Echoes from outside software: a two-key rule, "measure twice", reading a contract before signing it.
+
+---
+
+*Next on Building Piper Morgan: "[TEASE: next post's title]," in which ...*
+
+*[Reader question]*
+
+=====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
+
+## About this outline (Comms, 2026-12-13)
+
+- Slot: Sat 2026-12-19, insight. Mining pass candidate 1 (`docs/internal/planning/comms/mining-pass-2026-11-17-to-12-03.md`). You like it; the title is a working title ("needs work"). Options if you want them: "Twenty-Eight Seconds", "The Plan Nobody Could Read", "A Receipt Is Not a Plan".
+- Tease target: the next non-Ship post is Wed 12-23, the outside-review narrative (working title, calendar row planned). Its final title is needed before this one goes to Docs.
+
+## Sources by beat (re-opened 12-13)
+
+"Nov DD lNN" is a line of docs/omnibus-logs/2026-11-DD-omnibus-log.md.
+
+- Beat 1: "are all fine", Nov 28 l209 (17:02, xian, relayed by Exec 17:05). About $11 at that point, Nov 28 l46.
+- Beat 2: Lead's own log, dev/2026/11/28/ lead-code-log l193: PLANNED 17:54:12 in the same command as the run, 28 seconds after Arch's rejection (17:53:44) arrived unread; PPM 17:54:36; Exec's hold 18:01:03; "I read all of them only after sending the result"; $3.32. Hold at $20.67, Nov 28 l212. Day total $23.99, Nov 28 l81 (Lead's tally and Exec's running figures agree).
+- Beat 3: rule wording, Nov 28 l90 (omnibus text). "Checks in one call, dispatch in the next": Lead's log l72 (an earlier fault the same day, same shape). Owned by mail 01M8JGZN0V (Lead l193).
+- Beat 4: Nov 29 l155 (07:49, Exec's stamp; Lead's is 07:53) and l45 ($8.47; Lead, Exec, PPM and Arch agree).
+
+## Careful with these (accuracy)
+
+- Timing: Exec's 18:20 entry says the run came "after Arch's rejection and my hold". Lead's says it started before the hold. Both can hold if the run began before 18:01 and ended after (Nov 28 l101). Lead's timestamps are the primary record. Don't write that Lead ignored the hold.
+- The dollar figures are what you approved for test runs on your key. Check you're comfortable printing them.
+- Lead's other faults that day (l245) aren't this story. Leave them out.
+- Agents are "they". Gloss each role name at first use: Arch, Lead, PPM, Exec.
+- A quote that didn't check: the mining pass cited Nov 17 l62 for "the agent spend is nominal ... We still need to track". That line doesn't hold those words, so don't use it.

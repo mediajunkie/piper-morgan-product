@@ -113,6 +113,7 @@ caption: ''
 - 2457 CLOSED Dec 5 07:47 PT, 2282 CLOSED Dec 4 17:43 PT and 2476 CLOSED Dec 2. These match the notes above.
 - The 12-12 post ("Taking Out the Tripwire") had not published as of the 12-12 STOP. Its tease points here. If it runs later than 12-17, the "already told elsewhere" line about it still holds, but check the order of the two posts.
 - Invited testers since Dec 7: no count in the repo yet. No seat can read the count: it lives in the beta database, and live reads are yours (HOST, 12-13). It's on Exec's card: of the six invited, how many created an account, and did any send a chat turn, read on a stated date. Your own look at the admin Usage page answers it too. Until then, don't write that a tester has arrived.
+- **Answered 12-13 (xian's read of the admin Usage page, in session with Comms):** no new invited-tester signups yet. None of the six invited on Dec 7 has made an account; every counted human account dates from Nov 5 or earlier. One test account was being counted as a person; Lead is fixing that (mail 01M9R8H3MP). So the honest line is "none of the new invitations has turned into an account yet", if you want it public. The 12-13 Tripwire post published before this one, so the order holds.
 - Since the dateline, Dec 12: the Terms now name exactly what Piper asks before deleting, and every kind was checked on beta. That belongs to the Ship, not here.
 
 ## Possible angles
