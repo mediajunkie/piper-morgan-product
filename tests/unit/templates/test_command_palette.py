@@ -346,3 +346,21 @@ class TestPrivateSessionEntryHidden2108:
         assert "Start private session" not in live
         assert "PrivacyMode" not in live
         assert "history-private" in text  # kept, commented, not deleted
+
+
+class TestToDoSpelling2655:
+    """CXO's ruling, 2026-12-12: what a person reads says "to-do". Ids are unchanged."""
+
+    def test_the_two_to_do_commands_are_named_with_the_hyphen(self):
+        content = Path("templates/components/command_palette.html").read_text()
+        assert "name: 'View to-dos'," in content
+        assert "name: 'Create to-do'," in content
+        assert "name: 'View todos'" not in content
+        assert "name: 'Create todo'" not in content
+        assert "id: 'nav-todos'," in content
+        assert "id: 'action-new-todo'," in content
+
+    def test_the_slack_link_sentence_says_to_dos(self):
+        content = Path("templates/settings_slack.html").read_text()
+        assert "your to-dos work in Slack as you." in content
+        assert "your todos work in Slack" not in content
