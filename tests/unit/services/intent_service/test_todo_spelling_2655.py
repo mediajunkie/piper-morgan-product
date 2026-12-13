@@ -102,3 +102,39 @@ def test_the_delete_cap_reply_uses_the_spelling_and_quotes_a_taken_phrase():
     assert delete_no_list_lead(2, "todo") == "I can delete one to-do at a time for now."
     assert delete_no_list_lead(2, "reminder") == "I can delete one reminder at a time for now."
     assert delete_no_list_lead(1, "todo") == ""
+
+
+def test_the_floor_write_ask_replies_use_the_spelling():
+    """floor_write_ask.py holds its own sentences: the named complete that matches
+    nothing, and (read as literals) the two no-list lines."""
+    import ast
+    import inspect
+
+    from services.intent_service import floor_write_ask
+
+    assert floor_write_ask.complete_not_found_statement("call mom") == (
+        'I couldn\'t find a to-do called "call mom", so nothing was changed. '
+        'Say "show my to-dos" to see them.'
+    )
+    module = ast.parse(inspect.getsource(floor_write_ask))
+    docstrings = {
+        id(node.body[0].value)
+        for node in ast.walk(module)
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+        and node.body
+        and isinstance(node.body[0], ast.Expr)
+        and isinstance(node.body[0].value, ast.Constant)
+    }
+    literals = [
+        node.value
+        for node in ast.walk(module)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and id(node) not in docstrings
+    ]
+    assert (
+        "You don't have any active to-dos to complete. Add one with 'add to-do: [task]' first."
+        in literals
+    )
+    shown = [text for text in literals if " " in text]
+    assert not [text for text in shown if "todo" in text.lower().replace("to-do", "")]
