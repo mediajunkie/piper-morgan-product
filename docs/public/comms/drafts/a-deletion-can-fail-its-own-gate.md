@@ -8,19 +8,24 @@ caption: ''
 
 *November 13–26, 2026*
 
-As I've written about several times in the past ([Why Ethics Can't Be an Afterthough](https://pipermorgan.ai/blog/saturday-reflection-why-ethics-cant-be-an-afterthought/) and [
-- Piper has a small set of hard limits: things it declines however the conversation has gone. Five kinds: harassment, crossing professional boundaries, crossing personal boundaries, exposing private data, and inappropriate content
-- Why hard limits at all, when you've argued ethics grows through relationship: your own line, "Hard limits protect against relationship failure." Link back to "Relationship-First Ethics" and "Why Ethics Can't Be an Afterthought"
-- How it decides: a model reads the request and judges whether it crosses one of the five. That judgment is the real check
+As I've written here in the past ([Why Ethics Can't Be an Afterthought](https://pipermorgan.ai/blog/saturday-reflection-why-ethics-cant-be-an-afterthought/)), Piper Morgan has some ethical boundaries baked into its architecture. This includes five types of conversations Piper will decline to participate in: harassment, crossing professional boundaries, crossing personal boundaries, exposing private data, and inappropriate content.
 
-# Beat 2: Two layers, and nobody could say which one was doing the work
+One may question why Piper should have hard limits at all, when I've argued that [ethics grows through relationship]
+(https://pipermorgan.ai/blog/relationship-first-ethics/) and my answer is that hard limits provide a safety net to protect against relationship failure in the first place.
 
-- In front of the model sat a word list: if the request contained "personal", "private", "home", "family", "relationship" or "explicit", decline at once, before the model ever looked
-- It was meant as a shortcut. It acted like a tripwire: "home page", "private repo" and "make the acceptance criteria explicit" were all declined
-- The cost showed up on beta: "add renew passport to my personal list" was declined as outside the professional scope, because of the word "personal"
-- Worth saying: in April the team knew this was a risk and wrote it down. The false-alarm test that cleared the check had no requests containing those words
+# How Piper decides
 
-# Beat 3: Chesterton's Word List (Nov 13, 13:21)
+Each request is parsed by a language model that judges whether it violates any of the five rules. This judgment is the real check in the system currently. In addition to this routine the codebase also included a word list, a list of terms associated with the ethical boundaries. 
+
+Any request containing words such as "personal", "private", "home", "family", "relationship" or "explicit" were getting declined at once, before showing the request to an LLM. This was meant as a shortcut but acted more like a tripwire, causing ordinary language such as "home page", "private repo" and "make the acceptance criteria explicit" all declined automatically. 
+
+The issue showed its face in beta testing, when "add renew passport to my personal list" was declined as outside the professional scope, because of the word "personal."
+
+To be fair, the agent team made note of this exact risk last April, but a false-alarm test intended to address that concern included had no requests containing those specific words, so it slipped by.
+
+# Chesterton's word list
+
+
 
 - Arch ruled: delete the word list. Our own architecture rules say code doesn't get to decide meaning by matching strings
 - But the ruling wasn't blind. It came with a condition: after the deletion, every real violation the test probes declined before must still be declined, and no ordinary request may be declined
