@@ -5,7 +5,7 @@
 - **Log:** `dev/2026/12/13/2026-12-13-0610-lead-code-log.md`. START ran early on a mail wake; the heartbeat is recorded.
 - **Promotion:** HOST's second 2582 read PASSED (01M9QVVTN6YK6ZKF18006JQRHH). Exec has my ready mail (01M9QVX29RQF3NKMERTQ8KS38R). **Waiting only on xian's snapshot line from Exec** (`SNAPSHOT_ID`, `SNAPSHOT_CREATED_AT`). Then: tell HOST, precheck READY, inbox re-read, dispatch in its own command. No code push to main until it has finished. 2661 stays held (HOST's list of what the promotion carries names no 2661 commit).
 - **After the promotion, land in this order:** 2658, 2661, the 2655 set, then 2610 item 1 once HOST and Arch have passed it.
-- **2610 item 1** built: `lead/2610-exempt-path-boundary`, `5b8bdbe8f1`, in `../lead-spend`, with HOST and Arch (01M9QWD8B83GG3JS7AP2TZTFV9). When 2658 lands, fix the `startswith` sentence in `web/api/routes/admin.py`.
+- **2610 item 1** built: `lead/2610-exempt-path-boundary`, three commits to `415c922f32`, in `../lead-spend`. First commit passed by HOST (01M9QWGA1K2Q5SCVV1JMKMDV08) and Arch; the other two are with them (01M9QX0EQRSBPZ6NQM26RWQ3S3). When 2658 lands, fix the `startswith` sentence in `web/api/routes/admin.py`.
 - **2663** (D5 step 2) is owner:lead, sprint 5 draft; not started; CXO's words first.
 
 ## STATE 2026-12-12, updated at the 21:46 STOP (day closed) (clock time in the session log entry headed "[18:46 fire]"); read this first
