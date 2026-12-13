@@ -498,7 +498,7 @@ def _pick_offer(
             "pick_due": list(due_iso),
             "original_message": original_message,
             "pick_reasked": reasked,
-            "summary": f"pick which {noun} to {verb}",
+            "summary": f"pick which {_word(noun)} to {verb}",
             # #2219 interim (c): the shown list's copy counts and its lines as shown.
             "pick_copies": list(copies) if copies else None,
             "pick_display": list(display) if display else None,
