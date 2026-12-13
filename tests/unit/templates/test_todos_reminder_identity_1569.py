@@ -121,7 +121,7 @@ def test_group_note_teaches_the_unified_model_on_the_page_too(rendered):
     surface."""
     body = _render_fn(rendered)
     assert (
-        "Reminders live with your todos" in body
+        "Reminders live with your to-dos" in body
     ), "no on-page explanation of the reminders-are-todos relationship"
 
 

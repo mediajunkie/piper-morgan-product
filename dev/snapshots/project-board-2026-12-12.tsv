@@ -2080,7 +2080,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2282	CLOSED	Production		One canonical public host for the beta: beta.pipermorgan.ai (the name testers are given), alpha.pipermorgan.ai as a 301 alias, callbacks and base URL moved together	P0-critical,owner:exec		COMPLETED
 2283	CLOSED	Production		OAuth callbacks don't check that the browser's signed-in user is the user who started the Connect (GitHub, Calendar, Slack): tenancy, P0	P0-critical		COMPLETED
 2284	CLOSED	Production		A hidden integration's stored token is still read: the context assembler's Slack recent-activity and mentions reads ignore the offered set			COMPLETED
-2286	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	GitHub connect card: say what GitHub's approval page will show before the redirect (owner name on the button, whose account it names)	UX,owner:ppm		
+2286	CLOSED	Production	PROD-RECONNECT - Complete Connector Migration	GitHub connect card: say what GitHub's approval page will show before the redirect (owner name on the button, whose account it names)	UX,owner:ppm		COMPLETED
 2287	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	GitHub Disconnect: the dialog still says 'disconnect your GitHub account', and the old 'Connected' line lingers until reload	UX,owner:ppm		
 2288	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	GitHub card says "Connected." on a grant GitHub rejects (401) until a chat read marks it stale: a card GET /user 401 should mark STALE	bug,owner:ppm		
 2290	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Failure pages and toasts give the person nothing to send us: show a short reference code that finds the request in the logs	owner:ppm		
@@ -2444,3 +2444,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2652	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	UX: delete dialogs raise a keyboard-instruction toast; "todo" spelling; long unlink heading	UX,owner:lead		
 2651	OPEN	Production	PROD-HONESTY - Failed Reads Say So	A person cannot see which provider or model answered a turn	owner:lead		
 2653	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Sign-in and sign-up limit: the remaining counts	owner:lead		
+2654	CLOSED	Production	PROD-CONVO - Conversation Reliability	'add a todo: test' is classified as a GitHub issue request (create_ticket 6 of 6); other task text and 'to-do' go to the to-do path	owner:lead		COMPLETED
+2655	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	UX: Piper's chat replies still say "todo" where the Terms and pages say "to-do"	UX,owner:lead		
