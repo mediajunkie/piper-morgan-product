@@ -184,7 +184,7 @@ async def _answer(text, intent_service, store):
 
 def test_the_open_list_is_numbered_by_line(rows):
     assert format_todo_list_conscious(rows).split("\n") == [
-        "You have 5 open todos. Here they are:",
+        "You have 5 open to-dos. Here they are:",
         "1. urgent task (urgent)",
         "2. high task (high)",
         "3. review prs (×3)",
@@ -194,7 +194,7 @@ def test_the_open_list_is_numbered_by_line(rows):
 def test_done_lines_are_numbered_and_keep_done():
     todos = [_todo("a"), _todo("b", completed=True), _todo("b", completed=True)]
     assert format_todo_list_conscious(todos, include_completed=True).split("\n") == [
-        "You have 1 open todo and 2 done. Here they are:",
+        "You have 1 open to-do and 2 done. Here they are:",
         "1. a",
         "2. b (×2) ✓ done",
     ]
@@ -202,7 +202,7 @@ def test_done_lines_are_numbered_and_keep_done():
 
 def test_one_line_still_says_here_it_is():
     assert format_todo_list_conscious([_todo("a"), _todo("a")]) == (
-        "You have 2 open todos. Here it is:\n1. a (×2)"
+        "You have 2 open to-dos. Here it is:\n1. a (×2)"
     )
 
 

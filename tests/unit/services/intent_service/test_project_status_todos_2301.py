@@ -249,7 +249,7 @@ class TestTheMainListIsUnchanged:
     def test_its_header_is_what_it_was(self):
         todos = [_todo("a", "x"), _todo("b", "y")]
         assert format_todo_list_grouped(todos).splitlines()[0] == (
-            "You have 2 open todos. Here they are:"
+            "You have 2 open to-dos. Here they are:"
         )
 
 
