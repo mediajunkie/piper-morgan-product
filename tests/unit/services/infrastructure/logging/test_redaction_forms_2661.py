@@ -57,6 +57,52 @@ def test_a_cookie_in_a_quoted_pair_stops_at_the_closing_quote(redact, quote):
     assert out == f"{{{q}cookie{q}: {q}sid={MARK}; t={MARK}{q}, {q}method{q}: {q}GET{q}}}"
 
 
+@pytest.mark.parametrize("name", ["Cookie", "Set-Cookie"])
+def test_a_quoted_value_in_a_plain_header_is_masked(redact, name):
+    """Arch, 2026-12-12: a cookie value may be wrapped in double quotes; the plain
+    header form must not stop at them."""
+    v = _value()
+    out = redact(f'{name}: sid="{v}"')
+    assert v not in out
+    assert out == f"{name}: sid={MARK}"
+
+
+def test_a_quoted_value_after_an_earlier_pair_is_masked(redact):
+    a, b, c = _value("Aa"), _value("Bb"), _value("Cc")
+    out = redact(f'Cookie: first={a}; sid="{b}"; last={c}')
+    for v in (a, b, c):
+        assert v not in out
+    assert out == f"Cookie: first={MARK}; sid={MARK}; last={MARK}"
+
+
+def test_a_quoted_value_holding_spaces_and_separators_is_masked_whole(redact):
+    a, b = _value("Aa", 2), _value("Bb", 2)
+    out = redact(f'Set-Cookie: sid="{a}; {b} x"; Path=/')
+    assert a not in out and b not in out
+    assert out == f"Set-Cookie: sid={MARK}; Path={MARK}"
+
+
+def test_an_unclosed_quote_does_not_uncover_the_value(redact):
+    v = _value()
+    out = redact(f'Cookie: sid="{v}')
+    assert v not in out
+
+
+def test_escaped_quotes_inside_a_json_pair_do_not_end_the_value(redact):
+    a, b = _value("Aa"), _value("Bb")
+    line = '{"cookie": "sid=\\"' + a + '\\"; t=' + b + '", "method": "GET"}'
+    out = redact(line)
+    assert a not in out and b not in out
+    assert out.endswith('", "method": "GET"}')
+
+
+def test_a_dict_form_with_double_quotes_inside_is_masked_to_its_own_quote(redact):
+    a, b = _value("Aa"), _value("Bb")
+    out = redact("{'Cookie': 'sid=\"" + a + '"; t=' + b + "', 'method': 'GET'}")
+    assert a not in out and b not in out
+    assert out == "{'Cookie': 'sid=" + MARK + "; t=" + MARK + "', 'method': 'GET'}"
+
+
 def test_a_cookie_value_with_no_pair_is_masked_when_it_is_a_long_token(redact):
     v = _value()
     assert redact(f"Cookie: {v}") == f"Cookie: {MARK}"

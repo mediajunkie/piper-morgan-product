@@ -116,13 +116,21 @@ class URLRedactionFilter(logging.Filter):
             re.IGNORECASE,
         )
         # Issue 2661 (HOST): a cookie header holds several ``name=value`` pairs, so it
-        # has its own rule: the header's whole value (to the end of the line, or to the
-        # closing quote of a JSON pair) is taken, and every pair's value in it is masked.
-        # "cookie" also matches "Set-Cookie".
+        # has its own rule: the header's whole value is taken and every pair's value in
+        # it is masked. "cookie" also matches "Set-Cookie".
+        # The value ends at a quote only when the header itself opened one (a JSON or
+        # dict pair): then it runs to that same quote, with backslash escapes read as
+        # part of it. A plain header runs to the end of the line, because a cookie value
+        # may itself be wrapped in quotes (Arch, 2026-12-12).
         self._cookie_pattern = re.compile(
-            r"((?<![A-Za-z])(?:set-)?cookie[\"']?\s*:\s*[\"']?)([^\r\n\"']+)", re.IGNORECASE
+            r"(?P<lead>(?<![A-Za-z])(?:set-)?cookie[\"']?\s*:\s*)"
+            r"(?:(?P<quote>[\"'])(?P<quoted>(?:\\.|(?!(?P=quote))[^\r\n\\])*)"
+            r"|(?P<plain>[^\r\n\"'][^\r\n]*))",
+            re.IGNORECASE,
         )
-        self._cookie_pair_value = re.compile(r"=[ \t]*[^;,\s]+")
+        # One pair's value: wrapped in quotes (closed or not), or a run up to the next
+        # separator.
+        self._cookie_pair_value = re.compile(r"=[ \t]*(?:\"[^\"\r\n]*\"?|'[^'\r\n]*'?|[^;,\s]+)")
         self._cookie_bare_token = re.compile(r"[^;,\s]{16,}")
         # 2. A bearer value anywhere. Sixteen characters or more, so "bearer token" in
         #    prose is left alone.
@@ -182,7 +190,12 @@ class URLRedactionFilter(logging.Filter):
         there is masked too: the rule errs toward masking. A value with no ``=`` at all
         is masked where it is a long token; short words are prose ("no cookie: sign in
         again") and stay."""
-        lead, value = match.group(1), match.group(2)
+        lead = match.group("lead")
+        if match.group("quote") is not None:
+            lead += match.group("quote")
+            value = match.group("quoted")
+        else:
+            value = match.group("plain")
         if "=" in value:
             return lead + self._cookie_pair_value.sub("=[REDACTED]", value)
         return lead + self._cookie_bare_token.sub("[REDACTED]", value)
