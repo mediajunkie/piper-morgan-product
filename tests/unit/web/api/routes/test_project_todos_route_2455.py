@@ -184,12 +184,12 @@ def _served_source() -> str:
 
 def test_the_page_carries_cxos_two_lines_word_for_word():
     served = _served_source()
-    assert "'No open todos in this project.'" in served
+    assert "'No open to-dos in this project.'" in served
     assert (
-        "\"I couldn't check this project's todos just now. Reload the page to try again.\""
+        "\"I couldn't check this project's to-dos just now. Reload the page to try again.\""
         in served
     )
-    assert "<h2>Open todos</h2>" in served
+    assert "<h2>Open to-dos</h2>" in served
 
 
 def test_the_page_reads_the_todos_route_and_not_the_work_items_route():
