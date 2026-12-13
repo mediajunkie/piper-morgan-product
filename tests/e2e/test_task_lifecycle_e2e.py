@@ -133,7 +133,7 @@ class TestTodoLifecycleE2E:
 
         msg_lower = data["message"].lower()
         assert (
-            "unit tests" in msg_lower or "auth module" in msg_lower or "todo" in msg_lower
+            "unit tests" in msg_lower or "auth module" in msg_lower or "to-do" in msg_lower
         ), f"Listed todos don't include created item: {data['message'][:300]}"
 
 

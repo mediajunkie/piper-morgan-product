@@ -109,7 +109,7 @@ class TestTodoIntentHandlers:
 
         result = await handlers.handle_list_todos(intent, "session1", self.user_id)
 
-        assert "todo" in result.lower()
+        assert "to-do" in result.lower()
         # For now, returns placeholder message
         assert len(result) > 0
 
