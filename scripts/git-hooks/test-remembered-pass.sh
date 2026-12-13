@@ -59,6 +59,9 @@ cat > scripts/fake-python <<EOS
 # user.email in the repo it runs in (the tripwire's case).
 if [ -e "$S/WRITE-TEMP" ]; then ( d=\$(mktemp -d "$S/tmprepo.XXXX"); cd "\$d" && git init -q && git config user.email evil@temp ); fi
 if [ -e "$S/WRITE-REAL" ]; then git config user.email evil@real; fi
+if [ -e "$S/WRITE-ALIAS" ]; then git config alias.zz "!echo SECRETVALUE"; fi
+if [ -e "$S/WRITE-BRANCH" ]; then git config branch.neighbour.remote origin; fi
+if [ -e "$S/WRITE-REMOTE" ]; then git config remote.origin.url https://tok:SECRETVALUE@example.invalid/r.git; fi
 # Records any lock fd (8: named run, 9: smoke) it inherited, in $S/fds (Arch 01M9RE1522).
 for fd in 8 9; do [ -e /dev/fd/\$fd ] && echo "\$fd \$*" >> "$S/fds"; done
 case " \$* " in
@@ -358,8 +361,27 @@ touch "$S/WRITE-REAL"; echo n14 > scripts/n14.sh; git add -A; git commit -qm n14
 out=$(git push origin HEAD:refs/heads/n14 2>&1); rc=$?
 rm -f "$S/WRITE-REAL"
 now=$(git config user.email)
-if [ $rc -ne 0 ] && [ "$now" = seat@real ] && printf '%s' "$out" | grep -q "CHANGED the shared git config" && grep -q "outcome=named-config-changed" "$LOG"; then ok "N14 tripwire: config restored, push blocked, logged"; else bad "N14 rc=$rc user.email=$now: $out"; fi
+if [ $rc -ne 0 ] && [ "$now" = seat@real ] && printf '%s' "$out" | grep -q "CHANGED the shared git config" && grep -q "outcome=named-config-changed" "$LOG" && ! printf '%s' "$out" | grep -q "evil@real"; then ok "N14 tripwire: config restored, push blocked, logged, no value printed"; else bad "N14 rc=$rc user.email=$now: $out"; fi
 git reset -q --soft HEAD~1; git commit -qm "n14 again"
+# N15: an unwatched key (an alias that runs code) is caught by the whole-file hash: blocked, its
+# name printed, its value never; not restored (another seat may change the file at the same time).
+touch "$S/WRITE-ALIAS"; echo n15 > scripts/n15.sh; git add -A; git commit -qm n15
+out=$(git push origin HEAD:refs/heads/n15 2>&1); rc=$?
+rm -f "$S/WRITE-ALIAS"
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "Keys changed: alias.zz" && ! printf '%s' "$out" | grep -q SECRETVALUE; then ok "N15 whole-file: an unwatched key blocks, named, value not printed"; else bad "N15 rc=$rc: $out"; fi
+git config --unset alias.zz; git reset -q --soft HEAD~1; git commit -qm "n15 again"
+# N16: a branch.* entry written meanwhile (a neighbour's push -u) does not block.
+touch "$S/WRITE-BRANCH"; echo n16 > scripts/n16.sh; git add -A; git commit -qm n16
+out=$(git push origin HEAD:refs/heads/n16 2>&1); rc=$?
+rm -f "$S/WRITE-BRANCH"
+if [ $rc -eq 0 ] && ! printf '%s' "$out" | grep -q "CHANGED the shared"; then ok "N16 a branch.* write by a neighbour does not block"; else bad "N16 rc=$rc: $out"; fi
+# N17: a watched remote URL is restored, and its value (which can hold a credential) never printed.
+url0=$(git config remote.origin.url)
+touch "$S/WRITE-REMOTE"; echo n17 > scripts/n17.sh; git add -A; git commit -qm n17
+out=$(git push origin HEAD:refs/heads/n17 2>&1); rc=$?
+rm -f "$S/WRITE-REMOTE"
+if [ $rc -ne 0 ] && [ "$(git config remote.origin.url)" = "$url0" ] && printf '%s' "$out" | grep -q "restoring remote.origin.url" && ! printf '%s' "$out" | grep -q SECRETVALUE; then ok "N17 remote.origin.url restored, value not printed"; else bad "N17 rc=$rc url=$(git config remote.origin.url): $out"; fi
+git config remote.origin.url "$url0"; git reset -q --soft HEAD~1; git commit -qm "n17 again"
 # N6: no test names the pushed files: nothing run, logged.
 : > "$S/named.list"; echo n6 > scripts/n6.sh; git add -A; git commit -qm n6
 nr=$(named_runs)

@@ -704,34 +704,50 @@ named_bound=25
 # worktree stopped being a work tree. So both pytest runs below (the named tests and the smoke):
 #  - drop every variable git itself names (`git rev-parse --local-env-vars`, so a new git's are
 #    covered too), and set GIT_CEILING_DIRECTORIES to the repo's parent folder;
-#  - run inside a tripwire: the shared config's core.bare, core.hooksPath, core.worktree,
-#    user.name and user.email are read before and after; any change is restored, printed, logged
+#  - run inside a tripwire: the watched keys below (the incident's five, chosen from what it
+#    wrote, plus six that run code or redirect a push) are restored if changed; the whole file
+#    minus branch.* is hashed before and after. Any change prints key names, logs
 #    (*config-changed) and blocks the push. A test must never change the shared config unseen.
 pytest_env=()
 for v in $(git rev-parse --local-env-vars 2>/dev/null); do pytest_env+=(-u "$v"); done
 pytest_env+=("GIT_CEILING_DIRECTORIES=$(dirname "$top")")
 cfg_file="$common/config"
-cfg_keys="core.bare core.hooksPath core.worktree user.name user.email"
+# Watched keys (from the incident, plus the ones that would run code or redirect a push for every
+# seat: Arch 01M9RFH5M0): restored if a run changes them. The rest of the file (minus branch.*,
+# which other seats write during normal work) is compared as a whole and blocks, unrestored
+# (HOST 01M9RFFA05). Only key names are ever printed: a value can hold a URL with a credential.
+cfg_keys="core.bare core.hooksPath core.worktree core.fsmonitor core.sshCommand user.name user.email remote.origin.url remote.origin.pushurl credential.helper include.path"
+cfg_list() { git config --file "$cfg_file" --list 2>/dev/null | grep -v '^branch\.' | LC_ALL=C sort; }
 cfg_snapshot() {
+  # One line per watched key: key<TAB>values joined by US (0x1f), or <unset>.
   local k v
   for k in $cfg_keys; do
-    v="$(git config --file "$cfg_file" --get "$k" 2>/dev/null)" || v="<unset>"
-    printf '%s=%s\n' "$k" "$v"
+    v="$(git config --file "$cfg_file" --get-all "$k" 2>/dev/null | tr '\n' '\037')" || v=""
+    [ -z "$v" ] && v="<unset>"
+    printf '%s\t%s\n' "$k" "$v"
   done
+  printf '#list\t%s\n' "$(cfg_list | shasum | cut -d' ' -f1)"
 }
-# cfg_tripwire <snapshot from before> <which run>: 0 if unchanged; else restore, print, return 1.
+# cfg_tripwire <snapshot before> <which run> <full list before>: 0 if unchanged; else restore the
+# watched keys, print the changed key names, return 1.
 cfg_tripwire() {
-  local after line k v now
+  local after k v now changed
   after="$(cfg_snapshot)"
   [ "$after" = "$1" ] && return 0
-  echo "❌ pre-push: the $2 CHANGED the shared git config ($cfg_file). Restoring:" >&2
-  while IFS= read -r line; do
-    k="${line%%=*}"; v="${line#*=}"
-    now="$(printf '%s\n' "$after" | grep -F "$k=" | head -1)"; now="${now#*=}"
+  echo "❌ pre-push: the $2 CHANGED the shared git config ($cfg_file)." >&2
+  changed="$( { printf '%s\n' "$3"; cfg_list; } | LC_ALL=C sort | uniq -u | cut -d= -f1 | LC_ALL=C sort -u | tr '\n' ' ')"
+  echo "   Keys changed: ${changed:-none outside the watched list}" >&2
+  while IFS="$(printf '\t')" read -r k v; do
+    [ "$k" = "#list" ] && continue
+    now="$(printf '%s\n' "$after" | awk -F'\t' -v k="$k" '$1==k{print $2; exit}')"
     [ "$now" = "$v" ] && continue
-    echo "   $k: '$now' -> '$v'" >&2
-    if [ "$v" = "<unset>" ]; then git config --file "$cfg_file" --unset-all "$k" 2>/dev/null
-    else git config --file "$cfg_file" "$k" "$v"; fi
+    echo "   restoring $k" >&2
+    git config --file "$cfg_file" --unset-all "$k" 2>/dev/null
+    if [ "$v" != "<unset>" ]; then
+      printf '%s' "$v" | tr '\037' '\n' | while IFS= read -r one; do
+        [ -n "$one" ] && git config --file "$cfg_file" --add "$k" "$one"
+      done
+    fi
   done <<EOF_CFG
 $1
 EOF_CFG
@@ -803,12 +819,12 @@ if [ -n "$gates_touched" ] && [ -f "$top/scripts/tests-naming.py" ]; then
         named_args=()
         while IFS= read -r f; do [ -n "$f" ] && named_args+=("$f"); done <<< "$named"
         echo "pre-push: $named_n test file(s) name the pushed files — running them under the smoke's lock…" >&2
-        cfg_before="$(cfg_snapshot)"
+        cfg_before="$(cfg_snapshot)"; cfg_before_list="$(cfg_list)"
         nout="$(cd "$top" && env "${pytest_env[@]}" POSTGRES_PORT="${POSTGRES_PORT:-5433}" "$npy" -m pytest -q --tb=line -p no:cacheprovider \
           -o addopts="--ignore=tests/archive --import-mode=importlib" "${named_args[@]}" 8>&- 2>&1)"
         nrc=$?
         named_lock_release; trap - EXIT
-        if ! cfg_tripwire "$cfg_before" "named-tests run"; then
+        if ! cfg_tripwire "$cfg_before" "named-tests run" "$cfg_before_list"; then
           gates_log "named-config-changed" "files=$named_n"
           exit 1
         fi
@@ -946,7 +962,7 @@ docs_audit_dir="$top/scripts/git-hooks/smoke-docs-audit"
 # name first (HOST 01M93RCTJK). The audit creates "reads" inside it at startup.
 docs_reads=""
 docs_reads_dir="$(mktemp -d "${TMPDIR:-/tmp}/piper-smoke-docs.XXXXXX" 2>/dev/null)" && docs_reads="$docs_reads_dir/reads"
-cfg_before="$(cfg_snapshot)"
+cfg_before="$(cfg_snapshot)"; cfg_before_list="$(cfg_list)"
 out="$(cd "$top" && env "${pytest_env[@]}" POSTGRES_PORT="${POSTGRES_PORT:-5433}" \
   PYTHONPATH="$docs_audit_dir${PYTHONPATH:+:$PYTHONPATH}" PIPER_SMOKE_DOCS_OUT="${docs_reads:-}" \
   PIPER_SMOKE_DOCS_ROOT="$top" PIPER_SMOKE_DOCS_KEPT="$smoke_docs_kept" \
@@ -954,7 +970,7 @@ out="$(cd "$top" && env "${pytest_env[@]}" POSTGRES_PORT="${POSTGRES_PORT:-5433}
   -o addopts="--ignore=tests/archive --ignore=*/archive/* --ignore=services/integrations/*/tests --ignore=services/mcp/server/test_*.py --ignore=dev/ --import-mode=importlib" \
   ${PIPER_PREPUSH_SMOKE_ARGS:-} 9>&- 2>&1)"
 rc=$?
-if ! cfg_tripwire "$cfg_before" "smoke run"; then
+if ! cfg_tripwire "$cfg_before" "smoke run" "$cfg_before_list"; then
   log_line "$py" "config-changed" "lock_strategy=$lock_strategy"
   exit 1
 fi
