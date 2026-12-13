@@ -18,6 +18,8 @@ under 4 characters are skipped. tests/archive is never searched.
 
 The header line goes to stderr: "tests-naming: N changed path(s), M test file(s) name them
 (U under tests/unit)". Exit 0 always when it could search; 3 when git failed (not measured).
+
+Concept: docs/internal/operations/recurring-patterns-root-cause-proposal-2026-12-11.md
 """
 
 import argparse
