@@ -12,6 +12,9 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **2660 (the done-items word list lacks the hyphen spelling):** not started. Trigger: after the 2655 set lands (same file); needs rule 7's priced screen. — **Filed**: 2026-12-13
 - **2661 (the log redaction filter: further forms):** built, passed by HOST and Arch, held on `lead/2661-further-forms` (three commits to `1a89da8c7b`). Trigger: lands after the 12-13 promotion unless HOST answers 01M9PXVH3XEPS94SD3X0581ATW that it should ride; tell HOST before the promotion that carries it. Detail stays in mail. — **Filed**: 2026-12-13
 
+- **2610 item 1 (auth-exempt paths match at a path boundary):** three commits on `lead/2610-exempt-path-boundary` (tip `415c922f32`, in `../lead-spend`). The first (`5b8bdbe8f1`) is passed by HOST (01M9QWGA1K2Q5SCVV1JMKMDV08, the custody id) and Arch (01M9QWG6XF5C71AM6X5PGJ2XEY); the usage cap and intent monitor commits are with them in 01M9QX0EQRSBPZ6NQM26RWQ3S3. Trigger: their passes on the last two, and the 12-13 promotion finished; then land, and fix the `startswith` sentence in `web/api/routes/admin.py` when 2658 lands. — **Filed**: 2026-12-13
+- **2663 (SEARCH-SOURCES, D5 step 2):** filed by PPM 12-13, owner:lead, sprint 5 draft (stretch 9). Not started. Trigger: sprint 5 ratified, or a pull-in asked of Exec once the three held landings and 2580 step 2 are done; CXO writes the words first. Includes the `notion_only` trap in `format_search_results_conscious`. — **Filed**: 2026-12-13
+
 **Added 12-12 START (owner-label check listed these with no row here):**
 
 - **2639 (census of link and address writes):** filed from Arch's note; mine, not started; readers Arch and HOST. Trigger: after 2636's second branch lands. — **Filed**: 2026-12-12
@@ -38,7 +41,7 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **1564, 1907 (iPad Safari layout) and 2278 (chat layout small and loose on mobile):** Production; no comments on any of the three. They need a device or Web's browser lane to reproduce before a build. Trigger: sprint order; ask Web for a reproduction when started. — **Filed**: 2026-12-12
 - **2618 (touch sizes on sign-in pages):** served; waits on xian's phone check (Exec, 01M9M2217X). Follow-up 2627. — **Filed**: 2026-12-12
 - **2627 (setup page: two fields set text size in a style attribute):** small, mine, unblocked; with the next change to the setup page or after 2636. Trigger: this session if time, else the next fresh session. — **Filed**: 2026-12-12
-- **2622 (delete a conversation for good):** served; waits on HOST's go for xian's `--write` run and HOST's two reads; then close. — **Filed**: 2026-12-12
+- **2622 (delete a conversation for good):** served; seven of eight boxes ticked 12-13; HOST holds the `--write` run (0 rows). Trigger for the close: CXO's yes on the served /terms and /privacy sentences (PPM's ruling 01M9QX91712D5XFBPM78APE4HF: the snapshot clause is already served, and the safety-check line is not a close condition); then close-issue-properly, quoting the two served sentences. — **Filed**: 2026-12-12
 - **2625 (mobile prototype lock file, 161 Dependabot alerts):** waits on xian's delete-or-keep word (through Exec). — **Filed**: 2026-12-12
 - **2616 (CALL-RECORD, V1 child, one migration):** not started; a migration, so Arch's shape first and PM's word for the promotion. Trigger: after 2580 step 2. — **Filed**: 2026-12-12
 - **2564 (remove the five CLI document commands):** Arch confirmed 12-12 (01M9NAFW58); building this fire. — **Filed**: 2026-12-12
