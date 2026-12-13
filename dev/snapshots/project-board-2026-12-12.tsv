@@ -2446,3 +2446,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2653	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Sign-in and sign-up limit: the remaining counts	owner:lead		
 2654	CLOSED	Production	PROD-CONVO - Conversation Reliability	'add a todo: test' is classified as a GitHub issue request (create_ticket 6 of 6); other task text and 'to-do' go to the to-do path	owner:lead		COMPLETED
 2655	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	UX: Piper's chat replies still say "todo" where the Terms and pages say "to-do"	UX,owner:lead		
+2658	OPEN	Production	PROD-INFRA - Infra & Security Hardening	HEALTH-REVISION: /health shows the database's alembic revision id	owner:lead		
+2659	OPEN	Production	PROD-INFRA - Infra & Security Hardening	E2E to-do list test passes on the empty-list reply (the created item is not shown)	owner:lead		
