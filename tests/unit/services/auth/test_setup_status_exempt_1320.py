@@ -3,7 +3,8 @@
 WRITE siblings stay auth-required. Guards the exempt asymmetry against regression.
 """
 
-from services.auth.auth_middleware import DEFAULT_EXCLUDE_PATHS, path_is_exempt
+from services.api.exempt_paths import path_is_exempt
+from services.auth.auth_middleware import DEFAULT_EXCLUDE_PATHS
 
 
 def _excluded(path: str) -> bool:

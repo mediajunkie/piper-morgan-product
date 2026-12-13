@@ -12,7 +12,8 @@ WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 def _exempt_writable_routes():
     """Registered routes that are under an exempt prefix AND expose a write method."""
-    from services.auth.auth_middleware import DEFAULT_EXCLUDE_PATHS, path_is_exempt
+    from services.api.exempt_paths import path_is_exempt
+    from services.auth.auth_middleware import DEFAULT_EXCLUDE_PATHS
     from web.app import app
 
     out = []

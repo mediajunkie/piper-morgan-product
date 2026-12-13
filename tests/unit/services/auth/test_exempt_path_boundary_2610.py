@@ -9,7 +9,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from services.auth.auth_middleware import DEFAULT_EXCLUDE_PATHS, AuthMiddleware, path_is_exempt
+from services.api.exempt_paths import path_is_exempt
+from services.auth.auth_middleware import DEFAULT_EXCLUDE_PATHS, AuthMiddleware
 
 
 def _letters_only(path: str) -> bool:

@@ -12,7 +12,7 @@ Features:
 - Audit logging integration
 """
 
-from typing import Any, Callable, Dict, Iterable, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 from uuid import uuid4
 
 import structlog
@@ -28,6 +28,7 @@ from services.api.errors import (
     SESSION_COULD_NOT_BE_CHECKED_MESSAGE,
     UserFacingHTTPException,
 )
+from services.api.exempt_paths import path_is_exempt
 from services.api.refusal_pages import refusal_page, wants_a_page
 from services.domain.models import RequestContext
 
@@ -297,17 +298,6 @@ AUTH_EXEMPT_JUSTIFIED: Dict[str, str] = {
     "/mcp/oauth/revoke": "RFC 7009 revocation — client-authenticated, and only ever "
     "REVOKES a credential the caller already holds",
 }
-
-
-def path_is_exempt(path: str, entries: Iterable[str]) -> bool:
-    """True when `path` is one of `entries` or sits under one.
-
-    An entry matches itself and any path below it at a "/" boundary: "/setup"
-    matches "/setup" and "/setup/step", never "/setupx". The middleware and the
-    exempt-list boundary test (tests/test_exempt_list_boundary_1308.py) both call
-    this, so the list that is checked is the list that is enforced (2610).
-    """
-    return any(path == entry or path.startswith(entry.rstrip("/") + "/") for entry in entries)
 
 
 class AuthMiddleware(BaseHTTPMiddleware):
