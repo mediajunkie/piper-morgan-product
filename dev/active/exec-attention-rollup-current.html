@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1500, rebuilt 16:36 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1502, rebuilt 17:15 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -169,8 +169,8 @@ When a real rollback ever asks you to approve: the quiet check ran before the wa
 <ol class="steps">
 <li>In <code>~/Development/piper-morgan-worktrees/lead/.claude/settings.local.json</code>, delete the two allow lines that start <code>Bash(ssh -o BatchMode=yes</code> and <code>Bash(scp -o BatchMode=yes</code>. Lead: nothing needs them; they date from the July host, before Fly.</li>
 <li>In <code>~/Development/piper-morgan-worktrees/pa/.claude/settings.local.json</code>, delete the allow line <code>"Bash(scripts/deploy-mcp.sh)"</code> and keep the <code>--dry-run</code> one. PZ hasn&rsquo;t run the plain form since 11-03; real MCP deploys are yours.</li>
-<li>Two questions first (answer me): did you mean Web to read its test account&rsquo;s credentials file? And drop the shared layer&rsquo;s read of your Downloads folder? Then one more line each, which I&rsquo;ll give you.</li>
-<li>Separately: does the old July droplet still exist, holding a copy of the app or its data? Lead doesn&rsquo;t know. HOST: if it exists, either destroy it (after any snapshot you want, kept private) or say why it stays, and HOST records it as a place user data could be; if it&rsquo;s gone, one line closes it.</li></ol>
+<li>In <code>~/Development/piper-morgan-worktrees/web/.claude/settings.local.json</code>, delete the allow line that starts <code>"Read(~/.piper-shared/</code> and ends <code>ials.txt)"</code> (the one file-read line in Web&rsquo;s allow list). The shared deny already blocks it, so it does nothing (your word is in decisions.log).</li>
+<li>Nothing for you on Downloads: that line is in the repository&rsquo;s shared settings file, so CIO removes it in a reviewed commit (HOST reads).</li></ol>
 Tell me when done; HOST checks by running the listing again.</li>
 <li><b>The OpenAI test for the Terms (about 15 minutes, schedule when you like; HOST&rsquo;s route, Lead&rsquo;s steps).</b> One chat on beta answered by OpenAI lets the Terms name &ldquo;Anthropic or OpenAI&rdquo;. The key never goes to a seat, a mail, a log or this page.
 <ol class="steps">
