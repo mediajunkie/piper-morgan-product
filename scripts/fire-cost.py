@@ -25,7 +25,17 @@ in the turn they land in. Limits: a turn ends at the next typed prompt, so work 
 counts to that fire. Subagents write their own files and are counted only where they share the
 seat's directory. Compaction summaries count to the turn they land in.
 
-Usage: scripts/fire-cost.py [--days 7] [--seats cio,lead]
+**Wakes (`--wakes`, 2608's before-and-after reads).** Two tables that were read by hand on 12-11
+for the proposal: what a wake carried, and the context the session held at the wake's first
+request. For the first, the only text taken from a wake prompt is the mail ids it names (26-character
+ids). Each id is looked up in the mail repo (origin/main of ~/Development/piper-morgan-mail, through
+mail4.py) for its type, recipients, ack flag and subject prefix. A wake naming several mails is
+classed by the one that most needs the seat: a task, decision request or ruling relay, then a
+reply, then an fyi that carries a gate, then an fyi that could wait. An fyi carries a gate when the
+seat is in `to:`, an ack is asked, or the subject starts "Promotion" or "Ruling" (HOST's 12-11
+correction). Context at wake is the first request's input + cache write + cache read tokens.
+
+Usage: scripts/fire-cost.py [--days 7] [--seats cio,lead] [--wakes]
 
 Concept: docs/internal/operations/quiet-fire-cost-2026-12.md
 """
@@ -41,6 +51,19 @@ from pathlib import Path
 BASE = Path.home() / ".claude-pm" / "projects"
 PREFIX = "-Users-xian-Development-piper-morgan-worktrees-"
 SEATS = ("arch", "cio", "comms", "cxo", "docs", "exec", "host", "lead", "pa", "ppm", "web")
+MAIL_ID = re.compile(r"(?<![0-9A-Za-z])01[0-9A-HJKMNP-TV-Z]{24}(?![0-9A-Za-z])")
+CLASSES = (
+    "a task, decision request or ruling relay",
+    "replies",
+    "fyi that carries a gate",
+    "fyi that could wait",
+    "ids not resolved",
+)
+CONTEXT = (
+    (0, 100_000, "under 100k"),
+    (100_000, 200_000, "100k-200k"),
+    (200_000, 400_000, "200k-400k"),
+)
 ADD = re.compile(r"\bgit\s+add\s+([^\n;&|]+)")
 SEND = re.compile(r"mail4\.py\s+send\b|mail-send(-external)?\.sh\b")
 
@@ -106,12 +129,16 @@ def turns(path, since):
                     if cur:
                         yield cur
                     when = datetime.fromisoformat(ts.replace("Z", "+00:00")) if ts else None
+                    kind = kind_of(text)
                     cur = {
-                        "kind": kind_of(text),
+                        "kind": kind,
                         "when": when,
                         "cost": 0.0,
                         "outside": False,
                         "send": False,
+                        # Only ids are kept from a wake prompt; nothing else of its text.
+                        "ids": MAIL_ID.findall(text) if kind == "wake" else [],
+                        "ctx": None,
                     }
                     seen = set()
                 continue
@@ -122,6 +149,12 @@ def turns(path, since):
             if u and rid not in seen:
                 seen.add(rid)
                 cur["cost"] += weighted(u)
+                if cur["ctx"] is None:
+                    cur["ctx"] = (
+                        (u.get("input_tokens", 0) or 0)
+                        + (u.get("cache_creation_input_tokens", 0) or 0)
+                        + (u.get("cache_read_input_tokens", 0) or 0)
+                    )
             for b in msg.get("content") or []:
                 if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") == "Bash":
                     cmd = str((b.get("input") or {}).get("command", ""))
@@ -144,6 +177,69 @@ def seat_turns(seat, since):
     return out
 
 
+def mail_class(seat, ids, by_id):
+    """The CLASSES index for a wake that named `ids`, read for `seat`."""
+    best = None
+    for i in ids:
+        m = by_id.get(i)
+        if not m:
+            continue
+        typ = m.get("type")
+        if typ in ("task", "decision-request", "ruling-relay"):
+            c = 0
+        elif typ == "reply":
+            c = 1
+        else:
+            subj = str(m.get("subject") or "").lstrip()
+            gate = (
+                seat in (m.get("to") or [])
+                or bool(m.get("requires_ack"))
+                or subj.startswith(("Promotion", "Ruling"))
+            )
+            c = 2 if gate else 3
+        best = c if best is None else min(best, c)
+    return 4 if best is None else best
+
+
+def context_bucket(ctx):
+    for lo, hi, name in CONTEXT:
+        if lo <= ctx < hi:
+            return name
+    return "over 400k"
+
+
+def load_mail():
+    """{id: message} from the mail repo, through mail4.py (which reads origin/main's objects)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("mail4_fc", Path(__file__).with_name("mail4.py"))
+    mail4 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mail4)
+    tip = mail4.fetch_tip()
+    return {m["id"]: m for m in mail4.all_messages(tip)}
+
+
+def print_wakes(by_seat, by_id):
+    wakes = [(seat, t) for seat, ts in by_seat.items() for t in ts if t["kind"] == "wake"]
+    total = sum(t["cost"] for _, t in wakes)
+    print(f"\nwhat a wake carried ({len(wakes)} wakes; ids looked up in the mail repo):")
+    print("the wake's mail".ljust(42) + f" {'wakes':>6} {'share':>6}")
+    for i, name in enumerate(CLASSES):
+        ws = [t for seat, t in wakes if mail_class(seat, t["ids"], by_id) == i]
+        share = f"{100 * sum(t['cost'] for t in ws) / total:.1f}%" if total else "-"
+        print(f"{name:<42} {len(ws):>6} {share:>6}")
+    print(f"\ncontext at the wake's first request ({len(wakes)} wakes):")
+    print(f"{'context at wake':<16} {'wakes':>6} {'median':>7} {'share':>6}")
+    names = [n for _, _, n in CONTEXT] + ["over 400k", "no request"]
+    for name in names:
+        if name == "no request":
+            ws = [t for _, t in wakes if t["ctx"] is None]
+        else:
+            ws = [t for _, t in wakes if t["ctx"] is not None and context_bucket(t["ctx"]) == name]
+        share = f"{100 * sum(t['cost'] for t in ws) / total:.1f}%" if total else "-"
+        print(f"{name:<16} {len(ws):>6} {fmt([t['cost'] for t in ws]):>7} {share:>6}")
+
+
 def fmt(xs):
     if not xs:
         return "-"
@@ -154,6 +250,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--days", type=float, default=7)
     ap.add_argument("--seats", default=",".join(SEATS))
+    ap.add_argument("--wakes", action="store_true", help="add 2608's two wake tables")
     args = ap.parse_args(argv)
     seats = [s for s in args.seats.split(",") if s]
     bad = [s for s in seats if not s.isalnum()]
@@ -170,8 +267,10 @@ def main(argv=None):
         f"{'quiet%':>6} {'wake%':>6}"
     )
     tot_all = tot_q = tot_w = 0.0
+    by_seat = {}
     for seat in seats:
         ts = seat_turns(seat, since)
+        by_seat[seat] = ts
         fires = [t for t in ts if t["kind"] == "fire"]
         quiet = [t for t in fires if not t["send"] and not t["outside"]]
         working = [t for t in fires if t not in quiet]
@@ -197,6 +296,13 @@ def main(argv=None):
         f"all seats: {tot_all / 1e6:.2f}M input-equivalent; quiet fires {tot_q / 1e6:.2f}M ({pct}); "
         f"mail wakes {tot_w / 1e6:.2f}M ({wpct})"
     )
+    if args.wakes:
+        try:
+            by_id = load_mail()
+        except Exception as e:  # the cost table above stands without the mail repo
+            print(f"\nwakes: mail repo not read ({type(e).__name__}: {e}); not measured")
+            return 3
+        print_wakes(by_seat, by_id)
     return 0
 
 
