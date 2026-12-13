@@ -176,3 +176,4 @@ marked accordingly rather than silently dropped.*
 *This file is task-list-as-standing-items per v0.6 architectural decision 1. Append/edit during
 cycle fires; durable across sessions; never deleted — refresh instead of letting it drift, per
 the 2026-08-19 rewrite that prompted this note.*
+| Ship 037, 038, 039 archive drafts: unclosed link comment, and the served 037 page may lack a paragraph (Comms fyi 01M9R8S47G; Web's publisher move is website issue 57) | Compare the served 037 page to its archive draft. If text was lost, tell Comms and Web. If a republish ever happens, add the closing marker first. Blocker: none, low priority | **Filed**: 2026-12-13 |
