@@ -1,0 +1,238 @@
+"""mail4.py, sprint 4 goal 6's first batch (https://github.com/mediajunkie/piper-morgan-product/issues/2649).
+
+xian's 12-12 ruling (Exec 01M9P2TMBC); the proposal's sections 3 and 4.
+
+Pinned here (item 1, read-before-send by default, is pinned in test_mail4_require_read.py):
+- item 2, cite only what you've read: a cited mail id (body, subject or --in-reply-to; full, or
+  its first 10 characters) must be one this worktree printed with `read`, one the sender sent, or
+  one from before the seen list began. Otherwise NOT SENT, naming it; `--ignore-unread REASON`
+  sends with the ids in the footer. An elided id (`01M9...`) is refused outright; an ambiguous
+  prefix is refused; an id matching no message is left alone.
+- item 11, ack on act: a send acks done, in the same commit, each cited mail addressed to the
+  sender that it hasn't acked, if that mail was printed whole here. Not mail to others, not a
+  piped-only print, not one already acked.
+- item 12, only owed mail counts: `read` (or `inbox --show`) acks `read` a message that owes no
+  ack, or reaches the role only as a cc, when it prints it whole. A task to the role is left for
+  its ack; a piped print marks nothing.
+"""
+
+import importlib.util
+import types
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+START = "2026-12-12T09:00:00-08:00"
+LATER = "2026-12-12T15:00:00-08:00"
+
+
+def _id(tag):
+    # A ULID-shaped id: "01" + 24 Crockford characters; the tag makes the first 10 differ.
+    return ("01M9" + tag + "0" * 26)[:26]
+
+
+TASK = _id("TASK")  # exec -> cio, task, requires ack
+FYI = _id("FY11")  # exec -> cio, fyi
+CCT = _id("CCT1")  # exec -> arch, cc cio, task
+OTH = _id("0TH1")  # exec -> arch only
+MINE = _id("M1NE")  # cio -> exec
+OLD = _id("0XD1")  # exec -> cio, before the list began
+TWIN_A = "01M9TW1N00" + "A" * 16
+TWIN_B = "01M9TW1N00" + "B" * 16
+
+
+def _msg(mid, frm="exec", to=("cio",), cc=(), typ="task", sent=LATER):
+    return {
+        "id": mid,
+        "from": frm,
+        "to": list(to),
+        "cc": list(cc),
+        "type": typ,
+        "requires_ack": typ in ("task", "decision-request"),
+        "subject": f"subject {mid}",
+        "sent_at": sent,
+        "_path": f"messages/{mid}.md",
+        "_body": f"body of {mid}\n",
+    }
+
+
+@pytest.fixture
+def mail4(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("mail4_2649", ROOT / "scripts" / "mail4.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setenv("PIPER_MAIL4_SEEN", str(tmp_path / "seen.log"))
+    Path(tmp_path / "seen.log").write_text(f"# start {START}\n")
+    msgs = [
+        _msg(TASK),
+        _msg(FYI, typ="fyi"),
+        _msg(CCT, to=("arch",), cc=("cio",)),
+        _msg(OTH, to=("arch",)),
+        _msg(MINE, frm="cio", to=("exec",), typ="fyi"),
+        _msg(OLD, sent="2026-12-12T08:00:00-08:00"),
+        _msg(TWIN_A),
+        _msg(TWIN_B),
+    ]
+    commits = []
+    acked = {}
+
+    def fake_commit(changes, message, attempts=6):
+        commits.append({path: fn("") for path, fn in changes.items()})
+        return "c0ffee" * 7
+
+    monkeypatch.setattr(mod, "fetch_tip", lambda: "tip")
+    monkeypatch.setattr(mod, "all_messages", lambda tip: msgs)
+    monkeypatch.setattr(mod, "show", lambda tip, path: f"---\nid: x\n---\n\nshown {path}\n")
+    monkeypatch.setattr(mod, "acks", lambda tip, role: acked)
+    monkeypatch.setattr(
+        mod, "load_roles", lambda tip: {r: {"pilot": True} for r in ("cio", "exec", "arch")}
+    )
+    monkeypatch.setattr(mod, "commit", fake_commit)
+    monkeypatch.setattr(mod, "my_role", lambda: "cio")
+    monkeypatch.setattr(mod, "stdout_piped", lambda: False)
+    mod._commits, mod._acked, mod._tmp = commits, acked, tmp_path
+    return mod
+
+
+def _read(mail4, mid, piped=False):
+    mail4.stdout_piped = lambda: piped
+    rc = mail4.cmd_read(types.SimpleNamespace(id=mid, body_only=False))
+    mail4.stdout_piped = lambda: False
+    return rc
+
+
+def _send(mail4, body, *extra, subject="s"):
+    f = mail4._tmp / "body.md"
+    f.write_text("reply-to: x\n\n" + body + "\n")
+    a = mail4.build_parser().parse_args(
+        ["send", "--as", "cio", "--to", "exec", "--type", "fyi", "--subject", subject]
+        + ["--body-file", str(f), *extra]
+    )
+    return mail4.cmd_send(a)
+
+
+def _read_all_owed(mail4):
+    # Item 1: anything to cio since the start must be read before cio can send at all.
+    for mid in (TASK, FYI, CCT, TWIN_A, TWIN_B):
+        _read(mail4, mid)
+    mail4._commits.clear()
+
+
+def _sent_text(mail4):
+    [c] = [c for c in mail4._commits if any(p.startswith("messages/") for p in c)]
+    return next(t for p, t in c.items() if p.startswith("messages/")), c
+
+
+# --- item 2 ---
+
+
+def test_citing_mail_not_read_here_is_refused_naming_it(mail4, capsys):
+    _read_all_owed(mail4)
+    assert _send(mail4, f"per {OTH[:10]}, done") == 2
+    err = capsys.readouterr().err
+    assert OTH in err and "never printed" in err and "NOT SENT, cites 1 unread" in err
+    assert mail4._commits == []
+
+
+def test_citing_read_own_and_old_mail_passes(mail4):
+    _read_all_owed(mail4)
+    assert _send(mail4, f"re {TASK[:10]}, {MINE}, {OLD[:10]}") == 0
+
+
+def test_a_short_prefix_and_an_unknown_id_are_left_alone(mail4):
+    _read_all_owed(mail4)
+    assert _send(mail4, f"see {OTH[:8]} and {_id('ZZZZ')}") == 0
+
+
+def test_in_reply_to_and_subject_are_checked_too(mail4):
+    _read_all_owed(mail4)
+    assert _send(mail4, "ok", "--in-reply-to", OTH) == 2
+    assert _send(mail4, "ok", subject=f"Re: {OTH[:10]}") == 2
+
+
+def test_override_footers_the_cited_unread_ids(mail4):
+    _read_all_owed(mail4)
+    assert _send(mail4, f"per {OTH[:10]}", "--ignore-unread", "read on GitHub") == 0
+    text, _ = _sent_text(mail4)
+    assert f"Cites mail not read here ({OTH}); reason: read on GitHub" in text
+
+
+@pytest.mark.parametrize("cut", ["01M9...", "01M9TASK…", "01M9TASK00..."])
+def test_an_elided_id_is_refused(mail4, capsys, cut):
+    _read_all_owed(mail4)
+    assert _send(mail4, f"per {cut}") == 2
+    assert "elided" in capsys.readouterr().err
+
+
+def test_an_ambiguous_prefix_is_refused(mail4, capsys):
+    _read_all_owed(mail4)
+    assert _send(mail4, "per 01M9TW1N00") == 2
+    assert "more than one" in capsys.readouterr().err
+
+
+# --- item 11 ---
+
+
+def test_send_acks_the_cited_mail_to_me_in_the_same_commit(mail4, capsys):
+    _read_all_owed(mail4)
+    assert _send(mail4, f"done per {TASK[:10]}; see also {CCT[:10]}") == 0
+    _, c = _sent_text(mail4)
+    log = c["acks/cio.log"]
+    assert f"{TASK} " in log and " done [ack on act: " in log
+    assert f"{CCT} " in log  # a cc'd task is mail to cio too
+    assert "acked on act" in capsys.readouterr().out
+
+
+def test_ack_on_act_skips_mail_to_others_already_acked_and_piped_only(mail4, tmp_path):
+    _read_all_owed(mail4)
+    _read(mail4, OTH)
+    mail4._acked[CCT] = ["done"]
+    p = Path(tmp_path / "seen.log")
+    p.write_text(p.read_text().replace(f"{TASK} ", f"{TASK}-old "))  # TASK's whole print gone
+    _read(mail4, TASK, piped=True)
+    mail4._commits.clear()
+    assert _send(mail4, f"re {OTH[:10]}, {CCT[:10]}, {TASK[:10]}") == 0
+    _, c = _sent_text(mail4)
+    assert "acks/cio.log" not in c
+
+
+def test_in_reply_to_is_acked_on_act(mail4):
+    _read_all_owed(mail4)
+    assert _send(mail4, "answered", "--in-reply-to", TASK) == 0
+    _, c = _sent_text(mail4)
+    assert f"{TASK} " in c["acks/cio.log"]
+
+
+# --- item 12 ---
+
+
+def test_reading_an_fyi_marks_it_read(mail4):
+    _read(mail4, FYI)
+    [c] = mail4._commits
+    assert (
+        c["acks/cio.log"].startswith(f"{FYI} ") and "read [shown, no ack owed]" in c["acks/cio.log"]
+    )
+
+
+def test_reading_a_cc_task_marks_it_but_a_direct_task_waits(mail4):
+    _read(mail4, CCT)
+    _read(mail4, TASK)
+    assert len(mail4._commits) == 1 and f"{CCT} " in mail4._commits[0]["acks/cio.log"]
+
+
+def test_a_piped_read_or_an_acked_one_or_someone_elses_marks_nothing(mail4):
+    _read(mail4, FYI, piped=True)
+    mail4._acked[FYI] = ["read"]
+    _read(mail4, FYI)
+    _read(mail4, OTH)
+    assert mail4._commits == []
+
+
+def test_inbox_show_marks_the_owe_nothing_ones(mail4, capsys):
+    a = types.SimpleNamespace(role=None, ids=False, show=True)
+    mail4.canaried_today = lambda msgs, role: True
+    assert mail4.cmd_inbox(a) == 0
+    [c] = mail4._commits
+    log = c["acks/cio.log"]
+    assert f"{FYI} " in log and f"{CCT} " in log and f"{TASK} " not in log

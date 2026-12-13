@@ -57,6 +57,7 @@ def _msg(mid, frm="exec", sent="2026-12-12T15:00:00-08:00", typ="task"):
         "to": ["cio"],
         "cc": [],
         "type": typ,
+        "requires_ack": typ in ("task", "canary"),
         "subject": f"subject {mid}",
         "sent_at": sent,
         "_path": f"messages/{mid}.md",

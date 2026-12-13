@@ -41,3 +41,11 @@ def approvals_are_looked_up_in_no_real_mail_repo(monkeypatch):
         lambda mail_id: bool(mail_id and binder._MAIL_ID.match(mail_id)),
     )
     return real
+
+
+@pytest.fixture(autouse=True)
+def own_mail4_seen_list(tmp_path_factory, monkeypatch):
+    """Since 2649 item 1 every mail4 send reads the seen list (read-before-send is the default).
+    No test may read or write the worktree's real list in the git dir, so each gets a fresh path
+    of its own. A test that sets PIPER_MAIL4_SEEN itself overrides this."""
+    monkeypatch.setenv("PIPER_MAIL4_SEEN", str(tmp_path_factory.mktemp("mail4-seen") / "seen.log"))
