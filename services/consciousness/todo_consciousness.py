@@ -63,7 +63,7 @@ def format_todo_list_grouped(
     groups = group_todo_lines(todos)
     open_count = sum(1 for t in todos if not _todo_is_done(t))
     done_count = len(todos) - open_count
-    noun = "todo" if open_count == 1 else "todos"
+    noun = "to-do" if open_count == 1 else "to-dos"  # issue 2655: the shown word
     here = "Here it is:" if len(groups) == 1 else "Here they are:"
     if include_completed and done_count:
         # CXO's form (#2219, ruled 11-05 19:25).
@@ -95,13 +95,13 @@ def format_next_todo_line(open_todos: List[Todo]) -> str:
     first = open_todos[0]
     copies = sum(1 for t in open_todos if t.text == first.text)
     repeat = f" (×{copies})" if copies > 1 else ""
-    return f'Your next todo is "{first.text}"{repeat}. Say "show my todos" for the rest.'
+    return f'Your next to-do is "{first.text}"{repeat}. Say "show my to-dos" for the rest.'
 
 
 def format_completed_todos(done_todos: List[Todo]) -> str:
     """#2295 (CXO 11-06 07:35): only the completed todos, never "open"."""
     if not done_todos:
-        return "You haven't completed any todos yet."
+        return "You haven't completed any to-dos yet."
     groups: List[List[Todo]] = []
     index: dict = {}
     for todo in done_todos:
@@ -110,7 +110,7 @@ def format_completed_todos(done_todos: List[Todo]) -> str:
             groups.append([])
         groups[index[todo.text]].append(todo)
     count = len(done_todos)
-    noun = "todo" if count == 1 else "todos"
+    noun = "to-do" if count == 1 else "to-dos"  # issue 2655: the shown word
     here = "Here it is:" if len(groups) == 1 else "Here they are:"
     lines = [f"You have {count} completed {noun}. {here}"]
     for group in groups:
@@ -222,8 +222,8 @@ def _format_empty_list_conscious() -> str:
     mind is clear (a categorical claim that goes beyond verified knowledge).
     """
     return (
-        "I checked your todo list and it's empty. "
-        "If you want to capture something, just say 'add todo: [your task]'. "
+        "I checked your to-do list and it's empty. "
+        "If you want to capture something, just say 'add to-do: [your task]'. "
         "Or I can help you think about what might need attention."
     )
 
@@ -233,7 +233,7 @@ def _fix_mvc_gaps(narrative: str, mvc_result) -> str:
     fixed = narrative
 
     if "identity" in mvc_result.missing:
-        fixed = "I took a look at your todos. " + fixed
+        fixed = "I took a look at your to-dos. " + fixed
 
     if "uncertainty" in mvc_result.missing:
         # Add "looks like" if not present
@@ -243,7 +243,7 @@ def _fix_mvc_gaps(narrative: str, mvc_result) -> str:
         fixed = fixed.rstrip(".") + ". Anything you'd like me to adjust?"
 
     if "attribution" in mvc_result.missing:
-        fixed = "Looking at your todo list, " + fixed
+        fixed = "Looking at your to-do list, " + fixed
 
     return fixed
 
@@ -261,4 +261,4 @@ def format_todos_created_conscious(todos: list) -> str:
         joined = names[0]
     else:
         joined = ", ".join(names[:-1]) + " and " + names[-1]
-    return f"I've added {len(todos)} todos to your list: {joined}."
+    return f"I've added {len(todos)} to-dos to your list: {joined}."

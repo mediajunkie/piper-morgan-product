@@ -47,6 +47,6 @@ def test_several_todos_end_with_the_fact_too():
     todos = [_todo("draft brief"), _todo("book venue"), _todo("send invites")]
     line = format_todos_created_conscious(todos)
     assert (
-        line == "I've added 3 todos to your list: 'draft brief', 'book venue' and 'send invites'."
+        line == "I've added 3 to-dos to your list: 'draft brief', 'book venue' and 'send invites'."
     )
     assert "Let me know" not in line and "adjust" not in line

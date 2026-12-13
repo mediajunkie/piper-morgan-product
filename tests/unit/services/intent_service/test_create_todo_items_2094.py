@@ -99,7 +99,7 @@ class TestHandlerCreatesOnePerTitle:
         assert [t.text for t in h._created] == ["draft brief", "book venue", "send invites"]
         # Issue 2427 (CXO 11-23): the reply ends with the fact; no closing offer.
         assert reply == (
-            "I've added 3 todos to your list: 'draft brief', 'book venue' and 'send invites'."
+            "I've added 3 to-dos to your list: 'draft brief', 'book venue' and 'send invites'."
         )
         parked = get_or_create_context("sess-2094", user_id=USER).pending_created_activity
         assert [r["target_title"] for r in parked] == ["draft brief", "book venue", "send invites"]
