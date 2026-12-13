@@ -54,6 +54,11 @@ EOS
 # named.count, and fails while $S/NAMED-FAIL exists.
 cat > scripts/fake-python <<EOS
 #!/usr/bin/env bash
+# The 12-13 incident, staged: with $S/WRITE-TEMP it makes a temp repo and sets user.email there
+# (under an inherited GIT_DIR that lands in the seat's real config); with $S/WRITE-REAL it sets
+# user.email in the repo it runs in (the tripwire's case).
+if [ -e "$S/WRITE-TEMP" ]; then ( d=\$(mktemp -d "$S/tmprepo.XXXX"); cd "\$d" && git init -q && git config user.email evil@temp ); fi
+if [ -e "$S/WRITE-REAL" ]; then git config user.email evil@real; fi
 # Records any lock fd (8: named run, 9: smoke) it inherited, in $S/fds (Arch 01M9RE1522).
 for fd in 8 9; do [ -e /dev/fd/\$fd ] && echo "\$fd \$*" >> "$S/fds"; done
 case " \$* " in
@@ -334,6 +339,27 @@ echo n12 > tests/test_n12.py; echo n12 > scripts/n12.sh; git add -A; git commit 
 nr=$(named_runs); sr=$(smoke_runs)
 out=$(PATH="$S/bin:$PATH" git push origin HEAD:main 2>&1); rc=$?
 if [ $rc -eq 0 ] && [ "$(named_runs)" = $((nr+1)) ] && [ "$(smoke_runs)" = $((sr+1)) ] && [ -e "$(git rev-parse --git-common-dir)/piper-prepush-smoke.flock" ] && [ ! -s "$S/fds" ]; then ok "N12 flock host: neither pytest run inherits a lock fd"; else bad "N12 rc=$rc named=$(named_runs)/$nr smoke=$(smoke_runs)/$sr fds=$(cat "$S/fds" 2>/dev/null | cut -c1-40 | tr "\n" ";"): $out"; fi
+# N13: from a worktree (where a hook's GIT_DIR is absolute, as on Amber), a test that makes a
+# temp repo and sets its user.email leaves the seat's real config alone: the hook strips GIT_*.
+git config user.email seat@real
+git worktree add -q ../seatwt -b wtb 2>/dev/null
+( cd ../seatwt
+  printf 'tests/unit/test_one.py\n' > "$S/named.list"; touch "$S/WRITE-TEMP"
+  echo n13 > tests/test_n13.py; echo n13 > scripts/n13.sh; git add -A; git commit -qm n13
+  out=$(git push origin HEAD:refs/heads/n13 2>&1); rc=$?
+  rm -f "$S/WRITE-TEMP"
+  now=$(git config user.email); bare=$(git config core.bare)
+  if [ $rc -eq 0 ] && [ "$now" = seat@real ] && [ "$bare" = false ] && ! grep -q "config-changed" "$LOG"; then echo "PASS N13 strip: a test's temp-repo git config stays in its temp repo"; else echo "FAIL N13 rc=$rc user.email=$now bare=$bare: $out"; fi
+) > "$S/n13.out" 2>&1
+cat "$S/n13.out"; grep -q "^PASS N13" "$S/n13.out" && pass=$((pass+1)) || fail=$((fail+1))
+git config user.email seat@real
+# N14: a test that writes the real repo's config is caught: restored, said, logged, push blocked.
+touch "$S/WRITE-REAL"; echo n14 > scripts/n14.sh; git add -A; git commit -qm n14
+out=$(git push origin HEAD:refs/heads/n14 2>&1); rc=$?
+rm -f "$S/WRITE-REAL"
+now=$(git config user.email)
+if [ $rc -ne 0 ] && [ "$now" = seat@real ] && printf '%s' "$out" | grep -q "CHANGED the shared git config" && grep -q "outcome=named-config-changed" "$LOG"; then ok "N14 tripwire: config restored, push blocked, logged"; else bad "N14 rc=$rc user.email=$now: $out"; fi
+git reset -q --soft HEAD~1; git commit -qm "n14 again"
 # N6: no test names the pushed files: nothing run, logged.
 : > "$S/named.list"; echo n6 > scripts/n6.sh; git add -A; git commit -qm n6
 nr=$(named_runs)
