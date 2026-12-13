@@ -52,6 +52,10 @@ xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more am
 6. **V3's first build by a coding agent** from Lead's brief, once its design is done (goal 4).
 7. **1701, the first connector write** (create a GitHub issue: draft on MCP, confirm on the web), judged against the ratified rubric, if the documents pass is done.
 
+**Beside the documents pass, not after it (PPM, added 12-13 `06:10`):**
+8. **P3, lists from chat** (https://github.com/mediajunkie/piper-morgan-product/issues/2662, epic https://github.com/mediajunkie/piper-morgan-product/issues/2630). It has no dependency on D4, P1 or the documents pass (Arch's gap read 01M9M2CKQZ), and it's size S to M. It starts whenever Lead or a coding agent Lead briefs has room. It doesn't wait on 5 to 7, and it is the first to slide if the documents pass needs the hands. CXO writes the words after the build; Web runs the served script.
+9. **D5 step 2, the search source list with uploads searched by file name** (https://github.com/mediajunkie/piper-morgan-product/issues/2663, Arch's shape 12-13). It doesn't need D3, so it moves up from sprint 6's D5 start. On the same terms as 8: beside the documents pass, and it slides first. Steps 3 and 4 (2664, 2665) stay after D3b. (PPM, 12-13 `06:15`.)
+
 ## After the documents pass (not this sprint; PPM's sequence, not dates)
 
 - **Sprint 6:**
@@ -59,7 +63,7 @@ xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more am
   - V3's build;
   - **the connector writes (G6): 1701 (create a GitHub issue) then 1702 (todos and reminders)**, after the documents pass as xian ruled, each judged against CXO's ratified rubric (2168);
   - D5 (search covers every document) and D7 (long files in pieces, on D3's chunker) start.
-- **Later:** D6, V2, V4, D8; P1 to P3, sequenced by PPM when a sprint has room (no projects sketch gates them: xian 12-11, Exec 01M9M0W3XF).
+- **Later:** D6, V2, V4, D8; P1 and P2 after D4 (P3 is proposed above as stretch 8), sequenced by PPM when a sprint has room (no projects sketch gates them: xian 12-11, Exec 01M9M0W3XF).
 - **Export (2159):** steps 1 and 2 were sprint 4's (the inventory move shared with 2158, and the disposition census). Its delivery isn't proposed until the documents pass lands, because D1 changes what a document is.
 
 ## xian's hands (kept small)
