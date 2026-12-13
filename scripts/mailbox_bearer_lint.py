@@ -39,6 +39,10 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import secret_shapes  # noqa: E402
+
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 TOKEN_LENGTH = 24
 
@@ -54,13 +58,10 @@ _CROCKFORD_RUN = re.compile(
     re.IGNORECASE,  # 1845 second review (HOST, 09-24): a lowercased paste slipped through
 )
 _HEX_ONLY = re.compile(r"^[0-9a-f]+$", re.IGNORECASE)
-_PREFIXED_KEY = re.compile(
-    r"(?<![A-Za-z0-9_])"
-    r"(?:sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}"
-    r"|xox[bpa]-[A-Za-z0-9-]{10,}|xapp-[A-Za-z0-9-]{10,}"
-    r"|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
-    r"|AIza[0-9A-Za-z_-]{30,}|fo1_[A-Za-z0-9_-]{20,}|FlyV1 [A-Za-z0-9_=+/-]{20,})"
-)
+# Issue 2640: the prefixed shapes come from the one list the log redaction filter also
+# reads (its own byte-identical copy). Edit scripts/secret_shapes.py and the services copy
+# together; the staged credential scan refuses a difference.
+_PREFIXED_KEY = secret_shapes.PREFIXED_KEY
 # Masked form: 4 chars, an ellipsis, 4 chars — allowed, and also what we print.
 _MASKED = re.compile(
     r"\b[" + CROCKFORD + r"]{4}(?:…|\.\.\.)[" + CROCKFORD + r"]{4}\b", re.IGNORECASE
