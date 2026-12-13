@@ -10,7 +10,8 @@ Pinned here:
 - `read ID` adds the id to the seen list; the list starts on first use;
 - send refuses with the ids while anything is unread, sends once each is read, and
   `--ignore-unread REASON` sends with the reason and the ids in the footer;
-- without the flag (or PIPER_MAIL4_REQUIRE_READ=1) send behaves as before.
+- since 2649 item 1 (xian 12-12, goal 6) the refusal is the default; the flag and the env var
+  are still accepted and add nothing.
 """
 
 import importlib.util
@@ -29,6 +30,8 @@ def mail4(tmp_path, monkeypatch):
     spec.loader.exec_module(mod)
     monkeypatch.setenv("PIPER_MAIL4_SEEN", str(tmp_path / "seen.log"))
     monkeypatch.delenv("PIPER_MAIL4_REQUIRE_READ", raising=False)
+    # `read` acks owe-nothing mail for my_role() (2649 item 12); these tests count sends only.
+    monkeypatch.setattr(mod, "my_role", lambda: "cio")
     return mod
 
 
@@ -88,7 +91,8 @@ def _stub_repo(mail4, monkeypatch, msgs, sent):
 
     def fake_commit(changes, message, attempts=6):
         for path, fn in changes.items():
-            sent.append(fn(None))
+            if path.startswith("messages/"):
+                sent.append(fn(None))
         return "c" * 40
 
     monkeypatch.setattr(mail4, "commit", fake_commit)
@@ -164,11 +168,12 @@ def test_the_env_var_turns_it_on(mail4, monkeypatch, tmp_path):
     assert _send(mail4, tmp_path) == 2
 
 
-def test_without_the_flag_send_is_unchanged(mail4, monkeypatch, tmp_path):
+def test_without_the_flag_send_now_refuses_too(mail4, monkeypatch, tmp_path, capsys):
+    """2649 item 1: read-before-send is the default. (Until 12-13 this test pinned the opt-in.)"""
     sent = []
     _stub_repo(mail4, monkeypatch, _future_msgs(), sent)
-    assert _send(mail4, tmp_path) == 0
-    assert len(sent) == 1 and "Sent with unread mail" not in sent[0]
+    assert _send(mail4, tmp_path) == 2
+    assert "NOT SENT" in capsys.readouterr().err and sent == []
 
 
 def test_refusal_says_which_ids_are_acked_but_unread(mail4, monkeypatch, tmp_path, capsys):
