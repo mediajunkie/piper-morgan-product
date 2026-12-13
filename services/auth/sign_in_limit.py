@@ -19,8 +19,20 @@ Shape: Arch (mail, 2026-12-12). Numbers and keys: HOST. Words: CXO.
   (``SignInLimitUnavailable``): a short refusal is better than unlimited guesses.
 
 The Redis key holds a SHA-256 of the name, not the name, so no account name is stored or
-logged here. A per-address key is a separate, later change (HOST: only after issue 2644
-is served on beta).
+logged here.
+
+Issue 2653 adds two counts per client address (HOST's numbers, 2026-12-12), on the address
+issue 2644 made trustworthy (``services/api/client_address.py``):
+
+- **Sign-in tries per address,** across all names: one address trying many accounts never
+  reaches any one account's count. ``reserve_address`` before the password is looked at,
+  ``release_address`` when the sign-in succeeds, so what stays counted is the tries that
+  did not succeed. A success gives back its own try only; it does not clear the address,
+  or one working account would reset a guesser's count.
+- **Invite and reset codes per address,** over a longer window: ``reserve_code_try`` before
+  the code is looked at, ``release_code_try`` when the code was good.
+
+The address is stored as a SHA-256 too, and is never logged here.
 """
 
 import hashlib
@@ -37,6 +49,12 @@ logger = structlog.get_logger(__name__)
 FAILURES_PER_ACCOUNT = int(os.getenv("SIGN_IN_LIMIT_FAILURES_PER_ACCOUNT", "10"))
 WINDOW_SECONDS = int(os.getenv("SIGN_IN_LIMIT_WINDOW_SECONDS", "900"))
 KEY_PREFIX = "sign_in_limit:account:"
+# Issue 2653 (HOST, 2026-12-12).
+FAILURES_PER_ADDRESS = int(os.getenv("SIGN_IN_LIMIT_FAILURES_PER_ADDRESS", "30"))
+CODE_FAILURES_PER_ADDRESS = int(os.getenv("SIGN_IN_LIMIT_CODE_FAILURES_PER_ADDRESS", "20"))
+CODE_WINDOW_SECONDS = int(os.getenv("SIGN_IN_LIMIT_CODE_WINDOW_SECONDS", "3600"))
+ADDRESS_KEY_PREFIX = "sign_in_limit:address:"
+CODE_KEY_PREFIX = "sign_in_limit:code:"
 
 
 class SignInLimitUnavailable(Exception):
@@ -88,6 +106,73 @@ async def reserve(*names: Optional[str]) -> int:
         logger.error("sign_in_limit_unavailable", step="reserve", error_type=type(exc).__name__)
         raise SignInLimitUnavailable() from exc
     return longest
+
+
+def _address_key(prefix: str, address: str) -> str:
+    return prefix + hashlib.sha256(address.strip().encode("utf-8")).hexdigest()
+
+
+async def _reserve_one(key: str, limit: int, window: int, event: str) -> int:
+    """Count one try against ``key``. 0 when it may go on, else the seconds left."""
+    try:
+        async with RedisFactory.redis_scope() as redis:
+            count = await redis.incr(key)
+            ttl = await redis.ttl(key)
+            if count == 1 or ttl is None or ttl < 0:
+                await redis.expire(key, window)
+                ttl = window
+            if count <= limit:
+                return 0
+            if count == limit + 1:
+                logger.warning(event, window_seconds=window)
+            return ttl if ttl > 0 else window
+    except Exception as exc:
+        logger.error("sign_in_limit_unavailable", step=event, error_type=type(exc).__name__)
+        raise SignInLimitUnavailable() from exc
+
+
+async def _release_one(key: str, step: str) -> None:
+    """Give back one reserved try: the thing tried was good. Best effort, as ``clear`` is:
+    the check has already passed, so a failure here is logged and the count ends with its
+    window. A count that reaches zero is removed, so no key is left without an expiry."""
+    try:
+        async with RedisFactory.redis_scope() as redis:
+            if await redis.decr(key) <= 0:
+                await redis.delete(key)
+    except Exception as exc:
+        logger.error("sign_in_limit_unavailable", step=step, error_type=type(exc).__name__)
+
+
+async def reserve_address(address: str) -> int:
+    """Count one sign-in try against this client address, before the password is looked
+    at. Returns 0 when the try may go on, else the seconds until the refusal ends."""
+    return await _reserve_one(
+        _address_key(ADDRESS_KEY_PREFIX, address),
+        FAILURES_PER_ADDRESS,
+        WINDOW_SECONDS,
+        "sign_in_limit_address_reached",
+    )
+
+
+async def release_address(address: str) -> None:
+    """The sign-in succeeded: give this address its try back."""
+    await _release_one(_address_key(ADDRESS_KEY_PREFIX, address), "release_address")
+
+
+async def reserve_code_try(address: str) -> int:
+    """Count one invite-code or reset-code try against this client address, before the
+    code is looked at. Returns 0 when the try may go on, else the seconds left."""
+    return await _reserve_one(
+        _address_key(CODE_KEY_PREFIX, address),
+        CODE_FAILURES_PER_ADDRESS,
+        CODE_WINDOW_SECONDS,
+        "sign_in_limit_code_reached",
+    )
+
+
+async def release_code_try(address: str) -> None:
+    """The code was good: give this address its try back."""
+    await _release_one(_address_key(CODE_KEY_PREFIX, address), "release_code_try")
 
 
 async def clear(*names: Optional[str]) -> None:

@@ -20,7 +20,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, text
 
-from services.auth import owner_first_signup
+from services.api import sign_in_gates
+from services.auth import owner_first_signup, sign_in_limit
 from services.auth.auth_middleware import get_current_user, get_current_user_or_none
 from services.auth.invite_token_service import check_invite_token, consume_invite_token
 from services.auth.jwt_service import JWTClaims
@@ -694,12 +695,22 @@ class InviteCheckResponse(BaseModel):
 
 
 @router.post("/check-invite", response_model=InviteCheckResponse)
-async def check_invite(req: InviteCheckRequest) -> InviteCheckResponse:
+async def check_invite_route(req: InviteCheckRequest, request: Request) -> InviteCheckResponse:
+    """The HTTP entry: FastAPI injects the request so the try can be counted against the
+    caller's address (issue 2653). Direct callers use ``check_invite`` without one."""
+    return await check_invite(req, request)
+
+
+async def check_invite(
+    req: InviteCheckRequest, request: Optional[Request] = None
+) -> InviteCheckResponse:
     """#2088 (CXO 2026-10-19): check an invite code WITHOUT spending it, so the
     hosted wizard can ask for it first. The code is spent only inside
     create_user's transaction (#1344). A READ, so not behind the #1504 lockout
     (the check-system reasoning, #1875). The token itself is never logged.
     """
+    # Issue 2653: count the try before the code is looked at; a good code gives it back.
+    limit_address = await sign_in_gates.reserve_code_try(request) if request else None
     try:
         async with AsyncSessionFactory.session_scope_fresh() as session:
             valid = await check_invite_token(session, req.invite_token)
@@ -709,6 +720,8 @@ async def check_invite(req: InviteCheckRequest) -> InviteCheckResponse:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=INVITE_CHECK_COULD_NOT_RUN_MESSAGE,  # CXO 2026-11-24 (2428)
         )
+    if valid and limit_address is not None:
+        await sign_in_limit.release_code_try(limit_address)
     logger.info("invite_check", valid=valid)
     return InviteCheckResponse(valid=valid, message=None if valid else INVITE_REFUSED_MESSAGE)
 
@@ -1406,7 +1419,13 @@ async def create_user(
                 # together, so a token can never be spent without an account, and two
                 # concurrent registrations can't both consume the same token (Arch's
                 # atomicity requirement — see services/auth/invite_token_service.py).
+                # Issue 2653: count the code try against the caller's address before the
+                # code is looked at; a good code gives it back. A direct caller (a test,
+                # a script) has no request and is not counted.
+                limit_address = await sign_in_gates.reserve_code_try(request) if request else None
                 consumed = await consume_invite_token(session, req.invite_token or "", user.id)
+                if consumed and limit_address is not None:
+                    await sign_in_limit.release_code_try(limit_address)
                 if not consumed:
                     logger.warning(
                         "user_creation_failed_invalid_invite_token", username=req.username
