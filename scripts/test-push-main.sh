@@ -13,6 +13,8 @@
 #   P4 a refusal by origin's own hook ("[remote rejected] ... (hook declined)") isn't a race either;
 #   P5 GitHub's real "[remote rejected] ... (cannot lock ref" line (Lead, 12-11) is a race, while a
 #      hook's message using the same words, or a protected-branch decline, is not.
+#   P7 (2673) a merge that fails without a conflict (a local change the merge would overwrite)
+#      says "not a conflict" and shows git's message; a real conflict names its file.
 #   P6 (2645) --suite-result: a green result for a commit in the pushed history lands; a result
 #      with a failure, one from another history, one from a dirty tree, one with no stamp and a
 #      missing file each exit 2 and push nothing.
@@ -68,6 +70,22 @@ out=$(pm "$T/a"); rc=$?
 [ "$rc" = 0 ] && ok "landed after the race, rc 0" || no "race not recovered (rc $rc): $out"
 printf '%s' "$out" | grep -q "push race (attempt 1/" && ok "said 'push race' once" || no "no race line: $out"
 git -C "$T/origin.git" merge-base --is-ancestor "$(git -C "$T/a" rev-parse HEAD~1)" main 2>/dev/null && ok "both sides on origin" || no "origin is missing a side"
+
+echo "── P7: a failed merge is called a conflict only when it is one (2673) ──"
+git -C "$T/b" pull -q origin main 2>/dev/null
+echo b-side > "$T/b/p7.txt"; git -C "$T/b" add p7.txt; git -C "$T/b" commit -qm p7b; git -C "$T/b" push -q origin HEAD:main
+commit "$T/a" p7a
+echo local-edit > "$T/a/p7.txt"
+out=$(pm "$T/a"); rc=$?
+[ "$rc" = 1 ] && printf '%s' "$out" | grep -q "merge failed, not a conflict" && printf '%s' "$out" | grep -qi "untracked working tree files would be overwritten\|would be overwritten" && ! printf '%s' "$out" | grep -q "merge conflict" && ok "non-conflict merge failure named as such, git's message shown" || no "P7a (rc $rc): $out"
+rm -f "$T/a/p7.txt"
+git -C "$T/a" merge -q --no-edit origin/main 2>/dev/null
+git -C "$T/b" pull -q origin main 2>/dev/null
+echo b2 > "$T/b/p7.txt"; git -C "$T/b" commit -qam p7b2; git -C "$T/b" push -q origin HEAD:main
+echo a2 > "$T/a/p7.txt"; git -C "$T/a" commit -qam p7a2
+out=$(pm "$T/a"); rc=$?
+[ "$rc" = 1 ] && printf '%s' "$out" | grep -q "merge conflict in: p7.txt" && ok "a real conflict names its file" || no "P7b (rc $rc): $out"
+git -C "$T/a" merge --abort 2>/dev/null; git -C "$T/a" reset -q --keep origin/main 2>/dev/null
 
 echo "── P4: a refusal by origin's hook is not retried ──"
 cat > "$T/origin.git/hooks/update" <<'HOOK'
