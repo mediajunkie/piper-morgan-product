@@ -425,8 +425,8 @@ async def test_a_named_complete_that_matches_nothing_says_so_and_arms_nothing(bo
         message="mark water the plants as done", session_id=sid, user_id=_USER
     )
     assert result.message == (
-        'I couldn\'t find a todo called "water the plants", so nothing was changed. '
-        'Say "show my todos" to see them.'
+        'I couldn\'t find a to-do called "water the plants", so nothing was changed. '
+        'Say "show my to-dos" to see them.'
     )
     assert _wrote(boundary) == []
     assert service.workflow_offer_service.peek_pending_offer(sid, _USER) is None
