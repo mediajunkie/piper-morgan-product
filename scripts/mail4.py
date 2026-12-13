@@ -12,12 +12,14 @@ never read or written and two seats can't collide. Every read is from origin/mai
   mail4.py send --to exec [--cc cio] --type fyi|task|decision-request|ruling-relay|reply \
                 --subject "..." [--due YYYY-MM-DD[' HH:MM']|none] [--in-reply-to ID] [--body-file F | < body]
   mail4.py inbox [--role R] [--show|--ids]  unacknowledged messages addressed to R
-  mail4.py read ID                          print one message (and mark it seen in this worktree)
+  mail4.py read ID [--body-only]            print one message (and mark it seen in this worktree);
+                                            --body-only drops the header, so nobody pipes it to trim
   mail4.py send ... --require-read          refuse while mail to you is unread (Arch 01M93WD4C9, HOST 01M93WG7GD)
   mail4.py send ... --ignore-unread "why"   send anyway; the reason and the unread ids go in the footer
   mail4.py send ... --git-unchecked "why"   send although a named hash/branch isn't so here (footer)
   mail4.py send ... --evidence F [F ...]    warn on body numbers found in none of the files (trial)
-  mail4.py ack ID [read|done|declined] [--note "..."]   refused if `read` never printed ID here
+  mail4.py ack ID [read|done|declined] [--note "..."]   refused if `read` never printed ID here,
+                                            or printed it only into a pipe (Exec 01M9R9DVX6, 12-13)
   mail4.py ack ... --unread-ok "why"        ack anyway; the reason goes in the ack line (Exec, HOST 12-12)
   mail4.py check [--canary]                 cohort-wide: denominator always printed, overdue listed
   mail4.py stats                            files and commits per message (pilot instrumentation)
@@ -36,9 +38,11 @@ Review: 2026-10-22 done (dev/2026/10/22/mail-v4-pilot-review-2026-10-22.md); nex
 
 import argparse
 import datetime as dt
+import io
 import os
 import random
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -518,8 +522,11 @@ def seen_path():
     return Path(r.stdout.strip()).resolve() / "mail4-seen.log"
 
 
-def seen_load():
-    """(start, ids): start is when the list began (None if there is none yet)."""
+def seen_load(whole_only=False):
+    """(start, ids): start is when the list began (None if there is none yet).
+
+    A line marked `piped` is a print that went into a pipe (see stdout_piped). `send --require-read`
+    counts it; `ack` passes whole_only=True and counts only prints that were not piped."""
     path = seen_path()
     if path is None or not path.exists():
         return None, set()
@@ -528,11 +535,61 @@ def seen_load():
         if line.startswith("# start "):
             start = start or line[len("# start ") :].strip()
         elif line.strip():
-            ids.add(line.split()[0])
+            parts = line.split()
+            if whole_only and PIPED in parts[2:]:
+                continue
+            ids.add(parts[0])
     return start, ids
 
 
-def seen_mark(ids):
+# --- Piped reads (CIO 2026-12-13; Exec 01M9R9DVX6 asked) ---
+# Exec ran `mail4.py read ID | tail -n +17 | head -8`, then acked: `read` had printed the whole
+# message, but the reader saw 8 lines of it. The tool can't see what a pipe keeps, but it can see that
+# its stdout is a pipe (or /dev/null). Under the Claude Code Bash tool a plain command's stdout is a regular file and
+# a piped one is a FIFO (measured on Amber, 2.1.346, 12-13), and a terminal is a tty. So a print into a
+# FIFO is recorded as `piped`, and an ack needs at least one print that wasn't. `read --body-only`
+# drops the header, so the usual reason to pipe it is gone. A redirect to a file still counts as read.
+PIPED = "piped"
+
+
+def stdout_piped():
+    """The stdout type when the print went somewhere other than a terminal or a regular file
+    ("fifo" for a pipe, "char-device" for /dev/null, "socket", "other"), else "". `> /dev/null`
+    shows nothing and isn't a pipe. No real fd (a test's StringIO) is "". HOST 01M9RA4K66 asked
+    that the type be recorded and named in the refusal, so a harness whose plain stdout is a pipe
+    is told apart from an unread message."""
+    try:
+        fd = sys.stdout.fileno()
+        if os.isatty(fd):
+            return ""
+        mode = os.fstat(fd).st_mode
+    except (OSError, ValueError, AttributeError, io.UnsupportedOperation):
+        return ""
+    if stat.S_ISREG(mode):
+        return ""
+    if stat.S_ISFIFO(mode):
+        return "fifo"
+    if stat.S_ISCHR(mode):
+        return "char-device"
+    if stat.S_ISSOCK(mode):
+        return "socket"
+    return "other"
+
+
+def seen_pipe_kinds():
+    """{id: stdout type of its last piped print}, from the seen list ("" when not recorded)."""
+    path = seen_path()
+    out = {}
+    if path is None or not path.exists():
+        return out
+    for line in path.read_text().splitlines():
+        parts = line.split()
+        if len(parts) >= 3 and not line.startswith("#") and parts[2] == PIPED:
+            out[parts[0]] = parts[3] if len(parts) > 3 else ""
+    return out
+
+
+def seen_mark(ids, piped=False):
     """Best effort: a failure here can only make --require-read refuse, never pass."""
     path = seen_path()
     if path is None or not ids:
@@ -544,7 +601,10 @@ def seen_mark(ids):
             if new:
                 f.write(f"# start {stamp}\n")
             for i in ids:
-                f.write(f"{i} {stamp}\n")
+                mark = ""
+                if piped:
+                    mark = f" {PIPED}" + (f" {piped}" if isinstance(piped, str) else "")
+                f.write(f"{i} {stamp}{mark}\n")
         return path
     except OSError:
         return None
@@ -802,7 +862,7 @@ def cmd_inbox(a):
         if a.show:
             print("    " + m["_body"].strip().replace("\n", "\n    ") + "\n")
     if a.show and role == my_role():
-        seen_mark([m["id"] for m in open_])
+        seen_mark([m["id"] for m in open_], piped=stdout_piped())
     return rc
 
 
@@ -824,8 +884,11 @@ def cmd_read(a):
     tip = fetch_tip()
     for m in all_messages(tip):
         if m["id"] == a.id:
-            print(show(tip, m["_path"]))
-            seen_mark([m["id"]])
+            text = show(tip, m["_path"])
+            if getattr(a, "body_only", False) and text:
+                text = m.get("_body") or parse(text)[1]
+            print(text)
+            seen_mark([m["id"]], piped=stdout_piped())
             return 0
     print(f"read: no message {a.id}", file=sys.stderr)
     return 2
@@ -840,12 +903,21 @@ def cmd_read(a):
 # so every override can be counted from acks/<role>.log.
 
 
-def ack_unread_refusal(m, start, seen):
+def ack_unread_refusal(m, start, seen, piped_only=False):
     """None if `m` may be acked here, else the refusal text."""
     if m["id"] in seen or m.get("type") == "canary":
         return None
     if start and dt.datetime.fromisoformat(str(m["sent_at"])) < dt.datetime.fromisoformat(start):
         return None
+    if piped_only:
+        kind = piped_only if isinstance(piped_only, str) else "not a terminal or a file"
+        return (
+            f"ack: refused: {m['id']} was printed by `mail4.py read` only where stdout was {kind} "
+            "(measured at the print): a pipe or /dev/null (`| head`, `| tail`, `$(...)`, "
+            "`> /dev/null`). What you saw may have been cut. Read it again without a pipe "
+            f"(`mail4.py read {m['id']} --body-only` drops the header), or ack anyway with "
+            "--unread-ok \"why\", which writes the reason into the ack line."
+        )
     return (
         f"ack: refused: {m['id']} was never printed by `mail4.py read` in this worktree. "
         f"Read it first (`mail4.py read {m['id']}`), or ack anyway with --unread-ok \"why\", "
@@ -868,8 +940,10 @@ def cmd_ack(a):
         print(refusal, file=sys.stderr)
         return 2
     unread_ok = (a.unread_ok or "").strip()
-    start, seen = seen_load()
-    unread = ack_unread_refusal(m, start, seen)
+    start, whole = seen_load(whole_only=True)
+    _, any_print = seen_load()
+    piped_only = (seen_pipe_kinds().get(m["id"]) or True) if m["id"] in any_print else False
+    unread = ack_unread_refusal(m, start, whole, piped_only=piped_only)
     if unread and not unread_ok:
         print(unread, file=sys.stderr)
         return 2
@@ -1011,6 +1085,7 @@ def build_parser():
     i.add_argument("--ids", action="store_true", help="unacknowledged IDs only (for watchers)")
     r = sub.add_parser("read")
     r.add_argument("id")
+    r.add_argument("--body-only", action="store_true", help="print the body without the header")
     k = sub.add_parser("ack")
     k.add_argument("id")
     k.add_argument("state", nargs="?", default="read", choices=ACK_STATES)
