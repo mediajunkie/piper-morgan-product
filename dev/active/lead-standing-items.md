@@ -12,6 +12,9 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **2660 (the done-items word list lacks the hyphen spelling):** not started. Trigger: after the 2655 set lands (same file); needs rule 7's priced screen. — **Filed**: 2026-12-13
 - **2661 (the log redaction filter: further forms):** built, passed by HOST and Arch, held on `lead/2661-further-forms` (three commits to `1a89da8c7b`). Trigger: lands after the 12-13 promotion unless HOST answers 01M9PXVH3XEPS94SD3X0581ATW that it should ride; tell HOST before the promotion that carries it. Detail stays in mail. — **Filed**: 2026-12-13
 
+- **2610 item 1 (auth-exempt paths match at a path boundary):** built on `lead/2610-exempt-path-boundary` (`5b8bdbe8f1`, in `../lead-spend`), with HOST (custody) and Arch (code) in 01M9QWD8B83GG3JS7AP2TZTFV9. Trigger: their passes, and the 12-13 promotion finished; then land with HOST's pass id, and fix the `startswith` sentence in `web/api/routes/admin.py` when 2658 lands. Open for HOST's ruling: exact-only entries; the two other middlewares' own lists. — **Filed**: 2026-12-13
+- **2663 (SEARCH-SOURCES, D5 step 2):** filed by PPM 12-13, owner:lead, sprint 5 draft (stretch 9). Not started. Trigger: sprint 5 ratified, or a pull-in asked of Exec once the three held landings and 2580 step 2 are done; CXO writes the words first. Includes the `notion_only` trap in `format_search_results_conscious`. — **Filed**: 2026-12-13
+
 **Added 12-12 START (owner-label check listed these with no row here):**
 
 - **2639 (census of link and address writes):** filed from Arch's note; mine, not started; readers Arch and HOST. Trigger: after 2636's second branch lands. — **Filed**: 2026-12-12
