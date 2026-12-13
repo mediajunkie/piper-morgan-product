@@ -137,6 +137,21 @@ QUERIES = [
         "AND conversation_context::text NOT IN ('{}', 'null')",
     ),
     ("account_spend_split.rows", "SELECT count(*) FROM account_spend_split"),
+    # Issue 2643 (HOST, 12-12): numbers only, to compare with the prune job's dry-run count.
+    ("mcp_oauth_clients.rows", "SELECT count(*) FROM mcp_oauth_clients"),
+    (
+        "mcp_oauth_clients.never_connected",
+        "SELECT count(*) FROM mcp_oauth_clients c WHERE NOT EXISTS "
+        "(SELECT 1 FROM mcp_oauth_codes k WHERE k.client_id = c.client_id) AND NOT EXISTS "
+        "(SELECT 1 FROM mcp_oauth_refresh_tokens t WHERE t.client_id = c.client_id)",
+    ),
+    (
+        "mcp_oauth_clients.never_connected_older_than_2_days",
+        "SELECT count(*) FROM mcp_oauth_clients c WHERE NOT EXISTS "
+        "(SELECT 1 FROM mcp_oauth_codes k WHERE k.client_id = c.client_id) AND NOT EXISTS "
+        "(SELECT 1 FROM mcp_oauth_refresh_tokens t WHERE t.client_id = c.client_id) "
+        "AND c.created_at < now() - interval '2 days'",
+    ),
 ]
 # HOST, 12-12: the narrow match. Postgres regular expression, case-insensitive (``~*``);
 # ``\m`` is the start of a word, so "decision = yes" and "option=1" do not count.

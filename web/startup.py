@@ -588,6 +588,37 @@ class EthicsAuditCleanupPhase:
         print("🛑 Ethics audit cleanup shutdown complete")
 
 
+class McpClientPrunePhase:
+    """Issue 2643: daily prune of registered applications that were never connected.
+    Same shape as ``EthicsAuditCleanupPhase``. The job starts in dry-run (it logs a count
+    and deletes nothing) until HOST has read that count."""
+
+    @staticmethod
+    async def startup(app) -> None:
+        print("\n🧹 Starting registered-application prune job...")
+        try:
+            import asyncio
+
+            from services.scheduler.mcp_client_prune_job import McpClientPruneJob
+
+            job = McpClientPruneJob(interval_hours=24)
+            app.state.mcp_client_prune_job = job
+            app.state.mcp_client_prune_task = asyncio.create_task(job.start())
+            print(f"✅ Registered-application prune job started (dry run: {job.dry_run})")
+        except Exception as e:
+            print(f"⚠️ Failed to start the registered-application prune job: {e}")
+            print("   Continuing without it\n")
+
+    @staticmethod
+    async def shutdown(app) -> None:
+        job = getattr(app.state, "mcp_client_prune_job", None)
+        if job:
+            try:
+                await job.stop()
+            except Exception as e:
+                print(f"⚠️ Registered-application prune shutdown error: {e}")
+
+
 class OutputFilterWiringPhase:
     """Issue #1017 Phase 2.3: attach the OutputFilter to the module-level LLMClient.
 
@@ -788,6 +819,7 @@ class StartupManager:
             BackgroundCleanupPhase,
             AttentionDecayPhase,  # Issue #365: SLACK-ATTENTION-DECAY
             EthicsAuditCleanupPhase,  # Issue #1018 Phase 2: ethics_audit_log retention sweep
+            McpClientPrunePhase,  # Issue 2643: never-connected registered applications
             OutputFilterWiringPhase,  # Issue #1017 Phase 2.3: attach OutputFilter to LLMClient
             CompostingSchedulerPhase,  # Issue #1035 Phase 5: insight composting cycle
             GitHubAppRefreshPhase,  # #2342: background refresh of GitHub App grants
