@@ -745,6 +745,7 @@ class LLMClient:
             request_params["model"],
             len(prompt) + len(system or ""),
             request_params["max_tokens"],
+            provider="anthropic",  # issue 2651: this leg's own name, for the day's split
         )
         _call_started = time.monotonic()
         raw_response = None
@@ -885,6 +886,7 @@ class LLMClient:
             request_params["model"],
             len(prompt) + len(system or ""),
             request_params["max_tokens"],
+            provider="openai",  # issue 2651: this leg's own name, for the day's split
         )
         # #2101: same as the Anthropic leg — the sync SDK call runs off the loop.
         try:

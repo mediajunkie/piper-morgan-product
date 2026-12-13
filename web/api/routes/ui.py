@@ -609,6 +609,23 @@ async def spending_limit_page(request: Request):
     except Exception as e:
         logger.error("spending_limit_read_failed", error=type(e).__name__)
         load_failed = True
+    # Issue 2651: where today's count went. Read after the total and apart from it: a
+    # failure here shows CXO's line under the heading and leaves the total as read.
+    split_lines, split_failed = [], False
+    if view is not None:
+        try:
+            rows = [
+                (row.provider, row.model, row.usd)
+                for row in await account_spend_store.split_view(
+                    str(getattr(request.state, "user_id", None)), view.period_key
+                )
+            ]
+            if account_spend_words.split_exceeds_total(view.used_usd, rows):
+                logger.error("spending_limit_split_exceeds_total")
+            split_lines = account_spend_words.split_lines(view.used_usd, rows)
+        except Exception as e:
+            logger.error("spending_limit_split_read_failed", error=type(e).__name__)
+            split_failed = True
     return templates.TemplateResponse(
         "settings_spending_limit.html",
         {
@@ -619,6 +636,8 @@ async def spending_limit_page(request: Request):
             "used_line": account_spend_words.used_line(view.used_usd) if view else "",
             "cap_value": f"{view.cap_usd:.2f}" if view else "",
             "load_failed": load_failed,
+            "split_lines": split_lines,
+            "split_failed": split_failed,
         },
     )
 

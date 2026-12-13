@@ -255,9 +255,9 @@ async def test_the_reservation_sees_the_shaped_request(monkeypatch):
     reserved = {}
     real = spend_cap.areserve_call  # issue 2547: the legs' hook is the async pair
 
-    async def recording(model, input_chars, max_tokens):
+    async def recording(model, input_chars, max_tokens, **kw):
         reserved.update(model=model, max_tokens=max_tokens)
-        return await real(model, input_chars, max_tokens)
+        return await real(model, input_chars, max_tokens, **kw)  # 2651: the leg's provider
 
     monkeypatch.setattr("services.llm.clients.areserve_call", recording)
     llm, client, sent = _leg([TEXT])

@@ -16,7 +16,7 @@ Which form (Arch, mail 01M98GHKM1):
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Optional, Sequence, Tuple
 
 from services.llm.spend_cap import ACCOUNT_PERIOD
 
@@ -223,6 +223,47 @@ def dollars(amount: float) -> str:
 def used_line(used_usd: float) -> str:
     """Beside the field. "About", always: it is Piper's count, not a bill."""
     return f"Used so far {_USED_PERIOD[ACCOUNT_PERIOD]}: about {dollars(used_usd)}"
+
+
+# ── Issue 2651: where today's count went (CXO's words, mail 01M9P9KRXN) ─────────────
+SPLIT_HEADING = "Where today's count went"
+SPLIT_EMPTY_LINE = "Nothing counted yet today."
+SPLIT_FAILED_LINE = "I couldn't read which provider answered. The total above is still right."
+
+# The provider legs' own names, as a person reads them. An unknown label is shown as
+# stored: it is Piper's own string, never a person's text.
+_PROVIDER_NAMES = {"anthropic": "Anthropic", "openai": "OpenAI"}
+
+# Arch (mail 01M9PDCF24): a remainder of half a cent or less shows no row.
+_UNSPLIT_FLOOR_USD = 0.005
+
+
+def split_row_line(provider: str, model: str, usd: float) -> str:
+    return f"{_PROVIDER_NAMES.get(provider, provider)}, {model}: about {dollars(usd)}"
+
+
+def unsplit_line(usd: float) -> str:
+    return f"Not split by model: about {dollars(usd)}"
+
+
+def split_exceeds_total(total_usd: float, rows: Sequence[Tuple[str, str, float]]) -> bool:
+    """True when the split rows add up to more than the total, which should never
+    happen. The caller logs it once; the page shows the rows and no "not split" line."""
+    return round(sum(usd for _, _, usd in rows) - total_usd, 6) > _UNSPLIT_FLOOR_USD
+
+
+def split_lines(total_usd: float, rows: Sequence[Tuple[str, str, float]]) -> List[str]:
+    """The lines under the heading, from the day's total and its split rows
+    ``(provider, model, usd)``. The total is the headline and the limit's source; these
+    lines only say where it went. "Not split by model" is the total minus the rows, at
+    no less than zero, and is left out at half a cent or under. With no row and nothing
+    left over, the one line says nothing was counted."""
+    lines = [split_row_line(provider, model, usd) for provider, model, usd in rows]
+    # Rounded to the stored precision first, so 0.425 - 0.42 is half a cent and not a hair over.
+    remainder = max(round(total_usd - sum(usd for _, _, usd in rows), 6), 0.0)
+    if remainder > _UNSPLIT_FLOOR_USD:
+        lines.append(unsplit_line(remainder))
+    return lines or [SPLIT_EMPTY_LINE]
 
 
 def save_failed_line(current_cap_usd: float) -> str:

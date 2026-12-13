@@ -36,6 +36,30 @@
     line-height: var(--line-height-relaxed);
   }
 
+  .limit-split {
+    margin-top: 2rem;
+  }
+
+  .limit-split h2 {
+    font-size: 1.1rem;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .limit-split-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .limit-split-list li,
+  .limit-split-failed {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+    margin: 0.25rem 0;
+    overflow-wrap: anywhere;
+  }
+
   .limit-form {
     border: 1px solid var(--color-border-light);
     border-radius: var(--radius-card);
@@ -108,6 +132,20 @@
       <p class="limit-used" id="limit-used">{{ used_line }}</p>
       <p class="limit-result" id="limit-result" role="status" aria-live="polite" hidden></p>
     </form>
+    {# Issue 2651: where today's count went, by provider and model. Server-rendered from
+       the same read as the total above; every line is from account_spend_words. #}
+    <section class="limit-split" id="limit-split" aria-labelledby="limit-split-heading">
+      <h2 id="limit-split-heading">{{ words.SPLIT_HEADING }}</h2>
+      {% if split_failed %}
+      <p class="limit-split-failed" id="limit-split-failed" role="status">{{ words.SPLIT_FAILED_LINE }}</p>
+      {% else %}
+      <ul class="limit-split-list" id="limit-split-list">
+        {% for line in split_lines %}
+        <li>{{ line }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
     {% endif %}
   </div>
 

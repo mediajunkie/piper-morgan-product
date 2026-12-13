@@ -26,6 +26,21 @@ from services.llm.spend_cap import ACCOUNT_DEFAULT_CAP_USD, AccountCount
 MAX_CAP_USD = 10_000.00
 
 
+# Issue 2651: bounds on the two labels the split table stores. Both are set by Piper's
+# code when a call is sent (the provider leg's name, the model it was sent with).
+SPLIT_PROVIDER_MAX = 32
+SPLIT_MODEL_MAX = 100
+
+
+@dataclass
+class SpendSplitRow:
+    """One line of "where today's count went": a provider, a model, its dollars."""
+
+    provider: str
+    model: str
+    usd: float
+
+
 @dataclass
 class AccountSpendView:
     """What the Settings page shows."""
@@ -173,6 +188,79 @@ async def view(account_id: str) -> AccountSpendView:
         is_default=row.cap_usd is None,
         period_key=period_key,
     )
+
+
+_SPLIT_DROP_EARLIER = text(
+    "DELETE FROM account_spend_split WHERE user_id = CAST(:u AS uuid) AND period_key < :pk"
+)
+
+# One statement, safe under concurrent turns: two settles on one model add up.
+_SPLIT_ADD = text(
+    "INSERT INTO account_spend_split "
+    "(user_id, period_key, provider, model, measured_usd, estimated_usd) "
+    "VALUES (CAST(:u AS uuid), :pk, :provider, :model, :m, :e) "
+    "ON CONFLICT (user_id, period_key, provider, model) DO UPDATE SET "
+    "measured_usd = account_spend_split.measured_usd + EXCLUDED.measured_usd, "
+    "estimated_usd = account_spend_split.estimated_usd + EXCLUDED.estimated_usd"
+)
+
+
+async def add_split(
+    account_id: str,
+    period_key: str,
+    provider: str,
+    model: str,
+    measured_usd: float,
+    estimated_usd: float,
+) -> None:
+    """Issue 2651: add ONE call's own dollars to its provider-and-model row for the day.
+
+    Display only, and its own session: it runs after ``add`` has written the total and
+    can never undo it (Arch, mail 01M9PDCF24). Only today's rows are kept: the account's
+    rows from earlier days are deleted first, in the same session (HOST, mail
+    01M9PDX04D). ``provider`` and ``model`` are Piper's own labels, cut to their bounds;
+    an empty one is refused, because a row with no label says nothing true.
+    """
+    from services.database.session_factory import AsyncSessionFactory
+
+    provider = (provider or "").strip()[:SPLIT_PROVIDER_MAX]
+    model = (model or "").strip()[:SPLIT_MODEL_MAX]
+    if not provider or not model:
+        raise ValueError("a split row needs a provider and a model")
+    async with AsyncSessionFactory.session_scope() as session:
+        await session.execute(_SPLIT_DROP_EARLIER, {"u": str(account_id), "pk": period_key})
+        await session.execute(
+            _SPLIT_ADD,
+            {
+                "u": str(account_id),
+                "pk": period_key,
+                "provider": provider,
+                "model": model,
+                "m": Decimal(f"{max(measured_usd, 0.0):.6f}"),
+                "e": Decimal(f"{max(estimated_usd, 0.0):.6f}"),
+            },
+        )
+        await session.commit()
+
+
+async def split_view(account_id: str, period_key: str) -> list[SpendSplitRow]:
+    """Today's split rows for the person's own Settings page, largest first. Rows from
+    another day are never returned. Raises on a storage failure; the page then says it
+    could not read the split, and the total above it is unaffected."""
+    from services.database.session_factory import AsyncSessionFactory
+
+    async with AsyncSessionFactory.session_scope() as session:
+        result = await session.execute(
+            text(
+                "SELECT provider, model, measured_usd + estimated_usd AS usd "
+                "FROM account_spend_split "
+                "WHERE user_id = CAST(:u AS uuid) AND period_key = :pk "
+                "ORDER BY usd DESC, provider, model"
+            ),
+            {"u": str(account_id), "pk": period_key},
+        )
+        rows = result.all()
+    return [SpendSplitRow(row.provider, row.model, float(row.usd)) for row in rows]
 
 
 def checked_cap(value: Any) -> float:

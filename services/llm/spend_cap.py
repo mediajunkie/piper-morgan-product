@@ -364,6 +364,10 @@ class AccountReservation:
     model: str
     upper: float
     settled: bool = False
+    # Issue 2651: which provider leg sent the call, set by the leg itself and never
+    # guessed from the model's name. None (an embedding, an older caller) writes no
+    # split row, and the amount shows as "not split by model".
+    provider: Optional[str] = None
 
 
 @dataclass
@@ -393,7 +397,7 @@ def account_committed_in_memory(account_id: str) -> float:
 
 
 async def reserve_account_call(
-    model: str, input_chars: int, max_tokens: int
+    model: str, input_chars: int, max_tokens: int, *, provider: Optional[str] = None
 ) -> Optional[AccountReservation]:
     """Ask before a send on a person's key. ``None`` when no account is bound."""
     from services.llm.request_key import request_account_id, request_turn_spend
@@ -426,7 +430,11 @@ async def reserve_account_call(
         _account_reserved[account_id] = _account_reserved.get(account_id, 0.0) + upper
     turn.paid_calls += 1
     return AccountReservation(
-        account_id=account_id, period_key=turn.period_key, model=model, upper=upper
+        account_id=account_id,
+        period_key=turn.period_key,
+        model=model,
+        upper=upper,
+        provider=provider,
     )
 
 
@@ -497,6 +505,9 @@ async def settle_account_call(
     measured = usage_usd(reservation.model, usage) if usage else 0.0
     estimated = 0.0 if usage else reservation.upper
     account_id = reservation.account_id
+    # Issue 2651: this call's OWN amount, taken before the owed amounts are added, so an
+    # earlier call's dollars never land on whichever model settles next.
+    own_measured, own_estimated = measured, estimated
     with _account_lock:
         owed = _account_unrecorded.pop(account_id, (0.0, 0.0))
     measured += owed[0]
@@ -518,12 +529,33 @@ async def settle_account_call(
             _account_unrecorded[account_id] = (again[0] + measured, again[1] + estimated)
         _log_account("account_spend_write_failed", account_id, error)
         return
+    await _add_split(reservation, own_measured, own_estimated)
     if crossed is not None:
         from services.llm.request_key import request_account_id, request_turn_spend
 
         turn = request_turn_spend()
         if turn is not None and request_account_id() == account_id:
             turn.warning_percent = crossed
+
+
+async def _add_split(
+    reservation: AccountReservation, own_measured: float, own_estimated: float
+) -> None:
+    """Issue 2651: after the total is written, add this call's own dollars to its
+    provider-and-model row. Display only; nothing here can change the total."""
+    if not reservation.provider or (own_measured <= 0.0 and own_estimated <= 0.0):
+        return
+    try:
+        await _account_store().add_split(
+            reservation.account_id,
+            reservation.period_key,
+            reservation.provider,
+            reservation.model,
+            own_measured,
+            own_estimated,
+        )
+    except Exception as error:  # silent-ok: the split is display only and the total is already written (Arch, mail 01M9PDCF24); the amount then shows as "not split by model", and the failure is logged by account id
+        _log_account("account_spend_split_write_failed", reservation.account_id, error)
 
 
 def _log_account(event: str, account_id: str, error: BaseException) -> None:
@@ -534,9 +566,12 @@ def _log_account(event: str, account_id: str, error: BaseException) -> None:
     )
 
 
-async def areserve_call(model: str, input_chars: int, max_tokens: int) -> CallReservation:
-    """The provider legs' one question before a send: the account cap, then the run cap."""
-    account = await reserve_account_call(model, input_chars, max_tokens)
+async def areserve_call(
+    model: str, input_chars: int, max_tokens: int, *, provider: Optional[str] = None
+) -> CallReservation:
+    """The provider legs' one question before a send: the account cap, then the run cap.
+    ``provider`` is the leg's own name (issue 2651), kept for the day's split."""
+    account = await reserve_account_call(model, input_chars, max_tokens, provider=provider)
     try:
         run = reserve_call(model, input_chars, max_tokens)
     except BaseException:
