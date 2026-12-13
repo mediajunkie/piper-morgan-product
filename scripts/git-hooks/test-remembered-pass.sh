@@ -54,6 +54,8 @@ EOS
 # named.count, and fails while $S/NAMED-FAIL exists.
 cat > scripts/fake-python <<EOS
 #!/usr/bin/env bash
+# Records any lock fd (8: named run, 9: smoke) it inherited, in $S/fds (Arch 01M9RE1522).
+for fd in 8 9; do [ -e /dev/fd/\$fd ] && echo "\$fd \$*" >> "$S/fds"; done
 case " \$* " in
   *" -m smoke "*) echo run >> "$S/smoke.count"; echo "1 passed in 0.01s" ;;
   *) echo run >> "$S/named.count"
@@ -324,6 +326,14 @@ touch "$S/NAMED-FAIL"; echo n11 > scripts/n11.sh; git add -A; git commit -qm n11
 out=$(git push origin HEAD:refs/heads/n11 2>&1); rc=$?
 if [ $rc -ne 0 ] && [ ! -d "$LOCKDIR" ]; then ok "N11 a failed named run releases the lock"; else bad "N11 rc=$rc lockdir=$([ -d "$LOCKDIR" ] && echo left || echo gone)"; fi
 rm -f "$S/NAMED-FAIL"; git reset -q --soft HEAD~1; git commit -qm "n11 again"
+# N12: on a host with flock, pytest's children don't inherit the lock fd (8 named, 9 smoke):
+# a test leaving a process alive would otherwise hold every seat's lock. A stand-in flock on PATH.
+mkdir -p "$S/bin"; printf '#!/usr/bin/env bash\nexit 0\n' > "$S/bin/flock"; chmod +x "$S/bin/flock"
+printf 'tests/unit/test_one.py\n' > "$S/named.list"; rm -f "$S/fds"
+echo n12 > tests/test_n12.py; echo n12 > scripts/n12.sh; git add -A; git commit -qm n12
+nr=$(named_runs); sr=$(smoke_runs)
+out=$(PATH="$S/bin:$PATH" git push origin HEAD:main 2>&1); rc=$?
+if [ $rc -eq 0 ] && [ "$(named_runs)" = $((nr+1)) ] && [ "$(smoke_runs)" = $((sr+1)) ] && [ -e "$(git rev-parse --git-common-dir)/piper-prepush-smoke.flock" ] && [ ! -s "$S/fds" ]; then ok "N12 flock host: neither pytest run inherits a lock fd"; else bad "N12 rc=$rc named=$(named_runs)/$nr smoke=$(smoke_runs)/$sr fds=$(cat "$S/fds" 2>/dev/null | cut -c1-40 | tr "\n" ";"): $out"; fi
 # N6: no test names the pushed files: nothing run, logged.
 : > "$S/named.list"; echo n6 > scripts/n6.sh; git add -A; git commit -qm n6
 nr=$(named_runs)
