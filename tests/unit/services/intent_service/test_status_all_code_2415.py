@@ -160,7 +160,7 @@ async def _turn(
     return result, respond
 
 
-LIST_BLOCK = "Open todos in Mobile Redesign:\n1. book the venue\n2. draft the brief"
+LIST_BLOCK = "Open to-dos in Mobile Redesign:\n1. book the venue\n2. draft the brief"
 
 #: The three B replies, whole, as a person reads them (the report prints these).
 #: Issue 2467 (CXO): the todos lead; the one GitHub line follows.
@@ -211,7 +211,7 @@ class TestTheReplyIsAllCode:
     async def test_the_header_and_the_line_name_the_stored_project(self, service, stored):
         stored["projects"] = [types.SimpleNamespace(id="p1", name="mobile redesign")]
         result, _ = await _turn(service, NEVER, todos=[_todo("a", "x")], floor_allowed=False)
-        assert result.message.startswith("Open todos in mobile redesign:\n1. x\n\n")
+        assert result.message.startswith("Open to-dos in mobile redesign:\n1. x\n\n")
         assert "\n\nI can't give you GitHub status for mobile redesign yet" in result.message
 
     async def test_a_project_with_no_repo_is_never_told_to_connect_github(self, service, stored):
@@ -234,7 +234,7 @@ class TestTheReplyIsAllCode:
         for has_repo in (True, False, None):
             stored["has_repo"] = has_repo
             result, _ = await _turn(service, NEVER, todos=[_todo("a", "x")], floor_allowed=False)
-            assert result.message.startswith("Open todos in Mobile Redesign:\n1. x\n\n")
+            assert result.message.startswith("Open to-dos in Mobile Redesign:\n1. x\n\n")
 
     async def test_the_result_shape_and_no_floor_instrumentation(self, service, stored):
         from services.intent_service.conversation_context import get_or_create_context
@@ -285,14 +285,14 @@ class TestTheFloorRunsAsToday:
             service, {**NEVER, **extra}, todos=[_todo("a", "x")], floor_allowed=True
         )
         respond.assert_awaited_once()
-        assert result.message == "FLOOR: status.\n\nOpen todos in Mobile Redesign:\n1. x"
+        assert result.message == "FLOOR: status.\n\nOpen to-dos in Mobile Redesign:\n1. x"
         assert result.intent_data["floor_hit"] is True
         assert "status_all_code" not in result.intent_data
 
     async def test_github_connected_and_healthy(self, service, stored):
         result, respond = await _turn(service, HEALTHY, todos=[], floor_allowed=True)
         respond.assert_awaited_once()
-        assert result.message == "FLOOR: status.\n\nNo open todos in it."
+        assert result.message == "FLOOR: status.\n\nNo open to-dos in it."
         # Issue 2467: a turn the floor answers makes no repo read.
         assert stored["repo_reads"] == []
 
@@ -311,13 +311,13 @@ class TestTheFloorRunsAsToday:
 
     async def test_where_the_block_follows_the_floor_its_lines_are_unchanged(self, service, stored):
         result, _ = await _turn(service, HEALTHY, todos=[], floor_allowed=True)
-        assert result.message.endswith("\n\nNo open todos in it.")
+        assert result.message.endswith("\n\nNo open to-dos in it.")
 
     async def test_no_github_flags_because_the_status_gather_did_not_run(self, service, stored):
         bare = {k: v for k, v in NEVER.items() if not k.startswith("github_")}
         result, respond = await _turn(service, bare, todos=[], floor_allowed=True)
         respond.assert_awaited_once()
-        assert result.message == "FLOOR: status.\n\nNo open todos in it."
+        assert result.message == "FLOOR: status.\n\nNo open to-dos in it."
 
     async def test_a_named_milestone_absent_or_tied(self, service, stored):
         prefix = "I couldn't find a milestone called Beta.\n\n"
@@ -325,7 +325,7 @@ class TestTheFloorRunsAsToday:
             service, NEVER, todos=[], milestone=(None, prefix), floor_allowed=True
         )
         respond.assert_awaited_once()
-        assert result.message == f"{prefix}FLOOR: status.\n\nNo open todos in it."
+        assert result.message == f"{prefix}FLOOR: status.\n\nNo open to-dos in it."
 
 
 @pytest.mark.asyncio
