@@ -171,7 +171,7 @@ marked accordingly rather than silently dropped.*
 | Issue 2528 (CLOSED 2026-12-12, 3a9ad88034) | Carry only: send CXO the privacy draft line 89 (says a server-side model key is set) when the 2063 packet reaches that file | **Filed**: 2026-12-12 |
 | Issue 2474 self-hosted first account is admin | Guide wording after Lead's build lands, CXO then HOST read | **Filed**: 2026-12-04 |
 | Issue 2609 ONE-RECORD-PER-CHANGE trial (Docs with CIO) | Sprint 5 opens, CIO and Docs agree the trial's record | **Filed**: 2026-12-10 |
-| Issue 2532 self-host release channel: "Update later" in the self-host guide rewritten around the update script, plus a tested run from the previous tag to the new one with migrations (that run gates publishing, Arch ruling) | Lead lands the update script (on branch lead/2532-self-host-update at fab497431e as of 12-12, revised to eec060fed0 with the main() wrapper and CXO's wording, Arch passed it and said land it. Keep the SELF_HOST_UPDATE_REMOTE test hook out of the guide, per Lead), PZ cuts the first tag after xian approves PPM's cadence, so two tags exist | **Filed** 2026-12-12 |
+| Issue 2532 self-host release channel. Script on main (6346af22ce). Guide section LANDED 12-12 with CXO's words and the not-yet-tested note. Left: the tested run from v0.9.0.0 to v0.9.0.1 with migrations (first step runs the script from the tag), then remove the note and tell CXO and Lead. Keep the SELF_HOST_UPDATE_REMOTE hook out | The first tag v0.9.0.1 exists (PZ prepares the line, xian pushes it after HOST reads the ruleset, after tomorrow's promotion at the earliest). Run it the same fire | **Filed** 2026-12-12 |
 
 ---
 
