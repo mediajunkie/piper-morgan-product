@@ -307,14 +307,14 @@ echo n8 > scripts/n8.sh; git add -A; git commit -qm n8
 nr=$(named_runs); g=$(gates_runs)
 out=$(PIPER_SKIP_NAMED_TESTS=1 git push origin HEAD:refs/heads/n8 2>&1); rc=$?
 if [ $rc -eq 0 ] && [ "$(named_runs)" = "$nr" ] && [ "$(gates_runs)" = $((g+1)) ] && printf '%s' "$out" | grep -q "PIPER_SKIP_NAMED_TESTS"; then ok "N8 the narrow skip: named tests skipped, gates still run"; else bad "N8 rc=$rc named=$(named_runs)/$nr gates=$(gates_runs)/$g: $out"; fi
-# N9: the smoke's lock busy: not run, not blocked, logged named-unchecked reason=lock (fail open).
+# N9: the smoke's lock busy: not run, not blocked, logged named-unchecked reason=lock_busy (fail open).
 LOCKDIR="$(git rev-parse --git-common-dir)/piper-prepush-smoke.lock"
 mkdir "$LOCKDIR"; echo n9 > scripts/n9.sh; git add -A; git commit -qm n9
 nr=$(named_runs)
 out=$(PIPER_NAMED_LOCK_WAIT=2 git push origin HEAD:refs/heads/n9 2>&1); rc=$?
 held=$([ -d "$LOCKDIR" ] && echo yes || echo no)
 rmdir "$LOCKDIR" 2>/dev/null
-if [ $rc -eq 0 ] && [ "$(named_runs)" = "$nr" ] && [ "$held" = yes ] && printf '%s' "$out" | grep -q "lock was busy" && grep -q "outcome=named-unchecked .*reason=lock files=" "$LOG"; then ok "N9 lock busy: not run, not blocked, logged; another seat's lock left alone"; else bad "N9 rc=$rc named=$(named_runs)/$nr held=$held: $out"; fi
+if [ $rc -eq 0 ] && [ "$(named_runs)" = "$nr" ] && [ "$held" = yes ] && printf '%s' "$out" | grep -q "lock was busy" && grep -q "outcome=named-unchecked .*reason=lock_busy files=" "$LOG"; then ok "N9 lock busy: not run, not blocked, logged; another seat's lock left alone"; else bad "N9 rc=$rc named=$(named_runs)/$nr held=$held: $out"; fi
 # N10: after a named run the lock is released (the next push can take it).
 echo n10 > scripts/n10.sh; git add -A; git commit -qm n10
 out=$(git push origin HEAD:refs/heads/n10 2>&1); rc=$?

@@ -686,7 +686,7 @@ fi
 # and no list of names can tell which (db_session, local_db_url, then a real
 # AsyncSessionFactory.session_scope() in a file naming neither: Arch 01M9RC6VM9 and 01M9RD72CF, Lead
 # 01M9RD59AB, HOST 01M9RD6S69). A lock not free within $named_lock_wait s fails open: warned,
-# logged named-unchecked reason=lock, not blocked, as a missing env is. The lock is released
+# logged named-unchecked reason=lock_busy, not blocked, as a missing env is. The lock is released
 # before the smoke takes it again. Bounded: over $named_bound files none run, and the hook prints how many and
 # which, never quiet. Over 181 code commits since 12-06 the median was 5 files and 148 were at or
 # under 25; 18 files ran in 6.5 s. A failure blocks the push, as a failed gate does, and
@@ -753,7 +753,7 @@ if [ -n "$gates_touched" ] && [ -f "$top/scripts/tests-naming.py" ]; then
         gates_log "named-unchecked" "reason=no_env files=$named_n"
       elif ! named_lock_acquire; then
         echo "⚠️  pre-push: the smoke's lock was busy for ${named_lock_wait}s (another seat's run), so the $named_n test files naming the pushed files were NOT run. Pushing without them." >&2
-        gates_log "named-unchecked" "reason=lock files=$named_n"
+        gates_log "named-unchecked" "reason=lock_busy files=$named_n"
       else
         trap 'named_lock_release' EXIT
         named_args=()
