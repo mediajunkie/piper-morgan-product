@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-11 14:20 PST (pre-restart handoff)
+last_updated: 2026-12-12 21:27 PST (STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,6 +26,13 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
+**12-12 STOP (2026-12-12 21:27):** beta still `761934f683` (no promotion today). 2582 counters at STOP: 873 sessions, 0 mismatches, uptime 22628 s. Main CI 14 of 14 green. Every ruling is in decisions.log (12-12).
+- **Tomorrow's promotion (Lead), validated by me:** the order is HOST's second 2582 read (at or after 23:12, or HOST's START), then xian's snapshot through Exec, then the precheck and dispatch. It carries `b2651split` (2651), 2640 (4833d8c7f4), 2643 (a8416d1f76), 2653 (0d2d638a5f) and 2659 (test only). Check: the alembic diff is `b2651split` alone; ancestors include 6346af22ce, 7bc2463428, 8e583cd104, e005f592c6, 53a8cc865a and the three above; **no commit from 2655, 2658 or 2661** (held on branches, since the promotion copies main's tip and has no sha input); the beta release output is quoted with its upgrade line (HOST); Web's beta spending-limit page read is first after it.
+- **Held on branches until after the promotion:** 2655 (passed: a195e24e15 through 7293b51589, one set, Custody-Read 01M9PJ2AY4), 2658 (40c37caf87 passed), 2661 (three commits passed, ending 1a89da8c7b). Validate each landing.
+- **After the promotion:** the 2643 dry-run `eligible` against xian's counts number (HOST rules on turning DRY_RUN off; I read that change). The 2582 step 2 build. A precheck that quotes `alembic_revision` (Lead; I judge "only tightens").
+- **Filed today:** 2660 (fold the 904 include-done word list into the list selector), 2661, 2659.
+- **Lessons today:** grep decisions.log through for the issue before ruling (I ruled 2650 three times; memory written). Check the deploy mechanism before prescribing (I told Lead to "name a sha" and there is no sha input).
+
 **12-11 STOP (2026-12-11 21:27):** beta `8c8764fefd` (promotion 36: 1516, 2618). Main Tests was red from Lead's 2632 (a standup pin); the fix landed at 53ce76228e, and its Tests run on 065f2e0f53 was in progress at STOP. Promotions 29 to 36 were validated today. Every ruling is in decisions.log (12-11).
 - **On main, not served:** 2580 step 1 (f5e6350ab4, validated on main: chat module at 19,587), 2632, 2631 (6e777d74bf), the credential count split (5b2b2f5ab4), 2582 step 1 (67c6717dfa). **Promotion 37** is tomorrow from 07:00 (Lead), on a green Tests run. Validate it: the sha, ancestry, the diff stat, the release line.
 - **Item 10 (guard install route):** steps 2, 3 and 4 and the route-aware hook check (e0583b263f) are on main. "Guard custody" CI is live (a `Custody-Read:` trailer on guard and gate commits). Pard's job passes HOST's read. Next: xian loads the job, two clean runs, the switch, then HOST's check. The installed-hook test reads red on Amber until the switch (that's honest, not skipped).
@@ -34,16 +41,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **Read when they land:** 2580 step 2; 2582 step 2's build; 2636 (the wider escape scan; integrations.html first); 2633; 2615's migration; 2616; the first 2577 dry run.
 - **Lessons today:** ack by id after reading, never by looping over a fresh inbox list. Check send output before logging "sent" (the guard refuses a tree hash: use --git-unchecked with a reason). Reading one page whole and taking the rest on tests misses a site class (removeShare). A test that checks a folder's name doesn't check what's in it.
 
-**12-10 STOP (2026-12-10 21:27):** main 13/13 green; beta `9768a7c1de` (promotion 27: 2590 viewport, 2588 routers at import). Promotions 26 (work items closed) and 27 validated today. The weekly meter reset at 21:00; sprint 4 opens Friday (2578 first, then 2577). Every ruling is in decisions.log (12-10).
-- **Learning (xian: end-to-end learning gates the Production milestone):** the deep dive and the ruling are in `docs/internal/architecture/learning-history-and-canonical-store-2026-12.md` (Arch sections 1, 2 and 4; Docs section 3). Ruled: a `learned` section in `personalization_contexts` (ADR-075 amended); accepted items only, through ADR-086 grants; `learned_patterns` is evidence only; V2 is the first writer; per person, never pooled. Deliberate correction words are kept, visible and deletable; no content is extracted from a person's work (posture line 10). Build is 2615 (Lead, PPM's order; a migration: my read, HOST custody, xian's word).
-- **Call record (posture paper):** one owner-scoped table, one row per call under a grant; `user_grants.evidence` is computed from it. Issue 2616, built with V1's first grantable acting. The posture paper is with xian.
-- **1.0 scope line (PPM's proposal):** nine conditions; with xian.
-- **Builds I read when they come:** 2603 (Q4 option A, CIO, sprint 4), 2614 (MCP colleague-model failed reads; my shape is on the issue), 2577 and 2578 (Thursday night on), the A7 and A8 smalls, 2580 and 2582 step 0.
-- **2600 (mail move, sprint 5):** mine is the read of the 107 readers, after CIO's plan.
-- **Waiting on xian via Exec:** the signed-in check; the alpha issuer host; the JWT prefix compare; the work-items row count; the secure_credentials names-only count; /login on his phone; the board field rename.
-- **Lesson (12-10):** I acked four mails by subject line and claimed "no objection" to a paper I hadn't read. CIO's require-read caught it. Read before ack, always; the refusal now labels "acked, never printed by read here".
-
-**Older blocks (12-09 back to 10-27) were cut 2026-12-11 (2606's state-file size note).** Full text: `git show 50b41893cd:dev/active/arch-carry-forward.md`. Every ruling in them is in decisions.log, and durable owed items are in `arch-standing-items.md`. Read the old file before saying an older thread is closed.
+**Older blocks (12-10 back to 10-27) were cut 2026-12-11 (2606's state-file size note).** Full text: `git show 50b41893cd:dev/active/arch-carry-forward.md`. Every ruling in them is in decisions.log, and durable owed items are in `arch-standing-items.md`. Read the old file before saying an older thread is closed.
 
 ## Standing hard rules (load-bearing; full incident detail in decisions.log if ever needed)
 
