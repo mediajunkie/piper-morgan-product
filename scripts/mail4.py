@@ -733,6 +733,7 @@ def cmd_send(a):
         )
         return 2
     body = Path(a.body_file).read_text() if a.body_file else sys.stdin.read()
+    written = body  # what the sender wrote, before any footer; item 2 reads only this
     if not body.strip():
         print("send: empty body", file=sys.stderr)
         return 2
@@ -840,7 +841,7 @@ def cmd_send(a):
     # 2649 item 2: cite only what you've read. Every mail id in the subject, the body or
     # --in-reply-to must be one this worktree printed with `read`, one the sender sent, or one from
     # before the seen list began. An elided id (`01M9...`) is never right and is refused outright.
-    cut = CUT_ID.findall(a.subject + "\n" + body)
+    cut = CUT_ID.findall(a.subject + "\n" + written)
     if cut:
         print(
             f"send: NOT SENT: elided mail id(s) {', '.join(sorted(set(cut)))}. Cite a mail id in "
@@ -848,7 +849,9 @@ def cmd_send(a):
             file=sys.stderr,
         )
         return 2
-    cited, ambiguous = cited_mail(a.subject + "\n" + body + "\n" + (a.in_reply_to or ""), msgs)
+    # The text the sender wrote, not item 1's footer: that lists unread ids, and read as citations
+    # they doubled every footer (Exec 01M9REJN46, from Web's 01M9REB73Y).
+    cited, ambiguous = cited_mail(a.subject + "\n" + written + "\n" + (a.in_reply_to or ""), msgs)
     if ambiguous:
         print(
             f"send: NOT SENT: mail id prefix(es) {', '.join(ambiguous)} match more than one message; "
