@@ -2444,4 +2444,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2652	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	UX: delete dialogs raise a keyboard-instruction toast; "todo" spelling; long unlink heading	UX,owner:lead		
 2651	OPEN	Production	PROD-HONESTY - Failed Reads Say So	A person cannot see which provider or model answered a turn	owner:lead		
 2653	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Sign-in and sign-up limit: the remaining counts	owner:lead		
-2654	OPEN	Production	PROD-CONVO - Conversation Reliability	'add a todo: test' is classified as a GitHub issue request (create_ticket 6 of 6); other task text and 'to-do' go to the to-do path	owner:lead		
+2654	CLOSED	Production	PROD-CONVO - Conversation Reliability	'add a todo: test' is classified as a GitHub issue request (create_ticket 6 of 6); other task text and 'to-do' go to the to-do path	owner:lead		COMPLETED
