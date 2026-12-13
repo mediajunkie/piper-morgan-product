@@ -44,6 +44,13 @@ TABLE = [
         "Wait up to 15 minutes and try again, or reset your password.",
         "CXO mail 01M9NXFTPD",
     ),
+    (
+        # Issue 2653: too many wrong invite or reset codes from one address (429).
+        "services.api.sign_in_gates",
+        "CODE_TRIES_LIMITED_MESSAGE",
+        "Too many tries with that code. Wait an hour and try again.",
+        "CXO mail 01M9NXFTPD",
+    ),
     ("services.api.transparency", "ADMIN_ACCOUNT_NEEDED_LINE", "This needs an admin account.", CXO),
     (
         "services.auth.auth_middleware",
@@ -573,7 +580,7 @@ class TestEveryKeptOrRewordedLine:
         # 79 since 2026-12-09: the work-items create route was closed and its one
         # marked line (WORK_ITEM_TITLE_NEEDED_LINE) left the code with it.
         # 80 since issue 2646: the sign-in limit's 429 line.
-        assert len(seen) == 80
+        assert len(seen) == 81  # +1, issue 2653
 
 
 class TestTheComputedLines:

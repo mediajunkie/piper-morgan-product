@@ -385,6 +385,8 @@ class TestArchsGuardOverEveryMarkedRaise:
             "web/api/routes/spending_limit.py": 3,  # issue 2547: the count unreadable
             "web/api/routes/standup.py": 1,
             "web/api/routes/todos.py": 5,
+            # Issue 2653: the per-address gates' 429 and 503, for sign-in and for codes.
+            "services/api/sign_in_gates.py": 4,
             "services/api/transparency.py": 1,
             "services/auth/auth_middleware.py": 5,
             "services/integrations/integration_status_service.py": 1,

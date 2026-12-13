@@ -62,6 +62,12 @@ SIGN_IN_LIMITED_MESSAGE = (
 SIGN_IN_COULD_NOT_BE_CHECKED_MESSAGE = (
     "Piper can't check your sign-in right now. Nothing was changed. " "Try again in a few minutes."
 )
+# Issue 2653. The 429 is CXO's line (mail 01M9NXFTPD, 2026-12-12). The 503 is Lead's draft
+# in the same family, sent to CXO (01M9PR9N8N); swap in CXO's words if they differ.
+CODE_TRIES_LIMITED_MESSAGE = "Too many tries with that code. Wait an hour and try again."
+CODE_COULD_NOT_BE_CHECKED_MESSAGE = (
+    "Piper can't check that code right now. Nothing was changed. Try again in a few minutes."
+)
 
 
 # --- The capacity guard's three refusals (CXO, issue 2431) ---
