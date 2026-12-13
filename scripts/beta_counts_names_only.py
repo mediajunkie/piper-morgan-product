@@ -152,6 +152,20 @@ QUERIES = [
         "(SELECT 1 FROM mcp_oauth_refresh_tokens t WHERE t.client_id = c.client_id) "
         "AND c.created_at < now() - interval '2 days'",
     ),
+    # HOST, 12-13: /privacy says the safety-check record is deleted after 90 days. A number that
+    # stays large the day after the daily cleanup means the cleanup is not running.
+    (
+        "ethics_audit_log.older_than_90_days",
+        "SELECT count(*) FROM ethics_audit_log WHERE timestamp < now() - interval '90 days'",
+    ),
+]
+# HOST, 12-13: the age in whole days of a table's oldest row, a number only ("none" when the
+# table is empty). It says whether 90 days have passed on this database at all.
+OLDEST_ROW_AGES = [
+    (
+        "ethics_audit_log.oldest_row_age_days",
+        "SELECT floor(extract(epoch FROM now() - min(timestamp)) / 86400)::int FROM ethics_audit_log",
+    ),
 ]
 # HOST, 12-12: the narrow match. Postgres regular expression, case-insensitive (``~*``);
 # ``\m`` is the start of a word, so "decision = yes" and "option=1" do not count.
@@ -197,6 +211,19 @@ async def database_counts(conn) -> dict[str, int | str]:
     for name, sql in QUERIES:
         try:
             out[name] = (await conn.execute(text(sql))).scalar_one()
+        except Exception as exc:  # the class only
+            out[name] = f"error {type(exc).__name__}"
+            await conn.rollback()
+    return out
+
+
+async def oldest_row_ages(conn) -> dict[str, int | str]:
+    """Each listed table's oldest row, as an age in whole days; "none" for an empty table."""
+    out: dict[str, int | str] = {}
+    for name, sql in OLDEST_ROW_AGES:
+        try:
+            age = (await conn.execute(text(sql))).scalar_one()
+            out[name] = "none" if age is None else int(age)
         except Exception as exc:  # the class only
             out[name] = f"error {type(exc).__name__}"
             await conn.rollback()
@@ -253,6 +280,8 @@ async def _main() -> int:
     try:
         async with engine.connect() as conn:
             for name, n in (await database_counts(conn)).items():
+                print(f"{name}: {n}")
+            for name, n in (await oldest_row_ages(conn)).items():
                 print(f"{name}: {n}")
             try:
                 rows = (await conn.execute(text(CREDENTIAL_NAMES))).fetchall()
