@@ -38,10 +38,10 @@ class TestEmptyStateCopy:
 
     def test_empty_state_copy_todos(self, todos_template_content):
         """Todos empty state uses voice guide copy."""
-        assert "No todos yet" in todos_template_content
+        assert "No to-dos yet." in todos_template_content
         assert 'Say "add a to-do: [your task]"' in todos_template_content
         # Verify both static and JS-rendered locations
-        assert todos_template_content.count("No todos yet") >= 2
+        assert todos_template_content.count("No to-dos yet.") >= 2
 
     def test_empty_state_copy_projects(self, projects_template_content):
         """Projects empty state uses voice guide copy."""
@@ -82,4 +82,4 @@ class TestTodosAllCompleteState:
     def test_all_complete_state_exists(self, todos_template_content):
         """Todos template includes 'all caught up' state."""
         assert "All caught up" in todos_template_content
-        assert "Your todo list is clear" in todos_template_content
+        assert "Your to-do list is clear. Nice work." in todos_template_content
