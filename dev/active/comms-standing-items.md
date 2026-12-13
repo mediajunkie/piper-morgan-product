@@ -23,7 +23,7 @@
 ### Biweekly editorial mining pass — every other Friday
 
 **Filed**: 2026-09-23 (PM-ratified in conversation: "I like your proposal from above. Please do it.")
-**Next due**: 2026-12-04 (Friday), scope Nov 17 to Dec 3 (corrected 2026-11-26: this line still said 11-06). **Last runs**: 2026-11-06 (Oct 23 to Nov 5, ledger in `dev/2026/11/06/2026-11-06-0508-comms-code-log.md`, results in the planning doc) and an extra pass 2026-11-17 (Nov 6 to 16, `dev/2026/11/17/2026-11-17-0619-comms-code-log.md`, "Cadence ruled; mining pass Nov 6-16"). Earlier: 10-23 (Oct 9 to 22).
+**Next due**: 2026-12-18 (Friday), scope Dec 4 to Dec 17 (rolled 2026-12-13: the 12-04 run, `docs/internal/planning/comms/mining-pass-2026-11-17-to-12-03.md`, never rolled this line). **Last runs**: 2026-11-06 (Oct 23 to Nov 5, ledger in `dev/2026/11/06/2026-11-06-0508-comms-code-log.md`, results in the planning doc) and an extra pass 2026-11-17 (Nov 6 to 16, `dev/2026/11/17/2026-11-17-0619-comms-code-log.md`, "Cadence ruled; mining pass Nov 6-16"). Earlier: 10-23 (Oct 9 to 22).
 **PM decision on the 09-25 report (2026-10-01)**: strict narrative order. Sep 1-3 is the next beat, for Tue 10-27, with best-effort backfill of discovered gaps (decisions.log 2026-10-01 19:48). Insight picks so far: "Success Is Indistinguishable From Skipping" (drafted for 10-11). The other insight candidates are still open, and weekends from 10-17 are empty.
 **Last run**: 2026-09-25 — first pass, scope 2026-09-01 through 2026-09-24 (24 days, 23 candidate /
 1 thin, coverage-checker-verified 24/24). Recommendations report sent to PM's inbox same day
