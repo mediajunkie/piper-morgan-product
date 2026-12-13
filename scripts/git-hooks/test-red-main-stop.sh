@@ -138,6 +138,20 @@ cat > "$S/bin/gh" <<'GH'
 #!/usr/bin/env bash
 echo "$*" >> "$GH_CALLS"
 case "$*" in *"--status completed --limit 1"*) ;; *) echo "not asked for the newest completed run: $*" >&2; exit 9 ;; esac
+# M6 on: GH_GREEN and GH_FAILED list commit shas by conclusion; a sha in neither has no completed run.
+# GH_ERROR_ON names one sha whose runs can't be read. With none of the three set, GH_MODE answers every
+# call as before. A call that asks for the run id and sha gets "conclusion id sha", as gh's -q prints it.
+sha=""; prev=""
+for a in "$@"; do [ "$prev" = "--commit" ] && sha="$a"; prev="$a"; done
+if [ -n "${GH_GREEN:-}${GH_FAILED:-}${GH_ERROR_ON:-}" ]; then
+  [ "$sha" = "${GH_ERROR_ON:-}" ] && { echo "gh: network" >&2; exit 1; }
+  concl=""
+  case " ${GH_GREEN:-} " in *" $sha "*) concl=success ;; esac
+  case " ${GH_FAILED:-} " in *" $sha "*) concl=failure ;; esac
+  [ -n "$concl" ] || exit 0
+  case "$*" in *databaseId*) echo "$concl 4242 ${GH_SHA_SAYS:-$sha}" ;; *) echo "$concl" ;; esac
+  exit 0
+fi
 case "${GH_MODE:-none}" in
   success) echo success ;;
   failure) echo failure ;;
@@ -163,6 +177,54 @@ if PATH="$S/bin:$PATH" GH_MODE=success git push -q origin HEAD:main 2>/dev/null;
 grep -q "outcome=migration-green" "$log" && ok "M4 logged migration-green" || bad "M4 not logged"
 code; : > "$GH_CALLS"
 if PATH="$S/bin:$PATH" GH_MODE=error git push -q origin HEAD:main 2>/dev/null && [ ! -s "$GH_CALLS" ]; then ok "M5 a non-migration push doesn't ask gh"; else bad "M5 non-migration push affected"; fi
+
+# M6-M17: the tested ancestor (2651's landing; Arch 01M9PFN720, HOST 01M9PFN6ZK and 01M9PFPQVQ). When the
+# pushed tip has no completed run, it passes only as "main plus a tested commit's own changes". Each case
+# builds a branch from main with a migration (T), moves main from a second clone, merges main in, and
+# pushes the merge (P), which has no run of its own.
+git clone -q "$S/remote.git" "$S/other" 2>/dev/null
+other() { ( cd "$S/other" && git checkout -q main 2>/dev/null; git pull -q origin main && "$@" && git push -q origin HEAD:main ) >/dev/null 2>&1; }
+o_docs()  { k=$(git rev-list --count HEAD); mkdir -p docs; echo "o$k" > "docs/o$k.md"; git add docs; git commit -qm "other docs $k"; }  # runs in a subshell, so it can't count in $n
+o_file()  { mkdir -p "$(dirname "$1")"; echo "main's $1 $n" > "$1"; git add "$1"; git commit -qm "other edits $1"; }
+fresh()   { git fetch -q origin; git checkout -q -B "case$1" origin/main; }
+tested()  { n=$((n+1)); mkdir -p alembic/versions services; echo "rev$n" > "alembic/versions/t$n.py"; echo "code$n" > services/split.py; git add alembic services; git commit -qm "tested $n"; T=$(git rev-parse HEAD); }
+merge_main() { git fetch -q origin; git merge -q --no-edit origin/main >/dev/null 2>&1; }
+push_as() { out=$(PATH="$S/bin:$PATH" GH_GREEN="${1:-}" GH_FAILED="${2:-}" GH_ERROR_ON="${3:-}" GH_SHA_SAYS="${4:-}" git push origin HEAD:main 2>&1); rc=$?; }
+refused() { [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "$2" && ok "$1" || bad "$1 rc=$rc: $out"; }
+
+fresh 6; tested; other o_docs; other o_docs; merge_main
+push_as "$T"
+[ $rc -eq 0 ] && printf '%s' "$out" | grep -q "migration tested at ${T:0:10}" && ok "M6 tested commit plus main's own commits: pushed" || bad "M6 rc=$rc: $out"
+grep -q "outcome=migration-green-ancestor tested=$T run=4242 tip=$(git rev-parse HEAD) merged=3" "$log" && ok "M6 logged the tested commit, the run, the tip and the count" || bad "M6 log: $(grep migration-green-ancestor "$log" | tail -1)"
+
+fresh 7; tested; other o_file services/split.py; git fetch -q origin
+git merge -q --no-edit origin/main >/dev/null 2>&1 || { echo "resolved by hand" > services/split.py; git add services/split.py; git commit -qm "merge, resolved"; }
+push_as "$T"; refused "M7 main also edited a file the tested commit edited: refused" "by main since"
+
+fresh 8; tested; other o_file alembic/versions/mains_own.py; merge_main
+push_as "$T"; refused "M8 main gained a migration after the tested commit: refused" "alembic/ differs"
+
+fresh 9; tested; other o_docs; git fetch -q origin; git merge -q --no-commit --no-ff origin/main >/dev/null 2>&1
+echo "slipped in" > services/extra.py; git add services/extra.py; git commit -qm "merge with a hand edit"
+push_as "$T"; refused "M9 a hand edit inside the merge commit: refused" "services/extra.py differs from main"
+
+fresh 10; tested; echo "after the run" >> services/split.py; git add services; git commit -qm "one more change"
+push_as "$T"; refused "M10 a commit after the tested one changes its file: refused" "is not what the tested commit"
+
+fresh 11; tested; echo "edited" >> "alembic/versions/t$n.py"; git add alembic; git commit -qm "edit the migration"
+push_as "$T"; refused "M11 the migration edited after the tested commit: refused" "is not what the tested commit"
+
+fresh 12; tested; other o_file scripts/git-hooks/pre-push; merge_main
+push_as "$T"; refused "M12 a hook file changed after the tested commit: refused" "a hook, workflow or custody-check file"
+
+fresh 13; tested; other o_docs; merge_main
+push_as "" "$T"; refused "M13 the tested commit's run failed: refused" "isn't a success"
+push_as ""; refused "M14 no commit under the tip has a completed run: refused" "isn't a success (none)"
+push_as "" "" "$T"; refused "M15 an ancestor's runs unreadable: refused (fails closed)" "couldn't be read"
+push_as "$T" "" "" "0000000000000000000000000000000000000000"; refused "M16 a run that names another sha is not this commit's run: refused" "isn't a success"
+push_as "$T" "$(git rev-parse HEAD)"; refused "M17 a failed run on the pushed tip itself: refused, the ancestor is not looked for" "isn't a success (failure)"
+push_as "$T"
+[ $rc -eq 0 ] && ok "M18 the same tip with the tested commit green: pushed" || bad "M18 rc=$rc: $out"
 
 echo "RESULT: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
