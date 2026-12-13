@@ -245,7 +245,7 @@ class TestAnswer:
     async def test_a_listed_name_shows_its_todos(self, projects, text):
         svc, record = await _asked(projects, [_project("p1", "Launch"), _project("p2", "Hiring")])
         turn = await _answer(record, text, svc)
-        assert turn["message"] == "Open todos in Launch:\n1. book the venue"
+        assert turn["message"] == "Open to-dos in Launch:\n1. book the venue"
         assert svc.todo_handlers._reads[0]["project_id"] == "p1"
         svc.todo_handlers._remember_todo_list_lines.assert_called_once()
         _assert_nothing_written(svc.todo_handlers)
@@ -253,7 +253,7 @@ class TestAnswer:
     async def test_the_header_names_the_stored_project(self, projects):
         svc, record = await _asked(projects, [_project("p1", "Launch")])
         turn = await _answer(record, "LAUNCH project", svc)
-        assert turn["message"].startswith("Open todos in Launch:")
+        assert turn["message"].startswith("Open to-dos in Launch:")
 
     async def test_a_project_with_no_open_todos_names_the_stored_project(self, projects):
         """CXO 01M82H9S53: standing alone, "it" would point at nothing."""
@@ -298,7 +298,7 @@ class TestAnswer:
         assert numbered["decline_message"] == ptr.DECLINE_LINE
         assert svc.todo_handlers._reads == []
         shown = await _answer(numbered, "2", svc)
-        assert shown["message"] == "Open todos in launch:\n1. print the badges"
+        assert shown["message"] == "Open to-dos in launch:\n1. print the badges"
         assert svc.todo_handlers._reads[0]["project_id"] == "p2"
         _assert_nothing_written(svc.todo_handlers)
 
@@ -337,7 +337,7 @@ class TestAnswer:
         svc, record = await _asked(projects, [_project("p1", "Launch")], svc)
         turn = await _answer(record, "Launch", svc)
         assert (
-            turn["message"] == pst.TODOS_READ_FAILED_LINE == "I couldn't check its todos just now."
+            turn["message"] == pst.TODOS_READ_FAILED_LINE == "I couldn't check its to-dos just now."
         )
 
     async def test_a_principal_mismatch_shows_nothing(self, projects):
@@ -461,7 +461,7 @@ class TestThroughProcessIntent:
         reply = await _turn(
             service, monkeypatch, sid, "launch", "small_talk", IntentCategory.CONVERSATION
         )
-        assert reply.message == "Open todos in Launch:\n1. book the venue"
+        assert reply.message == "Open to-dos in Launch:\n1. book the venue"
         assert service.workflow_offer_service._pending_offers.get(sid) is None
         _assert_nothing_written(service.todo_handlers)
 

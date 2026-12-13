@@ -101,7 +101,7 @@ class TestOneProject:
         h = _handlers({"p1": [_todo("a", "book the venue"), _todo("b", "draft the brief", "high")]})
         block = await _block(_intent(message, {"project": "Mobile Redesign"}), h)
         assert block == (
-            "Open todos in Mobile Redesign:\n1. book the venue\n2. draft the brief (high)"
+            "Open to-dos in Mobile Redesign:\n1. book the venue\n2. draft the brief (high)"
         )
         assert h._calls == [
             {"user_id": h._calls[0]["user_id"], "include_completed": False, "project_id": "p1"}
@@ -121,19 +121,19 @@ class TestOneProject:
         h = _handlers({"p1": [_todo("a", "x")]})
         message = "what's in my launch project?"
         block = await _block(_intent(message, {"project": "launch project"}), h)
-        assert block.startswith("Open todos in Launch:\n1. x")
+        assert block.startswith("Open to-dos in Launch:\n1. x")
 
     async def test_repeats_group_as_the_main_list_groups_them(self, projects):
         projects[USER] = [_project("p1", "Mobile Redesign")]
         h = _handlers({"p1": [_todo("a", "review prs"), _todo("b", "review prs")]})
         block = await _block(_intent(args={"project": "Mobile Redesign"}), h)
-        assert block == "Open todos in Mobile Redesign:\n1. review prs (×2)"
+        assert block == "Open to-dos in Mobile Redesign:\n1. review prs (×2)"
 
     async def test_no_open_todos_says_so(self, projects):
         projects[USER] = [_project("p1", "Mobile Redesign")]
         h = _handlers({})
         assert await _block(_intent(args={"project": "Mobile Redesign"}), h) == (
-            "No open todos in it."
+            "No open to-dos in it."
         )
         h._remember_todo_list_lines.assert_not_called()
 
@@ -144,7 +144,7 @@ class TestOneProject:
         projects[USER] = [_project("p1", "Mobile Redesign")]
         h = _handlers({"p1": _Page([_todo("a", "x"), _todo("b", "y")])})
         block = await _block(_intent(args={"project": "Mobile Redesign"}), h)
-        assert block.endswith("\n\nShowing the first 2 todos in Mobile Redesign.")
+        assert block.endswith("\n\nShowing the first 2 to-dos in Mobile Redesign.")
 
     @pytest.mark.parametrize(
         "error", [OSError("down"), OperationalError("select", {}, Exception())]
@@ -153,7 +153,7 @@ class TestOneProject:
         projects[USER] = [_project("p1", "Mobile Redesign")]
         h = _handlers(fail=error)
         block = await _block(_intent(args={"project": "Mobile Redesign"}), h)
-        assert block == "I couldn't check its todos just now."
+        assert block == "I couldn't check its to-dos just now."
         h._remember_todo_list_lines.assert_not_called()
 
 
@@ -225,7 +225,7 @@ class TestTheBlockCannotFailTheStatusReply:
         projects[USER] = [_project("p1", "Mobile Redesign")]
         h = _handlers(fail=RuntimeError("x"))
         block = await _block(_intent(args={"project": "Mobile Redesign"}), h)
-        assert block == "I couldn't check its todos just now."
+        assert block == "I couldn't check its to-dos just now."
         h._remember_todo_list_lines.assert_not_called()
 
     async def test_an_unexpected_error_in_the_render_says_cxos_line(self, projects, monkeypatch):
@@ -233,7 +233,7 @@ class TestTheBlockCannotFailTheStatusReply:
         h = _handlers({"p1": [_todo("a", "x")]})
         h._remember_todo_list_lines = MagicMock(side_effect=TypeError("renamed field"))
         block = await _block(_intent(args={"project": "Mobile Redesign"}), h)
-        assert block == "I couldn't check its todos just now."
+        assert block == "I couldn't check its to-dos just now."
 
     def test_the_status_reply_stands_with_the_right_tail(self):
         """The call site joins the block to the floor's message and has no path
@@ -280,7 +280,7 @@ class TestWhereTheBlockGoes:
         floor = (REPO / "services" / "intent_service" / "conversational_floor.py").read_text()
         assembler = (REPO / "services" / "intent_service" / "context_assembler.py").read_text()
         for source in (floor, assembler):
-            assert "project_status_todos" not in source and "Open todos in" not in source
+            assert "project_status_todos" not in source and "Open to-dos in" not in source
 
 
 class TestNoCatalogChange:
@@ -437,7 +437,7 @@ class TestTheFloorIsGivenNoTodosWhenTheBlockFollows:
     async def test_one_project_the_floor_gets_no_todo_key_and_the_block_is_under_its_reply(
         self, service
     ):
-        block = "Open todos in Mobile Redesign:\n1. interview five current users"
+        block = "Open to-dos in Mobile Redesign:\n1. interview five current users"
         result, floor_ctx, block_mock = await self._turn(service, block)
         block_mock.assert_awaited_once()
         for key in pst.FLOOR_TODO_KEYS:
@@ -506,7 +506,7 @@ class TestTheRenderedPromptCarriesNoGatheredTodoText(TestTheFloorIsGivenNoTodosW
         # An earlier turn of THIS conversation, whose reply showed a block.
         conv = get_or_create_context(session, user_id=USER)
         earlier = conv.add_turn(message="what's in my Mobile Redesign project?")
-        earlier.response = f"Here it is.\n\nOpen todos in Mobile Redesign:\n1. {_MARK_EARLIER}"
+        earlier.response = f"Here it is.\n\nOpen to-dos in Mobile Redesign:\n1. {_MARK_EARLIER}"
 
         respond = AsyncMock(return_value=FloorResponse(message="FLOOR: status."))
         router = MagicMock()
@@ -533,7 +533,7 @@ class TestTheRenderedPromptCarriesNoGatheredTodoText(TestTheFloorIsGivenNoTodosW
 
     async def test_with_the_block_following_no_gathered_todo_text_is_in_the_prompt(self, service):
         prompt = await self._rendered(
-            service, "Open todos in Mobile Redesign:\n1. x", "s2301-render-a"
+            service, "Open to-dos in Mobile Redesign:\n1. x", "s2301-render-a"
         )
         assert _MARK_PENDING not in prompt and _MARK_SECOND not in prompt
         assert "PENDING TODOS" not in prompt and "Pending todo" not in prompt
