@@ -170,7 +170,6 @@ marked accordingly rather than silently dropped.*
 | Issue 2474 self-hosted first account is admin | Guide wording after Lead's build lands, CXO then HOST read | **Filed**: 2026-12-04 |
 | Issue 2609 ONE-RECORD-PER-CHANGE trial (Docs with CIO) | Sprint 5 opens, CIO and Docs agree the trial's record | **Filed**: 2026-12-10 |
 | Issue 2532 self-host release channel. Script on main (6346af22ce). Guide section LANDED 12-12 with CXO's words and the not-yet-tested note. Left: the tested run from v0.9.0.0 to v0.9.0.1 with migrations (first step runs the script from the tag), then remove the note and tell CXO and Lead. Keep the SELF_HOST_UPDATE_REMOTE hook out | The first tag v0.9.0.1 exists (PZ prepares the line, xian pushes it after HOST reads the ruleset, after tomorrow's promotion at the earliest). Run it the same fire | **Filed** 2026-12-12 |
-| 2063 packet: safety-check sentence on /privacy (CXO passed words 12-13, mail 01M9QY2YGC. Web's issue 2670, https://github.com/mediajunkie/piper-morgan-product/issues/2670, owner:web. Issue 2622 is closed) | When Web lands it and it is served: fetch /privacy, add a packet row for the new sentence (kept fields: kind, flagged or not, message length, deleted after 90 days, words go on delete), re-count, bump the draft. Blocker: Web lands it. Packet date Thu 12-17 | **Filed**: 2026-12-13 |
 
 ---
 
