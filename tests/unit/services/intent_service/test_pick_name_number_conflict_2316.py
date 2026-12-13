@@ -122,10 +122,10 @@ async def _turn(service, store, message):
 
 
 _PLAIN_CONFLICT = (
-    "That could mean two different todos:\n2. call 3 vendors\n3. call the bank\n" + _TAIL
+    "That could mean two different to-dos:\n2. call 3 vendors\n3. call the bank\n" + _TAIL
 )
 _SHOWN_CONFLICT = (
-    "That could mean two different todos:\n4. call 6 vendors\n6. call the bank (×2)\n" + _TAIL
+    "That could mean two different to-dos:\n4. call 6 vendors\n6. call the bank (×2)\n" + _TAIL
 )
 
 
@@ -155,7 +155,7 @@ async def test_plain_delete_conflict_then_never_mind_declines(plain):
     await _turn(service, plain, "delete the call todos")
     await _turn(service, plain, "call 3 vendors")
     result = await _turn(service, plain, "never mind")
-    assert result.message == "Okay — I haven't touched your todos. Nothing has been deleted."
+    assert result.message == "Okay — I haven't touched your to-dos. Nothing has been deleted."
     assert plain["deleted"] == []
 
 
@@ -241,7 +241,7 @@ async def test_labelled_complete_conflict_never_mind_declines(shown):
     await _turn(service, shown, "complete call")
     await _turn(service, shown, "call 6 vendors")
     result = await _turn(service, shown, "never mind")
-    assert result.message == "Okay — I haven't touched your todos. Nothing has been changed."
+    assert result.message == "Okay — I haven't touched your to-dos. Nothing has been changed."
     assert shown["completed"] == []
 
 
@@ -288,7 +288,7 @@ async def test_a_bare_number_that_is_no_label_still_re_asks(shown_no_label):
     service = _service("delete_todo")
     await _turn(service, shown_no_label, "delete the call todos")
     result = await _turn(service, shown_no_label, "3")
-    assert result.message.startswith("Still not sure which todo you mean")
+    assert result.message.startswith("Still not sure which to-do you mean")
     assert shown_no_label["deleted"] == []
 
 
@@ -312,7 +312,7 @@ async def test_the_last_call_in_full_asks_which(last_call):
     await _turn(service, last_call, "delete the call todos")
     result = await _turn(service, last_call, "the last call")
     assert result.message == (
-        "That could mean two different todos:\n1. last call\n3. call the bank\n" + _TAIL
+        "That could mean two different to-dos:\n1. last call\n3. call the bank\n" + _TAIL
     )
     assert last_call["deleted"] == []
     confirm = await _turn(service, last_call, "1")

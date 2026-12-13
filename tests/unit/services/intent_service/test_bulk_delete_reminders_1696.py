@@ -274,7 +274,7 @@ class TestBulkConfirmArms:
             message="delete my todos", session_id=sid, user_id=_USER
         )
         assert result.message == (
-            "I can delete one todo at a time for now. You asked about these:\n"
+            "I can delete one to-do at a time for now. You asked about these:\n"
             '1. "Review the PR"\n'
             '2. "Call the vendor"\n'
             '3. "Draft the retro notes"\n'

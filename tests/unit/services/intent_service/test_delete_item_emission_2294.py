@@ -208,7 +208,7 @@ async def test_a_typed_delete_todo_still_asks_which_todo_with_no_list(todo_bound
     result = await service.process_intent(
         message="delete a todo", session_id="e2e-2294-typed", user_id=_USER
     )
-    assert result.message.startswith("Which todo should I delete?")
+    assert result.message.startswith("Which to-do should I delete?")
 
 
 # Arch 11-06 15:59: the plural invented noun ("delete review prs and urgent task",

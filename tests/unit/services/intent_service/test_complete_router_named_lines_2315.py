@@ -142,7 +142,7 @@ async def test_review_prs_over_a_grouped_line_and_another_line_asks_the_labelled
     service = _service()
     result = await _turn(service, store, "complete the review prs todo")
     assert result.message == (
-        "Which todo should I complete?\n"
+        "Which to-do should I complete?\n"
         "4. review prs (×2)\n"
         "8. review prs for harbor pilot\n"
         "\n" + _TAIL
@@ -187,7 +187,7 @@ async def test_review_asks_the_labelled_pick_over_lines_2_4_8(store):
     service = _service()
     result = await _turn(service, store, "complete the review todo")
     assert result.message == (
-        "Which todo should I complete?\n"
+        "Which to-do should I complete?\n"
         "2. review the deployment plan\n"
         "4. review prs (×2)\n"
         "8. review prs for harbor pilot\n"
@@ -225,7 +225,7 @@ async def test_no_list_several_todos_ask_the_pick_1_to_k(store):
     service = _service()
     result = await _turn(service, store, "complete the review todo")
     assert result.message == (
-        "Which todo should I complete?\n"
+        "Which to-do should I complete?\n"
         "1. review the deployment plan\n"
         "2. review prs (×2)\n"
         "3. review prs for harbor pilot\n"

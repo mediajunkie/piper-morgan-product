@@ -347,7 +347,7 @@ class TestHandleDeleteTodoTargets:
         msg, armed = await handlers.handle_delete_todo_targets(intent, "s1", uuid4(), offers, "u")
         assert armed is True  # #2318: the capped question is armed
         assert msg.splitlines()[0] == (
-            "I can delete one todo at a time for now. You asked about these:"
+            "I can delete one to-do at a time for now. You asked about these:"
         )
         handlers.todo_service.delete_todo.assert_not_awaited()
 
@@ -512,7 +512,7 @@ class TestHandleDeleteTodoTargets:
         # #2318 (CXO 11-07): the belt asks the cap's armed pick, never deletes.
         assert armed is True
         assert msg == (
-            "I can delete one todo at a time for now. You asked about these:\n"
+            "I can delete one to-do at a time for now. You asked about these:\n"
             '1. "check the test card again"\n'
             '2. "check the test card again"\n'
             '3. "review the pr"\n'

@@ -49,7 +49,7 @@ class TestSourceString:
         q = render_pick_question("todo", ["a", "b"], more=4)
         lines = q.splitlines()
         assert lines[-2] == ""
-        assert lines[-1].startswith("(+4 more — say 'show my todos' for the full list.) ")
+        assert lines[-1].startswith("(+4 more — say 'show my to-dos' for the full list.) ")
 
 
 def _render(text: str) -> str:

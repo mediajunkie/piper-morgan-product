@@ -132,7 +132,7 @@ def _service(category="conversation", action="complete_todo"):
 
 
 _PICK = (
-    "Which todo should I complete?\n"
+    "Which to-do should I complete?\n"
     "1. urgent task (urgent)\n"
     "2. high task (high)\n"
     "3. review prs (×3)\n"

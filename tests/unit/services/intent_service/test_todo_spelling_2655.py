@@ -193,6 +193,7 @@ def _shown_literals(module):
     [
         "services.intent_service.floor_write_ask",
         "services.intent_service.clear_todos",
+        "services.intent_service.delete_todo_pick",
         "services.intent_service.delete_cap",
         "services.consciousness.todo_consciousness",
         "services.intent_service.todo_handlers",

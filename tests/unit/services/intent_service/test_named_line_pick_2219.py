@@ -104,10 +104,10 @@ async def _turn(service, store, message):
 
 
 _DELETE_PICK = (
-    "Which todo should I delete?\n" "2. review prs (×3)\n" "6. review prs for alpha\n" "\n" + _TAIL
+    "Which to-do should I delete?\n" "2. review prs (×3)\n" "6. review prs for alpha\n" "\n" + _TAIL
 )
 _COMPLETE_PICK = (
-    "Which todo should I complete?\n"
+    "Which to-do should I complete?\n"
     "2. review prs (×3)\n"
     "6. review prs for alpha\n"
     "\n" + _TAIL
@@ -184,7 +184,10 @@ async def test_labels_three_and_five_the_second_one_is_line_five(store):
     service = _service("delete_todo")
     pick = await _turn(service, store, "delete the write spec todos")
     assert pick.message == (
-        "Which todo should I delete?\n" "3. write spec draft\n" "5. write spec final\n" "\n" + _TAIL
+        "Which to-do should I delete?\n"
+        "3. write spec draft\n"
+        "5. write spec final\n"
+        "\n" + _TAIL
     )
     confirm = await _turn(service, store, "the second one")
     assert confirm.message == 'Delete the to-do "write spec final"? (yes/no)'
@@ -196,7 +199,7 @@ async def test_a_number_that_is_not_a_label_re_asks_the_pick(store):
     await _turn(service, store, "delete the review prs todos")
     result = await _turn(service, store, "1")
     assert result.message == (
-        "Still not sure which todo you mean — you have:\n"
+        "Still not sure which to-do you mean — you have:\n"
         "2. review prs (×3)\n"
         "6. review prs for alpha\n"
         "\n" + _TAIL
@@ -209,7 +212,7 @@ async def test_never_mind_declines(store):
     service = _service("delete_todo")
     await _turn(service, store, "delete the review prs todos")
     result = await _turn(service, store, "never mind")
-    assert result.message == "Okay — I haven't touched your todos. Nothing has been deleted."
+    assert result.message == "Okay — I haven't touched your to-dos. Nothing has been deleted."
     assert store["deleted"] == []
 
 
@@ -274,7 +277,7 @@ async def test_complete_never_mind_declines(store):
     service = _service("complete_todo")
     await _turn(service, store, "complete review prs")
     result = await _turn(service, store, "never mind")
-    assert result.message == "Okay — I haven't touched your todos. Nothing has been changed."
+    assert result.message == "Okay — I haven't touched your to-dos. Nothing has been changed."
     assert store["completed"] == []
 
 
@@ -329,7 +332,7 @@ def bare(monkeypatch):
 
 def _bare_pick(verb):
     return (
-        f"Which todo should I {verb}?\n"
+        f"Which to-do should I {verb}?\n"
         "1. hydrate the plants\n"
         "2. hydrate the cat\n"
         "\n" + _TAIL
@@ -363,7 +366,7 @@ async def test_no_list_different_matches_ask_the_armed_pick_numbered_1_to_k(bare
 async def test_no_list_pick_groups_identical_matches_into_one_line(bare):
     pick = await _turn(_service("delete_todo"), bare, "delete the water bill todos")
     assert pick.message == (
-        "Which todo should I delete?\n"
+        "Which to-do should I delete?\n"
         "1. water bill (×2)\n"
         "2. water bill for alpha\n"
         "\n" + _TAIL
@@ -375,7 +378,7 @@ async def test_no_list_pick_never_mind_declines(bare):
     service = _service("delete_todo")
     await _turn(service, bare, "delete the hydrate todos")
     result = await _turn(service, bare, "never mind")
-    assert result.message == "Okay — I haven't touched your todos. Nothing has been deleted."
+    assert result.message == "Okay — I haven't touched your to-dos. Nothing has been deleted."
     assert bare["deleted"] == []
 
 
@@ -402,5 +405,5 @@ async def test_no_list_complete_pick_never_mind_declines(bare):
     service = _service("complete_todo")
     await _turn(service, bare, "complete hydrate")
     result = await _turn(service, bare, "never mind")
-    assert result.message == "Okay — I haven't touched your todos. Nothing has been changed."
+    assert result.message == "Okay — I haven't touched your to-dos. Nothing has been changed."
     assert bare["completed"] == []
