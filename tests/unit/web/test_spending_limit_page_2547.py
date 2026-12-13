@@ -8,7 +8,9 @@ own limit; a failed read (page and route); the words (every sentence from the wo
 module, CXO's body whole, the card); the read route; a save (applied, read back, said
 once it is true); the values that can't be a limit; a failed save; a body that names
 another account; another account untouched; a bearer that is not a session token; who
-may call the writer.
+may call the writer. Issue 2651 adds the split under the total: nothing counted; this
+account's rows and the remainder; a split that can't be read; no split when the total
+can't be read; a label shown as text.
 """
 
 from __future__ import annotations
@@ -194,11 +196,84 @@ async def test_the_page_never_says_these(client, two):
         assert word not in seen, word
 
 
+# ── issue 2651: where today's count went ──
+
+
+async def test_the_split_for_an_account_with_nothing_counted(client, two):
+    _db, me, _other = two
+    seen = _visible(_call(client, "GET", PAGE, me).text.replace("&#39;", "'"))
+    assert "Where today's count went" in seen
+    assert "Nothing counted yet today." in seen
+    assert "Not split by model" not in seen
+
+
+async def test_the_split_shows_this_accounts_rows_and_what_was_not_split(client, two):
+    _db, me, other = two
+    today = await store.current_period_key(str(me))
+    await store.add(str(me), today, 0.45, 0.0, **KW)
+    await store.add_split(str(me), today, "anthropic", "claude-sonnet-4-6", 0.42, 0.0)
+    await store.add_split(str(other), today, "openai", "gpt-4o", 7.0, 0.0)
+    r = _call(client, "GET", PAGE, me)
+    seen = _visible(r.text.replace("&#39;", "'"))
+    assert "Used so far today: about $0.45" in seen  # the total is still the headline
+    assert "Anthropic, claude-sonnet-4-6: about $0.42" in seen
+    assert "Not split by model: about $0.03" in seen
+    assert "Nothing counted yet today." not in seen
+    assert "gpt-4o" not in r.text and "$7.00" not in r.text  # the other account's row
+    assert r.text.index('id="limit-used"') < r.text.index('id="limit-split"')
+
+
+async def test_a_split_that_cannot_be_read_says_so_and_leaves_the_total(client, two, monkeypatch):
+    _db, me, _other = two
+    await store.add(str(me), await store.current_period_key(str(me)), 0.45, 0.0, **KW)
+
+    async def boom(user_id, period_key):
+        raise RuntimeError("database is down")
+
+    monkeypatch.setattr(store, "split_view", boom)
+    r = _call(client, "GET", PAGE, me)
+    assert r.status_code == 200
+    seen = _visible(r.text.replace("&#39;", "'"))
+    assert "Used so far today: about $0.45" in seen
+    assert "I couldn't read which provider answered. The total above is still right." in seen
+    assert 'id="limit-split-list"' not in r.text and "Not split by model" not in seen
+
+
+async def test_a_failed_read_of_the_total_shows_no_split_at_all(client, two, monkeypatch):
+    _db, me, _other = two
+
+    async def boom(user_id):
+        raise RuntimeError("database is down")
+
+    monkeypatch.setattr(store, "view", boom)
+    r = _call(client, "GET", PAGE, me)
+    assert 'id="limit-split"' not in r.text
+    assert "count went" not in r.text and "Nothing counted" not in r.text
+
+
+async def test_a_model_name_is_shown_as_text(client, two):
+    """The label is Piper's own string, but the page still escapes it."""
+    _db, me, _other = two
+    today = await store.current_period_key(str(me))
+    await store.add(str(me), today, 0.10, 0.0, **KW)
+    await store.add_split(str(me), today, "anthropic", "<b>m</b>", 0.10, 0.0)
+    r = _call(client, "GET", PAGE, me)
+    assert "<b>m</b>" not in r.text and "&lt;b&gt;m&lt;/b&gt;" in r.text
+
+
 def test_every_sentence_on_the_page_comes_from_the_words_module():
     main = TEMPLATE.split("{% block main %}", 1)[1].split("<script>", 1)[0]
     text_nodes = [t.strip() for t in re.findall(r">([^<>{}]+)<", main) if t.strip()]
     assert text_nodes == ["$"]  # the currency sign before the field, and nothing else
-    for name in ("PAGE_TITLE", "PAGE_BODY", "LOAD_FAILED_LINE", "FIELD_LABEL", "SAVE_BUTTON"):
+    for name in (
+        "PAGE_TITLE",
+        "PAGE_BODY",
+        "LOAD_FAILED_LINE",
+        "FIELD_LABEL",
+        "SAVE_BUTTON",
+        "SPLIT_HEADING",
+        "SPLIT_FAILED_LINE",
+    ):
         assert f"words.{name}" in TEMPLATE, name
     assert words.PAGE_BODY == BODY
 
