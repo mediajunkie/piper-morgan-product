@@ -553,13 +553,40 @@ PIPED = "piped"
 
 
 def stdout_piped():
-    """True when the print went somewhere other than a terminal or a regular file: a pipe, or
-    /dev/null (`> /dev/null` shows nothing, and isn't a pipe). No real fd (a test's StringIO) is False."""
+    """The stdout type when the print went somewhere other than a terminal or a regular file
+    ("fifo" for a pipe, "char-device" for /dev/null, "socket", "other"), else "". `> /dev/null`
+    shows nothing and isn't a pipe. No real fd (a test's StringIO) is "". HOST 01M9RA4K66 asked
+    that the type be recorded and named in the refusal, so a harness whose plain stdout is a pipe
+    is told apart from an unread message."""
     try:
         fd = sys.stdout.fileno()
-        return not (os.isatty(fd) or stat.S_ISREG(os.fstat(fd).st_mode))
+        if os.isatty(fd):
+            return ""
+        mode = os.fstat(fd).st_mode
     except (OSError, ValueError, AttributeError, io.UnsupportedOperation):
-        return False
+        return ""
+    if stat.S_ISREG(mode):
+        return ""
+    if stat.S_ISFIFO(mode):
+        return "fifo"
+    if stat.S_ISCHR(mode):
+        return "char-device"
+    if stat.S_ISSOCK(mode):
+        return "socket"
+    return "other"
+
+
+def seen_pipe_kinds():
+    """{id: stdout type of its last piped print}, from the seen list ("" when not recorded)."""
+    path = seen_path()
+    out = {}
+    if path is None or not path.exists():
+        return out
+    for line in path.read_text().splitlines():
+        parts = line.split()
+        if len(parts) >= 3 and not line.startswith("#") and parts[2] == PIPED:
+            out[parts[0]] = parts[3] if len(parts) > 3 else ""
+    return out
 
 
 def seen_mark(ids, piped=False):
@@ -574,7 +601,10 @@ def seen_mark(ids, piped=False):
             if new:
                 f.write(f"# start {stamp}\n")
             for i in ids:
-                f.write(f"{i} {stamp}" + (f" {PIPED}" if piped else "") + "\n")
+                mark = ""
+                if piped:
+                    mark = f" {PIPED}" + (f" {piped}" if isinstance(piped, str) else "")
+                f.write(f"{i} {stamp}{mark}\n")
         return path
     except OSError:
         return None
@@ -880,9 +910,11 @@ def ack_unread_refusal(m, start, seen, piped_only=False):
     if start and dt.datetime.fromisoformat(str(m["sent_at"])) < dt.datetime.fromisoformat(start):
         return None
     if piped_only:
+        kind = piped_only if isinstance(piped_only, str) else "not a terminal or a file"
         return (
-            f"ack: refused: {m['id']} was printed by `mail4.py read` only into a pipe or /dev/null "
-            "(`| head`, `| tail`, `$(...)`, `> /dev/null`), so what you saw may have been cut. Read it again without a pipe "
+            f"ack: refused: {m['id']} was printed by `mail4.py read` only where stdout was {kind} "
+            "(measured at the print): a pipe or /dev/null (`| head`, `| tail`, `$(...)`, "
+            "`> /dev/null`). What you saw may have been cut. Read it again without a pipe "
             f"(`mail4.py read {m['id']} --body-only` drops the header), or ack anyway with "
             "--unread-ok \"why\", which writes the reason into the ack line."
         )
@@ -910,7 +942,8 @@ def cmd_ack(a):
     unread_ok = (a.unread_ok or "").strip()
     start, whole = seen_load(whole_only=True)
     _, any_print = seen_load()
-    unread = ack_unread_refusal(m, start, whole, piped_only=m["id"] in any_print)
+    piped_only = (seen_pipe_kinds().get(m["id"]) or True) if m["id"] in any_print else False
+    unread = ack_unread_refusal(m, start, whole, piped_only=piped_only)
     if unread and not unread_ok:
         print(unread, file=sys.stderr)
         return 2

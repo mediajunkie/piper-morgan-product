@@ -141,8 +141,17 @@ def test_piped_only_read_is_refused_naming_the_pipe(mail4, monkeypatch, capsys):
     )
     assert _ack(mail4, "NEW") == 2
     err = capsys.readouterr().err
-    assert "only into a pipe" in err and "--body-only" in err and "--unread-ok" in err
+    assert "stdout was" in err and "--body-only" in err and "--unread-ok" in err
     assert mail4._writes == []
+
+
+def test_the_refusal_names_the_measured_stdout_type(mail4, monkeypatch, capsys):
+    """HOST 01M9RA4K66: say what stdout was, so a harness difference isn't read as unread mail."""
+    _start_list(mail4)
+    assert _read(mail4, "NEW", monkeypatch, piped="fifo") == 0
+    assert "NEW" in Path(mail4.seen_path()).read_text().split(" piped fifo")[0]
+    assert _ack(mail4, "NEW") == 2
+    assert "stdout was fifo" in capsys.readouterr().err
 
 
 def test_a_later_unpiped_read_clears_it(mail4, monkeypatch):
@@ -184,12 +193,12 @@ def test_stdout_piped_is_false_without_a_real_fd(mail4, monkeypatch):
     import io as _io
 
     monkeypatch.setattr(mail4.sys, "stdout", _io.StringIO())
-    assert mail4.stdout_piped() is False
+    assert mail4.stdout_piped() == ""
 
 
 @pytest.mark.parametrize(
     "shell, piped",
-    [("| cat", True), ("> /dev/null", True), ("> {f}", False)],
+    [("| cat", "fifo"), ("> /dev/null", "char-device"), ("> {f}", "")],
 )
 def test_stdout_piped_on_real_fds(tmp_path, shell, piped):
     import subprocess
@@ -199,8 +208,8 @@ def test_stdout_piped_on_real_fds(tmp_path, shell, piped):
         "import importlib.util,sys;"
         f"s=importlib.util.spec_from_file_location('m', {str(ROOT / 'scripts' / 'mail4.py')!r});"
         "m=importlib.util.module_from_spec(s);s.loader.exec_module(m);"
-        "sys.stderr.write(str(m.stdout_piped()))"
+        "sys.stderr.write(repr(m.stdout_piped()))"
     )
     cmd = f"{_sys.executable} -c \"{probe}\" {shell.format(f=tmp_path / 'out.txt')}"
     r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-    assert r.stderr.strip().endswith(str(piped)), r.stderr
+    assert r.stderr.strip().endswith(repr(piped)), r.stderr
