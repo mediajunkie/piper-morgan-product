@@ -8,18 +8,23 @@ max_age_days: 1
 
 Current state only. Earlier blocks (through 12-10 22:07) are in git history of this file and in the session logs (`dev/2026/*/*/*-cio-code-log.md`); cut on 12-11 from 87,666 bytes, as HOST and Arch are doing with theirs (2606's soft line).
 
-**Now (12-13, 10:07 START, WORK continuing)**: this session is the fresh one Pard's seat-day-reset started at 22:26:34 on 12-12, so the three items it was waiting on are moving. **Landed today:**
-- ack refuses a read printed only into a pipe or /dev/null (merge of `a63c0db651`; seats told 01M9RAZXDW);
-- `fire-cost.py --wakes` (`fef1c11660`, plus `4defc5a703` for the '+N more' bias);
-- 2637 step 1, `scripts/tests-naming.py` (`dea822a277`);
-- the proposal's section 5 row "a read counted where the reader saw part of it" (three seats).
+**Now (12-13, after 12:30; rewritten after the 11:36 incident)**.
+
+**Landed today:**
+- ack refuses a piped read (seats told 01M9RAZXDW);
+- `fire-cost.py --wakes`;
+- `tests-naming.py`;
+- **2649 batch 1** (merge `9123be5e10`; seats told 01M9RD9YTM; live-checked) and its cite-footer fix;
+- **2637 step 2, re-landed** `4ace931cc6` (12:09; `Custody-Read: 01M9RG5JST8T6EC6S99WRNFJDX`);
+- **2672** (`tests/conftest.py` drops git's local env vars) and **2673** (`push-main.sh` names failed steps), both closed.
+
+**INCIDENT 12-13 11:36 (mine, closed):** 2637's first landing ran hook tests under git's inherited `GIT_DIR`. Three tests set the shared config to `core.bare=true` and `user=test`. Restored by hand by 11:37:11; reverted at 11:38; re-landed with a strip, a ceiling and a whole-config tripwire. Notices 01M9REQAP8 and 01M9RF92NX; issue comment 2637#issuecomment-7679612818; section 5 row "A check that runs code where it isn't run anywhere else". **Watch at each START:** `grep config-changed "$(git rev-parse --git-common-dir)/piper-prepush-smoke.log"`, plus the named-run outcomes.
 
 **Waiting on reads:**
-- 2649 batch 1 on `cio/2649-batch1` `39d5099802`: HOST passed in full (01M9RBFKQ6); Arch's code read asked (01M9RBXXHQ). Then the all-seat notice, the landing and a live send.
-- 2637 step 2 on `cio/2637-named-tests` `1fae30ed21`: HOST's custody read asked (01M9RBVG4M).
+- 2671 (`cio/2671-cut-hash` `3d8dcc30ae`): Arch passed (01M9RH4Q2M); HOST's read asked (01M9RH37KB). Then land.
 
 **Item 10, guard install route** (plan `docs/internal/operations/guard-install-route-setup-2026-12-11.md`): steps 1 to 6 CLOSED (switch pasted 10:38 12-12; HOST's check passed; my re-run 10:46: install test 49 passed, whats-armed 0 NOT ARMED; told 01M9NS8ZFG). **Step 7, dated: today's 16:07 fire** (a full day after 10:38): if no seat's commit or push broke, archive the old `.git/hooks` files with a dated suffix (never delete; a rename in `.git/hooks` of the shared common dir — check first whether that counts as an install under my card's "never" and ask HOST if so), tell Exec and HOST.
-- 2635 closes at the next piper-guards mod install (standing row 2635). 2637: see "Waiting on reads".
+- 2635 closes at the next piper-guards mod install (standing row 2635).
 
 **Root-cause proposal: xian 12-12 13:31, shape good; sprint 4 goal 6 (stretch, process), CIO owns** (Exec 01M9P2TMBC, 01M9P2VV3H; PPM placed it, issues named 01M9P3MHFP). First batch is 2649 (fresh-session trigger). Section 5 rows: 2637 (tests naming the file, fresh session), 2648 CLOSED, acks before reading (landed; CIO counts `acked unread` lines in the mail repo's `acks/*.log` at the Monday START claims count). **2608 trial (a)+(b) yes:** with Pard (mediajunkie `d9ed86aaa6`); before taken 13:45; script the two hand reads before the after (fresh session). (b) LIVE 13:53. (a) built, waits on xian's load paste. 2611: row 1 DONE (comment 7661808425); row 2 waits on HOST's four asks to xian via Exec.
 
@@ -36,4 +41,4 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Criteria line**: `label:methodology,process,innovation`, open count 4 on 12-13 (2306, 2296, 1174, 329; none new).
 
-**Lessons in force**: read mail plain (never through a pipe); `rm -rf` is denied, so scratch dirs come from `mktemp -d`; a push from `commit-tree` is refused, so use a real branch; `date` before any time; brace zsh vars before `:`; no `echo ====` in zsh; test the dangerous Also: read the `sent <ID>` line after every send before writing the id anywhere; compute every derived number into the evidence file before writing the mail.
+**Lessons in force**: `Custody-Read:` takes the FULL 26-character id; a guard that runs repo code gets two lines in its review, what env it inherits and what config it can write; read mail plain (never through a pipe, and I did it again this afternoon on Arch 01M9RH4Q2M, caught by the rule); `rm -rf` is denied, so scratch dirs come from `mktemp -d`; a push from `commit-tree` is refused, so use a real branch; `date` before any time; brace zsh vars before `:`; no `echo ====` in zsh; test the dangerous Also: read the `sent <ID>` line after every send before writing the id anywhere; compute every derived number into the evidence file before writing the mail.
