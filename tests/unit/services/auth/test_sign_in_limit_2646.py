@@ -51,6 +51,12 @@ class CountingRedis:
         self._check(key)
         return self.expiry.get(key, -1 if key in self.values else -2)
 
+    async def decr(self, key):
+        await asyncio.sleep(0)
+        self._check(key)
+        self.values[key] = int(self.values.get(key, 0)) - 1
+        return self.values[key]
+
     async def delete(self, *keys):
         for key in keys:
             self._check(key)

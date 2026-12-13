@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, 
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import func, select
 
+from services.api import sign_in_gates
 from services.api.errors import (
     SESSION_COULD_NOT_BE_CHECKED_MESSAGE,
     SIGN_IN_COULD_NOT_BE_CHECKED_MESSAGE,
@@ -202,6 +203,9 @@ async def login(
 
         # Issue 2646: count this try, and refuse, before the password is looked at. The
         # same reply whether or not the name is an account.
+        # Issue 2653: the caller's address first. An address over its count is refused
+        # without adding to any name's count, so it cannot make names wait.
+        limit_address = await sign_in_gates.reserve_sign_in_address(request)
         tried_names = [username]
         await _reserve_sign_in_try(username)
 
@@ -326,6 +330,8 @@ async def login(
 
         # Issue 2646: a success clears the counts for the names it used.
         await sign_in_limit.clear(*tried_names)
+        # Issue 2653: and the address gets this try back (its other tries stay counted).
+        await sign_in_limit.release_address(limit_address)
 
         # Generate JWT token (after session closed)
         audit_context = build_audit_context(request)
@@ -882,6 +888,10 @@ async def reset_password(request: Request, data: PasswordResetRequest):
         if not db._initialized:
             await db.initialize()
 
+        # Issue 2653: count this code try against the caller's address before the code
+        # is looked at; a good code gives the try back below.
+        limit_address = await sign_in_gates.reserve_code_try(request)
+
         async with AsyncSessionFactory.session_scope_fresh() as session:
             user_id = await consume_reset_token(session, data.reset_token)
             if user_id is None:
@@ -906,6 +916,7 @@ async def reset_password(request: Request, data: PasswordResetRequest):
             user.updated_at = datetime.now(timezone.utc)
             await session.commit()
 
+        await sign_in_limit.release_code_try(limit_address)
         logger.info("password_reset_succeeded", user_id=str(user_id))
         return PasswordResetResponse(
             success=True, message="Password reset. You can now log in with your new password."

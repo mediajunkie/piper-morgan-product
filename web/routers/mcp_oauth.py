@@ -61,6 +61,7 @@ import html
 import os
 import time
 import uuid
+from typing import Any
 from urllib.parse import quote
 
 import structlog
@@ -76,6 +77,7 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Route
 
+from services.mcp.server import client_bounds
 from services.mcp.server.allowlist import may_connect_mcp
 from services.mcp.server.identity import RESOURCE_READ_SCOPE
 from services.mcp.server.oauth_provider import PiperMCPOAuthProvider, consenting_user
@@ -585,6 +587,48 @@ def build_authorize_endpoint(provider: PiperMCPOAuthProvider):
 # ── Mounting ─────────────────────────────────────────────────────────────────
 
 
+class RegistrationCap:
+    """Issue 2643 (HOST, 2026-12-12): refuse a registration when the applications that
+    were registered and never connected have reached their cap.
+
+    An ASGI wrapper around the SDK's own registration endpoint, which is otherwise
+    untouched. The refusal is a 429 with ``Retry-After`` of a day, not one of RFC 7591's
+    error codes: those all say the client sent something wrong, and here it did not.
+    The count is soft (two registrations together can both pass at the cap).
+    Applications a person has connected never count, so they are never refused room.
+    """
+
+    def __init__(self, endpoint: Any, provider: PiperMCPOAuthProvider):
+        self._endpoint = endpoint
+        self._provider = provider
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope.get("type") == "http" and scope.get("method") == "POST":
+            if await self._provider.registration_is_full():
+                logger.warning("mcp_registration_refused_at_cap")
+                response = JSONResponse(
+                    {
+                        "error": "too_many_registrations",
+                        "error_description": (
+                            "Too many applications are registered and not yet connected. "
+                            "Try again in a day."
+                        ),
+                    },
+                    status_code=429,
+                    headers={
+                        "Retry-After": str(client_bounds.REGISTRATION_RETRY_AFTER_SECONDS),
+                        "Cache-Control": "no-store",
+                        # The SDK's endpoint answers with allow_origins="*"; without
+                        # this a browser-based client sees a network failure, not the
+                        # 429 (Arch).
+                        "Access-Control-Allow-Origin": "*",
+                    },
+                )
+                await response(scope, receive, send)
+                return
+        await self._endpoint(scope, receive, send)
+
+
 def build_mcp_oauth_routes(provider: PiperMCPOAuthProvider | None = None) -> list[Route]:
     """The AS's Starlette routes, at their final (prefixed) paths.
 
@@ -622,7 +666,10 @@ def build_mcp_oauth_routes(provider: PiperMCPOAuthProvider | None = None) -> lis
             routes.append(Route(METADATA_PATH_RFC8414, endpoint=route.endpoint, methods=methods))
             routes.append(Route(METADATA_PATH_SUFFIXED, endpoint=route.endpoint, methods=methods))
             continue
-        routes.append(Route(AS_PREFIX + route.path, endpoint=route.endpoint, methods=methods))
+        endpoint = route.endpoint
+        if route.path == "/register":
+            endpoint = RegistrationCap(endpoint, provider)  # issue 2643
+        routes.append(Route(AS_PREFIX + route.path, endpoint=endpoint, methods=methods))
 
     routes.append(
         Route(

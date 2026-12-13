@@ -8,7 +8,7 @@
 
 ---
 
-## Now (written 2026-12-12 16:46 mail wake; replace, don't annotate)
+## Now (written 2026-12-12 18:49 WORK fire; replace, don't annotate)
 
 - **Q8 fully closed 12-12 16:46** — both parts done, key removed and revoked by xian, removal served-confirmed (stored-keys table reads "No keys stored yet.", mail `01M9PDS1GSSQPWSFMBAM3WVBJM` to HOST). Account `pz-q8-fresh` stays as a keyless test account, limit $4; nothing further owed. #2286 closed (PPM, on CXO's word). Q6 is still separately blocked on issue #2175 (unbuilt).
 - **Q15 (2532 self-host first release): xian said yes 12-12 16:39.** Numbering settled — `v0.9.0.1` is the first self-host release (subdot = fourth digit). Order settled — the tag is cut first, then Docs's tag-to-tag run gates publishing the guide, not the tag. The update script landed on main `6346af22ce` 12-12 16:36; not on beta yet. **New trigger:** the served sha of the first validated promotion carrying `6346af22ce` — expected tomorrow morning, pending HOST's 2582 read. When it lands: check HOST has read the tag-protection ruleset, then prepare the `v0.9.0.1` tag and hand xian the one-line `git push origin v0.9.0.1` via Exec (HOST's no-bypass ruling — xian pushes every tag himself).
@@ -44,7 +44,6 @@
 
 *(Exec's `cohort-attention-rollup` reads this section directly. Live items only; each with the date it became PM-gated and the smallest unblocking answer.)*
 
-- 🔒 **Q8/Q6 signup mechanism**, since 12-12 13:58: the Q8/Q6 invite code is minted (masked `9PN2…084T`) but PZ can't run the signup as planned (can't read the invite file, by design; no existing script fits). Smallest unblocking answer: pick one of three options in `01M9P459D31E9GTT9B81EKJ84R` (an `email:` line plus an `ACCOUNTS` row; a new invite-only script variant; or xian types the code himself) — HOST's read needed on whichever is picked.
 - 🔒 **#2238 Notion**, since 11-01: xian puts a throwaway Notion key on staging.
 - 🔒 **#2288 served row**, since 11-05: xian's word that Web may use an untouched dead-grant test account.
 - 🔒 **ADR-084 one-time rows**, since 11-15 19:11; xian said yes 11-16 06:20. Remaining PM-hand rows: Step F from F.2 on (A, D and F0 done 11-20; Step G finished 12-01), the #2384 deploy token (Step H, after the job is built),
