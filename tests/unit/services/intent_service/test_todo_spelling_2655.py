@@ -86,3 +86,19 @@ def test_the_number_pattern_reads_both_spellings(handlers, message, number):
 @pytest.mark.parametrize("message", ["to do 3", "I need to do 3 things", "things to do 2 days"])
 def test_the_number_pattern_does_not_read_to_do_with_a_space(handlers, message):
     assert handlers._extract_todo_id(message) is None
+
+
+def test_the_delete_cap_reply_uses_the_spelling_and_quotes_a_taken_phrase():
+    """The cap reply is built from the noun KEY; a person reads the display word. The
+    by-name example was measured at the router in both spellings (6 of 6 each)."""
+    from services.intent_service.delete_cap import capped_delete_reply
+    from services.intent_service.reminder_copy import delete_no_list_lead
+
+    reply = capped_delete_reply(["a", "b"], "todo")
+    assert reply.startswith("I can delete one to-do at a time for now. You asked about these:\n")
+    assert reply.endswith('Ask me to delete one by name, like "delete to-do call mom".')
+    assert "todo" not in reply
+    assert capped_delete_reply(["a", "b"]).startswith("I can delete one reminder at a time")
+    assert delete_no_list_lead(2, "todo") == "I can delete one to-do at a time for now."
+    assert delete_no_list_lead(2, "reminder") == "I can delete one reminder at a time for now."
+    assert delete_no_list_lead(1, "todo") == ""

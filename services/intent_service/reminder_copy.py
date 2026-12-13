@@ -182,4 +182,6 @@ def delete_no_list_lead(requested: int, noun: str = "todo") -> str:
     nothing. Leads CXO's armed question in the delete path's no-list reply."""
     from services.intent_service.delete_cap import exceeds_delete_cap
 
-    return DELETE_ONE_AT_A_TIME.format(noun=noun) if exceeds_delete_cap(requested) else ""
+    return (
+        DELETE_ONE_AT_A_TIME.format(noun=noun_word(noun)) if exceeds_delete_cap(requested) else ""
+    )

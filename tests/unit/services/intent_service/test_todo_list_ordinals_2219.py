@@ -509,9 +509,9 @@ def test_the_capped_reply_without_counts_is_unchanged():
     from services.intent_service.delete_cap import capped_delete_reply
 
     assert capped_delete_reply(["a", "b"], "todo") == (
-        'I can delete one todo at a time for now. You asked about these:\n1. "a"\n2. "b"'
+        'I can delete one to-do at a time for now. You asked about these:\n1. "a"\n2. "b"'
         "\n\nNothing has been changed. "
-        'Ask me to delete one by name, like "delete todo call mom".'
+        'Ask me to delete one by name, like "delete to-do call mom".'
     )
 
 
