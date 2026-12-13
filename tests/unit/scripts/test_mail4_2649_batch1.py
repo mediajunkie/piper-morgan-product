@@ -8,8 +8,9 @@ Pinned here (item 1, read-before-send by default, is pinned in test_mail4_requir
   one from before the seen list began. Otherwise NOT SENT, naming it; `--ignore-unread REASON`
   sends with the ids in the footer. An elided id (`01M9...`) is refused outright; an ambiguous
   prefix is refused; an id matching no message is left alone.
-- item 11, ack on act: a send acks done, in the same commit, each cited mail addressed to the
-  sender that it hasn't acked, if that mail was printed whole here. Not mail to others, not a
+- item 11, ack on act: a send acks done, in the same commit, the mail its --in-reply-to names,
+  if that mail was addressed to the sender, isn't acked and was printed whole here. A body or
+  subject that only cites a mail never acks it (HOST 01M9RAS2XW). Not mail to others, not a
   piped-only print, not one already acked.
 - item 12, only owed mail counts: `read` (or `inbox --show`) acks `read` a message that owes no
   ack, or reaches the role only as a cc, when it prints it whole. A task to the role is left for
@@ -174,17 +175,32 @@ def test_an_ambiguous_prefix_is_refused(mail4, capsys):
 # --- item 11 ---
 
 
-def test_send_acks_the_cited_mail_to_me_in_the_same_commit(mail4, capsys):
+def test_send_acks_the_mail_it_answers_in_the_same_commit(mail4, capsys):
     _read_all_owed(mail4)
-    assert _send(mail4, f"done per {TASK[:10]}; see also {CCT[:10]}") == 0
+    assert _send(mail4, "done", "--in-reply-to", TASK) == 0
     _, c = _sent_text(mail4)
     log = c["acks/cio.log"]
-    assert f"{TASK} " in log and " done [ack on act: " in log
-    assert f"{CCT} " in log  # a cc'd task is mail to cio too
+    assert log.startswith(f"{TASK} ") and " done [ack on act: " in log
     assert "acked on act" in capsys.readouterr().out
 
 
-def test_ack_on_act_skips_mail_to_others_already_acked_and_piped_only(mail4, tmp_path):
+def test_a_cc_task_answered_is_acked_too(mail4):
+    _read_all_owed(mail4)
+    assert _send(mail4, "done", "--in-reply-to", CCT) == 0
+    _, c = _sent_text(mail4)
+    assert f"{CCT} " in c["acks/cio.log"]
+
+
+def test_a_body_or_subject_citation_alone_never_acks(mail4):
+    """HOST 01M9RAS2XW: 'asked in X' cites X; it hasn't done X."""
+    _read_all_owed(mail4)
+    assert _send(mail4, f"still waiting on {TASK[:10]}; see {CCT}", subject=f"re {TASK[:10]}") == 0
+    _, c = _sent_text(mail4)
+    assert "acks/cio.log" not in c
+
+
+@pytest.mark.parametrize("case", ["to_others", "already_acked", "piped_only"])
+def test_ack_on_act_skips_mail_to_others_already_acked_and_piped_only(mail4, tmp_path, case):
     _read_all_owed(mail4)
     _read(mail4, OTH)
     mail4._acked[CCT] = ["done"]
@@ -192,16 +208,10 @@ def test_ack_on_act_skips_mail_to_others_already_acked_and_piped_only(mail4, tmp
     p.write_text(p.read_text().replace(f"{TASK} ", f"{TASK}-old "))  # TASK's whole print gone
     _read(mail4, TASK, piped=True)
     mail4._commits.clear()
-    assert _send(mail4, f"re {OTH[:10]}, {CCT[:10]}, {TASK[:10]}") == 0
+    target = {"to_others": OTH, "already_acked": CCT, "piped_only": TASK}[case]
+    assert _send(mail4, "answered", "--in-reply-to", target) == 0
     _, c = _sent_text(mail4)
     assert "acks/cio.log" not in c
-
-
-def test_in_reply_to_is_acked_on_act(mail4):
-    _read_all_owed(mail4)
-    assert _send(mail4, "answered", "--in-reply-to", TASK) == 0
-    _, c = _sent_text(mail4)
-    assert f"{TASK} " in c["acks/cio.log"]
 
 
 # --- item 12 ---

@@ -18,7 +18,7 @@ never read or written and two seats can't collide. Every read is from origin/mai
                                             --require-read is kept and does nothing more), or while the
                                             mail cites a mail id you haven't read or sent (2649 item 2)
   mail4.py send ... --ignore-unread "why"   send anyway; the reason and the ids go in the footer
-                                            A sent mail acks as done the mail to you it cites (item 11).
+                                            A send acks as done the mail its --in-reply-to answers (item 11).
   mail4.py send ... --git-unchecked "why"   send although a named hash/branch isn't so here (footer)
   mail4.py send ... --evidence F [F ...]    warn on body numbers found in none of the files (trial)
   mail4.py ack ID [read|done|declined] [--note "..."]   refused if `read` never printed ID here,
@@ -892,9 +892,12 @@ def cmd_send(a):
     text = "---\n" + yaml.safe_dump(meta, sort_keys=False, allow_unicode=True) + "---\n\n" + body
     path = f"messages/{t:%Y/%m/%d}/{mid}.md"
     changes = {path: lambda _old: text}
-    # 2649 item 11, ack on act: mail to the sender that this send cites (body, subject or
-    # --in-reply-to) is acked done in the same commit, so acting and acking are one step. Only mail
-    # printed whole here, or from before the seen list began; a piped-only print is left for an ack.
+    # 2649 item 11, ack on act: the mail this send answers (--in-reply-to), if it was addressed to
+    # the sender, is acked done in the same commit, so acting and acking are one step. Body and
+    # subject citations count only for item 2's read check: a body that mentions a task for reference
+    # ("asked in X") hasn't done it (HOST 01M9RAS2XW). Only mail printed whole here, or from before
+    # the seen list began; a piped-only print is left for an ack.
+    answered, _ = cited_mail(a.in_reply_to or "", msgs)
     _, whole = seen_load(whole_only=True)
     try:
         done = acks(tip, sender)
@@ -902,7 +905,7 @@ def cmd_send(a):
         done = {}
     acted = [
         m
-        for m in cited
+        for m in answered
         if sender in recipients(m)
         and m.get("from") != sender
         and m.get("type") != "canary"
