@@ -12,6 +12,8 @@ import logging
 import re
 from typing import Any, List, Pattern
 
+from services.infrastructure.logging import secret_shapes as _SHAPES
+
 
 class URLRedactionFilter(logging.Filter):
     """
@@ -59,6 +61,16 @@ class URLRedactionFilter(logging.Filter):
     # ordinary line survives.
     QUERY_ONLY_PARAMS: List[str] = ["code", "state"]
 
+    # Issue 2640: header names whose value is a credential, matched in the colon form
+    # (``Name: value`` or ``"Name": "value"``). "authorization" also matches
+    # "Proxy-Authorization".
+    SENSITIVE_HEADER_NAMES: List[str] = ["authorization", "x-api-key", "api-key"]
+    # What a line becomes when the 2640 steps fail on it (see ``redact_message``).
+    UNCHECKED_LINE = "[REDACTED: this log line could not be checked for secrets]"
+
+    # Scheme words kept in front of a masked header value (lower case).
+    AUTH_SCHEMES = frozenset({"bearer", "basic", "digest", "token", "negotiate", "apikey"})
+
     # Compiled regex pattern for efficient matching
     # Matches: param_name=value (where value continues until & or end of string/whitespace)
     _redaction_pattern: Pattern = None
@@ -88,6 +100,22 @@ class URLRedactionFilter(logging.Filter):
         self._query_only_pattern = re.compile(
             rf"([?&](?:{query_only})=){done}([^&\s]+)", re.IGNORECASE
         )
+        # Issue 2640: three more forms a secret takes in a log line.
+        # 1. A header written with a colon, with or without a scheme word, bare or as a
+        #    JSON pair: the value is masked and the name and scheme are kept.
+        header_names = "|".join(self.SENSITIVE_HEADER_NAMES)
+        self._header_pattern = re.compile(
+            rf"((?:{header_names})[\"']?\s*:\s*[\"']?)" r"([^\s\"',;]+)(?:([ \t]+)([^\s\"',;]+))?",
+            re.IGNORECASE,
+        )
+        # 2. A bearer value anywhere. Sixteen characters or more, so "bearer token" in
+        #    prose is left alone.
+        self._bearer_pattern = re.compile(
+            r"(\bBearer[ \t]+)([A-Za-z0-9._~+/=-]{16,})", re.IGNORECASE
+        )
+        # 3. A token's own shape, wherever it appears: the shapes the credential guards
+        #    refuse in a committed file.
+        self._shape_patterns = (_SHAPES.PREFIXED_KEY, _SHAPES.EXTRA_KEY)
 
     def redact_message(self, message: str) -> str:
         """
@@ -104,7 +132,39 @@ class URLRedactionFilter(logging.Filter):
 
         # Replace all matches with param_name=[REDACTED]
         redacted = self._redaction_pattern.sub(r"\1[REDACTED]", str(message))
-        return self._query_only_pattern.sub(r"\1[REDACTED]", redacted)
+        redacted = self._query_only_pattern.sub(r"\1[REDACTED]", redacted)
+        try:
+            redacted = self._header_pattern.sub(self._mask_header, redacted)
+            redacted = self._bearer_pattern.sub(r"\1[REDACTED]", redacted)
+            for pattern in self._shape_patterns:
+                redacted = pattern.sub(self._mask_shape, redacted)
+        except Exception:
+            # HOST, 2026-12-12: these steps must never raise and never let a line through
+            # unchecked. A line they could not check is replaced whole by a fixed marker:
+            # the record is still written, and nothing in it can be a secret.
+            return self.UNCHECKED_LINE
+        return redacted
+
+    def _mask_header(self, match: "re.Match[str]") -> str:
+        """``Name: value`` or ``Name: scheme value``. A known scheme word is kept and the
+        token after it masked. Anything else in first place is the value and is masked;
+        a long token after it is masked too, so an unknown scheme does not uncover its
+        value. Short words after the value are prose and stay."""
+        lead, first, gap, second = match.group(1), match.group(2), match.group(3), match.group(4)
+        if first.lower() in self.AUTH_SCHEMES:
+            if second is None:
+                return match.group(0)
+            return f"{lead}{first}{gap}[REDACTED]"
+        if second is not None and len(second) >= 16:
+            return f"{lead}[REDACTED]{gap}[REDACTED]"
+        return f"{lead}[REDACTED]{gap or ''}{second or ''}"
+
+    @staticmethod
+    def _mask_shape(match: "re.Match[str]") -> str:
+        """A token-shaped run becomes the marker, unless it is a log event name (the
+        guards' own rule: no digit and no upper-case letter anywhere)."""
+        found = match.group(0)
+        return found if _SHAPES.is_identifier(found) else "[REDACTED]"
 
     def filter(self, record: logging.LogRecord) -> bool:
         """
