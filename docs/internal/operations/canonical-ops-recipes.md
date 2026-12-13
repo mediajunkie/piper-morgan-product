@@ -696,6 +696,21 @@ The rule:
      pull request; the push to main is the landing, and point 1 follows. "That same commit" means the
      pushed tip is the tested one: a seat that merges main in after the green run has a new tip, and
      re-runs the draft pull request before landing (HOST 01M9K8CER2);
+   - **when main has moved since the green run** (it always has during the day: a run takes about half an
+     hour and main moves about once a minute), merge main in and push the merge. The hook passes a tip with
+     no run of its own only when it is exactly "main plus the tested commit's own changes" (2026-12-12,
+     2651's landing; Arch 01M9PFN720, HOST 01M9PFN6ZK and 01M9PFPQVQ). With T the tested commit, M the
+     main tip being replaced, P the pushed tip and B the merge-base of T and M:
+     1. T is under P, its newest completed Tests run is a success, and the run names T's own sha;
+     2. every path that differs between M and P is one T changed since B; every path T changed is, in P,
+        exactly what T has; and main changed none of those paths since B;
+     3. `alembic/` is the same in T and P, so main gained no migration after T;
+     4. no file under `scripts/git-hooks/` or `.github/workflows/`, and not `scripts/check_custody_trailer.py`,
+        differs between T and P.
+     Anything else is refused, naming the path and the rule; the way through is then a fresh run on the
+     merged tip. A completed run on P itself that failed is refused without looking for T. Each use is
+     logged as `outcome=migration-green-ancestor tested=<T> run=<id> tip=<P> merged=<commits on top>`,
+     and a refusal as `migration-ancestor-refused`;
    - main never takes the migration first and is fixed after. The promotion gate is the backstop.
    Arch ruled on 12-11 (01M9K6NWP3) that no ruleset can enforce it here: both rulesets carry only
    `deletion` and `non_fast_forward`, and a required status check can't be scoped to `alembic/`. So the
@@ -703,7 +718,7 @@ The rule:
    unless the newest completed Tests run for the pushed tip is a success (`gh run list --workflow test.yml --commit <tip> --status completed --limit 1`). A run still in progress isn't counted: with no completed run the push refuses, and with an earlier green one it passes (HOST 01M9K8E3QT). It
    fails closed: if the runs can't be read, the migration waits. There is no override variable; a
    `--no-verify` push is the only way past, and `scripts/no-verify-count.py` counts it. Logged as
-   `outcome=migration-green`, `migration-refused` or `migration-unreadable-refused`.
+   `outcome=migration-green`, `migration-green-ancestor`, `migration-refused`, `migration-ancestor-refused` or `migration-unreadable-refused`.
 
 **Tests do not use this database (xian approved a second test database on 2026-12-04; Arch, HOST and CIO
 ruled the shape, and Arch ruled the same day that tests never default to a database a person uses).** A
