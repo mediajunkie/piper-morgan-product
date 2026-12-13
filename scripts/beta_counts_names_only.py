@@ -137,6 +137,8 @@ QUERIES = [
         "AND conversation_context::text NOT IN ('{}', 'null')",
     ),
     ("account_spend_split.rows", "SELECT count(*) FROM account_spend_split"),
+    # HOST, 12-13: the number of accounts, to read the split's row count against.
+    ("users.rows", "SELECT count(*) FROM users"),
     # Issue 2643 (HOST, 12-12): numbers only, to compare with the prune job's dry-run count.
     ("mcp_oauth_clients.rows", "SELECT count(*) FROM mcp_oauth_clients"),
     (
