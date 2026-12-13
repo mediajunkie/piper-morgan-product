@@ -112,7 +112,7 @@ caption: ''
 - 2468 (the defect filed within the hour, beat 5) is still OPEN. Write "an agent filed a defect", not that it was fixed.
 - 2457 CLOSED Dec 5 07:47 PT, 2282 CLOSED Dec 4 17:43 PT and 2476 CLOSED Dec 2. These match the notes above.
 - The 12-12 post ("Taking Out the Tripwire") had not published as of the 12-12 STOP. Its tease points here. If it runs later than 12-17, the "already told elsewhere" line about it still holds, but check the order of the two posts.
-- Invited testers since Dec 7: no count in the repo yet. Comms asked HOST for a count only (no names) so the ending can say what's true. Until that's answered, don't write that a tester has arrived.
+- Invited testers since Dec 7: no count in the repo yet. No seat can read the count: it lives in the beta database, and live reads are yours (HOST, 12-13). It's on Exec's card: of the six invited, how many created an account, and did any send a chat turn, read on a stated date. Your own look at the admin Usage page answers it too. Until then, don't write that a tester has arrived.
 - Since the dateline, Dec 12: the Terms now name exactly what Piper asks before deleting, and every kind was checked on beta. That belongs to the Ship, not here.
 
 ## Possible angles
