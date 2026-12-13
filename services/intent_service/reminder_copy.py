@@ -26,16 +26,18 @@ CXO's two rulings (the issue's copy comment and her 10-16 08:16 memo):
    10-16 instruction "Tell me which one." is retired.)
 
 2. **One noun.** #2219 (CXO 2026-11-05 19:25) superseded #2046's default: the
-   list, the confirm and the result say "todo" (the page is titled "Todos"),
+   list, the confirm and the result say "to-do" (the page is titled "To-dos"),
    unless the person said "reminder" or "remind", and their own word always
-   wins. One spelling, "todo", no hyphen. A one-item delete confirm reads
-   ``Delete the todo "buy milk"? (yes/no)``, or ``Delete the reminder …`` when
-   the person said reminder.
+   wins. One spelling, "to-do", with the hyphen, everywhere a person reads it
+   (issue 2655, CXO 2026-12-12, mail 01M9PFH5AA: #2219 had fixed "todo", no
+   hyphen, while the product had no public word; the Terms and the pages now say
+   "to-do"). A one-item delete confirm reads ``Delete the to-do "buy milk"?
+   (yes/no)``, or ``Delete the reminder …`` when the person said reminder.
 
 The noun VALUE follows the codebase's existing convention (#1569,
 ``reminder_clear.ClearAsk.noun`` / ``delete_todo_pick``): ``"reminder"`` or
 ``"todo"``. :func:`noun_word` is the display spelling CXO's copy uses
-("todo"). Detection is a word-SET check over the user's message, never a
+("to-do"). Detection is a word-SET check over the user's message, never a
 message-parsing regex (``TestExtractionPatternRatchet``).
 """
 
@@ -105,8 +107,23 @@ def conversation_noun(message: Optional[str], last_list_kind: Optional[str]) -> 
 
 
 def noun_word(noun: str) -> str:
-    """Display spelling: "reminder" | "todo" (#2219: no hyphen, everywhere)."""
-    return "todo" if noun == "todo" else "reminder"
+    """Display spelling: "reminder" | "to-do".
+
+    Issue 2655 (CXO 2026-12-12, mail 01M9PFH5AA) reversed #2219's "no hyphen,
+    everywhere": the Terms and the pages now say "to-do", so the rule is the same shape
+    pointing the other way: one spelling, "to-do", with the hyphen, everywhere a person
+    reads it. The noun VALUE (``"todo"``) is a key and is not respelled."""
+    return "to-do" if noun == "todo" else "reminder"
+
+
+def kind_words(kind: Optional[str]) -> str:
+    """Display spelling of a list kind: "active todos" reads "active to-dos" (issue
+    2655). The kind VALUE is a key that the router's session snapshot also reads
+    (``snapshot_assembly``), so it is never respelled; only what a person reads is."""
+    return " ".join(
+        "to-dos" if word == "todos" else "to-do" if word == "todo" else word
+        for word in (kind or "").split()
+    )
 
 
 def noun_plural(noun: str) -> str:

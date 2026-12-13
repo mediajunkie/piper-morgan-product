@@ -146,7 +146,7 @@ async def test_plain_delete_name_with_another_position_re_asks(plain):
     assert result.message == _PLAIN_CONFLICT
     assert plain["deleted"] == []
     confirm = await _turn(service, plain, "2")
-    assert confirm.message == 'Delete the todo "call 3 vendors"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call 3 vendors"? (yes/no)'
 
 
 @pytest.mark.asyncio
@@ -164,7 +164,7 @@ async def test_plain_readings_that_agree_bind_as_before(plain):
     service = _service("delete_todo")
     await _turn(service, plain, "delete the call todos")
     confirm = await _turn(service, plain, "call 4 people")
-    assert confirm.message == 'Delete the todo "call 4 people"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call 4 people"? (yes/no)'
 
 
 @pytest.mark.asyncio
@@ -172,12 +172,12 @@ async def test_plain_name_only_and_number_only_bind_as_before(plain):
     service = _service("delete_todo")
     await _turn(service, plain, "delete the call todos")
     confirm = await _turn(service, plain, "call the bank")
-    assert confirm.message == 'Delete the todo "call the bank"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call the bank"? (yes/no)'
     service = _service("delete_todo")
     plain["sid"] = f"e2e-2316-{uuid4()}"
     await _turn(service, plain, "delete the call todos")
     confirm = await _turn(service, plain, "3")
-    assert confirm.message == 'Delete the todo "call the bank"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call the bank"? (yes/no)'
 
 
 # --- 1..k pick, complete --------------------------------------------------------------
@@ -210,7 +210,7 @@ async def test_labelled_delete_name_with_another_label_re_asks(shown):
     assert result.message == _SHOWN_CONFLICT
     assert shown["deleted"] == []
     confirm = await _turn(service, shown, "4")
-    assert confirm.message == 'Delete the todo "call 6 vendors"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call 6 vendors"? (yes/no)'
 
 
 @pytest.mark.asyncio
@@ -218,7 +218,7 @@ async def test_labelled_bare_and_hash_labels_still_bind(shown):
     service = _service("delete_todo")
     await _turn(service, shown, "delete the call todos")
     confirm = await _turn(service, shown, "#4")
-    assert confirm.message == 'Delete the todo "call 6 vendors"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call 6 vendors"? (yes/no)'
 
 
 # --- labelled pick, complete --------------------------------------------------------------
@@ -272,7 +272,7 @@ async def test_a_name_whose_number_is_no_label_binds_its_line_on_delete(shown_no
     pick = await _turn(service, shown_no_label, "delete the call todos")
     assert pick.message.splitlines()[1:3] == ["2. call mom", "4. call 3 vendors"]
     confirm = await _turn(service, shown_no_label, "call 3 vendors")
-    assert confirm.message == 'Delete the todo "call 3 vendors"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call 3 vendors"? (yes/no)'
 
 
 @pytest.mark.asyncio
@@ -303,7 +303,7 @@ async def test_the_last_one_binds_by_position_over_a_last_call_title(last_call):
     service = _service("delete_todo")
     await _turn(service, last_call, "delete the call todos")
     confirm = await _turn(service, last_call, "the last one")
-    assert confirm.message == 'Delete the todo "call the bank"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call the bank"? (yes/no)'
 
 
 @pytest.mark.asyncio
@@ -316,4 +316,4 @@ async def test_the_last_call_in_full_asks_which(last_call):
     )
     assert last_call["deleted"] == []
     confirm = await _turn(service, last_call, "1")
-    assert confirm.message == 'Delete the todo "last call"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "last call"? (yes/no)'

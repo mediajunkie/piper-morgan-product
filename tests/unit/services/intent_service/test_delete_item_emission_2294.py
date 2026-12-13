@@ -150,7 +150,7 @@ async def test_kind_choice_todos_shows_the_todo_list_with_the_armed_delete_quest
     todo_boundary,
 ):
     out = await _ask_then(_service(), f"e2e-2321-todos-{uuid4().hex[:8]}", "todos")
-    assert out.message.startswith("I haven't shown you a numbered list yet. Here are your todos:")
+    assert out.message.startswith("I haven't shown you a numbered list yet. Here are your to-dos:")
     assert '"call the dentist"' in out.message
     assert out.message.endswith(
         "Which one should I delete? Say the number or the name, or 'never mind' "

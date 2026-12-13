@@ -153,7 +153,7 @@ class TestCompleteTodoClauseSplitAndOrdinalBinding:
 
         handlers.todo_service.complete_todo.assert_not_called()
         assert "couldn't find" in result.lower()
-        assert "show my todos" in result.lower()
+        assert "show my to-dos" in result.lower()
 
     @pytest.mark.asyncio
     async def test_quoted_title_with_and_is_not_split_and_still_completes(self, handlers):

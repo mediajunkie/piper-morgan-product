@@ -64,12 +64,12 @@ async def test_confirmation_teaches_that_the_reminder_lives_with_todos(handlers)
     """#1569 explanation-first: the message must say the reminder lives with
     the user's todos and names the Todos page as where to see it."""
     result = await _saved_reminder_message(handlers, "remind me tomorrow at 3pm to review the PR")
-    assert "lives with your todos" in result, (
+    assert "lives with your to-dos" in result, (
         "confirmation never teaches the unified reminders-are-todos model — "
         f"the user meets it as a surprise on /todos instead: {result!r}"
     )
     assert (
-        "Todos page" in result
+        "To-dos page" in result
     ), f"confirmation does not name WHERE the reminder is visible: {result!r}"
 
 

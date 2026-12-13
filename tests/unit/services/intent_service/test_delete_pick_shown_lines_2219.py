@@ -119,7 +119,7 @@ async def test_a_grouped_line_confirms_one_copy_with_its_count_and_says_whats_le
     service = _service()
     await service.process_intent(message="delete the second one", session_id=_SID, user_id=_USER)
     confirm = await service.process_intent(message="3", session_id=_SID, user_id=_USER)
-    assert confirm.message == 'Delete one of your 3 "review prs" todos? (yes/no)'
+    assert confirm.message == 'Delete one of your 3 "review prs" to-dos? (yes/no)'
     assert boundary["deleted"] == []
     done = await service.process_intent(message="yes", session_id=_SID, user_id=_USER)
     assert len(boundary["deleted"]) == 1
@@ -132,7 +132,7 @@ async def test_a_one_copy_line_keeps_the_one_item_confirm(boundary):
     service = _service()
     await service.process_intent(message="delete the second one", session_id=_SID, user_id=_USER)
     confirm = await service.process_intent(message="2", session_id=_SID, user_id=_USER)
-    assert confirm.message == 'Delete the todo "high task"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "high task"? (yes/no)'
     assert boundary["deleted"] == []
 
 
@@ -176,7 +176,7 @@ async def test_a_named_grouped_line_asks_one_of_your_n_on_the_gate_path(boundary
     confirm = await service.process_intent(
         message="delete the review prs todos", session_id=_SID, user_id=_USER
     )
-    assert confirm.message == 'Delete one of your 3 "review prs" todos? (yes/no)'
+    assert confirm.message == 'Delete one of your 3 "review prs" to-dos? (yes/no)'
     assert boundary["deleted"] == []
     done = await service.process_intent(message="yes", session_id=_SID, user_id=_USER)
     assert len(boundary["deleted"]) == 1
@@ -190,7 +190,7 @@ async def test_delete_todo_n_binds_the_line_shown_not_the_storage_row(boundary):
         message="delete todo 4", session_id=_SID, user_id=_USER
     )
     # Storage row 4 is a "review prs" copy; line 4 as shown is "zz one".
-    assert confirm.message == 'Delete the todo "zz one"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "zz one"? (yes/no)'
     assert boundary["deleted"] == []
 
 
@@ -200,4 +200,4 @@ async def test_delete_todo_n_on_a_grouped_line_says_its_count(boundary):
     confirm = await _gate_service().process_intent(
         message="delete todo 3", session_id=_SID, user_id=_USER
     )
-    assert confirm.message == 'Delete one of your 3 "review prs" todos? (yes/no)'
+    assert confirm.message == 'Delete one of your 3 "review prs" to-dos? (yes/no)'

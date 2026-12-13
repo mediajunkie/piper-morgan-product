@@ -145,7 +145,7 @@ async def test_next_answers_with_the_first_open_row_in_the_lists_order():
 async def test_next_with_no_open_todos_says_so():
     h = _handlers([_todo("a", completed=True)], OUTCOME_NEXT)
     reply = await h.handle_list_todos(_intent(), "s", USER)
-    assert reply.startswith("I checked your active todos and there are none.")
+    assert reply.startswith("I checked your active to-dos and there are none.")
 
 
 @pytest.mark.asyncio

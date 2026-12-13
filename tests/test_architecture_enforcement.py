@@ -4971,9 +4971,11 @@ class TestUnarmedAskSiteRatchet:
                 # name matching several todos now arms the #1987 pick (labelled after a
                 # shown list, 1..k otherwise) or the one-or-all question. The no-target
                 # "Which todo would you like to complete?" literal remains, so the
-                # fingerprint moved to it.
+                # fingerprint moved to it. Issue 2655 (CXO 2026-12-12): the same ask,
+                # respelled "to-do"; the census keeps the first 60 characters, so the
+                # row's text now ends before the "1". Count unchanged at 1.
                 1,
-                "Which todo would you like to complete? Try 'complete todo 1'",
+                "Which to-do would you like to complete? Try 'complete to-do ",
             ),
             # ---- MEASURED 2026-10-14 under the #2011 widening (Arch): scope
             # services/** minus standup/onboarding by name, after the #2011
@@ -5148,7 +5150,7 @@ class TestUnarmedAskSiteRatchet:
         hint, not a '?'. A '?' + whitespace + capital counts; a '?' followed
         by lowercase does not; the length/space floors still apply."""
         p = TestUnarmedAskSiteRatchet._interrogative
-        assert p("Which todo should I remove? Try: 'delete todo [number]'")
+        assert p("Which todo should I remove? Try: 'delete to-do [number]'")
         assert p("Want the guided version instead? Say 'my standup interview'.")
         assert p("Did you mean tomorrow?**")  # trailing closers still stripped, unchanged
         assert not p("the '?' character is not a question here")

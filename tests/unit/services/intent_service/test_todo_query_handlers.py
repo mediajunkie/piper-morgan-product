@@ -148,7 +148,7 @@ class TestTodoQueryHandlers:
 
         # Verify helpful message when no todos (grammar-conscious formatting - Issue #633-638)
         assert "empty" in result.lower() or "no" in result.lower() or "nothing" in result.lower()
-        assert "add todo" in result.lower()
+        assert "add to-do" in result.lower()
 
     @pytest.mark.asyncio
     async def test_next_todo_includes_priority_icon(self, handlers, mock_todo_service):

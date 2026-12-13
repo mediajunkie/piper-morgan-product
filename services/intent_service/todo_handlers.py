@@ -51,6 +51,7 @@ from services.intent_service.reminder_copy import (
     copy_noun,
     delete_confirm_question,
     delete_no_list_lead,
+    kind_words,
     noun_plural,
     noun_word,
 )
@@ -821,7 +822,7 @@ def _reminder_saved_message(text: str, reminder_dt, time_label: str, user_tz=Non
         f"Reminder saved: **{text}** "
         f"(scheduled for {schedule_label}).\n\n"
         f"📅 {time_display}\n\n"
-        f"It lives with your todos (you'll see it on the Todos page) "
+        f"It lives with your to-dos (you'll see it on the To-dos page) "
         f"and I'll surface it in conversation once it's due."
     )
 
@@ -1076,7 +1077,7 @@ class TodoIntentHandlers:
             name_pool = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
             pool_kind = "active todos"
         if not name_pool:
-            return (f"You have no {pool_kind} to mark done.", False)
+            return (f"You have no {kind_words(pool_kind)} to mark done.", False)
         numbered = self._recall_numbered_list(session_id, principal or user_id)
         ordinal_pool, ordinal_kind, shown_lines = await self._ordinal_pool(
             numbered, name_pool, pool_kind, user_id, open_only=True
@@ -1157,12 +1158,10 @@ class TodoIntentHandlers:
             first = unresolved[0]
             if _is_positional(first):
                 n = re.sub(r"^#", "", first.strip())
-                head = (
-                    f"There's no number {n} in your {listing_kind}. You have {len(listing_pool)}:"
-                )
+                head = f"There's no number {n} in your {kind_words(listing_kind)}. You have {len(listing_pool)}:"
             else:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
-                head = f'I couldn\'t find "{name}" in your {listing_kind}. You have:'
+                head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
             lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
             if len(listing_pool) > 10:
                 lines.append(f"…and {len(listing_pool) - 10} more.")
@@ -1221,7 +1220,7 @@ class TodoIntentHandlers:
                     "Todo completed via router target", todo_id=str(picked[0].id), user_id=user_id
                 )
                 return format_todo_completed_conscious(completed), False
-            return ("I couldn't complete that todo. It might have been deleted.", False)
+            return ("I couldn't complete that to-do. It might have been deleted.", False)
 
         # ── two or more, a carve-out, or one loosely bound item: the mutation
         #    boundary asks, enumerating ──
@@ -1267,7 +1266,7 @@ class TodoIntentHandlers:
                 )
             return (
                 "I can mark several at once, but I need a session to confirm first. "
-                "Try them one at a time: 'complete todo 1'.",
+                "Try them one at a time: 'complete to-do 1'.",
                 False,
             )
         offer_service.set_pending_offer(
@@ -1540,7 +1539,7 @@ class TodoIntentHandlers:
             name_pool = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
             pool_kind = "active todos"
         if not name_pool:
-            return (f"You have no {pool_kind} to delete.", False)
+            return (f"You have no {kind_words(pool_kind)} to delete.", False)
         numbered = self._recall_numbered_list(session_id, principal or user_id)
         ordinal_pool, ordinal_kind, shown_lines = await self._ordinal_pool(
             numbered, name_pool, pool_kind, user_id, open_only=False
@@ -1594,12 +1593,10 @@ class TodoIntentHandlers:
             first = unresolved[0]
             if _is_positional(first):
                 n = re.sub(r"^#", "", first.strip())
-                head = (
-                    f"There's no number {n} in your {listing_kind}. You have {len(listing_pool)}:"
-                )
+                head = f"There's no number {n} in your {kind_words(listing_kind)}. You have {len(listing_pool)}:"
             else:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
-                head = f'I couldn\'t find "{name}" in your {listing_kind}. You have:'
+                head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
             lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
             if len(listing_pool) > 10:
                 lines.append(f"…and {len(listing_pool) - 10} more.")
@@ -1729,7 +1726,7 @@ class TodoIntentHandlers:
             # No way to bind the answer — never arm what nothing can pop.
             return (
                 "I can delete several at once, but I need a session to confirm first. "
-                "Try them one at a time: 'delete todo 1'.",
+                "Try them one at a time: 'delete to-do 1'.",
                 False,
             )
         offer_service.set_pending_offer(
@@ -2234,9 +2231,7 @@ class TodoIntentHandlers:
                     f"I saved {len(created)} of {len(items)}: {names}. The rest didn't save — "
                     "it may be a temporary issue; say the missing ones again and I'll add them."
                 )
-            return (
-                "I had trouble saving those todos — it may be a temporary issue. You can try again."
-            )
+            return "I had trouble saving those to-dos — it may be a temporary issue. You can try again."
         self._park_created_activities(session_id, user_id, created, "todo")
         logger.info(
             "Todos created from router items",
@@ -2340,7 +2335,7 @@ class TodoIntentHandlers:
             )
         text = titles[0] if titles else ""
         if not text:
-            return "I didn't catch what you'd like me to add. Could you try: 'add todo: [description]'?"
+            return "I didn't catch what you'd like me to add. Could you try: 'add to-do: [description]'?"
 
         # Parse optional priority
         priority = self._extract_priority(original_message)
@@ -2384,7 +2379,7 @@ class TodoIntentHandlers:
         # route's degradation boundary instead of masquerading as "a temporary issue".
         except (SQLAlchemyError, OSError) as e:
             logger.error("Todo creation failed", error=str(e), user_id=user_id, exc_info=True)
-            return "I had trouble saving that todo — it may be a temporary issue. You can try again, or rephrase with 'add todo: [your task]'."
+            return "I had trouble saving that to-do — it may be a temporary issue. You can try again, or rephrase with 'add to-do: [your task]'."
 
     def _arm_time_question(
         self,
@@ -2586,7 +2581,7 @@ class TodoIntentHandlers:
             )
             return (
                 "I had trouble saving that reminder. "
-                "You can try again, or use 'add todo: [your task]' as a fallback."
+                "You can try again, or use 'add to-do: [your task]' as a fallback."
             )
 
     # Issue #1490: time expressions a reminder message may carry, shared by the
@@ -2799,8 +2794,8 @@ class TodoIntentHandlers:
                 open_todos = [t for t in todos if not _todo_is_done(t)]
                 if not open_todos:
                     return (
-                        "I checked your active todos and there are none. "
-                        "If something comes to mind, just say 'add todo: [task]'."
+                        "I checked your active to-dos and there are none. "
+                        "If something comes to mind, just say 'add to-do: [task]'."
                     )
                 return format_next_todo_line(open_todos)
             if selection.outcome == "completed":
@@ -2827,7 +2822,7 @@ class TodoIntentHandlers:
                 # #2151 TODO-CAP (CXO 10-23 17:55): a silent cap reads as the whole list.
                 # CXO 11-14: "todos", the noun the list's own header uses ("You
                 # have N open todos"); "tasks" changed the noun inside one reply.
-                reply = f"{reply}\n\nShowing your first {len(todos)} todos."
+                reply = f"{reply}\n\nShowing your first {len(todos)} to-dos."
             return reply
 
         # #1423: narrowed from `except Exception` — expected failures are DB-layer
@@ -2838,7 +2833,7 @@ class TodoIntentHandlers:
             # #2250's rule: the selector task must not dangle past a failed read.
             selector_task.cancel()
             logger.error("Todo list retrieval failed", error=str(e), user_id=user_id, exc_info=True)
-            return "I had trouble loading your todos right now. You can try 'show my todos' again in a moment, or add a new one with 'add todo: [task]'."
+            return "I had trouble loading your to-dos right now. You can try 'show my to-dos' again in a moment, or add a new one with 'add to-do: [task]'."
         except BaseException:
             # #2250 (Arch 13:13): a cancelled turn stays cancelled; never wait on the selector.
             if not selector_task.done():
@@ -2907,8 +2902,8 @@ class TodoIntentHandlers:
                 # categorical "nothing pending" (which would imply "nothing
                 # pending in your life").
                 return (
-                    "I checked your active todos and there are none. "
-                    "If something comes to mind, just say 'add todo: [task]'."
+                    "I checked your active to-dos and there are none. "
+                    "If something comes to mind, just say 'add to-do: [task]'."
                 )
 
             # Get the first todo (highest priority due to sorting in repository)
@@ -2919,7 +2914,7 @@ class TodoIntentHandlers:
 
         except Exception as e:
             logger.error("Next todo retrieval failed", error=str(e), user_id=user_id, exc_info=True)
-            return "I had trouble finding your next todo right now. You can try 'show my todos' to see your full list, or ask again in a moment."
+            return "I had trouble finding your next to-do right now. You can try 'show my to-dos' to see your full list, or ask again in a moment."
 
     async def handle_complete_todo(
         self,
@@ -2963,8 +2958,8 @@ class TodoIntentHandlers:
 
             if not todos:
                 return _reply(
-                    "You don't have any active todos to complete. "
-                    "Add one with 'add todo: [task]' first."
+                    "You don't have any active to-dos to complete. "
+                    "Add one with 'add to-do: [task]' first."
                 )
 
             # #2219 Gap A (Arch 11-06 17:52; PA's served run on 34efff2af8): after a
@@ -2983,8 +2978,8 @@ class TodoIntentHandlers:
                 line = shown_lines[line_idx] if 0 <= line_idx < len(shown_lines) else []
                 if not line:
                     return _reply(
-                        f"I couldn't find todo #{todo_number} on the list I showed you. "
-                        "Say 'show my todos' to see it again."
+                        f"I couldn't find to-do #{todo_number} on the list I showed you. "
+                        "Say 'show my to-dos' to see it again."
                     )
                 if len(line) > 1:
                     question, _armed = self._ask_group_line(
@@ -3003,22 +2998,22 @@ class TodoIntentHandlers:
                     idx = int(todo_number) - 1
                     if idx < 0 or idx >= len(todos):
                         return _reply(
-                            f"I couldn't find todo #{todo_number}. "
-                            f"You have {len(todos)} active todo{'s' if len(todos) != 1 else ''}."  # #2129
+                            f"I couldn't find to-do #{todo_number}. "
+                            f"You have {len(todos)} active to-do{'s' if len(todos) != 1 else ''}."  # #2129
                         )
                     todo = todos[idx]
                 except ValueError:
                     return _reply(
                         f"'{todo_number}' doesn't look like a number. "
-                        "Try: 'mark todo 1 as complete'"
+                        "Try: 'mark to-do 1 as complete'"
                     )
             else:
                 # Path 2: Fuzzy text matching (Issue #904)
                 completion_text = self._extract_completion_text(primary_message)
                 if not completion_text:
                     return _reply(
-                        "Which todo would you like to complete? "
-                        "Try 'complete todo 1' or 'complete the [description]'."
+                        "Which to-do would you like to complete? "
+                        "Try 'complete to-do 1' or 'complete the [description]'."
                     )
 
                 if _is_pronoun_only_target(completion_text):
@@ -3146,14 +3141,14 @@ class TodoIntentHandlers:
 
                 if todo is None:
                     return _reply(
-                        f"I couldn't find a todo matching '{completion_text}'. "
-                        "Try 'show my todos' to see your list, then "
-                        "'complete todo [number]'."
+                        f"I couldn't find a to-do matching '{completion_text}'. "
+                        "Try 'show my to-dos' to see your list, then "
+                        "'complete to-do [number]'."
                     )
 
             if todo is None:  # every branch above returned or bound; this narrows the type (1947)
                 return _reply(
-                    "I couldn't work out which todo you meant. Try 'show my todos' first."
+                    "I couldn't work out which to-do you meant. Try 'show my to-dos' first."
                 )
 
             # Mark as complete
@@ -3167,13 +3162,13 @@ class TodoIntentHandlers:
                 logger.info("Todo completed", todo_id=str(todo.id), user_id=user_id)
                 return _reply(format_todo_completed_conscious(completed_todo))
             else:
-                return _reply("I couldn't complete that todo. It might have been deleted.")
+                return _reply("I couldn't complete that to-do. It might have been deleted.")
 
         except Exception as e:
             logger.error("Todo completion failed", error=str(e), user_id=user_id, exc_info=True)
             return _reply(
                 "I had trouble marking that as complete. You can try again with "
-                "'complete todo [number]', or say 'show my todos' to check the list first."
+                "'complete to-do [number]', or say 'show my to-dos' to check the list first."
             )
 
     async def handle_delete_todo(
@@ -3211,7 +3206,7 @@ class TodoIntentHandlers:
                 )
             except Exception as e:  # silent-ok: error-logged with exc_info; user gets honest failure copy, no silent default (#1666 gate path)
                 logger.error("Todo deletion failed", error=str(e), user_id=user_id, exc_info=True)
-                return "I had trouble removing that todo. You can try again with 'delete todo [number]', or say 'show my todos' to verify the list."
+                return "I had trouble removing that to-do. You can try again with 'delete to-do [number]', or say 'show my to-dos' to verify the list."
             # Issue 2046: the same result line the numbered leg says (D4), in
             # the noun the confirm used.
             _noun = _resolved.get("noun") or "reminder"
@@ -3284,7 +3279,7 @@ class TodoIntentHandlers:
             )
             if armed is not None:
                 return armed
-            return "Tell me which todo to remove — 'delete todo [number]' works, or say 'show my todos' to see the list."
+            return "Tell me which to-do to remove — 'delete to-do [number]' works, or say 'show my to-dos' to see the list."
 
         try:
             # Get user's todo list to find the todo by position
@@ -3295,11 +3290,11 @@ class TodoIntentHandlers:
                 idx = int(todo_number) - 1
                 if idx < 0 or idx >= len(todos):
                     return (
-                        f"I couldn't find todo #{todo_number}. You have {len(todos)} active "
-                        f"todo{'s' if len(todos) != 1 else ''}."  # #2129
+                        f"I couldn't find to-do #{todo_number}. You have {len(todos)} active "
+                        f"to-do{'s' if len(todos) != 1 else ''}."  # #2129
                     )
             except ValueError:
-                return f"'{todo_number}' doesn't look like a number. Try: 'delete todo 1'"
+                return f"'{todo_number}' doesn't look like a number. Try: 'delete to-do 1'"
 
             # Get the todo at that position
             todo = todos[idx]
@@ -3313,11 +3308,11 @@ class TodoIntentHandlers:
                 logger.info("Todo deleted", todo_id=str(todo.id), user_id=user_id)
                 return format_todo_deleted_conscious(todo_text)
             else:
-                return "I couldn't delete that todo. It might have already been removed."
+                return "I couldn't delete that to-do. It might have already been removed."
 
         except Exception as e:
             logger.error("Todo deletion failed", error=str(e), user_id=user_id, exc_info=True)
-            return "I had trouble removing that todo. You can try again with 'delete todo [number]', or say 'show my todos' to verify the list."
+            return "I had trouble removing that to-do. You can try again with 'delete to-do [number]', or say 'show my to-dos' to verify the list."
 
     # #1693: the create-todo command TOKEN — 'todo', 'to-do', or 'to do'.
     # Accepted in the command position ONLY (the pattern lead-in), never by
@@ -3588,8 +3583,12 @@ class TodoIntentHandlers:
 
     def _extract_todo_id(self, message: str) -> Optional[str]:
         """Extract todo ID from message (by number)."""
-        # Try "todo N" or "todo #N" pattern
-        match = re.search(r"todo\s+#?(\d+)", message, re.IGNORECASE)
+        # Try "todo N", "to-do N" or "todo #N". Issue 2655 (Arch 01M9PGZ78N): the
+        # optional hyphen reads the spelling Piper's own replies now teach. Not
+        # ``to[-\s]?do``: "I need to do 3 things" must not read as number 3.
+        # Deletion candidate (1943 router-argument list): the router's targets
+        # already carry this number.
+        match = re.search(r"to-?do\s+#?(\d+)", message, re.IGNORECASE)
         if match:
             return match.group(1)
 

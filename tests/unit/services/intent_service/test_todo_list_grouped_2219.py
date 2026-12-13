@@ -54,7 +54,7 @@ def test_the_empty_list_line_is_unchanged():
 
 def test_a_complete_confirm_says_the_noun_the_person_used():
     targets = ["review prs"] * 3
-    assert _batch_confirm_question(targets, [], "todo").startswith("Complete 3 todos:")
+    assert _batch_confirm_question(targets, [], "todo").startswith("Complete 3 to-dos:")
     assert _batch_confirm_question(targets, [], "reminder").startswith("Complete 3 reminders:")
 
 
@@ -62,7 +62,7 @@ def test_todo_is_the_default_and_the_persons_word_wins():
     """CXO 2026-11-05 19:25: "todo" by default, no hyphen; "reminder" or "remind" wins."""
     from services.intent_service.reminder_copy import copy_noun
 
-    assert _confirm_question("Complete", ["a", "b"], []).startswith("Complete 2 todos:")
+    assert _confirm_question("Complete", ["a", "b"], []).startswith("Complete 2 to-dos:")
     assert copy_noun("Complete the PR review todo") == "todo"
     assert copy_noun("delete the first reminder") == "reminder"
     assert copy_noun("remind me to call mom") == "reminder"

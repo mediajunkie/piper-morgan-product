@@ -260,7 +260,7 @@ async def test_a_floor_category_destructive_write_writes_nothing(boundary):
     result = await service.process_intent(
         message="delete the high task todo", session_id=sid, user_id=_USER
     )
-    assert result.message == 'Delete the todo "high task"? (yes/no)'
+    assert result.message == 'Delete the to-do "high task"? (yes/no)'
     assert _wrote(boundary) == []
     await service.process_intent(message="yes", session_id=sid, user_id=_USER)
     assert boundary["deleted"] == [high]

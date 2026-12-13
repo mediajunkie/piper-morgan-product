@@ -80,7 +80,7 @@ SINGLE_REPLY = (
 )
 MILK_CONFIRM = 'Delete the reminder "buy milk"? (yes/no)'
 # #2219 (CXO 2026-11-05 19:25): "todo" when the person named neither noun.
-MILK_CONFIRM_TODO = 'Delete the todo "buy milk"? (yes/no)'
+MILK_CONFIRM_TODO = 'Delete the to-do "buy milk"? (yes/no)'
 
 
 def _todo(text, reminder_hours=None):
@@ -301,7 +301,7 @@ class TestTargetsPathNoListShown:
     async def test_the_user_said_to_do(self, intent_service, rows):
         result = await _delete(intent_service, "delete the first two to-dos", ["1-2"])
         assert result.message.startswith(
-            "I haven't shown you a numbered list yet. Here are your todos:\n\n"
+            "I haven't shown you a numbered list yet. Here are your to-dos:\n\n"
             '1. "water the plants"\n2. "buy milk"\n3. "call mom"\n\n'
         )
         assert result.message.endswith(
@@ -439,7 +439,7 @@ class TestOtherEntryPaths:
         out = await self._bound_clear(
             intent_service, store, monkeypatch, None, "clear the first two todos"
         )
-        assert out["message"].startswith('You want to clear the todo "')
+        assert out["message"].startswith('You want to clear the to-do "')
 
     async def test_complete_shows_the_list_never_no_number(
         self, intent_service, store, todo_service, session_ctx, rows
@@ -483,7 +483,7 @@ class TestOneConfirmForm:
             _intent("delete buy milk"), intent_service.todo_handlers, UUID(_USER)
         )
         assert gate.offer.question == MILK_CONFIRM_TODO
-        assert 'won\'t delete the todo "buy milk"' in gate.offer.offer["decline_message"]
+        assert 'won\'t delete the to-do "buy milk"' in gate.offer.offer["decline_message"]
 
     async def test_by_title_yes_says_reminder(self, intent_service, todo_service, rows):
         intent = _intent("delete buy milk")
@@ -493,7 +493,7 @@ class TestOneConfirmForm:
             intent, _SESSION, user_id=UUID(_USER)
         )
         assert (
-            msg == 'Deleted the todo "buy milk".'
+            msg == 'Deleted the to-do "buy milk".'
         )  # issue 2521 (CXO 2026-12-04): the one-item line
         todo_service.delete_todo.assert_awaited_once_with(
             todo_id=UUID(rows[1].id), user_id=UUID(_USER)
@@ -514,7 +514,7 @@ class TestOneConfirmForm:
         gate = await build_todo_delete_confirmation(
             intent, intent_service.todo_handlers, UUID(_USER)
         )
-        assert gate.offer.question == 'Delete the todo "buy milk"? (yes/no)'
+        assert gate.offer.question == 'Delete the to-do "buy milk"? (yes/no)'
         assert intent.context[RESOLVED_TODO_CONTEXT_KEY]["noun"] == "todo"
 
     async def test_bare_number_leg_says_the_one_form(self, intent_service):
