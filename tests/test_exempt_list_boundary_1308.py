@@ -12,7 +12,7 @@ WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 def _exempt_writable_routes():
     """Registered routes that are under an exempt prefix AND expose a write method."""
-    from services.auth.auth_middleware import DEFAULT_EXCLUDE_PATHS
+    from services.auth.auth_middleware import DEFAULT_EXCLUDE_PATHS, path_is_exempt
     from web.app import app
 
     out = []
@@ -21,9 +21,8 @@ def _exempt_writable_routes():
         methods = getattr(r, "methods", None) or set()
         if path is None:
             continue
-        exempt = any(
-            path == ex or path.startswith(ex.rstrip("/") + "/") for ex in DEFAULT_EXCLUDE_PATHS
-        )
+        # The middleware's own matcher (2610): this lint checks the list as it is enforced.
+        exempt = path_is_exempt(path, DEFAULT_EXCLUDE_PATHS)
         if exempt and (WRITE_METHODS & set(methods)):
             out.append((path, sorted(WRITE_METHODS & set(methods))))
     return out
