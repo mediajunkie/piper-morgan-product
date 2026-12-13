@@ -520,7 +520,7 @@ class TestEndToEndReadOnlyLegs:
         result = await live_service.process_intent(
             message="delete it", session_id=sid, user_id=_USER
         )
-        assert result.message.startswith("Which todo should I delete?\n1. ")
+        assert result.message.startswith("Which to-do should I delete?\n1. ")
         stored = _pending_offers(live_service).get(sid)
         assert stored["pending_action"]["kind"] == DELETE_PICK_KIND
         assert todo_boundary["deleted"] == []

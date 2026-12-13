@@ -430,7 +430,7 @@ class TestOtherEntryPaths:
         out = await self._bound_clear(
             intent_service, store, monkeypatch, VALUE_COMPLETE, "clear the first two reminders"
         )
-        assert out["message"] == "I couldn't complete that todo. It might have been deleted."
+        assert out["message"] == "I couldn't complete that to-do. It might have been deleted."
 
     async def test_the_clear_lead_follows_the_persons_noun(
         self, intent_service, store, todo_service, monkeypatch

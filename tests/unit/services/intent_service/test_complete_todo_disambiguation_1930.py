@@ -90,7 +90,7 @@ class TestAmbiguousTextTargetAsksWhich:
         )
 
         assert result == (
-            "Which todo should I complete?\n1. hydrate the plants\n2. hydrate the cat\n\n"
+            "Which to-do should I complete?\n1. hydrate the plants\n2. hydrate the cat\n\n"
             "Say the number or the name, or 'never mind' to leave them alone."
         )
         assert store.peek_pending_offer("session-1930-pick", str(user)) is not None

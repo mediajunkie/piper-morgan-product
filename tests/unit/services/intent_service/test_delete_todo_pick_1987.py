@@ -170,7 +170,7 @@ class TestRenderQuestion:
 
     def test_more_tail_names_the_count_and_the_full_list(self):
         q = render_pick_question("todo", ["a", "b"], more=3)
-        assert "(+3 more — say 'show my todos' for the full list.)" in q.splitlines()[-1]
+        assert "(+3 more — say 'show my to-dos' for the full list.)" in q.splitlines()[-1]
 
     def test_reasked_head(self):
         q = render_pick_question("reminder", ["a"], reasked=True)

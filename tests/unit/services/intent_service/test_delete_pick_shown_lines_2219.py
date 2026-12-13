@@ -94,7 +94,7 @@ def _service():
 
 
 _PICK = (
-    "Which todo should I delete?\n"
+    "Which to-do should I delete?\n"
     "1. urgent task (urgent)\n"
     "2. high task (high)\n"
     "3. review prs (×3)\n"
