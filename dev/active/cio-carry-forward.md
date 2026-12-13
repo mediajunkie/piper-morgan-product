@@ -20,8 +20,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **INCIDENT 12-13 11:36 (mine, closed):** 2637's first landing ran hook tests under git's inherited `GIT_DIR`. Three tests set the shared config to `core.bare=true` and `user=test`. Restored by hand by 11:37:11; reverted at 11:38; re-landed with a strip, a ceiling and a whole-config tripwire. Notices 01M9REQAP8 and 01M9RF92NX; issue comment 2637#issuecomment-7679612818; section 5 row "A check that runs code where it isn't run anywhere else". **Watch at each START:** `grep config-changed "$(git rev-parse --git-common-dir)/piper-prepush-smoke.log"`, plus the named-run outcomes.
 
-**Waiting on reads:**
-- 2671 (`cio/2671-cut-hash` `3d8dcc30ae`): Arch passed (01M9RH4Q2M); HOST's read asked (01M9RH37KB). Then land.
+**Waiting on reads:** none. 2671 landed and closed (12-13, HOST 01M9RHDE87).
 
 **Item 10, guard install route** (plan `docs/internal/operations/guard-install-route-setup-2026-12-11.md`): steps 1 to 6 CLOSED (switch pasted 10:38 12-12; HOST's check passed; my re-run 10:46: install test 49 passed, whats-armed 0 NOT ARMED; told 01M9NS8ZFG). **Step 7, dated: today's 16:07 fire** (a full day after 10:38): if no seat's commit or push broke, archive the old `.git/hooks` files with a dated suffix (never delete; a rename in `.git/hooks` of the shared common dir — check first whether that counts as an install under my card's "never" and ask HOST if so), tell Exec and HOST.
 - 2635 closes at the next piper-guards mod install (standing row 2635).
