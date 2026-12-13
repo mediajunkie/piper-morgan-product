@@ -67,6 +67,9 @@ TEST_ACCOUNT_NAMES = frozenset(
         "betaxian",
         "drive_test_1812",
         "mvp-tester",
+        # Piper Zero's served-run account, made 12-13; xian saw it counted as a person on
+        # beta the same day (Comms, mail 01M9R8H3MP).
+        "pz-q8-fresh",
         "sc-a3",
         "sc4",
         "scenario-a",
