@@ -1,5 +1,13 @@
 # Lead carry-forward — Fable 5.2 seat again since 2026-11-20 08:56 (Opus 5.5 from 2026-11-17 21:30 until then); Model A worktree ~/Development/piper-morgan-worktrees/lead
 
+## STATE 2026-12-13 (clock time in the session log entry headed "2610 item 1 built"); read this first, then the 12-12 block below
+
+- **Log:** `dev/2026/12/13/2026-12-13-0610-lead-code-log.md`. START ran early on a mail wake; the heartbeat is recorded.
+- **Promotion:** HOST's second 2582 read PASSED (01M9QVVTN6YK6ZKF18006JQRHH). Exec has my ready mail (01M9QVX29RQF3NKMERTQ8KS38R). **Waiting only on xian's snapshot line from Exec** (`SNAPSHOT_ID`, `SNAPSHOT_CREATED_AT`). Then: tell HOST, precheck READY, inbox re-read, dispatch in its own command. No code push to main until it has finished. 2661 stays held (HOST's list of what the promotion carries names no 2661 commit).
+- **After the promotion, land in this order:** 2658, 2661, the 2655 set, then 2610 item 1 once HOST and Arch have passed it.
+- **2610 item 1** built: `lead/2610-exempt-path-boundary`, `5b8bdbe8f1`, in `../lead-spend`, with HOST and Arch (01M9QWD8B83GG3JS7AP2TZTFV9). When 2658 lands, fix the `startswith` sentence in `web/api/routes/admin.py`.
+- **2663** (D5 step 2) is owner:lead, sprint 5 draft; not started; CXO's words first.
+
 ## STATE 2026-12-12, updated at the 21:46 STOP (day closed) (clock time in the session log entry headed "[18:46 fire]"); read this first
 
 - **Model:** Fable 5.2. Log: `dev/2026/12/12/2026-12-12-0637-lead-code-log.md`. 12-12 is closed (DAY-CLOSED marker written). The 12-13 START creates a new log.
