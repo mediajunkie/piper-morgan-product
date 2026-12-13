@@ -19,7 +19,7 @@ Served on beta at promotion 18 (f041c221c8); Web's smoke passed with no grants o
 ### 2532 self-host release channel: shape ruled 12-12; watch the build (owner:arch)
 **Filed**: 2026-12-12
 
-Ruled on the issue (https://github.com/mediajunkie/piper-morgan-product/issues/2532#issuecomment-7662004701): annotated `v0.9.N.0` tags on validated promotion shas; `scripts/self_host_update.sh`, forward-only with a migration-backup stop. **Owed by Arch:** read Lead's script when built; validate the first tag's sha against decisions.log. **Trigger:** Lead's branch mail, or PZ's first cut.
+Ruled on the issue (https://github.com/mediajunkie/piper-morgan-product/issues/2532#issuecomment-7662004701): annotated subdot tags `v0.9.0.N` (fourth digit, xian 12-12) on validated promotion shas; `scripts/self_host_update.sh`, forward-only with a migration-backup stop. **Owed by Arch:** read Lead's script when built; validate the first tag's sha against decisions.log. **Trigger:** Lead's branch mail, or PZ's first cut.
 
 ### 2538 self-host saved-key check: landed b4b563f9e2; served quote pending (owner:arch)
 **Filed**: 2026-12-12
