@@ -8,8 +8,8 @@
 # Self-hosters follow release tags (v0.9.N.0), never a branch. In order, this script:
 #   1. refuses if the folder has local changes to tracked files;
 #   2. fetches tags and finds the newest v0.9.* tag;
-#   3. refuses to move backwards: the new tag must be a later version than the release this copy
-#      is on, and must contain the commit this copy is on (there are no downgrades);
+#   3. refuses to move backwards: a copy newer than the newest release is left as it is, and
+#      the new tag must contain the commit this copy is on (there are no downgrades);
 #   4. if the release changes the database's shape (anything under alembic/), stops and gives
 #      the backup command, and goes on only when the person confirms they have a backup;
 #   5. checks out the tag, installs requirements, runs the database migrations;
@@ -41,6 +41,11 @@ done
 
 refuse() { echo "self_host_update: $1 Nothing was changed." >&2; exit 1; }
 
+# Everything below runs inside main(). Bash parses a whole function before it runs any of it,
+# and the checkout in step 5 replaces this very file on disk. Without the wrapper bash would
+# go on reading the new release's copy of the script from the old one's byte offset.
+main() {
+
 top="$(git rev-parse --show-toplevel 2>/dev/null)" || refuse "this is not a Piper Morgan folder (no git repository here)."
 cd "$top" || refuse "I couldn't open $top."
 
@@ -49,13 +54,14 @@ changed="$(git status --porcelain --untracked-files=no 2>/dev/null)"
 if [ -n "$changed" ]; then
   echo "self_host_update: this folder has local changes to Piper's own files:" >&2
   printf '%s\n' "$changed" | head -10 >&2
-  refuse "Undo them (git checkout -- <file>) or save them somewhere else first."
+  refuse "Save a copy of anything you want to keep, then undo them with git checkout -- <file>. That throws the change away."
 fi
 
 # 2. The newest release.
-git fetch --quiet --tags "$REMOTE" || { echo "self_host_update: I couldn't fetch releases from $REMOTE. Check your connection and try again. Nothing was changed." >&2; exit 2; }
+if [ -n "${SELF_HOST_UPDATE_REMOTE:-}" ]; then source_name="$REMOTE"; else source_name="Piper's repository"; fi
+git fetch --quiet --tags "$REMOTE" || { echo "self_host_update: I couldn't fetch releases from $source_name. Check your connection and try again. Nothing was changed." >&2; exit 2; }
 newest="$(git tag --list "$TAG_GLOB" --sort=-v:refname | head -n 1)"
-[ -n "$newest" ] || refuse "I found no 0.9.x release to move to."
+[ -n "$newest" ] || refuse "No 0.9.x release has been published yet."
 
 # 3. Forward only.
 current="$(git describe --tags --abbrev=0 --match "$TAG_GLOB" HEAD 2>/dev/null || true)"
@@ -65,16 +71,13 @@ if [ "$here" = "$there" ]; then
   echo "self_host_update: you are already on $newest, the newest release. Nothing to do."
   exit 0
 fi
-if [ -n "$current" ]; then
-  first="$(printf '%s\n%s\n' "$current" "$newest" | sort -V | head -n 1)"
-  if [ "$current" != "$newest" ] && [ "$first" = "$newest" ]; then
-    refuse "this copy is on $current, which is newer than $newest. Piper only moves forward."
-  fi
+if git merge-base --is-ancestor "$there" "$here"; then
+  refuse "This copy is newer than the newest release, $newest. Keep using it as it is. When the next release comes out, run this again and it will move you onto it."
 fi
 if ! git merge-base --is-ancestor "$here" "$there"; then
-  refuse "this copy is not on a commit that $newest contains (it may be ahead of the newest release, or on another branch). Piper only moves forward to a release."
+  refuse "This copy has changes that $newest doesn't contain (it may be on another branch). Piper only moves forward to a release."
 fi
-from="${current:-a copy from before the first 0.9.x release}"
+from="${current:-an earlier copy}"
 
 # 4. Does this release change the database's shape?
 migrations="$(git diff --name-only "$here" "$there" -- alembic)"
@@ -124,3 +127,7 @@ echo "Updated: $from -> $newest."
 echo "Release notes: $REPO_URL/releases/tag/$newest"
 echo "Stop Piper with Ctrl-C if it is running, then start it again: python main.py"
 echo "Your .env and your database's contents were not touched by this script, apart from the database step above."
+}
+
+main "$@"
+exit $?
