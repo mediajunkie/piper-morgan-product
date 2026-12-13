@@ -131,14 +131,14 @@ def test_a_wake_keeps_only_its_mail_ids_and_its_first_context(tmp_path):
     first = resp("r1", t)
     first["message"]["usage"].update(cache_read_input_tokens=300_000, cache_creation_input_tokens=5)
     recs = [
-        typed(f"[MAIL WAKE — automatic] secret words (read with mail4.py read {WID})", t),
+        typed(f"[MAIL WAKE — automatic] secret words (read with mail4.py read {WID}) (+2 more)", t),
         first,
     ]
     recs.append(resp("r2", t))
     p = tmp_path / "s.jsonl"
     p.write_text("\n".join(json.dumps(r) for r in recs))
     [w] = list(m.turns(p, datetime(2026, 1, 1, tzinfo=timezone.utc)))
-    assert w["ids"] == [WID] and w["ctx"] == 100 + 5 + 300_000
+    assert w["ids"] == [WID] and w["ctx"] == 100 + 5 + 300_000 and w["more"] == 2
     assert "secret" not in json.dumps(w, default=str)
 
 

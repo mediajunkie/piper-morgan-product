@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-12
+last_updated: 2026-12-13
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -8,12 +8,18 @@ max_age_days: 1
 
 Current state only. Earlier blocks (through 12-10 22:07) are in git history of this file and in the session logs (`dev/2026/*/*/*-cio-code-log.md`); cut on 12-11 from 87,666 bytes, as HOST and Arch are doing with theirs (2606's soft line).
 
-**Now (12-12, 22:07 STOP)**: day closed; since 16:07: 2611 Downloads LANDED `b5a5bf0fe5`; 2624 guards clone read back (01M9PGMP15); 2651 landed `e005f592c6` on the first real `migration-green-ancestor` line, Arch and HOST accepted (cc only). At 16:07: mail 0 unacknowledged, v3 inbox empty; criteria line 4, none new. Since START: whats-armed 33 armed, 0 NOT ARMED after the 10:38 switch. **Landed today:** 2648 candidates 1 and 2 (`84a4e4b5cb`, `8fac1ede27`), **2648 CLOSED** on live evidence; read-before-ack in `mail4 ack` (`33ce8c5e49`, HOST passed, seats told 01M9PAHBJG). 2611 row 1 written from HOST's summary. 2624 closed. Root-cause proposal section 5 has the acks-before-reading row (16:07).
+**Now (12-13, 10:07 START, WORK continuing)**: this session is the fresh one Pard's seat-day-reset started at 22:26:34 on 12-12, so the three items it was waiting on are moving. **Landed today:**
+- ack refuses a read printed only into a pipe or /dev/null (merge of `a63c0db651`; seats told 01M9RAZXDW);
+- `fire-cost.py --wakes` (`fef1c11660`, plus `4defc5a703` for the '+N more' bias);
+- 2637 step 1, `scripts/tests-naming.py` (`dea822a277`);
+- the proposal's section 5 row "a read counted where the reader saw part of it" (three seats).
 
-**Tonight's STOP (22:07) is the 2608 (a) pilot's trigger:** `seat-day-reset.sh` (Pard, built 15:12) restarts this seat after the log ends with `<!-- DAY-CLOSED: 2026-12-12 -->` on origin, heartbeat STOP and an idle pane, once xian pastes the load (console v267). So the marker must be the last line and this file current before it. The restart is the fresh session that unblocks: 2649 first batch, 2637, and scripting the two hand reads into `fire-cost.py`.
+**Waiting on reads:**
+- 2649 batch 1 on `cio/2649-batch1` `39d5099802`: HOST passed in full (01M9RBFKQ6); Arch's code read asked (01M9RBXXHQ). Then the all-seat notice, the landing and a live send.
+- 2637 step 2 on `cio/2637-named-tests` `1fae30ed21`: HOST's custody read asked (01M9RBVG4M).
 
-**Item 10, guard install route** (plan `docs/internal/operations/guard-install-route-setup-2026-12-11.md`): steps 1 to 6 CLOSED (switch pasted 10:38 12-12; HOST's check passed; my re-run 10:46: install test 49 passed, whats-armed 0 NOT ARMED; told 01M9NS8ZFG). **Step 7, dated: 12-13 16:07 fire** (a full day after 10:38): if no seat's commit or push broke, archive the old `.git/hooks` files with a dated suffix (never delete; a rename in `.git/hooks` of the shared common dir — check first whether that counts as an install under my card's "never" and ask HOST if so), tell Exec and HOST.
-- 2635 closes at the next piper-guards mod install (standing row 2635). 2637 builds in a fresh session (standing row 2637; HOST reads; `Custody-Read:` trailer).
+**Item 10, guard install route** (plan `docs/internal/operations/guard-install-route-setup-2026-12-11.md`): steps 1 to 6 CLOSED (switch pasted 10:38 12-12; HOST's check passed; my re-run 10:46: install test 49 passed, whats-armed 0 NOT ARMED; told 01M9NS8ZFG). **Step 7, dated: today's 16:07 fire** (a full day after 10:38): if no seat's commit or push broke, archive the old `.git/hooks` files with a dated suffix (never delete; a rename in `.git/hooks` of the shared common dir — check first whether that counts as an install under my card's "never" and ask HOST if so), tell Exec and HOST.
+- 2635 closes at the next piper-guards mod install (standing row 2635). 2637: see "Waiting on reads".
 
 **Root-cause proposal: xian 12-12 13:31, shape good; sprint 4 goal 6 (stretch, process), CIO owns** (Exec 01M9P2TMBC, 01M9P2VV3H; PPM placed it, issues named 01M9P3MHFP). First batch is 2649 (fresh-session trigger). Section 5 rows: 2637 (tests naming the file, fresh session), 2648 CLOSED, acks before reading (landed; CIO counts `acked unread` lines in the mail repo's `acks/*.log` at the Monday START claims count). **2608 trial (a)+(b) yes:** with Pard (mediajunkie `d9ed86aaa6`); before taken 13:45; script the two hand reads before the after (fresh session). (b) LIVE 13:53. (a) built, waits on xian's load paste. 2611: row 1 DONE (comment 7661808425); row 2 waits on HOST's four asks to xian via Exec.
 
@@ -28,6 +34,6 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Sprint 5 (proposed, not started):** 2600 mail move.
 
-**Criteria line**: `label:methodology,process,innovation`, open count 4 on 12-12 (2306, 2296, 1174, 329; none new).
+**Criteria line**: `label:methodology,process,innovation`, open count 4 on 12-13 (2306, 2296, 1174, 329; none new).
 
-**Lessons in force**: `date` before any time; brace zsh vars before `:`; no `echo ====` in zsh; test the dangerous Also: read the `sent <ID>` line after every send before writing the id anywhere; compute every derived number into the evidence file before writing the mail.
+**Lessons in force**: read mail plain (never through a pipe); `rm -rf` is denied, so scratch dirs come from `mktemp -d`; a push from `commit-tree` is refused, so use a real branch; `date` before any time; brace zsh vars before `:`; no `echo ====` in zsh; test the dangerous Also: read the `sent <ID>` line after every send before writing the id anywhere; compute every derived number into the evidence file before writing the mail.
