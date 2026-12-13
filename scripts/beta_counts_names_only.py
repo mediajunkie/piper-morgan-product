@@ -37,10 +37,10 @@ Counts:
   this process by the function registration itself uses, so the count and the refusal cannot
   disagree. No name is printed or kept past the loop. Every row ever stored, not a window.
 
-- ``account_spend_split.rows`` (HOST, 12-12, issue 2651): how many rows the day's split of the
-  spend count holds. Only today's rows are kept for an account, so this stays near the number
-  of accounts that sent a message today times the models they used. The table and a number;
-  no provider, model, amount or owner is selected.
+- ``account_spend_split.rows`` (HOST, 12-12, issue 2651): how many rows the split of the spend
+  count holds. An account keeps the rows of its last day of use only (earlier days go when it
+  next spends), one row per provider and model, so this can exceed ``users.rows``. The table
+  and a number; no provider, model, amount or owner is selected.
 
 Each count stands alone: an error prints ``<name>: error <class>`` and the rest still run.
 """
