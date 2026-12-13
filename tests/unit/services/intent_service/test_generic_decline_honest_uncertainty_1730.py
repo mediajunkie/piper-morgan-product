@@ -116,8 +116,11 @@ class TestGenericCopyIsUncertainNotAbsent:
             assert re.search(r"\byet\b", low) is None, f"{action}: no 'yet' (issue 2488)"
             for promise in ("on the way", "for now", "soon", "coming"):
                 assert promise not in low, f"{action}: no roadmap promise ({promise!r})"
+            # Issue 2650 (Arch, mail 01M9PFJ0Y9: a literal, nothing broader): the
+            # conversation-delete line names its place as "the list on the left". Each
+            # new place is added here by name, so it is a visible edit.
             assert (
-                "github" in low or "settings" in low
+                "github" in low or "settings" in low or "the list on the left" in low
             ), f"{action}: a line that promises nothing names a place or an alternative"
         # A message passed alongside a curated action changes nothing (#1730 is
         # generic-only; no echo on the definite declines).

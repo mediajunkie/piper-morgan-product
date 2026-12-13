@@ -65,6 +65,13 @@ logger = structlog.get_logger(__name__)
 # `_handle_create_*` method exists and none are in ActionMapper). `update_status`
 # is the one non-create entry: it was recognized there and has no
 # handler, so it would confabulate too; covered defensively with a generic decline.
+#: Issue 2650, CXO's words, whole (mail 01M9P9KRXN). One string for both names the
+#: classifier gives the ask. Fixed copy: change it only on CXO's word.
+DELETE_CONVERSATION_DECLINE = (
+    "I can't delete a conversation from chat, and nothing was changed. To delete one, "
+    "press the × beside its name in the list on the left. Piper asks before it deletes."
+)
+
 UNWIRED_WRITE_DECLINES: Dict[str, str] = {
     "create_milestone": (
         "I can't create milestones from chat. "
@@ -97,7 +104,23 @@ UNWIRED_WRITE_DECLINES: Dict[str, str] = {
         "installed repositories), then press Refresh List in Settings → Integrations → "
         "GitHub."
     ),
+    # Issue 2650 (CXO's sentence, mail 01M9P9KRXN; Arch's ruling C, mail 01M9PERK86). Asked to delete a conversation, the classifier names the ask
+    # ``delete_conversation`` or, less often, ``delete_chat``. Both already reached the
+    # generic decline, which is safe and points nowhere useful. These two keys give the
+    # ask its own words. They add no handler, no catalog op and no capability: deleting
+    # a conversation is done in the list on the left, where Piper asks first.
+    "delete_conversation": DELETE_CONVERSATION_DECLINE,
+    "delete_chat": DELETE_CONVERSATION_DECLINE,
 }
+
+#: Declines whose place is not GitHub (Arch, mail 01M9PFJ0Y9).
+#: Issue 2650: curated declines that are NOT named in the floor's "not done from chat"
+#: line (``unwired_write_phrases``). That line is framed around GitHub ("whether or not
+#: GitHub is connected", "don't say that connecting GitHub will make it possible"), and
+#: it is part of the floor's system prompt, so a new phrase there is a prompt change
+#: that needs its own measurement. These actions get their words here and leave the
+#: floor's prompt exactly as it was; a test compares the two.
+DECLINES_NOT_IN_FLOOR_LINE = frozenset({"delete_conversation", "delete_chat"})
 
 _DECLINE_OPENING = "I can't "
 _DECLINE_FROM_CHAT = " from chat"
@@ -128,6 +151,8 @@ def unwired_write_phrases() -> List[str]:
     never raise inside the system prompt's assembly; a unit pin fails on it by name."""
     phrases: List[str] = []
     for action, decline in UNWIRED_WRITE_DECLINES.items():
+        if action in DECLINES_NOT_IN_FLOOR_LINE:
+            continue  # issue 2650: its words are for the reply, not for the floor's prompt
         phrase = unwired_write_phrase(decline)
         if phrase is None:
             logger.warning("unwired_write_decline_without_phrase", action=action)
