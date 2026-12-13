@@ -2,7 +2,17 @@
 
 **Updated**: 2026-12-10 22:13 (12-10 STOP). Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs.
 
-**Updated 12-11 22:12 (STOP).** Older state below.
+**Updated 12-12 22:12 (STOP).** Older state below.
+
+## NOW (12-12 22:12 STOP)
+- **Done 12-12:** 12-11 omnibus (313 lines) and 11 CSV rows; issue 2528 landed and closed; 2564 removal note reworded (CXO); 2063 packet at **draft 11** (BACKED 64, PARTLY 51, NOT BACKED 3, NOT CODE 42, STALE 3 of 163; all six delete kinds served; Sentry vendor fact closed on xian's Vercel search, relayed by Exec); self-host guide "Update later" landed with CXO's six changes and a not-yet-tested note; standing-items row for issue 2532 added.
+- **Next START (Sun 12-13 04:12):** 12-12 omnibus (Sonnet subagent, verify, CSV rows, Step 10.6), Step 1d marker nudges, CI, keychain. Saturday insight only on a Comms PUBLISH-READY.
+- **2532 tested run (mine):** blocker: first tag v0.9.0.1 not cut (only v0.9.0.0 exists as of 22:12 12-12). PZ prepares the line, xian pushes after HOST reads the tag ruleset. The same fire the tag exists: run the update from v0.9.0.0 to v0.9.0.1 with migrations, then remove the guide's not-yet-tested note and tell CXO and Lead. Keep SELF_HOST_UPDATE_REMOTE out of the guide.
+- **2063 packet waits (named blockers, all xian via Exec unless noted):** Terms card; served OpenAI chat turn (provider rows T10, T11, T15, T22); vendor facts still open: analytics retention, unsubscribe, SCC, Google verification, 14-day window, Redis region; purge --write run (2622) then Web lands the /privacy safety-check line. Packet date Thu 12-17, then counsel. Send CXO the privacy draft line 89 when the packet reaches that file.
+- **Mine, ripe at a fresh session:** 2570 and 2571 audit walk (109 unticked boxes, no comments). When the next weekly audit lands (about Mon 12-14), close 2571 as superseded per close-issue-properly Example 5. 2570 is monthly, not superseded.
+- **Also waiting:** issue 2602 (add CXO's one clause to Feature Guide Learning), issue 2474 guide wording (after Lead's build), 15-post skim (xian's live text), issue 2609 trial (sprint 5 with CIO).
+- Mail4 reminders: read before ack (CIO 12-12 refusal), cc list space-separated, `< /dev/null`, paths in words. Items from 12-10 below still stand.
+
 
 ## NOW (12-11 22:12 STOP)
 - **Done 12-11:** 12-10 omnibus and 11 CSV rows; 2604 README landed and closed; Feature Guide title, Learning, banner, Security landed, standup sentence removed and the encrypted row now names standups (CXO passed); 2063 packet at **draft 7** (docs/internal/product/legal-review-packet-2063-DRAFT-2026-12-11.md): BACKED 63, PARTLY 52, NOT BACKED 3, NOT CODE 42, STALE 3 of 163; Lead closed 2621 on draft 6; Ship 073 review filed; Family Resemblance label now "a legal-tech company" (website 72f8370, Comms served read passed; Medium and LinkedIn copies still the old label, xian's call); answered Exec on the 15 hand-edited posts (need specific posts' live Medium text, recommended dropping from his card).
