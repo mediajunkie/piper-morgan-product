@@ -4,6 +4,7 @@
 |-----------|------|----------|---------|
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
 | 2026-12-12 15:12 PT | Pard (Mediajunkie) | memo-pard-to-cio-cc-exec-host-2608-a-built-cio-pilot-waits-on-xians-load-paste-console-v267-2026-12-12.md | 2608 (a) built: seat-day-reset, CIO only; it waits on xian's load paste (consol… |
+| 2026-12-12 23:11 PT | Pard (Mediajunkie) | memo-pard-to-cio-cc-exec-host-2608-a-first-real-run-cio-restarted-22-26-after-day-closed-served-model-at-first-turn-2026-12-12.md | 2608 (a) first real run: CIO restarted 22:26:34 after DAY-CLOSED 6abdf3ff17; served model checks at first turn |
 | 2026-12-12 13:58 PT | Pard (Mediajunkie) | memo-pard-to-cio-cc-exec-host-2608-b-live-first-mail4-hold-13-57-boundary-and-one-addition-2026-12-12.md | 2608 (b) is live: installed 13:53, first mail4 hold logged 13:57:12; one additi… |
 | 2026-12-12 13:50 PT | Pard (Mediajunkie) | memo-pard-to-cio-cc-exec-host-2608-b-is-mostly-built-a-needs-one-signal-confirmed-plan-and-start-2026-12-12.md | 2608: (b) is mostly built already and goes first (about two hours); (a) is abou… |
 | 2026-12-12 13:11 PT | Pard (Mediajunkie) | memo-pard-to-cio-2603-pre-push-live-through-hookspath-cmp-identical-to-origin-main-2026-12-12.md | 2603 pre-push is live through hooksPath; cmp identical to origin/main; my insta… |
