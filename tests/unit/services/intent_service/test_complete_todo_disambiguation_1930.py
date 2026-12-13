@@ -67,8 +67,8 @@ class TestAmbiguousTextTargetAsksWhich:
         )
 
         assert result == (
-            '2 todos on your list match that. Say "show my todos" to see them '
-            "numbered, then 'complete todo' with the number. Nothing has been changed."
+            '2 to-dos on your list match that. Say "show my to-dos" to see them '
+            "numbered, then 'complete to-do' with the number. Nothing has been changed."
         )
         handlers.todo_service.complete_todo.assert_not_called()
 

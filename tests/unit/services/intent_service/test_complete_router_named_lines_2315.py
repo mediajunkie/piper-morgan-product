@@ -203,8 +203,8 @@ async def test_no_match_after_the_list_says_cxos_line_and_arms_nothing(store):
     service = _service()
     result = await _turn(service, store, "complete the dentist todo")
     assert result.message == (
-        'I couldn\'t find a todo called "dentist", so nothing was changed. '
-        'Say "show my todos" to see them.'
+        'I couldn\'t find a to-do called "dentist", so nothing was changed. '
+        'Say "show my to-dos" to see them.'
     )
     assert not _armed(service, store)
     assert store["completed"] == []

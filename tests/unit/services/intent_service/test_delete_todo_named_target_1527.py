@@ -432,7 +432,7 @@ class TestEndToEndNamedDelete:
         phrase = "delete the reminder to check the flayrod"
         _stub_classification(monkeypatch, live_service, phrase, "delete_todo")
         result = await live_service.process_intent(message=phrase, session_id=sid, user_id=_USER)
-        assert "couldn't find a todo that matches that" in result.message
+        assert "couldn't find a to-do that matches that" in result.message
         assert "project" not in result.message.lower()
         assert _pending_offers(live_service).get(sid) is None
         assert todo_boundary["deleted"] == []

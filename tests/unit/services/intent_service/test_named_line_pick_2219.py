@@ -227,8 +227,8 @@ async def test_no_match_says_so_and_arms_nothing(store):
     service = _service("delete_todo")
     result = await _turn(service, store, "delete the dentist todo")
     assert result.message == (
-        'I couldn\'t find a todo called "dentist", so nothing was changed. '
-        'Say "show my todos" to see them.'
+        'I couldn\'t find a to-do called "dentist", so nothing was changed. '
+        'Say "show my to-dos" to see them.'
     )
     assert service.workflow_offer_service.peek_pending_offer(store["sid"], _USER) is None
     assert store["deleted"] == []
@@ -285,8 +285,8 @@ async def test_complete_never_mind_declines(store):
 async def test_complete_no_match_says_so(store):
     result = await _turn(_service("complete_todo"), store, "complete the dentist")
     assert result.message == (
-        'I couldn\'t find a todo called "dentist", so nothing was changed. '
-        'Say "show my todos" to see them.'
+        'I couldn\'t find a to-do called "dentist", so nothing was changed. '
+        'Say "show my to-dos" to see them.'
     )
     assert store["completed"] == []
 
