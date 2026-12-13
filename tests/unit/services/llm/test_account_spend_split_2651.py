@@ -139,6 +139,35 @@ async def test_a_late_settle_for_yesterday_never_deletes_today(accounts):
     assert [r.usd for r in await store.split_view(me, DAY2)] == [0.10]
 
 
+async def _counts_script_number(name):
+    from scripts.beta_counts_names_only import QUERIES
+
+    async with AsyncSessionFactory.session_scope() as session:
+        return (await session.execute(text(dict(QUERIES)[name]))).scalar_one()
+
+
+@pytest.mark.asyncio
+async def test_the_counts_scripts_two_split_numbers(accounts):
+    """The counts script's numbers (Arch and HOST, 12-13): an account with one day of rows, on
+    two models, adds one distinct account and no account holding two days; a late settle for
+    yesterday is the one way an account holds two days, until its next spend."""
+    me, other = accounts
+    two_days = "account_spend_split.accounts_holding_more_than_one_day"
+    distinct = "account_spend_split.distinct_accounts"
+    days_before = await _counts_script_number(two_days)
+    distinct_before = await _counts_script_number(distinct)
+    await store.add_split(me, DAY1, "anthropic", SONNET, 0.10, 0.0)
+    await store.add_split(me, DAY1, "anthropic", HAIKU, 0.01, 0.0)
+    await store.add_split(other, DAY1, "anthropic", SONNET, 0.30, 0.0)
+    await store.add_split(me, DAY2, "anthropic", SONNET, 0.10, 0.0)
+    assert await _counts_script_number(distinct) == distinct_before + 2
+    assert await _counts_script_number(two_days) == days_before
+    await store.add_split(me, DAY1, "anthropic", SONNET, 0.04, 0.0)  # began before midnight
+    assert await _counts_script_number(two_days) == days_before + 1
+    await store.add_split(me, DAY2, "anthropic", SONNET, 0.01, 0.0)
+    assert await _counts_script_number(two_days) == days_before
+
+
 @pytest.mark.asyncio
 async def test_the_view_is_one_day_only_largest_first(accounts):
     me, other = accounts

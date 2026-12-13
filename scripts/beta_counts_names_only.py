@@ -139,6 +139,19 @@ QUERIES = [
     ("account_spend_split.rows", "SELECT count(*) FROM account_spend_split"),
     # HOST, 12-13: the number of accounts, to read the split's row count against.
     ("users.rows", "SELECT count(*) FROM users"),
+    # Arch and HOST, 12-13: two numbers on the split that can be read against a rule. An account
+    # keeps one day's rows, so the first is expected to read 0, with one exception: a turn that
+    # began before midnight and settled after the account's first spend of the new day leaves
+    # that account two days until it next spends. The second is at most users.rows.
+    (
+        "account_spend_split.accounts_holding_more_than_one_day",
+        "SELECT count(*) FROM (SELECT user_id FROM account_spend_split GROUP BY user_id "
+        "HAVING count(DISTINCT period_key) > 1) s",
+    ),
+    (
+        "account_spend_split.distinct_accounts",
+        "SELECT count(*) FROM (SELECT DISTINCT user_id FROM account_spend_split) s",
+    ),
     # Issue 2643 (HOST, 12-12): numbers only, to compare with the prune job's dry-run count.
     ("mcp_oauth_clients.rows", "SELECT count(*) FROM mcp_oauth_clients"),
     (
