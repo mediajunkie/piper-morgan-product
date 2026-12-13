@@ -95,7 +95,6 @@
       "Bash(git push:*)",
       "Bash(git pull:*)",
       "Bash(python:*)",
-      "Read(//Users/xian/Downloads/**)",
       "Bash(find:*)",
       "Bash(kill:*)",
       "Bash(curl:*)",
