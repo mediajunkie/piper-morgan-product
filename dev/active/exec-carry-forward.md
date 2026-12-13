@@ -1,42 +1,43 @@
 # Exec carry-forward
 
-**Rewritten 2026-12-11 22:02 PST at STOP**. Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/12/11/2026-12-11-0602-exec-code-log.md` (closed).
+**Rewritten 2026-12-12 22:02 PST at STOP**. Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/12/12/2026-12-12-0601-exec-code-log.md` (closed).
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
-**Mail v4:** `python3 scripts/mail4.py inbox --role exec` every wake. Read, THEN ack, **only the ids I read** (never a loop over the live inbox: 12-11 20:37 slip). Send with `--require-read`; roles as separate args. A "cannot lock ref" fetch race reads NOT MEASURED: re-run.
+**Mail v4:** `python3 scripts/mail4.py inbox --role exec` every wake. Read, then ack, one id at a time, in place: never a loop, never read into a file. Since 12-12 mail4's `ack` refuses an id `read` never printed here (override `--unread-ok "why"`, logged). Send with `--require-read`; roles as separate args. A "cannot lock ref" fetch race reads NOT MEASURED: re-run. v3 memos (Janus, Pard) still land in `mailboxes/exec/inbox/`: read, then plain `mv` to `read/`.
 
-**Clock rule:** no estimated minutes anywhere. Quoted heredocs only. Never `git add` or `git mv` a mailbox file on a branch (plain `mv` plus `scripts/mail-send.sh`).
+**Clock rule:** no estimated minutes anywhere (stamp-check refuses a minute written with an x). Quoted heredocs only. Never `git add` or `git mv` a mailbox file.
 
-## Sat 12-12 START
-1. DONE 06:01. (Bump the rollup with `scripts/exec-rollup-bump.py`, `--new-day` at the first rebuild of a day; never type the stamp.) title "Saturday 12 December"; Friday's feed to Yesterday, drop Thursday's).
-2. Closes at 22:01: docs and cio were open; the other nine seats closed.
-3. Ship 073: discussed 12-11, theme "Doors Open". Outline at docs/public/comms/drafts/weekly-ship-073-draft-2026-12-11.md (calendar drafted). NEXT: xian writes the prose after the weekend post, then his first look gates the Comms handoff; publishes Tue 12-15. No hero image (Step 4c retired v1.16).
-4. Promotion 37 is from 07:00 (Lead): 2580 step 1, 2632 (security; keep everything plain until served, HOST trimmed the issue) and 2631. Main is 14/14 green at STOP (the 2632 pin fix at 53ce76228e). After it is served: the counts rerun (carded), then Web's 2632 served check and 2631 keyboard walk.
-5. Sync-pm-local failed at STOP (fast-forward refused, left untouched). Re-run at START; if it fails again, say so to xian; never touch PM's checkout.
+## Sun 12-13 START
+1. Bump the rollup with `scripts/exec-rollup-bump.py --new-day`; title "Sunday 13 December"; Saturday's feed to Yesterday, drop Friday's.
+2. Closes at 22:01 Sat: docs and cio open; the other eight seats closed.
+3. **Sunday's promotion, in this order:** (a) HOST's second 2582 read (at or after 23:12 Sat, or at START); (b) when HOST says it is mailed and Lead is ready, ask xian for the snapshot (card on the rollup: `fly volumes list`, `snapshots create`, `snapshots list`, all with FLY_NO_UPDATE_CHECK=1), relay his `snapshots list` line to Lead; (c) Lead's precheck, then the promotion carrying 2651 (`b2651split`, xian: "Yes it can go out tomorrow."), 2640, 2643, 2653, plus 2532, 2652, 2647, 2650; no 2655 commit. Arch validates (alembic diff `b2651split` alone); HOST's five post-serve reads (01M9PVHM57); 2643's served read needs xian's counts run (`never_connected_older_than_2_days`), 2640's needs the `holding_markup` and credential-name counts (expected 0).
+4. **First self-host tag v0.9.0.1** after the promotion: card the tag ruleset (xian sets it, HOST reads it, no bypass), then xian's push line from PZ's route. Subdots for these; the third digit is reserved for meaningful epic completions.
+5. CIO step 7 (archive the old hooks) is due at CIO's 16:07 fire.
+6. Ship 073 ("Doors Open"): outline at docs/public/comms/drafts/weekly-ship-073-draft-2026-12-11.md. xian writes prose after his weekend blog post; his first look gates the Comms handoff; publishes Tue 12-15.
 
-## Saturday's hand items for xian (all carded)
-- **Item 10: DONE 12-12.** Job loaded 09:30, runs clean, switch 10:38, HOST step 6 passed 10:43. CIO step 7 due 12-13. Card retired; undo line in the feed.
-- **2582 log reads:** two runs of HOST's command, the first after 09:00 and the second at least 8 hours later; relay to HOST and Lead (cc Arch), with whether the spans held signed-in use.
-- **PZ's code, then the 2468 sitting (Sat morning, after the blog post):** masked code back, then tell PZ and HOST; the listed counts for the allowlist add and remove, relayed to PZ and HOST.
-- **2611 rerun on Amber** (the first ran on faoilean, 0 of 13): the output goes only to a private designinproduct note; tell HOST and CIO the path; HOST writes the per-seat summary.
-- **Optional 2622 purge --write** (HOST go; the count was all 0): relay to HOST; then Web lands the /privacy safety-check line on HOST's read.
-- **Counts rerun after promotion 37:** relay to HOST; any uuid_not_a_current_user row goes to HOST the same turn.
-- **2618 phone check** (three pages); **2267 email sign-in check**; **MCP app deploy** (PZ cleared; PZ reads after).
+## xian's hand items (all carded on the rollup)
+- Three settings deletions (Lead's ssh/scp BatchMode lines; PZ's `Bash(scripts/deploy-mcp.sh)` keeping `--dry-run`; Web's `Read(~/.piper-shared/web-agent-alpha-credentials.txt)` allow), then HOST re-runs the 2611 listing.
+- 2577: create environment `beta-rollback` (xian sole reviewer), HOST reads, then the deploy token (`-x 8760h`) as `FLY_API_TOKEN_BETA_ROLLBACK`, masked form to HOST.
+- 2468 sitting with PZ (fly ssh route, never the local DB).
+- OpenAI Terms test (fresh account, OpenAI key only, $4 daily limit, remove and revoke after); then Comms finishes the Terms provider line after Web's served turn.
+- 2618 phone check; 2267 email sign-in check; MCP app deploy; optional 2622 purge --write; remaining vendor facts; board; 2600 repo.
 
-## Waiting on xian's word
-- **CIO's root-cause proposal:** "is the shape right?" and "sprint 4's process goal, CIO owns?" (item 10 already yes). On his word: CIO and HOST, plus a decisions.log line.
-- **2577 rollback** yes or not yet; **2608** (a) / (a)+(b) / no; **2625** 1, 2 or 3; **Terms** four answers. These four are the next walk-through item after the hand items.
-- 1.0 scope line; posture paper; six vendor facts; 2600 repo; board fields; phone login; Medium skim (Docs suggests dropping it); P3 sooner? (projects plan; nothing required).
-
-- **Last on the topic list (xian 13:50):** which seats mostly react to mail, and what backlog each could pick up; for PZ, the next MCP and plugin steps. Bring a per-seat read: last real work, open standing items, next steps.
-
-- **2577 environment card: CARDED 15:19 (v1498).** Next: xian creates the environment, then HOST reads, then the token (masked form to HOST).
+## Waiting on xian's word (walk when the hand items clear)
+- 1.0 scope line; posture paper; board fields; phone login; Medium skim (Docs suggests dropping it); P3 sooner? (projects plan; nothing required).
 
 ## Waiting on the team
-- CXO and Web unacked backlogs: CIO's mail4 archive (proposal item 14) under HOST's conditions; CXO may use my filter (01M9M1J9XE).
+- CXO and Web unacked backlogs: CIO's mail4 archive under HOST's conditions; CXO may use my filter (01M9M1J9XE).
 - Arch reads Lead's 1576 pin change (an assertion change).
-- 2636 (the wider unescaped scan) follows 2632.
+- 2655 held on its branch until after Sunday's promotion (Lead).
+
+## Last on the topic list (xian 12-12)
+- Which seats mostly react to mail and what backlog each could pick up; PZ's next MCP and plugin steps. Bring a per-seat read: last real work, open standing items, next steps.
+
+## Settled 12-12 (decisions.log; don't re-ask)
+- Sign-in never reveals whether an account exists. Nine answers: no history rewrite; Terms provider A; T25 yes; undo for to-dos; 2577 yes; 2608 (a)+(b) as a trial; 2625 kept privately, deleted from main; CIO's proposal good, sprint 4 stretch process goal, CIO owns.
+- 2532 cadence yes with subdot releases; third digit for meaningful epic completions. Downloads read dropped. Web's allow removed, nothing added. The DigitalOcean droplet is gone (xian's only droplet is his personal blog). SENTRY_DSN not set in Vercel. 2651 "Yes it can go out tomorrow."
+- Item 10 live (hooksPath to piper-guards, Pard's ff job). Q8 PASS (key removed and revoked). Promotions 37 to 42 served. 2582 health counts on beta (0 mismatches at 18:01).
 
 ## Settled 12-11 (decisions.log; don't re-ask)
 - Ship 073: 5 of 5 met (CXO's goal-5 line); "Doors Open"; week goals = a subset of the sprint's goals plus an optional process goal.
