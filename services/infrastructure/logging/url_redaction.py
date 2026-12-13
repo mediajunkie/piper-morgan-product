@@ -207,8 +207,12 @@ class URLRedactionFilter(logging.Filter):
             if redacted != message or record.args:
                 record.msg = redacted
                 record.args = None
-        except Exception:  # pragma: no cover - redaction must never break logging
-            pass
+        except Exception:
+            # HOST, 2026-12-12 (issue 2640): a record that could not be checked is not
+            # written as it came. It is written as the fixed marker, so the line is not
+            # lost and nothing in it can be a secret. Never raises.
+            record.msg = self.UNCHECKED_LINE
+            record.args = None
         return True
 
     def _keep_arguments_redacted(self, record: logging.LogRecord) -> bool:

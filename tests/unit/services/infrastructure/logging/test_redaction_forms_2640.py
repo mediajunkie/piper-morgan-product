@@ -182,6 +182,30 @@ def test_a_failing_mask_function_is_also_caught(f, monkeypatch):
     assert f.redact_message("Authorization: Bearer " + "t0Ken" * 5) == f.UNCHECKED_LINE
 
 
+@pytest.mark.parametrize("broken", ["_redaction_pattern", "_query_only_pattern"])
+def test_an_older_step_failing_writes_the_marker_not_the_line(f, broken):
+    """The filter's own fallback (HOST): before, a record whose redaction failed was
+    written as it came."""
+    value = _made_up("s", "k-", "ant-")
+    setattr(f, broken, _Boom())
+    record = logging.LogRecord("t", logging.ERROR, __file__, 1, "call failed: %s", (value,), None)
+    assert f.filter(record) is True
+    assert record.getMessage() == URLRedactionFilter.UNCHECKED_LINE
+    assert record.args is None
+
+
+def test_a_failure_while_keeping_arguments_writes_the_marker(f, monkeypatch):
+    value = _made_up("s", "k-", "ant-")
+
+    def boom(self, record):
+        raise RuntimeError("could not keep arguments")
+
+    monkeypatch.setattr(URLRedactionFilter, "_keep_arguments_redacted", boom)
+    record = logging.LogRecord("t", logging.ERROR, __file__, 1, "call failed: %s", (value,), None)
+    assert f.filter(record) is True
+    assert record.getMessage() == URLRedactionFilter.UNCHECKED_LINE
+
+
 # --- one list, in two places ----------------------------------------------------------
 
 SERVICES_COPY = ROOT / "services" / "infrastructure" / "logging" / "secret_shapes.py"
