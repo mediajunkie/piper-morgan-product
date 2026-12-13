@@ -19,6 +19,42 @@ sys.path.insert(0, os.path.abspath(os.path.dirname(os.path.dirname(__file__))))
 # or any test module can read the environment (Arch, 2026-12-04; see tests/db_url.py).
 from tests.db_url import NoTestDatabase, use_default_test_database  # noqa: E402
 
+
+# 2672: no test may inherit a caller's repository. A git hook exports GIT_DIR and its kin; on
+# 12-13 11:36 three unit tests' own git calls (meant for their temp repos) followed it into the
+# shared repo and set core.bare=true and user=test. Drop every variable git itself names, at
+# import, so collection-time calls and subprocesses are covered too. Unset in CI already.
+def _git_local_env_vars():
+    import subprocess as _sp
+
+    try:
+        out = _sp.run(
+            ["git", "rev-parse", "--local-env-vars"], capture_output=True, text=True, timeout=10
+        ).stdout.split()
+    except (OSError, _sp.SubprocessError):
+        out = []
+    return out or [
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_CONFIG",
+        "GIT_CONFIG_PARAMETERS",
+        "GIT_CONFIG_COUNT",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_IMPLICIT_WORK_TREE",
+        "GIT_GRAFT_FILE",
+        "GIT_INDEX_FILE",
+        "GIT_NO_REPLACE_OBJECTS",
+        "GIT_REPLACE_REF_BASE",
+        "GIT_PREFIX",
+        "GIT_SHALLOW_FILE",
+        "GIT_COMMON_DIR",
+    ]
+
+
+for _v in _git_local_env_vars():
+    os.environ.pop(_v, None)
+
 try:
     TEST_DATABASE_SOURCE = use_default_test_database()
 except NoTestDatabase as _no_test_database:
