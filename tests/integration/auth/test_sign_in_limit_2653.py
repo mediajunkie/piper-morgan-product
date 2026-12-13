@@ -221,6 +221,19 @@ async def test_twenty_wrong_invite_codes_then_refused(real_client, store):
 
 @pytest.mark.integration
 @pytest.mark.asyncio
+async def test_with_the_store_down_the_invite_check_says_its_one_line(real_client, store):
+    """CXO: one sentence on the setup page for "the check couldn't run", not two."""
+    from web.api.routes.setup import INVITE_CHECK_COULD_NOT_RUN_MESSAGE
+
+    store.fail = True
+    response = await _check_invite(real_client, f"not-a-code-{uuid4().hex}")
+    assert response.status_code == 503, response.text
+    assert response.json()["detail"] == INVITE_CHECK_COULD_NOT_RUN_MESSAGE
+    assert response.json()["detail"] != CODE_COULD_NOT_BE_CHECKED_MESSAGE
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
 async def test_a_good_invite_code_is_not_counted(real_client, store, monkeypatch):
     from web.api.routes import setup as setup_routes
 

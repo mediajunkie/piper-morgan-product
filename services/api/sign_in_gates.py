@@ -60,7 +60,8 @@ async def reserve_sign_in_address(request: Request) -> str:
 async def reserve_code_try(request: Request) -> str:
     """Count this invite-code or reset-code try against the caller's address. Raises
     CXO's 429 when the address has had too many, and the 503 when the count cannot be
-    kept."""
+    kept. (The setup page's invite check swaps the 503's line for its own older one, so
+    that page has one sentence for "the check couldn't run": CXO, mail 01M9PSFH7S.)"""
     address = address_for_limit(request)
     try:
         wait = await sign_in_limit.reserve_code_try(address)
