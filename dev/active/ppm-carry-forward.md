@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-12-10 21:34 PT (21:33 STOP; the current block is at the bottom, "Now").
+**Last rewritten**: 2026-12-12 21:34 PT (21:33 STOP; the current block is the last one, "Now (12-12 21:33 STOP...)").
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -1412,3 +1412,12 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Goal 4 met:** projects epics 2628 (P1), 2629 (P2), 2630 (P3) in E; order to xian via Exec 01M9M2HABD: P3 any time, P1 after D4, P2 after P1. 2626 (archive and rename, split from 1516) in E.
 - **Waiting on xian via Exec:** 2625 (01M9KAR1WV); 2267 three-step sign-in (01M9KH9AYM); 2624 and 2603 installs; 2622's purge; the Fly snapshot read (five-day backup figure); the 2582 log reads; 2618's phone check; the counts command; plus the carried items (scope line, posture, Terms card and undo, vendor facts, five rows).
 - **Next owed by PPM:** the 2063 packet with Docs by Thu 12-17; the first Thursday checkbook on 12-17.
+
+## Now (12-12 21:33 STOP; carry into 12-13). Supersedes "State at 12-11 STOP" above; the session log `dev/2026/12/12/2026-12-12-0624-ppm-code-log.md` holds the day.
+- **Plan:** Total 410, matching `gh`. Sections: E 49, D 37, H 58, Doc 22, Q 54, M 9, C 44, V 76. Map v389, `1797137240-3da8` (next base_version).
+- **Tomorrow's promotion:** carries `b2651split` (2651), 2650, 2652, 2640, 2643 and 2653 (all on main, validated by Arch), and no 2655. Order: HOST's second 2582 read (at or after `23:12` 12-12), then xian's snapshot through Exec, then Lead tells HOST before dispatch, then Arch validates. Then the served rows: Web for 2650, 2651 and 2652; HOST's five reads (beta health, 2651, 2643, 2653 and 2640). Close and mark each as its rows are served.
+- **2655:** the set is complete at 7293b51589 (thirteen files), and Arch and CXO have passed it. It lands as one set after the promotion with the Custody-Read on its first commit. Web's served read follows: one reply per file kind, plus a status reply with both labels. 2659 (Arch passed f9d4cb82ab) lands first, and Lead drops 2655's hunk for those assertions.
+- **2532:** v0.9.0.1 comes after the promotion (PZ's line, then xian pushes the tag). Docs's guide and their v0.9.0.0 to v0.9.0.1 run gate the guide section. HOST reads the ruleset before the first tag.
+- **New and open, owner:lead:** 2658 (/health shows the revision), 2660 (the 904 word list), 2661 (redaction forms, not for the next promotion).
+- **Rows to mark when they close:** 2641 (blocked), 2580 steps, 2582 step 2, 2622 (OWED 2622-feedback-context), 2618 (xian's phone check), 2647.
+- **Standing:** `epic-close-0.9.x`. Owed by Thu 12-17: the 2063 packet with Docs, and the first Thursday checkbook.
