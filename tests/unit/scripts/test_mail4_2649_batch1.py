@@ -12,9 +12,11 @@ Pinned here (item 1, read-before-send by default, is pinned in test_mail4_requir
   if that mail was addressed to the sender, isn't acked and was printed whole here. A body or
   subject that only cites a mail never acks it (HOST 01M9RAS2XW). Not mail to others, not a
   piped-only print, not one already acked.
-- item 12, only owed mail counts: `read` (or `inbox --show`) acks `read` a message that owes no
-  ack, or reaches the role only as a cc, when it prints it whole. A task to the role is left for
-  its ack; a piped print marks nothing.
+- item 12, only owed mail counts: `read` acks `read` a message that owes no ack, or reaches the
+  role only as a cc, when it prints it whole. A task, decision request or ruling relay is never
+  marked (cc or --no-ack alike); `inbox --show` marks nothing; a piped print marks nothing.
+- item 11's --still-owed keeps the thread link and skips the ack; "01..." in ordinary text is not
+  an elided id (Arch 01M9RC78S1, HOST 01M9RC8HPJ).
 """
 
 import importlib.util
@@ -159,6 +161,13 @@ def test_override_footers_the_cited_unread_ids(mail4):
     assert f"Cites mail not read here ({OTH}); reason: read on GitHub" in text
 
 
+@pytest.mark.parametrize("text", ["from 2026-12-01... to 12-13", "rows 01… and 02…", "x 01... y"])
+def test_ordinary_text_with_01_and_an_ellipsis_is_not_an_elided_id(mail4, text):
+    """Arch 01M9RC78S1: "01..." needs two id characters before it counts."""
+    _read_all_owed(mail4)
+    assert _send(mail4, text) == 0
+
+
 @pytest.mark.parametrize("cut", ["01M9...", "01M9TASK…", "01M9TASK00..."])
 def test_an_elided_id_is_refused(mail4, capsys, cut):
     _read_all_owed(mail4)
@@ -225,10 +234,23 @@ def test_reading_an_fyi_marks_it_read(mail4):
     )
 
 
-def test_reading_a_cc_task_marks_it_but_a_direct_task_waits(mail4):
-    _read(mail4, CCT)
-    _read(mail4, TASK)
-    assert len(mail4._commits) == 1 and f"{CCT} " in mail4._commits[0]["acks/cio.log"]
+def test_a_task_is_never_marked_cc_or_no_ack_alike(mail4, monkeypatch):
+    """Arch 01M9RC78S1, HOST 01M9RC8HPJ: a task leaves the inbox only by an ack."""
+    noack = _msg(_id("N0AK"))
+    noack["requires_ack"] = False  # a task sent with --no-ack
+    mail4.all_messages("tip").append(noack)
+    for mid in (CCT, TASK, noack["id"]):
+        _read(mail4, mid)
+    assert mail4._commits == []
+
+
+def test_a_cc_fyi_that_asks_an_ack_is_marked(mail4):
+    m = _msg(_id("CCF1"), to=("arch",), cc=("cio",), typ="fyi")
+    m["requires_ack"] = True
+    mail4.all_messages("tip").append(m)
+    _read(mail4, m["id"])
+    [c] = mail4._commits
+    assert f"{m['id']} " in c["acks/cio.log"]
 
 
 def test_a_piped_read_or_an_acked_one_or_someone_elses_marks_nothing(mail4):
@@ -239,10 +261,17 @@ def test_a_piped_read_or_an_acked_one_or_someone_elses_marks_nothing(mail4):
     assert mail4._commits == []
 
 
-def test_inbox_show_marks_the_owe_nothing_ones(mail4, capsys):
+def test_inbox_show_marks_nothing(mail4, capsys):
+    """Arch 01M9RC78S1: the longest print is the likeliest to be cut; only `read` marks."""
     a = types.SimpleNamespace(role=None, ids=False, show=True)
     mail4.canaried_today = lambda msgs, role: True
     assert mail4.cmd_inbox(a) == 0
-    [c] = mail4._commits
-    log = c["acks/cio.log"]
-    assert f"{FYI} " in log and f"{CCT} " in log and f"{TASK} " not in log
+    assert mail4._commits == []
+
+
+def test_still_owed_keeps_the_thread_and_skips_the_ack(mail4, capsys):
+    _read_all_owed(mail4)
+    assert _send(mail4, "a question back", "--in-reply-to", TASK, "--still-owed") == 0
+    text, c = _sent_text(mail4)
+    assert "acks/cio.log" not in c and f"in_reply_to: {TASK}" in text
+    assert "left unacked" in capsys.readouterr().out

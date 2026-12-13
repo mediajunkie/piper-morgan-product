@@ -18,7 +18,8 @@ never read or written and two seats can't collide. Every read is from origin/mai
                                             --require-read is kept and does nothing more), or while the
                                             mail cites a mail id you haven't read or sent (2649 item 2)
   mail4.py send ... --ignore-unread "why"   send anyway; the reason and the ids go in the footer
-                                            A send acks as done the mail its --in-reply-to answers (item 11).
+                                            A send acks as done the mail its --in-reply-to answers (item 11),
+                                            unless --still-owed (the reply doesn't finish it).
   mail4.py send ... --git-unchecked "why"   send although a named hash/branch isn't so here (footer)
   mail4.py send ... --evidence F [F ...]    warn on body numbers found in none of the files (trial)
   mail4.py ack ID [read|done|declined] [--note "..."]   refused if `read` never printed ID here,
@@ -648,7 +649,9 @@ def unread_for(msgs, role, start, seen):
 # A token shorter than 10 isn't counted; an id that matches no message isn't a mail id we know and
 # is left alone.
 MAIL_ID = re.compile(r"(?<![0-9A-Za-z])01[0-9A-HJKMNP-TV-Z]{8,24}(?![0-9A-Za-z])")
-CUT_ID = re.compile(r"(?<![0-9A-Za-z])01[0-9A-HJKMNP-TV-Z]{0,23}(?:…|\.{3})")
+# Two class characters at least after "01", so "2026-12-01..." or "rows 01…" in ordinary text
+# is never read as an elided id (Arch 01M9RC78S1).
+CUT_ID = re.compile(r"(?<![0-9A-Za-z])01[0-9A-HJKMNP-TV-Z]{2,23}(?:…|\.{3})")
 
 
 def cited_mail(text, msgs):
@@ -903,9 +906,11 @@ def cmd_send(a):
         done = acks(tip, sender)
     except Exception:
         done = {}
+    # --still-owed: a reply that doesn't finish the mail it answers (a question back, a first part)
+    # keeps its thread link and leaves the ack for later (Arch 01M9RC78S1, HOST 01M9RC8HPJ).
     acted = [
         m
-        for m in answered
+        for m in ([] if getattr(a, "still_owed", False) else answered)
         if sender in recipients(m)
         and m.get("from") != sender
         and m.get("type") != "canary"
@@ -920,6 +925,8 @@ def cmd_send(a):
     print(f"sent {mid} → {', '.join(to + cc)}  ({path}, commit {c[:10]})")
     if acted:
         print(f"send: acked on act (done): {', '.join(m['id'] for m in acted)}")
+    elif getattr(a, "still_owed", False) and answered:
+        print(f"send: --still-owed: {', '.join(m['id'] for m in answered)} left unacked")
     return 0
 
 
@@ -967,10 +974,7 @@ def cmd_inbox(a):
         if a.show:
             print("    " + m["_body"].strip().replace("\n", "\n    ") + "\n")
     if a.show and role == my_role():
-        piped = stdout_piped()
-        seen_mark([m["id"] for m in open_], piped=piped)
-        if not piped:
-            mark_shown(tip, role, open_)
+        seen_mark([m["id"] for m in open_], piped=stdout_piped())
     return rc
 
 
@@ -1009,10 +1013,20 @@ def cmd_read(a):
 # Of CXO's 1,621 unacked on 12-11, 956 were replies and 377 fyi: mail that owes nothing, counted the
 # same as an unanswered task, so the number was noise. A message that owes no ack (requires_ack false)
 # or reaches this role only as a cc is acked `read` when `read` or `inbox --show` prints it whole to
-# its recipient. Tasks and decision requests to the role, and anything due, still wait for an ack.
+# its recipient, by `read` only: `inbox --show` prints the most and is likeliest to be cut by the
+# harness, so it marks nothing (Arch 01M9RC78S1, HOST 01M9RC8HPJ). Tasks, decision requests and
+# ruling relays always wait for an ack.
+
+
+# Never a task, decision request or ruling relay, whatever requires_ack says or whether the role
+# is in to: or cc: (Arch 01M9RC78S1; HOST 01M9RC8HPJ made it a condition of the pass). Those leave
+# the inbox only by an ack someone typed, or by ack on act.
+OWED_TYPES = ("task", "decision-request", "ruling-relay")
 
 
 def owes_nothing(m, role):
+    if m.get("type") in OWED_TYPES:
+        return False
     return not m.get("requires_ack") or role not in (m.get("to") or [])
 
 
@@ -1213,6 +1227,11 @@ def build_parser():
         "--require-read",
         action="store_true",
         help="kept for old command lines; read-before-send is the default since 2649 item 1",
+    )
+    s.add_argument(
+        "--still-owed",
+        action="store_true",
+        help="don't ack the --in-reply-to mail on send: this reply doesn't finish it",
     )
     s.add_argument(
         "--ignore-unread",
