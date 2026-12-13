@@ -12,6 +12,8 @@ So this file is data and one pure function, standard library only, and imports n
 from this repository.
 
 Nothing here is a credential. These are patterns, and a pattern holds no value.
+
+Concept: docs/internal/operations/adr-084-one-time-steps.md (secret_shapes.py)
 """
 
 from __future__ import annotations

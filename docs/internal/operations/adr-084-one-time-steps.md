@@ -443,6 +443,7 @@ Both items that were queued on 11-15 are built (2026-11-16), and neither needed 
 
 - The pre-push hook's remembered pass is live: Pard installed it at 12:46 on 11-16 (recipe 5 in `canonical-ops-recipes.md`).
 - The scan for credential shapes is `scripts/staged_credential_scan.py` (issue 2392). Its gate half (`--tracked`, in `lint.yml` and so in `scripts/run-push-gates.sh`) needs no install. Its commit half (`--staged`, called from `scripts/git-hooks/pre-commit`) is live: Pard installed the hook at 17:00 on 11-16, after HOST's read and Arch's validation, and it refused a probe commit at 17:07.
+- The shapes themselves are one list, `scripts/secret_shapes.py` (issue 2640), read by the scan and by `scripts/mailbox_bearer_lint.py`. The app keeps a byte-identical copy at `services/infrastructure/logging/secret_shapes.py` for its log redaction filter, because the app imports nothing from `scripts/` and the guards import nothing from `services/`. Edit both copies together: the scan refuses a commit in which they differ, and the guard harness and a test in the suite check the same.
 
 What the scan does not cover, so nobody reads it as covering more (HOST and Arch, 2026-11-16):
 
