@@ -387,8 +387,9 @@ def _plural(noun: str, n: int) -> str:
 
 
 def _plural_key(noun: str, n: int) -> str:
-    """The noun KEY, singular or plural: for a list kind or an offer summary, which
-    code and the router read. Never shown, so never respelled."""
+    """The noun KEY, singular or plural: for a list kind, which code reads. Never
+    shown, so never respelled. An offer's ``summary`` is not a key: a confirm's default
+    decline shows it ("Okay — I won't {summary}"), so summaries use ``_plural``."""
     return noun if n == 1 else f"{noun}s"
 
 
@@ -703,7 +704,7 @@ def _delete_confirmation_offer(
             "clear_verb": verb,
         },
     )
-    summary = f"delete {n} {_plural_key(noun, n)}"
+    summary = f"delete {n} {_plural(noun, n)}"
     return {
         "workflow_type": CONFIRM_PENDING_ACTION_WORKFLOW,
         "question": question,
@@ -752,7 +753,7 @@ def _verb_question_offer(
             "clear_target_ids": list(ids),
             "clear_target_texts": list(texts),
             "original_message": original_message,
-            "summary": f"{verb} {len(ids)} {_plural_key(noun, len(ids))}",
+            "summary": f"{verb} {len(ids)} {_plural(noun, len(ids))}",
         },
         "decline_message": (
             f"Okay — I haven't touched your {_plural(noun, 2)}. " f"Nothing has been changed."
@@ -894,7 +895,7 @@ def _pick_target_offer(
             "original_message": original_message,
             "pick_target_reasked": reasked,
             "clear_candidate_effect": candidate_effect,
-            "summary": f"pick which {noun} to {verb}",
+            "summary": f"pick which {_word(noun)} to {verb}",
         },
         "decline_message": (
             f"Okay — I haven't touched your {_plural(noun, 2)}. " f"Nothing has been changed."

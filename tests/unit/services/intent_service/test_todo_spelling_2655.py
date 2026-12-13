@@ -238,3 +238,68 @@ def test_the_clear_questions_show_the_word_and_keep_the_key():
     assert rc._empty_targets_message("clear", "todo").startswith(
         "I checked your active to-dos and there are none to clear right now."
     )
+
+
+# --- offers: the summary and the decline are words a person can meet -------------------
+# Arch 01M9PPB02T, CXO 01M9PPDB62: a confirm's default decline is
+# "Okay — I won't {summary}. Nothing has been changed.", so a summary is not a key.
+
+
+def _shown(offer):
+    pending = offer["pending_action"]
+    return [offer.get("question") or "", offer.get("decline_message") or "", pending["summary"]]
+
+
+def test_no_to_a_multi_item_clear_says_to_dos():
+    from services.intent_service import reminder_clear as rc
+
+    offer = rc._delete_confirmation_offer(
+        "u1", "delete", "todo", ["a", "b", "c"], ["x", "y", "z"], "delete all my todos"
+    )
+    assert offer["decline_message"] == "Okay — I won't delete anything. Your to-dos are untouched."
+    assert offer["pending_action"]["summary"] == "delete 3 to-dos"
+    # The default decline any confirm builds from its summary:
+    default = f"Okay — I won't {offer['pending_action']['summary']}. Nothing has been changed."
+    assert default == "Okay — I won't delete 3 to-dos. Nothing has been changed."
+
+
+def test_the_verb_question_offer_summary_and_decline_say_to_dos():
+    from services.intent_service import reminder_clear as rc
+
+    offer = rc._verb_question_offer(
+        "u1", "clear", "todo", ["a", "b"], ["x", "y"], "clear my todos", question="Which?"
+    )
+    assert offer["pending_action"]["summary"] == "clear 2 to-dos"
+    assert "to-dos" in offer["decline_message"]
+
+
+def test_one_item_summary_is_singular_and_reminders_are_unchanged():
+    from services.intent_service import reminder_clear as rc
+
+    one = rc._delete_confirmation_offer("u1", "delete", "todo", ["a"], ["x"], "m")
+    assert one["pending_action"]["summary"] == "delete 1 to-do"
+    rem = rc._delete_confirmation_offer("u1", "delete", "reminder", ["a", "b"], ["x", "y"], "m")
+    assert rem["pending_action"]["summary"] == "delete 2 reminders"
+
+
+def test_no_offer_field_a_person_can_meet_holds_the_key():
+    from services.intent_service import reminder_clear as rc
+
+    offers = [
+        rc._delete_confirmation_offer("u1", "delete", "todo", ["a", "b"], ["x", "y"], "m"),
+        rc._verb_question_offer("u1", "clear", "todo", ["a", "b"], ["x", "y"], "m", question="Q"),
+    ]
+    for offer in offers:
+        for text in _shown(offer):
+            assert "todo" not in text.lower(), text
+
+
+def test_the_pick_offers_name_the_to_do_in_their_summary():
+    import inspect
+
+    from services.intent_service import delete_todo_pick as pick
+    from services.intent_service import reminder_clear as rc
+
+    for module, name in ((pick, "_pick_offer"), (rc, "_pick_target_offer")):
+        source = inspect.getsource(getattr(module, name))
+        assert '"summary": f"pick which {_word(noun)} to {verb}"' in source, name
