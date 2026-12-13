@@ -8,8 +8,7 @@ caption: ''
 
 *November 13–26, 2026*
 
-# Beat 1: What the ethics check is for
-
+As I've written about several times in the past (
 - Piper has a small set of hard limits: things it declines however the conversation has gone. Five kinds: harassment, crossing professional boundaries, crossing personal boundaries, exposing private data, and inappropriate content
 - Why hard limits at all, when you've argued ethics grows through relationship: your own line, "Hard limits protect against relationship failure." Link back to "Relationship-First Ethics" and "Why Ethics Can't Be an Afterthought"
 - How it decides: a model reads the request and judges whether it crosses one of the five. That judgment is the real check
