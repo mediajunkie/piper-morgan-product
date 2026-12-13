@@ -14,8 +14,12 @@ never read or written and two seats can't collide. Every read is from origin/mai
   mail4.py inbox [--role R] [--show|--ids]  unacknowledged messages addressed to R
   mail4.py read ID [--body-only]            print one message (and mark it seen in this worktree);
                                             --body-only drops the header, so nobody pipes it to trim
-  mail4.py send ... --require-read          refuse while mail to you is unread (Arch 01M93WD4C9, HOST 01M93WG7GD)
-  mail4.py send ... --ignore-unread "why"   send anyway; the reason and the unread ids go in the footer
+  mail4.py send ...                         refused while mail to you is unread (the default since 2649;
+                                            --require-read is kept and does nothing more), or while the
+                                            mail cites a mail id you haven't read or sent (2649 item 2)
+  mail4.py send ... --ignore-unread "why"   send anyway; the reason and the ids go in the footer
+                                            A send acks as done the mail its --in-reply-to answers (item 11),
+                                            unless --still-owed (the reply doesn't finish it).
   mail4.py send ... --git-unchecked "why"   send although a named hash/branch isn't so here (footer)
   mail4.py send ... --evidence F [F ...]    warn on body numbers found in none of the files (trial)
   mail4.py ack ID [read|done|declined] [--note "..."]   refused if `read` never printed ID here,
@@ -640,6 +644,48 @@ def unread_for(msgs, role, start, seen):
     )
 
 
+# --- Mail ids cited in a send (2649 items 2 and 11) ---
+# The cohort cites a mail by its full 26-character id or by its first 10 (the millisecond stamp).
+# A token shorter than 10 isn't counted; an id that matches no message isn't a mail id we know and
+# is left alone.
+MAIL_ID = re.compile(r"(?<![0-9A-Za-z])01[0-9A-HJKMNP-TV-Z]{8,24}(?![0-9A-Za-z])")
+# Two class characters at least after "01", so "2026-12-01..." or "rows 01…" in ordinary text
+# is never read as an elided id (Arch 01M9RC78S1).
+CUT_ID = re.compile(r"(?<![0-9A-Za-z])01[0-9A-HJKMNP-TV-Z]{2,23}(?:…|\.{3})")
+
+
+def cited_mail(text, msgs):
+    """(messages cited, ambiguous prefixes), each message once, in order of first mention."""
+    out, ids, ambiguous = [], set(), []
+    for tok in MAIL_ID.findall(text):
+        hits = [m for m in msgs if str(m.get("id", "")).startswith(tok)]
+        if len(hits) > 1:
+            if tok not in ambiguous:
+                ambiguous.append(tok)
+        elif hits and hits[0]["id"] not in ids:
+            ids.add(hits[0]["id"])
+            out.append(hits[0])
+    return out, ambiguous
+
+
+def before_start(m, start):
+    try:
+        return bool(start) and dt.datetime.fromisoformat(
+            str(m["sent_at"])
+        ) < dt.datetime.fromisoformat(start)
+    except (KeyError, ValueError):
+        return False
+
+
+def cite_ok(m, sender, start, seen):
+    return (
+        m.get("from") == sender
+        or m["id"] in seen
+        or m.get("type") == "canary"
+        or before_start(m, start)
+    )
+
+
 def cmd_send(a):
     sender = a.as_role or my_role()
     if not sender:
@@ -745,54 +791,89 @@ def cmd_send(a):
     if a.ignore_unread is not None and not a.ignore_unread.strip():
         print("send: --ignore-unread needs a reason, which goes in the footer", file=sys.stderr)
         return 2
-    if (
-        a.require_read
-        or a.ignore_unread is not None
-        or os.environ.get("PIPER_MAIL4_REQUIRE_READ") == "1"
-    ):
-        start, seen = seen_load()
+    # 2649 item 1 (xian 12-12, goal 6): read-before-send is the default for every send. The flag and
+    # PIPER_MAIL4_REQUIRE_READ stay accepted so old command lines still work; they add nothing now.
+    start, seen = seen_load()
+    if start is None:
+        start = seen_start_now()
         if start is None:
-            start = seen_start_now()
-            if start is None:
-                print(
-                    "send: NOT SENT: --require-read can't keep its seen list here (no git dir)",
-                    file=sys.stderr,
-                )
-                return 2
             print(
-                f"send: read-before-send list started {start}; mail before then doesn't count",
+                "send: NOT SENT: --require-read can't keep its seen list here (no git dir)",
                 file=sys.stderr,
             )
-        unread = unread_for(all_messages(tip), sender, start, seen)
-        if unread and a.ignore_unread is None:
-            print(
-                f"send: NOT SENT: {len(unread)} unread message(s) to {sender}. Read each with "
-                "`mail4.py read ID` (an ack doesn't count), then send again:",
-                file=sys.stderr,
-            )
-            # Arch 12-10: an acked-but-never-read id looked like a bug next to an inbox reading 0.
-            # Say which it is, so the fix (read it) is obvious and the check isn't overridden.
-            try:
-                done = acks(tip, sender)
-            except Exception:
-                done = set()
-            for m in unread:
-                why = "acked, never printed by read here" if m["id"] in done else "unacked"
-                print(
-                    f"  {m['id']}  {m.get('from', '?'):>5}  ({why})  {m.get('subject', '')}",
-                    file=sys.stderr,
-                )
-            # Last line again, so output read from the bottom (`| tail -1`) can't mistake the held list
-            # for an inbox listing. CIO missed three refusals on 12-11 that way.
-            print(f"send: NOT SENT, held by {len(unread)} unread (listed above)", file=sys.stderr)
             return 2
-        if unread:
-            body = (
-                body.rstrip("\n")
-                + "\n\n---\nSent with unread mail ("
-                + ", ".join(m["id"] for m in unread)
-                + f"); reason: {a.ignore_unread.strip()}\n"
+        print(
+            f"send: read-before-send list started {start}; mail before then doesn't count",
+            file=sys.stderr,
+        )
+    msgs = all_messages(tip)
+    unread = unread_for(msgs, sender, start, seen)
+    if unread and a.ignore_unread is None:
+        print(
+            f"send: NOT SENT: {len(unread)} unread message(s) to {sender}. Read each with "
+            "`mail4.py read ID` (an ack doesn't count), then send again:",
+            file=sys.stderr,
+        )
+        # Arch 12-10: an acked-but-never-read id looked like a bug next to an inbox reading 0.
+        # Say which it is, so the fix (read it) is obvious and the check isn't overridden.
+        try:
+            done = acks(tip, sender)
+        except Exception:
+            done = set()
+        for m in unread:
+            why = "acked, never printed by read here" if m["id"] in done else "unacked"
+            print(
+                f"  {m['id']}  {m.get('from', '?'):>5}  ({why})  {m.get('subject', '')}",
+                file=sys.stderr,
             )
+        # Last line again, so output read from the bottom (`| tail -1`) can't mistake the held list
+        # for an inbox listing. CIO missed three refusals on 12-11 that way.
+        print(f"send: NOT SENT, held by {len(unread)} unread (listed above)", file=sys.stderr)
+        return 2
+    if unread:
+        body = (
+            body.rstrip("\n")
+            + "\n\n---\nSent with unread mail ("
+            + ", ".join(m["id"] for m in unread)
+            + f"); reason: {a.ignore_unread.strip()}\n"
+        )
+    # 2649 item 2: cite only what you've read. Every mail id in the subject, the body or
+    # --in-reply-to must be one this worktree printed with `read`, one the sender sent, or one from
+    # before the seen list began. An elided id (`01M9...`) is never right and is refused outright.
+    cut = CUT_ID.findall(a.subject + "\n" + body)
+    if cut:
+        print(
+            f"send: NOT SENT: elided mail id(s) {', '.join(sorted(set(cut)))}. Cite a mail id in "
+            "full or by its first 10 characters, never cut with an ellipsis.",
+            file=sys.stderr,
+        )
+        return 2
+    cited, ambiguous = cited_mail(a.subject + "\n" + body + "\n" + (a.in_reply_to or ""), msgs)
+    if ambiguous:
+        print(
+            f"send: NOT SENT: mail id prefix(es) {', '.join(ambiguous)} match more than one message; "
+            "cite more of the id.",
+            file=sys.stderr,
+        )
+        return 2
+    not_read = [m for m in cited if not cite_ok(m, sender, start, seen)]
+    if not_read and a.ignore_unread is None:
+        print(
+            f"send: NOT SENT: the mail cites {len(not_read)} message(s) this worktree never printed "
+            "with `mail4.py read`. Read each, then send again:",
+            file=sys.stderr,
+        )
+        for m in not_read:
+            print(f"  {m['id']}  {m.get('from', '?'):>5}  {m.get('subject', '')}", file=sys.stderr)
+        print(f"send: NOT SENT, cites {len(not_read)} unread (listed above)", file=sys.stderr)
+        return 2
+    if not_read:
+        body = (
+            body.rstrip("\n")
+            + "\n\n---\nCites mail not read here ("
+            + ", ".join(m["id"] for m in not_read)
+            + f"); reason: {a.ignore_unread.strip()}\n"
+        )
     mid, t = ulid(), now_pt()
     meta = {
         "id": mid,
@@ -813,8 +894,39 @@ def cmd_send(a):
         meta["evidence"] = evidence_meta
     text = "---\n" + yaml.safe_dump(meta, sort_keys=False, allow_unicode=True) + "---\n\n" + body
     path = f"messages/{t:%Y/%m/%d}/{mid}.md"
-    c = commit({path: lambda _old: text}, f"msg({sender}): {a.subject[:72]}")
+    changes = {path: lambda _old: text}
+    # 2649 item 11, ack on act: the mail this send answers (--in-reply-to), if it was addressed to
+    # the sender, is acked done in the same commit, so acting and acking are one step. Body and
+    # subject citations count only for item 2's read check: a body that mentions a task for reference
+    # ("asked in X") hasn't done it (HOST 01M9RAS2XW). Only mail printed whole here, or from before
+    # the seen list began; a piped-only print is left for an ack.
+    answered, _ = cited_mail(a.in_reply_to or "", msgs)
+    _, whole = seen_load(whole_only=True)
+    try:
+        done = acks(tip, sender)
+    except Exception:
+        done = {}
+    # --still-owed: a reply that doesn't finish the mail it answers (a question back, a first part)
+    # keeps its thread link and leaves the ack for later (Arch 01M9RC78S1, HOST 01M9RC8HPJ).
+    acted = [
+        m
+        for m in ([] if getattr(a, "still_owed", False) else answered)
+        if sender in recipients(m)
+        and m.get("from") != sender
+        and m.get("type") != "canary"
+        and m["id"] not in done
+        and (m["id"] in whole or before_start(m, start))
+    ]
+    if acted:
+        stamp = t.isoformat(timespec="seconds")
+        lines = "".join(f"{m['id']} {stamp} done [ack on act: {mid}]\n" for m in acted)
+        changes[f"acks/{sender}.log"] = lambda old: (old or "") + lines
+    c = commit(changes, f"msg({sender}): {a.subject[:72]}")
     print(f"sent {mid} → {', '.join(to + cc)}  ({path}, commit {c[:10]})")
+    if acted:
+        print(f"send: acked on act (done): {', '.join(m['id'] for m in acted)}")
+    elif getattr(a, "still_owed", False) and answered:
+        print(f"send: --still-owed: {', '.join(m['id'] for m in answered)} left unacked")
     return 0
 
 
@@ -888,10 +1000,64 @@ def cmd_read(a):
             if getattr(a, "body_only", False) and text:
                 text = m.get("_body") or parse(text)[1]
             print(text)
-            seen_mark([m["id"]], piped=stdout_piped())
+            piped = stdout_piped()
+            seen_mark([m["id"]], piped=piped)
+            if not piped:
+                mark_shown(tip, my_role(), [m])
             return 0
     print(f"read: no message {a.id}", file=sys.stderr)
     return 2
+
+
+# --- Only owed mail counts (2649 item 12) ---
+# Of CXO's 1,621 unacked on 12-11, 956 were replies and 377 fyi: mail that owes nothing, counted the
+# same as an unanswered task, so the number was noise. A message that owes no ack (requires_ack false)
+# or reaches this role only as a cc is acked `read` when `read` or `inbox --show` prints it whole to
+# its recipient, by `read` only: `inbox --show` prints the most and is likeliest to be cut by the
+# harness, so it marks nothing (Arch 01M9RC78S1, HOST 01M9RC8HPJ). Tasks, decision requests and
+# ruling relays always wait for an ack.
+
+
+# Never a task, decision request or ruling relay, whatever requires_ack says or whether the role
+# is in to: or cc: (Arch 01M9RC78S1; HOST 01M9RC8HPJ made it a condition of the pass). Those leave
+# the inbox only by an ack someone typed, or by ack on act.
+OWED_TYPES = ("task", "decision-request", "ruling-relay")
+
+
+def owes_nothing(m, role):
+    if m.get("type") in OWED_TYPES:
+        return False
+    return not m.get("requires_ack") or role not in (m.get("to") or [])
+
+
+def mark_shown(tip, role, ms):
+    """Best effort: a failure leaves the mail unacked (the old state), never acks wrongly."""
+    if not role:
+        return None
+    try:
+        done = acks(tip, role)
+        todo = [
+            m
+            for m in ms
+            if role in recipients(m)
+            and m.get("from") != role
+            and m.get("type") != "canary"
+            and m["id"] not in done
+            and owes_nothing(m, role)
+        ]
+        if not todo:
+            return None
+        stamp = now_pt().isoformat(timespec="seconds")
+        lines = "".join(f"{m['id']} {stamp} read [shown, no ack owed]\n" for m in todo)
+        c = commit(
+            {f"acks/{role}.log": lambda old: (old or "") + lines},
+            f"ack({role}): shown, no ack owed: {len(todo)}",
+        )
+        print(f"(marked read, no ack owed: {len(todo)}; commit {c[:10]})", file=sys.stderr)
+        return c
+    except Exception as e:  # never fail a read over the mark
+        print(f"(not marked read: {type(e).__name__}: {e})", file=sys.stderr)
+        return None
 
 
 # --- Read-before-ack (CIO 2026-12-12; Exec 01M9P934W2 asked, HOST 01M9P99VMV agreed) ---
@@ -1060,7 +1226,12 @@ def build_parser():
     s.add_argument(
         "--require-read",
         action="store_true",
-        help="refuse while mail to you is unread (printed by `read`); also PIPER_MAIL4_REQUIRE_READ=1",
+        help="kept for old command lines; read-before-send is the default since 2649 item 1",
+    )
+    s.add_argument(
+        "--still-owed",
+        action="store_true",
+        help="don't ack the --in-reply-to mail on send: this reply doesn't finish it",
     )
     s.add_argument(
         "--ignore-unread",
