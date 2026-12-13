@@ -51,6 +51,7 @@ from pathlib import Path
 BASE = Path.home() / ".claude-pm" / "projects"
 PREFIX = "-Users-xian-Development-piper-morgan-worktrees-"
 SEATS = ("arch", "cio", "comms", "cxo", "docs", "exec", "host", "lead", "pa", "ppm", "web")
+MORE = re.compile(r"\(\+(\d+) more\)")
 MAIL_ID = re.compile(r"(?<![0-9A-Za-z])01[0-9A-HJKMNP-TV-Z]{24}(?![0-9A-Za-z])")
 CLASSES = (
     "a task, decision request or ruling relay",
@@ -138,6 +139,9 @@ def turns(path, since):
                         "send": False,
                         # Only ids are kept from a wake prompt; nothing else of its text.
                         "ids": MAIL_ID.findall(text) if kind == "wake" else [],
+                        # A wake prompt names at most three ids, then "(+N more)" (Arch 01M9RBETRS):
+                        # those N are never classed, so the count is kept to say so.
+                        "more": sum(int(n) for n in MORE.findall(text)) if kind == "wake" else 0,
                         "ctx": None,
                     }
                     seen = set()
@@ -228,6 +232,11 @@ def print_wakes(by_seat, by_id):
         ws = [t for seat, t in wakes if mail_class(seat, t["ids"], by_id) == i]
         share = f"{100 * sum(t['cost'] for t in ws) / total:.1f}%" if total else "-"
         print(f"{name:<42} {len(ws):>6} {share:>6}")
+    cut = [t for _, t in wakes if t.get("more")]
+    print(
+        f"(bias: {len(cut)} wake(s) named more mail than shown, {sum(t['more'] for t in cut)} id(s) "
+        "in all; those ids weren't classed, so such a wake can sit in a lower row than its mail)"
+    )
     print(f"\ncontext at the wake's first request ({len(wakes)} wakes):")
     print(f"{'context at wake':<16} {'wakes':>6} {'median':>7} {'share':>6}")
     names = [n for _, _, n in CONTEXT] + ["over 400k", "no request"]
