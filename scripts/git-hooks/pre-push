@@ -332,7 +332,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       to_main=1
       main_ranges="$main_ranges ${remote_sha}..${local_sha}"
       if printf '%s\n' "$files" | grep -qE '^alembic/versions/'; then
-        mig_tips="$mig_tips $local_sha"
+        mig_tips="$mig_tips ${remote_sha}..${local_sha}"
       fi
     fi
   fi
@@ -416,7 +416,81 @@ fi
 # be read, the migration waits (migrations are rare, and a revert doesn't undo one a database ran).
 # There is no override variable; `git push --no-verify` is the only way past, and no-verify-count.py
 # counts it.
-for tip in $mig_tips; do
+#
+# The tested ancestor (2651's landing, 2026-12-12; Arch 01M9PFN720, HOST 01M9PFN6ZK and 01M9PFPQVQ). A
+# Tests run takes about half an hour and main moves about once a minute, so a tested tip is never still
+# a fast-forward of main when its run ends. When the pushed tip P has no completed run of its own, the
+# push passes only if P is exactly "main plus a tested commit's own changes":
+#   1. some commit T between main and P has a newest completed Tests run that is a success, and the run
+#      names T's own sha;
+#   2. with B = merge-base(T, main) and M = the main tip P replaces: every path that differs between M
+#      and P is one T changed since B; every path T changed is, in P, exactly what T has; and main did
+#      not change any of those paths since B (a merge of the two is something nobody tested);
+#   3. alembic/ is the same in T and P (so main gained no migration after T);
+#   4. no hook, workflow or custody-check file differs between T and P.
+# Anything else is refused, naming the path and the rule. Every other check in this hook still runs on
+# P. A completed run on P itself that isn't a success is refused as before: the ancestor is not looked
+# for.
+mig_guard_paths="scripts/git-hooks/ .github/workflows/ scripts/check_custody_trailer.py"
+mig_why=""
+mig_T=""
+mig_run=""
+
+mig_entry() { git ls-tree "$1" -- "$2" 2>/dev/null | awk '{print $1, $2, $3}'; }
+
+mig_tree_rule() { # mig_tree_rule <M> <T> <P>; 0 when P is main plus T's own changes, else 1 with mig_why set
+  M="$1"; T="$2"; P="$3"
+  B="$(git merge-base "$T" "$M" 2>/dev/null)" || B=""
+  [ -n "$B" ] || { mig_why="the tested commit ${T:0:10} and main share no history"; return 1; }
+  bt="$(git -c core.quotePath=false diff --no-renames --name-only "$B" "$T" 2>/dev/null)" || { mig_why="git diff failed"; return 1; }
+  mp="$(git -c core.quotePath=false diff --no-renames --name-only "$M" "$P" 2>/dev/null)" || { mig_why="git diff failed"; return 1; }
+  bm="$(git -c core.quotePath=false diff --no-renames --name-only "$B" "$M" 2>/dev/null)" || { mig_why="git diff failed"; return 1; }
+  while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    printf '%s\n' "$bt" | grep -qxF -- "$path" || {
+      mig_why="$path differs from main, and the tested commit ${T:0:10} did not change it (rule 2)"; return 1; }
+  done <<MIG_EOF
+$mp
+MIG_EOF
+  while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    if printf '%s\n' "$bm" | grep -qxF -- "$path"; then
+      mig_why="$path was changed by the tested commit ${T:0:10} and by main since; nobody tested the two together (rule 2)"; return 1
+    fi
+    [ "$(mig_entry "$P" "$path")" = "$(mig_entry "$T" "$path")" ] || {
+      mig_why="$path is not what the tested commit ${T:0:10} has (rule 2)"; return 1; }
+  done <<MIG_EOF
+$bt
+MIG_EOF
+  git diff --quiet "$T" "$P" -- alembic/ 2>/dev/null || {
+    mig_why="alembic/ differs between the tested commit ${T:0:10} and the pushed tip: main gained a migration, or one was edited (rule 3)"; return 1; }
+  # shellcheck disable=SC2086
+  guard_hit="$(git -c core.quotePath=false diff --name-only "$T" "$P" -- $mig_guard_paths 2>/dev/null | head -1)"
+  [ -z "$guard_hit" ] || {
+    mig_why="$guard_hit (a hook, workflow or custody-check file) differs between the tested commit ${T:0:10} and the pushed tip (rule 4)"; return 1; }
+  return 0
+}
+
+mig_tested_ancestor() { # mig_tested_ancestor <M> <P>; 0 = found (mig_T, mig_run), 1 = none or rule broken, 2 = unreadable
+  seen=0; mig_T=""; mig_run=""; mig_why="no commit between main and the pushed tip has a successful Tests run"
+  for cand in $(git rev-list --max-count=41 "$1..$2" 2>/dev/null); do
+    [ "$cand" = "$2" ] && continue
+    seen=$((seen + 1))
+    [ "$seen" -le 40 ] || { mig_why="none of the newest 40 commits between main and the pushed tip has a successful Tests run"; return 1; }
+    row="$(gh run list --repo mediajunkie/piper-morgan-product --workflow test.yml \
+      --commit "$cand" --status completed --limit 1 --json conclusion,databaseId,headSha \
+      -q '.[] | "\(.conclusion) \(.databaseId) \(.headSha)"' 2>/dev/null)" || return 2
+    concl="${row%% *}"; rest="${row#* }"; run="${rest%% *}"; sha="${rest#* }"
+    [ "$concl" = "success" ] && [ "$sha" = "$cand" ] && [ -n "$run" ] || continue
+    # The newest tested commit decides. An older one can't pass where this one fails: P holds this one's changes.
+    mig_T="$cand"; mig_run="$run"
+    mig_tree_rule "$1" "$cand" "$2"; return $?
+  done
+  return 1
+}
+
+for range in $mig_tips; do
+  mig_base="${range%%..*}"; tip="${range##*..}"
   # The newest completed run only (Arch 01M9K83KYZ): a green run followed by a failed re-run refuses. A run
   # in progress isn't counted: no completed run refuses; an earlier green one passes (HOST 01M9K8E3QT).
   ok_runs="$(gh run list --repo mediajunkie/piper-morgan-product --workflow test.yml \
@@ -426,13 +500,35 @@ for tip in $mig_tips; do
     red_main_log "migration-unreadable-refused" "tip=$tip"
     exit 1
   fi
-  if [ "$ok_runs" != "success" ]; then
-    echo "❌ pre-push: REFUSED. This push adds a migration, and the newest completed Tests run for ${tip:0:10} isn't a success (${ok_runs:-none})." >&2
-    echo "   Push it to a branch, open a draft pull request so Tests runs, and land this same commit when it's green (canonical-ops-recipes.md, recipe 14 point 5)." >&2
-    red_main_log "migration-refused" "tip=$tip"
-    exit 1
+  if [ "$ok_runs" = "success" ]; then
+    red_main_log "migration-green" "tip=$tip"
+    continue
   fi
-  red_main_log "migration-green" "tip=$tip"
+  if [ -z "$ok_runs" ]; then
+    # No completed run on the pushed tip itself: is it main plus a tested commit's own changes?
+    mig_tested_ancestor "$mig_base" "$tip"; rc_anc=$?
+    if [ $rc_anc -eq 2 ]; then
+      echo "❌ pre-push: REFUSED. This push adds a migration, and the Tests runs for the commits under ${tip:0:10} couldn't be read. A migration waits for a readable green run (it fails closed)." >&2
+      red_main_log "migration-unreadable-refused" "tip=$tip"
+      exit 1
+    fi
+    if [ $rc_anc -eq 0 ]; then
+      merged="$(git rev-list --count "$mig_T..$tip" 2>/dev/null || echo "?")"
+      echo "✅ pre-push: migration tested at ${mig_T:0:10} (Tests run $mig_run); the pushed tip ${tip:0:10} is main plus that commit's own changes ($merged commit(s) on top)." >&2
+      red_main_log "migration-green-ancestor" "tested=$mig_T run=$mig_run tip=$tip merged=$merged"
+      continue
+    fi
+    if [ -n "$mig_T" ]; then
+      echo "❌ pre-push: REFUSED. This push adds a migration. ${tip:0:10} has no completed Tests run, and it is not exactly main plus the tested commit's changes: $mig_why." >&2
+      echo "   Re-run the draft pull request on the merged tip and land that one when it's green (canonical-ops-recipes.md, recipe 14 point 5)." >&2
+      red_main_log "migration-ancestor-refused" "tested=$mig_T tip=$tip"
+      exit 1
+    fi
+  fi
+  echo "❌ pre-push: REFUSED. This push adds a migration, and the newest completed Tests run for ${tip:0:10} isn't a success (${ok_runs:-none})." >&2
+  echo "   Push it to a branch, open a draft pull request so Tests runs, and land this same commit when it's green (canonical-ops-recipes.md, recipe 14 point 5)." >&2
+  red_main_log "migration-refused" "tip=$tip"
+  exit 1
 done
 
 key=""

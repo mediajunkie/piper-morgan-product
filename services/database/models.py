@@ -23,6 +23,7 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
+    PrimaryKeyConstraint,
     String,
     Text,
     TypeDecorator,
@@ -3706,6 +3707,42 @@ class AccountSpendDB(Base, TimestampMixin):
     estimated_usd = Column(Numeric(14, 6), nullable=False, server_default="0")
     cap_usd = Column(Numeric(10, 2), nullable=True)
     warned_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class AccountSpendSplitDB(Base):
+    """Issue 2651: where today's counted spend went, by provider and model.
+
+    One row per account, day, provider and model. Display only: the limit is checked
+    against ``account_spend``, never against this table, and a failed write here never
+    undoes that total (Arch, mail 01M9PDCF24).
+
+    Dollars and our own labels only, never a prompt, reply, key, key tail or any text
+    from the person (HOST, mail 01M9PDX04D). ``provider`` and ``model`` are strings
+    Piper's code sets when a call is sent. The columns are exactly these six; a test
+    pins that, so a seventh is a review and not a drift.
+
+    Only today's rows are kept: ``account_spend_store.add_split`` deletes the account's
+    rows from earlier days before it adds. Written only by that function.
+    ``scripts/erase_user.py`` deletes the rows with the account.
+    """
+
+    __tablename__ = "account_spend_split"
+    __table_args__ = (
+        PrimaryKeyConstraint(
+            "user_id", "period_key", "provider", "model", name="pk_account_spend_split"
+        ),
+    )
+
+    user_id = Column(
+        postgresql.UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    period_key = Column(String(10), nullable=False)
+    provider = Column(String(32), nullable=False)
+    model = Column(String(100), nullable=False)
+    measured_usd = Column(Numeric(14, 6), nullable=False, server_default="0")
+    estimated_usd = Column(Numeric(14, 6), nullable=False, server_default="0")
 
 
 class PersonDB(Base, TimestampMixin):
