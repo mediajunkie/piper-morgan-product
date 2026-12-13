@@ -199,6 +199,7 @@ def _shown_literals(module):
         "services.intent_service.canonical_handlers",
         "services.intent_service.project_status_todos",
         "services.intent_service.project_todos_read",
+        "services.intent_service.status_all_code",
         "services.intent_service.delete_cap",
         "services.consciousness.todo_consciousness",
         "services.intent_service.todo_handlers",

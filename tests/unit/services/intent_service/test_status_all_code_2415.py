@@ -170,12 +170,12 @@ RENDERED = {
         "isn't connected. You can connect it in Settings → Integrations → GitHub."
     ),
     "needs_reconnecting": (
-        "No open todos in Mobile Redesign.\n\n"
+        "No open to-dos in Mobile Redesign.\n\n"
         "I can't give you GitHub status for Mobile Redesign right now: GitHub needs "
         "reconnecting. You can do that in Settings → Integrations → GitHub."
     ),
     "could_not_check": (
-        "I couldn't check Mobile Redesign's todos just now.\n\n"
+        "I couldn't check Mobile Redesign's to-dos just now.\n\n"
         "I couldn't check GitHub for Mobile Redesign just now."
     ),
 }
