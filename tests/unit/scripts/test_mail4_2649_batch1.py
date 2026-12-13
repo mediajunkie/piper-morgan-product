@@ -161,6 +161,15 @@ def test_override_footers_the_cited_unread_ids(mail4):
     assert f"Cites mail not read here ({OTH}); reason: read on GitHub" in text
 
 
+def test_item_1s_footer_is_not_read_as_citations(mail4):
+    """Exec 01M9REJN46 (Web's 01M9REB73Y): the unread-mail footer listed every unread id, and item 2
+    then read those ids as citations, so the second footer repeated the first."""
+    assert _send(mail4, "a note citing nothing", "--ignore-unread", "draining later") == 0
+    text, _ = _sent_text(mail4)
+    assert "Sent with unread mail (" in text and TASK in text
+    assert "Cites mail not read here" not in text
+
+
 @pytest.mark.parametrize("text", ["from 2026-12-01... to 12-13", "rows 01… and 02…", "x 01... y"])
 def test_ordinary_text_with_01_and_an_ellipsis_is_not_an_elided_id(mail4, text):
     """Arch 01M9RC78S1: "01..." needs two id characters before it counts."""
