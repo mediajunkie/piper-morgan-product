@@ -305,7 +305,7 @@ class TestStoredDone:
         assert msg.endswith(
             "That's what 'clear' has meant for you. Say so if you meant delete this time."
         )
-        assert msg.startswith("Marked 3 todos done:")
+        assert msg.startswith("Marked 3 to-dos done:")
 
 
 class TestStoredDelete:

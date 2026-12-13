@@ -111,19 +111,19 @@ class TestCopyHelpers:
             ["revise the pr"],
         )
         assert q == (
-            'Complete 3 todos: "check the test card again" (2 items) and "review the pr"? '
+            'Complete 3 to-dos: "check the test card again" (2 items) and "review the pr"? '
             'Leaving "revise the pr" as is. (yes/no)'
         )
 
     def test_confirm_two_distinct_and_no_leaving(self):
         assert (
-            th._batch_confirm_question(["A", "B"], []) == 'Complete 2 todos: "A" and "B"? (yes/no)'
+            th._batch_confirm_question(["A", "B"], []) == 'Complete 2 to-dos: "A" and "B"? (yes/no)'
         )
 
     def test_confirm_more_than_five_uses_bullets_and_counts_the_left(self):
         q = th._batch_confirm_question([f"t{i}" for i in range(7)], [f"l{i}" for i in range(4)])
         lines = q.splitlines()
-        assert lines[0] == "Complete 7 todos?"
+        assert lines[0] == "Complete 7 to-dos?"
         assert lines[1:8] == [f"• t{i}" for i in range(7)]
         assert lines[8] == "Leaving the other 4 as is."
         assert lines[-1] == "(yes/no)"
@@ -131,13 +131,13 @@ class TestCopyHelpers:
     def test_summary_reports_only_what_completed(self):
         s = th._batch_summary(["a", "a", "b"], [("c", "no longer there")], ["d"])
         assert s.splitlines() == [
-            "Marked 3 todos done:",
+            "Marked 3 to-dos done:",
             "• a (2 items)",
             "• b",
             "Couldn't mark \"c\" done — it's no longer there.",
             'Left "d" as is.',
         ]
-        assert th._batch_summary(["only"], [], []).startswith("Marked 1 todo done:")
+        assert th._batch_summary(["only"], [], []).startswith("Marked 1 to-do done:")
 
 
 def _intent(message: str, targets, exclude=None, extra=None) -> Intent:
@@ -245,7 +245,7 @@ class TestHandleCompleteTodoTargets:
         assert msg == (
             # #2318 (PA 14:12): numbered as "show my todos" numbers them, so the two
             # identical copies are ONE line with its count.
-            "I haven't shown you a numbered list yet. Here are your todos:\n\n"
+            "I haven't shown you a numbered list yet. Here are your to-dos:\n\n"
             '1. "check the test card again" (×2)\n2. "review the pr"\n3. "revise the pr"'
             "\n\nWhich one should I complete? Say the number or the name, or 'never mind' "
             "to leave them alone."
@@ -287,7 +287,7 @@ class TestHandleCompleteTodoTargets:
         ]
         assert called == [t.id for t in four[:3]]
         assert msg.splitlines() == [
-            "Marked 3 todos done:",
+            "Marked 3 to-dos done:",
             "• check the test card again (2 items)",
             "• review the pr",
             'Left "revise the pr" as is.',
@@ -315,7 +315,7 @@ class TestHandleCompleteTodoTargets:
             },
         )
         msg, _ = await handlers.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
-        assert msg.splitlines()[0] == "Marked 2 todos done:"
+        assert msg.splitlines()[0] == "Marked 2 to-dos done:"
         assert "Couldn't mark \"check the test card again\" done — it's no longer there." in msg
 
     @pytest.mark.asyncio
@@ -327,7 +327,7 @@ class TestHandleCompleteTodoTargets:
         msg, armed = await handlers.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
         assert armed is True
         assert msg.startswith(
-            'Complete 3 todos: "check the test card again" (2 items) and "review the pr"?'
+            'Complete 3 to-dos: "check the test card again" (2 items) and "review the pr"?'
         )
         assert 'Leaving "revise the pr" as is.' in msg
 

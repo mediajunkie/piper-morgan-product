@@ -240,7 +240,7 @@ class TestOneLooselyBoundItemAsksFirst:
         msg, armed = await handlers.handle_complete_todo_targets(
             self._confirmed_from(bound), "s1", uuid4(), offers, "u"
         )
-        assert msg.splitlines() == ["Marked 1 todo done:", f"• {VENDOR}", f'Left "{PLAN}" as is.']
+        assert msg.splitlines() == ["Marked 1 to-do done:", f"• {VENDOR}", f'Left "{PLAN}" as is.']
 
     @pytest.mark.asyncio
     async def test_a_stale_marker_never_rides_into_a_batch_confirm(

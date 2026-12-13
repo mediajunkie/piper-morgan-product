@@ -136,7 +136,7 @@ async def test_a_label_binds_its_line_and_arms_the_existing_confirm(store):
     service = _service("delete_todo")
     await _turn(service, store, "delete the review prs todos")
     confirm = await _turn(service, store, "6")
-    assert confirm.message == 'Delete the todo "review prs for alpha"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "review prs for alpha"? (yes/no)'
     assert store["deleted"] == []
     await _turn(service, store, "yes")
     assert store["deleted"] == [store["todos"][7].id]
@@ -147,7 +147,7 @@ async def test_a_hash_label_binds_the_grouped_line_with_its_count(store):
     service = _service("delete_todo")
     await _turn(service, store, "delete the review prs todos")
     confirm = await _turn(service, store, "#2")
-    assert confirm.message == 'Delete one of your 3 "review prs" todos? (yes/no)'
+    assert confirm.message == 'Delete one of your 3 "review prs" to-dos? (yes/no)'
 
 
 @pytest.mark.asyncio
@@ -159,7 +159,7 @@ async def test_an_ordinal_whose_number_is_another_label_re_asks(store):
     assert store["deleted"] == []
     # Still armed: the number shown next to it then binds.
     confirm = await _turn(service, store, "6")
-    assert confirm.message == 'Delete the todo "review prs for alpha"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "review prs for alpha"? (yes/no)'
 
 
 @pytest.mark.asyncio
@@ -168,7 +168,7 @@ async def test_an_ordinal_with_no_collision_binds_by_position(store):
     await _turn(service, store, "delete the review prs todos")
     # "first" is 1, not a label here: position 1 is line 2.
     confirm = await _turn(service, store, "the first one")
-    assert confirm.message == 'Delete one of your 3 "review prs" todos? (yes/no)'
+    assert confirm.message == 'Delete one of your 3 "review prs" to-dos? (yes/no)'
 
 
 @pytest.mark.asyncio
@@ -176,7 +176,7 @@ async def test_the_last_one_binds_the_last_position(store):
     service = _service("delete_todo")
     await _turn(service, store, "delete the review prs todos")
     confirm = await _turn(service, store, "the last one")
-    assert confirm.message == 'Delete the todo "review prs for alpha"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "review prs for alpha"? (yes/no)'
 
 
 @pytest.mark.asyncio
@@ -187,7 +187,7 @@ async def test_labels_three_and_five_the_second_one_is_line_five(store):
         "Which todo should I delete?\n" "3. write spec draft\n" "5. write spec final\n" "\n" + _TAIL
     )
     confirm = await _turn(service, store, "the second one")
-    assert confirm.message == 'Delete the todo "write spec final"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "write spec final"? (yes/no)'
 
 
 @pytest.mark.asyncio
@@ -216,7 +216,7 @@ async def test_never_mind_declines(store):
 @pytest.mark.asyncio
 async def test_one_match_keeps_the_confirm(store):
     result = await _turn(_service("delete_todo"), store, "delete the call mom todo")
-    assert result.message == 'Delete the todo "call mom"? (yes/no)'
+    assert result.message == 'Delete the to-do "call mom"? (yes/no)'
 
 
 @pytest.mark.asyncio
@@ -340,7 +340,7 @@ def _bare_pick(verb):
 async def test_no_list_identical_copies_take_the_grouped_delete_confirm(bare):
     service = _service("delete_todo")
     confirm = await _turn(service, bare, "delete the review prs todos")
-    assert confirm.message == 'Delete one of your 2 "review prs" todos? (yes/no)'
+    assert confirm.message == 'Delete one of your 2 "review prs" to-dos? (yes/no)'
     assert "I found" not in confirm.message
     await _turn(service, bare, "yes")
     assert len(bare["deleted"]) == 1
@@ -354,7 +354,7 @@ async def test_no_list_different_matches_ask_the_armed_pick_numbered_1_to_k(bare
     assert pick.message == _bare_pick("delete")
     assert service.workflow_offer_service.peek_pending_offer(bare["sid"], _USER) is not None
     confirm = await _turn(service, bare, "2")
-    assert confirm.message == 'Delete the todo "hydrate the cat"? (yes/no)'
+    assert confirm.message == 'Delete the to-do "hydrate the cat"? (yes/no)'
     await _turn(service, bare, "yes")
     assert bare["deleted"] == [bare["todos"][4].id]
 

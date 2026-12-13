@@ -60,7 +60,7 @@ async def test_no_list_shown_gets_the_no_list_armed_pick(message):
     reply = await _ask(h, message, session, user, offers)
 
     assert reply == (
-        "I haven't shown you a numbered list yet. Here are your todos:\n\n"
+        "I haven't shown you a numbered list yet. Here are your to-dos:\n\n"
         '1. "review prs"\n2. "call the vet"\n3. "hydrate"\n\n' + QUESTION
     )
     assert "'them'" not in reply and "couldn't find" not in reply
@@ -169,7 +169,7 @@ async def test_a_router_named_pronoun_target_gets_the_same_pick(target):
 
     assert armed is True
     assert reply == (
-        "I haven't shown you a numbered list yet. Here are your todos:\n\n"
+        "I haven't shown you a numbered list yet. Here are your to-dos:\n\n"
         '1. "review prs"\n2. "call the vet"\n\n' + QUESTION
     )
     h.todo_service.complete_todo.assert_not_called()

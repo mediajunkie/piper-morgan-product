@@ -284,7 +284,7 @@ async def test_answer_all_completes_every_copy(
     await _complete(handlers, store, 3)
     out = await _answer(answer, intent_service, store)
     assert service.completed_ids == [r.id for r in rows[2:]]
-    assert out["message"].startswith("Marked 3 todos done:")
+    assert out["message"].startswith("Marked 3 to-dos done:")
     assert store.slot is None
 
 
@@ -314,7 +314,7 @@ async def test_delete_on_a_grouped_line_confirms_its_first_copy_only(
     await _show(handlers)
     msg, armed = await _delete(handlers, store, 3, "delete the third one")
     # CXO 11-06 08:3x: the confirm says the count, so "(×3)" isn't read as all three.
-    assert msg == 'Delete one of your 3 "review prs" todos? (yes/no)'
+    assert msg == 'Delete one of your 3 "review prs" to-dos? (yes/no)'
     assert "all" not in msg
     assert armed is True
     assert store.slot["pending_action"]["kind"] == "todo_batch_delete"
@@ -325,7 +325,7 @@ async def test_delete_on_a_grouped_line_confirms_its_first_copy_only(
 async def test_delete_on_a_one_copy_line_keeps_the_always_confirm(handlers, store, service):
     await _show(handlers)
     msg, armed = await _delete(handlers, store, 1)
-    assert msg == 'Delete the todo "urgent task"? (yes/no)'
+    assert msg == 'Delete the to-do "urgent task"? (yes/no)'
     assert armed is True
     assert store.slot["pending_action"]["kind"] == "todo_batch_delete"
     assert service.deleted_ids == []
@@ -435,7 +435,7 @@ async def test_the_left_count_comes_from_the_armed_record_not_the_words(
     service.rows.remove(rows[4])
     await _show(handlers)
     msg, _ = await _delete(handlers, store, 3)
-    assert msg == 'Delete one of your 2 "review prs" todos? (yes/no)'
+    assert msg == 'Delete one of your 2 "review prs" to-dos? (yes/no)'
     assert store.slot["pending_action"]["intent"].context["batch_delete_line_copies"] == 2
     msg, _ = await _say_yes_to_delete(handlers, store)
     assert msg == 'Deleted one "review prs". 1 is left on your list.'
@@ -447,7 +447,7 @@ async def test_yes_on_a_one_copy_delete_says_the_one_item_line(handlers, store, 
     await _delete(handlers, store, 1)
     msg, _ = await _say_yes_to_delete(handlers, store)
     assert (
-        msg == 'Deleted the todo "urgent task".'
+        msg == 'Deleted the to-do "urgent task".'
     )  # issue 2521 (CXO 2026-12-04): the one-item line
 
 
@@ -462,7 +462,7 @@ async def test_a_batch_naming_a_grouped_line_says_one_of_three(handlers, store, 
         _USER,
     )
     assert armed is True
-    assert msg.startswith('Complete 2 todos: "urgent task" and "review prs" (1 of 3)?')
+    assert msg.startswith('Complete 2 to-dos: "urgent task" and "review prs" (1 of 3)?')
     assert service.completed_ids == []
 
 
@@ -475,7 +475,7 @@ def test_the_bulleted_batch_confirm_says_one_of_three_too():
     # Without notes the old forms hold.
     assert (
         _batch_confirm_question(["x", "x"], [], "todo")
-        == 'Complete 2 todos: "x" (2 items)? (yes/no)'
+        == 'Complete 2 to-dos: "x" (2 items)? (yes/no)'
     )
 
 
@@ -527,6 +527,6 @@ async def test_a_named_delete_of_a_grouped_line_asks_one_of_your_n(handlers, sto
         store,
         _USER,
     )
-    assert msg == 'Delete one of your 3 "review prs" todos? (yes/no)'
+    assert msg == 'Delete one of your 3 "review prs" to-dos? (yes/no)'
     assert armed is True
     assert service.deleted_ids == []
