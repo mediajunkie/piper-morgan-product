@@ -170,4 +170,3 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **2399's served box:** vague-write line passed served 11-25 (CXO). Stays open on one row: close/reopen's not-found and already-closed lines, read at xian's F.4 connect. The App line becomes served-reachable with 2423's App-connected seat account. — **Filed**: 2026-11-25
 
 - **Counts script, safety-record numbers (HOST 01M9R74KQ4):** built as `5de5294ce3` on `lead/counts-safety-record-age` (branch on origin, side tree `../lead-spend`). Lands after the promotion, after HOST's and Arch's reads (asked 01M9R7FE7X); HOST to say which "accounts line" rides with it. After landing and a promotion, xian's next counts run shows the two numbers; HOST reads them. — **Filed**: 2026-12-13
-- **2670 (owner:web):** boxes 1 and 2 ticked 12-13; close when Docs ticks the 2063 packet box (asked 01M9R7FGB8). — **Filed**: 2026-12-13
