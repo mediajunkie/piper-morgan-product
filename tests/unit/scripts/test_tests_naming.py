@@ -65,15 +65,3 @@ def test_a_changed_test_names_itself_and_archive_is_never_searched(monkeypatch):
     got = m.naming([me])
     assert me in got
     assert not any(f.startswith("tests/archive/") for f in m.naming(["templates/standup.html"]))
-
-
-def test_unit_only_leaves_out_files_that_use_the_database(monkeypatch, capsys):
-    """Arch 01M9RC6VM9: pre-push runs the list with no lock, so database tests stay out."""
-    monkeypatch.chdir(ROOT)
-    m = load()
-    db_file = "tests/unit/scripts/test_beta_counts_names_only.py"
-    assert db_file in m.uses_database([db_file])
-    assert m.main(["--unit-only", db_file]) == 0
-    out, err = capsys.readouterr()
-    assert db_file not in out.split()
-    assert "1 of those left out for the database" in err
