@@ -36,6 +36,8 @@ The shape is ruled (`docs/internal/architecture/learning-history-and-canonical-s
 
 *(filed 2026-12-12, from owner-label-check)* PPM placed both epics `owner:arch`. Sprint 6 in the epics proposal: "D5's real search, D7 on D3's chunker, D6, V2, V4". D5's words-first step "can start now". **Owed:** a short shape for each before the children are filed. D5: one search over every document Piper holds, with the reply saying what it searched (CXO). V4: one daily cadence inside the person's grants, after V1. **Trigger:** PPM's sprint 5/6 planning names either one, or D5's words-first child is filed. Watch, not ripe today: the sources (D3b store, V1 grants) aren't built.
 
+**Shaped 2026-12-13** (Exec 01M9QVHWGF asked): D5 https://github.com/mediajunkie/piper-morgan-product/issues/2557#issuecomment-7673829881 and V4 https://github.com/mediajunkie/piper-morgan-product/issues/2552#issuecomment-7673830107, with decisions.log lines. Left for me: read each child's mechanism when it's filed (V4 step 1's claim-table migration; D5 step 4's caller enumeration). The row closes when PPM has filed the children.
+
 
 ### Bets 001–003: PM's fields (PM TO FILL)
 **Filed**: 2026-09-18
