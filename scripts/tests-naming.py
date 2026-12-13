@@ -14,7 +14,7 @@ under 4 characters are skipped. tests/archive is never searched.
 
   scripts/tests-naming.py PATH...              the test files naming PATH..., one per line
   scripts/tests-naming.py --range A..B         the paths changed in A..B
-  scripts/tests-naming.py --unit-only ...      only tests/unit/ (no database needed)
+  scripts/tests-naming.py --unit-only ...      only tests/unit/ (some reach the database: pre-push runs them under the smoke lock)
 
 The header line goes to stderr: "tests-naming: N changed path(s), M test file(s) name them
 (U under tests/unit)". Exit 0 always when it could search; 3 when git failed (not measured).

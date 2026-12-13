@@ -19,7 +19,8 @@ smoke_runs() { wc -l < "$S/smoke.count" 2>/dev/null | tr -d ' ' || echo 0; }
 light_runs() { wc -l < "$S/light.count" 2>/dev/null | tr -d ' ' || echo 0; }
 arch_runs()  { wc -l < "$S/arch.count" 2>/dev/null | tr -d ' ' || echo 0; }
 names_runs() { wc -l < "$S/names.count" 2>/dev/null | tr -d ' ' || echo 0; }
-: > "$S/gates.count"; : > "$S/smoke.count"; : > "$S/light.count"; : > "$S/arch.count"; : > "$S/names.count"
+named_runs() { wc -l < "$S/named.count" 2>/dev/null | tr -d ' ' || echo 0; }
+: > "$S/gates.count"; : > "$S/smoke.count"; : > "$S/light.count"; : > "$S/arch.count"; : > "$S/names.count"; : > "$S/named.count"
 
 git init -q --bare -b main remote.git
 git init -q -b main seed
@@ -48,11 +49,28 @@ fi
 if [ -e scripts/FAIL-GATE ]; then echo "FAIL  stand-in"; echo "run-push-gates: 1 gates, 0 passed, 1 failed, 0 unchecked"; exit 1; fi
 echo "run-push-gates: 1 gates, 1 passed, 0 failed, 0 unchecked"
 EOS
-# Stand-in pytest env: a "python" that counts the run and prints a passing summary.
+# Stand-in pytest env: a "python" that counts the run and prints a passing summary. A smoke run
+# (`-m smoke`) counts in smoke.count; any other run is the named-tests run (2637), counted in
+# named.count, and fails while $S/NAMED-FAIL exists.
 cat > scripts/fake-python <<EOS
 #!/usr/bin/env bash
-echo run >> "$S/smoke.count"
-echo "1 passed in 0.01s"
+# The 12-13 incident, staged: with $S/WRITE-TEMP it makes a temp repo and sets user.email there
+# (under an inherited GIT_DIR that lands in the seat's real config); with $S/WRITE-REAL it sets
+# user.email in the repo it runs in (the tripwire's case).
+if [ -e "$S/WRITE-TEMP" ]; then ( d=\$(mktemp -d "$S/tmprepo.XXXX"); cd "\$d" && git init -q && git config user.email evil@temp ); fi
+if [ -e "$S/WRITE-REAL" ]; then git config user.email evil@real; fi
+if [ -e "$S/WRITE-ALIAS" ]; then git config alias.zz "!echo SECRETVALUE"; fi
+if [ -e "$S/WRITE-BRANCH" ]; then git config branch.neighbour.remote origin; fi
+if [ -e "$S/WRITE-REMOTE" ]; then git config remote.origin.url https://tok:SECRETVALUE@example.invalid/r.git; fi
+# Records any lock fd (8: named run, 9: smoke) it inherited, in $S/fds (Arch 01M9RE1522).
+for fd in 8 9; do [ -e /dev/fd/\$fd ] && echo "\$fd \$*" >> "$S/fds"; done
+case " \$* " in
+  *" -m smoke "*) echo run >> "$S/smoke.count"; echo "1 passed in 0.01s" ;;
+  *) echo run >> "$S/named.count"
+     if [ -e "$S/NAMED-FAIL" ]; then echo "FAILED tests/unit/test_x.py::t - stand-in"; echo "1 failed in 0.01s"; exit 1; fi
+     if [ -e "$S/NAMED-EMPTY" ]; then echo "no tests ran in 0.01s"; exit 5; fi
+     echo "2 passed in 0.01s" ;;
+esac
 EOS
 cat > scripts/ensure-pytest-env.sh <<'EOS'
 #!/usr/bin/env bash
@@ -251,6 +269,124 @@ echo t3 > templates/page3.html; git add -A; git commit -qm template3
 a=$(arch_runs)
 git push -q origin HEAD:refs/heads/d6 2>/dev/null
 if [ "$(arch_runs)" = $((a+1)) ]; then ok "T24 a template change runs it again"; else bad "T24 arch=$(arch_runs)/$a"; fi
+
+# --- Tests that name a pushed file (2637) ---
+# A stand-in selector prints the lines of $S/named.list (one test file each). Committed, so the tree
+# is clean and a pass can be recorded.
+git push -q origin HEAD:main 2>/dev/null; git fetch -q origin
+cat > scripts/tests-naming.py <<EOS
+#!/usr/bin/env python3
+import sys
+sys.stderr.write("tests-naming: stand-in\\n")
+print(open("$S/named.list").read(), end="")
+EOS
+printf 'tests/unit/test_one.py\ntests/unit/test_two.py\n' > "$S/named.list"
+echo n1 > scripts/n1.sh; git add -A; git commit -qm "selector stand-in and a script"
+nr=$(named_runs)
+out=$(git push origin HEAD:refs/heads/n1 2>&1); rc=$?
+if [ $rc -eq 0 ] && [ "$(named_runs)" = $((nr+1)) ] && printf '%s' "$out" | grep -q "2 test file(s) naming the pushed files passed" && grep -q "outcome=named-pass .*files=2" "$LOG"; then ok "N1 a scripts/ push runs the test files that name it (the smoke doesn't trigger)"; else bad "N1 rc=$rc named=$(named_runs)/$nr: $out"; fi
+# N2: the same content again: remembered, not re-run.
+nr=$(named_runs)
+out=$(git push origin HEAD:refs/heads/n2 2>&1); rc=$?
+if [ $rc -eq 0 ] && [ "$(named_runs)" = "$nr" ] && printf '%s' "$out" | grep -q "naming the pushed files already passed" && grep -q "outcome=named-cached" "$LOG"; then ok "N2 the same content: remembered, not re-run"; else bad "N2 rc=$rc named=$(named_runs)/$nr: $out"; fi
+# N3: over the bound: none run, the count and the list printed, the push goes through.
+: > "$S/named.list"; for i in $(seq 1 30); do echo "tests/unit/test_$i.py" >> "$S/named.list"; done
+echo n3 > scripts/n3.sh; git add -A; git commit -qm n3
+nr=$(named_runs)
+out=$(git push origin HEAD:refs/heads/n3 2>&1); rc=$?
+if [ $rc -eq 0 ] && [ "$(named_runs)" = "$nr" ] && printf '%s' "$out" | grep -q "30 test files under tests/unit name the pushed files, over the bound of 25" && printf '%s' "$out" | grep -q "tests/unit/test_30.py" && grep -q "outcome=named-over-bound .*files=30 bound=25" "$LOG"; then ok "N3 over the bound: not run, said with the count and the list"; else bad "N3 rc=$rc named=$(named_runs)/$nr: $out"; fi
+# N4: a failing named test blocks the push and is logged.
+printf 'tests/unit/test_one.py\n' > "$S/named.list"; touch "$S/NAMED-FAIL"
+echo n4 > scripts/n4.sh; git add -A; git commit -qm n4
+out=$(git push origin HEAD:refs/heads/n4 2>&1); rc=$?
+landed=$(git ls-remote origin refs/heads/n4 | wc -l | tr -d ' ')
+if [ $rc -ne 0 ] && [ "$landed" = 0 ] && printf '%s' "$out" | grep -q "a test that names a pushed file FAILED" && grep -q "outcome=named-fail" "$LOG"; then ok "N4 a failing named test blocks the push"; else bad "N4 rc=$rc landed=$landed: $out"; fi
+# N5: PIPER_SKIP_PUSH_GATES=1 skips it with the gates, logged.
+nr=$(named_runs)
+out=$(PIPER_SKIP_PUSH_GATES=1 git push origin HEAD:refs/heads/n5 2>&1); rc=$?
+if [ $rc -eq 0 ] && [ "$(named_runs)" = "$nr" ] && grep -q "outcome=named-skip" "$LOG"; then ok "N5 the gates' skip skips it too, logged"; else bad "N5 rc=$rc named=$(named_runs)/$nr: $out"; fi
+rm -f "$S/NAMED-FAIL"
+# N7: pytest exit 5 (nothing collected) is a pass, logged, and remembered.
+printf 'tests/unit/test_one.py\n' > "$S/named.list"; touch "$S/NAMED-EMPTY"
+echo n7 > scripts/n7.sh; git add -A; git commit -qm n7
+out=$(git push origin HEAD:refs/heads/n7 2>&1); rc=$?
+if [ $rc -eq 0 ] && printf '%s' "$out" | grep -q "collected no tests" && grep -q "outcome=named-pass .*collected=0" "$LOG"; then ok "N7 exit 5 (nothing collected) passes"; else bad "N7 rc=$rc: $out"; fi
+rm -f "$S/NAMED-EMPTY"
+# N8: PIPER_SKIP_NAMED_TESTS=1 skips this section alone: the gates still run.
+echo n8 > scripts/n8.sh; git add -A; git commit -qm n8
+nr=$(named_runs); g=$(gates_runs)
+out=$(PIPER_SKIP_NAMED_TESTS=1 git push origin HEAD:refs/heads/n8 2>&1); rc=$?
+if [ $rc -eq 0 ] && [ "$(named_runs)" = "$nr" ] && [ "$(gates_runs)" = $((g+1)) ] && printf '%s' "$out" | grep -q "PIPER_SKIP_NAMED_TESTS"; then ok "N8 the narrow skip: named tests skipped, gates still run"; else bad "N8 rc=$rc named=$(named_runs)/$nr gates=$(gates_runs)/$g: $out"; fi
+# N9: the smoke's lock busy: not run, not blocked, logged named-unchecked reason=lock_busy (fail open).
+LOCKDIR="$(git rev-parse --git-common-dir)/piper-prepush-smoke.lock"
+mkdir "$LOCKDIR"; echo n9 > scripts/n9.sh; git add -A; git commit -qm n9
+nr=$(named_runs)
+out=$(PIPER_NAMED_LOCK_WAIT=2 git push origin HEAD:refs/heads/n9 2>&1); rc=$?
+held=$([ -d "$LOCKDIR" ] && echo yes || echo no)
+rmdir "$LOCKDIR" 2>/dev/null
+if [ $rc -eq 0 ] && [ "$(named_runs)" = "$nr" ] && [ "$held" = yes ] && printf '%s' "$out" | grep -q "lock was busy" && grep -q "outcome=named-unchecked .*reason=lock_busy files=" "$LOG"; then ok "N9 lock busy: not run, not blocked, logged; another seat's lock left alone"; else bad "N9 rc=$rc named=$(named_runs)/$nr held=$held: $out"; fi
+# N10: after a named run the lock is released (the next push can take it).
+echo n10 > scripts/n10.sh; git add -A; git commit -qm n10
+out=$(git push origin HEAD:refs/heads/n10 2>&1); rc=$?
+if [ $rc -eq 0 ] && [ ! -d "$LOCKDIR" ] && printf '%s' "$out" | grep -q "under the smoke's lock"; then ok "N10 the named run takes the lock and releases it"; else bad "N10 rc=$rc lockdir=$([ -d "$LOCKDIR" ] && echo left || echo gone): $out"; fi
+# N11: a failing named test releases the lock too.
+touch "$S/NAMED-FAIL"; echo n11 > scripts/n11.sh; git add -A; git commit -qm n11
+out=$(git push origin HEAD:refs/heads/n11 2>&1); rc=$?
+if [ $rc -ne 0 ] && [ ! -d "$LOCKDIR" ]; then ok "N11 a failed named run releases the lock"; else bad "N11 rc=$rc lockdir=$([ -d "$LOCKDIR" ] && echo left || echo gone)"; fi
+rm -f "$S/NAMED-FAIL"; git reset -q --soft HEAD~1; git commit -qm "n11 again"
+# N12: on a host with flock, pytest's children don't inherit the lock fd (8 named, 9 smoke):
+# a test leaving a process alive would otherwise hold every seat's lock. A stand-in flock on PATH.
+mkdir -p "$S/bin"; printf '#!/usr/bin/env bash\nexit 0\n' > "$S/bin/flock"; chmod +x "$S/bin/flock"
+printf 'tests/unit/test_one.py\n' > "$S/named.list"; rm -f "$S/fds"
+echo n12 > tests/test_n12.py; echo n12 > scripts/n12.sh; git add -A; git commit -qm n12
+nr=$(named_runs); sr=$(smoke_runs)
+out=$(PATH="$S/bin:$PATH" git push origin HEAD:main 2>&1); rc=$?
+if [ $rc -eq 0 ] && [ "$(named_runs)" = $((nr+1)) ] && [ "$(smoke_runs)" = $((sr+1)) ] && [ -e "$(git rev-parse --git-common-dir)/piper-prepush-smoke.flock" ] && [ ! -s "$S/fds" ]; then ok "N12 flock host: neither pytest run inherits a lock fd"; else bad "N12 rc=$rc named=$(named_runs)/$nr smoke=$(smoke_runs)/$sr fds=$(cat "$S/fds" 2>/dev/null | cut -c1-40 | tr "\n" ";"): $out"; fi
+# N13: from a worktree (where a hook's GIT_DIR is absolute, as on Amber), a test that makes a
+# temp repo and sets its user.email leaves the seat's real config alone: the hook strips GIT_*.
+git config user.email seat@real
+git worktree add -q ../seatwt -b wtb 2>/dev/null
+( cd ../seatwt
+  printf 'tests/unit/test_one.py\n' > "$S/named.list"; touch "$S/WRITE-TEMP"
+  echo n13 > tests/test_n13.py; echo n13 > scripts/n13.sh; git add -A; git commit -qm n13
+  out=$(git push origin HEAD:refs/heads/n13 2>&1); rc=$?
+  rm -f "$S/WRITE-TEMP"
+  now=$(git config user.email); bare=$(git config core.bare)
+  if [ $rc -eq 0 ] && [ "$now" = seat@real ] && [ "$bare" = false ] && ! grep -q "config-changed" "$LOG"; then echo "PASS N13 strip: a test's temp-repo git config stays in its temp repo"; else echo "FAIL N13 rc=$rc user.email=$now bare=$bare: $out"; fi
+) > "$S/n13.out" 2>&1
+cat "$S/n13.out"; grep -q "^PASS N13" "$S/n13.out" && pass=$((pass+1)) || fail=$((fail+1))
+git config user.email seat@real
+# N14: a test that writes the real repo's config is caught: restored, said, logged, push blocked.
+touch "$S/WRITE-REAL"; echo n14 > scripts/n14.sh; git add -A; git commit -qm n14
+out=$(git push origin HEAD:refs/heads/n14 2>&1); rc=$?
+rm -f "$S/WRITE-REAL"
+now=$(git config user.email)
+if [ $rc -ne 0 ] && [ "$now" = seat@real ] && printf '%s' "$out" | grep -q "CHANGED the shared git config" && grep -q "outcome=named-config-changed" "$LOG" && ! printf '%s' "$out" | grep -q "evil@real"; then ok "N14 tripwire: config restored, push blocked, logged, no value printed"; else bad "N14 rc=$rc user.email=$now: $out"; fi
+git reset -q --soft HEAD~1; git commit -qm "n14 again"
+# N15: an unwatched key (an alias that runs code) is caught by the whole-file hash: blocked, its
+# name printed, its value never; not restored (another seat may change the file at the same time).
+touch "$S/WRITE-ALIAS"; echo n15 > scripts/n15.sh; git add -A; git commit -qm n15
+out=$(git push origin HEAD:refs/heads/n15 2>&1); rc=$?
+rm -f "$S/WRITE-ALIAS"
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "Keys changed: alias.zz" && ! printf '%s' "$out" | grep -q SECRETVALUE; then ok "N15 whole-file: an unwatched key blocks, named, value not printed"; else bad "N15 rc=$rc: $out"; fi
+git config --unset alias.zz; git reset -q --soft HEAD~1; git commit -qm "n15 again"
+# N16: a branch.* entry written meanwhile (a neighbour's push -u) does not block.
+touch "$S/WRITE-BRANCH"; echo n16 > scripts/n16.sh; git add -A; git commit -qm n16
+out=$(git push origin HEAD:refs/heads/n16 2>&1); rc=$?
+rm -f "$S/WRITE-BRANCH"
+if [ $rc -eq 0 ] && ! printf '%s' "$out" | grep -q "CHANGED the shared"; then ok "N16 a branch.* write by a neighbour does not block"; else bad "N16 rc=$rc: $out"; fi
+# N17: a watched remote URL is restored, and its value (which can hold a credential) never printed.
+url0=$(git config remote.origin.url)
+touch "$S/WRITE-REMOTE"; echo n17 > scripts/n17.sh; git add -A; git commit -qm n17
+out=$(git push origin HEAD:refs/heads/n17 2>&1); rc=$?
+rm -f "$S/WRITE-REMOTE"
+if [ $rc -ne 0 ] && [ "$(git config remote.origin.url)" = "$url0" ] && printf '%s' "$out" | grep -q "restoring remote.origin.url" && ! printf '%s' "$out" | grep -q SECRETVALUE; then ok "N17 remote.origin.url restored, value not printed"; else bad "N17 rc=$rc url=$(git config remote.origin.url): $out"; fi
+git config remote.origin.url "$url0"; git reset -q --soft HEAD~1; git commit -qm "n17 again"
+# N6: no test names the pushed files: nothing run, logged.
+: > "$S/named.list"; echo n6 > scripts/n6.sh; git add -A; git commit -qm n6
+nr=$(named_runs)
+out=$(git push origin HEAD:refs/heads/n6 2>&1); rc=$?
+if [ $rc -eq 0 ] && [ "$(named_runs)" = "$nr" ] && grep -q "outcome=named-none" "$LOG"; then ok "N6 nothing names the pushed files: nothing run"; else bad "N6 rc=$rc named=$(named_runs)/$nr: $out"; fi
 
 echo "remembered-pass: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

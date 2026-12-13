@@ -302,6 +302,7 @@ fi
 touched=""
 gates_touched=""
 arch_touched=""
+pushed_files=""
 push_sha=""
 push_count=0
 to_main=0
@@ -325,6 +326,8 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   [ -n "$ghit" ] && gates_touched="$ghit"
   ahit="$(printf '%s\n' "$files" | grep -E "$arch_re" | head -1 || true)"
   [ -n "$ahit" ] && arch_touched="$ahit"
+  [ -n "$ghit" ] && pushed_files="$pushed_files
+$files"
   if [ -n "$hit" ] || [ -n "$ghit" ]; then
     [ "$local_sha" != "$push_sha" ] && push_count=$((push_count + 1))
     push_sha="$local_sha"
@@ -674,6 +677,179 @@ if [ -n "$arch_touched" ]; then
   gates_touched="$gates_touched_was"
 fi
 
+# --- Tests that name a pushed file (2637; CIO 2026-12-13, HOST reads) ---
+# On 12-11 two pushes passed the tests their authors chose, and each missed a test elsewhere that
+# named the changed file: a hook under scripts/ (c0c6deb2a5) and a template (d28f75d3d5). Neither
+# path triggers the smoke. So on the gates' trigger, scripts/tests-naming.py lists the tests/unit
+# files whose text names a pushed file (its basename, or a module's dotted path), and they run here
+# UNDER THE SMOKE'S LOCK, with the smoke's database env: some unit tests reach the shared Postgres,
+# and no list of names can tell which (db_session, local_db_url, then a real
+# AsyncSessionFactory.session_scope() in a file naming neither: Arch 01M9RC6VM9 and 01M9RD72CF, Lead
+# 01M9RD59AB, HOST 01M9RD6S69). A lock not free within $named_lock_wait s fails open: warned,
+# logged named-unchecked reason=lock_busy, not blocked, as a missing env is. The lock is released
+# before the smoke takes it again. pytest runs with the lock fd closed (8 here, 9 in the smoke), so
+# a process a test leaves alive can't hold every seat's lock on a flock host (Arch 01M9RE1522).
+# The stale clear (300 s) and the wait (120 s) must stay equal to the smoke's: a longer smoke
+# could otherwise lose its lock to this section (HOST 01M9RE2WH0). Bounded: over $named_bound files none run, and the hook prints how many and
+# which, never quiet. Over 181 code commits since 12-06 the median was 5 files and 148 were at or
+# under 25; 18 files ran in 6.5 s. A failure blocks the push, as a failed gate does, and
+# PIPER_SKIP_PUSH_GATES=1 skips it with the gates; PIPER_SKIP_NAMED_TESTS=1 skips this section
+# alone, logged the same way (HOST 01M9RC5YWN). pytest's exit 5 (nothing collected) is a pass. A pass is remembered like the gates' (kind=named).
+# A repo without the selector (an older checkout, the harness) skips this section silently.
+named_bound=25
+
+# --- What pytest gets from a hook (the 12-13 11:36 incident; Arch 01M9RERSJF, HOST 01M9RETQS6) ---
+# git exports GIT_DIR and its kin to a hook. Under them, three unit tests' own git calls (meant for
+# their temp repos) wrote core.bare=true and user=test into the SHARED repo's config, and every
+# worktree stopped being a work tree. So both pytest runs below (the named tests and the smoke):
+#  - drop every variable git itself names (`git rev-parse --local-env-vars`, so a new git's are
+#    covered too), and set GIT_CEILING_DIRECTORIES to the repo's parent folder;
+#  - run inside a tripwire: the watched keys below (the incident's five, chosen from what it
+#    wrote, plus six that run code or redirect a push) are restored if changed; the whole file
+#    minus branch.* is hashed before and after. Any change prints key names, logs
+#    (*config-changed) and blocks the push. A test must never change the shared config unseen.
+pytest_env=()
+for v in $(git rev-parse --local-env-vars 2>/dev/null); do pytest_env+=(-u "$v"); done
+pytest_env+=("GIT_CEILING_DIRECTORIES=$(dirname "$top")")
+cfg_file="$common/config"
+# Watched keys (from the incident, plus the ones that would run code or redirect a push for every
+# seat: Arch 01M9RFH5M0): restored if a run changes them. The rest of the file (minus branch.*,
+# which other seats write during normal work) is compared as a whole and blocks, unrestored
+# (HOST 01M9RFFA05). Only key names are ever printed: a value can hold a URL with a credential.
+cfg_keys="core.bare core.hooksPath core.worktree core.fsmonitor core.sshCommand user.name user.email remote.origin.url remote.origin.pushurl credential.helper include.path"
+cfg_list() { git config --file "$cfg_file" --list 2>/dev/null | grep -v '^branch\.' | LC_ALL=C sort; }
+cfg_snapshot() {
+  # One line per watched key: key<TAB>values joined by US (0x1f), or <unset>.
+  local k v
+  for k in $cfg_keys; do
+    v="$(git config --file "$cfg_file" --get-all "$k" 2>/dev/null | tr '\n' '\037')" || v=""
+    [ -z "$v" ] && v="<unset>"
+    printf '%s\t%s\n' "$k" "$v"
+  done
+  printf '#list\t%s\n' "$(cfg_list | shasum | cut -d' ' -f1)"
+}
+# cfg_tripwire <snapshot before> <which run> <full list before>: 0 if unchanged; else restore the
+# watched keys, print the changed key names, return 1.
+cfg_tripwire() {
+  local after k v now changed
+  after="$(cfg_snapshot)"
+  [ "$after" = "$1" ] && return 0
+  echo "❌ pre-push: the $2 CHANGED the shared git config ($cfg_file)." >&2
+  changed="$( { printf '%s\n' "$3"; cfg_list; } | LC_ALL=C sort | uniq -u | cut -d= -f1 | LC_ALL=C sort -u | tr '\n' ' ')"
+  echo "   Keys changed: ${changed:-none outside the watched list}" >&2
+  while IFS="$(printf '\t')" read -r k v; do
+    [ "$k" = "#list" ] && continue
+    now="$(printf '%s\n' "$after" | awk -F'\t' -v k="$k" '$1==k{print $2; exit}')"
+    [ "$now" = "$v" ] && continue
+    echo "   restoring $k" >&2
+    git config --file "$cfg_file" --unset-all "$k" 2>/dev/null
+    if [ "$v" != "<unset>" ]; then
+      printf '%s' "$v" | tr '\037' '\n' | while IFS= read -r one; do
+        [ -n "$one" ] && git config --file "$cfg_file" --add "$k" "$one"
+      done
+    fi
+  done <<EOF_CFG
+$1
+EOF_CFG
+  echo "   A test wrote the real repo's config. Push blocked; tell CIO which test (2637)." >&2
+  return 1
+}
+named_lock_wait="${PIPER_NAMED_LOCK_WAIT:-120}"   # the smoke's own wait bound (Arch 01M9RD72CF); the harness sets it short
+named_lock_held=""
+named_lock_acquire() {
+  # The smoke's own lock (the same paths as its section below): flock if present, else mkdir.
+  local waited=0 age mtime
+  if command -v flock >/dev/null 2>&1; then
+    exec 8>"$common/piper-prepush-smoke.flock" 2>/dev/null || return 1
+    flock -w "$named_lock_wait" 8 2>/dev/null || { exec 8>&-; return 1; }
+    named_lock_held="flock"; return 0
+  fi
+  while true; do
+    if mkdir "$common/piper-prepush-smoke.lock" 2>/dev/null; then named_lock_held="mkdir"; return 0; fi
+    age=0
+    mtime="$(stat -f %m "$common/piper-prepush-smoke.lock" 2>/dev/null || stat -c %Y "$common/piper-prepush-smoke.lock" 2>/dev/null || echo "")"
+    [ -n "$mtime" ] && age=$(( $(date +%s) - mtime ))
+    if [ "$age" -ge 300 ]; then echo "pre-push: clearing stale smoke lock (age ${age}s)" >&2; rmdir "$common/piper-prepush-smoke.lock" 2>/dev/null; continue; fi
+    [ "$waited" -ge "$named_lock_wait" ] && return 1
+    sleep 2; waited=$((waited + 2))
+  done
+}
+named_lock_release() {
+  case "$named_lock_held" in
+    mkdir) rmdir "$common/piper-prepush-smoke.lock" 2>/dev/null ;;
+    flock) exec 8>&- ;;
+  esac
+  named_lock_held=""
+}
+if [ -n "$gates_touched" ] && [ -f "$top/scripts/tests-naming.py" ]; then
+  if [ "${PIPER_SKIP_PUSH_GATES:-}" = "1" ] || [ "${PIPER_SKIP_NAMED_TESTS:-}" = "1" ]; then
+    echo "⚠️  pre-push: the tests naming the pushed files were SKIPPED (PIPER_SKIP_PUSH_GATES or PIPER_SKIP_NAMED_TESTS). Say why in your log." >&2
+    gates_log "named-skip"
+  elif when="$(pass_remembered named "$key")"; then
+    echo "pre-push: the tests naming the pushed files already passed on this content $when (remembered). Not re-run." >&2
+    gates_log "named-cached" "key=$key"
+  else
+    named_in=()
+    while IFS= read -r f; do
+      [ -n "$f" ] && named_in+=("$f")
+    done <<< "$(printf '%s\n' "$pushed_files" | sort -u)"
+    named="$(cd "$top" && python3 scripts/tests-naming.py --unit-only ${named_in[@]+"${named_in[@]}"} 2>/dev/null)"
+    named_rc=$?
+    named_n="$(printf '%s\n' "$named" | grep -c .)"
+    if [ $named_rc -ne 0 ]; then
+      echo "⚠️  pre-push: the tests naming the pushed files were not listed (tests-naming.py exit $named_rc). Not run." >&2
+      gates_log "named-unchecked" "reason=selector_rc_$named_rc"
+    elif [ "$named_n" -eq 0 ]; then
+      gates_log "named-none"
+    elif [ "$named_n" -gt "$named_bound" ]; then
+      echo "⚠️  pre-push: $named_n test files under tests/unit name the pushed files, over the bound of $named_bound, so none of the $named_n were run. Run the ones that matter:" >&2
+      printf '%s\n' "$named" | head -40 | sed 's/^/     /' >&2
+      [ "$named_n" -gt 40 ] && echo "     … and $((named_n - 40)) more (scripts/tests-naming.py --unit-only <paths>)" >&2
+      gates_log "named-over-bound" "files=$named_n bound=$named_bound"
+    else
+      npy="$("$top/scripts/ensure-pytest-env.sh" 2>/dev/null)"
+      if [ -z "$npy" ] || [ ! -x "$npy" ]; then
+        echo "⚠️  pre-push: pytest env not provisioned, so the $named_n test files naming the pushed files were NOT run." >&2
+        gates_log "named-unchecked" "reason=no_env files=$named_n"
+      elif ! named_lock_acquire; then
+        echo "⚠️  pre-push: the smoke's lock was busy for ${named_lock_wait}s (another seat's run), so the $named_n test files naming the pushed files were NOT run. Pushing without them." >&2
+        gates_log "named-unchecked" "reason=lock_busy files=$named_n"
+      else
+        trap 'named_lock_release' EXIT
+        named_args=()
+        while IFS= read -r f; do [ -n "$f" ] && named_args+=("$f"); done <<< "$named"
+        echo "pre-push: $named_n test file(s) name the pushed files — running them under the smoke's lock…" >&2
+        cfg_before="$(cfg_snapshot)"; cfg_before_list="$(cfg_list)"
+        nout="$(cd "$top" && env "${pytest_env[@]}" POSTGRES_PORT="${POSTGRES_PORT:-5433}" "$npy" -m pytest -q --tb=line -p no:cacheprovider \
+          -o addopts="--ignore=tests/archive --import-mode=importlib" "${named_args[@]}" 8>&- 2>&1)"
+        nrc=$?
+        named_lock_release; trap - EXIT
+        if ! cfg_tripwire "$cfg_before" "named-tests run" "$cfg_before_list"; then
+          gates_log "named-config-changed" "files=$named_n"
+          exit 1
+        fi
+        nsum="$(printf '%s\n' "$nout" | grep -E '[0-9]+ (passed|failed)|no tests ran' | tail -1)"
+        if [ $nrc -eq 5 ]; then
+          echo "pre-push: the $named_n test file(s) naming the pushed files collected no tests (pytest exit 5); counted as a pass." >&2
+          gates_log "named-pass" "files=$named_n collected=0"
+          pass_record named "$key" "$push_sha"
+        elif [ $nrc -ne 0 ]; then
+          printf '%s\n' "$nout" | grep -E '^(FAILED|ERROR) |Error' | head -20 >&2
+          echo "❌ pre-push: a test that names a pushed file FAILED (${nsum:-no summary}). Push blocked: CI would run it." >&2
+          echo "   Files run: $(printf '%s ' "${named_args[@]}")" >&2
+          echo "   If it is already red on main, it isn't your push: skip this check alone with PIPER_SKIP_NAMED_TESTS=1 git push … and say why in your log." >&2
+          gates_log "named-fail" "files=$named_n summary=\"$nsum\""
+          exit 1
+        else
+          echo "pre-push: the $named_n test file(s) naming the pushed files passed ($nsum)." >&2
+          gates_log "named-pass" "files=$named_n summary=\"$nsum\""
+          pass_record named "$key" "$push_sha"
+        fi
+      fi
+    fi
+  fi
+fi
+
 [ -z "$touched" ] && exit 0
 
 log_line() {
@@ -786,13 +962,18 @@ docs_audit_dir="$top/scripts/git-hooks/smoke-docs-audit"
 # name first (HOST 01M93RCTJK). The audit creates "reads" inside it at startup.
 docs_reads=""
 docs_reads_dir="$(mktemp -d "${TMPDIR:-/tmp}/piper-smoke-docs.XXXXXX" 2>/dev/null)" && docs_reads="$docs_reads_dir/reads"
-out="$(cd "$top" && POSTGRES_PORT="${POSTGRES_PORT:-5433}" \
+cfg_before="$(cfg_snapshot)"; cfg_before_list="$(cfg_list)"
+out="$(cd "$top" && env "${pytest_env[@]}" POSTGRES_PORT="${POSTGRES_PORT:-5433}" \
   PYTHONPATH="$docs_audit_dir${PYTHONPATH:+:$PYTHONPATH}" PIPER_SMOKE_DOCS_OUT="${docs_reads:-}" \
   PIPER_SMOKE_DOCS_ROOT="$top" PIPER_SMOKE_DOCS_KEPT="$smoke_docs_kept" \
   "$py" -m pytest -m smoke ${docs_reads_dir:+--basetemp="$docs_reads_dir/tmp"} -q --tb=line -p no:cacheprovider \
   -o addopts="--ignore=tests/archive --ignore=*/archive/* --ignore=services/integrations/*/tests --ignore=services/mcp/server/test_*.py --ignore=dev/ --import-mode=importlib" \
-  ${PIPER_PREPUSH_SMOKE_ARGS:-} 2>&1)"
+  ${PIPER_PREPUSH_SMOKE_ARGS:-} 9>&- 2>&1)"
 rc=$?
+if ! cfg_tripwire "$cfg_before" "smoke run" "$cfg_before_list"; then
+  log_line "$py" "config-changed" "lock_strategy=$lock_strategy"
+  exit 1
+fi
 summary="$(printf '%s\n' "$out" | grep -E '[0-9]+ (passed|failed)' | tail -1)"
 if [ $rc -ne 0 ]; then
   printf '%s\n' "$out" | grep -E '^(FAILED|ERROR) ' >&2
