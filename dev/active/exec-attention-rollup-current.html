@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 12 December</h1>
-<p class="meta">Exec · v1503, rebuilt 17:22 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1504, rebuilt 17:24 PST Sat 12-12 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -158,6 +158,12 @@
 
 <div class="card act">
 <ol>
+<li><b>Sunday morning, when Lead says the update is ready: a database snapshot before the spending-split update (2651, your yes, Saturday evening).</b> Database-changing updates need a restore point taken just before. In a terminal on Amber:
+<pre>FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db</pre>
+Copy the volume id it shows (starts <code>vol_</code>), then:
+<pre>FLY_NO_UPDATE_CHECK=1 fly volumes snapshots create VOLUME_ID -a piper-morgan-db</pre>
+<pre>FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list VOLUME_ID -a piper-morgan-db</pre>
+Replace VOLUME_ID with that id. Paste me the newest line of the last command (ids, sizes and times only); Lead puts it in the promotion. Wait for my word: it should be taken just before Lead dispatches.</li>
 <li><b>The rollback button&rsquo;s approval step (2577), three steps in this order, about 10 minutes.</b> A real rollback will then wait for your click in GitHub; trial runs stay free. The order matters: a token added before the reviewer rule would leave it unguarded.
 <ol class="steps">
 <li>In the repository&rsquo;s Settings &gt; Environments (https://github.com/mediajunkie/piper-morgan-product/settings/environments, signed in; GitHub&rsquo;s guide: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), create an environment named <code>beta-rollback</code> and add yourself as its only required reviewer. Save, then tell me; HOST reads the rule and records it.</li>
