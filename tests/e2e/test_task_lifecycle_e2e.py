@@ -100,8 +100,10 @@ class TestTodoLifecycleE2E:
         assert data["message"], "Empty response"
         # The response should reference the todo content
         msg_lower = data["message"].lower()
+        # Issue 2659: the item's own words only. A reply that merely holds the noun
+        # (an empty-list line, a refusal) must not pass.
         assert (
-            "review" in msg_lower or "deployment" in msg_lower or "todo" in msg_lower
+            "review" in msg_lower or "deployment" in msg_lower
         ), f"Response doesn't reference the todo: {data['message'][:200]}"
 
     @pytest.mark.e2e
@@ -111,12 +113,20 @@ class TestTodoLifecycleE2E:
         session = f"e2e-todo-list-{uuid4()}"
 
         # Create
-        await send_message(
-            e2e_client,
-            "Add a todo: write unit tests for auth module",
-            session,
-            e2e_byoc_auth,
-        )
+        # Issue 2659: this phrasing needs a live model to classify, so with the
+        # fixture's key the create turn answered "key isn't valid", nothing was
+        # saved, and the list below was the empty-list line (which passed, because
+        # the old assertion accepted any reply holding the noun). Forced to its
+        # routing as the list turn is, so the lifecycle runs without a model.
+        from services.shared_types import IntentCategory
+
+        create_message = "Add a todo: write unit tests for auth module"
+        item = "write unit tests for auth module"
+        with _force_pre_classify(create_message, IntentCategory.EXECUTION, "create_todo"):
+            created = await send_message(e2e_client, create_message, session, e2e_byoc_auth)
+        assert (
+            item in created["message"].lower()
+        ), f"Create reply doesn't name the item: {created['message'][:300]}"
 
         # List
         # #1595 Phase 3 second deletion (2026-09-28): TODO_QUERY_PATTERNS was
@@ -126,14 +136,13 @@ class TestTodoLifecycleE2E:
         # pattern literal is still inline in the (now dead) action-
         # determination code below that gate. Forced back to its
         # pre-deletion routing (QUERY/list_todos_query).
-        from services.shared_types import IntentCategory
-
         with _force_pre_classify("Show my todos", IntentCategory.QUERY, "list_todos_query"):
             data = await send_message(e2e_client, "Show my todos", session, e2e_byoc_auth)
 
         msg_lower = data["message"].lower()
+        # Issue 2659: the created item's text only.
         assert (
-            "unit tests" in msg_lower or "auth module" in msg_lower or "todo" in msg_lower
+            item in msg_lower
         ), f"Listed todos don't include created item: {data['message'][:300]}"
 
 
@@ -206,10 +215,10 @@ class TestReminderE2E:
 
         assert data["message"], "Empty response"
         msg_lower = data["message"].lower()
-        # Should confirm the reminder content and/or time
-        assert any(
-            term in msg_lower
-            for term in ["remind", "deployment", "tomorrow", "scheduled", "got it"]
+        # Issue 2659: the reminder's own words, not just the noun ("remind" also sits
+        # in a refusal or a "no reminders" line).
+        assert (
+            "check the deployment status" in msg_lower
         ), f"Response doesn't confirm reminder: {data['message'][:200]}"
 
 
