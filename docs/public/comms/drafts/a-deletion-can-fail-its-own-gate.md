@@ -46,9 +46,9 @@ Further refinements led to a newer version that passes on both LLM providers Pip
 
 # Careful with that axe...
 
-The lesson here, and one I didn't need to teach the team - they figured it out all on their own - was not to assume you know which part of a layered system is protecting you. There's really no substitute for testing an entire process end-to-end. Checking just one piece of it will almost never be enough.
+The lesson here, and one I didn't need to teach the team -- they figured it out all on their own -- was not to assume you know which part of a layered system is protecting you. There's really no substitute for testing an entire process end-to-end. Checking just one piece of it will almost never be enough.
 
-I called that word list brittle, but it had been catching two real violations. Simply removing it without activating the real fix would have made the situation worse. Actually checking and verifying the intended outcome led to the coordinated removal-and-improvement that delivered what I needed.
+I've come to think of policing language with word lists and exception lists as brittle. It turns into whack-a-mole, and it ignores the thing a language model is actually good at, which is reading language. But this particular list had been catching two real violations. Simply removing it without activating the real fix would have made the situation worse. Actually checking and verifying the intended outcome led to the coordinated removal-and-improvement that delivered what I needed.
 
 ---
 
