@@ -146,7 +146,12 @@ PLACEHOLDER = re.compile(
     r"|(?<![\w\-])(?:[0-9a-f]*x{4,}[0-9a-f]*|0{7,40}|abc1234|1234567|deadbeef)(?![\w\-])",
 )
 # A hash cut short where the whole one belongs (`7f…`, 12-04). Checked inside backticks too.
-CUT_HASH = re.compile(r"`(?=[0-9a-f]*\d)[0-9a-f]{2,6}(?:…|\.{3})`")
+# Two or three characters must hold a letter as well as a digit, so a number such as `01…` (a
+# regex example in Arch's 12-13 mail, 2671) isn't taken for a hash; four to six need a digit.
+CUT_HASH = re.compile(
+    r"`(?:(?=[0-9a-f]{0,2}[a-f])(?=[0-9a-f]{0,2}\d)[0-9a-f]{2,3}|(?=[0-9a-f]*\d)[0-9a-f]{4,6})"
+    r"(?:…|\.{3})`"
+)
 # Lengths checked: this repo quotes 10-character hashes, and 11, 12 and 40 are the other forms in use.
 # 7 and 8 are skipped (other repos and content hashes use them), and 14 is a Fly machine id.
 HASH_LENGTHS = (10, 11, 12, 40)

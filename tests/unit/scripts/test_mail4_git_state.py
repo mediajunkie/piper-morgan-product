@@ -77,6 +77,15 @@ def test_placeholders(mail4):
     assert p("`7f…` here and `7f…` again") == ["`7f…`"]
 
 
+def test_a_short_number_with_an_ellipsis_is_not_a_cut_hash(mail4):
+    """2671: Arch's 12-13 review quoted `01...` and `01…` as regex examples and was refused."""
+    p = mail4.placeholder_tokens
+    assert p("the pattern catches `01...` and `01…` in prose") == []
+    assert p("rows `12…` to `99…`") == []
+    assert p("cut short: `a1b2c…` and `3f9e0d...`") == ["`a1b2c…`", "`3f9e0d...`"]
+    assert p("`7f…`, `f7…` and `1a2…`") == ["`7f…`", "`f7…`", "`1a2…`"]
+
+
 def test_problems_name_each_failure(mail4):
     text = "Landed `aa1d11a9c4`; branch `lead/gone-now` is on origin; commit <sha> too."
     problems, notes = mail4.git_state_problems(
