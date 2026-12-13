@@ -333,6 +333,14 @@ class PiperMCPOAuthProvider:
 
     # ── Dynamic client registration (RFC 7591) ───────────────────────────────
 
+    async def registration_is_full(self) -> bool:
+        """Issue 2643: have the never-connected applications reached their cap? Read by
+        the registration route before the SDK's handler runs."""
+        from services.mcp.server import client_bounds
+
+        async with self._scope() as session:
+            return await client_bounds.registration_is_full(session)
+
     async def register_client(self, client_info: OAuthClientInformationFull) -> None:
         """Persist a self-registered client.
 
