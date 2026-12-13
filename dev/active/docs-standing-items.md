@@ -171,7 +171,7 @@ marked accordingly rather than silently dropped.*
 | Issue 2528 (CLOSED 2026-12-12, 3a9ad88034) | Carry only: send CXO the privacy draft line 89 (says a server-side model key is set) when the 2063 packet reaches that file | **Filed**: 2026-12-12 |
 | Issue 2474 self-hosted first account is admin | Guide wording after Lead's build lands, CXO then HOST read | **Filed**: 2026-12-04 |
 | Issue 2609 ONE-RECORD-PER-CHANGE trial (Docs with CIO) | Sprint 5 opens, CIO and Docs agree the trial's record | **Filed**: 2026-12-10 |
-| Issue 2532 self-host release channel. Script landed on main (6346af22ce). Section draft written and sent to CXO for the words (mail 01M9PDPHHMR0VYTA2HBPCK0ERW). Next: land it with the "not yet run" note after CXO passes. Then the tested run from v0.9.0.0 to the first release v0.9.0.1 with migrations (first step runs the script from the tag, Arch's three lines), which gates dropping the note. Keep the SELF_HOST_UPDATE_REMOTE hook out | CXO's read of the words, then the first tag v0.9.0.1 (PZ prepares the line, xian pushes it after HOST reads the ruleset, due after tomorrow's promotion). The run itself needs the tag, and a second tag if I want to test a copy already holding the script | **Filed** 2026-12-12 |
+| Issue 2532 self-host release channel. Script on main (6346af22ce). Guide section LANDED 12-12 with CXO's words and the not-yet-tested note. Left: the tested run from v0.9.0.0 to v0.9.0.1 with migrations (first step runs the script from the tag), then remove the note and tell CXO and Lead. Keep the SELF_HOST_UPDATE_REMOTE hook out | The first tag v0.9.0.1 exists (PZ prepares the line, xian pushes it after HOST reads the ruleset, after tomorrow's promotion at the earliest). Run it the same fire | **Filed** 2026-12-12 |
 
 ---
 
