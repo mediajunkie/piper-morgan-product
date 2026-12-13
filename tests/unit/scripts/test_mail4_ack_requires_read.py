@@ -120,3 +120,87 @@ def test_override_reason_obeys_the_clock_rule(mail4):
     _start_list(mail4)
     assert _ack(mail4, "NEW", unread_ok="read it at 15:2x") == 2
     assert mail4._writes == []
+
+
+# --- Piped reads (CIO 2026-12-13; Exec 01M9R9DVX6) ---
+# A read whose stdout is a pipe is recorded `piped`; ack needs one print that wasn't. send
+# --require-read still counts a piped print (unchanged). `read --body-only` drops the header.
+
+
+def _read(mail4, mid, monkeypatch, piped, body_only=False):
+    monkeypatch.setattr(mail4, "stdout_piped", lambda: piped)
+    return mail4.cmd_read(types.SimpleNamespace(id=mid, body_only=body_only))
+
+
+def test_piped_only_read_is_refused_naming_the_pipe(mail4, monkeypatch, capsys):
+    _start_list(mail4)
+    assert _read(mail4, "NEW", monkeypatch, piped=True) == 0
+    assert (
+        "NEW" in Path(mail4.seen_path()).read_text()
+        and " piped" in Path(mail4.seen_path()).read_text()
+    )
+    assert _ack(mail4, "NEW") == 2
+    err = capsys.readouterr().err
+    assert "only into a pipe" in err and "--body-only" in err and "--unread-ok" in err
+    assert mail4._writes == []
+
+
+def test_a_later_unpiped_read_clears_it(mail4, monkeypatch):
+    _start_list(mail4)
+    _read(mail4, "NEW", monkeypatch, piped=True)
+    _read(mail4, "NEW", monkeypatch, piped=False)
+    assert _ack(mail4, "NEW") == 0
+    [(_, text)] = mail4._writes
+    assert "acked unread" not in text
+
+
+def test_piped_only_override_writes_the_reason(mail4, monkeypatch):
+    _start_list(mail4)
+    _read(mail4, "NEW", monkeypatch, piped=True)
+    assert _ack(mail4, "NEW", unread_ok="message was 6 lines, head -8 kept it whole") == 0
+    [(_, text)] = mail4._writes
+    assert "[acked unread: message was 6 lines, head -8 kept it whole]" in text
+
+
+def test_send_require_read_still_counts_a_piped_print(mail4, monkeypatch):
+    _start_list(mail4)
+    _read(mail4, "NEW", monkeypatch, piped=True)
+    start, ids = mail4.seen_load()
+    assert "NEW" in ids
+    assert "NEW" not in mail4.seen_load(whole_only=True)[1]
+
+
+def test_body_only_drops_the_header(mail4, monkeypatch, capsys):
+    monkeypatch.setattr(mail4, "show", lambda tip, path: "---\nid: NEW\n---\nthe body\n")
+    for m in mail4.all_messages("tip"):
+        m["_body"] = "the body\n"
+    capsys.readouterr()
+    assert _read(mail4, "NEW", monkeypatch, piped=False, body_only=True) == 0
+    out = capsys.readouterr().out
+    assert "the body" in out and "id: NEW" not in out
+
+
+def test_stdout_piped_is_false_without_a_real_fd(mail4, monkeypatch):
+    import io as _io
+
+    monkeypatch.setattr(mail4.sys, "stdout", _io.StringIO())
+    assert mail4.stdout_piped() is False
+
+
+@pytest.mark.parametrize(
+    "shell, piped",
+    [("| cat", True), ("> /dev/null", True), ("> {f}", False)],
+)
+def test_stdout_piped_on_real_fds(tmp_path, shell, piped):
+    import subprocess
+    import sys as _sys
+
+    probe = (
+        "import importlib.util,sys;"
+        f"s=importlib.util.spec_from_file_location('m', {str(ROOT / 'scripts' / 'mail4.py')!r});"
+        "m=importlib.util.module_from_spec(s);s.loader.exec_module(m);"
+        "sys.stderr.write(str(m.stdout_piped()))"
+    )
+    cmd = f"{_sys.executable} -c \"{probe}\" {shell.format(f=tmp_path / 'out.txt')}"
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    assert r.stderr.strip().endswith(str(piped)), r.stderr
