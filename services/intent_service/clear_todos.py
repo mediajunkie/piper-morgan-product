@@ -99,6 +99,8 @@ from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 
 import structlog
 
+from services.intent_service.reminder_copy import kind_words
+
 logger = structlog.get_logger(__name__)
 
 # The marker on a ``reminder_clear._verb_question_offer`` pending_action
@@ -317,10 +319,10 @@ def _render_unresolved_reply(
     first = unresolved[0]
     if _is_positional(first):
         n = re.sub(r"^#", "", first.strip())
-        head = f"There's no number {n} in your {listing_kind}. You have {len(listing_pool)}:"
+        head = f"There's no number {n} in your {kind_words(listing_kind)}. You have {len(listing_pool)}:"
     else:
         name = first[5:].strip() if first.lower().startswith("name:") else first
-        head = f'I couldn\'t find "{name}" in your {listing_kind}. You have:'
+        head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
     lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
     if len(listing_pool) > 10:
         lines.append(f"…and {len(listing_pool) - 10} more.")
@@ -378,7 +380,7 @@ async def run_clear_todos(
     if not todo_user_id:
         return IntentProcessingResult(
             success=False,
-            message="I need you to be logged in to clear todos. Please log in and try again.",
+            message="I need you to be logged in to clear to-dos. Please log in and try again.",
             intent_data={"category": category, "action": intent.action},
             error="User not authenticated",
             error_type="AuthenticationRequired",
@@ -398,7 +400,7 @@ async def run_clear_todos(
     if not name_pool:
         return IntentProcessingResult(
             success=True,
-            message=f"You have no {pool_kind} to clear.",
+            message=f"You have no {kind_words(pool_kind)} to clear.",
             intent_data={"category": category, "action": intent.action},
         )
 
@@ -500,7 +502,7 @@ async def run_clear_todos(
             success=True,
             message=(
                 "I can ask you about several at once, but I need a session to do "
-                "that. Try one at a time: 'complete todo 1' or 'delete todo 1'."
+                "that. Try one at a time: 'complete to-do 1' or 'delete to-do 1'."
             ),
             intent_data={"category": category, "action": intent.action},
         )
@@ -617,7 +619,7 @@ async def run_clear_todos(
             success=True,
             message=(
                 "I can ask you about several at once, but I need a session to do "
-                "that. Try one at a time: 'complete todo 1' or 'delete todo 1'."
+                "that. Try one at a time: 'complete to-do 1' or 'delete to-do 1'."
             ),
             intent_data={"category": category, "action": intent.action},
         )

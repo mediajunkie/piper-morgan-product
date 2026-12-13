@@ -138,3 +138,83 @@ def test_the_floor_write_ask_replies_use_the_spelling():
     )
     shown = [text for text in literals if " " in text]
     assert not [text for text in shown if "todo" in text.lower().replace("to-do", "")]
+
+
+# Kind values the router's session snapshot reads; keys, never shown as they are.
+_KIND_KEYS = frozenset({"active todos"})
+
+# Phrases ``todo_handlers`` looks for in what the person TYPED (issue 904: "show all my
+# todos" includes done items). Input, not shown; left as they are here.
+_TYPED_PHRASES = frozenset(
+    {"all my todos", "all todos", "completed todos", "done todos", "finished todos"}
+)
+
+
+def _shown_literals(module):
+    """Every string literal in ``module`` that holds a space (so: a phrase, not a key),
+    leaving out docstrings, log calls, input patterns and the kind keys."""
+    import ast
+    import inspect
+
+    tree = ast.parse(inspect.getsource(module))
+    skipped = set()
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and node.body
+            and isinstance(node.body[0], ast.Expr)
+            and isinstance(node.body[0].value, ast.Constant)
+        ):
+            skipped.add(id(node.body[0].value))
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "logger"
+        ):
+            skipped.update(id(child) for child in ast.walk(node))
+    return [
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and id(node) not in skipped
+        and " " in node.value
+        and node.value not in _KIND_KEYS
+        and node.value not in _TYPED_PHRASES
+        and "\\b" not in node.value
+        and "\\s" not in node.value
+        and "(?:" not in node.value
+    ]
+
+
+@pytest.mark.parametrize(
+    "module_name",
+    [
+        "services.intent_service.floor_write_ask",
+        "services.intent_service.clear_todos",
+        "services.intent_service.delete_cap",
+        "services.consciousness.todo_consciousness",
+        "services.intent_service.todo_handlers",
+    ],
+)
+def test_no_phrase_in_a_finished_file_still_says_todo(module_name):
+    """One spelling: a file whose replies were respelled holds no phrase with the old
+    word. A file joins this list in the commit that respells it."""
+    import importlib
+    import re
+
+    module = importlib.import_module(module_name)
+    old = [text for text in _shown_literals(module) if re.search(r"\btodos?\b", text, re.I)]
+    assert old == []
+
+
+def test_the_clear_replies_show_the_kind_with_the_hyphen():
+    import inspect
+
+    from services.intent_service import clear_todos
+
+    src = inspect.getsource(clear_todos)
+    assert "in your {kind_words(listing_kind)}." in src
+    assert 'f"You have no {kind_words(pool_kind)} to clear."' in src
+    assert "{listing_kind}" not in src and "{pool_kind}" not in src
