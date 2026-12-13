@@ -331,7 +331,10 @@ def test_xians_test_account_is_marked_and_left_out_of_the_headline():
     # and Piper Zero's served-run account, which he saw counted as a person on 12-13
     # (Comms, mail 01M9R8H3MP)
     xians += ["pz-q8-fresh"]
-    assert usage_overview.TEST_ACCOUNT_NAMES == frozenset(xians) and len(xians) == 18
+    # and Web's account for one served OpenAI turn, named before it is made (mail 01M9R9VCEV)
+    xians += ["web-openai-1213"]
+    assert usage_overview.TEST_ACCOUNT_NAMES == frozenset(xians) and len(xians) == 19
+    assert account_kind("web-openai-1213", False) == "test"
     assert account_kind("pz-q8-fresh", False) == "test"
     assert account_kind("xian", True) == "test"  # even where it is an admin
     # which is why the block says an account on the seat or test list is shown there
