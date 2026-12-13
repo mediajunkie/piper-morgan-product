@@ -2381,7 +2381,7 @@ class TestStatusReportFormatting:
         # Assert
         assert "2 healthy" in result
         assert "1 at-risk" in result
-        assert "5 open todos" in result
+        assert "5 open to-dos" in result
 
     def test_format_embedded_no_data(self, canonical_handlers):
         """Test EMBEDDED format with no projects or todos."""
@@ -2401,7 +2401,7 @@ class TestStatusReportFormatting:
         result = canonical_handlers._format_status_report_embedded(report_data)
 
         # Assert
-        assert "No projects or todos" in result
+        assert "No projects or to-dos" in result
 
     def test_format_standard_includes_sections(self, canonical_handlers):
         """Test STANDARD format includes all sections."""
@@ -2427,7 +2427,7 @@ class TestStatusReportFormatting:
         assert "Healthy: 1" in result
         assert "At Risk: 1" in result
         assert "Stalled: 1" in result
-        assert "Open Todos**: 7" in result
+        assert "Open To-dos**: 7" in result
 
     def test_format_granular_includes_breakdown(self, canonical_handlers):
         """Test GRANULAR format includes detailed breakdown."""
@@ -2450,7 +2450,7 @@ class TestStatusReportFormatting:
         assert "Detailed Status Report" in result
         assert "Overview" in result
         assert "Total Projects**: 4" in result
-        assert "Open Todos**: 10" in result
+        assert "Open To-dos**: 10" in result
         assert "Project Health Breakdown" in result
         assert "Healthy**: 2 projects" in result
         assert "At Risk**: 1 projects" in result
