@@ -283,6 +283,17 @@ CHAT_POINTERS = {
     "capability:add_github_repo": CHAT_INVISIBLE(
         ref="ADR-081", note="repositories are chosen at GitHub, D3"
     ),
+    # Issue 2650 (Arch 2026-12-12, mail 01M9PFJ0Y9; the add_github_repo precedent): by
+    # design, not a gap. A conversation is deleted from the list on the left, where Piper
+    # asks first; chat only says so. Two rows because the classifier gives the ask two
+    # names and the decline map is keyed by name. If chat ever gains a delete-conversation
+    # path, both rows become POINTERs and the chat_invisible ceiling drops by two.
+    "capability:delete_conversation": CHAT_INVISIBLE(
+        issue=2650, note="a conversation is deleted from the list on the left, by design"
+    ),
+    "capability:delete_chat": CHAT_INVISIBLE(
+        issue=2650, note="a conversation is deleted from the list on the left, by design"
+    ),
     "capability:create_calendar_event": CHAT_INVISIBLE(
         issue=1440, note="calendar connector port rides the R2 epic"
     ),
