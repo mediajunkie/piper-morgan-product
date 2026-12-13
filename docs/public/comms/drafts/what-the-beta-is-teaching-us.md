@@ -10,7 +10,7 @@ caption: ''
 
 # Beat 1: Where the beta stands
 
-- The beta opened Oct 31, and invitations have been on hold since Nov 4 (the 12-10 post told why)
+- The beta opened Oct 31. Invitations were on hold from Nov 4, and this post covers those held weeks. The hold lifted Dec 5 and invitations went out Dec 7; the 12-10 post told both, so point back to it
 - So far the "testers" are the team's own test accounts, standing in for the people we'll invite
 - The question for this post: what have the first weeks taught, before any outside person is in?
 
@@ -106,6 +106,14 @@ caption: ''
 - Invitations went out Mon Dec 7 (Exec's log): six waitlist invitations plus the self-host note. The 12-10 post can end on that, so this one points back and may open on what the first invited testers teach.
 - Status moved after the dateline (read 12-05): 2282, the front door, CLOSED Dec 4 17:43 PT, so beat 7's "what's left" is true as of Dec 3 only. Then 2457 CLOSED Dec 5 07:47 PT after your second-account check, and you LIFTED the hold Dec 5 07:52 (decisions.log, "Yes, lift!"). The 12-10 post (Open, Then Hold) now ends on the lift, a week before this one. So here, a sentence pointing back to it is enough, or end on what the first invited testers teach, if any have arrived by the time you write. Don't retell the lift.
 - No issue numbers in prose.
+
+## Status re-read 2026-12-13 (Comms, GitHub read this time)
+
+- 2468 (the defect filed within the hour, beat 5) is still OPEN. Write "an agent filed a defect", not that it was fixed.
+- 2457 CLOSED Dec 5 07:47 PT, 2282 CLOSED Dec 4 17:43 PT and 2476 CLOSED Dec 2. These match the notes above.
+- The 12-12 post ("Taking Out the Tripwire") had not published as of the 12-12 STOP. Its tease points here. If it runs later than 12-17, the "already told elsewhere" line about it still holds, but check the order of the two posts.
+- Invited testers since Dec 7: no count in the repo yet. Comms asked HOST for a count only (no names) so the ending can say what's true. Until that's answered, don't write that a tester has arrived.
+- Since the dateline, Dec 12: the Terms now name exactly what Piper asks before deleting, and every kind was checked on beta. That belongs to the Ship, not here.
 
 ## Possible angles
 
