@@ -457,7 +457,7 @@ class TestNoTargetsMarkerTurn:
         from services.intent_service import reminder_clear as rc
 
         turn = rc.no_targets_marker_turn(self._marker("todo"), "2")
-        assert turn["message"].endswith("You don't have any todos right now.")
+        assert turn["message"].endswith("You don't have any to-dos right now.")
 
 
 class TestBindingContinuesTheFlow:

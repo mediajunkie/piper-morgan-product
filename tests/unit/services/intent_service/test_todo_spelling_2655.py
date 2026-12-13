@@ -195,6 +195,7 @@ def _shown_literals(module):
         "services.intent_service.clear_todos",
         "services.intent_service.delete_todo_pick",
         "services.intent_service.destructive_confirm",
+        "services.intent_service.reminder_clear",
         "services.intent_service.delete_cap",
         "services.consciousness.todo_consciousness",
         "services.intent_service.todo_handlers",
@@ -220,3 +221,19 @@ def test_the_clear_replies_show_the_kind_with_the_hyphen():
     assert "in your {kind_words(listing_kind)}." in src
     assert 'f"You have no {kind_words(pool_kind)} to clear."' in src
     assert "{listing_kind}" not in src and "{pool_kind}" not in src
+
+
+def test_the_clear_questions_show_the_word_and_keep_the_key():
+    """reminder_clear.py: what a person reads uses the display word; a list kind and an
+    offer summary stay on the noun key."""
+    from services.intent_service import reminder_clear as rc
+
+    assert "on a to-do, " in rc.variant_one_question(noun="todo")
+    assert "on a reminder, " in rc.variant_one_question(noun="reminder")
+    assert rc.variant_three_question(2, noun="todo").endswith("delete these 2 to-dos? (yes/no)")
+    assert rc.variant_three_question(1, noun="todo").endswith("delete this to-do? (yes/no)")
+    assert rc._plural("todo", 2) == "to-dos" and rc._plural("todo", 1) == "to-do"
+    assert rc._plural_key("todo", 2) == "todos" and rc._plural_key("todo", 1) == "todo"
+    assert rc._empty_targets_message("clear", "todo").startswith(
+        "I checked your active to-dos and there are none to clear right now."
+    )
