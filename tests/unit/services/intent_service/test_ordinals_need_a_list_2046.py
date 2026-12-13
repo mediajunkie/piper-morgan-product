@@ -305,7 +305,7 @@ class TestTargetsPathNoListShown:
             '1. "water the plants"\n2. "buy milk"\n3. "call mom"\n\n'
         )
         assert result.message.endswith(
-            "I can delete one todo at a time for now. Which one should I delete? Say the number or "
+            "I can delete one to-do at a time for now. Which one should I delete? Say the number or "
             "the name, or 'never mind' to leave them alone."
         )
 
