@@ -16,6 +16,22 @@
   - The phone sign-in page (2590 is still open).
 - **Copy holds (2439 acceptance):** no data-ownership claim (PDR-102), and no backup or data-safety claim (2157 open). Nothing below makes either claim.
 
+## Approved (xian, 12-13): nine lines
+
+xian approved these nine for the first entry, to go to current beta users first. The issue and beta build for each are on the issue: https://github.com/mediajunkie/piper-morgan-product/issues/2439#issuecomment-7678794162
+
+1. "What changed?" answers truthfully, in your time zone.
+2. Ordinary words no longer trip a refusal.
+3. Errors and refusals are in plain language.
+4. Act on the list Piper just showed you.
+5. Piper shows the exact GitHub change before writing it; a no changes nothing.
+6. Upload a Word file and have Piper read it.
+7. GitHub through Piper's own App, and it stays connected.
+8. Every delete asks first.
+9. A daily spending limit on your own key. **Hold:** served on an Anthropic key only, and 2547 is open. It goes in after the OpenAI turn reads the limit message, or worded to what's served.
+
+Dropped: the 067 pre-beta row, sign in with any case ("usually"), the password rule, the persona edit. The rows below are the full candidate list, kept for reference.
+
 ## Suggested shape
 
 A short lead line, then four groups of one-line, plain-language entries, newest first within each group. No dates on individual lines unless xian wants them; the entry's own date covers it.
