@@ -303,6 +303,8 @@ async def test_a_registration_at_the_cap_is_refused_with_429_and_a_day(monkeypat
     assert sent[0]["status"] == 429
     headers = {k.decode().lower(): v.decode() for k, v in sent[0]["headers"]}
     assert headers["retry-after"] == "86400"
+    assert headers["access-control-allow-origin"] == "*"
+    assert b"Try again in a day." in sent[1]["body"]
     assert b"too_many_registrations" in sent[1]["body"]
 
 

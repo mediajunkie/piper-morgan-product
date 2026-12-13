@@ -611,13 +611,17 @@ class RegistrationCap:
                         "error": "too_many_registrations",
                         "error_description": (
                             "Too many applications are registered and not yet connected. "
-                            "Try again later."
+                            "Try again in a day."
                         ),
                     },
                     status_code=429,
                     headers={
                         "Retry-After": str(client_bounds.REGISTRATION_RETRY_AFTER_SECONDS),
                         "Cache-Control": "no-store",
+                        # The SDK's endpoint answers with allow_origins="*"; without
+                        # this a browser-based client sees a network failure, not the
+                        # 429 (Arch).
+                        "Access-Control-Allow-Origin": "*",
                     },
                 )
                 await response(scope, receive, send)

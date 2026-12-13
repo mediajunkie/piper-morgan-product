@@ -18,6 +18,11 @@ removes their rows; an application only they approved then counts as never conne
 
 Neither table has a foreign key to ``mcp_oauth_clients``, so the database would not stop a
 delete of a connected application. The predicate is what does.
+
+Nothing in ``services/``, ``web/`` or ``scripts/`` deletes from the code or refresh-token
+tables except the erase script. If anyone ever adds a cleanup of expired codes or tokens,
+this rule must change with it, or a connected application would look never connected
+(HOST, 2026-12-12).
 """
 
 from __future__ import annotations
@@ -76,10 +81,13 @@ async def prune(
     ``PRUNE_CEILING`` in one call. Returns ``(eligible, deleted)``; with ``dry_run`` nothing
     is deleted and ``deleted`` is 0. The caller commits.
 
-    One DELETE statement. Its subselect carries the whole condition, which the database
-    checks again as it deletes, so a consent that lands between the count and the delete
-    keeps its application (Arch). Running it twice, or on two machines at once, is
-    harmless: the second finds less to delete.
+    One DELETE statement, with the whole condition inside its subselect, so the delete
+    never acts on an earlier count. The statement reads one snapshot (Postgres, READ
+    COMMITTED): a consent committed while that single statement is running is not seen.
+    The application is then deleted with a code row left behind, its token exchange
+    fails, and it registers again. That is accepted (Arch): the window is one statement's
+    run time, and the application was never connected for over two days. Running the
+    prune twice, or on two machines at once, is harmless: the second finds less to delete.
     """
     cutoff = (now or datetime.now(timezone.utc)) - MAX_AGE
     eligible = await count_prunable(session, now)
