@@ -131,7 +131,6 @@ class URLRedactionFilter(logging.Filter):
         # One pair's value: wrapped in quotes (closed or not), or a run up to the next
         # separator.
         self._cookie_pair_value = re.compile(r"=[ \t]*(?:\"[^\"\r\n]*\"?|'[^'\r\n]*'?|[^;,\s]+)")
-        self._cookie_bare_token = re.compile(r"[^;,\s]{16,}")
         # 2. A bearer value anywhere. Sixteen characters or more, so "bearer token" in
         #    prose is left alone.
         self._bearer_pattern = re.compile(
@@ -184,21 +183,31 @@ class URLRedactionFilter(logging.Filter):
             return f"{lead}[REDACTED]{gap}[REDACTED]"
         return f"{lead}[REDACTED]{gap or ''}{second or ''}"
 
+    # ``Set-Cookie`` flags that carry no value. Every other part without an ``=`` is
+    # treated as a value (HOST, 2026-12-12).
+    COOKIE_FLAGS = frozenset({"httponly", "secure", "partitioned"})
+
     def _mask_cookie(self, match: "re.Match[str]") -> str:
-        """``Cookie: a=1; b=2``: every pair keeps its name and loses its value. Anything
-        after the header on the same line is treated as part of it, so a ``name=value``
-        there is masked too: the rule errs toward masking. A value with no ``=`` at all
-        is masked where it is a long token; short words are prose ("no cookie: sign in
-        again") and stay."""
+        """``Cookie: a=1; b=2``: every pair keeps its name and loses its value. A part
+        with no ``=`` is a bare value and is masked whatever its length (HOST: a short
+        bare value can be a session token; over-masking a rare line of prose is the safe
+        side). Anything after the header on the same line is treated as part of it."""
         lead = match.group("lead")
         if match.group("quote") is not None:
             lead += match.group("quote")
             value = match.group("quoted")
         else:
             value = match.group("plain")
-        if "=" in value:
-            return lead + self._cookie_pair_value.sub("=[REDACTED]", value)
-        return lead + self._cookie_bare_token.sub("[REDACTED]", value)
+        # Pairs first: this also consumes quoted values, so the split below is safe.
+        value = self._cookie_pair_value.sub("=[REDACTED]", value)
+        parts = []
+        for part in value.split(";"):
+            bare = part.strip()
+            if not bare or "=" in bare or bare.lower() in self.COOKIE_FLAGS:
+                parts.append(part)
+            else:
+                parts.append(part.replace(bare, "[REDACTED]", 1))
+        return lead + ";".join(parts)
 
     @staticmethod
     def _mask_shape(match: "re.Match[str]") -> str:

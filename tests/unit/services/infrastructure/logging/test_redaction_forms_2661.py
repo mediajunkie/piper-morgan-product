@@ -103,17 +103,29 @@ def test_a_dict_form_with_double_quotes_inside_is_masked_to_its_own_quote(redact
     assert out == "{'Cookie': 'sid=" + MARK + "; t=" + MARK + "', 'method': 'GET'}"
 
 
-def test_a_cookie_value_with_no_pair_is_masked_when_it_is_a_long_token(redact):
-    v = _value()
+@pytest.mark.parametrize("n", [1, 6])
+def test_a_bare_cookie_value_is_masked_whatever_its_length(redact, n):
+    """HOST, 2026-12-12: a short bare value can be a session token."""
+    v = _value(n=n)
     assert redact(f"Cookie: {v}") == f"Cookie: {MARK}"
+    assert redact(f"Set-Cookie: {v}; Secure") == f"Set-Cookie: {MARK}; Secure"
 
 
-def test_prose_about_a_cookie_is_left_alone(redact):
-    for line in (
-        "no cookie: the person must sign in again",
-        "cookies: 3 set, 1 cleared",
-        "the cookie was refused",
-    ):
+def test_a_bare_value_beside_pairs_is_masked_too(redact):
+    a, b = _value("Aa", 1), _value("Bb", 1)
+    assert redact(f"Cookie: {a}; sid={b}") == f"Cookie: {MARK}; sid={MARK}"
+
+
+def test_set_cookie_flags_are_kept(redact):
+    v = _value()
+    out = redact(f"Set-Cookie: sid={v}; HttpOnly; Secure; Partitioned")
+    assert out == f"Set-Cookie: sid={MARK}; HttpOnly; Secure; Partitioned"
+
+
+def test_prose_after_a_cookie_colon_is_masked_and_other_prose_is_not(redact):
+    """HOST accepts over-masking the rare line that reads as a header."""
+    assert redact("no cookie: the person must sign in again") == f"no cookie: {MARK}"
+    for line in ("cookies: 3 set, 1 cleared", "the cookie was refused"):
         assert redact(line) == line
 
 
