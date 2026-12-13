@@ -62,11 +62,20 @@ for i in $(seq 1 "$MAX"); do
     exit 1
   fi
   echo "push race (attempt $i/$MAX) — fetching + merging origin/main…" >&2
-  git fetch origin main || { echo "fetch failed" >&2; exit 1; }
-  git merge --no-edit origin/main || {
-    echo "merge conflict — resolve manually; NOT retrying" >&2
+  # Each step names itself and shows git's own message. "Merge conflict" only when git left
+  # unmerged paths: on 12-13 a merge that failed because the repo wasn't a work tree was reported
+  # as a conflict, and sent the reader looking for one (Lead 01M9RF7K8G, 2673).
+  FOUT=$(git fetch origin main 2>&1) || { echo "push-main: fetch failed; NOT retrying. git said:" >&2; echo "$FOUT" >&2; exit 1; }
+  if ! MOUT=$(git merge --no-edit origin/main 2>&1); then
+    UNMERGED=$(git diff --name-only --diff-filter=U 2>/dev/null)
+    if [ -n "$UNMERGED" ]; then
+      echo "push-main: merge conflict in: $(echo "$UNMERGED" | tr '\n' ' ')— resolve manually; NOT retrying" >&2
+    else
+      echo "push-main: merge failed, not a conflict (no unmerged paths); NOT retrying. git said:" >&2
+    fi
+    echo "$MOUT" >&2
     exit 1
-  }
+  fi
 done
 echo "push failed after $MAX race retries" >&2
 exit 1
