@@ -710,11 +710,20 @@ async def check_invite(
     (the check-system reasoning, #1875). The token itself is never logged.
     """
     # Issue 2653: count the try before the code is looked at; a good code gives it back.
-    limit_address = await sign_in_gates.reserve_code_try(request) if request else None
+    limit_address = None
     try:
+        if request is not None:
+            limit_address = await sign_in_gates.reserve_code_try(request)
         async with AsyncSessionFactory.session_scope_fresh() as session:
             valid = await check_invite_token(session, req.invite_token)
     except Exception as e:
+        if (
+            isinstance(e, UserFacingHTTPException)
+            and e.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+        ):
+            raise  # too many tries from this address: its own line
+        # One line on this page for "the check couldn't run", whether the database or
+        # the counter store was down (CXO, mail 01M9PSFH7S).
         logger.error("invite_check_failed", error_type=type(e).__name__)
         raise UserFacingHTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
