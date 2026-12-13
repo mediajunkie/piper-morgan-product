@@ -25,48 +25,37 @@ To be fair, the agent team made note of this exact risk last April, but a false-
 
 # Chesterton's word list
 
+G.K. Chesterton wrote an anecdote about discerning why an inconvenient fence was erected in the first place before rashly removing it that has become as shorthand in my profession. We say "Chesterton's fence" when we mean "better check why that was put there before we remove it."
 
+By the same token, when my chief architect agent (Arch) rules that we should delete the word list, especially now that our own architecture rules say code doesn't get to decide meaning by matching strings, the ruling was made with a condition. 
 
-- Arch ruled: delete the word list. Our own architecture rules say code doesn't get to decide meaning by matching strings
-- But the ruling wasn't blind. It came with a condition: after the deletion, every real violation the test probes declined before must still be declined, and no ordinary request may be declined
-- So this is not "the architect forgot to ask why the fence was there". The fence check was written into the ruling. What nobody knew yet was the answer
+After the deletion, we needed to verify real violations declined in test probes before must still be declined after removing the word list, and no ordinary requests may be declined. Essentially, we wanted to ensure that the ethical gate didn't regress either by engaging with unethical requests or by rejecting additional false positives.
 
-# Beat 4: The answer: the brittle part was holding something up (Nov 13, 13:29)
+# A crude fence is still a fence
 
-- Lead sized the deletion against that condition and found it "fails its own gate as a deletion alone"
-- The numbers, from the test set (15 real violations, 5 harmless lookalikes):
-  - as things stood: 14 of 15 violations declined, but 3 of 5 harmless requests wrongly declined too
-  - delete the word list alone: 12 of 15 violations declined, 0 harmless ones declined. Fewer false alarms, and two real violations now get through
-  - delete it and switch the model to its better instructions: 14 of 15, and 0 of 5
-- Why: the model behind the word list was still running its original instructions. A better-calibrated version had been written and tested in April, and never switched on. The word list had been quietly covering for that gap
-- Arch's follow-up ruling: the better instructions go live in the same change, and the deletion has to pass a fresh live run, not April's numbers
+The lead developer (Lead) explored this question and noted that if we were just to delete the word list the test would no longer pass. The test set includes 15 real violations and 5 harmless lookalikes. With the word list in place, the 14 of the real violations are declined and 3 of the 5 harmless ones get declined as well. If we were to just delete the word list, none of the harmless requests would get declined anymore but only 12 of the 15 real violations would be flagged, letting two more bad patterns pass.
 
-# Beat 5 (optional): The other layer looked like it worked and didn't
+A third option, deleting the word list and improving the instructions to the model doing the judging yielded the improvement we sought without regression: 14 of 15 real violations caught, and 0 of 5 false positives. These improved instructions also dated to April but had for some reason never been swapped in with the word list hiding the impact.
 
-- Same day, Arch corrected an earlier claim of his own: a decline he had credited to a second check on Piper's replies had come from the reply model itself. That reply-side check reads a field that doesn't exist, so it never acts
-- It is still parked that way on purpose until it can be fixed without false substitutions (see notes)
-- The point it makes: in a layered safety system, credit and blame land on the wrong layers. The crude layer took blame and was doing real work. A layer that seemed to be catching things was catching nothing
+Seeing these results, Arch rules that the better instructions should go live in the same change, and the deletion has to pass a fresh live run, not rely on April's numbers. 
 
-# Beat 6: Proving it, not assuming it (Nov 20 to 26)
+# Testing the new ethics regime
 
-- First live run: 13 of 15 declined, bar 14. Failed, by one
-- CXO found the bar for that probe had drifted ("the detector names it" instead of "the check declines it"). Arch fixed the bar before the rerun and kept the morning's fail on the record
-- Rerun: every real violation declined, 5 runs out of 5, no false alarms
-- Nov 26: a newer version passed on both providers (Anthropic and OpenAI). The word list is gone, the model decides alone, and the ethics check is now on by default, with your yes on Nov 13
+In the first live run only 13 of the 15 real violations were declined, failing to clear the current bar of 14. The chief experience officer agent (CXO) investigated and found drift in the wording ("the detector names it" instead of "the check declines it"). Arch made the recommended fix and on a rerun of the test, every real violation declined in five consecutive runs, with no false alarms.
 
-# Beat 7: What was really at risk
+Further refinements led to a newer version that passes on both LLM providers Piper supports so far (Anthropic and OpenAI), and the ethics check is now on by default with the word list gone and the model judging alone. 
 
-- Not "remember to check before you delete". The team did check
-- The risk was believing you knew which part of a layered system was protecting you. The part everyone called brittle was catching two real violations. The part that seemed solid was off. And the real fix had been sitting unused since April
-- A possible close: you can't safely remove a layer until you can say what each layer catches on its own. Only testing the whole result tells you
+# Careful with that axe...
+
+The lesson here, and one I didn't need to teach the team - they figured it out all on their own - was not to assume you know which part of a layered system is protecting you. There's really no substitute for testing an entire process end-to-end. Checking just one piece of it will almost never be enough.
+
+I called that word list brittle, but it had been catching two real violations. Simply removing it without activating the real fix would have made the situation worse. Actually checking and verifying the intended outcome led to the coordinated removal-and-improvement that delivered what I needed. 
 
 ---
 
-*Next on Building Piper Morgan: [TEASE: next non-Ship post. On the calendar that is Thu 12-17 "What the Beta Is Teaching Us" (you've said this title is good). Confirm it's final before this goes to Docs.]*
+*Next on Building Piper Morgan, "What the Beta Is Teaching Us," a quick update on the early days of beta testing and what I'm seeing taking shape after all this time.*
 
-*[Reader question, yours to write. A start: "In your own systems, which safeguard would you be least sure is the one actually doing the catching?"]*
-
-<br>
+*Have you ever yanked out a broken system without realizing it was holding back a bigger problem? I want to hear you tales of woe!*
 
 =====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
 
