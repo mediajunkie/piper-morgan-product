@@ -13,8 +13,17 @@ def path_is_exempt(path: str, entries: Iterable[str]) -> bool:
     """True when `path` is one of `entries` or sits under one.
 
     An entry matches itself and any path below it at a "/" boundary: "/setup"
-    matches "/setup" and "/setup/step", never "/setupx". A caller and the test
+    matches "/setup" and "/setup/step", never "/setupx". The entry "/" matches
+    the root page alone. A caller and the test
     that checks its list both call this, so the list that is checked is the list
     that is enforced.
     """
-    return any(path == entry or path.startswith(entry.rstrip("/") + "/") for entry in entries)
+    for entry in entries:
+        if path == entry:
+            return True
+        folder = entry.rstrip("/")
+        # A bare "/" entry means the root page only. Without this it would read as
+        # "everything under the root" and exempt every path.
+        if folder and path.startswith(folder + "/"):
+            return True
+    return False
