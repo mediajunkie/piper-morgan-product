@@ -117,30 +117,33 @@ const Dialog = {
     // Set up keyboard handler for Escape key
     document.addEventListener('keydown', Dialog._handleKeydown);
 
-    // Announce to screen readers (issue 2652): a polite live region that is never shown.
-    // This used to raise a toast, which every sighted person saw under each dialog.
-    Dialog._announce(
-      (config.title || 'Confirm Action') +
-        '. Press Tab to navigate buttons, Enter to confirm, Escape to cancel'
-    );
+    // Tell screen readers the keys (issue 2652). This used to be a toast, which every
+    // sighted person saw under each dialog. It is hidden text inside the dialog, named in
+    // aria-describedby, so it is read with the message when focus enters. A live region
+    // outside an aria-modal dialog may never be read (Arch and CXO, 12-12).
+    Dialog._describeKeys(dialog);
   },
 
   /**
-   * Put text in the dialog's screen-reader-only live region, creating it once.
-   * @param {string} text
+   * Put the keyboard hint inside the dialog as visually hidden text and name it in the
+   * dialog's aria-describedby, once.
+   * @param {HTMLElement} dialog
    */
-  _announce(text) {
-    let region = document.getElementById('dialog-announcer');
-    if (!region) {
-      region = document.createElement('div');
-      region.id = 'dialog-announcer';
-      region.className = 'dialog-announcer';
-      region.setAttribute('role', 'status');
-      region.setAttribute('aria-live', 'polite');
-      region.setAttribute('aria-atomic', 'true');
-      document.body.appendChild(region);
+  _describeKeys(dialog) {
+    const hintId = 'dialog-keys-hint';
+    let hint = dialog.querySelector('#' + hintId);
+    if (!hint) {
+      hint = document.createElement('span');
+      hint.id = hintId;
+      hint.className = 'dialog-sr-only';
+      hint.textContent = 'Press Tab to navigate buttons, Enter to confirm, Escape to cancel';
+      (dialog.querySelector('.confirmation-dialog-content') || dialog).appendChild(hint);
     }
-    region.textContent = text;
+    const described = (dialog.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    if (!described.includes(hintId)) {
+      described.push(hintId);
+      dialog.setAttribute('aria-describedby', described.join(' '));
+    }
   },
 
   /**

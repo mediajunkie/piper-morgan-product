@@ -265,16 +265,17 @@ describe('Dialog primitive (F1 #1170)', () => {
       expect(legacy.querySelector('.confirmation-dialog-title').textContent).toBe('Remove?');
     });
 
-    // Issue 2652: the keyboard instructions go to a hidden live region, not a toast.
-    test('the legacy dialog announces to a polite live region and raises no toast', () => {
+    // Issue 2652: the keyboard hint is hidden text inside the dialog, not a toast.
+    test('the legacy dialog describes its keys in hidden text and raises no toast', () => {
       const info = jest.fn();
       global.Toast = { info, warning: jest.fn(), success: jest.fn(), error: jest.fn() };
       document.body.innerHTML = `
-        <div id="confirmation-dialog" class="confirmation-dialog" aria-hidden="true">
+        <div id="confirmation-dialog" class="confirmation-dialog" aria-hidden="true"
+             aria-labelledby="dialog-title" aria-describedby="dialog-message">
           <div class="confirmation-dialog-content">
             <div class="confirmation-dialog-icon"></div>
-            <h2 class="confirmation-dialog-title"></h2>
-            <div class="confirmation-dialog-message"></div>
+            <h2 id="dialog-title" class="confirmation-dialog-title"></h2>
+            <div id="dialog-message" class="confirmation-dialog-message"></div>
             <div class="confirmation-dialog-actions">
               <button onclick="Dialog.cancel()"></button>
               <button id="dialog-confirm-btn" onclick="Dialog._doConfirm()"></button>
@@ -285,15 +286,16 @@ describe('Dialog primitive (F1 #1170)', () => {
       Dialog.confirm({ title: 'Delete this list?', message: 'gone', onConfirm: jest.fn() });
 
       expect(info).not.toHaveBeenCalled();
-      const regions = document.querySelectorAll('#dialog-announcer');
-      expect(regions.length).toBe(1); // two dialogs in a row reuse one region
-      const region = regions[0];
-      expect(region.getAttribute('aria-live')).toBe('polite');
-      expect(region.getAttribute('role')).toBe('status');
-      expect(region.className).toBe('dialog-announcer');
-      expect(region.textContent).toBe(
-        'Delete this list?. Press Tab to navigate buttons, Enter to confirm, Escape to cancel'
+      const legacy = document.getElementById('confirmation-dialog');
+      const hints = legacy.querySelectorAll('#dialog-keys-hint');
+      expect(hints.length).toBe(1); // two dialogs in a row add one hint, not two
+      expect(hints[0].className).toBe('dialog-sr-only');
+      expect(hints[0].textContent).toBe(
+        'Press Tab to navigate buttons, Enter to confirm, Escape to cancel'
       );
+      // Inside the dialog, and named once in aria-describedby after the message.
+      expect(legacy.getAttribute('aria-describedby')).toBe('dialog-message dialog-keys-hint');
+      expect(document.getElementById('dialog-announcer')).toBeNull();
       delete global.Toast;
     });
   });

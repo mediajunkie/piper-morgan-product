@@ -111,8 +111,8 @@
   overflow-wrap: anywhere;
 }
 
-/* Issue 2652: the dialog's screen-reader announcement. Read aloud, never shown. */
-.dialog-announcer {
+/* Issue 2652: the dialog's keyboard hint for screen readers. Read aloud, never shown. */
+.dialog-sr-only {
   position: absolute;
   width: 1px;
   height: 1px;

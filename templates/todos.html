@@ -129,7 +129,7 @@
   <div class="page-header">
     <h1>✅ Todos</h1>
     <button class="create-resource-btn" onclick="createNewTodo()">
-      + Add a todo
+      + Add a to-do
     </button>
   </div>
 
@@ -137,7 +137,7 @@
   <div id="todos-container" class="resource-list">
     {% set icon = '✅' %}
     {% set title = 'No todos yet.' %}
-    {% set message = 'Say "add a todo: [your task]" to create one, or I can suggest some based on your open GitHub issues.' %}
+    {% set message = 'Say "add a to-do: [your task]" to create one, or I can suggest some based on your open GitHub issues.' %}
     {% include 'components/empty-state.html' %}
   </div>
 </div>
@@ -220,7 +220,7 @@
         <div class="empty-state" role="status" aria-label="Empty state">
           <div class="empty-state-icon" aria-hidden="true">✅</div>
           <h2 class="empty-state-title">No todos yet.</h2>
-          <p class="empty-state-message">Say "add a todo: [your task]" to create one, or I can suggest some based on your open GitHub issues.</p>
+          <p class="empty-state-message">Say "add a to-do: [your task]" to create one, or I can suggest some based on your open GitHub issues.</p>
         </div>
       `;
       return;

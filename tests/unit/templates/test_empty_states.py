@@ -39,7 +39,7 @@ class TestEmptyStateCopy:
     def test_empty_state_copy_todos(self, todos_template_content):
         """Todos empty state uses voice guide copy."""
         assert "No todos yet" in todos_template_content
-        assert 'Say "add a todo' in todos_template_content
+        assert 'Say "add a to-do: [your task]"' in todos_template_content
         # Verify both static and JS-rendered locations
         assert todos_template_content.count("No todos yet") >= 2
 
