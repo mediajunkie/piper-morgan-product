@@ -1,7 +1,7 @@
 ---
 image: 'a-deletion-can-fail-its-own-gate-luminous-ai-terrier-leaves-the-mailbox.jpg'
 alt: 'A translucent AI agent leads away a glowing terrier still barking at a relieved mail carrier, while two delighted burglars peek around the corner of the house.'
-caption: '"""'
+caption: '"He barks at everyone!"'
 ---
 
 # Taking Out the Tripwire
