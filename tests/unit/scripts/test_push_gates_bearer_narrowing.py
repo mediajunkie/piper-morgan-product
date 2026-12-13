@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[3]
 COPIED = [
     "scripts/run-push-gates.sh",
     "scripts/mailbox_bearer_lint.py",
+    "scripts/secret_shapes.py",  # 2640: the bearer lint reads its shapes from here
     "scripts/mailbox_filename_lint.py",
     "scripts/windows_filename_lint.py",
     ".github/workflows/lint.yml",

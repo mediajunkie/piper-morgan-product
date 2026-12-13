@@ -74,6 +74,20 @@ out="$(commit "plain subject")"
 rc=$?
 if [ $rc -eq 0 ]; then ok "D committed"; else bad "D rc=$rc: $out"; fi
 
+echo "== H: the two copies of the credential shape list must be staged byte for byte the same (2640)"
+mkdir -p "$SEAT/services/infrastructure/logging"
+cp "$SEAT/scripts/secret_shapes.py" "$SEAT/services/infrastructure/logging/secret_shapes.py"
+printf '\n# a one-sided edit\n' >> "$SEAT/services/infrastructure/logging/secret_shapes.py"
+git -C "$SEAT" add services/infrastructure/logging/secret_shapes.py
+out="$(commit "plain subject")"
+rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "copies of the credential shape list differ"; then ok "H refused a one-sided edit"; else bad "H rc=$rc: $out"; fi
+cp "$SEAT/scripts/secret_shapes.py" "$SEAT/services/infrastructure/logging/secret_shapes.py"
+git -C "$SEAT" add services/infrastructure/logging/secret_shapes.py
+out="$(commit "plain subject")"
+rc=$?
+if [ $rc -eq 0 ]; then ok "H committed equal copies"; else bad "H equal rc=$rc: $out"; fi
+
 echo "== F: a guard file missing from the clone refuses the commit (HOST 01M9M5NSNC)"
 mv "$CLONE/scripts/staged_credential_scan.py" "$T/scan.bak"
 echo f > "$SEAT/f.txt"

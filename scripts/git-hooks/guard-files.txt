@@ -13,6 +13,7 @@ scripts/stamp_check.py
 scripts/roster_name_check.py
 scripts/check-current-state.py
 scripts/staged_credential_scan.py
+scripts/secret_shapes.py
 .staged-credential-scan-baseline.txt
 scripts/check_autoclose_keywords.py
 scripts/main-ci-status.sh

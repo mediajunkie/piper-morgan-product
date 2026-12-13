@@ -46,6 +46,7 @@ from typing import Iterable, List, Optional, Set, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import mailbox_bearer_lint as bearer  # noqa: E402
+import secret_shapes  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 # The repository whose index or tree is scanned. Defaults to this script's own repo; the
@@ -54,8 +55,14 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT
 
 # Shapes the bearer lint doesn't name: GitHub app tokens (server, user, refresh) and a Fly
-# macaroon written without its "FlyV1 " scheme word.
-_EXTRA = re.compile(r"(?<![A-Za-z0-9_])(?:gh[sur]_[A-Za-z0-9]{20,}|fm[12]_[A-Za-z0-9_=+/-]{20,})")
+# macaroon written without its "FlyV1 " scheme word. Issue 2640: from the one list the log
+# redaction filter also reads.
+_EXTRA = secret_shapes.EXTRA_KEY
+
+# Issue 2640 (Arch, HOST 2026-12-12): the shape list exists twice, byte for byte, one copy
+# for the guards and one for the app. A commit whose index holds both and has them differ
+# is refused, so a one-sided edit cannot be committed.
+SHAPE_COPIES = ("scripts/secret_shapes.py", "services/infrastructure/logging/secret_shapes.py")
 
 # First match wins; the name is all a report says about what was found.
 _NAMES = (
@@ -102,11 +109,10 @@ def _is_placeholder(credential: str) -> bool:
 
 
 def _is_identifier(credential: str) -> bool:
-    """``github_pat_at_rest_clear_failed`` is a log event name, not a token: no digit and no
-    upper-case letter anywhere. A minted key of 20 or more characters has one or the other
-    (base62 without either: under 1e-8). Invite codes are judged by the bearer lint's own
-    rule and never reach this."""
-    return not any(ch.isdigit() or ch.isupper() for ch in credential)
+    """``github_pat_at_rest_clear_failed`` is a log event name, not a token. The rule is
+    the shared list's, so the log filter leaves alone exactly what this lets through.
+    Invite codes are judged by the bearer lint's own rule and never reach this."""
+    return secret_shapes.is_identifier(credential)
 
 
 def find(line: str, path: str = "") -> List[str]:
@@ -235,6 +241,19 @@ def scan_tracked() -> List[Hit]:
     return hits
 
 
+def shape_copies_differ() -> bool:
+    """True when the index holds both copies of the shape list and their contents differ.
+    Reads the index, so at commit time it sees what is staged, and in CI what is checked
+    out. One copy absent is not this check's business (the suite pins that both exist)."""
+    listing = _git(["ls-files", "-s", "--", *SHAPE_COPIES])
+    blobs = {}
+    for row in listing.splitlines():
+        meta, _, path = row.partition("\t")
+        if path:
+            blobs[path] = meta.split()[1]
+    return len(blobs) == len(SHAPE_COPIES) and len(set(blobs.values())) > 1
+
+
 def read_baseline(path: Optional[Path]) -> Set[str]:
     if not path or not path.exists():
         return set()
@@ -260,6 +279,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         parser.error("the baseline is written from --tracked")
 
     try:
+        copies_differ = shape_copies_differ()
         hits = scan_staged() if args.staged else scan_tracked()
     except GitError as error:
         print(
@@ -267,6 +287,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             file=sys.stderr,
         )
         return 3
+
+    if copies_differ:
+        print(
+            "staged_credential_scan: FAIL, the two copies of the credential shape list differ "
+            f"(issue 2640): {SHAPE_COPIES[0]} and {SHAPE_COPIES[1]}. They must be byte for "
+            "byte the same: make the same edit in both and stage both.",
+            file=sys.stderr,
+        )
+        return 1
 
     if args.write_baseline:
         keys = sorted({key for _, _, _, key in hits})
