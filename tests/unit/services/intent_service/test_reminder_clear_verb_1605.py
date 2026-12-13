@@ -87,8 +87,8 @@ class TestRatifiedCopyPins:
 
     def test_vocabulary_parametrization_todo_noun(self):
         """#1569 vocabulary rule: the noun tracks the user's own noun."""
-        assert "'clear' on a todo" in variant_one_question(noun="todo")
-        assert "delete these 3 todos?" in variant_three_question(3, noun="todo")
+        assert "'clear' on a to-do" in variant_one_question(noun="todo")
+        assert "delete these 3 to-dos?" in variant_three_question(3, noun="todo")
 
 
 # ---------------------------------------------------------------------------
