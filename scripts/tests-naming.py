@@ -14,10 +14,14 @@ under 4 characters are skipped. tests/archive is never searched.
 
   scripts/tests-naming.py PATH...              the test files naming PATH..., one per line
   scripts/tests-naming.py --range A..B         the paths changed in A..B
-  scripts/tests-naming.py --unit-only ...      only tests/unit/ (no database needed)
+  scripts/tests-naming.py --unit-only ...      only tests/unit/, and none that uses the database
+
+--unit-only leaves out any file whose text names a database fixture (DB_FIXTURES below): 20 files
+under tests/unit used db_session alone on 12-13 (Arch 01M9RC6VM9), and pre-push runs the list with
+no lock, so they would meet another seat's smoke on the shared Postgres. CI runs them anyway.
 
 The header line goes to stderr: "tests-naming: N changed path(s), M test file(s) name them
-(U under tests/unit)". Exit 0 always when it could search; 3 when git failed (not measured).
+(U under tests/unit, D of those left out for the database)". Exit 0 always when it could search; 3 when git failed (not measured).
 
 Concept: docs/internal/operations/recurring-patterns-root-cause-proposal-2026-12-11.md
 """
@@ -27,6 +31,15 @@ import subprocess
 import sys
 from pathlib import PurePosixPath
 
+DB_FIXTURES = (
+    "db_session",
+    "db_engine",
+    "fresh_database",
+    "async_transaction",
+    "unit_db_url",
+    "_1452_session_scope_nullpool",
+    "_1452_nullpool_engine",
+)
 GENERIC = {"__init__.py", "conftest.py", "README.md", ".gitkeep", "__main__.py"}
 
 
@@ -74,6 +87,19 @@ def naming(paths):
     return sorted(found)
 
 
+def uses_database(files):
+    """The subset of `files` whose text names a database fixture."""
+    if not files:
+        return set()
+    cmd = ["git", "grep", "-l", "-F"]
+    for k in DB_FIXTURES:
+        cmd += ["-e", k]
+    r = subprocess.run(cmd + ["--", *files], capture_output=True, text=True)
+    if r.returncode not in (0, 1):
+        raise RuntimeError(r.stderr.strip() or "git grep failed")
+    return set(r.stdout.splitlines())
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("paths", nargs="*")
@@ -83,16 +109,17 @@ def main(argv=None):
     try:
         paths = list(a.paths) + (changed_in(a.range) if a.range else [])
         files = naming(paths)
+        unit = [f for f in files if f.startswith("tests/unit/")]
+        db = uses_database(unit)
     except RuntimeError as e:
         print(f"tests-naming: not measured ({e})", file=sys.stderr)
         return 3
-    unit = [f for f in files if f.startswith("tests/unit/")]
     print(
         f"tests-naming: {len(paths)} changed path(s), {len(files)} test file(s) name them "
-        f"({len(unit)} under tests/unit)",
+        f"({len(unit)} under tests/unit, {len(db)} of those left out for the database)",
         file=sys.stderr,
     )
-    for f in unit if a.unit_only else files:
+    for f in [u for u in unit if u not in db] if a.unit_only else files:
         print(f)
     return 0
 

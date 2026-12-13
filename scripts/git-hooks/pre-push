@@ -681,15 +681,19 @@ fi
 # On 12-11 two pushes passed the tests their authors chose, and each missed a test elsewhere that
 # named the changed file: a hook under scripts/ (c0c6deb2a5) and a template (d28f75d3d5). Neither
 # path triggers the smoke. So on the gates' trigger, scripts/tests-naming.py lists the tests/unit
-# files whose text names a pushed file (its basename, or a module's dotted path), and they run here:
-# no database, no lock. Bounded: over $named_bound files none run, and the hook prints how many and
+# files whose text names a pushed file (its basename, or a module's dotted path), and they run here
+# with no lock. The selector leaves out any file that names a database fixture (20 used db_session
+# on 12-13, Arch 01M9RC6VM9): unlocked, they would meet another seat's smoke on the shared Postgres;
+# the hook says how many it left out, and CI runs them. Bounded: over $named_bound files none run, and the hook prints how many and
 # which, never quiet. Over 181 code commits since 12-06 the median was 5 files and 148 were at or
 # under 25; 18 files ran in 6.5 s. A failure blocks the push, as a failed gate does, and
-# PIPER_SKIP_PUSH_GATES=1 skips it with the gates. A pass is remembered like the gates' (kind=named).
+# PIPER_SKIP_PUSH_GATES=1 skips it with the gates; PIPER_SKIP_NAMED_TESTS=1 skips this section
+# alone, logged the same way (HOST 01M9RC5YWN). pytest's exit 5 (nothing collected) is a pass. A pass is remembered like the gates' (kind=named).
 # A repo without the selector (an older checkout, the harness) skips this section silently.
 named_bound=25
 if [ -n "$gates_touched" ] && [ -f "$top/scripts/tests-naming.py" ]; then
-  if [ "${PIPER_SKIP_PUSH_GATES:-}" = "1" ]; then
+  if [ "${PIPER_SKIP_PUSH_GATES:-}" = "1" ] || [ "${PIPER_SKIP_NAMED_TESTS:-}" = "1" ]; then
+    echo "⚠️  pre-push: the tests naming the pushed files were SKIPPED (PIPER_SKIP_PUSH_GATES or PIPER_SKIP_NAMED_TESTS). Say why in your log." >&2
     gates_log "named-skip"
   elif when="$(pass_remembered named "$key")"; then
     echo "pre-push: the tests naming the pushed files already passed on this content $when (remembered). Not re-run." >&2
@@ -699,14 +703,19 @@ if [ -n "$gates_touched" ] && [ -f "$top/scripts/tests-naming.py" ]; then
     while IFS= read -r f; do
       [ -n "$f" ] && named_in+=("$f")
     done <<< "$(printf '%s\n' "$pushed_files" | sort -u)"
-    named="$(cd "$top" && python3 scripts/tests-naming.py --unit-only ${named_in[@]+"${named_in[@]}"} 2>/dev/null)"
+    named_err="$(mktemp "${TMPDIR:-/tmp}/piper-named.XXXXXX" 2>/dev/null || echo /dev/null)"
+    named="$(cd "$top" && python3 scripts/tests-naming.py --unit-only ${named_in[@]+"${named_in[@]}"} 2>"$named_err")"
     named_rc=$?
+    named_db="$(sed -n 's/.* \([0-9][0-9]*\) of those left out for the database.*/\1/p' "$named_err" 2>/dev/null | tail -1)"
+    [ "$named_err" != /dev/null ] && rm -f "$named_err"
+    named_db="${named_db:-0}"
+    [ "$named_db" != 0 ] && echo "pre-push: $named_db test file(s) naming the pushed files use the database; left out here (no lock), CI runs them." >&2
     named_n="$(printf '%s\n' "$named" | grep -c .)"
     if [ $named_rc -ne 0 ]; then
       echo "⚠️  pre-push: the tests naming the pushed files were not listed (tests-naming.py exit $named_rc). Not run." >&2
       gates_log "named-unchecked" "reason=selector_rc_$named_rc"
     elif [ "$named_n" -eq 0 ]; then
-      gates_log "named-none"
+      gates_log "named-none" "db_left_out=$named_db"
     elif [ "$named_n" -gt "$named_bound" ]; then
       echo "⚠️  pre-push: $named_n test files under tests/unit name the pushed files, over the bound of $named_bound, so none of the $named_n were run. Run the ones that matter:" >&2
       printf '%s\n' "$named" | head -40 | sed 's/^/     /' >&2
@@ -724,18 +733,23 @@ if [ -n "$gates_touched" ] && [ -f "$top/scripts/tests-naming.py" ]; then
         nout="$(cd "$top" && "$npy" -m pytest -q --tb=line -p no:cacheprovider \
           -o addopts="--ignore=tests/archive --import-mode=importlib" "${named_args[@]}" 2>&1)"
         nrc=$?
-        nsum="$(printf '%s\n' "$nout" | grep -E '[0-9]+ (passed|failed)' | tail -1)"
-        if [ $nrc -ne 0 ]; then
+        nsum="$(printf '%s\n' "$nout" | grep -E '[0-9]+ (passed|failed)|no tests ran' | tail -1)"
+        if [ $nrc -eq 5 ]; then
+          echo "pre-push: the $named_n test file(s) naming the pushed files collected no tests (pytest exit 5); counted as a pass." >&2
+          gates_log "named-pass" "files=$named_n db_left_out=$named_db collected=0"
+          pass_record named "$key" "$push_sha"
+        elif [ $nrc -ne 0 ]; then
           printf '%s\n' "$nout" | grep -E '^(FAILED|ERROR) |Error' | head -20 >&2
           echo "❌ pre-push: a test that names a pushed file FAILED (${nsum:-no summary}). Push blocked: CI would run it." >&2
           echo "   Files run: $(printf '%s ' "${named_args[@]}")" >&2
-          echo "   If it is already red on main, it isn't your push: skip with PIPER_SKIP_PUSH_GATES=1 git push … and say why in your log." >&2
-          gates_log "named-fail" "files=$named_n summary=\"$nsum\""
+          echo "   If it is already red on main, it isn't your push: skip this check alone with PIPER_SKIP_NAMED_TESTS=1 git push … and say why in your log." >&2
+          gates_log "named-fail" "files=$named_n db_left_out=$named_db summary=\"$nsum\""
           exit 1
+        else
+          echo "pre-push: the $named_n test file(s) naming the pushed files passed ($nsum)." >&2
+          gates_log "named-pass" "files=$named_n db_left_out=$named_db summary=\"$nsum\""
+          pass_record named "$key" "$push_sha"
         fi
-        echo "pre-push: the $named_n test file(s) naming the pushed files passed ($nsum)." >&2
-        gates_log "named-pass" "files=$named_n summary=\"$nsum\""
-        pass_record named "$key" "$push_sha"
       fi
     fi
   fi

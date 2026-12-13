@@ -58,6 +58,7 @@ case " \$* " in
   *" -m smoke "*) echo run >> "$S/smoke.count"; echo "1 passed in 0.01s" ;;
   *) echo run >> "$S/named.count"
      if [ -e "$S/NAMED-FAIL" ]; then echo "FAILED tests/unit/test_x.py::t - stand-in"; echo "1 failed in 0.01s"; exit 1; fi
+     if [ -e "$S/NAMED-EMPTY" ]; then echo "no tests ran in 0.01s"; exit 5; fi
      echo "2 passed in 0.01s" ;;
 esac
 EOS
@@ -266,7 +267,9 @@ git push -q origin HEAD:main 2>/dev/null; git fetch -q origin
 cat > scripts/tests-naming.py <<EOS
 #!/usr/bin/env python3
 import sys
-sys.stderr.write("tests-naming: stand-in\\n")
+import os
+db = open("$S/named.db").read().strip() if os.path.exists("$S/named.db") else "0"
+sys.stderr.write("tests-naming: stand-in (9 under tests/unit, " + db + " of those left out for the database)\\n")
 print(open("$S/named.list").read(), end="")
 EOS
 printf 'tests/unit/test_one.py\ntests/unit/test_two.py\n' > "$S/named.list"
@@ -295,6 +298,22 @@ nr=$(named_runs)
 out=$(PIPER_SKIP_PUSH_GATES=1 git push origin HEAD:refs/heads/n5 2>&1); rc=$?
 if [ $rc -eq 0 ] && [ "$(named_runs)" = "$nr" ] && grep -q "outcome=named-skip" "$LOG"; then ok "N5 the gates' skip skips it too, logged"; else bad "N5 rc=$rc named=$(named_runs)/$nr: $out"; fi
 rm -f "$S/NAMED-FAIL"
+# N7: pytest exit 5 (nothing collected) is a pass, logged, and remembered.
+printf 'tests/unit/test_one.py\n' > "$S/named.list"; touch "$S/NAMED-EMPTY"
+echo n7 > scripts/n7.sh; git add -A; git commit -qm n7
+out=$(git push origin HEAD:refs/heads/n7 2>&1); rc=$?
+if [ $rc -eq 0 ] && printf '%s' "$out" | grep -q "collected no tests" && grep -q "outcome=named-pass .*collected=0" "$LOG"; then ok "N7 exit 5 (nothing collected) passes"; else bad "N7 rc=$rc: $out"; fi
+rm -f "$S/NAMED-EMPTY"
+# N8: PIPER_SKIP_NAMED_TESTS=1 skips this section alone: the gates still run.
+echo n8 > scripts/n8.sh; git add -A; git commit -qm n8
+nr=$(named_runs); g=$(gates_runs)
+out=$(PIPER_SKIP_NAMED_TESTS=1 git push origin HEAD:refs/heads/n8 2>&1); rc=$?
+if [ $rc -eq 0 ] && [ "$(named_runs)" = "$nr" ] && [ "$(gates_runs)" = $((g+1)) ] && printf '%s' "$out" | grep -q "PIPER_SKIP_NAMED_TESTS"; then ok "N8 the narrow skip: named tests skipped, gates still run"; else bad "N8 rc=$rc named=$(named_runs)/$nr gates=$(gates_runs)/$g: $out"; fi
+# N9: the files left out for the database are counted, said and logged.
+echo 3 > "$S/named.db"; echo n9 > scripts/n9.sh; git add -A; git commit -qm n9
+out=$(git push origin HEAD:refs/heads/n9 2>&1); rc=$?
+if [ $rc -eq 0 ] && printf '%s' "$out" | grep -q "3 test file(s) naming the pushed files use the database; left out" && grep -q "outcome=named-pass .*db_left_out=3" "$LOG"; then ok "N9 database files left out: counted, said, logged"; else bad "N9 rc=$rc: $out"; fi
+rm -f "$S/named.db"
 # N6: no test names the pushed files: nothing run, logged.
 : > "$S/named.list"; echo n6 > scripts/n6.sh; git add -A; git commit -qm n6
 nr=$(named_runs)
