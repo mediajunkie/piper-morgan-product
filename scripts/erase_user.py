@@ -191,6 +191,11 @@ PLAN: Tuple[Step, ...] = (
     Step("user_grants", _own("user_id"), why="what the person said Piper may do (ADR-086)"),
     Step("account_spend", _own("user_id"), why="Piper's count of its spend on the person's key"),
     Step(
+        "account_spend_split",
+        _own("user_id"),
+        why="where that count went today, by provider and model (issue 2651)",
+    ),
+    Step(
         "people",
         f"{_own('user_id')} OR lower(address) = "
         "(SELECT lower(email) FROM users WHERE id::text = :uid)",
