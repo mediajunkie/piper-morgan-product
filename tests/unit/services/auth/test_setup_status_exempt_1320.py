@@ -3,12 +3,13 @@
 WRITE siblings stay auth-required. Guards the exempt asymmetry against regression.
 """
 
+from services.api.exempt_paths import path_is_exempt
 from services.auth.auth_middleware import DEFAULT_EXCLUDE_PATHS
 
 
 def _excluded(path: str) -> bool:
-    # mirrors AuthMiddleware._should_exclude_path (startswith match)
-    return any(path.startswith(e) for e in DEFAULT_EXCLUDE_PATHS)
+    # the middleware's own matcher (2610), not a copy of it
+    return path_is_exempt(path, DEFAULT_EXCLUDE_PATHS)
 
 
 def test_readonly_status_checks_are_exempt():
