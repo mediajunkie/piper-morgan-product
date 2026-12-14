@@ -424,8 +424,10 @@ async def health_config(admin: JWTClaims = Depends(require_admin)):
     /health/mcp, /health/comprehensive — never this path).
 
     ⚠️ BEHAVIOR CHANGE, called out because it is the one place #1598 moves
-    the UNAUTHENTICATED response: AuthMiddleware's exempt matching is a
-    `startswith` (services/auth/auth_middleware.py `_should_exclude_path`),
+    the UNAUTHENTICATED response: AuthMiddleware's exempt matching was a
+    `startswith` at the time (services/auth/auth_middleware.py
+    `_should_exclude_path`; since issue 2610 it matches at a path boundary,
+    services/api/exempt_paths.py `path_is_exempt`),
     so EXEMPT_HEALTH_PATHS' "/health" entry was silently exempting
     "/health/config" as well — it was world-readable, no token required.
     It now returns 401 unauthenticated / 403 for a non-admin. That is the
