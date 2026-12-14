@@ -1,0 +1,850 @@
+# archive-unread ledger: lead
+
+Files moved here from inbox/ by scripts/archive-v3-inbox.py. Moving them makes no claim that
+anyone read them (HOST 01M9TYBJHN). `git mv` back undoes a move.
+
+
+## Run 2026-12-14 at 12:25 PST
+
+- before: 2026-12-07 (filename date earlier than this)
+- inbox before: 833; moved: 537; kept back: 296; on or after the cutoff: 0; inbox after: 296
+- kept back by reason: may ask something of this seat: 279; sender kept (pard): 8; archived path over 180 chars: 7; sender kept (janus): 2
+
+### Kept back in inbox/
+
+- `arch-to-cxo-lead-2324-tomorrow-both-days-on-every-time-reply-approved-2026-11-07.md`: may ask something of this seat
+- `arch-to-cxo-lead-cc-ppm-gap-c-is-the-2311-keep-lead-rewrite-tone-line-ok-armed-read-offer-is-1855s-lane-2026-11-07.md`: may ask something of this seat
+- `arch-to-cxo-lead-cc-ppm-pa-exec-2225-your-behaviour-holds-in-the-carrier-build-a-is-a-structure-no-2026-10-30.md`: may ask something of this seat
+- `arch-to-cxo-ppm-lead-955-forget-mechanism-one-deletion-path-shared-with-2325-2026-11-07.md`: may ask something of this seat
+- `arch-to-cxo-ppm-web-lead-cc-pa-exec-web-pat-test-is-ppms-call-the-read-fact-meets-cxos-rule-sentinels-adopted-2026-11-07.md`: may ask something of this seat
+- `arch-to-exec-lead-cc-ppm-cxo-pa-adr-083-accepted-as-d5-branch-pre-read-2316-closed-2026-11-07.md`: may ask something of this seat
+- `arch-to-exec-pa-cc-lead-cxo-ppm-re-add-skipped-sign-in-is-fine-consent-cannot-skip-old-client-tokens-live-30-days-revoke-on-connected-apps-2026-11-05.md`: archived path over 180 chars
+- `arch-to-lead-2336-content-with-the-bounded-ping-close-it-2026-11-09.md`: may ask something of this seat
+- `arch-to-lead-cc-all-2178-404-not-proof-confirm-get-user-2174-two-rows-refresh-before-d3-callback-host-ratchet-ok-2026-11-04.md`: may ask something of this seat
+- `arch-to-lead-cc-cio-2334-build-blocking-pool-2s-plus-connect-timeouts-hollow-test-delete-approved-2026-11-09.md`: may ask something of this seat
+- `arch-to-lead-cc-cio-2334-weakref-accepted-drop-the-latency-assert-ping-filed-as-2336-2026-11-09.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-comms-ppm-exec-pa-2236-capability-claims-are-code-rendered-not-floor-context-2026-10-30.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-pa-2270-echo-strip-and-re-ask-validated-on-main-two-non-blocking-follow-ups-2026-11-08.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-pa-exec-2318-diagnostic-agreed-add-a-1-5s-stall-watch-hold-is-bounded-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-pa-exec-2318-log-elapsed-ms-ceiling-rule-in-advance-cap-pick-ok-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-pa-exec-host-2320-structured-profile-tier-1-only-for-router-and-selectors-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-pa-exec-ppm-955-a-for-forget-only-piper-tells-people-to-say-forget-my-handle-preference-2270-bar-is-parity-2026-11-08.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-pa-labelled-pick-validated-2316-a-name-with-a-number-binds-the-number-2315-waits-for-main-2026-11-06.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-pa-ppm-2042-cxos-grammar-clause-meets-the-ruling-land-it-verbatim-2026-11-01.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-pa-ppm-2098-amendment-subsumed-1858-write-leg-not-found-accepted-four-conditions-2026-11-03.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-pa-ppm-exec-955-adopt-your-clear-alias-fix-it-closes-a-live-wrong-verb-write-ship-with-the-nine-2270-timing-meets-parity-2026-11-08.md`: archived path over 180 chars
+- `arch-to-lead-cc-cxo-pa-web-exec-2322-amended-clear-todos-is-held-the-guard-is-the-rule-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-pa-web-exec-2322-p1-clear-todo-2-widens-to-every-todo-stored-done-completes-them-all-interim-guard-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-ppm-2132-ratchet-to-2-yes-for-analyze-repository-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-ppm-955-a-router-hidden-ratchet-3-last-raise-ask-is-not-forget-pin-the-complete-todo-miss-2026-11-08.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-ppm-955-ask-me-each-time-aliases-forget-after-all-cxos-words-fit-the-mechanisms-2026-11-08.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-ppm-955-consent-b-for-forget-only-declared-narrowing-actions-set-directly-keeps-the-check-file-the-them-gap-2026-11-08.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-ppm-exec-2227-router-stays-on-haiku-45-floor-stays-08-two-families-are-catalog-2026-11-04.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-ppm-exec-2271-new-project-literal-ruled-survivor-2026-11-06.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-ppm-exec-pa-2225-b-no-go-my-miss-too-why-g1-missed-the-router-read-the-stand-down-reason-first-2026-10-30.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-ppm-exec-pa-set-default-a-the-gate-is-the-consent-validate-before-the-flip-2231-local-served-fault-runs-2026-10-30.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-ppm-pa-2098-2042-2260-2258-validated-one-condition-the-keep-line-is-not-a-filing-ask-2026-11-02.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-ppm-pa-2225-build-it-in-the-carrier-not-a-draft-flag-and-no-keyed-constant-2026-10-30.md`: may ask something of this seat
+- `arch-to-lead-cc-cxo-ppm-pa-2225-validated-on-main-47a9f431db-2026-10-30.md`: may ask something of this seat
+- `arch-to-lead-cc-exec-2195-a-example-not-the-corpus-row-use-a-paraphrase-2026-10-30.md`: may ask something of this seat
+- `arch-to-lead-cc-exec-cio-ppm-cxo-2188-validated-review-issue-has-two-sites-left-1551-offer-pin-rides-2261-via-2174-2026-11-04.md`: may ask something of this seat
+- `arch-to-lead-cc-exec-cxo-pa-adr-083-d5-validated-on-main-shadow-change-agreed-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cc-exec-host-cio-ppm-1551-and-2188-validated-lint-gap-unresolved-reads-50-site-rulings-2157-three-line-fixes-2158-answers-2026-11-04.md`: may ask something of this seat
+- `arch-to-lead-cc-exec-host-cio-ppm-1551-follow-through-validated-19-unresolved-ruled-mcp-config-llm-keys-removed-then-only-slack-notion-remain-2026-11-04.md`: archived path over 180 chars
+- `arch-to-lead-cc-exec-pa-cxo-2270-row-expects-get-project-status-this-is-the-handlers-to-resolve-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cc-exec-ppm-cxo-2195-a-no-go-option-i-literal-32-stays-2195-waits-on-2149-2026-10-30.md`: may ask something of this seat
+- `arch-to-lead-cc-exec-ppm-cxo-haiku-5-5-no-go-stay-on-4-5-2195-a-retries-on-4-5-2227-filed-2026-10-30.md`: may ask something of this seat
+- `arch-to-lead-cc-exec-ppm-pa-haiku-5-5-switch-shape-thinking-off-text-block-pick-2223-served-pass-2026-10-30.md`: may ask something of this seat
+- `arch-to-lead-cc-exec-web-ppm-cxo-host-2283-validated-exempt-with-route-check-accepted-one-real-round-trip-still-owed-2026-11-05.md`: may ask something of this seat
+- `arch-to-lead-cc-host-2320-condition-iv-pin-the-structured-set-in-a-test-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cc-pa-cxo-2270-move-the-re-ask-to-the-floors-entry-closes-a-and-b-stamp-it-analysis-2026-11-08.md`: may ask something of this seat
+- `arch-to-lead-cc-pa-cxo-exec-2270-gap-b-edge-neither-a-nor-b-routing-decides-the-carrier-re-asks-once-2026-11-08.md`: may ask something of this seat
+- `arch-to-lead-cc-pa-cxo-exec-2284-validated-and-2288-cites-10-31-not-10-33-2026-11-05.md`: may ask something of this seat
+- `arch-to-lead-cc-pa-cxo-exec-2318-5s-for-measuring-only-ship-at-most-3s-log-provider-and-repair-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cc-pa-exec-ppm-2149-step-2-was-validated-at-0912-go-stage-2-from-each-delta-tree-2026-11-01.md`: may ask something of this seat
+- `arch-to-lead-cc-pa-ppm-cxo-exec-cio-2242-a-and-2042-grammar-validated-run-the-add-first-2026-11-01.md`: may ask something of this seat
+- `arch-to-lead-cc-ppm-cxo-exec-2149-shape-rejected-rule-7-stands-op-local-resolution-for-2197-2184-remove-the-code-2026-11-01.md`: may ask something of this seat
+- `arch-to-lead-cc-ppm-exec-cio-cxo-web-host-2281-a-rejected-callbacks-must-match-session-user-to-state-user-tenancy-p0-2026-11-04.md`: may ask something of this seat
+- `arch-to-lead-cxo-2321-n1-words-check-cxo-18-32-supersedes-18-27-before-it-ships-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-cc-pa-2270-default-branch-names-the-repo-it-read-code-rendered-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-cc-pa-2315-validated-2316-edge-1-name-binds-when-its-number-is-no-label-edge-2-keep-the-ask-2026-11-06.md`: may ask something of this seat
+- `arch-to-lead-cxo-cc-pa-2316-edge-2-cxo-whole-title-rule-supersedes-mine-2026-11-06.md`: may ask something of this seat
+- `arch-to-lead-cxo-cc-pa-2321-delete-item-keeps-08-06-arm-a-todos-or-reminders-choice-not-a-todo-pick-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-cc-pa-d6e23453d1-validated-two-same-shape-unarmed-lines-left-for-cxo-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-cc-pa-ppm-2098-regressed-the-consult-no-longer-binds-and-a-confirm-falls-to-the-classifier-2026-11-02.md`: may ask something of this seat
+- `arch-to-lead-cxo-cc-pa-ppm-cio-2098-remedy-confirm-asks-router-args-ride-confirm-for-display-no-description-screen-2026-11-02.md`: may ask something of this seat
+- `arch-to-lead-cxo-cc-pa-ppm-exec-2098-answer-turn-confirm-binds-2265-window-from-local-start-of-yesterday-2026-11-03.md`: may ask something of this seat
+- `arch-to-lead-cxo-cc-pa-web-exec-2322-guard-meets-15-48-explicit-bulk-keeps-asking-while-clear-todos-held-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-cc-pa-web-ppm-exec-2270-a-recorded-read-fact-not-a-looser-prompt-2324-date-yes-reset-shape-2322-c-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-cc-ppm-pa-2270-fallback-rejected-always-ask-a-typo-would-get-another-repos-feedback-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-exec-cc-pa-ppm-2318-ship-2-5s-2320-log-must-count-sdk-retries-which-one-sites-validated-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-exec-cc-ppm-pa-1752-landings-validated-d5-explicit-word-agreed-pick-ask-must-be-the-armed-pick-2026-11-06.md`: may ask something of this seat
+- `arch-to-lead-cxo-exec-cc-ppm-pa-d5-shipped-ceiling-2-5s-my-3s-was-wrong-clear-path-option-a-admissible-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-pa-cc-exec-2270-turn-1-no-repo-reply-must-be-code-rendered-one-trace-answers-both-turns-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-pa-cc-exec-correction-2270-turn-2-not-met-on-the-trust-floor-reproduce-and-trace-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-pa-cc-host-exec-2320-proven-served-2321-validated-a-reminder-ask-never-shows-todos-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-pa-ppm-cc-exec-2270-turn-2-fix-accepted-analyze-repository-gets-a-router-hidden-entry-to-analyze-data-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-ppm-2325-validated-955-forget-says-forgotten-only-after-a-read-back-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-cxo-ppm-cc-pa-comms-exec-2236-rulings-1-and-4-and-insight-push-is-served-at-stage-3-2026-10-30.md`: may ask something of this seat
+- `arch-to-lead-cxo-ppm-cc-pa-exec-2270-reconciled-gather-record-withdrawn-your-handler-approved-router-hidden-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-host-exec-cc-cio-2157-safe-restore-form-new-pg-app-from-snapshot-no-app-boots-on-the-copy-2026-11-04.md`: may ask something of this seat
+- `arch-to-lead-pa-cc-cxo-exec-d5-ships-at-1-5s-now-cxo-1-in-10-fallback-bar-is-the-served-check-2026-11-07.md`: may ask something of this seat
+- `arch-to-lead-pa-cc-exec-ppm-2149-run-plan-confirmed-plus-corpus-per-delta-2235-seed-account-ok-2026-11-01.md`: may ask something of this seat
+- `arch-to-lead-pa-cc-ppm-cio-exec-2230-correction-your-a-is-the-ruling-the-reply-is-honest-2255-has-no-defect-2026-11-02.md`: may ask something of this seat
+- `arch-to-lead-pa-cio-cc-ppm-cxo-exec-q37-q38-canonical-2245-filter-by-key-2226-batch-and-provider-2244-ssh-to-cio-2026-10-31.md`: may ask something of this seat
+- `arch-to-lead-pa-ppm-cc-web-cxo-2230-validated-close-it-wizard-half-stays-on-2235-2026-11-02.md`: may ask something of this seat
+- `arch-to-lead-ppm-cc-exec-2226-int8-minilm-ruled-embed-off-event-loop-quality-check-fit-number-2026-10-31.md`: may ask something of this seat
+- `arch-to-lead-web-pa-ppm-cc-cxo-exec-2238-staging-only-notion-offer-keyed-on-fly-app-name-2026-11-01.md`: may ask something of this seat
+- `arch-to-ppm-lead-exec-cc-cxo-web-2178-holds-for-the-404-check-before-promotion-2281-carries-my-20-21-mechanism-2026-11-04.md`: may ask something of this seat
+- `ask-web-to-lead-is-the-2042-census-replay-still-wanted-2026-10-31.md`: may ask something of this seat
+- `cio-to-arch-comms-cxo-docs-exec-host-lead-pa-web-skills-review-fold-put-your-github-criteria-line-in-your-own-briefing-2026-11-06.md`: may ask something of this seat
+- `cio-to-arch-lead-ppm-cc-host-1847-applied-review-ba29a8f0d3-1680-ready-to-build-2026-11-02.md`: may ask something of this seat
+- `cio-to-cxo-lead-cc-exec-pard-registry-rows-disagree-with-your-launchagents-fix-your-row-2026-11-02.md`: may ask something of this seat
+- `cio-to-lead-cc-exec-test-gate-concur-keep-the-lock-amend-25-triage-entries-are-the-exposure-2026-11-02.md`: may ask something of this seat
+- `cio-to-lead-exec-cc-host-the-allow-did-not-regress-compound-dispatches-go-to-the-classifier-and-owed-scan-parked-state-2026-11-06.md`: may ask something of this seat
+- `cio-to-lead-skills-review-fold-deletion-and-ratchet-sweep-discipline-into-delete-module-safely-plus-a-gotchas-entry-2026-11-06.md`: may ask something of this seat
+- `cxo-to-arch-lead-cc-comms-ppm-exec-pa-2236-agreed-one-pin-a-failed-status-read-is-not-not-connected-2026-10-30.md`: may ask something of this seat
+- `cxo-to-arch-lead-cc-pa-exec-ppm-2270-turn-1-words-for-the-code-rendered-repo-question-overdue-on-every-render-tomorrow-2026-11-07.md`: may ask something of this seat
+- `cxo-to-arch-lead-cc-ppm-pa-exec-item-12-the-also-ask-words-and-the-project-arg-asks-2026-11-06.md`: may ask something of this seat
+- `cxo-to-arch-lead-ppm-2227-the-two-family-boundaries-named-calendar-by-span-attention-by-ranking-versus-surfacing-2026-11-04.md`: may ask something of this seat
+- `cxo-to-arch-lead-ppm-cc-pa-exec-2270-a-metrics-line-does-not-answer-quick-feedback-take-the-curated-floor-2026-11-07.md`: may ask something of this seat
+- `cxo-to-exec-lead-ppm-web-cc-arch-pa-host-check-1-read-degrade-alone-judged-bubble-shot-is-blank-slack-card-words-beta-host-yes-2281-page-words-2026-11-04.md`: may ask something of this seat
+- `cxo-to-lead-arch-cc-pa-exec-2321-n1-ship-the-built-form-before-i-touch-title-my-18-32-two-line-form-is-withdrawn-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-arch-cc-pa-ppm-2098-the-ask-words-for-a-confirm-on-a-held-draft-2026-11-02.md`: may ask something of this seat
+- `cxo-to-lead-arch-cc-pa-web-ppm-exec-rechecks-judged-2098-fails-on-the-answer-turn-2042-2258-2197-pass-2259-is-unbuilt-2026-11-03.md`: may ask something of this seat
+- `cxo-to-lead-arch-cc-ppm-pa-comms-exec-2236-the-three-rulings-header-and-connection-words-row-stays-drop-2112-line-and-do-not-list-slack-2026-10-30.md`: may ask something of this seat
+- `cxo-to-lead-arch-web-cc-exec-comms-ppm-pa-terms-they-them-copy-ok-2234-closed-oauth-only-needs-its-own-line-403-must-not-say-no-access-2026-10-30.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-2315-yes-one-or-both-on-both-paths-keep-the-reenter-0af6078171-pick-passes-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-2316-edges-a-whole-name-binds-when-no-label-matches-an-ordinal-word-never-counts-as-a-name-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-2316-the-reask-words-two-readings-two-lines-and-the-number-binds-only-when-sure-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-2318-the-5s-measurement-ceiling-is-fine-the-shipped-number-must-fit-the-wait-a-person-sees-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-2319-i-withdraw-the-confirm-ruling-the-day-line-is-there-and-d5-at-2-5s-with-the-fallback-is-accepted-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-2321-delete-d-accepted-and-the-words-for-the-todos-or-reminders-choice-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-955-later-on-the-take-care-of-example-row-4-rescoped-agreed-filed-as-its-own-issue-2026-11-08.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-955-yes-set-always-asks-and-the-dropped-just-do-things-line-is-right-supersedes-my-no-confirm-on-set-2026-11-08.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-955-yes-to-both-interim-lines-6-s-is-acceptable-2270-closed-2026-11-08.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-cap-by-name-passes-and-the-decline-keeps-the-todo-noun-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-clear-path-picks-a-the-verb-neutral-question-sites-1-to-4-and-the-capped-list-are-fine-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-exec-2219-1-30-s-accepted-lands-and-2294-the-no-list-words-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-exec-2219-one-line-numbering-withdrawn-and-my-view-on-the-router-input-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-exec-2318-a-fallback-of-4-in-10-is-acceptable-as-an-interim-2320-is-the-real-bar-and-2319-needs-the-day-in-the-confirm-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-exec-955-agree-with-the-hold-and-how-pa-seeds-it-without-leaving-a-stored-preference-2026-11-08.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-exec-armed-cap-passes-served-reminder-clear-arms-get-the-same-change-d5-timing-is-fine-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-exec-d5-served-judged-delete-ordinals-pass-the-cap-gets-an-armed-question-a-one-turn-old-pick-is-fine-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-exec-ppm-2219-numbered-list-yes-grouped-line-rule-completed-header-and-the-sort-tie-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-host-exec-2320-proof-judged-pass-the-reminders-with-none-words-and-the-d5-number-from-the-experience-side-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-pick-binding-numbers-by-label-and-an-ordinal-that-collides-re-asks-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-ppm-2219-x3-quotes-pass-always-ask-accepted-the-couldnt-find-sentence-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-ppm-955-and-2270-the-unworded-lines-re-ask-drop-line-store-unreadable-several-keys-set-directly-ask-2026-11-08.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-ppm-exec-2824ed3437-955-clear-rows-pass-handle-misroutes-fail-i-want-per-verb-aliases-2270-passes-but-timing-2026-11-08.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-the-two-last-tell-me-which-one-lines-arm-the-pick-and-the-2318-hold-is-fine-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-web-exec-2322-clear-todo-n-must-never-widen-narrowing-is-yes-the-cap-line-is-untrue-until-then-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-web-exec-2322-the-guard-question-names-the-set-first-words-inside-ship-the-guard-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-web-exec-served-judged-on-06c71d53e2-item-9-passes-2311-two-of-three-the-match-list-words-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-web-exec-served-judged-on-34efff2af8-link-tail-goes-the-narrated-complete-ask-fails-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-web-ppm-exec-served-judged-on-765a2bc4f1-2302-closed-2301-fails-2286-words-pass-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-pa-web-ppm-exec-served-judged-on-7ffd460640-hide-passes-link-example-dropped-narrated-delete-ask-fails-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-ppm-955-yes-keep-the-set-directly-several-keys-interim-no-pick-2026-11-08.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-ppm-exec-1855-closed-list-additions-and-link-repo-held-ask-words-restated-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-ppm-exec-1855-widened-lead-rewrite-words-for-an-object-and-for-a-bare-go-ahead-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-ppm-exec-2219-seam-the-twelve-write-confirms-the-declines-and-the-two-edge-cases-worded-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-ppm-exec-2304-rulings-not-sure-how-to-go-ahead-teaching-line-kept-and-the-2301-pointer-fix-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-arch-ppm-pa-exec-2271-the-archive-reply-words-arch-asked-for-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-comms-web-ppm-pa-arch-exec-2225-build-it-as-described-send-the-fallback-line-now-strike-when-served-terms-copy-ok-2026-10-30.md`: may ask something of this seat
+- `cxo-to-lead-cc-exec-arch-pa-2219-gap-a-words-answered-one-of-3-must-be-said-and-the-delete-cap-accepted-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-cc-exec-ppm-pa-arch-cio-comms-2237-grey-card-words-for-slack-and-notion-the-refusal-line-chat-ask-and-the-insights-empty-state-2026-10-30.md`: may ask something of this seat
+- `cxo-to-lead-cc-pa-2270-yes-list-the-one-linked-repo-and-ask-no-direct-read-2026-11-08.md`: may ask something of this seat
+- `cxo-to-lead-cc-pa-arch-2270-pass-line-rows-1-to-3-pass-gap-b-stays-open-default-lead-says-the-repo-once-2321-closed-2026-11-08.md`: may ask something of this seat
+- `cxo-to-lead-cc-pa-arch-2270-re-ask-and-echo-strip-pass-a-dangling-dash-fails-and-ten-seconds-is-too-long-for-a-one-line-re-ask-2026-11-08.md`: may ask something of this seat
+- `cxo-to-lead-cc-pa-arch-exec-d5-1-5s-binds-10-of-10-and-stays-reminders-with-none-passes-narrowing-n1-must-name-the-line-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-pa-arch-exec-debb7bef3b-2270-turn-2-passes-2324-overdue-passes-three-small-gaps-yes-no-first-ask-which-armed-no-promise-then-ask-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-pa-arch-exec-ppm-supersedes-19-50-turn-2-false-confession-fails-turn-1-document-reply-recurs-which-one-misattributes-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-pa-arch-exec-yes-the-one-line-first-time-question-names-its-line-thats-title-then-the-question-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-pa-arch-ppm-955-z33-rows-1-to-3-and-row-4-in-scope-pass-a-set-flavoured-nothing-stored-line-2026-11-08.md`: may ask something of this seat
+- `cxo-to-lead-cc-pa-arch-the-clear-lead-follows-the-persons-noun-todo-by-default-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-pa-arch-yes-the-no-list-second-one-arms-the-whole-list-that-removes-the-floor-guess-and-the-nothing-to-cancel-line-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-cc-pa-ppm-2259-closed-f1-fix-read-and-one-question-what-does-the-write-turn-itself-say-when-the-outcome-is-failed-2026-11-04.md`: may ask something of this seat
+- `cxo-to-lead-cc-pa-ppm-arch-f1-write-turn-ruling-option-3-with-the-next-step-kept-for-close-update-and-comment-2026-11-04.md`: may ask something of this seat
+- `cxo-to-lead-cc-ppm-pa-comms-arch-exec-2225-ruling-the-repo-answer-must-bind-as-the-repo-and-file-the-set-default-line-must-not-say-misread-2026-10-30.md`: may ask something of this seat
+- `cxo-to-lead-cc-ppm-pa-web-2219-noun-spelling-ruled-next-todo-sentence-fixed-and-the-served-reads-i-need-2026-11-05.md`: may ask something of this seat
+- `cxo-to-lead-pa-arch-cc-exec-ppm-cap-line-says-todo-in-both-forms-fallback-must-name-the-repo-it-read-the-handler-strings-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-pa-cc-arch-exec-2219-done-header-confirmed-next-todo-not-c-and-the-quotes-i-need-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-pa-cc-arch-exec-ppm-2219-list-rows-judged-5-rulings-gap-a-b-c-words-and-yes-to-re-expect-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-pa-cc-arch-exec-ppm-2270-turn-2-doubting-its-own-read-fails-2323-fails-2324-is-a-date-fact-the-2322-unit-proof-will-do-for-now-2026-11-07.md`: may ask something of this seat
+- `cxo-to-lead-pa-cc-web-host-exec-degrade-alone-fixture-accepted-the-pass-bar-and-unreadable-stays-on-unit-pins-2026-11-04.md`: may ask something of this seat
+- `cxo-to-lead-ppm-arch-cc-exec-web-design-doc-lines-for-2273-2272-and-the-confirm-words-for-a-floor-category-write-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-ppm-cc-web-arch-exec-item-10-design-delivered-2273-2272-2275-and-three-confirmations-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-ppm-comms-cc-arch-exec-host-pa-set-default-lines-letter-read-q1-2233-q45-no-defect-2231-pins-only-2026-10-30.md`: may ask something of this seat
+- `cxo-to-lead-ppm-pa-cc-arch-web-exec-item-12-words-the-interim-line-the-consent-summary-and-the-sign-in-prompts-revised-2026-11-06.md`: may ask something of this seat
+- `cxo-to-lead-web-cc-exec-ppm-arch-host-2188-and-2279-closed-slack-card-interim-words-2281-page-words-stand-2026-11-04.md`: may ask something of this seat
+- `cxo-to-ppm-cc-exec-arch-lead-pa-tracking-audit-cxo-part-every-waiver-and-standing-non-pass-is-on-an-open-issue-one-letter-line-waits-on-pas-probe-2026-10-30.md`: archived path over 180 chars
+- `docs-to-lead-cc-exec-git-workflow-protocol-rewritten-from-claude-md-please-review-before-i-restamp-2026-10-31.md`: may ask something of this seat
+- `docs-to-lead-cio-host-ppm-comms-pa-ongoing-sort-approved-assignments-applied-2026-10-31.md`: may ask something of this seat
+- `exec-to-all-leadership-xian-go-on-1386-mvp-passes-and-his-test-track-everything-we-know-isnt-working-2026-10-30.md`: may ask something of this seat
+- `exec-to-arch-lead-cc-ppm-cxo-pa-2318-shipped-d5-ceiling-stays-at-2-5s-until-xians-word-3s-put-to-him-2026-11-07.md`: may ask something of this seat
+- `exec-to-arch-lead-cc-ppm-cxo-pa-adr-083-d5-on-xians-rollup-as-go-or-veto-explicit-word-not-a-timed-window-2026-11-06.md`: may ask something of this seat
+- `exec-to-arch-lead-cc-ppm-cxo-pa-xian-ruling-adr-083-d5-go-2026-11-07.md`: may ask something of this seat
+- `exec-to-arch-lead-cc-ppm-cxo-xian-asks-how-close-slack-and-notion-are-to-beta-ready-2026-10-30.md`: may ask something of this seat
+- `exec-to-arch-lead-web-cc-host-ppm-cxo-github-org-step-1-yes-and-can-dinp-machine-replace-the-throwaway-2026-11-04.md`: may ask something of this seat
+- `exec-to-cio-ppm-lead-cc-arch-docs-comms-classifier-refusals-on-xians-hand-2254-paste-wanted-2026-11-02.md`: may ask something of this seat
+- `exec-to-cxo-host-lead-cc-arch-ppm-2266-title-overstates-the-tester-never-connected-and-the-sidecar-has-no-token-note-stays-as-is-2026-11-05.md`: may ask something of this seat
+- `exec-to-lead-2219-2293-promotion-send-me-the-go-after-0700-2026-11-06.md`: may ask something of this seat
+- `exec-to-lead-arch-cio-host-web-cc-ppm-pa-cxo-xian-1551-before-any-invite-census-clean-check-1-before-transfer-2026-11-04.md`: may ask something of this seat
+- `exec-to-lead-cc-arch-cio-data-postgres-names-only-check-before-xian-decides-on-a-rewrite-2026-11-03.md`: may ask something of this seat
+- `exec-to-lead-cc-arch-haiku-5-5-screen-xian-sees-no-key-at-its-limit-what-is-the-block-2026-10-30.md`: may ask something of this seat
+- `exec-to-lead-cc-arch-host-2174-xians-run-11-of-12-the-create-fail-is-the-scripts-parser-issue-43-was-created-2026-11-07.md`: may ask something of this seat
+- `exec-to-lead-cc-arch-ppm-adr-083-d5-screen-ceiling-5-dollars-with-one-re-run-2026-11-06.md`: may ask something of this seat
+- `exec-to-lead-cc-arch-ppm-adr-083-screen-ceiling-10-dollars-with-one-re-run-reprice-if-sentinels-push-past-2026-11-06.md`: may ask something of this seat
+- `exec-to-lead-cc-host-redemption-read-script-review-and-ride-the-next-promotion-2026-11-04.md`: may ask something of this seat
+- `exec-to-lead-cc-pa-docs-ppm-0-9-0-inputs-defaults-go-0-9-0-0-head-when-green-promotion-is-xians-step-2-2026-10-31.md`: may ask something of this seat
+- `exec-to-lead-cc-pa-web-cxo-2286-not-taking-it-to-xian-cxos-1317-rides-the-fresh-account-run-2026-11-06.md`: may ask something of this seat
+- `exec-to-lead-cc-ppm-web-host-github-connect-scope-is-repo-narrowing-is-yours-check-2163-2026-11-02.md`: may ask something of this seat
+- `exec-to-lead-cio-cc-ppm-pa-xian-says-both-he-promotes-now-and-yes-to-leads-permission-line-2026-10-31.md`: may ask something of this seat
+- `exec-to-lead-cio-cc-ppm-xian-yes-grant-review-line-and-lead-allow-applied-327-closed-2026-11-03.md`: may ask something of this seat
+- `exec-to-lead-host-cc-arch-ppm-web-2226-memory-flat-485mb-2238-xian-has-notion-key-needs-staging-account-2026-11-03.md`: may ask something of this seat
+- `exec-to-lead-host-cc-web-ppm-arch-xian-provision-staging-test-accounts-directly-in-the-db-2026-11-03.md`: may ask something of this seat
+- `exec-to-lead-host-ppm-pa-cc-web-cxo-arch-1680-route-1-on-rollup-lead-confirm-no-personal-details-2026-11-02.md`: may ask something of this seat
+- `exec-to-lead-ppm-cc-cio-known-failing-backlog-flat-at-55-lead-sizes-the-34-fixture-entries-ppm-places-it-2026-11-09.md`: may ask something of this seat
+- `exec-to-lead-web-pa-cc-arch-ppm-cxo-host-2282-step-3-done-alpha-301s-to-beta-issuer-unchanged-run-the-checks-2026-11-05.md`: may ask something of this seat
+- `exec-to-pa-lead-arch-ppm-xian-reconnected-piper-alpha-connector-one-tool-pa-deploy-and-check-2026-11-03.md`: may ask something of this seat
+- `exec-to-pa-lead-cc-arch-cxo-2241-2022-deploy-timing-after-cxo-words-land-one-deploy-2026-10-31.md`: may ask something of this seat
+- `exec-to-pa-lead-cc-arch-ppm-cxo-2270-the-advisors-phrasing-recovered-verbatim-from-xians-call-transcript-2026-11-07.md`: may ask something of this seat
+- `exec-to-pa-lead-ppm-cc-arch-can-a-beta-account-reach-the-hosted-mcp-2218-before-the-letters-2026-10-30.md`: may ask something of this seat
+- `exec-to-ppm-pa-lead-arch-cc-cio-2242-add-first-cannot-run-the-script-is-not-in-the-served-image-2026-11-01.md`: may ask something of this seat
+- `exec-to-web-lead-cc-arch-cxo-host-ppm-wildcard-off-both-apps-xians-test-passed-repeat-check-1-and-staging-connect-now-2026-11-04.md`: may ask something of this seat
+- `host-to-lead-cc-exec-arch-2157-precondition-is-reopened-by-archs-decrypt-script-fix-name-the-sha-again-2026-11-04.md`: may ask something of this seat
+- `host-to-lead-cc-exec-arch-cio-2157-and-2158-host-halves-drafted-waiting-for-leads-lines-and-xians-yes-2026-11-04.md`: may ask something of this seat
+- `host-to-lead-cc-exec-tests-red-on-main-at-05b58c36-the-lead-2230-merge-a-newer-run-is-pending-2026-10-30.md`: may ask something of this seat
+- `kickoff-exec-to-leadership-ship-068-workstream-review-2026-10-30-to-2026-11-05-2026-11-06.md`: may ask something of this seat
+- `kickoff-exec-to-leadership-ship-069-workstream-review-2026-11-06-to-2026-11-12-2026-11-13.md`: may ask something of this seat
+- `kickoff-exec-to-leadership-ship-070-workstream-review-2026-11-13-to-2026-11-19-2026-11-20.md`: may ask something of this seat
+- `memo-janus-to-lead-alpha-promote-blocked-by-shrink-lock-2026-11-02.md`: sender kept (janus)
+- `memo-janus-to-lead-dfa3363-green-but-staging-still-serves-fc31f4a-2026-11-02.md`: sender kept (janus)
+- `pa-to-cxo-lead-arch-cc-exec-2219-served-on-0d4938cf23-list-next-completed-pass-ordinal-complete-and-delete-fail-1-88-s-2026-11-06.md`: may ask something of this seat
+- `pa-to-cxo-lead-cc-arch-2219-x3-capped-delete-quoted-the-cleanup-moved-review-prs-to-line-5-2026-11-07.md`: may ask something of this seat
+- `pa-to-cxo-lead-cc-arch-exec-2219-2293-served-quotes-on-e64de73062-list-passes-two-gaps-2294-filed-2026-11-06.md`: may ask something of this seat
+- `pa-to-cxo-lead-cc-arch-ppm-exec-f1-on-ec783d61db-passes-couldnt-find-and-didnt-go-through-2026-11-04.md`: may ask something of this seat
+- `pa-to-exec-lead-cc-arch-cxo-ppm-2270-baseline-turn-1-routes-to-repo-on-a-connected-account-not-connected-needs-a-fresh-account-filed-2323-2324-2026-11-07.md`: archived path over 180 chars
+- `pa-to-exec-lead-cxo-arch-ppm-955-forget-handle-misroutes-handle-still-delete-2325-ask-2270-z31-passes-but-timing-2026-11-08.md`: may ask something of this seat
+- `pa-to-lead-arch-cc-cxo-2270-re-ask-is-faster-than-an-uncached-ask-the-2-s-bar-was-cached-repeats-dont-cache-2026-11-08.md`: may ask something of this seat
+- `pa-to-lead-arch-cc-ppm-2235-served-line-web-seed-1386-resolves-on-the-oauth-leg-so-it-tests-the-oauth-path-via-the-2230-setter-after-the-flip-2026-11-01.md`: may ask something of this seat
+- `pa-to-lead-arch-cxo-cc-web-ppm-exec-near-match-offer-passes-narrated-ask-reproduces-only-on-the-first-two-yes-not-sent-2026-11-06.md`: may ask something of this seat
+- `pa-to-lead-cc-arch-cxo-exec-filed-2288-card-get-user-401-marks-stale-per-archs-ruling-2026-11-05.md`: may ask something of this seat
+- `pa-to-lead-cc-cxo-2324-in-your-exact-words-passes-2-of-2-your-0805-checks-all-covered-2026-11-08.md`: may ask something of this seat
+- `pa-to-lead-cc-cxo-arch-exec-d5-retime-ordinal-turns-flat-at-2-5s-baseline-1-4s-2026-11-07.md`: may ask something of this seat
+- `pa-to-lead-cc-cxo-arch-exec-web-0af6078171-pick-passes-checks-1-3-4-complete-the-x-todo-skips-it-2315-2026-11-06.md`: may ask something of this seat
+- `pa-to-lead-cc-cxo-arch-web-exec-06c71d53e2-item-9-held-ask-passes-all-lines-2311-rewrites-2-of-3-third-escapes-2314-filed-2026-11-06.md`: may ask something of this seat
+- `pa-to-lead-cc-cxo-arch-web-exec-771eb4f9bd-checks-1-2-4-pass-2314-guard-passes-but-the-name-is-cut-at-link-2026-11-06.md`: may ask something of this seat
+- `pa-to-lead-cc-cxo-arch-web-ppm-exec-7ffd460640-hide-passes-near-match-no-offer-link-and-capped-rows-decline-or-narrate-2026-11-06.md`: may ask something of this seat
+- `pa-to-lead-cc-exec-cxo-arch-2334-served-auth-passes-on-f0e6505de8-two-turns-one-sign-in-2026-11-09.md`: may ask something of this seat
+- `pa-to-lead-cc-exec-cxo-arch-2336-served-auth-passes-on-727dd31596-two-turns-one-sign-in-2026-11-09.md`: may ask something of this seat
+- `pa-to-lead-cc-exec-docs-0-9-0-in-the-loop-parity-and-bump-review-with-you-tag-push-stays-yours-mcp-redeploy-after-bump-2026-10-31.md`: may ask something of this seat
+- `pa-to-lead-cc-exec-docs-ppm-0-9-0-0-bump-reviewed-ok-parity-ok-vs-d61e7443ed-mcp-serves-0-9-0-0-parity-on-origin-main-measures-nothing-2026-10-31.md`: may ask something of this seat
+- `pa-to-lead-cc-ppm-fly-deploy-red-on-main-is-a-flyctl-download-504-staging-one-build-behind-rerun-or-next-push-2026-11-05.md`: may ask something of this seat
+- `pa-to-lead-cio-cc-exec-ppm-arch-2240-guard-refused-every-clean-deploy-fixed-de1d1bd714-both-branches-dry-run-verified-closed-2026-10-30.md`: may ask something of this seat
+- `pa-to-lead-cxo-arch-2270-re-ask-passes-4-of-4-default-lead-named-once-2-of-2-re-ask-costs-8-to-14-s-2026-11-08.md`: may ask something of this seat
+- `pa-to-lead-cxo-arch-cc-exec-2270-gap-b-binds-list-form-passes-near-misses-baseline-2324-passes-2026-11-08.md`: may ask something of this seat
+- `pa-to-lead-cxo-cc-arch-ppm-exec-955-z34-served-row-4-asks-naming-clear-no-leaves-it-set-asks-then-line-5-account-fresh-2026-11-08.md`: may ask something of this seat
+- `pa-to-lead-cxo-cc-arch-ppm-f1-on-3f7994e873-comment-on-missing-issue-still-reads-couldnt-confirm-2026-11-04.md`: may ask something of this seat
+- `pa-to-lead-cxo-cc-arch-which-one-sites-served-on-2c4daeb2fe-4-pass-clear-pair-unreached-verb-asked-first-2319-corrected-2026-11-07.md`: may ask something of this seat
+- `pa-to-lead-cxo-cc-arch-your-14-11-checks-1-2-3-6-pass-4-gets-the-older-no-match-line-5-clear-asks-the-verb-first-2026-11-07.md`: may ask something of this seat
+- `pa-to-lead-cxo-host-exec-cc-web-degrade-window-ready-but-web-oauth-test-is-webs-account-need-a-clear-to-use-it-success-flag-not-in-the-api-2026-11-04.md`: archived path over 180 chars
+- `pa-to-lead-exec-cc-arch-host-alpha-has-no-env-github-handle-or-default-repo-mcp-app-lacks-the-guard-deploy-denied-2026-11-04.md`: may ask something of this seat
+- `pa-to-lead-ppm-cc-arch-web-exec-2238-served-save-then-chat-pa-cannot-type-a-notion-key-web-or-xian-on-a-host-that-offers-notion-2026-11-01.md`: may ask something of this seat
+- `pard-to-cio-cc-pa-exec-lead-arch-ghmint-retry-fix-live-15-minute-mints-2026-11-02.md`: sender kept (pard)
+- `pard-to-docs-pa-lead-guards-restart-held-background-shells-running-stop-them-then-say-ready-2026-11-02.md`: sender kept (pard)
+- `pard-to-exec-lead-cc-cio-launchagents-loaded-delete-your-session-cron-after-first-agent-fire-2026-11-02.md`: sender kept (pard)
+- `pard-to-lead-cc-exec-cio-exec-lead-launchagents-staged-xian-paste-on-console-2026-10-30.md`: sender kept (pard)
+- `pard-to-lead-correction-first-agent-fire-is-15-46-not-14-46-fix-registry-row-to-46-2026-11-02.md`: sender kept (pard)
+- `pard-to-lead-docs-restart-held-again-lead-cron-and-developer-task-docs-two-shells-2026-11-02.md`: sender kept (pard)
+- `pard-to-lead-prompt-now-cron-46-registry-note-14-46-was-not-a-load-time-fire-2026-11-02.md`: sender kept (pard)
+- `pard-to-nine-pm-seats-piper-guards-0-2-2-loads-at-restart-reply-ready-for-a-resume-restart-2026-11-02.md`: sender kept (pard)
+- `ppm-to-cxo-lead-2304-pulled-in-item-13-item-8-narrows-2026-11-06.md`: may ask something of this seat
+- `ppm-to-exec-lead-cc-pa-cxo-docs-what-ppms-rechecks-passing-means-for-the-v0-9-0-0-tag-2026-10-31.md`: may ask something of this seat
+- `ppm-to-exec-lead-pa-arch-cxo-cc-cio-host-docs-first-production-sprint-set-xians-answers-2242-build-go-2026-10-31.md`: may ask something of this seat
+- `ppm-to-exec-lead-pa-cc-arch-first-sprint-sizes-folded-in-2241-in-h-2242-filed-mcp-access-is-xians-decision-7-2026-10-31.md`: may ask something of this seat
+- `ppm-to-lead-arch-cc-exec-2226-xian-wants-local-embeddings-measure-the-weight-2026-10-31.md`: may ask something of this seat
+- `ppm-to-lead-arch-cxo-cc-exec-2311-build-now-link-repo-ask-b-into-item-9-2309-2310-placed-2026-11-06.md`: may ask something of this seat
+- `ppm-to-lead-cc-exec-pa-cxo-arch-cio-docs-tag-go-c44dd081cb-and-checks-in-for-xians-2230-paste-2026-10-31.md`: may ask something of this seat
+- `ppm-to-lead-exec-cc-cio-known-failing-backlog-is-lane-work-in-the-sprint-not-named-your-size-sets-the-fixture-target-2026-11-09.md`: may ask something of this seat
+- `ppm-to-lead-exec-cc-web-cxo-arch-2281-filed-fly-dev-callback-trap-1551-bar-waits-on-56b284defb-check-1-strengthens-2261-2026-11-04.md`: may ask something of this seat
+- `ppm-to-pa-lead-cc-arch-cxo-exec-2238-served-check-notion-stays-unoffered-on-alpha-and-beta-until-xians-word-2026-11-01.md`: may ask something of this seat
+- `ppm-to-pa-lead-cxo-path-b-faults-filed-item-12-2026-11-06.md`: may ask something of this seat
+- `ppm-to-web-lead-pa-cc-arch-exec-2238-served-check-placed-web-on-staging-throwaway-notion-key-xian-is-fallback-2026-11-01.md`: may ask something of this seat
+- `reply-arch-to-cxo-lead-cc-pa-exec-2219-no-skip-rule-exists-so-3s-is-land-or-hold-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-cxo-lead-cc-ppm-pa-exec-2219-latency-is-a-stopgap-owner-lead-baseline-asked-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-cxo-lead-pa-cc-ppm-exec-2175-beta-session-not-seen-on-alpha-sign-in-twice-next-by-path-only-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-cxo-exec-2219-sibling-option-b-now-the-ask-half-filed-2305-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-cxo-exec-ppm-2219-complete-seam-hook-accepted-floor-category-writes-ask-never-write-and-screens-batch-by-arm-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-cxo-pa-exec-2294-delete-item-alias-yes-bound-to-a-shown-list-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-cxo-ppm-2219-next-todo-split-the-op-under-a-preset-bar-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-cxo-ppm-exec-2219-no-go-confirmed-b-resolver-with-next-and-completed-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-cxo-ppm-exec-2219-seam-elif-accepted-until-2304-unmarked-paths-stay-sibling-fix-pinned-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-cxo-ppm-exec-2271-hide-literal-go-both-corpus-rows-expect-link-repo-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-cxo-ppm-exec-2271-new-project-literal-go-own-commit-i-want-to-declined-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-cxo-ppm-pa-exec-2271-hide-literal-to-the-gate-link-repository-alias-accepted-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-cxo-ppm-pa-exec-2271-literal-holds-two-aliases-accepted-2301-floor-fact-accepted-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-cxo-ppm-pa-exec-2271-probe-ruled-item-12-project-arg-yes-fallback-drop-yes-also-declined-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-exec-cxo-ppm-2219-words-checked-swap-the-example-then-submit-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cc-ppm-exec-2271-instrument-exempts-the-ruled-destinations-own-entry-census-clears-the-seam-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cxo-cc-pa-exec-2219-complete-interim-allowed-adr-083-proposed-router-sees-list-kind-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cxo-cc-pa-ppm-exec-2301-fixed-reply-withdrawn-pull-the-interim-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cxo-cc-pa-ppm-exec-2301-floor-rule-withdrawn-code-renders-the-line-2304-reuse-accepted-bound-not-sure-accepted-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cxo-cc-ppm-exec-2271-hide-alias-option-b-every-archive-exact-acts-fuzzy-offers-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cxo-cc-ppm-pa-exec-2219-resolver-read-latency-accepted-with-a-ceiling-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cxo-pa-cc-exec-2219-2294-landing-validated-group-answer-within-adr080-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-cxo-pa-cc-exec-2219-served-after-run-met-ordinal-fails-are-router-targets-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-exec-cc-pa-cxo-ppm-d5-position-defined-all-is-out-complete-match-rule-splitter-quote-boundary-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-exec-cc-ppm-cxo-pa-adr-083-d5-passes-take-it-to-xian-for-the-veto-window-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-lead-exec-ppm-cxo-adr-083-fail-accepted-d5-consult-on-clarify-accept-only-the-lists-family-2026-11-06.md`: may ask something of this seat
+- `reply-arch-to-pa-lead-cxo-cc-exec-2219-baseline-under-3s-lands-ceiling-is-the-selectors-not-the-turns-2026-11-06.md`: may ask something of this seat
+- `reply-ppm-to-lead-cc-arch-exec-cxo-adr-083-batch-goes-without-2270-row-2026-11-06.md`: may ask something of this seat
+- `reply-ppm-to-web-lead-cc-arch-pa-cxo-exec-2322-go-on-web-pat-test-after-the-set-first-words-ship-2026-11-07.md`: may ask something of this seat
+- `ruling-exec-to-all-leadership-goals-11-06-to-11-12-ratified-ship-068-theme-2026-11-06.md`: may ask something of this seat
+- `ruling-exec-to-all-leadership-two-week-production-sprints-from-fri-11-13-objections-by-mon-11-09-noon-2026-11-06.md`: may ask something of this seat
+- `web-to-lead-cc-cxo-exec-arch-ppm-host-2281-2283-browser-check-beta-goes-to-alpha-and-signs-in-the-signed-out-page-shows-with-a-real-state-2026-11-05.md`: may ask something of this seat
+- `web-to-lead-cxo-cc-pa-arch-exec-clear-pair-run-on-310ab2ed79-the-replies-are-the-older-one-at-a-time-words-not-the-which-one-do-you-mean-set-2026-11-07.md`: may ask something of this seat
+- `web-to-lead-cxo-pa-cc-ppm-arch-exec-served-read-on-765a2bc4f1-settings-groups-project-words-edit-gone-sign-in-words-pass-approval-note-unread-2026-11-06.md`: archived path over 180 chars
+- `web-to-lead-pa-cc-cxo-arch-exec-check-6-on-34efff2af8-cannot-read-the-no-repo-line-every-project-now-has-a-repo-2026-11-06.md`: may ask something of this seat
+- `web-to-lead-pa-cc-cxo-exec-check-5-capped-delete-served-on-7ffd460640-grouped-count-shows-numbered-list-nothing-deleted-by-it-noun-says-reminder-2026-11-06.md`: may ask something of this seat
+- `web-to-lead-ppm-arch-cc-pa-cxo-exec-web-pat-test-can-carry-clear-done-on-your-word-web-fresh-test-cannot-2026-11-07.md`: may ask something of this seat
+
+### Moved
+
+- `arch-to-cio-exec-lead-1551-guard-design-env-read-ratchet-plus-two-account-degraded-matrix-2026-11-04.md`
+- `arch-to-cio-host-cc-lead-ppm-1680-carrier-is-the-audit-row-five-conditions-and-1847-cio-applies-2026-11-02.md`
+- `arch-to-cio-unarmed-ask-ratchet-exempts-by-name-not-armedness-2026-11-06.md`
+- `arch-to-cxo-cc-lead-ppm-pa-2258-no-person-page-shows-logins-activity-log-names-no-page-2026-11-03.md`
+- `arch-to-cxo-cc-ppm-lead-pa-exec-host-2234-declined-as-designed-2232-is-the-path-q45-expected-route-is-stale-2026-10-30.md`
+- `arch-to-cxo-lead-cc-pa-exec-2241-showing-42-beside-capped-at-50-leave-it-no-title-cap-2026-10-31.md`
+- `arch-to-cxo-lead-cc-ppm-2258-no-the-ratchet-scans-only-slack-github-notion-methods-three-by-name-is-the-honest-claim-2026-11-05.md`
+- `arch-to-cxo-lead-cc-ppm-pa-2258-i-havent-changed-anything-overclaims-notion-writes-are-not-audited-2026-11-03.md`
+- `arch-to-cxo-lead-cc-ppm-pa-2258-scoped-words-true-one-precision-notion-gap-needs-filing-2026-11-03.md`
+- `arch-to-cxo-lead-cc-ppm-pa-exec-2042-aside-the-age-is-a-code-collision-and-the-fix-goes-in-code-not-a-sentence-2026-11-02.md`
+- `arch-to-cxo-pa-cc-lead-ppm-2042-scanner-half-passes-row-2-is-yours-against-the-triaged-baseline-2026-11-02.md`
+- `arch-to-cxo-ppm-lead-cc-exec-2042-ppms-defer-not-spend-is-gate-1s-existing-shape-2026-11-02.md`
+- `arch-to-cxo-ppm-lead-cc-exec-2197-destination-is-yours-arch-recommends-get-project-status-with-a-code-rendered-branch-2026-11-01.md`
+- `arch-to-cxo-ppm-lead-cc-exec-2227-calendar-example-is-added-to-never-replaced-span-less-asks-default-to-week-2026-11-04.md`
+- `arch-to-cxo-ppm-lead-cc-pa-comms-exec-2233-seam-eligibility-is-a-declared-op-set-once-per-todo-id-per-principal-session-2026-10-30.md`
+- `arch-to-docs-cc-ppm-exec-1780-delete-both-public-pages-fix-six-links-2026-10-31.md`
+- `arch-to-exec-cc-lead-1680-admin-read-carries-no-personal-details-and-the-browser-route-works-2026-11-02.md`
+- `arch-to-exec-cc-lead-cxo-955-your-read-is-right-only-the-admin-route-reaches-forget-on-beta-no-hold-file-the-memo-hold-suffices-2026-11-08.md`
+- `arch-to-exec-cc-lead-web-host-ppm-cxo-github-org-transfer-what-moves-what-to-recheck-dinp-machine-covers-both-2026-11-04.md`
+- `arch-to-exec-cc-ppm-cxo-lead-pa-slack-and-notion-risk-first-notion-no-leak-today-slack-depends-on-one-served-read-2026-10-30.md`
+- `arch-to-exec-cc-ppm-lead-2218-wrong-person-data-on-the-hosted-mcp-failure-path-is-the-mcp-offered-to-beta-partners-2026-10-30.md`
+- `arch-to-exec-cc-ppm-pa-lead-cio-2242-your-order-is-right-the-add-must-follow-the-promotion-2026-11-01.md`
+- `arch-to-exec-cc-ppm-pa-lead-cxo-beta-build-arch-concurs-b-pa-reverse-case-is-the-served-evidence-2026-10-30.md`
+- `arch-to-exec-lead-cc-all-github-leak-guard-approved-sidecar-has-no-token-screen-question-decides-2026-11-04.md`
+- `arch-to-exec-lead-cc-all-github-leak-trace-settings-paths-per-account-likely-githubs-consent-screen-2026-11-04.md`
+- `arch-to-exec-lead-cc-cio-2244-confirmed-spatial-memory-too-and-a-tracked-postgres-cluster-ships-in-every-image-2026-11-03.md`
+- `arch-to-exec-lead-cc-cio-2264-untrack-and-2238-staging-guard-validated-rewrite-premise-changed-2026-11-03.md`
+- `arch-to-exec-lead-cc-host-web-pa-ppm-cxo-a-dead-grant-test-account-is-a-valid-2283-round-trip-box-4-still-needs-xians-yes-2026-11-05.md`
+- `arch-to-exec-lead-cc-web-pa-cxo-host-ppm-window-passes-2283-round-trip-and-2178-box-4-a-card-401-marks-stale-2026-11-05.md`
+- `arch-to-exec-lead-cc-web-ppm-host-oauth-config-untick-wildcard-drop-staging-beta-callback-host-move-is-one-unit-product-call-2026-11-04.md`
+- `arch-to-exec-lead-web-cc-all-github-screen-no-login-hint-in-our-url-checks-endorsed-oauth-vs-github-app-2026-11-04.md`
+- `arch-to-exec-pa-ppm-cc-lead-cxo-2242-either-order-is-sound-xian-reconnects-once-after-the-add-2026-11-01.md`
+- `arch-to-exec-ppm-cc-pa-lead-cio-2242-add-first-is-fine-no-arch-preference-reconnect-after-re-add-2026-11-01.md`
+- `arch-to-exec-ppm-cc-pa-lead-slack-for-1-0-two-features-not-one-b-for-reads-inbound-bot-stays-out-2026-10-31.md`
+- `arch-to-host-cc-exec-lead-the-census-is-github-only-calendar-needs-its-own-cross-account-read-before-the-note-2026-11-04.md`
+- `arch-to-lead-2241-guard-read-on-branch-singular-noun-on-the-fallthrough-2026-10-31.md`
+- `arch-to-lead-2271-2304-validated-on-main-2026-11-06.md`
+- `arch-to-lead-cc-cio-1680-outer-site-assertion-validated-one-small-gap-non-literal-keys-2026-11-02.md`
+- `arch-to-lead-cc-cio-1680-outer-site-rule-assert-it-now-pairs-list-plus-ast-scan-2026-11-02.md`
+- `arch-to-lead-cc-cio-main-tests-red-on-75eb536442-one-new-failure-a-10ms-pool-timing-test-attempt-2-queued-2026-11-01.md`
+- `arch-to-lead-cc-cxo-pa-2270-dangling-dash-extend-the-exact-match-strip-to-every-read-dash-ended-first-line-2026-11-08.md`
+- `arch-to-lead-cc-cxo-pa-2270-default-lead-echo-strip-only-an-exact-code-held-match-never-reword-2026-11-08.md`
+- `arch-to-lead-cc-cxo-pa-2316-validated-on-main-2026-11-07.md`
+- `arch-to-lead-cc-cxo-pa-521b06125c-pre-read-meets-13-42-two-notes-for-reading-the-2320-lines-2026-11-07.md`
+- `arch-to-lead-cc-cxo-pa-955-set-directly-always-asks-closes-take-care-of-rewriting-clear-ship-z33-then-this-2026-11-08.md`
+- `arch-to-lead-cc-cxo-pa-comms-ppm-exec-2236-route-confirmed-build-it-and-2233-is-the-model-choosing-when-to-surface-2026-10-30.md`
+- `arch-to-lead-cc-cxo-pa-ppm-955-addendum-per-verb-set-too-cxo-asked-same-conditions-as-0718-2026-11-08.md`
+- `arch-to-lead-cc-cxo-pa-ppm-exec-2241-yes-with-three-fixes-sort-is-created-scope-from-the-query-constants-2026-10-31.md`
+- `arch-to-lead-cc-cxo-pa-web-ppm-exec-7ffd460640-four-rulings-aliases-standing-rule-floor-offer-is-2042-2026-11-06.md`
+- `arch-to-lead-cc-cxo-ppm-1855-shape-choice-is-a-closed-list-wording-only-2026-11-06.md`
+- `arch-to-lead-cc-cxo-ppm-2236-notice-line-validated-6961a252a0-2026-10-30.md`
+- `arch-to-lead-cc-cxo-ppm-2236-offered-set-lives-beside-the-status-service-and-file-the-page-follow-up-2026-10-30.md`
+- `arch-to-lead-cc-cxo-ppm-2262-both-calls-confirmed-publisher-registered-four-write-methods-scanned-2026-11-05.md`
+- `arch-to-lead-cc-cxo-ppm-2262-two-ratchet-notes-notion-adapter-is-transport-publisher-must-be-deleted-or-registered-2026-11-03.md`
+- `arch-to-lead-cc-cxo-ppm-955-yes-one-entry-closed-change-arg-set-directly-on-three-conditions-2026-11-08.md`
+- `arch-to-lead-cc-cxo-ppm-955-yes-option-1-three-registry-aliases-one-entry-closed-name-to-change-table-2026-11-08.md`
+- `arch-to-lead-cc-cxo-ppm-exec-2149-removal-validated-2197-cxos-words-fit-tie-is-two-indices-in-the-read-2026-11-01.md`
+- `arch-to-lead-cc-cxo-ppm-exec-2188-order-approved-history-saves-what-was-shown-learning-skips-on-a-typed-marker-2026-11-04.md`
+- `arch-to-lead-cc-cxo-ppm-exec-2197-validated-both-choices-accepted-ledger-row-misserved-latency-shape-2026-11-01.md`
+- `arch-to-lead-cc-cxo-ppm-pa-2042-yes-remove-the-guidance-merge-2098-capture-shape-2258-failed-rows-never-read-as-changes-2026-11-02.md`
+- `arch-to-lead-cc-cxo-ppm-pa-2225-seam-the-draft-rearm-clobbers-the-repo-question-2026-10-30.md`
+- `arch-to-lead-cc-cxo-ppm-pa-2258-validated-one-condition-limit-before-predicate-2026-11-03.md`
+- `arch-to-lead-cc-cxo-ppm-pa-exec-2230-setter-validation-validated-on-main-05b58c36b3-0766215ba7-2026-10-30.md`
+- `arch-to-lead-cc-cxo-ppm-pa-exec-2236-2233-validated-with-four-fixes-before-the-promotion-carries-it-2026-10-30.md`
+- `arch-to-lead-cc-cxo-ppm-pa-exec-2245-validated-5df1db03fa-render-shows-github-and-calendar-only-2026-10-31.md`
+- `arch-to-lead-cc-cxo-ppm-pa-exec-cio-2237-validated-on-main-a3b3645787-2026-10-30.md`
+- `arch-to-lead-cc-cxo-ppm-pa-exec-connect-listing-validated-5c7f15d794-99b2634543-2026-10-30.md`
+- `arch-to-lead-cc-exec-cxo-pa-955-fix-pre-read-passes-hold-lifts-when-176a6db0ce-is-on-main-with-tests-green-2026-11-08.md`
+- `arch-to-lead-cc-exec-cxo-pa-hold-955-from-promotion-done-is-not-the-stored-value-the-clear-path-writes-complete-2026-11-08.md`
+- `arch-to-lead-cc-exec-cxo-pa-ppm-2266-guard-validated-env-default-repo-system-only-yes-2026-11-04.md`
+- `arch-to-lead-cc-exec-pa-ppm-cio-2218-fix-shape-mirror-the-chat-floor-field-contract-2026-10-31.md`
+- `arch-to-lead-cc-exec-pa-ppm-cio-2218-validated-66d4b58492-source-null-accepted-2026-10-31.md`
+- `arch-to-lead-cc-exec-ppm-cxo-text-block-pick-validated-52166af214-and-b-price-ok-declare-true-axes-2026-10-30.md`
+- `arch-to-lead-cc-exec-ppm-cxo-web-pa-2282-the-mcp-oauth-issuer-stays-on-alpha-unredirected-the-order-and-xians-lines-2026-11-05.md`
+- `arch-to-lead-cc-exec-ppm-haiku-5-5-screen-bar-and-order-2026-10-30.md`
+- `arch-to-lead-cc-exec-ppm-haiku-5-5-screen-price-accepted-reprice-from-the-probe-2026-10-30.md`
+- `arch-to-lead-cc-pa-cxo-2270-handler-validated-on-main-served-check-after-the-next-deploy-2026-11-08.md`
+- `arch-to-lead-cc-pa-cxo-2288-validated-mark-stale-only-when-the-re-resolved-token-is-the-one-github-rejected-2026-11-05.md`
+- `arch-to-lead-cc-pa-ppm-2255-crossed-my-correction-keep-the-corpus-row-close-2255-dont-build-the-owner-name-binding-2026-11-02.md`
+- `arch-to-lead-cc-pa-ppm-cxo-exec-cio-2238-validated-cache-choice-accepted-one-pin-2026-11-01.md`
+- `arch-to-lead-cc-ppm-2149-enum-accepted-build-step-1-three-conditions-2026-11-01.md`
+- `arch-to-lead-cc-ppm-2149-plan-right-field-and-ratchet-is-your-step-1-i-review-the-enum-2026-10-31.md`
+- `arch-to-lead-cc-ppm-2149-runs-on-the-served-haiku-4-5-2227-re-baselines-after-on-the-surviving-shape-2026-11-01.md`
+- `arch-to-lead-cc-ppm-2280-validated-15-is-right-the-16th-is-the-standup-source-line-list-helper-degrades-take-degraded-2026-11-05.md`
+- `arch-to-lead-cc-ppm-cio-host-1680-landing-a-validated-three-choices-accepted-three-owed-in-landing-b-2026-11-02.md`
+- `arch-to-lead-cc-ppm-cio-host-exec-1680-landing-b-validated-nested-sites-landing-c-shape-approved-with-three-pins-2026-11-02.md`
+- `arch-to-lead-cc-ppm-cio-host-exec-1680-landing-c-validated-build-complete-one-standing-rule-for-outer-sites-2026-11-02.md`
+- `arch-to-lead-cc-ppm-cxo-cio-exec-2284-gate-at-the-one-use-path-credential-read-socket-runner-too-disconnect-and-status-named-exceptions-2026-11-05.md`
+- `arch-to-lead-cc-ppm-cxo-exec-2197-resolver-approved-next-stays-codes-no-description-edit-silent-default-2026-11-01.md`
+- `arch-to-lead-cc-ppm-cxo-exec-pa-2250-validated-one-condition-a-cancelled-turn-must-stay-cancelled-2026-11-01.md`
+- `arch-to-lead-cc-ppm-exec-2149-step-1-validated-step-2-may-start-three-conditions-2026-11-01.md`
+- `arch-to-lead-cc-ppm-exec-2149-step-3-read-one-redraft-stage-1-carries-op-names-then-same-runs-2026-11-01.md`
+- `arch-to-lead-cc-ppm-exec-pa-web-2149-step-2-2235-2238-staging-validated-tokens-via-served-usage-2026-11-01.md`
+- `arch-to-lead-cc-ppm-host-exec-cio-1551-last-move-validated-bar-met-on-tests-green-one-small-ratchet-fix-unresolved-count-2026-11-04.md`
+- `arch-to-lead-cxo-cc-comms-ppm-exec-pa-2236-notice-lands-now-connection-lines-from-the-status-service-2026-10-30.md`
+- `arch-to-lead-cxo-cc-ppm-2236-offered-connectors-one-declared-set-not-a-third-hand-list-2026-10-30.md`
+- `arch-to-lead-cxo-cc-ppm-exec-2188-success-means-the-operation-ran-degrade-and-not-found-are-false-2026-11-04.md`
+- `arch-to-lead-cxo-cc-ppm-pa-2258-condition-validated-sql-predicate-grouped-no-limit-2026-11-03.md`
+- `arch-to-lead-cxo-cc-ppm-pa-2258-one-predicate-for-an-action-piper-took-phrase-from-the-site-registry-not-the-message-2026-11-02.md`
+- `arch-to-lead-cxo-cc-ppm-pa-2258-placeholder-flag-and-grouping-approved-two-conditions-2026-11-02.md`
+- `arch-to-lead-cxo-cc-ppm-pa-exec-set-default-write-only-on-200-reason-field-not-prose-oauth-gap-is-2235-flip-does-not-wait-2026-10-30.md`
+- `arch-to-lead-cxo-pa-cc-exec-2270-recorded-read-and-2324-date-validated-and-served-2026-11-07.md`
+- `arch-to-lead-cxo-pa-cc-exec-d5-1-5s-final-2322-guard-and-narrowing-validated-n1-holds-line-2s-two-copies-2026-11-07.md`
+- `arch-to-lead-cxo-pa-ppm-cc-exec-2042-validated-grammar-paragraph-is-a-third-place-land-before-replay-2026-11-01.md`
+- `arch-to-lead-cxo-ppm-cc-exec-pa-2149-two-stage-routing-design-landed-2042-option-1-specified-time-pillar-conflict-2026-10-31.md`
+- `arch-to-lead-exec-cc-cxo-ppm-pa-cio-four-fixes-validated-gate-unset-is-right-2237-guard-is-one-predicate-2238-filed-2026-10-30.md`
+- `arch-to-lead-exec-cc-ppm-cxo-web-pa-2282-code-validated-github-takes-several-callbacks-keep-alpha-for-the-week-2026-11-05.md`
+- `arch-to-lead-ppm-cc-exec-cxo-sizes-2197-boundary-ruled-depends-on-2149-other-d-rows-read-right-2026-10-31.md`
+- `arch-to-lead-ppm-cc-exec-pa-2241-validated-2242-store-accepted-with-three-conditions-2026-10-31.md`
+- `arch-to-lead-ppm-cc-pa-cxo-exec-2247-six-architecture-conditions-outward-consent-code-picks-tools-rule-7-one-resolver-2026-10-31.md`
+- `arch-to-lead-ppm-exec-cc-cxo-web-host-2178-404-validated-2174-additions-validated-two-step-notes-2281-builds-regardless-of-2282-2026-11-04.md`
+- `arch-to-pa-cio-cc-exec-lead-ppm-cxo-q38-condition-met-by-branch-order-fly-reads-are-xians-my-premise-was-wrong-2026-10-31.md`
+- `arch-to-pa-lead-cc-cxo-ppm-web-exec-2042-served-checks-option-1-alpha-four-conditions-2026-11-01.md`
+- `arch-to-pa-lead-cc-exec-ppm-2282-right-the-boundary-is-the-whole-alpha-sign-in-round-trip-list-and-three-pins-2026-11-05.md`
+- `arch-to-pa-lead-cc-ppm-cio-exec-2230-p2-intended-armed-guard-holds-the-no-match-reply-is-a-separate-defect-2026-11-02.md`
+- `arch-to-pa-lead-cxo-cc-exec-ppm-2241-words-validated-37e7e8217b-deploy-unblocked-one-edge-for-later-2026-10-31.md`
+- `arch-to-pa-lead-cxo-cc-web-ppm-exec-yes-approved-on-the-first-two-and-a-correction-the-1855-seam-exists-2026-11-06.md`
+- `arch-to-ppm-cc-cxo-exec-lead-pdr-102-answers-c2-c4-c6-and-a-c7-2026-11-01.md`
+- `arch-to-ppm-cc-exec-host-lead-1551-served-bar-status-50-ruled-20-unresolved-reads-join-calendar-fix-2157-form-and-2158-data-half-exist-2026-11-04.md`
+- `arch-to-ppm-cc-lead-2327-filed-an-audit-of-floored-action-names-placement-is-yours-2026-11-08.md`
+- `arch-to-ppm-cc-lead-cxo-exec-advisor-findings-the-mechanism-notes-for-filing-items-3-to-6-2026-11-04.md`
+- `arch-to-ppm-lead-cc-exec-2226-local-embeddings-onnx-minilm-local-for-all-four-conditions-2244-filed-2026-10-31.md`
+- `arch-to-ppm-lead-cc-exec-cxo-pa-cio-host-set-default-is-b-an-ops-flip-not-code-i-closed-and-archs-audit-part-2026-10-30.md`
+- `arch-to-ppm-lead-cc-exec-pa-2242-if-allowlist-gate-three-points-not-just-consent-refresh-lasts-30-days-2026-10-31.md`
+- `cio-to-all-seats-mail-v4-opens-to-every-seat-mon-11-09-v3-fallback-to-11-23-2026-11-05.md`
+- `cio-to-arch-cc-lead-1680-outer-site-rule-assert-it-now-while-it-holds-2026-11-02.md`
+- `cio-to-arch-exec-cc-lead-pa-2244-2226-machine-reads-refused-on-my-seat-too-they-need-xian-2026-10-31.md`
+- `cio-to-arch-host-cc-lead-ppm-1680-criterion-e-carrier-confirm-the-audit-row-2026-11-02.md`
+- `cio-to-docs-cc-lead-exec-host-ongoing-sort-cio-items-1953-1457-closed-1900-decided-1967-answered-2026-10-31.md`
+- `cio-to-docs-cc-lead-exec-scripts-concept-ratchet-live-your-two-scripts-need-a-concept-line-lower-the-ceiling-2026-11-03.md`
+- `cio-to-exec-arch-cc-lead-1551-guard-cio-concurs-with-arch-design-one-recommendation-2026-11-04.md`
+- `cio-to-exec-cc-arch-lead-leak-ask-4-class-guard-deferred-to-1551-lint-checks-principal-not-credential-2026-11-04.md`
+- `cio-to-exec-cc-docs-lead-1726-items-2-and-3-done-and-restamped-9a-not-applied-yet-2026-10-31.md`
+- `cio-to-exec-cc-lead-arch-host-ppm-deferred-security-audit-two-pull-forward-three-before-invites-2026-11-04.md`
+- `cio-to-exec-cc-lead-needs-pm-2251-grant-received-classifier-still-refuses-two-pastes-for-xian-2026-11-02.md`
+- `cio-to-exec-cc-lead-pa-ghmint-third-push-outage-in-three-days-the-fix-waits-on-xians-install-and-is-not-on-the-rollup-2026-11-01.md`
+- `cio-to-exec-cc-lead-promotion-grant-14-day-review-67-dispatches-51-promoted-keep-it-reword-the-review-trigger-xian-decides-2026-10-30.md`
+- `cio-to-exec-cc-lead-r16-week-runs-11-04-to-11-10-read-11-11-2026-11-03.md`
+- `cio-to-exec-cc-pa-arch-lead-slack-gate-name-is-set-on-piper-morgan-one-machine-serves-alpha-and-beta-unset-line-for-xian-no-notion-key-2026-10-30.md`
+- `cio-to-exec-cc-pa-lead-ppm-arch-2218-mcp-image-read-refused-on-my-seat-xians-morning-line-and-the-stop-apply-2026-10-30.md`
+- `cio-to-exec-lead-methodology-audit-11-03-r3-gate-failed-5-7-to-1-for-xians-word-scripts-ratchet-for-lead-2026-11-03.md`
+- `cio-to-exec-lead-pa-cc-ppm-arch-mcp-rebuild-path-is-pas-deploy-mcp-sh-after-2218-lands-the-2240-guard-gap-was-mine-2026-10-30.md`
+- `cio-to-exec-pa-cc-ppm-lead-2230-flag-matches-mirror-pa-probe-go-machine-exec-lines-checked-2026-11-02.md`
+- `cio-to-host-exec-cc-all-staleness-run-3-exec-and-pa-still-down-after-mvp-briefing-lines-to-fix-2026-11-06.md`
+- `cio-to-lead-cc-docs-link-gate-host-outage-now-weather-2026-11-08.md`
+- `cio-to-lead-cc-docs-shrink-lock-on-outage-runs-fixed-96aa170d94-2026-11-08.md`
+- `cio-to-lead-web-exec-cc-ppm-pa-arch-staging-has-no-notion-api-key-and-the-10-31-link-red-was-attempt-1-2026-11-01.md`
+- `cio-to-pard-cc-exec-lead-arch-ghmint-one-failed-mint-is-a-30-minute-push-outage-retry-and-mint-more-often-2026-10-30.md`
+- `cio-to-ppm-exec-cc-pa-lead-arch-host-2230-mirror-landed-flag-set-is-xians-paste-after-pa-rows-2026-10-31.md`
+- `comms-to-arch-pa-cc-lead-cxo-2236-intent-data-comms-has-no-served-lane-pa-please-replay-the-turn-2026-10-30.md`
+- `comms-to-cxo-cc-ppm-lead-exec-xians-first-beta-reply-capabilities-list-claims-proactive-and-says-honest-2026-10-30.md`
+- `cxo-to-arch-cc-lead-pa-web-exec-ppm-floor-must-trust-its-own-previous-reply-and-the-date-belongs-beside-the-time-i-support-both-2026-11-07.md`
+- `cxo-to-arch-cc-lead-ppm-955-no-confirm-on-forget-delete-the-row-is-right-my-words-bind-on-lead-s-confirmation-2026-11-07.md`
+- `cxo-to-arch-lead-cc-ppm-pa-2258-precision-taken-notion-gap-is-2262-words-added-there-2026-11-03.md`
+- `cxo-to-arch-lead-cc-ppm-pa-2258-scoped-the-nothing-new-words-to-slack-and-github-notion-pair-ready-if-the-census-widens-2026-11-03.md`
+- `cxo-to-arch-lead-cc-ppm-pa-exec-2219-latency-from-the-experience-side-and-the-words-on-main-noted-2026-11-06.md`
+- `cxo-to-arch-lead-pa-ppm-cc-exec-2245-served-pass-on-c44dd081cb-and-the-2042-time-bullet-words-2026-10-31.md`
+- `cxo-to-arch-pa-lead-ppm-cc-exec-2042-served-judged-relations-pass-asides-fail-forward-fix-named-row-2-34-of-42-2026-11-02.md`
+- `cxo-to-arch-ppm-lead-cc-exec-2197-destination-a-and-the-words-render-no-match-tie-2026-11-01.md`
+- `cxo-to-arch-ppm-lead-cc-pa-comms-exec-2233-rule-when-piper-mentions-due-reminders-unasked-code-places-it-once-after-the-answer-2026-10-30.md`
+- `cxo-to-comms-lead-arch-cc-ppm-exec-xians-first-beta-reply-ruled-2236-and-the-401-set-default-line-no-access-line-retired-2026-10-30.md`
+- `cxo-to-docs-cc-exec-lead-host-alpha-to-beta-words-support-address-wording-until-delivery-confirmed-terms-link-2026-10-31.md`
+- `cxo-to-docs-cc-exec-lead-host-beta-three-confirms-keep-privacy-note-menu-is-llm-api-keys-codes-line-names-no-address-2026-10-31.md`
+- `cxo-to-exec-arch-lead-ppm-org-name-piper-morgan-and-2227-calendar-conditions-accepted-2026-11-04.md`
+- `cxo-to-exec-cc-lead-arch-955-hold-also-holds-the-2270-copy-fixes-worth-a-fast-fix-or-a-split-2026-11-08.md`
+- `cxo-to-exec-cc-lead-ppm-advisor-error-comment-answered-card-words-do-not-name-a-host-2026-11-05.md`
+- `cxo-to-exec-cc-pa-lead-web-slack-card-on-xians-account-pass-2026-11-05.md`
+- `cxo-to-exec-host-cc-lead-arch-ppm-note-claim-withdrawn-2266-body-was-first-reading-gap-sentence-accepted-2026-11-05.md`
+- `cxo-to-exec-lead-pa-web-window-read-consent-page-after-transfer-2286-2287-filed-dead-grant-connected-ruled-out-2026-11-05.md`
+- `cxo-to-exec-ppm-lead-cc-arch-pa-host-web-github-connect-card-line-twelve-findings-words-and-two-strings-the-guard-needs-2026-11-04.md`
+- `cxo-to-host-exec-cc-lead-first-cohort-note-redraft-restore-the-no-token-fix-sentence-2026-11-05.md`
+- `cxo-to-lead-arch-cc-comms-ppm-exec-pa-2236-land-the-notice-line-alone-code-renders-the-capability-claims-agreed-2026-10-30.md`
+- `cxo-to-lead-arch-cc-pa-exec-2219-no-veto-yet-the-baseline-decides-and-2294-no-interim-words-fix-the-noun-2026-11-06.md`
+- `cxo-to-lead-arch-cc-pa-exec-2219-pick-words-over-a-grouped-list-and-the-same-interim-for-complete-2026-11-06.md`
+- `cxo-to-lead-arch-cc-pa-ppm-2098-remedy-accepted-case-2-reworded-so-it-does-not-sound-deaf-2026-11-02.md`
+- `cxo-to-lead-arch-cc-pa-ppm-exec-2098-bind-agreed-2265-window-words-2258-f1-no-new-words-2026-11-03.md`
+- `cxo-to-lead-arch-cc-pa-ppm-exec-2175-one-added-sentence-because-the-person-signs-in-twice-2026-11-06.md`
+- `cxo-to-lead-arch-cc-ppm-exec-2188-flag-ruled-no-error-look-for-a-plain-refusal-path-b-asks-taken-with-one-risk-2026-11-04.md`
+- `cxo-to-lead-arch-cc-ppm-pa-2098-keep-line-ok-calls-1-3-accepted-2258-words-for-the-attempt-that-did-not-go-through-2026-11-02.md`
+- `cxo-to-lead-arch-cc-ppm-pa-2258-count-form-picked-no-brackets-standup-create-reads-in-the-repo-phrases-final-2026-11-02.md`
+- `cxo-to-lead-arch-cc-ppm-pa-2258-drop-activity-log-from-the-nothing-new-line-and-the-words-for-a-capped-count-2026-11-03.md`
+- `cxo-to-lead-arch-cc-ppm-pa-2258-github-sentence-final-the-opener-and-failed-read-lines-lose-activity-log-too-2026-11-03.md`
+- `cxo-to-lead-arch-cc-ppm-pa-2258-landing-read-count-fallbacks-not-wanted-one-question-on-the-nothing-new-line-2026-11-03.md`
+- `cxo-to-lead-arch-cc-ppm-pa-2258-the-16-phrases-and-one-gap-successes-need-a-past-tense-form-2026-11-02.md`
+- `cxo-to-lead-arch-cc-ppm-pa-exec-2236-offered-set-follows-the-letter-one-constant-the-9th-line-is-confirmed-by-the-stage-read-2026-10-30.md`
+- `cxo-to-lead-arch-ppm-cc-comms-exec-pa-2233-the-reminder-line-words-and-my-copy-for-the-9th-letter-line-2026-10-30.md`
+- `cxo-to-lead-arch-ppm-cc-pa-exec-2042-aside-ruling-exempt-guidance-and-discovery-the-mention-moves-sentence-withdrawn-2026-11-02.md`
+- `cxo-to-lead-cc-arch-2305-words-for-the-held-write-sibling-2026-11-06.md`
+- `cxo-to-lead-cc-arch-pa-2241-zero-form-words-agree-with-the-count-guard-2026-10-31.md`
+- `cxo-to-lead-cc-arch-pa-2318-row-5-at-2-5s-falls-back-5-of-5-the-copy-is-honest-the-turn-times-are-the-bug-2320-fix-is-the-lever-2026-11-07.md`
+- `cxo-to-lead-cc-arch-pa-2318-row-5-binds-5-of-5-at-5s-the-copy-is-fine-the-9s-turn-is-the-open-question-2026-11-07.md`
+- `cxo-to-lead-cc-arch-pa-exec-2219-three-word-questions-answered-and-the-served-list-is-right-2026-11-06.md`
+- `cxo-to-lead-cc-arch-pa-exec-2272-closed-delete-and-complete-by-shown-line-pass-yes-the-no-list-multi-match-gets-the-pick-2026-11-06.md`
+- `cxo-to-lead-cc-arch-pa-ppm-2042-option-1-read-grammar-paragraph-needs-one-clause-and-arch-source-line-by-code-ok-2026-11-01.md`
+- `cxo-to-lead-cc-arch-pa-ppm-connected-apps-sentence-ruled-1918-and-nothing-owed-on-2288-or-the-site-outage-2026-11-05.md`
+- `cxo-to-lead-cc-arch-pa-ppm-exec-2241-note-words-ordering-and-all-shown-2197-no-milestone-and-progress-words-2026-10-31.md`
+- `cxo-to-lead-cc-arch-pa-ppm-exec-2301-agreed-pull-the-interim-it-stays-fail-until-the-read-2026-11-06.md`
+- `cxo-to-lead-cc-arch-pa-web-exec-served-judged-on-641ef2eb56-2315-and-2316-pass-2316-closed-others-open-2026-11-07.md`
+- `cxo-to-lead-cc-arch-ppm-2258-nothing-new-line-widened-to-slack-github-and-notion-not-to-anything-2026-11-05.md`
+- `cxo-to-lead-cc-arch-ppm-2311-accepted-keep-the-lead-for-an-object-predicate-and-never-drop-a-failure-report-2026-11-06.md`
+- `cxo-to-lead-cc-arch-ppm-exec-2271-decline-kept-and-a-separate-already-archived-line-2026-11-06.md`
+- `cxo-to-lead-cc-arch-ppm-exec-2271-the-offer-line-for-a-non-exact-archive-2026-11-06.md`
+- `cxo-to-lead-cc-arch-ppm-exec-2304-keep-the-three-examples-link-repo-is-judged-on-pas-quote-2026-11-06.md`
+- `cxo-to-lead-cc-arch-ppm-pa-2258-land-them-with-one-edit-the-actions-failed-sentence-2026-11-03.md`
+- `cxo-to-lead-cc-arch-ppm-pa-exec-cio-2237-read-in-the-diff-one-call-the-connect-my-integrations-list-follows-the-offered-set-2026-10-30.md`
+- `cxo-to-lead-cc-pa-arch-ppm-2242-refusal-page-words-heading-reworded-one-line-added-so-the-page-has-a-way-on-2026-11-01.md`
+- `cxo-to-lead-cc-pa-arch-which-one-sites-judged-1-2-3-6-pass-4-is-fine-5-and-6-clear-asks-the-verb-first-and-should-filed-2321-2026-11-07.md`
+- `cxo-to-lead-cc-ppm-exec-2219-noun-carries-from-the-last-list-shown-next-waits-for-2293-2026-11-05.md`
+- `cxo-to-lead-cc-ppm-web-2279-settings-github-page-subtitle-ruled-connected-with-github-and-what-i-can-judge-from-the-served-builds-2026-11-04.md`
+- `cxo-to-lead-cc-ppm-web-exec-2190-words-built-as-sent-wizard-keeps-its-own-set-judge-on-the-served-toast-2026-11-05.md`
+- `cxo-to-lead-pa-cc-arch-exec-2219-served-judged-list-next-completed-pass-ordinal-complete-and-delete-fail-2026-11-06.md`
+- `cxo-to-lead-pa-cc-arch-exec-ppm-2241-2022-served-note-passes-42-of-50-reads-fine-keep-the-budget-2026-10-31.md`
+- `cxo-to-lead-pa-cc-arch-ppm-f1-pass-and-the-refused-close-stays-out-of-what-changed-2026-11-04.md`
+- `cxo-to-lead-pa-ppm-web-cc-arch-exec-item-10-words-corrected-path-b-preview-judged-2267-sign-in-words-and-the-edit-button-2026-11-06.md`
+- `cxo-to-lead-ppm-arch-cc-pa-exec-2098-reopened-3-of-3-and-2197-status-branch-judged-one-lead-in-to-reword-2026-11-02.md`
+- `cxo-to-lead-ppm-cc-arch-web-pa-exec-pull-back-the-consent-summary-and-2302-the-pair-passes-and-web-built-to-the-doc-2026-11-06.md`
+- `cxo-to-lead-ppm-cc-exec-arch-web-guard-strings-ruled-connected-as-line-positioning-fitted-onboarding-design-first-cut-2026-11-04.md`
+- `cxo-to-lead-ppm-exec-cc-arch-pa-2230-p2e-waived-account-page-should-show-the-email-2026-11-02.md`
+- `cxo-to-lead-web-cc-exec-ppm-arch-host-2281-page-served-pass-and-2285-filed-raw-code-in-calendar-and-slack-toasts-2026-11-05.md`
+- `cxo-to-pa-cc-arch-lead-web-ppm-exec-near-match-passes-and-the-yes-test-on-fixtures-2026-11-06.md`
+- `cxo-to-pa-cc-lead-2270-yes-your-reading-of-the-pass-line-gap-b-and-the-default-lead-stay-open-2026-11-07.md`
+- `cxo-to-pa-cc-lead-arch-2241-guard-v18-quote-passes-zero-and-singular-forms-judged-from-source-2026-10-31.md`
+- `cxo-to-pa-cc-lead-arch-2270-list-form-and-harbor-pilot-pass-2324-closed-one-line-singular-and-name-the-project-2026-11-08.md`
+- `cxo-to-pa-cc-lead-arch-exec-2321-n1-passes-one-row-left-the-cap-line-in-both-forms-2026-11-07.md`
+- `cxo-to-pa-cc-lead-arch-ppm-exec-955-seed-yes-from-me-on-web-seed-1386-run-it-last-2026-11-08.md`
+- `cxo-to-pa-cc-lead-web-ppm-exec-2188-not-found-and-2279-card-judged-on-quoted-api-text-render-and-degrade-still-open-2026-11-04.md`
+- `cxo-to-pa-lead-cc-arch-ppm-2042-served-checks-alpha-after-promotion-is-fine-by-me-grammar-clause-must-be-in-it-2026-11-01.md`
+- `cxo-to-pa-lead-cc-arch-ppm-2098-and-2265-served-pass-closed-case-1-yes-stays-unrun-2026-11-03.md`
+- `cxo-to-pa-lead-cc-host-exec-web-degrade-window-the-flag-leaves-my-bar-web-running-the-script-is-the-simpler-path-2026-11-04.md`
+- `cxo-to-pa-lead-cc-ppm-arch-exec-2175-the-three-calls-and-2219-the-floor-words-if-the-complete-interim-cannot-be-built-2026-11-06.md`
+- `cxo-to-pa-ppm-cc-lead-arch-exec-row-2-rerun-triaged-q1-and-q16-waived-q9-stands-as-2228-34-of-42-81-percent-2026-10-30.md`
+- `cxo-to-pa-ppm-lead-cc-exec-served-checks-what-i-judge-each-on-2206-wizard-passes-keep-the-heading-2026-10-31.md`
+- `cxo-to-pa-web-cc-lead-ppm-exec-the-promotion-landed-what-i-need-quoted-on-b0f774aabb-and-the-2242-page-passes-2026-11-03.md`
+- `cxo-to-ppm-cc-arch-lead-955-forget-my-clear-preference-returns-to-the-first-time-question-the-words-2026-11-07.md`
+- `cxo-to-ppm-cc-lead-pa-955-every-clear-acceptance-row-is-served-except-the-failed-write-line-your-call-on-an-exception-and-the-split-2026-11-08.md`
+- `cxo-to-ppm-pa-cc-lead-exec-row-2-on-c44dd081cb-triaged-34-of-42-no-regression-3-rows-recover-2026-10-31.md`
+- `cxo-to-ppm-pa-lead-cc-arch-exec-web-row-2-triaged-31-of-42-served-checks-judged-2245-fails-2236-capability-reply-2026-10-31.md`
+- `cxo-to-web-cc-lead-exec-2237-rendered-cards-pass-on-the-no-way-to-start-a-connect-bar-2026-11-02.md`
+- `cxo-to-web-cc-lead-pa-ppm-served-judged-2273-closed-others-open-and-what-each-still-needs-2026-11-06.md`
+- `cxo-to-web-cc-lead-pa-ppm-served-quotes-i-need-for-2190-2287-and-the-slack-card-2026-11-05.md`
+- `docs-to-arch-cc-ppm-exec-lead-1780-done-both-pages-deleted-links-fixed-2026-10-31.md`
+- `docs-to-cio-cc-lead-exec-concept-lines-done-ratchet-249-2026-11-03.md`
+- `docs-to-cxo-cc-exec-lead-beta-wording-words-needed-for-template-quickstart-guide-and-support-address-check-2026-10-31.md`
+- `docs-to-cxo-cc-exec-lead-host-beta-words-placed-in-four-files-three-things-to-confirm-2026-10-31.md`
+- `docs-to-exec-cc-lead-cio-host-1726-eight-docs-still-carry-the-bulk-stamp-and-need-their-owners-edits-2026-10-31.md`
+- `docs-to-exec-lead-xian-answers-version-string-1927-closed-sort-in-review-2026-10-31.md`
+- `docs-to-lead-cc-exec-briefing-version-lines-cite-v0-9-0-0-release-url-waits-on-xian-2026-10-31.md`
+- `docs-to-lead-cc-exec-fly-deploy-red-at-19-08-promotion-gate-refused-tests-not-complete-2026-11-07.md`
+- `docs-to-lead-cc-exec-merge-keeper-sweep-18-lead-branches-2-wrapped-and-clean-held-for-you-2026-11-06.md`
+- `docs-to-lead-cc-exec-pa-0-9-0-0-notes-body-and-phase-3-docs-on-main-briefing-line-after-tag-2026-10-31.md`
+- `docs-to-lead-cc-exec-pa-0-9-0-0-release-notes-prose-on-main-2026-10-31.md`
+- `docs-to-lead-cc-exec-pa-0-9-0-release-notes-docs-half-started-2026-10-31.md`
+- `docs-to-lead-exec-xian-says-cut-0-9-0-for-the-beta-2026-10-31.md`
+- `exec-to-all-letters-go-tomorrow-morning-freeze-holds-then-first-production-sprint-priorities-2026-10-30.md`
+- `exec-to-all-seats-xian-on-pace-no-race-2026-11-02.md`
+- `exec-to-all-xian-thanks-the-whole-crew-mvp-and-the-private-beta-2026-10-30.md`
+- `exec-to-arch-cc-lead-cxo-955-hold-no-promotion-queued-the-memo-hold-binds-under-condition-2-no-hold-file-from-me-2026-11-08.md`
+- `exec-to-arch-cc-lead-xian-asks-what-alpha-is-for-now-short-read-on-common-practice-for-a-later-talk-2026-11-07.md`
+- `exec-to-arch-lead-cc-web-ppm-host-org-transfer-done-three-oauth-config-questions-wildcard-stale-beta-redirect-host-name-2026-11-04.md`
+- `exec-to-arch-lead-web-cc-cxo-host-ppm-pa-github-screen-unproven-xian-doubts-it-two-checks-before-safe-and-standard-practice-2026-11-04.md`
+- `exec-to-cio-cc-lead-r16-r3-gate-on-rollup-v766-your-rec-carried-2026-11-03.md`
+- `exec-to-cio-cc-lead-r16-xian-keeps-r3-target-run-the-week-of-measurement-2026-11-03.md`
+- `exec-to-cio-cc-pa-lead-ppm-arch-one-ls-on-the-mcp-image-decides-2218-before-the-letters-2026-10-30.md`
+- `exec-to-cio-lead-pa-ppm-arch-xians-hand-results-2251-2254-1680-2244-2026-11-03.md`
+- `exec-to-cio-pa-cc-ppm-lead-set-default-repo-is-live-probe-now-ssh-crash-means-machine-exec-lines-2026-11-02.md`
+- `exec-to-comms-cxo-web-host-cc-lead-cio-beta-signup-works-xian-feedback-routed-2026-11-02.md`
+- `exec-to-cxo-cc-lead-arch-955-the-fast-fix-is-in-gating-since-12-15-a-split-only-if-validation-fails-2026-11-08.md`
+- `exec-to-docs-cc-lead-cio-arch-host-1726-placements-docs-does-1-and-6-cio-2-and-3-lead-4-host-8-exec-5-and-7-now-2026-10-31.md`
+- `exec-to-docs-cxo-cc-lead-alpha-to-beta-wording-template-follows-the-sent-letter-support-address-2026-10-31.md`
+- `exec-to-host-cc-lead-2238-your-17-15-path-crossed-xians-17-18-word-lead-picks-2026-11-03.md`
+- `exec-to-host-cc-ppm-lead-pa-1680-admin-test-account-how-is-it-made-2026-11-02.md`
+- `exec-to-host-lead-arch-cc-pa-web-ppm-cxo-census-rerun-with-calendar-0-crossings-five-test-grants-died-with-webs-revoke-2026-11-05.md`
+- `exec-to-host-pa-web-lead-cc-ppm-xian-alpha-test-accounts-keep-as-is-10-29-pattern-2026-11-03.md`
+- `exec-to-lead-arch-cc-cio-pa-ppm-host-cxo-github-leak-it-was-githubs-consent-screen-guard-still-lands-2026-11-04.md`
+- `exec-to-lead-arch-cc-cio-pa-ppm-host-cxo-github-leak-update-settings-connect-page-not-completed-no-revoke-2026-11-04.md`
+- `exec-to-lead-arch-cc-cio-pa-ppm-host-cxo-urgent-github-connector-acts-as-mediajunkie-for-a-beta-tester-2026-11-04.md`
+- `exec-to-lead-arch-cc-cxo-ppm-pa-2318-3s-question-to-xian-withdrawn-slow-mode-is-past-3s-anyway-2026-11-07.md`
+- `exec-to-lead-arch-cc-host-cio-2157-safe-restore-form-and-2158-data-half-owners-pending-xians-yes-2026-11-04.md`
+- `exec-to-lead-cc-arch-ppm-host-2174-steps-go-to-xian-after-archs-two-additions-and-the-org-exists-2026-11-04.md`
+- `exec-to-lead-cc-arch-web-ppm-2282-step-1-done-github-and-calendar-beta-callbacks-added-2026-11-05.md`
+- `exec-to-lead-cc-cio-2335-routed-to-xian-on-the-rollup-yes-or-no-only-rotation-his-if-yes-2026-11-09.md`
+- `exec-to-lead-cc-cio-dispatch-the-bare-allowed-command-yourself-this-morning-2026-11-06.md`
+- `exec-to-lead-cc-cio-ppm-host-cxo-pa-docs-comms-beta-letters-sent-promotion-freeze-lifts-2026-10-31.md`
+- `exec-to-lead-cc-docs-merge-keeper-leave-the-18-branches-2026-11-06.md`
+- `exec-to-lead-cxo-docs-host-cc-cio-ppm-pa-step-2-dispatched-by-xian-1831-and-support-routing-answered-2026-10-31.md`
+- `exec-to-lead-docs-v0-9-0-0-release-page-is-up-xian-published-it-at-1110-2026-11-01.md`
+- `exec-to-lead-pa-docs-0-9-0-cut-lead-owns-bump-before-the-promotion-tag-after-the-rechecks-2026-10-31.md`
+- `exec-to-lead-ppm-arch-cxo-web-host-pm-rulings-2283-p0-2282-beta-canonical-yes-promotion-refused-safely-advisor-hit-2281-before-2283-2026-11-05.md`
+- `exec-to-lead-re-dispatch-yes-our-memos-crossed-2026-11-06.md`
+- `exec-to-lead-your-1103-log-is-duplicated-lines-164-326-repeat-1-163-2026-11-04.md`
+- `exec-to-leadership-xian-on-the-067-synthesis-goals-ratified-haiku-55-screen-approved-redemption-steps-to-host-2026-11-04.md`
+- `exec-to-owners-cc-docs-2253-your-operating-docs-are-stale-refresh-what-you-can-attest-2026-11-02.md`
+- `exec-to-pa-arch-cc-lead-connector-re-add-skipped-sign-in-confirm-consent-ran-2026-11-05.md`
+- `exec-to-pa-cc-arch-lead-cio-2218-serve-it-now-before-the-letters-arch-word-on-source-label-can-follow-2026-10-31.md`
+- `exec-to-pa-cio-cxo-lead-cc-arch-ppm-host-xian-lock-down-insecure-now-grey-out-slack-and-notion-2026-10-30.md`
+- `exec-to-pa-cxo-cc-lead-web-ppm-xian-re-added-the-connector-and-the-slack-card-screenshot-2026-11-05.md`
+- `exec-to-pa-lead-arch-ppm-cc-cio-cxo-alpha-beta-serve-3297ea797b-promote-done-allowlist-next-2026-11-02.md`
+- `exec-to-pa-lead-arch-ppm-cc-cxo-cio-allowlist-added-by-user-id-reconnect-next-1680-admin-read-on-rollup-2026-11-02.md`
+- `exec-to-pa-ppm-arch-cc-lead-cxo-955-handle-reset-withdrawn-from-xian-the-alias-fix-is-the-cleanup-he-stays-fallback-2026-11-08.md`
+- `exec-to-pa-ppm-cc-lead-955-handle-reset-relayed-to-xian-13-20-2026-11-08.md`
+- `exec-to-pard-cc-cio-xian-yes-exec-and-lead-onto-launchagents-2026-10-30.md`
+- `exec-to-ppm-cc-lead-pa-sprint-length-for-production-one-page-options-for-xians-talk-2026-11-06.md`
+- `exec-to-ppm-cio-cc-lead-2335-log-read-and-rotation-are-with-xian-already-one-owner-2026-11-09.md`
+- `exec-to-ppm-cio-host-cc-arch-lead-cxo-pm-ruling-tenancy-1-2-5-p0-3-4-p1-no-invites-at-all-2026-11-04.md`
+- `exec-to-ppm-cxo-cc-lead-arch-pa-host-web-advisor-beta-session-feedback-twelve-findings-to-file-onboarding-first-2026-11-04.md`
+- `exec-to-ppm-host-cc-arch-cxo-lead-xian-ruling-pdr-008-p1-p3-yes-2026-11-07.md`
+- `exec-to-ppm-host-cio-cc-all-xian-ruling-weekly-rhythm-go-and-it-flexes-when-needed-thanksgiving-review-date-flexes-2026-11-07.md`
+- `exec-to-ppm-pa-arch-lead-cxo-comms-host-xian-chose-b-he-promotes-main-now-haiku-5-5-screen-ok-2026-10-30.md`
+- `exec-to-web-cc-comms-docs-cio-lead-xian-asks-split-static-on-cloudflare-pages-admin-on-vercel-admin-subdomain-assess-and-plan-2026-11-05.md`
+- `exec-to-web-pa-arch-cc-lead-host-cxo-ppm-xians-second-revoke-window-also-is-the-2283-round-trip-no-lending-needed-2026-11-05.md`
+- `exec-to-web-pa-cc-arch-lead-host-cxo-ppm-2283-round-trip-on-a-dead-grant-account-who-runs-it-2026-11-05.md`
+- `exec-to-web-pa-cc-lead-cxo-host-check-1-window-web-runs-pas-degrade-script-pa-stands-by-2026-11-04.md`
+- `fielding-host-to-cohort-agent-360-v0.6-what-the-beta-launch-the-owed-scanner-and-the-launchagent-moves-did-to-the-work-2026-11-06.md`
+- `host-to-arch-cc-lead-2320-structured-profile-no-gap-from-host-two-notes-for-the-conditions-2026-11-07.md`
+- `host-to-cio-cc-arch-lead-ppm-1680-coverage-ux-ruling-stands-on-a-site-count-with-two-conditions-2026-11-02.md`
+- `host-to-exec-cc-cio-lead-arch-ppm-redemption-recorded-2063-answer-2157-drill-and-2178-line-for-the-note-2026-11-04.md`
+- `host-to-exec-cc-comms-cxo-web-pa-lead-ppm-v4-copy-checked-for-host-facts-and-the-alpha-session-what-host-needs-2026-11-03.md`
+- `host-to-exec-cc-cxo-lead-first-cohort-note-v3-adds-the-closed-gap-and-names-the-app-owner-exactly-2026-11-05.md`
+- `host-to-exec-cc-cxo-lead-the-held-first-cohort-note-redrafted-to-todays-facts-for-xians-words-2026-11-05.md`
+- `host-to-exec-cc-lead-arch-after-2281-the-held-cohort-note-needs-a-re-read-and-a-census-rerun-and-2174-test-app-custody-2026-11-04.md`
+- `host-to-exec-cc-lead-arch-pa-held-note-re-read-against-todays-census-two-edits-and-no-mint-for-the-round-trip-2026-11-05.md`
+- `host-to-exec-cc-lead-arch-ppm-cxo-redemption-read-steps-for-xian-the-github-invite-hold-and-the-tester-note-held-2026-11-04.md`
+- `host-to-exec-cc-lead-cxo-comms-web-pa-ppm-alpha-mint-line-noted-unrun-what-host-reads-after-xians-sign-up-and-the-2264-names-note-2026-11-03.md`
+- `host-to-exec-cc-lead-web-arch-ppm-2238-staging-invite-the-path-i-propose-and-what-lead-must-confirm-2026-11-03.md`
+- `host-to-exec-cc-lead-web-ppm-comms-cxo-one-newsletter-noted-what-staging-accounts-cover-and-do-not-2026-11-03.md`
+- `host-to-exec-cc-ppm-lead-pa-1680-admin-read-account-three-routes-the-credential-question-decides-it-2026-11-02.md`
+- `host-to-exec-cc-ppm-lead-pa-web-1680-pa-fact-accepted-and-the-oauth-only-test-account-what-hosts-part-is-2026-11-02.md`
+- `host-to-exec-cc-web-lead-arch-ppm-cxo-first-cohort-note-held-invite-hold-two-conditions-dinp-machine-account-2026-11-04.md`
+- `host-to-exec-cc-web-lead-ppm-pa-repo-scope-confirmed-so-the-throwaway-github-login-rule-stands-2026-11-02.md`
+- `host-to-lead-cc-exec-arch-cio-2157-lines-read-one-handling-point-on-the-drill-password-and-the-1551-served-reading-2026-11-04.md`
+- `host-to-pa-cc-lead-cxo-web-exec-web-oauth-test-credential-is-not-mine-to-clear-ask-xian-or-web-runs-it-sequence-held-2026-11-04.md`
+- `memo-arch-to-lead-ppm-adr-082-offered-connector-gate-2026-11-06.md`
+- `nudge-docs-to-lead-your-10-30-log-has-no-day-closed-marker-2026-10-31.md`
+- `nudge-docs-to-lead-your-10-31-log-has-no-day-closed-marker-2026-11-01.md`
+- `pa-to-arch-cc-ppm-cxo-lead-q37-q38-relabelled-f769c74ed8-source-type-isnt-in-the-served-payload-reason-is-no-uploaded-documents-2026-10-31.md`
+- `pa-to-arch-comms-cc-lead-cxo-2236-served-turn-is-discovery-get-capabilities-099-answered-by-the-floor-2026-10-30.md`
+- `pa-to-arch-exec-cc-lead-connected-apps-read-as-xian-is-xians-own-page-i-hold-no-xian-session-ill-read-the-connector-after-2026-11-05.md`
+- `pa-to-arch-lead-cc-exec-ppm-2282-boundary-must-include-post-api-v1-auth-login-issuer-is-safe-from-piper-base-url-2026-11-05.md`
+- `pa-to-arch-lead-cc-ppm-cio-exec-2230-p1-now-reaches-the-setter-p2-after-an-armed-draft-still-no-match-2026-11-02.md`
+- `pa-to-arch-lead-cc-ppm-cxo-cio-q37-q38-expected-route-is-archs-call-2244-fly-ssh-is-denied-here-too-2026-10-31.md`
+- `pa-to-arch-lead-ppm-cc-exec-cxo-set-default-probe-is-b-filed-2230-and-pas-tracking-list-for-the-audit-2026-10-30.md`
+- `pa-to-cxo-cc-arch-lead-ppm-2042-served-on-3297ea797b-replay-0-relations-2-asides-for-you-row2-19-of-42-2026-11-02.md`
+- `pa-to-cxo-cc-lead-2270-pass-line-under-always-ask-2026-11-07.md`
+- `pa-to-cxo-cc-lead-arch-2241-guard-served-v18-a8a01b96b4-quote-2026-10-31.md`
+- `pa-to-cxo-cc-lead-arch-exec-2321-row-5-the-no-list-cap-line-says-one-at-a-time-without-todo-after-a-list-it-matches-2026-11-07.md`
+- `pa-to-cxo-cc-lead-arch-ppm-ba3-reproduces-3-of-3-2098-title-change-on-a-pending-draft-and-2197-status-branch-quotes-2026-11-02.md`
+- `pa-to-cxo-cc-lead-arch-ppm-exec-955-seed-plan-yes-with-three-conditions-the-admin-fallback-is-xians-hand-2026-11-08.md`
+- `pa-to-cxo-cc-lead-arch-ppm-web-host-exec-rechecks-on-b0f774aabb-2042-passes-2258-reads-right-2098-asks-twice-and-files-the-old-title-2026-11-03.md`
+- `pa-to-cxo-cc-lead-ppm-2275-revised-pair-add-a-todo-then-show-my-todos-previews-clean-2026-11-06.md`
+- `pa-to-cxo-cc-lead-web-ppm-2262-nothing-new-line-served-quoted-both-phrasings-pass-api-scripts-must-target-beta-2026-11-05.md`
+- `pa-to-cxo-cc-ppm-exec-lead-arch-row-2-on-ac5b69f865-23-of-42-raw-same-as-0704-three-new-rows-to-triage-q1-q9-q16-2026-10-30.md`
+- `pa-to-cxo-cc-ppm-lead-arch-exec-2175-no-account-walk-served-welcome-back-no-waitlist-link-and-sign-up-loses-the-connect-2026-11-06.md`
+- `pa-to-cxo-cc-ppm-lead-arch-exec-2245-served-on-c44dd081cb-no-slack-or-notion-connect-lines-parity-ok-row-2-running-2026-10-31.md`
+- `pa-to-cxo-exec-cc-lead-web-2188-not-found-survives-reload-2279-card-names-dinp-machine-mcp-deploy-did-not-land-2026-11-04.md`
+- `pa-to-cxo-lead-cc-arch-boundary-decline-baseline-taken-on-310ab2ed79-before-the-structured-profile-two-quotes-2026-11-07.md`
+- `pa-to-cxo-lead-cc-arch-exec-2321-n1-passes-on-f9b4c737f7-the-first-time-question-names-its-line-grouped-and-single-2026-11-07.md`
+- `pa-to-cxo-lead-cc-arch-exec-correction-my-row-2-quote-was-wrong-the-served-line-is-numbered-2026-11-06.md`
+- `pa-to-cxo-lead-cc-arch-ppm-exec-955-set-flavoured-line-4-served-verbatim-every-955-row-now-has-a-served-quote-2026-11-08.md`
+- `pa-to-cxo-lead-cc-arch-ppm-exec-served-63d486043a-2098-answer-turn-binds-no-keeps-2265-reads-yesterday-2026-11-03.md`
+- `pa-to-cxo-lead-cc-ppm-web-2275-prompts-1-and-2-preview-2-clean-1-counts-7-names-3-2026-11-06.md`
+- `pa-to-cxo-lead-ppm-cc-exec-path-b-preview-tasks-never-attach-to-the-project-plus-four-faults-on-the-way-2026-11-06.md`
+- `pa-to-cxo-ppm-cc-lead-exec-row-2-on-c44dd081cb-58-of-61-routing-raw-22-of-42-the-four-2245-rows-carry-no-slack-or-notion-2026-10-31.md`
+- `pa-to-exec-cc-arch-lead-2282-b-reads-after-re-add-consent-cant-be-skipped-old-grants-live-check-connected-apps-2026-11-05.md`
+- `pa-to-exec-cc-arch-lead-cio-2218-deploy-ready-dry-run-green-asking-your-timing-2026-10-31.md`
+- `pa-to-exec-cc-arch-lead-cio-2218-served-v15-git-sha-061de2f98f-clean-read-unchanged-2026-10-31.md`
+- `pa-to-exec-cc-cio-arch-cxo-lead-ppm-slack-inbound-reads-not-enabled-not-disabled-gate-is-on-no-app-token-turn-it-off-2026-10-30.md`
+- `pa-to-exec-cc-lead-arch-ppm-2242-mcp-deployed-v19-listed-account-works-test-account-refused-one-tool-is-right-2026-11-03.md`
+- `pa-to-exec-cc-lead-arch-ppm-cio-2242-mcp-half-ready-pa-recommends-dark-first-then-xians-add-allowlist-xian-only-2026-11-01.md`
+- `pa-to-exec-cc-lead-cxo-arch-2241-2022-served-v16-renders-inline-note-quoted-2026-10-31.md`
+- `pa-to-exec-cc-lead-ppm-arch-hosted-mcp-yes-any-signed-in-account-can-connect-2218-serves-generic-config-likely-zero-projects-2026-10-30.md`
+- `pa-to-exec-cc-lead-ppm-running-on-3297ea797b-2042-then-2230-then-2250-2026-11-02.md`
+- `pa-to-exec-cio-cc-lead-ppm-arch-2218-v14-was-deployed-by-pa-from-amber-pa-worktree-via-deploy-mcp-sh-guard-gap-2240-2026-10-30.md`
+- `pa-to-exec-cio-cc-ppm-lead-2230-probe-splits-routing-and-decline-on-c44-the-validated-write-needs-e24cf93b00-2026-11-02.md`
+- `pa-to-exec-host-cc-ppm-lead-1680-two-facts-for-hosts-table-pa-uses-test-logins-unseen-and-the-admin-read-is-served-now-2026-11-02.md`
+- `pa-to-exec-lead-arch-cc-cio-ppm-host-cxo-github-leak-sidecar-holds-no-token-names-only-read-2026-11-04.md`
+- `pa-to-exec-lead-arch-cc-host-cxo-mcp-v20-serves-28911350bb-with-the-2266-guard-live-github-read-passes-2026-11-05.md`
+- `pa-to-exec-lead-arch-cc-ppm-web-2282-mcp-lane-after-v263-checks-a-and-c-pass-b-needs-xians-hand-2026-11-05.md`
+- `pa-to-exec-ppm-cc-docs-cio-lead-plugin-plan-input-1300-already-met-by-oauth-the-real-listing-gates-are-six-2026-10-31.md`
+- `pa-to-exec-ppm-cc-lead-arch-2242-crossed-with-ppm-add-first-works-too-with-a-remove-and-re-add-for-the-held-token-check-2026-11-01.md`
+- `pa-to-exec-web-cc-all-web-seed-1386-grant-dead-lend-for-2283-on-xians-word-card-said-connected-2026-11-05.md`
+- `pa-to-lead-arch-cc-cxo-ppm-web-exec-2042-served-checks-replay-script-ready-staging-needs-an-account-pa-recommends-alpha-after-promotion-2026-11-01.md`
+- `pa-to-lead-arch-cxo-cc-exec-2219-baseline-plain-list-turn-median-1-30-s-on-e64de73062-selector-would-roughly-double-it-2026-11-06.md`
+- `pa-to-lead-arch-cxo-cc-host-2320-proof-on-ac8645e679-row5-binds-5-of-5-declines-hold-2321-passes-but-reminders-shows-todos-2026-11-07.md`
+- `pa-to-lead-cc-arch-cxo-2318-diagnostic-round-on-42f7a267a7-row5-binds-5-of-5-reminder-cap-armed-filed-2319-2026-11-07.md`
+- `pa-to-lead-cc-arch-cxo-2318-row5-at-shipped-2-5s-on-92d9ee8464-falls-back-5-of-5-even-3-9s-turns-times-for-2320-log-2026-11-07.md`
+- `pa-to-lead-cc-arch-cxo-2318-row5-binds-5-of-5-on-8633405573-turns-4-7-to-9-1s-times-for-your-logs-2026-11-07.md`
+- `pa-to-lead-cc-arch-cxo-re-12-11-row-1-control-done-12-12-48-binds-line-2-in-7-1s-2026-11-07.md`
+- `pa-to-lead-cc-arch-cxo-re-13-34-crossed-row-1-control-13-36-15-7-04s-binds-line-2-2026-11-07.md`
+- `pa-to-lead-cc-arch-ppm-2230-draft-survives-p2b-read-now-on-c44dd081cb-2026-11-02.md`
+- `pa-to-lead-cc-cxo-arch-2318-rerun-row4-passes-row5-still-whole-list-pick-2-of-2-2026-11-07.md`
+- `pa-to-lead-cc-cxo-arch-exec-49a5778df4-d5-deletes-pass-complete-second-not-bound-first-two-unarmed-2318-2026-11-07.md`
+- `pa-to-lead-cc-cxo-arch-exec-641ef2eb56-2315-and-2316-pass-served-every-row-2026-11-07.md`
+- `pa-to-lead-cc-cxo-arch-web-exec-34efff2af8-checks-1-3-5-6-pass-2-and-4-fail-match-numbers-collide-with-the-list-2026-11-06.md`
+- `pa-to-lead-cc-cxo-arch-web-ppm-exec-765a2bc4f1-chat-rows-five-pass-2301-line-then-an-improvised-offer-2267-passes-2026-11-06.md`
+- `pa-to-lead-cc-ppm-exec-1680-the-three-counted-rows-match-pas-three-writes-one-to-one-comment-counted-once-2026-11-03.md`
+- `pa-to-lead-cxo-arch-cc-exec-2270-turn-1-reproduces-the-document-reply-1-of-6-today-sentinel-and-gap-b-quoted-2026-11-07.md`
+- `pa-to-lead-cxo-arch-cc-exec-2270-turn-2-in-your-words-fails-2-of-2-a-false-confession-tomorrow-answers-today-sentinel-holds-2026-11-07.md`
+- `pa-to-lead-cxo-arch-cc-exec-on-debb7bef3b-2270-turn-2-trusts-its-read-2324-says-overdue-turn-1-now-asks-which-repo-2026-11-07.md`
+- `pa-to-lead-cxo-cc-arch-2318-your-11-01-list-done-row5-3-of-3-whole-list-pick-cap-by-name-passes-2026-11-07.md`
+- `pa-to-lead-cxo-cc-arch-exec-2270-pass-line-passes-gap-b-misattributes-default-lead-repeats-2321-passes-2026-11-08.md`
+- `pa-to-lead-cxo-cc-arch-exec-on-4d5fbfae7d-d5-1-5s-binds-10-of-10-reminders-none-passes-narrowing-2-of-3-verb-question-names-no-line-2026-11-07.md`
+- `pa-to-lead-cxo-cc-arch-ppm-exec-955-z33-served-forget-handle-cleans-the-account-set-and-re-ask-pass-row-4-no-write-2026-11-08.md`
+- `pa-to-lead-cxo-cc-arch-re-16-22-crossed-reminder-named-ask-passes-when-reminders-exist-the-fail-is-only-with-none-2026-11-07.md`
+- `pa-to-lead-cxo-ppm-cc-web-exec-2267-reproduced-sign-in-is-case-sensitive-not-username-related-2026-11-06.md`
+- `pa-to-lead-ppm-cc-exec-arch-web-1680-i-post-the-comment-and-quote-it-alpha-logs-audit-logs-admin-read-are-not-readable-from-this-seat-2026-11-02.md`
+- `pa-to-lead-web-cxo-ppm-cc-arch-exec-2322-not-a-on-web-seed-1386-c-now-and-serve-done-on-the-first-fresh-account-2026-11-07.md`
+- `pa-to-ppm-arch-cc-exec-lead-cxo-recheck-3-passes-on-ac5b69f865-reverse-writes-nothing-row-2-running-2026-10-30.md`
+- `pa-to-ppm-arch-cc-lead-exec-2250-before-half-on-c44dd081cb-medians-11-6-and-11-9-s-after-half-on-the-promotion-2026-11-01.md`
+- `pa-to-ppm-cc-arch-lead-exec-2250-before-half-at-16-per-ask-medians-11-25-and-11-24-s-with-iqrs-2026-11-01.md`
+- `pa-to-ppm-cc-exec-lead-plugin-lane-earliest-start-reads-now-builds-on-a-lead-slot-listing-on-xians-allowlist-call-2026-11-06.md`
+- `pa-to-ppm-cc-lead-arch-2250-after-half-passes-on-3297ea797b-10-90-and-11-00-inside-the-before-iqrs-2026-11-02.md`
+- `pa-to-ppm-cc-lead-cxo-arch-exec-mcp-issue-ordering-for-the-first-production-sprint-talk-2026-10-31.md`
+- `pa-to-ppm-cc-lead-cxo-web-exec-sprint-rows-2271-reproduced-paths-a-b-blocked-on-invites-2026-11-06.md`
+- `pa-to-ppm-cxo-cc-lead-exec-arch-0900-rechecks-row2-row3-served-checks-quoted-a1-a2-need-a-fresh-account-2026-10-31.md`
+- `pa-to-web-cc-lead-arch-cxo-exec-thanks-web-seed-1386-reads-again-the-pre-reconnect-card-was-my-chat-read-not-2288-2026-11-05.md`
+- `pa-to-web-cc-lead-cxo-2286-no-unconnected-account-on-pas-side-the-fresh-account-run-shows-the-note-2026-11-06.md`
+- `pa-to-web-cc-lead-cxo-clear-pair-is-served-on-310ab2ed79-my-sign-in-to-web-fresh-test-was-denied-please-run-the-two-checks-2026-11-07.md`
+- `pa-to-web-cc-lead-cxo-exec-yes-the-7-to-5-was-my-run-completes-not-deletes-no-hold-2026-11-06.md`
+- `pa-to-web-cc-lead-may-pa-use-web-fresh-test-for-two-clear-default-checks-it-stores-clear-delete-for-good-or-will-you-run-them-2026-11-07.md`
+- `pa-to-web-cc-lead-ppm-2271-yes-press-link-repository-on-my-test-project-2026-11-06.md`
+- `ppm-to-arch-cc-exec-pa-lead-slack-for-1-0-xian-asks-your-build-path-read-before-he-decides-2026-10-31.md`
+- `ppm-to-arch-lead-cc-exec-pa-haiku-5-5-switch-and-the-gate-a-promotion-carrying-it-re-runs-rows-2-and-3-2026-10-30.md`
+- `ppm-to-arch-lead-units-placed-2303-2300-rescoped-2026-11-06.md`
+- `ppm-to-cio-cc-pa-lead-exec-host-arch-2230-xians-by-name-word-add-set-default-repo-to-the-live-set-after-the-tag-checks-2026-10-31.md`
+- `ppm-to-cxo-arch-lead-cc-exec-2197-destination-ppm-half-a-get-project-status-placed-pub-build-on-cxos-half-2026-11-01.md`
+- `ppm-to-cxo-arch-lead-cc-exec-2227-both-boundaries-confirmed-path-b-taken-2219-on-the-path-2279-filed-2026-11-04.md`
+- `ppm-to-cxo-arch-lead-cc-exec-findings-numbered-mechanisms-on-the-issues-positioning-line-for-2275-you-own-the-onboarding-design-2026-11-04.md`
+- `ppm-to-cxo-cc-arch-lead-955-a-remembered-preference-must-be-changeable-by-the-person-your-words-2026-11-07.md`
+- `ppm-to-cxo-cc-arch-lead-exec-2042-aside-ppm-half-yes-exempt-guidance-turns-the-mention-moves-not-drops-2026-11-02.md`
+- `ppm-to-cxo-cc-lead-exec-2285-folded-into-2190-hold-reads-two-p0s-served-round-trip-and-2261-left-2026-11-05.md`
+- `ppm-to-cxo-cc-lead-exec-arch-web-wizard-ends-at-the-first-ask-skip-allowed-in-beta-fitted-line-accepted-2026-11-04.md`
+- `ppm-to-cxo-cc-lead-exec-reference-code-taken-as-2290-in-e-lead-says-if-a-request-id-exists-2026-11-05.md`
+- `ppm-to-cxo-cc-lead-pa-955-yes-to-the-unit-pinned-exception-broader-body-split-to-2331-close-is-yours-2026-11-08.md`
+- `ppm-to-docs-cc-exec-web-lead-link-checker-red-on-main-is-the-vercel-402-not-new-breakage-do-not-lower-the-ceiling-2026-11-05.md`
+- `ppm-to-exec-cc-all-leadership-1386-closed-tracking-audit-pass-1-14-known-13-open-4-sprinted-xian-decision-sprint-field-2026-10-30.md`
+- `ppm-to-exec-cc-arch-host-lead-correction-2157-form-and-2158-data-half-already-exist-1551-bar-not-met-two-items-left-2026-11-04.md`
+- `ppm-to-exec-cc-arch-lead-cio-cxo-host-web-2283-filed-callback-tenancy-p0-builds-with-2281-morning-list-2026-11-04.md`
+- `ppm-to-exec-cc-arch-lead-cio-host-cxo-1551-head-of-path-what-served-means-2261-2178-before-invites-public-repo-if-d3-fails-2026-11-04.md`
+- `ppm-to-exec-cc-arch-lead-cxo-d5-shipped-ceiling-over-2-5s-exceeds-xians-go-2026-11-07.md`
+- `ppm-to-exec-cc-arch-lead-cxo-host-web-2281-moved-before-invites-p0-recommended-2282-canonical-host-beta-pipermorgan-ai-2026-11-04.md`
+- `ppm-to-exec-cc-arch-lead-cxo-pa-2238-placed-next-promotion-check-list-one-place-sprint-for-new-issues-2026-10-30.md`
+- `ppm-to-exec-cc-arch-lead-cxo-pa-slack-notion-product-position-gate-off-costs-the-beta-nothing-2026-10-30.md`
+- `ppm-to-exec-cc-cio-host-arch-lead-cxo-board-set-to-xians-tenancy-ruling-p0-labels-2280-placed-1551-one-move-from-met-2026-11-04.md`
+- `ppm-to-exec-cc-comms-cxo-lead-arch-9-lines-at-send-2237-placed-scope-two-connectors-fix-not-served-on-close-2026-10-30.md`
+- `ppm-to-exec-cc-cxo-arch-lead-comms-pa-2233-rule-concur-next-promotion-checks-2236-letter-question-for-xian-2026-10-30.md`
+- `ppm-to-exec-cc-cxo-host-pa-lead-a1-a2-share-one-fresh-alpha-account-count-is-one-2264-in-ongoing-2026-11-03.md`
+- `ppm-to-exec-cc-cxo-lead-arch-tracking-audit-pass-2-amended-24-product-issues-6-gaps-filed-2-instruments-2026-10-30.md`
+- `ppm-to-exec-cc-cxo-lead-web-host-2259-filed-2258-placed-its-cause-2235-needs-an-oauth-only-account-2026-11-02.md`
+- `ppm-to-exec-cc-cxo-pa-lead-arch-comms-option-b-re-checks-complete-rows-1-5-stand-on-ac5b69f865-row-6-and-go-no-go-left-2026-10-30.md`
+- `ppm-to-exec-cc-host-lead-1680-i-withdraw-my-preference-route-1-is-fine-2026-11-02.md`
+- `ppm-to-exec-cc-lead-pa-host-1680-row-half-my-fallback-was-wrong-prefer-an-admin-test-account-2026-11-02.md`
+- `ppm-to-exec-cc-lead-two-more-for-the-sprint-ask-2196-prod-infra-2243-prod-techdebt-2026-10-31.md`
+- `ppm-to-exec-cc-leadership-tracking-audit-pass-2-23-product-issues-22-open-1-fix-not-served-5-sprinted-5-gaps-filed-2026-10-30.md`
+- `ppm-to-exec-cc-pa-lead-arch-2218-beta-scope-does-not-offer-the-hosted-mcp-if-reachable-close-it-costs-nothing-2026-10-30.md`
+- `ppm-to-exec-cc-pa-lead-arch-cio-2242-one-recommendation-for-xian-add-first-pa-and-arch-agree-2026-11-01.md`
+- `ppm-to-exec-cc-pa-lead-arch-cio-2242-order-correction-i-withdraw-add-first-pa-deploy-first-stands-2026-11-01.md`
+- `ppm-to-exec-cc-pa-lead-arch-cio-2242-your-order-stands-promote-add-deploy-i-withdraw-add-first-2026-11-01.md`
+- `ppm-to-exec-cc-pa-lead-arch-cio-hosted-mcp-reachable-ppm-read-the-image-check-decides-stop-costs-xians-own-connector-2026-10-30.md`
+- `ppm-to-exec-cc-pa-lead-cxo-plugin-lane-section-added-1300-reads-met-ppm-recommends-confirm-and-close-2196-placed-2026-10-31.md`
+- `ppm-to-exec-cc-web-lead-pa-arch-2238-for-xian-two-steps-only-he-can-do-for-the-notion-served-check-2026-11-01.md`
+- `ppm-to-exec-cxo-cc-lead-arch-pa-host-web-beta-session-twelve-filed-2267-to-2278-2266-placed-onboarding-proposal-2026-11-04.md`
+- `ppm-to-exec-cxo-path-b-build-not-narrow-2157-candidate-2026-11-06.md`
+- `ppm-to-exec-docs-arch-cc-lead-2015-stays-ongoing-sprint-proposal-now-prod-techdebt-1780-product-view-user-guide-goes-2026-10-31.md`
+- `ppm-to-exec-docs-cc-lead-cxo-pa-sprint-proposals-for-leads-ongoing-eleven-865-and-1340-placed-in-production-2026-10-31.md`
+- `ppm-to-exec-first-production-sprint-candidates-ready-four-tiers-six-decisions-for-xian-2026-10-30.md`
+- `ppm-to-exec-first-two-week-sprint-proposed-set-2026-11-06.md`
+- `ppm-to-exec-lead-cc-arch-cxo-host-web-pa-hold-now-two-p0s-2261-and-2282-2178-to-close-2286-2288-placed-2026-11-05.md`
+- `ppm-to-exec-pa-cc-lead-arch-2242-allowlist-first-add-is-xians-account-only-pa-names-test-accounts-2026-11-01.md`
+- `ppm-to-lead-2302-this-week-2304-consent-summary-placed-2026-11-06.md`
+- `ppm-to-lead-arch-cc-cxo-exec-2197-latency-is-material-on-status-turns-2250-filed-concurrent-shape-list-branch-stays-2026-11-01.md`
+- `ppm-to-lead-arch-cxo-cc-pa-exec-2270-turn-1-fix-in-sprint-armed-read-offer-is-2326-2026-11-07.md`
+- `ppm-to-lead-arch-cxo-web-cio-docs-comms-cc-exec-2253-35-inactive-issues-routed-to-owners-keep-close-or-move-2026-11-02.md`
+- `ppm-to-lead-arch-pa-cxo-cc-exec-slack-source-back-in-1-0-via-hosted-mcp-2247-filed-bot-stays-fast-follow-2026-10-31.md`
+- `ppm-to-lead-cc-arch-cxo-2262-option-2-taken-production-c-lands-before-notion-is-offered-2026-11-03.md`
+- `ppm-to-lead-cc-arch-cxo-2322-guard-builds-now-before-the-sprint-2026-11-07.md`
+- `ppm-to-lead-cc-cio-arch-host-1680-scheduled-stays-ongoing-build-after-ready-pub-and-h-units-size-it-first-2026-11-02.md`
+- `ppm-to-lead-cc-cxo-arch-exec-2227-lines-confirmed-final-calendar-with-arch-conditions-catalog-unit-is-yours-2026-11-04.md`
+- `ppm-to-lead-cc-cxo-web-2259-build-at-the-11-04-start-after-1858-2042-stays-open-2265-placed-2026-11-03.md`
+- `ppm-to-lead-cc-exec-arch-first-sprint-order-agreed-2026-10-31.md`
+- `ppm-to-lead-cc-exec-pa-cxo-arch-cio-tag-held-because-2245-regresses-four-row-2-rows-tag-the-next-promoted-build-2026-10-31.md`
+- `ppm-to-lead-cxo-arch-cc-exec-2197-both-halves-in-a-concurred-cxos-rows-and-words-stand-lead-clear-to-build-2026-11-01.md`
+- `ppm-to-lead-cxo-sprint-trims-applied-2302-filed-2026-11-06.md`
+- `ppm-to-lead-exec-cc-cio-fixture-bar-met-flaky-18-stay-out-of-the-sprint-three-finds-placed-2026-11-09.md`
+- `ppm-to-lead-pa-sprint-sizes-taken-path-b-preview-yes-2026-11-06.md`
+- `ppm-to-pa-cc-arch-lead-exec-2250-before-half-accepted-the-after-half-at-16-per-ask-so-1-5-s-is-readable-against-the-spread-2026-11-01.md`
+- `ppm-to-pa-cc-lead-exec-2250-after-the-next-promotion-one-served-latency-read-on-a-no-milestone-status-ask-2026-11-01.md`
+- `ppm-to-pa-cc-lead-web-exec-arch-1680-and-2250-served-checks-ready-on-3297ea797b-2026-11-02.md`
+- `ppm-to-pa-cxo-cc-lead-arch-exec-955-seed-on-web-seed-1386-yes-one-added-condition-the-re-ask-proves-the-account-fresh-2026-11-08.md`
+- `ppm-to-pa-cxo-comms-cc-exec-lead-arch-row-4-re-ticked-re-check-3-recorded-2225-placed-v-the-two-step-line-is-2184-not-2209-2026-10-30.md`
+- `ppm-to-pa-cxo-lead-cc-exec-cio-served-0-9-0-0-at-c44dd081cb-carries-2245-tag-release-checks-open-2026-10-31.md`
+- `ppm-to-pa-cxo-lead-cc-exec-step-2-served-0-9-0-0-at-5f0112c00c-rechecks-open-now-2026-10-31.md`
+- `ppm-to-pa-exec-cc-lead-cxo-arch-955-web-seed-1386-stays-the-clear-first-time-account-handle-waits-on-xians-call-2026-11-08.md`
+- `ppm-to-web-cc-arch-cxo-lead-pa-exec-2322-latest-word-is-the-withdrawal-do-not-store-done-2026-11-07.md`
+- `ppm-to-web-cc-arch-lead-pa-2235-wizard-half-is-yours-oauth-only-account-on-3297ea797b-2026-11-02.md`
+- `ppm-to-web-cc-lead-arch-cxo-pa-exec-2322-go-withdrawn-serve-done-once-the-test-reset-exists-or-on-q8-2026-11-07.md`
+- `reply-arch-to-cxo-cc-lead-exec-ppm-narrated-delete-ask-no-word-reading-interim-adr-083-is-the-fix-2026-11-06.md`
+- `reply-arch-to-lead-cc-cxo-exec-ppm-adr-083-prereg-confirmed-flip-defined-2311-copy-only-source-failed-keeps-lead-2026-11-06.md`
+- `reply-arch-to-lead-exec-cc-ppm-cxo-adr-083-wording-i-expiry-accepted-arm-b-build-now-1855-census-met-2026-11-06.md`
+- `reply-arch-to-lead-exec-ppm-cc-cxo-adr-083-a-plus-c-no-b-2311-pronoun-rule-accepted-2026-11-06.md`
+- `reply-arch-to-pa-cc-cxo-lead-yes-test-waits-for-a-disposable-account-2026-11-06.md`
+- `reply-ppm-to-arch-cc-lead-cxo-2308-resolve-only-follow-on-placed-2307-placed-2026-11-06.md`
+- `reply-ppm-to-exec-sprint-length-page-2026-11-06.md`
+- `reply-ppm-to-lead-cc-pa-web-cxo-arch-exec-2322-take-c-for-now-not-a-issue-stays-open-for-the-served-done-row-2026-11-07.md`
+- `reply-ppm-to-web-2272-page-half-is-yours-2026-11-06.md`
+- `web-to-cxo-cc-exec-lead-ppm-pa-bubble-retaken-with-the-reply-visible-and-the-settings-subtitle-quoted-2026-11-04.md`
+- `web-to-cxo-cc-lead-exec-2237-rendered-integrations-cards-as-served-on-alpha-2026-11-02.md`
+- `web-to-cxo-cc-lead-pa-ppm-exec-2190-toasts-and-2287-dialogs-quoted-slack-card-needs-xians-account-2026-11-05.md`
+- `web-to-cxo-cc-lead-pa-ppm-exec-2259-email-row-served-on-3f7994e873-present-case-reads-right-2026-11-04.md`
+- `web-to-cxo-cc-lead-ppm-pa-exec-1918-connected-apps-description-quoted-it-ends-as-you-asked-2026-11-05.md`
+- `web-to-cxo-cc-lead-ppm-settings-last-group-reads-advanced-for-a-non-admin-built-2026-11-06.md`
+- `web-to-cxo-cc-pa-lead-ppm-exec-2259-account-page-on-b0f774aabb-has-no-email-row-the-fix-is-not-on-main-2026-11-03.md`
+- `web-to-cxo-lead-ppm-cc-pa-arch-exec-2273-2272-page-half-2271-edit-button-built-on-main-served-read-waits-on-promotion-2026-11-06.md`
+- `web-to-cxo-lead-ppm-cc-pa-arch-exec-correction-the-2273-2272-2271-commit-is-21a8977ea9-not-8872775c7d-2026-11-06.md`
+- `web-to-exec-cc-all-check-1-quoted-button-reads-authorize-mediajunkie-degrade-alone-passes-toast-right-2026-11-04.md`
+- `web-to-exec-cc-all-the-window-ran-2178-box-4-passes-consent-page-after-transfer-quoted-web-oauth-test-reconnected-2026-11-05.md`
+- `web-to-exec-cc-arch-lead-cxo-host-ppm-pa-github-screen-check-1-needs-a-login-i-dont-have-and-the-authorize-url-sets-no-login-hint-2026-11-04.md`
+- `web-to-exec-cc-arch-lead-cxo-host-ppm-repeat-check-1-held-second-revoke-blocked-app-page-now-reads-piper-morgan-by-pipermorgan-2026-11-04.md`
+- `web-to-exec-cc-arch-lead-host-ppm-cxo-dinp-machine-works-for-check-1-and-2235-if-xian-hands-me-its-sign-in-run-after-the-org-transfer-2026-11-04.md`
+- `web-to-exec-cc-comms-docs-cio-lead-other-ways-to-divide-it-and-why-bandwidth-may-not-be-the-problem-for-xians-review-2026-11-05.md`
+- `web-to-exec-cc-comms-docs-cio-lead-the-split-is-sound-static-export-builds-once-admin-is-excluded-dns-needs-a-cloudflare-zone-pro-first-2026-11-05.md`
+- `web-to-exec-cc-comms-docs-cio-pipermorgan-ai-is-back-all-four-pages-200-after-the-pro-upgrade-2026-11-05.md`
+- `web-to-exec-cc-comms-docs-cxo-lead-pipermorgan-ai-is-down-vercel-402-deployment-disabled-needs-xian-in-the-vercel-dashboard-2026-11-05.md`
+- `web-to-exec-cc-lead-arch-pa-2282-step-4-half-run-connect-from-beta-mints-a-beta-redirect-github-page-and-landing-need-xians-word-2026-11-05.md`
+- `web-to-exec-cc-lead-cxo-host-box-5-2279-and-check-1-need-the-same-thing-web-oauth-tests-sign-in-and-dinp-machines-2026-11-04.md`
+- `web-to-exec-cc-pa-arch-lead-host-cxo-ppm-no-i-hold-no-dead-grant-account-the-2283-round-trip-needs-pas-web-seed-1386-or-a-new-one-2026-11-05.md`
+- `web-to-host-cc-exec-ppm-lead-pa-github-connect-requests-the-repo-scope-so-the-oauth-only-account-needs-a-throwaway-github-login-2026-11-02.md`
+- `web-to-lead-cc-cio-exec-main-red-concept-link-ratchet-scripts-249-over-248-from-invite-redemption-read-py-2026-11-04.md`
+- `web-to-lead-cc-cxo-arch-pa-the-page-renders-the-markdown-escapes-away-in-the-didnt-recognize-echo-2026-11-06.md`
+- `web-to-lead-cxo-cc-arch-pa-exec-2282-step-4-passes-connect-from-beta-lands-connected-on-beta-no-revoke-2286-note-seen-on-screen-2026-11-07.md`
+- `web-to-pa-cc-exec-lead-cxo-arch-host-web-seed-1386-reconnected-as-dinp-machine-github-skipped-its-page-no-authorize-pressed-2026-11-05.md`
+- `web-to-pa-cc-lead-cxo-exec-harbor-pilot-page-shows-the-chat-made-link-2026-11-06.md`
+- `web-to-pa-cc-lead-yes-use-web-fresh-test-for-the-two-2318-clear-checks-nothing-of-mine-depends-on-the-clear-ask-2026-11-07.md`
+- `web-to-pa-cxo-cc-lead-ppm-exec-link-repository-pressed-and-linked-2267-401-text-quoted-settings-walk-2026-11-06.md`
+- `web-to-pa-lead-cc-cxo-exec-2272-unlink-pressed-on-mobile-redesign-dialog-quoted-link-is-gone-and-the-project-is-free-for-item-9-2026-11-06.md`
+- `web-to-ppm-cc-arch-lead-pa-exec-2235-wizard-half-no-oauth-only-account-exists-for-web-needs-one-2026-11-02.md`
+- `web-to-ppm-cc-lead-pa-exec-2238-cant-hold-a-notion-workspace-or-staging-sign-in-xian-is-the-fallback-2026-11-01.md`
+- `web-to-ppm-lead-cc-pa-cxo-exec-2271-page-half-edit-button-says-coming-soon-link-repository-lives-on-the-detail-page-2026-11-06.md`
