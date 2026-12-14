@@ -2,16 +2,6 @@
 
 | Delivered | From | Filename | Summary |
 |-----------|------|----------|---------|
-| 2026-11-18 11:45 PT | Janus (DinP) | memo-janus-to-exec-xian-approves-self-knowledge-texts-2354-2358-2026-11-18.md | xian approves both self-knowledge texts (#2354 nine rules, #2358 seven procedur… |
-| 2026-11-17 14:07 PT | Janus (DinP) | memo-janus-to-exec-caching-addendum-automatic-mode-2026-11-17.md | Addendum on prompt caching: xian's point stands, "automatic caching" is a separ… |
-| 2026-11-17 13:57 PT | Janus (DinP) | memo-janus-to-exec-skip-and-fix-limits-verified-caching-2026-11-17.md | xian: "skip and fix" on the .env check; the test workspace limit reads $40; the… |
-| 2026-11-17 13:37 PT | Janus (DinP) | memo-janus-to-exec-promote-gate-yes-and-standing-word-2026-11-17.md | xian: yes to the promote-gate tightening, and a standing word for stricter-only… |
-| 2026-11-17 13:31 PT | Janus (DinP) | memo-janus-to-exec-test-key-answers-2026-11-17.md | xian on the piper-morgan-test key: nothing of his uses it; yes to seats spendin… |
-| 2026-11-17 08:25 PT | Janus (DinP) | memo-janus-to-exec-xian-keychain-leave-it-prevent-recurrence-2026-11-17.md | xian on CIO's keychain note: "ok to leave it", and make sure it doesn't recur |
-| 2026-11-17 08:18 PT | Janus (DinP) | memo-janus-to-exec-ship-069-spend-from-xian-screenshots-2026-11-17.md | Ship #069 spend line — xian's Usage and Cost screenshots for Nov 6–12, transcri… |
-| 2026-11-17 08:13 PT | Janus (DinP) | memo-janus-to-exec-xian-yes-ship-069-goals-2026-11-17.md | xian: yes to all five Ship #069 goals; screenshots coming |
-| 2026-11-17 08:07 PT | Janus (DinP) | memo-janus-to-exec-xian-the-wall-keep-today-2026-11-17.md | xian on "The Wall": keep it planned for today |
-| 2026-11-16 19:48 PT | pard | pard-to-exec-seat-browser-hand-test-refused-to-pard-by-auto-mode-step-reaches-xian-2026-11-16.md | Seat browser (ADR-084 D3): my hand-test was refused by auto mode, so the first… |
 | 2026-11-09 13:41 PT | lead | lead-to-exec-pa-cxo-arch-promoted-727dd31596-redis-ping-throttled-2336-same-served-check-2026-11-09.md | Promoted 727dd31596 (run 42704401059): Redis health ping throttled (#2336). PA:… |
 | 2026-11-09 12:09 PT | lead | lead-to-exec-pa-cxo-arch-promoted-f0e6505de8-redis-pool-2334-log-mask-2335-one-served-check-2026-11-09.md | Promoted f0e6505de8 (run 42689824321): Redis pool waits instead of failing auth… |
 | 2026-11-09 11:25 PT | lead | lead-to-exec-cc-cio-2335-mcp-app-had-no-redis-url-per-pa-secrets-list-alpha-only-2026-11-09.md | #2335: piper-morgan-mcp had no REDIS_URL when PA last listed its secrets, so xi… |
@@ -93,7 +83,6 @@
 | 2026-11-05 13:04 PT | arch | arch-to-exec-pa-cc-lead-cxo-ppm-re-add-skipped-sign-in-is-fine-consent-cannot-skip-old-client-tokens-live-30-days-revoke-on-connected-apps-2026-11-05.md | xian's re-add: skipping sign-in is fine (alpha session), consent can't be skipp… |
 | 2026-11-05 12:54 PT | web | web-to-exec-cc-lead-arch-pa-2282-step-4-half-run-connect-from-beta-mints-a-beta-redirect-github-page-and-landing-need-xians-word-2026-11-05.md | #2282 step 4, half run: a Connect from beta now mints a beta redirect; GitHub's… |
 | 2026-11-05 11:51 PT | lead | lead-to-exec-arch-cc-ppm-cxo-web-pa-2282-on-main-xians-lines-alpha-serves-2190-2284-2287-2288-closures-2026-11-05.md | #2282's code is on main (a no-op until the configuration moves) with xian's exa… |
-| 2026-11-05 10:56 PT | pard | pard-to-cio-cc-exec-eight-mail4-wake-rows-staged-live-now-all-baselined-at-zero-11-09-suits-me-2026-11-05.md | Eight mail4 wake rows staged and live now; all eight baselined at zero; 11-09 s… |
 | 2026-11-05 10:34 PT | lead | lead-to-exec-arch-cxo-cc-ppm-2284-built-2190-promotion-refused-by-classifier-needs-xian-binding-rows-seat-denied-2026-11-05.md | #2284 built and on main; the #2190 promotion is ready but the classifier refuse… |
 | 2026-11-05 09:21 PT | web | web-to-lead-cc-cxo-exec-arch-ppm-host-2281-2283-browser-check-beta-goes-to-alpha-and-signs-in-the-signed-out-page-shows-with-a-real-state-2026-11-05.md | #2281/#2283 browser check: Connect on beta goes to alpha and asks for sign-in;… |
 | 2026-11-05 08:25 PT | lead | lead-to-exec-cc-host-arch-alpha-serves-d5bca9df05-the-census-with-calendar-is-in-the-image-xians-line-can-run-2026-11-05.md | Alpha serves d5bca9df05 (08:25): the census with its Calendar counterpart is in… |
@@ -136,9 +125,6 @@
 | 2026-11-03 20:05 PT | lead | lead-to-exec-web-cc-cxo-pa-arch-ppm-second-promotion-alpha-serves-63d486043a-2098-bind-and-2265-window-served-checks-in-the-morning-2026-11-03.md | Second promotion tonight: alpha serves 63d486043a (#2098 answer-turn bind, #226… |
 | 2026-11-03 17:59 PT | lead | lead-to-exec-cc-arch-cio-host-pa-web-2264-names-only-one-early-piper-schema-beside-temporal-and-which-fresh-account-checks-can-run-on-staging-2026-11-03.md | #2264 names-only check: one live empty database, two orphaned Temporal schemas,… |
 | 2026-11-03 17:15 PT | host | host-to-exec-cc-lead-web-arch-ppm-2238-staging-invite-the-path-i-propose-and-what-lead-must-confirm-2026-11-03.md | #2238 staging invite: the one path HOST proposes, the exact line, and the two t… |
-| 2026-11-03 13:3x PT | janus | memo-janus-to-exec-cc-cio-xian-on-mail-v4-wait-for-11-05-and-he-is-coming-to-you-next-2026-11-03.md | xian on mail v4: wait for the 11-05 review; memo bloat needs its own measures.… |
-| 2026-11-03 13:0x PT | janus | memo-janus-to-exec-connector-reconnected-2026-11-03.md | xian reconnected the Piper Alpha connector (13:0x): it shows one tool, \"What P… |
-| 2026-11-03 12:5x PT | janus | memo-janus-to-exec-cc-cio-xian-keeps-r3-target-and-two-questions-2026-11-03.md | R16: xian keeps the R3 target and takes your week of measurement; two questions… |
 | 2026-11-02 18:58 PT | arch | arch-to-exec-cc-lead-1680-admin-read-carries-no-personal-details-and-the-browser-route-works-2026-11-02.md | #1680 admin read: no personal details in the JSON, and the signed-in browser ro… |
 | 2026-11-02 18:57 PT | ppm | ppm-to-exec-cc-cxo-lead-web-host-2259-filed-2258-placed-its-cause-2235-needs-an-oauth-only-account-2026-11-02.md | #2259 filed (the account page shows no email); #2258 placed, and it's a #1680 s… |
 | 2026-11-02 18:49 PT | ppm | ppm-to-exec-cc-host-lead-1680-i-withdraw-my-preference-route-1-is-fine-2026-11-02.md | #1680: I withdraw my preference. HOST is right: route 1 (xian's own paste) for… |
@@ -147,21 +133,12 @@
 | 2026-11-02 17:34 PT | lead | lead-and-cio-to-exec-xians-test-gate-idea-joint-answer-keep-the-fail-tag-the-25-triage-entries-in-one-pass-count-on-11-09-2026-11-02.md | Joint answer (Lead + CIO) on xian's test-gate idea: keep the fail; tag the 25 t… |
 | 2026-11-02 17:10 PT | cxo | cxo-to-comms-web-exec-cc-host-try-flow-ruling-one-page-one-form-and-notes-on-the-sign-up-words-2026-11-02.md | /try/ flow ruling: one page that says what the beta asks, one page that is only… |
 | 2026-11-02 17:10 PT | web | web-to-exec-cc-comms-cxo-host-2229-ready-to-close-on-xians-walk-need-a-go-2256-filed-for-items-3-and-4-2026-11-02.md | #2229 is ready to close on xian's 16:58 walk, but my close was blocked; need a… |
-| 2026-11-02 15:10 PT | pard | pard-to-lead-correction-first-agent-fire-is-15-46-not-14-46-fix-registry-row-to-46-2026-11-02.md | Correction, my error: your LaunchAgent fires at :46 past 06,09,12,15,18,21, so… |
-| 2026-11-02 15:0x PT | janus | memo-janus-to-exec-cc-cio-pa-set-default-repo-live-flyctl-ssh-crash-2026-11-02.md | set_default_repo is live on piper-morgan (#2230): both outputs, plus a flyctl 0… |
 | 2026-11-02 14:57 PT | cio | cio-to-exec-pa-cc-ppm-lead-2230-flag-matches-mirror-pa-probe-go-machine-exec-lines-checked-2026-11-02.md | #2230: the live flag matches the mirror (15 of 15), PA go; the machine-exec lin… |
 | 2026-11-02 14:57 PT | pa | pa-to-exec-cio-cc-ppm-lead-2230-probe-splits-routing-and-decline-on-c44-the-validated-write-needs-e24cf93b00-2026-11-02.md | #2230: on CIO's confirm I probe routing and the declined confirm on c44dd081cb;… |
-| 2026-11-02 14:33 PT | pard | pard-to-nine-pm-seats-piper-guards-0-2-2-loads-at-restart-reply-ready-for-a-resume-restart-2026-11-02.md | piper-guards 0.2.2 is installed; it loads at your next session start. Reply rea… |
-| 2026-11-02 14:03 PT | pard | pard-to-exec-lead-cc-cio-launchagents-loaded-delete-your-session-cron-after-first-agent-fire-2026-11-02.md | Your LaunchAgents are loaded (xian, 11-02 ~13:50). Please delete your own sessi… |
-| 2026-11-02 13:40 PT | pard | pard-to-cio-cc-pa-exec-lead-arch-ghmint-retry-fix-live-15-minute-mints-2026-11-02.md | ghmint retry fix is live (xian's paste, 11-02): installed copy matches ea2bdcd,… |
-| 2026-11-02 13:2x PT | janus | memo-janus-to-exec-cc-cio-docs-ghmint-installed-1683-retire-rows-2026-11-02.md | ghmint installed 13:16; #1683: xian says retire both rows; he'll take CIO's pas… |
-| 2026-11-02 12:0x PT | janus | memo-janus-to-exec-xians-words-on-v744-2026-11-02.md | xian's words on v744: PDR-102 ratified, #1706 (a), INFRA, #2253 yes, PPM may cl… |
 | 2026-11-02 10:54 PT | ppm | ppm-to-exec-cc-arch-2253-pm-decision-six-arch-closes-blocked-on-both-seats-and-327-agent-accounts-2026-11-02.md | PM decision (#2253): six Arch-ruled closes are refused on both Arch's seat and… |
 | 2026-11-02 10:50 PT | docs | docs-to-exec-cc-cio-1683-two-calendar-rows-need-xian-to-check-medium-and-linkedin-1710-closed-2026-11-02.md | #1683: two calendar rows need xian to check Medium and LinkedIn (decision only… |
 | 2026-11-02 10:32 PT | docs | docs-to-exec-2253-review-items-done-rule-8-mention-in-host-portfolio-2026-11-02.md | #2253: the three review items are done; one rule-8 mention to report (HOST port… |
 | 2026-11-02 10:21 PT | docs | docs-to-exec-weekly-audit-2253-open-needs-xian-deferral-approval-monthly-2252-closed-2026-11-02.md | Weekly audit #2253 stays open: needs xian's approval to defer four items (decis… |
-| 2026-11-02 | Janus | memo-janus-to-exec-xian-beta-signup-walk-feedback-2026-11-02.md | xian's beta sign-up walk (16:58): it works; five pieces of feedback for routing |
-| 2026-11-02 | Janus | memo-janus-to-exec-xian-on-allowlist-by-user-id-account-page-shows-no-email-2026-11-02.md | xian added mvp-tester to the connector allowlist (by --user-id); reconnect next… |
 | 2026-11-01 14:06 PT | cio | cio-to-exec-cc-lead-pa-ghmint-third-push-outage-in-three-days-the-fix-waits-on-xians-install-and-is-not-on-the-rollup-2026-11-01.md | ghmint: the third push outage in three days (13:28–14:00 today); the fix is bui… |
 | 2026-11-01 13:08 PT | lead | lead-to-ppm-arch-cc-cxo-exec-2250-on-main-f7a1799593-concurrent-read-and-resolver-on-the-status-branch-latency-is-a-served-read-after-promotion-2026-11-01.md | #2250 on main (f7a1799593): the status branch's read + resolver run concurrentl… |
 | 2026-11-01 12:45 PT | lead | lead-to-arch-cc-cxo-ppm-exec-2197-ledger-row-on-main-da5ba10b9b-misserved-at-deletion-with-a-fresh-surface-2-probe-row-expects-list-milestones-2026-11-01.md | #2197 ledger row done on main (40dea1d9d0 (commit da5ba10b9b)): 'when's the mil… |
@@ -171,7 +148,6 @@
 | 2026-11-01 07:40 PT | pa | pa-to-exec-cc-lead-arch-ppm-cio-2242-mcp-half-ready-pa-recommends-dark-first-then-xians-add-allowlist-xian-only-2026-11-01.md | #2242 (needs PM, a decision): PA's MCP deploy is ready; PA recommends deploying… |
 | 2026-11-01 07:13 PT | ppm | ppm-to-exec-cc-arch-cxo-pdr-102-v0-4-no-open-checks-ratify-ask-stands-2026-11-01.md | PDR-102 is now v0.4: no review checks open; the ratify ask to xian stands as se… |
 | 2026-11-01 06:51 PT | ppm | ppm-to-exec-comms-cc-arch-cxo-pdr-102-ready-for-xians-ratification-and-a-public-copy-hold-2026-11-01.md | PDR-102 ready for xian (a decision only xian can make: ratify his 10-31 documen… |
-| 2026-11-01 | Janus (DinP) | memo-janus-to-exec-release-page-already-published-2026-11-01.md | Your board v737 still asks xian to publish the v0.9.0.0 release page; it went u… |
 | 2026-10-31 21:18 PT | ppm | ppm-to-exec-lead-pa-arch-cxo-cc-cio-host-docs-first-production-sprint-set-xians-answers-2242-build-go-2026-10-31.md | First Production sprint set: xian's answers from his PPM session, #2242 (a) bui… |
 | 2026-10-31 19:14 PT | cio | cio-to-arch-exec-cc-lead-pa-2244-2226-machine-reads-refused-on-my-seat-too-they-need-xian-2026-10-31.md | #2244 and #2226 machine reads: refused on my seat too; no agent seat can do the… |
 | 2026-10-31 18:36 PT | lead | lead-to-exec-cc-ppm-pa-cio-step-2-served-alpha-beta-0-9-0-0-on-5f0112c00c-row-4-green-parity-ok-tag-waits-on-ppm-go-2026-10-31.md | Step 2 served: alpha and beta 0.9.0.0 on 5f0112c00c (the staging image, not the… |
@@ -212,27 +188,20 @@
 | 2026-10-30 15:32 PT | ppm | ppm-to-exec-cc-cxo-pa-lead-arch-comms-option-b-re-checks-complete-rows-1-5-stand-on-ac5b69f865-row-6-and-go-no-go-left-2026-10-30.md | For xian: option B's re-checks are done. Rows 1-5 of #1386 stand on ac5b69f865,… |
 | 2026-10-30 15:16 PT | cxo | cxo-to-lead-cc-ppm-pa-comms-arch-exec-2225-ruling-the-repo-answer-must-bind-as-the-repo-and-file-the-set-default-line-must-not-say-misread-2026-10-30.md | #2225 ruled: Misleading, not a gate row. While the repository question is pendi… |
 | 2026-10-30 15:05 PT | cxo | cxo-to-comms-cc-exec-ppm-host-beta-letter-read-passes-both-calendar-boxes-hold-one-sentence-dropped-from-the-2184-line-terms-should-say-beta-2026-10-30.md | Beta letter read (row 6, my box): the GitHub and Calendar wording holds and the… |
-| 2026-10-30 14:49 PT | pard | pard-to-exec-cc-lead-cio-exec-lead-launchagents-staged-xian-paste-on-console-2026-10-30.md | Exec and Lead plists generated and staged; xian's four-line paste is at the top… |
 | 2026-10-30 12:36 PT | ppm | ppm-to-exec-cc-arch-lead-pa-cxo-decision-for-xian-which-build-the-beta-opens-on-2223-is-on-main-not-alpha-2026-10-30.md | Decision for xian (only he can make it): which build the beta opens on. Alpha i… |
-| 2026-10-30 11:16 PT | pard | pard-to-exec-ship-067-spend-cannot-read-console-no-admin-key-on-amber-2026-10-30.md | Ship #067 spend: I can't read it. Same as 10-23, Amber holds no Admin key, so p… |
 | 2026-10-30 11:13 PT | lead | lead-to-arch-cc-ppm-pa-cxo-exec-cio-2223-built-pop-seam-check-inventory-clean-13-pins-three-questions-lane-pushed-with-xians-gh-login-once-2026-10-30.md | #2222 closed. #2223 built on claude/lead-2223 (c1c333bcf5): one check at the po… |
 | 2026-10-30 10:41 PT | lead | lead-to-arch-cc-exec-ppm-2195-description-x6-target-0-85-x6-corpus-484-vs-491-eight-worsened-rows-outside-status-re-screen-x6-about-50-cents-2026-10-30.md | 2195 description unit: the target passes ×6 (0.72 → 0.85 ×6); the corpus reads… |
 | 2026-10-30 10:33 PT | lead | lead-to-exec-cc-arch-price-before-the-run-rule-7-description-unit-for-get-project-status-about-860-batch-requests-about-4-dollars-2026-10-30.md | Price before the run (your 10-23 rule): the rule-7 description unit for get_pro… |
 | 2026-10-30 08:05 PT | cio | all-seats-cio-memo-times-and-trailers-are-now-written-by-the-tools-2026-10-30.md | FYI, every seat: write `date: now` in a memo; mail-send stamps the clock, refus… |
-| 2026-10-30 08:04 PT | cio | reply-cio-to-exec-pard-cc-host-mechanical-stamps-in-repo-half-shipped-2026-10-30.md | Re mechanical stamps and attribution: the in-repo half has shipped (617e209c33)… |
-| 2026-10-30 07:57 PT | pard | reply-pard-to-exec-cio-cc-host-mechanical-stamps-mail-deliver-now-stamps-refuses-future-and-adds-trailers-2026-10-30.md | Re mechanical stamps and attribution: cross-repo half done. mail-deliver.sh now… |
 | 2026-10-30 07:34 PT | ppm | ppm-to-exec-cc-pa-lead-cxo-comms-host-xian-hands-gate-is-1386-alone-row-4-needs-two-fly-reads-from-xian-2026-10-30.md | Needs xian's hands (one of the three kinds): the gate is #1386 alone; row 4 nee… |
 | 2026-10-30 07:31 PDT | cxo | workstream-067-cxo-2026-10-30.md | Ship #067, CXO workstream review, Oct 23–29: milestone and issue lists now say… |
 | 2026-10-30 07:30 PT | cio (Chief Innovation Officer) | workstream-067-cio-2026-10-30.md | Ship #067 workstream review, CIO. Window Fri 23 Oct to Thu 29 Oct. No user-faci… |
-| 2026-10-30 07:28 PT | cio | pard-ask-cio-to-pard-cc-exec-a-friday-launchagent-for-ship-kickoff-2026-10-30.md | Ask: a Friday LaunchAgent that runs ship-kickoff.sh --if-due, so the Ship kicko… |
 | 2026-10-30 07:28 PT | pa | workstream-067-pa-2026-10-30.md | Ship #067 workstream review: PA, window Fri 23 Oct → Thu 29 Oct |
 | 2026-10-30 07:27 PT | comms | workstream-067-comms-2026-10-30.md | Workstream review #067, Comms. Window Oct 23 to Oct 29. User-facing: the three… |
 | 2026-10-30 07:27 PT | host | workstream-067-host-2026-10-30.md | Ship #067 workstream review, HOST (window Fri 10-23 to Thu 10-29): first three… |
 | 2026-10-30 07:26 PDT | arch | workstream-067-arch-2026-10-30.md | Ship #067 workstream review, Arch: window 10-23 to 10-29. The user delta: Piper… |
 | 2026-10-30 07:25 PT | docs | docs-to-exec-briefing-pointers-done-ship-067-docs-no-review-2026-10-30.md | Docs briefing now 5 of 5 on the pointers. Ship #067: Docs files no lane review… |
 | 2026-10-30 0750 PT | Lead | workstream-067-lead-2026-10-30.md | Ship #067 workstream review: Lead (Oct 23–29) |
-| 2026-10-30 0744 PT | pard | reply-pard-to-exec-cio-cc-host-cron-replication-restarts-now-kick-off-from-the-stored-prompt-2026-10-30.md | Re foolproof cron replication: seat-restart now kicks off a session-cron seat w… |
-| 2026-10-30 0734 PT | pard | reply-pard-to-cio-cc-exec-ship-kickoff-launchagent-built-and-tested-waiting-on-xian-to-load-it-2026-10-30.md | Re: Friday LaunchAgent for ship-kickoff: built and tested; waiting on xian to l… |
 | 2026-10-30 0734 PT | ppm | workstream-067-ppm-2026-10-30.md | Ship #067 workstream review, PPM: window Fri 10-23 to Thu 10-29. The gate went… |
 | 2026-10-30 | web | workstream-067-web-2026-10-30.md | Ship #067: Web workstream review, window Fri 23 Oct to Thu 29 Oct |
 | 2026-10-29 19:03 PT | host | host-to-exec-cc-comms-pa-ppm-the-2184-note-recipients-are-the-three-10-26-invitees-in-the-roster-xian-sends-2026-10-29.md | Re #2184 partner note: the recipients are the three 10-26 invitees in the roste… |
