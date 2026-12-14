@@ -85,7 +85,7 @@ Run `date "+%H:%M %Z (%A %Y-%m-%d)"` (Pacific). If you think a session cron of y
 ### Step 2 — Sync
 
 - **After a history rewrite:** if `$(git rev-parse --git-common-dir)/piper-old-history-sentinels` exists, run `grep -v '^#' "$(git rev-parse --git-common-dir)/piper-old-history-sentinels" | while read s; do git merge-base --is-ancestor "$s" HEAD 2>/dev/null && echo OLD; done`. On `OLD`, **do not merge**: save what `git status --short` lists, `git fetch origin && git reset --keep origin/main` (never `--hard`), and log it.
-- **Collision check:** on Desktop (Model B) the worktree basename must appear in the branch name; if not, STOP before syncing (another session may share the directory). On Amber (Model A) the tmux standup refuses a second session in a worktree; from inside, state you don't remember making is most likely your own pre-compaction work, so check your log first. If you suspect a real collision, note it in the entry and flag it to PM/Exec, then go on carefully rather than freezing (unless PM says otherwise): explicit-path adds only, `git status` right before every stage, push at once. Don't rename branches, force-checkout or touch the other session's state.
+- **Collision check:** on Desktop (Model B) the worktree basename must appear in the branch name; if not, STOP before syncing. On Amber (Model A) the tmux standup refuses a second session in a worktree; from inside, state you don't remember making is most likely your own pre-compaction work, so check your log first. If you suspect a real collision, note it in the entry and flag it to PM/Exec, then go on carefully rather than freezing (unless PM says otherwise): explicit-path adds only, `git status` right before every stage, push at once. Don't rename branches, force-checkout or touch the other session's state.
 - **Hooks (first fire in a worktree):** the commit hook is the real `.git/hooks/pre-commit` in the common dir. Verify it exists; don't probe it.
 - **The sync itself:**
   ```
@@ -132,7 +132,7 @@ Read the carry-forward (and cycle-log tail if you keep one). At START, if your c
    4. Repeat 1–3.
    5. **Idle only after two consecutive empty rounds.** A round is one pass through 1, 2, 2b and 3. An empty round is one that found nothing in any source.
 
-   Report the drain with its denominators: `mail: N direct, read in full; M cc, skimmed`, plus standing items and the criteria line (`checked M eligible, actioned …`).
+   Report the drain with its denominators: `mail: N direct, read in full; M cc, skimmed; file inbox K` (`ls`, this round), plus standing items and the criteria line (`checked M eligible, actioned …`).
 
 ### Step 4 — Execute
 
