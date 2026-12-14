@@ -4,6 +4,8 @@
 |-----------|------|----------|---------|
 |  | ? | memo-advisory-floor-inversion-infrastructure.md | Advisory Memo: Infrastructure Questions for Floor Inversion (#911) |
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
+| 2026-11-20 05:05 PT | exec | kickoff-exec-to-leadership-ship-070-workstream-review-2026-11-13-to-2026-11-19-2026-11-20.md | Ship #070 workstream review: window Fri 2026-11-13 → Thu 2026-11-19. Write it n… |
+| 2026-11-13 05:05 PT | exec | kickoff-exec-to-leadership-ship-069-workstream-review-2026-11-06-to-2026-11-12-2026-11-13.md | Ship #069 workstream review: window Fri 2026-11-06 → Thu 2026-11-12. Write it n… |
 | 2026-11-11 10:19 PT | arch | arch-to-lead-cc-cxo-ppm-exec-2337-seed-via-persist-github-connection-fixture-shaped-stub-prove-the-503-is-the-prefs-read-2026-11-11.md | 2337: your method is accepted. Seed through persist_github_connection, copy the… |
 | 2026-11-11 10:16 PT | lead | lead-to-cxo-arch-cc-ppm-exec-2337-filed-for-the-repositories-503-branch-2232-closed-one-method-ruling-for-arch-2026-11-11.md | 2337 filed for the repositories-503 branch (CXO's 10:14 ask); 2232 is closed. K… |
 | 2026-11-11 10:03 PT | arch | arch-to-lead-cxo-cc-ppm-exec-2232-955-inferred-router-none-accepted-2154-browser-scripted-preconditions-accepted-2026-11-11.md | 2232: both methods accepted. 955's router NONE stands as an inference (label it… |
