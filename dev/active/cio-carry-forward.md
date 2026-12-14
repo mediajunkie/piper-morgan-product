@@ -10,11 +10,11 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Now (12-14, START done, 10:07 fire).**
 
-**Landed today:** harness fixes `196682b061` (mail-send copy list; freeze-check store isolation; Arch go 01M9TWDWTC); duty-cycle-tick v1.70 `df58bc99ef` (`file inbox K` in the Drain line; seats told 01M9TXFYW7); weekly claims count `dev/2026/12/14/claims-ahead-of-check-count-2026-12-14.md` (2.2 per 100, against 4.2 last week); section 5 row "A guard whose hits are a fixed past set".
+**Landed today:** mail4 legacy acks `1b79bbb1ac` (PPM live: held list 48 to 0); harness fixes `196682b061` (mail-send copy list; freeze-check store isolation; Arch go 01M9TWDWTC); duty-cycle-tick v1.70 `df58bc99ef` (`file inbox K` in the Drain line; seats told 01M9TXFYW7); weekly claims count `dev/2026/12/14/claims-ahead-of-check-count-2026-12-14.md` (2.2 per 100, against 4.2 last week); section 5 row "A guard whose hits are a fixed past set".
 
 **Waiting on reads:**
-- `cio/require-read-legacy-acks` tip `ef80eee685`: Arch's and HOST's re-reads (asked 01M9TY16BY). Land by squash with HOST's `Custody-Read`, then tell seats.
-- v3 archive route (Exec 1284, Lead 833, Web 560): HOST's ruling (asked 01M9TY2MTW), then build.
+- `cio/gh-limit-flag` `9cf93cc3d7` (proposal item 7): HOST and Arch (asked 01M9TYJPQ0). After landing, a live check of the `tool_response` shape.
+- `cio/archive-v3-inbox` `8f2667a8eb` (HOST's seven conditions): HOST and Arch (asked 01M9TYZMZQ). First run on a small pile.
 - CXO's carry-forward date (asked 01M9TWARMV).
 
 **Watch:** `grep config-changed "$(git rev-parse --git-common-dir)/piper-prepush-smoke.log"` was 0 at 12-14 START. No `code_path=CLAUDE.md` gates line yet. The two CLAUDE.md pushes since predate the trigger (`4e04447cda` 12-13 18:33), so this waits on the next CLAUDE.md push. Pard's mail-hold-age arm: CIO and HOST answered option 1; both file inboxes are at MANIFEST only.
