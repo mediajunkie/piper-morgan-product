@@ -13,8 +13,8 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 **Landed today:** mail4 legacy acks `1b79bbb1ac` (PPM live: held list 48 to 0); harness fixes `196682b061` (mail-send copy list; freeze-check store isolation; Arch go 01M9TWDWTC); duty-cycle-tick v1.70 `df58bc99ef` (`file inbox K` in the Drain line; seats told 01M9TXFYW7); weekly claims count `dev/2026/12/14/claims-ahead-of-check-count-2026-12-14.md` (2.2 per 100, against 4.2 last week); section 5 row "A guard whose hits are a fixed past set".
 
 **Waiting on reads:**
-- `cio/gh-limit-flag` `9cf93cc3d7` (proposal item 7): HOST and Arch (asked 01M9TYJPQ0). After landing, a live check of the `tool_response` shape.
-- `cio/archive-v3-inbox` `8f2667a8eb` (HOST's seven conditions): HOST and Arch (asked 01M9TYZMZQ). First run on a small pile.
+- `cio/gh-limit-flag` `66a5c53dbd` (proposal item 7; HOST custody PASS 01M9TZ2H8FJGB2QS3NRJZ2HTJW): re-reads asked 01M9TZJFSQ. After landing, a live check of the `tool_response` shape.
+- `cio/archive-v3-inbox` `62d8ac2a3d` (Arch's two fixes in): re-reads asked 01M9TZJFSQ. First run on Spec's pile.
 - CXO's carry-forward date (asked 01M9TWARMV).
 
 **Watch:** `grep config-changed "$(git rev-parse --git-common-dir)/piper-prepush-smoke.log"` was 0 at 12-14 START. No `code_path=CLAUDE.md` gates line yet. The two CLAUDE.md pushes since predate the trigger (`4e04447cda` 12-13 18:33), so this waits on the next CLAUDE.md push. Pard's mail-hold-age arm: CIO and HOST answered option 1; both file inboxes are at MANIFEST only.
