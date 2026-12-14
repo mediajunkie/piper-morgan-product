@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-10
+last_updated: 2026-12-14
 currency_claim: per-stop
 max_age_days: 1
 ---
@@ -643,3 +643,5 @@ staleness flag. Check that file directly rather than assuming this note stays cu
 - Words sent: 2663 search-reply strings (Lead builds, sprint 5 stretch; I pass strings as built; close line asks for a file name); talks page shell words (Web built /talks dark on web/talks-58; row served-talks-page waits on Comms' items). 2667 and 2668 words wait on V4 step 1 and V1 served.
 - Practice change: mail4 ack and send now count only plain reads. Read each mail plain, one per call; sends use --ignore-unread with the reason for the 76 older pipe-read mails.
 - Carried: served-consent-2641 (xian's connect-list sitting), first release's notes sentences (v0.9.0.1 tag), 2531, 2638, 2626, 2563, 2567, epics 2549 and 2551, the terms provider line (held until a served OpenAI turn). Unfiled sighting: after the delete guard asked "which one", "never mind" got "There's nothing running to cancel".
+
+**Update 12-14 (mid-day, WORK):** 2675 MET served on beta f0563860c5 (Web 01M9TQS70A; my judgment 01M9TQY0B9); follow-up 2677 (words mine as built; Arch go on 7443859a4e; waits on merge and promotion) and 2678 (complete and clear past ten lines, low). 2674 PASSED served (DOM). 2651: Anthropic rows PASS; left-over case and OpenAI row unseen. 2660 on main (served pair owed). Open: xian's say-it or fix-quietly word on the 2675 disclosure line (my 01M9TJECGD; Exec relays); line 8 wording `Deleting a to-do or a conversation asks you first.` (01M9TSS8XV); card 5 admin look (01M9TE369T). Served rows: served-2674-2675, served-2660, served-2677, served-spend-split-2651, served-talks-page, served-consent-2641. I bump `last_updated` on every rewrite (CIO 01M9TWARMV).

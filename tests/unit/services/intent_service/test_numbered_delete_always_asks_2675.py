@@ -689,3 +689,104 @@ def test_every_delete_executor_sits_under_a_confirmed_marker():
 
     assert len(_delete_calls(inspect.getsource(todo_handlers_module))) == 2
     assert len(_delete_calls(inspect.getsource(reminder_clear))) == 1
+
+
+# --- issue 2677: three reply gaps from the served read of this fix ---------------------
+
+
+@pytest.mark.asyncio
+async def test_2677_a_pick_past_the_ten_lines_listed_still_binds(monkeypatch, service, todos):
+    """Served on beta f0563860c5: after `You have 17:` and `…and 7 more.`, "17" got
+    "Still not sure". CXO (mail 01M9TQY0B9): the pick binds over the whole list as it
+    stands, not only the ten lines the reply lists."""
+    sid = _session()
+    _show_the_list(sid, todos)
+    for n in range(4, 13):
+        todos["todos"].append(_todo(f"later {n}"))
+    reply = await _say(monkeypatch, service, sid, "delete todo 12")
+    lines = reply.message.splitlines()
+    assert lines[0] == "That number wasn't on the list I showed you. You have 12:"
+    assert "…and 2 more." in lines
+    picked = await service.process_intent(message="12", session_id=sid, user_id=_USER)
+    assert picked.message == 'Delete the to-do "later 12"? (yes/no)'
+    assert todos["deleted"] == []
+
+
+@pytest.mark.asyncio
+async def test_2677_the_head_says_no_count_when_lines_are_not_to_dos(monkeypatch, service, todos):
+    """Served: the head said `You have 16:` on a page whose list said 20 open to-dos,
+    because a "(×2)" line counts once. CXO: drop the count when they differ."""
+    sid = _session()
+    _show_the_list(sid, todos)
+    todos["todos"].append(_todo("urgent task"))  # a second copy: one line, two to-dos
+    reply = await _say(monkeypatch, service, sid, "delete todo 9")
+    first = reply.message.splitlines()[0]
+    assert first == "There's no number 9 in your to-dos. Here they are:"
+    assert "You have" not in first
+    assert todos["deleted"] == []
+
+
+def test_2677_all_three_heads_drop_the_count_the_same_way():
+    from services.intent_service.todo_handlers import positional_miss_head
+
+    a, c = _todo("a"), _todo("c")
+    slots = [a, None, c]
+    assert positional_miss_head("2", slots, "to-dos", 4, say_count=False) == (
+        "Number 2 isn't on your list any more. Here they are:"
+    )
+    assert positional_miss_head("4", slots, "to-dos", 5, say_count=False) == (
+        "That number wasn't on the list I showed you. Here they are:"
+    )
+    assert positional_miss_head("9", slots, "to-dos", 5, say_count=False) == (
+        "There's no number 9 in your to-dos. Here they are:"
+    )
+
+
+@pytest.mark.asyncio
+async def test_2677_marking_a_done_line_done_says_it_is_already_done(monkeypatch, service, todos):
+    """Served: "mark to-do 15 done" on a line already done replied `Nice - I've marked
+    't675 one' as done. Good progress!`. CXO's words; nothing changes. This is the
+    router-targets path, the one the served turn took. The older path with no targets
+    reads open to-dos only, so a done line is not found there and it says so."""
+    router_targets = ["1"]
+    sid = _session()
+    _show_the_list(sid, todos)
+    todos["todos"][0].completed = True
+    reply = await _say(
+        monkeypatch, service, sid, "mark to-do 1 done", router_targets, action="complete_todo"
+    )
+    assert reply.message == '"urgent task" is already done.'
+    assert todos["completed"] == []
+
+
+@pytest.mark.asyncio
+async def test_2677_a_bare_yes_to_the_wider_pick_removes_nothing(monkeypatch, service, todos):
+    """HOST (mail 01M9TTDVZ1): the pick now covers lines the reply did not list; a bare
+    "yes" before any number still picks nothing and removes nothing."""
+    sid = _session()
+    _show_the_list(sid, todos)
+    for n in range(4, 13):
+        todos["todos"].append(_todo(f"later {n}"))
+    await _say(monkeypatch, service, sid, "delete todo 12")
+    await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+    assert todos["deleted"] == []
+
+
+@pytest.mark.asyncio
+async def test_2677_a_complete_pick_past_the_listed_lines_completes_nothing(
+    monkeypatch, service, todos
+):
+    """Arch (mail 01M9TTEJAF): a bound complete writes at once, so a line the reply did
+    not list must not bind. "mark 12 done" on a stale list, then a bare "12": nothing
+    is completed on either turn."""
+    sid = _session()
+    _show_the_list(sid, todos)
+    for n in range(4, 13):
+        todos["todos"].append(_todo(f"later {n}"))
+    first = await _say(monkeypatch, service, sid, "mark 12 done", ["12"], action="complete_todo")
+    assert first.message.splitlines()[0] == (
+        "That number wasn't on the list I showed you. You have 12:"
+    )
+    await service.process_intent(message="12", session_id=sid, user_id=_USER)
+    assert todos["completed"] == []
+    assert all(not t.completed for t in todos["todos"])

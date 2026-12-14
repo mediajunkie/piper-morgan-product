@@ -24,6 +24,10 @@ ok(){ echo "  ✓ $1"; PASS=$((PASS+1)); }
 no(){ echo "  ✗ $1"; FAIL=$((FAIL+1)); }
 cleanup(){ for d in "${TMPS[@]:-}"; do [ -n "$d" ] && rm -rf "$d"; done; }
 trap cleanup EXIT INT TERM
+# 12-14 (CIO): isolate the heartbeat store. Unset, the checker reads the real
+# ~/.local/state/piper-heartbeats, where 12-09 harness runs left testrole rows; 9 cases then read a
+# real "last invoked 110h ago" and failed. A test reads only the state it builds.
+HB_TMP=$(mktemp -d); TMPS+=("$HB_TMP"); export PIPER_HB_STORE="$HB_TMP/store"
 
 # Fixture: bare origin + clone; testrole TODAY session log is a SONNET log committed at $1 (epoch),
 # under an UNTAGGED "docs(session): …" message (the ppm shape). Epoch "@N +0000" is the portable
