@@ -293,3 +293,17 @@ def test_against_ref_checks_new_path_names(repo, hashes):
         env=env,
     )
     assert r.returncode == 1
+
+
+def test_refusal_never_prints_a_folder_named_for_the_person(repo, hashes):
+    stage_new_file(repo, "docs/people/quillon-vantwerp/notes.md")
+    r = run(repo, hashes)
+    assert r.returncode == 1
+    assert "quillon" not in r.stderr.lower()
+    assert "vantwerp" not in r.stderr.lower()
+    assert "folder docs/people/" in r.stderr
+
+
+def test_non_ascii_path_is_read_as_itself(repo, hashes):
+    stage_new_file(repo, "docs/qvantwerp77-é.md")
+    assert run(repo, hashes).returncode == 1

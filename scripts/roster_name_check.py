@@ -193,20 +193,36 @@ def diff_lines_against(ref, paths, cwd=None):
 
 
 def staged_new_paths(cwd=None):
-    """(path, old_path or None) for each file the staged change adds or renames."""
+    """(path, old_path or None) for each file the staged change adds or renames. Read with -z, so a
+    non-ASCII name arrives as itself (not as octal escapes that never match) and a tab or newline in a
+    name cannot split a row."""
     out = subprocess.run(
-        ["git", "diff", "--cached", "--name-status", "-M", "--no-color", "--no-ext-diff"],
+        ["git", "diff", "--cached", "--name-status", "-M", "-z", "--no-color", "--no-ext-diff"],
         capture_output=True,
         text=True,
         cwd=cwd,
         errors="replace",
     ).stdout
-    for row in out.splitlines():
-        cols = row.split("\t")
-        if cols[0] == "A" and len(cols) == 2:
-            yield cols[1], None
-        elif cols[0].startswith("R") and len(cols) == 3:
-            yield cols[2], cols[1]
+    f = out.split("\0")
+    i = 0
+    while i < len(f) and f[i]:
+        status = f[i]
+        if status.startswith("R") and i + 2 < len(f):
+            yield f[i + 2], f[i + 1]
+            i += 3
+        else:
+            if status == "A" and i + 1 < len(f):
+                yield f[i + 1], None
+            i += 2
+
+
+def safe_folder(path, h):
+    """The deepest folder above PATH whose own name carries no match, to show in a refusal: the
+    folder may itself be named for the person, and a refusal never prints the word."""
+    d = os.path.dirname(path)
+    while d and path_hits(d, h):
+        d = os.path.dirname(d)
+    return d or "."
 
 
 def path_hits(path, h):
@@ -321,7 +337,7 @@ def main(argv=None):
     hits = check(h, against=args.against, paths=args.paths)
     # A file name that matches IS the word, so the refusal names the folder and the position, not the path.
     hits += [
-        (os.path.dirname(p) or ".", -i)
+        (safe_folder(p, h), -i)
         for i, p in enumerate(check_names(h, against=args.against, paths=args.paths), 1)
     ]
     if not hits:
