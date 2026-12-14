@@ -60,8 +60,12 @@ TYPED = re.compile(
     r"^(task|tasking|decision|decision-request|ruling|ruling-relay|relay|request)$", re.I
 )
 NAME_ASK = re.compile(r"^(task|tasking|decision|ruling|relay|request|ask|question)-", re.I)
+# HOST 01M9V1APPT (Web's run): plain-word instructions ("GO on …", "run the three rows") moved;
+# the verbs run, go, confirm, review, check and send now keep a mail addressed to the seat.
 SUBJECT_ASK = re.compile(
-    r"\b(decision|decide|ruling|relay|task|ask|request|please|need)\b|\?", re.I
+    r"\b(decision|decide|ruling|relay|task|ask|request|please|need"
+    r"|run|go|confirm|review|check|send)\b|\?",
+    re.I,
 )
 
 

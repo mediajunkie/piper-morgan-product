@@ -197,3 +197,27 @@ def test_the_ledger_counts_kept_back_by_reason(av):
     av.main(["--before", "2026-12-01", "--yes"])
     ledger = (av.ROOT / "mailboxes/exec/archive-unread/LEDGER.md").read_text()
     assert "- kept back by reason: may ask something of this seat: 1" in ledger
+
+
+@pytest.mark.parametrize(
+    "subject",
+    [
+        "GO on web-pat-test once the guard is set",
+        "run the three post-flip rows",
+        "confirm 2069 served",
+        "review this",
+        "check the deploy",
+        "send the counts",
+    ],
+)
+def test_plain_word_instructions_to_the_seat_are_kept(av, subject):
+    """HOST 01M9V1APPT: these moved in Web's run."""
+    memo(av, "lead-to-exec-2026-10-07.md", f"from: lead\nto: exec\nsubject: {subject}")
+    _, moves, kept, _ = av.plan("exec", "2026-12-01", [])
+    assert [p.name for p, _ in kept] == ["lead-to-exec-2026-10-07.md"] and moves == []
+
+
+def test_the_same_verbs_addressed_elsewhere_still_move(av):
+    memo(av, "lead-to-arch-2026-10-07.md", "from: lead\nto: arch\ncc: exec\nsubject: run the rows")
+    _, moves, kept, _ = av.plan("exec", "2026-12-01", [])
+    assert [p.name for p, _ in moves] == ["lead-to-arch-2026-10-07.md"] and kept == []
