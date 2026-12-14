@@ -16,6 +16,9 @@
 5. CIO step 7 (archive the old hooks) is due at CIO's 16:07 fire.
 6. Ship 073 ("Doors Open"): outline at docs/public/comms/drafts/weekly-ship-073-draft-2026-12-11.md. xian writes prose after his weekend blog post; his first look gates the Comms handoff; publishes Tue 12-15.
 
+## Whenever fold: no graveyard (xian 12-13 evening)
+xian, 12-13: "let's just make sure whenever doesn't become a graveyard." The rollup's Your hand keeps this week's cards on top, and the rest sit folded under "Whenever you like". **Every Monday START, walk each folded card:** do it (it moves up with a reason), drop it (ask the owning seat whether it still matters, and remove it if not), or hand it to a seat (if a rule no longer requires xian). A card folded for two Mondays running goes to xian as a one-line keep-or-drop. First walk: Mon 12-14 START.
+
 ## xian's hand items (all carded on the rollup)
 - Three settings deletions (Lead's ssh/scp BatchMode lines; PZ's `Bash(scripts/deploy-mcp.sh)` keeping `--dry-run`; Web's `Read(~/.piper-shared/web-agent-alpha-credentials.txt)` allow), then HOST re-runs the 2611 listing.
 - 2577: create environment `beta-rollback` (xian sole reviewer), HOST reads, then the deploy token (`-x 8760h`) as `FLY_API_TOKEN_BETA_ROLLBACK`, masked form to HOST.
