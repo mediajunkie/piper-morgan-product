@@ -44,10 +44,10 @@ GATES_LEAVE_OUT: dict = {}
 # `main\.py$` missed the MCP entry point and the root conftest).
 TOP_LEVEL_PY = ["main.py", "main_mcp.py", "conftest.py", "validate-phase5.py"]
 # What the hook triggers on that the workflow does not (the gates read these; Tests does not).
-GATES_ONLY = [".claude/hooks/x.sh", ".github/x.md", ".staged-credential-scan-baseline.txt"]
+GATES_ONLY = [".claude/hooks/x.sh", ".github/x.md", ".staged-credential-scan-baseline.txt", "CLAUDE.md"]  # CLAUDE.md: the fire-read size cap (12-13)
 BOTH_ONLY = ["pytest.ini"]
 # Never tested code: neither list may match these.
-NEVER = ["docs/x.md", "dev/2026/11/17/x-log.md", "mailboxes/cio/inbox/x.md", "tools/main.py"]
+NEVER = ["docs/x.md", "docs/CLAUDE.md", "dev/2026/11/17/x-log.md", "mailboxes/cio/inbox/x.md", "tools/main.py"]
 
 
 def hook_regex(name):
