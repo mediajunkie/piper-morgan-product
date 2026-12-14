@@ -144,9 +144,56 @@ def test_a_stale_dry_run_is_refused(av, monkeypatch):
     assert av.main(["--before", "2026-12-01", "--yes"]) == 2
 
 
-def test_a_failed_send_says_the_moves_are_on_disk_only(av, monkeypatch, capsys):
+def snapshot(av):
+    box = av.ROOT / "mailboxes" / "exec"
+    return sorted(
+        (str(p.relative_to(box)), p.read_bytes()) for p in box.rglob("*") if p.is_file()
+    ), (box / "archive-unread").exists()
+
+
+def test_a_clash_on_the_third_target_moves_nothing(av, capsys):
+    """Arch 01M9TZ2D5M, required 1."""
+    for d in ("2026-10-01", "2026-10-02", "2026-10-03"):
+        memo(av, f"lead-fyi-{d}.md")
+    av.main(["--before", "2026-12-01"])
+    dest = av.ROOT / "mailboxes" / "exec" / "archive-unread"
+    dest.mkdir()
+    (dest / "lead-fyi-2026-10-03.md").write_text("already here")
+    before = snapshot(av)
+    assert av.main(["--before", "2026-12-01", "--yes"]) == 1
+    assert "1 target(s) already exist" in capsys.readouterr().err
+    assert snapshot(av) == before and av.sent == []
+
+
+@pytest.mark.parametrize("ledger_existed", [False, True])
+def test_a_failed_send_undoes_everything_and_allows_a_retry(
+    av, monkeypatch, capsys, ledger_existed
+):
+    """Arch 01M9TZ2D5M, required 2: inbox, ledger bytes and folder as before; --yes again works."""
     memo(av, "lead-fyi-2026-10-05.md")
+    memo(av, "ask-exec-2026-11-02.md", "from: lead\nto: exec\nsubject: a thing")
+    if ledger_existed:
+        dest = av.ROOT / "mailboxes" / "exec" / "archive-unread"
+        dest.mkdir()
+        (dest / "LEDGER.md").write_text(
+            "# archive-unread ledger: exec\n\n## Run 2026-12-10 at 09:00 PST\n"
+        )
+    before = snapshot(av)
     av.main(["--before", "2026-12-01"])
     monkeypatch.setattr(av, "send", lambda paths, subject: 1)
     assert av.main(["--before", "2026-12-01", "--yes"]) == 1
-    assert "on disk only" in capsys.readouterr().err
+    assert "every move is undone" in capsys.readouterr().err
+    assert snapshot(av) == before
+    monkeypatch.setattr(av, "send", lambda paths, subject: av.sent.append(paths) or 0)
+    assert av.main(["--before", "2026-12-01", "--yes"]) == 0
+    assert "lead-fyi-2026-10-05.md" in archived(av)
+
+
+def test_the_ledger_counts_kept_back_by_reason(av):
+    """HOST 01M9TZ3K70: say how many were kept for each reason."""
+    memo(av, "lead-fyi-2026-10-05.md")
+    memo(av, "ask-exec-2026-11-02.md", "from: lead\nto: exec\nsubject: please look")
+    av.main(["--before", "2026-12-01"])
+    av.main(["--before", "2026-12-01", "--yes"])
+    ledger = (av.ROOT / "mailboxes/exec/archive-unread/LEDGER.md").read_text()
+    assert "- kept back by reason: may ask something of this seat: 1" in ledger

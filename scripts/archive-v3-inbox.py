@@ -202,7 +202,10 @@ def write_ledger(role, at, before, n_before, moves, kept, recent, n_after):
         f"\n## Run {at:%Y-%m-%d} at {at:%H:%M %Z}\n",
         f"- before: {before} (filename date earlier than this)",
         f"- inbox before: {n_before}; moved: {len(moves)}; kept back: {len(kept)}; "
-        f"on or after the cutoff: {recent}; inbox after: {n_after}\n",
+        f"on or after the cutoff: {recent}; inbox after: {n_after}",
+        "- kept back by reason: "
+        + ("; ".join(f"{w}: {n}" for w, n in Counter(w for _, w in kept).most_common()) or "none")
+        + "\n",
         "### Kept back in inbox/\n",
     ]
     out += [f"- `{p.name}`: {why}" for p, why in kept] or ["- none"]
@@ -294,27 +297,46 @@ def main(argv=None):
         return 0
 
     dest = ROOT / "mailboxes" / role / FOLDER
+    # Arch 01M9TZ2D5M, required 1: check every target before the first rename, so a clash moves nothing.
+    clashes = [dest / p.name for p, _ in moves if (dest / p.name).exists()]
+    if clashes:
+        print(
+            f"archive-v3-inbox: ⛔ {len(clashes)} target(s) already exist (first: {clashes[0]}); nothing moved.",
+            file=sys.stderr,
+        )
+        return 1
+    made_dest = not dest.exists()
     dest.mkdir(exist_ok=True)
+    ledger = ledger_path(role)
+    ledger_before = ledger.read_bytes() if ledger.exists() else None
+    done = []
     paths = []
     for p, _ in moves:
         target = dest / p.name
-        if target.exists():
-            print(
-                f"archive-v3-inbox: ⛔ {target} exists; not overwriting. Nothing more moved.",
-                file=sys.stderr,
-            )
-            return 1
         p.rename(target)
+        done.append((p, target))
         paths += [str(p.relative_to(ROOT)), str(target.relative_to(ROOT))]
     n_after = len(files) - len(moves)
     write_ledger(role, at, before.isoformat(), len(files), moves, kept, recent, n_after)
     regenerate_manifest(role)
-    paths += [str(ledger_path(role).relative_to(ROOT)), f"mailboxes/{role}/inbox/{MANIFEST}"]
+    paths += [str(ledger.relative_to(ROOT)), f"mailboxes/{role}/inbox/{MANIFEST}"]
     subject = f"mail({role}): archive-unread, {len(moves)} of {len(files)} old v3 inbox files (before {before}); {len(kept)} kept back"
     rc = send(paths, subject)
     if rc != 0:
+        # Arch 01M9TZ2D5M, required 2: a failed send leaves the inbox, the ledger and the MANIFEST as
+        # they were, so the seat can fix the cause and run again today.
+        for p, target in reversed(done):
+            target.rename(p)
+        if ledger_before is None:
+            ledger.unlink(missing_ok=True)
+        else:
+            ledger.write_bytes(ledger_before)
+        if made_dest and not any(dest.iterdir()):
+            dest.rmdir()
+        regenerate_manifest(role)
         print(
-            f"archive-v3-inbox: ⛔ mail-send.sh failed (rc {rc}); the moves are on disk only. Read its output.",
+            f"archive-v3-inbox: ⛔ mail-send.sh failed (rc {rc}); every move is undone and the ledger restored. "
+            "Read its output, fix the cause, and run --yes again (the dry run still stands).",
             file=sys.stderr,
         )
         return rc
