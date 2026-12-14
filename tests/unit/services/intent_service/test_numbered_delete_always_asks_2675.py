@@ -240,11 +240,64 @@ async def test_a_number_past_the_shown_list_deletes_nothing(monkeypatch, service
     todos["todos"].append(_todo("added later"))
     reply = await _say(monkeypatch, service, sid, "delete todo 4")
     assert todos["deleted"] == []
-    assert reply.message.startswith("There's no number 4 in your to-dos.")
+    # CXO (mail 01M9THPGW1): the count is true and the head never denies a number the
+    # person can see below it. Four open to-dos, four lines, the question last.
+    lines = reply.message.splitlines()
+    assert lines[0] == "That number wasn't on the list I showed you. You have 4:"
+    assert [line for line in lines if line[:1].isdigit()] == [
+        '1. "urgent task"',
+        '2. "renew the domain"',
+        '3. "book the venue"',
+        '4. "added later"',
+    ]
     assert reply.message.rstrip().endswith("or 'never mind' to leave them alone.")
     # "yes" answers nothing here: still nothing removed.
     await service.process_intent(message="yes", session_id=sid, user_id=_USER)
     assert todos["deleted"] == []
+    # Answering "4" asks about the fourth line of the list in that reply.
+    picked = await service.process_intent(message="4", session_id=sid, user_id=_USER)
+    assert picked.message == 'Delete the to-do "added later"? (yes/no)'
+    assert todos["deleted"] == []
+
+
+@pytest.mark.asyncio
+async def test_the_fresh_list_becomes_the_list_later_numbers_bind_to(monkeypatch, service, todos):
+    """Arch's condition (mail 01M9THRC5W): the list in that reply is recorded as the
+    session's numbered list, so a later "delete todo 4" asks about its fourth line."""
+    sid = _session()
+    _show_the_list(sid, todos)
+    todos["todos"].append(_todo("added later"))
+    await _say(monkeypatch, service, sid, "delete todo 4")
+    again = await _say(monkeypatch, service, sid, "delete todo 4", ["4"])
+    assert again.message.endswith('Delete the to-do "added later"? (yes/no)')
+    assert todos["deleted"] == []
+
+
+@pytest.mark.asyncio
+async def test_a_number_past_even_the_list_as_it_stands_keeps_the_old_head(
+    monkeypatch, service, todos
+):
+    sid = _session()
+    _show_the_list(sid, todos)
+    todos["todos"].append(_todo("added later"))
+    reply = await _say(monkeypatch, service, sid, "delete todo 7")
+    assert reply.message.splitlines()[0] == "There's no number 7 in your to-dos. You have 4:"
+    assert todos["deleted"] == []
+
+
+@pytest.mark.parametrize("grouped", [True, False])
+@pytest.mark.asyncio
+async def test_the_last_one_never_moves_to_the_line_before(monkeypatch, service, todos, grouped):
+    """Arch's required change (mail 01M9THRC5W): three lines shown, line 3 deleted,
+    "mark the last one done" completes nothing and the head names number 3."""
+    sid = _session()
+    _show_the_list(sid, todos, grouped=grouped)
+    todos["todos"].pop(2)
+    reply = await _say(
+        monkeypatch, service, sid, "mark the last one done", ["last"], action="complete_todo"
+    )
+    assert todos["completed"] == []
+    assert reply.message.splitlines()[0] == "Number 3 isn't on your list any more. You have 2:"
 
 
 # --- shown numbers never close up (Arch, 2026-12-14) ----------------------------------
@@ -270,7 +323,10 @@ async def test_ungrouped_list_line_one_completed_then_delete_one_never_names_lin
     assert reply.message != ASK_RENEW
     lines = reply.message.splitlines()
     assert lines[0] == GONE_ONE
-    assert lines[1:3] == ["1. renew the domain", "2. book the venue"]
+    assert [line for line in lines if line[:1].isdigit()] == [
+        '1. "renew the domain"',
+        '2. "book the venue"',
+    ]
     assert reply.message.rstrip().endswith(WHICH_ONE_LAST)
     # A reflexive "yes" answers nothing: there is no yes/no question on the page.
     await service.process_intent(message="yes", session_id=sid, user_id=_USER)
@@ -353,9 +409,10 @@ async def test_a_position_on_a_gone_line_is_unresolved_never_a_neighbour():
     assert resolve_router_targets(["3"], [a, c], ordinal_candidates=slots) == ([c], [])
     assert resolve_router_targets(["1-3"], [a, c], ordinal_candidates=slots) == ([a, c], [])
     assert resolve_router_targets(["2-2"], [a, c], ordinal_candidates=slots) == ([], ["2-2"])
-    # "last" names no number: it is the last line still on the list.
-    assert resolve_router_targets(["last"], [a], ordinal_candidates=[a, None]) == ([a], [])
-    assert resolve_router_targets(["last"], [a], ordinal_candidates=[None]) == ([], ["last"])
+    # "last" is the last line shown; if it is gone it never moves to the line before.
+    assert resolve_router_targets(["last"], [a], ordinal_candidates=[a, None]) == ([], ["last"])
+    assert resolve_router_targets(["last"], [a, c], ordinal_candidates=slots) == ([c], [])
+    assert gone_line_number("last", [a, None]) == "2" and gone_line_number("last", slots) is None
     assert gone_line_number("2", slots) == "2" and gone_line_number("#2", slots) == "2"
     assert gone_line_number("4", slots) is None  # past the end: the list never had a 4
     assert gone_line_number("1", slots) is None and gone_line_number("name:a", slots) is None
@@ -364,6 +421,13 @@ async def test_a_position_on_a_gone_line_is_unresolved_never_a_neighbour():
     assert positional_miss_head("2", slots, "todos", 2) == gone_line_head("2", 2)
     assert positional_miss_head("4", slots, "todos", 2) == (
         "There's no number 4 in your to-dos. You have 2:"
+    )
+    # On the list as it stands (5 lines) but not on the one shown (3): never denied.
+    assert positional_miss_head("4", slots, "todos", 5) == (
+        "That number wasn't on the list I showed you. You have 5:"
+    )
+    assert positional_miss_head("7", slots, "todos", 5) == (
+        "There's no number 7 in your to-dos. You have 5:"
     )
 
 
@@ -406,9 +470,12 @@ def test_the_set_aside_note_is_for_a_different_item_only():
     assert set_aside_note(dropped, pick) == SET_ASIDE_URGENT
 
 
-def test_a_dropped_batch_confirm_gets_no_set_aside_line():
+def test_a_dropped_batch_confirm_gets_cxos_line_without_a_title():
+    """CXO's add (mail 01M9THPGW1), verbatim."""
     batch = DroppedConfirmNote("I haven't deleted those 2.", ["a", "b"])
-    assert set_aside_note(batch, {"question": delete_confirm_question("c")}) is None
+    note = set_aside_note(batch, {"question": delete_confirm_question("c")})
+    assert note == "I've set aside the earlier question about those to-dos."
+    assert isinstance(note, SetAsideNote)
 
 
 def test_the_set_aside_line_opens_the_reply_and_the_question_closes_it():

@@ -351,11 +351,12 @@ def resolve_router_targets(
         # there is gone). A number that lands on one is unresolved, never moved to a
         # neighbour; a range takes the slots in it that still hold something.
         if low == "last":
-            # "last" names no number the person saw: it is the last line still on the
-            # list, as it was before the slots were kept.
-            still = filled_slots(positional)
-            if still:
-                _add(still[-1])
+            # Arch 2026-12-14 (mail 01M9THRC5W): "last" names the last line the person
+            # saw. If that line is gone it is unresolved; it never moves to the line
+            # before.
+            slot = positional[-1] if n else None
+            if slot is not None:
+                _add(slot)
             else:
                 unresolved.append(raw)
             continue
@@ -429,10 +430,14 @@ def _grouped_line_target(
 
 
 def gone_line_number(token: str, slots: Sequence[Optional[Todo]]) -> Optional[str]:
-    """Issue 2675 (Arch 2026-12-14): the number, as a string, when ``token`` is a plain
-    ordinal ("2", "#2") on a line of the shown list whose item is gone; else None. A
-    number past the end of the list is not this (the list never had that number)."""
-    m = _ORDINAL_TOKEN_RE.match(token.strip().strip("\"'“”‘’").strip().lower())
+    """Issue 2675 (Arch 2026-12-14): the number, as a string, when ``token`` names one
+    line of the shown list whose item is gone ("2", "#2", or "last" when the last shown
+    line is the gone one); else None. A number past the end of the list is not this
+    (the list never had that number)."""
+    tok = token.strip().strip("\"'“”‘’").strip().lower()
+    if tok == "last":
+        return str(len(slots)) if slots and slots[-1] is None else None
+    m = _ORDINAL_TOKEN_RE.match(tok)
     if m and 1 <= int(m.group(1)) <= len(slots) and slots[int(m.group(1)) - 1] is None:
         return m.group(1)
     return None
@@ -445,16 +450,27 @@ def gone_line_head(number: str, count: int) -> str:
     return f"Number {number} isn't on your list any more. You have {count}:"
 
 
+def not_on_shown_list_head(count: int) -> str:
+    """CXO's words (2026-12-14, mail 01M9THPGW1), verbatim, for a number that is on the
+    list as it stands but was not on the list last shown. It never denies a number the
+    person can see in the reply below it."""
+    return f"That number wasn't on the list I showed you. You have {count}:"
+
+
 def positional_miss_head(
     token: str, slots: Sequence[Optional[Todo]], listing_kind: str, count: int
 ) -> str:
-    """The first line of the unresolved reply for a position: CXO's gone-line head when
-    the number was shown and its item is gone, else the head for a number the list
-    never had. One function, so complete, delete and clear say the same two heads."""
+    """The first line of the reply for a position that did not resolve. ``slots`` is
+    the list last shown (one per line), ``count`` the length of the list the reply is
+    about to show. CXO's three heads (2026-12-14): the number was shown and its item is
+    gone; the number is on the list now but was not on the one shown; the number is on
+    neither. One function, so complete, delete and clear say the same heads."""
     gone = gone_line_number(token, slots)
     if gone is not None:
         return gone_line_head(gone, count)
     n = re.sub(r"^#", "", token.strip())
+    if slots and n.isdigit() and len(slots) < int(n) <= count:
+        return not_on_shown_list_head(count)
     return f"There's no number {n} in your {kind_words(listing_kind)}. You have {count}:"
 
 
@@ -1198,6 +1214,24 @@ class TodoIntentHandlers:
                 principal or user_id,
                 offer_service,
             )
+        if unresolved and not picked and _is_positional(unresolved[0]):
+            # Issue 2675 (CXO 01M9THPGW1, Arch 01M9THRC5W): a position that did not
+            # resolve against the list shown gets the list as it stands, with its true
+            # count, recorded as the session's numbered list and armed.
+            return self._positional_miss_pick(
+                unresolved[0],
+                ordinal_pool,
+                name_pool,
+                conversation_noun(
+                    intent.original_message or ctx.get("original_message"), numbered.kind
+                ),
+                "complete",
+                "",
+                intent.original_message or ctx.get("original_message") or "",
+                session_id,
+                principal or user_id,
+                offer_service,
+            )
         if unresolved:
             # CXO string 4: nothing changes; name the list actually searched;
             # show it numbered (which grounds the next ordinal), cap 10.
@@ -1629,6 +1663,20 @@ class TodoIntentHandlers:
                 principal or user_id,
                 offer_service,
             )
+        if unresolved and not picked and _is_positional(unresolved[0]):
+            # Issue 2675: as in complete_todo, the list as it stands, true count, armed.
+            return self._positional_miss_pick(
+                unresolved[0],
+                ordinal_pool,
+                name_pool,
+                noun,
+                "delete",
+                delete_no_list_lead(_requested_count(targets), noun),
+                intent.original_message or ctx.get("original_message") or "",
+                session_id,
+                principal or user_id,
+                offer_service,
+            )
         if unresolved:
             # Same unresolved reply as complete_todo's; nothing changes.
             shown_still = filled_slots(ordinal_pool)  # issue 2675: no empty slots listed
@@ -2024,6 +2072,40 @@ class TodoIntentHandlers:
                 opening,
             ),
             False,
+        )
+
+    def _positional_miss_pick(
+        self,
+        token: str,
+        slots: Sequence[Optional[Todo]],
+        name_pool: List[Todo],
+        noun: str,
+        verb: str,
+        lead: str,
+        message: str,
+        session_id: Optional[str],
+        principal: Any,
+        offer_service: Any,
+    ) -> Tuple[str, bool]:
+        """Issue 2675 (CXO 01M9THPGW1, Arch 01M9THRC5W): a position that did not
+        resolve against the list last shown. The reply is the #2318 armed pick over
+        the list as it stands: every open line of the kind, numbered from 1, recorded
+        with its groups as the session's numbered list, so the pick and any later
+        bare number bind to the numbers in this reply. Its opening is CXO's head for
+        the case, counted from that same list. Changes nothing."""
+        from services.intent_service.reminder_copy import noun_plural
+
+        count = len(self._no_list_lines(name_pool, noun))
+        return self._no_list_ordinal_pick(
+            name_pool,
+            noun,
+            verb,
+            lead,
+            message,
+            session_id,
+            principal,
+            offer_service,
+            opening=positional_miss_head(token, slots, noun_plural(noun), count),
         )
 
     def _pronoun_target_pick(

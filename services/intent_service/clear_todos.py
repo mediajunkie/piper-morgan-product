@@ -416,10 +416,34 @@ async def run_clear_todos(
     )
     unresolved += unresolved_ex
 
-    if unresolved and (
-        any(_is_positional(t) for t in unresolved)
-        and todo_handlers._recall_numbered_list(session_id, principal or todo_user_id) is None
-    ):
+    _no_list = todo_handlers._recall_numbered_list(session_id, principal or todo_user_id) is None
+    if unresolved and not _no_list and not picked and _is_positional(unresolved[0]):
+        # Issue 2675 (CXO 01M9THPGW1, Arch 01M9THRC5W): as complete and delete do, the
+        # list as it stands with its true count, recorded and armed.
+        msg, armed = todo_handlers._positional_miss_pick(
+            unresolved[0],
+            ordinal_pool,
+            name_pool,
+            _CLEAR_NOUN_LITERAL,
+            "clear",
+            "",
+            intent.original_message or (intent.context or {}).get("original_message") or "",
+            session_id,
+            principal or todo_user_id,
+            getattr(intent_service, "workflow_offer_service", None),
+        )
+        return IntentProcessingResult(
+            success=True,
+            message=msg,
+            intent_data={
+                "category": category,
+                "action": intent.action,
+                "router_targets": True,
+                **({PICK_PENDING_FLAG: True} if armed else {}),
+            },
+            requires_clarification=armed,
+        )
+    if unresolved and _no_list and any(_is_positional(t) for t in unresolved):
         # Issue 2046 (CXO line 1): positions with no numbered list shown get
         # the list, numbered and bound — never "There's no number 1". The verb
         # is still open, so #2318 (CXO 11-07 12:47, option (a)) asks the

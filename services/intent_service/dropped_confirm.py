@@ -47,7 +47,8 @@ ends it::
 
 When the new ask is about the same item, nothing is added (the 2513 rule: the fresh
 question is the reply's close and a line about the old one would be noise). A dropped
-batch confirm followed by a new ask also adds nothing; CXO's line names one item.
+batch confirm followed by a new ask opens with CXO's line without a title (mail
+01M9THPGW1): ``I've set aside the earlier question about those to-dos.``
 """
 
 from __future__ import annotations
@@ -85,6 +86,11 @@ def set_aside_line(title: str) -> str:
     return f'I\'ve set aside the earlier question about "{title}".'
 
 
+# CXO's words (2026-12-14, mail 01M9THPGW1), verbatim: a dropped BATCH confirm on a
+# turn that armed a new ask. No title; same placement as the one-item line.
+SET_ASIDE_BATCH_LINE = "I've set aside the earlier question about those to-dos."
+
+
 class SetAsideNote(str):
     """The line for a dropped one-item confirm on a turn that armed a new ask about
     something else. A ``str`` whose type tells :func:`finish_reply` to put it BEFORE
@@ -95,15 +101,17 @@ class SetAsideNote(str):
 def set_aside_note(
     dropped: "DroppedConfirmNote", armed_offer: Optional[Dict[str, Any]]
 ) -> Optional[SetAsideNote]:
-    """The set-aside line for ``dropped`` given the ask this turn armed, or None: None
-    when the dropped confirm named no single item, and None when the new ask is a
-    one-item to-do or reminder confirm about that same item."""
+    """The set-aside line for ``dropped`` given the ask this turn armed, or None when
+    the new ask is a confirm about the same item or items. A dropped batch confirm gets
+    CXO's line without a title."""
     titles = tuple(getattr(dropped, "titles", ()) or ())
-    if len(titles) != 1:
+    if not titles:
         return None
     new = dropped_confirm_note(armed_offer)
     if new is not None and tuple(new.titles) == titles:
         return None
+    if len(titles) > 1:
+        return SetAsideNote(SET_ASIDE_BATCH_LINE)
     return SetAsideNote(set_aside_line(titles[0]))
 
 
