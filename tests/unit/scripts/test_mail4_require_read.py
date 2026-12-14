@@ -198,3 +198,64 @@ def test_refusal_ends_with_not_sent(mail4, monkeypatch, tmp_path, capsys):
     last = capsys.readouterr().err.rstrip("\n").splitlines()[-1]
     assert last.startswith("send: NOT SENT") and "unread" in last
     assert sent == []
+
+
+# --- CIO 12-14: an ack written before read-before-ack (33ce8c5e49) counts as a read for send ---
+# CXO's 76 and PPM's 48 pre-12-12 acks were named "unread" on every send, so 21 of the 29 sends
+# since batch 1 landed carried an override. Only acks before the cutoff count; later acks already
+# needed a read, and an unacked mail still holds the send.
+
+
+def _acks_log(mail4, monkeypatch, lines):
+    log = "\n".join(lines) + "\n"
+    monkeypatch.setattr(
+        mail4, "show", lambda tip, path: log if path.startswith("acks/") else "printed"
+    )
+
+
+def test_an_ack_from_before_the_read_rule_counts_as_read(mail4, monkeypatch, tmp_path):
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs(), sent)
+    _acks_log(
+        mail4,
+        monkeypatch,
+        [
+            "U1 2026-12-10T09:00:00-08:00 done",
+            "U2 2026-12-12T15:48:55-08:00 read",
+        ],
+    )
+    assert _send(mail4, tmp_path) == 0
+    assert len(sent) == 1 and "Sent with unread mail" not in sent[0]
+
+
+def test_an_ack_from_after_the_read_rule_does_not(mail4, monkeypatch, tmp_path, capsys):
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs(), sent)
+    _acks_log(
+        mail4,
+        monkeypatch,
+        [
+            "U1 2026-12-10T09:00:00-08:00 done",
+            "U2 2026-12-12T15:48:56-08:00 done",
+        ],
+    )
+    assert _send(mail4, tmp_path) == 2
+    err = capsys.readouterr().err
+    assert "U2" in err and "  U1 " not in err
+    assert sent == []
+
+
+def test_the_cutoff_compares_times_not_strings(mail4, monkeypatch, tmp_path):
+    # 15:00 at -09:00 is 16:00 PST, after the 15:48 PST cutoff; as strings it sorts before it.
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs()[:1], sent)
+    _acks_log(mail4, monkeypatch, ["U1 2026-12-12T15:00:00-09:00 done"])
+    assert _send(mail4, tmp_path) == 2
+
+
+def test_unacked_mail_still_holds_the_send(mail4, monkeypatch, tmp_path):
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs(), sent)
+    _acks_log(mail4, monkeypatch, ["U1 2026-12-10T09:00:00-08:00 done"])
+    assert _send(mail4, tmp_path) == 2
+    assert sent == []

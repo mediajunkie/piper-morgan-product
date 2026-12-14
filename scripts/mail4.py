@@ -649,6 +649,34 @@ def unread_for(msgs, role, start, seen):
     )
 
 
+# --- Acks from before read-before-ack count as reads for send (CIO 12-14) ---
+# Until `33ce8c5e49` (12-12 15:48 PT) an ack needed no read, so the seen list was the only proof of
+# a read and older acks were left out. From then on an ack needs a whole print in that worktree, so
+# every later ack is already in the seen list. What that left behind was a fixed pile: mail acked
+# before 12-12 and never printed by `read` here (CXO 76, PPM 48), which the send check named as
+# unread on every send. Measured 12-14 over the 29 overrides since batch 1 landed: 21 named only
+# such mail. Each seat then overrode every send, and a truly unread mail would hide in that list.
+# So an ack written before the cutoff counts as a read for this check; nothing after it does.
+ACK_READ_SINCE = "2026-12-12T15:48:56-08:00"
+
+
+def acked_before_read_rule(tip, role):
+    """Ids `role` acked before ACK_READ_SINCE (the ack log's timestamp column, compared as times)."""
+    cut = dt.datetime.fromisoformat(ACK_READ_SINCE)
+    out = set()
+    for line in (show(tip, f"acks/{role}.log") or "").splitlines():
+        parts = line.split(" ", 3)
+        if len(parts) < 3:
+            continue
+        try:
+            when = dt.datetime.fromisoformat(parts[1])
+        except ValueError:
+            continue
+        if when < cut:
+            out.add(parts[0])
+    return out
+
+
 # --- Mail ids cited in a send (2649 items 2 and 11) ---
 # The cohort cites a mail by its full 26-character id or by its first 10 (the millisecond stamp).
 # A token shorter than 10 isn't counted; an id that matches no message isn't a mail id we know and
@@ -814,6 +842,9 @@ def cmd_send(a):
         )
     msgs = all_messages(tip)
     unread = unread_for(msgs, sender, start, seen)
+    if unread:
+        old_acks = acked_before_read_rule(tip, sender)
+        unread = [m for m in unread if m["id"] not in old_acks]
     if unread and a.ignore_unread is None:
         print(
             f"send: NOT SENT: {len(unread)} unread message(s) to {sender}. Read each with "
