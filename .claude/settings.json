@@ -68,6 +68,10 @@
           {
             "type": "command",
             "command": "bash .claude/hooks/draft-birth-record.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/gh-limit-flag.sh"
           }
         ]
       },
