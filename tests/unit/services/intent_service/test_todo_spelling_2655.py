@@ -143,11 +143,10 @@ def test_the_floor_write_ask_replies_use_the_spelling():
 # Kind values the router's session snapshot reads; keys, never shown as they are.
 _KIND_KEYS = frozenset({"active todos"})
 
-# Phrases ``todo_handlers`` looks for in what the person TYPED (issue 904: "show all my
-# todos" includes done items). Input, not shown; left as they are here.
-_TYPED_PHRASES = frozenset(
-    {"all my todos", "all todos", "completed todos", "done todos", "finished todos"}
-)
+# Phrases ``todo_handlers`` looks for in what the person TYPED. Issue 2660 deleted the
+# one such list (issue 904's "all my todos" phrases; the list selector decides now), so
+# nothing is exempt on this ground.
+_TYPED_PHRASES: frozenset = frozenset()
 
 
 def _shown_literals(module):

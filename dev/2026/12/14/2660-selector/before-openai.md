@@ -1,0 +1,42 @@
+# Issue 2660: to-do selector x6 on `gpt-4o-mini` (openai)
+
+Rows: 25. Layer: the selector's one model call.
+
+System prompt measured:
+
+```
+You decide what part of their todo list a user's message asks to see. Reply with STRICT JSON only, no prose, exactly one of these objects:
+{"selector": "next"} when the message asks for the single next or first todo (one item, not the list);
+{"selector": "completed"} when the message asks only for todos that are already done or completed;
+{"selector": null} otherwise (the list of todos, including a list that also shows done ones).
+```
+
+| phrase | expected (new prompt) | outcomes | met |
+|---|---|---|---|
+| show todos | list | list x6 | yes |
+| list my todos | list | list x6 | yes |
+| what are my todos | list | list x6 | yes |
+| show me completed todos | completed | completed x6 | yes |
+| show all todos | all | list x6 | NO |
+| next todo | next | next x6 | yes |
+| what are my tasks | list | list x6 | yes |
+| show me my current tasks | list | list x6 | yes |
+| what are my active tasks | list | list x6 | yes |
+| list today's tasks | list | list x6 | yes |
+| tasks I'm actively working on | list | list x6 | yes |
+| what tasks do I have | list | list x6 | yes |
+| what's my next todo? | next | next x6 | yes |
+| show all my to-dos | all | list x6 | NO |
+| show all my todos | all | list x6 | NO |
+| show my to-dos including completed | all | list x6 | NO |
+| list all my to-dos, done ones too | all | list x6 | NO |
+| show everything on my to-do list | all | list x6 | NO |
+| show my completed to-dos | completed | completed x6 | yes |
+| show my done to-dos | completed | completed x6 | yes |
+| show my to-dos | list | list x6 | yes |
+| show my open to-dos | list | list x6 | yes |
+| what's on my to-do list | list | list x6 | yes |
+| what are all my open to-dos | list | list x6 | yes |
+| what's my first to-do | next | next x6 | yes |
+
+Rows meeting the bar: 19 of 25.
