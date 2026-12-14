@@ -27,7 +27,7 @@ xian approved these nine for the first entry, to go to current beta users first.
 5. Piper shows the exact GitHub change before writing it; a no changes nothing.
 6. Upload a Word file and have Piper read it.
 7. GitHub through Piper's own App, and it stays connected.
-8. Every delete asks first.
+8. Every delete asks first. **Hold (12-13 evening):** issue 2675 (open) shows a numbered to-do delete in chat ("delete todo 1") that deleted at once without asking. PPM ruled that a numbered delete always asks first. Until 2675 closes and is served, word it to name only the deletes served asking first (the delete dialogs), or hold the line.
 9. A daily spending limit on your own key. **Hold:** served on an Anthropic key only, and 2547 is open. It goes in after the OpenAI turn reads the limit message, or worded to what's served.
 
 Dropped: the 067 pre-beta row, sign in with any case ("usually"), the password rule, the persona edit. The rows below are the full candidate list, kept for reference.
