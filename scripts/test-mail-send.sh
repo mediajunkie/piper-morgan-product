@@ -35,7 +35,7 @@ SRC_SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
 # mail-send.sh runs the #1691 / #1845 / #1616 guards out of $REPO/scripts, so each clone needs them (untracked).
 # v4_route_hint.py too (CIO 12-09): without it python exits 2, which mail-send.sh reads as the v4 refusal, so
 # every send in this harness was refused from 11-23 (when the check became a refusal) until this line.
-clone(){ git clone -q "$ORIGIN" "$T/$1"; mkdir -p "$T/$1/scripts"; cp "$SRC_SCRIPTS"/check_autoclose_keywords.py "$SRC_SCRIPTS"/mailbox_bearer_lint.py "$SRC_SCRIPTS"/mailbox_filename_lint.py "$SRC_SCRIPTS"/stamp_check.py "$SRC_SCRIPTS"/draft_births.py "$SRC_SCRIPTS"/session_trailers.sh "$SRC_SCRIPTS"/v4_route_hint.py "$SRC_SCRIPTS"/roster_name_check.py "$T/$1/scripts/"; }   # a fresh worktree-clone = one agent
+clone(){ git clone -q "$ORIGIN" "$T/$1"; mkdir -p "$T/$1/scripts"; cp "$SRC_SCRIPTS"/check_autoclose_keywords.py "$SRC_SCRIPTS"/mailbox_bearer_lint.py "$SRC_SCRIPTS"/secret_shapes.py "$SRC_SCRIPTS"/mailbox_filename_lint.py "$SRC_SCRIPTS"/stamp_check.py "$SRC_SCRIPTS"/draft_births.py "$SRC_SCRIPTS"/session_trailers.sh "$SRC_SCRIPTS"/v4_route_hint.py "$SRC_SCRIPTS"/roster_name_check.py "$T/$1/scripts/"; }   # a fresh worktree-clone = one agent
 
 echo "── T1: happy-path add (memo lands on origin/main) ──"
 clone wtA
