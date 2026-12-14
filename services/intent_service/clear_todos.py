@@ -331,7 +331,9 @@ def _render_unresolved_reply(
     if len(listing_pool) > 10:
         lines.append(f"…and {len(listing_pool) - 10} more.")
     if picked:
-        lines.append("Nothing has been changed. Say it again with the right name or number.")
+        from services.intent_service.todo_handlers import NOTHING_CHANGED_SAY_AGAIN
+
+        lines.append(NOTHING_CHANGED_SAY_AGAIN)
     # #2318 (CXO 11-07 12:47, option (a)): with nothing changed the caller ends on
     # the verb-neutral armed question over the rows shown (the verb question
     # follows the bound line), so the rows come back as rows.
@@ -443,6 +445,27 @@ async def run_clear_todos(
             },
             requires_clarification=armed,
         )
+    if unresolved and not _no_list and picked and _is_positional(unresolved[0]):
+        # Issue 2675 (CXO 01M9TK4M64): part resolved, a position did not; the list as
+        # it stands with its true count, as complete and delete say it. Arms nothing.
+        mixed = todo_handlers._partly_resolved_reply(
+            unresolved[0],
+            ordinal_pool,
+            name_pool,
+            _CLEAR_NOUN_LITERAL,
+            session_id,
+            principal or todo_user_id,
+        )
+        if mixed is not None:
+            return IntentProcessingResult(
+                success=True,
+                message=mixed,
+                intent_data={
+                    "category": category,
+                    "action": intent.action,
+                    "router_targets": True,
+                },
+            )
     if unresolved and _no_list and any(_is_positional(t) for t in unresolved):
         # Issue 2046 (CXO line 1): positions with no numbered list shown get
         # the list, numbered and bound — never "There's no number 1". The verb

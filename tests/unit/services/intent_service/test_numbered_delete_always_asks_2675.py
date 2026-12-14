@@ -476,6 +476,31 @@ def test_a_dropped_batch_confirm_gets_cxos_line_without_a_title():
     note = set_aside_note(batch, {"question": delete_confirm_question("c")})
     assert note == "I've set aside the earlier question about those to-dos."
     assert isinstance(note, SetAsideNote)
+    # CXO (mail 01M9TK4M64): one word by kind when the dropped batch was reminders.
+    reminders = DroppedConfirmNote("I haven't deleted those 2.", ["a", "b"], "reminder")
+    assert set_aside_note(reminders, {"question": delete_confirm_question("c")}) == (
+        "I've set aside the earlier question about those reminders."
+    )
+
+
+@pytest.mark.asyncio
+async def test_a_partly_resolved_ask_lists_what_is_open_now_with_the_true_count(
+    monkeypatch, service, todos
+):
+    """CXO (mail 01M9TK4M64): "mark 1 and 4 done" after three lines were shown and a
+    fourth added. Nothing changes, the head and the list are of the four open now, and
+    the 10-06 closing words stay last."""
+    sid = _session()
+    _show_the_list(sid, todos)
+    todos["todos"].append(_todo("added later"))
+    reply = await _say(
+        monkeypatch, service, sid, "mark 1 and 9 done", ["1", "9"], action="complete_todo"
+    )
+    assert todos["completed"] == []
+    lines = reply.message.splitlines()
+    assert lines[0] == "There's no number 9 in your to-dos. You have 4:"
+    assert len([line for line in lines if line[:1].isdigit()]) == 4
+    assert lines[-1] == "Nothing has been changed. Say it again with the right name or number."
 
 
 def test_the_set_aside_line_opens_the_reply_and_the_question_closes_it():

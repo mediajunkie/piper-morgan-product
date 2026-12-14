@@ -429,6 +429,10 @@ def _grouped_line_target(
     return line if len(line) > 1 else None
 
 
+# CXO 2026-10-06 (flaw 1), verbatim: some targets resolved and nothing holds the rest.
+NOTHING_CHANGED_SAY_AGAIN = "Nothing has been changed. Say it again with the right name or number."
+
+
 def gone_line_number(token: str, slots: Sequence[Optional[Todo]]) -> Optional[str]:
     """Issue 2675 (Arch 2026-12-14): the number, as a string, when ``token`` names one
     line of the shown list whose item is gone ("2", "#2", or "last" when the last shown
@@ -1232,6 +1236,20 @@ class TodoIntentHandlers:
                 principal or user_id,
                 offer_service,
             )
+        if unresolved and picked and _is_positional(unresolved[0]):
+            mixed = self._partly_resolved_reply(
+                unresolved[0],
+                ordinal_pool,
+                name_pool,
+                conversation_noun(
+                    intent.original_message or ctx.get("original_message"),
+                    numbered.kind if numbered is not None else None,
+                ),
+                session_id,
+                principal or user_id,
+            )
+            if mixed is not None:
+                return mixed, False
         if unresolved:
             # CXO string 4: nothing changes; name the list actually searched;
             # show it numbered (which grounds the next ordinal), cap 10.
@@ -1252,9 +1270,7 @@ class TodoIntentHandlers:
                 # CXO 2026-10-06 (flaw 1): some targets DID resolve, but nothing holds
                 # the rest of the ask — a one-item answer would complete ONE item and
                 # silently drop the others. Promise only what the state holds (#1766).
-                lines.append(
-                    "Nothing has been changed. Say it again with the right name or number."
-                )
+                lines.append(NOTHING_CHANGED_SAY_AGAIN)
             # CXO 2026-10-06 (flaw 2): "the numbered list last shown" is the rows ON
             # SCREEN — record only the capped slice, so ordinal 11 can never ground
             # against a row the user never saw.
@@ -1677,6 +1693,12 @@ class TodoIntentHandlers:
                 principal or user_id,
                 offer_service,
             )
+        if unresolved and picked and _is_positional(unresolved[0]):
+            mixed = self._partly_resolved_reply(
+                unresolved[0], ordinal_pool, name_pool, noun, session_id, principal or user_id
+            )
+            if mixed is not None:
+                return mixed, False
         if unresolved:
             # Same unresolved reply as complete_todo's; nothing changes.
             shown_still = filled_slots(ordinal_pool)  # issue 2675: no empty slots listed
@@ -1693,9 +1715,7 @@ class TodoIntentHandlers:
             if len(listing_pool) > 10:
                 lines.append(f"…and {len(listing_pool) - 10} more.")
             if picked:
-                lines.append(
-                    "Nothing has been changed. Say it again with the right name or number."
-                )
+                lines.append(NOTHING_CHANGED_SAY_AGAIN)
             shown = listing_pool[:10]
             self._remember_numbered_list(
                 session_id,
@@ -2105,6 +2125,35 @@ class TodoIntentHandlers:
             session_id,
             principal,
             offer_service,
+            opening=positional_miss_head(token, slots, noun_plural(noun), count),
+        )
+
+    def _partly_resolved_reply(
+        self,
+        token: str,
+        slots: Sequence[Optional[Todo]],
+        name_pool: List[Todo],
+        noun: str,
+        session_id: Optional[str],
+        principal: Any,
+    ) -> Optional[str]:
+        """Issue 2675 (CXO 2026-12-14, mail 01M9TK4M64): part of an ask resolved and a
+        position did not ("mark 1 and 9 done"). The true-count rule reaches this reply
+        too: the list as it stands from the same builder, the head counted from it, and
+        CXO's 10-06 closing words kept. Recorded as the session's numbered list; arms
+        nothing and changes nothing. None when there is nothing of that kind to list
+        (the caller's older reply stands)."""
+        from services.intent_service.reminder_copy import noun_plural
+
+        count = len(self._no_list_lines(name_pool, noun))
+        if not count:
+            return None
+        return self._no_list_ordinal_reply(
+            name_pool,
+            noun,
+            NOTHING_CHANGED_SAY_AGAIN,
+            session_id,
+            principal,
             opening=positional_miss_head(token, slots, noun_plural(noun), count),
         )
 

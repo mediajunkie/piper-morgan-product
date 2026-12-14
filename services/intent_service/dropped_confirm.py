@@ -47,8 +47,9 @@ ends it::
 
 When the new ask is about the same item, nothing is added (the 2513 rule: the fresh
 question is the reply's close and a line about the old one would be noise). A dropped
-batch confirm followed by a new ask opens with CXO's line without a title (mail
-01M9THPGW1): ``I've set aside the earlier question about those to-dos.``
+batch confirm followed by a new ask opens with CXO's line without a title (mails
+01M9THPGW1 and 01M9TK4M64): ``I've set aside the earlier question about those to-dos.``
+("those reminders" when the batch was reminders).
 """
 
 from __future__ import annotations
@@ -56,7 +57,11 @@ from __future__ import annotations
 from typing import Any, Dict, Optional, Sequence, Tuple
 
 from services.intent_service.floor_write_ask import complete_confirm_question
-from services.intent_service.reminder_copy import delete_confirm_question
+from services.intent_service.reminder_copy import (
+    conversation_noun,
+    delete_confirm_question,
+    noun_plural,
+)
 
 _SLOT = "\x00"
 
@@ -86,9 +91,12 @@ def set_aside_line(title: str) -> str:
     return f'I\'ve set aside the earlier question about "{title}".'
 
 
-# CXO's words (2026-12-14, mail 01M9THPGW1), verbatim: a dropped BATCH confirm on a
-# turn that armed a new ask. No title; same placement as the one-item line.
-SET_ASIDE_BATCH_LINE = "I've set aside the earlier question about those to-dos."
+def set_aside_batch_line(noun: str = "todo") -> str:
+    """CXO's words (2026-12-14, mails 01M9THPGW1 and 01M9TK4M64), verbatim: a dropped
+    BATCH confirm on a turn that armed a new ask. No title; "those to-dos", or "those
+    reminders" when the dropped batch was reminders. Same placement as the one-item
+    line."""
+    return f"I've set aside the earlier question about those {noun_plural(noun)}."
 
 
 class SetAsideNote(str):
@@ -111,20 +119,23 @@ def set_aside_note(
     if new is not None and tuple(new.titles) == titles:
         return None
     if len(titles) > 1:
-        return SetAsideNote(SET_ASIDE_BATCH_LINE)
+        return SetAsideNote(set_aside_batch_line(getattr(dropped, "noun", "todo")))
     return SetAsideNote(set_aside_line(titles[0]))
 
 
 class DroppedConfirmNote(str):
     """The line for a dropped confirm. A ``str``, so it rides the reply's existing
     suffix rail unchanged; its type tells :func:`finish_reply` to remove the reply's
-    closing question first. ``titles`` holds what the confirm was going to change."""
+    closing question first. ``titles`` holds what the confirm was going to change;
+    ``noun`` is the kind its question named ("todo" or "reminder")."""
 
     titles: Tuple[str, ...]
+    noun: str
 
-    def __new__(cls, line: str, titles: Sequence[str]) -> "DroppedConfirmNote":
+    def __new__(cls, line: str, titles: Sequence[str], noun: str = "todo") -> "DroppedConfirmNote":
         note = super().__new__(cls, line)
         note.titles = tuple(t for t in titles if t and t.strip())
+        note.noun = noun
         return note
 
 
@@ -191,7 +202,8 @@ def dropped_confirm_note(pending_offer: Optional[Dict[str, Any]]) -> Optional[Dr
     if op is not None and len(texts) > 1:
         n = len(texts)
         line = not_deleted_those_line(n) if op == "delete" else not_marked_those_done_line(n)
-        return DroppedConfirmNote(line, texts)
+        # The kind is read from the batch question's own words (it names its noun).
+        return DroppedConfirmNote(line, texts, conversation_noun(offer.get("question"), None))
     return note_from_ask(offer.get("question"))
 
 
