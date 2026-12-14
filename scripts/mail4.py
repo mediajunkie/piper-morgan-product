@@ -662,7 +662,11 @@ def unread_for(msgs, role, start, seen):
 # back-dated line written later can't enter. The timestamp compare stays as a second belt, and a
 # line whose time doesn't compare is skipped. If the pin isn't in this clone's history, nothing counts.
 ACK_READ_SINCE = "2026-12-12T15:48:56-08:00"
-ACKS_PIN = "5d6bdf7148a3a64eb89fb5e80d11036f322140a9"  # committed 2026-12-12T15:48:17-08:00
+# ACK_READ_SINCE is the commit time of 33ce8c5e49 (`git log -1 --format=%cI 33ce8c5e49`, this repo).
+# ACKS_PIN, from the mail repo: `git log -1 --format='%H %cI' --until=<ACK_READ_SINCE> origin/main -- acks/`
+# printed 5d6bdf7148a3a64eb89fb5e80d11036f322140a9 2026-12-12T15:48:17-08:00 (CIO, 12-14). Both are
+# constants on purpose (HOST 01M9TXQ02V): a lookup at send time would move with a rewritten history.
+ACKS_PIN = "5d6bdf7148a3a64eb89fb5e80d11036f322140a9"
 
 
 def acked_before_read_rule(tip, role):

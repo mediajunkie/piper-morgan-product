@@ -302,3 +302,10 @@ def test_a_line_without_an_offset_is_skipped_not_a_crash(mail4, monkeypatch, tmp
     )
     assert _send(mail4, tmp_path) == 2
     assert sent == []
+
+
+def test_the_cutoff_and_the_pin_are_fixed_constants(mail4):
+    """HOST 01M9TXQ02V: neither may slide. The cutoff is 33ce8c5e49's commit time; the pin is the
+    mail repo's last acks/ commit at or before it, by full sha."""
+    assert mail4.ACK_READ_SINCE == "2026-12-12T15:48:56-08:00"
+    assert mail4.ACKS_PIN == "5d6bdf7148a3a64eb89fb5e80d11036f322140a9"
