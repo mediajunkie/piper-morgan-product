@@ -325,6 +325,11 @@ def main(argv=None):
     regenerate_manifest(role)
     paths += [str(ledger.relative_to(ROOT)), f"mailboxes/{role}/inbox/{MANIFEST}"]
     subject = f"mail({role}): archive-unread, {len(moves)} of {len(files)} old v3 inbox files (before {before}); {len(kept)} kept back"
+    print(
+        f"archive-v3-inbox: sending {len(paths)} paths through mail-send.sh. A large pile takes ten "
+        "minutes or more. Run no git command in this worktree until this exits (Lead 01M9V4FAD8).",
+        flush=True,
+    )
     rc = send(paths, subject)
     if rc != 0:
         # Arch 01M9TZ2D5M, required 2: a failed send leaves the inbox, the ledger and the MANIFEST as
