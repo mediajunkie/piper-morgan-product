@@ -74,3 +74,29 @@ def test_unreadable_input_is_silent():
     no_response = json.dumps({"tool_input": {"command": "gh issue list --limit 2"}})
     r = subprocess.run(["bash", str(HOOK)], input=no_response, capture_output=True, text=True)
     assert r.returncode == 0
+
+
+def test_a_quoted_jq_pipe_stays_in_its_word():
+    """Arch 01M9TZ1GE2: the cohort's commonest form was silent when split by regex."""
+    cmd = "gh issue list --limit 3 --json number -q '.[] | .number'"
+    assert run(cmd, "1\n2\n3\n")[0] == 2
+    assert run(cmd + " | head -3", "1\n2\n3\n")[0] == 0
+
+
+def test_a_printed_count_is_read_as_the_count():
+    assert run("gh issue list --limit 3 --json number -q length", "3\n")[0] == 2
+    assert run("gh issue list --limit 3 --json number -q length", "2\n")[0] == 0
+
+
+def test_a_limit_inside_quotes_is_not_the_flag():
+    assert run("gh search issues 'say --limit 2 here'", lines(2))[0] == 0
+    assert run("gh search issues 'say --limit 2 here'", lines(30))[0] == 2
+
+
+def test_newline_and_and_separate_commands():
+    assert run("cd /x\ngh pr list -L 2", lines(2))[0] == 2
+    assert run("gh pr list -L 2 && echo ok", "ok\n")[0] == 0
+
+
+def test_unbalanced_quotes_are_silent():
+    assert run("gh issue list --limit 2 -q '.[", lines(2))[0] == 0

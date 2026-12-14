@@ -16,7 +16,7 @@ parses as one, else as non-empty lines. Silent on anything it can't read.
 """
 
 import json
-import re
+import shlex
 import sys
 
 # gh's own defaults, read from each command's --help on gh 2.103.3 (CIO 12-14): 30 for issue/pr/release/search,
@@ -32,33 +32,58 @@ DEFAULTS = {
     ("search", "commits"): 30,
     ("search", "repos"): 30,
 }
-LIMIT = re.compile(r"(?:--limit|-L)(?:=|\s+)(\d+)")
-SPLIT = re.compile(r"\|\||&&|;|\n")
+OPERATORS = set(";|&\n")
+
+
+def tokens_of(command):
+    """Shell tokens, quoting kept (Arch 01M9TZ1GE2: a quoted `-q '.[] | .number'` must stay one
+    word). Operators come back as their own tokens; a newline is one too. None if it won't parse."""
+    lex = shlex.shlex(command, posix=True, punctuation_chars=";|&\n()<>")
+    lex.whitespace = " \t\r"
+    lex.whitespace_split = True
+    try:
+        return list(lex)
+    except ValueError:
+        return None
+
+
+def is_operator(tok):
+    return tok != "" and set(tok) <= OPERATORS
 
 
 def last_gh_stage(command):
-    """The gh call if it is the last pipeline stage of the last command, else None."""
-    last_cmd = SPLIT.split(command)[-1]
-    stages = [s.strip() for s in last_cmd.split("|")]
-    stage = stages[-1] if stages else ""
-    words = stage.split()
-    if not words or words[0] != "gh":
+    """Tokens of the gh call if it is the last pipeline stage of the last command, else None."""
+    toks = tokens_of(command)
+    if not toks:
+        return None
+    stage = []
+    for tok in toks:
+        if is_operator(tok):
+            stage = []  # a pipe starts a new stage; ;, &&, || and newline start a new command
+        else:
+            stage.append(tok)
+    if not stage or stage[0] != "gh":
         return None
     return stage
 
 
 def limit_for(stage):
-    m = LIMIT.search(stage)
-    if m:
-        return int(m.group(1))
-    words = stage.split()
-    return DEFAULTS.get(tuple(words[1:3]))
+    for i, tok in enumerate(stage):
+        if tok in ("--limit", "-L") and i + 1 < len(stage) and stage[i + 1].isdigit():
+            return int(stage[i + 1])
+        for flag in ("--limit=", "-L"):
+            if tok.startswith(flag) and tok[len(flag) :].isdigit():
+                return int(tok[len(flag) :])
+    return DEFAULTS.get(tuple(stage[1:3]))
 
 
-def count_rows(out):
+def count_rows(out, stage):
+    """Rows printed. A lone integer under a `-q`/`--jq`/`--template` is a printed count (`-q length`)."""
     text = out.strip()
     if not text:
         return 0
+    if text.isdigit() and any(t in ("-q", "--jq", "-t", "--template") for t in stage):
+        return int(text)
     try:
         data = json.loads(text)
         if isinstance(data, list):
@@ -88,7 +113,7 @@ def main():
     out = stdout_of(event.get("tool_response"))
     if not limit or out is None:
         return 0
-    rows = count_rows(out)
+    rows = count_rows(out, stage)
     if rows != limit:
         return 0
     print(
