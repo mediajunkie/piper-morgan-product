@@ -1421,3 +1421,13 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **New and open, owner:lead:** 2658 (/health shows the revision), 2660 (the 904 word list), 2661 (redaction forms, not for the next promotion).
 - **Rows to mark when they close:** 2641 (blocked), 2580 steps, 2582 step 2, 2622 (OWED 2622-feedback-context), 2618 (xian's phone check), 2647.
 - **Standing:** `epic-close-0.9.x`. Owed by Thu 12-17: the 2063 packet with Docs, and the first Thursday checkbook.
+
+## Now (12-13 21:35 STOP)
+
+- **Plan:** Total 412, matching GraphQL. Headings: PUB 28, H 58, D 36, C 44, V 77, E 47, M 7, T 26, Doc 25, Dist 11, Q 53 (sum 412). Map v395, `1797226508-0bc1` (next base_version).
+- **Closed and marked 12-13:** 2659, 2622, 2670, 2652, 2650, 2618, 2590, 2655. Filed or placed: 2662 to 2670, 2675.
+- **On beta, served reads left (mark each as it closes):** promotion one 249306d235 carried 2651, 2640, 2643, 2653 and 2647; promotion two 1e05be911a carried 2658, 2661 and 2610 item 1. Lead's 2651 rounding fix (8b7875c014) waits for the next window.
+- **2675 (V):** the numbered to-do delete skips the question. Acceptance: always ask (PPM 01M9SE1AD1; CXO, Arch and HOST agree). Lead diagnoses at the 12-14 START. Its close gates 2439 line 8 and Ship 073's delete line.
+- **2439:** nine lines approved by xian. Left: xian's wording, Comms's fact-check, and line 9 until the OpenAI turn reads the limit (2547). Label owner:ppm, because no owner:comms label exists.
+- **Mail:** read-before-send is on. The 48 old acked mails need `--ignore-unread` with a reason (used once, 01M9SE1AD1).
+- **Still blocked:** P1 and P2 (on D4 2556); 2663 (Lead, after hardening item 1); 2532 v0.9.0.1 (PZ prepares the line, xian pushes the tag; both promotions are done, so it's ripe for PZ). The 2063 packet and the first checkbook are owed Thu 12-17.
