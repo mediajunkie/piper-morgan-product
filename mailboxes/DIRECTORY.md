@@ -49,7 +49,7 @@ so a replier never has to consult a routing table or guess. Standard (the canoni
 `~/Development/designinproduct/docs/conventions/mail-frontmatter.md`.
 
 - **Sender**: always set it, to your own inbox. Piper Morgan roles use
-  `reply-to: piper-morgan-product:mailboxes/{your-slug}/inbox/` (trailing slash). Example, Docs:
+  `reply-to: piper-morgan-product:mailboxes/{role}/inbox/` (trailing slash; `{role}` is the mailbox folder, e.g. `exec`, not the log slug `exec-code`). Example, Docs:
   `reply-to: piper-morgan-product:mailboxes/docs/inbox/`.
 - **Replier**: deliver to the memo's `reply-to` path (commit and push to that repo's `main`, per the
   cross-repo steps below when the repo is not this one). If the field is missing, use the destination
