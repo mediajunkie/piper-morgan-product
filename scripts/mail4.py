@@ -657,23 +657,29 @@ def unread_for(msgs, role, start, seen):
 # unread on every send. Measured 12-14 over the 29 overrides since batch 1 landed: 21 named only
 # such mail. Each seat then overrode every send, and a truly unread mail would hide in that list.
 # So an ack written before the cutoff counts as a read for this check; nothing after it does.
+# Arch 01M9TXJVT4: ack lines are plain text any seat can commit, so the logs are read at a pinned
+# mail-repo commit (the last one touching acks/ at or before the cutoff), not at the tip; a
+# back-dated line written later can't enter. The timestamp compare stays as a second belt, and a
+# line whose time doesn't compare is skipped. If the pin isn't in this clone's history, nothing counts.
 ACK_READ_SINCE = "2026-12-12T15:48:56-08:00"
+ACKS_PIN = "5d6bdf7148a3a64eb89fb5e80d11036f322140a9"  # committed 2026-12-12T15:48:17-08:00
 
 
 def acked_before_read_rule(tip, role):
-    """Ids `role` acked before ACK_READ_SINCE (the ack log's timestamp column, compared as times)."""
+    """Ids `role` acked before ACK_READ_SINCE, read from acks/<role>.log at ACKS_PIN."""
+    if git("merge-base", "--is-ancestor", ACKS_PIN, tip, check=False).returncode != 0:
+        return set()
     cut = dt.datetime.fromisoformat(ACK_READ_SINCE)
     out = set()
-    for line in (show(tip, f"acks/{role}.log") or "").splitlines():
+    for line in (show(ACKS_PIN, f"acks/{role}.log") or "").splitlines():
         parts = line.split(" ", 3)
         if len(parts) < 3:
             continue
         try:
-            when = dt.datetime.fromisoformat(parts[1])
-        except ValueError:
+            if dt.datetime.fromisoformat(parts[1]) < cut:
+                out.add(parts[0])
+        except (ValueError, TypeError):
             continue
-        if when < cut:
-            out.add(parts[0])
     return out
 
 
