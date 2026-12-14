@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Handoff rewrite 2026-12-13 19:29 PST** (restart onto Claude Code 2.1.346, xian's go via Pard; mid-day, not a STOP). Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. **Today's log is open:** `dev/2026/12/13/2026-12-13-0601-exec-code-log.md` (resume it; DAY-CLOSED not written yet; the 22:01 STOP closes it).
+**Rewritten at the 12-13 STOP (22:01 PST).** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,33 +8,25 @@
 
 **Clock rule:** no estimated minutes anywhere (stamp-check refuses a minute written with an x). Quoted heredocs only. Never `git add` or `git mv` a mailbox file.
 
-## Resume here (12-13 evening, at the restart)
-- **Promotion one:** xian's snapshot `vs_MX2q1QVnaM9t0b6LPmpVMRK` created 2026-12-14T02:47:50Z (18:47:50 PST), relayed to Lead (01M9S7DA83, 01M9S98PFD). Lead holds code pushes to main until it finishes (01M9S8TN66; log, state and mail pushes are fine). Wait for Lead's done mail, then HOST's post-serve reads. The six held landings, promotion two, and Web's OpenAI turn move to Mon 12-14.
-- **2577:** `beta-rollback` exists (xian, sole reviewer; the misnamed `beta-rollbacks` is deleted, gh api checked). HOST reads it (01M9S9MAYB), including whether `can_admins_bypass: true` stays; then xian mints the token (`-x 8760h`, FLY_API_TOKEN_BETA_ROLLBACK in that environment, masked form to HOST).
-- **2618 and 2590:** Web's emulated phone read passed and CXO passed it (01M9S9F7Q4); Lead closes both. Remove the card if it's still on the rollup.
-- **2611:** xian ran the listing (no unmasked string; output in session only). Web's allow still has `Read(~/.pipe…ials.txt)`, which xian couldn't find; I asked HOST for the exact text to give him. Lead's and PZ's edits are confirmed.
-- **xian asked why only he runs fly.** Answered: his org-wide login, and the 12-07 shared deny. The levers are an app-scoped read token, or scripted one-click workflows; both are HOST custody decisions. I offered to have HOST propose one, and he hasn't answered.
-- **Done today:** 2598 (14 files moved private, filename scan 0, filename check on main 249306d235); phone check 2618/2590 moved to Web emulation (CXO ruling 01M9S8P49B); talks: Comms waits on xian's yes to seven items plus the Nat Geo URL (Comms log 11:31); Ship 073 is Tue 12-15 (xian writes Mon).
-- **Rollup v1522** (published 1552): Your hand has 11 cards on top, and the rest folded (see the walk below).
-- **My slips today:** CLAUDE.md over the size cap (main red about 25 min; now gated), a reply-to folder that doesn't exist (now refused by the script), and a reply misaddressed to HOST. Memories saved.
+## Resume here (written at the 12-13 STOP, 22:01)
+- **Both promotions served 12-13:** one at 19:39 (249306d235, b2651split applied), two at 20:22 (1e05be911a, no migration). Arch validated both; HOST rows 43 and 44. /health's alembic_revision reads b2651split (the head). Holds lifted.
+- **Next window (Mon 07:00):** Lead's 2651 rounding fix 8b7875c014 (CXO: rows must sum to the total). Lead's START: diagnose 2675 (numbered to-do delete without a question) with 2660; CXO: always ask; HOST: no hold, reads the fix.
+- **xian's hand, all carded (rollup v1526):** (1) 2577: bypass off, deployment branches main-only, deny `Bash(gh api *pending_deployments*)` in ~/.claude-pm/settings.json; HOST re-reads; then the token. (2) 2611: delete Web's line by text (`ials.txt`); listing should show 30 not 31. (3) Tag ruleset `v0.9 release tags` (HOST confirmed the settings; reads live after save); then PZ preps v0.9.0.1 and I hand him the push. (4) Counts run (`beta_counts_names_only`), output to HOST. (5) OpenAI sitting: ready now (test names served).
+- **Ship 073:** outline line 53 carries a 2675 caution ("every delete asks first" not true while open); Comms told (01M9SEC8HA). xian writes Mon, publishes Tue.
+- **Unanswered from xian:** the fly question (HOST could propose an app-scoped read token or one-click workflows); 2136 (non-admin seat identity) for xian and PPM to place.
+- **Slips 12-13 evening:** reads through a pipe and into a file (ack refused twice); re-read plain each time. The tag ruleset wasn't carded from HOST's 12-12 ask; the counts run had dropped off the card.
 
-## Sun 12-13 START
-1. Bump the rollup with `scripts/exec-rollup-bump.py --new-day`; title "Sunday 13 December"; Saturday's feed to Yesterday, drop Friday's.
-2. Closes at 22:01 Sat: docs and cio open; the other eight seats closed.
-3. **Sunday's promotion, in this order:** (a) HOST's second 2582 read (at or after 23:12 Sat, or at START); (b) when HOST says it is mailed and Lead is ready, ask xian for the snapshot (card on the rollup: `fly volumes list`, `snapshots create`, `snapshots list`, all with FLY_NO_UPDATE_CHECK=1), relay his `snapshots list` line to Lead; (c) Lead's precheck, then the promotion carrying 2651 (`b2651split`, xian: "Yes it can go out tomorrow."), 2640, 2643, 2653, plus 2532, 2652, 2647, 2650; no 2655 commit. Arch validates (alembic diff `b2651split` alone); HOST's five post-serve reads (01M9PVHM57); 2643's served read needs xian's counts run (`never_connected_older_than_2_days`), 2640's needs the `holding_markup` and credential-name counts (expected 0).
-4. **First self-host tag v0.9.0.1** after the promotion: card the tag ruleset (xian sets it, HOST reads it, no bypass), then xian's push line from PZ's route. Subdots for these; the third digit is reserved for meaningful epic completions.
-5. CIO step 7 (archive the old hooks) is due at CIO's 16:07 fire.
-6. Ship 073 ("Doors Open"): outline at docs/public/comms/drafts/weekly-ship-073-draft-2026-12-11.md. xian writes prose after his weekend blog post; his first look gates the Comms handoff; publishes Tue 12-15.
+## Mon 12-14 START
+1. Bump the rollup with `--new-day`; Sunday's feed to Yesterday, drop Saturday's.
+2. Closes at 22:01 Sun: docs, cio, pa open; the other seven closed.
+3. **Whenever walk** (first Monday): each folded card: do it, drop it, or hand it to a seat.
+4. Walk xian's five cards above when he sits down.
 
 ## Whenever fold: no graveyard (xian 12-13 evening)
 xian, 12-13: "let's just make sure whenever doesn't become a graveyard." The rollup's Your hand keeps this week's cards on top, and the rest sit folded under "Whenever you like". **Every Monday START, walk each folded card:** do it (it moves up with a reason), drop it (ask the owning seat whether it still matters, and remove it if not), or hand it to a seat (if a rule no longer requires xian). A card folded for two Mondays running goes to xian as a one-line keep-or-drop. First walk: Mon 12-14 START.
 
-## xian's hand items (all carded on the rollup)
-- Three settings deletions (Lead's ssh/scp BatchMode lines; PZ's `Bash(scripts/deploy-mcp.sh)` keeping `--dry-run`; Web's `Read(~/.piper-shared/web-agent-alpha-credentials.txt)` allow), then HOST re-runs the 2611 listing.
-- 2577: create environment `beta-rollback` (xian sole reviewer), HOST reads, then the deploy token (`-x 8760h`) as `FLY_API_TOKEN_BETA_ROLLBACK`, masked form to HOST.
-- 2468 sitting with PZ (fly ssh route, never the local DB).
-- OpenAI Terms test (fresh account, OpenAI key only, $4 daily limit, remove and revoke after); then Comms finishes the Terms provider line after Web's served turn.
-- 2618 phone check; 2267 email sign-in check; MCP app deploy; optional 2622 purge --write; remaining vendor facts; board; 2600 repo.
+## xian's hand items
+- This week's five are under Resume here. Folded on the rollup: 2468 sitting with PZ, 2267 email sign-in, MCP app deploy, optional 2622 purge --write, vendor facts (2063, before 12-17), board fields, 2600 repo.
 
 ## Waiting on xian's word (walk when the hand items clear)
 - 1.0 scope line; posture paper; board fields; phone login; Medium skim (Docs suggests dropping it); P3 sooner? (projects plan; nothing required).
