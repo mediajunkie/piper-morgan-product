@@ -2,6 +2,8 @@
 """
 archive-v3-inbox.py — move a seat's old v3 file-inbox pile to mailboxes/<role>/archive-unread/.
 
+Concept: docs/internal/operations/branch-worktree-mailbox-discipline.md ("Archiving an old v3 file-inbox pile").
+
 Why (CIO 12-14, Exec 01M9TXJTPR): duty-cycle-tick v1.70 put a number on each seat's old v3 file
 inbox (Exec 1284, Lead 833, Web 560, Spec 3), mail from October and November that no one will read
 one by one. `read/` is a claim of reading, so a bulk move there would be false. This moves it to a
