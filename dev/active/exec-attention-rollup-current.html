@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Sunday 13 December</h1>
-<p class="meta">Exec · v1521, rebuilt 19:09 PST Sun 12-13 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1522, rebuilt 19:22 PST Sun 12-13 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -92,6 +92,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>19:22, off your card:</b> the phone check (2618, 2590). CXO ruled that Web&rsquo;s measured read at phone width (every field 16 px or more, every target 44 px or more) is enough. The first update is under way: Lead has your snapshot and is waiting only on a test run.</li>
 <li><b>19:09, names done:</b> HOST moved all seven profiles you approved and the October memo to the private repo and deleted them from the public tree (no history rewrite). A scan of all 58,285 tracked file names now finds 0 roster names. The file-name check passed Arch&rsquo;s read with one fix to make.</li>
 <li><b>18:57, Your hand trimmed:</b> the cards that matter this week are on top, the rest are folded under &ldquo;Whenever you like&rdquo;. HOST moved the five tester profiles out of the public tree; two more name questions are the third card.</li>
 <li><b>18:52, your answers:</b> the snapshot is taken (still finishing; Lead has its id). Yes to all three name choices (recorded; HOST does the move and designs the check). Talks: Comms did coordinate with Janus; it&rsquo;s waiting on your yes to seven items and one link (card under Your hand). Ship 073 is Tuesday.</li>
@@ -153,7 +154,7 @@
 
 <div class="card act">
 <ol>
-<li><b>DONE, one check left: the snapshot (vs_MX2q1QVnaM9t0b6LPmpVMRK) read &ldquo;waiting&rdquo; when you pasted it.</b> Re-run the last list command once and paste me its newest row when it reads &ldquo;created&rdquo;; Lead dispatches the first update if that comes by about 20:00. The steps, for next time: Database-changing updates need a restore point taken just before. In a terminal on Amber:
+<li><b>DONE: the snapshot (vs_MX2q1QVnaM9t0b6LPmpVMRK) is created and Lead has it; the first update is under way.</b> The steps, kept for next time: Database-changing updates need a restore point taken just before. In a terminal on Amber:
 <pre>FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db</pre>
 Copy the volume id it shows (starts <code>vol_</code>), then:
 <pre>FLY_NO_UPDATE_CHECK=1 fly volumes snapshots create VOLUME_ID -a piper-morgan-db</pre>
@@ -189,8 +190,6 @@ Then remove the &ldquo;Piper Morgan (seat)&rdquo; connector in claude.ai by hand
 <li><b>Deploy the MCP app, whenever you like (nothing urgent).</b> It carries three things. Your assistant is told when Piper couldn&rsquo;t read something, instead of being shown an empty list (2614). An old GitHub sign-in path is removed, with no change you&rsquo;d notice (2503). The image is about 2 GB smaller (2578). PZ checked it at 13:38: no database change is waiting, so the new deploy check (2504) should pass on its first real run, and the old machine keeps serving until the new one is healthy. Same as on 12-04: open <span class="url">https://github.com/mediajunkie/piper-morgan-product/actions/workflows/fly-deploy.yml</span>, choose &ldquo;Run workflow&rdquo; on main, tick only the MCP box (<code>deploy_mcp</code>), and run it. Tell me when it&rsquo;s done, and PZ will check what your assistant sees.</li>
 <li><b>Signing in by email after setting a username (2267), a few minutes on a test account.</b> Lead&rsquo;s fix has a passing test, but no seat can sign in with an email and password (seats hold sessions, never passwords), so the check on beta is yours. On a test account: (1) set a username in Account Settings, (2) sign out, (3) sign in with the <i>email</i> and password. Tell me what the page said after each step, and whether you ended up signed in or on password reset. Web and PPM recommend this. A pass closes the issue, and a fail goes back to Lead. The other option is a new seat helper, which is only worth building if more email sign-in checks are coming. Issue: <span class="url">https://github.com/mediajunkie/piper-morgan-product/issues/2267</span></li>
 <li><b>Six vendor facts for the legal packet (2063), only you can see them; before 12-17, sooner is better.</b> Answer each in a word: (1) Google Analytics, Admin, Data retention: 2 months or 14? (/privacy says 2 years, which isn&rsquo;t one of Google&rsquo;s options.) (2) Does a sent Buttondown newsletter carry an unsubscribe link, and do invitations go through Buttondown? (3) Are data processing agreements accepted in Buttondown, Vercel and Google, and do they mention Standard Contractual Clauses? (4) Sentry: answered 17:21, not set (no sentence needed). (5) Is the Google Calendar sign-in screen verified, or still in testing, in the Cloud console? (6) Who reads support@pipermorgan.ai, and do deletions happen within the promised 14 days? Packet: <span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/legal-review-packet-2063-DRAFT-2026-12-11.md</span></li>
-<li><b>Phone check, 2 minutes (2618, and the earlier 2590).</b> On your phone, open each page and tap into a field. The fields, buttons and links should be easy to hit with a thumb, and the page shouldn&rsquo;t zoom in when you tap. Yes or no for each:
-<span class="url">https://beta.pipermorgan.ai/login</span><br><span class="url">https://beta.pipermorgan.ai/reset-password</span><br><span class="url">https://beta.pipermorgan.ai/setup</span></li>
 <li><b>Optional, two minutes: three counts on beta (HOST).</b> Numbers only, no names. They close two open checks: whether anything was typed into the old Work Items list, and whether any stored credential uses an older name that account erase would miss. In your terminal:
 <pre>FLY_NO_UPDATE_CHECK=1 fly postgres connect -a piper-morgan-db</pre>
 then at the prompt, one line at a time:
