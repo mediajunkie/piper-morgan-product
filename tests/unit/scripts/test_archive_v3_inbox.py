@@ -221,3 +221,12 @@ def test_the_same_verbs_addressed_elsewhere_still_move(av):
     memo(av, "lead-to-arch-2026-10-07.md", "from: lead\nto: arch\ncc: exec\nsubject: run the rows")
     _, moves, kept, _ = av.plan("exec", "2026-12-01", [])
     assert [p.name for p, _ in moves] == ["lead-to-arch-2026-10-07.md"] and kept == []
+
+
+def test_the_run_says_to_leave_git_alone_while_it_sends(av, capsys):
+    """Lead 01M9V4FAD8: a git fetch during the send's reconcile hit index.lock."""
+    memo(av, "lead-fyi-2026-10-05.md")
+    av.main(["--before", "2026-12-01"])
+    capsys.readouterr()
+    av.main(["--before", "2026-12-01", "--yes"])
+    assert "Run no git command in this worktree until this exits" in capsys.readouterr().out
