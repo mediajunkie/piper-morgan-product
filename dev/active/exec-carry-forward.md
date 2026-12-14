@@ -1,12 +1,21 @@
 # Exec carry-forward
 
-**Rewritten 2026-12-12 22:02 PST at STOP**. Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. Last session log: `dev/2026/12/12/2026-12-12-0601-exec-code-log.md` (closed).
+**Handoff rewrite 2026-12-13 19:29 PST** (restart onto Claude Code 2.1.346, xian's go via Pard; mid-day, not a STOP). Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`. **Today's log is open:** `dev/2026/12/13/2026-12-13-0601-exec-code-log.md` (resume it; DAY-CLOSED not written yet; the 22:01 STOP closes it).
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
 **Mail v4:** `python3 scripts/mail4.py inbox --role exec` every wake. Read, then ack, one id at a time, in place: never a loop, never read into a file. Since 12-12 mail4's `ack` refuses an id `read` never printed here (override `--unread-ok "why"`, logged). Send with `--require-read`; roles as separate args. A "cannot lock ref" fetch race reads NOT MEASURED: re-run. v3 memos (Janus, Pard) still land in `mailboxes/exec/inbox/`: read, then plain `mv` to `read/`.
 
 **Clock rule:** no estimated minutes anywhere (stamp-check refuses a minute written with an x). Quoted heredocs only. Never `git add` or `git mv` a mailbox file.
+
+## Resume here (12-13 evening, at the restart)
+- **Promotion one:** xian's snapshot `vs_MX2q1QVnaM9t0b6LPmpVMRK` created 2026-12-14T02:47:50Z (18:47:50 PST), relayed to Lead (01M9S7DA83, 01M9S98PFD). Lead holds code pushes to main until it finishes (01M9S8TN66; log, state and mail pushes are fine). Wait for Lead's done mail, then HOST's post-serve reads. The six held landings, promotion two, and Web's OpenAI turn move to Mon 12-14.
+- **2577:** xian made the environment, but it's named `beta-rollbacks` (with an s), and `fly-rollback.yml:202` wants `beta-rollback`. I asked xian to create `beta-rollback` and delete the s one; HOST reads it first (01M9S98XE5), and asked HOST whether `can_admins_bypass: true` is OK. No token until HOST's read.
+- **2611:** xian ran the listing (no unmasked string; output in session only). Web's allow still has `Read(~/.pipe…ials.txt)`, which xian couldn't find; I asked HOST for the exact text to give him. Lead's and PZ's edits are confirmed.
+- **xian asked why only he runs fly.** Answered: his org-wide login, and the 12-07 shared deny. The levers are an app-scoped read token, or scripted one-click workflows; both are HOST custody decisions. I offered to have HOST propose one, and he hasn't answered.
+- **Done today:** 2598 (14 files moved private, filename scan 0, filename check on main 249306d235); phone check 2618/2590 moved to Web emulation (CXO ruling 01M9S8P49B); talks: Comms waits on xian's yes to seven items plus the Nat Geo URL (Comms log 11:31); Ship 073 is Tue 12-15 (xian writes Mon).
+- **Rollup v1522** (published 1552): Your hand has 11 cards on top, and the rest folded (see the walk below).
+- **My slips today:** CLAUDE.md over the size cap (main red about 25 min; now gated), a reply-to folder that doesn't exist (now refused by the script), and a reply misaddressed to HOST. Memories saved.
 
 ## Sun 12-13 START
 1. Bump the rollup with `scripts/exec-rollup-bump.py --new-day`; title "Sunday 13 December"; Saturday's feed to Yesterday, drop Friday's.
