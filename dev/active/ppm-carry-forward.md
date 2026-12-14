@@ -1424,7 +1424,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 
 ## Now (12-13 21:35 STOP)
 
-- **Plan:** Total 412, matching GraphQL. Headings: PUB 28, H 58, D 36, C 44, V 77, E 47, M 7, T 26, Doc 25, Dist 11, Q 53 (sum 412). Map v395, `1797226508-0bc1` (next base_version).
+- **Plan:** Total 412, matching GraphQL. Headings: PUB 28, H 58, D 36, C 44, V 77, E 47, M 7, T 26, Doc 25, Dist 11, Q 53 (sum 412). Map v396, `1797258944-6e39` (next base_version); 12-14 06:34 Total 413 (2674 in E, 2676 in Q, 2523 closed).
 - **Closed and marked 12-13:** 2659, 2622, 2670, 2652, 2650, 2618, 2590, 2655. Filed or placed: 2662 to 2670, 2675.
 - **On beta, served reads left (mark each as it closes):** promotion one 249306d235 carried 2651, 2640, 2643, 2653 and 2647; promotion two 1e05be911a carried 2658, 2661 and 2610 item 1. Lead's 2651 rounding fix (8b7875c014) waits for the next window.
 - **2675 (V):** the numbered to-do delete skips the question. Acceptance: always ask (PPM 01M9SE1AD1; CXO, Arch and HOST agree). Lead diagnoses at the 12-14 START. Its close gates 2439 line 8 and Ship 073's delete line.
