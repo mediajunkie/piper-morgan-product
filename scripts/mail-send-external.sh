@@ -38,6 +38,25 @@ MEMO=$(cd "$(dirname "$MEMO")" && pwd)/$NAME  # absolute: the git calls below ru
 git -C "$DEST_REPO" rev-parse --git-dir >/dev/null 2>&1 || { echo "mail-send-external: ⛔ not a git repo: $DEST_REPO" >&2; exit 1; }
 grep -q '^reply-to:' "$MEMO" || { echo "mail-send-external: ⛔ $MEMO has no reply-to: line" >&2; exit 1; }
 
+# 12-13 (Exec): a reply-to of `mailboxes/exec-code/inbox/` (the log slug, not the folder) reached Pard, who had to
+# guess where to reply. A reply-to into this repo's mailboxes/ must name a folder origin/main has. Other repos'
+# paths are not checked here (their layout is theirs).
+RT=$(sed -n 's/^reply-to:[[:space:]]*//p' "$MEMO" | head -1 | sed 's/[[:space:]]*$//')
+case "$RT" in
+  piper-morgan-product:mailboxes/*)
+    RT_BOX=${RT#piper-morgan-product:mailboxes/}
+    RT_BOX=${RT_BOX%%/*}
+    RT_REF=origin/main
+    git -C "$REPO" rev-parse -q --verify "$RT_REF" >/dev/null || RT_REF=HEAD
+    if [ -z "$RT_BOX" ] || [ -z "$(git -C "$REPO" ls-tree -d --name-only "$RT_REF" "mailboxes/$RT_BOX" 2>/dev/null)" ]; then
+      echo "mail-send-external: ⛔ reply-to '$RT' names a mailbox folder that $RT_REF doesn't have. Nothing was sent." >&2
+      echo "mail-send-external:   folders that exist: $(git -C "$REPO" ls-tree -d --name-only "$RT_REF" mailboxes/ | sed 's|^mailboxes/||' | grep -v '^xian (ceo)$' | tr '\n' ' ')" >&2
+      echo "mail-send-external:   the folder is the role name (exec), not the log slug (exec-code)." >&2
+      exit 1
+    fi
+    ;;
+esac
+
 set +e
 python3 "$REPO/scripts/stamp_check.py" --stamp-now "$MEMO"  # `date: now` becomes the clock (10-30); copy cc's after
 python3 "$REPO/scripts/stamp_check.py" --mail "$MEMO"
