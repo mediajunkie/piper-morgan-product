@@ -291,7 +291,14 @@ deterministic-surface phrasing (#1411/B3/#1560/#1327) stays an un-checked impera
 ⚠️ Known boundary: legacy `_handle_execution_intent` chain actions have no declared
 effect and are OUTSIDE this gate — their consent rides their rail migration.
 **delete_todo migrated 2026-08-19 (#1666)**: DESTRUCTIVE rail entry, elif removed,
-#1190-gated (see surface 3). **create_todo migrated 2026-08-25 (#1685)**: WRITE rail
+#1190-gated (see surface 3). **The delete executor fails closed (issue 2675, Arch 2026-12-13
+and 12-14)**: `handle_delete_todo` deletes only with a confirmed, bound row; its
+numbered leg hands the number to `handle_delete_todo_targets`, which asks. The gate's
+pass-through legs therefore reach a question, never a delete. A shown list keeps one
+slot per line (`_ordinal_pool`, and the gate for a list recorded without groups): a
+position on a line that is gone is unresolved and gets the list as it stands, never a
+neighbouring row, for complete, delete and clear. Pins:
+`test_numbered_delete_always_asks_2675.py`. **create_todo migrated 2026-08-25 (#1685)**: WRITE rail
 entry (PRIVATE, `action_triggered`), elif removed, `run_create_todo_workflow` carries
 its body — Arch found #1666's exact gap on the create side while checking a claim
 rather than trusting it. The distinction #1685 turns on: create_todo was not "a WRITE

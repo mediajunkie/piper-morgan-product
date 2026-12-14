@@ -1007,6 +1007,11 @@ async def run_delete_todo_workflow(
         _dt_kind = (_dt_peek.get("pending_action") or {}).get("kind") if _dt_peek else None
         if _dt_kind == DELETE_PICK_KIND:
             _dt_intent_data[PICK_PENDING_FLAG] = True
+        elif _dt_kind == "todo_batch_delete":
+            # Issue 2675: the numbered leg asked the one-item delete question itself
+            # (handle_delete_todo no longer deletes without a confirmed binding). Same
+            # flag as the router-target branch above sets, so the soft offer leaves it armed.
+            _dt_intent_data["destructive_confirmation_pending"] = True
     except Exception:  # silent-ok: flag derivation only — the reply itself is already composed
         pass
     # Issue #748: Don't return workflow_id for synchronous operations
@@ -1014,7 +1019,10 @@ async def run_delete_todo_workflow(
         success=True,
         message=message,
         intent_data=_dt_intent_data,
-        requires_clarification=bool(_dt_intent_data.get(PICK_PENDING_FLAG, False)),
+        requires_clarification=bool(
+            _dt_intent_data.get(PICK_PENDING_FLAG, False)
+            or _dt_intent_data.get("destructive_confirmation_pending", False)
+        ),
     )
 
 

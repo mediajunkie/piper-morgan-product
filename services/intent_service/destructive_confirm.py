@@ -776,6 +776,25 @@ def _shown_line_numbering(
     return [[by_id[str(i)] for i in group if str(i) in by_id] for group in groups]
 
 
+def _shown_ids_as_lines(
+    session_id: Optional[str], todo_user_id: Any, todos: List[Any]
+) -> List[List[Any]]:
+    """Issue 2675 (Arch 2026-12-14): the last numbered list shown when it was recorded
+    WITHOUT groups (every numbered reply but "show my todos"), as one line per shown
+    id. A line whose to-do is no longer open stays as an empty slot, so a number never
+    comes to mean a different row. ``[]`` when no list was recorded. Used for a
+    numbered delete only: before it, "delete todo 1" after such a list read the number
+    against a fresh open list."""
+    from services.intent_service.delete_todo_pick import last_numbered_list
+
+    shown = last_numbered_list(session_id, todo_user_id)
+    ids = getattr(shown, "ids", None) or []
+    if not ids:
+        return []
+    by_id = {str(t.id): t for t in todos or []}
+    return [[by_id[str(i)]] if str(i) in by_id else [] for i in ids]
+
+
 def _armed_line_delete(
     intent: Intent, line: List[Any], number: int, message: str
 ) -> TodoDeleteGate:
@@ -928,12 +947,17 @@ async def build_todo_delete_confirmation(
             idx = int(todo_number) - 1
         except ValueError:
             return TodoDeleteGate(passthrough=True)
-        if shown_lines:
+        # Issue 2675: a list recorded without groups numbers the ask too.
+        numbered_lines = shown_lines or _shown_ids_as_lines(session_id, todo_user_id, todos)
+        if numbered_lines:
             # #2219 Gap A (PA's served run on 34efff2af8): after a grouped list,
             # "delete todo 5" means line 5 as shown, never the 5th stored row.
-            if idx < 0 or idx >= len(shown_lines) or not shown_lines[idx]:
+            # Issue 2675: the pass-through below no longer reaches a delete. The
+            # handler's numbered leg asks (the line is gone, or the number is past
+            # the list), and nothing is removed without a confirmed binding.
+            if idx < 0 or idx >= len(numbered_lines) or not numbered_lines[idx]:
                 return TodoDeleteGate(passthrough=True)
-            return _armed_line_delete(intent, shown_lines[idx], idx + 1, message)
+            return _armed_line_delete(intent, numbered_lines[idx], idx + 1, message)
         if idx < 0 or idx >= len(todos):
             return TodoDeleteGate(passthrough=True)
 

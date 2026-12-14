@@ -92,14 +92,42 @@ async def test_uuid_typed_service_call_reaches_string_columns(repro_user):
 
 @pytest.mark.asyncio
 async def test_delete_todo_chat_path(repro_user):
-    """delete_todo shares the normalized entry point; pin it too."""
+    """delete_todo shares the normalized entry point; pin it too.
+
+    Issue 2675: this test used to call the handler with nothing confirmed and expect
+    the row gone. That was the fault served on beta 1e05be911a (a numbered delete with
+    no question). The handler now deletes only a confirmed, bound row, so the id
+    contract this test is for (#1603: the stored str id reaches the service as a UUID)
+    is pinned on that path, and the unconfirmed call is pinned to delete nothing."""
+    from services.intent_service.destructive_confirm import (
+        CONFIRMED_CONTEXT_KEY,
+        RESOLVED_TODO_CONTEXT_KEY,
+    )
+
     th = TodoIntentHandlers()
-    await th.todo_service.create_todo(text="repro-1603 deletable", user_id=repro_user)
-    out = await th.handle_delete_todo(
+    created = await th.todo_service.create_todo(text="repro-1603 deletable", user_id=repro_user)
+
+    unasked = await th.handle_delete_todo(
         _intent("delete_todo", "delete todo 1"),
         session_id="s-1603",
         user_id=repro_user,
     )
+    assert "trouble" not in unasked.lower(), unasked
+    todos = await th.todo_service.list_todos(user_id=repro_user, include_completed=False)
+    assert [t.text for t in todos] == ["repro-1603 deletable"]
+
+    confirmed = _intent("delete_todo", "delete todo 1")
+    confirmed.context = {
+        **(confirmed.context or {}),
+        CONFIRMED_CONTEXT_KEY: True,
+        RESOLVED_TODO_CONTEXT_KEY: {
+            "todo_id": str(created.id),
+            "text": created.text,
+            "number": "1",
+            "noun": "todo",
+        },
+    }
+    out = await th.handle_delete_todo(confirmed, session_id="s-1603", user_id=repro_user)
     assert "trouble" not in out.lower(), out
     todos = await th.todo_service.list_todos(user_id=repro_user, include_completed=False)
     assert todos == []

@@ -28,7 +28,7 @@ import asyncio
 import re
 import string
 from types import SimpleNamespace
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 from uuid import UUID
 
 import structlog
@@ -250,6 +250,16 @@ BATCH_DELETE_LEFT_KEY = "batch_delete_left_texts"
 # re-deriving it from the words.
 BATCH_DELETE_LINE_COPIES_KEY = "batch_delete_line_copies"
 
+#: Issue 2675: the numbered delete could not ask its question (no session or no offer
+#: store to hold the answer). Nothing is deleted. CXO reads this line.
+NUMBERED_DELETE_NOT_ASKED = "I can't ask you to confirm that here, so I haven't deleted anything."
+#: Issue 2675: the list read failed while building the question. The confirm gate's
+#: own words for the same failure (destructive_confirm.build_todo_delete_confirmation).
+NUMBERED_DELETE_LOOKUP_FAILED = (
+    "I couldn't look up your to-dos just now, so I haven't deleted anything. "
+    "Try again in a moment."
+)
+
 _ORDINAL_TOKEN_RE = re.compile(r"^#?(\d{1,3})$")
 _RANGE_TOKEN_RE = re.compile(r"^#?(\d{1,3})\s*[-–—]\s*#?(\d{1,3})$")
 
@@ -282,7 +292,7 @@ def _norm_for_containment(text: Optional[str]) -> str:
 def resolve_router_targets(
     tokens: List[str],
     candidates: List[Todo],
-    ordinal_candidates: Optional[List[Todo]] = None,
+    ordinal_candidates: Optional[Sequence[Optional[Todo]]] = None,
     *,
     loose: Optional[set] = None,
     said: Optional[str] = None,
@@ -322,7 +332,9 @@ def resolve_router_targets(
 
     # CXO's rule (1943): positions index ONLY the numbered list the user saw.
     # Callers that have no such list pass [] — every ordinal is then unresolved.
-    positional = candidates if ordinal_candidates is None else ordinal_candidates
+    positional: Sequence[Optional[Todo]] = (
+        candidates if ordinal_candidates is None else ordinal_candidates
+    )
     n = len(positional)
     for raw in tokens:
         tok = raw.strip().strip("\"'“”‘’").strip()
@@ -335,9 +347,16 @@ def resolve_router_targets(
                 if loose is not None:
                     loose.add(t.id)
             continue
+        # Issue 2675 (Arch 2026-12-14): a slot may be empty (``None``: the line shown
+        # there is gone). A number that lands on one is unresolved, never moved to a
+        # neighbour; a range takes the slots in it that still hold something.
         if low == "last":
-            if n:
-                _add(positional[-1])
+            # Arch 2026-12-14 (mail 01M9THRC5W): "last" names the last line the person
+            # saw. If that line is gone it is unresolved; it never moves to the line
+            # before.
+            slot = positional[-1] if n else None
+            if slot is not None:
+                _add(slot)
             else:
                 unresolved.append(raw)
             continue
@@ -345,7 +364,7 @@ def resolve_router_targets(
         if m:
             a, b = int(m.group(1)), int(m.group(2))
             lo, hi = min(a, b), max(a, b)
-            span = [positional[i - 1] for i in range(lo, hi + 1) if 1 <= i <= n]
+            span = filled_slots([positional[i - 1] for i in range(lo, hi + 1) if 1 <= i <= n])
             if span:
                 for t in span:
                     _add(t)
@@ -355,8 +374,9 @@ def resolve_router_targets(
         m = _ORDINAL_TOKEN_RE.match(tok)
         if m:
             i = int(m.group(1))
-            if 1 <= i <= n:
-                _add(positional[i - 1])
+            slot = positional[i - 1] if 1 <= i <= n else None
+            if slot is not None:
+                _add(slot)
             else:
                 unresolved.append(raw)
             continue
@@ -407,6 +427,60 @@ def _grouped_line_target(
             return None
         line = lines[int(m.group(1)) - 1]
     return line if len(line) > 1 else None
+
+
+# CXO 2026-10-06 (flaw 1), verbatim: some targets resolved and nothing holds the rest.
+NOTHING_CHANGED_SAY_AGAIN = "Nothing has been changed. Say it again with the right name or number."
+
+
+def gone_line_number(token: str, slots: Sequence[Optional[Todo]]) -> Optional[str]:
+    """Issue 2675 (Arch 2026-12-14): the number, as a string, when ``token`` names one
+    line of the shown list whose item is gone ("2", "#2", or "last" when the last shown
+    line is the gone one); else None. A number past the end of the list is not this
+    (the list never had that number)."""
+    tok = token.strip().strip("\"'“”‘’").strip().lower()
+    if tok == "last":
+        return str(len(slots)) if slots and slots[-1] is None else None
+    m = _ORDINAL_TOKEN_RE.match(tok)
+    if m and 1 <= int(m.group(1)) <= len(slots) and slots[int(m.group(1)) - 1] is None:
+        return m.group(1)
+    return None
+
+
+def gone_line_head(number: str, count: int) -> str:
+    """CXO's words (2026-12-14, mail 01M9TFG9E7), verbatim, for a number the person saw
+    whose item is gone. The list as it stands follows, numbered from 1, then the
+    which-one question, which binds to that list."""
+    return f"Number {number} isn't on your list any more. You have {count}:"
+
+
+def not_on_shown_list_head(count: int) -> str:
+    """CXO's words (2026-12-14, mail 01M9THPGW1), verbatim, for a number that is on the
+    list as it stands but was not on the list last shown. It never denies a number the
+    person can see in the reply below it."""
+    return f"That number wasn't on the list I showed you. You have {count}:"
+
+
+def positional_miss_head(
+    token: str, slots: Sequence[Optional[Todo]], listing_kind: str, count: int
+) -> str:
+    """The first line of the reply for a position that did not resolve. ``slots`` is
+    the list last shown (one per line), ``count`` the length of the list the reply is
+    about to show. CXO's three heads (2026-12-14): the number was shown and its item is
+    gone; the number is on the list now but was not on the one shown; the number is on
+    neither. One function, so complete, delete and clear say the same heads."""
+    gone = gone_line_number(token, slots)
+    if gone is not None:
+        return gone_line_head(gone, count)
+    n = re.sub(r"^#", "", token.strip())
+    if slots and n.isdigit() and len(slots) < int(n) <= count:
+        return not_on_shown_list_head(count)
+    return f"There's no number {n} in your {kind_words(listing_kind)}. You have {count}:"
+
+
+def filled_slots(slots: Sequence[Optional[Todo]]) -> List[Todo]:
+    """The shown lines that still hold something, in shown order (issue 2675)."""
+    return [t for t in slots if t is not None]
 
 
 def _is_positional(token: str) -> bool:
@@ -1144,21 +1218,48 @@ class TodoIntentHandlers:
                 principal or user_id,
                 offer_service,
             )
+        if unresolved and not picked and _is_positional(unresolved[0]):
+            # Issue 2675 (CXO 01M9THPGW1, Arch 01M9THRC5W): a position that did not
+            # resolve against the list shown gets the list as it stands, with its true
+            # count, recorded as the session's numbered list and armed.
+            return self._positional_miss_pick(
+                unresolved[0],
+                ordinal_pool,
+                name_pool,
+                conversation_noun(
+                    intent.original_message or ctx.get("original_message"), numbered.kind
+                ),
+                "complete",
+                "",
+                intent.original_message or ctx.get("original_message") or "",
+                session_id,
+                principal or user_id,
+                offer_service,
+            )
+        if unresolved and picked and _is_positional(unresolved[0]):
+            mixed = self._partly_resolved_reply(
+                unresolved[0],
+                ordinal_pool,
+                name_pool,
+                conversation_noun(
+                    intent.original_message or ctx.get("original_message"),
+                    numbered.kind if numbered is not None else None,
+                ),
+                session_id,
+                principal or user_id,
+            )
+            if mixed is not None:
+                return mixed, False
         if unresolved:
             # CXO string 4: nothing changes; name the list actually searched;
             # show it numbered (which grounds the next ordinal), cap 10.
-            listing_pool = (
-                ordinal_pool
-                if any(_is_positional(t) for t in unresolved) and ordinal_pool
-                else name_pool
-            )
-            listing_kind = (
-                ordinal_kind if listing_pool is ordinal_pool and ordinal_pool else pool_kind
-            )
+            shown_still = filled_slots(ordinal_pool)  # issue 2675: no empty slots listed
+            from_shown = bool(shown_still) and any(_is_positional(t) for t in unresolved)
+            listing_pool = shown_still if from_shown else name_pool
+            listing_kind = ordinal_kind if from_shown else pool_kind
             first = unresolved[0]
             if _is_positional(first):
-                n = re.sub(r"^#", "", first.strip())
-                head = f"There's no number {n} in your {kind_words(listing_kind)}. You have {len(listing_pool)}:"
+                head = positional_miss_head(first, ordinal_pool, listing_kind, len(listing_pool))
             else:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
                 head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
@@ -1169,9 +1270,7 @@ class TodoIntentHandlers:
                 # CXO 2026-10-06 (flaw 1): some targets DID resolve, but nothing holds
                 # the rest of the ask — a one-item answer would complete ONE item and
                 # silently drop the others. Promise only what the state holds (#1766).
-                lines.append(
-                    "Nothing has been changed. Say it again with the right name or number."
-                )
+                lines.append(NOTHING_CHANGED_SAY_AGAIN)
             # CXO 2026-10-06 (flaw 2): "the numbered list last shown" is the rows ON
             # SCREEN — record only the capped slice, so ordinal 11 can never ground
             # against a row the user never saw.
@@ -1580,20 +1679,35 @@ class TodoIntentHandlers:
                 principal or user_id,
                 offer_service,
             )
+        if unresolved and not picked and _is_positional(unresolved[0]):
+            # Issue 2675: as in complete_todo, the list as it stands, true count, armed.
+            return self._positional_miss_pick(
+                unresolved[0],
+                ordinal_pool,
+                name_pool,
+                noun,
+                "delete",
+                delete_no_list_lead(_requested_count(targets), noun),
+                intent.original_message or ctx.get("original_message") or "",
+                session_id,
+                principal or user_id,
+                offer_service,
+            )
+        if unresolved and picked and _is_positional(unresolved[0]):
+            mixed = self._partly_resolved_reply(
+                unresolved[0], ordinal_pool, name_pool, noun, session_id, principal or user_id
+            )
+            if mixed is not None:
+                return mixed, False
         if unresolved:
             # Same unresolved reply as complete_todo's; nothing changes.
-            listing_pool = (
-                ordinal_pool
-                if any(_is_positional(t) for t in unresolved) and ordinal_pool
-                else name_pool
-            )
-            listing_kind = (
-                ordinal_kind if listing_pool is ordinal_pool and ordinal_pool else pool_kind
-            )
+            shown_still = filled_slots(ordinal_pool)  # issue 2675: no empty slots listed
+            from_shown = bool(shown_still) and any(_is_positional(t) for t in unresolved)
+            listing_pool = shown_still if from_shown else name_pool
+            listing_kind = ordinal_kind if from_shown else pool_kind
             first = unresolved[0]
             if _is_positional(first):
-                n = re.sub(r"^#", "", first.strip())
-                head = f"There's no number {n} in your {kind_words(listing_kind)}. You have {len(listing_pool)}:"
+                head = positional_miss_head(first, ordinal_pool, listing_kind, len(listing_pool))
             else:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
                 head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
@@ -1601,9 +1715,7 @@ class TodoIntentHandlers:
             if len(listing_pool) > 10:
                 lines.append(f"…and {len(listing_pool) - 10} more.")
             if picked:
-                lines.append(
-                    "Nothing has been changed. Say it again with the right name or number."
-                )
+                lines.append(NOTHING_CHANGED_SAY_AGAIN)
             shown = listing_pool[:10]
             self._remember_numbered_list(
                 session_id,
@@ -1759,10 +1871,16 @@ class TodoIntentHandlers:
         pool_kind: str,
         user_id: UUID,
         open_only: bool,
-    ) -> Tuple[List[Todo], str, List[List[Todo]]]:
-        """What an ordinal may index: ``(one row per shown line, the list's kind,
+    ) -> Tuple[List[Optional[Todo]], str, List[List[Todo]]]:
+        """What an ordinal may index: ``(one slot per shown line, the list's kind,
         the shown lines' rows)``. A list without groups binds as before (#1943):
         its ids that are still in ``name_pool``, and no lines.
+
+        Issue 2675 (Arch 2026-12-14): positions never close up. A shown line whose
+        item is gone, or no longer in the pool, keeps its place as an empty slot
+        (``None`` in the first value, ``[]`` in the third), so "2" can never come to
+        mean what was shown as line 3. ``resolve_router_targets`` reports a position
+        that lands on an empty slot as unresolved.
 
         #2219 Gap A: the "show my todos" list records every copy per line. Its
         rows are read from the whole list (done rows included) rather than the
@@ -1773,7 +1891,7 @@ class TodoIntentHandlers:
             return [], pool_kind, []
         if not numbered.groups:
             by_id = {t.id: t for t in name_pool}
-            return [by_id[i] for i in numbered.ids if i in by_id], numbered.kind, []
+            return [by_id.get(i) for i in numbered.ids], numbered.kind, []
         rows = await self.todo_service.list_todos(user_id=user_id, include_completed=True)
         by_id = {t.id: t for t in rows or []}
         lines: List[List[Todo]] = []
@@ -1781,9 +1899,8 @@ class TodoIntentHandlers:
             present = [by_id[i] for i in group if i in by_id]
             if open_only:
                 present = [t for t in present if not t.completed] or present
-            if present:
-                lines.append(present)
-        return [line[0] for line in lines], numbered.kind, lines
+            lines.append(present)
+        return [line[0] if line else None for line in lines], numbered.kind, lines
 
     def _ask_group_line(
         self,
@@ -1975,6 +2092,69 @@ class TodoIntentHandlers:
                 opening,
             ),
             False,
+        )
+
+    def _positional_miss_pick(
+        self,
+        token: str,
+        slots: Sequence[Optional[Todo]],
+        name_pool: List[Todo],
+        noun: str,
+        verb: str,
+        lead: str,
+        message: str,
+        session_id: Optional[str],
+        principal: Any,
+        offer_service: Any,
+    ) -> Tuple[str, bool]:
+        """Issue 2675 (CXO 01M9THPGW1, Arch 01M9THRC5W): a position that did not
+        resolve against the list last shown. The reply is the #2318 armed pick over
+        the list as it stands: every open line of the kind, numbered from 1, recorded
+        with its groups as the session's numbered list, so the pick and any later
+        bare number bind to the numbers in this reply. Its opening is CXO's head for
+        the case, counted from that same list. Changes nothing."""
+        from services.intent_service.reminder_copy import noun_plural
+
+        count = len(self._no_list_lines(name_pool, noun))
+        return self._no_list_ordinal_pick(
+            name_pool,
+            noun,
+            verb,
+            lead,
+            message,
+            session_id,
+            principal,
+            offer_service,
+            opening=positional_miss_head(token, slots, noun_plural(noun), count),
+        )
+
+    def _partly_resolved_reply(
+        self,
+        token: str,
+        slots: Sequence[Optional[Todo]],
+        name_pool: List[Todo],
+        noun: str,
+        session_id: Optional[str],
+        principal: Any,
+    ) -> Optional[str]:
+        """Issue 2675 (CXO 2026-12-14, mail 01M9TK4M64): part of an ask resolved and a
+        position did not ("mark 1 and 9 done"). The true-count rule reaches this reply
+        too: the list as it stands from the same builder, the head counted from it, and
+        CXO's 10-06 closing words kept. Recorded as the session's numbered list; arms
+        nothing and changes nothing. None when there is nothing of that kind to list
+        (the caller's older reply stands)."""
+        from services.intent_service.reminder_copy import noun_plural
+
+        count = len(self._no_list_lines(name_pool, noun))
+        if not count:
+            return None
+        return self._no_list_ordinal_reply(
+            name_pool,
+            noun,
+            NOTHING_CHANGED_SAY_AGAIN,
+            session_id,
+            principal,
+            opening=positional_miss_head(token, slots, noun_plural(noun), count),
         )
 
     def _pronoun_target_pick(
@@ -3281,38 +3461,85 @@ class TodoIntentHandlers:
                 return armed
             return "Tell me which to-do to remove — 'delete to-do [number]' works, or say 'show my to-dos' to see the list."
 
+        # Issue 2675 (Arch's ruling 2026-12-13, ADR-080: code decides permission, at
+        # the write): this leg never deletes. It used to read a fresh open-only list and
+        # delete by position at once, trusting that a gate upstream had asked. On beta
+        # 1e05be911a a turn reached it with nothing asked and a to-do the person was
+        # never asked about was removed. The number now goes to the router-target
+        # path's own resolver, which reads it against the list the person last saw and
+        # always arms the one-item question. The only delete left in this function is
+        # the confirmed, bound one above.
         try:
-            # Get user's todo list to find the todo by position
-            todos = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
-
-            # Convert todo number to index
+            idx = int(todo_number) - 1
+        except ValueError:
+            return f"'{todo_number}' doesn't look like a number. Try: 'delete to-do 1'"
+        if self._recall_numbered_list(session_id, principal or user_id) is None:
+            # No list was shown, so the number can only mean a row of the open list.
+            # Past its end, the same honest miss as before (read-only, nothing armed).
             try:
-                idx = int(todo_number) - 1
-                if idx < 0 or idx >= len(todos):
-                    return (
-                        f"I couldn't find to-do #{todo_number}. You have {len(todos)} active "
-                        f"to-do{'s' if len(todos) != 1 else ''}."  # #2129
-                    )
-            except ValueError:
-                return f"'{todo_number}' doesn't look like a number. Try: 'delete to-do 1'"
+                todos = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
+            except (
+                Exception
+            ) as e:  # silent-ok: error-logged with exc_info; the reply says nothing was deleted
+                logger.error("Todo lookup failed", error=str(e), user_id=user_id, exc_info=True)
+                return NUMBERED_DELETE_LOOKUP_FAILED
+            if idx < 0 or idx >= len(todos):
+                return (
+                    f"I couldn't find to-do #{todo_number}. You have {len(todos)} active "
+                    f"to-do{'s' if len(todos) != 1 else ''}."  # #2129
+                )
+        return await self._ask_before_numbered_delete(
+            intent, str(todo_number), session_id, user_id, offer_service, principal
+        )
 
-            # Get the todo at that position
-            todo = todos[idx]
-            todo_text = todo.text
+    async def _ask_before_numbered_delete(
+        self,
+        intent: Intent,
+        todo_number: str,
+        session_id: Optional[str],
+        user_id: UUID,
+        offer_service: Any,
+        principal: Optional[str],
+    ) -> str:
+        """The question for "delete to-do N" when nothing upstream asked it (issue
+        2675). Resolution, wording and arming are ``handle_delete_todo_targets``'s, with
+        the number as its one target. Nothing is deleted here on any path."""
+        context = {
+            k: v
+            for k, v in (intent.context or {}).items()
+            if k not in (BATCH_DELETE_IDS_KEY, BATCH_DELETE_TEXTS_KEY, BATCH_DELETE_LEFT_KEY)
+        }
+        from services.intent_service.destructive_confirm import (
+            CONFIRMED_CONTEXT_KEY,
+            RESOLVED_TODO_CONTEXT_KEY,
+        )
 
-            # Delete the todo
-            # #1436: same str(uuid4) → UUID contract fix as complete_todo above.
-            deleted = await self.todo_service.delete_todo(todo_id=UUID(todo.id), user_id=user_id)
-
-            if deleted:
-                logger.info("Todo deleted", todo_id=str(todo.id), user_id=user_id)
-                return format_todo_deleted_conscious(todo_text)
-            else:
-                return "I couldn't delete that to-do. It might have already been removed."
-
-        except Exception as e:
-            logger.error("Todo deletion failed", error=str(e), user_id=user_id, exc_info=True)
-            return "I had trouble removing that to-do. You can try again with 'delete to-do [number]', or say 'show my to-dos' to verify the list."
+        # A marker with no binding confirms nothing: the ask below must not inherit it.
+        context.pop(CONFIRMED_CONTEXT_KEY, None)
+        context.pop(RESOLVED_TODO_CONTEXT_KEY, None)
+        if offer_service is None or not session_id:
+            # No way to hold the answer: never ask what nothing can pop, never delete.
+            return NUMBERED_DELETE_NOT_ASKED
+        context["inversion_args"] = {"targets": [todo_number]}
+        asking = Intent(
+            category=intent.category,
+            action=intent.action,
+            original_message=intent.original_message or context.get("original_message", ""),
+            confidence=intent.confidence,
+            context=context,
+        )
+        try:
+            asked = await self.handle_delete_todo_targets(
+                asking, session_id, user_id, offer_service, principal
+            )
+        except (
+            Exception
+        ) as e:  # silent-ok: error-logged with exc_info; the reply says nothing was deleted
+            logger.error("numbered_delete_ask_failed", error=str(e), user_id=user_id, exc_info=True)
+            return NUMBERED_DELETE_LOOKUP_FAILED
+        if asked is None:
+            return NUMBERED_DELETE_NOT_ASKED
+        return asked[0]
 
     # #1693: the create-todo command TOKEN — 'todo', 'to-do', or 'to do'.
     # Accepted in the command position ONLY (the pattern lead-in), never by
