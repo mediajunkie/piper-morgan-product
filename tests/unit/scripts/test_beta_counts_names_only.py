@@ -14,12 +14,14 @@ from scripts.beta_counts_names_only import (
     MARKUP_FIELDS,
     MARKUP_SQL,
     MAX_NAME_LINES,
+    OLDEST_ROW_AGES,
     QUERIES,
     chroma_count,
     database_counts,
     file_marker_counts,
     masked_name,
     masked_name_lines,
+    oldest_row_ages,
 )
 from services.security.encrypted_types import MARKER
 
@@ -327,3 +329,66 @@ async def test_the_hidden_character_count_reads_stored_app_names(db_session):
     rows = (await db_session.execute(text(CLIENT_NAMES))).fetchall()
     assert all(len(r) == 1 and r[0] is not None for r in rows)
     assert hidden_character_count(r[0] for r in rows) == before + 2
+
+
+# --- the safety-check record's 90 days (HOST, 12-13) ------------------------------------------
+
+
+def test_an_age_query_selects_one_number_and_writes_nothing():
+    for name, sql in OLDEST_ROW_AGES:
+        upper = sql.upper()
+        assert upper.startswith("SELECT FLOOR(EXTRACT(EPOCH FROM NOW() - MIN("), name
+        assert upper.count("SELECT") == 1 and "," not in sql, name
+        assert not re.search(r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE)\b", upper), name
+
+
+async def test_the_safety_record_numbers_count_old_rows_and_age_the_oldest(db_session):
+    """A row 100 days old raises the over-90 count by one and the oldest age is at least 100;
+    a row 10 days old raises nothing."""
+    import uuid
+
+    from sqlalchemy import text
+
+    count_sql = dict(QUERIES)["ethics_audit_log.older_than_90_days"]
+    name = "ethics_audit_log.oldest_row_age_days"
+    try:
+        before = (await db_session.execute(text(count_sql))).scalar_one()
+        for days in (10, 100):
+            await db_session.execute(
+                text(
+                    "INSERT INTO ethics_audit_log (entry_id, event_type, timestamp, details, "
+                    "redacted, created_at, updated_at) VALUES (:id, 'ethics_decision', "
+                    "now() - make_interval(days => :days), CAST('{}' AS jsonb), true, now(), now())"
+                ),
+                {"id": uuid.uuid4().hex, "days": days},
+            )
+        assert (await db_session.execute(text(count_sql))).scalar_one() == before + 1
+        ages = await oldest_row_ages(await db_session.connection())
+        assert set(ages) == {n for n, _ in OLDEST_ROW_AGES}
+        assert isinstance(ages[name], int) and ages[name] >= 100
+    finally:
+        await db_session.rollback()
+
+
+async def test_an_empty_table_reads_none_and_a_failed_query_reads_its_class_only(monkeypatch):
+    import scripts.beta_counts_names_only as mod
+
+    class _Result:
+        def scalar_one(self):
+            return None
+
+    class _Conn:
+        def __init__(self, fail):
+            self.fail = fail
+
+        async def execute(self, _sql):
+            if self.fail:
+                raise RuntimeError("a message that could echo a value")
+            return _Result()
+
+        async def rollback(self):
+            return None
+
+    name = OLDEST_ROW_AGES[0][0]
+    assert (await mod.oldest_row_ages(_Conn(False)))[name] == "none"
+    assert (await mod.oldest_row_ages(_Conn(True)))[name] == "error RuntimeError"
