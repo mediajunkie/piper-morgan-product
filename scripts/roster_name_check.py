@@ -27,6 +27,10 @@ are the ones to rely on, which is why first names match only beside a context wo
 library only (Arch): a third-party import would become exit 3, a silent pass-through, on a seat
 without the venv.
 
+File NAMES (2598, 12-13): a file the commit adds or renames is also checked by its path, read as words, under
+the same three rules; a rename stops only for a match the old name did not have. A refusal prints the folder and the
+file's position, never the name (the name is the word).
+
 Only NEW matches stop a commit (12-10): an added line counts if it carries a list entry that the same
 file's removed lines in the change didn't. Two limits, stated by HOST: it is per file, so a listed word
 already on a removed line can be re-added on another line of that file without stopping (narrow: the
@@ -188,6 +192,51 @@ def diff_lines_against(ref, paths, cwd=None):
         yield from _parse_diff(out)
 
 
+def staged_new_paths(cwd=None):
+    """(path, old_path or None) for each file the staged change adds or renames."""
+    out = subprocess.run(
+        ["git", "diff", "--cached", "--name-status", "-M", "--no-color", "--no-ext-diff"],
+        capture_output=True,
+        text=True,
+        cwd=cwd,
+        errors="replace",
+    ).stdout
+    for row in out.splitlines():
+        cols = row.split("\t")
+        if cols[0] == "A" and len(cols) == 2:
+            yield cols[1], None
+        elif cols[0].startswith("R") and len(cols) == 3:
+            yield cols[2], cols[1]
+
+
+def path_hits(path, h):
+    """Roster matches in a file's NAME. The path is read as words (separators become spaces), so
+    `alpha-tester-profile-<first>-<initial>.md` meets the same rules as a line of text (2598)."""
+    return line_hits(re.sub(r"[/_.\-]+", " ", path), h)
+
+
+def check_names(h, cwd=None, against=None, paths=None):
+    """Paths of NEW files whose name carries a roster match; for a rename, a match the old name did
+    not already have. Never returns the word. (2598: five tester profiles carried a name in the
+    filename, which the line check cannot see.)"""
+    out = []
+    if against:
+        for p in paths or []:
+            known = (
+                subprocess.run(
+                    ["git", "cat-file", "-e", f"{against}:{p}"], capture_output=True, cwd=cwd
+                ).returncode
+                == 0
+            )
+            if not known and path_hits(p, h):
+                out.append(p)
+        return out
+    for new, old in staged_new_paths(cwd):
+        if path_hits(new, h) - (path_hits(old, h) if old else set()):
+            out.append(new)
+    return out
+
+
 def check(h, cwd=None, against=None, paths=None):
     """(path, line) for each added line that brings a NEW match: one the same file's removed lines in
     this change did not already carry. A regenerated line that keeps an old row passes; a row that adds
@@ -270,6 +319,11 @@ def main(argv=None):
         return 3
 
     hits = check(h, against=args.against, paths=args.paths)
+    # A file name that matches IS the word, so the refusal names the folder and the position, not the path.
+    hits += [
+        (os.path.dirname(p) or ".", -i)
+        for i, p in enumerate(check_names(h, against=args.against, paths=args.paths), 1)
+    ]
     if not hits:
         return 0
     override = os.environ.get("PIPER_ROSTER_OVERRIDE", "").strip()
@@ -282,12 +336,15 @@ def main(argv=None):
         )
         return 0
     print(
-        "BLOCKED (rule 8, issue 2599): a word on these staged lines matches the private",
+        "BLOCKED (rule 8, issue 2599): a word on these staged lines or file names matches the private",
         file=sys.stderr,
     )
     print("roster of outside people. The word is not shown here, on purpose.", file=sys.stderr)
     for p, n in hits:
-        print(f"  {p}:{n}", file=sys.stderr)
+        print(
+            f"  {p}:{n}" if n > 0 else f"  a new file's NAME, number {-n} in folder {p}/",
+            file=sys.stderr,
+        )
     print(
         'Use a role label instead ("an alpha tester"). If this is a false stop, commit with\n'
         'PIPER_ROSTER_OVERRIDE="<why>"; the override is logged for CIO.',

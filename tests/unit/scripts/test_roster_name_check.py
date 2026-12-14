@@ -217,3 +217,79 @@ def test_default_name_is_under_the_secret_deny(repo, hashes, tmp_path):
 
     shutil.copy(hashes, shared / "roster-name-hashes-secret.json")
     assert run_default().returncode == 1, "the secret name is the default and refuses"
+
+
+def stage_new_file(repo, name, text="plain text\n"):
+    (repo / name).parent.mkdir(parents=True, exist_ok=True)
+    (repo / name).write_text(text)
+    subprocess.run(["git", "add", name], cwd=repo, check=True)
+
+
+def test_new_file_name_with_a_pair_is_refused_without_the_word(repo, hashes):
+    stage_new_file(repo, "docs/quillon-vantwerp-notes.md")
+    r = run(repo, hashes)
+    assert r.returncode == 1
+    assert "a new file's NAME, number 1 in folder docs/" in r.stderr
+    assert "quillon" not in r.stderr.lower()
+    assert "vantwerp" not in r.stderr.lower()
+
+
+def test_new_file_name_with_a_first_name_beside_a_context_word_is_refused(repo, hashes):
+    stage_new_file(repo, "profiles/alpha-tester-profile-quillon-v.md")
+    assert run(repo, hashes).returncode == 1
+
+
+def test_new_file_name_with_a_username_is_refused(repo, hashes):
+    stage_new_file(repo, "notes-qvantwerp77.md")
+    assert run(repo, hashes).returncode == 1
+
+
+def test_clean_new_file_name_passes(repo, hashes):
+    stage_new_file(repo, "docs/alpha-tester-profile-template.md")
+    assert run(repo, hashes).returncode == 0
+
+
+def test_first_name_alone_in_a_file_name_passes(repo, hashes):
+    stage_new_file(repo, "docs/quillon-notes.md")
+    assert run(repo, hashes).returncode == 0
+
+
+def test_rename_into_a_name_is_refused_and_out_of_one_passes(repo, hashes):
+    stage_new_file(repo, "docs/plain.md", "x\n")
+    subprocess.run(["git", "commit", "-q", "-m", "p"], cwd=repo, check=True)
+    subprocess.run(["git", "mv", "docs/plain.md", "docs/quillon-vantwerp.md"], cwd=repo, check=True)
+    assert run(repo, hashes).returncode == 1
+    subprocess.run(["git", "commit", "-q", "--no-verify", "-m", "m"], cwd=repo, check=True)
+    subprocess.run(["git", "mv", "docs/quillon-vantwerp.md", "docs/other.md"], cwd=repo, check=True)
+    assert run(repo, hashes).returncode == 0
+
+
+def test_an_edit_to_an_already_named_file_is_not_a_new_name(repo, hashes):
+    stage_new_file(repo, "docs/quillon-vantwerp.md", "x\n")
+    subprocess.run(["git", "commit", "-q", "--no-verify", "-m", "m"], cwd=repo, check=True)
+    (repo / "docs/quillon-vantwerp.md").write_text("x\ny\n")
+    subprocess.run(["git", "add", "docs/quillon-vantwerp.md"], cwd=repo, check=True)
+    assert run(repo, hashes).returncode == 0
+
+
+def test_file_name_check_with_override_logs_and_passes(repo, hashes):
+    stage_new_file(repo, "docs/quillon-vantwerp-notes.md")
+    r = run(repo, hashes, {"PIPER_ROSTER_OVERRIDE": "fixture"})
+    assert r.returncode == 0
+
+
+def test_against_ref_checks_new_path_names(repo, hashes):
+    (repo / "docs").mkdir(exist_ok=True)
+    (repo / "docs/quillon-vantwerp.md").write_text("x\n")
+    import os
+
+    env = {**os.environ, "PIPER_ROSTER_HASHES": str(hashes)}
+    env.pop("PIPER_ROSTER_OVERRIDE", None)
+    r = subprocess.run(
+        ["python3", str(SCRIPT), "--against", "HEAD", "docs/quillon-vantwerp.md"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert r.returncode == 1
