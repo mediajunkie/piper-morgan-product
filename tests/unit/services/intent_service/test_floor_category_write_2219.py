@@ -132,7 +132,7 @@ def _service(category="conversation", action="complete_todo"):
 
 
 _PICK = (
-    "Which todo should I complete?\n"
+    "Which to-do should I complete?\n"
     "1. urgent task (urgent)\n"
     "2. high task (high)\n"
     "3. review prs (×3)\n"
@@ -260,7 +260,7 @@ async def test_a_floor_category_destructive_write_writes_nothing(boundary):
     result = await service.process_intent(
         message="delete the high task todo", session_id=sid, user_id=_USER
     )
-    assert result.message == 'Delete the todo "high task"? (yes/no)'
+    assert result.message == 'Delete the to-do "high task"? (yes/no)'
     assert _wrote(boundary) == []
     await service.process_intent(message="yes", session_id=sid, user_id=_USER)
     assert boundary["deleted"] == [high]
@@ -425,8 +425,8 @@ async def test_a_named_complete_that_matches_nothing_says_so_and_arms_nothing(bo
         message="mark water the plants as done", session_id=sid, user_id=_USER
     )
     assert result.message == (
-        'I couldn\'t find a todo called "water the plants", so nothing was changed. '
-        'Say "show my todos" to see them.'
+        'I couldn\'t find a to-do called "water the plants", so nothing was changed. '
+        'Say "show my to-dos" to see them.'
     )
     assert _wrote(boundary) == []
     assert service.workflow_offer_service.peek_pending_offer(sid, _USER) is None

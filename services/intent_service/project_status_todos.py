@@ -48,11 +48,11 @@ STATUS_OP = "get_project_status"
 
 _V = TypeVar("_V")
 
-OPEN_TODOS_HEADER = "Open todos in {project}:"
+OPEN_TODOS_HEADER = "Open to-dos in {project}:"
 # CXO may drop this once today's status reply has been quoted (01M7Y3EYRS).
-NO_OPEN_TODOS_LINE = "No open todos in it."
-TODOS_READ_FAILED_LINE = "I couldn't check its todos just now."
-CAP_LINE = "Showing the first {count} todos in {project}."
+NO_OPEN_TODOS_LINE = "No open to-dos in it."
+TODOS_READ_FAILED_LINE = "I couldn't check its to-dos just now."
+CAP_LINE = "Showing the first {count} to-dos in {project}."
 
 
 #: What the floor is given about the person's todos on a status turn (the STATUS

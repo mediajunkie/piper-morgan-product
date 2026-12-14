@@ -403,8 +403,8 @@ class TodoDeleteGate:
 def named_line_no_match(named: str) -> str:
     """CXO 11-06 18:32: a name that matches no line of the list just shown."""
     return (
-        f'I couldn\'t find a todo called "{named}", so nothing was changed. '
-        'Say "show my todos" to see them.'
+        f'I couldn\'t find a to-do called "{named}", so nothing was changed. '
+        'Say "show my to-dos" to see them.'
     )
 
 
@@ -412,8 +412,8 @@ def named_line_pick_unarmable(count: int, verb: str) -> str:
     """Said only when a several-line pick cannot be armed (no session or store):
     a statement, never a question with nothing armed (#1730)."""
     return (
-        f'{count} todos on your list match that. Say "show my todos" to see them '
-        f"numbered, then '{verb} todo' with the number. Nothing has been changed."
+        f'{count} to-dos on your list match that. Say "show my to-dos" to see them '
+        f"numbered, then '{verb} to-do' with the number. Nothing has been changed."
     )
 
 
@@ -529,8 +529,8 @@ _CONTAINER_LOOKAHEAD = 4
 
 # CXO 10-24: the named-leg miss. No quote of the stripped message (it isn't their words).
 NAMED_DELETE_NOT_FOUND = (
-    "I couldn't find a todo that matches that. Nothing was deleted. Ask me to show your "
-    'todos and I\'ll number them, then say "delete todo N".'
+    "I couldn't find a to-do that matches that. Nothing was deleted. Ask me to show your "
+    'to-dos and I\'ll number them, then say "delete to-do N".'
 )
 
 # CXO 10-24 (18:32, then the to-do tail): each names where the thing can be done today; the list
@@ -538,7 +538,7 @@ NAMED_DELETE_NOT_FOUND = (
 FOREIGN_CONTAINER_DECLINE = {
     "list": (
         "I can't remove items from a list from chat yet. Open the list on your Lists page "
-        'and use Remove next to it. If you meant a todo, say "delete todo N".'
+        'and use Remove next to it. If you meant a to-do, say "delete to-do N".'
     ),
     "project": (
         "I can't remove things inside a project from chat yet. Open the project on your "
@@ -916,7 +916,7 @@ async def build_todo_delete_confirmation(
         )
         return TodoDeleteGate(
             error_message=(
-                "I couldn't look up your todos just now, so I haven't "
+                "I couldn't look up your to-dos just now, so I haven't "
                 "deleted anything. Try again in a moment."
             )
         )
@@ -962,7 +962,7 @@ async def build_todo_delete_confirmation(
             return TodoDeleteGate(
                 clarification=(
                     f'I can\'t find "{referent.text}" anymore — it may already have been '
-                    "removed. Say 'show my todos' to see the list — nothing has been deleted."
+                    "removed. Say 'show my to-dos' to see the list — nothing has been deleted."
                 )
             )
         position = next(i + 1 for i, t in enumerate(todos) if t.id == row.id)

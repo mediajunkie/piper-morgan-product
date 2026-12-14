@@ -37,10 +37,10 @@ Counts:
   this process by the function registration itself uses, so the count and the refusal cannot
   disagree. No name is printed or kept past the loop. Every row ever stored, not a window.
 
-- ``account_spend_split.rows`` (HOST, 12-12, issue 2651): how many rows the day's split of the
-  spend count holds. Only today's rows are kept for an account, so this stays near the number
-  of accounts that sent a message today times the models they used. The table and a number;
-  no provider, model, amount or owner is selected.
+- ``account_spend_split.rows`` (HOST, 12-12, issue 2651): how many rows the split of the spend
+  count holds. An account keeps the rows of its last day of use only (earlier days go when it
+  next spends), one row per provider and model, so this can exceed ``users.rows``. The table
+  and a number; no provider, model, amount or owner is selected.
 
 Each count stands alone: an error prints ``<name>: error <class>`` and the rest still run.
 """
@@ -137,6 +137,21 @@ QUERIES = [
         "AND conversation_context::text NOT IN ('{}', 'null')",
     ),
     ("account_spend_split.rows", "SELECT count(*) FROM account_spend_split"),
+    # HOST, 12-13: the number of accounts, to read the split's row count against.
+    ("users.rows", "SELECT count(*) FROM users"),
+    # Arch and HOST, 12-13: two numbers on the split that can be read against a rule. An account
+    # keeps one day's rows, so the first is expected to read 0, with one exception: a turn that
+    # began before midnight and settled after the account's first spend of the new day leaves
+    # that account two days until it next spends. The second is at most users.rows.
+    (
+        "account_spend_split.accounts_holding_more_than_one_day",
+        "SELECT count(*) FROM (SELECT user_id FROM account_spend_split GROUP BY user_id "
+        "HAVING count(DISTINCT period_key) > 1) s",
+    ),
+    (
+        "account_spend_split.distinct_accounts",
+        "SELECT count(*) FROM (SELECT DISTINCT user_id FROM account_spend_split) s",
+    ),
     # Issue 2643 (HOST, 12-12): numbers only, to compare with the prune job's dry-run count.
     ("mcp_oauth_clients.rows", "SELECT count(*) FROM mcp_oauth_clients"),
     (
@@ -151,6 +166,20 @@ QUERIES = [
         "(SELECT 1 FROM mcp_oauth_codes k WHERE k.client_id = c.client_id) AND NOT EXISTS "
         "(SELECT 1 FROM mcp_oauth_refresh_tokens t WHERE t.client_id = c.client_id) "
         "AND c.created_at < now() - interval '2 days'",
+    ),
+    # HOST, 12-13: /privacy says the safety-check record is deleted after 90 days. A number that
+    # stays large the day after the daily cleanup means the cleanup is not running.
+    (
+        "ethics_audit_log.older_than_90_days",
+        "SELECT count(*) FROM ethics_audit_log WHERE timestamp < now() - interval '90 days'",
+    ),
+]
+# HOST, 12-13: the age in whole days of a table's oldest row, a number only ("none" when the
+# table is empty). It says whether 90 days have passed on this database at all.
+OLDEST_ROW_AGES = [
+    (
+        "ethics_audit_log.oldest_row_age_days",
+        "SELECT floor(extract(epoch FROM now() - min(timestamp)) / 86400)::int FROM ethics_audit_log",
     ),
 ]
 # HOST, 12-12: the narrow match. Postgres regular expression, case-insensitive (``~*``);
@@ -197,6 +226,19 @@ async def database_counts(conn) -> dict[str, int | str]:
     for name, sql in QUERIES:
         try:
             out[name] = (await conn.execute(text(sql))).scalar_one()
+        except Exception as exc:  # the class only
+            out[name] = f"error {type(exc).__name__}"
+            await conn.rollback()
+    return out
+
+
+async def oldest_row_ages(conn) -> dict[str, int | str]:
+    """Each listed table's oldest row, as an age in whole days; "none" for an empty table."""
+    out: dict[str, int | str] = {}
+    for name, sql in OLDEST_ROW_AGES:
+        try:
+            age = (await conn.execute(text(sql))).scalar_one()
+            out[name] = "none" if age is None else int(age)
         except Exception as exc:  # the class only
             out[name] = f"error {type(exc).__name__}"
             await conn.rollback()
@@ -253,6 +295,8 @@ async def _main() -> int:
     try:
         async with engine.connect() as conn:
             for name, n in (await database_counts(conn)).items():
+                print(f"{name}: {n}")
+            for name, n in (await oldest_row_ages(conn)).items():
                 print(f"{name}: {n}")
             try:
                 rows = (await conn.execute(text(CREDENTIAL_NAMES))).fetchall()

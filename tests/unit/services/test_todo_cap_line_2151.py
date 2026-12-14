@@ -117,7 +117,7 @@ async def _list_reply(page):
 @pytest.mark.asyncio
 async def test_a_capped_list_says_so_in_cxos_words():
     page = TodoPage([_todo(i) for i in range(100)], capped=True)
-    assert await _list_reply(page) == "FAKE LIST\n\nShowing your first 100 todos."
+    assert await _list_reply(page) == "FAKE LIST\n\nShowing your first 100 to-dos."
 
 
 @pytest.mark.asyncio

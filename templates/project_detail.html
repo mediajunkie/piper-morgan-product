@@ -253,10 +253,10 @@
            <project>" makes (#2301), through GET /api/v1/projects/{id}/todos. -->
       <div class="work-items-section" id="project-todos-section">
         <div class="section-header">
-          <h2>Open todos</h2>
+          <h2>Open to-dos</h2>
         </div>
         <div id="project-todos-container" role="status">
-          <p style="color: var(--color-text-secondary);">Loading todos...</p>
+          <p style="color: var(--color-text-secondary);">Loading to-dos...</p>
         </div>
       </div>
       {# #2455 (CXO 11-27, Arch 11-27): the Work Items section is hidden on this page.
@@ -338,9 +338,9 @@
 
   // #2455: CXO's two lines (11-27). "No open todos" only after a read that
   // succeeded and found none; a failed read never reads as "0" or "none".
-  const PROJECT_TODOS_NONE_LINE = 'No open todos in this project.';
+  const PROJECT_TODOS_NONE_LINE = 'No open to-dos in this project.';
   const PROJECT_TODOS_COULD_NOT_CHECK_LINE =
-    "I couldn't check this project's todos just now. Reload the page to try again.";
+    "I couldn't check this project's to-dos just now. Reload the page to try again.";
 
   // #2455: the project's open todos (the read #2301's chat block makes)
   async function loadProjectTodos() {

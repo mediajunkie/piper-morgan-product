@@ -48,6 +48,7 @@ from services.api.errors import (
     PIPER_IS_FULL_MESSAGE,
     RATE_LIMITED_MESSAGE,
 )
+from services.api.exempt_paths import path_is_exempt
 from services.api.refusal_pages import refusal_page, wants_a_page
 from services.cache.redis_factory import RedisFactory
 
@@ -178,7 +179,8 @@ class UsageCapMiddleware(BaseHTTPMiddleware):
         self.rate_exempt_paths = rate_exempt_paths or list(RATE_EXEMPT_PATHS)
 
     def _is_exempt(self, path: str) -> bool:
-        return any(path.startswith(exempt) for exempt in self.rate_exempt_paths)
+        # One rule for every exempt list (2610): the entry, or a path under it at a "/".
+        return path_is_exempt(path, self.rate_exempt_paths)
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         if self._is_exempt(request.url.path):

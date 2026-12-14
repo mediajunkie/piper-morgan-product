@@ -38,8 +38,8 @@ def test_the_served_sentence_whole():
     assert key == "handle vendor call"  # the search key, with "the" removed: unchanged
     said = _named_delete_words_as_typed(_without_own_list_phrase(message))
     assert named_line_no_match(said) == (
-        'I couldn\'t find a todo called "handle the vendor call", so nothing was changed. '
-        'Say "show my todos" to see them.'
+        'I couldn\'t find a to-do called "handle the vendor call", so nothing was changed. '
+        'Say "show my to-dos" to see them.'
     )
 
 

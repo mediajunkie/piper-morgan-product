@@ -120,7 +120,7 @@ class TestProvenanceHandlerWithRecord:
                 intent, session_id="s-test", user_id="u-test"
             )
         assert "Google Calendar" in result["message"]
-        assert "open todos" in result["message"]
+        assert "open to-dos" in result["message"]
         assert " and " in result["message"]
         assert result["keys_cited"] == 2
 

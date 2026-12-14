@@ -64,7 +64,14 @@ class URLRedactionFilter(logging.Filter):
     # Issue 2640: header names whose value is a credential, matched in the colon form
     # (``Name: value`` or ``"Name": "value"``). "authorization" also matches
     # "Proxy-Authorization".
-    SENSITIVE_HEADER_NAMES: List[str] = ["authorization", "x-api-key", "api-key"]
+    # Issue 2661 (HOST): "x-auth-token" and "x-access-token" carry a session token.
+    SENSITIVE_HEADER_NAMES: List[str] = [
+        "authorization",
+        "x-api-key",
+        "api-key",
+        "x-auth-token",
+        "x-access-token",
+    ]
     # What a line becomes when the 2640 steps fail on it (see ``redact_message``).
     UNCHECKED_LINE = "[REDACTED: this log line could not be checked for secrets]"
 
@@ -108,6 +115,22 @@ class URLRedactionFilter(logging.Filter):
             rf"((?:{header_names})[\"']?\s*:\s*[\"']?)" r"([^\s\"',;]+)(?:([ \t]+)([^\s\"',;]+))?",
             re.IGNORECASE,
         )
+        # Issue 2661 (HOST): a cookie header holds several ``name=value`` pairs, so it
+        # has its own rule: the header's whole value is taken and every pair's value in
+        # it is masked. "cookie" also matches "Set-Cookie".
+        # The value ends at a quote only when the header itself opened one (a JSON or
+        # dict pair): then it runs to that same quote, with backslash escapes read as
+        # part of it. A plain header runs to the end of the line, because a cookie value
+        # may itself be wrapped in quotes (Arch, 2026-12-12).
+        self._cookie_pattern = re.compile(
+            r"(?P<lead>(?<![A-Za-z])(?:set-)?cookie[\"']?\s*:\s*)"
+            r"(?:(?P<quote>[\"'])(?P<quoted>(?:\\.|(?!(?P=quote))[^\r\n\\])*)"
+            r"|(?P<plain>[^\r\n\"'][^\r\n]*))",
+            re.IGNORECASE,
+        )
+        # One pair's value: wrapped in quotes (closed or not), or a run up to the next
+        # separator.
+        self._cookie_pair_value = re.compile(r"=[ \t]*(?:\"[^\"\r\n]*\"?|'[^'\r\n]*'?|[^;,\s]+)")
         # 2. A bearer value anywhere. Sixteen characters or more, so "bearer token" in
         #    prose is left alone.
         self._bearer_pattern = re.compile(
@@ -135,6 +158,7 @@ class URLRedactionFilter(logging.Filter):
         redacted = self._query_only_pattern.sub(r"\1[REDACTED]", redacted)
         try:
             redacted = self._header_pattern.sub(self._mask_header, redacted)
+            redacted = self._cookie_pattern.sub(self._mask_cookie, redacted)
             redacted = self._bearer_pattern.sub(r"\1[REDACTED]", redacted)
             for pattern in self._shape_patterns:
                 redacted = pattern.sub(self._mask_shape, redacted)
@@ -158,6 +182,32 @@ class URLRedactionFilter(logging.Filter):
         if second is not None and len(second) >= 16:
             return f"{lead}[REDACTED]{gap}[REDACTED]"
         return f"{lead}[REDACTED]{gap or ''}{second or ''}"
+
+    # ``Set-Cookie`` flags that carry no value. Every other part without an ``=`` is
+    # treated as a value (HOST, 2026-12-12).
+    COOKIE_FLAGS = frozenset({"httponly", "secure", "partitioned"})
+
+    def _mask_cookie(self, match: "re.Match[str]") -> str:
+        """``Cookie: a=1; b=2``: every pair keeps its name and loses its value. A part
+        with no ``=`` is a bare value and is masked whatever its length (HOST: a short
+        bare value can be a session token; over-masking a rare line of prose is the safe
+        side). Anything after the header on the same line is treated as part of it."""
+        lead = match.group("lead")
+        if match.group("quote") is not None:
+            lead += match.group("quote")
+            value = match.group("quoted")
+        else:
+            value = match.group("plain")
+        # Pairs first: this also consumes quoted values, so the split below is safe.
+        value = self._cookie_pair_value.sub("=[REDACTED]", value)
+        parts = []
+        for part in value.split(";"):
+            bare = part.strip()
+            if not bare or "=" in bare or bare.lower() in self.COOKIE_FLAGS:
+                parts.append(part)
+            else:
+                parts.append(part.replace(bare, "[REDACTED]", 1))
+        return lead + ";".join(parts)
 
     @staticmethod
     def _mask_shape(match: "re.Match[str]") -> str:

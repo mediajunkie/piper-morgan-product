@@ -144,7 +144,7 @@ class TestFirstTurn:
         svc = _service()
         result = await _first(action, svc)
         assert result.message == (
-            "Which project's todos do you want? Your projects: Launch. "
+            "Which project's to-dos do you want? Your projects: Launch. "
             "Tell me the name and I'll show them."
         )
         assert result.requires_clarification is True
@@ -154,7 +154,7 @@ class TestFirstTurn:
         assert record["pending_action"]["kind"] == ptr.PROJECT_TODOS_PICK_KIND
         assert record["pending_action"]["answer"] == attach.ANSWER_NAME
         assert record["pending_action"]["user_id"] == USER
-        assert record["decline_message"] == "Okay, I haven't shown any todos."
+        assert record["decline_message"] == "Okay, I haven't shown any to-dos."
         _assert_nothing_written(svc.todo_handlers)
         assert svc.todo_handlers._reads == []
 
@@ -165,7 +165,7 @@ class TestFirstTurn:
         svc = _service()
         result = await _first(action, svc)
         assert result.message == (
-            "Which project's todos do you want? Your projects: Launch, Website Refresh, "
+            "Which project's to-dos do you want? Your projects: Launch, Website Refresh, "
             "Mobile Redesign, Hiring, Budget, and 1 more. Tell me the name and I'll show them."
         )
         payload = _armed(svc)["pending_action"]
@@ -178,7 +178,7 @@ class TestFirstTurn:
         svc = _service()
         result = await _first(action, svc)
         assert result.message == (
-            "I don't see any projects on your account, so there are no project todos to show."
+            "I don't see any projects on your account, so there are no project to-dos to show."
         )
         assert result.requires_clarification is False
         svc.workflow_offer_service.set_pending_offer.assert_not_called()
@@ -245,7 +245,7 @@ class TestAnswer:
     async def test_a_listed_name_shows_its_todos(self, projects, text):
         svc, record = await _asked(projects, [_project("p1", "Launch"), _project("p2", "Hiring")])
         turn = await _answer(record, text, svc)
-        assert turn["message"] == "Open todos in Launch:\n1. book the venue"
+        assert turn["message"] == "Open to-dos in Launch:\n1. book the venue"
         assert svc.todo_handlers._reads[0]["project_id"] == "p1"
         svc.todo_handlers._remember_todo_list_lines.assert_called_once()
         _assert_nothing_written(svc.todo_handlers)
@@ -253,13 +253,13 @@ class TestAnswer:
     async def test_the_header_names_the_stored_project(self, projects):
         svc, record = await _asked(projects, [_project("p1", "Launch")])
         turn = await _answer(record, "LAUNCH project", svc)
-        assert turn["message"].startswith("Open todos in Launch:")
+        assert turn["message"].startswith("Open to-dos in Launch:")
 
     async def test_a_project_with_no_open_todos_names_the_stored_project(self, projects):
         """CXO 01M82H9S53: standing alone, "it" would point at nothing."""
         svc, record = await _asked(projects, [_project("p1", "Launch"), _project("p2", "Hiring")])
         turn = await _answer(record, "Hiring", svc)
-        assert turn["message"] == "Hiring has no open todos."
+        assert turn["message"] == "Hiring has no open to-dos."
 
     @pytest.mark.parametrize("text", ["Laun", "the Launch", "Launch stuff", "something else"])
     async def test_an_unmatched_answer_is_none_and_nothing_is_shown(self, projects, text):
@@ -289,7 +289,7 @@ class TestAnswer:
         assert turn["message"] == (
             "I found more than one project that could be the one you mean: "
             "1. Launch (created 3 Nov) 2. launch (created 5 Nov). "
-            "Which one's todos do you want? Say the number."
+            "Which one's to-dos do you want? Say the number."
         )
         assert turn["requires_clarification"] is True
         numbered = _armed(svc)
@@ -298,7 +298,7 @@ class TestAnswer:
         assert numbered["decline_message"] == ptr.DECLINE_LINE
         assert svc.todo_handlers._reads == []
         shown = await _answer(numbered, "2", svc)
-        assert shown["message"] == "Open todos in launch:\n1. print the badges"
+        assert shown["message"] == "Open to-dos in launch:\n1. print the badges"
         assert svc.todo_handlers._reads[0]["project_id"] == "p2"
         _assert_nothing_written(svc.todo_handlers)
 
@@ -321,7 +321,7 @@ class TestAnswer:
         projects[USER] = []
         turn = await _answer(record, "Launch", svc)
         assert turn["message"] == (
-            "I couldn't find that project anymore, so I haven't shown any todos."
+            "I couldn't find that project anymore, so I haven't shown any to-dos."
         )
         assert svc.todo_handlers._reads == []
 
@@ -337,7 +337,7 @@ class TestAnswer:
         svc, record = await _asked(projects, [_project("p1", "Launch")], svc)
         turn = await _answer(record, "Launch", svc)
         assert (
-            turn["message"] == pst.TODOS_READ_FAILED_LINE == "I couldn't check its todos just now."
+            turn["message"] == pst.TODOS_READ_FAILED_LINE == "I couldn't check its to-dos just now."
         )
 
     async def test_a_principal_mismatch_shows_nothing(self, projects):
@@ -392,14 +392,14 @@ class TestWording:
         assert not [s for s in strings if "added" in s.lower()]
 
     def test_the_provisional_lines(self):
-        assert ptr.DECLINE_LINE == "Okay, I haven't shown any todos."
+        assert ptr.DECLINE_LINE == "Okay, I haven't shown any to-dos."
         assert ptr.NOT_ARMED_LINE == (
-            "I can't ask which project you mean right now, so I haven't shown any todos."
+            "I can't ask which project you mean right now, so I haven't shown any to-dos."
         )
         assert ptr.PROJECT_GONE_READ_LINE == (
-            "I couldn't find that project anymore, so I haven't shown any todos."
+            "I couldn't find that project anymore, so I haven't shown any to-dos."
         )
-        assert ptr.NO_OPEN_TODOS_STANDALONE_LINE == "{project} has no open todos."
+        assert ptr.NO_OPEN_TODOS_STANDALONE_LINE == "{project} has no open to-dos."
 
 
 # -- through process_intent: the pop seam and the generic seam ----------------------
@@ -457,11 +457,11 @@ class TestThroughProcessIntent:
         projects[USER] = [_project("p1", "Launch"), _project("p2", "Website Refresh")]
         sid = f"ptr-{uuid4().hex[:8]}"
         first = await _turn(service, monkeypatch, sid, ask, action)
-        assert first.message.startswith("Which project's todos do you want?")
+        assert first.message.startswith("Which project's to-dos do you want?")
         reply = await _turn(
             service, monkeypatch, sid, "launch", "small_talk", IntentCategory.CONVERSATION
         )
-        assert reply.message == "Open todos in Launch:\n1. book the venue"
+        assert reply.message == "Open to-dos in Launch:\n1. book the venue"
         assert service.workflow_offer_service._pending_offers.get(sid) is None
         _assert_nothing_written(service.todo_handlers)
 
@@ -472,7 +472,7 @@ class TestThroughProcessIntent:
         reply = await _turn(
             service, monkeypatch, sid, "no", "small_talk", IntentCategory.CONVERSATION
         )
-        assert reply.message == "Okay, I haven't shown any todos."
+        assert reply.message == "Okay, I haven't shown any to-dos."
         assert service.todo_handlers._reads == []
 
     async def test_bare_yes_reasks_the_same_question(self, projects, service, monkeypatch):

@@ -191,4 +191,4 @@ def test_the_seam_is_reached_only_from_the_floors_respond():
 def test_the_handler_question_a_transcript_shows_is_code_written_not_floor_text():
     """A record, not the guard: where the twelve census matches come from."""
     source = (SERVICES / "intent_service" / "reminder_clear.py").read_text(encoding="utf-8")
-    assert "Before I touch {lead or 'these'} — when you say '{verb}' on a {noun}, " in source
+    assert "Before I touch {lead or 'these'} — when you say '{verb}' on a {_word(noun)}, " in source

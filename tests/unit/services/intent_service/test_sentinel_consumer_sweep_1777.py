@@ -283,7 +283,7 @@ class TestStatusReportSentinelWasAlreadyHonest:
 
         assert result["intent"]["context"]["open_todos"] is None
         assert "couldn't check" in result["message"] or "unavailable" in result["message"]
-        assert "**Open Todos**: 0" not in result["message"]
+        assert "**Open To-dos**: 0" not in result["message"]
 
 
 class TestReminderSentinelWasAlreadyHonest:

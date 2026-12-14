@@ -67,6 +67,9 @@ TEST_ACCOUNT_NAMES = frozenset(
         "betaxian",
         "drive_test_1812",
         "mvp-tester",
+        # Piper Zero's served-run account, made 12-13; xian saw it counted as a person on
+        # beta the same day (Comms, mail 01M9R8H3MP).
+        "pz-q8-fresh",
         "sc-a3",
         "sc4",
         "scenario-a",
@@ -74,6 +77,9 @@ TEST_ACCOUNT_NAMES = frozenset(
         "web-agent",
         "web-fresh-test",
         "web-oauth-test",
+        # Web's account for one served OpenAI turn (HOST's ruling 12-13, mail 01M9R9C80M),
+        # named here before it is made (Web, mail 01M9R9VCEV).
+        "web-openai-1213",
         "web-openai-run",
         "web-pat-test",
         "web-scn-a-1020",
