@@ -93,7 +93,7 @@ def test_empty_todo_list_describes_bounded_observation() -> None:
     from services.consciousness.todo_consciousness import _format_empty_list_conscious
 
     rendered = _format_empty_list_conscious()
-    assert "checked your todo list and it's empty" in rendered
+    assert "checked your to-do list and it's empty" in rendered
 
 
 def test_empty_todo_list_keeps_actionable_guidance() -> None:
@@ -101,7 +101,7 @@ def test_empty_todo_list_keeps_actionable_guidance() -> None:
     from services.consciousness.todo_consciousness import _format_empty_list_conscious
 
     rendered = _format_empty_list_conscious()
-    assert "add todo:" in rendered
+    assert "add to-do:" in rendered
 
 
 # Documentation-of-discipline tests ---------------------------------------

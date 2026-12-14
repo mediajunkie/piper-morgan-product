@@ -201,7 +201,7 @@ class TestCappedCopy:
 
     def test_todo_noun_variant(self):
         assert capped_delete_reply(["a", "b"], "todo").startswith(
-            "I can delete one todo at a time for now. You asked about these:\n"
+            "I can delete one to-do at a time for now. You asked about these:\n"
         )
 
     def test_is_an_instruction_not_a_question(self):
@@ -415,6 +415,6 @@ class TestStructurallySinglePaths:
         )
         assert gate.offer is not None
         assert gate.offer.question == (
-            'Delete the todo "send the budget review to the board"? (yes/no)'
+            'Delete the to-do "send the budget review to the board"? (yes/no)'
         )
         todo_service.delete_todo.assert_not_awaited()

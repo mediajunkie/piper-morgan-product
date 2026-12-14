@@ -63,7 +63,7 @@ class TestTodoQueryHandlers:
         assert "Review PR #285" in result
         assert "Write documentation" in result
         # #2219 (CXO): the list itself, with its count.
-        assert result.startswith("You have 2 open todos. Here they are:")
+        assert result.startswith("You have 2 open to-dos. Here they are:")
 
     @pytest.mark.asyncio
     async def test_list_todos_handles_no_todos(self, handlers, mock_todo_service):
@@ -88,7 +88,7 @@ class TestTodoQueryHandlers:
             or "no todos" in result.lower()
             or "don't have" in result.lower()
         )
-        assert "add todo" in result.lower()
+        assert "add to-do" in result.lower()
 
     # Query #57: "What's my next todo?" Tests
     @pytest.mark.asyncio
@@ -148,7 +148,7 @@ class TestTodoQueryHandlers:
 
         # Verify helpful message when no todos (grammar-conscious formatting - Issue #633-638)
         assert "empty" in result.lower() or "no" in result.lower() or "nothing" in result.lower()
-        assert "add todo" in result.lower()
+        assert "add to-do" in result.lower()
 
     @pytest.mark.asyncio
     async def test_next_todo_includes_priority_icon(self, handlers, mock_todo_service):

@@ -65,32 +65,32 @@ PICK_PENDING_FLAG = "project_todos_pick_pending"
 # CXO 2026-11-22 (verbatim). Each *_QUESTION is rendered only where the record that
 # answers it is built and armed (the #1766 rule).
 QUESTION = (
-    "Which project's todos do you want? Your projects: {listed}. "
+    "Which project's to-dos do you want? Your projects: {listed}. "
     "Tell me the name and I'll show them."
 )
 QUESTION_MANY = (
-    "Which project's todos do you want? Your projects: {listed}, and {more} more. "
+    "Which project's to-dos do you want? Your projects: {listed}, and {more} more. "
     "Tell me the name and I'll show them."
 )
 NO_PROJECTS_LINE = (
-    "I don't see any projects on your account, so there are no project todos to show."
+    "I don't see any projects on your account, so there are no project to-dos to show."
 )
 PROJECTS_READ_FAILED_LINE = "I couldn't check your projects just now."
 SEVERAL_QUESTION = (
     "I found more than one project that could be the one you mean: {listed}. "
-    "Which one's todos do you want? Say the number."
+    "Which one's to-dos do you want? Say the number."
 )
 
 # CXO 2026-11-22 (01M82H9S53), read-worded, each true for every case that reaches it.
 # The decline message of both records:
-DECLINE_LINE = "Okay, I haven't shown any todos."
+DECLINE_LINE = "Okay, I haven't shown any to-dos."
 # No session or store, so no question can be asked (nothing failed to read):
-NOT_ARMED_LINE = "I can't ask which project you mean right now, so I haven't shown any todos."
+NOT_ARMED_LINE = "I can't ask which project you mean right now, so I haven't shown any to-dos."
 # The bound project is gone between the question and the answer:
-PROJECT_GONE_READ_LINE = "I couldn't find that project anymore, so I haven't shown any todos."
+PROJECT_GONE_READ_LINE = "I couldn't find that project anymore, so I haven't shown any to-dos."
 # The chosen project has no open todos. Not 2301's "No open todos in it.": here no reply
 # above it names the project, so "it" would point at nothing.
-NO_OPEN_TODOS_STANDALONE_LINE = "{project} has no open todos."
+NO_OPEN_TODOS_STANDALONE_LINE = "{project} has no open to-dos."
 
 _CATEGORY = "query"
 
@@ -128,7 +128,7 @@ def _record(
             "pick_created": [p.created for p in projects],
             # The question as asked; a bare "yes" re-asks exactly this.
             "question": question,
-            "summary": "pick which project's todos to show",
+            "summary": "pick which project's to-dos to show",
         },
         "decline_message": DECLINE_LINE,
     }
@@ -186,7 +186,7 @@ async def run_list_project_todos_workflow(
         # The todo rail's own unauthenticated reply (run_create_todo_workflow's shape).
         return IntentProcessingResult(
             success=False,
-            message="I need you to be logged in to manage todos. Please log in and try again.",
+            message="I need you to be logged in to manage to-dos. Please log in and try again.",
             intent_data=data,
             error="User not authenticated",
             error_type="AuthenticationRequired",

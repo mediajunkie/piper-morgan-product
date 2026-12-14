@@ -15,6 +15,8 @@ from typing import Dict, List
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 
+from services.api.exempt_paths import path_is_exempt
+
 logger = logging.getLogger(__name__)
 
 
@@ -121,7 +123,10 @@ class IntentEnforcementMiddleware(BaseHTTPMiddleware):
         Returns:
             True if path is exempt from intent enforcement
         """
-        return any(path.startswith(exempt) for exempt in self.EXEMPT_PATHS)
+        # One rule for every exempt list (2610): the entry, or a path under it at a "/".
+        # The "/" entry is the root page alone; under the old letters-only match it
+        # made every path read as exempt in this middleware's debug line.
+        return path_is_exempt(path, self.EXEMPT_PATHS)
 
     @classmethod
     def get_monitoring_status(cls) -> Dict:

@@ -54,6 +54,21 @@ from services.shared_types import IntentCategory
 
 logger = structlog.get_logger(__name__)
 
+
+def _word(noun: str) -> str:
+    """The word a person reads for a noun KEY ("todo" reads "to-do"; issue 2655)."""
+    from services.intent_service.reminder_copy import noun_word
+
+    return noun_word(noun)
+
+
+def _words(noun: str) -> str:
+    """The plural a person reads for a noun KEY ("todo" reads "to-dos"; issue 2655)."""
+    from services.intent_service.reminder_copy import noun_plural
+
+    return noun_plural(noun)
+
+
 # The #846 record kind (handled kind-specifically at the pop seam, before
 # generic accept/decline — the same sanctioned seam the #1605/#1906 turns use).
 DELETE_PICK_KIND = "delete_todo_pick_question"
@@ -226,7 +241,7 @@ def _reading_conflict_question(
     numbers = list(labels) if labels else list(range(1, n + 1))
     lines = [f"{numbers[i]}. {display[i]}" for i in positions]
     return (
-        "That could mean two different todos:\n"
+        "That could mean two different to-dos:\n"
         + "\n".join(lines)
         + "\nWhich one? Say the number shown next to it, or 'never mind' to leave them alone."
     )
@@ -243,7 +258,7 @@ def _mentions_reminder(message: str) -> bool:
 # armed to bind an answer (the #1730 unarmed-ask ratchet).
 DELETE_ITEM_NO_LIST_ASK = (
     "I'm not sure which one you mean, because I haven't shown you a list to count "
-    "from. Nothing was deleted. Tell me the name of the todo or reminder you want "
+    "from. Nothing was deleted. Tell me the name of the to-do or reminder you want "
     "to delete."
 )
 
@@ -256,10 +271,10 @@ DELETE_ITEM_NO_LIST_LEAD = (
     "from. Nothing was deleted."
 )
 KIND_CHOICE_QUESTION = (
-    "Do you want to see your todos or your reminders? Say which, or 'never mind' to "
+    "Do you want to see your to-dos or your reminders? Say which, or 'never mind' to "
     "leave them alone."
 )
-KIND_CHOICE_SHORT_QUESTION = "Todos or reminders? Say which, or 'never mind' to leave them alone."
+KIND_CHOICE_SHORT_QUESTION = "To-dos or reminders? Say which, or 'never mind' to leave them alone."
 KIND_CHOICE_DECLINE = "Okay — nothing has been deleted."
 
 
@@ -426,15 +441,15 @@ def render_pick_question(
     CXO 11-06 18:32): each line keeps the number the person saw on the list,
     in place of 1..k."""
     head = (
-        f"Still not sure which {noun} you mean — you have:"
+        f"Still not sure which {_word(noun)} you mean — you have:"
         if reasked
-        else f"Which {noun} should I {verb}?"
+        else f"Which {_word(noun)} should I {verb}?"
     )
     numbers = list(labels) if labels else list(range(1, len(texts) + 1))
     lines = [head] + [f"{n}. {t}" for n, t in zip(numbers, texts)]
     tail = "Say the number or the name, or 'never mind' to leave them alone."
     if more:
-        tail = f"(+{more} more — say 'show my todos' for the full list.) " + tail
+        tail = f"(+{more} more — say 'show my to-dos' for the full list.) " + tail
     # #2002: the chat page renders replies as Markdown (marked). A line that
     # follows a list item with no blank line is a lazy continuation of that
     # item, so the tail used to render INSIDE the last <li>. The blank line
@@ -444,8 +459,8 @@ def render_pick_question(
 
 def _decline_message(noun: str, verb: str) -> str:
     if verb in (VERB_COMPLETE, VERB_CLEAR):
-        return f"Okay — I haven't touched your {noun}s. Nothing has been changed."
-    return f"Okay — I haven't touched your {noun}s. Nothing has been deleted."
+        return f"Okay — I haven't touched your {_words(noun)}. Nothing has been changed."
+    return f"Okay — I haven't touched your {_words(noun)}. Nothing has been deleted."
 
 
 def _pick_offer(
@@ -483,7 +498,7 @@ def _pick_offer(
             "pick_due": list(due_iso),
             "original_message": original_message,
             "pick_reasked": reasked,
-            "summary": f"pick which {noun} to {verb}",
+            "summary": f"pick which {_word(noun)} to {verb}",
             # #2219 interim (c): the shown list's copy counts and its lines as shown.
             "pick_copies": list(copies) if copies else None,
             "pick_display": list(display) if display else None,
@@ -550,7 +565,7 @@ async def arm_delete_pick(
         return question
     candidates = _candidates(todos or [], noun)
     if not candidates:
-        return f"You don't have any {noun}s right now — nothing to delete."
+        return f"You don't have any {_words(noun)} right now — nothing to delete."
     shown = candidates[:MAX_LISTED]
     more = len(candidates) - len(shown)
 
@@ -790,7 +805,7 @@ def capped_pick_question(
     :func:`arm_capped_delete_pick` (the #1730 rule: the asking module arms)."""
     counts = list(copies) if copies is not None else [1] * len(texts)
     numbers = list(labels) if labels else list(range(1, len(texts) + 1))
-    lines = [f"I can delete one {noun} at a time for now. You asked about these:"]
+    lines = [f"I can delete one {_word(noun)} at a time for now. You asked about these:"]
     lines += [
         f'{n}. "{text}"' + (f" (×{c})" if c > 1 else "")
         for n, text, c in zip(numbers, texts, counts)
@@ -1229,7 +1244,7 @@ async def handle_delete_todo_pick_turn(
         )
         logger.info("delete_todo_pick_named_miss", session_id=session_id)
         return {
-            "message": f'I don\'t see a {noun} called "{quoted}".\n\n{question}',
+            "message": f'I don\'t see a {_word(noun)} called "{quoted}".\n\n{question}',
             "intent_data": {
                 "category": "execution",
                 "action": CLARIFY_DELETE_PICK_WORKFLOW,
@@ -1449,7 +1464,7 @@ async def _arm_bound_delete(
         todo_user_id = UUID(str(principal))
     except (ValueError, TypeError):
         return {
-            "message": "I need you to be logged in to delete todos. Nothing has been changed.",
+            "message": "I need you to be logged in to delete to-dos. Nothing has been changed.",
             "intent_data": {
                 "category": "execution",
                 "action": CLARIFY_DELETE_PICK_WORKFLOW,
@@ -1463,7 +1478,7 @@ async def _arm_bound_delete(
         logger.error("delete_todo_pick_list_failed", error=str(e), exc_info=True)
         return {
             "message": (
-                "I couldn't look up your todos just now, so I haven't deleted anything. "
+                "I couldn't look up your to-dos just now, so I haven't deleted anything. "
                 "Try again in a moment."
             ),
             "intent_data": {"category": "execution", "action": CLARIFY_DELETE_PICK_WORKFLOW},
@@ -1473,7 +1488,7 @@ async def _arm_bound_delete(
         return {
             "message": (
                 f'I can\'t find "{text}" anymore — it may already have been removed. '
-                "Say 'show my todos' to see the list — nothing has been deleted."
+                "Say 'show my to-dos' to see the list — nothing has been deleted."
             ),
             "intent_data": {
                 "category": "execution",
@@ -1550,7 +1565,7 @@ async def _complete_bound(
         todo_user_id = UUID(str(principal))
     except (ValueError, TypeError):
         return {
-            "message": "I need you to be logged in to complete todos. Nothing has been changed.",
+            "message": "I need you to be logged in to complete to-dos. Nothing has been changed.",
             "intent_data": {**data, "error_type": "AuthenticationRequired"},
         }
     todo_service = intent_service.todo_handlers.todo_service
@@ -1562,7 +1577,7 @@ async def _complete_bound(
         logger.error("complete_todo_pick_list_failed", error=str(e), exc_info=True)
         return {
             "message": (
-                "I couldn't look up your todos just now, so I haven't changed anything. "
+                "I couldn't look up your to-dos just now, so I haven't changed anything. "
                 "Try again in a moment."
             ),
             "intent_data": data,
@@ -1573,7 +1588,7 @@ async def _complete_bound(
         return {
             "message": (
                 f'I can\'t find "{text}" on your list anymore. '
-                "Say 'show my todos' to see the list — nothing has been changed."
+                "Say 'show my to-dos' to see the list — nothing has been changed."
             ),
             "intent_data": {**data, "pick_target_gone": True},
         }
@@ -1610,7 +1625,7 @@ async def _complete_bound(
     )
     if not completed:
         return {
-            "message": "I couldn't complete that todo. It might have been deleted.",
+            "message": "I couldn't complete that to-do. It might have been deleted.",
             # #2318: a caller adding to a success (clear's disclosure) reads this.
             "intent_data": {**data, "complete_failed": True},
         }

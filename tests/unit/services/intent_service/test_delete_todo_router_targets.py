@@ -63,7 +63,7 @@ class TestCopyHelpers:
     def test_d1_one_item_confirm(self):
         assert (
             th._delete_confirm_question(["review the pr"], [])
-            == 'Delete the todo "review the pr"? (yes/no)'
+            == 'Delete the to-do "review the pr"? (yes/no)'
         )
 
     def test_d2_two_to_five_collapses_duplicates_and_shows_leaving(self):
@@ -72,14 +72,14 @@ class TestCopyHelpers:
             ["revise the pr"],
         )
         assert q == (
-            'Delete 3 todos: "check the test card again" (2 items) and "review the pr"? '
+            'Delete 3 to-dos: "check the test card again" (2 items) and "review the pr"? '
             'Leaving "revise the pr" as is. (yes/no)'
         )
 
     def test_d3_more_than_five_uses_bullets(self):
         q = th._delete_confirm_question([f"t{i}" for i in range(7)], [f"l{i}" for i in range(4)])
         lines = q.splitlines()
-        assert lines[0] == "Delete 7 todos?"
+        assert lines[0] == "Delete 7 to-dos?"
         assert lines[1:8] == [f"• t{i}" for i in range(7)]
         assert lines[8] == "Leaving the other 4 as is."
         assert lines[-1] == "(yes/no)"
@@ -87,7 +87,7 @@ class TestCopyHelpers:
     def test_d4_summary_reports_only_what_deleted_and_partial_failure(self):
         s = th._delete_summary(["a", "a", "b"], [("c", "already gone")], ["d"])
         assert s.splitlines() == [
-            "Deleted 3 todos:",
+            "Deleted 3 to-dos:",
             "• a (2 items)",
             "• b",
             "Couldn't delete \"c\" — it's already gone.",
@@ -126,17 +126,17 @@ class TestCopyHelpers:
     def test_complete_todo_strings_unchanged_by_the_refactor(self):
         """The shared helper must not move complete_todo's pinned strings."""
         assert (
-            th._batch_confirm_question(["A", "B"], []) == 'Complete 2 todos: "A" and "B"? (yes/no)'
+            th._batch_confirm_question(["A", "B"], []) == 'Complete 2 to-dos: "A" and "B"? (yes/no)'
         )
         s = th._batch_summary(["a", "a", "b"], [("c", "no longer there")], ["d"])
         assert s.splitlines() == [
-            "Marked 3 todos done:",
+            "Marked 3 to-dos done:",
             "• a (2 items)",
             "• b",
             "Couldn't mark \"c\" done — it's no longer there.",
             'Left "d" as is.',
         ]
-        assert th._batch_summary(["only"], [], []).startswith("Marked 1 todo done:")
+        assert th._batch_summary(["only"], [], []).startswith("Marked 1 to-do done:")
 
 
 def _intent(message: str, targets, exclude=None, extra=None) -> Intent:
@@ -269,7 +269,7 @@ class TestHandleDeleteTodoTargets:
         intent = _intent("delete 'review the pr'", ["name:review the pr"])
         msg, armed = await handlers.handle_delete_todo_targets(intent, "s1", uuid4(), offers, "u")
         assert armed is True
-        assert msg == 'Delete the todo "review the pr"? (yes/no)'
+        assert msg == 'Delete the to-do "review the pr"? (yes/no)'
         handlers.todo_service.delete_todo.assert_not_awaited()
         offers.set_pending_offer.assert_called_once()
         _sid, offer = offers.set_pending_offer.call_args.args[:2]
@@ -347,7 +347,7 @@ class TestHandleDeleteTodoTargets:
         msg, armed = await handlers.handle_delete_todo_targets(intent, "s1", uuid4(), offers, "u")
         assert armed is True  # #2318: the capped question is armed
         assert msg.splitlines()[0] == (
-            "I can delete one todo at a time for now. You asked about these:"
+            "I can delete one to-do at a time for now. You asked about these:"
         )
         handlers.todo_service.delete_todo.assert_not_awaited()
 
@@ -385,7 +385,7 @@ class TestHandleDeleteTodoTargets:
         assert msg == (
             # #2318 (PA 14:12): numbered as "show my todos" numbers them, so the two
             # identical copies are ONE line with its count.
-            "I haven't shown you a numbered list yet. Here are your todos:\n\n"
+            "I haven't shown you a numbered list yet. Here are your to-dos:\n\n"
             '1. "check the test card again" (×2)\n2. "review the pr"\n3. "revise the pr"'
             "\n\nWhich one should I delete? Say the number or the name, or 'never mind' "
             "to leave them alone."
@@ -487,7 +487,7 @@ class TestHandleDeleteTodoTargets:
         ]
         assert called == [four[2].id]
         # Issue 2521 (CXO 2026-12-04): one item says the confirm's noun and title back.
-        assert msg == 'Deleted the todo "review the pr".'
+        assert msg == 'Deleted the to-do "review the pr".'
         offers.set_pending_offer.assert_not_called()
 
     @pytest.mark.asyncio
@@ -512,7 +512,7 @@ class TestHandleDeleteTodoTargets:
         # #2318 (CXO 11-07): the belt asks the cap's armed pick, never deletes.
         assert armed is True
         assert msg == (
-            "I can delete one todo at a time for now. You asked about these:\n"
+            "I can delete one to-do at a time for now. You asked about these:\n"
             '1. "check the test card again"\n'
             '2. "check the test card again"\n'
             '3. "review the pr"\n'

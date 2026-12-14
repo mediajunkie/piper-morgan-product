@@ -55,8 +55,13 @@ def capped_delete_reply(
     already uses ("reminder" or "todo"). ``copies`` (#2219, CXO 11-06 09:16): an
     item that is one copy of a grouped list line shows the line's count as the
     list showed it, ``"review prs" (×3)``; 1 or absent shows no count."""
+    # Issue 2655 (CXO 2026-12-12): ``noun`` is a key; the word a person reads comes
+    # from ``noun_word`` ("to-do", with the hyphen).
+    from services.intent_service.reminder_copy import noun_word
+
+    word = noun_word(noun)
     counts = list(copies) if copies is not None else [1] * len(texts)
-    lines = [f"I can delete one {noun} at a time for now. You asked about these:"]
+    lines = [f"I can delete one {word} at a time for now. You asked about these:"]
     lines += [
         f'{i}. "{text}"' + (f" (×{n})" if n > 1 else "")
         for i, (text, n) in enumerate(zip(texts, counts), 1)
@@ -68,7 +73,7 @@ def capped_delete_reply(
     return (
         "\n".join(lines)
         + "\n\nNothing has been changed. "
-        + f'Ask me to delete one by name, like "delete {noun} call mom".'
+        + f'Ask me to delete one by name, like "delete {word} call mom".'
     )
 
 

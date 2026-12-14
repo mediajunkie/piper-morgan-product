@@ -109,7 +109,7 @@ class TestTodoIntentHandlers:
 
         result = await handlers.handle_list_todos(intent, "session1", self.user_id)
 
-        assert "todo" in result.lower()
+        assert "to-do" in result.lower()
         # For now, returns placeholder message
         assert len(result) > 0
 
@@ -154,7 +154,7 @@ class TestTodoIntentHandlers:
         result = await handlers.handle_complete_todo(intent, "session1", self.user_id)
 
         # Graceful guidance either way: no todos, or no parseable id
-        assert "complete todo" in result.lower() or "add todo" in result.lower()
+        assert "complete to-do" in result.lower() or "add to-do" in result.lower()
 
     @pytest.mark.asyncio
     async def test_delete_todo_extracts_id(self, handlers):
@@ -254,7 +254,7 @@ class TestTodoIntentHandlers:
         result = await handlers.handle_next_todo(intent, "session1", self.user_id)
 
         # Should return a todo or empty message
-        assert "todo" in result.lower() or "next" in result.lower()
+        assert "to-do" in result.lower() or "next" in result.lower()
         assert len(result) > 0
 
     @pytest.mark.asyncio

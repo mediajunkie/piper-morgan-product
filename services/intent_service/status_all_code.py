@@ -84,8 +84,8 @@ NO_REPO_LINE = (
 #: Issue 2467: the two one-line blocks were written to follow a sentence that named the
 #: project ("No open todos in it."). Leading the reply, "it" points at nothing, so here
 #: they name the project. Where the block follows the floor's reply they are unchanged.
-LEADING_NO_OPEN_TODOS_LINE = "No open todos in {project}."
-LEADING_TODOS_READ_FAILED_LINE = "I couldn't check {project}'s todos just now."
+LEADING_NO_OPEN_TODOS_LINE = "No open to-dos in {project}."
+LEADING_TODOS_READ_FAILED_LINE = "I couldn't check {project}'s to-dos just now."
 
 
 def leading_block(block: str, project: str) -> str:

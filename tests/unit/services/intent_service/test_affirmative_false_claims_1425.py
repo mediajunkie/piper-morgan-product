@@ -120,12 +120,12 @@ class TestStatusReportCountSourceFailed:
             h._format_status_report_granular,
         ):
             msg = fmt(self._report(None))
-            assert "0 open todos" not in msg and "**Open Todos**: 0" not in msg, fmt.__name__
+            assert "0 open to-dos" not in msg and "**Open To-dos**: 0" not in msg, fmt.__name__
             assert "unavailable" in msg or "couldn't check" in msg.lower(), fmt.__name__
 
     def test_genuine_zero_still_renders_zero(self):
         msg = CanonicalHandlers()._format_status_report_standard(self._report(0))
-        assert "**Open Todos**: 0" in msg
+        assert "**Open To-dos**: 0" in msg
 
 
 class TestRemindersDoubleSwallow:

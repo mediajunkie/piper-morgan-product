@@ -69,8 +69,8 @@ def unmark_floor_category_write(intent: Any) -> None:
 def complete_not_found_statement(name: str) -> str:
     """CXO's words (11-06 11:28), verbatim: a named complete that matches nothing."""
     return (
-        f'I couldn\'t find a todo called "{name}", so nothing was changed. '
-        'Say "show my todos" to see them.'
+        f'I couldn\'t find a to-do called "{name}", so nothing was changed. '
+        'Say "show my to-dos" to see them.'
     )
 
 
@@ -140,15 +140,15 @@ async def complete_todo_write_ask(request: Any) -> Any:
         logger.error("floor_write_complete_lookup_failed", error=str(e))
         return WriteAsk(
             reply=(
-                "I couldn't look up your todos just now, so I haven't changed anything. "
+                "I couldn't look up your to-dos just now, so I haven't changed anything. "
                 "Try again in a moment."
             )
         )
     if not todos:
         return WriteAsk(
             reply=(
-                "You don't have any active todos to complete. "
-                "Add one with 'add todo: [task]' first."
+                "You don't have any active to-dos to complete. "
+                "Add one with 'add to-do: [task]' first."
             )
         )
 

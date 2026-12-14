@@ -22,9 +22,9 @@ const ESCAPE_JS = fs.readFileSync(
   'utf8'
 );
 
-const NONE = 'No open todos in this project.';
+const NONE = 'No open to-dos in this project.';
 const COULD_NOT_CHECK =
-  "I couldn't check this project's todos just now. Reload the page to try again.";
+  "I couldn't check this project's to-dos just now. Reload the page to try again.";
 
 function servedTemplate() {
   return fs.readFileSync(TEMPLATE, 'utf8').replace(/\{#[\s\S]*?#\}/g, '');
@@ -100,7 +100,7 @@ describe('#2455 project page: Open todos', () => {
         { text: 'book the venue', repeat: 1, priority: null },
       ],
       count: 3,
-      cap_line: 'Showing the first 3 todos in Launch.',
+      cap_line: 'Showing the first 3 to-dos in Launch.',
     });
     await page.loadProjectTodos();
     const rows = [...container().querySelectorAll('li.project-todo')].map((li) => li.textContent);
@@ -110,7 +110,7 @@ describe('#2455 project page: Open todos', () => {
       'book the venue',
     ]);
     expect(container().querySelector('.project-todos-cap').textContent).toBe(
-      'Showing the first 3 todos in Launch.'
+      'Showing the first 3 to-dos in Launch.'
     );
   });
 

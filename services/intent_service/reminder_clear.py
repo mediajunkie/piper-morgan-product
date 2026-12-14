@@ -146,7 +146,7 @@ def variant_one_question(
     ``lead`` (CXO 11-07 18:27, #2321 N1): when the set is one line, the lead names it
     (``"review prs" (×2)``) in place of "these"; everything after it is unchanged."""
     return (
-        f"Before I touch {lead or 'these'} — when you say '{verb}' on a {noun}, "
+        f"Before I touch {lead or 'these'} — when you say '{verb}' on a {_word(noun)}, "
         f"do you want me to mark it done, or delete it? "
         f"I'll remember for next time. "
         # #955 line 7 (CXO 11-07 18:03): only with the forget op built.
@@ -177,7 +177,7 @@ def variant_three_question(count: int, verb: str = "clear", noun: str = "reminde
     """Variant 3 — stored default = delete (DESTRUCTIVE): the question that
     rides the #1190 confirm gate. Ratified form is the N>1 shape; N==1 takes
     the grammatical singular (seam note: same sentence, singular referent)."""
-    target = f"these {count} {noun}s" if count != 1 else f"this {noun}"
+    target = f"these {count} {_words(noun)}" if count != 1 else f"this {_word(noun)}"
     return f"You've set '{verb}' to mean delete — delete {target}? (yes/no)"
 
 
@@ -367,7 +367,29 @@ _USUAL_ANSWER_RE = re.compile(
 )
 
 
+def _word(noun: str) -> str:
+    """The word a person reads for a noun KEY ("todo" reads "to-do"; issue 2655)."""
+    from services.intent_service.reminder_copy import noun_word
+
+    return noun_word(noun)
+
+
+def _words(noun: str) -> str:
+    """The plural a person reads for a noun KEY ("todo" reads "to-dos"; issue 2655)."""
+    from services.intent_service.reminder_copy import noun_plural
+
+    return noun_plural(noun)
+
+
 def _plural(noun: str, n: int) -> str:
+    """The noun as a person reads it, singular or plural (issue 2655)."""
+    return _word(noun) if n == 1 else _words(noun)
+
+
+def _plural_key(noun: str, n: int) -> str:
+    """The noun KEY, singular or plural: for a list kind, which code reads. Never
+    shown, so never respelled. An offer's ``summary`` is not a key: a confirm's default
+    decline shows it ("Okay — I won't {summary}"), so summaries use ``_plural``."""
     return noun if n == 1 else f"{noun}s"
 
 
@@ -420,7 +442,7 @@ def _capped_delete(
     if labels is None:
         # Numbered 1..N: the capped lines ARE the numbered list now (context, not an
         # arm), so a later "delete the first one" binds to what was just shown.
-        remember_capped_list(session_id, principal, ids, texts, _plural(noun, 2))
+        remember_capped_list(session_id, principal, ids, texts, _plural_key(noun, 2))
     if question is not None:
         return question, True
     return capped_delete_reply(texts, noun), False
@@ -625,13 +647,13 @@ def _completion_summary(done: List[str], failed: int, noun: str) -> str:
     lines = [f"Marked {len(done)} {_plural(noun, len(done))} done:"]
     lines.extend(f"• {text}" for text in done)
     if failed:
-        lines.append(f"({failed} couldn't be updated just now — say 'show my todos' to check.)")
+        lines.append(f"({failed} couldn't be updated just now — say 'show my to-dos' to check.)")
     return "\n".join(lines)
 
 
 def _empty_targets_message(verb: str, noun: str) -> str:
     # Pattern-073 discipline: describe what was actually queried.
-    scope = "saved reminders" if noun == "reminder" else "active todos"
+    scope = "saved reminders" if noun == "reminder" else "active to-dos"
     return (
         f"I checked your {scope} and there are none to {verb} right now. "
         f"Nothing has been changed."
@@ -873,7 +895,7 @@ def _pick_target_offer(
             "original_message": original_message,
             "pick_target_reasked": reasked,
             "clear_candidate_effect": candidate_effect,
-            "summary": f"pick which {noun} to {verb}",
+            "summary": f"pick which {_word(noun)} to {verb}",
         },
         "decline_message": (
             f"Okay — I haven't touched your {_plural(noun, 2)}. " f"Nothing has been changed."
@@ -1098,7 +1120,7 @@ async def maybe_handle_clear_family(
             user_id=principal,
             exc_info=True,
         )
-        scope = "reminders" if ask.noun == "reminder" else "todos"
+        scope = "reminders" if ask.noun == "reminder" else "to-dos"
         return IntentProcessingResult(
             success=True,
             message=(
@@ -1465,7 +1487,7 @@ async def maybe_handle_explicit_bulk_delete(
             user_id=principal,
             exc_info=True,
         )
-        scope = "reminders" if noun == "reminder" else "todos"
+        scope = "reminders" if noun == "reminder" else "to-dos"
         return IntentProcessingResult(
             success=True,
             message=(
@@ -1505,7 +1527,7 @@ async def maybe_handle_explicit_bulk_delete(
         )
     # Plain explicit confirm — variant 3's target grammar without its
     # stored-preference clause (mechanism copy at the CXO-owned seam).
-    target = f"these {n} {noun}s" if n != 1 else f"this {noun}"
+    target = f"these {n} {_words(noun)}" if n != 1 else f"this {_word(noun)}"
     question = f"Delete {target}? (yes/no)"
     intent_service.workflow_offer_service.set_pending_offer(
         session_id,
@@ -1947,7 +1969,7 @@ async def _handle_pick_target_turn(
         except (ValueError, TypeError):
             return {
                 "message": (
-                    "I need you to be logged in to update todos. " "Nothing has been changed."
+                    "I need you to be logged in to update to-dos. " "Nothing has been changed."
                 ),
                 "intent_data": {
                     "category": "execution",
@@ -2359,7 +2381,7 @@ async def _handle_verb_answer_turn(
             except (ValueError, TypeError):
                 return {
                     "message": (
-                        "I need you to be logged in to update todos. " "Nothing has been changed."
+                        "I need you to be logged in to update to-dos. " "Nothing has been changed."
                     ),
                     "intent_data": {
                         "category": "execution",
@@ -2465,7 +2487,7 @@ async def _handle_verb_answer_turn(
         except (ValueError, TypeError):
             return {
                 "message": (
-                    "I need you to be logged in to update todos. " "Nothing has been changed."
+                    "I need you to be logged in to update to-dos. " "Nothing has been changed."
                 ),
                 "intent_data": {
                     "category": "execution",
@@ -2603,7 +2625,7 @@ async def _handle_correction_turn(
                 DELETE_CAPPED_FLAG: True,
             },
         )
-    target = f"these {n} {_plural(noun, n)}" if n != 1 else f"this {noun}"
+    target = f"these {n} {_plural(noun, n)}" if n != 1 else f"this {_word(noun)}"
     question = f"Got it — delete {target} instead? (yes/no)"
     intent_service.workflow_offer_service.set_pending_offer(
         session_id,
@@ -2882,7 +2904,9 @@ async def run_clear_reminders_delete_workflow(
         user_uuid = UUID(str(principal))
     except (ValueError, TypeError):
         return {
-            "message": ("I need you to be logged in to delete todos. " "Nothing has been deleted."),
+            "message": (
+                "I need you to be logged in to delete to-dos. " "Nothing has been deleted."
+            ),
             "intent_data": {
                 "category": "execution",
                 "action": CLEAR_DELETE_WORKFLOW,
@@ -2948,7 +2972,7 @@ async def run_clear_reminders_delete_workflow(
     if failed:
         lines.append(
             f"({failed} couldn't be deleted just now — it may already be gone. "
-            f"Say 'show my todos' to check.)"
+            f"Say 'show my to-dos' to check.)"
         )
     return {
         "message": "\n".join(lines),

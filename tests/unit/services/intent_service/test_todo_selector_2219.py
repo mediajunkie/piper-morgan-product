@@ -112,22 +112,22 @@ async def test_an_unparseable_reply_is_failed_and_an_empty_message_is_skipped():
 def test_the_next_line_counts_the_first_rows_repeats():
     rows = [_todo("review prs"), _todo("buy milk"), _todo("review prs"), _todo("review prs")]
     assert format_next_todo_line(rows) == (
-        'Your next todo is "review prs" (×3). Say "show my todos" for the rest.'
+        'Your next to-do is "review prs" (×3). Say "show my to-dos" for the rest.'
     )
     assert format_next_todo_line([_todo("buy milk")]) == (
-        'Your next todo is "buy milk". Say "show my todos" for the rest.'
+        'Your next to-do is "buy milk". Say "show my to-dos" for the rest.'
     )
 
 
 def test_the_completed_list_never_says_open():
-    assert format_completed_todos([]) == "You haven't completed any todos yet."
+    assert format_completed_todos([]) == "You haven't completed any to-dos yet."
     assert format_completed_todos([_todo("a", completed=True)]) == (
-        "You have 1 completed todo. Here it is:\n• a ✓"
+        "You have 1 completed to-do. Here it is:\n• a ✓"
     )
     reply = format_completed_todos(
         [_todo("a", completed=True), _todo("b", completed=True), _todo("a", completed=True)]
     )
-    assert reply == "You have 3 completed todos. Here they are:\n• a (×2) ✓\n• b ✓"
+    assert reply == "You have 3 completed to-dos. Here they are:\n• a (×2) ✓\n• b ✓"
     assert "open" not in reply
 
 
@@ -138,14 +138,14 @@ def test_the_completed_list_never_says_open():
 async def test_next_answers_with_the_first_open_row_in_the_lists_order():
     rows = [_todo("done one", "urgent", completed=True), _todo("ship it", "high"), _todo("x")]
     reply = await _handlers(rows, OUTCOME_NEXT).handle_list_todos(_intent(), "s", USER)
-    assert reply == 'Your next todo is "ship it". Say "show my todos" for the rest.'
+    assert reply == 'Your next to-do is "ship it". Say "show my to-dos" for the rest.'
 
 
 @pytest.mark.asyncio
 async def test_next_with_no_open_todos_says_so():
     h = _handlers([_todo("a", completed=True)], OUTCOME_NEXT)
     reply = await h.handle_list_todos(_intent(), "s", USER)
-    assert reply.startswith("I checked your active todos and there are none.")
+    assert reply.startswith("I checked your active to-dos and there are none.")
 
 
 @pytest.mark.asyncio
@@ -155,7 +155,7 @@ async def test_completed_reads_the_done_rows_even_when_the_first_read_was_open_o
     h = _handlers(open_rows, OUTCOME_COMPLETED)
     h.todo_service.list_todos = AsyncMock(side_effect=[open_rows, all_rows])
     reply = await h.handle_list_todos(_intent("what have I finished?"), "s", USER)
-    assert reply == "You have 1 completed todo. Here it is:\n• b ✓"
+    assert reply == "You have 1 completed to-do. Here it is:\n• b ✓"
     assert h.todo_service.list_todos.await_args_list[-1].kwargs["include_completed"] is True
 
 
@@ -164,7 +164,7 @@ async def test_completed_reads_the_done_rows_even_when_the_first_read_was_open_o
 async def test_null_and_failure_give_todays_list_without_the_word_next(outcome):
     rows = [_todo("a"), _todo("b")]
     reply = await _handlers(rows, outcome).handle_list_todos(_intent("show my todos"), "s", USER)
-    assert reply.startswith("You have 2 open todos. Here they are:")
+    assert reply.startswith("You have 2 open to-dos. Here they are:")
     assert "next" not in reply.lower()
 
 
@@ -242,7 +242,7 @@ async def test_a_selector_past_the_ceiling_gives_todays_list(monkeypatch):
     h.todo_service = MagicMock()
     h.todo_service.list_todos = AsyncMock(return_value=[_todo("a"), _todo("b")])
     reply = await h.handle_list_todos(_intent(), "s", USER)
-    assert reply.startswith("You have 2 open todos. Here they are:")
+    assert reply.startswith("You have 2 open to-dos. Here they are:")
     assert cancelled.is_set()
 
 

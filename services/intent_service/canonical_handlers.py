@@ -3028,7 +3028,7 @@ What would you like to set up first?"""
 
         # Tasks section (None = lookup failed, never claim "no pending" — #1425)
         if todos is None:
-            message += "**Tasks**: I couldn't check your tasks just now — the todo lookup failed. Try again shortly.\n"
+            message += "**Tasks**: I couldn't check your tasks just now — the to-do lookup failed. Try again shortly.\n"
         elif todos:
             message += "**Tasks**:\n"
             # #1762: every gathered todo. The render is the only per-turn record
@@ -3106,7 +3106,7 @@ What would you like to set up first?"""
         message += "\n## ✅ Tasks\n"
         if todos is None:
             message += (
-                "I couldn't check your tasks just now — the todo lookup failed. "
+                "I couldn't check your tasks just now — the to-do lookup failed. "
                 "Try again shortly.\n"
             )
         elif todos:
@@ -4174,12 +4174,12 @@ What would you like to set up first?"""
                 parts.append(f"{at_risk} at-risk")
 
         if todos is None:  # #1425: count lookup failed, never claim zero
-            parts.append("todos unavailable")
+            parts.append("to-dos unavailable")
         elif todos > 0:
-            parts.append(f"{todos} open todos")
+            parts.append(f"{todos} open to-dos")
 
         if not parts:
-            return "Status: No projects or todos"
+            return "Status: No projects or to-dos"
 
         return f"Status: {', '.join(parts)}"
 
@@ -4203,9 +4203,9 @@ What would you like to set up first?"""
 
         # Todo summary (#1425: None = lookup failed)
         lines.append(
-            "**Open Todos**: couldn't check just now"
+            "**Open To-dos**: couldn't check just now"
             if todos is None
-            else f"**Open Todos**: {todos}"
+            else f"**Open To-dos**: {todos}"
         )
         lines.append("")
 
@@ -4223,9 +4223,9 @@ What would you like to set up first?"""
         lines.append("### Overview\n")
         lines.append(f"**Total Projects**: {total}")
         lines.append(
-            "**Open Todos**: couldn't check just now"
+            "**Open To-dos**: couldn't check just now"
             if todos is None
-            else f"**Open Todos**: {todos}"
+            else f"**Open To-dos**: {todos}"
         )
         lines.append("")
 
@@ -6899,8 +6899,8 @@ What would you like to set up first?"""
     # colleague-prose citation (PM Q2 disposition (b)).
     _PROVENANCE_PHRASES = {
         "calendar": "your Google Calendar (your scheduled meetings + free blocks at the time)",
-        "pending_todos": "your open todos from the todo manager",
-        "completed_todos": "your recently-completed todos",
+        "pending_todos": "your open to-dos from the to-do manager",
+        "completed_todos": "your recently-completed to-dos",
         "blocked_items": "the GitHub issues you have labeled `status:blocked`",
         "active_milestones": "the open milestones on your tracked GitHub repos",
         "recent_activity": "the cross-source activity feed (GitHub + calendar + Slack, merged)",

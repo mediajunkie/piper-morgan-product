@@ -28,6 +28,7 @@ from services.api.errors import (
     SESSION_COULD_NOT_BE_CHECKED_MESSAGE,
     UserFacingHTTPException,
 )
+from services.api.exempt_paths import path_is_exempt
 from services.api.refusal_pages import refusal_page, wants_a_page
 from services.domain.models import RequestContext
 
@@ -125,7 +126,7 @@ EXEMPT_AUTH_AND_SETUP_PATHS: List[str] = [
     # is mounted anywhere — a dead exempt entry is a hole waiting for a route.
     "/api/v1/auth/refresh",  # Issue #857: refresh endpoint hit with expired access token
     "/api/v1/auth/reset-password",  # #441/#1261: forgot-password (see AUTH_EXEMPT_JUSTIFIED)
-    "/api/v1/setup",  # All /api/v1/setup/* sub-routes via startswith match
+    "/api/v1/setup",  # All /api/v1/setup/* sub-routes (path_is_exempt's "/" boundary)
 ]
 
 # Routes where auth is optional + handled inline. The route itself accepts
@@ -201,9 +202,9 @@ EXEMPT_SETUP_READONLY_STATUS_PATHS: List[str] = [
 # free from this middleware: a non-/api/ HTML request with no session becomes
 # `302 /login?next=…`, which is exactly the flow the OAuth redirect needs. Adding
 # it here would let a code be issued with no authenticated identity — the precise
-# failure Arch's unit-4 review condition names. `_should_exclude_path` matches by
-# PREFIX, so these are listed as exact full paths and never as a `/mcp/oauth/`
-# prefix (which would swallow /authorize).
+# failure Arch's unit-4 review condition names. `path_is_exempt` matches an entry
+# and everything under it, so these are listed as exact full paths and never as a
+# `/mcp/oauth/` prefix (which would swallow /authorize).
 EXEMPT_MCP_OAUTH_AS_PATHS: List[str] = [
     "/.well-known/oauth-authorization-server",  # covers the RFC 8414 …/mcp/oauth suffix
     "/mcp/oauth/.well-known/oauth-authorization-server",
@@ -225,7 +226,7 @@ EXEMPT_MCP_OAUTH_AS_PATHS: List[str] = [
 #              request.state.user_id was never set and an authenticated
 #              GET /login?next=… showed the form instead of bouncing (found
 #              live by the #1597 run).
-# Exact-match on purpose (contrast _should_exclude_path's startswith).
+# Exact-match on purpose (contrast path_is_exempt, which also takes sub-paths).
 OPTIONAL_AUTH_UI_PATHS = ("/", "/login")
 
 # The flat list AuthMiddleware compares against, assembled from category
@@ -477,7 +478,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
     def _should_exclude_path(self, path: str) -> bool:
         """Check if path should be excluded from authentication"""
-        return any(path.startswith(exclude) for exclude in self.exclude_paths)
+        return path_is_exempt(path, self.exclude_paths)
 
     def _extract_token(self, request: Request) -> Optional[str]:
         """

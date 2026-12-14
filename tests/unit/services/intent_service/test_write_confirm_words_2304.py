@@ -341,7 +341,7 @@ async def test_empty_args_never_show_the_op_name(action):
     said = " ".join(x for x in (ask.reply, ask.words and ask.words.question) if x)
     # #2321: CXO's by-name floor quotes a phrasing for the person to type ("complete
     # todo call mom"); that example is not the op name leaking, so it is set aside.
-    said = said.replace('Ask me by name, like "complete todo call mom".', "")
+    said = said.replace('Ask me by name, like "complete to-do call mom".', "")
     assert action not in said
     assert action.replace("_", " ") not in said.lower()
     assert ask.words is None
@@ -349,7 +349,7 @@ async def test_empty_args_never_show_the_op_name(action):
         # #2321 (CXO 11-07 14:30): the no-list reply; no session here, so nothing is
         # armed and it ends on the by-name statement.
         assert ask.reply.startswith("I haven't shown you a numbered list yet.")
-        assert ask.reply.endswith('Ask me by name, like "complete todo call mom".')
+        assert ask.reply.endswith('Ask me by name, like "complete to-do call mom".')
     else:
         assert ask.reply == _expected_statement(action)
     assert ask.armed is False
