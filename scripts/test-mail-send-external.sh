@@ -10,6 +10,7 @@
 #   E2. reply-to piper-morgan-product:mailboxes/exec/inbox/: lands.
 #   E3. reply-to into another repo (designinproduct:docs/mail/): not checked here, lands.
 #   E4. no reply-to line: still refused (the older check).
+# Concept: docs/internal/operations/mail-v4-pilot.md (mail to agents outside this repo).
 set -uo pipefail
 
 SCRIPT="${1:-$(cd "$(dirname "$0")" && pwd)/mail-send-external.sh}"
