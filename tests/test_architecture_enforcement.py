@@ -9425,7 +9425,7 @@ class TestBinderFileRatchet:
         "services/intent/intent_service.py": 17,  # 2460: three write parses moved to typed_issue_number
         "services/intent_service/handlers/github_issues.py": 15,
         "services/intent_service/handlers/standup.py": 2,
-        "services/intent_service/todo_handlers.py": 33,
+        "services/intent_service/todo_handlers.py": 32,  # 2675: the "no number N" head is one function (positional_miss_head)
         "services/intent_service/reminder_clear.py": 18,
         "services/intent_service/repo_clarification.py": 14,
         "services/intent_service/drafted_issue.py": 9,
@@ -9442,7 +9442,6 @@ class TestBinderFileRatchet:
         "services/intent_service/verified_inference.py": 2,
         "services/intent_service/add_project_clarify.py": 1,
         "services/intent_service/adopted_category_reads_only.py": 1,
-        "services/intent_service/clear_todos.py": 1,
         "services/intent_service/consent_gate.py": 1,
         "services/intent_service/inversion_router.py": 1,
         "services/intent_service/workflow_entries.py": 1,

@@ -1092,6 +1092,8 @@ class TestIssue2019DeleteCap:
     ):
         """The confirmed sink is capped too: a 2-id carrier (armed before
         the cap shipped) answered "yes" deletes nothing."""
+        from services.intent_service.destructive_confirm import CONFIRMED_CONTEXT_KEY
+
         ids = [t.id for t in todo_boundary["todos"]]
         texts = [t.text for t in todo_boundary["todos"]]
         intent = Intent(
@@ -1101,6 +1103,9 @@ class TestIssue2019DeleteCap:
             confidence=1.0,
             context={
                 "original_message": "clear my reminders",
+                # Issue 2675: the confirm path marks the intent before it dispatches
+                # this sink, and the sink now refuses an intent without the marker.
+                CONFIRMED_CONTEXT_KEY: True,
                 "user_id": _USER,
                 "clear_target_ids": ids,
                 "clear_target_texts": texts,

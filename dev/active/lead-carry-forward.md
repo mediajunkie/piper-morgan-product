@@ -3,7 +3,8 @@
 ## STATE 2026-12-14, written 07:36 PT; read this first
 
 - **Log:** `dev/2026/12/14/2026-12-14-0608-lead-code-log.md` (open; resume it). Older state blocks are in the 12-13 and 12-14 logs.
-- **Beta serves `9c4d0da3ac`** (promotion at 07:17 PT 12-14, run 49319791880; Arch validated, HOST custody row 45). It carries the 2651 rounding fix and the 2674 dialog hint. `alembic_revision: b2651split`.
+- **Beta served `9c4d0da3ac`** (promotion at 07:17 PT 12-14, run 49319791880; Arch validated, HOST custody row 45). It carries the 2651 rounding fix and the 2674 dialog hint. `alembic_revision: b2651split`.
+- **UPDATE 08:40 PT 12-14: the 2675 fix is on main `f0563860c5` and on beta (promotion run 49336894233; Arch validated). Owed before its close: Web's six served turns (01M9TPVMD1E5MGXTB9J911BYBH), HOST's probe and read, CXO's served pass. HOST's hold on the handler files is met, so 2660 is next, then 2580 step 2. The 2675 lines below are history.**
 - **Issue 2675 (a numbered delete removed a to-do with no question): fix built, NOT on main.** Branch `lead/2675-numbered-delete-asks`, tip `f0671e6c0e` (six commits plus a merge of main; guard files committed as `e4de3c4ac4` with HOST's custody id), in side tree `../lead-spend` (its `venv` link to `../lead/venv` is still there; `rm -f venv` when done).
   - **08:02 PT: holding the push to main for HOST's and Arch's go on the fourth code commit `fdd33560ad` (asked 01M9TMJDSNHKA9ZMHGNKGA5WKX). With both words: `git push origin lead/2675-numbered-delete-asks:main` from the side tree after a fresh merge of main, wait for Tests, promote, Web's turns. The guard-file and trailer steps below are done.**
   - Reads so far: HOST passes the delete path; Arch and CXO passed with changes, which the third commit builds. Revision and guard-file diff sent: 01M9TK2NMRK59VZW88RNXYAG7R.
