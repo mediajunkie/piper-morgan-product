@@ -15,6 +15,8 @@
 #      hook's message using the same words, or a protected-branch decline, is not.
 #   P7 (2673) a merge that fails without a conflict (a local change the merge would overwrite)
 #      says "not a conflict" and shows git's message; a real conflict names its file.
+#   P8 (12-13) a guard commit without Custody-Read, alone or under a merge that carries one, exits 2
+#      and pushes nothing; with the trailer, or squashed with it, it lands; no checker, no check.
 #   P6 (2645) --suite-result: a green result for a commit in the pushed history lands; a result
 #      with a failure, one from another history, one from a dirty tree, one with no stamp and a
 #      missing file each exit 2 and push nothing.
@@ -136,6 +138,36 @@ printf "run-sweep full: commit=$RAN dirty=0\n$GREEN\n" > "$T/green.txt"
 commit "$T/a" six
 out=$(psr "$T/a" "$T/green.txt"); rc=$?
 [ "$rc" = 0 ] && [ "$(tip)" = "$(git -C "$T/a" rev-parse HEAD)" ] && printf '%s' "$out" | grep -q "suite result accepted (ran on ${RAN:0:10}, judge passed; 1 commit(s) since the run)" && ok "a green result for a commit in the pushed history lands, and says 1 commit since the run" || no "green result did not land (rc $rc): $out"
+
+echo "── P8: guard commits need Custody-Read in every non-merge commit (12-13) ──"
+SRC="$(cd "$(dirname "$SCRIPT")/.." && pwd)"
+C="$T/c"; git clone -q "$T/origin.git" "$C" 2>/dev/null
+mkdir -p "$C/scripts/git-hooks" "$C/.github/workflows"
+cp "$SRC/scripts/check_custody_trailer.py" "$C/scripts/"
+printf '# none\n' > "$C/scripts/git-hooks/guard-files.txt"
+printf 'jobs:\n' > "$C/.github/workflows/lint.yml"
+git -C "$C" add scripts .github
+git -C "$C" commit -qm "seed the checker" -m "Custody-Read: 01M9S273K5AA569F4SXY4PHVH7"
+git -C "$C" push -q origin HEAD:main
+ctip(){ git -C "$C" ls-remote origin refs/heads/main | cut -f1; }
+echo x > "$C/scripts/git-hooks/hook-a"; git -C "$C" add scripts/git-hooks/hook-a; git -C "$C" commit -qm "guard, no trailer"
+before=$(ctip); out=$(pm "$C"); rc=$?
+[ "$rc" = 2 ] && [ "$(ctip)" = "$before" ] && printf '%s' "$out" | grep -q "MISSING" && ok "P8a a guard commit without a trailer: exit 2, nothing pushed, the commit named" || no "P8a not refused (rc $rc): $out"
+git -C "$C" commit -q --amend -m "guard, with trailer" -m "Custody-Read: 01M9S273K5AA569F4SXY4PHVH7"
+out=$(pm "$C"); rc=$?
+[ "$rc" = 0 ] && [ "$(ctip)" = "$(git -C "$C" rev-parse HEAD)" ] && ok "P8b the same commit with a trailer lands" || no "P8b did not land (rc $rc): $out"
+git -C "$C" checkout -q -b br
+echo y > "$C/scripts/git-hooks/hook-b"; git -C "$C" add scripts/git-hooks/hook-b; git -C "$C" commit -qm "branch guard commit, no trailer"
+git -C "$C" checkout -q main
+git -C "$C" merge -q --no-ff br -m "merge br" -m "Custody-Read: 01M9S273K5AA569F4SXY4PHVH7"
+before=$(ctip); out=$(pm "$C"); rc=$?
+[ "$rc" = 2 ] && [ "$(ctip)" = "$before" ] && printf '%s' "$out" | grep -q "MISSING" && ok "P8c a merge carrying the trailer over an untrailered branch commit (the 12-13 red): refused" || no "P8c not refused (rc $rc): $out"
+git -C "$C" reset -q --keep "$before"
+git -C "$C" merge -q --squash br; git -C "$C" commit -qm "squash br" -m "Custody-Read: 01M9S273K5AA569F4SXY4PHVH7"
+out=$(pm "$C"); rc=$?
+[ "$rc" = 0 ] && [ "$(ctip)" = "$(git -C "$C" rev-parse HEAD)" ] && ok "P8d the same branch as one squash with the trailer lands" || no "P8d did not land (rc $rc): $out"
+out=$(pm "$T/a"); rc=$?
+printf '%s' "$out" | grep -q "custody" && no "P8e a tree without the checker mentioned custody: $out" || ok "P8e a tree without the checker skips the check quietly"
 
 echo "════════ RESULT: $PASS passed, $FAIL failed ════════"
 [ "$FAIL" = 0 ]
