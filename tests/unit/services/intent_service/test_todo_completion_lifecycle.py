@@ -206,6 +206,11 @@ class TestCompletedTodosInListView:
         done = Todo(text="Done task", status="completed", completed=True)
         done.id = str(uuid4())
         handlers.todo_service.list_todos = AsyncMock(return_value=[active, done])
+        # Issue 2660: whether done items are wanted is the list selector's "all"
+        # outcome (a model call, stubbed here), no longer a list of typed phrases.
+        from services.intent_service.todo_select_resolve import TodoSelection
+
+        handlers._resolve_list_selection = AsyncMock(return_value=TodoSelection(outcome="all"))
 
         intent = Intent(
             category=IntentCategory.EXECUTION,
@@ -216,8 +221,9 @@ class TestCompletedTodosInListView:
         user_id = uuid4()
         result = await handlers.handle_list_todos(intent, "session1", user_id)
 
-        # Should show both active and completed
-        assert "active" in result.lower() or "Active task" in result or "pending" in result.lower()
+        # Shows both, and the read that fed the reply asked for done rows too.
+        assert "Active task" in result and "Done task" in result
+        assert handlers.todo_service.list_todos.await_args.kwargs["include_completed"] is True
 
     @pytest.mark.asyncio
     async def test_default_list_still_excludes_completed(self, handlers):
@@ -232,6 +238,9 @@ class TestCompletedTodosInListView:
             original_message="show my todos",
             confidence=0.9,
         )
+        from services.intent_service.todo_select_resolve import TodoSelection
+
+        handlers._resolve_list_selection = AsyncMock(return_value=TodoSelection(outcome="list"))
         user_id = uuid4()
         result = await handlers.handle_list_todos(intent, "session1", user_id)
 

@@ -51,7 +51,7 @@ caption: ''
 **▸ Facts** (each rests on a served read as the seats recorded it; Exec re-ran none)
 - Get in: invited testers can sign up again (hold lifted 12-05).
 - See and change what Piper may do for them, as visible grants. Every delete asks first (V1, ADR-086, served 12-06).
-  - ⚠ **Don't write "every delete asks first" (Exec, 12-13 evening).** Web's served read on 12-13 found a numbered to-do delete ("delete todo 1") that removed an item with no question: https://github.com/mediajunkie/piper-morgan-product/issues/2675, open, not yet diagnosed, so it's unknown whether it was true in the Dec 4 to 10 week. CXO and PPM: name only the deletes served asking first until 2675 closes. Safe wording: "deletes ask first" for the delete types the 12-06 read covered, or leave the line out.
+  - ⚠ **Cut "Every delete asks first" from this Ship (Exec, 12-14; Comms 01M9TS3WQJ).** It was not true in Dec 4 to 10: a numbered to-do delete could skip its question from 11-06 until the fix reached beta on 12-14 08:41 (https://github.com/mediajunkie/piper-morgan-product/issues/2675, closed). The fix belongs to #074's window. Keep the rest of the line (visible grants).
 - Know Piper runs only on their own key. The server's model key was unset and deleted on 12-05, and Web's served turns ran without it (2519).
 - Give Piper a long file. It reads it in pieces, says how much it covered ("I read the first 8 of 34 parts"), answers a fact from a named file, never shows "Parsing Error", and says "Still working" after 8 seconds.
 - Link and unlink a repository from a project in chat. A confirm names both, and "no" changes nothing.
