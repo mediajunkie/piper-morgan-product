@@ -28,8 +28,8 @@ class ServiceContainerPhase:
 
         from services.container import ServiceContainer
 
-        container = ServiceContainer()
-
+        # Issue 2597: main.py's container if it handed one over (hand_container_to_app).
+        container = getattr(app.state, "service_container", None) or ServiceContainer()
         if not container.is_initialized():
             logger.info("Container not initialized, initializing now...")
             await container.initialize()
