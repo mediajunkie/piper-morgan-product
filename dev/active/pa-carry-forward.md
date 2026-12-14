@@ -8,7 +8,7 @@
 
 ---
 
-## Now (written 2026-12-13 19:45 WORK fire; replace, don't annotate)
+## Now (written 2026-12-14 06:51 START; replace, don't annotate)
 
 - **Q8 fully closed 12-12 16:46** — both parts done, key removed and revoked by xian, removal served-confirmed (stored-keys table reads "No keys stored yet.", mail `01M9PDS1GSSQPWSFMBAM3WVBJM` to HOST). Account `pz-q8-fresh` stays as a keyless test account, limit $4; nothing further owed. #2286 closed (PPM, on CXO's word). Q6 is still separately blocked on issue #2175 (unbuilt).
 - **Q15 trigger LANDED 12-13 19:43.** Promotion one is on beta (`249306d235`, replacing `761934f683`; Lead `01M9SABAFQGCB5QHCPN3AFKHS6`); confirmed `6346af22ce` (the self-host update script) is an ancestor (`git merge-base --is-ancestor`, true). **Still blocked on the tag-ruleset gate**: `gh api repos/mediajunkie/piper-morgan-product/rulesets` shows only 2 rulesets, both branch-targeted — no tag-protection ruleset exists yet for v0.9.* tags, so HOST's read (the gate before I prepare `v0.9.0.1`) hasn't happened. Asked HOST directly, cc Exec/Arch: `01M9SAEYM2JZ2YZX880C5DWEVT`. **New trigger:** HOST's reply confirming the ruleset exists and is read (or that it's being created). When it lands: prepare the `v0.9.0.1` tag and hand xian the one-line `git push origin v0.9.0.1` via Exec (HOST's no-bypass ruling — xian pushes every tag himself).
