@@ -6,7 +6,11 @@ it, whether the person asked for the whole list, only the next todo, or only the
 completed ones, is resolved HERE by one small LLM call, in #2197's shape
 (``milestone_resolve``). The call starts only on the router's pick, never on words.
 
-The model's reply is one of three selectors and nothing else; code does the rest:
+Issue 2660 (Arch 2026-12-12, mail 01M9PPB02T): "include the done ones" is a fourth
+selector, ``all``. It replaced a fixed list of typed phrases in the handler, which held
+only the unhyphenated spelling ("all my todos") and so missed "show all my to-dos".
+
+The model's reply is one of the selectors and nothing else; code does the rest:
 "next" is the first open row of the list code read, in the list's own order (priority,
 due date, oldest first); "completed" is the done rows code read. Nothing the model
 writes is ever rendered.
@@ -38,9 +42,11 @@ TASK_TYPE = "todo_selection"
 
 SELECTOR_NEXT = "next"
 SELECTOR_COMPLETED = "completed"
+SELECTOR_ALL = "all"
 
 OUTCOME_NEXT = "next"
 OUTCOME_COMPLETED = "completed"
+OUTCOME_ALL = "all"  # issue 2660: the list with done ones included
 OUTCOME_LIST = "list"
 OUTCOME_FAILED = "failed"
 OUTCOME_SKIPPED = "skipped"
@@ -52,14 +58,17 @@ TODO_SELECTOR_SYSTEM_PROMPT = (
     "(one item, not the list);\n"
     '{"selector": "completed"} when the message asks only for todos that are already '
     "done or completed;\n"
-    '{"selector": null} otherwise (the list of todos, including a list that also shows '
-    "done ones)."
+    '{"selector": "all"} when the message asks for the list with done or completed todos '
+    "included as well as open ones (it says all, every, everything, or including "
+    "completed);\n"
+    '{"selector": null} otherwise (the list of open todos).'
 )
 
 
 @dataclass
 class TodoSelection:
-    """The resolver's verdict: ``next``, ``completed`` or ``list`` (or failed/skipped)."""
+    """The resolver's verdict: ``next``, ``completed``, ``all`` or ``list`` (or
+    failed/skipped)."""
 
     outcome: str
     input_tokens: Optional[int] = None
@@ -82,7 +91,7 @@ def _json_object(text: str) -> Dict[str, Any]:
 
 def parse_selection(reply: str) -> TodoSelection:
     """Strict parse. A ``selector`` key is required; its value must be "next",
-    "completed" or null. Anything else raises (the caller turns it into ``failed``)."""
+    "completed", "all" or null. Anything else raises (the caller turns it into ``failed``)."""
     obj = _json_object(reply)
     if "selector" not in obj:
         raise ValueError("selector reply has no selector key")
@@ -93,6 +102,8 @@ def parse_selection(reply: str) -> TodoSelection:
         return TodoSelection(outcome=OUTCOME_NEXT)
     if value == SELECTOR_COMPLETED:
         return TodoSelection(outcome=OUTCOME_COMPLETED)
+    if value == SELECTOR_ALL:
+        return TodoSelection(outcome=OUTCOME_ALL)
     raise ValueError(f"selector value out of shape: {value!r}")
 
 
