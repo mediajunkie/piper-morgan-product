@@ -104,13 +104,13 @@ Each item below names its surface, what it refuses, how its override is recorded
 
 **C. Reading through a cut (part of the 81 unread-quote rows): two hooks on the reading command.**
 6. **Refuse an inbox listing piped through `head` or `tail`.** A PreToolUse hook on Bash checks the command text. Three seats did this on 12-02 alone. Deterministic. HOST reviews.
-7. **Flag a `gh` listing that returns exactly its limit.** A PostToolUse hook adds "TRUNCATED: N rows = the limit" to the output. Deterministic. I hit this tonight. HOST reviews.
+7. **Flag a `gh` listing that returns exactly its limit.** A PostToolUse hook adds "TRUNCATED: N rows = the limit" to the output. Deterministic. I hit this tonight. HOST reviews. **Status 12-14: landed `b8e96633b2`** (HOST custody 01M9TZ2H8F, Arch 01M9TZPRAR). Live-checked in a CIO session: a `--limit 2` listing printing 2 rows drew the warning.
 
 **D. Issue comments and closes (10 of 279): one route.**
 8. **`gh issue close` and `gh issue comment` go through `scripts/issue-say.py`.** It runs the git check and the numbers check on the body file. A PreToolUse hook refuses the raw commands. Deterministic. HOST reviews.
 
 **E. Advisory warnings turn into refusals where they predict a red.**
-9. **The ruff format warning moves to pre-push as a refusal** for staged `.py` files. Today it predicts a red Code Quality check and lets the push through anyway. Deterministic. HOST reviews.
+9. **The ruff format warning moves to pre-push as a refusal** for staged `.py` files. Today it predicts a red Code Quality check and lets the push through anyway. Deterministic. HOST reviews. **Status 12-14: already in place.** `scripts/run-push-gates.sh` runs `ruff format --check .` and refuses; it refused a CIO push on 12-14. Nothing to build.
 
 **F. How a guard gets installed (the cause of the 2603 week).**
 10. **xian decides one standing route for guard installs.** For example: guards live in `scripts/git-hooks/`, and the shared hooks path points at that folder once (`core.hooksPath`, xian's one paste). After that, a guard change lands by commit and review, not by a copy into `.git/hooks`.
