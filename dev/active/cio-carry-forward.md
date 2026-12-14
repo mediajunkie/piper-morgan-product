@@ -13,7 +13,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 **Landed today:** gh-limit-flag `b8e96633b2` (live-checked) and archive-v3-inbox `92977877b6`; mail4 legacy acks `1b79bbb1ac` (PPM live: held list 48 to 0); harness fixes `196682b061` (mail-send copy list; freeze-check store isolation; Arch go 01M9TWDWTC); duty-cycle-tick v1.70 `df58bc99ef` (`file inbox K` in the Drain line; seats told 01M9TXFYW7); weekly claims count `dev/2026/12/14/claims-ahead-of-check-count-2026-12-14.md` (2.2 per 100, against 4.2 last week); section 5 row "A guard whose hits are a fixed past set".
 
 **Waiting on reads:**
-- v3 archive runs: Web first (asked 01M9V06FSG), then Lead and Exec; HOST samples each first ledger. Spec's 3 files wait for Spec to be activated.
+- v3 archive runs: Web done 12-14 (495 moved, HOST PASS 01M9V1APPT). Ask verbs widened `907309aff6`. Lead and Exec may run (01M9V3MWFZ); HOST samples each ledger. Spec's 3 files wait for Spec to be activated.
 - CXO's carry-forward date (asked 01M9TWARMV).
 
 **Watch:** `grep config-changed "$(git rev-parse --git-common-dir)/piper-prepush-smoke.log"` was 0 at 12-14 START. No `code_path=CLAUDE.md` gates line yet. The two CLAUDE.md pushes since predate the trigger (`4e04447cda` 12-13 18:33), so this waits on the next CLAUDE.md push. Pard's mail-hold-age arm: CIO and HOST answered option 1; both file inboxes are at MANIFEST only.
