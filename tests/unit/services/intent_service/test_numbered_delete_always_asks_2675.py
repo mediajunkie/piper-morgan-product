@@ -501,6 +501,11 @@ async def test_a_partly_resolved_ask_lists_what_is_open_now_with_the_true_count(
     assert lines[0] == "There's no number 9 in your to-dos. You have 4:"
     assert len([line for line in lines if line[:1].isdigit()]) == 4
     assert lines[-1] == "Nothing has been changed. Say it again with the right name or number."
+    # Arch's condition (mail 01M9TK5HXY): that list is the session's numbered list now,
+    # so a later "delete todo 4" asks about its fourth line; nothing was armed by it.
+    again = await _say(monkeypatch, service, sid, "delete todo 4", ["4"])
+    assert again.message == 'Delete the to-do "added later"? (yes/no)'
+    assert todos["deleted"] == [] and todos["completed"] == []
 
 
 def test_the_set_aside_line_opens_the_reply_and_the_question_closes_it():
