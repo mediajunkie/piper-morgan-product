@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Sunday 13 December</h1>
-<p class="meta">Exec · v1517, rebuilt 15:31 PST Sun 12-13 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1518, rebuilt 18:02 PST Sun 12-13 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -92,6 +92,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>18:02, the afternoon:</b> no snapshot line yet, so at most the first update goes tonight (card updated). The hook cleanup is done (Pard renamed four stale hooks, CIO checked them armed). I broke main for 25 minutes with a CLAUDE.md wording change over its size cap; fixed, and CIO made pushes check the cap locally. Main is red again on a missing review trailer in CIO&rsquo;s landing; CIO has it. Your three name choices are still under To discuss.</li>
 <li><b>15:31, a privacy choice for you:</b> HOST found tester and collaborator names in public file names; three one-line choices are under To discuss. Still first: the beta snapshot, by about 17:00 for both updates today.</li>
 <li><b>12:51, the snapshot has a clock:</b> sent by about 17:00 PT, both of today&rsquo;s updates fit before the 21:00 window closes. Behind it wait the spending-split update, six reviewed fixes, a second update that stops counting the PZ test account as a tester, and the OpenAI sitting. Separately, CIO&rsquo;s pre-push check that broke git at 11:36 passed HOST&rsquo;s and Arch&rsquo;s fresh reviews, with a wider config watch added before it lands.</li>
 <li><b>10:06, your morning answers, all recorded:</b> the Tripwire crossposts are in (Docs marks it distributed); no new invited testers yet (one PZ test account was counted as a person, and Lead is fixing the list); the talks page yes (built, waiting on your links); holiday posts skipped or moved; the 12-19 insight pick; Ship 073 prose tomorrow. The markdown library is live on the website: the preview and the publisher now render the same, 22 of 22 checks pass, and no published post changed. &ldquo; - &rdquo; stays a hyphen (&ldquo; -- &rdquo; and &mdash; both work). <b>Still first: the beta snapshot</b>, which holds today&rsquo;s update.</li>
@@ -155,7 +156,7 @@
 Copy the volume id it shows (starts <code>vol_</code>), then:
 <pre>FLY_NO_UPDATE_CHECK=1 fly volumes snapshots create VOLUME_ID -a piper-morgan-db</pre>
 <pre>FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list VOLUME_ID -a piper-morgan-db</pre>
-Replace VOLUME_ID with that id. Paste me the newest line of the last command (ids, sizes and times only); Lead puts it in the promotion. Lead is ready, so this is my word: take it when you sit down. <b>By about 17:00 PT</b> both updates fit inside today&rsquo;s window (it closes 21:00; Lead&rsquo;s estimate of two to three hours for both, not measured today). Later than that, the first update still goes today and the second moves to the next window.</li>
+Replace VOLUME_ID with that id. Paste me the newest line of the last command (ids, sizes and times only); Lead puts it in the promotion. Lead is ready, so this is my word: take it when you sit down. 17:00 has passed, so <b>sent tonight, the first update (the spending split) still goes before the window closes at 21:00</b>; the second update and the OpenAI sitting move to the next window (07:00). Not tonight, all of it starts from a fresh snapshot in the morning.</li>
 <li><b>The rollback button&rsquo;s approval step (2577), three steps in this order, about 10 minutes.</b> A real rollback will then wait for your click in GitHub; trial runs stay free. The order matters: a token added before the reviewer rule would leave it unguarded.
 <ol class="steps">
 <li>In the repository&rsquo;s Settings &gt; Environments (https://github.com/mediajunkie/piper-morgan-product/settings/environments, signed in; GitHub&rsquo;s guide: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), create an environment named <code>beta-rollback</code> and add yourself as its only required reviewer. Save, then tell me; HOST reads the rule and records it.</li>
