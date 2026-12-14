@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten at the 12-13 STOP (22:01 PST).** Model: Opus 5.5. History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Rewritten 12-14 10:01 PST (WORK fire).** Model: Opus 5.5. Today's log: `dev/2026/12/14/2026-12-14-0601-exec-code-log.md`. History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,19 +8,13 @@
 
 **Clock rule:** no estimated minutes anywhere (stamp-check refuses a minute written with an x). Quoted heredocs only. Never `git add` or `git mv` a mailbox file.
 
-## Resume here (written at the 12-13 STOP, 22:01)
-- **Both promotions served 12-13:** one at 19:39 (249306d235, b2651split applied), two at 20:22 (1e05be911a, no migration). Arch validated both; HOST rows 43 and 44. /health's alembic_revision reads b2651split (the head). Holds lifted.
-- **Next window (Mon 07:00):** Lead's 2651 rounding fix 8b7875c014 (CXO: rows must sum to the total). Lead's START: diagnose 2675 (numbered to-do delete without a question) with 2660; CXO: always ask; HOST: no hold, reads the fix.
-- **xian's hand, all carded (rollup v1526):** (1) 2577: bypass off, deployment branches main-only, deny `Bash(gh api *pending_deployments*)` in ~/.claude-pm/settings.json; HOST re-reads; then the token. (2) 2611: delete Web's line by text (`ials.txt`); listing should show 30 not 31. (3) Tag ruleset `v0.9 release tags` (HOST confirmed the settings; reads live after save); then PZ preps v0.9.0.1 and I hand him the push. (4) Counts run (`beta_counts_names_only`), output to HOST. (5) OpenAI sitting: ready now (test names served).
-- **Ship 073:** outline line 53 carries a 2675 caution ("every delete asks first" not true while open); Comms told (01M9SEC8HA). xian writes Mon, publishes Tue.
-- **Unanswered from xian:** the fly question (HOST could propose an app-scoped read token or one-click workflows); 2136 (non-admin seat identity) for xian and PPM to place.
-- **Slips 12-13 evening:** reads through a pipe and into a file (ack refused twice); re-read plain each time. The tag ruleset wasn't carded from HOST's 12-12 ask; the counts run had dropped off the card.
-
-## Mon 12-14 START
-1. Bump the rollup with `--new-day`; Sunday's feed to Yesterday, drop Saturday's.
-2. Closes at 22:01 Sun: docs, cio, pa open; the other seven closed.
-3. **Whenever walk** (first Monday): each folded card: do it, drop it, or hand it to a seat.
-4. Walk xian's five cards above when he sits down.
+## Resume here (12-14 10:01 WORK)
+- **Served 12-14:** 07:17 promotion (2651 rounding, 2674 hint; 9c4d0da3ac); 08:36 promotion (2675 fix; f0563860c5). 2675 closed: served on Web's 8 turns (CXO, HOST). Follow-up 2677 (three wording gaps, owner:lead). 2523 closed by me (no recurrence; 2676 filed by Lead).
+- **xian's word cards (rollup v1537):** (1) 2675 disclosure: "say it" or "fix quietly", plus line 8 scope (a) "Deleting a to-do or a conversation asks you first" (CXO, Comms, Exec recommend) or (b) keep "every" after Web reads reminder clear and delete-all. (2) Client name: "1 yes/no, 2 yes/no" (1 = HOST adds to the private check, false-stop count first; 2 = replace in 205 current files, HOST prefers non-log docs only). (3) 2473 "Alpha is home, yes or no" (then label to Lead).
+- **xian's hand:** 2577 settings, then token after HOST's go; Web's line (`ials.txt`, 30 not 31); tag ruleset then PZ preps v0.9.0.1; JWT first-six check; counts run (to HOST); OpenAI sitting (ready).
+- **Ship 073:** outline line 53: cut "Every delete asks first" (false for Dec 4 to 10). xian writes today; his first look gates Comms; publishes Tue 12-15.
+- **Whenever walk done 12-14:** 15 to 8 folded. Kept: admin screenshot (CXO), compose sitting (Web), 2600 repo (by 12-25), board fields, Slack review 1514, beta GitHub reconnect, staging GitHub app cleanup, 2468 sitting is on top. Next walk Mon 12-21; a card folded both Mondays goes to xian as keep-or-drop.
+- **Unanswered from xian:** the fly question (HOST could propose); 2136 non-admin seat identity (xian and PPM to place).
 
 ## Whenever fold: no graveyard (xian 12-13 evening)
 xian, 12-13: "let's just make sure whenever doesn't become a graveyard." The rollup's Your hand keeps this week's cards on top, and the rest sit folded under "Whenever you like". **Every Monday START, walk each folded card:** do it (it moves up with a reason), drop it (ask the owning seat whether it still matters, and remove it if not), or hand it to a seat (if a rule no longer requires xian). A card folded for two Mondays running goes to xian as a one-line keep-or-drop. First walk: Mon 12-14 START.
