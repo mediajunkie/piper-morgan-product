@@ -348,12 +348,14 @@ def resolve_router_targets(
                     loose.add(t.id)
             continue
         # Issue 2675 (Arch 2026-12-14): a slot may be empty (``None``: the line shown
-        # there is gone). A position that lands on one is unresolved, never moved to a
+        # there is gone). A number that lands on one is unresolved, never moved to a
         # neighbour; a range takes the slots in it that still hold something.
         if low == "last":
-            slot = positional[-1] if n else None
-            if slot is not None:
-                _add(slot)
+            # "last" names no number the person saw: it is the last line still on the
+            # list, as it was before the slots were kept.
+            still = filled_slots(positional)
+            if still:
+                _add(still[-1])
             else:
                 unresolved.append(raw)
             continue
@@ -426,29 +428,34 @@ def _grouped_line_target(
     return line if len(line) > 1 else None
 
 
-def lands_on_a_gone_line(tokens: List[str], slots: Sequence[Optional[Todo]]) -> bool:
-    """Issue 2675 (Arch 2026-12-14): True when one of ``tokens`` is a position inside
-    the shown list whose every slot is empty: an ordinal on an empty slot, ``last``
-    with the last slot empty, or a range with nothing left in it. A position past the
-    end of the list is not this (the list never had that number)."""
-    n = len(slots)
-    for raw in tokens:
-        tok = raw.strip().strip("\"'“”‘’").strip().lower()
-        if tok == "last":
-            if n and slots[-1] is None:
-                return True
-            continue
-        m = _RANGE_TOKEN_RE.match(tok)
-        if m:
-            lo, hi = sorted((int(m.group(1)), int(m.group(2))))
-            inside = [slots[i - 1] for i in range(lo, hi + 1) if 1 <= i <= n]
-            if inside and all(t is None for t in inside):
-                return True
-            continue
-        m = _ORDINAL_TOKEN_RE.match(tok)
-        if m and 1 <= int(m.group(1)) <= n and slots[int(m.group(1)) - 1] is None:
-            return True
-    return False
+def gone_line_number(token: str, slots: Sequence[Optional[Todo]]) -> Optional[str]:
+    """Issue 2675 (Arch 2026-12-14): the number, as a string, when ``token`` is a plain
+    ordinal ("2", "#2") on a line of the shown list whose item is gone; else None. A
+    number past the end of the list is not this (the list never had that number)."""
+    m = _ORDINAL_TOKEN_RE.match(token.strip().strip("\"'“”‘’").strip().lower())
+    if m and 1 <= int(m.group(1)) <= len(slots) and slots[int(m.group(1)) - 1] is None:
+        return m.group(1)
+    return None
+
+
+def gone_line_head(number: str, count: int) -> str:
+    """CXO's words (2026-12-14, mail 01M9TFG9E7), verbatim, for a number the person saw
+    whose item is gone. The list as it stands follows, numbered from 1, then the
+    which-one question, which binds to that list."""
+    return f"Number {number} isn't on your list any more. You have {count}:"
+
+
+def positional_miss_head(
+    token: str, slots: Sequence[Optional[Todo]], listing_kind: str, count: int
+) -> str:
+    """The first line of the unresolved reply for a position: CXO's gone-line head when
+    the number was shown and its item is gone, else the head for a number the list
+    never had. One function, so complete, delete and clear say the same two heads."""
+    gone = gone_line_number(token, slots)
+    if gone is not None:
+        return gone_line_head(gone, count)
+    n = re.sub(r"^#", "", token.strip())
+    return f"There's no number {n} in your {kind_words(listing_kind)}. You have {count}:"
 
 
 def filled_slots(slots: Sequence[Optional[Todo]]) -> List[Todo]:
@@ -1174,20 +1181,10 @@ class TodoIntentHandlers:
             else ([], [])
         )
         unresolved += unresolved_ex
-        line_gone = numbered is not None and lands_on_a_gone_line(unresolved, ordinal_pool)
-        if (
-            unresolved
-            and (numbered is None or line_gone)
-            and any(_is_positional(t) for t in unresolved)
-        ):
+        if unresolved and numbered is None and any(_is_positional(t) for t in unresolved):
             # Issue 2046: positions with no numbered list shown — never "no
             # number 1"; show the list and bind it. Nothing changes.
             # #2318 (CXO 11-07): armed — a bare number now binds.
-            # Issue 2675 (Arch 2026-12-14): a position on a shown line that is gone
-            # gets the list as it stands under CXO's 11-10 opening, armed; the number
-            # never moves to a neighbour.
-            from services.intent_service.reminder_copy import LIST_CHANGED_OPENING
-
             return self._no_list_ordinal_pick(
                 name_pool,
                 conversation_noun(
@@ -1200,7 +1197,6 @@ class TodoIntentHandlers:
                 session_id,
                 principal or user_id,
                 offer_service,
-                opening=LIST_CHANGED_OPENING if line_gone else None,
             )
         if unresolved:
             # CXO string 4: nothing changes; name the list actually searched;
@@ -1211,8 +1207,7 @@ class TodoIntentHandlers:
             listing_kind = ordinal_kind if from_shown else pool_kind
             first = unresolved[0]
             if _is_positional(first):
-                n = re.sub(r"^#", "", first.strip())
-                head = f"There's no number {n} in your {kind_words(listing_kind)}. You have {len(listing_pool)}:"
+                head = positional_miss_head(first, ordinal_pool, listing_kind, len(listing_pool))
             else:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
                 head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
@@ -1617,23 +1612,13 @@ class TodoIntentHandlers:
             else ([], [])
         )
         unresolved += unresolved_ex
-        line_gone = numbered is not None and lands_on_a_gone_line(unresolved, ordinal_pool)
-        if (
-            unresolved
-            and (numbered is None or line_gone)
-            and any(_is_positional(t) for t in unresolved)
-        ):
+        if unresolved and numbered is None and any(_is_positional(t) for t in unresolved):
             # Issue 2046 (CXO line 1): positions with no numbered list shown
             # get the list, numbered and bound, never "There's no number 1";
             # the 2019 cap sentence when more than one was asked. Nothing
             # changes, nothing is armed.
             # #2318 (CXO 11-07): armed — the cap sentence when two or more were
             # asked, then the armed question over the shown rows.
-            # Issue 2675 (Arch 2026-12-14): a position on a shown line that is gone
-            # gets the list as it stands under CXO's 11-10 opening, armed; the number
-            # never moves to a neighbour.
-            from services.intent_service.reminder_copy import LIST_CHANGED_OPENING
-
             return self._no_list_ordinal_pick(
                 name_pool,
                 noun,
@@ -1643,7 +1628,6 @@ class TodoIntentHandlers:
                 session_id,
                 principal or user_id,
                 offer_service,
-                opening=LIST_CHANGED_OPENING if line_gone else None,
             )
         if unresolved:
             # Same unresolved reply as complete_todo's; nothing changes.
@@ -1653,8 +1637,7 @@ class TodoIntentHandlers:
             listing_kind = ordinal_kind if from_shown else pool_kind
             first = unresolved[0]
             if _is_positional(first):
-                n = re.sub(r"^#", "", first.strip())
-                head = f"There's no number {n} in your {kind_words(listing_kind)}. You have {len(listing_pool)}:"
+                head = positional_miss_head(first, ordinal_pool, listing_kind, len(listing_pool))
             else:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
                 head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'

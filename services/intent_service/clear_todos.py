@@ -321,8 +321,9 @@ def _render_unresolved_reply(
     listing_kind = ordinal_kind if from_shown else pool_kind
     first = unresolved[0]
     if _is_positional(first):
-        n = re.sub(r"^#", "", first.strip())
-        head = f"There's no number {n} in your {kind_words(listing_kind)}. You have {len(listing_pool)}:"
+        from services.intent_service.todo_handlers import positional_miss_head
+
+        head = positional_miss_head(first, ordinal_pool, listing_kind, len(listing_pool))
     else:
         name = first[5:].strip() if first.lower().startswith("name:") else first
         head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
@@ -415,14 +416,10 @@ async def run_clear_todos(
     )
     unresolved += unresolved_ex
 
-    from services.intent_service.reminder_copy import LIST_CHANGED_OPENING
-    from services.intent_service.todo_handlers import lands_on_a_gone_line
-
-    _no_list = todo_handlers._recall_numbered_list(session_id, principal or todo_user_id) is None
-    # Issue 2675 (Arch 2026-12-14): a position on a shown line that is gone gets the
-    # list as it stands under CXO's 11-10 opening, as complete and delete do.
-    _line_gone = not _no_list and lands_on_a_gone_line(unresolved, ordinal_pool)
-    if unresolved and any(_is_positional(t) for t in unresolved) and (_no_list or _line_gone):
+    if unresolved and (
+        any(_is_positional(t) for t in unresolved)
+        and todo_handlers._recall_numbered_list(session_id, principal or todo_user_id) is None
+    ):
         # Issue 2046 (CXO line 1): positions with no numbered list shown get
         # the list, numbered and bound — never "There's no number 1". The verb
         # is still open, so #2318 (CXO 11-07 12:47, option (a)) asks the
@@ -437,7 +434,6 @@ async def run_clear_todos(
             session_id,
             principal or todo_user_id,
             getattr(intent_service, "workflow_offer_service", None),
-            opening=LIST_CHANGED_OPENING if _line_gone else None,
         )
         return IntentProcessingResult(
             success=True,

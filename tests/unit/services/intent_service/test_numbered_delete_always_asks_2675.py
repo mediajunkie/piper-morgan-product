@@ -249,7 +249,8 @@ async def test_a_number_past_the_shown_list_deletes_nothing(monkeypatch, service
 
 # --- shown numbers never close up (Arch, 2026-12-14) ----------------------------------
 
-LIST_CHANGED = "That list has changed since I showed it, so here it is as it stands:"
+GONE_ONE = "Number 1 isn't on your list any more. You have 2:"
+WHICH_ONE_LAST = "or 'never mind' to leave them alone."
 
 
 @pytest.mark.parametrize("router_targets", [["1"], None])
@@ -258,18 +259,50 @@ async def test_ungrouped_list_line_one_completed_then_delete_one_never_names_lin
     monkeypatch, service, todos, router_targets
 ):
     """Fails before the fix: the shown ids that were still open closed up, so "1"
-    pointed at what was shown as line 2 and the question named it."""
+    pointed at what was shown as line 2 and the question named it. CXO's words for a
+    number the person saw whose item is gone (mail 01M9TFG9E7), then the list as it
+    stands and the which-one question as the last line."""
     sid = _session()
     _show_the_list(sid, todos, grouped=False)
     todos["todos"][0].completed = True
     reply = await _say(monkeypatch, service, sid, "delete todo 1", router_targets)
     assert todos["deleted"] == []
     assert reply.message != ASK_RENEW
-    assert reply.message.startswith(LIST_CHANGED)
-    assert reply.message.rstrip().endswith("or 'never mind' to leave them alone.")
+    lines = reply.message.splitlines()
+    assert lines[0] == GONE_ONE
+    assert lines[1:3] == ["1. renew the domain", "2. book the venue"]
+    assert reply.message.rstrip().endswith(WHICH_ONE_LAST)
     # A reflexive "yes" answers nothing: there is no yes/no question on the page.
     await service.process_intent(message="yes", session_id=sid, user_id=_USER)
     assert todos["deleted"] == []
+
+
+@pytest.mark.asyncio
+async def test_after_the_gone_line_reply_a_bare_one_picks_the_first_item_listed(
+    monkeypatch, service, todos
+):
+    """CXO's rule (mail 01M9TFG9E7): the fresh list in that reply is what the question
+    binds to, so "1" picks the first item the person is looking at, and it is asked
+    about by name before anything is removed."""
+    sid = _session()
+    _show_the_list(sid, todos, grouped=False)
+    todos["todos"][0].completed = True
+    await _say(monkeypatch, service, sid, "delete todo 1")
+    picked = await service.process_intent(message="1", session_id=sid, user_id=_USER)
+    assert picked.message == ASK_RENEW
+    assert todos["deleted"] == []
+    await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+    assert todos["deleted"] == ["renew the domain"]
+
+
+@pytest.mark.asyncio
+async def test_mark_one_done_on_a_gone_line_reads_the_same_head(monkeypatch, service, todos):
+    sid = _session()
+    _show_the_list(sid, todos, grouped=False)
+    todos["todos"].pop(0)  # line 1 is deleted elsewhere
+    reply = await _say(monkeypatch, service, sid, "mark 1 done", ["1"], action="complete_todo")
+    assert reply.message.splitlines()[0] == GONE_ONE
+    assert todos["completed"] == []
 
 
 @pytest.mark.parametrize("router_targets", [["2"], None])
@@ -308,7 +341,9 @@ async def test_mark_two_done_after_line_one_is_deleted_leaves_line_three_open(
 async def test_a_position_on_a_gone_line_is_unresolved_never_a_neighbour():
     from services.intent_service.todo_handlers import (
         filled_slots,
-        lands_on_a_gone_line,
+        gone_line_head,
+        gone_line_number,
+        positional_miss_head,
         resolve_router_targets,
     )
 
@@ -318,11 +353,18 @@ async def test_a_position_on_a_gone_line_is_unresolved_never_a_neighbour():
     assert resolve_router_targets(["3"], [a, c], ordinal_candidates=slots) == ([c], [])
     assert resolve_router_targets(["1-3"], [a, c], ordinal_candidates=slots) == ([a, c], [])
     assert resolve_router_targets(["2-2"], [a, c], ordinal_candidates=slots) == ([], ["2-2"])
-    assert resolve_router_targets(["last"], [a], ordinal_candidates=[a, None]) == ([], ["last"])
-    assert lands_on_a_gone_line(["2"], slots) and lands_on_a_gone_line(["2-2"], slots)
-    assert not lands_on_a_gone_line(["4"], slots)  # past the end: the list never had a 4
-    assert not lands_on_a_gone_line(["1", "3", "name:a"], slots)
+    # "last" names no number: it is the last line still on the list.
+    assert resolve_router_targets(["last"], [a], ordinal_candidates=[a, None]) == ([a], [])
+    assert resolve_router_targets(["last"], [a], ordinal_candidates=[None]) == ([], ["last"])
+    assert gone_line_number("2", slots) == "2" and gone_line_number("#2", slots) == "2"
+    assert gone_line_number("4", slots) is None  # past the end: the list never had a 4
+    assert gone_line_number("1", slots) is None and gone_line_number("name:a", slots) is None
     assert filled_slots(slots) == [a, c]
+    assert gone_line_head("1", 2) == "Number 1 isn't on your list any more. You have 2:"
+    assert positional_miss_head("2", slots, "todos", 2) == gone_line_head("2", 2)
+    assert positional_miss_head("4", slots, "todos", 2) == (
+        "There's no number 4 in your to-dos. You have 2:"
+    )
 
 
 # --- a new delete while a question is open --------------------------------------------
