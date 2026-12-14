@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-12 21:27 PST (STOP)
+last_updated: 2026-12-13 21:27 PST (STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,20 +26,16 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-12 STOP (2026-12-12 21:27):** beta still `761934f683` (no promotion today). 2582 counters at STOP: 873 sessions, 0 mismatches, uptime 22628 s. Main CI 14 of 14 green. Every ruling is in decisions.log (12-12).
-- **Tomorrow's promotion (Lead), validated by me:** the order is HOST's second 2582 read (at or after 23:12, or HOST's START), then xian's snapshot through Exec, then the precheck and dispatch. It carries `b2651split` (2651), 2640 (4833d8c7f4), 2643 (a8416d1f76), 2653 (0d2d638a5f) and 2659 (test only). Check: the alembic diff is `b2651split` alone; ancestors include 6346af22ce, 7bc2463428, 8e583cd104, e005f592c6, 53a8cc865a and the three above; **no commit from 2655, 2658 or 2661** (held on branches, since the promotion copies main's tip and has no sha input); the beta release output is quoted with its upgrade line (HOST); Web's beta spending-limit page read is first after it.
-- **Held on branches until after the promotion:** 2655 (passed: a195e24e15 through 7293b51589, one set, Custody-Read 01M9PJ2AY4), 2658 (40c37caf87 passed), 2661 (three commits passed, ending 1a89da8c7b). Validate each landing.
-- **After the promotion:** the 2643 dry-run `eligible` against xian's counts number (HOST rules on turning DRY_RUN off; I read that change). The 2582 step 2 build. A precheck that quotes `alembic_revision` (Lead; I judge "only tightens").
-- **Filed today:** 2660 (fold the 904 include-done word list into the list selector), 2661, 2659.
-- **Lessons today:** grep decisions.log through for the issue before ruling (I ruled 2650 three times; memory written). Check the deploy mechanism before prescribing (I told Lead to "name a sha" and there is no sha input).
+**12-13 STOP (2026-12-13 21:27):** beta `1e05be911a` (promotion one `249306d235` at 19:39 with the 2651 migration; promotion two at 20:22, no migration). Both validated: `/health` `alembic_revision` `b2651split` is the head. Main CI 14 of 14 green. Every ruling is in decisions.log (12-13).
+- **On main, not served:** the 2651 rounding fix (`8b7875c014`, passed 01M9SC97MD; CXO kept the tiny-row case). 2674 (`1af6334289`, passed 01M9SDP7B7) lands when Lead does it. Validate both at the next promotion.
+- **2675 (owner:lead, PROD-CONVO):** a numbered to-do delete deleted without a question. I ruled that the executor fails closed (`handle_delete_todo`'s numbered leg, lines 3284 to 3305, deletes from a fresh list with no confirmed marker; 01M9SED8RC). Lead diagnoses and builds at the 12-14 START (with 2660). Read the fix: the three turns reproduced, plus an unconfirmed-call test. HOST reads it as a delete path.
+- **2577 rollback (HOST, xian):** seats are `mediajunkie` with admin, so the environment's reviewer can't tell xian from a seat (01M9S9PVQH). On xian's card before the token: admin bypass off, branches main only, and a deny `Bash(gh api *pending_deployments*)` in the user layer. 2136 (a non-admin seat identity) is the root fix, for xian and PPM to place.
+- **Q15 tag ruleset** (`v0.9.*`, no bypass) is on xian's card; HOST reads it live, then PZ preps v0.9.0.1. Same identity limit.
+- **2637 named tests landed** (`4ace931cc6`) after the 11:36 core.bare incident: hook children strip `git rev-parse --local-env-vars`, plus a config tripwire. 2672 (conftest strip), 2673, 2671, the reply-to folder check and the gates on CLAUDE.md all landed.
+- **Next:** the 2643 dry-run `eligible` against xian's counts run (HOST rules on DRY_RUN). The 2582 step 2 build. 2666's claim-table migration; 2665's callers; 2615's migration.
+- **Lessons today:** a hook's children inherit `GIT_DIR` (my 2637 read missed it; memory written). reply-to names the folder `arch`, not `arch-code` (memory written). Capture the mail id in the same call as the send.
 
-**12-11 STOP (2026-12-11 21:27):** beta `8c8764fefd` (promotion 36: 1516, 2618). Main Tests was red from Lead's 2632 (a standup pin); the fix landed at 53ce76228e, and its Tests run on 065f2e0f53 was in progress at STOP. Promotions 29 to 36 were validated today. Every ruling is in decisions.log (12-11).
-- **On main, not served:** 2580 step 1 (f5e6350ab4, validated on main: chat module at 19,587), 2632, 2631 (6e777d74bf), the credential count split (5b2b2f5ab4), 2582 step 1 (67c6717dfa). **Promotion 37** is tomorrow from 07:00 (Lead), on a green Tests run. Validate it: the sha, ancestry, the diff stat, the release line.
-- **Item 10 (guard install route):** steps 2, 3 and 4 and the route-aware hook check (e0583b263f) are on main. "Guard custody" CI is live (a `Custody-Read:` trailer on guard and gate commits). Pard's job passes HOST's read. Next: xian loads the job, two clean runs, the switch, then HOST's check. The installed-hook test reads red on Amber until the switch (that's honest, not skipped).
-- **Rulings today (after the restart):** 2580 rules 1, 4a (answer the READ lines) and 3 (identical router input plus the suite stands in for the paid corpus run when the catalog and prompt are unchanged). 2582 step 0, step 1 and step 2's shape. 2622 purge (served). 1516, 2618, 2631 and 2632 (my 2632 pass missed removeShare; HOST caught it; fixed). Item 10 step 3 and 4 points. The corpus stays out of custody; filed 2633 (a row floor, owner:ppm). Projects gap read (P1 to P3).
-- **With xian (via Exec):** the two 2582 beta log reads on 12-12 (at least 8 h apart; step 2 builds after both read 0); the names-only counts after promotion 37; the item 10 load and switch; the 2577 landing yes; the 2608 trial; 2625; 2600; the 2614 MCP deploy.
-- **Read when they land:** 2580 step 2; 2582 step 2's build; 2636 (the wider escape scan; integrations.html first); 2633; 2615's migration; 2616; the first 2577 dry run.
-- **Lessons today:** ack by id after reading, never by looping over a fresh inbox list. Check send output before logging "sent" (the guard refuses a tree hash: use --git-unchecked with a reason). Reading one page whole and taking the rest on tests misses a site class (removeShare). A test that checks a folder's name doesn't check what's in it.
+**12-12 STOP:** beta was `761934f683`. Its threads (the promotion, the held branches) closed today. The text is in this file's git history.
 
 **Older blocks (12-10 back to 10-27) were cut 2026-12-11 (2606's state-file size note).** Full text: `git show 50b41893cd:dev/active/arch-carry-forward.md`. Every ruling in them is in decisions.log, and durable owed items are in `arch-standing-items.md`. Read the old file before saying an older thread is closed.
 
