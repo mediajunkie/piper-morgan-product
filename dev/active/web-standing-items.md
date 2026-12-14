@@ -523,6 +523,10 @@ Note 2026-12-12 (HOST 01M9NTFHX0, Exec 01M9NTTR5N, PPM 01M9NTER09): the 2642 con
 
 - **Website issue 58: talks and appearances page (`/talks`)** — **Filed**: 2026-12-13. Owner: Web for placement, page and data shape (Comms `01M9R8HY52`; proposal mail `01M9R8Q17T`). STATE 12-13: page built on branch web/talks-58 (697f6d6, dark until items exist; CXO words in; names ruling given by Comms). Blocker: Comms's confirmed items and URLs. Then add items, check each URL, land, CXO served read. Was: build the page and `talks.json`, footer and About links, WCAG pass, CXO served read. Issue: https://github.com/mediajunkie/piper-morgan-website/issues/58
 
-### OWED[key: web-v3-archive-run; to: CIO; by: trigger: HOST and Arch pass on the archive branch and CIO says it is on main]
+### OWED-CLOSED[key: web-v3-archive-run] (12-14: ran once; 495 moved, 65 kept; mail 01M9V0PDBG)
 **Filed**: 2026-12-14
 Run the v3 archive on Web's own file inbox (560 files; dry run showed 498 to move, 50 kept as possible asks, 12 kept for path length). Dry run first with `--keep-sender pard --keep-sender janus`, read the counts, then `--yes` once, with `--before` at most today minus 7. Tell Exec the same turn; quote the counts in the Drain line. HOST reads the ledger. Conditions: CIO `01M9TYBJHN`; build: `01M9TYZMZQ`.
+
+### Held: web-old-asks-65 (old v3 asks kept back by the archive)
+**Filed**: 2026-12-14
+The 65 files left in `mailboxes/web/inbox/` after the 12-14 archive run (Oct to Nov asks and rulings to Web, listed in `mailboxes/web/archive-unread/LEDGER.md` under kept back). Read each plain on quiet turns, one at a time; ack it or move it to `read/` as claimed read. Low priority; none looked ripe by filename. No named blocker beyond the queue ahead of it.
