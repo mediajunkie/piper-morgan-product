@@ -757,3 +757,36 @@ async def test_2677_marking_a_done_line_done_says_it_is_already_done(monkeypatch
     )
     assert reply.message == '"urgent task" is already done.'
     assert todos["completed"] == []
+
+
+@pytest.mark.asyncio
+async def test_2677_a_bare_yes_to_the_wider_pick_removes_nothing(monkeypatch, service, todos):
+    """HOST (mail 01M9TTDVZ1): the pick now covers lines the reply did not list; a bare
+    "yes" before any number still picks nothing and removes nothing."""
+    sid = _session()
+    _show_the_list(sid, todos)
+    for n in range(4, 13):
+        todos["todos"].append(_todo(f"later {n}"))
+    await _say(monkeypatch, service, sid, "delete todo 12")
+    await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+    assert todos["deleted"] == []
+
+
+@pytest.mark.asyncio
+async def test_2677_a_complete_pick_past_the_listed_lines_completes_nothing(
+    monkeypatch, service, todos
+):
+    """Arch (mail 01M9TTEJAF): a bound complete writes at once, so a line the reply did
+    not list must not bind. "mark 12 done" on a stale list, then a bare "12": nothing
+    is completed on either turn."""
+    sid = _session()
+    _show_the_list(sid, todos)
+    for n in range(4, 13):
+        todos["todos"].append(_todo(f"later {n}"))
+    first = await _say(monkeypatch, service, sid, "mark 12 done", ["12"], action="complete_todo")
+    assert first.message.splitlines()[0] == (
+        "That number wasn't on the list I showed you. You have 12:"
+    )
+    await service.process_intent(message="12", session_id=sid, user_id=_USER)
+    assert todos["completed"] == []
+    assert all(not t.completed for t in todos["todos"])

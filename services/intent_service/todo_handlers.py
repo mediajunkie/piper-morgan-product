@@ -2168,9 +2168,12 @@ class TodoIntentHandlers:
                 len(lines),
                 say_count=all(len(line) == 1 for line in lines),
             ),
-            # Issue 2677 (CXO 01M9TQY0B9): the head invites a number, so the pick
+            # Issue 2677 (CXO 01M9TQY0B9): the head invites a number, so a delete pick
             # binds over every line of the list as it stands, not only the ten shown.
-            arm_every_line=True,
+            # Delete only (Arch 01M9TTEJAF): a bound delete names the item back in its
+            # own question before anything happens. A bound complete or clear writes
+            # at once, so a line the reply did not list must not bind there.
+            arm_every_line=verb == "delete",
         )
 
     def _partly_resolved_reply(
