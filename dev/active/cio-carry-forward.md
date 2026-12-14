@@ -20,7 +20,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **INCIDENT 12-13 11:36 (mine, closed):** 2637's first landing ran hook tests under git's inherited `GIT_DIR`. Three tests set the shared config to `core.bare=true` and `user=test`. Restored by hand by 11:37:11; reverted at 11:38; re-landed with a strip, a ceiling and a whole-config tripwire. Notices 01M9REQAP8 and 01M9RF92NX; issue comment 2637#issuecomment-7679612818; section 5 row "A check that runs code where it isn't run anywhere else". **Watch at each START:** `grep config-changed "$(git rev-parse --git-common-dir)/piper-prepush-smoke.log"`, plus the named-run outcomes.
 
-**Waiting on reads:** HOST reads the step 7 result. 2671 landed and closed (12-13, HOST 01M9RHDE87).
+**Waiting on reads:** HOST: the step 7 result (fyi 01M9RZSN0P) and the review of `cio/mse-replyto-folder` (01M9RZYPCS; standing row mse-replyto). 2671 landed and closed (12-13, HOST 01M9RHDE87).
 
 **Item 10, guard install route** (plan `docs/internal/operations/guard-install-route-setup-2026-12-11.md`): steps 1 to 6 CLOSED (switch pasted 10:38 12-12; HOST's check passed; my re-run 10:46: install test 49 passed, whats-armed 0 NOT ARMED; told 01M9NS8ZFG). **Step 7 DONE 12-13:** Pard archived the four old hooks as `.archived-2026-12-13` (Exec 01M9RZNE7Z). CIO checked: whats-armed shows 0 NOT ARMED, and a traced commit and push ran the clone's hooks. Result sent to HOST.
 - 2635 closes at the next piper-guards mod install (standing row 2635).
