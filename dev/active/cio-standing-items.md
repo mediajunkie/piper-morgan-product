@@ -593,6 +593,7 @@ parent — nothing here is lost, only compacted, per this tracker's own stated r
 | 2671 | **CLOSED 12-13** (HOST 01M9RHDE87, Arch 01M9RH4Q2M; landed `d399738121`). DONE. | 2026-12-13 | **Filed**: 2026-12-13 |
 | mse-replyto | **CLOSED 12-13**: landed `917ac72eab` (HOST custody 01M9S0ECME); DIRECTORY.md `{role}` `9497ca017`; Exec's task acked done. | 2026-12-13 | **Filed**: 2026-12-13 |
 | gates-claude-md | **CLOSED 12-13**: landed `c12efb4fbc` (HOST custody 01M9S273K5). First live CLAUDE.md push: check the smoke log at Mon 12-14 START. | 2026-12-13 | **Filed**: 2026-12-13 |
+| push-main-custody | **CLOSED 12-13**: landed `4e04447cda` (HOST 01M9S60BDX); cleared the Guard custody red. Follow-on, offered not asked: the same check in the pre-push hook for raw `git push` (hook change, HOST's read). Pick up if a raw push trips Guard custody again or HOST asks. | 2026-12-13 | **Filed**: 2026-12-13 |
 
 ### Active
 

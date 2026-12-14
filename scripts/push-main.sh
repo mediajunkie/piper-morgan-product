@@ -41,6 +41,22 @@ if [ -n "$SUITE_RESULT" ]; then
   # Nothing is enforced on it; a large number is the signal to run the suite again.
   echo "push-main: suite result accepted (ran on ${RAN_ON:0:10}, judge passed; $(git rev-list --count "$RAN_ON"..HEAD) commit(s) since the run)"
 fi
+# 12-13 (CIO, after two Guard custody reds in one day): CI's check_custody_trailer.py reads every
+# non-merge commit in the pushed range, so a guard branch landed by merge brings its own commits in,
+# and each must carry `Custody-Read: <id>`; a trailer on the merge commit alone does not count. Run
+# the same check here, before anything is pushed. A tree without the checker (an old checkout) skips.
+CUSTODY="$(git rev-parse --show-toplevel 2>/dev/null)/scripts/check_custody_trailer.py"
+if [ -f "$CUSTODY" ] && git rev-parse -q --verify origin/main >/dev/null; then
+  COUT=$(python3 "$CUSTODY" origin/main..HEAD 2>&1); crc=$?
+  if [ "$crc" -eq 1 ]; then
+    printf '%s\n' "$COUT" >&2
+    echo "push-main: REFUSED, nothing pushed: a guard commit above has no Custody-Read trailer, and CI's Guard custody would go red." >&2
+    echo "push-main:   land the branch as one squash commit carrying the trailer, or add the trailer to each commit listed." >&2
+    exit 2
+  elif [ "$crc" -ne 0 ]; then
+    echo "push-main: custody trailers NOT checked (rc $crc): $COUT" >&2
+  fi
+fi
 # A race is only git's own rejection of the ref update: a "[rejected]" or "[remote rejected]" line
 # naming fetch first, non-fast-forward or a ref lock, or a local tracking-ref lock after the push.
 # Matching words anywhere in the output (the form before 2574) also matched a hook's own message
