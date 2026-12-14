@@ -41,6 +41,7 @@ deployment infrastructure that cannot authenticate. See its docstring.
 """
 
 import asyncio
+import re
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
@@ -61,6 +62,25 @@ router = APIRouter(tags=["admin", "monitoring", "health"])
 # #2083: the database half of the health verdict. Bounded so the route stays fast
 # under Fly's 5 s check timeout; any exception or a timeout reads "unreachable".
 DATABASE_PROBE_SECONDS = 2.0
+
+
+# Issue 2658 (HOST's bound, 2026-12-12): what /health may say about the schema is the
+# migration revision id and nothing else. A value that is not shaped like an id is never
+# printed; the fixed words below stand in for it.
+REVISION_UNKNOWN = "unknown"
+REVISION_NONE = "none"
+_REVISION_ID = re.compile(r"[A-Za-z0-9_]{1,32}")
+
+
+def _revision_from_rows(rows) -> str:
+    """The id (or ids, comma-joined, when the database has more than one head) from the
+    ``alembic_version`` rows. Anything not shaped like an id gives the fixed word."""
+    ids = sorted(str(row[0]) for row in rows)
+    if not ids:
+        return REVISION_NONE
+    if not all(_REVISION_ID.fullmatch(one) for one in ids):
+        return REVISION_UNKNOWN
+    return ",".join(ids)
 
 
 async def _database_probe() -> str:
@@ -85,6 +105,17 @@ async def _database_probe() -> str:
     The body never carries the DSN, the host or the exception text: the class
     name goes to the log only.
     """
+    return (await _database_probe_and_revision())[0]
+
+
+async def _database_probe_and_revision() -> tuple:
+    """``_database_probe`` plus the database's alembic revision id (issue 2658), read on
+    the connection the probe already opened.
+
+    The revision never changes the status: once ``SELECT 1`` has answered the database
+    is "healthy", whatever happens to the second read. A failed or slow read gives
+    ``REVISION_UNKNOWN``, never an error text.
+    """
     from sqlalchemy import text
 
     from services.database.session_factory import _get_database_url
@@ -92,22 +123,32 @@ async def _database_probe() -> str:
     engine = create_async_engine(
         _get_database_url(), pool_pre_ping=False, pool_size=1, max_overflow=0
     )
+    seen = {"answered": False, "revision": REVISION_UNKNOWN}
 
     async def _ping() -> None:
         async with engine.connect() as conn:
             await conn.execute(text("SELECT 1"))
+            seen["answered"] = True
+            try:
+                result = await conn.execute(text("SELECT version_num FROM alembic_version"))
+                seen["revision"] = _revision_from_rows(result.fetchall())
+            except Exception as exc:  # noqa: BLE001 - informational; never changes the status
+                logger.warning("health_revision_read_failed", error_class=type(exc).__name__)
 
     try:
         await asyncio.wait_for(_ping(), timeout=DATABASE_PROBE_SECONDS)
     except Exception as exc:  # noqa: BLE001 — every failure class reads the same from outside
-        logger.warning("health_database_probe_failed", error_class=type(exc).__name__)
-        return "unreachable"
+        if not seen["answered"]:
+            logger.warning("health_database_probe_failed", error_class=type(exc).__name__)
+            return "unreachable", REVISION_UNKNOWN
+        # SELECT 1 answered; only the revision read (or closing after it) failed.
+        logger.warning("health_revision_read_failed", error_class=type(exc).__name__)
     finally:
         try:
             await asyncio.wait_for(engine.dispose(), timeout=DATABASE_PROBE_SECONDS)
         except Exception as exc:  # noqa: BLE001
             logger.warning("health_database_probe_dispose_failed", error_class=type(exc).__name__)
-    return "healthy"
+    return "healthy", seen["revision"]
 
 
 def _credential_store_status() -> str:
@@ -256,7 +297,7 @@ async def health(request: Request):
     # Each is checked against app.state for non-None presence.
     intent_service_present = getattr(request.app.state, "intent_service", None) is not None
 
-    database_status = await _database_probe()
+    database_status, alembic_revision = await _database_probe_and_revision()
 
     # #2101: the event-loop watchdog's presence, readable with one curl before a run.
     # "running" = the checker thread is alive; "absent" = never started or stopped.
@@ -329,6 +370,9 @@ async def health(request: Request):
         "message": "Piper Morgan web service is running",
         "timestamp": datetime.now().isoformat(),
         **deploy_identity(),
+        # Issue 2658: the database's migration revision id, so "did the migration apply
+        # here?" is one curl. The id only; "unknown" when it could not be read.
+        "alembic_revision": alembic_revision,
         "services": services_status,
     }
 
