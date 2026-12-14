@@ -437,6 +437,52 @@ def test_rows_above_the_total_show_the_rows_and_no_remainder_line():
     assert words.split_exceeds_total(0.616, rows) is False  # rounding, not an excess
 
 
+def _cents(line: str) -> int:
+    return int(round(float(line.rsplit("$", 1)[1].replace(",", "")) * 100))
+
+
+def test_the_shown_rows_add_up_to_the_shown_total():
+    """CXO's read of beta, 12-13: $0.06 and $0.01 under a total of $0.08. Each row
+    rounded on its own can land a cent short of the rounded total."""
+    haiku = "claude-haiku-4-5"
+    rows = [("anthropic", SONNET, 0.0640), ("anthropic", haiku, 0.0140)]
+    assert words.used_line(0.078).endswith("about $0.08")
+    lines = words.split_lines(0.078, rows)
+    assert lines == [f"Anthropic, {SONNET}: about $0.07", f"Anthropic, {haiku}: about $0.01"]
+    assert sum(_cents(line) for line in lines) == 8
+
+
+def test_the_missing_cent_goes_to_the_largest_part_left_over():
+    rows = [("anthropic", SONNET, 0.0610), ("openai", "gpt-4o", 0.0148)]
+    # 7.58 cents shows as $0.08; 6 + 1 is 7, and gpt-4o has the larger part left over.
+    assert words.split_lines(0.0758, rows) == [
+        f"Anthropic, {SONNET}: about $0.06",
+        "OpenAI, gpt-4o: about $0.02",
+    ]
+
+
+def test_the_rows_and_the_not_split_line_add_up_together():
+    rows = [("anthropic", SONNET, 0.0649), ("openai", "gpt-4o", 0.0149)]
+    lines = words.split_lines(0.1048, rows)  # shows $0.10; 0.025 is not split
+    assert lines[-1].startswith("Not split by model: about $")
+    assert sum(_cents(line) for line in lines) == 10
+
+
+def test_adding_up_holds_across_many_amounts():
+    import random
+
+    rng = random.Random(2651)
+    for _ in range(2000):
+        rows = [
+            ("anthropic", f"m{i}", rng.randint(0, 99999) / 1e5) for i in range(rng.randint(1, 5))
+        ]
+        total = sum(usd for _, _, usd in rows) + rng.choice([0.0, 0.0, rng.randint(0, 9999) / 1e5])
+        lines = words.split_lines(total, rows)
+        assert sum(_cents(line) for line in lines) == _cents(words.used_line(total)), (total, rows)
+        for (_, _, usd), line in zip(rows, lines):
+            assert abs(_cents(line) - usd * 100) < 1, (usd, line)
+
+
 def test_nothing_counted_and_a_total_with_no_rows():
     assert words.split_lines(0.0, []) == ["Nothing counted yet today."]
     assert words.split_lines(0.004, []) == ["Nothing counted yet today."]

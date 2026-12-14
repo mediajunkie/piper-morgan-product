@@ -252,17 +252,50 @@ def split_exceeds_total(total_usd: float, rows: Sequence[Tuple[str, str, float]]
     return round(sum(usd for _, _, usd in rows) - total_usd, 6) > _UNSPLIT_FLOOR_USD
 
 
+def _shown_cents(usd: float) -> int:
+    """The cents ``dollars`` shows for an amount."""
+    return int(round(float(f"{usd:.2f}") * 100))
+
+
+def _cents_that_add_up(total_usd: float, amounts: Sequence[float]) -> Optional[List[int]]:
+    """Each amount in whole cents, so that they add up to the total as the page shows it
+    (CXO, mail 01M9SBC9AS: a person who adds the rows must get the total). Each amount
+    is rounded down to the cent, and the cents still missing go one each to the amounts
+    with the largest part left over; ties go to the earlier line.
+
+    None when that cannot be done by moving each line less than a cent: the amounts are
+    more than the shown total, or fall short of it by more than a cent a line. The
+    caller then shows each amount rounded on its own, as before."""
+    target = _shown_cents(total_usd)
+    exact = [max(round(usd * 100, 4), 0.0) for usd in amounts]
+    floors = [int(c) for c in exact]
+    missing = target - sum(floors)
+    if missing < 0 or missing > len(floors):
+        return None
+    by_left_over = sorted(range(len(exact)), key=lambda i: (-(exact[i] - floors[i]), i))
+    for i in by_left_over[:missing]:
+        floors[i] += 1
+    return floors
+
+
 def split_lines(total_usd: float, rows: Sequence[Tuple[str, str, float]]) -> List[str]:
     """The lines under the heading, from the day's total and its split rows
     ``(provider, model, usd)``. The total is the headline and the limit's source; these
     lines only say where it went. "Not split by model" is the total minus the rows, at
     no less than zero, and is left out at half a cent or under. With no row and nothing
-    left over, the one line says nothing was counted."""
-    lines = [split_row_line(provider, model, usd) for provider, model, usd in rows]
+    left over, the one line says nothing was counted.
+
+    The shown amounts add up to the shown total (``_cents_that_add_up``), whenever each
+    line can get there by less than a cent."""
     # Rounded to the stored precision first, so 0.425 - 0.42 is half a cent and not a hair over.
     remainder = max(round(total_usd - sum(usd for _, _, usd in rows), 6), 0.0)
-    if remainder > _UNSPLIT_FLOOR_USD:
-        lines.append(unsplit_line(remainder))
+    show_unsplit = remainder > _UNSPLIT_FLOOR_USD
+    amounts = [usd for _, _, usd in rows] + ([remainder] if show_unsplit else [])
+    cents = _cents_that_add_up(total_usd, amounts)
+    shown = [c / 100 for c in cents] if cents is not None else amounts
+    lines = [split_row_line(provider, model, usd) for (provider, model, _), usd in zip(rows, shown)]
+    if show_unsplit:
+        lines.append(unsplit_line(shown[-1]))
     return lines or [SPLIT_EMPTY_LINE]
 
 
