@@ -4945,6 +4945,20 @@ HAND_ROWS = [
         "source": "issue-2500 Web served 2026-12-02 on beta 0cc784d2b4 (session 2c2f2e4a); Lead's read 2026-12-02 through process_intent, create_ticket 10 of 10 (dev/2026/12/02/2500-draft-topic/turn-read.md)",
         "notes": "Arch 2026-12-02 (mail 01M8W234ET): the classification half of 2500. The topic is 'login page fails to load on Safari', an unquoted span after the colon. Today no router arg carries it (the turn is not router-served); the draft gate seeds the draft from the text after the first colon (drafted_issue.first_answer_in_ask, the one non-pattern string step). When the router serves create turns with a title arg, the title is this topic and that step is removed.",
     },
+    {
+        "phrase": "show all my to-dos",
+        "category": "QUERY",
+        "expected": "action:list_todos_query",
+        "source": "issue-2660 Lead router x6 on main 2026-12-14, both providers, list_todos_query 6 of 6 (dev/2026/12/14/2660-selector/router-x6-main-*.md)",
+        "notes": "Arch 2026-12-12 (mail 01M9PPB02T): the hyphen spelling every reply uses since 2655. Inside the op, the selector's 'all' outcome includes done items (selector x6, 25 of 25 rows on both providers, same folder); no typed-phrase list.",
+    },
+    {
+        "phrase": "show my completed to-dos",
+        "category": "QUERY",
+        "expected": "action:list_todos_query",
+        "source": "issue-2660 Lead router x6 on main 2026-12-14, both providers, list_todos_query 6 of 6 (dev/2026/12/14/2660-selector/router-x6-main-*.md)",
+        "notes": "Arch 2026-12-12 (mail 01M9PPB02T): the hyphen spelling. Inside the op, the selector's 'completed' outcome shows only done items.",
+    },
 ]
 
 

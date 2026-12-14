@@ -2942,7 +2942,12 @@ class TodoIntentHandlers:
     async def handle_list_todos(self, intent: Intent, session_id: str, user_id: UUID) -> str:
         """Handle: "show my todos" or "list todos" - shows active todos from database.
 
-        Issue #904: Now supports "show all my todos" to include completed items.
+        Issue #904: "show all my todos" includes completed items. Issue 2660 (Arch
+        2026-12-12): whether done items are wanted is the selector's ``all`` outcome,
+        not a list of typed phrases (the list held only the unhyphenated spelling). The
+        open list is read concurrently with the selector, as before; ``all`` and
+        ``completed`` read once more with done rows included. A failed selector gives
+        the open list.
         """
         original_message = intent.original_message or intent.context.get("original_message", "")
         # #2219 / #2295 (Arch 11-06 07:31, option (b)): the router picked the list op;
@@ -2953,14 +2958,10 @@ class TodoIntentHandlers:
             self._resolve_list_selection(original_message, user_id)
         )
         try:
-            include_completed = self._wants_completed_todos(original_message)
+            include_completed = False
 
             # Get todos from database
-            todos = await self.todo_service.list_todos(
-                user_id=user_id, include_completed=include_completed
-            )
-            # #2151 TODO-CAP: TodoPage says whether the window was full (a plain list: no).
-            capped = bool(getattr(todos, "capped", False))
+            todos = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
 
             try:
                 # #2219 (Arch 11-06 07:54): a hard ceiling above the measured range
@@ -2979,12 +2980,14 @@ class TodoIntentHandlers:
                     )
                 return format_next_todo_line(open_todos)
             if selection.outcome == "completed":
-                rows = (
-                    todos
-                    if include_completed
-                    else await self.todo_service.list_todos(user_id=user_id, include_completed=True)
-                )
+                rows = await self.todo_service.list_todos(user_id=user_id, include_completed=True)
                 return format_completed_todos([t for t in rows if _todo_is_done(t)])
+            if selection.outcome == "all":
+                # Issue 2660: the person asked for done items too.
+                include_completed = True
+                todos = await self.todo_service.list_todos(user_id=user_id, include_completed=True)
+            # #2151 TODO-CAP: TodoPage says whether the window was full (a plain list: no).
+            capped = bool(getattr(todos, "capped", False))
 
             logger.info(
                 "Todo list retrieved",
@@ -3884,27 +3887,6 @@ class TodoIntentHandlers:
     # Shared with the named-target delete gate — one matcher, both callers
     # (see the module-level "shared title matcher" block).
     _fuzzy_match_score = staticmethod(fuzzy_todo_match_score)
-
-    @staticmethod
-    def _wants_completed_todos(message: str) -> bool:
-        """Check if the user wants to see completed todos too.
-
-        Issue #904: "show all my todos" or "show completed todos" includes done items.
-        """
-        message_lower = message.lower()
-        return any(
-            phrase in message_lower
-            for phrase in [
-                "all my todos",
-                "all todos",
-                "completed todos",
-                "done todos",
-                "finished todos",
-                "including completed",
-                "include completed",
-                "show everything",
-            ]
-        )
 
 
 # --- #1648: the reminder time-question turn handler -------------------------
