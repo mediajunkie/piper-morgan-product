@@ -592,7 +592,7 @@ parent — nothing here is lost, only compacted, per this tracker's own stated r
 | 2649-b1 | **Batch 1 LANDED 12-13** (merge `9123be5e10`; HOST 01M9RD2X86, Arch 01M9RD3494; seats told 01M9RD9YTM; issue comment 7678730845). Live-checked: item 1 held a send, item 12 marked a reply, item 11 acked on act. **Next trigger:** Mon 12-14 START weekly count (watch `acked unread` overrides and held sends by seat, especially CXO, PPM and Web). Then the later batches of 2649. | 2026-12-13 | **Filed**: 2026-12-13 |
 | 2671 | **CLOSED 12-13** (HOST 01M9RHDE87, Arch 01M9RH4Q2M; landed `d399738121`). DONE. | 2026-12-13 | **Filed**: 2026-12-13 |
 | mse-replyto | **CLOSED 12-13**: landed `917ac72eab` (HOST custody 01M9S0ECME); DIRECTORY.md `{role}` `9497ca017`; Exec's task acked done. | 2026-12-13 | **Filed**: 2026-12-13 |
-| gates-claude-md | pre-push `gates_re` adds `CLAUDE.md` so the fire-read size cap runs before a push (Exec 01M9S1G4EA, after main went red on `f1f9b917ba`). Branch `cio/gates-claude-md` `b946ea302d`. Waiting on HOST's custody read (01M9S20GFF); then merge with Custody-Read, land, tell Exec. | 2026-12-13 | **Filed**: 2026-12-13 |
+| gates-claude-md | **CLOSED 12-13**: landed `c12efb4fbc` (HOST custody 01M9S273K5). First live CLAUDE.md push: check the smoke log at Mon 12-14 START. | 2026-12-13 | **Filed**: 2026-12-13 |
 
 ### Active
 

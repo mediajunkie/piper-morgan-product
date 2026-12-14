@@ -212,7 +212,8 @@ guard_missing() {
 # were missed by `main\.py$`).
 code_re='^(services/|web/|tests/|cli/|[^/]*\.py$|alembic/|pytest\.ini$|requirements[^/]*\.txt$)'
 # The gates' trigger (CIO 2026-11-12, condition 1): the smoke's paths plus these.
-gates_re='^(services/|web/|tests/|templates/|cli/|[^/]*\.py$|alembic/|pytest\.ini$|pyproject\.toml$|requirements[^/]*\.txt$|scripts/|\.github/|\.claude/|\.[^/]*-baseline\.txt$)'
+# CLAUDE.md (12-13, Exec): the fire-read size cap reads it; a push over the cap reached CI first.
+gates_re='^(services/|web/|tests/|templates/|cli/|[^/]*\.py$|alembic/|pytest\.ini$|pyproject\.toml$|requirements[^/]*\.txt$|scripts/|\.github/|\.claude/|\.[^/]*-baseline\.txt$|CLAUDE\.md$)'
 # The architecture check's trigger (Arch 2026-11-17).
 arch_re='^(templates/|web/|services/)'
 zero=0000000000000000000000000000000000000000
