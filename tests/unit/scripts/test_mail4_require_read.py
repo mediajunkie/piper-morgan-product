@@ -198,3 +198,114 @@ def test_refusal_ends_with_not_sent(mail4, monkeypatch, tmp_path, capsys):
     last = capsys.readouterr().err.rstrip("\n").splitlines()[-1]
     assert last.startswith("send: NOT SENT") and "unread" in last
     assert sent == []
+
+
+# --- CIO 12-14: an ack written before read-before-ack (33ce8c5e49) counts as a read for send ---
+# CXO's 76 and PPM's 48 pre-12-12 acks were named "unread" on every send, so 21 of the 29 sends
+# since batch 1 landed carried an override. Only acks before the cutoff count; later acks already
+# needed a read, and an unacked mail still holds the send.
+
+
+def _acks_log(mail4, monkeypatch, lines, later=(), pin_in_history=True):
+    """`lines` are in acks/ at the pin; `later` are appended after it (seen only at the tip)."""
+    at_pin = "\n".join(lines) + "\n"
+    at_tip = "\n".join([*lines, *later]) + "\n"
+
+    def show(tip, path):
+        if not path.startswith("acks/"):
+            return "printed"
+        return at_pin if tip == mail4.ACKS_PIN else at_tip
+
+    monkeypatch.setattr(mail4, "show", show)
+    real_git = mail4.git
+
+    def git(*args, **kw):
+        if args[:2] == ("merge-base", "--is-ancestor"):
+            return types.SimpleNamespace(returncode=0 if pin_in_history else 1)
+        return real_git(*args, **kw)
+
+    monkeypatch.setattr(mail4, "git", git)
+
+
+def test_an_ack_from_before_the_read_rule_counts_as_read(mail4, monkeypatch, tmp_path):
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs(), sent)
+    _acks_log(
+        mail4,
+        monkeypatch,
+        [
+            "U1 2026-12-10T09:00:00-08:00 done",
+            "U2 2026-12-12T15:48:55-08:00 read",
+        ],
+    )
+    assert _send(mail4, tmp_path) == 0
+    assert len(sent) == 1 and "Sent with unread mail" not in sent[0]
+
+
+def test_an_ack_from_after_the_read_rule_does_not(mail4, monkeypatch, tmp_path, capsys):
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs(), sent)
+    _acks_log(
+        mail4,
+        monkeypatch,
+        [
+            "U1 2026-12-10T09:00:00-08:00 done",
+            "U2 2026-12-12T15:48:56-08:00 done",
+        ],
+    )
+    assert _send(mail4, tmp_path) == 2
+    err = capsys.readouterr().err
+    assert "U2" in err and "  U1 " not in err
+    assert sent == []
+
+
+def test_the_cutoff_compares_times_not_strings(mail4, monkeypatch, tmp_path):
+    # 15:00 at -09:00 is 16:00 PST, after the 15:48 PST cutoff; as strings it sorts before it.
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs()[:1], sent)
+    _acks_log(mail4, monkeypatch, ["U1 2026-12-12T15:00:00-09:00 done"])
+    assert _send(mail4, tmp_path) == 2
+
+
+def test_unacked_mail_still_holds_the_send(mail4, monkeypatch, tmp_path):
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs(), sent)
+    _acks_log(mail4, monkeypatch, ["U1 2026-12-10T09:00:00-08:00 done"])
+    assert _send(mail4, tmp_path) == 2
+    assert sent == []
+
+
+def test_a_back_dated_ack_written_after_the_pin_still_holds(mail4, monkeypatch, tmp_path):
+    """Arch 01M9TXJVT4: the set is closed by the pinned commit, not by a line's own timestamp."""
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs()[:1], sent)
+    _acks_log(mail4, monkeypatch, [], later=["U1 2026-12-10T09:00:00-08:00 done"])
+    assert _send(mail4, tmp_path) == 2
+    assert sent == []
+
+
+def test_if_the_pin_is_not_in_history_no_old_ack_counts(mail4, monkeypatch, tmp_path):
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs()[:1], sent)
+    _acks_log(mail4, monkeypatch, ["U1 2026-12-10T09:00:00-08:00 done"], pin_in_history=False)
+    assert _send(mail4, tmp_path) == 2
+
+
+def test_a_line_without_an_offset_is_skipped_not_a_crash(mail4, monkeypatch, tmp_path):
+    """Arch 01M9TXJVT4: a naive time against the aware cutoff raises TypeError."""
+    sent = []
+    _stub_repo(mail4, monkeypatch, _future_msgs(), sent)
+    _acks_log(
+        mail4,
+        monkeypatch,
+        ["U1 2026-12-10T09:00:00 done", "U2 2026-12-10T09:00:00-08:00 done"],
+    )
+    assert _send(mail4, tmp_path) == 2
+    assert sent == []
+
+
+def test_the_cutoff_and_the_pin_are_fixed_constants(mail4):
+    """HOST 01M9TXQ02V: neither may slide. The cutoff is 33ce8c5e49's commit time; the pin is the
+    mail repo's last acks/ commit at or before it, by full sha."""
+    assert mail4.ACK_READ_SINCE == "2026-12-12T15:48:56-08:00"
+    assert mail4.ACKS_PIN == "5d6bdf7148a3a64eb89fb5e80d11036f322140a9"
