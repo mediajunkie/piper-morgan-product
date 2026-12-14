@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Sunday 13 December</h1>
-<p class="meta">Exec · v1520, rebuilt 18:57 PST Sun 12-13 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1521, rebuilt 19:09 PST Sun 12-13 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -92,6 +92,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>19:09, names done:</b> HOST moved all seven profiles you approved and the October memo to the private repo and deleted them from the public tree (no history rewrite). A scan of all 58,285 tracked file names now finds 0 roster names. The file-name check passed Arch&rsquo;s read with one fix to make.</li>
 <li><b>18:57, Your hand trimmed:</b> the cards that matter this week are on top, the rest are folded under &ldquo;Whenever you like&rdquo;. HOST moved the five tester profiles out of the public tree; two more name questions are the third card.</li>
 <li><b>18:52, your answers:</b> the snapshot is taken (still finishing; Lead has its id). Yes to all three name choices (recorded; HOST does the move and designs the check). Talks: Comms did coordinate with Janus; it&rsquo;s waiting on your yes to seven items and one link (card under Your hand). Ship 073 is Tuesday.</li>
 <li><b>18:02, the afternoon:</b> no snapshot line yet, so at most the first update goes tonight (card updated). The hook cleanup is done (Pard renamed four stale hooks, CIO checked them armed). I broke main for 25 minutes with a CLAUDE.md wording change over its size cap; fixed, and CIO made pushes check the cap locally. Main is red again on a missing review trailer in CIO&rsquo;s landing; CIO has it. Your three name choices are still under To discuss.</li>
@@ -159,7 +160,6 @@ Copy the volume id it shows (starts <code>vol_</code>), then:
 <pre>FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list VOLUME_ID -a piper-morgan-db</pre>
 Replace VOLUME_ID with that id. Paste me the newest line of the last command (ids, sizes and times only); Lead puts it in the promotion. Lead is ready, so this is my word: take it when you sit down. 17:00 has passed, so <b>sent tonight, the first update (the spending split) still goes before the window closes at 21:00</b>; the second update and the OpenAI sitting move to the next window (07:00). Not tonight, all of it starts from a fresh snapshot in the morning.</li>
 <li><b>Talks page: Comms did go to Janus</b> (your ask this morning). The source is the DinP Speaking page; Comms filtered it to seven items that are about building Piper or building with AI, and proposed the rest out. Comms needs two things from you: a yes on the seven (or which to drop), and a public link for the National Geographic AI speaker series opener, which isn&rsquo;t on the DinP list. The list is in Comms&rsquo; 12-13 log, 11:31 entry: https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/2026/12/13/2026-12-13-0609-comms-code-log.md. Then Web puts the page up.</li>
-<li><b>Two more name questions from HOST (2598), yes or no each.</b> HOST moved the five tester profiles to the private repo and deleted them from the public tree (a395d7f899; no history rewrite). (a) The same folder has three more profiles: one more tester, one collaborator with a full name in the file name, and your Piper Morgan advisor&rsquo;s. Move the first two the same way, and keep the advisor&rsquo;s unless he says otherwise? (b) The four file names under mailboxes are copies of one October memo whose file name names an outside person: keep one copy in the private repo and delete the four from the public tree?</li>
 <li><b>The rollback button&rsquo;s approval step (2577), three steps in this order, about 10 minutes.</b> A real rollback will then wait for your click in GitHub; trial runs stay free. The order matters: a token added before the reviewer rule would leave it unguarded.
 <ol class="steps">
 <li>In the repository&rsquo;s Settings &gt; Environments (https://github.com/mediajunkie/piper-morgan-product/settings/environments, signed in; GitHub&rsquo;s guide: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), create an environment named <code>beta-rollback</code> and add yourself as its only required reviewer. Save, then tell me; HOST reads the rule and records it.</li>
