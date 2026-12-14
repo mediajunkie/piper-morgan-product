@@ -2880,6 +2880,22 @@ async def run_clear_reminders_delete_workflow(
         )
         return None
     ictx = intent.context or {}
+    # Issue 2675 (Arch 2026-12-13, ADR-080): the check sits at the write. This entry is
+    # registered so that only the confirm path can dispatch it, and that path marks the
+    # intent confirmed; an intent without the marker deletes nothing, whatever route
+    # brought it here.
+    from services.intent_service.destructive_confirm import CONFIRMED_CONTEXT_KEY
+
+    if not ictx.get(CONFIRMED_CONTEXT_KEY):
+        logger.error("clear_reminders_delete_without_confirmed_marker")
+        return {
+            "message": "Let's hold off on that — nothing has been deleted.",
+            "intent_data": {
+                "category": "execution",
+                "action": CLEAR_DELETE_WORKFLOW,
+                "not_confirmed": True,
+            },
+        }
     ids = ictx.get("clear_target_ids") or []
     texts = ictx.get("clear_target_texts") or []
     noun = ictx.get("clear_noun") or "reminder"

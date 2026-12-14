@@ -36,6 +36,18 @@ CXO's two additions (mail 01M919A6WA, Arch approved 01M919S28M):
 
 Anything that is not a one-item or batch todo or reminder write (a consent check, a
 close-issue confirm, a repository question) gets no line.
+
+Issue 2675 (CXO and Arch, 2026-12-13): when the turn that drops a one-item confirm arms
+a new ask about something else, the reply opens with one line and the new ask still
+ends it::
+
+    I've set aside the earlier question about "urgent task".
+
+    Delete the to-do "renew the domain"? (yes/no)
+
+When the new ask is about the same item, nothing is added (the 2513 rule: the fresh
+question is the reply's close and a line about the old one would be noise). A dropped
+batch confirm followed by a new ask also adds nothing; CXO's line names one item.
 """
 
 from __future__ import annotations
@@ -66,6 +78,33 @@ def not_deleted_those_line(n: int) -> str:
 def not_marked_those_done_line(n: int) -> str:
     """CXO's words (2026-12-04), verbatim."""
     return f"I haven't marked those {n} as done."
+
+
+def set_aside_line(title: str) -> str:
+    """CXO's words (2026-12-13, issue 2675), verbatim; the title as stored."""
+    return f'I\'ve set aside the earlier question about "{title}".'
+
+
+class SetAsideNote(str):
+    """The line for a dropped one-item confirm on a turn that armed a new ask about
+    something else. A ``str`` whose type tells :func:`finish_reply` to put it BEFORE
+    the reply, so the new ask stays the reply's close. Nothing is removed from the
+    reply."""
+
+
+def set_aside_note(
+    dropped: "DroppedConfirmNote", armed_offer: Optional[Dict[str, Any]]
+) -> Optional[SetAsideNote]:
+    """The set-aside line for ``dropped`` given the ask this turn armed, or None: None
+    when the dropped confirm named no single item, and None when the new ask is a
+    one-item to-do or reminder confirm about that same item."""
+    titles = tuple(getattr(dropped, "titles", ()) or ())
+    if len(titles) != 1:
+        return None
+    new = dropped_confirm_note(armed_offer)
+    if new is not None and tuple(new.titles) == titles:
+        return None
+    return SetAsideNote(set_aside_line(titles[0]))
 
 
 class DroppedConfirmNote(str):
@@ -148,6 +187,42 @@ def dropped_confirm_note(pending_offer: Optional[Dict[str, Any]]) -> Optional[Dr
     return note_from_ask(offer.get("question"))
 
 
+def live_turn_suffix(
+    offer_service: Any, suffix: Optional[str], session_id: Optional[str], user_id: Optional[str]
+) -> Optional[str]:
+    """What a turn's suffix becomes once the turn's own arming is known.
+
+    Issue 2513: a dropped-confirm line is said only when the turn ends with nothing
+    armed. If this turn armed a new ask about the same item (the person asked for the
+    same write again), that ask is the reply's close, and "I haven't deleted X" before a
+    fresh "Delete X? (yes/no)" would be noise; removing a closing question that names
+    the item would also take the new confirm itself. Issue 2675: when the new ask is
+    about a different item, the set-aside line is returned in its place (it goes before
+    the reply). Any other suffix is returned as it came."""
+    if not isinstance(suffix, DroppedConfirmNote) or not session_id:
+        return suffix
+    try:
+        armed = offer_service.peek_pending_offer(session_id, user_id=user_id)
+    except Exception:  # silent-ok: a failed peek keeps the line, which is true
+        armed = None
+    if not armed:
+        return suffix
+    return set_aside_note(suffix, armed)
+
+
+def with_set_aside_line(result: Any, note: Optional[str]) -> Any:
+    """Issue 2675: a rail result that armed its own ask (the #1190 confirm gate's
+    question) is returned without the soft-offer step, so the suffix rail never reaches
+    it. ``note`` is the turn's live suffix: when it is a set-aside note, the reply opens
+    with it. Nothing else is added on that path; the 2513 line is for turns that armed
+    nothing, and those take the other branch."""
+    from dataclasses import replace
+
+    if not isinstance(note, SetAsideNote) or not getattr(result, "message", None):
+        return result
+    return replace(result, message=finish_reply(result.message, note))
+
+
 def without_closing_question(message: str) -> str:
     """``message`` without its LAST sentence when that sentence ends in ``?``.
 
@@ -190,9 +265,13 @@ def without_closing_question(message: str) -> str:
 
 def finish_reply(message: str, suffix: Optional[str]) -> str:
     """Append the turn's suffix to a reply. For a dropped-confirm note, the reply's
-    closing question goes first; if that was the whole reply, the line replaces it."""
+    closing question goes first; if that was the whole reply, the line replaces it. A
+    set-aside note (issue 2675) goes before the reply instead."""
     if not suffix:
         return message
+    if isinstance(suffix, SetAsideNote):
+        # Issue 2675: the line opens the reply and the new ask closes it.
+        return f"{suffix}\n\n{message}" if message.strip() else str(suffix)
     if isinstance(suffix, DroppedConfirmNote):
         # The reply's own trailing blank lines go too: served on beta 92a075f889 the list
         # was followed by three blank lines and then the line, because a reply that

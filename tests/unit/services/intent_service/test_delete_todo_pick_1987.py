@@ -270,16 +270,21 @@ class TestHandlerAndRail:
         assert "?" not in msg
         assert "delete to-do [number]" in msg and "show my to-dos" in msg
 
-    async def test_numbered_delete_unchanged(self, intent_service, store, rows):
-        """'delete todo 2' still takes the positional path (the rail's gate
-        arms its confirm one turn earlier; here the handler alone deletes
-        the row at that position)."""
+    async def test_numbered_delete_alone_asks_and_deletes_nothing(
+        self, intent_service, store, rows
+    ):
+        """Issue 2675 (Arch 2026-12-13): this test used to pin that the handler alone
+        deletes the row at that position, trusting the rail's gate to have asked one
+        turn earlier. On beta 1e05be911a a turn reached the handler with nothing asked
+        and a to-do was removed. The handler alone now asks, armed, and deletes
+        nothing. No list was shown here, so the ask is the list and which one."""
         msg = await intent_service.todo_handlers.handle_delete_todo(
             _intent("delete todo 2"), _SESSION, UUID(_USER), offer_service=store, principal=_USER
         )
-        assert store.slot is None
-        intent_service.todo_handlers.todo_service.delete_todo.assert_awaited_once()
+        intent_service.todo_handlers.todo_service.delete_todo.assert_not_awaited()
+        assert store.slot is not None
         assert rows[1].text in msg
+        assert msg.rstrip().endswith("or 'never mind' to leave them alone.")
 
     async def test_rail_entry_point_stamps_the_pending_flag(
         self, intent_service, store, monkeypatch

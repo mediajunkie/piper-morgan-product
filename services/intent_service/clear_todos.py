@@ -294,7 +294,10 @@ async def _candidate_pools(todo_handlers, todo_user_id, session_id, principal):
     ordinal_kind = pool_kind
     if numbered is not None:
         by_id = {t.id: t for t in name_pool}
-        ordinal_pool = [by_id[i] for i in numbered.ids if i in by_id]
+        # Issue 2675 (Arch 2026-12-14): one slot per shown line; a line that is gone
+        # stays as an empty slot, so a position never moves to a neighbour. The same
+        # rule as todo_handlers._ordinal_pool, which this mirrors.
+        ordinal_pool = [by_id.get(i) for i in numbered.ids]
         ordinal_kind = numbered.kind
     return name_pool, pool_kind, ordinal_pool, ordinal_kind
 
@@ -312,10 +315,10 @@ def _render_unresolved_reply(
     remember the numbered list and, with nothing changed, arm the pick (#2318)."""
     from services.intent_service.todo_handlers import _is_positional
 
-    listing_pool = (
-        ordinal_pool if any(_is_positional(t) for t in unresolved) and ordinal_pool else name_pool
-    )
-    listing_kind = ordinal_kind if listing_pool is ordinal_pool and ordinal_pool else pool_kind
+    shown_still = [t for t in ordinal_pool if t is not None]  # issue 2675: no empty slots
+    from_shown = bool(shown_still) and any(_is_positional(t) for t in unresolved)
+    listing_pool = shown_still if from_shown else name_pool
+    listing_kind = ordinal_kind if from_shown else pool_kind
     first = unresolved[0]
     if _is_positional(first):
         n = re.sub(r"^#", "", first.strip())
@@ -412,10 +415,14 @@ async def run_clear_todos(
     )
     unresolved += unresolved_ex
 
-    if unresolved and (
-        any(_is_positional(t) for t in unresolved)
-        and todo_handlers._recall_numbered_list(session_id, principal or todo_user_id) is None
-    ):
+    from services.intent_service.reminder_copy import LIST_CHANGED_OPENING
+    from services.intent_service.todo_handlers import lands_on_a_gone_line
+
+    _no_list = todo_handlers._recall_numbered_list(session_id, principal or todo_user_id) is None
+    # Issue 2675 (Arch 2026-12-14): a position on a shown line that is gone gets the
+    # list as it stands under CXO's 11-10 opening, as complete and delete do.
+    _line_gone = not _no_list and lands_on_a_gone_line(unresolved, ordinal_pool)
+    if unresolved and any(_is_positional(t) for t in unresolved) and (_no_list or _line_gone):
         # Issue 2046 (CXO line 1): positions with no numbered list shown get
         # the list, numbered and bound — never "There's no number 1". The verb
         # is still open, so #2318 (CXO 11-07 12:47, option (a)) asks the
@@ -430,6 +437,7 @@ async def run_clear_todos(
             session_id,
             principal or todo_user_id,
             getattr(intent_service, "workflow_offer_service", None),
+            opening=LIST_CHANGED_OPENING if _line_gone else None,
         )
         return IntentProcessingResult(
             success=True,

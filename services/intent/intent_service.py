@@ -49,6 +49,7 @@ from services.intent_service.conversation_context import (
     get_or_create_context,
     snapshot_session_slice,
 )
+from services.intent_service.dropped_confirm import with_set_aside_line
 from services.intent_service.issue_write_gate import (
     CLOSE_ISSUE_NUMBER_ASK,
     COMMENT_ISSUE_NUMBER_ASK,
@@ -1242,21 +1243,11 @@ class IntentService:
     def _live_turn_suffix(
         self, suffix: Optional[str], session_id: Optional[str], user_id: Optional[str]
     ) -> Optional[str]:
-        """Issue 2513: a dropped-confirm line is said only when the turn ends with
-        nothing armed. If this turn armed a new ask (the person asked for the same
-        write again), that ask is the reply's close, and "I haven't deleted X" before
-        a fresh "Delete X? (yes/no)" would be noise; removing a closing question that
-        names the item would also take the new confirm itself. Any other suffix is
-        returned as it came."""
-        from services.intent_service.dropped_confirm import DroppedConfirmNote
+        """Issues 2513 and 2675: what a dropped-confirm line becomes once the turn is
+        known (``dropped_confirm.live_turn_suffix`` holds the rule)."""
+        from services.intent_service.dropped_confirm import live_turn_suffix
 
-        if not isinstance(suffix, DroppedConfirmNote) or not session_id:
-            return suffix
-        try:
-            armed = self.workflow_offer_service.peek_pending_offer(session_id, user_id=user_id)
-        except Exception:  # silent-ok: a failed peek keeps the line, which is true
-            armed = None
-        return None if armed else suffix
+        return live_turn_suffix(self.workflow_offer_service, suffix, session_id, user_id)
 
     def _apply_soft_offer(
         self,
@@ -4504,7 +4495,10 @@ class IntentService:
                     )
                     if _legacy_rail.result is not None:
                         if not _legacy_rail.apply_soft_offer:
-                            return _legacy_rail.result
+                            return with_set_aside_line(
+                                _legacy_rail.result,
+                                self._live_turn_suffix(_pending_ask_restate, session_id, user_id),
+                            )
                         return self._apply_soft_offer(
                             _legacy_rail.result,
                             message,
@@ -4705,7 +4699,8 @@ class IntentService:
             )
             if _rail.result is not None:
                 if not _rail.apply_soft_offer:
-                    return _rail.result
+                    _aside = self._live_turn_suffix(_pending_ask_restate, session_id, user_id)
+                    return with_set_aside_line(_rail.result, _aside)
                 return self._apply_soft_offer(
                     _rail.result,
                     message,
