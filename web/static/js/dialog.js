@@ -128,9 +128,10 @@ const Dialog = {
    * Put the keyboard hint inside the dialog as visually hidden text and name it in the
    * dialog's aria-describedby, once.
    * @param {HTMLElement} dialog
+   * @param {string} [hintId] - the hint element's id. A dialog built by open() passes
+   *        its own, so it never shares an id with the page's legacy dialog.
    */
-  _describeKeys(dialog) {
-    const hintId = 'dialog-keys-hint';
+  _describeKeys(dialog, hintId = 'dialog-keys-hint') {
     let hint = dialog.querySelector('#' + hintId);
     if (!hint) {
       hint = document.createElement('span');
@@ -171,7 +172,7 @@ const Dialog = {
     //     Usage: `if (await Dialog.confirm({ title, message })) { ...proceed... }`
     const danger = config.danger !== false; // confirms default to danger styling
     return new Promise((resolve) => {
-      Dialog.open({
+      const handle = Dialog.open({
         title: config.title,
         body: config.message || config.body || 'Are you sure?',
         danger,
@@ -183,6 +184,9 @@ const Dialog = {
           { label: config.confirmText || 'Confirm', style: danger ? 'danger' : 'primary', onClick: () => resolve(true) },
         ],
       });
+      // Issue 2674: the same hidden keys hint the legacy confirmation carries (2652),
+      // so a delete asked through either route reads the same to a screen reader.
+      if (handle && handle.el) Dialog._describeKeys(handle.el, `dialog-keys-hint-${Dialog._seq}`);
     });
   },
 

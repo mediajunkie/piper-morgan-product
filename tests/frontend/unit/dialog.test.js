@@ -228,6 +228,27 @@ describe('Dialog primitive (F1 #1170)', () => {
       expect(el.querySelector('.confirmation-dialog-content').classList.contains('dialog-neutral')).toBe(false);
     });
 
+    test('describes its keys in hidden text, named after the message (issue 2674)', () => {
+      Dialog.confirm({ title: 'Delete this conversation for good?', message: 'Sure?' });
+      const el = overlay();
+      const described = el.getAttribute('aria-describedby').split(' ');
+      expect(described.length).toBe(2);
+      expect(described[0]).toMatch(/^dialog-message-\d+$/);
+      expect(described[1]).toMatch(/^dialog-keys-hint-\d+$/);
+      const hint = el.querySelector('#' + described[1]);
+      expect(hint.textContent).toBe(
+        'Press Tab to navigate buttons, Enter to confirm, Escape to cancel'
+      );
+      expect(hint.className).toBe('dialog-sr-only');
+      expect(el.querySelector('.confirmation-dialog-content').contains(hint)).toBe(true);
+      expect(document.querySelectorAll('.toast').length).toBe(0);
+    });
+
+    test('alert and prompt dialogs get no keys hint', () => {
+      Dialog.alert({ title: 'Done', message: 'ok' });
+      expect(overlay().getAttribute('aria-describedby')).toMatch(/^dialog-message-\d+$/);
+    });
+
     test('danger:false uses neutral + primary confirm', () => {
       Dialog.confirm({ title: 'Proceed?', message: 'ok', danger: false });
       const el = overlay();
