@@ -447,35 +447,59 @@ def gone_line_number(token: str, slots: Sequence[Optional[Todo]]) -> Optional[st
     return None
 
 
-def gone_line_head(number: str, count: int) -> str:
+HERE_THEY_ARE = "Here they are:"
+
+
+def already_done_line(title: str) -> str:
+    """CXO's words (2026-12-14, issue 2677), verbatim: marking a to-do done that is
+    already done. No praise, and nothing changes."""
+    return f'"{title}" is already done.'
+
+
+def _count_tail(count: Optional[int]) -> str:
+    """How a positional head ends. Issue 2677 (CXO 2026-12-14, mail 01M9TQY0B9): the
+    count is said only when it is the number of to-dos. When lines group copies
+    ("(×2)") the line count is not the to-do count, so the head says no number
+    (``None``) and ends ``Here they are:``, and never contradicts the list reply's
+    "You have N open to-dos" on the same page."""
+    return HERE_THEY_ARE if count is None else f"You have {count}:"
+
+
+def gone_line_head(number: str, count: Optional[int]) -> str:
     """CXO's words (2026-12-14, mail 01M9TFG9E7), verbatim, for a number the person saw
     whose item is gone. The list as it stands follows, numbered from 1, then the
     which-one question, which binds to that list."""
-    return f"Number {number} isn't on your list any more. You have {count}:"
+    return f"Number {number} isn't on your list any more. {_count_tail(count)}"
 
 
-def not_on_shown_list_head(count: int) -> str:
+def not_on_shown_list_head(count: Optional[int]) -> str:
     """CXO's words (2026-12-14, mail 01M9THPGW1), verbatim, for a number that is on the
     list as it stands but was not on the list last shown. It never denies a number the
     person can see in the reply below it."""
-    return f"That number wasn't on the list I showed you. You have {count}:"
+    return f"That number wasn't on the list I showed you. {_count_tail(count)}"
 
 
 def positional_miss_head(
-    token: str, slots: Sequence[Optional[Todo]], listing_kind: str, count: int
+    token: str,
+    slots: Sequence[Optional[Todo]],
+    listing_kind: str,
+    count: int,
+    say_count: bool = True,
 ) -> str:
     """The first line of the reply for a position that did not resolve. ``slots`` is
     the list last shown (one per line), ``count`` the length of the list the reply is
-    about to show. CXO's three heads (2026-12-14): the number was shown and its item is
+    about to show; ``say_count`` False when that list's lines are not its to-dos
+    (issue 2677). CXO's three heads (2026-12-14): the number was shown and its item is
     gone; the number is on the list now but was not on the one shown; the number is on
     neither. One function, so complete, delete and clear say the same heads."""
+    said = count if say_count else None
     gone = gone_line_number(token, slots)
     if gone is not None:
-        return gone_line_head(gone, count)
+        return gone_line_head(gone, said)
     n = re.sub(r"^#", "", token.strip())
     if slots and n.isdigit() and len(slots) < int(n) <= count:
-        return not_on_shown_list_head(count)
-    return f"There's no number {n} in your {kind_words(listing_kind)}. You have {count}:"
+        return not_on_shown_list_head(said)
+    return f"There's no number {n} in your {kind_words(listing_kind)}. {_count_tail(said)}"
 
 
 def filled_slots(slots: Sequence[Optional[Todo]]) -> List[Todo]:
@@ -1311,6 +1335,9 @@ class TodoIntentHandlers:
         # decides permission here; it reads no words of the message.
         single_loose = len(picked) == 1 and not exclude and picked[0].id in loosely_bound
         if len(picked) == 1 and not exclude and not single_loose:
+            if _todo_is_done(picked[0]):
+                # Issue 2677 (CXO 01M9TQY0B9): it is already done; say so, change nothing.
+                return already_done_line(picked[0].text), False
             completed = await self.todo_service.complete_todo(
                 todo_id=UUID(picked[0].id), user_id=user_id
             )
@@ -2054,6 +2081,7 @@ class TodoIntentHandlers:
         principal: Any,
         offer_service: Any,
         opening: Optional[str] = None,
+        arm_every_line: bool = False,
     ) -> Tuple[str, bool]:
         """#2318 (CXO 11-07): the #2046 no-list reply, armed. The opening and the
         numbered list as :meth:`_no_list_ordinal_reply` shows them, then ``lead``
@@ -2068,7 +2096,8 @@ class TodoIntentHandlers:
         )
         from services.intent_service.reminder_copy import NO_LIST_MAX_SHOWN
 
-        shown = self._no_list_lines(name_pool, noun)[:NO_LIST_MAX_SHOWN]
+        every = self._no_list_lines(name_pool, noun)
+        shown = every[:NO_LIST_MAX_SHOWN]
         if not shown and noun == "reminder":
             # CXO 11-07 16:41: the reminders list's own empty line; arms nothing. The
             # read was real (name_pool is a completed read; a failed one never gets
@@ -2079,7 +2108,14 @@ class TodoIntentHandlers:
             name_pool, noun, prefix + shown_rows_question(verb), session_id, principal, opening
         )
         if arm_shown_lines_pick(
-            verb, reply, message, session_id, principal, noun, shown, offer_service
+            verb,
+            reply,
+            message,
+            session_id,
+            principal,
+            noun,
+            every if arm_every_line else shown,
+            offer_service,
         ):
             return reply, True
         return (
@@ -2115,7 +2151,7 @@ class TodoIntentHandlers:
         the case, counted from that same list. Changes nothing."""
         from services.intent_service.reminder_copy import noun_plural
 
-        count = len(self._no_list_lines(name_pool, noun))
+        lines = self._no_list_lines(name_pool, noun)
         return self._no_list_ordinal_pick(
             name_pool,
             noun,
@@ -2125,7 +2161,16 @@ class TodoIntentHandlers:
             session_id,
             principal,
             offer_service,
-            opening=positional_miss_head(token, slots, noun_plural(noun), count),
+            opening=positional_miss_head(
+                token,
+                slots,
+                noun_plural(noun),
+                len(lines),
+                say_count=all(len(line) == 1 for line in lines),
+            ),
+            # Issue 2677 (CXO 01M9TQY0B9): the head invites a number, so the pick
+            # binds over every line of the list as it stands, not only the ten shown.
+            arm_every_line=True,
         )
 
     def _partly_resolved_reply(
@@ -2145,8 +2190,8 @@ class TodoIntentHandlers:
         (the caller's older reply stands)."""
         from services.intent_service.reminder_copy import noun_plural
 
-        count = len(self._no_list_lines(name_pool, noun))
-        if not count:
+        lines = self._no_list_lines(name_pool, noun)
+        if not lines:
             return None
         return self._no_list_ordinal_reply(
             name_pool,
@@ -2154,7 +2199,13 @@ class TodoIntentHandlers:
             NOTHING_CHANGED_SAY_AGAIN,
             session_id,
             principal,
-            opening=positional_miss_head(token, slots, noun_plural(noun), count),
+            opening=positional_miss_head(
+                token,
+                slots,
+                noun_plural(noun),
+                len(lines),
+                say_count=all(len(line) == 1 for line in lines),
+            ),
         )
 
     def _pronoun_target_pick(
