@@ -264,6 +264,67 @@ def test_a_sent_batch_is_counted_at_its_ceiling_then_at_its_measured_cost(
         rb._submit(_submit_args(tmp_path, [_req("c")], cap_usd=1.0))
 
 
+def test_a_batch_is_counted_on_the_bound_cap_so_the_shared_ledger_gets_it(tmp_path, monkeypatch):
+    """HOST, 2026-12-15: a batch's spend goes on the one day ledger. The binder writes
+    the bound cap's counted dollars there when its block ends, so the batch must be on
+    that cap: at its ceiling while it waits, at its measured cost once it has ended."""
+    import contextlib
+
+    import dev_key_binding
+
+    import services.llm.request_key as request_key
+    from services.llm.spend_cap import current_cap, spend_cap
+
+    seen = {}
+
+    class _Batches:
+        def create(self, requests):
+            seen["before_send"] = current_cap().counted_usd
+            return SimpleNamespace(id="batch_1")
+
+        def retrieve(self, batch_id):
+            seen["while_waiting"] = current_cap().counted_usd
+            return SimpleNamespace(processing_status="ended", request_counts="2 ok")
+
+        def results(self, batch_id):
+            for cid in ("a", "b"):
+                msg = SimpleNamespace(
+                    content=[SimpleNamespace(type="text", text="{}")],
+                    model="claude-haiku-4-5-20251001",
+                    usage=SimpleNamespace(input_tokens=1_000_000, output_tokens=0),
+                )
+                yield SimpleNamespace(
+                    custom_id=cid, result=SimpleNamespace(type="succeeded", message=msg)
+                )
+
+    @contextlib.contextmanager
+    def bound(**kwargs):
+        with spend_cap(kwargs["max_usd"]) as cap:
+            try:
+                yield
+            finally:
+                # What the real binder would write to the shared ledger at this point.
+                seen["at_exit"] = cap.counted_usd + cap.reserved_usd
+                seen["measured"] = cap.measured_usd
+
+    monkeypatch.setattr(dev_key_binding, "developer_keys_bound", bound)
+    monkeypatch.setattr(
+        request_key,
+        "anthropic_client_for_request",
+        lambda: SimpleNamespace(messages=SimpleNamespace(batches=_Batches())),
+    )
+    rb._submit(_submit_args(tmp_path, [_req("a"), _req("b")]))
+    assert seen["before_send"] == 0.0
+    assert seen["while_waiting"] == pytest.approx(0.003)  # the ceiling, while it waits
+    assert seen["at_exit"] == pytest.approx(1.0)  # 2M input tokens at $0.50/M
+    assert seen["measured"] == pytest.approx(1.0)
+
+
+def test_the_batch_count_does_nothing_outside_a_bound_cap():
+    rb._count_batch_sent(0.5)
+    rb._count_batch_ended(0.5, 0.1)
+
+
 def test_submit_requires_a_cap_and_a_ledger(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["router_batch.py", "submit", "x.jsonl", "--out", "y"])
     with pytest.raises(SystemExit):
