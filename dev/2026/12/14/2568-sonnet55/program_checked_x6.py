@@ -20,10 +20,10 @@ The three calls:
   handler also loads the file from the database, which this run leaves out). A row
   passes when the ``found`` flag is as expected and, where the text holds the answer,
   the answer names it.
-- intent classification: ``IntentClassifier._classify_with_reasoning`` on the thirteen
-  ``CATEGORY_EXAMPLES`` of ``tests/intent/test_constants.py``. A row passes when the
-  category is the one the example is filed under. Some examples are old and may miss
-  on every model; the bar compares arms row by row, so that is visible, not hidden.
+- intent classification is NOT scored here. Its table is the routing corpus, run by
+  ``classifier_rendered.py`` (Arch, mail 01M9W0YC0J). With ``WITH_CATEGORY_EXAMPLES=1``
+  this script also runs the thirteen ``CATEGORY_EXAMPLES`` of
+  ``tests/intent/test_constants.py`` as an extra column outside the bar.
 
 A call that raises is recorded as ``error:<type>`` and is a miss. The slot extractor
 swallows its own errors and returns nothing, so a failed call there reads as a miss
@@ -124,6 +124,11 @@ def _templates():
 
 
 def _category_rows():
+    # Arch (mail 01M9W0YC0J): these thirteen are toy lines, not the classifier's table.
+    # The classifier is scored by classifier_rendered.py on the routing corpus. They
+    # run here only when asked for, as an extra column outside the bar.
+    if os.environ.get("WITH_CATEGORY_EXAMPLES") != "1":
+        return []
     sys.path.insert(0, str(ROOT / "tests" / "intent"))
     from test_constants import CATEGORY_EXAMPLES
 
@@ -222,11 +227,12 @@ async def run(out: Path):
         slot_sample,
     )
     await table("document question reply", [(r[0], r) for r in QUESTION_ROWS], question_sample)
-    await table(
-        "intent classification",
-        [(f"{want}: {phrase}", (phrase, want)) for phrase, want in categories],
-        category_sample,
-    )
+    if categories:
+        await table(
+            "intent classification (extra column, outside the bar)",
+            [(f"{want}: {phrase}", (phrase, want)) for phrase, want in categories],
+            category_sample,
+        )
     lines.append("## Rows that passed all of their samples")
     lines.append("")
     for title, (passed, count) in totals.items():
