@@ -12,6 +12,7 @@ import structlog
 
 from services.domain.models import WorkItem
 from services.llm.clients import LLMClient
+from services.utils.model_json import without_code_fence
 
 logger = structlog.get_logger()
 
@@ -106,13 +107,8 @@ Response must be valid JSON only."""
     def _parse_json_response(self, response: str) -> Dict[str, Any]:
         """Parse JSON response from LLM, with error handling"""
         try:
-            # Clean up response - remove any markdown formatting
-            cleaned_response = response.strip()
-            if cleaned_response.startswith("```json"):
-                cleaned_response = cleaned_response[7:]
-            if cleaned_response.endswith("```"):
-                cleaned_response = cleaned_response[:-3]
-            cleaned_response = cleaned_response.strip()
+            # A reply that is one whole code fence is unwrapped (the shared rule, issue 2537).
+            cleaned_response = without_code_fence(response.strip())
 
             return json.loads(cleaned_response)
         except json.JSONDecodeError as e:
