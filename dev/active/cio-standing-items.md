@@ -643,3 +643,4 @@ This tracker tracks **CIO-action items** — pending PM decisions, external wait
 *Origin: PM directive May 8 — "put them in a tracker document so we don't lose them to the transcript, my faulty memory, or your context window"*
 *Audited and compacted: 2026-08-23 (first full sweep since 2026-07-13) — pre-audit content recoverable via `git log -p` at this commit's parent.*
 - **mail4 inbox lists cc copies of ack-required mail as unacknowledged** though `owes()` says nothing is owed (01M9VKJETJ, 01M9VYJ554 on 12-14). Mark them `(cc)` or list them apart. Low priority; trigger: next mail4 change. **Filed**: 2026-12-14
+- **Slip class: the shell eats `$N` in a double-quoted mail subject** (Lead 01M9W0PV0H, 12-14: '(.00 at most…)'). Candidate check: mail4 warns on ' .NN' after a space in subject or body. Trigger: the 12-21 START review. **Filed**: 2026-12-14
