@@ -2675,10 +2675,22 @@ Ask me how project context works any time. Are you ready to set up your first pr
                 else:
                     message = f"{disp} isn't connected yet. Connect it in {_settings_path(asked)}."
             elif state == "needs_reconnecting":
-                message = (
-                    f"{disp} is connected, but the grant was rejected the last time it was used. "
-                    f"Reconnect it in {_settings_path(asked)}."
-                )
+                # Issue 2687 (CXO, 2026-12-15): the same connection state gets the same
+                # reply on a setup ask as on a list ask (issue 2681). GitHub gets one of
+                # the two existing lines, chosen by the stored reason; another connector
+                # gets the same sentence with its own name.
+                if asked == "github":
+                    from services.integrations.integration_status_service import (
+                        github_stale_binding_reason,
+                    )
+                    from services.mcp.consumer.github_adapter import github_reconnect_line
+
+                    message = github_reconnect_line(await github_stale_binding_reason(user_id))
+                else:
+                    message = (
+                        f"{disp} no longer accepts your connection. "
+                        "Reconnect it in Settings, under Integrations."
+                    )
             elif state == "connected_ok":
                 message = f"Yes, {disp} is connected."
             elif state == "connected_failed":
