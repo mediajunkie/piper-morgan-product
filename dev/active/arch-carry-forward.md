@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-14 21:27 PST (STOP)
+last_updated: 2026-12-15 06:32 PST (12-15 START)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,8 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+
+**12-15 START (2026-12-15 06:32):** 2685 landing validated (`8e4a16bb88` tree = merge of `2b4eca9d72`; 22 tests pass; HOST accepted the floor-0 proofs; the real-floor report is about 12-28, CIO's, and I read it then). 2683 read from source: the unregistered action floors (no write), reach is xian and no principal only; lever ruled conditional on the 12-04 vs 12-14 base sha256 (01M9X1TSAT, asked of Lead). Owed: rule the lever when the sha comparison arrives. 2684 waits on Lead's per-row trace; I read the relabels.
 
 **12-14 STOP (2026-12-14 21:27):** beta `12eb85a697` (promoted 19:45, no migration, `b2651split`). I validated it: its 8 runtime commits are each one I reviewed (01M9VX1EEC). Main CI 14 of 14 green. Rulings are in decisions.log (12-14).
 - **On main, not served:** 2681's reconnect line (`2b0927441b`, go 01M9W05W6Y; CXO's words passed). 2596's env-read census and its two ceilings (shape go 01M9VX1M8S; HOST's Custody-Read 01M9VWZWKW). The 2537 model-JSON helper. At the next promotion, validate each and ask Web for the three GitHub asks plus one failed-for-another-reason read.
