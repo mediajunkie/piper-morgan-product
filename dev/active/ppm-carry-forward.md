@@ -1434,7 +1434,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 
 ## Now (12-14 21:35 STOP; carry into 12-15). Supersedes the 12-13 block above; the session log `dev/2026/12/14/2026-12-14-0607-ppm-code-log.md` holds the day.
 
-- **Plan:** Total 408, matching GraphQL (12-15 START). Headings: PUB 28, H 60, D 34, C 44, V 78, E 47, M 6, T 26, Doc 25, Dist 11, Q 49 (sum 408). Map v402, `1797345348-9828` (next base_version). 12-15: 2683 and 2684 placed in V; 2686 (weekly docs audit) in Ongoing, owner:docs.
+- **Plan:** Total 408, matching GraphQL (12-15 morning). Headings: PUB 28, H 60, D 34, C 44, V 78, E 47, M 6, T 26, Doc 25, Dist 11, Q 49 (sum 408). Map v404, `1797349351-a65b` (next base_version). Total 409 after 2688 placed in Q (Q 50). 12-15: 2683 and 2684 placed in V; 2686 (weekly docs audit) in Ongoing, owner:docs; 2687 placed in H; 2681 closed and marked. 2684: question 3 ruled PPM's first case (Arch 01M9X506N1); no new issue.
 - **Closed and marked 12-14:** 2523, 2674, 2675, 2660, 2677, 2658, 2335 (PPM, on HOST's cut), 2529, 2627, 2597, 2639, 2537, 2596. Placed: 2674 (E), 2676 (Q), 2677 (V), 2678 (V), 2680 (Q), 2681 and 2682 (H, PROD-HONESTY). Labelled owner:ppm: 700, 1680.
 - **Rows to mark when they close:** 2651, 2640, 2643, 2653, 2647, 2661, 2641, 2676, the 2580 steps, 2582 step 2.
 - **2439:** line 8 narrowed (CXO 01M9TSS8XV); the disclosure paragraph is on xian's card (rollup v1531, "say it" recommended; CXO's text 01M9TJECGD). Line 9 waits on 2547's OpenAI turn. Label owner:ppm.
