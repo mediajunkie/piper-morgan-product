@@ -44,7 +44,7 @@ last_verified: "2026-10-31"
 
 ## Issue Closure Checklist
 
-Before `gh issue close <number>`:
+Before `scripts/issue-say.py close <number>` (the route since 2026-12-14; a raw `gh issue close` is refused by the `guard-issue-say` hook):
 
 - [ ] All description checkboxes checked (or explicitly marked "deferred with PM approval")
 - [ ] Completion Matrix updated with evidence

@@ -41,7 +41,7 @@ Near compaction, keep your rigor; the session log, mail and skills carry you acr
 
 The SessionStart hook prints a short status (log, mail, briefing freshness, role). If it says `BRIEFING: STALE`, or the briefing is visibly behind recent logs and commits, refresh what you can attest with skill `update-current-state` before other work. A partial refresh is better than none.
 
-Before reading git or file state to answer a question or start work, `git fetch` and fast-forward if more than a few minutes have passed. A sync from earlier in the session is stale.
+Before reading git or file state to answer a question or start work, `git fetch` and fast-forward if more than a few minutes have passed.
 
 ## Worktrees
 
@@ -53,7 +53,7 @@ Lifecycle: `docs/internal/operations/amber-worktree-lifecycle.md`.
 
 ## Hard rules (data loss, exposure, irreversible changes)
 
-1. The shared checkout `~/Development/piper-morgan-product` (on Amber and PM's Mac: `/Users/xian/Development/piper-morgan-product`) is PM's live workspace with uncommitted edits. Never run there: `git checkout -- <path>` or `.`, `git reset --hard`, `git stash`, `git clean`, or anything else that discards working-tree changes. If a merge or rebase there is blocked by unstaged changes, stop and push from your own worktree instead.
+1. The shared checkout `~/Development/piper-morgan-product` is PM's live workspace with uncommitted edits. Never run there: `git checkout -- <path>` or `.`, `git reset --hard`, `git stash`, `git clean`, or anything else that discards working-tree changes. If a merge or rebase there is blocked by unstaged changes, stop and push from your own worktree instead.
 2. Before any `git checkout <ref> -- <path>` anywhere, run `git diff HEAD -- <path>`. If it is non-empty you are about to discard uncommitted work; read it and decide which side is stale. Clear MANIFEST noise only by your own role's explicit path.
 3. Never write a bearer credential (invite code, API key, token) in full in any committed file. This repo is public. Use the masked form `ABCD…WXYZ`. A credential that reached git history must be rotated.
 4. Projects v2: never send `updateProjectV2Field` with a partial `singleSelectOptions` list; it replaces the whole list and wipes assignments. Use skill `assign-sprint-safely`.
@@ -61,6 +61,7 @@ Lifecycle: `docs/internal/operations/amber-worktree-lifecycle.md`.
 6. Memory in `~/.claude-pm/` is shared and has no git history. Export it to a tracked file before any prune or delete.
 7. For any action with no undo (volume delete, `rm -rf`, force-push, bulk update), first check whether the narrow reversible step still works, and whether an API call is additive or full-replace.
 8. Never write an outside person's name, address, employer or words into this public repo: files, filenames, commits, mail, logs, rollups. Use a role label ("an alpha tester"). When the detail matters, write it in a private repo (designinproduct `docs/mail/`, `-private-` in the filename) and leave a name-free pointer here. Outside means anyone but xian and his agents; the one exception is xian's Piper Morgan advisor. Report old mentions to Exec; don't remove them (a history rewrite is xian's call). Rule page: designinproduct `docs/conventions/people-details-stay-private.md`.
+9. Never describe an unserved security hole in a public place (issue, comment, commit, PR, log): file a neutral issue, mail HOST and Arch the details, write it up once the fix is served.
 
 These are backed by guards where noted in `docs/internal/operations/github-and-tooling-gotchas.md`; guards are advisory and bypassable, so the rule still applies. Scope is not direction: a narrow path list does not make an overwrite safe.
 
@@ -123,10 +124,10 @@ If it is not empty: `git fetch origin main && git merge origin/main && git push 
 ## Quick reference
 
 ```bash
-PIPER_CREDENTIAL_STORE=db python main.py --no-browser   # server, port 8001 (entry point; not web/app.py); =db is the default since #2353, kept here for clarity; --no-browser: a seat never opens a tab in xian's browser
+PIPER_CREDENTIAL_STORE=db python main.py --no-browser # server, port 8001 (entry point; not web/app.py); --no-browser: a seat never opens a tab in xian's browser
 python -m pytest tests/unit/ -v
 docker start piper-postgres piper-redis piper-chromadb   # Amber's shared data services (Postgres 5433); never `docker compose up` from a worktree or clone here, and migrations follow recipe 14
-./scripts/fix-newlines.sh         # before committing
+./scripts/fix-newlines.sh   # before committing
 ```
 
 Ports: server 8001, Postgres 5433, Redis 6379, ChromaDB 8000. Domain models `services/domain/models.py`; enums `services/shared_types.py`; config `config/PIPER.md` (`config/PIPER.user.md` is an optional, often absent overlay).
@@ -138,7 +139,7 @@ env -u ANTHROPIC_API_KEY -u ANTHROPIC_BASE_URL -u ANTHROPIC_AUTH_TOKEN -u ANTHRO
   PIPER_CREDENTIAL_STORE=db POSTGRES_PORT=5433 nohup venv/bin/python main.py --no-browser > /tmp/piper-server.log 2>&1 &
 ```
 
-The app uses the OS keychain only when `PIPER_CREDENTIAL_STORE=keychain` is set (#2353); unset means the database store. `=db` stays on these lines for clarity. xian's rule (2026-11-11): nothing we run reads his login keychain without his permission, so a seat never sets `=keychain`. Provider keys come from the database store, or from a key variable you put on the command line after the `env -u` flags (which strip any inherited `ANTHROPIC_API_KEY`). If a run would need the keychain, stop and ask xian through Exec. The same rule covers a browser: start Chrome or Chromium only through the browser tool or the seat browser (`scripts/seat_browser.py`); a launch by hand must carry `--use-mock-keychain`. A Bash hook refuses one without it (`.claude/hooks/guard-browser-launch.sh`), and every fire runs `scripts/browser_keychain_check.py`.
+The app uses the OS keychain only when `PIPER_CREDENTIAL_STORE=keychain` is set; unset means the database store. xian's rule (2026-11-11): nothing we run reads his login keychain without his permission, so a seat never sets `=keychain`. Provider keys come from the database store, or from a key variable you put on the command line after the `env -u` flags (which strip any inherited `ANTHROPIC_API_KEY`). If a run would need the keychain, stop and ask xian through Exec. The same rule covers a browser: start Chrome or Chromium only through the browser tool or the seat browser (`scripts/seat_browser.py`); a launch by hand must carry `--use-mock-keychain`. A Bash hook refuses one without it (`.claude/hooks/guard-browser-launch.sh`), and every fire runs `scripts/browser_keychain_check.py`.
 
 A local server also needs `JWT_SECRET_KEY` set, or `main.py` refuses to start: `export JWT_SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')`.
 

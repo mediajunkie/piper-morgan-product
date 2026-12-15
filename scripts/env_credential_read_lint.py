@@ -208,10 +208,8 @@ SYSTEM_ONLY: Dict[Tuple[str, str], str] = {
         "services/infrastructure/config/mcp_configuration.py",
         "unresolved",
     ): "typed flag and number readers once the two LLM key mappings were removed (19:11)",
-    (
-        "services/infrastructure/keychain_service.py",
-        "unresolved",
-    ): "an existence bool for the operator's migration report",
+    # 2026-12-14 (issue 2529): services/infrastructure/keychain_service.py's "unresolved"
+    # entry is removed with check_migration_status, the one function that held the read.
     # 2026-12-05 (issue 2519): services/config/llm_config_service.py's "unresolved" entry
     # and its four provider-key entries are removed. That file reads no model key from
     # the environment any more, so a new such read there fails as a site.
@@ -376,7 +374,6 @@ UNRESOLVED_COUNTS: Dict[str, int] = {
     "services/infrastructure/config/feature_flags.py": 3,
     "services/infrastructure/config/file_configuration.py": 3,
     "services/infrastructure/config/mcp_configuration.py": 1,
-    "services/infrastructure/keychain_service.py": 1,
     "services/integrations/github/config_service.py": 1,
     "services/integrations/github/github_integration_router.py": 1,
     "services/mux/push_mode.py": 2,
