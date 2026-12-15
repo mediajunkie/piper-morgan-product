@@ -18,7 +18,7 @@
 **Secondary Audience**: Developers and designers working with product teams
 **Purpose**: Help product people stay on top of their work:
 - Conversational PM guidance and strategic thinking
-- GitHub issue tracking and project management
+- GitHub issues, pull requests and repositories
 - Meeting scheduling (when calendar is configured)
 - Document analysis and summarization
 
@@ -57,7 +57,6 @@
 
 ### GitHub Integration
 - Create and search issues
-- Track project progress
 - Query repositories and pull requests
 - Link tasks to GitHub issues
 
@@ -76,7 +75,7 @@
 ## 🔧 **Available Integrations**
 
 ### GitHub (Active)
-- **Purpose**: Issue tracking, repository management, project planning
+- **Purpose**: Issues, repositories and pull requests
 - **Capabilities**: Create issues, search repos, track PRs, link commits
 
 ### Calendar (Requires Configuration)
