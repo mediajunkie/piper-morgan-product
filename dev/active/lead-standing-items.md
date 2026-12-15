@@ -30,7 +30,7 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **2582 (one event loop at start-up):** step 1 served 12-12. Step 2 waits on two beta log reads (xian's hand, asked through Exec; id in the carry-forward). — **Filed**: 2026-12-12
 - **2614 (MCP colleague model: a failed read sent as empty):** waits on xian's MCP app deploy (asked through Exec; id in the carry-forward). — **Filed**: 2026-12-12
 - **2596 (every environment read documented; shrink-only ratchet):** Lead; Arch ruled the shape. Trigger: sprint order. — **Filed**: 2026-12-12
-- **2537 (one helper for unwrapping a model's JSON):** six copies. Trigger: sprint order. — **Filed**: 2026-12-12
+- **2537 (one helper for unwrapping a model's JSON):** BUILT 12-14, branch `lead/2537-json-fence` `afccbc01de` (side tree `../lead-spend`); Arch's read and HOST's answer on the ethics detector asked in 01M9VVXNEE. Land after the promotion dispatch and Arch's go; then tick the three rows and close when Tests is green (nothing served to check: no person-facing change). — **Filed**: 2026-12-12
 - **2568 (measure Sonnet 5.5 on the default tier):** a priced measurement run; price it before running. Trigger: sprint order. — **Filed**: 2026-12-12
 - **2569 (a person's cheaper model setting):** milestone Dot Releases (after MVP). Trigger: that milestone. — **Filed**: 2026-12-12
 - **2553, 2554, 2555, 2556, 2558 (document epics D1, D2, D3, D4, D6):** epics with children to be filed; D2 gates D3; D3's memory prerequisite was read by xian 12-05. Trigger: sprint order, D1 and D2's shared first step first. — **Filed**: 2026-12-12
