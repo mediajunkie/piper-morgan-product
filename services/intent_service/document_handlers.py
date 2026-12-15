@@ -32,6 +32,7 @@ from services.file_context.storage import read_file_from_storage  # #1306: the s
 from services.knowledge_graph.document_service import get_document_service
 from services.llm.clients import llm_client
 from services.utils.markdown_formatter import has_markdown_formatting
+from services.utils.model_json import opens_with_fence, without_code_fence
 
 logger = structlog.get_logger(__name__)
 
@@ -391,14 +392,12 @@ def _read_question_reply(reply: str):
     with a brace or a code fence and cannot be read raises ``QuestionReplyUnreadable``."""
     import json
 
-    from services.analysis.summary_parser import SummaryParser
-
     text = (reply or "").strip()
     # A reply that opens like JSON was meant to be the JSON asked for. If it cannot be
     # read (cut short, malformed, or missing its answer), it is unreadable, not prose.
-    meant_as_json = text.startswith("{") or text.startswith("```")
+    meant_as_json = text.startswith("{") or opens_with_fence(text)
     try:
-        data = json.loads(SummaryParser._without_code_fence(text))
+        data = json.loads(without_code_fence(text))
     except (ValueError, TypeError):
         if meant_as_json:
             raise QuestionReplyUnreadable("not valid JSON") from None
