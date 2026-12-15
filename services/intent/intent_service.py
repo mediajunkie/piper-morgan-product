@@ -7158,8 +7158,8 @@ class IntentService:
                 "GitHub isn't connected yet. Connect it in Settings → Integrations, "
                 f"and I can list its {noun}."
             )
-        else:
-            message = (
+        else:  # issue 2681: a stale grant gets the reconnect line, as on every GitHub ask
+            message = rf.reconnect_line() or (
                 f"I couldn't read {rf.repo or 'the repository'} with this account's GitHub "
                 f"connection, so I can't list its {noun} yet."
             )
