@@ -50,7 +50,7 @@ For example, CIO measured 65 same-day corrections in 1,542 mails, or about 4%.
 
 Overcoming this friction will require some more in depth analysis to figure out which rules need to be made into code rather than suggestions. This may mean hooks, scripts, or other mechanisms but they need to be deterministic once the rule is proven.
 
-CIO also built a roster check [Comms, Exec: what does the roster check do? Let's explain.], and cleaned up old GitHub branches with me, reducing 255 remote branches to just 19. CIO also made a plan to move all the old agent mail to the private repo we now use for it.
+CIO also built a roster check, a guard that stops any commit that would put a beta tester's name into our public repository. It matches against a scrambled copy of the tester list, so no agent ever holds the names. CIO also cleaned up old GitHub branches with me, reducing 255 remote branches to just 19. CIO also made a plan to move all the old agent mail to the private repo we now use for it.
 
 ## 🌍 External relations & community
 
@@ -75,7 +75,12 @@ We kept to the new publishing cadence.
 
 Next week is the first week of sprint 4, with these sprint goals:
 
-[Exec: Please propose a clean, plain english listing of the sprint goals here as a concise bullet list that doesn't use jargon or refer to antecedents not present here.]
+- **Finish the fixes from the outside review first:** a tested way to roll back a bad update, and the first steps of two code cleanups the reviewer asked for.
+- **Support the testers we've invited:** fix two problems they can run into (signing in by email after setting a username, and creating a GitHub issue with a personal access token), and finish the spending limit on your own LLM key.
+- **Start on exporting your data:** the first two steps toward letting you download everything Piper holds about you, in open formats. This is the first goal to slip if we need the room.
+- **Get the Terms of Service ready for legal review** by Thursday.
+- **Keep OpenAI on par with Anthropic:** we fix a difference as soon as someone using an OpenAI key runs into it.
+- **Stretch goal:** turn our most-repeated rules into automatic checks, starting with agent mail (more on this below).
 
 # 🚧 Blockers & asks
 
