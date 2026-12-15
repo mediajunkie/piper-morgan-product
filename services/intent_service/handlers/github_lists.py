@@ -4,6 +4,10 @@ labels and branches.
 Moved out of ``services/intent/intent_service.py`` without a change to any body: each function here
 was an ``IntentService`` method, and the method is now a one-line delegator that passes itself as
 ``svc``. A handler reads from ``svc`` only what the method read from ``self``.
+
+For a test: the names imported below from the chat module (``_principal_from_intent`` among them)
+are bound here at import. To replace one for a list handler, patch it on this module
+(``services.intent_service.handlers.github_lists``), not on the chat module (Arch, 2026-12-14).
 """
 
 from __future__ import annotations
