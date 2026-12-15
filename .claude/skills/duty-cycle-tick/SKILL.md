@@ -2,7 +2,7 @@
 name: duty-cycle-tick
 description: Execute one autonomous duty-cycle fire (START / WATCH / WORK / STOP) for a cycling agent. Invoked by the thin cron prompt on each fire. Use when a "DUTY CYCLE TICK" prompt fires, or to run a cycle fire manually. Holds the durable procedure so the cron prompt stays one-line.
 scope: cross-role
-version: 1.70
+version: 1.71
 created: 2026-06-06
 concept: "Concept: docs/internal/operations/liveness-current-state.md (the wake, heartbeat and alert chain this procedure runs inside); history: docs/internal/operations/duty-cycle-tick-changelog.log"
 changelog: "Full history: docs/internal/operations/duty-cycle-tick-changelog.log (v1.0-present). Most recent: v1.70 (2026-12-11) — 2606: cut to the procedure; v1.69's full text, with every incident and ruling behind each step, is docs/internal/operations/duty-cycle-tick-rationale.md. Adds the START state-file size line."
@@ -36,7 +36,7 @@ The work queue has **three sources**: carried work (standing items), incoming ma
 
 - **Never defer ripe work to "the next fire".** There is no per-fire bucket; deferring leaves the work undone in the same loop. Commit at each unit boundary, but a commit is not a stop.
 - **The only legitimate pause** is genuinely deep work banked against a named, real trigger: a fresh session or a context compaction. "No rush", "not urgent" or "next fire" are not triggers. Don't tell other agents "no rush" either.
-- **A fire is idempotent:** running it twice must do no harm. A new step that would double-do something needs a check-before-act guard.
+- **A fire is idempotent:** a step that could double-do something checks before it acts.
 
 ## Procedure
 
@@ -113,7 +113,8 @@ Read the carry-forward (and cycle-log tail if you keep one). At START, if your c
    - **Re-verify the carry-forward, not just rewrite it.** For every row you carry as PM-gated or waiting on someone, check its source: `decisions.log` and any purpose-built doc, your own sent mail, and GitHub state. Drop or correct what's already answered or closed.
    - **🔒 rows (blocked on PM)** carry the date, the smallest answer that unblocks it, and an escalation: after more than a day unanswered, mail Exec once, saying it's an escalation. Never mail PM directly.
 3. **Log exists, and this is the last scheduled fire of today, PM idle, not yet STOPped: STOP.** The last fire is the one whose next scheduled fire falls on another date.
-   - Run a final mail check. Wrap the log with the day arc and the sign-off (`git status` clean; `git log @{u}..HEAD` and `git log origin/main..HEAD` empty).
+   - Run a final mail check, then `python3 scripts/mail4.py owed` (item 13). Exit 1 (over 10 owed, over 24h): no marker until each is answered, acked, or in the Drain line with its blocker. Exit 3: write "owed not measured".
+   - Wrap the log with the day arc and the sign-off (`git status` clean; `git log @{u}..HEAD` and `git log origin/main..HEAD` empty).
    - End with the literal `<!-- DAY-CLOSED: YYYY-MM-DD -->` as the **last line**. Never append after it.
    - **Cleanup:** dry-run, then delete, `dev/active/cycle-log-{role}-*.md` over 7 days and `dev/active/*.tmp` over 1 day. Nothing else: never carry-forward, standing items, the registry or sprint files. Stage each deleted path by name. The commit message names the count and the threshold.
    - If the session spanned midnight without a STOP, the retroactive close wraps the prior day's log too.
@@ -175,8 +176,6 @@ Rewrite `{role}-carry-forward.md` with the current state. A schedule change goes
 |---|---|
 | Freeze state or a duty into the cron prompt | Write state to the carry-forward; put a duty here as a role-gated step |
 | `git add -A` or a directory add | Explicit paths, every time |
-| Log work in the cycle-log scratch | Log in the session log, the one record |
-| Arm a session cron on a LaunchAgent seat | Change the registry; Pard regenerates |
 | Assume the push landed | Check `origin/main..HEAD` is empty |
 | Defer to "the next fire" | Do it now, or name a real trigger and who clears the blocker |
 
