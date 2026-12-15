@@ -652,3 +652,8 @@ staleness flag. Check that file directly rather than assuming this note stays cu
 - 2568: Sonnet 5.5 between_tools low fails classification (Lead 01M9W4NPRW, Arch 01M9W4VPTP); adaptive low runs another Pacific day; my prose judging (judge-2568-prose, verdicts carry no reply text) waits on the run and HOST's ledger reads. Refusal line 01M9VWXRAQ waits on a tier move.
 - New: 2681 and 2682 (reconnect line), 2683 (floor reply on an unregistered action; served-2683), 2684 corpus refresh (not mine).
 - All earlier blockers unchanged: xian's say-it word, card 5, 2651 left-over and OpenAI rows, 2678, 2663, talks page.
+
+## Update 12-15 (WORK, 09:31)
+- xian (via Comms 01M9XBYKFE): 2675 fixed quietly, no beta notice, so the disclosure paragraph is dropped; talks page yes on seven items (Web puts them in; I judge the served page); line 8 wording and card 5 still open with xian via Exec.
+- Passed: 2681 (served), 2687 (served), 2684 eight replies read, 2689 closed as not reachable. Filed: 2681, 2682, 2683 comment, 2687, 2689, 2691. Open served rows: served-2682, served-2683, served-2691, served-talks-page, plus the earlier set.
+- 2683: first two wordings NO-GO on "show my open issues"; third wording (no "GitHub" or "issues" words) sent in 01M9X9091V; screen on 12-16 after 2568 ethics and prose. 2568: classifier pinned to 4.6; my prose judging on adaptive low, blind, no reply text on issues.
