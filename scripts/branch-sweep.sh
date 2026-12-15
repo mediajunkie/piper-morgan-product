@@ -16,7 +16,8 @@
 #      written by `scripts/push-main.sh --landed <name>`, and all of these hold: the branch's tip is
 #      still <tip>; the landing commit is an ancestor of origin/main; and the branch's prefix is the
 #      recording role's (`<role>/` or `claude/<role>-`), so a seat can nominate only its own
-#      branches. A squash is one commit for several, or main has since changed the same lines, so
+#      branches; and the landing commit really holds the branch's change (one parent, and the
+#      tip merged onto that parent gives the commit's tree), so a forged trailer deletes nothing. A squash is one commit for several, or main has since changed the same lines, so
 #      git cherry alone never clears these, and squash is how a guard change must land.
 #      A recorded branch whose tip has MOVED since is kept and shown in its own list, never silently.
 #   5. LISTED, never deleted, if some work is not on main and the tip is older than LIST_DAYS (30).
@@ -89,6 +90,18 @@ landed=$(git log "$RECORDS_REF" --grep='^Landed-Branch: ' --format='@@%H%n%B' | 
     if (length(t) == 40 && t ~ /^[0-9a-f]+$/ && r ~ /^[a-z]+$/ && n != "") print n, t, r, c
   }')
 landed_record() { printf '%s\n' "$landed" | awk -v b="$1" '$1 == b { print; exit }'; }
+# The sweep re-checks the landing itself, so a trailer is honoured only where it is true (Arch
+# 01M9W5MCCQ): the landing commit has one parent, and merging the branch's tip onto that parent
+# gives exactly the landing commit's tree, the test push-main.sh runs before it writes the trailer.
+# A merge commit, a conflict or any other tree is not a delete.
+landing_holds() {  # landing_holds COMMIT TIP
+  local parents mt rc=0
+  parents=$(git rev-list --parents -n 1 "$1" | wc -w | tr -d ' ')
+  [ "$parents" = 2 ] || return 1
+  mt=$(git merge-tree --write-tree "$1^" "$2" 2>/dev/null) || rc=$?
+  [ "$rc" = 0 ] || return 1
+  [ "${mt%%$'\n'*}" = "$(git rev-parse "$1^{tree}")" ]
+}
 role_owns() {  # role_owns ROLE BRANCH
   case "$2" in "$1"/*|claude/"$1"-*) return 0 ;; *) return 1 ;; esac
 }
@@ -132,6 +145,8 @@ while IFS= read -r ref; do
         moved+=("$(named "$b") tip \`$tip\`, ${age}d old: landed at \`$r_tip\` in \`${r_commit:0:10}\`, moved since"); shown=1
       elif ! git merge-base --is-ancestor "$r_commit" origin/main; then
         refused+=("$(named "$b") tip \`$tip\`: its landing commit \`${r_commit:0:10}\` is not on main"); shown=1
+      elif ! landing_holds "$r_commit" "$tip"; then
+        refused+=("$(named "$b") tip \`$tip\`: its landing commit \`${r_commit:0:10}\` does not hold this branch's change"); shown=1
       else
         how=", landed by squash in \`${r_commit:0:10}\`"
       fi

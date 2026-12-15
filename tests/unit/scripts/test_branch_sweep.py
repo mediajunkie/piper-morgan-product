@@ -233,3 +233,21 @@ def test_a_malformed_trailer_is_ignored(repo):
     report = repo.sweep()
     assert "cio/bad" not in names(section(report, "Would delete"))
     assert "cio/bad" in names(section(report, "Work not on main"))
+
+
+def test_a_forged_trailer_naming_an_unlanded_branch_is_refused(repo):
+    """Arch 01M9W5MCCQ: the record must be true. This commit names cio/real but holds other work."""
+    tip = repo.branch("cio/real", ["r1.txt", "r2.txt"])
+    repo.squash(["unrelated.txt"], f"cio/real {tip} role=cio")
+    report = repo.sweep()
+    refused = section(report, "Landing record refused")
+    assert names(refused) == {"cio/real"} and "does not hold this branch's change" in refused[0]
+    assert "cio/real" not in names(section(report, "Would delete"))
+
+
+def test_a_partial_landing_is_refused(repo):
+    """The landing holds only part of the branch: not a delete."""
+    tip = repo.branch("cio/half", ["h1.txt", "h2.txt"])
+    repo.squash(["h1.txt"], f"cio/half {tip} role=cio")
+    report = repo.sweep()
+    assert names(section(report, "Landing record refused")) == {"cio/half"}
