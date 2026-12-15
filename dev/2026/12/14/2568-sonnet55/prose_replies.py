@@ -293,5 +293,9 @@ if __name__ == "__main__":
         raise SystemExit(0)
     from dev_key_binding import developer_keys_bound
 
-    with developer_keys_bound(providers=("anthropic",), max_usd=args.max_usd, require=True):
+    # 34 model calls make the 20 replies: 8 floor, 3 summary, 14 map (light tier), 3 reduce,
+    # 3 comparison, 3 reference. Counted offline with a stand-in client, 12-14.
+    with developer_keys_bound(
+        providers=("anthropic",), max_usd=args.max_usd, planned_calls=34, require=True
+    ):
         asyncio.run(run(args.label, _outside_repo(Path(args.out_dir))))
