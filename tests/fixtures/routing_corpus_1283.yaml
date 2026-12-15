@@ -127,6 +127,18 @@ corpus:
     expected: action:manage_repos   # collision guard: slug/repo stays the repo-link lane [2684: both manage_repos (canonical, 2057 seam) and link_repository reach the link_repo entry; a rail-key probe cannot pass this row by construction]
   - phrase: "help me set up github"
     expected: action:get_contextual_guidance   # regression: pre-#1417 phrasing unchanged [2684: classifier alone misses; the router owns it, served on beta 12-15]
+  # Issue 2691 (CXO, Arch 2026-12-15, mail 01M9XAVFM1RPBM1N0S5W9SH08F): a yes/no ask
+  # about a connection lands on the guidance lane, whose setup detection gives the
+  # status answer. The expected value is the right landing; a known miss is marked
+  # in the row's comment, never by the label.
+  - phrase: "is github connected?"
+    expected: action:get_contextual_guidance   # [2691: known miss; served 12-15 landed get_capabilities on beta 189729c142]
+  - phrase: "is my calendar connected?"
+    expected: action:get_contextual_guidance   # [2691: added 12-15, not yet sampled]
+  - phrase: "is notion connected?"
+    expected: action:get_contextual_guidance   # [2691: added 12-15, not yet sampled]
+  - phrase: "is slack connected?"
+    expected: action:get_contextual_guidance   # [2691: added 12-15, not yet sampled]
   # #1570 archived-projects rows (2026-08-10, PM live). "show me my archived
   # projects" is claimed at surface 1 — but by STATUS/get_project_status, NOT
   # PORTFOLIO: the portfolio list pattern `(show|list|view) (my )?(all )?
