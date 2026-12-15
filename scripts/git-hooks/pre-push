@@ -957,6 +957,62 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# SMOKE FAILURE CAPTURE (issue 2680; Arch 01M9X3F5B0WGK4DWWMPNAAMT9P, HOST 01M9X3PZH58ZD514BA93D0CSTQ).
+# A smoke test failed once on 12-14 and passed on retry; the hook printed only the FAILED line,
+# so the cause could not be told from a wipe of the shared test database by another seat's run.
+# On a failed smoke the two functions below keep a record. Rules they hold to:
+# - The record is one file under the git common dir (beside the smoke log), mode 0600 in a 0700
+#   directory. Never in the repository, never in mail.
+# - It holds this smoke's own pytest output whole, its start and end times, and one line for each
+#   OTHER pytest process running at that moment: the word pytest, a seat, and the elapsed time.
+# - A seat is derived without opening any seat's files: walk the process's parents by `ps` until
+#   one has a terminal, then look that terminal up in `tmux list-panes` (session name = seat).
+#   No terminal found, or no tmux: seat=unknown.
+# - `ps` is read with its ordinary fields. The args field is matched against the word pytest in a
+#   pipe and is NEVER written: no arguments, no environment and no paths of another process.
+# - No outbound call. It changes nothing about what the smoke tests or what blocks a push.
+# - FAIL OPEN: it runs in a subshell with errors ignored; a capture that cannot be written
+#   changes neither the hook's message nor its exit status.
+other_pytest_seats() {
+  local panes pid et p t seat hops
+  panes="$(tmux list-panes -a -F '#{pane_tty} #{session_name}' 2>/dev/null)"
+  ps -axo pid=,etime=,comm=,args= 2>/dev/null \
+    | awk '$3 ~ /[Pp]ython[0-9.]*$/ && $0 ~ /pytest/ {print $1, $2}' \
+    | while read -r pid et; do
+        p="$pid"; seat="unknown"; hops=0
+        while [ -n "$p" ] && [ "$p" != "1" ] && [ "$p" != "0" ] && [ "$hops" -lt 25 ]; do
+          t="$(ps -o tty= -p "$p" 2>/dev/null | tr -d ' ')"
+          if [ -n "$t" ] && [ "$t" != "??" ]; then
+            seat="$(printf '%s\n' "$panes" | awk -v t="/dev/$t" '$1 == t {print $2; exit}')"
+            [ -n "$seat" ] || seat="unknown"
+            break
+          fi
+          p="$(ps -o ppid= -p "$p" 2>/dev/null | tr -d ' ')"; hops=$((hops + 1))
+        done
+        printf 'pytest seat=%s elapsed=%s\n' "$seat" "$et"
+      done
+}
+capture_smoke_failure() {
+  # capture_smoke_failure <smoke start, epoch seconds>; reads $out, $summary, $top, $common.
+  (
+    set +e
+    umask 077
+    dir="$common/piper-prepush-smoke-failures"
+    mkdir -p "$dir" && chmod 700 "$dir"
+    file="$dir/$(date +%Y%m%dT%H%M%S)-$$.txt"
+    started="$(date -r "$1" +%Y-%m-%dT%H:%M:%S%z 2>/dev/null || date -d "@$1" +%Y-%m-%dT%H:%M:%S%z 2>/dev/null || echo "$1")"
+    {
+      printf 'smoke failure capture (issue 2680)\n'
+      printf 'worktree=%s\nsmoke_start=%s\nsmoke_end=%s\nsummary=%s\n' \
+        "$top" "$started" "$(date +%Y-%m-%dT%H:%M:%S%z)" "$summary"
+      printf '\n--- other pytest processes at the failure (seat and elapsed time only) ---\n'
+      other_pytest_seats
+      printf '\n--- this smoke run: pytest output, whole ---\n%s\n' "$out"
+    } > "$file"
+    [ -s "$file" ] && printf '%s\n' "$file"
+  ) 2>/dev/null || true
+}
+
 echo "pre-push: code path touched ($touched) — running the smoke set (~1 min, lock=$lock_strategy)…" >&2
 docs_audit_dir="$top/scripts/git-hooks/smoke-docs-audit"
 # A private directory (mktemp -d is mode 0700), so no other local user can create the file's
@@ -964,6 +1020,7 @@ docs_audit_dir="$top/scripts/git-hooks/smoke-docs-audit"
 docs_reads=""
 docs_reads_dir="$(mktemp -d "${TMPDIR:-/tmp}/piper-smoke-docs.XXXXXX" 2>/dev/null)" && docs_reads="$docs_reads_dir/reads"
 cfg_before="$(cfg_snapshot)"; cfg_before_list="$(cfg_list)"
+smoke_start_ts="$(date +%s)"
 out="$(cd "$top" && env "${pytest_env[@]}" POSTGRES_PORT="${POSTGRES_PORT:-5433}" \
   PYTHONPATH="$docs_audit_dir${PYTHONPATH:+:$PYTHONPATH}" PIPER_SMOKE_DOCS_OUT="${docs_reads:-}" \
   PIPER_SMOKE_DOCS_ROOT="$top" PIPER_SMOKE_DOCS_KEPT="$smoke_docs_kept" \
@@ -980,6 +1037,8 @@ if [ $rc -ne 0 ]; then
   printf '%s\n' "$out" | grep -E '^(FAILED|ERROR) ' >&2
   echo "❌ pre-push: smoke FAILED ($summary). Push blocked — CI's full suite would be skipped behind a red smoke." >&2
   echo "   Fix it, or (emergency only) PIPER_SKIP_PREPUSH_SMOKE=1 git push … and log why." >&2
+  kept="$(capture_smoke_failure "$smoke_start_ts")"
+  [ -n "$kept" ] && echo "   The failing run's output is kept at $kept" >&2
   log_line "$py" "fail" "lock_strategy=$lock_strategy summary=\"$summary\""
   exit 1
 fi
