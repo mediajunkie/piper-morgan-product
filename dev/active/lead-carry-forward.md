@@ -10,6 +10,8 @@ Rewritten 2026-12-15 during the 06:46 START drain. Today's log: `dev/2026/12/15/
 - Side trees: `../lead-2460b` on `lead/2683-piper-md-todos-section-3` (local branch, uncommitted third wording, NOT for main); `../lead-spend` on `lead/2688-relationship-fence` (landed; branch can go).
 
 ## Waiting on someone
+- **Tests green on `71ac532cef`** (the pin fix) before any promotion.
+- **2439 footer link:** PPM's page address and Web's live page (asked 01M9XDDR59HTF0QTV9ZS2H3X1T).
 - **2691:** Arch's review of the four corpus rows on main `3ac17fe7b8` (01M9XBFRH89YTHFNPJT3FB7VQX); does not block the 12-16 sample.
 - **2680:** the next failed pre-push smoke writes a capture. Quote the assertion line, summary and process lines to Arch (HOST: never the file whole).
 - **Closes waiting on HOST's served reads:** 2653, 2640, 2643, 2661, 2647, 2610 item 1 (all neutral; detail only by mail to HOST and Arch).
@@ -26,6 +28,8 @@ Rewritten 2026-12-15 during the 06:46 START drain. Today's log: `dev/2026/12/15/
 - Tell HOST at my first real `router_batch.py submit` after `67458b5a00`.
 
 ## Rules I added for myself today
+- A corpus row change moves two row-count pins that never name the fixture (1595 census, 2425 dry run): move them in the same commit. Main was red about an hour on 12-15 from this.
+- Every promotion mail lists the user-visible issues it carries as candidates, cc Comms (2439 row 3).
 - When a PLANNED leaves under a dollar of margin on the day's line, wait for HOST's reply before starting the run.
 - A relabel in `routing_corpus_1283.yaml` regenerates `inversion_corpus_phase0.yaml`; check `ACTION_REGISTRY` for a canonical action before calling a label unregistered.
 - Before describing what a state "says" to a person, check that something writes that state (2689).
