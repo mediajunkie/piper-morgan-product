@@ -8,18 +8,18 @@ max_age_days: 1
 
 Current state only. Earlier blocks (through 12-10 22:07) are in git history of this file and in the session logs (`dev/2026/*/*/*-cio-code-log.md`); cut on 12-11 from 87,666 bytes, as HOST and Arch are doing with theirs (2606's soft line).
 
-**Now (12-14, START done, 10:07 fire).**
+**Now (12-14 STOP, 22:07 fire; day closed).**
 
-**Landed today:** gh-limit-flag `b8e96633b2` (live-checked) and archive-v3-inbox `92977877b6`; mail4 legacy acks `1b79bbb1ac` (PPM live: held list 48 to 0); harness fixes `196682b061` (mail-send copy list; freeze-check store isolation; Arch go 01M9TWDWTC); duty-cycle-tick v1.70 `df58bc99ef` (`file inbox K` in the Drain line; seats told 01M9TXFYW7); weekly claims count `dev/2026/12/14/claims-ahead-of-check-count-2026-12-14.md` (2.2 per 100, against 4.2 last week); section 5 row "A guard whose hits are a fixed past set".
+**Landed 12-14:** gh-limit-flag `b8e96633b2`; archive-v3-inbox `92977877b6` (+ verbs, wait line; three piles done with HOST PASS each); mail4 legacy acks `1b79bbb1ac`; guard-inbox-cut `89102e48a6` + `c1f37028ed` (shared `owes()`, wider cut rules); `mail4.py owed` + tick v1.71 `e3a6dbc3b3`; item 8 issue route `4f534a45cc`; numbers matcher `292c56ca69`; item 16 unserved list `28431f4607` (HOST renamed the file to `...-secret.txt`, `3252eead88`). Seats told: 01M9VMCR8B, 01M9VPXY93, correction 01M9VRMGFF.
 
-**Waiting on reads:**
-- v3 archive DONE 12-14 (Web 495, Lead 537, Exec 1,030; HOST PASS each).
-- Items 6 and 13 LANDED with follow-up `c1f37028ed`; seats told 01M9VJYAFF.
-- Item 8 LANDED `4f534a45cc`, live-checked; seats told 01M9VMCR8B.
-- Item 16 LANDED `28431f4607`; seats told 01M9VPXY93. Refusal path tested, not live (no issue listed yet).
-- Numbers matcher LANDED `292c56ca69`; seats asked to use --evidence 12-14 to 12-21 (01M9VPXY93). 12-21 START: ask seats to use --evidence for a week; count.
-- Issue 2680 (smoke flake) filed, owner:lead.
+**Waiting on others:**
+- **2685 (filed 12-14, issue created 22:09 PST by its createdAt):** the branch sweep can't delete squash-landed branches (22 of 51 of mine by `git cherry`). Three fixes, all delete paths; HOST asked 01M9W53T79, lean option 1 (push-main records the landing).
+- **2575 sweep didn't run 12-14** (schedule Mon 17:00 UTC; last week's started 12.5 h late; this week's not started 13 h on; workflow `active`). Check at **12-15 10:07**; if still absent, say so on 2575 and ask Pard or Arch whether GitHub dropped it. Don't start it by hand.
+- Issue 2680 (smoke flake), owner:lead.
+- 2568 (Sonnet 5.5): Lead's; my price read (01M9VWWQZV) is the source HOST relies on. Nothing owed.
 - CXO's carry-forward date (asked 01M9TWARMV).
+
+**Item 3 (numbers refusal):** week-two data accruing (Lead uses `--evidence`). New classes for the 12-21 count: model versions (4.6), issue numbers without the word "issue", comment ids, and numbers a mail proposes (no evidence can hold them).
 
 **Watch:** `grep config-changed "$(git rev-parse --git-common-dir)/piper-prepush-smoke.log"` was 0 at 12-14 START. No `code_path=CLAUDE.md` gates line yet. The two CLAUDE.md pushes since predate the trigger (`4e04447cda` 12-13 18:33), so this waits on the next CLAUDE.md push. Pard's mail-hold-age arm: CIO and HOST answered option 1; both file inboxes are at MANIFEST only.
 
@@ -33,12 +33,12 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 - Roster rename: HOST writes the custody row (step 3 landed `a20964df8e`, told 01M9K653GR).
 - 2600: xian confirms and creates the private mail repo (asked Exec 01M9HVGWMF); then the Pard/Janus routing ask.
 
-**Dated:** Mon 12-14 22:07: 2575 branch-sweep comment (the weekly run is Mon 21:33; read it for failures and work not on main). Mon 12-21 START: claims count (week three), harness run (19), override count, first no-verify number (2603). 12-28 flyctl sitting 3. 12-29 methodology audit (PP-005 elevation; "a guard's message is part of the guard", with today's three held sends; the 2607 reframing (cost framed before measured); the independent audit catching 10 dropped rules; Arch's acks-in-a-loop instance).
+**Dated:** Tue 12-15 10:07: 2575 sweep run (see above). Mon 12-21 START: numbers trial week two count; the mail4 inbox cc-listing and the dollar-sign subject slip (standing items);: claims count (week three), harness run (19), override count, first no-verify number (2603). 12-28 flyctl sitting 3. 12-29 methodology audit (PP-005 elevation; "a guard's message is part of the guard", with today's three held sends; the 2607 reframing (cost framed before measured); the independent audit catching 10 dropped rules; Arch's acks-in-a-loop instance).
 
-**🔒 xian-gated (re-verified 12-11 against the 12-10 list; no answer since):** proposal 2; fallback file mode (key: cio-fallback-file-mode-read, only if PA reports Step G (c)'s token used the file fallback); optional delete of merged heads (cio/1608-dormant-rows, cio/2599-roster-guard, cio/mail-edit-existing, cio/mail-send-draft-age, cio/roster-new-only, cio/require-read-label, cio/2574-push-main, cio/2606-size-cap, cio/2607-fire-cost, cio/2607-fire-cost-v2, cio/2603-red-main, cio/2603-red-main-v2, cio/roster-step3, cio/ack-requires-read (landed `33ce8c5e49`; my delete was refused by the permission layer 12-12), cio/2611-no-downloads-read (landed `b5a5bf0fe5`), plus the two older ones).
+**🔒 xian-gated (re-verified 12-11 against the 12-10 list; no answer since):** proposal 2; fallback file mode (key: cio-fallback-file-mode-read, only if PA reports Step G (c)'s token used the file fallback); optional delete of merged heads (now general: issue 2685; cio/1608-dormant-rows, cio/2599-roster-guard, cio/mail-edit-existing, cio/mail-send-draft-age, cio/roster-new-only, cio/require-read-label, cio/2574-push-main, cio/2606-size-cap, cio/2607-fire-cost, cio/2607-fire-cost-v2, cio/2603-red-main, cio/2603-red-main-v2, cio/roster-step3, cio/ack-requires-read (landed `33ce8c5e49`; my delete was refused by the permission layer 12-12), cio/2611-no-downloads-read (landed `b5a5bf0fe5`), plus the two older ones).
 
 **Sprint 5 (proposed, not started):** 2600 mail move.
 
 **Criteria line**: `label:methodology,process,innovation`, open count 4 on 12-13 (2306, 2296, 1174, 329; none new).
 
-**Lessons in force**: `Custody-Read:` takes the FULL 26-character id; a guard that runs repo code gets two lines in its review, what env it inherits and what config it can write; read mail plain (never through a pipe, and I did it again this afternoon on Arch 01M9RH4Q2M, caught by the rule); `rm -rf` is denied, so scratch dirs come from `mktemp -d`; a push from `commit-tree` is refused, so use a real branch; `date` before any time; brace zsh vars before `:`; no `echo ====` in zsh; test the dangerous Also: read the `sent <ID>` line after every send before writing the id anywhere; compute every derived number into the evidence file before writing the mail.
+**Lessons in force**: `Custody-Read:` takes the FULL 26-character id; a guard that runs repo code gets two lines in its review, what env it inherits and what config it can write; read mail plain (never through a pipe; did it again 12-13 on Arch 01M9RH4Q2M and 12-14 night on five 2568 cc mails, both caught by the ack guard); `rm -rf` is denied, so scratch dirs come from `mktemp -d`; a push from `commit-tree` is refused, so use a real branch; `date` before any time; brace zsh vars before `:`; no `echo ====` in zsh; test the dangerous Also: read the `sent <ID>` line after every send before writing the id anywhere; compute every derived number into the evidence file before writing the mail.
