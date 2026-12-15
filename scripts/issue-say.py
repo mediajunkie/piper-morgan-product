@@ -15,12 +15,18 @@ says; this runs the same checks on what an issue comment says, then posts it:
 - an estimated minute outside backticks is refused (the clock rule);
 - a credential-shaped string is refused, by `scripts/secret_shapes.py`, the repo's one list
   (HOST 01M9VKCJ99); the refusal names it masked, never whole;
+- an issue on the unserved-security list is refused, comment or close, unless `--served SHA`
+  names a commit on origin/main (CLAUDE.md hard rule 9; HOST 01M9VMWAR0). The list is
+  `~/.piper-shared/unserved-security-issues.txt`: issue numbers only, one per line, mode 600,
+  never in git. The seat that files the neutral issue adds the number; the seat that writes the
+  full account once served removes it. Missing or unreadable: one note, and the post goes on;
 - `--evidence FILE ...` warns about each number in the body found in none of the files (the
   numbers trial, mail4's; a warning, never a refusal).
 
 Usage:
   scripts/issue-say.py comment N --body-file F [--repo OWNER/NAME] [--git-unchecked "why"] [--evidence F ...]
   scripts/issue-say.py close N [--body-file F] [--reason completed|"not planned"] [...the same flags]
+  `--served SHA` on an issue on the unserved list: the fix is served at SHA, an ancestor of origin/main.
   `--dry-run` runs the checks and prints the gh command without posting.
 
 Exit codes: 0 posted (or dry run passed); 1 gh failed; 2 refused or bad input.
@@ -38,6 +44,35 @@ sys.path.insert(0, str(HERE))
 import secret_shapes  # noqa: E402  the repo's one list of credential shapes (HOST 01M9VKCJ99)
 
 REPO_DEFAULT = "mediajunkie/piper-morgan-product"
+# Private, on the machine; never in git (HOST 01M9VMWAR0). Numbers only, one per line.
+UNSERVED_LIST = Path.home() / ".piper-shared" / "unserved-security-issues.txt"
+
+
+def read_unserved(path=None):
+    """(issue numbers, note): one plain read. A missing or unreadable list is (None, note): fail open."""
+    path = Path(path or UNSERVED_LIST)
+    try:
+        text = path.read_text()
+    except OSError:
+        return None, "the unserved-security list was not read (missing or unreadable); not checked"
+    return {int(w) for w in text.split() if w.isdigit()}, None
+
+
+def served_on_main(sha):
+    """(True, full sha) when ``sha`` is a commit that is an ancestor of origin/main here, else (False, why)."""
+    repo = str(HERE.parent)
+    r = subprocess.run(
+        ["git", "-C", repo, "rev-parse", "--verify", "-q", f"{sha}^{{commit}}"],
+        capture_output=True,
+        text=True,
+    )
+    if r.returncode != 0:
+        return False, f"{sha} is not a commit here"
+    full = r.stdout.strip()
+    r = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", full, "origin/main"])
+    if r.returncode != 0:
+        return False, f"{sha} is not on origin/main here (fetch first if it just landed)"
+    return True, full
 
 
 def load_mail4():
@@ -94,6 +129,7 @@ def build_parser():
     p.add_argument("--reason", choices=("completed", "not planned"))
     p.add_argument("--git-unchecked", metavar="REASON")
     p.add_argument("--evidence", nargs="+", action="extend", metavar="FILE")
+    p.add_argument("--served", metavar="SHA")
     p.add_argument("--dry-run", action="store_true")
     return p
 
@@ -118,6 +154,33 @@ def main(argv=None, run=subprocess.run, m4=None):
         if not body.strip():
             print("issue-say: empty body", file=sys.stderr)
             return 2
+    unserved, note = read_unserved()
+    if note:
+        print(f"issue-say: note: {note}", file=sys.stderr)
+    if unserved and a.number in unserved:
+        # Name the rule, never the issue's subject (HOST 01M9VMWAR0, point 5).
+        if not a.served:
+            print(
+                f"issue-say: NOT POSTED: issue {a.number} is on the unserved-security list. Nothing "
+                "about it goes in public until the fix is served (CLAUDE.md hard rule 9): post with "
+                "--served SHA once the fix is on origin/main, and take the number off the list when "
+                "the full account is written.",
+                file=sys.stderr,
+            )
+            return 2
+        ok, why = served_on_main(a.served)
+        if not ok:
+            print(
+                f"issue-say: NOT POSTED: --served: {why} (CLAUDE.md hard rule 9).", file=sys.stderr
+            )
+            return 2
+        if body:
+            body = body.rstrip("\n") + f"\n\n---\nServed at `{why[:10]}`.\n"
+    elif a.served:
+        print(
+            f"issue-say: note: --served ignored; issue {a.number} is not on the list",
+            file=sys.stderr,
+        )
     m4 = m4 or load_mail4()
     if body:
         refusals, git_problems, notes = problems_in(m4, body)
