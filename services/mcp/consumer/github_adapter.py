@@ -175,6 +175,20 @@ def github_degrade_fixed_line(degradation) -> Optional[str]:
     return None
 
 
+def github_read_failed_way_on(read_failed) -> Optional[str]:
+    """Issue 2681 (CXO): the reconnect line for a GitHub READ that failed because the
+    account's grant is stale, or None for every other failure. The same connection state
+    gets the same reply and the same next step on every GitHub ask: these are the two
+    lines ``github_degrade_reply`` gives a stale connector degrade. ``read_failed`` is a
+    ``GitHubReadFailed``; its ``detail`` is ``cutover`` only when the credential resolver
+    said so (``_grant_headers_or_raise``). Every ``return`` is a constant or None."""
+    if getattr(read_failed, "reason", None) is not DegradationReason.STALE_TOKEN:
+        return None
+    if getattr(read_failed, "detail", None) == REASON_CUTOVER:
+        return GITHUB_CUTOVER_STALE_REPLY
+    return GITHUB_STALE_TOKEN_REPLY
+
+
 def github_write_refusal_reply(degradation) -> str:
     """#2379: the line for a WRITE that was refused before it was fired. The App not
     being on the repository has its own write wording; every other state reads as
@@ -2854,11 +2868,18 @@ class GitHubMCPSpatialAdapter(BaseSpatialAdapter):
                 raise GitHubReadFailed(
                     "no credential for this account", None, repo=repo, detail="no_credential"
                 )
+            # Issue 2681: a classic grant met after the move to the GitHub app keeps its
+            # ``cutover`` detail, so the reply can say which reconnect it is. Every other
+            # failed credential keeps the reason's own name as before.
+            cutover = (
+                credential.reason is DegradationReason.STALE_TOKEN
+                and credential.detail == REASON_CUTOVER
+            )
             raise GitHubReadFailed(
                 "the account's GitHub credential failed",
                 credential.reason,
                 repo=repo,
-                detail=credential.reason.value,
+                detail=REASON_CUTOVER if cutover else credential.reason.value,
             )
         grant = credential.token
         if not grant and credential.leg != "pat":
