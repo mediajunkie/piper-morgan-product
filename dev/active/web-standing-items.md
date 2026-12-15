@@ -530,3 +530,7 @@ Run the v3 archive on Web's own file inbox (560 files; dry run showed 498 to mov
 ### Held: web-old-asks-65 (old v3 asks kept back by the archive)
 **Filed**: 2026-12-14
 The 65 files left in `mailboxes/web/inbox/` after the 12-14 archive run (Oct to Nov asks and rulings to Web, listed in `mailboxes/web/archive-unread/LEDGER.md` under kept back). Read each plain on quiet turns, one at a time; ack it or move it to `read/` as claimed read. Low priority; none looked ripe by filename. No named blocker beyond the queue ahead of it.
+
+### 2439: the "What changed" page and the closing browser check
+**Filed**: 2026-12-15
+Issue 2439 (owner:web since PPM's mail `01M9XDXS0793HTEHP7K4W5967W`). Mine: the site page at `/what-changed/` (newest entry first, each entry dated; it goes live only with its first approved entry, never empty, same rule as the talks page) and the closing browser check for row 2 (sign in as the seat test account, find the Settings footer link without being told where, follow it, read the page; quote what I saw). Not mine: the entry's words (xian through Exec, Comms fact-checks; scaffold `docs/public/comms/drafts/what-changed-first-entry-scaffold-2026-12-13.md`), the Settings footer link (Lead, after the page is live). Trigger: an approved first entry for the page; then Lead's link for the check.

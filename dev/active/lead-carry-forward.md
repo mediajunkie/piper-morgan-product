@@ -7,11 +7,11 @@ Rewritten 2026-12-15 during the 06:46 START drain. Today's log: `dev/2026/12/15/
 - Anthropic day ledger 12-15: $9.4007. Line is $10.00. **No keyed run from Lead for the rest of 12-15.**
 - Closed today: 2681, 2684, 2687, 2688 (by Lead), 2689 (by CXO); 2690 as a duplicate of 2691.
 - Kept replies outside every repo: `~/Development/piper-morgan-worktrees/lead-kept-2568/` (`classifier/`, `transport-2683/`, `router-2684/`, `screen-2683/`).
-- Side trees: `../lead-2460b` on `lead/2683-piper-md-todos-section-3` (local branch, uncommitted third wording, NOT for main); `../lead-spend` on `lead/2688-relationship-fence` (landed; branch can go).
+- Side trees: `../lead-2460b` on `lead/2683-piper-md-todos-section-3` (local branch, uncommitted third wording, NOT for main); `../lead-spend` on `lead/2692-settings-what-changed-link` (held for review and the site page).
 
 ## Waiting on someone
 - **Tests green on `71ac532cef`** (the pin fix) before any promotion.
-- **2439 footer link:** PPM's page address and Web's live page (asked 01M9XDDR59HTF0QTV9ZS2H3X1T).
+- **2692 footer link:** built on branch `lead/2692-settings-what-changed-link` (`52a89facd7`); CXO and Arch review (01M9XED061T1ND55Y1HCCS3SC8) and Web's page live before it lands.
 - **2691:** Arch's review of the four corpus rows on main `3ac17fe7b8` (01M9XBFRH89YTHFNPJT3FB7VQX); does not block the 12-16 sample.
 - **2680:** the next failed pre-push smoke writes a capture. Quote the assertion line, summary and process lines to Arch (HOST: never the file whole).
 - **Closes waiting on HOST's served reads:** 2653, 2640, 2643, 2661, 2647, 2610 item 1 (all neutral; detail only by mail to HOST and Arch).
