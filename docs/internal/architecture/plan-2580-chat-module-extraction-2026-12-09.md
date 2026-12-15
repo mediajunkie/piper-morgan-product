@@ -51,6 +51,11 @@ Its methods group by name into these families (a heuristic split by name; it is 
 - The typed-number write gate (2459, 2460) moves untouched. HOST reads this step, because it is the write path to people's repositories.
 
 **Step 2: standup, documents, calendar, todos and lists, projects.** One change each. Each is under 1,100 lines and is mostly handler methods.
+- *Correction, 2026-12-14 (Lead's ast read, Arch's ruling):* "Todos and lists" was a name match. It holds no to-do handler, since those already live in `services/intent_service/todo_handlers.py`. Its 1,043 lines are:
+  - five GitHub list reads (PRs, milestones, releases, labels and branches; 746 lines). These move in this step to `services/intent_service/handlers/github_lists.py`.
+  - `_github_list_read_failed`, which has readers in two modules. It moves in step 3.
+  - `_handle_list_reminders_query`, 42 lines. It moves in step 3.
+  - the three list-remainder helpers, which are turn state read by the pipeline. They move in step 3 or 4.
 
 **Step 3: the "other" 10,225 lines.**
 - First a sorting read: which are shared helpers, used by several families, and which are handlers. That read is a short note on the issue, and it decides the cut.
