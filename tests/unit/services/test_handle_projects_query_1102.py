@@ -1,6 +1,7 @@
 """
 Tests for #1102 PATTERN-073-DATA-SUBSTITUTION fix in
-services/intent/intent_service.py:_handle_projects_query.
+services/intent/intent_service.py:_handle_projects_query (its body is
+services/intent_service/handlers/projects.py:handle_projects_query since issue 2580).
 
 Previously: returned a hardcoded list of fake projects (Piper Morgan
 Platform, Issue Tracker Integration, Documentation Updates) regardless of
@@ -21,7 +22,17 @@ from pathlib import Path
 
 import pytest
 
-from tests.utils.chat_path_source import chat_path_source
+from tests.utils.chat_path_source import chat_path_function_source, chat_path_source
+
+
+def _handler_source() -> str:
+    """Issue 2580: the method is a one-line delegator since the projects move; the body is
+    ``handle_projects_query`` in ``services/intent_service/handlers/projects.py``. This reads
+    both, so an "is in the handler" pin reads the body and a "never in the handler" pin cannot
+    pass by reading the delegator alone."""
+    source = chat_path_function_source("_handle_projects_query")
+    assert "handlers/projects.py" in source, "the moved body must be among what is read"
+    return source
 
 
 @pytest.fixture
@@ -42,13 +53,7 @@ def workflow_entries_source() -> str:
 
 def test_hardcoded_fake_projects_removed(intent_service_source: str) -> None:
     """The TODO and the three hardcoded fake-project strings must be gone."""
-    src = intent_service_source
-    # Find _handle_projects_query function block
-    start = src.find("async def _handle_projects_query")
-    # End at the next async def or class def to keep the block bounded
-    end = src.find("async def ", start + 1)
-    assert start >= 0 and end > start, "_handle_projects_query function must exist"
-    block = src[start:end]
+    block = _handler_source()
 
     # The three hardcoded fake-project names must NOT appear inside the
     # function (they can legitimately appear in docstrings/comments
@@ -77,10 +82,7 @@ def test_hardcoded_fake_projects_removed(intent_service_source: str) -> None:
 
 def test_portfolio_service_imported_in_handler(intent_service_source: str) -> None:
     """The real query path uses PortfolioService.list_active_projects."""
-    src = intent_service_source
-    start = src.find("async def _handle_projects_query")
-    end = src.find("async def ", start + 1)
-    block = src[start:end]
+    block = _handler_source()
 
     assert "PortfolioService" in block, "Must import or reference PortfolioService"
     assert "list_active_projects" in block, "Must call list_active_projects (the real query path)"
@@ -127,10 +129,7 @@ def test_caller_passes_user_id(workflow_entries_source: str) -> None:
 def test_no_user_id_returns_honest_message(intent_service_source: str) -> None:
     """When user_id is None, return an honest 'need to know who you are' rather
     than fake data."""
-    src = intent_service_source
-    start = src.find("async def _handle_projects_query")
-    end = src.find("async def ", start + 1)
-    block = src[start:end]
+    block = _handler_source()
     # Must check for None/falsy user_id
     assert (
         "if not user_id" in block
@@ -143,10 +142,7 @@ def test_no_user_id_returns_honest_message(intent_service_source: str) -> None:
 def test_db_error_returns_structured_fallback(intent_service_source: str) -> None:
     """A DB error during the query returns a structured fallback, not an
     exception trace to the user."""
-    src = intent_service_source
-    start = src.find("async def _handle_projects_query")
-    end = src.find("async def ", start + 1)
-    block = src[start:end]
+    block = _handler_source()
     assert "except Exception" in block, "Must catch DB errors"
     assert (
         "trouble loading your projects" in block
@@ -159,10 +155,7 @@ def test_db_error_returns_structured_fallback(intent_service_source: str) -> Non
 def test_docstring_cites_issue_and_pattern_073(intent_service_source: str) -> None:
     """Per close-issue-properly + Pattern-073 discipline: the WHY is captured
     so a future agent doesn't restore the hardcoded fakes."""
-    src = intent_service_source
-    start = src.find("async def _handle_projects_query")
-    end = src.find("async def ", start + 1)
-    block = src[start:end]
+    block = _handler_source()
     assert "#1102" in block, "Must cite issue number"
     assert "Pattern-073" in block, "Must cite the methodology discipline"
 
