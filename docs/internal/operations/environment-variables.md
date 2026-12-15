@@ -718,7 +718,7 @@ Values marked a secret are set on the host and never written in a file in this r
 
 | Variable | What it sets |
 |---|---|
-| `ALEMBIC_DATABASE_URL` | Database address for migrations only; read before `DATABASE_URL`. |
+| `ALEMBIC_DATABASE_URL` | Database address for migrations only. It is read before `DATABASE_URL`. |
 | `APP_DEBUG` | `true` makes the database engine log every statement. Default `false`. |
 | `AUTONOMOUS_EXECUTION_ENABLED` | `true` lets high-confidence learned patterns run read-only actions without asking. Default `false`. |
 | `BACKEND_HOST` | Address the port configuration reports for the backend. Default `0.0.0.0`. |
@@ -767,7 +767,7 @@ Values marked a secret are set on the host and never written in a file in this r
 | `MCP_RESOURCE_SERVER_URL` | Address the MCP server names as itself to OAuth clients. |
 | `MCP_SERVER_URL` | Address of the MCP file server. Default is the bundled script over stdio. |
 | `NOTION_API_BASE_URL` | Base address of the Notion API. |
-| `NOTION_API_KEY` | A deployment-wide Notion key. Not used for a person's requests on a hosted copy; see the entry above. |
+| `NOTION_API_KEY` | A Notion key for a local copy. On a hosted copy the Notion config ignores it and uses only each person's own key. |
 | `NOTION_API_TOKEN` | Older name for the Notion key. Presence marks Notion as configured in the status read. |
 | `NOTION_ENVIRONMENT` | Which Notion setup to use (`development`, `production`). |
 | `NOTION_MAX_RETRIES` | Tries before a Notion call gives up. |
@@ -783,7 +783,7 @@ Values marked a secret are set on the host and never written in a file in this r
 | `PIPER_ENVIRONMENT` | The kind of deployment (`development`, `staging`, `beta`, `production`). Shown on the health page and read by safety checks. |
 | `PIPER_EXCLUDED_PROVIDERS` | Model providers never to use, comma separated. |
 | `PIPER_FALLBACK_PROVIDERS` | Model providers to try, in order, when the first fails. |
-| `PIPER_FTUX_INTERVIEW` | `true` turns the first-conversation interview on. Off by default; turning it on is a product decision. |
+| `PIPER_FTUX_INTERVIEW` | `true` turns the first-conversation interview on. Off by default. Turning it on is a product decision. |
 | `PIPER_GITHUB_HANDLE` | A deployment-wide GitHub handle. Never used for a real account. |
 | `PIPER_GIT_SHA` | The commit this copy was built from, shown on the health page. |
 | `PIPER_HOST` | Address `main.py` listens on. Default `127.0.0.1`. |
