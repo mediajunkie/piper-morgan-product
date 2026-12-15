@@ -15,6 +15,10 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from services.intent_service.canonical_handlers import CanonicalHandlers
+from services.mcp.consumer.github_adapter import (
+    GITHUB_CUTOVER_STALE_REPLY,
+    GITHUB_STALE_TOKEN_REPLY,
+)
 
 SEAM = "services.integrations.integration_status_service.IntegrationStatusService.get_all"
 
@@ -63,6 +67,7 @@ def _off():
     }
 
 
+REASON = "services.integrations.integration_status_service.github_stale_binding_reason"
 ALL_FOUR = {"github": _ok("oauth_binding"), "slack": _ok(), "calendar": _ok(), "notion": _ok()}
 
 
@@ -125,12 +130,58 @@ class TestOneIntegrationAsked:
             "Google Calendar."
         )
 
+    # Issue 2687 (CXO, 2026-12-15): a setup ask on a connection that needs reconnecting
+    # gives the same line a list ask gives for that state (issue 2681). The old reply
+    # opened "is connected, but the grant was rejected", against the Integrations card.
     @pytest.mark.asyncio
-    async def test_rejected_grant_says_reconnect(self, handlers):
+    @pytest.mark.parametrize(
+        "ask", ["is github connected?", "can we connect my github?", "help me set up github"]
+    )
+    @pytest.mark.parametrize(
+        "stored, line",
+        [
+            ("cutover", GITHUB_CUTOVER_STALE_REPLY),
+            ("refresh_rejected", GITHUB_STALE_TOKEN_REPLY),
+            (None, GITHUB_STALE_TOKEN_REPLY),
+        ],
+    )
+    async def test_github_needing_reconnect_gets_the_list_asks_line(
+        self, handlers, ask, stored, line
+    ):
         st = dict(ALL_FOUR, github=_stale())
-        out = await _ask(handlers, st, "is github connected?")
-        assert out["message"].startswith("GitHub is connected, but the grant was rejected")
-        assert "Reconnect it in Settings → Integrations → GitHub." in out["message"]
+        with patch(REASON, new=AsyncMock(return_value=stored)) as read:
+            out = await _ask(handlers, st, ask)
+        assert out["message"] == line
+        read.assert_awaited_once_with("u1")
+        assert "is connected" not in out["message"] and "grant" not in out["message"]
+
+    def test_the_two_github_lines_are_the_ones_the_list_asks_give(self):
+        assert GITHUB_STALE_TOKEN_REPLY == (
+            "GitHub no longer accepts your connection. "
+            "Reconnect GitHub in Settings, under Integrations."
+        )
+        assert GITHUB_CUTOVER_STALE_REPLY.startswith(
+            "GitHub now connects through the Piper GitHub app"
+        )
+
+    @pytest.mark.asyncio
+    async def test_another_connector_needing_reconnect_gets_its_own_name(self, handlers):
+        # No connector but GitHub reports this state today; the words are CXO's ruling.
+        st = dict(ALL_FOUR, calendar=_stale())
+        with patch(REASON, new=AsyncMock(return_value="cutover")) as read:
+            out = await _ask(handlers, st, "is my calendar connected?")
+        assert out["message"] == (
+            "Google Calendar no longer accepts your connection. "
+            "Reconnect it in Settings, under Integrations."
+        )
+        read.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_a_connected_github_never_reads_the_reason(self, handlers):
+        with patch(REASON, new=AsyncMock(return_value="cutover")) as read:
+            out = await _ask(handlers, ALL_FOUR, "is github connected?")
+        assert out["message"] == "Yes, GitHub is connected."
+        read.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_two_named_is_the_general_ask(self, handlers):

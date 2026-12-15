@@ -201,3 +201,51 @@ class TestBoundBindingStillRendersConnected:
         assert "- Connected integrations: GitHub" in _floor_lines(
             {"integrations": ctx["integrations"]}
         )
+
+
+class TestStaleBindingReason2687:
+    """Issue 2687: the stored reason behind a github binding that needs reconnecting."""
+
+    @pytest.mark.asyncio
+    async def test_no_user_reads_nothing(self):
+        from services.integrations.integration_status_service import github_stale_binding_reason
+
+        assert await github_stale_binding_reason(None) is None
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("stored, want", [("cutover", "cutover"), (None, None), ("", None)])
+    async def test_returns_the_stored_reason(self, stored, want):
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock, MagicMock, patch
+
+        from services.integrations.integration_status_service import github_stale_binding_reason
+
+        repo = MagicMock()
+        repo.get = AsyncMock(return_value=SimpleNamespace(status="stale", status_reason=stored))
+        scope = MagicMock()
+        scope.__aenter__ = AsyncMock(return_value=object())
+        scope.__aexit__ = AsyncMock(return_value=False)
+        with (
+            patch(
+                "services.database.session_factory.AsyncSessionFactory.session_scope",
+                return_value=scope,
+            ),
+            patch(
+                "services.connectors.binding_repository.ConnectorBindingRepository",
+                return_value=repo,
+            ),
+        ):
+            assert await github_stale_binding_reason("u1") == want
+        repo.get.assert_awaited_once_with("u1", "github")
+
+    @pytest.mark.asyncio
+    async def test_a_failed_read_is_none_not_an_error(self):
+        from unittest.mock import patch
+
+        from services.integrations.integration_status_service import github_stale_binding_reason
+
+        with patch(
+            "services.database.session_factory.AsyncSessionFactory.session_scope",
+            side_effect=RuntimeError("db down"),
+        ):
+            assert await github_stale_binding_reason("u1") is None

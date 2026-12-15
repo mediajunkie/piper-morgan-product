@@ -216,6 +216,27 @@ async def github_needs_reconnecting(user_id: Optional[str]) -> bool:
     return (await github_oauth_binding_state(user_id)) in _BROKEN_BINDING_STATES
 
 
+async def github_stale_binding_reason(user_id: Optional[str]) -> Optional[str]:
+    """Issue 2687: the stored ``status_reason`` of the user's github binding (``cutover``
+    or the refresh-rejected value, as #2342 writes them), or None when there is no user,
+    no binding, no stored reason, or the read failed. A separate read from
+    ``github_oauth_binding_state`` so that function's callers and their tests are
+    untouched; only the setup answer for a connection that needs reconnecting asks."""
+    if not user_id:
+        return None
+    try:
+        from services.connectors.binding_repository import ConnectorBindingRepository
+        from services.database.session_factory import AsyncSessionFactory
+
+        async with AsyncSessionFactory.session_scope() as session:
+            binding = await ConnectorBindingRepository(session).get(user_id, "github")
+        reason = None if binding is None else getattr(binding, "status_reason", None)
+        return str(reason) if reason else None
+    except Exception as e:
+        logger.warning("github binding reason read failed", error=str(e))
+        return None
+
+
 async def github_oauth_bound(user_id: Optional[str]) -> bool:
     """True if the user has a BOUND github OAuth-connector binding (#1329 / ADR-070 C).
 
