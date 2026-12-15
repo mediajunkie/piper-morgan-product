@@ -32,6 +32,12 @@ def run(command):
         "find mailboxes/lead/inbox -name '*.md' | head -3",
         "git ls-tree --name-only origin/main mailboxes/cio/inbox/ | head",
         "git fetch -q\npython3 scripts/mail4.py inbox | /usr/bin/tail -2",
+        "python3 scripts/mail4.py inbox | sed -n 1,3p",
+        "python3 scripts/mail4.py inbox | sed -ne 2p",
+        "python3 scripts/mail4.py inbox | awk 'NR<4'",
+        "python3 scripts/mail4.py inbox | grep -m1 cio",
+        "python3 scripts/mail4.py inbox | grep -m 2 cio",
+        "ls mailboxes/cio/inbox | grep --max-count=3 md",
     ],
 )
 def test_a_cut_listing_is_refused(cmd):
@@ -53,6 +59,9 @@ def test_a_cut_listing_is_refused(cmd):
         "cat >> log.md <<'EOF'\nI ran `mail4.py inbox | tail -1` by mistake.\nEOF\ngit add log.md",
         "tail -f /tmp/inbox.log",
         "git log --oneline | head -5",
+        "python3 scripts/mail4.py inbox | sed 's/x/y/'",
+        "python3 scripts/mail4.py inbox | awk '{print $1}'",
+        "python3 scripts/mail4.py inbox | grep -vc MANIFEST",
     ],
 )
 def test_allowed(cmd):
@@ -77,3 +86,8 @@ def test_the_hook_does_no_io():
     src = (ROOT / ".claude" / "hooks" / "guard_inbox_cut.py").read_text()
     for word in ("open(", "subprocess", "os.environ", "urllib", "socket", "import os"):
         assert word not in src
+
+
+def test_a_here_string_is_not_a_heredoc():
+    """Arch 01M9VH4MET: `<<<word` read as a heredoc hid the rest of the command."""
+    assert run("cat <<<word\npython3 scripts/mail4.py inbox | tail -1")[0] == 2

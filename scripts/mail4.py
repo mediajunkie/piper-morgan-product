@@ -1208,17 +1208,21 @@ def canary(role):
 OWED_TYPES = ("task", "decision-request")
 
 
+def owes(m, role, ack):
+    """The one test of "this seat owes this mail", shared by `owed` and `check` (Arch 01M9VH4TFR):
+    the seat is in `to:` (a cc copy owes nothing, as `read` already treats it), the mail needs an ack
+    or is a task or decision request, and the seat hasn't acked it."""
+    return (
+        role in (m.get("to") or [])
+        and m["id"] not in ack
+        and bool(m.get("requires_ack") or m.get("type") in OWED_TYPES)
+    )
+
+
 def owed_for(msgs, role, ack, hours):
     """Mail owed by `role`: addressed to it in `to:` (a cc copy is not owed; 12 of Web's 12 overdue on
     12-14 were cc copies), an ack required or a task or decision request, not acked, older than `hours`."""
-    return [
-        m
-        for m in msgs
-        if role in (m.get("to") or [])
-        and m["id"] not in ack
-        and (m.get("requires_ack") or m.get("type") in OWED_TYPES)
-        and age_days(m) * 24 > hours
-    ]
+    return [m for m in msgs if owes(m, role, ack) and age_days(m) * 24 > hours]
 
 
 def cmd_owed(a):
@@ -1268,7 +1272,7 @@ def cmd_check(a):
     late = []
     for r in pilot:
         ack = acks(tip, r)
-        late += [(r, m) for m in msgs if r in recipients(m) and m["id"] not in ack and overdue(m)]
+        late += [(r, m) for m in msgs if owes(m, r, ack) and overdue(m)]
     since = min((m["sent_at"] for m in msgs), default="—")
     print(
         f"mail4 check · scanned {len(msgs)} messages (canaries excluded) to {len(pilot)} pilot roles "
