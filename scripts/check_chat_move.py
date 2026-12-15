@@ -16,6 +16,11 @@ run in with a base ref and reports, for one handlers module:
   it that passes every parameter through, with the signature it had before;
 - nothing else in the chat module changed: every other top-level statement and every other member
   of the class has the same syntax tree as at the base ref.
+- every name the handlers module reads is one it defines, imports or takes as a parameter, or a
+  builtin. A method read the chat module's top-level imports for free; a moved function does not.
+  The comparison above cannot see that: the body is unchanged and the name is simply not there.
+  (2026-12-14: a moved handler read a name its new module did not import, and its own ``except``
+  turned the error into a polite reply. Only a behaviour test caught it.)
 
 It also lists, without failing, every test that patches on the chat module a name the handlers
 module imports for itself (``patch("services.intent.intent_service.NAME")``). Moved code reads
@@ -32,8 +37,10 @@ Exit 0: every check passed. Exit 1: a difference, named. Exit 2: could not read 
 from __future__ import annotations
 
 import ast
+import builtins
 import inspect
 import subprocess
+import symtable
 import sys
 from pathlib import Path
 
@@ -122,6 +129,65 @@ def _signature(fn: ast.AST) -> str:
     return ast.dump(fn.args) + "|" + (ast.dump(fn.returns) if fn.returns else "")
 
 
+_MODULE_NAMES = frozenset(dir(builtins)) | {
+    "__name__",
+    "__file__",
+    "__doc__",
+    "__package__",
+    "__spec__",
+    "__builtins__",
+}
+
+
+def undefined_names(source: str, filename: str = "<handlers>") -> list[str]:
+    """Names the module reads and nothing binds: ``where: `name` (line N)``, sorted.
+
+    The compiler's own symbol tables decide what each scope binds, so parameters, locals, imports
+    inside a function, comprehension targets and nested scopes are read as Python reads them. A
+    name a function leaves to the module must be bound at the module's top level (an import under
+    ``if TYPE_CHECKING:`` counts) or be a builtin. A name in a string annotation is not read.
+    """
+    top = symtable.symtable(source, filename, "exec")
+    module_bound = {
+        sym.get_name()
+        for sym in top.get_symbols()
+        if sym.is_assigned() or sym.is_imported() or sym.is_namespace()
+    }
+    known = module_bound | _MODULE_NAMES
+
+    # Where each name is first read, per top-level function or class (the place to go and look).
+    first_line: dict[tuple[str, str], int] = {}
+    for top_node in ast.parse(source).body:
+        where = getattr(top_node, "name", None)
+        if not isinstance(top_node, (*FUNCS, ast.ClassDef)):
+            where = "module level"
+        for node in ast.walk(top_node):
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+                key = (where, node.id)
+                if key not in first_line or node.lineno < first_line[key]:
+                    first_line[key] = node.lineno
+
+    found: set[str] = set()
+
+    def walk(table: symtable.SymbolTable, where: str) -> None:
+        for sym in table.get_symbols():
+            name = sym.get_name()
+            if not sym.is_referenced() or name in known:
+                continue
+            if table.get_type() == "module":
+                unbound = not (sym.is_assigned() or sym.is_imported() or sym.is_namespace())
+            else:
+                # Left to the module (not a local, a parameter, or a name of an enclosing function).
+                unbound = sym.is_global()
+            if unbound:
+                found.add(f"{where}: `{name}` (line {first_line.get((where, name), 0)})")
+        for child in table.get_children():
+            walk(child, child.get_name() if table.get_type() == "module" else where)
+
+    walk(top, "module level")
+    return sorted(found)
+
+
 def check(base_ref: str, handlers_path: str) -> list[str]:
     problems: list[str] = []
     base_tree = ast.parse(_base_source(base_ref, CHAT))
@@ -195,6 +261,9 @@ def check(base_ref: str, handlers_path: str) -> list[str]:
             f"the chat module changed outside the moved functions "
             f"({len(base_others)} other statements at {base_ref}, {len(now_others)} now)"
         )
+
+    for missing in undefined_names((ROOT / handlers_path).read_text(), handlers_path):
+        problems.append(f"reads a name the module does not define or import, {missing}")
 
     print(
         f"check_chat_move: {handlers_path} against {base_ref}: "
