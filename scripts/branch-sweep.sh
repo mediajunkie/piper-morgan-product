@@ -11,7 +11,17 @@
 #   3. DELETED if `git cherry origin/main origin/<branch>` prints no "+" line: every commit's
 #      change is already on main (by content, not ancestry: landings here are rebased, so an
 #      ancestry check would call most landed branches unmerged).
-#   4. LISTED, never deleted, if some work is not on main and the tip is older than LIST_DAYS (30).
+#   4. Also DELETED, when git cherry finds work not on main, if the branch LANDED BY SQUASH (2685;
+#      HOST 01M9W55RFD): a commit on origin/main carries `Landed-Branch: <name> <tip> role=<role>`,
+#      written by `scripts/push-main.sh --landed <name>`, and all of these hold: the branch's tip is
+#      still <tip>; the landing commit is an ancestor of origin/main; and the branch's prefix is the
+#      recording role's (`<role>/` or `claude/<role>-`), so a seat can nominate only its own
+#      branches; and the landing commit really holds the branch's change (one parent, and the
+#      tip merged onto that parent gives the commit's tree), so a forged trailer deletes nothing. A squash is one commit for several, or main has since changed the same lines, so
+#      git cherry alone never clears these, and squash is how a guard change must land.
+#      A recorded branch whose tip has MOVED since is kept and shown in its own list, never silently.
+#   5. LISTED, never deleted, if some work is not on main and the tip is older than LIST_DAYS (30).
+#   At most MAX_DELETE (25) deletions a run; any more are listed as held, for the next run.
 #
 # Any git or gh error stops the run with a non-zero exit. A failed content check must never be
 # read as "no + lines" (12-04: a missing `timeout` binary made every check print nothing, and an
@@ -33,6 +43,10 @@ set -euo pipefail
 
 FLOOR_DAYS=14
 LIST_DAYS=30
+MAX_DELETE="${BRANCH_SWEEP_MAX_DELETE:-25}"
+# Where the landing records are read. Always origin/main in the workflow; a test may point it at
+# another ref to check that a record whose commit is not on main is refused.
+RECORDS_REF="${BRANCH_SWEEP_RECORDS_REF:-origin/main}"
 KEEP_FILE=".github/branch-keep.txt"
 REPO="${GITHUB_REPOSITORY:-mediajunkie/piper-morgan-product}"
 DRY=0
@@ -67,9 +81,34 @@ fi
 pr_heads=$(gh pr list --repo "$REPO" --state open --limit 500 --json headRefName,isCrossRepository \
   --jq '.[] | select(.isCrossRepository | not) | .headRefName')
 
+# Landing records, newest first: "<name> <tip> <role> <landing commit>" per line. A malformed
+# trailer is skipped, never guessed at.
+landed=$(git log "$RECORDS_REF" --grep='^Landed-Branch: ' --format='@@%H%n%B' | awk '
+  /^@@/ { c = substr($0, 3); next }
+  /^Landed-Branch: / {
+    n = $2; t = $3; r = $4; sub(/^role=/, "", r)
+    if (length(t) == 40 && t ~ /^[0-9a-f]+$/ && r ~ /^[a-z]+$/ && n != "") print n, t, r, c
+  }')
+landed_record() { printf '%s\n' "$landed" | awk -v b="$1" '$1 == b { print; exit }'; }
+# The sweep re-checks the landing itself, so a trailer is honoured only where it is true (Arch
+# 01M9W5MCCQ): the landing commit has one parent, and merging the branch's tip onto that parent
+# gives exactly the landing commit's tree, the test push-main.sh runs before it writes the trailer.
+# A merge commit, a conflict or any other tree is not a delete.
+landing_holds() {  # landing_holds COMMIT TIP
+  local parents mt rc=0
+  parents=$(git rev-list --parents -n 1 "$1" | wc -w | tr -d ' ')
+  [ "$parents" = 2 ] || return 1
+  mt=$(git merge-tree --write-tree "$1^" "$2" 2>/dev/null) || rc=$?
+  [ "$rc" = 0 ] || return 1
+  [ "${mt%%$'\n'*}" = "$(git rev-parse "$1^{tree}")" ]
+}
+role_owns() {  # role_owns ROLE BRANCH
+  case "$2" in "$1"/*|claude/"$1"-*) return 0 ;; *) return 1 ;; esac
+}
+
 mode_word="deleted"; if [ $DRY = 1 ]; then mode_word="would delete"; fi
 now=$(date +%s)
-deleted=(); listed=(); skipped_keep=0; skipped_pr=0; skipped_young=0; kept_unlanded_young=0; total=0
+deleted=(); listed=(); moved=(); refused=(); held=(); skipped_keep=0; skipped_cycle=0; skipped_pr=0; skipped_young=0; kept_unlanded_young=0; total=0
 
 while IFS= read -r ref; do
   b="${ref#refs/remotes/origin/}"
@@ -77,6 +116,9 @@ while IFS= read -r ref; do
   [ "$b" = "main" ] && continue
   [ "$b" = "$default_branch" ] && continue
   total=$((total + 1))
+  # HOST 01M9W6NK78: a seat's stable claude/<role>-cycle branch is never deleted, record or not.
+  # The 14-day floor doesn't protect it: an idle seat's cycle branch has an old tip.
+  case "$b" in claude/*-cycle) skipped_cycle=$((skipped_cycle + 1)); continue ;; esac
 
   in_keep=0
   for k in ${keep[@]+"${keep[@]}"}; do [ "$k" = "$b" ] && in_keep=1; done
@@ -95,16 +137,41 @@ while IFS= read -r ref; do
   fi
   plus=$(printf '%s\n' "$out" | grep -c '^+' || true)
 
-  if [ "$plus" = 0 ]; then
+  how=""; shown=0
+  if [ "$plus" != 0 ]; then
+    rec=$(landed_record "$b")
+    if [ -n "$rec" ]; then
+      read -r _r_name r_tip r_role r_commit <<< "$rec"
+      if ! role_owns "$r_role" "$b"; then
+        refused+=("$(named "$b") tip \`$tip\`: its landing record names role \`$r_role\`, which does not own this prefix"); shown=1
+      elif [ "$r_tip" != "$tip" ]; then
+        moved+=("$(named "$b") tip \`$tip\`, ${age}d old: landed at \`$r_tip\` in \`${r_commit:0:10}\`, moved since"); shown=1
+      elif ! git merge-base --is-ancestor "$r_commit" origin/main; then
+        refused+=("$(named "$b") tip \`$tip\`: its landing commit \`${r_commit:0:10}\` is not on main"); shown=1
+      elif ! landing_holds "$r_commit" "$tip"; then
+        refused+=("$(named "$b") tip \`$tip\`: its landing commit \`${r_commit:0:10}\` does not hold this branch's change"); shown=1
+      else
+        how=", landed by squash in \`${r_commit:0:10}\`"
+      fi
+    fi
+  fi
+
+  if [ "$plus" = 0 ] || [ -n "$how" ]; then
+    line="$(named "$b") tip \`$tip\`, ${age}d old$how"
+    if [ "${#deleted[@]}" -ge "$MAX_DELETE" ]; then
+      held+=("$line")
+      continue
+    fi
     if [ $DRY = 0 ]; then
       git push --quiet origin --delete "$b"
     fi
-    line="$(named "$b") tip \`$tip\`, ${age}d old"
     # The restore record goes to stderr as each deletion happens (Arch 01M911CSYG): if a later
     # deletion fails and set -e ends the run, the report below is never printed, and the run log
     # must still hold every tip already deleted.
     echo "branch-sweep: $mode_word $line" >&2
     deleted+=("$line")
+  elif [ "$shown" = 1 ]; then
+    :  # already in the moved or refused list
   elif [ "$age" -ge "$LIST_DAYS" ]; then
     listed+=("$(named "$b") tip \`$tip\`, ${age}d old, $plus commit(s) not on main")
   else
@@ -116,12 +183,27 @@ mode="deleted"; head="Deleted"
 if [ $DRY = 1 ]; then mode="would delete (dry run)"; head="Would delete (dry run)"; fi
 echo "## Branch sweep, $(TZ=America/Los_Angeles date '+%Y-%m-%d %H:%M %Z')"
 echo
-echo "Branches on origin besides main: $total. ${#deleted[@]} $mode; ${#listed[@]} listed; skipped: $skipped_keep keep file, $skipped_pr open pull request, $skipped_young younger than ${FLOOR_DAYS}d; $kept_unlanded_young with work not on main and younger than ${LIST_DAYS}d."
+echo "Branches on origin besides main: $total. ${#deleted[@]} $mode; ${#listed[@]} listed; ${#moved[@]} moved after landing; ${#refused[@]} landing record refused; ${#held[@]} held by the ceiling; skipped: $skipped_keep keep file, $skipped_pr open pull request, $skipped_cycle cycle branch, $skipped_young younger than ${FLOOR_DAYS}d; $kept_unlanded_young with work not on main and younger than ${LIST_DAYS}d."
 echo
 echo "### $head (all work on main; restore with \`git push origin <tip>:refs/heads/<name>\`)"
 if [ ${#deleted[@]} = 0 ]; then echo "- none"; else printf -- '- %s\n' "${deleted[@]}"; fi
 echo
 echo "### Work not on main, older than ${LIST_DAYS}d (not deleted; its owner decides)"
 if [ ${#listed[@]} = 0 ]; then echo "- none"; else printf -- '- %s\n' "${listed[@]}"; fi
+if [ ${#moved[@]} != 0 ]; then
+  echo
+  echo "### Landed by squash, then moved (kept: the new commits are not on main)"
+  printf -- '- %s\n' "${moved[@]}"
+fi
+if [ ${#refused[@]} != 0 ]; then
+  echo
+  echo "### Landing record refused (kept)"
+  printf -- '- %s\n' "${refused[@]}"
+fi
+if [ ${#held[@]} != 0 ]; then
+  echo
+  echo "### Held by the run's ceiling of $MAX_DELETE deletions (next run)"
+  printf -- '- %s\n' "${held[@]}"
+fi
 echo
 echo "To keep a landed branch, add its name to \`$KEEP_FILE\` with a reason."

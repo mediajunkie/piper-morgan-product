@@ -16,13 +16,31 @@
 # (1) open with run-sweep's "run-sweep full: commit=<sha> dirty=0" line, (2) name a commit that is
 # in the history being pushed, and (3) pass scripts/check_fullsuite_backlog.py. Any miss exits 2
 # and pushes nothing. Without the option the script behaves as before.
+#
+# Issue 2685 (HOST 01M9W55RFD, Arch 01M9W5MCCQ): `push-main.sh --landed <branch>` lands HEAD as the
+# squash of <branch> and records it, so the weekly branch sweep can delete the branch later
+# (git cherry can't match a squash). Before anything is pushed it checks that HEAD has one parent
+# and that <branch>'s tip on origin, merged onto HEAD's parent, gives exactly HEAD's tree. Then it
+# adds the trailer `Landed-Branch: <branch> <tip> role=<role>` to HEAD (role from the seat's
+# `claude/<role>-cycle` branch). Any miss exits 2 and pushes nothing. The sweep re-runs the same
+# tree check, so a trailer written any other way deletes nothing.
 set -u
 MAX=${MAX_RETRIES:-4}
 SUITE_RESULT=""
-if [ "${1:-}" = "--suite-result" ]; then
-  SUITE_RESULT="${2:-}"
-  [ -n "$SUITE_RESULT" ] || { echo "push-main: --suite-result needs a file; nothing pushed" >&2; exit 2; }
-fi
+LANDED=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --suite-result)
+      SUITE_RESULT="${2:-}"
+      [ -n "$SUITE_RESULT" ] || { echo "push-main: --suite-result needs a file; nothing pushed" >&2; exit 2; }
+      shift 2 ;;
+    --landed)
+      LANDED="${2:-}"
+      [ -n "$LANDED" ] || { echo "push-main: --landed needs a branch name; nothing pushed" >&2; exit 2; }
+      shift 2 ;;
+    *) echo "push-main: unknown argument '$1'; nothing pushed" >&2; exit 2 ;;
+  esac
+done
 if [ -n "$SUITE_RESULT" ]; then
   refuse() { echo "push-main: suite result refused ($1); nothing pushed" >&2; exit 2; }
   [ -r "$SUITE_RESULT" ] || refuse "cannot read $SUITE_RESULT"
@@ -40,6 +58,35 @@ if [ -n "$SUITE_RESULT" ]; then
   # Arch, 2026-12-12: the count keeps "commits added after the run" visible at every landing.
   # Nothing is enforced on it; a large number is the signal to run the suite again.
   echo "push-main: suite result accepted (ran on ${RAN_ON:0:10}, judge passed; $(git rev-list --count "$RAN_ON"..HEAD) commit(s) since the run)"
+fi
+# --landed runs after the suite check: that check names the commit the suite ran on, and the amend
+# below gives HEAD a new hash with the same tree.
+if [ -n "$LANDED" ]; then
+  lrefuse() { echo "push-main: --landed $LANDED refused ($1); nothing pushed" >&2; exit 2; }
+  git check-ref-format --branch "$LANDED" >/dev/null 2>&1 || lrefuse "not a branch name"
+  # HOST 01M9W6NK78: a seat's stable cycle branch is not a feature branch; never record it landed.
+  case "$LANDED" in claude/*-cycle) lrefuse "a claude/<role>-cycle branch is a seat's own branch, not landable" ;; esac
+  CUR=$(git symbolic-ref --short -q HEAD) || lrefuse "HEAD is detached"
+  case "$CUR" in
+    claude/*-cycle) ROLE=${CUR#claude/}; ROLE=${ROLE%-cycle} ;;
+    *) lrefuse "run it from your claude/<role>-cycle branch, which names the role; this is $CUR" ;;
+  esac
+  git fetch -q origin "+refs/heads/$LANDED:refs/remotes/origin/$LANDED" 2>/dev/null || lrefuse "no branch $LANDED on origin"
+  LTIP=$(git rev-parse "refs/remotes/origin/$LANDED") || lrefuse "can't read its tip"
+  NPAR=$(git rev-list --parents -n 1 HEAD | wc -w | tr -d ' ')
+  [ "$NPAR" = 2 ] || lrefuse "HEAD is not a single-parent commit; squash the branch onto your cycle branch first"
+  MT=$(git merge-tree --write-tree HEAD^ "$LTIP" 2>/dev/null) || lrefuse "its tip does not merge cleanly onto HEAD's parent"
+  LTREE=$(git rev-parse 'HEAD^{tree}')
+  [ "${MT%%$'\n'*}" = "$LTREE" ] || lrefuse "HEAD is not exactly ${LTIP:0:10}'s change; was the squash edited, or the branch pushed again since?"
+  # Arch 01M9W6D0N5: the amend commits the index, so anything staged would ride into the landing
+  # commit after the tree check passed. Refuse a staged index, and re-check the tree after the amend.
+  git diff --cached --quiet || lrefuse "the index has staged changes; unstage them first"
+  TRAILER="Landed-Branch: $LANDED $LTIP role=$ROLE"
+  if ! git log -1 --format=%B | grep -qxF "$TRAILER"; then
+    git commit -q --amend --no-edit --trailer "$TRAILER" || lrefuse "could not add the trailer"
+    [ "$(git rev-parse 'HEAD^{tree}')" = "$LTREE" ] || lrefuse "the amend changed HEAD's tree; reset to HEAD@{1}"
+  fi
+  echo "push-main: recorded $TRAILER"
 fi
 # 12-13 (CIO, after two Guard custody reds in one day): CI's check_custody_trailer.py reads every
 # non-merge commit in the pushed range, so a guard branch landed by merge brings its own commits in,
