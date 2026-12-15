@@ -14,7 +14,7 @@ Remote branches pile up here because almost nothing lands by pull request: a sea
 
 For each branch on origin, except main and the default branch:
 
-1. Skip it if it is the head of an open pull request, or named in the keep file.
+1. Skip it if it is the head of an open pull request, or named in the keep file. Always skip a seat's own `claude/<role>-cycle` branch, even with a landing record: the cohort's state is keyed to it, and an idle seat's cycle branch has an old tip, so the age floor doesn't protect it (HOST 01M9W6NK78). `push-main.sh --landed` refuses one too.
 2. Skip it if its tip commit is younger than 14 days.
 3. **Delete it** if `git cherry origin/main <branch>` prints no `+` line, meaning every commit's change is already on main. The check compares content, not ancestry: landings are rebased, so an ancestry check would call most landed branches unmerged.
 4. **Also delete it** when it landed by squash and that landing is recorded and true (2685; HOST 01M9W55RFD, Arch 01M9W5MCCQ). `git cherry` can't match a squash: one commit stands for several, or main has since changed the same lines. And squash is how a guard change must land. A commit on main carrying `Landed-Branch: <name> <tip> role=<role>` clears the branch only if all of these hold:

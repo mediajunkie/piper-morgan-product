@@ -178,6 +178,18 @@ def test_a_claude_role_prefix_is_owned(repo):
     assert names(section(repo.sweep(), "Would delete")) == {"claude/cio-cycle-x"}
 
 
+def test_a_cycle_branch_is_never_deleted(repo):
+    """HOST 01M9W6NK78: claude/<role>-cycle is a seat's own branch; skipped with a true record and
+    when cherry-clean, though its tip is past the 14-day floor."""
+    tip = repo.branch("claude/cio-cycle", ["y1.txt", "y2.txt"])
+    repo.squash(["y1.txt", "y2.txt"], f"claude/cio-cycle {tip} role=cio")
+    repo.branch("claude/lead-cycle", [])
+    report = repo.sweep()
+    assert names(section(report, "Would delete")) == set()
+    assert "2 cycle branch" in report
+    assert "cio-cycle" not in "".join(section(report, "Landing record refused"))
+
+
 def test_a_landing_commit_not_on_main_is_refused(repo):
     tip = repo.branch("cio/side", ["d1.txt"])
     repo.git("checkout", "-q", "-b", "records", "main")

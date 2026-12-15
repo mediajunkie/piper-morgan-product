@@ -6,7 +6,7 @@ temp folder is touched. Pinned:
   `Landed-Branch: <name> <tip> role=<role>` on the pushed commit;
 - refused, with nothing pushed: not on a cycle branch; no such branch on origin; HEAD only part of
   the branch's change; HEAD a merge commit; a staged index (the amend
-  would commit it); a value that isn't a branch name; an unknown argument;
+  would commit it); a claude/<role>-cycle branch (HOST 01M9W6NK78); a value that isn't a branch name; an unknown argument;
 - end to end: the branch-sweep dry run then lists that branch for deletion.
 """
 
@@ -113,6 +113,7 @@ def test_a_true_squash_lands_with_the_record(repo):
         ("squash", ["--landed", "bad..name"], "not a branch name"),
         ("squash", ["--bogus"], "unknown argument"),
         ("staged", ["--landed", "cio/feature"], "the index has staged changes"),
+        ("squash", ["--landed", "claude/lead-cycle"], "not landable"),
     ],
 )
 def test_refusals_push_nothing(repo, setup, args, says):

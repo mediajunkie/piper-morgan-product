@@ -64,6 +64,8 @@ fi
 if [ -n "$LANDED" ]; then
   lrefuse() { echo "push-main: --landed $LANDED refused ($1); nothing pushed" >&2; exit 2; }
   git check-ref-format --branch "$LANDED" >/dev/null 2>&1 || lrefuse "not a branch name"
+  # HOST 01M9W6NK78: a seat's stable cycle branch is not a feature branch; never record it landed.
+  case "$LANDED" in claude/*-cycle) lrefuse "a claude/<role>-cycle branch is a seat's own branch, not landable" ;; esac
   CUR=$(git symbolic-ref --short -q HEAD) || lrefuse "HEAD is detached"
   case "$CUR" in
     claude/*-cycle) ROLE=${CUR#claude/}; ROLE=${ROLE%-cycle} ;;

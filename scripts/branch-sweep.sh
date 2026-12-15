@@ -108,7 +108,7 @@ role_owns() {  # role_owns ROLE BRANCH
 
 mode_word="deleted"; if [ $DRY = 1 ]; then mode_word="would delete"; fi
 now=$(date +%s)
-deleted=(); listed=(); moved=(); refused=(); held=(); skipped_keep=0; skipped_pr=0; skipped_young=0; kept_unlanded_young=0; total=0
+deleted=(); listed=(); moved=(); refused=(); held=(); skipped_keep=0; skipped_cycle=0; skipped_pr=0; skipped_young=0; kept_unlanded_young=0; total=0
 
 while IFS= read -r ref; do
   b="${ref#refs/remotes/origin/}"
@@ -116,6 +116,9 @@ while IFS= read -r ref; do
   [ "$b" = "main" ] && continue
   [ "$b" = "$default_branch" ] && continue
   total=$((total + 1))
+  # HOST 01M9W6NK78: a seat's stable claude/<role>-cycle branch is never deleted, record or not.
+  # The 14-day floor doesn't protect it: an idle seat's cycle branch has an old tip.
+  case "$b" in claude/*-cycle) skipped_cycle=$((skipped_cycle + 1)); continue ;; esac
 
   in_keep=0
   for k in ${keep[@]+"${keep[@]}"}; do [ "$k" = "$b" ] && in_keep=1; done
@@ -180,7 +183,7 @@ mode="deleted"; head="Deleted"
 if [ $DRY = 1 ]; then mode="would delete (dry run)"; head="Would delete (dry run)"; fi
 echo "## Branch sweep, $(TZ=America/Los_Angeles date '+%Y-%m-%d %H:%M %Z')"
 echo
-echo "Branches on origin besides main: $total. ${#deleted[@]} $mode; ${#listed[@]} listed; ${#moved[@]} moved after landing; ${#refused[@]} landing record refused; ${#held[@]} held by the ceiling; skipped: $skipped_keep keep file, $skipped_pr open pull request, $skipped_young younger than ${FLOOR_DAYS}d; $kept_unlanded_young with work not on main and younger than ${LIST_DAYS}d."
+echo "Branches on origin besides main: $total. ${#deleted[@]} $mode; ${#listed[@]} listed; ${#moved[@]} moved after landing; ${#refused[@]} landing record refused; ${#held[@]} held by the ceiling; skipped: $skipped_keep keep file, $skipped_pr open pull request, $skipped_cycle cycle branch, $skipped_young younger than ${FLOOR_DAYS}d; $kept_unlanded_young with work not on main and younger than ${LIST_DAYS}d."
 echo
 echo "### $head (all work on main; restore with \`git push origin <tip>:refs/heads/<name>\`)"
 if [ ${#deleted[@]} = 0 ]; then echo "- none"; else printf -- '- %s\n' "${deleted[@]}"; fi
