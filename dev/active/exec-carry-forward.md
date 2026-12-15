@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-14 10:01 PST (WORK fire).** Model: Opus 5.5. Today's log: `dev/2026/12/14/2026-12-14-0601-exec-code-log.md`. History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Rewritten 12-14 22:02 PST (STOP fire).** Model: Opus 5.5. Today's log: `dev/2026/12/14/2026-12-14-0601-exec-code-log.md`. History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,8 +8,10 @@
 
 **Clock rule:** no estimated minutes anywhere (stamp-check refuses a minute written with an x). Quoted heredocs only. Never `git add` or `git mv` a mailbox file.
 
-## Resume here (12-14 10:01 WORK)
-- **v3 file inbox (12-14 14:01):** archive ran 13:01 (1030 to `archive-unread/`, HOST PASS 01M9V721E9). The 31 kept Janus and Pard memos were read and filed at 14:01 (8bd8aaddd). 223 kept-back asks remain, all Oct-Nov: read one by one on quiet turns, and give the count in the Drain line.
+## Resume here (12-15 START)
+- **Tomorrow's rollup, Yesterday section (informed only):** beta promoted 19:45 to 12eb85a697 (2639 Connect buttons, 2580 moved code, 2597, 2529, 2679, 2627; no migration; Arch validated 01M9VX1EEC). Web 01M9VXA676 and CXO 01M9VXQHTV: 2639 passes on what was seen, 2580 met; 2681 filed (milestones reply names an unmentioned repo, low, owner:lead). Earlier: 12:07 promotion (2660, 2677, both closed); 2335 closed by PPM.
+- **v3 file inbox:** archive done 13:01 (HOST PASS 01M9V721E9). 116 kept-back memos read and filed in three batches (8bd8aaddd, 33cce47a7, 742208560). **138 remain**, all Oct-Nov: read one by one, and give the count in the Drain line.
+- **2533 VPN run:** xian's card item 1, no time set; Docs keeps the VM (01M9VT8Q16).
 - **Served 12-14:** 07:17 promotion (2651 rounding, 2674 hint; 9c4d0da3ac); 08:36 promotion (2675 fix; f0563860c5). 2675 closed: served on Web's 8 turns (CXO, HOST). Follow-up 2677 (three wording gaps, owner:lead). 2523 closed by me (no recurrence; 2676 filed by Lead).
 - **xian's word cards (rollup v1537):** (1) 2675 disclosure: "say it" or "fix quietly", plus line 8 scope (a) "Deleting a to-do or a conversation asks you first" (CXO, Comms, Exec recommend) or (b) keep "every" after Web reads reminder clear and delete-all. (2) Client name: "1 yes/no, 2 yes/no" (1 = HOST adds to the private check, false-stop count first; 2 = replace in 205 current files, HOST prefers non-log docs only). (3) 2473 "Alpha is home, yes or no" (then label to Lead).
 - **xian's hand:** 2577 settings, then token after HOST's go; Web's line (`ials.txt`, 30 not 31); tag ruleset then PZ preps v0.9.0.1; JWT first-six check; counts run (to HOST); OpenAI sitting (ready).
