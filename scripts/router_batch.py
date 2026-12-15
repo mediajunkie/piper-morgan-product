@@ -356,6 +356,32 @@ def check_cap(reqs: list, cap_usd: float, ledger: dict) -> tuple:
     return ceiling, spent
 
 
+def _count_batch_sent(ceiling: float) -> None:
+    """Count a batch at its ceiling on the run's bound cap from the moment it is sent.
+
+    The binder writes the bound cap's counted dollars to the shared day ledger when the
+    block ends, so a run that dies while waiting leaves its ceiling there (a doubt counts
+    against the day). Outside a bound cap this does nothing.
+    """
+    from services.llm.spend_cap import current_cap
+
+    cap = current_cap()
+    if cap is not None:
+        cap.estimated_usd += ceiling
+
+
+def _count_batch_ended(ceiling: float, actual: float) -> None:
+    """Swap the ceiling for the batch's measured cost on the bound cap, so the shared day
+    ledger gets what the provider's token counts say (HOST, 2026-12-15: a batch's spend
+    goes on the one ledger, not only in the screen's own file)."""
+    from services.llm.spend_cap import current_cap
+
+    cap = current_cap()
+    if cap is not None:
+        cap.estimated_usd = max(0.0, cap.estimated_usd - ceiling)
+        cap.measured_usd += actual
+
+
 def _submit(args) -> None:
     from dev_key_binding import developer_keys_bound
 
@@ -380,7 +406,9 @@ def _submit(args) -> None:
         return
     model_by_id = {r["custom_id"]: r["params"]["model"] for r in reqs}
     # The batch is bounded by check_cap above, before it is sent. The binder takes the
-    # same figure; a batch makes no live call, so its PLANNED and COST lines are ours.
+    # same figure; a batch makes no live call, so its PLANNED and COST lines are ours,
+    # and its dollars are put on the bound cap by hand (the two _count_batch calls) so
+    # the binder's row on the shared day ledger carries them.
     with developer_keys_bound(
         providers=("anthropic",),
         max_usd=args.cap_usd,
@@ -402,6 +430,7 @@ def _submit(args) -> None:
         }
         ledger["entries"].append(entry)
         ledger_path.write_text(json.dumps(ledger, indent=2) + "\n")
+        _count_batch_sent(ceiling)
         print(f"batch {batch.id}: {len(reqs)} requests submitted", flush=True)
         while True:
             b = client.messages.batches.retrieve(batch.id)
@@ -433,6 +462,7 @@ def _submit(args) -> None:
                 f.write(json.dumps(rec) + "\n")
         entry["actual_usd"] = round(actual_usd(records, model_by_id), 4)
         ledger_path.write_text(json.dumps(ledger, indent=2) + "\n")
+        _count_batch_ended(ceiling, entry["actual_usd"])
     print(f"batch {batch.id} ended -> {args.out} ({b.request_counts})")
     print(
         f"COST: this batch ${entry['actual_usd']:.2f} from the provider's token counts "
