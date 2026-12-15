@@ -17,7 +17,7 @@ says; this runs the same checks on what an issue comment says, then posts it:
   (HOST 01M9VKCJ99); the refusal names it masked, never whole;
 - an issue on the unserved-security list is refused, comment or close, unless `--served SHA`
   names a commit on origin/main (CLAUDE.md hard rule 9; HOST 01M9VMWAR0). The list is
-  `~/.piper-shared/unserved-security-issues.txt`: issue numbers only, one per line, mode 600,
+  `~/.piper-shared/unserved-security-issues-secret.txt`: issue numbers only, one per line, mode 600,
   never in git. The seat that files the neutral issue adds the number; the seat that writes the
   full account once served removes it. On main is merged, not yet on beta: the seat checks beta's
   /health git_sha before writing the account (Arch 01M9VNXSAE). Missing or unreadable: one note, and the post goes on;
@@ -47,7 +47,7 @@ import secret_shapes  # noqa: E402  the repo's one list of credential shapes (HO
 
 REPO_DEFAULT = "mediajunkie/piper-morgan-product"
 # Private, on the machine; never in git (HOST 01M9VMWAR0). Numbers only, one per line.
-UNSERVED_LIST = Path.home() / ".piper-shared" / "unserved-security-issues.txt"
+UNSERVED_LIST = Path.home() / ".piper-shared" / "unserved-security-issues-secret.txt"
 
 
 def read_unserved(path=None):

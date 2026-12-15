@@ -733,7 +733,11 @@
           }
           const data = await resp.json();
           // #2281 (b): GitHub returns to the callback's host; start Connect there.
-          window.location.href = data.switch_host_url || data.auth_url;
+          // Issue 2639: only an http(s) address is followed. With neither, the page
+          // says the connection couldn't start instead of loading a broken address.
+          const startUrl = PiperAddress.http(data.switch_host_url) || PiperAddress.http(data.auth_url);
+          if (!startUrl) throw new Error(GITHUB_CONNECT_COULD_NOT_START);
+          window.location.href = startUrl;
         } catch (e) {
           btn.disabled = false;
           btn.textContent = original;
@@ -1011,6 +1015,7 @@
         note.appendChild(text);
         const actions = document.createElement('div');
         actions.className = 'app-not-installed-actions';
+        installUrl = PiperAddress.http(installUrl);  // issue 2639: http(s) or no link
         if (installUrl) {
           const install = document.createElement('a');
           install.className = 'btn btn-primary';
@@ -1093,13 +1098,14 @@
             note.id = 'github-app-list-note';
             note.textContent = data.note;
             listEl.appendChild(note);
-            if (data.install_url) {
+            const addUrl = PiperAddress.http(data.install_url);  // issue 2639: http(s) or no link
+            if (addUrl) {
               // #2375 (CXO 2026-11-15): with something installed, a visible way to
               // GitHub's install page. The link is used only as an href.
               const add = document.createElement('a');
               add.className = 'btn btn-secondary';
               add.id = 'github-app-add-repository-link';
-              add.href = data.install_url;
+              add.href = addUrl;
               add.target = '_blank';
               add.rel = 'noopener';
               add.textContent = 'Add another repository';
