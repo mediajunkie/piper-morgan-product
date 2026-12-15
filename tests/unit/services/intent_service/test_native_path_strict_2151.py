@@ -98,11 +98,26 @@ async def test_list_issues_never_connected_says_so(intent_service):
 
 @pytest.mark.asyncio
 async def test_list_issues_failed_read_says_it_couldnt_read(intent_service):
+    # Issue 2681: this pin used a STALE_TOKEN failure. A stale grant now gets the
+    # reconnect line (the test below); the "couldn't read" line is pinned here on a read
+    # that failed for another reason, where it still applies.
+    res = await _list_issues(
+        intent_service,
+        GitHubReadFailed("x", DegradationReason.UNREACHABLE, repo="o/r", detail="no_response"),
+    )
+    assert res.message.startswith("I couldn't read o/r with this account's GitHub connection")
+
+
+@pytest.mark.asyncio
+async def test_list_issues_stale_grant_gets_the_reconnect_line(intent_service):
+    from services.mcp.consumer.github_adapter import GITHUB_STALE_TOKEN_REPLY
+
     res = await _list_issues(
         intent_service,
         GitHubReadFailed("x", DegradationReason.STALE_TOKEN, repo="o/r", detail="stale_token"),
     )
-    assert res.message.startswith("I couldn't read o/r with this account's GitHub connection")
+    assert res.message == GITHUB_STALE_TOKEN_REPLY
+    assert res.success is False
 
 
 @pytest.mark.asyncio

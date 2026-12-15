@@ -50,6 +50,14 @@ class GitHubReadFailed(Exception):
         """``reason.value`` or ``"unclassified"``: what ``intent_data`` and logs carry."""
         return self.reason.value if self.reason is not None else "unclassified"
 
+    def reconnect_line(self) -> Optional[str]:
+        """Issue 2681: the reconnect line when this read failed on a stale grant, else
+        None. The words live with the other GitHub lines (``github_read_failed_way_on``);
+        the import is local because the adapter imports this module."""
+        from services.mcp.consumer.github_adapter import github_read_failed_way_on
+
+        return github_read_failed_way_on(self)
+
 
 def transport_reason(exc: BaseException) -> Optional["DegradationReason"]:
     """UNREACHABLE for a transport fault (timeout, connection, OS error); None otherwise."""

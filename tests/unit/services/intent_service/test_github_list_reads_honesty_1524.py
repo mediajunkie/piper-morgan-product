@@ -79,11 +79,14 @@ async def test_q25_an_unresolved_repo_says_so_never_says_no_milestones(intent_se
 async def test_a_failed_milestone_read_names_the_repo_and_says_it_failed(intent_service):
     from services.mcp.consumer.connector import DegradationReason
 
-    # #2151 (Arch 10-24): a connected account's failed credential (was: no_credential,
-    # which now means never connected — see the next test).
+    # #2151 (Arch 10-24): a connected account's failed read (was: no_credential, which now
+    # means never connected — see the test after next).
+    # Issue 2681: this pin used a STALE_TOKEN failure. A stale grant now gets the
+    # reconnect line (the next test); this sentence is pinned on a read that failed for
+    # another reason, where it still applies.
     r = _router(
         list_milestones_via_mcp=GitHubReadFailed(
-            "x", DegradationReason.STALE_TOKEN, repo="octo/seeded", detail="stale_token"
+            "x", DegradationReason.UNREACHABLE, repo="octo/seeded", detail="no_response"
         )
     )
     with patch(_NATIVE, return_value=r):
@@ -95,6 +98,26 @@ async def test_a_failed_milestone_read_names_the_repo_and_says_it_failed(intent_
         "I couldn't read octo/seeded with this account's GitHub connection, so I can't list "
         "its milestones yet."
     )
+    assert res.intent_data["context"] == {"read_failed": "unreachable", "detail": "no_response"}
+
+
+@pytest.mark.asyncio
+async def test_a_stale_grant_on_the_milestone_read_gets_the_reconnect_line(intent_service):
+    """Issue 2681, through the handler: the same reply the other GitHub asks give."""
+    from services.mcp.consumer.connector import DegradationReason
+    from services.mcp.consumer.github_adapter import GITHUB_STALE_TOKEN_REPLY
+
+    r = _router(
+        list_milestones_via_mcp=GitHubReadFailed(
+            "x", DegradationReason.STALE_TOKEN, repo="octo/seeded", detail="stale_token"
+        )
+    )
+    with patch(_NATIVE, return_value=r):
+        res = await intent_service._handle_list_milestones_query(
+            _intent("list_milestones_query", "What's the next milestone?"), "wf"
+        )
+    assert res.success is False
+    assert res.message == GITHUB_STALE_TOKEN_REPLY
     assert res.intent_data["context"] == {"read_failed": "stale_token", "detail": "stale_token"}
 
 
