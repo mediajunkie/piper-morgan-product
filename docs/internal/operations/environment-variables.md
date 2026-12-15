@@ -853,7 +853,10 @@ Values marked a secret are set on the host and never written in a file in this r
 ## Coverage note — this doc is not exhaustive
 
 **Since 2026-12-14 the table in "Every variable the code reads" above lists every name, and a
-test keeps it complete. The detailed sections are still a selection, as this note says.**
+test keeps it complete. The detailed sections are still a selection, as this note says. The rows
+in that table were written from the line that reads each name. A few were checked against the
+surrounding code and the rest were not, so read them as a first draft, not as verified like the
+sections above.**
 
 A full grep of the codebase for env-var reads as of 2026-09-23 surfaces well over 100 distinct
 names — many are narrow per-feature timeouts/retry-limits inside integration config services,
