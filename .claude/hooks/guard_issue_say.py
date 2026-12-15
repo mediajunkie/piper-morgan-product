@@ -59,8 +59,13 @@ def is_raw_issue_say(stage):
         return False
     rest = words[1:]
     i = 0
-    while i < len(rest) and rest[i] in ("-R", "--repo"):
-        i += 2
+    while i < len(rest):
+        if rest[i] in ("-R", "--repo"):
+            i += 2
+        elif rest[i].startswith("--repo=") or (rest[i].startswith("-R") and len(rest[i]) > 2):
+            i += 1  # the value joined to the flag (Arch 01M9VKW5R7)
+        else:
+            break
     rest = rest[i:]
     return len(rest) >= 2 and rest[0] == "issue" and rest[1] in REFUSED
 

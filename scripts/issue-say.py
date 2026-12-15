@@ -163,26 +163,36 @@ def main(argv=None, run=subprocess.run, m4=None):
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as t:
         t.write(body)
         body_path = t.name
-    if a.action == "comment":
-        cmd = ["gh", "issue", "comment", str(a.number), "--repo", a.repo, "--body-file", body_path]
-    else:
-        cmd = ["gh", "issue", "close", str(a.number), "--repo", a.repo]
-        if body:
-            cmd += ["--comment", body]
-        if a.reason:
-            cmd += ["--reason", a.reason]
-    if a.dry_run:
-        print(
-            "issue-say: checks passed; would run: " + " ".join(cmd[:4] + ["--repo", a.repo, "..."])
+    # Both paths post the body from the file: a close with a note is a comment, then a bare close
+    # (Arch 01M9VKW5R7).
+    cmds = []
+    if body:
+        cmds.append(
+            ["gh", "issue", "comment", str(a.number), "--repo", a.repo, "--body-file", body_path]
         )
-        Path(body_path).unlink(missing_ok=True)
+    if a.action == "close":
+        close = ["gh", "issue", "close", str(a.number), "--repo", a.repo]
+        if a.reason:
+            close += ["--reason", a.reason]
+        cmds.append(close)
+    try:
+        if a.dry_run:
+            for cmd in cmds:
+                print(
+                    "issue-say: checks passed; would run: "
+                    + " ".join(cmd[:4] + ["--repo", a.repo, "..."])
+                )
+            return 0
+        for cmd in cmds:
+            r = run(cmd)
+            if r.returncode != 0:
+                print(
+                    f"issue-say: gh exited {r.returncode} on: {' '.join(cmd[:4])}", file=sys.stderr
+                )
+                return 1
         return 0
-    r = run(cmd)
-    Path(body_path).unlink(missing_ok=True)
-    if r.returncode != 0:
-        print(f"issue-say: gh exited {r.returncode}", file=sys.stderr)
-        return 1
-    return 0
+    finally:
+        Path(body_path).unlink(missing_ok=True)  # also when gh is missing and run() raises
 
 
 if __name__ == "__main__":

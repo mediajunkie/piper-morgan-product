@@ -100,7 +100,37 @@ def test_close_with_and_without_a_body(say, m4, tmp_path):
     assert (
         say.main(["close", "8", "--body-file", body(tmp_path, "Done: 3 of 3 rows.\n")], gh, m4) == 0
     )
-    assert "--comment" in gh.calls[1] and "Done: 3 of 3 rows.\n" in gh.calls[1]
+    # Arch 01M9VKW5R7: the note goes as a comment from the file, then a bare close.
+    assert [c[:4] for c in gh.calls[1:]] == [
+        ["gh", "issue", "comment", "8"],
+        ["gh", "issue", "close", "8"],
+    ]
+    assert gh.bodies == ["Done: 3 of 3 rows.\n"] and "--comment" not in gh.calls[2]
+
+
+def test_a_failed_comment_stops_the_close(say, m4, tmp_path):
+    gh = Gh(rc=1)
+    assert say.main(["close", "9", "--body-file", body(tmp_path, "note\n")], gh, m4) == 1
+    assert len(gh.calls) == 1
+
+
+def test_the_temp_file_is_removed_when_gh_is_missing(say, m4, tmp_path, monkeypatch):
+    made = []
+    real = say.tempfile.NamedTemporaryFile
+
+    def tracking(*a, **k):
+        f = real(*a, **k)
+        made.append(f.name)
+        return f
+
+    monkeypatch.setattr(say.tempfile, "NamedTemporaryFile", tracking)
+
+    def no_gh(cmd):
+        raise FileNotFoundError("gh")
+
+    with pytest.raises(FileNotFoundError):
+        say.main(["comment", "1", "--body-file", body(tmp_path, "ok\n")], no_gh, m4)
+    assert made and not Path(made[0]).exists()
 
 
 def test_comment_needs_a_body_and_dry_run_posts_nothing(say, m4, tmp_path):

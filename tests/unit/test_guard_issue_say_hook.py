@@ -23,6 +23,8 @@ def run(command):
         "gh issue close 2660 --comment 'done'",
         "gh -R mediajunkie/piper-morgan-product issue close 12",
         "gh --repo mediajunkie/piper-morgan-product issue comment 12 -b hi",
+        "gh --repo=mediajunkie/piper-morgan-product issue close 12",
+        "gh -Rmediajunkie/piper-morgan-product issue comment 12 -b hi",
         "cd /x && GH_PAGER= gh issue comment 1 -F f.md",
         "env GH_TOKEN=x gh issue close 3",
         "cat > b.md <<'EOF'\nbody\nEOF\ngh issue comment 4 --body-file b.md",
