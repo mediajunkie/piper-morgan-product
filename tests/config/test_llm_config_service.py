@@ -30,7 +30,6 @@ def mock_keychain_service():
     mock = Mock(spec=KeychainService)
     mock.get_api_key.return_value = None  # Default: nothing in keychain
     mock.store_api_key.return_value = None
-    mock.check_migration_status.return_value = {}
     return mock
 
 

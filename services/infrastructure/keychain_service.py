@@ -593,34 +593,6 @@ class KeychainService:
 
         return stored
 
-    def check_migration_status(self, providers: List[str]) -> Dict[str, KeychainEntry]:
-        """
-        Check migration status for given providers
-
-        Checks both keychain and environment variables to determine
-        which keys need to be migrated.
-
-        Args:
-            providers: List of provider names to check
-
-        Returns:
-            Dict mapping provider to KeychainEntry status
-        """
-        import os
-
-        status = {}
-        for provider in providers:
-            keychain_key = self.get_api_key(provider)
-            env_key = os.getenv(self._get_env_var_name(provider))
-
-            status[provider] = KeychainEntry(
-                key=provider,
-                exists_in_keychain=keychain_key is not None,
-                exists_in_env=env_key is not None,
-            )
-
-        return status
-
     def _get_key_name(self, provider: str, username: Optional[str] = None) -> str:
         """
         Get keychain entry name for provider
