@@ -1,0 +1,4 @@
+HARNESS: anthropic default tier -> claude-sonnet-4-6; arm asis; shape row None
+PLANNED: 84 model calls on anthropic. Cap $1.70. Nothing has been sent yet.
+COST: $0.1026 from the provider's token counts (84 calls, 24696 input and 1903 output tokens), against the $1.70 cap.
+HARNESS: claude-sonnet-4-6 arm asis: 84 calls answered; 95958 prompt+system characters over 24696 input tokens (fresh 24696, cache write 0, cache read 0) = 3.89 characters per input token; 1903 output tokens (thinking included); settled $0.1026; refusals none; stopped on a 400: no.
