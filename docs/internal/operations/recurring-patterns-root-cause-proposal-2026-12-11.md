@@ -94,6 +94,7 @@ Each item below names its surface, what it refuses, how its override is recorded
    - Deterministic for "is this number in the evidence". It can't check that the evidence is itself right.
    - Covers most of the 32 count rows in mail and the 31 "verified" rows in mail.
    - HOST reviews. Arch reads the number matcher (it must equate 0.069 and 6.9%, a known gap).
+   - **Status 12-14: not ready to refuse.** Week one: 26 of 1,636 mails used `--evidence` (all CIO's); 24 of 26 flagged; at least 55 of 111 unmatched were matcher blind spots (`dev/2026/12/14/numbers-trial-week-one-2026-12-14.md`). Matcher fix with Arch; a second week with more seats; count at 12-21.
 4. The git check on hashes, branches and placeholders is already on by default. No change.
 
 **B. Session logs and commit messages (75 of 279): the commit hook.**
@@ -103,11 +104,11 @@ Each item below names its surface, what it refuses, how its override is recorded
    - Install: the hook is in the shared `.git/hooks`, so it's xian's paste (see item 10). HOST reviews.
 
 **C. Reading through a cut (part of the 81 unread-quote rows): two hooks on the reading command.**
-6. **Refuse an inbox listing piped through `head` or `tail`.** A PreToolUse hook on Bash checks the command text. Three seats did this on 12-02 alone. Deterministic. HOST reviews.
+6. **Refuse an inbox listing piped through `head` or `tail`.** A PreToolUse hook on Bash checks the command text. Three seats did this on 12-02 alone. Deterministic. HOST reviews. **Status 12-14: landed `89102e48a6`, widened in `c1f37028ed`** (sed -n, grep -m, awk NR); live-checked.
 7. **Flag a `gh` listing that returns exactly its limit.** A PostToolUse hook adds "TRUNCATED: N rows = the limit" to the output. Deterministic. I hit this tonight. HOST reviews. **Status 12-14: landed `b8e96633b2`** (HOST custody 01M9TZ2H8F, Arch 01M9TZPRAR). Live-checked in a CIO session: a `--limit 2` listing printing 2 rows drew the warning.
 
 **D. Issue comments and closes (10 of 279): one route.**
-8. **`gh issue close` and `gh issue comment` go through `scripts/issue-say.py`.** It runs the git check and the numbers check on the body file. A PreToolUse hook refuses the raw commands. Deterministic. HOST reviews.
+8. **`gh issue close` and `gh issue comment` go through `scripts/issue-say.py`.** It runs the git check and the numbers check on the body file. A PreToolUse hook refuses the raw commands. Deterministic. HOST reviews. **Status 12-14: landed `4f534a45cc`**, with a credential-shape refusal (HOST); live-checked.
 
 **E. Advisory warnings turn into refusals where they predict a red.**
 9. **The ruff format warning moves to pre-push as a refusal** for staged `.py` files. Today it predicts a red Code Quality check and lets the push through anyway. Deterministic. HOST reviews. **Status 12-14: already in place.** `scripts/run-push-gates.sh` runs `ruff format --check .` and refuses; it refused a CIO push on 12-14. Nothing to build.
@@ -153,7 +154,7 @@ Each item below names its surface, what it refuses, how its override is recorded
 **Checks (deterministic, in mail4, CIO's tool; HOST reviews items 11 and 13):**
 11. **Ack on act.** `mail4 send` acks as done, for the sender, every mail id its body cites or its `in_reply_to` names, when that mail was addressed to the sender. The act and the ack become one step. This covers the 490.
 12. **Only owed mail counts.** A mail with no ack required (fyi, reply, ruling-relay cc) is marked read when it's displayed by `read` or `inbox --show`. The unacked count then holds only `requires_ack` mail and direct tasks and decision requests, so the number means something.
-13. **A bound at the day's close.** The STOP step's heartbeat refuses DAY-CLOSED while the seat has more than 10 owed mails older than 24 hours. It prints them, so a pile-up surfaces within a day instead of after a month.
+13. **A bound at the day's close.** The STOP step's heartbeat refuses DAY-CLOSED while the seat has more than 10 owed mails older than 24 hours. It prints them, so a pile-up surfaces within a day instead of after a month. **Status 12-14: landed `e3a6dbc3b3`** as `mail4.py owed` plus a STOP-step rule (duty-cycle-tick v1.71), not the heartbeat: a refused heartbeat would read as a frozen seat.
 14. **One recorded archive for the existing piles:** `mail4 archive --before DATE --role R`. It skips decision requests and tasks (read one by one, as Exec told CXO) and acks the rest in one commit. A ledger file lists every id it archived. That gives CXO and Web a way out without a blind loop.
 
     HOST's custody conditions, adopted:

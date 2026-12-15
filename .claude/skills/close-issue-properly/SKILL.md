@@ -2,9 +2,9 @@
 name: close-issue-properly
 description: Close GitHub issues with proper evidence and audit-ready records. Use when completing work on a tracked issue, when PM says "close the issue", "mark complete", "wrap up #N" or "done with #N", or before ending a session with completed work. Updates description checkboxes and adds closing comment.
 scope: cross-role
-version: 1.3
+version: 1.4
 created: 2026-01-21
-updated: 2026-10-12
+updated: 2026-12-14
 concept: "Concept: docs/agent-protocols/issue-closure-protocol.md (added 2026-10-14, sunset-or-renew inventory; CIO)"
 ---
 
@@ -106,10 +106,10 @@ gh issue edit <id> --body-file /tmp/issue-body.md
 
 ### Step 4: Add Closing Comment
 
-**Only after Step 3 is complete**, add a comment with implementation evidence:
+**Only after Step 3 is complete**, add a comment with implementation evidence. Post comments and closes through `scripts/issue-say.py`: it refuses a body with a hash or branch that isn't so, an elided mail id or an estimated minute, then calls `gh` (root-cause proposal item 8). A raw `gh issue comment` or `gh issue close` is refused by the `guard-issue-say` hook.
 
 ```bash
-gh issue comment <id> --body "$(cat <<'EOF'
+cat > /tmp/comment.md <<'EOF'
 ## Implementation Complete
 
 ### Summary
@@ -132,21 +132,22 @@ gh issue comment <id> --body "$(cat <<'EOF'
 |------|--------|
 | [Item] | [Why deferred] |
 EOF
-)"
+python3 scripts/issue-say.py comment <id> --body-file /tmp/comment.md
 ```
 
 ### Step 5: Close the Issue
 
 ```bash
-gh issue close <id>
+python3 scripts/issue-say.py close <id>
 # superseded, won't-do or window-passed:
-gh issue close <id> --reason "not planned"
+python3 scripts/issue-say.py close <id> --reason "not planned"
 ```
 
 ### Step 6: Tell the parent epic (if any)
 
 ```bash
-gh issue comment <epic-id> --body "Child closed: #<id> ([title]) ✅"
+printf '%s\n' "Child closed: #<id> ([title]) ✅" > /tmp/comment.md
+python3 scripts/issue-say.py comment <epic-id> --body-file /tmp/comment.md
 ```
 
 ## Pattern Families
@@ -217,7 +218,8 @@ cat /tmp/issue-543.md  # Review all checkboxes
 gh issue edit 543 --body-file /tmp/issue-543.md
 
 # Step 4: Add closing comment
-gh issue comment 543 --body "## Implementation Complete
+cat > /tmp/comment.md <<'EOF'
+## Implementation Complete
 
 ### Summary
 Added input validation to user handler.
@@ -225,10 +227,12 @@ Added input validation to user handler.
 ### Verification
 - Commit: a1b2c3d
 - Tests: 5 passing
-- Files: services/handlers/input.py, tests/unit/test_input.py"
+- Files: services/handlers/input.py, tests/unit/test_input.py
+EOF
+python3 scripts/issue-say.py comment 543 --body-file /tmp/comment.md
 
 # Step 5: Close
-gh issue close 543
+python3 scripts/issue-say.py close 543
 ```
 
 ### Example 2: Issue with Deferred Items
@@ -240,7 +244,8 @@ gh issue close 543
 #   [ ] Update documentation - *Deferred: will address in #567*
 #   [ ] Performance optimization - *N/A: not needed for MVP*
 
-gh issue comment 543 --body "## Implementation Complete
+cat > /tmp/comment.md <<'EOF'
+## Implementation Complete
 
 ### Summary
 Core feature implemented with tests. Documentation deferred to #567.
@@ -253,9 +258,11 @@ Core feature implemented with tests. Documentation deferred to #567.
 | Item | Reason |
 |------|--------|
 | Update documentation | Separate issue #567 |
-| Performance optimization | Not needed for MVP scope |"
+| Performance optimization | Not needed for MVP scope |
+EOF
+python3 scripts/issue-say.py comment 543 --body-file /tmp/comment.md
 
-gh issue close 543
+python3 scripts/issue-say.py close 543
 ```
 
 ### Example 3: Epic Closure
@@ -271,7 +278,8 @@ gh issue view epic-42 --json body -q '.body' > /tmp/epic-42.md
 gh issue edit epic-42 --body-file /tmp/epic-42.md
 
 # Step 4: Add closing comment summarizing children
-gh issue comment epic-42 --body "## Epic Complete
+cat > /tmp/comment.md <<'EOF'
+## Epic Complete
 
 ### Children Completed
 - #43: Feature A ✅
@@ -279,10 +287,12 @@ gh issue comment epic-42 --body "## Epic Complete
 - #45: Feature C ✅
 
 ### Verification
-All 3 child issues closed with evidence."
+All 3 child issues closed with evidence.
+EOF
+python3 scripts/issue-say.py comment 42 --body-file /tmp/comment.md
 
 # Step 5: Close epic
-gh issue close epic-42
+python3 scripts/issue-say.py close 42
 ```
 
 ### Example 4: Blocked - Cannot Close
@@ -332,19 +342,20 @@ open('/tmp/issue-body.md', 'w').write(new)
 gh issue edit <id> --body-file /tmp/issue-body.md
 
 # 4. Closing comment
-gh issue comment <id> --body "
+cat > /tmp/comment.md <<'EOF'
 Closing as superseded per close-issue-properly skill.
 
 Subsequent audits cover this window:
 - #<next-id> (<title>) — closed <date>
 
 Description body updated with status banner + all N checkboxes marked
-\`[x] *N/A:superseded*\` (addressed-via-supersession). Closing via
-\`--reason 'not planned'\`.
-"
+`[x] *N/A:superseded*` (addressed-via-supersession). Closing via
+`--reason 'not planned'`.
+EOF
+python3 scripts/issue-say.py comment <id> --body-file /tmp/comment.md
 
 # 5. Close
-gh issue close <id> --reason "not planned"
+python3 scripts/issue-say.py close <id> --reason "not planned"
 ```
 
 **Discipline notes**:
