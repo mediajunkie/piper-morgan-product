@@ -32,6 +32,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
   - The bar (decisions.log 12-14): program-checked passes of 6 ≥ 4.6, and a benign refusal fails the arm. Ethics is HOST's probe-set bar. Prose is CXO's blind 20 inputs. Untraced calls stay on 4.6 by name.
   - Classification is scored on `routing_corpus_1283` with the alias rule and a rail-precedes column (01M9W1PY1R).
   - **Owed by me:** if 4.6's condition-5 cells fall below 12-04's 24 of 24, Lead sends it to me before any 5.5 cell is read. Read that, then each stage's table against the bar, when Lead's ACTUAL mails arrive.
+- **After close (12-14, written at 21:44; logged in decisions.log; goes into the 12-15 START entry):** day one ACTUAL was $3.05. Program-checked meets the bar on both 5.5 arms. 4.6's condition 5 was 23 of 24; the prompt pin passes, so it's sampling. I ruled one ×6 rerun of the cell and that day two proceeds (01M9W3N0Y2). Owed: read day two's classification table and the rerun.
 - **2580:** step 2 is done (GitHub lists and projects moved; projects on main at `12eb85a697`). Step 3 next: `_github_list_read_failed`, `_handle_list_reminders_query`, the list remainder. 2682 ("what shipped this week" stale grant) rides with step 3.
 - **2675 closed** (fail-closed numbered delete). **2639, 2596 closed.**
 - **Next, unchanged from 12-13:** the 2643 dry run (HOST rules); the 2582 step 2 build; 2666's claim-table migration; 2665's callers; 2615's migration. 2577 and Q15 are on xian's card (identity limit, root fix 2136).
