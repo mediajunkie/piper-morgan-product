@@ -14,7 +14,8 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Waiting on reads:**
 - v3 archive DONE 12-14 (Web 495, Lead 537, Exec 1,030; HOST PASS each).
-- Items 6 and 13 LANDED with follow-up `c1f37028ed`; seats told 01M9VJYAFF. Next: item 8 (issue-say route), then item 3.
+- Items 6 and 13 LANDED with follow-up `c1f37028ed`; seats told 01M9VJYAFF.
+- Item 8 in review: `cio/issue-say` `c83f4080d3` (01M9VKA9KR). After landing: tell seats (Lead first), and do a live refusal check. Item 3 at 12-21 START (after the trial's week).
 - CXO's carry-forward date (asked 01M9TWARMV).
 
 **Watch:** `grep config-changed "$(git rev-parse --git-common-dir)/piper-prepush-smoke.log"` was 0 at 12-14 START. No `code_path=CLAUDE.md` gates line yet. The two CLAUDE.md pushes since predate the trigger (`4e04447cda` 12-13 18:33), so this waits on the next CLAUDE.md push. Pard's mail-hold-age arm: CIO and HOST answered option 1; both file inboxes are at MANIFEST only.
