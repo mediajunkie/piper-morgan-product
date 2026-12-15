@@ -27,6 +27,9 @@ never read or written and two seats can't collide. Every read is from origin/mai
   mail4.py ack ... --unread-ok "why"        ack anyway; the reason goes in the ack line (Exec, HOST 12-12)
   mail4.py check [--canary]                 cohort-wide: denominator always printed, overdue listed
   mail4.py stats                            files and commits per message (pilot instrumentation)
+  mail4.py owed [--role R] [--hours 24] [--max 10]   owed mail to a seat (to:, ack required or a task or
+                                            decision request, unacked) older than --hours; exit 1 over --max
+                                            (root-cause proposal item 13: the STOP step's bound)
 
 Exit codes: 0 ok / clean; 1 overdue required-ack messages found; 2 canary failed or bad input;
 3 could not measure (fetch error, no messages scanned). Never a bare all-clear: `check` always
@@ -1201,6 +1204,45 @@ def canary(role):
     return seen and gone, mid
 
 
+OWED_TYPES = ("task", "decision-request")
+
+
+def owed_for(msgs, role, ack, hours):
+    """Mail owed by `role`: addressed to it in `to:` (a cc copy is not owed; 12 of Web's 12 overdue on
+    12-14 were cc copies), an ack required or a task or decision request, not acked, older than `hours`."""
+    return [
+        m
+        for m in msgs
+        if role in (m.get("to") or [])
+        and m["id"] not in ack
+        and (m.get("requires_ack") or m.get("type") in OWED_TYPES)
+        and age_days(m) * 24 > hours
+    ]
+
+
+def cmd_owed(a):
+    """Root-cause proposal item 13: the STOP step writes DAY-CLOSED only while this exits 0."""
+    tip = fetch_tip()
+    role = a.role or my_role()
+    if not role:
+        raise Unmeasured("no role: pass --role, or run on a claude/<role>-cycle branch")
+    msgs = [m for m in all_messages(tip) if m.get("type") != "canary"]
+    owed = sorted(owed_for(msgs, role, acks(tip, role), a.hours), key=lambda m: m["sent_at"])
+    print(
+        f"mail4 owed · role={role} · scanned {len(msgs)} messages; {len(owed)} owed older than "
+        f"{a.hours:g}h (bound {a.max})"
+    )
+    for m in owed:
+        print(f"  {m['id']}  {m['from']}  {m.get('type')}  {age_days(m):.1f}d  {m['subject']}")
+    if len(owed) > a.max:
+        print(
+            f"mail4 owed: over the bound ({len(owed)} > {a.max}): read and answer or ack these before "
+            "DAY-CLOSED (duty-cycle-tick STOP)."
+        )
+        return 1
+    return 0
+
+
 def cmd_check(a):
     tip = fetch_tip()
     roles = load_roles(tip)
@@ -1320,6 +1362,10 @@ def build_parser():
     c.add_argument("--canary", action="store_true")
     c.add_argument("--as", dest="as_role")
     sub.add_parser("stats")
+    o = sub.add_parser("owed")
+    o.add_argument("--role")
+    o.add_argument("--hours", type=float, default=24.0)
+    o.add_argument("--max", type=int, default=10)
     return p
 
 
@@ -1333,6 +1379,7 @@ def main():
             "ack": cmd_ack,
             "check": cmd_check,
             "stats": cmd_stats,
+            "owed": cmd_owed,
         }[a.cmd](a)
     except Unmeasured as e:
         print(f"mail4: NOT MEASURED — {e}", file=sys.stderr)

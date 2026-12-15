@@ -516,3 +516,7 @@ Date 23:37, PM idle → STOP. Final mail-check, append day-close to session + cy
 - `docs/operations/duty-cycle design/canonical-cron-prompt-template-v0.7.md` — the (now thin) cron prompt
 - `docs/operations/duty-cycle design/cron-shape-experiments.md` — per-lane cron-shape variants
 - `.claude/skills/create-session-log/SKILL.md` — invoked by START on a new day
+
+## v1.71 addition: why the idempotence line is short (2026-12-14, CIO)
+
+The v1.69 text read: "A fire is idempotent: running it twice must do no harm. A new step that would double-do something needs a check-before-act guard." A wake can re-enter the loop at any time (a mail wake, a fire, a resume after compaction), so a step that appends, sends or moves must look first. The skill keeps the rule; this keeps the reason.
