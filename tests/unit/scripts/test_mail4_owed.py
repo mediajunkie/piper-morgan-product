@@ -86,3 +86,22 @@ def test_no_role_is_not_measured(m4, monkeypatch):
     monkeypatch.setattr(m4, "my_role", lambda: None)
     with pytest.raises(m4.Unmeasured):
         m4.cmd_owed(argparse.Namespace(role=None, hours=24.0, max=10))
+
+
+def test_check_and_owed_share_one_predicate(m4, monkeypatch, capsys):
+    """Arch 01M9VH4TFR: check drops cc copies from overdue; one predicate, so the two can't drift."""
+    cc_copy = dict(msg("CC", 48, to=("arch",), cc=("web",), typ="task", ack=True), due="2026-12-12")
+    mine = dict(msg("TO", 48, to=("web",), typ="task", ack=True), due="2026-12-12")
+    monkeypatch.setattr(m4, "fetch_tip", lambda: "tip")
+    monkeypatch.setattr(
+        m4, "load_roles", lambda tip: {"web": {"pilot": True}, "arch": {"pilot": True}}
+    )
+    monkeypatch.setattr(m4, "all_messages", lambda tip: [cc_copy, mine])
+    monkeypatch.setattr(m4, "acks", lambda tip, role: set())
+    monkeypatch.setattr(m4, "last_canary", lambda every, r: None)
+    monkeypatch.setattr(m4, "last_ack", lambda tip, r: None)
+    m4.cmd_check(argparse.Namespace(canary=False, as_role=None))
+    out = capsys.readouterr().out
+    assert "OVERDUE web: TO" in out and "OVERDUE web: CC" not in out
+    assert "OVERDUE arch: CC" in out
+    assert m4.owes(cc_copy, "web", set()) is False and m4.owes(mine, "web", set()) is True

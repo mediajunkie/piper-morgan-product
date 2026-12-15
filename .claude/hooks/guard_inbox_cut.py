@@ -8,7 +8,8 @@ A listing cut by `head` or `tail` reads like a whole one. Three seats read their
 12-02 alone, and wrote "nothing new" over mail they never saw. `mail4.py read` already refuses an
 ack after a piped read; this covers the listing.
 
-Refused: in one pipeline, an inbox listing followed by a `head` or `tail` stage. An inbox listing is
+Refused: in one pipeline, an inbox listing followed by a `head` or `tail` stage, or the same cut
+by `sed -n`, `grep -m` or awk on `NR` (Arch 01M9VH4MET). An inbox listing is
 `mail4.py inbox`, or `ls`, `find` or `git ls-tree` naming a `mailboxes/.../inbox` path. Quoted text
 stays inside its word (shell tokenizing), so a log line or a commit message that quotes such a
 command is not judged. Silent on input it can't parse (fails open).
@@ -23,7 +24,7 @@ OPERATORS = set(";|&\n")
 LISTERS = {"ls", "find"}
 
 
-HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
+HEREDOC = re.compile(r"(?<!<)<<(?!<)-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 
 
 def without_heredoc_bodies(command):
@@ -86,7 +87,25 @@ def is_listing(stage):
 
 
 def is_cut(stage):
-    return bool(stage) and stage[0].rsplit("/", 1)[-1] in ("head", "tail")
+    """head or tail; and the same cut by other tools (Arch 01M9VH4MET): `sed -n`, `grep -m`, awk on NR."""
+    if not stage:
+        return False
+    prog = stage[0].rsplit("/", 1)[-1]
+    if prog in ("head", "tail"):
+        return True
+    if prog == "sed":
+        return any(
+            w == "-n" or (w.startswith("-") and not w.startswith("--") and "n" in w)
+            for w in stage[1:]
+        )
+    if prog == "grep":
+        return any(
+            w == "-m" or w.startswith("--max-count") or (w.startswith("-m") and w[2:].isdigit())
+            for w in stage[1:]
+        )
+    if prog in ("awk", "gawk"):
+        return any("NR" in w for w in stage[1:])
+    return False
 
 
 def refused(command):
