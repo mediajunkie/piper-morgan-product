@@ -1,0 +1,174 @@
+"""issue-say.py: the checked route for issue comments and closes (root-cause proposal item 8, CIO 12-14).
+
+Pinned: a body with an elided mail id, an estimated minute, or git state that isn't so is refused
+and gh is never called; --git-unchecked REASON posts with a footer; a clean body posts once with the
+right gh command; close without a body closes; --evidence warns, never refuses.
+"""
+
+import importlib.util
+import types
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+@pytest.fixture
+def say():
+    spec = importlib.util.spec_from_file_location("issue_say", ROOT / "scripts" / "issue-say.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture
+def m4(say, monkeypatch):
+    m = say.load_mail4()
+    monkeypatch.setattr(m, "git_state_problems", lambda text: ([], []))
+    return m
+
+
+class Gh:
+    def __init__(self, rc=0):
+        self.calls, self.rc, self.bodies = [], rc, []
+
+    def __call__(self, cmd):
+        self.calls.append(cmd)
+        if "--body-file" in cmd:
+            self.bodies.append(Path(cmd[cmd.index("--body-file") + 1]).read_text())
+        return types.SimpleNamespace(returncode=self.rc)
+
+
+def body(tmp_path, text):
+    f = tmp_path / "b.md"
+    f.write_text(text)
+    return str(f)
+
+
+def test_a_clean_comment_posts_once(say, m4, tmp_path):
+    gh = Gh()
+    assert (
+        say.main(["comment", "2660", "--body-file", body(tmp_path, "Served on beta.\n")], gh, m4)
+        == 0
+    )
+    assert gh.calls[0][:4] == ["gh", "issue", "comment", "2660"] and "--repo" in gh.calls[0]
+    assert gh.bodies == ["Served on beta.\n"]
+
+
+@pytest.mark.parametrize(
+    "text,word",
+    [
+        ("Per 01M9VH2WHW… this is done.", "elided mail id"),
+        ("Deployed at ~14:3x today.", "clock rule"),
+    ],
+)
+def test_refused_bodies_never_reach_gh(say, m4, tmp_path, capsys, text, word):
+    gh = Gh()
+    assert say.main(["comment", "1", "--body-file", body(tmp_path, text)], gh, m4) == 2
+    assert gh.calls == [] and word in capsys.readouterr().err
+
+
+def test_git_state_refuses_unless_unchecked_with_a_reason(say, m4, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(
+        m4, "git_state_problems", lambda text: (["no repo here has commit deadbeef12"], [])
+    )
+    gh = Gh()
+    f = body(tmp_path, "Fixed in deadbeef12.\n")
+    assert say.main(["comment", "1", "--body-file", f], gh, m4) == 2 and gh.calls == []
+    assert "NOT POSTED (git-state check)" in capsys.readouterr().err
+    assert say.main(["comment", "1", "--body-file", f, "--git-unchecked", " "], gh, m4) == 2
+    assert (
+        say.main(
+            ["comment", "1", "--body-file", f, "--git-unchecked", "in the website repo"], gh, m4
+        )
+        == 0
+    )
+    assert (
+        "Git state not confirmed here (no repo here has commit deadbeef12); reason: in the website repo"
+        in gh.bodies[0]
+    )
+
+
+def test_close_with_and_without_a_body(say, m4, tmp_path):
+    gh = Gh()
+    assert say.main(["close", "7", "--reason", "completed"], gh, m4) == 0
+    assert gh.calls[0][:4] == ["gh", "issue", "close", "7"] and gh.calls[0][-2:] == [
+        "--reason",
+        "completed",
+    ]
+    assert (
+        say.main(["close", "8", "--body-file", body(tmp_path, "Done: 3 of 3 rows.\n")], gh, m4) == 0
+    )
+    # Arch 01M9VKW5R7: the note goes as a comment from the file, then a bare close.
+    assert [c[:4] for c in gh.calls[1:]] == [
+        ["gh", "issue", "comment", "8"],
+        ["gh", "issue", "close", "8"],
+    ]
+    assert gh.bodies == ["Done: 3 of 3 rows.\n"] and "--comment" not in gh.calls[2]
+
+
+def test_a_failed_comment_stops_the_close(say, m4, tmp_path):
+    gh = Gh(rc=1)
+    assert say.main(["close", "9", "--body-file", body(tmp_path, "note\n")], gh, m4) == 1
+    assert len(gh.calls) == 1
+
+
+def test_the_temp_file_is_removed_when_gh_is_missing(say, m4, tmp_path, monkeypatch):
+    made = []
+    real = say.tempfile.NamedTemporaryFile
+
+    def tracking(*a, **k):
+        f = real(*a, **k)
+        made.append(f.name)
+        return f
+
+    monkeypatch.setattr(say.tempfile, "NamedTemporaryFile", tracking)
+
+    def no_gh(cmd):
+        raise FileNotFoundError("gh")
+
+    with pytest.raises(FileNotFoundError):
+        say.main(["comment", "1", "--body-file", body(tmp_path, "ok\n")], no_gh, m4)
+    assert made and not Path(made[0]).exists()
+
+
+def test_comment_needs_a_body_and_dry_run_posts_nothing(say, m4, tmp_path):
+    gh = Gh()
+    assert say.main(["comment", "1"], gh, m4) == 2
+    assert (
+        say.main(["comment", "1", "--body-file", body(tmp_path, "ok\n"), "--dry-run"], gh, m4) == 0
+    )
+    assert gh.calls == []
+
+
+def test_evidence_warns_and_still_posts(say, m4, tmp_path, capsys):
+    ev = tmp_path / "ev.txt"
+    ev.write_text("passed: 581\n")
+    gh = Gh()
+    f = body(tmp_path, "581 passed and 26 skipped.\n")
+    assert say.main(["comment", "1", "--body-file", f, "--evidence", str(ev)], gh, m4) == 0
+    err = capsys.readouterr().err
+    assert "1 found in no evidence file: 26" in err and len(gh.calls) == 1
+
+
+def test_a_gh_failure_is_exit_1(say, m4, tmp_path):
+    assert say.main(["comment", "1", "--body-file", body(tmp_path, "ok\n")], Gh(rc=1), m4) == 1
+
+
+def test_a_credential_shape_is_refused_and_never_echoed(say, m4, tmp_path, capsys):
+    """HOST 01M9VKCJ99: the issue surface gets the check mail-send already has."""
+    key = "ghp_" + "Ab3" * 10
+    gh = Gh()
+    assert (
+        say.main(["comment", "1", "--body-file", body(tmp_path, f"token {key} works\n")], gh, m4)
+        == 2
+    )
+    err = capsys.readouterr().err
+    assert gh.calls == [] and "credential-shaped" in err and "ghp_…3Ab3" in err and key not in err
+
+
+def test_a_masked_form_and_a_lowercase_name_pass(say, m4, tmp_path):
+    gh = Gh()
+    f = body(tmp_path, "the key ghp_…WXYZ was rotated; sk-learning-rate-schedule-name is a name\n")
+    assert say.main(["comment", "1", "--body-file", f], gh, m4) == 0
