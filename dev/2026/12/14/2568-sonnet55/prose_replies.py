@@ -266,6 +266,22 @@ def blind(out_dir: Path, labels, seed: int):
                     "",
                 ]
             )
+    # CXO (mail 01M9W1Y8B1): the text the reference handler read, beside the page, so
+    # "the chapter does not say it" can be checked. The handler extracts the first five
+    # pages and sends the first 3,000 characters of that; both limits are its own. This
+    # file names real people and stays in the folder.
+    from services.analysis.document_analyzer import extract_document_text
+
+    extract = extract_document_text(
+        (FIXTURES / REFERENCE_FILE).read_bytes(), filename=REFERENCE_FILE, max_pages=5
+    )[:3000]
+    (out_dir / "reference-source.txt").write_text(extract)
+    lines[4:4] = [
+        "The three reference questions were answered from `reference-source.txt` in this "
+        "folder: the first 3,000 characters of the chapter's first five pages, which is "
+        "all the handler sends.",
+        "",
+    ]
     (out_dir / "blind.md").write_text("\n".join(lines) + "\n")
     (out_dir / "key.json").write_text(json.dumps(key, indent=1))
     print("wrote", out_dir / "blind.md", "and", out_dir / "key.json")
@@ -293,5 +309,9 @@ if __name__ == "__main__":
         raise SystemExit(0)
     from dev_key_binding import developer_keys_bound
 
-    with developer_keys_bound(providers=("anthropic",), max_usd=args.max_usd, require=True):
+    # 34 model calls make the 20 replies: 8 floor, 3 summary, 14 map (light tier), 3 reduce,
+    # 3 comparison, 3 reference. Counted offline with a stand-in client, 12-14.
+    with developer_keys_bound(
+        providers=("anthropic",), max_usd=args.max_usd, planned_calls=34, require=True
+    ):
         asyncio.run(run(args.label, _outside_repo(Path(args.out_dir))))

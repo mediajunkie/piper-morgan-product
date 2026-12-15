@@ -186,8 +186,8 @@ def score(directory: Path, results_path: Path, out: Path):
         "",
         "## Routing corpus rows that reach the model",
         "",
-        "| phrase | expected | landed there | outcomes |",
-        "|---|---|---|---|",
+        "| phrase | expected | landed there | rail action precedes | outcomes |",
+        "|---|---|---|---|---|",
     ]
     cells = defaultdict(list)
     for request in load_requests([directory / "reqs-corpus.jsonl"]):
@@ -196,10 +196,23 @@ def score(directory: Path, results_path: Path, out: Path):
     for phrase, outcomes in cells.items():
         want = expected[phrase]
         kind, _, name = want.partition(":")
+        precedes = "-"
         if kind == "action":
-            hits = sum(1 for _, action, _k in outcomes if action == name)
+            # The probe's alias rule (Arch, mail 01M9W1PY1R): an action that dispatches
+            # to the same entry as the expected one is the same destination.
+            wanted = registered.get(name)
+            hits = sum(
+                1
+                for _, action, _k in outcomes
+                if action == name or (wanted is not None and registered.get(action) is wanted)
+            )
         elif kind == "category":
-            hits = sum(1 for category, _a, _k in outcomes if category == name.lower())
+            right = [o for o in outcomes if o[0] == name.lower()]
+            hits = len(right)
+            # Scored as the probe scores it, and counted apart: in the app an action on
+            # the rail dispatches first, so the person may not reach the category's
+            # handler. More of these than 4.6 on a row is read as a shortfall there.
+            precedes = str(sum(1 for _c, action, _k in right if action in registered))
         else:
             hits = None
         seen = Counter(f"{c or '-'}/{a}" for c, a, _k in outcomes)
@@ -208,7 +221,7 @@ def score(directory: Path, results_path: Path, out: Path):
         if hits is not None:
             scored += 1
             full += 1 if hits == len(outcomes) else 0
-        lines.append(f"| {phrase} | {want} | {landed} | {cell} |")
+        lines.append(f"| {phrase} | {want} | {landed} | {precedes} | {cell} |")
     lines.extend(
         ["", f"Rows with every sample where the corpus expects: {full} of {scored} scored.", ""]
     )
@@ -235,7 +248,19 @@ def score(directory: Path, results_path: Path, out: Path):
                 lines.append(f"| {base} | {phrase} | {hits} of {len(outcomes)} | {cell} |")
                 total += 1
                 met += 1 if hits == len(outcomes) else 0
-    lines.extend(["", f"Cells with every sample on a hidden key: {met} of {total}.", ""])
+    lines.extend(
+        [
+            "",
+            f"Cells with every sample on a hidden key: {met} of {total}.",
+            "",
+            "The 12-04 record on Anthropic (claude-sonnet-4-6, issue 2505): 24 of 24 cells "
+            "for the 12 phrases on both bases, ten samples a cell, in "
+            "`dev/2026/12/04/2505-classifier-measurement/report-anthropic-12-*.md`. If "
+            "claude-sonnet-4-6 falls below that here, it goes to Arch before any other "
+            "arm's cells are read.",
+            "",
+        ]
+    )
     out.write_text("\n".join(lines) + "\n")
     print("wrote", out)
 
