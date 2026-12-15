@@ -177,8 +177,7 @@
     .auth-container input:not([type="hidden"]),
     .auth-container select {
         min-height: 44px;
-        /* !important: two setup fields set 14px in a style attribute, which no selector outranks. */
-        font-size: 16px !important; /* token-lint-allow: the zoom threshold is 16 CSS px, whatever the root size (2618) */
+        font-size: 16px; /* token-lint-allow: the zoom threshold is 16 CSS px, whatever the root size (2618) */
         box-sizing: border-box;
     }
 

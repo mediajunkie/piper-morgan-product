@@ -516,3 +516,14 @@ Date 23:37, PM idle → STOP. Final mail-check, append day-close to session + cy
 - `docs/operations/duty-cycle design/canonical-cron-prompt-template-v0.7.md` — the (now thin) cron prompt
 - `docs/operations/duty-cycle design/cron-shape-experiments.md` — per-lane cron-shape variants
 - `.claude/skills/create-session-log/SKILL.md` — invoked by START on a new day
+
+## v1.71 addition: why the idempotence line is short (2026-12-14, CIO)
+
+The v1.69 text read: "A fire is idempotent: running it twice must do no harm. A new step that would double-do something needs a check-before-act guard." A wake can re-enter the loop at any time (a mail wake, a fire, a resume after compaction), so a step that appends, sends or moves must look first. The skill keeps the rule; this keeps the reason.
+
+## v1.71: two anti-pattern rows removed, and where each rule lives now (2026-12-14, CIO; HOST 01M9VH331F)
+
+- "Log work in the cycle-log scratch / Log in the session log, the one record": the rule stands in the State files table, whose `cycle-log-{role}-{date}.md` row says "optional private scratch, never a logging surface".
+- "Arm a session cron on a LaunchAgent seat / Change the registry; Pard regenerates": the rule stands in "The prompt holds constants only" ("Create no session cron") and in Step 7 ("Never arm a session cron to change cadence").
+
+No rule was cut; the rows restated these.
