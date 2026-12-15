@@ -189,6 +189,16 @@ def github_read_failed_way_on(read_failed) -> Optional[str]:
     return GITHUB_STALE_TOKEN_REPLY
 
 
+def github_reconnect_line(stored_reason: Optional[str]) -> str:
+    """Issue 2687 (CXO): the reconnect line for a GitHub connection known to need
+    reconnecting, from the binding's stored ``status_reason``. The same two constants
+    ``github_read_failed_way_on`` returns, so a setup ask and a list ask say the same
+    thing for the same state."""
+    if stored_reason == REASON_CUTOVER:
+        return GITHUB_CUTOVER_STALE_REPLY
+    return GITHUB_STALE_TOKEN_REPLY
+
+
 def github_write_refusal_reply(degradation) -> str:
     """#2379: the line for a WRITE that was refused before it was fired. The App not
     being on the repository has its own write wording; every other state reads as
