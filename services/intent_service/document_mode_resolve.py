@@ -29,6 +29,7 @@ from typing import Any, Dict, Optional
 import structlog
 
 from services.llm.request_key import LLMKeyRequiredError
+from services.utils.model_json import without_code_fence
 
 logger = structlog.get_logger()
 
@@ -64,10 +65,7 @@ class DocumentMode:
 def parse_mode(reply: str) -> DocumentMode:
     """Strict parse: one JSON object with a ``mode`` key whose value is "fact" or
     "whole". Anything else raises (the caller turns it into ``failed``)."""
-    body = (reply or "").strip()
-    if body.startswith("```"):
-        kept = [ln for ln in body.split("\n") if not ln.strip().startswith("```")]
-        body = "\n".join(kept).strip()
+    body = without_code_fence((reply or "").strip())
     parsed = json.loads(body)
     if not isinstance(parsed, dict):
         raise ValueError(f"mode reply is not an object: {type(parsed).__name__}")

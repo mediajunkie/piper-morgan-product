@@ -35,6 +35,7 @@ from typing import Any, Dict, Optional
 import structlog
 
 from services.llm.request_key import LLMKeyRequiredError
+from services.utils.model_json import without_code_fence
 
 logger = structlog.get_logger()
 
@@ -77,12 +78,9 @@ class TodoSelection:
 
 
 def _json_object(text: str) -> Dict[str, Any]:
-    """The reply's one JSON object: bare, or inside a fenced block. Raises
+    """The reply's one JSON object: bare, or as one whole code fence (issue 2537). Raises
     ``json.JSONDecodeError`` / ``ValueError`` on anything else."""
-    body = (text or "").strip()
-    if body.startswith("```"):
-        kept = [ln for ln in body.split("\n") if not ln.strip().startswith("```")]
-        body = "\n".join(kept).strip()
+    body = without_code_fence((text or "").strip())
     parsed = json.loads(body)
     if not isinstance(parsed, dict):
         raise ValueError(f"selector reply is not an object: {type(parsed).__name__}")

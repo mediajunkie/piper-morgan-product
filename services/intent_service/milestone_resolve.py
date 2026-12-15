@@ -36,6 +36,7 @@ from typing import Any, Dict, List, Optional
 import structlog
 
 from services.llm.request_key import LLMKeyRequiredError
+from services.utils.model_json import without_code_fence
 from services.utils.text_sanitation import display_title
 
 logger = structlog.get_logger()
@@ -106,12 +107,9 @@ def build_resolver_prompt(message: str, candidates: List[Dict[str, Any]]) -> str
 
 
 def _json_object(text: str) -> Dict[str, Any]:
-    """The reply's one JSON object: bare, or inside a fenced block. Raises
+    """The reply's one JSON object: bare, or as one whole code fence (issue 2537). Raises
     ``json.JSONDecodeError`` / ``ValueError`` on anything else."""
-    body = (text or "").strip()
-    if body.startswith("```"):
-        kept = [ln for ln in body.split("\n") if not ln.strip().startswith("```")]
-        body = "\n".join(kept).strip()
+    body = without_code_fence((text or "").strip())
     parsed = json.loads(body)
     if not isinstance(parsed, dict):
         raise ValueError(f"resolver reply is not an object: {type(parsed).__name__}")
