@@ -42,6 +42,14 @@ from services.integrations.principal_test_results import get_test_result_store
 # #2072: binding states, by value, so this module does not import the connector enum at
 # module import time (it is imported lazily inside the DB-touching helpers).
 _BOUND = "bound"
+# Issue 2689 (Arch and CXO, 2026-12-15): ``unreachable`` is one of ADR-070 D5's four
+# binding states and has NO WRITER today (connect writes ``bound``, disconnect ``unbound``,
+# a rejected grant or the App cutover ``stale``). It stays in this set so that a future
+# writer's state never reads as connected. Whoever adds that writer also gives the state
+# its own words, which CXO ruled in
+# https://github.com/mediajunkie/piper-morgan-product/issues/2689 : "I couldn't reach
+# GitHub just now. Try again in a moment. If it keeps failing, reconnect GitHub in
+# Settings, under Integrations." Until then the reconnect line would be said for it.
 _BROKEN_BINDING_STATES = frozenset({"stale", "unreachable"})
 
 logger = structlog.get_logger()
