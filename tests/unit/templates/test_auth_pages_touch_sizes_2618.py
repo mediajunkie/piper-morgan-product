@@ -37,8 +37,10 @@ def test_fields_are_44px_tall_with_16px_text():
     block = _touch_block()
     rule = _rule(block, '.auth-container input:not([type="hidden"]),\n    .auth-container select')
     assert "min-height: 44px;" in rule
-    # !important, because setup.html sets 14px on two fields in a style attribute
-    assert "font-size: 16px !important;" in rule
+    # Issue 2627: no !important. It was there only because setup.html set 14px on two
+    # fields in a style attribute; they take a class now (pinned below).
+    assert "font-size: 16px;" in rule
+    assert "!important" not in rule
     assert "box-sizing: border-box;" in rule  # the 44 includes padding and border
 
 
@@ -77,3 +79,34 @@ def test_no_page_rule_caps_a_control_below_the_touch_size(page):
     assert heights == [], heights
     inline = re.findall(r'style="[^"]*(?<![-\w])(?:max-)?height:[^"]*"', html)
     assert inline == [], inline
+
+
+def test_no_field_on_these_pages_sets_small_text_in_a_style_attribute_2627():
+    """A style attribute outranks every selector, so the touch block's 16px cannot
+    reach a field that sets a smaller size there (it took !important before). A field
+    takes a size under 16px from a class, never from a style attribute. The provider
+    select on the setup page sets 1rem in a style attribute, which is not smaller."""
+    for page in PAGES:
+        html = (ROOT / "templates" / page).read_text("utf-8")
+        tags = re.findall(r"<(?:input|select|textarea)\b[^>]*>", html)
+        assert tags, page
+        for tag in tags:
+            size = re.search(r'style="[^"]*font-size:\s*([^;"]+)', tag)
+            if not size:
+                continue
+            value = size.group(1).strip()
+            px = re.fullmatch(r"(\d+(?:\.\d+)?)px", value)
+            rem = re.fullmatch(r"(\d+(?:\.\d+)?)rem", value)
+            assert px or rem, (page, tag)  # a unit this test cannot compare: read it
+            assert (float(px.group(1)) >= 16) if px else (float(rem.group(1)) >= 1), (page, tag)
+
+
+def test_the_two_setup_project_fields_take_a_class_2627():
+    html = (ROOT / "templates" / "setup.html").read_text("utf-8")
+    for field in ("setup-project-name", "setup-github-repo"):
+        tag = re.search(r'<input\b[^>]*id="' + field + r'"[^>]*>', html)
+        assert tag, field
+        assert 'class="setup-project-input"' in tag.group(0)
+        assert "style=" not in tag.group(0)
+    # its rule is less specific than the touch block's, so 16px wins on a phone
+    assert ".slack-config-section .setup-project-input {" in html

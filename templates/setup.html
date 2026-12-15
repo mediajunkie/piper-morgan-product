@@ -175,6 +175,16 @@
         margin-bottom: 8px;
         font-size: 14px;
       }
+      /* Issue 2627: the two project fields took these from a style attribute, which no
+         selector outranks; auth.css needed !important to reach 16px text on a phone. */
+      .slack-config-section .setup-project-input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
       .slack-config-section .config-input:focus {
         border-color: #4a154b;
         outline: none;
@@ -786,7 +796,7 @@
               type="text"
               id="setup-project-name"
               placeholder="e.g., My App, Backend API"
-              style="width: 100%; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; margin-bottom: 8px"
+              class="setup-project-input"
             />
           </div>
           <div class="form-group">
@@ -800,7 +810,7 @@
               type="text"
               id="setup-github-repo"
               placeholder="e.g., owner/repo-name"
-              style="width: 100%; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; margin-bottom: 8px"
+              class="setup-project-input"
             />
             <small>Format: owner/repository-name</small>
           </div>
