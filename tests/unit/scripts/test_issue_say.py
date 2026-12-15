@@ -124,3 +124,21 @@ def test_evidence_warns_and_still_posts(say, m4, tmp_path, capsys):
 
 def test_a_gh_failure_is_exit_1(say, m4, tmp_path):
     assert say.main(["comment", "1", "--body-file", body(tmp_path, "ok\n")], Gh(rc=1), m4) == 1
+
+
+def test_a_credential_shape_is_refused_and_never_echoed(say, m4, tmp_path, capsys):
+    """HOST 01M9VKCJ99: the issue surface gets the check mail-send already has."""
+    key = "ghp_" + "Ab3" * 10
+    gh = Gh()
+    assert (
+        say.main(["comment", "1", "--body-file", body(tmp_path, f"token {key} works\n")], gh, m4)
+        == 2
+    )
+    err = capsys.readouterr().err
+    assert gh.calls == [] and "credential-shaped" in err and "ghp_…3Ab3" in err and key not in err
+
+
+def test_a_masked_form_and_a_lowercase_name_pass(say, m4, tmp_path):
+    gh = Gh()
+    f = body(tmp_path, "the key ghp_…WXYZ was rotated; sk-learning-rate-schedule-name is a name\n")
+    assert say.main(["comment", "1", "--body-file", f], gh, m4) == 0

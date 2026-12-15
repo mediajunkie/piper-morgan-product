@@ -13,6 +13,8 @@ says; this runs the same checks on what an issue comment says, then posts it:
   reason and what failed in a footer, as mail4 does;
 - an elided mail id (`01M9…`) is refused: cite one in full or by its first 10 characters;
 - an estimated minute outside backticks is refused (the clock rule);
+- a credential-shaped string is refused, by `scripts/secret_shapes.py`, the repo's one list
+  (HOST 01M9VKCJ99); the refusal names it masked, never whole;
 - `--evidence FILE ...` warns about each number in the body found in none of the files (the
   numbers trial, mail4's; a warning, never a refusal).
 
@@ -32,6 +34,9 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import secret_shapes  # noqa: E402  the repo's one list of credential shapes (HOST 01M9VKCJ99)
+
 REPO_DEFAULT = "mediajunkie/piper-morgan-product"
 
 
@@ -42,12 +47,31 @@ def load_mail4():
     return mod
 
 
+def credential_shapes(body):
+    """Masked forms of each credential-shaped string in ``body`` (never the string itself)."""
+    found = []
+    for pat in (secret_shapes.PREFIXED_KEY, secret_shapes.EXTRA_KEY):
+        for m in pat.finditer(body):
+            k = m.group(0)
+            if not secret_shapes.is_identifier(k):
+                masked = f"{k[:4]}…{k[-4:]}"
+                if masked not in found:
+                    found.append(masked)
+    return found
+
+
 def problems_in(m4, body):
     """(refusals, git_problems, notes): what stops the post outright, what --git-unchecked may pass, what wasn't checked."""
     refusals, notes = [], []
     clock = m4.clock_refusal("issue-say", body)
     if clock:
         refusals.append(clock)
+    keys = credential_shapes(body)
+    if keys:
+        refusals.append(
+            f"issue-say: the body holds {len(keys)} credential-shaped string(s) "
+            f"({', '.join(keys)}). An issue is public: mask it as `ABCD…WXYZ` (CLAUDE.md hard rule 3)."
+        )
     cut = m4.CUT_ID.findall(body)
     if cut:
         refusals.append(
