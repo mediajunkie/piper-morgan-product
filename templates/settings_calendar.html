@@ -764,9 +764,12 @@
           }
           const data = await response.json();
           // #2281 (b): Google returns to the callback's host; start Connect there.
-          if (data.switch_host_url) { window.location.href = data.switch_host_url; return; }
-          if (!data.auth_url) throw new Error('No authorization URL returned');
-          window.location.href = data.auth_url;  // → Google consent screen
+          // Issue 2639: only an http(s) address is followed; anything else reads as none.
+          const switchUrl = PiperAddress.http(data.switch_host_url);
+          if (switchUrl) { window.location.href = switchUrl; return; }
+          const authUrl = PiperAddress.http(data.auth_url);
+          if (!authUrl) throw new Error('No authorization URL returned');
+          window.location.href = authUrl;  // → Google consent screen
         } catch (error) {
           console.error('Connect failed:', error);
           Toast.show('error', 'Connection Failed', error.message);

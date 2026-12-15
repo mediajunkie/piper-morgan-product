@@ -519,7 +519,10 @@ class TestComingSoonPlaceholder1635:
         assert "e.target.closest('.radar-card[data-ref]')" in history_html
         assert "if (type === 'Conversation') {" in history_html
         assert "options.onSelect({ id: ref })" in history_html  # resume the chat
-        assert "window.open(ref, '_blank', 'noopener')" in history_html  # work item
+        # work item: issue 2639, opened only when the stored address is http(s)
+        assert "const workUrl = PiperAddress.http(ref);" in history_html
+        assert "if (workUrl) window.open(workUrl, '_blank', 'noopener');" in history_html
+        assert "window.open(ref," not in history_html
         assert "window.location.href = '/documents'" in history_html  # document
 
     def test_radar_card_keyboard_navigable(self, history_html):

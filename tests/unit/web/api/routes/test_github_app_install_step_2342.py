@@ -1040,8 +1040,11 @@ class TestCardSource:
         source = self._source()
         note = source.index("note.textContent = data.note;")
         block = source[note : source.index("if (wasNotInstalled && !prefsLoadFailed) {", note)]
-        assert "if (data.install_url) {" in block
-        assert "add.href = data.install_url;" in block
+        # Issue 2639: the address is a link only when it is http(s).
+        assert "const addUrl = PiperAddress.http(data.install_url);" in block
+        assert "if (addUrl) {" in block
+        assert "add.href = addUrl;" in block
+        assert "add.href = data.install_url" not in block
         assert "add.textContent = 'Add another repository';" in block
         assert "add.id = 'github-app-add-repository-link';" in block
         assert "add.target = '_blank';" in block and "add.rel = 'noopener';" in block

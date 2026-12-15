@@ -1045,6 +1045,8 @@ def draw(
     shared = (ROOT / "web" / "static" / "js" / "escape.js").read_text(encoding="utf-8")
     # The page's own <script src> before its inline script (templates/integrations.html).
     shared += (ROOT / "web" / "static" / "js" / "api-error-parser.js").read_text(encoding="utf-8")
+    # Issue 2639: the address check the cards' links and the connect step go through.
+    shared += (ROOT / "web" / "static" / "js" / "safe-address.js").read_text(encoding="utf-8")
     js = f"const INPUT = {json.dumps(given)};\n" + harness + shared + offered + script + run
     done = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=60)
     if done.returncode != 0:
