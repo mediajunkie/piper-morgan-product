@@ -167,7 +167,8 @@ marked accordingly rather than silently dropped.*
 | Item | Trigger | Filed |
 |---|---|---|
 | Issue 2528 (CLOSED 2026-12-12, 3a9ad88034) | Carry only: send CXO the privacy draft line 89 (says a server-side model key is set) when the 2063 packet reaches that file | **Filed**: 2026-12-12 |
-| Issue 2474 self-hosted first account is admin | Guide wording after Lead's build lands, CXO then HOST read | **Filed**: 2026-12-04 |
+| Issue 2474 self-hosted first account is admin. Lead ticked 10 of 11 rows 12-14. Last row left open: at the 2533 run, quote on the issue that the first account is shown as admin and that the Invites page opens for it | The 2533 run happens (xian's hand via Exec; no time named) | **Filed**: 2026-12-04 |
+| Issue 2533 clean-machine run with a second device. Owner label moved from Lead to Docs 12-14 (Lead mail 01M9VSXS53). Left: the guide section and the run itself, with xian. VM piper-clean held for it (9.4 GB). Quote the admin and Invites reads on issue 2474 in the same run | xian sets a time through Exec; Lead asked Exec 12-14 whether the run is on his card or parked | **Filed**: 2026-12-14 |
 | Issue 2609 ONE-RECORD-PER-CHANGE trial (Docs with CIO) | Sprint 5 opens, CIO and Docs agree the trial's record | **Filed**: 2026-12-10 |
 | Issue 2532 self-host release channel. Script on main (6346af22ce). Guide section LANDED 12-12 with CXO's words and the not-yet-tested note. Left: the tested run from v0.9.0.0 to v0.9.0.1 with migrations (first step runs the script from the tag), then remove the note and tell CXO and Lead. Keep the SELF_HOST_UPDATE_REMOTE hook out | The first tag v0.9.0.1 exists (PZ prepares the line, xian pushes it after HOST reads the ruleset, after tomorrow's promotion at the earliest). Run it the same fire | **Filed** 2026-12-12 |
 
