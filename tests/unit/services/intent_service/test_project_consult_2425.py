@@ -556,7 +556,9 @@ def test_corpus_dry_run_makes_no_call_and_prints_the_plan(monkeypatch, capsys):
     # two document-question rows; 636 with 2539's.
     # 643: +2, issue 2660's hyphen-spelling list rows ("show all my to-dos", "show my
     # completed to-dos").
-    assert rc == 0 and total == 643
+    # 647: +4, issue 2691's yes/no connection rows ("is github connected?" and three
+    # siblings), 2026-12-15.
+    assert rc == 0 and total == 647
     assert out == [
         f"rows: {total}",
         f"planned main calls: {total}",
