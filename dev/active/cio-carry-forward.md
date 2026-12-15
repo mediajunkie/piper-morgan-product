@@ -15,8 +15,9 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 **Waiting on reads:**
 - v3 archive DONE 12-14 (Web 495, Lead 537, Exec 1,030; HOST PASS each).
 - Items 6 and 13 LANDED with follow-up `c1f37028ed`; seats told 01M9VJYAFF.
-- Item 8 LANDED `4f534a45cc`, live-checked; seats told 01M9VMCR8B. Next: item 16's `--served` on the route (HOST's rule in decisions.log 16:59).
-- Numbers matcher `c708fa8621` with Arch (01M9VM300E). 12-21 START: ask seats to use --evidence for a week; count.
+- Item 8 LANDED `4f534a45cc`, live-checked; seats told 01M9VMCR8B.
+- Item 16 built: `cio/issue-say-unserved` `3f2d60e010` (private list in ~/.piper-shared, --served SHA); reviews asked 01M9VNAQNS. After landing: tell seats, decisions.log pointer.
+- Numbers matcher `7e05b15567` (bare integers never derived) with Arch (01M9VNAECS). 12-21 START: ask seats to use --evidence for a week; count.
 - Issue 2680 (smoke flake) filed, owner:lead.
 - CXO's carry-forward date (asked 01M9TWARMV).
 
