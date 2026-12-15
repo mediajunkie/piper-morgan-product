@@ -291,8 +291,16 @@ NOT_A_CLAIM = re.compile(
 )
 
 
+# An issue number is a name, not a count (week one of the trial: 33 of 111 unmatched; CIO 12-14,
+# dev/2026/12/14/numbers-trial-week-one-2026-12-14.md). "issue 2660", "issues 2577 and 2578",
+# "#2660", "PR 12" are skipped.
+ISSUE_REF = re.compile(
+    r"(?i)\b(?:issues?|prs?|pull requests?)\s+\d+(?:\s*(?:,|and|&|or)\s*\d+)*|#\d+"
+)
+
+
 def body_numbers(text):
-    bare = NOT_A_CLAIM.sub(" ", _strip_quoted(text))
+    bare = ISSUE_REF.sub(" ", NOT_A_CLAIM.sub(" ", _strip_quoted(text)))
     out = []
     for m in NUMBER.finditer(bare):
         n = m.group(0).rstrip("%").replace(",", "")
@@ -309,7 +317,27 @@ def unmatched_numbers(text, evidence):
         r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?|\b\d{1,2}:\d{2}\b", " ", evidence
     )
     have = {float(x) for x in re.findall(r"\d+(?:\.\d+)?", ev.replace(",", ""))}
-    return [n for n in body_numbers(text) if float(n) not in have]
+    nums = body_numbers(text)
+    miss = [n for n in nums if float(n) not in have]
+    # A ratio derived from two counts the body states, both in the evidence, is computed, not typed
+    # (week one: 22 of 111 unmatched). Only the body's own matched numbers are used, so a large
+    # evidence file can't vouch for any decimal by accident. Compared at the decimals written,
+    # as a fraction or a percentage.
+    vouched = [float(n) for n in nums if float(n) in have and float(n) != 0]
+    return [n for n in miss if not _derived(n, vouched)]
+
+
+def _derived(n, vouched):
+    places = len(n.split(".")[1]) if "." in n else 0
+    want = float(n)
+    for a in vouched:
+        for b in vouched:
+            if a == b:
+                continue
+            q = a / b
+            if round(q, places) == want or round(100 * q, places) == want:
+                return True
+    return False
 
 
 def git(*args, input=None, check=True):

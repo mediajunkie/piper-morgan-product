@@ -188,7 +188,8 @@ def test_body_numbers_skip_dates_times_and_ids(mail4):
         "On 2026-12-07 at 15:23 the meter read 60% (12-06: 55%). 0.67 an hour; 1,542 mails; "
         "mail 01M993T01R; hash 2eeaf95fec; issue 2547; 3 hours."
     )
-    assert mail4.body_numbers(body) == ["60", "55", "0.67", "1542", "2547"]
+    # Since 12-14 an issue reference is a name, not a count (trial week one: 33 of 111 unmatched).
+    assert mail4.body_numbers(body) == ["60", "55", "0.67", "1542"]
 
 
 def test_evidence_warns_records_and_still_sends(mail4, sender, monkeypatch, tmp_path, capsys):
@@ -251,3 +252,20 @@ def test_evidence_matches_by_value(mail4):
         "0.78",
         "12",
     ]
+
+
+def test_issue_references_are_not_counts(mail4):
+    body = "issue 2660, issues 2577 and 2578, #2649, PR 12; 1,542 rows and 26 sends."
+    assert mail4.body_numbers(body) == ["1542", "26"]
+
+
+def test_a_ratio_of_two_vouched_body_numbers_is_derived(mail4):
+    ev = "sent with evidence: 26\nflagged: 24\nnumbers 309 unmatched 111\n"
+    body = "24 of 26 flagged (0.92, 92%); 111 of 309 (36%); 0.5 and 47% from nowhere."
+    assert mail4.unmatched_numbers(body, ev) == ["0.5", "47"]
+
+
+def test_a_ratio_needs_both_numbers_in_the_body(mail4):
+    """A large evidence file can't vouch for any decimal by accident."""
+    ev = "\n".join(str(i) for i in range(2, 300))
+    assert mail4.unmatched_numbers("about 0.37 of them", ev) == ["0.37"]
