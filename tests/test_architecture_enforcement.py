@@ -8525,17 +8525,46 @@ class TestLogNeverSlicesUserText2059:
     ALLOW_FILES = {
         "services/utils/utterance_log.py": "the helper: implements the knob-gated slice itself",
     }
-    # "path:line" -> reason. Every entry is a name that LOOKS like user text but is
-    # system text (verified by reading the call and its callers, 2026-10-16).
+    # "path::Class.function::name" -> (calls, reason). Every entry is a name that LOOKS
+    # like user text but is system text (verified by reading the call and its callers,
+    # 2026-10-16). Issue 2679 (Arch, 2026-12-14): the key was "path:line", so any edit
+    # above an entry moved it and turned this class red with no log call changed. The
+    # key is now the file, the enclosing function and the name, none of which an
+    # unrelated edit moves. ``calls`` is how many log calls in that function pass the
+    # name whole: one more is a new site and fails, one fewer is a stale entry and fails.
+    # The limit (Arch, 01M9VH4ECJ): a call that moves within its function, or is
+    # rewritten while still passing the name whole, keeps its exemption unread. Each
+    # reason is about where the name comes from inside that function; an edit that
+    # changes where it comes from is not caught here, as it was not under line keys.
     ALLOW_SITES: dict = {
-        "web/startup.py:114": "`message` is the upload-dir probe's own status string",
-        "web/startup.py:117": "`message` is the upload-dir probe's own status string",
-        "web/utils/error_responses.py:124": "`message` is the server's HTTP error summary (system copy)",
-        "web/utils/error_responses.py:156": "`message` is the server's HTTP error summary (system copy)",
-        "web/utils/error_responses.py:188": "`message` is the server's HTTP error summary (system copy)",
-        "web/utils/error_responses.py:227": "`message` is the server's HTTP error summary (system copy)",
-        "web/api/routes/intent.py:543": "#1332 blank-payload diagnostic: only reached when `not message or not message.strip()`, so repr() is '', None or whitespace, never content",
-        "services/process/registry.py:827": "`_escape_word(message)` is only reached after `_is_escape_command(message)`, a closed vocabulary of escape words",
+        "web/startup.py::UploadStorageProbePhase.startup::message": (
+            2,
+            "`message` is the upload-dir probe's own status string",
+        ),
+        "web/utils/error_responses.py::bad_request_error::message": (
+            1,
+            "`message` is the server's HTTP error summary (system copy)",
+        ),
+        "web/utils/error_responses.py::validation_error::message": (
+            1,
+            "`message` is the server's HTTP error summary (system copy)",
+        ),
+        "web/utils/error_responses.py::not_found_error::message": (
+            1,
+            "`message` is the server's HTTP error summary (system copy)",
+        ),
+        "web/utils/error_responses.py::internal_error::message": (
+            1,
+            "`message` is the server's HTTP error summary (system copy)",
+        ),
+        "web/api/routes/intent.py::process_intent::message": (
+            1,
+            "#1332 blank-payload diagnostic: only reached when `not message or not message.strip()`, so repr() is '', None or whitespace, never content",
+        ),
+        "services/process/registry.py::ProcessRegistry.check_active_processes::message": (
+            1,
+            "`_escape_word(message)` is only reached after `_is_escape_command(message)`, a closed vocabulary of escape words",
+        ),
     }
 
     @staticmethod
@@ -8677,6 +8706,38 @@ class TestLogNeverSlicesUserText2059:
                     hits[n.lineno] = f"passes user-text name {whole!r} UNSLICED to a log call"
         return len(seen_calls), sorted(hits.items())
 
+    @classmethod
+    def _log_call_scopes(cls, tree) -> dict:
+        """line of each log call -> (dotted name of the function it sits in, the call).
+        ``<module>`` for a call outside any function."""
+        found: dict = {}
+
+        def visit(node, names):
+            for child in ast.iter_child_nodes(node):
+                if isinstance(child, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                    visit(child, names + [child.name])
+                    continue
+                if cls._is_log_call(child):
+                    found.setdefault(child.lineno, (".".join(names) or "<module>", child))
+                visit(child, names)
+
+        visit(tree, [])
+        return found
+
+    @classmethod
+    def scan_keyed(cls, src: str):
+        """``scan_source`` with a third field per hit: ``Class.function::name``, a key
+        that an edit elsewhere in the file does not move (issue 2679). ``name`` is the
+        user-text name passed whole, or ``<slice>`` for the two slice shapes."""
+        seen, hits = cls.scan_source(src)
+        scopes = cls._log_call_scopes(ast.parse(src)) if hits else {}
+        keyed = []
+        for lineno, why in hits:
+            qual, call = scopes[lineno]
+            name = cls._unsliced_name(call) if "UNSLICED" in why else "<slice>"
+            keyed.append((lineno, why, f"{qual}::{name}"))
+        return seen, keyed
+
     @staticmethod
     def _files():
         root = Path(__file__).resolve().parents[1]
@@ -8733,16 +8794,27 @@ class TestLogNeverSlicesUserText2059:
         total = sum(self.scan_source(p.read_text(encoding="utf-8"))[0] for p in files)
         assert total > 2000, f"only {total} log calls scanned; the log-call predicate has drifted"
 
-    def test_no_log_call_slices_user_text_ceiling_zero(self):
+    def _hits_by_key(self):
+        """key -> [(path:line, why)] for every hit over services/ and web/."""
         root, files = self._files()
-        offenders = []
+        by_key: dict = {}
         for p in files:
             rel = p.relative_to(root).as_posix()
             if rel in self.ALLOW_FILES:
                 continue
-            for lineno, why in self.scan_source(p.read_text(encoding="utf-8"))[1]:
-                if f"{rel}:{lineno}" not in self.ALLOW_SITES:
-                    offenders.append(f"{rel}:{lineno} {why}")
+            for lineno, why, key in self.scan_keyed(p.read_text(encoding="utf-8"))[1]:
+                by_key.setdefault(f"{rel}::{key}", []).append((f"{rel}:{lineno}", why))
+        return by_key
+
+    def test_no_log_call_slices_user_text_ceiling_zero(self):
+        offenders = []
+        for key, sites in self._hits_by_key().items():
+            allowed = self.ALLOW_SITES.get(key, (0, ""))[0]
+            if len(sites) > allowed:
+                offenders.extend(
+                    f"{where} {why} (key {key}: {len(sites)} calls, {allowed} allowed)"
+                    for where, why in sites
+                )
         assert not offenders, (
             "2059: a log call carries a slice of user text. The privacy page promises "
             "fingerprints only, at EVERY log level. Route it through "
@@ -8755,25 +8827,63 @@ class TestLogNeverSlicesUserText2059:
         assert set(self.ALLOW_FILES) == {"services/utils/utterance_log.py"}
         # 9 -> 8 (2353, 2026-11-12): keychain_service's timeout variable was renamed
         # from ``raw``, so that site needs no exemption.
-        assert len(self.ALLOW_SITES) == 8, "ALLOW_SITES grew: it is for system text only"
-        assert all(len(reason) > 20 for reason in self.ALLOW_SITES.values())
+        # Issue 2679: still 8 calls, now under 7 keys (the upload probe's two calls
+        # sit in one function and share a key).
+        calls = sum(count for count, _ in self.ALLOW_SITES.values())
+        assert calls == 8, "ALLOW_SITES grew: it is for system text only"
+        assert len(self.ALLOW_SITES) == 7, "ALLOW_SITES grew: it is for system text only"
+        assert all(len(reason) > 20 for _, reason in self.ALLOW_SITES.values())
+        assert not any(
+            part.isdigit() for key in self.ALLOW_SITES for part in key.replace("::", ":").split(":")
+        ), "2679: a key names a function, never a line number"
 
     def test_census_unsliced_names_ceiling_zero_and_allow_list_not_stale(self):
         """The census: UNSLICED hits over services/ + web/ (before the #2059 third
         pass: 20 = the 9 of Arch's ruling + recognition_feedback + audit_logger
-        + 9 system-text sites; after: only the 9 allow-listed system-text sites)."""
-        root, files = self._files()
-        found = set()
-        for p in files:
-            rel = p.relative_to(root).as_posix()
-            for lineno, why in self.scan_source(p.read_text(encoding="utf-8"))[1]:
-                if "UNSLICED" in why:
-                    found.add(f"{rel}:{lineno}")
-        assert found - set(self.ALLOW_SITES) == set(), sorted(found - set(self.ALLOW_SITES))
-        assert set(self.ALLOW_SITES) - found == set(), (
-            "stale ALLOW_SITES entries (line moved or call fixed): "
-            + str(sorted(set(self.ALLOW_SITES) - found))
+        + 9 system-text sites; after: only the allow-listed system-text sites)."""
+        found = {
+            key: len([1 for _, why in sites if "UNSLICED" in why])
+            for key, sites in self._hits_by_key().items()
+        }
+        found = {key: n for key, n in found.items() if n}
+        allowed = {key: count for key, (count, _) in self.ALLOW_SITES.items()}
+        extra = {k: n for k, n in found.items() if n > allowed.get(k, 0)}
+        assert not extra, sorted(extra.items())
+        stale = {k: (n, found.get(k, 0)) for k, n in allowed.items() if found.get(k, 0) < n}
+        assert not stale, (
+            "stale ALLOW_SITES entries (the function was renamed, or a call was fixed "
+            "or removed): key -> (allowed, found) " + str(sorted(stale.items()))
         )
+
+    def test_allow_list_key_survives_an_edit_above_the_call_2679(self):
+        """The defect: an edit above an allowed call moved its line and failed the class."""
+        src = (
+            "class P:\n"
+            "    async def startup(app):\n"
+            "        logger.info('x', detail=message)\n"
+        )
+        before = [key for _, _, key in self.scan_keyed(src)[1]]
+        after = [key for _, _, key in self.scan_keyed("import os\n\n\n# a comment\n" + src)[1]]
+        assert before == after == ["P.startup::message"]
+
+    def test_allow_list_key_tells_functions_and_names_apart_2679(self):
+        src = (
+            "def a(message):\n"
+            "    logger.info('x', detail=message)\n"
+            "def b(message, text):\n"
+            "    logger.info('x', detail=message)\n"
+            "    logger.info('x', t=text)\n"
+            "    logger.info('x', p=message[:9])\n"
+            "logger.info('x', q=query)\n"
+        )
+        keys = [key for _, _, key in self.scan_keyed(src)[1]]
+        assert keys == [
+            "a::message",
+            "b::message",
+            "b::text",
+            "b::<slice>",
+            "<module>::query",
+        ]
 
 
 class TestEraseUserCensus2064:
