@@ -1431,3 +1431,14 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **2439:** nine lines approved by xian. Left: xian's wording, Comms's fact-check, and line 9 until the OpenAI turn reads the limit (2547). Label owner:ppm, because no owner:comms label exists.
 - **Mail:** read-before-send is on. The 48 old acked mails need `--ignore-unread` with a reason (used once, 01M9SE1AD1).
 - **Still blocked:** P1 and P2 (on D4 2556); 2663 (Lead, after hardening item 1); 2532 v0.9.0.1 (PZ prepares the line, xian pushes the tag; both promotions are done, so it's ripe for PZ). The 2063 packet and the first checkbook are owed Thu 12-17.
+
+## Now (12-14 21:35 STOP; carry into 12-15). Supersedes the 12-13 block above; the session log `dev/2026/12/14/2026-12-14-0607-ppm-code-log.md` holds the day.
+
+- **Plan:** Total 406, matching GraphQL. Headings: PUB 28, H 60, D 34, C 44, V 76, E 47, M 6, T 26, Doc 25, Dist 11, Q 49 (sum 406). Map v401, `1797312936-8ffa` (next base_version).
+- **Closed and marked 12-14:** 2523, 2674, 2675, 2660, 2677, 2658, 2335 (PPM, on HOST's cut), 2529, 2627, 2597, 2639, 2537, 2596. Placed: 2674 (E), 2676 (Q), 2677 (V), 2678 (V), 2680 (Q), 2681 and 2682 (H, PROD-HONESTY). Labelled owner:ppm: 700, 1680.
+- **Rows to mark when they close:** 2651, 2640, 2643, 2653, 2647, 2661, 2641, 2676, the 2580 steps, 2582 step 2.
+- **2439:** line 8 narrowed (CXO 01M9TSS8XV); the disclosure paragraph is on xian's card (rollup v1531, "say it" recommended; CXO's text 01M9TJECGD). Line 9 waits on 2547's OpenAI turn. Label owner:ppm.
+- **2473:** answered "keep" (01M9TE38JK). xian's yes on Alpha as home moves the label to Lead.
+- **2533:** owner:docs. The VPN run is xian's card item 1, with no time set (Exec 01M9VT8Q16). Docs keeps the VM.
+- **New tools (CIO, 12-14):** comments and closes go through `scripts/issue-say.py`. The unserved-security list is `~/.piper-shared/unserved-security-issues-secret.txt`. STOP runs `mail4.py owed` before DAY-CLOSED. Use `--evidence FILE` on mail that states counts, through 12-21.
+- **Still blocked:** P1 and P2 (on D4 2556); 2663 (Lead, after hardening item 1); 2532 v0.9.0.1 (PZ prepares the line, xian pushes the tag). Owed Thu 12-17: the 2063 packet with Docs, and the first Thursday checkbook.
