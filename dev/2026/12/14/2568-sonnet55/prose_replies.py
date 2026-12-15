@@ -205,6 +205,36 @@ async def run(label: str, out_dir: Path):
     print("wrote", target)
 
 
+SOURCE_SHOWN_WHOLE_UNDER = 2000
+
+
+def _sources(call: str, text: str):
+    """CXO's page header (mail 01M9W15W0Y): each input shows its source whole. A short
+    fixture file is printed whole. A long one is named by its path in the repository,
+    with its size, because printing it would put a chapter on the page."""
+    if call in ("document summary", "summary by reduce"):
+        names = [text]
+    elif call == "document comparison":
+        names = text.split(" vs ")
+    elif call == "reference answer":
+        names = [REFERENCE_FILE]
+    else:
+        return []
+    out = []
+    for name in names:
+        path = FIXTURES / name
+        raw = path.read_bytes()
+        if path.suffix in (".txt", ".md") and len(raw) < SOURCE_SHOWN_WHOLE_UNDER:
+            out.extend(
+                [f"Source `{name}`, whole:", "", "```", raw.decode("utf-8").rstrip(), "```", ""]
+            )
+        else:
+            out.extend(
+                [f"Source `tests/fixtures/{name}` ({len(raw)} bytes; not printed here).", ""]
+            )
+    return out
+
+
 def blind(out_dir: Path, labels, seed: int):
     arms = [json.loads((out_dir / f"{label}.json").read_text()) for label in labels]
     rng = random.Random(seed)
@@ -226,6 +256,7 @@ def blind(out_dir: Path, labels, seed: int):
         rng.shuffle(order)
         key[row_key] = {letter: arms[index]["label"] for letter, index in zip("ABC", order)}
         lines.extend([f"## {row_key}: {call}", "", f"Input: {text}", ""])
+        lines.extend(_sources(call, text))
         for letter, index in zip("ABC", order):
             lines.extend(
                 [
