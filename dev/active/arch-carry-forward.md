@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-13 21:27 PST (STOP)
+last_updated: 2026-12-14 21:27 PST (STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,14 +26,18 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-13 STOP (2026-12-13 21:27):** beta `1e05be911a` (promotion one `249306d235` at 19:39 with the 2651 migration; promotion two at 20:22, no migration). Both validated: `/health` `alembic_revision` `b2651split` is the head. Main CI 14 of 14 green. Every ruling is in decisions.log (12-13).
-- **On main, not served:** the 2651 rounding fix (`8b7875c014`, passed 01M9SC97MD; CXO kept the tiny-row case). 2674 (`1af6334289`, passed 01M9SDP7B7) lands when Lead does it. Validate both at the next promotion.
-- **2675 (owner:lead, PROD-CONVO):** a numbered to-do delete deleted without a question. I ruled that the executor fails closed (`handle_delete_todo`'s numbered leg, lines 3284 to 3305, deletes from a fresh list with no confirmed marker; 01M9SED8RC). Lead diagnoses and builds at the 12-14 START (with 2660). Read the fix: the three turns reproduced, plus an unconfirmed-call test. HOST reads it as a delete path.
-- **2577 rollback (HOST, xian):** seats are `mediajunkie` with admin, so the environment's reviewer can't tell xian from a seat (01M9S9PVQH). On xian's card before the token: admin bypass off, branches main only, and a deny `Bash(gh api *pending_deployments*)` in the user layer. 2136 (a non-admin seat identity) is the root fix, for xian and PPM to place.
-- **Q15 tag ruleset** (`v0.9.*`, no bypass) is on xian's card; HOST reads it live, then PZ preps v0.9.0.1. Same identity limit.
-- **2637 named tests landed** (`4ace931cc6`) after the 11:36 core.bare incident: hook children strip `git rev-parse --local-env-vars`, plus a config tripwire. 2672 (conftest strip), 2673, 2671, the reply-to folder check and the gates on CLAUDE.md all landed.
-- **Next:** the 2643 dry-run `eligible` against xian's counts run (HOST rules on DRY_RUN). The 2582 step 2 build. 2666's claim-table migration; 2665's callers; 2615's migration.
-- **Lessons today:** a hook's children inherit `GIT_DIR` (my 2637 read missed it; memory written). reply-to names the folder `arch`, not `arch-code` (memory written). Capture the mail id in the same call as the send.
+**12-14 STOP (2026-12-14 21:27):** beta `12eb85a697` (promoted 19:45, no migration, `b2651split`). I validated it: its 8 runtime commits are each one I reviewed (01M9VX1EEC). Main CI 14 of 14 green. Rulings are in decisions.log (12-14).
+- **On main, not served:** 2681's reconnect line (`2b0927441b`, go 01M9W05W6Y; CXO's words passed). 2596's env-read census and its two ceilings (shape go 01M9VX1M8S; HOST's Custody-Read 01M9VWZWKW). The 2537 model-JSON helper. At the next promotion, validate each and ask Web for the three GitHub asks plus one failed-for-another-reason read.
+- **2568 (Sonnet 5.5 on the default tier), running:** day one started at about `21:16` (Lead 01M9W22C0G). It runs program-checked ×3 arms, then classification plus condition 5 on 4.6. Day two is classification on both 5.5 arms; ethics and prose come later.
+  - The bar (decisions.log 12-14): program-checked passes of 6 ≥ 4.6, and a benign refusal fails the arm. Ethics is HOST's probe-set bar. Prose is CXO's blind 20 inputs. Untraced calls stay on 4.6 by name.
+  - Classification is scored on `routing_corpus_1283` with the alias rule and a rail-precedes column (01M9W1PY1R).
+  - **Owed by me:** if 4.6's condition-5 cells fall below 12-04's 24 of 24, Lead sends it to me before any 5.5 cell is read. Read that, then each stage's table against the bar, when Lead's ACTUAL mails arrive.
+- **2580:** step 2 is done (GitHub lists and projects moved; projects on main at `12eb85a697`). Step 3 next: `_github_list_read_failed`, `_handle_list_reminders_query`, the list remainder. 2682 ("what shipped this week" stale grant) rides with step 3.
+- **2675 closed** (fail-closed numbered delete). **2639, 2596 closed.**
+- **Next, unchanged from 12-13:** the 2643 dry run (HOST rules); the 2582 step 2 build; 2666's claim-table migration; 2665's callers; 2615's migration. 2577 and Q15 are on xian's card (identity limit, root fix 2136).
+- **Lesson today:** my 12-09 "967 env reads" came from a `'*.py'` pathspec that matched every Python file. Scope a pathspec before quoting the count (corrected on 2596).
+
+**12-13 STOP:** beta was `1e05be911a`; its promotions were validated and its threads carried above or closed. The full text is in this file's git history.
 
 **12-12 STOP:** beta was `761934f683`. Its threads (the promotion, the held branches) closed today. The text is in this file's git history.
 
