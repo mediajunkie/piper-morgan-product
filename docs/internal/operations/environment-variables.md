@@ -694,7 +694,166 @@ would be an HTTP 429). Fix: strip the inherited vars before launching (`env -u A
 
 ---
 
+## Every variable the code reads
+
+Added 2026-12-14 for issue 2596. This table is the full list: every name that `services/`,
+`web/` or a Python file at the repo root reads from the environment, with one line on what it
+sets. The sections above say more about the ones used day to day.
+
+A test keeps the table whole (`tests/unit/test_env_reads_documented_2596.py`): a name the code
+reads that has no row here fails it, and so does a row for a name nothing reads any more. So a
+new variable needs a row in the same change, and a removed one loses its row.
+
+To see where each name is read:
+
+```bash
+python scripts/env_reads.py --names
+```
+
+Not in this table, because the name is not written where it is read: 17 read sites
+take their name from a variable (a loop over provider key names, a helper that is handed the
+name). `scripts/env_credential_read_lint.py` pins how many such sites each file may have.
+
+Values marked a secret are set on the host and never written in a file in this repo.
+
+| Variable | What it sets |
+|---|---|
+| `ALEMBIC_DATABASE_URL` | Database address for migrations only; read before `DATABASE_URL`. |
+| `APP_DEBUG` | `true` makes the database engine log every statement. Default `false`. |
+| `AUTONOMOUS_EXECUTION_ENABLED` | `true` lets high-confidence learned patterns run read-only actions without asking. Default `false`. |
+| `BACKEND_HOST` | Address the port configuration reports for the backend. Default `0.0.0.0`. |
+| `BACKEND_PORT` | Port the port configuration reports for the backend. Default `8001`. |
+| `DATABASE_URL` | Whole database address. When set it replaces the `POSTGRES_*` parts. |
+| `DEMO_API_ENDPOINT` | Address the demo integration calls. Only used with the demo plugin. |
+| `DEMO_API_KEY` | Key for the demo integration. Only used with the demo plugin. |
+| `DEMO_ENABLED` | `true` turns the demo integration on. Default `false`. |
+| `DISPLAY` | Set by a Linux desktop session. `main.py` does not open a browser when it is missing. |
+| `ENABLE_ETHICS_ENFORCEMENT` | `false` turns ethics boundary enforcement off. On unless set to `false`. |
+| `ENABLE_KNOWLEDGE_GRAPH` | `true` turns knowledge graph context on in chat. Default `false`. |
+| `ENABLE_MCP_FILE_SEARCH` | `true` lets file lookup use the MCP file server. Default `false`. |
+| `ENCRYPTION_SCOPED_SUBKEYS` | Per-purpose encryption subkeys, as one line of `context=key` pairs. A secret, set on the host. |
+| `ENVIRONMENT` | Older name for the kind of deployment (`development`, `production`). Several safety checks read it. |
+| `FLY_APP_NAME` | Set by Fly on a hosted machine. Its presence is how the code knows it is hosted. |
+| `GITHUB_API_PER_PAGE` | Page size for GitHub API lists. Default `30`. |
+| `GITHUB_API_TIMEOUT` | Seconds before a GitHub API call gives up. Default `30`. |
+| `GITHUB_APP_CLIENT_ID` | Client id of the GitHub App that people connect through. |
+| `GITHUB_APP_CLIENT_SECRET` | Client secret of that GitHub App. A secret, set on the host. |
+| `GITHUB_APP_SLUG` | The GitHub App's short name, used to build its install address. |
+| `GITHUB_ENABLE_CONTENT_GENERATION` | `false` turns generated GitHub content off. Default `true`. |
+| `GITHUB_ENABLE_METRICS` | `false` turns GitHub call metrics off. Default `true`. |
+| `GITHUB_MCP_SERVER_URL` | Address of the GitHub MCP server. Default is a local one. |
+| `GITHUB_OAUTH_REDIRECT_URI` | Where GitHub sends a person back after they approve. Default is built from `PIPER_BASE_URL`. |
+| `GITHUB_USE_PRODUCTION_CLIENT` | `false` makes the GitHub integration use its test client. Default `true`. |
+| `GOOGLE_CALENDAR_CIRCUIT_TIMEOUT` | Seconds the calendar circuit breaker stays open after repeated errors. |
+| `GOOGLE_CALENDAR_CREDENTIALS` | Presence marks the calendar as configured in the status read, only when no account is acting. |
+| `GOOGLE_CALENDAR_ERROR_THRESHOLD` | Errors in a row before the calendar circuit breaker opens. |
+| `GOOGLE_CALENDAR_ID` | Which calendar to read. Default `primary`. |
+| `GOOGLE_CALENDAR_REDIRECT_URI` | Where Google sends a person back after they approve calendar access. |
+| `GOOGLE_CALENDAR_SCOPES` | Calendar permissions to ask Google for, in place of the defaults. |
+| `GOOGLE_CALENDAR_TIMEOUT` | Seconds before a calendar call gives up. Default `30`. |
+| `GOOGLE_CLIENT_ID` | Client id of the Google OAuth app. |
+| `GOOGLE_CLIENT_SECRET` | Client secret of the Google OAuth app. A secret, set on the host. |
+| `GOOGLE_CLIENT_SECRETS_FILE` | Path of a Google client secrets file, for a local copy. Default `credentials.json`. |
+| `GOOGLE_SETTINGS_REDIRECT_URI` | Where Google sends a person back when they connect from Settings. |
+| `GOOGLE_TOKEN_FILE` | Path of a stored Google token file, for a local copy. Default `token.json`. |
+| `JWT_SECRET_KEY` | Key that signs sign-in tokens. A secret. The server refuses to start without it. |
+| `LOG_LEVEL` | How much the server logs. Default `WARNING`. |
+| `MCP_ALLOWED_HOSTS` | Host names the MCP server answers to, comma separated. |
+| `MCP_ENABLED` | Presence marks the calendar as configured in the status read, only when no account is acting. Not a credential. |
+| `MCP_OAUTH_CONSENT_SECRET` | Key that signs the MCP consent step. A secret, set on the host. |
+| `MCP_OAUTH_ISSUER_URL` | Address the MCP server names as its OAuth issuer. |
+| `MCP_RATE_LIMIT_FAIL_CLOSED` | `true` makes the MCP server answer 503 when its rate limit check itself fails. Default `false`. |
+| `MCP_RATE_LIMIT_PER_MINUTE` | Calls a minute the MCP server allows one caller. |
+| `MCP_RESOURCE_SERVER_URL` | Address the MCP server names as itself to OAuth clients. |
+| `MCP_SERVER_URL` | Address of the MCP file server. Default is the bundled script over stdio. |
+| `NOTION_API_BASE_URL` | Base address of the Notion API. |
+| `NOTION_API_KEY` | A deployment-wide Notion key. Not used for a person's requests on a hosted copy; see the entry above. |
+| `NOTION_API_TOKEN` | Older name for the Notion key. Presence marks Notion as configured in the status read. |
+| `NOTION_ENVIRONMENT` | Which Notion setup to use (`development`, `production`). |
+| `NOTION_MAX_RETRIES` | Tries before a Notion call gives up. |
+| `NOTION_RATE_LIMIT_RPM` | Notion calls a minute Piper allows itself. |
+| `NOTION_TIMEOUT_SECONDS` | Seconds before a Notion call gives up. |
+| `NOTION_WORKSPACE_ID` | Notion workspace to use when the config file names none. |
+| `PIPER_BASE_URL` | The public address of this copy. Sign-in links, OAuth returns and the HTTPS check are built from it. |
+| `PIPER_CREDENTIAL_STORE` | `keychain` stores credentials in the OS keychain. Unset, or any other value, uses the database. |
+| `PIPER_DATA_DIR` | Durable folder for the document index and Slack's spatial memory. Unset, each keeps its old relative path. |
+| `PIPER_DEFAULT_PROVIDER` | Model provider to use first. |
+| `PIPER_DEFAULT_REPO` | A deployment-wide default GitHub repository. Read only where no account is acting. |
+| `PIPER_DEMO_PLUGIN` | `true` loads the demo plugin, which is left out by default. |
+| `PIPER_ENVIRONMENT` | The kind of deployment (`development`, `staging`, `beta`, `production`). Shown on the health page and read by safety checks. |
+| `PIPER_EXCLUDED_PROVIDERS` | Model providers never to use, comma separated. |
+| `PIPER_FALLBACK_PROVIDERS` | Model providers to try, in order, when the first fails. |
+| `PIPER_FTUX_INTERVIEW` | `true` turns the first-conversation interview on. Off by default; turning it on is a product decision. |
+| `PIPER_GITHUB_HANDLE` | A deployment-wide GitHub handle. Never used for a real account. |
+| `PIPER_GIT_SHA` | The commit this copy was built from, shown on the health page. |
+| `PIPER_HOST` | Address `main.py` listens on. Default `127.0.0.1`. |
+| `PIPER_HTTPS_FRONT` | `1` says an HTTPS front sits before this copy, which allows listening beyond this computer. |
+| `PIPER_INVERSION_LIVE_CATEGORIES` | Intent categories the new routing path answers live, comma separated. |
+| `PIPER_INVERSION_LIVE_MIN_CONFIDENCE` | Confidence the new routing path needs before it answers live. Default `0.8`. |
+| `PIPER_INVERSION_LOG_UTTERANCE` | `1` lets routing logs carry a preview of what a person wrote. Off by default: fingerprints only. |
+| `PIPER_INVERSION_SHADOW` | `true` runs the new routing path beside the old one and records both, without answering from it. |
+| `PIPER_INVERSION_SHADOW_SAMPLE` | Share of messages the shadow run covers, from 0 to 1. Default `1.0`. |
+| `PIPER_KEYCHAIN_TIMEOUT_SECONDS` | Seconds to wait for the OS keychain before giving up. Default `5`. |
+| `PIPER_LIST_STALENESS_DAYS` | Days before a list item counts as stale. Default `60`. |
+| `PIPER_MCP_HOST` | Address the MCP server process listens on. Default `0.0.0.0`. |
+| `PIPER_OWNER_FIRST_SIGNUP` | `1` lets the first account on a new local copy sign up with no invite code and become its admin. |
+| `PIPER_PM_USER_ID` | Account id recorded as the owner of documents brought in from the command line or a backfill. |
+| `PIPER_PORT` | Port `main.py` listens on. Default `8001`. |
+| `PIPER_PRECLAIM_SHADOW` | `true` runs the pre-claim check in shadow and records what it would have done. |
+| `PIPER_PRECLAIM_SHADOW_SAMPLE` | Share of messages the pre-claim shadow covers, from 0 to 1. Default `1.0`. |
+| `PIPER_SHADOW_LLM_KEY` | Model key the shadow runs use, so they are never billed to a person's own key. A secret, set on the host. |
+| `PIPER_SKIP_SCHEMA_VALIDATION` | `1` skips the database schema check at start. |
+| `PIPER_SLACK_INBOUND_ENABLED` | `true` starts the listener for incoming Slack messages. |
+| `PIPER_VERSION` | Version string shown on the health page. Unset, the `VERSION` file in the image is used. |
+| `PORT` | Port the MCP server process listens on. Default `8080`. |
+| `POSTGRES_DB` | Database name. Default `piper_morgan`. |
+| `POSTGRES_HOST` | Database host. Default `localhost`. |
+| `POSTGRES_PASSWORD` | Database password. A secret outside local development. |
+| `POSTGRES_PORT` | Database port. Default `5433`. |
+| `POSTGRES_SSL_CERT` | Path of the client certificate for the database connection. |
+| `POSTGRES_SSL_KEY` | Path of the client key for the database connection. |
+| `POSTGRES_SSL_MODE` | TLS mode for the database connection. Default `prefer`. |
+| `POSTGRES_SSL_ROOT_CERT` | Path of the root certificate for the database connection. |
+| `POSTGRES_USER` | Database user. Default `piper`. |
+| `REDIS_URL` | Address of Redis. Default is a local one. |
+| `REQUIRE_AUTH` | `false` lets the standup routes answer without sign-in, for tests only. Default `true`. |
+| `SIGN_IN_LIMIT_CODE_FAILURES_PER_ADDRESS` | Wrong codes allowed from one address in the code window. Default `20`. |
+| `SIGN_IN_LIMIT_CODE_WINDOW_SECONDS` | Length of the code window in seconds. Default `3600`. |
+| `SIGN_IN_LIMIT_FAILURES_PER_ACCOUNT` | Wrong sign-ins allowed on one account in the window. Default `10`. |
+| `SIGN_IN_LIMIT_FAILURES_PER_ADDRESS` | Wrong sign-ins allowed from one address in the window. Default `30`. |
+| `SIGN_IN_LIMIT_WINDOW_SECONDS` | Length of the sign-in window in seconds. Default `900`. |
+| `SLACK_API_BASE_URL` | Base address of the Slack API. |
+| `SLACK_APP_TOKEN` | Slack app-level token, for the incoming message listener. A secret. |
+| `SLACK_BOT_TOKEN` | A deployment-wide Slack bot token. A secret. |
+| `SLACK_BURST_LIMIT` | Slack calls allowed in a burst. Default `10`. |
+| `SLACK_CLIENT_ID` | Client id of the Slack app. |
+| `SLACK_CLIENT_SECRET` | Client secret of the Slack app. A secret, set on the host. |
+| `SLACK_DEFAULT_CHANNEL` | Channel to post to when none is named. |
+| `SLACK_ENVIRONMENT` | Which Slack setup to use (`development`, `production`). |
+| `SLACK_MAX_RETRIES` | Tries before a Slack call gives up. Default `3`. |
+| `SLACK_RATE_LIMIT_RPM` | Slack calls a minute Piper allows itself. |
+| `SLACK_REDIRECT_URI` | Where Slack sends a person back after they approve. |
+| `SLACK_SETTINGS_REDIRECT_URI` | Where Slack sends a person back when they connect from Settings. |
+| `SLACK_SETUP_REDIRECT_URI` | Where Slack sends a person back when they connect during setup. |
+| `SLACK_SIGNING_SECRET` | Key that proves an incoming request is from Slack. A secret. |
+| `SLACK_TIMEOUT_SECONDS` | Seconds before a Slack call gives up. Default `30`. |
+| `SLACK_USER_TOKEN` | A deployment-wide Slack user token. A secret. |
+| `SLACK_WEBHOOK_URL` | A Slack incoming webhook address to post to. |
+| `TEMPORAL_HOST` | Host the setup check looks for Temporal on. Default `localhost`. |
+| `TEMPORAL_PORT` | Port the setup check looks for Temporal on. Default `7233`. |
+| `UPLOAD_DIR` | Folder uploaded files are written to. Default `uploads`. |
+| `USAGE_CAP_IDLE_SECONDS` | Seconds of quiet before a session stops counting as open. Default `600`. |
+| `USAGE_CAP_MAX_CONCURRENT` | Sessions allowed open at once. Default `10`. |
+| `USAGE_CAP_RATE_PER_MINUTE` | Requests a minute one caller is allowed. Default `100`. |
+| `WEB_HOST` | Address the port configuration reports for the web server. Default `0.0.0.0`. |
+| `WEB_PORT` | Port the port configuration reports for the web server. Default `8080`. |
+
+---
+
 ## Coverage note — this doc is not exhaustive
+
+**Since 2026-12-14 the table in "Every variable the code reads" above lists every name, and a
+test keeps it complete. The detailed sections are still a selection, as this note says.**
 
 A full grep of the codebase for env-var reads as of 2026-09-23 surfaces well over 100 distinct
 names — many are narrow per-feature timeouts/retry-limits inside integration config services,
