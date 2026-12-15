@@ -46,6 +46,13 @@ _USD_PER_MTOK: Dict[str, Tuple[float, float]] = {
     "claude-opus-4-8": (5.00, 25.00),
     "claude-sonnet-4-6": (3.00, 15.00),
     "claude-haiku-4-5": (1.00, 5.00),
+    # Issue 2568: claude-sonnet-5-5, $2 / $10 per MTok at every prompt length. Sources:
+    # the packaged reference (cached 2026-11-03) and CIO's read of Anthropic's pricing
+    # page on 2026-12-14 (mail 01M9VWWQZV): the model table, and its "Long context
+    # pricing" section, which says a long request is billed at the same per-token rate
+    # as a short one for this model. Its cache read is cheaper than the others': see
+    # ``_CACHE_READ_FACTOR_BY_MODEL``. No dated snapshot is sourced, so none is priced.
+    "claude-sonnet-5-5": (2.00, 10.00),
     "gpt-4o-mini": (0.15, 0.60),
     "gpt-4o": (2.50, 10.00),
     # Issue 2547: the embedding model the document index uses. OpenAI's pricing page
@@ -81,6 +88,16 @@ _DATED_SNAPSHOT_SHARES_PRICE = frozenset(
 # Anthropic bills a cache write at 1.25 times the input rate and a cache read at 0.1.
 _CACHE_WRITE_FACTOR = 1.25
 _CACHE_READ_FACTOR = 0.10
+# Issue 2568: a model whose cache read is billed at another fraction of its input rate.
+# claude-sonnet-5-5: 0.05, which is $0.10 per MTok. Source: Anthropic's pricing page,
+# read by CIO on 2026-12-14 (mail 01M9VWWQZV): footnote 2, "Cache hits and refreshes on
+# Claude Opus 5.5 and Claude Sonnet 5.5 are priced at 0.05x the base input price", and
+# the Prompt caching table's row "Claude Sonnet 5.5 | 0.05x | $0.10". Without this row
+# the settled amount would count each cache-read token at twice its price. The upper
+# estimate is unaffected: it prices every input token as a cache write.
+_CACHE_READ_FACTOR_BY_MODEL: Dict[str, float] = {
+    "claude-sonnet-5-5": 0.05,
+}
 # Characters per token for the upper estimate. Lower than prompts measure, so the
 # estimate overstates the input side. Same figure as router_batch.py's ceiling.
 _CEILING_CHARS_PER_TOKEN = 3
@@ -91,14 +108,24 @@ _CEILING_CHARS_PER_TOKEN = 3
 # claude-haiku-5-5: 2.78, from 174 serial calls on the three light tasks' own prompts
 # (113,322 prompt and system characters over 40,710 input tokens, 2026-12-06,
 # dev/2026/12/06/2548-haiku55/). The router corpus measured 2.81 and book prose 3.10.
+# claude-sonnet-5-5: 2.0, NOT yet measured (issue 2568). It is set well below every
+# figure measured on any model here (the lowest is 2.78), so the upper estimate
+# overstates until the measurement run reports this model's own figure on the default
+# tier's prompts. That run's figure replaces this row, with its source.
 _CEILING_CHARS_PER_TOKEN_BY_MODEL: Dict[str, float] = {
     "claude-haiku-5-5": 2.78,
+    "claude-sonnet-5-5": 2.0,
 }
 
 
 def chars_per_token_for(model: str) -> float:
     """Characters per input token assumed for ``model``'s upper estimate."""
     return _CEILING_CHARS_PER_TOKEN_BY_MODEL.get(model, _CEILING_CHARS_PER_TOKEN)
+
+
+def cache_read_factor_for(model: str) -> float:
+    """The fraction of ``model``'s input rate that one cache-read token is billed at."""
+    return _CACHE_READ_FACTOR_BY_MODEL.get(model, _CACHE_READ_FACTOR)
 
 
 class SpendCapReached(Exception):
@@ -166,7 +193,7 @@ def usage_usd(model: str, usage: Mapping[str, int]) -> float:
     return (
         fresh * usd_in
         + written * usd_in * _CACHE_WRITE_FACTOR
-        + read * usd_in * _CACHE_READ_FACTOR
+        + read * usd_in * cache_read_factor_for(model)
         + (usage.get("output_tokens") or 0) * usd_out
     ) / 1_000_000
 
