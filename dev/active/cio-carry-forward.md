@@ -14,7 +14,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Waiting on reads:**
 - v3 archive DONE 12-14 (Web 495, Lead 537, Exec 1,030; HOST PASS each).
-- Items 6 and 13 in review: `cio/guard-inbox-cut` `db0a2c8b80` (01M9VGNXR1), `cio/mail4-owed` `a88be8cfda` (01M9VGYGSW). After landing: live-check item 6 (refusal shows), and tell seats about `owed` and skill v1.71. Then items 8 and 3.
+- Items 6 and 13 LANDED (`89102e48a6`, `e3a6dbc3b3`). Follow-up `969f027e05` in review (01M9VHTW82). After it lands: one seat notice (guard, owed, v1.71). Then items 8 and 3.
 - CXO's carry-forward date (asked 01M9TWARMV).
 
 **Watch:** `grep config-changed "$(git rev-parse --git-common-dir)/piper-prepush-smoke.log"` was 0 at 12-14 START. No `code_path=CLAUDE.md` gates line yet. The two CLAUDE.md pushes since predate the trigger (`4e04447cda` 12-13 18:33), so this waits on the next CLAUDE.md push. Pard's mail-hold-age arm: CIO and HOST answered option 1; both file inboxes are at MANIFEST only.
