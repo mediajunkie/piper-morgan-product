@@ -17,7 +17,8 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
   - Tests: 19 new; the push-main harness 26/26; 7 mutants, all caught.
   - Live dry run: 153 branches, 0 would delete, 11 listed, the same as main's sweep.
   - Sent to HOST and Arch for their reads: 01M9W6698S.
-  - **Next:** land it with their reads (it's a guard-class script, so it needs the Custody-Read trailer from HOST's read). Then land one branch with `--landed`, run the sweep's dry run and send HOST the report before the 12-21 weekly run.
+  - Arch (01M9W6D0N5): go after one fix (staged index rides the amend). HOST (01M9W6NK78): custody PASS with two conditions: Arch's fix, and cycle branches neither landable nor deletable. **Both done** at tip `2b4eca9d72` (`3623f509fd`, `2b4eca9d72`); 22/22 pytest, 26/26 harness, mutants caught; dry run 22:44 PST: 153 branches, 0 would delete, 0 cycle branch. Sent 01M9W761MB at 22:45 PST (its sent_at).
+  - **Holding the landing for HOST's go** (HOST asked to read a dry run before any real run, and the 12-14 scheduled run is still unstarted on GitHub, so landing now could run the new code for real first). Clears: HOST answers 01M9W761MB. Then land with `Custody-Read: 01M9W6NK78ZYBTG7D5SDVFPXSG` (or a fresh id if HOST gives one), land one branch with `--landed`, dry run, send HOST the report before the 12-21 run.
   - Log all this in the 12-15 START entry, since 12-14's log is closed.
 - **2575 sweep didn't run 12-14** (schedule Mon 17:00 UTC; last week's started 12.5 h late; this week's not started 13 h on; workflow `active`). Check at **12-15 10:07**; if still absent, say so on 2575 and ask Pard or Arch whether GitHub dropped it. Don't start it by hand.
 - Issue 2680 (smoke flake), owner:lead.
