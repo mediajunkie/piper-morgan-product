@@ -19,7 +19,8 @@ says; this runs the same checks on what an issue comment says, then posts it:
   names a commit on origin/main (CLAUDE.md hard rule 9; HOST 01M9VMWAR0). The list is
   `~/.piper-shared/unserved-security-issues.txt`: issue numbers only, one per line, mode 600,
   never in git. The seat that files the neutral issue adds the number; the seat that writes the
-  full account once served removes it. Missing or unreadable: one note, and the post goes on;
+  full account once served removes it. On main is merged, not yet on beta: the seat checks beta's
+  /health git_sha before writing the account (Arch 01M9VNXSAE). Missing or unreadable: one note, and the post goes on;
 - `--evidence FILE ...` warns about each number in the body found in none of the files (the
   numbers trial, mail4's; a warning, never a refusal).
 
@@ -34,6 +35,7 @@ Exit codes: 0 posted (or dry run passed); 1 gh failed; 2 refused or bad input.
 
 import argparse
 import importlib.util
+import re
 import subprocess
 import sys
 import tempfile
@@ -60,6 +62,8 @@ def read_unserved(path=None):
 
 def served_on_main(sha):
     """(True, full sha) when ``sha`` is a commit that is an ancestor of origin/main here, else (False, why)."""
+    if not re.fullmatch(r"[0-9a-fA-F]{7,40}", sha):
+        return False, f"{sha!r} is not a commit sha (7 to 40 hex characters)"
     repo = str(HERE.parent)
     r = subprocess.run(
         ["git", "-C", repo, "rev-parse", "--verify", "-q", f"{sha}^{{commit}}"],
@@ -164,7 +168,8 @@ def main(argv=None, run=subprocess.run, m4=None):
                 f"issue-say: NOT POSTED: issue {a.number} is on the unserved-security list. Nothing "
                 "about it goes in public until the fix is served (CLAUDE.md hard rule 9): post with "
                 "--served SHA once the fix is on origin/main, and take the number off the list when "
-                "the full account is written.",
+                "the full account is written. On main is merged, not served: before the full account, "
+                "check that beta's /health git_sha includes it (Arch 01M9VNXSAE).",
                 file=sys.stderr,
             )
             return 2

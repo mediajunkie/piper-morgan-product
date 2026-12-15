@@ -6,6 +6,7 @@ right gh command; close without a body closes; --evidence warns, never refuses.
 """
 
 import importlib.util
+import subprocess
 import types
 from pathlib import Path
 
@@ -191,7 +192,7 @@ def test_a_listed_issue_is_refused_without_served(say, m4, tmp_path, listed, cap
     gh = Gh()
     assert say.main(argv + [body(tmp_path, "the path is /x\n")], gh, m4) == 2
     err = capsys.readouterr().err
-    assert gh.calls == [] and "hard rule 9" in err and "/x" not in err
+    assert gh.calls == [] and "hard rule 9" in err and "/x" not in err and "/health git_sha" in err
 
 
 def test_a_bare_close_on_a_listed_issue_is_refused(say, m4, listed):
@@ -228,5 +229,16 @@ def test_an_unlisted_issue_posts_and_a_missing_list_fails_open(say, m4, tmp_path
 
 def test_served_on_main_reads_real_git(say):
     """The real check, against this clone's git: origin/main's tip passes; a made-up hash does not."""
-    assert say.served_on_main("origin/main")[0] is True
+    tip = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "origin/main"], capture_output=True, text=True
+    ).stdout.strip()
+    assert say.served_on_main(tip)[0] is True
+    assert say.served_on_main(tip[:10])[0] is True
     assert say.served_on_main("0a1b2c3d4e")[0] is False
+
+
+@pytest.mark.parametrize("bad", ["--all", "origin/main", "HEAD~1", "abc"])
+def test_served_takes_only_a_hex_sha(say, bad):
+    """Arch 01M9VNXSAE: a value that isn't a sha never reaches git as an option or a ref."""
+    ok, why = say.served_on_main(bad)
+    assert ok is False and "not a commit sha" in why
