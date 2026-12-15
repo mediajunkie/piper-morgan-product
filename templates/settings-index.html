@@ -147,6 +147,17 @@
     color: #7f8c8d;
   }
 
+  /* Issue 2692: the footer's one link out to the site. Same tab. */
+  .what-changed-link {
+    color: #2c3e50;
+    text-decoration: underline;
+  }
+
+  .what-changed-link:focus-visible {
+    outline: 2px solid #2c3e50;
+    outline-offset: 2px;
+  }
+
   /* Responsive */
   @media (max-width: 768px) {
     .settings-container {
@@ -390,6 +401,8 @@
   <div class="settings-footer">
     <div class="version-info" id="version-info">
       Piper Morgan <span class="version-number" id="version-number">Loading...</span>
+      <span aria-hidden="true">·</span>
+      <a class="what-changed-link" href="https://pipermorgan.ai/what-changed/">What changed</a>
     </div>
   </div>
 </div>
