@@ -96,6 +96,8 @@
   {# were quote-incomplete, an attribute-injection hole). Every page extending this #}
   {# shell gets it before {% block scripts %} fires. #}
   <script src="/static/js/escape.js?v={{ asset_v }}"></script>
+  {# Issue 2639: the one check for an address a page takes from a value (PiperAddress). #}
+  <script src="/static/js/safe-address.js?v={{ asset_v }}"></script>
 
   {% block scripts %}{% endblock %}
 </body>

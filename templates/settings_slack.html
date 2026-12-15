@@ -977,12 +977,15 @@
 
           const data = await response.json();
 
-          if (data.success && data.switch_host_url) {
+          // Issue 2639: only an http(s) address is followed; anything else reads as none.
+          const switchUrl = PiperAddress.http(data.switch_host_url);
+          const authUrl = PiperAddress.http(data.authorization_url);
+          if (data.success && switchUrl) {
             // #2281 (b): Slack returns to the callback's host; start Connect there.
-            window.location.href = data.switch_host_url;
-          } else if (data.success && data.authorization_url) {
+            window.location.href = switchUrl;
+          } else if (data.success && authUrl) {
             // Redirect to Slack OAuth
-            window.location.href = data.authorization_url;
+            window.location.href = authUrl;
           } else {
             throw new Error('No authorization URL received');
           }

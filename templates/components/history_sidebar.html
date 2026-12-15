@@ -720,7 +720,9 @@
             if (options.onSelect) { options.onSelect({ id: ref }); }
             close();
           } else if (type === 'Work item') {
-            window.open(ref, '_blank', 'noopener');
+            // Issue 2639: the card's address is stored text; open it only when it is http(s).
+            const workUrl = PiperAddress.http(ref);
+            if (workUrl) window.open(workUrl, '_blank', 'noopener');
           } else if (type === 'Document') {
             window.location.href = '/documents';
           }

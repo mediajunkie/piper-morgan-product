@@ -188,7 +188,8 @@ def test_body_numbers_skip_dates_times_and_ids(mail4):
         "On 2026-12-07 at 15:23 the meter read 60% (12-06: 55%). 0.67 an hour; 1,542 mails; "
         "mail 01M993T01R; hash 2eeaf95fec; issue 2547; 3 hours."
     )
-    assert mail4.body_numbers(body) == ["60", "55", "0.67", "1542", "2547"]
+    # Since 12-14 an issue reference is a name, not a count (trial week one: 33 of 111 unmatched).
+    assert mail4.body_numbers(body) == ["60", "55", "0.67", "1542"]
 
 
 def test_evidence_warns_records_and_still_sends(mail4, sender, monkeypatch, tmp_path, capsys):
@@ -251,3 +252,34 @@ def test_evidence_matches_by_value(mail4):
         "0.78",
         "12",
     ]
+
+
+def test_issue_references_are_not_counts(mail4):
+    body = "issue 2660, issues 2577 and 2578, #2649, PR 12; 1,542 rows and 26 sends."
+    assert mail4.body_numbers(body) == ["1542", "26"]
+
+
+def test_a_ratio_of_two_vouched_body_numbers_is_derived(mail4):
+    ev = "sent with evidence: 26\nflagged: 24\nnumbers 309 unmatched 111\n"
+    body = "24 of 26 flagged (0.92, 92%); 111 of 309 (36%); 0.5 and 47% from nowhere."
+    assert mail4.unmatched_numbers(body, ev) == ["0.5", "47"]
+
+
+def test_a_ratio_needs_both_numbers_in_the_body(mail4):
+    """A large evidence file can't vouch for any decimal by accident."""
+    ev = "\n".join(str(i) for i in range(2, 300))
+    assert mail4.unmatched_numbers("about 0.37 of them", ev) == ["0.37"]
+
+
+def test_a_bare_integer_is_never_derived(mail4):
+    """Arch 01M9VMJC8E: 3 from 6/2 would hide an invented count."""
+    ev = "rows 880\nruns 40\nshards 15\ncases 50\n"
+    assert mail4.unmatched_numbers("880 rows over 40 runs, so 22 failed", ev) == ["22"]  # 880/40
+    assert mail4.unmatched_numbers("15 shards of 50 cases: 30 failed", ev) == ["30"]  # 100*15/50
+
+
+def test_a_percent_and_a_decimal_derive_their_own_way(mail4):
+    ev = "hits 10\nall 30\n"
+    assert mail4.unmatched_numbers("10 of 30 (33%, 0.33)", ev) == []
+    assert mail4.unmatched_numbers("10 of 30 (0.33%)", ev) == ["0.33"]
+    assert mail4.unmatched_numbers("10 of 30 (33.0)", ev) == ["33.0"]

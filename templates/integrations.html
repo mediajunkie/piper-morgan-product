@@ -719,7 +719,7 @@
         // integration's settings page (Settings → GitHub re-grants in one step).
         actionButtons = `
           <a
-            href="${integration.configure_url || '/settings/integrations/' + integration.name}"
+            href="${configureHref(integration)}"
             class="action-btn connect-btn"
             id="reconnect-btn-${integration.name}"
           >
@@ -744,7 +744,7 @@
           >
             Disconnect
           </button>
-          <a href="${integration.configure_url || '/settings/integrations/' + integration.name}" class="action-btn configure-btn">
+          <a href="${configureHref(integration)}" class="action-btn configure-btn">
             Settings
           </a>
         ` : `
@@ -773,18 +773,18 @@
           <a href="${GITHUB_REPOSITORIES_URL}" class="action-btn configure-btn" id="github-repositories-link">
             ${GITHUB_LINK_LABELS.unknown}
           </a>` : `
-          <a href="${integration.configure_url}" class="action-btn configure-btn">
+          <a href="${configureHref(integration)}" class="action-btn configure-btn">
             Settings
           </a>`}
         ` : `
-          <a href="${integration.configure_url}" class="action-btn connect-btn">
+          <a href="${configureHref(integration)}" class="action-btn connect-btn">
             Connect
           </a>
         `;
       } else if (integration.configure_url) {
         // Other integrations with configure URL
         actionButtons = `
-          <a href="${integration.configure_url}" class="action-btn configure-btn">
+          <a href="${configureHref(integration)}" class="action-btn configure-btn">
             Configure
           </a>
         `;
@@ -859,6 +859,15 @@
   // `now` is a parameter so tests can fix the clock. Returns '' when there is no usable time.
   // #2402: every string the route sent is escaped before a card is drawn. escapeHtml is
   // the shell-wide helper from /static/js/escape.js (#1582), loaded by app_shell.html.
+  // Issue 2639: a card's configure address comes from the server. It is used as a
+  // link only when it is a path on this site or an http(s) address; otherwise the
+  // card links to its own settings page, as it does when the server sends none.
+  // Called with an escaped card (escapedCard), so the result is safe inside an href.
+  function configureHref(integration) {
+    return PiperAddress.httpOrPath(integration.configure_url)
+      || '/settings/integrations/' + encodeURIComponent(integration.name);
+  }
+
   function escapedCard(card) {
     const out = {};
     for (const [key, value] of Object.entries(card)) {
@@ -1095,9 +1104,11 @@
 
       const data = await response.json();
 
-      if (data.auth_url) {
+      // Issue 2639: only an http(s) address is followed; anything else reads as none.
+      const authUrl = PiperAddress.http(data.auth_url);
+      if (authUrl) {
         // Redirect to OAuth provider
-        window.location.href = data.auth_url;
+        window.location.href = authUrl;
       } else {
         Toast.show('error', 'Connection Error', 'No authorization URL returned');
         if (btn) {
