@@ -15,6 +15,7 @@ from typing import Any, Optional
 import structlog
 
 from services.slot_filling.slot_template import SlotDefinition, SlotState, SlotTemplate
+from services.utils.model_json import without_code_fence
 from services.utils.utterance_log import utterance_preview
 
 logger = structlog.get_logger()
@@ -153,14 +154,8 @@ If no slots can be extracted, respond with: {{}}"""
 
 def _parse_extraction_response(response: str, template: SlotTemplate) -> dict[str, Any]:
     """Parse LLM response into slot values dict."""
-    response = response.strip()
-
-    # Strip markdown code fences if present
-    if response.startswith("```"):
-        lines = response.split("\n")
-        # Remove first and last lines (```json and ```)
-        lines = [line for line in lines if not line.strip().startswith("```")]
-        response = "\n".join(lines).strip()
+    # A reply that is one whole code fence is unwrapped (the shared rule, issue 2537).
+    response = without_code_fence(response.strip())
 
     try:
         parsed = json.loads(response)

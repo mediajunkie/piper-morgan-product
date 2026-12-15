@@ -8,6 +8,7 @@ import logging
 from typing import Any, Dict, List
 
 from services.domain.models import DocumentSummary, SummarySection
+from services.utils.model_json import closes_with_fence, opens_with_fence, without_code_fence
 
 logger = logging.getLogger(__name__)
 
@@ -49,8 +50,8 @@ class SummaryParser:
                 "fence: %s; closes with one: %s",
                 type(e).__name__,
                 len(reply),
-                reply.lstrip().startswith("```"),
-                reply.rstrip().endswith("```"),
+                opens_with_fence(reply),
+                closes_with_fence(reply),
             )
             raise SummaryUnreadable(type(e).__name__) from e
 
@@ -58,26 +59,10 @@ class SummaryParser:
     def _without_code_fence(text: str) -> str:
         """The JSON inside a Markdown code fence, when the whole reply is one fence.
 
-        Issue 2536 (found 2026-12-05 by the before-and-after read): Anthropic's models
-        are asked for JSON but nothing enforces it there, and they sometimes wrap it:
-        a first line of three backticks (with or without ``json``) and a last line of
-        three backticks. ``json.loads`` then failed on the first character and the
-        person was shown a summary titled "Parsing Error". Seen on claude-opus-4-8
-        (1 of 4 summaries that morning) and on claude-sonnet-4-6 (1 of 1).
-
-        Only that exact shape is unwrapped: the text starts with a fence line and ends
-        with a closing fence. Anything else is returned unchanged, so a reply that is
-        not JSON still fails loudly as before. No pattern; two line checks.
+        Issue 2536 found the shape; issue 2537 moved the rule to
+        ``services/utils/model_json.py`` so every caller reads a fenced reply the same way.
         """
-        if not text.startswith("```"):
-            return text
-        first_line, newline, rest = text.partition("\n")
-        if not newline or first_line.strip("`").strip().lower() not in ("", "json"):
-            return text
-        body = rest.rstrip()
-        if not body.endswith("```"):
-            return text
-        return body[:-3].strip()
+        return without_code_fence(text)
 
     def _parse_data(self, data: Dict[str, Any]) -> DocumentSummary:
         """Parse validated JSON data into DocumentSummary"""
