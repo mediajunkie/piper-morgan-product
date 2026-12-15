@@ -2124,7 +2124,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2330	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	"make take care of mean mark it done" changes "clear" when clear is stored: the classifier names the clear alias for the take-care-of verb	UX,owner:ppm		
 2333	CLOSED	Production		Slack spatial positions use salted hash(): a room's position changes on every process start	bug		COMPLETED
 2334	CLOSED	Production		Token blacklist fails closed under >20 concurrent requests: Redis ConnectionPool raises 'Too many connections' instead of waiting	bug		COMPLETED
-2335	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	RedisFactory logs the full REDIS_URL at startup; an Upstash URL carries the password	bug,owner:ppm		
+2335	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	RedisFactory logs the full REDIS_URL at startup; an Upstash URL carries the password	bug,owner:ppm		COMPLETED
 2336	CLOSED	Production		RedisFactory.create_client pings Redis on every client it hands out: one extra round trip on every Redis read, including each authenticated request's revocation check	architecture		COMPLETED
 2337	CLOSED	Production		Local fault run: the repositories route's own 503 on the GitHub settings page ("your saved repository choices"), the 2154 branch not yet seen			COMPLETED
 2339	OPEN	Production	PROD-TECHDEBT - General Cleanup	Local fault run: the failed-preferences line on the Slack, Calendar and Notion settings pages (the unserved rest of 2154)	owner:ppm		
@@ -2309,7 +2309,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2525	CLOSED	Production		On OpenAI a multi-todo create arrives as 'targets', which create doesn't read: nothing is stored and the person is told the ask wasn't caught (2510 screen)	owner:lead		COMPLETED
 2526	CLOSED	Production		'unlink <repo> from <project>' names an op that doesn't exist (unlink_repository) and gets 'I didn't recognize that'; chat's unlink_repo isn't reached	owner:lead		COMPLETED
 2528	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Developer docs still list model keys as server environment variables (CONTRIBUTING, TECHNICAL-DEVELOPERS)	owner:docs		COMPLETED
-2529	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Delete KeychainService.check_migration_status (dead after 2519; reads env model keys)	owner:lead		
+2529	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Delete KeychainService.check_migration_status (dead after 2519; reads env model keys)	owner:lead		COMPLETED
 2531	OPEN	Production	PROD-CONVO - Conversation Reliability	Served read: 'change the status of issue N to Done' asks to close, and 'In Progress' names the fields; nothing changes without a yes	owner:web		
 2532	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Self-hosters get versioned 0.9.x releases, not main: a tagged release channel, a cadence, and a tested update step	owner:arch		
 2533	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Self-hosted beta for a small group: a supported, custody-checked way for others to reach the owner's copy (it binds to 127.0.0.1 today), and one tested second login	owner:lead		
@@ -2393,7 +2393,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2594	CLOSED	Production	PROD-TECHDEBT - General Cleanup	ROOT-SCAFFOLD: delete the leftover web-site scaffold at the repo root (package.json, lock file, next.config.ts)	owner:lead		COMPLETED
 2595	CLOSED	Production	PROD-TECHDEBT - General Cleanup	USAGE-CAP-FAIL-CLOSED: start-up fails if the usage-cap middleware can't register	owner:lead		COMPLETED
 2596	OPEN	Production	PROD-TECHDEBT - General Cleanup	ENV-READS-DOCUMENTED: every environment variable read is documented; a shrink-only ratchet on the read count	owner:lead		
-2597	OPEN	Production	PROD-TECHDEBT - General Cleanup	SERVICE-CONTAINER-ONCE: measure whether start-up initializes the service container twice	owner:lead		
+2597	CLOSED	Production	PROD-TECHDEBT - General Cleanup	SERVICE-CONTAINER-ONCE: measure whether start-up initializes the service container twice	owner:lead		COMPLETED
 2598	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	PUBLIC-REPO-INVENTORY stage 2: classify the public files that may hold outside details or old findings (no removals)	owner:host		
 2599	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	ROSTER-GUARD: a local pre-commit check against a salted hash list of outside people's details (no seat holds the names)	owner:cio		COMPLETED
 2600	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	MAIL-OUT-OF-PUBLIC-TREE: move the in-repo agent mail to a private place (sprint 5; no history rewrite)	owner:cio		
@@ -2423,7 +2423,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2624	CLOSED	Production	PROD-TECHDEBT - General Cleanup	MIGRATION-GREEN-BRANCH-HOOK: pre-push refuses a migration to main unless its tip has a green Tests run (2603 follow-up)	owner:cio		COMPLETED
 2625	CLOSED	Production	PROD-TECHDEBT - General Cleanup	MOBILE-POC-LOCKFILE: the skunkworks mobile prototype's lock file holds 161 open Dependabot alerts; delete the prototype or keep it	owner:arch		COMPLETED
 2626	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	CONVERSATION-ARCHIVE-RENAME: the rail has no archive or rename (split from 1516); archive needs a way back	journey:manage-my-data,owner:ppm,surface:web		
-2627	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Setup page: two fields set their text size in a style attribute, forcing an !important in auth.css	owner:lead		
+2627	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	Setup page: two fields set their text size in a style attribute, forcing an !important in auth.css	owner:lead		COMPLETED
 2628	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P1: products and projects, many to many (neither derives from the other)	epic,owner:ppm		
 2629	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P2: Piper proposes a project's associations, the person ratifies	epic,owner:ppm		
 2630	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P3: lists from chat (make a list, add, read and remove items by name); the /lists page already exists	epic,owner:ppm		
@@ -2463,3 +2463,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2674	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	UX: the conversation delete dialog has no keyboard hint; the to-do dialog does	UX,owner:lead		COMPLETED
 2676	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Staging deploy failed four times in two days on the image push to Fly's registry (not the status -1 shape)	owner:lead		
 2677	CLOSED	Production	PROD-CONVO - Conversation Reliability	Numbered-delete replies: a pick past ten lines, a line count shown as the to-do count, and a done to-do re-marked as done	UX,owner:lead		COMPLETED
+2678	OPEN	Production	PROD-CONVO - Conversation Reliability	Complete and clear: a number past the ten lines listed still gets 'Still not sure' (delete binds it)	UX,owner:lead		
+2680	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Flaky in pre-push smoke: test_todo_service::test_reopen_todo failed once, passed alone, in its file twice, and on retry	owner:lead		
