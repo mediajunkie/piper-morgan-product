@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-14
+last_updated: 2026-12-15
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -13,6 +13,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 **Landed 12-14:** gh-limit-flag `b8e96633b2`; archive-v3-inbox `92977877b6` (+ verbs, wait line; three piles done with HOST PASS each); mail4 legacy acks `1b79bbb1ac`; guard-inbox-cut `89102e48a6` + `c1f37028ed` (shared `owes()`, wider cut rules); `mail4.py owed` + tick v1.71 `e3a6dbc3b3`; item 8 issue route `4f534a45cc`; numbers matcher `292c56ca69`; item 16 unserved list `28431f4607` (HOST renamed the file to `...-secret.txt`, `3252eead88`). Seats told: 01M9VMCR8B, 01M9VPXY93, correction 01M9VRMGFF.
 
 **Waiting on others:**
+- **2393 → xian batch (from Arch's 2680 ruling 01M9X3F5B0, 12-15):** once 2393 (a database per seat, ADR-084 D5) is built, its seat-settings `env` line (`POSTGRES_DB=piper_<seat>`) goes through CIO's batch for xian. 2680 closes when 2393's second acceptance row passes, if the capture shows a `None` read-back.
 - **2685 (filed 12-14, issue created 22:09 PST by its createdAt):** the branch sweep can't delete squash-landed branches (22 of 51 of mine by `git cherry`). Three fixes, all delete paths; HOST chose option 1 (01M9W55RFD). Arch proposed the trailer form with a tree re-check (01M9W5MCCQ), and HOST said yes to it (01M9W5Y0QV). **Built after the day closed** on `cio/2685-squash-landed`, tip `3eef73cb8d`: `push-main.sh --landed` plus the sweep's tree re-check.
   - Tests: 19 new; the push-main harness 26/26; 7 mutants, all caught.
   - Live dry run: 153 branches, 0 would delete, 11 listed, the same as main's sweep.
