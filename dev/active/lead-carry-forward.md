@@ -10,8 +10,7 @@ Rewritten 2026-12-15 during the 06:46 START drain. Today's log: `dev/2026/12/15/
 - Side trees: `../lead-2460b` on `lead/2683-piper-md-todos-section-3` (local branch, uncommitted third wording, NOT for main); `../lead-spend` on `lead/2692-settings-what-changed-link` (held for review and the site page).
 
 ## Waiting on someone
-- **Tests green on `71ac532cef`** (the pin fix) before any promotion.
-- **2692 footer link:** built on branch `lead/2692-settings-what-changed-link` (`52a89facd7`); CXO and Arch review (01M9XED061T1ND55Y1HCCS3SC8) and Web's page live before it lands.
+- **2692 footer link:** built on branch `lead/2692-settings-what-changed-link` (`52a89facd7`); reviewed by Arch and CXO; lands when Web's page answers 200 (cherry-pick, promote, tell Web).
 - **2691:** Arch's review of the four corpus rows on main `3ac17fe7b8` (01M9XBFRH89YTHFNPJT3FB7VQX); does not block the 12-16 sample.
 - **2680:** the next failed pre-push smoke writes a capture. Quote the assertion line, summary and process lines to Arch (HOST: never the file whole).
 - **Closes waiting on HOST's served reads:** 2653, 2640, 2643, 2661, 2647, 2610 item 1 (all neutral; detail only by mail to HOST and Arch).

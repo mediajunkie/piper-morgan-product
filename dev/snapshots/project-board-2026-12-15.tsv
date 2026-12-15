@@ -2225,7 +2225,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2436	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Said-instead replies: builders set their own not-performed kind, and GitHubWriteRefused carries one (follow-up to 2399)	owner:ppm		
 2437	CLOSED	Production		Close/reopen on a stale GitHub connection asks yes/no for a write that cannot succeed; the edit path says to reconnect			COMPLETED
 2438	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Password rules differ between account creation and reset, and the reset page states only the length	bug,owner:ppm		
-2439	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	What changed: a user-findable release note for beta users (F12, publishes at the public beta)	owner:ppm		
+2439	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	What changed: a user-findable release note for beta users (F12, publishes at the public beta)	owner:web		
 2440	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Retire the server-shaped Chroma pieces after 2244 (compose service shares the app's store folder)	architecture,owner:ppm		
 2443	CLOSED	Production		The Documents page accepts .docx uploads that Piper can't read; summarize and analyze answer 'unsupported'			COMPLETED
 2441	CLOSED	Production		Start script: root's chown -R over /data/uploads may follow app-owned symlinks (measure, then guard)	architecture		COMPLETED
@@ -2473,3 +2473,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2688	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Relationship analysis parses the model's JSON without the 2537 fence rule, so a fenced reply stores fallback metadata	owner:lead		COMPLETED
 2689	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	A GitHub binding marked unreachable is told to the person as "no longer accepts your connection"	UX,owner:lead		NOT_PLANNED
 2691	OPEN	Production	PROD-HONESTY - Failed Reads Say So	"is github connected?" on a connection that needs reconnecting gets a capabilities list, not the reconnect line	UX,owner:lead		
+2692	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Settings footer: a "What changed" link to the site page (2439 reach, the in-app half)	UX,owner:lead		
