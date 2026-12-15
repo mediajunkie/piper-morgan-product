@@ -299,15 +299,22 @@ ISSUE_REF = re.compile(
 )
 
 
-def body_numbers(text):
+def _number_tokens(text):
+    """(value, written with %) for each claim-like number in the body, each value once."""
     bare = ISSUE_REF.sub(" ", NOT_A_CLAIM.sub(" ", _strip_quoted(text)))
-    out = []
+    out, seen = [], set()
     for m in NUMBER.finditer(bare):
-        n = m.group(0).rstrip("%").replace(",", "")
-        if len(n.replace(".", "")) < 2 or n in out:
+        raw = m.group(0)
+        n = raw.rstrip("%").replace(",", "")
+        if len(n.replace(".", "")) < 2 or n in seen:
             continue
-        out.append(n)
+        seen.add(n)
+        out.append((n, raw.endswith("%")))
     return out
+
+
+def body_numbers(text):
+    return [n for n, _ in _number_tokens(text)]
 
 
 def unmatched_numbers(text, evidence):
@@ -317,25 +324,31 @@ def unmatched_numbers(text, evidence):
         r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?|\b\d{1,2}:\d{2}\b", " ", evidence
     )
     have = {float(x) for x in re.findall(r"\d+(?:\.\d+)?", ev.replace(",", ""))}
-    nums = body_numbers(text)
-    miss = [n for n in nums if float(n) not in have]
+    toks = _number_tokens(text)
+    nums = [n for n, _ in toks]
+    miss = [(n, pct) for n, pct in toks if float(n) not in have]
     # A ratio derived from two counts the body states, both in the evidence, is computed, not typed
     # (week one: 22 of 111 unmatched). Only the body's own matched numbers are used, so a large
     # evidence file can't vouch for any decimal by accident. Compared at the decimals written,
     # as a fraction or a percentage.
     vouched = [float(n) for n in nums if float(n) in have and float(n) != 0]
-    return [n for n in miss if not _derived(n, vouched)]
+    return [n for n, pct in miss if not _derived(n, pct, vouched)]
 
 
-def _derived(n, vouched):
+def _derived(n, pct, vouched):
+    """Only a decimal may be a fraction a/b, and only a number written with % may be 100*a/b. A
+    bare integer is a count, and counts are what the trial checks: never derived (Arch 01M9VMJC8E)."""
+    fraction = "." in n and not pct
+    if not (fraction or pct):
+        return False
     places = len(n.split(".")[1]) if "." in n else 0
     want = float(n)
     for a in vouched:
         for b in vouched:
             if a == b:
                 continue
-            q = a / b
-            if round(q, places) == want or round(100 * q, places) == want:
+            q = 100 * a / b if pct else a / b
+            if round(q, places) == want:
                 return True
     return False
 

@@ -269,3 +269,17 @@ def test_a_ratio_needs_both_numbers_in_the_body(mail4):
     """A large evidence file can't vouch for any decimal by accident."""
     ev = "\n".join(str(i) for i in range(2, 300))
     assert mail4.unmatched_numbers("about 0.37 of them", ev) == ["0.37"]
+
+
+def test_a_bare_integer_is_never_derived(mail4):
+    """Arch 01M9VMJC8E: 3 from 6/2 would hide an invented count."""
+    ev = "rows 880\nruns 40\nshards 15\ncases 50\n"
+    assert mail4.unmatched_numbers("880 rows over 40 runs, so 22 failed", ev) == ["22"]  # 880/40
+    assert mail4.unmatched_numbers("15 shards of 50 cases: 30 failed", ev) == ["30"]  # 100*15/50
+
+
+def test_a_percent_and_a_decimal_derive_their_own_way(mail4):
+    ev = "hits 10\nall 30\n"
+    assert mail4.unmatched_numbers("10 of 30 (33%, 0.33)", ev) == []
+    assert mail4.unmatched_numbers("10 of 30 (0.33%)", ev) == ["0.33"]
+    assert mail4.unmatched_numbers("10 of 30 (33.0)", ev) == ["33.0"]
