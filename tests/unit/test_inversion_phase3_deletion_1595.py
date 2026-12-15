@@ -262,8 +262,10 @@ class TestCensusDenominators:
         claimed = sum(1 for r in records if r.claim.pattern_list is not None)
         unclaimed = sum(1 for r in records if r.claim.pattern_list is None)
         assert claimed + unclaimed == len(records)
-        assert claimed + unclaimed == 643, (
-            "the corpus is 643 rows as of the 2026-12-14 issue 2660 rows (+2, the hyphen "
+        assert claimed + unclaimed == 647, (
+            "the corpus is 647 rows as of the 2026-12-15 issue 2691 rows (+4, the yes/no "
+            "connection asks, get_contextual_guidance; Arch's ruling, mail 01M9XAVFM1); "
+            "643 as of the 2026-12-14 issue 2660 rows (+2, the hyphen "
             "spelling of the list request: 'show all my to-dos' and 'show my completed "
             "to-dos', list_todos_query; Arch's ruling, mail 01M9PPB02T); "
             "641 as of the 2026-12-06 issue 2562 rows (+3, the 2541 "
