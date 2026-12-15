@@ -17,7 +17,7 @@ import os
 import threading
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, List, Optional
 
 import keyring
 import structlog
@@ -187,15 +187,6 @@ def _keychain_timeout_seconds() -> float:
             using_default=DEFAULT_KEYCHAIN_TIMEOUT_SECONDS,
         )
         return DEFAULT_KEYCHAIN_TIMEOUT_SECONDS
-
-
-@dataclass
-class KeychainEntry:
-    """Represents a keychain entry"""
-
-    key: str
-    exists_in_keychain: bool
-    exists_in_env: bool
 
 
 class KeychainService:
@@ -607,18 +598,6 @@ class KeychainService:
         if username:
             return f"{username}_{provider}_api_key"
         return f"{provider}_api_key"
-
-    def _get_env_var_name(self, provider: str) -> str:
-        """
-        Get environment variable name for provider
-
-        Args:
-            provider: Provider name
-
-        Returns:
-            Environment variable name
-        """
-        return f"{provider.upper()}_API_KEY"
 
     # CLI Session Token Methods (Issue #397)
 

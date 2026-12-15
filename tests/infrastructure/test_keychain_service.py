@@ -1,15 +1,11 @@
 """Tests for KeychainService"""
 
-import os
-from unittest.mock import Mock, patch
-
 import keyring
 import keyring.backend
 import keyring.errors
 import pytest
 
 from services.infrastructure.keychain_service import (
-    KeychainEntry,
     KeychainService,
     get_keychain_service,
 )
