@@ -231,6 +231,23 @@ async def print_owner_first_signup_line() -> None:
         print(f"\n   {line}\n")
 
 
+def hand_container_to_app(container) -> None:
+    """Issue 2597: give the web app the container this process just initialized.
+
+    ServiceContainer has not been a singleton since issue 322, so the fresh one the
+    app's start-up built was never this one: every start through here built the
+    services twice and dropped the first set. The start-up phase
+    (``ServiceContainerPhase`` in ``web/startup.py``) now uses the container it finds
+    on ``app.state`` and builds its own only when there is none (``uvicorn
+    web.app:app``, a test app). Its edit there is kept to the same line count:
+    an allow-list in the architecture tests names lines of that file by number.
+    uvicorn loads ``web.app:app`` by name, which is this same module object, so the
+    app that serves is the one written to here."""
+    from web.app import app
+
+    app.state.service_container = container
+
+
 async def main():
     """Main entry point."""
     try:
@@ -312,6 +329,11 @@ async def main():
         )
 
         install_handler_redaction_filter()
+        # Issue 2597: the app's start-up reuses this container instead of building
+        # and initializing a second one. Here, last, so web.app is imported no
+        # earlier than uvicorn would have imported it.
+        hand_container_to_app(container)
+
         server = uvicorn.Server(config)
         await server.serve()
 
