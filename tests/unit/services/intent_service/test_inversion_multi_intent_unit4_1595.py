@@ -1553,7 +1553,8 @@ class TestReadSiblingWriteOfferIsCarried:
     async def test_a_drifted_offer_question_arms_nothing(
         self, sm, mem_prefs, todo_boundary, no_projects, monkeypatch
     ):
-        import services.intent.intent_service as _module
+        # Issue 2580: the projects handler moved, and it reads the name bound in its own module.
+        import services.intent_service.handlers.projects as _module
         from services.intent_service import orchestrator as _orch
 
         def _drifted(user_id=None):
