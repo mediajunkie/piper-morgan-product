@@ -20,6 +20,7 @@ from chromadb.utils import embedding_functions
 from services.configuration.piper_config_loader import piper_config_loader
 from services.llm.request_key import LLMKeyRequiredError, request_spend_key
 from services.llm.spend_cap import refuse_uncounted, reserve_account_call, settle_account_call
+from services.utils.model_json import without_code_fence
 
 logger = structlog.get_logger()
 
@@ -235,7 +236,9 @@ Be specific and concise. Extract real concepts from the content."""
                 user_id=user_id,
             )
 
-            parsed = json.loads(response)
+            # Issue 2688: the 2537 rule. A reply that is one whole code fence is unwrapped;
+            # anything else fails the parse as before and takes the fallback below.
+            parsed = json.loads(without_code_fence((response or "").strip()))
 
             # Merge with existing metadata
             relationship_metadata = {
