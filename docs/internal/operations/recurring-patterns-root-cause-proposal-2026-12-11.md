@@ -94,7 +94,7 @@ Each item below names its surface, what it refuses, how its override is recorded
    - Deterministic for "is this number in the evidence". It can't check that the evidence is itself right.
    - Covers most of the 32 count rows in mail and the 31 "verified" rows in mail.
    - HOST reviews. Arch reads the number matcher (it must equate 0.069 and 6.9%, a known gap).
-   - **Status 12-14: not ready to refuse.** Week one: 26 of 1,636 mails used `--evidence` (all CIO's); 24 of 26 flagged; at least 55 of 111 unmatched were matcher blind spots (`dev/2026/12/14/numbers-trial-week-one-2026-12-14.md`). Matcher fix with Arch; a second week with more seats; count at 12-21.
+   - **Status 12-14: not ready to refuse.** Week one: 26 of 1,636 mails used `--evidence` (all CIO's); 24 of 26 flagged; at least 55 of 111 unmatched were matcher blind spots (`dev/2026/12/14/numbers-trial-week-one-2026-12-14.md`). Matcher fix landed `292c56ca69`; seats asked for a second week with `--evidence`; count at 12-21.
 4. The git check on hashes, branches and placeholders is already on by default. No change.
 
 **B. Session logs and commit messages (75 of 279): the commit hook.**
@@ -134,6 +134,7 @@ Each item below names its surface, what it refuses, how its override is recorded
     - The commit hook warns, rather than refuses, on a security-labelled issue number in a commit subject before it's served. A subject can't be judged mechanically beyond that.
     - Deterministic for the issue surface. The residual is wording elsewhere (a log line, a mail to an outside party), which is measured, not checked.
     - HOST reviews; Arch reads the hook part.
+    - **Status 12-14:** the rule is CLAUDE.md hard rule 9 and in decisions.log (HOST). **The issue route landed `28431f4607`:** comment and close, not create or edit, keyed on a private list in `~/.piper-shared` instead of a title or label, since a public label would itself list the holes (Arch, HOST). **Not built:** the commit-hook warning. The git hooks run from `piper-guards`, so it waits on item 10's install path, like item 5.
 
 **What can't be made deterministic: the residual.**
 - **Whether "served", "tested" or "verified" is true** (54 rows) can't be checked when the claim is written. Item 3 makes the evidence file required and lets a reader open it, but a wrong evidence file passes.
