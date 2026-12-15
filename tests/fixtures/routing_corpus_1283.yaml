@@ -26,6 +26,10 @@
 # before the LLM ever sees them. Run-1 calibration applied below: expected
 # values corrected to REGISTRY-canonical names where run-1 proved the original
 # draft used aspirational/wrong vocabulary.
+# Issue 2684 (Arch, 2026-12-15): rows marked [2684: ...] are ones the LLM classifier alone
+# does not land, on Sonnet 4.6 or 5.5. Their labels are right: the stage ahead of the
+# classifier (the live router) serves them. A classifier-only score that fails one of these
+# is not a regression, and such a row does not move issue 2568's bar.
 corpus:
   - phrase: "give me my standup"
     expected: action:show_standup     # the #1269 fix — deterministic pre-check
@@ -71,7 +75,7 @@ corpus:
                                           # floor fall-through (forensics 2026-08-15: that floor had
                                           # no document content — 15 months of never-worked).
   - phrase: "what time is it?"
-    expected: category:TEMPORAL
+    expected: category:TEMPORAL   # [2684: classifier alone misses; the router owns it, served on beta 12-15]
   - phrase: "show my open issues"
     expected: action:list_issues_query   # run-1: registry-canonical
   - phrase: "show my open pull requests"
@@ -81,9 +85,9 @@ corpus:
   - phrase: "what needs my attention?"
     expected: action:attention_query
   - phrase: "what changed since yesterday?"
-    expected: action:changes_query
+    expected: action:changes_query   # [2684: classifier alone misses; the router owns it, served on beta 12-15]
   - phrase: "how productive was I this week?"
-    expected: action:productivity_query
+    expected: action:productivity_query   # [2684: classifier alone misses; the router owns it, served on beta 12-15]
   - phrase: "list my projects"
     expected: action:manage_portfolio   # run-1: registry+pre-classifier canonical; floor-surface handled (not rail)
   - phrase: "close issue 42"
@@ -91,7 +95,7 @@ corpus:
   - phrase: "comment on issue 42: looks good"
     expected: action:comment_issue_query   # run-1: registry-canonical
   - phrase: "what have you learned about my workstyle?"
-    expected: action:pull_insights
+    expected: action:pull_insights   # [2684: classifier alone misses; the router owns it, served on beta 12-15]
   - phrase: "set my default repo to acme/widgets"
     expected: action:set_default_repo
   - phrase: "what is my default repo?"
@@ -110,19 +114,19 @@ corpus:
   - phrase: "change the title of issue owner/repo#107 to 'Foo'"
     expected: action:update_issue   # #1411 registered this; MUST NOT be Notion/create_issue
   - phrase: "add label bug to issue owner/repo#107"
-    expected: action:update_issue   # labels are an update_issue field
+    expected: action:update_issue   # labels are an update_issue field [2684: classifier alone misses; the router chooses it (batch 12-15); the write was not served-read]
   # #1417 integration-connect rows (Arch-ratified 2026-07-16: reuse the guidance
   # lane; deterministic at surface 1). Positive rows route to the EXISTING
   # canonical; the collision row protects the #862 repo-link lane; the
   # regression row pins the older #487 setup phrasing.
   - phrase: "can we connect my github?"
-    expected: action:get_contextual_guidance   # integration-setup guidance (NOT the unwired-write decline)
+    expected: action:get_contextual_guidance   # integration-setup guidance (NOT the unwired-write decline) [2684: classifier alone misses; the router owns it, served on beta 12-15]
   - phrase: "connect my slack"
-    expected: action:get_contextual_guidance
+    expected: action:get_contextual_guidance   # [2684: classifier alone misses; the router owns it, served on beta 12-15]
   - phrase: "link mediajunkie/test-piper-morgan to the project"
-    expected: action:manage_repos   # collision guard: slug/repo stays the repo-link lane
+    expected: action:manage_repos   # collision guard: slug/repo stays the repo-link lane [2684: both manage_repos (canonical, 2057 seam) and link_repository reach the link_repo entry; a rail-key probe cannot pass this row by construction]
   - phrase: "help me set up github"
-    expected: action:get_contextual_guidance   # regression: pre-#1417 phrasing unchanged
+    expected: action:get_contextual_guidance   # regression: pre-#1417 phrasing unchanged [2684: classifier alone misses; the router owns it, served on beta 12-15]
   # #1570 archived-projects rows (2026-08-10, PM live). "show me my archived
   # projects" is claimed at surface 1 — but by STATUS/get_project_status, NOT
   # PORTFOLIO: the portfolio list pattern `(show|list|view) (my )?(all )?
@@ -138,4 +142,4 @@ corpus:
   - phrase: "list my archived projects"
     expected: action:manage_portfolio   # regression pin: PORTFOLIO pattern claims this (no "me" token); #1431 branch lists archived rows
   - phrase: "what projects have I archived?"
-    expected: action:list_archived_projects   # not surface-1 claimed; the #1570 rail key is the deterministic destination
+    expected: action:list_archived_projects   # not surface-1 claimed; the #1570 rail key is the deterministic destination [2684: classifier alone misses; the router owns it, served on beta 12-15]
