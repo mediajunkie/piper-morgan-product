@@ -26,7 +26,7 @@ For each branch on origin, except main and the default branch:
    A tip that moved after landing is kept and shown in its own list. A record that fails a check is kept and shown as refused. A forged trailer deletes nothing, because the tree check fails.
 5. **List it, never delete it,** if some work is not on main and the tip is over 30 days old. The branch's owner decides.
 
-A run deletes at most 25 branches; any more are listed as held for the next run.
+A run deletes at most 25 branches; any more are listed as held for the next run. The ceiling counts every deletion, ordinary `git cherry` ones (rule 3) as well as squash landings (rule 4), so a branch that landed plainly can still be held for a run (Arch 01M9W6D0N5).
 
 The report gives each deleted branch's tip SHA. To restore one, run `git push origin <tip>:refs/heads/<name>`.
 
@@ -38,4 +38,4 @@ The report gives each deleted branch's tip SHA. To restore one, run `git push or
 
 ## For a seat
 
-A landed branch is deleted by the weekly sweep, with its tip SHA logged. When you land a branch by squash, land it with `scripts/push-main.sh --landed <branch>`, run from your `claude/<role>-cycle` branch with the squash as HEAD. It checks that HEAD is exactly the branch's change, adds the `Landed-Branch` trailer and pushes. Without the trailer, the sweep lists the branch once it is over 30 days old, and you decide what happens to it. To keep one, add it to `.github/branch-keep.txt` with a reason. You only need that for a branch whose work is all on main; a branch with work not on main is never deleted.
+A landed branch is deleted by the weekly sweep, with its tip SHA logged. When you land a branch by squash, land it with `scripts/push-main.sh --landed <branch>`, run from your `claude/<role>-cycle` branch with the squash as HEAD. It checks that HEAD is exactly the branch's change and that nothing is staged (the amend would commit it), adds the `Landed-Branch` trailer and pushes. Without the trailer, the sweep lists the branch once it is over 30 days old, and you decide what happens to it. To keep one, add it to `.github/branch-keep.txt` with a reason. You only need that for a branch whose work is all on main; a branch with work not on main is never deleted.

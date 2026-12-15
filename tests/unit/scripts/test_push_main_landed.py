@@ -5,7 +5,8 @@ temp folder is touched. Pinned:
 - a squash of the branch, run from claude/<role>-cycle, lands with
   `Landed-Branch: <name> <tip> role=<role>` on the pushed commit;
 - refused, with nothing pushed: not on a cycle branch; no such branch on origin; HEAD only part of
-  the branch's change; HEAD a merge commit; a value that isn't a branch name; an unknown argument;
+  the branch's change; HEAD a merge commit; a staged index (the amend
+  would commit it); a value that isn't a branch name; an unknown argument;
 - end to end: the branch-sweep dry run then lists that branch for deletion.
 """
 
@@ -111,6 +112,7 @@ def test_a_true_squash_lands_with_the_record(repo):
         ("merge", ["--landed", "cio/feature"], "not a single-parent commit"),
         ("squash", ["--landed", "bad..name"], "not a branch name"),
         ("squash", ["--bogus"], "unknown argument"),
+        ("staged", ["--landed", "cio/feature"], "the index has staged changes"),
     ],
 )
 def test_refusals_push_nothing(repo, setup, args, says):
@@ -125,6 +127,9 @@ def test_refusals_push_nothing(repo, setup, args, says):
         repo.squash_on_cycle(["f1.txt"])
     elif setup == "merge":
         repo.git("merge", "-q", "--no-ff", "-m", "merge", "origin/cio/feature")
+    elif setup == "staged":
+        repo.squash_on_cycle(["f1.txt", "f2.txt"])
+        repo.write("stray.txt")
     r = repo.push(*args)
     assert r.returncode == 2, r.stdout + r.stderr
     assert says in r.stderr

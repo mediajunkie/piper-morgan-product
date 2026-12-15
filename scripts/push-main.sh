@@ -74,10 +74,15 @@ if [ -n "$LANDED" ]; then
   NPAR=$(git rev-list --parents -n 1 HEAD | wc -w | tr -d ' ')
   [ "$NPAR" = 2 ] || lrefuse "HEAD is not a single-parent commit; squash the branch onto your cycle branch first"
   MT=$(git merge-tree --write-tree HEAD^ "$LTIP" 2>/dev/null) || lrefuse "its tip does not merge cleanly onto HEAD's parent"
-  [ "${MT%%$'\n'*}" = "$(git rev-parse 'HEAD^{tree}')" ] || lrefuse "HEAD is not exactly ${LTIP:0:10}'s change; was the squash edited, or the branch pushed again since?"
+  LTREE=$(git rev-parse 'HEAD^{tree}')
+  [ "${MT%%$'\n'*}" = "$LTREE" ] || lrefuse "HEAD is not exactly ${LTIP:0:10}'s change; was the squash edited, or the branch pushed again since?"
+  # Arch 01M9W6D0N5: the amend commits the index, so anything staged would ride into the landing
+  # commit after the tree check passed. Refuse a staged index, and re-check the tree after the amend.
+  git diff --cached --quiet || lrefuse "the index has staged changes; unstage them first"
   TRAILER="Landed-Branch: $LANDED $LTIP role=$ROLE"
   if ! git log -1 --format=%B | grep -qxF "$TRAILER"; then
     git commit -q --amend --no-edit --trailer "$TRAILER" || lrefuse "could not add the trailer"
+    [ "$(git rev-parse 'HEAD^{tree}')" = "$LTREE" ] || lrefuse "the amend changed HEAD's tree; reset to HEAD@{1}"
   fi
   echo "push-main: recorded $TRAILER"
 fi
