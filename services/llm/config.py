@@ -29,6 +29,12 @@ class LLMModel(Enum):
     # prompt (services/llm/spend_cap.py).
     CLAUDE_HAIKU_55 = "claude-haiku-5-5"
 
+    # Issue 2568: named so it can be MEASURED on the default tier. No tier resolves to
+    # it: PROVIDER_MODELS and TIER_FALLBACK_MODELS do not name it, and a test holds that.
+    # Moving a tier to it is a separate change with its own evidence (Arch's bar, mail
+    # 01M9VX1TD7) and, if it costs more per turn, xian's word through Exec.
+    CLAUDE_SONNET_55 = "claude-sonnet-5-5"
+
     # OpenAI models
     GPT4 = "gpt-4o"
     GPT35 = "gpt-4o-mini"
@@ -68,10 +74,24 @@ MODELS_WITHOUT_TEMPERATURE: set[str] = {
 # how claude-haiku-4-5 was called. The other arm (thinking on, effort low) was measured
 # on 2026-12-06 and came out close on every figure; thinking off is the simpler one.
 # Records: dev/2026/12/06/2548-haiku55/.
+# claude-sonnet-5-5 (issue 2568; source: the same packaged reference, cached 2026-11-03):
+# a non-default ``temperature`` is a 400, and so is ``thinking: {"type": "disabled"}``.
+# The one way to turn thinking off is ``{"type": "between_tools"}``, sent with no other
+# field and only at effort high or below. This row is the FIRST MEASUREMENT ARM (Arch,
+# mail 01M9VX1TD7): between_tools at effort low, the closest to how claude-sonnet-4-6 is
+# called today. It is not a shipped shape, because nothing resolves to this model. The
+# second arm (adaptive thinking, effort low) is set by the measurement harness, in its
+# own process. A forced ``tool_choice`` is also a 400 on this model; the Anthropic leg
+# sends none.
 MODEL_REQUEST_SHAPES: Dict[str, Dict[str, Any]] = {
     "claude-haiku-5-5": {
         "omit_temperature": True,
         "thinking": {"type": "disabled"},
+    },
+    "claude-sonnet-5-5": {
+        "omit_temperature": True,
+        "thinking": {"type": "between_tools"},
+        "extra_body": {"output_config": {"effort": "low"}},
     },
 }
 
