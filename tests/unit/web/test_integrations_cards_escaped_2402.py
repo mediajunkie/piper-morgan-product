@@ -73,7 +73,9 @@ def test_every_string_field_of_a_card_is_escaped(user_id, field):
     scenario = _scenario("connected-untested")
     payload = cards.health_payload(user_id, scenario)
     (slack,) = [c for c in payload["integrations"] if c["name"] == "slack"]
-    slack[field] = HOSTILE
+    # Issue 2639: a configure address is used only when it is a path on this site or an
+    # http(s) address, so the hostile text is given the shape of a path to reach the page.
+    slack[field] = "/" + HOSTILE if field == "configure_url" else HOSTILE
     drawn = cards.draw(payload, scenario)
     assert "<img" not in drawn["list"], field
     assert "&lt;img src=x onerror=alert(1)&gt;" in drawn["list"], field

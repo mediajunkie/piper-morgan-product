@@ -934,9 +934,11 @@
             const response = await fetch('/api/v1/setup/slack/oauth/start');
             const data = await response.json();
 
-            if (data.auth_url) {
+            // Issue 2639: only an http(s) address is followed; anything else reads as none.
+            const authUrl = PiperAddress.http(data.auth_url);
+            if (authUrl) {
                 // Redirect to Slack OAuth
-                window.location.href = data.auth_url;
+                window.location.href = authUrl;
             } else {
                 // CXO 2026-11-24 (2345): the route's own line when it sends one (every 5xx it
                 // raises is vetted copy now); otherwise the Slack connection line, never a
@@ -1166,9 +1168,11 @@
             const response = await fetch('/api/v1/setup/calendar/oauth/start');
             const data = await response.json();
 
-            if (data.auth_url) {
+            // Issue 2639: only an http(s) address is followed; anything else reads as none.
+            const authUrl = PiperAddress.http(data.auth_url);
+            if (authUrl) {
                 // Redirect to Google OAuth
-                window.location.href = data.auth_url;
+                window.location.href = authUrl;
             } else {
                 // #2345: the route's own line when it refused to start (e.g. Redis down).
                 // Mirrors CALENDAR_CONNECT_COULD_NOT_START_MESSAGE (web/api/routes/setup.py).

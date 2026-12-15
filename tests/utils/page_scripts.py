@@ -15,3 +15,9 @@ assert _EXPORTS in _SOURCE, "escape.js changed shape; update tests/utils/page_sc
 # The two function definitions only. The file's last lines copy them onto ``window``,
 # which a harness declares itself (with ``const``, so touching it earlier is an error).
 SHARED_ESCAPE_JS = _SOURCE[: _SOURCE.index(_EXPORTS)] + "\n"
+
+# Issue 2639: the shell loads the address check (``PiperAddress``) right after the escape
+# helpers, so a page script may call it bare too. Cut at the same line, for the same reason.
+_ADDRESS = (ROOT / "web" / "static" / "js" / "safe-address.js").read_text(encoding="utf-8")
+assert _EXPORTS in _ADDRESS, "safe-address.js changed shape; update tests/utils/page_scripts.py"
+SHARED_ESCAPE_JS += _ADDRESS[: _ADDRESS.index(_EXPORTS)] + "\n"

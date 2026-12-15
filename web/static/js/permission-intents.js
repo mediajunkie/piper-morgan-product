@@ -253,7 +253,8 @@ async function handleShareIntent(intent) {
       };
     } else {
       // No specific resource - show resource page
-      window.location.href = `/${resourceType}`;
+      // Issue 2639: the type is a word from the typed message; go only to a path on this site.
+      window.location.href = PiperAddress.path(`/${resourceType}`) || '/';
       return {
         success: true,
         message: `Showing your ${resourceType} - click Share on the one you want to share`
@@ -277,7 +278,8 @@ async function handlePermissionQueryIntent(intent) {
   try {
     if (filter === 'shared-with-me' || filter === 'shared-by-me') {
       // Navigate to resource page (it already shows shared resources)
-      window.location.href = `/${resourceType}`;
+      // Issue 2639: the type is a word from the typed message; go only to a path on this site.
+      window.location.href = PiperAddress.path(`/${resourceType}`) || '/';
       return {
         success: true,
         message: `Showing your ${resourceType} (including shared)`
@@ -317,7 +319,8 @@ async function handlePermissionQueryIntent(intent) {
       };
     } else {
       // Show resource page
-      window.location.href = `/${resourceType}`;
+      // Issue 2639: the type is a word from the typed message; go only to a path on this site.
+      window.location.href = PiperAddress.path(`/${resourceType}`) || '/';
       return {
         success: true,
         message: `Showing your ${resourceType}`
