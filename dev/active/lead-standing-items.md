@@ -25,7 +25,6 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 
 **Added 12-12 after the promotion (the owner-label check's whole list: 19 with no row; at START I read only the end of its output). Each issue opened before its row was written:**
 
-- **2533 (self-hosted beta for a small group):** last comment names Lead as next owner: build the guard, then Docs places the section, then the run (Arch 01M93KKWSD). Unblocked build. Trigger fired: 2636 is CLOSED (read 12-14). Unblocked, large; after 2639. — **Filed**: 2026-12-12
 - **2605 (change password and two-factor sign-in):** Lead builds, HOST reviews; Arch's ruling amended with HOST's thirteen conditions (12-11). Unblocked build, large. Trigger: sprint 4 order after 2533. — **Filed**: 2026-12-12
 - **2615 (one canonical store for what Piper learns):** Lead builds, Arch reads the migration, xian's word for its promotion. Trigger: sprint order; a migration, so recipe 14. — **Filed**: 2026-12-12
 - **2582 (one event loop at start-up):** step 1 served 12-12. Step 2 waits on two beta log reads (xian's hand, asked through Exec; id in the carry-forward). — **Filed**: 2026-12-12
