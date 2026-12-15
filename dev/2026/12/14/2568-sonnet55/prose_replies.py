@@ -266,6 +266,22 @@ def blind(out_dir: Path, labels, seed: int):
                     "",
                 ]
             )
+    # CXO (mail 01M9W1Y8B1): the text the reference handler read, beside the page, so
+    # "the chapter does not say it" can be checked. The handler extracts the first five
+    # pages and sends the first 3,000 characters of that; both limits are its own. This
+    # file names real people and stays in the folder.
+    from services.analysis.document_analyzer import extract_document_text
+
+    extract = extract_document_text(
+        (FIXTURES / REFERENCE_FILE).read_bytes(), filename=REFERENCE_FILE, max_pages=5
+    )[:3000]
+    (out_dir / "reference-source.txt").write_text(extract)
+    lines[4:4] = [
+        "The three reference questions were answered from `reference-source.txt` in this "
+        "folder: the first 3,000 characters of the chapter's first five pages, which is "
+        "all the handler sends.",
+        "",
+    ]
     (out_dir / "blind.md").write_text("\n".join(lines) + "\n")
     (out_dir / "key.json").write_text(json.dumps(key, indent=1))
     print("wrote", out_dir / "blind.md", "and", out_dir / "key.json")
