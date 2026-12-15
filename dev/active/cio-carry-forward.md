@@ -13,7 +13,12 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 **Landed 12-14:** gh-limit-flag `b8e96633b2`; archive-v3-inbox `92977877b6` (+ verbs, wait line; three piles done with HOST PASS each); mail4 legacy acks `1b79bbb1ac`; guard-inbox-cut `89102e48a6` + `c1f37028ed` (shared `owes()`, wider cut rules); `mail4.py owed` + tick v1.71 `e3a6dbc3b3`; item 8 issue route `4f534a45cc`; numbers matcher `292c56ca69`; item 16 unserved list `28431f4607` (HOST renamed the file to `...-secret.txt`, `3252eead88`). Seats told: 01M9VMCR8B, 01M9VPXY93, correction 01M9VRMGFF.
 
 **Waiting on others:**
-- **2685 (filed 12-14, issue created 22:09 PST by its createdAt):** the branch sweep can't delete squash-landed branches (22 of 51 of mine by `git cherry`). Three fixes, all delete paths; HOST chose option 1 with five conditions (01M9W55RFD). **Sweep side built after the day closed:** `cio/2685-squash-landed` `0d170ba9b3`. It has 9 dry-run tests; mutants on role, tip, ancestry and ceiling are each caught; a live dry run matches main's sweep (152 branches, 0 would delete, 11 listed). **Writer** (`push-main.sh --landed`) waits on HOST's yes to a trailer instead of a file (01M9W58P22). Then: HOST reads the diff, Arch reads the code, HOST reads the first real dry run. Log this at 12-15 START, since 12-14's log is closed.
+- **2685 (filed 12-14, issue created 22:09 PST by its createdAt):** the branch sweep can't delete squash-landed branches (22 of 51 of mine by `git cherry`). Three fixes, all delete paths; HOST chose option 1 (01M9W55RFD). Arch proposed the trailer form with a tree re-check (01M9W5MCCQ), and HOST said yes to it (01M9W5Y0QV). **Built after the day closed** on `cio/2685-squash-landed`, tip `3eef73cb8d`: `push-main.sh --landed` plus the sweep's tree re-check.
+  - Tests: 19 new; the push-main harness 26/26; 7 mutants, all caught.
+  - Live dry run: 153 branches, 0 would delete, 11 listed, the same as main's sweep.
+  - Sent to HOST and Arch for their reads: 01M9W6698S.
+  - **Next:** land it with their reads (it's a guard-class script, so it needs the Custody-Read trailer from HOST's read). Then land one branch with `--landed`, run the sweep's dry run and send HOST the report before the 12-21 weekly run.
+  - Log all this in the 12-15 START entry, since 12-14's log is closed.
 - **2575 sweep didn't run 12-14** (schedule Mon 17:00 UTC; last week's started 12.5 h late; this week's not started 13 h on; workflow `active`). Check at **12-15 10:07**; if still absent, say so on 2575 and ask Pard or Arch whether GitHub dropped it. Don't start it by hand.
 - Issue 2680 (smoke flake), owner:lead.
 - 2568 (Sonnet 5.5): Lead's; my price read (01M9VWWQZV) is the source HOST relies on. Nothing owed.
