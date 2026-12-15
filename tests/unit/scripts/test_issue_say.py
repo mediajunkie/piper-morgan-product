@@ -6,6 +6,7 @@ right gh command; close without a body closes; --evidence warns, never refuses.
 """
 
 import importlib.util
+import subprocess
 import types
 from pathlib import Path
 
@@ -15,10 +16,11 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.fixture
-def say():
+def say(tmp_path):
     spec = importlib.util.spec_from_file_location("issue_say", ROOT / "scripts" / "issue-say.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    mod.UNSERVED_LIST = tmp_path / "no-such-list.txt"  # never the machine's real list
     return mod
 
 
@@ -172,3 +174,71 @@ def test_a_masked_form_and_a_lowercase_name_pass(say, m4, tmp_path):
     gh = Gh()
     f = body(tmp_path, "the key ghp_…WXYZ was rotated; sk-learning-rate-schedule-name is a name\n")
     assert say.main(["comment", "1", "--body-file", f], gh, m4) == 0
+
+
+@pytest.fixture
+def listed(say, tmp_path):
+    f = tmp_path / "unserved.txt"
+    f.write_text("2632\n\n77\n")
+    say.UNSERVED_LIST = f
+    return f
+
+
+@pytest.mark.parametrize(
+    "argv", [["comment", "2632", "--body-file"], ["close", "2632", "--body-file"]]
+)
+def test_a_listed_issue_is_refused_without_served(say, m4, tmp_path, listed, capsys, argv):
+    """HOST 01M9VMWAR0: comment or close on an unserved security issue is refused."""
+    gh = Gh()
+    assert say.main(argv + [body(tmp_path, "the path is /x\n")], gh, m4) == 2
+    err = capsys.readouterr().err
+    assert gh.calls == [] and "hard rule 9" in err and "/x" not in err and "/health git_sha" in err
+
+
+def test_a_bare_close_on_a_listed_issue_is_refused(say, m4, listed):
+    gh = Gh()
+    assert say.main(["close", "77"], gh, m4) == 2 and gh.calls == []
+
+
+def test_served_on_main_posts_with_a_footer(say, m4, tmp_path, listed, monkeypatch):
+    monkeypatch.setattr(say, "served_on_main", lambda sha: (True, "4f534a45cc" + "0" * 30))
+    gh = Gh()
+    f = body(tmp_path, "Fixed; account follows.\n")
+    assert say.main(["comment", "2632", "--body-file", f, "--served", "4f534a45cc"], gh, m4) == 0
+    assert gh.bodies[0].endswith("Served at `4f534a45cc`.\n")
+
+
+def test_served_not_on_main_is_refused(say, m4, tmp_path, listed, monkeypatch):
+    monkeypatch.setattr(
+        say, "served_on_main", lambda sha: (False, f"{sha} is not on origin/main here")
+    )
+    gh = Gh()
+    f = body(tmp_path, "ok\n")
+    assert say.main(["comment", "2632", "--body-file", f, "--served", "abc1234567"], gh, m4) == 2
+    assert gh.calls == []
+
+
+def test_an_unlisted_issue_posts_and_a_missing_list_fails_open(say, m4, tmp_path, listed, capsys):
+    gh = Gh()
+    assert say.main(["comment", "12", "--body-file", body(tmp_path, "ok\n")], gh, m4) == 0
+    say.UNSERVED_LIST = tmp_path / "gone.txt"
+    assert say.main(["comment", "2632", "--body-file", body(tmp_path, "ok\n")], gh, m4) == 0
+    assert "unserved-security list was not read" in capsys.readouterr().err
+    assert not (tmp_path / "gone.txt").exists()
+
+
+def test_served_on_main_reads_real_git(say):
+    """The real check, against this clone's git: origin/main's tip passes; a made-up hash does not."""
+    tip = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "origin/main"], capture_output=True, text=True
+    ).stdout.strip()
+    assert say.served_on_main(tip)[0] is True
+    assert say.served_on_main(tip[:10])[0] is True
+    assert say.served_on_main("0a1b2c3d4e")[0] is False
+
+
+@pytest.mark.parametrize("bad", ["--all", "origin/main", "HEAD~1", "abc"])
+def test_served_takes_only_a_hex_sha(say, bad):
+    """Arch 01M9VNXSAE: a value that isn't a sha never reaches git as an option or a ref."""
+    ok, why = say.served_on_main(bad)
+    assert ok is False and "not a commit sha" in why
