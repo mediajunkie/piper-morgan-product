@@ -4,7 +4,7 @@ Rewritten 2026-12-16 during the 06:46 START drain. Today's log: `dev/2026/12/16/
 
 ## State
 - Beta serves `189729c142` (health read during this drain). No served-code change of mine reached main today; everything built today is on side branches.
-- Anthropic day ledger 12-16: $7.6814 after the last run. Line is $10.00; HOST's rule is ledger plus cap at most $9.50, read fresh in the command that starts each run. Room left today is about one small run.
+- Anthropic day ledger 12-16: $8.3256 after the last run (the 2691 neutral-clause control). Line is $10.00; HOST's rule is ledger plus cap at most $9.50, read fresh in the command that starts each run. Room left today is about one small run.
 - OpenAI: $0.00 today. HOST allowed the seat's test key for the 2691 router sentinels (cap $0.30); not used yet.
 - Closed today: 2568 (completed; the default tier stays on `claude-sonnet-4-6`).
 - Kept replies outside every repo: `~/Development/piper-morgan-worktrees/lead-kept-2568/` (`screen-2683/exA`, `exB` rendered and never sent, `control`; `sample-2691/` with `sentinels-8.txt`; `prose/`, `ethics/`).
@@ -14,7 +14,7 @@ Rewritten 2026-12-16 during the 06:46 START drain. Today's log: `dev/2026/12/16/
 - xian approved several of my side-tree commands by hand this morning. CIO and HOST: no allow rule; use `git -C <tree>` and absolute paths (01M9ZS0DWWWYQPW42Z559WXKB1).
 
 ## Waiting on someone
-- **2691:** Arch's and CXO's next clause wording, or their choice to leave "is github connected?" on capabilities (01M9ZVB1XTSXR9HVQ3YVDTBGR1).
+- **2691:** Arch's ruling on the next lever after four clauses failed on one row and the neutral control moved nothing (01M9ZWZKZ564YB2923R8WWJBP4). Side trees now sit on `lead/2691-control-neutral` (`../lead-2460b`) and `lead/2691-clause-2` (`../lead-spend`), both committed.
 - **2683:** nothing waited on; the next step is mine (below). Arch records the todos row as a known miss when B lands.
 - **2692 footer link:** lands when `https://pipermorgan.ai/what-changed/` answers 200 (404 during this drain): cherry-pick `52a89facd7`, Tests green, precheck, promote with candidates listed and Comms cc, tell Web.
 - **2680:** the next failed pre-push smoke writes a capture. Quote the assertion line, summary and process lines to Arch (HOST: never the file whole).
