@@ -480,6 +480,8 @@ FORCE: Dict[str, Force] = {
         one("iss"), "what can you do?", floor_checks=("integrations",), reply_is_evidence=True
     ),
     "get_identity": Force(one("iss"), "who are you?", floor_checks=("integrations",)),
+    # Issue 2691: the status reply itself, read from the per-user integration status.
+    "check_integration_status": Force(one("iss"), "is github connected?"),
     "explain_trust": Force(
         one("db"), "how much do you trust me?", floor_inband=("Trust relationship stage: unknown",)
     ),

@@ -98,6 +98,8 @@ CATALOG_ORDER_LEDGER: tuple[str, ...] = (
     "get_top_priority",
     "manage_portfolio",
     "manage_repos",
+    # Issue 2691 (Arch 2026-12-16): the integration status read. Appended at the end.
+    "check_integration_status",
 )
 
 

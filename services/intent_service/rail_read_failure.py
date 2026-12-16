@@ -50,6 +50,8 @@ RAIL_READ_SOURCES: Dict[str, Tuple[str, str]] = {
     "attention_query": ("your tasks, meetings and projects", "what needs your attention"),
     "changes_query": ("your recent activity", "what changed"),
     "check_completion_status": ("your completed work", "when it was finished"),
+    # Issue 2691: the handler states a failed status lookup itself; this line is for a raise.
+    "check_integration_status": ("your connected tools", "which of them are connected"),
     "clear_todos": ("your tasks and reminders", "which ones would be cleared"),
     "compare_documents": ("your uploaded files", "how those documents compare"),
     "explain_trust": ("our history together", "how much I can do on my own yet"),

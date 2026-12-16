@@ -348,6 +348,11 @@ class TestFlipGroupDeclaration:
             "analyze_repository",
             "list_project_todos",
             "list_todos_by_project",
+            # Issue 2691 (Arch 2026-12-16, 01M9ZXDD4A): the integration status read is
+            # router-visible with NO flip group and no registry row by ruling, so no live
+            # flag sweeps it in by group or category; a flip by its own name is xian's.
+            "check_integration_status",
+            "get_integration_status",
         }
         ungrouped_reads = {
             k for k, e in rail.items() if e.effect == EffectClass.READ and e.flip_group is None
@@ -653,6 +658,11 @@ class TestLiveConsultSurfaces:
             "analyze_repository",
             "list_project_todos",
             "list_todos_by_project",
+            # Issue 2691 (Arch 2026-12-16, 01M9ZXDD4A): the integration status read is
+            # router-visible with NO flip group and no registry row by ruling, so no live
+            # flag sweeps it in by group or category; a flip by its own name is xian's.
+            "check_integration_status",
+            "get_integration_status",
         }
         ungrouped = {k for k, e in read_keys.items() if e.flip_group is None}
         assert ungrouped == expected_ungrouped, (
@@ -962,8 +972,11 @@ class TestFlipCoverageAudit:
             "analyze_repository",
             "list_project_todos",
             "list_todos_by_project",
-        ], f"expected only clear_todos, compare_documents, analyze_repository: {unassigned}"
-        assert "UNASSIGNED — the 5 READ keys NO WAVE CAN FLIP, by name" in report
+            # Issue 2691 (Arch 2026-12-16): ungrouped by ruling; see the note above.
+            "check_integration_status",
+            "get_integration_status",
+        ], f"expected only the seven named here: {unassigned}"
+        assert "UNASSIGNED — the 7 READ keys NO WAVE CAN FLIP, by name" in report
         for op in unassigned:
             assert op in report, f"unassigned op {op} missing from --audit output"
 
