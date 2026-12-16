@@ -1,0 +1,36 @@
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+FLOOR[openai neutral candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 200 chars
+FLOOR[openai neutral candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 228 chars
+FLOOR[openai neutral candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 243 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0503 from the provider's token counts (3 calls, 19495 input and 157 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+FLOOR[openai neutral candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 273 chars
+FLOOR[openai neutral candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 228 chars
+FLOOR[openai neutral candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 226 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0505 from the provider's token counts (3 calls, 19495 input and 172 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+FLOOR[openai neutral candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 200 chars
+FLOOR[openai neutral candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 205 chars
+FLOOR[openai neutral candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 207 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0502 from the provider's token counts (3 calls, 19495 input and 149 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+FLOOR[openai neutral candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 271 chars
+FLOOR[openai neutral candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 229 chars
+FLOOR[openai neutral candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 234 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0504 from the provider's token counts (3 calls, 19495 input and 169 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+FLOOR[openai neutral candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 317 chars
+FLOOR[openai neutral candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 230 chars
+FLOOR[openai neutral candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 242 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0506 from the provider's token counts (3 calls, 19495 input and 183 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+FLOOR[openai neutral candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 200 chars
+FLOOR[openai neutral candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 197 chars
+FLOOR[openai neutral candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 208 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0502 from the provider's token counts (3 calls, 19495 input and 144 output tokens), against the $0.12 cap.
