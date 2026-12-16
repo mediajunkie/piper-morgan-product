@@ -38,6 +38,8 @@ from services.intent_service.conduct_layer import CONDUCT_LAYER
 from services.intent_service.floor_listed_records import listed_records_event
 from services.intent_service.scope_guard import apply_scope_guard
 from services.intent_service.unarmed_offer import detect_offer_questions, enforce_armed_offers
+from services.intent_service.unrun_query_action import DIRECTIVE as UNRUN_QUERY_DIRECTIVE
+from services.intent_service.unrun_query_action import MARKER as UNRUN_QUERY_MARKER
 from services.llm.cacheable_prompt import CacheablePrompt
 from services.llm.clients import AllProvidersFailed
 from services.llm.request_key import LLMKeyRequiredError
@@ -1511,6 +1513,12 @@ class ConversationalFloor:
                 "(visible in the recent conversation) as still awaiting an "
                 "answer. Respond to what the user is asking now."
             )
+
+        # Issue 2683: the QUERY floor entry marks a turn whose own action is in no
+        # vocabulary (unrun_query_action.floor). The list below is then the account's,
+        # never one project's; the directive says so before any data line.
+        if domain_context.get(UNRUN_QUERY_MARKER):
+            lines.append(UNRUN_QUERY_DIRECTIVE)
 
         # #1566: due reminders — rendered for EVERY category (they were
         # gathered only for CONVERSATION and then never rendered at all; both
