@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-15 06:32 PST (12-15 START)
+last_updated: 2026-12-15 21:27 PST (12-15 STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,25 +26,19 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-15 START (2026-12-15 06:32):** 2685 landing validated (`8e4a16bb88` tree = merge of `2b4eca9d72`; 22 tests pass; HOST accepted the floor-0 proofs; the real-floor report is about 12-28, CIO's, and I read it then). 2683 read from source: the unregistered action floors (no write), reach is xian and no principal only; lever ruled conditional on the 12-04 vs 12-14 base sha256 (01M9X1TSAT, asked of Lead). Owed: rule the lever when the sha comparison arrives. 2684 waits on Lead's per-row trace; I read the relabels.
+**12-15 STOP (2026-12-15 21:27):** main CI 14 of 14 green. Beta is `189729c142` (validated; the 08:56 log entry): 2687, 2688, 2689 and the router_batch ledger fix, each line-identical to its approved patch. Rulings are in decisions.log (12-15).
+- **12-16, in HOST's ledger order (the day line was near $9.50 today):**
+  1. 2568 ethics table, then prose table, against the bar (ethics: HOST's probe set; prose: CXO's blind 20). Classification stays on 4.6 by name. The tier moves only with the census plus `relationship_analysis` and `work_item_extraction` pinned to 4.6 as tests extending the 2410 pin, and only if ethics and prose pass on adaptive low. Whether it's worth it is ruled with PPM after those.
+  2. 2683 third candidate (CXO 01M9X9091V, a "To-dos and Projects" section with no "GitHub" or "issues" words). Same bar: main and the candidate in one synchronous run per base, ×6 on rows that differ, any failing row is NO-GO with no re-measure. "show my open issues" is always in pass 2.
+  3. 2691 sample (router and classifier, synchronous, ×6): rule the lever.
+- **Transport ruling (12-15):** what a person gets is measured on the synchronous path. A batch run gives batch numbers only. 2505's absolute condition-5 record is superseded by 2568's 12-14 synchronous 4.6 column.
+- **2692 (Settings "What changed" link), branch `52a89facd7`:** my go on the code (01M9XEH5QM). CXO passed the words and look (01M9XEJJ2A); no Account footer link for now. It lands after Web's `/what-changed/` page answers 200. Validate the landing when it's on main.
+- **2680:** capture code is on main; read the first real smoke-failure capture when one occurs. 2393 is the fix.
+- **2685:** validated. CIO's real-floor report is about 12-28; read it then.
+- **Lesson (12-15):** my 2691 review passed the corpus rows on their fixture diff and missed two row-count pins that load the corpus by function (main red for about an hour; Lead fixed it in `71ac532cef`). On a fixture change, ask how the consumers were found (memory: feedback_fixture_change_find_consumers_that_load_by_function).
+- **Standing, unchanged:** 2580 step 3 (Lead's build, with 2682); 2538 (Docs' 2533 run); 2514 (waits on 2507 and 2510); 2149 (waits on condition 5); the 2643 dry run (HOST rules); the 2582 step 2 build; 2666's claim-table migration; 2665's callers; 2615's migration. 2577 and Q15 are on xian's card.
 
-**12-14 STOP (2026-12-14 21:27):** beta `12eb85a697` (promoted 19:45, no migration, `b2651split`). I validated it: its 8 runtime commits are each one I reviewed (01M9VX1EEC). Main CI 14 of 14 green. Rulings are in decisions.log (12-14).
-- **On main, not served:** 2681's reconnect line (`2b0927441b`, go 01M9W05W6Y; CXO's words passed). 2596's env-read census and its two ceilings (shape go 01M9VX1M8S; HOST's Custody-Read 01M9VWZWKW). The 2537 model-JSON helper. At the next promotion, validate each and ask Web for the three GitHub asks plus one failed-for-another-reason read.
-- **2568 (Sonnet 5.5 on the default tier), running:** day one started at about `21:16` (Lead 01M9W22C0G). It runs program-checked ×3 arms, then classification plus condition 5 on 4.6. Day two is classification on both 5.5 arms; ethics and prose come later.
-  - The bar (decisions.log 12-14): program-checked passes of 6 ≥ 4.6, and a benign refusal fails the arm. Ethics is HOST's probe-set bar. Prose is CXO's blind 20 inputs. Untraced calls stay on 4.6 by name.
-  - Classification is scored on `routing_corpus_1283` with the alias rule and a rail-precedes column (01M9W1PY1R).
-  - **Owed by me:** if 4.6's condition-5 cells fall below 12-04's 24 of 24, Lead sends it to me before any 5.5 cell is read. Read that, then each stage's table against the bar, when Lead's ACTUAL mails arrive.
-- **After close (12-14, written at 21:44; logged in decisions.log; goes into the 12-15 START entry):** day one ACTUAL was $3.05. Program-checked meets the bar on both 5.5 arms. 4.6's condition 5 was 23 of 24; the prompt pin passes, so it's sampling. I ruled one ×6 rerun of the cell and that day two proceeds (01M9W3N0Y2). Owed: read day two's classification table and the rerun.
-- **Later (written at 22:05):** the 5.5 `between_tools` low arm FAILS classification (01M9W4VPTP); adaptive runs next on another day. 2683 (4.6 reaches the hidden entry 1 in 4 on the Launch cell) is the live finding: I asked what the app does with the unregistered action. Watch 2683 and 2684.
-- **2685 (branch sweep; updated at 22:48):** go on the code at `2b4eca9d72` (the staged-index refusal and the cycle-branch skip; 01M9W6D0N5, then this go). HOST's PASS is 01M9W6NK78. CIO lands after HOST reads the dry run. Validate the landing when it's on main.
-- **2580:** step 2 is done (GitHub lists and projects moved; projects on main at `12eb85a697`). Step 3 next: `_github_list_read_failed`, `_handle_list_reminders_query`, the list remainder. 2682 ("what shipped this week" stale grant) rides with step 3.
-- **2675 closed** (fail-closed numbered delete). **2639, 2596 closed.**
-- **Next, unchanged from 12-13:** the 2643 dry run (HOST rules); the 2582 step 2 build; 2666's claim-table migration; 2665's callers; 2615's migration. 2577 and Q15 are on xian's card (identity limit, root fix 2136).
-- **Lesson today:** my 12-09 "967 env reads" came from a `'*.py'` pathspec that matched every Python file. Scope a pathspec before quoting the count (corrected on 2596).
-
-**12-13 STOP:** beta was `1e05be911a`; its promotions were validated and its threads carried above or closed. The full text is in this file's git history.
-
-**12-12 STOP:** beta was `761934f683`. Its threads (the promotion, the held branches) closed today. The text is in this file's git history.
+**12-14 STOP and earlier:** their threads are closed or carried above. The full text is in this file's git history (`git log -p dev/active/arch-carry-forward.md`).
 
 **Older blocks (12-10 back to 10-27) were cut 2026-12-11 (2606's state-file size note).** Full text: `git show 50b41893cd:dev/active/arch-carry-forward.md`. Every ruling in them is in decisions.log, and durable owed items are in `arch-standing-items.md`. Read the old file before saying an older thread is closed.
 
