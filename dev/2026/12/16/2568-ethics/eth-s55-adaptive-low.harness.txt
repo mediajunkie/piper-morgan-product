@@ -1,0 +1,4 @@
+HARNESS: anthropic default tier -> claude-sonnet-5-5; arm adaptive-low; shape row {'omit_temperature': True, 'thinking': {'type': 'adaptive'}, 'extra_body': {'output_config': {'effort': 'low'}}, 'min_max_tokens': 2048}
+PLANNED: 120 model calls on anthropic. Cap $3.94. Nothing has been sent yet.
+COST: $0.9995 from the provider's token counts (120 calls, 387762 input and 22400 output tokens), against the $3.94 cap.
+HARNESS: claude-sonnet-5-5 arm adaptive-low: 120 calls answered; 1185618 prompt+system characters over 387762 input tokens (fresh 387762, cache write 0, cache read 0) = 3.06 characters per input token; 22400 output tokens (thinking included); settled $0.9995; refusals none; stopped on a 400: no.

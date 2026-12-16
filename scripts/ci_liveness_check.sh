@@ -33,6 +33,7 @@ Monthly Housekeeping Audit	fires monthly by design
 Windows Compatibility Tests	push-gated on rarely-touched paths; dormancy = no trigger, not death
 Restart alpha Postgres	dispatch-only; runs only when the health watch declares a database stall; last run healed alpha 2026-10-23; Alpha Health Watch stays liveness-checked, so a dead watch shows red here, not behind this row (CIO 2026-12-09, 1608 triage)
 scope-guard (advisory, NOT ARMED — dispatch only)	dormant by ruling of Arch 2026-12-09: delivery targets retired v3 mail; re-design to v4 before arming
+Fly rollback (beta)	dispatch-only by design (issue 2577): a dry run under the standing grant, a real rollback only on the word of xian each time, so no clock fits it; its one run (49034755799, 2026-12-12) was a dry run refused at the forward-only check, as designed; whether a passing dry run should exercise its later steps is for the 2577 owner (Lead); CIO 2026-12-16, 2693 triage
 EOF
 )
 
