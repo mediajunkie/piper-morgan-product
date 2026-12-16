@@ -9,6 +9,7 @@
 **Clock rule:** no estimated minutes anywhere (stamp-check refuses a minute written with an x). Quoted heredocs only. Never `git add` or `git mv` a mailbox file.
 
 ## Resume here (12-16 START)
+- **1.0 scope line, due Thu 12-17 (PPM 01MA0KBQ1K):** first card under Your word (rollup v1558). Needs xian's three yes/no answers or a new date. Relay to PPM and HOST, and add a decisions.log line.
 - **12-16 open for xian:** CXO's one turn on his own account for 2683 (fresh conversation, "show me the todos in the Launch project", whole reply to CXO via me). Beta serves 5fa78bfd19 (Lead 01MA06644H); rollup Your hand item 1, "ready now". If he declines, CXO closes the floor half on the caveat in two weeks.
 - **12-16 spend:** xian's one-day Anthropic word (decisions.log 09:09). Relays 01M9ZXA9RW, 01M9ZYX1QZ, 01M9ZYX84Q, 01M9ZYXEX5 were sent for floor B, all unused; they expire with the day. 2691 corpus and screens and the 2426 (a) screen run 12-17 under the ordinary $9.50 rule (HOST 01MA06BN7Y), no relay. HOST narrows the binder to `type: ruling-relay` on 12-17.
 - **12-16 ruled:** review trailer `Arch-Review: <mail id>` beside `Custody-Read:` (decisions.log). Pard's row-8 check (warn-only until 12-30): a guard path passes on Custody-Read alone; HOST sets the blocking rule at its custody read. The advisor's public profile stays (xian 12-13).
