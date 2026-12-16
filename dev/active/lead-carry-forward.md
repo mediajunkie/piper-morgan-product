@@ -1,31 +1,36 @@
 # Lead carry-forward
 
-Rewritten 2026-12-16 during the 06:46 START drain. Today's log: `dev/2026/12/16/2026-12-16-0643-lead-code-log.md`.
+Rewritten 2026-12-16 during the 09:46 WORK fire. Today's log: `dev/2026/12/16/2026-12-16-0643-lead-code-log.md`. Every figure here was read in that fire; re-read before relying on one.
 
 ## State
-- Beta serves `189729c142` (health read during this drain). No served-code change of mine reached main today; everything built today is on side branches.
-- Anthropic day ledger 12-16: $8.3256 after the last run (the 2691 neutral-clause control). Line is $10.00; HOST's rule is ledger plus cap at most $9.50, read fresh in the command that starts each run. Room left today is about one small run.
-- OpenAI: $0.00 today. HOST allowed the seat's test key for the 2691 router sentinels (cap $0.30); not used yet.
-- Closed today: 2568 (completed; the default tier stays on `claude-sonnet-4-6`).
-- Kept replies outside every repo: `~/Development/piper-morgan-worktrees/lead-kept-2568/` (`screen-2683/exA`, `exB` rendered and never sent, `control`; `sample-2691/` with `sentinels-8.txt`; `prose/`, `ethics/`).
-- Side trees (none for main as they stand):
-  - `../lead-spend` on `lead/2683-control-user` (a control arm, done). Its other local branches: `lead/2683-unrun-query-directive` (`a4757d1794`, **floor option B, the one to measure**), `lead/2683-classifier-example` (`56aa77c406`, NO-GO), `lead/2692-settings-what-changed-link` (`52a89facd7`, held for Web's page).
-  - `../lead-2460b` on `lead/2683-control-sys` (a control arm, done, committed on that branch). Its other local branches: `lead/2691-guidance-status-clause` (`c9c6661c23`, NO-GO as worded), `lead/2683-unread-query-reply` (`aa86f1f36f`, option A, withdrawn, kept for the record).
-- xian approved several of my side-tree commands by hand this morning. CIO and HOST: no allow rule; use `git -C <tree>` and absolute paths (01M9ZS0DWWWYQPW42Z559WXKB1).
+- **2683 (honest reply when a lookup did not run) is on main:** `58f2b27e0b` plus the ceilings commit `c954aea4a6`, pushed as `5fa78bfd19`. Issue open for Web's served read. Evidence comment: https://github.com/mediajunkie/piper-morgan-product/issues/2683#issuecomment-7781709185.
+- **Ledgers 12-16:** Anthropic $9.1523, OpenAI $1.9788 (month $12.1779 by HOST's read). xian's 12-16 word lets a run cross $10.00 today only, one Exec relay id a run; the four ids in hand are scoped to 2683 floor B and unused. HOST's check-back line is $15.00. Back to ledger plus cap at most $9.50 on 12-17.
+- **Ratchet ceilings lowered today:** `mypy_arg_type` 345, `chat_module_lines` 16589.
+- Kept replies outside every repo: `~/Development/piper-morgan-worktrees/lead-kept-2568/` (`screen-2683/floorB/` all floor runs; `sample-2691/entry/` the status-entry samples).
+- Side trees:
+  - `../lead-spend` on `lead/2683-unrun-query-directive-v2` (`b38947b358`), now landed; free to reuse.
+  - `../lead-2460b` on `lead/2691-status-entry` (`85c685d7be`) **with one uncommitted edit**: the offer-hint pin in `tests/test_architecture_enforcement.py` (HOST's custody id 01MA01HJABMCS0NTBK9EZR6ZBS). Do not switch that tree's branch without committing or saving it.
+- Runner scripts in the scratchpad (may be cleared): `run_floor.sh`, `run_floor_anthropic.sh`, `run_floor_v2.sh`, `tally_v2.py`, `seed_left.py`. The harness itself is in the repo: `dev/2026/12/16/2683-floor/floor_unrun.py`.
+- Use `git -C <tree>` and absolute paths for side trees (CIO and HOST, 01M9ZS0DWWWYQPW42Z559WXKB1).
 
 ## Waiting on someone
-- **2691:** Arch's ruling on the next lever after four clauses failed on one row and the neutral control moved nothing (01M9ZWZKZ564YB2923R8WWJBP4). Side trees now sit on `lead/2691-control-neutral` (`../lead-2460b`) and `lead/2691-clause-2` (`../lead-spend`), both committed.
-- **2683:** nothing waited on; the next step is mine (below). Arch records the todos row as a known miss when B lands.
-- **2692 footer link:** lands when `https://pipermorgan.ai/what-changed/` answers 200 (404 during this drain): cherry-pick `52a89facd7`, Tests green, precheck, promote with candidates listed and Comms cc, tell Web.
-- **2680:** the next failed pre-push smoke writes a capture. Quote the assertion line, summary and process lines to Arch (HOST: never the file whole).
+- **2691, CXO:** the router sample moved "can you connect to GitHub?" to the status entry 6 of 6, missing my bar. Accept the move or reword the description (01MA02H61221CS51GCD6P71YME). Nothing more is spent on 2691 until CXO rules.
+- **2691, Exec and xian:** the full router corpus (about $4.70, one process) needs one relay id naming 2691 to run on 12-16; otherwise it runs 12-17 under the ordinary rule (Exec 01MA019N1XBWPWSN9NCHX88SJ6).
+- **2692 footer link:** lands when `https://pipermorgan.ai/what-changed/` answers 200 (404 at 09:50): cherry-pick `52a89facd7`, Tests green, precheck, promote, tell Web.
+- **2680:** the next failed pre-push smoke writes a capture; quote the assertion line, summary and process lines to Arch.
 - **Closes waiting on HOST's served reads:** 2653, 2640, 2643, 2661, 2647, 2610 item 1 (all neutral; detail only by mail to HOST and Arch).
 
-## Next, mine (12-17, each with its own PLANNED and a fresh ledger read)
-1. **2683 floor option B, the measured read.** Write the harness (a new keyed script, HOST reads it first): a scratch user in the local database with pending to-dos in two projects (precedent `tests/integration/test_pending_todos_query_1544.py`), the real gather, the floor's own respond (precedent `scripts/floor_prompt_rerun.py`), x6, both bases, both providers, main and candidate. Arch's bar and HOST's conditions are in the standing row. Send Arch the branch diff with the PLANNED; CXO reads replies by folder path.
-2. **2691**, when a wording comes: sentinels, then OpenAI sentinels, then the full corpus on its own day.
+## Next, mine
+1. **2683:** when Tests are green on `5fa78bfd19`, run `scripts/promote_precheck.sh`, read READY whole, promote to alpha (window 07:00 to 21:00 PT), wait for a green Alpha Health Watch, then ask Web for the served read CXO named: "show me the todos in the Launch project" and "what todos are pending?", quoted, on an account that can floor the phrase; if none can, say so on the issue.
+2. **2691, after CXO's ruling.** If accepted: sample the classifier on "can you connect to GitHub?" x6 on both bases; re-expect that corpus row if CXO says; OpenAI sentinels; the full corpus x1; then the landing. Landing conditions (Arch 01MA01FV2RB3AC6JP28TA06WZ8): four dispatch tests unedited; the 3 router hash pins moved with the reason; `Custody-Read: 01MA01HJABMCS0NTBK9EZR6ZBS` for the pin; the subject names the baseline entry ("2691 status entry joins the expected-ungrouped lists (router-visible READ, no flip by ruling)"); the list comment cites decisions.log 12-16 and Arch's mail; rebase on main first (the chat module ceiling is now 16589 and the 2691 tree is net zero lines there). If reworded: CXO's new description, re-screen the eight sentinels.
+3. Web's served read for 2691 after it lands and is promoted: four connectors by three states, calendar first, plus the general list once.
 
 ## Rules I added for myself today
-- Before telling a reviewer a turn "read nothing", open the code that runs after the hand-off, not only the handler. (Option A was ruled on my wrong premise; the 1570 and 1394 pins caught it.)
-- A pattern across two runs is a reading, not a finding: ask for the control before building on it. (The edge reading failed for the row it was about.)
-- Never write a count history from memory; quote the tables. (This morning's 2683 mail, corrected the same hour.)
-- Setting a key on `intent.context` in place is fine; replacing the dict trips the original-message write ratchet.
+- Before telling a reviewer a turn "read nothing", open the code that runs after the hand-off, not only the handler.
+- A pattern across two runs is a reading, not a finding: ask for the control before building on it.
+- Never write a count history from memory; quote the tables.
+- Counted columns are a proxy. Read every reply in the row a change is for before calling a cell a pass (the v1 directive met every count and failed 6 of 6 on reading).
+- A dry run that stops before the model call does not test the cleanup after it. Count leftover rows after every keyed run.
+- Before hand-editing a fixture, read its header for a builder.
+- A new rail entry trips registration pins outside its own test file: run the whole intent-service folder, enforcement and the ratchets before telling a reviewer it is built.
+- One heavy process at a time includes a "quick" test run beside a keyed run.
