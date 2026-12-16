@@ -8,6 +8,13 @@ session state and no user (``user_id=None``, a measurement call), as ``router_ba
 render`` renders it.
 
     router_sync.py --max-usd N --samples 6 --out RESULTS.jsonl --phrase "..." [--phrase ...]
+                   [--provider anthropic|openai] [--phrase-file FILE] [--arm LABEL]
+
+``--provider`` picks whose routing-tier model answers (``claude-haiku-4-5`` or
+``gpt-4o-mini``, from the app's config); the caller names that provider's seat key on the
+command line. ``--arm`` is a label only (``main`` or ``candidate``): the code under test is
+whatever tree the script is run from, so a main-against-candidate screen runs this once a
+sample from each tree, in turn. ``--phrase-file`` reads one phrase a line.
 
 It binds the seat's cap itself (``developer_keys_bound``), which prints the PLANNED and
 COST lines. The key is named on the command line by the caller and is never printed. The
@@ -32,8 +39,17 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--max-usd", type=float, required=True)
 parser.add_argument("--samples", type=int, default=6)
 parser.add_argument("--out", required=True)
-parser.add_argument("--phrase", action="append", required=True)
+parser.add_argument("--phrase", action="append", default=[])
+parser.add_argument("--phrase-file")
+parser.add_argument("--provider", choices=("anthropic", "openai"), default="anthropic")
+parser.add_argument("--arm", default="")
 args = parser.parse_args()
+if args.phrase_file:
+    args.phrase += [
+        line.strip() for line in Path(args.phrase_file).read_text().splitlines() if line.strip()
+    ]
+if not args.phrase:
+    parser.error("no phrase given")
 
 from dev_key_binding import developer_keys_bound  # noqa: E402
 
@@ -43,7 +59,7 @@ async def _run():
     from services.llm.clients import LLMClient
 
     client = LLMClient()
-    client._config_service.get_default_provider = lambda user_id=None: "anthropic"
+    client._config_service.get_default_provider = lambda user_id=None: args.provider
     grammar = derive_routing_grammar()
     tally = collections.defaultdict(collections.Counter)
     with Path(args.out).open("a") as f:
@@ -63,6 +79,8 @@ async def _run():
                 tally[phrase][name] += 1
                 record = {
                     "phrase": phrase,
+                    "arm": args.arm,
+                    "provider": args.provider,
                     "sample": sample,
                     "outcome": decision.outcome,
                     "operation": getattr(decision, "operation", None),
@@ -74,11 +92,11 @@ async def _run():
                 f.flush()
     for phrase in args.phrase:
         cells = ", ".join(f"{name} x{count}" for name, count in tally[phrase].most_common())
-        print(f"ROUTER: {phrase} | {cells}")
+        print(f"ROUTER[{args.provider} {args.arm}]: {phrase} | {cells}")
 
 
 with developer_keys_bound(
-    providers=("anthropic",),
+    providers=(args.provider,),
     max_usd=args.max_usd,
     planned_calls=len(args.phrase) * args.samples,
     require=True,
