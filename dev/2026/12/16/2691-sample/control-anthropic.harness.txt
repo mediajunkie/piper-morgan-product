@@ -1,0 +1,60 @@
+PLANNED: 3 model calls on anthropic. Cap $0.02. Nothing has been sent yet.
+ROUTER[anthropic main]: is github connected? | get_capabilities x1
+ROUTER[anthropic main]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic main]: what can you do? | get_capabilities x1
+COST: $0.0107 from the provider's token counts (3 calls, 9894 input and 161 output tokens), against the $0.02 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.02. Nothing has been sent yet.
+ROUTER[anthropic control]: is github connected? | get_capabilities x1
+ROUTER[anthropic control]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic control]: what can you do? | get_capabilities x1
+COST: $0.0107 from the provider's token counts (3 calls, 9915 input and 151 output tokens), against the $0.02 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.02. Nothing has been sent yet.
+ROUTER[anthropic main]: is github connected? | get_capabilities x1
+ROUTER[anthropic main]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic main]: what can you do? | get_capabilities x1
+COST: $0.0107 from the provider's token counts (3 calls, 9894 input and 160 output tokens), against the $0.02 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.02. Nothing has been sent yet.
+ROUTER[anthropic control]: is github connected? | get_capabilities x1
+ROUTER[anthropic control]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic control]: what can you do? | get_capabilities x1
+COST: $0.0106 from the provider's token counts (3 calls, 9915 input and 141 output tokens), against the $0.02 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.02. Nothing has been sent yet.
+ROUTER[anthropic main]: is github connected? | get_capabilities x1
+ROUTER[anthropic main]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic main]: what can you do? | get_capabilities x1
+COST: $0.0107 from the provider's token counts (3 calls, 9894 input and 161 output tokens), against the $0.02 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.02. Nothing has been sent yet.
+ROUTER[anthropic control]: is github connected? | get_capabilities x1
+ROUTER[anthropic control]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic control]: what can you do? | get_capabilities x1
+COST: $0.0107 from the provider's token counts (3 calls, 9915 input and 151 output tokens), against the $0.02 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.02. Nothing has been sent yet.
+ROUTER[anthropic main]: is github connected? | get_capabilities x1
+ROUTER[anthropic main]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic main]: what can you do? | get_capabilities x1
+COST: $0.0107 from the provider's token counts (3 calls, 9894 input and 161 output tokens), against the $0.02 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.02. Nothing has been sent yet.
+ROUTER[anthropic control]: is github connected? | get_capabilities x1
+ROUTER[anthropic control]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic control]: what can you do? | get_capabilities x1
+COST: $0.0107 from the provider's token counts (3 calls, 9915 input and 161 output tokens), against the $0.02 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.02. Nothing has been sent yet.
+ROUTER[anthropic main]: is github connected? | get_capabilities x1
+ROUTER[anthropic main]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic main]: what can you do? | get_capabilities x1
+COST: $0.0106 from the provider's token counts (3 calls, 9894 input and 151 output tokens), against the $0.02 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.02. Nothing has been sent yet.
+ROUTER[anthropic control]: is github connected? | get_capabilities x1
+ROUTER[anthropic control]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic control]: what can you do? | get_capabilities x1
+COST: $0.0106 from the provider's token counts (3 calls, 9915 input and 141 output tokens), against the $0.02 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.02. Nothing has been sent yet.
+ROUTER[anthropic main]: is github connected? | get_capabilities x1
+ROUTER[anthropic main]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic main]: what can you do? | get_capabilities x1
+COST: $0.0107 from the provider's token counts (3 calls, 9894 input and 161 output tokens), against the $0.02 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.02. Nothing has been sent yet.
+ROUTER[anthropic control]: is github connected? | get_capabilities x1
+ROUTER[anthropic control]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic control]: what can you do? | get_capabilities x1
+COST: $0.0107 from the provider's token counts (3 calls, 9915 input and 151 output tokens), against the $0.02 cap.
