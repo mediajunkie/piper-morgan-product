@@ -116,6 +116,12 @@ caption: ''
 - **Answered 12-13 (xian's read of the admin Usage page, in session with Comms):** no new invited-tester signups yet. None of the six invited on Dec 7 has made an account; every counted human account dates from Nov 5 or earlier. One test account was being counted as a person; Lead is fixing that (mail 01M9R8H3MP). So the honest line is "none of the new invitations has turned into an account yet", if you want it public. The 12-13 Tripwire post published before this one, so the order holds.
 - Since the dateline, Dec 12: the Terms now name exactly what Piper asks before deleting, and every kind was checked on beta. That belongs to the Ship, not here.
 
+## Status re-read 2026-12-16 (Comms, GitHub and logs read this time)
+
+- Issue states unchanged since 12-13: 2468 OPEN; 2457, 2282, 2476, 2428, 2261 and 2342 CLOSED, with the dates above.
+- No tester count newer than your 12-13 read is in the repo (logs and omnibus 12-14 and 12-15 searched for signup and waiting-list mentions). If you write about the invitations, read the admin Usage page on the day you write and give its date.
+- The Dec 12 Terms line above needs a footnote: one case, deleting a to-do by its number, could skip the question until a fix on 12-14. Ship 073 already said so publicly. It's still the Ship's story, not this post's.
+
 ## Possible angles
 
 - A beta with the door held is still a beta: the team used stand-in accounts to find what a stranger would have hit first.
