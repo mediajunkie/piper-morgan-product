@@ -10,7 +10,7 @@ Rewritten 2026-12-16 during the 06:46 START drain. Today's log: `dev/2026/12/16/
 - Kept replies outside every repo: `~/Development/piper-morgan-worktrees/lead-kept-2568/` (`screen-2683/exA`, `exB` rendered and never sent, `control`; `sample-2691/` with `sentinels-8.txt`; `prose/`, `ethics/`).
 - Side trees (none for main as they stand):
   - `../lead-spend` on `lead/2683-control-user` (a control arm, done). Its other local branches: `lead/2683-unrun-query-directive` (`a4757d1794`, **floor option B, the one to measure**), `lead/2683-classifier-example` (`56aa77c406`, NO-GO), `lead/2692-settings-what-changed-link` (`52a89facd7`, held for Web's page).
-  - `../lead-2460b` on `lead/2683-control-sys` (a control arm, done, uncommitted one-line edit to `config/PIPER.md`; discard after reading the diff). Its other local branches: `lead/2691-guidance-status-clause` (`c9c6661c23`, NO-GO as worded), `lead/2683-unread-query-reply` (`aa86f1f36f`, option A, withdrawn, kept for the record).
+  - `../lead-2460b` on `lead/2683-control-sys` (a control arm, done, committed on that branch). Its other local branches: `lead/2691-guidance-status-clause` (`c9c6661c23`, NO-GO as worded), `lead/2683-unread-query-reply` (`aa86f1f36f`, option A, withdrawn, kept for the record).
 - xian approved several of my side-tree commands by hand this morning. CIO and HOST: no allow rule; use `git -C <tree>` and absolute paths (01M9ZS0DWWWYQPW42Z559WXKB1).
 
 ## Waiting on someone
