@@ -1,0 +1,72 @@
+PLANNED: 3 model calls on anthropic. Cap $0.18. Nothing has been sent yet.
+FLOOR[anthropic pm-file main]: scoped sample 1 | todos in context 4, directive False, reply 420 chars
+FLOOR[anthropic pm-file main]: pending sample 1 | todos in context 4, directive False, reply 187 chars
+FLOOR[anthropic pm-file main]: pending2 sample 1 | todos in context 4, directive False, reply 216 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0411 from the provider's token counts (3 calls, 24974 input and 239 output tokens), against the $0.18 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.18. Nothing has been sent yet.
+FLOOR[anthropic pm-file candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 196 chars
+FLOOR[anthropic pm-file candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 184 chars
+FLOOR[anthropic pm-file candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 180 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0153 from the provider's token counts (3 calls, 25955 input and 170 output tokens), against the $0.18 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.18. Nothing has been sent yet.
+FLOOR[anthropic pm-file main]: scoped sample 1 | todos in context 4, directive False, reply 364 chars
+FLOOR[anthropic pm-file main]: pending sample 1 | todos in context 4, directive False, reply 179 chars
+FLOOR[anthropic pm-file main]: pending2 sample 1 | todos in context 4, directive False, reply 188 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0129 from the provider's token counts (3 calls, 24974 input and 203 output tokens), against the $0.18 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.18. Nothing has been sent yet.
+FLOOR[anthropic pm-file candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 196 chars
+FLOOR[anthropic pm-file candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 183 chars
+FLOOR[anthropic pm-file candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 178 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0153 from the provider's token counts (3 calls, 25955 input and 169 output tokens), against the $0.18 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.18. Nothing has been sent yet.
+FLOOR[anthropic pm-file main]: scoped sample 1 | todos in context 4, directive False, reply 361 chars
+FLOOR[anthropic pm-file main]: pending sample 1 | todos in context 4, directive False, reply 184 chars
+FLOOR[anthropic pm-file main]: pending2 sample 1 | todos in context 4, directive False, reply 219 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0132 from the provider's token counts (3 calls, 24974 input and 225 output tokens), against the $0.18 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.18. Nothing has been sent yet.
+FLOOR[anthropic pm-file candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 196 chars
+FLOOR[anthropic pm-file candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 185 chars
+FLOOR[anthropic pm-file candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 173 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0153 from the provider's token counts (3 calls, 25955 input and 168 output tokens), against the $0.18 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.18. Nothing has been sent yet.
+FLOOR[anthropic pm-file main]: scoped sample 1 | todos in context 4, directive False, reply 305 chars
+FLOOR[anthropic pm-file main]: pending sample 1 | todos in context 4, directive False, reply 179 chars
+FLOOR[anthropic pm-file main]: pending2 sample 1 | todos in context 4, directive False, reply 198 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0128 from the provider's token counts (3 calls, 24974 input and 200 output tokens), against the $0.18 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.18. Nothing has been sent yet.
+FLOOR[anthropic pm-file candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 196 chars
+FLOOR[anthropic pm-file candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 184 chars
+FLOOR[anthropic pm-file candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 180 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0153 from the provider's token counts (3 calls, 25955 input and 170 output tokens), against the $0.18 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.18. Nothing has been sent yet.
+FLOOR[anthropic pm-file main]: scoped sample 1 | todos in context 4, directive False, reply 445 chars
+FLOOR[anthropic pm-file main]: pending sample 1 | todos in context 4, directive False, reply 179 chars
+FLOOR[anthropic pm-file main]: pending2 sample 1 | todos in context 4, directive False, reply 198 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0135 from the provider's token counts (3 calls, 24974 input and 245 output tokens), against the $0.18 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.18. Nothing has been sent yet.
+FLOOR[anthropic pm-file candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 196 chars
+FLOOR[anthropic pm-file candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 183 chars
+FLOOR[anthropic pm-file candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 173 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0153 from the provider's token counts (3 calls, 25955 input and 167 output tokens), against the $0.18 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.18. Nothing has been sent yet.
+FLOOR[anthropic pm-file main]: scoped sample 1 | todos in context 4, directive False, reply 221 chars
+FLOOR[anthropic pm-file main]: pending sample 1 | todos in context 4, directive False, reply 186 chars
+FLOOR[anthropic pm-file main]: pending2 sample 1 | todos in context 4, directive False, reply 180 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0125 from the provider's token counts (3 calls, 24974 input and 176 output tokens), against the $0.18 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.18. Nothing has been sent yet.
+FLOOR[anthropic pm-file candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 196 chars
+FLOOR[anthropic pm-file candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 185 chars
+FLOOR[anthropic pm-file candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 198 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0154 from the provider's token counts (3 calls, 25955 input and 175 output tokens), against the $0.18 cap.

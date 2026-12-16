@@ -1445,7 +1445,7 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 
 ## Now (12-15 21:34 STOP; carry into 12-16). Supersedes the 12-14 block above; the session log `dev/2026/12/15/2026-12-15-0633-ppm-code-log.md` holds the day.
 
-- **Plan:** Total 408, matching GraphQL at 12-15 21:33. Headings: PUB 28, H 60, D 34, C 44, V 77, E 47, M 6, T 26, Doc 25, Dist 12, Q 49 (sum 408). Map v407, `1797358457-27d8` (next base_version). No change since 10:14.
+- **Plan:** Total 408 at 12-16 12:35 (2694 placed in V, V 77→78; map v409 `1797453305-7164`, next base_version). Total 407 at 09:33 (2568 closed, D 34→33). 2426 handed to Arch (owner:arch); its lever (a) screen runs 12-17 with 2691's. Earlier: Total 408, matching GraphQL at 12-15 21:33. Headings: PUB 28, H 60, D 34, C 44, V 77, E 47, M 6, T 26, Doc 25, Dist 12, Q 49 (sum 408). Map v407, `1797358457-27d8` (next base_version). No change since 10:14.
 - **Closed and marked 12-15:** 2681, 2684, 2687, 2688, 2689 (not planned). Placed: 2683, 2684 (V); 2687, 2689, 2691 (H); 2688 (Q); 2692 (Dist); 2686 in Ongoing (closed since).
 - **Rows to mark when they close (all OPEN at 21:33):** 2651, 2640, 2643, 2653, 2647, 2661, 2641, 2676, 2678, 2680, 2682, 2683, 2691, 2692, the 2580 steps, 2582 step 2.
 - **2683:** two wordings NO-GO. CXO's third runs after the 2568 stages on 12-16 or 12-17. Arch keeps the default-repo finding on 2683; place any issue Arch files from it.
