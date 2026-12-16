@@ -37,8 +37,24 @@ Tree: `lead/2691-status-entry` at `85c685d7be` plus the uncommitted guard pin (s
 
 What the moved row would get from the entry (the app's own words, rendered with no model call, three states): connected, "Yes, GitHub is connected."; not connected, "GitHub isn't connected yet. Connect it in Settings → Integrations → GitHub."; grant no longer accepted, "GitHub no longer accepts your connection. Reconnect GitHub in Settings, under Integrations." Whether that is an acceptable answer to "can you connect to GitHub?" is CXO's.
 
-Not measured: what the classifier names for "can you connect to GitHub?". The router's op is not live (no flip), so on a served turn the classifier decides that phrase; this table says only what the router would name.
+The router's op is not live (no flip), so on a served turn the classifier decides that phrase; this table says only what the router would name. What the classifier names for it was measured afterwards: see the addendum below.
 
 Ledger: Anthropic $8.7838 before, $9.1523 after. Harness lines: `entry.harness.txt`.
 
 Layer: one model call a sample at each layer, no session state, not a served turn. Denominator: 4 phrases × 6 (classifier, one base new, one base reused), 8 phrases × 6 (router).
+
+## Addendum: the classifier on three "can you connect" phrases, ×6, both bases (CXO's ask, 01MA02MK6YMJSET5CS7TSYNYZQ)
+
+36 calls of 36, $0.3202 ($0.1685 base A, $0.1517 neutral). No pass bar: the question was what the classifier names, because the router's op is not live and the classifier decides a served turn.
+
+| phrase | base A (`piper_md`) | neutral base |
+|---|---|---|
+| can you connect to GitHub? | IDENTITY / `get_capabilities` 5; IDENTITY / `get_integration_capabilities` (unregistered) 1 | IDENTITY / `get_capabilities` 6 |
+| can you connect to Notion? | IDENTITY / `get_capabilities` 6 | IDENTITY / `get_capabilities` 6 |
+| can you connect to my calendar? | QUERY / `calendar_integration_setup` (unregistered) 6 | IDENTITY / `get_capabilities` 6 |
+
+- **The classifier does not name the status entry for any of the three, 0 of 36.** It names the capabilities answer 29 of 36.
+- So for these phrases the router and the classifier disagree. With the entry unflipped, a router verdict of `check_integration_status` is not live and the turn goes to the classifier, which sends it to the capabilities answer (or, on base A for the calendar form, to an unregistered QUERY action). The three status sentences CXO read for "can you connect to GitHub?" are not what a served turn would get until the entry is flipped by its own name.
+- Not measured: what the router names for the Notion and calendar connect forms (only the GitHub form is in the eight sentinels).
+
+Ledger: Anthropic $9.1523 before, $9.4725 after.
