@@ -88,3 +88,5 @@ The shape is ruled (`docs/internal/architecture/learning-history-and-canonical-s
 *(filed 2026-12-04)* Condition iii (11-08) stands meanwhile. **Clearing condition**: 2507's lever lands and 2510's screen reads the preference sentences at the bar on both providers; then I rule.
 
 ### 2516 default provider to Anthropic: CLOSED 2026-12-06 (closed on GitHub: xian's secret-names read and fly.toml, per Exec 01M94MKRNS and 01M94MQZ2G). Row cleared 2026-12-11.
+
+- **Floor-category × READ-key census** (from 2691, 2026-12-16). Count classifier emissions that pair a `FLOOR_ROUTED_CATEGORIES` category with a registered READ rail key, from the kept corpus runs at no spend. It sizes whether a general 2219-style rule for READ keys is worth a ruling. First count already exists (Lead 01M9ZZFVEF, no spend): 36 of 348 corpus results plus 8 of 220 pair a floor category with a READ key, across 5 pairs (meeting_time, get_project_status, prioritize, get_identity, get_default_repo). That's a floor on the number, not regressions. The open part is judging each pair's path. Trigger: the next routing review or a second entry needing `reached_under_floor_categories`. **Filed**: 2026-12-16
