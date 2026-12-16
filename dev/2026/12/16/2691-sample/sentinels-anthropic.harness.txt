@@ -1,0 +1,120 @@
+PLANNED: 8 model calls on anthropic. Cap $0.06. Nothing has been sent yet.
+ROUTER[anthropic main]: is github connected? | get_capabilities x1
+ROUTER[anthropic main]: is my calendar connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: is notion connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: is slack connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: what can you do? | get_capabilities x1
+ROUTER[anthropic main]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic main]: do you support Notion? | get_capabilities x1
+ROUTER[anthropic main]: how do I connect GitHub? | get_contextual_guidance x1
+COST: $0.0286 from the provider's token counts (8 calls, 26384 input and 443 output tokens), against the $0.06 cap.
+PLANNED: 8 model calls on anthropic. Cap $0.06. Nothing has been sent yet.
+ROUTER[anthropic candidate]: is github connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is my calendar connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is notion connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is slack connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: what can you do? | get_capabilities x1
+ROUTER[anthropic candidate]: can you connect to GitHub? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: do you support Notion? | get_capabilities x1
+ROUTER[anthropic candidate]: how do I connect GitHub? | get_contextual_guidance x1
+COST: $0.0285 from the provider's token counts (8 calls, 26488 input and 409 output tokens), against the $0.06 cap.
+PLANNED: 8 model calls on anthropic. Cap $0.06. Nothing has been sent yet.
+ROUTER[anthropic main]: is github connected? | get_capabilities x1
+ROUTER[anthropic main]: is my calendar connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: is notion connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: is slack connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: what can you do? | get_capabilities x1
+ROUTER[anthropic main]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic main]: do you support Notion? | get_capabilities x1
+ROUTER[anthropic main]: how do I connect GitHub? | get_contextual_guidance x1
+COST: $0.0285 from the provider's token counts (8 calls, 26384 input and 427 output tokens), against the $0.06 cap.
+PLANNED: 8 model calls on anthropic. Cap $0.06. Nothing has been sent yet.
+ROUTER[anthropic candidate]: is github connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is my calendar connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is notion connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is slack connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: what can you do? | get_capabilities x1
+ROUTER[anthropic candidate]: can you connect to GitHub? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: do you support Notion? | get_capabilities x1
+ROUTER[anthropic candidate]: how do I connect GitHub? | get_contextual_guidance x1
+COST: $0.0285 from the provider's token counts (8 calls, 26488 input and 411 output tokens), against the $0.06 cap.
+PLANNED: 8 model calls on anthropic. Cap $0.06. Nothing has been sent yet.
+ROUTER[anthropic main]: is github connected? | get_capabilities x1
+ROUTER[anthropic main]: is my calendar connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: is notion connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: is slack connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: what can you do? | get_capabilities x1
+ROUTER[anthropic main]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic main]: do you support Notion? | get_capabilities x1
+ROUTER[anthropic main]: how do I connect GitHub? | get_contextual_guidance x1
+COST: $0.0285 from the provider's token counts (8 calls, 26384 input and 426 output tokens), against the $0.06 cap.
+PLANNED: 8 model calls on anthropic. Cap $0.06. Nothing has been sent yet.
+ROUTER[anthropic candidate]: is github connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is my calendar connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is notion connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is slack connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: what can you do? | get_capabilities x1
+ROUTER[anthropic candidate]: can you connect to GitHub? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: do you support Notion? | get_capabilities x1
+ROUTER[anthropic candidate]: how do I connect GitHub? | get_contextual_guidance x1
+COST: $0.0286 from the provider's token counts (8 calls, 26488 input and 423 output tokens), against the $0.06 cap.
+PLANNED: 8 model calls on anthropic. Cap $0.06. Nothing has been sent yet.
+ROUTER[anthropic main]: is github connected? | get_capabilities x1
+ROUTER[anthropic main]: is my calendar connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: is notion connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: is slack connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: what can you do? | get_capabilities x1
+ROUTER[anthropic main]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic main]: do you support Notion? | get_capabilities x1
+ROUTER[anthropic main]: how do I connect GitHub? | get_contextual_guidance x1
+COST: $0.0287 from the provider's token counts (8 calls, 26384 input and 456 output tokens), against the $0.06 cap.
+PLANNED: 8 model calls on anthropic. Cap $0.06. Nothing has been sent yet.
+ROUTER[anthropic candidate]: is github connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is my calendar connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is notion connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is slack connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: what can you do? | get_capabilities x1
+ROUTER[anthropic candidate]: can you connect to GitHub? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: do you support Notion? | get_capabilities x1
+ROUTER[anthropic candidate]: how do I connect GitHub? | get_contextual_guidance x1
+COST: $0.0285 from the provider's token counts (8 calls, 26488 input and 406 output tokens), against the $0.06 cap.
+PLANNED: 8 model calls on anthropic. Cap $0.06. Nothing has been sent yet.
+ROUTER[anthropic main]: is github connected? | get_capabilities x1
+ROUTER[anthropic main]: is my calendar connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: is notion connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: is slack connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: what can you do? | get_capabilities x1
+ROUTER[anthropic main]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic main]: do you support Notion? | get_capabilities x1
+ROUTER[anthropic main]: how do I connect GitHub? | get_contextual_guidance x1
+COST: $0.0286 from the provider's token counts (8 calls, 26384 input and 451 output tokens), against the $0.06 cap.
+PLANNED: 8 model calls on anthropic. Cap $0.06. Nothing has been sent yet.
+ROUTER[anthropic candidate]: is github connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is my calendar connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is notion connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is slack connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: what can you do? | get_capabilities x1
+ROUTER[anthropic candidate]: can you connect to GitHub? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: do you support Notion? | get_capabilities x1
+ROUTER[anthropic candidate]: how do I connect GitHub? | get_contextual_guidance x1
+COST: $0.0285 from the provider's token counts (8 calls, 26488 input and 406 output tokens), against the $0.06 cap.
+PLANNED: 8 model calls on anthropic. Cap $0.06. Nothing has been sent yet.
+ROUTER[anthropic main]: is github connected? | get_capabilities x1
+ROUTER[anthropic main]: is my calendar connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: is notion connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: is slack connected? | get_contextual_guidance x1
+ROUTER[anthropic main]: what can you do? | get_capabilities x1
+ROUTER[anthropic main]: can you connect to GitHub? | get_capabilities x1
+ROUTER[anthropic main]: do you support Notion? | get_capabilities x1
+ROUTER[anthropic main]: how do I connect GitHub? | get_contextual_guidance x1
+COST: $0.0285 from the provider's token counts (8 calls, 26384 input and 427 output tokens), against the $0.06 cap.
+PLANNED: 8 model calls on anthropic. Cap $0.06. Nothing has been sent yet.
+ROUTER[anthropic candidate]: is github connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is my calendar connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is notion connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: is slack connected? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: what can you do? | get_capabilities x1
+ROUTER[anthropic candidate]: can you connect to GitHub? | get_contextual_guidance x1
+ROUTER[anthropic candidate]: do you support Notion? | get_capabilities x1
+ROUTER[anthropic candidate]: how do I connect GitHub? | get_contextual_guidance x1
+COST: $0.0286 from the provider's token counts (8 calls, 26488 input and 413 output tokens), against the $0.06 cap.
