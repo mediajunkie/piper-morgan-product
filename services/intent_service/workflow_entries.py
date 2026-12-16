@@ -14,6 +14,7 @@ from typing import Any, Dict, Optional
 import structlog
 from sqlalchemy.exc import SQLAlchemyError
 
+from services.intent_service import integration_status_read as _isr
 from services.intent_service import project_todos_read as _ptr
 from services.intent_service import todo_project_attach as _attach
 from services.intent_service import workflow_dispatcher as _workflow_dispatcher
@@ -3863,6 +3864,24 @@ def register_default_workflows() -> None:
         router_visible=False,
     )
 
+    # Issue 2691 (Arch 2026-12-16, 01M9ZXDD4A and 01M9ZY2FQM): "is GitHub connected?". The
+    # legacy classifier emits check_integration_status (rarely get_integration_status);
+    # neither was registered, and the GitHub ask got the capabilities overview. The
+    # entry calls the existing status reply (integration_status_read.py), no new words.
+    # effect: READ — the account's integration state through IntegrationStatusService;
+    # nothing is written and nothing leaves the host.
+    # outwardness: PRIVATE — rendered to the asking user in their own chat.
+    # Router-visible, with NO flip_group (and no ACTION_REGISTRY row): no live flag can
+    # sweep it in by group or category. A flip by its own name is xian's word.
+    integration_status_entry = WorkflowEntry(
+        entry_point=_isr.run_check_integration_status_workflow,
+        effect=EffectClass.READ,
+        outwardness=Outwardness.PRIVATE,
+        description=_isr.DESCRIPTION,
+        requires_context=["intent", "intent_service"],
+        action_triggered=True,
+    )
+
     # #2270 (Arch 20:14, CXO 20:1x): "look at this repository, give me feedback". The
     # legacy classifier emits analyze_repository; before this entry no rail key caught
     # it and it floored over the gathered baseline (read / ask / document reply, and a
@@ -4516,6 +4535,9 @@ def register_default_workflows() -> None:
         # #2413: both classifier names, one hidden READ entry.
         "list_project_todos": project_todos_read_entry,
         "list_todos_by_project": project_todos_read_entry,
+        # Issue 2691: both classifier names, one READ entry (canonical name first).
+        "check_integration_status": integration_status_entry,
+        "get_integration_status": integration_status_entry,
     }
 
     # #1124 step 3 cohort 2: GitHub read-query cohort — one shared entry point per
