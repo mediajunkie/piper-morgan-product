@@ -142,9 +142,9 @@ class TestTheEntry:
 
     def test_the_description_is_cxos_words(self):
         assert isr.DESCRIPTION == (
-            "Whether an integration is connected right now: "
-            "'is GitHub connected?', 'is my calendar connected?'. "
-            "'Can you…?' and 'do you support…?' questions are capability questions, not this."
+            "A yes/no check on the current state of this person's own integrations, such as "
+            "whether GitHub or their calendar is connected. Never a question about what Piper "
+            "can do."
         )
 
 

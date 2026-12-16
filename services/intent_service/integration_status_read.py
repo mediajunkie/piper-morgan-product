@@ -41,9 +41,9 @@ CLASSIFIER_ACTION_NAMES = ("check_integration_status", "get_integration_status")
 # 6). Catalog text; a change is CXO's and moves the router request, so it goes through
 # rule 7's screen.
 DESCRIPTION = (
-    "Whether an integration is connected right now: "
-    "'is GitHub connected?', 'is my calendar connected?'. "
-    "'Can you…?' and 'do you support…?' questions are capability questions, not this."
+    "A yes/no check on the current state of this person's own integrations, such as "
+    "whether GitHub or their calendar is connected. Never a question about what Piper "
+    "can do."
 )
 
 
