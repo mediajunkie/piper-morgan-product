@@ -36,11 +36,14 @@ logger = structlog.get_logger(__name__)
 # first is the canonical name the derived router grammar shows.
 CLASSIFIER_ACTION_NAMES = ("check_integration_status", "get_integration_status")
 
-# CXO's words (mail 01M9ZXCNS0JA7GT5SYBG3DY4T9). Catalog text; a change is CXO's and
-# moves the router request, so it goes through rule 7's screen.
+# CXO's words (W1, mail 01MA03B9GQYFGGC5W02WAB4KG6; the first wording, mail
+# 01M9ZXCNS0JA7GT5SYBG3DY4T9, also drew "can you connect to GitHub?" at the router, 6 of
+# 6). Catalog text; a change is CXO's and moves the router request, so it goes through
+# rule 7's screen.
 DESCRIPTION = (
     "Whether an integration is connected right now: "
-    "'is GitHub connected?', 'is my calendar connected?'"
+    "'is GitHub connected?', 'is my calendar connected?'. "
+    "'Can you…?' and 'do you support…?' questions are capability questions, not this."
 )
 
 
