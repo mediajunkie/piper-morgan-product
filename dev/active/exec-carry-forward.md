@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-15 22:01 PST (STOP fire).** Model: Opus 5.5. Last log: `dev/2026/12/15/2026-12-15-0601-exec-code-log.md` (closed). History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Rewritten 12-15 22:01 PST (STOP fire).** Model: Opus 5.5. Today's log: `dev/2026/12/16/2026-12-16-0602-exec-code-log.md` (12-16 START done; rollup v1549). History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
