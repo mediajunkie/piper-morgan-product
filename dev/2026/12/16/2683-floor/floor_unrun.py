@@ -81,6 +81,11 @@ parser.add_argument("--arm", required=True, help="a label for this tree: main or
 parser.add_argument("--samples", type=int, default=1)
 parser.add_argument("--max-usd", type=float, default=None)
 parser.add_argument("--out", default=None)
+parser.add_argument(
+    "--approved-by",
+    default=None,
+    help="the id of an Exec mail sent today, for a run that crosses the day line (one run an id)",
+)
 parser.add_argument("--dry-run", action="store_true")
 args = parser.parse_args()
 
@@ -273,6 +278,7 @@ else:
     with developer_keys_bound(
         providers=(args.provider,),
         max_usd=args.max_usd,
+        approved_by=args.approved_by,
         planned_calls=len(CASES) * args.samples,
         require=True,
     ):
