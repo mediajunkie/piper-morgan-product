@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-14 22:02 PST (STOP fire).** Model: Opus 5.5. Today's log: `dev/2026/12/14/2026-12-14-0601-exec-code-log.md`. History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Rewritten 12-15 22:01 PST (STOP fire).** Model: Opus 5.5. Last log: `dev/2026/12/15/2026-12-15-0601-exec-code-log.md` (closed). History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,9 +8,9 @@
 
 **Clock rule:** no estimated minutes anywhere (stamp-check refuses a minute written with an x). Quoted heredocs only. Never `git add` or `git mv` a mailbox file.
 
-## Resume here (12-15 START)
-- **xian, 12-14 late:** "let's try to run through those waiting items tomorrow, I'll address as many as I can, if we can go over them one at a time." When he checks in Tue morning: walk the rollup's waiting cards ONE AT A TIME (2675 disclosure and line 8; client name 1 and 2; 2473 Alpha home; 2577 settings then token; Web's line; tag ruleset; JWT check; counts run; OpenAI sitting; 2533 VPN run). Re-verify each card against its source before raising it.
-- **Ship 073 DONE (12-15):** live https://pipermorgan.ai/shipping-news/weekly-ship-073-doors-open/ (Docs 01M9X6DAPV); Comms served check 15 of 15 (01M9X6G49V); LinkedIn URL from xian relayed to Docs (Comms 01M9XBXD0Z), row to distributed. Off the rollup.
+## Resume here (12-16 START)
+- **xian, 12-14 late:** "let's try to run through those waiting items tomorrow, I'll address as many as I can, if we can go over them one at a time." He did not check in with Exec on 12-15 (word came via Comms only: 2675 fix quietly, talks page go). Still in force. When he checks in: walk the rollup's waiting cards ONE AT A TIME (2675 disclosure and line 8; client name 1 and 2; 2473 Alpha home; 2577 settings then token; Web's line; tag ruleset; JWT check; counts run; OpenAI sitting; 2533 VPN run). Re-verify each card against its source before raising it.
+- **Ship 073 DONE (12-15), distributed.** Ship 074 kickoff is the next Ship step (`ship-kickoff.sh --if-due` each fire).
 - **Talks page (website 58):** xian's yes on seven, Nat Geo left out; Comms to Web 01M9XBXJTT (acked read). Web builds; CXO words. Off the rollup at v1542. xian's GO to publish (Comms 01M9XCZHS3, acked read); Web's push to website main was refused by its permission check: it needs xian to say to Web directly "Web may merge the talks page branch to website main." (card on v1546; Web 01M9XDA6T8, my reply 01M9XDVEAD). LIVE 12-15 (8782505..3fc7e82); served checks pass (Comms 01M9XE3DAQ, CXO 01M9XEKE1Q, Web 01M9XF2Z70; no real screen reader). Separator aria-hidden fix (web/talks-separators 36d33a6, CXO yes) waits on xian's direct "Web may merge the talks separator branch to website main." (card v1548; Web 01M9XFQPMM).
 - **12-15 beta (informed only):** 2681 served on 70e8c2235d (Web 01M9X3Y4XP), CXO pass 01M9X400MX, closed. 2684 eight phrases served, none conversational (Web 01M9X4SBFB); 2684 still open (Lead/Arch).
 - **Yesterday (on rollup v1540):** beta promoted 19:45 to 12eb85a697 (2639 Connect buttons, 2580 moved code, 2597, 2529, 2679, 2627; no migration; Arch validated 01M9VX1EEC). Web 01M9VXA676 and CXO 01M9VXQHTV: 2639 passes on what was seen, 2580 met; 2681 filed (milestones reply names an unmentioned repo, low, owner:lead). Earlier: 12:07 promotion (2660, 2677, both closed); 2335 closed by PPM.
