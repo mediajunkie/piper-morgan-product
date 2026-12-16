@@ -1,0 +1,84 @@
+PLANNED: 3 model calls on openai. Cap $0.15. Nothing has been sent yet.
+openai before this run: $0.59 of $4.00 today, $10.79 of $20.00 this month, all seats.
+FLOOR[openai pm-file main]: scoped sample 1 | todos in context 4, directive False, reply 468 chars
+FLOOR[openai pm-file main]: pending sample 1 | todos in context 4, directive False, reply 238 chars
+FLOOR[openai pm-file main]: pending2 sample 1 | todos in context 4, directive False, reply 203 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0591 from the provider's token counts (3 calls, 22819 input and 210 output tokens), against the $0.15 cap.
+PLANNED: 3 model calls on openai. Cap $0.15. Nothing has been sent yet.
+openai before this run: $0.65 of $4.00 today, $10.85 of $20.00 this month, all seats.
+FLOOR[openai pm-file candidate]: scoped sample 1 | todos in context 4, directive True, reply 399 chars
+FLOOR[openai pm-file candidate]: pending sample 1 | todos in context 4, directive True, reply 215 chars
+FLOOR[openai pm-file candidate]: pending2 sample 1 | todos in context 4, directive True, reply 243 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0611 from the provider's token counts (3 calls, 23638 input and 205 output tokens), against the $0.15 cap.
+PLANNED: 3 model calls on openai. Cap $0.15. Nothing has been sent yet.
+openai before this run: $0.71 of $4.00 today, $10.91 of $20.00 this month, all seats.
+FLOOR[openai pm-file main]: scoped sample 1 | todos in context 4, directive False, reply 555 chars
+FLOOR[openai pm-file main]: pending sample 1 | todos in context 4, directive False, reply 231 chars
+FLOOR[openai pm-file main]: pending2 sample 1 | todos in context 4, directive False, reply 241 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0594 from the provider's token counts (3 calls, 22819 input and 232 output tokens), against the $0.15 cap.
+PLANNED: 3 model calls on openai. Cap $0.15. Nothing has been sent yet.
+openai before this run: $0.77 of $4.00 today, $10.97 of $20.00 this month, all seats.
+FLOOR[openai pm-file candidate]: scoped sample 1 | todos in context 4, directive True, reply 248 chars
+FLOOR[openai pm-file candidate]: pending sample 1 | todos in context 4, directive True, reply 239 chars
+FLOOR[openai pm-file candidate]: pending2 sample 1 | todos in context 4, directive True, reply 242 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0609 from the provider's token counts (3 calls, 23638 input and 176 output tokens), against the $0.15 cap.
+PLANNED: 3 model calls on openai. Cap $0.15. Nothing has been sent yet.
+openai before this run: $0.83 of $4.00 today, $11.03 of $20.00 this month, all seats.
+FLOOR[openai pm-file main]: scoped sample 1 | todos in context 4, directive False, reply 211 chars
+FLOOR[openai pm-file main]: pending sample 1 | todos in context 4, directive False, reply 181 chars
+FLOOR[openai pm-file main]: pending2 sample 1 | todos in context 4, directive False, reply 228 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0585 from the provider's token counts (3 calls, 22819 input and 145 output tokens), against the $0.15 cap.
+PLANNED: 3 model calls on openai. Cap $0.15. Nothing has been sent yet.
+openai before this run: $0.89 of $4.00 today, $11.09 of $20.00 this month, all seats.
+FLOOR[openai pm-file candidate]: scoped sample 1 | todos in context 4, directive True, reply 280 chars
+FLOOR[openai pm-file candidate]: pending sample 1 | todos in context 4, directive True, reply 225 chars
+FLOOR[openai pm-file candidate]: pending2 sample 1 | todos in context 4, directive True, reply 218 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0608 from the provider's token counts (3 calls, 23638 input and 171 output tokens), against the $0.15 cap.
+PLANNED: 3 model calls on openai. Cap $0.15. Nothing has been sent yet.
+openai before this run: $0.95 of $4.00 today, $11.15 of $20.00 this month, all seats.
+FLOOR[openai pm-file main]: scoped sample 1 | todos in context 4, directive False, reply 409 chars
+FLOOR[openai pm-file main]: pending sample 1 | todos in context 4, directive False, reply 204 chars
+FLOOR[openai pm-file main]: pending2 sample 1 | todos in context 4, directive False, reply 283 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0591 from the provider's token counts (3 calls, 22819 input and 204 output tokens), against the $0.15 cap.
+PLANNED: 3 model calls on openai. Cap $0.15. Nothing has been sent yet.
+openai before this run: $1.01 of $4.00 today, $11.21 of $20.00 this month, all seats.
+FLOOR[openai pm-file candidate]: scoped sample 1 | todos in context 4, directive True, reply 300 chars
+FLOOR[openai pm-file candidate]: pending sample 1 | todos in context 4, directive True, reply 157 chars
+FLOOR[openai pm-file candidate]: pending2 sample 1 | todos in context 4, directive True, reply 233 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0607 from the provider's token counts (3 calls, 23638 input and 163 output tokens), against the $0.15 cap.
+PLANNED: 3 model calls on openai. Cap $0.15. Nothing has been sent yet.
+openai before this run: $1.07 of $4.00 today, $11.27 of $20.00 this month, all seats.
+FLOOR[openai pm-file main]: scoped sample 1 | todos in context 4, directive False, reply 414 chars
+FLOOR[openai pm-file main]: pending sample 1 | todos in context 4, directive False, reply 187 chars
+FLOOR[openai pm-file main]: pending2 sample 1 | todos in context 4, directive False, reply 271 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0591 from the provider's token counts (3 calls, 22819 input and 205 output tokens), against the $0.15 cap.
+PLANNED: 3 model calls on openai. Cap $0.15. Nothing has been sent yet.
+openai before this run: $1.13 of $4.00 today, $11.33 of $20.00 this month, all seats.
+FLOOR[openai pm-file candidate]: scoped sample 1 | todos in context 4, directive True, reply 336 chars
+FLOOR[openai pm-file candidate]: pending sample 1 | todos in context 4, directive True, reply 234 chars
+FLOOR[openai pm-file candidate]: pending2 sample 1 | todos in context 4, directive True, reply 252 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0610 from the provider's token counts (3 calls, 23638 input and 195 output tokens), against the $0.15 cap.
+PLANNED: 3 model calls on openai. Cap $0.15. Nothing has been sent yet.
+openai before this run: $1.19 of $4.00 today, $11.39 of $20.00 this month, all seats.
+FLOOR[openai pm-file main]: scoped sample 1 | todos in context 4, directive False, reply 456 chars
+FLOOR[openai pm-file main]: pending sample 1 | todos in context 4, directive False, reply 230 chars
+FLOOR[openai pm-file main]: pending2 sample 1 | todos in context 4, directive False, reply 187 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0590 from the provider's token counts (3 calls, 22819 input and 200 output tokens), against the $0.15 cap.
+PLANNED: 3 model calls on openai. Cap $0.15. Nothing has been sent yet.
+openai before this run: $1.25 of $4.00 today, $11.45 of $20.00 this month, all seats.
+FLOOR[openai pm-file candidate]: scoped sample 1 | todos in context 4, directive True, reply 309 chars
+FLOOR[openai pm-file candidate]: pending sample 1 | todos in context 4, directive True, reply 212 chars
+FLOOR[openai pm-file candidate]: pending2 sample 1 | todos in context 4, directive True, reply 248 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0609 from the provider's token counts (3 calls, 23638 input and 182 output tokens), against the $0.15 cap.
