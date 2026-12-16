@@ -166,19 +166,19 @@ corpus:
     source: "corpus-1283"
   - phrase: "is github connected?"
     category: QUERY
-    expected: action:get_contextual_guidance
+    expected: action:check_integration_status
     source: "corpus-1283"
   - phrase: "is my calendar connected?"
     category: QUERY
-    expected: action:get_contextual_guidance
+    expected: action:check_integration_status
     source: "corpus-1283"
   - phrase: "is notion connected?"
     category: QUERY
-    expected: action:get_contextual_guidance
+    expected: action:check_integration_status
     source: "corpus-1283"
   - phrase: "is slack connected?"
     category: QUERY
-    expected: action:get_contextual_guidance
+    expected: action:check_integration_status
     source: "corpus-1283"
   - phrase: "show me my archived projects"
     category: PORTFOLIO

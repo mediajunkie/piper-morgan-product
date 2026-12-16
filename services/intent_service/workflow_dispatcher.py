@@ -622,6 +622,15 @@ class WorkflowEntry:
     # alias principle (input-side only) applied to a whole entry. A hidden entry
     # cannot hold a flip group: a flip group means the ROUTER may dispatch it.
     router_visible: bool = True
+    # Issue 2691 (Arch 2026-12-16, 01M9ZZEHXF): True lets the floor gate hand this entry
+    # its turn even when the classifier filed the action under a floor-routed category.
+    # The classifier files "is my calendar connected?" as IDENTITY (6 of 6 samples) while
+    # naming a registered read of the person's own integration state; the action is the
+    # reliable half of that emission. Declared per entry, READ only (refused otherwise in
+    # __post_init__), read by names_floor_reachable_read below. It is not a rule for
+    # every READ key: any other READ entry under a floor category still floors. A write
+    # under a floor category is 2219's rule (ask, never write) and is untouched.
+    reached_under_floor_categories: bool = False
     # #2304 (Arch 11-06 11:38): the words a write's yes/no says, built from this
     # op's own args (write_confirm_words.WriteAskBuilder). Read by the #1509 consent
     # check and the #1190 generic confirm through write_confirm_words.
@@ -665,6 +674,12 @@ class WorkflowEntry:
            allowlist cannot be constructed with a group, so no configuration
            of any flag can produce an unreviewed flipped write.
         """
+        if self.reached_under_floor_categories and self.effect is not EffectClass.READ:
+            raise ValueError(
+                "reached_under_floor_categories is for a READ entry only (issue 2691), got "
+                f"{self.effect.name} on {self.description or 'unnamed'}: a write the "
+                "classifier filed under a floor category is 2219's rule (ask, never write)"
+            )
         if not self.router_visible and self.flip_group is not None:
             raise ValueError(
                 "a router-hidden WorkflowEntry cannot hold a flip_group "
@@ -777,6 +792,15 @@ def get_action_workflows() -> Dict[str, WorkflowEntry]:
     are excluded so the action-dispatch rail can't pick them up by accident.
     """
     return {k: v for k, v in WORKFLOW_REGISTRY.items() if v.action_triggered}
+
+
+def names_floor_reachable_read(intent: Any) -> bool:
+    """Issue 2691: does ``intent.action`` name a registered rail entry that declared
+    ``reached_under_floor_categories``? Read from the registry, never a key list. The
+    floor gate asks this beside 2219's write check, not inside it, so a read is never
+    marked as an uncertain write."""
+    entry = get_action_workflows().get(normalize_action(getattr(intent, "action", None) or ""))
+    return entry is not None and entry.reached_under_floor_categories
 
 
 #: #2233 (Arch/CXO 2026-10-30): the ops whose turn is about the user's own work. Only on

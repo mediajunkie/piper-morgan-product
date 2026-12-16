@@ -128,17 +128,18 @@ corpus:
   - phrase: "help me set up github"
     expected: action:get_contextual_guidance   # regression: pre-#1417 phrasing unchanged [2684: classifier alone misses; the router owns it, served on beta 12-15]
   # Issue 2691 (CXO, Arch 2026-12-15, mail 01M9XAVFM1RPBM1N0S5W9SH08F): a yes/no ask
-  # about a connection lands on the guidance lane, whose setup detection gives the
+  # about a connection landed on the guidance lane until 2026-12-16, when Arch ruled its
+  # own READ entry (check_integration_status, the same status reply). Earlier note: it gives the
   # status answer. The expected value is the right landing; a known miss is marked
   # in the row's comment, never by the label.
   - phrase: "is github connected?"
-    expected: action:get_contextual_guidance   # [2691: known miss at the router; served 12-15 landed get_capabilities on beta 189729c142; sampled 12-16: router get_capabilities 6 of 6]
+    expected: action:check_integration_status   # [2691: RULED 2026-12-16 (Arch 01M9ZXDD4A): was get_contextual_guidance; the status ask has its own READ entry, same reply function. Before: [2691: known miss at the router; served 12-15 landed get_capabilities on beta 189729c142; sampled 12-16: router get_capabilities 6 of 6]]
   - phrase: "is my calendar connected?"
-    expected: action:get_contextual_guidance   # [2691: added 12-15; sampled 12-16: router lands this 6 of 6]
+    expected: action:check_integration_status   # [2691: RULED 2026-12-16 (Arch 01M9ZXDD4A): was get_contextual_guidance; the status ask has its own READ entry, same reply function. Before: [2691: added 12-15; sampled 12-16: router lands this 6 of 6]]
   - phrase: "is notion connected?"
-    expected: action:get_contextual_guidance   # [2691: added 12-15; sampled 12-16: router lands this 6 of 6]
+    expected: action:check_integration_status   # [2691: RULED 2026-12-16 (Arch 01M9ZXDD4A): was get_contextual_guidance; the status ask has its own READ entry, same reply function. Before: [2691: added 12-15; sampled 12-16: router lands this 6 of 6]]
   - phrase: "is slack connected?"
-    expected: action:get_contextual_guidance   # [2691: added 12-15; sampled 12-16: router lands this 6 of 6]
+    expected: action:check_integration_status   # [2691: RULED 2026-12-16 (Arch 01M9ZXDD4A): was get_contextual_guidance; the status ask has its own READ entry, same reply function. Before: [2691: added 12-15; sampled 12-16: router lands this 6 of 6]]
   # #1570 archived-projects rows (2026-08-10, PM live). "show me my archived
   # projects" is claimed at surface 1 — but by STATUS/get_project_status, NOT
   # PORTFOLIO: the portfolio list pattern `(show|list|view) (my )?(all )?

@@ -3880,6 +3880,9 @@ def register_default_workflows() -> None:
         description=_isr.DESCRIPTION,
         requires_context=["intent", "intent_service"],
         action_triggered=True,
+        # The classifier files the calendar ask as IDENTITY (6 of 6); without this the
+        # floor gate takes the turn before the rail (Arch 01M9ZZEHXF).
+        reached_under_floor_categories=True,
     )
 
     # #2270 (Arch 20:14, CXO 20:1x): "look at this repository, give me feedback". The

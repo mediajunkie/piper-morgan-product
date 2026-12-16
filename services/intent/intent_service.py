@@ -14073,23 +14073,23 @@ Add any additional information here.
 
     def _requires_canonical_handler(self, intent: Intent) -> bool:
         """
-        Issue #911 Phase 2: Determine if an intent requires a canonical handler
-        (an operation the LLM cannot perform on its own).
+        Issue #911 Phase 2: Determine if an intent requires a canonical handler (an operation the
+        LLM cannot perform on its own). Returns True ONLY for intents that need side effects,
+        database writes, or deterministic fast-path responses.
 
-        Returns True ONLY for intents that need side effects, database writes,
-        or deterministic fast-path responses.
+        #2219 row 3 (Arch 11-06 10:48): an action whose registered rail entry declares a non-READ
+        effect is a database write by declaration, so it needs its handler whatever category the
+        classifier filed it under. The floor can't write, and narrated one it couldn't do ("If
+        you'd like me to mark "high task" as complete, just tell me directly."). Keyed on the
+        declared effect, never on the category. When the category alone would have sent it to the
+        floor, the emission contradicts itself, and the main path MARKS the turn
+        (``_is_floor_category_write``) so the rail asks and never writes on it.
 
-        #2219 row 3 (Arch 11-06 10:48): an action whose registered rail entry
-        declares a non-READ effect is a database write by declaration, so it
-        needs its handler whatever category the classifier filed it under. The
-        floor can't write, and narrated one it couldn't do ("If you'd like me
-        to mark "high task" as complete, just tell me directly."). Keyed on the
-        declared effect, never on the category. When the category alone would
-        have sent it to the floor, the emission contradicts itself, and the
-        main path MARKS the turn (``_is_floor_category_write``) so the rail
-        asks and never writes on it.
+        Issue 2691: a READ entry declaring ``reached_under_floor_categories`` keeps its turn too.
         """
-        if self._names_write_rail_op(intent):
+        from services.intent_service.workflow_dispatcher import names_floor_reachable_read
+
+        if self._names_write_rail_op(intent) or names_floor_reachable_read(intent):
             return True
         return self._category_requires_canonical(intent)
 

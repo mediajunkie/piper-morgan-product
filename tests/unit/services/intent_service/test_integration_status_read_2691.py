@@ -229,3 +229,60 @@ class TestThroughProcessIntent:
         assert result.message == (
             "No, GitHub isn't connected. You can connect it in Settings → Integrations → GitHub."
         )
+
+
+class TestTheFloorGateException:
+    """Arch 01M9ZZEHXF: the entry declares it may be reached under a floor-routed
+    category; the gate reads that from the registry. Nothing else changes."""
+
+    def test_only_this_entry_declares_it(self):
+        from services.intent_service.workflow_dispatcher import get_action_workflows
+
+        workflow_entries.register_default_workflows()
+        declared = sorted(
+            name
+            for name, entry in get_action_workflows().items()
+            if entry.reached_under_floor_categories
+        )
+        assert declared == sorted(BOTH)
+
+    def test_the_field_is_refused_on_a_non_read_entry(self):
+        from services.intent_service.workflow_dispatcher import WorkflowEntry
+        from services.shared_types import EffectClass, Outwardness
+
+        async def _entry(session_id, user_id=None, context=None):
+            return None
+
+        with pytest.raises(ValueError, match="READ entry only"):
+            WorkflowEntry(
+                entry_point=_entry,
+                effect=EffectClass.WRITE,
+                outwardness=Outwardness.PRIVATE,
+                description="a write",
+                action_triggered=True,
+                reached_under_floor_categories=True,
+            )
+
+    def test_a_read_entry_without_the_field_still_floors_under_identity(self, service):
+        """Today's behaviour for every other READ key: the floor gate keeps the turn."""
+        from services.intent_service.workflow_dispatcher import (
+            get_action_workflows,
+            names_floor_reachable_read,
+        )
+        from services.shared_types import EffectClass
+
+        other = next(
+            name
+            for name, entry in get_action_workflows().items()
+            if entry.effect is EffectClass.READ and not entry.reached_under_floor_categories
+        )
+        intent = _intent("anything", other, IntentCategory.IDENTITY)
+        assert names_floor_reachable_read(intent) is False
+        assert service._should_route_to_floor(intent) is True
+
+    @pytest.mark.parametrize("action", BOTH)
+    def test_this_entry_is_not_sent_to_the_floor_and_is_not_marked_a_write(self, service, action):
+        intent = _intent(ASKS["calendar"], action, IntentCategory.IDENTITY)
+        assert service._should_route_to_floor(intent) is False
+        assert service._names_write_rail_op(intent) is False
+        assert service._is_floor_category_write(intent) is False
