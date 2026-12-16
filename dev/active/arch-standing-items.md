@@ -90,3 +90,8 @@ The shape is ruled (`docs/internal/architecture/learning-history-and-canonical-s
 ### 2516 default provider to Anthropic: CLOSED 2026-12-06 (closed on GitHub: xian's secret-names read and fly.toml, per Exec 01M94MKRNS and 01M94MQZ2G). Row cleared 2026-12-11.
 
 - **Floor-category × READ-key census** (from 2691, 2026-12-16). Count classifier emissions that pair a `FLOOR_ROUTED_CATEGORIES` category with a registered READ rail key, from the kept corpus runs at no spend. It sizes whether a general 2219-style rule for READ keys is worth a ruling. First count already exists (Lead 01M9ZZFVEF, no spend): 36 of 348 corpus results plus 8 of 220 pair a floor category with a READ key, across 5 pairs (meeting_time, get_project_status, prioritize, get_identity, get_default_repo). That's a floor on the number, not regressions. The open part is judging each pair's path. Trigger: the next routing review or a second entry needing `reached_under_floor_categories`. **Filed**: 2026-12-16
+
+### 2426 "show me the todos in the Launch project" asks which project: rule on the lever screen
+**Filed**: 2026-12-16
+
+Lever (a), widen ADR-083 D6's consult to accept `list_todos_query` with a stored `project`, is screened first (Lead, ≤96 calls, cap $0.55, HOST custody PASS; set for 12-17; bar = CXO rows 1–6 plus my three additions in the 2426 comment 7783368836). **Clearing condition**: the screen result arrives. If (a) passes, ask xian through Exec to amend D6 and say whether `read_status` is live; if it fails, rule lever (b) (an optional classifier `project` slot read only on 2413's keys through the 2297 guard, full classifier corpus on both bases).
