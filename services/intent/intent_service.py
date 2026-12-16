@@ -5967,12 +5967,9 @@ class IntentService:
         await _floored_action_audit.note_floored_action(
             _floored_action_audit.SITE_QUERY_ACTION, intent.action, intent.original_message
         )
-        return await self._handle_unknown_intent(
-            intent,
-            None,
-            session_id or "default_session",
-            user_id=user_id,
-        )
+        from services.intent_service import unrun_query_action
+
+        return await unrun_query_action.floor(self, intent, session_id, user_id)
 
     async def _handle_search_documents_notion(
         self, intent: Intent, workflow_id: str, session_id: str
@@ -16508,6 +16505,8 @@ Add any additional information here.
         if _flow_escape:
             domain_context = dict(domain_context) if domain_context else {}
             domain_context["guided_flow_escape"] = _flow_escape
+        if (intent.context or {}).get("unrun_query_action"):  # issue 2683, set at the QUERY site
+            domain_context = {**(domain_context or {}), "unrun_query_action": True}
 
         # Gather conversation history (#1122: shared builder, excludes in-flight turn)
         history = build_recent_history(session_id, user_id)
