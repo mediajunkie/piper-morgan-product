@@ -132,13 +132,13 @@ corpus:
   # status answer. The expected value is the right landing; a known miss is marked
   # in the row's comment, never by the label.
   - phrase: "is github connected?"
-    expected: action:get_contextual_guidance   # [2691: known miss; served 12-15 landed get_capabilities on beta 189729c142]
+    expected: action:get_contextual_guidance   # [2691: known miss at the router; served 12-15 landed get_capabilities on beta 189729c142; sampled 12-16: router get_capabilities 6 of 6]
   - phrase: "is my calendar connected?"
-    expected: action:get_contextual_guidance   # [2691: added 12-15, not yet sampled]
+    expected: action:get_contextual_guidance   # [2691: added 12-15; sampled 12-16: router lands this 6 of 6]
   - phrase: "is notion connected?"
-    expected: action:get_contextual_guidance   # [2691: added 12-15, not yet sampled]
+    expected: action:get_contextual_guidance   # [2691: added 12-15; sampled 12-16: router lands this 6 of 6]
   - phrase: "is slack connected?"
-    expected: action:get_contextual_guidance   # [2691: added 12-15, not yet sampled]
+    expected: action:get_contextual_guidance   # [2691: added 12-15; sampled 12-16: router lands this 6 of 6]
   # #1570 archived-projects rows (2026-08-10, PM live). "show me my archived
   # projects" is claimed at surface 1 — but by STATUS/get_project_status, NOT
   # PORTFOLIO: the portfolio list pattern `(show|list|view) (my )?(all )?

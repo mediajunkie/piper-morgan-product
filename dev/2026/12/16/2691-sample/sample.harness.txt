@@ -1,0 +1,8 @@
+classifier: PLANNED: 24 model calls on anthropic. Cap $0.35. Nothing has been sent yet.
+classifier: COST: $0.1968 from the provider's token counts (24 calls, 135966 input and 3868 output tokens), against the $0.35 cap.
+router: PLANNED: 24 model calls on anthropic. Cap $0.25. Nothing has been sent yet.
+router: ROUTER: is github connected? | get_capabilities x6
+router: ROUTER: is my calendar connected? | get_contextual_guidance x6
+router: ROUTER: is notion connected? | get_contextual_guidance x6
+router: ROUTER: is slack connected? | get_contextual_guidance x6
+router: COST: $0.0865 from the provider's token counts (24 calls, 79134 input and 1480 output tokens), against the $0.25 cap.
