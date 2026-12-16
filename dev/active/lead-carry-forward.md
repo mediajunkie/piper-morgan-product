@@ -1,10 +1,10 @@
 # Lead carry-forward
 
-Rewritten 2026-12-15 during the 06:46 START drain. Today's log: `dev/2026/12/15/2026-12-15-0634-lead-code-log.md`.
+Rewritten 2026-12-15 during the 06:46 START drain; re-read at the 21:46 STOP (the site page still 404, beta still on `189729c142`, no served-code change on main since). Today's log: `dev/2026/12/15/2026-12-15-0634-lead-code-log.md`.
 
 ## State
 - Beta serves `189729c142` (promotion run 49594807313, 12-15): it has 2687, 2688, the 2684 corpus comments and the ledger fix. The next promotion waits for a green Alpha Health Watch.
-- Anthropic day ledger 12-15: $9.4007. Line is $10.00. **No keyed run from Lead for the rest of 12-15.**
+- Anthropic day ledger 12-15: $9.4007. Line is $10.00. No keyed run was made after that on 12-15. Read the ledger fresh on 12-16 before the first PLANNED.
 - Closed today: 2681, 2684, 2687, 2688 (by Lead), 2689 (by CXO); 2690 as a duplicate of 2691.
 - Kept replies outside every repo: `~/Development/piper-morgan-worktrees/lead-kept-2568/` (`classifier/`, `transport-2683/`, `router-2684/`, `screen-2683/`).
 - Side trees: `../lead-2460b` on `lead/2683-piper-md-todos-section-3` (local branch, uncommitted third wording, NOT for main); `../lead-spend` on `lead/2692-settings-what-changed-link` (held for review and the site page).
