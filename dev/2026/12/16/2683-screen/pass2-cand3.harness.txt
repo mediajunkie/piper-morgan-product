@@ -1,0 +1,2 @@
+PLANNED: 24 model calls on anthropic. Cap $0.30. Nothing has been sent yet.
+COST: $0.1933 from the provider's token counts (24 calls, 136512 input and 3610 output tokens), against the $0.30 cap.
