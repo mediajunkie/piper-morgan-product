@@ -152,6 +152,12 @@ async def _remove(seed: Dict[str, Any]) -> None:
             await s.execute(text("DELETE FROM items WHERE id = :i"), {"i": item_id})
         for pid in seed["projects"].values():
             await s.execute(text("DELETE FROM projects WHERE id = :i"), {"i": pid})
+        # A real floor call resolves the account's base prompt, which stores its neutral
+        # default row (a dry run never gets that far). Found on the first run: without
+        # this the user delete fails on the foreign key and the whole removal rolls back.
+        await s.execute(
+            text("DELETE FROM personalization_contexts WHERE owner_id = :u"), {"u": uid}
+        )
         await s.execute(text("DELETE FROM users WHERE id = :u"), {"u": uid})
         await s.commit()
 

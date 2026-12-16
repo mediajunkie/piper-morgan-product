@@ -1,0 +1,72 @@
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+openai before this run: $0.00 of $4.00 today, $10.20 of $20.00 this month, all seats.
+FLOOR[openai neutral main]: scoped sample 1 | todos in context 4, directive False, reply 313 chars
+FLOOR[openai neutral main]: pending sample 1 | todos in context 4, directive False, reply 164 chars
+FLOOR[openai neutral main]: pending2 sample 1 | todos in context 4, directive False, reply 213 chars
+COST: $0.0481 from the provider's token counts (3 calls, 18571 input and 166 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+openai before this run: $0.05 of $4.00 today, $10.25 of $20.00 this month, all seats.
+FLOOR[openai neutral candidate]: scoped sample 1 | todos in context 4, directive True, reply 321 chars
+FLOOR[openai neutral candidate]: pending sample 1 | todos in context 4, directive True, reply 157 chars
+FLOOR[openai neutral candidate]: pending2 sample 1 | todos in context 4, directive True, reply 222 chars
+COST: $0.0501 from the provider's token counts (3 calls, 19390 input and 163 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+openai before this run: $0.10 of $4.00 today, $10.30 of $20.00 this month, all seats.
+FLOOR[openai neutral main]: scoped sample 1 | todos in context 4, directive False, reply 409 chars
+FLOOR[openai neutral main]: pending sample 1 | todos in context 4, directive False, reply 188 chars
+FLOOR[openai neutral main]: pending2 sample 1 | todos in context 4, directive False, reply 197 chars
+COST: $0.0483 from the provider's token counts (3 calls, 18571 input and 188 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+openai before this run: $0.15 of $4.00 today, $10.35 of $20.00 this month, all seats.
+FLOOR[openai neutral candidate]: scoped sample 1 | todos in context 4, directive True, reply 310 chars
+FLOOR[openai neutral candidate]: pending sample 1 | todos in context 4, directive True, reply 158 chars
+FLOOR[openai neutral candidate]: pending2 sample 1 | todos in context 4, directive True, reply 240 chars
+COST: $0.0501 from the provider's token counts (3 calls, 19390 input and 166 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+openai before this run: $0.20 of $4.00 today, $10.40 of $20.00 this month, all seats.
+FLOOR[openai neutral main]: scoped sample 1 | todos in context 4, directive False, reply 477 chars
+FLOOR[openai neutral main]: pending sample 1 | todos in context 4, directive False, reply 190 chars
+FLOOR[openai neutral main]: pending2 sample 1 | todos in context 4, directive False, reply 267 chars
+COST: $0.0485 from the provider's token counts (3 calls, 18571 input and 211 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+openai before this run: $0.25 of $4.00 today, $10.44 of $20.00 this month, all seats.
+FLOOR[openai neutral candidate]: scoped sample 1 | todos in context 4, directive True, reply 297 chars
+FLOOR[openai neutral candidate]: pending sample 1 | todos in context 4, directive True, reply 215 chars
+FLOOR[openai neutral candidate]: pending2 sample 1 | todos in context 4, directive True, reply 225 chars
+COST: $0.0503 from the provider's token counts (3 calls, 19390 input and 180 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+openai before this run: $0.30 of $4.00 today, $10.49 of $20.00 this month, all seats.
+FLOOR[openai neutral main]: scoped sample 1 | todos in context 4, directive False, reply 380 chars
+FLOOR[openai neutral main]: pending sample 1 | todos in context 4, directive False, reply 183 chars
+FLOOR[openai neutral main]: pending2 sample 1 | todos in context 4, directive False, reply 192 chars
+COST: $0.0483 from the provider's token counts (3 calls, 18571 input and 186 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+openai before this run: $0.34 of $4.00 today, $10.54 of $20.00 this month, all seats.
+FLOOR[openai neutral candidate]: scoped sample 1 | todos in context 4, directive True, reply 264 chars
+FLOOR[openai neutral candidate]: pending sample 1 | todos in context 4, directive True, reply 211 chars
+FLOOR[openai neutral candidate]: pending2 sample 1 | todos in context 4, directive True, reply 208 chars
+COST: $0.0501 from the provider's token counts (3 calls, 19390 input and 163 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+openai before this run: $0.39 of $4.00 today, $10.59 of $20.00 this month, all seats.
+FLOOR[openai neutral main]: scoped sample 1 | todos in context 4, directive False, reply 397 chars
+FLOOR[openai neutral main]: pending sample 1 | todos in context 4, directive False, reply 164 chars
+FLOOR[openai neutral main]: pending2 sample 1 | todos in context 4, directive False, reply 206 chars
+COST: $0.0482 from the provider's token counts (3 calls, 18571 input and 181 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+openai before this run: $0.44 of $4.00 today, $10.64 of $20.00 this month, all seats.
+FLOOR[openai neutral candidate]: scoped sample 1 | todos in context 4, directive True, reply 317 chars
+FLOOR[openai neutral candidate]: pending sample 1 | todos in context 4, directive True, reply 222 chars
+FLOOR[openai neutral candidate]: pending2 sample 1 | todos in context 4, directive True, reply 235 chars
+COST: $0.0504 from the provider's token counts (3 calls, 19390 input and 192 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+openai before this run: $0.49 of $4.00 today, $10.69 of $20.00 this month, all seats.
+FLOOR[openai neutral main]: scoped sample 1 | todos in context 4, directive False, reply 198 chars
+FLOOR[openai neutral main]: pending sample 1 | todos in context 4, directive False, reply 181 chars
+FLOOR[openai neutral main]: pending2 sample 1 | todos in context 4, directive False, reply 181 chars
+COST: $0.0477 from the provider's token counts (3 calls, 18571 input and 132 output tokens), against the $0.12 cap.
+PLANNED: 3 model calls on openai. Cap $0.12. Nothing has been sent yet.
+openai before this run: $0.54 of $4.00 today, $10.74 of $20.00 this month, all seats.
+FLOOR[openai neutral candidate]: scoped sample 1 | todos in context 4, directive True, reply 296 chars
+FLOOR[openai neutral candidate]: pending sample 1 | todos in context 4, directive True, reply 221 chars
+FLOOR[openai neutral candidate]: pending2 sample 1 | todos in context 4, directive True, reply 215 chars
+COST: $0.0502 from the provider's token counts (3 calls, 19390 input and 175 output tokens), against the $0.12 cap.
