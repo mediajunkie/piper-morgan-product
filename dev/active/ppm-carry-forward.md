@@ -1442,3 +1442,15 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **2533:** owner:docs. The VPN run is xian's card item 1, with no time set (Exec 01M9VT8Q16). Docs keeps the VM.
 - **New tools (CIO, 12-14):** comments and closes go through `scripts/issue-say.py`. The unserved-security list is `~/.piper-shared/unserved-security-issues-secret.txt`. STOP runs `mail4.py owed` before DAY-CLOSED. Use `--evidence FILE` on mail that states counts, through 12-21.
 - **Still blocked:** P1 and P2 (on D4 2556); 2663 (Lead, after hardening item 1); 2532 v0.9.0.1 (PZ prepares the line, xian pushes the tag). Owed Thu 12-17: the 2063 packet with Docs, and the first Thursday checkbook.
+
+## Now (12-15 21:34 STOP; carry into 12-16). Supersedes the 12-14 block above; the session log `dev/2026/12/15/2026-12-15-0633-ppm-code-log.md` holds the day.
+
+- **Plan:** Total 408, matching GraphQL at 12-15 21:33. Headings: PUB 28, H 60, D 34, C 44, V 77, E 47, M 6, T 26, Doc 25, Dist 12, Q 49 (sum 408). Map v407, `1797358457-27d8` (next base_version). No change since 10:14.
+- **Closed and marked 12-15:** 2681, 2684, 2687, 2688, 2689 (not planned). Placed: 2683, 2684 (V); 2687, 2689, 2691 (H); 2688 (Q); 2692 (Dist); 2686 in Ongoing (closed since).
+- **Rows to mark when they close (all OPEN at 21:33):** 2651, 2640, 2643, 2653, 2647, 2661, 2641, 2676, 2678, 2680, 2682, 2683, 2691, 2692, the 2580 steps, 2582 step 2.
+- **2683:** two wordings NO-GO. CXO's third runs after the 2568 stages on 12-16 or 12-17. Arch keeps the default-repo finding on 2683; place any issue Arch files from it.
+- **2691:** Lead's four corpus rows on main 3ac17fe7b8; a keyed sample follows 12-16. Place any follow-up it files.
+- **2439:** owner:web. Row 2 left: Web's `/what-changed/` page, then 2692 lands, then Web's browser check. The self-hosted sentence passed (Comms 01M9XET1EA, CXO 01M9XF7RX8). A release-notes line follows 2532's first channel tag.
+- **2675 disclosure:** xian decided fix quietly, no beta notice (decisions.log 2026-12-15 09:27).
+- **2473:** waiting on xian's yes on Alpha as home (01M9TE38JK); the yes moves the label to Lead.
+- **Still blocked:** P1 and P2 (on D4 2556); 2532 v0.9.0.1 (PZ prepares the line, xian pushes the tag). Owed Thu 12-17: the 2063 packet with Docs, and the first Thursday checkbook.
