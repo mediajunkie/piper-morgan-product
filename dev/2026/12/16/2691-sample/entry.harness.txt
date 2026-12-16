@@ -1,0 +1,12 @@
+classifier neutral: PLANNED: 24 model calls on anthropic. Cap $0.35. Nothing has been sent yet.
+classifier neutral: COST: $0.1952 from the provider's token counts (24 calls, 99342 input and 3892 output tokens), against the $0.35 cap.
+router: PLANNED: 48 model calls on anthropic. Cap $0.50. Nothing has been sent yet.
+router: ROUTER[anthropic entry]: is github connected? | check_integration_status x6
+router: ROUTER[anthropic entry]: is my calendar connected? | check_integration_status x6
+router: ROUTER[anthropic entry]: is notion connected? | check_integration_status x6
+router: ROUTER[anthropic entry]: is slack connected? | check_integration_status x6
+router: ROUTER[anthropic entry]: what can you do? | get_capabilities x6
+router: ROUTER[anthropic entry]: can you connect to GitHub? | check_integration_status x6
+router: ROUTER[anthropic entry]: do you support Notion? | get_capabilities x6
+router: ROUTER[anthropic entry]: how do I connect GitHub? | get_contextual_guidance x6
+router: COST: $0.1733 from the provider's token counts (48 calls, 159792 input and 2699 output tokens), against the $0.50 cap.
