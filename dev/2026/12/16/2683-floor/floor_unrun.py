@@ -81,6 +81,11 @@ parser.add_argument("--arm", required=True, help="a label for this tree: main or
 parser.add_argument("--samples", type=int, default=1)
 parser.add_argument("--max-usd", type=float, default=None)
 parser.add_argument("--out", default=None)
+parser.add_argument(
+    "--approved-by",
+    default=None,
+    help="the id of an Exec mail sent today, for a run that crosses the day line (one run an id)",
+)
 parser.add_argument("--dry-run", action="store_true")
 args = parser.parse_args()
 
@@ -147,6 +152,12 @@ async def _remove(seed: Dict[str, Any]) -> None:
             await s.execute(text("DELETE FROM items WHERE id = :i"), {"i": item_id})
         for pid in seed["projects"].values():
             await s.execute(text("DELETE FROM projects WHERE id = :i"), {"i": pid})
+        # A real floor call resolves the account's base prompt, which stores its neutral
+        # default row (a dry run never gets that far). Found on the first run: without
+        # this the user delete fails on the foreign key and the whole removal rolls back.
+        await s.execute(
+            text("DELETE FROM personalization_contexts WHERE owner_id = :u"), {"u": uid}
+        )
         await s.execute(text("DELETE FROM users WHERE id = :u"), {"u": uid})
         await s.commit()
 
@@ -273,6 +284,7 @@ else:
     with developer_keys_bound(
         providers=(args.provider,),
         max_usd=args.max_usd,
+        approved_by=args.approved_by,
         planned_calls=len(CASES) * args.samples,
         require=True,
     ):
