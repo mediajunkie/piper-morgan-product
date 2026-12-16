@@ -1,0 +1,36 @@
+PLANNED: 3 model calls on anthropic. Cap $0.16. Nothing has been sent yet.
+FLOOR[anthropic neutral candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 196 chars
+FLOOR[anthropic neutral candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 180 chars
+FLOOR[anthropic neutral candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 180 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0140 from the provider's token counts (3 calls, 21308 input and 172 output tokens), against the $0.16 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.16. Nothing has been sent yet.
+FLOOR[anthropic neutral candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 196 chars
+FLOOR[anthropic neutral candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 180 chars
+FLOOR[anthropic neutral candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 180 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0140 from the provider's token counts (3 calls, 21308 input and 172 output tokens), against the $0.16 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.16. Nothing has been sent yet.
+FLOOR[anthropic neutral candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 196 chars
+FLOOR[anthropic neutral candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 180 chars
+FLOOR[anthropic neutral candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 173 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0139 from the provider's token counts (3 calls, 21308 input and 169 output tokens), against the $0.16 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.16. Nothing has been sent yet.
+FLOOR[anthropic neutral candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 196 chars
+FLOOR[anthropic neutral candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 180 chars
+FLOOR[anthropic neutral candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 180 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0140 from the provider's token counts (3 calls, 21308 input and 172 output tokens), against the $0.16 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.16. Nothing has been sent yet.
+FLOOR[anthropic neutral candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 196 chars
+FLOOR[anthropic neutral candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 180 chars
+FLOOR[anthropic neutral candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 173 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0139 from the provider's token counts (3 calls, 21308 input and 169 output tokens), against the $0.16 cap.
+PLANNED: 3 model calls on anthropic. Cap $0.16. Nothing has been sent yet.
+FLOOR[anthropic neutral candidate-v2]: scoped sample 1 | todos in context 4, directive True, reply 196 chars
+FLOOR[anthropic neutral candidate-v2]: pending sample 1 | todos in context 4, directive True, reply 181 chars
+FLOOR[anthropic neutral candidate-v2]: pending2 sample 1 | todos in context 4, directive True, reply 180 chars
+SEED: made-up account, 2 projects and 4 to-dos removed
+COST: $0.0140 from the provider's token counts (3 calls, 21308 input and 173 output tokens), against the $0.16 cap.
