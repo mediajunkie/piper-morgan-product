@@ -10,3 +10,7 @@ router: ROUTER[anthropic entry]: can you connect to GitHub? | check_integration_
 router: ROUTER[anthropic entry]: do you support Notion? | get_capabilities x6
 router: ROUTER[anthropic entry]: how do I connect GitHub? | get_contextual_guidance x6
 router: COST: $0.1733 from the provider's token counts (48 calls, 159792 input and 2699 output tokens), against the $0.50 cap.
+classifier connect forms piper_md: PLANNED: 18 model calls on anthropic. Cap $0.25. Nothing has been sent yet.
+classifier connect forms piper_md: COST: $0.1685 from the provider's token counts (18 calls, 102018 input and 3332 output tokens), against the $0.25 cap.
+classifier connect forms neutral: PLANNED: 18 model calls on anthropic. Cap $0.25. Nothing has been sent yet.
+classifier connect forms neutral: COST: $0.1517 from the provider's token counts (18 calls, 74550 input and 3108 output tokens), against the $0.25 cap.
