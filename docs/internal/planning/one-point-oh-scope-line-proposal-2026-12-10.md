@@ -2,6 +2,8 @@
 
 **Author:** PPM, 12-10, on the outside review's non-Major item 7 ("1.0 keeps growing"), which xian ratified as PPM's to propose by 12-17 (via Exec 01M9GGYQ0X). Written early because the work was ripe. **Status: a proposal; nothing here is ruled.**
 
+**Re-read 12-16 `15:34` (PPM), the day before the date:** still nothing ruled; it went to Exec 12-10 (01M9GT1KV1) and is escalated today. Open Production is **408** (from 398 on 12-10). By lane now: V 78, H 60, Q 49, E 47, C 44, D 33, PUB 28, T 26, Doc 25, Dist 12, M 6. The nine conditions, the out-list and the three questions are unchanged; of the 40 open Production issues filed on or after 12-10 (gh search), most are planned build steps (V4's daily wake, search, lists, the P epics, epic R and the review's rows) and the rest served defects placed under condition 1 (the GitHub reconnect cluster among them). Without a line, every one of them counts toward 1.0 by default.
+
 **On dates:** dates and slips are xian's alone, and PPM proposes none. This proposes a **scope line**: what must be true to close the milestone, and what moves out. The sprint arithmetic at the end is information, not a date.
 
 ## Why a line, now
