@@ -24,6 +24,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
   - Log all this in the 12-15 START entry, since 12-14's log is closed.
 - **2575 sweep: ran 12-15 05:09 PST** (scheduled run 49547360586, 20 h after its Mon 17:00 UTC slot; last week's was 12.5 h late). The first run on 2685's code: 153 branches, 0 deleted, 11 listed, 0 cycle branch, 137 younger than 14d, the same as my 12-14 dry run (issuecomment-7736034103). Closed as an item. If a run ever goes missing a whole week, ask Pard or Arch then.
 - Issue 2680 (smoke flake), owner:lead.
+- **2693 (CI liveness flags Fly rollback):** dormant-ok row on `cio/2693-rollback-dormant` `a17a2a3f15`; Arch and HOST read asked 01M9ZMQD4D (Lead asked about a passing dry run). On go: land with `Custody-Read:` HOST's id, then close 2693 once the next liveness run clears it.
 - 2568 (Sonnet 5.5): Lead's; my price read (01M9VWWQZV) is the source HOST relies on. Nothing owed.
 - CXO's carry-forward date (asked 01M9TWARMV).
 

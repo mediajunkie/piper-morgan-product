@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-15
+last_updated: 2026-12-16
 currency_claim: per-stop
 max_age_days: 1
 ---
@@ -657,3 +657,6 @@ staleness flag. Check that file directly rather than assuming this note stays cu
 - xian (via Comms 01M9XBYKFE): 2675 fixed quietly, no beta notice, so the disclosure paragraph is dropped; talks page yes on seven items (Web puts them in; I judge the served page); line 8 wording and card 5 still open with xian via Exec.
 - Passed: 2681 (served), 2687 (served), 2684 eight replies read, 2689 closed as not reachable. Filed: 2681, 2682, 2683 comment, 2687, 2689, 2691. Open served rows: served-2682, served-2683, served-2691, served-talks-page, plus the earlier set.
 - 2683: first two wordings NO-GO on "show my open issues"; third wording (no "GitHub" or "issues" words) sent in 01M9X9091V; screen on 12-16 after 2568 ethics and prose. 2568: classifier pinned to 4.6; my prose judging on adaptive low, blind, no reply text on issues.
+
+### Update 12-16 (START)
+- Quiet start: inbox 0, CI green. 12-15 closed. Everything open is blocked on Lead's 12-16 runs (2683 third screen, 2691 sample, 2568 prose) or xian via Exec (talks separator merge, line 8, card 5, `/what-changed/` first entry). `served-talks-page` closed (passed).
