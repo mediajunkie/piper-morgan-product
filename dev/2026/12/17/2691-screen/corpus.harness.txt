@@ -1,0 +1,13 @@
+corpus: main exit=0 tree=ccb57ace91
+corpus: PLANNED: model calls, count not stated on anthropic. Cap $2.90. Nothing has been sent yet.
+corpus: PLANNED: 647 router calls (one per row, before repair retries) on anthropic. Nothing has been sent yet.
+corpus: COST: $2.3240 from the provider's token counts (648 calls, 2138032 input and 37194 output tokens), against the $2.90 cap.
+corpus: W2 exit=0 tree=827bcfecc1
+corpus: PLANNED: model calls, count not stated on anthropic. Cap $2.90. Nothing has been sent yet.
+corpus: PLANNED: 647 router calls (one per row, before repair retries) on anthropic. Nothing has been sent yet.
+corpus: COST: $2.3580 from the provider's token counts (648 calls, 2167840 input and 38028 output tokens), against the $2.90 cap.
+x6-main: PLANNED: 114 model calls on anthropic. Cap $0.60. Nothing has been sent yet.
+x6-main: COST: $0.4356 from the provider's token counts (120 calls, 396732 input and 7769 output tokens), against the $0.60 cap.
+x6-W2: PLANNED: 114 model calls on anthropic. Cap $0.60. Nothing has been sent yet.
+x6-W2: COST: $0.4411 from the provider's token counts (120 calls, 402252 input and 7779 output tokens), against the $0.60 cap.
+trees: main ccb57ace91 (router-relevant files unchanged since the run began), W2 827bcfecc1; scripts/inversion_phase1_shadow_score.py --provider anthropic --max-usd 2.90; scripts/inversion_router_control.py --provider anthropic --samples 6 --max-usd 0.60, 19 --phrase
