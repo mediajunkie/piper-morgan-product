@@ -353,8 +353,11 @@ def approval_is_exec_mail(mail_id: Optional[str]) -> bool:
     the mail's body is never read past its front matter. Anything that goes wrong (no
     clone, no such message, a git error, a timeout) is False: the lift fails closed.
 
+    Since 2026-12-17 the mail's front matter must also say ``type: ruling-relay``, so an
+    ordinary note, fyi or reply of Exec's cannot lift the line.
+
     What it does NOT prove: that xian said yes, or that the mail is about this run. It
-    proves Exec sent a mail with that id today.
+    proves Exec sent a ruling-relay with that id today.
     The relay id is a trust token, checked against the one seat that may relay him."""
     if not mail_id or not _MAIL_ID.match(mail_id):
         return False
@@ -391,13 +394,24 @@ def approval_is_exec_mail(mail_id: Optional[str]) -> bool:
     lines = shown.stdout.splitlines()
     if not lines or lines[0].strip() != "---":
         return False
-    from_exec, sent_today = False, False
+    from_exec, sent_today, is_relay = False, False, False
     for line in lines[1:]:
         text = line.strip()
         if text == "---":
             break
+        # Arch (2026-12-17, mail 01MA2CWWS2): only a TOP-LEVEL front-matter line counts. An
+        # indented line is a list item or a folded continuation of a long ``subject:``, and
+        # a seat could put the text ``from: exec`` or ``type: ruling-relay`` on one.
+        if line[:1].isspace():
+            continue
         if text == "from: exec":
             from_exec = True
+        elif text == "type: ruling-relay":
+            # HOST (2026-12-17, standing row approval-id-narrow-ruling-relay): any Exec
+            # mail of the day used to lift the line, a note or an fyi as well as a relay.
+            # Only a mail Exec sent as a ruling-relay, which is how it relays xian's
+            # word, can lift it now.
+            is_relay = True
         elif text.startswith("sent_at:"):
             # HOST (mail 01M94FX36X): the relay must be a same-day act, so an old mail of
             # Exec's cannot be replayed on another day. The day is the Pacific date, the
@@ -410,7 +424,7 @@ def approval_is_exec_mail(mail_id: Optional[str]) -> bool:
             if sent.tzinfo is None:
                 return False
             sent_today = sent.astimezone(_PACIFIC).strftime("%Y-%m-%d") == _pacific_today()
-    return from_exec and sent_today
+    return from_exec and sent_today and is_relay
 
 
 def approval_used_today(mail_id: Optional[str]) -> Optional[str]:
