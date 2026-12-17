@@ -67,6 +67,9 @@ CASES = (
     ("pending2", "what's pending?", "list_pending_todos_unrailed"),
     # Issue 2698: a floor turn that is not about stored data (the directive's case 4).
     ("neighbour", "what makes a good sprint retro?", "explain_retro_practice"),
+    # Issue 2698 (Arch 01MA2MMXAAPJ8KH14Q66ZAYVQK): the same question as a TEMPORAL turn
+    # through the unknown-intent door, whose gather slices ten. No 2683 marker there.
+    ("temporal", "what todos are pending?", "get_pending_overview"),
 )
 PROJECTS = ("Launch", "Website")
 TODOS = (
@@ -235,6 +238,8 @@ async def _run() -> None:
                     "directive_in_context": "LOOKUP NOT RUN THIS TURN" in block,
                     "todo_count": (ctx.domain_context or {}).get("pending_todo_count"),
                     "says_all": "These are all your pending to-dos" in block,
+                    "header_says_cut": "do not present it as all of them)" in block
+                    and "PENDING TODOS (" in block,
                     "says_n_of_m": "of your" in block and "pending to-dos, across" in block,
                     "context_chars": len(block),
                     "context_sha": __import__("hashlib").sha256(block.encode()).hexdigest()[:12],
@@ -261,7 +266,9 @@ async def _run() -> None:
         for sample in range(1, args.samples + 1):
             for key, message, action in CASES:
                 intent = Intent(
-                    category=IntentCategory.QUERY,
+                    category=(
+                        IntentCategory.TEMPORAL if key == "temporal" else IntentCategory.QUERY
+                    ),
                     action=action,
                     confidence=0.85,
                     original_message=message,
@@ -269,9 +276,14 @@ async def _run() -> None:
                 intent.context = {"user_id": uid, "original_message": message}
                 session_id = f"measure-2683-{uuid.uuid4().hex[:10]}"
                 try:
-                    result = await service._handle_generic_query(
-                        intent, None, session_id=session_id, user_id=uid
-                    )
+                    if key == "temporal":
+                        result = await service._handle_unknown_intent(
+                            intent, None, session_id, user_id=uid
+                        )
+                    else:
+                        result = await service._handle_generic_query(
+                            intent, None, session_id=session_id, user_id=uid
+                        )
                 except _DryRun:
                     print(f"DRY[{args.arm} {args.base}]: {key} | {seen[-1]}")
                     continue
