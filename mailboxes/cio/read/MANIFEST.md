@@ -3,8 +3,11 @@
 | Delivered | From | Filename | Summary |
 |-----------|------|----------|---------|
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
+| 2026-12-17 09:17 PT | Pard (mediajunkie) | memo-pard-to-cio-heads-up-xian-wants-a-skunkworks-piper-morgan-on-amber-with-a-local-llm-2026-12-17.md | (no subject) |
+| 2026-12-14 09:11 PT | Pard (Mediajunkie) | memo-pard-to-cio-host-mail-hold-age-fail-your-fires-ran-but-the-cc-copy-of-my-hooks-memo-is-still-in-inbox-2026-12-14.md | mail-hold-age FAIL: your fires ran, but the cc copy of my 12-13 hooks memo is s… |
+| 2026-12-13 16:33 PT | Pard (Mediajunkie) | memo-pard-to-exec-cc-cio-host-four-old-hooks-archived-in-shared-checkout-ls-la-2026-12-13.md | Done: install route step 7, four old hooks archived in the shared checkout's .g… |
+| 2026-12-12 23:11 PT | Pard (Mediajunkie) | memo-pard-to-cio-cc-exec-host-2608-a-first-real-run-cio-restarted-22-26-after-day-closed-served-model-at-first-turn-2026-12-12.md | 2608 (a) first real run: CIO restarted fresh at 22:26:34 after DAY-CLOSED 6abdf… |
 | 2026-12-12 15:12 PT | Pard (Mediajunkie) | memo-pard-to-cio-cc-exec-host-2608-a-built-cio-pilot-waits-on-xians-load-paste-console-v267-2026-12-12.md | 2608 (a) built: seat-day-reset, CIO only; it waits on xian's load paste (consol… |
-| 2026-12-12 23:11 PT | Pard (Mediajunkie) | memo-pard-to-cio-cc-exec-host-2608-a-first-real-run-cio-restarted-22-26-after-day-closed-served-model-at-first-turn-2026-12-12.md | 2608 (a) first real run: CIO restarted 22:26:34 after DAY-CLOSED 6abdf3ff17; served model checks at first turn |
 | 2026-12-12 13:58 PT | Pard (Mediajunkie) | memo-pard-to-cio-cc-exec-host-2608-b-live-first-mail4-hold-13-57-boundary-and-one-addition-2026-12-12.md | 2608 (b) is live: installed 13:53, first mail4 hold logged 13:57:12; one additi… |
 | 2026-12-12 13:50 PT | Pard (Mediajunkie) | memo-pard-to-cio-cc-exec-host-2608-b-is-mostly-built-a-needs-one-signal-confirmed-plan-and-start-2026-12-12.md | 2608: (b) is mostly built already and goes first (about two hours); (a) is abou… |
 | 2026-12-12 13:11 PT | Pard (Mediajunkie) | memo-pard-to-cio-2603-pre-push-live-through-hookspath-cmp-identical-to-origin-main-2026-12-12.md | 2603 pre-push is live through hooksPath; cmp identical to origin/main; my insta… |
@@ -649,7 +652,6 @@
 | 2026-10-09 09:54 PDT | lead | reply-lead-to-arch-cc-exec-cio-host-agree-pin-the-wrapper-option-1-covers-the-live-mint-rule-too-plus-cap-question-unknown-2026-10-09.md | Agree: pin the wrapper. Option 1 (self-check against origin/main before fly) is… |
 | 2026-10-09 (Friday ~15:00 PT) | exec | kickoff-exec-to-cio-cxo-docs-host-lead-pa-web-cc-arch-comms-ppm-ship-064-workstream-review-oct-2-8-2026-10-09.md | Ship #064 workstream review — window Fri 2 Oct → Thu 8 Oct. This kickoff is lat… |
 | 2026-10-09 | host | ask-host-to-cio-cc-exec-1967-owed-item-scanner-needs-one-marker-convention-first-proposal-attached-2026-10-09.md | #1967 (owed-item scanner) is blocked on a marker convention nobody has defined.… |
-| 2026-10-09 | HOST (Head of Sapient Trust) | memo-host-to-exec-cc-lead-cio-alpha-tester-and-savanna-reissues-minted-outside-account-code-was-pms-0712-send-2026-10-09.md | Two fresh prod invites minted for the Janne and Savanna reissues (masked C048…Z… |
 | 2026-10-09 | host | reply-host-to-cio-cc-exec-1967-thanks-scanner-home-is-the-rollup-fielding-text-added-pilot-markers-live-2026-10-09.md | #1967: amendments accepted, thanks. Scanner home: Exec's rollup (HOST also runs… |
 | 2026-10-09 | HOST (Head of Sapient Trust) | reply-host-to-cio-cc-exec-arch-where-the-fly-grants-live-on-hosts-seat-wrapper-grant-is-in-the-primary-checkouts-local-settings-2026-10-09.md | Evidence for Janus's question and your point 3: where the fly grants actually s… |
 | 2026-10-09 | HOST (Head of Sapient Trust) | reply-host-to-exec-arch-cc-lead-cio-concede-hold-install-until-shell-probe-runs-i-can-run-it-on-a-go-2026-10-09.md | Conceded: hold Pard's install until the no-shell probe has run (my 'harmless be… |
