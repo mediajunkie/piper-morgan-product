@@ -45,6 +45,14 @@ from services.intent_service.project_archive_pick import created_label
 logger = structlog.get_logger(__name__)
 
 ROUTER_PROJECT_ARG = "project"
+# Issue 2695 (Arch, 2026-12-17): the router's args are free-form (the catalog declares
+# no argument names) and it wrote the project under ``project_name`` 2 times of 6 on
+# "what's in the Harbor Pilot project?". The one reader takes this fixed key list in
+# order: the first key holding a non-empty string is THE arg, and the word-set guard
+# and the exact match apply to it unchanged. A structured field the model wrote, not
+# the person's words (ADR-080). The consult's acceptance (``project_consult``) and its
+# write-back still use ``ROUTER_PROJECT_ARG`` alone.
+ROUTER_PROJECT_ARGS = (ROUTER_PROJECT_ARG, "project_name")
 
 TODO_PROJECT_PICK_KIND = "todo_project_pick_question"
 # The registered offer-only landing (action_triggered=False): a bare "yes" names
@@ -170,7 +178,8 @@ def _words(text: str) -> set:
 
 
 def router_project_name(intent: Any) -> Optional[str]:
-    """The router's ``project`` arg, whitespace-collapsed, or ``None``.
+    """The router's project arg (``ROUTER_PROJECT_ARGS``, first usable key),
+    whitespace-collapsed, or ``None``.
 
     Arch 11-14 ruling 1 (the #1976 word-set guard, the ONE reader every caller
     uses): the arg counts as the person's only when every word of it occurs in
@@ -180,8 +189,14 @@ def router_project_name(intent: Any) -> Optional[str]:
     value is no arg either. A word set, no pattern."""
     context = getattr(intent, "context", None) or {}
     args = context.get("inversion_args")
-    raw = args.get(ROUTER_PROJECT_ARG) if isinstance(args, dict) else None
-    if not isinstance(raw, str) or not raw.strip():
+    raw = None
+    if isinstance(args, dict):
+        for key in ROUTER_PROJECT_ARGS:
+            value = args.get(key)
+            if isinstance(value, str) and value.strip():
+                raw = value
+                break
+    if raw is None:
         return None
     name = " ".join(raw.split())
     message = getattr(intent, "original_message", None) or context.get("original_message") or ""
