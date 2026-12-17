@@ -15,20 +15,23 @@ After a long, strange winding road, the beta opened Oct 31. Then new invitations
 But even without too many outside human eyes on the experience yet, I am already learning a lot.
 
 
-# The team can build way faster than I could review
+# Unblocking the stream
 
-I've known I was the bottleneck for some time now. We've put processes in place so that the web-testing agent (Web) can check routine things without waiting for me but for a few days starting on November 17, after two updates to the beta, no agent read a signed-in page and no tests that would require using API credits ran. A setup step that was "lined up" finally happened on Friday, after which the paid-for tests began, but still it was another two days before Web finally signed in after a restart that no agent had thus far realized was needed. [Comms: my language in this paragraph is cumbersome. Can you help rephrase is shorter sentence using more plain English?]
+I've known I was the bottleneck for some time now, so we've put processes in place so that the web-testing agent (Web) can check routine things without waiting for me. But for a few days starting on November 17, after two updates to the beta, no agent read a signed-in page and no tests that would require using API credits ran. 
 
-- The same day: five promotions, ten issues filed, six closed. Watching real pages moves faster than reading code
+A setup step that was "lined up" finally happened on Friday, after which the paid-for tests began, but still it was another two days before Web finally signed in after a restart that no agent had thus far realized was needed. [Comms: my language in this paragraph is cumbersome. Can you help rephrase is shorter sentence using more plain English?]
 
-# Beat 3: Words that never reached the page (Nov 24)
+After that the beta was updated (or a build was "promoted" to beta, as the team likes to say) five times in one day, and the testing yielded ten new issues opened and six properly closed. 
 
-- Thirteen setup error lines the experience lead had carefully worded never appeared: the app swapped every unmarked server error for one generic line
-- Found only by rendering the real page. Each fix exposed the next layer
-- Lead's rule: a claim from an agent's report is not a render
-- One sentence is enough here if you use this as an insight later (it's candidate 3 in the mining pass)
+Enabling the agent to work with real pages moves much faster than trying to verify things by reading the code.
 
-# Beat 4: Your Thanksgiving sitting (Nov 26)
+For example, the user experience agent (CXO) had proposed thirteen error messages for the setup flow, but the app instead delivered a single generic line intended for "unmarked" server errors. Seeing this happen on the real page made the error plain to the testing agent and led to a series of deeper investigations as each fix exposed the next layer of the problem (a sort of "ad hoc" application of the Five Whys ethos our process favors).
+
+# Oddly productive on a holiday.
+
+The morning of Thanksgiving (November 26 this year) I found myself suddenly free of a lot of other busy work and priorities and was able to dedicate a few hours, on and off, to clearing a backlog of items on this project that had been waiting for my attention, the things that really nly I can do.
+
+I ranBeat 4: Your Thanksgiving sitting (Nov 26)
 
 - 10:17 to 13:03, you ran a list of steps only your hands could do, each relayed by Exec and checked by two or three agents within minutes
 - 11:36: the GitHub connection ended "Connected, Test Passed", the first real end-to-end connect
