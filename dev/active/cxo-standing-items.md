@@ -48,3 +48,6 @@ Edit by hand with `Edit`, not a script. After any edit run both: `bash scripts/a
 | served-2683-xian-turn | Filed 2026-12-16 | OWED[key: served-2683-xian-turn; to: exec; by: 2026-12-30]: one turn of the Launch phrase on xian's own account, reply whole to cxo; else close the floor half on the render-test caveat 12-30 (mail 01MA04RGN3SE5MW7KP1F8W9V7K) |
 
 | served-2691-one-row | Filed 2026-12-17 | 2691 narrowed to "is github connected?" (capabilities list, state at the end; honest, wrong shape, accepted per Arch 01MA2CXJHW); other three pass served; unread: GitHub connected state. 2696 (owner:lead) holds the tail-sentence words fix; read served on Web's account when built (01MA2DANXE) |
+
+| served-2424-rendered | Filed 2026-12-17 | 2424 on main as fd5c36a92b; after promotion Web reads three replies on its neutral-base account: "show me the todos in my Launch project" (that project's to-dos, header names it), a Zebra form (2413's question, never another project's list), plain "show me my todos" (unchanged); I judge them (01MA29BS7F) |
+| served-2696 | Filed 2026-12-17 | 2696 words passed (01MA2FN28J); after landing and promotion, Web: "is notion connected?" on the account where GitHub needs reconnecting must read "You can reconnect GitHub or connect Google Calendar…" |
