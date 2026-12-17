@@ -8,15 +8,16 @@ caption: ''
 
 *November 17 – December 3, 2026*
 
-# Beat 1: Where the beta stands
 
-- The beta opened Oct 31. Invitations were on hold from Nov 4, and this post covers those held weeks. The hold lifted Dec 5 and invitations went out Dec 7; the 12-10 post told both, so point back to it
-- So far the "testers" are the team's own test accounts, standing in for the people we'll invite
-- The question for this post: what have the first weeks taught, before any outside person is in?
 
-# Beat 2: Weeks before anyone could sign in and look (Nov 17 to 22)
+After a long, strange winding road, the beta opened Oct 31. Then new invitations were on hold from Nov 4 and it was another month before I lifted that hold. Most of the active testers on the beta, even now, are me and agent team (not to take away from any of the beta testers who have ventured a toe in the water so far!).
 
-- Nov 17: two promotions to beta, but no agent read a signed-in page and no paid call ran. A setup step that should have been underway was "lined up" and never started, so it moved to Friday
+But even without too many outside human eyes on the experience yet, I am already learning a lot.
+
+
+# The team can build way faster than I could review
+
+I've known I was the bottleneck for some time now. We've put processes in place so that the web-testing agent can check routine things without waiting for me but for a few days starting on November 17, after two updates to the beta, no agent read a signed-in page and no tests that would require using API credits ran. A setup step that should have been underway was "lined up" and never started, so it moved to Friday
 - Nov 20: that step ran, 09:49 to 11:12. Paid test runs began. Still no signed-in reads
 - Nov 22, 07:06: the web-testing agent signed in after about 36 hours blocked. The blocker was a restart nobody had been named to do, and once found it took minutes
 - The same day: five promotions, ten issues filed, six closed. Watching real pages moves faster than reading code
