@@ -36,23 +36,34 @@ class TestWhichForm:
         assert "These are all your pending to-dos" not in text
         assert "are the user's whole pending list" not in text
         assert "give that whole list" not in text
-        assert "give exactly the 5 listed" in text
+        assert "give the 5 listed" in text
 
-    def test_a_cut_offers_no_way_to_the_rest(self):
-        """The 12-17 screen: a premise that said "only" and "not the whole list" brought
-        back the ask-another-way closing in 11 of 24 (main 0 of 24)."""
+    def test_a_cut_names_the_two_numbers_and_nothing_about_the_rest(self):
+        """Two screens on 12-17: a premise that said "only" and "not the whole list"
+        brought back the ask-another-way closing (11 of 24; main 0 of 24), and a sentence
+        forbidding an offer of the rest still got one on OpenAI (5 of 12). So the partial
+        form never mentions a rest, even to forbid it."""
         text = unrun.directive_for(5, 17)
-        assert "are only 5 of" not in text
+        for word in ("other to-dos", "the rest", "remain", "the others", "only 5", "more"):
+            assert word not in text, word
         assert "not the whole list" not in text
-        rule = "nothing in this turn can show the other to-dos, so offer no way to see them"
-        assert text.count(rule) == 2
+        assert "offer no way" not in text
         case_1, _, rest = text.partition("(2)")
         case_3 = rest.partition("(3)")[2].partition("(4)")[0]
-        assert rule in case_1 and rule in case_3
-        assert "do not ask the user which project or list they mean" in case_1
+        assert "give the 5 listed, do not ask the user which project or list they mean" in case_1
         assert "do not suggest another way to ask" in case_1
-        assert "say they are 5 of 17" in case_3
-        assert "Never call them all of the user's to-dos." in text
+        assert case_3.strip().endswith("give the 5 listed and say they are 5 of 17;")
+
+    def test_case_1_is_mains_text_but_for_the_line_and_the_count(self):
+        whole = unrun.DIRECTIVE.partition("(1)")[2].partition("(2)")[0]
+        part = unrun.directive_for(5, 17).partition("(1)")[2].partition("(2)")[0]
+        back = part.replace(
+            unrun.PARTIAL_ASK_LINE.format(shown=5, total=17), unrun.SCOPED_ASK_LINE
+        ).replace(
+            "give the 5 listed, do not ask the user which project or list they mean, and",
+            "give that whole list, and",
+        )
+        assert back == whole
 
     def test_a_cut_keeps_every_other_rule_of_2683(self):
         text = unrun.directive_for(5, 17)
