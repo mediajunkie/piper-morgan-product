@@ -37,6 +37,21 @@ class TestWhichForm:
         assert "are the user's whole pending list" not in text
         assert "give that whole list" not in text
         assert "give exactly the 5 listed" in text
+
+    def test_a_cut_offers_no_way_to_the_rest(self):
+        """The 12-17 screen: a premise that said "only" and "not the whole list" brought
+        back the ask-another-way closing in 11 of 24 (main 0 of 24)."""
+        text = unrun.directive_for(5, 17)
+        assert "are only 5 of" not in text
+        assert "not the whole list" not in text
+        rule = "nothing in this turn can show the other to-dos, so offer no way to see them"
+        assert text.count(rule) == 2
+        case_1, _, rest = text.partition("(2)")
+        case_3 = rest.partition("(3)")[2].partition("(4)")[0]
+        assert rule in case_1 and rule in case_3
+        assert "do not ask the user which project or list they mean" in case_1
+        assert "do not suggest another way to ask" in case_1
+        assert "say they are 5 of 17" in case_3
         assert "Never call them all of the user's to-dos." in text
 
     def test_a_cut_keeps_every_other_rule_of_2683(self):

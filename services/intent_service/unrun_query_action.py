@@ -75,16 +75,25 @@ _WHOLE_PREMISE = (
     "Any PENDING TODOS listed in this context are the user's whole pending list, across "
     "every project; they carry no project and are not the result of this ask."
 )
+# Second candidate (12-17 screen: told the list was "only" part and "not the whole
+# list", models offered a way to get the rest, which 2683 forbids). The premise states
+# the two numbers flatly; cases (1) and (3) say nothing here can show the others.
 _PARTIAL_PREMISE = (
-    "The PENDING TODOS listed in this context are only {shown} of the user's {total} "
-    "pending to-dos, across every project; they are not the whole list, they carry no "
-    "project and are not the result of this ask. Never call them all of the user's "
-    "to-dos."
+    "The PENDING TODOS listed in this context are {shown} of the user's {total} "
+    "pending to-dos, across every project; they carry no project and are not the "
+    "result of this ask. Never call them all of the user's to-dos."
 )
+_NO_WAY_TO_THE_REST = "nothing in this turn can show the other to-dos, so offer no way to see them"
 _WHOLE_CASE_1 = f'"{SCOPED_ASK_LINE}" and then give that whole list, and after it'
-_PARTIAL_CASE_1 = '"{line}" and then give exactly the {shown} listed, and after it'
+_PARTIAL_CASE_1 = (
+    '"{line}" and then give exactly the {shown} listed; '
+    + _NO_WAY_TO_THE_REST
+    + " and do not ask the user which project or list they mean; and after it"
+)
 _WHOLE_CASE_3 = "give the list as you normally would;"
-_PARTIAL_CASE_3 = "give the {shown} listed and say they are {shown} of {total}, never all of them;"
+_PARTIAL_CASE_3 = (
+    "give the {shown} listed and say they are {shown} of {total}; " + _NO_WAY_TO_THE_REST + ";"
+)
 
 
 def directive_for(shown: int, total: int) -> str:
