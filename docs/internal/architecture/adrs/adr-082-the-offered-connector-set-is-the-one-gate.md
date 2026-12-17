@@ -45,7 +45,7 @@ Rules:
 | Connect, OAuth-start, OAuth-callback and credential-save routes (`web/api/routes/settings_integrations.py`, `web/api/routes/setup.py`) | `refuse_unless_offered(name)` as the route body's first statement: HTTP 409 with `NOT_OFFERED_MESSAGE`, before any redirect, validation or write (#2237, 10-30 20:50) |
 | Integrations page (`templates/integrations.html`) | `window.__OFFERED_CONNECTORS__` from `web/api/routes/ui.py`. The page's `OAUTH_INTEGRATIONS` and `API_KEY_INTEGRATIONS` say only *how* a connector connects, and every use is behind `isOffered`. The page fails closed |
 | Chat capability reply and floor identity context (`capability_answer.py`, `canonical_handlers.py`) | `offered_connectors()`, one key-based filter (#2245, 10-31 19:34; #2236, 10-30 19:05) |
-| Chat connect pointers (`chat_pointers.py`) | `connector_offered`. A non-offered ask gets the pointer to what is offered (`NOT_OFFERED_ALTERNATIVE`) |
+| Chat connect pointers (`chat_pointers.py`) | `connector_offered`. A non-offered ask gets the pointer to what is offered, worded by the person's state for each offered connector (`not_offered_alternative`, issue 2696) |
 | Credential use-path reads (D3) | `connector_offered` |
 
 A new surface that shows, guards or lists connectors reads the predicate. A surface that needs a connector's *kind* (OAuth or API key) may keep that as data, but never as a second offer list.

@@ -111,6 +111,16 @@ class TestOneIntegrationAsked:
         st = dict(ALL_FOUR, notion=_off())
         out = await _ask(handlers, st, "is notion connected?")
         # #2237 (CXO): Notion is outside the offered set, so it is not offered as a path.
+        # Issue 2696 (CXO 2026-12-17): with GitHub and Google Calendar both connected
+        # there is nothing left to offer, so the first sentence stands alone. (The
+        # second sentence used to say "You can connect GitHub or Google Calendar" here,
+        # to a person who had both connected.)
+        assert out["message"] == "Notion isn't available in this beta yet."
+
+    @pytest.mark.asyncio
+    async def test_not_offered_with_neither_offered_one_connected_is_unchanged(self, handlers):
+        st = dict(ALL_FOUR, notion=_off(), github=_off(), calendar=_off())
+        out = await _ask(handlers, st, "is notion connected?")
         assert out["message"] == (
             "Notion isn't available in this beta yet. "
             "You can connect GitHub or Google Calendar in Settings → Integrations."
