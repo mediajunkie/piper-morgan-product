@@ -37,17 +37,15 @@ I also locked down the cadence for our two-week sprints (based on our existing F
 
 I clarified upcoming priorities (invitations first, then finish the GitHub move) and by that evening we had closed the first of three key items keeping the beta-invitation on hold (narrower GitHub access).
 
-
 [Comms: let's save this for an insight story: The prompt testers actually get (Nov 28 to 29) - A day of prompt tuning had measured your own long setup (7,671 characters), not the short neutral one a tester gets (830) - On the tester's version, the problem turn failed every time. Two lines describing what Piper can do with GitHub fixed it - Arch's rule: name the account and the setup length before quoting any result]
 
-# Beat 7: The GitHub App lands, and one item holds the door (Dec 1 to 3)
+# Battening down the hatches
 
-- Dec 1: the last steps of the GitHub move. A check found a test connector had consented as your own account, and you redid it at 11:09
-- 23:06 Dec 1: the GitHub App item closed. Two of three invitation-hold items are now done
-- What's left: one public front door (one beta address, the old alpha address forwarding to it)
-- Dec 3: a fix landed for two Piper accounts sharing one GitHub login (20:10), and you said yes to promoting it at 22:02
+Testing found some more issues (a test connector inheriting access from my own account, for example) and it took a few more days to close the second of those three blockers and the GitHub App issue as a whole, and until December 3 before we had address a fix lfor two Piper accounts sharing one GitHub login.
 
-# Beat 8: What it's teaching
+At the end of this period, that just left consolidating on the beta address (beta.pipermorgan.ai) and ensuring that the legacy alpha address forwards to it. After we got that done, I would feel comfortable inviting the folks on the waiting list and updating the existing beta testers as to what we had learned so far.
+
+# What the 
 
 - Measure what the user gets: the real page, the real account, the real prompt
 - Your hands set the pace, and the team learned to queue work for your sittings instead of working around you
