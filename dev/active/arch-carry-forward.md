@@ -31,7 +31,8 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **2691:** one row ("is github connected?"), owner:arch. No router lever: an added op tipped 19 rows. Reopen trigger: the next accepted catalog change's full corpus; the four asks are already scored rows.
 - **Trailer rule:** a HOST-authored guard change passes on `Arch-Review:` plus `Custody-Author: host` (Pard 48d9a4d). Warn-only until 12-30.
 - **New rule (12-17):** an unanswered sample is unmeasured, handled as the bar says beforehand.
-- **Open small:** the extra skip (255 vs 254), which Lead names per HOST; the withdrawn `lead/2424-list-reads-project` stays on origin.
+- **12-17 (12:27 WORK) — 2698:** candidate 1 (`f1f6ed05dc`) and candidate 2 (`862a9d543a`) were NO-GO: the counts were honest, but they suggested another way to ask (OpenAI 5 of 12 on candidate 2). Candidate 3 (`8328c02724`, built, not screened) has no mention of a rest. It screens on 12-18's ledgers, OpenAI first, 72 calls, against CXO's bar 01MA2QYNXM (OpenAI ≤1 of 12, Anthropic 0 of 12, the capped line word for word). It's the last wording; if it fails on OpenAI only, Arch and CXO weigh it against main's false 'all', and a per-account provider read goes to xian through Exec only then. 2696 and 2424 are closed by CXO; 2695 closes on unit evidence plus CI. The extra skip was 2697, now fixed.
+- **Open small:** the withdrawn `lead/2424-list-reads-project` stays on origin.
 - **2692:** lands after Web's `/what-changed/` page answers 200. **2680:** read the first real smoke-failure capture. **2685:** CIO's real-floor report about 12-28.
 - **Standing, unchanged:** 2580 step 3; 2538; 2514; 2149; the 2643 dry run; 2582 step 2; 2666; 2665; 2615; the floor-category census. 2577 and Q15 are on xian's card.
 
