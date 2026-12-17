@@ -8,12 +8,9 @@ caption: ''
 
 *November 17 – December 3, 2026*
 
-
-
 After a long, strange winding road, the beta opened Oct 31. Then new invitations were on hold from Nov 4 and it was another month before I lifted that hold. Most of the active testers on the beta, even now, are me and agent team (not to take away from any of the beta testers who have ventured a toe in the water so far!).
 
 But even without too many outside human eyes on the experience yet, I am already learning a lot.
-
 
 # Unblocking the stream
 
@@ -45,11 +42,15 @@ Testing found some more issues (a test connector inheriting access from my own a
 
 At the end of this period, that just left consolidating on the beta address (beta.pipermorgan.ai) and ensuring that the legacy alpha address forwards to it. After we got that done, I would feel comfortable inviting the folks on the waiting list and updating the existing beta testers as to what we had learned so far.
 
-# What the 
+# What we're learning so far
 
-- Measure what the user gets: the real page, the real account, the real prompt
-- Your hands set the pace, and the team learned to queue work for your sittings instead of working around you
-- Your own lesson, if you have one, from watching the beta through test accounts before inviting anyone
+1. There is no substitute for looking at what the user is going to get: the real page, a real account, the actual prompt
+2. My hands sets the pace for this project, so the team queues the work up for me to expedite when I have time to sit still.
+3. Hosting a multi-tenant site requires a real commitment to data isolation, privacy, and security, and this matters more than any short-term deadline or goal.
+
+In our next installment we'll get that beta open again and I hope start learning a lot more. We have beta testers interested in evaluating Piper Morgan for team adoption and I don't know if I'm more overwhelmed by the fear of letting folks down or by my budding suspicion that what I've been working on here for the past year and a half might be getting closer to ready for prime time (seaworthy? street legal?) than I had allowed myself to believe.
+
+More to come!
 
 ---
 
