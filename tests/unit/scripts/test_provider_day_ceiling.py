@@ -297,10 +297,14 @@ def _mail_repo(tmp_path, messages):
     day = repo / "messages" / "2026" / "12" / "05"
     day.mkdir(parents=True)
     for mail_id, value in messages.items():
-        sender, sent_at = value if isinstance(value, tuple) else (value, f"{TODAY}T10:00:00-08:00")
+        sender, sent_at, kind = (
+            (value + ("ruling-relay",))[:3]
+            if isinstance(value, tuple)
+            else (value, f"{TODAY}T10:00:00-08:00", "ruling-relay")
+        )
         stamp = f"sent_at: '{sent_at}'\n" if sent_at is not None else ""
         (day / f"{mail_id}.md").write_text(
-            f"---\nid: {mail_id}\nfrom: {sender}\nto:\n- lead\n{stamp}---\n\nfrom: exec\n",
+            f"---\nid: {mail_id}\nfrom: {sender}\ntype: {kind}\nto:\n- lead\n{stamp}---\n\nfrom: exec\n",
             "utf-8",
         )
 
@@ -341,6 +345,30 @@ def test_only_a_mail_from_exec_counts_as_an_approval(
     assert real(from_arch) is False
     assert real(not_there) is False  # the right shape, no such mail
     assert real("yes") is False and real("") is False and real(None) is False
+
+
+def test_only_a_ruling_relay_of_execs_lifts_the_line(
+    env, tmp_path, monkeypatch, approvals_are_looked_up_in_no_real_mail_repo
+):
+    """HOST (2026-12-17): Exec's other mail of the day (a note, an fyi, a reply) is not an
+    approval; only a mail sent as ``type: ruling-relay`` is."""
+    real = approvals_are_looked_up_in_no_real_mail_repo
+    relay = "01M94F4XACHR9B3EE8FHKWDYH7"
+    note = "01M94F4XACHR9B3EE8FHKWDYH8"
+    fyi = "01M94F4XACHR9B3EE8FHKWDYH9"
+    at = f"{TODAY}T10:00:00-08:00"
+    repo = _mail_repo(
+        tmp_path,
+        {
+            relay: ("exec", at, "ruling-relay"),
+            note: ("exec", at, "reply"),
+            fyi: ("exec", at, "fyi"),
+        },
+    )
+    monkeypatch.setattr(binder, "MAIL_REPO", repo)
+    assert real(relay) is True
+    assert real(note) is False
+    assert real(fyi) is False
 
 
 def test_an_approval_mail_must_have_been_sent_today_pacific(
