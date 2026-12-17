@@ -107,6 +107,18 @@ class TestOneProject:
             {"user_id": h._calls[0]["user_id"], "include_completed": False, "project_id": "p1"}
         ]
 
+    @pytest.mark.parametrize("key", ["project", "project_name"])
+    async def test_the_block_is_shown_under_either_arg_key_2695(self, projects, key):
+        # 12-17 screen: "what's in the Harbor Pilot project?" came back with the project
+        # under ``project`` 4 times and ``project_name`` 2 times of 6.
+        projects[USER] = [_project("p1", "Harbor Pilot"), _project("p2", "Launch")]
+        h = _handlers({"p1": [_todo("a", "book the venue")]})
+        block = await _block(
+            _intent("what's in the Harbor Pilot project?", {key: "Harbor Pilot"}), h
+        )
+        assert block == "Open to-dos in Harbor Pilot:\n1. book the venue"
+        assert [c["project_id"] for c in h._calls] == ["p1"]
+
     async def test_the_shown_lines_are_recorded_as_the_last_numbered_list(self, projects):
         projects[USER] = [_project("p1", "Mobile Redesign")]
         todos = [_todo("a", "x"), _todo("b", "y")]
