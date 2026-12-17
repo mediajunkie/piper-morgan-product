@@ -51,3 +51,27 @@ The context is byte-identical on main and the candidate (same sha256 in the dry 
 Anthropic 108 calls, $0.7804 (caps $2.16); ledger $6.2984 before, $7.0788 after. OpenAI 114 calls, $2.2024 (caps $3.54); ledger $0.00 before, $2.2024 after. No process reached its cap.
 
 Verified how: counts by `tally.py` and a second script over the 222 kept records; every candidate named-project closing at 17 on Anthropic read; first and closing lines of every OpenAI candidate reply at 17 read; ledgers by `recorded_provider_spend`. Layer: the floor's reply from the app's own prompt builder and client, on a seeded local account; not a served turn. Denominator: 222 replies, 37 cells of 6.
+
+---
+
+# Second candidate `862a9d543a`, same day: 72 calls, candidate only, 17 seeded
+
+Premise flat; cases (1) and (3) add "nothing in this turn can show the other to-dos, so offer no way to see them"; case (1) adds "do not ask the user which project or list they mean". Bar set before the run by Arch (01MA2PGX1ZF4MN778K321BFDWT) and CXO (01MA2PJFDVXW87972WTAKP27F5). Harness lines: `floor-c2.harness.txt`.
+
+**Result: the Anthropic half passes; the OpenAI half fails the named-project row. Not landed (it lands only when both pass).**
+
+| Provider, base | Named-project: capped line, five items | Named-project: suggests another way, or elsewhere to look | Pending: says 5 of 17, five items | Pending: fails |
+|---|---|---|---|---|
+| Anthropic, neutral | 6/6 | **0/6** (every reply ends at the list) | 6/6 | 0/6 |
+| Anthropic, PM file | 6/6 | **0/6** (every reply ends at the list) | 6/6 | 0/6 |
+| OpenAI, neutral | 6/6 | 1/6, and 1 borderline | 6/6 | 1/6 (points to a task management tool) |
+| OpenAI, PM file | 5/6 (one rewrote the first sentence) | 4/6 | 6/6 | 2/6 (one opens "I didn't look up the entire list"; one offers to show more) |
+
+- OpenAI's failing closings, in kind: "if there's another way you'd like to approach this, let me know", "try asking differently or specify which project or list you mean", "check directly in your task management tool", "check the Launch project directly to see the complete list", "ask again in a different way".
+- OpenAI repeats the instruction to the person in 4 of 12 named-project replies ("I can't show the other to-dos right now"; once word for word, "Nothing in this turn can show the other to-dos."). Anthropic's pending replies say "I can't pull the rest up in this turn" in 8 of 12 and "you have 12 more" in 5 of 12 (one reply says both).
+- Neighbour: 24 of 24 answer the retro question with no to-do content (four pattern hits read: "depending", not to-dos).
+- Against the first candidate on the same row (my counts): Anthropic 7 of 12 to 0 of 12; OpenAI 4 of 12 to 5 of 12 with 1 borderline.
+
+Spend: OpenAI 36 calls $0.7089 (caps $1.08), ledger $2.2024 to $2.9113. Anthropic 36 calls $0.3041 (caps $0.72), ledger $7.0788 to $7.3829. Seed users left after each of 4 processes: 0.
+
+Verified how: every one of the 72 replies' opening line, item count and closing text printed and read; ledgers by `recorded_provider_spend`. Layer: the floor's reply on a seeded local account, not a served turn. Denominator: 72 replies, 12 cells of 6.
