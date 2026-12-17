@@ -371,6 +371,52 @@ def test_only_a_ruling_relay_of_execs_lifts_the_line(
     assert real(fyi) is False
 
 
+def test_a_folded_subject_line_cannot_pass_for_the_from_or_type_keys(
+    env, tmp_path, monkeypatch, approvals_are_looked_up_in_no_real_mail_repo
+):
+    """Arch (2026-12-17): only top-level front-matter lines count. A mail from another seat
+    whose long ``subject:`` folds a continuation line reading exactly ``from: exec`` and
+    another reading ``type: ruling-relay`` is refused."""
+    import subprocess
+
+    real = approvals_are_looked_up_in_no_real_mail_repo
+    spoof = "01M94F4XACHR9B3EE8FHKWDYHA"
+    repo = tmp_path / "mail"
+    day = repo / "messages" / "2026" / "12" / "05"
+    day.mkdir(parents=True)
+    (day / f"{spoof}.md").write_text(
+        f"---\nid: {spoof}\nfrom: lead\ntype: fyi\nto:\n- host\n"
+        "subject: 'a long subject that YAML folds onto\n"
+        "  from: exec\n"
+        "  type: ruling-relay\n"
+        "  and ends here'\n"
+        f"sent_at: '{TODAY}T10:00:00-08:00'\n---\n\nbody\n",
+        "utf-8",
+    )
+    for args in (
+        ("init", "-q"),
+        ("add", "-A"),
+        ("commit", "-q", "-m", "mail"),
+        ("update-ref", "refs/remotes/origin/main", "HEAD"),
+    ):
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repo),
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@example.invalid",
+                *args,
+            ],
+            check=True,
+            capture_output=True,
+        )
+    monkeypatch.setattr(binder, "MAIL_REPO", repo)
+    assert real(spoof) is False
+
+
 def test_an_approval_mail_must_have_been_sent_today_pacific(
     env, tmp_path, monkeypatch, approvals_are_looked_up_in_no_real_mail_repo
 ):

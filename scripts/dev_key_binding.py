@@ -399,6 +399,11 @@ def approval_is_exec_mail(mail_id: Optional[str]) -> bool:
         text = line.strip()
         if text == "---":
             break
+        # Arch (2026-12-17, mail 01MA2CWWS2): only a TOP-LEVEL front-matter line counts. An
+        # indented line is a list item or a folded continuation of a long ``subject:``, and
+        # a seat could put the text ``from: exec`` or ``type: ruling-relay`` on one.
+        if line[:1].isspace():
+            continue
         if text == "from: exec":
             from_exec = True
         elif text == "type: ruling-relay":
