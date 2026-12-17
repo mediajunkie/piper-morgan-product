@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-16 21:27 PST (12-16 STOP)
+last_updated: 2026-12-17 09:27 PST (12-17 WORK)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,15 +26,13 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-16 STOP (2026-12-16 21:27):** main CI 14 of 14 green. Beta carries 2683 (`5fa78bfd19`, floor B v2, validated). Rulings in decisions.log (12-16): 2568 decided (default tier stays on claude-sonnet-4-6; 5.5 failed HOST's ethics bar on the boundary detector); 2691 (b) declared field `reached_under_floor_categories`, ungrouped, option (c); 2683 v2 landing GO; 2426 lever.
-- **12-17, waiting on Lead's runs:**
-  1. 2691: W1/W2 screen (three arms x 8 sentinels x 6) beside the full corpus; then validate the landing: four dispatch tests unedited, hash pins moved, ungrouped baseline named in the subject, `Custody-Read: 01MA01HJAB`, Arch-Review. The connect form went to 2694 (Lead).
-  2. 2426: lever (a) screen (widen D6 to `list_todos_query` with a stored project; <=96 calls, cap $0.55). Pass: ask xian via Exec to amend D6 and whether `read_status` is live. Fail, or main doesn't CLARIFY: rule lever (b). My bar additions are in comment 7783368836.
-- **2683 close:** waits on xian's one turn via Exec, then CXO; else the close carries a render-test caveat in two weeks.
-- **Review trailers:** `Arch-Review: <mail id>` agreed with Exec and HOST (01MA09ZC6B). Guard path alone needs only `Custody-Read:` (my 01MA0JYNXX to HOST). Pard's check warns until 12-30; read HOST's binder narrowing (`type: ruling-relay`) when it exists.
-- **2692:** lands after Web's `/what-changed/` page answers 200; validate the landing then.
-- **2680:** read the first real smoke-failure capture. **2685:** CIO's real-floor report about 12-28.
-- **Lesson (12-16):** two 2691 rulings missed a gate downstream (the category floor; the IDENTITY vs DISCOVERY re-key). Trace from `process_intent` through every gate before ruling (memory: feedback_open_the_downstream_path_before_ruling_on_a_short_circuit).
+**12-17 (09:27 WORK):** main CI 14 of 14 green. Landed and validated today: 2695 `a2acf7aec3`, 2424 `fd5c36a92b`, the approval-id change `ff81aad186` (Custody-Author: host), 2696 `51b45c5040`. One promotion will carry 2695, 2424 and 2696 (Lead); then Web's served reads, which are CXO's close.
+- **2426 lever (a), the consult widening:** 🔒 xian's D6 word, Exec ask 01MA281P1K (on his card). `read_status` was answered from the mirror (on). Yes means Lead builds it and HOST reads the acceptance line; no means lever (b). Escalate once after 12-18.
+- **2691:** one row ("is github connected?"), owner:arch. No router lever: an added op tipped 19 rows. Reopen trigger: the next accepted catalog change's full corpus; the four asks are already scored rows.
+- **Trailer rule:** a HOST-authored guard change passes on `Arch-Review:` plus `Custody-Author: host` (Pard 48d9a4d). Warn-only until 12-30.
+- **New rule (12-17):** an unanswered sample is unmeasured, handled as the bar says beforehand.
+- **Open small:** the extra skip (255 vs 254), which Lead names per HOST; the withdrawn `lead/2424-list-reads-project` stays on origin.
+- **2692:** lands after Web's `/what-changed/` page answers 200. **2680:** read the first real smoke-failure capture. **2685:** CIO's real-floor report about 12-28.
 - **Standing, unchanged:** 2580 step 3; 2538; 2514; 2149; the 2643 dry run; 2582 step 2; 2666; 2665; 2615; the floor-category census. 2577 and Q15 are on xian's card.
 
 **12-14 STOP and earlier:** their threads are closed or carried above. The full text is in this file's git history (`git log -p dev/active/arch-carry-forward.md`).
