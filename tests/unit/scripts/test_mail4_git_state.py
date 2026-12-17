@@ -229,21 +229,49 @@ def test_an_ambiguous_prefix_with_a_commit_counts_as_found(mail4, monkeypatch):
     assert mail4._has_commit(ROOT, "5e7cef31e3") is False
 
 
-def test_a_real_ambiguous_prefix(mail4):
-    head = mail4.subprocess.run(
-        ["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True
-    ).stdout.strip()
-    # Some 4-character prefix of a commit in a repo this size is ambiguous; find one and check it.
-    for n in range(4, 6):
-        r = mail4.subprocess.run(
-            ["git", "-C", str(ROOT), "cat-file", "-e", f"{head[:n]}^{{commit}}"],
-            capture_output=True,
-            text=True,
+def _repo_with_two_commits_sharing_a_prefix(tmp_path, run):
+    """A temporary repository in which two commits share a 4-character prefix, and that
+    prefix. One ``git fast-import`` stream of 1500 commits with fixed names, dates and
+    messages, so the hashes are the same on every machine. Issue 2697: the test used to
+    look for an ambiguous prefix of the checkout's own HEAD and skipped when there was none."""
+    import os
+
+    repo = tmp_path / "ambiguous"
+    repo.mkdir()
+    env = {"PATH": os.environ["PATH"], "HOME": str(tmp_path), "GIT_CONFIG_NOSYSTEM": "1"}
+
+    def git(*args, stdin=None):
+        r = run(
+            ["git", "-C", str(repo), *args], capture_output=True, text=True, env=env, input=stdin
         )
-        if "is ambiguous" in r.stderr:
-            assert mail4._has_commit(ROOT, head[:n]) is True
-            return
-    pytest.skip("no ambiguous prefix of HEAD at 4-5 characters")
+        assert r.returncode == 0, r.stderr
+        return r.stdout
+
+    git("init", "-q")
+    stream = "".join(
+        f"commit refs/heads/made\ncommitter t <t@example.invalid> 1797465600 +0000\n"
+        f"data {len(str(n))}\n{n}\n"
+        for n in range(1500)
+    )
+    git("fast-import", "--quiet", stdin=stream)
+    seen = set()
+    for sha in git("rev-list", "refs/heads/made").split():
+        if sha[:4] in seen:
+            return repo, sha[:4]
+        seen.add(sha[:4])
+    raise AssertionError("no two of 1500 commits share a 4-character prefix")
+
+
+def test_a_real_ambiguous_prefix(mail4, tmp_path):
+    repo, prefix = _repo_with_two_commits_sharing_a_prefix(tmp_path, mail4.subprocess.run)
+    r = mail4.subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "-e", f"{prefix}^{{commit}}"],
+        capture_output=True,
+        text=True,
+    )
+    # git itself calls it ambiguous, so the branch under test is the one that runs.
+    assert r.returncode != 0 and "is ambiguous" in r.stderr
+    assert mail4._has_commit(repo, prefix) is True
 
 
 def test_evidence_matches_by_value(mail4):
