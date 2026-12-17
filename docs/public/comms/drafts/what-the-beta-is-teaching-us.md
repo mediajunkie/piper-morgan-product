@@ -1,5 +1,5 @@
 ---
-image: ''
+image: 'what-the-beta-is-teaching-us-builders-test-their-first-roller-coaster.jpg'
 alt: ''
 caption: ''
 ---
