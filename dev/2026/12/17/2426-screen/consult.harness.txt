@@ -1,0 +1,3 @@
+PLANNED: 96 model calls on anthropic. Cap $0.55. Nothing has been sent yet.
+COST: $0.1979 from the provider's token counts (55 calls, 181786 input and 3222 output tokens), against the $0.55 cap.
+command: scripts/inversion_router_control.py --provider anthropic --max-usd 0.55 --samples 6 --projects <six names> --phrase x8 --label main-consult (main at acccc7a8eb)
