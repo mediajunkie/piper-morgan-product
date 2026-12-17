@@ -121,7 +121,8 @@ def test_the_stand_down_set_is_the_create_paths_own_constant():
 
     consumed = TodoIntentHandlers.create_consumed_router_keys()
     # Issue 2525: ``targets`` joined when ``_router_todo_items`` began reading it.
-    assert consumed == ("text", "task", "items", "targets", ROUTER_PROJECT_ARG)
+    # Issue 2695: ``project_name`` joined when the project reader began reading it.
+    assert consumed == ("text", "task", "items", "targets", ROUTER_PROJECT_ARG, "project_name")
     assert "due" not in consumed
     guard = inspect.getsource(TodoIntentHandlers._typed_after_colon)
     assert "create_consumed_router_keys()" in guard

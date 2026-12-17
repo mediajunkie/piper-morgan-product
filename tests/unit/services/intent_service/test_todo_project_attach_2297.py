@@ -114,6 +114,40 @@ class TestRouterArg:
     def test_no_usable_arg_is_none(self, args):
         assert attach.router_project_name(_intent(args=args)) is None
 
+    # Issue 2695: the router wrote the project under ``project_name`` 2 times of 6.
+    def test_reads_project_name_when_project_is_absent(self):
+        intent = _intent(args={"project_name": " Mobile  Redesign "})
+        assert attach.router_project_name(intent) == "Mobile Redesign"
+
+    @pytest.mark.parametrize("empty", [None, "", "   ", 7])
+    def test_an_unusable_project_falls_through_to_project_name(self, empty):
+        intent = _intent(args={"project": empty, "project_name": "Mobile Redesign"})
+        assert attach.router_project_name(intent) == "Mobile Redesign"
+
+    def test_project_wins_when_both_are_usable(self):
+        intent = _intent(MSG + " Launch", {"project": "Mobile Redesign", "project_name": "Launch"})
+        assert attach.router_project_name(intent) == "Mobile Redesign"
+
+    def test_the_first_usable_key_is_the_arg_even_when_the_guard_drops_it(self):
+        # ``project`` holds a word the person did not type: it is NO arg, and the
+        # reader does not go looking for a second answer under the other key.
+        intent = _intent(args={"project": "Zebra", "project_name": "Mobile Redesign"})
+        assert attach.router_project_name(intent) is None
+
+    def test_the_word_guard_applies_to_project_name(self):
+        assert (
+            attach.router_project_name(
+                _intent("add to Mobile: x", {"project_name": "Mobile Redesign"})
+            )
+            is None
+        )
+
+    @pytest.mark.parametrize(
+        "args", [{"project_name": ""}, {"project_name": 7}, {"project_name": None}]
+    )
+    def test_no_usable_project_name_is_none(self, args):
+        assert attach.router_project_name(_intent(args=args)) is None
+
     def test_exact_whole_name_any_case_only(self):
         ps = [_project("p1", "Mobile Redesign"), _project("p2", "Mobile Redesign v2")]
         assert [m.id for m in attach.exact_matches(ps, "mobile redesign")] == ["p1"]
@@ -209,6 +243,13 @@ class TestPriorityClause:
         assert result.message == (
             "I've added 'interview five current users' to Mobile Redesign, at high priority."
         )
+
+    @pytest.mark.parametrize("key", attach.ROUTER_PROJECT_ARGS)
+    async def test_the_write_attaches_under_either_key_2695(self, projects, key):
+        projects[USER] = [_project("p1", "Mobile Redesign")]
+        svc = _service()
+        result = await _run(_intent(args={"text": TITLE, key: "Mobile Redesign"}), svc)
+        assert result.message == "I've added 'interview five current users' to Mobile Redesign."
 
     def test_default_priority_says_nothing(self):
         assert attach.render_attached(["x"], "P", priority="medium") == "I've added 'x' to P."
