@@ -46,3 +46,5 @@ Edit by hand with `Edit`, not a script. After any edit run both: `bash scripts/a
 | **2026-12-16** | **2683 floor reply served read** key: served-2683-floor | Web reads "show me the todos in the Launch project" on the flooring account and one other floored data ask; I judge the quoted replies against my line (01M9ZRBWAVRCHZNSJ7V222701A) | Lead scopes the mechanism to Arch, then builds. **Filed**: 2026-12-16 |
 
 | served-2683-xian-turn | Filed 2026-12-16 | OWED[key: served-2683-xian-turn; to: exec; by: 2026-12-30]: one turn of the Launch phrase on xian's own account, reply whole to cxo; else close the floor half on the render-test caveat 12-30 (mail 01MA04RGN3SE5MW7KP1F8W9V7K) |
+
+| served-2691-one-row | Filed 2026-12-17 | 2691 narrowed to "is github connected?" (capabilities list, state at the end; honest, wrong shape, accepted per Arch 01MA2CXJHW); other three pass served; unread: GitHub connected state. 2696 (owner:lead) holds the tail-sentence words fix; read served on Web's account when built (01MA2DANXE) |
