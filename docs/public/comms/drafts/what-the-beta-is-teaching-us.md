@@ -8,8 +8,6 @@ caption: ''
 
 *November 17 – December 3, 2026*
 
-
-
 After a long, strange winding road, the beta opened Oct 31. Then new invitations were on hold from Nov 4 and it was another month before I lifted that hold. Most of the active testers on the beta, even now, are me and agent team (not to take away from any of the beta testers who have ventured a toe in the water so far!).
 
 But even without too many outside human eyes on the experience yet, I am already learning a lot.
