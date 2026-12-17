@@ -53,3 +53,5 @@ Edit by hand with `Edit`, not a script. After any edit run both: `bash scripts/a
 | served-2696 | Filed 2026-12-17 | 2696 words passed (01MA2FN28J); after landing and promotion, Web: "is notion connected?" on the account where GitHub needs reconnecting must read "You can reconnect GitHub or connect Google Calendar…" |
 
 | served-2698-count | Filed 2026-12-17 | 2698 (Lead): capped line "These are {shown} of your {total} pending to-dos, across every project:" (01MA2KJFH1); floor measured at 17 and 3 accounts; then Web's served Zebra read closes 2426 row 2 (amended) and I judge it; 2696 and 2424 closed 12-17 |
+
+| served-2682 | Filed 2026-12-17 | 2682 on main (44d5a5f3f4, c75c3e6823), not served; after the next promotion Web asks "what shipped this week?" on an account whose GitHub needs reconnecting; I judge and close (01MA2XW6CV) |
