@@ -1456,3 +1456,12 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Still blocked:** P1 and P2 (on D4 2556); 2532 v0.9.0.1 (PZ prepares the line, xian pushes the tag). Owed Thu 12-17: the 2063 packet with Docs, and the first Thursday checkbook.
 - **1.0 scope line (item 7, due Thu 12-17):** proposed 12-10 (`docs/internal/planning/one-point-oh-scope-line-proposal-2026-12-10.md`, mail 01M9GT1KV1); unanswered six days, and dropped from this file after 12-11 (PPM's miss). Escalated to Exec 12-16, 01MA0KBQ1K (decision-request, three questions). Exec 01MA0KECGQ: it had been on xian's rollup since 12-10 under "To discuss", not as due; now first under "Your word, one each" (rollup v1558), with 12-17 as the date for his answer. Exec relays his answer and logs it in decisions.log. Re-read note added to the doc 12-16. Keep it here until xian rules.
 - **2063 packet:** Docs's draft 14 (12-13); Docs holds it on vendor facts from xian via Exec. PPM's plan-claim read (draft 11, 01M9QVY75T) still holds: none of its 34 cited issues closed since 12-13 (checked 12-16).
+
+## Now (12-16 21:34 STOP; carry into 12-17)
+
+- **Plan:** Total 408 = GraphQL 408 = heading sum 408. Map v409 `1797453305-7164` is the next base_version. Today: 2693 closed (Ongoing); 2568 closed ("not now") and marked; 2694 placed in V; 2426 handed to Arch.
+- **Thu 12-17:** xian's answer on the 1.0 scope line (Exec rollup v1558, first item; asked 01MA0KBQ1K). The 2426 lever (a) screen runs with 2691's (Lead, cap $0.55). The first Thursday checkbook check (the board's current-iteration view).
+- **2439:** the nine lines are chosen, not worded. On xian's card (Exec rollup v1560): "the nine lines are the entry" or "I'll write it". Web's branch `web/what-changed-2439` waits; 2692 lands after the page is live. Corrected my "settled" in 01MA17DBKN; plan row fixed.
+- **2063:** waits on vendor facts from xian via Exec. None of the 34 cited issues has closed since 12-13.
+- **Unchanged:** 2473 (xian's yes on Alpha as home, 01M9TE38JK); P1/P2 blocked on 2556; 2532 v0.9.0.1 (PZ line, xian tags); 2424 gets CXO's reply rows when built; 2683 waits on one served turn on xian's account.
+- **Lessons today:** search the rollup before calling an item untracked; say "chosen" or "worded", never "settled". This file is about 240 KB; trim old blocks on the next full rewrite.
