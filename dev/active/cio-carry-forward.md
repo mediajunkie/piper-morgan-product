@@ -8,7 +8,7 @@ max_age_days: 1
 
 Current state only. Earlier blocks (through 12-10 22:07) are in git history of this file and in the session logs (`dev/2026/*/*/*-cio-code-log.md`); cut on 12-11 from 87,666 bytes, as HOST and Arch are doing with theirs (2606's soft line).
 
-**Now (12-15 STOP, 22:07 fire; day closed).** 12-15: main green at close; mail and owed both 0; 2575 sweep ran clean (closed as an item); 2649 description ticked; 2685 read as a Practice 5 instance (Dated, 12-29). The 12-14 block below is kept for its waiting rows.
+**Now (12-16 STOP, 22:07 fire; day closed).** 12-16: main green at close; mail and owed both 0; 2693 closed (Fly rollback dormant-ok row landed twice, `30a8a5b9bc` then `6d86ca4e27`; standing row 2693-row); Lead side-tree prompts: no allow rule, HOST agreed (01M9ZS34NS); dry-run cleanup candidate added to the 12-29 audit list. Next: Mon 12-21 START counts.
 
 **Landed 12-14:** gh-limit-flag `b8e96633b2`; archive-v3-inbox `92977877b6` (+ verbs, wait line; three piles done with HOST PASS each); mail4 legacy acks `1b79bbb1ac`; guard-inbox-cut `89102e48a6` + `c1f37028ed` (shared `owes()`, wider cut rules); `mail4.py owed` + tick v1.71 `e3a6dbc3b3`; item 8 issue route `4f534a45cc`; numbers matcher `292c56ca69`; item 16 unserved list `28431f4607` (HOST renamed the file to `...-secret.txt`, `3252eead88`). Seats told: 01M9VMCR8B, 01M9VPXY93, correction 01M9VRMGFF.
 
