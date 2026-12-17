@@ -4,6 +4,7 @@ Redis address reaches the body."""
 
 from __future__ import annotations
 
+import re
 from contextlib import asynccontextmanager
 
 import pytest
@@ -150,8 +151,21 @@ def test_no_part_of_the_address_reaches_the_body(health, monkeypatch):
     read, _ = health
     monkeypatch.setattr(RedisFactory, "_last_ping_ok", True)
     body = str(read())
-    for part in ("made-up-word", "upstash", "6379", "redis://", "default:"):
+    for part in ("made-up-word", "upstash", "redis://", "default:"):
         assert part not in body
+    # Issue 2700: the port is searched as a number of its own, so the digits of a
+    # timestamp's microseconds (13:10:49.863794 failed a full run) cannot match it.
+    assert not _PORT.search(body)
+
+
+_PORT = re.compile(r"(?<![0-9.])6379(?![0-9])")
+
+
+def test_the_port_check_sees_a_port_and_not_clock_digits():
+    for leaked in (ADDRESS, "host:6379", "'port': 6379}", "6379"):
+        assert _PORT.search(leaked), leaked
+    for clock in ("13:10:49.863794", "2026-12-17T13:10:49.637900", "0.6379"):
+        assert not _PORT.search(clock), clock
 
 
 def test_only_the_two_ruled_values_are_ever_served(health, monkeypatch):
