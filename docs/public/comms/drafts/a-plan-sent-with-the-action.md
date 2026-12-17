@@ -4,7 +4,7 @@ alt: ''
 caption: ''
 ---
 
-# A Plan Sent With the Action Is Not a Plan
+# It's Not a Plan If You Don't Read It First
 
 *November 28–29, 2026*
 
