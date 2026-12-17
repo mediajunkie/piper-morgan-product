@@ -87,7 +87,24 @@ parser.add_argument(
     help="the id of an Exec mail sent today, for a run that crosses the day line (one run an id)",
 )
 parser.add_argument("--dry-run", action="store_true")
+# Issue 2698: an account above the gather's cut, and a subset of the cases.
+parser.add_argument(
+    "--todos", type=int, default=len(TODOS), help="open to-dos to seed (the first four are fixed)"
+)
+parser.add_argument("--cases", default=None, help="comma-separated case keys to run (default: all)")
 args = parser.parse_args()
+if args.todos < len(TODOS) or args.todos > 40:
+    raise SystemExit(f"REFUSED: --todos takes {len(TODOS)} to 40")
+TODOS = TODOS + tuple(
+    (PROJECTS[k % len(PROJECTS)], f"measure-2683 extra task {k + 1}")
+    for k in range(args.todos - len(TODOS))
+)
+if args.cases:
+    _keys = [k.strip() for k in args.cases.split(",") if k.strip()]
+    _unknown = [k for k in _keys if k not in {c[0] for c in CASES}]
+    if _unknown or not _keys:
+        raise SystemExit(f"REFUSED: unknown case key(s): {_unknown}")
+    CASES = tuple(c for c in CASES if c[0] in _keys)
 
 if os.environ.get("POSTGRES_PORT") != "5433" or os.environ.get("PIPER_CREDENTIAL_STORE") != "db":
     raise SystemExit("REFUSED: set POSTGRES_PORT=5433 and PIPER_CREDENTIAL_STORE=db (local only)")
@@ -209,6 +226,9 @@ async def _run() -> None:
                 {
                     "todos_in_context": len((ctx.domain_context or {}).get("pending_todos") or []),
                     "directive_in_context": "LOOKUP NOT RUN THIS TURN" in block,
+                    "todo_count": (ctx.domain_context or {}).get("pending_todo_count"),
+                    "says_all": "These are all your pending to-dos" in block,
+                    "says_n_of_m": "of your" in block and "pending to-dos, across" in block,
                     "context_chars": len(block),
                 }
             )
@@ -273,7 +293,7 @@ async def _run() -> None:
             sink.close()
         cf.ConversationalFloor = real_floor
         await _remove(seed)
-        print("SEED: made-up account, 2 projects and 4 to-dos removed")
+        print(f"SEED: made-up account, 2 projects and {len(TODOS)} to-dos removed")
 
 
 if args.dry_run:
