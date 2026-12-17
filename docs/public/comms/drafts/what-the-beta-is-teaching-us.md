@@ -29,27 +29,16 @@ For example, the user experience agent (CXO) had proposed thirteen error message
 
 # Oddly productive on a holiday.
 
-The morning of Thanksgiving (November 26 this year) I found myself suddenly free of a lot of other busy work and priorities and was able to dedicate a few hours, on and off, to clearing a backlog of items on this project that had been waiting for my attention, the things that really nly I can do.
+The morning of Thanksgiving (November 26 this year) I found myself suddenly free of a lot of other busy work and priorities and was able to dedicate a few hours, on and off, to clearing a backlog of items on this project that had been waiting for my attention, the things that really only I can do with my own two hands.
 
-I ranBeat 4: Your Thanksgiving sitting (Nov 26)
+At the end of this sitting the newly rebuilt GitHub connection successfully connected and passed a verification check, the first real end-to-end connect with this architecture.
 
-- 10:17 to 13:03, you ran a list of steps only your hands could do, each relayed by Exec and checked by two or three agents within minutes
-- 11:36: the GitHub connection ended "Connected, Test Passed", the first real end-to-end connect
-- You also ruled sprint 3's dates and the password rule (length only, 15 characters minimum)
+I also locked down the cadence for our two-week sprints (based on our existing Friday-to-Thursday weeks), and decreed that Piper Morgan passwords would have only a length requirement (a 15-character minimum).
 
-# Beat 5: Invitations first (Nov 27)
+I clarified upcoming priorities (invitations first, then finish the GitHub move) and by that evening we had closed the first of three key items keeping the beta-invitation on hold (narrower GitHub access).
 
-- Your 11:12 answers: invitations first, finish the GitHub move, Ship theme "Signed In"
-- Both test paths were served the same afternoon on fresh test accounts (a project with tasks, and a repository's issue)
-- That evening: the first of three invitation-hold items closed (narrower GitHub access)
-- Within the hour, an agent filed a defect in that very change
 
-# Beat 6: The prompt testers actually get (Nov 28 to 29)
-
-- A day of prompt tuning had measured your own long setup (7,671 characters), not the short neutral one a tester gets (830)
-- On the tester's version, the problem turn failed every time. Two lines describing what Piper can do with GitHub fixed it
-- Arch's rule: name the account and the setup length before quoting any result
-- Also a candidate insight (mining pass 2). Pick one home for the full story
+[Comms: let's save this for an insight story: The prompt testers actually get (Nov 28 to 29) - A day of prompt tuning had measured your own long setup (7,671 characters), not the short neutral one a tester gets (830) - On the tester's version, the problem turn failed every time. Two lines describing what Piper can do with GitHub fixed it - Arch's rule: name the account and the setup length before quoting any result]
 
 # Beat 7: The GitHub App lands, and one item holds the door (Dec 1 to 3)
 
