@@ -1,7 +1,7 @@
 ---
 image: 'what-the-beta-is-teaching-us-builders-test-their-first-roller-coaster.jpg'
-alt: ''
-caption: ''
+alt: 'Three hard-hatted builders ride a roller coaster downhill. A human grips the safety bar in delighted terror while one translucent AI agent calmly takes notes and another peers anxiously ahead.'
+caption: '"I''m learning a lot!"'
 ---
 
 # What the Beta Is Teaching Us
