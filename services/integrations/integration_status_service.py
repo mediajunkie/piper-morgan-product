@@ -33,7 +33,7 @@ and asking for anything else raises — no downstream filtering required.
 
 import asyncio
 import os
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import structlog
 
@@ -82,10 +82,12 @@ BINDING_CHECK_FAILED = "check_failed"
 #: #2237 (CXO 2026-10-30): the refusal a connect route gives, and the page card's body, for
 #: a connector outside ``BETA_OFFERED_CONNECTORS``. ``{name}`` is the connector's own name.
 NOT_OFFERED_MESSAGE = "{name} isn't available in this beta yet."
-#: The pointer reply's second sentence (chat "connect my slack").
-NOT_OFFERED_ALTERNATIVE = (
-    "You can connect GitHub or Google Calendar in Settings \u2192 Integrations."
-)
+#: The pointer reply's second sentence (chat "connect my slack", "is notion connected?").
+#: Issue 2696 (CXO 2026-12-17): the second sentence reads the person's own state for each
+#: offered connector. ``{options}`` is built by ``not_offered_alternative``.
+NOT_OFFERED_ALTERNATIVE_BY_STATE = "You can {options} in Settings \u2192 Integrations."
+ALTERNATIVE_CONNECT = "connect"
+ALTERNATIVE_RECONNECT = "reconnect"
 
 
 #: #2238 (PPM 2026-11-01 08:4x): the served save-then-chat check for Notion runs where no
@@ -117,6 +119,37 @@ def offered_connector_names() -> str:
     if len(names) <= 1:
         return "".join(names)
     return f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def not_offered_alternative(verbs: Dict[str, Optional[str]]) -> str:
+    """Issue 2696 (CXO's words, 2026-12-17): the sentence after "{name} isn't available
+    in this beta yet.", from the person's state for each OFFERED connector.
+
+    ``verbs`` maps a connector key to ``ALTERNATIVE_CONNECT`` (not connected),
+    ``ALTERNATIVE_RECONNECT`` (needs reconnecting) or ``None`` (connected, or its state
+    is not known: nothing is claimed about it). Offered connectors are taken in the
+    offered set's order; a key outside that set is ignored. Neighbours that share a verb
+    share it once: "connect GitHub or Google Calendar"; "reconnect GitHub or connect
+    Google Calendar". Returns "" when no offered connector has a verb, and the first
+    sentence then stands alone."""
+    groups: List[List[str]] = []
+    for key, display in offered_connectors().items():
+        verb = verbs.get(key)
+        if verb not in (ALTERNATIVE_CONNECT, ALTERNATIVE_RECONNECT):
+            continue
+        if groups and groups[-1][0] == verb:
+            groups[-1].append(display)
+        else:
+            groups.append([verb, display])
+    if not groups:
+        return ""
+    # A comma list only when one verb covers three or more; otherwise "or" throughout.
+    if len(groups) == 1 and len(groups[0]) > 3:
+        verb, names = groups[0][0], groups[0][1:]
+        options = f"{verb} {', '.join(names[:-1])} or {names[-1]}"
+    else:
+        options = " or ".join(f"{g[0]} {' or '.join(g[1:])}" for g in groups)
+    return NOT_OFFERED_ALTERNATIVE_BY_STATE.format(options=options)
 
 
 def connector_offered(name: str) -> bool:

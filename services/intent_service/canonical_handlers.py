@@ -2589,11 +2589,13 @@ Ask me how project context works any time. Are you ready to set up your first pr
         status_check_failed = False
         try:
             from services.integrations.integration_status_service import (
+                ALTERNATIVE_CONNECT,
+                ALTERNATIVE_RECONNECT,
                 DISPLAY_NAMES,
                 KNOWN_INTEGRATIONS,
-                NOT_OFFERED_ALTERNATIVE,
                 IntegrationStatusService,
                 needs_reconnecting,
+                not_offered_alternative,
                 not_offered_message,
                 offered_connectors,
             )
@@ -2661,7 +2663,19 @@ Ask me how project context works any time. Are you ready to set up your first pr
                 )
             elif state == "not_connected" and asked not in BETA_OFFERED_CONNECTORS:
                 # #2237 (CXO 10-30): a connect ask for a connector outside the offered set.
-                message = f"{not_offered_message(asked)} {NOT_OFFERED_ALTERNATIVE}"
+                # Issue 2696 (CXO 2026-12-17): the second sentence reads this person's
+                # state for each offered connector: "connect" when it is not connected,
+                # "reconnect" when it needs reconnecting, left out when it is connected
+                # or its check failed (nothing is claimed about it).
+                verbs = {
+                    n: {
+                        "not_connected": ALTERNATIVE_CONNECT,
+                        "needs_reconnecting": ALTERNATIVE_RECONNECT,
+                    }.get(_state(statuses.get(n, {})))
+                    for n in BETA_OFFERED_CONNECTORS
+                }
+                alternative = not_offered_alternative(verbs)
+                message = not_offered_message(asked) + (f" {alternative}" if alternative else "")
             elif state == "not_connected":
                 # CXO 10-23 21:22: "No," answers a yes/no ask ("is Notion connected?");
                 # opening a how-ask ("how do I connect Google Calendar?") with it reads
