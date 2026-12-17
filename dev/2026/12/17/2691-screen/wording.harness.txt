@@ -1,0 +1,9 @@
+main: PLANNED: 48 model calls on anthropic. Cap $0.25. Nothing has been sent yet.
+main: COST: $0.1715 from the provider's token counts (48 calls, 158304 input and 2637 output tokens), against the $0.25 cap.
+W1: PLANNED: 48 model calls on anthropic. Cap $0.25. Nothing has been sent yet.
+W1: COST: $0.1691 from the provider's token counts (47 calls, 157498 input and 2319 output tokens), against the $0.25 cap. 1 more calls returned no token counts and are counted at their upper estimate, $0.0071.
+W2: PLANNED: 48 model calls on anthropic. Cap $0.25. Nothing has been sent yet.
+W2: COST: $0.1725 from the provider's token counts (48 calls, 160512 input and 2390 output tokens), against the $0.25 cap.
+W1b: PLANNED: 6 model calls on anthropic. Cap $0.05. Nothing has been sent yet.
+W1b: COST: $0.0216 from the provider's token counts (6 calls, 20100 input and 306 output tokens), against the $0.05 cap.
+trees: main 1dd2dc22b1, W1 f1490326d0 (lead/2691-status-entry), W2 f2d21bc9c7 (lead/2691-status-entry-w2); script scripts/inversion_router_control.py --provider anthropic --samples 6, eight --phrase
