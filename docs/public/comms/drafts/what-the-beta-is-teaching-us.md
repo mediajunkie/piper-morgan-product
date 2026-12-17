@@ -22,7 +22,7 @@ After that the beta was updated (or a build was "promoted" to beta, as the team 
 
 Enabling the agent to work with real pages moves much faster than trying to verify things by reading the code.
 
-For example, the user experience agent (CXO) had proposed thirteen error messages for the setup flow, but the app instead delivered a single generic line the app shows for any server error it hasn't been told how to explain. Seeing this on the real page made the problem plain to my lead developer agent (Lead) and led to a series of deeper investigations as each fix exposed the next layer of the problem (a sort of "ad hoc" application of the Five Whys ethos our process favors).
+For example, the user experience agent (CXO) had proposed thirteen error messages for the setup flow, but the app instead delivered a single generic line it shows for any server error it hasn't been told how to explain. Seeing this on the real page made the problem plain to my lead developer agent (Lead) and led to a series of deeper investigations as each fix exposed the next layer of the problem (a sort of "ad hoc" application of the Five Whys ethos our process favors).
 
 # Oddly productive on a holiday
 
