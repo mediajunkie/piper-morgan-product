@@ -534,3 +534,8 @@ The 65 files left in `mailboxes/web/inbox/` after the 12-14 archive run (Oct to 
 ### 2439: the "What changed" page and the closing browser check
 **Filed**: 2026-12-15
 Issue 2439 (owner:web since PPM's mail `01M9XDXS0793HTEHP7K4W5967W`). Mine: the site page at `/what-changed/` (newest entry first, each entry dated; it goes live only with its first approved entry, never empty, same rule as the talks page) and the closing browser check for row 2 (sign in as the seat test account, find the Settings footer link without being told where, follow it, read the page; quote what I saw). Not mine: the entry's words (xian through Exec, Comms fact-checks; scaffold `docs/public/comms/drafts/what-changed-first-entry-scaffold-2026-12-13.md`), the Settings footer link (Lead, after the page is live). Trigger: an approved first entry for the page; then Lead's link for the check.
+
+## Blog post section headings are h1 (167 of 456 posts)
+
+**Filed**: 2026-12-17
+Held. Found at the 12-17 read of "What the Beta Is Teaching Us": body section headings are `<h1>`, so a post has several. Structure flaw, not a WCAG 2.1 AA failure. Options (render-time demote to h2, converter writes `##`, leave it) put to CXO and Docs in `01MA34WHEW6HGWWB4CKSXAAXKR`'s thread: blocker is CXO's look at h2 size and Docs's answer on intent; clears: CXO, Docs. Render-time demote is my lane once CXO says yes.
