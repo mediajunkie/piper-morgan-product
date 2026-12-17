@@ -1,0 +1,52 @@
+PLANNED: 18 model calls on anthropic. Cap $0.36. Nothing has been sent yet.
+anthropic before this run: $6.44 of $10.00 today, $41.52 this month (no month line), all seats.
+SEED: made-up account, 2 projects and 17 to-dos removed
+COST: $0.1247 from the provider's token counts (18 calls, 129474 input and 3431 output tokens), against the $0.36 cap.
+PLANNED: 18 model calls on anthropic. Cap $0.36. Nothing has been sent yet.
+anthropic before this run: $6.30 of $10.00 today, $41.38 this month (no month line), all seats.
+SEED: made-up account, 2 projects and 17 to-dos removed
+COST: $0.1367 from the provider's token counts (18 calls, 128160 input and 3005 output tokens), against the $0.36 cap.
+PLANNED: 18 model calls on anthropic. Cap $0.36. Nothing has been sent yet.
+anthropic before this run: $6.56 of $10.00 today, $41.64 this month (no month line), all seats.
+SEED: made-up account, 2 projects and 3 to-dos removed
+COST: $0.1110 from the provider's token counts (18 calls, 127584 input and 2895 output tokens), against the $0.36 cap.
+PLANNED: 6 model calls on openai. Cap $0.30. Nothing has been sent yet.
+openai before this run: $2.10 of $4.00 today, $14.28 of $20.00 this month, all seats.
+SEED: made-up account, 2 projects and 17 to-dos removed
+COST: $0.1014 from the provider's token counts (6 calls, 38100 input and 615 output tokens), against the $0.30 cap.
+PLANNED: 18 model calls on anthropic. Cap $0.36. Nothing has been sent yet.
+anthropic before this run: $6.82 of $10.00 today, $41.91 this month (no month line), all seats.
+SEED: made-up account, 2 projects and 17 to-dos removed
+COST: $0.1333 from the provider's token counts (18 calls, 157356 input and 3452 output tokens), against the $0.36 cap.
+PLANNED: 18 model calls on anthropic. Cap $0.36. Nothing has been sent yet.
+anthropic before this run: $6.96 of $10.00 today, $42.04 this month (no month line), all seats.
+SEED: made-up account, 2 projects and 3 to-dos removed
+COST: $0.1230 from the provider's token counts (18 calls, 155466 input and 3143 output tokens), against the $0.36 cap.
+PLANNED: 18 model calls on anthropic. Cap $0.36. Nothing has been sent yet.
+anthropic before this run: $6.67 of $10.00 today, $41.76 this month (no month line), all seats.
+SEED: made-up account, 2 projects and 17 to-dos removed
+COST: $0.1517 from the provider's token counts (18 calls, 156042 input and 3088 output tokens), against the $0.36 cap.
+PLANNED: 18 model calls on openai. Cap $0.54. Nothing has been sent yet.
+openai before this run: $0.32 of $4.00 today, $12.50 of $20.00 this month, all seats.
+SEED: made-up account, 2 projects and 17 to-dos removed
+COST: $0.3209 from the provider's token counts (18 calls, 118380 input and 2493 output tokens), against the $0.54 cap.
+PLANNED: 18 model calls on openai. Cap $0.54. Nothing has been sent yet.
+openai before this run: $1.33 of $4.00 today, $13.51 of $20.00 this month, all seats.
+SEED: made-up account, 2 projects and 17 to-dos removed
+COST: $0.3871 from the provider's token counts (18 calls, 143868 input and 2739 output tokens), against the $0.54 cap.
+PLANNED: 18 model calls on openai. Cap $0.54. Nothing has been sent yet.
+openai before this run: $0.00 of $4.00 today, $12.18 of $20.00 this month, all seats.
+SEED: made-up account, 2 projects and 17 to-dos removed
+COST: $0.3179 from the provider's token counts (18 calls, 117246 input and 2480 output tokens), against the $0.54 cap.
+PLANNED: 18 model calls on openai. Cap $0.54. Nothing has been sent yet.
+openai before this run: $0.64 of $4.00 today, $12.82 of $20.00 this month, all seats.
+SEED: made-up account, 2 projects and 3 to-dos removed
+COST: $0.3115 from the provider's token counts (18 calls, 116760 input and 1956 output tokens), against the $0.54 cap.
+PLANNED: 18 model calls on openai. Cap $0.54. Nothing has been sent yet.
+openai before this run: $1.72 of $4.00 today, $13.90 of $20.00 this month, all seats.
+SEED: made-up account, 2 projects and 3 to-dos removed
+COST: $0.3806 from the provider's token counts (18 calls, 142248 input and 2501 output tokens), against the $0.54 cap.
+PLANNED: 18 model calls on openai. Cap $0.54. Nothing has been sent yet.
+openai before this run: $0.95 of $4.00 today, $13.13 of $20.00 this month, all seats.
+SEED: made-up account, 2 projects and 17 to-dos removed
+COST: $0.3830 from the provider's token counts (18 calls, 142734 input and 2619 output tokens), against the $0.54 cap.
