@@ -8,58 +8,49 @@ caption: ''
 
 *November 17 – December 3, 2026*
 
-
-
 After a long, strange winding road, the beta opened Oct 31. Then new invitations were on hold from Nov 4 and it was another month before I lifted that hold. Most of the active testers on the beta, even now, are me and agent team (not to take away from any of the beta testers who have ventured a toe in the water so far!).
 
 But even without too many outside human eyes on the experience yet, I am already learning a lot.
 
+# Unblocking the stream
 
-# The team can build way faster than I could review
+I've known I was the bottleneck for some time now, so we've put processes in place so that the web-testing agent (Web) can check routine things without waiting for me. But for a few days starting on November 17, after two updates to the beta, no agent read a signed-in page and no tests that would require using API credits ran. 
 
-I've known I was the bottleneck for some time now. We've put processes in place so that the web-testing agent (Web) can check routine things without waiting for me but for a few days starting on November 17, after two updates to the beta, no agent read a signed-in page and no tests that would require using API credits ran. A setup step that was "lined up" finally happened on Friday, after which the paid-for tests began, but still it was another two days before Web finally signed in after a restart that no agent had thus far realized was needed. [Comms: my language in this paragraph is cumbersome. Can you help rephrase is shorter sentence using more plain English?]
+A setup step that was "lined up" finally happened on Friday, after which the paid-for tests began, but still it was another two days before Web finally signed in after a restart that no agent had thus far realized was needed. [Comms: my language in this paragraph is cumbersome. Can you help rephrase is shorter sentence using more plain English?]
 
-- The same day: five promotions, ten issues filed, six closed. Watching real pages moves faster than reading code
+After that the beta was updated (or a build was "promoted" to beta, as the team likes to say) five times in one day, and the testing yielded ten new issues opened and six properly closed. 
 
-# Beat 3: Words that never reached the page (Nov 24)
+Enabling the agent to work with real pages moves much faster than trying to verify things by reading the code.
 
-- Thirteen setup error lines the experience lead had carefully worded never appeared: the app swapped every unmarked server error for one generic line
-- Found only by rendering the real page. Each fix exposed the next layer
-- Lead's rule: a claim from an agent's report is not a render
-- One sentence is enough here if you use this as an insight later (it's candidate 3 in the mining pass)
+For example, the user experience agent (CXO) had proposed thirteen error messages for the setup flow, but the app instead delivered a single generic line intended for "unmarked" server errors. Seeing this happen on the real page made the error plain to the testing agent and led to a series of deeper investigations as each fix exposed the next layer of the problem (a sort of "ad hoc" application of the Five Whys ethos our process favors).
 
-# Beat 4: Your Thanksgiving sitting (Nov 26)
+# Oddly productive on a holiday.
 
-- 10:17 to 13:03, you ran a list of steps only your hands could do, each relayed by Exec and checked by two or three agents within minutes
-- 11:36: the GitHub connection ended "Connected, Test Passed", the first real end-to-end connect
-- You also ruled sprint 3's dates and the password rule (length only, 15 characters minimum)
+The morning of Thanksgiving (November 26 this year) I found myself suddenly free of a lot of other busy work and priorities and was able to dedicate a few hours, on and off, to clearing a backlog of items on this project that had been waiting for my attention, the things that really only I can do with my own two hands.
 
-# Beat 5: Invitations first (Nov 27)
+At the end of this sitting the newly rebuilt GitHub connection successfully connected and passed a verification check, the first real end-to-end connect with this architecture.
 
-- Your 11:12 answers: invitations first, finish the GitHub move, Ship theme "Signed In"
-- Both test paths were served the same afternoon on fresh test accounts (a project with tasks, and a repository's issue)
-- That evening: the first of three invitation-hold items closed (narrower GitHub access)
-- Within the hour, an agent filed a defect in that very change
+I also locked down the cadence for our two-week sprints (based on our existing Friday-to-Thursday weeks), and decreed that Piper Morgan passwords would have only a length requirement (a 15-character minimum).
 
-# Beat 6: The prompt testers actually get (Nov 28 to 29)
+I clarified upcoming priorities (invitations first, then finish the GitHub move) and by that evening we had closed the first of three key items keeping the beta-invitation on hold (narrower GitHub access).
 
-- A day of prompt tuning had measured your own long setup (7,671 characters), not the short neutral one a tester gets (830)
-- On the tester's version, the problem turn failed every time. Two lines describing what Piper can do with GitHub fixed it
-- Arch's rule: name the account and the setup length before quoting any result
-- Also a candidate insight (mining pass 2). Pick one home for the full story
+[Comms: let's save this for an insight story: The prompt testers actually get (Nov 28 to 29) - A day of prompt tuning had measured your own long setup (7,671 characters), not the short neutral one a tester gets (830) - On the tester's version, the problem turn failed every time. Two lines describing what Piper can do with GitHub fixed it - Arch's rule: name the account and the setup length before quoting any result]
 
-# Beat 7: The GitHub App lands, and one item holds the door (Dec 1 to 3)
+# Battening down the hatches
 
-- Dec 1: the last steps of the GitHub move. A check found a test connector had consented as your own account, and you redid it at 11:09
-- 23:06 Dec 1: the GitHub App item closed. Two of three invitation-hold items are now done
-- What's left: one public front door (one beta address, the old alpha address forwarding to it)
-- Dec 3: a fix landed for two Piper accounts sharing one GitHub login (20:10), and you said yes to promoting it at 22:02
+Testing found some more issues (a test connector inheriting access from my own account, for example) and it took a few more days to close the second of those three blockers and the GitHub App issue as a whole, and until December 3 before we had address a fix lfor two Piper accounts sharing one GitHub login.
 
-# Beat 8: What it's teaching
+At the end of this period, that just left consolidating on the beta address (beta.pipermorgan.ai) and ensuring that the legacy alpha address forwards to it. After we got that done, I would feel comfortable inviting the folks on the waiting list and updating the existing beta testers as to what we had learned so far.
 
-- Measure what the user gets: the real page, the real account, the real prompt
-- Your hands set the pace, and the team learned to queue work for your sittings instead of working around you
-- Your own lesson, if you have one, from watching the beta through test accounts before inviting anyone
+# What we're learning so far
+
+1. There is no substitute for looking at what the user is going to get: the real page, a real account, the actual prompt
+2. My hands sets the pace for this project, so the team queues the work up for me to expedite when I have time to sit still.
+3. Hosting a multi-tenant site requires a real commitment to data isolation, privacy, and security, and this matters more than any short-term deadline or goal.
+
+In our next installment we'll get that beta open again and I hope start learning a lot more. We have beta testers interested in evaluating Piper Morgan for team adoption and I don't know if I'm more overwhelmed by the fear of letting folks down or by my budding suspicion that what I've been working on here for the past year and a half might be getting closer to ready for prime time (seaworthy? street legal?) than I had allowed myself to believe.
+
+More to come!
 
 ---
 

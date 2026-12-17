@@ -6088,8 +6088,6 @@ class IntentService:
             # Get closed issues from the past 7 days
             from datetime import datetime, timedelta, timezone
 
-            from services.integrations.github.read_failed import GitHubReadFailed
-
             try:
                 closed_items = await github_router.get_closed_issues(limit=50, user_id=_user_id)
             except GitHubReadFailed as rf:
@@ -6107,7 +6105,8 @@ class IntentService:
                         "GitHub isn't connected yet. Connect it in Settings → Integrations, "
                         "and I can show you what shipped."
                         if rf.reason is None and rf.detail == "no_credential"
-                        else f"I couldn't read {rf.repo or 'the repository'} with this "
+                        else rf.reconnect_line()  # issue 2682: stale grant, as on every ask
+                        or f"I couldn't read {rf.repo or 'the repository'} with this "
                         "account's GitHub connection, so there's nothing to report yet."
                     ),
                     intent_data={
