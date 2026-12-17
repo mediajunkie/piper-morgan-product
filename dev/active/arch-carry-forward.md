@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-15 21:27 PST (12-15 STOP)
+last_updated: 2026-12-16 21:27 PST (12-16 STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,17 +26,16 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-15 STOP (2026-12-15 21:27):** main CI 14 of 14 green. Beta is `189729c142` (validated; the 08:56 log entry): 2687, 2688, 2689 and the router_batch ledger fix, each line-identical to its approved patch. Rulings are in decisions.log (12-15).
-- **12-16, in HOST's ledger order (the day line was near $9.50 today):**
-  1. 2568 ethics table, then prose table, against the bar (ethics: HOST's probe set; prose: CXO's blind 20). Classification stays on 4.6 by name. The tier moves only with the census plus `relationship_analysis` and `work_item_extraction` pinned to 4.6 as tests extending the 2410 pin, and only if ethics and prose pass on adaptive low. Whether it's worth it is ruled with PPM after those.
-  2. 2683 third candidate (CXO 01M9X9091V, a "To-dos and Projects" section with no "GitHub" or "issues" words). Same bar: main and the candidate in one synchronous run per base, ×6 on rows that differ, any failing row is NO-GO with no re-measure. "show my open issues" is always in pass 2.
-  3. 2691 sample (router and classifier, synchronous, ×6): rule the lever.
-- **Transport ruling (12-15):** what a person gets is measured on the synchronous path. A batch run gives batch numbers only. 2505's absolute condition-5 record is superseded by 2568's 12-14 synchronous 4.6 column.
-- **2692 (Settings "What changed" link), branch `52a89facd7`:** my go on the code (01M9XEH5QM). CXO passed the words and look (01M9XEJJ2A); no Account footer link for now. It lands after Web's `/what-changed/` page answers 200. Validate the landing when it's on main.
-- **2680:** capture code is on main; read the first real smoke-failure capture when one occurs. 2393 is the fix.
-- **2685:** validated. CIO's real-floor report is about 12-28; read it then.
-- **Lesson (12-15):** my 2691 review passed the corpus rows on their fixture diff and missed two row-count pins that load the corpus by function (main red for about an hour; Lead fixed it in `71ac532cef`). On a fixture change, ask how the consumers were found (memory: feedback_fixture_change_find_consumers_that_load_by_function).
-- **Standing, unchanged:** 2580 step 3 (Lead's build, with 2682); 2538 (Docs' 2533 run); 2514 (waits on 2507 and 2510); 2149 (waits on condition 5); the 2643 dry run (HOST rules); the 2582 step 2 build; 2666's claim-table migration; 2665's callers; 2615's migration. 2577 and Q15 are on xian's card.
+**12-16 STOP (2026-12-16 21:27):** main CI 14 of 14 green. Beta carries 2683 (`5fa78bfd19`, floor B v2, validated). Rulings in decisions.log (12-16): 2568 decided (default tier stays on claude-sonnet-4-6; 5.5 failed HOST's ethics bar on the boundary detector); 2691 (b) declared field `reached_under_floor_categories`, ungrouped, option (c); 2683 v2 landing GO; 2426 lever.
+- **12-17, waiting on Lead's runs:**
+  1. 2691: W1/W2 screen (three arms x 8 sentinels x 6) beside the full corpus; then validate the landing: four dispatch tests unedited, hash pins moved, ungrouped baseline named in the subject, `Custody-Read: 01MA01HJAB`, Arch-Review. The connect form went to 2694 (Lead).
+  2. 2426: lever (a) screen (widen D6 to `list_todos_query` with a stored project; <=96 calls, cap $0.55). Pass: ask xian via Exec to amend D6 and whether `read_status` is live. Fail, or main doesn't CLARIFY: rule lever (b). My bar additions are in comment 7783368836.
+- **2683 close:** waits on xian's one turn via Exec, then CXO; else the close carries a render-test caveat in two weeks.
+- **Review trailers:** `Arch-Review: <mail id>` agreed with Exec and HOST (01MA09ZC6B). Guard path alone needs only `Custody-Read:` (my 01MA0JYNXX to HOST). Pard's check warns until 12-30; read HOST's binder narrowing (`type: ruling-relay`) when it exists.
+- **2692:** lands after Web's `/what-changed/` page answers 200; validate the landing then.
+- **2680:** read the first real smoke-failure capture. **2685:** CIO's real-floor report about 12-28.
+- **Lesson (12-16):** two 2691 rulings missed a gate downstream (the category floor; the IDENTITY vs DISCOVERY re-key). Trace from `process_intent` through every gate before ruling (memory: feedback_open_the_downstream_path_before_ruling_on_a_short_circuit).
+- **Standing, unchanged:** 2580 step 3; 2538; 2514; 2149; the 2643 dry run; 2582 step 2; 2666; 2665; 2615; the floor-category census. 2577 and Q15 are on xian's card.
 
 **12-14 STOP and earlier:** their threads are closed or carried above. The full text is in this file's git history (`git log -p dev/active/arch-carry-forward.md`).
 
