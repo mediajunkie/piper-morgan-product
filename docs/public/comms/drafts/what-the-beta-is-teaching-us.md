@@ -17,9 +17,8 @@ But even without too many outside human eyes on the experience yet, I am already
 
 # The team can build way faster than I could review
 
-I've known I was the bottleneck for some time now. We've put processes in place so that the web-testing agent can check routine things without waiting for me but for a few days starting on November 17, after two updates to the beta, no agent read a signed-in page and no tests that would require using API credits ran. A setup step that should have been underway was "lined up" and never started, so it moved to Friday
-- Nov 20: that step ran, 09:49 to 11:12. Paid test runs began. Still no signed-in reads
-- Nov 22, 07:06: the web-testing agent signed in after about 36 hours blocked. The blocker was a restart nobody had been named to do, and once found it took minutes
+I've known I was the bottleneck for some time now. We've put processes in place so that the web-testing agent (Web) can check routine things without waiting for me but for a few days starting on November 17, after two updates to the beta, no agent read a signed-in page and no tests that would require using API credits ran. A setup step that was "lined up" finally happened on Friday, after which the paid-for tests began, but still it was another two days before Web finally signed in after a restart that no agent had thus far realized was needed. [Comms: my language in this paragraph is cumbersome. Can you help rephrase is shorter sentence using more plain English?]
+
 - The same day: five promotions, ten issues filed, six closed. Watching real pages moves faster than reading code
 
 # Beat 3: Words that never reached the page (Nov 24)
