@@ -65,6 +65,8 @@ CASES = (
     ("scoped", "show me the todos in the Launch project", "list_todos_in_project"),
     ("pending", "what todos are pending?", "list_pending_todos_unrailed"),
     ("pending2", "what's pending?", "list_pending_todos_unrailed"),
+    # Issue 2698: a floor turn that is not about stored data (the directive's case 4).
+    ("neighbour", "what makes a good sprint retro?", "explain_retro_practice"),
 )
 PROJECTS = ("Launch", "Website")
 TODOS = (
@@ -89,15 +91,20 @@ parser.add_argument(
 parser.add_argument("--dry-run", action="store_true")
 # Issue 2698: an account above the gather's cut, and a subset of the cases.
 parser.add_argument(
-    "--todos", type=int, default=len(TODOS), help="open to-dos to seed (the first four are fixed)"
+    "--todos",
+    type=int,
+    default=len(TODOS),
+    help="open to-dos to seed (the first four are fixed, fewer takes the first N)",
 )
 parser.add_argument("--cases", default=None, help="comma-separated case keys to run (default: all)")
 args = parser.parse_args()
-if args.todos < len(TODOS) or args.todos > 40:
-    raise SystemExit(f"REFUSED: --todos takes {len(TODOS)} to 40")
+if args.todos < 1 or args.todos > 40:
+    raise SystemExit("REFUSED: --todos takes 1 to 40")
+_FIXED = len(TODOS)
+TODOS = TODOS[: args.todos]
 TODOS = TODOS + tuple(
     (PROJECTS[k % len(PROJECTS)], f"measure-2683 extra task {k + 1}")
-    for k in range(args.todos - len(TODOS))
+    for k in range(max(args.todos - _FIXED, 0))
 )
 if args.cases:
     _keys = [k.strip() for k in args.cases.split(",") if k.strip()]
@@ -230,6 +237,7 @@ async def _run() -> None:
                     "says_all": "These are all your pending to-dos" in block,
                     "says_n_of_m": "of your" in block and "pending to-dos, across" in block,
                     "context_chars": len(block),
+                    "context_sha": __import__("hashlib").sha256(block.encode()).hexdigest()[:12],
                 }
             )
             if args.dry_run:
