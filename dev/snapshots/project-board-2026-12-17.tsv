@@ -2210,7 +2210,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2420	CLOSED	Production		Integration follow-ups to 2418 and 2419: one list of Settings sub-path places; filter the floor's 'What chat reads' list through offered_connectors()	UX		COMPLETED
 2422	CLOSED	Ongoing		FLY-AUDIT: Weekly Docs Audit - 2026-11-23	documentation,fly-audit,maintenance,weekly-audit		COMPLETED
 2423	OPEN	Production	PROD-CONVO - Conversation Reliability	Status turn with GitHub content: the output seam's say-it-again rewrite on a block turn (connected case of 2415 and 2416; mechanism A, held)	owner:ppm		
-2424	OPEN	Production	PROD-CONVO - Conversation Reliability	list_todos_query ignores the router's project arg: 'show me the tasks in the Launch project' would show every todo	owner:arch		
+2424	OPEN	Production	PROD-CONVO - Conversation Reliability	list_todos_query ignores the router's project arg: 'show me the tasks in the Launch project' would show every todo	owner:lead		
 2425	CLOSED	Production		Router: 'add a task to my/the <project> project' reaches create_todo with the project arg (split from 2411 after the candidate's NO-GO)			COMPLETED
 2426	OPEN	Production	PROD-CONVO - Conversation Reliability	[UX] "Show me the todos in the Launch project" asks which project, after the person named it	UX,owner:arch		
 2427	CLOSED	Production		[UX] Adding a todo with no project says it was added twice and ends on a generic offer (code-written, three sentences)	UX		COMPLETED
@@ -2476,3 +2476,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2692	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Settings footer: a "What changed" link to the site page (2439 reach, the in-app half)	UX,owner:lead		
 2694	OPEN	Production	PROD-CONVO - Conversation Reliability	UX: 'can you connect to GitHub?' gets a capabilities overview where a one-sentence state answer reads better	UX,owner:lead		
 2695	OPEN	Production	PROD-CONVO - Conversation Reliability	router_project_name reads only 'project'; the router sometimes writes 'project_name', so 2301's to-do block drops	owner:lead		
+2696	OPEN	Production	PROD-HONESTY - Failed Reads Say So	UX: 'Notion isn't available in this beta' says 'You can connect GitHub' when GitHub needs reconnecting	UX,owner:lead		
