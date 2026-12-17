@@ -4771,7 +4771,10 @@ def register_default_workflows() -> None:
         ),
         (
             _qentry(
-                run_todo_query_workflow,
+                # Issue 2424: ``list_todos_query`` with a router ``project`` arg shows
+                # that one project's open to-dos (or asks 2413's question); every
+                # other turn on these keys reaches run_todo_query_workflow unchanged.
+                _ptr.run_list_todos_query_workflow,
                 "todo list/next query via action dispatch",
                 # effect: READ — delegates to _handle_execution_intent, but the
                 # ONLY actions registered on this entry (list_todos_query /

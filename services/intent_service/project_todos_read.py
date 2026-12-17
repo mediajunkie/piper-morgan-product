@@ -209,6 +209,66 @@ async def run_list_project_todos_workflow(
     )
 
 
+# Issue 2424 (Arch 2026-12-17, mails 01MA2829FA and 01MA29DFR6; CXO 01MA27Z6FJ): the
+# to-do LIST read uses the project the router supplied. Measured 12-17: for "show me the
+# todos in my Launch project" main's router names ``list_todos_query`` with
+# ``project=Launch`` 6 of 6, and nothing on the list read consumed it, so the person got
+# their whole list where they asked for one project's.
+LIST_TODOS_OP = "list_todos_query"
+
+
+async def run_list_todos_query_workflow(
+    session_id: str,
+    user_id: Optional[str] = None,
+    context: Optional[Dict[str, Any]] = None,
+) -> Any:
+    """Rail entry for the to-do list reads. effect: READ.
+
+    Only ``list_todos_query`` with a project arg is handled here; every other turn
+    (the other two keys, no arg, an arg the word guard drops, no principal) is today's
+    list read, unchanged. The project is the router's arg through the ONE reader
+    (``todo_project_attach.resolve``: ``router_project_name``, then ``lookup``), as
+    2301. Nothing reads a name out of the person's words (ADR-080).
+
+    - exactly one match: 2301's render of that project's open to-dos;
+    - none or several: 2413's question and lines, byte for byte, by calling its entry;
+    - the project read failed: 2413's couldn't-check line and nothing else. Never the
+      whole list, which would present every project's to-dos as the one asked for."""
+    from services.intent_service.workflow_entries import run_todo_query_workflow
+
+    ctx = context or {}
+    intent = ctx.get("intent")
+    intent_service = ctx.get("intent_service")
+    if (
+        intent is None
+        or intent_service is None
+        or getattr(intent, "action", None) != LIST_TODOS_OP
+        or _attach.router_project_name(intent) is None
+    ):
+        return await run_todo_query_workflow(session_id, user_id, context)
+    from services.intent.intent_service import _coerce_todo_principal
+
+    todo_user = _coerce_todo_principal(user_id)
+    if not todo_user:
+        return await run_todo_query_workflow(session_id, user_id, context)
+    category = getattr(getattr(intent, "category", None), "value", None) or _CATEGORY
+    data: Dict[str, Any] = {"category": category, "action": LIST_TODOS_OP}
+    try:
+        resolution = await _attach.resolve(intent, todo_user)
+    except (SQLAlchemyError, OSError) as e:
+        logger.error("list_todos_project_read_failed", error=str(e))
+        return _result(PROJECTS_READ_FAILED_LINE, {**data, "project_lookup_failed": True})
+    if resolution is None or resolution.one is None:
+        logger.info(
+            "list_todos_project_not_one",
+            matches=len(resolution.matches) if resolution is not None else 0,
+        )
+        return await run_list_project_todos_workflow(session_id, user_id, context)
+    shown = await _show_todos(intent_service, session_id, todo_user, resolution.one)
+    logger.info("list_todos_project_shown")
+    return _result(shown, {**data, "project_id": resolution.one.id})
+
+
 async def _show_todos(
     intent_service: Any, session_id: Optional[str], todo_user: Any, project: Any
 ) -> str:
