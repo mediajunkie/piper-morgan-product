@@ -3627,12 +3627,17 @@ class TodoIntentHandlers:
         router returns that is NOT here is thrown away by this path today (``due`` is
         one), so nothing may treat it as kept. Add a key here in the commit that makes
         the handler consume it."""
-        from services.intent_service.todo_project_attach import ROUTER_PROJECT_ARG
+        from services.intent_service.todo_project_attach import ROUTER_PROJECT_ARGS
 
-        return TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS + (
-            TodoIntentHandlers.ROUTER_TODO_ITEMS_KEY,
-            TodoIntentHandlers.ROUTER_TODO_TARGETS_KEY,
-            ROUTER_PROJECT_ARG,
+        # Issue 2695: the project reader takes ``project`` then ``project_name``, so
+        # both are consumed here.
+        return (
+            TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS
+            + (
+                TodoIntentHandlers.ROUTER_TODO_ITEMS_KEY,
+                TodoIntentHandlers.ROUTER_TODO_TARGETS_KEY,
+            )
+            + ROUTER_PROJECT_ARGS
         )
 
     @staticmethod
