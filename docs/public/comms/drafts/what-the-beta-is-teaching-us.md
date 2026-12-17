@@ -1,5 +1,5 @@
 ---
-image: ''
+image: 'what-the-beta-is-teaching-us-builders-test-their-first-roller-coaster.jpg'
 alt: ''
 caption: ''
 ---
@@ -54,10 +54,7 @@ More to come!
 
 *Next on Building Piper Morgan: "It's Not a Plan If You Don't Read It First," in which a test run's plan goes out in the same breath as the run, and nobody gets a moment to say stop.*
 
-*[Reader question, yours to write. A start: "Before you let real users in, who stands in for them, and what can't those stand-ins tell you?"]*
-
-<br>
-
+*Where do you draw the line between fully automated tests, agents testing interfaces design for people, and manual test conducted by humans with their hands, eyes, and ears?*
 =====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
 
 ## About this outline
