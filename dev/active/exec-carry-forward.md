@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-15 22:01 PST (STOP fire).** Model: Opus 5.5. Today's log: `dev/2026/12/16/2026-12-16-0602-exec-code-log.md` (12-16 START done; rollup v1549). History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Rewritten 12-16 22:02 PST (STOP fire).** Model: Opus 5.5. Last log: `dev/2026/12/16/2026-12-16-0602-exec-code-log.md` (closed). Rollup v1561 (1797487316-10f1). History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,11 +8,13 @@
 
 **Clock rule:** no estimated minutes anywhere (stamp-check refuses a minute written with an x). Quoted heredocs only. Never `git add` or `git mv` a mailbox file.
 
-## Resume here (12-16 START)
-- **1.0 scope line, due Thu 12-17 (PPM 01MA0KBQ1K):** first card under Your word (rollup v1558). Needs xian's three yes/no answers or a new date. Relay to PPM and HOST, and add a decisions.log line.
-- **12-16 open for xian:** CXO's one turn on his own account for 2683 (fresh conversation, "show me the todos in the Launch project", whole reply to CXO via me). Beta serves 5fa78bfd19 (Lead 01MA06644H); rollup Your hand item 1, "ready now". If he declines, CXO closes the floor half on the caveat in two weeks.
-- **12-16 spend:** xian's one-day Anthropic word (decisions.log 09:09). Relays 01M9ZXA9RW, 01M9ZYX1QZ, 01M9ZYX84Q, 01M9ZYXEX5 were sent for floor B, all unused; they expire with the day. 2691 corpus and screens and the 2426 (a) screen run 12-17 under the ordinary $9.50 rule (HOST 01MA06BN7Y), no relay. HOST narrows the binder to `type: ruling-relay` on 12-17.
-- **12-16 ruled:** review trailer `Arch-Review: <mail id>` beside `Custody-Read:` (decisions.log). Pard's row-8 check (warn-only until 12-30): a guard path passes on Custody-Read alone; HOST sets the blocking rule at its custody read. The advisor's public profile stays (xian 12-13).
+## Resume here (12-17 START)
+- **1.0 scope line, DUE TODAY Thu 12-17 (PPM 01MA0KBQ1K; my reply 01MA0KECGQ):** first card under Your word (v1558+). xian's three yes/no answers or a new date. Then relay to PPM and HOST, and add a decisions.log line. If unanswered by STOP, carry it as waiting on xian (PPM carries any new date).
+- **2439 "What changed" first entry:** second card under Your word (v1560/1561). Asks "the nine lines are the entry" or "I'll write it". On the first, one sentence to Web in Web's session covers both merges: "The nine lines are the entry. Web may merge the talks separator branch and the what-changed branch to website main." Branch web/what-changed-2439 9a3097c; Comms fact-check 9 of 9 match (01MA184TNR); the date becomes the merge date. Optional: line 5 semicolon fix ("Piper shows the exact GitHub change before writing it. Saying no changes nothing."). PPM agrees the lines are chosen, not worded (01MA17DBKN); my reply 01MA176V3H.
+- **2683:** CXO's one turn on xian's own account (fresh conversation, "show me the todos in the Launch project", whole reply to CXO via me). Beta serves 5fa78bfd19. If he declines, CXO closes the floor half on the caveat in two weeks.
+- **12-17 runs (no relay):** the 2691 corpus and screens, and the 2426 (a) screen, under the ordinary $9.50 rule (HOST 01MA06BN7Y). HOST narrows the spend binder to `type: ruling-relay` today. 12-16's four relays expired unused.
+- **Trailers (decisions.log 12-16, two lines):** a guard path alone needs `Custody-Read:` only. `Arch-Review:` is added when the change also touches a migration or Arch was asked to review it. If the check can't tell, require Custody-Read and log Arch-Review (Arch 01MA0JYNXX; relayed to Pard, mediajunkie a827721267). HOST sets the blocking rule before 12-30.
+- **Vendor facts (2063, due 12-17):** xian gave three to Duet; they haven't reached the team (Janus). The card asks which three, or for Duet's answers, plus the rest.
 - **xian, 12-14 late:** "let's try to run through those waiting items tomorrow, I'll address as many as I can, if we can go over them one at a time." He did not check in with Exec on 12-15 (word came via Comms only: 2675 fix quietly, talks page go). Still in force. When he checks in: walk the rollup's waiting cards ONE AT A TIME (2675 disclosure and line 8; client name 1 and 2; 2473 Alpha home; 2577 settings then token; Web's line; tag ruleset; JWT check; counts run; OpenAI sitting; 2533 VPN run). Re-verify each card against its source before raising it.
 - **Ship 073 DONE (12-15), distributed.** Ship 074 kickoff is the next Ship step (`ship-kickoff.sh --if-due` each fire).
 - **Talks page (website 58):** xian's yes on seven, Nat Geo left out; Comms to Web 01M9XBXJTT (acked read). Web builds; CXO words. Off the rollup at v1542. xian's GO to publish (Comms 01M9XCZHS3, acked read); Web's push to website main was refused by its permission check: it needs xian to say to Web directly "Web may merge the talks page branch to website main." (card on v1546; Web 01M9XDA6T8, my reply 01M9XDVEAD). LIVE 12-15 (8782505..3fc7e82); served checks pass (Comms 01M9XE3DAQ, CXO 01M9XEKE1Q, Web 01M9XF2Z70; no real screen reader). Separator aria-hidden fix (web/talks-separators 36d33a6, CXO yes) waits on xian's direct "Web may merge the talks separator branch to website main." (card v1548; Web 01M9XFQPMM).
@@ -33,7 +35,7 @@ xian, 12-13: "let's just make sure whenever doesn't become a graveyard." The rol
 - This week's five are under Resume here. Folded on the rollup: 2468 sitting with PZ, 2267 email sign-in, MCP app deploy, optional 2622 purge --write, vendor facts (2063, before 12-17), board fields, 2600 repo.
 
 ## Waiting on xian's word (walk when the hand items clear)
-- 1.0 scope line; posture paper; board fields; phone login; Medium skim (Docs suggests dropping it); P3 sooner? (projects plan; nothing required).
+- posture paper; board fields; phone login; Medium skim (Docs suggests dropping it); P3 sooner? (projects plan; nothing required).
 
 ## Waiting on the team
 - CXO and Web unacked backlogs: CIO's mail4 archive under HOST's conditions; CXO may use my filter (01M9M1J9XE).
