@@ -1980,6 +1980,15 @@ class ConversationalFloor:
                         " (an item also listed under DUE REMINDERS above is "
                         "a 'reminder' — see that block)"
                     )
+                # Issue 2698 (Arch 01MA2K5J7VVDN7661WCKJAQE2X): the gather hands the
+                # floor a cut of the list with the true count. Say so, for every floor
+                # turn, as the priorities block does.
+                _shown, _total = unrun_listed_and_total(domain_context)
+                if _total > _shown:
+                    header += (
+                        f" (that is the first {_shown} of {_total} — do not "
+                        "present it as all of them)"
+                    )
                 lines.append(header + ":")
                 # Items indent under the section header (#1569 sectioning);
                 # the "Pending todo" per-item shape is unchanged.

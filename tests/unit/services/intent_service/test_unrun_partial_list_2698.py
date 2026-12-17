@@ -97,3 +97,38 @@ class TestWhatTheFloorIsTold:
     def test_no_marker_no_directive_at_any_count(self):
         text = _render({"pending_todos": _todos(5), "pending_todo_count": 17})
         assert "LOOKUP NOT RUN THIS TURN" not in text
+
+
+class TestTheHeaderOnEveryFloorTurn:
+    """Arch's item 1: with or without 2683's marker, the list's header says when it is
+    a cut. The same comparison as the directive's."""
+
+    NOTE = "(that is the first 5 of 17 — do not present it as all of them)"
+
+    def test_a_cut_is_said_without_the_marker(self):
+        text = _render({"pending_todos": _todos(5), "pending_todo_count": 17})
+        assert (
+            f"- PENDING TODOS (17) — from the user's todo list; call each one a 'todo' {self.NOTE}:"
+            in text
+        )
+
+    def test_a_cut_is_said_with_the_marker(self):
+        text = _render({unrun.MARKER: True, "pending_todos": _todos(5), "pending_todo_count": 17})
+        assert self.NOTE in text
+
+    @pytest.mark.parametrize("n", [1, 3, 5])
+    def test_a_whole_list_has_no_note(self, n):
+        text = _render({"pending_todos": _todos(n), "pending_todo_count": n})
+        assert "do not present it as all of them" not in text
+        assert f"- PENDING TODOS ({n}) — from the user's todo list; call each one a 'todo':" in text
+
+    def test_todos_moved_to_reminders_are_not_a_cut(self):
+        text = _render(
+            {
+                "pending_todos": _todos(3),
+                "pending_todo_count": 5,
+                "pending_todos_in_reminders": 2,
+                "due_reminders": ["a", "b"],
+            }
+        )
+        assert "do not present it as all of them" not in text
