@@ -61,3 +61,5 @@ Edit by hand with `Edit`, not a script. After any edit run both: `bash scripts/a
 | served-2701 | Filed 2026-12-17 | 2701 (write asks on a cutover connection say the stale line; owner:lead): after its build and a promotion Web reads five write asks on the same account; I judge; create must check the connection before it drafts |
 
 | served-2701-confirm | Filed 2026-12-17 | 2682 closed 12-17 (served d04d5a9b40). 2701 built half (058ce6acc1) passes; second half: create/update confirm builders ask yes/no before the reconnect line; Arch rules shape; served read of six asks plus a fully specified create and update, all cutover line with no yes/no question |
+
+| served-2702 | Filed 2026-12-17 | 2702 (create/update confirm builders ask yes/no before the reconnect line; owner:lead); after its build and promotion Web reads a fully specified create and update; both must give the cutover line and no yes/no |
