@@ -86,6 +86,9 @@ Lead proposes the exact expiry in the build read. The rule is that a topic switc
 - Known limit: the corpus holds no positive row, so only the sentinel shows the good. The sentinel is a phase-2 armed-state corpus row with a `stored_projects` field.
 - Conforms read by Arch: branch `1d7803e88e` (decisions.log 2026-11-27).
 
+**D6 amendment (issue 2426; ACCEPTED 2026-12-18 on xian's word, relayed by Exec 01MA529Y22: "I also agree with the change to 2426").** The project consult may also accept a second answer that names `list_todos_query` with a `project` arg matching exactly one stored project (case ignored) among those shown. Everything else in D6 holds unchanged: the conditions under which the consult fires, the one extra call, the `STORED PROJECTS` line, the ceiling, and the first CLARIFY kept byte for byte on anything else. The accepted answer is a read. It goes to the 2424 handler, which resolves the name itself (`router_project_name`, then the lookup) and shows that project's open to-dos, or 2413's question when the name doesn't resolve. The amendment adds no write path. A name that doesn't match exactly one shown project still gets the which-project question.
+- Screen, 12-17 (Lead, `dev/2026/12/17/2426-screen/consult.md`): the consult names `list_todos_query` project=Launch 6 of 6, and no neighbour moved. The amendment lands with no other change; 2424 is already on main.
+
 ## Acceptance (the screen, preregistered before any run)
 
 It's a Rule 7 screen, run under two conditions:
