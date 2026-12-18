@@ -180,29 +180,50 @@ def test_rows_are_the_persons_own_wherever_the_table_has_an_owner_column():
     not the person's data."""
     wrong = []
     for table in inv.export_tables():
-        has_owner = any(inv.is_owner_column(name) for name in _columns(table))
+        has_owner = any(
+            inv.is_owner_column(name) and (table, name) not in inv.ACTOR_COLUMNS
+            for name in _columns(table)
+        )
         expected = inv.ROWS_OWNER if has_owner else inv.ROWS_SCOPE
         if inv.EXPORT[table].rows != expected:
             wrong.append((table, inv.EXPORT[table].rows, expected))
     assert wrong == []
     by_scope = sorted(t for t in inv.export_tables() if inv.EXPORT[t].rows == inv.ROWS_SCOPE)
-    assert by_scope == ["conversation_turns", "items", "users"]
+    assert by_scope == [
+        "conversation_links",
+        "conversation_turns",
+        "items",
+        "project_repository_links",
+        "users",
+    ]
 
 
-def test_a_column_naming_who_did_it_is_dropped_unless_it_is_the_tables_only_owner_column():
+def test_a_column_naming_who_did_it_is_never_exported():
+    """Arch (2026-12-18, 01MA4WRDCZ): a column that records who acted is not ownership.
+    Every owner-named column ending in ``_by`` on an exported table is dropped."""
     kept = []
     for table in inv.export_tables():
-        owner_columns = [n for n in _columns(table) if inv.is_owner_column(n)]
-        for name in owner_columns:
-            if name.endswith("_by") and name not in inv.excluded_columns(table):
-                kept.append((table, name, len(owner_columns)))
-    # Each of these is the one column that says whose the row is, so it is the person.
-    assert kept == [
-        ("conversation_links", "created_by", 1),
-        ("project_repository_links", "linked_by", 1),
-    ]
+        for name in _columns(table):
+            if inv.is_owner_column(name) and name.endswith("_by"):
+                if name not in inv.excluded_columns(table):
+                    kept.append((table, name))
+    assert kept == []
     assert inv.excluded_columns("list_items")["added_by"] == inv.NAMES_SOMEONE_ELSE
     assert inv.excluded_columns("user_api_keys")["created_by"] == inv.NAMES_SOMEONE_ELSE
+
+
+def test_the_actor_columns_are_real_dropped_and_their_tables_export_by_scope():
+    assert inv.ACTOR_COLUMNS == {
+        ("conversation_links", "created_by"),
+        ("project_repository_links", "linked_by"),
+    }
+    for table, name in inv.ACTOR_COLUMNS:
+        assert name in _columns(table)
+        assert inv.excluded_columns(table)[name] == inv.NAMES_SOMEONE_ELSE
+        assert inv.EXPORT[table].rows == inv.ROWS_SCOPE
+        # The erase plan reaches the table through a parent, never by this column.
+        steps = [s for s in inv.PLAN if s.table == table]
+        assert steps and all(":uid" not in s.where for s in steps)
 
 
 def test_slack_identities_holds_no_token():

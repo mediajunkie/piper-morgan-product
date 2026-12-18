@@ -353,7 +353,13 @@ def _in_full(note: str = "", rows: str = ROWS_OWNER) -> ExportDisposition:
 
 EXPORT: Dict[str, ExportDisposition] = {
     # --- conversations ---
-    "conversation_links": _in_full(),
+    "conversation_links": ExportDisposition(
+        exported=True,
+        rows=ROWS_SCOPE,
+        drop=(("created_by", NAMES_SOMEONE_ELSE),),
+        note="created_by records who or what made the link (a user or the system), not "
+        "whose the row is. The row is the person's through their conversation",
+    ),
     "conversation_turns": _in_full("encrypted at rest; exported as readable text", rows=ROWS_SCOPE),
     "conversational_memory_entries": _in_full(),
     "session_activity": _in_full(),
@@ -387,7 +393,13 @@ EXPORT: Dict[str, ExportDisposition] = {
         drop=(("embedding_vector", DERIVED),),
     ),
     # --- projects and repositories ---
-    "project_repository_links": _in_full(),
+    "project_repository_links": ExportDisposition(
+        exported=True,
+        rows=ROWS_SCOPE,
+        drop=(("linked_by", NAMES_SOMEONE_ELSE),),
+        note="linked_by records who made the link, not whose the row is. The row is the "
+        "person's through their project",
+    ),
     "project_integrations": ExportDisposition(
         exported=True,
         json_keys=(("config", ("channel", "project_key", "repository", "team_id", "url")),),
@@ -551,6 +563,14 @@ JSON_NOT_YET_READ: Dict[str, Tuple[str, ...]] = {
 # (table, column) -> who read every writer of the column, and the date. Empty until the
 # reads are done.
 FREE_JSON_READ: Dict[Tuple[str, str], str] = {}
+
+# Columns that record who ACTED, on a table the erase plan reaches only through a parent
+# (Arch, 2026-12-18, 01MA4WRDCZ). They are owner-named to the erase inventory, but they
+# are not ownership: the row is the person's through its parent, so the rows export by
+# scope and the column is dropped.
+ACTOR_COLUMNS = frozenset(
+    {("conversation_links", "created_by"), ("project_repository_links", "linked_by")}
+)
 
 # A bare session id is an internal pointer and is never exported (Arch, 2026-12-18).
 NEVER_EXPORTED_COLUMN_NAMES = frozenset({"session_id"})
