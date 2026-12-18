@@ -2153,7 +2153,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2362	CLOSED	Production		The root URL-redaction filter does not see records from other loggers (a logger's filter is not inherited); attach it to the handlers			COMPLETED
 2363	OPEN	Production	PROD-TECHDEBT - General Cleanup	Promote gate searches only the first parent for a tested ancestor, so a merge commit from a seat's branch is refused though Tests is green	owner:ppm		
 2364	CLOSED	Production		Ethics check declines ordinary requests on a substring ('home page', 'private repo', 'explicit'); reply-side boundary check reads a field that doesn't exist	bug		COMPLETED
-2365	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Knowledge graph redacts or rejects a node's own text on a substring match ('explicit', 'unwanted'), a write decided by substring	bug,owner:ppm		
+2365	OPEN	Fast Follow	PROD-HONESTY - Failed Reads Say So	Knowledge graph redacts or rejects a node's own text on a substring match ('explicit', 'unwanted'), a write decided by substring	bug,owner:ppm		
 2366	OPEN	Production	PROD-HONESTY - Failed Reads Say So	LLM keys page offers to save a Google (Gemini) key, but Piper can't serve any reply on Gemini	bug,owner:ppm		
 2367	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Key save route still accepts a Google (Gemini) key from a direct API call and reports success	bug,owner:ppm		
 2368	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Setup's /complete accepts any default_llm_provider (e.g. gemini) unvalidated and stores it	bug,owner:ppm		
@@ -2492,3 +2492,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2710	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Audit table row linkage: follow-up from the 2159 writer reads	owner:host		
 2711	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Stored preferences: three writers that do not do what they appear to (found in the 2159 trace)	bug,owner:ppm		
 2712	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Knowledge routes: input limits	owner:arch		
+2714	OPEN	Fast Follow		Knowledge graph after Production: design a writer, or retire the read routes and tables	owner:ppm		
+2713	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Flaky on main: test_state_transition_timing compares a wall-clock time to a fixed bar	bug,owner:arch		
