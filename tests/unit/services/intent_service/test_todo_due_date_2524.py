@@ -355,3 +355,162 @@ async def test_the_store_follows_the_guards_reading_even_if_the_zoned_read_fails
     )
     assert calls[0]["text"] == "call mom"
     assert calls[0]["due_date"] == datetime(2026, 12, 19, tzinfo=timezone.utc)
+
+
+# --- the title keys (Arch 2026-12-18, 01MA50AY4J) --------------------------------------
+
+
+def test_name_is_not_a_title_key_until_its_own_ruling():
+    """OpenAI's router names the title ``name`` and puts a time beside it
+    (``{"name": "call mom", "time": "tomorrow at 3pm"}``, 6 of 6 on 12-18). Reading
+    ``name`` as the title without the consumed-this-turn check would store "call mom"
+    and drop the person's words: the 2524 defect again. Adding it is its own ruling."""
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+
+    assert tuple(TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS) == ("text", "task")
+    message = "add a todo: call mom tomorrow at 3pm"
+    intent = _intent(message, {"name": "call mom", "time": "tomorrow at 3pm"})
+    assert TodoIntentHandlers._router_todo_text(intent, message) == ""
+
+
+# --- a due the turn does not consume goes back in the title (2026-12-18) ---------------
+# The shapes are ones a router returns: main's router lifts a leading date into ``due``
+# today, and both providers lifted a trailing one under a catalog wording that was
+# screened and dropped on 12-18. Before this step the handler stored "call mom" for the third
+# and fourth: the person's words gone, nothing said.
+
+
+@pytest.mark.parametrize(
+    "message, args, stored",
+    [
+        # read as a date: consumed, the router's title stands
+        ("add a todo: call mom tomorrow", {"text": "call mom", "due": "tomorrow"}, "call mom"),
+        ("add a todo: call mom on friday", {"text": "call mom", "due": "on friday"}, "call mom"),
+        # not read: every word of it stays, in the person's order
+        (
+            "add a todo: call mom tomorrow at 3pm",
+            {"text": "call mom", "due": "tomorrow at 3pm"},
+            "call mom tomorrow at 3pm",
+        ),
+        # with a colon the typed words stand whole: "on" is kept (CXO, Arch)
+        (
+            "add a todo: call mom on friday",
+            {"text": "call mom", "due": "friday"},
+            "call mom on friday",
+        ),
+        # no colon: the join, and "on" is the router's drop
+        (
+            "add a todo to call mom on friday",
+            {"text": "call mom", "due": "friday"},
+            "call mom friday",
+        ),
+        # the colon nearest the end that holds both fields
+        (
+            "note: add a todo: call mom tomorrow at 3pm",
+            {"text": "call mom", "due": "tomorrow at 3pm"},
+            "call mom tomorrow at 3pm",
+        ),
+        ("add a todo: call mom", {"text": "call mom", "due": "   "}, "call mom"),
+        ("add a todo: friday call mom", {"text": "call mom", "due": "friday"}, "friday call mom"),
+        (
+            "add a todo: tonight call mom",
+            {"text": "call mom", "due": "tonight"},
+            "tonight call mom",
+        ),
+        # no colon: the same rule, from the router's two fields
+        (
+            "add a todo to call mom tomorrow at 3pm",
+            {"text": "call mom", "due": "tomorrow at 3pm"},
+            "call mom tomorrow at 3pm",
+        ),
+        # a colon inside a time: the walk passes "3:" and takes the colon after "todo"
+        # (Arch's review row, 01MA55E49C4KKB0RPC3Q3GR8WG)
+        (
+            "add a todo: call mom tomorrow at 3:00pm",
+            {"text": "call mom", "due": "tomorrow at 3:00pm"},
+            "call mom tomorrow at 3:00pm",
+        ),
+        # an empty due is no due
+        ("add a todo: call mom", {"text": "call mom", "due": ""}, "call mom"),
+        # the 2512 mark, with and without a stray due
+        (
+            "add a todo: zz handle the vendor call",
+            {"text": "handle the vendor call", "due": "zz"},
+            "zz handle the vendor call",
+        ),
+        # a due whose words the person did not say adds nothing
+        ("add a todo: call mom", {"text": "call mom", "due": "next week"}, "call mom"),
+    ],
+)
+def test_an_unconsumed_due_stays_in_the_title(friday, message, args, stored):
+    assert _title(message, args) == stored
+
+
+def test_the_confirm_question_keeps_a_trailing_due_too():
+    message = "add a todo: call mom tomorrow"
+    assert (
+        _title(message, {"text": "call mom", "due": "tomorrow"}, consume_due=False)
+        == "call mom tomorrow"
+    )
+
+
+@pytest.mark.asyncio
+async def test_a_time_of_day_is_never_dropped_and_never_stored_as_a_date(friday, monkeypatch):
+    h, calls = _handlers(monkeypatch)
+    message = "add a todo: call mom tomorrow at 3pm"
+    reply = await h.handle_create_todo(
+        _intent(message, {"text": "call mom", "due": "tomorrow at 3pm"}), "s-2524", USER
+    )
+    assert calls == [{"text": "call mom tomorrow at 3pm", "priority": "medium"}]
+    assert reply == "I've added 'call mom tomorrow at 3pm' to your list."
+
+
+SHAPES_RETURNED_2026_12_18 = [
+    ("add a todo: call mom tomorrow", {"text": "call mom", "due": "tomorrow"}),
+    ("add a todo: call mom on friday", {"text": "call mom", "due": "on friday"}),
+    ("add a todo: call mom on friday", {"text": "call mom", "due": "friday"}),
+    ("add a todo: tomorrow call mom", {"text": "call mom", "due": "tomorrow"}),
+    ("add a todo: call mom", {"text": "call mom", "due": ""}),
+    ("add a todo: call mom", {"text": "call mom"}),
+    ("add a todo: call mom tomorrow at 3pm", {"text": "call mom", "due": "tomorrow at 3pm"}),
+    ("add a todo: zz handle the vendor call", {"text": "handle the vendor call"}),
+    ("add a todo: zz handle the vendor call", {"text": "handle the vendor call", "due": "zz"}),
+    ("add a todo: zz call the florist", {"text": "call the florist"}),
+]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("message, args", SHAPES_RETURNED_2026_12_18)
+async def test_the_invariant_over_every_shape_the_router_returned(
+    friday, monkeypatch, message, args
+):
+    """Arch's pin (01MA52C8PMG5T8SNQXJDGSMZ4W), over every argument shape either provider
+    returned for the create rows in the 12-18 screen. No date stored: every word
+    of ``text`` and ``due`` is in the stored title, in the typed order. A date stored:
+    the title is the router's ``text``."""
+    h, calls = _handlers(monkeypatch)
+    await h.handle_create_todo(_intent(message, args), "s-2524", USER)
+    stored = calls[0]["text"]
+    typed = message.split(":", 1)[1].split()
+    if "due_date" in calls[0]:
+        assert stored == args["text"]
+        return
+    words = stored.split()
+    for word in (args["text"] + " " + args.get("due", "")).split():
+        assert word in words
+    positions = [typed.index(w) for w in words]
+    assert positions == sorted(positions)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("due", ["", "   "])
+async def test_an_empty_due_stores_no_date_and_leaves_the_routers_title(friday, monkeypatch, due):
+    """An empty ``due`` (Anthropic returned ``due: ""`` on a plain add in the 12-18
+    screen) is no due: no date, and the router's title stands (Arch)."""
+    h, calls = _handlers(monkeypatch)
+    message = "add a todo: call mom"
+    reply = await h.handle_create_todo(
+        _intent(message, {"text": "call mom", "due": due}), "s-2524", USER
+    )
+    assert calls == [{"text": "call mom", "priority": "medium"}]
+    assert reply == "I've added 'call mom' to your list."

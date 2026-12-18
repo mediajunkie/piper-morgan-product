@@ -104,12 +104,14 @@ def test_a_field_the_create_path_consumes_means_the_guard_stands_down(message, a
         ),
         # Any key this path has never heard of is, by definition, not consumed.
         ("add a todo: zz call mom", {"text": "call mom", "tag": "zz"}, "zz call mom"),
-        # The known limit (Arch): only one dropped word is restored. A two-word phrase
-        # the reader does not take still goes to the router's text.
+        # Issue 2524 (Arch 2026-12-18, mail 01MA52C8PMG5T8SNQXJDGSMZ4W) REMOVES the limit
+        # this row used to pin ("only one dropped word is restored", stored "call mom"):
+        # when no date is stored, no word the person typed is lost, so a two-word due
+        # the reader does not take stays, with the words typed after the colon.
         (
             "add a todo: by friday call mom",
             {"text": "call mom", "due": "by friday"},
-            "call mom",
+            "by friday call mom",
         ),
     ],
 )
