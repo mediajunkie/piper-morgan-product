@@ -139,6 +139,10 @@ Three lines could not be dated: the project briefing and the legacy CLI guide (b
    - **The delegation matrix:** zero production callers (2026-08-07); ADR-086's grants replaced it as the permission model.
    - **Composting and the Insight Journal:** they turn experiences into insights, a different path from what Piper learns about a person's preferences. They don't write into the learned section unless a later ruling says how.
    - **Cross-user patterns of any kind.**
+   - **Two learning-side stores have no live input on the served build (added 2026-12-18, Lead's reads for 2159 and 2712, PPM 01MA5C94X1):**
+     - The knowledge graph has no live writer: the HTTP write routes are being removed (2712), and the in-process to-do path is never wired, because all seven constructions of the to-do service pass no knowledge service.
+     - The compost bin has no producer in production: the two lifecycle hooks have no caller, and only the dev routes, which 404 in production, add objects (Lead 01MA510PTK).
+     - **Production's learning condition depends on neither.** It rests on the `learned` section of `personalization_contexts` alone, with V2 (2550) as the first writer (point 9). Whether the graph gets a designed writer or its read routes retire is PPM's call, made against this plan.
 9. **Where this lands.** This section is the ruling of record for "learning works end to end" (the 1.0 condition PPM proposed, 2026-12-10). It amends ADR-075, whose `personalization_contexts` store now holds a `learned` section, and it binds V2 (2550) as the first writer. The build is Lead's, in PPM's order; the store change is a migration, so it is my read and xian's word for its promotion.
 
 ## Verified how
