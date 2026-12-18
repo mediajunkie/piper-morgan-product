@@ -6,8 +6,9 @@ Provides read-only knowledge graph endpoints with ownership validation:
 - Query the signed-in user's knowledge graph
 
 Issue 2712 (PPM ruling 2026-12-18 11:47): the two write routes, POST /nodes and
-POST /edges, were removed. The tables, the service and the repository stay; the graph
-is written in-process only (services/todo/todo_knowledge_service.py).
+POST /edges, were removed. The tables, the service and the repository stay. Nothing on
+main writes the graph: the to-do knowledge service's calls run only when it is built with
+a knowledge service, and no construction does (issue 2714).
 """
 
 from typing import Optional

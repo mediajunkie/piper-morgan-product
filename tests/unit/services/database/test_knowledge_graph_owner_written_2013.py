@@ -9,7 +9,7 @@ service and repository (and the surviving read route) against in-memory SQLite (
 - Nodes and edges the service writes for an owner round-trip for that owner and are
   invisible to another user, through the repository and through GET /nodes/{node_id}.
   (Issue 2712 removed the POST /nodes and POST /edges routes these tests used to drive;
-  the writes now come from the service directly, the way the in-process writer does.)
+  the writes now come from the service directly. Nothing on main calls it; see 2714.)
 - ``TodoKnowledgeService`` writes the todo's owner onto its node and edges.
 - The DB constructors, repository and service refuse a missing owner.
 - The column is NOT NULL on the model.
