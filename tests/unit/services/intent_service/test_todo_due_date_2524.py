@@ -279,3 +279,40 @@ def test_the_due_clause_goes_before_the_full_stop_and_only_when_there_is_a_date(
         "I've added 'x' to Launch, due Saturday, December 19."
     )
     assert with_due_clause("I've added 'x' to Launch.", None) == "I've added 'x' to Launch."
+
+
+# --- the year, and the clause order (CXO 2026-12-18, 01MA4V18ZD) ----------------------
+
+
+@pytest.mark.asyncio
+async def test_a_date_in_another_year_says_the_year(friday, monkeypatch):
+    h, calls = _handlers(monkeypatch)
+    message = "add a todo: renew the lease in 20 days"
+    reply = await h.handle_create_todo(
+        _intent(message, {"text": "renew the lease", "due": "in 20 days"}), "s-2524", USER
+    )
+    assert calls[0]["due_date"] == datetime(2027, 1, 7, tzinfo=timezone.utc)
+    assert reply == "I've added 'renew the lease' to your to-dos, due Thursday, January 7, 2027."
+
+
+def test_a_date_in_this_year_never_says_the_year():
+    from services.consciousness.todo_consciousness import said_date
+
+    due = datetime(2026, 12, 19, tzinfo=timezone.utc)
+    assert said_date(due, 2026) == "Saturday, December 19"
+    assert said_date(due) == "Saturday, December 19"
+    assert said_date(due, 2025) == "Saturday, December 19, 2026"
+
+
+@pytest.mark.asyncio
+async def test_the_date_is_said_before_the_priority(friday, monkeypatch):
+    h, calls = _handlers(monkeypatch)
+    message = "add a high priority todo: tomorrow call mom"
+    reply = await h.handle_create_todo(
+        _intent(message, {"text": "call mom", "due": "tomorrow"}), "s-2524", USER
+    )
+    assert calls[0]["priority"] == "high"
+    assert reply == (
+        "I've added 'call mom' to your to-dos, due Saturday, December 19, "
+        "and I've marked it as high priority."
+    )

@@ -2578,7 +2578,7 @@ class TodoIntentHandlers:
         # Issue 2524: the router's ``due`` words, when they read as a date, are stored
         # as the due date and said in the reply. When they do not, nothing is stored
         # and the title has kept the words (``_typed_after_colon``).
-        due_date = await self._router_due_date(intent, original_message, user_id)
+        due_date, this_year = await self._router_due_date(intent, original_message, user_id)
         due_kwargs = {"due_date": due_date} if due_date is not None else {}
 
         try:
@@ -2611,9 +2611,9 @@ class TodoIntentHandlers:
                 from services.intent_service.todo_project_attach import render_attached
 
                 attached = render_attached([todo.text], project.name, priority=todo.priority)
-                return with_due_clause(attached, due_date)
+                return with_due_clause(attached, due_date, this_year)
             # Format response with consciousness
-            return format_todo_created_conscious(todo, due_date=due_date)
+            return format_todo_created_conscious(todo, due_date=due_date, this_year=this_year)
 
         except ValueError as e:
             logger.warning("Todo creation validation failed", error=str(e), user_id=user_id)
@@ -2627,30 +2627,33 @@ class TodoIntentHandlers:
             logger.error("Todo creation failed", error=str(e), user_id=user_id, exc_info=True)
             return "I had trouble saving that to-do — it may be a temporary issue. You can try again, or rephrase with 'add to-do: [your task]'."
 
-    async def _router_due_date(self, intent: Intent, message: str, user_id: Any) -> Optional[Any]:
-        """Issue 2524: the due date for a single todo the router titled, or None.
+    async def _router_due_date(
+        self, intent: Intent, message: str, user_id: Any
+    ) -> Tuple[Optional[Any], Optional[int]]:
+        """Issue 2524: the due date for a single todo the router titled, or None, and
+        the year on the person's clock (the reply says a date's year when it differs).
 
         None when the title was bound by a confirmed question (it showed a title and no
         date, so it writes no date), when the router gave no title of its own (the
         title then comes from the message and keeps the words), and when the ``due``
         words fail the guard or do not read as a date. The person's stored time zone
         decides which date it is."""
-        from services.intent_service.temporal_utils import read_due_date
+        from services.intent_service.temporal_utils import _anchor_now, read_due_date
         from services.intent_service.write_confirm_words import bound_write_values
 
         if bound_write_values(intent, "create_todo").get("text"):
-            return None
+            return None, None
         args = (intent.context or {}).get("inversion_args")
         phrase = self._router_due_phrase(args, message)
         if not phrase:
-            return None
+            return None, None
         items = self._router_todo_items(intent, message)
         if not items and not self._router_todo_text(intent, message):
-            return None
+            return None, None
         from services.utils.user_timezone import get_user_timezone
 
         user_tz = await get_user_timezone(user_id)
-        return read_due_date(phrase, user_timezone=user_tz)
+        return read_due_date(phrase, user_timezone=user_tz), _anchor_now(user_tz).year
 
     def _arm_time_question(
         self,

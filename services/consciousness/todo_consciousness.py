@@ -121,7 +121,9 @@ def format_completed_todos(done_todos: List[Todo]) -> str:
     return "\n".join(lines)
 
 
-def format_todo_created_conscious(todo: Todo, due_date: Any = None) -> str:
+def format_todo_created_conscious(
+    todo: Todo, due_date: Any = None, this_year: Optional[int] = None
+) -> str:
     """The confirmation for one todo added to no project: one sentence, with the title.
 
     Issue 2427 (CXO 2026-11-23, 01M852NDAN): "I've added 'confirm the caterer' to your
@@ -136,23 +138,30 @@ def format_todo_created_conscious(todo: Todo, due_date: Any = None) -> str:
     if due_date is not None:
         # Issue 2524 (CXO 2026-12-18, 01MA4RGHWY): "to-dos" in this line, the date said
         # as a date so a wrong read shows at once, never a time of day, never "reminder".
-        return f"I've added '{todo.text}' to your to-dos, due {said_date(due_date)}{priority_note}."
+        return f"I've added '{todo.text}' to your to-dos, due {said_date(due_date, this_year)}{priority_note}."
     return f"I've added '{todo.text}' to your list{priority_note}."
 
 
-def said_date(due_date: Any) -> str:
+def said_date(due_date: Any, this_year: Optional[int] = None) -> str:
     """A due date as a person reads it: "Saturday, December 19". The value is a calendar
-    date at 00:00 UTC (issue 2524), so its own year, month and day are the date."""
-    return f"{due_date:%A}, {due_date:%B} {due_date.day}"
+    date at 00:00 UTC (issue 2524), so its own year, month and day are the date.
+
+    CXO (2026-12-18, 01MA4V18ZD): the year is said when the date is not in the person's
+    current year ("Friday, January 8, 2027"), and only then. ``this_year`` is the year
+    on the person's clock; without it the year is not said."""
+    said = f"{due_date:%A}, {due_date:%B} {due_date.day}"
+    if this_year is not None and due_date.year != this_year:
+        said = f"{said}, {due_date.year}"
+    return said
 
 
-def with_due_clause(sentence: str, due_date: Any) -> str:
+def with_due_clause(sentence: str, due_date: Any, this_year: Optional[int] = None) -> str:
     """``sentence`` with ", due Saturday, December 19" before its closing full stop, or
     unchanged when there is no due date (issue 2524)."""
     if due_date is None:
         return sentence
     body = sentence[:-1] if sentence.endswith(".") else sentence
-    return f"{body}, due {said_date(due_date)}."
+    return f"{body}, due {said_date(due_date, this_year)}."
 
 
 def format_todo_completed_conscious(todo: Todo) -> str:
