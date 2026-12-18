@@ -371,7 +371,7 @@ EXPORT: Dict[str, ExportDisposition] = {
         rows=ROWS_SCOPE,
         drop=(("metadata", HELD_FOR_KEPT_KEYS),),
         note="encrypted at rest; exported as readable text. metadata was read 2026-12-18 "
-        "(Lead 01MA503JS0VN7J1KHX2TSH04XG and 01MA53G8R733JSAT5R1SE301BV; Arch "
+        "(Lead 01MA503JS0VN7J1KH0SG5F8392 and 01MA53G8R733JSAT5R1SE301BV; Arch "
         "01MA541KWM4R2WJ0B2W0XBGED5): a service record of how each reply was made. Six "
         "of the keys under record_references hold labels, record numbers and counts; the "
         "seventh, reference_relations, holds the titles of the person's own repository "
