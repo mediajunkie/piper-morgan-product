@@ -156,6 +156,7 @@ class AuditTransparency:
                 event_type="ethics_decision",
                 timestamp=decision.timestamp,
                 session_id=decision.session_id,
+                user_id=getattr(decision, "user_id", None),
                 details={
                     "boundary_type": decision.boundary_type,
                     "violation_detected": decision.violation_detected,

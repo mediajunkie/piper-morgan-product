@@ -45,12 +45,23 @@ import sys
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from services.database.conversation_purge import COUNT_NAMES, purge_conversation
+from services.database.conversation_purge import (
+    COUNT_NAMES,
+    ETHICS_DECISION_EVENT,
+    ETHICS_STORED_LINK,
+    purge_conversation,
+)
 from services.database.session_factory import _get_database_url
 from services.shared_types import ConversationLifecycleState
 
 DELETED = ConversationLifecycleState.DELETED.value
 _IDS = "SELECT id FROM conversations WHERE lifecycle_state = :deleted"
+# Issue 2710: counted by the same pair the purge scrubs by (the row's column, or for an older
+# decision row the id stored inside it), so a check and a scrub cannot disagree.
+_ETHICS_OF_DELETED = (
+    f"(session_id IN ({_IDS}) OR (session_id IS NULL "
+    f"AND event_type = '{ETHICS_DECISION_EVENT}' AND {ETHICS_STORED_LINK} IN ({_IDS})))"
+)
 
 # name -> a count of rows hanging off DELETED conversations. Counts only; every query is a SELECT.
 COUNT_QUERIES = [
@@ -86,13 +97,13 @@ COUNT_QUERIES = [
     ),
     (
         "ethics_audit_log.of_deleted",
-        f"SELECT count(*) FROM ethics_audit_log WHERE session_id IN ({_IDS})",
+        f"SELECT count(*) FROM ethics_audit_log WHERE {_ETHICS_OF_DELETED}",
     ),
     # HOST's condition 5: after --write this must read 0. Before it, it is the measure of how
     # many rows of deleted conversations hold a model's words about a message.
     (
         "ethics_audit_log.of_deleted_with_reasoning",
-        f"SELECT count(*) FROM ethics_audit_log WHERE session_id IN ({_IDS}) AND ("
+        f"SELECT count(*) FROM ethics_audit_log WHERE {_ETHICS_OF_DELETED} AND ("
         "coalesce(details ->> 'explanation', '') <> '' OR "
         "coalesce(details ->> 'context_preview', '') <> '' OR "
         "coalesce(details -> 'audit_data' ->> 'semantic_reasoning', '') <> '')",
@@ -111,6 +122,7 @@ SCRUB_CHECKS = [
         "ethics_audit_log.scrubbed_rows_still_holding_text",
         f"SELECT count(*) FROM ethics_audit_log WHERE {_SCRUBBED} AND ("
         "session_id IS NOT NULL OR "
+        f"coalesce({ETHICS_STORED_LINK}, '') <> '' OR "
         "coalesce(details ->> 'explanation', '') <> '' OR "
         "coalesce(details ->> 'context_preview', '') <> '' OR "
         "coalesce(details -> 'audit_data' ->> 'semantic_reasoning', '') <> '')",
