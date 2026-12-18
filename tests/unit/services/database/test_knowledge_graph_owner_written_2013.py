@@ -3,11 +3,13 @@
 Before this change ``KnowledgeNodeDB.from_domain`` / ``KnowledgeEdgeDB.from_domain``
 never set ``owner_id`` and every owner-filtered read (``WHERE owner_id = :me``) skipped
 the rows, so a user's own writes were invisible to them. These tests drive the real
-route handlers, service and repository against in-memory SQLite (the 2009 pattern) and
-read the rows back through the owner-filtered repository reads:
+service and repository (and the surviving read route) against in-memory SQLite (the
+2009 pattern) and read the rows back through the owner-filtered repository reads:
 
-- POST /nodes and POST /edges, called as a signed-in user, round-trip for that user
-  and are invisible to another user.
+- Nodes and edges the service writes for an owner round-trip for that owner and are
+  invisible to another user, through the repository and through GET /nodes/{node_id}.
+  (Issue 2712 removed the POST /nodes and POST /edges routes these tests used to drive;
+  the writes now come from the service directly. Nothing on main calls it; see 2714.)
 - ``TodoKnowledgeService`` writes the todo's owner onto its node and edges.
 - The DB constructors, repository and service refuse a missing owner.
 - The column is NOT NULL on the model.
@@ -21,6 +23,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 import pytest_asyncio
+from fastapi import HTTPException
 
 aiosqlite = pytest.importorskip("aiosqlite")
 
@@ -90,55 +93,60 @@ def _user(sub: str) -> SimpleNamespace:
     return SimpleNamespace(sub=sub)
 
 
-class TestRoutesWriteTheSignedInOwner:
+class TestServiceWritesTheGivenOwner:
+    """Issue 2712: the route-driven setup became direct service writes with an owner."""
+
+    @staticmethod
+    async def _node(service, name: str, owner: str):
+        return await service.create_node(
+            name=name, node_type=NodeType.CONCEPT, session_id=owner, owner_id=owner
+        )
+
     @pytest.mark.asyncio
     async def test_node_and_edge_round_trip_for_the_creator(self, session, service):
-        a = await routes.create_node(
-            name="alpha",
-            node_type="concept",
-            current_user=_user(ALICE),
-            kg_service=service,
-        )
-        b = await routes.create_node(
-            name="beta",
-            node_type="concept",
-            current_user=_user(ALICE),
-            kg_service=service,
-        )
-        edge = await routes.create_edge(
-            source_node_id=a["id"],
-            target_node_id=b["id"],
-            edge_type="references",
-            current_user=_user(ALICE),
-            kg_service=service,
+        a = await self._node(service, "alpha", ALICE)
+        b = await self._node(service, "beta", ALICE)
+        edge = await service.create_edge(
+            source_node_id=a.id,
+            target_node_id=b.id,
+            edge_type=EdgeType.REFERENCES,
+            session_id=ALICE,
+            owner_id=ALICE,
         )
         await session.commit()
 
         repo = KnowledgeGraphRepository(session)
         # Owner-filtered reads: by id, and the WHERE owner_id = :me list reads.
-        assert (await repo.get_node_by_id(a["id"], ALICE)) is not None
-        assert (await repo.get_edge_by_id(edge["id"], ALICE)) is not None
+        assert (await repo.get_node_by_id(a.id, ALICE)) is not None
+        assert (await repo.get_edge_by_id(edge.id, ALICE)) is not None
         mine = await repo.get_nodes_by_session(ALICE)
-        assert {n.id for n in mine} == {a["id"], b["id"]}
-        assert [e.id for e in await repo.get_edges_by_session(ALICE)] == [edge["id"]]
+        assert {n.id for n in mine} == {a.id, b.id}
+        assert [e.id for e in await repo.get_edges_by_session(ALICE)] == [edge.id]
+        # And through the surviving read route, as the owner.
+        got = await routes.get_node(node_id=a.id, current_user=_user(ALICE), kg_service=service)
+        assert got["id"] == a.id
 
     @pytest.mark.asyncio
     async def test_another_user_cannot_see_them(self, session, service):
-        a = await routes.create_node(
-            name="alpha", node_type="concept", current_user=_user(ALICE), kg_service=service
-        )
+        a = await self._node(service, "alpha", ALICE)
         await session.commit()
         repo = KnowledgeGraphRepository(session)
-        assert await repo.get_node_by_id(a["id"], BOB) is None
+        assert await repo.get_node_by_id(a.id, BOB) is None
         assert await repo.get_nodes_by_session(BOB) == []
+        with pytest.raises(HTTPException) as exc:
+            await routes.get_node(node_id=a.id, current_user=_user(BOB), kg_service=service)
+        assert exc.value.status_code == 404
 
     @pytest.mark.asyncio
     async def test_owner_column_is_the_user_not_the_session_tag(self, session, service):
-        a = await routes.create_node(
-            name="alpha", node_type="concept", current_user=_user(ALICE), kg_service=service
+        a = await service.create_node(
+            name="alpha",
+            node_type=NodeType.CONCEPT,
+            session_id="session-tag-not-owner",
+            owner_id=ALICE,
         )
         await session.commit()
-        row = await session.get(KnowledgeNodeDB, a["id"])
+        row = await session.get(KnowledgeNodeDB, a.id)
         assert row.owner_id == ALICE
 
 
