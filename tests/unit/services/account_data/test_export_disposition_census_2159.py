@@ -259,5 +259,55 @@ def test_the_columns_recorded_as_read_are_the_five_ruled_on_2026_12_18():
         "entities",
         "references",
         "context_used",
-        "metadata",
     )
+
+
+def test_turn_metadata_is_read_and_held_for_a_kept_keys_list():
+    """Arch, 2026-12-18 (01MA541KWM4R2WJ0B2W0XBGED5). The column was read, so "not yet
+    read" would be untrue; it holds some of the person's own repository titles, so
+    "internal" would be untrue too. It is its own kind and it is not exported."""
+    assert inv.HELD_FOR_KEPT_KEYS in inv.REASON_KINDS
+    assert inv.excluded_columns("conversation_turns")["metadata"] == inv.HELD_FOR_KEPT_KEYS
+    assert "metadata" not in inv.JSON_NOT_YET_READ["conversation_turns"]
+    assert ("conversation_turns", "metadata") not in inv.FREE_JSON_READ
+    assert inv.EXPORT["conversation_turns"].json_keys == ()
+    note = inv.EXPORT["conversation_turns"].note
+    for said in ("reference_relations", "milestones", "context_entities_matched", "kept-keys"):
+        assert said in note, said
+    # The kind is used for this one column and no other until a ruling adds one.
+    held = [
+        (table, name)
+        for table in inv.export_tables()
+        for name, kind in inv.EXPORT[table].drop
+        if kind == inv.HELD_FOR_KEPT_KEYS
+    ]
+    assert held == [("conversation_turns", "metadata")]
+
+
+def test_a_to_dos_assignee_is_never_exported():
+    """Arch, 2026-12-18: ``assigned_to`` names a person who need not be the owner. Same
+    rule as ``created_by`` and ``linked_by``: no column naming who is exported."""
+    assert "assigned_to" in _columns("todo_items")
+    assert inv.excluded_columns("todo_items")["assigned_to"] == inv.NAMES_SOMEONE_ELSE
+    assert inv.EXPORT["todo_items"].rows == inv.ROWS_OWNER
+    assert "shared_with" not in _columns("todo_items")
+    # No other exported table has an assignee column left in.
+    kept = [
+        (table, name)
+        for table in inv.export_tables()
+        for name in _columns(table)
+        if name.startswith("assigned_") and name not in inv.excluded_columns(table)
+    ]
+    assert kept == []
+
+
+def test_items_export_by_scope_and_name_their_re_read_trigger():
+    """Arch, 2026-12-18: item writes are owner-only, so scope rows are the person's own
+    writing. The note names what would change that."""
+    d = inv.EXPORT["items"]
+    assert d.rows == inv.ROWS_SCOPE
+    assert "owner-only" in d.note and "user_can_write" in d.note
+
+
+def test_the_insights_record_says_why_live_sharing_does_not_reach_a_lesson():
+    assert "Sharing is live for lists and projects" in inv.FREE_JSON_READ[("insights", "learning")]
