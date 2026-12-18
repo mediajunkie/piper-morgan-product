@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from services.integrations.calendar.read_errors import classify_calendar_read_error
-from services.intent.intent_service import calendar_read_failed_line
+from services.intent_service.handlers.calendar import calendar_read_failed_line
 
 
 def _secret_read(value):

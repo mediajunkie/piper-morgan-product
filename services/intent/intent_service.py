@@ -153,12 +153,6 @@ CALENDAR_READ_FAILED_LINES = {
 }
 
 
-def calendar_read_failed_line(error_class: Optional[str]) -> str:
-    return CALENDAR_READ_FAILED_LINES.get(
-        error_class or "error", CALENDAR_READ_FAILED_LINES["error"]
-    )
-
-
 def _pop_pending_created_activity(
     session_id: Optional[str], user_id: Optional[str]
 ) -> Optional[Dict[str, Any]]:

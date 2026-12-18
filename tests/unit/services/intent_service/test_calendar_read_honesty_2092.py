@@ -20,8 +20,8 @@ from services.domain.models import Intent
 from services.intent.intent_service import (
     CALENDAR_READ_FAILED_LINES,
     IntentService,
-    calendar_read_failed_line,
 )
+from services.intent_service.handlers.calendar import calendar_read_failed_line
 from services.mcp.consumer.google_calendar_adapter import classify_calendar_read_error
 from services.shared_types import IntentCategory
 
