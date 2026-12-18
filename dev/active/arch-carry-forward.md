@@ -26,6 +26,9 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
+- **Rule-9 store item (12-18, mail 01MA4PEAXY to Lead and HOST):** ruled by mail. Read Lead's diff and migration when sent, and write the decisions.log entry only once the fix is served. Neutral wording only until then.
+- **12-18:** 2698 c3 is landing with the residual, and 2698 stays open. Validate the landing, then Web's served read. The 2580 step 3 sorting note is on the issue (comment 7841696996).
+
 **12-17 STOP:** main CI 14 of 14 green. The GitHub reconnect family is closed on served replies: 2682, 2701 and 2702 (CXO 01MA3N55XF). 2696, 2424 and 2695 closed. 2697 and 2700 fixed.
 - **2698 (the floor's "5 of 17" count), candidate 3 `8328c02724`:** built, not screened. On 12-18's ledgers, OpenAI first, 72 calls, against CXO's bar 01MA2QYNXM (OpenAI at most 1 of 12 failing closings, Anthropic 0 of 12, the capped line word for word; the neighbour rerun). It's the last wording. If it fails on OpenAI only, Arch and CXO weigh it against main's false "all", and a per-account provider read goes to xian through Exec only then. Beta's default provider is Anthropic by code; whether any account is OpenAI-only is unverified. Then I review the build and landing. 2683 stays open until 2698 serves.
 - **2426 lever (a), the consult widening:** 🔒 xian's D6 word, Exec ask 01MA281P1K (on his card). Escalate to Exec once if unanswered after 2026-12-18. Yes means Lead builds it and HOST reads the acceptance line; no means I rule lever (b).
