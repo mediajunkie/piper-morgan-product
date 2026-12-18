@@ -386,7 +386,11 @@ class TestReferenceRelations:
                 resp = asyncio.run(floor.respond(ctx))
             ev = [e for e in events if e.get("event") == "floor_record_references"]
             assert len(ev) == 1
-            assert ev[0]["reference_relations"] == {"#31": {"Beta launch": False}}
+            # HOST, 2026-12-18: the log gets counts, never the milestone titles.
+            assert "reference_relations" not in ev[0]
+            assert ev[0]["reference_relation_count"] == 1
+            assert ev[0]["unsupported_relation_count"] == 1
+            assert "Beta launch" not in repr(ev[0])
             assert resp.message == served
             assert resp.provenance["record_references"]["reference_relations"] == {
                 "#31": {"Beta launch": False}
