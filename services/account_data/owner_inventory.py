@@ -277,3 +277,221 @@ def fk_census(metadata) -> Dict[str, int]:
 def unplanned(owned: Iterable[str]) -> List[str]:
     planned = set(plan_tables()) | set(ALLOW_LIST)
     return sorted(set(owned) - planned)
+
+
+# ---------------------------------------------------------------------------
+# Export dispositions (issue 2159 step 2). Every table in ``PLAN`` has one: exported, or
+# left out with a reason. Anything erase purges, export accounts for.
+#
+# Arch's ruling (decisions.log, 2026-12-04 09:00): credentials and ciphertext are never
+# exported; session records and invite codes are left out; rows about the person
+# (``about_person``) are exported only after the table is read for other accounts' data,
+# with such fields dropped and named; vector chunks are derived and left out.
+#
+# This is the list the export build reads and the README is generated from. It names what
+# is exported; it does not build anything.
+# ---------------------------------------------------------------------------
+
+# Why a table or a column is left out. The words a person reads are CXO's and live with
+# the README; these are the kinds.
+CREDENTIAL = "credential"  # a secret, a hash of one, or a reference to one
+SESSION_RECORD = "session_record"  # sign-in tokens, link codes, reset codes, rate ledgers
+OPERATOR_RECORD = "operator_record"  # the operator's record, not the account's data
+DERIVED = "derived"  # made from something that is exported
+INTERNAL = "internal"  # a server-side pointer that means nothing outside Piper
+NAMES_SOMEONE_ELSE = "names_someone_else"  # a field that names another account or person
+
+REASON_KINDS = frozenset(
+    {CREDENTIAL, SESSION_RECORD, OPERATOR_RECORD, DERIVED, INTERNAL, NAMES_SOMEONE_ELSE}
+)
+
+
+@dataclass(frozen=True)
+class ExportDisposition:
+    exported: bool
+    # Left-out tables: one of REASON_KINDS, and a sentence saying why.
+    reason: str = ""
+    why: str = ""
+    # Exported tables: columns never exported, each with its reason kind.
+    drop: Tuple[Tuple[str, str], ...] = ()
+    # Exported tables: for a JSON column, the only keys exported (issue 2703's list for
+    # ``project_integrations.config``). Any other key in that column is never exported.
+    json_keys: Tuple[Tuple[str, Tuple[str, ...]], ...] = ()
+    # Exported tables: for a JSON column, keys never exported, each with its reason kind.
+    json_drop: Tuple[Tuple[str, str, str], ...] = ()
+    # Arch, 2026-12-04: a table of rows about the person, read for other accounts' data.
+    about_person: bool = False
+    note: str = ""
+
+    def dropped_columns(self) -> Tuple[str, ...]:
+        return tuple(name for name, _ in self.drop)
+
+
+def _out(reason: str, why: str) -> ExportDisposition:
+    return ExportDisposition(exported=False, reason=reason, why=why)
+
+
+def _in_full(note: str = "") -> ExportDisposition:
+    return ExportDisposition(exported=True, note=note)
+
+
+EXPORT: Dict[str, ExportDisposition] = {
+    # --- conversations ---
+    "conversation_links": _in_full(),
+    "conversation_turns": _in_full("encrypted at rest; exported as readable text"),
+    "conversational_memory_entries": _in_full(),
+    "session_activity": _in_full(),
+    "conversations": _in_full("encrypted at rest; exported as readable text"),
+    "standup_conversations": _in_full("encrypted at rest; exported as readable text"),
+    "insights": _in_full("rows the person removed are still held until erase, so they export"),
+    "artifacts": _in_full("encrypted at rest; exported as readable text"),
+    "feedback": _in_full(),
+    # --- lists and todos ---
+    "list_memberships": _in_full(),
+    "list_items": _in_full(),
+    "todo_items": _in_full(),
+    "items": _in_full(),
+    "lists": ExportDisposition(
+        exported=True,
+        drop=(("shared_with", NAMES_SOMEONE_ELSE),),
+        note="shared_with holds other accounts' ids",
+    ),
+    # --- knowledge graph ---
+    "knowledge_edges": _in_full(),
+    "knowledge_nodes": ExportDisposition(
+        exported=True,
+        drop=(("embedding_vector", DERIVED),),
+        json_drop=(("node_metadata", "_embedding", DERIVED),),
+    ),
+    # --- projects and repositories ---
+    "project_repository_links": _in_full(),
+    "project_integrations": ExportDisposition(
+        exported=True,
+        json_keys=(("config", ("channel", "project_key", "repository", "team_id", "url")),),
+        note="settings export only the keys the routes accept (issue 2703)",
+    ),
+    "projects": ExportDisposition(
+        exported=True,
+        drop=(("shared_with", NAMES_SOMEONE_ELSE),),
+        note="shared_with holds other accounts' ids",
+    ),
+    "repositories": _in_full(),
+    # --- content stores ---
+    "documents": ExportDisposition(
+        exported=True,
+        drop=(("chromadb_base_id", INTERNAL),),
+        note="the index chunks are derived from the uploads and are not exported",
+    ),
+    "uploaded_files": ExportDisposition(
+        exported=True,
+        drop=(("storage_path", INTERNAL),),
+        note="the files themselves are in the bundle, decrypted only into the stream",
+    ),
+    # --- connectors, personalization, learning ---
+    "connector_bindings": _in_full("which apps are connected; no token is in this table"),
+    "connector_configs": _in_full("channel, calendar, database and repository choices"),
+    "personality_profiles": _in_full(),
+    "personalization_contexts": _in_full(),
+    "learned_patterns": ExportDisposition(
+        exported=True,
+        about_person=True,
+        json_drop=(("pattern_data", "triggers.actor", NAMES_SOMEONE_ELSE),),
+        note="encrypted at rest; a Slack attention pattern names the Slack person who "
+        "triggered it",
+    ),
+    "learning_settings": _in_full(),
+    "user_trust_profiles": ExportDisposition(exported=True, about_person=True),
+    "user_grants": _in_full(),
+    "account_spend": _in_full(),
+    "account_spend_split": _in_full(),
+    "people": _out(
+        OPERATOR_RECORD,
+        "the operator's invitation list: the operator's note about the person and a hash "
+        "of an invite code",
+    ),
+    # --- identity, auth and Slack linking ---
+    "password_reset_tokens": _out(SESSION_RECORD, "reset codes act as the account"),
+    "slack_link_codes": _out(SESSION_RECORD, "link codes act as the account"),
+    "slack_link_attempts": _out(SESSION_RECORD, "a rate-limit ledger of link attempts"),
+    "slack_identities": _in_full("the person's linked Slack ids"),
+    "mcp_oauth_codes": _out(SESSION_RECORD, "sign-in codes for connected assistants"),
+    "mcp_oauth_refresh_tokens": _out(SESSION_RECORD, "sign-in tokens for connected assistants"),
+    "mcp_access_tokens": _out(SESSION_RECORD, "sign-in tokens for connected assistants"),
+    "token_blacklist": _out(SESSION_RECORD, "ended sessions, kept so they stay ended"),
+    "audit_logs": ExportDisposition(
+        exported=True,
+        about_person=True,
+        json_drop=(
+            ("details", "key_preview", CREDENTIAL),
+            ("details", "masked", CREDENTIAL),
+            ("details", "slack_user", NAMES_SOMEONE_ELSE),
+        ),
+        note="rows are keyed by who acted. The three keys are the ones read in the "
+        "writers so far; details has many writers, and whether it exports by a list of "
+        "kept keys instead is Arch's and HOST's per-table read, owed before delivery",
+    ),
+    "ethics_audit_log": ExportDisposition(
+        exported=True,
+        about_person=True,
+        note="most rows are keyed by session, not by account; delivery finds them by "
+        "the account's sessions",
+    ),
+    "user_api_keys": ExportDisposition(
+        exported=True,
+        drop=(
+            ("key_reference", CREDENTIAL),
+            ("encrypted_secret", CREDENTIAL),
+            ("previous_key_reference", CREDENTIAL),
+        ),
+        note="which providers have a key and when; never the key",
+    ),
+    "secure_credentials": _out(CREDENTIAL, "stored keys and connected-app grants, encrypted"),
+    "invite_tokens": _out(
+        OPERATOR_RECORD, "an invite code creates an account and is not part of one"
+    ),
+    "owner_setup_marker": _out(
+        OPERATOR_RECORD, "the record that this copy of Piper was set up, not account data"
+    ),
+    "users": ExportDisposition(
+        exported=True,
+        drop=(("password_hash", CREDENTIAL),),
+        note="the account row without its password hash",
+    ),
+}
+
+# Columns never exported from any table, whatever its disposition says. The column census
+# fails if an exported table has one of these and does not drop it.
+ALWAYS_EXCLUDED_COLUMNS = frozenset(
+    {
+        "code",
+        "code_challenge",
+        "code_hash",
+        "encrypted_secret",
+        "encrypted_value",
+        "invite_code_masked",
+        "invite_code_sha256",
+        "key_reference",
+        "password_hash",
+        "previous_key_reference",
+        "token",
+        "token_hash",
+    }
+)
+
+# A column of an exported table whose NAME reads like a secret must be dropped, or be
+# listed here with why it is not one.
+SECRET_SHAPED_NAME_PARTS = ("password", "secret", "token", "credential", "hash", "_key")
+NOT_A_SECRET: Dict[Tuple[str, str], str] = {
+    ("account_spend", "period_key"): "a date label for the counting period",
+    ("account_spend_split", "period_key"): "a date label for the counting period",
+}
+
+
+def export_tables() -> List[str]:
+    return [table for table in plan_tables() if EXPORT[table].exported]
+
+
+def without_export_disposition() -> List[str]:
+    """Plan tables with no disposition, and dispositions for tables not in the plan."""
+    planned = set(plan_tables())
+    return sorted(planned ^ set(EXPORT))
