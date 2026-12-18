@@ -3771,8 +3771,9 @@ class TodoIntentHandlers:
         # Issue 2524: the guard goes by what this turn consumes. ``consume_due=False``
         # (the confirm question) keeps a due word in the title, as typed.
         consumed = TodoIntentHandlers.consumed_keys_this_turn(args, message, consume_due)
-        title = TodoIntentHandlers._typed_after_colon(dict(args or {}), message, text, consumed)
-        return TodoIntentHandlers._with_unconsumed_due(args, message, title, said, consumed)
+        router_args = dict(args or {})
+        title = TodoIntentHandlers._typed_after_colon(router_args, message, text, consumed)
+        return TodoIntentHandlers._with_unconsumed_due(router_args, message, title, said, consumed)
 
     @staticmethod
     def _with_unconsumed_due(
