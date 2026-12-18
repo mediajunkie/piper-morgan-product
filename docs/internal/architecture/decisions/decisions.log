@@ -4500,3 +4500,14 @@ Memo 01M789D06MH0JG99YYHNJ756WE.
 - connector_configs.config exports by a kept-keys list of the ten written keys. github_username and legacy keys wait for a key-name count. The calendar ids (possibly another person's email) export as the person's own choice; names_someone_else covers who acted, not what the person picked.
 - Promotion 25ae018d59 validated (2426, 2524 handler step, 2159 rulings).
 - Mail 01MA588S9T.
+2026-12-18 11:24 | Arch | 2159 step 3.
+- lists.tags and project_ids are read and exported. lists.metadata, todo_items.list_metadata and external_refs wait for counts, then become internal.
+- user_grants.evidence is read and exported, resting on the checked_evidence guard (re-read if the guard loosens).
+- trust recent_events and stage_history are read and exported (re-read if matched text is ever stored).
+- personalization_contexts.context exports by the kept keys User Context and Standing Priorities.
+- learned_patterns.pattern_data exports by the kept keys action_type, context and timestamp. The Slack shape stays out.
+- entities_mentioned follows entities. conversation_links.additional_types waits for a count.
+- users.preferences exports by five top-level kept keys. upm needs a two-level kept list (held until it exists). mcp_connect_allowed is left out as the operator's record. Questionnaire keys wait for a count.
+- knowledge properties are read and exported (the person's own); nodes.node_metadata exports by the kept keys is_filtered and filter_reason; edges.node_metadata waits for a count.
+- A merge-written object's kept-keys rule reaches the level where the merge happens.
+- Mails 01MA59S1HB and 01MA59T1W7. Issue 2710 is ruled by mail only, until served.
