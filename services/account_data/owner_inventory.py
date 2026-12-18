@@ -541,7 +541,6 @@ JSON_NOT_YET_READ: Dict[str, Tuple[str, ...]] = {
         "context",
         "partial_capture",
     ),
-    "insights": ("learning", "context_tags"),
     "artifacts": ("payload",),
     "ethics_audit_log": ("details",),
     "feedback": ("context", "conversation_context", "categories", "tags"),
@@ -580,6 +579,21 @@ FREE_JSON_READ: Dict[Tuple[str, str], str] = {
     ("insights", "connected_insights"): (
         "Lead read the one writer path 2026-12-18 (01MA504TFQEWEXXTN2HJ7BD6TQ): never "
         "set; a list of the person's own insight ids"
+    ),
+    # Re-read trigger (HOST 01MA51P1B9P0NZDY4YG60FZ0XE): the two readings below hold only
+    # while no code in services/ or web/ calls the compost-bin hooks. One shared bin files
+    # every object's lessons under one account per run (issue 2706); if a hook is wired
+    # before that is fixed, an exported insight could be another person's.
+    ("insights", "learning"): (
+        "Lead read the extractor and the scheduler's input 2026-12-18 "
+        "(01MA510PTKYFB0K7DYQ1M72VH5; Arch 01MA51M4SWNBGMJDSP66GGQPCD): a fixed sentence, "
+        "numbers, tags from type and category, and object ids; issue 2706 is the re-read "
+        "trigger"
+    ),
+    ("insights", "context_tags"): (
+        "Lead read the extractor 2026-12-18 (01MA510PTKYFB0K7DYQ1M72VH5; Arch "
+        "01MA51M4SWNBGMJDSP66GGQPCD): the object's type and category, lowercased; issue "
+        "2706 is the re-read trigger"
     ),
 }
 
