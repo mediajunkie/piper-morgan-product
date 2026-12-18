@@ -70,3 +70,5 @@ No Comms kickoff memo as of last check — status unknown, unverified.
 
 - ~~**key: 2622-feedback-context**~~ **CLOSED 2026-12-13** (the counts line read 0; 2622 comment of 12-12; log 12-13) · **Filed**: 2026-12-11 · Trigger: xian's `beta_counts_names_only` output (Exec card, Lead 01M9KY5VSD). If `feedback.conversation_context_not_empty` > 0, place a plan line for that column before 2622 closes.
 - **key: epic-close-0.9.x** · **Filed**: 2026-12-12 · Standing, recurring. Trigger: a Production epic closes (all its acceptance met, the epic issue closed). Action: mail Exec, labelled a decision for xian, asking whether this completion merits a third-digit release (v0.9.1.0 and up). The regular cadence stays v0.9.0.n at each sprint close (xian 12-12, Exec 01M9PF9XX7, 01M9PDE6MF).
+
+| graph-writer-or-retire | PPM decides whether the knowledge graph gets a designed writer or its read routes retire (key: graph-writer-or-retire) | trigger: Arch's learning plan arrives | 2026-12-18 |
