@@ -353,6 +353,32 @@ async def _app_not_on_repository(request: WriteAskRequest, repository: str) -> O
     )
 
 
+async def _needs_reconnect(
+    request: WriteAskRequest, action: str, verb: str, repository: str
+) -> Optional[WriteAsk]:
+    """Issue 2702 (CXO, PPM and Arch 12-17): a GitHub connection KNOWN to need
+    reconnecting (a stale grant; a cutover is one) is answered here, in place of the
+    confirm, so nobody is asked to confirm and then told nothing can be saved. The
+    reply is the write gate's own (issue 2701's helper). Nothing is armed or bound.
+    None: offer the confirm. A check that breaks, an unreachable store and a
+    never-connected account are None; the handler's gate answers those after "yes"."""
+    from services.intent_service.handlers.github_reconnect import known_reconnect_reply
+    from services.intent_service.not_performed import NOT_PERFORMED_KEY, NotPerformed
+
+    service = request.intent_service
+    if service is None:
+        return None
+    result = await known_reconnect_reply(
+        service, request.user_id or request.principal, action, verb
+    )
+    if result is None:
+        return None
+    return WriteAsk(
+        reply=result.message,
+        intent_data={NOT_PERFORMED_KEY: NotPerformed.DEGRADED, "repository": repository},
+    )
+
+
 #: Issue 2411 (CXO 11-22, 01M828X3K3; Arch 01M829EZE8). "add a task to …" can reach
 #: ``create_issue`` when the router declines to choose and the classifier calls a task a
 #: ticket (measured 11-22). Code never decides the person meant a todo, so both issue
@@ -383,6 +409,9 @@ async def create_issue_write_ask(request: WriteAskRequest) -> WriteAsk:
     title = _text(strip_repo_phrase_for(title, repository))
     if not title:
         return WriteAsk()
+    reconnect = await _needs_reconnect(request, "create_issue", "create that issue", repository)
+    if reconnect is not None:
+        return reconnect
     refused = await _app_not_on_repository(request, repository)
     if refused is not None:
         return refused
@@ -559,6 +588,9 @@ async def update_issue_write_ask(request: WriteAskRequest) -> WriteAsk:
             return WriteAsk(passthrough=True)
     if not number or not repository or not fields:
         return WriteAsk()
+    reconnect = await _needs_reconnect(request, "update_issue", "update that issue", repository)
+    if reconnect is not None:
+        return reconnect
     refused = await _app_not_on_repository(request, repository)
     if refused is not None:
         return refused
