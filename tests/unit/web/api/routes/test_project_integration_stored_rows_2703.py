@@ -1,7 +1,8 @@
 """Issue 2703: the data migration that brings stored project integration settings to the list.
 
 Run here against an in-memory database: rows holding another key lose it, rows already in
-shape are not written, no row is deleted, no other column changes, and a second run writes 0.
+shape are not written, no row is deleted, no other column changes, a row whose settings are not an object is left
+alone and counted, and a second run writes 0.
 """
 
 import importlib.util
@@ -70,11 +71,11 @@ def test_the_migration_list_equals_the_applications_list():
 def test_rows_lose_only_the_other_keys_and_a_second_run_writes_nothing():
     engine = _database()
     with engine.begin() as conn:
-        assert migration.scrub_rows(conn) == 6
+        assert migration.scrub_rows(conn) == (5, 1)
         after = _read(conn)
-        assert migration.scrub_rows(conn) == 0
+        assert migration.scrub_rows(conn) == (0, 1)
         assert _read(conn) == after
-    assert OTHER not in json.dumps(after)
+    assert OTHER not in json.dumps([r for r in after if r[0] != "f"])
     assert [(r[0], r[1], r[2]) for r in after] == [(r[0], r[1], r[2]) for r in ROWS]
     assert {r[0]: r[3] for r in after} == {
         "a": {"repository": "o/r"},
@@ -82,7 +83,7 @@ def test_rows_lose_only_the_other_keys_and_a_second_run_writes_nothing():
         "c": {"channel": "#c"},
         "d": {"url": "https://x.invalid", "project_key": "P"},
         "e": {"channel": "#c"},
-        "f": {},
+        "f": [OTHER],  # not an object: left alone and counted
         "g": {},
     }
 
@@ -92,6 +93,8 @@ def test_no_row_is_left_holding_a_key_outside_its_list():
     with engine.begin() as conn:
         migration.scrub_rows(conn)
         for _, type_text, _, config in _read(conn):
+            if not isinstance(config, dict):
+                continue
             allowed = migration.KEPT_KEYS.get(type_text.lower(), frozenset())
             assert set(config) <= allowed
 
@@ -102,5 +105,7 @@ def test_the_upgrade_prints_a_count_and_nothing_else(monkeypatch, capsys):
         monkeypatch.setattr(migration.op, "get_bind", lambda: conn)
         migration.upgrade()
     out = capsys.readouterr().out
-    assert out.strip() == "c2703keys: project_integrations rows rewritten: 6"
+    assert out.strip() == (
+        "c2703keys: project_integrations rows rewritten: 5; " "left alone, config not an object: 1"
+    )
     assert OTHER not in out

@@ -8,7 +8,7 @@ that into the same shape. For every row it removes from ``config`` each key that
 its type's list, and writes the row back only when something was removed.
 
 - It touches one column of one table. No row is deleted and no other column is written.
-- A ``config`` that is not an object becomes an empty object.
+- A row whose ``config`` is not an object is left alone and counted.
 - It is idempotent: a second run finds nothing to remove and writes 0 rows.
 - The list is written out here on purpose, so a later change to the application's list
   cannot change what this revision did.
@@ -44,33 +44,33 @@ KEPT_KEYS = {
 
 
 def kept(type_text, config):
-    """``config`` with every key outside its type's list removed; ``{}`` if not an object."""
-    if isinstance(config, str):
-        try:
-            config = json.loads(config)
-        except ValueError:
-            return {}
-    if not isinstance(config, dict):
-        return {}
+    """An object ``config`` with every key outside its type's list removed."""
     allowed = KEPT_KEYS.get(str(type_text).rsplit(".", 1)[-1].lower(), frozenset())
     return {key: value for key, value in config.items() if key in allowed}
 
 
-def scrub_rows(bind) -> int:
-    """Rewrite the rows that hold another key. Returns how many rows were written."""
+def scrub_rows(bind):
+    """Rewrite the rows that hold another key.
+
+    Returns ``(written, not_object)``: how many rows were written, and how many were left
+    alone because their ``config`` is not an object (Arch, 2026-12-18: those are counted,
+    not changed).
+    """
     rows = bind.execute(
         sa.text("SELECT id, CAST(type AS TEXT) AS type, config FROM project_integrations")
     ).fetchall()
-    written = 0
+    written = not_object = 0
     for row_id, type_text, config in rows:
-        before = config
-        if isinstance(before, str):
+        if isinstance(config, str):
             try:
-                before = json.loads(before)
+                config = json.loads(config)
             except ValueError:
-                before = None
+                config = None
+        if not isinstance(config, dict):
+            not_object += 1
+            continue
         after = kept(type_text, config)
-        if before == after:
+        if after == config:
             continue
         bind.execute(
             sa.text("UPDATE project_integrations SET config = :config WHERE id = :id").bindparams(
@@ -79,13 +79,16 @@ def scrub_rows(bind) -> int:
             {"config": after, "id": row_id},
         )
         written += 1
-    return written
+    return written, not_object
 
 
 def upgrade() -> None:
-    # Prints a count only: no id, no key name, no value.
-    written = scrub_rows(op.get_bind())
-    print(f"c2703keys: project_integrations rows rewritten: {written}")
+    # Prints counts only: no id, no key name, no value.
+    written, not_object = scrub_rows(op.get_bind())
+    print(
+        f"c2703keys: project_integrations rows rewritten: {written}; "
+        f"left alone, config not an object: {not_object}"
+    )
 
 
 def downgrade() -> None:
