@@ -2485,3 +2485,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2703	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Custody review: one store's settings column (details by mail until served)	owner:host,sapient-trust		
 2704	OPEN	Production	PROD-HONESTY - Failed Reads Say So	To-do due dates: weekday names, calendar dates, time of day, and the date in the confirm question (follow-up to 2524)	owner:ppm		
 2705	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	To-do service: create_todo(**kwargs) and update_todo(**updates) accept any field name; add an allow-list	owner:ppm		
+2706	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Composting: one shared bin files every object's lessons under one account per run; the owner must travel with each object before a hook is wired	owner:ppm		
+2707	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	To-do share routes read and write a shared_with column the to-do table does not have; decide: build it or remove the routes	owner:ppm		
