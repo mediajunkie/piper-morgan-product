@@ -7132,50 +7132,9 @@ class IntentService:
         )
 
     def _github_list_read_failed(self, rf, action: str, noun: str) -> "IntentProcessingResult":
-        """#1524: a GitHub list read that did not happen, said as that, never as "none".
+        from services.intent_service.handlers.github_common import _github_list_read_failed
 
-        ``no_repository`` gets the REPO_UNRESOLVED words as an imperative, not a
-        question: an unarmed question site is refused by the #1730 Gap-2 ratchet
-        (the #2113 precedent). Anything else names the repo when known and says the
-        read failed (the #2119 sentence, scoped to the list asked for)."""
-        from services.mcp.consumer.connector import DegradationReason
-
-        if rf.reason is DegradationReason.REPO_UNRESOLVED:
-            message = (
-                "I couldn't tell which repository you mean. Name one (e.g. `owner/name`), "
-                "link a repo to your project, or set a default repo."
-            )
-        elif rf.reason is None and rf.detail == "no_credential":
-            # #2151 (Arch 10-24 07:55): no_credential now means never connected.
-            message = (
-                "GitHub isn't connected yet. Connect it in Settings → Integrations, "
-                f"and I can list its {noun}."
-            )
-        else:  # issue 2681: a stale grant gets the reconnect line, as on every GitHub ask
-            message = rf.reconnect_line() or (
-                f"I couldn't read {rf.repo or 'the repository'} with this account's GitHub "
-                f"connection, so I can't list its {noun} yet."
-            )
-        self.logger.warning(
-            "github_list_read_failed", action=action, reason=rf.reason_code, detail=rf.detail
-        )
-        return IntentProcessingResult(
-            success=False,
-            message=message,
-            intent_data={
-                "category": "query",
-                "action": action,
-                "context": {"read_failed": rf.reason_code, "detail": rf.detail},
-                # #2280: never connected is NOT_CONNECTED. Every other branch (repo
-                # unresolved, a read that failed) is a connector degrade, so DEGRADED
-                # (Arch 2026-11-05 13:15). An unmarked False is a real handler failure.
-                NOT_PERFORMED_KEY: (
-                    NotPerformed.NOT_CONNECTED
-                    if rf.reason is None and rf.detail == "no_credential"
-                    else NotPerformed.DEGRADED
-                ),
-            },
-        )
+        return _github_list_read_failed(self, rf, action, noun)
 
     async def _handle_list_milestones_query(
         self, intent: Intent, workflow_id: str, session_id: Optional[str] = None
