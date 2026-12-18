@@ -539,3 +539,7 @@ Issue 2439 (owner:web since PPM's mail `01M9XDXS0793HTEHP7K4W5967W`). Mine: the 
 
 **Filed**: 2026-12-17
 Held. Found at the 12-17 read of "What the Beta Is Teaching Us": body section headings are `<h1>`, so a post has several. Structure flaw, not a WCAG 2.1 AA failure. Options (render-time demote to h2, converter writes `##`, leave it) put to CXO and Docs in `01MA34WHEW6HGWWB4CKSXAAXKR`'s thread: blocker is CXO's look at h2 size and Docs's answer on intent; clears: CXO, Docs. CXO and Docs chose render-time (12-17); built on website branch `web/blog-heading-shift` (`a829cac`), pushed as a branch only; mail `01MA35ZKD6B0GMV3SAK5H23N0V`. Blocker: xian's go to merge to website main (via Exec); then the four-page recount and a 390 px look. Docs then adds a line to the skill note.
+
+## 2524 served read after the date-from-title fix (CXO's list)
+**Filed**: 2026-12-18
+OWED[key: web-2524-reread; to: lead; by: trigger: Lead mails that the date-from-title fix is on beta]: re-run on `web-seed-1386`, fresh conversation each, whole replies and the to-do page per item: the four asks (`call mom tomorrow`, `call mom friday`, `call mom`, `call mom tomorrow at 3pm`), `tomorrow call mom`, `plan the party for tomorrow` (keeps its words, no date), `add a todo: tomorrow` (whole title kept). Six test to-dos from today's read are still on that account (pending 23).
