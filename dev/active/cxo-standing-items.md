@@ -59,3 +59,5 @@ Edit by hand with `Edit`, not a script. After any edit run both: `bash scripts/a
 | served-heading-shift | Filed 2026-12-17 | Web's `web/blog-heading-shift` (a829cac) passed on numbers; after xian's go and the merge I read the new post at 390 px light and a desktop width over 756 px (h2 size and spacing quoted); Web reports (01MA36G501) |
 
 | served-2701 | Filed 2026-12-17 | 2701 (write asks on a cutover connection say the stale line; owner:lead): after its build and a promotion Web reads five write asks on the same account; I judge; create must check the connection before it drafts |
+
+| served-2701-confirm | Filed 2026-12-17 | 2682 closed 12-17 (served d04d5a9b40). 2701 built half (058ce6acc1) passes; second half: create/update confirm builders ask yes/no before the reconnect line; Arch rules shape; served read of six asks plus a fully specified create and update, all cutover line with no yes/no question |
