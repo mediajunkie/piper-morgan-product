@@ -27,6 +27,7 @@ from services.database.session_factory import AsyncSessionFactory
 from services.integrations.github.read_failed import (
     GitHubReadFailed,
     from_degradation,
+    is_cutover,
     transport_reason,
 )
 from services.integrations.github.repo_resolver import (
@@ -283,6 +284,8 @@ def close_reopen_degrade_line(degradation, verb: str) -> str:
         return GITHUB_APP_INSTALL_LINK_MISSING_REPLY
     if detail == DETAIL_APP_TOO_MANY_REPOSITORIES:
         return GITHUB_APP_TOO_MANY_REPOSITORIES_REPLY
+    if is_cutover(degradation):  # issue 2701: the line every ask gives a cutover account
+        return GITHUB_CUTOVER_STALE_REPLY
     if reason is DegradationReason.STALE_TOKEN:
         if close:
             return GITHUB_CLOSE_STALE_REPLY
