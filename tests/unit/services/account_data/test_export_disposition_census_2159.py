@@ -236,7 +236,7 @@ def test_slack_identities_holds_no_token():
     ]
 
 
-def test_the_columns_recorded_as_read_are_the_five_ruled_on_2026_12_18():
+def test_the_columns_recorded_as_read_are_the_eight_ruled_on_2026_12_18():
     """Arch's rulings on the first three writer reads (01MA50EDZX4H98F5KZDQTCQA75) and on
     the insight extractor read (01MA51M4SWNBGMJDSP66GGQPCD). A column joins this list
     only by a writer read and a ruling; each entry cites its read."""
@@ -244,6 +244,9 @@ def test_the_columns_recorded_as_read_are_the_five_ruled_on_2026_12_18():
         ("insights", "connected_insights"),
         ("insights", "context_tags"),
         ("insights", "learning"),
+        ("standup_conversations", "partial_capture"),
+        ("standup_conversations", "preferences"),
+        ("standup_conversations", "standup_versions"),
         ("todo_items", "related_todos"),
         ("todo_items", "tags"),
     ]
@@ -315,3 +318,17 @@ def test_the_insights_record_says_why_live_sharing_does_not_reach_a_lesson():
     said = inv.FREE_JSON_READ[("insights", "learning")]
     assert "while no code calls the two bin hooks" in said
     assert "sharing is live for lists and projects and is not what this rests on" in said
+
+
+def test_the_standup_record_exports_what_the_person_chose_typed_and_was_shown():
+    """Arch and HOST, 2026-12-18 (01MA56TSCEYMMWSSN2KQR36V86, 01MA56KTWZQH6XG5YDJ65QTJTF).
+    Dialogue state is dropped as internal; the unwritten encrypted turns column waits
+    for a counts read; earlier drafts export because the current draft does."""
+    out = inv.excluded_columns("standup_conversations")
+    assert out["context"] == inv.INTERNAL
+    assert out["turns"] == inv.NOT_YET_READ
+    assert inv.JSON_NOT_YET_READ["standup_conversations"] == ("turns",)
+    for column in ("preferences", "partial_capture", "standup_versions", "current_standup"):
+        assert column in _columns("standup_conversations") and column not in out, column
+    assert "old rows" in inv.EXPORT["standup_conversations"].note
+    assert "before delivery" in inv.FREE_JSON_READ[("standup_conversations", "standup_versions")]
