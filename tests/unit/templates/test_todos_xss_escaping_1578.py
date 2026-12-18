@@ -1,9 +1,10 @@
 """#1578 [SECURITY] — stored XSS in templates/todos.html client-side rendering.
 
 renderTodos() interpolated ``${todo.text}`` (and a sweep found many sibling
-fields) unescaped into ``container.innerHTML``. Todos are shareable (Share
-button, shared-with-me route), so a crafted title shared to another account is
-stored XSS running in the victim's session.
+fields) unescaped into ``container.innerHTML``. Todos were then shareable (Share
+button, shared-with-me route), so a crafted title shared to another account was
+stored XSS running in the victim's session. Single to-do sharing was removed in
+issue 2707 (a to-do is shared through its list or project); the escaping stays.
 
 LAYER (named honestly): these tests verify the JS SOURCE escapes, not the
 runtime DOM. The escaping happens client-side inside a JS template literal, so
@@ -19,8 +20,8 @@ Two contexts, two rules pinned here:
 - JS-string-inside-onclick context -> HTML-escaping CANNOT protect it (the
   HTML parser decodes entities before the JS engine parses the handler), so
   user-authored text must never appear there at all. The Share button used to
-  pass ``'${todo.text}'`` into onclick — the title now travels via the
-  currentTodos state lookup and only server-generated ids cross that boundary.
+  pass ``'${todo.text}'`` into onclick; 1578 made it pass the id only, and issue
+  2707 removed the button. Every remaining onclick carries a server-made id only.
 """
 
 import re
@@ -90,23 +91,34 @@ def test_plain_title_row_escapes_todo_text(rendered):
     ), "the non-editing title branch does not escape todo.text"
 
 
-def test_share_button_no_longer_passes_title_through_onclick_js_string(rendered):
+def test_no_onclick_carries_anything_but_an_escaped_id(rendered):
     """HTML-escaping cannot protect a JS string inside onclick (entities are
-    decoded before the JS parses), so the title must not cross that boundary
-    at all — only the server-generated id does."""
-    assert not re.search(r"shareTodo\('\$\{[^}]*\}',\s*'\$\{[^}]*\}'\)", rendered), (
-        "Share button still passes a second (text) argument through the "
-        "onclick JS-string context — unprotectable by HTML escaping"
-    )
-    assert (
-        "shareTodo('${escapeAttr(todo.id)}')" in rendered
-    ), "Share button should pass only the escaped id"
-    # and shareTodo() resolves the title from state instead
-    body = _fn_body(rendered, "function shareTodo")
-    assert "currentTodos" in body, (
-        "shareTodo() must resolve the title from currentTodos state, not from "
-        "an onclick-interpolated argument"
-    )
+    decoded before the JS parses), so stored text must not cross that boundary
+    at all. Every interpolation inside an onclick is ``escapeAttr(todo.id)``."""
+    handlers = re.findall(r'onclick="([^"]*)"', rendered)
+    assert handlers, "expected the row buttons' onclick handlers"
+    for handler in handlers:
+        for expr in _INNERMOST_INTERP.findall(handler):
+            assert expr.strip() == "escapeAttr(todo.id)", (
+                f"onclick carries ${{{expr}}} — only the escaped server-made id may "
+                "cross the onclick JS-string boundary"
+            )
+
+
+def test_single_todo_sharing_is_gone_from_the_page(rendered):
+    """Issue 2707: a to-do is shared through its list or project. The page has no
+    Share control, no share dialog and no call to a to-do share route."""
+    for gone in (
+        "shareTodo",
+        "share-btn",
+        "openShareModal",
+        "renderCurrentShares",
+        "addShare",
+        "removeShare",
+        "/share",
+        "shared-with-me",
+    ):
+        assert gone not in rendered, f"{gone} is still on the to-do page"
 
 
 # --- the sweep: every interpolation in the render path -------------------------
@@ -149,15 +161,6 @@ def test_every_interpolation_in_renderTodos_is_escaped_or_composed(rendered):
     )
 
 
-def test_every_interpolation_in_renderCurrentShares_is_escaped(rendered):
-    """Same ratchet for the share-modal list (share.user_email is another
-    account's self-chosen string — hostile-capable)."""
-    _assert_all_escaped(
-        _fn_body(rendered, "function renderCurrentShares"),
-        "renderCurrentShares",
-    )
-
-
 # --- named field sites (the sweep proves coverage; these name the fields) ------
 
 
@@ -181,23 +184,10 @@ def test_every_interpolation_in_renderCurrentShares_is_escaped(rendered):
         "${escapeHtml(formatDueDate(todo.due_date))}",
         # edit-mode input (the #1568 escaping, kept)
         'value="${escapeAttr(todo.text)}"',
-        # share list: email/id, role badge, role label
-        "${escapeHtml(share.user_email || share.user_id)}",
-        "${escapeAttr(getRoleBadgeClass(share.role))}",
-        "${escapeHtml(formatRole(share.role))}",
     ],
 )
 def test_field_site_is_escaped(rendered, site):
     assert site in rendered, f"expected escaped interpolation site missing: {site}"
-
-
-def test_share_modal_content_escapes_its_onclick_ids(rendered):
-    """openShareModal's form content builds an onclick too — ids/types are
-    server-generated, but the HTML-attribute layer still gets escaped."""
-    assert "addShare('${escapeAttr(resourceType)}', '${escapeAttr(resourceId)}')" in rendered
-    # The modal TITLE (`Share ${resourceName}`) carries todo.text but feeds
-    # Dialog.show(config.title), a textContent sink (web/static/js/dialog.js:78)
-    # — safe by sink, pinned behaviorally in tests/frontend/unit/dialog.test.js.
 
 
 def test_1568_behavior_untouched(rendered):
