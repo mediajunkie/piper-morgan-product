@@ -40,8 +40,6 @@ ALLOWED: dict[str, str] = {
     "project.id": "a project's server-made id",
     "resourceType": "one of the page's own fixed words (lists, projects)",
     "resourceId": "the list's or project's id, passed down",
-    "escapeAttr(resourceType)": "the page's own fixed word (todos)",
-    "escapeAttr(resourceId)": "a todo's server-made id",
     "escapeAttr(todo.id)": "a todo's server-made id",
     "escapeAttr(file.file_id)": "a file's server-made id",
     "escapeAttr(kind)": "the page's own fixed word for the row's kind",

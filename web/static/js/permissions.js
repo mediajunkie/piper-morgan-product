@@ -33,8 +33,9 @@ function canDelete(resource) {
 }
 
 // #2166 (PPM 10-24 18:36): sharing is hidden on alpha until its repair (Production D):
-// todo sharing has no column, no route lists shares, and an email resolves to nothing.
-// The Share buttons and the chat share intent check this first.
+// no route lists shares, and an email resolves to nothing. The list and project Share
+// buttons and the chat share intent check this first. (Single to-do sharing was removed
+// in issue 2707; a to-do is shared through its list or project.)
 const SHARING_ENABLED = false;
 
 // Check if current user can share a resource

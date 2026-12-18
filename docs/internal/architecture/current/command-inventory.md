@@ -277,7 +277,7 @@ Three-section structure:
 - POST /auth/change-password
 
 #### Core Features (33)
-- Todos: 10 endpoints (CRUD + sharing)
+- Todos: 10 endpoints (CRUD + sharing) at this snapshot; issue 2707 (2026-12-18) removed the five to-do sharing routes (share, unshare, change role, my-role, shared-with-me), leaving six
 - Lists: 14 endpoints (CRUD + items + sharing)
 - Projects: 9 endpoints (CRUD + sharing)
 

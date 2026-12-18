@@ -381,8 +381,29 @@ EXPORT: Dict[str, ExportDisposition] = {
     ),
     "conversational_memory_entries": _in_full(),
     "session_activity": _in_full(),
-    "conversations": _in_full("encrypted at rest; exported as readable text"),
-    "standup_conversations": _in_full("encrypted at rest; exported as readable text"),
+    "conversations": ExportDisposition(
+        exported=True,
+        drop=(("context", HELD_FOR_KEPT_KEYS),),
+        note="encrypted at rest; exported as readable text. context was read 2026-12-18 "
+        "(Lead 01MA575N2YKY4D0S3Y8RXRC2K4; Arch 01MA57HECSP8SZTYWP1GYCWH3V; HOST "
+        "01MA57ACE6CN56RZDYZ9KJ3JW4): dialogue state kept across a restart under one key, "
+        "layer4_state. It holds the person's words in two places: the first-contact "
+        "interview answer (also in the turn that carried it, which is exported) and a "
+        "pending offer record. Before this column is ever moved to a kept-keys list, the "
+        "offer record is read shape by shape, and a record that holds what the person "
+        "asked stays on the held side",
+    ),
+    "standup_conversations": ExportDisposition(
+        exported=True,
+        drop=(("context", INTERNAL),),
+        note="encrypted at rest; exported as readable text. context is dialogue state: on "
+        "today's writers, two flags and one of three fixed sentences of Piper's (Lead "
+        "01MA56JBG4E09ZXGECN9T8JTD0; Arch 01MA56TSCEYMMWSSN2KQR36V86; HOST "
+        "01MA56KTWZQH6XG5YDJ65QTJTF). The drop rests on the current writers: old rows may "
+        "hold keys from earlier code. standup_versions exports like current_standup, the "
+        "same content; a rule about names in generated text would apply to both columns "
+        "together, never to one",
+    ),
     "insights": _in_full("rows the person removed are still held until erase, so they export"),
     "artifacts": _in_full("encrypted at rest; exported as readable text"),
     "feedback": _in_full(),
@@ -401,8 +422,8 @@ EXPORT: Dict[str, ExportDisposition] = {
         exported=True,
         drop=(("assigned_to", NAMES_SOMEONE_ELSE),),
         note="assigned_to names a person who need not be the owner; nothing writes it "
-        "(Arch, 2026-12-18, 01MA541KWM4R2WJ0B2W0XBGED5). The to-do share routes cannot "
-        "work (the table has no shared_with column) and are being removed (issue 2707), "
+        "(Arch, 2026-12-18, 01MA541KWM4R2WJ0B2W0XBGED5). The to-do share routes could not "
+        "work (the table has no shared_with column) and were removed (issue 2707), "
         "so every row is the owner's",
     ),
     "items": _in_full(
@@ -565,14 +586,12 @@ JSON_NOT_YET_READ: Dict[str, Tuple[str, ...]] = {
     "conversation_links": ("additional_types",),
     "conversation_turns": ("entities", "references", "context_used"),
     "conversational_memory_entries": ("entities_mentioned",),
-    "conversations": ("context", "topics"),
-    "standup_conversations": (
-        "preferences",
-        "standup_versions",
-        "turns",
-        "context",
-        "partial_capture",
-    ),
+    # topics is built only from turn intent labels and conversation_turns.entities, so it
+    # takes the ruling entities gets: one count settles both (Arch 01MA57HECSP8SZTYWP1GYCWH3V).
+    "conversations": ("topics",),
+    # turns: nothing on main writes it for a standup; encrypted, so it waits for a counts
+    # read (HOST 01MA56KTWZQH6XG5YDJ65QTJTF).
+    "standup_conversations": ("turns",),
     "artifacts": ("payload",),
     "ethics_audit_log": ("details",),
     "feedback": ("context", "conversation_context", "categories", "tags"),
@@ -607,6 +626,22 @@ FREE_JSON_READ: Dict[Tuple[str, str], str] = {
     ("todo_items", "related_todos"): (
         "Lead read every writer 2026-12-18 (01MA501QAXY3K4NAH685RG1SMW): none on main; "
         "a list of the person's own to-do ids"
+    ),
+    ("standup_conversations", "preferences"): (
+        "Lead read the one writer 2026-12-18 (01MA56JBG4E09ZXGECN9T8JTD0; Arch "
+        "01MA56TSCEYMMWSSN2KQR36V86): two labels set by code from the person's choice, "
+        "focus and length"
+    ),
+    ("standup_conversations", "partial_capture"): (
+        "Lead read the writers 2026-12-18 (01MA56JBG4E09ZXGECN9T8JTD0; Arch "
+        "01MA56TSCEYMMWSSN2KQR36V86): the lines the person typed for yesterday, today and "
+        "blockers"
+    ),
+    ("standup_conversations", "standup_versions"): (
+        "Lead read the one writer 2026-12-18 (01MA56JBG4E09ZXGECN9T8JTD0; Arch "
+        "01MA56TSCEYMMWSSN2KQR36V86; HOST 01MA56KTWZQH6XG5YDJ65QTJTF): earlier drafts of "
+        "the person's standup, the same content as current_standup. HOST wants the read "
+        "of what the generator puts in a draft before delivery"
     ),
     ("insights", "connected_insights"): (
         "Lead read the one writer path 2026-12-18 (01MA504TFQEWEXXTN2HJ7BD6TQ): never "
