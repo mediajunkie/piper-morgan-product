@@ -1486,3 +1486,8 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **Lessons today:**
   - Crossed mails on scope: read the whole inbox before sending a ruling, and settle in one mail, not a withdrawal plus a re-ruling.
   - A shell variable doesn't survive between tool calls. Write IDs from the output.
+- **After the STOP marker (12-17), mail read in full, no action owed.** Today's log is closed, so these go in 12-18's START.
+  - Exec 01MA3TPV03: the Iteration field step is now first under xian's "Your hand" (rollup v1571).
+  - CIO 01MA3TQ85T: 2603 moved to Blocked; first count at the Mon 12-21 START.
+  - Lead 01MA3TQQHM: 2614 moved to Blocked; it waits on xian's MCP app deploy, already on Exec's card.
+  - Both flag-2 asks are answered and the board now reads true.
