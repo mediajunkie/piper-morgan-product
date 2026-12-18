@@ -381,7 +381,18 @@ EXPORT: Dict[str, ExportDisposition] = {
     ),
     "conversational_memory_entries": _in_full(),
     "session_activity": _in_full(),
-    "conversations": _in_full("encrypted at rest; exported as readable text"),
+    "conversations": ExportDisposition(
+        exported=True,
+        drop=(("context", HELD_FOR_KEPT_KEYS),),
+        note="encrypted at rest; exported as readable text. context was read 2026-12-18 "
+        "(Lead 01MA575N2YKY4D0S3Y8RXRC2K4; Arch 01MA57HECSP8SZTYWP1GYCWH3V; HOST "
+        "01MA57ACE6CN56RZDYZ9KJ3JW4): dialogue state kept across a restart under one key, "
+        "layer4_state. It holds the person's words in two places: the first-contact "
+        "interview answer (also in the turn that carried it, which is exported) and a "
+        "pending offer record. Before this column is ever moved to a kept-keys list, the "
+        "offer record is read shape by shape, and a record that holds what the person "
+        "asked stays on the held side",
+    ),
     "standup_conversations": ExportDisposition(
         exported=True,
         drop=(("context", INTERNAL),),
@@ -575,7 +586,9 @@ JSON_NOT_YET_READ: Dict[str, Tuple[str, ...]] = {
     "conversation_links": ("additional_types",),
     "conversation_turns": ("entities", "references", "context_used"),
     "conversational_memory_entries": ("entities_mentioned",),
-    "conversations": ("context", "topics"),
+    # topics is built only from turn intent labels and conversation_turns.entities, so it
+    # takes the ruling entities gets: one count settles both (Arch 01MA57HECSP8SZTYWP1GYCWH3V).
+    "conversations": ("topics",),
     # turns: nothing on main writes it for a standup; encrypted, so it waits for a counts
     # read (HOST 01MA56KTWZQH6XG5YDJ65QTJTF).
     "standup_conversations": ("turns",),

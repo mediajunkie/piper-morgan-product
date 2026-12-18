@@ -277,14 +277,29 @@ def test_turn_metadata_is_read_and_held_for_a_kept_keys_list():
     note = inv.EXPORT["conversation_turns"].note
     for said in ("reference_relations", "milestones", "context_entities_matched", "kept-keys"):
         assert said in note, said
-    # The kind is used for this one column and no other until a ruling adds one.
+    # The kind is used for exactly these columns, by name: a third needs its own ruling
+    # (Arch 01MA57HECSP8SZTYWP1GYCWH3V).
     held = [
         (table, name)
         for table in inv.export_tables()
         for name, kind in inv.EXPORT[table].drop
         if kind == inv.HELD_FOR_KEPT_KEYS
     ]
-    assert held == [("conversation_turns", "metadata")]
+    assert sorted(held) == [("conversation_turns", "metadata"), ("conversations", "context")]
+
+
+def test_a_conversations_dialogue_state_is_held_and_topics_waits_with_entities():
+    """Arch and HOST, 2026-12-18. ``conversations.context`` holds the person's words in
+    two places, so it is neither internal nor unread; ``topics`` can hold nothing that
+    ``conversation_turns.entities`` does not, and waits for the same count."""
+    out = inv.excluded_columns("conversations")
+    assert out["context"] == inv.HELD_FOR_KEPT_KEYS
+    assert out["topics"] == inv.NOT_YET_READ
+    assert inv.JSON_NOT_YET_READ["conversations"] == ("topics",)
+    assert "entities" in inv.JSON_NOT_YET_READ["conversation_turns"]
+    note = inv.EXPORT["conversations"].note
+    for said in ("layer4_state", "interview answer", "pending offer", "shape by shape"):
+        assert said in note, said
 
 
 def test_a_to_dos_assignee_is_never_exported():
