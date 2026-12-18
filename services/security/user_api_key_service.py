@@ -172,19 +172,13 @@ class UserAPIKeyService:
 
                     # #1071: Audit-log validation failures. Security-relevant event
                     # (someone attempted to store a key that failed format/strength/leak
-                    # checks). Captures provider, key_preview (first 8 chars), failure
-                    # reason, and the failed check categories. NEVER logs the full key.
+                    # checks). The row records the provider and that the check failed,
+                    # and nothing else (HOST and Arch, 2026-12-18): no part of the key,
+                    # however short, and no failure text, which is built from the
+                    # validator's messages about the key. The audit logger adds the
+                    # provider to the row's details itself.
                     # Non-blocking: any error here should not prevent the ValueError.
                     try:
-                        key_preview = f"{api_key[:8]}..." if len(api_key) > 8 else "<too_short>"
-                        failed_checks = []
-                        if not validation_report.format_valid:
-                            failed_checks.append("format")
-                        if not validation_report.strength_acceptable:
-                            failed_checks.append("strength")
-                        if not validation_report.leak_safe:
-                            failed_checks.append("leak")
-
                         await audit_logger.log_api_key_event(
                             action=Action.KEY_VALIDATION_FAILED,
                             provider=provider,
@@ -192,11 +186,6 @@ class UserAPIKeyService:
                             message=f"API key validation rejected for {provider}",
                             session=session,
                             user_id=user_id,
-                            details={
-                                "key_preview": key_preview,
-                                "failure_reason": error_detail,
-                                "failed_checks": failed_checks,
-                            },
                             audit_context=audit_context,
                         )
                     except Exception as audit_err:

@@ -312,9 +312,10 @@ async def test_store_user_key_audit_logs_validation_failure(
 
     #1071: when the validator rejects a key, store_user_key now emits an
     audit-log entry recording the failure (security-relevant event) BEFORE
-    raising ValueError. The audit entry captures provider, key_preview
-    (first 8 chars), failure_reason, and failed_checks — NEVER the full
-    key value. The non-blocking try/except ensures audit-log failures
+    raising ValueError. Since 2026-12-18 (HOST and Arch) the entry records the
+    provider and that the check failed, and nothing else: no part of the key
+    (the first 8 characters used to be stored), no failure text and no list
+    of failed checks. The non-blocking try/except ensures audit-log failures
     don't prevent the primary ValueError signal.
 
     Originally filed #933: previous behavior pinned that NO KEY_STORED
@@ -357,8 +358,8 @@ async def test_store_user_key_audit_logs_validation_failure(
 
             # #1071: the failure-path audit event MUST fire (security-relevant event).
             # Exactly one log_api_key_event(action="key_validation_failed",
-            # status="failed", ...) call should have been made, with provider,
-            # key_preview, failure_reason, and failed_checks captured in details.
+            # status="failed", ...) call should have been made, carrying the provider
+            # and the failed status and no detail about the key.
             failure_calls = [
                 call
                 for call in mock_audit_logger.log_api_key_event.call_args_list
@@ -373,16 +374,14 @@ async def test_store_user_key_audit_logs_validation_failure(
             failure_call = failure_calls[0]
             assert failure_call.kwargs["provider"] == "openai"
             assert failure_call.kwargs["user_id"] == test_user.id
-            details = failure_call.kwargs["details"]
-            assert "key_preview" in details
-            assert "failure_reason" in details
-            assert "failed_checks" in details
-            # PII protection: full key value must NEVER appear in audit details.
-            assert invalid_key not in str(
-                details
-            ), f"Full key value leaked into audit details: {details}"
-            # key_preview is first 8 chars + "..." (or "<too_short>" if key < 9 chars)
-            assert details["key_preview"] in (f"{invalid_key[:8]}...", "<too_short>")
+            # Provider and pass or fail only: the call passes no details at all (the
+            # audit logger adds the provider to the stored row itself).
+            assert not failure_call.kwargs.get("details"), failure_call.kwargs.get("details")
+            # No part of the key reaches the audit call, in any argument: not the whole
+            # key and not the 8-character prefix that used to be stored.
+            everything = repr(failure_call)
+            assert invalid_key not in everything
+            assert invalid_key[:8] not in everything, everything
 
         # And of course the keychain wasn't touched either
         mock_keychain.store_api_key.assert_not_called()
