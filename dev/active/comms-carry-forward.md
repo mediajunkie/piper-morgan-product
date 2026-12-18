@@ -5,9 +5,10 @@
 - Ship 074 workstream review filed: 01MA4MBK7D.
 - Mining pass Dec 4 to 17 done: docs/internal/planning/comms/mining-pass-2026-12-04-to-12-17.md. The ledger (14 of 14) is in the 12-18 log.
 - 12-23 scaffold built: docs/public/comms/drafts/the-outside-review.md. Row drafted.
-- Title ask to Exec for xian's card: 01MA4RNRZR. Options: "Second Opinions", "The Fine Print", "Outside In".
-  - 12-19 can't go to Docs until its tease names the 12-23 title.
-  - When xian answers: update the 12-23 file and calendar title, then 12-19's footer.
+- 12-23 title LOCKED: "Second Opinions" (xian via Janus, Exec 01MA51KHWB, 09:01).
+  - Applied to the scaffold, the calendar row and 12-19's tease line.
+  - The "in which" clause is xian's to finish.
+- Scope point (two reads vs the audit alone) unanswered; the outline stands with both.
 - 12-19 prose not yet landed (xian's).
 - The three website branches still wait on xian's go (Exec card).
 - Phase 0 orphans, known and not lost posts: two what-changed page files (2439) and Exec's Ship 068 scaffold.
