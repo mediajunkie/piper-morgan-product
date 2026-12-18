@@ -571,4 +571,18 @@ def test_nothing_else_reads_or_writes_the_table():
         text=True,
         check=False,
     ).stdout.split()
-    assert sorted(found) == ["services/database/models.py", "services/trust/grants.py"]
+    # The owner inventory names the table only to erase it with the account (the plan's step
+    # moved there from scripts/erase_user.py, which this search never covered; issue 2159).
+    # It reads and writes no grant: test_the_inventory_names_the_table_only_in_its_erase_step.
+    assert sorted(found) == [
+        "services/account_data/owner_inventory.py",
+        "services/database/models.py",
+        "services/trust/grants.py",
+    ]
+
+
+def test_the_inventory_names_the_table_only_in_its_erase_step():
+    src = (ROOT / "services" / "account_data" / "owner_inventory.py").read_text("utf-8")
+    assert "UserGrantDB" not in src
+    lines = [line.strip() for line in src.splitlines() if "user_grants" in line]
+    assert len(lines) == 1 and lines[0].startswith('Step("user_grants", _own("user_id")')
