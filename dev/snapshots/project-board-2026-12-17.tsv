@@ -2481,4 +2481,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2698	OPEN	Production	PROD-CONVO - Conversation Reliability	2683's reply says 'These are all your pending to-dos' and lists five when the account has more	bug,owner:lead		
 2700	CLOSED	Ongoing		Flaky: test_no_part_of_the_address_reaches_the_body fails when the health timestamp's digits contain the Redis port number	owner:lead		COMPLETED
 2701	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Write asks on a cutover GitHub connection say the stale line, not the cutover line	UX,owner:lead		COMPLETED
-2702	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Create and update ask yes/no before checking the GitHub connection: asked to confirm, then told nothing can be saved	UX,owner:lead		
+2702	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Create and update ask yes/no before checking the GitHub connection: asked to confirm, then told nothing can be saved	UX,owner:lead		COMPLETED
