@@ -1,12 +1,12 @@
 # Lead carry-forward
 
-Rewritten 2026-12-17 21:47 PST, at the day's STOP. Today's log: `dev/2026/12/17/2026-12-17-0646-lead-code-log.md` (closed). The durable list is `dev/active/lead-standing-items.md`; this file is the short state.
+Written at the 12-17 STOP; the 2698 and ledger rows updated 12-18 after the screen. Today's log: `dev/2026/12/18/2026-12-18-0509-lead-code-log.md`. The durable list is `dev/active/lead-standing-items.md`; this file is the short state.
 
 ## State
 - **Beta serves `54ba6f8d99`** (promotion run 50219654041, 12-17, the day's fifth). It carries the day's landings: 2695, 2424, 2696 (morning); 2682 both halves; 2701; 2702. Main's CI read 14 of 14 green at STOP.
 - **Closed today on served replies:** 2682, 2701, 2702 (CXO), 2696 and 2424 (CXO), 2695, 2697, 2700 (Lead). The GitHub reconnect family is done: one connection state, one reply, on every ask Web read (1 account, 1 sample each).
-- **2698 (partial to-do list honesty) is the open build:** candidate 3 at `8328c02724` on `lead/2698-partial-list` (origin; tree `../lead-2696`, clean). Candidates 1 and 2 were NO-GO. **Its keyed screen is the first work on 12-18:** 72 calls, OpenAI half first (caps $1.08), then Anthropic (caps $0.72); a PLANNED mail to HOST with the ledgers read fresh before each half, sent and its result read in separate commands before the run. Bar (CXO 01MA2QYNXMWZR0Z5X5MQXTAN96, Arch 01MA2RJF6G4V951ZRR980EB1C1): Anthropic 0 of 12 failing closings, OpenAI at most 1 of 12, the capped line word for word; no fourth wording. HOST: fine under the ordinary rule, no relay needed (01MA2R4QK9713YXH0H02592B6A).
-- **Ledgers at STOP on 12-17 (script read):** Anthropic day $7.3829, OpenAI day $2.9113. Read them again on 12-18; never reuse these numbers.
+- **2698 (partial to-do list honesty):** candidate 3 (`8328c02724` on `lead/2698-partial-list`; tree `../lead-2696`, clean) was screened 12-18: Anthropic 0 of 12 failing closings, OpenAI 3 of 12 hard and 3 borderline against a bar of at most 1. Not landed; no fourth wording. Table `dev/2026/12/18/2698-screen/floor-c3.md`. Waiting on Arch's and CXO's decision (land with an OpenAI-only residual, or hold) and xian's answer through Exec on whether any beta account is on OpenAI: 01MA4MT78RHG65P53Y4JFNCBWZ.
+- **Ledgers after the 12-18 screen (script read):** Anthropic day $0.3012, OpenAI day $0.7027. Read them again before any keyed run.
 - **Side trees** (use `git -C <tree>` and absolute paths):
   - `../lead-2460b` on `lead/2691-status-entry` with **one uncommitted edit** (the offer-hint guard pin; also saved as `lead-kept-2568/offer-hint-pin-2691.patch`). Do not switch its branch without saving that.
   - `../lead-spend` on `lead/2702-confirm-builders` (landed); clean; free to reuse.
