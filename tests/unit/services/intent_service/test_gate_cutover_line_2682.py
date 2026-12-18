@@ -168,12 +168,17 @@ async def test_a_gated_read_on_a_stale_account_keeps_the_verb_sentence(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("action, verb", WRITE_GATES)
-async def test_a_write_gate_on_a_cutover_account_is_unchanged(intent_service, action, verb):
-    """CXO 12-17: write gates stay as they are for this unit."""
+@pytest.mark.parametrize("detail", [None, "http_401"])
+async def test_a_write_gate_on_a_stale_account_keeps_its_sentence(
+    intent_service, action, verb, detail
+):
+    """Issue 2701 replaced this file's "write gates are unchanged on a cutover account"
+    (CXO's 12-17 ruling for 2682 alone): a cutover account's write asks are pinned in
+    test_write_gates_cutover_2701.py. What stays pinned here: a stale account that is
+    not a cutover keeps the sentence each write gate had."""
     assert action in _GITHUB_WRITE_GATE_ACTIONS
-    failure = await _gate_failure(_degrade(DegradationReason.STALE_TOKEN, REASON_CUTOVER))
+    failure = await _gate_failure(_degrade(DegradationReason.STALE_TOKEN, detail))
     message = intent_service._github_gate_failed(failure, action, verb).message
-    assert GITHUB_CUTOVER_STALE_REPLY not in message
     expected = {
         "close_issue": GITHUB_CLOSE_STALE_REPLY,
         "reopen_issue": GITHUB_REOPEN_STALE_REPLY,
@@ -182,6 +187,7 @@ async def test_a_write_gate_on_a_cutover_account_is_unchanged(intent_service, ac
         f"Integrations, and I can {verb}."
     )
     assert message.startswith(expected)
+    assert GITHUB_CUTOVER_STALE_REPLY not in message
 
 
 @pytest.mark.asyncio

@@ -7092,10 +7092,7 @@ class IntentService:
             # Issue 2437 (Arch 09:05): close and reopen say the same fact as the
             # close/reopen gate, so they return its constants; every other action keeps
             # the line built from its verb, unchanged.
-            message = _GATE_FAILED_STALE_BY_ACTION.get(action) or rf.gate_stale_line(
-                verb,
-                cutover=action not in _GITHUB_WRITE_GATE_ACTIONS,  # issue 2682
-            )
+            message = rf.gate_stale_line(verb, _GATE_FAILED_STALE_BY_ACTION.get(action))
             if action == "create_issue":
                 # Issue 2411 (CXO 11-22): this reply can answer "add a task to …".
                 from services.intent_service.write_confirm_words import (

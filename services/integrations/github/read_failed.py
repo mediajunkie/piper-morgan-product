@@ -58,23 +58,36 @@ class GitHubReadFailed(Exception):
 
         return github_read_failed_way_on(self)
 
-    def gate_stale_line(self, verb: str, *, cutover: bool) -> str:
-        """Issue 2682: the line for an ask stopped at the availability gate on a stale
-        grant. With ``cutover`` (a read ask) and a grant whose detail is ``cutover``, the
-        line every list ask gives that account (CXO 12-17: word for word, no verb tail).
-        Otherwise the verb-tailed sentence CXO passed on 10-24, unchanged.
-
-        The caller decides read or write by ``_GITHUB_WRITE_GATE_ACTIONS`` (Arch 12-17):
-        that is a deny-list, so a new gate caller gets the read line by default. The same
-        set decides "Nothing was changed", so a new write action missing from it is wrong
-        in two places; add it there."""
-        from services.mcp.consumer.github_app_grant import REASON_CUTOVER
-
-        line = self.reconnect_line() if cutover and self.detail == REASON_CUTOVER else None
-        return line or (
-            "Your GitHub connection isn't working anymore. Reconnect it in Settings → "
-            f"Integrations, and I can {verb}."
+    def gate_stale_line(self, verb: str, constant: Optional[str] = None) -> str:
+        """Issues 2682 and 2701: the line for an ask stopped at the availability gate on
+        a stale grant. On a cutover grant (``is_cutover``), the line every GitHub ask
+        gives that account, word for word, with no verb tail (CXO 12-17), for reads and
+        writes alike. Otherwise ``constant`` when the action has one (close and reopen,
+        issue 2437), else the verb-tailed sentence CXO passed on 10-24, unchanged."""
+        line = self.reconnect_line() if is_cutover(self) else None
+        return (
+            line
+            or constant
+            or (
+                "Your GitHub connection isn't working anymore. Reconnect it in Settings → "
+                f"Integrations, and I can {verb}."
+            )
         )
+
+
+def is_cutover(credential) -> bool:
+    """Issue 2701 (Arch 12-17): the one test for "a classic grant met after the move to
+    the GitHub app": the reason is a stale grant and the detail is ``cutover``. Used by
+    ``from_degradation``, by the availability gate's line and by the close/reopen gate's
+    line, so no two of them can read one account differently. Takes a resolver degrade
+    or a ``GitHubReadFailed``: both carry ``reason`` and ``detail``."""
+    from services.mcp.consumer.connector import DegradationReason
+    from services.mcp.consumer.github_app_grant import REASON_CUTOVER
+
+    return (
+        getattr(credential, "reason", None) is DegradationReason.STALE_TOKEN
+        and getattr(credential, "detail", None) == REASON_CUTOVER
+    )
 
 
 def from_degradation(credential, *, repo: Optional[str] = None) -> GitHubReadFailed:
@@ -83,18 +96,13 @@ def from_degradation(credential, *, repo: Optional[str] = None) -> GitHubReadFai
     differently. A classic grant met after the move to the GitHub app keeps its ``cutover``
     detail (issue 2681); every other failed credential keeps the reason's own name.
     CONNECT_REQUIRED is the caller's to handle first: it is not a failed read."""
-    from services.mcp.consumer.connector import DegradationReason
     from services.mcp.consumer.github_app_grant import REASON_CUTOVER
 
-    cutover = (
-        credential.reason is DegradationReason.STALE_TOKEN
-        and getattr(credential, "detail", None) == REASON_CUTOVER
-    )
     return GitHubReadFailed(
         "the account's GitHub credential failed",
         credential.reason,
         repo=repo,
-        detail=REASON_CUTOVER if cutover else credential.reason.value,
+        detail=REASON_CUTOVER if is_cutover(credential) else credential.reason.value,
     )
 
 
