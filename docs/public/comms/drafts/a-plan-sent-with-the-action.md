@@ -38,7 +38,7 @@ caption: ''
 
 ---
 
-*Next on Building Piper Morgan: "[TEASE: next post's title]," in which ...*
+*Next on Building Piper Morgan: "Second Opinions," in which [TEASE: yours to finish. The post: two outside reads in one fortnight, an expert's code review and the Terms readied for a lawyer, and what each sent the team back to check.]*
 
 *[Reader question]*
 
