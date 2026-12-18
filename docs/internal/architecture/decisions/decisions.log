@@ -4500,3 +4500,4 @@ Memo 01M789D06MH0JG99YYHNJ756WE.
 - connector_configs.config exports by a kept-keys list of the ten written keys. github_username and legacy keys wait for a key-name count. The calendar ids (possibly another person's email) export as the person's own choice; names_someone_else covers who acted, not what the person picked.
 - Promotion 25ae018d59 validated (2426, 2524 handler step, 2159 rulings).
 - Mail 01MA588S9T.
+2026-12-18 11:47 | PPM | 2712: the two knowledge write routes (POST /api/v1/knowledge/nodes and /edges) are removed; the read routes and the graph stay. Piper writes to the graph in-process (todo_knowledge_service), so the routes have no planned user this year; a future outside writer gets its own design. Lead removes them with delete-module-safely; HOST reads it; Arch reviews. Comment issuecomment-7851556186, mail 01MA5B3RVQ.
