@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Dict, Optional, Tuple
+from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 if TYPE_CHECKING:
@@ -361,6 +362,70 @@ class WorkItem:
         return result
 
 
+# Issue 2703 (Arch's ruling, 2026-12-18): the only keys a project integration's settings may
+# hold, per type. The routes refuse any other key on a write and leave any other key out of a
+# read. A key not named here is never stored and never returned.
+PROJECT_INTEGRATION_CONFIG_KEYS: Dict[IntegrationType, frozenset] = {
+    IntegrationType.GITHUB: frozenset({"repository"}),
+    IntegrationType.JIRA: frozenset({"url", "project_key"}),
+    IntegrationType.LINEAR: frozenset({"team_id"}),
+    IntegrationType.SLACK: frozenset({"channel"}),
+}
+
+
+# Issue 2703 (HOST and Arch, 2026-12-18): a value is a short string, and nothing else.
+PROJECT_INTEGRATION_CONFIG_VALUE_MAX = 300
+
+
+def _is_plain_web_address(value: str) -> bool:
+    """An ``http`` or ``https`` address with a host and no user, password, query or
+    fragment. Jira's ``url`` is free text, and each of those parts can carry a token."""
+    if any(ch.isspace() for ch in value) or "?" in value or "#" in value or "@" in value:
+        return False
+    try:
+        parts = urlsplit(value)
+        has_host = bool(parts.hostname)
+        parts.port  # noqa: B018  (raises ValueError on a port that is not a number)
+    except ValueError:
+        return False
+    return parts.scheme in ("http", "https") and has_host
+
+
+def _integration_config_value_is_allowed(
+    integration_type: IntegrationType, key: str, value: Any
+) -> bool:
+    if not isinstance(value, str) or len(value) > PROJECT_INTEGRATION_CONFIG_VALUE_MAX:
+        return False
+    if integration_type == IntegrationType.JIRA and key == "url":
+        return _is_plain_web_address(value)
+    return True
+
+
+def integration_config_is_allowed(integration_type: IntegrationType, config: Any) -> bool:
+    """True when ``config`` is an object holding only the keys named for its type, each
+    with a value that is a short string (and, for Jira's ``url``, a plain web address)."""
+    if not isinstance(config, dict):
+        return False
+    if not set(config) <= PROJECT_INTEGRATION_CONFIG_KEYS.get(integration_type, frozenset()):
+        return False
+    return all(
+        _integration_config_value_is_allowed(integration_type, k, v) for k, v in config.items()
+    )
+
+
+def allowed_integration_config(integration_type: IntegrationType, config: Any) -> Dict[str, Any]:
+    """``config`` as a read may return it: only the keys named for its type, and only the
+    values a write would accept today. A row stored earlier never echoes anything else."""
+    if not isinstance(config, dict):
+        return {}
+    allowed = PROJECT_INTEGRATION_CONFIG_KEYS.get(integration_type, frozenset())
+    return {
+        k: v
+        for k, v in config.items()
+        if k in allowed and _integration_config_value_is_allowed(integration_type, k, v)
+    }
+
+
 # PM-009: Project Management Domain Models
 @dataclass
 class ProjectIntegration:
@@ -384,9 +449,9 @@ class ProjectIntegration:
         elif self.type == IntegrationType.JIRA:
             return all(k in self.config for k in ["url", "project_key"])
         elif self.type == IntegrationType.LINEAR:
-            return all(k in self.config for k in ["api_key", "team_id"])
+            return "team_id" in self.config
         elif self.type == IntegrationType.SLACK:
-            return all(k in self.config for k in ["webhook_url", "channel"])
+            return "channel" in self.config
         return True
 
 
@@ -516,7 +581,7 @@ class Project:
                     "id": integ.id,
                     "type": integ.type.value,
                     "name": integ.name,
-                    "config": integ.config,
+                    "config": allowed_integration_config(integ.type, integ.config),
                     "is_active": integ.is_active,
                     "created_at": integ.created_at.isoformat(),
                 }
