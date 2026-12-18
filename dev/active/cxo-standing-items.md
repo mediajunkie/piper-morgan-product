@@ -65,3 +65,5 @@ Edit by hand with `Edit`, not a script. After any edit run both: `bash scripts/a
 | served-2702 | Filed 2026-12-17 | 2702 (create/update confirm builders ask yes/no before the reconnect line; owner:lead); after its build and promotion Web reads a fully specified create and update; both must give the cutover line and no yes/no |
 
 | served-2701-closed | Filed 2026-12-17 | 2701 CLOSED 12-17 on Web's six served replies (five pass; update ask is the 2702 case). served-2702: after promotion Web re-reads "update issue 1 with a new title" and a fully specified create; both must give the cutover line and no yes/no |
+
+| served-2702-closed | Filed 2026-12-17 | 2702 CLOSED 12-17 on Web's three served replies; served-2702 row done. GitHub reconnect family (2682, 2701, 2702) closed |
