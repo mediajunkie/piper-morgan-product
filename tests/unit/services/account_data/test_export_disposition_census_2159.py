@@ -35,7 +35,8 @@ def test_a_left_out_table_says_why_and_an_exported_one_names_real_columns(table)
     if not d.exported:
         assert d.reason in inv.REASON_KINDS
         assert len(d.why) >= 20
-        assert not d.drop and not d.json_keys and not d.json_drop and not d.about_person
+        assert not d.drop and not d.json_keys and not d.about_person
+        assert table not in inv.JSON_NOT_YET_READ
         return
     assert not d.reason and not d.why
     columns = _columns(table)
@@ -45,16 +46,17 @@ def test_a_left_out_table_says_why_and_an_exported_one_names_real_columns(table)
     for name, keys in d.json_keys:
         assert name in columns and name not in d.dropped_columns()
         assert keys == tuple(sorted(keys))
-    for name, _key, kind in d.json_drop:
-        assert name in columns and name not in d.dropped_columns()
-        assert kind in inv.REASON_KINDS
-    assert set(columns) - set(d.dropped_columns()), f"{table} would export no column"
+    for name in inv.JSON_NOT_YET_READ.get(table, ()):
+        assert name in columns, f"{table}.{name} is not a column"
+        assert name not in d.dropped_columns(), f"{table}.{name} is excluded twice"
+    assert set(inv.excluded_columns(table).values()) <= inv.REASON_KINDS
+    assert set(columns) - set(inv.excluded_columns(table)), f"{table} would export no column"
 
 
 def test_no_exported_table_exports_an_always_excluded_column():
     found = []
     for table in inv.export_tables():
-        kept = set(_columns(table)) - set(inv.EXPORT[table].dropped_columns())
+        kept = set(_columns(table)) - set(inv.excluded_columns(table))
         found += [(table, c) for c in sorted(kept & inv.ALWAYS_EXCLUDED_COLUMNS)]
     assert found == []
 
@@ -62,7 +64,7 @@ def test_no_exported_table_exports_an_always_excluded_column():
 def test_a_secret_shaped_column_name_is_dropped_or_explained():
     found = []
     for table in inv.export_tables():
-        kept = set(_columns(table)) - set(inv.EXPORT[table].dropped_columns())
+        kept = set(_columns(table)) - set(inv.excluded_columns(table))
         for column in sorted(kept):
             shaped = any(part in column.lower() for part in inv.SECRET_SHAPED_NAME_PARTS)
             if shaped and (table, column) not in inv.NOT_A_SECRET:
@@ -121,12 +123,93 @@ def test_the_inventory_module_still_imports_only_the_standard_library():
     assert names <= {"dataclasses", "typing", "__future__"}
 
 
-def test_audit_details_is_left_out_whole_and_never_by_a_list_of_dropped_keys():
-    """HOST's condition (2026-12-18, 01MA4V2W6V): a list of dropped keys fails open on
-    every new writer of ``details``. The column is excluded; no table exports a JSON
-    column minus some keys unless its writers were read (each such entry is named here)."""
-    audit = inv.EXPORT["audit_logs"]
-    assert "details" in audit.dropped_columns()
-    assert audit.json_drop == () and audit.json_keys == ()
-    by_dropped_keys = sorted(t for t, d in inv.EXPORT.items() if d.json_drop)
-    assert by_dropped_keys == ["knowledge_nodes", "learned_patterns"]
+def _is_json(column):
+    return "JSON" in str(column.type).upper()
+
+
+def test_no_json_column_is_exported_on_trust():
+    """Arch's condition A with HOST (2026-12-18). Every JSON column of an exported table
+    is a list of kept keys, dropped, not yet read (so not exported), or recorded as read.
+    There is no list of dropped keys anywhere: that fails open on every new writer."""
+    assert not hasattr(inv.ExportDisposition(exported=True), "json_drop")
+    unaccounted = []
+    for table in inv.export_tables():
+        d = inv.EXPORT[table]
+        kept_by_keys = {name for name, _ in d.json_keys}
+        for name, column in _columns(table).items():
+            if not _is_json(column):
+                continue
+            places = [
+                name in kept_by_keys,
+                name in d.dropped_columns(),
+                name in inv.JSON_NOT_YET_READ.get(table, ()),
+                (table, name) in inv.FREE_JSON_READ,
+            ]
+            if sum(places) != 1:
+                unaccounted.append((table, name, sum(places)))
+    assert unaccounted == []
+
+
+def test_the_json_maps_name_only_real_json_columns_of_exported_tables():
+    exported = set(inv.export_tables())
+    for table, names in inv.JSON_NOT_YET_READ.items():
+        assert table in exported, table
+        for name in names:
+            assert _is_json(_columns(table)[name]), f"{table}.{name}"
+    for (table, name), who in inv.FREE_JSON_READ.items():
+        assert table in exported and _is_json(_columns(table)[name])
+        assert len(who) >= 20, "say who read the writers, and when"
+
+
+def test_audit_details_is_left_out_whole():
+    """HOST's condition (2026-12-18, 01MA4V2W6V): the column is excluded, and the README
+    says so. A later delivery may export it by a list of kept keys per event."""
+    assert inv.excluded_columns("audit_logs")["details"] == inv.INTERNAL
+
+
+def test_a_bare_session_id_is_never_exported():
+    for table in inv.export_tables():
+        if "session_id" in _columns(table):
+            assert inv.excluded_columns(table)["session_id"] == inv.INTERNAL
+
+
+def test_rows_are_the_persons_own_wherever_the_table_has_an_owner_column():
+    """Arch's condition B (2026-12-18): where a table has an owner column, export takes
+    only the rows the person owns, even where the erase scope also reaches rows through
+    a parent. The day lists are shared, another account's items in the person's list are
+    not the person's data."""
+    wrong = []
+    for table in inv.export_tables():
+        has_owner = any(inv.is_owner_column(name) for name in _columns(table))
+        expected = inv.ROWS_OWNER if has_owner else inv.ROWS_SCOPE
+        if inv.EXPORT[table].rows != expected:
+            wrong.append((table, inv.EXPORT[table].rows, expected))
+    assert wrong == []
+    by_scope = sorted(t for t in inv.export_tables() if inv.EXPORT[t].rows == inv.ROWS_SCOPE)
+    assert by_scope == ["conversation_turns", "items", "users"]
+
+
+def test_a_column_naming_who_did_it_is_dropped_unless_it_is_the_tables_only_owner_column():
+    kept = []
+    for table in inv.export_tables():
+        owner_columns = [n for n in _columns(table) if inv.is_owner_column(n)]
+        for name in owner_columns:
+            if name.endswith("_by") and name not in inv.excluded_columns(table):
+                kept.append((table, name, len(owner_columns)))
+    # Each of these is the one column that says whose the row is, so it is the person.
+    assert kept == [
+        ("conversation_links", "created_by", 1),
+        ("project_repository_links", "linked_by", 1),
+    ]
+    assert inv.excluded_columns("list_items")["added_by"] == inv.NAMES_SOMEONE_ELSE
+    assert inv.excluded_columns("user_api_keys")["created_by"] == inv.NAMES_SOMEONE_ELSE
+
+
+def test_slack_identities_holds_no_token():
+    assert sorted(_columns("slack_identities")) == [
+        "id",
+        "linked_at",
+        "owner_id",
+        "slack_team_id",
+        "slack_user_id",
+    ]

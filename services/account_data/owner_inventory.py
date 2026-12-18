@@ -300,10 +300,26 @@ OPERATOR_RECORD = "operator_record"  # the operator's record, not the account's 
 DERIVED = "derived"  # made from something that is exported
 INTERNAL = "internal"  # a server-side pointer that means nothing outside Piper
 NAMES_SOMEONE_ELSE = "names_someone_else"  # a field that names another account or person
+# A JSON column whose writers have not been read yet. It is not exported until they are
+# (Arch and HOST, 2026-12-18): nothing leaves the account on trust.
+NOT_YET_READ = "not_yet_read"
 
 REASON_KINDS = frozenset(
-    {CREDENTIAL, SESSION_RECORD, OPERATOR_RECORD, DERIVED, INTERNAL, NAMES_SOMEONE_ELSE}
+    {
+        CREDENTIAL,
+        SESSION_RECORD,
+        OPERATOR_RECORD,
+        DERIVED,
+        INTERNAL,
+        NAMES_SOMEONE_ELSE,
+        NOT_YET_READ,
+    }
 )
+
+# Which rows of an exported table are the person's (Arch's condition B, 2026-12-18).
+ROWS_OWNER = "owner"  # only rows whose owner column is the person, even where the erase
+# scope also reaches rows through a parent (a list, a project, a conversation)
+ROWS_SCOPE = "scope"  # the table has no owner column: the rows the erase scope finds
 
 
 @dataclass(frozen=True)
@@ -317,8 +333,8 @@ class ExportDisposition:
     # Exported tables: for a JSON column, the only keys exported (issue 2703's list for
     # ``project_integrations.config``). Any other key in that column is never exported.
     json_keys: Tuple[Tuple[str, Tuple[str, ...]], ...] = ()
-    # Exported tables: for a JSON column, keys never exported, each with its reason kind.
-    json_drop: Tuple[Tuple[str, str, str], ...] = ()
+    # Exported tables: ROWS_OWNER or ROWS_SCOPE.
+    rows: str = ROWS_OWNER
     # Arch, 2026-12-04: a table of rows about the person, read for other accounts' data.
     about_person: bool = False
     note: str = ""
@@ -331,14 +347,14 @@ def _out(reason: str, why: str) -> ExportDisposition:
     return ExportDisposition(exported=False, reason=reason, why=why)
 
 
-def _in_full(note: str = "") -> ExportDisposition:
-    return ExportDisposition(exported=True, note=note)
+def _in_full(note: str = "", rows: str = ROWS_OWNER) -> ExportDisposition:
+    return ExportDisposition(exported=True, note=note, rows=rows)
 
 
 EXPORT: Dict[str, ExportDisposition] = {
     # --- conversations ---
     "conversation_links": _in_full(),
-    "conversation_turns": _in_full("encrypted at rest; exported as readable text"),
+    "conversation_turns": _in_full("encrypted at rest; exported as readable text", rows=ROWS_SCOPE),
     "conversational_memory_entries": _in_full(),
     "session_activity": _in_full(),
     "conversations": _in_full("encrypted at rest; exported as readable text"),
@@ -347,10 +363,18 @@ EXPORT: Dict[str, ExportDisposition] = {
     "artifacts": _in_full("encrypted at rest; exported as readable text"),
     "feedback": _in_full(),
     # --- lists and todos ---
-    "list_memberships": _in_full(),
-    "list_items": _in_full(),
+    "list_memberships": ExportDisposition(
+        exported=True,
+        drop=(("added_by", NAMES_SOMEONE_ELSE),),
+        note="added_by may be another account once lists are shared",
+    ),
+    "list_items": ExportDisposition(
+        exported=True,
+        drop=(("added_by", NAMES_SOMEONE_ELSE),),
+        note="added_by may be another account once lists are shared (Arch, 2026-12-18)",
+    ),
     "todo_items": _in_full(),
-    "items": _in_full(),
+    "items": _in_full(rows=ROWS_SCOPE),
     "lists": ExportDisposition(
         exported=True,
         drop=(("shared_with", NAMES_SOMEONE_ELSE),),
@@ -361,7 +385,6 @@ EXPORT: Dict[str, ExportDisposition] = {
     "knowledge_nodes": ExportDisposition(
         exported=True,
         drop=(("embedding_vector", DERIVED),),
-        json_drop=(("node_metadata", "_embedding", DERIVED),),
     ),
     # --- projects and repositories ---
     "project_repository_links": _in_full(),
@@ -395,9 +418,8 @@ EXPORT: Dict[str, ExportDisposition] = {
     "learned_patterns": ExportDisposition(
         exported=True,
         about_person=True,
-        json_drop=(("pattern_data", "triggers.actor", NAMES_SOMEONE_ELSE),),
-        note="encrypted at rest; a Slack attention pattern names the Slack person who "
-        "triggered it",
+        note="encrypted at rest. pattern_data is not exported until its writers are read: "
+        "a Slack attention pattern names the Slack person who triggered it",
     ),
     "learning_settings": _in_full(),
     "user_trust_profiles": ExportDisposition(exported=True, about_person=True),
@@ -413,7 +435,10 @@ EXPORT: Dict[str, ExportDisposition] = {
     "password_reset_tokens": _out(SESSION_RECORD, "reset codes act as the account"),
     "slack_link_codes": _out(SESSION_RECORD, "link codes act as the account"),
     "slack_link_attempts": _out(SESSION_RECORD, "a rate-limit ledger of link attempts"),
-    "slack_identities": _in_full("the person's linked Slack ids"),
+    "slack_identities": _in_full(
+        "the person's own linked Slack ids. Its columns are an id, the owner, the Slack "
+        "user and team ids and the link time: no workspace or bot token is in this table"
+    ),
     "mcp_oauth_codes": _out(SESSION_RECORD, "sign-in codes for connected assistants"),
     "mcp_oauth_refresh_tokens": _out(SESSION_RECORD, "sign-in tokens for connected assistants"),
     "mcp_access_tokens": _out(SESSION_RECORD, "sign-in tokens for connected assistants"),
@@ -439,6 +464,7 @@ EXPORT: Dict[str, ExportDisposition] = {
             ("key_reference", CREDENTIAL),
             ("encrypted_secret", CREDENTIAL),
             ("previous_key_reference", CREDENTIAL),
+            ("created_by", NAMES_SOMEONE_ELSE),
         ),
         note="which providers have a key and when; never the key",
     ),
@@ -451,6 +477,7 @@ EXPORT: Dict[str, ExportDisposition] = {
     ),
     "users": ExportDisposition(
         exported=True,
+        rows=ROWS_SCOPE,
         drop=(("password_hash", CREDENTIAL),),
         note="the account row without its password hash",
     ),
@@ -482,6 +509,62 @@ NOT_A_SECRET: Dict[Tuple[str, str], str] = {
     ("account_spend", "period_key"): "a date label for the counting period",
     ("account_spend_split", "period_key"): "a date label for the counting period",
 }
+
+
+# Arch's condition A with HOST (2026-12-18): no JSON column is exported on trust. Every
+# JSON column of an exported table is one of: named in its disposition's ``json_keys`` (a
+# list of kept keys), dropped, listed in ``FREE_JSON_READ`` (its writers were read: who
+# read them and when), or listed here. A column listed here is NOT exported. Reading its
+# writers moves it to ``FREE_JSON_READ`` or to a ``json_keys`` list; that is step 3's
+# first work. The census fails on a JSON column that is in none of the four.
+JSON_NOT_YET_READ: Dict[str, Tuple[str, ...]] = {
+    "conversation_links": ("additional_types",),
+    "conversation_turns": ("entities", "references", "context_used", "metadata"),
+    "conversational_memory_entries": ("entities_mentioned",),
+    "conversations": ("context", "topics"),
+    "standup_conversations": (
+        "preferences",
+        "standup_versions",
+        "turns",
+        "context",
+        "partial_capture",
+    ),
+    "insights": ("learning", "connected_insights", "context_tags"),
+    "artifacts": ("payload",),
+    "ethics_audit_log": ("details",),
+    "feedback": ("context", "conversation_context", "categories", "tags"),
+    "todo_items": ("tags", "list_metadata", "related_todos", "external_refs"),
+    "lists": ("metadata", "tags", "project_ids"),
+    "knowledge_edges": ("node_metadata", "properties"),
+    "knowledge_nodes": ("node_metadata", "properties"),
+    "uploaded_files": ("file_metadata",),
+    "connector_bindings": ("capability_profile",),
+    "connector_configs": ("config",),
+    "personalization_contexts": ("context",),
+    "learned_patterns": ("pattern_data",),
+    "user_trust_profiles": ("recent_events", "stage_history"),
+    "user_grants": ("evidence",),
+    "audit_logs": ("old_value", "new_value"),
+    "users": ("preferences",),
+}
+
+# (table, column) -> who read every writer of the column, and the date. Empty until the
+# reads are done.
+FREE_JSON_READ: Dict[Tuple[str, str], str] = {}
+
+# A bare session id is an internal pointer and is never exported (Arch, 2026-12-18).
+NEVER_EXPORTED_COLUMN_NAMES = frozenset({"session_id"})
+
+
+def excluded_columns(table: str) -> Dict[str, str]:
+    """Every column of an exported ``table`` that is not exported, with its reason kind:
+    the disposition's drops, its JSON columns not yet read, and a bare session id."""
+    out = {name: kind for name, kind in EXPORT[table].drop}
+    for name in JSON_NOT_YET_READ.get(table, ()):
+        out.setdefault(name, NOT_YET_READ)
+    for name in NEVER_EXPORTED_COLUMN_NAMES:
+        out.setdefault(name, INTERNAL)
+    return out
 
 
 def export_tables() -> List[str]:
