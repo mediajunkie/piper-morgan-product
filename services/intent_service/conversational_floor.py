@@ -38,8 +38,11 @@ from services.intent_service.conduct_layer import CONDUCT_LAYER
 from services.intent_service.floor_listed_records import listed_records_event
 from services.intent_service.scope_guard import apply_scope_guard
 from services.intent_service.unarmed_offer import detect_offer_questions, enforce_armed_offers
-from services.intent_service.unrun_query_action import DIRECTIVE as UNRUN_QUERY_DIRECTIVE
 from services.intent_service.unrun_query_action import MARKER as UNRUN_QUERY_MARKER
+from services.intent_service.unrun_query_action import directive_for as unrun_directive_for
+from services.intent_service.unrun_query_action import (
+    listed_and_total as unrun_listed_and_total,
+)
 from services.llm.cacheable_prompt import CacheablePrompt
 from services.llm.clients import AllProvidersFailed
 from services.llm.request_key import LLMKeyRequiredError
@@ -1518,7 +1521,9 @@ class ConversationalFloor:
         # vocabulary (unrun_query_action.floor). The list below is then the account's,
         # never one project's; the directive says so before any data line.
         if domain_context.get(UNRUN_QUERY_MARKER):
-            lines.append(UNRUN_QUERY_DIRECTIVE)
+            # Issue 2698: the list may be a cut of the account's; the directive then
+            # says how many of how many, never "all".
+            lines.append(unrun_directive_for(*unrun_listed_and_total(domain_context)))
 
         # #1566: due reminders — rendered for EVERY category (they were
         # gathered only for CONVERSATION and then never rendered at all; both
@@ -1974,6 +1979,15 @@ class ConversationalFloor:
                     header += (
                         " (an item also listed under DUE REMINDERS above is "
                         "a 'reminder' — see that block)"
+                    )
+                # Issue 2698 (Arch 01MA2K5J7VVDN7661WCKJAQE2X): the gather hands the
+                # floor a cut of the list with the true count. Say so, for every floor
+                # turn, as the priorities block does.
+                _shown, _total = unrun_listed_and_total(domain_context)
+                if _total > _shown:
+                    header += (
+                        f" (that is the first {_shown} of {_total} — do not "
+                        "present it as all of them)"
                     )
                 lines.append(header + ":")
                 # Items indent under the section header (#1569 sectioning);
