@@ -62,7 +62,12 @@ class GitHubReadFailed(Exception):
         """Issue 2682: the line for an ask stopped at the availability gate on a stale
         grant. With ``cutover`` (a read ask) and a grant whose detail is ``cutover``, the
         line every list ask gives that account (CXO 12-17: word for word, no verb tail).
-        Otherwise the verb-tailed sentence CXO passed on 10-24, unchanged."""
+        Otherwise the verb-tailed sentence CXO passed on 10-24, unchanged.
+
+        The caller decides read or write by ``_GITHUB_WRITE_GATE_ACTIONS`` (Arch 12-17):
+        that is a deny-list, so a new gate caller gets the read line by default. The same
+        set decides "Nothing was changed", so a new write action missing from it is wrong
+        in two places; add it there."""
         from services.mcp.consumer.github_app_grant import REASON_CUTOVER
 
         line = self.reconnect_line() if cutover and self.detail == REASON_CUTOVER else None
