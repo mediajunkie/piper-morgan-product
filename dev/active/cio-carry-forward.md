@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-17
+last_updated: 2026-12-18
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -8,7 +8,7 @@ max_age_days: 1
 
 Current state only. Earlier blocks (through 12-10 22:07) are in git history of this file and in the session logs (`dev/2026/*/*/*-cio-code-log.md`); cut on 12-11 from 87,666 bytes, as HOST and Arch are doing with theirs (2606's soft line).
 
-**Now (12-17 STOP, 22:07 fire; day closed).** Main green (14 of 14); mail and owed both 0. 2603 moved to Blocked on PPM's board check (01MA3TGXMG; reply 01MA3TQ85T; issuecomment-7831498630): row 1 count at Mon 12-21 START; row 4 needs Arch's read located then. Watch row `local-llm-skunk` (xian convenes the talk with CIO and Pard). 12-29 audit list gains the chained PLANNED-send-and-run candidate. Next: Mon 12-21 START counts.
+**Now (12-18 START, 10:07 fire).** Main green (14 of 14); mail 0, owed 0; whats-armed 0 NOT ARMED. Ship 074 review filed to Exec (01MA4M9F5M). Standing items cut from 125,842 to 82,931 bytes (resolved block now a pointer to `f1d923efec`). 2603 is Blocked until row 1's count at Mon 12-21 START, where row 4 also needs Arch's read located. Watch row `local-llm-skunk` (xian convenes). Next: Mon 12-21 START counts.
 
 **Landed 12-14:** gh-limit-flag `b8e96633b2`; archive-v3-inbox `92977877b6` (+ verbs, wait line; three piles done with HOST PASS each); mail4 legacy acks `1b79bbb1ac`; guard-inbox-cut `89102e48a6` + `c1f37028ed` (shared `owes()`, wider cut rules); `mail4.py owed` + tick v1.71 `e3a6dbc3b3`; item 8 issue route `4f534a45cc`; numbers matcher `292c56ca69`; item 16 unserved list `28431f4607` (HOST renamed the file to `...-secret.txt`, `3252eead88`). Seats told: 01M9VMCR8B, 01M9VPXY93, correction 01M9VRMGFF.
 
