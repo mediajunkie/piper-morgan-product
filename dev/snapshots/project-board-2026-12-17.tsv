@@ -2477,5 +2477,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2694	OPEN	Production	PROD-CONVO - Conversation Reliability	UX: 'can you connect to GitHub?' gets a capabilities overview where a one-sentence state answer reads better	UX,owner:lead		
 2695	CLOSED	Production	PROD-CONVO - Conversation Reliability	router_project_name reads only 'project'; the router sometimes writes 'project_name', so 2301's to-do block drops	owner:lead		COMPLETED
 2696	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	UX: 'Notion isn't available in this beta' says 'You can connect GitHub' when GitHub needs reconnecting	UX,owner:lead		COMPLETED
-2697	OPEN	Ongoing		test_a_real_ambiguous_prefix skips or runs depending on the checkout's HEAD hash	owner:lead		
+2697	CLOSED	Ongoing		test_a_real_ambiguous_prefix skips or runs depending on the checkout's HEAD hash	owner:lead		COMPLETED
 2698	OPEN	Production	PROD-CONVO - Conversation Reliability	2683's reply says 'These are all your pending to-dos' and lists five when the account has more	bug,owner:lead		
+2700	CLOSED	Ongoing		Flaky: test_no_part_of_the_address_reaches_the_body fails when the health timestamp's digits contain the Redis port number	owner:lead		COMPLETED
+2701	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Write asks on a cutover GitHub connection say the stale line, not the cutover line	UX,owner:lead		
