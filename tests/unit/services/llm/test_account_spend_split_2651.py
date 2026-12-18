@@ -252,7 +252,7 @@ def test_the_migration_matches_the_model_and_only_adds():
 
 
 def test_the_erase_plan_and_the_counts_script_name_the_table():
-    erase = (ROOT / "scripts/erase_user.py").read_text()
+    erase = (ROOT / "services/account_data/owner_inventory.py").read_text()
     assert '"account_spend_split",\n        _own("user_id"),' in erase
     counts = (ROOT / "scripts/beta_counts_names_only.py").read_text()
     assert '("account_spend_split.rows", "SELECT count(*) FROM account_spend_split")' in counts
