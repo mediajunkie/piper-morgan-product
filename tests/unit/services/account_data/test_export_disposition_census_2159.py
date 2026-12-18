@@ -119,3 +119,14 @@ def test_the_inventory_module_still_imports_only_the_standard_library():
         elif isinstance(node, ast.ImportFrom):
             names.add((node.module or "").split(".")[0])
     assert names <= {"dataclasses", "typing", "__future__"}
+
+
+def test_audit_details_is_left_out_whole_and_never_by_a_list_of_dropped_keys():
+    """HOST's condition (2026-12-18, 01MA4V2W6V): a list of dropped keys fails open on
+    every new writer of ``details``. The column is excluded; no table exports a JSON
+    column minus some keys unless its writers were read (each such entry is named here)."""
+    audit = inv.EXPORT["audit_logs"]
+    assert "details" in audit.dropped_columns()
+    assert audit.json_drop == () and audit.json_keys == ()
+    by_dropped_keys = sorted(t for t, d in inv.EXPORT.items() if d.json_drop)
+    assert by_dropped_keys == ["knowledge_nodes", "learned_patterns"]

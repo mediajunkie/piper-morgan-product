@@ -421,14 +421,11 @@ EXPORT: Dict[str, ExportDisposition] = {
     "audit_logs": ExportDisposition(
         exported=True,
         about_person=True,
-        json_drop=(
-            ("details", "key_preview", CREDENTIAL),
-            ("details", "masked", CREDENTIAL),
-            ("details", "slack_user", NAMES_SOMEONE_ELSE),
-        ),
-        note="rows are keyed by who acted. The three keys are the ones read in the "
-        "writers so far; details has many writers, and whether it exports by a list of "
-        "kept keys instead is Arch's and HOST's per-table read, owed before delivery",
+        drop=(("details", INTERNAL),),
+        note="rows are keyed by who acted. HOST, 2026-12-18 (01MA4V2W6V): details is left "
+        "out of the first delivery and the README says so. A later delivery may export it "
+        "by a list of kept keys per event, written from a read of each writer, and never "
+        "by a list of dropped keys",
     ),
     "ethics_audit_log": ExportDisposition(
         exported=True,
