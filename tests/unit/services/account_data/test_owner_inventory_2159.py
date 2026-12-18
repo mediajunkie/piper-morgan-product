@@ -69,3 +69,14 @@ def test_the_plan_ends_with_the_account_and_names_each_table_once():
     assert tables[-1] == "users"
     assert len(tables) == len(set(tables))
     assert len(tables) >= 40, "a pass means nothing if the plan emptied"
+
+
+def test_the_packages_above_the_module_import_nothing():
+    """Arch, 2026-12-18: the script loads the module in the image before any database
+    work, and importing it also runs ``services/__init__.py`` and
+    ``services/account_data/__init__.py``. An import added to either would load the app
+    there, and the module's own import pin would not notice."""
+    for path in ("services/__init__.py", "services/account_data/__init__.py"):
+        tree = ast.parse((ROOT / path).read_text())
+        imports = [n for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom))]
+        assert imports == [], path
