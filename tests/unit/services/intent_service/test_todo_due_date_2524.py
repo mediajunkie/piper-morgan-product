@@ -423,6 +423,13 @@ def test_name_is_not_a_title_key_until_its_own_ruling():
             {"text": "call mom", "due": "tomorrow at 3pm"},
             "call mom tomorrow at 3pm",
         ),
+        # a colon inside a time: the walk passes "3:" and takes the colon after "todo"
+        # (Arch's review row, 01MA55E49C4KKB0RPC3Q3GR8WG)
+        (
+            "add a todo: call mom tomorrow at 3:00pm",
+            {"text": "call mom", "due": "tomorrow at 3:00pm"},
+            "call mom tomorrow at 3:00pm",
+        ),
         # an empty due is no due
         ("add a todo: call mom", {"text": "call mom", "due": ""}, "call mom"),
         # the 2512 mark, with and without a stray due
