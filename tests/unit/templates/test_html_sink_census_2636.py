@@ -91,7 +91,7 @@ SINKS: dict[str, tuple[int, str]] = {
     "web/static/js/chat.js": (14, "renderBotMessage or sanitizeRendered; fixed markup"),
     "web/static/js/dialog.js": (
         2,
-        "config.content, which each of 14 callers builds escaped "
+        "config.content, which each of 13 callers builds escaped "
         "(test_every_dialog_caller_builds_its_content_escaped); a fixed close mark",
     ),
     "web/static/js/loading.js": (2, "escaped at the build site"),
@@ -182,7 +182,7 @@ DIALOG_CONTENT_CALLERS = {
     "templates/files.html": 3,
     "templates/lists.html": 3,
     "templates/projects.html": 2,
-    "templates/todos.html": 2,
+    "templates/todos.html": 1,  # 2 until issue 2707 removed the to-do share dialog
 }
 
 

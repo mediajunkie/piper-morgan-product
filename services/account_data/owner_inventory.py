@@ -401,8 +401,8 @@ EXPORT: Dict[str, ExportDisposition] = {
         exported=True,
         drop=(("assigned_to", NAMES_SOMEONE_ELSE),),
         note="assigned_to names a person who need not be the owner; nothing writes it "
-        "(Arch, 2026-12-18, 01MA541KWM4R2WJ0B2W0XBGED5). The to-do share routes cannot "
-        "work (the table has no shared_with column) and are being removed (issue 2707), "
+        "(Arch, 2026-12-18, 01MA541KWM4R2WJ0B2W0XBGED5). The to-do share routes could not "
+        "work (the table has no shared_with column) and were removed (issue 2707), "
         "so every row is the owner's",
     ),
     "items": _in_full(
