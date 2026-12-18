@@ -2212,7 +2212,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2423	OPEN	Production	PROD-CONVO - Conversation Reliability	Status turn with GitHub content: the output seam's say-it-again rewrite on a block turn (connected case of 2415 and 2416; mechanism A, held)	owner:ppm		
 2424	CLOSED	Production	PROD-CONVO - Conversation Reliability	list_todos_query ignores the router's project arg: 'show me the tasks in the Launch project' would show every todo	owner:lead		COMPLETED
 2425	CLOSED	Production		Router: 'add a task to my/the <project> project' reaches create_todo with the project arg (split from 2411 after the candidate's NO-GO)			COMPLETED
-2426	OPEN	Production	PROD-CONVO - Conversation Reliability	[UX] "Show me the todos in the Launch project" asks which project, after the person named it	UX,owner:arch		
+2426	CLOSED	Production	PROD-CONVO - Conversation Reliability	[UX] "Show me the todos in the Launch project" asks which project, after the person named it	UX,owner:arch		COMPLETED
 2427	CLOSED	Production		[UX] Adding a todo with no project says it was added twice and ends on a generic offer (code-written, three sentences)	UX		COMPLETED
 2428	CLOSED	Production		[UX] Setup's own error lines never reach the page: the app's handler replaces every unmarked 5xx detail with the generic line	bug		COMPLETED
 2429	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] Three 'couldn't be checked' 503 lines (session, admin gate, operations-reader gate): CXO's words, one constant each, shown from every site	bug,owner:ppm		
