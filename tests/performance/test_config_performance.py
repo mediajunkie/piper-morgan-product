@@ -180,8 +180,11 @@ class TestConfigLoaderPerformance:
 
         # Verify cache is working (cache hits should be recorded)
         assert loader.cache_hits >= 9  # 9 of 10 loads should be cache hits
-        # Verify all loads are reasonably fast
-        assert stats["max_ms"] < PERFORMANCE_TARGETS["config_loading_cache_hit"] * 3  # 15ms max
+        # Verify loads are reasonably fast. Issue 2713 (Arch, 2026-12-18): the bar is on the
+        # median of the ten loads, not the slowest one, so one slow moment on a busy CI
+        # runner does not fail it. The max is printed, not asserted. The bar is unchanged.
+        print(f"  Max: {stats['max_ms']:.3f}ms (printed, not asserted)")
+        assert stats["median_ms"] < PERFORMANCE_TARGETS["config_loading_cache_hit"] * 3  # 15ms
 
     def test_large_config_performance(self, tmp_path, metrics):
         """Benchmark performance with large configuration file"""

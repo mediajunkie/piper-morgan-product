@@ -405,8 +405,25 @@ EXPORT: Dict[str, ExportDisposition] = {
         "together, never to one",
     ),
     "insights": _in_full("rows the person removed are still held until erase, so they export"),
-    "artifacts": _in_full("encrypted at rest; exported as readable text"),
-    "feedback": _in_full(),
+    "artifacts": ExportDisposition(
+        exported=True,
+        json_keys=(("payload", ("tags", "title")),),
+        note="encrypted at rest; exported as readable text. payload is written by merge, "
+        "one key at a time: the person's title (save and rename) and their tags, which "
+        "only the owner can set on an artifact (Lead 01MA57VRV4CVA6M6M7CW30H4DF; Arch "
+        "01MA588S9T6409XAKREVD4ZM86; HOST 01MA5829MFGB3EDPASSHN1N8DT). A new key stays "
+        "out until its writer is read",
+    ),
+    "feedback": ExportDisposition(
+        exported=True,
+        drop=(("priority", INTERNAL), ("sentiment_score", INTERNAL)),
+        json_keys=(("context", ("page_path",)),),
+        note="priority and sentiment_score are operator triage, not the person's. status "
+        "is exported: what happened to their feedback is fair for a person to see. "
+        "context is the path of the page the feedback was sent from, the one key the "
+        "route writes (Lead 01MA57JVXQC47Q35G1NYBPE054; Arch 01MA588S9T6409XAKREVD4ZM86; "
+        "HOST 01MA5829MFGB3EDPASSHN1N8DT; CXO 01MA58AFASBGMJZM1HRRD03J9D)",
+    ),
     # --- lists and todos ---
     "list_memberships": ExportDisposition(
         exported=True,
@@ -437,13 +454,24 @@ EXPORT: Dict[str, ExportDisposition] = {
     "lists": ExportDisposition(
         exported=True,
         drop=(("shared_with", NAMES_SOMEONE_ELSE),),
-        note="shared_with holds other accounts' ids",
+        note="shared_with holds other accounts' ids. tags and project_ids are lists of the "
+        "person's own words and their own project ids; metadata waits for a count",
     ),
     # --- knowledge graph ---
-    "knowledge_edges": _in_full(),
+    "knowledge_edges": _in_full(
+        note="properties is whatever the person sent to the edge route: their own data. "
+        "That route is being removed (issue 2712, PPM 2026-12-18); a row already stored "
+        "stays the person's. node_metadata has no live writer and waits for a count",
+    ),
     "knowledge_nodes": ExportDisposition(
         exported=True,
         drop=(("embedding_vector", DERIVED),),
+        json_keys=(("node_metadata", ("filter_reason", "is_filtered")),),
+        note="properties is whatever the person sent to the node route: their own data. "
+        "That route is being removed (issue 2712, PPM 2026-12-18); a row already stored "
+        "stays the person's. node_metadata "
+        "exports only the two keys the privacy filter writes; a key from a path that no "
+        "longer runs stays out until a count of key names is read",
     ),
     # --- projects and repositories ---
     "project_repository_links": ExportDisposition(
@@ -473,22 +501,80 @@ EXPORT: Dict[str, ExportDisposition] = {
     "uploaded_files": ExportDisposition(
         exported=True,
         drop=(("storage_path", INTERNAL),),
-        note="the files themselves are in the bundle, decrypted only into the stream",
+        json_keys=(("file_metadata", ("original_filename", "tags", "uploaded_at")),),
+        note="the files themselves are in the bundle, decrypted only into the stream. "
+        "file_metadata exports the file's name, upload time and tags. uploaded_by is left "
+        "out (it names who did it). An admin may have written a file's tags; they export "
+        "because the owner sees them on their own Files page, and that ruling rests on "
+        "the tags being shown to the owner (Lead 01MA57VRV4CVA6M6M7CW30H4DF; Arch "
+        "01MA588S9T6409XAKREVD4ZM86; HOST 01MA5829MFGB3EDPASSHN1N8DT)",
     ),
     # --- connectors, personalization, learning ---
     "connector_bindings": _in_full("which apps are connected; no token is in this table"),
-    "connector_configs": _in_full("channel, calendar, database and repository choices"),
+    "connector_configs": ExportDisposition(
+        exported=True,
+        json_keys=(
+            (
+                "config",
+                (
+                    "default_database",
+                    "default_repository",
+                    "default_repository_source",
+                    "default_response_channel",
+                    "monitored_channels",
+                    "notification_channel",
+                    "primary_calendar",
+                    "selected_calendars",
+                    "selected_databases",
+                    "selected_repositories",
+                ),
+            ),
+        ),
+        note="channel, calendar, database and repository choices: the ten keys the "
+        "settings routes and the default-repository writer store. They are the person's "
+        "own picks, shown on their Settings page; a calendar id that is someone's email "
+        "address is there because the person chose that calendar. github_username and any "
+        "key an old preferences file brought stay out until a count of key names (Lead "
+        "01MA58126BHTK4FKMM0AM9APGM; Arch 01MA588S9T6409XAKREVD4ZM86; HOST "
+        "01MA5829MFGB3EDPASSHN1N8DT). If a picker ever stores what the person cannot see "
+        "on that page, this is read again",
+    ),
     "personality_profiles": _in_full(),
-    "personalization_contexts": _in_full(),
+    "personalization_contexts": ExportDisposition(
+        exported=True,
+        json_keys=(("context", ("Standing Priorities", "User Context")),),
+        note="context is what Piper is told about the person. The one writer seeds the same "
+        "neutral default for every account, under these two keys (Lead "
+        "01MA59BB2SEBA4515JB6EMKYKY; Arch 01MA59S1HBYBZTY8TNP13C2337; HOST "
+        "01MA59EQGC404CKE90175BHH03). The README says it is a general starting description "
+        "and not something the person told Piper, while the stored value is that default "
+        "(CXO 01MA59QPYG73KACHRAVWX24BD7)",
+    ),
     "learned_patterns": ExportDisposition(
         exported=True,
         about_person=True,
-        note="encrypted at rest. pattern_data is not exported until its writers are read: "
-        "a Slack attention pattern names the Slack person who triggered it",
+        json_keys=(("pattern_data", ("action_type", "context", "timestamp")),),
+        note="encrypted at rest. pattern_data exports only the three keys the chat writer "
+        "stores. context exports whole, one level down: it has one writer and two keys, the "
+        "intent label and the first 100 characters of the person's own message. A new "
+        "writer of context, or set_user_context gaining a caller, is a re-read. A Slack "
+        "attention pattern names the Slack person who triggered it; its keys are not in "
+        "the list, so it stays out whole (Lead 01MA59G4YHKDW5Q2RS1DF8JM5M; Arch "
+        "01MA59S1HBYBZTY8TNP13C2337; HOST 01MA5A78E4FQNAYSTD9575KTHG)",
     ),
     "learning_settings": _in_full(),
-    "user_trust_profiles": ExportDisposition(exported=True, about_person=True),
-    "user_grants": _in_full(),
+    "user_trust_profiles": ExportDisposition(
+        exported=True,
+        about_person=True,
+        note="recent_events and stage_history are Piper's own notes on how conversations "
+        "went, in fixed sentences and signal names; they export as stored (CXO "
+        "01MA59QPYG73KACHRAVWX24BD7). Re-read if anything ever stores matched text in an "
+        "event's context or a stage's reason",
+    ),
+    "user_grants": _in_full(
+        note="evidence rests on the checked_evidence guard, which bounds what can ever be "
+        "stored. If that guard is loosened, re-read",
+    ),
     "account_spend": _in_full(),
     "account_spend_split": _in_full(),
     "people": _out(
@@ -511,8 +597,15 @@ EXPORT: Dict[str, ExportDisposition] = {
     "audit_logs": ExportDisposition(
         exported=True,
         about_person=True,
-        drop=(("details", INTERNAL),),
-        note="rows are keyed by who acted. HOST, 2026-12-18 (01MA4V2W6V): details is left "
+        drop=(
+            ("details", INTERNAL),
+            ("old_value", CREDENTIAL),
+            ("new_value", CREDENTIAL),
+        ),
+        note="rows are keyed by who acted. old_value and new_value are written only by the "
+        "key deleted and key rotated events, and hold the stored reference name of a key, "
+        "the value the keys table also drops (Arch 01MA59T1W7CC1GSQZ5CK20AWJK; HOST "
+        "01MA5A7EM1R8ME5W0JWCVQ0QC3). HOST, 2026-12-18 (01MA4V2W6V): details is left "
         "out of the first delivery and the README says so. A later delivery may export it "
         "by a list of kept keys per event, written from a read of each writer, and never "
         "by a list of dropped keys",
@@ -520,8 +613,7 @@ EXPORT: Dict[str, ExportDisposition] = {
     "ethics_audit_log": ExportDisposition(
         exported=True,
         about_person=True,
-        note="most rows are keyed by session, not by account; delivery finds them by "
-        "the account's sessions",
+        note="delivery reach for this table is under review (issue 2710)",
     ),
     "user_api_keys": ExportDisposition(
         exported=True,
@@ -544,7 +636,30 @@ EXPORT: Dict[str, ExportDisposition] = {
         exported=True,
         rows=ROWS_SCOPE,
         drop=(("password_hash", CREDENTIAL),),
-        note="the account row without its password hash",
+        json_keys=(
+            (
+                "preferences",
+                (
+                    "inference_verification_meta",
+                    "timezone",
+                    "upm",
+                    "verified_inferences",
+                    "working_mode",
+                ),
+            ),
+        ),
+        note="the account row without its password hash. preferences is written by merge "
+        "and exports five of the person's own settings (Lead 01MA59P6C6BHHYDSQAZ08JC0V7; "
+        "Arch 01MA59S1HBYBZTY8TNP13C2337; HOST 01MA5A78E4FQNAYSTD9575KTHG). upm, the "
+        "preference manager's map, exports whole: that manager writes only this person's "
+        "preferences, so an inner key nobody has read is still theirs (Arch "
+        "01MA5AX6ANM6T00N16CJ6F57D7). Condition: the key-name count also counts the inner "
+        "key names under upm, and an inner key nobody has read brings a two-level list "
+        "before delivery. Re-read if any of the nine uncalled setters gains a caller. "
+        "The MCP connect flag (its key is named in services/mcp/server/allowlist.py, its "
+        "one home) is an operator's access decision about the account, not the "
+        "person's setting (HOST). The questionnaire keys and anything else wait for a "
+        "count of key names",
     ),
 }
 
@@ -583,8 +698,12 @@ NOT_A_SECRET: Dict[Tuple[str, str], str] = {
 # writers moves it to ``FREE_JSON_READ`` or to a ``json_keys`` list; that is step 3's
 # first work. The census fails on a JSON column that is in none of the four.
 JSON_NOT_YET_READ: Dict[str, Tuple[str, ...]] = {
+    # additional_types: no live writer; waits for a count, then internal if it holds only
+    # the empty list (Arch 01MA59S1HBYBZTY8TNP13C2337).
     "conversation_links": ("additional_types",),
     "conversation_turns": ("entities", "references", "context_used"),
+    # entities_mentioned follows entities: one count settles it, topics and entities
+    # (Arch 01MA59S1HBYBZTY8TNP13C2337).
     "conversational_memory_entries": ("entities_mentioned",),
     # topics is built only from turn intent labels and conversation_turns.entities, so it
     # takes the ruling entities gets: one count settles both (Arch 01MA57HECSP8SZTYWP1GYCWH3V).
@@ -592,22 +711,21 @@ JSON_NOT_YET_READ: Dict[str, Tuple[str, ...]] = {
     # turns: nothing on main writes it for a standup; encrypted, so it waits for a counts
     # read (HOST 01MA56KTWZQH6XG5YDJ65QTJTF).
     "standup_conversations": ("turns",),
-    "artifacts": ("payload",),
     "ethics_audit_log": ("details",),
-    "feedback": ("context", "conversation_context", "categories", "tags"),
+    # No live writer for these three: the route never passes conversation_context, and
+    # categories and tags are set only by an update nothing calls. They wait for a count;
+    # a row holding one may be the operator's record (Arch 01MA588S9T6409XAKREVD4ZM86).
+    "feedback": ("conversation_context", "categories", "tags"),
+    # No live writer for these four objects. They wait for counts, then go internal, never
+    # written, if they hold only the empty object. external_refs gets its own read first
+    # if it holds a value (Arch 01MA59S1HBYBZTY8TNP13C2337; HOST 01MA59EQGC404CKE90175BHH03).
     "todo_items": ("list_metadata", "external_refs"),
-    "lists": ("metadata", "tags", "project_ids"),
-    "knowledge_edges": ("node_metadata", "properties"),
-    "knowledge_nodes": ("node_metadata", "properties"),
-    "uploaded_files": ("file_metadata",),
+    "lists": ("metadata",),
+    "knowledge_edges": ("node_metadata",),
+    # No caller passes a capability profile, so code on main stores only the empty
+    # object. Waits for a count; then internal, never written, if that is all it holds
+    # (Arch 01MA588S9T6409XAKREVD4ZM86).
     "connector_bindings": ("capability_profile",),
-    "connector_configs": ("config",),
-    "personalization_contexts": ("context",),
-    "learned_patterns": ("pattern_data",),
-    "user_trust_profiles": ("recent_events", "stage_history"),
-    "user_grants": ("evidence",),
-    "audit_logs": ("old_value", "new_value"),
-    "users": ("preferences",),
 }
 
 # (table, column) -> who read every writer of the column, and the date. Empty until the
@@ -642,6 +760,40 @@ FREE_JSON_READ: Dict[Tuple[str, str], str] = {
         "01MA56TSCEYMMWSSN2KQR36V86; HOST 01MA56KTWZQH6XG5YDJ65QTJTF): earlier drafts of "
         "the person's standup, the same content as current_standup. HOST wants the read "
         "of what the generator puts in a draft before delivery"
+    ),
+    ("lists", "tags"): (
+        "Lead read every writer 2026-12-18 (01MA595D7N91D67CQWKPEA9QMN; Arch "
+        "01MA59S1HBYBZTY8TNP13C2337): none on main; a list of the person's own words"
+    ),
+    ("lists", "project_ids"): (
+        "Lead read every writer 2026-12-18 (01MA595D7N91D67CQWKPEA9QMN; Arch "
+        "01MA59S1HBYBZTY8TNP13C2337): none on main; a list of the person's own project ids"
+    ),
+    ("user_grants", "evidence"): (
+        "Lead read the writers 2026-12-18 (01MA59BB2SEBA4515JB6EMKYKY; Arch "
+        "01MA59S1HBYBZTY8TNP13C2337; HOST 01MA59EQGC404CKE90175BHH03): rests on the "
+        "checked_evidence guard, which bounds what can be stored. If the guard is "
+        "loosened, re-read"
+    ),
+    ("user_trust_profiles", "recent_events"): (
+        "Lead read the writers 2026-12-18 (01MA59BB2SEBA4515JB6EMKYKY; Arch "
+        "01MA59S1HBYBZTY8TNP13C2337): fixed sentences and joined signal names, no matched "
+        "text. Re-read if matched text is ever stored in an event's context"
+    ),
+    ("user_trust_profiles", "stage_history"): (
+        "Lead read the writers 2026-12-18 (01MA59BB2SEBA4515JB6EMKYKY; Arch "
+        "01MA59S1HBYBZTY8TNP13C2337): stage names, times and fixed reasons. Re-read if "
+        "matched text is ever stored in a reason"
+    ),
+    ("knowledge_nodes", "properties"): (
+        "Lead read the writers 2026-12-18 (01MA59Q6CWVZ9C5H0T9GNHRZQR; Arch "
+        "01MA59T1W7CC1GSQZ5CK20AWJK; HOST 01MA5A7EM1R8ME5W0JWCVQ0QC3): the object the "
+        "signed-in person sent to the node route; their own data"
+    ),
+    ("knowledge_edges", "properties"): (
+        "Lead read the writers 2026-12-18 (01MA59Q6CWVZ9C5H0T9GNHRZQR; Arch "
+        "01MA59T1W7CC1GSQZ5CK20AWJK; HOST 01MA5A7EM1R8ME5W0JWCVQ0QC3): the object the "
+        "signed-in person sent to the edge route; their own data"
     ),
     ("insights", "connected_insights"): (
         "Lead read the one writer path 2026-12-18 (01MA504TFQEWEXXTN2HJ7BD6TQ): never "
