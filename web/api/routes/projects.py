@@ -1032,7 +1032,7 @@ async def list_project_integrations(
                     "id": i.id,
                     "type": i.type.value,
                     "name": i.name,
-                    "config": i.config,
+                    "config": domain.allowed_integration_config(i.type, i.config),
                     "is_active": i.is_active,
                     "created_at": i.created_at.isoformat() if i.created_at else None,
                 }
@@ -1097,6 +1097,13 @@ async def create_project_integration(
         if not integration.validate_config():
             raise UserFacingHTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST, detail=INTEGRATION_SETTINGS_NOT_VALID_LINE
+            )
+        # Issue 2703: only the keys named for the type are accepted; nothing about what was
+        # sent is quoted or logged.
+        if not domain.integration_config_is_allowed(integration_type, request.config):
+            raise UserFacingHTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=INTEGRATION_SETTINGS_NOT_VALID_LINE,
             )
 
         # Check for duplicate type
@@ -1194,7 +1201,7 @@ async def get_project_integration(
             "project_id": project_id,
             "type": integration.type.value,
             "name": integration.name,
-            "config": integration.config,
+            "config": domain.allowed_integration_config(integration.type, integration.config),
             "is_active": integration.is_active,
             "created_at": integration.created_at.isoformat() if integration.created_at else None,
         }
@@ -1260,6 +1267,12 @@ async def update_project_integration(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=INTEGRATION_SETTINGS_NOT_VALID_LINE,
                 )
+            # Issue 2703: only the keys named for the type are accepted.
+            if not domain.integration_config_is_allowed(db_integration.type, request.config):
+                raise UserFacingHTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=INTEGRATION_SETTINGS_NOT_VALID_LINE,
+                )
             update_kwargs["config"] = request.config
         if request.is_active is not None:
             update_kwargs["is_active"] = request.is_active
@@ -1284,7 +1297,7 @@ async def update_project_integration(
             "project_id": project_id,
             "type": updated.type.value,
             "name": updated.name,
-            "config": updated.config,
+            "config": domain.allowed_integration_config(updated.type, updated.config),
             "is_active": updated.is_active,
             "created_at": updated.created_at.isoformat() if updated.created_at else None,
         }
