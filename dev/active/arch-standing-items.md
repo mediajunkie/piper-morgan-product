@@ -100,3 +100,6 @@ Lever (a) passed 12-17 (Lead's screen). 2424's handler half goes first, on 2695,
 **Filed**: 2026-12-17
 
 Narrowed to one row 12-17 (PPM's note on the issue; my 01MA2CXJHW). The honest reply stands. No router entry, since an added op tipped 19 rows (`dev/2026/12/17/2691-screen/corpus.md`). `lead/2691-status-entry` is kept unmerged as the record. **Clearing condition**: the next accepted router catalog change. Read its full corpus for the four asks (unscored review rows, if Lead lands them) and rule whether the github row now has a path. PPM may move the label to owner:arch; this row covers it.
+
+### 2712 Knowledge write routes removed: validate the serving promotion, then close
+On main at `e5f5ab4403` (Arch-Review 01MA5GWMP3, Custody-Read 01MA5GY6TX). It rides the next promotion with 2715 and the key-audit narrowing. **Clearing condition**: that promotion serves. Validate it (health sha, ancestry, empty alembic, files equal the reviewed tips), then close 2712 with close-issue-properly. Retitle it first: it ended as a removal, not input limits. **Filed**: 2026-12-18

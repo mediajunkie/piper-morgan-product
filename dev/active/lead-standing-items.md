@@ -177,3 +177,5 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **2712 state:** built on `lead/2712-remove-knowledge-write-routes` `6d8e5b2533`, full suite green, at Arch and HOST (01MA5GNPM04PCGZ1QQ3AW9NBAD). **Filed**: 2026-12-18.
 - **2707 state:** landed on main `8b2587f38d`; served read by Web owed after the next promotion, then close. **Filed**: 2026-12-18.
 - **2710 state:** on main `3a1480cfc5`; promotion behind it; HOST's served read, then the public write-up. **Filed**: 2026-12-18.
+- **2716 (audit details: clear an old field from stored rows):** **Filed**: 2026-12-18. owner:host. Lead writes the clearing statement when HOST has the count; runs by xian's hand through Exec. Trigger: HOST's count line.
+- **2715 state:** on main `70811a5646`; close after it is served. **Key-audit narrowing:** on main `5a16637c70`; no issue of its own (HOST's go by mail). **Filed**: 2026-12-18.
