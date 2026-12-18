@@ -503,8 +503,8 @@ RAISED_IN = {
     ],
     ("web.api.exceptions", "ROLE_NOT_RECOGNISED_LINE"): [
         "web/api/routes/lists.py",
-        "web/api/routes/todos.py",
         "web/api/routes/projects.py",
+        # Issue 2707: the to-do share routes were removed, so todos.py no longer raises it.
     ],
 }
 
@@ -599,10 +599,13 @@ class TestTheComputedLines:
         from web.api.exceptions import SHARE_ROLES
 
         assert SHARE_ROLES == tuple(r.value for r in ShareRole)
-        for path in ("lists", "todos", "projects"):
+        for path in ("lists", "projects"):
             src = (ROOT / f"web/api/routes/{path}.py").read_text(encoding="utf-8")
             assert '["viewer", "editor", "admin"]' not in src
             assert "valid_roles = SHARE_ROLES" in src
+        # Issue 2707: a to-do is shared through its list or project; it has no share route.
+        todos_src = (ROOT / "web/api/routes/todos.py").read_text(encoding="utf-8")
+        assert "SHARE_ROLES" not in todos_src and "/share" not in todos_src
 
 
 # Issue 2438, length-only since 2026-11-26 (xian via Exec 01M8CEG65R; CXO 01M8CEMET5).
@@ -834,7 +837,7 @@ class TestTheUnmarkedSites:
         ("services/api/transparency.py", "Not authorized to access this session's audit data"),
         ("web/api/routes/files.py", "Not authorized"),
         ("web/api/routes/lists.py", "user_id is required"),
-        ("web/api/routes/todos.py", "user_id is required"),
+        # Issue 2707 removed the to-do share route, and its "user_id is required" with it.
     ]
 
     @pytest.mark.parametrize("path, words", UNMARKED)
