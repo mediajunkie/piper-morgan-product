@@ -122,6 +122,8 @@ SCRUB_CHECKS = [
         "ethics_audit_log.scrubbed_rows_still_holding_text",
         f"SELECT count(*) FROM ethics_audit_log WHERE {_SCRUBBED} AND ("
         "session_id IS NOT NULL OR "
+        # A scrubbed row keeps no stored id, so nothing can find it by its conversation
+        # afterwards. That is intended: it then holds no text (Arch, issue 2710).
         f"coalesce({ETHICS_STORED_LINK}, '') <> '' OR "
         "coalesce(details ->> 'explanation', '') <> '' OR "
         "coalesce(details ->> 'context_preview', '') <> '' OR "
