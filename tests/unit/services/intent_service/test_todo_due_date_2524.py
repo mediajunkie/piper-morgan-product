@@ -316,3 +316,42 @@ async def test_the_date_is_said_before_the_priority(friday, monkeypatch):
         "I've added 'call mom' to your to-dos, due Saturday, December 19, "
         "and I've marked it as high priority."
     )
+
+
+# --- one reading per turn (Arch's condition, 2026-12-18, 01MA4VCNCX) -------------------
+
+EVERY_PHRASE = sorted(
+    {row[0] for row in TEN}
+    | {"today", "due tomorrow", "next monday", "on friday", "in 1 week", "in 20 days"}
+    | {"tomorrow afternoon", "tonight", "in 2 hours", "at 5pm", "5", "in 5", "", "next", "on"}
+)
+
+
+@pytest.mark.parametrize("phrase", EVERY_PHRASE)
+@pytest.mark.parametrize("zone", [PACIFIC, "Pacific/Kiritimati", "UTC", "not/a-zone"])
+def test_whether_a_phrase_reads_does_not_depend_on_the_zone(phrase, zone):
+    """The title guard reads with no zone and the store reads with the person's. If the
+    two ever disagreed, the title would drop the word and no date would be stored."""
+    unzoned = temporal_utils.read_due_date(phrase)
+    zoned = temporal_utils.read_due_date(phrase, zone)
+    assert (unzoned is None) == (zoned is None)
+
+
+@pytest.mark.asyncio
+async def test_the_store_follows_the_guards_reading_even_if_the_zoned_read_fails(
+    friday, monkeypatch
+):
+    """By construction: a phrase the guard consumed always stores a date."""
+    h, calls = _handlers(monkeypatch)
+    real = temporal_utils.read_due_date
+    monkeypatch.setattr(
+        temporal_utils,
+        "read_due_date",
+        lambda phrase, user_timezone=None: None if user_timezone else real(phrase),
+    )
+    message = "add a todo: tomorrow call mom"
+    await h.handle_create_todo(
+        _intent(message, {"text": "call mom", "due": "tomorrow"}), "s-2524", USER
+    )
+    assert calls[0]["text"] == "call mom"
+    assert calls[0]["due_date"] == datetime(2026, 12, 19, tzinfo=timezone.utc)

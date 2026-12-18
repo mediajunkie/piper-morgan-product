@@ -2652,8 +2652,17 @@ class TodoIntentHandlers:
             return None, None
         from services.utils.user_timezone import get_user_timezone
 
+        # Arch's condition (2026-12-18, 01MA4VCNCX): the title guard and the store go by
+        # ONE reading. The guard's is ``read_due_date(phrase)`` with no zone
+        # (``consumed_keys_this_turn``): when it reads nothing, the title kept the words
+        # and no date is stored; when it reads, a date IS stored. The person's zone only
+        # decides which date.
+        unzoned = read_due_date(phrase)
+        if unzoned is None:
+            return None, None
         user_tz = await get_user_timezone(user_id)
-        return read_due_date(phrase, user_timezone=user_tz), _anchor_now(user_tz).year
+        due = read_due_date(phrase, user_timezone=user_tz) or unzoned
+        return due, _anchor_now(user_tz).year
 
     def _arm_time_question(
         self,
