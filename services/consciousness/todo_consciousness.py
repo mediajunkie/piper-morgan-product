@@ -11,7 +11,7 @@ Issue: #407 MUX-VISION-STANDUP-EXTRACT
 ADR: ADR-056 Consciousness Expression Patterns
 """
 
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from services.consciousness.validation import validate_mvc
 from services.domain.models import Todo
@@ -121,7 +121,7 @@ def format_completed_todos(done_todos: List[Todo]) -> str:
     return "\n".join(lines)
 
 
-def format_todo_created_conscious(todo: Todo) -> str:
+def format_todo_created_conscious(todo: Todo, due_date: Any = None) -> str:
     """The confirmation for one todo added to no project: one sentence, with the title.
 
     Issue 2427 (CXO 2026-11-23, 01M852NDAN): "I've added 'confirm the caterer' to your
@@ -133,7 +133,26 @@ def format_todo_created_conscious(todo: Todo) -> str:
     priority_note = ""
     if todo.priority != "medium":
         priority_note = f", and I've marked it as {todo.priority} priority"
+    if due_date is not None:
+        # Issue 2524 (CXO 2026-12-18, 01MA4RGHWY): "to-dos" in this line, the date said
+        # as a date so a wrong read shows at once, never a time of day, never "reminder".
+        return f"I've added '{todo.text}' to your to-dos, due {said_date(due_date)}{priority_note}."
     return f"I've added '{todo.text}' to your list{priority_note}."
+
+
+def said_date(due_date: Any) -> str:
+    """A due date as a person reads it: "Saturday, December 19". The value is a calendar
+    date at 00:00 UTC (issue 2524), so its own year, month and day are the date."""
+    return f"{due_date:%A}, {due_date:%B} {due_date.day}"
+
+
+def with_due_clause(sentence: str, due_date: Any) -> str:
+    """``sentence`` with ", due Saturday, December 19" before its closing full stop, or
+    unchanged when there is no due date (issue 2524)."""
+    if due_date is None:
+        return sentence
+    body = sentence[:-1] if sentence.endswith(".") else sentence
+    return f"{body}, due {said_date(due_date)}."
 
 
 def format_todo_completed_conscious(todo: Todo) -> str:

@@ -10,6 +10,7 @@ Future: MUX LLM integration will handle complex natural language dates.
 """
 
 import re
+import string
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
 
@@ -244,8 +245,31 @@ _TODAY_WORD_RE = re.compile(r"\btoday\b(?!['’]s)")
 def parse_reminder_time(
     message: str, user_timezone: Optional[str] = None
 ) -> Tuple[Optional[datetime], str]:
+    """The reminder policy: what ``read_time_expression`` reads, and when it reads
+    nothing, tomorrow at 9 AM (issue #1490: a reminder with no time still fires).
+
+    Issue 2524 (Arch, 2026-12-18): one parser, two policies. The patterns live once, in
+    ``read_time_expression``; this wrapper adds only the fallback, so every answer it gave
+    before the split is the answer it gives now.
+    """
+    read = read_time_expression(message, user_timezone)
+    if read is not None:
+        return read
+    # --- Fallback: tomorrow morning at 9 AM ---
+    tomorrow = _anchor_now(user_timezone) + timedelta(days=1)
+    dt = tomorrow.replace(hour=9, minute=0, second=0, microsecond=0)
+    return (dt, "tomorrow morning")
+
+
+def read_time_expression(
+    message: str, user_timezone: Optional[str] = None
+) -> Optional[Tuple[Optional[datetime], str]]:
     """
     Issue #903: Extract a reminder datetime from natural language.
+
+    Issue 2524: the strict core. Returns ``None`` when the text holds no time expression
+    it can read; it never falls back to a default. ``parse_reminder_time`` adds the
+    reminder's fallback, and ``read_due_date`` reads a todo's due date from it.
 
     Parses time expressions commonly used with "remind me to X" messages.
     Returns the parsed datetime and a human-readable label.
@@ -437,10 +461,46 @@ def parse_reminder_time(
     if has_today:
         return (None, "today")
 
-    # --- Fallback: tomorrow morning at 9 AM ---
-    tomorrow = now + timedelta(days=1)
-    dt = tomorrow.replace(hour=9, minute=0, second=0, microsecond=0)
-    return (dt, "tomorrow morning")
+    # Nothing read. The caller decides what that means (issue 2524).
+    return None
+
+
+# Issue 2524: the words a due phrase may hold for it to be read as a calendar date and
+# nothing more. A closed vocabulary read word by word (no pattern). A phrase with any
+# other word ("afternoon", "at", "3pm", "hours") is not read as a due date, because
+# storing only its date would drop the rest of what the person said.
+DUE_DATE_WORDS = frozenset(
+    {"today", "tomorrow", "next", "week", "in", "on", "by", "due", "day", "days"}
+    | {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+)
+
+
+def read_due_date(due: str, user_timezone: Optional[str] = None) -> Optional[datetime]:
+    """Issue 2524 (Arch's rules 1 and 4): the calendar date a due phrase names, or None.
+
+    Reads through ``read_time_expression`` and adds no pattern. The person's time zone
+    decides which date "tomorrow" is; the value returned is that date at 00:00 UTC, which
+    is how the to-do page reads an all-day due date (``formatDueDate``). It is never local
+    midnight converted to UTC.
+
+    None when the phrase holds a word outside ``DUE_DATE_WORDS`` (a number is allowed),
+    or when the core reads nothing. Never a default date.
+    """
+    words = [w.strip(string.punctuation).lower() for w in (due or "").split()]
+    words = [w for w in words if w]
+    if not words or not all(w in DUE_DATE_WORDS or w.isdigit() for w in words):
+        return None
+    read = read_time_expression(" ".join(words), user_timezone)
+    if read is None:
+        return None
+    when, label = read
+    if when is None:
+        # The core asks a reminder for a time when it sees a bare "today". A due date
+        # needs none: it is today's date on the person's clock.
+        if label != "today":
+            return None
+        when = _anchor_now(user_timezone)
+    return datetime(when.year, when.month, when.day, tzinfo=timezone.utc)
 
 
 # #2091 (CXO 2026-10-19, Arch's shape): a day the parser cannot read must never fall

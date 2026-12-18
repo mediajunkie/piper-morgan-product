@@ -1,0 +1,281 @@
+"""Issue 2524: a date word in a todo ask is stored as a due date or stays in the title.
+
+Arch's four rules (2026-12-18, mail 01MA4RWCJC): one parser with two policies; the due
+reader reads the router's ``due`` words under the title's honesty guard; the title guard
+goes by what was consumed on this turn; the date is stored at 00:00 UTC of the person's
+calendar date. CXO's words for the reply (mail 01MA4RGHWY).
+"""
+
+import types
+from datetime import datetime, timezone
+from unittest.mock import AsyncMock, MagicMock
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from services.domain.models import Intent
+from services.intent_service import temporal_utils
+from services.intent_service.todo_handlers import TodoIntentHandlers
+from services.shared_types import IntentCategory
+
+PACIFIC = "America/Los_Angeles"
+USER = "11111111-1111-1111-1111-111111111111"
+# A Friday morning on the person's clock.
+FRIDAY = datetime(2026, 12, 18, 6, 19, tzinfo=ZoneInfo(PACIFIC))
+
+
+@pytest.fixture
+def friday(monkeypatch):
+    monkeypatch.setattr(temporal_utils, "_anchor_now", lambda tz=None: FRIDAY)
+
+
+def _local(month, day, hour, minute=0):
+    return datetime(2026, month, day, hour, minute, tzinfo=ZoneInfo(PACIFIC))
+
+
+# Lead's ten strings (2026-12-18): what the reminder parser answered before the split.
+TOMORROW_9 = _local(12, 19, 9)
+TEN = [
+    # string, the reminder wrapper's answer, does the core read it
+    ("tomorrow", TOMORROW_9, True),
+    ("tomorrow at 3pm", _local(12, 19, 15), True),
+    ("next week", _local(12, 21, 9), True),
+    ("in 2 days", _local(12, 20, 6, 19), True),
+    ("friday", TOMORROW_9, False),
+    ("by friday", TOMORROW_9, False),
+    ("december 24", TOMORROW_9, False),
+    ("12/24", TOMORROW_9, False),
+    ("eod", TOMORROW_9, False),
+    ("soon", TOMORROW_9, False),
+]
+
+
+@pytest.mark.parametrize("text, wrapper, core_reads", TEN)
+def test_one_parser_two_policies(friday, text, wrapper, core_reads):
+    """The wrapper answers as it did before the split on all ten. The core gives the
+    same answer on the four it reads and None on the six it does not."""
+    assert temporal_utils.parse_reminder_time(text, PACIFIC)[0] == wrapper
+    core = temporal_utils.read_time_expression(text, PACIFIC)
+    if core_reads:
+        assert core is not None and core[0] == wrapper
+    else:
+        assert core is None
+
+
+def test_the_wrapper_is_the_core_plus_the_fallback_and_holds_no_pattern():
+    import inspect
+
+    wrapper = inspect.getsource(temporal_utils.parse_reminder_time)
+    assert "read_time_expression(" in wrapper
+    assert "re." not in wrapper.split('"""')[2]
+    due = inspect.getsource(temporal_utils.read_due_date)
+    assert "read_time_expression(" in due and "re." not in due.split('"""')[2]
+
+
+@pytest.mark.parametrize(
+    "phrase, date",
+    [
+        ("tomorrow", (12, 19)),
+        ("due tomorrow", (12, 19)),
+        ("Tomorrow.", (12, 19)),
+        ("today", (12, 18)),
+        ("next week", (12, 21)),
+        ("in 2 days", (12, 20)),
+        ("next monday", (12, 21)),
+        ("on friday", (12, 25)),
+    ],
+)
+def test_a_due_phrase_reads_as_a_calendar_date_at_midnight_utc(friday, phrase, date):
+    assert temporal_utils.read_due_date(phrase, PACIFIC) == datetime(
+        2026, date[0], date[1], tzinfo=timezone.utc
+    )
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "friday",
+        "by friday",
+        "december 24",
+        "12/24",
+        "eod",
+        "soon",
+        # A time of day or a part of the day: storing only the date would drop it.
+        "tomorrow at 3pm",
+        "tomorrow afternoon",
+        "tonight",
+        "in 2 hours",
+        "at 5pm",
+        "5",
+        "in 5",
+        "",
+        "   ",
+    ],
+)
+def test_anything_else_is_not_a_due_date_and_never_a_default(friday, phrase):
+    assert temporal_utils.read_due_date(phrase, PACIFIC) is None
+
+
+def test_late_friday_pacific_tomorrow_is_saturday_at_midnight_utc(monkeypatch):
+    """Arch's pin. At 23:30 Pacific on Friday it is already Saturday in UTC. The person's
+    zone decides the date; the stored value is that date at 00:00 UTC, not local midnight
+    converted (which the page would show as the day with a time)."""
+    late = datetime(2026, 12, 18, 23, 30, tzinfo=ZoneInfo(PACIFIC))
+    monkeypatch.setattr(temporal_utils, "_anchor_now", lambda tz=None: late)
+    stored = temporal_utils.read_due_date("tomorrow", PACIFIC)
+    assert stored == datetime(2026, 12, 19, 0, 0, tzinfo=timezone.utc)
+    assert (stored.hour, stored.minute, stored.utcoffset().total_seconds()) == (0, 0, 0)
+
+
+# --- the title guard: consumed on this turn -------------------------------------------
+
+
+def _intent(message, args=None, bound=None):
+    ctx = {"original_message": message}
+    if args is not None:
+        ctx["inversion_args"] = args
+    if bound is not None:
+        from services.intent_service.write_confirm_words import WRITE_ASK_BOUND_KEY
+
+        ctx[WRITE_ASK_BOUND_KEY] = bound
+    return Intent(
+        category=IntentCategory.EXECUTION,
+        action="create_todo",
+        original_message=message,
+        confidence=0.9,
+        context=ctx,
+    )
+
+
+def _title(message, args, **kwargs):
+    return TodoIntentHandlers._router_todo_text(_intent(message, args), message, **kwargs)
+
+
+def test_a_due_that_reads_is_consumed_and_the_routers_title_stands():
+    args = {"text": "call mom", "due": "tomorrow"}
+    message = "add a todo: tomorrow call mom"
+    assert "due" in TodoIntentHandlers.consumed_keys_this_turn(args, message)
+    assert _title(message, args) == "call mom"
+
+
+@pytest.mark.parametrize(
+    "message, due",
+    [
+        ("add a todo: friday call mom", "friday"),  # a form the reader does not take
+        ("add a todo: asap call mom", "tomorrow"),  # a word the person did not say
+        ("add a todo: zz call mom", ""),
+        ("add a todo: zz call mom", None),
+        ("add a todo: zz call mom", ["tomorrow"]),
+    ],
+)
+def test_a_due_that_does_not_read_is_not_consumed_and_the_word_stays(message, due):
+    args = {"text": "call mom", "due": due}
+    assert "due" not in TodoIntentHandlers.consumed_keys_this_turn(args, message)
+    assert _title(message, args) == message.partition(":")[2].strip()
+
+
+def test_the_confirm_question_keeps_the_word_because_its_yes_stores_no_date():
+    args = {"text": "call mom", "due": "tomorrow"}
+    message = "add a todo: tomorrow call mom"
+    assert _title(message, args, consume_due=False) == "tomorrow call mom"
+    import inspect
+
+    from services.intent_service import write_confirm_words
+
+    assert "consume_due=False" in inspect.getsource(write_confirm_words.create_todo_write_ask)
+
+
+# --- the handler: what is stored and what is said --------------------------------------
+
+
+def _handlers(monkeypatch, tz=PACIFIC):
+    h = TodoIntentHandlers.__new__(TodoIntentHandlers)
+    calls = []
+
+    async def create_todo(user_id, text, priority="medium", **kwargs):
+        calls.append({"text": text, "priority": priority, **kwargs})
+        return types.SimpleNamespace(id="t-1", text=text, priority=priority, completed=False)
+
+    h.todo_service = MagicMock()
+    h.todo_service.create_todo = AsyncMock(side_effect=create_todo)
+    h._remember_created_todo = MagicMock()
+    import services.utils.user_timezone as tz_mod
+
+    monkeypatch.setattr(tz_mod, "get_user_timezone", AsyncMock(return_value=tz))
+    return h, calls
+
+
+@pytest.mark.asyncio
+async def test_tomorrow_is_stored_as_a_due_date_and_said_as_a_date(friday, monkeypatch):
+    h, calls = _handlers(monkeypatch)
+    message = "add a todo: tomorrow call mom"
+    reply = await h.handle_create_todo(
+        _intent(message, {"text": "call mom", "due": "tomorrow"}), "s-2524", USER
+    )
+    assert calls == [
+        {
+            "text": "call mom",
+            "priority": "medium",
+            "due_date": datetime(2026, 12, 19, tzinfo=timezone.utc),
+        }
+    ]
+    assert "reminder_date" not in calls[0]
+    assert reply == "I've added 'call mom' to your to-dos, due Saturday, December 19."
+
+
+@pytest.mark.asyncio
+async def test_a_word_the_reader_does_not_take_stays_in_the_title_with_no_due_clause(
+    friday, monkeypatch
+):
+    h, calls = _handlers(monkeypatch)
+    message = "add a todo: friday call mom"
+    reply = await h.handle_create_todo(
+        _intent(message, {"text": "call mom", "due": "friday"}), "s-2524", USER
+    )
+    assert calls == [{"text": "friday call mom", "priority": "medium"}]
+    assert reply == "I've added 'friday call mom' to your list."
+    assert "due" not in reply and "couldn't" not in reply
+
+
+@pytest.mark.asyncio
+async def test_a_plain_add_is_unchanged(friday, monkeypatch):
+    h, calls = _handlers(monkeypatch)
+    message = "add a todo: call mom"
+    reply = await h.handle_create_todo(_intent(message, {"text": "call mom"}), "s-2524", USER)
+    assert calls == [{"text": "call mom", "priority": "medium"}]
+    assert reply == "I've added 'call mom' to your list."
+
+
+@pytest.mark.asyncio
+async def test_a_title_bound_by_a_confirmed_question_writes_no_date(friday, monkeypatch):
+    h, calls = _handlers(monkeypatch)
+    message = "add a todo: tomorrow call mom"
+    intent = _intent(
+        message,
+        {"text": "call mom", "due": "tomorrow"},
+        bound={"op": "create_todo", "text": "tomorrow call mom"},
+    )
+    reply = await h.handle_create_todo(intent, "s-2524", USER)
+    assert calls == [{"text": "tomorrow call mom", "priority": "medium"}]
+    assert "due" not in reply
+
+
+@pytest.mark.asyncio
+async def test_the_reply_never_says_reminder_or_a_time_of_day(friday, monkeypatch):
+    h, _ = _handlers(monkeypatch)
+    message = "add a todo: next week file the report"
+    reply = await h.handle_create_todo(
+        _intent(message, {"text": "file the report", "due": "next week"}), "s-2524", USER
+    )
+    assert reply == "I've added 'file the report' to your to-dos, due Monday, December 21."
+    assert "remind" not in reply.lower() and ":" not in reply and "AM" not in reply
+
+
+def test_the_due_clause_goes_before_the_full_stop_and_only_when_there_is_a_date():
+    from services.consciousness.todo_consciousness import with_due_clause
+
+    due = datetime(2026, 12, 19, tzinfo=timezone.utc)
+    assert with_due_clause("I've added 'x' to Launch.", due) == (
+        "I've added 'x' to Launch, due Saturday, December 19."
+    )
+    assert with_due_clause("I've added 'x' to Launch.", None) == "I've added 'x' to Launch."

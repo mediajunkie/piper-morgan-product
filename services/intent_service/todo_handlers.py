@@ -28,7 +28,7 @@ import asyncio
 import re
 import string
 from types import SimpleNamespace
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Tuple
 from uuid import UUID
 
 import structlog
@@ -44,6 +44,7 @@ from services.consciousness.todo_consciousness import (
     format_todo_deleted_conscious,
     format_todo_list_conscious,
     group_todo_lines,
+    with_due_clause,
 )
 from services.domain.models import Intent, Todo
 from services.intent_service.reminder_copy import (
@@ -2574,10 +2575,20 @@ class TodoIntentHandlers:
         # Parse optional priority
         priority = self._extract_priority(original_message)
 
+        # Issue 2524: the router's ``due`` words, when they read as a date, are stored
+        # as the due date and said in the reply. When they do not, nothing is stored
+        # and the title has kept the words (``_typed_after_colon``).
+        due_date = await self._router_due_date(intent, original_message, user_id)
+        due_kwargs = {"due_date": due_date} if due_date is not None else {}
+
         try:
             # Create todo via service (database persistence)
             todo = await self.todo_service.create_todo(
-                user_id=user_id, text=text, priority=priority, **_project_kwargs(project)
+                user_id=user_id,
+                text=text,
+                priority=priority,
+                **due_kwargs,
+                **_project_kwargs(project),
             )
 
             # #1987: the row just made is the referent of a following
@@ -2599,9 +2610,10 @@ class TodoIntentHandlers:
                 # the project's id on the line above.
                 from services.intent_service.todo_project_attach import render_attached
 
-                return render_attached([todo.text], project.name, priority=todo.priority)
+                attached = render_attached([todo.text], project.name, priority=todo.priority)
+                return with_due_clause(attached, due_date)
             # Format response with consciousness
-            return format_todo_created_conscious(todo)
+            return format_todo_created_conscious(todo, due_date=due_date)
 
         except ValueError as e:
             logger.warning("Todo creation validation failed", error=str(e), user_id=user_id)
@@ -2614,6 +2626,31 @@ class TodoIntentHandlers:
         except (SQLAlchemyError, OSError) as e:
             logger.error("Todo creation failed", error=str(e), user_id=user_id, exc_info=True)
             return "I had trouble saving that to-do — it may be a temporary issue. You can try again, or rephrase with 'add to-do: [your task]'."
+
+    async def _router_due_date(self, intent: Intent, message: str, user_id: Any) -> Optional[Any]:
+        """Issue 2524: the due date for a single todo the router titled, or None.
+
+        None when the title was bound by a confirmed question (it showed a title and no
+        date, so it writes no date), when the router gave no title of its own (the
+        title then comes from the message and keeps the words), and when the ``due``
+        words fail the guard or do not read as a date. The person's stored time zone
+        decides which date it is."""
+        from services.intent_service.temporal_utils import read_due_date
+        from services.intent_service.write_confirm_words import bound_write_values
+
+        if bound_write_values(intent, "create_todo").get("text"):
+            return None
+        args = (intent.context or {}).get("inversion_args")
+        phrase = self._router_due_phrase(args, message)
+        if not phrase:
+            return None
+        items = self._router_todo_items(intent, message)
+        if not items and not self._router_todo_text(intent, message):
+            return None
+        from services.utils.user_timezone import get_user_timezone
+
+        user_tz = await get_user_timezone(user_id)
+        return read_due_date(phrase, user_timezone=user_tz)
 
     def _arm_time_question(
         self,
@@ -3620,13 +3657,20 @@ class TodoIntentHandlers:
     #: Read by ``_router_todo_items`` only when ``items`` and ``titles`` are absent.
     ROUTER_TODO_TARGETS_KEY = "targets"
 
+    #: Issue 2524: the router's key for the words that say when a todo is due.
+    ROUTER_TODO_DUE_KEY = "due"
+
     @staticmethod
     def create_consumed_router_keys() -> Tuple[str, ...]:
-        """Every router arg key the create-todo path CONSUMES: the title keys, the list
-        of titles, and the project (``todo_project_attach``). Issue 2524: a key the
-        router returns that is NOT here is thrown away by this path today (``due`` is
-        one), so nothing may treat it as kept. Add a key here in the commit that makes
-        the handler consume it."""
+        """Every router arg key the create-todo path CAN consume: the title keys, the
+        list of titles, the project (``todo_project_attach``) and, since issue 2524,
+        ``due``. A key the router returns that is NOT here is thrown away by this path,
+        so nothing may treat it as kept. Add a key here in the commit that makes the
+        handler consume it.
+
+        ``due`` is consumed only on a turn where it reads as a date
+        (``consumed_keys_this_turn``). The title guard goes by that turn's set, never
+        by this static one."""
         from services.intent_service.todo_project_attach import ROUTER_PROJECT_ARGS
 
         # Issue 2695: the project reader takes ``project`` then ``project_name``, so
@@ -3636,12 +3680,49 @@ class TodoIntentHandlers:
             + (
                 TodoIntentHandlers.ROUTER_TODO_ITEMS_KEY,
                 TodoIntentHandlers.ROUTER_TODO_TARGETS_KEY,
+                TodoIntentHandlers.ROUTER_TODO_DUE_KEY,
             )
             + ROUTER_PROJECT_ARGS
         )
 
     @staticmethod
-    def _router_todo_text(intent: Intent, message: str) -> str:
+    def _router_due_phrase(args: Any, message: str) -> str:
+        """Issue 2524 (Arch's rule 2): the router's ``due`` words, under the same honesty
+        guard as the title: every word of it must occur in the person's message (a
+        word-set check, no pattern). Absent, not a string, or holding a word the person
+        did not say: ""."""
+        if not isinstance(args, dict):
+            return ""
+        raw = args.get(TodoIntentHandlers.ROUTER_TODO_DUE_KEY)
+        if not isinstance(raw, str) or not raw.strip():
+            return ""
+        phrase = " ".join(raw.split())
+        said = {w.strip(string.punctuation).lower() for w in (message or "").split()}
+        wanted = {w.strip(string.punctuation).lower() for w in phrase.split()}
+        wanted.discard("")
+        if not wanted or not wanted <= said:
+            return ""
+        return phrase
+
+    @staticmethod
+    def consumed_keys_this_turn(
+        args: Any, message: str, consume_due: bool = True
+    ) -> FrozenSet[str]:
+        """Issue 2524 (Arch's rule 3): the router keys the create path consumes ON THIS
+        TURN. It is the static set, with ``due`` left out unless its words pass the
+        guard and read as a date. ``consume_due=False`` is for a caller that will not
+        store a due date (the confirm question, which shows a title and nothing else):
+        there the words stay in the title."""
+        from services.intent_service.temporal_utils import read_due_date
+
+        keys = set(TodoIntentHandlers.create_consumed_router_keys())
+        phrase = TodoIntentHandlers._router_due_phrase(args, message) if consume_due else ""
+        if not phrase or read_due_date(phrase) is None:
+            keys.discard(TodoIntentHandlers.ROUTER_TODO_DUE_KEY)
+        return frozenset(keys)
+
+    @staticmethod
+    def _router_todo_text(intent: Intent, message: str, consume_due: bool = True) -> str:
         """#1976 (Web, alpha 4bd1a236e9: 'add a todo to web test one' stored
         'to web test one'): the router's extracted ``text`` arg
         (``context["inversion_args"]["text"]``, the #1943 family — consume the
@@ -3675,10 +3756,15 @@ class TodoIntentHandlers:
         wanted.discard("")
         if not wanted or not wanted <= said:
             return ""
-        return TodoIntentHandlers._typed_after_colon(dict(args or {}), message, text)
+        # Issue 2524: the guard goes by what this turn consumes. ``consume_due=False``
+        # (the confirm question) keeps a due word in the title, as typed.
+        consumed = TodoIntentHandlers.consumed_keys_this_turn(args, message, consume_due)
+        return TodoIntentHandlers._typed_after_colon(dict(args or {}), message, text, consumed)
 
     @staticmethod
-    def _typed_after_colon(args: Dict[str, Any], message: str, text: str) -> str:
+    def _typed_after_colon(
+        args: Dict[str, Any], message: str, text: str, consumed: Optional[FrozenSet[str]] = None
+    ) -> str:
         """Issue 2512 (Arch's re-ruling on xian's point, 2026-12-04; CXO's shape): keep a
         leading word the router dropped from a title the person typed after a colon.
 
@@ -3711,14 +3797,19 @@ class TodoIntentHandlers:
         # Issue 2524 (Arch, 2026-12-04): the guard stands down only for a field the create
         # path actually CONSUMES. The router returns ``due`` for "tomorrow call mom" and
         # nothing here reads it, so standing down for it lost the word everywhere. A key
-        # that is returned but not consumed does not count. The set is the create path's
-        # own (``create_consumed_router_keys``): the day ``due`` is consumed it joins
-        # that set and the guard stands down for it again, with no edit here.
+        # that is returned but not consumed does not count. Issue 2524 (Arch,
+        # 2026-12-18): ``consumed`` is the set consumed ON THIS TURN, computed by the
+        # create path (``consumed_keys_this_turn``); ``due`` is in it only when it read
+        # as a date. With no set given, ``due`` is treated as not consumed.
+        if consumed is None:
+            consumed = frozenset(TodoIntentHandlers.create_consumed_router_keys()) - {
+                TodoIntentHandlers.ROUTER_TODO_DUE_KEY
+            }
         keys = {k for k, v in args.items() if v not in (None, "", [], {})}
         text_keys = set(TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS)
         if not keys & text_keys:
             return text
-        if (keys - text_keys) & set(TodoIntentHandlers.create_consumed_router_keys()):
+        if (keys - text_keys) & consumed:
             return text
         # Walk the colons from the one nearest the end. At each, ``typed`` is what the
         # person wrote after it.
