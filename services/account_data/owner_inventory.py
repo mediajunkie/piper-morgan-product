@@ -541,11 +541,10 @@ JSON_NOT_YET_READ: Dict[str, Tuple[str, ...]] = {
         "context",
         "partial_capture",
     ),
-    "insights": ("learning", "connected_insights", "context_tags"),
     "artifacts": ("payload",),
     "ethics_audit_log": ("details",),
     "feedback": ("context", "conversation_context", "categories", "tags"),
-    "todo_items": ("tags", "list_metadata", "related_todos", "external_refs"),
+    "todo_items": ("list_metadata", "external_refs"),
     "lists": ("metadata", "tags", "project_ids"),
     "knowledge_edges": ("node_metadata", "properties"),
     "knowledge_nodes": ("node_metadata", "properties"),
@@ -562,7 +561,41 @@ JSON_NOT_YET_READ: Dict[str, Tuple[str, ...]] = {
 
 # (table, column) -> who read every writer of the column, and the date. Empty until the
 # reads are done.
-FREE_JSON_READ: Dict[Tuple[str, str], str] = {}
+FREE_JSON_READ: Dict[Tuple[str, str], str] = {
+    # Arch's rule for a column nothing on main writes (2026-12-18, 01MA50EDZX4H98F5KZDQTCQA75):
+    # "nothing writes it" is a fact about today's code, not about the rows, so it is never
+    # a reason to drop a column as internal. A list of the person's own words or their own
+    # ids exports (an empty list costs nothing, an old value is theirs). A free-form object
+    # or an encrypted column with no writer stays not yet read until a counts read says
+    # whether any row holds a value.
+    ("todo_items", "tags"): (
+        "Lead read every writer 2026-12-18 (01MA501QAXY3K4NAH685RG1SMW): none on main; "
+        "a list of the person's own words"
+    ),
+    ("todo_items", "related_todos"): (
+        "Lead read every writer 2026-12-18 (01MA501QAXY3K4NAH685RG1SMW): none on main; "
+        "a list of the person's own to-do ids"
+    ),
+    ("insights", "connected_insights"): (
+        "Lead read the one writer path 2026-12-18 (01MA504TFQEWEXXTN2HJ7BD6TQ): never "
+        "set; a list of the person's own insight ids"
+    ),
+    # Re-read trigger (HOST 01MA51P1B9P0NZDY4YG60FZ0XE): the two readings below hold only
+    # while no code in services/ or web/ calls the compost-bin hooks. One shared bin files
+    # every object's lessons under one account per run (issue 2706); if a hook is wired
+    # before that is fixed, an exported insight could be another person's.
+    ("insights", "learning"): (
+        "Lead read the extractor and the scheduler's input 2026-12-18 "
+        "(01MA510PTKYFB0K7DYQ1M72VH5; Arch 01MA51M4SWNBGMJDSP66GGQPCD): a fixed sentence, "
+        "numbers, tags from type and category, and object ids; issue 2706 is the re-read "
+        "trigger"
+    ),
+    ("insights", "context_tags"): (
+        "Lead read the extractor 2026-12-18 (01MA510PTKYFB0K7DYQ1M72VH5; Arch "
+        "01MA51M4SWNBGMJDSP66GGQPCD): the object's type and category, lowercased; issue "
+        "2706 is the re-read trigger"
+    ),
+}
 
 # Columns that record who ACTED, on a table the erase plan reaches only through a parent
 # (Arch, 2026-12-18, 01MA4WRDCZ). They are owner-named to the erase inventory, but they

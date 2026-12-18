@@ -234,3 +234,30 @@ def test_slack_identities_holds_no_token():
         "slack_team_id",
         "slack_user_id",
     ]
+
+
+def test_the_columns_recorded_as_read_are_the_five_ruled_on_2026_12_18():
+    """Arch's rulings on the first three writer reads (01MA50EDZX4H98F5KZDQTCQA75) and on
+    the insight extractor read (01MA51M4SWNBGMJDSP66GGQPCD). A column joins this list
+    only by a writer read and a ruling; each entry cites its read."""
+    assert sorted(inv.FREE_JSON_READ) == [
+        ("insights", "connected_insights"),
+        ("insights", "context_tags"),
+        ("insights", "learning"),
+        ("todo_items", "related_todos"),
+        ("todo_items", "tags"),
+    ]
+    for who in inv.FREE_JSON_READ.values():
+        assert "2026-12-18" in who and "01MA5" in who
+    # Held until a counts read or a further writer read: never exported on trust.
+    assert inv.JSON_NOT_YET_READ["todo_items"] == ("list_metadata", "external_refs")
+    assert "insights" not in inv.JSON_NOT_YET_READ
+    # The insights readings name their re-read trigger (HOST): the unwired bin hooks.
+    for column in ("learning", "context_tags"):
+        assert "issue 2706" in inv.FREE_JSON_READ[("insights", column)]
+    assert inv.JSON_NOT_YET_READ["conversation_turns"] == (
+        "entities",
+        "references",
+        "context_used",
+        "metadata",
+    )
