@@ -1,4 +1,6 @@
-"""Issue 2632: the three share routes accept only an account id (a UUID) as the share's target.
+"""Issue 2632: the share routes accept only an account id (a UUID) as the share's target.
+
+Issue 2707 removed the to-do share route and its request model; lists and projects remain.
 
 LAYER: the request models and one route per kind through FastAPI's validation (a 422 before the
 handler runs). NOT covered: rows stored before this check; the pages handle those as data.
@@ -14,9 +16,8 @@ from pydantic import ValidationError
 from web.api.exceptions import share_target_account_id
 from web.api.routes.lists import ShareListRequest
 from web.api.routes.projects import ShareProjectRequest
-from web.api.routes.todos import ShareTodoRequest
 
-MODELS = [ShareListRequest, ShareProjectRequest, ShareTodoRequest]
+MODELS = [ShareListRequest, ShareProjectRequest]
 NOT_IDS = [
     "",
     "   ",

@@ -178,16 +178,16 @@
   // #1578 [SECURITY] / #1582: escapeHtml/escapeAttr are shell-wide globals
   // from /static/js/escape.js (loaded by layouts/app_shell.html) — single
   // escaping source of truth for everything this page interpolates into
-  // innerHTML. Todos are shareable, so todo.text, owner_username,
-  // share.user_email etc. are OTHER users' strings — stored XSS if they
-  // land in the DOM unescaped.
+  // innerHTML. Every stored field (todo.text, owner_username, status, ...)
+  // is escaped as if another account wrote it: a to-do is shared through
+  // its list or project (single to-do sharing was removed, issue 2707).
 
   // NOTE (#1578): HTML-escaping CANNOT protect a JS string inside an inline
   // onclick="..." — the HTML parser decodes entities before the JS engine
   // parses the handler, so a quote re-materializes and breaks out. Therefore
   // user-authored text NEVER crosses that boundary: only server-generated
   // ids/types appear in onclick (escapeAttr'd for the HTML-attribute layer),
-  // and titles travel via the currentTodos state lookup (see shareTodo).
+  // and titles travel via the currentTodos state lookup (see editTodo).
 
   // #1568: humanize due dates. Aware-ISO comes from the server; the browser
   // renders in the USER's timezone via toLocale* (the audit's correct
@@ -274,17 +274,6 @@
         actionButtons += `
           <button class="delete-btn" onclick="deleteTodo('${escapeAttr(todo.id)}')">
             Remove
-          </button>
-        `;
-      }
-
-      if (SHARING_ENABLED && canShare(todo)) {
-        actionButtons += `
-          <!-- #1578: id only — the title must not enter the onclick JS-string
-               context (unprotectable by HTML escaping); shareTodo resolves it
-               from currentTodos. -->
-          <button class="share-btn" onclick="shareTodo('${escapeAttr(todo.id)}')">
-            Share
           </button>
         `;
       }
@@ -541,150 +530,6 @@
         }
       }
     });
-  }
-
-  // Share todo. #1578: takes the id ONLY — the title is resolved from
-  // currentTodos state so user-authored text never rides through the
-  // onclick JS-string context (see the escaping note above). The modal
-  // title is a safe sink regardless: Dialog.show sets it via textContent.
-  function shareTodo(todoId) {
-    const todo = currentTodos.find(t => String(t.id) === String(todoId));
-    openShareModal('todos', todoId, todo ? todo.text : '');
-  }
-
-  // Generic sharing modal
-  async function openShareModal(resourceType, resourceId, resourceName) {
-    // Fetch current shares
-    let currentShares = [];
-    try {
-      const response = await fetch(`/api/v1/${resourceType}/${resourceId}/shares`, {
-        credentials: 'include'
-      });
-      if (response.ok) {
-        currentShares = await response.json();
-      }
-    } catch (error) {
-      console.error('Error fetching shares:', error);
-    }
-
-    Dialog.show({
-      mode: 'form',
-      title: `Share ${resourceName}`,
-      confirmText: 'Done',
-      width: '500px',
-      content: `
-        <div class="share-modal-content">
-          <div class="form-group">
-            <label>Email or User ID</label>
-            <input type="text" id="share-user-input"
-                   placeholder="user@example.com or user-id">
-          </div>
-
-          <div class="form-group">
-            <label>Role</label>
-            <select id="share-role-select">
-              <option value="VIEWER">Viewer (Read only)</option>
-              <option value="EDITOR">Editor (Can edit)</option>
-              <option value="ADMIN">Admin (Can manage shares)</option>
-            </select>
-          </div>
-
-          <button onclick="addShare('${escapeAttr(resourceType)}', '${escapeAttr(resourceId)}')"
-                  class="create-resource-btn"
-                  style="width: 100%; margin-top: 12px;">
-            Add Share
-          </button>
-
-          <div class="current-shares" style="margin-top: 24px;">
-            <h4>Currently Shared With</h4>
-            <div id="current-shares-list">
-              ${renderCurrentShares(currentShares, resourceType, resourceId)}
-            </div>
-          </div>
-        </div>
-      `,
-      hideFooter: true
-    });
-  }
-
-  // Render current shares list
-  function renderCurrentShares(shares, resourceType, resourceId) {
-    if (shares.length === 0) {
-      return '<p style="color: var(--color-text-secondary);">Not shared with anyone yet</p>';
-    }
-
-    return shares.map(share => `
-      <div style="display: flex; justify-content: space-between; align-items: center;
-                  padding: var(--space-sm); border: 1px solid var(--color-border-light); border-radius: var(--border-radius-md); margin-bottom: var(--space-sm);">
-        <div>
-          <strong>${escapeHtml(share.user_email || share.user_id)}</strong>
-          <span class="${escapeAttr(getRoleBadgeClass(share.role))}">${escapeHtml(formatRole(share.role))}</span>
-        </div>
-        <button data-resource-type="${escapeAttr(resourceType)}" data-resource-id="${escapeAttr(resourceId)}"
-                  data-share-user-id="${escapeAttr(share.user_id)}"
-                  onclick="removeShare(this.dataset.resourceType, this.dataset.resourceId, this.dataset.shareUserId)"
-                style="background: var(--color-accent-error); color: var(--color-neutral-white); padding: var(--space-xs) var(--space-sm);
-                       border: none; border-radius: var(--border-radius-sm); cursor: pointer;">
-          Remove
-        </button>
-      </div>
-    `).join('');
-  }
-
-  // Add share
-  async function addShare(resourceType, resourceId) {
-    const userInput = document.getElementById('share-user-input').value;
-    const role = document.getElementById('share-role-select').value;
-
-    if (!userInput) {
-      ToastMessages.error('validation_error', { body: 'Please enter a user email or ID' });
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/v1/${resourceType}/${resourceId}/share`, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          user_to_share_with: userInput,
-          role: role
-        }),
-        credentials: 'include'
-      });
-
-      if (response.ok) {
-        ToastMessages.success('shared');
-        Dialog.close();
-        await loadTodos();
-      } else {
-        const error = await response.json();
-        ToastMessages.error('share_error', { body: error.message || 'Please try again' });
-      }
-    } catch (error) {
-      console.error('Error sharing:', error);
-      ToastMessages.error('share_error');
-    }
-  }
-
-  // Remove share
-  async function removeShare(resourceType, resourceId, userId) {
-    try {
-      const response = await fetch(
-        `/api/v1/${encodeURIComponent(resourceType)}/${encodeURIComponent(resourceId)}/share/${encodeURIComponent(userId)}`,
-        { method: 'DELETE', credentials: 'include' }
-      );
-
-      if (response.ok) {
-        ToastMessages.success('share_removed');
-        Dialog.close();
-        await loadTodos();
-      } else {
-        ToastMessages.error('share_error', { title: 'Couldn\'t remove', body: 'Please try again' });
-      }
-    } catch (error) {
-      console.error('Error removing share:', error);
-      ToastMessages.error('share_error', { title: 'Couldn\'t remove', body: 'Please try again' });
-    }
   }
 </script>
 {% endblock %}
