@@ -310,4 +310,8 @@ def test_items_export_by_scope_and_name_their_re_read_trigger():
 
 
 def test_the_insights_record_says_why_live_sharing_does_not_reach_a_lesson():
-    assert "Sharing is live for lists and projects" in inv.FREE_JSON_READ[("insights", "learning")]
+    """HOST's wording (01MA54EKE8ZV4T4E8E27D5VPFE): the record rests on the unwired bin
+    hooks, and says in so many words that it does not rest on sharing being off."""
+    said = inv.FREE_JSON_READ[("insights", "learning")]
+    assert "while no code calls the two bin hooks" in said
+    assert "sharing is live for lists and projects and is not what this rests on" in said

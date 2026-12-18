@@ -620,12 +620,14 @@ FREE_JSON_READ: Dict[Tuple[str, str], str] = {
     # (Lead 01MA53KTZAYP0CA3VZBRR78D4W); not relevant while a lesson carries no object
     # text; re-read if the extractor ever copies object text or the bin hooks are wired
     # (2706).
+    # HOST, 2026-12-18 (01MA54EKE8ZV4T4E8E27D5VPFE): valid while no code calls the two bin
+    # hooks; sharing is live for lists and projects and is not what this rests on.
     ("insights", "learning"): (
         "Lead read the extractor and the scheduler's input 2026-12-18 "
         "(01MA510PTKYFB0K7DYQ1M72VH5; Arch 01MA51M4SWNBGMJDSP66GGQPCD): a fixed sentence, "
         "numbers, tags from type and category, and object ids; issue 2706 is the re-read "
-        "trigger. Sharing is live for lists and projects and does not reach a lesson while "
-        "it carries no object text"
+        "trigger. Valid while no code calls the two bin hooks; sharing is live for lists and "
+        "projects and is not what this rests on"
     ),
     ("insights", "context_tags"): (
         "Lead read the extractor 2026-12-18 (01MA510PTKYFB0K7DYQ1M72VH5; Arch "
