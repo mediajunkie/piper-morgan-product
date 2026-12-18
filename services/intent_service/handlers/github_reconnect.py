@@ -12,6 +12,9 @@ store, and a never-connected account (drafting needs no connector, issue 1510).
 
 from typing import Any, Optional
 
+from services.integrations.github.read_failed import from_degradation
+from services.mcp.consumer.connector import DegradationReason, DegradationResponse
+
 
 async def known_reconnect_reply(svc: Any, user_id: Any, action: str, verb: str) -> Optional[Any]:
     """The gate's own reply (``IntentService._github_gate_failed``) when ``user_id``'s
@@ -19,8 +22,6 @@ async def known_reconnect_reply(svc: Any, user_id: Any, action: str, verb: str) 
     ``"create_issue"`` and ``"create that issue"``."""
     if not user_id:
         return None
-    from services.integrations.github.read_failed import from_degradation
-    from services.mcp.consumer.connector import DegradationReason, DegradationResponse
     from services.mcp.consumer.github_adapter import GitHubMCPSpatialAdapter
 
     try:
