@@ -232,5 +232,5 @@ def test_the_migration_matches_the_model():
 
 
 def test_the_erase_plan_deletes_the_row():
-    source = (ROOT / "scripts/erase_user.py").read_text()
+    source = (ROOT / "services/account_data/owner_inventory.py").read_text()
     assert 'Step("account_spend", _own("user_id")' in source
