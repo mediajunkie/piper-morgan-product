@@ -183,7 +183,11 @@ async def create_todo_write_ask(request: WriteAskRequest) -> WriteAsk:
     items = TodoIntentHandlers._router_todo_items(intent, message)
     if len(items) >= 2:
         return WriteAsk()
-    text = (items[0] if items else "") or TodoIntentHandlers._router_todo_text(intent, message)
+    # Issue 2524: this question shows a title and no date, so its yes writes no date.
+    # ``consume_due=False`` keeps a due word in the title, as the person typed it.
+    text = (items[0] if items else "") or TodoIntentHandlers._router_todo_text(
+        intent, message, consume_due=False
+    )
     handlers = getattr(request.intent_service, "todo_handlers", None)
     if not text and handlers is not None:
         text = TodoIntentHandlers._strip_leading_to(handlers._extract_todo_text(message))
