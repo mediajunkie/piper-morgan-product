@@ -243,7 +243,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 | #2465 | erase_user deletes document-index chunks another owner still reads (shared base id) (11-27, Arch, found reading #2064's engine for #2158's prep; a data-boundary fault in the purge path, beside #2158) | — |
 | #651 | FUTURE-CONSCIOUSNESS: Account Deletion confirmation pattern (10-24) | Fast Follow |
 | #336 |  DATA-SOFT-DELETE: Implement Soft Delete Strategy Across Domain Models (10-24) | Fast Follow |
-| #2159 | Export everything Piper holds for a user, in open formats (read against the owner-id inventory) (10-24) | 12-18 `05:33`: step 1 (inventory move) built on lead/2159-inventory-move 1e6c936ccc, review after its full suite (Lead 01MA4NG82H); earlier: — |
+| #2159 | Export everything Piper holds for a user, in open formats (read against the owner-id inventory) (10-24) | 12-18 `05:33`: step 1 (inventory move) built on lead/2159-inventory-move 1e6c936ccc + a5367c6517 (one pin gains a path), in review 12-18 `06:17` (Arch diff, HOST custody; Lead 01MA4R4H2N), not routine (erase path); earlier: — |
 | #2160 | Support intake and the 'tell us' loop: one queue, a named owner, a response window the Terms can state (10-24) | — |
 | #2161 | Incident notice to users: an in-app banner during an outage, an after-note, and prepared words for data l… (10-24) | — |
 | #2162 | Staging instance for destructive tests and promotion rehearsal: synthetic data only, never restored from … (10-24) | — |
