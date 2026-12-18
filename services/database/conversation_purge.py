@@ -119,6 +119,18 @@ def _keep(source: str, keys: Tuple[str, ...]) -> str:
     return "jsonb_build_object(" + ", ".join(f"'{k}', {source} -> '{k}'" for k in keys) + ")"
 
 
+# Issue 2710. A row is a conversation's by its column, or, for a decision row whose column is
+# empty, by the id stored inside ``details``. The erase step for this table
+# (services/account_data/owner_inventory.py) spells the same three conditions; a test pins that
+# the two agree.
+ETHICS_DECISION_EVENT = "ethics_decision"
+ETHICS_STORED_LINK = "details -> 'audit_data' ->> 'session_id'"
+ETHICS_ROWS_OF_CONVERSATION = (
+    "(session_id = :conversation_id OR (session_id IS NULL "
+    f"AND event_type = '{ETHICS_DECISION_EVENT}' "
+    f"AND {ETHICS_STORED_LINK} = :conversation_id))"
+)
+
 # One statement: the link and the text go together, so a row is never scrubbed with its link
 # still on it, or unlinked with the text still in it (HOST's condition 2). A key the row never
 # had becomes a JSON null and is stripped, so the rebuilt object holds only what was there.
@@ -127,7 +139,8 @@ _SCRUB_ETHICS_ROWS = text(
     + _keep("details", ETHICS_DETAILS_KEEP)
     + " || jsonb_build_object('audit_data', "
     + _keep("(details -> 'audit_data')", ETHICS_AUDIT_DATA_KEEP)
-    + ", 'scrubbed', 'conversation_deleted')) WHERE session_id = :conversation_id"
+    + ", 'scrubbed', 'conversation_deleted')) WHERE "
+    + ETHICS_ROWS_OF_CONVERSATION
 )
 
 

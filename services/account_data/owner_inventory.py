@@ -45,6 +45,13 @@ def _in(col: str, scope: str) -> str:
     return f"{col}::text = ANY(CAST(:{scope} AS text[]))"
 
 
+# Issue 2710: the same three conditions as the conversation purge's match
+# (services/database/conversation_purge.py), against the person's own conversation ids.
+ETHICS_OLD_ROWS_OF_CONVS = (
+    "(session_id IS NULL AND event_type = 'ethics_decision' "
+    "AND (details -> 'audit_data' ->> 'session_id') = ANY(CAST(:conv_ids AS text[])))"
+)
+
 PLAN: Tuple[Step, ...] = (
     # --- conversations and everything hanging off them (no FK to users) ---
     Step(
@@ -69,7 +76,13 @@ PLAN: Tuple[Step, ...] = (
     Step("standup_conversations", _own("user_id", "owner_id"), why="no FK to users"),
     Step("insights", _own("user_id", "owner_id"), why="no FK to users"),
     Step("artifacts", _own("owner_id"), why="no FK to users"),
-    Step("ethics_audit_log", _own("user_id"), why="no FK to users; per-user boundary decisions"),
+    Step(
+        "ethics_audit_log",
+        f"{_own('user_id')} OR {_in('session_id', 'conv_ids')} OR {ETHICS_OLD_ROWS_OF_CONVS}",
+        why="no FK to users; per-user boundary decisions. A row is the person's by its "
+        "account column, by its conversation column, or, for a decision row whose columns "
+        "are empty, by the conversation id stored inside it (issue 2710)",
+    ),
     Step("feedback", _own("user_id", "owner_id"), why="user_id FK has no ondelete"),
     # --- lists and todos (joined inheritance: todo_items.id -> items.id) ---
     Step(
