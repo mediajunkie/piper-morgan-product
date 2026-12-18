@@ -459,16 +459,17 @@ EXPORT: Dict[str, ExportDisposition] = {
     ),
     # --- knowledge graph ---
     "knowledge_edges": _in_full(
-        note="properties is whatever the person sent to the edge route: their own data. Its "
-        "export takes the route's input limits once they exist (issue 2712). node_metadata "
-        "has no live writer and waits for a count",
+        note="properties is whatever the person sent to the edge route: their own data. "
+        "That route is being removed (issue 2712, PPM 2026-12-18); a row already stored "
+        "stays the person's. node_metadata has no live writer and waits for a count",
     ),
     "knowledge_nodes": ExportDisposition(
         exported=True,
         drop=(("embedding_vector", DERIVED),),
         json_keys=(("node_metadata", ("filter_reason", "is_filtered")),),
-        note="properties is whatever the person sent to the node route: their own data. Its "
-        "export takes the route's input limits once they exist (issue 2712). node_metadata "
+        note="properties is whatever the person sent to the node route: their own data. "
+        "That route is being removed (issue 2712, PPM 2026-12-18); a row already stored "
+        "stays the person's. node_metadata "
         "exports only the two keys the privacy filter writes; a key from a path that no "
         "longer runs stays out until a count of key names is read",
     ),
@@ -641,16 +642,20 @@ EXPORT: Dict[str, ExportDisposition] = {
                 (
                     "inference_verification_meta",
                     "timezone",
+                    "upm",
                     "verified_inferences",
                     "working_mode",
                 ),
             ),
         ),
         note="the account row without its password hash. preferences is written by merge "
-        "and exports four of the person's own settings (Lead 01MA59P6C6BHHYDSQAZ08JC0V7; "
+        "and exports five of the person's own settings (Lead 01MA59P6C6BHHYDSQAZ08JC0V7; "
         "Arch 01MA59S1HBYBZTY8TNP13C2337; HOST 01MA5A78E4FQNAYSTD9575KTHG). upm, the "
-        "preference manager's map, stays out until the export can list its inner keys: it "
-        "is itself written by merge, and a key stays out until its writer is read (Arch). "
+        "preference manager's map, exports whole: that manager writes only this person's "
+        "preferences, so an inner key nobody has read is still theirs (Arch "
+        "01MA5AX6ANM6T00N16CJ6F57D7). Condition: the key-name count also counts the inner "
+        "key names under upm, and an inner key nobody has read brings a two-level list "
+        "before delivery. Re-read if any of the nine uncalled setters gains a caller. "
         "mcp_connect_allowed is an operator's access decision about the account, not the "
         "person's setting (HOST). The questionnaire keys and anything else wait for a "
         "count of key names",

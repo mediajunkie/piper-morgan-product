@@ -393,6 +393,7 @@ def test_the_kept_keys_lists_are_the_nine_ruled_columns():
         ("users", "preferences"): (
             "inference_verification_meta",
             "timezone",
+            "upm",
             "verified_inferences",
             "working_mode",
         ),
@@ -427,15 +428,15 @@ def test_columns_with_no_live_writer_wait_for_a_count():
         assert table not in inv.JSON_NOT_YET_READ, table
 
 
-def test_the_preference_map_and_the_operators_flag_are_not_kept_keys():
-    """Arch (01MA59S1HBYBZTY8TNP13C2337): upm is itself written by merge, so it stays out
-    until the export can list its inner keys. HOST (01MA5A78E4FQNAYSTD9575KTHG): the
-    connect flag is an operator's decision about the account."""
+def test_the_operators_flag_is_not_a_kept_key_and_the_preference_map_names_its_condition():
+    """HOST (01MA5A78E4FQNAYSTD9575KTHG): the connect flag is an operator's decision about
+    the account. Arch (01MA5AX6ANM6T00N16CJ6F57D7): upm exports whole on the condition
+    that the key-name count covers its inner keys."""
     kept = dict(inv.EXPORT["users"].json_keys)["preferences"]
-    assert "upm" not in kept
     assert "mcp_connect_allowed" not in kept
     note = inv.EXPORT["users"].note
-    assert "upm" in note and "operator's access decision" in note
+    assert "operator's access decision" in note
+    assert "inner key names under upm" in note and "two-level list" in note
 
 
 def test_the_personalization_keys_kept_are_the_ones_the_seed_writes():
