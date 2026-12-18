@@ -1,30 +1,25 @@
 # Lead carry-forward
 
-Written at the 12-17 STOP; the 2698 and ledger rows updated 12-18 after the screen. Today's log: `dev/2026/12/18/2026-12-18-0509-lead-code-log.md`. The durable list is `dev/active/lead-standing-items.md`; this file is the short state.
+Rewritten 2026-12-18 08:36 PST. Log: `dev/2026/12/18/2026-12-18-0509-lead-code-log.md`. Standing items hold the durable rows; this is the state a resumed session needs.
 
-## State
-- **Beta serves `54ba6f8d99`** (promotion run 50219654041, 12-17, the day's fifth). It carries the day's landings: 2695, 2424, 2696 (morning); 2682 both halves; 2701; 2702. Main's CI read 14 of 14 green at STOP.
-- **Closed today on served replies:** 2682, 2701, 2702 (CXO), 2696 and 2424 (CXO), 2695, 2697, 2700 (Lead). The GitHub reconnect family is done: one connection state, one reply, on every ask Web read (1 account, 1 sample each).
-- **2698 (partial to-do list honesty):** candidate 3 (`8328c02724` on `lead/2698-partial-list`; tree `../lead-2696`, clean) was screened 12-18: Anthropic 0 of 12 failing closings, OpenAI 3 of 12 hard and 3 borderline against a bar of at most 1. Not landed; no fourth wording. Table `dev/2026/12/18/2698-screen/floor-c3.md`. Waiting on Arch's and CXO's decision (land with an OpenAI-only residual, or hold) and xian's answer through Exec on whether any beta account is on OpenAI: 01MA4MT78RHG65P53Y4JFNCBWZ.
-- **Ledgers after the 12-18 screen (script read):** Anthropic day $0.3012, OpenAI day $0.7027. Read them again before any keyed run.
-- **Side trees** (use `git -C <tree>` and absolute paths):
-  - `../lead-2460b` on `lead/2691-status-entry` with **one uncommitted edit** (the offer-hint guard pin; also saved as `lead-kept-2568/offer-hint-pin-2691.patch`). Do not switch its branch without saving that.
-  - `../lead-spend` on `lead/2702-confirm-builders` (landed); clean; free to reuse.
-  - `../lead-2696` on `lead/2698-partial-list`; clean; holds candidate 3.
-- Landed remote branches left for a sweep: `lead/2682-shipped-reconnect-line`, `lead/2682-gate-cutover`, `lead/2700-health-port-check`, `lead/2700-land`, `lead/2701-write-gates-cutover`, `lead/2702-confirm-builders`.
-- Kept reports outside every repo: `~/Development/piper-morgan-worktrees/lead-kept-2568/`.
+## Served
+- Beta serves `3b300a8928` (promotion run 50336519023): 2698 landing, 2159 step 1, 2524, the 2703 route half. No migration since `b2651split`.
 
-## Waiting on others
-- 🔒 **xian, through Exec (since 12-11):** a deploy of the MCP app. 2614 is landed (`6a99b4a6ac`) and Blocked on the board; the MCP app served `10f4dc8530` on 12-17. Smallest answer: the deploy. Then PZ's served read, then close.
-- 🔒 **xian, through Exec (since 12-17):** his word on amending ADR-083 D6 so the project consult may accept `list_todos_query` (2426 lever (a); on Exec's card; smallest answer: yes or no).
-- **xian's 2683 served turn:** held by CXO until 2698 serves (01MA2YXKQB1HMQCH2H2SZFHAXJ). Not an open ask of xian now.
-- **2692:** `https://pipermorgan.ai/what-changed/` answered 404 on 12-17; when it answers 200, cherry-pick `52a89facd7`, Tests, precheck, promote, tell Web.
-- **HOST's served reads** for closes of 2653, 2640, 2643, 2661, 2647 and 2610 item 1 (all stay neutral in public).
+## Open, mine
+- **2524: landed and promoted, but row 1 FAILED served** (Web: 5 of 5 asks stored no due date; nothing false). Cause measured: the router returns `due` only for a leading date and only on Anthropic (72 samples, results in `../lead-kept-2568/router-2524/`). Arch is asked for the mechanism (read the date from the title with the strict reader, a catalog change, or leave it): 01MA4ZYWBZB9N5XAJK5VHBKCB0. Web is asked for the leading-date ask. Issue 2704 holds the forms not read. Lesson: measure the router before landing a handler that acts on its argument.
+- **2703 (rule 9, neutral in public):** route half served. Migration branch `lead/2703-stored-rows` (main merged, local `52bca5df7d` in `../lead-spend` history) waits for xian's counts read and his word; then a draft PR; then the upgrade on Amber's shared database needs xian via Exec. HOST will ask for a served refusal read after the scrub.
+- **2159 export:** steps 1 and 2 on main (`0bacf98496`). Step 3 = writer reads of the 44 held JSON columns, then measurement. Reads sent: `todo_items` (01MA501QAXY3K4NAH685RG1SMW), `conversation_turns` (01MA503JS0VN7J1KH0SG5F8392), `insights` (01MA504TFQEWEXXTN2HJ7BD6TQ); copies in `../lead-kept-2568/export-2159/`. Waiting on Arch's ruling for "declared, nothing writes it". Next reads: the insight extractor, the standup store, `conversations`, `feedback`. README text goes to CXO in a diff (held parts named, no claim of completeness). A fourth grants-pin line goes to HOST first.
+- **2698:** Anthropic half passed by CXO on Web's read; stays open as the OpenAI residual, owner Lead, no fourth wording.
+- **2683:** open until xian's turn is read (on his card; Exec relays his reply word for word).
+- **2426:** row 1 waits for xian's D6 word (Arch escalated; on his card since 12-17). On "yes to 2426" I build the widened project check.
+- **2580 step 3:** Arch's sorting note is issue comment 7841696996. Order A, B, C, the D liveness read, then D. One family a commit, each with `check_chat_move.py`, READ lines answered, ceiling lowered, corpus run and full suite. Not started.
+- **2106:** closed 12-18.
 
-## Lessons from today, in force
-- **Open the path above the change before calling a fix done.** 2682's first fix changed a branch the served ask never reached; the availability gate answered first. Web's served read caught it, not my tests.
-- **Read the full suite's verdict before asking for review.** On 2701 Arch and HOST passed a commit whose suite then failed one test; I had to send a second commit back to both.
-- **A helper that needs a connection state asks the resolver, never builds a router** (a router per ask opens a session that nothing closes; Arch caught it in my 2701 draft step).
-- **A new module under `services/intent_service/handlers/` needs a top-level import that a function reads** (`test_chat_move_check_2580`).
-- **An edit script that stops on its own assertion wrote nothing.** Print a confirmation after the write, and treat an identical failure list as "nothing changed".
-- Carried from the morning: read every standing row for an issue before building it; a count in a mail comes from output; one heavy process at a time.
+## Spend ledger (after the 2524 router reads)
+Anthropic day $0.4323 (month $42.8997); OpenAI day $0.7194 (month $15.8086). A PLANNED mail to HOST precedes every keyed run.
+
+## Side trees
+- `../lead-spend`: on `lead/2159-disposition-census` (landed). `../lead-2696`: on `lead/2524-due-date` (landed). Both clean; reuse for the next branches.
+
+## Blocked on others
+- 2614 close (xian's MCP app deploy, via Exec); 2692 (site page 404); closes of 2653, 2640, 2643, 2661, 2647, 2610 item 1 on HOST's served reads; 2267 (owner:web, blocked on xian).
