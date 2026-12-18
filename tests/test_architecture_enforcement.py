@@ -9131,14 +9131,17 @@ class TestConversationPurgeCensus2622:
 
     def test_knowledge_graph_writers_pass_the_account_id_or_nothing(self):
         """``knowledge_nodes`` / ``knowledge_edges`` ``.session_id`` are allow-listed because
-        every writer passes the account id (the route) or the to-do's user id, or nothing."""
+        every writer passes the to-do's user id, or nothing. Issue 2712 removed the two write
+        routes (which passed ``current_user.sub``); the to-do knowledge service's node and
+        edge calls are the two writer calls left."""
         skip = {
             "services/knowledge/knowledge_graph_service.py",
             "services/database/repositories.py",
         }
         writers = self._calls({"create_node", "create_edge"}, skip=skip)
-        assert len(writers) >= 4, f"only {len(writers)} knowledge-graph writer calls found"
-        allowed = {"current_user.sub", "user_id"}
+        # 2 since issue 2712 (was >= 4): the routes' create_node and create_edge calls went.
+        assert len(writers) >= 2, f"only {len(writers)} knowledge-graph writer calls found"
+        allowed = {"user_id"}
         wrong = sorted(
             f"{rel}:{node.lineno} session_id={ast.get_source_segment(text, kw.value)}"
             for rel, node, text in writers

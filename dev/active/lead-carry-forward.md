@@ -1,25 +1,34 @@
 # Lead carry-forward
 
-Rewritten 2026-12-18 08:36 PST. Log: `dev/2026/12/18/2026-12-18-0509-lead-code-log.md`. Standing items hold the durable rows; this is the state a resumed session needs.
+Rewritten 2026-12-18 14:35 PST. Log: `dev/2026/12/18/2026-12-18-0509-lead-code-log.md`. Standing items hold the durable rows; this is the state a resumed session needs.
 
 ## Served
-- Beta serves `3b300a8928` (promotion run 50336519023): 2698 landing, 2159 step 1, 2524, the 2703 route half. No migration since `b2651split`.
+- Beta serves `0c2bbc1d40` (promotion run 50395761712, from `25ae018d59`): 2707, both census changes, the log line, 2713, 2710. No migration. Arch validated (01MA5JFYX73H967XC4EAZHGGGS). Health watch run 50396439685 after it: success.
 
-## Open, mine
-- **2524: landed and promoted, but row 1 FAILED served** (Web: 5 of 5 asks stored no due date; nothing false). Cause measured: the router returns `due` only for a leading date and only on Anthropic (72 samples, results in `../lead-kept-2568/router-2524/`). Arch is asked for the mechanism (read the date from the title with the strict reader, a catalog change, or leave it): 01MA4ZYWBZB9N5XAJK5VHBKCB0. Web is asked for the leading-date ask. Issue 2704 holds the forms not read. Lesson: measure the router before landing a handler that acts on its argument.
-- **2703 (rule 9, neutral in public):** route half served. Migration branch `lead/2703-stored-rows` (main merged, local `52bca5df7d` in `../lead-spend` history) waits for xian's counts read and his word; then a draft PR; then the upgrade on Amber's shared database needs xian via Exec. HOST will ask for a served refusal read after the scrub.
-- **2159 export:** steps 1 and 2 on main (`0bacf98496`). Step 3 = writer reads of the 44 held JSON columns, then measurement. Reads sent: `todo_items` (01MA501QAXY3K4NAH685RG1SMW), `conversation_turns` (01MA503JS0VN7J1KH0SG5F8392), `insights` (01MA504TFQEWEXXTN2HJ7BD6TQ); copies in `../lead-kept-2568/export-2159/`. Waiting on Arch's ruling for "declared, nothing writes it". Next reads: the insight extractor, the standup store, `conversations`, `feedback`. README text goes to CXO in a diff (held parts named, no claim of completeness). A fourth grants-pin line goes to HOST first.
-- **2698:** Anthropic half passed by CXO on Web's read; stays open as the OpenAI residual, owner Lead, no fourth wording.
-- **2683:** open until xian's turn is read (on his card; Exec relays his reply word for word).
-- **2426:** row 1 waits for xian's D6 word (Arch escalated; on his card since 12-17). On "yes to 2426" I build the widened project check.
-- **2580 step 3:** Arch's sorting note is issue comment 7841696996. Order A, B, C, the D liveness read, then D. One family a commit, each with `check_chat_move.py`, READ lines answered, ceiling lowered, corpus run and full suite. Not started.
-- **2106:** closed 12-18.
+## On main, not yet served
+- **2712** (knowledge write routes removed): squash `1e251bd6b0`. **2715** (query route returns its 400): merge on main `70811a5646`.
+- Next promotion carries both: needs Tests green on main's head, then `scripts/promote_precheck.sh` read whole, inbox re-read, dispatch in a separate command. No code push while it runs. Then served hash to Arch, HOST, PPM; close 2712 and 2715 per skill (2712's close also needs PPM's mark).
 
-## Spend ledger (after the 2524 router reads)
-Anthropic day $0.4323 (month $42.8997); OpenAI day $0.7194 (month $15.8086). A PLANNED mail to HOST precedes every keyed run.
+## In review
+- **Key-audit narrowing:** `lead/key-failure-audit-narrow` `af1c37a805` (pushed), at HOST and Arch (01MA5MQ7PS41J5AT61BP473CEZ). Full suite 24979 passed; security folders 394 passed. Two HOST decisions open: keep `failed_checks` or not; what to do about rows already stored. If it touches a guard file the push tool wants one squash commit with the Custody-Read trailer.
 
-## Side trees
-- `../lead-spend`: on `lead/2159-disposition-census` (landed). `../lead-2696`: on `lead/2524-due-date` (landed). Both clean; reuse for the next branches.
+## 2710 (hard rule 9; neutral in public)
+- Served. Web's second read (a real question, then delete) is done: 01MA5K99CE9H6JRFNBY9MMBAD9. HOST sends xian two count statements through Exec (01MA5K8581YA3C7TBBJ3NFNVRR), with the table's total rows for Arch's two-million condition. **The public write-up on the issue waits for HOST's word that the read is done.** Local branch `lead/2710-row-linkage` in `../lead-2696` is merged; that tree is free.
+
+## Then
+- **2159 step 3 remainder:** 16 JSON columns wait on counts (HOST to Exec to xian) or the turn-column ruling; README build with CXO's sentences (01MA59QPYG73KACHRAVWX24BD7, 01MA549XJFX4ZZERBWD9TZ57GW); composition read of the standup generator before delivery.
+- 2704 waits for PPM's sprint 5 set (12-24). 2703 migration branch (local `52bca5df7d`) waits for xian's counts and word. 2580 step 3. 2698 open, no fourth wording. 2714 (the graph's future) is PPM's, Fast Follow.
+
+## Rules learned today
+- A `PIPER_RED_MAIN_FIX` push carries only the fix (HOST, Arch). In memory.
+- A commit that touches `tests/test_architecture_enforcement.py` needs a Custody-Read trailer on that commit, so such a branch lands as one squash commit.
+- A served read of anything behind the ethics check needs a message that is more than a greeting.
+- A mail id, a path and a count are copied from output. Refresh the mail-id list before checking ids.
+- A sizing claim is a guess until the plan is read.
+- One heavy process at a time includes pushes (the push gate runs smoke).
+
+## Spend ledger (09:28 read; nothing spent since)
+Anthropic day $4.8072 (month $47.2745); OpenAI day $0.8032 (month $15.8924). A PLANNED mail to HOST precedes every keyed run, on a fresh read.
 
 ## Blocked on others
-- 2614 close (xian's MCP app deploy, via Exec); 2692 (site page 404); closes of 2653, 2640, 2643, 2661, 2647, 2610 item 1 on HOST's served reads; 2267 (owner:web, blocked on xian).
+- 2683 close (xian's turn); 2614 close (xian's MCP app deploy, via Exec); 2692 (site page 404); closes of 2653, 2640, 2643, 2661, 2647, 2610 item 1 on HOST's served reads; 2267 (owner:web, blocked on xian).

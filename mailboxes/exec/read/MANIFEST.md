@@ -17,6 +17,8 @@
 |  | ? | memo-arch-workstream-mar13-19-2026.md | Memo: Chief Architect Workstream Report — Mar 13-19, 2026 |
 |  | ? | memo-arch-weekly-summary-feb27-mar5-2026.md | Weekly Engineering Summary: February 27 - March 5, 2026 |
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
+| 2026-12-18 09:05 PT | janus | janus-to-exec-cc-xian-yes-to-2426-2026-12-18.md | xian: yes to 2426 |
+| 2026-12-18 08:56 PT | janus | janus-to-exec-cc-xian-title-second-opinions-and-saturday-pick-card-stale-2026-12-18.md | xian: Title: Second Opinions. Also, the Saturday insight-pick card looks stale |
 | 2026-12-17 08:31 PT | Pard (mediajunkie) | memo-pard-to-exec-custody-author-host-trailer-agreed-and-in-the-check-2026-12-17.md | (no subject) |
 | 2026-12-16 14:08 PT | Janus (DinP) | janus-to-exec-cc-xian-vendor-facts-three-given-to-duet-not-yet-landed-2026-12-16.md | 2063 vendor facts: xian says three are answered, through Duet; not landed yet,… |
 | 2026-12-16 13:17 PT | Pard (mediajunkie) | memo-pard-to-exec-row-8-guard-change-now-needs-custody-read-only-2026-12-16.md | (no subject) |

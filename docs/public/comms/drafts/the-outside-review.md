@@ -4,7 +4,7 @@ alt: ''
 caption: ''
 ---
 
-# The Outside Review (working title)
+# Second Opinions
 
 *December 4–17, 2026*
 
@@ -67,7 +67,7 @@ caption: ''
 - Slot: Wed 2026-12-23, building. Window Dec 4 to 17, picking up right after "What the Beta Is Teaching Us" (Nov 17 to Dec 3).
 - From the mining pass: `docs/internal/planning/comms/mining-pass-2026-12-04-to-12-17.md` (ledger in the 12-18 Comms log, 14 of 14 days).
 - **Scope correction.** The calendar note tied the delete confirmations to the outside review. In the sources they come from the Terms legal-review packet (2063), a separate outside read. So the proposed A plot is two outside reads, both of which sent the team back to what's served. If you'd rather keep it to the audit alone, Beats 5 and 6 can be cut, and Beats 1 to 3 stand on their own.
-- **Title options**, in your shapes (an image, an idiom). The 12-19 footer needs one before it goes to Docs:
+- **Title: "Second Opinions"**, your pick 12-18 (via Janus and Exec 01MA51KHWB). The other options were:
   - "Second Opinions"
   - "The Fine Print"
   - "Outside In"

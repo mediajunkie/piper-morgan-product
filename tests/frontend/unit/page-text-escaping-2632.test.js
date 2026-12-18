@@ -290,7 +290,7 @@ describe('standup.html (issue 2632)', () => {
 describe.each([
   ['lists.html', 'lists', 'l1'],
   ['projects.html', 'projects', 'p1'],
-  ['todos.html', 'todos', 't1'],
+  // Issue 2707: the to-do page has no share row; single to-do sharing was removed.
 ])('%s share row Remove button (issue 2632)', (template, resourceType, resourceId) => {
   const QUOTE_BREAK = "x'),window.__ran2632=1,('";
 

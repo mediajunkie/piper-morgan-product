@@ -100,3 +100,4 @@ Lever (a) passed 12-17 (Lead's screen). 2424's handler half goes first, on 2695,
 **Filed**: 2026-12-17
 
 Narrowed to one row 12-17 (PPM's note on the issue; my 01MA2CXJHW). The honest reply stands. No router entry, since an added op tipped 19 rows (`dev/2026/12/17/2691-screen/corpus.md`). `lead/2691-status-entry` is kept unmerged as the record. **Clearing condition**: the next accepted router catalog change. Read its full corpus for the four asks (unscored review rows, if Lead lands them) and rule whether the github row now has a path. PPM may move the label to owner:arch; this row covers it.
+

@@ -28,6 +28,7 @@ import asyncio
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from uuid import UUID
 
 from services.domain.models import BoundaryViolation, EthicalDecision
 from services.ethics.audit_transparency import audit_transparency
@@ -56,6 +57,19 @@ from services.infrastructure.monitoring.ethics_metrics import (
 # on v0.2. Changing this needs a live run of the probe set on every provider first
 # (Arch, 2026-11-26: one prompt for all providers, never one per provider).
 LIVE_SEMANTIC_PROMPT = SEMANTIC_DETECTOR_PROMPT_V0_3
+
+
+def _as_account_uuid(value: Any) -> Optional[UUID]:
+    """The account id as a UUID, or None for anything that is not one (a missing id, or a
+    principal that is not an account)."""
+    if isinstance(value, UUID):
+        return value
+    if not value:
+        return None
+    try:
+        return UUID(str(value))
+    except (ValueError, AttributeError, TypeError):
+        return None
 
 
 class BoundaryType:
@@ -185,6 +199,10 @@ class BoundaryEnforcer:
 
         # Use provided context or create default
         context = context or {}
+        # Issue 2710: the id the caller gave, before the placeholder below. Only a real id
+        # goes on the audit row's columns.
+        linked_session_id = session_id or context.get("session_id")
+        linked_user_id = _as_account_uuid(context.get("user_id"))
         session_id = session_id or context.get("session_id", "default_session")
 
         # Extract content (REFACTORED: directly from message parameter)
@@ -279,6 +297,9 @@ class BoundaryEnforcer:
                 "cache_hit": cache_hit,
             },
             timestamp=datetime.now(timezone.utc),
+            # Issue 2710: both links go on the audit row's own columns.
+            session_id=linked_session_id,
+            user_id=linked_user_id,
         )
 
         await self.audit_decision(decision)

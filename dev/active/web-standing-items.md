@@ -539,3 +539,16 @@ Issue 2439 (owner:web since PPM's mail `01M9XDXS0793HTEHP7K4W5967W`). Mine: the 
 
 **Filed**: 2026-12-17
 Held. Found at the 12-17 read of "What the Beta Is Teaching Us": body section headings are `<h1>`, so a post has several. Structure flaw, not a WCAG 2.1 AA failure. Options (render-time demote to h2, converter writes `##`, leave it) put to CXO and Docs in `01MA34WHEW6HGWWB4CKSXAAXKR`'s thread: blocker is CXO's look at h2 size and Docs's answer on intent; clears: CXO, Docs. CXO and Docs chose render-time (12-17); built on website branch `web/blog-heading-shift` (`a829cac`), pushed as a branch only; mail `01MA35ZKD6B0GMV3SAK5H23N0V`. Blocker: xian's go to merge to website main (via Exec); then the four-page recount and a 390 px look. Docs then adds a line to the skill note.
+
+## 2524 served read after the date-from-title fix (CXO's list)
+**Filed**: 2026-12-18
+OWED[key: web-2524-reread; to: lead; by: trigger: Lead mails that the 2524 handler invariant (no typed word lost when no date is stored) is on beta]: (b) ended NO-GO 12-18 and 2524 closes at (c). Re-run on `web-seed-1386`, fresh conversation each, whole replies and the to-do page per item, title word for word: `call mom tomorrow`, `call mom friday`, `call mom`, `call mom tomorrow at 3pm`, `call mom on friday` (each stored whole, plain reply, no date claimed) and `tomorrow call mom` (stores `call mom` due the next day). Six test to-dos from the first read are still on that account (pending 23).
+OWED-CLOSED[key: web-2524-reread]: read served on beta 25ae018d59, 2026-12-18, mail 01MA58CSR22Q2JJWBZCJ43B7HC.
+OWED[key: web-2426-launch-read; to: lead; by: trigger: Lead mails that 2426 (consult accepts list_todos_query, branch lead/2426-consult-list-read) is on beta]: read `show me the todos in the Launch project` in a fresh conversation on `web-seed-1386` (Launch holds 2 to-dos; expect them listed in one turn, no which-project question), quote the whole reply, compare to the page's Launch to-dos by script; mail CXO and Lead; then Exec may release xian's held 2683 turn.
+OWED-CLOSED[key: web-2426-launch-read]: read served on beta 25ae018d59, 2026-12-18, mail 01MA58CSR22Q2JJWBZCJ43B7HC.
+
+## 2707 served to-do page read (no Share control)
+**Filed**: 2026-12-18
+OWED[key: web-2707-todo-page; to: lead; by: trigger: Lead mails that 2707 (branch lead/2707-remove-todo-sharing, removal of single to-do sharing) is on beta]: on `web-seed-1386`, read `/todos` by the page: no Share control on any to-do (count controls named Share against the to-dos shown), no dead link or dialog, Complete, Edit and Remove still present; mail CXO and Lead. Also confirm the list and project pages still show their own sharing.
+
+OWED-CLOSED[key: web-2707-todo-page]: read on beta `0c2bbc1d40` (mail `01MA5JK7RH9R5GZP5XB4R70N1T`): /todos has no Share control (66 of 66 blocks, 0 mentions), Edit and Remove on 66 of 66. The list and project Share was NOT confirmed: this account's list and Launch project pages show no Share control at all and I have no before-state. Lead decides whether 2707 closes on the to-do page alone.

@@ -262,7 +262,7 @@ Three-section structure:
 | preferences.py | /api/v1/preferences | 5 | User preferences |
 | personality.py | /api/v1/personality | 3 | Personality profiles |
 | feedback.py | /api/v1/feedback | 3 | Feedback collection |
-| knowledge_graph.py | /api/v1/knowledge | 4 | Knowledge graph |
+| knowledge_graph.py | /api/v1/knowledge | 4 | Knowledge graph (4 at this snapshot; issue 2712, 2026-12-18, removed POST /nodes and POST /edges, leaving the two GET routes) |
 | ui.py | (no prefix) | 20 | HTML pages |
 | conversation_context_demo.py | /conversation | 6 | Demo endpoints |
 | loading_demo.py | /loading | 8 | Demo loading states |
@@ -277,7 +277,7 @@ Three-section structure:
 - POST /auth/change-password
 
 #### Core Features (33)
-- Todos: 10 endpoints (CRUD + sharing)
+- Todos: 10 endpoints (CRUD + sharing) at this snapshot; issue 2707 (2026-12-18) removed the five to-do sharing routes (share, unshare, change role, my-role, shared-with-me), leaving six
 - Lists: 14 endpoints (CRUD + items + sharing)
 - Projects: 9 endpoints (CRUD + sharing)
 

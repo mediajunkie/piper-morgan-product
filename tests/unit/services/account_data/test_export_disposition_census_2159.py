@@ -234,3 +234,252 @@ def test_slack_identities_holds_no_token():
         "slack_team_id",
         "slack_user_id",
     ]
+
+
+def test_the_columns_recorded_as_read_are_the_fifteen_ruled_on_2026_12_18():
+    """Arch's rulings on the first three writer reads (01MA50EDZX4H98F5KZDQTCQA75) and on
+    the insight extractor read (01MA51M4SWNBGMJDSP66GGQPCD). A column joins this list
+    only by a writer read and a ruling; each entry cites its read."""
+    assert sorted(inv.FREE_JSON_READ) == [
+        ("insights", "connected_insights"),
+        ("insights", "context_tags"),
+        ("insights", "learning"),
+        ("knowledge_edges", "properties"),
+        ("knowledge_nodes", "properties"),
+        ("lists", "project_ids"),
+        ("lists", "tags"),
+        ("standup_conversations", "partial_capture"),
+        ("standup_conversations", "preferences"),
+        ("standup_conversations", "standup_versions"),
+        ("todo_items", "related_todos"),
+        ("todo_items", "tags"),
+        ("user_grants", "evidence"),
+        ("user_trust_profiles", "recent_events"),
+        ("user_trust_profiles", "stage_history"),
+    ]
+    for who in inv.FREE_JSON_READ.values():
+        assert "2026-12-18" in who and "01MA5" in who
+    # Held until a counts read or a further writer read: never exported on trust.
+    assert inv.JSON_NOT_YET_READ["todo_items"] == ("list_metadata", "external_refs")
+    assert "insights" not in inv.JSON_NOT_YET_READ
+    # The insights readings name their re-read trigger (HOST): the unwired bin hooks.
+    for column in ("learning", "context_tags"):
+        assert "issue 2706" in inv.FREE_JSON_READ[("insights", column)]
+    assert inv.JSON_NOT_YET_READ["conversation_turns"] == (
+        "entities",
+        "references",
+        "context_used",
+    )
+
+
+def test_turn_metadata_is_read_and_held_for_a_kept_keys_list():
+    """Arch, 2026-12-18 (01MA541KWM4R2WJ0B2W0XBGED5). The column was read, so "not yet
+    read" would be untrue; it holds some of the person's own repository titles, so
+    "internal" would be untrue too. It is its own kind and it is not exported."""
+    assert inv.HELD_FOR_KEPT_KEYS in inv.REASON_KINDS
+    assert inv.excluded_columns("conversation_turns")["metadata"] == inv.HELD_FOR_KEPT_KEYS
+    assert "metadata" not in inv.JSON_NOT_YET_READ["conversation_turns"]
+    assert ("conversation_turns", "metadata") not in inv.FREE_JSON_READ
+    assert inv.EXPORT["conversation_turns"].json_keys == ()
+    note = inv.EXPORT["conversation_turns"].note
+    for said in ("reference_relations", "milestones", "context_entities_matched", "kept-keys"):
+        assert said in note, said
+    # The kind is used for exactly these columns, by name: a third needs its own ruling
+    # (Arch 01MA57HECSP8SZTYWP1GYCWH3V).
+    held = [
+        (table, name)
+        for table in inv.export_tables()
+        for name, kind in inv.EXPORT[table].drop
+        if kind == inv.HELD_FOR_KEPT_KEYS
+    ]
+    assert sorted(held) == [("conversation_turns", "metadata"), ("conversations", "context")]
+
+
+def test_a_conversations_dialogue_state_is_held_and_topics_waits_with_entities():
+    """Arch and HOST, 2026-12-18. ``conversations.context`` holds the person's words in
+    two places, so it is neither internal nor unread; ``topics`` can hold nothing that
+    ``conversation_turns.entities`` does not, and waits for the same count."""
+    out = inv.excluded_columns("conversations")
+    assert out["context"] == inv.HELD_FOR_KEPT_KEYS
+    assert out["topics"] == inv.NOT_YET_READ
+    assert inv.JSON_NOT_YET_READ["conversations"] == ("topics",)
+    assert "entities" in inv.JSON_NOT_YET_READ["conversation_turns"]
+    note = inv.EXPORT["conversations"].note
+    for said in ("layer4_state", "interview answer", "pending offer", "shape by shape"):
+        assert said in note, said
+
+
+def test_a_to_dos_assignee_is_never_exported():
+    """Arch, 2026-12-18: ``assigned_to`` names a person who need not be the owner. Same
+    rule as ``created_by`` and ``linked_by``: no column naming who is exported."""
+    assert "assigned_to" in _columns("todo_items")
+    assert inv.excluded_columns("todo_items")["assigned_to"] == inv.NAMES_SOMEONE_ELSE
+    assert inv.EXPORT["todo_items"].rows == inv.ROWS_OWNER
+    assert "shared_with" not in _columns("todo_items")
+    # No other exported table has an assignee column left in.
+    kept = [
+        (table, name)
+        for table in inv.export_tables()
+        for name in _columns(table)
+        if name.startswith("assigned_") and name not in inv.excluded_columns(table)
+    ]
+    assert kept == []
+
+
+def test_items_export_by_scope_and_name_their_re_read_trigger():
+    """Arch, 2026-12-18: item writes are owner-only, so scope rows are the person's own
+    writing. The note names what would change that."""
+    d = inv.EXPORT["items"]
+    assert d.rows == inv.ROWS_SCOPE
+    assert "owner-only" in d.note and "user_can_write" in d.note
+
+
+def test_the_insights_record_says_why_live_sharing_does_not_reach_a_lesson():
+    """HOST's wording (01MA54EKE8ZV4T4E8E27D5VPFE): the record rests on the unwired bin
+    hooks, and says in so many words that it does not rest on sharing being off."""
+    said = inv.FREE_JSON_READ[("insights", "learning")]
+    assert "while no code calls the two bin hooks" in said
+    assert "sharing is live for lists and projects and is not what this rests on" in said
+
+
+def test_the_standup_record_exports_what_the_person_chose_typed_and_was_shown():
+    """Arch and HOST, 2026-12-18 (01MA56TSCEYMMWSSN2KQR36V86, 01MA56KTWZQH6XG5YDJ65QTJTF).
+    Dialogue state is dropped as internal; the unwritten encrypted turns column waits
+    for a counts read; earlier drafts export because the current draft does."""
+    out = inv.excluded_columns("standup_conversations")
+    assert out["context"] == inv.INTERNAL
+    assert out["turns"] == inv.NOT_YET_READ
+    assert inv.JSON_NOT_YET_READ["standup_conversations"] == ("turns",)
+    for column in ("preferences", "partial_capture", "standup_versions", "current_standup"):
+        assert column in _columns("standup_conversations") and column not in out, column
+    assert "old rows" in inv.EXPORT["standup_conversations"].note
+    assert "before delivery" in inv.FREE_JSON_READ[("standup_conversations", "standup_versions")]
+
+
+def test_the_kept_keys_lists_are_the_nine_ruled_columns():
+    """A JSON column exported by a list of keys is a ruling each time (Arch and HOST,
+    2026-12-18, 01MA588S9T6409XAKREVD4ZM86 and 01MA5829MFGB3EDPASSHN1N8DT; Arch
+    01MA59S1HBYBZTY8TNP13C2337 and 01MA59T1W7CC1GSQZ5CK20AWJK). A tenth column, or a key
+    added to one of these, needs its writer read first."""
+    kept = {
+        (table, column): keys for table, d in inv.EXPORT.items() for column, keys in d.json_keys
+    }
+    assert kept == {
+        ("artifacts", "payload"): ("tags", "title"),
+        ("connector_configs", "config"): (
+            "default_database",
+            "default_repository",
+            "default_repository_source",
+            "default_response_channel",
+            "monitored_channels",
+            "notification_channel",
+            "primary_calendar",
+            "selected_calendars",
+            "selected_databases",
+            "selected_repositories",
+        ),
+        ("feedback", "context"): ("page_path",),
+        ("knowledge_nodes", "node_metadata"): ("filter_reason", "is_filtered"),
+        ("learned_patterns", "pattern_data"): ("action_type", "context", "timestamp"),
+        ("personalization_contexts", "context"): ("Standing Priorities", "User Context"),
+        ("project_integrations", "config"): (
+            "channel",
+            "project_key",
+            "repository",
+            "team_id",
+            "url",
+        ),
+        ("uploaded_files", "file_metadata"): ("original_filename", "tags", "uploaded_at"),
+        ("users", "preferences"): (
+            "inference_verification_meta",
+            "timezone",
+            "upm",
+            "verified_inferences",
+            "working_mode",
+        ),
+    }
+    # Who uploaded a file is a column-of-who-did-it inside the JSON: never a kept key.
+    assert "uploaded_by" not in kept[("uploaded_files", "file_metadata")]
+    assert "github_username" not in kept[("connector_configs", "config")]
+
+
+def test_the_default_repository_keys_kept_are_the_ones_the_writer_stores():
+    from services.connectors import config_service
+
+    keys = dict(inv.EXPORT["connector_configs"].json_keys)["config"]
+    assert config_service.DEFAULT_REPO_KEY in keys
+    assert config_service.DEFAULT_REPO_SOURCE_KEY in keys
+
+
+def test_feedback_exports_its_status_and_not_the_operators_triage():
+    out = inv.excluded_columns("feedback")
+    assert out["priority"] == inv.INTERNAL
+    assert out["sentiment_score"] == inv.INTERNAL
+    assert "status" in _columns("feedback") and "status" not in out
+    assert "context" not in out
+    for held in ("conversation_context", "categories", "tags"):
+        assert out[held] == inv.NOT_YET_READ, held
+    assert "operator triage" in inv.EXPORT["feedback"].note
+
+
+def test_columns_with_no_live_writer_wait_for_a_count():
+    assert inv.excluded_columns("connector_bindings")["capability_profile"] == inv.NOT_YET_READ
+    for table in ("artifacts", "uploaded_files", "connector_configs"):
+        assert table not in inv.JSON_NOT_YET_READ, table
+
+
+def test_the_operators_flag_is_not_a_kept_key_and_the_preference_map_names_its_condition():
+    """HOST (01MA5A78E4FQNAYSTD9575KTHG): the connect flag is an operator's decision about
+    the account. Arch (01MA5AX6ANM6T00N16CJ6F57D7): upm exports whole on the condition
+    that the key-name count covers its inner keys."""
+    kept = dict(inv.EXPORT["users"].json_keys)["preferences"]
+    from services.mcp.server.allowlist import MCP_ALLOW_KEY
+
+    assert MCP_ALLOW_KEY not in kept
+    note = inv.EXPORT["users"].note
+    assert "operator's access decision" in note
+    assert "inner key names under upm" in note and "two-level list" in note
+
+
+def test_the_personalization_keys_kept_are_the_ones_the_seed_writes():
+    from services.configuration.neutral_context import NEUTRAL_DEFAULT_CONTEXT
+
+    kept = dict(inv.EXPORT["personalization_contexts"].json_keys)["context"]
+    assert sorted(kept) == sorted(NEUTRAL_DEFAULT_CONTEXT)
+
+
+def test_a_learned_pattern_exports_the_chat_keys_and_never_the_slack_ones():
+    kept = dict(inv.EXPORT["learned_patterns"].json_keys)["pattern_data"]
+    for slack_key in ("name", "triggers", "attention_response"):
+        assert slack_key not in kept, slack_key
+    assert "re-read" in inv.EXPORT["learned_patterns"].note
+
+
+def test_an_audit_rows_old_and_new_values_are_dropped_as_a_credential_reference():
+    out = inv.excluded_columns("audit_logs")
+    assert out["old_value"] == inv.CREDENTIAL
+    assert out["new_value"] == inv.CREDENTIAL
+    assert out["details"] == inv.INTERNAL
+
+
+def test_readings_that_rest_on_a_guard_or_a_writer_name_their_re_read_trigger():
+    assert "checked_evidence" in inv.FREE_JSON_READ[("user_grants", "evidence")]
+    assert "checked_evidence" in inv.EXPORT["user_grants"].note
+    for column in ("recent_events", "stage_history"):
+        assert "Re-read if matched text" in inv.FREE_JSON_READ[("user_trust_profiles", column)]
+    for table in ("knowledge_nodes", "knowledge_edges"):
+        assert "issue 2712" in inv.EXPORT[table].note, table
+
+
+def test_the_unwritten_objects_still_wait_for_a_count():
+    waiting = {
+        "lists": ("metadata",),
+        "todo_items": ("list_metadata", "external_refs"),
+        "knowledge_edges": ("node_metadata",),
+        "conversation_links": ("additional_types",),
+        "conversational_memory_entries": ("entities_mentioned",),
+    }
+    for table, columns in waiting.items():
+        assert inv.JSON_NOT_YET_READ[table] == columns, table
+    for table in ("users", "audit_logs", "user_grants", "user_trust_profiles"):
+        assert table not in inv.JSON_NOT_YET_READ, table

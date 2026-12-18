@@ -223,14 +223,7 @@ TABLE = [
         "This file is no longer available. Please upload it again.",
         CXO,
     ),
-    ("web.api.routes.knowledge_graph", "NODE_NAME_NEEDED_LINE", "Give it a name first.", CXO),
-    ("web.api.routes.knowledge_graph", "NODE_TYPE_NEEDED_LINE", "Choose a type first.", CXO),
-    (
-        "web.api.routes.knowledge_graph",
-        "EDGE_TYPE_NEEDED_LINE",
-        "Choose a type for the connection first.",
-        CXO,
-    ),
+    # Issue 2712: the knowledge graph's three "needed" lines left with the write routes.
     ("web.api.routes.lists", "LIST_NAME_NEEDED_LINE", "Give the list a name first.", CXO),
     ("web.api.routes.lists", "ITEM_TEXT_NEEDED_LINE", "Write the item first.", CXO),
     (
@@ -432,13 +425,7 @@ COMPUTED = [
         "That isn't a node type I recognise. Choose one of: CONCEPT, DOCUMENT, PERSON, "
         "ORGANIZATION, TECHNOLOGY, PROCESS, METRIC, EVENT, RELATIONSHIP, CUSTOM.",
     ),
-    (
-        "web.api.routes.knowledge_graph",
-        "EDGE_TYPE_NOT_RECOGNISED_LINE",
-        "That isn't an edge type I recognise. Choose one of: REFERENCES, DEPENDS_ON, "
-        "IMPLEMENTS, MEASURES, INVOLVES, TRIGGERS, ENHANCES, REPLACES, SUPPORTS, BECAUSE, "
-        "ENABLES, REQUIRES, PREVENTS, LEADS_TO, BEFORE, DURING, AFTER, CUSTOM.",
-    ),
+    # Issue 2712: EDGE_TYPE_NOT_RECOGNISED_LINE left with the edge write route.
     (
         "web.api.exceptions",
         "ROLE_NOT_RECOGNISED_LINE",
@@ -503,8 +490,8 @@ RAISED_IN = {
     ],
     ("web.api.exceptions", "ROLE_NOT_RECOGNISED_LINE"): [
         "web/api/routes/lists.py",
-        "web/api/routes/todos.py",
         "web/api/routes/projects.py",
+        # Issue 2707: the to-do share routes were removed, so todos.py no longer raises it.
     ],
 }
 
@@ -580,7 +567,10 @@ class TestEveryKeptOrRewordedLine:
         # 79 since 2026-12-09: the work-items create route was closed and its one
         # marked line (WORK_ITEM_TITLE_NEEDED_LINE) left the code with it.
         # 80 since issue 2646: the sign-in limit's 429 line.
-        assert len(seen) == 81  # +1, issue 2653
+        # 77 since issue 2712: the knowledge graph's write routes went, and with them
+        # NODE_NAME_NEEDED_LINE, NODE_TYPE_NEEDED_LINE, EDGE_TYPE_NEEDED_LINE and
+        # EDGE_TYPE_NOT_RECOGNISED_LINE.
+        assert len(seen) == 77  # -4, issue 2712 (81 since issue 2653)
 
 
 class TestTheComputedLines:
@@ -599,10 +589,13 @@ class TestTheComputedLines:
         from web.api.exceptions import SHARE_ROLES
 
         assert SHARE_ROLES == tuple(r.value for r in ShareRole)
-        for path in ("lists", "todos", "projects"):
+        for path in ("lists", "projects"):
             src = (ROOT / f"web/api/routes/{path}.py").read_text(encoding="utf-8")
             assert '["viewer", "editor", "admin"]' not in src
             assert "valid_roles = SHARE_ROLES" in src
+        # Issue 2707: a to-do is shared through its list or project; it has no share route.
+        todos_src = (ROOT / "web/api/routes/todos.py").read_text(encoding="utf-8")
+        assert "SHARE_ROLES" not in todos_src and "/share" not in todos_src
 
 
 # Issue 2438, length-only since 2026-11-26 (xian via Exec 01M8CEG65R; CXO 01M8CEMET5).
@@ -834,7 +827,7 @@ class TestTheUnmarkedSites:
         ("services/api/transparency.py", "Not authorized to access this session's audit data"),
         ("web/api/routes/files.py", "Not authorized"),
         ("web/api/routes/lists.py", "user_id is required"),
-        ("web/api/routes/todos.py", "user_id is required"),
+        # Issue 2707 removed the to-do share route, and its "user_id is required" with it.
     ]
 
     @pytest.mark.parametrize("path, words", UNMARKED)

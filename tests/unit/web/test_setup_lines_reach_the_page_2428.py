@@ -373,7 +373,9 @@ class TestArchsGuardOverEveryMarkedRaise:
             # Issue 2135: "What Piper may do" could not be read (1) or turned off (2). Both
             # are fixed lines in services/trust/grant_words.py, imported by name.
             "web/api/routes/grants.py": 3,
-            "web/api/routes/knowledge_graph.py": 6,
+            # 1 since issue 2712: the write routes' five marked raises went; the query's
+            # node-type line stays.
+            "web/api/routes/knowledge_graph.py": 1,
             "web/api/routes/lists.py": 6,
             "web/api/routes/preferences.py": 2,
             # +2, issue 2703: create and update refuse settings outside the list (422),
@@ -386,7 +388,8 @@ class TestArchsGuardOverEveryMarkedRaise:
             "web/api/routes/setup.py": 24,
             "web/api/routes/spending_limit.py": 3,  # issue 2547: the count unreadable
             "web/api/routes/standup.py": 1,
-            "web/api/routes/todos.py": 5,
+            # 3 since issue 2707: the share and change-role routes (one role line each) went.
+            "web/api/routes/todos.py": 3,
             # Issue 2653: the per-address gates' 429 and 503, for sign-in and for codes.
             "services/api/sign_in_gates.py": 4,
             "services/api/transparency.py": 1,
