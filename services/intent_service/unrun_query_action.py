@@ -61,6 +61,71 @@ DIRECTIVE = (
 )
 
 
+# Issue 2698: the gather hands the floor a cut of the pending list (five items at this
+# entry) with the true count beside it. Above that cut the line above is untrue, so the
+# directive has a second form. Code picks the form by comparing two counts, which is
+# data and not a reading of the message (ADR-080; Arch 01MA2K2W0CAXYNF0SCNAH4SV8D).
+# The words are CXO's to change.
+PARTIAL_ASK_LINE = (
+    "I didn't look up that project's to-dos. "
+    "These are {shown} of your {total} pending to-dos, across every project:"
+)
+
+_WHOLE_PREMISE = (
+    "Any PENDING TODOS listed in this context are the user's whole pending list, across "
+    "every project; they carry no project and are not the result of this ask."
+)
+# Third candidate (Arch 01MA2QW9V0QSP8VBW0P0HNG9VR, CXO 01MA2QYNXMWZR0Z5X5MQXTAN96).
+# The directive names the two numbers and nothing else about the rest of the list: no
+# sentence here mentions other to-dos, a remainder or a way to see them, even to forbid
+# it. Two screens on 12-17 showed that naming the rest puts it in the reply (told the
+# list was "only" part, models offered a way to the rest; told not to offer one, OpenAI
+# still did, 5 of 12, and repeated the sentence). The header carries the fact.
+_PARTIAL_PREMISE = (
+    "The PENDING TODOS listed in this context are {shown} of the user's {total} "
+    "pending to-dos, across every project; they carry no project and are not the "
+    "result of this ask. Never call them all of the user's to-dos."
+)
+_WHOLE_CASE_1 = f'"{SCOPED_ASK_LINE}" and then give that whole list, and after it'
+_PARTIAL_CASE_1 = (
+    '"{line}" and then give the {shown} listed, do not ask the user which project or '
+    "list they mean, and after it"
+)
+_WHOLE_CASE_3 = "give the list as you normally would;"
+_PARTIAL_CASE_3 = "give the {shown} listed and say they are {shown} of {total};"
+
+
+def directive_for(shown: int, total: int) -> str:
+    """The directive for this turn's list: ``DIRECTIVE`` when the floor is shown every
+    pending to-do (or none), the partial form when ``total`` exceeds ``shown``."""
+    if shown <= 0 or total <= shown:
+        return DIRECTIVE
+    line = PARTIAL_ASK_LINE.format(shown=shown, total=total)
+    out = DIRECTIVE
+    for whole, partial in (
+        (_WHOLE_PREMISE, _PARTIAL_PREMISE),
+        (_WHOLE_CASE_1, _PARTIAL_CASE_1),
+        (_WHOLE_CASE_3, _PARTIAL_CASE_3),
+    ):
+        if out.count(whole) != 1:  # the base text moved; fail where a test sees it
+            raise ValueError(f"unrun_query_action: expected one of {whole!r}")
+        out = out.replace(whole, partial.format(shown=shown, total=total, line=line))
+    return out
+
+
+def listed_and_total(domain_context: Any) -> tuple[int, int]:
+    """How many pending to-dos the floor is shown, and how many the account has that
+    could have been shown. To-dos moved to the reminders block (issue 1985) are shown
+    there, so they count on neither side."""
+    todos = domain_context.get("pending_todos")
+    shown = len(todos) if isinstance(todos, list) else 0
+    count = domain_context.get("pending_todo_count")
+    moved = domain_context.get("pending_todos_in_reminders") or 0
+    if not isinstance(count, int) or not isinstance(moved, int):
+        return shown, shown
+    return shown, max(count - moved, shown)
+
+
 async def floor(
     service: Any, intent: Any, session_id: Optional[str], user_id: Optional[str]
 ) -> Any:
