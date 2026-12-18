@@ -2483,3 +2483,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2701	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Write asks on a cutover GitHub connection say the stale line, not the cutover line	UX,owner:lead		COMPLETED
 2702	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Create and update ask yes/no before checking the GitHub connection: asked to confirm, then told nothing can be saved	UX,owner:lead		COMPLETED
 2703	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Custody review: one store's settings column (details by mail until served)	owner:host,sapient-trust		
+2704	OPEN	Production	PROD-HONESTY - Failed Reads Say So	To-do due dates: weekday names, calendar dates, time of day, and the date in the confirm question (follow-up to 2524)	owner:ppm		
