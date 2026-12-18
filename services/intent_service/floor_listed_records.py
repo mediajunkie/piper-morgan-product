@@ -34,6 +34,10 @@ log-only; a redaction is a later decision on the measured rate. The event is
 ``inversion_live_decision`` by session, because the floor itself never sees the
 router's verdict (no inversion key reaches it — checked 2026-10-28).
 
+``reference_relations`` is stored with the turn and NOT logged (HOST, 2026-12-18): its
+keys are milestone titles from the person's connected repository. The log line carries
+``reference_relation_count`` and ``unsupported_relation_count`` in its place.
+
 ``reference_relations`` (Arch, 2026-10-29, #2042): for each ``#N`` in the reply,
 the ``active_milestones`` titles that appear (exact, case-insensitive) in the
 same sentence as ``#N``, and for each one whether any slice item for ``#N``
