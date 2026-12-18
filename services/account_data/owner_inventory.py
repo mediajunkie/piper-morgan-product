@@ -656,7 +656,8 @@ EXPORT: Dict[str, ExportDisposition] = {
         "01MA5AX6ANM6T00N16CJ6F57D7). Condition: the key-name count also counts the inner "
         "key names under upm, and an inner key nobody has read brings a two-level list "
         "before delivery. Re-read if any of the nine uncalled setters gains a caller. "
-        "mcp_connect_allowed is an operator's access decision about the account, not the "
+        "The MCP connect flag (its key is named in services/mcp/server/allowlist.py, its "
+        "one home) is an operator's access decision about the account, not the "
         "person's setting (HOST). The questionnaire keys and anything else wait for a "
         "count of key names",
     ),

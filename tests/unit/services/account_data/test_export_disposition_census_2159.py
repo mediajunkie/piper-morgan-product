@@ -433,7 +433,9 @@ def test_the_operators_flag_is_not_a_kept_key_and_the_preference_map_names_its_c
     the account. Arch (01MA5AX6ANM6T00N16CJ6F57D7): upm exports whole on the condition
     that the key-name count covers its inner keys."""
     kept = dict(inv.EXPORT["users"].json_keys)["preferences"]
-    assert "mcp_connect_allowed" not in kept
+    from services.mcp.server.allowlist import MCP_ALLOW_KEY
+
+    assert MCP_ALLOW_KEY not in kept
     note = inv.EXPORT["users"].note
     assert "operator's access decision" in note
     assert "inner key names under upm" in note and "two-level list" in note
