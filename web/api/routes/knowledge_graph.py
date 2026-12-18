@@ -126,6 +126,7 @@ async def query_graph(
         List of matching nodes (owned by current user)
 
     Raises:
+        HTTPException 400: node_type is not a known type
         HTTPException 500: Server error
 
     Issue #357: SEC-RBAC Phase 1.3 Endpoint Protection
@@ -170,6 +171,10 @@ async def query_graph(
             "count": len(nodes),
         }
 
+    except HTTPException:
+        # Issue 2715: the 400 for an unknown node type is the route's own answer; it goes
+        # to the person as it is, not through the handler below as a logged 500.
+        raise
     except Exception as e:
         logger.error(
             "knowledge_graph_query_error",
