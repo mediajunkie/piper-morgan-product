@@ -51,6 +51,15 @@ How this module holds each item:
 - (5) one deadline of ``PROJECT_CONSULT_CEILING_S`` covers the project read and the
   second call together; a timeout or any error keeps the first decision object itself.
 
+Issue 2426 (ADR-083 D6 amendment, ACCEPTED 2026-12-18 on xian's word, relayed by Exec
+01MA529Y22K7GPSRVKJKNA9W9C): the consult may also accept a second answer that names
+``list_todos_query`` with a ``project`` arg that equals exactly one shown stored project,
+ignoring case. That answer is a READ: it goes to the 2424 handler
+(``project_todos_read``), which resolves the name itself with the same reader checked
+here and shows that project's open to-dos, or 2413's question. No title is required of
+it, and nothing else in D6 changes: when the consult fires, the one extra call, the fact
+line, the ceiling, and the first CLARIFY kept byte for byte on anything else.
+
 Composition with D5 (``list_consult.consult_on_clarify``): ``inversion_live`` runs D5
 first, unchanged, then calls this consult only when ``list_consult.in_scope(snapshot)``
 is False. ``in_scope`` is D5's own scope condition, the one ``consult_on_clarify`` now
@@ -75,8 +84,11 @@ logger = structlog.get_logger(__name__)
 
 # Arch 2425 part 2: this consult's own ceiling (read plus second call), not D5's.
 PROJECT_CONSULT_CEILING_S = 2.0
-# The one operation this consult may accept (Arch rule 3).
+# The write this consult may accept (Arch rule 3).
 CONSULT_OPERATION = "create_todo"
+# Issue 2426 (D6 amendment): the one read it may also accept. Handed to the 2424 handler.
+CONSULT_READ_OPERATION = "list_todos_query"
+CONSULT_OPERATIONS = frozenset({CONSULT_OPERATION, CONSULT_READ_OPERATION})
 # Arch rule 2: at most this many names, sorted, in the fact line.
 MAX_PROJECT_NAMES = 20
 # Each name as shown to the router: whitespace collapsed, control characters dropped,
@@ -132,7 +144,8 @@ def accepted_project(decision: Any, projects: Sequence[Any], message: str) -> Op
     ``None``. Structured fields only; never reply text."""
     if getattr(decision, "outcome", None) != "operation":
         return None
-    if getattr(decision, "operation", None) != CONSULT_OPERATION:
+    operation = getattr(decision, "operation", None)
+    if operation not in CONSULT_OPERATIONS:
         return None
     args = getattr(decision, "args", None)
     if not isinstance(args, dict):
@@ -150,7 +163,8 @@ def accepted_project(decision: Any, projects: Sequence[Any], message: str) -> Op
         return None  # a stored name the fact line did not show
     stored = matches[0].name
     # The downstream readers must see what was accepted, or the write would run
-    # without the project (2297's word-set guard) or without the title.
+    # without the project (2297's word-set guard) or without the title. The read
+    # (issue 2426) has one downstream reader, the same project reader, and no title.
     probe_args = dict(args)
     probe_args[_attach.ROUTER_PROJECT_ARG] = stored
     # A real Intent, the type both readers are written for (the type gate refuses a
@@ -158,15 +172,19 @@ def accepted_project(decision: Any, projects: Sequence[Any], message: str) -> Op
     from services.domain.models import Intent
     from services.shared_types import IntentCategory
 
+    # The category is only the type's required field: ``router_project_name`` and
+    # ``_router_todo_text`` read ``inversion_args`` and the message, never the category.
     probe = Intent(
         original_message=message,
         category=IntentCategory.EXECUTION,
-        action=CONSULT_OPERATION,
+        action=operation,
         confidence=1.0,
         context={"inversion_args": probe_args, "original_message": message},
     )
     if _attach.router_project_name(probe) != " ".join(stored.split()):
         return None
+    if operation == CONSULT_READ_OPERATION:
+        return stored
     from services.intent_service.todo_handlers import TodoIntentHandlers
 
     if not TodoIntentHandlers._router_todo_text(probe, message):
