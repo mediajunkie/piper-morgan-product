@@ -373,7 +373,9 @@ class TestArchsGuardOverEveryMarkedRaise:
             # Issue 2135: "What Piper may do" could not be read (1) or turned off (2). Both
             # are fixed lines in services/trust/grant_words.py, imported by name.
             "web/api/routes/grants.py": 3,
-            "web/api/routes/knowledge_graph.py": 6,
+            # 1 since issue 2712: the write routes' five marked raises went; the query's
+            # node-type line stays.
+            "web/api/routes/knowledge_graph.py": 1,
             "web/api/routes/lists.py": 6,
             "web/api/routes/preferences.py": 2,
             # +2, issue 2703: create and update refuse settings outside the list (422),
