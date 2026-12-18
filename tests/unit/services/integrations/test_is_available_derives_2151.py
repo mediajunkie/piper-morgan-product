@@ -453,9 +453,7 @@ class TestGateLine:
 
 # ── forcing test: every gate catches the raise ─────────────────────────────────
 
-# Arch 10-24 16:49 listed ten; a new gate raises this, never skips the catch. Eleven since
-# issue 2701: create asks the gate before it drafts, and catches the raise there too.
-GATE_SITES = 11
+GATE_SITES = 10  # Arch 10-24 16:49 listed ten; a new gate raises this, never skips the catch
 
 
 def _handler_names(handler: ast.ExceptHandler):

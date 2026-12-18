@@ -64,11 +64,14 @@ class GitHubReadFailed(Exception):
         gives that account, word for word, with no verb tail (CXO 12-17), for reads and
         writes alike. Otherwise ``constant`` when the action has one (close and reopen,
         issue 2437), else the verb-tailed sentence CXO passed on 10-24, unchanged."""
-        if is_cutover(self):
-            return self.reconnect_line() or constant or ""
-        return constant or (
-            "Your GitHub connection isn't working anymore. Reconnect it in Settings → "
-            f"Integrations, and I can {verb}."
+        line = self.reconnect_line() if is_cutover(self) else None
+        return (
+            line
+            or constant
+            or (
+                "Your GitHub connection isn't working anymore. Reconnect it in Settings → "
+                f"Integrations, and I can {verb}."
+            )
         )
 
 

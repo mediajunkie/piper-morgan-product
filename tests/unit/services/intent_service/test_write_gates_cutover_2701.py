@@ -10,7 +10,7 @@ the yes) agree because they share it. Create: a connection KNOWN to need reconne
 answered before the draft; a check that breaks and a never-connected account still draft.
 
 LAYER: the real router gate, the real close/reopen line and the real create handler with
-the credential resolver or the router's gate replaced. No GitHub call, no model call.
+the credential resolver replaced. No GitHub call, no model call.
 """
 
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -26,6 +26,7 @@ from services.integrations.github.read_failed import (
     is_cutover,
 )
 from services.intent.intent_service import IntentService
+from services.intent_service.handlers.github_reconnect import known_reconnect_reply
 from services.intent_service.write_confirm_words import ISSUE_NOT_WORKING_TODO_HINT
 from services.mcp.consumer.connector import DegradationReason, DegradationResponse
 from services.mcp.consumer.github_adapter import (
@@ -42,6 +43,7 @@ from services.shared_types import IntentCategory
 GATE = "services.intent_service.collaboration_gate"
 ROUTER = "services.integrations.github.github_integration_router.GitHubIntegrationRouter"
 RESOLVER = "services.integrations.github.repo_resolver.get_user_default_repo"
+RESOLVE = "services.mcp.consumer.github_adapter.GitHubMCPSpatialAdapter.resolve_credential"
 DRAFT_ASK = "help me write a ticket about the login timeout on mobile"
 
 WRITE_GATES = [
@@ -162,14 +164,15 @@ def _draft_intent():
     )
 
 
-async def _draft_turn(gate):
-    """One draft-shaped create ask; ``gate`` is what the router's is_available does."""
+async def _draft_turn(resolved):
+    """One draft-shaped create ask; ``resolved`` is what the credential resolver does."""
     service = IntentService()
     user_id = str(uuid4())
     with (
         patch(f"{GATE}._load_preferences", new=AsyncMock(return_value={})),
-        patch(f"{ROUTER}.initialize", new=AsyncMock()),
-        patch(f"{ROUTER}.is_available", new=gate),
+        patch(RESOLVE, new=resolved),
+        patch(f"{ROUTER}.initialize", new=AsyncMock()) as router_built,
+        patch(f"{ROUTER}.is_available", new=AsyncMock(return_value=True)),
         patch(f"{ROUTER}.create_issue", new=AsyncMock()) as write,
         patch(RESOLVER, new=AsyncMock(return_value="acme/widgets")),
     ):
@@ -177,6 +180,9 @@ async def _draft_turn(gate):
             _draft_intent(), "wf-1", "sess-2701", user_id=user_id
         )
     write.assert_not_awaited()
+    # Arch 12-17: the draft step builds no router (a router per ask opens a session).
+    router_built.assert_not_awaited()
+    resolved.assert_awaited()
     service.draft_user_id = user_id
     return service, result
 
@@ -191,8 +197,9 @@ def _no_draft_armed(service, result):
 
 @pytest.mark.asyncio
 async def test_a_draft_ask_on_a_cutover_account_gets_the_gate_line_and_no_draft():
-    failure = from_degradation(_degrade(DegradationReason.STALE_TOKEN, REASON_CUTOVER))
-    service, result = await _draft_turn(AsyncMock(side_effect=failure))
+    service, result = await _draft_turn(
+        AsyncMock(return_value=_degrade(DegradationReason.STALE_TOKEN, REASON_CUTOVER))
+    )
     assert result.success is False
     assert result.message == f"{GITHUB_CUTOVER_STALE_REPLY} {ISSUE_NOT_WORKING_TODO_HINT}"
     assert "login timeout" not in result.message
@@ -200,9 +207,11 @@ async def test_a_draft_ask_on_a_cutover_account_gets_the_gate_line_and_no_draft(
 
 
 @pytest.mark.asyncio
-async def test_a_draft_ask_on_a_stale_account_gets_the_gate_line_and_no_draft():
-    failure = from_degradation(_degrade(DegradationReason.STALE_TOKEN, None))
-    service, result = await _draft_turn(AsyncMock(side_effect=failure))
+@pytest.mark.parametrize("detail", [None, "http_401"])
+async def test_a_draft_ask_on_a_stale_account_gets_the_gate_line_and_no_draft(detail):
+    service, result = await _draft_turn(
+        AsyncMock(return_value=_degrade(DegradationReason.STALE_TOKEN, detail))
+    )
     assert result.success is False
     assert result.message == (
         "Your GitHub connection isn't working anymore. Reconnect it in Settings → "
@@ -213,20 +222,19 @@ async def test_a_draft_ask_on_a_stale_account_gets_the_gate_line_and_no_draft():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "gate",
+    "resolved",
     [
-        AsyncMock(return_value=True),
-        AsyncMock(return_value=False),  # never connected: drafting needs no connector
-        AsyncMock(
-            side_effect=GitHubReadFailed("x", DegradationReason.UNREACHABLE, detail="store_failed")
-        ),
-        AsyncMock(side_effect=GitHubReadFailed("x", DegradationReason.MISCONFIGURED, detail="x")),
+        AsyncMock(return_value=object()),  # a credential: connected
+        AsyncMock(return_value=_degrade(DegradationReason.CONNECT_REQUIRED)),
+        AsyncMock(return_value=_degrade(DegradationReason.UNREACHABLE, "store_failed")),
+        AsyncMock(return_value=_degrade(DegradationReason.MISCONFIGURED, "grant_missing")),
         AsyncMock(side_effect=RuntimeError("the check itself broke")),
     ],
     ids=["connected", "never-connected", "unreachable", "misconfigured", "check-broke"],
 )
-async def test_every_other_state_still_drafts(gate):
-    service, result = await _draft_turn(gate)
+async def test_every_other_state_still_drafts(resolved):
+    resolved.reset_mock()
+    service, result = await _draft_turn(resolved)
     assert result.success is True
     assert result.intent_data.get("drafted_issue_pending") is True
     offers = service.workflow_offer_service
@@ -234,3 +242,37 @@ async def test_every_other_state_still_drafts(gate):
     assert result.requires_clarification is True
     assert result.clarification_type == "collaboration_draft"
     assert "login timeout on mobile" in result.message
+
+
+# --- the helper ------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("detail", [REASON_CUTOVER, None, "http_401"])
+@pytest.mark.parametrize(
+    "action, verb", [("create_issue", "create that issue"), ("update_issue", "update that issue")]
+)
+async def test_the_helpers_reply_is_the_gates_reply(intent_service, action, verb, detail):
+    degrade = _degrade(DegradationReason.STALE_TOKEN, detail)
+    with patch(RESOLVE, new=AsyncMock(return_value=degrade)):
+        reply = await known_reconnect_reply(intent_service, "u-1", action, verb)
+    gate = intent_service._github_gate_failed(await _gate_failure(degrade), action, verb)
+    assert reply.message == gate.message
+    assert reply.success is False and reply.intent_data == gate.intent_data
+
+
+@pytest.mark.asyncio
+async def test_the_helper_answers_nothing_without_a_principal(intent_service):
+    with patch(RESOLVE, new=AsyncMock()) as resolved:
+        assert await known_reconnect_reply(intent_service, None, "create_issue", "x") is None
+    resolved.assert_not_awaited()
+
+
+def test_the_gate_line_is_never_empty():
+    """Arch 12-17: the cutover branch falls through to the verb sentence, never ""."""
+    failure = GitHubReadFailed("x", DegradationReason.STALE_TOKEN, detail=REASON_CUTOVER)
+    with patch.object(GitHubReadFailed, "reconnect_line", return_value=None):
+        assert failure.gate_stale_line("create that issue") == (
+            "Your GitHub connection isn't working anymore. Reconnect it in Settings → "
+            "Integrations, and I can create that issue."
+        )
