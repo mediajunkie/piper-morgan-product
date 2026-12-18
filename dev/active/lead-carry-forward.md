@@ -1,32 +1,31 @@
 # Lead carry-forward
 
-Rewritten 2026-12-18 12:43 PST. Log: `dev/2026/12/18/2026-12-18-0509-lead-code-log.md`. Standing items hold the durable rows; this is the state a resumed session needs.
+Rewritten 2026-12-18 14:35 PST. Log: `dev/2026/12/18/2026-12-18-0509-lead-code-log.md`. Standing items hold the durable rows; this is the state a resumed session needs.
 
 ## Served
-- Beta serves `25ae018d59` (promotion run 50364985166). No migration since `b2651split`.
+- Beta serves `0c2bbc1d40` (promotion run 50395761712, from `25ae018d59`): 2707, both census changes, the log line, 2713, 2710. No migration. Arch validated (01MA5JFYX73H967XC4EAZHGGGS). Health watch run 50396439685 after it: success.
 
 ## On main, not yet served
-- Log line (`4005d4c760`), standup and conversations census (`e0aa6e2f09`), **2707** removal (`8b2587f38d`).
+- **2712** (knowledge write routes removed): squash `1e251bd6b0`. **2715** (query route returns its 400): merge on main `70811a5646`.
+- Next promotion carries both: needs Tests green on main's head, then `scripts/promote_precheck.sh` read whole, inbox re-read, dispatch in a separate command. No code push while it runs. Then served hash to Arch, HOST, PPM; close 2712 and 2715 per skill (2712's close also needs PPM's mark).
 
-## Ready, waiting on a green main (push gate refuses code while main is red)
-- **Census step 3:** merged locally in the lead tree as `709f964029` (branch `lead/2159-step3-kept-keys` `061cb50986`; Arch 01MA5C82SMH576EGKRH3DPFRY6, HOST 01MA5CABPFQZRCXQ4DB76WWFZR; suite 24984 passed). Push with `MAX_RETRIES=10 scripts/push-main.sh`.
-- **2713** (timing tests assert a median): `lead/2713-median-timing` `049f6fd5c4`, pushed, at Arch for the one review (01MA5E8SCPFR5WNGMX8DSJ39T1). Routine.
-- **2710** (hard rule 9; neutral in public; NO pushed branch): local in `../lead-2696` on `lead/2710-row-linkage`, `ded292ecbd`. Both passes (HOST 01MA5DEFRS5HZW6FVYGWEBRQXC, Arch 01MA5DFRZ1WK7042QQ0M583YGG); suite 24980 passed; mypy at ceiling. Goes straight to main with the promotion behind it. Review files: `../lead-kept-2568/review-2710/`. Arch's size condition: past about two million rows on beta, split the statement before it serves (HOST's count is with xian via Exec). After it serves: HOST asks for one served read; then the public write-up on the issue.
-- **Main's red:** GitHub checkout failures on Actions (network errors, no test ran); re-run with `gh run rerun <id> --failed`. Tests run 50376464677 on `8b2587f38d` was on its third attempt.
+## In review
+- **Key-audit narrowing:** `lead/key-failure-audit-narrow` `af1c37a805` (pushed), at HOST and Arch (01MA5MQ7PS41J5AT61BP473CEZ). Full suite 24979 passed; security folders 394 passed. Two HOST decisions open: keep `failed_checks` or not; what to do about rows already stored. If it touches a guard file the push tool wants one squash commit with the Custody-Read trailer.
+
+## 2710 (hard rule 9; neutral in public)
+- Served. Web's second read (a real question, then delete) is done: 01MA5K99CE9H6JRFNBY9MMBAD9. HOST sends xian two count statements through Exec (01MA5K8581YA3C7TBBJ3NFNVRR), with the table's total rows for Arch's two-million condition. **The public write-up on the issue waits for HOST's word that the read is done.** Local branch `lead/2710-row-linkage` in `../lead-2696` is merged; that tree is free.
 
 ## Then
-- **One promotion** carrying 2707, the census, 2713 and 2710: `scripts/promote_precheck.sh` read whole, re-read the inbox, dispatch in a separate command. No code push while it runs. Then: served hash to Arch, HOST, Web, CXO, PPM; Web reads the to-do page (no Share control, no dead link) for CXO; close 2707 per skill.
-- **2712:** remove the two knowledge write routes with delete-module-safely (PPM 01MA5B3RVQYSK629A3RMJB9RAN; HOST reads, Arch reviews). Name in the diff that the graph then has no writer; five code constructions of the to-do service, none passes a knowledge service.
-- **Key-prefix change** (HOST's go, after 2710 serves): record provider and pass or fail only; grep readers of the stored field first and name them (Arch).
 - **2159 step 3 remainder:** 16 JSON columns wait on counts (HOST to Exec to xian) or the turn-column ruling; README build with CXO's sentences (01MA59QPYG73KACHRAVWX24BD7, 01MA549XJFX4ZZERBWD9TZ57GW); composition read of the standup generator before delivery.
-- 2704 waits for PPM's sprint 5 set (12-24). 2703 migration branch (local `52bca5df7d`) waits for xian's counts and word. 2580 step 3 (`lead/2580-step3-reminders` was local in `../lead-2696`; that tree is now on the 2710 branch). 2698 open, no fourth wording.
+- 2704 waits for PPM's sprint 5 set (12-24). 2703 migration branch (local `52bca5df7d`) waits for xian's counts and word. 2580 step 3. 2698 open, no fourth wording. 2714 (the graph's future) is PPM's, Fast Follow.
 
-## Lessons from today worth keeping in view
-- A mail id, a file path and a count are copied from output, never typed. Refresh the mail-id list before checking ids.
-- A sizing claim is a guess until the plan is read: run `EXPLAIN ANALYZE` before mailing one.
-- A subagent's trace is spot-checked at the source before it is mailed, and the mail says which claims were re-read.
-- A key literal with a single-writer guard is never spelled in a note; point at its home.
-- One heavy process at a time includes the ten-second test runs.
+## Rules learned today
+- A `PIPER_RED_MAIN_FIX` push carries only the fix (HOST, Arch). In memory.
+- A commit that touches `tests/test_architecture_enforcement.py` needs a Custody-Read trailer on that commit, so such a branch lands as one squash commit.
+- A served read of anything behind the ethics check needs a message that is more than a greeting.
+- A mail id, a path and a count are copied from output. Refresh the mail-id list before checking ids.
+- A sizing claim is a guess until the plan is read.
+- One heavy process at a time includes pushes (the push gate runs smoke).
 
 ## Spend ledger (09:28 read; nothing spent since)
 Anthropic day $4.8072 (month $47.2745); OpenAI day $0.8032 (month $15.8924). A PLANNED mail to HOST precedes every keyed run, on a fresh read.

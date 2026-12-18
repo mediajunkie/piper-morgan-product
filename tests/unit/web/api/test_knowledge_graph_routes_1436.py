@@ -15,7 +15,7 @@ removed, and their tests with them. The read routes and the DI stay covered here
 """
 
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from fastapi import HTTPException
@@ -55,6 +55,36 @@ async def test_query_uses_search_nodes_owner_scoped():
     assert kwargs["owner_id"] == "user-abc"
     assert kwargs["node_type"] is NodeType.CONCEPT
     assert out["nodes"][0]["node_type"] == "CONCEPT"
+
+
+async def test_query_bad_node_type_is_its_400_line_not_a_500(monkeypatch):
+    """Issue 2715: the route's own 400 for an unknown node type was caught by its broad
+    handler, logged as a server error and returned as a 500. It must reach the person as
+    the vetted 400 line, with no error logged and no search run."""
+    import web.api.routes.knowledge_graph as routes
+
+    error_log = MagicMock()
+    monkeypatch.setattr(routes.logger, "error", error_log)
+    svc = SimpleNamespace(search_nodes=AsyncMock())
+    with pytest.raises(HTTPException) as exc:
+        await query_graph(node_type="not_a_type", current_user=CLAIMS, kg_service=svc)
+    assert exc.value.status_code == 400
+    assert exc.value.detail == routes.NODE_TYPE_NOT_RECOGNISED_LINE
+    error_log.assert_not_called()
+    svc.search_nodes.assert_not_awaited()
+
+
+async def test_query_service_failure_is_still_a_logged_500(monkeypatch):
+    """The broad handler keeps its job for a real failure (issue 2715 narrows nothing else)."""
+    import web.api.routes.knowledge_graph as routes
+
+    error_log = MagicMock()
+    monkeypatch.setattr(routes.logger, "error", error_log)
+    svc = SimpleNamespace(search_nodes=AsyncMock(side_effect=RuntimeError("boom")))
+    with pytest.raises(HTTPException) as exc:
+        await query_graph(node_type="concept", current_user=CLAIMS, kg_service=svc)
+    assert exc.value.status_code == 500
+    error_log.assert_called_once()
 
 
 async def test_di_yields_service_with_a_real_repository():
