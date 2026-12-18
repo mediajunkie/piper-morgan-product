@@ -376,7 +376,9 @@ class TestArchsGuardOverEveryMarkedRaise:
             "web/api/routes/knowledge_graph.py": 6,
             "web/api/routes/lists.py": 6,
             "web/api/routes/preferences.py": 2,
-            "web/api/routes/projects.py": 12,
+            # +2, issue 2703: create and update refuse settings outside the list (422),
+            # with the existing settings-not-valid line.
+            "web/api/routes/projects.py": 14,
             "web/api/routes/repositories.py": 4,
             "web/api/routes/settings_integrations.py": 26,  # issue 2261: connect not set up
             # 23: issue 2438 swapped the length check for the validator's picker and its
