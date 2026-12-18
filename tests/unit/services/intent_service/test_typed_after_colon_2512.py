@@ -79,12 +79,21 @@ def test_a_field_the_create_path_consumes_means_the_guard_stands_down(message, a
 @pytest.mark.parametrize(
     "message, args, stored",
     [
-        # Issue 2524, served on beta f832e61f51: the router returns ``due`` and nothing
-        # reads it, so "tomorrow" was lost everywhere. It stays in the title as typed.
+        # Issue 2524, served on beta f832e61f51: the router returned ``due`` and nothing
+        # read it, so the word was lost everywhere. Since 2026-12-18 a ``due`` that
+        # reads as a date is stored as one (tests in test_todo_due_date_2524.py). One
+        # that does not read is still thrown away, so the word stays in the title as
+        # typed. "friday" alone is a form the reader does not take.
         (
-            "add a todo: tomorrow call mom",
+            "add a todo: friday call mom",
+            {"text": "call mom", "due": "friday"},
+            "friday call mom",
+        ),
+        # A ``due`` holding a word the person did not say is not consumed either.
+        (
+            "add a todo: asap call mom",
             {"text": "call mom", "due": "tomorrow"},
-            "tomorrow call mom",
+            "asap call mom",
         ),
         # A priority field from the router is not read either (priority is read from the
         # message itself), so the word the person typed stays in the title.
@@ -95,11 +104,11 @@ def test_a_field_the_create_path_consumes_means_the_guard_stands_down(message, a
         ),
         # Any key this path has never heard of is, by definition, not consumed.
         ("add a todo: zz call mom", {"text": "call mom", "tag": "zz"}, "zz call mom"),
-        # The known limit (Arch): a two-word date still goes to the router's text until
-        # ``due`` is consumed, because only one dropped word is restored.
+        # The known limit (Arch): only one dropped word is restored. A two-word phrase
+        # the reader does not take still goes to the router's text.
         (
-            "add a todo: next friday call mom",
-            {"text": "call mom", "due": "next friday"},
+            "add a todo: by friday call mom",
+            {"text": "call mom", "due": "by friday"},
             "call mom",
         ),
     ],
@@ -122,19 +131,31 @@ def test_the_stand_down_set_is_the_create_paths_own_constant():
     consumed = TodoIntentHandlers.create_consumed_router_keys()
     # Issue 2525: ``targets`` joined when ``_router_todo_items`` began reading it.
     # Issue 2695: ``project_name`` joined when the project reader began reading it.
-    assert consumed == ("text", "task", "items", "targets", ROUTER_PROJECT_ARG, "project_name")
-    assert "due" not in consumed
+    # Issue 2524 (2026-12-18): ``due`` joined when the create handler began storing it.
+    assert consumed == (
+        "text",
+        "task",
+        "items",
+        "targets",
+        "due",
+        ROUTER_PROJECT_ARG,
+        "project_name",
+    )
     guard = inspect.getsource(TodoIntentHandlers._typed_after_colon)
     assert "create_consumed_router_keys()" in guard
+    # The guard goes by the set consumed on this turn, which its caller computes.
+    assert "consumed" in inspect.signature(TodoIntentHandlers._typed_after_colon).parameters
+    assert "consumed_keys_this_turn(" in inspect.getsource(TodoIntentHandlers._router_todo_text)
     # The keys the create path reads are the ones in the set: its title keys, its list
     # key, and the project key the attach module reads.
     assert TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS == ("text", "task")
     items = inspect.getsource(TodoIntentHandlers._router_todo_items)
     assert "ROUTER_TODO_ITEMS_KEY" in items
-    # Nothing in the create handler reads a due key from the router's args today. When
-    # that changes, this line fails and the set above must gain the key.
+    # This line failed on 2026-12-18, as it was written to: the create handler now reads
+    # the router's due words, through the one reader, and the set above gained the key.
     create = inspect.getsource(TodoIntentHandlers.handle_create_todo)
-    assert '"due"' not in create and "due_date" not in create
+    assert "_router_due_date(" in create and "due_date" in create
+    assert '"due"' not in create
 
 
 def test_an_empty_other_field_is_not_a_field():
