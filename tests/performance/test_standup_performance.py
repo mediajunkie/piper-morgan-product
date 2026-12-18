@@ -415,12 +415,13 @@ class TestStateTransitionPerformance:
         manager: StandupConversationManager,
         metrics: StandupPerformanceMetrics,
     ):
-        """Measure state transition performance."""
-        conversation = await manager.create_conversation(
-            user_id="state-test-user",
-            session_id="state-test-session",
-        )
+        """Measure state transition performance.
 
+        Issue 2713 (Arch, 2026-12-18): the bar is on the median over five repeats of the
+        sequence, not on the slowest single transition. One slow moment on a busy CI
+        runner failed the max three times in a month with no code change; a median over
+        the bar means the code got slower. The max is printed, not asserted. The bar is
+        unchanged."""
         transitions = [
             StandupConversationState.GATHERING_PREFERENCES,
             StandupConversationState.GENERATING,
@@ -429,23 +430,30 @@ class TestStateTransitionPerformance:
             StandupConversationState.COMPLETE,
         ]
 
-        for new_state in transitions:
-            start = time.perf_counter()
-            result = await manager.transition_state(conversation.id, new_state)
-            elapsed_ms = (time.perf_counter() - start) * 1000
+        for repeat in range(5):
+            conversation = await manager.create_conversation(
+                user_id="state-test-user",
+                session_id=f"state-test-session-{repeat}",
+            )
+            for new_state in transitions:
+                start = time.perf_counter()
+                result = await manager.transition_state(conversation.id, new_state)
+                elapsed_ms = (time.perf_counter() - start) * 1000
 
-            metrics.record("state_transition", elapsed_ms)
-            print(f"Transition to {new_state.name}: {elapsed_ms:.3f}ms")
+                metrics.record("state_transition", elapsed_ms)
+                print(f"Repeat {repeat}, transition to {new_state.name}: {elapsed_ms:.3f}ms")
 
         stats = metrics.get_stats("state_transition")
         max_target = PERFORMANCE_TARGETS["state_transition_max_ms"]
 
         print(f"\nState transition statistics:")
         print(f"  Mean: {stats['mean_ms']:.3f}ms")
-        print(f"  Max: {stats['max_ms']:.3f}ms (target: <{max_target}ms)")
+        print(f"  Median: {stats['median_ms']:.3f}ms (target: <{max_target}ms)")
+        print(f"  Max: {stats['max_ms']:.3f}ms (printed, not asserted)")
 
         # State transitions should be very fast
-        assert stats["max_ms"] < max_target
+        assert stats["count"] == 5 * len(transitions)
+        assert stats["median_ms"] < max_target
 
 
 # ============================================================================
