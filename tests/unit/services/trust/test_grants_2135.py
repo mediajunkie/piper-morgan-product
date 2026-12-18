@@ -586,10 +586,12 @@ def test_the_inventory_only_declares_the_table_and_never_reads_it():
     assert "UserGrantDB" not in src
     lines = [line.strip() for line in src.splitlines() if "user_grants" in line]
     # Three declarations and no query: the erase step, the export disposition, and the
-    # table's JSON column that is not exported until its writers are read (2159 step
-    # 2). None reads a grant. When export is delivered it reads grants through
-    # services/trust/grants.py, the one door, not through this module.
+    # record that the writers of the table's JSON column were read (2159 step 3: evidence
+    # is recorded as read, resting on the checked_evidence guard; Arch
+    # 01MA59S1HBYBZTY8TNP13C2337, HOST 01MA59EQGC404CKE90175BHH03). None reads a grant.
+    # When export is delivered it reads grants through services/trust/grants.py, the one
+    # door, not through this module.
     assert len(lines) == 3
     assert lines[0].startswith('Step("user_grants", _own("user_id")')
-    assert lines[1] == '"user_grants": _in_full(),'
-    assert lines[2] == '"user_grants": ("evidence",),'
+    assert lines[1] == '"user_grants": _in_full('
+    assert lines[2] == '("user_grants", "evidence"): ('
