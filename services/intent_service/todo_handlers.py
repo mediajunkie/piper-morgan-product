@@ -28,7 +28,7 @@ import asyncio
 import re
 import string
 from types import SimpleNamespace
-from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Tuple
+from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
 from uuid import UUID
 
 import structlog
@@ -3771,7 +3771,64 @@ class TodoIntentHandlers:
         # Issue 2524: the guard goes by what this turn consumes. ``consume_due=False``
         # (the confirm question) keeps a due word in the title, as typed.
         consumed = TodoIntentHandlers.consumed_keys_this_turn(args, message, consume_due)
-        return TodoIntentHandlers._typed_after_colon(dict(args or {}), message, text, consumed)
+        title = TodoIntentHandlers._typed_after_colon(dict(args or {}), message, text, consumed)
+        return TodoIntentHandlers._with_unconsumed_due(args, message, title, said, consumed)
+
+    @staticmethod
+    def _with_unconsumed_due(
+        args: Dict[str, Any], message: str, title: str, said: Set[str], consumed: FrozenSet[str]
+    ) -> str:
+        """Issue 2524 (Arch, 2026-12-18, mail 01MA52C8PMG5T8SNQXJDGSMZ4W): the 2512 restore
+        completed, under one invariant: WHEN NO DATE IS STORED, NO WORD THE PERSON TYPED
+        IS LOST FROM THE TITLE.
+
+        The router can move date words out of ``text`` into ``due``: on main it does so
+        for a leading date (``tomorrow call mom``, measured 12-18), and a provider or a
+        later catalog may do it for other words or places (``{"text": "call mom", "due":
+        "by friday"}``, ``{"text": "call mom", "due": "tomorrow at 3pm"}``). When the
+        strict reader refuses the words, nothing is stored as a date, and without this
+        step the title was "call mom": the person's words gone with nothing said. The
+        rule holds wherever a ``due`` comes from.
+
+        When ``due`` was not consumed on this turn, its words pass the same word-set
+        guard as the title, and they are not already in the title:
+
+        - with a colon, the title is the words the person typed after it, whole (the
+          colon nearest the end whose words hold both the router's ``text`` and its
+          ``due``). That keeps "on" in "call mom on friday" when ``due`` is "friday";
+        - with no such colon, the title is ``text`` and ``due`` joined in the order they
+          occur in the message (``str.rfind``).
+
+        It decides no meaning and stores no date: it compares the router's two fields
+        with the message, as 2512 does, and holds no pattern. Not a third string step
+        (Arch's ruling above). When a date IS stored, ``due`` is in ``consumed`` and the
+        router's ``text`` stands."""
+        due_key = TodoIntentHandlers.ROUTER_TODO_DUE_KEY
+        raw = (args or {}).get(due_key)
+        if not title or not isinstance(raw, str) or due_key in consumed:
+            return title
+        due_words = " ".join(raw.split())
+        wanted = {w.strip(string.punctuation).lower() for w in due_words.split()}
+        wanted.discard("")
+        if not wanted or not wanted <= said:
+            return title
+        in_title = {w.strip(string.punctuation).lower() for w in title.split()}
+        if wanted <= in_title:
+            return title
+        needed = wanted | in_title
+        rest = message or ""
+        while ":" in rest:
+            rest, _colon, _after = rest.rpartition(":")
+            typed = " ".join(message[len(rest) + 1 :].split())
+            typed_words = {w.strip(string.punctuation).lower() for w in typed.split()}
+            if needed <= typed_words:
+                return typed
+        lowered = (message or "").lower()
+        at_due = lowered.rfind(due_words.lower())
+        at_title = lowered.rfind(title.lower())
+        if 0 <= at_due < at_title:
+            return f"{due_words} {title}"
+        return f"{title} {due_words}"
 
     @staticmethod
     def _typed_after_colon(
