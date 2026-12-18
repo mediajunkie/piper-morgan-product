@@ -2489,3 +2489,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2707	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	To-do share routes read and write a shared_with column the to-do table does not have; decide: build it or remove the routes	owner:ppm		
 2708	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Lists: editing a list's name or description fails (route reads query string, calls repository with wrong arguments)	bug,owner:ppm		
 2709	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Domain Todo still carries the unused shared_with field and its helpers (follow-up to 2707)	owner:ppm		
+2710	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Audit table row linkage: follow-up from the 2159 writer reads	owner:host		
+2711	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Stored preferences: three writers that do not do what they appear to (found in the 2159 trace)	bug,owner:ppm		
+2712	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Knowledge routes: input limits	owner:arch		
