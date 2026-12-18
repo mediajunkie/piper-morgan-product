@@ -82,12 +82,14 @@ ALLOW_LIST: Dict[str, str] = {
         "writes feedback builds it from the signed-in account (pinned by the census test)"
     ),
     "knowledge_nodes.session_id": (
-        "holds the account id, never a conversation id: both writers pass the signed-in "
-        "account or the to-do's owner (pinned by the census test)"
+        "holds the account id, never a conversation id: the write route (removed, issue 2712) "
+        "passed the signed-in account and the to-do service passes the to-do's owner "
+        "(pinned by the census test)"
     ),
     "knowledge_edges.session_id": (
-        "holds the account id, never a conversation id: the route passes the signed-in account "
-        "and the to-do service passes none, so it takes the source node's value (pinned)"
+        "holds the account id, never a conversation id: the write route (removed, issue 2712) "
+        "passed the signed-in account and the to-do service passes none, so it takes the "
+        "source node's value (pinned)"
     ),
     "feedback.conversation_context": (
         "never written: FeedbackService.capture_feedback has one caller, the feedback route, "

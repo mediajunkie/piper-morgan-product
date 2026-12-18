@@ -460,7 +460,7 @@ EXPORT: Dict[str, ExportDisposition] = {
     # --- knowledge graph ---
     "knowledge_edges": _in_full(
         note="properties is whatever the person sent to the edge route: their own data. "
-        "That route is being removed (issue 2712, PPM 2026-12-18); a row already stored "
+        "That route is removed (issue 2712, PPM 2026-12-18); a row already stored "
         "stays the person's. node_metadata has no live writer and waits for a count",
     ),
     "knowledge_nodes": ExportDisposition(
@@ -468,7 +468,7 @@ EXPORT: Dict[str, ExportDisposition] = {
         drop=(("embedding_vector", DERIVED),),
         json_keys=(("node_metadata", ("filter_reason", "is_filtered")),),
         note="properties is whatever the person sent to the node route: their own data. "
-        "That route is being removed (issue 2712, PPM 2026-12-18); a row already stored "
+        "That route is removed (issue 2712, PPM 2026-12-18); a row already stored "
         "stays the person's. node_metadata "
         "exports only the two keys the privacy filter writes; a key from a path that no "
         "longer runs stays out until a count of key names is read",
@@ -788,12 +788,12 @@ FREE_JSON_READ: Dict[Tuple[str, str], str] = {
     ("knowledge_nodes", "properties"): (
         "Lead read the writers 2026-12-18 (01MA59Q6CWVZ9C5H0T9GNHRZQR; Arch "
         "01MA59T1W7CC1GSQZ5CK20AWJK; HOST 01MA5A7EM1R8ME5W0JWCVQ0QC3): the object the "
-        "signed-in person sent to the node route; their own data"
+        "signed-in person sent to the node route (removed since, issue 2712); their own data"
     ),
     ("knowledge_edges", "properties"): (
         "Lead read the writers 2026-12-18 (01MA59Q6CWVZ9C5H0T9GNHRZQR; Arch "
         "01MA59T1W7CC1GSQZ5CK20AWJK; HOST 01MA5A7EM1R8ME5W0JWCVQ0QC3): the object the "
-        "signed-in person sent to the edge route; their own data"
+        "signed-in person sent to the edge route (removed since, issue 2712); their own data"
     ),
     ("insights", "connected_insights"): (
         "Lead read the one writer path 2026-12-18 (01MA504TFQEWEXXTN2HJ7BD6TQ): never "
