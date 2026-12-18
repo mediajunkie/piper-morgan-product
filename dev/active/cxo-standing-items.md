@@ -54,6 +54,6 @@ Edit by hand with `Edit`, not a script. After any edit run both: `bash scripts/a
 
 | served-2698-count | Filed 2026-12-17 | 2698 (Lead): capped line "These are {shown} of your {total} pending to-dos, across every project:" (01MA2KJFH1); floor measured at 17 and 3 accounts; then Web's served Zebra read closes 2426 row 2 (amended) and I judge it; 2696 and 2424 closed 12-17 |
 
-| served-2682 | Filed 2026-12-17 | 2682 on main (44d5a5f3f4, c75c3e6823), not served; after the next promotion Web asks "what shipped this week?" on an account whose GitHub needs reconnecting; I judge and close (01MA2XW6CV) |
+| served-2682 | Filed 2026-12-17 | UPDATE 2026-12-17 (after Web's 16:00 read): served 75929f4e8d; Web's read shows the gate path gives the stale line, list asks the cutover line; I ruled the cutover line on every gated read ask (01MA37XJ60); waits on Lead's build, Arch's review, then Web's same-account read of two asks. Original: 2682 on main (44d5a5f3f4, c75c3e6823), not served; after the next promotion Web asks "what shipped this week?" on an account whose GitHub needs reconnecting; I judge and close (01MA2XW6CV) |
 
 | served-heading-shift | Filed 2026-12-17 | Web's `web/blog-heading-shift` (a829cac) passed on numbers; after xian's go and the merge I read the new post at 390 px light and a desktop width over 756 px (h2 size and spacing quoted); Web reports (01MA36G501) |
