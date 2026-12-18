@@ -58,6 +58,40 @@ class GitHubReadFailed(Exception):
 
         return github_read_failed_way_on(self)
 
+    def gate_stale_line(self, verb: str, *, cutover: bool) -> str:
+        """Issue 2682: the line for an ask stopped at the availability gate on a stale
+        grant. With ``cutover`` (a read ask) and a grant whose detail is ``cutover``, the
+        line every list ask gives that account (CXO 12-17: word for word, no verb tail).
+        Otherwise the verb-tailed sentence CXO passed on 10-24, unchanged."""
+        from services.mcp.consumer.github_app_grant import REASON_CUTOVER
+
+        line = self.reconnect_line() if cutover and self.detail == REASON_CUTOVER else None
+        return line or (
+            "Your GitHub connection isn't working anymore. Reconnect it in Settings → "
+            f"Integrations, and I can {verb}."
+        )
+
+
+def from_degradation(credential, *, repo: Optional[str] = None) -> GitHubReadFailed:
+    """Issue 2682 (Arch 12-17): the one mapping from a resolver degrade to a failed read,
+    used by the availability gate and by the read, so the two never describe one account
+    differently. A classic grant met after the move to the GitHub app keeps its ``cutover``
+    detail (issue 2681); every other failed credential keeps the reason's own name.
+    CONNECT_REQUIRED is the caller's to handle first: it is not a failed read."""
+    from services.mcp.consumer.connector import DegradationReason
+    from services.mcp.consumer.github_app_grant import REASON_CUTOVER
+
+    cutover = (
+        credential.reason is DegradationReason.STALE_TOKEN
+        and getattr(credential, "detail", None) == REASON_CUTOVER
+    )
+    return GitHubReadFailed(
+        "the account's GitHub credential failed",
+        credential.reason,
+        repo=repo,
+        detail=REASON_CUTOVER if cutover else credential.reason.value,
+    )
+
 
 def transport_reason(exc: BaseException) -> Optional["DegradationReason"]:
     """UNREACHABLE for a transport fault (timeout, connection, OS error); None otherwise."""
