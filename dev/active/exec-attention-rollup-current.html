@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Thursday 17 December</h1>
-<p class="meta">Exec · v1570, rebuilt 15:55 PST Thu 12-17 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1571, rebuilt 21:41 PST Thu 12-17 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -92,6 +92,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li><b>21:41, PPM&rsquo;s first weekly board check:</b> 518 open on the board. Every issue has a status, and the Production plan matches the board (407). Two stale items went to their owners. One thing only you can do: add the sprint field (first under Your hand).</li>
 <li><b>15:55:</b> the website sentence under Your word now covers a third fix: blog section headings no longer look bigger than the post title. CXO passed it.</li>
 <li><b>13:55, today&rsquo;s post is live:</b> &ldquo;What the Beta Is Teaching Us&rdquo;, with your edits (Comms checked all 20 on the live page). Saturday&rsquo;s post is titled &ldquo;It&rsquo;s Not a Plan If You Don&rsquo;t Read It First&rdquo;. You crossposted it to Medium and LinkedIn; Docs marks it distributed.</li>
 <li><b>13:43:</b> CXO asks you to hold the 2683 check until the &ldquo;5 of 17&rdquo; fix is on beta; that card is marked wait. HOST has three small questions about the two team-adoption evaluators (Your hand).</li>
@@ -175,6 +176,11 @@
 
 <div class="card act">
 <ol>
+<li><b>Board: add the two-week sprint field, two minutes (PPM, waiting since 12-10).</b> Without it the weekly board check can&rsquo;t flag what&rsquo;s in the current sprint, and the board can&rsquo;t show the current-sprint view you asked for.
+<ol class="steps"><li>Open the project settings for &ldquo;Building Piper Morgan&rdquo;:<span class="url">https://github.com/users/mediajunkie/projects/1/settings</span></li>
+<li>Add a field named <code>Sprint Iteration</code>, type <b>Iteration</b>, starting 2026-12-11, 2 weeks long. Save.</li>
+<li>Tell me it&rsquo;s done. PPM fills sprint 4&rsquo;s items and moves them to Sprint Backlog.</li></ol>
+Optional, same page: rename the old single-choice field &ldquo;Sprint&rdquo; to &ldquo;Epic&rdquo;, since it holds epics. Its values stay, and scripts use its ID. (Checked tonight: the board has no Iteration field yet and still has &ldquo;Sprint&rdquo;. PPM wrote the button labels from memory, so they&rsquo;re unverified.)</li>
 <li><b>The two people evaluating Piper for team adoption (HOST keeps a private list, as you asked through Comms):</b> three quick answers when you pass by. (1) Does either have a beta account, and from which invite? (2) Was either among the six you invited on 12-07? (3) Does &ldquo;team adoption&rdquo; mean several seats in one organisation, for each? Nothing waits on it. Their names are only in the private repo.</li>
 <li><b>One chat turn for CXO (2683): WAIT. Nothing for you now.</b> CXO asks you to hold it until the &ldquo;5 of 17&rdquo; fix (2698) is on beta, because today&rsquo;s reply could still say &ldquo;all your pending to-dos&rdquo; over a list of five. 2698 is tested on 12-18, so this may be two or more days off. I&rsquo;ll bring it back when it&rsquo;s ready. If you already ran it, send me the reply anyway; CXO will ask for one more turn later.</li>
 <li><b>The rollback button&rsquo;s approval step (2577): <code>beta-rollback</code> is made (thank you); three more settings before the token, about 10 minutes.</b> HOST&rsquo;s read (01M9S9RE9P) and Arch&rsquo;s (01M9S9PVQH): every seat&rsquo;s GitHub login is yours, an admin, so to GitHub a seat looks like you. These settings make your click the only way a real rollback gets through.
@@ -224,14 +230,10 @@ Paste me the output; it goes to HOST only. A count that stays high is a fault; a
 FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c "printenv JWT_SECRET_KEY | cut -c1-6"'</pre>
 Compare each to <code>ea31f4</code> and tell me only &ldquo;match&rdquo; or &ldquo;no match&rdquo; for each. Expected: no match. If one matches, HOST rotates that secret first (everyone is signed out once).</li>
 </ol>
-<details><summary><b>Whenever you like (8 more, none blocking this week)</b></summary>
+<details><summary><b>Whenever you like (7 more, none blocking this week)</b></summary>
 <ol>
 <li><b>Only if you&rsquo;re in beta&rsquo;s Settings anyway (no rush, CXO&rsquo;s word):</b> reconnect GitHub on the seat account <code>web-seed-1386</code> (Settings &gt; Integrations says &ldquo;Needs reconnecting&rdquo;). It lets Web run 2531&rsquo;s served check and the standup page of this morning&rsquo;s security-fix check (07:34: it couldn&rsquo;t make a standup without it). Whether that fix can close without the standup page is HOST&rsquo;s call, so still no rush unless HOST says otherwise.</li>
 <li><b>Create one private repo for the old-mail move (2600), five minutes, no rush (before 12-25).</b> Name it <code>mediajunkie/piper-morgan-mailboxes</code>, or another name you prefer. Make it private, with the same collaborators as <code>piper-morgan-mail</code> and no more. Turn off forks, Pages and wiki. Extend the seats&rsquo; GitHub App to it with contents write only. Then tell me the collaborator and app names (no tokens), and HOST writes the custody row. CIO&rsquo;s plan: <span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/mailboxes-private-move-plan-2026-12.md</span></li>
-<li><b>Board fields, two minutes (your board cleanup).</b>
-<ol class="steps"><li>Rename &ldquo;Sprint&rdquo; to &ldquo;Epic&rdquo;: open the field&rsquo;s settings, change the name to <code>Epic</code>, and Save. Values stay, and scripts use the field&rsquo;s ID, so nothing breaks.<span class="url">https://github.com/users/mediajunkie/projects/1/settings/fields/228678088</span></li>
-<li>Add the two-week field: open the project settings and add a field named <code>Sprint</code> of type <b>Iteration</b>, starting 2026-12-11, 2 weeks long, then Save. If you rename the first iteration &ldquo;Sprint 4&rdquo;, the next ones follow.<span class="url">https://github.com/users/mediajunkie/projects/1/settings</span></li>
-<li>Tell me when it&rsquo;s done. PPM fills sprint 4&rsquo;s set and reconciles again. (PPM wrote the button labels from memory, so they&rsquo;re unverified.)</li></ol></li>
 <li><b>Optional, one look next time you&rsquo;re on beta (CXO kept it 12-14: a one-minute screenshot).</b> Web has already read the non-admin view, and it&rsquo;s right. Only your admin view is left: the last Settings group should read &ldquo;For admins and developers&rdquo;, with Invites, Usage, People and Account flags, and no Advanced card. A screenshot is enough.</li>
 <li><b>Your writing page, one short sitting (Web, 12-14).</b> Web read the date and Next-up lines and they&rsquo;re right. Left for you: open &ldquo;What the Beta Is Teaching Us&rdquo; at https://pipermorgan.ai/admin/calendar/compose/, type one character (a confirm should appear naming Ship 073), then let it save and tell me what the save line said. That closes website issue 54 and board item 1391.</li>
 <li><b>Has anyone come back?</b> Signed in as <code>mvp-tester</code>, open <a href="https://beta.pipermorgan.ai/settings/usage">beta&rsquo;s Usage page</a>. The headline&rsquo;s middle number (&ldquo;M have used Piper on more than one day&rdquo;) is the answer. The first number should be 6 or fewer; if more, tell me the sign-in name of the extra row (a test account to mark). Tell me what it says; that closes 2572.</li>
