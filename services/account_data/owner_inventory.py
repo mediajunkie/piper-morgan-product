@@ -303,6 +303,11 @@ NAMES_SOMEONE_ELSE = "names_someone_else"  # a field that names another account 
 # A JSON column whose writers have not been read yet. It is not exported until they are
 # (Arch and HOST, 2026-12-18): nothing leaves the account on trust.
 NOT_YET_READ = "not_yet_read"
+# A JSON column whose writers HAVE been read, and which holds a service record with some
+# of the person's own content inside it. It is neither internal nor unread. It stays out
+# until a list of kept keys is decided (CXO and PPM), then moves to ``json_keys``
+# (Arch, 2026-12-18, 01MA541KWM4R2WJ0B2W0XBGED5).
+HELD_FOR_KEPT_KEYS = "held_for_kept_keys"
 
 REASON_KINDS = frozenset(
     {
@@ -313,6 +318,7 @@ REASON_KINDS = frozenset(
         INTERNAL,
         NAMES_SOMEONE_ELSE,
         NOT_YET_READ,
+        HELD_FOR_KEPT_KEYS,
     }
 )
 
@@ -360,7 +366,19 @@ EXPORT: Dict[str, ExportDisposition] = {
         note="created_by records who or what made the link (a user or the system), not "
         "whose the row is. The row is the person's through their conversation",
     ),
-    "conversation_turns": _in_full("encrypted at rest; exported as readable text", rows=ROWS_SCOPE),
+    "conversation_turns": ExportDisposition(
+        exported=True,
+        rows=ROWS_SCOPE,
+        drop=(("metadata", HELD_FOR_KEPT_KEYS),),
+        note="encrypted at rest; exported as readable text. metadata was read 2026-12-18 "
+        "(Lead 01MA503JS0VN7J1KH0SG5F8392 and 01MA53G8R733JSAT5R1SE301BV; Arch "
+        "01MA541KWM4R2WJ0B2W0XBGED5): a service record of how each reply was made. Six "
+        "of the keys under record_references hold labels, record numbers and counts; the "
+        "seventh, reference_relations, holds the titles of the person's own repository "
+        "milestones. The push record's context_entities_matched is empty only while the "
+        "push step passes empty context lists; if it is ever given real ones it holds "
+        "entity names. Held until CXO and PPM decide a kept-keys list",
+    ),
     "conversational_memory_entries": _in_full(),
     "session_activity": _in_full(),
     "conversations": _in_full("encrypted at rest; exported as readable text"),
@@ -379,8 +397,22 @@ EXPORT: Dict[str, ExportDisposition] = {
         drop=(("added_by", NAMES_SOMEONE_ELSE),),
         note="added_by may be another account once lists are shared (Arch, 2026-12-18)",
     ),
-    "todo_items": _in_full(),
-    "items": _in_full(rows=ROWS_SCOPE),
+    "todo_items": ExportDisposition(
+        exported=True,
+        drop=(("assigned_to", NAMES_SOMEONE_ELSE),),
+        note="assigned_to names a person who need not be the owner; nothing writes it "
+        "(Arch, 2026-12-18, 01MA541KWM4R2WJ0B2W0XBGED5). The to-do share routes cannot "
+        "work (the table has no shared_with column) and are being removed (issue 2707), "
+        "so every row is the owner's",
+    ),
+    "items": _in_full(
+        "item writes are owner-only: the add, update and delete routes each look the list "
+        "up by its owner (Lead 01MA53N64XAPSBKBBP6V7JTZR3; Arch 01MA541KWM4R2WJ0B2W0XBGED5), "
+        "so the items of a person's own lists are their own writing. Re-read this row "
+        "scope if any shared role is ever allowed to write items (the trigger: a caller "
+        "of user_can_write appears)",
+        rows=ROWS_SCOPE,
+    ),
     "lists": ExportDisposition(
         exported=True,
         drop=(("shared_with", NAMES_SOMEONE_ELSE),),
@@ -531,7 +563,7 @@ NOT_A_SECRET: Dict[Tuple[str, str], str] = {
 # first work. The census fails on a JSON column that is in none of the four.
 JSON_NOT_YET_READ: Dict[str, Tuple[str, ...]] = {
     "conversation_links": ("additional_types",),
-    "conversation_turns": ("entities", "references", "context_used", "metadata"),
+    "conversation_turns": ("entities", "references", "context_used"),
     "conversational_memory_entries": ("entities_mentioned",),
     "conversations": ("context", "topics"),
     "standup_conversations": (
@@ -584,11 +616,18 @@ FREE_JSON_READ: Dict[Tuple[str, str], str] = {
     # while no code in services/ or web/ calls the compost-bin hooks. One shared bin files
     # every object's lessons under one account per run (issue 2706); if a hook is wired
     # before that is fixed, an exported insight could be another person's.
+    # Arch, 2026-12-18 (01MA541KWM4R2WJ0B2W0XBGED5): sharing is live for lists and projects
+    # (Lead 01MA53KTZAYP0CA3VZBRR78D4W); not relevant while a lesson carries no object
+    # text; re-read if the extractor ever copies object text or the bin hooks are wired
+    # (2706).
+    # HOST, 2026-12-18 (01MA54EKE8ZV4T4E8E27D5VPFE): valid while no code calls the two bin
+    # hooks; sharing is live for lists and projects and is not what this rests on.
     ("insights", "learning"): (
         "Lead read the extractor and the scheduler's input 2026-12-18 "
         "(01MA510PTKYFB0K7DYQ1M72VH5; Arch 01MA51M4SWNBGMJDSP66GGQPCD): a fixed sentence, "
         "numbers, tags from type and category, and object ids; issue 2706 is the re-read "
-        "trigger"
+        "trigger. Valid while no code calls the two bin hooks; sharing is live for lists and "
+        "projects and is not what this rests on"
     ),
     ("insights", "context_tags"): (
         "Lead read the extractor 2026-12-18 (01MA510PTKYFB0K7DYQ1M72VH5; Arch "

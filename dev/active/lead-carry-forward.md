@@ -1,25 +1,32 @@
 # Lead carry-forward
 
-Rewritten 2026-12-18 08:36 PST. Log: `dev/2026/12/18/2026-12-18-0509-lead-code-log.md`. Standing items hold the durable rows; this is the state a resumed session needs.
+Rewritten 2026-12-18 10:26 PST. Log: `dev/2026/12/18/2026-12-18-0509-lead-code-log.md`. Standing items hold the durable rows; this is the state a resumed session needs.
 
 ## Served
-- Beta serves `3b300a8928` (promotion run 50336519023): 2698 landing, 2159 step 1, 2524, the 2703 route half. No migration since `b2651split`.
+- Beta serves `3b300a8928`. No migration since `b2651split`.
+
+## On main, not yet served (one promotion owed, no migration)
+- **2426** consult list read (`b1cfbb0b9f`), **2524 handler step** (`ca21b3fe23`), **2159 step 3 rulings** (`25ae018d59`).
+- Owed by me: when CI Tests is green on main's head, `scripts/promote_precheck.sh` read whole, re-read the inbox, dispatch in a separate command. No code push to main while it runs. Then the served hash to Arch, HOST, Web, CXO.
+- After it serves: Web reads "show me the todos in the Launch project" (CXO judges 2426 row 1; xian's 2683 turn is held until then) and re-reads CXO's four 2524 asks; I write the served rows on 2524 and 2704.
 
 ## Open, mine
-- **2524: landed and promoted, but row 1 FAILED served** (Web: 5 of 5 asks stored no due date; nothing false). Cause measured: the router returns `due` only for a leading date and only on Anthropic (72 samples, results in `../lead-kept-2568/router-2524/`). Arch is asked for the mechanism (read the date from the title with the strict reader, a catalog change, or leave it): 01MA4ZYWBZB9N5XAJK5VHBKCB0. Web is asked for the leading-date ask. Issue 2704 holds the forms not read. Lesson: measure the router before landing a handler that acts on its argument.
-- **2703 (rule 9, neutral in public):** route half served. Migration branch `lead/2703-stored-rows` (main merged, local `52bca5df7d` in `../lead-spend` history) waits for xian's counts read and his word; then a draft PR; then the upgrade on Amber's shared database needs xian via Exec. HOST will ask for a served refusal read after the scrub.
-- **2159 export:** steps 1 and 2 on main (`0bacf98496`). Step 3 = writer reads of the 44 held JSON columns, then measurement. Reads sent: `todo_items` (01MA501QAXY3K4NAH685RG1SMW), `conversation_turns` (01MA503JS0VN7J1KH0SG5F8392), `insights` (01MA504TFQEWEXXTN2HJ7BD6TQ); copies in `../lead-kept-2568/export-2159/`. Waiting on Arch's ruling for "declared, nothing writes it". Next reads: the insight extractor, the standup store, `conversations`, `feedback`. README text goes to CXO in a diff (held parts named, no claim of completeness). A fourth grants-pin line goes to HOST first.
-- **2698:** Anthropic half passed by CXO on Web's read; stays open as the OpenAI residual, owner Lead, no fourth wording.
-- **2683:** open until xian's turn is read (on his card; Exec relays his reply word for word).
-- **2426:** row 1 waits for xian's D6 word (Arch escalated; on his card since 12-17). On "yes to 2426" I build the widened project check.
-- **2580 step 3:** Arch's sorting note is issue comment 7841696996. Order A, B, C, the D liveness read, then D. One family a commit, each with `check_chat_move.py`, READ lines answered, ceiling lowered, corpus run and full suite. Not started.
-- **2106:** closed 12-18.
+- **Log line** (`lead/2159-reference-log-line` `c561b22adb`, in `../lead-spend`): Arch PASS 01MA564CPPE8QVK8ZMMVVKW33V, HOST custody PASS 01MA55XZAAAGF268Z2S4VZEBPZ. Lands after its full suite (output `/private/tmp/claude-501/s/864106691684/scratchpad/fulllog.out`). Land before the promotion if the suite is done, so one promotion carries it.
+- **2707 removal** (single to-do sharing; PPM's call, Arch and HOST agree): an Opus subagent is building it in `../lead-2696` on `lead/2707-remove-todo-sharing`, not pushed. I read its diff and report, re-run its tests, run the full suite, push the branch, then send the diff to Arch and HOST (HOST reads the delete path; Web reads the served to-do page for CXO).
+- **2159 step 3:** 38 JSON columns unread in 21 tables; writer reads continue table by table (standup store, conversations, feedback, knowledge graph next). Counts reads are with xian via HOST and Exec. README words go to CXO in a diff (her sentence for turn metadata is in 01MA549XJFX4ZZERBWD9TZ57GW).
+- **2524:** closes at (c) per PPM once the handler step is served and CXO's four asks are re-read. `lead/2524-catalog-args` (local, `../lead-spend`) is not for landing.
+- **2704:** lever is a scoped due consult behind CXO's gate (Arch allowed the gate, three conditions, 01MA54QMZXMD2ASHRC5GAK9X83). Nothing runs before PPM picks it at the sprint 5 set, 12-24.
+- **2703 (rule 9, neutral in public):** route half served. Migration branch `lead/2703-stored-rows` (local `52bca5df7d`) waits for xian's counts read and word.
+- **2698:** open as the OpenAI residual, owner Lead, no fourth wording.
+- **2580 step 3:** first move built (`lead/2580-step3-reminders` `6789dcdeb6`, local in `../lead-2696`); order A, B, C, the D liveness read, then D (issue comment 7841696996).
 
-## Spend ledger (after the 2524 router reads)
-Anthropic day $0.4323 (month $42.8997); OpenAI day $0.7194 (month $15.8086). A PLANNED mail to HOST precedes every keyed run.
+## Lessons from today worth keeping in view
+- A mail id is copied from the send output or the mail file, never completed from a truncated line. Check ids in a diff by script against `git -C ~/Development/piper-morgan-mail ls-tree -r --name-only origin/main -- messages/`.
+- The full suite does not run the mypy count; the push gate does. Run `venv-mypy-gate/bin/python scripts/check_mypy_gate.py` in the side tree before calling a branch green.
+- Before writing "no query does X", list every hit (the sharing correction).
 
-## Side trees
-- `../lead-spend`: on `lead/2159-disposition-census` (landed). `../lead-2696`: on `lead/2524-due-date` (landed). Both clean; reuse for the next branches.
+## Spend ledger (09:28 read; nothing spent since)
+Anthropic day $4.8072 (month $47.2745); OpenAI day $0.8032 (month $15.8924). A PLANNED mail to HOST precedes every keyed run, on a fresh read.
 
 ## Blocked on others
-- 2614 close (xian's MCP app deploy, via Exec); 2692 (site page 404); closes of 2653, 2640, 2643, 2661, 2647, 2610 item 1 on HOST's served reads; 2267 (owner:web, blocked on xian).
+- 2683 close (xian's turn, after 2426 serves); 2614 close (xian's MCP app deploy, via Exec); 2692 (site page 404); closes of 2653, 2640, 2643, 2661, 2647, 2610 item 1 on HOST's served reads; 2267 (owner:web, blocked on xian).
