@@ -2472,6 +2472,28 @@ async def handle_create_issue(
                 )
 
                 _gate_subject = _strip_repo_phrase_for(_gate_subject, _strip_target)
+        # Issue 2701 (CXO and Arch 12-17): a connection KNOWN to need reconnecting
+        # (a stale or cutover grant) is answered here, before any draft is offered or
+        # armed, with the reply the create gate gives. Asked through the gate's own
+        # path (is_available), so the two cannot differ. Anything else lets the draft
+        # go ahead as before: a check that breaks, an unreachable store, and a
+        # never-connected account (drafting needs no connector, #1510).
+        if _gate_user:
+            from services.integrations.github.github_integration_router import (
+                GitHubIntegrationRouter as _GateRouter,
+            )
+            from services.integrations.github.read_failed import GitHubReadFailed
+            from services.mcp.consumer.connector import DegradationReason as _GateReason
+
+            try:
+                _gate_router = _GateRouter()
+                await _gate_router.initialize(user_id=_gate_user)
+                await _gate_router.is_available()
+            except GitHubReadFailed as _gate_stale:
+                if _gate_stale.reason is _GateReason.STALE_TOKEN:
+                    return svc._github_gate_failed(_gate_stale, "create_issue", "create that issue")
+            except Exception:  # silent-ok: issue 2701, a check that breaks leaves the draft as it was; the create gate still checks (logged)
+                svc.logger.warning("draft_gate_connection_check_failed", exc_info=True)
         # #2379 (Arch 2026-11-15 15:49; CXO 2026-11-16 16:08: "it must replace the
         # confirm and the create's draft offer entirely"). On a GitHub App
         # connection, a draft aimed at a repository the App isn't installed on is

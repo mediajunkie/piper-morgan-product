@@ -43,6 +43,7 @@ from services.mcp.consumer.github_adapter import (
     GITHUB_APP_TOO_MANY_REPOSITORIES_REPLY,
     GITHUB_CLOSE_NOT_CONNECTED_REPLY,
     GITHUB_CLOSE_STALE_REPLY,
+    GITHUB_CUTOVER_STALE_REPLY,
     GITHUB_ISSUE_COULD_NOT_CHECK_REPLY,
     GITHUB_REOPEN_NOT_CONNECTED_REPLY,
     GITHUB_REOPEN_STALE_REPLY,
@@ -102,10 +103,12 @@ R = DegradationReason
 CASES = [
     ("stale", _deg(R.STALE_TOKEN), GITHUB_CLOSE_STALE_REPLY, GITHUB_REOPEN_STALE_REPLY),
     (
+        # Issue 2701 (CXO 12-17): a cutover account gets the cutover line on close and
+        # reopen, as on every other GitHub ask. Until then this row pinned the stale pair.
         "stale-cutover",
         _deg(R.STALE_TOKEN, REASON_CUTOVER),
-        GITHUB_CLOSE_STALE_REPLY,
-        GITHUB_REOPEN_STALE_REPLY,
+        GITHUB_CUTOVER_STALE_REPLY,
+        GITHUB_CUTOVER_STALE_REPLY,
     ),
     (
         "app-not-on-repository",
