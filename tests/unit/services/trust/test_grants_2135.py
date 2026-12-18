@@ -581,8 +581,15 @@ def test_nothing_else_reads_or_writes_the_table():
     ]
 
 
-def test_the_inventory_names_the_table_only_in_its_erase_step():
+def test_the_inventory_only_declares_the_table_and_never_reads_it():
     src = (ROOT / "services" / "account_data" / "owner_inventory.py").read_text("utf-8")
     assert "UserGrantDB" not in src
     lines = [line.strip() for line in src.splitlines() if "user_grants" in line]
-    assert len(lines) == 1 and lines[0].startswith('Step("user_grants", _own("user_id")')
+    # Three declarations and no query: the erase step, the export disposition, and the
+    # table's JSON column that is not exported until its writers are read (2159 step
+    # 2). None reads a grant. When export is delivered it reads grants through
+    # services/trust/grants.py, the one door, not through this module.
+    assert len(lines) == 3
+    assert lines[0].startswith('Step("user_grants", _own("user_id")')
+    assert lines[1] == '"user_grants": _in_full(),'
+    assert lines[2] == '"user_grants": ("evidence",),'
