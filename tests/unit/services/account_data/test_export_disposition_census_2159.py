@@ -236,7 +236,7 @@ def test_slack_identities_holds_no_token():
     ]
 
 
-def test_the_columns_recorded_as_read_are_the_eight_ruled_on_2026_12_18():
+def test_the_columns_recorded_as_read_are_the_fifteen_ruled_on_2026_12_18():
     """Arch's rulings on the first three writer reads (01MA50EDZX4H98F5KZDQTCQA75) and on
     the insight extractor read (01MA51M4SWNBGMJDSP66GGQPCD). A column joins this list
     only by a writer read and a ruling; each entry cites its read."""
@@ -244,11 +244,18 @@ def test_the_columns_recorded_as_read_are_the_eight_ruled_on_2026_12_18():
         ("insights", "connected_insights"),
         ("insights", "context_tags"),
         ("insights", "learning"),
+        ("knowledge_edges", "properties"),
+        ("knowledge_nodes", "properties"),
+        ("lists", "project_ids"),
+        ("lists", "tags"),
         ("standup_conversations", "partial_capture"),
         ("standup_conversations", "preferences"),
         ("standup_conversations", "standup_versions"),
         ("todo_items", "related_todos"),
         ("todo_items", "tags"),
+        ("user_grants", "evidence"),
+        ("user_trust_profiles", "recent_events"),
+        ("user_trust_profiles", "stage_history"),
     ]
     for who in inv.FREE_JSON_READ.values():
         assert "2026-12-18" in who and "01MA5" in who
@@ -349,10 +356,11 @@ def test_the_standup_record_exports_what_the_person_chose_typed_and_was_shown():
     assert "before delivery" in inv.FREE_JSON_READ[("standup_conversations", "standup_versions")]
 
 
-def test_the_kept_keys_lists_are_the_five_ruled_columns():
+def test_the_kept_keys_lists_are_the_nine_ruled_columns():
     """A JSON column exported by a list of keys is a ruling each time (Arch and HOST,
-    2026-12-18, 01MA588S9T6409XAKREVD4ZM86 and 01MA5829MFGB3EDPASSHN1N8DT). A sixth
-    column, or a key added to one of these, needs its writer read first."""
+    2026-12-18, 01MA588S9T6409XAKREVD4ZM86 and 01MA5829MFGB3EDPASSHN1N8DT; Arch
+    01MA59S1HBYBZTY8TNP13C2337 and 01MA59T1W7CC1GSQZ5CK20AWJK). A tenth column, or a key
+    added to one of these, needs its writer read first."""
     kept = {
         (table, column): keys for table, d in inv.EXPORT.items() for column, keys in d.json_keys
     }
@@ -371,6 +379,9 @@ def test_the_kept_keys_lists_are_the_five_ruled_columns():
             "selected_repositories",
         ),
         ("feedback", "context"): ("page_path",),
+        ("knowledge_nodes", "node_metadata"): ("filter_reason", "is_filtered"),
+        ("learned_patterns", "pattern_data"): ("action_type", "context", "timestamp"),
+        ("personalization_contexts", "context"): ("Standing Priorities", "User Context"),
         ("project_integrations", "config"): (
             "channel",
             "project_key",
@@ -379,6 +390,12 @@ def test_the_kept_keys_lists_are_the_five_ruled_columns():
             "url",
         ),
         ("uploaded_files", "file_metadata"): ("original_filename", "tags", "uploaded_at"),
+        ("users", "preferences"): (
+            "inference_verification_meta",
+            "timezone",
+            "verified_inferences",
+            "working_mode",
+        ),
     }
     # Who uploaded a file is a column-of-who-did-it inside the JSON: never a kept key.
     assert "uploaded_by" not in kept[("uploaded_files", "file_metadata")]
@@ -407,4 +424,59 @@ def test_feedback_exports_its_status_and_not_the_operators_triage():
 def test_columns_with_no_live_writer_wait_for_a_count():
     assert inv.excluded_columns("connector_bindings")["capability_profile"] == inv.NOT_YET_READ
     for table in ("artifacts", "uploaded_files", "connector_configs"):
+        assert table not in inv.JSON_NOT_YET_READ, table
+
+
+def test_the_preference_map_and_the_operators_flag_are_not_kept_keys():
+    """Arch (01MA59S1HBYBZTY8TNP13C2337): upm is itself written by merge, so it stays out
+    until the export can list its inner keys. HOST (01MA5A78E4FQNAYSTD9575KTHG): the
+    connect flag is an operator's decision about the account."""
+    kept = dict(inv.EXPORT["users"].json_keys)["preferences"]
+    assert "upm" not in kept
+    assert "mcp_connect_allowed" not in kept
+    note = inv.EXPORT["users"].note
+    assert "upm" in note and "operator's access decision" in note
+
+
+def test_the_personalization_keys_kept_are_the_ones_the_seed_writes():
+    from services.configuration.neutral_context import NEUTRAL_DEFAULT_CONTEXT
+
+    kept = dict(inv.EXPORT["personalization_contexts"].json_keys)["context"]
+    assert sorted(kept) == sorted(NEUTRAL_DEFAULT_CONTEXT)
+
+
+def test_a_learned_pattern_exports_the_chat_keys_and_never_the_slack_ones():
+    kept = dict(inv.EXPORT["learned_patterns"].json_keys)["pattern_data"]
+    for slack_key in ("name", "triggers", "attention_response"):
+        assert slack_key not in kept, slack_key
+    assert "re-read" in inv.EXPORT["learned_patterns"].note
+
+
+def test_an_audit_rows_old_and_new_values_are_dropped_as_a_credential_reference():
+    out = inv.excluded_columns("audit_logs")
+    assert out["old_value"] == inv.CREDENTIAL
+    assert out["new_value"] == inv.CREDENTIAL
+    assert out["details"] == inv.INTERNAL
+
+
+def test_readings_that_rest_on_a_guard_or_a_writer_name_their_re_read_trigger():
+    assert "checked_evidence" in inv.FREE_JSON_READ[("user_grants", "evidence")]
+    assert "checked_evidence" in inv.EXPORT["user_grants"].note
+    for column in ("recent_events", "stage_history"):
+        assert "Re-read if matched text" in inv.FREE_JSON_READ[("user_trust_profiles", column)]
+    for table in ("knowledge_nodes", "knowledge_edges"):
+        assert "issue 2712" in inv.EXPORT[table].note, table
+
+
+def test_the_unwritten_objects_still_wait_for_a_count():
+    waiting = {
+        "lists": ("metadata",),
+        "todo_items": ("list_metadata", "external_refs"),
+        "knowledge_edges": ("node_metadata",),
+        "conversation_links": ("additional_types",),
+        "conversational_memory_entries": ("entities_mentioned",),
+    }
+    for table, columns in waiting.items():
+        assert inv.JSON_NOT_YET_READ[table] == columns, table
+    for table in ("users", "audit_logs", "user_grants", "user_trust_profiles"):
         assert table not in inv.JSON_NOT_YET_READ, table
