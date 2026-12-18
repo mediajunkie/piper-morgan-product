@@ -347,3 +347,64 @@ def test_the_standup_record_exports_what_the_person_chose_typed_and_was_shown():
         assert column in _columns("standup_conversations") and column not in out, column
     assert "old rows" in inv.EXPORT["standup_conversations"].note
     assert "before delivery" in inv.FREE_JSON_READ[("standup_conversations", "standup_versions")]
+
+
+def test_the_kept_keys_lists_are_the_five_ruled_columns():
+    """A JSON column exported by a list of keys is a ruling each time (Arch and HOST,
+    2026-12-18, 01MA588S9T6409XAKREVD4ZM86 and 01MA5829MFGB3EDPASSHN1N8DT). A sixth
+    column, or a key added to one of these, needs its writer read first."""
+    kept = {
+        (table, column): keys for table, d in inv.EXPORT.items() for column, keys in d.json_keys
+    }
+    assert kept == {
+        ("artifacts", "payload"): ("tags", "title"),
+        ("connector_configs", "config"): (
+            "default_database",
+            "default_repository",
+            "default_repository_source",
+            "default_response_channel",
+            "monitored_channels",
+            "notification_channel",
+            "primary_calendar",
+            "selected_calendars",
+            "selected_databases",
+            "selected_repositories",
+        ),
+        ("feedback", "context"): ("page_path",),
+        ("project_integrations", "config"): (
+            "channel",
+            "project_key",
+            "repository",
+            "team_id",
+            "url",
+        ),
+        ("uploaded_files", "file_metadata"): ("original_filename", "tags", "uploaded_at"),
+    }
+    # Who uploaded a file is a column-of-who-did-it inside the JSON: never a kept key.
+    assert "uploaded_by" not in kept[("uploaded_files", "file_metadata")]
+    assert "github_username" not in kept[("connector_configs", "config")]
+
+
+def test_the_default_repository_keys_kept_are_the_ones_the_writer_stores():
+    from services.connectors import config_service
+
+    keys = dict(inv.EXPORT["connector_configs"].json_keys)["config"]
+    assert config_service.DEFAULT_REPO_KEY in keys
+    assert config_service.DEFAULT_REPO_SOURCE_KEY in keys
+
+
+def test_feedback_exports_its_status_and_not_the_operators_triage():
+    out = inv.excluded_columns("feedback")
+    assert out["priority"] == inv.INTERNAL
+    assert out["sentiment_score"] == inv.INTERNAL
+    assert "status" in _columns("feedback") and "status" not in out
+    assert "context" not in out
+    for held in ("conversation_context", "categories", "tags"):
+        assert out[held] == inv.NOT_YET_READ, held
+    assert "operator triage" in inv.EXPORT["feedback"].note
+
+
+def test_columns_with_no_live_writer_wait_for_a_count():
+    assert inv.excluded_columns("connector_bindings")["capability_profile"] == inv.NOT_YET_READ
+    for table in ("artifacts", "uploaded_files", "connector_configs"):
+        assert table not in inv.JSON_NOT_YET_READ, table

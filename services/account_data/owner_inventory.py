@@ -405,8 +405,25 @@ EXPORT: Dict[str, ExportDisposition] = {
         "together, never to one",
     ),
     "insights": _in_full("rows the person removed are still held until erase, so they export"),
-    "artifacts": _in_full("encrypted at rest; exported as readable text"),
-    "feedback": _in_full(),
+    "artifacts": ExportDisposition(
+        exported=True,
+        json_keys=(("payload", ("tags", "title")),),
+        note="encrypted at rest; exported as readable text. payload is written by merge, "
+        "one key at a time: the person's title (save and rename) and their tags, which "
+        "only the owner can set on an artifact (Lead 01MA57VRV4CVA6M6M7CW30H4DF; Arch "
+        "01MA588S9T6409XAKREVD4ZM86; HOST 01MA5829MFGB3EDPASSHN1N8DT). A new key stays "
+        "out until its writer is read",
+    ),
+    "feedback": ExportDisposition(
+        exported=True,
+        drop=(("priority", INTERNAL), ("sentiment_score", INTERNAL)),
+        json_keys=(("context", ("page_path",)),),
+        note="priority and sentiment_score are operator triage, not the person's. status "
+        "is exported: what happened to their feedback is fair for a person to see. "
+        "context is the path of the page the feedback was sent from, the one key the "
+        "route writes (Lead 01MA57JVXQC47Q35G1NYBPE054; Arch 01MA588S9T6409XAKREVD4ZM86; "
+        "HOST 01MA5829MFGB3EDPASSHN1N8DT; CXO 01MA58AFASBGMJZM1HRRD03J9D)",
+    ),
     # --- lists and todos ---
     "list_memberships": ExportDisposition(
         exported=True,
@@ -473,11 +490,44 @@ EXPORT: Dict[str, ExportDisposition] = {
     "uploaded_files": ExportDisposition(
         exported=True,
         drop=(("storage_path", INTERNAL),),
-        note="the files themselves are in the bundle, decrypted only into the stream",
+        json_keys=(("file_metadata", ("original_filename", "tags", "uploaded_at")),),
+        note="the files themselves are in the bundle, decrypted only into the stream. "
+        "file_metadata exports the file's name, upload time and tags. uploaded_by is left "
+        "out (it names who did it). An admin may have written a file's tags; they export "
+        "because the owner sees them on their own Files page, and that ruling rests on "
+        "the tags being shown to the owner (Lead 01MA57VRV4CVA6M6M7CW30H4DF; Arch "
+        "01MA588S9T6409XAKREVD4ZM86; HOST 01MA5829MFGB3EDPASSHN1N8DT)",
     ),
     # --- connectors, personalization, learning ---
     "connector_bindings": _in_full("which apps are connected; no token is in this table"),
-    "connector_configs": _in_full("channel, calendar, database and repository choices"),
+    "connector_configs": ExportDisposition(
+        exported=True,
+        json_keys=(
+            (
+                "config",
+                (
+                    "default_database",
+                    "default_repository",
+                    "default_repository_source",
+                    "default_response_channel",
+                    "monitored_channels",
+                    "notification_channel",
+                    "primary_calendar",
+                    "selected_calendars",
+                    "selected_databases",
+                    "selected_repositories",
+                ),
+            ),
+        ),
+        note="channel, calendar, database and repository choices: the ten keys the "
+        "settings routes and the default-repository writer store. They are the person's "
+        "own picks, shown on their Settings page; a calendar id that is someone's email "
+        "address is there because the person chose that calendar. github_username and any "
+        "key an old preferences file brought stay out until a count of key names (Lead "
+        "01MA58126BHTK4FKMM0AM9APGM; Arch 01MA588S9T6409XAKREVD4ZM86; HOST "
+        "01MA5829MFGB3EDPASSHN1N8DT). If a picker ever stores what the person cannot see "
+        "on that page, this is read again",
+    ),
     "personality_profiles": _in_full(),
     "personalization_contexts": _in_full(),
     "learned_patterns": ExportDisposition(
@@ -592,16 +642,19 @@ JSON_NOT_YET_READ: Dict[str, Tuple[str, ...]] = {
     # turns: nothing on main writes it for a standup; encrypted, so it waits for a counts
     # read (HOST 01MA56KTWZQH6XG5YDJ65QTJTF).
     "standup_conversations": ("turns",),
-    "artifacts": ("payload",),
     "ethics_audit_log": ("details",),
-    "feedback": ("context", "conversation_context", "categories", "tags"),
+    # No live writer for these three: the route never passes conversation_context, and
+    # categories and tags are set only by an update nothing calls. They wait for a count;
+    # a row holding one may be the operator's record (Arch 01MA588S9T6409XAKREVD4ZM86).
+    "feedback": ("conversation_context", "categories", "tags"),
     "todo_items": ("list_metadata", "external_refs"),
     "lists": ("metadata", "tags", "project_ids"),
     "knowledge_edges": ("node_metadata", "properties"),
     "knowledge_nodes": ("node_metadata", "properties"),
-    "uploaded_files": ("file_metadata",),
+    # No caller passes a capability profile, so code on main stores only the empty
+    # object. Waits for a count; then internal, never written, if that is all it holds
+    # (Arch 01MA588S9T6409XAKREVD4ZM86).
     "connector_bindings": ("capability_profile",),
-    "connector_configs": ("config",),
     "personalization_contexts": ("context",),
     "learned_patterns": ("pattern_data",),
     "user_trust_profiles": ("recent_events", "stage_history"),
