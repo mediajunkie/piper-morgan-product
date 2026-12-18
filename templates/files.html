@@ -784,7 +784,8 @@
     // Uses the design-floor Dialog form-mode (NOT native prompt — #1170 retires those).
     // #1581: takes the id ONLY — the filename is resolved from window._allFiles
     // state so user-authored text never rides through the onclick JS-string
-    // context (see the escaping note above; the #1578 shareTodo fix is the model).
+    // context (see the escaping note above; the #1578 shareTodo fix was the model;
+    // that function went with to-do sharing, issue 2707).
     function renameArtifact(artifactId) {
       const file = (window._allFiles || []).find(f => String(f.file_id) === String(artifactId)) || {};
       const current = (file.filename || '').replace(/\.(md|txt)$/i, '');

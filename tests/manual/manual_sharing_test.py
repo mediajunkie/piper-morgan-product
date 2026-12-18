@@ -1,6 +1,7 @@
 """
 Manual testing script for SEC-RBAC Phase 1.4 - Shared Resource Access
-Tests the sharing functionality for Lists and Todos with read-only access.
+Tests the sharing functionality for Lists with read-only access.
+(Single to-do sharing was removed in issue 2707; a to-do is shared through its list or project.)
 
 To run:
     PYTHONPATH=. python tests/manual/manual_sharing_test.py
@@ -176,119 +177,6 @@ async def test_list_sharing():
             print(f"❌ User B still has access: {read_again_response.status_code}")
 
 
-async def test_todo_sharing():
-    """Test todo sharing functionality"""
-    print("\n" + "=" * 70)
-    print("Testing Todo Sharing (SEC-RBAC Phase 1.4)")
-    print("=" * 70)
-
-    async with httpx.AsyncClient() as client:
-        # Step 1: User A creates a todo
-        print("\n[Step 1] User A creates a todo...")
-        create_response = await client.post(
-            f"{API_BASE}/todos",
-            json={
-                "title": "Shared Test Todo",
-                "description": "Testing todo sharing",
-                "status": "pending",
-            },
-            headers=HEADERS_A,
-        )
-
-        if create_response.status_code != 200:
-            print(f"❌ Failed to create todo: {create_response.status_code}")
-            print(f"Response: {create_response.text}")
-            return
-
-        todo_data = create_response.json()
-        todo_id = todo_data.get("id")
-        print(f"✅ Todo created with ID: {todo_id}")
-
-        # Step 2: User A shares the todo with User B
-        print(f"\n[Step 2] User A shares todo {todo_id} with User B...")
-        share_response = await client.post(
-            f"{API_BASE}/todos/{todo_id}/share",
-            json={"user_id": USER_B_ID},
-            headers=HEADERS_A,
-        )
-
-        if share_response.status_code != 200:
-            print(f"❌ Failed to share todo: {share_response.status_code}")
-            print(f"Response: {share_response.text}")
-            return
-
-        shared_todo = share_response.json()
-        print(f"✅ Todo shared! Shared with: {shared_todo.get('shared_with')}")
-
-        # Step 3: User B retrieves the shared todo (should work - read access)
-        print(f"\n[Step 3] User B retrieves the shared todo (should succeed)...")
-        read_response = await client.get(
-            f"{API_BASE}/todos/{todo_id}",
-            headers=HEADERS_B,
-        )
-
-        if read_response.status_code == 200:
-            print(f"✅ User B can read the shared todo")
-        else:
-            print(f"❌ User B cannot read shared todo: {read_response.status_code}")
-
-        # Step 4: User B tries to update the todo (should fail - 404)
-        print(f"\n[Step 4] User B tries to update the todo (should fail)...")
-        update_response = await client.put(
-            f"{API_BASE}/todos/{todo_id}",
-            json={"status": "completed"},
-            headers=HEADERS_B,
-        )
-
-        if update_response.status_code == 404:
-            print(f"✅ User B blocked from updating (404 returned)")
-        elif update_response.status_code == 403:
-            print(f"✅ User B blocked from updating (403 Forbidden returned)")
-        else:
-            print(f"❌ Unexpected response: {update_response.status_code}")
-
-        # Step 5: User B retrieves their shared todos
-        print(f"\n[Step 5] User B retrieves their shared todos...")
-        shared_todos_response = await client.get(
-            f"{API_BASE}/todos/shared-with-me",
-            headers=HEADERS_B,
-        )
-
-        if shared_todos_response.status_code == 200:
-            shared_data = shared_todos_response.json()
-            count = shared_data.get("count", 0)
-            if count > 0:
-                print(f"✅ User B sees {count} shared todo(s)")
-            else:
-                print(f"⚠️  User B doesn't see the shared todo (count: {count})")
-        else:
-            print(f"❌ Failed to retrieve shared todos: {shared_todos_response.status_code}")
-
-        # Step 6: User A unshares the todo
-        print(f"\n[Step 6] User A unshares the todo with User B...")
-        unshare_response = await client.delete(
-            f"{API_BASE}/todos/{todo_id}/share/{USER_B_ID}",
-            headers=HEADERS_A,
-        )
-
-        if unshare_response.status_code == 200:
-            print(f"✅ Todo unshared successfully")
-        else:
-            print(f"❌ Failed to unshare: {unshare_response.status_code}")
-
-        # Step 7: User B tries to access the todo again (should fail - 404)
-        print(f"\n[Step 7] User B tries to access the unshared todo (should fail)...")
-        read_again_response = await client.get(
-            f"{API_BASE}/todos/{todo_id}",
-            headers=HEADERS_B,
-        )
-
-        if read_again_response.status_code == 404:
-            print(f"✅ User B cannot access unshared todo (404 returned)")
-        else:
-            print(f"❌ User B still has access: {read_again_response.status_code}")
-
-
 async def main():
     """Run all tests"""
     print("\n" + "█" * 70)
@@ -302,7 +190,6 @@ async def main():
 
     try:
         await test_list_sharing()
-        await test_todo_sharing()
     except Exception as e:
         print(f"\n❌ Error during testing: {e}")
         import traceback

@@ -10,8 +10,9 @@
  * (that source-level half lives in
  * tests/unit/templates/test_todos_xss_escaping_1578.py).
  *
- * What it still is NOT: a browser E2E through the live app (no server, no
- * shared-with-me route). fetch/Dialog/Toast are stubbed.
+ * What it still is NOT: a browser E2E through the live app (no server).
+ * fetch/Dialog/Toast are stubbed. Single to-do sharing (the Share button, its
+ * dialog, the shared-with-me route) was removed in issue 2707.
  */
 
 const fs = require('fs');
@@ -39,8 +40,8 @@ function loadTodosPage({ sharing = false } = {}) {
     .map((m) => m[1])
     .join('\n');
   expect(inline).toContain('function renderTodos');
-  // #2166: Share is hidden on alpha (SHARING_ENABLED = false). The XSS pins on the share
-  // path load the page with it on, so the protection stays measured for its return.
+  // #2166: Share is hidden (SHARING_ENABLED = false). Issue 2707 removed the to-do Share
+  // control; loading with the flag on proves it does not come back with the flag.
   let permissions = fs.readFileSync(PERMISSIONS, 'utf8');
   expect(permissions).toContain('const SHARING_ENABLED = false;');
   if (sharing) {
@@ -56,8 +57,6 @@ function loadTodosPage({ sharing = false } = {}) {
     return {
       renderTodos,
       editTodo,
-      shareTodo,
-      renderCurrentShares,
       escapeAttr: typeof escapeAttr !== 'undefined' ? escapeAttr : undefined,
       escapeHtml: typeof escapeHtml !== 'undefined' ? escapeHtml : undefined,
     };
@@ -65,8 +64,6 @@ function loadTodosPage({ sharing = false } = {}) {
   // eslint-disable-next-line no-new-func
   return new Function(wrapped)();
 }
-
-const tick = () => new Promise((r) => setTimeout(r, 0));
 
 describe('todos.html render path — stored XSS (#1578)', () => {
   let page;
@@ -172,42 +169,27 @@ describe('todos.html render path — stored XSS (#1578)', () => {
     expect(container().querySelector('.share-btn')).toBeNull();
   });
 
-  test('Share button onclick carries only the id — never the title (JS-string context is unprotectable by HTML escaping)', () => {
+  test('issue 2707: no Share button renders even with the sharing flag on', () => {
     page = loadTodosPage({ sharing: true });
     page.renderTodos([
       { id: 't4', text: HOSTILE, owner_id: 'u1', status: 'pending' },
     ]);
-    const btn = container().querySelector('.share-btn');
-    expect(btn).toBeTruthy();
-    const onclick = btn.getAttribute('onclick');
-    expect(onclick).toContain('t4');
-    expect(onclick).not.toContain('<img');
-    expect(onclick).not.toContain('__pwned');
+    expect(container().querySelector('.share-btn')).toBeNull();
+    expect(container().querySelectorAll('img, script')).toHaveLength(0);
   });
 
-  test('shareTodo(id) resolves the title from state and hands it to the textContent-sink Dialog title', async () => {
+  test('every row button onclick carries only the id — never the title (JS-string context is unprotectable by HTML escaping)', () => {
     page.renderTodos([
       { id: 't4', text: HOSTILE, owner_id: 'u1', status: 'pending' },
     ]);
-    global.fetch.mockResolvedValueOnce({ ok: true, json: async () => [] });
-    page.shareTodo('t4');
-    await tick();
-    expect(global.Dialog.show).toHaveBeenCalledTimes(1);
-    const config = global.Dialog.show.mock.calls[0][0];
-    // full title reaches the dialog (Dialog.show sets it via textContent —
-    // pinned behaviorally in dialog.test.js), so no data loss from the fix
-    expect(config.title).toBe(`Share ${HOSTILE}`);
-  });
-
-  test('hostile share.user_email in the share list is inert', () => {
-    const html = page.renderCurrentShares(
-      [{ user_id: 'u9', user_email: HOSTILE, role: 'VIEWER' }],
-      'todos',
-      't1'
+    const handlers = [...container().querySelectorAll('[onclick]')].map((el) =>
+      el.getAttribute('onclick')
     );
-    const div = document.createElement('div');
-    div.innerHTML = html;
-    expect(div.querySelectorAll('img, script')).toHaveLength(0);
-    expect(div.textContent).toContain('<img src=x');
+    expect(handlers.length).toBeGreaterThan(0);
+    for (const onclick of handlers) {
+      expect(onclick).toContain('t4');
+      expect(onclick).not.toContain('<img');
+      expect(onclick).not.toContain('__pwned');
+    }
   });
 });

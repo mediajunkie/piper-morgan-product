@@ -27,7 +27,8 @@ Two contexts, two rules pinned here (verbatim from #1578):
   user-authored text must never appear there at all. The Rename button used to
   pass ``'${file.filename}'`` into onclick — the filename now travels via the
   window._allFiles state lookup and only server-generated ids cross that
-  boundary (the #1578 shareTodo fix is the model).
+  boundary (the #1578 shareTodo fix was the model; that function went with
+  to-do sharing, issue 2707).
 
 Helpers were duplicated inline per-template (todos.html did the same) at the
 time this fix shipped; #1582 later consolidated them into the shared
