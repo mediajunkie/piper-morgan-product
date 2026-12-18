@@ -2661,21 +2661,35 @@ class ConversationalFloor:
                     ctx.user_message,
                 )
                 if _listed:
+                    # HOST, 2026-12-18 (01MA54EKE8ZV4T4E8E27D5VPFE): the log line
+                    # carries numbers and labels only. ``reference_relations`` is
+                    # keyed by the titles of the person's own repository
+                    # milestones, so the log gets two counts in its place and the
+                    # titles never sit in a log beside the session and user ids.
+                    _relations = _listed.get("reference_relations") or {}
+                    _pairs = [
+                        held for by_title in _relations.values() for held in by_title.values()
+                    ]
                     logger.info(
                         "floor_record_references",
                         session_id=ctx.session_id,
                         user_id=ctx.user_id,
                         intent_category=ctx.intent_category,
                         intent_action=ctx.intent_action,
-                        **_listed,
+                        **{k: v for k, v in _listed.items() if k != "reference_relations"},
+                        reference_relation_count=len(_pairs),
+                        unsupported_relation_count=sum(1 for held in _pairs if not held),
                     )
                     # #2042 retention (Arch 2026-10-29 09:06): the log line
                     # lives about 100 lines on Fly and nothing ships it, so the
-                    # 10-28 "week of events" could never be collected. The same
+                    # 10-28 "week of events" could never be collected. The whole
                     # payload rides the turn's provenance, which the turn save
                     # already nests into conversation_turns.metadata (per
-                    # conversation, per principal; no migration). Numbers, key
-                    # names and counts only: no user text, no reply text.
+                    # conversation, per principal, encrypted; no migration). Six
+                    # of its keys are numbers, key names and counts. The seventh,
+                    # ``reference_relations``, holds milestone titles from the
+                    # person's connected repository; it is stored with the turn
+                    # and never logged. No message text and no reply text.
                     _response_provenance = dict(_response_provenance or {})
                     _response_provenance["record_references"] = dict(_listed)
             except Exception as e:  # silent-ok: LOGGED; a measurement must never break the turn
