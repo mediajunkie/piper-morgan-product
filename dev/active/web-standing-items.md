@@ -546,3 +546,7 @@ OWED[key: web-2524-reread; to: lead; by: trigger: Lead mails that the 2524 handl
 OWED-CLOSED[key: web-2524-reread]: read served on beta 25ae018d59, 2026-12-18, mail 01MA58CSR22Q2JJWBZCJ43B7HC.
 OWED[key: web-2426-launch-read; to: lead; by: trigger: Lead mails that 2426 (consult accepts list_todos_query, branch lead/2426-consult-list-read) is on beta]: read `show me the todos in the Launch project` in a fresh conversation on `web-seed-1386` (Launch holds 2 to-dos; expect them listed in one turn, no which-project question), quote the whole reply, compare to the page's Launch to-dos by script; mail CXO and Lead; then Exec may release xian's held 2683 turn.
 OWED-CLOSED[key: web-2426-launch-read]: read served on beta 25ae018d59, 2026-12-18, mail 01MA58CSR22Q2JJWBZCJ43B7HC.
+
+## 2707 served to-do page read (no Share control)
+**Filed**: 2026-12-18
+OWED[key: web-2707-todo-page; to: lead; by: trigger: Lead mails that 2707 (branch lead/2707-remove-todo-sharing, removal of single to-do sharing) is on beta]: on `web-seed-1386`, read `/todos` by the page: no Share control on any to-do (count controls named Share against the to-dos shown), no dead link or dialog, Complete, Edit and Remove still present; mail CXO and Lead. Also confirm the list and project pages still show their own sharing.
