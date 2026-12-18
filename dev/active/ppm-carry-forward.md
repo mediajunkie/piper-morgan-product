@@ -1465,3 +1465,29 @@ Brake FIRED (second slip = #1965 admission, found and ledgered 10-09). Memo to E
 - **2063:** waits on vendor facts from xian via Exec. None of the 34 cited issues has closed since 12-13.
 - **Unchanged:** 2473 (xian's yes on Alpha as home, 01M9TE38JK); P1/P2 blocked on 2556; 2532 v0.9.0.1 (PZ line, xian tags); 2424 gets CXO's reply rows when built; 2683 waits on one served turn on xian's account.
 - **Lessons today:** search the rollup before calling an item untracked; say "chosen" or "worded", never "settled". This file is about 240 KB; trim old blocks on the next full rewrite.
+
+## Now (12-17 21:33 STOP; carry into 12-18). Supersedes the 12-16 block above; the session log `dev/2026/12/17/2026-12-17-0633-ppm-code-log.md` holds the day.
+
+- **Plan:** Total 407 = GraphQL 407 = heading sum 407. Map v417 `1797572275-d215` is the next base_version. Today: 2424, 2695, 2696, 2682, 2701, 2702 closed and marked. 2695, 2696, 2698, 2701, 2702 placed; 2697, 2700 placed in Ongoing.
+- **First weekly board check (12-17):**
+  - 518 open: Product Backlog 498, Sprint Backlog 10, In Review 6, In Progress 3, Blocked 1. 0 with no Status; 0 closed off Done.
+  - Plan matches board: 407, every Epic matches its section, 0 unmilestoned.
+  - Stale items, owners asked once: 2614 (Lead, 01MA3TGQCN) and 2603 (CIO, 01MA3TGXMG). Next step: read their answers; PPM changes nothing.
+  - The sprint flag isn't measured: there is no Iteration field. Escalated to Exec for xian's hand, 01MA3THBKZ.
+  - Next check is Thu 12-24, also sprint 5's start.
+- **Fri 12-18:** 2698 candidate 3 (`8328c02724`) screens, OpenAI first, against CXO's bar (OpenAI at most 1 of 12). If it fails on OpenAI only, Arch and CXO decide. 2426 row 2 is held on 2698.
+- **xian via Exec, no decisions.log line 12-17:**
+  - the 1.0 scope line (rollup v1558);
+  - 2439 wording (v1560);
+  - D6 on 2426 (v1563);
+  - 2063 vendor facts;
+  - the Iteration field (01MA3THBKZ).
+- **Unchanged:** 2473; P1 and P2 blocked on 2556; 2532 v0.9.0.1; 2683 open; 2691 owner:arch with a reopen trigger.
+- **Lessons today:**
+  - Crossed mails on scope: read the whole inbox before sending a ruling, and settle in one mail, not a withdrawal plus a re-ruling.
+  - A shell variable doesn't survive between tool calls. Write IDs from the output.
+- **After the STOP marker (12-17), mail read in full, no action owed.** Today's log is closed, so these go in 12-18's START.
+  - Exec 01MA3TPV03: the Iteration field step is now first under xian's "Your hand" (rollup v1571).
+  - CIO 01MA3TQ85T: 2603 moved to Blocked; first count at the Mon 12-21 START.
+  - Lead 01MA3TQQHM: 2614 moved to Blocked; it waits on xian's MCP app deploy, already on Exec's card.
+  - Both flag-2 asks are answered and the board now reads true.

@@ -51,3 +51,19 @@ Edit by hand with `Edit`, not a script. After any edit run both: `bash scripts/a
 
 | served-2424-rendered | Filed 2026-12-17 | 2424 on main as fd5c36a92b; after promotion Web reads three replies on its neutral-base account: "show me the todos in my Launch project" (that project's to-dos, header names it), a Zebra form (2413's question, never another project's list), plain "show me my todos" (unchanged); I judge them (01MA29BS7F) |
 | served-2696 | Filed 2026-12-17 | 2696 words passed (01MA2FN28J); after landing and promotion, Web: "is notion connected?" on the account where GitHub needs reconnecting must read "You can reconnect GitHub or connect Google Calendar…" |
+
+| served-2698-count | Filed 2026-12-17 | 2698 (Lead): capped line "These are {shown} of your {total} pending to-dos, across every project:" (01MA2KJFH1); floor measured at 17 and 3 accounts; then Web's served Zebra read closes 2426 row 2 (amended) and I judge it; 2696 and 2424 closed 12-17 |
+
+| served-2682 | Filed 2026-12-17 | UPDATE 2026-12-17 (after Web's 16:00 read): served 75929f4e8d; Web's read shows the gate path gives the stale line, list asks the cutover line; I ruled the cutover line on every gated read ask (01MA37XJ60); waits on Lead's build, Arch's review, then Web's same-account read of two asks. Original: 2682 on main (44d5a5f3f4, c75c3e6823), not served; after the next promotion Web asks "what shipped this week?" on an account whose GitHub needs reconnecting; I judge and close (01MA2XW6CV) |
+
+| served-heading-shift | Filed 2026-12-17 | Web's `web/blog-heading-shift` (a829cac) passed on numbers; after xian's go and the merge I read the new post at 390 px light and a desktop width over 756 px (h2 size and spacing quoted); Web reports (01MA36G501) |
+
+| served-2701 | Filed 2026-12-17 | 2701 (write asks on a cutover connection say the stale line; owner:lead): after its build and a promotion Web reads five write asks on the same account; I judge; create must check the connection before it drafts |
+
+| served-2701-confirm | Filed 2026-12-17 | 2682 closed 12-17 (served d04d5a9b40). 2701 built half (058ce6acc1) passes; second half: create/update confirm builders ask yes/no before the reconnect line; Arch rules shape; served read of six asks plus a fully specified create and update, all cutover line with no yes/no question |
+
+| served-2702 | Filed 2026-12-17 | 2702 (create/update confirm builders ask yes/no before the reconnect line; owner:lead); after its build and promotion Web reads a fully specified create and update; both must give the cutover line and no yes/no |
+
+| served-2701-closed | Filed 2026-12-17 | 2701 CLOSED 12-17 on Web's six served replies (five pass; update ask is the 2702 case). served-2702: after promotion Web re-reads "update issue 1 with a new title" and a fully specified create; both must give the cutover line and no yes/no |
+
+| served-2702-closed | Filed 2026-12-17 | 2702 CLOSED 12-17 on Web's three served replies; served-2702 row done. GitHub reconnect family (2682, 2701, 2702) closed |

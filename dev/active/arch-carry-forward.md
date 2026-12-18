@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-17 09:27 PST (12-17 WORK)
+last_updated: 2026-12-17 21:28 PST (12-17 STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,14 +26,14 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-17 (09:27 WORK):** main CI 14 of 14 green. Landed and validated today: 2695 `a2acf7aec3`, 2424 `fd5c36a92b`, the approval-id change `ff81aad186` (Custody-Author: host), 2696 `51b45c5040`. One promotion will carry 2695, 2424 and 2696 (Lead); then Web's served reads, which are CXO's close.
-- **2426 lever (a), the consult widening:** 🔒 xian's D6 word, Exec ask 01MA281P1K (on his card). `read_status` was answered from the mirror (on). Yes means Lead builds it and HOST reads the acceptance line; no means lever (b). Escalate once after 12-18.
-- **2691:** one row ("is github connected?"), owner:arch. No router lever: an added op tipped 19 rows. Reopen trigger: the next accepted catalog change's full corpus; the four asks are already scored rows.
-- **Trailer rule:** a HOST-authored guard change passes on `Arch-Review:` plus `Custody-Author: host` (Pard 48d9a4d). Warn-only until 12-30.
-- **New rule (12-17):** an unanswered sample is unmeasured, handled as the bar says beforehand.
-- **Open small:** the extra skip (255 vs 254), which Lead names per HOST; the withdrawn `lead/2424-list-reads-project` stays on origin.
-- **2692:** lands after Web's `/what-changed/` page answers 200. **2680:** read the first real smoke-failure capture. **2685:** CIO's real-floor report about 12-28.
+**12-17 STOP:** main CI 14 of 14 green. The GitHub reconnect family is closed on served replies: 2682, 2701 and 2702 (CXO 01MA3N55XF). 2696, 2424 and 2695 closed. 2697 and 2700 fixed.
+- **2698 (the floor's "5 of 17" count), candidate 3 `8328c02724`:** built, not screened. On 12-18's ledgers, OpenAI first, 72 calls, against CXO's bar 01MA2QYNXM (OpenAI at most 1 of 12 failing closings, Anthropic 0 of 12, the capped line word for word; the neighbour rerun). It's the last wording. If it fails on OpenAI only, Arch and CXO weigh it against main's false "all", and a per-account provider read goes to xian through Exec only then. Beta's default provider is Anthropic by code; whether any account is OpenAI-only is unverified. Then I review the build and landing. 2683 stays open until 2698 serves.
+- **2426 lever (a), the consult widening:** 🔒 xian's D6 word, Exec ask 01MA281P1K (on his card). Escalate to Exec once if unanswered after 2026-12-18. Yes means Lead builds it and HOST reads the acceptance line; no means I rule lever (b).
+- **2691:** one row ("is github connected?"), owner:arch. Reopen trigger: the next accepted catalog change's full corpus.
+- **Rules from today:** an unanswered sample is unmeasured, handled as the bar says beforehand. A HOST-authored guard change passes on `Arch-Review:` plus `Custody-Author: host` (warn-only until 12-30). A pre-arm connection check asks the resolver plus `from_degradation`, never a fresh router `initialize()` (the #1279 leak). One `is_cutover` predicate serves every gate. Which issue holds which work is PPM's call, not mine.
+- **2692:** lands after Web's `/what-changed/` page answers 200 (404 at 18:27). **2680:** read the first real smoke-failure capture. **2685:** CIO's real-floor report about 12-28.
 - **Standing, unchanged:** 2580 step 3; 2538; 2514; 2149; the 2643 dry run; 2582 step 2; 2666; 2665; 2615; the floor-category census. 2577 and Q15 are on xian's card.
+- **Open small:** the withdrawn `lead/2424-list-reads-project` stays on origin.
 
 **12-14 STOP and earlier:** their threads are closed or carried above. The full text is in this file's git history (`git log -p dev/active/arch-carry-forward.md`).
 

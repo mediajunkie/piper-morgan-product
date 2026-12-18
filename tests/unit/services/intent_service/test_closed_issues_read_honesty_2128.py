@@ -163,11 +163,13 @@ async def test_shipped_this_week_says_the_read_failed_not_nothing_shipped(intent
         mock_router = MagicMock()
         mock_router.is_available = AsyncMock(return_value=True)
         mock_router.initialize = AsyncMock()
-        # #2151 (Arch 10-24): a connected account's failed credential; no_credential now
-        # means never connected (the not-connected line).
+        # #2151 (Arch 10-24): no_credential means never connected (the not-connected line).
+        # Issue 2682: a stale grant now gets the reconnect line (pinned in
+        # test_shipped_reconnect_line_2682.py), so this sentence is pinned on a read
+        # that failed for another reason.
         mock_router.get_closed_issues = AsyncMock(
             side_effect=GitHubReadFailed(
-                "x", DegradationReason.STALE_TOKEN, repo="octo/seeded", detail="stale_token"
+                "x", DegradationReason.UNREACHABLE, repo="octo/seeded", detail="no_response"
             )
         )
         MockRouter.return_value = mock_router
