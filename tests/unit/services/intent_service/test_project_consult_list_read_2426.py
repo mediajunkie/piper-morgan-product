@@ -153,3 +153,74 @@ def test_the_acceptance_set_is_exactly_one_write_and_one_read():
     from services.intent_service import project_todos_read as read_mod
 
     assert read_mod.LIST_TODOS_ACTION == pc.CONSULT_READ_OPERATION
+
+
+# ── The whole turn through inversion_live (Arch's condition, 01MA53A4VVW1BND9EJFH1AT9AS) ──
+
+
+def test_the_whole_turn_dispatches_the_read_and_the_handler_shows_launch(monkeypatch):
+    """Main CLARIFYs, the consult names ``list_todos_query`` ``project=launch`` with a
+    stored "Launch". The turn must dispatch ``list_todos_query`` (held by none of the
+    gates after the consult: live set, confidence threshold, rail entry, effect guard)
+    and reach the 2424 handler, which shows Launch's to-dos."""
+    from services.intent_service import (
+        inversion_live,
+        inversion_router,
+        project_todos_read,
+        snapshot_assembly,
+    )
+    from services.intent_service.session_snapshot import SessionSnapshot
+    from services.intent_service.workflow_entries import register_default_workflows
+
+    register_default_workflows()
+    # list_todos_query's own flip group on its rail entry (read_status).
+    monkeypatch.setenv(inversion_live.LIVE_CATEGORIES_ENV, "read_status")
+    answers = [CLARIFY, _read({"project": "launch"})]
+    seen = []
+
+    async def route(message, session_state=None, **kw):
+        seen.append(getattr(session_state, "state_block", None))
+        return answers.pop(0)
+
+    monkeypatch.setattr(inversion_router, "route", route)
+
+    async def snap(*a, **k):
+        return SessionSnapshot()
+
+    monkeypatch.setattr(snapshot_assembly, "assemble_session_snapshot", snap)
+
+    async def stored(user_id):
+        return PROJECTS
+
+    monkeypatch.setattr(pc, "read_stored_projects", stored)
+    monkeypatch.setattr(attach, "_active_projects", stored)
+
+    shown = []
+
+    class _Todos:
+        async def project_status_todos(self, session_id, todo_user, project):
+            shown.append(project.name)
+            return "Launch has 2 open to-dos"
+
+    svc = SimpleNamespace(intent_classifier=None, todo_handlers=_Todos())
+
+    async def turn():
+        intent = await inversion_live.consult_inversion_live(
+            MSG, session_id="s", user_id=USER, intent_service=svc
+        )
+        prov = inversion_live.peek_live_route_provenance()
+        assert intent is not None, getattr(prov, "reason", None)
+        result = await project_todos_read.list_todos_for_router_project(
+            "s", USER, {"intent": intent, "intent_service": svc}
+        )
+        return intent, prov, result
+
+    intent, prov, result = asyncio.run(turn())
+    # one main call with no project names in it, then the one consult
+    assert len(seen) == 2 and seen[0] is None
+    assert seen[1].startswith(pc.PROJECT_FACT_LABEL)
+    assert prov.operation == "list_todos_query" and prov.reason is None
+    assert intent.action == "list_todos_query"
+    assert intent.context["inversion_args"] == {"project": "Launch"}
+    assert shown == ["Launch"]
+    assert result is not None

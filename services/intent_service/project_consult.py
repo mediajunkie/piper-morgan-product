@@ -172,6 +172,8 @@ def accepted_project(decision: Any, projects: Sequence[Any], message: str) -> Op
     from services.domain.models import Intent
     from services.shared_types import IntentCategory
 
+    # The category is only the type's required field: ``router_project_name`` and
+    # ``_router_todo_text`` read ``inversion_args`` and the message, never the category.
     probe = Intent(
         original_message=message,
         category=IntentCategory.EXECUTION,
