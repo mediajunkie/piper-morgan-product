@@ -215,3 +215,100 @@ def test_the_page_asks_for_no_field_outside_the_list():
     allowed = set().union(*domain.PROJECT_INTEGRATION_CONFIG_KEYS.values())
     assert asked == allowed
     assert "type: 'password'" not in block
+
+
+# --- values (HOST and Arch, 2026-12-18): a short string and nothing else ---
+
+BAD_VALUES = [
+    ("slack", {"channel": {"x": NOT_ALLOWED}}),
+    ("slack", {"channel": [NOT_ALLOWED]}),
+    ("slack", {"channel": 7}),
+    ("slack", {"channel": None}),
+    ("github", {"repository": "r" * (domain.PROJECT_INTEGRATION_CONFIG_VALUE_MAX + 1)}),
+]
+BAD_JIRA_URLS = [
+    f"https://user:{NOT_ALLOWED}@example.invalid",
+    f"https://{NOT_ALLOWED}@example.invalid",
+    f"https://example.invalid/?token={NOT_ALLOWED}",
+    f"https://example.invalid/#{NOT_ALLOWED}",
+    "https://example.invalid?",
+    "ftp://example.invalid",
+    "javascript:alert(1)",
+    "example.invalid",
+    "https://",
+    "https://example.invalid:port",
+    "https://example.invalid/a b",
+]
+GOOD_JIRA_URLS = [
+    "https://example.invalid",
+    "http://example.invalid:8080/jira",
+    "https://team.example.invalid/browse/P-1",
+]
+
+
+@pytest.mark.parametrize("type_value,config", BAD_VALUES)
+def test_create_refuses_a_value_that_is_not_a_short_string(harness, type_value, config):
+    client, project, repo = harness
+    response = client.post(
+        f"/api/v1/projects/{project.id}/integrations",
+        json={"type": type_value, "name": "N", "config": config},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"] == LINE
+    assert NOT_ALLOWED not in response.text
+    repo.create.assert_not_called()
+
+
+def test_a_value_at_the_cap_is_accepted():
+    value = "r" * domain.PROJECT_INTEGRATION_CONFIG_VALUE_MAX
+    assert domain.integration_config_is_allowed(IntegrationType.GITHUB, {"repository": value})
+
+
+@pytest.mark.parametrize("url", BAD_JIRA_URLS)
+def test_create_and_update_refuse_a_jira_address_that_is_not_plain(harness, url):
+    client, project, repo = harness
+    config = {"url": url, "project_key": "P"}
+    response = client.post(
+        f"/api/v1/projects/{project.id}/integrations",
+        json={"type": "jira", "name": "N", "config": config},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"] == LINE
+    assert NOT_ALLOWED not in response.text
+    repo.create.assert_not_called()
+
+    stored = _row("jira", dict(INSIDE)["jira"], project.id)
+    repo.get_by_id = AsyncMock(return_value=stored)
+    response = client.put(
+        f"/api/v1/projects/{project.id}/integrations/{stored.id}", json={"config": config}
+    )
+    assert response.status_code == 422
+    assert NOT_ALLOWED not in response.text
+    repo.update.assert_not_called()
+
+
+@pytest.mark.parametrize("url", GOOD_JIRA_URLS)
+def test_a_plain_jira_address_is_accepted(url):
+    assert domain.integration_config_is_allowed(
+        IntegrationType.JIRA, {"url": url, "project_key": "P"}
+    )
+
+
+@pytest.mark.parametrize("url", BAD_JIRA_URLS[:4])
+def test_a_stored_jira_address_that_is_not_plain_is_never_returned(harness, url):
+    client, project, repo = harness
+    stored = _row("jira", {"url": url, "project_key": "P"}, project.id)
+    repo.list_by_project = AsyncMock(return_value=[stored])
+    repo.get_by_id = AsyncMock(return_value=stored)
+    listed = client.get(f"/api/v1/projects/{project.id}/integrations")
+    single = client.get(f"/api/v1/projects/{project.id}/integrations/{stored.id}")
+    for response in (listed, single):
+        assert response.status_code == 200
+        assert NOT_ALLOWED not in response.text
+    assert listed.json()["integrations"][0]["config"] == {"project_key": "P"}
+    assert single.json()["config"] == {"project_key": "P"}
+
+
+def test_a_stored_value_that_is_not_a_short_string_is_never_returned():
+    out = domain.allowed_integration_config(IntegrationType.SLACK, {"channel": {"x": NOT_ALLOWED}})
+    assert out == {}
