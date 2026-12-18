@@ -27,7 +27,11 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional, Union
 
 from services.infrastructure.config.feature_flags import FeatureFlags
-from services.integrations.github.read_failed import GitHubReadFailed, repo_unresolved
+from services.integrations.github.read_failed import (
+    GitHubReadFailed,
+    from_degradation,
+    repo_unresolved,
+)
 from services.integrations.spatial.github_spatial import GitHubSpatialIntelligence
 
 from .config_service import GitHubConfigService
@@ -392,11 +396,8 @@ class GitHubIntegrationRouter:
         if isinstance(credential, DegradationResponse):
             if credential.reason is DegradationReason.CONNECT_REQUIRED:
                 return False
-            raise GitHubReadFailed(
-                "the account's GitHub credential failed",
-                credential.reason,
-                detail=credential.reason.value,
-            )
+            # Issue 2682: the mapping the read uses, so the gate keeps ``cutover`` too.
+            raise from_degradation(credential)
         return True
 
     async def _try_connector_write(self, method_name: str, **kwargs):
