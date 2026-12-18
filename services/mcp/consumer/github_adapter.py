@@ -24,7 +24,11 @@ from services.connectors.binding_repository import ConnectorBindingRepository
 from services.database.session_factory import AsyncSessionFactory
 
 # The one failed-read type (Arch 2026-10-22: unified; the #1965 class moved there).
-from services.integrations.github.read_failed import GitHubReadFailed, transport_reason
+from services.integrations.github.read_failed import (
+    GitHubReadFailed,
+    from_degradation,
+    transport_reason,
+)
 from services.integrations.github.repo_resolver import (
     ResolvedRepo,
     UnresolvedRepoError,
@@ -2878,19 +2882,8 @@ class GitHubMCPSpatialAdapter(BaseSpatialAdapter):
                 raise GitHubReadFailed(
                     "no credential for this account", None, repo=repo, detail="no_credential"
                 )
-            # Issue 2681: a classic grant met after the move to the GitHub app keeps its
-            # ``cutover`` detail, so the reply can say which reconnect it is. Every other
-            # failed credential keeps the reason's own name as before.
-            cutover = (
-                credential.reason is DegradationReason.STALE_TOKEN
-                and credential.detail == REASON_CUTOVER
-            )
-            raise GitHubReadFailed(
-                "the account's GitHub credential failed",
-                credential.reason,
-                repo=repo,
-                detail=REASON_CUTOVER if cutover else credential.reason.value,
-            )
+            # Issues 2681 and 2682: the one mapping, shared with the availability gate.
+            raise from_degradation(credential, repo=repo)
         grant = credential.token
         if not grant and credential.leg != "pat":
             # The resolver carries the token on both legs since #2266; this re-read is
