@@ -54,7 +54,6 @@ RAIL_READ_SOURCES: Dict[str, Tuple[str, str]] = {
     "compare_documents": ("your uploaded files", "how those documents compare"),
     "explain_trust": ("our history together", "how much I can do on my own yet"),
     "explain_suggestion": ("our earlier conversation", "why I suggested that"),
-    "generate_content": ("your project activity", "what the content should cover"),
     "generate_report": ("your GitHub activity", "what the report would show"),
     "get_capabilities": ("your connected tools", "what I can do with them right now"),
     "get_current_time": ("your timezone setting", "what time it is for you"),
@@ -102,6 +101,7 @@ NO_USER_DATA_READ: Dict[str, str] = {
     "prioritize": "hands the turn to the general reply (2717); reads nothing stored",
     "strategic_planning": "hands the turn to the general reply (2717); reads nothing stored",
     "learn_pattern": "hands the turn to the general reply (2717); reads nothing stored",
+    "generate_content": "hands the turn to the general reply (2717); reads nothing stored",
     "get_contextual_guidance": "advice, no claim about stored data",
 }
 
