@@ -5034,18 +5034,14 @@ class TestUnarmedAskSiteRatchet:
             # already says what to do) — its row leaves.
             # 2026-11-05 (#2219, CXO): the todo list is the grouped list; the
             # narrative and its _build_closing (3 asks) are deleted — its row leaves.
-            # -- services/consciousness/ (5; format_projects_conscious left, #2010)
+            # 2026-12-19 (issue 2719, Arch): learning_consciousness.py deleted (its one
+            # formatter lost its only caller in 2580 group D cut 1) — its row leaves.
+            # -- services/consciousness/ (4; format_projects_conscious left, #2010)
             (
                 "services/consciousness/files_consciousness.py",
                 "_fix_mvc_gaps",
                 1,
                 "Want me to tell you more about any of these?",
-            ),
-            (
-                "services/consciousness/learning_consciousness.py",
-                "format_patterns_learned_conscious",
-                1,
-                "I looked through {} items but didn't spot any clear patterns",
             ),
             (
                 "services/consciousness/todo_consciousness.py",

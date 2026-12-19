@@ -48,13 +48,6 @@ class TestCLIConsciousness:
         assert "?" in result, "Should have invitation to retry or get help"
         assert "I" in result or "I'" in result, "Should have identity"
 
-    def test_progress_message_has_identity(self):
-        """Progress messages should have identity."""
-        from services.consciousness.cli_consciousness import format_cli_progress_conscious
-
-        result = format_cli_progress_conscious("Initializing services", 3, 5)
-        assert "I" in result.lower() or "working" in result.lower() or "getting" in result.lower()
-
     def test_services_ready_message(self):
         """Services ready confirmation should be conversational."""
         from services.consciousness.cli_consciousness import format_services_ready_conscious

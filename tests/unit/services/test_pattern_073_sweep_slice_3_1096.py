@@ -3,10 +3,9 @@ Tests for #1096 slice 3 Pattern-073 fixes — sweep of consciousness +
 intent_service handler empty-state / future-promise copy.
 
 Slice 3 (this file) covers:
-- format_patterns_learned_conscious: dropped "I'll keep these in mind
-  going forward" — the intent_service._learn_*_patterns methods do NOT
-  persist patterns; the assertion promised future memory the system
-  doesn't deliver
+- (removed 2026-12-19, issue 2719) format_patterns_learned_conscious: its three
+  source tests went with learning_consciousness.py, deleted once 2580 group D
+  cut 1 removed its only caller
 - handle_next_todo empty state: "nothing pending" → "no active todos"
   to bound the claim to what was queried
 """
@@ -18,57 +17,8 @@ import pytest
 
 
 @pytest.fixture
-def learning_consciousness_source() -> str:
-    return Path("services/consciousness/learning_consciousness.py").read_text()
-
-
-@pytest.fixture
 def todo_handlers_source() -> str:
     return Path("services/intent_service/todo_handlers.py").read_text()
-
-
-# format_patterns_learned_conscious ---------------------------------------
-
-
-def test_patterns_learned_does_not_promise_persistent_memory(
-    learning_consciousness_source: str,
-) -> None:
-    """Pattern-073: 'I'll keep these in mind going forward' was a future-tense
-    promise of persistent memory the intent_service._learn_*_patterns flow
-    doesn't deliver (patterns computed inline, returned in intent_data,
-    not persisted to a store future inferences read)."""
-    # Look for the surface assertion in the actual returned strings (not docstrings)
-    # Find the function body
-    src = learning_consciousness_source
-    start = src.find("def format_patterns_learned_conscious")
-    # #2011: format_preference_saved_conscious (the old end marker) was
-    # deleted as unreachable; the block now runs to the next def or EOF.
-    end = src.find("\ndef ", start + 1)
-    end = len(src) if end < 0 else end
-    assert start >= 0 and end > start
-    block = src[start:end]
-    # The promised-future phrasing must be gone
-    assert (
-        "I'll keep these in mind going forward" not in block
-    ), "Pattern-073 violation: promised persistent memory the system doesn't deliver"
-
-
-def test_patterns_learned_describes_bounded_scope(
-    learning_consciousness_source: str,
-) -> None:
-    """Replacement copy describes that patterns are computed from the data
-    just looked at + flags that cross-session persistence is a separate feature."""
-    assert "data I just looked at" in learning_consciousness_source
-    assert "Persisting them across sessions is a separate feature" in learning_consciousness_source
-
-
-def test_patterns_learned_documents_pattern_073_reason(
-    learning_consciousness_source: str,
-) -> None:
-    """Per close-issue-properly + Pattern-073 discipline: the WHY is in
-    a comment so a future agent doesn't restore the over-claim."""
-    assert "#1096 slice 3" in learning_consciousness_source
-    assert "Pattern-073" in learning_consciousness_source
 
 
 # handle_next_todo empty-state --------------------------------------------
