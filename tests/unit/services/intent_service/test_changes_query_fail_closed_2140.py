@@ -24,7 +24,7 @@ from services.shared_types import IntentCategory
 # same way, in the patched zone (a fixed non-UTC zone, so a UTC mix-up near midnight
 # would print the wrong day and fail here).
 _ZONE = "America/Los_Angeles"
-_TZ_PATCH = "services.intent.intent_service.user_timezone_name"
+_TZ_PATCH = "services.intent_service.handlers.changes.user_timezone_name"
 
 
 def _since_yesterday_words():

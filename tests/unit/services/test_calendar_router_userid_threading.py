@@ -140,7 +140,7 @@ class TestHandleAttentionQueryUserIdThreading:
             MockRouter.return_value = mock_instance
 
             # Mock the DB access parts
-            with patch("services.intent.intent_service.AsyncSessionFactory") as MockDB:
+            with patch("services.intent_service.handlers.attention.AsyncSessionFactory") as MockDB:
                 mock_session = AsyncMock()
                 mock_result = AsyncMock()
                 mock_result.scalars.return_value.all.return_value = []
