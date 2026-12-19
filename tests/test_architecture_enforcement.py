@@ -4942,9 +4942,13 @@ class TestUnarmedAskSiteRatchet:
             # candidates and arms through the #846 store
             # (delete_todo_pick.arm_delete_pick); its row shrank out. The
             # handler's unarmable fallback is an instruction, not a question.
+            # Issue 2580 step 3 (2026-12-18): _handle_set_timezone's body moved to
+            # services/intent_service/handlers/settings.py as handle_set_timezone, unchanged;
+            # the row follows it (same ask, same count). The method left in the chat module
+            # is a delegator and asks nothing.
             (
-                "services/intent/intent_service.py",
-                "IntentService._handle_set_timezone",
+                "services/intent_service/handlers/settings.py",
+                "handle_set_timezone",
                 1,
                 '"{}" matches more than one timezone — did you mean {}? Tell ',
             ),
@@ -9535,8 +9539,14 @@ class TestBinderFileRatchet:
         # module and their 15 binders moved with them; the chat-path total is still 34.
         # Issue 2580 step 2 (standup): 19 -> 17 + 2. Two binders moved with the standup
         # handlers; the chat-path total is unchanged.
-        "services/intent/intent_service.py": 17,  # 2460: three write parses moved to typed_issue_number
+        # Issue 2580 step 3 (settings): 17 -> 13 + 4. Four binders moved with the settings
+        # handlers; the chat-path total is unchanged.
+        # Issue 2580 step 3 (time parsers): 13 -> 9 + 4. _parse_time_expression (three) and
+        # _parse_hours (one) moved to handlers/changes.py; the chat-path total is unchanged.
+        "services/intent/intent_service.py": 9,  # 2460: three write parses moved to typed_issue_number
+        "services/intent_service/handlers/changes.py": 4,
         "services/intent_service/handlers/github_issues.py": 15,
+        "services/intent_service/handlers/settings.py": 4,
         "services/intent_service/handlers/standup.py": 2,
         "services/intent_service/todo_handlers.py": 32,  # 2675: the "no number N" head is one function (positional_miss_head)
         "services/intent_service/reminder_clear.py": 18,
