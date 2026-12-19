@@ -2498,9 +2498,10 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2716	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Audit details: clear an old field from stored rows	owner:host		
 2717	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Four router operations ask a question the next turn cannot use (generate_content, prioritize, strategic_planning, learn_pattern)	owner:ppm		COMPLETED
 2718	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Conversational floor's signature says str where callers hold Optional[str]; two helpers typed Any to get round it	owner:lead		
-2719	OPEN	Production	PROD-INFRA - Infra & Security Hardening	CONSCIOUSNESS-ORPHANS: formatters left without a production caller by the group D deletes	owner:lead		
+2719	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	CONSCIOUSNESS-ORPHANS: formatters left without a production caller by the group D deletes	owner:lead		COMPLETED
 2720	OPEN	Production	PROD-HONESTY - Failed Reads Say So	General reply calls a to-do overdue on the day it is due	owner:lead		
 2721	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	A unit test compares two live git status reads and fails when another worktree fetches mid-test	owner:lead		COMPLETED
 2722	OPEN	Production	PROD-HONESTY - Failed Reads Say So	"The overdue one" in a to-do clear pick still compares the stored instant (2720 follow-up)	owner:lead		
 2723	OPEN	Production	PROD-CONVO - Conversation Reliability	UX: 'the overdue one' with nothing overdue says 'Still not sure which', not that nothing is overdue	UX,owner:lead		
 2724	OPEN	Production	PROD-CONVO - Conversation Reliability	Pick answer 'the one that isn't overdue' binds the overdue item (word test ignores negation)	bug,owner:lead		
+2725	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Can a None session or user reach the conversational floor on a served turn, and what does each callee do with it?	owner:lead		
