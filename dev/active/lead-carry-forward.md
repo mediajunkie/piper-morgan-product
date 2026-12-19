@@ -2,21 +2,20 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/19/2026-12-19-0647-lead-code-log.md`.
 
-## State at 12-19 midday (rewritten before the 12:46 fire)
+## State at the 12-19 15:46 fire
 
-**Served on beta (`a31b4b6547`, promotion run 50531440433):** 2722 (`55b85e1986`), group D cuts 1 to 4, 2717, 2720, the 2721 test change.
+**Served on beta (`3f4a0395e9`, promotion run 50549527164, 14:44 to 14:46 PT):** everything through 2724 (`1565206098`): 2722, 2723, group D cuts 1 to 5, 2717, 2719, 2720. No code is on main unpromoted.
 
-**On main, not promoted:** group D cut 5 (`56f07527fa`, ceiling `288e2187f1`, chat module 10710 lines); 2719 (`966d67a11a`, seven uncalled formatters deleted). No migration. The next promotion needs main's Tests run green on the tip and a green health watch. Say in that promotion's note (Arch 01MA7XYJY20WAZ2YJF148789BW) that cut 5's landing ran only the ratchets in the landing tree, its code being equal to the fully tested tree.
+**In my hands now: 2725** (no shared session default; the route mints an id). Branch `lead/2725-session-id` in `../lead-2696`. Reviews in hand: Arch PASS 01MA89WDTWWX8KA45BZKPAT8NY, HOST custody PASS 01MA89YFPYETY89GV9Y6DPWAJJ (covers `scripts/ratchet_ceilings.json` and the one-line label rename in the boundary enforcer). Arch's condition: quote the verdict line of a whole run on the tip that is squashed. That run (all of `tests/`, CI's shape) was started at the 15:48 entry; read its verdict and my own `exit=` line, and confirm the branch tip is on origin with `git ls-remote`.
+- Then: squash into the lead worktree with both trailers, landing-tree checks (the 2725 route file, the 2710 linkage file, the 1816 file, `tests/unit/web`, `tests/intent`, enforcement whole, ratchets, mypy gate), custody trailer check, confirm the ceilings on main still read 338 and 189 before lowering to 337 and 167, no promotion running, push, verify.
+- Landing mail to Arch and HOST (PPM cc) must say: the verdict line; that the pre-landing run found the 1816 route test reaching a real database and how it was fixed (no assertion changed in five test files); that my runs left a conversation row keyed by the old literal in the local database the tests reach, untouched (HOST's call); that `tests/integration/test_api_degradation_integration.py` posts signed in with no session id and no fake database, so each post now makes its own row in the test database (I confirmed only this one file; my 15:48 log entry said three, which is wrong).
+- After landing: Tests green, precheck READY, promote, then Web's served check as PPM wrote it (01MA8A659GAMBHFDT8G00C516V: two session-less posts from the scratch account, the sidebar, delete both, one ordinary chat turn). HOST's follow-up row for a possible old literal-id row on a served host is on the issue; the read is xian's through Exec.
 
 **Waiting on others:**
-- 2723 (`lead/2723-none-overdue`, `89b10c5d60`, full suite green): Arch's review and CXO's read of the words, asked 01MA800TZMY9NEVPN5WJYMXK9W. It lands as an ordinary commit with `Arch-Review:`; no guard file. After its promotion, Web reads the 12-19 row the same day and the 12-20 row from 12-20; CXO reads the served reply.
-- 2722 close and 2720 close: Web's 12-20 reads (asked 01MA7XRDCST6EYWCYSFYBH7S7R and 01MA7PAS6G11A5Y7RCQWWB1DMH) and CXO's judgement. The 12-19 half of 2722 passed (CXO 01MA7Y7ND4KM053MY5EZBVGT7Y).
+- 2724, 2723, 2722, 2720 closes: Web's 12-20 reads and CXO's judgement. The 12-19 halves passed (2724: Web 01MA883FSDVBF4TZY4J5A97YTC, CXO 01MA88NZNABW5C8V9XAPBV3DKN). Reconcile 2720's Wanted list before closing it.
 
-**Mine, next, in order:**
-- Close 2719 with skill `close-issue-properly` once main's Tests run on a tip containing `966d67a11a` is green (three acceptance rows met, per Arch 01MA7YNK1P6JS59Z38Z33C4TZT).
-- Promotion of cut 5 and 2719 when the precheck reads READY.
-- 2718 (mypy and signature tidy), now that the cuts have stopped moving the chat module.
+**Closed today:** 2719 (completed), 2718 (not planned, superseded by 2725).
 
 **Unchanged waits:** the likely-live group D set (xian's served count, through Exec); 2580 step 4; 2710, 2716, 2159, 2704 (12-24), 2703, 2683, 2676 (12-21); closes deferred on HOST's served reads (2653, 2640, 2643, 2661, 2647, 2610 item 1); 2139 is PPM's call.
 
-**Rules learned today:** run `tests/test_architecture_enforcement.py` whole with the touched files before a delete's full suite; a ruling that cites a read-claim verdict names the source line that makes it true; count inventory totals by parsing the yaml, not by grep; run `mail4.py inbox` only from the lead worktree; a branch push with code paths takes two to three minutes, so give it a long timeout.
+**Rules learned today:** my "full suite" (`tests/unit` plus two files) is not CI's: a signature or route change needs all of `tests/` in CI's shape before review; when a default is removed, grep the tests for the old value sent explicitly, since a test may have used it to skip a write; a patch that makes a shared factory raise can break another use of it on the same path, so copy the neighbouring tests' fake; measure an option alone before offering it (2718 option D); count a diff's "gone" and "restated" lines separately.
