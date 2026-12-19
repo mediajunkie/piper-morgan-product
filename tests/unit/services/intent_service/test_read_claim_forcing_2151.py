@@ -643,7 +643,7 @@ EXEMPT: Dict[str, str] = {
     # 2580 group D cut 4 (2026-12-19; Arch 01MA7Q7JTFB6W6PNBN40QEXRVD, HOST
     # 01MA7Q5HZFQTT8ENS7AFMJ5P9K): the Force row went with the in-request generators. The
     # status report's activity read lives in analyze_data, which keeps its own Force row.
-    "generate_content": "hands the turn to the general reply (2717); reads nothing stored; read retired, not fixed",
+    "generate_content": "hands the turn to the general reply (2717); reads nothing stored; read retired",
     "create_reminder": "write-only: reads nothing before writing",
     "create_todo": "write-only: reads nothing before writing",
     "set_timezone": "write-only: reads nothing before writing",

@@ -442,14 +442,17 @@ surfaces:
   handler: services/intent/intent_service.py:IntentService._handle_generate_content
   states: {verified: n/a, failed: n/a, narrowed: n/a, not_performed: n/a, substituted: n/a}
   verdict: exempt
-  reason: hands the turn to the general reply (2717); reads nothing stored; read retired, not fixed
+  reason: hands the turn to the general reply (2717); reads nothing stored; read retired
   notes: >-
     RETIRED 2026-12-19 (2580 group D, 2717; Arch and HOST 12-19): the in-request
-    generators (status report, README section, issue template) were removed, not fixed.
-    Its one stored read was the status report's call to _handle_analyze_data, whose
-    conflation (a failed activity read computed as zero) it inherited; that read and its
-    red verdict live on in the analyze_data row, which keeps its own forcing row. No
-    served turn reached the generators, since nothing writes the content_type they required.
+    generators (status report, README section, issue template) were removed. Its one
+    stored read was the status report's call to _handle_analyze_data. The failed-read
+    check from 9c906e48e4 (2026-10-23) already guarded it: _handle_analyze_data returns
+    the failed-read result (success False) before any analysis, and the status report
+    returned on a result that was not a success. So the read was fixed before it was
+    retired, and this row's earlier red was stale (Arch 01MA7RM36N991PJCWSME6T2PWZ). The
+    analyze_data row is untouched here and keeps its own forcing row. No served turn
+    reached the generators, since nothing writes the content_type they required.
 
 - id: create_reminder
   kind: rail
