@@ -2496,7 +2496,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2713	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Flaky on main: test_state_transition_timing compares a wall-clock time to a fixed bar	bug,owner:arch		COMPLETED
 2715	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Knowledge query route: a bad node type returns 500 instead of its 400 line	bug,owner:lead		COMPLETED
 2716	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Audit details: clear an old field from stored rows	owner:host		
-2717	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Four router operations ask a question the next turn cannot use (generate_content, prioritize, strategic_planning, learn_pattern)	owner:ppm		
+2717	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Four router operations ask a question the next turn cannot use (generate_content, prioritize, strategic_planning, learn_pattern)	owner:ppm		COMPLETED
 2718	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Conversational floor's signature says str where callers hold Optional[str]; two helpers typed Any to get round it	owner:lead		
 2719	OPEN	Production	PROD-INFRA - Infra & Security Hardening	CONSCIOUSNESS-ORPHANS: formatters left without a production caller by the group D deletes	owner:arch		
 2720	OPEN	Production	PROD-HONESTY - Failed Reads Say So	General reply calls a to-do overdue on the day it is due	owner:lead		
