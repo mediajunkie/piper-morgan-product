@@ -2503,3 +2503,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2721	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	A unit test compares two live git status reads and fails when another worktree fetches mid-test	owner:lead		COMPLETED
 2722	OPEN	Production	PROD-HONESTY - Failed Reads Say So	"The overdue one" in a to-do clear pick still compares the stored instant (2720 follow-up)	owner:lead		
 2723	OPEN	Production	PROD-CONVO - Conversation Reliability	UX: 'the overdue one' with nothing overdue says 'Still not sure which', not that nothing is overdue	UX,owner:lead		
+2724	OPEN	Production	PROD-CONVO - Conversation Reliability	Pick answer 'the one that isn't overdue' binds the overdue item (word test ignores negation)	bug,owner:lead		
