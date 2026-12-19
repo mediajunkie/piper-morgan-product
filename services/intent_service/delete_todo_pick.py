@@ -44,6 +44,7 @@ see them). No candidates → an honest "nothing to delete" line, nothing armed
 
 from __future__ import annotations
 
+from datetime import date, tzinfo
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from uuid import UUID
 
@@ -121,6 +122,9 @@ def _multi_pick_indices(
     texts: List[str],
     due_iso: List[Optional[str]],
     labels: Optional[List[int]] = None,
+    noun: Optional[str] = None,
+    user_today: Optional[date] = None,
+    user_zone: Optional[tzinfo] = None,
 ) -> List[int]:
     """The shown positions an answer names when it names MORE than one
     ("1 and 2", "the first and the last", "both"), in shown order; [] when it
@@ -148,7 +152,8 @@ def _multi_pick_indices(
     if len(picked) > 1:
         return sorted(picked)
     if n > 1 and set(words) & _ALL_CANDIDATE_WORDS:
-        status, _ = _resolve_pick_target(text, texts, due_iso)
+        # Issue 2722: today and zone come from the async answer turn, as arguments.
+        status, _ = _resolve_pick_target(text, texts, due_iso, noun, user_today, user_zone)
         if status != "bound":
             return list(range(n))
     return []
@@ -991,7 +996,16 @@ async def handle_delete_todo_pick_turn(
     # the cap's pick over them (below). The cap is delete's; a complete pick binds
     # one line (several re-ask below); a clear pick asks clear's verb question over
     # the named lines (its delete leg meets the cap where it resolves).
-    multi = [i for i in _multi_pick_indices(text, texts, due_iso, labels) if i < len(ids)]
+    # Issue 2722: the person's today and zone for "the overdue one", read once here
+    # on the answer turn (nothing is bound at arm time).
+    from services.intent_service.reminder_clear import answer_day
+
+    user_today, user_zone = await answer_day(user_id or payload.get("user_id"), noun)
+    multi = [
+        i
+        for i in _multi_pick_indices(text, texts, due_iso, labels, noun, user_today, user_zone)
+        if i < len(ids)
+    ]
     if verb == VERB_CLEAR and len(multi) > 1:
         return await _clear_bound(
             [ids[i] for i in multi],
@@ -1135,7 +1149,7 @@ async def handle_delete_todo_pick_turn(
         title_idx = _whole_title_hit(text, texts)
         status, idx = ("bound", title_idx) if title_idx is not None else ("none", None)
     else:
-        status, idx = _resolve_pick_target(text, texts, due_iso)
+        status, idx = _resolve_pick_target(text, texts, due_iso, noun, user_today, user_zone)
     # #2316 (Arch 11-06 21:31; CXO 21:32): an answer whose NAME reading binds a
     # different candidate from its number reading ("call 3 vendors" where 3 points
     # elsewhere) binds neither; ask once on the same record. Both readings are the
