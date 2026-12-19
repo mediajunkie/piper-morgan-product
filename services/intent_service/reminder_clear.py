@@ -1666,33 +1666,38 @@ _ORDINAL_WORD_RE = re.compile(r"\b(" + "|".join(_ORDINAL_WORDS) + r"|last)\b", r
 # SAME shape-detection precedent as the module's own named-target regexes,
 # just over digits instead of quoted text.
 _NUMERIC_ORDINAL_RE = re.compile(r"#\s*(\d+)\b|\b(\d+)(?:st|nd|rd|th)?\b")
-# The status word, with an optional negator or excluder shortly before it in the same
-# clause, or a "? no" straight after it. Issue 2724 (Arch 12-19; exclusions and the
-# trailing form, PPM 12-19): "the one that isn't overdue", "not the overdue one",
-# "no longer overdue", "anything but the overdue one", "except the overdue one",
-# "the overdue one? no" do not ask for the overdue state, so the status form must not
-# bind on them. The leading window stops at a comma or sentence end: "not sure, the
-# overdue one" still asks. One pattern, so the word test and its negation cannot
-# drift apart.
-_OVERDUE_WORD_RE = re.compile(
-    r"(?P<neg>(?:\b(?:not|never|no\s+longer|isnt|arent|wasnt|werent"
-    r"|except|excluding|besides|other\s+than|apart\s+from|aside\s+from"
-    r"|(?:anything|everything|all|any)\s+but)\b|n['\u2019]t\b)"
-    r"[^.!?,;]{0,20}?)?\boverdue\b"
-    r"(?P<neg_after>(?:\s+(?:one|ones|todo|to-do|reminder|item)s?)?\s*"
-    r"(?:\?\s*(?:no|nope|not)\b|(?:is|was|are)(?:\s+not\b|n['\u2019]?t\b)))?",
+# The status ask, as a crisp WHOLE-ANSWER shape. Issue 2724 (Arch 12-19,
+# 01MA82W2NRYM4W111XGSBG68EE), on the #1650 precedent of _CORRECTION_CLAIM_RE: the
+# old word test (\boverdue\b anywhere) read "the one that isn't overdue", "anything
+# but the overdue one" and "the overdue one? no" as asking FOR the overdue item, bound
+# it, and under a stored "complete" default wrote before anyone was asked. A veto list
+# of negators defaults to bind for the phrase nobody listed. This inverts it: the
+# answer asks for the overdue one only when ALL of it, trimmed and without trailing
+# punctuation, is an optional lead-in, an optional verb, one of the closed shapes, and
+# an optional "please". Anything else that mentions "overdue" fails closed to the
+# ordinary ask-again. The accepted cost: "not sure, the overdue one" costs one more
+# turn. A shape served reads show missing is added here by review.
+_OVERDUE_ASK_RE = re.compile(
+    r"(?:(?:no|yes|yeah|yep|wait|hold\s+on|actually|oops|oh|sorry|hmm)[,!\s]+)*"
+    r"(?:i\s+(?:actually\s+)?meant\s+)?"
+    r"(?:please\s+)?"
+    r"(?:(?:delete|remove|clear|complete|finish|mark|do)\s+)?"
+    r"(?:overdue"
+    r"|the\s+overdue\s+(?:one|ones|to-?do|reminder|task|item)"
+    r"|the\s+one\s+(?:that['\u2019]?s|that\s+is|which\s+is)\s+overdue"
+    r"|whichever\s+is\s+overdue)"
+    r"(?:[,\s]+please)?",
     re.IGNORECASE,
 )
 
 
 def _asks_for_overdue(text: str) -> bool:
-    """The answer names the overdue state and does not negate it. The ONE word test
-    behind both :func:`_overdue_status` (what binds) and :func:`none_overdue` (the
-    2723 line), so the two cannot disagree. Issue 2724: code only shrinks what it
-    binds (ADR-080). Any negated or excluded mention makes the answer not an ask; it is
-    never resolved to the complement and takes the ordinary ask-again."""
-    mentions = list(_OVERDUE_WORD_RE.finditer(text))
-    return bool(mentions) and not any(m.group("neg") or m.group("neg_after") for m in mentions)
+    """The whole answer is a crisp ask for the overdue one (see ``_OVERDUE_ASK_RE``).
+    The ONE test behind both :func:`_overdue_status` (what binds) and
+    :func:`none_overdue` (the 2723 line), so the two cannot disagree. Code only
+    shrinks what it binds (ADR-080): an answer that mentions "overdue" in any other
+    way is never resolved to the complement; it takes the ordinary ask-again."""
+    return bool(_OVERDUE_ASK_RE.fullmatch((text or "").strip().rstrip(".!?,;: ")))
 
 
 _WORD_RE = re.compile(r"[a-z0-9']+")

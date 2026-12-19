@@ -3731,7 +3731,7 @@ class TestExtractionPatternRatchet:
                     "_CORRECTION_CLAIM_RE",
                     "_ORDINAL_WORD_RE",
                     "_NUMERIC_ORDINAL_RE",
-                    "_OVERDUE_WORD_RE",
+                    "_OVERDUE_ASK_RE",  # 2724: replaces _OVERDUE_WORD_RE one for one
                     "_WORD_RE",
                     "detect_clear_family_ask",  # 0 literals — existence guards
                     "_extract_named_target",
