@@ -59,6 +59,27 @@ lastlog | grep -q "outcome=red-main-refused red=1" && ok "R1 logged red-main-ref
 out=$(PIPER_RED_MAIN_FIX="fixes the Tests red" git push origin HEAD:main 2>&1); rc=$?
 if [ $rc -eq 0 ] && printf '%s' "$out" | grep -q "pushing as its fix"; then ok "R2 the fix: override pushes"; else bad "R2 rc=$rc: $out"; fi
 grep -q 'outcome=red-main-override red=1 reason="fixes the Tests red"' "$log" && ok "R2 override logged with its reason" || bad "R2 log: $(lastlog)"
+grep -q 'outcome=red-main-override red=1 reason="fixes the Tests red" units=1 commits=1 merges=0$' "$log" && ok "R2 one-unit override logs units=1 commits=1 merges=0" || bad "R2 counts: $(grep red-main-override "$log" | tail -1)"
+printf '%s' "$out" | grep -q "carries the fix only" && printf '%s' "$out" | grep -q "code $n" && ok "R2 the rule and the pushed commit are printed" || bad "R2 print: $out"
+
+# R13: a passenger (a merged branch) riding the fix is shown and counted on the first-parent line
+# (HOST 01MA5T56JV, Arch 01MA5T4877). Measurement only: the push still goes.
+git checkout -q -b passenger; code; code; git checkout -q main
+git merge -q --no-ff --no-edit passenger; code
+out=$(PIPER_RED_MAIN_FIX="fixes the Tests red" git push origin HEAD:main 2>&1); rc=$?
+[ $rc -eq 0 ] && ok "R13 a passenger override still pushes (nothing refuses)" || bad "R13 rc=$rc: $out"
+grep -q 'outcome=red-main-override red=1 reason="fixes the Tests red" units=2 commits=4 merges=1$' "$log" && ok "R13 logged units=2 commits=4 merges=1" || bad "R13 counts: $(grep red-main-override "$log" | tail -1)"
+printf '%s' "$out" | grep -q "Merge branch 'passenger'" && ! printf '%s' "$out" | grep -qE "^ +[0-9a-f]+ code $((n-2))$" && ok "R13 listed on the first-parent line: the merge, not its branch's commits" || bad "R13 listing: $out"
+git branch -q -D passenger
+
+# R14: a range that can't be read (a new main on another remote) logs unknown, never 0.
+git init -q --bare "$S/remote2.git"
+code
+out=$(PIPER_RED_MAIN_FIX="fixes the Tests red" git push "$S/remote2.git" HEAD:main 2>&1); rc=$?
+[ $rc -eq 0 ] && printf '%s' "$out" | grep -q "commits not measured" && ok "R14 new ref: commits not measured, push goes" || bad "R14 rc=$rc: $out"
+grep -q 'units=unknown commits=unknown merges=unknown$' "$log" && ok "R14 logged units=unknown" || bad "R14 log: $(grep red-main-override "$log" | tail -1)"
+grep 'red-main-override' "$log" | grep -q 'units=0' && bad "R14 a units=0 was logged" || ok "R14 no units=0 anywhere"
+git push -q origin HEAD:main 2>/dev/null || PIPER_RED_MAIN_FIX="test sync" git push -q origin HEAD:main 2>/dev/null
 
 docs
 if git push -q origin HEAD:main 2>/dev/null; then ok "R3 red main: a docs-only push goes"; else bad "R3 docs push refused"; fi

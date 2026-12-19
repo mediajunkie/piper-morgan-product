@@ -65,7 +65,10 @@ def stop_lines(logfile, since):
             continue
         if "outcome=red-main-override" in line:
             r = re.search(r'reason="([^"]*)"', line)
-            overrides.append((m.group(1)[:16], r.group(1) if r else ""))
+            u = re.search(r'" units=(\S+)', line)  # after the reason, so a reason can't forge it
+            overrides.append(
+                (m.group(1)[:16], r.group(1) if r else "", u.group(1) if u else "not logged")
+            )
         elif "outcome=red-main-unmeasured" in line:
             unmeasured += 1
     return overrides, unmeasured
@@ -130,8 +133,10 @@ def main(argv=None):
         f"red-main stop: {len(overrides)} overrides, {unmeasured} unmeasured reads "
         "(the status couldn't be read, so the stop didn't run)"
     )
-    for when, reason in overrides:
-        print(f"  OVERRIDE {when} reason={reason}")
+    for when, reason, units in overrides:
+        print(f"  OVERRIDE {when} units={units} reason={reason}")
+    passengers = sum(1 for _, _, u in overrides if u.isdigit() and int(u) > 1)
+    print(f"red-main stop: {passengers} overrides with units above 1 (a passenger riding the fix)")
     return 0
 
 
