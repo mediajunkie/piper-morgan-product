@@ -3503,3 +3503,42 @@ def _last_create_refused_repo(session_id: Optional[str], user_id: Optional[str])
     from services.intent_service.conversation_context import get_or_create_context
 
     return get_or_create_context(session_id, user_id=user_id).last_create_refused_repo
+
+
+def _extract_search_terms(message: str, action: str) -> str:
+    """
+    Extract search terms from a close/reopen message by stripping command words.
+
+    Args:
+        message: The original user message
+        action: 'close' or 'reopen'
+
+    Returns:
+        Cleaned search string for fuzzy matching against issue titles
+    """
+    import re as _re
+
+    text = message.lower().strip()
+    # Strip common command words and filler
+    strip_words = [
+        "close",
+        "reopen",
+        "re-open",
+        "issue",
+        "the",
+        "that",
+        "this",
+        "please",
+        "can",
+        "you",
+        "a",
+        "an",
+        "my",
+        "our",
+        "it",
+    ]
+    for word in strip_words:
+        text = _re.sub(rf"\b{word}\b", "", text)
+    # Collapse whitespace
+    text = _re.sub(r"\s+", " ", text).strip()
+    return text

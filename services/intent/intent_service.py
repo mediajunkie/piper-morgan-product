@@ -5861,42 +5861,9 @@ class IntentService:
 
     @staticmethod
     def _extract_search_terms(message: str, action: str) -> str:
-        """
-        Extract search terms from a close/reopen message by stripping command words.
+        from services.intent_service.handlers.github_issues import _extract_search_terms
 
-        Args:
-            message: The original user message
-            action: 'close' or 'reopen'
-
-        Returns:
-            Cleaned search string for fuzzy matching against issue titles
-        """
-        import re as _re
-
-        text = message.lower().strip()
-        # Strip common command words and filler
-        strip_words = [
-            "close",
-            "reopen",
-            "re-open",
-            "issue",
-            "the",
-            "that",
-            "this",
-            "please",
-            "can",
-            "you",
-            "a",
-            "an",
-            "my",
-            "our",
-            "it",
-        ]
-        for word in strip_words:
-            text = _re.sub(rf"\b{word}\b", "", text)
-        # Collapse whitespace
-        text = _re.sub(r"\s+", " ", text).strip()
-        return text
+        return _extract_search_terms(message, action)
 
     @staticmethod
     def _score_issue_match(search_terms: str, issue_title: str) -> int:
