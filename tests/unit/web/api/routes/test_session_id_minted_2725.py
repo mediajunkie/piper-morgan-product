@@ -243,15 +243,17 @@ async def test_repository_creates_no_conversation_for_a_minted_id_without_an_own
 
 
 def test_no_shared_default_session_literal_in_the_chat_chain():
-    """The literal is gone from the route, the service entry points and the floor helpers.
-    (It remains, as an audit label only, in the boundary enforcer: see issue 2725.)"""
+    """The literal is gone from the route, the service, the floor helpers and the boundary
+    enforcer (whose label for a check with no session is now "no-session")."""
     import inspect
 
     import services.intent.intent_service as service_module
     import services.intent_service.cold_operation_floor as cold_floor
     import services.intent_service.unrun_query_action as unrun
 
-    for module in (intent_route, service_module, cold_floor, unrun):
+    import services.ethics.boundary_enforcer_refactored as enforcer
+
+    for module in (intent_route, service_module, cold_floor, unrun, enforcer):
         assert "default_session" not in inspect.getsource(module), module.__name__
 
 
