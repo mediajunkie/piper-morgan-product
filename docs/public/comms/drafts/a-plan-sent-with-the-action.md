@@ -34,9 +34,9 @@ A plan that doesn't get read before being put into action isn't a real plan. Mak
 
 ---
 
-*Next on Building Piper Morgan: "Second Opinions," in which [TEASE: yours to finish. The post: two outside reads in one fortnight, an expert's code review and the Terms readied for a lawyer, and what each sent the team back to check.]*
+*Next on Building Piper Morgan: "Second Opinions," in which a fellow experimenter assesses my public repos using their own agent and sends us a bunch of useful feedback, including some security risks in our process (and we ready our terms of service for a legal review).*
 
-*[Reader question]*
+*Have you ever asked for input, then taken action anyway, and later found out you should have waited? It's bad when a person does it, but it's downright perilous if you've set it up so your agents end up doing that. Where else might you be following a process designed to put a check on something that just gets a rubber-stamp no matter what? It may be time to do a quick review!*
 
 =====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
 
