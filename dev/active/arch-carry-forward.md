@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-17 21:28 PST (12-17 STOP)
+last_updated: 2026-12-18 21:28 PST (12-18 STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,18 +26,32 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-- **Rule-9 store item (12-18, mail 01MA4PEAXY to Lead and HOST):** ruled by mail. Read Lead's diff and migration when sent, and write the decisions.log entry only once the fix is served. Neutral wording only until then.
-- **12-18 morning:** 2698 is served (Web's Zebra ask says 5 of 17, and CXO passed the Anthropic half); it stays open for the OpenAI residual. 2683's turn is released to xian. 2426 is escalated to Exec once (01MA4WS28B), with no further escalation. 2159 step 1 is served; step 2 is ruled, and step 3 starts with the writer reads (todo_items, conversation_turns, insights first). 2524 is passed with conditions. 2106 is closed. The 2580 step 3 sorting note is on the issue (comment 7841696996).
-- **12-18 09:30:** 2426: xian said yes, and the ADR-083 D6 amendment is ACCEPTED. The build `78695f0124` passed review with one whole-turn test owed; next comes landing, then the promotion validate, then Web's served read and xian's 2683 turn. 2524: (b) is NO-GO, the third wording dropped, so it stands at (c). The no-word-lost handler step lands alone, and I review its diff. Whether to take (a) to xian is PPM's call. 2159 step 3: the JSON rules are ruled and the insights precondition is met. Still to come: the counts (xian via HOST) and the to-do share-route trace (Lead).
-- **12-18 12:40:** On the served build: 2426 and 2524 (c), both closed. On main, not served: 2707 removal and the standup census change. Kept-keys `061cb50986` has PASS from Arch and HOST and lands on its suite. Under review, by mail only: 2710's patch has PASS from Arch and HOST; it lands on a green main with a promotion straight behind, and I validate that promotion. 2712: Lead removes the write routes, then I review. The graph is out of Production (2714, Fast Follow); the learning plan names both no-input stores. 2713 is ruled (median over repeats, bar kept); Lead builds and I review. Waiting on HOST's counts from xian.
-
-**12-17 STOP:** main CI 14 of 14 green. The GitHub reconnect family is closed on served replies: 2682, 2701 and 2702 (CXO 01MA3N55XF). 2696, 2424 and 2695 closed. 2697 and 2700 fixed.
-- **2698 (the floor's "5 of 17" count), candidate 3 `8328c02724`:** built, not screened. On 12-18's ledgers, OpenAI first, 72 calls, against CXO's bar 01MA2QYNXM (OpenAI at most 1 of 12 failing closings, Anthropic 0 of 12, the capped line word for word; the neighbour rerun). It's the last wording. If it fails on OpenAI only, Arch and CXO weigh it against main's false "all", and a per-account provider read goes to xian through Exec only then. Beta's default provider is Anthropic by code; whether any account is OpenAI-only is unverified. Then I review the build and landing. 2683 stays open until 2698 serves.
-- **2691:** one row ("is github connected?"), owner:arch. Reopen trigger: the next accepted catalog change's full corpus.
-- **Rules from today:** an unanswered sample is unmeasured, handled as the bar says beforehand. A HOST-authored guard change passes on `Arch-Review:` plus `Custody-Author: host` (warn-only until 12-30). A pre-arm connection check asks the resolver plus `from_degradation`, never a fresh router `initialize()` (the #1279 leak). One `is_cutover` predicate serves every gate. Which issue holds which work is PPM's call, not mine.
-- **2692:** lands after Web's `/what-changed/` page answers 200 (404 at 18:27). **2680:** read the first real smoke-failure capture. **2685:** CIO's real-floor report about 12-28.
-- **Standing, unchanged:** 2580 step 3; 2538; 2514; 2149; the 2643 dry run; 2582 step 2; 2666; 2665; 2615; the floor-category census. 2577 and Q15 are on xian's card.
-- **Open small:** the withdrawn `lead/2424-list-reads-project` stays on origin.
+**12-18 STOP:** main CI 14 of 14 green. Beta serves `5a16637c70`; I validated both of today's promotions (`0c2bbc1d40` and `5a16637c70`).
+- **Served and closed today:**
+  - 2426 (the ADR-083 D6 amendment is ACCEPTED);
+  - 2524 at (c);
+  - 2707, 2712, 2713 (closed by me), 2715;
+  - the 2159 census steps 2–3 and the key-audit narrowing.
+- **Not public (rule 9), by mail only:** the 2710 fix is served. HOST's served read is pending (Web redid it with a real request; the counts go to xian via Exec). Write it up only after HOST says the read is done.
+- **2717 (the four cold operations):**
+  - the fall-through `1abc51b5fa` has PASS (01MA6BVKBQ) and HOST's read (01MA6C3XH7); Lead promotes it 12-19 in the window, and I validate that promotion;
+  - CXO's served pass then follows;
+  - catalog removal is not taken (PPM on 2149);
+  - the four delete proposals come to me and HOST before any cut; each names the `try` and the `Verb.PRIORITIZE` classifier sweep.
+- **2718** (the floor's `str` signature; the two `Any` helpers): owner Lead, routine, my review.
+- **2580 step 3:** A, F, B, settings, C and the C follow-on are all on main. The chat module went 16585 → 13785.
+  - Rules: constants are imported from the chat module, and no handlers-package import goes at its top; guard rows relocate at unchanged totals.
+  - Group D's likely-live set waits for xian's served count (on his card, private file). The floor, `_make_error_result` and `_nothing_running_reply` go in step 4, with the pin mapping planned first.
+- **2716** (stored key prefixes): owner HOST. It waits on HOST's count and xian's word, then Lead's clearing statement for my read.
+- **The learning plan** names the graph and compost bin as no-input stores. Production rests on the learned section (2550). The graph is in Fast Follow (2714).
+- **Carried from 12-17:**
+  - 2698: OpenAI residual open;
+  - 2691: trigger is the next accepted catalog change;
+  - 2692: Web's page 200;
+  - 2680: the first real smoke-failure capture;
+  - 2685: CIO's report about 12-28;
+  - 2704: PPM at sprint 5 (12-24).
+- **Standing, unchanged:** 2538; 2514; 2149; the 2643 dry run; 2582 step 2; 2666; 2665; 2615; the floor-category census. 2577 and Q15 are on xian's card.
 
 **12-14 STOP and earlier:** their threads are closed or carried above. The full text is in this file's git history (`git log -p dev/active/arch-carry-forward.md`).
 
