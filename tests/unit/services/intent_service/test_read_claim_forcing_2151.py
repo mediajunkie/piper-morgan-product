@@ -643,7 +643,7 @@ FORCE: Dict[str, Force] = {
 # never exempt, even when it also writes, and a write that returns success over a swallowed
 # failure is not "write-only".
 EXEMPT: Dict[str, str] = {
-    "prioritize": "scores the items passed in the request; reads nothing stored",
+    "prioritize": "hands the turn to the general reply (2717); reads nothing stored",
     "strategic_planning": "builds a plan from the request; reads nothing stored",
     "learn_pattern": "hands the turn to the general reply (2717); reads nothing stored; read retired, not fixed",
     "create_reminder": "write-only: reads nothing before writing",
