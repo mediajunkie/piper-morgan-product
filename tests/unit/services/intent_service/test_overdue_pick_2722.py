@@ -317,3 +317,130 @@ async def test_pick_and_standup_agree(zone_name):
     }
     assert pick == standup
     assert pick == {"all-day yesterday", "timed yesterday late", "timed three days ago"}
+
+
+# ---------------------------------------------------------------------------
+# The "was due" dates: the person's due day, never the raw UTC instant
+# (issue 2722, second part; Arch 01MA7QT5DTAMN916ZRJR8KKZ54)
+# ---------------------------------------------------------------------------
+
+# A timed to-do due 2026-12-18 at 21:00 in Los Angeles is 2026-12-19 05:00 UTC:
+# its UTC date is a day later than the day the person set.
+_TIMED_LA_EVENING_18TH = datetime(2026, 12, 18, 21, 0, tzinfo=LA).astimezone(timezone.utc)
+_ALL_DAY_18TH = datetime(2026, 12, 18, tzinfo=timezone.utc)
+
+
+def test_due_day_of_reads_the_two_kinds():
+    from services.intent_service.temporal_utils import due_day_of
+
+    assert due_day_of(None, LA) is None
+    # All-day: its own UTC date, whatever the zone.
+    assert due_day_of(_ALL_DAY_18TH, LA) == date(2026, 12, 18)
+    assert due_day_of(_ALL_DAY_18TH, TOKYO) == date(2026, 12, 18)
+    # Timed: the local date.
+    assert due_day_of(_TIMED_LA_EVENING_18TH, LA) == date(2026, 12, 18)
+    assert due_day_of(_TIMED_LA_EVENING_18TH, timezone.utc) == date(2026, 12, 19)
+    # Naive values are UTC.
+    assert due_day_of(datetime(2026, 12, 18), LA) == date(2026, 12, 18)
+
+
+def test_due_day_of_is_the_day_read_due_day_counts_from():
+    from datetime import timedelta
+
+    from services.intent_service.temporal_utils import due_day_of, read_due_day
+
+    today = date(2026, 12, 20)
+    for due in (_ALL_DAY_18TH, _TIMED_LA_EVENING_18TH):
+        for zone in (LA, TOKYO, timezone.utc):
+            reading = read_due_day(due, today, zone)
+            assert due_day_of(due, zone) == today - timedelta(days=reading.days_overdue)
+
+
+def test_standup_offer_names_the_persons_due_day():
+    from services.intent_service.standup_todo_offer import offer_question
+
+    todo = SimpleNamespace(text="pay rent", due_date=_TIMED_LA_EVENING_18TH)
+    assert "(was due 2026-12-18)" in offer_question(todo, 0, LA)
+    assert "(was due 2026-12-18)" in offer_question(todo, 2, LA)
+    # With no zone it reads UTC, as before this change.
+    assert "(was due 2026-12-19)" in offer_question(todo, 0)
+    # An all-day row shows its own date in any zone.
+    all_day = SimpleNamespace(text="pay rent", due_date=_ALL_DAY_18TH)
+    assert "(was due 2026-12-18)" in offer_question(all_day, 0, LA)
+    assert "(was due 2026-12-18)" in offer_question(all_day, 0, TOKYO)
+
+
+def test_built_offer_carries_the_same_question_with_the_persons_day():
+    from services.intent_service.standup_todo_offer import build_overdue_todo_offer
+
+    todo = SimpleNamespace(id="t-1", text="pay rent", due_date=_TIMED_LA_EVENING_18TH)
+    built = build_overdue_todo_offer(_USER, "s-2722", todo, more_overdue=0, user_zone=LA)
+    assert built is not None
+    assert "(was due 2026-12-18)" in built.question
+    assert built.offer["question"] == built.question
+
+
+@pytest.mark.asyncio
+async def test_overdue_todos_and_zone_returns_the_zone_it_read():
+    from services.intent_service.standup_todo_offer import (
+        find_overdue_todos,
+        overdue_todos_and_zone,
+    )
+    from tests.unit.services.intent_service.test_due_day_predicate_2720 import (
+        _FakeTodoService,
+        _rows_for,
+    )
+
+    rows = _rows_for(LA)
+    with patch(_ZONE_GETTER, new=AsyncMock(return_value="America/Los_Angeles")):
+        both, zone = await overdue_todos_and_zone(_FakeTodoService(rows), _USER)
+        alone = await find_overdue_todos(_FakeTodoService(rows), _USER)
+    assert zone == LA
+    assert [t.text for t in both] == [t.text for t in alone]
+    assert await overdue_todos_and_zone(_FakeTodoService(rows), None) == ([], timezone.utc)
+
+
+def test_todo_dict_carries_the_due_day_and_age():
+    from services.intent_service.context_assembler import _todo_to_dict
+
+    todo = SimpleNamespace(text="pay rent", priority="high", due_date=_TIMED_LA_EVENING_18TH)
+    out = _todo_to_dict(todo, date(2026, 12, 20), LA)
+    assert out["due_day"] == "2026-12-18"
+    assert out["days_overdue"] == 2
+    assert out["deadline_proximity"] == "overdue"
+    assert out["due_date"] == _TIMED_LA_EVENING_18TH.isoformat()  # the stored instant, unchanged
+    undated = _todo_to_dict(SimpleNamespace(text="x", due_date=None), date(2026, 12, 20), LA)
+    assert undated["due_day"] is None and undated["days_overdue"] == 0
+
+
+def test_general_reply_gets_the_due_day_and_age_not_the_utc_instant():
+    from services.intent_service.context_assembler import _todo_to_dict
+    from services.intent_service.conversational_floor import ConversationalFloor
+
+    rows = [
+        SimpleNamespace(text="pay rent", priority="high", due_date=_TIMED_LA_EVENING_18TH),
+        SimpleNamespace(text="file taxes", priority="high", due_date=_ALL_DAY_18TH),
+        SimpleNamespace(
+            text="book flights",
+            priority="low",
+            due_date=datetime(2026, 12, 23, tzinfo=timezone.utc),
+        ),
+    ]
+    todos = [_todo_to_dict(t, date(2026, 12, 19), LA) for t in rows]
+    block = ConversationalFloor(llm_client=object())._format_domain_context(
+        {"pending_todos": todos, "pending_todo_count": len(todos)}
+    )
+    assert "Pending todo (OVERDUE, was due 2026-12-18, 1 day overdue): pay rent" in block
+    assert "Pending todo (OVERDUE, was due 2026-12-18, 1 day overdue): file taxes" in block
+    assert "Pending todo (due 2026-12-23): book flights" in block
+    assert "T05:00" not in block and "+00:00" not in block, "no raw UTC instant reaches the model"
+    assert "2026-12-19" not in block, "the UTC date of the Pacific evening is never named"
+
+
+def test_attention_keeps_its_age_label_name():
+    from services.intent_service.handlers.attention import _overdue_age_label
+    from services.intent_service.temporal_utils import overdue_age_label
+
+    assert _overdue_age_label is overdue_age_label
+    assert overdue_age_label(1) == "1 day overdue"
+    assert overdue_age_label(3) == "3 days overdue"
