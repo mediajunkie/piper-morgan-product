@@ -20,7 +20,10 @@ where the mail id has the shape of a mail4 id: 26 characters of Crockford base32
 private, and HOST ruled out giving CI a token for it (01M9M48D9D). The seat-side commit
 hook does the existence lookup.
 
-Usage:  scripts/check_custody_trailer.py BASE..HEAD
+Usage:  scripts/check_custody_trailer.py [--repo DIR] BASE..HEAD
+        --repo DIR reads the commits from DIR's git repo; the guard lists still come from this
+        script's own tree. The pre-push hook loads this script from the guard clone, which does
+        not hold the pushed commits, so it passes the pushing tree (12-18, CIO).
 Exit:   0 every guard commit carries a well-formed trailer (or none touched a guard)
         1 at least one guard commit lacks one (each is listed)
         3 could not measure (bad range, git error): never read as a pass
@@ -91,9 +94,12 @@ def is_guard(path, listed):
     return path.startswith(HOOKS_DIR) or path in listed or bool(BASELINE.match(path))
 
 
+GIT_CWD = ROOT  # where commits are read; main() sets it from --repo
+
+
 def git(*args):
     return subprocess.run(
-        ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
+        ["git", *args], cwd=GIT_CWD, capture_output=True, text=True, check=True
     ).stdout
 
 
@@ -116,6 +122,11 @@ def commits_in(rng):
 
 
 def main(argv):
+    global GIT_CWD
+    argv = list(argv)
+    if len(argv) == 4 and argv[1] == "--repo":
+        GIT_CWD = Path(argv[2])
+        argv = [argv[0], argv[3]]
     if len(argv) != 2 or ".." not in argv[1]:
         print(__doc__.split("Usage:")[1].split("Exit:")[0].strip(), file=sys.stderr)
         return 3

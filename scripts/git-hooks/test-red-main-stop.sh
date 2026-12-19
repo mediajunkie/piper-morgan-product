@@ -247,5 +247,65 @@ push_as "$T" "$(git rev-parse HEAD)"; refused "M17 a failed run on the pushed ti
 push_as "$T"
 [ $rc -eq 0 ] && ok "M18 the same tip with the tested commit green: pushed" || bad "M18 rc=$rc: $out"
 
+# C1-C4: the custody-trailer check before a push lands (12-18). The seat gets the real checker and
+# the lists it reads; a guard commit is one under scripts/git-hooks/.
+REPO_ROOT="$(cd "$(dirname "$HOOK")/../.." && pwd)"
+if [ -f "$REPO_ROOT/scripts/check_custody_trailer.py" ]; then
+  git fetch -q origin; git checkout -q -B custody origin/main
+  stub 0 0
+  mkdir -p scripts/git-hooks .github/workflows
+  cp "$REPO_ROOT/scripts/check_custody_trailer.py" scripts/
+  cp "$REPO_ROOT/scripts/git-hooks/guard-files.txt" scripts/git-hooks/
+  cp "$REPO_ROOT/.github/workflows/lint.yml" .github/workflows/
+  CR="Custody-Read: 01M9M48D9DW2G8QF5G7DA8NAN3"
+  guard() { n=$((n+1)); echo "g$n" > "scripts/git-hooks/g$n"; git add "scripts/git-hooks/g$n"; git commit -qm "$1"; }
+  guard "guard change, no trailer"
+  out=$(git push origin HEAD:main 2>&1); rc=$?
+  [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "MISSING $(git rev-parse --short=10 HEAD)" && ok "C1 a guard commit without a trailer: refused, named" || bad "C1 rc=$rc: $out"
+  grep -q "outcome=custody-refused" "$log" && ok "C1 logged custody-refused" || bad "C1 log: $(lastlog)"
+  git commit -q --amend -m "guard change
+
+$CR"
+  if git push -q origin HEAD:main 2>/dev/null; then ok "C2 the same commit with a trailer: pushed"; else bad "C2 refused"; fi
+  git checkout -q -b side; guard "branch guard commit, no trailer"; git checkout -q custody
+  git merge -q --no-ff -m "merge side
+
+$CR" side
+  out=$(git push origin HEAD:main 2>&1); rc=$?
+  [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "MISSING" && ok "C3 a merge with the trailer on the merge only: refused (the 12-13 and 12-18 shape)" || bad "C3 rc=$rc: $out"
+  git reset -q --keep HEAD~1; git branch -q -D side
+  code
+  if git push -q origin HEAD:main 2>/dev/null; then ok "C4 a non-guard code push is unaffected"; else bad "C4 refused"; fi
+  # C6: a trailer whose id can't resolve: the 12-13 shape, an elided 10-character id. Like CI, the
+  # check reads the id's shape; a well-shaped id that names no mail is the commit hook's lookup.
+  guard "guard change
+
+Custody-Read: 01M9S60BDX"
+  out=$(git push origin HEAD:main 2>&1); rc=$?
+  [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "MISSING" && ok "C6 an elided trailer id (12-13's shape): refused" || bad "C6 rc=$rc: $out"
+  git reset -q --keep HEAD~1
+  # C7: a range that can't be measured says the same words each time and goes on (HOST 01MA5W1EYX).
+  git init -q --bare "$S/remote3.git"; guard "guard change to a new main
+
+$CR"
+  out=$(git push "$S/remote3.git" HEAD:main 2>&1); rc=$?
+  [ $rc -eq 0 ] && printf '%s' "$out" | grep -q "custody not measured" && ok "C7 unmeasurable range: 'custody not measured', push goes" || bad "C7 rc=$rc: $out"
+  grep -q "outcome=custody-unmeasured range=" "$log" && ok "C7 logged custody-unmeasured with the range only" || bad "C7 log: $(lastlog)"
+  git reset -q --keep HEAD~1
+  # C5: hooks loaded from a guard clone (item 10's route), which doesn't hold the pushed commits:
+  # the checker must read them from the pushing tree (--repo), or it can't measure and lets it by.
+  G="$S/guards"; mkdir -p "$G/scripts/git-hooks" "$G/.github/workflows"
+  cp "$HOOK" "$G/scripts/git-hooks/pre-push"; chmod +x "$G/scripts/git-hooks/pre-push"
+  cp scripts/check_custody_trailer.py scripts/main-ci-status.sh "$G/scripts/"
+  cp scripts/git-hooks/guard-files.txt "$G/scripts/git-hooks/"; cp .github/workflows/lint.yml "$G/.github/workflows/"
+  git config core.hooksPath "$G/scripts/git-hooks"
+  guard "guard change from a clone-hooked seat, no trailer"
+  out=$(git push origin HEAD:main 2>&1); rc=$?
+  [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "MISSING" && ok "C5 hooks from a guard clone: the pushed commit is read and refused" || bad "C5 rc=$rc: $out"
+  git reset -q --keep HEAD~1; git config --unset core.hooksPath
+else
+  bad "C no checker at $REPO_ROOT/scripts/check_custody_trailer.py"
+fi
+
 echo "RESULT: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
