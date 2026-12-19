@@ -2497,3 +2497,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2715	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Knowledge query route: a bad node type returns 500 instead of its 400 line	bug,owner:lead		COMPLETED
 2716	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Audit details: clear an old field from stored rows	owner:host		
 2717	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Four router operations ask a question the next turn cannot use (generate_content, prioritize, strategic_planning, learn_pattern)	owner:ppm		
+2718	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Conversational floor's signature says str where callers hold Optional[str]; two helpers typed Any to get round it	owner:lead		
