@@ -828,16 +828,22 @@ surfaces:
   effect: READ
   reads: recent commits of the resolved repository
   handler: services/intent/intent_service.py:IntentService._handle_analyze_commits
-  states: {verified: distinct, failed: conflated:verified, narrowed: distinct, not_performed: distinct, substituted: distinct}
+  states: {verified: distinct, failed: distinct, narrowed: distinct, not_performed: distinct, substituted: distinct}
   texts:
     verified: "No commits found in {repository} over the {timeframe}."
-    failed: same line
-  verdict: red
+    failed: rail_read_failure.RAIL_READ_FAILED_TEMPLATE via _activity_read_failed_result "I couldn't check your GitHub commits in {repository} just now, so I can't say what changed in the code. ..."
+  verdict: green
   notes: >-
-    GitHubMCPSpatialAdapter.get_recent_activity marks a read that did not happen with
-    read_failed ("no_credential" / "no_response"); _handle_generate_report checks it,
-    _handle_analyze_commits does not, so a failed read is "No commits found". The
-    repository is named (substituted distinct).
+    CORRECTED 2026-12-19 (Lead; Arch 01MA7TNTGAYYHHCPPHJEVYBHM2, HOST
+    01MA7TQZFKKX0M9DTAHD4MNQ2P): only the failed state and its text changed; the other
+    four states are as first read on 2026-10-23 and were not read again. This row was
+    written red in 4fe2f1f423 (10-23) with "_handle_analyze_commits does not [check
+    read_failed], so a failed read is 'No commits found'". The same day 9c906e48e4
+    added the check: right after get_recent_activity the handler calls
+    _activity_read_failed_result, which returns the failed-read template (or the
+    not-connected line when every failure is no_credential) with success False before
+    any commit is counted, and took this entry out of the forcing test's KNOWN_RED.
+    The row had been stale since. The repository is named (substituted distinct).
 
 - id: generate_report
   kind: rail
@@ -855,12 +861,19 @@ surfaces:
   effect: READ
   reads: recent activity of the resolved repository, reduced to metrics
   handler: services/intent/intent_service.py:IntentService._handle_analyze_data
-  states: {verified: distinct, failed: conflated:verified, narrowed: distinct, not_performed: distinct, substituted: distinct}
-  verdict: red
+  states: {verified: distinct, failed: distinct, narrowed: distinct, not_performed: distinct, substituted: distinct}
+  verdict: green
   notes: >-
-    Same activity read as analyze_commits, and read_failed is not checked, so a failed
-    read is computed as zero activity in the metrics templates. Shallow on the template
-    wording.
+    CORRECTED 2026-12-19 (Lead; Arch 01MA7RM36N991PJCWSME6T2PWZ, HOST
+    01MA7RJEDB7DNWN6CQ494E9R9Q): only the failed state changed, the other four are as
+    first read on 2026-10-23 and were not read again. This row was written red in
+    4fe2f1f423 (10-23) with "read_failed is not checked, so a failed read is computed
+    as zero activity". The same day 9c906e48e4 added the check: right after
+    get_recent_activity the handler calls _activity_read_failed_result, which returns
+    the failed-read reply (or the not-connected line for a missing credential) with
+    success False before any analysis runs, and took this entry out of the forcing
+    test's KNOWN_RED, so its Force row (absence "0 total activities") has had to pass
+    since. The row had been stale since.
 
 - id: local_git_status_query
   kind: rail

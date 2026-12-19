@@ -70,7 +70,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone, tzinfo
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
@@ -1767,14 +1767,52 @@ def _ordinal_index(text: str, n: int) -> Optional[int]:
     return None
 
 
-def _overdue_status(text: str, due_iso: List[Optional[str]]) -> Tuple[str, Optional[int]]:
-    """'the overdue one' -> ('bound', idx) when EXACTLY ONE candidate's
-    bound timestamp is in the past, ('ambiguous', None) when more than one
-    is, or ('none', None) when the word isn't present, no candidate carries
-    a timestamp, or none/multiple qualify — the status form simply doesn't
-    resolve this turn (never guessed)."""
+async def answer_day(user_id: Any, noun: Optional[str]) -> Tuple[Optional[date], Optional[tzinfo]]:
+    """Issue 2722 (Arch 01MA7QT5DTAMN916ZRJR8KKZ54): the person's today and zone
+    for "the overdue one", resolved on the ANSWER turn, once, by the async turn
+    that calls :func:`_resolve_pick_target`.
+
+    The pick record binds the candidates (the #846 carrier), not the clock: the
+    zone is no candidate, and today was never bound. So nothing is stored at arm
+    time and no arm path can forget it. ``(None, None)`` for any noun but
+    ``todo``: a reminder carries a time and keeps the instant comparison. An
+    unusable zone degrades to UTC, as on the other three surfaces (issue 2720)."""
+    if noun != "todo":
+        return None, None
+    zone: tzinfo = timezone.utc
+    try:
+        from zoneinfo import ZoneInfo
+
+        from services.utils.datetime_utils import user_timezone_name
+
+        zone = ZoneInfo(await user_timezone_name(user_id))
+    except Exception:  # silent-ok: an unusable or unknown zone degrades to UTC, never a dead turn
+        zone = timezone.utc
+    return datetime.now(timezone.utc).astimezone(zone).date(), zone
+
+
+def _overdue_status(
+    text: str,
+    due_iso: List[Optional[str]],
+    noun: Optional[str] = None,
+    user_today: Optional[date] = None,
+    user_zone: Optional[tzinfo] = None,
+) -> Tuple[str, Optional[int]]:
+    """'the overdue one' -> ('bound', idx) when EXACTLY ONE candidate is
+    overdue, ('ambiguous', None) when more than one is, or ('none', None) when
+    the word isn't present, no candidate carries a timestamp, or none
+    qualify — the status form simply doesn't resolve this turn (never guessed).
+
+    Issue 2722 (CXO's rule from 2720): for the ``todo`` noun "overdue" is the
+    due-day predicate (``temporal_utils.read_due_day``) against the person's
+    today and zone, so a to-do due today is not overdue. The caller passes both
+    (:func:`answer_day`); UTC is read if they are missing. Any other noun, or
+    none, keeps the instant comparison: a reminder is overdue once its moment
+    has passed."""
     if not _OVERDUE_WORD_RE.search(text):
         return "none", None
+    from services.intent_service.temporal_utils import read_due_day
+
     now = datetime.now(timezone.utc)
     overdue: List[int] = []
     for i, iso in enumerate(due_iso):
@@ -1786,7 +1824,12 @@ def _overdue_status(text: str, due_iso: List[Optional[str]]) -> Tuple[str, Optio
             continue
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=timezone.utc)
-        if dt < now:
+        if noun == "todo":
+            zone: tzinfo = user_zone or timezone.utc
+            today = user_today or now.astimezone(zone).date()
+            if read_due_day(dt, today, zone).bucket == "overdue":
+                overdue.append(i)
+        elif dt < now:
             overdue.append(i)
     if len(overdue) == 1:
         return "bound", overdue[0]
@@ -1868,7 +1911,12 @@ def _name_index(text: str, texts: List[str]) -> Tuple[str, Optional[int]]:
 
 
 def _resolve_pick_target(
-    text: str, texts: List[str], due_iso: List[Optional[str]]
+    text: str,
+    texts: List[str],
+    due_iso: List[Optional[str]],
+    noun: Optional[str] = None,
+    user_today: Optional[date] = None,
+    user_zone: Optional[tzinfo] = None,
 ) -> Tuple[str, Optional[int]]:
     """Bind an answer turn to exactly one candidate. Tries, in order: an
     ordinal/positional reference (unambiguous by construction, so it wins
@@ -1879,7 +1927,7 @@ def _resolve_pick_target(
     idx = _ordinal_index(text, len(texts))
     if idx is not None:
         return "bound", idx
-    status, idx = _overdue_status(text, due_iso)
+    status, idx = _overdue_status(text, due_iso, noun, user_today, user_zone)
     if status != "none":
         return status, idx
     return _name_index(text, texts)
@@ -1959,7 +2007,9 @@ async def _handle_pick_target_turn(
     noun = payload.get("clear_noun") or "reminder"
     original_message = payload.get("original_message") or ""
 
-    status, idx = _resolve_pick_target(text, texts, due_iso)
+    # Issue 2722: the person's today and zone, read here on the answer turn.
+    user_today, user_zone = await answer_day(user_id or payload.get("user_id"), noun)
+    status, idx = _resolve_pick_target(text, texts, due_iso, noun, user_today, user_zone)
 
     if status == "bound" and idx is not None and 0 <= idx < len(ids):
         logger.info("reminder_clear_pick_target_bound", index=idx, session_id=session_id)

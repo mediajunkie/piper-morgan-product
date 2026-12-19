@@ -60,12 +60,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone, tzinfo
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
 import structlog
 
-from services.intent_service.temporal_utils import read_due_day
+from services.intent_service.temporal_utils import due_day_of, read_due_day
 from services.utils.datetime_utils import ensure_utc
 
 logger = structlog.get_logger(__name__)
@@ -91,7 +91,15 @@ def _coerce_uuid(value: Any) -> Optional[UUID]:
 
 
 async def find_overdue_todos(todo_service, user_id: Any) -> List[Any]:
-    """The user's ACTIVE overdue todos, most-overdue first (earliest due date).
+    """The user's ACTIVE overdue todos, most-overdue first. See
+    :func:`overdue_todos_and_zone`, which also returns the zone it resolved."""
+    return (await overdue_todos_and_zone(todo_service, user_id))[0]
+
+
+async def overdue_todos_and_zone(todo_service, user_id: Any) -> Tuple[List[Any], tzinfo]:
+    """The user's ACTIVE overdue todos, most-overdue first (earliest due date),
+    and the zone they were read in (issue 2722: the offer's "was due" date is
+    the person's day, from the same single zone read).
 
     Owner-scoped via the same ``list_todos`` read every todo surface uses
     (#1493/#1532). Overdue = not completed, and its due day ended before the
@@ -103,7 +111,7 @@ async def find_overdue_todos(todo_service, user_id: Any) -> List[Any]:
     """
     user_uuid = _coerce_uuid(user_id)
     if user_uuid is None:
-        return []
+        return [], timezone.utc
     todos = await todo_service.list_todos(user_id=user_uuid, include_completed=False)
     now = datetime.now(timezone.utc)
     user_zone: tzinfo = timezone.utc
@@ -125,7 +133,7 @@ async def find_overdue_todos(todo_service, user_id: Any) -> List[Any]:
     # Every t in overdue has a due date (the filter above); ``or now`` is the
     # mypy-visible spelling of that fact, never a reachable fallback.
     overdue.sort(key=lambda t: ensure_utc(t.due_date) or now)
-    return overdue
+    return overdue, user_zone
 
 
 @dataclass(frozen=True)
@@ -137,12 +145,15 @@ class OverdueTodoOffer:
     offer: Dict[str, Any]
 
 
-def _due_phrase(todo: Any) -> str:
-    due = ensure_utc(getattr(todo, "due_date", None))
-    return f" (was due {due.date().isoformat()})" if due else ""
+def _due_phrase(todo: Any, user_zone: Optional[tzinfo] = None) -> str:
+    """Issue 2722: the date is the day the to-do was due on for this person
+    (``due_day_of``): an all-day row's own date, a timed row's local date. With
+    no zone it reads UTC, as before."""
+    day = due_day_of(getattr(todo, "due_date", None), user_zone or timezone.utc)
+    return f" (was due {day.isoformat()})" if day else ""
 
 
-def offer_question(todo: Any, more_overdue: int) -> str:
+def offer_question(todo: Any, more_overdue: int, user_zone: Optional[tzinfo] = None) -> str:
     """The closing copy. ALWAYS names its bound referent verbatim — the
     #1651 rule: never an unbound 'that todo'. With additional overdue todos
     the count is stated honestly (m-44: the denominator) and the question
@@ -151,12 +162,12 @@ def offer_question(todo: Any, more_overdue: int) -> str:
     if more_overdue > 0:
         plural = "todo is" if more_overdue == 1 else "todos are"
         return (
-            f'Also: your todo "{text}" is overdue{_due_phrase(todo)}, and '
+            f'Also: your todo "{text}" is overdue{_due_phrase(todo, user_zone)}, and '
             f"{more_overdue} more {plural} overdue behind it. "
             f'Want me to mark "{text}" done? (yes/no)'
         )
     return (
-        f'Also: your todo "{text}" is overdue{_due_phrase(todo)}. '
+        f'Also: your todo "{text}" is overdue{_due_phrase(todo, user_zone)}. '
         "Want me to mark that overdue todo done? (yes/no)"
     )
 
@@ -166,6 +177,7 @@ def build_overdue_todo_offer(
     session_id: Optional[str],
     todo: Any,
     more_overdue: int = 0,
+    user_zone: Optional[tzinfo] = None,
 ) -> Optional[OverdueTodoOffer]:
     """Build the bound closing offer, or None when it cannot be armed:
 
@@ -181,7 +193,7 @@ def build_overdue_todo_offer(
         return None
     text = getattr(todo, "text", "") or "(untitled)"
     summary = f'mark the overdue todo "{text}" done'
-    question = offer_question(todo, more_overdue)
+    question = offer_question(todo, more_overdue, user_zone)
     return OverdueTodoOffer(
         question=question,
         offer={
