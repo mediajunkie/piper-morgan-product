@@ -71,15 +71,15 @@ class TestHandleStrategicPlanning:
             },
         )
 
+        floor_result = MagicMock(name="floor_result")
+        intent_service._handle_unknown_intent = AsyncMock(return_value=floor_result)
+
         result = await intent_service._handle_strategic_planning(intent, workflow_id="test_wf")
 
-        # Should fail validation
-        assert result.success is False
-        assert result.requires_clarification is True
-        assert result.clarification_type == "planning_type_required"
-        assert (
-            "planning type" in result.message.lower() or "planning_type" in result.message.lower()
-        )
+        # 2717 (Arch 01MA67KCNR): nothing writes planning_type, so a missing type
+        # hands the turn to the general reply instead of a dead-end line.
+        intent_service._handle_unknown_intent.assert_awaited_once_with(intent, None, None, None)
+        assert result is floor_result
 
     @pytest.mark.asyncio
     async def test_strategic_planning_missing_goal(self, intent_service):
@@ -406,16 +406,15 @@ class TestHandlePrioritization:
             },
         )
 
+        floor_result = MagicMock(name="floor_result")
+        intent_service._handle_unknown_intent = AsyncMock(return_value=floor_result)
+
         result = await intent_service._handle_prioritization(intent, workflow_id="test_wf")
 
-        # Should fail validation
-        assert result.success is False
-        assert result.requires_clarification is True
-        assert result.clarification_type == "prioritization_type_required"
-        assert (
-            "prioritization type" in result.message.lower()
-            or "prioritization_type" in result.message.lower()
-        )
+        # 2717 (Arch 01MA67KCNR): nothing writes prioritization_type, so a missing
+        # type hands the turn to the general reply instead of a dead-end line.
+        intent_service._handle_unknown_intent.assert_awaited_once_with(intent, None, None, None)
+        assert result is floor_result
 
     @pytest.mark.asyncio
     async def test_prioritization_missing_items(self, intent_service):

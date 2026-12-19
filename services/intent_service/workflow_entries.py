@@ -3276,7 +3276,9 @@ def register_default_workflows() -> None:
     # _rank_items_by_score) and returns the ranking as a message. No router,
     # DB, or session writes anywhere in its body.
     prioritization_entry = WorkflowEntry(
-        entry_point=_make_query_dispatch_entry_point("_handle_prioritization"),
+        entry_point=_make_query_dispatch_entry_point(
+            "_handle_prioritization", pass_session_id=True, pass_user_id=True
+        ),
         effect=EffectClass.READ,
         description="Prioritization via action dispatch (#1124)",
         requires_context=["intent", "intent_service"],
@@ -3299,7 +3301,9 @@ def register_default_workflows() -> None:
     # all of which READ repo metrics and return generated TEXT in the result
     # message. Nothing is written to GitHub, Notion, disk, or DB.
     generate_content_entry = WorkflowEntry(
-        entry_point=_make_query_dispatch_entry_point("_handle_generate_content"),
+        entry_point=_make_query_dispatch_entry_point(
+            "_handle_generate_content", pass_session_id=True, pass_user_id=True
+        ),
         effect=EffectClass.READ,
         description="Content generation via action dispatch (#1124)",
         requires_context=["intent", "intent_service"],
@@ -4865,7 +4869,9 @@ def register_default_workflows() -> None:
         ),
         (
             _qentry(
-                _make_query_dispatch_entry_point("_handle_strategic_planning"),
+                _make_query_dispatch_entry_point(
+                    "_handle_strategic_planning", pass_session_id=True, pass_user_id=True
+                ),
                 "strategic-planning via action dispatch",
                 # effect: READ — despite "create_plan": _handle_strategic_planning
                 # builds an in-memory plan dict (_create_issue_resolution_plan)
@@ -4886,7 +4892,9 @@ def register_default_workflows() -> None:
         ),
         (
             _qentry(
-                _make_query_dispatch_entry_point("_handle_learn_pattern"),
+                _make_query_dispatch_entry_point(
+                    "_handle_learn_pattern", pass_session_id=True, pass_user_id=True
+                ),
                 "learn-pattern via action dispatch",
                 # effect: READ — despite "learn": _handle_learn_pattern fetches
                 # historical data and computes patterns in memory
