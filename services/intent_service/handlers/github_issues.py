@@ -20,7 +20,6 @@ from services.intent.intent_service import (
     _MAX_LIST_QUALIFIER_CHARS,
     LIST_COUNT_CAP_LINE,
     IntentProcessingResult,
-    _is_pr_item,
     _RepoRouteKwargs,
     _router_unapplied_keys,
     _unapplied_sentences,
@@ -30,6 +29,7 @@ from services.intent_service.chat_helpers import (
     _principal_from_intent,
 )
 from services.intent_service.conversation_context import build_recent_history
+from services.intent_service.handlers.github_common import _is_pr_item
 from services.intent_service.issue_write_gate import (
     CLOSE_ISSUE_NUMBER_ASK,
     COMMENT_ISSUE_NUMBER_ASK,
@@ -3482,3 +3482,63 @@ async def handle_update_issue(
             context="updating that issue",
             error_type="GitHubError",
         )
+
+
+def _mark_last_create(
+    session_id: Optional[str], user_id: Optional[str], *, refused_repo: Optional[str]
+) -> None:
+    """#2205: record this session's last issue create as refused (its repo) or
+    landed (None) on the owner-scoped conversation context. No session, no mark."""
+    if not session_id:
+        return
+    from services.intent_service.conversation_context import get_or_create_context
+
+    get_or_create_context(session_id, user_id=user_id).last_create_refused_repo = refused_repo
+
+
+def _last_create_refused_repo(session_id: Optional[str], user_id: Optional[str]) -> Optional[str]:
+    """#2205: the repo of this session's last create when GitHub refused it, else None."""
+    if not session_id:
+        return None
+    from services.intent_service.conversation_context import get_or_create_context
+
+    return get_or_create_context(session_id, user_id=user_id).last_create_refused_repo
+
+
+def _extract_search_terms(message: str, action: str) -> str:
+    """
+    Extract search terms from a close/reopen message by stripping command words.
+
+    Args:
+        message: The original user message
+        action: 'close' or 'reopen'
+
+    Returns:
+        Cleaned search string for fuzzy matching against issue titles
+    """
+    import re as _re
+
+    text = message.lower().strip()
+    # Strip common command words and filler
+    strip_words = [
+        "close",
+        "reopen",
+        "re-open",
+        "issue",
+        "the",
+        "that",
+        "this",
+        "please",
+        "can",
+        "you",
+        "a",
+        "an",
+        "my",
+        "our",
+        "it",
+    ]
+    for word in strip_words:
+        text = _re.sub(rf"\b{word}\b", "", text)
+    # Collapse whitespace
+    text = _re.sub(r"\s+", " ", text).strip()
+    return text

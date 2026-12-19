@@ -16,7 +16,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from services.intent.intent_service import _is_pr_item
+from services.intent_service.handlers.github_common import _is_pr_item
 
 _ROUTER = "services.integrations.github.github_integration_router.GitHubIntegrationRouter"
 
