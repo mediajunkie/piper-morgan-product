@@ -41,6 +41,20 @@ _NEGATED = [
     "the ones that aren't overdue",
     "the one that's no longer overdue",
     "the one that was never overdue",
+    # PPM 12-19 (01MA82S25BFBBK63CVSHSEH24P): exclusions before the word
+    "anything but the overdue one",
+    "except the overdue one",
+    "other than the overdue one",
+    "besides the overdue one",
+    "all but the overdue one",
+    "the first, but not the overdue one",
+    "not that one, the overdue one isn't it",
+    # ... and a negator straight after it
+    "overdue? no",
+    "the overdue one? no",
+    "the overdue one? nope",
+    "the overdue one is not it",
+    "the overdue one isnt the one",
     "the one that isn’t overdue",
 ]
 _ASKS = [
@@ -51,6 +65,9 @@ _ASKS = [
     "not sure, the overdue one",
     "I don't know. The overdue one",
     "the overdue one, not the other one",
+    "the overdue one?",
+    "no, the overdue one",
+    "the overdue one. No rush",
 ]
 
 
@@ -149,6 +166,29 @@ async def test_delete_pick_the_overdue_one_still_binds():
 # ---------------------------------------------------------------------------
 # The write path (HOST): a stored "complete" default, through process_intent
 # ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "answer",
+    ["anything but the overdue one", "except the overdue one", "the overdue one? no"],
+)
+async def test_excluding_answer_with_stored_complete_default_writes_nothing(
+    answer,
+    live_service,
+    monkeypatch,
+    pref_store,
+    todo_boundary,  # noqa: F811
+):
+    """PPM's added acceptance: the exclusion phrasings carry the same harm as the
+    negated ones, so they get the same write-path pin."""
+    sid = "e2e-2724-excluding"
+    _seed_verb_default(pref_store, "complete")
+    await _arm_pick_target(monkeypatch, live_service, sid, todo_boundary)
+    result = await live_service.process_intent(message=answer, session_id=sid, user_id=_USER)
+    assert todo_boundary["completed"] == [] and todo_boundary["deleted"] == []
+    assert result.message.startswith("Still not sure which one")
+    assert _NONE_LINE not in result.message
 
 
 @pytest.mark.asyncio

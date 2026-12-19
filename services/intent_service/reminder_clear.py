@@ -1666,14 +1666,21 @@ _ORDINAL_WORD_RE = re.compile(r"\b(" + "|".join(_ORDINAL_WORDS) + r"|last)\b", r
 # SAME shape-detection precedent as the module's own named-target regexes,
 # just over digits instead of quoted text.
 _NUMERIC_ORDINAL_RE = re.compile(r"#\s*(\d+)\b|\b(\d+)(?:st|nd|rd|th)?\b")
-# The status word, with an optional negator shortly before it in the same clause.
-# Issue 2724 (Arch 12-19): "the one that isn't overdue", "not the overdue one", "no
-# longer overdue" do not ask for the overdue state, so the status form must not bind
-# on them. The window stops at a comma or sentence end: "not sure, the overdue one"
-# still asks. One pattern, so the word test and its negation cannot drift apart.
+# The status word, with an optional negator or excluder shortly before it in the same
+# clause, or a "? no" straight after it. Issue 2724 (Arch 12-19; exclusions and the
+# trailing form, PPM 12-19): "the one that isn't overdue", "not the overdue one",
+# "no longer overdue", "anything but the overdue one", "except the overdue one",
+# "the overdue one? no" do not ask for the overdue state, so the status form must not
+# bind on them. The leading window stops at a comma or sentence end: "not sure, the
+# overdue one" still asks. One pattern, so the word test and its negation cannot
+# drift apart.
 _OVERDUE_WORD_RE = re.compile(
-    r"(?P<neg>(?:\b(?:not|never|no\s+longer|isnt|arent|wasnt|werent)\b|n['\u2019]t\b)"
-    r"[^.!?,;]{0,20}?)?\boverdue\b",
+    r"(?P<neg>(?:\b(?:not|never|no\s+longer|isnt|arent|wasnt|werent"
+    r"|except|excluding|besides|other\s+than|apart\s+from|aside\s+from"
+    r"|(?:anything|everything|all|any)\s+but)\b|n['\u2019]t\b)"
+    r"[^.!?,;]{0,20}?)?\boverdue\b"
+    r"(?P<neg_after>(?:\s+(?:one|ones|todo|to-do|reminder|item)s?)?\s*"
+    r"(?:\?\s*(?:no|nope|not)\b|(?:is|was|are)(?:\s+not\b|n['\u2019]?t\b)))?",
     re.IGNORECASE,
 )
 
@@ -1682,10 +1689,10 @@ def _asks_for_overdue(text: str) -> bool:
     """The answer names the overdue state and does not negate it. The ONE word test
     behind both :func:`_overdue_status` (what binds) and :func:`none_overdue` (the
     2723 line), so the two cannot disagree. Issue 2724: code only shrinks what it
-    binds (ADR-080). Any negated mention makes the answer not an ask; it is never
-    resolved to the complement and takes the ordinary ask-again."""
+    binds (ADR-080). Any negated or excluded mention makes the answer not an ask; it is
+    never resolved to the complement and takes the ordinary ask-again."""
     mentions = list(_OVERDUE_WORD_RE.finditer(text))
-    return bool(mentions) and not any(m.group("neg") for m in mentions)
+    return bool(mentions) and not any(m.group("neg") or m.group("neg_after") for m in mentions)
 
 
 _WORD_RE = re.compile(r"[a-z0-9']+")
