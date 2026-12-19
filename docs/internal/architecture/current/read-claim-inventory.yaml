@@ -1011,11 +1011,15 @@ surfaces:
 - id: strategic_planning
   kind: rail
   effect: READ
-  reads: nothing stored; builds a plan from the request
+  reads: nothing stored; hands the turn to the general reply
   handler: services/intent/intent_service.py:IntentService._handle_strategic_planning
   states: {verified: n/a, failed: n/a, narrowed: n/a, not_performed: n/a, substituted: n/a}
   verdict: exempt
-  reason: builds a plan from the request's own goal and timeframe; no read of the user's data
+  reason: hands the turn to the general reply (2717); reads nothing stored
+  notes: >-
+    2026-12-19 (2580 group D, 2717): the in-request plan building (sprint plan, feature
+    roadmap, issue-resolution plan) was removed; nothing wrote the planning_type it
+    required. No stored read ever existed.
 
 - id: learn_pattern
   kind: rail

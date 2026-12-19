@@ -92,6 +92,8 @@ _SESSION = "sess-1595-flip1"
 # exact-string pins are now `_LEGACY_ANSWER_PREFIX` prefix checks
 # (`_handle_local_git_status_query`'s message always starts "You're on"
 # unless `status.error` is set, which it is not in a real git worktree).
+# Issue 2721 (2026-12-19): "deterministic within one run" did not hold on a host
+# where other worktrees fetch mid-test; `_fixed_git_status` below now fixes the read.
 _MSG = "are we behind upstream at all"
 _OP = "local_git_status_query"
 _LEGACY_ANSWER_PREFIX = "You're on"
@@ -141,6 +143,31 @@ def _registry_reset():
     ProcessRegistry.reset_instance()
     yield
     ProcessRegistry.reset_instance()
+
+
+@pytest.fixture(autouse=True)
+def _fixed_git_status(monkeypatch):
+    """Issue 2721: the handler's git read is a fixed snapshot in this file.
+
+    The same-handler comparison calls the real handler twice. On a host where
+    other worktrees fetch all day, ``origin/main`` can move between the two
+    calls and the "behind" count with it (seen 2026-12-19: 26 against 28), so a
+    test of routing failed on the state of the checkout. The sibling file
+    ``test_inversion_multi_intent_unit4_1595.py`` already fixes the read the
+    same way. The assertions are unchanged: same message, same action.
+    """
+    from services.integrations.local_git.inspector import LocalGitInspector, LocalGitStatus
+
+    snapshot = LocalGitStatus(
+        current_branch="fixture-branch-2721",
+        is_clean=True,
+        uncommitted_files_count=0,
+        untracked_files_count=0,
+        commits_ahead=0,
+        commits_behind=3,
+        upstream="origin/main",
+    )
+    monkeypatch.setattr(LocalGitInspector, "get_status", lambda self: snapshot)
 
 
 @pytest.fixture(autouse=True)
