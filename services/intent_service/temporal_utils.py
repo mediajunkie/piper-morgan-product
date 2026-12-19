@@ -11,8 +11,9 @@ Future: MUX LLM integration will handle complex natural language dates.
 
 import re
 import string
-from datetime import datetime, timedelta, timezone
-from typing import Optional, Tuple
+from datetime import date, datetime, timedelta, timezone, tzinfo
+from datetime import time as dt_time
+from typing import NamedTuple, Optional, Tuple
 
 
 def _anchor_now(user_timezone: Optional[str] = None) -> datetime:
@@ -501,6 +502,71 @@ def read_due_date(due: str, user_timezone: Optional[str] = None) -> Optional[dat
             return None
         when = _anchor_now(user_timezone)
     return datetime(when.year, when.month, when.day, tzinfo=timezone.utc)
+
+
+class DueDayReading(NamedTuple):
+    """What :func:`read_due_day` says about one to-do's due date.
+
+    ``bucket`` is one of ``"none"``, ``"overdue"``, ``"due_today"``, ``"due_this_week"``,
+    ``"later"``. ``days_overdue`` is the number of calendar days the due day lies before
+    the person's today: 1 or more when the bucket is ``"overdue"``, 0 otherwise.
+    ``all_day`` says the value was read as an all-day date. ``past_due`` is True only for a
+    timed value due today whose moment has passed, and only when the caller passed ``now``
+    (the attention list's "due earlier today", issue 1999).
+    """
+
+    bucket: str
+    days_overdue: int
+    all_day: bool
+    past_due: bool
+
+
+def read_due_day(
+    due: Optional[datetime],
+    user_today: date,
+    user_zone: tzinfo,
+    now: Optional[datetime] = None,
+) -> DueDayReading:
+    """Issue 2720 (CXO's rule, Arch's shape): which day a to-do is due on, read against
+    the person's today. The one predicate for "overdue" and "due today" on every surface.
+
+    A to-do is overdue only after the end of its due day on the person's clock; on the
+    day itself it is due today. The due day is read in one of two ways:
+
+    - All-day: a value at exactly 00:00:00 UTC. Its day is its own UTC date. Since issue
+      2524 an all-day due date is stored as the named date at 00:00 UTC
+      (``read_due_date`` above), never as local midnight converted to UTC, and the to-do
+      page reads it back the same way (``formatDueDate`` in ``templates/todos.html``).
+    - Timed: any other value. Its day is its local date in ``user_zone``.
+
+    Known ambiguity, accepted (Arch, issue 2720): a timed value that falls exactly on
+    midnight UTC is read as all-day. Issue 2524 and ``formatDueDate`` make the same
+    reading, so the page and this predicate agree about such a row.
+
+    Naive values are taken as UTC, as ``ensure_utc`` does. The due day before
+    ``user_today`` is overdue (``days_overdue`` is the day difference, so "0 days overdue"
+    cannot occur), equal is due today, 1 to 7 days ahead is this week, beyond that later.
+
+    Pure: it never reads the clock or the database. The caller resolves ``user_today``
+    and ``user_zone`` once (``user_timezone_name``, degrading to UTC when the zone is
+    unusable) and passes ``now`` only when it wants ``past_due``.
+    """
+    if due is None:
+        return DueDayReading("none", 0, False, False)
+    due_utc = (
+        due.replace(tzinfo=timezone.utc) if due.tzinfo is None else due.astimezone(timezone.utc)
+    )
+    all_day = due_utc.time() == dt_time(0, 0)
+    due_day = due_utc.date() if all_day else due_utc.astimezone(user_zone).date()
+    delta = (due_day - user_today).days
+    if delta < 0:
+        return DueDayReading("overdue", -delta, all_day, False)
+    if delta == 0:
+        past_due = bool(now is not None and not all_day and due_utc < now)
+        return DueDayReading("due_today", 0, all_day, past_due)
+    if delta <= 7:
+        return DueDayReading("due_this_week", 0, all_day, False)
+    return DueDayReading("later", 0, all_day, False)
 
 
 # #2091 (CXO 2026-10-19, Arch's shape): a day the parser cannot read must never fall
