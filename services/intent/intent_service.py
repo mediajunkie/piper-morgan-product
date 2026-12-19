@@ -7289,8 +7289,11 @@ class IntentService:
         """
         Handle general data analysis requests.
 
-        Analyzes repository data and returns structured insights based on data_type.
-        Supports: repository_metrics, activity_trends, contributor_stats
+        Reads the resolved repository's recent activity and returns its metrics
+        (``_analyze_repository_metrics``). 2580 group D (2026-12-19): the two other
+        analyses (activity trends, contributor stats) and the ``data_type`` context
+        key that chose between them were removed; nothing a served turn does could
+        set the key, so every turn already ran this one.
 
         GREAT-4D Phase 2C: Third ANALYSIS handler - FULLY IMPLEMENTED
         Issue #1641: the 'repository not specified' dead-end consults the
@@ -7333,24 +7336,6 @@ class IntentService:
                     requires_clarification=True,
                     clarification_type="repository_required",
                 )
-            data_type = intent.context.get("data_type", "repository_metrics")
-
-            # Validate data_type
-            supported_types = ["repository_metrics", "activity_trends", "contributor_stats"]
-            if data_type not in supported_types:
-                return IntentProcessingResult(
-                    success=False,
-                    message=f"Cannot analyze data: unsupported data type '{data_type}'. Supported types: {', '.join(supported_types)}",
-                    intent_data={
-                        "category": intent.category.value,
-                        "action": intent.action,
-                        "data_type": data_type,
-                    },
-                    workflow_id=workflow_id,
-                    requires_clarification=True,
-                    clarification_type="unsupported_data_type",
-                )
-
             # Get timeframe parameters
             days = intent.context.get("days", 7)
             timeframe = intent.context.get("timeframe", f"last {days} days")
@@ -7359,7 +7344,7 @@ class IntentService:
             # #1646: the resolved repository reaches the fetch — the analysis
             # names {repository}, so the query must be scoped to it (m-43).
             github_service = GitHubDomainService()
-            self.logger.info(f"Analyzing {data_type} for {repository} (last {days} days)")
+            self.logger.info(f"Analyzing repository metrics for {repository} (last {days} days)")
             activity = await github_service._github_agent.get_recent_activity(
                 days=days, repository=repository, user_id=_principal_from_intent(intent)
             )
@@ -7373,19 +7358,9 @@ class IntentService:
             if _failed is not None:
                 return _failed
 
-            # Route to appropriate analysis helper
-            if data_type == "repository_metrics":
-                result_data = self._analyze_repository_metrics(
-                    activity, repository, days, timeframe, intent
-                )
-            elif data_type == "activity_trends":
-                result_data = self._analyze_activity_trends(
-                    activity, repository, days, timeframe, intent
-                )
-            elif data_type == "contributor_stats":
-                result_data = self._analyze_contributor_stats(
-                    activity, repository, days, timeframe, intent
-                )
+            result_data = self._analyze_repository_metrics(
+                activity, repository, days, timeframe, intent
+            )
 
             # #2270: a read that happened is recorded, so a later turn may state it.
             from services.intent_service.conversation_context import record_read
@@ -7395,11 +7370,7 @@ class IntentService:
                 _principal_from_intent(intent),
                 "analyze_repository",
                 str(repository),
-                {
-                    "repository_metrics": "its issues, pull requests and milestones",
-                    "activity_trends": "its recent activity",
-                    "contributor_stats": "its contributors",
-                }.get(data_type, "its activity"),
+                "its issues, pull requests and milestones",
             )
 
             # Return success
@@ -7472,177 +7443,6 @@ class IntentService:
                 "issues_closed_count": issues_closed_count,
                 "activity_distribution": distribution,
             },
-        }
-
-        return {"message": message, "intent_data": intent_data}
-
-    def _analyze_activity_trends(
-        self, activity: Dict[str, Any], repository: str, days: int, timeframe: str, intent: Intent
-    ) -> Dict[str, Any]:
-        """
-        Analyze activity trends from activity data.
-
-        Helper method for _handle_analyze_data.
-        Returns dict with 'message' and 'intent_data' keys.
-        """
-        # Extract counts
-        commits = activity.get("commits", [])
-        prs = activity.get("prs", [])
-        issues_created = activity.get("issues_created", [])
-        issues_closed = activity.get("issues_closed", [])
-
-        commit_count = len(commits)
-        pr_count = len(prs)
-        issues_created_count = len(issues_created)
-        issues_closed_count = len(issues_closed)
-        total_activity = commit_count + pr_count + issues_created_count + issues_closed_count
-
-        # Analyze trends
-        trends = {}
-        insights = []
-
-        # Most active type
-        activity_types = {
-            "commits": commit_count,
-            "prs": pr_count,
-            "issues_created": issues_created_count,
-            "issues_closed": issues_closed_count,
-        }
-        most_active = max(activity_types, key=activity_types.get) if total_activity > 0 else "none"
-        trends["most_active_type"] = most_active
-
-        # Issue closure rate
-        total_issue_activity = issues_created_count + issues_closed_count
-        if total_issue_activity > 0:
-            closure_rate = (issues_closed_count / total_issue_activity) * 100
-            trends["issue_closure_rate"] = round(closure_rate, 1)
-            insights.append(f"Issue closure rate: {round(closure_rate, 1)}%")
-
-        # Commit velocity
-        if days > 0:
-            commit_velocity = commit_count / days
-            trends["commit_velocity"] = f"{round(commit_velocity, 1)} commits/day"
-            insights.append(f"Commit velocity: {round(commit_velocity, 1)} commits/day")
-
-        # PR activity
-        if pr_count > 0:
-            trends["pr_activity"] = f"{pr_count} PRs updated"
-            insights.append(f"Active PR development ({pr_count} PRs)")
-
-        # Most active insight
-        if total_activity > 0:
-            insights.insert(
-                0, f"Most active in {most_active} ({activity_types[most_active]} total)"
-            )
-
-        # Build message
-        message = f"Analyzed activity trends for {repository} over {timeframe}: {total_activity} total activities, most active in {most_active}"
-
-        # Build intent_data
-        intent_data = {
-            "category": intent.category.value,
-            "action": intent.action,
-            "confidence": intent.confidence,
-            "repository": repository,
-            "data_type": "activity_trends",
-            "timeframe": timeframe,
-            "days": days,
-            "metrics": {
-                "total_activity_count": total_activity,
-                "commits_count": commit_count,
-                "prs_count": pr_count,
-                "issues_created_count": issues_created_count,
-                "issues_closed_count": issues_closed_count,
-            },
-            "trends": trends,
-            "insights": insights,
-        }
-
-        return {"message": message, "intent_data": intent_data}
-
-    def _analyze_contributor_stats(
-        self, activity: Dict[str, Any], repository: str, days: int, timeframe: str, intent: Intent
-    ) -> Dict[str, Any]:
-        """
-        Analyze contributor statistics from activity data.
-
-        Helper method for _handle_analyze_data.
-        Returns dict with 'message' and 'intent_data' keys.
-        """
-        commits = activity.get("commits", [])
-        prs = activity.get("prs", [])
-        issues_created = activity.get("issues_created", [])
-        issues_closed = activity.get("issues_closed", [])
-
-        # Analyze commit authors
-        commit_authors = {}
-        for commit in commits:
-            # Try to get author from commit data structure
-            author = commit.get("author", "Unknown")
-            # Handle nested author structure
-            if isinstance(author, dict):
-                author = author.get("name", "Unknown")
-            # Also try commit.commit.author.name
-            if author == "Unknown":
-                commit_data = commit.get("commit", {})
-                author_info = commit_data.get("author", {})
-                author = author_info.get("name", "Unknown")
-            commit_authors[author] = commit_authors.get(author, 0) + 1
-
-        # Analyze PR authors
-        pr_authors = {}
-        for pr in prs:
-            author = pr.get("author", "Unknown")
-            pr_authors[author] = pr_authors.get(author, 0) + 1
-
-        # Analyze issue authors (created and closed)
-        issue_authors = {}
-        for issue in issues_created + issues_closed:
-            author = issue.get("author", "Unknown")
-            issue_authors[author] = issue_authors.get(author, 0) + 1
-
-        # Get unique contributors
-        all_contributors = set()
-        all_contributors.update(commit_authors.keys())
-        all_contributors.update(pr_authors.keys())
-        all_contributors.update(issue_authors.keys())
-
-        # Build insights
-        insights = []
-        total_contributors = len(all_contributors)
-        insights.append(
-            f"{total_contributors} total contributor{'s' if total_contributors != 1 else ''} across all activities"
-        )
-
-        if commit_authors:
-            top_committer = max(commit_authors, key=commit_authors.get)
-            insights.append(
-                f"{top_committer} is most active committer ({commit_authors[top_committer]} commits)"
-            )
-
-        if len(all_contributors) > 1:
-            insights.append("Collaboration across commits, PRs, and issues")
-
-        # Build message
-        message = f"Analyzed contributor stats for {repository} over {timeframe}: {total_contributors} total contributor{'s' if total_contributors != 1 else ''}"
-
-        # Build intent_data
-        intent_data = {
-            "category": intent.category.value,
-            "action": intent.action,
-            "confidence": intent.confidence,
-            "repository": repository,
-            "data_type": "contributor_stats",
-            "timeframe": timeframe,
-            "days": days,
-            "metrics": {
-                "total_contributors": total_contributors,
-                "commit_authors": len(commit_authors),
-                "pr_authors": len(pr_authors),
-                "issue_authors": len(issue_authors),
-            },
-            "contributors": {"commits": commit_authors, "prs": pr_authors, "issues": issue_authors},
-            "insights": insights,
         }
 
         return {"message": message, "intent_data": intent_data}
