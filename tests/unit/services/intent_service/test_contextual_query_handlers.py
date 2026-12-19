@@ -1074,7 +1074,7 @@ class TestAttentionReplyShape1985b:
         list line AND the attention item's detail."""
         from zoneinfo import ZoneInfo
 
-        from services.intent.intent_service import _overdue_age_label
+        from services.intent_service.handlers.attention import _overdue_age_label
 
         assert _overdue_age_label(1) == "1 day overdue"
         assert _overdue_age_label(2) == "2 days overdue"
