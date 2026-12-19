@@ -28,13 +28,14 @@ not prompt-prefix-based.
 """
 
 import string
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone, tzinfo
 from typing import Any, Dict, List, Optional, Tuple
 
 import structlog
 
 from services.intent_service.context_cache import ContextCache
-from services.utils.datetime_utils import ensure_utc, utc_now
+from services.intent_service.temporal_utils import read_due_day
+from services.utils.datetime_utils import ensure_utc, user_timezone_name, utc_now
 
 logger = structlog.get_logger()
 
@@ -254,48 +255,24 @@ def _mark_reminders_mentioned(session_id: Optional[str], reminders: List[str]) -
     _SESSION_REMINDER_MENTIONS.setdefault(sid, set()).update(reminders)
 
 
-def _compute_deadline_proximity(due_date: Optional[datetime]) -> str:
+def _compute_deadline_proximity(
+    due_date: Optional[datetime], user_today: date, user_zone: tzinfo
+) -> str:
     """
     #951: Bucket a due_date into a proximity label for floor context.
 
-    Returns one of:
-    - "none": no due_date
-    - "overdue": due_date is in the past
-    - "due_today": due_date is today (before end of day, not yet past)
-    - "due_this_week": due in the next 1-7 days
-    - "later": due > 7 days out
+    Returns one of "none", "overdue", "due_today", "due_this_week", "later".
 
-    #1573 (time audit F5, #1491 pattern): both sides normalized aware-UTC.
-    The previous naive `datetime.now()` raised TypeError against the
-    timestamptz-aware due_date every real todo row carries, which was
-    warning-swallowed upstream — the user's pending todos silently
-    vanished from floor context. "Today" is the UTC day until a per-user
-    timezone exists (audit root cause; #586 territory).
+    Issue 2720 (CXO's rule, Arch's shape): the bucket comes from the one shared
+    predicate, ``temporal_utils.read_due_day``, against the person's today on
+    their own clock. A to-do is overdue only after the end of its due day; on
+    the day itself it is due today. The caller resolves ``user_today`` and
+    ``user_zone`` once per gather (``_resolve_user_today``), never per to-do.
     """
-    if due_date is None:
-        return "none"
-
-    due = ensure_utc(due_date)
-    if (
-        due is None
-    ):  # ensure_utc is None-in-None-out; guarded above, narrowed here for mypy and for honesty if the guard ever moves
-        return "none"
-    now = utc_now()
-    if due < now:
-        return "overdue"
-
-    end_of_today = now.replace(hour=23, minute=59, second=59, microsecond=999999)
-    if due <= end_of_today:
-        return "due_today"
-
-    end_of_week = now + timedelta(days=7)
-    if due <= end_of_week:
-        return "due_this_week"
-
-    return "later"
+    return read_due_day(due_date, user_today, user_zone).bucket
 
 
-def _todo_to_dict(todo: Any) -> Dict[str, Any]:
+def _todo_to_dict(todo: Any, user_today: date, user_zone: tzinfo) -> Dict[str, Any]:
     """
     #951: Serialize a Todo-like object into the floor context dict shape.
 
@@ -308,8 +285,25 @@ def _todo_to_dict(todo: Any) -> Dict[str, Any]:
         "text": todo.text,
         "priority": getattr(todo, "priority", "medium"),
         "due_date": due_date.isoformat() if due_date else None,
-        "deadline_proximity": _compute_deadline_proximity(due_date),
+        "deadline_proximity": _compute_deadline_proximity(due_date, user_today, user_zone),
     }
+
+
+async def _resolve_user_today(user_id: Any) -> Tuple[date, tzinfo]:
+    """Issue 2720: the person's today and zone for the due-day labels, resolved once.
+
+    The zone comes from ``user_timezone_name``, the getter the attention handler and
+    the standup offer read; an unusable zone degrades to UTC, as the attention
+    handler's does. Today is read from the module's ``utc_now`` on that clock.
+    """
+    zone: tzinfo = timezone.utc
+    try:
+        from zoneinfo import ZoneInfo
+
+        zone = ZoneInfo(await user_timezone_name(user_id))
+    except Exception:  # silent-ok: an unusable or unknown zone degrades to UTC, never a dead turn
+        zone = timezone.utc
+    return utc_now().astimezone(zone).date(), zone
 
 
 def _counts_by_source(items: List[Dict[str, Any]]) -> Dict[str, int]:
@@ -1840,8 +1834,10 @@ class ContextAssembler:
                 # floor had no basis to say "your list is empty" and improvised
                 # conversation-scoped hedges instead (PM live 2026-08-09).
                 return {"pending_todos": [], "pending_todo_count": 0}
+            # Issue 2720: the person's today and zone, once for every to-do below.
+            user_today, user_zone = await _resolve_user_today(user_id)
             return {
-                "pending_todos": [_todo_to_dict(t) for t in pending[:10]],
+                "pending_todos": [_todo_to_dict(t, user_today, user_zone) for t in pending[:10]],
                 "pending_todo_count": len(pending),
             }
         except Exception as e:
