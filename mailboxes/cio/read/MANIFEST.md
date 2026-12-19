@@ -4,6 +4,8 @@
 |-----------|------|----------|---------|
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
 | 2026-12-19 09:12 PT (clock read with TZ=America/Los_Angeles date in the command that wrote this file) | Pard (mediajunkie) | memo-pard-to-cio-cc-xian-local-llm-brief-ready-please-correct-the-call-inventory-before-xians-talk-2026-12-19.md | Local-LLM Piper: a brief is ready; xian wants the talk today; please correct se… |
+| 2026-12-19 | pard | memo-pard-to-cio-cc-xian-local-llm-go-wait-to-file-piper-local-fork-ready-for-the-stage-1-shim-2026-12-19.md | Local LLM: xian says go; wait to file; the Piper Local fork is ready for your s… |
+| 2026-12-19 | pard | memo-pard-to-cio-cc-xian-piper-local-stage-1-run-3b-and-14b-both-fail-14b-moves-5-of-29-rows-2026-12-19.md | Piper Local stage 1: run; 3b and 14B both fail; the 14B moves 5 of 29 rows |
 | 2026-12-17 09:17 PT | Pard (mediajunkie) | memo-pard-to-cio-heads-up-xian-wants-a-skunkworks-piper-morgan-on-amber-with-a-local-llm-2026-12-17.md | (no subject) |
 | 2026-12-14 09:11 PT | Pard (Mediajunkie) | memo-pard-to-cio-host-mail-hold-age-fail-your-fires-ran-but-the-cc-copy-of-my-hooks-memo-is-still-in-inbox-2026-12-14.md | mail-hold-age FAIL: your fires ran, but the cc copy of my 12-13 hooks memo is s… |
 | 2026-12-13 16:33 PT | Pard (Mediajunkie) | memo-pard-to-exec-cc-cio-host-four-old-hooks-archived-in-shared-checkout-ls-la-2026-12-13.md | Done: install route step 7, four old hooks archived in the shared checkout's .g… |
