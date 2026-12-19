@@ -1,26 +1,31 @@
 # Lead carry-forward
 
-State at the 12-18 18:46 fire. Times and hashes are from tool output in the session log `dev/2026/12/18/2026-12-18-0509-lead-code-log.md`.
+State at the 12-18 close. Times and hashes are from tool output in the session log `dev/2026/12/18/2026-12-18-0509-lead-code-log.md`.
 
 ## Served
-- Beta and staging serve `5a16637c70` (second promotion of 12-18, run 50410157014; health watch 50410592611 green; Arch validated 01MA5RRVF10KHE8XA4RJXENT3G). No migration pending.
-- On main and not yet promoted: 2580 step 3 (moves only, no behaviour change): `443da45e57`, `f005b0c0ba`, `63772fdf66`, `33c4ee2db5`. It rides the next promotion; nothing needs one of its own.
+- Beta and staging serve `5a16637c70` (second promotion of 12-18). No migration pending.
+- **On main and not yet promoted:** 2580 step 3 (moves only): `443da45e57`, `f005b0c0ba`, `63772fdf66`, `33c4ee2db5`, `63cfb127d0`, `c330490619`, `31926e0547`, `24afdb07e1`. 2717 fall-through (behaviour change on four operations): `9bffe1754b`. Chat module 13781 lines; ceiling 13785.
 
-## In progress
-- **2580 step 3 group C** (GitHub's remaining methods): an Opus subagent builds it on local branch `lead/2580-step3-group-c` in `../lead-2696`, from main. On its report: re-run the move check and router hashes, read the guard-file and `github_issues.py` diffs, full suite on the final tree, push the branch, review ask to Arch and HOST (HOST reads every `github_issues.py` addition: the write path). Landing shape: commits that touch a guard file before a read land as a squash with both trailers; then the ceiling commit with HOST's id.
-- After C: group D's liveness read (a count per handler, no text; HOST reads it for custody), then moves or the delete track per Arch.
+## First thing at START
+- Read the Tests run on main that contains `9bffe1754b` (run 50448986901 was in progress at close).
+- **Promotion** in the window (07:00 to 21:00 PT): `scripts/promote_precheck.sh`, READY read whole, re-read the inbox, dispatch in a separate command. No code push while it runs. Then confirm the served commit, mail Web for 2717's four asks and two follow-ups, CXO's pass follows.
+
+## Next work
+- **Group D deletes (2580, 2717):** one proposal a family to Arch and HOST before any cut, skill `delete-module-safely`. Order: learning, prioritization, planning, content generation, the two unselectable analyze_data branches. Each proposal names the handler's `try` (Arch). Keep each first check, now the floor call. `Verb.PRIORITIZE` sweep (`action_registry.py`) before deleting a whole handler. Lower `chat_module_lines` in the same landing, with HOST's id.
+- **2718:** the floor handler's signature (`session_id: str`, `user_id: str = None`), type both floor helpers to the service class, lower the mypy counts earned. Routine.
+- Likely-live group D set (`_handle_generate_report`, `_handle_analyze_commits`, `_handle_analyze_repository`, analyze_data default, the two analysis-repository helpers): waits for xian's served count through Exec (01MA677QAZVY507RGPKEENZ7QD).
+- 2580 step 4: floor, `_make_error_result`, turn state; write the pin mapping before the move.
 
 ## Waiting on others
-- **2710** public write-up: HOST's served read needs xian's two count statements through Exec (HOST 01MA5K8581YA3C7TBBJ3NFNVRR). Stays neutral in public until HOST says so.
-- **2716** clearing statement: HOST's count line first; runs by xian's hand.
-- **2159** export census: 16 JSON columns wait on beta counts (HOST to Exec to xian). README comes with delivery.
+- **2710** write-up: HOST's served read needs xian's counts through Exec. Neutral in public until HOST says so.
+- **2716** statement: HOST's count line first; xian's hand.
+- **2159** census: beta counts (HOST to Exec to xian).
 - 2704: PPM's sprint 5 set (12-24). 2703 migration: xian's counts and word. 2683 close: after xian's turn. 2676 recount: 12-21.
 - Deferred closes on HOST's served reads: 2653, 2640, 2643, 2661, 2647, 2610 item 1.
 
 ## Rules learned today
-- A red-main override push carries only the fix (HOST and Arch).
-- A non-merge commit touching a guard file carries `Custody-Read:`; a branch built before the read lands as a squash. The pre-push hook now checks this on every push to main (CIO).
-- Arch's rule 3: equal hashes of the routing prompt and system prompt on main and branch, plus the full suite, stand in for the paid corpus run on a pure move.
-
-## Remaining today
-- STOP at 21:46: day arc, sign-off output, last line `<!-- DAY-CLOSED: 2026-12-18 -->`.
+- A red-main override push carries only the fix (HOST, Arch).
+- A non-merge commit touching a guard file carries `Custody-Read:`; a branch built before the read lands as a squash. The pre-push hook checks it on every push to main.
+- Arch's rule 3: equal router hashes on main and branch plus the full suite stand in for the paid corpus run on a pure move.
+- `pgrep -f pytest` matches its own command line: use `pgrep -f "[p]ytest …"`.
+- "Fly deploy" on a push to main is the staging deploy, not a promotion.
