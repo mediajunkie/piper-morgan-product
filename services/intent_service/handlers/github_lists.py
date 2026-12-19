@@ -16,13 +16,13 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Optional
 
 from services.domain.models import Intent
-from services.intent.intent_service import (
-    IntentProcessingResult,
+from services.intent.intent_service import IntentProcessingResult
+from services.intent_service.chat_helpers import _principal_from_intent
+from services.intent_service.handlers.github_common import (
+    _is_pr_item,
     _router_unapplied_keys,
     _unapplied_sentences,
 )
-from services.intent_service.chat_helpers import _principal_from_intent
-from services.intent_service.handlers.github_common import _is_pr_item
 from services.intent_service.list_remainder import compose_capped_list, page_floor
 from services.intent_service.not_performed import NOT_PERFORMED_KEY, NotPerformed
 from services.mcp.consumer.github_adapter import github_degrade_reply

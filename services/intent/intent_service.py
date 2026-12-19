@@ -489,62 +489,9 @@ LIST_COUNT_CAP_LINE = "I can show up to {cap} at a time, so this is the first {c
 _UNAPPLIED_UNNAMED = "\x00unnamed"
 
 
-def _unapplied_sentences(unhonoured: List[str], repo_unresolved: Optional[str]) -> str:
-    """#2186 (CXO): the sentence(s) naming what the read could not apply, or ''."""
-    parts: List[str] = []
-    named = [q for q in unhonoured if q != _UNAPPLIED_UNNAMED]
-    if named:
-        joined = " and ".join(named)
-        pronoun = "them" if len(named) > 1 else "it"
-        parts.append(LIST_UNAPPLIED_LINE.format(qualifiers=joined, pronoun=pronoun))
-    if len(named) < len(unhonoured):
-        # Something was asked that neither a word nor a value can name honestly.
-        parts.append(LIST_UNAPPLIED_PART_LINE)
-    if repo_unresolved:
-        parts.append(LIST_REPO_UNRESOLVED_LINE.format(name=repo_unresolved))
-    return " ".join(parts)
-
-
 # #2186 Open 1 (Arch 12:29 10-28, E4): keys the search rail already satisfies on
 # every read, so naming them would be noise, not honesty.
 _LIST_RAIL_SATISFIED_KEYS = frozenset({"sort", "order"})
-
-
-def _router_unapplied_keys(intent, applied: "frozenset[str]") -> List[str]:
-    """#2186 Open 1: every ``inversion_args`` key a list read did NOT apply, named.
-
-    ``applied`` is the set of keys the handler consumes (the issues read:
-    milestone, label, state, repo, count, limit; the PR read today: none).
-    Rail-satisfied keys (sort, order) are skipped. The user's own phrase is
-    quoted when every word of the value occurs in their message (the #1976
-    guard); otherwise the entry is the unnamed sentinel and the sentence says
-    "part of that" (CXO 12:34: a field name is never the user's word, and an
-    LLM-written value never reaches the user). Nothing is dropped without a word.
-    """
-    args = (intent.context or {}).get("inversion_args")
-    if not isinstance(args, dict):
-        return []
-    from services.onboarding.portfolio_service import user_said_every_word
-
-    message = getattr(intent, "original_message", None) or (intent.context or {}).get(
-        "original_message"
-    )
-    named: List[str] = []
-    for key in args:
-        if not isinstance(key, str) or key in applied or key in _LIST_RAIL_SATISFIED_KEYS:
-            continue
-        raw = args.get(key)
-        if key == "state" and isinstance(raw, str) and raw.strip().lower() == "open":
-            # Arch 15:29 10-28: both rails read open items; "open" is satisfied,
-            # not unapplied (else the PR rail would say it couldn't apply "open").
-            continue
-        shown = None
-        if isinstance(raw, str) and raw and len(raw) <= _MAX_LIST_QUALIFIER_CHARS:
-            # CXO 12:34: the user's phrase, quoted; the router's field name is
-            # never user-facing. A value the user did not say is not quoted either.
-            shown = user_said_every_word(raw, message)
-        named.append(f'"{shown}"' if shown else _UNAPPLIED_UNNAMED)
-    return named
 
 
 _LIST_ISSUES_APPLIED_KEYS = frozenset({"milestone", "label", "state", "repo", "count", "limit"})
@@ -5911,35 +5858,14 @@ class IntentService:
         return await handle_list_issues_query(self, intent, workflow_id, session_id)
 
     async def _resolve_router_bare_repo(self, user_id: Optional[str], name: str) -> Optional[str]:
-        """#2186: the router named a repo without its owner (``piper-morgan-product``).
-        Search needs ``owner/name``. Resolve through the same lookup #1944 uses
-        (``_bare_repo_hits``: registry, default repo, connected account); exactly one
-        hit applies, anything else is None and the handler names the repo as a
-        qualifier it could not apply (several hits would need the user's word)."""
-        if not user_id or not name:
-            return None
-        try:
-            hits = await self._bare_repo_hits(user_id, name)
-        except Exception as e:  # silent-ok: logged; the handler names the unapplied repo
-            self.logger.warning("bare_repo_resolve_failed", error=str(e))
-            return None
-        if hits and len(hits) == 1:
-            return hits[0]
-        return None
+        from services.intent_service.handlers.github_common import _resolve_router_bare_repo
+
+        return await _resolve_router_bare_repo(self, user_id, name)
 
     async def _user_default_repo_or_none(self, user_id: Optional[str]) -> Optional[str]:
-        """#2194: the user's default repo (the user-scoped store, no env fallback)
-        for a milestone header whose items named no repository; None on any miss."""
-        if not user_id:
-            return None
-        try:
-            from services.integrations.github.repo_resolver import get_user_default_repo
+        from services.intent_service.handlers.github_common import _user_default_repo_or_none
 
-            repo = await get_user_default_repo(UUID(str(user_id)))
-        except Exception as e:  # silent-ok: logged; the header then omits the repo
-            self.logger.warning("issue_header_default_repo_failed", error=str(e))
-            return None
-        return repo if isinstance(repo, str) and "/" in repo else None
+        return await _user_default_repo_or_none(self, user_id)
 
     async def _default_repo_open_issue_count(
         self, user_id: Optional[str]
