@@ -2491,8 +2491,8 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2709	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Domain Todo still carries the unused shared_with field and its helpers (follow-up to 2707)	owner:ppm		
 2710	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Audit table row linkage: follow-up from the 2159 writer reads	owner:host		
 2711	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Stored preferences: three writers that do not do what they appear to (found in the 2159 trace)	bug,owner:ppm		
-2712	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Knowledge routes: input limits	owner:arch		
+2712	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Knowledge routes: input limits	owner:arch		COMPLETED
 2714	OPEN	Fast Follow		Knowledge graph after Production: design a writer, or retire the read routes and tables	owner:ppm		
 2713	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Flaky on main: test_state_transition_timing compares a wall-clock time to a fixed bar	bug,owner:arch		COMPLETED
-2715	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Knowledge query route: a bad node type returns 500 instead of its 400 line	bug,owner:lead		
+2715	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Knowledge query route: a bad node type returns 500 instead of its 400 line	bug,owner:lead		COMPLETED
 2716	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Audit details: clear an old field from stored rows	owner:host		
