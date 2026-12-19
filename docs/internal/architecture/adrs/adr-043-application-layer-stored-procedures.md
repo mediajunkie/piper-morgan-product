@@ -4,7 +4,7 @@ number: 43
 title: "Application-Layer Stored Procedures Pattern"
 status: "Accepted"
 valid_from: "2025-11-22"
-last_updated: "2026-08-29"
+last_updated: "2026-12-19"
 ---
 
 # ADR-043: Application-Layer Stored Procedures Pattern
@@ -191,6 +191,8 @@ class IntentService:
 - Analysis handlers: `_handle_analysis_intent()`, `_handle_analyze_data()`
 - Strategy handlers: `_handle_strategic_planning()`, `_handle_prioritization()`
 - Learning handlers: `_handle_learn_pattern()`, `_handle_learning_intent()`
+
+> **Superseded in part (2026-12-19, Arch, issue 2580 group D).** `_handle_learn_pattern()`, `_handle_prioritization()` and `_handle_strategic_planning()` no longer follow this pattern. Each is now its signature and one hand-off to the general reply (issue 2717), with no validate, prepare or execute steps. The code they ran was removed because no served turn could reach it: learning in `b3261bfc5a`, prioritization in `a5e28f30d4`, planning in `bb06a30503`. The pattern itself stands for the handlers that still do work.
 
 ---
 
