@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-12-18 21:33 PT (21:33 STOP), appended 12-19 `06:34` START; the current block is the last one.
+**Last rewritten**: 2026-12-19 15:34 PT (15:33 WORK); the current block is the last one.
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -127,3 +127,15 @@ each issue before placing. State the denominator when reporting.
   - Cuts 1 and 2 and 2720 are on main, not promoted. Cut 3 is built and waits on Arch and HOST.
   - PPM product reads sent: proposal 2 (01MA7EGYR8) and proposal 3 (01MA7GSMGW).
   - Watch: Web's 2720 served reads on 12-19 and 12-20 (CXO's bar 01MA7F4X3M and 01MA7F6A4W).
+
+## Now (12-19 15:34, 15:33 WORK). Adds to the 12-18 block above; the log `dev/2026/12/19/2026-12-19-0634-ppm-code-log.md` holds the day.
+- Plan Total 417 = gh 417 = heading sum. Map artifact v439 `1797719525-50af`. Closed and marked today: 2717, 2719, 2721, 2718 (not planned, superseded by 2725).
+- Marks owed when each closes (check 0 unchecked rows and board Done first):
+  - 2720, 2722, 2723: the 12-20 served reads, then CXO.
+  - 2724: on beta `3f4a0395e9`; the 12-19 half passed (CXO 01MA88NZNA); the 12-20 half is owed.
+  - 2725: build passed by Arch and HOST; Lead lands it after a whole unit run. Then promotion, then Web's served check per PPM 01MA8A659G (two session-less posts, sidebar, delete, one web chat turn). PPM's condition is in decisions.log, 12-19 14:32.
+  - Also open: 2710, 2698, 2716.
+- 2063 packet: PW27 moves to BACKED on Web's served read of /privacy (xian's go 01MA8ACR3D; Web pushes website `e8ae559`). DPAs and SCC are backed, with the condition that Vercel stays on Pro (PW33). support@ is answered (xian is its one reader). Still pending: xian's word on the 14 days (Exec asked).
+- Thu 12-24: sprint 5's set (weigh 2704) and the board checkbook.
+- xian items via Exec: the 1.0 scope line; 2439 wording; the Iteration field; 2267's steps; the 2683 turn.
+

@@ -78,3 +78,4 @@ OWED-CLOSED[key: served-2717-read]: 2026-12-19 passed Web's six replies on fa286
 OWED-CLOSED[key: served-2723-12-19]: passed Web's 12-19 read in 01MA84RH5A1AA7R07VRBBE1Y5A; 12-20 row rides with served-2722-read.
 OWED-CLOSED[key: read-2063-privacy-retention]: 2026-12-19 xian's toggle is ON; ON form passed and sent to Web in 01MA89CD7V4FQRR8D6YQH9CDKJ. Next: read Web's served /privacy paragraph (key served-2063-privacy, to web, by trigger: Web's landing after xian's go on the website push).
 | served-2063-privacy | Filed 2026-12-19 | OWED[key: served-2063-privacy; to: web; by: trigger: Web's landing of the /privacy retention paragraph after xian's go]: I read the served paragraph against the text in 01MA89CD7V4FQRR8D6YQH9CDKJ and that 2 years is gone. |
+OWED-CLOSED[key: served-2063-privacy]: 2026-12-19 served /privacy paragraph read by me (curl) and passed; website main e8ae559.
