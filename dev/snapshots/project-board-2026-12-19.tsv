@@ -2500,3 +2500,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2718	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Conversational floor's signature says str where callers hold Optional[str]; two helpers typed Any to get round it	owner:lead		
 2719	OPEN	Production	PROD-INFRA - Infra & Security Hardening	CONSCIOUSNESS-ORPHANS: formatters left without a production caller by the group D deletes	owner:arch		
 2720	OPEN	Production	PROD-HONESTY - Failed Reads Say So	General reply calls a to-do overdue on the day it is due	owner:lead		
+2721	OPEN	Production	PROD-INFRA - Infra & Security Hardening	A unit test compares two live git status reads and fails when another worktree fetches mid-test	owner:lead		
+2722	OPEN	Production	PROD-HONESTY - Failed Reads Say So	"The overdue one" in a to-do clear pick still compares the stored instant (2720 follow-up)	owner:lead		
