@@ -25,18 +25,16 @@ from services.intent.intent_service import (
     IntentProcessingResult,
 )
 from services.intent_service.chat_helpers import _principal_from_intent
-from services.intent_service.temporal_utils import read_due_day
+from services.intent_service.temporal_utils import overdue_age_label, read_due_day
 
 if TYPE_CHECKING:
     from services.intent.intent_service import IntentService
 
 
-def _overdue_age_label(days: int) -> str:
-    """#2001 (CXO, alpha 6e48d9ebb2 2026-10-13): the overdue age in words —
-    "1 day overdue", otherwise "N days overdue" — one source for BOTH the
-    Today: list line and the attention item's detail, which had disagreed
-    ("(1 days overdue)" in the list, "1 day overdue" in the floor prose)."""
-    return f"{days} day overdue" if days == 1 else f"{days} days overdue"
+# #2001: the overdue age in words. Issue 2722 moved the function to
+# ``temporal_utils.overdue_age_label`` so the general reply's to-do lines use the
+# same words; the name stays bound here for this handler and its tests.
+_overdue_age_label = overdue_age_label
 
 
 async def handle_attention_query(

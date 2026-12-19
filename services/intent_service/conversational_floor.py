@@ -37,6 +37,7 @@ from services.intent_service.capability_answer import (
 from services.intent_service.conduct_layer import CONDUCT_LAYER
 from services.intent_service.floor_listed_records import listed_records_event
 from services.intent_service.scope_guard import apply_scope_guard
+from services.intent_service.temporal_utils import overdue_age_label
 from services.intent_service.unarmed_offer import detect_offer_questions, enforce_armed_offers
 from services.intent_service.unrun_query_action import MARKER as UNRUN_QUERY_MARKER
 from services.intent_service.unrun_query_action import directive_for as unrun_directive_for
@@ -1996,9 +1997,16 @@ class ConversationalFloor:
                     text = t.get("text", "(untitled)") if isinstance(t, dict) else str(t)
                     if isinstance(t, dict):
                         proximity = t.get("deadline_proximity", "none")
-                        due = t.get("due_date")
+                        # Issue 2722: the person's due DAY, never the raw UTC
+                        # instant (the model restates what it is given), and the
+                        # age in attention's words where there is one.
+                        due = t.get("due_day") or t.get("due_date")
                         if proximity == "overdue":
-                            lines.append(f"    • Pending todo (OVERDUE, was due {due}): {text}")
+                            days_over = int(t.get("days_overdue") or 0)
+                            age_part = f", {overdue_age_label(days_over)}" if days_over > 0 else ""
+                            lines.append(
+                                f"    • Pending todo (OVERDUE, was due {due}{age_part}): {text}"
+                            )
                         elif proximity == "due_today":
                             lines.append(f"    • Pending todo (due today): {text}")
                         elif proximity == "due_this_week":
