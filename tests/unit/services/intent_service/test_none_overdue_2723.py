@@ -189,3 +189,31 @@ async def test_clear_pick_two_overdue_never_says_none():
     out, acted, _ = await _clear_turn(_TWO_OVERDUE, "the overdue one")
     assert out is not None
     assert _NONE_LINE not in out["message"]
+
+
+# ---------------------------------------------------------------------------
+# CXO's pin (01MA8025FJKXHT9DZVYJ04HRB7): a negated answer with overdue candidates
+# ---------------------------------------------------------------------------
+
+_NEGATED = "the one that isn't overdue"
+
+
+def test_negated_answer_with_overdue_candidates_is_not_none_overdue():
+    assert _none(_NEGATED, _ONE_OVERDUE) is False
+    assert _none(_NEGATED, _TWO_OVERDUE) is False
+
+
+@pytest.mark.asyncio
+async def test_delete_pick_negated_answer_with_two_overdue_takes_the_ordinary_ask_again():
+    out, bound, _ = await _delete_turn(_TWO_OVERDUE, _NEGATED)
+    bound.assert_not_awaited()
+    assert out["message"].startswith("Still not sure which to-do you mean")
+    assert _NONE_LINE not in out["message"]
+
+
+@pytest.mark.asyncio
+async def test_clear_pick_negated_answer_with_two_overdue_takes_the_ordinary_ask_again():
+    out, acted, _ = await _clear_turn(_TWO_OVERDUE, _NEGATED)
+    acted.assert_not_awaited()
+    assert out["message"].startswith("Still not sure which one")
+    assert _NONE_LINE not in out["message"]
