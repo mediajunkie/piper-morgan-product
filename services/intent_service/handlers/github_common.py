@@ -5,8 +5,10 @@ handlers and the chat module all read it. Moved out of ``services/intent/intent_
 without a change to any body: each function here was an ``IntentService`` method, and the method is
 now a one-line delegator that passes itself as ``svc``. A helper reads from ``svc`` only what the
 method read from ``self``, and its readers still reach it through the method.
-The exception is a module-level function of the chat module (``_is_pr_item``): it moves here
-whole, with no delegator, and its importers import it from here.
+The exception is a module-level function of the chat module (``_is_pr_item``,
+``_unapplied_sentences``, ``_router_unapplied_keys``): it moves here whole, with no delegator, and
+its importers import it from here. A constant such a helper reads stays defined in the chat module
+and is imported from there (Arch 01MA66178C0RHDM05JVEFN1VT4, the ``handlers/calendar.py`` shape).
 
 For a test: the names imported below are bound here at import. To replace one for these helpers,
 patch it on this module (``services.intent_service.handlers.github_common``), not on the chat
@@ -19,8 +21,22 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 from uuid import UUID
 
 from services.domain.models import Intent
-from services.intent.intent_service import IntentProcessingResult
-from services.intent_service.not_performed import NOT_PERFORMED_KEY, NotPerformed
+from services.intent.intent_service import (
+    _GATE_FAILED_STALE_BY_ACTION,
+    _GITHUB_WRITE_GATE_ACTIONS,
+    _LIST_RAIL_SATISFIED_KEYS,
+    _MAX_LIST_QUALIFIER_CHARS,
+    _UNAPPLIED_UNNAMED,
+    LIST_REPO_UNRESOLVED_LINE,
+    LIST_UNAPPLIED_LINE,
+    LIST_UNAPPLIED_PART_LINE,
+    IntentProcessingResult,
+)
+from services.intent_service.not_performed import (
+    NOT_PERFORMED_KEY,
+    NotPerformed,
+    mark_not_performed,
+)
 from services.shared_types import IntentCategory
 
 if TYPE_CHECKING:
@@ -351,4 +367,143 @@ def _offer_status_close_clarification(
         },
         workflow_id=None,
         requires_clarification=True,
+    )
+
+
+def _unapplied_sentences(unhonoured: List[str], repo_unresolved: Optional[str]) -> str:
+    """#2186 (CXO): the sentence(s) naming what the read could not apply, or ''."""
+    parts: List[str] = []
+    named = [q for q in unhonoured if q != _UNAPPLIED_UNNAMED]
+    if named:
+        joined = " and ".join(named)
+        pronoun = "them" if len(named) > 1 else "it"
+        parts.append(LIST_UNAPPLIED_LINE.format(qualifiers=joined, pronoun=pronoun))
+    if len(named) < len(unhonoured):
+        # Something was asked that neither a word nor a value can name honestly.
+        parts.append(LIST_UNAPPLIED_PART_LINE)
+    if repo_unresolved:
+        parts.append(LIST_REPO_UNRESOLVED_LINE.format(name=repo_unresolved))
+    return " ".join(parts)
+
+
+def _router_unapplied_keys(intent, applied: "frozenset[str]") -> List[str]:
+    """#2186 Open 1: every ``inversion_args`` key a list read did NOT apply, named.
+
+    ``applied`` is the set of keys the handler consumes (the issues read:
+    milestone, label, state, repo, count, limit; the PR read today: none).
+    Rail-satisfied keys (sort, order) are skipped. The user's own phrase is
+    quoted when every word of the value occurs in their message (the #1976
+    guard); otherwise the entry is the unnamed sentinel and the sentence says
+    "part of that" (CXO 12:34: a field name is never the user's word, and an
+    LLM-written value never reaches the user). Nothing is dropped without a word.
+    """
+    args = (intent.context or {}).get("inversion_args")
+    if not isinstance(args, dict):
+        return []
+    from services.onboarding.portfolio_service import user_said_every_word
+
+    message = getattr(intent, "original_message", None) or (intent.context or {}).get(
+        "original_message"
+    )
+    named: List[str] = []
+    for key in args:
+        if not isinstance(key, str) or key in applied or key in _LIST_RAIL_SATISFIED_KEYS:
+            continue
+        raw = args.get(key)
+        if key == "state" and isinstance(raw, str) and raw.strip().lower() == "open":
+            # Arch 15:29 10-28: both rails read open items; "open" is satisfied,
+            # not unapplied (else the PR rail would say it couldn't apply "open").
+            continue
+        shown = None
+        if isinstance(raw, str) and raw and len(raw) <= _MAX_LIST_QUALIFIER_CHARS:
+            # CXO 12:34: the user's phrase, quoted; the router's field name is
+            # never user-facing. A value the user did not say is not quoted either.
+            shown = user_said_every_word(raw, message)
+        named.append(f'"{shown}"' if shown else _UNAPPLIED_UNNAMED)
+    return named
+
+
+async def _resolve_router_bare_repo(
+    svc: "IntentService", user_id: Optional[str], name: str
+) -> Optional[str]:
+    """#2186: the router named a repo without its owner (``piper-morgan-product``).
+    Search needs ``owner/name``. Resolve through the same lookup #1944 uses
+    (``_bare_repo_hits``: registry, default repo, connected account); exactly one
+    hit applies, anything else is None and the handler names the repo as a
+    qualifier it could not apply (several hits would need the user's word)."""
+    if not user_id or not name:
+        return None
+    try:
+        hits = await svc._bare_repo_hits(user_id, name)
+    except Exception as e:  # silent-ok: logged; the handler names the unapplied repo
+        svc.logger.warning("bare_repo_resolve_failed", error=str(e))
+        return None
+    if hits and len(hits) == 1:
+        return hits[0]
+    return None
+
+
+async def _user_default_repo_or_none(svc: "IntentService", user_id: Optional[str]) -> Optional[str]:
+    """#2194: the user's default repo (the user-scoped store, no env fallback)
+    for a milestone header whose items named no repository; None on any miss."""
+    if not user_id:
+        return None
+    try:
+        from services.integrations.github.repo_resolver import get_user_default_repo
+
+        repo = await get_user_default_repo(UUID(str(user_id)))
+    except Exception as e:  # silent-ok: logged; the header then omits the repo
+        svc.logger.warning("issue_header_default_repo_failed", error=str(e))
+        return None
+    return repo if isinstance(repo, str) and "/" in repo else None
+
+
+def _github_gate_failed(
+    svc: "IntentService", rf, action: str, verb: str
+) -> "IntentProcessingResult":
+    """#2151 (Arch 10-24 16:49): ``is_available()`` raised, so the credential check
+    itself failed (a stale or misconfigured connection, or a store that didn't
+    answer). Said as that, never as "GitHub isn't connected"."""
+    from services.mcp.consumer.connector import DegradationReason
+
+    if rf.reason is DegradationReason.STALE_TOKEN:
+        # CXO 10-24 17:39: "isn't working anymore" is true for expired, revoked and stale.
+        # Issue 2437 (Arch 09:05): close and reopen say the same fact as the
+        # close/reopen gate, so they return its constants; every other action keeps
+        # the line built from its verb, unchanged.
+        message = rf.gate_stale_line(verb, _GATE_FAILED_STALE_BY_ACTION.get(action))
+        if action == "create_issue":
+            # Issue 2411 (CXO 11-22): this reply can answer "add a task to …".
+            from services.intent_service.write_confirm_words import (
+                ISSUE_NOT_WORKING_TODO_HINT,
+            )
+
+            message = f"{message} {ISSUE_NOT_WORKING_TODO_HINT}"
+    else:
+        # CXO 10-24 17:39: the house tail; a write gate also says nothing was changed,
+        # which holds because every gate runs before any write starts.
+        changed = " Nothing was changed." if action in _GITHUB_WRITE_GATE_ACTIONS else ""
+        message = (
+            f"I couldn't check your GitHub connection just now, so I can't {verb} yet."
+            f"{changed} Try again in a moment; if it keeps failing, tell us."
+        )
+        if action == "create_issue":
+            # Issue 2411 (CXO 11-22, 01M82HRJC4): the same last sentence here.
+            from services.intent_service.write_confirm_words import ISSUE_TODO_HINT
+
+            message = f"{message} {ISSUE_TODO_HINT}"
+    svc.logger.warning("github_gate_failed", action=action, reason=rf.reason_code, detail=rf.detail)
+    return IntentProcessingResult(
+        success=False,
+        message=message,
+        # Issue 2437 (Arch 09:06): a degrade under 2188, so it carries the
+        # not-performed marker. Not said-instead: it was already success=False.
+        intent_data=mark_not_performed(
+            {
+                "category": "query",
+                "action": action,
+                "context": {"read_failed": rf.reason_code, "detail": rf.detail},
+            },
+            NotPerformed.DEGRADED,
+        ),
     )
