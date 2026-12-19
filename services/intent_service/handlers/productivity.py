@@ -13,7 +13,7 @@ chat module (Arch, 2026-12-14).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict, Optional
 
 from services.database.session_factory import AsyncSessionFactory
 from services.domain.models import Intent
