@@ -11,12 +11,19 @@ is written and no new context is built; the floor's own formality and trust defa
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Optional
+
+if TYPE_CHECKING:
+    from services.domain.models import Intent
+    from services.intent.intent_service import IntentProcessingResult, IntentService
 
 
 async def floor(
-    service: Any, intent: Any, session_id: Optional[str], user_id: Optional[str]
-) -> Any:
+    service: IntentService,
+    intent: Intent,
+    session_id: str,
+    user_id: Optional[str],
+) -> IntentProcessingResult:
     """Log ``cold_operation_routed_to_floor`` (action name only, never the turn's text) and
     return the conversational floor for this turn."""
     service.logger.info("cold_operation_routed_to_floor", action=intent.action)

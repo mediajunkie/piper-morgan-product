@@ -25,9 +25,13 @@ The two sentences a person reads are CXO's and are pinned by
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 from services.intent_service import floored_action_audit
+
+if TYPE_CHECKING:
+    from services.domain.models import Intent
+    from services.intent.intent_service import IntentProcessingResult, IntentService
 
 # The key on ``intent.context`` and on the floor's ``domain_context``.
 MARKER = "unrun_query_action"
@@ -127,8 +131,11 @@ def listed_and_total(domain_context: Any) -> tuple[int, int]:
 
 
 async def floor(
-    service: Any, intent: Any, session_id: Optional[str], user_id: Optional[str]
-) -> Any:
+    service: IntentService,
+    intent: Intent,
+    session_id: str,
+    user_id: Optional[str],
+) -> IntentProcessingResult:
     """The QUERY floor site's hand-off: marks the turn when its action is in no
     vocabulary, then calls the conversational floor exactly as before."""
     if floored_action_audit.outside_vocabulary(intent.action):
@@ -136,5 +143,5 @@ async def floor(
             intent.context = {}
         intent.context[MARKER] = True
     return await service._handle_unknown_intent(
-        intent, None, session_id or "default_session", user_id=user_id
+        intent, None, session_id, user_id=user_id
     )
