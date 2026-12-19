@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-12-18 21:33 PT (21:33 STOP; the current block is the last one, "Now (12-18 21:33 STOP...)").
+**Last rewritten**: 2026-12-18 21:33 PT (21:33 STOP), appended 12-19 `06:34` START; the current block is the last one.
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -121,3 +121,4 @@ each issue before placing. State the denominator when reporting.
   - Lead 01MA6DMTW9: the cut stopped on the forcing test's exactly-one-table rule. It needs an EXEMPT row (Arch's and HOST's word). 2719 was filed.
   - **PPM placed 2719** (CONSCIOUSNESS-ORPHANS, owner:arch) in Production, Q 51→52, Product Backlog, PROD-INFRA, read back. Total 415 = gh 415 = heading sum 415. Map v431 `1797659580-ee1e` is the next base_version.
   - No PPM call owed: the EXEMPT row and KNOWN_RED ceiling are Arch's and HOST's.
+- **12-19 START (`06:34`), logged in `dev/2026/12/19/2026-12-19-0634-ppm-code-log.md`:** the after-STOP items above are now in the 12-19 log. Arch 01MA6DXYT0 and HOST 01MA6DZ4H8 approved the learn_pattern EXEMPT row (reason keeps "read retired, not fixed"), the KNOWN_RED ceiling 9→8 and env_repo removal; Lead builds, Arch and HOST read the diff. Nothing owed by PPM. Plan 415 = gh 415; map v431 `1797659580-ee1e` still the next base_version.
