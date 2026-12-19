@@ -4896,9 +4896,9 @@ def register_default_workflows() -> None:
                     "_handle_learn_pattern", pass_session_id=True, pass_user_id=True
                 ),
                 "learn-pattern via action dispatch",
-                # effect: READ — despite "learn": _handle_learn_pattern fetches
-                # historical data and computes patterns in memory
-                # (_learn_*_patterns are pure); no pattern store is written.
+                # effect: READ. _handle_learn_pattern hands the turn to the
+                # general reply (2717) and reads and writes nothing itself; the
+                # effect class stays READ so the router's input does not move.
                 EffectClass.READ,
                 # flip_group (#1667/#1595 wave 3, 2026-09-25): read_strategic.
                 # Was deliberately ungrouped through wave 1, same reasoning as
@@ -4909,6 +4909,8 @@ def register_default_workflows() -> None:
                 # exercising referent resolution. It joins read_strategic now:
                 # a pattern produced over the user's own material, nothing
                 # written anywhere — effect re-confirmed READ before grouping.
+                # (2580 group D, 2026-12-19: the pattern read is retired; the
+                # group is unchanged.)
                 "read_strategic",
             ),
             ["learn_pattern", "detect_pattern"],
