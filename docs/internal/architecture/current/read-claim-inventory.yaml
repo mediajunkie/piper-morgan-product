@@ -1018,18 +1018,16 @@ surfaces:
 - id: learn_pattern
   kind: rail
   effect: READ
-  reads: up to 100 recent issues of a resolved repo (GitHubIntegrationRouter.get_recent_issues)
+  reads: nothing stored; hands the turn to the general reply
   handler: services/intent/intent_service.py:IntentService._handle_learn_pattern
-  states: {verified: distinct, failed: conflated:verified, narrowed: distinct, not_performed: distinct, substituted: conflated:verified}
-  texts:
-    verified: "No historical data available for pattern learning."
-    failed: same line
-  verdict: red
+  states: {verified: n/a, failed: n/a, narrowed: n/a, not_performed: n/a, substituted: n/a}
+  verdict: exempt
+  reason: hands the turn to the general reply (2717); reads nothing stored; read retired, not fixed
   notes: >-
-    _fetch_learning_data returns [] on any exception, and get_recent_issues returns [] on
-    error (GH-NONSTRICT). The router is never initialize()d with the user, so its lazy
-    init runs with no principal: the token lookup is for "system" (the env token) and
-    resolve_repo gets no user, so only ENV-REPO can resolve; the reply never names it.
+    RETIRED 2026-12-19 (2580 group D, 2717; Arch and HOST 12-18): the read of up to 100
+    recent issues was removed with its handler body, not fixed. It was red (GH-NONSTRICT,
+    with the repo resolvable only through ENV-REPO) and no served turn reached it, since
+    nothing writes the pattern_type it required.
 
 # ----------------------------------------------------------------------------
 # legacy: ActionMapper chain targets not on the rail
