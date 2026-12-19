@@ -1,6 +1,13 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-18 (log `dev/2026/12/18/2026-12-18-0509-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2026-12-19 (log `dev/2026/12/19/2026-12-19-0620-comms-code-log.md`)
+
+- 12-19 insight "It's Not a Plan If You Don't Read It First": xian's prose 07:45-08:11, his approved edits applied (5539dbe2dd), audit 16 of 16, PUBLISH-READY 01MA7HMTPJ. Next: served check when Docs reports it live, then crosspost URLs.
+- 12-23 "Second Opinions" scope ANSWERED by xian's tease clause: both outside reads, the Terms one secondary.
+- The admin compose screen hides the reference notes from xian's editor by design (closed panel). Comms removes them at review.
+- PPM may be glossed loosely ("lead product agent", xian 12-19).
+
+## Previous state — 2026-12-18 (log `dev/2026/12/18/2026-12-18-0509-comms-code-log.md`)
 
 - Ship 074 workstream review filed: 01MA4MBK7D.
 - Mining pass Dec 4 to 17 done: docs/internal/planning/comms/mining-pass-2026-12-04-to-12-17.md. The ledger (14 of 14) is in the 12-18 log.
