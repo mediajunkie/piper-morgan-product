@@ -74,8 +74,11 @@ def _intent(action, args=None):
 @pytest.fixture(autouse=True)
 def _principal(monkeypatch):
     import services.intent.intent_service as svc_mod
+    from services.intent_service.handlers import settings as settings_mod
 
     monkeypatch.setattr(svc_mod, "_principal_from_intent", lambda intent: _USER)
+    # issue 2580: the handler's body moved to handlers/settings.py and reads the name there.
+    monkeypatch.setattr(settings_mod, "_principal_from_intent", lambda intent: _USER)
 
 
 async def _stored(key, value):
