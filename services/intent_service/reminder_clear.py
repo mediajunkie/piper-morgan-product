@@ -1666,7 +1666,43 @@ _ORDINAL_WORD_RE = re.compile(r"\b(" + "|".join(_ORDINAL_WORDS) + r"|last)\b", r
 # SAME shape-detection precedent as the module's own named-target regexes,
 # just over digits instead of quoted text.
 _NUMERIC_ORDINAL_RE = re.compile(r"#\s*(\d+)\b|\b(\d+)(?:st|nd|rd|th)?\b")
-_OVERDUE_WORD_RE = re.compile(r"\boverdue\b", re.IGNORECASE)
+# The status ask, as a crisp WHOLE-ANSWER shape. Issue 2724 (Arch 12-19,
+# 01MA82W2NRYM4W111XGSBG68EE), on the #1650 precedent of _CORRECTION_CLAIM_RE: the
+# old word test (\boverdue\b anywhere) read "the one that isn't overdue", "anything
+# but the overdue one" and "the overdue one? no" as asking FOR the overdue item, bound
+# it, and under a stored "complete" default wrote before anyone was asked. A veto list
+# of negators defaults to bind for the phrase nobody listed. This inverts it: the
+# answer asks for the overdue one only when ALL of it, trimmed and without trailing
+# punctuation, is an optional lead-in, an optional verb, one of the closed shapes, and
+# an optional "please". Anything else that mentions "overdue" fails closed to the
+# ordinary ask-again. The accepted cost: "not sure, the overdue one" costs one more
+# turn. A shape served reads show missing is added here by review.
+# Two accepted answers cannot reach this today: "no, the overdue one" and "the overdue
+# one?" exit the answer turn earlier (a leading decline, a trailing question). If that
+# earlier exit ever changes they start binding here; re-read this shape then (HOST, Arch).
+_OVERDUE_ASK_RE = re.compile(
+    r"(?:(?:no|yes|yeah|yep|wait|hold\s+on|actually|oops|oh|sorry|hmm)[,!\s]+)*"
+    r"(?:i\s+(?:actually\s+)?meant\s+)?"
+    r"(?:please\s+)?"
+    r"(?:(?:delete|remove|clear|complete|finish|mark|do)\s+)?"
+    r"(?:overdue"
+    r"|the\s+overdue\s+(?:one|ones|to-?do|reminder|task|item)"
+    r"|the\s+one\s+(?:that['\u2019]?s|that\s+is|which\s+is)\s+overdue"
+    r"|whichever\s+is\s+overdue)"
+    r"(?:[,\s]+please)?",
+    re.IGNORECASE,
+)
+
+
+def _asks_for_overdue(text: str) -> bool:
+    """The whole answer is a crisp ask for the overdue one (see ``_OVERDUE_ASK_RE``).
+    The ONE test behind both :func:`_overdue_status` (what binds) and
+    :func:`none_overdue` (the 2723 line), so the two cannot disagree. Code only
+    shrinks what it binds (ADR-080): an answer that mentions "overdue" in any other
+    way is never resolved to the complement; it takes the ordinary ask-again."""
+    return bool(_OVERDUE_ASK_RE.fullmatch((text or "").strip().rstrip(".!?,;: ")))
+
+
 _WORD_RE = re.compile(r"[a-z0-9']+")
 # #2003 — a quoted name is the user's exact reference: it binds only by
 # literal containment (either direction) and is NEVER fuzzy-matched; a
@@ -1803,7 +1839,7 @@ def none_overdue(
     ask-again then says so, instead of "Still not sure which", which read as if the
     phrase had not been understood. False when the word is absent, and when one or more
     candidates are overdue (one binds; several keep the ordinary ask-again)."""
-    if not _OVERDUE_WORD_RE.search(text):
+    if not _asks_for_overdue(text):
         return False
     return _overdue_status(text, due_iso, noun, user_today, user_zone)[0] == "none"
 
@@ -1826,7 +1862,7 @@ def _overdue_status(
     (:func:`answer_day`); UTC is read if they are missing. Any other noun, or
     none, keeps the instant comparison: a reminder is overdue once its moment
     has passed."""
-    if not _OVERDUE_WORD_RE.search(text):
+    if not _asks_for_overdue(text):
         return "none", None
     from services.intent_service.temporal_utils import read_due_day
 
