@@ -142,6 +142,4 @@ async def floor(
         if intent.context is None:
             intent.context = {}
         intent.context[MARKER] = True
-    return await service._handle_unknown_intent(
-        intent, None, session_id, user_id=user_id
-    )
+    return await service._handle_unknown_intent(intent, None, session_id, user_id=user_id)

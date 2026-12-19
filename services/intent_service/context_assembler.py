@@ -1238,7 +1238,9 @@ class ContextAssembler:
 
         return context
 
-    async def _gather_status_priority_context(self, user_id: Optional[str] = None) -> Dict[str, Any]:
+    async def _gather_status_priority_context(
+        self, user_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         """
         #925: Gather project status and priority context for floor routing.
 
@@ -2195,7 +2197,9 @@ class ContextAssembler:
     # data was connected but never consumed. Cached (5min TTL), fail-graceful.
     # ------------------------------------------------------------------
 
-    async def _gather_high_priority_issues_context(self, user_id: Optional[str] = None) -> Dict[str, Any]:
+    async def _gather_high_priority_issues_context(
+        self, user_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Gather high-priority open issues for STATUS / PRIORITY queries.
 
         Returns:
@@ -2348,7 +2352,9 @@ class ContextAssembler:
     # specificity.
     # ------------------------------------------------------------------
 
-    async def _gather_active_milestones_context(self, user_id: Optional[str] = None) -> Dict[str, Any]:
+    async def _gather_active_milestones_context(
+        self, user_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Gather active-milestones context.
 
         Returns:
@@ -2443,7 +2449,9 @@ class ContextAssembler:
     # aggregation deferred to follow-ups (PM Q1 disposition).
     # ------------------------------------------------------------------
 
-    async def _gather_recent_activity_context(self, user_id: Optional[str] = None) -> Dict[str, Any]:
+    async def _gather_recent_activity_context(
+        self, user_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Gather recent-activity context for STATUS / TEMPORAL queries.
 
         Returns:

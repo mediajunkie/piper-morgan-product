@@ -148,7 +148,8 @@ async def test_two_session_less_requests_never_share_an_id(value, db_session, ke
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "client_id", ["3f0d0b5e-5c0a-4c57-9a55-0d6f0c2f7a11", "slack-C123", " padded ", "default_session"]
+    "client_id",
+    ["3f0d0b5e-5c0a-4c57-9a55-0d6f0c2f7a11", "slack-C123", " padded ", "default_session"],
 )
 async def test_a_clients_own_id_passes_through_unchanged(client_id, db_session, key_ok):
     """Any non-blank string is the client's id, the old literal included: it is one more
