@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from services.intent.intent_service import _principal_from_intent
+from services.intent_service.chat_helpers import _principal_from_intent
 
 
 def _intent(context):

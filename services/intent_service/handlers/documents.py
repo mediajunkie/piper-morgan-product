@@ -21,6 +21,8 @@ from services.intent.intent_service import (
     _MAX_DOCUMENT_TITLE_WORDS,
     _NOT_A_DOCUMENT_NAME_WORDS,
     IntentProcessingResult,
+)
+from services.intent_service.chat_helpers import (
     _clarification_truncation_tail,
     _principal_from_intent,
 )

@@ -753,10 +753,8 @@ async def run_create_todo_workflow(
     (#1560) is — the ratified #1510/#1509 behavior for ambiguity, not a
     create-todo-specific gate.
     """
-    from services.intent.intent_service import (
-        IntentProcessingResult,
-        _coerce_todo_principal,
-    )
+    from services.intent.intent_service import IntentProcessingResult
+    from services.intent_service.chat_helpers import _coerce_todo_principal
 
     ctx = context or {}
     intent_service = ctx.get("intent_service")
@@ -899,11 +897,9 @@ async def run_delete_todo_workflow(
     (no principal / no number / out of range — every one returns
     clarification copy, never a delete).
     """
-    from services.intent.intent_service import (
-        IntentProcessingResult,
-        _coerce_todo_principal,
-    )
+    from services.intent.intent_service import IntentProcessingResult
     from services.intent_service import reminder_clear as _rc
+    from services.intent_service.chat_helpers import _coerce_todo_principal
     from services.shared_types import EffectClass as _EffectClass
 
     ctx = context or {}
@@ -1065,11 +1061,9 @@ async def run_complete_todo_workflow(
     completion phrasing ("complete todo 1", "mark the PR review as done") is
     verb-initial imperative, which ``classify_framing`` reads as EXECUTE.
     """
-    from services.intent.intent_service import (
-        IntentProcessingResult,
-        _coerce_todo_principal,
-    )
+    from services.intent.intent_service import IntentProcessingResult
     from services.intent_service import reminder_clear as _rc
+    from services.intent_service.chat_helpers import _coerce_todo_principal
     from services.shared_types import EffectClass as _EffectClass
 
     ctx = context or {}

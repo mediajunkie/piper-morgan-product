@@ -11,13 +11,19 @@ from typing import TYPE_CHECKING, Optional
 
 from services.domain.models import Intent
 from services.intent.intent_service import (
+    CALENDAR_READ_FAILED_LINES,
     IntentProcessingResult,
-    calendar_read_failed_line,
 )
 from services.intent_service.not_performed import NOT_PERFORMED_KEY, NotPerformed
 
 if TYPE_CHECKING:
     from services.intent.intent_service import IntentService
+
+
+def calendar_read_failed_line(error_class: Optional[str]) -> str:
+    return CALENDAR_READ_FAILED_LINES.get(
+        error_class or "error", CALENDAR_READ_FAILED_LINES["error"]
+    )
 
 
 async def handle_meeting_time_query(

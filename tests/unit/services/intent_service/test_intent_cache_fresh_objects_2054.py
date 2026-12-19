@@ -23,8 +23,8 @@ from typing import Any, Dict, Optional
 
 import pytest
 
-from services.intent.intent_service import _principal_from_intent
 from services.intent_service.cache import IntentCache
+from services.intent_service.chat_helpers import _principal_from_intent
 from services.intent_service.classifier import IntentClassifier
 
 # Not claimed by the pre-classifier (probed 2026-10-16), not a B3 referent,
