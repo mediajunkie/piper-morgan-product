@@ -552,3 +552,7 @@ OWED-CLOSED[key: web-2426-launch-read]: read served on beta 25ae018d59, 2026-12-
 OWED[key: web-2707-todo-page; to: lead; by: trigger: Lead mails that 2707 (branch lead/2707-remove-todo-sharing, removal of single to-do sharing) is on beta]: on `web-seed-1386`, read `/todos` by the page: no Share control on any to-do (count controls named Share against the to-dos shown), no dead link or dialog, Complete, Edit and Remove still present; mail CXO and Lead. Also confirm the list and project pages still show their own sharing.
 
 OWED-CLOSED[key: web-2707-todo-page]: read on beta `0c2bbc1d40` (mail `01MA5JK7RH9R5GZP5XB4R70N1T`): /todos has no Share control (66 of 66 blocks, 0 mentions), Edit and Remove on 66 of 66. The list and project Share was NOT confirmed: this account's list and Launch project pages show no Share control at all and I have no before-state. Lead decides whether 2707 closes on the to-do page alone.
+
+### 2717 served re-read of the four asks after the new lines serve
+**Filed**: 2026-12-18
+OWED[key: web-2717-reread; to: lead; by: trigger: Lead mails that the 2717 step-1 lines are on beta]: on `web-seed-1386`, send the four plain asks again ("Draft a status report about the beta", "Help me prioritize these tasks: A, B, C", "Help me plan next sprint", "Learn the pattern in my last week of commits"), a fresh conversation each, plus the follow-ups for the first two; quote each reply word for word and compare to CXO's bar in mail 01MA66R4AXRF7WBM9JJ0M330AC; mail PPM, Lead, Arch and CXO.
