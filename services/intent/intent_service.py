@@ -801,13 +801,6 @@ LOCAL_GIT_DECLINE_LINE = (
 )
 
 
-def _is_pr_item(item: Dict[str, Any]) -> bool:
-    """A mixed open-issues item is a PR. #2151: ``list_github_issues_direct`` and the
-    spatial read set ``is_pull_request``; a raw API item carries ``pull_request``.
-    Filtering on ``pull_request`` alone made the native path see zero PRs."""
-    return bool(item.get("is_pull_request") or item.get("pull_request"))
-
-
 class IntentService:
     """
     Service for processing user intents.

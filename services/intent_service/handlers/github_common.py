@@ -5,6 +5,8 @@ handlers and the chat module all read it. Moved out of ``services/intent/intent_
 without a change to any body: each function here was an ``IntentService`` method, and the method is
 now a one-line delegator that passes itself as ``svc``. A helper reads from ``svc`` only what the
 method read from ``self``, and its readers still reach it through the method.
+The exception is a module-level function of the chat module (``_is_pr_item``): it moves here
+whole, with no delegator, and its importers import it from here.
 
 For a test: the names imported below are bound here at import. To replace one for these helpers,
 patch it on this module (``services.intent_service.handlers.github_common``), not on the chat
@@ -13,7 +15,7 @@ module (Arch, 2026-12-14).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Dict
 
 from services.intent.intent_service import IntentProcessingResult
 from services.intent_service.not_performed import NOT_PERFORMED_KEY, NotPerformed
@@ -69,3 +71,10 @@ def _github_list_read_failed(
             ),
         },
     )
+
+
+def _is_pr_item(item: Dict[str, Any]) -> bool:
+    """A mixed open-issues item is a PR. #2151: ``list_github_issues_direct`` and the
+    spatial read set ``is_pull_request``; a raw API item carries ``pull_request``.
+    Filtering on ``pull_request`` alone made the native path see zero PRs."""
+    return bool(item.get("is_pull_request") or item.get("pull_request"))

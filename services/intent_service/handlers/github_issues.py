@@ -20,7 +20,6 @@ from services.intent.intent_service import (
     _MAX_LIST_QUALIFIER_CHARS,
     LIST_COUNT_CAP_LINE,
     IntentProcessingResult,
-    _is_pr_item,
     _RepoRouteKwargs,
     _router_unapplied_keys,
     _unapplied_sentences,
@@ -30,6 +29,7 @@ from services.intent_service.chat_helpers import (
     _principal_from_intent,
 )
 from services.intent_service.conversation_context import build_recent_history
+from services.intent_service.handlers.github_common import _is_pr_item
 from services.intent_service.issue_write_gate import (
     CLOSE_ISSUE_NUMBER_ASK,
     COMMENT_ISSUE_NUMBER_ASK,
