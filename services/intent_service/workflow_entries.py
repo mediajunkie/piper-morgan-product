@@ -3268,13 +3268,14 @@ def register_default_workflows() -> None:
         action_triggered=True,
     )
 
-    # #1124 cohort 1: prioritization — strategy-category handler, 2-arg
-    # (intent, workflow_id), reused unchanged via the parameterized factory.
+    # #1124 cohort 1: prioritization — strategy-category handler via the
+    # parameterized factory.
     # effect: READ — the ruling's own cautionary example: `prioritization`
-    # SOUNDS like a bulk-write and writes NOTHING. _handle_prioritization
-    # scores/ranks items entirely in memory (_calculate_*_scores /
-    # _rank_items_by_score) and returns the ranking as a message. No router,
-    # DB, or session writes anywhere in its body.
+    # SOUNDS like a bulk-write and writes NOTHING. Since 2717 and 2580 group D
+    # (2026-12-19) _handle_prioritization hands the turn to the general reply;
+    # the in-memory scoring it once did is retired. No router, DB, or session
+    # writes anywhere in its body. The effect class stays READ so the router's
+    # input does not move.
     prioritization_entry = WorkflowEntry(
         entry_point=_make_query_dispatch_entry_point(
             "_handle_prioritization", pass_session_id=True, pass_user_id=True
@@ -3284,8 +3285,8 @@ def register_default_workflows() -> None:
         requires_context=["intent", "intent_service"],
         action_triggered=True,
         # flip_group (#1667/#1595 wave 3, 2026-09-25): read_strategic. Was
-        # deliberately ungrouped through wave 1 — it ranks in memory and
-        # writes nothing (see the effect note above), so it was already
+        # deliberately ungrouped through wave 1 — it ranked in memory and
+        # wrote nothing (see the effect note above), so it was already
         # flip-SAFE; it simply wasn't one of wave 1's three classes, and
         # `prioritize` is the ruling's own cautionary example of a name that
         # SOUNDS like a bulk write. It joins read_strategic now (wave 3, the
