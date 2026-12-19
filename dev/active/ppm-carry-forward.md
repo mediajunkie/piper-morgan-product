@@ -115,3 +115,9 @@ each issue before placing. State the denominator when reporting.
   - Check that a grep hit is reached before calling a writer live (2712's reason was corrected).
   - A mail read to a file still owes its ack: ack it the same wake.
   - zsh `set -- $f` doesn't split; pass the arguments explicitly.
+- **After the STOP marker (12-18), read in full; 12-19's START logs these.** At `21:53`:
+  - Arch 01MA6D85NA: delete proposal 1 approved; READ class stays; the read-claim row recorded as retired, not fixed, as PPM asked.
+  - HOST 01MA6D9TMM: delete path agreed, with four conditions.
+  - Lead 01MA6DMTW9: the cut stopped on the forcing test's exactly-one-table rule. It needs an EXEMPT row (Arch's and HOST's word). 2719 was filed.
+  - **PPM placed 2719** (CONSCIOUSNESS-ORPHANS, owner:arch) in Production, Q 51→52, Product Backlog, PROD-INFRA, read back. Total 415 = gh 415 = heading sum 415. Map v431 `1797659580-ee1e` is the next base_version.
+  - No PPM call owed: the EXEMPT row and KNOWN_RED ceiling are Arch's and HOST's.
