@@ -6,6 +6,11 @@
 
 ## Open
 
+### ADR-043 superseded note for the prioritization handler (owner:arch)
+**Filed**: 2026-12-19
+
+key: adr043-superseded. **Trigger:** the 2580 group D prioritization cut lands on main. Add a one-line superseded note naming the commit.
+
 ### 2719 consciousness formatters orphaned by the 2580 group D cuts: rule as a group (owner:arch)
 **Filed**: 2026-12-19
 
