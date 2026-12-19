@@ -66,7 +66,6 @@ RAIL_READ_SOURCES: Dict[str, Tuple[str, str]] = {
         "your project status",
         "where things stand",
     ),  # #2195 read_floor_2 entry (CXO 2026-10-29 20:48)
-    "learn_pattern": ("your history", "what patterns it shows"),
     "list_archived_projects": ("your archived projects", "which ones are archived"),
     "list_branches": ("your GitHub branches", "which branches there are"),
     "list_issues": ("your GitHub issues", "which ones are open"),
@@ -102,6 +101,7 @@ RAIL_READ_SOURCES: Dict[str, Tuple[str, str]] = {
 NO_USER_DATA_READ: Dict[str, str] = {
     "prioritize": "computes over the items in the request itself",
     "strategic_planning": "plans from the request's own goal and timeframe",
+    "learn_pattern": "hands the turn to the general reply (2717); reads nothing stored",
     "get_contextual_guidance": "advice, no claim about stored data",
 }
 

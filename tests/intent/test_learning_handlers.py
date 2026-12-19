@@ -5,10 +5,10 @@ These tests cover pattern learning handlers that LEARN from historical data
 to identify patterns, recognize similarities, and improve future decisions.
 
 Test Coverage:
-- _handle_learn_pattern (Phase 5 - FINAL HANDLER!)
-  - Issue similarity pattern learning
-  - Validation and error handling
-  - Pattern structure and quality
+- _handle_learn_pattern: since 2717 and 2580 group D (2026-12-19) a hand-off to the
+  general reply. The pattern read and its validation were retired with their tests
+  (missing_source, unknown_type, issue_similarity_success, with_examples,
+  no_data_graceful).
 
 Created: 2025-10-11 (Phase 5 - GAP-1 FINAL HANDLER)
 """
@@ -100,58 +100,9 @@ class TestHandleLearnPattern:
         assert result is floor_result
 
     @pytest.mark.asyncio
-    async def test_learn_pattern_missing_source(self, intent_service):
-        """Test validation when source parameter is missing."""
-        intent = Intent(
-            original_message="learn patterns",
-            category=IntentCategory.LEARNING,
-            action="learn_pattern",
-            confidence=0.95,
-            context={
-                "pattern_type": "issue_similarity",
-                # Missing source
-            },
-        )
-
-        result = await intent_service._handle_learn_pattern(intent, workflow_id="test_wf")
-
-        # Should fail validation
-        assert result.success is False
-        assert result.requires_clarification is True
-        assert result.clarification_type == "source_required"
-        assert "source" in result.message.lower()
-
-    @pytest.mark.asyncio
-    async def test_learn_pattern_unknown_type(self, intent_service):
-        """Test validation when pattern_type is not supported."""
-        intent = Intent(
-            original_message="learn quantum patterns",
-            category=IntentCategory.LEARNING,
-            action="learn_pattern",
-            confidence=0.95,
-            context={
-                "pattern_type": "quantum_entanglement",
-                "source": "github_issues",
-            },
-        )
-
-        result = await intent_service._handle_learn_pattern(intent, workflow_id="test_wf")
-
-        # Should fail validation
-        assert result.success is False
-        assert result.requires_clarification is True
-        assert result.clarification_type == "unsupported_pattern_type"
-        assert "unsupported" in result.message.lower() or "not supported" in result.message.lower()
-        # Should list supported types
-        assert "issue_similarity" in result.message.lower()
-
-    # =========================================================================
-    # SUCCESS TESTS - ISSUE SIMILARITY LEARNING
-    # =========================================================================
-
-    @pytest.mark.asyncio
-    async def test_learn_pattern_issue_similarity_success(self, intent_service):
-        """Test successful issue similarity pattern learning."""
+    async def test_learn_pattern_floors_even_with_every_key_present(self, intent_service):
+        """2580 group D: the pattern read is retired, so the handler hands the turn
+        to the general reply whatever the context carries."""
         intent = Intent(
             original_message="learn from authentication issues",
             category=IntentCategory.LEARNING,
@@ -161,87 +112,16 @@ class TestHandleLearnPattern:
                 "pattern_type": "issue_similarity",
                 "source": "github_issues",
                 "query": "authentication",
-                "timeframe": "6_months",
                 "min_occurrences": 2,
             },
         )
 
-        result = await intent_service._handle_learn_pattern(intent, workflow_id="test_wf")
+        floor_result = MagicMock(name="floor_result")
+        intent_service._handle_unknown_intent = AsyncMock(return_value=floor_result)
 
-        # Should succeed
-        assert result.success is True
-        assert result.requires_clarification is False
-
-        # Should contain patterns_found
-        assert "patterns_found" in result.intent_data
-        patterns = result.intent_data["patterns_found"]
-        assert isinstance(patterns, list)
-
-        # Should have metadata
-        assert "pattern_type" in result.intent_data
-        assert result.intent_data["pattern_type"] == "issue_similarity"
-        assert "total_items_analyzed" in result.intent_data
-        assert "patterns_count" in result.intent_data
-        assert result.intent_data["patterns_count"] == len(patterns)
-
-        # If patterns found, verify structure
-        if len(patterns) > 0:
-            pattern = patterns[0]
-            assert "pattern_id" in pattern or "description" in pattern
-            assert "confidence" in pattern or "occurrences" in pattern
-
-    @pytest.mark.asyncio
-    async def test_learn_pattern_with_examples(self, intent_service):
-        """Test that patterns include examples when found."""
-        intent = Intent(
-            original_message="learn bug patterns",
-            category=IntentCategory.LEARNING,
-            action="learn_pattern",
-            confidence=0.95,
-            context={
-                "pattern_type": "issue_similarity",
-                "source": "github_issues",
-                "query": "bug",
-            },
+        result = await intent_service._handle_learn_pattern(
+            intent, workflow_id="test_wf", session_id="s-1", user_id="u-1"
         )
 
-        result = await intent_service._handle_learn_pattern(intent, workflow_id="test_wf")
-
-        assert result.success is True
-
-        patterns = result.intent_data.get("patterns_found", [])
-        if len(patterns) > 0:
-            pattern = patterns[0]
-            # Should have examples or occurrences
-            assert "examples" in pattern or "occurrences" in pattern
-
-            # If examples exist, verify structure
-            if "examples" in pattern and pattern["examples"]:
-                example = pattern["examples"][0]
-                # Should have issue reference
-                assert "number" in example or "title" in example
-
-    @pytest.mark.asyncio
-    async def test_learn_pattern_no_data_graceful(self, intent_service):
-        """Test graceful handling when no historical data available."""
-        intent = Intent(
-            original_message="learn from nonexistent data",
-            category=IntentCategory.LEARNING,
-            action="learn_pattern",
-            confidence=0.95,
-            context={
-                "pattern_type": "issue_similarity",
-                "source": "github_issues",
-                "query": "zzz_nonexistent_query_zzz",
-            },
-        )
-
-        result = await intent_service._handle_learn_pattern(intent, workflow_id="test_wf")
-
-        # Should succeed but with no patterns
-        assert result.success is True
-        assert result.intent_data["patterns_count"] == 0
-        assert len(result.intent_data["patterns_found"]) == 0
-
-        # Should have informative message
-        assert "no" in result.message.lower() or "0" in result.message.lower()
+        intent_service._handle_unknown_intent.assert_awaited_once_with(intent, None, "s-1", "u-1")
+        assert result is floor_result

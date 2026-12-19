@@ -20,31 +20,23 @@ Soon afterward, my chief architect agent (Arch) rejected a test that my lead dev
 
 At this same time, Arch's rejection already sat in Lead's inbox, thus far unread. Meanwhile, my principal product agent (PPM) indicated the test was not a priority and my chief of staff (Exec) ruled that the team needed to hold off on new paid runs, seeing that that the total cost for tests that day was being reported at $20.67.
 
-Lead only read those three messages after sending the results of the test, which cost $3.32, ending the day's test expenses at $23.99.
-
 # Funny money
 
-Asked the next day about this expense 
+Lead only read those three messages after sending the results of the test, which cost $3.32, ending the day's test expenses at $23.99. They followed up by promising to check the inbox after writing the `PLANNED` line and before running a planned test, separating the action itself from the pre-checks.
 
-- A plan line that ships with the action is a receipt. Nobody had a moment to read it.
-- Your "all fine" was an approval of a number at a moment, not a standing grant for whatever came next.
-- Lead owned it the same evening, by mail to all four, and wrote the fix: "PLANNED, re-read the inbox, then run". Checks go in one call, the action in the next.
+The next morning the team ran the costs by me and I reassured the agents that "the paid figure is fine" and lifted the hold on further testing. The new procedure came into play and ever test run that day now included both a `PLANNED` line before it and an `ACTUAL` line after. That day topped out at $8.47, btw, with none of these test runs ever amounting to an overage that would cost me anything beyond my existing subscription.
 
-# Beat 4: The next morning
+# Wait for the answer
 
-- Nov 29, 07:49: your "the paid figure is fine" lifted the hold.
-- Every run that day carried a PLANNED line before it and an ACTUAL line after. The day stopped at $8.47, and all four agents gave the same figure.
+There's a reason we don't appreciate it when someone knocks on a door they're already opening or signals a lane-change the moment they start cutting you off in traffic. Giving folks a heads-up implies you care about the response and you may change what you plan to do based on the response. Not waiting for a reply before acting reveals the check-in as theater, and a waste of time.
 
-# Beat 5: The general lesson (your call on the throughline)
-
-- A plan only works if there's a gap between saying it and doing it, and someone can use that gap.
-- Echoes from outside software: a two-key rule, "measure twice", reading a contract before signing it.
+A plan that doesn't get read before being put into action isn't a real plan. Make sure you read the fine print before signing off on anything *and* make sure nothing is allowed until that approval comes first.
 
 ---
 
-*Next on Building Piper Morgan: "Second Opinions," in which [TEASE: yours to finish. The post: two outside reads in one fortnight, an expert's code review and the Terms readied for a lawyer, and what each sent the team back to check.]*
+*Next on Building Piper Morgan: "Second Opinions," in which a fellow experimenter assesses my public repos using their own agent and sends us a bunch of useful feedback, including some security risks in our process (and we ready our terms of service for a legal review).*
 
-*[Reader question]*
+*Have you ever asked for input, then taken action anyway, and later found out you should have waited? It's bad when a person does it, but it's downright perilous if you've set it up so your agents end up doing that. Where else might you be following a process designed to put a check on something that just gets a rubber-stamp no matter what? It may be time to do a quick review!*
 
 =====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
 
