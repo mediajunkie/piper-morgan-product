@@ -1666,7 +1666,28 @@ _ORDINAL_WORD_RE = re.compile(r"\b(" + "|".join(_ORDINAL_WORDS) + r"|last)\b", r
 # SAME shape-detection precedent as the module's own named-target regexes,
 # just over digits instead of quoted text.
 _NUMERIC_ORDINAL_RE = re.compile(r"#\s*(\d+)\b|\b(\d+)(?:st|nd|rd|th)?\b")
-_OVERDUE_WORD_RE = re.compile(r"\boverdue\b", re.IGNORECASE)
+# The status word, with an optional negator shortly before it in the same clause.
+# Issue 2724 (Arch 12-19): "the one that isn't overdue", "not the overdue one", "no
+# longer overdue" do not ask for the overdue state, so the status form must not bind
+# on them. The window stops at a comma or sentence end: "not sure, the overdue one"
+# still asks. One pattern, so the word test and its negation cannot drift apart.
+_OVERDUE_WORD_RE = re.compile(
+    r"(?P<neg>(?:\b(?:not|never|no\s+longer|isnt|arent|wasnt|werent)\b|n['\u2019]t\b)"
+    r"[^.!?,;]{0,20}?)?\boverdue\b",
+    re.IGNORECASE,
+)
+
+
+def _asks_for_overdue(text: str) -> bool:
+    """The answer names the overdue state and does not negate it. The ONE word test
+    behind both :func:`_overdue_status` (what binds) and :func:`none_overdue` (the
+    2723 line), so the two cannot disagree. Issue 2724: code only shrinks what it
+    binds (ADR-080). Any negated mention makes the answer not an ask; it is never
+    resolved to the complement and takes the ordinary ask-again."""
+    mentions = list(_OVERDUE_WORD_RE.finditer(text))
+    return bool(mentions) and not any(m.group("neg") for m in mentions)
+
+
 _WORD_RE = re.compile(r"[a-z0-9']+")
 # #2003 — a quoted name is the user's exact reference: it binds only by
 # literal containment (either direction) and is NEVER fuzzy-matched; a
@@ -1803,7 +1824,7 @@ def none_overdue(
     ask-again then says so, instead of "Still not sure which", which read as if the
     phrase had not been understood. False when the word is absent, and when one or more
     candidates are overdue (one binds; several keep the ordinary ask-again)."""
-    if not _OVERDUE_WORD_RE.search(text):
+    if not _asks_for_overdue(text):
         return False
     return _overdue_status(text, due_iso, noun, user_today, user_zone)[0] == "none"
 
@@ -1826,7 +1847,7 @@ def _overdue_status(
     (:func:`answer_day`); UTC is read if they are missing. Any other noun, or
     none, keeps the instant comparison: a reminder is overdue once its moment
     has passed."""
-    if not _OVERDUE_WORD_RE.search(text):
+    if not _asks_for_overdue(text):
         return "none", None
     from services.intent_service.temporal_utils import read_due_day
 
