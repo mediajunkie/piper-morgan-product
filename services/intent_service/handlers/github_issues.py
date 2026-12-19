@@ -3482,3 +3482,24 @@ async def handle_update_issue(
             context="updating that issue",
             error_type="GitHubError",
         )
+
+
+def _mark_last_create(
+    session_id: Optional[str], user_id: Optional[str], *, refused_repo: Optional[str]
+) -> None:
+    """#2205: record this session's last issue create as refused (its repo) or
+    landed (None) on the owner-scoped conversation context. No session, no mark."""
+    if not session_id:
+        return
+    from services.intent_service.conversation_context import get_or_create_context
+
+    get_or_create_context(session_id, user_id=user_id).last_create_refused_repo = refused_repo
+
+
+def _last_create_refused_repo(session_id: Optional[str], user_id: Optional[str]) -> Optional[str]:
+    """#2205: the repo of this session's last create when GitHub refused it, else None."""
+    if not session_id:
+        return None
+    from services.intent_service.conversation_context import get_or_create_context
+
+    return get_or_create_context(session_id, user_id=user_id).last_create_refused_repo

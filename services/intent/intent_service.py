@@ -6702,24 +6702,17 @@ class IntentService:
     def _mark_last_create(
         session_id: Optional[str], user_id: Optional[str], *, refused_repo: Optional[str]
     ) -> None:
-        """#2205: record this session's last issue create as refused (its repo) or
-        landed (None) on the owner-scoped conversation context. No session, no mark."""
-        if not session_id:
-            return
-        from services.intent_service.conversation_context import get_or_create_context
+        from services.intent_service.handlers.github_issues import _mark_last_create
 
-        get_or_create_context(session_id, user_id=user_id).last_create_refused_repo = refused_repo
+        return _mark_last_create(session_id, user_id, refused_repo=refused_repo)
 
     @staticmethod
     def _last_create_refused_repo(
         session_id: Optional[str], user_id: Optional[str]
     ) -> Optional[str]:
-        """#2205: the repo of this session's last create when GitHub refused it, else None."""
-        if not session_id:
-            return None
-        from services.intent_service.conversation_context import get_or_create_context
+        from services.intent_service.handlers.github_issues import _last_create_refused_repo
 
-        return get_or_create_context(session_id, user_id=user_id).last_create_refused_repo
+        return _last_create_refused_repo(session_id, user_id)
 
     def _unverified_write_result(self, e, intent, workflow_id, repository=None):
         """#1220/#1322: a fired-but-unverified connector write raises with the
