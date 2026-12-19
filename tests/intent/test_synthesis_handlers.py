@@ -77,19 +77,15 @@ class TestSynthesisHandlers:
             },
         )
 
+        floor_result = MagicMock(name="floor_result")
+        intent_service._handle_unknown_intent = AsyncMock(return_value=floor_result)
+
         result = await intent_service._handle_generate_content(intent, workflow_id="test_wf")
 
-        # #2139 (CXO 10-22 19:2x): makes nothing, says what it can make, no
-        # internal validation string and no unarmed ask (#1730 Gap-2)
-        assert result.success is True
-        assert result.requires_clarification is False
-        assert result.message == (
-            "I can draft a status report, a README section or an issue template. "
-            "Tell me which one and what it's about, and I'll write it."
-        )
-        assert "content type" not in result.message.lower()
-        assert "?" not in result.message
-        assert result.intent_data["reason"] == "content_type_required"
+        # 2717 (Arch 01MA67KCNR): nothing writes content_type, so a missing type
+        # hands the turn to the general reply instead of the #2139 line.
+        intent_service._handle_unknown_intent.assert_awaited_once_with(intent, None, None, None)
+        assert result is floor_result
 
     @pytest.mark.asyncio
     async def test_generate_content_unknown_content_type(self, intent_service):

@@ -41,6 +41,7 @@ from services.database.session_factory import AsyncSessionFactory
 from services.domain.models import Intent, RequestContext
 from services.ethics.boundary_enforcer_refactored import boundary_enforcer_refactored
 from services.intent_service import classifier
+from services.intent_service import cold_operation_floor as _cold_operation_floor
 from services.intent_service import floored_action_audit as _floored_action_audit
 from services.intent_service.action_mapper import ActionMapper
 from services.intent_service.canonical_handlers import CanonicalHandlers
@@ -7702,7 +7703,11 @@ class IntentService:
         )
 
     async def _handle_generate_content(
-        self, intent: Intent, workflow_id: str
+        self,
+        intent: Intent,
+        workflow_id: str,
+        session_id: Optional[str] = None,
+        user_id: Optional[str] = None,
     ) -> IntentProcessingResult:
         """
         Handle content generation requests - SYNTHESIS category.
@@ -7722,22 +7727,8 @@ class IntentService:
 
             # 1. Validate content_type (required parameter)
             content_type = intent.context.get("content_type")
-            if not content_type:
-                # #2139 (Arch 10-22 18:54, CXO 19:2x): with no type the meaning is
-                # uncertain, so nothing is made; the reply says what can be, as a
-                # statement plus an imperative (the #1730 Gap-2 rule: no unarmed ask),
-                # never the internal validation string.
-                return IntentProcessingResult(
-                    success=True,
-                    message=GENERATE_CONTENT_WHAT_I_CAN_DRAFT,
-                    intent_data={
-                        "category": intent.category.value,
-                        "action": intent.action,
-                        "reason": "content_type_required",
-                    },
-                    workflow_id=workflow_id,
-                    requires_clarification=False,
-                )
+            if not content_type:  # 2717 (Arch 01MA67KCNR): nothing writes this key
+                return await _cold_operation_floor.floor(self, intent, session_id, user_id)
 
             # 2. Validate content_type is supported
             valid_types = ["status_report", "readme_section", "issue_template"]
@@ -9410,7 +9401,11 @@ Add any additional information here.
         return await self._handle_unknown_intent(intent, workflow, session_id)
 
     async def _handle_strategic_planning(
-        self, intent: Intent, workflow_id: str
+        self,
+        intent: Intent,
+        workflow_id: str,
+        session_id: Optional[str] = None,
+        user_id: Optional[str] = None,
     ) -> IntentProcessingResult:
         """
         Handle strategic planning requests - FULLY IMPLEMENTED.
@@ -9435,19 +9430,8 @@ Add any additional information here.
         try:
             # 1. VALIDATION - Check planning_type
             planning_type = intent.context.get("planning_type")
-            if not planning_type:
-                self.logger.warning("Planning type missing for strategic planning")
-                return IntentProcessingResult(
-                    success=False,
-                    message="Cannot create plan: planning type not specified. Supported types: sprint, feature_roadmap, issue_resolution",
-                    intent_data={
-                        "category": intent.category.value,
-                        "action": intent.action,
-                    },
-                    workflow_id=workflow_id,
-                    requires_clarification=True,
-                    clarification_type="planning_type_required",
-                )
+            if not planning_type:  # 2717 (Arch 01MA67KCNR): nothing writes this key
+                return await _cold_operation_floor.floor(self, intent, session_id, user_id)
 
             # Validate goal
             goal = intent.context.get("goal")
@@ -9932,7 +9916,11 @@ Add any additional information here.
             return 14
 
     async def _handle_prioritization(
-        self, intent: Intent, workflow_id: str
+        self,
+        intent: Intent,
+        workflow_id: str,
+        session_id: Optional[str] = None,
+        user_id: Optional[str] = None,
     ) -> IntentProcessingResult:
         """Handle prioritization requests.
 
@@ -9949,6 +9937,8 @@ Add any additional information here.
             IntentProcessingResult with prioritized items
         """
         try:
+            if not intent.context.get("prioritization_type"):  # 2717: nothing writes it
+                return await _cold_operation_floor.floor(self, intent, session_id, user_id)
             # Phase 1: Validate request
             validation_result = self._validate_prioritization_request(intent)
             if validation_result:
@@ -10600,7 +10590,11 @@ Add any additional information here.
         return await self._handle_unknown_intent(intent, workflow, session_id)
 
     async def _handle_learn_pattern(
-        self, intent: Intent, workflow_id: str
+        self,
+        intent: Intent,
+        workflow_id: str,
+        session_id: Optional[str] = None,
+        user_id: Optional[str] = None,
     ) -> IntentProcessingResult:
         """Handle pattern learning requests.
 
@@ -10621,6 +10615,8 @@ Add any additional information here.
             IntentProcessingResult with learned patterns
         """
         try:
+            if not intent.context.get("pattern_type"):  # 2717: nothing writes it
+                return await _cold_operation_floor.floor(self, intent, session_id, user_id)
             # Phase 1: Validate request
             validation_result = self._validate_learning_request(intent)
             if validation_result:
