@@ -34,6 +34,7 @@ from sqlalchemy import text
 from sqlalchemy.dialects import postgresql
 
 from services.intent import intent_service as mod
+from services.intent_service.handlers import changes as changes_mod
 from services.security import audit_logger as al
 from services.security.audit_logger import EventType
 from services.security.consequential_sites import (
@@ -62,7 +63,7 @@ _VISIBLE = tuple(k for k, s in CONSEQUENTIAL_SITES.items() if s.user_visible)
 # same way, in the patched zone (a fixed non-UTC zone, so a UTC mix-up near midnight
 # would print the wrong day and fail here).
 _ZONE = "America/Los_Angeles"
-_TZ_PATCH = "services.intent.intent_service.user_timezone_name"
+_TZ_PATCH = "services.intent_service.handlers.changes.user_timezone_name"
 
 
 def _since_yesterday_words():
@@ -299,7 +300,7 @@ def test_the_sql_key_set_is_the_predicates():
 def test_the_statement_filters_groups_and_counts_in_sql_with_no_limit():
     owner = uuid.UUID(_USER)
     since = datetime.now(timezone.utc) - timedelta(days=1)
-    stmt = mod._visible_actions_statement(owner, since)
+    stmt = changes_mod._visible_actions_statement(owner, since)
     compiled = stmt.compile(
         dialect=postgresql.dialect(), compile_kwargs={"render_postcompile": True}
     )
@@ -326,7 +327,7 @@ def test_the_statement_filters_groups_and_counts_in_sql_with_no_limit():
 @pytest.mark.asyncio
 async def test_the_handler_reads_through_the_statement_once(intent_service):
     with patch.object(
-        mod, "_visible_actions_statement", wraps=mod._visible_actions_statement
+        changes_mod, "_visible_actions_statement", wraps=changes_mod._visible_actions_statement
     ) as seen:
         result, made = await _run(
             intent_service, _intent(), [_audit("github.chat.close_issue", "success", "38")], [], []
