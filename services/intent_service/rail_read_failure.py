@@ -100,7 +100,7 @@ RAIL_READ_SOURCES: Dict[str, Tuple[str, str]] = {
 # canonical action → why a failure makes no claim about the user's own data.
 NO_USER_DATA_READ: Dict[str, str] = {
     "prioritize": "hands the turn to the general reply (2717); reads nothing stored",
-    "strategic_planning": "plans from the request's own goal and timeframe",
+    "strategic_planning": "hands the turn to the general reply (2717); reads nothing stored",
     "learn_pattern": "hands the turn to the general reply (2717); reads nothing stored",
     "get_contextual_guidance": "advice, no claim about stored data",
 }

@@ -4874,9 +4874,11 @@ def register_default_workflows() -> None:
                     "_handle_strategic_planning", pass_session_id=True, pass_user_id=True
                 ),
                 "strategic-planning via action dispatch",
-                # effect: READ — despite "create_plan": _handle_strategic_planning
-                # builds an in-memory plan dict (_create_issue_resolution_plan)
-                # and returns it as the message; nothing is persisted.
+                # effect: READ — despite "create_plan": since 2717 and 2580
+                # group D (2026-12-19) _handle_strategic_planning hands the turn
+                # to the general reply; the in-memory plan building is retired
+                # and nothing is persisted. The effect class stays READ so the
+                # router's input does not move.
                 EffectClass.READ,
                 # flip_group (#1667/#1595 wave 3, 2026-09-25): read_strategic.
                 # Was deliberately ungrouped through wave 1 — planning was not

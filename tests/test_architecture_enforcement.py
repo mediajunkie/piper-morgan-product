@@ -9547,7 +9547,7 @@ class TestBinderFileRatchet:
         # _detect_unmapped_status_value moved to handlers/github_common.py; the total is unchanged.
         # Issue 2580 step 3 (group C, fuzzy find): 7 -> 5, github_issues.py 15 -> 17. The two
         # regexes of _extract_search_terms moved with it; the total is unchanged.
-        "services/intent/intent_service.py": 5,  # 2460: three write parses moved to typed_issue_number
+        "services/intent/intent_service.py": 4,  # 2460: three write parses moved to typed_issue_number; 2580 group D cut 3: the timeframe parse went with the planning family
         "services/intent_service/handlers/changes.py": 4,
         "services/intent_service/handlers/github_common.py": 2,
         "services/intent_service/handlers/github_issues.py": 17,
