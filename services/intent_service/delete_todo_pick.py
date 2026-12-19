@@ -438,6 +438,7 @@ def render_pick_question(
     reasked: bool = False,
     verb: str = VERB_DELETE,
     labels: Optional[List[int]] = None,
+    none_overdue: bool = False,
 ) -> str:
     """The armed ask: the candidates numbered with their titles, then how to
     answer — and the #1920 exit ("never mind") so the user learns they can
@@ -445,11 +446,13 @@ def render_pick_question(
     (CXO: "Which todo should I complete?"). ``labels`` (#2219 Gap A follow-up,
     CXO 11-06 18:32): each line keeps the number the person saw on the list,
     in place of 1..k."""
-    head = (
-        f"Still not sure which {_word(noun)} you mean — you have:"
-        if reasked
-        else f"Which {_word(noun)} should I {verb}?"
-    )
+    if reasked and none_overdue:
+        # Issue 2723 (CXO): "the overdue one" was understood; none of these is.
+        head = "None of these is overdue."
+    elif reasked:
+        head = f"Still not sure which {_word(noun)} you mean — you have:"
+    else:
+        head = f"Which {_word(noun)} should I {verb}?"
     numbers = list(labels) if labels else list(range(1, len(texts) + 1))
     lines = [head] + [f"{n}. {t}" for n, t in zip(numbers, texts)]
     tail = "Say the number or the name, or 'never mind' to leave them alone."
@@ -1305,7 +1308,17 @@ async def handle_delete_todo_pick_turn(
         logger.info("delete_todo_pick_release_after_reask", session_id=session_id)
         return None  # second unresolved turn in a row — release, no loop
 
-    question = render_pick_question(noun, shown_texts, 0, reasked=True, verb=verb, labels=labels)
+    from services.intent_service.reminder_clear import none_overdue as _none_overdue
+
+    question = render_pick_question(
+        noun,
+        shown_texts,
+        0,
+        reasked=True,
+        verb=verb,
+        labels=labels,
+        none_overdue=_none_overdue(text, due_iso, noun, user_today, user_zone),
+    )
     intent_service.workflow_offer_service.set_pending_offer(
         session_id,
         _pick_offer(

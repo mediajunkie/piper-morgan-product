@@ -1791,6 +1791,23 @@ async def answer_day(user_id: Any, noun: Optional[str]) -> Tuple[Optional[date],
     return datetime.now(timezone.utc).astimezone(zone).date(), zone
 
 
+def none_overdue(
+    text: str,
+    due_iso: List[Optional[str]],
+    noun: Optional[str] = None,
+    user_today: Optional[date] = None,
+    user_zone: Optional[tzinfo] = None,
+) -> bool:
+    """Issue 2723 (CXO): the answer names the overdue state ("the overdue one") and NO
+    candidate is overdue by the rule the pick itself uses (:func:`_overdue_status`). The
+    ask-again then says so, instead of "Still not sure which", which read as if the
+    phrase had not been understood. False when the word is absent, and when one or more
+    candidates are overdue (one binds; several keep the ordinary ask-again)."""
+    if not _OVERDUE_WORD_RE.search(text):
+        return False
+    return _overdue_status(text, due_iso, noun, user_today, user_zone)[0] == "none"
+
+
 def _overdue_status(
     text: str,
     due_iso: List[Optional[str]],
@@ -2108,11 +2125,20 @@ async def _handle_pick_target_turn(
         return None  # second unresolved turn in a row — release, no loop
 
     names = ", ".join(f"'{t}'" for t in texts)
-    question = (
-        (f"Still not sure which one — you have: {names}. " if names else "")
-        + "Tell me which one you mean (first, second, by name, or "
-        "'the overdue one'), or say 'never mind' to drop it."  # #1920 exit, CXO's copy
-    )
+    if none_overdue(text, due_iso, noun, user_today, user_zone):
+        # Issue 2723 (CXO): the phrase was understood; the answer is that nothing is.
+        question = (
+            "None of these is overdue"
+            + (f" — you have: {names}. " if names else ". ")
+            + "Tell me which one you mean (first, second, or by name), "
+            "or say 'never mind' to drop it."
+        )
+    else:
+        question = (
+            (f"Still not sure which one — you have: {names}. " if names else "")
+            + "Tell me which one you mean (first, second, by name, or "
+            "'the overdue one'), or say 'never mind' to drop it."  # #1920 exit, CXO's copy
+        )
     intent_service.workflow_offer_service.set_pending_offer(
         session_id,
         _pick_target_offer(
