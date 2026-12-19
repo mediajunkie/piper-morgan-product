@@ -5,9 +5,9 @@ and its time-window helpers. Moved out of ``services/intent/intent_service.py`` 
 any body. The handler and the window helpers were ``IntentService`` methods; each method is now a
 one-line delegator that passes itself as ``svc``, and a function reads from ``svc`` only what the
 method read from ``self``. The render helpers were module-level functions of the chat module and
-moved whole. ``_parse_time_expression`` and ``_parse_hours`` hold regex binders and stay in the
-chat module for now (the binder ratchet counts per file); the window helpers call them through
-``svc`` as before.
+moved whole. ``_parse_time_expression`` and ``_parse_hours`` followed later in step 3 (Arch's
+ruling, mail 01MA5ZND6QD93J1ZBPZGVEADCC), with their regex binders and the binder ratchet's row;
+the window helpers still call them through ``svc``, and each keeps a delegator on the class.
 
 For a test: the names imported below are bound here at import. To replace one for these
 functions, patch it on this module (``services.intent_service.handlers.changes``), not on the chat
@@ -16,6 +16,7 @@ module (Arch, 2026-12-14).
 
 from __future__ import annotations
 
+import re
 from datetime import timedelta, timezone
 from typing import TYPE_CHECKING, Any, Dict, Iterable, List, Optional, Tuple
 
@@ -545,3 +546,98 @@ def _format_time_range(svc: "IntentService", days: int) -> str:
         return "in the past month"
     else:
         return f"in the past {days} days"
+
+
+def _parse_time_expression(svc: "IntentService", message: str) -> int:
+    """
+    Parse time expression from natural language to days.
+
+    Examples:
+        "since yesterday" -> 1
+        "since Monday" -> ~days since last Monday
+        "in the last hour" -> 0 (partial day)
+        "since last week" -> 7
+
+    Args:
+        message: Natural language message
+
+    Returns:
+        Number of days in the time range
+    """
+    message_lower = message.lower()
+
+    # Yesterday
+    if "yesterday" in message_lower:
+        return 1
+
+    # Hours (whole days only here; _parse_time_window reads the hours, #2143)
+    if "hour" in message_lower:
+        return max(0, svc._parse_hours(message_lower) // 24)
+
+    # Days
+    if "day" in message_lower:
+        import re
+
+        match = re.search(r"(\d+)\s*days?", message_lower)
+        if match:
+            return int(match.group(1))
+        if "last day" in message_lower or "past day" in message_lower:
+            return 1
+        return 1
+
+    # Week
+    if "week" in message_lower:
+        if "last week" in message_lower or "past week" in message_lower:
+            return 7
+        import re
+
+        match = re.search(r"(\d+)\s*weeks?", message_lower)
+        if match:
+            return int(match.group(1)) * 7
+        return 7
+
+    # Month
+    if "month" in message_lower:
+        import re
+
+        match = re.search(r"(\d+)\s*months?", message_lower)
+        if match:
+            return int(match.group(1)) * 30
+        return 30
+
+    # Day of week (Monday, Tuesday, etc.)
+    days_of_week = [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday",
+    ]
+    for day in days_of_week:
+        if day in message_lower:
+            # Calculate days since that day
+            from datetime import datetime
+
+            today = datetime.now()
+            target_day = days_of_week.index(day)
+            current_day = today.weekday()
+
+            if current_day >= target_day:
+                days_ago = current_day - target_day
+            else:
+                days_ago = 7 - (target_day - current_day)
+
+            return max(1, days_ago)
+
+    # Default to 1 day if can't parse
+    return 1
+
+
+def _parse_hours(message_lower: str) -> int:
+    """Hours named in an hour-window ask: "past hour" is 1, "last 3 hours" 3."""
+    if "last hour" in message_lower or "past hour" in message_lower:
+        return 1
+    match = re.search(r"(\d+)\s*hours?", message_lower)
+    return int(match.group(1)) if match else 1

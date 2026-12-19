@@ -6284,98 +6284,15 @@ class IntentService:
         return await handle_attention_query(self, intent, workflow_id, session_id, user_id)
 
     def _parse_time_expression(self, message: str) -> int:
-        """
-        Parse time expression from natural language to days.
+        from services.intent_service.handlers.changes import _parse_time_expression
 
-        Examples:
-            "since yesterday" -> 1
-            "since Monday" -> ~days since last Monday
-            "in the last hour" -> 0 (partial day)
-            "since last week" -> 7
-
-        Args:
-            message: Natural language message
-
-        Returns:
-            Number of days in the time range
-        """
-        message_lower = message.lower()
-
-        # Yesterday
-        if "yesterday" in message_lower:
-            return 1
-
-        # Hours (whole days only here; _parse_time_window reads the hours, #2143)
-        if "hour" in message_lower:
-            return max(0, self._parse_hours(message_lower) // 24)
-
-        # Days
-        if "day" in message_lower:
-            import re
-
-            match = re.search(r"(\d+)\s*days?", message_lower)
-            if match:
-                return int(match.group(1))
-            if "last day" in message_lower or "past day" in message_lower:
-                return 1
-            return 1
-
-        # Week
-        if "week" in message_lower:
-            if "last week" in message_lower or "past week" in message_lower:
-                return 7
-            import re
-
-            match = re.search(r"(\d+)\s*weeks?", message_lower)
-            if match:
-                return int(match.group(1)) * 7
-            return 7
-
-        # Month
-        if "month" in message_lower:
-            import re
-
-            match = re.search(r"(\d+)\s*months?", message_lower)
-            if match:
-                return int(match.group(1)) * 30
-            return 30
-
-        # Day of week (Monday, Tuesday, etc.)
-        days_of_week = [
-            "monday",
-            "tuesday",
-            "wednesday",
-            "thursday",
-            "friday",
-            "saturday",
-            "sunday",
-        ]
-        for day in days_of_week:
-            if day in message_lower:
-                # Calculate days since that day
-                from datetime import datetime
-
-                today = datetime.now()
-                target_day = days_of_week.index(day)
-                current_day = today.weekday()
-
-                if current_day >= target_day:
-                    days_ago = current_day - target_day
-                else:
-                    days_ago = 7 - (target_day - current_day)
-
-                return max(1, days_ago)
-
-        # Default to 1 day if can't parse
-        return 1
+        return _parse_time_expression(self, message)
 
     @staticmethod
     def _parse_hours(message_lower: str) -> int:
-        """Hours named in an hour-window ask: "past hour" is 1, "last 3 hours" 3."""
-        if "last hour" in message_lower or "past hour" in message_lower:
-            return 1
-        match = re.search(r"(\d+)\s*hours?", message_lower)
-        return int(match.group(1)) if match else 1
+        from services.intent_service.handlers.changes import _parse_hours
+
+        return _parse_hours(message_lower)
 
     async def _changes_window(
         self, message: str, owner_id: Optional[str], now: datetime
