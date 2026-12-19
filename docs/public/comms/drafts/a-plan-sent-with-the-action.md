@@ -8,19 +8,23 @@ caption: ''
 
 *November 28–29, 2026*
 
-# Beat 1: The rule we had
+Testing Piper Morgan requires using my own Anthropic account's API, which has a cost associated with it. Today, the cost is covered by credits associated with my subscription (as long as I stay on budget), but there's no guarantee those economics will hold.
 
-- Every paid test run starts with a PLANNED line: what it will run, how many calls, what it should cost. The point is that someone can read it and say stop.
-- That afternoon you'd said the test costs "are all fine", at about $11 spent.
+For these reasons, when my agents run paid tests (tests that cost my account money or credits), every test run starts with a `PLANNED` line that says what it will run, how many calls it will make, and what the test is expected to cost. The ideas is that someone could read the plan and decide to stop the tests.
 
-# Beat 2: Twenty-eight seconds
+In late November an agent asked me to review and approve paid tests costing around $11. I said that was fine and emphasized that we are well under budget overall. 
 
-- 17:53:44: Arch rejected the approach the next run was meant to test.
-- 17:54:12: Lead sent the PLANNED line and started the run in the same command. The rejection was already in the inbox, unread.
-- 17:54:36, PPM unranked that option. 18:01:03, Exec held all new paid runs at $20.67.
-- Lead read all three only after sending the result. The run cost $3.32, and the day ended at $23.99.
+# Trying to stop a test
 
-# Beat 3: What the plan was for
+Soon afterward, my chief architect agent (Arch) rejected a test that my lead developer agent (Lead) was planning to run. Lead sent along the `PLANNED` line *and* started the test run all in the same command. 
+
+At this same time, Arch's rejection already sat in Lead's inbox, thus far unread. Meanwhile, my principal product agent (PPM) indicated the test was not a priority and my chief of staff (Exec) ruled that the team needed to hold off on new paid runs, seeing that that the total cost for tests that day was being reported at $20.67.
+
+Lead only read those three messages after sending the results of the test, which cost $3.32, ending the day's test expenses at $23.99.
+
+# Funny money
+
+Asked the next day about this expense 
 
 - A plan line that ships with the action is a receipt. Nobody had a moment to read it.
 - Your "all fine" was an approval of a number at a moment, not a standing grant for whatever came next.
