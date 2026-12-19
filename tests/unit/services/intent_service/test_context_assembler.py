@@ -70,6 +70,9 @@ def _patch_context_cache(monkeypatch):
 # #1573: `_compute_deadline_proximity` now reads the module-level `utc_now`
 # (aware-UTC, the naive-vs-aware fix), so freezing patches that too —
 # frozen to the same fixed noon, as UTC.
+# Issue 2720: `_compute_deadline_proximity` is pure now (the person's today and
+# zone are passed in); `_resolve_user_today` reads that same `utc_now`, once
+# per pending-todos gather, so the freeze still fixes the gather's today.
 _FIXED_NOON = datetime(2026, 1, 15, 12, 0, 0)
 _FIXED_NOON_UTC = _FIXED_NOON.replace(tzinfo=timezone.utc)
 
@@ -113,53 +116,51 @@ def _freeze_noon():
 
 
 class TestComputeDeadlineProximity:
-    """Pure function; covers all 5 buckets + None + edge cases."""
+    """Pure function; covers all 5 buckets + None + edge cases.
+
+    Issue 2720: the bucket is read against the person's today on their clock
+    (``read_due_day``), passed in by the caller, never against the instant
+    ``now``. These fixtures use the frozen noon's date and UTC as the zone;
+    the zone-dependent cases live in ``test_due_day_predicate_2720.py``.
+    """
+
+    _TODAY = _FIXED_NOON_UTC.date()
+    _UTC = timezone.utc
+
+    def _bucket(self, due):
+        return _compute_deadline_proximity(due, self._TODAY, self._UTC)
 
     def test_none_returns_none_bucket(self):
-        assert _compute_deadline_proximity(None) == "none"
+        assert self._bucket(None) == "none"
 
-    # #1573: offset fixtures build from aware-UTC now — the proximity helper
-    # compares aware-UTC, and a naive LOCAL-clock fixture is reinterpreted as
-    # UTC (skewed by the host's UTC offset), which made these flaky by tz.
+    def test_earlier_today_is_due_today_not_overdue(self):
+        # Issue 2720 (CXO): a moment passed earlier today is still due today.
+        assert self._bucket(_FIXED_NOON_UTC - timedelta(hours=1)) == "due_today"
 
-    def test_past_due_date_returns_overdue(self):
-        past = datetime.now(timezone.utc) - timedelta(hours=1)
-        assert _compute_deadline_proximity(past) == "overdue"
+    def test_yesterday_returns_overdue(self):
+        assert self._bucket(_FIXED_NOON_UTC - timedelta(days=1)) == "overdue"
 
     def test_past_days_returns_overdue(self):
-        past = datetime.now(timezone.utc) - timedelta(days=5)
-        assert _compute_deadline_proximity(past) == "overdue"
+        assert self._bucket(_FIXED_NOON_UTC - timedelta(days=5)) == "overdue"
 
     def test_today_returns_due_today(self):
-        # Due later today (but not right now). #1156: freeze now to noon so a
-        # same-day 23:59 due-time is deterministically "due_today" (was flaky
-        # when the suite ran after 23:59).
-        today = _FIXED_NOON.replace(hour=23, minute=59, second=0, microsecond=0)
-        with _freeze_noon():
-            assert _compute_deadline_proximity(today) == "due_today"
+        today = _FIXED_NOON_UTC.replace(hour=23, minute=59, second=0, microsecond=0)
+        assert self._bucket(today) == "due_today"
 
     def test_exactly_now_is_due_today(self):
-        # Boundary: due_date == now should be "due_today" (not overdue).
-        # #1156: freeze now so the +500us boundary can't cross midnight.
-        with _freeze_noon():
-            now = _FIXED_NOON + timedelta(microseconds=500)
-            assert _compute_deadline_proximity(now) == "due_today"
+        assert self._bucket(_FIXED_NOON_UTC + timedelta(microseconds=500)) == "due_today"
 
     def test_tomorrow_returns_due_this_week(self):
-        tomorrow = datetime.now(timezone.utc) + timedelta(days=1)
-        assert _compute_deadline_proximity(tomorrow) == "due_this_week"
+        assert self._bucket(_FIXED_NOON_UTC + timedelta(days=1)) == "due_this_week"
 
     def test_in_six_days_returns_due_this_week(self):
-        in_six = datetime.now(timezone.utc) + timedelta(days=6)
-        assert _compute_deadline_proximity(in_six) == "due_this_week"
+        assert self._bucket(_FIXED_NOON_UTC + timedelta(days=6)) == "due_this_week"
 
     def test_in_eight_days_returns_later(self):
-        in_eight = datetime.now(timezone.utc) + timedelta(days=8)
-        assert _compute_deadline_proximity(in_eight) == "later"
+        assert self._bucket(_FIXED_NOON_UTC + timedelta(days=8)) == "later"
 
     def test_in_one_month_returns_later(self):
-        in_month = datetime.now(timezone.utc) + timedelta(days=30)
-        assert _compute_deadline_proximity(in_month) == "later"
+        assert self._bucket(_FIXED_NOON_UTC + timedelta(days=30)) == "later"
 
 
 # -------------------------------------------------------------------
@@ -336,17 +337,25 @@ class TestPendingTodosNaiveAwareFix1573:
     def test_aware_due_date_computes_proximity_without_typeerror(self):
         # The live data shape: timestamptz -> asyncpg returns tz-aware.
         # Pre-fix: `due_date < datetime.now()` raised TypeError.
-        due = datetime.now(timezone.utc) + timedelta(days=3)
-        assert _compute_deadline_proximity(due) == "due_this_week"
+        due = _FIXED_NOON_UTC + timedelta(days=3)
+        assert (
+            _compute_deadline_proximity(due, _FIXED_NOON_UTC.date(), timezone.utc)
+            == "due_this_week"
+        )
 
     def test_aware_overdue_due_date(self):
-        due = datetime.now(timezone.utc) - timedelta(hours=3)
-        assert _compute_deadline_proximity(due) == "overdue"
+        # Issue 2720: overdue is a due DAY before today (3 hours earlier today
+        # is due today), so the aware overdue fixture is a day back.
+        due = _FIXED_NOON_UTC - timedelta(days=1, hours=3)
+        assert _compute_deadline_proximity(due, _FIXED_NOON_UTC.date(), timezone.utc) == "overdue"
 
     def test_naive_due_date_still_supported(self):
         # Naive input is treated as UTC (ensure_utc) — both shapes work.
-        due = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(days=3)
-        assert _compute_deadline_proximity(due) == "due_this_week"
+        due = _FIXED_NOON + timedelta(days=3)
+        assert (
+            _compute_deadline_proximity(due, _FIXED_NOON_UTC.date(), timezone.utc)
+            == "due_this_week"
+        )
 
     @pytest.mark.asyncio
     async def test_due_dated_todo_row_survives_pending_gather(self):

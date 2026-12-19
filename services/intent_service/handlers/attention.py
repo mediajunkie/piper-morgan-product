@@ -14,7 +14,7 @@ patch it on this module (``services.intent_service.handlers.attention``), not on
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 from sqlalchemy import and_, select
 
@@ -25,6 +25,7 @@ from services.intent.intent_service import (
     IntentProcessingResult,
 )
 from services.intent_service.chat_helpers import _principal_from_intent
+from services.intent_service.temporal_utils import read_due_day
 
 if TYPE_CHECKING:
     from services.intent.intent_service import IntentService
@@ -134,15 +135,16 @@ async def handle_attention_query(
         # overdue. The day boundary is the user's clock (#1876 preference,
         # #1572 fallback), never the server's — a todo due at 4pm Pacific
         # is "today" at 1pm Pacific even though UTC has moved on.
-        due_today_todos = []
-        # #1996: ONE day boundary, on the user's clock, shared by the
-        # due-today read, the overdue read and the overdue age. Local
-        # MIDNIGHT — not `now` — splits "due today" from "overdue", so an
-        # item due earlier today is still today's (never "0 days
-        # overdue"), and the age is counted in calendar days, which
-        # changes at local midnight rather than whenever 24 more hours
-        # happen to elapse mid-conversation (alpha 651756d520: 4 → 5 days
-        # within minutes).
+        due_today_todos: list[dict[str, Any]] = []
+        overdue_todos: list[dict[str, Any]] = []
+        # #1996: ONE reading of the user's today, shared by the due-today
+        # list, the overdue list and the overdue age, counted in calendar
+        # days (never "0 days overdue", never 4 → 5 days within minutes).
+        # Issue 2720 (CXO's rule, Arch's shape): which day a to-do is due on
+        # is read by the one shared predicate, ``read_due_day`` — an all-day
+        # due date (00:00 UTC, issue 2524) is due on its own date, a timed one
+        # on its local date — so this list, the general reply's label and the
+        # standup's offer agree on the same rows.
         _local_now = now
         try:
             from zoneinfo import ZoneInfo
@@ -155,9 +157,20 @@ async def handle_attention_query(
             Exception
         ):  # silent-ok: an unusable or unknown zone degrades to UTC, never a dead turn
             _local_now = now
+        _user_today = _local_now.date()
+        _user_zone = _local_now.tzinfo or timezone.utc
         _local_day_start = _local_now.replace(hour=0, minute=0, second=0, microsecond=0)
-        _day_start = _local_day_start.astimezone(timezone.utc)
         _day_end = (_local_day_start + timedelta(days=1)).astimezone(timezone.utc)
+        # Bounded read: every open dated to-do due before the later of
+        # tomorrow's date at 00:00 UTC (the last all-day value that can be
+        # due today) and the end of the user's day (the last timed one).
+        # That is a superset of overdue and due today for both kinds; the
+        # predicate classifies, and each list is capped AFTER classifying.
+        _tomorrow = _user_today + timedelta(days=1)
+        _read_until = max(
+            datetime(_tomorrow.year, _tomorrow.month, _tomorrow.day, tzinfo=timezone.utc),
+            _day_end,
+        )
         try:
             async with AsyncSessionFactory.session_scope() as session:
                 from services.database.models import TodoDB
@@ -169,88 +182,47 @@ async def handle_attention_query(
                             TodoDB.owner_id == _owner_id,
                             TodoDB.completed == False,
                             TodoDB.due_date.isnot(None),
-                            TodoDB.due_date >= _day_start,
-                            TodoDB.due_date < _day_end,
+                            TodoDB.due_date < _read_until,
                         )
                     )
                     .order_by(TodoDB.due_date.asc())
-                    .limit(10)
                 )
                 for todo in result.scalars().all():
-                    due_today_todos.append(
-                        {
-                            "type": "due_today_todo",
-                            "text": todo.text,
-                            "due_date": todo.due_date.isoformat() if todo.due_date else None,
-                            # #1999 (CXO): an item whose time has passed
-                            # today is still today's, said in words.
-                            "past_due": bool(
-                                todo.due_date
-                                and (
-                                    todo.due_date
-                                    if todo.due_date.tzinfo
-                                    else todo.due_date.replace(tzinfo=timezone.utc)
-                                )
-                                < now
-                            ),
-                        }
-                    )
-        except Exception as due_today_error:  # silent-ok: not silent — todo_reads_failed turns the reply into "couldn't check your todos", never an empty list (#1069)
-            todo_reads_failed = True
-            svc.logger.warning(f"Failed to fetch due-today todos: {due_today_error}")
-
-        # 2. Overdue todos
-        overdue_todos = []
-        try:
-            async with AsyncSessionFactory.session_scope() as session:
-                from services.database.models import TodoDB
-
-                result = await session.execute(
-                    select(TodoDB)
-                    .where(
-                        and_(
-                            TodoDB.owner_id == _owner_id,
-                            TodoDB.completed == False,
-                            TodoDB.due_date.isnot(None),
-                            TodoDB.due_date < _day_start,
+                    reading = read_due_day(todo.due_date, _user_today, _user_zone, now=now)
+                    if reading.bucket == "due_today" and len(due_today_todos) < 10:
+                        due_today_todos.append(
+                            {
+                                "type": "due_today_todo",
+                                "text": todo.text,
+                                "due_date": todo.due_date.isoformat() if todo.due_date else None,
+                                # #1999 (CXO): an item whose time has passed
+                                # today is still today's, said in words. An
+                                # all-day item has no time, so it never has.
+                                "past_due": reading.past_due,
+                            }
                         )
-                    )
-                    .order_by(TodoDB.due_date.asc())
-                    .limit(10)
-                )
-                todos = result.scalars().all()
-
-                for todo in todos:
-                    # #1996: calendar days on the user's clock, never
-                    # elapsed 24-hour periods.
-                    days_overdue = 0
-                    if todo.due_date:
-                        _due = todo.due_date
-                        if _due.tzinfo is None:
-                            _due = _due.replace(tzinfo=timezone.utc)
-                        days_overdue = (
-                            _local_now.date() - _due.astimezone(_local_now.tzinfo).date()
-                        ).days
-                    overdue_todos.append(
-                        {
-                            "type": "overdue_todo",
-                            "text": todo.text,
-                            "due_date": todo.due_date.isoformat() if todo.due_date else None,
-                            "days_overdue": days_overdue,
-                        }
-                    )
-                    attention_items.append(
-                        {
-                            "category": "Overdue",
-                            "item": todo.text,
-                            "urgency": "urgent" if days_overdue > 7 else "high",
-                            "icon": "⏰",
-                            "detail": _overdue_age_label(days_overdue),  # #2001
-                        }
-                    )
-        except Exception as overdue_error:
+                    elif reading.bucket == "overdue" and len(overdue_todos) < 10:
+                        days_overdue = reading.days_overdue
+                        overdue_todos.append(
+                            {
+                                "type": "overdue_todo",
+                                "text": todo.text,
+                                "due_date": todo.due_date.isoformat() if todo.due_date else None,
+                                "days_overdue": days_overdue,
+                            }
+                        )
+                        attention_items.append(
+                            {
+                                "category": "Overdue",
+                                "item": todo.text,
+                                "urgency": "urgent" if days_overdue > 7 else "high",
+                                "icon": "⏰",
+                                "detail": _overdue_age_label(days_overdue),  # #2001
+                            }
+                        )
+        except Exception as due_error:  # silent-ok: not silent — todo_reads_failed turns the reply into "couldn't check your todos", never an empty list (#1069)
             todo_reads_failed = True
-            svc.logger.warning(f"Failed to fetch overdue todos: {overdue_error}")
+            svc.logger.warning(f"Failed to fetch due-today and overdue todos: {due_error}")
 
         # 3. Calendar urgency (upcoming meetings in next 2 hours)
         # Issue #518 fix - Use CalendarIntegrationRouter (CORE-QUERY-1 pattern)

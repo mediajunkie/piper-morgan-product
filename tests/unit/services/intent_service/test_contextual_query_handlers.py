@@ -415,7 +415,8 @@ class TestAttentionQueryResults:
             mock_session_instance.__aenter__ = AsyncMock(return_value=mock_session_instance)
             mock_session_instance.__aexit__ = AsyncMock(return_value=None)
 
-            # Read order (#1985 (b)): high-priority, due-today, overdue, projects.
+            # Read order (#1985 (b), issue 2720): high-priority, the one dated
+            # read (due today and overdue, classified in code), projects.
             mock_result_1 = MagicMock()
             mock_result_1.scalars.return_value.all.return_value = []
 
@@ -423,7 +424,7 @@ class TestAttentionQueryResults:
             mock_result_2.scalars.return_value.all.return_value = [mock_todo]
 
             mock_session_instance.execute = AsyncMock(
-                side_effect=[mock_result_1, mock_result_1, mock_result_2, mock_result_1]
+                side_effect=[mock_result_1, mock_result_2, mock_result_1]
             )
 
             mock_session.return_value = mock_session_instance
@@ -935,8 +936,11 @@ class TestAttentionReplyShape1985b:
     @classmethod
     def _session(cls, due_today, overdue, flagged):
         """A fake session that answers each read by the SHAPE of its statement:
-        two datetime bounds = due today; one datetime bound + no IN = overdue;
-        an IN list = flagged; anything else (projects) = nothing."""
+        one datetime bound + no IN = the dated read, which since issue 2720 is
+        ONE read of every open dated to-do due before the end of the user's
+        day (the handler classifies due today and overdue in code), so it
+        answers with both lists; an IN list = flagged; anything else
+        (projects) = nothing."""
         mock_session = AsyncMock()
 
         async def _execute(stmt, *args, **kwargs):
@@ -948,10 +952,8 @@ class TestAttentionReplyShape1985b:
                 rows = []
             elif any(isinstance(v, (list, tuple)) for v in params):
                 rows = flagged
-            elif len(dts) >= 2:
-                rows = due_today
             elif len(dts) == 1:
-                rows = overdue
+                rows = due_today + overdue
             else:
                 rows = []
             result.scalars.return_value.all.return_value = rows
@@ -1000,9 +1002,24 @@ class TestAttentionReplyShape1985b:
             )
 
     @pytest.mark.asyncio
+    @staticmethod
+    def _local_today_at(hour, minute, second):
+        """Issue 2720: a timed due moment TODAY on the test's Pacific clock, as UTC.
+        The handler now classifies each row itself, so a 'due today' fixture must
+        be on the user's day whatever hour the suite runs."""
+        from zoneinfo import ZoneInfo
+
+        local_now = datetime.now(timezone.utc).astimezone(ZoneInfo("America/Los_Angeles"))
+        return local_now.replace(hour=hour, minute=minute, second=second, microsecond=0).astimezone(
+            timezone.utc
+        )
+
+    @pytest.mark.asyncio
     async def test_due_today_leads_then_overdue_each_marked(self, intent_service):
         now = datetime.now(timezone.utc)
-        due = self._Todo("send the budget review to the board", due_date=now + timedelta(hours=3))
+        due = self._Todo(
+            "send the budget review to the board", due_date=self._local_today_at(23, 59, 59)
+        )
         late = self._Todo("revise the pr", due_date=now - timedelta(days=5))
         result = await self._run(intent_service, [due], [late])
         lines = [ln for ln in result.message.split("\n") if ln.strip()]
@@ -1037,11 +1054,10 @@ class TestAttentionReplyShape1985b:
         """CXO's #1999 ruling: under one whole day overdue, say it in words,
         under the Today: line, never '(0 days overdue)' beneath 'Nothing due
         today.'"""
-        now = datetime.now(timezone.utc)
         passed = self._Todo(
-            "send the budget review to the board", due_date=now - timedelta(hours=2)
+            "send the budget review to the board", due_date=self._local_today_at(0, 0, 1)
         )
-        ahead = self._Todo("web check alpha", due_date=now + timedelta(hours=2))
+        ahead = self._Todo("web check alpha", due_date=self._local_today_at(23, 59, 59))
         result = await self._run(intent_service, [passed, ahead], [])
         lines = [ln for ln in result.message.split("\n") if ln.strip()]
         assert lines[0] == "**Today:**"
@@ -1099,11 +1115,13 @@ class TestAttentionReplyShape1985b:
         assert "1 days overdue" not in result.message
 
     @pytest.mark.asyncio
-    async def test_1996_both_reads_split_at_local_midnight_not_now(self, intent_service):
-        """The due-today read's lower bound and the overdue read's upper bound
-        are the SAME instant: local midnight on the user's clock. Before #1996
-        both were `now`, which put an item due earlier today in the overdue
-        list as '(0 days overdue)'."""
+    async def test_2720_one_dated_read_bounded_by_the_later_end_of_today(self, intent_service):
+        """Issue 2720 (Arch): ONE bounded read of the person's open dated to-dos,
+        due before the later of tomorrow's date at 00:00 UTC (the last all-day
+        value that can be due today, issue 2524) and the next local midnight
+        (the last timed one), classified in code by ``read_due_day``. Before
+        2720 there were two reads split at local midnight (#1996), which put
+        an all-day row due today west of UTC in the overdue list."""
         from zoneinfo import ZoneInfo
 
         seen = []
@@ -1132,27 +1150,23 @@ class TestAttentionReplyShape1985b:
             ),
         ):
             await intent_service._handle_attention_query(
-                self._intent(), "wf-1996", "session-1996", None
+                self._intent(), "wf-2720", "session-2720", None
             )
         now = datetime.now(timezone.utc)
         local_today = now.astimezone(ZoneInfo("America/Los_Angeles")).replace(
             hour=0, minute=0, second=0, microsecond=0
         )
-        local_midnight = local_today.astimezone(timezone.utc)
-        # The window's end is the NEXT local midnight, which is a calendar
-        # step on the user's clock, not 24 hours. On a DST transition day the
-        # two differ by an hour (2026-11-01, the fall-back day, is when this
-        # assertion first failed with `local_midnight + timedelta(days=1)`
-        # computed in UTC); aware-datetime arithmetic in the local zone is
-        # wall-clock arithmetic, which is what the handler does.
+        # The next local midnight is a calendar step on the user's clock, not
+        # 24 hours (the 2026-11-01 fall-back day, #1996).
         next_local_midnight = (local_today + timedelta(days=1)).astimezone(timezone.utc)
-        two_bound = [d for d in seen if len(d) == 2]
-        one_bound = [d for d in seen if len(d) == 1]
-        assert two_bound and one_bound, seen
-        assert two_bound[0][0] == local_midnight
-        assert two_bound[0][1] == next_local_midnight
-        assert one_bound[0][0] == local_midnight
-        assert local_midnight <= now
+        tomorrow = local_today.date() + timedelta(days=1)
+        tomorrow_utc_midnight = datetime(
+            tomorrow.year, tomorrow.month, tomorrow.day, tzinfo=timezone.utc
+        )
+        dated = [d for d in seen if d]
+        assert len(dated) == 1, seen
+        assert dated[0] == [max(next_local_midnight, tomorrow_utc_midnight)]
+        assert not [d for d in seen if len(d) >= 2], "no lower bound: overdue has none"
 
     @pytest.mark.asyncio
     async def test_flagged_todo_already_listed_appears_once(self, intent_service):
