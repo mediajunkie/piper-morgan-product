@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-19 09:27 PST (12-19 09:27 WORK)
+last_updated: 2026-12-19 12:27 PST (12-19 12:27 WORK)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,24 +26,18 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-19 09:27:** main CI 14 of 14 green. Beta serves `fa286ccd87`, which I validated (01MA7DR7BD). **2717 is CLOSED** (CXO passed its six; the overdue claim went to 2720).
-- **Landed today, not yet served (next promotion):**
-  - 2580 group D cut 1 (learning) `b3261bfc5a`; cut 2 (prioritization) `a5e28f30d4`; chat module at 12687;
-  - 2720 `91edf5c479`: one overdue predicate, `temporal_utils.read_due_day`.
-  - Web's served bar for 2720 is CXO's (01MA7F4X3M, 01MA7F6A4W): on 12-19 and again on 12-20, same account.
-- **Cut 3 (planning):** approved (01MA7H8HTK). Lead is rebuilding it with `silent_death_core` 179 and the binder ceiling 5→4 (one `re.findall` goes); my review follows. Proposals 4 and 5 are not yet sent.
-- **2722** (the to-do "the overdue one" in a clear pick): filed by me, owner Lead; the ask is confirmed on the issue.
-- **OWED (standing items):** the ADR-043 superseded note, after cut 3 lands, naming both cuts. 2719: rule on the consciousness formatters after the last group D cut.
+**12-19 12:27:** main CI 14 of 14 green. Beta serves `a31b4b6547`, which I validated (01MA7XYJY2): cuts 3 and 4, 2721, the analyze_data inventory, 2722.
+- **2580 group D is complete:** five cuts landed (learning, prioritization, planning, content generation, analyze_data). The chat module went 13781 → 10710. Cut 5 (`56f07527fa`, 10710) is on main and not yet served. The ADR-043 superseded note is written.
+- **2719:** my ruling (seven uncalled formatters, issue comment 7873423444). The build `b0f58e0100` has my PASS (01MA7YNK1P) and HOST's custody PASS (01MA7YXS09). Waiting on Lead's landing; I check it and close (Lead closes).
+- **2720 and 2722, served:** the 12-19 halves passed (CXO). The 12-20 halves are Web's after midnight; CXO judges. 2723 (wording "none of these is overdue") is owner Lead, UX.
+- **Inventory:** the `analyze_data` and `analyze_commits` rows were corrected red → green (`713095ef5d`; `analyze_commits` via 292c219aae, landed as `4e22a558c5`).
 - **Not public (rule 9), by mail only:** the 2710 fix is served. HOST's served read is pending. Write it up only after HOST says the read is done.
 - **2718** (the floor's `str` signature; the two `Any` helpers): owner Lead, routine, my review.
-- **2580 step 3:** A, F, B, settings, C and the C follow-on are all on main. The chat module went 16585 → 13785.
-  - Rules: constants are imported from the chat module, and no handlers-package import goes at its top; guard rows relocate at unchanged totals.
-  - Group D's likely-live set waits for xian's served count (on his card, private file). The floor, `_make_error_result` and `_nothing_running_reply` go in step 4, with the pin mapping planned first.
+- **2580 step 3 and step 4:** group D's likely-live set waits for xian's served count (on his card). The floor, `_make_error_result` and `_nothing_running_reply` go in step 4, with the pin mapping planned first.
 - **2716** (stored key prefixes): owner HOST. It waits on HOST's count and xian's word, then Lead's clearing statement for my read.
-- **The learning plan** names the graph and compost bin as no-input stores. Production rests on the learned section (2550). The graph is in Fast Follow (2714).
 - **Carried from 12-17:**
   - 2698: OpenAI residual open;
-  - 2691: trigger is the next accepted catalog change;
+  - 2691: trigger is the next accepted catalog change (the sample is in; a router-description clause is proposed);
   - 2692: Web's page 200;
   - 2680: the first real smoke-failure capture;
   - 2704: PPM at sprint 5 (12-24).
