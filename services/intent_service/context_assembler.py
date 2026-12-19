@@ -34,7 +34,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import structlog
 
 from services.intent_service.context_cache import ContextCache
-from services.intent_service.temporal_utils import read_due_day
+from services.intent_service.temporal_utils import due_day_of, read_due_day
 from services.utils.datetime_utils import ensure_utc, user_timezone_name, utc_now
 
 logger = structlog.get_logger()
@@ -279,13 +279,22 @@ def _todo_to_dict(todo: Any, user_today: date, user_zone: tzinfo) -> Dict[str, A
     Includes text, priority, due_date (ISO string or None), and
     deadline_proximity (one of the 5 proximity buckets). Matches what
     the floor formatter will surface and what tests assert against.
+
+    Issue 2722: ``due_day`` is the calendar day the to-do is due on for this
+    person (``temporal_utils.due_day_of``), as an ISO date, and ``days_overdue``
+    its age. The floor formatter gives the model these, never the raw UTC
+    instant in ``due_date``, which it could restate as the wrong day.
     """
     due_date = getattr(todo, "due_date", None)
+    reading = read_due_day(due_date, user_today, user_zone)
+    due_day = due_day_of(due_date, user_zone)
     return {
         "text": todo.text,
         "priority": getattr(todo, "priority", "medium"),
         "due_date": due_date.isoformat() if due_date else None,
-        "deadline_proximity": _compute_deadline_proximity(due_date, user_today, user_zone),
+        "due_day": due_day.isoformat() if due_day else None,
+        "days_overdue": reading.days_overdue,
+        "deadline_proximity": reading.bucket,
     }
 
 

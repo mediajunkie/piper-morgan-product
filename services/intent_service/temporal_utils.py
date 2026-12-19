@@ -521,6 +521,29 @@ class DueDayReading(NamedTuple):
     past_due: bool
 
 
+def due_day_of(due: Optional[datetime], user_zone: tzinfo) -> Optional[date]:
+    """The calendar day a to-do is due on, by the rule :func:`read_due_day` states: an
+    all-day value (exactly 00:00:00 UTC) is due on its own UTC date, a timed one on its
+    local date in ``user_zone``. ``None`` for no due date. Issue 2722: every date shown
+    to a person or handed to the model for a to-do comes from here, so "was due" names
+    the same day the overdue rule counts from."""
+    if due is None:
+        return None
+    due_utc = (
+        due.replace(tzinfo=timezone.utc) if due.tzinfo is None else due.astimezone(timezone.utc)
+    )
+    if due_utc.time() == dt_time(0, 0):
+        return due_utc.date()
+    return due_utc.astimezone(user_zone).date()
+
+
+def overdue_age_label(days: int) -> str:
+    """#2001 (CXO, alpha 6e48d9ebb2 2026-10-13): the overdue age in words —
+    "1 day overdue", otherwise "N days overdue" — one source for the attention
+    list, its item detail and (issue 2722) the general reply's to-do lines."""
+    return f"{days} day overdue" if days == 1 else f"{days} days overdue"
+
+
 def read_due_day(
     due: Optional[datetime],
     user_today: date,
@@ -557,7 +580,7 @@ def read_due_day(
         due.replace(tzinfo=timezone.utc) if due.tzinfo is None else due.astimezone(timezone.utc)
     )
     all_day = due_utc.time() == dt_time(0, 0)
-    due_day = due_utc.date() if all_day else due_utc.astimezone(user_zone).date()
+    due_day = due_day_of(due_utc, user_zone) or due_utc.date()
     delta = (due_day - user_today).days
     if delta < 0:
         return DueDayReading("overdue", -delta, all_day, False)

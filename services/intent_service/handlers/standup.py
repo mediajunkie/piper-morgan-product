@@ -732,13 +732,16 @@ async def handle_standup_query(
             try:
                 from services.intent_service import standup_todo_offer as sto
 
-                _overdue = await sto.find_overdue_todos(svc.todo_handlers.todo_service, user_id)
+                _overdue, _overdue_zone = await sto.overdue_todos_and_zone(
+                    svc.todo_handlers.todo_service, user_id
+                )
                 if _overdue:
                     _todo_offer = sto.build_overdue_todo_offer(
                         user_id,
                         session_id,
                         _overdue[0],
                         more_overdue=len(_overdue) - 1,
+                        user_zone=_overdue_zone,
                     )
                     if _todo_offer is not None:
                         svc.workflow_offer_service.set_pending_offer(
