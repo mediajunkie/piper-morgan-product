@@ -368,6 +368,38 @@ red_main_log() {
 for r in $main_ranges; do
   red_main_log "push-seen" "range=$r"
 done
+# --- Custody trailer before it lands (12-18, CIO, after the second Guard custody red of the same
+# shape: a guard branch landed by merge with a raw `git push`). CI's check_custody_trailer.py reads
+# every non-merge commit in the pushed range; push-main.sh ran it, a raw push did not. The checker
+# comes from the guard clone (its rules), and reads the commits from this tree (--repo), with git's
+# hook variables dropped so its git calls see this repo and nothing else. 1 refuses; any other
+# failure goes on loudly with one fixed line, "custody not measured" (HOST 01MA5W1EYX).
+if [ "$to_main" = 1 ]; then
+  custody_cmd="$GUARD_ROOT/scripts/check_custody_trailer.py"
+  guard_missing "$custody_cmd"
+  custody_env=""
+  for v in $(git rev-parse --local-env-vars); do custody_env="$custody_env -u $v"; done
+  for r in $main_ranges; do
+    if [ "${r%%..*}" = "$zero" ] || [ ! -f "$custody_cmd" ]; then
+      echo "⚠️  pre-push: custody not measured ($r). Pushing anyway; CI's Guard custody still reads it." >&2
+      red_main_log "custody-unmeasured" "range=$r"
+      continue
+    fi
+    # shellcheck disable=SC2086
+    c_out="$(cd "$top" && env $custody_env python3 "$custody_cmd" --repo "$top" "$r" 2>&1)"; c_rc=$?
+    if [ "$c_rc" -eq 1 ]; then
+      printf '%s\n' "$c_out" >&2
+      echo "❌ pre-push: REFUSED. A guard commit above has no Custody-Read trailer, so CI's Guard custody would go red." >&2
+      echo "   A branch landed by merge brings its own commits; each needs the trailer, not only the merge." >&2
+      echo "   Land by squash with the trailer, or amend the branch commits to carry it." >&2
+      red_main_log "custody-refused" "range=$r"
+      exit 1
+    elif [ "$c_rc" -ne 0 ]; then
+      echo "⚠️  pre-push: custody not measured ($r). Pushing anyway; CI's Guard custody still reads it." >&2
+      red_main_log "custody-unmeasured" "range=$r"
+    fi
+  done
+fi
 if [ "$to_main" = 1 ]; then
   # Always this tree's own script: no command from the environment, so the only way past a red is the
   # named, logged override (Arch 01M9K6NWP3). The TTL is capped at 900 s so a large value can't pin
@@ -403,7 +435,32 @@ if [ "$to_main" = 1 ]; then
     fix_reason="$(printf '%s' "${PIPER_RED_MAIN_FIX:-}" | tr -d '\r\n')"
     if [ -n "$fix_reason" ]; then
       echo "⚠️  pre-push: main is red ($red_names), pushing as its fix: ${fix_reason}" >&2
-      red_main_log "red-main-override" "red=$red reason=\"${fix_reason//\"/\'}\""
+      # Show and count what the override push carries (HOST and Arch 12-18, 01MA5T56JV, 01MA5T4877):
+      # measurement only, nothing here refuses. units = first-parent commits, one per landed change, so
+      # units above 1 is a passenger riding the fix. A range that can't be read logs unknown, never 0.
+      units=0 commits=0 merges=0 unknown=0 listing=""
+      for r in $main_ranges; do
+        r_old="${r%%..*}"
+        if [ "$r_old" = "$zero" ] || ! git cat-file -e "${r_old}^{commit}" 2>/dev/null; then
+          unknown=1; continue
+        fi
+        u="$(git rev-list --first-parent --count "$r" 2>/dev/null)" || { unknown=1; continue; }
+        c="$(git rev-list --count "$r" 2>/dev/null)" || { unknown=1; continue; }
+        g="$(git rev-list --merges --first-parent --count "$r" 2>/dev/null)" || { unknown=1; continue; }
+        units=$((units + u)); commits=$((commits + c)); merges=$((merges + g))
+        listing="$listing$(git log --first-parent --oneline "$r" 2>/dev/null)
+"
+      done
+      echo "   An override push carries the fix only; anything else here waits for green (HOST 12-18)." >&2
+      if [ "$unknown" = 1 ]; then
+        echo "   commits not measured" >&2
+        counts="units=unknown commits=unknown merges=unknown"
+      else
+        printf '%s' "$listing" | head -20 | sed 's/^/     /' >&2
+        [ "$units" -gt 20 ] && echo "     +$((units - 20)) more" >&2
+        counts="units=$units commits=$commits merges=$merges"
+      fi
+      red_main_log "red-main-override" "red=$red reason=\"${fix_reason//\"/\'}\" $counts"
     else
       echo "❌ pre-push: REFUSED. Main is red: $red_names ($measured read). A code push now builds on a red main." >&2
       echo "   If this push is the fix: PIPER_RED_MAIN_FIX=\"<why>\" git push … (logged). Otherwise wait for main to go green." >&2
