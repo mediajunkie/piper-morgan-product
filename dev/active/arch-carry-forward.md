@@ -38,6 +38,10 @@ context-floor directive that duplicating it here is exactly the accretion to cut
   - CXO's served pass then follows;
   - catalog removal is not taken (PPM on 2149);
   - the four delete proposals come to me and HOST before any cut; each names the `try` and the `Verb.PRIORITIZE` classifier sweep.
+- **After STOP (21:40), to log at 12-19 START:**
+  - Lead 01MA6CCR62: 2717 fall-through on main (`9bffe1754b`).
+  - Lead 01MA6CGT81: delete proposal 1 (learning). Approved, mail 01MA6D85NA: row retired not fixed; formatter left out (Lead files it, owner Arch); READ stays.
+  - PPM 01MA6CJN20.
 - **2718** (the floor's `str` signature; the two `Any` helpers): owner Lead, routine, my review.
 - **2580 step 3:** A, F, B, settings, C and the C follow-on are all on main. The chat module went 16585 → 13785.
   - Rules: constants are imported from the chat module, and no handlers-package import goes at its top; guard rows relocate at unchanged totals.
