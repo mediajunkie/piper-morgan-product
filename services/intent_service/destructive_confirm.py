@@ -1427,7 +1427,7 @@ async def build_close_reopen_confirmation(
         # Lazy import: intent_service.py lazily imports THIS module (same
         # circularity note as the todo_handlers/canonical_handlers builders
         # above), so a module-level import back would be circular.
-        from services.intent.intent_service import _principal_from_intent
+        from services.intent_service.chat_helpers import _principal_from_intent
 
         _gh_user_id = _principal_from_intent(intent)
         if _gh_user_id is None:

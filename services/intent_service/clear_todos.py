@@ -357,10 +357,8 @@ async def run_clear_todos(
     intent, session_id: Optional[str], user_id: Optional[str], intent_service
 ):
     from services.domain.models import Intent
-    from services.intent.intent_service import (
-        IntentProcessingResult,
-        _coerce_todo_principal,
-    )
+    from services.intent.intent_service import IntentProcessingResult
+    from services.intent_service.chat_helpers import _coerce_todo_principal
     from services.intent_service.delete_todo_pick import PICK_PENDING_FLAG
     from services.intent_service.reminder_clear import (
         CLARIFY_CLEAR_VERB_WORKFLOW,

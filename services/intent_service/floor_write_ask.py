@@ -101,7 +101,7 @@ async def complete_todo_write_ask(request: Any) -> Any:
     shown; a statement; or a passthrough to the complete workflow (a clear-family
     shape, whose flow asks on a marked turn, or no principal, which it declines).
     """
-    from services.intent.intent_service import _coerce_todo_principal
+    from services.intent_service.chat_helpers import _coerce_todo_principal
     from services.intent_service.delete_todo_pick import PICK_PENDING_FLAG, arm_complete_pick
     from services.intent_service.destructive_confirm import _is_positional_only
     from services.intent_service.reminder_clear import is_clear_family_passthrough

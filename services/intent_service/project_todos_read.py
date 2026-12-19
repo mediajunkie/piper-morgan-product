@@ -193,7 +193,8 @@ async def run_list_project_todos_workflow(
     action = getattr(intent, "action", None) or CLASSIFIER_ACTION_NAMES[0]
     category = getattr(getattr(intent, "category", None), "value", None) or _CATEGORY
     data: Dict[str, Any] = {"category": category, "action": action}
-    from services.intent.intent_service import IntentProcessingResult, _coerce_todo_principal
+    from services.intent.intent_service import IntentProcessingResult
+    from services.intent_service.chat_helpers import _coerce_todo_principal
 
     todo_user = _coerce_todo_principal(user_id)
     if not todo_user or intent_service is None:
@@ -259,7 +260,7 @@ async def list_todos_for_router_project(
     intent_service = ctx.get("intent_service")
     if getattr(intent, "action", None) != LIST_TODOS_ACTION or intent_service is None:
         return None
-    from services.intent.intent_service import _coerce_todo_principal
+    from services.intent_service.chat_helpers import _coerce_todo_principal
 
     todo_user = _coerce_todo_principal(user_id)
     if not todo_user:
@@ -377,7 +378,7 @@ async def handle_project_todos_pick_turn(
         if position is None:
             return None
         idx = position
-    from services.intent.intent_service import _coerce_todo_principal
+    from services.intent_service.chat_helpers import _coerce_todo_principal
 
     todo_user = _coerce_todo_principal(user_id)
     if not todo_user:

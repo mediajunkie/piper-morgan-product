@@ -195,7 +195,7 @@ def accepted_project(decision: Any, projects: Sequence[Any], message: str) -> Op
 async def read_stored_projects(user_id: str) -> Optional[List[Any]]:
     """The person's own active projects, by 2297's read; ``None`` with no principal.
     A failed read RAISES (the caller keeps the CLARIFY)."""
-    from services.intent.intent_service import _coerce_todo_principal
+    from services.intent_service.chat_helpers import _coerce_todo_principal
 
     todo_user = _coerce_todo_principal(user_id)
     if not todo_user:

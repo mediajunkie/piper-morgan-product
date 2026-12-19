@@ -197,7 +197,7 @@ class TestOneMatch:
 
 
 def attach_principal():
-    from services.intent.intent_service import _coerce_todo_principal
+    from services.intent_service.chat_helpers import _coerce_todo_principal
 
     return _coerce_todo_principal(USER)
 
