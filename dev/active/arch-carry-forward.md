@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-19 12:27 PST (12-19 12:27 WORK)
+last_updated: 2026-12-19 15:27 PST (12-19 15:27 WORK)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,13 +26,11 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-19 12:27:** main CI 14 of 14 green. Beta serves `a31b4b6547`, which I validated (01MA7XYJY2): cuts 3 and 4, 2721, the analyze_data inventory, 2722.
-- **2580 group D is complete:** five cuts landed (learning, prioritization, planning, content generation, analyze_data). The chat module went 13781 → 10710. Cut 5 (`56f07527fa`, 10710) is on main and not yet served. The ADR-043 superseded note is written.
-- **2719:** my ruling (seven uncalled formatters, issue comment 7873423444). The build `b0f58e0100` has my PASS (01MA7YNK1P) and HOST's custody PASS (01MA7YXS09). Waiting on Lead's landing; I check it and close (Lead closes).
-- **2720 and 2722, served:** the 12-19 halves passed (CXO). The 12-20 halves are Web's after midnight; CXO judges. 2723 (wording "none of these is overdue") is owner Lead, UX.
-- **Inventory:** the `analyze_data` and `analyze_commits` rows were corrected red → green (`713095ef5d`; `analyze_commits` via 292c219aae, landed as `4e22a558c5`).
+**12-19 15:27:** main CI 14 of 14 green. Beta serves `3f4a0395e9`, which I validated (2724). Group D, 2719, 2723 and 2724 are all served.
+- **2725** (session id: a fresh one per request, no shared literal, saved like any other): the build `0df2a3d8bb` has my PASS (01MA89WDTW) and HOST's custody PASS (01MA89YFPY). Before landing: a whole `tests/unit` run at the tip, and the enforcer label renamed to "no-session" with the 2710 test's expected value in the same commit. 2718 is closed, not planned (superseded by 2725). Follow-up: a possible old literal-id row on beta (HOST; a read is xian's).
+- **Served reads owed on 12-20 (Web; CXO judges):** 2720, 2722 and 2723 (the overdue rows due 12-19), and 2724's one-overdue case.
+- **The 2725 trace detail** went to HOST by mail; HOST ruled it not a hole (hygiene).
 - **Not public (rule 9), by mail only:** the 2710 fix is served. HOST's served read is pending. Write it up only after HOST says the read is done.
-- **2718** (the floor's `str` signature; the two `Any` helpers): owner Lead, routine, my review.
 - **2580 step 3 and step 4:** group D's likely-live set waits for xian's served count (on his card). The floor, `_make_error_result` and `_nothing_running_reply` go in step 4, with the pin mapping planned first.
 - **2716** (stored key prefixes): owner HOST. It waits on HOST's count and xian's word, then Lead's clearing statement for my read.
 - **Carried from 12-17:**
