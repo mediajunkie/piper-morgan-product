@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-18 21:28 PST (12-18 STOP)
+last_updated: 2026-12-19 09:27 PST (12-19 09:27 WORK)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,24 +26,15 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-18 STOP:** main CI 14 of 14 green. Beta serves `5a16637c70`; I validated both of today's promotions (`0c2bbc1d40` and `5a16637c70`).
-- **Served and closed today:**
-  - 2426 (the ADR-083 D6 amendment is ACCEPTED);
-  - 2524 at (c);
-  - 2707, 2712, 2713 (closed by me), 2715;
-  - the 2159 census steps 2–3 and the key-audit narrowing.
-- **Not public (rule 9), by mail only:** the 2710 fix is served. HOST's served read is pending (Web redid it with a real request; the counts go to xian via Exec). Write it up only after HOST says the read is done.
-- **2717 (the four cold operations):**
-  - the fall-through `1abc51b5fa` has PASS (01MA6BVKBQ) and HOST's read (01MA6C3XH7); Lead promotes it 12-19 in the window, and I validate that promotion;
-  - CXO's served pass then follows;
-  - catalog removal is not taken (PPM on 2149);
-  - the four delete proposals come to me and HOST before any cut; each names the `try` and the `Verb.PRIORITIZE` classifier sweep.
-- **After STOP (21:40), to log at 12-19 START:**
-  - Lead 01MA6CCR62: 2717 fall-through on main (`9bffe1754b`).
-  - Lead 01MA6CGT81: delete proposal 1 (learning). Approved, mail 01MA6D85NA: row retired not fixed; formatter left out (Lead files it, owner Arch); READ stays.
-  - PPM 01MA6CJN20.
-  - HOST 01MA6D9TMM: delete path agreed, with 4 conditions.
-  - Lead 01MA6DMTW9: the forcing test needs an EXEMPT row. Approved with wording, `KNOWN_RED_CEILING` 9→8, `env_repo` goes (mail 01MA6DXYT0). 2719 filed (formatter orphan, owner Arch).
+**12-19 09:27:** main CI 14 of 14 green. Beta serves `fa286ccd87`, which I validated (01MA7DR7BD). **2717 is CLOSED** (CXO passed its six; the overdue claim went to 2720).
+- **Landed today, not yet served (next promotion):**
+  - 2580 group D cut 1 (learning) `b3261bfc5a`; cut 2 (prioritization) `a5e28f30d4`; chat module at 12687;
+  - 2720 `91edf5c479`: one overdue predicate, `temporal_utils.read_due_day`.
+  - Web's served bar for 2720 is CXO's (01MA7F4X3M, 01MA7F6A4W): on 12-19 and again on 12-20, same account.
+- **Cut 3 (planning):** approved (01MA7H8HTK). Lead is rebuilding it with `silent_death_core` 179 and the binder ceiling 5→4 (one `re.findall` goes); my review follows. Proposals 4 and 5 are not yet sent.
+- **2722** (the to-do "the overdue one" in a clear pick): filed by me, owner Lead; the ask is confirmed on the issue.
+- **OWED (standing items):** the ADR-043 superseded note, after cut 3 lands, naming both cuts. 2719: rule on the consciousness formatters after the last group D cut.
+- **Not public (rule 9), by mail only:** the 2710 fix is served. HOST's served read is pending. Write it up only after HOST says the read is done.
 - **2718** (the floor's `str` signature; the two `Any` helpers): owner Lead, routine, my review.
 - **2580 step 3:** A, F, B, settings, C and the C follow-on are all on main. The chat module went 16585 → 13785.
   - Rules: constants are imported from the chat module, and no handlers-package import goes at its top; guard rows relocate at unchanged totals.
