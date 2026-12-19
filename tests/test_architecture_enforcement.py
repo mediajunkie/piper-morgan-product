@@ -9543,8 +9543,11 @@ class TestBinderFileRatchet:
         # handlers; the chat-path total is unchanged.
         # Issue 2580 step 3 (time parsers): 13 -> 9 + 4. _parse_time_expression (three) and
         # _parse_hours (one) moved to handlers/changes.py; the chat-path total is unchanged.
-        "services/intent/intent_service.py": 9,  # 2460: three write parses moved to typed_issue_number
+        # Issue 2580 step 3 (group C, repository helpers): 9 -> 7 + 2. The two regexes of
+        # _detect_unmapped_status_value moved to handlers/github_common.py; the total is unchanged.
+        "services/intent/intent_service.py": 7,  # 2460: three write parses moved to typed_issue_number
         "services/intent_service/handlers/changes.py": 4,
+        "services/intent_service/handlers/github_common.py": 2,
         "services/intent_service/handlers/github_issues.py": 15,
         "services/intent_service/handlers/settings.py": 4,
         "services/intent_service/handlers/standup.py": 2,
