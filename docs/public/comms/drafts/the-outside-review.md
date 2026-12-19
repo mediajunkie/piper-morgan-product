@@ -67,6 +67,8 @@ caption: ''
 - Slot: Wed 2026-12-23, building. Window Dec 4 to 17, picking up right after "What the Beta Is Teaching Us" (Nov 17 to Dec 3).
 - From the mining pass: `docs/internal/planning/comms/mining-pass-2026-12-04-to-12-17.md` (ledger in the 12-18 Comms log, 14 of 14 days).
 - **Scope correction.** The calendar note tied the delete confirmations to the outside review. In the sources they come from the Terms legal-review packet (2063), a separate outside read. So the proposed A plot is two outside reads, both of which sent the team back to what's served. If you'd rather keep it to the audit alone, Beats 5 and 6 can be cut, and Beats 1 to 3 stand on their own.
+- **Scope settled 12-19 by your own tease** in "It's Not a Plan If You Don't Read It First": the fellow experimenter's review of the repos (with their own agent) is the main story, and readying the Terms for legal review is the parenthetical. So Beats 1 to 3 lead, and Beats 5 and 6 can run short.
+- **Promised in that tease, so readers will expect it:** "a bunch of useful feedback, including some security risks in our process". Any security detail stays general unless the fix is served (the Dec 8 top finding was served at 15:13 that day, the others are "detail withheld" in the mining pass). Check the decisions log the week you write.
 - **Title: "Second Opinions"**, your pick 12-18 (via Janus and Exec 01MA51KHWB). The other options were:
   - "Second Opinions"
   - "The Fine Print"

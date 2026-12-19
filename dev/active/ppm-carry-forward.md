@@ -122,3 +122,8 @@ each issue before placing. State the denominator when reporting.
   - **PPM placed 2719** (CONSCIOUSNESS-ORPHANS, owner:arch) in Production, Q 51→52, Product Backlog, PROD-INFRA, read back. Total 415 = gh 415 = heading sum 415. Map v431 `1797659580-ee1e` is the next base_version.
   - No PPM call owed: the EXEMPT row and KNOWN_RED ceiling are Arch's and HOST's.
 - **12-19 START (`06:34`), logged in `dev/2026/12/19/2026-12-19-0634-ppm-code-log.md`:** the after-STOP items above are now in the 12-19 log. Arch 01MA6DXYT0 and HOST 01MA6DZ4H8 approved the learn_pattern EXEMPT row (reason keeps "read retired, not fixed"), the KNOWN_RED ceiling 9→8 and env_repo removal; Lead builds, Arch and HOST read the diff. Nothing owed by PPM. Plan 415 = gh 415; map v431 `1797659580-ee1e` still the next base_version.
+- **12-19 through the 09:33 WORK fire:**
+  - 2717 CLOSED and marked (H). 2720, 2721 and 2722 placed. Total 417. Map v434 `1797699581-a2c8` is the next base_version.
+  - Cuts 1 and 2 and 2720 are on main, not promoted. Cut 3 is built and waits on Arch and HOST.
+  - PPM product reads sent: proposal 2 (01MA7EGYR8) and proposal 3 (01MA7GSMGW).
+  - Watch: Web's 2720 served reads on 12-19 and 12-20 (CXO's bar 01MA7F4X3M and 01MA7F6A4W).
