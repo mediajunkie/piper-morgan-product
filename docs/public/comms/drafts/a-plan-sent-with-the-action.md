@@ -1,6 +1,6 @@
 ---
-image: ''
-alt: ''
+image: 'a-plan-sent-with-the-action-three-styles-one-shaved-stripe.jpg'
+alt: 'A smiling, translucent AI barber offers a startled customer a choice of three hairstyles while already shaving a wide stripe down the middle of his long, wavy hair.'
 caption: ''
 ---
 
