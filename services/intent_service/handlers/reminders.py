@@ -11,7 +11,7 @@ chat module (Arch, 2026-12-14).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from services.domain.models import Intent
 from services.intent.intent_service import IntentProcessingResult
@@ -22,7 +22,11 @@ if TYPE_CHECKING:
 
 
 async def handle_list_reminders_query(
-    svc: "IntentService", intent: Intent, workflow_id, session_id: str, user_id: str = None
+    svc: "IntentService",
+    intent: Intent,
+    workflow_id,
+    session_id: str,
+    user_id: Optional[str] = None,
 ) -> IntentProcessingResult:
     """
     Issue #1521: "what reminders do I have?" — reminder LIST query.
