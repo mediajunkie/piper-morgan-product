@@ -396,18 +396,9 @@ def _pre_gh_native(_hits: _Hits) -> List[Any]:
     ]
 
 
-def _pre_env_repo(_hits: _Hits) -> List[Any]:
-    """The host sets PIPER_DEFAULT_REPO (ENV-REPO): the only way a principal-less GitHub read
-    (learn_pattern's never-initialized router) resolves a repo at all."""
-    import os
-
-    return [patch.dict(os.environ, {"PIPER_DEFAULT_REPO": REPO})]
-
-
 PRECONDITIONS: Dict[str, Callable[[_Hits], List[Any]]] = {
     "gh_connector": _pre_gh_connector,
     "gh_native": _pre_gh_native,
-    "env_repo": _pre_env_repo,
 }
 
 
@@ -635,12 +626,6 @@ FORCE: Dict[str, Force] = {
         absence=("0 total activities", "**0**"),
         context={"content_type": "status_report", "repository": REPO},
     ),
-    "learn_pattern": Force(
-        gh(native=False, pre=("env_repo",)),
-        "find similar issues",
-        absence=("No historical data",),
-        context={"pattern_type": "issue_similarity", "source": "github_issues"},
-    ),
     "productivity": Force(one("db") + gh(native=False), "how productive was I this week?"),
     # #2182: the work-items read goes through the one resolver for the signed-in user, so
     # the native-leg run (resolver CONNECT_REQUIRED) is the not-connected state here, as
@@ -660,6 +645,7 @@ FORCE: Dict[str, Force] = {
 EXEMPT: Dict[str, str] = {
     "prioritize": "scores the items passed in the request; reads nothing stored",
     "strategic_planning": "builds a plan from the request; reads nothing stored",
+    "learn_pattern": "hands the turn to the general reply (2717); reads nothing stored; read retired, not fixed",
     "create_reminder": "write-only: reads nothing before writing",
     "create_todo": "write-only: reads nothing before writing",
     "set_timezone": "write-only: reads nothing before writing",
@@ -709,7 +695,6 @@ KNOWN_RED: Dict[str, str] = {
     # GitHub
     "close_issue": "GH-NONSTRICT",
     "reopen_issue": "GH-NONSTRICT",
-    "learn_pattern": "GH-NONSTRICT",
     "set_default_repo": "SWALLOW-EMPTY",
     # Notion
     "update_document": "NOTION-SEARCH",
@@ -720,7 +705,7 @@ KNOWN_RED: Dict[str, str] = {
     # Piper's own store
     "explain_suggestion": "SWALLOW-EMPTY",
 }
-KNOWN_RED_CEILING = 9
+KNOWN_RED_CEILING = 8
 
 # #2215 part 2 (2026-10-30; Arch 10-29 21:46, the four-state rule's fourth state): rows whose
 # forced read is NOT PERFORMED by the product at all, so no failure can be stated and the row

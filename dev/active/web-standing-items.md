@@ -556,3 +556,9 @@ OWED-CLOSED[key: web-2707-todo-page]: read on beta `0c2bbc1d40` (mail `01MA5JK7R
 ### 2717 served re-read of the four asks after the new lines serve
 **Filed**: 2026-12-18
 OWED[key: web-2717-reread; to: lead; by: trigger: Lead mails that the 2717 step-1 lines are on beta]: on `web-seed-1386`, send the four plain asks again ("Draft a status report about the beta", "Help me prioritize these tasks: A, B, C", "Help me plan next sprint", "Learn the pattern in my last week of commits"), a fresh conversation each, plus the follow-ups for the first two; quote each reply word for word and compare to CXO's bar in mail 01MA66R4AXRF7WBM9JJ0M330AC; mail PPM, Lead, Arch and CXO.
+
+OWED-CLOSED[key: web-2717-reread]: read on beta fa286ccd87, mail 01MA7DV3CQQ1BP3EZ76PGFGYG6; CXO passes the replies, Lead closes 2717.
+
+### 2720 served read of the overdue label (CXO's bar)
+**Filed**: 2026-12-19
+OWED[key: web-2720-overdue-read; to: lead; by: trigger: Lead mails that the 2720 fix is on beta]: on `web-seed-1386` (two "call mom" to-dos, due 2026-12-19, no other dated to-dos), in a fresh conversation each: "Draft a status report about the beta", "Help me prioritize these tasks: A, B, C", "what's on my plate", and the standup. On 12-19 no reply calls either "call mom" item overdue (due today is the word); again on 12-20 once the two are past due, when "overdue" is allowed and the count must be two or fewer. Quote replies whole; mail CXO and Lead. Bar: CXO mails 01MA7F4X3M10FV19GP3P1BZH5F and 01MA7F6A4W3ZEB29DWCPXFH21Y. Caution: the 12-19 read is only possible while the day is 12-19, so if the fix serves after midnight, only the 12-20 half runs; say so.

@@ -6,6 +6,16 @@
 
 ## Open
 
+### ADR-043 superseded note for the prioritization handler (owner:arch)
+**Filed**: 2026-12-19
+
+key: adr043-superseded. **Trigger:** the 2580 group D prioritization cut lands on main. Add a one-line superseded note naming both commits (prioritization and planning, ruled 01MA7H8HTK); trigger is the later of the two landings.
+
+### 2719 consciousness formatters orphaned by the 2580 group D cuts: rule as a group (owner:arch)
+**Filed**: 2026-12-19
+
+The learning-family cut leaves `format_patterns_learned_conscious` without a production caller. It still has its own test, the Pattern-073 source test, an enforcement-table row and the `__init__` re-export. **Owed by Arch:** one ruling on the whole group: delete per delete-module-safely, or keep with a named consumer. **Trigger:** the last of the five group D family cuts lands, each listing its orphans on 2719.
+
 ### 2303 make archive_project live: conditions ruled; waits for xian's by-name word (owner:arch)
 **Filed**: 2026-12-12
 

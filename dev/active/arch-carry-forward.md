@@ -55,7 +55,6 @@ context-floor directive that duplicating it here is exactly the accretion to cut
   - 2691: trigger is the next accepted catalog change;
   - 2692: Web's page 200;
   - 2680: the first real smoke-failure capture;
-  - 2685: CIO's report about 12-28;
   - 2704: PPM at sprint 5 (12-24).
 - **Standing, unchanged:** 2538; 2514; 2149; the 2643 dry run; 2582 step 2; 2666; 2665; 2615; the floor-category census. 2577 and Q15 are on xian's card.
 

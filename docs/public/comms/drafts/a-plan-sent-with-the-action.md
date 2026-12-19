@@ -1,46 +1,42 @@
 ---
-image: ''
-alt: ''
-caption: ''
+image: 'a-plan-sent-with-the-action-three-styles-one-shaved-stripe.jpg'
+alt: 'A smiling, translucent AI barber offers a startled customer a choice of three hairstyles while already shaving a wide stripe down the middle of his long, wavy hair.'
+caption: '"I suggest option two!"'
 ---
 
 # It's Not a Plan If You Don't Read It First
 
 *November 28–29, 2026*
 
-# Beat 1: The rule we had
+Testing Piper Morgan requires using my own Anthropic account's API, which has a cost associated with it. Today, the cost is covered by credits associated with my subscription (as long as I stay on budget), but there's no guarantee those economics will hold.
 
-- Every paid test run starts with a PLANNED line: what it will run, how many calls, what it should cost. The point is that someone can read it and say stop.
-- That afternoon you'd said the test costs "are all fine", at about $11 spent.
+For these reasons, when my agents run paid tests (tests that cost my account money or credits), every test run starts with a `PLANNED` line that says what it will run, how many calls it will make, and what the test is expected to cost. The ideas is that someone could read the plan and decide to stop the tests.
 
-# Beat 2: Twenty-eight seconds
+In late November an agent asked me to review and approve paid tests costing around $11. I said that was fine and emphasized that we are well under budget overall. 
 
-- 17:53:44: Arch rejected the approach the next run was meant to test.
-- 17:54:12: Lead sent the PLANNED line and started the run in the same command. The rejection was already in the inbox, unread.
-- 17:54:36, PPM unranked that option. 18:01:03, Exec held all new paid runs at $20.67.
-- Lead read all three only after sending the result. The run cost $3.32, and the day ended at $23.99.
+# Trying to stop a test
 
-# Beat 3: What the plan was for
+Soon afterward, my chief architect agent (Arch) rejected a test that my lead developer agent (Lead) was planning to run. Lead sent along the `PLANNED` line *and* started the test run all in the same command. 
 
-- A plan line that ships with the action is a receipt. Nobody had a moment to read it.
-- Your "all fine" was an approval of a number at a moment, not a standing grant for whatever came next.
-- Lead owned it the same evening, by mail to all four, and wrote the fix: "PLANNED, re-read the inbox, then run". Checks go in one call, the action in the next.
+At this same time, Arch's rejection already sat in Lead's inbox, thus far unread. Meanwhile, my principal product agent (PPM) indicated the test was not a priority and my chief of staff (Exec) ruled that the team needed to hold off on new paid runs, seeing that that the total cost for tests that day was being reported at $20.67.
 
-# Beat 4: The next morning
+# Funny money
 
-- Nov 29, 07:49: your "the paid figure is fine" lifted the hold.
-- Every run that day carried a PLANNED line before it and an ACTUAL line after. The day stopped at $8.47, and all four agents gave the same figure.
+Lead only read those three messages after sending the results of the test, which cost $3.32, ending the day's test expenses at $23.99. They followed up by promising to check the inbox after writing the `PLANNED` line and before running a planned test, separating the action itself from the pre-checks.
 
-# Beat 5: The general lesson (your call on the throughline)
+The next morning the team ran the costs by me and I reassured the agents that "the paid figure is fine" and lifted the hold on further testing. The new procedure came into play and ever test run that day now included both a `PLANNED` line before it and an `ACTUAL` line after. That day topped out at $8.47, btw, with none of these test runs ever amounting to an overage that would cost me anything beyond my existing subscription.
 
-- A plan only works if there's a gap between saying it and doing it, and someone can use that gap.
-- Echoes from outside software: a two-key rule, "measure twice", reading a contract before signing it.
+# Wait for the answer
+
+There's a reason we don't appreciate it when someone knocks on a door they're already opening or signals a lane-change the moment they start cutting you off in traffic. Giving folks a heads-up implies you care about the response and you may change what you plan to do based on the response. Not waiting for a reply before acting reveals the check-in as theater, and a waste of time.
+
+A plan that doesn't get read before being put into action isn't a real plan. Make sure you read the fine print before signing off on anything *and* make sure nothing is allowed until that approval comes first.
 
 ---
 
-*Next on Building Piper Morgan: "Second Opinions," in which [TEASE: yours to finish. The post: two outside reads in one fortnight, an expert's code review and the Terms readied for a lawyer, and what each sent the team back to check.]*
+*Next on Building Piper Morgan: "Second Opinions," in which a fellow experimenter assesses my public repos using their own agent and sends us a bunch of useful feedback, including some security risks in our process (and we ready our terms of service for a legal review).*
 
-*[Reader question]*
+*Have you ever asked for input, then taken action anyway, and later found out you should have waited? It's bad when a person does it, but it's downright perilous if you've set it up so your agents end up doing that. Where else might you be following a process designed to put a check on something that just gets a rubber-stamp no matter what? It may be time to do a quick review!*
 
 =====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
 
