@@ -426,12 +426,14 @@ surfaces:
 - id: prioritize
   kind: rail
   effect: READ
-  reads: nothing stored; scores the items passed in the request
+  reads: nothing stored; hands the turn to the general reply
   handler: services/intent/intent_service.py:IntentService._handle_prioritization
   states: {verified: n/a, failed: n/a, narrowed: n/a, not_performed: n/a, substituted: n/a}
   verdict: exempt
-  reason: computes over the items in the request; no read of the user's data
-  notes: Validation messages ask for the missing items; no data claim.
+  reason: hands the turn to the general reply (2717); reads nothing stored
+  notes: >-
+    2026-12-19 (2580 group D, 2717): the in-request scoring (issues, RICE, Eisenhower) was
+    removed; nothing wrote the prioritization_type it required. No stored read ever existed.
 
 - id: generate_content
   kind: rail
