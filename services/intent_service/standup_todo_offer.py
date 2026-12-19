@@ -59,12 +59,13 @@ yes/no shape), not every word.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timezone, tzinfo
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
 import structlog
 
+from services.intent_service.temporal_utils import read_due_day
 from services.utils.datetime_utils import ensure_utc
 
 logger = structlog.get_logger(__name__)
@@ -93,9 +94,11 @@ async def find_overdue_todos(todo_service, user_id: Any) -> List[Any]:
     """The user's ACTIVE overdue todos, most-overdue first (earliest due date).
 
     Owner-scoped via the same ``list_todos`` read every todo surface uses
-    (#1493/#1532). Overdue = has a due_date strictly in the past, not
-    completed. Both comparison sides are normalized aware-UTC (the
-    #1429/#1491 guard shape — naive rows are assumed UTC). A non-UUID
+    (#1493/#1532). Overdue = not completed, and its due day ended before the
+    person's today (issue 2720, CXO's rule): the shared predicate
+    ``temporal_utils.read_due_day`` decides, against the person's today and
+    zone resolved once here (``user_timezone_name``, degrading to UTC as the
+    attention handler does). A to-do due today is not overdue. A non-UUID
     principal resolves to no referent (fail-closed, never a default owner).
     """
     user_uuid = _coerce_uuid(user_id)
@@ -103,12 +106,21 @@ async def find_overdue_todos(todo_service, user_id: Any) -> List[Any]:
         return []
     todos = await todo_service.list_todos(user_id=user_uuid, include_completed=False)
     now = datetime.now(timezone.utc)
+    user_zone: tzinfo = timezone.utc
+    try:
+        from zoneinfo import ZoneInfo
+
+        from services.utils.datetime_utils import user_timezone_name
+
+        user_zone = ZoneInfo(await user_timezone_name(user_uuid))
+    except Exception:  # silent-ok: an unusable or unknown zone degrades to UTC, never a dead turn
+        user_zone = timezone.utc
+    user_today = now.astimezone(user_zone).date()
     overdue = [
         t
         for t in todos
         if not t.completed
-        and (due_utc := ensure_utc(getattr(t, "due_date", None))) is not None
-        and due_utc < now
+        and read_due_day(getattr(t, "due_date", None), user_today, user_zone).bucket == "overdue"
     ]
     # Every t in overdue has a due date (the filter above); ``or now`` is the
     # mypy-visible spelling of that fact, never a reachable fallback.
