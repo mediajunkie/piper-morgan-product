@@ -89,13 +89,15 @@ class TestHandleLearnPattern:
             },
         )
 
+        floor_result = MagicMock(name="floor_result")
+        intent_service._handle_unknown_intent = AsyncMock(return_value=floor_result)
+
         result = await intent_service._handle_learn_pattern(intent, workflow_id="test_wf")
 
-        # Should fail validation
-        assert result.success is False
-        assert result.requires_clarification is True
-        assert result.clarification_type == "pattern_type_required"
-        assert "pattern" in result.message.lower() and "type" in result.message.lower()
+        # 2717 (Arch 01MA67KCNR): nothing writes pattern_type, so a missing type
+        # hands the turn to the general reply instead of a dead-end line.
+        intent_service._handle_unknown_intent.assert_awaited_once_with(intent, None, None, None)
+        assert result is floor_result
 
     @pytest.mark.asyncio
     async def test_learn_pattern_missing_source(self, intent_service):
