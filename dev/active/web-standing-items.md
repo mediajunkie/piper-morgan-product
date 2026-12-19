@@ -556,3 +556,5 @@ OWED-CLOSED[key: web-2707-todo-page]: read on beta `0c2bbc1d40` (mail `01MA5JK7R
 ### 2717 served re-read of the four asks after the new lines serve
 **Filed**: 2026-12-18
 OWED[key: web-2717-reread; to: lead; by: trigger: Lead mails that the 2717 step-1 lines are on beta]: on `web-seed-1386`, send the four plain asks again ("Draft a status report about the beta", "Help me prioritize these tasks: A, B, C", "Help me plan next sprint", "Learn the pattern in my last week of commits"), a fresh conversation each, plus the follow-ups for the first two; quote each reply word for word and compare to CXO's bar in mail 01MA66R4AXRF7WBM9JJ0M330AC; mail PPM, Lead, Arch and CXO.
+
+OWED-CLOSED[key: web-2717-reread]: read on beta fa286ccd87, mail 01MA7DV3CQQ1BP3EZ76PGFGYG6; CXO passes the replies, Lead closes 2717.
