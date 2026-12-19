@@ -10,8 +10,9 @@ HTTP round-trip is not. The repo-resolution path additionally patches
 The return-shape assertions here are the CONSUMERS' navigations verbatim:
 - analyze_commits / _format_commit_report: ``commit.commit.author.name``,
   ``commit.commit.author.date``, ``commit.commit.message``
-- _analyze_contributor_stats: ``item["author"]`` as a flat string on
-  commits, PRs, and issues
+- ``item["author"]`` as a flat string on commits, PRs, and issues (first pinned for
+  _analyze_contributor_stats, removed 2026-12-19 in 2580 group D; the shape is the
+  adapter's contract and the assertions are unchanged)
 - _handle_temporal_last_activity (#504): ``created_at``/``updated_at`` +
   ``title``/``message`` on every item
 - the #1646 fixtures' four-key shape: commits / prs / issues_created /
