@@ -4737,8 +4737,9 @@ class TestUnarmedAskSiteRatchet:
     # In-source marker exemptions, MEASURED 2026-09-12 and kept tight below:
     # a marker is the sanctioned residual annotation (it lives AT the site,
     # with its reason); this ceiling keeps it an exception, not an exit.
-    #   1. IntentService._generate_feature_request_template — GitHub
-    #      issue-template body; its '?' lines are template section prose.
+    #   1. (gone 2026-12-19, 2580 group D cut 4: IntentService
+    #      ._generate_feature_request_template, an issue-template body, was
+    #      deleted with the content-generation family; 10 -> 9.)
     #   2. todo_handlers.handle_reminder_time_turn — the re-ask copy is
     #      emitted AFTER _rearm_time_question() re-armed the store with
     #      this same stored ask (#1654); the arm lives in the callee, out
@@ -4764,7 +4765,7 @@ class TestUnarmedAskSiteRatchet:
     #      examples."). CXO's templates.py TEMPORAL_GREETINGS ×3 were NOT
     #      marked: the module was unreachable and deleted (Arch 14:2x).
     #      6 -> 10, the measured count.
-    MAX_MARKER_EXEMPTIONS = 10
+    MAX_MARKER_EXEMPTIONS = 9
 
     # THE RATCHET TABLE — census MEASURED 2026-09-12 (predicate above, run
     # over the scope above). SHRINK-ONLY: arm the site through the one-slot

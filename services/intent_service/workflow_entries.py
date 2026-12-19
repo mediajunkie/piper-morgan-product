@@ -3297,10 +3297,10 @@ def register_default_workflows() -> None:
     )
 
     # #1124: content generation — synthesis-category handler, 2-arg, reused unchanged.
-    # effect: READ — despite "generate": _handle_generate_content routes to
-    # _generate_status_report / _generate_readme_section / _generate_issue_template,
-    # all of which READ repo metrics and return generated TEXT in the result
-    # message. Nothing is written to GitHub, Notion, disk, or DB.
+    # effect: READ — despite "generate": since 2717 and 2580 group D (2026-12-19)
+    # _handle_generate_content hands the turn to the general reply; the three
+    # in-request generators are retired. Nothing is written to GitHub, Notion,
+    # disk, or DB. The effect class stays READ so the router's input does not move.
     generate_content_entry = WorkflowEntry(
         entry_point=_make_query_dispatch_entry_point(
             "_handle_generate_content", pass_session_id=True, pass_user_id=True

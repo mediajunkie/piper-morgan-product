@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-18
+last_updated: 2026-12-19
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -8,7 +8,13 @@ max_age_days: 1
 
 Current state only. Earlier blocks (through 12-10 22:07) are in git history of this file and in the session logs (`dev/2026/*/*/*-cio-code-log.md`); cut on 12-11 from 87,666 bytes, as HOST and Arch are doing with theirs (2606's soft line).
 
-**Now (12-18 STOP, 22:07 fire).** Main green (14 of 14); mail 0, owed 0. Landed today: the override measurement `49b6821029` (units/commits/merges on each red-main override line) and the pre-push custody check `ece15a5939` (refuses a push to main whose guard commit lacks `Custody-Read:`; fixes the 12-18 Guard custody red). Guards clone at `43b130b01e` contains `ece15a5939`, so the custody block is in force on seats (checked at STOP: ancestor test plus the hook text). Ship 074 review filed (01MA4M9F5M). 2603 Blocked until row 1's count at Mon 12-21 START, where row 4 also needs Arch's read located. Watch row `local-llm-skunk` (xian convenes). Next: Mon 12-21 START counts.
+**Now (12-19, 10:07 fire).** Main green (14 of 14); mail 0; 0 NOT ARMED.
+- **Local-LLM (`local-llm-skunk`):** answered Pard's brief (mediajunkie `3ac1eeb869`; Pard folded it in at `06d345e`). Split: Pard runs the host and measurements; CIO writes the stage-1 dev/ shim (like `with_light_model.py`) and owns the method; Lead writes any provider row (custody review, because a local provider has no key). xian said go (12-19, via Pard). Don't file the issue until he's talked with CIO. Probe in the fork `~/Development/piper-local` (not pushed). Stage-1 shim built in the fork as `c5632d2f69`; told Pard at mediajunkie `4a947cc8bf`. Pard runs it (target 12-23). Open: whether document_map's reduce stays keyed (asked Pard or xian).
+- **9y:** measured, no change proposed (01MA7QY9VYD2JHY7ZXT2H548Z8). Close if no objection.
+- **2637:** row corrected (done; open only for a PPM step 3).
+- Next: Mon 12-21 START counts.
+
+**Previous (12-18 STOP, 22:07 fire).** Main green (14 of 14); mail 0, owed 0. Landed today: the override measurement `49b6821029` (units/commits/merges on each red-main override line) and the pre-push custody check `ece15a5939` (refuses a push to main whose guard commit lacks `Custody-Read:`; fixes the 12-18 Guard custody red). Guards clone at `43b130b01e` contains `ece15a5939`, so the custody block is in force on seats (checked at STOP: ancestor test plus the hook text). Ship 074 review filed (01MA4M9F5M). 2603 Blocked until row 1's count at Mon 12-21 START, where row 4 also needs Arch's read located. Watch row `local-llm-skunk` (xian convenes). Next: Mon 12-21 START counts.
 
 **Landed 12-14:** gh-limit-flag `b8e96633b2`; archive-v3-inbox `92977877b6` (+ verbs, wait line; three piles done with HOST PASS each); mail4 legacy acks `1b79bbb1ac`; guard-inbox-cut `89102e48a6` + `c1f37028ed` (shared `owes()`, wider cut rules); `mail4.py owed` + tick v1.71 `e3a6dbc3b3`; item 8 issue route `4f534a45cc`; numbers matcher `292c56ca69`; item 16 unserved list `28431f4607` (HOST renamed the file to `...-secret.txt`, `3252eead88`). Seats told: 01M9VMCR8B, 01M9VPXY93, correction 01M9VRMGFF.
 
