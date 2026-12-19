@@ -30,7 +30,7 @@
   "mypy_valid_type": 14,
   "mypy_var_annotated": 60,
   "chat_invisible": 38,
-  "chat_module_lines": 10910,
+  "chat_module_lines": 10710,
   "env_read_sites": 218,
   "env_read_sites_unresolved": 17,
   "services_importing_web": 1,
