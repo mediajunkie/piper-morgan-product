@@ -36,11 +36,6 @@ def format_cli_error_conscious(error: str) -> str:
     return f"I ran into a problem: {error}. Want me to try again, or can I help troubleshoot?"
 
 
-def format_cli_progress_conscious(task: str, current: int, total: int) -> str:
-    """Format progress message with consciousness."""
-    return f"Working on it... {task} ({current}/{total})"
-
-
 def format_services_ready_conscious(count: int) -> str:
     """Format services ready message with consciousness."""
     return f"All {count} services initialized - I'm ready to help."

@@ -20,17 +20,11 @@ inject_consciousness / construct_narrative / ensure_mvc, and its copy in
 """
 
 from services.consciousness.auth_consciousness import (
-    format_account_inactive_conscious,
-    format_invalid_credentials_conscious,
-    format_login_success_conscious,
     format_logout_success_conscious,
     format_password_changed_conscious,
-    format_session_expired_conscious,
-    format_settings_saved_conscious,
 )
 from services.consciousness.cli_consciousness import (
     format_cli_error_conscious,
-    format_cli_progress_conscious,
     format_cli_success_conscious,
     format_ready_conscious,
     format_services_ready_conscious,
@@ -47,9 +41,6 @@ from services.consciousness.error_consciousness import (
 )
 from services.consciousness.files_consciousness import (
     format_projects_conscious,
-)
-from services.consciousness.learning_consciousness import (
-    format_patterns_learned_conscious,
 )
 from services.consciousness.search_consciousness import (
     format_no_results_conscious,
@@ -86,7 +77,6 @@ __all__ = [
     "format_shutdown_conscious",
     "format_cli_success_conscious",
     "format_cli_error_conscious",
-    "format_cli_progress_conscious",
     "format_services_ready_conscious",
     # Search consciousness (Issue #634)
     "format_search_results_conscious",
@@ -95,13 +85,7 @@ __all__ = [
     # Files/Projects consciousness (Issue #635)
     "format_projects_conscious",
     # Learning consciousness (Issue #636)
-    "format_patterns_learned_conscious",
     # Auth/Settings consciousness (Issue #637)
-    "format_login_success_conscious",
     "format_logout_success_conscious",
-    "format_session_expired_conscious",
-    "format_invalid_credentials_conscious",
-    "format_settings_saved_conscious",
-    "format_account_inactive_conscious",
     "format_password_changed_conscious",
 ]
