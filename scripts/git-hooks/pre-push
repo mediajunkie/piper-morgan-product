@@ -373,7 +373,7 @@ done
 # every non-merge commit in the pushed range; push-main.sh ran it, a raw push did not. The checker
 # comes from the guard clone (its rules), and reads the commits from this tree (--repo), with git's
 # hook variables dropped so its git calls see this repo and nothing else. 1 refuses; any other
-# failure goes on loudly, like an unreadable CI status (HOST rules on that choice).
+# failure goes on loudly with one fixed line, "custody not measured" (HOST 01MA5W1EYX).
 if [ "$to_main" = 1 ]; then
   custody_cmd="$GUARD_ROOT/scripts/check_custody_trailer.py"
   guard_missing "$custody_cmd"
@@ -381,7 +381,7 @@ if [ "$to_main" = 1 ]; then
   for v in $(git rev-parse --local-env-vars); do custody_env="$custody_env -u $v"; done
   for r in $main_ranges; do
     if [ "${r%%..*}" = "$zero" ] || [ ! -f "$custody_cmd" ]; then
-      echo "⚠️  pre-push: the custody-trailer check could not run on $r. Pushing anyway; CI's Guard custody still reads it." >&2
+      echo "⚠️  pre-push: custody not measured ($r). Pushing anyway; CI's Guard custody still reads it." >&2
       red_main_log "custody-unmeasured" "range=$r"
       continue
     fi
@@ -395,7 +395,7 @@ if [ "$to_main" = 1 ]; then
       red_main_log "custody-refused" "range=$r"
       exit 1
     elif [ "$c_rc" -ne 0 ]; then
-      echo "⚠️  pre-push: the custody-trailer check could not measure $r (rc=$c_rc). Pushing anyway; CI's Guard custody still reads it." >&2
+      echo "⚠️  pre-push: custody not measured ($r). Pushing anyway; CI's Guard custody still reads it." >&2
       red_main_log "custody-unmeasured" "range=$r"
     fi
   done

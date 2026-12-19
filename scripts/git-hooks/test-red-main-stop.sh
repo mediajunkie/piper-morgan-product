@@ -276,6 +276,22 @@ $CR" side
   git reset -q --keep HEAD~1; git branch -q -D side
   code
   if git push -q origin HEAD:main 2>/dev/null; then ok "C4 a non-guard code push is unaffected"; else bad "C4 refused"; fi
+  # C6: a trailer whose id can't resolve: the 12-13 shape, an elided 10-character id. Like CI, the
+  # check reads the id's shape; a well-shaped id that names no mail is the commit hook's lookup.
+  guard "guard change
+
+Custody-Read: 01M9S60BDX"
+  out=$(git push origin HEAD:main 2>&1); rc=$?
+  [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "MISSING" && ok "C6 an elided trailer id (12-13's shape): refused" || bad "C6 rc=$rc: $out"
+  git reset -q --keep HEAD~1
+  # C7: a range that can't be measured says the same words each time and goes on (HOST 01MA5W1EYX).
+  git init -q --bare "$S/remote3.git"; guard "guard change to a new main
+
+$CR"
+  out=$(git push "$S/remote3.git" HEAD:main 2>&1); rc=$?
+  [ $rc -eq 0 ] && printf '%s' "$out" | grep -q "custody not measured" && ok "C7 unmeasurable range: 'custody not measured', push goes" || bad "C7 rc=$rc: $out"
+  grep -q "outcome=custody-unmeasured range=" "$log" && ok "C7 logged custody-unmeasured with the range only" || bad "C7 log: $(lastlog)"
+  git reset -q --keep HEAD~1
   # C5: hooks loaded from a guard clone (item 10's route), which doesn't hold the pushed commits:
   # the checker must read them from the pushing tree (--repo), or it can't measure and lets it by.
   G="$S/guards"; mkdir -p "$G/scripts/git-hooks" "$G/.github/workflows"
