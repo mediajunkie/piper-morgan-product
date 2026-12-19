@@ -403,7 +403,32 @@ if [ "$to_main" = 1 ]; then
     fix_reason="$(printf '%s' "${PIPER_RED_MAIN_FIX:-}" | tr -d '\r\n')"
     if [ -n "$fix_reason" ]; then
       echo "⚠️  pre-push: main is red ($red_names), pushing as its fix: ${fix_reason}" >&2
-      red_main_log "red-main-override" "red=$red reason=\"${fix_reason//\"/\'}\""
+      # Show and count what the override push carries (HOST and Arch 12-18, 01MA5T56JV, 01MA5T4877):
+      # measurement only, nothing here refuses. units = first-parent commits, one per landed change, so
+      # units above 1 is a passenger riding the fix. A range that can't be read logs unknown, never 0.
+      units=0 commits=0 merges=0 unknown=0 listing=""
+      for r in $main_ranges; do
+        r_old="${r%%..*}"
+        if [ "$r_old" = "$zero" ] || ! git cat-file -e "${r_old}^{commit}" 2>/dev/null; then
+          unknown=1; continue
+        fi
+        u="$(git rev-list --first-parent --count "$r" 2>/dev/null)" || { unknown=1; continue; }
+        c="$(git rev-list --count "$r" 2>/dev/null)" || { unknown=1; continue; }
+        g="$(git rev-list --merges --first-parent --count "$r" 2>/dev/null)" || { unknown=1; continue; }
+        units=$((units + u)); commits=$((commits + c)); merges=$((merges + g))
+        listing="$listing$(git log --first-parent --oneline "$r" 2>/dev/null)
+"
+      done
+      echo "   An override push carries the fix only; anything else here waits for green (HOST 12-18)." >&2
+      if [ "$unknown" = 1 ]; then
+        echo "   commits not measured" >&2
+        counts="units=unknown commits=unknown merges=unknown"
+      else
+        printf '%s' "$listing" | head -20 | sed 's/^/     /' >&2
+        [ "$units" -gt 20 ] && echo "     +$((units - 20)) more" >&2
+        counts="units=$units commits=$commits merges=$merges"
+      fi
+      red_main_log "red-main-override" "red=$red reason=\"${fix_reason//\"/\'}\" $counts"
     else
       echo "❌ pre-push: REFUSED. Main is red: $red_names ($measured read). A code push now builds on a red main." >&2
       echo "   If this push is the fix: PIPER_RED_MAIN_FIX=\"<why>\" git push … (logged). Otherwise wait for main to go green." >&2
