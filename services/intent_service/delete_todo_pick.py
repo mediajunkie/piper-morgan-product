@@ -317,7 +317,7 @@ async def _kind_choice_turn(
     detection, ``reminder_copy.said_noun``) gets that kind's #2046 no-list reply
     with the armed delete question; anything else gets the short question once,
     then the decline. Nothing is written."""
-    from services.intent.intent_service import _coerce_todo_principal
+    from services.intent_service.chat_helpers import _coerce_todo_principal
     from services.intent_service.reminder_copy import said_noun
 
     data: Dict[str, Any] = {"category": "execution", "action": CLARIFY_DELETE_PICK_WORKFLOW}

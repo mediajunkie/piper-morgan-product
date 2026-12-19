@@ -110,7 +110,7 @@ async def status_todos_for_project(
     and what the person is told is true."""
     if getattr(intent, "action", None) != STATUS_OP:
         return StatusTodos()
-    from services.intent.intent_service import _coerce_todo_principal
+    from services.intent_service.chat_helpers import _coerce_todo_principal
 
     todo_user = _coerce_todo_principal(user_id)
     if not todo_user:

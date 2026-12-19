@@ -44,6 +44,7 @@ from services.intent_service import classifier
 from services.intent_service import floored_action_audit as _floored_action_audit
 from services.intent_service.action_mapper import ActionMapper
 from services.intent_service.canonical_handlers import CanonicalHandlers
+from services.intent_service.chat_helpers import _coerce_todo_principal, _principal_from_intent
 from services.intent_service.conversation_context import (
     build_recent_history,
     get_or_create_context,
@@ -151,12 +152,6 @@ CALENDAR_READ_FAILED_LINES = {
         "Google Calendar to see what Google says, then try again."
     ),
 }
-
-
-def calendar_read_failed_line(error_class: Optional[str]) -> str:
-    return CALENDAR_READ_FAILED_LINES.get(
-        error_class or "error", CALENDAR_READ_FAILED_LINES["error"]
-    )
 
 
 def _pop_pending_created_activity(
@@ -440,29 +435,6 @@ def _compose_deferred_sibling_line(deferred: List[Tuple[Intent, str]]) -> str:
     """
     quoted = " and ".join(f'"{segment}"' for _intent, segment in deferred)
     return f"I haven't touched {quoted} yet; ask me again after this."
-
-
-def _principal_from_intent(intent) -> Optional[str]:
-    """The single sanctioned read of the request principal from an intent.
-
-    The principal (a ``users.id`` string) is stamped onto ``intent.context``
-    at the host boundary in ``IntentService.process_intent`` (when a ``user_id``
-    is supplied). Downstream handlers read it through THIS accessor rather than
-    re-deriving ``_principal_from_intent(intent)`` at
-    each site — that scattered ternary was the ADR-071 D5 degradation
-    anti-pattern (the principal silently becoming ``None`` → unscoped reads),
-    now consolidated to one place and enforced by
-    ``scripts/principal_threading_lint.py``.
-
-    Returns ``None`` for genuinely principal-less calls (system/internal
-    invocations that ``process_intent`` received without a ``user_id``).
-    Tightening this to a *required* principal threaded end-to-end is the deeper
-    ADR-071 D4 follow-on; this consolidation is the first, behaviour-preserving
-    step (#1252). NOTE: keep this accessor free of the ``... if ... else None``
-    ternary so the D5 lint stays satisfied — it is the sanctioned path.
-    """
-    context = intent.context or {}
-    return context.get("user_id")
 
 
 # #2132: words that carry no document name on their own. A router ``title``
@@ -858,44 +830,6 @@ def _overdue_age_label(days: int) -> str:
     Today: list line and the attention item's detail, which had disagreed
     ("(1 days overdue)" in the list, "1 day overdue" in the floor prose)."""
     return f"{days} day overdue" if days == 1 else f"{days} days overdue"
-
-
-def _coerce_todo_principal(user_id: Optional[str]) -> Optional[UUID]:
-    """#1466: safe UUID coercion for the todo/reminder rail.
-
-    A non-UUID user_id (historically a raw Slack ``U…`` id reaching this rail
-    through the Slack response handler) previously RAISED at ``UUID(user_id)``
-    — a stack trace where an honest decline belonged. The Slack path now
-    resolves principals before dispatch (response_handler, #1466), so this is
-    defense in depth: an unmappable id degrades to None, which every call
-    site already answers with the honest AuthenticationRequired copy.
-    Never a default owner (fail-closed, ADR-070 identity boundary).
-    """
-    if not user_id:
-        return None
-    try:
-        return UUID(user_id)
-    except (ValueError, AttributeError, TypeError):
-        return None
-
-
-def _clarification_truncation_tail(total: int, shown: int) -> str:
-    """#1880 residue 2: the honest line a truncated clarification-turn render
-    owes the user.
-
-    A clarification turn's whole purpose is the user picking one out of a
-    matched set. Capping the DISPLAY at ``shown`` is fine — but silently
-    capping it, with no signal that more exist, means the user cannot pick
-    what they were never shown. Returns "" when nothing was hidden.
-    """
-    if total <= shown:
-        return ""
-    hidden = total - shown
-    # CXO ruling 2026-10-05: "add more of the title" is the one narrowing
-    # move true at all three call sites (each re-runs a search on the
-    # user's words); the old "(a number, a keyword, or a date)" claimed
-    # two the issue lists could not honor.
-    return f"\n\n…and {hidden} more not shown. Add more of the title to narrow it down."
 
 
 # #2097: the create-issue aliases registered on create_issue_entry (workflow_entries);
@@ -6031,338 +5965,14 @@ class IntentService:
     async def _handle_shipped_this_week(
         self, intent: Intent, workflow_id: str
     ) -> IntentProcessingResult:
-        """
-        Handle "What did we ship this week?" query.
+        from services.intent_service.handlers.github_lists import handle_shipped_this_week
 
-        Issue #518: Canonical Query #41 - GitHub Cluster
-        Returns closed issues/PRs from the past 7 days as a release summary.
-
-        Args:
-            intent: The classified intent
-            workflow_id: Current workflow ID
-
-        Returns:
-            IntentProcessingResult with shipped items or graceful fallback
-        """
-        self.logger.info(f"Processing shipped this week query: {intent.action}")
-
-        try:
-            # Import GitHubIntegrationRouter
-            from services.integrations.github.github_integration_router import (
-                GitHubIntegrationRouter,
-            )
-
-            # Initialize router (Issue #891: pass user_id for token lookup)
-            github_router = GitHubIntegrationRouter()
-            _user_id = _principal_from_intent(intent)
-            await github_router.initialize(user_id=_user_id)
-
-            # Check if GitHub is configured
-            from services.integrations.github.read_failed import GitHubReadFailed
-
-            try:
-                _github_available = await github_router.is_available()
-            except GitHubReadFailed as _gate_failed:
-                return self._github_gate_failed(
-                    _gate_failed, "shipped_this_week", "show you what shipped"
-                )
-            if not _github_available:
-                return IntentProcessingResult(
-                    success=False,  # #2280: not connected, so not performed
-                    message=(
-                        # CXO 10-24 16:11: the house not-connected form, never "I'd love to".
-                        "GitHub isn't connected yet. Connect it in Settings → Integrations, "
-                        "and I can show you what shipped."
-                    ),
-                    intent_data={
-                        NOT_PERFORMED_KEY: NotPerformed.NOT_CONNECTED,  # #2280
-                        "category": intent.category.value,
-                        "action": intent.action,
-                        "confidence": intent.confidence,
-                    },
-                    workflow_id=workflow_id,
-                    requires_clarification=False,
-                    implemented=False,  # Graceful degradation
-                )
-
-            # Get closed issues from the past 7 days
-            from datetime import datetime, timedelta, timezone
-
-            try:
-                closed_items = await github_router.get_closed_issues(limit=50, user_id=_user_id)
-            except GitHubReadFailed as rf:
-                # #2128: a read that did not happen is said as that, never as "nothing shipped"
-                self.logger.warning(
-                    "shipped_this_week_read_failed",
-                    reason=rf.reason_code,
-                    detail=rf.detail,
-                    repo=rf.repo,
-                )
-                return IntentProcessingResult(
-                    success=False,
-                    message=(
-                        # #2151 (Arch 10-24 07:55): no_credential means never connected.
-                        "GitHub isn't connected yet. Connect it in Settings → Integrations, "
-                        "and I can show you what shipped."
-                        if rf.reason is None and rf.detail == "no_credential"
-                        else rf.reconnect_line()  # issue 2682: stale grant, as on every ask
-                        or f"I couldn't read {rf.repo or 'the repository'} with this "
-                        "account's GitHub connection, so there's nothing to report yet."
-                    ),
-                    intent_data={
-                        NOT_PERFORMED_KEY: NotPerformed.NOT_CONNECTED,  # #2280
-                        "category": intent.category.value,
-                        "action": intent.action,
-                        "confidence": intent.confidence,
-                        "read_failed": rf.reason_code,
-                    },
-                    workflow_id=workflow_id,
-                    requires_clarification=False,
-                    implemented=True,
-                )
-
-            # Filter to past 7 days
-            now = datetime.now(timezone.utc)
-            week_ago = now - timedelta(days=7)
-
-            recent_closed = []
-            for item in closed_items:
-                closed_at_str = item.get("closed_at")
-                if closed_at_str:
-                    closed_at = datetime.fromisoformat(closed_at_str.replace("Z", "+00:00"))
-                    if closed_at >= week_ago:
-                        recent_closed.append(item)
-
-            # Format response.
-            # #1096 (Pattern-073): verification-bounded phrasing — report
-            # what was actually checked (the get_closed_issues window) rather
-            # than asserting an unverifiable global ("no issues were closed").
-            if not recent_closed:
-                total_checked = len(closed_items)
-                if total_checked == 0:
-                    # #2128: the read happened and came back empty; a read that did
-                    # not happen raised above, so the old "auth issue" hedge is gone.
-                    message = (
-                        "No closed issues or PRs came back for this repo, so nothing "
-                        "closed in the window I checked."
-                    )
-                else:
-                    message = (
-                        f"No closures in the past 7 days among the "
-                        f"{total_checked} most-recent closed items I checked."
-                    )
-            else:
-                lines = [f"**Shipped This Week** ({len(recent_closed)} items):\n"]
-                for item in recent_closed:
-                    number = item.get("number", "?")
-                    # The adapter normalizes GitHub's `pull_request` object to
-                    # `is_pull_request` (#986); read either shape.
-                    is_pr = _is_pr_item(item)
-                    item_type = "PR" if is_pr else "Issue"
-                    # #1628: degenerate GitHub titles (the literal "{" class) never render verbatim
-                    title = display_title(item.get("title"), f"(untitled {item_type} #{number})")
-                    url = item.get("html_url", "")
-                    lines.append(f"- {item_type} #{number}: {title}")
-                    if url:
-                        lines.append(f"  {url}")
-
-                message = "\n".join(lines)
-
-            return IntentProcessingResult(
-                success=True,
-                message=message,
-                intent_data={
-                    "category": intent.category.value,
-                    "action": intent.action,
-                    "confidence": intent.confidence,
-                    "shipped_count": len(recent_closed),
-                    "items": recent_closed,
-                },
-                workflow_id=workflow_id,
-                requires_clarification=False,
-            )
-
-        except Exception as e:
-            self.logger.error(f"GitHub shipped query error: {e}")
-            return self._make_error_result(
-                intent=intent,
-                workflow_id=workflow_id,
-                error=e,
-                context="fetching what was shipped this week",
-                error_type="GitHubShippedQueryError",
-            )
+        return await handle_shipped_this_week(self, intent, workflow_id)
 
     async def _handle_stale_prs(self, intent: Intent, workflow_id: str) -> IntentProcessingResult:
-        """
-        Handle "Show me stale PRs" query.
+        from services.intent_service.handlers.github_lists import handle_stale_prs
 
-        Issue #518: Canonical Query #42 - GitHub Cluster
-        Returns open PRs older than 7 days with age and title.
-
-        Args:
-            intent: The classified intent
-            workflow_id: Current workflow ID
-
-        Returns:
-            IntentProcessingResult with stale PRs or graceful fallback
-        """
-        self.logger.info(f"Processing stale PRs query: {intent.action}")
-
-        try:
-            from datetime import datetime, timedelta, timezone
-
-            _user_id = _principal_from_intent(intent)
-
-            # RECONNECT (#1322 P3): prefer the OAuth connector (search_pull_requests, author:@me);
-            # native-PAT fallback only when not OAuth-connected; honest-degrade otherwise (#1231).
-            from services.mcp.consumer.connector import DegradationReason
-            from services.mcp.consumer.github_adapter import GitHubMCPSpatialAdapter
-
-            connector_result = (
-                await GitHubMCPSpatialAdapter().list_open_prs(_user_id, limit=100)
-                if _user_id
-                else None
-            )
-            if connector_result is not None and connector_result.issues is not None:
-                # search_pull_requests already returns PRs (no pull_request-field filter needed).
-                pr_items = connector_result.issues
-            elif connector_result is not None and (
-                connector_result.degradation.reason is not DegradationReason.CONNECT_REQUIRED
-            ):
-                # Connected but degraded → honest message, never a silent PAT fallback (#1231).
-                return IntentProcessingResult(
-                    success=False,  # #2188: the read did not run
-                    message=github_degrade_reply(connector_result.degradation),
-                    intent_data={
-                        NOT_PERFORMED_KEY: NotPerformed.DEGRADED,
-                        "category": intent.category.value,
-                        "action": intent.action,
-                        "confidence": intent.confidence,
-                    },
-                    workflow_id=workflow_id,
-                    requires_clarification=False,
-                )
-            else:
-                # No principal, OR not OAuth-connected (CONNECT_REQUIRED) → native-PAT fallback.
-                from services.integrations.github.github_integration_router import (
-                    GitHubIntegrationRouter,
-                )
-
-                github_router = GitHubIntegrationRouter()
-                await github_router.initialize(user_id=_user_id)
-                from services.integrations.github.read_failed import GitHubReadFailed
-
-                try:
-                    _github_available = await github_router.is_available()
-                except GitHubReadFailed as _gate_failed:
-                    return self._github_gate_failed(
-                        _gate_failed, "stale_prs", "list your stale PRs"
-                    )
-                if not _github_available:
-                    return IntentProcessingResult(
-                        success=False,  # #2280: not connected, so not performed
-                        message=(
-                            # CXO 10-24 16:11: the house not-connected form, never "I'd love to".
-                            "GitHub isn't connected yet. Connect it in Settings → Integrations, "
-                            "and I can list your stale PRs."
-                        ),
-                        intent_data={
-                            NOT_PERFORMED_KEY: NotPerformed.NOT_CONNECTED,  # #2280
-                            "category": intent.category.value,
-                            "action": intent.action,
-                            "confidence": intent.confidence,
-                        },
-                        workflow_id=workflow_id,
-                        requires_clarification=False,
-                        implemented=False,  # Graceful degradation
-                    )
-                # Native path mixes issues + PRs → filter to PRs. #2151: the direct and
-                # spatial reads set ``is_pull_request``; raw API items carry ``pull_request``.
-                # #2151 GH-NONSTRICT: strict, as this account (a failed read is said).
-                from services.integrations.github.read_failed import GitHubReadFailed
-
-                try:
-                    open_items = await github_router.get_open_items_strict(limit=100)
-                except GitHubReadFailed as rf:
-                    return self._github_list_read_failed(rf, "stale_prs", "pull requests")
-                pr_items = [item for item in open_items if _is_pr_item(item)]
-
-            # Filter to PRs older than 7 days
-            now = datetime.now(timezone.utc)
-            stale_threshold = now - timedelta(days=7)
-
-            stale_prs = []
-            for item in pr_items:
-                created_at_str = item.get("created_at")
-                if created_at_str:
-                    created_at = datetime.fromisoformat(created_at_str.replace("Z", "+00:00"))
-                    if created_at <= stale_threshold:
-                        age_days = (now - created_at).days
-                        item["age_days"] = age_days
-                        stale_prs.append(item)
-
-            # Sort by age (oldest first)
-            stale_prs.sort(key=lambda x: x.get("age_days", 0), reverse=True)
-
-            # Format response.
-            # #1096 (Pattern-073 instance): the empty-result branch must
-            # report what was actually verified, not assert a stronger claim.
-            # `open_items` came from `get_open_issues(limit=100)` — if the API
-            # returned zero, that could mean "no open PRs" OR "scope/auth issue"
-            # OR "transient failure swallowed silently". Either way, we only
-            # know we checked up to 100 items + none of them were PRs older
-            # than 7 days. The prior wording ("All open PRs are less than
-            # 7 days old") asserted more than the handler verified.
-            if not stale_prs:
-                # Pattern-073: report what was actually checked (the PR set), not a stronger claim.
-                checked_count = len(pr_items)
-                if checked_count == 0:
-                    message = (
-                        "No open PRs returned from GitHub. This could mean you have none "
-                        "open, or there's a connection/auth issue worth checking."
-                    )
-                else:
-                    message = (
-                        f"No stale PRs among the {checked_count} open PR(s) I checked. "
-                        f"(Older PRs may exist beyond the 100-item scan limit.)"
-                    )
-            else:
-                lines = [f"**Stale PRs** ({len(stale_prs)} found):\n"]
-                for pr in stale_prs:
-                    number = pr.get("number", "?")
-                    # #1628: degenerate GitHub titles never render verbatim
-                    title = display_title(pr.get("title"), f"(untitled PR #{number})")
-                    url = pr.get("html_url", "")
-                    age_days = pr.get("age_days", 0)
-                    lines.append(f"- PR #{number} ({age_days} days old): {title}")
-                    if url:
-                        lines.append(f"  {url}")
-
-                message = "\n".join(lines)
-
-            return IntentProcessingResult(
-                success=True,
-                message=message,
-                intent_data={
-                    "category": intent.category.value,
-                    "action": intent.action,
-                    "confidence": intent.confidence,
-                    "stale_count": len(stale_prs),
-                    "items": stale_prs,
-                },
-                workflow_id=workflow_id,
-                requires_clarification=False,
-            )
-
-        except Exception as e:
-            self.logger.error(f"GitHub stale PRs query error: {e}")
-            return self._make_error_result(
-                intent=intent,
-                workflow_id=workflow_id,
-                error=e,
-                context="checking for stale pull requests",
-                error_type="GitHubStalePRsQueryError",
-            )
+        return await handle_stale_prs(self, intent, workflow_id)
 
     async def _issue_write_refusal(
         self,
@@ -7132,50 +6742,9 @@ class IntentService:
         )
 
     def _github_list_read_failed(self, rf, action: str, noun: str) -> "IntentProcessingResult":
-        """#1524: a GitHub list read that did not happen, said as that, never as "none".
+        from services.intent_service.handlers.github_common import _github_list_read_failed
 
-        ``no_repository`` gets the REPO_UNRESOLVED words as an imperative, not a
-        question: an unarmed question site is refused by the #1730 Gap-2 ratchet
-        (the #2113 precedent). Anything else names the repo when known and says the
-        read failed (the #2119 sentence, scoped to the list asked for)."""
-        from services.mcp.consumer.connector import DegradationReason
-
-        if rf.reason is DegradationReason.REPO_UNRESOLVED:
-            message = (
-                "I couldn't tell which repository you mean. Name one (e.g. `owner/name`), "
-                "link a repo to your project, or set a default repo."
-            )
-        elif rf.reason is None and rf.detail == "no_credential":
-            # #2151 (Arch 10-24 07:55): no_credential now means never connected.
-            message = (
-                "GitHub isn't connected yet. Connect it in Settings → Integrations, "
-                f"and I can list its {noun}."
-            )
-        else:  # issue 2681: a stale grant gets the reconnect line, as on every GitHub ask
-            message = rf.reconnect_line() or (
-                f"I couldn't read {rf.repo or 'the repository'} with this account's GitHub "
-                f"connection, so I can't list its {noun} yet."
-            )
-        self.logger.warning(
-            "github_list_read_failed", action=action, reason=rf.reason_code, detail=rf.detail
-        )
-        return IntentProcessingResult(
-            success=False,
-            message=message,
-            intent_data={
-                "category": "query",
-                "action": action,
-                "context": {"read_failed": rf.reason_code, "detail": rf.detail},
-                # #2280: never connected is NOT_CONNECTED. Every other branch (repo
-                # unresolved, a read that failed) is a connector degrade, so DEGRADED
-                # (Arch 2026-11-05 13:15). An unmarked False is a real handler failure.
-                NOT_PERFORMED_KEY: (
-                    NotPerformed.NOT_CONNECTED
-                    if rf.reason is None and rf.detail == "no_credential"
-                    else NotPerformed.DEGRADED
-                ),
-            },
-        )
+        return _github_list_read_failed(self, rf, action, noun)
 
     async def _handle_list_milestones_query(
         self, intent: Intent, workflow_id: str, session_id: Optional[str] = None
@@ -8514,45 +8083,9 @@ class IntentService:
     async def _handle_list_reminders_query(
         self, intent: Intent, workflow_id, session_id: str, user_id: str = None
     ) -> IntentProcessingResult:
-        """
-        Issue #1521: "what reminders do I have?" — reminder LIST query.
+        from services.intent_service.handlers.reminders import handle_list_reminders_query
 
-        The pre-classifier claims the query shape deterministically
-        (QUERY/list_reminders_query) so the LLM classifier never misroutes it
-        to the temporal lane; the action-dispatch rail lands here (registered
-        in workflow_entries — NO new elif dispatch site, per the #1124
-        discipline). Reads the stored reminders via
-        TodoIntentHandlers.handle_list_reminders (owner-scoped, aware-UTC).
-        """
-        self.logger.info(f"Processing list-reminders query: {intent.action}")
-
-        todo_user_id = _coerce_todo_principal(user_id)  # #1466: never raises on Slack ids
-        if not todo_user_id:
-            return IntentProcessingResult(
-                success=False,
-                message=(
-                    "I need you to be logged in to show your reminders. "
-                    "Please log in and try again."
-                ),
-                intent_data={"category": intent.category.value, "action": intent.action},
-                workflow_id=workflow_id,
-                error="User not authenticated",
-                error_type="AuthenticationRequired",
-            )
-
-        message = await self.todo_handlers.handle_list_reminders(
-            intent, session_id, user_id=todo_user_id
-        )
-        # Issue #748 shape: synchronous read — no workflow_id in the result.
-        return IntentProcessingResult(
-            success=True,
-            message=message,
-            intent_data={
-                "category": intent.category.value,
-                "action": intent.action,
-                "confidence": intent.confidence,
-            },
-        )
+        return await handle_list_reminders_query(self, intent, workflow_id, session_id, user_id)
 
     async def _handle_execution_intent(
         self, intent: Intent, workflow, session_id: str, user_id: str = None
