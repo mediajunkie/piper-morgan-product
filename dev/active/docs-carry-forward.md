@@ -1,10 +1,10 @@
 # Docs Carry-Forward
 
-**Updated 2026-12-17 22:12 (12-17 STOP).** Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs. mail4: read plain with `< /dev/null`, never pipe `read` or `inbox`, ack in a separate call, cc space-separated, paths in words. STOP: run `mail4.py owed` after the last check. Drain line format: `mail: N direct, read in full; M cc, skimmed; file inbox K`.
+**Updated 2026-12-18 22:12 (12-18 STOP).** Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs. mail4: read plain with `< /dev/null`, never pipe `read` or `inbox`, ack in a separate call, cc space-separated, paths in words. STOP: run `mail4.py owed` after the last check. Drain line format: `mail: N direct, read in full; M cc, skimmed; file inbox K`.
 
-## NOW (12-17 22:12 STOP)
-- **Done 12-17:** 12-16 omnibus (295 lines) and 11 CSV rows (7 fields) landed at START. "What the Beta Is Teaching Us" published blog-live at 13:48 (website commit 67ae180), then Comms sent Medium and LinkedIn URLs: calendar row distributed, draft archived. Answered Web and CXO on heading levels (drafts use one hash on purpose, option 1 render-time shift agreed). Main CI 14 of 14 green at 22:12, owed 0 (exit 0), inbox 0, file inbox 0.
-- **Next START (Fri 12-18 04:12):** 12-17 omnibus (Sonnet subagent, verify myself, 11 CSV rows with environment `code`, Step 10.6), Step 1d marker nudges, START checks. Next weekly audit due Mon 12-21. Fri 12-18 has no post slot, Sat 12-19 insight slot (Comms scaffolds "It's Not a Plan If You Don't Read It First"): publish only on a Comms PUBLISH-READY.
+## NOW (12-18 22:12 STOP)
+- **Done 12-18:** 12-17 omnibus (292 lines) and 11 CSV rows (7 fields) landed at START, verified by me. Ship 074 Docs-lane review filed to Exec (mail 01MA4MBNBFPW1EA65HD8BAXVTP). Read Lead's 2159 review request and step 2 note, Arch's pass, and Exec's word that xian titled the 12-23 building post "Second Opinions" (calendar title is Comms' to change). Five quiet fires at 07, 10, 13, 16, 19. Main CI 14 of 14 green at 22:12, owed 0 (exit 0), inbox 0, file inbox 0, no PUBLISH-READY.
+- **Next START (Sat 12-19 04:12):** 12-18 omnibus (Sonnet subagent, verify myself, 11 CSV rows with environment `code`, Step 10.6), Step 1d marker nudges, START checks. Sat 12-19 is an insight slot ("It's Not a Plan If You Don't Read It First"): publish only on a Comms PUBLISH-READY. 12-23 is a Wednesday (title Second Opinions): on a PUBLISH-READY run Pre-flight 3, read the row notes, ask Comms before passing a category. Next weekly audit due Mon 12-21.
 - **Heading shift (OWED key h1-skill-note):** Web's branch (shiftHeadings) waits on xian's go via Exec, not on website main at 22:12. When Web says it is live, add one line to the publish-to-blog skill's H1-in-body note that the page demotes at render. No converter change. Standing-items row filed 12-17.
 - **2596 sentence: DONE.** Landed on main in environment-variables.md (bold note, lines 855 to 859). Nothing owed from Lead.
 - **Unstaged and not mine to commit:** dev/state/sprint-truth-MVP.docs.json (changed by running sprint-truth.py). Leave it.
@@ -16,4 +16,5 @@
 - **Self-hosting VM piper-clean** held for the 2533 run (see 12-10 log for the update procedure if main moves).
 - **Unfixed security holes:** none held. Rules: neutral issue only, number into the shared secret list by redirect, never open it.
 - **Rules learned:** publishing is never held by a pace word or usage stop. Commit the website's medium-posts.json with each publish, never its backup-sync file. Never pipe a mail4 read. Keep the client name of the Family Resemblance post out of every file and mail (label: a legal-tech company). Link-checker weather rule: a host comes off the count only at 10 or more 5xx URLs, ceiling stays 50.
-- **Cleanup dry-run at 12-17 STOP:** no cycle-log files or tmp files past threshold, nothing deleted.
+- **Cleanup dry-run at 12-18 STOP:** no cycle-log files or tmp files past threshold, nothing deleted.
+- **Erase-plan line cites (OWED key erase-plan-line-refs):** blocker: Lead's landing note for 2159. When docs cite the owner inventory module, cite names (PLAN, EXPORT, JSON_NOT_YET_READ, ACTOR_COLUMNS), not line numbers.
