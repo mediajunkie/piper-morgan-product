@@ -489,62 +489,9 @@ LIST_COUNT_CAP_LINE = "I can show up to {cap} at a time, so this is the first {c
 _UNAPPLIED_UNNAMED = "\x00unnamed"
 
 
-def _unapplied_sentences(unhonoured: List[str], repo_unresolved: Optional[str]) -> str:
-    """#2186 (CXO): the sentence(s) naming what the read could not apply, or ''."""
-    parts: List[str] = []
-    named = [q for q in unhonoured if q != _UNAPPLIED_UNNAMED]
-    if named:
-        joined = " and ".join(named)
-        pronoun = "them" if len(named) > 1 else "it"
-        parts.append(LIST_UNAPPLIED_LINE.format(qualifiers=joined, pronoun=pronoun))
-    if len(named) < len(unhonoured):
-        # Something was asked that neither a word nor a value can name honestly.
-        parts.append(LIST_UNAPPLIED_PART_LINE)
-    if repo_unresolved:
-        parts.append(LIST_REPO_UNRESOLVED_LINE.format(name=repo_unresolved))
-    return " ".join(parts)
-
-
 # #2186 Open 1 (Arch 12:29 10-28, E4): keys the search rail already satisfies on
 # every read, so naming them would be noise, not honesty.
 _LIST_RAIL_SATISFIED_KEYS = frozenset({"sort", "order"})
-
-
-def _router_unapplied_keys(intent, applied: "frozenset[str]") -> List[str]:
-    """#2186 Open 1: every ``inversion_args`` key a list read did NOT apply, named.
-
-    ``applied`` is the set of keys the handler consumes (the issues read:
-    milestone, label, state, repo, count, limit; the PR read today: none).
-    Rail-satisfied keys (sort, order) are skipped. The user's own phrase is
-    quoted when every word of the value occurs in their message (the #1976
-    guard); otherwise the entry is the unnamed sentinel and the sentence says
-    "part of that" (CXO 12:34: a field name is never the user's word, and an
-    LLM-written value never reaches the user). Nothing is dropped without a word.
-    """
-    args = (intent.context or {}).get("inversion_args")
-    if not isinstance(args, dict):
-        return []
-    from services.onboarding.portfolio_service import user_said_every_word
-
-    message = getattr(intent, "original_message", None) or (intent.context or {}).get(
-        "original_message"
-    )
-    named: List[str] = []
-    for key in args:
-        if not isinstance(key, str) or key in applied or key in _LIST_RAIL_SATISFIED_KEYS:
-            continue
-        raw = args.get(key)
-        if key == "state" and isinstance(raw, str) and raw.strip().lower() == "open":
-            # Arch 15:29 10-28: both rails read open items; "open" is satisfied,
-            # not unapplied (else the PR rail would say it couldn't apply "open").
-            continue
-        shown = None
-        if isinstance(raw, str) and raw and len(raw) <= _MAX_LIST_QUALIFIER_CHARS:
-            # CXO 12:34: the user's phrase, quoted; the router's field name is
-            # never user-facing. A value the user did not say is not quoted either.
-            shown = user_said_every_word(raw, message)
-        named.append(f'"{shown}"' if shown else _UNAPPLIED_UNNAMED)
-    return named
 
 
 _LIST_ISSUES_APPLIED_KEYS = frozenset({"milestone", "label", "state", "repo", "count", "limit"})
@@ -5911,35 +5858,14 @@ class IntentService:
         return await handle_list_issues_query(self, intent, workflow_id, session_id)
 
     async def _resolve_router_bare_repo(self, user_id: Optional[str], name: str) -> Optional[str]:
-        """#2186: the router named a repo without its owner (``piper-morgan-product``).
-        Search needs ``owner/name``. Resolve through the same lookup #1944 uses
-        (``_bare_repo_hits``: registry, default repo, connected account); exactly one
-        hit applies, anything else is None and the handler names the repo as a
-        qualifier it could not apply (several hits would need the user's word)."""
-        if not user_id or not name:
-            return None
-        try:
-            hits = await self._bare_repo_hits(user_id, name)
-        except Exception as e:  # silent-ok: logged; the handler names the unapplied repo
-            self.logger.warning("bare_repo_resolve_failed", error=str(e))
-            return None
-        if hits and len(hits) == 1:
-            return hits[0]
-        return None
+        from services.intent_service.handlers.github_common import _resolve_router_bare_repo
+
+        return await _resolve_router_bare_repo(self, user_id, name)
 
     async def _user_default_repo_or_none(self, user_id: Optional[str]) -> Optional[str]:
-        """#2194: the user's default repo (the user-scoped store, no env fallback)
-        for a milestone header whose items named no repository; None on any miss."""
-        if not user_id:
-            return None
-        try:
-            from services.integrations.github.repo_resolver import get_user_default_repo
+        from services.intent_service.handlers.github_common import _user_default_repo_or_none
 
-            repo = await get_user_default_repo(UUID(str(user_id)))
-        except Exception as e:  # silent-ok: logged; the header then omits the repo
-            self.logger.warning("issue_header_default_repo_failed", error=str(e))
-            return None
-        return repo if isinstance(repo, str) and "/" in repo else None
+        return await _user_default_repo_or_none(self, user_id)
 
     async def _default_repo_open_issue_count(
         self, user_id: Optional[str]
@@ -6064,54 +5990,9 @@ class IntentService:
         return await handle_list_prs_query(self, intent, workflow_id, session_id)
 
     def _github_gate_failed(self, rf, action: str, verb: str) -> "IntentProcessingResult":
-        """#2151 (Arch 10-24 16:49): ``is_available()`` raised, so the credential check
-        itself failed (a stale or misconfigured connection, or a store that didn't
-        answer). Said as that, never as "GitHub isn't connected"."""
-        from services.mcp.consumer.connector import DegradationReason
+        from services.intent_service.handlers.github_common import _github_gate_failed
 
-        if rf.reason is DegradationReason.STALE_TOKEN:
-            # CXO 10-24 17:39: "isn't working anymore" is true for expired, revoked and stale.
-            # Issue 2437 (Arch 09:05): close and reopen say the same fact as the
-            # close/reopen gate, so they return its constants; every other action keeps
-            # the line built from its verb, unchanged.
-            message = rf.gate_stale_line(verb, _GATE_FAILED_STALE_BY_ACTION.get(action))
-            if action == "create_issue":
-                # Issue 2411 (CXO 11-22): this reply can answer "add a task to …".
-                from services.intent_service.write_confirm_words import (
-                    ISSUE_NOT_WORKING_TODO_HINT,
-                )
-
-                message = f"{message} {ISSUE_NOT_WORKING_TODO_HINT}"
-        else:
-            # CXO 10-24 17:39: the house tail; a write gate also says nothing was changed,
-            # which holds because every gate runs before any write starts.
-            changed = " Nothing was changed." if action in _GITHUB_WRITE_GATE_ACTIONS else ""
-            message = (
-                f"I couldn't check your GitHub connection just now, so I can't {verb} yet."
-                f"{changed} Try again in a moment; if it keeps failing, tell us."
-            )
-            if action == "create_issue":
-                # Issue 2411 (CXO 11-22, 01M82HRJC4): the same last sentence here.
-                from services.intent_service.write_confirm_words import ISSUE_TODO_HINT
-
-                message = f"{message} {ISSUE_TODO_HINT}"
-        self.logger.warning(
-            "github_gate_failed", action=action, reason=rf.reason_code, detail=rf.detail
-        )
-        return IntentProcessingResult(
-            success=False,
-            message=message,
-            # Issue 2437 (Arch 09:06): a degrade under 2188, so it carries the
-            # not-performed marker. Not said-instead: it was already success=False.
-            intent_data=mark_not_performed(
-                {
-                    "category": "query",
-                    "action": action,
-                    "context": {"read_failed": rf.reason_code, "detail": rf.detail},
-                },
-                NotPerformed.DEGRADED,
-            ),
-        )
+        return _github_gate_failed(self, rf, action, verb)
 
     def _github_list_read_failed(self, rf, action: str, noun: str) -> "IntentProcessingResult":
         from services.intent_service.handlers.github_common import _github_list_read_failed
@@ -6682,161 +6563,9 @@ class IntentService:
         return _last_create_refused_repo(session_id, user_id)
 
     def _unverified_write_result(self, e, intent, workflow_id, repository=None):
-        """#1220/#1322: a fired-but-unverified connector write raises with the
-        "may or may not have landed" phrasing. Surface that honest uncertainty
-        verbatim — never let it fall into a generic error (which would imply
-        clean failure) and never invite a blind retry (double-write hazard).
-        Returns a result, or None when e isn't that case."""
-        from services.integrations.github.github_integration_router import (
-            GitHubIssueNotFound,
-            GitHubWriteRefused,
-            GitHubWriteRejected,
-            GitHubWriteTargetUndesignated,
-        )
+        from services.intent_service.handlers.github_issues import _unverified_write_result
 
-        if isinstance(e, GitHubWriteTargetUndesignated):
-            # #2205 condition 1: the router refused a write with no user-designated
-            # repository. The handlers ask before this; if one did not, nothing was
-            # written and the reply says what is needed (no unarmed question here).
-            return IntentProcessingResult(
-                success=True,
-                message=WRITE_TARGET_NO_SESSION_LINE,
-                intent_data={
-                    "category": intent.category.value,
-                    "action": intent.action,
-                    "confidence": intent.confidence,
-                    "write_target_undesignated": True,
-                },
-                workflow_id=workflow_id,
-                requires_clarification=False,
-            )
-        if isinstance(e, GitHubWriteRejected):
-            # #2205 (CXO's words, 2026-10-29): GitHub refused the write; say so in
-            # GitHub's own words, never as an unknown outcome. A refused create invites
-            # another repository; any other refused write is said and left there.
-            where = e.repository or repository or "that repository"
-            reason = e.message.strip()
-            reason_end = reason if reason.endswith((".", "!", "?")) else f"{reason}."
-            # Issue 2487: GitHub's words first and whole, then what they usually mean,
-            # for the one message a person cannot act on as it stands.
-            _plain = reason.rstrip(".!?").strip().casefold()
-            usually = (
-                f" {GITHUB_NOT_ACCESSIBLE_SENTENCE}"
-                if _plain == GITHUB_NOT_ACCESSIBLE_MESSAGE.casefold()
-                else ""
-            )
-            if e.verb == "create":
-                message = (
-                    f"GitHub wouldn't create it in {where}: {reason_end}{usually} "
-                    "Tell me another repository and I'll try there."
-                )
-            else:
-                target = f" #{e.issue_number}" if e.issue_number is not None else ""
-                message = f"GitHub wouldn't {e.verb}{target} in {where}: {reason_end}{usually}"
-            return IntentProcessingResult(
-                success=True,
-                message=message,
-                intent_data={
-                    "category": intent.category.value,
-                    "action": intent.action,
-                    "confidence": intent.confidence,
-                    "write_refused": True,
-                    "github_status": e.status,
-                    "github_message": e.message,
-                    "repository": e.repository or repository,
-                },
-                workflow_id=workflow_id,
-                requires_clarification=False,
-            )
-        if isinstance(e, GitHubWriteRefused):
-            # #2106: the server refused the tool by name; nothing was written.
-            # Say so, with the connector's hint; no "check the repository".
-            # #2399 (Arch 2026-11-24 07:10): nothing was performed. The exception
-            # carries no kind of its own (2379's choke point raises the same class),
-            # so the kind is REFUSED_BEFORE_WRITE.
-            hint = f" {e.action_hint}" if e.action_hint else ""
-            return IntentProcessingResult(
-                success=False,
-                message=f"{e.user_message}{hint}",
-                intent_data=mark_said_instead(
-                    {
-                        "category": intent.category.value,
-                        "action": intent.action,
-                        "confidence": intent.confidence,
-                        "write_refused": True,
-                    },
-                    NotPerformed.REFUSED_BEFORE_WRITE,
-                ),
-                workflow_id=workflow_id,
-                requires_clarification=False,
-            )
-        if isinstance(e, GitHubIssueNotFound):
-            # #1858: definitive not-found — a different bucket from
-            # unverified. Say so plainly; no "check the repository" for a
-            # write that provably never happened, no duplicate warning.
-            # CXO 2026-11-04 08:52 (one sentence for close, update and comment):
-            # "I couldn't find" and "nothing was changed" are true both when the
-            # issue is missing and when the credential cannot see the repository
-            # (both answer 404 on both legs); "There's no issue" asserted a fact
-            # two 404s do not prove. The next step stays: "show open issues" lists
-            # what the credential can see, which exposes the second case too.
-            where = f" in {e.owner}/{e.repo}" if e.owner and e.repo else ""
-            return IntentProcessingResult(
-                success=False,  # #2188: the write was not performed
-                message=(
-                    f"I couldn't find issue #{e.issue_number}{where}, so nothing was changed. "
-                    "Check the number and try again, or say 'show open issues' to find it."
-                ),
-                intent_data={
-                    "category": intent.category.value,
-                    "action": intent.action,
-                    "confidence": intent.confidence,
-                    NOT_PERFORMED_KEY: NotPerformed.NOT_FOUND,
-                },
-                workflow_id=workflow_id,
-                requires_clarification=False,
-            )
-        if "may or may not have landed" not in str(e):
-            return None
-        if intent.action in _CREATE_ISSUE_ACTIONS:
-            # #2097 (CXO's words): the request was sent and GitHub did not
-            # confirm it. Say where to look; never invite a retry (the invited
-            # retry made the duplicate on alpha e801b1a309). Every alias that
-            # maps to create_issue_entry takes this branch (Web's direct create
-            # on ef907b2cd7 arrived as create_github_issue and got the generic
-            # line, 2026-10-20).
-            where = f" in {repository}" if repository else ""
-            return IntentProcessingResult(
-                success=True,
-                message=(
-                    f"I sent the request to create it{where}, but GitHub didn't confirm it. "
-                    "Check there before trying again."
-                ),
-                intent_data={
-                    "category": intent.category.value,
-                    "action": intent.action,
-                    "confidence": intent.confidence,
-                    "write_unconfirmed": True,
-                },
-                workflow_id=workflow_id,
-                requires_clarification=False,
-            )
-        return IntentProcessingResult(
-            success=True,
-            message=(
-                "I attempted the GitHub write but couldn't verify it landed — "
-                "it may or may not have gone through. Please check the "
-                "repository directly before retrying, so we don't create a "
-                "duplicate."
-            ),
-            intent_data={
-                "category": intent.category.value,
-                "action": intent.action,
-                "confidence": intent.confidence,
-            },
-            workflow_id=workflow_id,
-            requires_clarification=False,
-        )
+        return _unverified_write_result(self, e, intent, workflow_id, repository)
 
     async def _handle_create_issue(
         self, intent: Intent, workflow_id: str, session_id: str, user_id: Optional[str] = None
@@ -6969,44 +6698,9 @@ class IntentService:
         user_id: Optional[str],
         workflow_id: Optional[str] = None,
     ) -> Optional[IntentProcessingResult]:
-        """#2205 (Arch 2026-10-29 13:48; CXO's line 13:54): a GitHub write with no
-        repository in the turn goes only to a default the USER designated. With none
-        (unset, auto-picked by #1314/#1590, or legacy with no source), ask, arming the
-        #1567 repo-question carrier with ``persist_default`` so the answer is kept as
-        the user's default (the line says so) and the held write re-dispatches there.
-        None = a user-designated default exists; the caller writes as before."""
-        from services.integrations.github.repo_resolver import get_user_write_target
+        from services.intent_service.handlers.github_issues import _write_target_ask
 
-        if await get_user_write_target(user_id):
-            return None
-        if issue_number is None:
-            question = WRITE_TARGET_CREATE_QUESTION
-        else:
-            question = WRITE_TARGET_ISSUE_QUESTION.format(number=issue_number)
-        ask = await self._ask_for_repository(
-            intent,
-            issue_number,
-            session_id,
-            user_id,
-            operation="create the issue" if issue_number is None else None,
-            question_override=question,
-            persist_default=True,
-        )
-        if ask is not None:
-            return ask
-        # No session to bind an answer to: say what is needed, no dangling question.
-        return IntentProcessingResult(
-            success=True,
-            message=WRITE_TARGET_NO_SESSION_LINE,
-            intent_data={
-                "category": intent.category.value,
-                "action": intent.action,
-                "confidence": intent.confidence,
-                "write_target_undesignated": True,
-            },
-            workflow_id=workflow_id,
-            requires_clarification=False,
-        )
+        return await _write_target_ask(self, intent, issue_number, session_id, user_id, workflow_id)
 
     async def _ask_for_repository(
         self,
