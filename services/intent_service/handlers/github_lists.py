@@ -6,8 +6,8 @@ Moved out of ``services/intent/intent_service.py`` without a change to any body:
 was an ``IntentService`` method, and the method is now a one-line delegator that passes itself as
 ``svc``. A handler reads from ``svc`` only what the method read from ``self``.
 
-For a test: the names imported below from the chat module (``_principal_from_intent`` among them)
-are bound here at import. To replace one for a list handler, patch it on this module
+For a test: the names imported below from the chat module and from ``chat_helpers``
+(``_principal_from_intent`` among them) are bound here at import. To replace one for a list handler, patch it on this module
 (``services.intent_service.handlers.github_lists``), not on the chat module (Arch, 2026-12-14).
 """
 
@@ -19,10 +19,10 @@ from services.domain.models import Intent
 from services.intent.intent_service import (
     IntentProcessingResult,
     _is_pr_item,
-    _principal_from_intent,
     _router_unapplied_keys,
     _unapplied_sentences,
 )
+from services.intent_service.chat_helpers import _principal_from_intent
 from services.intent_service.list_remainder import compose_capped_list, page_floor
 from services.intent_service.not_performed import NOT_PERFORMED_KEY, NotPerformed
 from services.mcp.consumer.github_adapter import github_degrade_reply

@@ -530,7 +530,7 @@ async def handle_todo_project_pick_turn(
         if position is None:
             return None
         idx = position
-    from services.intent.intent_service import _coerce_todo_principal
+    from services.intent_service.chat_helpers import _coerce_todo_principal
 
     todo_user = _coerce_todo_principal(user_id)
     if not todo_user:
@@ -620,7 +620,7 @@ async def run_create_todo_without_project_workflow(
             "intent_data": {**intent_data, "principal_mismatch": True},
             "requires_clarification": False,
         }
-    from services.intent.intent_service import _coerce_todo_principal
+    from services.intent_service.chat_helpers import _coerce_todo_principal
 
     todo_user = _coerce_todo_principal(user_id)
     if not todo_user:

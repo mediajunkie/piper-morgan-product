@@ -20,12 +20,14 @@ from services.intent.intent_service import (
     _MAX_LIST_QUALIFIER_CHARS,
     LIST_COUNT_CAP_LINE,
     IntentProcessingResult,
-    _clarification_truncation_tail,
     _is_pr_item,
-    _principal_from_intent,
     _RepoRouteKwargs,
     _router_unapplied_keys,
     _unapplied_sentences,
+)
+from services.intent_service.chat_helpers import (
+    _clarification_truncation_tail,
+    _principal_from_intent,
 )
 from services.intent_service.conversation_context import build_recent_history
 from services.intent_service.issue_write_gate import (

@@ -197,7 +197,7 @@ async def create_todo_write_ask(request: WriteAskRequest) -> WriteAsk:
     if _attach.router_project_name(intent) is not None:
         resolution = None
         if request.principal:
-            from services.intent.intent_service import _coerce_todo_principal
+            from services.intent_service.chat_helpers import _coerce_todo_principal
 
             todo_user = _coerce_todo_principal(request.principal)
             if todo_user:
@@ -245,7 +245,7 @@ async def create_reminder_write_ask(request: WriteAskRequest) -> WriteAsk:
     user_tz = None
     if request.principal:
         try:
-            from services.intent.intent_service import _coerce_todo_principal
+            from services.intent_service.chat_helpers import _coerce_todo_principal
             from services.utils.user_timezone import get_user_timezone
 
             todo_user = _coerce_todo_principal(request.principal)

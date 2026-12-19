@@ -44,6 +44,7 @@ from services.intent_service import classifier
 from services.intent_service import floored_action_audit as _floored_action_audit
 from services.intent_service.action_mapper import ActionMapper
 from services.intent_service.canonical_handlers import CanonicalHandlers
+from services.intent_service.chat_helpers import _coerce_todo_principal, _principal_from_intent
 from services.intent_service.conversation_context import (
     build_recent_history,
     get_or_create_context,
@@ -434,29 +435,6 @@ def _compose_deferred_sibling_line(deferred: List[Tuple[Intent, str]]) -> str:
     """
     quoted = " and ".join(f'"{segment}"' for _intent, segment in deferred)
     return f"I haven't touched {quoted} yet; ask me again after this."
-
-
-def _principal_from_intent(intent) -> Optional[str]:
-    """The single sanctioned read of the request principal from an intent.
-
-    The principal (a ``users.id`` string) is stamped onto ``intent.context``
-    at the host boundary in ``IntentService.process_intent`` (when a ``user_id``
-    is supplied). Downstream handlers read it through THIS accessor rather than
-    re-deriving ``_principal_from_intent(intent)`` at
-    each site — that scattered ternary was the ADR-071 D5 degradation
-    anti-pattern (the principal silently becoming ``None`` → unscoped reads),
-    now consolidated to one place and enforced by
-    ``scripts/principal_threading_lint.py``.
-
-    Returns ``None`` for genuinely principal-less calls (system/internal
-    invocations that ``process_intent`` received without a ``user_id``).
-    Tightening this to a *required* principal threaded end-to-end is the deeper
-    ADR-071 D4 follow-on; this consolidation is the first, behaviour-preserving
-    step (#1252). NOTE: keep this accessor free of the ``... if ... else None``
-    ternary so the D5 lint stays satisfied — it is the sanctioned path.
-    """
-    context = intent.context or {}
-    return context.get("user_id")
 
 
 # #2132: words that carry no document name on their own. A router ``title``
@@ -852,44 +830,6 @@ def _overdue_age_label(days: int) -> str:
     Today: list line and the attention item's detail, which had disagreed
     ("(1 days overdue)" in the list, "1 day overdue" in the floor prose)."""
     return f"{days} day overdue" if days == 1 else f"{days} days overdue"
-
-
-def _coerce_todo_principal(user_id: Optional[str]) -> Optional[UUID]:
-    """#1466: safe UUID coercion for the todo/reminder rail.
-
-    A non-UUID user_id (historically a raw Slack ``U…`` id reaching this rail
-    through the Slack response handler) previously RAISED at ``UUID(user_id)``
-    — a stack trace where an honest decline belonged. The Slack path now
-    resolves principals before dispatch (response_handler, #1466), so this is
-    defense in depth: an unmappable id degrades to None, which every call
-    site already answers with the honest AuthenticationRequired copy.
-    Never a default owner (fail-closed, ADR-070 identity boundary).
-    """
-    if not user_id:
-        return None
-    try:
-        return UUID(user_id)
-    except (ValueError, AttributeError, TypeError):
-        return None
-
-
-def _clarification_truncation_tail(total: int, shown: int) -> str:
-    """#1880 residue 2: the honest line a truncated clarification-turn render
-    owes the user.
-
-    A clarification turn's whole purpose is the user picking one out of a
-    matched set. Capping the DISPLAY at ``shown`` is fine — but silently
-    capping it, with no signal that more exist, means the user cannot pick
-    what they were never shown. Returns "" when nothing was hidden.
-    """
-    if total <= shown:
-        return ""
-    hidden = total - shown
-    # CXO ruling 2026-10-05: "add more of the title" is the one narrowing
-    # move true at all three call sites (each re-runs a search on the
-    # user's words); the old "(a number, a keyword, or a date)" claimed
-    # two the issue lists could not honor.
-    return f"\n\n…and {hidden} more not shown. Add more of the title to narrow it down."
 
 
 # #2097: the create-issue aliases registered on create_issue_entry (workflow_entries);

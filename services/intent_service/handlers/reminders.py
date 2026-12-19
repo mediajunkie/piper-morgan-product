@@ -14,7 +14,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from services.domain.models import Intent
-from services.intent.intent_service import IntentProcessingResult, _coerce_todo_principal
+from services.intent.intent_service import IntentProcessingResult
+from services.intent_service.chat_helpers import _coerce_todo_principal
 
 if TYPE_CHECKING:
     from services.intent.intent_service import IntentService
