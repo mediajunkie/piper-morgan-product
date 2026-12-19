@@ -70,7 +70,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone, tzinfo
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
@@ -88,6 +88,9 @@ CLEAR_DELETE_CONFIRMATION_KIND = "reminder_clear_delete_confirmation"
 # #1906: the "which one do you mean?" clarify, now ARMED (previously the
 # one unarmed branch in this file — see module docstring addendum below).
 CLEAR_PICK_TARGET_KIND = "reminder_clear_pick_target_question"
+# Issue 2722: the pick records' key for the person's zone name, bound at ARM time
+# (this record and the #1987 delete pick's). Absent on a record armed before it.
+PICK_ZONE_KEY = "user_zone"
 
 # ── Registered workflow types (all action_triggered=False — offer-seam only)
 CLARIFY_CLEAR_VERB_WORKFLOW = "clarify_reminder_clear_verb"
@@ -556,6 +559,7 @@ async def _narrow_to_named_positions(
                 session_id,
                 principal,
                 offer_service,
+                user_zone=await pick_zone_name(principal, ask.noun),
             )
         )
 
@@ -592,6 +596,7 @@ async def _narrow_to_named_positions(
             session_id,
             principal,
             offer_service,
+            user_zone=await pick_zone_name(principal, ask.noun),
         )
     )
 
@@ -872,6 +877,7 @@ def _pick_target_offer(
     question: str,
     reasked: bool = False,
     candidate_effect: Optional[str] = None,
+    user_zone: Optional[str] = None,
 ) -> Dict[str, Any]:
     """#1906 — the "which one do you mean?" offer: the rendered candidate
     list bound at offer time (ids + texts, in the order shown — exactly
@@ -879,7 +885,8 @@ def _pick_target_offer(
     due-ish timestamp (ISO, or None) so a later "the overdue one" can be
     judged WITHOUT a fresh DB read (deterministic, offline). ``reasked``
     marks a re-armed record so a SECOND unresolved turn releases rather
-    than looping (see ``_handle_pick_target_turn``)."""
+    than looping (see ``_handle_pick_target_turn``). ``user_zone`` (issue
+    2722): the person's zone name, so a to-do's due day reads on their clock."""
     return {
         "workflow_type": CLEAR_PICK_TARGET_WORKFLOW,
         "question": question,
@@ -895,6 +902,7 @@ def _pick_target_offer(
             "original_message": original_message,
             "pick_target_reasked": reasked,
             "clear_candidate_effect": candidate_effect,
+            PICK_ZONE_KEY: user_zone,
             "summary": f"pick which {_word(noun)} to {verb}",
         },
         "decline_message": (
@@ -1104,6 +1112,7 @@ async def maybe_handle_clear_family(
                             original_message,
                             question=question,  # #1665: rendered once, stored + said
                             candidate_effect=candidate_effect.name,
+                            user_zone=await pick_zone_name(principal, ask.noun),
                         ),
                         user_id=user_id,
                     )
@@ -1767,15 +1776,52 @@ def _ordinal_index(text: str, n: int) -> Optional[int]:
     return None
 
 
-def _overdue_status(text: str, due_iso: List[Optional[str]]) -> Tuple[str, Optional[int]]:
-    """'the overdue one' -> ('bound', idx) when EXACTLY ONE candidate's
-    bound timestamp is in the past, ('ambiguous', None) when more than one
-    is, or ('none', None) when the word isn't present, no candidate carries
-    a timestamp, or none/multiple qualify — the status form simply doesn't
-    resolve this turn (never guessed)."""
+async def pick_zone_name(user_id: Any, noun: Optional[str]) -> Optional[str]:
+    """Issue 2722: the person's zone name, read at ARM time and bound into a pick
+    record (``PICK_ZONE_KEY``), so the answer turn reads "the overdue one" for a to-do
+    on the person's day without a read of its own. ``None`` for the reminder noun (its
+    instant comparison needs no zone) and with no principal."""
+    if noun == "reminder" or not user_id:
+        return None
+    from services.utils.datetime_utils import user_timezone_name
+
+    return await user_timezone_name(user_id)
+
+
+def pick_clock(zone_name: Any, now: Optional[datetime] = None) -> Tuple[date, tzinfo]:
+    """Issue 2722: the answer turn's ``(user_today, user_zone)`` from the zone name the
+    record carries, read on the clock now. A record with no zone, or an unusable one
+    (an offer armed before this field existed), reads UTC."""
+    from services.utils.user_timezone import resolve_zone
+
+    zone: tzinfo = resolve_zone(zone_name) or timezone.utc
+    return (now or datetime.now(timezone.utc)).astimezone(zone).date(), zone
+
+
+def _overdue_status(
+    text: str,
+    due_iso: List[Optional[str]],
+    noun: Optional[str] = None,
+    user_today: Optional[date] = None,
+    user_zone: Optional[tzinfo] = None,
+) -> Tuple[str, Optional[int]]:
+    """'the overdue one' -> ('bound', idx) when EXACTLY ONE candidate is
+    overdue, ('ambiguous', None) when more than one is, or ('none', None) when
+    the word isn't present, no candidate carries a timestamp, or none
+    qualify — the status form simply doesn't resolve this turn (never guessed).
+
+    Issue 2722 (Arch): for the ``todo`` noun "overdue" is the due-day predicate
+    (``temporal_utils.read_due_day``) against the person's today and zone, so a
+    to-do due today is not overdue; the caller passes both (``pick_clock``), and
+    UTC is read when they are missing. Any other noun (a reminder carries a time)
+    keeps the instant comparison: overdue once its moment has passed."""
     if not _OVERDUE_WORD_RE.search(text):
         return "none", None
+    from services.intent_service.temporal_utils import read_due_day
+
     now = datetime.now(timezone.utc)
+    zone: tzinfo = user_zone or timezone.utc
+    today = user_today or now.astimezone(zone).date()
     overdue: List[int] = []
     for i, iso in enumerate(due_iso):
         if not iso:
@@ -1786,7 +1832,10 @@ def _overdue_status(text: str, due_iso: List[Optional[str]]) -> Tuple[str, Optio
             continue
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=timezone.utc)
-        if dt < now:
+        if noun == "todo":
+            if read_due_day(dt, today, zone).bucket == "overdue":
+                overdue.append(i)
+        elif dt < now:
             overdue.append(i)
     if len(overdue) == 1:
         return "bound", overdue[0]
@@ -1868,18 +1917,25 @@ def _name_index(text: str, texts: List[str]) -> Tuple[str, Optional[int]]:
 
 
 def _resolve_pick_target(
-    text: str, texts: List[str], due_iso: List[Optional[str]]
+    text: str,
+    texts: List[str],
+    due_iso: List[Optional[str]],
+    noun: Optional[str] = None,
+    user_today: Optional[date] = None,
+    user_zone: Optional[tzinfo] = None,
 ) -> Tuple[str, Optional[int]]:
     """Bind an answer turn to exactly one candidate. Tries, in order: an
     ordinal/positional reference (unambiguous by construction, so it wins
     outright), an unambiguous status word ("the overdue one"), then a
     name/substring match. The FIRST form that produces a verdict (bound or
     ambiguous) decides — never silently overridden by a weaker, later
-    form. Returns ('bound', idx) | ('ambiguous', None) | ('none', None)."""
+    form. Returns ('bound', idx) | ('ambiguous', None) | ('none', None).
+    ``noun``, ``user_today`` and ``user_zone`` go to :func:`_overdue_status`
+    (issue 2722)."""
     idx = _ordinal_index(text, len(texts))
     if idx is not None:
         return "bound", idx
-    status, idx = _overdue_status(text, due_iso)
+    status, idx = _overdue_status(text, due_iso, noun, user_today, user_zone)
     if status != "none":
         return status, idx
     return _name_index(text, texts)
@@ -1959,7 +2015,8 @@ async def _handle_pick_target_turn(
     noun = payload.get("clear_noun") or "reminder"
     original_message = payload.get("original_message") or ""
 
-    status, idx = _resolve_pick_target(text, texts, due_iso)
+    user_today, user_zone = pick_clock(payload.get(PICK_ZONE_KEY))
+    status, idx = _resolve_pick_target(text, texts, due_iso, noun, user_today, user_zone)
 
     if status == "bound" and idx is not None and 0 <= idx < len(ids):
         logger.info("reminder_clear_pick_target_bound", index=idx, session_id=session_id)
@@ -2076,6 +2133,7 @@ async def _handle_pick_target_turn(
             question=question,  # #1665: rendered once, stored + said
             reasked=True,
             candidate_effect=payload.get("clear_candidate_effect"),
+            user_zone=payload.get(PICK_ZONE_KEY),
         ),
         user_id=user_id,
     )

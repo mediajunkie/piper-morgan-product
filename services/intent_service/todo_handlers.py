@@ -1166,6 +1166,7 @@ class TodoIntentHandlers:
                     session_id,
                     principal or user_id,
                     offer_service,
+                    user_zone=await self._pick_zone(principal or user_id),
                 )
 
         # ── candidate sets: what names/"all" index, and what ordinals may index ──
@@ -1242,6 +1243,7 @@ class TodoIntentHandlers:
                 session_id,
                 principal or user_id,
                 offer_service,
+                user_zone=await self._pick_zone(principal or user_id),
             )
         if unresolved and not picked and _is_positional(unresolved[0]):
             # Issue 2675 (CXO 01M9THPGW1, Arch 01M9THRC5W): a position that did not
@@ -1260,6 +1262,7 @@ class TodoIntentHandlers:
                 session_id,
                 principal or user_id,
                 offer_service,
+                user_zone=await self._pick_zone(principal or user_id),
             )
         if unresolved and picked and _is_positional(unresolved[0]):
             mixed = self._partly_resolved_reply(
@@ -1321,6 +1324,7 @@ class TodoIntentHandlers:
                 session_id,
                 principal or user_id,
                 offer_service,
+                user_zone=await self._pick_zone(principal or user_id),
             )
 
         ex_ids = {t.id for t in excluded}
@@ -1473,8 +1477,8 @@ class TodoIntentHandlers:
             matches = [t for t in matches if named_words <= _meaningful_words(t.text)]
         shown = _shown_line_numbering(session_id, principal or user_id, active or [])
 
-        def _pick(lines: List[List[Todo]], labels: Optional[List[int]]) -> Tuple[str, bool]:
-            question = arm_named_line_pick(
+        async def _pick(lines: List[List[Todo]], labels: Optional[List[int]]) -> Tuple[str, bool]:
+            question = await arm_named_line_pick(
                 VERB_COMPLETE,
                 message,
                 session_id,
@@ -1495,7 +1499,7 @@ class TodoIntentHandlers:
             if all(str(t.id) in line_of for t in matches):
                 hit = sorted({line_of[str(t.id)] for t in matches})
                 if len(hit) > 1:
-                    return _pick([shown[n - 1] for n in hit], hit)
+                    return await _pick([shown[n - 1] for n in hit], hit)
                 line = shown[hit[0] - 1]
                 if len(line) > 1:
                     return self._ask_group_line(
@@ -1510,7 +1514,7 @@ class TodoIntentHandlers:
                 return None
         lines = match_lines(matches, active or [])
         if len(lines) > 1:
-            return _pick(lines, None)
+            return await _pick(lines, None)
         if len(lines) == 1 and len(lines[0]) > 1:
             # CXO 11-06 21:05: identical copies with no list shown ask one-or-both on
             # this path too, the same question as the legacy path (19:22); a batch
@@ -1706,6 +1710,7 @@ class TodoIntentHandlers:
                 session_id,
                 principal or user_id,
                 offer_service,
+                user_zone=await self._pick_zone(principal or user_id),
             )
         if unresolved and not picked and _is_positional(unresolved[0]):
             # Issue 2675: as in complete_todo, the list as it stands, true count, armed.
@@ -1720,6 +1725,7 @@ class TodoIntentHandlers:
                 session_id,
                 principal or user_id,
                 offer_service,
+                user_zone=await self._pick_zone(principal or user_id),
             )
         if unresolved and picked and _is_positional(unresolved[0]):
             mixed = self._partly_resolved_reply(
@@ -1765,6 +1771,7 @@ class TodoIntentHandlers:
                 session_id,
                 principal or user_id,
                 offer_service,
+                user_zone=await self._pick_zone(principal or user_id),
             )
 
         ex_ids = {t.id for t in excluded}
@@ -1826,6 +1833,7 @@ class TodoIntentHandlers:
                 [[str(r.id) for r in line] for line in cap_lines],
                 labels,
                 offer_service,
+                user_zone=await self._pick_zone(principal, cap_noun),
             )
             if labels is None:
                 # The capped lines ARE the numbered list now (context, not an arm), so
@@ -1967,9 +1975,11 @@ class TodoIntentHandlers:
         session_id: Optional[str],
         principal: Any,
         offer_service: Any,
+        user_zone: Optional[str] = None,
     ) -> Tuple[str, bool]:
         """#2321 row 7: :meth:`_armed_shown_rows_reply` over shown LINES (a grouped
-        line keeps every copy), as the #1605 clear path's out-of-range reply needs."""
+        line keeps every copy), as the #1605 clear path's out-of-range reply needs.
+        ``user_zone`` (issue 2722) is bound into the pick for "the overdue one"."""
         from services.intent_service.delete_todo_pick import (
             arm_shown_lines_pick,
             by_name_statement,
@@ -1980,7 +1990,7 @@ class TodoIntentHandlers:
         noun = conversation_noun(message, listing_kind)
         reply = "\n".join(lines) + "\n\n" + shown_rows_question(verb)
         if arm_shown_lines_pick(
-            verb, reply, message, session_id, principal, noun, shown, offer_service
+            verb, reply, message, session_id, principal, noun, shown, offer_service, user_zone
         ):
             return reply, True
         return "\n".join(lines) + "\n\n" + by_name_statement(verb, noun), False
@@ -1996,10 +2006,12 @@ class TodoIntentHandlers:
         session_id: Optional[str],
         principal: Any,
         offer_service: Any,
+        user_zone: Optional[str] = None,
     ) -> Tuple[str, bool]:
         """#2318 (CXO 11-07): the unresolved reply's head and numbered rows, then
         CXO's armed question for ``verb`` with the pick armed over ``shown``; with
-        nothing armable, CXO's by-name statement and no question."""
+        nothing armable, CXO's by-name statement and no question. ``user_zone``
+        (issue 2722) is bound into the pick for "the overdue one"."""
         from services.intent_service.delete_todo_pick import (
             arm_shown_rows_pick,
             by_name_statement,
@@ -2010,7 +2022,7 @@ class TodoIntentHandlers:
         noun = conversation_noun(message, listing_kind)
         reply = "\n".join(lines) + "\n\n" + shown_rows_question(verb)
         if arm_shown_rows_pick(
-            verb, reply, message, session_id, principal, noun, shown, offer_service
+            verb, reply, message, session_id, principal, noun, shown, offer_service, user_zone
         ):
             return reply, True
         return "\n".join(lines) + "\n\n" + by_name_statement(verb, noun), False
@@ -2083,12 +2095,14 @@ class TodoIntentHandlers:
         offer_service: Any,
         opening: Optional[str] = None,
         arm_every_line: bool = False,
+        user_zone: Optional[str] = None,
     ) -> Tuple[str, bool]:
         """#2318 (CXO 11-07): the #2046 no-list reply, armed. The opening and the
         numbered list as :meth:`_no_list_ordinal_reply` shows them, then ``lead``
         (the 2019 cap sentence, or nothing) and CXO's armed question for ``verb``;
         the pick is armed over exactly the shown rows. Nothing armable: CXO's
-        by-name statement, no question. Returns ``(reply, armed)``."""
+        by-name statement, no question. Returns ``(reply, armed)``. ``user_zone``
+        (issue 2722) is bound into the pick for "the overdue one"."""
         from services.intent_service.delete_todo_pick import (
             arm_shown_lines_pick,
             by_name_statement,
@@ -2117,6 +2131,7 @@ class TodoIntentHandlers:
             noun,
             every if arm_every_line else shown,
             offer_service,
+            user_zone,
         ):
             return reply, True
         return (
@@ -2143,6 +2158,7 @@ class TodoIntentHandlers:
         session_id: Optional[str],
         principal: Any,
         offer_service: Any,
+        user_zone: Optional[str] = None,
     ) -> Tuple[str, bool]:
         """Issue 2675 (CXO 01M9THPGW1, Arch 01M9THRC5W): a position that did not
         resolve against the list last shown. The reply is the #2318 armed pick over
@@ -2175,6 +2191,7 @@ class TodoIntentHandlers:
             # own question before anything happens. A bound complete or clear writes
             # at once, so a line the reply did not list must not bind there.
             arm_every_line=verb == "delete",
+            user_zone=user_zone,
         )
 
     def _partly_resolved_reply(
@@ -2220,6 +2237,7 @@ class TodoIntentHandlers:
         session_id: Optional[str],
         principal: Any,
         offer_service: Any,
+        user_zone: Optional[str] = None,
     ) -> Tuple[str, bool]:
         """#2328: a completion whose only target is a pronoun. With the numbered list
         still on screen and every line open, CXO's armed question alone, armed over
@@ -2243,6 +2261,7 @@ class TodoIntentHandlers:
                 noun,
                 shown_lines,
                 offer_service,
+                user_zone,
             ):
                 return question, True
         # CXO 11-10 18:23: a list was shown and a line has closed. Show it afresh
@@ -2259,7 +2278,17 @@ class TodoIntentHandlers:
             principal,
             offer_service,
             opening=LIST_CHANGED_OPENING if shown_lines and not all(shown_lines) else None,
+            user_zone=user_zone,
         )
+
+    @staticmethod
+    async def _pick_zone(principal: Any, noun: Optional[str] = None) -> Optional[str]:
+        """Issue 2722: the person's zone name for a pick armed this turn
+        (``reminder_clear.pick_zone_name``), so its answer reads "the overdue one"
+        for a to-do on their clock without a read of its own."""
+        from services.intent_service.reminder_clear import pick_zone_name
+
+        return await pick_zone_name(principal, noun)
 
     @staticmethod
     def _remember_numbered_list(
@@ -3312,6 +3341,7 @@ class TodoIntentHandlers:
                         session_id,
                         principal or user_id,
                         offer_service,
+                        user_zone=await self._pick_zone(principal or user_id),
                     )
                     return _reply(question)
 
@@ -3369,7 +3399,7 @@ class TodoIntentHandlers:
                                 named_line_pick_unarmable,
                             )
 
-                            pick = arm_named_line_pick(
+                            pick = await arm_named_line_pick(
                                 VERB_COMPLETE,
                                 original_message,
                                 session_id,
@@ -3405,7 +3435,7 @@ class TodoIntentHandlers:
                                 principal,
                             )
                             return question
-                        pick = arm_named_line_pick(
+                        pick = await arm_named_line_pick(
                             VERB_COMPLETE,
                             original_message,
                             session_id,
@@ -3539,6 +3569,7 @@ class TodoIntentHandlers:
                         session_id,
                         principal or str(user_id),
                         offer_service,
+                        user_zone=await self._pick_zone(principal or str(user_id)),
                     )
                     return _reply
                 _choice = arm_delete_kind_choice(

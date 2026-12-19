@@ -11288,7 +11288,7 @@ Add any additional information here.
                     )
 
                     _pick_lines, _pick_labels = _todo_gate.line_pick
-                    _pick_question = arm_named_line_pick(
+                    _pick_question = await arm_named_line_pick(
                         VERB_DELETE,
                         message,
                         session_id,

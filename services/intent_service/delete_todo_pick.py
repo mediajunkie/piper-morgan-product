@@ -121,6 +121,7 @@ def _multi_pick_indices(
     texts: List[str],
     due_iso: List[Optional[str]],
     labels: Optional[List[int]] = None,
+    clock: Tuple[Any, ...] = (),
 ) -> List[int]:
     """The shown positions an answer names when it names MORE than one
     ("1 and 2", "the first and the last", "both"), in shown order; [] when it
@@ -131,7 +132,8 @@ def _multi_pick_indices(
     whole-answer binder does not bind a single candidate, so a title that
     happens to contain "all" still binds by name. With ``labels`` (#2219 Gap A
     follow-up) each word is read the labelled way (``_label_bind``): a number
-    names a label, an ordinal word a position."""
+    names a label, an ordinal word a position. ``clock`` is the answer turn's
+    ``(noun, user_today, user_zone)`` for the shared binder (issue 2722)."""
     from services.intent_service.reminder_clear import _ordinal_index, _resolve_pick_target
 
     n = len(texts)
@@ -148,7 +150,7 @@ def _multi_pick_indices(
     if len(picked) > 1:
         return sorted(picked)
     if n > 1 and set(words) & _ALL_CANDIDATE_WORDS:
-        status, _ = _resolve_pick_target(text, texts, due_iso)
+        status, _ = _resolve_pick_target(text, texts, due_iso, *clock)
         if status != "bound":
             return list(range(n))
     return []
@@ -318,6 +320,7 @@ async def _kind_choice_turn(
     with the armed delete question; anything else gets the short question once,
     then the decline. Nothing is written."""
     from services.intent_service.chat_helpers import _coerce_todo_principal
+    from services.intent_service.reminder_clear import pick_zone_name
     from services.intent_service.reminder_copy import said_noun
 
     data: Dict[str, Any] = {"category": "execution", "action": CLARIFY_DELETE_PICK_WORKFLOW}
@@ -351,6 +354,7 @@ async def _kind_choice_turn(
             session_id,
             user_id,
             offer_service,
+            user_zone=await pick_zone_name(user_id, kind),
         )
         logger.info("delete_kind_choice_bound", session_id=session_id, kind=kind)
         return {
@@ -477,6 +481,7 @@ def _pick_offer(
     verb: str = VERB_DELETE,
     line_ids: Optional[List[List[str]]] = None,
     labels: Optional[List[int]] = None,
+    user_zone: Optional[str] = None,
 ) -> Dict[str, Any]:
     """The #846 record: the rendered candidates bound at ARM time (ids +
     texts in the order shown, #1665) plus each one's due timestamp so "the
@@ -484,7 +489,10 @@ def _pick_offer(
     #2219 row 3: ``verb`` "complete" binds the answer to a completion, and
     ``line_ids`` holds every copy of each shown line (a grouped line asks
     one, or all). ``labels`` (#2219 Gap A follow-up): the shown-list number of
-    each candidate, bound at ask time; ``None`` for the 1..k pick."""
+    each candidate, bound at ask time; ``None`` for the 1..k pick. ``user_zone``
+    (issue 2722): the person's zone name, so a to-do's due day reads on their clock."""
+    from services.intent_service.reminder_clear import PICK_ZONE_KEY
+
     return {
         "workflow_type": CLARIFY_DELETE_PICK_WORKFLOW,
         "question": question,
@@ -505,6 +513,7 @@ def _pick_offer(
             "verb": verb,
             "pick_line_ids": [list(line) for line in line_ids] if line_ids else None,
             "pick_labels": list(labels) if labels else None,
+            PICK_ZONE_KEY: user_zone,
         },
         "decline_message": _decline_message(noun, verb),
     }
@@ -538,8 +547,9 @@ async def arm_delete_pick(
     except Exception as e:  # silent-ok: warning-logged; the caller falls back to its instruction copy, nothing armed, nothing deleted
         logger.warning("delete_todo_pick_list_failed", error=str(e), user_id=str(todo_user_id))
         return None
-    from services.intent_service.reminder_clear import _due_iso
+    from services.intent_service.reminder_clear import _due_iso, pick_zone_name
 
+    zone = await pick_zone_name(principal or todo_user_id, noun)
     # #2219 interim (c) (Arch 11-06 09:58; CXO's words 10:11): a delete with no
     # router target, right after the numbered todo list, picks over THAT list's
     # lines, in its order and grouping, so "2" means the line the person saw. Code
@@ -555,7 +565,16 @@ async def arm_delete_pick(
         offer_service.set_pending_offer(
             session_id,
             _pick_offer(
-                principal, noun, ids, texts, due, message, question, copies=copies, display=display
+                principal,
+                noun,
+                ids,
+                texts,
+                due,
+                message,
+                question,
+                copies=copies,
+                display=display,
+                user_zone=zone,
             ),
             user_id=principal,
         )
@@ -575,7 +594,7 @@ async def arm_delete_pick(
     question = render_pick_question(noun, texts, more)
     offer_service.set_pending_offer(
         session_id,
-        _pick_offer(principal, noun, ids, texts, due, message, question),
+        _pick_offer(principal, noun, ids, texts, due, message, question, user_zone=zone),
         user_id=principal,
     )
     logger.info(
@@ -595,6 +614,7 @@ def arm_complete_pick(
     todo_user_id: Any,
     todos: List[Any],
     offer_service: Any,
+    user_zone: Optional[str] = None,
 ) -> Optional[str]:
     """#2219 row 3 (Arch 11-06 10:16 and 10:48; CXO's words): a complete that
     names no one row, right after the numbered todo list, picks over THAT
@@ -607,7 +627,14 @@ def arm_complete_pick(
     if not lines:
         return None
     question = _arm_line_pick(
-        VERB_COMPLETE, message, session_id, principal, todo_user_id, lines, offer_service
+        VERB_COMPLETE,
+        message,
+        session_id,
+        principal,
+        todo_user_id,
+        lines,
+        offer_service,
+        user_zone=user_zone,
     )
     logger.info("complete_todo_pick_armed_on_shown_lines", session_id=session_id, lines=len(lines))
     return question
@@ -623,7 +650,7 @@ def match_lines(matches: List[Any], todos: List[Any]) -> List[List[Any]]:
     return group_todo_lines([t for t in todos if str(t.id) in matched])
 
 
-def arm_named_line_pick(
+async def arm_named_line_pick(
     verb: str,
     message: str,
     session_id: Optional[str],
@@ -641,13 +668,19 @@ def arm_named_line_pick(
     (no session or store): the caller says so, asking nothing (#1730).
 
     ``labels`` ``None`` (CXO 11-06 19:22, no list shown): the lines are numbered
-    1..k, the pick's ordinary numbering."""
+    1..k, the pick's ordinary numbering.
+
+    Issue 2722: the person's zone name is read here, at arm time, and bound into the
+    record, so the answer reads "the overdue one" for a to-do on their clock."""
     if not session_id or offer_service is None or not lines:
         return None
     if labels is not None and len(labels) != len(lines):
         return None
+    from services.intent_service.reminder_clear import pick_zone_name
+
+    zone = await pick_zone_name(principal or todo_user_id, None)
     question = _arm_line_pick(
-        verb, message, session_id, principal, todo_user_id, lines, offer_service, labels
+        verb, message, session_id, principal, todo_user_id, lines, offer_service, labels, zone
     )
     logger.info(
         "todo_named_line_pick_armed", session_id=session_id, verb=verb, labels=labels or None
@@ -664,6 +697,7 @@ def _arm_line_pick(
     lines: List[List[Any]],
     offer_service: Any,
     labels: Optional[List[int]] = None,
+    user_zone: Optional[str] = None,
 ) -> str:
     """Arm the pick over shown lines (every copy's id rides the record) and return
     the rendered question."""
@@ -688,6 +722,7 @@ def _arm_line_pick(
             verb=verb,
             line_ids=[[str(t.id) for t in line] for line in lines],
             labels=labels,
+            user_zone=user_zone,
         ),
         user_id=principal,
     )
@@ -746,10 +781,19 @@ def arm_shown_rows_pick(
     noun: str,
     rows: List[Any],
     offer_service: Any,
+    user_zone: Optional[str] = None,
 ) -> bool:
     """One row per shown line; see :func:`arm_shown_lines_pick`."""
     return arm_shown_lines_pick(
-        verb, reply, message, session_id, principal, noun, [[t] for t in rows], offer_service
+        verb,
+        reply,
+        message,
+        session_id,
+        principal,
+        noun,
+        [[t] for t in rows],
+        offer_service,
+        user_zone=user_zone,
     )
 
 
@@ -762,6 +806,7 @@ def arm_shown_lines_pick(
     noun: str,
     lines: List[List[Any]],
     offer_service: Any,
+    user_zone: Optional[str] = None,
 ) -> bool:
     """#2318 (CXO 11-07; Arch 12:15, mechanism): arm the #1987 pick over exactly the
     rows a reply just showed numbered 1..k, so a bare number, an ordinal or a name
@@ -786,6 +831,7 @@ def arm_shown_lines_pick(
             copies=[len(line) for line in lines],
             verb=verb,
             line_ids=[[str(t.id) for t in line] for line in lines],
+            user_zone=user_zone,
         ),
         user_id=principal,
     )
@@ -826,6 +872,7 @@ def arm_capped_delete_pick(
     line_ids: Optional[List[List[str]]],
     labels: Optional[List[int]],
     offer_service: Any,
+    user_zone: Optional[str] = None,
 ) -> Optional[str]:
     """#2318 (CXO 11-07; Arch 09:24): the #2019 cap asks an armed question. The
     ordinary delete pick over exactly the capped lines, ids bound now, worded as
@@ -850,6 +897,7 @@ def arm_capped_delete_pick(
             verb=VERB_DELETE,
             line_ids=line_ids,
             labels=labels,
+            user_zone=user_zone,
         ),
         user_id=principal,
     )
@@ -884,9 +932,11 @@ async def handle_delete_todo_pick_turn(
         return None
 
     from services.intent_service.reminder_clear import (
+        PICK_ZONE_KEY,
         _principal_mismatch,
         _quoted_name,
         _resolve_pick_target,
+        pick_clock,
     )
 
     if _principal_mismatch(payload, user_id):
@@ -938,6 +988,8 @@ async def handle_delete_todo_pick_turn(
     original_message = payload.get("original_message") or ""
     verb = payload.get("verb") or VERB_DELETE
     labels = _valid_labels(payload.get("pick_labels"), len(ids))
+    # Issue 2722: "the overdue one" reads a to-do's due day on the clock the record carries.
+    clock = (noun, *pick_clock(payload.get(PICK_ZONE_KEY)))
 
     # Arch's condition 3 on #1987 (2026-10-12 ruling; 2026-10-13 ask): the
     # pick must SURVIVE a pleasantry. "thanks" reads PASS at the acceptance
@@ -991,7 +1043,7 @@ async def handle_delete_todo_pick_turn(
     # the cap's pick over them (below). The cap is delete's; a complete pick binds
     # one line (several re-ask below); a clear pick asks clear's verb question over
     # the named lines (its delete leg meets the cap where it resolves).
-    multi = [i for i in _multi_pick_indices(text, texts, due_iso, labels) if i < len(ids)]
+    multi = [i for i in _multi_pick_indices(text, texts, due_iso, labels, clock) if i < len(ids)]
     if verb == VERB_CLEAR and len(multi) > 1:
         return await _clear_bound(
             [ids[i] for i in multi],
@@ -1025,6 +1077,7 @@ async def handle_delete_todo_pick_turn(
                 verb=verb,
                 line_ids=payload.get("pick_line_ids"),
                 labels=payload.get("pick_labels"),
+                user_zone=payload.get(PICK_ZONE_KEY),
             ),
             user_id=user_id,
         )
@@ -1064,6 +1117,7 @@ async def handle_delete_todo_pick_turn(
             [list(rec_lines[i]) for i in multi] if len(rec_lines) == len(ids) else None,
             [labels[i] for i in multi] if labels else [i + 1 for i in multi],
             getattr(intent_service, "workflow_offer_service", None),
+            user_zone=payload.get(PICK_ZONE_KEY),
         )
         if question is not None:
             return {
@@ -1112,6 +1166,7 @@ async def handle_delete_todo_pick_turn(
                 verb=verb,
                 line_ids=payload.get("pick_line_ids"),
                 labels=labels,
+                user_zone=payload.get(PICK_ZONE_KEY),
             ),
             user_id=user_id,
         )
@@ -1135,7 +1190,7 @@ async def handle_delete_todo_pick_turn(
         title_idx = _whole_title_hit(text, texts)
         status, idx = ("bound", title_idx) if title_idx is not None else ("none", None)
     else:
-        status, idx = _resolve_pick_target(text, texts, due_iso)
+        status, idx = _resolve_pick_target(text, texts, due_iso, *clock)
     # #2316 (Arch 11-06 21:31; CXO 21:32): an answer whose NAME reading binds a
     # different candidate from its number reading ("call 3 vendors" where 3 points
     # elsewhere) binds neither; ask once on the same record. Both readings are the
@@ -1164,6 +1219,7 @@ async def handle_delete_todo_pick_turn(
                 verb=verb,
                 line_ids=payload.get("pick_line_ids"),
                 labels=labels,
+                user_zone=payload.get(PICK_ZONE_KEY),
             ),
             user_id=user_id,
         )
@@ -1239,6 +1295,7 @@ async def handle_delete_todo_pick_turn(
                 verb=verb,
                 line_ids=payload.get("pick_line_ids"),
                 labels=payload.get("pick_labels"),
+                user_zone=payload.get(PICK_ZONE_KEY),
             ),
             user_id=user_id,
         )
@@ -1308,6 +1365,7 @@ async def handle_delete_todo_pick_turn(
             verb=verb,
             line_ids=payload.get("pick_line_ids"),
             labels=payload.get("pick_labels"),
+            user_zone=payload.get(PICK_ZONE_KEY),
         ),
         user_id=user_id,
     )

@@ -368,6 +368,7 @@ async def run_clear_todos(
         VALUE_DELETE,
         _verb_question_offer,
         inference_key,
+        pick_zone_name,
     )
     from services.intent_service.todo_handlers import (
         TodoIntentHandlers,
@@ -431,6 +432,7 @@ async def run_clear_todos(
             session_id,
             principal or todo_user_id,
             getattr(intent_service, "workflow_offer_service", None),
+            user_zone=await pick_zone_name(principal or todo_user_id, None),
         )
         return IntentProcessingResult(
             success=True,
@@ -479,6 +481,7 @@ async def run_clear_todos(
             session_id,
             principal or todo_user_id,
             getattr(intent_service, "workflow_offer_service", None),
+            user_zone=await pick_zone_name(principal or todo_user_id, None),
         )
         return IntentProcessingResult(
             success=True,
@@ -516,6 +519,7 @@ async def run_clear_todos(
                 session_id,
                 principal or todo_user_id,
                 getattr(intent_service, "workflow_offer_service", None),
+                user_zone=await pick_zone_name(principal or todo_user_id, None),
             )
         return IntentProcessingResult(
             success=True,

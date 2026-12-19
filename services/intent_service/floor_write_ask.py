@@ -104,7 +104,10 @@ async def complete_todo_write_ask(request: Any) -> Any:
     from services.intent_service.chat_helpers import _coerce_todo_principal
     from services.intent_service.delete_todo_pick import PICK_PENDING_FLAG, arm_complete_pick
     from services.intent_service.destructive_confirm import _is_positional_only
-    from services.intent_service.reminder_clear import is_clear_family_passthrough
+    from services.intent_service.reminder_clear import (
+        is_clear_family_passthrough,
+        pick_zone_name,
+    )
     from services.intent_service.todo_handlers import (
         BATCH_COMPLETE_IDS_KEY,
         BATCH_COMPLETE_LEFT_KEY,
@@ -188,8 +191,10 @@ async def complete_todo_write_ask(request: Any) -> Any:
             )
         )
 
+    # Issue 2722: the person's zone, bound into whichever pick arms below.
+    zone = await pick_zone_name(principal or todo_user_id, None)
     pick_question = arm_complete_pick(
-        original, session_id, principal, todo_user_id, todos, offer_service
+        original, session_id, principal, todo_user_id, todos, offer_service, zone
     )
     if pick_question is not None:
         return WriteAsk(reply=pick_question, armed=True, intent_data={PICK_PENDING_FLAG: True})
@@ -212,6 +217,7 @@ async def complete_todo_write_ask(request: Any) -> Any:
         session_id,
         principal,
         offer_service,
+        user_zone=zone,
     )
     if armed:
         return WriteAsk(reply=reply, armed=True, intent_data={PICK_PENDING_FLAG: True})
