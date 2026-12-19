@@ -620,12 +620,6 @@ FORCE: Dict[str, Force] = {
         absence=("0 total activities",),
         context={"repository": REPO},
     ),
-    "generate_content": Force(
-        gh(native=False),
-        f"write a status report for {REPO}",
-        absence=("0 total activities", "**0**"),
-        context={"content_type": "status_report", "repository": REPO},
-    ),
     "productivity": Force(one("db") + gh(native=False), "how productive was I this week?"),
     # #2182: the work-items read goes through the one resolver for the signed-in user, so
     # the native-leg run (resolver CONNECT_REQUIRED) is the not-connected state here, as
@@ -646,6 +640,10 @@ EXEMPT: Dict[str, str] = {
     "prioritize": "hands the turn to the general reply (2717); reads nothing stored",
     "strategic_planning": "hands the turn to the general reply (2717); reads nothing stored",
     "learn_pattern": "hands the turn to the general reply (2717); reads nothing stored; read retired, not fixed",
+    # 2580 group D cut 4 (2026-12-19; Arch 01MA7Q7JTFB6W6PNBN40QEXRVD, HOST
+    # 01MA7Q5HZFQTT8ENS7AFMJ5P9K): the Force row went with the in-request generators. The
+    # status report's activity read lives in analyze_data, which keeps its own Force row.
+    "generate_content": "hands the turn to the general reply (2717); reads nothing stored; read retired",
     "create_reminder": "write-only: reads nothing before writing",
     "create_todo": "write-only: reads nothing before writing",
     "set_timezone": "write-only: reads nothing before writing",
