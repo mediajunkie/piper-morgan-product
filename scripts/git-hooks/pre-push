@@ -368,6 +368,38 @@ red_main_log() {
 for r in $main_ranges; do
   red_main_log "push-seen" "range=$r"
 done
+# --- Custody trailer before it lands (12-18, CIO, after the second Guard custody red of the same
+# shape: a guard branch landed by merge with a raw `git push`). CI's check_custody_trailer.py reads
+# every non-merge commit in the pushed range; push-main.sh ran it, a raw push did not. The checker
+# comes from the guard clone (its rules), and reads the commits from this tree (--repo), with git's
+# hook variables dropped so its git calls see this repo and nothing else. 1 refuses; any other
+# failure goes on loudly, like an unreadable CI status (HOST rules on that choice).
+if [ "$to_main" = 1 ]; then
+  custody_cmd="$GUARD_ROOT/scripts/check_custody_trailer.py"
+  guard_missing "$custody_cmd"
+  custody_env=""
+  for v in $(git rev-parse --local-env-vars); do custody_env="$custody_env -u $v"; done
+  for r in $main_ranges; do
+    if [ "${r%%..*}" = "$zero" ] || [ ! -f "$custody_cmd" ]; then
+      echo "⚠️  pre-push: the custody-trailer check could not run on $r. Pushing anyway; CI's Guard custody still reads it." >&2
+      red_main_log "custody-unmeasured" "range=$r"
+      continue
+    fi
+    # shellcheck disable=SC2086
+    c_out="$(cd "$top" && env $custody_env python3 "$custody_cmd" --repo "$top" "$r" 2>&1)"; c_rc=$?
+    if [ "$c_rc" -eq 1 ]; then
+      printf '%s\n' "$c_out" >&2
+      echo "❌ pre-push: REFUSED. A guard commit above has no Custody-Read trailer, so CI's Guard custody would go red." >&2
+      echo "   A branch landed by merge brings its own commits; each needs the trailer, not only the merge." >&2
+      echo "   Land by squash with the trailer, or amend the branch commits to carry it." >&2
+      red_main_log "custody-refused" "range=$r"
+      exit 1
+    elif [ "$c_rc" -ne 0 ]; then
+      echo "⚠️  pre-push: the custody-trailer check could not measure $r (rc=$c_rc). Pushing anyway; CI's Guard custody still reads it." >&2
+      red_main_log "custody-unmeasured" "range=$r"
+    fi
+  done
+fi
 if [ "$to_main" = 1 ]; then
   # Always this tree's own script: no command from the environment, so the only way past a red is the
   # named, logged override (Arch 01M9K6NWP3). The TTL is capped at 900 s so a large value can't pin

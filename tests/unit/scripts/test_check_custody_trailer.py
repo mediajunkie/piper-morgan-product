@@ -132,3 +132,50 @@ def test_lint_gates_read_from_lint_yml():
 
 def test_bad_range_cannot_measure():
     assert cct.main(["x", "no-range"]) == 3
+
+
+def _repo(tmp_path, message):
+    """A throwaway repo whose second commit touches a hook file with `message`."""
+    import os
+    import subprocess
+
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith("GIT_")  # a hook's GIT_DIR must not point these calls at the real repo
+    }
+    env.update(
+        GIT_CONFIG_GLOBAL="/dev/null",
+        GIT_CONFIG_NOSYSTEM="1",
+        GIT_CEILING_DIRECTORIES=str(tmp_path),
+    )
+
+    def run(*a):
+        subprocess.run(["git", *a], cwd=tmp_path, env=env, check=True, capture_output=True)
+
+    run("init", "-q")
+    run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "base")
+    hooks = tmp_path / "scripts/git-hooks"
+    hooks.mkdir(parents=True)
+    (hooks / "pre-push").write_text("x\n")
+    run("add", "scripts")
+    run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", message)
+    return tmp_path
+
+
+def test_repo_flag_reads_commits_from_the_pushing_tree(tmp_path, monkeypatch):
+    # The hook loads this script from the guard clone, which lacks the pushed commits (12-18).
+    monkeypatch.setattr(cct, "GIT_CWD", cct.GIT_CWD)
+    repo = _repo(tmp_path, "hook change, no trailer")
+    assert cct.main(["x", "--repo", str(repo), "HEAD~1..HEAD"]) == 1
+
+
+def test_repo_flag_passes_a_trailered_commit(tmp_path, monkeypatch):
+    monkeypatch.setattr(cct, "GIT_CWD", cct.GIT_CWD)
+    repo = _repo(tmp_path, f"hook change\n\nCustody-Read: {GOOD}\n")
+    assert cct.main(["x", "--repo", str(repo), "HEAD~1..HEAD"]) == 0
+
+
+def test_repo_flag_unreadable_repo_cannot_measure(tmp_path, monkeypatch):
+    monkeypatch.setattr(cct, "GIT_CWD", cct.GIT_CWD)
+    assert cct.main(["x", "--repo", str(tmp_path / "nowhere"), "HEAD~1..HEAD"]) == 3
