@@ -36,16 +36,18 @@ production mode; a *release* or *feature* is not "in production" — it ships to
 
 ## 2. The audience/milestone model — ratified, current as of 2026-08-30
 
+Version numbers and what they mean: `docs/VERSION_NUMBERING.md` (xian, 2026-12-19). The public beta (0.9.1) comes before 1.0, by definition.
+
 **Milestone closure gates audience, not calendar date.** This has been true since v18.4
 (2026-07-04) and has not changed in shape since — only in which milestone gates which audience
 transition.
 
-| Stage | Gated by | What starts | Precedent / ratification |
-|---|---|---|---|
-| **Alpha** | (already running) | Existing invited testers, current surface | Ongoing |
-| **Private beta** (v0.9.0) | **MVP milestone closes** | Invitation-only beta, existing surface | v18.4, 2026-07-04: "MVP milestone = beta gate — beta ships when MVP milestone is complete, not on a calendar date." The Aug 1 target was explicitly dropped 2026-08-08 (see `decisions.log:1242`). **MVP milestone's `due_on` is now set to 2026-10-30** (verified via GitHub API, set 2026-09-06) — still gated on milestone completion, not the calendar date; the field is a planning target, not a promise. |
-| **Public beta** | **Production-milestone MCP-path work completes** (front-loaded: the #1462 cluster — #1462, #1458, #1509, #1688) | General availability of the beta, MCP path live | **2026-08-30, ESSENCE v1.0** (`decisions.log` ~16:3x): "MCP-path completion is the PUBLIC-BETA GATE." Same shape as the precedent below — a named subset of Production-milestone work gates the *next* audience stage, not Production's own closure. |
-| **1.0 / GA** | **Production milestone closes in full** | General release | Milestone #9 definition, unchanged. |
+| Stage | Version | Gated by | What starts | Precedent / ratification |
+|---|---|---|---|---|
+| **Alpha** | 0.8.x | (already running) | Existing invited testers, current surface | Ongoing |
+| **Private beta** | 0.9.0.x (0.9.0.0 shipped 2026-10-31) | **MVP milestone closes** | Invitation-only beta, existing surface | v18.4, 2026-07-04: "MVP milestone = beta gate — beta ships when MVP milestone is complete, not on a calendar date." The Aug 1 target was explicitly dropped 2026-08-08 (see `decisions.log:1242`). **MVP milestone's `due_on` is now set to 2026-10-30** (verified via GitHub API, set 2026-09-06) — still gated on milestone completion, not the calendar date; the field is a planning target, not a promise. |
+| **Public beta** | 0.9.1, before 1.0 | **Production-milestone MCP-path work completes** (front-loaded: the #1462 cluster — #1462, #1458, #1509, #1688) | General availability of the beta, MCP path live | **2026-08-30, ESSENCE v1.0** (`decisions.log` ~16:3x): "MCP-path completion is the PUBLIC-BETA GATE." Same shape as the precedent below — a named subset of Production-milestone work gates the *next* audience stage, not Production's own closure. |
+| **1.0 / GA** | 1.0 | **Production milestone closes in full** | General release | Milestone #9 definition, unchanged. |
 
 **The precedent chain, so the shape reads as consistent rather than ad hoc**:
 - **v18.7(kk), 2026-07-16**: the four core connectors (GitHub/Calendar/Slack/Notion) must
