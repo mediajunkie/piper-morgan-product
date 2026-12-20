@@ -1695,7 +1695,7 @@ async def _clear_bound(
         )
         if not out.get("requires_clarification"):
             return out
-        question = _clear_variant_three_question([texts[0]], [])
+        question = _clear_variant_three_question([texts[0]], [], noun)
         armed = intent_service.workflow_offer_service.peek_pending_offer(
             session_id, user_id=user_id
         )
