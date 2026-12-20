@@ -2,15 +2,20 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/20/2026-12-20-0626-lead-code-log.md`.
 
-## State at 12-20, mid-morning (first fire's drain)
+## State at 12-20, late morning (still the first fire's drain)
 
-**Served on beta: `b0b795f2c087658ae5e5a7fa6d82106bc2c15d75`** since `08:57` PST 12-20 (run 50653208614; carries 2729 `d6d2d5145e` and 2732 `e731df60a7`; no migration). It replaced `f75d23ef7b` (served `07:13` PST 12-20, run 50641987061). Main is ahead of it by 2730 (`c52f1585a3`). A rollback dry run for xian's test should be re-run against the commit beta serves at that time.
+**Served on beta: `b0b795f2c087658ae5e5a7fa6d82106bc2c15d75`** since `08:57` PST 12-20 (run 50653208614; carries 2729 `d6d2d5145e` and 2732 `e731df60a7`; no migration). It replaced `f75d23ef7b` (served `07:13` PST 12-20, run 50641987061). **Main is ahead of it by 2730 (`c52f1585a3`), 2582 step 2 (`fbbc21040c`) and 2736 (`9d6d153410`).** Promotion owed: precheck at `10:15` PST said NOT READY (a fly-deploy run in progress; beta not quiet). Dispatch when Tests are green on main's code tip and the precheck reads READY, and **between landings** (no code push while it runs). After it: read `/health` (`alembic_revision` `b2651split`, `db_sessions_since_start`, `loop_mismatches_since_start` 0), mail Arch and HOST, comment on issue 2582, ask Web for 2736's served read (CXO's word given: rows other than the first two, scratch account, dates put back).
 
-**Side trees and branches (all local, none pushed unless said):**
-- `../lead-2696`: `lead/2729-land`: landed on main as `d6d2d5145e` and served (beta `b0b795f2c0`); the worktree is free.
-- `../lead-2732`: `lead/2732-land`: landed on main as `e731df60a7` and served with 2729; the worktree is free. Web's served read of both is asked (01MAA67RZWFPG41AX2ZTNM65ZZ); both issues stay open until it.
-- `../lead-2730`: `lead/2730-land`: landed on main as `c52f1585a3` (not served; it changes seat runs only). Issue 2730 stays open until a paid run shows the cost line. Follow-up: issue 2733 (HOST).
+**Side trees and branches (all local):**
+- `../lead-2730`: on `lead/2735-grouped-overdue` (from main at `9d6d153410`), UNCOMMITTED: the ordinal part of 2735. New `services/intent_service/grouped_confirm_ordinal.py`; `GROUP_COPY_IDS_KEY` on the grouped confirm record (`destructive_confirm.py`, `delete_todo_pick._arm_bound_delete` with `copy_ids` and `due`); `due_short` and a `due` argument in `reminder_copy.delete_confirm_question`; a kind branch in `services/intent/intent_service.py`; pins in `tests/unit/services/intent_service/test_grouped_confirm_ordinal_2735.py`, written and NOT RUN. Old branches there: `lead/2736-kept-labels`, `lead/2736-land` (landed).
+- `../lead-2732`: on `lead/2734-finish-it-off` (`118bca1995`, main merged): lever (b), approved by Arch and CXO; full suite was running at the time of writing. Land as one squash with `Arch-Review: 01MAABZ8NNCJ83B09X84BCWWR5`. Tell CXO the no-list opening is one constant, so the reply ships untrimmed (her rule).
+- `../lead-2696`: on `lead/2737-bare-destructive-question` (from main), UNCOMMITTED: `bare_destructive_predicate` in `unarmed_offer.py` and `tests/unit/services/intent_service/test_bare_destructive_question_2737.py`, NOT RUN. Beyond the ruling: a copied "(yes/no)" after such a question is removed with it; say so in the review mail. Needs Arch's review and HOST's read of the seam.
 - `../lead-spend`: on `lead/2547-decline-screen` (candidate A, tip `e042830b18`); candidate B is `lead/2547-decline-screen-b` at `f8c5d455ae`.
+
+**2735, what is ruled (build the rest after the ordinal part):** CXO 01MAABZ7RRV7FFVS5ZWRE7ZSWV: (1) several overdue copies in one group with the same due day: `Delete one of your 2 overdue "call mom" to-dos (due Dec 19)? (yes/no)`; (2) with different days: the 2729 head, lines `1. call mom (due Dec 17)` numbered 1..n, tail shortened to "Say the number, or 'never mind' to leave them alone."; (3) one overdue copy: `Delete the to-do "call mom" (due Dec 19)? (yes/no)`. Across lines unchanged from 2729; a picked grouped line then takes (1) or (2). Clear and complete take the same forms with their verbs; print each before landing. Arch 01MAABZ8NNCJ83B09X84BCWWR5: case 1 arms the FIRST overdue copy in list order, by id, at arm time; pin with ids. Arch's earlier pin: a group whose third copy is the only overdue one binds, and yes deletes the third copy's id. Needs per-copy due dates at answer time (the pick record holds only the first copy's): re-read the rows by `pick_line_ids`. HOST reads the record shape.
+
+**Order now:** land 2734; run 2737's pins, full suite, review mail, land; run the ordinal pins, then build the rest of 2735; promotion between landings.
+
 
 **2547 decline, where it stands:** B's OpenAI run on 12-20 got no reply (62 calls answered "no credits", $0.00 of work, counted $1.2896; ACTUAL 01MA9YTFX0ZN93XMG5KQTWZ27J). Ledger after: OpenAI December $19.4502 of $20.00. HOST: the row stays, nobody writes (01MA9Z7SNDSYPYBG8PF7R4NRGP). **Arch's cut-off (01MA9YW082KGJ4TGNFFQ8KM6PB): credits and ledger room by Monday 12-21 18:00 PT and B gets its read (new PLANNED, HOST's GO, remove the `s3/` error results first); otherwise A lands Tuesday 12-22 under clause 4.** A's squash still needs: main merged in, the full run, mypy gate, custody check.
 
