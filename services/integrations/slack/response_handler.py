@@ -38,9 +38,11 @@ logger = logging.getLogger(__name__)
 
 def _is_direct_message(slack_context: Dict[str, Any]) -> bool:
     """True when the Slack conversation is a direct message with Piper, where the sender
-    is the only reader. Slack's direct-message channel ids start with ``D``."""
-    if slack_context.get("is_dm") is True:
-        return True
+    is the only reader. Slack's direct-message channel ids start with ``D``.
+
+    The channel id is the only evidence taken. An ``is_dm`` flag in the context is not
+    read: nothing in the app sets it, and a wrong ``True`` would post a spending-limit
+    line where a whole channel reads it (HOST and Arch, 2026-12-19)."""
     channel = slack_context.get("channel_id")
     return isinstance(channel, str) and channel.startswith("D")
 
