@@ -42,6 +42,7 @@ from services.ethics.boundary_enforcer_refactored import boundary_enforcer_refac
 from services.intent_service import classifier
 from services.intent_service import cold_operation_floor as _cold_operation_floor
 from services.intent_service import floored_action_audit as _floored_action_audit
+from services.intent_service import grouped_confirm_ordinal as _gco
 from services.intent_service.action_mapper import ActionMapper
 from services.intent_service.canonical_handlers import CanonicalHandlers
 from services.intent_service.chat_helpers import _coerce_todo_principal, _principal_from_intent
@@ -2343,11 +2344,10 @@ class IntentService:
                 # #2219 Gap A: a pending ONE-OR-ALL question (armed when an ordinal
                 # names a grouped line of the todo list, "review prs (×3)") acts on
                 # the first copy ("one") or every copy ("all") bound at ask time.
-                # Returning None falls through exactly as the delete pick does.
-                elif _vi_payload.get("kind") == "todo_group_line_question":
-                    from services.intent_service import todo_line_pick as _tlp
-
-                    _tlp_turn = await _tlp.handle_todo_group_line_turn(
+                # Returning None falls through exactly as the delete pick does. Issue 2735:
+                # the same branch takes an ordinal answer to a grouped delete confirm.
+                elif _vi_payload.get("kind") in _gco.GROUP_ANSWER_KINDS:
+                    _tlp_turn = await _gco.handle_group_answer_turn(
                         pending_offer,
                         message,
                         session_id=session_id,
