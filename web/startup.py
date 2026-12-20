@@ -8,12 +8,57 @@ Status: Phase 2 of web/app.py refactoring (Issue #385 - INFR-MAINT-REFACTOR)
 Impact: Reduces lifespan from 200+ lines to 25 lines, makes startup testable
 """
 
+import asyncio
 from contextlib import asynccontextmanager
 from typing import Optional
 
 import structlog
 
 logger = structlog.get_logger()
+
+
+class DatabaseEnginePhase:
+    """Issue 2582 step 2: the server's lifespan owns the global database engine.
+
+    First phase, so the engine is built once, on the loop that serves requests, before any
+    phase or request asks for a session. Until now the first ``get_session()`` built it,
+    whichever caller that was. Building the engine opens no connection, so this cannot fail on
+    a database that is down; a failure here is a configuration fault, and the lazy path in
+    ``get_session()`` would meet the same fault on the first request.
+
+    Last to shut down (phases stop in reverse order), so nothing that still holds a session is
+    cut off, and the pool is disposed from the loop that owns it.
+    """
+
+    @staticmethod
+    async def startup(app) -> None:
+        from services.database.connection import db
+
+        await db.initialize()
+        serving_loop = asyncio.get_running_loop()
+        engine_loop = db._engine_loop_ref() if db._engine_loop_ref is not None else None
+        if engine_loop is not serving_loop:
+            # Arch's condition (mail 01MAA7EGS44QSAZ82YEJYPZX2H): ``initialize()`` returns early
+            # when an engine already exists, so one built before the lifespan, on another loop
+            # (an ``asyncio.run`` that has since ended), would leave this phase a silent no-op on
+            # the wrong loop: the fault this issue is about. Nothing builds it early today; this
+            # says so in the served log if that ever changes. It does not stop the start: each
+            # session then counts as a loop mismatch, as before. The comparison is through the
+            # weak reference, never by id, for the reason given in ``connection.py``.
+            logger.warning(
+                "database_engine_built_before_lifespan",
+                engine_loop_id=db._engine_loop_id,
+                serving_loop_id=id(serving_loop),
+            )
+            return
+        logger.info("database_engine_owned_by_lifespan", engine_loop_id=db._engine_loop_id)
+
+    @staticmethod
+    async def shutdown(app) -> None:
+        from services.database.connection import db
+
+        # ``close()`` logs and swallows a dispose error itself; shutdown must not raise.
+        await db.close()
 
 
 class ServiceContainerPhase:
@@ -807,6 +852,7 @@ class StartupManager:
         """Initialize startup manager"""
         self.app = app
         self.phases = [
+            DatabaseEnginePhase,  # 2582 step 2: the engine is built on the serving loop, first
             ServiceContainerPhase,
             ConfigValidationPhase,
             UploadStorageProbePhase,  # #1656: loud boot signal when UPLOAD_DIR is unwritable
