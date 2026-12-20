@@ -14,6 +14,7 @@ from typing import Any, Dict, Optional
 import structlog
 from sqlalchemy.exc import SQLAlchemyError
 
+from services.intent_service import overdue_copy_complete as _occ
 from services.intent_service import project_todos_read as _ptr
 from services.intent_service import todo_project_attach as _attach
 from services.intent_service import workflow_dispatcher as _workflow_dispatcher
@@ -4154,6 +4155,17 @@ def register_default_workflows() -> None:
             entry_point=run_clarify_todo_group_line_workflow,
             effect=EffectClass.READ,
             description="Re-ask the #2219 one-or-all question on a bare affirmative",
+            requires_context=["pending_action", "intent_service"],
+        ),
+        # Issue 2735 (Arch 01MAAF66KM8SAZ2TJTPA73W2M8): landing for the complete pick's
+        # yes/no over one overdue copy. The yes is taken at the pop seam
+        # (overdue_copy_complete.handle_complete_copy_confirm_turn), where the armed id
+        # is completed; this entry writes nothing, it re-asks and re-arms.
+        # action_triggered=False (the #1987 precedent).
+        _occ.COMPLETE_COPY_WORKFLOW: WorkflowEntry(
+            entry_point=_occ.run_confirm_complete_overdue_copy_workflow,
+            effect=EffectClass.READ,
+            description="Re-ask the 2735 mark-one-overdue-copy-done question",
             requires_context=["pending_action", "intent_service"],
         ),
         # #2184: generic-accept landing for the milestone pick (the carrier
