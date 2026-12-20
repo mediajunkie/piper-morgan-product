@@ -1,9 +1,38 @@
 # Legal-review packet for counsel: Terms, /privacy and the commitment-to-mechanism map
 
-**Status:** DRAFT 1, Docs, 2026-12-11, for PPM's read (owner: Docs with PPM, due Thu 2026-12-17). Then xian engages counsel. Issue 2063 (legal review before any outside user beyond the design partners), issue 2062 (Terms, every commitment mapped to a mechanism), epic R (issue 2613).
+**Status:** DRAFT 16 (12-19 `16:29`, PPM): ready for counsel; sending is xian's step through Exec. Built as DRAFT 1, Docs, 2026-12-11, for PPM's read (owner: Docs with PPM, due Thu 2026-12-17). Then xian engages counsel. Issue 2063 (legal review before any outside user beyond the design partners), issue 2062 (Terms, every commitment mapped to a mechanism), epic R (issue 2613).
 **What this is:** the packet counsel reads. It holds the two pages as they are served today, a map from each commitment on them to the code, test, setting or practice that backs it, the gaps the pages state about themselves, and the places where the pages and the product have drifted apart. It does not draft any legal text. Counsel writes the legal layer.
 **How it was built (the method counsel can rely on):** the live pages were fetched on 2026-12-11 (both returned 200, the Terms are 666 words dated "October 30, 2026", /privacy is 1,834 words dated "December 2026"). Three Sonnet readers each took a slice and read the code on main (`d12b24bc3c`, 0 behind origin/main) and the website repo, and quoted file and line for every BACKED or PARTLY verdict. They ran no tests, since the worktree has no virtual environment, so every test named below was read and not run. Docs re-checked a sample of their lines against the repos (the calendar reads, the Google Analytics default, the Sentry dependency, the snapshot retention record), and the rest of each row is the reader's word, marked "unverified" by them where they did not open the code. **Treat the verdict column as a first read, not a certification.**
 **Not in scope here:** acceptable use, liability, governing law, indemnification and changes to terms. Those are the legal layer's, per the Terms scaffold.
+
+## Cover for counsel (draft 16, PPM, 2026-12-19 `16:29` PT)
+
+**Read this first.** The packet maps every commitment on our two public pages (the Terms at /terms/ and the privacy page at /privacy) to the code, setting or practice behind it. It was built on 12-11 and kept current through 12-19. Each verdict cites the change or the person's answer that moved it. Below: where the ten findings stand today, what is still in build, and what we are asking you.
+
+**Where the findings stand (12-19):**
+- **Already fixed on the live /privacy, read back from the served page:**
+  - Finding 1, the calendar paragraph.
+  - Finding 5, the deleting-your-data and settings words. The repository delete was built under issue 2619.
+  - Finding 8, encryption: standups are now encrypted (issue 2621), and the page says so.
+  - Finding 4, analytics retention: 2 months, live 12-19.
+  - The cookie paragraph, naming both analytics cookies.
+- **Decided, in build:**
+  - **Finding 2, analytics before consent.** The site owner chose opt-in. No analytics cookies are set by default. A banner with equal Accept and Decline is meant to meet GDPR and California at least. The browser's Global Privacy Control signal counts as a decline. A visitor can change the choice later. The /privacy cookie paragraph will be rewritten to match. Today the live site still sets the two cookies on first load, and the page says so.
+  - **Finding 3, the Terms name only Anthropic.** Decided: the Terms will say "Anthropic or OpenAI", after one served chat on an OpenAI account. Finding 9 (the trash line) changes in the same Terms edit. The Terms text you read is still the October 30 text.
+- **Practices, not mechanisms (the owner's answers, given 12-12 to 12-19):**
+  - Deletion within 14 days of an email to support@. One person reads support@, and the site owner stands behind the window. An internal aim of 48 hours is not a promise and appears nowhere.
+  - Standard Contractual Clauses through each vendor's data processing terms: Google (accepted September 3, 2025), Vercel (on the Pro plan, which its DPA requires) and Buttondown (incorporated by reference).
+  - The newsletter unsubscribe link, carried in list sends. No list send has gone out yet.
+- **Closer, not closed:** finding 7, backups. "Up to about five days" is the host's snapshot retention, from the owner's own reads. "Encrypted" rests on the host's documentation, not a read of our snapshots.
+- Findings 6 (asking before deleting) and 10 (the connector) stand as written in the section below.
+
+**What we are asking you.** The full list is under "Questions for counsel". The ones the findings above leave open:
+1. Is the planned opt-in banner (equal choice, Global Privacy Control honoured, a way to change it later) enough for GDPR and California? Does any other regime matter for our visitors?
+2. Should the plain-language promises ("we don't read it on purpose", "always asks before deleting something of yours") stay as commitments, become goals, or become a description of how it works today?
+3. Is a 14-day deletion window, worked by hand by one reader, acceptable for outside users, given the five-day backup tail?
+4. Does the GDPR section, written for the website and newsletter, need a version that covers the app's account data?
+
+**How to read the rest.** Totals, then the findings, then the rulings and page changes since 12-11, then the three Parts row by row. Verdicts: BACKED, PARTLY, NOT BACKED, NOT CODE (a practice or a vendor setting), STALE. The method note above says what was and was not checked. Treat a verdict as a first read, not a certification.
 
 ## Totals
 
@@ -80,7 +109,7 @@ The page was fetched again after Web's second change (diff against the 04:14 fet
 - Data processing terms with each vendor the pages name or imply: Fly.io (hosting, San Jose), Vercel, Buttondown, Google (Analytics and Calendar), Anthropic and OpenAI (under the person's own key), Redis hosting (an Upstash address shape the page does not name). Sentry is not a vendor here: no address is set (xian, Vercel, 12-12).
 - Google's Limited Use language on /privacy and the state of Google's verification (the code mentions an "unverified app" and the reader could not tell whether it is verified today).
 - Whether a deletion window of 14 days "by hand" is acceptable for outside users, and what the five-day backup tail does to it. (xian stands behind 14 days; one person reads support@.)
-- Analytics before consent: the website sets two first-party Google Analytics cookies on first load, with `analytics_storage` granted, and the page says so. Is that acceptable for the visitors we serve, or do some need a prior choice (a default-denied banner)? (HOST's custody read, 12-19: low sensitivity, not joined to app accounts.)
+- Analytics consent: the site is moving to opt-in (no analytics cookies before a choice; an equal-choice banner; Global Privacy Control honoured; the choice changeable later). Is that enough for GDPR and California (CCPA as amended by CPRA)? Does any other regime matter for our visitors? Until the banner ships, the live site sets two first-party GA cookies on first load and says so.
 
 ## How this connects to the promise register
 
@@ -95,7 +124,7 @@ The page was fetched again after Web's second change (diff against the 04:14 fet
 - Decide whether findings 1 to 3 become page fixes now (Comms and Web own the words and the site) or go to counsel as they stand. This packet does not edit either page.
 - **12-19 `16:04` (PPM), where each owed item stands:**
   - Finding 1, the calendar sentence: landed on /privacy in website `d01d101`, served and read back 12-11 (the "Landed" line above); CXO passed the words (01MA8C0PZ6).
-  - Finding 2, analytics before consent: HOST's read is in (01MA8BT5G4). Custody does not force a choice: a first-party cookie and usage events, no name, not joined to an account, IP anonymization on, ads off, 2-month retention. HOST leans A: keep it granted, with the page saying so (it names both cookies now), and put the question to counsel. B, default denied with a banner, would need new words (CXO) and code (Web). **The choice is xian's, on his card through Exec.** Either way, the question goes to counsel (see Questions).
+  - Finding 2, analytics before consent: HOST's read is in (01MA8BT5G4). Custody does not force a choice: a first-party cookie and usage events, no name, not joined to an account, IP anonymization on, ads off, 2-month retention. **Decided 12-19 by xian (Exec 01MA8DFWB1): opt-in.** No cookies by default, a banner that complies with GDPR and California "at least", equal Accept and Decline, Global Privacy Control as a decline, and a way to change the choice later. In build: Web (website repo issue), CXO (words), HOST (reads the shape before build), Web's push on xian's go. HOST and PPM had leaned A; xian chose otherwise.
   - Finding 3, the Terms provider: xian chose A on 12-12 (decisions.log 2026-12-12 13:31; HOST's route 2026-12-13 10:06). It waits on one served OpenAI chat with Web (xian's sitting); then Comms writes the Terms change and CXO reads it. Finding 9, the trash line, rides with it.
   - Finding 7, backups: HOST re-checked on 12-19 (01MA8BT5G4); the text stands, closer but not closed. Two reads are xian's: a direct snapshot read, and the count of key rows with no ciphertext.
   - **PPM's sequencing call:** the packet can go to counsel once xian picks A or B on finding 2. Finding 3 goes as "decided, Terms text to follow", and counsel can read the new Terms words when they land; the questions below don't depend on them. Sending is xian's step through Exec.
