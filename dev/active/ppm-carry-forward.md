@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-12-19 21:33 PT (21:33 STOP); the current block is the last one.
+**Last rewritten**: 2026-12-20 06:37 PT (12-20 START); the current block is the last one.
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -68,7 +68,8 @@ each issue before placing. State the denominator when reporting.
 
 ## Now (12-19 21:33 STOP; carry into 12-20, Sunday). The log `dev/2026/12/19/2026-12-19-0634-ppm-code-log.md` holds the day.
 
-- **Plan:** Total 392 = gh 392 = heading sum 392. Map v442 `1797742717-57d3` is the next base_version.
+- **12-20 START:** log `dev/2026/12/20/2026-12-20-0633-ppm-code-log.md`. 2720 and 2724 closed and marked; 2729 placed (V, PROD-CONVO; Arch's three rulings on it; Lead builds after the promotion and 2547); 2728 labelled owner:ppm. Lead's candidate B PLANNED (01MA9Y3XZB) waits on HOST's GO.
+- **Plan:** Total 391 = gh 391 = heading sum 391. Map v443 `1797777383-cc1e` is the next base_version.
   - Closed and marked 12-19: 2717, 2719, 2721, 2725; 2718 not planned.
   - Placed 12-19: 2720-2728 (2727 and 2728 are in V).
 - **1.0 scope ruled** (xian 12-19):
@@ -84,7 +85,7 @@ each issue before placing. State the denominator when reporting.
   - At close, check that 2547's comment names that issue and its 2 of 6 (CXO's condition), plus 0 unchecked rows and board Done.
   - The split trigger, Lead's Mon 12-21 read, now reads against that landing.
 - **Marks owed when each closes:**
-  - 2720, 2722, 2723, 2724: the 12-20 served reads.
+  - 2722, 2723 (Lead holds 2723 for Web's armed-pick reads), 2729.
   - 2547, 2572, 2577, 2159, 2710, 2698, 2716, 2726.
 - **Sprint 4 early warning** (01MA8EJVJZ):
   - 2159 needs xian's counts by Tue 12-22.

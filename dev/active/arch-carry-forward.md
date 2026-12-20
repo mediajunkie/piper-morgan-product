@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-19 21:27 PST (12-19 STOP)
+last_updated: 2026-12-20 06:32 PST (12-20 START)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,10 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+
+**12-20 START additions:**
+- **2729** (CXO, owner:lead): the delete pick released at turn 3 (second unresolved answer); the "delete both" confirmation was floor text. Ruled 01MA9XTTWM: (1) a confirm opener for the #1855 seam after Lead's census (I rule the counts); (2) the no-loop release stays, row 2 wording is CXO's; (3) the overdue-subset pick on the capped-pick shape. Lead builds after the promotion and the decline screen. Web's two-turn reads (armed pick plus "the overdue one") measure 2723, which Lead holds; 2720 and 2724 close today.
+- 2719 CLOSED (dropped).
 
 **12-19 21:27 (STOP):** main CI 14 of 14 green. Beta serves `5d92eb1766`. Lead promotes the three commits on main (`c40fe33fb2`, `9d97296398`, `0a4e809f8a`) after the 2582 `/health` read at 06:46 on 12-20; I validate that promotion by the usual method.
 - **2547 "raise my cap" decline (the screen story):**
