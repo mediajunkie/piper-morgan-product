@@ -16,7 +16,7 @@ Which form (Arch, mail 01M98GHKM1):
 
 from __future__ import annotations
 
-from typing import List, Optional, Sequence, Tuple
+from typing import Any, List, Optional, Sequence, Tuple
 
 from services.llm.spend_cap import ACCOUNT_PERIOD
 
@@ -99,9 +99,12 @@ def summary_refusal_for_turn() -> Optional[str]:
     if turn is None or turn.refused is None:
         return None
     turn.refusal_said = True
-    if turn.paid_calls > 0:
-        return summary_stopped_line(turn.refused)
-    return refusal_line(turn.refused, "first")
+    turn.said_line = (
+        summary_stopped_line(turn.refused)
+        if turn.paid_calls > 0
+        else refusal_line(turn.refused, "first")
+    )
+    return turn.said_line
 
 
 def no_answer_line(kind: str) -> str:
@@ -137,9 +140,10 @@ def no_reply_line_for_turn(turn=None) -> Optional[str]:  # type: ignore[no-untyp
     if turn is None or turn.refused is None:
         return None
     turn.refusal_said = True
-    if turn.paid_calls > 0:
-        return no_answer_line(turn.refused)
-    return refusal_line(turn.refused, "first")
+    turn.said_line = (
+        no_answer_line(turn.refused) if turn.paid_calls > 0 else refusal_line(turn.refused, "first")
+    )
+    return turn.said_line
 
 
 def is_summary_refusal_line(text: str) -> bool:
@@ -173,10 +177,58 @@ def spend_lines_for_turn() -> List[str]:
     return []
 
 
+def said_line_for_turn() -> Optional[str]:
+    """The line this turn's reply was given as a whole (by ``summary_refusal_for_turn``
+    or ``no_reply_line_for_turn``), or None. Read from the turn's record; it marks
+    nothing."""
+    from services.llm.request_key import request_turn_spend
+
+    turn = request_turn_spend()
+    return turn.said_line if turn is not None else None
+
+
 # The whole-request forms as constants, for an HTTP error's detail (the page-line guard
 # takes a literal or an upper-case constant there, never a call).
 CAP_FIRST_LINE = refusal_line(CAP, "first")
 UNREADABLE_FIRST_LINE = refusal_line(UNREADABLE, "first")
+
+
+def give_no_reply_line(result: Any) -> None:
+    """``process_intent``'s step for a turn that ended with no reply at all: if the
+    turn was refused for the spending limit, its whole reply becomes the line. The first
+    form only when no model call was sent in the turn (CXO, mail 01M98PN7ZC); otherwise
+    the line that claims no "above". The line is recorded on the result."""
+    line = no_reply_line_for_turn()
+    if line is not None:
+        result.message = line
+        result.spend_lines = [line]
+        result.spend_lines_whole = True
+
+
+def append_lines_for_turn(result: Any) -> None:
+    """``process_intent``'s last step before the turn is stored: append this turn's
+    spending-limit lines to the reply, each after a blank line, and record on the result
+    exactly what was put there (Arch 01MA8ETT3B8RA9XKQ9WJ6TBXR6).
+
+    ``result.message`` reads as it always did, so the web reply and the stored turn are
+    unchanged. ``result.spend_lines`` is for a surface that must send the lines apart
+    from the reply (Slack, outside a direct message: to the sender only); it reads them
+    there and never has to recognise them in finished text. ``spend_lines_whole`` is True
+    when the one line IS the whole reply.
+
+    A handler that answered with a line this module handed it whole (the file summary's
+    refusal) appended nothing, so that line is recorded here when it is in the reply. It
+    is the whole reply by its pins; if a handler ever wraps it, it is still recorded, and
+    the surface sees that it is not a suffix."""
+    recorded = list(getattr(result, "spend_lines", None) or [])
+    for line in spend_lines_for_turn():
+        result.message = f"{result.message}\n\n{line}"
+        recorded.append(line)
+    said = said_line_for_turn()
+    if not recorded and said and said in result.message:
+        recorded = [said]
+        result.spend_lines_whole = result.message == said
+    result.spend_lines = recorded
 
 
 def precheck_line(kind: Optional[str]) -> Optional[str]:
