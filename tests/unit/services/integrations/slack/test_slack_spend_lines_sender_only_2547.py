@@ -18,6 +18,7 @@ NOT COVERED: Slack itself (whether an ephemeral message is shown to one member i
 Slack's behaviour), and the installed app's scopes.
 """
 
+import contextlib
 import logging
 import uuid
 from types import SimpleNamespace
@@ -136,12 +137,34 @@ def _result(message, lines, whole=False):
     }
 
 
-@pytest.fixture
+class _CapturingSession:
+    def __init__(self, rows):
+        self._rows = rows
+
+    def add(self, row):
+        self._rows.append(row)
+
+    async def commit(self):
+        return None
+
+
+# The real ``log_consequential_action`` runs in this file (the suite's default stub checks
+# the site key and writes nothing); its database session is stood in for below.
+pytestmark = pytest.mark.consequential_audit_db
+
+
+@pytest.fixture(autouse=True)
 def audit():
-    with patch(
-        "services.security.audit_logger.audit_logger.log_consequential_action",
-        AsyncMock(),
-    ) as rows:
+    """The audit rows the turn wrote, as the real ``log_consequential_action`` built
+    them. Only the database session is stood in for, so no test here writes a row, and
+    an unregistered site key or a bad status raises as it would when served."""
+    rows = []
+
+    @contextlib.asynccontextmanager
+    async def scope(*args, **kwargs):
+        yield _CapturingSession(rows)
+
+    with patch("services.database.session_factory.AsyncSessionFactory.session_scope_fresh", scope):
         yield rows
 
 
@@ -264,15 +287,47 @@ async def test_the_audit_row_holds_ids_and_the_site_never_the_line(audit):
     carry a person's spend figure."""
     handler, context = _handler(), _context()
     await handler._send_slack_response(_result(f"{ANSWER}\n\n{WARNING_83}", [WARNING_83]), context)
-    rows = [c.kwargs for c in audit.await_args_list]
-    private = [r for r in rows if r["site"] == "slack.response.sender_only"]
+    private = [r for r in audit if r.action == "slack.response.sender_only"]
     assert len(private) == 1
     row = private[0]
-    assert row["resource_id"] == context["channel_id"]
-    assert row["user_id"] == OWNER
-    assert row["details"] == {"slack_user": SENDER}
-    assert row["status"] == "success" and row["credits_spent"] is False
-    assert "83%" not in repr(rows) and "spending limit" not in repr(rows)
+    assert row.resource_type == "slack_channel" and row.resource_id == context["channel_id"]
+    assert str(row.user_id) == OWNER
+    assert row.details == {"slack_user": SENDER}
+    assert row.status == "success" and row.credits_spent is False
+    assert row.message == "Slack sender-only reply"
+    stored = repr([(r.action, r.message, r.details, r.resource_id) for r in audit])
+    assert "83%" not in stored and "spending limit" not in stored
+    # the channel post has its own row, as before
+    assert [r.action for r in audit if r is not row] == ["slack.response.individual"]
+
+
+def test_the_sender_only_send_is_a_censused_site_hidden_from_what_changed():
+    from services.security.consequential_sites import (
+        CONSEQUENTIAL_SITES,
+        person_visible_site_keys,
+    )
+
+    site = CONSEQUENTIAL_SITES["slack.response.sender_only"]
+    assert site.instrumented and site.external_message and site.hard_to_reverse
+    assert site.client_method == "send_ephemeral" and not site.proactive
+    assert "slack.response.sender_only" not in person_visible_site_keys()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "ephemeral, status",
+    [
+        (AsyncMock(return_value={"ok": False, "error": "user_not_in_channel"}), "failed"),
+        (AsyncMock(side_effect=ConnectionError("dropped")), "unconfirmed"),
+    ],
+    ids=["slack-refuses", "the-call-raises"],
+)
+async def test_a_failed_sender_only_send_still_writes_its_row(audit, ephemeral, status):
+    handler, context = _handler(ephemeral=ephemeral), _context()
+    await handler._send_slack_response(_result(f"{ANSWER}\n\n{WARNING_83}", [WARNING_83]), context)
+    private = [r for r in audit if r.action == "slack.response.sender_only"]
+    assert [r.status for r in private] == [status]
+    assert "83%" not in repr([(r.message, r.details) for r in audit])
 
 
 @pytest.mark.asyncio

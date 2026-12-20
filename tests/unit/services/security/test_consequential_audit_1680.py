@@ -48,7 +48,7 @@ def _functions_in(path: Path) -> set:
 
 class TestRegistryIntegrity:
     def test_sixteen_sites_with_unique_keys(self):
-        assert len(CONSEQUENTIAL_SITES) == 20
+        assert len(CONSEQUENTIAL_SITES) == 21  # 2547: the Slack sender-only send
         assert all(k == s.key for k, s in CONSEQUENTIAL_SITES.items())
 
     def test_every_module_and_function_exists_on_disk(self):
@@ -68,7 +68,7 @@ class TestRegistryIntegrity:
     def test_families_and_flag_table(self):
         sites = CONSEQUENTIAL_SITES
         assert {s.family for s in sites.values()} == {SLACK, GITHUB, NOTION}
-        assert sum(s.family == SLACK for s in sites.values()) == 7
+        assert sum(s.family == SLACK for s in sites.values()) == 8  # 2547
         assert sum(s.family == GITHUB for s in sites.values()) == 9
         assert sum(s.family == NOTION for s in sites.values()) == 4  # #2262
         assert all(s.external_message for s in sites.values())
@@ -84,17 +84,18 @@ class TestRegistryIntegrity:
         assert all(s.credits_note for s in sites.values())
 
     def test_coverage_headline(self):
-        assert coverage() == (20, 20)
-        assert coverage_headline() == "20 of 20 sites instrumented"
+        assert coverage() == (21, 21)
+        assert coverage_headline() == "21 of 21 sites instrumented"
 
     def test_every_credits_note_states_its_value_and_check_date(self):
         """Owed item 3: each note opens with the value the site passes and ends with
         the landing B check date, so each value can be checked against its code."""
         for site in CONSEQUENTIAL_SITES.values():
             assert site.credits_note.startswith(("True:", "False:")), site.key
-            # landing B 2026-11-02; the Notion sites #2262 2026-11-05.
+            # landing B 2026-11-02; the Notion sites #2262 2026-11-05; the Slack
+            # sender-only send (2547) 2026-12-19.
             assert site.credits_note.endswith(
-                ("Checked 2026-11-02.", "Checked 2026-11-05.")
+                ("Checked 2026-11-02.", "Checked 2026-11-05.", "Checked 2026-12-19.")
             ), site.key
         true_sites = {
             k for k, s in CONSEQUENTIAL_SITES.items() if s.credits_note.startswith("True")
