@@ -237,6 +237,27 @@ def _name_reading_conflict(text: str, texts: List[str], bound_idx: Optional[int]
     return idx if idx is not None and idx != bound_idx else None
 
 
+def numbered_pick_lines(numbers: Sequence[int], bodies: Sequence[str]) -> Tuple[List[str], str]:
+    """Issue 2736 (CXO's form, mail 01MAA80FFE0QYCSKPVZZCG2SEM; Arch's placement,
+    01MAA7K2GGZVYEW92NCDNW3GZV): the pick's lines and the separator between them, so the
+    number the person SEES is the label the binder reads, on every surface.
+
+    A reply is rendered as Markdown. Lines written ``1.`` then ``3.`` are an ordered list,
+    which a renderer numbers from its first item and counts up: the page showed 1 and 2
+    while the binder read 3. So:
+
+    - Numbers that are exactly 1..n: ``1. title`` lines, one newline apart, as always.
+      The renderer's own numbering equals them.
+    - Any other numbers (a gap, or a start past 1): ``(3) title``, a blank line apart.
+      ``(3)`` is not a list marker in Markdown and reads the same in Slack; the blank
+      line makes each a paragraph, so a renderer does not join them into one.
+    """
+    numbers = list(numbers)
+    if numbers == list(range(1, len(numbers) + 1)):
+        return [f"{n}. {body}" for n, body in zip(numbers, bodies)], "\n"
+    return [f"({n}) {body}" for n, body in zip(numbers, bodies)], "\n\n"
+
+
 def _reading_conflict_question(
     positions: List[int], labels: Optional[List[int]], display: List[str], n: int
 ) -> str:
@@ -244,11 +265,17 @@ def _reading_conflict_question(
     order, each with the number the person saw (its label, or its 1..k position)
     and its line as the pick shows it."""
     numbers = list(labels) if labels else list(range(1, n + 1))
-    lines = [f"{numbers[i]}. {display[i]}" for i in positions]
+    lines, sep = numbered_pick_lines(
+        [numbers[i] for i in positions], [display[i] for i in positions]
+    )
+    # Issue 2736: with kept numbers the lines are paragraphs, so the words around
+    # them stand a blank line off too; with 1..k the reply is byte for byte as before.
     return (
-        "That could mean two different to-dos:\n"
-        + "\n".join(lines)
-        + "\nWhich one? Say the number shown next to it, or 'never mind' to leave them alone."
+        "That could mean two different to-dos:"
+        + sep
+        + sep.join(lines)
+        + sep
+        + "Which one? Say the number shown next to it, or 'never mind' to leave them alone."
     )
 
 
@@ -463,7 +490,7 @@ def render_pick_question(
     else:
         head = f"Which {_word(noun)} should I {verb}?"
     numbers = list(labels) if labels else list(range(1, len(texts) + 1))
-    lines = [head] + [f"{n}. {t}" for n, t in zip(numbers, texts)]
+    items, sep = numbered_pick_lines(numbers, texts)  # issue 2736: kept numbers stay visible
     tail = "Say the number or the name, or 'never mind' to leave them alone."
     if more:
         tail = f"(+{more} more — say 'show my to-dos' for the full list.) " + tail
@@ -471,7 +498,7 @@ def render_pick_question(
     # follows a list item with no blank line is a lazy continuation of that
     # item, so the tail used to render INSIDE the last <li>. The blank line
     # makes it its own paragraph after the list.
-    return "\n".join(lines) + "\n\n" + tail
+    return head + sep + sep.join(items) + "\n\n" + tail
 
 
 def _decline_message(noun: str, verb: str) -> str:
@@ -828,13 +855,13 @@ def capped_pick_question(
     :func:`arm_capped_delete_pick` (the #1730 rule: the asking module arms)."""
     counts = list(copies) if copies is not None else [1] * len(texts)
     numbers = list(labels) if labels else list(range(1, len(texts) + 1))
-    lines = [f"I can delete one {_word(noun)} at a time for now. You asked about these:"]
-    lines += [
-        f'{n}. "{text}"' + (f" (×{c})" if c > 1 else "")
-        for n, text, c in zip(numbers, texts, counts)
-    ]
+    head = f"I can delete one {_word(noun)} at a time for now. You asked about these:"
+    items, sep = numbered_pick_lines(  # issue 2736: kept numbers stay visible
+        numbers,
+        [f'"{text}"' + (f" (×{c})" if c > 1 else "") for text, c in zip(texts, counts)],
+    )
     # Blank line before the tail (#2002), as in the unarmed form.
-    return "\n".join(lines) + "\n\n" + CAPPED_PICK_QUESTION_TAIL
+    return head + sep + sep.join(items) + "\n\n" + CAPPED_PICK_QUESTION_TAIL
 
 
 def arm_capped_delete_pick(
