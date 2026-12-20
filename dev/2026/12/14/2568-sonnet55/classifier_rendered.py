@@ -99,8 +99,10 @@ def load_requests(paths):
 async def _send(rows, out: Path):
     from services.llm.cacheable_prompt import CacheablePrompt
     from services.llm.clients import LLMClient
+    from services.llm.spend_cap import current_cap
 
     client = LLMClient()
+    cap = current_cap()  # the binder's run cap; None only outside the binder
     client._config_service.get_default_provider = lambda user_id=None: "anthropic"
     with out.open("a") as f:
         for row in rows:
@@ -115,6 +117,7 @@ async def _send(rows, out: Path):
             if not isinstance(system, str):
                 system = "".join(b["text"] for b in system)
             served: dict = {}
+            marks = cap.marks() if cap else None
             record = {"custom_id": row["custom_id"]}
             try:
                 text = await client.complete(
@@ -129,10 +132,17 @@ async def _send(rows, out: Path):
                 record.update(type="succeeded", text=text)
             except Exception as error:  # recorded; the scorer counts it as ERROR, a miss
                 record.update(type="errored", error=f"{type(error).__name__}: {error}"[:300])
+                if cap is not None and marks is not None:
+                    # Issue 2730 (HOST): each failed call says how it was counted.
+                    record["outcome"] = cap.outcome_since(marks)
             record["provider"] = served.get("provider", "?")
             record["model"] = served.get("model", "?")
             f.write(json.dumps(record) + "\n")
             f.flush()
+            if cap is not None and cap.stopped_cause:
+                # Issue 2730: a quota or billing answer ends the run; nothing more is sent.
+                print(f"STOPPED: {cap.stopped_cause}. No further call is sent.", flush=True)
+                break
 
 
 def _outcome(result, registered):
