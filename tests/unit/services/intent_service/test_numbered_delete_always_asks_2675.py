@@ -501,6 +501,7 @@ async def test_a_partly_resolved_ask_lists_what_is_open_now_with_the_true_count(
     assert lines[0] == "There's no number 9 in your to-dos. You have 4:"
     assert len([line for line in lines if line[:1].isdigit()]) == 4
     assert lines[-1] == "Nothing has been changed. Say it again with the right name or number."
+    assert lines[-2] == "" and lines[-3][:1].isdigit()  # issue 2739: its own paragraph
     # Arch's condition (mail 01M9TK5HXY): that list is the session's numbered list now,
     # so a later "delete todo 4" asks about its fourth line; nothing was armed by it.
     again = await _say(monkeypatch, service, sid, "delete todo 4", ["4"])
@@ -707,6 +708,9 @@ async def test_2677_a_pick_past_the_ten_lines_listed_still_binds(monkeypatch, se
     lines = reply.message.splitlines()
     assert lines[0] == "That number wasn't on the list I showed you. You have 12:"
     assert "…and 2 more." in lines
+    # Issue 2739 (CXO): a blank line before and after, so it is its own paragraph.
+    at = lines.index("…and 2 more.")
+    assert lines[at - 1] == "" and lines[at + 1] == "" and lines[at - 2].startswith("10. ")
     picked = await service.process_intent(message="12", session_id=sid, user_id=_USER)
     assert picked.message == 'Delete the to-do "later 12"? (yes/no)'
     assert todos["deleted"] == []

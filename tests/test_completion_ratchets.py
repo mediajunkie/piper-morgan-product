@@ -111,6 +111,42 @@ def test_session_scope_fresh_calls_ratchet():
     )
 
 
+def _fresh_scope_detector():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "check_session_scope_fresh_calls",
+        REPO_ROOT / "scripts" / "check_session_scope_fresh_calls.py",
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.smoke
+def test_session_scope_fresh_detector_counts_an_import_alias():
+    """HOST and Arch, 2026-12-20: a use through an alias is a use. Without this the
+    number could fall with no site moved. The import line itself is not counted."""
+    source = (
+        "from services.database.session_factory import session_scope_fresh as fresh\n"
+        "async def f():\n"
+        "    async with fresh() as s:\n"
+        "        return s\n"
+    )
+    assert _fresh_scope_detector().uses_in_source(source) == [(3, "f")]
+
+
+@pytest.mark.smoke
+def test_session_scope_fresh_detector_counts_a_lookup_by_string():
+    """A ``getattr`` by string is a use; a docstring that mentions the name is not."""
+    source = (
+        "def g(factory):\n"
+        '    """Not session_scope_fresh, in words only."""\n'
+        '    return getattr(factory, "session_scope_fresh")\n'
+    )
+    assert _fresh_scope_detector().uses_in_source(source) == [(3, "g")]
+
+
 @pytest.mark.smoke
 def test_session_scope_fresh_exemptions_name_live_sites():
     """Every site kept on the fresh scope by ruling is listed with a reason and still

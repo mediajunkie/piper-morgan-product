@@ -170,6 +170,18 @@ def delete_summary_phrase(title: str, noun: str = "todo") -> str:
     return f'delete the {noun_word(noun)} "{title}"'
 
 
+def paragraph_line(text: str) -> str:
+    """Issue 2739 (CXO): ``text`` as a paragraph of its own in a reply joined line by
+    line. The leading newline puts a blank line before it; a line straight after a
+    list item is rendered INSIDE that item by the chat page's Markdown."""
+    return f"\n{text}"
+
+
+def overflow_line(hidden: int) -> str:
+    """Issue 2739: "…and N more." after a capped list, as its own paragraph."""
+    return paragraph_line(f"…and {hidden} more.")
+
+
 def no_list_reply(
     texts: Sequence[str],
     noun: str,
@@ -188,10 +200,11 @@ def no_list_reply(
         f'{i}. "{t}"' + (f" (×{n})" if n > 1 else "")
         for i, (t, n) in enumerate(zip(shown, counts), 1)
     ]
-    if len(texts) > len(shown):
-        items.append(f"…and {len(texts) - len(shown)} more.")
+    # Issue 2739 (CXO): the overflow words are their own paragraph. As a line
+    # straight after the last item they rendered INSIDE it ("10. … …and 9 more.").
+    more = f"…and {len(texts) - len(shown)} more.\n\n" if len(texts) > len(shown) else ""
     opening = opening or NO_LIST_OPENING.format(plural=noun_plural(noun))
-    return opening + "\n\n" + "\n".join(items) + "\n\n" + tail
+    return opening + "\n\n" + "\n".join(items) + "\n\n" + more + tail
 
 
 def delete_no_list_lead(requested: int, noun: str = "todo") -> str:
