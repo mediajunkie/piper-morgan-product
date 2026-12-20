@@ -15,6 +15,7 @@ Detectors:
   - notimplementederror   -> raise-site count in production code (Census C)
   - todo_markers          -> TODO/FIXME/XXX/HACK comment count (Census C)
   - chat_module_lines     -> line count of services/intent/intent_service.py (issue 2580)
+  - session_scope_fresh_calls -> scripts/check_session_scope_fresh_calls.py (issue 2582 step 3)
   - services_importing_web / routes_importing_storage -> import statements anywhere in a file (issue 2581)
 
 Plan of record: docs/internal/operations/finish-the-unfinished-sprint-2026-07-16.md
@@ -94,6 +95,38 @@ def test_silent_death_ratchet():
         _script_count("check_silent_death.py"),
         "narrow the exception type, re-raise, or '# silent-ok: <reason>'",
     )
+
+
+@pytest.mark.smoke
+def test_session_scope_fresh_calls_ratchet():
+    """Issue 2582 step 3 (Arch, mail 01MAAF66KM8SAZ2TJTPA73W2M8): uses of the per-call
+    engine scope in services/ and web/, counted from the syntax tree, may only decrease.
+    A use that moves to the global engine lowers the ceiling in the same commit."""
+    _assert_ratchet(
+        "session_scope_fresh_calls",
+        _script_count("check_session_scope_fresh_calls.py"),
+        "use AsyncSessionFactory.session_scope_no_autocommit() (same exit, the global "
+        "engine); a pre-serve asyncio.run site stays, listed in "
+        "scripts/session_scope_fresh_exemptions.json with its reason",
+    )
+
+
+@pytest.mark.smoke
+def test_session_scope_fresh_exemptions_name_live_sites():
+    """Every site kept on the fresh scope by ruling is listed with a reason and still
+    exists; a stale entry would let the floor drift."""
+    out = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "check_session_scope_fresh_calls.py"),
+            "--check-exemptions",
+        ],
+        capture_output=True,
+        text=True,
+        cwd=REPO_ROOT,
+        timeout=120,
+    )
+    assert out.returncode == 0, out.stdout
 
 
 @pytest.mark.smoke

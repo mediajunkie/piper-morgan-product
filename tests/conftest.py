@@ -1114,7 +1114,7 @@ async def _1452_session_scope_nullpool(_1452_nullpool_engine, monkeypatch):
             except Exception:
                 pass
 
-    # Issue 2582 step 2: ``read_scope()`` is the same session on the same per-test engine,
+    # Issue 2582 step 2: ``session_scope_no_autocommit()`` is the same session on the same per-test engine,
     # without the commit, so a call site moved onto it behaves in tests as it does served.
     @_1452_acm
     async def _read_scope():
@@ -1134,7 +1134,7 @@ async def _1452_session_scope_nullpool(_1452_nullpool_engine, monkeypatch):
                 pass
 
     monkeypatch.setattr(_ASF, "session_scope", staticmethod(_scope))
-    monkeypatch.setattr(_ASF, "read_scope", staticmethod(_read_scope))
+    monkeypatch.setattr(_ASF, "session_scope_no_autocommit", staticmethod(_read_scope))
     yield
 
 
