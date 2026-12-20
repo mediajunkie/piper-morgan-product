@@ -1,4 +1,4 @@
-"""2582 step 2: the server's lifespan owns the global engine, and ``read_scope()`` never commits.
+"""2582 step 2: the server's lifespan owns the global engine, and ``session_scope_no_autocommit()`` never commits.
 
 LAYER: the startup phase and the session factory, with the engine and the session replaced by
 stand-ins. No database, no server.
@@ -7,7 +7,7 @@ Two things are pinned:
 
 - **The engine is built first, on the serving loop, and disposed last.** A session asked for
   after start-up on that loop is not a loop mismatch (step 0's count).
-- **``read_scope()`` keeps ``session_scope_fresh()``'s commit behaviour:** it never commits. A
+- **``session_scope_no_autocommit()`` keeps ``session_scope_fresh()``'s commit behaviour:** it never commits. A
   call site moved off the per-call engine must not turn a silently discarded write into a write
   that lands (the plan's first hazard). ``session_scope()`` still commits (contract 1193).
 """
@@ -27,9 +27,9 @@ import services.database.session_factory as session_factory
 import web.startup as startup
 from services.database.session_factory import AsyncSessionFactory
 
-# conftest's autouse fixture replaces ``session_scope`` and ``read_scope`` on the class for every
+# conftest's autouse fixture replaces ``session_scope`` and ``session_scope_no_autocommit`` on the class for every
 # test. These are the real ones, taken at import, before any fixture has run.
-_REAL_READ_SCOPE = AsyncSessionFactory.__dict__["read_scope"].__func__
+_REAL_READ_SCOPE = AsyncSessionFactory.__dict__["session_scope_no_autocommit"].__func__
 _REAL_SESSION_SCOPE = AsyncSessionFactory.__dict__["session_scope"].__func__
 _REAL_FRESH_SCOPE = AsyncSessionFactory.__dict__["session_scope_fresh"].__func__
 
@@ -58,7 +58,7 @@ def _one_session(monkeypatch) -> _Session:
     return session
 
 
-# --------------------------------------------------------------------------- read_scope
+# --------------------------------------------------------------------------- session_scope_no_autocommit
 
 
 async def test_read_scope_never_commits_on_a_clean_exit(monkeypatch):
@@ -127,7 +127,9 @@ def test_read_scope_source_has_no_commit():
     source = Path(inspect.getsourcefile(session_factory)).read_text()
     tree = ast.parse(source)
     node = next(
-        n for n in ast.walk(tree) if isinstance(n, ast.AsyncFunctionDef) and n.name == "read_scope"
+        n
+        for n in ast.walk(tree)
+        if isinstance(n, ast.AsyncFunctionDef) and n.name == "session_scope_no_autocommit"
     )
     called = {
         c.func.attr
