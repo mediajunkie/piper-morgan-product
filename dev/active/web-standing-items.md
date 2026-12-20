@@ -591,3 +591,5 @@ OWED-CLOSED[key: web-2720-overdue-read]: 12-20 half served 06:19 on beta `5d92eb
 OWED-CLOSED[key: web-2722-overdue-pick-read]: 12-20 half served, same mail (nothing picked or written; delete pick offers to delete both overdue rows, "never mind" after it said nothing to cancel; CXO and Lead to rule).
 OWED-CLOSED[key: web-2723-none-overdue-read]: 12-20 half served, same mail ("None of these is overdue" absent).
 OWED-CLOSED[key: web-2724-negated-read]: 12-20 half served, same mail (one-overdue case: ask-again in both picks for "isn't overdue"; "anything but the overdue one" answered as plain chat in delete, with a no-such-row line in clear). **Filed**: 2026-12-20.
+
+OWED[key: web-2732-seam-sighting; to: cxo; by: 2026-12-24]: CXO holds 2732 open to Thursday 12-24 for a served sighting of the "To confirm" or "Say yes" sentence. No dedicated hunt: in ordinary reads on beta, flag any such sentence met (quote it whole, say whether the rewrite showed and whether a yes-invite followed) and mail CXO and Lead. Mail `01MAA77BC78R9MA4RATCWFEJEQ`. **Filed**: 2026-12-20.
