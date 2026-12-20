@@ -104,12 +104,15 @@ async def _turn(service, store, message):
 
 
 _DELETE_PICK = (
-    "Which to-do should I delete?\n" "2. review prs (×3)\n" "6. review prs for alpha\n" "\n" + _TAIL
+    "Which to-do should I delete?\n\n"
+    "(2) review prs (×3)\n\n"
+    "(6) review prs for alpha\n"
+    "\n" + _TAIL
 )
 _COMPLETE_PICK = (
-    "Which to-do should I complete?\n"
-    "2. review prs (×3)\n"
-    "6. review prs for alpha\n"
+    "Which to-do should I complete?\n\n"
+    "(2) review prs (×3)\n\n"
+    "(6) review prs for alpha\n"
     "\n" + _TAIL
 )
 _COLLISION = (
@@ -184,9 +187,9 @@ async def test_labels_three_and_five_the_second_one_is_line_five(store):
     service = _service("delete_todo")
     pick = await _turn(service, store, "delete the write spec todos")
     assert pick.message == (
-        "Which to-do should I delete?\n"
-        "3. write spec draft\n"
-        "5. write spec final\n"
+        "Which to-do should I delete?\n\n"
+        "(3) write spec draft\n\n"
+        "(5) write spec final\n"
         "\n" + _TAIL
     )
     confirm = await _turn(service, store, "the second one")
@@ -199,9 +202,9 @@ async def test_a_number_that_is_not_a_label_re_asks_the_pick(store):
     await _turn(service, store, "delete the review prs todos")
     result = await _turn(service, store, "1")
     assert result.message == (
-        "Still not sure which to-do you mean — you have:\n"
-        "2. review prs (×3)\n"
-        "6. review prs for alpha\n"
+        "Still not sure which to-do you mean — you have:\n\n"
+        "(2) review prs (×3)\n\n"
+        "(6) review prs for alpha\n"
         "\n" + _TAIL
     )
     assert store["deleted"] == []

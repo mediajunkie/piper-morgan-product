@@ -505,3 +505,84 @@ async def test_conversation_write_sibling_writes_nothing_ask_pending_arch(bounda
     assert not any(t.completed for t in boundary["todos"])
     lowered = (result.message or "").lower()
     assert "marked" not in lowered and "as done" not in lowered and "high task" not in lowered
+
+
+# ── issue 2734: a pronoun-led tail is not a title to quote back ──
+
+_SERVED_2734 = "I think the review the deployment plan todo is done, can you finish it off for me?"
+
+
+@pytest.mark.asyncio
+async def test_a_tail_that_opens_with_a_pronoun_is_never_quoted_as_a_title(boundary):
+    """Served 12-20 on beta: the reply was 'I couldn't find a to-do called "it off for
+    me?"'. The name is the words after "finish"; it names nothing. No not-found line:
+    the rows are shown and the pick is armed, and nothing is written."""
+    boundary["todos"].append(_todo("review the deployment plan"))
+    service = _service()
+    sid = _SID + "-2734"
+    result = await service.process_intent(message=_SERVED_2734, session_id=sid, user_id=_USER)
+    assert "it off for me" not in result.message
+    assert "couldn't find a to-do called" not in result.message
+    assert '"review the deployment plan"' in result.message  # the row is on the list shown
+    assert result.message.endswith(
+        "Which one should I complete? Say the number or the name, or 'never mind' "
+        "to leave them alone."
+    )
+    assert _wrote(boundary) == []
+    armed = service.workflow_offer_service.peek_pending_offer(sid, _USER)
+    assert armed["pending_action"]["verb"] == "complete"
+
+
+@pytest.mark.parametrize(
+    "name, leads",
+    [
+        ("it off for me?", True),
+        ("that one for me", True),
+        ("This", True),
+        ('"it"', True),
+        ("water the plants", False),
+        ("italian lesson", False),  # a word that only starts with the letters
+        ("the it ticket", False),  # a pronoun that is not the first word
+        ("", False),
+    ],
+)
+def test_leads_with_pronoun_reads_only_the_first_word(name, leads):
+    from services.intent_service.floor_write_ask import leads_with_pronoun
+
+    assert leads_with_pronoun(name) is leads
+
+
+@pytest.mark.asyncio
+async def test_a_pronoun_led_name_that_does_match_a_to_do_is_still_that_to_do(boundary):
+    """The pronoun test is consulted only when nothing matched: a to-do whose title
+    opens with such a word is found by name as before."""
+    boundary["todos"].append(_todo("it audit"))
+    service = _service()
+    result = await service.process_intent(
+        message="mark it audit as done", session_id=_SID + "-2734-named", user_id=_USER
+    )
+    assert result.message == 'Mark "it audit" as done? (yes/no)'
+    assert _wrote(boundary) == []
+
+
+@pytest.mark.asyncio
+async def test_a_plain_finish_of_a_named_to_do_still_reaches_its_confirm(boundary):
+    """Arch's pin (01MAAABJQNM13D4DKSHC3T3HN7): the pronoun test takes nothing from a
+    real name after "finish"."""
+    service = _service()
+    result = await service.process_intent(
+        message="finish the urgent task todo", session_id=_SID + "-2734-finish", user_id=_USER
+    )
+    assert result.message == 'Mark "urgent task" as done? (yes/no)'
+    assert _wrote(boundary) == []
+
+
+@pytest.mark.asyncio
+async def test_a_bare_pronoun_after_the_verb_is_not_quoted_either(boundary):
+    """ "finish it" names nothing: no 'to-do called "it"'."""
+    service = _service()
+    result = await service.process_intent(
+        message="can you finish it for me", session_id=_SID + "-2734-it", user_id=_USER
+    )
+    assert "couldn't find a to-do called" not in result.message
+    assert _wrote(boundary) == []
