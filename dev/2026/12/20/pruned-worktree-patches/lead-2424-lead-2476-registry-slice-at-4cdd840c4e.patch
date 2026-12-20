@@ -1,0 +1,13 @@
+diff --git a/services/intent_service/workflow_entries.py b/services/intent_service/workflow_entries.py
+index c16783a715..7128d47a24 100644
+--- a/services/intent_service/workflow_entries.py
++++ b/services/intent_service/workflow_entries.py
+@@ -1812,7 +1812,7 @@ _READ_QUERY_DESCRIPTIONS: dict[str, str] = {
+     # clause is pinned to the code that makes it true
+     # (tests/unit/services/intent_service/test_registry_plain_descriptions_2476.py).
+     "_handle_list_labels_query": (
+-        "List the labels a GitHub repository has; it only reads them (#2476)"
++        "List the labels a GitHub repository has (#2476)"
+     ),
+ }
+ 
