@@ -236,6 +236,10 @@ _GENERIC_ITEM_NOUNS = frozenset({"delete_item", "delete_items"})
 # ONLY together with CONFIRMED_CONTEXT_KEY — an unconfirmed intent never
 # carries a usable binding.
 RESOLVED_TODO_CONTEXT_KEY = "delete_todo_resolved"
+# Issue 2735 (Arch 01MAAABJQNM13D4DKSHC3T3HN7): on a GROUPED delete confirm ("Delete one
+# of your 3 …?"), the ids of the group's copies in list order, beside ``copies``. A
+# record armed before this key existed has none and binds nothing by ordinal.
+GROUP_COPY_IDS_KEY = "copy_ids"
 
 
 def is_delete_todo_action(action: Optional[str]) -> bool:
@@ -820,6 +824,9 @@ def _armed_line_delete(
     )
     if copies > 1:
         intent.context[RESOLVED_TODO_CONTEXT_KEY]["copies"] = copies
+        # Issue 2735: the group's copies by id, in list order, so an ordinal answer
+        # ("the second one") binds a copy by id (grouped_confirm_ordinal).
+        intent.context[RESOLVED_TODO_CONTEXT_KEY][GROUP_COPY_IDS_KEY] = [str(t.id) for t in line]
     return gate
 
 
