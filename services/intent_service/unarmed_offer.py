@@ -110,8 +110,27 @@ _OFFER_LEAD = r"(?:[\w'’]+(?:\s+[\w'’]+){0,2}\s*[—–:,-]\s*)?"
 _WIDE_OFFER_LEAD = r"(?P<wide_lead>.+?)(?:\s*[—–]\s*|\s+-\s+|,\s+)"
 _BARE_OFFER_LEAD = r"(?P<bare_lead>[\w'’]+(?:\s+[\w'’]+){0,2}\s+)"
 
+# Issue 2729 (Arch 2026-12-20, mail 01MA9YR3CX4SN0SV9TF7R6TXXV; census in
+# dev/2026/12/20/2729-offer-seam-census/): the sixth opener form, a CONFIRM. The floor
+# states the person's wish back in the second person and asks it as a question: 'To
+# confirm — you want to delete both "call mom" todos?' (served 12-20 after a delete
+# pick had released, nothing armed). The sentence must START with the wish: bare, after
+# "so", or after a lead of one to four words that ENDS in a dash, comma or colon. A lead
+# that begins with "if" is a condition, not a confirm, and stays out; so the seam's own
+# rewrite ("If you'd like me to X, just tell me directly — or Y?") and CXO's confirm
+# rewrite below are never re-read. Census: 3 matches over 1,458 distinct served
+# questions, each an unarmed floor confirm of a write; 0 counter-cases. A confirm is
+# never armed (Arch's condition a) and is rewritten whole, lead included.
+# It is one more branch of ``_OFFER_SENTENCE_RE`` (below), tried after the offer forms,
+# so every sentence those matched still matches them.
+_CONFIRM_OPENER = (
+    r"(?P<confirm>(?:(?!if\b)[\w'’]+(?:\s+[\w'’]+){0,3}\s*[—–:,]\s+|(?:so|and\s+so),?\s+)?"
+    r"you(?:\s+(?:still|really|just))?"
+    r"(?:\s+want|['’]d\s+like|\s+would\s+like)\s+(?:me\s+)?to)"
+)
+
 _OFFER_SENTENCE_RE = re.compile(
-    r"^(?:"
+    r"^(?:(?:"
     + _OFFER_LEAD
     + r"|"
     + _BARE_OFFER_LEAD
@@ -119,6 +138,8 @@ _OFFER_SENTENCE_RE = re.compile(
     + _WIDE_OFFER_LEAD
     + r")(?:"
     + "|".join(_OFFER_OPENERS)
+    + r")|"
+    + _CONFIRM_OPENER
     + r")\s+(?P<predicate>\S.*?)\s*\?$",
     re.IGNORECASE | re.DOTALL,
 )
@@ -143,6 +164,9 @@ class OfferSentence(NamedTuple):
     # subordinate clause ("Since you wanted ...", "Once it's set up"), which cannot
     # stand as a sentence, so it goes with the offer unless the turn failed a read.
     comma_lead: bool = False
+    # Issue 2729: a second-person confirm ("To confirm — you want to X?"). Never armed;
+    # rewritten whole by :func:`rewrite_confirm_sentence`.
+    confirm: bool = False
 
 
 _CLOSING_QUOTES = "\"”'’"
@@ -201,6 +225,20 @@ def detect_offer_questions(text: str) -> List[OfferSentence]:
             continue
         match = _OFFER_SENTENCE_RE.match(candidate)
         if not match:
+            continue
+        if match.group("confirm") is not None:
+            # Issue 2729: a second-person confirm; an open question is not one.
+            if not _is_open_question(candidate):
+                abs_start = start + lead
+                found.append(
+                    OfferSentence(
+                        start=abs_start,
+                        end=abs_start + len(candidate),
+                        sentence=candidate,
+                        predicate=match.group("predicate").strip(),
+                        confirm=True,
+                    )
+                )
             continue
         if match.group("bare_lead") is not None and _is_open_question(candidate):
             # Issue 2513: "Which one should I delete?" asks something in its own right.
@@ -668,6 +706,36 @@ def rewrite_widened_offer(offer: OfferSentence, *, read_failed: bool = False) ->
     return f"{lead}. {tail}" if tail else f"{lead}."
 
 
+# Issue 2729, CXO's words (mail 01MA9YR2SB424Q72DHK305N2QF): what a confirm is rewritten
+# to. Neither form asks anything, and neither says anything was or will be done.
+CONFIRM_REWRITE_PLAIN = "If you want that, say it as a plain command."
+CONFIRM_REWRITE_EXAMPLE = "If you want that, say it as a command, like '{verb} {title}'."
+# The verbs CXO named for the example form, read as the predicate's first word.
+_CONFIRM_EXAMPLE_VERBS = frozenset({"delete", "complete", "clear"})
+# A predicate about several items gets no example: "delete both ..." would meet the
+# delete cap (issue 2019), and a wrong example is worse than none (CXO).
+_CONFIRM_SEVERAL_WORDS = frozenset({"both", "all", "every", "each", "these", "those"})
+
+
+def rewrite_confirm_sentence(predicate: str) -> str:
+    """Issue 2729: the fixed sentence a second-person confirm is rewritten to.
+
+    The example form only when the predicate opens with delete, complete or clear,
+    carries exactly ONE quoted title, and names no several-items word; the verb and
+    the title are the sentence's own. Otherwise the plain form."""
+    words = [w.strip(".,!?;:()\"'‘’“”").lower() for w in predicate.split()]
+    quoted = [m.group("name").strip() for m in _QUOTED_NAME_RE.finditer(predicate)]
+    if (
+        words
+        and words[0] in _CONFIRM_EXAMPLE_VERBS
+        and len(quoted) == 1
+        and quoted[0]
+        and not (set(words) & _CONFIRM_SEVERAL_WORDS)
+    ):
+        return CONFIRM_REWRITE_EXAMPLE.format(verb=words[0], title=quoted[0])
+    return CONFIRM_REWRITE_PLAIN
+
+
 # The first word of a clause that asks something in its own right ("is there
 # something specific …?", "what would you rather …?"). A tail that starts with any
 # other word continues the offer's verb ("check across other repos?").
@@ -698,6 +766,8 @@ def _rewrite_preserving_open_question(offer: OfferSentence, *, read_failed: bool
     through instead would reopen the dead-end-"yes" hole for every offer
     phrased this way.
     """
+    if offer.confirm:
+        return rewrite_confirm_sentence(offer.predicate)  # issue 2729: CXO's fixed words
     if offer.widened:
         return rewrite_widened_offer(offer, read_failed=read_failed)
     head, sep, _ = offer.predicate.partition(", or ")
@@ -824,7 +894,13 @@ def enforce_armed_offers(
     if not offers:
         return text, 0
 
-    if not armed_offer and arm_offer is not None and len(offers) == 1 and not offers[0].widened:
+    if (
+        not armed_offer
+        and arm_offer is not None
+        and len(offers) == 1
+        and not offers[0].widened
+        and not offers[0].confirm  # issue 2729: a confirm is never armed
+    ):
         armed_text = _try_arm(
             text,
             offers[0],
