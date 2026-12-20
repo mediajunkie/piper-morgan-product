@@ -55,6 +55,7 @@
   5. The rest.
 - Each family is one commit. It names the scope chosen per site and why (committing or not), and lowers the ceiling.
 - After each family lands, staging runs; HOST reads the auth family.
+- **As built, 12-20 (Arch's rulings in `decisions.log`, 2026-12-20):** the detector is `scripts/check_session_scope_fresh_calls.py`. It counts uses from the syntax tree, 94 at introduction, not lines. Sites move to `session_scope_no_autocommit()` and keep their own commit. Pre-serve `asyncio.run` sites stay on the fresh scope and are listed with reasons in `scripts/session_scope_fresh_exemptions.json`. Order after the dependencies family: web routes, Slack, the rest, auth and the token blacklist last.
 
 **Step 4: delete.** When the count is 0, `session_scope_fresh()` and `_create_fresh_engine_and_session()` are deleted with skill `delete-module-safely`, along with the hand `db.initialize()` calls. Step 0's event stays as a guard. Its count must stay 0 in the suite, which is pinned as a test.
 
