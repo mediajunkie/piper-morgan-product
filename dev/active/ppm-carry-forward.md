@@ -91,7 +91,7 @@ each issue before placing. State the denominator when reporting.
   - 2159 needs xian's counts by Tue 12-22.
   - 2572 needs xian's read of the headline.
   - 2577 needs a real rollback, on xian's card.
-- **Packet 2063:** draft 16 is ready for counsel; the send is xian's step through Exec. /privacy website issue 59 (opt-in banner) has no clock.
+- **Packet 2063:** draft 16 is ready, but xian has no counsel lined up (12-17). PPM's options card `docs/internal/planning/2063-review-options-card-2026-12-20.md` went to Exec 12-20 (01MAA3VE9B; recommend a flat-fee privacy attorney, four questions, fixed quote first). After xian picks, PPM writes the cover email and scope paragraph; HOST's custody part goes to Exec. /privacy website issue 59 (opt-in banner) has no clock.
 - **Thu 12-24:** sprint 5's set (weigh 2704) and the board checkbook; re-read the sprint-4 items under the early-warning rule.
 - **xian items via Exec:** 2439 wording; the Iteration field; 2267's steps; the 2683 turn; HOST's caps proposal (01MA8F8E4D).
 - **Lessons 12-19:**
