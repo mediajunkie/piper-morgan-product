@@ -179,7 +179,7 @@ class AsyncSessionFactory:
 
     @staticmethod
     @asynccontextmanager
-    async def read_scope() -> AsyncIterator[AsyncSession]:
+    async def session_scope_no_autocommit() -> AsyncIterator[AsyncSession]:
         """A session on the global engine that NEVER commits (issue 2582 step 2).
 
         ``session_scope()`` commits on a clean exit (contract 1193). ``session_scope_fresh()``
