@@ -111,6 +111,30 @@ _SITES: Tuple[ConsequentialSite, ...] = (
         ),
     ),
     ConsequentialSite(
+        # Issue 2547: the spending-limit lines of a reply, shown to the sender alone
+        # (chat.postEphemeral) when the conversation is not a direct message. Hidden
+        # from the person's "what changed" list: it is part of the reply that the
+        # ``slack.response.individual`` row already stands for, and counting it would
+        # show one reply as two actions. The row holds the channel and the sender's
+        # Slack member id, never the text (HOST 01MA8EZC1J1D8AWMJE5814F232).
+        key="slack.response.sender_only",
+        phrase="send you a private note in Slack",
+        done="Sent you a private note in Slack",
+        user_visible=False,
+        module="services/integrations/slack/response_handler.py",
+        function="SlackResponseHandler._send_to_sender_only",
+        client_method="send_ephemeral",
+        family=SLACK,
+        proactive=False,
+        hard_to_reverse=True,
+        instrumented=True,
+        credits_note=(
+            "False: sends lines the turn already produced, through "
+            "SlackIntegrationRouter.send_ephemeral; no LLM call in the body. Checked "
+            "2026-12-19."
+        ),
+    ),
+    ConsequentialSite(
         key="slack.response.consolidated",
         phrase="reply in Slack",
         done="Replied in Slack",
