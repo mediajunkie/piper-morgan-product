@@ -272,6 +272,15 @@ async def test_with_no_slack_member_id_for_the_sender_nothing_private_is_sent_an
 
 
 @pytest.mark.asyncio
+async def test_with_no_slack_client_the_private_send_reports_not_sent_and_writes_no_row(audit):
+    """Nothing was attempted, so there is no send to record."""
+    handler = _handler()
+    handler.slack_client = None
+    assert await handler._send_to_sender_only(WARNING_83, _context()) is False
+    assert audit == []
+
+
+@pytest.mark.asyncio
 async def test_recorded_lines_missing_from_the_reply_post_it_as_it_is(audit):
     """Arch (01MA8ETT3B8RA9XKQ9WJ6TBXR6): if a later step changed the text and the lines
     are not in it, nothing leaks; the reply is posted and no ephemeral is sent."""

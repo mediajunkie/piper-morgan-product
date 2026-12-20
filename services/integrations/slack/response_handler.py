@@ -1149,10 +1149,16 @@ class SlackResponseHandler:
 
         channel = slack_context.get("channel_id")
         sender = slack_context.get("user_id")
-        if not channel or not _looks_like_slack_member_id(sender):
+        client = self.slack_client
+        if (
+            client is None
+            or not channel
+            or not isinstance(sender, str)
+            or not _looks_like_slack_member_id(sender)
+        ):
             self.logger.error(
-                "slack_sender_only_not_sent_2547: no channel or no Slack member id for "
-                "the sender; nothing posted, the sender gets no line this turn"
+                "slack_sender_only_not_sent_2547: no Slack client, no channel or no Slack "
+                "member id for the sender; nothing posted, the sender gets no line this turn"
             )
             return False
 
@@ -1166,7 +1172,7 @@ class SlackResponseHandler:
             "credits_spent": False,
         }
         try:
-            response = await self.slack_client.send_ephemeral(
+            response = await client.send_ephemeral(
                 channel=channel,
                 user=sender,
                 text=text,
