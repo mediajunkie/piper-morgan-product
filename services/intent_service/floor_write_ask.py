@@ -66,6 +66,17 @@ def unmark_floor_category_write(intent: Any) -> None:
         intent.context.pop(FLOOR_WRITE_MARK_KEY, None)
 
 
+def leads_with_pronoun(name: str) -> bool:
+    """Issue 2734: the captured name's first word is a pronoun ("it off for me?",
+    "that one for me"). Such a name points at something said elsewhere; it is not a
+    title to quote back. The pronoun set is the handler's own (``_PRONOUN_TARGET_HEADS``)."""
+    from services.intent_service.todo_handlers import _PRONOUN_TARGET_HEADS
+
+    words = [w.strip(".,!?;:\"'“”‘’") for w in (name or "").lower().split()]
+    words = [w for w in words if w]
+    return bool(words) and words[0] in _PRONOUN_TARGET_HEADS
+
+
 def complete_not_found_statement(name: str) -> str:
     """CXO's words (11-06 11:28), verbatim: a named complete that matches nothing."""
     return (
@@ -169,7 +180,12 @@ async def complete_todo_write_ask(request: Any) -> Any:
             matches = resolve_named_todo_target(named, todos)
             if len(matches) == 1:
                 row = matches[0]
-            elif not matches:
+            elif not matches and not leads_with_pronoun(named):
+                # Issue 2734: "…can you finish it off for me?" gave the name "it off for
+                # me?", the tail after the verb, and the reply quoted it as a to-do the
+                # person never named. A name that opens with a pronoun and matches no
+                # open to-do names nothing: no not-found line; the ask below shows the
+                # rows and asks which. Plain words on the captured name, no new pattern.
                 missed_name = named
 
     if row is not None:
