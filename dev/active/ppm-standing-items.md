@@ -69,6 +69,7 @@ No Comms kickoff memo as of last check — status unknown, unverified.
 *Duty-cycle: drain in priority order until blocked or empty. Rewrite this file each fire.*
 
 - ~~**key: 2622-feedback-context**~~ **CLOSED 2026-12-13** (the counts line read 0; 2622 comment of 12-12; log 12-13) · **Filed**: 2026-12-11 · Trigger: xian's `beta_counts_names_only` output (Exec card, Lead 01M9KY5VSD). If `feedback.conversation_context_not_empty` > 0, place a plan line for that column before 2622 closes.
+- **key: goal-miss-early-warning** · **Filed**: 2026-12-19 · Standing, recurring (xian via Exec 01MA8DG2JN). Trigger: any read showing a sprint goal heading for a miss (every board check, and any fire that sees it). Action: tell Exec the same hour (the goal, why, what would change it); don't wait for the weekly review. First read 12-19: asked Lead 01MA8DRSVF about 2547, 2572, 2577 and 2582; 2159 is moving.
 - **key: epic-close-0.9.x** · **Filed**: 2026-12-12 · Standing, recurring. Trigger: a Production epic closes (all its acceptance met, the epic issue closed). Action: mail Exec, labelled a decision for xian, asking whether this completion merits a third-digit release (v0.9.1.0 and up). The regular cadence stays v0.9.0.n at each sprint close (xian 12-12, Exec 01M9PF9XX7, 01M9PDE6MF).
 
 | graph-writer-or-retire | DONE 12-18: out of Production, 2714 in Fast Follow; OWED-CLOSED. PPM decides whether the knowledge graph gets a designed writer or its read routes retire (key: graph-writer-or-retire) | trigger: Arch's learning plan arrives | 2026-12-18 |
