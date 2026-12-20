@@ -21,7 +21,7 @@
   - 2577: a real rollback when Q&A is clear (Lead sends the card after the 2582 read on 12-20).
 - **Next with him, in order:**
   1. The 12-30 title (1 "It Works on My Prompt", 2 "Tested on the Boss", 3 keep "Measure the Prompt Your Users Get"). Relay to Comms with a decisions.log line.
-  2. The counts sitting: about 23 lines, 20 to 30 minutes, needed by Tue 12-22 for 2159. The 2580 line may be dead (asked Lead 01MA8F776W).
+  2. The counts sitting: about 23 lines, 20 to 30 minutes, needed by Tue 12-22 for 2159. The 2580 line is still needed (Lead 01MA8FH5X5).
   3. The OpenAI sitting: Terms finding 3, plus 2547's decline screen. Otherwise PPM splits the decline out on Tue.
   4. 2267 sign-in check. 5. 2683 turn. 6. 2572 Usage page headline (Web isn't an admin).
   7. Send the packet to counsel (card). 8. HOST's spend numbers when they arrive.
