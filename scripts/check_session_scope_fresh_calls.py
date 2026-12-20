@@ -14,6 +14,12 @@ a function definition, not a reference, so it is not counted. Comments and docst
 are not counted: a line count would move when a comment is edited (Arch, mail
 01MAAF66KM8SAZ2TJTPA73W2M8).
 
+Two more forms are uses, so the number cannot fall without a site moving (HOST, mail
+01MAAM2E2QKZ64Z74PQYJ1HZMP; Arch, mail 01MAAM5JENYXMN863Z651VST32):
+- an import alias: after ``from x import session_scope_fresh as y``, each ``y`` name in
+  that file (the import line itself is not a reference, as before);
+- a string constant equal to the name, as in ``getattr(obj, "session_scope_fresh")``.
+
 Usage:
     scripts/check_session_scope_fresh_calls.py            # the uses, one per line
     scripts/check_session_scope_fresh_calls.py --count    # the number only
@@ -57,6 +63,29 @@ def _enclosing(tree: ast.AST) -> Dict[int, str]:
     return owner
 
 
+def uses_in_source(source: str) -> List[Tuple[int, str]]:
+    """Every use in one file's source as (line, enclosing function)."""
+    tree = ast.parse(source)
+    owner = _enclosing(tree)
+    aliases = {
+        alias.asname
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+        if alias.name == NAME and alias.asname and alias.asname != NAME
+    }
+    found: List[Tuple[int, str]] = []
+    for node in ast.walk(tree):
+        hit = (
+            (isinstance(node, ast.Attribute) and node.attr == NAME)
+            or (isinstance(node, ast.Name) and (node.id == NAME or node.id in aliases))
+            or (isinstance(node, ast.Constant) and node.value == NAME)
+        )
+        if hit:
+            found.append((node.lineno, owner.get(node.lineno, "<module>")))
+    return found
+
+
 def uses() -> List[Tuple[str, int, str]]:
     """Every use as (repo-relative file, line, enclosing function), sorted."""
     found: List[Tuple[str, int, str]] = []
@@ -65,15 +94,8 @@ def uses() -> List[Tuple[str, int, str]]:
             source = path.read_text(encoding="utf-8")
             if NAME not in source:
                 continue
-            tree = ast.parse(source)
-            owner = _enclosing(tree)
             rel = str(path.relative_to(REPO_ROOT))
-            for node in ast.walk(tree):
-                hit = (isinstance(node, ast.Attribute) and node.attr == NAME) or (
-                    isinstance(node, ast.Name) and node.id == NAME
-                )
-                if hit:
-                    found.append((rel, node.lineno, owner.get(node.lineno, "<module>")))
+            found.extend((rel, line, fn) for line, fn in uses_in_source(source))
     return sorted(found)
 
 
