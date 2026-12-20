@@ -472,6 +472,7 @@ def render_pick_question(
     labels: Optional[List[int]] = None,
     none_overdue: bool = False,
     overdue_subset: bool = False,
+    tail: Optional[str] = None,
 ) -> str:
     """The armed ask: the candidates numbered with their titles, then how to
     answer — and the #1920 exit ("never mind") so the user learns they can
@@ -491,7 +492,8 @@ def render_pick_question(
         head = f"Which {_word(noun)} should I {verb}?"
     numbers = list(labels) if labels else list(range(1, len(texts) + 1))
     items, sep = numbered_pick_lines(numbers, texts)  # issue 2736: kept numbers stay visible
-    tail = "Say the number or the name, or 'never mind' to leave them alone."
+    # ``tail`` (issue 2735, CXO): a pick over copies of one title offers the number only.
+    tail = tail or "Say the number or the name, or 'never mind' to leave them alone."
     if more:
         tail = f"(+{more} more — say 'show my to-dos' for the full list.) " + tail
     # #2002: the chat page renders replies as Markdown (marked). A line that
@@ -522,6 +524,7 @@ def _pick_offer(
     line_ids: Optional[List[List[str]]] = None,
     labels: Optional[List[int]] = None,
     overdue_subset: bool = False,
+    due_words: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """The #846 record: the rendered candidates bound at ARM time (ids +
     texts in the order shown, #1665) plus each one's due timestamp so "the
@@ -557,6 +560,11 @@ def _pick_offer(
     }
     if overdue_subset:
         record["pending_action"]["pick_overdue_subset"] = True
+    if due_words:
+        # Issue 2735: a pick over the copies of one title. Each candidate's date words
+        # stay on the record through every re-arm, so a re-ask keeps the number-only
+        # tail and the copy picked after it still gets its dated confirm.
+        record["pending_action"]["pick_due_words"] = list(due_words)
     return record
 
 
@@ -1048,6 +1056,32 @@ async def handle_delete_todo_pick_turn(
     from services.intent_service.reminder_clear import answer_day
 
     user_today, user_zone = await answer_day(user_id or payload.get("user_id"), noun)
+    # Issue 2735: "the overdue one" on a delete pick with grouped lines is resolved over
+    # every copy, by id (overdue_copy_narrowing). None: this turn goes on as before.
+    from services.intent_service.overdue_copy_narrowing import (
+        NUMBER_ONLY_TAIL,
+        PICK_DUE_WORDS_KEY,
+        narrow_overdue_copies,
+    )
+    from services.intent_service.reminder_clear import _asks_for_overdue as _asks_overdue
+
+    kept_due_words = payload.get(PICK_DUE_WORDS_KEY) or None
+    kept_tail = NUMBER_ONLY_TAIL if kept_due_words else None
+
+    if verb == VERB_DELETE and _asks_overdue(text):
+        narrowed = await narrow_overdue_copies(
+            payload,
+            ids=ids,
+            texts=texts,
+            labels=labels,
+            session_id=session_id,
+            user_id=user_id,
+            intent_service=intent_service,
+            user_today=user_today,
+            user_zone=user_zone,
+        )
+        if narrowed is not None:
+            return narrowed
     multi = [
         i
         for i in _multi_pick_indices(text, texts, due_iso, labels, noun, user_today, user_zone)
@@ -1087,6 +1121,7 @@ async def handle_delete_todo_pick_turn(
                 line_ids=payload.get("pick_line_ids"),
                 labels=payload.get("pick_labels"),
                 overdue_subset=subset_pick,
+                due_words=kept_due_words,
             ),
             user_id=user_id,
         )
@@ -1175,6 +1210,7 @@ async def handle_delete_todo_pick_turn(
                 line_ids=payload.get("pick_line_ids"),
                 labels=labels,
                 overdue_subset=subset_pick,
+                due_words=kept_due_words,
             ),
             user_id=user_id,
         )
@@ -1228,6 +1264,7 @@ async def handle_delete_todo_pick_turn(
                 line_ids=payload.get("pick_line_ids"),
                 labels=labels,
                 overdue_subset=subset_pick,
+                due_words=kept_due_words,
             ),
             user_id=user_id,
         )
@@ -1266,6 +1303,24 @@ async def handle_delete_todo_pick_turn(
                 payload,
                 intent_service,
             )
+        if subset_pick:
+            # Issue 2735 (CXO): a grouped line picked from the overdue subset is
+            # narrowed to its overdue copies; a single row binds below as before.
+            narrowed = await narrow_overdue_copies(
+                payload,
+                ids=ids,
+                texts=texts,
+                labels=labels,
+                session_id=session_id,
+                user_id=user_id,
+                intent_service=intent_service,
+                user_today=user_today,
+                user_zone=user_zone,
+                only_line=idx,
+            )
+            if narrowed is not None:
+                return narrowed
+        due_words = payload.get(PICK_DUE_WORDS_KEY) or []
         return await _arm_bound_delete(
             ids[idx],
             texts[idx],
@@ -1276,6 +1331,8 @@ async def handle_delete_todo_pick_turn(
             payload,
             intent_service,
             copies=copies[idx] if idx < len(copies) else 1,
+            copy_ids=_line_copy_ids(payload, idx, len(ids)),
+            due=due_words[idx] if idx < len(due_words) else "",
         )
 
     # Issue 2729 (Arch 01MA9XTTWMPW5Z1RP9YK6PP17T; CXO 01MA9XX0CT7H4YG8NVXGAQJTAG):
@@ -1307,7 +1364,9 @@ async def handle_delete_todo_pick_turn(
     # two" — is 'none' too; that one takes the ordinary re-ask below.)
     quoted = _quoted_name(text)
     if status == "none" and quoted:
-        question = render_pick_question(noun, shown_texts, 0, verb=verb, labels=labels)
+        question = render_pick_question(
+            noun, shown_texts, 0, verb=verb, labels=labels, tail=kept_tail
+        )
         intent_service.workflow_offer_service.set_pending_offer(
             session_id,
             _pick_offer(
@@ -1325,6 +1384,7 @@ async def handle_delete_todo_pick_turn(
                 line_ids=payload.get("pick_line_ids"),
                 labels=payload.get("pick_labels"),
                 overdue_subset=subset_pick,
+                due_words=kept_due_words,
             ),
             user_id=user_id,
         )
@@ -1387,6 +1447,7 @@ async def handle_delete_todo_pick_turn(
         verb=verb,
         labels=labels,
         none_overdue=_none_overdue(text, due_iso, noun, user_today, user_zone),
+        tail=kept_tail,
     )
     intent_service.workflow_offer_service.set_pending_offer(
         session_id,
@@ -1405,6 +1466,7 @@ async def handle_delete_todo_pick_turn(
             line_ids=payload.get("pick_line_ids"),
             labels=payload.get("pick_labels"),
             overdue_subset=subset_pick,
+            due_words=kept_due_words,
         ),
         user_id=user_id,
     )
@@ -1429,6 +1491,7 @@ def _arm_overdue_subset_pick(
     session_id: Optional[str],
     user_id: Optional[str],
     intent_service: Any,
+    due_by_index: Optional[Dict[int, Optional[str]]] = None,
 ) -> Dict[str, Any]:
     """Issue 2729: re-arm the pick over the ``subset`` positions (the overdue rows),
     every field of the record carried by index (as the #2318 capped pick does), each
@@ -1457,7 +1520,9 @@ def _arm_overdue_subset_pick(
             noun,
             [ids[i] for i in subset],
             sub_texts,
-            [rec_due[i] if i < len(rec_due) else None for i in subset],
+            # Issue 2735: a grouped line's overdue copy may not be its first; the subset
+            # record carries that copy's due date, so the line still reads as overdue.
+            [(due_by_index or {}).get(i, rec_due[i] if i < len(rec_due) else None) for i in subset],
             payload.get("original_message") or "",
             question,
             reasked=False,  # a fresh pick for the release rule
@@ -1608,6 +1673,15 @@ async def _clear_bound(
     }
 
 
+def _line_copy_ids(payload: Dict[str, Any], idx: int, n: int) -> Optional[List[str]]:
+    """Issue 2735: the ids of line ``idx``'s copies, from the pick's ``pick_line_ids``
+    (one list per candidate). None when the record carries no such list."""
+    lines = payload.get("pick_line_ids") or []
+    if len(lines) != n or not 0 <= idx < n:
+        return None
+    return [str(i) for i in lines[idx]]
+
+
 async def _arm_bound_delete(
     todo_id: str,
     text: str,
@@ -1618,10 +1692,18 @@ async def _arm_bound_delete(
     payload: Dict[str, Any],
     intent_service: Any,
     copies: int = 1,
+    copy_ids: Optional[Sequence[str]] = None,
+    due: str = "",
+    question: Optional[str] = None,
 ) -> Dict[str, Any]:
     """A bound pick → the #1666 title-bound confirm, row bound BY ID. The
     row is re-read first: a pick that names a row gone since the ask gets
-    the #1987 didn't-find line, nothing armed."""
+    the #1987 didn't-find line, nothing armed.
+
+    Issue 2735: ``copy_ids`` are the copies an ordinal answer to a grouped confirm
+    may name, in list order (the whole group, or its overdue copies after "the overdue
+    one"), stored on the record; ``due`` is the one-row confirm's date words;
+    ``question`` replaces the grouped confirm's words (CXO's "one of your 2 overdue …")."""
     from services.intent_service.destructive_confirm import _armed_todo_delete
     from services.intent_service.todo_handlers import _delete_confirm_question
 
@@ -1673,7 +1755,11 @@ async def _arm_bound_delete(
     # Issue 2046: one confirm form on every leg. ``noun`` here scopes the
     # CANDIDATES ("todo" = every active row); the COPY noun is the user's
     # own word — "reminder" unless they said "to-do".
-    from services.intent_service.reminder_copy import copy_noun, delete_summary_phrase
+    from services.intent_service.reminder_copy import (
+        copy_noun,
+        delete_confirm_question,
+        delete_summary_phrase,
+    )
 
     copy = "reminder" if noun == "reminder" else copy_noun(original_message)
     if copies > 1:
@@ -1681,15 +1767,26 @@ async def _arm_bound_delete(
         # #2019 cap holds, so the confirm deletes exactly this one row.
         from services.intent_service.todo_handlers import grouped_delete_confirm_question
 
-        question = grouped_delete_confirm_question(row.text, copies, copy)
+        question = question or grouped_delete_confirm_question(row.text, copies, copy)
     else:
-        question = _delete_confirm_question([row.text], [], copy)
+        question = (
+            delete_confirm_question(row.text, copy, due=due)
+            if due
+            else _delete_confirm_question([row.text], [], copy)
+        )
     summary = delete_summary_phrase(row.text, copy)
     gate = _armed_todo_delete(intent, row, position, question=question, summary=summary, noun=copy)
     if copies > 1:
-        from services.intent_service.destructive_confirm import RESOLVED_TODO_CONTEXT_KEY
+        from services.intent_service.destructive_confirm import (
+            GROUP_COPY_IDS_KEY,
+            RESOLVED_TODO_CONTEXT_KEY,
+        )
 
         intent.context[RESOLVED_TODO_CONTEXT_KEY]["copies"] = copies
+        if copy_ids and len(copy_ids) > 1:
+            intent.context[RESOLVED_TODO_CONTEXT_KEY][GROUP_COPY_IDS_KEY] = [
+                str(i) for i in copy_ids
+            ]
     confirmation = gate.offer
     assert confirmation is not None  # _armed_todo_delete always arms (the offer leg)
     intent_service.workflow_offer_service.set_pending_offer(
@@ -1821,8 +1918,15 @@ async def run_clarify_delete_todo_pick_workflow(
     noun = payload.get("noun") or "todo"
     verb = payload.get("verb") or VERB_DELETE
     texts = payload.get("pick_display") or payload.get("pick_texts") or []
+    from services.intent_service.overdue_copy_narrowing import NUMBER_ONLY_TAIL
+
     question = "Just so I get it right:\n" + render_pick_question(
-        noun, texts, 0, verb=verb, labels=payload.get("pick_labels")
+        noun,
+        texts,
+        0,
+        verb=verb,
+        labels=payload.get("pick_labels"),
+        tail=NUMBER_ONLY_TAIL if payload.get("pick_due_words") else None,
     )
     intent_service.workflow_offer_service.set_pending_offer(
         session_id,
