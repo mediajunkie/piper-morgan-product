@@ -138,4 +138,10 @@ each issue before placing. State the denominator when reporting.
 - 2063 packet: PW27 moves to BACKED on Web's served read of /privacy (xian's go 01MA8ACR3D; Web pushes website `e8ae559`). DPAs and SCC are backed, with the condition that Vercel stays on Pro (PW33). support@ is answered (xian is its one reader). Still pending: xian's word on the 14 days (Exec asked).
 - Thu 12-24: sprint 5's set (weigh 2704) and the board checkbook.
 - xian items via Exec: the 1.0 scope line; 2439 wording; the Iteration field; 2267's steps; the 2683 turn.
+- 18:33 WORK additions:
+  - **1.0 scope ruled** (xian 12-19): the nine are in milestone 9; 0.9.1's set is marked in the plan; the 27 out-list issues are in Fast Follow. Total 390. Map v440 `1797728499-4315`.
+  - 2725 closed and marked; 2726 placed.
+  - Packet draft 16 is ready for counsel; Exec cards the send. Finding 2 is decided opt-in; website issue 59 has no clock.
+  - Sprint 4 early warning sent (01MA8EJVJZ). 2547's split trigger is Lead's Mon 12-21 read. 2572 needs xian's read. 2159 needs the counts by Tue 12-22. 2577 needs a real rollback on xian's card.
+  - Standing item `goal-miss-early-warning` added.
 
