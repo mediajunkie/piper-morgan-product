@@ -206,6 +206,67 @@ def _split_sentences(text: str) -> List[Tuple[int, int]]:
     return spans
 
 
+# Issue 2737 (CXO 01MAA9VSVH18EMYEQTQNN0FZSP; family ruled by Arch
+# 01MAAABJQNM13D4DKSHC3T3HN7): a question that is a bare destructive command, written by
+# the floor's model with nothing armed. Served 2026-12-20, twice, after "the first one"
+# answered a grouped delete confirm: `Delete the first "call mom" (overdue, due
+# 2026-12-19)?` and `To confirm — delete the first "web temp dup" todo?`; a yes to the
+# second reached nothing. Census (dev/2026/12/20/2737-bare-destructive-question-census):
+# 462 files, 38 verb-led questions, none of them the floor model's; 37 are code's own
+# armed questions in handler replies, which never pass this seam, and by their words
+# they cannot be told from the model's. Only the armed state separates them, and an
+# armed turn passes this seam unchanged (``enforce_armed_offers``).
+# Plain string tests, as issue 2732's are: no new pattern.
+BARE_DESTRUCTIVE_VERBS = frozenset(
+    {"delete", "remove", "clear", "complete", "archive", "cancel", "erase", "mark"}
+)
+# Longest first, so "just to confirm" is not read as "just …".
+_BARE_DESTRUCTIVE_LEADS = ("just to confirm", "to confirm", "and", "ok", "so")
+_BARE_DESTRUCTIVE_LEAD_PUNCTUATION = " \t—–-:,"
+# What must follow the verb (Arch): a determiner, a quoted title or a number. Keeps an
+# ordinary question that happens to open with one of the verbs ("Clear so far?",
+# "Complete?") out of the family.
+_BARE_DESTRUCTIVE_NEXT = frozenset(
+    {"the", "your", "that", "this", "these", "those", "all", "one", "both"}
+)
+YES_NO_MARKER = "(yes/no)"
+_OPENING_QUOTES = "\"'‘“"
+
+
+def bare_destructive_predicate(sentence: str) -> Optional[str]:
+    """Issue 2737: the command inside a bare destructive question, or None.
+
+    ``sentence`` is one sentence with its leading decoration already stripped. It is in
+    the family when it ends in ``?`` and, after at most two of the leads ("to confirm",
+    "just to confirm", "so", "and", "ok", each with or without a dash, colon or comma),
+    its first word is one of ``BARE_DESTRUCTIVE_VERBS`` and its second is a determiner,
+    opens a quoted title, or starts with a digit. Returns the words from the verb on,
+    without the question mark."""
+    body = (sentence or "").strip().rstrip("*_`").rstrip()
+    if not body.endswith("?"):
+        return None
+    body = body[:-1].rstrip()
+    for _ in range(2):
+        low = body.lower()
+        for lead in _BARE_DESTRUCTIVE_LEADS:
+            if low.startswith(lead) and len(low) > len(lead) and not low[len(lead)].isalnum():
+                body = body[len(lead) :].lstrip(_BARE_DESTRUCTIVE_LEAD_PUNCTUATION)
+                break
+        else:
+            break
+    words = body.split()
+    if len(words) < 2 or words[0].lower() not in BARE_DESTRUCTIVE_VERBS:
+        return None
+    following = words[1]
+    if (
+        following.lower().strip(".,;:") in _BARE_DESTRUCTIVE_NEXT
+        or following[0] in _OPENING_QUOTES
+        or following[0].isdigit()
+    ):
+        return body
+    return None
+
+
 def detect_offer_questions(text: str) -> List[OfferSentence]:
     """Find every offer-shaped question in ``text``.
 
@@ -225,6 +286,28 @@ def detect_offer_questions(text: str) -> List[OfferSentence]:
             continue
         match = _OFFER_SENTENCE_RE.match(candidate)
         if not match:
+            # Issue 2737: a bare destructive command asked as a question is a confirm
+            # too ("Delete the first "call mom" …?"). Never armed; rewritten whole.
+            bare = bare_destructive_predicate(candidate)
+            if bare is not None:
+                abs_start = start + lead
+                abs_end = abs_start + len(candidate)
+                # The model can copy code's "(yes/no)" after its own question. With
+                # nothing armed that marker invites the same dead yes; it goes with
+                # the question.
+                after = text[abs_end:]
+                marker = after.lstrip(" ")
+                if marker.lower().startswith(YES_NO_MARKER):
+                    abs_end += len(after) - len(marker) + len(YES_NO_MARKER)
+                found.append(
+                    OfferSentence(
+                        start=abs_start,
+                        end=abs_end,
+                        sentence=candidate,
+                        predicate=bare,
+                        confirm=True,
+                    )
+                )
             continue
         if match.group("confirm") is not None:
             # Issue 2729: a second-person confirm; an open question is not one.
