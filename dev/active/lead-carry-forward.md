@@ -2,18 +2,23 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/19/2026-12-19-0647-lead-code-log.md`.
 
-## State at 12-19 18:10 PST
+## State at 12-19 19:28 PST
 
 **Served on beta: `5d92eb1766`** since 16:47 PT 12-19. **No promotion before the 06:46 fire on 12-20**: the second `/health` read for 2582 (uptime under `services.uptime_seconds`, at least 8 hours after the first at 16:47:48 PST) comes first.
 
-**On main, not promoted:** `0a4e809f8a` (degradation tests post in one fixed session; test-only). Read its CI at the next wake.
+**On main, not promoted:** `0a4e809f8a` (degradation tests, test-only), `c40fe33fb2` (2547 Slack sender-only lines), `9d97296398` (a direct message is known only by a `D` channel id). Main's CI read 14 of 14 green at 19:07 with a Tests run for `9d97296398`.
 
-**In my hands, in order:**
-- **Slack sender-only lines (2547).** Branch `lead/2547-slack-sender-only`, tip `d8255994f2`, in `../lead-2696`. All reads in: Arch PASS 01MA8K70ACQMX7265ZDRBV6H6E (the `Arch-Review:` id), HOST custody PASS 01MA8K97FBDG87F7MX62MGRTDH (the `Custody-Read:` id), CXO keeps the two phrases 01MA8K5XZK1T69RDC3DFA076MT. **Condition: the full run on the tip is green** (task b7oc3vyq4, output `slack_full3.out` in the scratch folder, ends with `exit=N`). Then one squash on a branch from origin/main, `check_custody_trailer.py`, push, landing mail quoting the verdict line and naming the DM pin (`test_only_a_direct_message_is_treated_as_private`).
-- **Follow-up right after that landing:** remove the unused `is_dm is True` branch from `_is_direct_message` (nothing in `services/` or `web/` writes `is_dm` into the Slack context; a wrong True would post lines publicly). Handler change, so HOST and Arch read it.
-- **Decline screen (2547 with 2567's example).** Candidate `a64feb2cc6` on `lead/2547-decline-screen` in `../lead-spend` (wip; its tests not run). PLANNED for the Anthropic half is with HOST: 01MA8KB8THV6RTQBCNYTGWHG50 (456 calls, cap $5.00). **No call before HOST's GO.** Request files are in the scratch folder `decline-screen/`; if the scratch folder is gone, re-render (commands in the log; hashes in `dev/2026/12/19/2547-decline-screen/request-files.sha256.txt`). After the Anthropic ACTUAL: OpenAI's own PLANNED (240 calls, cap $3.20, `neutral` base only, fresh ledger read).
-- Still to build for the decline: three corpus rows and the 2567 row (ask Arch which corpus and what expectation, in the ACTUAL), the row-count pins, the `CATEGORY_TEACHING` line with the ACTUAL id, the floor-prompt equality test run, the landing squash with `Arch-Review:` and `Custody-Read:` (ceiling 38 to 39; the subject names the raise).
-- **Monday 12-21 evening:** tell PPM whether the decline lands by 12-24 (PPM moves it out of 2547 otherwise).
+**In my hands: the 2547 decline screen (with 2567's example).**
+- First Anthropic run: the candidate missed Arch's bar (ACTUAL 01MA8PMF5RDRCYHK17P8GDA6Z6; $3.74). Arch's ruling: 01MA8Q1RRZ31K21C30K5870EZE, then 01MA8QK49F799QQN6M22SXFBC7.
+- Candidate branch `lead/2547-decline-screen` in `../lead-spend`, wip, not pushed, tip `a44e10c0e0`: the two example lines, the second line "make my limit $40 a month", the verb-step and `router_none_stands` exemptions for curated decline keys, pins (incl. `update_status`). Its intent-service, enforcement and ratchet run fails only the two pins meant to fail until the screen passes (the 2413 request-hash pin, the vocabulary lint).
+- **PLANNED for the second run is with HOST: 01MA8QW8JQWY2TFTZK0TZZZ8A4** (two stages, cap $4.60). **No call before HOST's GO.**
+- **Stage 1 (18 calls, cap $0.25):** `classifier_rendered.py send <scratch>/decline-screen/send-split.jsonl --out …/results-split.jsonl --max-usd 0.20`, then `router_sync.py --max-usd 0.05 --samples 6 --phrase "what's due this week?"` from main's tree. Launch form: memory `reference_keyed_measurement_run_launch_line`. ACTUAL to HOST and Arch.
+- **Stage 2 (456 calls, cap $4.35) renders only after Arch has read stage 1.** Full shape on the three-line candidate. Don't start it if it can't finish before midnight Pacific (35 minutes last time); tell HOST.
+- If the scratch folder is gone: re-render stage 1 by inserting one example line each into the control request for "what's due this week?" on `neutral` (method in the log, 19:18 entry).
+- OpenAI half: held until the candidate is final; its own PLANNED, $4.1076 of the month left.
+- Landing, once it passes: one squash with `Arch-Review:` and `Custody-Read:`; ceiling 38 to 39 named in the subject; the 2413 hash pin's value moves with the screen ids in its docstring and the subject says so; the body names the `update_status` effect; three corpus rows and the 2567 row (which corpus: still to ask Arch); `CATEGORY_TEACHING` line with the ACTUAL id.
+- **Monday 12-21 evening:** tell PPM whether the decline lands by 12-24. Exec has the early warning (01MA8PN22HPZQ80BKMFM85EGT7).
+- "what's due this week?" answers with the date and time on main (source read); CXO asked Web for a served read (01MA8QMDGAJ5GNGMSM86Q0866Z). Not mine unless CXO files it.
 
 **12-20 06:46 fire, first:** second `/health` read (2582), then the rollback dry run and the run-steps card to Exec (2577, recipe 17). A real rollback needs xian's word each time.
 
