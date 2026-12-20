@@ -55,6 +55,8 @@ from services.intent_service.reminder_copy import (
     kind_words,
     noun_plural,
     noun_word,
+    overflow_line,
+    paragraph_line,
 )
 from services.intent_service.temporal_utils import DURATION_NUMBER_SRC
 from services.todo.todo_management_service import TodoManagementService
@@ -1290,12 +1292,12 @@ class TodoIntentHandlers:
                 head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
             lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
             if len(listing_pool) > 10:
-                lines.append(f"…and {len(listing_pool) - 10} more.")
+                lines.append(overflow_line(len(listing_pool) - 10))
             if picked:
                 # CXO 2026-10-06 (flaw 1): some targets DID resolve, but nothing holds
                 # the rest of the ask — a one-item answer would complete ONE item and
                 # silently drop the others. Promise only what the state holds (#1766).
-                lines.append(NOTHING_CHANGED_SAY_AGAIN)
+                lines.append(paragraph_line(NOTHING_CHANGED_SAY_AGAIN))
             # CXO 2026-10-06 (flaw 2): "the numbered list last shown" is the rows ON
             # SCREEN — record only the capped slice, so ordinal 11 can never ground
             # against a row the user never saw.
@@ -1741,9 +1743,9 @@ class TodoIntentHandlers:
                 head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
             lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
             if len(listing_pool) > 10:
-                lines.append(f"…and {len(listing_pool) - 10} more.")
+                lines.append(overflow_line(len(listing_pool) - 10))
             if picked:
-                lines.append(NOTHING_CHANGED_SAY_AGAIN)
+                lines.append(paragraph_line(NOTHING_CHANGED_SAY_AGAIN))
             shown = listing_pool[:10]
             self._remember_numbered_list(
                 session_id,

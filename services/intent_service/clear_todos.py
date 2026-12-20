@@ -99,7 +99,7 @@ from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 
 import structlog
 
-from services.intent_service.reminder_copy import kind_words
+from services.intent_service.reminder_copy import kind_words, overflow_line, paragraph_line
 
 logger = structlog.get_logger(__name__)
 
@@ -329,11 +329,11 @@ def _render_unresolved_reply(
         head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
     lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
     if len(listing_pool) > 10:
-        lines.append(f"…and {len(listing_pool) - 10} more.")
+        lines.append(overflow_line(len(listing_pool) - 10))
     if picked:
         from services.intent_service.todo_handlers import NOTHING_CHANGED_SAY_AGAIN
 
-        lines.append(NOTHING_CHANGED_SAY_AGAIN)
+        lines.append(paragraph_line(NOTHING_CHANGED_SAY_AGAIN))
     # #2318 (CXO 11-07 12:47, option (a)): with nothing changed the caller ends on
     # the verb-neutral armed question over the rows shown (the verb question
     # follows the bound line), so the rows come back as rows.

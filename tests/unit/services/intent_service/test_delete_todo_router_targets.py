@@ -415,8 +415,28 @@ class TestHandleDeleteTodoTargets:
             "Nothing has been changed. Say it again with the right name or number."
         )
         assert "Tell me which one" not in msg
+        # Issue 2739 (CXO): the instruction is a paragraph of its own.
+        lines = msg.splitlines()
+        assert lines[-2] == "" and lines[-3][:1].isdigit()
         handlers.todo_service.delete_todo.assert_not_awaited()
         offers.set_pending_offer.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_2739_with_overflow_the_instruction_is_its_own_paragraph(
+        self, handlers, offers, session_ctx
+    ):
+        twelve = [_due(f"item {i}", 100 - i) for i in range(12)]
+        handlers.todo_service.list_todos = AsyncMock(return_value=twelve)
+        intent = _intent(
+            "delete 'item 0' and 'water the plants'", ["name:item 0", "name:water the plants"]
+        )
+        msg, armed = await handlers.handle_delete_todo_targets(intent, "s1", uuid4(), offers, "u")
+        assert armed is False
+        assert msg.endswith(
+            "10. item 9\n\n…and 2 more.\n\n"
+            "Nothing has been changed. Say it again with the right name or number."
+        )
+        handlers.todo_service.delete_todo.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_unknown_name_asks_naming_the_list_it_searched(
