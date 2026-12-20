@@ -872,6 +872,7 @@ def _pick_target_offer(
     question: str,
     reasked: bool = False,
     candidate_effect: Optional[str] = None,
+    overdue_subset: bool = False,
 ) -> Dict[str, Any]:
     """#1906 — the "which one do you mean?" offer: the rendered candidate
     list bound at offer time (ids + texts, in the order shown — exactly
@@ -879,24 +880,29 @@ def _pick_target_offer(
     due-ish timestamp (ISO, or None) so a later "the overdue one" can be
     judged WITHOUT a fresh DB read (deterministic, offline). ``reasked``
     marks a re-armed record so a SECOND unresolved turn releases rather
-    than looping (see ``_handle_pick_target_turn``)."""
+    than looping (see ``_handle_pick_target_turn``). ``overdue_subset`` (issue
+    2729) marks a pick re-armed over only the overdue candidates, so "the overdue
+    one" there takes the ordinary re-ask instead of re-arming the subset again."""
+    pending: Dict[str, Any] = {
+        "kind": CLEAR_PICK_TARGET_KIND,
+        "action": CLEAR_PICK_TARGET_WORKFLOW,
+        "user_id": principal,
+        "clear_verb": verb,
+        "clear_noun": noun,
+        "clear_target_ids": list(ids),
+        "clear_target_texts": list(texts),
+        "clear_target_due": list(due_iso),
+        "original_message": original_message,
+        "pick_target_reasked": reasked,
+        "clear_candidate_effect": candidate_effect,
+        "summary": f"pick which {_word(noun)} to {verb}",
+    }
+    if overdue_subset:
+        pending["pick_overdue_subset"] = True
     return {
         "workflow_type": CLEAR_PICK_TARGET_WORKFLOW,
         "question": question,
-        "pending_action": {
-            "kind": CLEAR_PICK_TARGET_KIND,
-            "action": CLEAR_PICK_TARGET_WORKFLOW,
-            "user_id": principal,
-            "clear_verb": verb,
-            "clear_noun": noun,
-            "clear_target_ids": list(ids),
-            "clear_target_texts": list(texts),
-            "clear_target_due": list(due_iso),
-            "original_message": original_message,
-            "pick_target_reasked": reasked,
-            "clear_candidate_effect": candidate_effect,
-            "summary": f"pick which {_word(noun)} to {verb}",
-        },
+        "pending_action": pending,
         "decline_message": (
             f"Okay — I haven't touched your {_plural(noun, 2)}. " f"Nothing has been changed."
         ),
@@ -1864,6 +1870,26 @@ def _overdue_status(
     has passed."""
     if not _asks_for_overdue(text):
         return "none", None
+    overdue = overdue_indices(due_iso, noun, user_today, user_zone)
+    if len(overdue) == 1:
+        return "bound", overdue[0]
+    if len(overdue) > 1:
+        return "ambiguous", None
+    return "none", None
+
+
+def overdue_indices(
+    due_iso: List[Optional[str]],
+    noun: Optional[str] = None,
+    user_today: Optional[date] = None,
+    user_zone: Optional[tzinfo] = None,
+) -> List[int]:
+    """Issue 2729 (Arch 01MA9XTTWMPW5Z1RP9YK6PP17T, condition d): the candidate
+    positions that are overdue, in pick order. The ONE loop behind
+    :func:`_overdue_status` (which calls it), so what binds and what re-arms the
+    overdue subset pick cannot disagree. Pure: no answer text is read here.
+    For the ``todo`` noun the due-day bucket against the person's today and zone;
+    any other noun the instant comparison (see :func:`_overdue_status`)."""
     from services.intent_service.temporal_utils import read_due_day
 
     now = datetime.now(timezone.utc)
@@ -1884,11 +1910,21 @@ def _overdue_status(
                 overdue.append(i)
         elif dt < now:
             overdue.append(i)
-    if len(overdue) == 1:
-        return "bound", overdue[0]
-    if len(overdue) > 1:
-        return "ambiguous", None
-    return "none", None
+    return overdue
+
+
+def overdue_subset_question(texts: List[str]) -> str:
+    """Issue 2729 (CXO's words, 01MA9XX0CT7H4YG8NVXGAQJTAG): the prose pick re-armed
+    over only the overdue candidates after "the overdue one" named several. The ONE
+    place this sentence lives; same shape as the 2723 "None of these is overdue" line,
+    and it does not offer "the overdue one" as an answer form."""
+    names = ", ".join(f"'{t}'" for t in texts)
+    return (
+        "More than one of these is overdue"
+        + (f" — you have: {names}. " if names else ". ")
+        + "Tell me which one you mean (first, second, or by name), "
+        "or say 'never mind' to drop it."
+    )
 
 
 def _name_index(text: str, texts: List[str]) -> Tuple[str, Optional[int]]:
@@ -2116,6 +2152,51 @@ async def _handle_pick_target_turn(
             "requires_clarification": result.requires_clarification,
         }
 
+    # Issue 2729 (Arch 01MA9XTTWMPW5Z1RP9YK6PP17T; CXO 01MA9XX0CT7H4YG8NVXGAQJTAG):
+    # "the overdue one" with SEVERAL candidates overdue. The binder above returned
+    # ambiguous-by-overdue (an ordinal binds first, and a whole-answer overdue ask
+    # names no candidate); re-arm a FRESH pick over only the overdue rows, bound by
+    # id, saying more than one is overdue. On a pick that is already that subset the
+    # phrase falls to the ordinary re-ask below, so the pick cannot loop.
+    if status == "ambiguous" and _asks_for_overdue(text) and not payload.get("pick_overdue_subset"):
+        subset = [i for i in overdue_indices(due_iso, noun, user_today, user_zone) if i < len(ids)]
+        if len(subset) > 1:
+            sub_texts = [texts[i] if i < len(texts) else "" for i in subset]
+            question = overdue_subset_question(sub_texts)
+            intent_service.workflow_offer_service.set_pending_offer(
+                session_id,
+                _pick_target_offer(
+                    payload.get("user_id"),
+                    verb,
+                    noun,
+                    [ids[i] for i in subset],
+                    sub_texts,
+                    [due_iso[i] if i < len(due_iso) else None for i in subset],
+                    original_message,
+                    question=question,
+                    reasked=False,  # a fresh pick for the release rule
+                    candidate_effect=payload.get("clear_candidate_effect"),
+                    overdue_subset=True,
+                ),
+                user_id=user_id,
+            )
+            logger.info(
+                "reminder_clear_pick_target_overdue_subset_armed",
+                session_id=session_id,
+                count=len(subset),
+            )
+            return {
+                "message": question,
+                "intent_data": {
+                    "category": "execution",
+                    "action": CLEAR_PICK_TARGET_WORKFLOW,
+                    "named_target_unmatched": True,
+                    "pick_target_pending": True,
+                    "pick_overdue_subset": True,
+                },
+                "requires_clarification": True,
+            }
+
     # Unresolved (no reference named, or an ambiguous one). A command-shaped
     # turn releases — the SAME #1899 reads-only discriminator the reminder-
     # task carrier uses (surface 1 pre_classify first, free + deterministic;
@@ -2169,6 +2250,13 @@ async def _handle_pick_target_turn(
             + "Tell me which one you mean (first, second, or by name), "
             "or say 'never mind' to drop it."
         )
+    elif payload.get("pick_overdue_subset"):
+        # Issue 2729 (CXO, mail 01MAA0CZ3C96SSQET9EJM8BM4P): on a pick over the overdue
+        # rows the person has just tried "the overdue one", so it is not offered again.
+        question = (
+            (f"Still not sure which one — you have: {names}. " if names else "")
+            + "Tell me which one you mean (first, second, or by name), or say 'never mind' to drop it."
+        )
     else:
         question = (
             (f"Still not sure which one — you have: {names}. " if names else "")
@@ -2188,6 +2276,7 @@ async def _handle_pick_target_turn(
             question=question,  # #1665: rendered once, stored + said
             reasked=True,
             candidate_effect=payload.get("clear_candidate_effect"),
+            overdue_subset=bool(payload.get("pick_overdue_subset")),  # issue 2729
         ),
         user_id=user_id,
     )

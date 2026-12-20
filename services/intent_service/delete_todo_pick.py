@@ -431,6 +431,11 @@ def _candidates(todos: List[Any], noun: str) -> List[Any]:
     return sorted(rows, key=lambda t: ensure_utc(t.reminder_date))
 
 
+# Issue 2729 (CXO's words, 01MA9XX0CT7H4YG8NVXGAQJTAG): the head line of the pick
+# re-armed over only the overdue rows after "the overdue one" named several.
+OVERDUE_SUBSET_PICK_HEAD = "More than one of these is overdue:"
+
+
 def render_pick_question(
     noun: str,
     texts: List[str],
@@ -439,14 +444,18 @@ def render_pick_question(
     verb: str = VERB_DELETE,
     labels: Optional[List[int]] = None,
     none_overdue: bool = False,
+    overdue_subset: bool = False,
 ) -> str:
     """The armed ask: the candidates numbered with their titles, then how to
     answer — and the #1920 exit ("never mind") so the user learns they can
     bail before failing once. ``verb`` is "complete" for #2219 row 3's pick
     (CXO: "Which todo should I complete?"). ``labels`` (#2219 Gap A follow-up,
     CXO 11-06 18:32): each line keeps the number the person saw on the list,
-    in place of 1..k."""
-    if reasked and none_overdue:
+    in place of 1..k. ``overdue_subset`` (issue 2729): the pick re-armed over only the
+    overdue rows, headed :data:`OVERDUE_SUBSET_PICK_HEAD`, same rows and tail."""
+    if overdue_subset:
+        head = OVERDUE_SUBSET_PICK_HEAD
+    elif reasked and none_overdue:
         # Issue 2723 (CXO): "the overdue one" was understood; none of these is.
         head = "None of these is overdue."
     elif reasked:
@@ -485,6 +494,7 @@ def _pick_offer(
     verb: str = VERB_DELETE,
     line_ids: Optional[List[List[str]]] = None,
     labels: Optional[List[int]] = None,
+    overdue_subset: bool = False,
 ) -> Dict[str, Any]:
     """The #846 record: the rendered candidates bound at ARM time (ids +
     texts in the order shown, #1665) plus each one's due timestamp so "the
@@ -492,8 +502,10 @@ def _pick_offer(
     #2219 row 3: ``verb`` "complete" binds the answer to a completion, and
     ``line_ids`` holds every copy of each shown line (a grouped line asks
     one, or all). ``labels`` (#2219 Gap A follow-up): the shown-list number of
-    each candidate, bound at ask time; ``None`` for the 1..k pick."""
-    return {
+    each candidate, bound at ask time; ``None`` for the 1..k pick. ``overdue_subset``
+    (issue 2729) marks a pick re-armed over only the overdue rows, so "the overdue
+    one" there takes the ordinary re-ask instead of re-arming the subset again."""
+    record: Dict[str, Any] = {
         "workflow_type": CLARIFY_DELETE_PICK_WORKFLOW,
         "question": question,
         "pending_action": {
@@ -516,6 +528,9 @@ def _pick_offer(
         },
         "decline_message": _decline_message(noun, verb),
     }
+    if overdue_subset:
+        record["pending_action"]["pick_overdue_subset"] = True
+    return record
 
 
 async def arm_delete_pick(
@@ -946,6 +961,8 @@ async def handle_delete_todo_pick_turn(
     original_message = payload.get("original_message") or ""
     verb = payload.get("verb") or VERB_DELETE
     labels = _valid_labels(payload.get("pick_labels"), len(ids))
+    # Issue 2729: this record is already the overdue-subset pick (carried by every re-arm).
+    subset_pick = bool(payload.get("pick_overdue_subset"))
 
     # Arch's condition 3 on #1987 (2026-10-12 ruling; 2026-10-13 ask): the
     # pick must SURVIVE a pleasantry. "thanks" reads PASS at the acceptance
@@ -1042,6 +1059,7 @@ async def handle_delete_todo_pick_turn(
                 verb=verb,
                 line_ids=payload.get("pick_line_ids"),
                 labels=payload.get("pick_labels"),
+                overdue_subset=subset_pick,
             ),
             user_id=user_id,
         )
@@ -1129,6 +1147,7 @@ async def handle_delete_todo_pick_turn(
                 verb=verb,
                 line_ids=payload.get("pick_line_ids"),
                 labels=labels,
+                overdue_subset=subset_pick,
             ),
             user_id=user_id,
         )
@@ -1181,6 +1200,7 @@ async def handle_delete_todo_pick_turn(
                 verb=verb,
                 line_ids=payload.get("pick_line_ids"),
                 labels=labels,
+                overdue_subset=subset_pick,
             ),
             user_id=user_id,
         )
@@ -1231,6 +1251,27 @@ async def handle_delete_todo_pick_turn(
             copies=copies[idx] if idx < len(copies) else 1,
         )
 
+    # Issue 2729 (Arch 01MA9XTTWMPW5Z1RP9YK6PP17T; CXO 01MA9XX0CT7H4YG8NVXGAQJTAG):
+    # "the overdue one" with SEVERAL rows overdue. Here, after the multi, label,
+    # reading-conflict and bound branches, ``status`` is ambiguous only from the
+    # shared binder; with a whole-answer overdue ask that is ambiguous-by-overdue.
+    # Re-arm a FRESH pick over only the overdue rows, bound by id, each line keeping
+    # the number the person saw. One line still binds per answer (a several-line
+    # answer meets the cap above). On a pick that is already that subset the phrase
+    # takes the ordinary re-ask below, so the pick cannot loop.
+    if status == "ambiguous" and not subset_pick:
+        from services.intent_service.reminder_clear import _asks_for_overdue, overdue_indices
+
+        subset = (
+            [i for i in overdue_indices(due_iso, noun, user_today, user_zone) if i < len(ids)]
+            if _asks_for_overdue(text)
+            else []
+        )
+        if len(subset) > 1:
+            return _arm_overdue_subset_pick(
+                subset, payload, ids, texts, labels, session_id, user_id, intent_service
+            )
+
     # #2003 (served on alpha b713b91cb5, 2026-10-13): a QUOTED name that
     # matches no candidate is a named miss, not a bare unresolved turn —
     # say so, re-show the same list, stay armed with the record unchanged,
@@ -1256,6 +1297,7 @@ async def handle_delete_todo_pick_turn(
                 verb=verb,
                 line_ids=payload.get("pick_line_ids"),
                 labels=payload.get("pick_labels"),
+                overdue_subset=subset_pick,
             ),
             user_id=user_id,
         )
@@ -1335,6 +1377,7 @@ async def handle_delete_todo_pick_turn(
             verb=verb,
             line_ids=payload.get("pick_line_ids"),
             labels=payload.get("pick_labels"),
+            overdue_subset=subset_pick,
         ),
         user_id=user_id,
     )
@@ -1345,6 +1388,75 @@ async def handle_delete_todo_pick_turn(
             "category": "execution",
             "action": CLARIFY_DELETE_PICK_WORKFLOW,
             PICK_PENDING_FLAG: True,
+        },
+        "requires_clarification": True,
+    }
+
+
+def _arm_overdue_subset_pick(
+    subset: List[int],
+    payload: Dict[str, Any],
+    ids: List[str],
+    texts: List[str],
+    labels: Optional[List[int]],
+    session_id: Optional[str],
+    user_id: Optional[str],
+    intent_service: Any,
+) -> Dict[str, Any]:
+    """Issue 2729: re-arm the pick over the ``subset`` positions (the overdue rows),
+    every field of the record carried by index (as the #2318 capped pick does), each
+    line keeping the number the person saw (its label, or its 1-based position)."""
+    noun = payload.get("noun") or "todo"
+    verb = payload.get("verb") or VERB_DELETE
+    rec_due = payload.get("pick_due") or []
+    rec_copies = payload.get("pick_copies") or []
+    rec_display = payload.get("pick_display") or []
+    rec_lines = payload.get("pick_line_ids") or []
+    sub_texts = [texts[i] if i < len(texts) else "" for i in subset]
+    sub_display = [rec_display[i] for i in subset] if len(rec_display) == len(ids) else None
+    sub_labels = [labels[i] for i in subset] if labels else [i + 1 for i in subset]
+    question = render_pick_question(
+        noun,
+        sub_display or sub_texts,
+        0,
+        verb=verb,
+        labels=sub_labels,
+        overdue_subset=True,
+    )
+    intent_service.workflow_offer_service.set_pending_offer(
+        session_id,
+        _pick_offer(
+            payload.get("user_id"),
+            noun,
+            [ids[i] for i in subset],
+            sub_texts,
+            [rec_due[i] if i < len(rec_due) else None for i in subset],
+            payload.get("original_message") or "",
+            question,
+            reasked=False,  # a fresh pick for the release rule
+            copies=(
+                [int(rec_copies[i]) if i < len(rec_copies) else 1 for i in subset]
+                if rec_copies
+                else None
+            ),
+            display=sub_display,
+            verb=verb,
+            line_ids=[list(rec_lines[i]) for i in subset] if len(rec_lines) == len(ids) else None,
+            labels=sub_labels,
+            overdue_subset=True,
+        ),
+        user_id=user_id,
+    )
+    logger.info(
+        "delete_todo_pick_overdue_subset_armed", session_id=session_id, verb=verb, count=len(subset)
+    )
+    return {
+        "message": question,
+        "intent_data": {
+            "category": "execution",
+            "action": CLARIFY_DELETE_PICK_WORKFLOW,
+            PICK_PENDING_FLAG: True,
+            "pick_overdue_subset": True,
         },
         "requires_clarification": True,
     }
