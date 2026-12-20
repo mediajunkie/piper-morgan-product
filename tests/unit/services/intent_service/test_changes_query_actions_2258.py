@@ -288,10 +288,12 @@ def test_the_sql_key_set_is_the_predicates():
     assert person_visible_site_keys() == admitted
     hidden = {k for k, s_ in CONSEQUENTIAL_SITES.items() if not s_.user_visible}
     # #2262: the operator CLI's two Notion sites join the Slack placeholder as hidden.
+    # 2547: so does the Slack sender-only send (the reply's own row stands for it).
     assert hidden == {
         "slack.socket.placeholder",
         "notion.publish.create_page",
         "notion.publish.create_database_item",
+        "slack.response.sender_only",
     }
     assert _VISIBLE == tuple(k for k in _SITE_KEYS if k not in hidden)
     assert set(_VISIBLE) == admitted and len(admitted) == 17
