@@ -1237,8 +1237,24 @@ mom'.`; otherwise `If you want that, say it as a plain command.` With something 
 turn the sentence stands, as every opener does. Census before building: 3 matches over 1,458
 distinct served questions in 462 files, each an unarmed floor confirm of a write, 0 counter-cases
 (`dev/2026/12/20/2729-offer-seam-census/`). Known and open: a statement after the confirm that
-invites a yes ("Say yes and I'll send that through.") is not a question and survives; issue 2732
+invites a yes ("Say yes and I'll send that through.") is not a question; issue 2732 (below)
 removes it. Regression: `tests/unit/services/intent_service/test_confirm_opener_seam_2729.py`.
+
+**Issue 2732, the seam's second step: no yes-invite with nothing armed (2026-12-20; CXO's ruling
+01MAA0CZ3C, Arch's mechanism 01MAA0MX5C and scope 01MAA1GZK3).** After the offer step, when
+nothing is armed (no `armed_offer`, and the seam armed nothing this turn),
+`enforce_armed_offers` REMOVES every statement that opens by inviting a yes: "say yes", "reply
+yes" or "say the word", optionally after "and" or "so" and an optional "just", ending in "." or
+"!" (`unarmed_offer.is_yes_invite`; plain string tests on the model's sentence, no new pattern).
+Nothing is written in its place; a reply left with no words becomes `CONFIRM_REWRITE_PLAIN`
+alone. It runs whether or not an offer question was found. With something armed the text
+passes whole, so the unlink confirm's "Say yes to confirm, …" (code-written, in a handler reply
+the seam never sees) and the seam's own `ARMED_QUESTION_FORM` are kept. A mid-sentence "…, say
+the word and I'll …" is outside the family and stays. Each removal logs
+`floor_unarmed_yes_invite_removed` and counts in the seam's total. Census before building: 4
+distinct family sentences in 462 files, 3 unarmed and model-written, 1 the armed unlink line
+(`dev/2026/12/20/2732-yes-invite-census/`). Regression:
+`tests/unit/services/intent_service/test_yes_invite_removed_2732.py`.
 
 **Issue 2496, the drafted-issue title consult shows the router what is pending (2026-12-02; Arch's
 ruling 01M8VRNWZY, CXO's words 01M8VRPYWK).** `classify_armed_reply` is stateless by default

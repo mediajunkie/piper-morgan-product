@@ -24,7 +24,7 @@
   2. The counts sitting: about 23 lines, 20 to 30 minutes, needed by Tue 12-22 for 2159. The 2580 line is still needed (Lead 01MA8FH5X5).
   3. The OpenAI sitting: Terms finding 3 only (Lead 01MA8GR55K: seats already screen on OpenAI).
   4. 2267 sign-in check. 5. 2683 turn. 6. 2572 Usage page headline (Web isn't an admin).
-  7. Send the packet to counsel (card). 8. HOST's spend numbers when they arrive.
+  7. 2063: no counsel lined up (xian 12-17, via Janus); options on the rollup under Your word (PPM 01MAA3VE9B, HOST's conditions 01MAA45WSA). When he picks and sends, tell HOST the send day for the hole check. 8. HOST's spend numbers when they arrive.
   9. 2726 count (HOST writes the statement). Then the rest of Your hand.
 - **Evening 12-19 (after he paused):**
   - Version lint on main (19984bb9d5); all three root-cause steps are done.

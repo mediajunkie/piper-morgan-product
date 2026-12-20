@@ -105,20 +105,20 @@ def test_something_armed_lets_a_confirm_stand():
 
 
 def test_served_reply_one_whole():
-    """Arch's pin: the 11-06 reply whole. The confirm is rewritten; the statement after
-    it ("Say yes and I'll send that through.") is not a question, so this seam leaves
-    it. Reported to Arch, who rules that statement in its own issue; this pins what the
-    seam does today so a change to it is seen."""
+    """Arch's pin: the 11-06 reply whole. The confirm is rewritten. Since issue 2732 the
+    statement after it ("Say yes and I'll send that through.") is removed as well, with
+    nothing armed; this test pinned its survival until then."""
     reply = (
         'Just to confirm — you want to complete "review prs"? (The list I\'m seeing this '
         "turn shows it once, so I want to make sure we're on the same page before I mark "
         "anything done.)\n\nSay yes and I'll send that through."
     )
     out, count = enforce_armed_offers(reply)
-    assert count == 1
+    assert count == 2
     assert out.startswith(EXAMPLE_1)
     assert "you want to complete" not in out
-    assert out.endswith("Say yes and I'll send that through.")
+    assert "Say yes" not in out
+    assert out.endswith("before I mark anything done.)")
 
 
 def test_the_example_form_needs_one_quoted_title_a_named_verb_and_one_item():

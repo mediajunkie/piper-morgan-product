@@ -710,6 +710,15 @@ def developer_keys_bound(
                     )
             for note in _counted_only_notes(tuple(providers), "after"):
                 print(note, flush=True)
+            if cap.stopped_cause:
+                # Issue 2730 (HOST): one quota or billing answer ends the run, whether or
+                # not the script tried another call afterwards. Its row above is written
+                # even at $0.00, so the ledger shows the run happened.
+                _refuse(
+                    f"the run was stopped: {cap.stopped_cause}. {cap.rejected_calls} calls were "
+                    "answered with an error and count nothing; nothing was sent after the "
+                    "first such answer. The run is incomplete; do not count its rows."
+                )
             if cap.refused:
                 # Whatever caught the refusal in between, the run did not finish.
                 _refuse(
