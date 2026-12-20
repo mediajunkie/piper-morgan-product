@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Saturday 19 December</h1>
-<p class="meta">Exec · v1628, rebuilt 08:33 PST Sun 12-20 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1630, rebuilt 09:06 PST Sun 12-20 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -92,6 +92,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li>09:01: beta is on b0b795f2c0 (Arch checked it). Deleting &ldquo;the overdue one&rdquo; when two are overdue no longer offers to delete both (2729), and Piper no longer says &ldquo;Say yes and I&rsquo;ll send that through&rdquo; when nothing is waiting to be sent (2732). The fix that stops test runs from counting refused calls (2730) is on main and needs nothing served. Your OpenAI card is unchanged.</li>
 <li>Morning: PPM&rsquo;s options for who reviews the legal packet are ready, now under Your word. The recommendation is a flat-fee privacy attorney, with a fixed quote asked for first.</li>
 <li>Morning: corrected the legal packet card (Janus, from your 12-17 words to Duet). There&rsquo;s no lawyer yet, so the first step is choosing one. PPM is bringing you options. That&rsquo;s an early warning for the 0.9.1 legal gate, since it waits on someone outside the team.</li>
 <li>07:13: beta is on f75d23ef7b, which adds 2547&rsquo;s Slack spending-limit lines. They&rsquo;re checked on beta after your Slack secrets look. The rollback test card is ready, for when Q&amp;A is caught up.</li>
@@ -180,8 +181,8 @@
 <h2>Your hand, a minute each</h2>
 <div class="card act">
 <p class="ct"><b>The real rollback test (2577), whenever you&rsquo;re ready: about five minutes.</b></p>
-<p>You said you&rsquo;d test a rollback once Q&amp;A is caught up, so this can wait until then. Lead&rsquo;s dry run passed this morning and deployed nothing. The real one puts the previous build back on beta for a while (now 5d92eb1766), then Lead promotes today&rsquo;s build again. No database change is involved, so nothing is lost.</p>
-<ol><li>Say to me or Lead: &ldquo;roll beta back to 5d92eb1766 as a test&rdquo;. If another update reaches beta first, Lead sends the new build name to use.</li>
+<p>You said you&rsquo;d test a rollback once Q&amp;A is caught up, so this can wait until then. Lead&rsquo;s dry run passed this morning and deployed nothing. The real one puts the previous build back on beta for a while, then Lead promotes today&rsquo;s build again. Beta was updated twice this morning, so Lead re-runs the dry run against the current previous build before you start. No database change is involved, so nothing is lost.</p>
+<ol><li>Say to me or Lead: &ldquo;roll beta back to the previous build as a test&rdquo;. Lead names the build in the run.</li>
 <li>Lead starts the run when beta is quiet and sends you its link.</li>
 <li>In GitHub, on that run: Review deployments, tick <code>beta-rollback</code>, then Approve and deploy. (All rollback runs: <a href="https://github.com/mediajunkie/piper-morgan-product/actions/workflows/fly-rollback.yml">fly-rollback</a>.)</li>
 <li>The run checks beta itself; Lead and HOST read it too. Then Lead puts today&rsquo;s build back.</li></ol>
