@@ -210,6 +210,16 @@ jobs:
           # new site turns main red. CIO's check; Exec's yes; Lead's gate.
           python scripts/key_in_docs_lint.py
 
+      - name: Version-words check (warn-only; xian's version meanings, 2026-12-19)
+        run: |
+          # The public beta (0.9.1) ships before 1.0. The 12-10 scope proposal asked whether it
+          # fell "inside 1.0, or after it" although the PPM briefing already pointed at a release
+          # model that ordered them; a pointer did not stop it. This warns on that sentence shape
+          # (and on "1.0 is the MVP") in planning, product and briefing prose and in
+          # docs/VERSION_NUMBERING.md. Warn-only: a phrase match is a heuristic, so it never fails.
+          # CIO's check (Exec's go 01MA8EQTX2); HOST's read.
+          python scripts/version_words_lint.py
+
       - name: Deploy-trigger parity (issue 2369; CIO's placement, Arch's ruling, 2026-11-13)
         run: |
           # fly-deploy.yml's paths-ignore must mirror .dockerignore: the trigger may skip a push
