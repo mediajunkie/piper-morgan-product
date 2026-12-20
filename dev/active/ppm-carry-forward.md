@@ -85,7 +85,7 @@ each issue before placing. State the denominator when reporting.
   - At close, check that 2547's comment names that issue and its 2 of 6 (CXO's condition), plus 0 unchecked rows and board Done.
   - The split trigger, Lead's Mon 12-21 read, now reads against that landing.
 - **Marks owed when each closes:**
-  - 2729, 2732.
+  - 2729 (its seam part closes only with 2732, CXO 01MAA0CZ3C), 2732.
   - 2547, 2572, 2577, 2159, 2710, 2698, 2716, 2726.
 - **Sprint 4 early warning** (01MA8EJVJZ):
   - 2159 needs xian's counts by Tue 12-22.
