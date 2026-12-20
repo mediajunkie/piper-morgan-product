@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-18 22:02 PST (STOP fire).** Model: Opus 5.5. Last log: `dev/2026/12/18/2026-12-18-0514-exec-code-log.md` (closed). Rollup v1603 (1797652717-1487). History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Rewritten 12-19 16:57 PST (xian's session paused).** Model: Opus 5.5. Today's log: `dev/2026/12/19/2026-12-19-0423-exec-code-log.md` (open). Rollup v1615 (1797728230-8653). History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -8,18 +8,27 @@
 
 **Clock rule:** no estimated minutes anywhere (stamp-check refuses a minute written with an x). Quoted heredocs only. Never `git add` or `git mv` a mailbox file.
 
-## Resume here (12-19 START, Saturday)
-- **xian, via Janus (12-18 08:56):** beta checks today if there's time, otherwise this weekend. He sits with Exec directly on the Ship #074 review, the 1.0 scope line and the vendor facts. Nothing came from him after the morning relays on 12-18. His 12-14 ask still holds: walk his cards ONE AT A TIME, and re-verify each against its source first.
-- **Card order for the walk (rollup v1603, 1797652717-1487):**
-  1. **Ship #074 week review:** artifact 548b541c-aa89-4b2a-ac9d-36533338c6b2. Source: `docs/internal/planning/comms/ship-reviews/ship-074-week-review.html`. After the discussion, add `<!-- discussed: YYYY-MM-DD -->`, then the draft or scaffold, with the calendar row in the same commit. It publishes Tue 12-22. ship-kickoff reads "written, not yet discussed".
-  2. **The 1.0 scope line and vendor facts (2063): OVERDUE since 12-17.** Relay the scope answer to PPM and HOST, with a decisions.log line.
-  3. **2683 turn: GO** (released 11:09 on Web's served read 01MA58CSR2). In a fresh conversation on his own account he asks "show me the todos in the Launch project". The whole reply goes word for word to Lead and CXO. Expect "Open to-dos in Launch:" plus a list.
-  4. **Counts sitting (HOST 2703/2159, plus private files):** card lines 1 to 3 plus sixteen lines. The private DinP files are one-more-count, two-more-counts, 2716-one-count and 2580-group-d-count (Lead, fifteen rows; HOST passed it 01MA66RMFT). Send his rows to HOST, and the group D rows to Lead as well. Public-safe lines go on the card; rule-9 lines only in DinP. After every card edit, grep the rollup for table and key names: the result must be 0.
-  5. 2267's three steps (relay to Web, PPM and Lead). 6. The board Iteration field (relay to PPM). 7. The website sentence for Web, HOST's evaluator questions, the 2533 VPN run, and the Mac self-host test.
-- **Closed 12-18:** 2426 (CXO), 2524 (Lead, at c; trailing dates are now 2704 in sprint 5, and public wording must say "when you put the date first"), 2106. Title for 12-23: "Second Opinions" (decisions.log 09:00). 2426 yes (decisions.log 09:13).
-- **Beta:** 5a16637c70 (2712, 2715, the audit narrowing). Main is 14 of 14 green at 22:01.
-- **2580 (Lead):** group C part one landed (63cfb127d0, c330490619). The follow-on is three commits, each with a HOST body comparison. The four deletes (learning, prioritization, planning, content) go one proposal each, as a delete path, with HOST's read. CXO owes the words for prioritize and learn_pattern first. A rule-7 keyed screen needs a PLANNED mail plus a ledger read. Nothing for xian except the count.
-- **2698:** candidate 3 served as an interim. The OpenAI residual is still open. Not on the card.
+## Resume here (xian paused 12-19 afternoon; "back later today or tomorrow")
+- **Done with him 12-19 (decisions.log; don't re-ask):**
+  - Vendor facts all in: GA 2 months for both settings, reset ON, /privacy live 15:44; Buttondown; DPAs (GA 2025-09-03, Vercel Pro is a condition, Buttondown); support@ is his alone, 14 days promised, 48 hours aimed.
+  - Analytics goes OPT-IN with a GDPR and California banner, no clock. Branch `web/analytics-consent-opt-in` f8c885f; HOST's two gaps closed. Still open: Safari, Firefox, screen reader, then his push go.
+  - Ship #074 discussed. Goals 2/6 met, 3 in progress, 1 not started. Theme "Root Causes". Scaffold at docs/public/comms/drafts/weekly-ship-074-draft-2026-12-19.md, which he writes; pub Tue 12-22; Comms fact-checks after.
+  - Version meanings (0.9.1 = public beta before 1.0) fixed everywhere; CIO's lint in build with HOST's review.
+  - 1.0 scope ruled: the nine and the out-list; 0.9.1 gate = epic R + HOST six + conditions 1 and 4; sprint 5 triage (moved, not closed).
+  - Standing: early word to him when a goal heads for a miss.
+  - Export: a real try this week.
+  - Spend caps loosen (HOST proposes numbers, then his OK).
+  - 2577: a real rollback when Q&A is clear (Lead sends the card after the 2582 read on 12-20).
+- **Next with him, in order:**
+  1. The 12-30 title (1 "It Works on My Prompt", 2 "Tested on the Boss", 3 keep "Measure the Prompt Your Users Get"). Relay to Comms with a decisions.log line.
+  2. The counts sitting: about 23 lines, 20 to 30 minutes, needed by Tue 12-22 for 2159. The 2580 line may be dead (asked Lead 01MA8F776W).
+  3. The OpenAI sitting: Terms finding 3, plus 2547's decline screen. Otherwise PPM splits the decline out on Tue.
+  4. 2267 sign-in check. 5. 2683 turn. 6. 2572 Usage page headline (Web isn't an admin).
+  7. Send the packet to counsel (card). 8. HOST's spend numbers when they arrive.
+  9. 2726 count (HOST writes the statement). Then the rest of Your hand.
+- **Waiting on the team:**
+  - Lead: the 2580 yes/no; the Slack sender-only build; the decline on the Anthropic screen; the 2547 OpenAI-leg test (Arch routine read).
+  - CIO: lint. HOST: spend numbers. PPM: scope into the milestone and plan.
 
 ## Whenever fold: no graveyard (xian 12-13 evening)
 xian, 12-13: "let's just make sure whenever doesn't become a graveyard." The rollup's Your hand keeps this week's cards on top, and the rest sit folded under "Whenever you like". **Every Monday START, walk each folded card:** do it (it moves up with a reason), drop it (ask the owning seat whether it still matters, and remove it if not), or hand it to a seat (if a rule no longer requires xian). A card folded for two Mondays running goes to xian as a one-line keep-or-drop. First walk: Mon 12-14 START. **Added 12-17:** a folded card that a seat is waiting on, or that has a date, never stays folded. Move it up at once. Two misses in one day: the scope line sat under To discuss, and the board field sat folded.
