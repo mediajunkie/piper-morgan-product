@@ -1691,6 +1691,7 @@ async def _clear_bound(
             user_id,
             payload,
             intent_service,
+            clear_resolved=True,
         )
         if not out.get("requires_clarification"):
             return out
@@ -1756,6 +1757,7 @@ async def _arm_bound_delete(
     copy_ids: Optional[Sequence[str]] = None,
     due: str = "",
     question: Optional[str] = None,
+    clear_resolved: bool = False,
 ) -> Dict[str, Any]:
     """A bound pick → the #1666 title-bound confirm, row bound BY ID. The
     row is re-read first: a pick that names a row gone since the ask gets
@@ -1764,7 +1766,10 @@ async def _arm_bound_delete(
     Issue 2735: ``copy_ids`` are the copies an ordinal answer to a grouped confirm
     may name, in list order (the whole group, or its overdue copies after "the overdue
     one"), stored on the record; ``due`` is the one-row confirm's date words;
-    ``question`` replaces the grouped confirm's words (CXO's "one of your 2 overdue …")."""
+    ``question`` replaces the grouped confirm's words (CXO's "one of your 2 overdue …").
+
+    Issue 2740 (Arch): ``clear_resolved`` marks a confirm armed from a CLEAR pick, so
+    the clear gate passes the yes to the bound id whatever the first message said."""
     from services.intent_service.destructive_confirm import _armed_todo_delete
     from services.intent_service.todo_handlers import _delete_confirm_question
 
@@ -1813,6 +1818,10 @@ async def _arm_bound_delete(
         confidence=1.0,
         context={"original_message": original_message},
     )
+    if clear_resolved:
+        from services.intent_service.reminder_clear import CLEAR_FAMILY_RESOLVED_KEY
+
+        intent.context[CLEAR_FAMILY_RESOLVED_KEY] = True
     # Issue 2046: one confirm form on every leg. ``noun`` here scopes the
     # CANDIDATES ("todo" = every active row); the COPY noun is the user's
     # own word — "reminder" unless they said "to-do".

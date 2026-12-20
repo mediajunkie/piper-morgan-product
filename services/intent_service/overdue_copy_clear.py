@@ -179,6 +179,7 @@ async def clear_copy_bound(
             intent_service,
             copies=1,
             due=due,
+            clear_resolved=True,
         )
     from services.intent_service.reminder_copy import copy_noun
 
