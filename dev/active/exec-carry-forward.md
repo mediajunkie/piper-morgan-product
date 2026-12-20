@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-19 16:57 PST (xian's session paused).** Model: Opus 5.5. Today's log: `dev/2026/12/19/2026-12-19-0423-exec-code-log.md` (open). Rollup v1615 (1797728230-8653). History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Rewritten 12-19 22:01 PST (STOP fire).** Model: Opus 5.5. Last log: `dev/2026/12/19/2026-12-19-0423-exec-code-log.md` (closed). Rollup v1621 (1797742864-2591). History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -26,6 +26,13 @@
   4. 2267 sign-in check. 5. 2683 turn. 6. 2572 Usage page headline (Web isn't an admin).
   7. Send the packet to counsel (card). 8. HOST's spend numbers when they arrive.
   9. 2726 count (HOST writes the statement). Then the rest of Your hand.
+- **Evening 12-19 (after he paused):**
+  - Version lint on main (19984bb9d5); all three root-cause steps are done.
+  - 2547's OpenAI key ask withdrawn (Lead 01MA8GR55K): seats already screen on OpenAI.
+  - 2547 decline warning, then eased: a fallback was set before the next result (Arch 01MA8X3SVY, CXO and PPM yes); a cut-down OpenAI read about $1.30 fits $1.84. Lead reads to PPM Mon 12-21 evening.
+  - New card: the Slack secrets look (`FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan`, names only) for Lead 01MA8K4RZW.
+  - Spend card: HOST 01MA8F8E4D still awaits his yes; the OpenAI line bound for the first time tonight.
+  - Beta still 5d92eb1766; main 14/14 green at 22:01.
 - **Waiting on the team:**
   - Lead: the 2580 yes/no; the Slack sender-only build; the decline on the Anthropic screen; the 2547 OpenAI-leg test (Arch routine read).
   - CIO: lint. HOST: spend numbers. PPM: scope into the milestone and plan.
