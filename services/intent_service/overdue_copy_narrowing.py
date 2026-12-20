@@ -71,6 +71,8 @@ async def narrow_overdue_copies(
     to the pick's own path. ``only_line``: the person picked that line from the 2729
     subset pick, so only its copies are read."""
     from services.intent_service.delete_todo_pick import (
+        VERB_CLEAR,
+        VERB_COMPLETE,
         VERB_DELETE,
         _arm_bound_delete,
         _arm_overdue_subset_pick,
@@ -79,7 +81,8 @@ async def narrow_overdue_copies(
     from services.intent_service.reminder_copy import copy_noun, due_short
     from services.intent_service.temporal_utils import due_day_of
 
-    if (payload.get("verb") or VERB_DELETE) != VERB_DELETE:
+    verb = payload.get("verb") or VERB_DELETE
+    if verb not in (VERB_DELETE, VERB_COMPLETE, VERB_CLEAR):
         return None
     lines = payload.get("pick_line_ids") or []
     if len(lines) != len(ids) or not any(len(line) > 1 for line in lines):
@@ -136,6 +139,77 @@ async def narrow_overdue_copies(
         overdue=len(rows),
         days=len(set(days)),
     )
+    act = verb
+    if verb == VERB_CLEAR:
+        # Issue 2735, the clear pick (overdue_copy_clear): narrowed first, then clear's
+        # three branches by the person's stored meaning. The pick over copies stays a
+        # clear pick; its number comes back through clear_copy_bound.
+        from services.intent_service import overdue_copy_clear as _clear
+
+        if len(set(days)) > 1:
+            return _arm_copy_pick(
+                rows, title, words, payload, session_id, user_id, intent_service, verb=VERB_CLEAR
+            )
+        meaning = await _clear.stored_clear_meaning(user_id)
+        if len(rows) == 1:
+            return await _clear.clear_copy_bound(
+                str(rows[0].id),
+                title,
+                words[0],
+                session_id=session_id,
+                user_id=user_id,
+                payload=payload,
+                intent_service=intent_service,
+                meaning=meaning,
+            )
+        if meaning == _clear.CLEAR_AS_ASK:
+            copy = "reminder" if noun == "reminder" else copy_noun(original_message)
+            return _clear.counted_clear_verb_question_reply(
+                rows,
+                title,
+                copy,
+                original_message,
+                session_id=session_id,
+                user_id=user_id,
+                intent_service=intent_service,
+                due=words[0],
+            )
+        act = VERB_COMPLETE if meaning == _clear.CLEAR_AS_COMPLETE else VERB_DELETE
+    if act == VERB_COMPLETE:
+        # Issue 2735, the complete pick (overdue_copy_complete): one copy completes at
+        # once by id; several on one day ask the yes/no; several days, the copy pick.
+        from services.intent_service.overdue_copy_complete import (
+            arm_complete_copy_confirm,
+            complete_copy_now,
+        )
+
+        if len(rows) == 1:
+            return await complete_copy_now(
+                str(rows[0].id),
+                title,
+                words[0],
+                session_id=session_id,
+                user_id=user_id,
+                payload=payload,
+                intent_service=intent_service,
+            )
+        if len(set(days)) == 1:
+            copy = "reminder" if noun == "reminder" else copy_noun(original_message)
+            return arm_complete_copy_confirm(
+                str(rows[0].id),
+                title,
+                len(rows),
+                words[0],
+                noun,
+                copy,
+                session_id=session_id,
+                user_id=user_id,
+                principal=principal,
+                intent_service=intent_service,
+            )
+        return _arm_copy_pick(
+            rows, title, words, payload, session_id, user_id, intent_service, verb=VERB_COMPLETE
+        )
     if len(rows) == 1:
         return await _arm_bound_delete(
             str(rows[0].id),
@@ -176,13 +250,13 @@ def _arm_copy_pick(
     session_id: Optional[str],
     user_id: Optional[str],
     intent_service: Any,
+    verb: str = "delete",
 ) -> Dict[str, Any]:
     """Form 2: a fresh pick over the overdue COPIES of one group, bound by id, numbered
     1..n, each line carrying its date."""
     from services.intent_service.delete_todo_pick import (
         CLARIFY_DELETE_PICK_WORKFLOW,
         PICK_PENDING_FLAG,
-        VERB_DELETE,
         _pick_offer,
         render_pick_question,
     )
@@ -191,7 +265,7 @@ def _arm_copy_pick(
     noun = payload.get("noun") or "todo"
     display = [f"{title} (due {w})" if w else title for w in words]
     question = render_pick_question(
-        noun, display, 0, verb=VERB_DELETE, overdue_subset=True, tail=NUMBER_ONLY_TAIL
+        noun, display, 0, verb=verb, overdue_subset=True, tail=NUMBER_ONLY_TAIL
     )
     record = _pick_offer(
         payload.get("user_id"),
@@ -203,7 +277,7 @@ def _arm_copy_pick(
         question,
         reasked=False,
         display=display,
-        verb=VERB_DELETE,
+        verb=verb,
         overdue_subset=True,
         due_words=words,
     )
