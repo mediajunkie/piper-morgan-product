@@ -7,7 +7,21 @@
 > header only.
 
 **Current Version**: 0.9.0.0 (Private beta, released 2026-10-31 — first private beta release, closes the MVP milestone: invited-tester setup works, Integrations and chat replies reflect what actually happens, failed reads are reported as failures)
-**Last Updated**: October 31, 2026
+**Last Updated**: December 19, 2026 (version meanings section)
+
+---
+
+## Version Meanings (xian, 2026-12-19)
+
+0.8.x = alpha
+0.9.x = beta (MVP)
+0.9.0.x = iteration on private beta
+0.9.1 = public beta
+1.0 = first production release
+
+The public beta (0.9.1) comes before 1.0, by definition. A sentence that puts the public beta inside 1.0 or after it is muddled. What ships in each release is a separate question from what each number means.
+
+The older three-tier explanation below predates these five lines. Where it disagrees, the five lines win.
 
 ---
 
@@ -24,13 +38,14 @@ Each tier has specific meaning that communicates the maturity and stage of the s
 ### First Digit (X): Major Stage
 Indicates the fundamental maturity level of the product.
 
-- **0** = Pre-MVP (experimental, alpha, beta)
-- **1** = MVP (minimum viable product)
-- **2+** = Post-MVP (major platform upgrades or fundamental changes)
+- **0** = Before the first production release (experimental, alpha, beta). The beta (0.9.x) is the MVP.
+- **1** = First production release (1.0) and what follows it
+- **2+** = Major platform upgrades or fundamental changes
 
 **Examples**:
-- `0.8.0` → Pre-MVP, alpha stage
-- `1.0.0` → MVP release
+- `0.8.0` → Alpha stage
+- `0.9.1` → Public beta
+- `1.0.0` → First production release
 - `2.0.0` → Major platform redesign or fundamental architecture change
 
 ---
@@ -38,7 +53,7 @@ Indicates the fundamental maturity level of the product.
 ### Second Digit (Y): Milestone
 Within each major stage, marks significant feature milestones and capabilities.
 
-**Pre-MVP Milestones** (0.Y.Z):
+**Milestones before 1.0** (0.Y.Z):
 - **0.0** = Proof of concept to prototype
 - **0.1** = New DDD (Domain-Driven Design) foundation
 - **0.2** = GitHub integration, documentation, learning conversations
@@ -48,11 +63,11 @@ Within each major stage, marks significant feature milestones and capabilities.
 - **0.6** = Plug-in architecture
 - **0.7** = Great Refactor (system-wide architectural improvements)
 - **0.8** = Alpha release (first external testers)
-- **0.9** = Beta release (wider testing)
+- **0.9** = Beta (the MVP). 0.9.0.x iterates on the private beta, 0.9.1 is the public beta
 
-**MVP Milestones** (1.Y.Z):
-- **1.0** = MVP release
-- **1.1** = First feature addition post-MVP
+**Production Milestones** (1.Y.Z):
+- **1.0** = First production release
+- **1.1** = First feature addition after 1.0
 - **1.2+** = Subsequent feature additions
 
 ---
@@ -68,9 +83,9 @@ Within each milestone, marks incremental updates, bug fixes, and improvements.
 **Examples**:
 - `0.8.0` → First alpha release
 - `0.8.1` → First update to alpha testers
-- `0.9.0` → First beta release
-- `0.9.1` → First update to beta testers
-- `1.0.0` → First MVP release
+- `0.9.0` → First beta release (the private beta shipped as 0.9.0.0)
+- `0.9.1` → Public beta
+- `1.0.0` → First production release
 - `1.0.1` → Fast-follow bug fix
 
 ---
@@ -112,13 +127,13 @@ Within each milestone, marks incremental updates, bug fixes, and improvements.
 - **0.8.14.0** (September 23, 2026) - "On Your Clock": preferences persist (#1574), user-zone clock faces + agenda TBD fixed (#1576/#1575/#1577/#1556), one-line add-project (#1856), honest 404-close (#1858), preferences routes fixed (#1864). Cut from `main`; `production` NOT advanced (retires with the droplet).
 - **0.9.0.0** (October 31, 2026) - First private beta release, closes the MVP milestone: invited-tester setup works (#2078), Integrations Test and status reflect the real connection (#2012, #2045), failed calendar and GitHub reads are reported as failures (#2182); 361 issues closed since 0.8.14.0 ← **CURRENT (released)**. Cut from `main`.
 
-### Beta Era (Planned)
-- **0.9.0** - Beta / MVP release (wider testing, more self-service, UUID bearer auth)
-- **0.9.x** - Beta updates and refinements
+### Beta Era
+- **0.9.0.x** - Iteration on the private beta (0.9.0.0 shipped 2026-10-31, above)
+- **0.9.1** - Public beta (planned), before 1.0
 
 ### Production Era (Planned)
-- **1.0.0** - MVP feature set polished for production release
-- **1.0.x** - Post-MVP bug fixes and improvements
+- **1.0.0** - First production release
+- **1.0.x** - Bug fixes and improvements after 1.0
 - **1.1.0+** - Feature additions
 
 ---
@@ -128,34 +143,34 @@ Within each milestone, marks incremental updates, bug fixes, and improvements.
 ### Reading a Version Number
 
 **Example**: `0.8.1`
-- **0** = Pre-MVP stage (still experimental)
+- **0** = Before the first production release (still experimental)
 - **8** = Alpha milestone (external testers)
 - **1** = First update since alpha launch
 
-**Meaning**: "This is the first update to alpha testers during the pre-MVP phase."
+**Meaning**: "This is the first update to alpha testers before the first production release."
 
 ### What This Tells You
 
 **If you see 0.x.x**:
-- Software is pre-MVP
+- Software is before the first production release
 - Expect bugs, rough edges, incomplete features
 - Breaking changes may occur between milestones
 - Not for production use
 
 **If you see 1.0.x**:
-- Software has reached MVP
+- Software is the first production release or later (the MVP was the 0.9.x beta)
 - Core functionality is stable
 - Suitable for production use (with caveats)
 - Breaking changes will be rare
 
 **If you see 1.x.0** (where x > 0):
-- New features added post-MVP
+- New features added after 1.0
 - May introduce new capabilities
 - Backwards compatibility preserved where possible
 
 ---
 
-## Alpha vs Beta vs MVP
+## Alpha vs Beta vs First Production Release
 
 ### Alpha (0.8.x)
 **Purpose**: Early testing with small group (2-5 testers)
@@ -165,15 +180,15 @@ Within each milestone, marks incremental updates, bug fixes, and improvements.
 - Rapid iteration based on feedback
 - Focus: "Does this basically work?"
 
-### Beta (0.9.x)
-**Purpose**: Wider testing (10-20 testers)
+### Beta (0.9.x, the MVP)
+**Purpose**: Private beta (0.9.0.x), then the public beta (0.9.1), with wider testing
 - More self-service
 - Documented known issues
 - Fewer critical bugs
 - Weekly updates
 - Focus: "Is this reliable enough?"
 
-### MVP (1.0.0)
+### First production release (1.0)
 **Purpose**: First production release
 - All core features working
 - Comprehensive documentation
@@ -213,16 +228,16 @@ python main.py status
 The version number reflects the journey from proof-of-concept (0.0.1) through multiple major milestones (DDD, MCP, plugins, refactor) before reaching alpha testing readiness.
 
 ### When will we reach 1.0?
-Version 1.0 (MVP) will be released when:
+Version 1.0 (the first production release) comes after the public beta (0.9.1) and will be released when:
 - Core features are stable
 - Beta testing validates reliability
 - Documentation is comprehensive
 - System is production-ready (with caveats)
 
-Estimated: Early 2026
+No date is set here. Release scope is tracked in the planning docs.
 
 ### What happens after 1.0?
-Post-MVP versions (1.1+) will add new features while maintaining backwards compatibility. Major architectural changes would trigger 2.0.
+Versions after 1.0 (1.1+) will add new features while maintaining backwards compatibility. Major architectural changes would trigger 2.0.
 
 ### Can I rely on 0.8.x for production work?
 No. Alpha versions (0.8.x) are explicitly **not** for production use. See ALPHA_AGREEMENT.md for details.
@@ -238,5 +253,5 @@ No. Alpha versions (0.8.x) are explicitly **not** for production use. See ALPHA_
 
 ---
 
-_Last Updated: October 31, 2026_
+_Last Updated: December 19, 2026_
 _Applies To: Piper Morgan 0.8.0+_
