@@ -392,8 +392,29 @@ class TestHandleCompleteTodoTargets:
             "Nothing has been changed. Say it again with the right name or number."
         )
         assert "Tell me which one" not in msg
+        # Issue 2739 (CXO): the instruction is a paragraph of its own, not a line
+        # straight after the last list item (Markdown renders that inside the item).
+        lines = msg.splitlines()
+        assert lines[-2] == "" and lines[-3][:1].isdigit()
         handlers.todo_service.complete_todo.assert_not_awaited()
         offers.set_pending_offer.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_2739_with_overflow_the_instruction_is_its_own_paragraph(
+        self, handlers, offers, session_ctx
+    ):
+        twelve = [_due(f"item {i}", 100 - i) for i in range(12)]
+        handlers.todo_service.list_todos = AsyncMock(return_value=twelve)
+        intent = _intent(
+            "mark 'item 0' and 'water the plants' done", ["name:item 0", "name:water the plants"]
+        )
+        msg, armed = await handlers.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
+        assert armed is False
+        assert msg.endswith(
+            "10. item 9\n\n…and 2 more.\n\n"
+            "Nothing has been changed. Say it again with the right name or number."
+        )
+        handlers.todo_service.complete_todo.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_only_the_rows_on_screen_are_remembered_as_the_numbered_list(
@@ -406,6 +427,9 @@ class TestHandleCompleteTodoTargets:
         intent = _intent("mark 'water the plants' done", ["name:water the plants"])
         msg, _ = await handlers.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
         assert "…and 2 more." in msg
+        # Issue 2739 (CXO): the overflow words are a paragraph of their own, not a
+        # line straight after the tenth item (where Markdown renders them inside it).
+        assert "10. item 9\n\n…and 2 more.\n\n" in msg
         assert session_ctx.last_numbered_list.ids == [t.id for t in twelve[:10]]
 
     @pytest.mark.asyncio
