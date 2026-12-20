@@ -69,7 +69,7 @@ each issue before placing. State the denominator when reporting.
 ## Now (12-19 21:33 STOP; carry into 12-20, Sunday). The log `dev/2026/12/19/2026-12-19-0634-ppm-code-log.md` holds the day.
 
 - **12-20 START:** log `dev/2026/12/20/2026-12-20-0633-ppm-code-log.md`. 2720 and 2724 closed and marked; 2729 placed (V, PROD-CONVO; Arch's three rulings on it; Lead builds after the promotion and 2547); 2728 labelled owner:ppm. Lead's candidate B PLANNED (01MA9Y3XZB) waits on HOST's GO.
-- **Plan:** Total 393 = gh 393 = heading sum 393 (12-20: 2720/2722/2723/2724 closed; 2729, 2732, 2734, 2735 placed in V; 2730, 2733 Ongoing). Map v449 `1797789804-108e` is the next base_version (2729 closed and marked; 2736, 2737 placed; Total 393). 2547: B got no OpenAI read (no credits); cut-off Mon 12-21 18:00 PT, else A lands under clause 4 Tue 12-22 (Arch 01MA9YW082).
+- **Plan:** Total 391 = gh 391 = heading sum 391 (12-20: closed and marked 2720, 2722, 2723, 2724, 2729, 2734, 2736, 2737; placed 2729, 2732, 2734-2738 in V; 2730, 2733 Ongoing). Map v450 `1797798922-387d` is the next base_version. 2547: B got no OpenAI read (no credits); cut-off Mon 12-21 18:00 PT, else A lands under clause 4 Tue 12-22 (Arch 01MA9YW082).
   - Closed and marked 12-19: 2717, 2719, 2721, 2725; 2718 not planned.
   - Placed 12-19: 2720-2728 (2727 and 2728 are in V).
 - **1.0 scope ruled** (xian 12-19):
@@ -85,7 +85,7 @@ each issue before placing. State the denominator when reporting.
   - At close, check that 2547's comment names that issue and its 2 of 6 (CXO's condition), plus 0 unchecked rows and board Done.
   - The split trigger, Lead's Mon 12-21 read, now reads against that landing.
 - **Marks owed when each closes:**
-  - 2732 (held to Thu 12-24, then closes on the pins with the gap line), 2734, 2735, 2736, 2737.
+  - 2732 (held to Thu 12-24, then closes on the pins with the gap line), 2735 (delete part on main; complete and clear picks next), 2738 (paid run, rule 7).
   - 2547, 2572, 2577, 2159, 2710, 2698, 2716, 2726.
 - **Sprint 4 early warning** (01MA8EJVJZ):
   - 2159 needs xian's counts by Tue 12-22.

@@ -2,22 +2,21 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/20/2026-12-20-0626-lead-code-log.md`.
 
-## State at 12-20, midday (still the first fire's drain)
+## State at 12-20, early afternoon (still one continuous drain)
 
-**Served on beta: `b0b795f2c087658ae5e5a7fa6d82106bc2c15d75`** since `08:57` PST 12-20 (carries 2729 and 2732; no migration). **Main is ahead of it by 2730 (`c52f1585a3`), 2582 step 2 (`fbbc21040c`), 2736 (`9d6d153410`), 2734 (`576228d927`) and 2737 (`2dfe677249`).** None carries a migration.
+**Served on beta: `f0aff03cd3131b16b34a9fbfedf7e2a5ed6bb316`** since about `12:05` PST 12-20 (run 50673205418; no migration). It carries 2730, 2582 step 2, 2736, 2734 and 2737. **Main is ahead of it by 2735's delete part (`0553c8b852`).**
 
-**Promotion owed.** Blocked only on main's Tests finishing green on the code tip `2dfe677249` (still running on `576228d927` at the last look). Then: `scripts/promote_precheck.sh` READY read whole, re-list the inbox, dispatch on its own, no code push while it runs. After: read `/health` (`alembic_revision`, `db_sessions_since_start`, `loop_mismatches_since_start` = 0), mail Arch and HOST, comment on issue 2582, and ask Web for the served reads of 2736 (CXO's row rule: rows other than the first two, scratch account, dates put back), 2734 and 2737.
+**Closed today on served reads:** 2736, 2734 lever (b), 2737 (Web 01MAAHN84HXZTQH0HP5XDDKCRX, CXO 01MAAJ3S5NJ1CP202RVDEACE7X). 2734's lever (a) is issue 2738 (PPM places it).
+
+**Promotion owed for 2735's delete part.** Blocked only on main's Tests going green on a tip that contains `0553c8b852`. Then: `scripts/promote_precheck.sh` READY read whole, re-list the inbox, dispatch on its own, no code push while it runs; `/health` of beta after; mail; HOST writes the row; Web's served read of the grouped "the overdue one"; CXO reads it.
 
 **Side trees and branches (all local):**
-- `../lead-2730`: on `lead/2735-grouped-overdue`, committed, tip `e35f605809` (main merged): 2735 for the delete verb. `grouped_confirm_ordinal.py` (ordinal on a grouped confirm; also the one dispatcher `handle_group_answer_turn` the chat module calls, because that module is at its 10710-line ceiling) and `overdue_copy_narrowing.py` ("the overdue one" over every copy; CXO's three forms). Pins 54 passed; related run 2887 passed; mypy gate 0. Full suite was running when this was written. Review asked: 01MAAESADZWTZJ4G5F79GACSS3 (Arch, HOST, CXO; three of my choices named to accept or strike). Lands as one squash with `Arch-Review:` and `Custody-Read:` once the suite and the three reads are in.
-- `../lead-2732` (`lead/2734-land`) and `../lead-2696` (`lead/2737-land`): both landed; the trees are free. Remove `../lead-2696` when idle (told Pard).
+- `../lead-2696`: on `lead/2735-complete-clear` (from `0f2373c0f7`), **uncommitted**: the complete and clear picks for 2735. New `overdue_copy_complete.py` (Arch's pending kind `complete_overdue_copy_confirm`, landing `confirm_complete_overdue_copy` registered as a READ), new `overdue_copy_clear.py` (clear's three branches on one copy; the counted verb question), edits to `overdue_copy_narrowing.py`, `delete_todo_pick.py`, `grouped_confirm_ordinal.py`, `workflow_entries.py`; pins `test_overdue_copy_complete_2735.py` and `test_overdue_copy_clear_2735.py`. **No test has run on it yet.** Then: related run, mypy gate, merge main, full suite, print every line for CXO, review to Arch, custody lines to HOST (01MAAF3WVEWP8127D7XMWVSKZ3), land as one squash.
+- `../lead-2732`: on `lead/2582-step3`, tip `3d4cb9c927` (main merged): rename `fbedf05fd2`, ratchet `591c0d7b53` (guard files), first family `16ad44ffae` (ceiling 82). Full suite started `12:30` PST; read `/private/tmp/claude-501/s/864106691684/scratchpad/full2582s3.out`. Then the review to Arch and the guard commit to HOST. **Cannot land until** beta's step 2 counters read clean over time (HOST's later reads).
+- `../lead-2730`: on `lead/2735-land-2` (the landed squash). Stale branches `lead/2735-land` and `lead/2735-grouped-overdue` can go when idle.
 - `../lead-spend`: on `lead/2547-decline-screen` (candidate A, tip `e042830b18`); candidate B is `lead/2547-decline-screen-b` at `f8c5d455ae`.
 
-**Asked and waiting:**
-- 2735's open row, the complete and clear picks: forms to CXO and the yes/no carrier to Arch, 01MAAEWEPVP25FR4A95BK7M4ZE. Build nothing there until both answer.
-- 2582 step 3: count and per-site table to Arch, 01MAAEZ5H9KBZFHYYPD7JWXTJZ (94 uses; three things to rule). Evidence: `dev/2026/12/20/2582-step3-fresh-session-sites/`.
-
-**Order now:** 2735's suite verdict; promotion as soon as main's Tests are green; land 2735 on its three reads; then the complete and clear picks, and 2582 step 3, each on its answer.
+**Order now:** step 3's suite verdict and its review mail; first runs of the complete and clear pins; promotion of 2735's delete part when main is green.
 
 
 **2547 decline, where it stands:** B's OpenAI run on 12-20 got no reply (62 calls answered "no credits", $0.00 of work, counted $1.2896; ACTUAL 01MA9YTFX0ZN93XMG5KQTWZ27J). Ledger after: OpenAI December $19.4502 of $20.00. HOST: the row stays, nobody writes (01MA9Z7SNDSYPYBG8PF7R4NRGP). **Arch's cut-off (01MA9YW082KGJ4TGNFFQ8KM6PB): credits and ledger room by Monday 12-21 18:00 PT and B gets its read (new PLANNED, HOST's GO, remove the `s3/` error results first); otherwise A lands Tuesday 12-22 under clause 4.** A's squash still needs: main merged in, the full run, mypy gate, custody check.
