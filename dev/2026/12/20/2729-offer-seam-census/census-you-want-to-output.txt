@@ -1,0 +1,21 @@
+files scanned: 462; questions: 3010; distinct: 1458
+
+## new matches, shape D, 'you want to' / 'you'd like to', not an open question: 2
+- Just to confirm — you want to complete "review prs"?
+    [dev/2026/11/06/served-0af6078171-lead-batch-2026-11-06.txt]
+- To confirm — you want to delete the third "review prs" todo?
+    [dev/2026/11/06/served-2219-after-landing-rerun-0d4938cf23-2026-11-06.txt]
+
+## new matches, shape D's exclusions: opens an open question: 0
+
+## the sentences of 2026-12-20 (first two served; the rest written here as near-misses and a control)
+- To confirm — you want to delete both "call mom" todos (the two overdue ones)?
+    seam today: False; candidate D: True; open question: False
+- Can you tell me which one (first or second in the list)?
+    seam today: False; candidate D: False; open question: True
+- If you want to clear one, tell me which?
+    seam today: False; candidate D: False; open question: False
+- I can do that if you want to delete both?
+    seam today: False; candidate D: False; open question: False
+- So you want to clear the first one?
+    seam today: False; candidate D: True; open question: False
