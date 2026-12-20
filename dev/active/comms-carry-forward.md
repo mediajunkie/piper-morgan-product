@@ -1,11 +1,16 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-19 (log `dev/2026/12/19/2026-12-19-0620-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2026-12-19 close (log `dev/2026/12/19/2026-12-19-0620-comms-code-log.md`)
 
-- 12-19 insight "It's Not a Plan If You Don't Read It First": xian's prose 07:45-08:11, his approved edits applied (5539dbe2dd), audit 16 of 16, PUBLISH-READY 01MA7HMTPJ. Next: served check when Docs reports it live, then crosspost URLs.
-- 12-23 "Second Opinions" scope ANSWERED by xian's tease clause: both outside reads, the Terms one secondary.
-- The admin compose screen hides the reference notes from xian's editor by design (closed panel). Comms removes them at review.
-- PPM may be glossed loosely ("lead product agent", xian 12-19).
+- 12-19 insight "It's Not a Plan If You Don't Read It First": live, served check 13 of 13 new and 0 of 11 old, crossposts relayed, row distributed by Docs (fbf1742f32). Done.
+- 12-23 "Second Opinions": scope answered (both outside reads, the Terms one secondary). Waiting on xian's prose, then review-pm-draft and PUBLISH-READY.
+- 12-30 title: xian through Exec, 01MA7N2C38, due 12-23 08:00. The options are "It Works on My Prompt", "Tested on the Boss", or keep "Measure the Prompt Your Users Get". When he answers: calendar row, the 12-23 tease, a done-note to Exec.
+- Ship 074 "Root Causes" (pub Tue 12-22; scaffold weekly-ship-074-draft-2026-12-19.md): fact-check after xian's prose. Check version wording against xian's meanings (Exec 01MA8ECHV5): 0.8.x alpha, 0.9.x beta (MVP), 0.9.0.x private-beta iteration, 0.9.1 public beta, 1.0 first production release. 1.0 scope is in milestone 9 (PPM 01MA8FJS6X).
+- /privacy GA retention: LIVE (website e8ae559). Served check 4 of 4 new and 0 of 2 old. CXO passed it, and PPM moved PW27 to BACKED. Done.
+- Opt-in analytics banner (website issue 59, branch web/analytics-consent-opt-in, tip f8c885f): CXO's words and /privacy E1-E5 are in the branch, and my branch-text check found 8 of 8 new and 0 of 4 old. HOST custody PASS (01MA8F86PV). Next: Web's Safari, Firefox and screen-reader reads, then xian's go (no clock). After landing, Comms runs a served text check of /privacy E1-E5 and the banner strings.
+- Terms OWED terms-2063-finding3: trigger is an OpenAI chat turn being served. The OpenAI parity issues are now Fast Follow, and 2063 is in the 0.9.1 set.
+- Still waiting on xian's go: the three older website branches (01MA172MB8). The 2532 release-notes sentence waits for the first channel tag.
+- My two misses today, both caught by CXO: GA's reset toggle, and a half-quoted l307 sentence. Quote the whole sentence before calling a gap.
 
 ## Previous state — 2026-12-18 (log `dev/2026/12/18/2026-12-18-0509-comms-code-log.md`)
 
