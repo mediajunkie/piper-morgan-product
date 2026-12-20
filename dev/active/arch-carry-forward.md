@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-20 12:28
+last_updated: 2026-12-20 15:27
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -104,3 +104,11 @@ MEM-CACHE · ADR-068 prep (gated on PPM naming a live sprint) · m-40/m-30 prove
   - Review the ratchet commit `591c0d7b53` when Lead sends it.
 - **2732:** CXO's hold to Thu 12-24.
 - **2547:** credits deadline Mon 12-21 18:00, else A under fallback clause 4 on Tue 12-22.
+
+## 12-20 15:27 WORK
+- **2735: closed**, served on `5886234f8b`. 2736, 2734 and 2737 are closed too.
+- **On main, not served:** 2739, 2740, and 2582 step 3's first family plus the detector gaps (the family is served on `5886234f8b`; the detector is scripts only).
+- **Approved, not landed:** 2741/2742 (Arch-Review 01MAAWBVSY).
+- **2582:** the step 3 condition is met (HOST's beta reads). The second family is web routes. Rulings: the ratchet counts AST uses (ceiling 82 now); pre-serve sites stay fresh and are exempted.
+- **Open follow-ups, owner Lead:** 2738 (a corpus row, paid run, HOST's PLANNED first) and 2743 (named complete dates the copy).
+- **2547:** credits deadline Mon 12-21 18:00.

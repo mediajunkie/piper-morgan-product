@@ -222,6 +222,7 @@ async def narrow_overdue_copies(
             intent_service,
             copies=1,
             due=words[0],
+            clear_resolved=verb == VERB_CLEAR,
         )
     if len(set(days)) == 1:
         # Arch: the FIRST overdue copy in list order, by id, named now.
@@ -238,6 +239,7 @@ async def narrow_overdue_copies(
             copies=sum(1 for i in lines[line] if str(i) in by_id),
             copy_ids=[str(r.id) for r in rows],
             question=grouped_overdue_delete_confirm_question(title, len(rows), copy, words[0]),
+            clear_resolved=verb == VERB_CLEAR,
         )
     return _arm_copy_pick(rows, title, words, payload, session_id, user_id, intent_service)
 

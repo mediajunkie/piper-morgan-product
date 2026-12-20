@@ -76,7 +76,7 @@ def _store(monkeypatch, mom, meaning=None):
     return state
 
 
-def _arm_clear_pick(service, state):
+def _arm_clear_pick(service, state, message="clear the ninth one"):
     """The clear pick over the two grouped lines, as the pick arms it."""
     t = state["todos"]
     lines = [t[:4], t[4:]]
@@ -89,7 +89,7 @@ def _arm_clear_pick(service, state):
         # A clear pick is armed only by a position the list does not hold
         # (reminder_clear's two position paths), so this is the kind of message it
         # stores. A named clear ("clear the call mom todo") goes to the prose carrier.
-        "clear the ninth one",
+        message,
         "q",
         copies=[len(line) for line in lines],
         display=["call mom (×4)", "call mom tomorrow (×2)"],
@@ -99,10 +99,10 @@ def _arm_clear_pick(service, state):
     service.workflow_offer_service.set_pending_offer(state["sid"], record, user_id=_USER)
 
 
-async def _overdue_one(monkeypatch, mom, meaning=None):
+async def _overdue_one(monkeypatch, mom, meaning=None, message="clear the ninth one"):
     state = _store(monkeypatch, mom, meaning)
     service = _service()
-    _arm_clear_pick(service, state)
+    _arm_clear_pick(service, state, message)
     out = await _turn(service, state, "the overdue one")
     return service, state, out
 
@@ -252,3 +252,76 @@ def test_the_counted_question_keeps_the_ratified_sentence_whole():
     assert occl.dated_clear_verb_question("call mom", "todo", "Dec 19") == (
         f'You want to clear the to-do "call mom" (due Dec 19). {_RATIFIED}'
     )
+
+
+# ── issue 2740 (Arch): the delete confirm armed from a clear pick carries the resolved
+# marker, so the yes deletes the bound row whatever the first message said ──
+
+_NAMED = "clear the call mom todo"
+
+
+def _marked(service, state):
+    from services.intent_service.reminder_clear import CLEAR_FAMILY_RESOLVED_KEY
+
+    intent = _armed(service, state)["pending_action"]["intent"]
+    return bool((intent.context or {}).get(CLEAR_FAMILY_RESOLVED_KEY))
+
+
+async def _named_turns(monkeypatch, mom, answers):
+    state = _store(monkeypatch, mom, VALUE_DELETE)
+    service = _service()
+    _arm_clear_pick(service, state, _NAMED)
+    for answer in answers:
+        await _turn(service, state, answer)
+    assert _marked(service, state)
+    await _turn(service, state, "yes")
+    order = [t.id for t in state["todos"]]
+    assert state["completed"] == []
+    return [order.index(i) for i in state["deleted"]]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "mom, answers, deleted",
+    [
+        # one overdue copy: the dated one-row confirm
+        ((_LATER, _LATER, _past(19), _LATER), ["the overdue one"], [2]),
+        # two overdue on one day: the counted confirm, the first overdue copy
+        ((_past(19), _LATER, _past(19), _LATER), ["the overdue one"], [0]),
+        # an ordinal answer to that counted confirm: the one-row confirm it arms
+        ((_past(19), _LATER, _past(19), _LATER), ["the overdue one", "the second one"], [2]),
+        # different days: the pick over copies, then its number
+        ((_past(17), _LATER, _past(19), _LATER), ["the overdue one", "2"], [2]),
+        # a number on the clear pick itself: clear's own branch
+        ((_past(19), _LATER, _past(19), _LATER), ["2"], [4]),
+    ],
+)
+async def test_2740_named_first_message_yes_deletes_the_confirmed_row_and_no_other(
+    monkeypatch, mom, answers, deleted
+):
+    assert await _named_turns(monkeypatch, mom, answers) == deleted
+
+
+@pytest.mark.asyncio
+async def test_2740_a_delete_pick_confirm_does_not_carry_the_clear_marker(monkeypatch):
+    """The marker is clear's own: a confirm armed from a delete pick is not marked."""
+    state = _store(monkeypatch, (_LATER, _LATER, _past(19), _LATER), VALUE_DELETE)
+    service = _service()
+    t = state["todos"]
+    lines = [t[:4], t[4:]]
+    record = dtp._pick_offer(
+        _USER,
+        "todo",
+        [line[0].id for line in lines],
+        [line[0].text for line in lines],
+        [_due_iso(line[0], "todo") for line in lines],
+        "delete the ninth one",
+        "q",
+        copies=[len(line) for line in lines],
+        display=["call mom (×4)", "call mom tomorrow (×2)"],
+        line_ids=[[x.id for x in line] for line in lines],
+    )
+    service.workflow_offer_service.set_pending_offer(state["sid"], record, user_id=_USER)
+    out = await _turn(service, state, "the overdue one")
+    assert out.message == 'Delete the to-do "call mom" (due Dec 19)? (yes/no)'
+    assert not _marked(service, state)
