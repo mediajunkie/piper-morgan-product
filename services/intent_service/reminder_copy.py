@@ -44,7 +44,7 @@ message-parsing regex (``TestExtractionPatternRatchet``).
 from __future__ import annotations
 
 import string
-from typing import Optional, Sequence
+from typing import Any, Optional, Sequence
 
 # --- CXO's strings (issue 2046) -------------------------------------------
 
@@ -139,10 +139,27 @@ def one_item_deleted_line(title: str, noun: str = "todo") -> str:
     return f'Deleted the {noun_word(noun)} "{title}".'
 
 
-def delete_confirm_question(title: str, noun: str = "todo", leaving: str = "") -> str:
+def due_short(day: Any) -> str:
+    """Issue 2735 (CXO): a due day as the to-dos page shows it, ``Dec 19``; never the
+    ISO form. ``day`` is a ``date``; anything else gives no words."""
+    try:
+        return f"{day:%b} {day.day}"
+    except (AttributeError, TypeError, ValueError):
+        return ""
+
+
+def delete_confirm_question(
+    title: str, noun: str = "todo", leaving: str = "", due: str = ""
+) -> str:
     """``Delete the reminder "buy milk"? (yes/no)`` — the one-item confirm on
-    every delete leg (numbered, by title, just-created referent, pick)."""
+    every delete leg (numbered, by title, just-created referent, pick).
+
+    ``due`` (issue 2735, CXO 01MAA9VSVH18EMYEQTQNN0FZSP): one copy of a group whose
+    copies differ in due date says which, ``Delete the to-do "call mom" (due Dec 19)?
+    (yes/no)``. Empty everywhere else."""
     q = DELETE_CONFIRM_QUESTION.format(noun=noun_word(noun), title=title)
+    if due:
+        q = f"{q[:-1]} (due {due})?"
     if leaving:
         q += f" {leaving}"
     return q + " (yes/no)"

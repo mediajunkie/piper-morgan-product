@@ -1,0 +1,416 @@
+"""Issue 2735: an ordinal answer to a grouped delete confirm binds one copy in code
+(CXO's ruling, mail 01MAA9VSVH18EMYEQTQNN0FZSP; Arch's conditions (a) to (d), mail
+01MAAABJQNM13D4DKSHC3T3HN7).
+
+Served 2026-12-20: after "Delete one of your 4 "call mom" to-dos? (yes/no)", "the first
+one" released the confirm and the floor's model wrote the next question itself.
+
+Drives the REAL ``IntentService.process_intent``; only the LLM boundary (a legacy
+``delete_todo`` emission) and the to-do store are replaced, as in
+``test_named_line_pick_2219.py``. A turn that reached the model would not return the
+exact code-written lines asserted here.
+"""
+
+import json
+from datetime import datetime, timezone
+from uuid import uuid4
+
+import pytest
+
+from services.domain.models import Intent, IntentCategory, Todo
+from services.intent.intent_service import IntentService
+from services.intent_service.classifier import IntentClassifier
+from services.intent_service.destructive_confirm import (
+    CONFIRM_PENDING_ACTION_WORKFLOW,
+    DESTRUCTIVE_CONFIRM_KIND,
+    GROUP_COPY_IDS_KEY,
+    RESOLVED_TODO_CONTEXT_KEY,
+)
+from services.intent_service.grouped_confirm_ordinal import (
+    PAST_GROUP_REASKED_KEY,
+    handle_grouped_confirm_ordinal_turn,
+    ordinal_only_position,
+)
+from services.intent_service.todo_handlers import TodoIntentHandlers
+from services.intent_service.workflow_entries import register_default_workflows
+
+_USER = "3f7b8a52-2735-4c00-9e00-000000002735"
+_GROUP = 'Delete one of your 3 "review prs" to-dos? (yes/no)'
+_ONE = 'Delete the to-do "review prs"? (yes/no)'
+
+
+class _Emission:
+    async def complete(self, task_type=None, **kwargs):
+        return json.dumps(
+            {
+                "category": "execution",
+                "action": "delete_todo",
+                "confidence": 0.9,
+                "reasoning": "delete a todo",
+            }
+        )
+
+
+def _todo(text, due=None):
+    return Todo(
+        id=str(uuid4()),
+        text=text,
+        priority="medium",
+        status="pending",
+        completed=False,
+        due_date=due,
+    )
+
+
+def _day(d):
+    return datetime(2026, 12, d, tzinfo=timezone.utc)  # an all-day due date
+
+
+def _store(monkeypatch, dues=(None, None, None)):
+    from services.todo.todo_management_service import TodoManagementService
+
+    t = [
+        _todo("urgent task"),
+        _todo("review prs", dues[0]),
+        _todo("review prs", dues[1]),
+        _todo("review prs", dues[2]),
+        _todo("call mom"),
+    ]
+    state = {"todos": t, "deleted": [], "sid": f"e2e-2735-{uuid4()}"}
+
+    async def _list_todos(self, user_id, include_completed=False):
+        return [x for x in state["todos"] if x.id not in set(state["deleted"])]
+
+    async def _delete(self, todo_id, user_id):
+        state["deleted"].append(str(todo_id))
+        return True
+
+    monkeypatch.setattr(TodoManagementService, "list_todos", _list_todos)
+    monkeypatch.setattr(TodoManagementService, "delete_todo", _delete)
+    # Shown lines: 1 urgent task, 2 review prs (×3), 3 call mom.
+    lines = [[t[0]], [t[1], t[2], t[3]], [t[4]]]
+    TodoIntentHandlers._remember_numbered_list(
+        state["sid"],
+        _USER,
+        "todos",
+        [line[0].id for line in lines],
+        [line[0].text for line in lines],
+        groups=[[x.id for x in line] for line in lines],
+    )
+    return state
+
+
+@pytest.fixture
+def store(monkeypatch):
+    return _store(monkeypatch)
+
+
+@pytest.fixture
+def dated(monkeypatch):
+    # Copies of one group that differ in due date: Dec 17, none, Dec 19.
+    return _store(monkeypatch, dues=(_day(17), None, _day(19)))
+
+
+def _service():
+    register_default_workflows()
+    return IntentService(intent_classifier=IntentClassifier(llm_service=_Emission()))
+
+
+async def _turn(service, state, message):
+    return await service.process_intent(message=message, session_id=state["sid"], user_id=_USER)
+
+
+def _armed(service, state):
+    return service.workflow_offer_service.peek_pending_offer(state["sid"], _USER)
+
+
+def _record(service, state):
+    return _armed(service, state)["pending_action"]["intent"].context[RESOLVED_TODO_CONTEXT_KEY]
+
+
+# ── the armed group confirm carries the copies' ids, in list order ──
+
+
+@pytest.mark.asyncio
+async def test_a_shown_grouped_line_arms_the_confirm_with_its_copies_ids(store):
+    service = _service()
+    confirm = await _turn(service, store, "delete todo 2")
+    assert confirm.message == _GROUP
+    rec = _record(service, store)
+    assert rec["copies"] == 3
+    assert rec[GROUP_COPY_IDS_KEY] == [store["todos"][i].id for i in (1, 2, 3)]
+    assert store["deleted"] == []
+
+
+@pytest.mark.asyncio
+async def test_the_pick_path_arms_the_same_record(store):
+    """A named delete over several lines asks the pick; picking the grouped line arms
+    the group confirm through ``_arm_bound_delete``, with the same ids list."""
+    service = _service()
+    store["todos"].append(_todo("review prs for alpha"))
+    pick = await _turn(service, store, "delete the review prs todos")
+    assert "review prs (×3)" in pick.message
+    confirm = await _turn(service, store, "review prs")
+    assert confirm.message == _GROUP
+    assert _record(service, store)[GROUP_COPY_IDS_KEY] == [store["todos"][i].id for i in (1, 2, 3)]
+
+
+# ── CXO: the ordinal binds that copy, by list order; code asks the one-row confirm ──
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "answer, copy",
+    [
+        ("the first one", 1),
+        ("the second one", 2),
+        ("the third one", 3),
+        ("the last one", 3),
+        ("second", 2),
+        ("the 2nd one", 2),
+        ("#3", 3),
+        ("the third one, please", 3),
+    ],
+)
+async def test_an_ordinal_asks_the_one_row_confirm_and_yes_deletes_that_copy(store, answer, copy):
+    service = _service()
+    assert (await _turn(service, store, "delete todo 2")).message == _GROUP
+    one = await _turn(service, store, answer)
+    assert one.message == _ONE  # no date: the copies do not differ
+    assert store["deleted"] == []
+    rec = _record(service, store)
+    assert rec["todo_id"] == store["todos"][copy].id  # Arch (a): bound by id
+    assert "copies" not in rec and GROUP_COPY_IDS_KEY not in rec  # a one-row record
+    done = await _turn(service, store, "yes")
+    assert store["deleted"] == [store["todos"][copy].id]
+    assert done.message == 'Deleted the to-do "review prs".'
+
+
+@pytest.mark.asyncio
+async def test_no_after_the_one_row_confirm_deletes_nothing(store):
+    service = _service()
+    await _turn(service, store, "delete todo 2")
+    await _turn(service, store, "the second one")
+    declined = await _turn(service, store, "no")
+    assert (
+        declined.message
+        == 'Okay — I won\'t delete the to-do "review prs". Nothing has been changed.'
+    )
+    assert store["deleted"] == [] and _armed(service, store) is None
+
+
+# ── CXO: the date, in the page's form, only when the copies differ ──
+
+
+@pytest.mark.asyncio
+async def test_copies_that_differ_in_due_date_say_the_copy_s_date(dated):
+    service = _service()
+    assert (await _turn(service, dated, "delete todo 2")).message == _GROUP
+    one = await _turn(service, dated, "the third one")
+    assert one.message == 'Delete the to-do "review prs" (due Dec 19)? (yes/no)'
+    assert "2026" not in one.message
+    await _turn(service, dated, "yes")
+    assert dated["deleted"] == [dated["todos"][3].id]
+
+
+@pytest.mark.asyncio
+async def test_the_first_copy_of_a_differing_group_says_its_own_date(dated):
+    service = _service()
+    await _turn(service, dated, "delete todo 2")
+    one = await _turn(service, dated, "the first one")
+    assert one.message == 'Delete the to-do "review prs" (due Dec 17)? (yes/no)'
+
+
+@pytest.mark.asyncio
+async def test_a_copy_with_no_due_date_says_no_date(dated):
+    service = _service()
+    await _turn(service, dated, "delete todo 2")
+    one = await _turn(service, dated, "the second one")
+    assert one.message == _ONE
+    await _turn(service, dated, "yes")
+    assert dated["deleted"] == [dated["todos"][2].id]
+
+
+# ── CXO / Arch (b): an ordinal past the group re-asks the group's confirm ──
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("answer", ["the fourth one", "the tenth one", "#7"])
+async def test_an_ordinal_past_the_group_asks_the_group_confirm_again(store, answer):
+    service = _service()
+    await _turn(service, store, "delete todo 2")
+    before = dict(_record(service, store))
+    again = await _turn(service, store, answer)
+    assert again.message == _GROUP
+    assert store["deleted"] == []
+    assert _record(service, store) == before  # the same record; nothing new armed
+    # The group's confirm still works as it did: a yes deletes one copy, the first.
+    await _turn(service, store, "yes")
+    assert store["deleted"] == [store["todos"][1].id]
+
+
+@pytest.mark.asyncio
+async def test_a_second_past_size_ordinal_in_a_row_releases_the_confirm(store):
+    """Arch (01MAAF66KM8SAZ2TJTPA73W2M8): one past-size answer re-asks; two release.
+    It cannot repeat forever, and nothing is deleted on the way out."""
+    service = _service()
+    await _turn(service, store, "delete todo 2")
+    first = await _turn(service, store, "the fifth one")
+    assert first.message == _GROUP
+    assert _armed(service, store)["pending_action"][PAST_GROUP_REASKED_KEY] is True
+    second = await _turn(service, store, "the fifth one")
+    assert second.message != _GROUP
+    # The group's confirm is gone. The released turn goes on as any message does (in
+    # this harness it is read as a new delete ask and gets a pick); whatever is armed
+    # now is not the confirm, and holds no copy list.
+    left = _armed(service, store)
+    assert left is None or left.get("workflow_type") != "confirm_pending_action"
+    assert store["deleted"] == []
+    # Released means released: a yes now reaches nothing.
+    await _turn(service, store, "yes")
+    assert store["deleted"] == []
+
+
+@pytest.mark.asyncio
+async def test_a_good_ordinal_after_one_past_size_answer_still_binds(store):
+    service = _service()
+    await _turn(service, store, "delete todo 2")
+    await _turn(service, store, "the fifth one")
+    one = await _turn(service, store, "the third one")
+    assert one.message == _ONE
+    await _turn(service, store, "yes")
+    assert store["deleted"] == [store["todos"][3].id]
+
+
+@pytest.mark.asyncio
+async def test_the_handler_returns_none_on_the_second_past_size_answer(store):
+    service = _service()
+    await _turn(service, store, "delete todo 2")
+    await _turn(service, store, "#9")
+    armed = _armed(service, store)
+    out = await handle_grouped_confirm_ordinal_turn(
+        armed, "#9", session_id=store["sid"], user_id=_USER, intent_service=service
+    )
+    assert out is None
+
+
+# ── Arch (c): every answer this branch does not bind is released as before ──
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "yes",
+        "no",
+        "never mind",
+        "the overdue one",
+        "delete the first one",
+        "the first two",
+        "the first and the third",
+        "what's on my list?",
+        "review prs",
+        "",
+    ],
+)
+def test_only_an_ordinal_only_answer_is_a_position(answer):
+    assert ordinal_only_position(answer) is None
+
+
+@pytest.mark.parametrize(
+    "answer, position",
+    [("the first one", 0), ("Second.", 1), ("the last one", -1), ("#2", 1), ("3", 2)],
+)
+def test_the_position_an_ordinal_only_answer_names(answer, position):
+    assert ordinal_only_position(answer) == position
+
+
+@pytest.mark.asyncio
+async def test_yes_on_the_group_confirm_is_unchanged(store):
+    service = _service()
+    await _turn(service, store, "delete todo 2")
+    done = await _turn(service, store, "yes")
+    assert store["deleted"] == [store["todos"][1].id]
+    assert done.message == 'Deleted one "review prs". 2 are left on your list.'
+
+
+@pytest.mark.asyncio
+async def test_no_on_the_group_confirm_is_unchanged(store):
+    service = _service()
+    await _turn(service, store, "delete todo 2")
+    await _turn(service, store, "no")
+    assert store["deleted"] == [] and _armed(service, store) is None
+
+
+# ── Arch (d): a record stored before the change binds nothing by ordinal ──
+
+
+def _old_record(copies, with_ids=None):
+    resolved = {"todo_id": "a", "text": "review prs", "number": "2", "noun": "to-do"}
+    if copies > 1:
+        resolved["copies"] = copies
+    if with_ids is not None:
+        resolved[GROUP_COPY_IDS_KEY] = with_ids
+    intent = Intent(
+        category=IntentCategory.EXECUTION,
+        action="delete_todo",
+        original_message="delete todo 2",
+        confidence=1.0,
+        context={RESOLVED_TODO_CONTEXT_KEY: resolved},
+    )
+    return {
+        "workflow_type": CONFIRM_PENDING_ACTION_WORKFLOW,
+        "question": _GROUP,
+        "pending_action": {
+            "kind": DESTRUCTIVE_CONFIRM_KIND,
+            "action": "delete_todo",
+            "intent": intent,
+            "summary": 'delete the to-do "review prs"',
+        },
+    }
+
+
+class _NoService:
+    """Any use of the service by a turn that must bind nothing fails the test."""
+
+    def __getattr__(self, name):
+        raise AssertionError(f"the handler touched intent_service.{name}")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "record",
+    [
+        _old_record(3),  # armed before the change: a count, no ids
+        _old_record(1),  # a one-row confirm
+        _old_record(3, with_ids=["a"]),  # a list too short to be a group
+    ],
+)
+async def test_a_record_without_the_group_s_ids_binds_nothing(record):
+    out = await handle_grouped_confirm_ordinal_turn(
+        record, "the first one", session_id="s", user_id=_USER, intent_service=_NoService()
+    )
+    assert out is None
+
+
+@pytest.mark.asyncio
+async def test_another_action_s_confirm_is_never_read(store):
+    record = _old_record(3, with_ids=["a", "b", "c"])
+    record["pending_action"]["action"] = "close_issue"
+    out = await handle_grouped_confirm_ordinal_turn(
+        record, "the first one", session_id="s", user_id=_USER, intent_service=_NoService()
+    )
+    assert out is None
+
+
+# ── Arch (a): the row is re-read by id before the confirm is armed ──
+
+
+@pytest.mark.asyncio
+async def test_a_copy_gone_since_the_ask_arms_nothing(store):
+    service = _service()
+    await _turn(service, store, "delete todo 2")
+    store["deleted"].append(store["todos"][2].id)  # the second copy goes meanwhile
+    gone = await _turn(service, store, "the second one")
+    assert "I can't find" in gone.message and "nothing has been deleted" in gone.message
+    assert _armed(service, store) is None
+    assert store["deleted"] == [store["todos"][2].id]
