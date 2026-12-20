@@ -2509,3 +2509,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2727	OPEN	Production	PROD-CONVO - Conversation Reliability	"What's due this week?" is answered as a calendar ask and stops at "Calendar isn't connected", ignoring the to-dos	UX,owner:lead		
 2728	OPEN	Production	PROD-CONVO - Conversation Reliability	Router on OpenAI sends "when's the milestone deadline" to get_project_status (4 of 6 at 0.8)	architecture,owner:ppm		
 2729	OPEN	Production	PROD-CONVO - Conversation Reliability	Delete pick: 'the overdue one' with two overdue rows offers to delete both, and 'anything but the overdue one' drops the pick	UX,owner:lead		
+2730	OPEN	Ongoing		Spend guard: a provider quota error is counted as spend at the upper estimate, and the run keeps calling	owner:host		
+2732	OPEN	Production	PROD-CONVO - Conversation Reliability	Seam rewrite leaves 'Say yes and I'll send that through.' beside it with nothing armed	UX,owner:lead		
