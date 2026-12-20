@@ -8,6 +8,8 @@ max_age_days: 1
 
 Current state only. Earlier blocks (through 12-10 22:07) are in git history of this file and in the session logs (`dev/2026/*/*/*-cio-code-log.md`); cut on 12-11 from 87,666 bytes, as HOST and Arch are doing with theirs (2606's soft line).
 
+**Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
+
 **Now (12-19, 10:07 fire).** Main green (14 of 14); mail 0; 0 NOT ARMED.
 - **Local-LLM (`local-llm-skunk`):** answered Pard's brief (mediajunkie `3ac1eeb869`; Pard folded it in at `06d345e`). Split: Pard runs the host and measurements; CIO writes the stage-1 dev/ shim (like `with_light_model.py`) and owns the method; Lead writes any provider row (custody review, because a local provider has no key). xian said go (12-19, via Pard). Don't file the issue until he's talked with CIO. Probe in the fork `~/Development/piper-local` (not pushed). Stage-1 shim built in the fork as `c5632d2f69`; told Pard at mediajunkie `4a947cc8bf`. Pard ran it 12-19: 3b and 14B both FAIL (14B: document_mode PASS; milestone 2 of 8 moved; todo 2 real misreads). The todo baseline predates 2660's prompt (corrected at mediajunkie `af59342b36`; fork README `2685c74fb9`). Held for xian's talk: a keyed Haiku 5.5 re-baseline (25 rows x6, under $1, estimated) and the document_map reduce question.
 - **9y:** measured, no change proposed (01MA7QY9VYD2JHY7ZXT2H548Z8). Close if no objection.
