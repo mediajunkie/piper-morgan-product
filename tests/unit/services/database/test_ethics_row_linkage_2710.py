@@ -96,7 +96,7 @@ async def test_a_principal_that_is_not_an_account_leaves_the_account_column_empt
 async def test_the_placeholder_session_never_reaches_the_column():
     row = await _row_written_for(None, {"source": "test"})
     assert row.session_id is None
-    assert row.details["audit_data"]["session_id"] == "default_session"
+    assert row.details["audit_data"]["session_id"] == "no-session"  # label renamed, 2725
 
 
 # --- the readers: purge, erase, check script ------------------------------------------------

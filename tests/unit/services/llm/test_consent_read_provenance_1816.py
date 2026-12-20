@@ -464,13 +464,27 @@ def test_route_serves_the_honest_refusal_not_a_generic_degradation():
         user_id=user_id, user_email=f"{user_id}@example.com", scopes=["user"]
     )
 
-    with patch(
-        "services.security.user_api_key_service.UserAPIKeyService.retrieve_user_key",
-        AsyncMock(return_value="sk-ant-the-users-own-key"),
+    @contextlib.asynccontextmanager
+    async def _fake_session_scope():
+        yield object()
+
+    # Issue 2725: no session id is special any more, so the route's conversation
+    # auto-create runs for this post. It is best-effort and unrelated to this chain; the
+    # fake scope stands in for the database (as in the 1807, 1814 and 1815 route tests),
+    # so nothing is written to whatever database is reachable.
+    with (
+        patch(
+            "services.security.user_api_key_service.UserAPIKeyService.retrieve_user_key",
+            AsyncMock(return_value="sk-ant-the-users-own-key"),
+        ),
+        patch(
+            "services.database.session_factory.AsyncSessionFactory.session_scope_fresh",
+            lambda *a, **k: _fake_session_scope(),
+        ),
     ):
         response = client.post(
             "/api/v1/intent",
-            json={"message": "What can you do?", "session_id": "default_session"},
+            json={"message": "What can you do?", "session_id": str(uuid.uuid4())},
             headers={"Authorization": f"Bearer {token}"},
         )
 

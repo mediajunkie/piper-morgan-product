@@ -46,7 +46,7 @@ class UserContextService:
         logger.info("UserContextService initialized")
 
     async def get_user_context(
-        self, session_id: str, user_id: Optional[UUID] = None
+        self, session_id: Optional[str], user_id: Optional[UUID] = None
     ) -> UserContext:
         """
         Get user context from session with optional user-specific data.
@@ -110,7 +110,7 @@ class UserContextService:
         return context
 
     async def _refresh_db_projects(
-        self, context: UserContext, session_id: str, user_id: UUID, cache_key: str
+        self, context: UserContext, session_id: Optional[str], user_id: UUID, cache_key: str
     ) -> UserContext:
         """
         #1530: On a cache hit, re-read owner-scoped project rows from the DB.
@@ -147,7 +147,7 @@ class UserContextService:
         return context
 
     async def _load_context_from_config(
-        self, session_id: str, user_id: Optional[UUID] = None
+        self, session_id: Optional[str], user_id: Optional[UUID] = None
     ) -> UserContext:
         """
         Load user context from PIPER.md and optionally user preferences.

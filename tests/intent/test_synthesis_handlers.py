@@ -79,11 +79,13 @@ class TestSynthesisHandlers:
         floor_result = MagicMock(name="floor_result")
         intent_service._handle_unknown_intent = AsyncMock(return_value=floor_result)
 
-        result = await intent_service._handle_generate_content(intent, workflow_id="test_wf")
+        result = await intent_service._handle_generate_content(
+            intent, workflow_id="test_wf", session_id="s-1"
+        )
 
         # 2717 (Arch 01MA67KCNR): nothing writes content_type, so a missing type
         # hands the turn to the general reply instead of the #2139 line.
-        intent_service._handle_unknown_intent.assert_awaited_once_with(intent, None, None, None)
+        intent_service._handle_unknown_intent.assert_awaited_once_with(intent, None, "s-1", None)
         assert result is floor_result
 
     @pytest.mark.asyncio
