@@ -11,6 +11,10 @@ from fastapi.testclient import TestClient
 from services.auth.jwt_service import JWTService
 from web.app import app
 
+# Issue 2725: the one conversation this file's posts belong to. A constant, so the row
+# is reused across runs instead of a new one being written per post.
+DEGRADATION_SESSION_ID = "2725d394-0000-4000-8000-000000000001"
+
 
 class TestAPIDegradationIntegration:
     """Test API-level degradation handling and response structure"""
@@ -39,6 +43,20 @@ class TestAPIDegradationIntegration:
             from tests.conftest import E2E_FAKE_BYOC_KEY
 
             client.headers["X-User-Api-Key"] = E2E_FAKE_BYOC_KEY
+
+            # Issue 2725: a signed-in post with no session id gets a new conversation
+            # row each time, so every run of this file left one empty row per post in
+            # the test database. Each post here now carries one fixed session id: the
+            # row is made once for the fixed test user and found again on every later
+            # run. The database scope stays real (Arch, mail 01MA8FJECXDQZCT5KEFCHA9XVV).
+            post = client.post
+
+            def post_in_the_fixed_session(url, *args, json=None, **kwargs):
+                if isinstance(json, dict) and "session_id" not in json:
+                    json = {**json, "session_id": DEGRADATION_SESSION_ID}
+                return post(url, *args, json=json, **kwargs)
+
+            client.post = post_in_the_fixed_session
             yield client
 
     def test_api_handles_database_degradation_gracefully(self, test_client):
