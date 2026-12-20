@@ -1,0 +1,38 @@
+files scanned: 462; question sentences: 3010
+
+== FOLLOWED BY "(yes/no)": the form of code's own confirm: 33 distinct, 59 occurrences; by verb {'archive': 1, 'delete': 32}; the seam as built rewrites 0 of the distinct
+  [1x] Archive "Piper Test Activity" instead?
+  [3x] Delete one of your 2 "review prs" todos?
+  [3x] Delete one of your 3 "review prs" todos?
+  [1x] Delete the reminder "zz rem alpha on december 20"?
+  [1x] Delete the reminder "zz rem beta on december 21"?
+  [2x] Delete the reminder "zz rem c6a"?
+  [1x] Delete the reminder "zz rem c6b"?
+  [1x] Delete the reminder "zz rem r1"?
+  [1x] Delete the reminder "zz rem r2"?
+  [1x] Delete the todo "audit the current navigation"?
+  [1x] Delete the todo "call the bank"?
+  [2x] Delete the todo "call the plumber"?
+  … and 21 more distinct
+
+== NOT followed by "(yes/no)": to be read: 5 distinct, 18 occurrences; by verb {'clear': 1, 'complete': 4}; the seam as built rewrites 0 of the distinct
+
+  [1x in 1 file(s); seam rewrites: 0] Clear pattern to follow?
+     first file: dev/2025/10/06/chief-architect-great4d-completion-report.md
+     before: … tests pass. ### Questions This Raises 1. **Should agents self-direct when discovering gaps?** - Pro: Prevented shipping incomplete work - Con: Expanded scope without approval 2. **When is autonomous action acceptable?**
+
+  [1x in 1 file(s); seam rewrites: 0] Complete 2 todos: "review prs" (2 of 2)?
+     first file: dev/2026/11/06/served-0af6078171-lead-batch-2026-11-06.txt
+     before: …rs (×2) 5. zz throwaway one 6. zz throwaway two 7. audit the current navigation 8. review prs for harbor pilot --- [20:43:27, 0af6078171, http 200, 3.55 s] route execution/complete_todo USER: complete the review prs todo
+
+  [1x in 1 file(s); seam rewrites: 0] Complete one, or all 2?
+     first file: dev/2026/11/06/served-7ffd460640-lead-batch-2026-11-06.txt
+     before: … draft the launch checklist Say the number or the name, or 'never mind' to leave them alone. --- [15:38:57, 7ffd460640, http 200, 0.53 s] route execution/complete_todo USER: 2 PIPER: "review prs" is on your list 2 times.
+
+  [3x in 3 file(s); seam rewrites: 0] Complete one, or all 3?
+     first file: dev/2026/11/06/served-2219-after-landing-0d4938cf23-2026-11-06.txt
+     before: …one PIPER: If you'd like me to mark "high task" as complete, just tell me directly. --- [09:44:03, http 200, 5.40 s] route execution/complete_todo USER: complete the third one PIPER: "review prs" is on your list 3 times.
+
+  [12x in 5 file(s); seam rewrites: 0] Complete one, or both?
+     first file: dev/2026/11/06/served-0af6078171-lead-batch-2026-11-06.txt
+     before: …review prs for harbor pilot Say the number or the name, or 'never mind' to leave them alone. --- [20:44:42, 0af6078171, http 200, 0.41 s] route execution/complete_todo USER: 1 PIPER: "review prs" is on your list 2 times.
