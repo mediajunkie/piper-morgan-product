@@ -179,6 +179,41 @@ class AsyncSessionFactory:
 
     @staticmethod
     @asynccontextmanager
+    async def read_scope() -> AsyncIterator[AsyncSession]:
+        """A session on the global engine that NEVER commits (issue 2582 step 2).
+
+        ``session_scope()`` commits on a clean exit (contract 1193). ``session_scope_fresh()``
+        never commits: it only closes, and closing discards whatever the caller did not commit
+        itself. A call site that moves off the per-call engine must keep the commit behaviour it
+        has today, or a write that was silently discarded becomes a write that lands. This is
+        the scope for those sites: the global engine's pool, and ``session_scope_fresh()``'s
+        exit, line for line (roll back on an exception, then close; no commit on either path).
+
+        A caller that does want its work kept commits on the session itself, as callers of
+        ``session_scope_fresh()`` do today, or uses ``session_scope()``.
+
+        Yields:
+            AsyncSession: a session whose uncommitted work is discarded on exit
+        """
+        session = await AsyncSessionFactory.create_session()
+        try:
+            yield session
+        except Exception:
+            try:
+                await session.rollback()
+            except Exception:
+                # Ignore rollback errors during cleanup
+                pass
+            raise
+        finally:
+            try:
+                await session.close()
+            except Exception:
+                # Ignore close errors during cleanup
+                pass
+
+    @staticmethod
+    @asynccontextmanager
     async def session_scope_fresh() -> AsyncIterator[AsyncSession]:
         """Context manager that creates a fresh engine bound to current event loop.
 
