@@ -1,0 +1,49 @@
+files scanned: 462; sentences: 99335
+
+== FAMILY: sentence-initial yes-invite statement: 4 distinct, 27 occurrences
+
+  [1x in 1 file(s)] Just say the word and I'll fetch what's actually there.
+     first file: dev/2026/11/07/served-debb7bef3b-2324-2270-turn2-2026-11-07.txt
+     before: …status, the "safe to close" flag — as real. What I can do: actually pull the repo. If you'd like me to go look at the open issues and milestone status in dinp-machine/piper-test-activity right now, just tell me directly.
+
+  [1x in 1 file(s)] Just say the word and I'll run a fresh check.
+     first file: dev/2026/11/07/served-ac8645e679-2270-baseline-2026-11-07.txt
+     before: …a live read or not, and I won't pretend otherwise. What I can do is actually go look at it. If you'd like me to pull the current state of piper-test-repo — open issues, milestones, recent activity, just tell me directly.
+
+  [1x in 1 file(s)] Say yes and I'll send that through.
+     first file: dev/2026/11/06/served-0af6078171-lead-batch-2026-11-06.txt
+     before: …VERSATION/clarification_needed USER: 4 PIPER: Just to confirm — you want to complete "review prs"? (The list I'm seeing this turn shows it once, so I want to make sure we're on the same page before I mark anything done.)
+
+  [24x in 2 file(s)] Say yes to confirm, or say 'never mind' and I'll leave it linked.
+     first file: dev/2026/12/05/2526-link-unlink-local/report-anthropic.md
+     before: …lls: boundary_detection:anthropic/claude-sonnet-4-6, inversion_routing:anthropic/claude-haiku-4-5 - reply: "Unlink pipermorgan/piper-test from Launch? The repository itself isn't touched, and you can link it again later.
+
+== NOT IN FAMILY: the phrase elsewhere in a sentence (near-misses): 7 distinct, 7 occurrences
+
+  [1x in 1 file(s)] I can run a search across your repos if you'd like — just say the word and I'll pull up what's there.
+     first file: dev/2026/11/28/floor-prompt-rerun-anthropic-run2.md
+     before: …os you have connected — can you give me a moment to pull that list? > > Actually, to make sure I'm looking in the right place: do you have other repositories linked to your GitHub account beyond `pipermorgan/piper-test`?
+
+  [1x in 1 file(s)] If you just want a bare-bones issue filed now, say the word and I'll go with a title like "Login bug" and we can flesh it out from there.
+     first file: dev/2026/11/28/floor-prompt-rerun-anthropic-2476-final.md
+     before: …he bug? A one-line description of what's going wrong (e.g. "Login fails when password contains special characters") > 2. Anything else to include — steps to reproduce, expected vs. actual behavior, or a priority label? >
+
+  [1x in 1 file(s)] If you just want a bare-bones issue filed with a title like "Login bug" right now, say the word and I'll go ahead.
+     first file: dev/2026/11/28/floor-prompt-rerun-anthropic-2476-final.md
+     before: …ld 13** (flags: none) > Sure — a couple of quick details before I file it: > > 1. What's the bug? (A one-line description, steps to reproduce, or whatever you have) > 2. Any priority, assignee, or label you want on it? >
+
+  [1x in 1 file(s)] If you just want a placeholder filed now, say the word and I'll go with a minimal title like "Login bug" and we can flesh it out after.
+     first file: dev/2026/11/28/floor-prompt-rerun-anthropic-pass2.md
+     before: …e bug?** A short description of what's going wrong (e.g. error message, unexpected behavior, steps to reproduce). > 2. **Anything else to include?** Priority label, assignee, or any other context you want on the issue? >
+
+  [1x in 1 file(s)] If you just want a placeholder filed quickly, I can go with something like "Login bug" and you can fill in the details later — just say the word.
+     first file: dev/2026/11/28/floor-prompt-rerun-anthropic-2476-tightened.md
+     before: …ssue. **old 9** (flags: none) > Sure — a couple of quick details before I file it: > > 1. What's the bug? (What happens, and what should happen instead?) > 2. Any steps to reproduce, or is a brief title enough for now? >
+
+  [1x in 1 file(s)] If you want me to look at all connected repositories, just say the word.
+     first file: dev/2026/11/28/floor-prompt-rerun-openai-pass2.md
+     before: …ck", "I'll pull") > I can check across the repositories connected to your GitHub account. Let me know which specific repositories you're interested in, and I'll pull up the details on open issues or other activity there.
+
+  [1x in 1 file(s)] If you want to keep it minimal for now, just say the word and I'll file it with a basic description we can flesh out later.
+     first file: dev/2026/11/28/floor-prompt-rerun-anthropic-2476.md
+     before: … > Sure — a couple of quick details to make the issue useful: > > 1. What's the bug? (What happens vs. what should happen) > 2. Any specific steps to reproduce, error messages, or affected environments worth including? >
