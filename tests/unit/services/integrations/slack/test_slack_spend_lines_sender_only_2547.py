@@ -90,7 +90,13 @@ def test_a_reply_that_only_quotes_similar_words_is_not_cut():
     "context, expected",
     [
         ({"channel_id": "D0123ABC"}, True),
-        ({"channel_id": "C0123ABC", "is_dm": True}, True),
+        # A flag never makes a channel private: only the channel id counts. These two
+        # rows expected True for the first and did not exist for the second before the
+        # ``is_dm`` branch was removed (HOST and Arch, 2026-12-19).
+        ({"channel_id": "C0123ABC", "is_dm": True}, False),
+        ({"channel_id": "G0123ABC", "is_dm": True}, False),
+        ({"is_dm": True}, False),
+        ({"channel_id": "D0123ABC", "is_dm": False}, True),
         ({"channel_id": "C0123ABC"}, False),
         ({"channel_id": "G0123ABC"}, False),
         ({}, False),
