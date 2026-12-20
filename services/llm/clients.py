@@ -759,8 +759,13 @@ class LLMClient:
             # A failed call may still have been billed: its upper estimate stays counted.
             # Issue 2547: on the ACCOUNT's count, a model the provider refused to this
             # key is known not to be billed and counts nothing (Arch 01M965YEKY).
+            # Issue 2730: on the RUN's count, a call the provider answered with a 4xx
+            # error body counts nothing, and a quota or billing answer stops the run.
             await asettle_call(
-                _reservation, None, not_billed=_model_unavailable_to_this_key(call_error)
+                _reservation,
+                None,
+                not_billed=_model_unavailable_to_this_key(call_error),
+                error=call_error,
             )
             # Issue 2548 (Arch, mail 01M9659Z0Z): the provider says THIS KEY cannot use
             # the tier's model. Only then, and only where the tier names a fallback, the
@@ -891,8 +896,9 @@ class LLMClient:
         # #2101: same as the Anthropic leg — the sync SDK call runs off the loop.
         try:
             response = await run_provider_call(client.chat.completions.create, **request_params)
-        except BaseException:
-            await asettle_call(_reservation, None)
+        except BaseException as call_error:
+            # Issue 2730: as on the Anthropic leg, the run's count reads the error.
+            await asettle_call(_reservation, None, error=call_error)
             raise
         await asettle_call(
             _reservation,

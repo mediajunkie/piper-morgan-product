@@ -17,6 +17,14 @@ refusal pass without trying another provider, and the binder exits non-zero.
 A call that raises keeps its upper estimate on the total: a timed-out request may
 still have been billed, and the cap is a bound, so the doubt counts against the run.
 
+One kind of failed call counts nothing (issue 2730, HOST's ruling 01MA9ZWZGF1BHYA19VFWG6F8GS):
+a call the provider ANSWERED with a 4xx error body did no work. It is marked rejected,
+its estimate is released, and the run's total stays the sum of measured calls plus
+the estimates of calls whose outcome is unknown (a timeout, a dropped connection, a
+5xx, an error with no body). A quota or billing answer (HTTP 402, or HTTP 429 whose
+body says ``insufficient_quota``) also STOPS the run: no further call is sent. A plain
+rate-limit 429 is rejected but does not stop the run.
+
 A model with no price row is refused. Add the row with its source; do not guess one.
 The batch half of the same rule is ``scripts/router_batch.py submit --cap-usd``.
 """
@@ -29,7 +37,7 @@ import re
 import threading
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Dict, Iterator, Mapping, Optional, Tuple
+from typing import Any, Dict, Iterator, Mapping, Optional, Tuple
 
 # USD per million tokens, (input, output), standard (not batch) rates.
 # Anthropic rows: Anthropic's published model table as cached in the claude-api
@@ -136,6 +144,45 @@ class SpendCapUncounted(Exception):
     """A spend the cap cannot count was reached under a cap, so it was not sent."""
 
 
+class SpendRunStopped(SpendCapReached):
+    """Issue 2730: the provider said the key has no quota or billing. The run is over."""
+
+
+def _status_and_body(error: Optional[BaseException]) -> Tuple[Optional[int], Any]:
+    """The HTTP status and parsed error body an SDK status error carries, read by
+    attribute (both the OpenAI and the Anthropic SDK name them ``status_code`` and
+    ``body``). ``(None, None)`` for anything else."""
+    status = getattr(error, "status_code", None)
+    if isinstance(status, bool) or not isinstance(status, int):
+        return None, None
+    return status, getattr(error, "body", None)
+
+
+def provider_rejected(error: Optional[BaseException]) -> bool:
+    """True only when the provider ANSWERED the call with a 4xx status and an error
+    body (quota, billing, a bad key, a bad request, a rate limit). Such a call did no
+    work. A timeout (408 included), a dropped connection, any 5xx and a 4xx with no
+    body are False: those may have been charged."""
+    status, body = _status_and_body(error)
+    return status is not None and 400 <= status < 500 and status != 408 and bool(body)
+
+
+def quota_or_billing_cause(error: Optional[BaseException]) -> Optional[str]:
+    """The cause to print when the provider's answer means no later call can succeed:
+    HTTP 402, or HTTP 429 whose body's ``type`` or ``code`` is ``insufficient_quota``.
+    ``None`` otherwise, a plain rate-limit 429 included. Fields only, never the
+    message's wording."""
+    status, body = _status_and_body(error)
+    if status == 402:
+        return "the provider answered HTTP 402 (payment required)"
+    if status == 429 and isinstance(body, Mapping):
+        nested = body.get("error")
+        inner: Mapping[Any, Any] = nested if isinstance(nested, Mapping) else body
+        if "insufficient_quota" in (inner.get("type"), inner.get("code")):
+            return "the provider answered HTTP 429 insufficient_quota (no credits or quota)"
+    return None
+
+
 def price_for(model: str, prompt_tokens: Optional[int] = None) -> Tuple[float, float]:
     """(input, output) USD per million tokens, or ``SpendCapReached`` if unrecorded.
 
@@ -217,6 +264,8 @@ class SpendCap:
         self.reserved_usd = 0.0  # calls in flight
         self.calls = 0
         self.unmeasured_calls = 0
+        self.rejected_calls = 0  # issue 2730: answered with a 4xx error body; count nothing
+        self.stopped_cause: Optional[str] = None  # issue 2730: a quota or billing answer
         self.refused = 0
         self.input_tokens = 0
         self.output_tokens = 0
@@ -235,6 +284,12 @@ class SpendCap:
             raise
         with self._lock:
             committed = self.counted_usd + self.reserved_usd
+            if self.stopped_cause:
+                # Issue 2730: one quota or billing answer is enough; nothing more is sent.
+                self.refused += 1
+                raise SpendRunStopped(
+                    f"STOPPED: {self.stopped_cause}, so the run is over. Nothing was sent."
+                )
             if self.refused:
                 # A refused call ends the run (Arch 2026-11-16): its rows are not
                 # counted, so nothing more is sent on its behalf.
@@ -253,13 +308,26 @@ class SpendCap:
             self.calls += 1
         return Reservation(model=model, upper=upper)
 
-    def settle(self, reservation: Reservation, usage: Optional[Mapping[str, int]]) -> None:
-        """Swap the estimate for the measured cost. No usage keeps the estimate."""
+    def settle(
+        self,
+        reservation: Reservation,
+        usage: Optional[Mapping[str, int]],
+        error: Optional[BaseException] = None,
+    ) -> None:
+        """Swap the estimate for the measured cost. No usage keeps the estimate, unless
+        ``error`` shows the provider answered with a 4xx error body (issue 2730): that
+        call counts nothing. A quota or billing answer also stops the run."""
         with self._lock:
             if reservation.settled:
                 return
             reservation.settled = True
             self.reserved_usd = max(0.0, self.reserved_usd - reservation.upper)
+            if not usage and provider_rejected(error):
+                self.rejected_calls += 1
+                cause = quota_or_billing_cause(error)
+                if cause and not self.stopped_cause:
+                    self.stopped_cause = cause
+                return
             if usage:
                 self.measured_usd += usage_usd(reservation.model, usage)
                 self.input_tokens += (
@@ -271,6 +339,22 @@ class SpendCap:
             else:
                 self.estimated_usd += reservation.upper
                 self.unmeasured_calls += 1
+
+    def marks(self) -> Tuple[int, int]:
+        """Read before a call; hand to :meth:`outcome_since` after it failed."""
+        return self.rejected_calls, self.unmeasured_calls
+
+    def outcome_since(self, marks: Tuple[int, int]) -> str:
+        """Issue 2730: how the one call made since ``marks`` was counted, for a sender
+        that sends one call at a time. ``rejected_no_charge``: the provider answered
+        with a 4xx error body, nothing counted. ``unknown_outcome``: it failed some
+        other way and its upper estimate is counted. ``not_sent``: neither moved (the
+        cap refused it, or it never reached a provider leg)."""
+        if self.rejected_calls > marks[0]:
+            return "rejected_no_charge"
+        if self.unmeasured_calls > marks[1]:
+            return "unknown_outcome"
+        return "not_sent"
 
     def cost_line(self) -> str:
         """The line a run prints at its end. Same shape as router_batch.py's."""
@@ -284,6 +368,13 @@ class SpendCap:
                 f" {self.unmeasured_calls} more calls returned no token counts and are "
                 f"counted at their upper estimate, ${self.estimated_usd:.4f}."
             )
+        if self.rejected_calls:
+            line += (
+                f" {self.rejected_calls} more calls were answered with a 4xx error by the "
+                "provider and count nothing."
+            )
+        if self.stopped_cause:
+            line += f" STOPPED: {self.stopped_cause}."
         if self.refused:
             line += f" {self.refused} calls were refused and not sent."
         return line
@@ -315,13 +406,18 @@ def reserve_call(model: str, input_chars: int, max_tokens: int) -> Optional[Rese
     return cap.reserve(model, input_chars, max_tokens)
 
 
-def settle_call(reservation: Optional[Reservation], usage: Optional[Mapping[str, int]]) -> None:
-    """Called by a provider leg after the call, measured or not."""
+def settle_call(
+    reservation: Optional[Reservation],
+    usage: Optional[Mapping[str, int]],
+    error: Optional[BaseException] = None,
+) -> None:
+    """Called by a provider leg after the call, measured or not. ``error`` is what the
+    call raised, when it raised (issue 2730)."""
     if reservation is None:
         return
     cap = _cap.get()
     if cap is not None:
-        cap.settle(reservation, usage)
+        cap.settle(reservation, usage, error)
 
 
 def refuse_uncounted(what: str) -> None:
@@ -613,8 +709,10 @@ async def asettle_call(
     usage: Optional[Mapping[str, int]],
     *,
     not_billed: bool = False,
+    error: Optional[BaseException] = None,
 ) -> None:
     """The legs' one report after a call. The run cap keeps its estimate for a failed
-    call whatever the reason; the account cap counts nothing for ``not_billed``."""
-    settle_call(reservation.run, usage)
+    call unless ``error`` shows the provider answered it with a 4xx error body (issue
+    2730); the account cap counts nothing for ``not_billed`` and is otherwise unchanged."""
+    settle_call(reservation.run, usage, error)
     await settle_account_call(reservation.account, usage, not_billed=not_billed)
