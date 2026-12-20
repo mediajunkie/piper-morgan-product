@@ -31,6 +31,7 @@ from typing import Any, Dict, List, Optional
 import structlog
 
 from services.intent_service.destructive_confirm import DESTRUCTIVE_CONFIRM_KIND
+from services.intent_service.overdue_copy_complete import COMPLETE_COPY_KIND
 from services.intent_service.todo_line_pick import GROUP_LINE_KIND
 
 logger = structlog.get_logger(__name__)
@@ -38,7 +39,7 @@ logger = structlog.get_logger(__name__)
 # The pending kinds whose answer turn the chat module sends here, in one branch (the
 # module is at its line ceiling, issue 2580): the one-or-all question of a grouped
 # list line (todo_line_pick's own handler, unchanged) and the destructive confirm.
-GROUP_ANSWER_KINDS = frozenset({GROUP_LINE_KIND, DESTRUCTIVE_CONFIRM_KIND})
+GROUP_ANSWER_KINDS = frozenset({GROUP_LINE_KIND, DESTRUCTIVE_CONFIRM_KIND, COMPLETE_COPY_KIND})
 
 
 async def handle_group_answer_turn(
@@ -56,6 +57,16 @@ async def handle_group_answer_turn(
         from services.intent_service import todo_line_pick
 
         return await todo_line_pick.handle_todo_group_line_turn(
+            pending_offer,
+            message,
+            session_id=session_id,
+            user_id=user_id,
+            intent_service=intent_service,
+        )
+    if kind == COMPLETE_COPY_KIND:
+        from services.intent_service import overdue_copy_complete
+
+        return await overdue_copy_complete.handle_complete_copy_confirm_turn(
             pending_offer,
             message,
             session_id=session_id,
