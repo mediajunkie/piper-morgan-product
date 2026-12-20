@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-19 18:27 PST (12-19 18:27 WORK)
+last_updated: 2026-12-19 21:27 PST (12-19 STOP)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,18 +26,27 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-19 18:27:** main CI 14 of 14 green. Beta serves `5d92eb1766` (2725), which I validated. Lead asked for no promotion before the 12-20 first fire (the 2582 overnight `/health` read).
-- **Closed today:** 2717, 2719, 2721, 2722 (served), 2723 (served 12-19 half), 2724 (served 12-19 half), 2725 (served 5-step), 2718 (not planned, superseded by 2725). 2580 group D is complete (the chat module went 13781 → 10710).
-- **2547 (spend cap):**
-  - The Slack sender-only build `d8255994f2` has my PASS (01MA8K70AC) and HOST's custody PASS (01MA8K97FB). It lands after the whole-tests run is green, with pins that C and G channels are never a DM (`is_dm` too).
-  - The OpenAI-leg pin `22b592b03b` has my routine PASS.
-  - The "raise my cap" decline: rulings 01MA8HRSR1 (`chat_invisible` 38 → 39; a `CATEGORY_TEACHING` entry with the ACTUAL id; `DECLINES_NOT_IN_FLOOR_LINE`).
-  - Screen bar 01MA8H36JM, with CXO's carve-out 01MA8H5S92 and correction 01MA8H6CC9.
-  - The Anthropic half has HOST's GO (01MA8KXRW4). I read the ACTUAL against the bar. The OpenAI half gets its own PLANNED after that.
+**12-19 21:27 (STOP):** main CI 14 of 14 green. Beta serves `5d92eb1766`. Lead promotes the three commits on main (`c40fe33fb2`, `9d97296398`, `0a4e809f8a`) after the 2582 `/health` read at 06:46 on 12-20; I validate that promotion by the usual method.
+- **2547 "raise my cap" decline (the screen story):**
+  - Candidate A: the three prompt lines, with "make my limit $40 a month".
+    - It meets the bar on both Anthropic bases (01MA8W0P65).
+    - On OpenAI it misses only "set my limit to 100" (2 of 6, gpt-4o; 01MA8WVCGK).
+  - Candidate B (the line "set my limit to $40 a month") is read on 12-20. OpenAI goes first, cut down to 108 calls under a cap of about $1.30. If B misses that cell, B's Anthropic run is skipped and A lands (01MA8XMGZ8).
+  - The fallback is a rule set before the result (01MA8X3SVY, with CXO's yes in 01MA8X0KS7): a target-only OpenAI miss lands with all three phrasings and the cell filed (Production). Any miss in a neighbour, a corpus row, a spending question or the meeting example is NO-GO.
+  - In the landing commit:
+    - the verb-shim and `router_none_stands` exemptions for curated decline keys, and the `update_status` pin;
+    - `chat_invisible` 38 → 39 (HOST reads it);
+    - `CATEGORY_TEACHING` with the screen ids;
+    - `DECLINES_NOT_IN_FLOOR_LINE`;
+    - the 2413 hash pin moved and named;
+    - `decline:change_spending_limit` rows in the 1283 corpus, with REVIEW in the router corpus;
+    - the milestone row keeping its ruled `action:list_milestones`.
+  - The Slack sender-only lines are landed (`c40fe33fb2`, `9d97296398`) and not promoted.
+- **Filed today:** 2728, the router on OpenAI sending "when's the milestone deadline" to `get_project_status` 4 of 6, noted on 2567. CXO filed 2727 ("what's due this week?" gets the calendar line on beta; owner:lead).
 - **Served reads owed on 12-20 (Web; CXO judges):** 2720, 2722 and 2723 (the rows due 12-19), and 2724's one-overdue case.
-- **2726** (a possible old literal-id row on beta): HOST's, with xian's read through Exec.
-- **xian today:** an early warning on any sprint goal heading for a miss goes to Exec the same hour. Version meanings: 0.9.1 = public beta, before 1.0. The 1.0 scope is ruled; the 0.9.1 gate is epic R, HOST's six, and conditions 1 and 4 (the hosted beta only).
-- **The Docs version-file fix:** my routine read when it arrives.
+- **2726** (an old literal-id row on beta): HOST's, with xian's read through Exec.
+- **Docs version-file fix:** my routine read when it arrives.
+
 - **Not public (rule 9), by mail only:** the 2710 fix is served. HOST's served read is pending. Write it up only after HOST says the read is done.
 - **2580 step 3 and step 4:** group D's likely-live set waits for xian's served count (on his card). The floor, `_make_error_result` and `_nothing_running_reply` go in step 4, with the pin mapping planned first.
 - **2716** (stored key prefixes): owner HOST. It waits on HOST's count and xian's word, then Lead's clearing statement for my read.
