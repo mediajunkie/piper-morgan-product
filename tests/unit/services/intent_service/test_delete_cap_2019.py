@@ -261,8 +261,8 @@ class TestTargetsPathThroughTheRailEntryPoint:
             kind="reminders", ids=[t.id for t in shown], texts=[t.text for t in shown]
         )
         result = await self._run(intent_service, "delete the first and third", ["1", "3"])
-        assert '1. "revise the pr"' in result.message
-        assert '3. "send the budget review to the board"' in result.message
+        assert '(1) "revise the pr"' in result.message  # issue 2736: kept labels 1 and 3
+        assert '(3) "send the budget review to the board"' in result.message
         assert store.slot["pending_action"]["pick_labels"] == [1, 3]
 
     async def test_an_answer_to_the_capped_pick_reaches_the_single_confirm(

@@ -500,8 +500,8 @@ async def test_a_capped_multi_delete_shows_a_grouped_line_as_the_list_did(handle
         _USER,
     )
     assert armed is True
-    assert '1. "urgent task"\n' in msg
-    assert '3. "review prs" (×3)' in msg
+    assert '(1) "urgent task"\n' in msg  # issue 2736: kept labels 1 and 3
+    assert '(3) "review prs" (×3)' in msg
     assert service.deleted_ids == []
 
 

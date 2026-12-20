@@ -132,7 +132,7 @@ async def test_numbered_two_overdue_rearms_a_pick_over_only_those_rows(verb):
     out, mocks, stored = await _numbered_turn(_record(_TWO_OF_THREE, verb), "the overdue one")
     for m in mocks:
         m.assert_not_awaited()
-    assert out["message"] == (f"{_SUBSET_HEAD}\n1. pay rent\n3. file taxes\n\n{_TAIL}")
+    assert out["message"] == (f"{_SUBSET_HEAD}\n\n(1) pay rent\n\n(3) file taxes\n\n{_TAIL}")
     assert out["requires_clarification"] is True
     assert out["intent_data"]["pick_overdue_subset"] is True
     assert out["intent_data"][dtp.PICK_PENDING_FLAG] is True
@@ -166,7 +166,7 @@ async def test_numbered_subset_carries_labels_copies_display_and_line_ids_by_ind
     assert pa["pick_copies"] == [2, 1]
     assert pa["pick_display"] == ["pay rent (×2)", "file taxes"]
     assert pa["pick_line_ids"] == [["a", "b"], ["d"]]
-    assert out["message"] == f"{_SUBSET_HEAD}\n4. pay rent (×2)\n9. file taxes\n\n{_TAIL}"
+    assert out["message"] == f"{_SUBSET_HEAD}\n\n(4) pay rent (×2)\n\n(9) file taxes\n\n{_TAIL}"
 
 
 @pytest.mark.asyncio
@@ -270,7 +270,7 @@ def test_render_pick_question_overdue_subset_reuses_the_tail():
     q = dtp.render_pick_question(
         "todo", ["pay rent", "file taxes"], 0, labels=[1, 3], overdue_subset=True
     )
-    assert q == f"{_SUBSET_HEAD}\n1. pay rent\n3. file taxes\n\n{_TAIL}"
+    assert q == f"{_SUBSET_HEAD}\n\n(1) pay rent\n\n(3) file taxes\n\n{_TAIL}"
     assert dtp.OVERDUE_SUBSET_PICK_HEAD == _SUBSET_HEAD  # the one place the words live
 
 
