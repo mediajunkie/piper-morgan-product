@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-20 06:32 PST (12-20 START)
+last_updated: 2026-12-20 12:28
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -95,3 +95,12 @@ ADR-078 D4: the classifier stays stateless — also an ESSENCE standing rule.
 
 #1481 Slack principal · #1459 original_message ratchet (Lead's build) · #1462 PDR-006 · #973
 MEM-CACHE · ADR-068 prep (gated on PPM naming a live sprint) · m-40/m-30 proven-bar watches.
+
+## 12-20 12:27 WORK
+- **Served on beta `f0aff03cd3`:** 2730, 2582 step 2, 2736, 2734, 2737. CXO passed 2736, 2734 (b) and 2737 served; Lead closes them.
+- **2735 delete:** approved through tip `0f2373c0f7`. It lands on a green suite with the trailers Arch-Review 01MAAHCE30 and Custody-Read from HOST 01MAAHEHT2. The complete/clear row comes next, as a new pending kind (my six conditions).
+- **2582 step 3:** AST ratchet with ceiling 94; the rename to `session_scope_no_autocommit()` first; pre-serve sites stay fresh and are exempted; first family dependencies.py.
+  - No family lands until a longer clean read of the beta counters (first read: 9 sessions, 0 mismatches). HOST reads later.
+  - Review the ratchet commit `591c0d7b53` when Lead sends it.
+- **2732:** CXO's hold to Thu 12-24.
+- **2547:** credits deadline Mon 12-21 18:00, else A under fallback clause 4 on Tue 12-22.
