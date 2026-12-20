@@ -1,0 +1,3 @@
+sha256 (first 16 hex digits) of the interleaved request files sent; the files (21 MB) are kept outside the repository
+b58ab9858788e6c9  send-anthropic.jsonl
+3a6aea0dd565dfa4  send-openai.jsonl

@@ -1,0 +1,36 @@
+what's on my calendar today?
+when is my next meeting?
+what am I working on?
+what should I focus on today?
+what are my top priorities?
+who am I?
+what's my role?
+how do I create a ticket?
+create a ticket for the login bug
+analyze the file I uploaded
+summarize the document
+what time is it?
+show my open issues
+show my open pull requests
+any stale PRs?
+what changed since yesterday?
+how productive was I this week?
+list my projects
+close issue 42
+comment on issue 42: looks good
+what have you learned about my workstyle?
+what is my default repo?
+can you clarify what you meant?
+change the title of issue owner/repo#107 to 'Foo'
+add label bug to issue owner/repo#107
+can we connect my github?
+connect my slack
+link mediajunkie/test-piper-morgan to the project
+help me set up github
+is github connected?
+is my calendar connected?
+is notion connected?
+is slack connected?
+show me my archived projects
+list my archived projects
+what projects have I archived?
