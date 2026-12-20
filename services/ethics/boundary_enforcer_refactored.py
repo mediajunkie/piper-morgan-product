@@ -203,7 +203,9 @@ class BoundaryEnforcer:
         # goes on the audit row's columns.
         linked_session_id = session_id or context.get("session_id")
         linked_user_id = _as_account_uuid(context.get("user_id"))
-        session_id = session_id or context.get("session_id", "default_session")
+        # Issue 2725: a label for the metrics and audit data of a check that has no session
+        # (the output filter). It is not a session id and keys nothing.
+        session_id = session_id or context.get("session_id", "no-session")
 
         # Extract content (REFACTORED: directly from message parameter)
         content = message  # Was: await self._extract_content_from_request(request)

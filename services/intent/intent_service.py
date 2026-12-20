@@ -1493,7 +1493,7 @@ class IntentService:
     async def process_intent(
         self,
         message: str,
-        session_id: str = "default_session",
+        session_id: str,
         user_id: str = None,
         ctx: Optional[RequestContext] = None,
     ) -> IntentProcessingResult:
@@ -2059,7 +2059,7 @@ class IntentService:
     async def _process_intent_internal(
         self,
         message: str,
-        session_id: str = "default_session",
+        session_id: str,
         user_id: str = None,
         ctx: Optional[RequestContext] = None,
     ) -> IntentProcessingResult:
@@ -5659,7 +5659,7 @@ class IntentService:
         self,
         intent: Intent,
         workflow_id: str,
-        session_id: Optional[str] = None,
+        session_id: str,
         user_id: Optional[str] = None,
     ) -> IntentProcessingResult:
         """
@@ -7497,7 +7497,7 @@ class IntentService:
         self,
         intent: Intent,
         workflow_id: str,
-        session_id: Optional[str] = None,
+        session_id: str,
         user_id: Optional[str] = None,
     ) -> IntentProcessingResult:
         """Hand a content-generation turn to the general reply (2717).
@@ -7925,7 +7925,7 @@ class IntentService:
         self,
         intent: Intent,
         workflow_id: str,
-        session_id: Optional[str] = None,
+        session_id: str,
         user_id: Optional[str] = None,
     ) -> IntentProcessingResult:
         """Hand a planning turn to the general reply (2717).
@@ -7941,7 +7941,7 @@ class IntentService:
         self,
         intent: Intent,
         workflow_id: str,
-        session_id: Optional[str] = None,
+        session_id: str,
         user_id: Optional[str] = None,
     ) -> IntentProcessingResult:
         """Hand a prioritization turn to the general reply (2717).
@@ -7978,7 +7978,7 @@ class IntentService:
         self,
         intent: Intent,
         workflow_id: str,
-        session_id: Optional[str] = None,
+        session_id: str,
         user_id: Optional[str] = None,
     ) -> IntentProcessingResult:
         """Hand a pattern-learning turn to the general reply (2717).
@@ -10544,8 +10544,8 @@ class IntentService:
         intent: Intent,
         workflow,
         session_id: str,
-        user_id: str = None,
-        formality_baseline: float = None,
+        user_id: Optional[str] = None,
+        formality_baseline: Optional[float] = None,
         trust_stage=None,
         domain_context: Optional[Dict[str, Any]] = None,
     ) -> IntentProcessingResult:

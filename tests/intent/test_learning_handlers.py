@@ -70,7 +70,9 @@ class TestHandleLearnPattern:
             },
         )
 
-        result = await intent_service._handle_learn_pattern(intent, workflow_id="test_wf")
+        result = await intent_service._handle_learn_pattern(
+            intent, workflow_id="test_wf", session_id="s-1"
+        )
 
         # Should NOT have requires_clarification=True (placeholder indicator)
         assert result.requires_clarification is not True, "Handler should not be a placeholder"
@@ -92,11 +94,13 @@ class TestHandleLearnPattern:
         floor_result = MagicMock(name="floor_result")
         intent_service._handle_unknown_intent = AsyncMock(return_value=floor_result)
 
-        result = await intent_service._handle_learn_pattern(intent, workflow_id="test_wf")
+        result = await intent_service._handle_learn_pattern(
+            intent, workflow_id="test_wf", session_id="s-1"
+        )
 
         # 2717 (Arch 01MA67KCNR): nothing writes pattern_type, so a missing type
         # hands the turn to the general reply instead of a dead-end line.
-        intent_service._handle_unknown_intent.assert_awaited_once_with(intent, None, None, None)
+        intent_service._handle_unknown_intent.assert_awaited_once_with(intent, None, "s-1", None)
         assert result is floor_result
 
     @pytest.mark.asyncio

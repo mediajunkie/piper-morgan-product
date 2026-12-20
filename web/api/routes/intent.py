@@ -32,6 +32,7 @@ Now: Extracted to separate router module
 
 from datetime import datetime
 from typing import Any, Optional
+from uuid import uuid4
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -287,6 +288,9 @@ def _create_user_key_required_response(
         "preferences": {},
         "error": msg,
         "error_type": "user_key_required",
+        # Issue 2725: the refused turn is saved under this id, which may have been minted
+        # for this request; return it so the client can continue the same conversation.
+        "session_id": session_id,
     }
 
 
@@ -533,7 +537,15 @@ async def process_intent(
         # Parse HTTP request
         request_data = await request.json()
         message = request_data.get("message", "")
-        session_id = request_data.get("session_id", "default_session")
+        # Issue 2725: a session id is the client's own, unchanged, or one minted for this
+        # request. No shared default: an absent, null, blank or non-string id gets its own,
+        # which the response returns so the client can keep it and continue.
+        _client_session_id = request_data.get("session_id")
+        session_id = (
+            _client_session_id
+            if isinstance(_client_session_id, str) and _client_session_id.strip()
+            else str(uuid4())
+        )
 
         # #1332 diagnostic: capture the exact payload when the message arrives empty,
         # so the (intermittent) "your message came through empty" can be root-caused on
@@ -612,7 +624,7 @@ async def process_intent(
         # Issue #787: Track if conversation was created to signal frontend sidebar refresh
         conversation_created = False
         conversation_owner_mismatch = False
-        if user_id and session_id and session_id != "default_session":
+        if user_id and session_id:
             try:
                 from services.database.models import ConversationDB
                 from services.database.session_factory import AsyncSessionFactory
@@ -691,9 +703,9 @@ async def process_intent(
             # normal turn-persistence path is skipped entirely — persist the
             # refused exchange ourselves (best-effort; never blocks the
             # response). Mirrors the #731 auto-create block's own guard: only
-            # when there's a real, non-default session to attach the turn to
+            # for a signed-in turn (issue 2725: every turn now has its own session id)
             # (UserLLMKeyRequiredError implies user_id is present).
-            if user_id and session_id and session_id != "default_session":
+            if user_id and session_id:
                 await _persist_keyless_refusal_turn(
                     session_id=session_id,
                     user_id=user_id,
@@ -739,7 +751,7 @@ async def process_intent(
                 stop_response = _create_spend_refusal_response(
                     precheck_line(spend_stop) or "", spend_stop, session_id
                 )
-                if user_id and session_id and session_id != "default_session":
+                if user_id and session_id:
                     await _persist_keyless_refusal_turn(
                         session_id=session_id,
                         user_id=user_id,

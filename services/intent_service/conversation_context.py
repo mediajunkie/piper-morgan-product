@@ -662,7 +662,7 @@ def get_or_create_context(
     key = _context_key(session_id, user_id)
     if key not in _conversation_contexts:
         # Defensive UUID parsing — session_id may not be a valid UUID
-        # (e.g., "default_session" for unauthenticated users)
+        # (a Slack session id, for one; issue 2725 removed the old shared literal)
         try:
             parsed_session = UUID(session_id) if session_id else uuid4()
         except (ValueError, AttributeError):
