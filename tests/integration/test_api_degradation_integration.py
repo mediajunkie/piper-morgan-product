@@ -3,6 +3,7 @@ API-Level Degradation Integration Tests
 Verification-first methodology: Test that API properly handles QueryRouter degradation responses
 """
 
+import contextlib
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -10,6 +11,13 @@ from fastapi.testclient import TestClient
 
 from services.auth.jwt_service import JWTService
 from web.app import app
+
+
+@contextlib.asynccontextmanager
+async def _no_database_scope():
+    """Stands in for ``AsyncSessionFactory.session_scope_fresh``: a session that is not
+    one, so any use of it raises and nothing is written."""
+    yield object()
 
 
 class TestAPIDegradationIntegration:
@@ -39,7 +47,17 @@ class TestAPIDegradationIntegration:
             from tests.conftest import E2E_FAKE_BYOC_KEY
 
             client.headers["X-User-Api-Key"] = E2E_FAKE_BYOC_KEY
-            yield client
+            # Issue 2725: these posts send no session id, so the route now mints one per
+            # request and, for this signed-in user, auto-creates a conversation row each
+            # time (11 rows a run in whatever database the suite reaches). Nothing here
+            # is about that row. The fresh-session scope is faked for the requests only,
+            # after the app has started, as the route tests beside 1814 do: the route's
+            # auto-create fails inside its own try and the turn goes on.
+            with patch(
+                "services.database.session_factory.AsyncSessionFactory.session_scope_fresh",
+                lambda *a, **k: _no_database_scope(),
+            ):
+                yield client
 
     def test_api_handles_database_degradation_gracefully(self, test_client):
         """Test API returns proper structured response when IntentService is unavailable"""
