@@ -127,11 +127,12 @@ def _token(jwt_service: JWTService) -> str:
 
 
 def _post(client: TestClient, headers: dict) -> dict:
-    # session_id "default_session" deliberately skips the conversation auto-create
-    # block, which is unrelated to key resolution and would need a real database.
+    # Issue 2725: no session id is special any more, so the conversation auto-create runs
+    # for this post. It is unrelated to key resolution; the fake session scope above
+    # stands in for the database.
     response = client.post(
         "/api/v1/intent",
-        json={"message": "what did I ship this week?", "session_id": "default_session"},
+        json={"message": "what did I ship this week?", "session_id": "keyless-1807"},
         headers=headers,
     )
     assert response.status_code == 200, response.text

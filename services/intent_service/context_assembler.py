@@ -520,8 +520,8 @@ class ContextAssembler:
     async def gather_context(
         self,
         intent_category: str,
-        user_id: str = None,
-        session_id: str = None,
+        user_id: Optional[str] = None,
+        session_id: Optional[str] = None,
         intent_action: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
@@ -744,7 +744,7 @@ class ContextAssembler:
         return context
 
     async def _gather_identity_context(
-        self, user_id: str = None, session_id: str = None
+        self, user_id: Optional[str] = None, session_id: Optional[str] = None
     ) -> Dict[str, Any]:
         """
         Gather Piper's capabilities and plugin status for identity-adjacent questions.
@@ -868,7 +868,7 @@ class ContextAssembler:
 
         return context
 
-    async def _gather_discovery_context(self, user_id: str = None) -> Dict[str, Any]:
+    async def _gather_discovery_context(self, user_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Gather available capabilities list for DISCOVERY intents.
 
@@ -877,7 +877,7 @@ class ContextAssembler:
         """
         return await self._gather_identity_context(user_id)
 
-    async def _gather_trust_context(self, user_id: str = None) -> Dict[str, Any]:
+    async def _gather_trust_context(self, user_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Gather trust profile data for TRUST intents.
 
@@ -938,7 +938,7 @@ class ContextAssembler:
         return context
 
     async def _gather_memory_context(
-        self, user_id: str = None, session_id: str = None
+        self, user_id: Optional[str] = None, session_id: Optional[str] = None
     ) -> Dict[str, Any]:
         """
         Gather conversation history summary for MEMORY intents.
@@ -1001,7 +1001,7 @@ class ContextAssembler:
 
         return context
 
-    async def _gather_insight_pull_context(self, user_id: str = None) -> Dict[str, Any]:
+    async def _gather_insight_pull_context(self, user_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Issue #1030 INSIGHT-PULL: Gather composted insights from InsightRepository
         for pull-mode chat responses ("What have you learned about X?").
@@ -1158,7 +1158,7 @@ class ContextAssembler:
         return context
 
     async def _gather_temporal_context(
-        self, user_id: str = None, session_id: str = None
+        self, user_id: Optional[str] = None, session_id: Optional[str] = None
     ) -> Dict[str, Any]:
         """
         #965: Gather temporal context for non-date queries routed to the floor.
@@ -1238,7 +1238,9 @@ class ContextAssembler:
 
         return context
 
-    async def _gather_status_priority_context(self, user_id: str = None) -> Dict[str, Any]:
+    async def _gather_status_priority_context(
+        self, user_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         """
         #925: Gather project status and priority context for floor routing.
 
@@ -1454,7 +1456,7 @@ class ContextAssembler:
             out["github_default_repository_source"] = source if source == "user" else None
         return out
 
-    async def _gather_calendar_context(self, user_id: str = None) -> Dict[str, Any]:
+    async def _gather_calendar_context(self, user_id: Optional[str] = None) -> Dict[str, Any]:
         """
         #951: Gather calendar context for TEMPORAL and STATUS queries.
 
@@ -1610,7 +1612,7 @@ class ContextAssembler:
 
         return {"calendar": calendar}
 
-    async def _gather_reminder_context(self, user_id: str = None) -> Dict[str, Any]:
+    async def _gather_reminder_context(self, user_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Issue #903: Check for due reminders to surface at greeting time.
 
@@ -2101,7 +2103,7 @@ class ContextAssembler:
     # invalidation (GitHub label changes happen out-of-band).
     # ------------------------------------------------------------------
 
-    async def _gather_blocked_items_context(self, user_id: str = None) -> Dict[str, Any]:
+    async def _gather_blocked_items_context(self, user_id: Optional[str] = None) -> Dict[str, Any]:
         """Gather blocked-items context for STATUS / PRIORITY queries.
 
         Returns:
@@ -2195,7 +2197,9 @@ class ContextAssembler:
     # data was connected but never consumed. Cached (5min TTL), fail-graceful.
     # ------------------------------------------------------------------
 
-    async def _gather_high_priority_issues_context(self, user_id: str = None) -> Dict[str, Any]:
+    async def _gather_high_priority_issues_context(
+        self, user_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Gather high-priority open issues for STATUS / PRIORITY queries.
 
         Returns:
@@ -2306,7 +2310,7 @@ class ContextAssembler:
             # #2151: raise, so the gather can say the read failed (None means empty).
             raise
 
-    async def _github_repo_resolves(self, user_id: str = None) -> bool:
+    async def _github_repo_resolves(self, user_id: Optional[str] = None) -> bool:
         """#1226 Phase 3: True iff a GitHub repo resolves for this user.
 
         Distinguishes "no repo configured" from "repo configured, zero open issues"
@@ -2348,7 +2352,9 @@ class ContextAssembler:
     # specificity.
     # ------------------------------------------------------------------
 
-    async def _gather_active_milestones_context(self, user_id: str = None) -> Dict[str, Any]:
+    async def _gather_active_milestones_context(
+        self, user_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Gather active-milestones context.
 
         Returns:
@@ -2443,7 +2449,9 @@ class ContextAssembler:
     # aggregation deferred to follow-ups (PM Q1 disposition).
     # ------------------------------------------------------------------
 
-    async def _gather_recent_activity_context(self, user_id: str = None) -> Dict[str, Any]:
+    async def _gather_recent_activity_context(
+        self, user_id: Optional[str] = None
+    ) -> Dict[str, Any]:
         """Gather recent-activity context for STATUS / TEMPORAL queries.
 
         Returns:

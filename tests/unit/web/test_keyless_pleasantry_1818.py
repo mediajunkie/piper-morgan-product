@@ -204,7 +204,7 @@ def _token(jwt_service: JWTService) -> str:
     )
 
 
-def _post(client, headers, message, session_id="default_session"):
+def _post(client, headers, message, session_id="pleasantry-1818"):
     response = client.post(
         "/api/v1/intent",
         json={"message": message, "session_id": session_id},
