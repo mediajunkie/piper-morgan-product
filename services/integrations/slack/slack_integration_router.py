@@ -208,6 +208,35 @@ class SlackIntegrationRouter:
                 "Enable USE_SPATIAL_SLACK=true or check SlackClient setup."
             )
 
+    async def send_ephemeral(
+        self,
+        channel: str,
+        user: str,
+        text: str,
+        user_id: Optional[str] = None,
+        thread_ts: Optional[str] = None,
+    ) -> SlackResponse:
+        """Send a message only ``user`` (a Slack member id) can see, in ``channel``.
+
+        Issue 2547: the spending-limit lines go to the sender alone. ``user_id`` scopes
+        the credentials, as in ``send_message`` (#1110).
+
+        Raises:
+            RuntimeError: If no Slack integration is available or config missing
+        """
+        self._ensure_config_service("send_ephemeral")
+        client, is_legacy = self._get_preferred_integration("send_ephemeral", user_id)
+
+        if client:
+            if is_legacy:
+                self._warn_deprecation_if_needed("send_ephemeral", is_legacy)
+            return await client.send_ephemeral(channel, user, text, thread_ts=thread_ts)
+        else:
+            raise RuntimeError(
+                "No Slack integration available for send_ephemeral. "
+                "Enable USE_SPATIAL_SLACK=true or check SlackClient setup."
+            )
+
     async def get_channel_info(self, channel: str, user_id: Optional[str] = None) -> SlackResponse:
         """
         Get channel information.

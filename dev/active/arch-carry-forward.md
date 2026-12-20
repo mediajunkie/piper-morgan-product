@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-19 15:27 PST (12-19 15:27 WORK)
+last_updated: 2026-12-19 18:27 PST (12-19 18:27 WORK)
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,10 +26,18 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-19 15:27:** main CI 14 of 14 green. Beta serves `3f4a0395e9`, which I validated (2724). Group D, 2719, 2723 and 2724 are all served.
-- **2725** (session id: a fresh one per request, no shared literal, saved like any other): the build `0df2a3d8bb` has my PASS (01MA89WDTW) and HOST's custody PASS (01MA89YFPY). Before landing: a whole `tests/unit` run at the tip, and the enforcer label renamed to "no-session" with the 2710 test's expected value in the same commit. 2718 is closed, not planned (superseded by 2725). Follow-up: a possible old literal-id row on beta (HOST; a read is xian's).
-- **Served reads owed on 12-20 (Web; CXO judges):** 2720, 2722 and 2723 (the overdue rows due 12-19), and 2724's one-overdue case.
-- **The 2725 trace detail** went to HOST by mail; HOST ruled it not a hole (hygiene).
+**12-19 18:27:** main CI 14 of 14 green. Beta serves `5d92eb1766` (2725), which I validated. Lead asked for no promotion before the 12-20 first fire (the 2582 overnight `/health` read).
+- **Closed today:** 2717, 2719, 2721, 2722 (served), 2723 (served 12-19 half), 2724 (served 12-19 half), 2725 (served 5-step), 2718 (not planned, superseded by 2725). 2580 group D is complete (the chat module went 13781 → 10710).
+- **2547 (spend cap):**
+  - The Slack sender-only build `d8255994f2` has my PASS (01MA8K70AC) and HOST's custody PASS (01MA8K97FB). It lands after the whole-tests run is green, with pins that C and G channels are never a DM (`is_dm` too).
+  - The OpenAI-leg pin `22b592b03b` has my routine PASS.
+  - The "raise my cap" decline: rulings 01MA8HRSR1 (`chat_invisible` 38 → 39; a `CATEGORY_TEACHING` entry with the ACTUAL id; `DECLINES_NOT_IN_FLOOR_LINE`).
+  - Screen bar 01MA8H36JM, with CXO's carve-out 01MA8H5S92 and correction 01MA8H6CC9.
+  - The Anthropic half has HOST's GO (01MA8KXRW4). I read the ACTUAL against the bar. The OpenAI half gets its own PLANNED after that.
+- **Served reads owed on 12-20 (Web; CXO judges):** 2720, 2722 and 2723 (the rows due 12-19), and 2724's one-overdue case.
+- **2726** (a possible old literal-id row on beta): HOST's, with xian's read through Exec.
+- **xian today:** an early warning on any sprint goal heading for a miss goes to Exec the same hour. Version meanings: 0.9.1 = public beta, before 1.0. The 1.0 scope is ruled; the 0.9.1 gate is epic R, HOST's six, and conditions 1 and 4 (the hosted beta only).
+- **The Docs version-file fix:** my routine read when it arrives.
 - **Not public (rule 9), by mail only:** the 2710 fix is served. HOST's served read is pending. Write it up only after HOST says the read is done.
 - **2580 step 3 and step 4:** group D's likely-live set waits for xian's served count (on his card). The floor, `_make_error_result` and `_nothing_running_reply` go in step 4, with the pin mapping planned first.
 - **2716** (stored key prefixes): owner HOST. It waits on HOST's count and xian's word, then Lead's clearing statement for my read.

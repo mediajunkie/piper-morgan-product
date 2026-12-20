@@ -14,7 +14,7 @@ import json
 import os
 import re
 import string
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, TypedDict
 from uuid import UUID
@@ -231,6 +231,9 @@ class IntentProcessingResult:
     )
     # Issue #767: Soft workflow invocation
     pending_offer: Optional[Dict[str, Any]] = None  # Active soft offer awaiting response
+    # Issue 2547: the spending-limit lines in ``message`` (services/llm/account_spend_words.py)
+    spend_lines: List[str] = field(default_factory=list)
+    spend_lines_whole: bool = False
 
 
 class IntentProcessingError(Exception):
@@ -1645,6 +1648,8 @@ class IntentService:
                 clarification_type="spend_limit",
                 error=_spend_line,
                 error_type="spend_limit",
+                spend_lines=[_spend_line],
+                spend_lines_whole=True,
             )
         finally:
             # #2209: the milestone pick's no-match marker never outlives the
@@ -1663,13 +1668,9 @@ class IntentService:
         # first form. (With a reply, the line is appended further down.)
         if not result.message:
             try:
-                from services.llm.account_spend_words import no_reply_line_for_turn
+                from services.llm.account_spend_words import give_no_reply_line
 
-                # the first form only when no model call was sent in the turn (CXO,
-                # mail 01M98PN7ZC); otherwise the line that claims no "above"
-                _spend_line = no_reply_line_for_turn()
-                if _spend_line is not None:
-                    result.message = _spend_line
+                give_no_reply_line(result)
             except (
                 Exception
             ) as e:  # silent-ok: logged; the turn then ends as it would have without the line
@@ -1773,10 +1774,9 @@ class IntentService:
             # first) or the after-a-handler form (none was); the reply above is never
             # replaced or edited (Arch 01M98GHKM1). Else, once a period, the 80% line.
             try:
-                from services.llm.account_spend_words import spend_lines_for_turn
+                from services.llm.account_spend_words import append_lines_for_turn
 
-                for _spend_line in spend_lines_for_turn():
-                    result.message = f"{result.message}\n\n{_spend_line}"
+                append_lines_for_turn(result)
             except (
                 Exception
             ) as e:  # silent-ok: logged; a line about the limit must never block the answer

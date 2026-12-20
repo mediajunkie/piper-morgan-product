@@ -125,6 +125,11 @@ class TurnSpend:
     refused: Optional[str] = None
     refused_part_way: bool = False
     refusal_said: bool = False  # the turn's reply already IS the refusal's line
+    # The exact line a producer in ``account_spend_words`` handed out as a whole reply
+    # (the file summary's refusal, the no-reply line). Recorded where the line is made,
+    # so a surface that must send it apart from the reply (Slack, issue 2547) never has
+    # to recognise it in finished text.
+    said_line: Optional[str] = None
 
 
 @dataclass(frozen=True)

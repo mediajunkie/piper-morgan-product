@@ -6869,8 +6869,30 @@ marker; no other module names the key, pinned); an armed question sets neither. 
 plus a known kind) and treat a flagged reply as they treated `success=True`: `_apply_soft_offer` (the soft offer),
 `_append_unanswered_half` (the "Want me to?"), and the Slack events path
 (`SlackResponseHandler._process_through_orchestration`, which still sends it). Any other marked or failed result
-(2188, 2280) behaves as before: no soft offer, no question, no Slack reply. The flag rides `intent_data`, which the
+(2188, 2280) behaves as before: no soft offer, no question, no Slack reply (one later exception: a turn stopped by the
+spending limit, issue 2547, below). The flag rides `intent_data`, which the
 chat route returns as `intent`; no page script reads that field. Pins: `tests/unit/services/intent_service/test_said_instead_not_performed_2399.py`.
+
+**Issue 2547: the spending-limit lines are recorded on the result, and Slack shows them to the sender only (2026-12-19;
+Arch 01MA8ETT3B8RA9XKQ9WJ6TBXR6, HOST 01MA8EZC1J1D8AWMJE5814F232, CXO 01MA8FA080QTT78PHA7CSP0HM0).**
+`process_intent` puts a spending-limit line into a reply in three places: the refusal that escaped the turn (the line is the
+whole reply), a turn that ended with no reply (`account_spend_words.give_no_reply_line`), and the tail that appends lines last
+(`account_spend_words.append_lines_for_turn`). Each now records what it put there on `IntentProcessingResult.spend_lines`
+(`spend_lines_whole` is True when the one line is the whole reply). `message`, the web reply and the stored turn are unchanged.
+A handler that answers with a line the words module handed it whole (the file summary's refusal) is recorded by the tail from
+`TurnSpend.said_line`. The recording code lives in `services/llm/account_spend_words.py`, not in the chat module (its line
+ceiling).
+The Slack events path (`SlackResponseHandler`) reads those fields and nothing else: it never recognises a line by its words.
+Outside a direct message (channel id not starting `D`), `_send_slack_response` removes exactly the recorded suffix, posts the
+rest in the channel and shows the lines to the sender with `chat.postEphemeral` (`_send_to_sender_only`, site
+`slack.response.sender_only`, hidden from "what changed"). A line that is the whole reply posts nothing in the channel. A
+recorded line found elsewhere in the text sends the whole reply to the sender only. Recorded lines not in the text at all: the
+reply is posted as it is and nothing is sent privately. A failed sender-only send is logged and never falls back to the channel.
+The split happens before the text is logged or buffered; the audit row holds the channel and the sender's Slack member id,
+never the text. A direct message is unchanged. `_process_through_orchestration` now passes on one more unsuccessful result:
+`error_type == "spend_limit"` with a recorded whole-reply line (before, that turn was dropped and the sender read nothing).
+The precheck at Slack's entry marks its own line the same way. The Socket Mode runner binds no account, so no line arises there.
+Pins: `tests/unit/services/integrations/slack/test_slack_spend_lines_sender_only_2547.py`, `test_slack_spend_precheck_2547.py`.
 
 **Issue 2437: a degraded probe answers its line and arms no close/reopen confirm (Arch, decisions.log 2026-11-25 08:54 to 09:06; CXO's words).**
 `probe_issue_connector` has a fourth status, `"degraded"`. Its third element is the `DegradationResponse` the probe already held, from one of four places:
