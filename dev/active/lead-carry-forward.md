@@ -4,17 +4,14 @@ Times, hashes and mail ids are from tool output in the session log `dev/2026/12/
 
 ## State at 12-20, mid afternoon (still one continuous drain)
 
-**Served on beta: `f0aff03cd3131b16b34a9fbfedf7e2a5ed6bb316`** since about `12:05` PST 12-20 (no migration). It carries 2730, 2582 step 2, 2736, 2734 and 2737.
+**Served on beta: `5886234f8b6d6dfe43f98fcfcd4698709d99df5c`** since about `14:27` PST 12-20 (run 50688334782; no migration). It carries 2735 delete, complete and clear and 2582 step 3's first family. Promotion mail with Web's turns: 01MAAS8NB63AD7V6864W49YH9F. Owed back: Web's served reads of 2735, HOST's row, CXO's read; then 2735 closes per `close-issue-properly`.
 
-**On main, not served (no migration):** 2735 delete `0553c8b852`; 2582 step 3's first family `2db01380e1` and `4db7f5cb27`; 2735 complete and clear `5c22ede16c`.
-
-**Promotion owed for those.** Needs main's Tests green on a tip containing `5c22ede16c`, then `scripts/promote_precheck.sh` READY read whole (it last read NOT READY on "beta not quiet"), the inbox re-listed, the dispatch on its own, no code push while it runs. After: beta `/health`; the promotion mail with the exact turns for Web (grouped "the overdue one" for delete, complete and clear); HOST writes the row; CXO reads from Web's replies; then 2735 closes per `close-issue-properly`.
+**On main, not served:** 2582 detector gaps `13b898f0fd` (tests and a script; nothing served changes).
 
 **Closed today on served reads:** 2736, 2734 lever (b), 2737. 2734's lever (a) is issue 2738.
 
 **Built, approved, landing next (each on its own full suite, one squash, fresh branch from main):**
-- **2582 detector gaps:** `../lead-2732`, branch `lead/2582-detector-gaps`, tip `1a26ce9bff`. Arch approved 01MAAQ0Z9ZF1BJB43K681HQ1VV, HOST passed 01MAAQ2S24E78Y4TZGXYSENFXX (the `Custody-Read:`). Count stays 82. After it lands the second family (web routes) may move.
-- **2739:** `../lead-2730`, branch `lead/2739-overflow`. All four replies (CXO 01MAANCY6X8FSPM0SD8BYQABSE); Arch approved as routine (01MAAQ0Z9ZF1BJB43K681HQ1VV). CXO then ruled the "Nothing has been changed…" line gets its own paragraph in the same change, pinned with and without overflow (01MAAQ3YWHBHACY2WCQXJSVNVC): built with `reminder_copy.paragraph_line`; Arch should see that delta before it lands.
+- **2739:** `../lead-2730`, branch `lead/2739-overflow`. All four replies (CXO 01MAANCY6X8FSPM0SD8BYQABSE); Arch approved as routine (01MAAQ0Z9ZF1BJB43K681HQ1VV). CXO then ruled the "Nothing has been changed…" line gets its own paragraph in the same change, pinned with and without overflow (01MAAQ3YWHBHACY2WCQXJSVNVC): built with `reminder_copy.paragraph_line`; Arch approved the delta (01MAARPAH2B0XBG6F8G5QZPF1Q); tip `b8e861bb06`; lands on its full suite, then needs a promotion before Web's DOM read.
 
 **Queue after those:** 2740 (resolved marker on the clear pick's delete confirm; Arch reviews, HOST reads); 2582 second family; 2738 in the next paid run with room (fresh ledger read, PLANNED to HOST first).
 
