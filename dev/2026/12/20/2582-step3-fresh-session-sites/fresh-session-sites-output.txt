@@ -1,0 +1,102 @@
+files: 32
+with-blocks found: 93
+other lines naming it (imports, definitions, comments, non-with uses): 29
+FAMILY the rest (services): 18 | read only by this read=13; calls a write-named method=2; writes=3
+FAMILY auth and token blacklist: 14 | read only by this read=8; writes=6
+FAMILY Slack: 5 | read only by this read=4; writes=1
+FAMILY dependencies.py: 12 | writes=12
+FAMILY web routes: 44 | read only by this read=22; calls a write-named method=5; writes=17
+---
+services/api/transparency.py	52	read only by this read		
+services/auth/auth_middleware.py	746	read only by this read		
+services/auth/auth_middleware.py	803	read only by this read		
+services/auth/narrow_flags.py	57	read only by this read		
+services/auth/narrow_flags.py	70	writes	commit	
+services/auth/token_blacklist.py	126	read only by this read		
+services/auth/token_blacklist.py	365	writes	add,commit	
+services/auth/token_blacklist.py	433	read only by this read		
+services/auth/token_blacklist.py	471	writes	commit sql	
+services/connectors/disconnect.py	348	calls a write-named method		delete_user_key
+services/connectors/github_pat_store.py	42	calls a write-named method		store_user_key
+services/domain/standup_orchestration_service.py	119	read only by this read		
+services/domain/user_preference_manager.py	317	writes	commit	
+services/domain/user_preference_manager.py	286	read only by this read		
+services/integrations/integration_status_service.py	344	read only by this read		
+services/integrations/slack/response_handler.py	871	read only by this read		
+services/integrations/slack/response_handler.py	898	read only by this read		
+services/integrations/slack/socket_mode_runner.py	45	read only by this read		
+services/integrations/slack/webhook_router.py	474	read only by this read		
+services/integrations/slack/webhook_router.py	519	writes	commit	
+services/intent_service/document_handlers.py	106	read only by this read		
+services/intent_service/document_handlers.py	320	read only by this read		
+services/intent_service/document_handlers.py	540	read only by this read		
+services/intent_service/document_handlers.py	693	read only by this read		
+services/intent_service/document_handlers.py	668	read only by this read		
+services/security/audit_logger.py	205	writes	add,commit	
+services/standup/assembler.py	369	read only by this read		
+services/user_context_service.py	279	read only by this read		
+services/user_context_service.py	330	read only by this read		
+services/utils/user_timezone.py	110	read only by this read		
+services/utils/user_timezone.py	140	writes	commit	
+web/api/dependencies.py	108	writes	commit	
+web/api/dependencies.py	123	writes	commit	
+web/api/dependencies.py	139	writes	commit	
+web/api/dependencies.py	154	writes	commit	
+web/api/dependencies.py	174	writes	commit	
+web/api/dependencies.py	187	writes	commit	
+web/api/dependencies.py	197	writes	commit	
+web/api/dependencies.py	210	writes	commit	
+web/api/dependencies.py	226	writes	commit	
+web/api/dependencies.py	241	writes	commit	
+web/api/dependencies.py	255	writes	commit	
+web/api/dependencies.py	269	writes	commit	
+web/api/routes/admin_consequential.py	89	read only by this read		
+web/api/routes/artifacts.py	84	read only by this read		
+web/api/routes/artifacts.py	117	read only by this read		
+web/api/routes/artifacts.py	182	read only by this read		
+web/api/routes/artifacts.py	209	read only by this read		
+web/api/routes/artifacts.py	234	calls a write-named method		delete
+web/api/routes/artifacts.py	258	calls a write-named method		update_title
+web/api/routes/auth.py	218	writes	commit	
+web/api/routes/auth.py	427	read only by this read		
+web/api/routes/auth.py	579	writes	commit	revoke_token
+web/api/routes/auth.py	643	read only by this read		
+web/api/routes/auth.py	740	read only by this read		
+web/api/routes/auth.py	895	writes	commit	
+web/api/routes/files.py	973	writes	commit	
+web/api/routes/files.py	336	read only by this read		
+web/api/routes/files.py	455	read only by this read		
+web/api/routes/files.py	530	writes	commit,delete sql	
+web/api/routes/files.py	638	read only by this read		
+web/api/routes/files.py	734	read only by this read		
+web/api/routes/files.py	862	read only by this read		
+web/api/routes/files.py	233	writes	add,commit	
+web/api/routes/intent.py	421	calls a write-named method		save_turn
+web/api/routes/intent.py	632	writes	add,commit	
+web/api/routes/lists.py	922	writes	add,commit	
+web/api/routes/lists.py	1011	writes	 sql	
+web/api/routes/lists.py	1100	writes	commit	
+web/api/routes/lists.py	1189	writes	commit,delete sql	
+web/api/routes/projects.py	394	read only by this read		
+web/api/routes/settings_integrations.py	554	writes	commit	set_config,update
+web/api/routes/settings_integrations.py	589	writes	commit	set_config,update
+web/api/routes/settings_integrations.py	530	writes	commit	set_config
+web/api/routes/settings_integrations.py	574	read only by this read		
+web/api/routes/settings_integrations.py	1137	writes	commit	
+web/api/routes/settings_integrations.py	1159	read only by this read		
+web/api/routes/settings_integrations.py	1195	writes	commit	
+web/api/routes/settings_integrations.py	2126	calls a write-named method		store_user_key
+web/api/routes/setup.py	373	read only by this read		
+web/api/routes/setup.py	981	read only by this read		
+web/api/routes/setup.py	254	read only by this read		
+web/api/routes/setup.py	717	read only by this read		
+web/api/routes/setup.py	901	calls a write-named method		store_user_key
+web/api/routes/setup.py	1398	writes	add,commit,flush	
+web/api/routes/setup.py	1551	writes	commit sql	store_api_key,store_user_key
+web/api/routes/setup.py	1824	writes	commit	create,create_repository,set_default_repo
+web/api/routes/setup.py	1687	read only by this read		
+web/api/routes/ui.py	242	read only by this read		
+web/api/routes/ui.py	277	writes	commit sql	
+web/api/routes/ui.py	328	read only by this read		
+web/api/routes/ui.py	164	read only by this read		
+web/utils/llm_key.py	78	read only by this read		
