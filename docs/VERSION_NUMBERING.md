@@ -19,7 +19,9 @@
 0.9.1 = public beta
 1.0 = first production release
 
-The public beta (0.9.1) comes before 1.0, by definition. A sentence that puts the public beta inside 1.0 or after it is muddled. What ships in each release is a separate question from what each number means.
+The public beta (0.9.1) comes before 1.0, by definition. A sentence that puts the public beta inside 1.0 or after it is muddled. What ships in each release is a separate question from what each number means. <!-- version-words: ok -->
+
+A warn-only check, `scripts/version_words_lint.py`, runs in Code Quality on every push to main. It reads planning, product and briefing prose and this file, and warns on a sentence that places the public beta inside or after 1.0, or calls 1.0 the MVP. <!-- version-words: ok -->
 
 xian's way to remember it: "It's a bit like why the 1900s are the 20th century. All the 0.9 versions are working toward the 1.0 release. All the alpha (0.8) versions were working toward the beta release."
 
