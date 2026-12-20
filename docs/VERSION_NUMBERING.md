@@ -21,6 +21,8 @@
 
 The public beta (0.9.1) comes before 1.0, by definition. A sentence that puts the public beta inside 1.0 or after it is muddled. What ships in each release is a separate question from what each number means.
 
+xian's way to remember it: "It's a bit like why the 1900s are the 20th century. All the 0.9 versions are working toward the 1.0 release. All the alpha (0.8) versions were working toward the beta release."
+
 The older three-tier explanation below predates these five lines. Where it disagrees, the five lines win.
 
 ---
