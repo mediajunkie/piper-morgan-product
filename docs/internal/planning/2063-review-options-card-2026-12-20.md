@@ -44,6 +44,8 @@ The packet is `docs/internal/product/legal-review-packet-2063-DRAFT-2026-12-11.m
 2. Spending authority for the quote. I'd suggest asking for a fixed quote up to about $3,000 before any engagement. The figure is mine and isn't sourced.
 3. Whether question 5 waits until an outside-US invitation is planned (I recommend it waits).
 
+**HOST's custody conditions** (mail 01MAA45WSA, for any option): the packet holds nothing secret, but follow-up facts go only by xian's hand, one named answer at a time; no repo, account, beta, log, mail or ledger access for the reviewer; send the cover, the two pages and the four questions, with the map only on request; ask for a short engagement letter that keeps follow-up confidential; the reviewer's name, firm, quote and replies stay out of this repo; a seat never contacts the reviewer; HOST re-runs a hole check on the version sent, the same day.
+
 **After xian picks:** PPM writes the cover email and the scope paragraph for the chosen reviewer, and HOST's custody conditions apply to sending the packet. xian sends it, or names who does.
 
 **Verified how:** the packet's cover and its question list were read from the repo this hour. The terms.law page and Santa Clara's clinic page were fetched today by a helper and their prices and dates quoted. The marketplace, the Startup Legal Garage's current terms, the average hourly rate and the CIPP/US description come from search results whose pages didn't load or weren't current, so they're marked unverified. No reviewer was contacted and no quote was asked for.
