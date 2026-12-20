@@ -66,7 +66,7 @@ Production's own close is 1.0 / GA (`release-model.md` §2). Named front-loaded 
   - the PUB section below (PDR-009 G1 to G7; G6 narrows to 1701, since 1702 to 1706 moved out);
   - epic R and its open children: 2062, 2063, 2157, 2159, 2160, 2161, 2162, 1378;
   - HOST's six: 2605 password and second factor; 2610 hardening and 2611 agent permissions; 2601 erase on every store (closed); 2361 and 2165 signup bounds and a quick close; 2063 Terms and privacy; 2576 and 2599 secret scan and roster check (closed, kept on).
-  - Owners name anything else that must precede 0.9.1.
+  - Owners name anything else that must precede 0.9.1. Arch: nothing to add (01MA8FM334). **PPM, `17:08`:** condition 4 ("ready for outside users") means the hosted beta, not the self-host channel, so 2532 and 2538 aren't 0.9.1 gates.
 - **Moved to Fast Follow, 12-19 `17:00` (the out-list, 27 issues, each with a comment, moved not closed):**
   - D5: 2557, 2663, 2664, 2665.
   - D6 2558; D7 2559; D8 2560.
