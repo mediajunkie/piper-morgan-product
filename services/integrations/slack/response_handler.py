@@ -35,6 +35,47 @@ from services.shared_types import IntentCategory
 
 logger = logging.getLogger(__name__)
 
+
+def _is_direct_message(slack_context: Dict[str, Any]) -> bool:
+    """True when the Slack conversation is a direct message with Piper, where the sender
+    is the only reader. Slack's direct-message channel ids start with ``D``."""
+    if slack_context.get("is_dm") is True:
+        return True
+    channel = slack_context.get("channel_id")
+    return isinstance(channel, str) and channel.startswith("D")
+
+
+def _looks_like_slack_member_id(value: Any) -> bool:
+    """A Slack member id (``U…`` or ``W…``), not a Piper account id or an empty value."""
+    return isinstance(value, str) and len(value) > 1 and value[0] in ("U", "W")
+
+
+def _split_spend_lines(text: str, lines: List[str]) -> Tuple[str, Optional[str]]:
+    """Issue 2547: take the recorded spending-limit lines off the end of a reply.
+
+    ``lines`` are what the producer recorded (``IntentProcessingResult.spend_lines``),
+    appended last, each after a blank line, or one line that is the whole reply. Returns
+    ``(text for the channel, text for the sender)``; the sender's text is the lines
+    exactly as recorded, joined by a blank line.
+
+    Nothing is recognised by wording here. When the exact suffix is not there:
+    - the reply IS the lines: nothing for the channel;
+    - a recorded line appears elsewhere in the reply: the whole reply goes to the
+      sender and nothing to the channel (it must not be posted, and it can't be cut);
+    - no recorded line appears at all: ``(text, None)``; the caller posts the reply as
+      it is and sends the sender nothing.
+    """
+    joined = "\n\n".join(lines)
+    if text == joined:
+        return "", joined
+    suffix = "\n\n" + joined
+    if text.endswith(suffix):
+        return text[: -len(suffix)], joined
+    if any(line in text for line in lines):
+        return "", text
+    return text, None
+
+
 # Circuit breaker for duplicate events (Emergency Fix 1)
 PROCESSED_EVENTS: Set[str] = set()
 LAST_CLEANUP = time.time()
@@ -440,8 +481,14 @@ class SlackResponseHandler:
                                 "slack_spend_refusal_2547: sender "
                                 f"(piper: {piper_user_id}) stopped before the turn: {spend_stop}"
                             )
+                            _stop_line = precheck_line(spend_stop)
                             return await self._send_slack_response(
-                                {"type": "query_response", "content": precheck_line(spend_stop)},
+                                {
+                                    "type": "query_response",
+                                    "content": _stop_line,
+                                    "spend_lines": [_stop_line],
+                                    "spend_lines_whole": True,
+                                },
                                 slack_context,
                             )
 
@@ -753,8 +800,21 @@ class SlackResponseHandler:
             # before 2399) is still sent, as it was; every other failure is dropped as before.
             from services.intent_service.not_performed import was_said_instead
 
+            # Issue 2547: a turn stopped by the sender's spending limit comes back
+            # unsuccessful with the limit line as its whole message. It is not dropped:
+            # the sender is told (privately outside a direct message, see
+            # ``_send_slack_response``). Read from what the producer recorded, never
+            # from the wording.
+            _stopped_by_spending_limit = (
+                result is not None
+                and getattr(result, "error_type", None) == "spend_limit"
+                and bool(getattr(result, "spend_lines_whole", False))
+                and bool(getattr(result, "spend_lines", None))
+            )
             if result is None or not (
-                getattr(result, "success", False) or was_said_instead(result)
+                getattr(result, "success", False)
+                or was_said_instead(result)
+                or _stopped_by_spending_limit
             ):
                 self.logger.warning(
                     f"intent_service dispatch returned no success for intent {intent.action}"
@@ -770,6 +830,10 @@ class SlackResponseHandler:
                 "type": "workflow_result",
                 "result": {"message": getattr(result, "message", "")},
                 "intent": intent,
+                # Issue 2547: the spending-limit lines the turn put into the message,
+                # as the code that put them there recorded them.
+                "spend_lines": list(getattr(result, "spend_lines", None) or []),
+                "spend_lines_whole": bool(getattr(result, "spend_lines_whole", False)),
             }
 
         except LLMKeyRequiredError:
@@ -947,6 +1011,39 @@ class SlackResponseHandler:
                 self.logger.debug("No response content to send")
                 return None
 
+            # Issue 2547 (HOST 01M98N84MP, CXO 01M98NEH20): outside a direct message, the
+            # spending-limit lines go to the sender only. Split here, before the text is
+            # logged, buffered or sent, so no line reaches the channel, a log line or the
+            # consolidation buffer.
+            spend_lines = [line for line in (workflow_result.get("spend_lines") or []) if line]
+            if spend_lines and not _is_direct_message(slack_context):
+                response_content, private_text = _split_spend_lines(response_content, spend_lines)
+                # The buffer keeps the whole workflow result, and this turn's holds the
+                # lines (in its message and in the recorded list): from here on it is a
+                # copy without either.
+                workflow_result = {
+                    "type": workflow_result.get("type"),
+                    "intent": workflow_result.get("intent"),
+                }
+                if private_text is None:
+                    self.logger.warning(
+                        "slack_spend_lines_not_found_2547: the recorded lines are not in "
+                        "the reply; posted as it is and nothing sent to the sender"
+                    )
+                else:
+                    sent = await self._send_to_sender_only(private_text, slack_context)
+                    if not response_content:
+                        # The line was the whole reply: the channel shows nothing (CXO,
+                        # mail 01MA8FA080QTT78PHA7CSP0HM0).
+                        return {
+                            "slack_response": None,
+                            "target_channel": slack_context.get("channel_id"),
+                            "thread_ts": slack_context.get("thread_ts"),
+                            "response_content": "",
+                            "consolidated_count": 0,
+                            "sender_only": sent,
+                        }
+
             # Issue #1081: Append Notion-refs section if the incoming Slack
             # message contained Notion URLs that were successfully unfurled.
             # Per Pattern-073 discipline: only render refs that were actually
@@ -1037,6 +1134,73 @@ class SlackResponseHandler:
         except Exception as e:
             self.logger.error(f"Error sending Slack response: {e}")
             return None
+
+    async def _send_to_sender_only(self, text: str, slack_context: Dict[str, Any]) -> bool:
+        """Issue 2547: show ``text`` to the person who sent the Slack message and to
+        nobody else (``chat.postEphemeral``, same channel, same thread). True if Slack
+        accepted it.
+
+        If it can't be sent (no sender id, Slack refuses, the call raises), the failure
+        is logged and NOTHING is posted to the channel: the sender gets no line this
+        turn (HOST, CXO, Arch, 2026-12-19). The text is never logged and never written
+        to the audit row, which holds the site, the channel and the sender's Slack id.
+        """
+        from services.security.audit_logger import audit_logger
+
+        channel = slack_context.get("channel_id")
+        sender = slack_context.get("user_id")
+        client = self.slack_client
+        if (
+            client is None
+            or not channel
+            or not isinstance(sender, str)
+            or not _looks_like_slack_member_id(sender)
+        ):
+            self.logger.error(
+                "slack_sender_only_not_sent_2547: no Slack client, no channel or no Slack "
+                "member id for the sender; nothing posted, the sender gets no line this turn"
+            )
+            return False
+
+        owner = slack_context.get("connector_user_id") or sender
+        _audit_kwargs: Dict[str, Any] = {
+            "site": "slack.response.sender_only",
+            "user_id": owner,
+            "resource_type": "slack_channel",
+            "resource_id": channel,
+            "message": "Slack sender-only reply",
+            "credits_spent": False,
+        }
+        try:
+            response = await client.send_ephemeral(
+                channel=channel,
+                user=sender,
+                text=text,
+                user_id=owner,
+                thread_ts=slack_context.get("thread_ts"),
+            )
+        except Exception as _send_err:
+            _a_status, _a_details = _slack_send_error_outcome(_send_err)
+            await audit_logger.log_consequential_action(
+                status=_a_status, details={**_a_details, "slack_user": sender}, **_audit_kwargs
+            )
+            self.logger.error(
+                "slack_sender_only_failed_2547: the send raised "
+                f"({type(_send_err).__name__}); nothing posted to the channel, the sender "
+                "gets no line this turn"
+            )
+            return False
+        _a_status, _a_details = _slack_send_audit_outcome(response)
+        await audit_logger.log_consequential_action(
+            status=_a_status, details={**_a_details, "slack_user": sender}, **_audit_kwargs
+        )
+        if _a_status != "success":
+            self.logger.error(
+                f"slack_sender_only_failed_2547: Slack did not confirm the send ({_a_status}); "
+                "nothing posted to the channel, the sender gets no line this turn"
+            )
+            return False
+        return True
 
     def _extract_message_from_context(self, slack_context: Dict[str, Any]) -> Optional[str]:
         """Extract original message content from Slack context"""

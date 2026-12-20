@@ -307,6 +307,38 @@ class SlackClient:
 
         return response
 
+    async def send_ephemeral(
+        self,
+        channel: str,
+        user: str,
+        text: str,
+        user_id: Optional[str] = None,
+        thread_ts: Optional[str] = None,
+    ) -> SlackResponse:
+        """Send a message only ``user`` can see, in ``channel`` (``chat.postEphemeral``).
+
+        Issue 2547: the spending-limit lines are the sender's own, so in a shared channel
+        they go to the sender alone. Slack shows an ephemeral message to that one member
+        and does not keep it. ``user`` is the Slack member id to show it to; ``user_id``
+        is accepted and ignored for the same reason as in ``send_message`` (#1110).
+
+        Nothing of ``text`` is logged here: the lines can carry a person's spend figure
+        (HOST, mail 01MA8EZC1J1D8AWMJE5814F232).
+        """
+        data = {"channel": channel, "user": user, "text": markdown_to_mrkdwn(text)}
+        if thread_ts:
+            data["thread_ts"] = thread_ts
+        self.logger.info(f"SLACK_PIPELINE: Posting a sender-only message in channel {channel}")
+        response = await self._make_request("POST", "chat.postEphemeral", data)
+        if response.success:
+            self.logger.info(f"SLACK_PIPELINE: sender-only message sent in channel {channel}")
+        else:
+            error_msg = response.error.message if response.error else "Unknown error"
+            self.logger.error(
+                f"SLACK_PIPELINE: sender-only message FAILED in channel {channel}: {error_msg}"
+            )
+        return response
+
     async def get_channel_info(self, channel: str) -> SlackResponse:
         """Get channel information"""
         return await self._make_request("GET", f"conversations.info?channel={channel}")

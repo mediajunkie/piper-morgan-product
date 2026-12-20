@@ -588,11 +588,13 @@ class TestConsequentialSiteCensusRatchet:
     # 2026-11-02 landing B: all 16 instrumented -> 0 (HOST's rollout trigger).
     MAX_UNINSTRUMENTED_SITES = 0
     # 2026-11-05 #2262: the four Notion writes registered and instrumented -> 20.
-    HEADLINE = "20 of 20 sites instrumented"
+    HEADLINE = "21 of 21 sites instrumented"
 
     CLIENT_METHODS = frozenset(
         {
             "send_message",
+            # Issue 2547: a message shown to one member is still a send.
+            "send_ephemeral",
             "chat_postMessage",
             "chat_update",
             "send_dict",
@@ -788,14 +790,15 @@ class TestConsequentialSiteCensusRatchet:
     # CXO's 16 pairs 21:48, slots and count form 22:01). ──────────────────────────────
 
     def test_every_site_has_cxos_phrase_and_done_forms(self):
-        """20 of 20, beside the instrumented assertion: a new site cannot land without
+        """21 of 21, beside the instrumented assertion: a new site cannot land without
         CXO's imperative ``phrase`` (after "I tried to") and past-tense ``done``. A
         slotted form carries exactly ``{resource}`` (issue rows ``#{resource}``, create
         rows ``in {resource}``) and a whole-sentence form for a row with no resource;
         Slack and Notion rows carry no slot (a channel or page id never prints). No form
         holds a site key, an event type, a status word or a parenthetical.
-        ``user_visible=False`` is the Slack thinking placeholder and the operator CLI's two
-        Notion publish sites (#2262)."""
+        ``user_visible=False`` is the Slack thinking placeholder, the operator CLI's two
+        Notion publish sites (#2262) and the Slack sender-only send (2547: part of a
+        reply that already has its own visible row)."""
         from services.security.consequential_sites import (
             CONSEQUENTIAL_SITES,
             GITHUB,
@@ -860,13 +863,14 @@ class TestConsequentialSiteCensusRatchet:
             "slack.socket.placeholder",
             "notion.publish.create_page",
             "notion.publish.create_database_item",
+            "slack.response.sender_only",
         }
-        assert len(CONSEQUENTIAL_SITES) == 20
+        assert len(CONSEQUENTIAL_SITES) == 21
 
     def test_writers_store_a_bare_issue_number_never_a_hash_prefixed_one(self):
         """Arch 21:58: the issue rows' phrase carries the "#", so the writer stores the
         bare number (``str(issue_number)``); nothing is stripped at the render. Every
-        registered site's ``log_consequential_action`` kwargs dict is found (20 of 20)
+        registered site's ``log_consequential_action`` kwargs dict is found (21 of 21)
         and its ``resource_id`` is a value passed through, never an f-string, a string
         literal or a concatenation; a ``github_issue`` row's is ``str(<number>)``."""
         from services.security.consequential_sites import CONSEQUENTIAL_SITES
