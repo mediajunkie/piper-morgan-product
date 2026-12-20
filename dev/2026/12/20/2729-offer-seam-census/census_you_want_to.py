@@ -82,7 +82,9 @@ for label, found in (
     print(f"\n## new matches, shape {label}: {len(found)}")
     for q, where in found.items():
         print(f"- {q}\n    [{where}]")
-print("\n## the sentences of 2026-12-20 (first two served; the rest written here as near-misses and a control)")
+print(
+    "\n## the sentences of 2026-12-20 (first two served; the rest written here as near-misses and a control)"
+)
 for s in SERVED_TODAY:
     print(
         f"- {s}\n    seam today: {bool(uo._OFFER_SENTENCE_RE.match(s))}; "
