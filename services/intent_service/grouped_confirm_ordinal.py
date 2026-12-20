@@ -107,6 +107,18 @@ def ordinal_only_position(message: str) -> Optional[int]:
     return _ordinal_index(word, _ANY_SIZE)
 
 
+def _armed_from_clear(pending_offer: Dict[str, Any]) -> bool:
+    """Issue 2740: the grouped confirm was armed from a clear pick, so the one-row
+    confirm an ordinal answer arms carries the same marker."""
+    from services.intent_service.reminder_clear import CLEAR_FAMILY_RESOLVED_KEY
+
+    intent = (pending_offer.get("pending_action") or {}).get("intent")
+    context = (
+        intent.get("context") if isinstance(intent, dict) else getattr(intent, "context", None)
+    )
+    return bool((context or {}).get(CLEAR_FAMILY_RESOLVED_KEY))
+
+
 def _resolved_record(pending_offer: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     from services.intent_service.destructive_confirm import (
         DESTRUCTIVE_CONFIRM_KIND,
@@ -237,4 +249,5 @@ async def handle_grouped_confirm_ordinal_turn(
         intent_service,
         copies=1,
         due=due,
+        clear_resolved=_armed_from_clear(pending_offer),
     )
