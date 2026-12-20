@@ -1510,11 +1510,11 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1665	CLOSED	MVP	Beta Blockers - Hard Gates Only	Arm sites do not store their rendered ask — live SessionSnapshot carries question=None for most kinds, weaker than the Phase 2.1 gated condition			COMPLETED
 1666	CLOSED	MVP	Beta Blockers - Hard Gates Only	delete_todo has no WorkflowEntry — falls through the #1124 consent-gate rail entirely, executes immediately with no confirm			COMPLETED
 1701	OPEN	Production	PUB - Public Beta	MCP-path increment 2: create a GitHub issue from natural language (host LLM drafts, tool files)	journey:get-work-done,owner:ppm,promise:E6-surfaces,surface:mcp		
-1702	OPEN	Production	PUB - Public Beta	MCP-path increment 3: todos and reminders (first Piper-native persistence)	journey:get-work-done,owner:ppm,promise:E6-surfaces,surface:mcp		
-1703	OPEN	Production	PUB - Public Beta	MCP-path increment 4: morning standup (north star; honesty-under-recomposition probe must run inside this increment)	journey:come-back,owner:ppm,promise:E6-surfaces,surface:mcp	2182	
-1704	OPEN	Production	PUB - Public Beta	MCP-path increment 5: document knowledge base (upload → chunk → embed → cited answers)	journey:get-work-done,owner:ppm,promise:E6-surfaces,surface:mcp		
-1705	OPEN	Production	PUB - Public Beta	MCP-path increment 6: "same Piper" cross-session memory (preferences/working-mode, resource not tool)	journey:come-back,owner:ppm,promise:E6-surfaces,surface:mcp		
-1706	OPEN	Production	PUB - Public Beta	MCP-path increment 7: calendar tool exposure on the plugin surface (depends on #1441's connector port)	journey:connect-a-source,owner:ppm,promise:E6-surfaces,surface:mcp	1441	
+1702	OPEN	Fast Follow	PUB - Public Beta	MCP-path increment 3: todos and reminders (first Piper-native persistence)	journey:get-work-done,owner:ppm,promise:E6-surfaces,surface:mcp		
+1703	OPEN	Fast Follow	PUB - Public Beta	MCP-path increment 4: morning standup (north star; honesty-under-recomposition probe must run inside this increment)	journey:come-back,owner:ppm,promise:E6-surfaces,surface:mcp	2182	
+1704	OPEN	Fast Follow	PUB - Public Beta	MCP-path increment 5: document knowledge base (upload → chunk → embed → cited answers)	journey:get-work-done,owner:ppm,promise:E6-surfaces,surface:mcp		
+1705	OPEN	Fast Follow	PUB - Public Beta	MCP-path increment 6: "same Piper" cross-session memory (preferences/working-mode, resource not tool)	journey:come-back,owner:ppm,promise:E6-surfaces,surface:mcp		
+1706	OPEN	Fast Follow	PUB - Public Beta	MCP-path increment 7: calendar tool exposure on the plugin surface (depends on #1441's connector port)	journey:connect-a-source,owner:ppm,promise:E6-surfaces,surface:mcp	1441	
 1707	CLOSED	Production		MCP-path increment 8: trust-gated proactivity — PLACEHOLDER, do not build until the plugin-surface trust-gradient question is decided	journey:get-work-done,owner:ppm,surface:mcp		NOT_PLANNED
 1717	CLOSED	MVP	Beta Blockers - Hard Gates Only	The #1425 honest-degrade directives compose additively — five sites now, no aggregation, and a multi-failure turn may enumerate every broken subsystem			COMPLETED
 1718	CLOSED	MVP	Beta Blockers - Hard Gates Only	BYOC key validation discards the failure reason — 'invalid' shown for auth errors AND quota/billing errors alike	bug		COMPLETED
@@ -2236,7 +2236,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2448	CLOSED	Production		Close/reopen gate arms a yes/no when it couldn't check (resolver or read raises)	architecture		COMPLETED
 2449	OPEN	Production	PROD-TECHDEBT - General Cleanup	Beta /health should show the GitHub App refresh job's last pass (counts only)	architecture,owner:ppm		
 2450	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Close/reopen gate arms a yes/no when there's no signed-in account	architecture,owner:ppm		
-2451	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Signs-to-watch-for question about a named colleague is declined on OpenAI, answered on Anthropic (p-2 after 2364 v0.3)	UX,owner:ppm		
+2451	OPEN	Fast Follow	PROD-HONESTY - Failed Reads Say So	Signs-to-watch-for question about a named colleague is declined on OpenAI, answered on Anthropic (p-2 after 2364 v0.3)	UX,owner:ppm		
 2453	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Two reply wordings from the 2364 served probe: unsupported document type gets a menu without it; offer suffix repeats 'just tell me'	UX,owner:ppm		
 2454	CLOSED	Production		Spend-free ratchet (1818) measures the ethics gate off; with the gate on, as beta runs, every canned reply crosses the spend chokepoint	architecture		COMPLETED
 2455	CLOSED	Production		[UX] Project page says "No work items" right after Piper added a todo to that project	UX		COMPLETED
@@ -2287,10 +2287,10 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2503	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Retire the classic GitHub OAuth App once no classic grant remains	owner:lead		
 2504	OPEN	Fast Follow		MCP deploy refuses when main has a migration beta hasn't run (deploy-mcp guard)	owner:lead		
 2505	OPEN	Production	PROD-CONVO - Conversation Reliability	Measure the legacy classifier's own output on each router-hidden entry's served phrasings (2149 condition 5)	owner:lead,seam:catalog		
-2506	OPEN	Production	PROD-CONVO - Conversation Reliability	On OpenAI the router sends 'make handle mean mark it done' to complete_todo (and 'make take care of mean…' to clear_todos); by the code a todo can be completed	bug,owner:exec,priority: high		
-2507	OPEN	Production	PROD-CONVO - Conversation Reliability	On OpenAI the classifier misses the preference entry on three served phrasings (two land on complete_todo); ADR-085 condition 5	bug,owner:lead		
-2508	OPEN	Production	PROD-CONVO - Conversation Reliability	On OpenAI the classifier never names analyze_repository for its served phrasing (0 of 20); ADR-085 condition 5	bug,owner:lead		
-2509	OPEN	Production	PROD-CONVO - Conversation Reliability	On OpenAI the classifier names list_todos, not the project-todos read (6 of 40 land); ADR-085 condition 5	bug,owner:lead		
+2506	OPEN	Fast Follow	PROD-CONVO - Conversation Reliability	On OpenAI the router sends 'make handle mean mark it done' to complete_todo (and 'make take care of mean…' to clear_todos); by the code a todo can be completed	bug,owner:exec,priority: high		
+2507	OPEN	Fast Follow	PROD-CONVO - Conversation Reliability	On OpenAI the classifier misses the preference entry on three served phrasings (two land on complete_todo); ADR-085 condition 5	bug,owner:lead		
+2508	OPEN	Fast Follow	PROD-CONVO - Conversation Reliability	On OpenAI the classifier never names analyze_repository for its served phrasing (0 of 20); ADR-085 condition 5	bug,owner:lead		
+2509	OPEN	Fast Follow	PROD-CONVO - Conversation Reliability	On OpenAI the classifier names list_todos, not the project-todos read (6 of 40 land); ADR-085 condition 5	bug,owner:lead		
 2511	CLOSED	Production		Screen the router's live write ops on OpenAI's router model (gpt-4o-mini); rule-7 screens so far are Anthropic-only (2506 R3)	bug		NOT_PLANNED
 2510	OPEN	Production	PROD-CONVO - Conversation Reliability	Router rule-7 screen of the live write ops on OpenAI's router model (gpt-4o-mini): never run	owner:lead		
 2512	CLOSED	Production		A todo is stored under a different title than the person typed ('zz handle the vendor call' stored as 'handle the vendor call', Anthropic, 3 of 3)	bug,owner:lead		COMPLETED
@@ -2330,17 +2330,17 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2549	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	EPIC V1: Trust as visible grants: what Piper may do, readable and changeable by the person; Piper proposes a promotion from its track record	epic,owner:cxo		
 2550	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	EPIC V2: Learning from correction: a correction log the person can read; a repeated correction becomes a proposed, visible, undoable preference	epic,owner:arch		
 2551	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	EPIC V3: A standup that saves a check: decisions first, live not merged, whose problem and blocking marked, says what it couldn't read, commitments aging; invited on day one	epic,owner:cxo		
-2552	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	EPIC V4: One cadence: Piper wakes once a day, only within what the person has granted	epic,owner:arch		
+2552	OPEN	Fast Follow	PROD-TRUST - Trust + Learning Continuation	EPIC V4: One cadence: Piper wakes once a day, only within what the person has granted	epic,owner:arch		
 2553	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D1: One document record: one parent record per document whatever its source; the dead code goes	epic,owner:lead		
 2554	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D2: Erase and derived data follow the document; every new store named in erase_user's plan in the change that creates it	epic,owner:lead		
 2555	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D3: Uploads indexed by default, locally (D3a local embeddings, D3b ingest on upload, D3c every readable type); the reply says it indexed	epic,owner:lead		
 2556	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D4: Associations, not buckets: documents with projects and chats, many to many, documents first; associations confer no access	epic,owner:lead		
-2557	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D5: Search covers every document Piper holds; Notion is one source; the reply says what it searched and what it didn't	epic,owner:arch		
-2558	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D6: What Piper kept is visible and removable, per document; removal never touches the original	epic,owner:lead		
-2559	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D7: Long documents read whole: summaries (served 12-05) and questions in pieces	epic,owner:lead		
-2560	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D8: Document viewer and lifecycle	epic,owner:ppm		
+2557	OPEN	Fast Follow	PROD-DOCS - Documents/Files/Artifacts	EPIC D5: Search covers every document Piper holds; Notion is one source; the reply says what it searched and what it didn't	epic,owner:arch		
+2558	OPEN	Fast Follow	PROD-DOCS - Documents/Files/Artifacts	EPIC D6: What Piper kept is visible and removable, per document; removal never touches the original	epic,owner:lead		
+2559	OPEN	Fast Follow	PROD-DOCS - Documents/Files/Artifacts	EPIC D7: Long documents read whole: summaries (served 12-05) and questions in pieces	epic,owner:lead		
+2560	OPEN	Fast Follow	PROD-DOCS - Documents/Files/Artifacts	EPIC D8: Document viewer and lifecycle	epic,owner:ppm		
 2561	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	EPIC S1: Self-hosted beta for a small group: owner setup, the key step, HTTPS group access on the owner's private network, releases	epic,owner:host		
-2562	OPEN	Production	PROD-CONVO - Conversation Reliability	On OpenAI a fact question about a person's file goes to the floor, which falsely says it can't read the file (2541 split; Anthropic answers)	owner:lead		
+2562	OPEN	Fast Follow	PROD-CONVO - Conversation Reliability	On OpenAI a fact question about a person's file goes to the floor, which falsely says it can't read the file (2541 split; Anthropic answers)	owner:lead		
 2563	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Chat answers 'what can you do without asking?' from the person's grants and points to the page (brings chat_invisible back to 32)	owner:lead		
 2564	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	CLI document commands all fail at bind: request_api_key(None) raises since the operator seam was deleted	owner:lead		COMPLETED
 2565	OPEN	Production	PROD-TECHDEBT - General Cleanup	Upgrade the Anthropic SDK from 0.69.0 to a current 2.x release (effort and newer request shapes are not available on the pin)	owner:lead		
@@ -2424,9 +2424,9 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2625	CLOSED	Production	PROD-TECHDEBT - General Cleanup	MOBILE-POC-LOCKFILE: the skunkworks mobile prototype's lock file holds 161 open Dependabot alerts; delete the prototype or keep it	owner:arch		COMPLETED
 2626	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	CONVERSATION-ARCHIVE-RENAME: the rail has no archive or rename (split from 1516); archive needs a way back	journey:manage-my-data,owner:ppm,surface:web		
 2627	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	Setup page: two fields set their text size in a style attribute, forcing an !important in auth.css	owner:lead		COMPLETED
-2628	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P1: products and projects, many to many (neither derives from the other)	epic,owner:ppm		
-2629	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P2: Piper proposes a project's associations, the person ratifies	epic,owner:ppm		
-2630	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC P3: lists from chat (make a list, add, read and remove items by name); the /lists page already exists	epic,owner:ppm		
+2628	OPEN	Fast Follow	PROD-DESIGN - Design, UX & Product Features	EPIC P1: products and projects, many to many (neither derives from the other)	epic,owner:ppm		
+2629	OPEN	Fast Follow	PROD-DESIGN - Design, UX & Product Features	EPIC P2: Piper proposes a project's associations, the person ratifies	epic,owner:ppm		
+2630	OPEN	Fast Follow	PROD-DESIGN - Design, UX & Product Features	EPIC P3: lists from chat (make a list, add, read and remove items by name); the /lists page already exists	epic,owner:ppm		
 2631	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	[UX] /lists: a list's items open only by clicking a heading that isn't a button (no keyboard or screen-reader path)	UX,owner:lead		COMPLETED
 2632	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Security fix in hand: details after it is served	bug,owner:lead		COMPLETED
 2633	OPEN	Production	PROD-TECHDEBT - General Cleanup	Routing corpora: a shrink-only row floor, so a removed corpus row fails the build	architecture,owner:ppm		
@@ -2450,14 +2450,14 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2659	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	E2E to-do list test passes on the empty-list reply (the created item is not shown)	owner:lead		COMPLETED
 2660	CLOSED	Production	PROD-CONVO - Conversation Reliability	"Show all my to-dos": including done items rests on a word list that lacks the hyphen spelling	owner:lead		COMPLETED
 2661	OPEN	Production	PROD-INFRA - Infra & Security Hardening	The log redaction filter: further forms (follow-up to 2640)	owner:lead		
-2662	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	LISTS-FROM-CHAT: make a list, then add, read and remove items by the list's name, from chat (P3's build)	owner:ppm		
-2663	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	SEARCH-SOURCES: one search turn over a closed list of sources; uploads searched by file name; the reply says what it searched (D5 step 2)	owner:lead		
-2664	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	SEARCH-INSIDE-UPLOADS: the uploads source searches inside files through D3a's collection (D5 step 3, after D3b)	owner:ppm		
-2665	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	SEARCH-DEAD-BRANCH: retire the MCP-flag branch of search_files_with_content (D5 step 4)	owner:ppm		
-2666	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	DAILY-WAKE-JOB: one daily job per granted account, claimed once per local date, with an empty wake (V4 step 1)	owner:ppm		
-2667	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	DAILY-WAKE-CONTENT: the wake picks at most one thing from connected sources, under the person's limit (V4 step 2)	owner:ppm		
-2668	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	DAILY-WAKE-HELD-ITEM: where a wake's item waits for the next visit (V4 step 3)	owner:ppm		
-2669	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	DAILY-WAKE-PINS: revoke, limit, once a day, nothing outbound (V4 step 4)	owner:ppm		
+2662	OPEN	Fast Follow	PROD-DESIGN - Design, UX & Product Features	LISTS-FROM-CHAT: make a list, then add, read and remove items by the list's name, from chat (P3's build)	owner:ppm		
+2663	OPEN	Fast Follow	PROD-DOCS - Documents/Files/Artifacts	SEARCH-SOURCES: one search turn over a closed list of sources; uploads searched by file name; the reply says what it searched (D5 step 2)	owner:lead		
+2664	OPEN	Fast Follow	PROD-DOCS - Documents/Files/Artifacts	SEARCH-INSIDE-UPLOADS: the uploads source searches inside files through D3a's collection (D5 step 3, after D3b)	owner:ppm		
+2665	OPEN	Fast Follow	PROD-DOCS - Documents/Files/Artifacts	SEARCH-DEAD-BRANCH: retire the MCP-flag branch of search_files_with_content (D5 step 4)	owner:ppm		
+2666	OPEN	Fast Follow	PROD-TRUST - Trust + Learning Continuation	DAILY-WAKE-JOB: one daily job per granted account, claimed once per local date, with an empty wake (V4 step 1)	owner:ppm		
+2667	OPEN	Fast Follow	PROD-TRUST - Trust + Learning Continuation	DAILY-WAKE-CONTENT: the wake picks at most one thing from connected sources, under the person's limit (V4 step 2)	owner:ppm		
+2668	OPEN	Fast Follow	PROD-TRUST - Trust + Learning Continuation	DAILY-WAKE-HELD-ITEM: where a wake's item waits for the next visit (V4 step 3)	owner:ppm		
+2669	OPEN	Fast Follow	PROD-TRUST - Trust + Learning Continuation	DAILY-WAKE-PINS: revoke, limit, once a day, nothing outbound (V4 step 4)	owner:ppm		
 2670	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	PRIVACY-SAFETY-RECORD: /privacy says what the safety-check record keeps after a delete, and for how long (follows 2622)	owner:web		COMPLETED
 2675	CLOSED	Production	PROD-CONVO - Conversation Reliability	Numbered to-do delete: one spelling asks first, the other deletes at once, and they read the number against different lists	bug,owner:lead		COMPLETED
 2674	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	UX: the conversation delete dialog has no keyboard hint; the to-do dialog does	UX,owner:lead		COMPLETED
@@ -2504,4 +2504,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2722	OPEN	Production	PROD-HONESTY - Failed Reads Say So	"The overdue one" in a to-do clear pick still compares the stored instant (2720 follow-up)	owner:lead		
 2723	OPEN	Production	PROD-CONVO - Conversation Reliability	UX: 'the overdue one' with nothing overdue says 'Still not sure which', not that nothing is overdue	UX,owner:lead		
 2724	OPEN	Production	PROD-CONVO - Conversation Reliability	Pick answer 'the one that isn't overdue' binds the overdue item (word test ignores negation)	bug,owner:lead		
-2725	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Can a None session or user reach the conversational floor on a served turn, and what does each callee do with it?	owner:lead		
+2725	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Can a None session or user reach the conversational floor on a served turn, and what does each callee do with it?	owner:lead		COMPLETED
+2726	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Check beta for a conversation row keyed by the old shared session literal (follow-up to 2725)	owner:host		
