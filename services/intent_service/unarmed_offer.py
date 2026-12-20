@@ -830,6 +830,88 @@ def _drop_orphan_follow_on(text: str, at: int) -> Tuple[str, Optional[str]]:
     return text, None
 
 
+#: Issue 2732 (CXO's ruling, mail 01MAA0CZ3C96SSQET9EJM8BM4P; Arch's mechanism, mails
+#: 01MAA0MX5C4BSPTAH811ETMYKW and 01MAA1GZK36MKCFNZWWS50589V): after the seam, a reply
+#: with nothing armed holds no sentence that invites a yes. Served 2026-11-06: 'Just to
+#: confirm — you want to complete "review prs"? (…) Say yes and I'll send that through.'
+#: The question is rewritten (issue 2729) and this statement is REMOVED, never reworded.
+#: An anchored family: the STATEMENT (ends in "." or "!") starts with one of these,
+#: optionally after "and" or "so" and an optional "just". A mid-sentence "…, say the word
+#: and I'll …" is outside it. Census, dev/2026/12/20/2732-yes-invite-census/: 4 distinct
+#: family sentences in 462 files; 3 are unarmed model sentences, 1 is the armed unlink
+#: confirm's own line, which code writes in a handler reply this seam never sees. Plain
+#: string tests on the MODEL'S sentence, not the person's message, and no new pattern.
+YES_INVITE_OPENERS = ("say yes", "reply yes", "say the word")
+_YES_INVITE_LEADS = ("and", "so")
+
+
+def is_yes_invite(sentence: str) -> bool:
+    """Issue 2732: ``sentence`` is a statement that opens by inviting a yes."""
+    # Closing quotes, a bracket and markdown emphasis may follow the full stop.
+    s = sentence.strip().rstrip(_CLOSING_QUOTES + ")*_`").rstrip()
+    if not s or s[-1] not in ".!":
+        return False
+    words = s.lower().split()
+    if words and words[0].rstrip(",") in _YES_INVITE_LEADS:
+        words = words[1:]
+    if words and words[0] == "just":
+        words = words[1:]
+    head = " ".join(words)
+    for opener in YES_INVITE_OPENERS:
+        if head.startswith(opener):
+            rest = head[len(opener) :]
+            if not rest or not (rest[0].isalnum() or rest[0] == "_"):
+                return True
+    return False
+
+
+def _drop_yes_invites(text: str) -> Tuple[str, List[str]]:
+    """Issue 2732: remove every yes-invite statement from ``text``. Removal only: no
+    word is written in its place. Returns the text and the removed sentences, in order."""
+    removed: List[str] = []
+    out = text
+    for start, end in reversed(_split_sentences(text)):
+        raw = text[start:end]
+        lead = len(raw) - len(raw.lstrip(_LEADING_DECORATION))
+        candidate = raw[lead:].strip()
+        if not candidate or not is_yes_invite(candidate):
+            continue
+        abs_start = start + lead
+        out = _splice(out, abs_start, abs_start + len(candidate), "")
+        removed.append(candidate)
+    if removed:
+        out = out.rstrip()
+    removed.reverse()
+    return out, removed
+
+
+def _remove_unarmed_yes_invites(
+    text: str,
+    count: int,
+    *,
+    session_id: Optional[str],
+    user_id: Optional[str],
+    intent_category: Optional[str],
+    intent_action: Optional[str],
+) -> Tuple[str, int]:
+    """Issue 2732, the seam's second step, reached only with nothing armed. Each removed
+    sentence is logged with its words, for the corpus lane. A reply the removal leaves
+    with no words becomes CXO's plain sentence alone (Arch's ruling)."""
+    out, removed = _drop_yes_invites(text)
+    for sentence in removed:
+        logger.warning(
+            "floor_unarmed_yes_invite_removed",
+            removed_sentence=sentence,
+            session_id=session_id,
+            user_id=user_id,
+            intent_category=intent_category,
+            intent_action=intent_action,
+        )
+    if removed and not _has_words(out):
+        out = CONFIRM_REWRITE_PLAIN
+    return out, count + len(removed)
+
+
 def enforce_armed_offers(
     text: str,
     *,
@@ -891,6 +973,16 @@ def enforce_armed_offers(
         return text, 0
 
     offers = detect_offer_questions(text)
+    if not offers and not armed_offer:
+        # Issue 2732: no offer question, nothing armed. A yes-invite still has no target.
+        return _remove_unarmed_yes_invites(
+            text,
+            0,
+            session_id=session_id,
+            user_id=user_id,
+            intent_category=intent_category,
+            intent_action=intent_action,
+        )
     if not offers:
         return text, 0
 
@@ -953,10 +1045,20 @@ def enforce_armed_offers(
             intent_category=intent_category,
             intent_action=intent_action,
         )
+    # Issue 2732: nothing is armed on this path (an armed turn and a turn the seam armed
+    # both returned above), so a statement that invites a yes goes too.
+    out, count = _remove_unarmed_yes_invites(
+        out,
+        len(offers),
+        session_id=session_id,
+        user_id=user_id,
+        intent_category=intent_category,
+        intent_action=intent_action,
+    )
     if not _has_words(out):
         # Every sentence of the reply was an unarmed offer in no catalogued family.
         out = OFFER_ONLY_STAND_IN
     if out.strip() == OFFER_ONLY_STAND_IN:
         # Issue 2495: the stand-in alone gets CXO's second fixed sentence.
         out = f"{OFFER_ONLY_STAND_IN} {STAND_IN_ALONE_SECOND_SENTENCE}"
-    return out, len(offers)
+    return out, count
