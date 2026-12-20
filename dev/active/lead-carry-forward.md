@@ -1,12 +1,20 @@
 # Lead carry-forward
 
-Times, hashes and mail ids are from tool output in the session log `dev/2026/12/19/2026-12-19-0647-lead-code-log.md`.
+Times, hashes and mail ids are from tool output in the session log `dev/2026/12/20/2026-12-20-0626-lead-code-log.md`.
 
-## State at 12-19 19:28 PST
+## State at 12-20, mid-morning (first fire's drain)
 
-**Served on beta: `5d92eb1766`** since 16:47 PT 12-19. **No promotion before the 06:46 fire on 12-20**: the second `/health` read for 2582 (uptime under `services.uptime_seconds`, at least 8 hours after the first at 16:47:48 PST) comes first.
+**Served on beta: `f75d23ef7b`** since `07:13` PST 12-20 (Promotion 67; run 50641987061). It replaced `5d92eb1766`. 2582's two-read gate closed before it.
 
-**On main, not promoted:** `0a4e809f8a` (degradation tests, test-only), `c40fe33fb2` (2547 Slack sender-only lines), `9d97296398` (a direct message is known only by a `D` channel id). Main's CI read 14 of 14 green at 19:07 with a Tests run for `9d97296398`.
+**Side trees and branches (all local, none pushed unless said):**
+- `../lead-2696`: `lead/2729-land` at `d6d2d5145e`, the 2729 squash (subset pick, seam confirm opener, CXO's phrase drop, routing doc, decisions line), trailers `Arch-Review: 01MAA0MX5C4BSPTAH811ETMYKW` and `Custody-Read: 01MAA0PK6Y8YHR5CPBKY8MN9HV`. The three source commits are on `lead/2729-overdue-subset-pick` (`82077bc1e5`, `54c690919b`, `6b7db2b5f0`). Full suite at `54c690919b`: 25422 passed, 255 skipped, exit 0. A second full suite on the squash was running when this was written; land only on its green verdict, then send the landing mail (name the phrase drop's diff lines for HOST), promote, ask Web for the served read. 2729 stays open until 2732 is served.
+- `../lead-2732`: `lead/2732-yes-invite`, on top of the squash, uncommitted: the seam removes a yes-invite statement when nothing is armed (`is_yes_invite`, `_remove_unarmed_yes_invites`), pins in `test_yes_invite_removed_2732.py`, the 2729 whole-reply pin changed on purpose, routing doc clause. Not run yet. Needs: run, outputs to CXO, HOST's read, Arch's review, decisions line, one squash after 2729.
+- `../lead-2730`: `lead/2730-rejected-call`, uncommitted: `spend_cap.py` (a provider-rejected call counts nothing on the RUN cap; a quota or billing answer stops the run), both provider legs pass the error, the binder exits on a stop, the two classifier senders mark `outcome` and break. Tests in `tests/unit/scripts/test_rejected_call_counts_nothing_2730.py`, not run yet. The account cap is unchanged on purpose (pinned). Open question for HOST: Anthropic's low-credit answer is a 400 with a message, not 402 or 429, so it is rejected-no-charge but does not stop the run.
+- `../lead-spend`: on `lead/2547-decline-screen` (candidate A, tip `e042830b18`); candidate B is `lead/2547-decline-screen-b` at `f8c5d455ae`.
+
+**2547 decline, where it stands:** B's OpenAI run on 12-20 got no reply (62 calls answered "no credits", $0.00 of work, counted $1.2896; ACTUAL 01MA9YTFX0ZN93XMG5KQTWZ27J). Ledger after: OpenAI December $19.4502 of $20.00. HOST: the row stays, nobody writes (01MA9Z7SNDSYPYBG8PF7R4NRGP). **Arch's cut-off (01MA9YW082KGJ4TGNFFQ8KM6PB): credits and ledger room by Monday 12-21 18:00 PT and B gets its read (new PLANNED, HOST's GO, remove the `s3/` error results first); otherwise A lands Tuesday 12-22 under clause 4.** A's squash still needs: main merged in, the full run, mypy gate, custody check.
+
+**Earlier detail on the decline (12-19), still in force:**
 
 **In my hands: the 2547 decline screen (with 2567's example). State at 12-19 21:12 PST.**
 - **Candidate A** = branch `lead/2547-decline-screen` in `../lead-spend`, local wip, not pushed, tip `750c5ca602`. Main's prompt plus three lines ("what's the deadline for the launch milestone?" after the meeting example; "change my spending limit to $25" and "make my limit $40 a month" after `create_ticket`), the verb-step and `router_none_stands` exemptions for curated decline keys, CXO's constant, the ledger row (ceiling 38 to 39), the corpus build (`decline:` form in 1283, four rows, probe, builder, 650 rows in the router corpus), the 2413 hash pin moved (`OPENAI_ACTUAL_ID` placeholder still in its docstring: A's OpenAI ACTUAL is 01MA8WVCGKRK9H5AKKMVG251YR), two row-count pins at 650. Full unit run before the pin moves: 25352 passed, 2 failed (those two pins); not repeated since.
@@ -21,16 +29,17 @@ Times, hashes and mail ids are from tool output in the session log `dev/2026/12/
 - **Monday 12-21 evening:** tell PPM whether the decline lands by 12-24. Exec has the warning and its update (01MA8PN22HPZQ80BKMFM85EGT7, 01MA8WW7NZWYZG4EFB4HRRQ4QD).
 - New issues from tonight: 2727 ("what's due this week?" answers with the calendar line; owner lead; standing-items row) and 2728 (the router's OpenAI answer to the milestone phrase; Arch filed).
 
-**12-20 06:46 fire, first:** second `/health` read (2582), then the rollback dry run and the run-steps card to Exec (2577, recipe 17). A real rollback needs xian's word each time.
-
 **Waiting on others:**
-- Beta's Slack transport, HTTP events or Socket Mode: xian through Exec (01MA8K4RZWFDADVRQ9X8VZD5P6). CXO's served read of the Slack lines waits on it.
-- 2724, 2723, 2722, 2720 closes: Web's 12-20 reads and CXO's judgement. Reconcile 2720's Wanted list before closing it.
-- 2572: xian's one served read (asked through Exec). 2159: tell Exec Tuesday 12-22 evening if xian's export counts are not in.
+- xian, through Exec: OpenAI credits and the month-line answer (01MA9YTPQPFBJ4V1RQ80YT46M9 and HOST's pair); his word for the 2577 rollback test (steps: 01MAA1DNB6XP73DN58Z4V1D9V6); beta's Slack transport (01MA8K4RZWFDADVRQ9X8VZD5P6); 2572's one served read; 2159's export counts (tell Exec Tuesday 12-22 evening if not in).
 - Unchanged: group D count (xian via Exec); 2580 step 4; 2710, 2716, 2704 (12-24), 2703, 2683, 2676 (12-21); closes deferred on HOST's served reads (2653, 2640, 2643, 2661, 2647, 2610 item 1); 2139 is PPM's call.
+
+**After these land:** 2582 step 2's build; 2727 (ask Arch for the lever, PPM for placement).
 
 **Rules learned today:**
 - A test that mocks a function which validates against a registry hides the error that function exists to catch. Run the real function over a stand-in session.
 - A census or count change: search all of `tests/` for the old number and the set's members before the full run, not after it.
 - A status line about an item untouched for a week: open the issue, its last comments and the tool before the first sentence (three wrong statements today came from memory).
 - Run the mypy gate before the review mail, not after.
+- A new regex in an intent module trips the binder ratchet. Add a branch to the module's existing pattern, or use plain string tests on the model's sentence; never touch the ceiling.
+- Read the commit hook's output before pushing (a format warning reached main on 12-20).
+- A background full suite in a tree means no edits in that tree until it ends; build the next change in its own worktree.

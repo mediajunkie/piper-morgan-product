@@ -740,7 +740,11 @@ deterministically to exactly one candidate: an ordinal/positional reference
 ("the first one", "second", "#2", "1", "last"), a name/substring match against
 the rendered texts, or an unambiguous status word ("the overdue one" — resolved
 off the bound timestamps; skipped honestly, never guessed, when none or several
-qualify). A bound answer re-enters `_act_on_resolved_targets` — extracted
+qualify — issue 2729: when several qualify, both pick carriers re-arm a FRESH pick
+over only the overdue rows, bound by id, flagged `pick_overdue_subset` so the phrase
+on that subset takes the ordinary re-ask instead of re-arming it again; overdue
+positions come from `reminder_clear.overdue_indices`, the one loop
+`_overdue_status` calls). A bound answer re-enters `_act_on_resolved_targets` — extracted
 verbatim from `maybe_handle_clear_family`'s post-resolution tail so there is
 ONE source of truth for the three-variant decision tree, not a parallel copy —
 with the single bound id/text, exactly the flow a matched name would have
@@ -1216,6 +1220,25 @@ keeps its narration uncorrected. Tiers 1 and 2 (catalogued families) are unchang
 an unarmed floor offer. "Which two should I delete — …?" (no opener) is outside the
 family; ADR-083 is its fix (#2310). Regression:
 `tests/unit/services/intent_service/test_floor_unarmed_offer_widened_2311.py`.
+
+**Issue 2729, the seam's sixth opener form: a second-person confirm (2026-12-20; Arch's rulings
+01MA9YR3CX and 01MAA0MX5C, CXO's words 01MA9YR2SB and 01MAA0CZ3C).** Served on beta `5d92eb1766`:
+after a delete pick released on its second unresolved answer, the floor wrote 'To confirm — you
+want to delete both "call mom" todos (the two overdue ones)?' with nothing armed. The seam now
+reads "you want to X?", "you'd like to X?" and "you want me to X?" when the sentence STARTS with
+the wish: bare, after "so", or after a lead of one to four words ending in a dash, comma or
+colon. A lead beginning with "if" stays out, so the seam's own rewrite and the confirm rewrite
+are never re-read. It is one more branch of `_OFFER_SENTENCE_RE` (the binder ratchet's count is
+unchanged), marked `OfferSentence.confirm`. A confirm is never armed (`COMMAND_FAMILIES` is
+unchanged) and is rewritten whole to one of two fixed sentences
+(`unarmed_offer.rewrite_confirm_sentence`): with exactly one quoted title, a delete, complete or
+clear verb and no several-items word, `If you want that, say it as a command, like 'delete call
+mom'.`; otherwise `If you want that, say it as a plain command.` With something armed on the
+turn the sentence stands, as every opener does. Census before building: 3 matches over 1,458
+distinct served questions in 462 files, each an unarmed floor confirm of a write, 0 counter-cases
+(`dev/2026/12/20/2729-offer-seam-census/`). Known and open: a statement after the confirm that
+invites a yes ("Say yes and I'll send that through.") is not a question and survives; issue 2732
+removes it. Regression: `tests/unit/services/intent_service/test_confirm_opener_seam_2729.py`.
 
 **Issue 2496, the drafted-issue title consult shows the router what is pending (2026-12-02; Arch's
 ruling 01M8VRNWZY, CXO's words 01M8VRPYWK).** `classify_armed_reply` is stateless by default
