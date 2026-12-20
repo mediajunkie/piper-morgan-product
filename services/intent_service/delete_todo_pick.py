@@ -1068,7 +1068,7 @@ async def handle_delete_todo_pick_turn(
     kept_due_words = payload.get(PICK_DUE_WORDS_KEY) or None
     kept_tail = NUMBER_ONLY_TAIL if kept_due_words else None
 
-    if verb == VERB_DELETE and _asks_overdue(text):
+    if _asks_overdue(text):
         narrowed = await narrow_overdue_copies(
             payload,
             ids=ids,
@@ -1282,6 +1282,36 @@ async def handle_delete_todo_pick_turn(
     if status == "bound" and idx is not None and 0 <= idx < len(ids):
         copies = payload.get("pick_copies") or []
         if verb == VERB_CLEAR:
+            if subset_pick:
+                # Issue 2735: as for complete and delete, a grouped line picked from
+                # the overdue subset is narrowed to its overdue copies first.
+                narrowed = await narrow_overdue_copies(
+                    payload,
+                    ids=ids,
+                    texts=texts,
+                    labels=labels,
+                    session_id=session_id,
+                    user_id=user_id,
+                    intent_service=intent_service,
+                    user_today=user_today,
+                    user_zone=user_zone,
+                    only_line=idx,
+                )
+                if narrowed is not None:
+                    return narrowed
+            if kept_due_words and idx < len(kept_due_words):
+                # The pick over copies: clear's three branches on that one copy.
+                from services.intent_service.overdue_copy_clear import clear_copy_bound
+
+                return await clear_copy_bound(
+                    ids[idx],
+                    texts[idx],
+                    kept_due_words[idx],
+                    session_id=session_id,
+                    user_id=user_id,
+                    payload=payload,
+                    intent_service=intent_service,
+                )
             return await _clear_bound(
                 [ids[idx]],
                 [texts[idx]],
@@ -1293,6 +1323,37 @@ async def handle_delete_todo_pick_turn(
             )
         if verb == VERB_COMPLETE:
             line_ids = payload.get("pick_line_ids") or []
+            if subset_pick:
+                # Issue 2735: a grouped line picked from the overdue subset is narrowed
+                # to its overdue copies before the one-or-all question could ask.
+                narrowed = await narrow_overdue_copies(
+                    payload,
+                    ids=ids,
+                    texts=texts,
+                    labels=labels,
+                    session_id=session_id,
+                    user_id=user_id,
+                    intent_service=intent_service,
+                    user_today=user_today,
+                    user_zone=user_zone,
+                    only_line=idx,
+                )
+                if narrowed is not None:
+                    return narrowed
+            if kept_due_words and idx < len(kept_due_words):
+                # The pick over copies: the number completes that copy at once, and
+                # the completed line says which copy (CXO).
+                from services.intent_service.overdue_copy_complete import complete_copy_now
+
+                return await complete_copy_now(
+                    ids[idx],
+                    texts[idx],
+                    kept_due_words[idx],
+                    session_id=session_id,
+                    user_id=user_id,
+                    payload=payload,
+                    intent_service=intent_service,
+                )
             return await _complete_bound(
                 line_ids[idx] if idx < len(line_ids) else [ids[idx]],
                 texts[idx],
