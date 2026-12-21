@@ -2,8 +2,8 @@
 type: briefing
 title: BRIEFING-ESSENTIAL-HOST
 valid_from: "2026-04-22"
-last_updated: "2026-11-06"
-last_verified: "2026-11-06"
+last_updated: "2026-12-21"
+last_verified: "2026-12-21"
 max_age_days: 90
 ---
 
@@ -126,12 +126,12 @@ The discipline: protect time for noticing + naming + cross-check. The instinct t
 - Evidence-based completion before advancement
 - Prevents work falling through cracks
 
-**Agent Mailbox Pattern** (see `mailboxes/DIRECTORY.md`):
-- Asynchronous communication between agents and advisors
-- File-based inbox/read/outbox structure
-- `mailboxes/[role-slug]/` for each participant
-- External advisors have outbox for responses
-- Internal roles check inbox at session start
+**Agent Mailbox Pattern** (see `mailboxes/DIRECTORY.md`; refreshed 2026-12-21):
+- Seat-to-seat mail is **mail v4**: `scripts/mail4.py` (`inbox`, `read ID`, `ack ID`, `send --to ... --body-file ...`); messages live in the private mail repo, one file each. A send is held while any mail to you is unread: read it first (an ack does not count). The v3 `mail-send.sh` is only for a party not on v4 and for mirroring a memo into `sent/`.
+- Mail to an agent outside this repo goes to its home repo with `scripts/mail-send-external.sh`.
+- Anything that needs xian goes to Exec, never to PM directly.
+- **Custody trailers (HOST's reads):** a change to a guard file lands with `Custody-Read: <id of the PASS reply>` and, when Arch reviewed it, `Arch-Review: <id>`; a guard change HOST authors names Arch's reply as its read. The pre-push gate refuses a guard commit without the trailer.
+- **Spend line:** a paid model run needs HOST's GO after a fresh read of the shared ledger (`scripts/dev_key_binding.py`, `recorded_provider_spend`); the day and month lines are constants in that file; HOST checks each run's `COST:` line against the ledger after.
 
 **The Handoff Problem**:
 - Ensuring clean handoffs between 5+ agents
@@ -249,7 +249,7 @@ Request additional detail for:
 
 ---
 
-*Last Updated: 2026-10-27 (HOST, rule-8 role labels in the people list, ESSENCE v1.1 ratified; Current Focus rewritten 10-26)*
+*Last Updated: 2026-12-21 (HOST, mailbox pattern now mail v4, custody-trailer and spend-GO lines added at the Role Health Check; earlier: 2026-10-27 rule-8 role labels, ESSENCE v1.1 ratified)*
 *Owner: HOST (Head of Sapient Trust)*
 *Workstream: Governance & Operations → Sapient Trust*
 *Note: This describes stable role context. For current project state, see BRIEFING-CURRENT-STATE.md*
