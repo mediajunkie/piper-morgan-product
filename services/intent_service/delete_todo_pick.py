@@ -1876,6 +1876,7 @@ async def _arm_bound_delete(
     due: str = "",
     question: Optional[str] = None,
     clear_resolved: bool = False,
+    decline: Optional[str] = None,
 ) -> Dict[str, Any]:
     """A bound pick → the #1666 title-bound confirm, row bound BY ID. The
     row is re-read first: a pick that names a row gone since the ask gets
@@ -1884,7 +1885,8 @@ async def _arm_bound_delete(
     Issue 2735: ``copy_ids`` are the copies an ordinal answer to a grouped confirm
     may name, in list order (the whole group, or its overdue copies after "the overdue
     one"), stored on the record; ``due`` is the one-row confirm's date words;
-    ``question`` replaces the grouped confirm's words (CXO's "one of your 2 overdue …").
+    ``question`` replaces the grouped confirm's words (CXO's "one of your 2 overdue …"),
+    and ``decline`` is the "no" that goes with a question passed in (issue 2761).
 
     Issue 2740 (Arch): ``clear_resolved`` marks a confirm armed from a CLEAR pick, so
     the clear gate passes the yes to the bound id whatever the first message said."""
@@ -1953,8 +1955,15 @@ async def _arm_bound_delete(
     if copies > 1:
         # #2219 (CXO 11-06 08:30): one copy of a grouped line says the count; the
         # #2019 cap holds, so the confirm deletes exactly this one row.
-        from services.intent_service.todo_handlers import grouped_delete_confirm_question
+        from services.intent_service.todo_handlers import (
+            grouped_delete_confirm_question,
+            grouped_delete_decline_line,
+        )
 
+        if decline is None:
+            # Issue 2761: every grouped question carries its own decline. The plain
+            # question's is built here; the overdue form's comes in with its question.
+            decline = grouped_delete_decline_line(row.text, copies, copy)
         question = question or grouped_delete_confirm_question(row.text, copies, copy)
     else:
         question = (
@@ -1963,7 +1972,9 @@ async def _arm_bound_delete(
             else _delete_confirm_question([row.text], [], copy)
         )
     summary = delete_summary_phrase(row.text, copy)
-    gate = _armed_todo_delete(intent, row, position, question=question, summary=summary, noun=copy)
+    gate = _armed_todo_delete(
+        intent, row, position, question=question, summary=summary, noun=copy, decline=decline
+    )
     if copies > 1:
         from services.intent_service.destructive_confirm import (
             GROUP_COPY_IDS_KEY,
