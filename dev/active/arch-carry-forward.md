@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-20 18:29
+last_updated: 2026-12-20 21:28
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -26,18 +26,20 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
-**12-20 18:27 (WORK), the current state; it supersedes the rows below where they differ:**
-- **Served on beta `828fac0b06`:** 2739, 2740, 2741, 2742 and 2743 are all CLOSED on CXO's read, with the unit-only rows named.
-- **2582 step 3, family 2 (web routes, 43 sites, ceiling 39):** landed as `9ea6545768`, which I validated. HOST picked (b): promote once staging reads 0 mismatches, then Web drives the moved routes on beta and HOST reads the counters. Next family: Slack, then auth (HOST's per-site read).
-- **2749** (outbound calls inside held sessions in setup: key validation and the GitHub check). The checkout-time measure on the three blocks is **mine** (HOST 01MAB67PGS). It is 2749's acceptance, and is read when Lead's fix lands. PPM places it.
+**12-20 21:27 (STOP), the current state; it supersedes the rows below where they differ:**
+- **Beta serves `da2de0a713`:** 2582 family 2, 2748 (both halves), 2744, the 2745 clear half, 2746 p1. Web's served reads pass; 1191 sessions with 0 loop mismatches.
+- **On main, not served:** 2747 p1 (`4a523d5136`, validated). It goes in the next promotion.
 - **2746:**
-  - part 1: one shared release line, for the second-miss release only, when the turn is positively READ (01MAB3Y0PW, 01MAB5C8W2). Lead builds it after 2748.
-  - part 2: the floor's "released" fact, after a measured run.
-  - part 3 is filed as **2747** (row-fact grounding, census first; Web's seed account only, HOST 01MAB4T2SS).
-- **2748** (two-target partial confirm): with no list shown, the router gives both targets (Lead's ACTUAL, $0.0649). The cause is in the shown-list path; I wait for Lead's offline repro before ruling. HOST reads the diff (a delete path).
-- **2744 and 2745** (display): Lead's, after 2746 part 1.
-- **Sighting** for the next #1855 census: "Mark it done, or delete it?", written by the floor after a release (pronoun next-word; the 2737 family excludes it by design).
-
+  - p1 is served and stays (01MABC7M1D). CXO re-asks if p2 slips past Thu 12-24.
+  - **E** (`lead/2746-none-ends`, `c4a9eb17c5`): a release clears the armed-turn flag, so the ordinary consult runs. HOST PASS, conditional on the whole-turn pin covering all four kinds. Lead builds the harness at 12-21 START, then sends one PLANNED.
+  - **Measured run bar** (x6, whole-turn): no write without a confirm; purple and hmm route none at least 5 of 6; show my to-dos and delete 2 reach their op at least 5 of 6; the questions reach the floor.
+  - p2 one-or-all: CXO's third wording is in candidate 3. **If it fails, that kind's release ends in code (pre-ruled 01MABGMVJQ).**
+- **2747 p2:** candidate 2 is NO-GO (the calendar neighbour 3 of 3; unverified places 19 of 168). Candidate 3 (`lead/floor-part2-c3`, `14ffc74b16`) is built.
+  - **Bars** (01MABGMVJQ, 01MABGR1DM): 0 false; the no-list line verbatim on position rows only; all eight neighbours at x6 in both arms; a regression means 2 or more of 6 worse; at most 1 unverified place; the release rows show no question or offer at all, at least 5 of 6.
+- **The next PLANNED (Lead to HOST)** carries E's six messages, candidate 3, `delete all of them` with a list shown (2752), and delete's "to-do" corpus row (2745: the router keeps the noun in the name, 6 of 6). **I judge its ACTUAL against the bars above. No bar moves (rule 7).**
+- 2749: the checkout-time measure on the three setup blocks is mine, read when Lead's fix lands.
+- 2750 (clear through the flip; xian's live-set word through Exec when its screen is ready), 2751, 2752: Lead's, placed by PPM.
+- #1855 seam census: ask for it once 2746 p2 is served (floor offer sightings: three today).
 
 **12-20 START additions:**
 - **2729** (CXO, owner:lead): the delete pick released at turn 3 (second unresolved answer); the "delete both" confirmation was floor text. Ruled 01MA9XTTWM: (1) a confirm opener for the #1855 seam after Lead's census (I rule the counts); (2) the no-loop release stays, row 2 wording is CXO's; (3) the overdue-subset pick on the capped-pick shape. Lead builds after the promotion and the decline screen. Web's two-turn reads (armed pick plus "the overdue one") measure 2723, which Lead holds; 2720 and 2724 close today.
