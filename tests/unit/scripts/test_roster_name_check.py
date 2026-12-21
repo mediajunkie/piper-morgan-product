@@ -307,3 +307,61 @@ def test_refusal_never_prints_a_folder_named_for_the_person(repo, hashes):
 def test_non_ascii_path_is_read_as_itself(repo, hashes):
     stage_new_file(repo, "docs/qvantwerp77-é.md")
     assert run(repo, hashes).returncode == 1
+
+
+def test_add_puts_one_hash_in_and_prints_no_term(rnc, hashes, tmp_path, capsys):
+    """2063: a term from a private file joins the list; the output holds counts only."""
+    term = tmp_path / "term.txt"
+    term.write_text("Zorbaxia\n")
+    before = json.loads(hashes.read_text())
+    rnc.add_term(term, hashes, "tokens")
+    out = capsys.readouterr().out.lower()
+    assert "zorbaxia" not in out
+    after = json.loads(hashes.read_text())
+    assert len(after["tokens"]) == len(before["tokens"]) + 1
+    assert after["salt"] == before["salt"] and after["pairs"] == before["pairs"]
+    assert "zorbaxia" not in hashes.read_text().lower()
+    assert oct(hashes.stat().st_mode & 0o777) == "0o600"
+    h = rnc.load(hashes)
+    assert rnc.line_matches("the Zorbaxia deck", h)
+    assert rnc.line_matches("an old entry still matches: qvantwerp77", h)
+    assert not rnc.line_matches("an ordinary line", h)
+
+
+def test_add_refuses_a_bad_term_and_changes_nothing(rnc, hashes, tmp_path):
+    term = tmp_path / "term.txt"
+    before = hashes.read_text()
+    term.write_text("\n")
+    with pytest.raises(ValueError):
+        rnc.add_term(term, hashes, "tokens")
+    term.write_text("two words\n")
+    with pytest.raises(ValueError):
+        rnc.add_term(term, hashes, "tokens")
+    assert hashes.read_text() == before
+
+
+@pytest.mark.parametrize(
+    "term,kind",
+    [
+        ("o'brien", "tokens"),
+        ("zorb axia", "tokens"),
+        ("zorbaxia-", "tokens"),
+        ("zorb 9x", "pairs"),
+    ],
+)
+def test_add_refuses_a_term_the_check_can_never_match(rnc, hashes, tmp_path, term, kind):
+    """Arch 01MAD3HFW6: no digest that no line could ever produce; the file is unchanged."""
+    f = tmp_path / "term.txt"
+    f.write_text(term + "\n")
+    before = hashes.read_text()
+    with pytest.raises(ValueError):
+        rnc.add_term(f, hashes, kind)
+    assert hashes.read_text() == before
+
+
+@pytest.mark.parametrize("term", ["zorbaxia", "zorba-xia", "zorba_xia2", "zorbaxia99"])
+def test_add_accepts_a_term_the_check_can_match_and_it_fires(rnc, hashes, tmp_path, term):
+    f = tmp_path / "term.txt"
+    f.write_text(term + "\n")
+    rnc.add_term(f, hashes, "tokens")
+    assert rnc.line_matches(f"the {term} deck", rnc.load(hashes))
