@@ -1,0 +1,144 @@
+"""Issue 2746 part 2: a released turn that asks for nothing ends in code.
+
+Measured 2026-12-20 (offline floor run, issue 2747 comment 7901885920): after the
+release line, the floor asked the closed question again, and with a fact in its context
+saying the question was closed it still did so in 3 of 6 on one row and restated it as
+an offer on the others.
+
+Arch (mail 01MABEFYATVTJGAD5MRDKXB8G4, 01MABEKPNBM16X1GFTB8856HG4), CXO (mail
+01MABEHC2A8CG5CX4Q98GWS072):
+
+- a released turn the router answers "none" does not go to the floor model. Code ends
+  it: the release line (part 1), then ``If you want that, say it as a plain command.``;
+- a released turn the router answers any other way is routed fresh and the floor
+  answers, as before. Whether a message asks for something is the router's reading,
+  never code's.
+"""
+
+import inspect
+
+import pytest
+
+from services.intent_service import conversational_floor as cf
+from services.intent_service import inversion_live as il
+from services.intent_service import released_question as rq
+
+TAIL = "If you want that, say it as a plain command."
+LINE = "I've let that question go. Nothing has been changed."
+
+
+class _Model:
+    """Stands in for the model client and counts calls."""
+
+    def __init__(self):
+        self.calls = 0
+
+    async def complete(self, **kwargs):
+        self.calls += 1
+        return "A reply the model wrote."
+
+
+def _record(reason="router_none", confidence=0.95, routed_live=False):
+    return il.LiveRouteProvenance(routed_live=routed_live, reason=reason, confidence=confidence)
+
+
+def _ctx():
+    return cf.FloorContext(user_message="hmm", session_id="sess-2746-p2", user_id=None)
+
+
+@pytest.fixture(autouse=True)
+def _clean():
+    rq.take_released()
+    il.publish_live_route_provenance(None)
+    yield
+    rq.take_released()
+    il.publish_live_route_provenance(None)
+
+
+def test_the_words_are_the_ones_already_ruled():
+    from services.intent_service.unarmed_offer import CONFIRM_REWRITE_PLAIN
+
+    assert CONFIRM_REWRITE_PLAIN == TAIL
+
+
+@pytest.mark.asyncio
+async def test_a_released_turn_the_router_answers_none_never_calls_the_model():
+    model = _Model()
+    floor = cf.ConversationalFloor(llm_client=model, system_prompt_base="base")
+    rq.note_released()
+    il.publish_live_route_provenance(_record())
+    out = await floor.respond(_ctx())
+    assert out.message == TAIL
+    assert out.floor_hit is True  # part 1 reads this to know the turn wrote nothing
+    assert model.calls == 0
+    assert rq.released_this_turn() is True  # a peek: part 1 still takes the mark
+
+
+@pytest.mark.parametrize(
+    "released,record",
+    [
+        (True, _record(reason="router_clarify")),  # may be a real question: the floor answers
+        (True, _record(reason="router_refused")),
+        (True, _record(reason="router_error")),
+        (True, _record(confidence=0.10)),  # under the dispatch threshold
+        (True, _record(confidence=None)),
+        (True, _record(routed_live=True, reason=None)),
+        (True, None),  # the router was not consulted this turn
+        (False, _record()),  # no question was released
+        (False, None),
+    ],
+)
+def test_every_other_turn_goes_to_the_floor(released, record):
+    if released:
+        rq.note_released()
+    il.publish_live_route_provenance(record)
+    assert rq.released_turn_tail("s") is None
+
+
+@pytest.mark.asyncio
+async def test_a_released_turn_the_router_answers_clarify_still_calls_the_model():
+    model = _Model()
+    floor = cf.ConversationalFloor(llm_client=model, system_prompt_base="base")
+    rq.note_released()
+    il.publish_live_route_provenance(_record(reason="router_clarify"))
+    out = await floor.respond(_ctx())
+    assert model.calls == 1 and out.message != TAIL
+
+
+def test_a_failed_router_read_sends_the_turn_to_the_floor(monkeypatch):
+    def boom():
+        raise RuntimeError("no record store")
+
+    monkeypatch.setattr(il, "peek_live_route_provenance", boom)
+    rq.note_released()
+    assert rq.released_turn_tail("s") is None
+
+
+def test_part_one_puts_the_release_line_in_front_of_the_code_sentence():
+    """The whole reply a person reads: the two paragraphs, nothing else."""
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    from services.intent_service import conversation_context as cc
+
+    cc._conversation_contexts.clear()
+    offers = MagicMock()
+    offers.peek_pending_offer.return_value = None
+    service = SimpleNamespace(workflow_offer_service=offers)
+    result = SimpleNamespace(
+        message=TAIL,
+        intent_data={"category": "conversation", "action": "chat", "floor_hit": True},
+    )
+    rq.note_released()
+    rq.apply_release_line(service, result, "sess-2746-p2", None)
+    assert result.message == f"{LINE}\n\n{TAIL}"
+    assert "?" not in result.message
+    cc._conversation_contexts.clear()
+
+
+def test_the_decision_reads_no_word_of_the_message():
+    for fn in (rq.released_turn_tail, rq._router_asked_for_nothing):
+        code = inspect.getsource(fn)
+        code = code[code.index('"""', code.index('"""') + 3) + 3 :]  # the body, not the docstring
+        for name in ("message", "user_message", ".lower(", "re."):
+            assert name not in code

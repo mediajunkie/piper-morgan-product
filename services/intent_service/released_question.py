@@ -47,6 +47,56 @@ def note_released() -> None:
     _released_this_turn.set(True)
 
 
+def released_this_turn() -> bool:
+    """Read the turn's mark WITHOUT clearing it. ``apply_release_line`` takes it at the
+    end of the turn; the floor only looks."""
+    return _released_this_turn.get()
+
+
+def _router_asked_for_nothing() -> bool:
+    """Did the live router answer this turn's message "none" at or above its dispatch
+    threshold? Read from the turn's own routing record (a peek, never a take), as
+    ``inversion_live.router_none_stands`` reads it. No record, a routed turn, any other
+    answer, a sub-threshold answer, or an error: False."""
+    try:
+        from services.intent_service.inversion_live import (
+            live_min_confidence,
+            peek_live_route_provenance,
+        )
+
+        record = peek_live_route_provenance()
+        if record is None or record.routed_live or record.reason != "router_none":
+            return False
+        return record.confidence is not None and record.confidence >= live_min_confidence()
+    except Exception as e:  # silent-ok: logged; the floor answers as it would have
+        logger.warning("released_question_router_read_failed", error=type(e).__name__)
+        return False
+
+
+def released_turn_tail(session_id: Optional[str] = None) -> Optional[str]:
+    """Issue 2746 part 2 (Arch's ruling, mail 01MABEFYATVTJGAD5MRDKXB8G4; CXO's words,
+    mail 01MABEHC2A8CG5CX4Q98GWS072). Called once by the floor before it does anything.
+
+    A turn that released a question AND whose message the router answered "none" asks
+    for nothing: the router decided that (ADR-080), and the question being closed is
+    code's fact. So code ends the turn and the floor model is not called, which is the
+    one sure way it cannot ask the closed question again or promise to carry it out
+    (measured 2026-12-20: with a fact in its context it still did both). Returns the
+    sentence that follows the release line, or None when the floor should answer: no
+    release this turn, or the router gave any other answer (the message may be a real
+    request, and is routed fresh as part 1 ruled).
+
+    The sentence is the one already ruled for a rewritten confirm (issue 2729), so
+    there is no new voice. ``apply_release_line`` puts the release line in front of it
+    as it does for any floor reply. Reads no word of the message. Never raises."""
+    if not released_this_turn() or not _router_asked_for_nothing():
+        return None
+    from services.intent_service.unarmed_offer import CONFIRM_REWRITE_PLAIN
+
+    logger.info("released_turn_ended_in_code", session_id=session_id)
+    return CONFIRM_REWRITE_PLAIN
+
+
 def take_released() -> bool:
     """Read the turn's mark and clear it."""
     released = _released_this_turn.get()
