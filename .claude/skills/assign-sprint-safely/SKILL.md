@@ -87,7 +87,7 @@ gh api graphql -f query='mutation{ updateProjectV2ItemFieldValue(input:{
 ```bash
 gh api graphql -f query='query{node(id:"PVTIF_lAHOADE-8s4A-JwAzhumfe0"){... on ProjectV2IterationField{name configuration{iterations{id title startDate} completedIterations{id title startDate}}}}}'
 ```
-Editing the iteration field's definition (`updateProjectV2Field` with `iterationConfiguration`) replaces the whole iteration list, the same trap as hard rule 4. Renaming or adding iterations is xian's or PPM's job in the web UI, not an agent mutation.
+**Trap (PPM, 12-21):** editing the iteration field's definition (`updateProjectV2Field` with `iterationConfiguration`) gives **every** iteration a new ID, even for a rename alone. Any item assigned to an old ID loses its sprint, with no error. It's the same class as hard rule 4. PPM renamed Sprint 1-3 to Sprint 4-6 that way on 12-21, while no item carried the field. Once items are assigned, don't rename, re-date or add iterations with that mutation. Take it to xian or PPM, and snapshot the iteration value of every item first. Look iteration IDs up each time (after the 12-21 rename, Sprint 4 = `dd4e9d7c`), never from memory.
 
 ### Step 4 — Verify + prove no collateral damage
 
