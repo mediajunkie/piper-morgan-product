@@ -311,3 +311,34 @@ def test_a_percent_and_a_decimal_derive_their_own_way(mail4):
     assert mail4.unmatched_numbers("10 of 30 (33%, 0.33)", ev) == []
     assert mail4.unmatched_numbers("10 of 30 (0.33%)", ev) == ["0.33"]
     assert mail4.unmatched_numbers("10 of 30 (33.0)", ev) == ["33.0"]
+
+
+# Numbers trial week two (CIO 12-21; Arch 01MACXJYFF): three more names and one computed figure.
+def test_a_model_version_next_to_a_model_name_is_a_name(mail4):
+    body = "Sonnet 4.6 and Haiku 5.5 on 12 calls; gpt-4.1 too; 4.6 alone is a number."
+    assert mail4.body_numbers(body) == ["12", "4.6"]
+
+
+def test_an_id_of_ten_or_more_digits_is_not_a_count(mail4):
+    body = "comment 7723211607, run 49570280450; 123456789 rows."
+    assert mail4.body_numbers(body) == ["123456789"]
+
+
+def test_a_dollar_figure_is_priced_from_evidence_price_and_body_count(mail4):
+    ev = "calls 108\nprice per call 0.012\n"
+    # 108 x 0.012 = 1.296: $1.296 and $1.30 (at the decimals written) follow, $1.40 doesn't.
+    assert mail4.unmatched_numbers("108 calls: $1.296, about $1.30, not $1.40", ev) == ["1.40"]
+    assert mail4.unmatched_numbers("108 calls, about $1.3", ev) == []
+
+
+def test_a_dollar_figure_needs_its_count_in_the_body_and_the_evidence(mail4):
+    """A large price table can't vouch for a figure by accident."""
+    ev = "calls 108\nprice per call 0.012\n"
+    assert mail4.unmatched_numbers("it cost $1.3", ev) == ["1.3"]  # count not in the body
+    assert mail4.unmatched_numbers("108 calls, $1.3", "price 0.012\n") == ["108", "1.3"]
+
+
+def test_a_priced_figure_needs_the_dollar_sign(mail4):
+    """Only money is a price times a count; a bare 1.3 stays a typed number."""
+    ev = "calls 108\nprice per call 0.012\n"
+    assert mail4.unmatched_numbers("108 calls, 1.3 each", ev) == ["1.3"]

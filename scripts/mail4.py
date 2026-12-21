@@ -299,22 +299,34 @@ ISSUE_REF = re.compile(
 )
 
 
+# Week two (CIO 12-21, dev/2026/12/21/claims-ahead-of-check-count-2026-12-21.md; Arch 01MACXJYFF):
+# a model version next to a model name ("Sonnet 4.6", 22 of 375 unmatched) names a model, and an
+# integer of 10 or more digits is a comment, run or check id (9 of 375), not a count.
+MODEL_REF = re.compile(
+    r"(?i)\b(?:opus|sonnet|haiku|fable|claude|gpt|gemini|llama|qwen|mistral)[\s-]*\d+(?:\.\d+)*"
+)
+LONG_ID_DIGITS = 10
+
+
 def _number_tokens(text):
-    """(value, written with %) for each claim-like number in the body, each value once."""
-    bare = ISSUE_REF.sub(" ", NOT_A_CLAIM.sub(" ", _strip_quoted(text)))
+    """(value, written with %, written with $) for each claim-like number in the body, each value
+    once."""
+    bare = MODEL_REF.sub(" ", ISSUE_REF.sub(" ", NOT_A_CLAIM.sub(" ", _strip_quoted(text))))
     out, seen = [], set()
     for m in NUMBER.finditer(bare):
         raw = m.group(0)
         n = raw.rstrip("%").replace(",", "")
         if len(n.replace(".", "")) < 2 or n in seen:
             continue
+        if "." not in n and len(n) >= LONG_ID_DIGITS:
+            continue
         seen.add(n)
-        out.append((n, raw.endswith("%")))
+        out.append((n, raw.endswith("%"), m.start() > 0 and bare[m.start() - 1] == "$"))
     return out
 
 
 def body_numbers(text):
-    return [n for n, _ in _number_tokens(text)]
+    return [n for n, _, _ in _number_tokens(text)]
 
 
 def unmatched_numbers(text, evidence):
@@ -325,14 +337,28 @@ def unmatched_numbers(text, evidence):
     )
     have = {float(x) for x in re.findall(r"\d+(?:\.\d+)?", ev.replace(",", ""))}
     toks = _number_tokens(text)
-    nums = [n for n, _ in toks]
-    miss = [(n, pct) for n, pct in toks if float(n) not in have]
+    nums = [n for n, _, _ in toks]
+    miss = [(n, pct, usd) for n, pct, usd in toks if float(n) not in have]
     # A ratio derived from two counts the body states, both in the evidence, is computed, not typed
     # (week one: 22 of 111 unmatched). Only the body's own matched numbers are used, so a large
     # evidence file can't vouch for any decimal by accident. Compared at the decimals written,
     # as a fraction or a percentage.
     vouched = [float(n) for n in nums if float(n) in have and float(n) != 0]
-    return [n for n, pct in miss if not _derived(n, pct, vouched)]
+    return [
+        n
+        for n, pct, usd in miss
+        if not _derived(n, pct, vouched) and not (usd and _priced(n, vouched, have))
+    ]
+
+
+def _priced(n, vouched, have):
+    """A dollar figure is computed when it is a price times a call count, both in the evidence (Arch
+    01MACXJYFF). The count must also be one of the body's own vouched integers, as with a ratio, so a
+    large price table can't vouch for any figure by accident. Compared at the decimals written."""
+    places = len(n.split(".")[1]) if "." in n else 0
+    want = float(n)
+    counts = [c for c in vouched if c == int(c) and c > 1]
+    return any(round(p * c, places) == want for c in counts for p in have if p > 0)
 
 
 def _derived(n, pct, vouched):
