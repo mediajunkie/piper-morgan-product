@@ -25,7 +25,7 @@ warning (live bug 2026-09-22 to 2026-09-23 13:22, since fixed and re-verified cl
 each issue before placing. State the denominator when reporting.
 
 
-**Last rewritten**: 2026-12-20 06:37 PT (12-20 START); the current block is the last one.
+**Last rewritten**: 2026-12-20 21:33 PT (12-20 STOP); the current block is the last one.
 
 **Mechanism state**: LaunchAgent cadence (`:33` past 6,9,12,15,18,21), `CronList` "No scheduled jobs" is normal, no cron ritual. `sprint-truth.py` reads `dev/state/sprint-truth-MVP.ppm.json`. No pytest/venv on this seat: handler tests are "unverified, not run".
 
@@ -64,38 +64,35 @@ each issue before placing. State the denominator when reporting.
 **18:3x (10-08) placement sweep**: found #1958/#1959/#1960/#1961 (Lead/Web-filed 10-07 and 10-08, UX/copy/honesty defects) open with NO milestone; placed all four Production + board + Status, comments with reasons. #1961 (LLM strikethrough on an open overdue todo) is the judgment call: move to MVP if it reproduces or CXO rules it gate-class; known-issues line is Comms/CXO's call. Gate stays 14.
 
 
-## Older blocks (10-08 through 12-18) trimmed at the 12-19 STOP; the session logs and this file's git history hold them.
+## Older blocks (10-08 through 12-18) trimmed at the 12-19 STOP; the session logs and this file's git history hold them## Now (12-20 STOP fire; carry into 12-21, Monday). The log `dev/2026/12/20/2026-12-20-0633-ppm-code-log.md` holds the day.
 
-## Now (12-19 21:33 STOP; carry into 12-20, Sunday). The log `dev/2026/12/19/2026-12-19-0634-ppm-code-log.md` holds the day.
-
-- **12-20 START:** log `dev/2026/12/20/2026-12-20-0633-ppm-code-log.md`. 2720 and 2724 closed and marked; 2729 placed (V, PROD-CONVO; Arch's three rulings on it; Lead builds after the promotion and 2547); 2728 labelled owner:ppm. Lead's candidate B PLANNED (01MA9Y3XZB) waits on HOST's GO.
-- **2746 part 1 stays served only while part 2 is next** (CXO 01MABC5Y2J): if part 2 slips past Thu 12-24, CXO re-asks whether the line comes out. Check at Thu's sprint set.
-- **Plan:** Total 397 = gh 397 = heading sum 397 (12-20: closed and marked 2720, 2722, 2723, 2724, 2729, 2734, 2736, 2737; placed 2729, 2732, 2734-2738 in V; 2730, 2733 Ongoing). Map v460 `1797829746-b57b` is the next base_version (2744, 2748 closed; 2752 placed; Total 397). 2547: B got no OpenAI read (no credits); cut-off Mon 12-21 18:00 PT, else A lands under clause 4 Tue 12-22 (Arch 01MA9YW082).
-  - Closed and marked 12-19: 2717, 2719, 2721, 2725; 2718 not planned.
-  - Placed 12-19: 2720-2728 (2727 and 2728 are in V).
-- **1.0 scope ruled** (xian 12-19):
-  - The nine conditions are in milestone 9.
-  - 0.9.1's set is marked in the plan.
-  - The 27 out-list issues are in Fast Follow.
-  - Milestones 9 and 7 are re-described.
-- **2547, the spending limit:**
-  - The Slack sender-only lines are on main (`c40fe33fb2`, `9d97296398`), not promoted; Lead promotes after the 06:46 /health read.
-  - The "raise my cap" decline passes Anthropic. On OpenAI, "set my limit to 100" is 2 of 6.
-  - On 12-20, Lead runs candidate B ("set my limit to $40 a month"): OpenAI cut-down first (cap about $1.30), and the Anthropic full shape only if B meets that cell.
-  - **The fallback (PPM 01MA8WYWB7, CXO yes 01MA8X0KS7, Arch rule 01MA8X3SVY):** land with all three phrasings in the acceptance and corpus, and file the OpenAI cell as its own Production issue.
-  - At close, check that 2547's comment names that issue and its 2 of 6 (CXO's condition), plus 0 unchecked rows and board Done.
-  - The split trigger, Lead's Mon 12-21 read, now reads against that landing.
-- **Marks owed when each closes:**
-  - 2732 (held to Thu 12-24, then closes on the pins with the gap line), 2738 (paid run, rule 7), 2744, 2745, 2746, 2747, 2748, 2749, 2750, 2751.
-  - 2547, 2572, 2577, 2159, 2710, 2698, 2716, 2726.
+- **Plan:** Total 397 = gh 397 (graphql) = heading sum 397. Map v460 `1797829746-b57b` is the next base_version.
+  - Closed and marked 12-20: 2720, 2722-2724, 2729, 2734-2737, 2739-2744, 2748.
+  - Placed 12-20: 2739-2752.
+- **On beta `da2de0a713` (Promotion 74):** 2748's second half, 2744, 2745's clear half. Web's served reads all pass.
+- **On main, not served:** 2747 part 1 (`4a523d5136`).
+- **2746 part 2 (Arch option E):**
+  - E is built on `c4a9eb17c5` with HOST's custody PASS, on condition of the whole-turn pin (all four kinds) and its reversal.
+  - Lead builds the whole-turn harness at 12-21 START, then sends one PLANNED to HOST. It carries:
+    - E's six messages x6;
+    - 2747 candidate 3 (`14ffc74b16`; bars set, with all eight neighbours x6);
+    - CXO's third wording for the one-or-all row; if it fails, that kind ends in code (ruled in advance);
+    - `delete all of them` with a list shown (2752);
+    - delete's "to-do" corpus row (REVIEW).
+  - Open with CXO: whether the no-elsewhere sentence goes into the floor's base prompt (Lead 01MABGWA4W).
+- **2746 part 1 stays served only while part 2 is next** (CXO 01MABC5Y2J). If part 2 slips past Thu 12-24, CXO re-asks whether the line comes out. Check at Thursday's sprint set.
+- **2745:** Web's served reads of delete and complete spelled "to-do" (Lead 01MABH4P9Q). A pass on both closes it with no code change.
+- **2752:** cause found in code (comment 7902579764); Lead fixes it.
+- **2547:** cut-off Mon 12-21 18:00 PT, else A lands under clause 4 on Tue 12-22 (Arch 01MA9YW082). At close, check the comment names the OpenAI-cell issue and its 2 of 6.
+- **Marks owed when each closes:** 2732 (held to Thu 12-24), 2738, 2745, 2746, 2747, 2749, 2750, 2751, 2752, 2547, 2572, 2577, 2159, 2710, 2698, 2716, 2726, 2582.
 - **Sprint 4 early warning** (01MA8EJVJZ):
   - 2159 needs xian's counts by Tue 12-22.
   - 2572 needs xian's read of the headline.
-  - 2577 needs a real rollback, on xian's card.
-- **Packet 2063:** draft 16 is ready, but xian has no counsel lined up (12-17). PPM's options card `docs/internal/planning/2063-review-options-card-2026-12-20.md` went to Exec 12-20 (01MAA3VE9B; recommend a flat-fee privacy attorney, four questions, fixed quote first). After xian picks, PPM writes the cover email and scope paragraph; HOST's custody part is in (01MAA45WSA, added to the card); when xian picks, tell HOST the day the packet goes, for a same-day hole check. /privacy website issue 59 (opt-in banner) has no clock.
-- **Thu 12-24:** sprint 5's set (weigh 2704) and the board checkbook; re-read the sprint-4 items under the early-warning rule.
+  - 2577 needs a real rollback.
+- **Packet 2063:** waits on xian's pick via Exec (card `docs/internal/planning/2063-review-options-card-2026-12-20.md`, 01MAA3VE9B). On the pick: write the cover email and scope paragraph, and tell HOST the send day.
+- **Thu 12-24:** sprint 5's set (weigh 2704), the board checkbook, the 2746 p1 condition, and the sprint-4 items.
 - **xian items via Exec:** 2439 wording; the Iteration field; 2267's steps; the 2683 turn; HOST's caps proposal (01MA8F8E4D).
-- **Lessons 12-19:**
-  - Never pipe a mail read, even to `head -c 0`.
-  - A gh count straight after a milestone edit can lag; re-read before reporting a mismatch.
-  - State a fallback as a rule before the result, so it isn't a bar moved after the result.
+- **Lessons 12-20:**
+  - A served-read ask names what each reply arms and the word to answer it with; never "yes" (HOST, Lead).
+  - Re-count by graphql when a gh list disagrees.
+  - Pins that publish a record by hand can pass for a path that never fires; trace from `process_intent` (Lead found this in E).
