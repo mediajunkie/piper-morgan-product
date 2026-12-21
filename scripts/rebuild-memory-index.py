@@ -241,7 +241,10 @@ if breaches:
 # 2026-07-30 — by accident, mid-rebuild, one turn before the fix erased the symptom.)
 # ── --out PATH: render to another file (for review) and touch nothing in the pool.
 if "--out" in sys.argv:
-    out_path = Path(sys.argv[sys.argv.index("--out") + 1])
+    _i = sys.argv.index("--out") + 1
+    if _i >= len(sys.argv):
+        raise SystemExit("--out needs a path: rebuild-memory-index.py --out PATH")
+    out_path = Path(sys.argv[_i])
     out_path.write_text(body, encoding="utf-8")
     print(
         f"rendered to {out_path}: {len(files)} entries, {n_bytes:,} bytes, {n_lines} lines [guard convention]"
