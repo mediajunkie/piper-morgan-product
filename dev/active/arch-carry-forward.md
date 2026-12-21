@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-20 15:27
+last_updated: 2026-12-20 18:29
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,19 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+
+**12-20 18:27 (WORK), the current state; it supersedes the rows below where they differ:**
+- **Served on beta `828fac0b06`:** 2739, 2740, 2741, 2742 and 2743 are all CLOSED on CXO's read, with the unit-only rows named.
+- **2582 step 3, family 2 (web routes, 43 sites, ceiling 39):** landed as `9ea6545768`, which I validated. HOST picked (b): promote once staging reads 0 mismatches, then Web drives the moved routes on beta and HOST reads the counters. Next family: Slack, then auth (HOST's per-site read).
+- **2749** (outbound calls inside held sessions in setup: key validation and the GitHub check). The checkout-time measure on the three blocks is **mine** (HOST 01MAB67PGS). It is 2749's acceptance, and is read when Lead's fix lands. PPM places it.
+- **2746:**
+  - part 1: one shared release line, for the second-miss release only, when the turn is positively READ (01MAB3Y0PW, 01MAB5C8W2). Lead builds it after 2748.
+  - part 2: the floor's "released" fact, after a measured run.
+  - part 3 is filed as **2747** (row-fact grounding, census first; Web's seed account only, HOST 01MAB4T2SS).
+- **2748** (two-target partial confirm): with no list shown, the router gives both targets (Lead's ACTUAL, $0.0649). The cause is in the shown-list path; I wait for Lead's offline repro before ruling. HOST reads the diff (a delete path).
+- **2744 and 2745** (display): Lead's, after 2746 part 1.
+- **Sighting** for the next #1855 census: "Mark it done, or delete it?", written by the floor after a release (pronoun next-word; the 2737 family excludes it by design).
+
 
 **12-20 START additions:**
 - **2729** (CXO, owner:lead): the delete pick released at turn 3 (second unresolved answer); the "delete both" confirmation was floor text. Ruled 01MA9XTTWM: (1) a confirm opener for the #1855 seam after Lead's census (I rule the counts); (2) the no-loop release stays, row 2 wording is CXO's; (3) the overdue-subset pick on the capped-pick shape. Lead builds after the promotion and the decline screen. Web's two-turn reads (armed pick plus "the overdue one") measure 2723, which Lead holds; 2720 and 2724 close today.
