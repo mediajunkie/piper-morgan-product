@@ -54,7 +54,7 @@ caption: ''
 
 ---
 
-*Next on Building Piper Morgan: [TEASE: next non-Ship post. On the calendar today that is Wed 12-30 "Measure the Prompt Your Users Get" (working title).]*
+*Next on Building Piper Morgan: [TEASE: next non-Ship post. On the calendar today that is Wed 12-30 "Tested on the Boss" (your title, 12-21).]*
 
 *[Reader question, yours to write. A start: "Who reads your product from the outside, and what did the last read send you back to check?"]*
 
