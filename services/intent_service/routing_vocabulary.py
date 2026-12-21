@@ -62,6 +62,10 @@ CATEGORY_TEACHING: FrozenSet[str] = frozenset(
         "get_role",  # IDENTITY (probe row 8 PASS)
         "provide_guidance",  # GUIDANCE (row 9)
         "create_ticket",  # EXECUTION (row 10)
+        # EXECUTION, a curated decline (issue 2547; screen ACTUALs 01MA8W0P65BBBVYBT5SCM34TXE
+        # on Anthropic, x6 on both prompt bases; 01MA8WVCGKRK9H5AKKMVG251YR on OpenAI, where
+        # "set my limit to 100" reads 2 of 6 on gpt-4o)
+        "change_spending_limit",
         "generate_summary",  # SYNTHESIS (row 12)
         "clarification_needed",  # CONVERSATION (row 28, corpus-ratified)
         "get_time_info",  # QUERY general-fact teaching example

@@ -887,7 +887,16 @@ class IntentClassifier:
                     verb = _Verb(str(verb_str).strip().lower())
                 except ValueError:
                     verb = None
-                if verb is not None:
+                # Issue 2547 (Arch, mail 01MA8Q1RRZ31K21C30K5870EZE): when the model
+                # named a curated decline key, the verb step leaves it alone. Measured
+                # 12-19: "increase my spending limit" came back as
+                # ``change_spending_limit`` with the verb ``update``, and the shim
+                # replaced it with ``update_document_query``, so the curated line was
+                # never reached. Limited to the keys of ``UNWIRED_WRITE_DECLINES``:
+                # every one of them ends in a decline that writes nothing.
+                from services.intent_service.unwired_writes import UNWIRED_WRITE_DECLINES
+
+                if verb is not None and action not in UNWIRED_WRITE_DECLINES:
                     legacy_action = verb_sourcetype_to_legacy_action(verb, source_type)
                     if legacy_action:
                         action = legacy_action

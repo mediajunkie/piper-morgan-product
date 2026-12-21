@@ -147,6 +147,29 @@ class TestRoutingVocabularyReachability:
             "against action_registry.py canonicals, don't invent names."
         )
 
+    def test_corpus_decline_expectations_are_curated_keys(self):
+        """Issue 2547 (Arch, 2026-12-19): ``decline:<key>`` is the third destination
+        form, a curated decline. Its key must be one of ``UNWIRED_WRITE_DECLINES``; any
+        other prefix than the three forms and ``REVIEW`` is refused."""
+        from services.intent_service.unwired_writes import UNWIRED_WRITE_DECLINES
+
+        corpus = yaml.safe_load(CORPUS.read_text())["corpus"]
+        declines = [row for row in corpus if row["expected"].startswith("decline:")]
+        assert declines, "the corpus carries no decline: row; the 2547 rows are gone"
+        bad = [
+            (row["phrase"], row["expected"])
+            for row in declines
+            if row["expected"].split(":", 1)[1] not in UNWIRED_WRITE_DECLINES
+        ]
+        assert not bad, f"decline: rows name keys with no curated line: {bad}"
+        unknown_form = [
+            (row["phrase"], row["expected"])
+            for row in corpus
+            if row["expected"] != "REVIEW"
+            and row["expected"].split(":", 1)[0] not in ("action", "category", "decline")
+        ]
+        assert not unknown_form, f"corpus rows use an unknown expectation form: {unknown_form}"
+
 
 class TestForwardGuardExecutionCohort:
     """Forward-guard (Arch-ratified 2026-07-16 §A, registry-only): every

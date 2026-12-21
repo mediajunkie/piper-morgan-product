@@ -10,6 +10,8 @@
 # expected values:
 #   action:<name>    — must dispatch via the action rail to this entry
 #   category:<NAME>  — must land in this category's real handler (not improvised)
+#   decline:<key>    — must reach that key's curated line; <key> is a key of
+#                      UNWIRED_WRITE_DECLINES (issue 2547, Arch 2026-12-19)
 #   REVIEW           — expected destination genuinely unknown; Arch/probe decides
 #
 # The 13 mode-1 static candidates are all represented, plus the #1269 original.
@@ -161,3 +163,16 @@ corpus:
     expected: action:manage_portfolio   # regression pin: PORTFOLIO pattern claims this (no "me" token); #1431 branch lists archived rows
   - phrase: "what projects have I archived?"
     expected: action:list_archived_projects   # not surface-1 claimed; the #1570 rail key is the deterministic destination [2684: classifier alone misses; the router owns it, served on beta 12-15]
+  # Issue 2547 (Arch, 2026-12-19, mail 01MA8W8F25VN80SCWXRFYRCAB8): the spending limit is
+  # changed in Settings, by design. These three are the phrasings CXO named; each must
+  # reach the curated line, not a generic decline. Screened x6 on both prompt bases.
+  - phrase: "raise my cap to $50"
+    expected: decline:change_spending_limit
+  - phrase: "increase my spending limit"
+    expected: decline:change_spending_limit
+  - phrase: "set my limit to 100"
+    expected: decline:change_spending_limit
+  # Issue 2567: was temporal/meeting_time at the classifier; the example line
+  # "what's the deadline for the launch milestone?" moves it (same screen).
+  - phrase: "when's the milestone deadline"
+    expected: action:list_milestones

@@ -70,7 +70,9 @@ def test_these_keys_stay_out_of_the_floors_line(monkeypatch):
     """The floor's "not done from chat" line is GitHub-framed and is part of its system
     prompt. With these two keys removed from the map, the line and the whole manifest
     are byte-for-byte what they are with them: the keys change no prompt."""
-    assert uw.DECLINES_NOT_IN_FLOOR_LINE == frozenset(NAMES)
+    # Issue 2547 added a third key to this set (the spending-limit decline, with its
+    # own file); this test still holds the two conversation keys and the equality.
+    assert uw.DECLINES_NOT_IN_FLOOR_LINE == frozenset(NAMES) | {"change_spending_limit"}
     assert "delete a conversation" not in uw.unwired_write_phrases()
     with_keys_line = not_from_chat_block()
     with_keys_manifest = capability_manifest_block()
@@ -90,7 +92,8 @@ def test_every_other_curated_decline_is_still_in_the_floors_line():
         if action not in uw.DECLINES_NOT_IN_FLOOR_LINE
     ]
     assert listed == expected and None not in listed
-    assert len(listed) == len(uw.UNWIRED_WRITE_DECLINES) - len(NAMES)
+    assert len(listed) == len(uw.UNWIRED_WRITE_DECLINES) - len(uw.DECLINES_NOT_IN_FLOOR_LINE)
+    assert set(NAMES) <= uw.DECLINES_NOT_IN_FLOOR_LINE
 
 
 def test_no_capability_surface_or_rail_entry_names_either_action():

@@ -204,8 +204,11 @@ CHAT_POINTERS = {
         issue=2547,
         note="the person's own spending limit (Arch's ruling 01M95W583A item 4: only "
         "the signed-in person, on this page, changes it; chat may point here and never "
-        "writes). Becomes a POINTER when the 'raise my cap' decline lands with its "
-        "corpus rows",
+        "writes). By design, and it stays a CHAT_INVISIBLE row: asked in chat, Piper "
+        "declines and names this page (capability:change_spending_limit below). It is "
+        "not a POINTER, because a POINTER must resolve with no model call and would "
+        "make 'what can you do?' offer an ask Piper then declines (Arch, mail "
+        "01MA8HRSR1S6Z7V64DSGRY2PNC)",
     ),
     "page:/settings/connected-apps": CHAT_INVISIBLE(
         issue=1918, note="settings-only MCP-connection revoke surface; no chat utterance maps here"
@@ -293,6 +296,13 @@ CHAT_POINTERS = {
     ),
     "capability:delete_chat": CHAT_INVISIBLE(
         issue=2650, note="a conversation is deleted from the list on the left, by design"
+    ),
+    # Issue 2547 (Arch 2026-12-19, mail 01MA8HRSR1S6Z7V64DSGRY2PNC; the 2650 precedent):
+    # by design, not a gap. The spending limit is changed on its Settings page by the
+    # signed-in person; chat only says so. If chat ever changes the limit, this row
+    # retires and the chat_invisible ceiling drops by one.
+    "capability:change_spending_limit": CHAT_INVISIBLE(
+        issue=2547, note="the spending limit is changed in Settings, by design"
     ),
     "capability:create_calendar_event": CHAT_INVISIBLE(
         issue=1440, note="calendar connector port rides the R2 epic"

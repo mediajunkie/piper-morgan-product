@@ -262,8 +262,12 @@ class TestCensusDenominators:
         claimed = sum(1 for r in records if r.claim.pattern_list is not None)
         unclaimed = sum(1 for r in records if r.claim.pattern_list is None)
         assert claimed + unclaimed == len(records)
-        assert claimed + unclaimed == 648, (
-            "the corpus is 648 rows as of the 2026-12-20 issue 2748 row (+1, 'delete 1 and "
+        assert claimed + unclaimed == 651, (
+            "the corpus is 651 rows as of the 2026-12-21 landing of the issue 2547 rows (+3, "
+            "the three spending-limit phrasings imported from corpus-1283 as REVIEW: a "
+            "curated decline the router has no operation for; the milestone phrase was "
+            "already a row; Arch's ruling, mail 01MA8W8F25VN80SCWXRFYRCAB8); "
+            "648 as of the 2026-12-20 issue 2748 row (+1, 'delete 1 and "
             "99', REVIEW; Arch's ruling, mail 01MAB7WRS2); "
             "647 as of the 2026-12-15 issue 2691 rows (+4, the yes/no "
             "connection asks, get_contextual_guidance; Arch's ruling, mail 01M9XAVFM1); "

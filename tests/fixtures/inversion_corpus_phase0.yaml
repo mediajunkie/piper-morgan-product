@@ -198,6 +198,26 @@ corpus:
     category: PORTFOLIO
     expected: action:list_archived_projects
     source: "corpus-1283"
+  - phrase: "raise my cap to $50"
+    category: EXECUTION
+    expected: REVIEW
+    source: "corpus-1283"
+    notes: "RULED 2026-12-19 (Arch, mail 01MA8W8F25VN80SCWXRFYRCAB8, issue 2547): corpus-1283 expects decline:change_spending_limit, a curated decline the router has no operation for. Measured x6 the router says NONE x6 and the turn falls through to the classifier, where the decline lives (screen ACTUAL 01MA8W0P65BBBVYBT5SCM34TXE). REVIEW here so the builder does not record a mismatch the screen explained"
+  - phrase: "increase my spending limit"
+    category: EXECUTION
+    expected: REVIEW
+    source: "corpus-1283"
+    notes: "RULED 2026-12-19 (Arch, mail 01MA8W8F25VN80SCWXRFYRCAB8, issue 2547): corpus-1283 expects decline:change_spending_limit, a curated decline the router has no operation for. Measured x6 the router says NONE x6 and the turn falls through to the classifier, where the decline lives (screen ACTUAL 01MA8W0P65BBBVYBT5SCM34TXE). REVIEW here so the builder does not record a mismatch the screen explained"
+  - phrase: "set my limit to 100"
+    category: EXECUTION
+    expected: REVIEW
+    source: "corpus-1283"
+    notes: "RULED 2026-12-19 (Arch, mail 01MA8W8F25VN80SCWXRFYRCAB8, issue 2547): corpus-1283 expects decline:change_spending_limit, a curated decline the router has no operation for. Measured x6 the router says CLARIFY x6 and the turn falls through to the classifier, where the decline lives (screen ACTUAL 01MA8W0P65BBBVYBT5SCM34TXE). REVIEW here so the builder does not record a mismatch the screen explained"
+  - phrase: "when's the milestone deadline"
+    category: QUERY
+    expected: action:list_milestones
+    source: "corpus-1283 + phase3-conversion/GITHUB_QUERY_PATTERNS literal r\"\\bwhen.*milestone\\b\""
+    notes: "CXO/PPM destination ruling 2026-11-01 11:17/11:19 (#2197): the milestones read, with code's earliest-due open pick (Arch 11:01); a known router miss (CLARIFY x6 at 0.50-0.60, the 11-01 x6 control), recorded under GITHUB_QUERY_PATTERNS' misserved_at_deletion per Arch 12:11; no description edit. Was floor (RULED 2026-10-01, CXO: no named milestone and no current-milestone default)"
   - phrase: "what have you learned about my work style?"
     category: MEMORY
     expected: REVIEW
@@ -1760,11 +1780,6 @@ corpus:
     category: QUERY
     expected: action:list_milestones_query
     source: "phase3-conversion/GITHUB_QUERY_PATTERNS literal r\"\\bmilestones?\\s+(?:status|count|list|due)\\b\""
-  - phrase: "when's the milestone deadline"
-    category: QUERY
-    expected: action:list_milestones
-    source: "phase3-conversion/GITHUB_QUERY_PATTERNS literal r\"\\bwhen.*milestone\\b\""
-    notes: "CXO/PPM destination ruling 2026-11-01 11:17/11:19 (#2197): the milestones read, with code's earliest-due open pick (Arch 11:01); a known router miss (CLARIFY x6 at 0.50-0.60, the 11-01 x6 control), recorded under GITHUB_QUERY_PATTERNS' misserved_at_deletion per Arch 12:11; no description edit. Was floor (RULED 2026-10-01, CXO: no named milestone and no current-milestone default)"
   - phrase: "any recent releases"
     category: QUERY
     expected: action:list_releases_query

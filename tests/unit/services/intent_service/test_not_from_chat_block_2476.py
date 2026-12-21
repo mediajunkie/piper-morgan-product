@@ -58,7 +58,10 @@ def test_every_key_renders_once_in_order():
     phrases = uw.unwired_write_phrases()
     # Issue 2650: the two conversation-delete keys have words but stay out of this
     # GitHub-framed line (``DECLINES_NOT_IN_FLOOR_LINE``); every other key is in it.
-    assert uw.DECLINES_NOT_IN_FLOOR_LINE == frozenset({"delete_conversation", "delete_chat"})
+    # Issue 2547: the spending-limit key joins them (its place is Settings).
+    assert uw.DECLINES_NOT_IN_FLOOR_LINE == frozenset(
+        {"delete_conversation", "delete_chat", "change_spending_limit"}
+    )
     assert len(phrases) == len(uw.UNWIRED_WRITE_DECLINES) - len(uw.DECLINES_NOT_IN_FLOOR_LINE)
     at = [block.index(p) for p in phrases]
     assert at == sorted(at)
