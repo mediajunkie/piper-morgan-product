@@ -15,6 +15,11 @@ Arch's ruling (mail 01MAB8K7S0128FR6ER74NM2JPV), part 1, code only:
 - when none was shown, the context says so, and says its rows are not in the order the
   person would see.
 
+Arch's change on review (mail 01MABAH0MP87S37WZVC7HSKWXQ): a shown list that covers fewer
+open rows than the person has (a two-row pick, ten of 31) must not hide the rest. The
+other open rows follow the numbered block under their own code-written header, not
+numbered, from the same read, capped at the size of the slice the floor is given today.
+
 This is grounding. It decides no meaning, reads no words of the message, and writes
 nothing. On any failure the context is left as it was and neither fact is claimed.
 """
@@ -48,6 +53,15 @@ def shown_list_header(line_count: int, open_total: Optional[int], kind: Optional
         f"{'line' if line_count == 1 else 'lines'}), numbered as the user saw it, with "
         f"each line's state read from the user's to-dos just now.{total} Call each one "
         f"a '{noun}':"
+    )
+
+
+def other_rows_header(shown: int, total: int) -> str:
+    """The header of the unnumbered block (Arch's words, with the two counts)."""
+    count = f"{total}" if shown >= total else f"{shown} of {total}"
+    return (
+        f"- OTHER OPEN TO-DOS, NOT IN THE LIST THE USER WAS SHOWN ({count}). They are not "
+        "numbered; a position the user says never refers to these:"
     )
 
 
@@ -89,11 +103,21 @@ def render_shown_list(view: Dict[str, Any], open_total: Optional[int]) -> List[s
             )
         else:
             lines.append(f"    {line['number']}. {title}: {_state_words(copies[0])}")
+    others = view.get("others") or []
+    if others:
+        lines.append(other_rows_header(len(others), int(view.get("others_total") or 0)))
+        lines.extend(f"    • {row['text']}: {_state_words(row)}" for row in others)
     return lines
 
 
-async def build_shown_list_view(session_id: Any, user_id: Any) -> Optional[Dict[str, Any]]:
+async def build_shown_list_view(
+    session_id: Any, user_id: Any, others_cap: int = 0
+) -> Optional[Dict[str, Any]]:
     """The last numbered list this session showed, with every line's rows re-read now.
+
+    ``others`` holds the open rows that are on no shown line, in the order the read
+    returned them, at most ``others_cap`` of them; ``others_total`` is how many there
+    are. One read serves both (HOST's condition): no second read by ids.
 
     ``None`` when no list was shown. Raises on a failed read: the caller claims nothing.
     """
@@ -134,7 +158,18 @@ async def build_shown_list_view(session_id: Any, user_id: Any) -> Optional[Dict[
                 "copies": copies,
             }
         )
-    return {"kind": getattr(shown, "kind", None), "lines": lines}
+    on_a_line = {i for group in groups for i in group} | set(ids)
+    other_rows = [t for t in rows or [] if not t.completed and str(t.id) not in on_a_line]
+    others = [
+        {**_todo_to_dict(t, user_today, user_zone), "completed": False}
+        for t in other_rows[: max(others_cap, 0)]
+    ]
+    return {
+        "kind": getattr(shown, "kind", None),
+        "lines": lines,
+        "others": others,
+        "others_total": len(other_rows),
+    }
 
 
 async def with_shown_list_view(ctx: Any) -> Any:
@@ -155,7 +190,9 @@ async def with_shown_list_view(ctx: Any) -> Any:
     if not session_id or not user_id:
         return ctx
     try:
-        view = await build_shown_list_view(session_id, user_id)
+        gathered = domain.get("pending_todos")
+        cap = len(gathered) if isinstance(gathered, list) else 0
+        view = await build_shown_list_view(session_id, user_id, others_cap=cap)
     except Exception as e:  # silent-ok: logged; the context is left as gathered
         logger.warning("floor_shown_list_failed", error=type(e).__name__, session_id=session_id)
         return ctx
@@ -165,5 +202,6 @@ async def with_shown_list_view(ctx: Any) -> Any:
         session_id=session_id,
         shown=view is not None,
         lines=len(view["lines"]) if view else 0,
+        others=len(view["others"]) if view else 0,
     )
     return dataclasses.replace(ctx, domain_context={**domain, **added})

@@ -157,6 +157,66 @@ async def test_a_title_changed_since_it_was_shown_reads_as_it_is_now(store):
     assert "    2. zz renamed: open, no due date" in fsl.render_shown_list(view, 7)
 
 
+# ── a partial shown list keeps the other open rows, unnumbered (Arch, on review) ──
+
+
+@pytest.mark.asyncio
+async def test_after_a_two_row_pick_the_rows_not_in_it_are_still_in_the_context(store):
+    """Arch (mail 01MABAH0MP87S37WZVC7HSKWXQ): a two-row pick must not become the whole
+    view, or "what's due this week?" on the next floor turn loses every other row."""
+    r = store["rows"]
+    _show("s1", [[r[4]], [r[5]]])
+    ctx = await fsl.with_shown_list_view(_ctx("s1", _pending(n=5, total=7)))
+    text = _text(ctx.domain_context)
+    numbered, _, rest = text.partition("- OTHER OPEN TO-DOS, NOT IN THE LIST THE USER WAS SHOWN")
+    assert "    1. zz throwaway one:" in numbered and "    2. zz throwaway two:" in numbered
+    assert "order the banner" not in numbered and "call mom" not in numbered
+    assert rest.startswith(
+        " (5). They are not numbered; a position the user says never refers to these:"
+    )
+    assert rest.count("    • call mom: ") == 4
+    assert "    • order the banner: open, no due date" in rest
+    assert "PENDING TODOS" not in text and "store row" not in text
+
+
+@pytest.mark.asyncio
+async def test_the_other_rows_are_capped_at_the_slice_the_floor_is_given_today(store):
+    r = store["rows"]
+    _show("s1", [[r[4]]])
+    view = await fsl.build_shown_list_view("s1", USER, others_cap=2)
+    assert [row["text"] for row in view["others"]] == ["call mom", "call mom"]
+    assert view["others_total"] == 6
+    lines = fsl.render_shown_list(view, 7)
+    assert lines[2] == (
+        "- OTHER OPEN TO-DOS, NOT IN THE LIST THE USER WAS SHOWN (2 of 6). They are not "
+        "numbered; a position the user says never refers to these:"
+    )
+    assert len(lines) == 5
+
+
+@pytest.mark.asyncio
+async def test_the_other_rows_come_from_the_one_read_hold_no_id_and_no_done_row(store):
+    """HOST's conditions (mail 01MABAKDY4M7K7TW7RQ7JRW6PZ)."""
+    r = store["rows"]
+    _show("s1", [[r[4]]])
+    r[6].completed = True
+    view = await fsl.build_shown_list_view("s1", USER, others_cap=10)
+    assert len(store["asked_for"]) == 1
+    assert [row["text"] for row in view["others"]] == ["call mom"] * 4 + ["zz throwaway two"]
+    for row in view["others"]:
+        assert "id" not in row and set(row) == set(view["lines"][0]["copies"][0])
+    text = "\n".join(fsl.render_shown_list(view, 6))
+    for t in r:
+        assert str(t.id) not in text
+
+
+@pytest.mark.asyncio
+async def test_a_shown_list_that_covers_every_open_row_has_no_other_block(store):
+    _show("s1", _grouped(store))
+    ctx = await fsl.with_shown_list_view(_ctx("s1", _pending()))
+    assert "OTHER OPEN TO-DOS" not in _text(ctx.domain_context)
+
+
 # ── the words code writes ──
 
 
@@ -303,5 +363,7 @@ def test_the_module_reads_no_message_and_writes_nothing():
 def test_the_log_line_carries_counts_and_no_title():
     src = inspect.getsource(fsl.with_shown_list_view)
     log = src[src.index('"floor_shown_list_attached"') :]
-    log = log[: log.index(")")]
+    log = log[: log.index("\n    )\n")]  # the whole call, to its closing line
+    assert log.count("=") == 4  # session id, a boolean and two counts; nothing else
     assert "text" not in log and "title" not in log and "lines=len(" in log
+    assert "others=len(" in log
