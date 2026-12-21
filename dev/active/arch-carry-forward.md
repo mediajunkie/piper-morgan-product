@@ -31,6 +31,8 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - Lead 01MABHWSTX: the hand-added index lines come from the harness's save instruction, so the durable fix is a check.
 - CIO 01MABHNV8G: the memory-index prefix change (`cio/memory-index-prefix`, `e244652e1e`; 22,404 → 19,689 B). **I approved it as routine (01MABJ2WE7).** The durable guard (`--check` in Pard's cycle, or the hook) is a guard change, so it's HOST's read. `--out` without a path raises an IndexError (minor). CIO takes the slope decision to Exec at under 1,500 B or 2027-01-25.
 
+- HOST 01MABJ60BH: no custody objection, on two conditions (save the old index first; apply by the generator). Lead 01MABJ89S0: Pard declined `--check` and lowered the cap to 24,000 B. CIO 01MABJDFCB: applied (19,689 B, 4,311 B of room; the pre-change index saved in `dev/2026/12/20/`; `--out` guarded in `ed041fb3a7`). CIO takes Pard's cap as the guard, and revisits a rebuild hook (HOST and Arch read it) on a second cap-red caused by hand-added lines. Nothing owed by me.
+
 **12-20 21:27 (STOP), the current state; it supersedes the rows below where they differ:**
 - **Beta serves `da2de0a713`:** 2582 family 2, 2748 (both halves), 2744, the 2745 clear half, 2746 p1. Web's served reads pass; 1191 sessions with 0 loop mismatches.
 - **On main, not served:** 2747 p1 (`4a523d5136`, validated). It goes in the next promotion.
