@@ -81,7 +81,6 @@ async def test_a_released_turn_the_router_answers_none_never_calls_the_model():
 @pytest.mark.parametrize(
     "released,record",
     [
-        (True, _record(reason="router_clarify")),  # may be a real question: the floor answers
         (True, _record(reason="router_refused")),
         (True, _record(reason="router_error")),
         (True, _record(confidence=0.10)),  # under the dispatch threshold
@@ -100,13 +99,24 @@ def test_every_other_turn_goes_to_the_floor(released, record):
 
 
 @pytest.mark.asyncio
-async def test_a_released_turn_the_router_answers_clarify_still_calls_the_model():
+@pytest.mark.parametrize("confidence", [0.95, 0.30, None])
+async def test_a_released_turn_the_router_answers_clarify_never_calls_the_model(confidence):
+    """Until 2026-12-21 this turn went to the floor model ("may be a real question").
+    Arch and CXO ruled it ends in code, on three measured runs in which the model asked
+    the closed question again or offered another way to answer it (mails
+    01MACN0K3S0V87K1EDRD6Z25PD and 01MACMXG0W9GBMNJP110EYDH1M). A clarify has no
+    threshold to clear."""
     model = _Model()
     floor = cf.ConversationalFloor(llm_client=model, system_prompt_base="base")
     rq.note_released()
-    il.publish_live_route_provenance(_record(reason="router_clarify"))
+    il.publish_live_route_provenance(_record(reason="router_clarify", confidence=confidence))
     out = await floor.respond(_ctx())
-    assert model.calls == 1 and out.message != TAIL
+    assert model.calls == 0 and out.message == TAIL
+
+
+def test_a_clarify_with_no_release_ends_nothing():
+    il.publish_live_route_provenance(_record(reason="router_clarify"))
+    assert rq.released_turn_tail("s") is None
 
 
 def test_a_failed_router_read_sends_the_turn_to_the_floor(monkeypatch):

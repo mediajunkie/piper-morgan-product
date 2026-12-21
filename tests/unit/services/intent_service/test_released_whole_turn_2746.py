@@ -79,6 +79,7 @@ class _Router:
 
     def __init__(self, live_set):
         self.outcome = "none"
+        self.operation = None
         self.from_consult = []
         self.all_calls = 0
         self.live_set = live_set
@@ -92,7 +93,11 @@ class _Router:
                 break
             frame = frame.f_back
         return ir.RoutingDecision(
-            outcome=self.outcome, operation=None, confidence=0.95, rationale="", args={}
+            outcome=self.outcome,
+            operation=self.operation,
+            confidence=0.95,
+            rationale="",
+            args={},
         )
 
 
@@ -229,12 +234,12 @@ async def test_the_second_miss_reaches_the_router_and_code_ends_the_turn(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("kind", KINDS)
-async def test_a_released_turn_the_router_reads_as_a_question_goes_to_the_floor(
+async def test_a_released_turn_the_router_answers_clarify_ends_in_code_too(
     monkeypatch, service, todos, router, model, kind
 ):
-    """Any answer but "none" leaves the reply to the floor model, except for the
-    one-or-all question, whose released turn code ends (three measured wordings could
-    not stop the model offering another way to answer it)."""
+    """Until 2026-12-21 a "clarify" left the reply to the floor model. Arch and CXO
+    ruled the code ending for it on every kind (mails 01MACN0K3S0V87K1EDRD6Z25PD,
+    01MACMXG0W9GBMNJP110EYDH1M): the model kept asking the closed question again."""
     armed = await _arm(kind, monkeypatch, service, todos)
     monkeypatch.setenv(ENV, router.live_set)
     await _answer(armed, monkeypatch)
@@ -243,12 +248,8 @@ async def test_a_released_turn_the_router_reads_as_a_question_goes_to_the_floor(
 
     second = await _answer(armed, monkeypatch)
     assert router.from_consult == [armed.miss]
-    if kind in ENDS_IN_CODE:
-        assert second.message == f"{LINE}\n\n{TAIL}"
-        assert model.calls == 0
-    else:
-        assert second.message == f"{LINE}\n\n{MODEL_REPLY}"
-        assert model.calls == 1
+    assert second.message == f"{LINE}\n\n{TAIL}"
+    assert model.calls == 0
     assert armed.written() == []
     assert _still_armed(armed) is None
 
