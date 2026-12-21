@@ -527,7 +527,7 @@ async def _load_prefs_db(owner_sub: str, connector: str) -> dict:
         from services.connectors.config_service import ConnectorConfigService
         from services.database.session_factory import AsyncSessionFactory
 
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             svc = ConnectorConfigService(session)
             prefs = await svc.get_config(owner_sub, connector)
             if prefs:
@@ -546,12 +546,12 @@ async def _load_prefs_db(owner_sub: str, connector: str) -> dict:
 async def _save_prefs_db(owner_sub: str, connector: str, prefs: dict) -> None:
     """MERGE the given keys into the user's connector config in the DB store.
     RAISES on failure — the DB is the only store, so a silent write error would
-    be exactly the data loss #1400 exists to kill. Fresh-engine session
-    (event-loop-safe #442) + explicit commit."""
+    be exactly the data loss #1400 exists to kill. A session on the global engine
+    (issue 2582 step 3) + explicit commit."""
     from services.connectors.config_service import ConnectorConfigService
     from services.database.session_factory import AsyncSessionFactory
 
-    async with AsyncSessionFactory.session_scope_fresh() as session:
+    async with AsyncSessionFactory.session_scope_no_autocommit() as session:
         svc = ConnectorConfigService(session)
         merged = await svc.get_config(owner_sub, connector)
         merged.update(prefs)
@@ -571,7 +571,7 @@ async def _load_github_prefs_db(owner_sub: str) -> dict:
         from services.connectors.config_service import ConnectorConfigService
         from services.database.session_factory import AsyncSessionFactory
 
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             return await ConnectorConfigService(session).get_config(owner_sub, "github")
     except Exception as e:
         logger.warning("github_prefs_db_load_failed", error=str(e))
@@ -581,12 +581,12 @@ async def _load_github_prefs_db(owner_sub: str) -> dict:
 async def _save_github_prefs_db(owner_sub: str, prefs: dict) -> None:
     """MERGE the given keys into the user's github connector config in the DB store (preserves
     untouched keys like github_username). RAISES on failure — the DB is the only store now, so a
-    write error must surface (silent failure would be data loss). Fresh-engine session
-    (event-loop-safe #442) + explicit commit (session_scope_fresh doesn't auto-commit)."""
+    write error must surface (silent failure would be data loss). A session on the global
+    engine (issue 2582 step 3) + explicit commit (the scope does not auto-commit)."""
     from services.connectors.config_service import ConnectorConfigService
     from services.database.session_factory import AsyncSessionFactory
 
-    async with AsyncSessionFactory.session_scope_fresh() as session:
+    async with AsyncSessionFactory.session_scope_no_autocommit() as session:
         svc = ConnectorConfigService(session)
         merged = await svc.get_config(owner_sub, "github")
         merged.update(prefs)
@@ -1134,9 +1134,9 @@ async def mint_slack_link_code(current_user: JWTClaims = Depends(get_current_use
     from services.database.session_factory import AsyncSessionFactory
 
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             code, expires_at = await mint_link_code(session, current_user.user_id)
-            await session.commit()  # session_scope_fresh does not auto-commit
+            await session.commit()  # the scope does not auto-commit
         return SlackLinkCodeResponse(
             code=code, expires_at=expires_at.isoformat(), ttl_minutes=CODE_TTL_MINUTES
         )
@@ -1156,7 +1156,7 @@ async def get_slack_link_status(current_user: JWTClaims = Depends(get_current_us
     from services.integrations.slack import link_copy
 
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             links = await list_links_for_owner(session, current_user.user_id)
         return SlackLinkStatusResponse(
             links=[
@@ -1192,7 +1192,7 @@ async def unlink_slack_account(
     from services.integrations.slack import link_copy
 
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             unlinked = await unlink_slack_identity(
                 session, current_user.user_id, req.slack_user_id, req.slack_team_id
             )
@@ -2123,7 +2123,7 @@ async def save_notion_key(
 
     # Store in keychain using UserAPIKeyService
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             service = UserAPIKeyService()
 
             # Use authenticated user from JWT context

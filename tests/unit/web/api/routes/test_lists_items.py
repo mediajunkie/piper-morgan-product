@@ -86,9 +86,15 @@ class TestListItemEndpoints:
         app.dependency_overrides[get_list_repository] = lambda: mock_list_repository
 
         # Mock the database session
-        with patch(
-            "web.api.routes.lists.AsyncSessionFactory.session_scope_fresh"
-        ) as mock_session_factory:
+        with (
+            patch(
+                "web.api.routes.lists.AsyncSessionFactory.session_scope_fresh"
+            ) as mock_session_factory,
+            patch(
+                "web.api.routes.lists.AsyncSessionFactory.session_scope_no_autocommit",
+                new=mock_session_factory,
+            ),
+        ):
             mock_session = AsyncMock()
             mock_session.__aenter__ = AsyncMock(return_value=mock_session)
             mock_session.__aexit__ = AsyncMock(return_value=None)
@@ -186,9 +192,15 @@ class TestListItemEndpoints:
         app.dependency_overrides[get_current_user] = lambda: mock_current_user
         app.dependency_overrides[get_list_repository] = lambda: mock_list_repository
 
-        with patch(
-            "web.api.routes.lists.AsyncSessionFactory.session_scope_fresh"
-        ) as mock_session_factory:
+        with (
+            patch(
+                "web.api.routes.lists.AsyncSessionFactory.session_scope_fresh"
+            ) as mock_session_factory,
+            patch(
+                "web.api.routes.lists.AsyncSessionFactory.session_scope_no_autocommit",
+                new=mock_session_factory,
+            ),
+        ):
             mock_session = AsyncMock()
             mock_session.__aenter__ = AsyncMock(return_value=mock_session)
             mock_session.__aexit__ = AsyncMock(return_value=None)
@@ -247,9 +259,15 @@ class TestListItemEndpoints:
         app.dependency_overrides[get_current_user] = lambda: mock_current_user
         app.dependency_overrides[get_list_repository] = lambda: mock_list_repository
 
-        with patch(
-            "web.api.routes.lists.AsyncSessionFactory.session_scope_fresh"
-        ) as mock_session_factory:
+        with (
+            patch(
+                "web.api.routes.lists.AsyncSessionFactory.session_scope_fresh"
+            ) as mock_session_factory,
+            patch(
+                "web.api.routes.lists.AsyncSessionFactory.session_scope_no_autocommit",
+                new=mock_session_factory,
+            ),
+        ):
             mock_session = AsyncMock()
             mock_session.__aenter__ = AsyncMock(return_value=mock_session)
             mock_session.__aexit__ = AsyncMock(return_value=None)
@@ -289,9 +307,15 @@ class TestListItemEndpoints:
         app.dependency_overrides[get_current_user] = lambda: mock_current_user
         app.dependency_overrides[get_list_repository] = lambda: mock_list_repository
 
-        with patch(
-            "web.api.routes.lists.AsyncSessionFactory.session_scope_fresh"
-        ) as mock_session_factory:
+        with (
+            patch(
+                "web.api.routes.lists.AsyncSessionFactory.session_scope_fresh"
+            ) as mock_session_factory,
+            patch(
+                "web.api.routes.lists.AsyncSessionFactory.session_scope_no_autocommit",
+                new=mock_session_factory,
+            ),
+        ):
             mock_session = AsyncMock()
             mock_session.__aenter__ = AsyncMock(return_value=mock_session)
             mock_session.__aexit__ = AsyncMock(return_value=None)
@@ -327,9 +351,15 @@ class TestListItemEndpoints:
         app.dependency_overrides[get_current_user] = lambda: mock_current_user
         app.dependency_overrides[get_list_repository] = lambda: mock_list_repository
 
-        with patch(
-            "web.api.routes.lists.AsyncSessionFactory.session_scope_fresh"
-        ) as mock_session_factory:
+        with (
+            patch(
+                "web.api.routes.lists.AsyncSessionFactory.session_scope_fresh"
+            ) as mock_session_factory,
+            patch(
+                "web.api.routes.lists.AsyncSessionFactory.session_scope_no_autocommit",
+                new=mock_session_factory,
+            ),
+        ):
             mock_session = AsyncMock()
             mock_session.__aenter__ = AsyncMock(return_value=mock_session)
             mock_session.__aexit__ = AsyncMock(return_value=None)
@@ -367,9 +397,15 @@ class TestListItemEndpoints:
         app.dependency_overrides[get_current_user] = lambda: mock_current_user
         app.dependency_overrides[get_list_repository] = lambda: mock_list_repository
 
-        with patch(
-            "web.api.routes.lists.AsyncSessionFactory.session_scope_fresh"
-        ) as mock_session_factory:
+        with (
+            patch(
+                "web.api.routes.lists.AsyncSessionFactory.session_scope_fresh"
+            ) as mock_session_factory,
+            patch(
+                "web.api.routes.lists.AsyncSessionFactory.session_scope_no_autocommit",
+                new=mock_session_factory,
+            ),
+        ):
             mock_session = AsyncMock()
             mock_session.__aenter__ = AsyncMock(return_value=mock_session)
             mock_session.__aexit__ = AsyncMock(return_value=None)

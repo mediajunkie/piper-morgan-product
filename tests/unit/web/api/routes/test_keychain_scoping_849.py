@@ -76,6 +76,7 @@ def _notion_store_ok():
     scope.__aexit__ = AsyncMock(return_value=False)
     factory = MagicMock()
     factory.session_scope_fresh.return_value = scope
+    factory.session_scope_no_autocommit = factory.session_scope_fresh
     svc = MagicMock()
     svc.delete_user_key = AsyncMock(return_value=True)
     from contextlib import ExitStack

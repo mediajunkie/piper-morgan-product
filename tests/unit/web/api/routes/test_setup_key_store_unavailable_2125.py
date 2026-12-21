@@ -71,6 +71,10 @@ async def test_a_key_the_provider_refuses_still_gets_the_providers_reason():
             "web.api.routes.setup.AsyncSessionFactory.session_scope_fresh",
             return_value=scope,
         ),
+        patch(
+            "web.api.routes.setup.AsyncSessionFactory.session_scope_no_autocommit",
+            return_value=scope,
+        ),
     ):
         response = await validate_api_key(
             ApiKeyValidateRequest(provider="anthropic", api_key="sk-ant-test-not-real")

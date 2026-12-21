@@ -1,0 +1,31 @@
+"""Scratch pytest plugin: log each entry into the session scopes that the TEST did not
+patch (conftest's per-test engine counts as unpatched), with the calling file and test."""
+import os
+import sys
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _scopelog(_1452_session_scope_nullpool, monkeypatch):
+    from services.database.session_factory import AsyncSessionFactory
+
+    out = os.environ["SCOPELOG"]
+
+    def wrap(name):
+        orig = getattr(AsyncSessionFactory, name)
+
+        def logged(*a, **k):
+            f = sys._getframe(1)
+            with open(out, "a") as fh:
+                fh.write(
+                    f"{name}\t{f.f_code.co_filename}:{f.f_lineno}\t"
+                    f"{os.environ.get('PYTEST_CURRENT_TEST', '?')}\n"
+                )
+            return orig(*a, **k)
+
+        monkeypatch.setattr(AsyncSessionFactory, name, staticmethod(logged))
+
+    wrap("session_scope_fresh")
+    wrap("session_scope_no_autocommit")
+    yield

@@ -25,6 +25,7 @@ def _artifact_session_ctx():
     factory = MagicMock()
     factory.session_scope_fresh.return_value.__aenter__ = AsyncMock(return_value=MagicMock())
     factory.session_scope_fresh.return_value.__aexit__ = AsyncMock(return_value=None)
+    factory.session_scope_no_autocommit = factory.session_scope_fresh
     return factory
 
 
@@ -76,6 +77,7 @@ def _files_session_ctx(file_row):
     factory = MagicMock()
     factory.session_scope_fresh.return_value.__aenter__ = AsyncMock(return_value=session)
     factory.session_scope_fresh.return_value.__aexit__ = AsyncMock(return_value=None)
+    factory.session_scope_no_autocommit = factory.session_scope_fresh
     return factory
 
 

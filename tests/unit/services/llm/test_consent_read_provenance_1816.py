@@ -481,6 +481,10 @@ def test_route_serves_the_honest_refusal_not_a_generic_degradation():
             "services.database.session_factory.AsyncSessionFactory.session_scope_fresh",
             lambda *a, **k: _fake_session_scope(),
         ),
+        patch(
+            "services.database.session_factory.AsyncSessionFactory.session_scope_no_autocommit",
+            lambda *a, **k: _fake_session_scope(),
+        ),
     ):
         response = client.post(
             "/api/v1/intent",

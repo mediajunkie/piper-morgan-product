@@ -100,6 +100,7 @@ async def _run_wizard(mk, github_repo=WIZARD):
     not_checked = SimpleNamespace(validated=False, exists=None, error="github not connected")
     with (
         patch("web.api.routes.setup.AsyncSessionFactory.session_scope_fresh", new=_fresh),
+        patch("web.api.routes.setup.AsyncSessionFactory.session_scope_no_autocommit", new=_fresh),
         patch("services.database.repositories.ProjectRepository", return_value=projects),
         patch("services.database.repositories.RepositoryRepository", return_value=repos),
         patch(

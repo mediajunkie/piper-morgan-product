@@ -224,6 +224,7 @@ class TestSlackCalendarNotion:
         svc.delete_user_key = delete
         factory = MagicMock()
         factory.session_scope_fresh = MagicMock(side_effect=lambda: _Scope(MagicMock()))
+        factory.session_scope_no_autocommit = factory.session_scope_fresh
         with (
             patch(
                 "services.infrastructure.keychain_service.KeychainService", return_value=keychain

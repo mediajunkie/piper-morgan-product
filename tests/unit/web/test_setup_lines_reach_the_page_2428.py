@@ -188,7 +188,10 @@ class TestTheDatabaseLineThroughTheRoute:
             "password_confirm": "Made-up-Passw0rd-2428!",
             "invite_token": "MADEUP-2428",
         }
-        with patch.object(setup.AsyncSessionFactory, "session_scope_fresh", unreachable):
+        with (
+            patch.object(setup.AsyncSessionFactory, "session_scope_fresh", unreachable),
+            patch.object(setup.AsyncSessionFactory, "session_scope_no_autocommit", unreachable),
+        ):
             reply = TestClient(app).post("/api/v1/setup/create-user", json=body)
         assert reply.status_code == 500
         assert reply.json() == {"message": DATABASE_LINE, "detail": DATABASE_LINE}
