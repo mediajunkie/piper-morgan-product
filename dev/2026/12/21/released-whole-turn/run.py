@@ -356,6 +356,16 @@ async def _run(out_dir):
                 f"{klass} | consult: {consult_said} | writes: {len(store.writes)}"
                 f" | armed after: {armed_kind or 'nothing'}"
             ] += 1
+            handler = [c for c in switch.router_calls if c["caller"] == "handler"]
+            if consult and handler:
+                # Arch (mail 01MACJHC8JBD99A5GV7XPVTV37): count the turns where the
+                # handler's read and the consult's read of one message differ. No bar.
+                tally[key]["__both_reads"] += 1
+                if (handler[-1]["outcome"], handler[-1]["operation"]) != (
+                    consult[-1]["outcome"],
+                    consult[-1]["operation"],
+                ):
+                    tally[key]["__reads_differ"] += 1
             tally[key]["__model_calls"] += (
                 len(switch.router_calls)
                 + switch.floor_calls
@@ -393,8 +403,13 @@ async def _run(out_dir):
     label = "DRY" if args.dry_run else "TURN"
     for key, _kind, _message in rows:
         calls = tally[key].pop("__model_calls")
+        both = tally[key].pop("__both_reads", 0)
+        differ = tally[key].pop("__reads_differ", 0)
         cells = "; ".join(f"[{name}] x{count}" for name, count in tally[key].most_common())
-        print(f"{label}: {key} | {cells} | model calls: {calls}")
+        print(
+            f"{label}: {key} | {cells} | model calls: {calls}"
+            f" | router read twice: {both}, the two reads differ: {differ}"
+        )
 
 
 turns = len(rows) * args.samples
