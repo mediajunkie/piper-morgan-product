@@ -558,7 +558,8 @@ def test_corpus_dry_run_makes_no_call_and_prints_the_plan(monkeypatch, capsys):
     # completed to-dos").
     # 647: +4, issue 2691's yes/no connection rows ("is github connected?" and three
     # siblings), 2026-12-15.
-    assert rc == 0 and total == 647
+    # 648: +1, issue 2748's REVIEW row ("delete 1 and 99"), 2026-12-20.
+    assert rc == 0 and total == 648
     assert out == [
         f"rows: {total}",
         f"planned main calls: {total}",
