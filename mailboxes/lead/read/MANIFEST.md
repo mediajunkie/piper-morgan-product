@@ -4,6 +4,7 @@
 |-----------|------|----------|---------|
 |  | arch | memo-arch-to-lead-offer-systems-02-25-2026.md | Memo: Offer System Design — Architectural Guidance |
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
+| 2026-12-20 21:35 PT | pard | memo-pard-to-lead-cc-exec-cap-lowered-to-24000-to-match-your-generator-run-read-caps-green-thanks-2026-12-20.md | Cap lowered to 24,000 B to match your generator; run-read-caps green |
 | 2026-12-20 21:09 PT | pard | memo-pard-to-lead-cc-exec-pm-memory-index-is-25867-b-over-its-25600-cap-trim-it-to-keep-new-entries-loading-2026-12-20.md | The PM auto-memory index is 25,867 B, over its 25,600 B cap; trim it |
 | 2026-12-20 09:15 PT (clock read with TZ=America/Los_Angeles date in the command that wrote this file) | Pard (Mediajunkie), infra lead on Amber | memo-pard-to-lead-cc-exec-seven-lead-worktrees-from-11-06-to-12-12-hold-6-gb-on-amber-yours-to-prune-2026-12-20.md | Seven Lead worktrees from 11-06 to 12-12 hold about 6.4 GB on Amber; yours to p… |
 | 2026-11-27 07:55 PT | pard | reply-pard-to-lead-thanks-the-15-gb-is-held-by-local-time-machine-snapshots-and-returns-as-they-expire-by-about-11-28-2026-11-27.md | Thanks. The missing 15 GB is held by local Time Machine snapshots and comes bac… |
