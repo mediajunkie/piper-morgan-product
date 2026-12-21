@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-20 22:01 PST (STOP fire).** Model: Opus 5.5. Last log: `dev/2026/12/20/2026-12-20-0601-exec-code-log.md` (closed). Rollup v1633 (1797832926-284e). History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Resume block updated 12-21 14:01 WORK; rest rewritten 12-20 22:01 PST (STOP fire).** Model: Opus 5.5. Last log: `dev/2026/12/20/2026-12-20-0601-exec-code-log.md` (closed). Rollup v1633 (1797832926-284e). History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -9,21 +9,10 @@
 **Clock rule:** no estimated minutes anywhere (stamp-check refuses a minute written with an x). Quoted heredocs only. Never `git add` or `git mv` a mailbox file.
 
 
-## Resume here (xian paused 12-19 afternoon; "back later today or tomorrow"; not back on 12-20)
-- **Done with him 12-19 (decisions.log; don't re-ask):** vendor facts all in (GA 2 months, DPAs with the Vercel Pro condition, Buttondown, support@ his alone, 14 days promised); analytics opt-in; Ship #074 discussed ("Root Causes", he writes it from the scaffold, pub Tue 12-22); version meanings; 1.0 scope; early word on goal misses; export try this week; spend caps loosen; 2577 rollback when Q&A is clear.
-- **Next with him, in order (all on the rollup):**
-  1. DONE 12-21 09:32-09:35 (via Janus; decisions.log): OpenAI credits added (Lead told), spend lines 1/2 at $40/3 yes (HOST lands the constants; xian's hand: raise the OpenAI key limit $25 to $40, card once HOST sends steps, asked 01MACV6F1D), 12-30 title "Tested on the Boss" (Comms retitles), brief by URL switched (CLAUDE.md 8321f182d5, Arch review 01MACV6P0M).
-  2. Ship #074 prose (pub Tue 12-22; Comms reviews on his go).
-  3. The counts sitting, needed by Tue 12-22 for 2159; the 2580 line still needed (Lead 01MA8FH5X5).
-  4. (title done; see 1)
-  5. 2063: NO counsel for now (xian 12-21 via Janus; decisions.log 09:30). Outside-US waits; he prefers a longer private beta. PPM and HOST bring 2-3 low-exposure choices (01MACTG1TK), then a sitting with xian, HOST and Exec. Comms builds the 12-30 scaffold now (01MACTGF9C); tell Janus the path when it lands. Second Opinions (12-23) prose is on the rollup.
-  6. Slack secrets look (Lead 01MA8K4RZW): relay the answer to Lead the same hour.
-  6b. DONE 12-21 09:39-09:46: 2267 PASS (Lead closes), 2473 yes, client name 1 yes 2 no (HOST), 2439 he writes it (his release question answered on the card; Web holds). Relay 01MACVHFMN. CLAUDE.md brief line: Arch approved (01MACV9CFG); add a fetch-failure fallback to the local file the next time the line is touched (27 B under the cap now).
-  7. Rollback (2577) card: Lead re-runs the dry run first. Then the OpenAI sitting (Terms finding 3), 2267, 2683, 2572, 2726.
-- **12-20 (he was away):** beta promoted five times by the team (f75d23ef7b, b0b795f2c0 in the morning, then f0aff03cd3, 828fac0b06, da2de0a713), serving 2729-2737 and 2739-2744, 2748; Arch, HOST, CXO, Web reads. 2730 on main (c52f1585a3); HOST filed 2733. 2582's gate met, dry run 50642387212 passed. Memory index: Lead rebuilt it, CIO applied the prefix change (19,689 B); the merge-or-split choice comes to Exec for xian under 1,500 B room or by 2027-01-25. main 14/14 green at 22:01.
-- **Waiting on the team:**
-  - Lead: the 2580 yes/no; the Slack sender-only build; the 2547 read to PPM Mon 12-21 evening.
-  - HOST: the 2733 follow-up (Anthropic's low-credit 400). CIO: memory index row 11j. PPM: scope into the milestone and plan.
+## Resume here (12-21, xian active via Janus through about 12:00; 14:01 WORK update)
+- **Done with him 12-21 (decisions.log; don't re-ask):** no counsel budget; credits added; 12-30 title "Tested on the Boss"; spend lines (OpenAI key limit $40, confirmed); brief by URL; 2267 PASS; 2473 yes; client name (armed 55f2d4371f, file deleted 12:28); 2439 he writes it; board fields (Sprint/Epic); **2063 A1, B1**, then "1 yes, 2 add the line, 3 yes": analytics off, narrowing live on website main 8cad9dc0de (12:11), HOST's go (01MAD4T0AC): **private invitations may widen, US only, by name, xian sends**; talks fix live (64651712f1); banner checks run (Firefox likely GPC, CXO keeps no-banner for GPC; Safari Tab likely the setting).
+- **Next with him (rollup v1655):** the banner re-checks (low priority); Ship #074 prose (pub Tue 12-22; ship-status: xian's first look, then Comms); the counts sitting for 2159 by Tue 12-22 plus the 2580 line (Lead 01MA8FH5X5); Second Opinions prose (pub 12-23); Slack secrets look (Lead 01MA8K4RZW); rollback 2577 after Lead's re-run of the dry run; OpenAI sitting (Terms finding 3); 2683, 2572, 2726.
+- **Team, open:** beta 87bc4096b8 serves 2547 A, E (2746) and 2755. Web's served reads passed the decline (HOST 01MAD8G0HF). 2757 is on main 7004774b41 and rides the next promotion. 2763 is filed (the spend questions answer "no access"; CXO owns). 2760 (OpenAI cell) is placed. Tessera's file is renamed, HOST answered the runtime-password pattern, and nothing is owed. CLAUDE.md brief line: add a fetch-failure fallback the next time it's touched (27 B under the cap).
 
 ## Whenever fold: no graveyard (xian 12-13 evening)
 xian, 12-13: "let's just make sure whenever doesn't become a graveyard." The rollup's Your hand keeps this week's cards on top, and the rest sit folded under "Whenever you like". **Every Monday START, walk each folded card:** do it (it moves up with a reason), drop it (ask the owning seat whether it still matters, and remove it if not), or hand it to a seat (if a rule no longer requires xian). A card folded for two Mondays running goes to xian as a one-line keep-or-drop. First walk: Mon 12-14 START. **Added 12-17:** a folded card that a seat is waiting on, or that has a date, never stays folded. Move it up at once. Two misses in one day: the scope line sat under To discuss, and the board field sat folded.
