@@ -99,6 +99,7 @@ from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 
 import structlog
 
+from services.intent_service.released_question import note_released
 from services.intent_service.reminder_copy import kind_words, overflow_line, paragraph_line
 
 logger = structlog.get_logger(__name__)
@@ -918,6 +919,7 @@ async def handle_clear_todos_verb_answer(
                 # Issue 2742 (Arch): the no-loop release. A second unresolved answer in
                 # a row releases the question, as on every pick; nothing is stored.
                 logger.info("clear_todos_verb_question_released_after_reask", session_id=session_id)
+                note_released()  # issue 2746
                 return None
             # Re-ask + re-arm, keeping the marker so this module keeps claiming the
             # answer turn.

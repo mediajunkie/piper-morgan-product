@@ -35,6 +35,7 @@ the delete gate (``destructive_confirm._is_positional_only``).
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 from typing import Any
 
 import structlog
@@ -48,10 +49,25 @@ logger = structlog.get_logger(__name__)
 FLOOR_WRITE_MARK_KEY = "floor_category_write"
 
 
+# Issue 2746 (Arch 01MAB7WRS21A7V9QAW4WC57YSD): the turn's own record that it was marked,
+# for a reader that does not hold the intent (the release line, at the end of the turn).
+# A bare fact in a context variable; read and cleared once a turn.
+_marked_this_turn: ContextVar[bool] = ContextVar("floor_category_write_this_turn", default=False)
+
+
 def mark_floor_category_write(intent: Intent) -> None:
     """Mark the turn (copy-on-write: never mutate a context dict others share)."""
     intent.context = dict(intent.context or {})
     intent.context[FLOOR_WRITE_MARK_KEY] = True
+    _marked_this_turn.set(True)
+
+
+def take_marked_this_turn() -> bool:
+    """Was this turn marked? Read and clear."""
+    marked = _marked_this_turn.get()
+    if marked:
+        _marked_this_turn.set(False)
+    return marked
 
 
 def is_floor_category_write(intent: Any) -> bool:
