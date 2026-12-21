@@ -108,6 +108,19 @@ def main(argv=None):
     log = git(
         "log", "origin/main", "--no-merges", f"--since={since.isoformat()}", "--format=%H\t%cI\t%cn"
     )
+    # Every commit some recorded push carried: one rev-list per range (12-21: asking merge-base twice per
+    # commit per range took over 20 minutes on 290 ranges). Same membership as in_range: in base..tip, or
+    # reachable from tip when the base is all zeros.
+    zero = "0" * 40
+    carried = set()
+    for _, b, t in seen:
+        spec = [t] if b == zero else [f"{b}..{t}"]
+        r = subprocess.run(["git", "rev-list", *spec], capture_output=True, text=True)
+        if r.returncode == 0:
+            carried.update(r.stdout.split())
+        else:  # an object this clone lacks: fall back to the per-commit test for this range
+            carried.add(("range", b, t))
+    slow = [x for x in carried if isinstance(x, tuple)]
     code, unseen, before = 0, [], 0
     for line in log.splitlines():
         sha, when, who = line.split("\t", 2)
@@ -118,7 +131,7 @@ def main(argv=None):
             before += 1
             continue
         code += 1
-        if not any(in_range(sha, b, t) for _, b, t in seen):
+        if sha not in carried and not any(in_range(sha, b, t) for _, b, t in slow):
             unseen.append((sha[:10], when[:16], who))
     start = first.isoformat()[:16] if first else "never"
     print(

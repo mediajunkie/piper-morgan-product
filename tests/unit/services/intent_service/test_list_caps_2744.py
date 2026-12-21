@@ -221,7 +221,10 @@ def test_every_re_arm_in_the_answer_turn_carries_the_hidden_count():
     assert src.count("overdue_subset=subset_pick,") == src.count("hidden=hidden,\n") - src.count(
         "tail=kept_tail,\n        hidden=hidden,\n"
     )
-    assert src.count("overdue_subset=subset_pick,") == 5
+    # Six re-arms since issue 2758 added the re-ask for a number given to a record
+    # whose labels were rejected. It carries the count like the other five (the
+    # equality above is the property; this is the census of sites).
+    assert src.count("overdue_subset=subset_pick,") == 6
 
 
 # ── reply 1: clear by a number the list does not hold ──

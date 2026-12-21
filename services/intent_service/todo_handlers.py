@@ -1813,6 +1813,18 @@ class TodoIntentHandlers:
             from services.intent_service.reminder_clear import _due_iso
 
             logger.info("todo_batch_delete_capped", picked=len(picked), session_id=session_id)
+            # Issue 2758: a set that holds several copies of one grouped line ("all",
+            # a range across it) names that line once. Before, each copy was listed
+            # as the whole line with the line's number, so two lines shared a number.
+            _seen_lines: set = set()
+            _one_per_line = []
+            for t in picked:
+                _line = _grouped_line_of(t, shown_lines) or [t]
+                _key = str(_line[0].id)
+                if _key not in _seen_lines:
+                    _seen_lines.add(_key)
+                    _one_per_line.append(t)
+            picked = _one_per_line
             # #2219 (CXO 11-06): a pick that is one copy of a grouped line shows the
             # line as the list showed it, "review prs" (×3).
             cap_lines = [_grouped_line_of(t, shown_lines) or [t] for t in picked]
