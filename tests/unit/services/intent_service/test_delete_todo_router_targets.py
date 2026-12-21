@@ -354,8 +354,11 @@ class TestHandleDeleteTodoTargets:
     @pytest.mark.asyncio
     async def test_all_of_twelve_is_capped_issue_2019(self, handlers, offers, session_ctx):
         """Issue 2019: "delete all of them" over 12 rows deletes nothing and
-        lists all 12 numbered (was: the D3 bulleted confirm); #2318: armed as
-        the pick over the 12, numbered 1..12 since no list was shown."""
+        lists them numbered (was: the D3 bulleted confirm); #2318: armed as the
+        pick, numbered from 1 since no list was shown. Issue 2744 (CXO
+        2026-12-20): ten rows are shown, then "…and 2 more." as its own
+        paragraph, and the pick is armed over exactly the ten shown (this pin
+        said all 12 before that ruling)."""
         twelve = [_due(f"item {i}", 100 - i) for i in range(12)]
         handlers.todo_service.list_todos = AsyncMock(return_value=twelve)
         intent = _intent("delete all of them", ["all"])
@@ -363,14 +366,18 @@ class TestHandleDeleteTodoTargets:
         assert armed is True
         lines = msg.splitlines()
         assert lines[0] == "I can delete one reminder at a time for now. You asked about these:"
-        assert lines[1:13] == [f'{i + 1}. "item {i}"' for i in range(12)]
+        assert lines[1:11] == [f'{i + 1}. "item {i}"' for i in range(10)]
+        assert lines[11:14] == ["", "…and 2 more.", ""]
         assert lines[-1] == (
             "Which one should I delete first? Say the number or the name, or 'never mind' "
             "to leave them alone."
         )
+        assert len(lines) == 15
+        assert "item 10" not in msg and "item 11" not in msg
         handlers.todo_service.delete_todo.assert_not_awaited()
         _sid, offer = offers.set_pending_offer.call_args.args[:2]
-        assert len(offer["pending_action"]["pick_ids"]) == 12
+        assert offer["pending_action"]["pick_ids"] == [str(t.id) for t in twelve[:10]]
+        assert offer["pending_action"]["pick_hidden"] == 2
 
     @pytest.mark.asyncio
     async def test_ordinal_without_a_numbered_list_shows_the_list_and_asks(

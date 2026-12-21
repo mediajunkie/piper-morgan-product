@@ -2,21 +2,22 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/20/2026-12-20-0626-lead-code-log.md`.
 
-## State at 12-20, evening (still one continuous drain)
+## State at 12-20, late evening (still one continuous drain)
 
-**Served on beta: `828fac0b06580ad8ff651aab9c55a8051c0a14c9`** since about `17:16` PST 12-20 (run 50706071263; no migration). It carries 2739, 2740, 2741, 2742, 2743, the 2582 first family and the detector gaps. All five of those issues are closed on Web's served reads and CXO's judgement.
+**Served on beta: `af646979c4890211b236728f76ce4da227ba6f86`** (Promotion 72, run 50715864260; no migration). It carries 2582's web-routes family. Web drove the moved routes (20 calls, all 200); HOST read the counters (0 loop mismatches).
 
-**On main, not served: 2582 step 3's second family (web routes), `9ea6545768`, ceiling 39.** HOST's pick (01MAB6TWA92GXK8GKB4VBZYR3D): promote it, then Web drives the moved routes on beta as the seed account, then HOST reads the counters. The precheck at `18:33` was NOT READY on two lines (Tests on `9ea6545768` still running, run 50712587615; a fly-deploy in progress). **Next: re-run `scripts/promote_precheck.sh`, read it whole; on READY re-list the inbox and dispatch alone; then mail HOST and Web the beta commit and run id.** Window closes 21:00 PT; no code push to main while a promotion runs.
+**On main, not served: 2748 first half, `3b3096292d`** (the delete confirm gate passes through when the router named several targets). Promote when main's Tests are green on it, inside 07:00 to 21:00 PT: `scripts/promote_precheck.sh` read whole, re-list the inbox, dispatch alone, then mail HOST and Web. Web's served reads after: `delete 1 and 99`, `delete 1 and 2`.
 
-**Built, in review (each needs its full suite on the tip, then one squash from a fresh branch off main):**
-- **2748 delete fix:** `../lead-2730`, `lead/2748-two-targets`, `2f8913feb1`. The delete confirm gate passes through when the router named more than one target. Asked Arch (review, levers) and HOST (delete-path read): 01MAB77T1K5NJN7770M1CCEM9T. Lands with `Arch-Review:` and HOST's read named. Full suite started at about `18:33` (output `full2748.out` in the scratch folder).
-- **2746 part 1:** `../lead-2696`, `lead/2746-release-line`, `bfd18f1d85`. Asked Arch and CXO: 01MAB79WRTEGDZ819SH160G7XC. Full suite not yet run (one suite at a time). No guard file.
+**Four side branches, each one squash from a fresh branch off main once its full suite is green on the tip:**
+- **2746 part 1:** `../lead-2696`, `lead/2746-release-line`, `86c91a1589`. Every review is in. Trailers: `Arch-Review: 01MAB7WRS21A7V9QAW4WC57YSD`, `Custody-Read: 01MAB8ME206DWHM61ZN1PVZTEW`. Full suite output: `full2746.out` in the scratch folder.
+- **2748 second half:** `../lead-2730`, `lead/2748-clarify-gate`, wip `c927e06b7e`. Pins not yet run. Review mail drafted: `m_2748b.md` in the scratch folder (HOST read, Arch review).
+- **2744 and 2745's clear half:** `../lead-2732`, `lead/2744-list-caps`, wip `a2cc007bd2`. Pins not yet run. Draft: `m_2744.md` (Arch, HOST, CXO).
+- **2747 part 1:** `../lead-2747`, `lead/2747-floor-view`, wip `4369010715`. Pins not yet run. Draft: `m_2747p1.md` (Arch's three choices, HOST's read). Arch's design mail 01MAB8K7S0128FR6ER74NM2JPV is acked `read`; ack `done` after the reply.
+- The drafts have `@TIP@`, `@RUNS@` and `@VERIFIED@` to fill from the runs. If the scratch folder is gone, the standing-items rows hold what each mail must say.
 
-**Open questions with Arch (in 01MAB77T1K5NJN7770M1CCEM9T):** the lever for clear (`clear_todos` is not in `FLIP_WRITE_ALLOWLIST`; the live set is xian's secret, through Exec); delete when the router answers clarify (3 of 6 with no session state); whether a corpus row goes in now or with the lever. Not measured: the router with a shown list in session (needs a new PLANNED).
+**Then:** 2747 part 2 and 2746 part 2 (paid runs; PLANNED to HOST first; fold in 2745's two router phrasings and 2738's corpus row); 2750 (clear's flip screen; xian's word on the live set through Exec); 2751; 2749; 2582's next family (Slack with `web/utils/llm_key.py`, the rest, auth last with HOST's per-site read).
 
-**Queue after those, PPM's order (01MAB4Y49S4YP0EDBDGM4K5BZ9):** 2744 (list caps: ten rows and the overflow paragraph, CXO's words); 2745 ("to-do" spelling; cause not established); 2747's census (Web's seed-account turns only, HOST's method 01MAB4T2SSSCKK4DK5ZFD2VGS2; **Web holds until I name the method**); 2746 part 2 (a paid run, PLANNED to HOST first); 2749 (setup routes call out while holding a pooled session). Then 2582's next family: Slack with `web/utils/llm_key.py`, the rest, and auth last with HOST's per-site read. The method for finding quiet test doubles is on issue 2582 (comment 7899355512).
-
-**Side trees:** `../lead-2730` on `lead/2748-two-targets`; `../lead-2696` on `lead/2746-release-line`; `../lead-2732` on `lead/2582-web-land` (landed); `../lead-spend` holds the 2547 candidates. Stale local branches to delete when idle: `lead/2735-*`, `lead/2582-step3*`, `lead/2582-detector-gaps`, `lead/2582-gaps-land`, `lead/2582-web-routes`, `lead/2582-web-land`, `lead/2739-*`, `lead/2740-*`, `lead/2741-2742-*`, `lead/2743-*`.
+**Side trees:** `../lead-2696`, `../lead-2730`, `../lead-2732`, `../lead-2747` (new today), `../lead-2460b` (has an uncommitted edit to `tests/test_architecture_enforcement.py`: read it before reusing the tree), `../lead-spend` (2547 candidates). Stale local branches to delete when idle: `lead/2735-*`, `lead/2582-*`, `lead/2739-*`, `lead/2740-*`, `lead/2741-2742-*`, `lead/2743-*`, `lead/2748-two-targets`, `lead/2748-land`.
 
 **Spend today:** one router read for 2748, $0.0649 on Anthropic (ACTUAL 01MAB6R5SKM5CAH3HB0MCHEYAY). HOST's ledger read after it: Anthropic December $55.0513; OpenAI December $19.4502 of $20.00.
 
