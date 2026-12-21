@@ -36,6 +36,8 @@ from uuid import UUID
 
 import structlog
 
+from services.intent_service.released_question import note_released
+
 logger = structlog.get_logger(__name__)
 
 # The #846 record kind (handled kind-specifically at the pop seam).
@@ -281,6 +283,7 @@ async def handle_todo_group_line_turn(
         return None
     if payload.get("line_reasked"):
         logger.info("todo_group_line_release_after_reask", session_id=session_id)
+        note_released()  # issue 2746
         return None  # second unresolved answer in a row: release, no loop
 
     question = _rearm(offer_service, session_id, user_id, payload, reasked=True)
@@ -393,6 +396,7 @@ async def _overdue_answer(
     if payload.get("line_reasked"):
         # The no-loop rule: a second unresolved answer in a row releases.
         logger.info("todo_group_line_release_after_reask", session_id=session_id)
+        note_released()  # issue 2746
         return None
     question = _rearm(
         intent_service.workflow_offer_service, session_id, user_id, payload, reasked=True
