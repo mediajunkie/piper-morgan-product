@@ -2325,7 +2325,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2543	CLOSED	Production		After a link question, the floor answers a released turn with a false claim that linking needs GitHub set up	owner:lead		COMPLETED
 2544	CLOSED	Ongoing		Flaky test: a multi-intent pin compares two replies that include live git state, and fails when origin/main moves mid-test	owner:lead		COMPLETED
 2545	CLOSED	Production		'I think I'm tracking 1 project for you.' hedges an exact count from the person's own data (list_projects route); the other route says 'You have 3 active projects:'	owner:lead		COMPLETED
-2547	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Per-account spend cap on the person's own key: count from provider usage, tell the person when it's reached, configurable over time	owner:lead		
+2547	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Per-account spend cap on the person's own key: count from provider usage, tell the person when it's reached, configurable over time	owner:lead		COMPLETED
 2548	CLOSED	Production		Piper steers model choice per task deliberately (tiers with reasons), including sub-steps and subagents on a person's key (BYOC)	owner:lead		COMPLETED
 2549	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	EPIC V1: Trust as visible grants: what Piper may do, readable and changeable by the person; Piper proposes a promotion from its track record	epic,owner:cxo		
 2550	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	EPIC V2: Learning from correction: a correction log the person can read; a repeated correction becomes a proposed, visible, undoable preference	epic,owner:arch		
@@ -2541,3 +2541,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2761	OPEN	Production	PROD-CONVO - Conversation Reliability	Grouped delete confirm answered 'no' says 'the to-do' for a group of copies	UX,owner:lead		
 2762	OPEN	Production	PROD-CONVO - Conversation Reliability	After a shown list, 'delete all of them' gets a count, not the one-at-a-time delete list (split from 2752)	owner:lead		
 2763	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Chat says it can't see the person's own spending limit or spend, though Settings shows both	UX,owner:cxo		
+2764	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Served read: Slack's spending-limit lines reach the sender only (moved from 2547)	owner:cxo		
+2765	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Served read: one turn at the spending limit on an OpenAI account shows the first form (moved from 2547)	owner:cxo		
