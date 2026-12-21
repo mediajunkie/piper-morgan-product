@@ -34,6 +34,26 @@ From PPM's read at sprint 3's close (`sprint-4-goals-read-2026-12-10.md`); all t
 5. **The review's fixes stay first:** 2578 and 2577 from the Thu 21:00 reset, then the step 0s of 2580 and 2582, 2588, 2594 and 2595, 2601.
 6. **The Terms legal review (2063) starts:** Docs (owner) and PPM prepare the packet by **Thu 12-17**; xian engages the review. "yes agreed."
 7. **The board:** xian renames the "Sprint" field to "Epic" and adds a two-week-sprint field; PPM fills it for this sprint's set and reconciles again.
+   - **Done 12-21 (PPM `10:04`):**
+     - xian renamed the old field "Epic" and named the new iteration field "Sprint" (Exec 01MACW80GB). PPM kept the name (choice b; CIO updates the two skills).
+     - PPM renamed the iterations to Sprint 4, 5 and 6 (dates 12-11, 12-25, 01-08, 14 days each), while 0 of 2551 items carried the field.
+     - The rename gave the iterations new IDs. **Once items are assigned, renaming an iteration this way would drop their assignments.**
+     - Sprint 4 filled with the 37 board items this set names:
+       - the review fixes 2576 to 2584, 2587, 2588, 2594, 2595, 2601 and 2603;
+       - goal 1: 2590, 2267, 2106, 2519, 2524, 2532 and 2533;
+       - goal 3: 2159 and 2158;
+       - 2063, 2547 and 2135;
+       - the pull-ins: 1516, 2602, 2604, 2617 to 2623 and 2632.
+     - Goal 6's 2634, 2635, 2637, 2648 and 2649 are Ongoing and not on the board.
+     - Left out, as this page moves them out:
+       - goal 2's OpenAI set (2149, 2507 to 2510, 2512 and 2514), which became a rule;
+       - 2548, 2562 and 2564 (built ahead of the sprint);
+       - G6's 1441 and 1701 to 1707 (not ready);
+       - the epics 2591 and 2628 to 2630;
+       - 2600 (sprint 5);
+       - the items that are only xian's decisions or someone's prep (2168, 2242, 2282, 2443, 2444, 2457, 2465, 2471, 2473, 2503, 2504 and 2506).
+     - The conversation-reliability issues filed during the sprint (Epic PROD-CONVO) are not in it. Whether they count toward sprint 4 is for Thursday's reconcile.
+     - Read back: Sprint 4 = 37.
 8. **The ten lapses** go where PPM proposed (sprints 5 and 6, a readiness epic R), and are "prime items to cherrypick in sprint 4 or 5" if the team runs ahead.
 9. **The review's non-Major table** as proposed: in sprint 4, hiding unready links (done 12-10), the README, CIO's size cap and quiet-fire measure, the roster guard (done 12-09).
 10. **Q4: option A** (count `--no-verify` pushes; stop code pushes while main is red; migrations land from a green branch): https://github.com/mediajunkie/piper-morgan-product/issues/2603, CIO and Arch, sprint 4.
