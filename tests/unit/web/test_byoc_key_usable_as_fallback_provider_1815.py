@@ -268,6 +268,10 @@ def _stored_key(value):
             lambda *a, **k: _fake_session_scope(),
         ),
         patch(
+            "services.database.session_factory.AsyncSessionFactory.session_scope_no_autocommit",
+            lambda *a, **k: _fake_session_scope(),
+        ),
+        patch(
             "services.security.user_api_key_service.UserAPIKeyService.retrieve_user_key",
             AsyncMock(side_effect=_per_provider),
         ),

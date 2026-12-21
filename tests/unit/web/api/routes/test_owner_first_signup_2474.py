@@ -100,6 +100,9 @@ async def new_copy(monkeypatch):
     monkeypatch.setattr(
         setup_routes.AsyncSessionFactory, "session_scope_fresh", staticmethod(scope)
     )
+    monkeypatch.setattr(
+        setup_routes.AsyncSessionFactory, "session_scope_no_autocommit", staticmethod(scope)
+    )
     try:
         yield factory
     finally:
@@ -598,6 +601,7 @@ async def test_unarmed_there_is_no_line_and_the_page_read_touches_no_database(mo
         raise AssertionError("an unarmed process must not open a session for this")
 
     monkeypatch.setattr(setup_routes.AsyncSessionFactory, "session_scope_fresh", boom)
+    monkeypatch.setattr(setup_routes.AsyncSessionFactory, "session_scope_no_autocommit", boom)
     assert await setup_routes.owner_first_signup_is_open() is False
     assert await ofs.startup_line(None) is None  # type: ignore[arg-type]
     assert await ofs.claim(None, uuid.uuid4()) is False  # type: ignore[arg-type]

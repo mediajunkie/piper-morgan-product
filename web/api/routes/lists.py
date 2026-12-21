@@ -919,7 +919,7 @@ async def add_item_to_list(
             )
 
         # Get max position for new item
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             from sqlalchemy import func
 
             max_pos_result = await session.execute(
@@ -1008,7 +1008,7 @@ async def get_items_in_list(
             )
 
         # Get items
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             result = await session.execute(
                 select(ItemDB).where(ItemDB.list_id == list_id).order_by(ItemDB.position.asc())
             )
@@ -1097,7 +1097,7 @@ async def update_item(
             )
 
         # Update item
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             result = await session.execute(
                 select(ItemDB).where(
                     ItemDB.id == item_id,
@@ -1186,7 +1186,7 @@ async def delete_item(
             )
 
         # Delete item
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             result = await session.execute(
                 select(ItemDB).where(
                     ItemDB.id == item_id,

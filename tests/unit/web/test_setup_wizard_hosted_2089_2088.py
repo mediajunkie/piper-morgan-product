@@ -98,6 +98,11 @@ class TestCheckInviteRoute:
                 return_value=_scope(AsyncMock()),
             ),
             patch.object(
+                setup_routes.AsyncSessionFactory,
+                "session_scope_no_autocommit",
+                return_value=_scope(AsyncMock()),
+            ),
+            patch.object(
                 setup_routes, "check_invite_token", new=AsyncMock(return_value=True)
             ) as chk,
             patch.object(setup_routes, "consume_invite_token", new=AsyncMock()) as burn,
@@ -113,6 +118,11 @@ class TestCheckInviteRoute:
             patch.object(
                 setup_routes.AsyncSessionFactory,
                 "session_scope_fresh",
+                return_value=_scope(AsyncMock()),
+            ),
+            patch.object(
+                setup_routes.AsyncSessionFactory,
+                "session_scope_no_autocommit",
                 return_value=_scope(AsyncMock()),
             ),
             patch.object(setup_routes, "check_invite_token", new=AsyncMock(return_value=False)),
@@ -135,8 +145,15 @@ class TestCheckInviteRoute:
         broken = MagicMock()
         broken.__aenter__ = AsyncMock(side_effect=RuntimeError("secret-token-text"))
         broken.__aexit__ = AsyncMock(return_value=False)
-        with patch.object(
-            setup_routes.AsyncSessionFactory, "session_scope_fresh", return_value=broken
+        with (
+            patch.object(
+                setup_routes.AsyncSessionFactory, "session_scope_fresh", return_value=broken
+            ),
+            patch.object(
+                setup_routes.AsyncSessionFactory,
+                "session_scope_no_autocommit",
+                return_value=broken,
+            ),
         ):
             r = _client().post("/api/v1/setup/check-invite", json={"invite_token": "abcd"})
         assert r.status_code == 503

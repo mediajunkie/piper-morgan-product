@@ -30,6 +30,10 @@ async def test_an_accepted_key_names_no_model(provider):
             "web.api.routes.setup.AsyncSessionFactory.session_scope_fresh",
             return_value=_session_scope(),
         ),
+        patch(
+            "web.api.routes.setup.AsyncSessionFactory.session_scope_no_autocommit",
+            return_value=_session_scope(),
+        ),
     ):
         response = await validate_api_key(
             ApiKeyValidateRequest(provider=provider, api_key="sk-test-not-a-real-key")

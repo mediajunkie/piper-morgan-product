@@ -90,12 +90,14 @@ class TestRoutesOverHttp:
             r = client.post("/api/v1/setup/complete", json={"anthropic_key": None})
         assert r.status_code == 401
         factory.session_scope_fresh.assert_not_called()
+        factory.session_scope_no_autocommit.assert_not_called()
 
     def test_projects_without_a_session_is_401(self, client):
         with patch.object(setup_routes, "AsyncSessionFactory") as factory:
             r = client.post("/api/v1/setup/projects", json={"project_name": "Atlas"})
         assert r.status_code == 401
         factory.session_scope_fresh.assert_not_called()
+        factory.session_scope_no_autocommit.assert_not_called()
 
     def test_complete_with_another_users_id_in_the_body_is_403_and_writes_nothing(self, client):
         me, other = str(uuid.uuid4()), str(uuid.uuid4())
@@ -110,6 +112,7 @@ class TestRoutesOverHttp:
             client.cookies.delete("auth_token")
         assert r.status_code == 403
         factory.session_scope_fresh.assert_not_called()
+        factory.session_scope_no_autocommit.assert_not_called()
 
     def test_projects_with_another_users_id_in_the_body_is_403_and_writes_nothing(self, client):
         me, other = str(uuid.uuid4()), str(uuid.uuid4())
@@ -123,6 +126,7 @@ class TestRoutesOverHttp:
             client.cookies.delete("auth_token")
         assert r.status_code == 403
         factory.session_scope_fresh.assert_not_called()
+        factory.session_scope_no_autocommit.assert_not_called()
 
     def test_slack_credentials_keeps_the_instance_lockout(self, client):
         with patch.object(

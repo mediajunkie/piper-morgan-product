@@ -77,6 +77,7 @@ def client(monkeypatch):
         yield session
 
     monkeypatch.setattr(AsyncSessionFactory, "session_scope_fresh", _fake_scope)
+    monkeypatch.setattr(AsyncSessionFactory, "session_scope_no_autocommit", _fake_scope)
     return TestClient(_make_app(), follow_redirects=False)
 
 
@@ -175,6 +176,7 @@ class TestMechanismPins:
             yield session
 
         monkeypatch.setattr(AsyncSessionFactory, "session_scope_fresh", _fake_scope)
+        monkeypatch.setattr(AsyncSessionFactory, "session_scope_no_autocommit", _fake_scope)
 
         app = FastAPI()
         app.add_middleware(
