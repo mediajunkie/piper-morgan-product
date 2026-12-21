@@ -53,6 +53,13 @@ VERB_COMPLETE = "complete"
 # own count joins the all-set per question ("3" against "or all 3?").
 _ONE_WORDS = frozenset({"one", "1", "single"})
 _ALL_WORDS = frozenset({"all", "both", "every", "everything"})
+# Issue 2743 (Arch, mail 01MAAXETJKV156CWFW7WY86N7A): a scope word binds only when it
+# is the WHOLE answer. These are the only words allowed beside it ("just one", "one
+# please", "all of them"). Any other word ("the overdue one", "the newest one", "not
+# that one") names a copy this question cannot see, so it is not a scope answer.
+_SCOPE_FILLER = frozenset(
+    {"just", "only", "please", "of", "them", "the", "yes", "ok", "okay", "sure", "copy", "copies"}
+)
 # The pleasantries an armed question survives, as in delete_todo_pick (CXO's
 # 2026-10-13 copy); a farewell releases.
 _PLEASANTRY_ACTIONS = frozenset({"greeting", "thanks"})
@@ -152,9 +159,13 @@ def arm_group_line_question(
 
 
 def _answer_scope(text: str, count: int) -> Optional[str]:
-    """ "one" or "all" when the answer says exactly one of them, else ``None``."""
-    words = {w.strip(".,!?;:'\"()").lower() for w in (text or "").split()}
-    says_all = bool(words & (_ALL_WORDS | {str(count)}))
+    """ "one" or "all" when the answer says exactly one of them and nothing else but
+    filler, else ``None`` (issue 2743: a qualified answer is not a scope answer)."""
+    words = {w.strip(".,!?;:'\"()").lower() for w in (text or "").split()} - {""}
+    all_words = _ALL_WORDS | {str(count)}
+    if words - _ONE_WORDS - all_words - _SCOPE_FILLER:
+        return None
+    says_all = bool(words & all_words)
     says_one = bool(words & _ONE_WORDS)
     if says_all and not says_one:
         return "all"
@@ -220,11 +231,17 @@ async def handle_todo_group_line_turn(
         return None
 
     ids = [str(i) for i in payload.get("line_ids") or []]
+    offer_service = intent_service.workflow_offer_service
+    from services.intent_service.reminder_clear import _asks_for_overdue
+
+    if _asks_for_overdue(text):
+        # Issue 2743 (Arch): read BEFORE the scope words, and resolved over the
+        # line's copies by id, through the narrowing's complete arms (issue 2735).
+        return await _overdue_answer(payload, ids, session_id, user_id, intent_service)
     scope = _answer_scope(text, len(ids))
     if scope is not None:
         return await _act(scope, payload, ids, user_id, intent_service)
 
-    offer_service = intent_service.workflow_offer_service
     from services.intent_service.pre_classifier import PreClassifier
 
     claimed = PreClassifier.pre_classify(text)
@@ -275,6 +292,125 @@ async def handle_todo_group_line_turn(
             "action": CLARIFY_GROUP_LINE_WORKFLOW,
             GROUP_LINE_PENDING_FLAG: True,
         },
+        "requires_clarification": True,
+    }
+
+
+def none_overdue_line(text: str, noun: str) -> str:
+    """Issue 2743: no copy of the line is overdue. Said before the question again."""
+    from services.intent_service.reminder_copy import noun_plural
+
+    return f'None of your "{text}" {noun_plural(noun)} is overdue.'
+
+
+async def _overdue_answer(
+    payload: Dict[str, Any],
+    ids: List[str],
+    session_id: Optional[str],
+    user_id: Optional[str],
+    intent_service: Any,
+) -> Optional[Dict[str, Any]]:
+    """ "The overdue one" on the one-or-all question. One overdue copy is completed by
+    id; several on one day ask the counted yes/no; several days ask the pick over
+    copies (all three are ``overdue_copy_narrowing``'s complete arms). No overdue copy:
+    said, then the same question again; a second unresolved answer then releases."""
+    from services.intent_service.overdue_copy_narrowing import narrow_overdue_copies
+    from services.intent_service.reminder_clear import answer_day
+
+    text = payload.get("line_text") or ""
+    noun = payload.get("noun") or "todo"
+    data = {
+        "category": "execution",
+        "action": f"{VERB_COMPLETE}_todo",
+        "todo_group_line": "overdue",
+    }
+    principal = str(user_id) if user_id else payload.get("user_id")
+    service = intent_service.todo_handlers.todo_service
+    try:
+        todo_user_id = UUID(str(principal))
+        todos = await service.list_todos(user_id=todo_user_id, include_completed=False)
+    except Exception as e:  # silent-ok: logged; honest no-op copy, nothing changed, nothing armed
+        logger.error("todo_group_line_list_failed", error_type=type(e).__name__)
+        return {
+            "message": (
+                "I couldn't look up your todos just now, so I haven't changed anything. "
+                "Try again in a moment."
+            ),
+            "intent_data": data,
+        }
+    from services.intent_service.reminder_clear import _due_iso, overdue_indices
+    from services.intent_service.reminder_copy import due_short
+    from services.intent_service.temporal_utils import due_day_of
+
+    user_today, user_zone = await answer_day(principal, noun)
+    by_id = {str(t.id): t for t in todos or []}
+    rows = [by_id[i] for i in ids if i in by_id]
+    hits = overdue_indices([_due_iso(r, noun) for r in rows], noun, user_today, user_zone)
+    if len(hits) == 1:
+        # One overdue copy: completed by id, and the line says which (CXO's words).
+        row = rows[hits[0]]
+        try:
+            ok = await service.complete_todo(todo_id=UUID(str(row.id)), user_id=todo_user_id)
+        except Exception as e:  # silent-ok: reported as not done, nothing else touched
+            logger.warning("todo_group_line_item_failed", error_type=type(e).__name__)
+            ok = None
+        if not ok:
+            return {
+                "message": (
+                    f'I can\'t find "{text}" on your list anymore. '
+                    "Say 'show my todos' to see the list — nothing has been changed."
+                ),
+                "intent_data": {**data, "line_target_gone": True},
+            }
+        from datetime import timezone as _tz
+
+        from services.intent_service.todo_handlers import one_copy_result
+
+        due = due_short(due_day_of(getattr(row, "due_date", None), user_zone or _tz.utc))
+        logger.info("todo_group_line_overdue_completed", session_id=session_id)
+        return {
+            "message": one_copy_result(VERB_COMPLETE, text, len(rows) - 1, due=due),
+            "intent_data": data,
+        }
+    if len(hits) > 1:
+        # Several overdue: the counted yes/no (one day) or the pick over copies
+        # (several days), as the complete pick asks them (issue 2735).
+        narrowed = await narrow_overdue_copies(
+            {**payload, "verb": VERB_COMPLETE, "pick_line_ids": [list(ids)]},
+            ids=ids[:1],
+            texts=[text],
+            labels=None,
+            session_id=session_id,
+            user_id=user_id,
+            intent_service=intent_service,
+            user_today=user_today,
+            user_zone=user_zone,
+            only_line=0,
+        )
+        if narrowed is not None:
+            logger.info("todo_group_line_overdue_narrowed", session_id=session_id)
+            return narrowed
+    if payload.get("line_reasked"):
+        # The no-loop rule: a second unresolved answer in a row releases.
+        logger.info("todo_group_line_release_after_reask", session_id=session_id)
+        return None
+    question = _rearm(
+        intent_service.workflow_offer_service, session_id, user_id, payload, reasked=True
+    )
+    if hits:
+        # Arch (mail 01MAAYWJ801BTS1ME86ENK2DZ8): copies ARE overdue but the narrowing
+        # could not resolve them (its own read failed, say). Never the none-overdue
+        # line then: the plain question again, as one miss.
+        logger.info("todo_group_line_overdue_unresolved", session_id=session_id)
+        return {
+            "message": question,
+            "intent_data": {**data, GROUP_LINE_PENDING_FLAG: True},
+            "requires_clarification": True,
+        }
+    logger.info("todo_group_line_none_overdue", session_id=session_id)
+    return {
+        "message": f"{none_overdue_line(text, noun)}\n\n{question}",
+        "intent_data": {**data, GROUP_LINE_PENDING_FLAG: True, "none_overdue": True},
         "requires_clarification": True,
     }
 
