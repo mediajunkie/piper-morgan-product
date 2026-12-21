@@ -830,13 +830,42 @@ def _armed_line_delete(
     return gate
 
 
-def _router_named_several(intent: Intent) -> bool:
-    """Did the router name more than one target for this turn? Read from the args the
-    router sent (``inversion_args.targets``), never from the message's words."""
+def _router_targets(intent: Intent) -> List[str]:
+    """The targets the router named for this turn (none on a classifier-path turn)."""
     from services.intent_service.todo_handlers import _router_target_tokens
 
     args = (intent.context or {}).get("inversion_args")
-    return isinstance(args, dict) and len(_router_target_tokens(args.get("targets"))) > 1
+    return list(_router_target_tokens(args.get("targets"))) if isinstance(args, dict) else []
+
+
+def _router_named_several(intent: Intent) -> bool:
+    """Did the router name more than one target for this turn? Read from the args the
+    router sent (``inversion_args.targets``), never from the message's words."""
+    return len(_router_targets(intent)) > 1
+
+
+def _names_several_bare_numbers(message: str) -> bool:
+    """Issue 2748 (Arch's narrow test): two or more bare numbers joined by "and" or a
+    comma ("1 and 99", "2, 5", "#1, #2 and #3"). Plain word tests, no pattern. Ordinal
+    words and titles are not read: this only keeps a one-number gate from arming on a
+    message that carries two. Numbers inside a quoted title are part of the title."""
+    text = (message or "").lower().replace("“", '"').replace("”", '"')
+    if text.count('"') and text.count('"') % 2 == 0:
+        text = " ".join(text.split('"')[::2])
+    words = text.replace(",", " , ").split()
+    joined = False  # a number, then only joiners, since the last other word
+    seen_number = False
+    for word in words:
+        token = word.strip(".!?;:").lstrip("#")
+        if token.isdigit():
+            if seen_number and joined:
+                return True
+            seen_number, joined = True, False
+        elif word in ("and", ",") and seen_number:
+            joined = True
+        else:
+            seen_number = joined = False
+    return False
 
 
 async def build_todo_delete_confirmation(
@@ -926,6 +955,17 @@ async def build_todo_delete_confirmation(
         # every target the router named: it says which one it could not find and arms
         # nothing, or asks over the set. It never deletes on this turn.
         return TodoDeleteGate(passthrough=True)
+
+    if not _router_targets(intent) and _names_several_bare_numbers(message):
+        # Issue 2748, second half (Arch 2026-12-20, mail 01MAB7WRS21A7V9QAW4WC57YSD): a
+        # turn the router answered with "clarify" reaches here with no targets. Two
+        # numbers are in the message and this gate would bind the first. It refuses to
+        # arm and says so. It does not decide what the message means, and it does not
+        # pass through: the handler's own number reader would bind the first again.
+        from services.intent_service.reminder_copy import DELETE_SEVERAL_NUMBERS_NOT_ARMED
+
+        logger.info("delete_gate_several_numbers_not_armed", session_id=session_id)
+        return TodoDeleteGate(clarification=DELETE_SEVERAL_NUMBERS_NOT_ARMED)
 
     todo_number = todo_handlers._extract_todo_id(message)
     named_target = None
