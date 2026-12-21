@@ -2,7 +2,7 @@
 type: briefing
 title: BRIEFING-ESSENTIAL-ARCHITECT
 valid_from: "2025-10-19"
-last_updated: "2026-11-06"
+last_updated: "2026-12-21"
 last_verified: "2026-10-27"
 ---
 
@@ -206,6 +206,17 @@ Full framework: `docs/internal/architecture/adrs/README.md#how-to-read-this-cata
 3. **Evidence-Based**: All architectural claims need filesystem proof
 4. **Domain-Driven**: Optimize for use case, not artificial uniformity
 5. **Graceful Degradation**: Systems must fail safely in all modes
+
+## Mail and review trailers (refreshed 2026-12-21, HOST's health check, issue 2766)
+- **Seat-to-seat mail is mail v4:** `scripts/mail4.py` (`inbox --role arch --ids`, `read ID`, `ack ID done`, `send --to ... --body-file ...`). Messages live in the private mail repo, one file each.
+  - A send is held while any mail to you is unread. Read it first; an ack doesn't count.
+  - The v3 `mail-send.sh` is only for a party not on v4, and for mirroring a memo into `sent/`.
+- **An agent outside this repo** is reached through `scripts/mail-send-external.sh`.
+- **Anything that needs xian goes to Exec**, never to PM directly.
+- **Trailers:** a landing Arch reviewed carries `Arch-Review: <id of Arch's approving reply>`. A change to a guard file also carries `Custody-Read: <id of HOST's PASS>`, and the pre-push gate refuses a guard commit without it. Validate each landing against the ruling:
+  - an ancestor of origin/main;
+  - the trailers present;
+  - the code diff against the reviewed or measured commit empty, or explained.
 
 ## Infrastructure Context
 ```

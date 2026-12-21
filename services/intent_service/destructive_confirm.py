@@ -730,6 +730,7 @@ def _armed_todo_delete(
     question: str,
     summary: str,
     noun: str = "reminder",
+    decline: Optional[str] = None,
 ) -> TodoDeleteGate:
     """Bind the resolved row into the intent (list-shift protection: the
     confirmed yes deletes exactly this row by id, never a positional
@@ -757,7 +758,10 @@ def _armed_todo_delete(
                     "intent": intent,
                     "summary": summary,
                 },
-                "decline_message": (f"Okay — I won't {summary}. Nothing has been changed."),
+                # Issue 2761: a grouped confirm passes its own decline (the group and
+                # its count); every other confirm keeps the summary's line.
+                "decline_message": decline
+                or f"Okay — I won't {summary}. Nothing has been changed.",
             },
         )
     )
@@ -804,7 +808,10 @@ def _armed_line_delete(
 ) -> TodoDeleteGate:
     """One copy of a shown line, the same confirm the pick and the router path arm:
     a grouped line says its count (CXO 11-06 08:30) and deletes exactly one copy."""
-    from services.intent_service.todo_handlers import grouped_delete_confirm_question
+    from services.intent_service.todo_handlers import (
+        grouped_delete_confirm_question,
+        grouped_delete_decline_line,
+    )
 
     row = line[0]
     noun = copy_noun(message)
@@ -821,6 +828,7 @@ def _armed_line_delete(
         question=question,
         summary=delete_summary_phrase(row.text, noun),
         noun=noun,
+        decline=grouped_delete_decline_line(row.text, copies, noun) if copies > 1 else None,
     )
     if copies > 1:
         intent.context[RESOLVED_TODO_CONTEXT_KEY]["copies"] = copies

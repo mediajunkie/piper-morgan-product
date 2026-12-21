@@ -88,6 +88,41 @@ def test_an_all_target_keeps_the_clarify():
     assert _consult(_CLARIFY, _SNAP, _route(_op("complete_todo", ["all"]), [])) is _CLARIFY
 
 
+# ── issue 2762: "all" is accepted for delete_todo only, and only alone ──
+
+
+def test_delete_all_is_accepted_and_replaces_the_clarify():
+    second = _op("delete_todo", ["all"])
+    assert lc.accepts(second, "todos", 7)
+    assert lc.accepts(_op("delete_todo", [" All "]), "reminders", 3)
+    assert _consult(_CLARIFY, _SNAP, _route(second, [])) is second
+
+
+@pytest.mark.parametrize(
+    "operation, targets",
+    [
+        ("complete_todo", ["all"]),
+        ("list_todos_query", ["all"]),
+        ("delete_todo", ["all", "1"]),
+        ("delete_todo", ["all", "all"]),
+        ("delete_todo", ["everything"]),
+        ("delete_todo", ["all of them"]),
+        ("delete_todo", "all"),
+        ("delete_todo", [None]),
+    ],
+)
+def test_nothing_else_names_the_whole_list(operation, targets):
+    assert not lc.names_the_whole_list(operation, targets)
+    assert not lc.accepts(_op(operation, targets), "todos", 7)
+    assert _consult(_CLARIFY, _SNAP, _route(_op(operation, targets), [])) is _CLARIFY
+
+
+def test_delete_all_needs_a_list_of_its_kind_in_scope():
+    assert not lc.accepts(_op("delete_todo", ["all"]), "issues", 7)
+    assert not lc.accepts(_op("delete_todo", ["all"]), "todos", None)
+    assert lc.D5_WHOLE_LIST_OPS == frozenset({"delete_todo"})
+
+
 def test_a_non_clarify_decision_is_never_reconsulted():
     seen = []
     first = _op("list_projects", [])

@@ -54,6 +54,18 @@ def grouped_overdue_delete_confirm_question(title: str, overdue: int, noun: str,
     )
 
 
+def grouped_overdue_delete_decline_line(title: str, overdue: int, noun: str) -> str:
+    """Issue 2761 (CXO's words, 2026-12-21): the "no" to the question above. It names
+    the question's own group and count (the overdue copies asked about, not the whole
+    group) and keeps ``overdue``; the due date stays in the question only."""
+    from services.intent_service.reminder_copy import noun_plural
+
+    return (
+        f'Okay — I won\'t delete any of your {overdue} overdue "{title}" {noun_plural(noun)}. '
+        "Nothing has been changed."
+    )
+
+
 async def narrow_overdue_copies(
     payload: Dict[str, Any],
     *,
@@ -239,6 +251,7 @@ async def narrow_overdue_copies(
             copies=sum(1 for i in lines[line] if str(i) in by_id),
             copy_ids=[str(r.id) for r in rows],
             question=grouped_overdue_delete_confirm_question(title, len(rows), copy, words[0]),
+            decline=grouped_overdue_delete_decline_line(title, len(rows), copy),
             clear_resolved=verb == VERB_CLEAR,
         )
     return _arm_copy_pick(rows, title, words, payload, session_id, user_id, intent_service)

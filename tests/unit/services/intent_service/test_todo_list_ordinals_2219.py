@@ -411,6 +411,31 @@ async def _say_yes_to_delete(handlers, store):
 
 
 @pytest.mark.asyncio
+async def test_no_to_the_grouped_delete_confirm_names_the_group_and_its_count(handlers, store):
+    """Issue 2761 (CXO): the handler's own grouped confirm stores the group's decline."""
+    await _show(handlers)
+    await _delete(handlers, store, 3, "delete the third one")
+    assert store.slot["decline_message"] == (
+        'Okay — I won\'t delete any of your 3 "review prs" to-dos. Nothing has been changed.'
+    )
+    await _delete(handlers, store, 3, "delete the third reminder")
+    assert store.slot["decline_message"] == (
+        'Okay — I won\'t delete any of your 3 "review prs" reminders. Nothing has been changed.'
+    )
+
+
+@pytest.mark.asyncio
+async def test_a_one_copy_line_keeps_the_one_title_decline(handlers, store):
+    """Issue 2761: only the grouped confirm's decline changed."""
+    await _show(handlers)
+    msg, _ = await _delete(handlers, store, 1, "delete the first one")
+    assert "one of your" not in msg
+    decline = store.slot["decline_message"]
+    assert decline.startswith("Okay — I won't delete \"") and "any of your" not in decline
+    assert decline.endswith('". Nothing has been changed.')
+
+
+@pytest.mark.asyncio
 async def test_the_grouped_delete_confirm_says_reminders_when_the_person_does(handlers, store):
     await _show(handlers)
     msg, _ = await _delete(handlers, store, 3, "delete the third reminder")

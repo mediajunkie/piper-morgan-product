@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-21 12:27
+last_updated: 2026-12-21 15:27
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,13 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+**12-21 15:27 (WORK), supersedes the 12:27 block where they differ:**
+- **Served on beta `87bc4096b8` and passed by Web and CXO:** 2547 A (2547 may close; 2760 holds the OpenAI cell), E (2746) and 2755.
+- **On main and validated, riding the next promotion together:** 2757 `7004774b41`, 2761 `ff47bf562d` and 2762 `05214194f1`. Web's served read follows.
+- **2759:** candidate B failed the corpus (12 flips). "Descriptions first" is withdrawn as a default (decisions.log; memory `feedback_router_description_edits_scatter_more_than_examples`). Candidate A's corpus PLANNED comes from Lead on 12-22, timing HOST's. If A fails, the fix shape is the main call seeing the shown list (ADR-083, CXO).
+- **2763** (spend READ op): option 1 ruled by CXO, placed by PPM. It gets its own router PLANNED once built.
+- **Roster `--add`:** waiting on HOST's self-check revision.
+
 
 **12-21 12:27 (WORK), supersedes the 09:27 block where they differ:**
 - **On main and validated:** 2758 `8122576a63` (served on beta `12400780a8`; closed); 2547 A `5c267669b1`; E `ec0296a0a4`; 2755 `160b0ac61e`. A, E and 2755 ride the next promotion together; then come Web's served reads for each.

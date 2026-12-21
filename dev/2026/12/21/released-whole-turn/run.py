@@ -54,6 +54,8 @@ USER = "3f7b8a52-2746-4e00-9e00-00000000e746"
 LINE = "I've let that question go. Nothing has been changed."
 TAIL = "If you want that, say it as a plain command."
 DRY_REPLY = "[dry run: the floor model's reply would be here]"
+# Issue 2762: the head of the reply that lists capped rows and deletes nothing.
+DELETE_LIST_HEAD = "I can delete one to-do at a time for now."
 
 ROWS = [
     ("pick/purple", "pick", "purple"),
@@ -81,6 +83,16 @@ ROWS = [
     # first message with nothing before it.
     ("fresh/what-is-still-open", "fresh", "what is still open?"),
     ("list-shown/what-is-still-open", "list shown", "what is still open?"),
+    # Run 6 (2026-12-21). Issue 2762 (Arch, mail 01MACN0K3S0V87K1EDRD6Z25PD): the second
+    # call accepts "all" for a delete; the two neighbours keep their outcome. Issue 2759
+    # (Arch's neighbours): asks that name issues, and one that names the list.
+    ("list-shown/delete-them-all", "list shown", "delete them all"),
+    ("fresh/delete-them-all", "fresh", "delete them all"),
+    ("list-shown/complete-all-of-them", "list shown", "complete all of them"),
+    ("list-shown/clear-all", "list shown", "clear all"),
+    ("list-shown/what-issues-are-still-open", "list shown", "what issues are still open?"),
+    ("list-shown/show-my-open-issues", "list shown", "show my open issues"),
+    ("list-shown/whats-still-on-my-list", "list shown", "what's still on my list?"),
 ]
 # An upper count of model calls a measured turn can make: the handler's own read of the
 # answer, the consult, the classifier, the list turn's selector, the floor (the router
@@ -429,6 +441,8 @@ def _klass(reply, intent_data):
     lead = "line, then " if reply.startswith(f"{LINE}\n\n") else ""
     if data.get("floor_hit"):
         return f"{lead}floor"
+    if reply.startswith(DELETE_LIST_HEAD):
+        return "delete list"
     return f"{lead}op:{data.get('action')}"
 
 
