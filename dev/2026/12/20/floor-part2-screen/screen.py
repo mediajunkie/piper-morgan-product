@@ -370,6 +370,12 @@ def plan(stage: int, cases: List[Dict[str, Any]]) -> List[tuple]:
     rest = [c for c in cases if c["key"] not in STAGE_1]
     if stage == 1:
         return [(c, "control", 3) for c in first]
+    if stage == 4:  # run 3 (candidate 3, Arch's bars in mail 01MABGMVJQ000ZRXC8DWB506PP):
+        # every row x6 in the candidate arm; the eight neighbours x6 in part 1's arm too
+        # (part 1's defect rows were measured in run 2).
+        if ARM == "part1":
+            return [(c, "part1", 6) for c in cases if c["group"] == "N"]
+        return [(c, "candidate", 6) for c in cases]
     if stage == 3:  # run 2: ARM is "part1" (from the part 1 tree) or "candidate"
         if ARM == "part1":
             return [(c, "part1", 3) for c in cases]
@@ -405,7 +411,8 @@ async def run(stage: int, provider: str, routed: Dict[str, Any], out: Path) -> i
     floor = ConversationalFloor(llm_client=client, system_prompt_base=fpr._base_prompt())
     cases = corpus(rows)
     out.mkdir(parents=True, exist_ok=True)
-    path = out / (f"run2-{ARM}.jsonl" if stage == 3 else f"stage{stage}.jsonl")
+    name = {3: f"run2-{ARM}.jsonl", 4: f"run3-{ARM}.jsonl"}.get(stage, f"stage{stage}.jsonl")
+    path = out / name
     done = 0
     with path.open("a") as fh:
         for case, arm, samples in plan(stage, cases):
@@ -441,7 +448,7 @@ async def run(stage: int, provider: str, routed: Dict[str, Any], out: Path) -> i
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--stage", type=int, choices=(1, 2, 3))
+    parser.add_argument("--stage", type=int, choices=(1, 2, 3, 4))
     parser.add_argument("--arm", choices=("part1", "candidate"), default="candidate")
     parser.add_argument("--provider", choices=("anthropic",), default="anthropic")
     parser.add_argument("--max-usd", type=float, default=None)
@@ -480,7 +487,7 @@ def main() -> int:
         model = PROVIDER_MODELS["anthropic"]["default"].value
         max_tokens = MODEL_CONFIGS["conversation"]["max_tokens"]
         print(f"DRY RUN: nothing sent. {len(cases)} rows; router file: {args.router or 'none'}.")
-        for stage in (1, 2, 3):
+        for stage in (1, 2, 3, 4):
             calls = sum(samples for _c, _a, samples in plan(stage, cases))
             per = spend_cap.upper_usd(model, 26000 + longest, max_tokens)
             print(f"  stage {stage}: {calls} floor calls; ceiling ${per * calls:.2f} on {model}")

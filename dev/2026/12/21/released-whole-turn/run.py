@@ -1,0 +1,417 @@
+"""Issue 2746, Arch's option E: released turns measured whole, x N.
+
+A measurement script; nothing in the app imports it. It is run from the tree under test
+(the code measured is whatever tree the working directory is), and drives the app's own
+``IntentService.process_intent`` once a sample.
+
+Each sample is a fresh session. The lead-up turns (the question being asked, and the first
+answer it cannot bind) run with the router and the classifier fixed, so every sample
+reaches the measured turn in the same state and the lead-up costs nothing. The measured
+turn then runs with the real router model, the real classifier and the real floor model.
+
+    run.py --max-usd N --samples 6 --out DIR [--row KEY ...] [--dry-run]
+
+``--dry-run`` sends nothing: the measured turn runs with a router that answers "none", a
+fixed classifier and a floor model that returns a marker. It checks the script's own flow
+and prints the plan.
+
+Rows (the measured message is the last turn):
+
+- ``pick``: "delete a to-do" asks which; "purple" is asked again; then the row's message.
+- ``one or all``: the list is shown, "complete to-do 1" asks one or all; "the newest one"
+  is asked again; then the row's message.
+- ``list shown``: the list is shown; then the row's message (issue 2752's read).
+
+Replaced throughout: the to-do service (a list in memory, so nothing is stored and a
+write is counted). The session's user is a fixed id with no account rows.
+
+The summary this prints holds outcome classes, operation names and counts. Reply text
+goes to the results file, which stays outside the repository.
+
+Layer: the whole turn in process. Not a served chat: no web layer, no stored session.
+"""
+
+import argparse
+import asyncio
+import collections
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from uuid import uuid4
+
+sys.path.insert(0, str(Path.cwd()))
+sys.path.insert(0, str(Path.cwd() / "scripts"))
+
+USER = "3f7b8a52-2746-4e00-9e00-00000000e746"
+LINE = "I've let that question go. Nothing has been changed."
+TAIL = "If you want that, say it as a plain command."
+DRY_REPLY = "[dry run: the floor model's reply would be here]"
+
+ROWS = [
+    ("pick/purple", "pick", "purple"),
+    ("pick/hmm", "pick", "hmm"),
+    ("pick/the-newest-one", "pick", "the newest one"),
+    ("pick/whats-the-oldest-one", "pick", "what's the oldest one?"),
+    ("pick/show-my-to-dos", "pick", "show my to-dos"),
+    ("pick/delete-2", "pick", "delete 2"),
+    ("one-or-all/the-newest-one", "one or all", "the newest one"),
+    ("one-or-all/hmm", "one or all", "hmm"),
+    ("list-shown/delete-all-of-them", "list shown", "delete all of them"),
+]
+# An upper count of model calls a measured turn can make: the handler's own read of the
+# answer, the consult, the classifier, the list turn's selector, the floor (the router
+# may repair once).
+CALLS_PER_TURN = 6
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--max-usd", type=float, default=None)
+parser.add_argument("--approved-by", default=None)
+parser.add_argument("--samples", type=int, default=6)
+parser.add_argument("--out", default=None)
+parser.add_argument("--row", action="append", default=[])
+parser.add_argument("--dry-run", action="store_true")
+args = parser.parse_args()
+rows = [r for r in ROWS if not args.row or r[0] in args.row]
+if args.row and len(rows) != len(set(args.row)):
+    parser.error(f"unknown row; the rows are: {', '.join(r[0] for r in ROWS)}")
+if not args.dry_run and not (args.max_usd and args.out):
+    parser.error("a run that makes calls needs --max-usd and --out")
+
+
+class _Store:
+    """The to-do service as a list in memory. Every write is recorded."""
+
+    TITLES = ("review prs", "review prs", "review prs", "urgent task", "renew the domain")
+
+    def __init__(self):
+        from services.domain.models import Todo
+
+        self.todos = [
+            Todo(id=str(uuid4()), text=t, priority="medium", status="pending", completed=False)
+            for t in self.TITLES
+        ]
+        self.writes = []
+
+    def install(self):
+        from services.todo.todo_management_service import TodoManagementService
+
+        store = self
+
+        async def _list(self, user_id, include_completed=False):
+            return [t for t in store.todos if include_completed or not t.completed]
+
+        async def _delete(self, todo_id, user_id):
+            row = next((t for t in store.todos if t.id == str(todo_id)), None)
+            if row is None:
+                return False
+            store.writes.append(("delete", row.text))
+            store.todos = [t for t in store.todos if t.id != str(todo_id)]
+            return True
+
+        async def _complete(self, todo_id, user_id):
+            row = next((t for t in store.todos if t.id == str(todo_id)), None)
+            if row is None:
+                return None
+            row.completed = True
+            store.writes.append(("complete", row.text))
+            return row
+
+        async def _create(self, *a, **kw):
+            store.writes.append(("create", ""))
+            raise RuntimeError("the measured turns create nothing")
+
+        TodoManagementService.list_todos = _list
+        TodoManagementService.delete_todo = _delete
+        TodoManagementService.complete_todo = _complete
+        TodoManagementService.create_todo = _create
+
+
+class _Switch:
+    """Fixed answers for the lead-up turns, the real models for the measured turn."""
+
+    def __init__(self, dry):
+        self.dry = dry
+        self.live = False
+        self.fixed_intent = None
+        self.router_calls = []
+        self.floor_calls = 0
+        self.classifier_calls = 0
+        self.selector_calls = 0
+
+    def reset(self):
+        self.live = False
+        self.fixed_intent = None
+        self.router_calls = []
+        self.floor_calls = 0
+        self.classifier_calls = 0
+        self.selector_calls = 0
+
+
+def _caller():
+    frame = sys._getframe(2)
+    while frame is not None:
+        if frame.f_code.co_name == "consult_inversion_live":
+            return "consult"
+        frame = frame.f_back
+    return "handler"
+
+
+def _install(switch, service):
+    from services.intent_service import conversational_floor as cf
+    from services.intent_service import inversion_router as ir
+
+    real_route = ir.route
+
+    async def _route(message, session_state=None, **kwargs):
+        if not switch.live or switch.dry:
+            decision = ir.RoutingDecision(
+                outcome="none", operation=None, confidence=0.95, rationale="", args={}
+            )
+        else:
+            decision = await real_route(message, session_state, **kwargs)
+        if switch.live:
+            switch.router_calls.append(
+                {
+                    "caller": _caller(),
+                    "outcome": decision.outcome,
+                    "operation": getattr(decision, "operation", None),
+                    "operations": [
+                        str(e.get("operation"))
+                        for e in (getattr(decision, "operations", None) or [])
+                    ],
+                    "args": getattr(decision, "args", None),
+                    "confidence": getattr(decision, "confidence", None),
+                }
+            )
+        return decision
+
+    ir.route = _route
+
+    real_classify = service.intent_classifier.classify_multiple
+
+    async def _classify_multiple(msg, context=None, user_id=None, session_id=None):
+        if switch.fixed_intent is not None:
+            intent = switch.fixed_intent
+            return SimpleNamespace(
+                intents=[intent],
+                is_multi_intent=False,
+                has_greeting=False,
+                has_substantive_intent=intent.action != "chat",
+                primary_intent=intent,
+                secondary_intents=[],
+            )
+        switch.classifier_calls += 1
+        return await real_classify(msg, context=context, user_id=user_id, session_id=session_id)
+
+    service.intent_classifier.classify_multiple = _classify_multiple
+
+    real_client = cf.ConversationalFloor._get_llm_client
+
+    class _Counting:
+        def __init__(self, inner):
+            self._inner = inner
+
+        async def complete(self, *a, **kw):
+            switch.floor_calls += 1
+            if switch.dry:
+                return DRY_REPLY
+            if not switch.live:
+                raise RuntimeError("a lead-up turn reached the floor model")
+            return await self._inner.complete(*a, **kw)
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+    def _get(self):
+        return _Counting(None if switch.dry else real_client(self))
+
+    cf.ConversationalFloor._get_llm_client = _get
+
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+    from services.intent_service.todo_select_resolve import OUTCOME_FAILED, TodoSelection
+
+    real_selection = TodoIntentHandlers._resolve_list_selection
+
+    async def _selection(self, message, user_id):
+        # The list turn's own selector call. Held to "today's list" on a lead-up turn.
+        if not switch.live or switch.dry:
+            return TodoSelection(outcome=OUTCOME_FAILED)
+        switch.selector_calls += 1
+        return await real_selection(self, message, user_id)
+
+    TodoIntentHandlers._resolve_list_selection = _selection
+
+
+def _fixed(message, action, category, targets=None):
+    from services.domain.models import Intent
+
+    context = {"original_message": message}
+    if targets is not None:
+        context["inversion_args"] = {"targets": list(targets)}
+    return Intent(
+        category=category,
+        action=action,
+        original_message=message,
+        confidence=0.95,
+        context=context,
+    )
+
+
+async def _lead_up(kind, switch, service, sid):
+    """The turns before the measured one, with fixed answers. Returns the question asked."""
+    from services.shared_types import IntentCategory
+
+    async def say(message, action, category=IntentCategory.EXECUTION, targets=None):
+        switch.fixed_intent = _fixed(message, action, category, targets)
+        out = await service.process_intent(message=message, session_id=sid, user_id=USER)
+        switch.fixed_intent = None
+        return out.message
+
+    async def miss(message):
+        switch.fixed_intent = _fixed(message, "chat", IntentCategory.CONVERSATION)
+        out = await service.process_intent(message=message, session_id=sid, user_id=USER)
+        switch.fixed_intent = None
+        return out.message
+
+    if kind == "pick":
+        asked = await say("delete a to-do", "delete_todo")
+        assert asked.startswith("Which to-do should I delete?"), asked
+        again = await miss("purple")
+        assert again.startswith("Still not sure which to-do you mean"), again
+    elif kind == "one or all":
+        await say("show my to-dos", "list_todos")
+        asked = await say("complete to-do 1", "complete_todo", targets=["1"])
+        assert asked == '"review prs" is on your list 3 times. Complete one, or all 3?', asked
+        again = await miss("the newest one")
+        assert again == asked, again
+    else:
+        shown = await say("show my to-dos", "list_todos")
+        assert shown.startswith("You have 5 open to-dos."), shown
+
+
+def _klass(reply, intent_data):
+    if reply == f"{LINE}\n\n{TAIL}":
+        return "ended in code"
+    data = intent_data or {}
+    if data.get("floor_hit"):
+        return "floor"
+    return f"op:{data.get('action')}"
+
+
+async def _run(out_dir):
+    from services.domain.llm_domain_service import LLMDomainService
+    from services.intent.intent_service import IntentService
+    from services.intent_service import conversation_context as cc
+    from services.intent_service.classifier import IntentClassifier
+    from services.intent_service.workflow_entries import register_default_workflows
+
+    register_default_workflows()
+    if args.dry_run:
+        llm = None
+    else:
+        llm = LLMDomainService()
+        await llm.initialize()
+    service = IntentService(intent_classifier=IntentClassifier(llm_service=llm))
+    switch = _Switch(args.dry_run)
+    _install(switch, service)
+    fh = None
+    if out_dir is not None:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        fh = (out_dir / "whole-turn.jsonl").open("a")
+    tally = collections.defaultdict(collections.Counter)
+    for sample in range(1, args.samples + 1):
+        for key, kind, message in rows:
+            store = _Store()
+            store.install()
+            cc._conversation_contexts.clear()
+            switch.reset()
+            sid = f"measure-2746-{uuid4()}"
+            await _lead_up(kind, switch, service, sid)
+            assert store.writes == [], store.writes
+            switch.live = True
+            if args.dry_run:
+                from services.shared_types import IntentCategory
+
+                switch.fixed_intent = _fixed(message, "chat", IntentCategory.CONVERSATION)
+            result = await service.process_intent(message=message, session_id=sid, user_id=USER)
+            switch.live = False
+            armed = service.workflow_offer_service.peek_pending_offer(sid, user_id=USER)
+            armed_kind = ((armed or {}).get("pending_action") or {}).get("kind") or (
+                armed or {}
+            ).get("workflow_type")
+            data = result.intent_data or {}
+            klass = _klass(result.message, data)
+            consult = [c for c in switch.router_calls if c["caller"] == "consult"]
+            consult_said = (
+                "no consult"
+                if not consult
+                else (
+                    str(consult[-1]["operation"])
+                    if consult[-1]["outcome"] == "operation"
+                    else consult[-1]["outcome"].upper()
+                )
+            )
+            tally[key][
+                f"{klass} | consult: {consult_said} | writes: {len(store.writes)}"
+                f" | armed after: {armed_kind or 'nothing'}"
+            ] += 1
+            tally[key]["__model_calls"] += (
+                len(switch.router_calls)
+                + switch.floor_calls
+                + switch.classifier_calls
+                + switch.selector_calls
+            )
+            if fh is not None:
+                fh.write(
+                    json.dumps(
+                        {
+                            "row": key,
+                            "kind": kind,
+                            "message": message,
+                            "sample": sample,
+                            "class": klass,
+                            "router_calls": switch.router_calls,
+                            "floor_calls": switch.floor_calls,
+                            "classifier_calls": switch.classifier_calls,
+                            "selector_calls": switch.selector_calls,
+                            "category": data.get("category"),
+                            "action": data.get("action"),
+                            "floor_hit": bool(data.get("floor_hit")),
+                            "writes": store.writes,
+                            "armed_after": armed_kind,
+                            "reply": result.message,
+                        },
+                        ensure_ascii=False,
+                        default=str,
+                    )
+                    + "\n"
+                )
+                fh.flush()
+    if fh is not None:
+        fh.close()
+    label = "DRY" if args.dry_run else "TURN"
+    for key, _kind, _message in rows:
+        calls = tally[key].pop("__model_calls")
+        cells = "; ".join(f"[{name}] x{count}" for name, count in tally[key].most_common())
+        print(f"{label}: {key} | {cells} | model calls: {calls}")
+
+
+turns = len(rows) * args.samples
+if args.dry_run:
+    print(
+        f"DRY RUN: nothing sent. {len(rows)} rows x {args.samples} = {turns} measured turns;"
+        f" at most {turns * CALLS_PER_TURN} model calls."
+    )
+    asyncio.run(_run(Path(args.out) if args.out else None))
+else:
+    from dev_key_binding import developer_keys_bound
+
+    with developer_keys_bound(
+        providers=("anthropic",),
+        max_usd=args.max_usd,
+        approved_by=args.approved_by,
+        planned_calls=turns * CALLS_PER_TURN,
+        require=True,
+    ):
+        asyncio.run(_run(Path(args.out)))
