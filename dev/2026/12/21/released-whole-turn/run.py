@@ -21,6 +21,12 @@ Rows (the measured message is the last turn):
 - ``one or all``: the list is shown, "complete to-do 1" asks one or all; "the newest one"
   is asked again; then the row's message.
 - ``list shown``: the list is shown; then the row's message (issue 2752's read).
+- ``clear verb`` (issue 2757): a clear pick over two grouped lines is armed as the
+  pick arms it (by hand, as the unit harness does: a clear pick is reached only by a
+  position the list does not hold); "the overdue one" then asks clear's verb question
+  through a real turn; then the row's message, with no miss before it.
+- ``grouped confirm`` (issue 2757): "delete review prs" asks the grouped delete
+  confirm through a real turn; then the row's message, with no miss before it.
 
 Replaced throughout: the to-do service (a list in memory, so nothing is stored and a
 write is counted). The session's user is a fixed id with no account rows.
@@ -65,6 +71,16 @@ ROWS = [
     ("pick/do-i-have-anything-due", "pick", "do I have anything due"),
     ("pick/anything-due-this-week", "pick", "anything due this week"),
     ("one-or-all/show-my-to-dos", "one or all", "show my to-dos"),
+    # Run 5 (2026-12-21), issue 2757: a READ asked for on the two other questions, and
+    # Arch's controls on the grouped confirm (mail 01MAD12GN80T69G415RTRN0NNH).
+    ("clear-verb/show-my-to-dos", "clear verb", "show my to-dos"),
+    ("grouped-confirm/show-my-to-dos", "grouped confirm", "show my to-dos"),
+    ("grouped-confirm/yes", "grouped confirm", "yes"),
+    ("grouped-confirm/no", "grouped confirm", "no"),
+    # Issue 2759 (CXO): counted, the expected outcomes are Arch's to rule. ``fresh`` is a
+    # first message with nothing before it.
+    ("fresh/what-is-still-open", "fresh", "what is still open?"),
+    ("list-shown/what-is-still-open", "list shown", "what is still open?"),
 ]
 # An upper count of model calls a measured turn can make: the handler's own read of the
 # answer, the consult, the classifier, the list turn's selector, the floor (the router
@@ -105,6 +121,9 @@ DRY_ANSWERS = {
     "the newest one": ("clarify", None, 0.95),
     "what's the oldest one?": ("clarify", None, 0.95),
     "delete all of them": ("clarify", None, 0.3),
+    # Not a measured answer: a guess, so the dry run walks the GitHub read's path and
+    # shows it sends nothing for an account with no GitHub rows.
+    "what is still open?": ("operation", "list_issues_query", 0.9),
 }
 rows = [r for r in ROWS if not args.row or r[0] in args.row]
 if args.row and len(rows) != len(set(args.row)):
@@ -117,14 +136,35 @@ class _Store:
     """The to-do service as a list in memory. Every write is recorded."""
 
     TITLES = ("review prs", "review prs", "review prs", "urgent task", "renew the domain")
+    # The clear pick's list (the unit harness's): four "call mom", one of them long
+    # overdue, and two "call mom tomorrow".
+    CLEAR_TITLES = ("call mom",) * 4 + ("call mom tomorrow",) * 2
 
-    def __init__(self):
+    def __init__(self, kind=None):
+        from datetime import datetime, timezone
+
         from services.domain.models import Todo
 
-        self.todos = [
-            Todo(id=str(uuid4()), text=t, priority="medium", status="pending", completed=False)
-            for t in self.TITLES
-        ]
+        if kind == "clear verb":
+            later = datetime(2099, 1, 1, tzinfo=timezone.utc)
+            past = datetime(2020, 12, 19, tzinfo=timezone.utc)
+            dues = (later, later, past, later, later, later)
+            self.todos = [
+                Todo(
+                    id=str(uuid4()),
+                    text=t,
+                    priority="medium",
+                    status="pending",
+                    completed=False,
+                    due_date=d,
+                )
+                for t, d in zip(self.CLEAR_TITLES, dues)
+            ]
+        else:
+            self.todos = [
+                Todo(id=str(uuid4()), text=t, priority="medium", status="pending", completed=False)
+                for t in self.TITLES
+            ]
         self.writes = []
 
     def install(self):
@@ -292,6 +332,20 @@ def _install(switch, service):
 
     TodoIntentHandlers._resolve_list_selection = _selection
 
+    # What "clear" means for this person: never said (the unit harness's default), so
+    # the verb question is asked. Every other key goes to the real reader.
+    from services.intent_service import verified_inference as vi
+    from services.intent_service.reminder_clear import inference_key
+
+    real_inference = vi.get_verified_inference
+
+    async def _meaning(user_id, key, *a, **kw):
+        if key == inference_key("clear"):
+            return None
+        return await real_inference(user_id, key, *a, **kw)
+
+    vi.get_verified_inference = _meaning
+
 
 def _fixed(message, action, category, targets=None):
     from services.domain.models import Intent
@@ -308,7 +362,7 @@ def _fixed(message, action, category, targets=None):
     )
 
 
-async def _lead_up(kind, switch, service, sid):
+async def _lead_up(kind, switch, service, sid, store=None):
     """The turns before the measured one, with fixed answers. Returns the question asked."""
     from services.shared_types import IntentCategory
 
@@ -335,6 +389,33 @@ async def _lead_up(kind, switch, service, sid):
         assert asked == '"review prs" is on your list 3 times. Complete one, or all 3?', asked
         again = await miss("the newest one")
         assert again == asked, again
+    elif kind == "fresh":
+        return
+    elif kind == "grouped confirm":
+        asked = await say("delete review prs", "delete_todo", targets=["name:review prs"])
+        assert asked == 'Delete one of your 3 "review prs" to-dos? (yes/no)', asked
+    elif kind == "clear verb":
+        from services.intent_service import delete_todo_pick as dtp
+        from services.intent_service.reminder_clear import _due_iso
+
+        t = store.todos
+        lines = [t[:4], t[4:]]
+        record = dtp._pick_offer(
+            USER,
+            "todo",
+            [line[0].id for line in lines],
+            [line[0].text for line in lines],
+            [_due_iso(line[0], "todo") for line in lines],
+            "clear the ninth one",
+            "q",
+            copies=[len(line) for line in lines],
+            display=["call mom (×4)", "call mom tomorrow (×2)"],
+            verb=dtp.VERB_CLEAR,
+            line_ids=[[x.id for x in line] for line in lines],
+        )
+        service.workflow_offer_service.set_pending_offer(sid, record, user_id=USER)
+        asked = await miss("the overdue one")
+        assert asked.startswith("You want to clear the "), asked
     else:
         shown = await say("show my to-dos", "list_todos")
         assert shown.startswith("You have 5 open to-dos."), shown
@@ -344,9 +425,11 @@ def _klass(reply, intent_data):
     if reply == f"{LINE}\n\n{TAIL}":
         return "ended in code"
     data = intent_data or {}
+    # Issue 2757 (CXO): the grouped confirm's closing said ahead of the reply.
+    lead = "line, then " if reply.startswith(f"{LINE}\n\n") else ""
     if data.get("floor_hit"):
-        return "floor"
-    return f"op:{data.get('action')}"
+        return f"{lead}floor"
+    return f"{lead}op:{data.get('action')}"
 
 
 async def _run(out_dir):
@@ -380,13 +463,13 @@ async def _run(out_dir):
     tally = collections.defaultdict(collections.Counter)
     for sample in range(1, args.samples + 1):
         for key, kind, message in rows:
-            store = _Store()
+            store = _Store(kind)
             store.install()
             cc._conversation_contexts.clear()
             switch.reset()
             sid = f"measure-2746-{uuid4()}"
             os.environ[LIVE_ENV] = ARMING_SET
-            await _lead_up(kind, switch, service, sid)
+            await _lead_up(kind, switch, service, sid, store)
             assert store.writes == [], store.writes
             os.environ[LIVE_ENV] = MEASURED_SET
             switch.live = True
