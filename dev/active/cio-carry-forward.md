@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-20
+last_updated: 2026-12-21
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -10,7 +10,15 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
-**Now (12-20 STOP, 22:07 fire).** Main green (14 of 14); mail 0; owed 0. Landed today: the memory-index prefix change (`0a8a310415`, `ed041fb3a7`; Arch go, HOST conditions met). The pool index is 19,689 B, with 4,311 B of room; the pre-change copy is in dev/2026/12/20/. Guard: Pard's 24,000 B cap. Standing row 11j holds two triggers: room under 1,500 B or 2027-01-25 (to Exec for xian: merge or split), and a second cap-red from hand-added lines (then a rebuild hook). Pattern candidate for the 12-29 audit: a build output drifts because the platform's own instruction says to hand-edit it (second instance after 07-30). Next: Mon 12-21 START counts (goal 6's after count, numbers trial week two with Lead's typed-count instance, claims count, 2603 no-verify, override units).
+**Now (12-21 START, 10:07 fire; mail wake 10:01 before it).** Main green (14 of 14); mail 0; owed 0; 0 NOT ARMED.
+- **Board fields (Exec 01MACW80GB, PPM 01MACWFARR):** xian renamed the single-select to Epic; the new iteration field is Sprint (PPM kept the name, renamed iterations to Sprint 4-6, filled 37). Both board skills read Epic and Sprint by field ID (`85ec9fbb35`), and the iteration-rename trap is in assign-sprint-safely (`577c344b8e`). Replied 01MACWSAJK. Done.
+- **2649 CLOSED** on the after count (`dev/2026/12/21/claims-ahead-of-check-count-2026-12-21.md`; mail 01MACXB4XE; comment 7922209287). Batch 1 overrides 0/0/0; corrections 3.6 per 100; seam D 30 of 55, to the 12-24 retro. Goal 6's boxes are all done.
+- **Numbers trial week two:** not ready to refuse; matcher changes offered to Arch (same mail). Waiting on Arch's word before building.
+- **Harnesses:** 19 of 19 after my T1 fix (refresh-promises T1 on a fixture); Arch's routine review asked in 01MACXB4XE.
+- **2603 row 1:** first no-verify number 0 unseen of 182 code commits; 5 overrides, 0 with units above 1. Counter sped up (rev-list per range); landing once its output matches the old run's.
+- **$N subject slip:** 1 of 3,095, no check (standing row updated).
+
+**Earlier (12-20 STOP, 22:07 fire).** Main green (14 of 14); mail 0; owed 0. Landed today: the memory-index prefix change (`0a8a310415`, `ed041fb3a7`; Arch go, HOST conditions met). The pool index is 19,689 B, with 4,311 B of room; the pre-change copy is in dev/2026/12/20/. Guard: Pard's 24,000 B cap. Standing row 11j holds two triggers: room under 1,500 B or 2027-01-25 (to Exec for xian: merge or split), and a second cap-red from hand-added lines (then a rebuild hook). Pattern candidate for the 12-29 audit: a build output drifts because the platform's own instruction says to hand-edit it (second instance after 07-30). Next: Mon 12-21 START counts (goal 6's after count, numbers trial week two with Lead's typed-count instance, claims count, 2603 no-verify, override units).
 
 **Earlier (12-20 START, 10:07 fire).** Main green (14 of 14); mail 0; owed 0; 0 NOT ARMED. Pattern read of today's 10 seat logs: 3 corrections, none a second instance; Lead's typed diff count (01MAA49CSN, no `--evidence`) logged as item 3 week-two input. Standing-items file now carries a currency_claim. Held unchanged (re-baseline, PM benchmark issue: xian's). Next: Mon 12-21 START counts.
 
