@@ -32,6 +32,7 @@ import structlog
 
 from services.intent_service.destructive_confirm import DESTRUCTIVE_CONFIRM_KIND
 from services.intent_service.overdue_copy_complete import COMPLETE_COPY_KIND
+from services.intent_service.released_question import note_released
 from services.intent_service.todo_line_pick import GROUP_LINE_KIND
 
 logger = structlog.get_logger(__name__)
@@ -213,6 +214,7 @@ async def handle_grouped_confirm_ordinal_turn(
         action = dict(pending_offer.get("pending_action") or {})
         if action.get(PAST_GROUP_REASKED_KEY):
             logger.info("grouped_confirm_ordinal_release_after_reask", session_id=session_id)
+            note_released()  # issue 2746
             return None
         action[PAST_GROUP_REASKED_KEY] = True
         intent_service.workflow_offer_service.set_pending_offer(
