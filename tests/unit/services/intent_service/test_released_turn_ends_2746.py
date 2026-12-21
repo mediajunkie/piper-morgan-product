@@ -16,6 +16,7 @@ Arch (mail 01MABEFYATVTJGAD5MRDKXB8G4, 01MABEKPNBM16X1GFTB8856HG4), CXO (mail
 """
 
 import inspect
+from pathlib import Path
 
 import pytest
 
@@ -25,6 +26,9 @@ from services.intent_service import released_question as rq
 
 TAIL = "If you want that, say it as a plain command."
 LINE = "I've let that question go. Nothing has been changed."
+
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
 class _Model:
@@ -229,3 +233,56 @@ async def test_a_released_turn_reaches_the_router_and_an_armed_one_does_not(monk
     record = il.peek_live_route_provenance()
     assert record is not None and record.reason == "router_none"
     assert rq.released_turn_tail("s") == TAIL
+
+
+# --- the one-or-all question: its released turn ends in code whatever the router said ---
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("record", [None, "clarify"], ids=["no router record", "clarify"])
+async def test_a_release_that_ends_in_code_never_calls_the_model(record):
+    """Arch's ruling (mail 01MABGMVJQ000ZRXC8DWB506PP), fired by the 2026-12-21 run: 0 of
+    6 replies to "the newest one" came without an offer to answer the closed question
+    another way, on the third wording."""
+    model = _Model()
+    floor = cf.ConversationalFloor(llm_client=model, system_prompt_base="base")
+    rq.note_released()
+    rq.note_ends_in_code()
+    if record:
+        il.publish_live_route_provenance(_record(reason=f"router_{record}"))
+    out = await floor.respond(_ctx())
+    assert out.message == TAIL
+    assert out.floor_hit is True
+    assert model.calls == 0
+
+
+@pytest.mark.asyncio
+async def test_the_ending_mark_alone_ends_nothing():
+    """Without a release this turn there is no closed question to speak of."""
+    model = _Model()
+    floor = cf.ConversationalFloor(llm_client=model, system_prompt_base="base")
+    rq.note_ends_in_code()
+    assert rq.released_turn_tail() is None
+    await floor.respond(_ctx())
+    assert model.calls == 1
+
+
+def test_the_ending_mark_is_cleared_with_the_release_mark():
+    rq.note_released()
+    rq.note_ends_in_code()
+    assert rq.take_released() is True
+    rq.note_released()  # the next turn's release, by a question that does not end in code
+    assert rq.released_turn_tail() is None
+    rq.take_released()
+
+
+def test_only_the_one_or_all_question_asks_for_the_code_ending():
+    """One question was ruled. A second site is a new ruling, not an edit."""
+    sites = []
+    for path in sorted((REPO_ROOT / "services").rglob("*.py")):
+        if path.name == "released_question.py":
+            continue
+        sites += [
+            path.name for line in path.read_text().splitlines() if "note_ends_in_code()" in line
+        ]
+    assert sites == ["todo_line_pick.py", "todo_line_pick.py"]

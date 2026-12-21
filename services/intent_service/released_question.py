@@ -39,12 +39,24 @@ logger = structlog.get_logger(__name__)
 RELEASE_LINE = "I've let that question go. Nothing has been changed."
 
 _released_this_turn: ContextVar[bool] = ContextVar("released_question_this_turn", default=False)
+_ends_in_code: ContextVar[bool] = ContextVar("released_question_ends_in_code", default=False)
 
 
 def note_released() -> None:
     """Called by a handler at the moment it releases its question on a second
     unresolved answer, just before it returns ``None``."""
     _released_this_turn.set(True)
+
+
+def note_ends_in_code() -> None:
+    """Called beside ``note_released`` by a question whose released turn code always
+    ends when the turn reaches the floor, whatever the router answered. Arch's ruling
+    for the one-or-all question (mail 01MABGMVJQ000ZRXC8DWB506PP), on three measured
+    wordings: told the question was closed, the floor model still offered another way
+    to answer it (0 of 6 on 2026-12-21). A fact only, as the release mark is: no
+    argument. A message the router routes to an operation never reaches the floor, so
+    this ends nothing there."""
+    _ends_in_code.set(True)
 
 
 def released_this_turn() -> bool:
@@ -88,8 +100,9 @@ def released_turn_tail(session_id: Optional[str] = None) -> Optional[str]:
     """Issue 2746 part 2 (Arch's ruling, mail 01MABEFYATVTJGAD5MRDKXB8G4; CXO's words,
     mail 01MABEHC2A8CG5CX4Q98GWS072). Called once by the floor before it does anything.
 
-    A turn that released a question AND whose message the router answered "none" asks
-    for nothing: the router decided that (ADR-080), and the question being closed is
+    A turn that released the one-or-all question ends here whatever the router said
+    (``note_ends_in_code``). Otherwise: a turn that released a question AND whose
+    message the router answered "none" asks for nothing: the router decided that (ADR-080), and the question being closed is
     code's fact. So code ends the turn and the floor model is not called, which is the
     one sure way it cannot ask the closed question again or promise to carry it out
     (measured 2026-12-20: with a fact in its context it still did both). Returns the
@@ -100,7 +113,9 @@ def released_turn_tail(session_id: Optional[str] = None) -> Optional[str]:
     The sentence is the one already ruled for a rewritten confirm (issue 2729), so
     there is no new voice. ``apply_release_line`` puts the release line in front of it
     as it does for any floor reply. Reads no word of the message. Never raises."""
-    if not released_this_turn() or not _router_asked_for_nothing():
+    if not released_this_turn():
+        return None
+    if not (_ends_in_code.get() or _router_asked_for_nothing()):
         return None
     from services.intent_service.unarmed_offer import CONFIRM_REWRITE_PLAIN
 
@@ -113,6 +128,8 @@ def take_released() -> bool:
     released = _released_this_turn.get()
     if released:
         _released_this_turn.set(False)
+    if _ends_in_code.get():
+        _ends_in_code.set(False)
     return released
 
 

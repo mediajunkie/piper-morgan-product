@@ -42,6 +42,23 @@ TAIL = "If you want that, say it as a plain command."
 MODEL_REPLY = "A reply the model wrote."
 
 KINDS = ["pick", "ordinal confirm", "clear's verb question", "one or all"]
+# Arch's ruling (mail 01MABGMVJQ000ZRXC8DWB506PP), fired by the 2026-12-21 run: the
+# one-or-all question's released turn ends in code whatever the router answered.
+ENDS_IN_CODE = {"one or all"}
+
+ENV = "PIPER_INVERSION_LIVE_CATEGORIES"
+# The questions are armed with a token that names no operation, so the turn harness's
+# fixed classifier arms them and the consult dispatches nothing. The answers are then
+# read under each of these: that token again, and the set the routing doc records
+# (docs/internal/architecture/current/intent-routing-stack.md), in which the to-do
+# operations are live. The 2026-12-21 measured run used the token alone, and a row
+# that depended on dispatch was not measured for it.
+ARMING_SET = "todos"
+DOCUMENTED_SET = (
+    "read_status,read_referent,read_synthesis,create_todo,create_reminder,read_strategic,"
+    "read_temporal,delete_todo,read_floor,read_floor_2,read_canonical,read_portfolio,"
+    "complete_todo"
+)
 
 
 class _Model:
@@ -60,10 +77,11 @@ class _Router:
     own consult sent; a pending-question handler's own read of the answer is a
     different caller and is not counted there."""
 
-    def __init__(self):
+    def __init__(self, live_set):
         self.outcome = "none"
         self.from_consult = []
         self.all_calls = 0
+        self.live_set = live_set
 
     async def route(self, message, session_state=None, **kwargs):
         self.all_calls += 1
@@ -89,11 +107,11 @@ def _clean():
     il.publish_live_route_provenance(None)
 
 
-@pytest.fixture
-def router(monkeypatch):
-    stub = _Router()
+@pytest.fixture(params=[ARMING_SET, DOCUMENTED_SET], ids=["no op live", "documented set"])
+def router(monkeypatch, request):
+    stub = _Router(request.param)
     monkeypatch.setattr(ir, "route", stub.route)
-    monkeypatch.setenv("PIPER_INVERSION_LIVE_CATEGORIES", "todos")
+    monkeypatch.setenv(ENV, ARMING_SET)
     return stub
 
 
@@ -190,6 +208,7 @@ async def test_the_second_miss_reaches_the_router_and_code_ends_the_turn(
     monkeypatch, service, todos, router, model, kind
 ):
     armed = await _arm(kind, monkeypatch, service, todos)
+    monkeypatch.setenv(ENV, router.live_set)
     router.from_consult.clear()
 
     first = await _answer(armed, monkeypatch)
@@ -213,16 +232,25 @@ async def test_the_second_miss_reaches_the_router_and_code_ends_the_turn(
 async def test_a_released_turn_the_router_reads_as_a_question_goes_to_the_floor(
     monkeypatch, service, todos, router, model, kind
 ):
+    """Any answer but "none" leaves the reply to the floor model, except for the
+    one-or-all question, whose released turn code ends (three measured wordings could
+    not stop the model offering another way to answer it)."""
     armed = await _arm(kind, monkeypatch, service, todos)
+    monkeypatch.setenv(ENV, router.live_set)
     await _answer(armed, monkeypatch)
     router.from_consult.clear()
     router.outcome = "clarify"
 
     second = await _answer(armed, monkeypatch)
     assert router.from_consult == [armed.miss]
-    assert second.message == f"{LINE}\n\n{MODEL_REPLY}"
-    assert model.calls == 1
+    if kind in ENDS_IN_CODE:
+        assert second.message == f"{LINE}\n\n{TAIL}"
+        assert model.calls == 0
+    else:
+        assert second.message == f"{LINE}\n\n{MODEL_REPLY}"
+        assert model.calls == 1
     assert armed.written() == []
+    assert _still_armed(armed) is None
 
 
 @pytest.mark.asyncio
@@ -235,13 +263,18 @@ async def test_with_the_old_armed_rule_the_consult_is_skipped_and_the_ending_nev
     question, the router is not asked, no record exists and the model writes the reply."""
     monkeypatch.setattr(chat, "armed_turn", lambda offer, dropped: offer is not None or dropped)
     armed = await _arm(kind, monkeypatch, service, todos)
+    monkeypatch.setenv(ENV, router.live_set)
     await _answer(armed, monkeypatch)
     router.from_consult.clear()
 
     second = await _answer(armed, monkeypatch)
     assert router.from_consult == []
-    assert second.message == f"{LINE}\n\n{MODEL_REPLY}"
-    assert model.calls == 1
+    if kind in ENDS_IN_CODE:  # its ending does not wait for the router
+        assert second.message == f"{LINE}\n\n{TAIL}"
+        assert model.calls == 0
+    else:
+        assert second.message == f"{LINE}\n\n{MODEL_REPLY}"
+        assert model.calls == 1
 
 
 @pytest.mark.asyncio
@@ -250,7 +283,7 @@ async def test_no_live_set_means_no_router_call_and_the_floor_answers(
 ):
     """With the live set empty the consult does no work, so the ending cannot fire and
     the released turn is answered as it was before this change."""
-    monkeypatch.delenv("PIPER_INVERSION_LIVE_CATEGORIES")
+    monkeypatch.delenv(ENV)
     armed = await _arm("ordinal confirm", monkeypatch, service, todos)
     await _answer(armed, monkeypatch)
 
