@@ -72,6 +72,15 @@ DELETE_CONVERSATION_DECLINE = (
     "press the × beside its name in the list on the left. Piper asks before it deletes."
 )
 
+#: Issue 2547, CXO's words, whole (mail 01M95WCCG48ET73BTMHB7J85HG, line 2). It never says
+#: the limit was raised and never offers to raise it. No chat, MCP or model path writes
+#: the limit (Arch's ruling 01M95W583A item 4); this is only what the person reads when
+#: they ask. Fixed copy: change it only on CXO's word.
+SPENDING_LIMIT_DECLINE = (
+    "I can't change your spending limit from chat. "
+    "You can change it yourself in Settings, under Spending limit."
+)
+
 UNWIRED_WRITE_DECLINES: Dict[str, str] = {
     "create_milestone": (
         "I can't create milestones from chat. "
@@ -111,6 +120,12 @@ UNWIRED_WRITE_DECLINES: Dict[str, str] = {
     # a conversation is done in the list on the left, where Piper asks first.
     "delete_conversation": DELETE_CONVERSATION_DECLINE,
     "delete_chat": DELETE_CONVERSATION_DECLINE,
+    # Issue 2547 (Arch's lever, mails 01M98KBNTP529EAQN4QPAPJCDD and
+    # 01MA8HRSR1S6Z7V64DSGRY2PNC). Asked to raise or set the spending limit, the
+    # classifier gave five different names over three phrasings (read 12-07), so one
+    # example in the classification prompt teaches this one name and this key gives it
+    # CXO's line. It adds no handler, no catalog op and no capability.
+    "change_spending_limit": SPENDING_LIMIT_DECLINE,
 }
 
 #: Declines whose place is not GitHub (Arch, mail 01M9PFJ0Y9).
@@ -120,7 +135,10 @@ UNWIRED_WRITE_DECLINES: Dict[str, str] = {
 #: it is part of the floor's system prompt, so a new phrase there is a prompt change
 #: that needs its own measurement. These actions get their words here and leave the
 #: floor's prompt exactly as it was; a test compares the two.
-DECLINES_NOT_IN_FLOOR_LINE = frozenset({"delete_conversation", "delete_chat"})
+#: Issue 2547: the spending limit's place is Settings, so its key stays out too.
+DECLINES_NOT_IN_FLOOR_LINE = frozenset(
+    {"delete_conversation", "delete_chat", "change_spending_limit"}
+)
 
 _DECLINE_OPENING = "I can't "
 _DECLINE_FROM_CHAT = " from chat"

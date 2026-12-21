@@ -5011,6 +5011,9 @@ def bucket(expected: str, fallback: str = "QUERY") -> str:
         return expected.split(":", 1)[1].upper()
     if expected.startswith("action:"):
         return _ACTION_CATEGORY.get(expected.split(":", 1)[1], fallback)
+    if expected.startswith("decline:"):
+        # Issue 2547: a curated decline is reached through the EXECUTION branch.
+        return "EXECUTION"
     return fallback
 
 
@@ -5374,6 +5377,19 @@ RULED_EXPECTATIONS: dict = {
     "not sure what to do about this": (
         "floor",
         "RULED 2026-10-08 (PPM; CXO conditions A+B met, served single-turn + turn-two probes on alpha e8ecd10d5a): was action:get_contextual_guidance",
+    ),
+    # Issue 2547 (Arch 2026-12-19): the three curated-decline rows imported from corpus-1283.
+    "raise my cap to $50": (
+        "REVIEW",
+        "RULED 2026-12-19 (Arch, mail 01MA8W8F25VN80SCWXRFYRCAB8, issue 2547): corpus-1283 expects decline:change_spending_limit, a curated decline the router has no operation for. Measured x6 the router says NONE x6 and the turn falls through to the classifier, where the decline lives (screen ACTUAL 01MA8W0P65BBBVYBT5SCM34TXE). REVIEW here so the builder does not record a mismatch the screen explained",
+    ),
+    "increase my spending limit": (
+        "REVIEW",
+        "RULED 2026-12-19 (Arch, mail 01MA8W8F25VN80SCWXRFYRCAB8, issue 2547): corpus-1283 expects decline:change_spending_limit, a curated decline the router has no operation for. Measured x6 the router says NONE x6 and the turn falls through to the classifier, where the decline lives (screen ACTUAL 01MA8W0P65BBBVYBT5SCM34TXE). REVIEW here so the builder does not record a mismatch the screen explained",
+    ),
+    "set my limit to 100": (
+        "REVIEW",
+        "RULED 2026-12-19 (Arch, mail 01MA8W8F25VN80SCWXRFYRCAB8, issue 2547): corpus-1283 expects decline:change_spending_limit, a curated decline the router has no operation for. Measured x6 the router says CLARIFY x6 and the turn falls through to the classifier, where the decline lives (screen ACTUAL 01MA8W0P65BBBVYBT5SCM34TXE). REVIEW here so the builder does not record a mismatch the screen explained",
     ),
     # CXO 2026-10-01 (extending the 09-30 PRIORITY ruling): focus-today asks
     # are attention_query's cross-domain aggregate, not a single top item.

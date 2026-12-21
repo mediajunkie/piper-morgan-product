@@ -553,7 +553,12 @@ class TestRegistryAndPins:
         is left out). Hashed BEFORE this change at 2f40e8dc46, whose classifier.py and
         prompts.py are byte-identical to origin/main 0517da9a36, and again after:
         the same value, with the registry populated. A different hash means the
-        classifier's input moved: that is a rule-7 change and needs its screen."""
+        classifier's input moved: that is a rule-7 change and needs its screen.
+
+        Moved once, deliberately, by issue 2547 (with 2567's example): three example
+        lines were added to the prompt, screened x6 on both prompt bases (ACTUALs
+        01MA8W0P65BBBVYBT5SCM34TXE on Anthropic, 01MA8WVCGKRK9H5AKKMVG251YR on OpenAI). The value
+        before that change was 550acd8ea107080ebfc4dde37e7cee5bce512261943a85d97fd7136ed38bf4b7."""
         from services.configuration.personalization_service import NEUTRAL_DEFAULT_CONTEXT
         from services.configuration.piper_config_loader import PiperConfigLoader
         from services.intent_service.action_registry import Verb
@@ -590,7 +595,7 @@ class TestRegistryAndPins:
             sort_keys=True,
         )
         assert hashlib.sha256(request.encode("utf-8")).hexdigest() == (
-            "550acd8ea107080ebfc4dde37e7cee5bce512261943a85d97fd7136ed38bf4b7"
+            "d57272877e6e4cd44820eca8bc87d3701a444299c38e26601bfc39448396ae36"
         )
         for name in BOTH:
             assert name not in INTENT_CLASSIFICATION_PROMPT
