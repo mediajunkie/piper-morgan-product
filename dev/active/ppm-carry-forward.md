@@ -70,7 +70,7 @@ each issue before placing. State the denominator when reporting.
 
 - **12-20 START:** log `dev/2026/12/20/2026-12-20-0633-ppm-code-log.md`. 2720 and 2724 closed and marked; 2729 placed (V, PROD-CONVO; Arch's three rulings on it; Lead builds after the promotion and 2547); 2728 labelled owner:ppm. Lead's candidate B PLANNED (01MA9Y3XZB) waits on HOST's GO.
 - **2746 part 1 stays served only while part 2 is next** (CXO 01MABC5Y2J): if part 2 slips past Thu 12-24, CXO re-asks whether the line comes out. Check at Thu's sprint set.
-- **Plan:** Total 398 = gh 398 = heading sum 398 (12-20: closed and marked 2720, 2722, 2723, 2724, 2729, 2734, 2736, 2737; placed 2729, 2732, 2734-2738 in V; 2730, 2733 Ongoing). Map v459 `1797822234-ba66` is the next base_version (2750, 2751 placed; Total 398). 2547: B got no OpenAI read (no credits); cut-off Mon 12-21 18:00 PT, else A lands under clause 4 Tue 12-22 (Arch 01MA9YW082).
+- **Plan:** Total 397 = gh 397 = heading sum 397 (12-20: closed and marked 2720, 2722, 2723, 2724, 2729, 2734, 2736, 2737; placed 2729, 2732, 2734-2738 in V; 2730, 2733 Ongoing). Map v460 `1797829746-b57b` is the next base_version (2744, 2748 closed; 2752 placed; Total 397). 2547: B got no OpenAI read (no credits); cut-off Mon 12-21 18:00 PT, else A lands under clause 4 Tue 12-22 (Arch 01MA9YW082).
   - Closed and marked 12-19: 2717, 2719, 2721, 2725; 2718 not planned.
   - Placed 12-19: 2720-2728 (2727 and 2728 are in V).
 - **1.0 scope ruled** (xian 12-19):
