@@ -52,8 +52,9 @@ def test_the_ruled_numbers():
     # xian, 2026-12-05 (Exec's relays 01M94EXYC6 and 01M94F4XAC): Anthropic test spend stops
     # at $10 a day, with no month line; his approval for a larger run lifts the day line
     # for that run. OpenAI is unchanged and its line is absolute.
-    assert binder.PROVIDER_DAY_CEILING_USD == {"openai": 4.00, "anthropic": 10.00}
-    assert binder.PROVIDER_MONTH_CEILING_USD == {"openai": 20.00}
+    # xian's yes of 2026-12-21 (relayed by Exec, mail 01MACV6F1D0CD8J58ZRSSZ0S78).
+    assert binder.PROVIDER_DAY_CEILING_USD == {"openai": 6.00, "anthropic": 15.00}
+    assert binder.PROVIDER_MONTH_CEILING_USD == {"openai": 32.00}
     assert binder.DAY_LINE_LIFTED_BY_APPROVAL == ("anthropic",)
     # Counted-only is empty since Anthropic got its line. Every known provider is capped
     # or counted, never both, and none is neither.
@@ -81,7 +82,7 @@ def test_a_run_inside_both_lines_starts_and_prints_both_figures(env, own_spend_l
     out = capsys.readouterr().out
     assert "PLANNED: 3 model calls on openai. Cap $0.50." in out
     assert (
-        "openai before this run: $1.25 of $4.00 today, $3.25 of $20.00 this month, all seats."
+        "openai before this run: $1.25 of $6.00 today, $3.25 of $32.00 this month, all seats."
         in out
     )
 
@@ -89,34 +90,34 @@ def test_a_run_inside_both_lines_starts_and_prints_both_figures(env, own_spend_l
 def test_a_run_whose_cap_would_pass_the_day_line_refuses_before_any_key_lookup(
     env, own_spend_ledger, monkeypatch
 ):
-    _write(own_spend_ledger, _row(3.62))
+    _write(own_spend_ledger, _row(5.62))
     monkeypatch.setattr(binder, "_developer_keys", lambda p: pytest.fail("a key was looked up"))
     with pytest.raises(SystemExit) as exc:
         with binder.developer_keys_bound(providers=("openai",), max_usd=0.50):
             pytest.fail("the block ran")
     message = str(exc.value)
-    assert "$3.62 recorded today across all seats" in message
-    assert "would pass the $4.00 day ceiling ($0.38 is left)" in message
+    assert "$5.62 recorded today across all seats" in message
+    assert "would pass the $6.00 day ceiling ($0.38 is left)" in message
     assert "Refusing before the first call" in message
 
 
 def test_a_cap_that_exactly_reaches_the_day_line_is_allowed(env, own_spend_ledger):
-    _write(own_spend_ledger, _row(3.62))
+    _write(own_spend_ledger, _row(5.62))
     with binder.developer_keys_bound(providers=("openai",), max_usd=0.38):
         pass
 
 
 def test_a_run_whose_cap_would_pass_the_month_line_refuses(env, own_spend_ledger):
-    earlier = [_row(3.90, date=f"2026-12-0{d}") for d in (1, 2, 3)] + [
-        _row(3.90, date="2026-12-10"),
-        _row(3.90, date="2026-12-11"),
+    earlier = [_row(6.30, date=f"2026-12-0{d}") for d in (1, 2, 3)] + [
+        _row(6.30, date="2026-12-10"),
+        _row(6.30, date="2026-12-11"),
     ]
-    _write(own_spend_ledger, *earlier)  # $19.50 this month, $0 today
+    _write(own_spend_ledger, *earlier)  # $31.50 this month, $0 today
     with pytest.raises(SystemExit) as exc:
         with binder.developer_keys_bound(providers=("openai",), max_usd=1.00):
             pytest.fail("the block ran")
-    assert "$19.50 recorded this month" in str(exc.value)
-    assert "would pass the $20.00 month line ($0.50 is left)" in str(exc.value)
+    assert "$31.50 recorded this month" in str(exc.value)
+    assert "would pass the $32.00 month line ($0.50 is left)" in str(exc.value)
 
 
 def test_last_month_and_other_providers_do_not_count(env, own_spend_ledger):
@@ -139,14 +140,14 @@ APPROVAL = "01M94F4XACHR9B3EE8FHKWDYHJ"  # shaped like a mail id; the binder che
 def test_an_anthropic_run_inside_its_day_line_starts_and_is_written_to_the_ledger(
     env, own_spend_ledger, capsys
 ):
-    """Since 2026-12-05 Anthropic has a refusing day line of $10 and no month line. This
+    """Since 2026-12-05 Anthropic has a refusing day line ($10, $15 since 2026-12-21) and no month line. This
     test was the counted-only one; the run is still written and its totals printed."""
     _write(own_spend_ledger, _row(3.50, provider="anthropic"), _row(3.90))
     with binder.developer_keys_bound(providers=("anthropic",), max_usd=0.40):
         pass
     out = capsys.readouterr().out
     assert (
-        "anthropic before this run: $3.50 of $10.00 today, $3.50 this month "
+        "anthropic before this run: $3.50 of $15.00 today, $3.50 this month "
         "(no month line), all seats." in out
     )
     rows = [json.loads(line) for line in own_spend_ledger.read_text().splitlines()]
@@ -160,18 +161,18 @@ def test_an_anthropic_run_inside_its_day_line_starts_and_is_written_to_the_ledge
     "held,cap,starts",
     [
         (0.0, 10.00, True),
-        (6.00, 4.00, True),
-        (6.01, 4.00, False),
-        (9.99, 0.02, False),
+        (5.00, 10.00, True),
+        (5.01, 10.00, False),
+        (14.99, 0.02, False),
         (50.00, 5.00, False),
     ],
 )
-def test_an_anthropic_run_whose_cap_would_pass_ten_dollars_today_refuses(
+def test_an_anthropic_run_whose_cap_would_pass_fifteen_dollars_today_refuses(
     env, own_spend_ledger, held, cap, starts
 ):
     """Was ``test_no_amount_recorded_refuses_an_anthropic_run`` (the meter never refused).
-    xian's line: today's total plus the run's cap may not pass $10. A $10 cap still fits
-    a fresh day, so his $10-a-run word holds."""
+    xian's line: today's total plus the run's cap may not pass $15 (his yes of 2026-12-21;
+    it was $10). A $10 cap still fits a fresh day, so his $10-a-run word holds."""
     _write(own_spend_ledger, _row(held, provider="anthropic"))
     if starts:
         with binder.developer_keys_bound(providers=("anthropic",), max_usd=cap):
@@ -180,7 +181,7 @@ def test_an_anthropic_run_whose_cap_would_pass_ten_dollars_today_refuses(
     with pytest.raises(SystemExit) as exc:
         with binder.developer_keys_bound(providers=("anthropic",), max_usd=cap):
             pytest.fail("the block ran")
-    assert "$10.00 day ceiling" in str(exc.value)
+    assert "$15.00 day ceiling" in str(exc.value)
     assert "--approved-by" in str(exc.value)  # the refusal says how a larger run is allowed
 
 
@@ -196,7 +197,7 @@ def test_xians_approval_lifts_the_anthropic_day_line_for_that_run_and_the_row_sa
 ):
     """Exec's relay of xian's word (01M94F4XAC): "an approved relay lifts the day line
     for that one run", recorded in the ledger as approved."""
-    _write(own_spend_ledger, _row(9.50, provider="anthropic"))
+    _write(own_spend_ledger, _row(14.50, provider="anthropic"))
     with binder.developer_keys_bound(providers=("anthropic",), max_usd=25.00, approved_by=APPROVAL):
         pass
     out = capsys.readouterr().out
@@ -204,7 +205,7 @@ def test_xians_approval_lifts_the_anthropic_day_line_for_that_run_and_the_row_sa
         f"passes the day line ON APPROVAL {APPROVAL} (a mail from exec, sent today), "
         "for this run only. An approved run may be capped at $25.00 at most." in out
     )
-    assert "$9.50 of $10.00 today" in out  # the printed line carries the day's total
+    assert "$14.50 of $15.00 today" in out  # the printed line carries the day's total
     last = json.loads(own_spend_ledger.read_text().splitlines()[-1])
     assert last["provider"] == "anthropic" and f"(approved by {APPROVAL})" in last["run"]
     # The next run, with no approval, is refused again: the lift was for that run only.
@@ -238,7 +239,7 @@ def test_an_approved_run_that_spent_nothing_does_not_burn_its_id(env, own_spend_
     """HOST's case. The binder writes a row even for a run that made no call, a row of
     zero. Such a row carries the mark and does NOT count as use; only a row that spent
     does. So a run that failed before its first call can be run again on the same id."""
-    _write(own_spend_ledger, _row(9.50, provider="anthropic"))
+    _write(own_spend_ledger, _row(14.50, provider="anthropic"))
     with binder.developer_keys_bound(providers=("anthropic",), max_usd=2.00, approved_by=APPROVAL):
         pass  # no call, so the row written is $0
     last = json.loads(own_spend_ledger.read_text().splitlines()[-1])
@@ -271,18 +272,18 @@ def test_the_used_check_adds_no_store():
 def test_an_approval_under_ten_dollars_also_passes_the_day_line(env, own_spend_ledger):
     """The lift is the approval, not the size of the cap: a small approved run on a day
     that is already at the line starts."""
-    _write(own_spend_ledger, _row(9.90, provider="anthropic"))
+    _write(own_spend_ledger, _row(14.90, provider="anthropic"))
     with binder.developer_keys_bound(providers=("anthropic",), max_usd=2.00, approved_by=APPROVAL):
         pass
 
 
 @pytest.mark.parametrize("bad", ["yes", "xian said ok", "01M7", ""])
 def test_something_that_is_not_a_mail_id_lifts_nothing(env, own_spend_ledger, bad):
-    _write(own_spend_ledger, _row(9.90, provider="anthropic"))
+    _write(own_spend_ledger, _row(14.90, provider="anthropic"))
     with pytest.raises(SystemExit) as exc:
         with binder.developer_keys_bound(providers=("anthropic",), max_usd=2.00, approved_by=bad):
             pytest.fail("the block ran")
-    assert "$10.00 day ceiling" in str(exc.value)
+    assert "$15.00 day ceiling" in str(exc.value)
 
 
 # --- HOST's condition: the id must be a mail Exec really sent ---------------------------
@@ -490,13 +491,13 @@ def test_an_id_of_the_right_shape_that_is_not_execs_mail_lifts_nothing(
 ):
     """The case HOST named: a seat inventing an id."""
     monkeypatch.setattr(binder, "approval_is_exec_mail", lambda mail_id: False)
-    _write(own_spend_ledger, _row(9.90, provider="anthropic"))
+    _write(own_spend_ledger, _row(14.90, provider="anthropic"))
     with pytest.raises(SystemExit) as exc:
         with binder.developer_keys_bound(
             providers=("anthropic",), max_usd=2.00, approved_by=APPROVAL
         ):
             pytest.fail("the block ran")
-    assert "$10.00 day ceiling" in str(exc.value)
+    assert "$15.00 day ceiling" in str(exc.value)
     assert "a mail from exec" in str(exc.value)
 
 
@@ -513,12 +514,12 @@ def test_the_lookup_makes_no_network_call_and_writes_nothing(
 
 def test_an_approval_never_lifts_openais_line(env, own_spend_ledger):
     """OpenAI's line is absolute: no approval passes it."""
-    _write(own_spend_ledger, _row(3.90))
+    _write(own_spend_ledger, _row(5.90))
     assert binder.approval_lifts_day_line("openai", APPROVAL) is False
     with pytest.raises(SystemExit) as exc:
         with binder.developer_keys_bound(providers=("openai",), max_usd=0.50, approved_by=APPROVAL):
             pytest.fail("the block ran")
-    assert "$4.00 day ceiling" in str(exc.value)
+    assert "$6.00 day ceiling" in str(exc.value)
     assert "--approved-by" not in str(exc.value)
 
 
@@ -550,11 +551,11 @@ def test_one_providers_spend_never_counts_against_the_other(env, own_spend_ledge
 
 
 def test_openai_still_refuses_at_its_line_beside_anthropic(env, own_spend_ledger):
-    _write(own_spend_ledger, _row(3.90))
+    _write(own_spend_ledger, _row(5.90))
     with pytest.raises(SystemExit) as exc:
         with binder.developer_keys_bound(providers=("openai", "anthropic"), max_usd=0.50):
             pytest.fail("the block ran")
-    assert "$4.00 day ceiling" in str(exc.value)
+    assert "$6.00 day ceiling" in str(exc.value)
 
 
 # --- an unknown never passes --------------------------------------------------------
