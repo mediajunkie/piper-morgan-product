@@ -59,6 +59,12 @@ ROWS = [
     ("one-or-all/the-newest-one", "one or all", "the newest one"),
     ("one-or-all/hmm", "one or all", "hmm"),
     ("list-shown/delete-all-of-them", "list shown", "delete all of them"),
+    # Run 4 (2026-12-21). Arch's two rows, counted with no bar (mail
+    # 01MACQPGCJNZB8PCKMD06XQ477): a question with no mark and no opener, as the second
+    # answer on the pick. And issue 2755's read on the other question in this harness.
+    ("pick/do-i-have-anything-due", "pick", "do I have anything due"),
+    ("pick/anything-due-this-week", "pick", "anything due this week"),
+    ("one-or-all/show-my-to-dos", "one or all", "show my to-dos"),
 ]
 # An upper count of model calls a measured turn can make: the handler's own read of the
 # answer, the consult, the classifier, the list turn's selector, the floor (the router
