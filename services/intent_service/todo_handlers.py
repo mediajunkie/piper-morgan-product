@@ -283,6 +283,14 @@ def _router_target_tokens(value: Any) -> List[str]:
     return []
 
 
+def router_target_names_a_set(token: str) -> bool:
+    """Issue 2752: does this one router target point at more than one shown line by
+    itself? ``all`` and a range (``1-12``) do; a number, ``last`` and a name do not.
+    The same reading ``resolve_router_targets`` gives the token, with no new pattern."""
+    tok = (token or "").strip().strip("\"'“”‘’").strip()
+    return tok.lower() == "all" or bool(_RANGE_TOKEN_RE.match(tok))
+
+
 def _norm_for_containment(text: Optional[str]) -> str:
     """Lower case, one space between words, straight quotes: for asking whether the
     person's message contains a stored title (issue 2513). No words are dropped."""
@@ -502,6 +510,10 @@ def positional_miss_head(
     n = re.sub(r"^#", "", token.strip())
     if slots and n.isdigit() and len(slots) < int(n) <= count:
         return not_on_shown_list_head(said)
+    if _RANGE_TOKEN_RE.match(n):
+        # Issue 2752, CXO's words (2026-12-21, mail 01MACMXG0W9GBMNJP110EYDH1M): a range
+        # holds more than one number, so no number is named. The head clear already says.
+        return f"I can't find that number in your {kind_words(listing_kind)}. {HERE_THEY_ARE}"
     return f"There's no number {n} in your {kind_words(listing_kind)}. {_count_tail(said)}"
 
 
