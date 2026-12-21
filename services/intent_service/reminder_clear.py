@@ -76,7 +76,7 @@ from uuid import UUID
 
 import structlog
 
-from services.intent_service.released_question import note_released
+from services.intent_service.released_question import note_read_claimed, note_released
 from services.shared_types import EffectClass
 
 logger = structlog.get_logger(__name__)
@@ -2278,6 +2278,7 @@ async def _handle_pick_target_turn(
             session_id=session_id,
             claimed_action=read_op,
         )
+        note_read_claimed(read_op)  # issue 2755
         return None
 
     if payload.get("pick_target_reasked"):

@@ -43,6 +43,7 @@ from services.intent_service.floor_shown_list import (
     render_shown_list,
     with_shown_list_view,
 )
+from services.intent_service.released_question import released_turn_tail
 from services.intent_service.scope_guard import apply_scope_guard
 from services.intent_service.temporal_utils import overdue_age_label
 from services.intent_service.unarmed_offer import detect_offer_questions, enforce_armed_offers
@@ -2451,6 +2452,16 @@ class ConversationalFloor:
         Returns:
             FloorResponse with LLM-generated message and instrumentation data
         """
+        ended = released_turn_tail(ctx.session_id)  # issue 2746 part 2
+        if ended is not None:  # a closed question and no request: code's sentence, no model
+            return FloorResponse(
+                message=ended,
+                floor_hit=True,
+                original_category=ctx.intent_category,
+                original_action=ctx.intent_action,
+                confidence=ctx.intent_confidence,
+                user_message=ctx.user_message,
+            )
         ctx = await with_shown_list_view(ctx)  # issue 2747: the list the person saw
         system_prompt = await self._get_system_prompt(ctx)
         # #2236 (ADR-080): on the capability answer, code renders the capability

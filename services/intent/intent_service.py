@@ -76,7 +76,7 @@ from services.intent_service.not_performed import (
 )
 from services.intent_service.orchestrator import IntentOrchestrator
 from services.intent_service.pre_classifier import MultiIntentResult
-from services.intent_service.released_question import apply_release_line
+from services.intent_service.released_question import apply_release_line, armed_turn
 from services.intent_service.shown_issue import (
     LEDGER_UNREADABLE,
     REFERENT_READ_FAILED_LINE,
@@ -3588,9 +3588,7 @@ class IntentService:
                     session_id=session_id,
                     user_id=user_id,
                     intent_service=self,
-                    turn_had_pending_offer=(
-                        pending_offer is not None or _offer_dropped_for_principal
-                    ),
+                    turn_had_pending_offer=armed_turn(pending_offer, _offer_dropped_for_principal),
                     turn_bound_contextual_offer=contextual_offer_bound,
                     forwarded_decision=_forwarded_release,  # issue 2543
                 )

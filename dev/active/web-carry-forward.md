@@ -1,3 +1,5 @@
+**WEBSITE MAIN (2026-12-21): `64651712f1` (2063 push, then the talks separator fix, both by xian's go). Scratch worktree removed.**
+
 **STANDING (2026-12-21, Exec's ask): the banner check server runs on port 3053 (pid 6811, started by me from the website worktree, which is detached at `f8c885f`). Keep it up until xian answers the card (Exec `01MACYWZAF5D28BVCGXP1XTA7R`). To stop: stop pid 6811 by pid, tell Exec first, then `git checkout claude/web-cycle` in the website worktree (it was at `e8ae559`).**
 
 # Web carry-forward — 2026-10-26 (active)

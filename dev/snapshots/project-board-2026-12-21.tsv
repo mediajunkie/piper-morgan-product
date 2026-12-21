@@ -2530,11 +2530,13 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2749	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Setup routes call a provider or GitHub while holding a pooled database session: validate first, then open the session	owner:lead		
 2750	OPEN	Production	PROD-CONVO - Conversation Reliability	Clear asks the router reads correctly are not dispatched: clear_todos is not flip-eligible	owner:lead		
 2751	OPEN	Production	PROD-CONVO - Conversation Reliability	Complete with two numbers and no router targets binds the first number alone	owner:lead		
-2752	OPEN	Production	PROD-CONVO - Conversation Reliability	After a shown list, 'delete all of them' and 'delete to-dos 1 through 12' are read as a to-do's title	owner:lead		
+2752	CLOSED	Production	PROD-CONVO - Conversation Reliability	After a shown list, 'delete all of them' and 'delete to-dos 1 through 12' are read as a to-do's title	owner:lead		COMPLETED
 2753	OPEN	Production	PROD-CONVO - Conversation Reliability	Router keeps the noun 'to-do' inside a delete's name target; pin the gate's reading of both spellings	owner:lead		
 2754	OPEN	Production	PROD-CONVO - Conversation Reliability	A pick's numbered list is not the 'shown list' for the floor or for later positions	owner:lead		
 2755	OPEN	Production	PROD-CONVO - Conversation Reliability	show my to-dos on an open pick gets a model-written 5-row list saying the rest isn't available	UX,owner:lead		
 2757	OPEN	Production	PROD-CONVO - Conversation Reliability	show my to-dos on clear's verb question or an open grouped confirm reaches the conversation model, not the list operation	UX,owner:lead		
-2758	OPEN	Production	PROD-CONVO - Conversation Reliability	Capped delete list repeats grouped rows and gives two lines the same number	UX,owner:lead		
+2758	CLOSED	Production	PROD-CONVO - Conversation Reliability	Capped delete list repeats grouped rows and gives two lines the same number	UX,owner:lead		COMPLETED
 2759	OPEN	Production	PROD-CONVO - Conversation Reliability	'what is still open?' on a fresh chat gets the GitHub reconnect notice, from an account with no GitHub connection	UX,owner:lead		
 2760	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	OpenAI: 'set my limit to 100' reaches the spend-cap change 2 of 6 (2547 candidate A's open cell)	owner:lead		
+2761	OPEN	Production	PROD-CONVO - Conversation Reliability	Grouped delete confirm answered 'no' says 'the to-do' for a group of copies	UX,owner:lead		
+2762	OPEN	Production	PROD-CONVO - Conversation Reliability	After a shown list, 'delete all of them' gets a count, not the one-at-a-time delete list (split from 2752)	owner:lead		
