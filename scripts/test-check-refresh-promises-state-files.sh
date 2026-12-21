@@ -20,13 +20,19 @@ no(){ echo "  FAIL: $1"; FAIL=$((FAIL+1)); }
 cleanup(){ for f in "${FIXTURES[@]:-}"; do [ -n "$f" ] && rm -f "$f"; done; }
 trap cleanup EXIT INT TERM
 
-echo "== T1: a real, undeclared file (cio's own) is reported UNDECLARED, not fabricated as current =="
-out1=$(cd "$ROOT" && python3 "$CHECK" --state-files cio 2>&1)
+echo "== T1: an undeclared file (no frontmatter) is reported UNDECLARED, not fabricated as current =="
+# 2026-12-21 (CIO): T1 used a real seat file as its undeclared example (cio-carry-forward until 11-27,
+# then cio-standing-items until it gained a claim on 12-20), so each adoption turned it red. It now uses a
+# fixture; real files only appear in T2 to T4, where their adoption is what is being checked.
+FIXTURE1="$ROOT/dev/active/zzzteststate-standing-items.md"
+FIXTURES+=("$FIXTURE1")
+printf '# scratch test fixture, safe to delete: no frontmatter at all\n' > "$FIXTURE1"
+out1f=$(cd "$ROOT" && python3 "$CHECK" --state-files zzzteststate 2>&1)
 rc1=$?
-# 2026-12-09 (CIO): cio-carry-forward.md has carried a currency_claim since 11-27, so it is no longer the
-# undeclared example; cio-standing-items.md is (it has no claim at all).
-echo "$out1" | grep -q "cio-standing-items.md — no currency_claim" && ok "cio-standing-items correctly reported undeclared" || no "cio-standing-items not reported undeclared: $out1"
-[ "$rc1" -eq 0 ] && ok "exit 0 (undeclared is not a failure; needs cio-carry-forward current)" || no "non-zero exit on undeclared-only scope: $rc1"
+rm -f "$FIXTURE1"
+echo "$out1f" | grep -q "zzzteststate-standing-items.md — no currency_claim" && ok "undeclared fixture correctly reported undeclared" || no "undeclared fixture not reported undeclared: $out1f"
+[ "$rc1" -eq 0 ] && ok "exit 0 (undeclared is not a failure)" || no "non-zero exit on undeclared-only scope: $rc1"
+out1=$(cd "$ROOT" && python3 "$CHECK" --state-files cio 2>&1)
 
 echo "== T2: role-scoping actually scopes — cio scope must not mention cxo's real file =="
 echo "$out1" | grep -q "cxo-carry-forward" && no "cio scope leaked cxo's file" || ok "cio scope correctly excludes cxo's file"

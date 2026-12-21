@@ -1,0 +1,485 @@
+mails since 2026-12-14T10:30 (canaries excluded): 1532
+evidence sends: 62 by {'exec': 1, 'lead': 61}; numbers checked 821; unmatched 375; sends with >=1 unmatched 60
+  unmatched exec 01M9VPZYFR8AR6YQABJ9T8TBBE '2342'
+  unmatched lead 01M9VSJSF4X18X8JT71P5TE7HS '1102'
+  unmatched lead 01M9VVXNEEHAF385GSWC1GRP0B '34'
+  unmatched lead 01M9VWHYA46YX23A3Y9TJT31QD '218'
+  unmatched lead 01M9VWHYA46YX23A3Y9TJT31QD '129'
+  unmatched lead 01M9VWHYA46YX23A3Y9TJT31QD '17'
+  unmatched lead 01M9VWHYA46YX23A3Y9TJT31QD '967'
+  unmatched lead 01M9VWHYA46YX23A3Y9TJT31QD '227'
+  unmatched lead 01M9VWHYA46YX23A3Y9TJT31QD '39'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '2639'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '2597'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '2529'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '2679'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '2627'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '2653'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '2640'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '2643'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '2661'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '2647'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '13'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '49457177719'
+  unmatched lead 01M9VWZ7SP7X25QQ6GPZAHMZG4 '49453048007'
+  unmatched lead 01M9VYJ5543QN70XTJS076S5D8 '2.78'
+  unmatched lead 01M9VYJ5543QN70XTJS076S5D8 '4.6'
+  unmatched lead 01M9VYQN0JKS5MY88K442VB96K '400'
+  unmatched lead 01M9VYQN0JKS5MY88K442VB96K '7723211607'
+  unmatched lead 01M9VYQN0JKS5MY88K442VB96K '13'
+  unmatched lead 01M9VYQN0JKS5MY88K442VB96K '4.6'
+  unmatched lead 01M9VZV9100GWC0K86HQJFPA34 '2580'
+  unmatched lead 01M9VZV9100GWC0K86HQJFPA34 '16590'
+  unmatched lead 01M9VZV9100GWC0K86HQJFPA34 '47'
+  unmatched lead 01M9VZXF8WV8A7YKJP95YWDPX3 '12'
+  unmatched lead 01M9VZXF8WV8A7YKJP95YWDPX3 '13'
+  unmatched lead 01M9VZXF8WV8A7YKJP95YWDPX3 '4.6'
+  unmatched lead 01M9VZXF8WV8A7YKJP95YWDPX3 '20'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '2568'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '27'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '162'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '4.6'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '5.5'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '2.50'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '2.00'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '3.50'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '8.00'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '10'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '1.90'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '1.30'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '2.30'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '400'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '7723730018'
+  unmatched lead 01M9W0PV0HBK4SF0AM6J20YMPX '7723906932'
+  unmatched lead 01M9W0TYR8AS1KJJN97QH7TEXZ '15'
+  unmatched lead 01M9W0TYR8AS1KJJN97QH7TEXZ '4.6'
+  unmatched lead 01M9W0TYR8AS1KJJN97QH7TEXZ '8.20'
+  unmatched lead 01M9W0TYR8AS1KJJN97QH7TEXZ '10'
+  unmatched lead 01M9W14SVT4GM5DATB63WDT1SH '2568'
+  unmatched lead 01M9W14SVT4GM5DATB63WDT1SH '4.6'
+  unmatched lead 01M9W14SVT4GM5DATB63WDT1SH '1.00'
+  unmatched lead 01M9W14SVT4GM5DATB63WDT1SH '1.25'
+  unmatched lead 01M9W14SVT4GM5DATB63WDT1SH '3.25'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '10'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '14'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '84'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '38'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '192'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '156'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '4.6'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '240'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '2.60'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '3.50'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '3.00'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '4.50'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '1.70'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '1.20'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '1.90'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '8.30'
+  unmatched lead 01M9W1BY0ZXJVFBE2YAGKRP180 '7.50'
+  unmatched lead 01M9W20W2P0GJ9KTT3Q1J54168 '4.6'
+  unmatched lead 01M9W20W2P0GJ9KTT3Q1J54168 '5.5'
+  unmatched lead 01M9W20W2P0GJ9KTT3Q1J54168 '34'
+  unmatched lead 01M9W20W2P0GJ9KTT3Q1J54168 '20'
+  unmatched lead 01M9W20W2P0GJ9KTT3Q1J54168 '14'
+  unmatched lead 01M9W20W2P0GJ9KTT3Q1J54168 '3000'
+  unmatched lead 01M9W20W2P0GJ9KTT3Q1J54168 '3050'
+  unmatched lead 01M9W3GF2XQRMPKBN805X469SW '3.05'
+  unmatched lead 01M9W3GF2XQRMPKBN805X469SW '4.6'
+  unmatched lead 01M9W3GF2XQRMPKBN805X469SW '5.5'
+  unmatched lead 01M9W3GF2XQRMPKBN805X469SW '10'
+  unmatched lead 01M9W3GF2XQRMPKBN805X469SW '23'
+  unmatched lead 01M9W3GF2XQRMPKBN805X469SW '3.0482'
+  unmatched lead 01M9W3GF2XQRMPKBN805X469SW '3.10'
+  unmatched lead 01M9W3GF2XQRMPKBN805X469SW '14'
+  unmatched lead 01M9W3GF2XQRMPKBN805X469SW '1026'
+  unmatched lead 01M9W3GF2XQRMPKBN805X469SW '444'
+  unmatched lead 01M9W3GF2XQRMPKBN805X469SW '1560'
+  unmatched lead 01M9W3GF2XQRMPKBN805X469SW '468'
+  unmatched lead 01M9W4NPRWPAPNC7J7SNY4J5N8 '5.5'
+  unmatched lead 01M9W4NPRWPAPNC7J7SNY4J5N8 '4.6'
+  unmatched lead 01M9W4NPRWPAPNC7J7SNY4J5N8 '2.37'
+  unmatched lead 01M9W4NPRWPAPNC7J7SNY4J5N8 '5.42'
+  unmatched lead 01M9W4NPRWPAPNC7J7SNY4J5N8 '156'
+  unmatched lead 01M9W4NPRWPAPNC7J7SNY4J5N8 '4.50'
+  unmatched lead 01M9W4NPRWPAPNC7J7SNY4J5N8 '5.4230'
+  unmatched lead 01M9W4NPRWPAPNC7J7SNY4J5N8 '5.47'
+  unmatched lead 01M9X22K9CQWNT84G1Y1D6P5SW '2410'
+  unmatched lead 01M9X22K9CQWNT84G1Y1D6P5SW '2505'
+  unmatched lead 01M9X22K9CQWNT84G1Y1D6P5SW '0.25'
+  unmatched lead 01M9X22K9CQWNT84G1Y1D6P5SW '0.0670'
+  unmatched lead 01M9X22K9CQWNT84G1Y1D6P5SW '0.50'
+  unmatched lead 01M9X22K9CQWNT84G1Y1D6P5SW '2568'
+  unmatched lead 01M9X22K9CQWNT84G1Y1D6P5SW '84'
+  unmatched lead 01M9X2TE8TZND3NXMCRWBCTQN6 '5.00'
+  unmatched lead 01M9X2TE8TZND3NXMCRWBCTQN6 '10.00'
+  unmatched lead 01M9X2TE8TZND3NXMCRWBCTQN6 '4.6'
+  unmatched lead 01M9X2TE8TZND3NXMCRWBCTQN6 '10'
+  unmatched lead 01M9X2TE8TZND3NXMCRWBCTQN6 '0.25'
+  unmatched lead 01M9X2TE8TZND3NXMCRWBCTQN6 '0.15'
+  unmatched lead 01M9X2TE8TZND3NXMCRWBCTQN6 '0.50'
+  unmatched lead 01M9X2TE8TZND3NXMCRWBCTQN6 '5.5'
+  unmatched lead 01M9X2TE8TZND3NXMCRWBCTQN6 '348'
+  unmatched lead 01M9X2TE8TZND3NXMCRWBCTQN6 '4.50'
+  unmatched lead 01M9X30ATB5MBAQYDE7613P65N '2683'
+  unmatched lead 01M9X30ATB5MBAQYDE7613P65N '2406'
+  unmatched lead 01M9X30ATB5MBAQYDE7613P65N '2410'
+  unmatched lead 01M9X30ATB5MBAQYDE7613P65N '2505'
+  unmatched lead 01M9X30ATB5MBAQYDE7613P65N '2568'
+  unmatched lead 01M9X30ATB5MBAQYDE7613P65N '0.14'
+  unmatched lead 01M9X30ATB5MBAQYDE7613P65N '4.50'
+  unmatched lead 01M9X30ATB5MBAQYDE7613P65N '42'
+  unmatched lead 01M9X33Q6SV1CGHJ878Q8GK3PT '2680'
+  unmatched lead 01M9X33Q6SV1CGHJ878Q8GK3PT '7739048879'
+  unmatched lead 01M9X3R1P8M0VX3437J3FXKPGN '0.14'
+  unmatched lead 01M9X3R1P8M0VX3437J3FXKPGN '0.11'
+  unmatched lead 01M9X3R1P8M0VX3437J3FXKPGN '0.30'
+  unmatched lead 01M9X3R1P8M0VX3437J3FXKPGN '2568'
+  unmatched lead 01M9X3R1P8M0VX3437J3FXKPGN '4.50'
+  unmatched lead 01M9X3R1P8M0VX3437J3FXKPGN '2505'
+  unmatched lead 01M9X3R1P8M0VX3437J3FXKPGN '2684'
+  unmatched lead 01M9X3S38GKRFW9NZJDD9D0DKT '2681'
+  unmatched lead 01M9X3S38GKRFW9NZJDD9D0DKT '49570280450'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '2568'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '2.86'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '7.36'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '10.00'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '2.64'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '0.0385'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '2683'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '0.1076'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '2684'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '0.402864'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '0.548964'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '49570280450'
+  unmatched lead 01M9X3TQT7VRQH808DG1T7H5CX '2681'
+  unmatched lead 01M9X3WWQ2CHMPTHKMEY9DD6PH '2633'
+  unmatched lead 01M9X3WWQ2CHMPTHKMEY9DD6PH '0.25'
+  unmatched lead 01M9X3WWQ2CHMPTHKMEY9DD6PH '10'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '2683'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '220'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '4.6'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '2.25'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '13'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '32'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '30'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '7671'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '7630'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '0.008'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '2.76'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '348'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '1.75'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '2.86'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '2568'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '4.50'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '9.61'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '10.00'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '2406'
+  unmatched lead 01M9X4DX9XNWV0CHQ761GYPRZE '90'
+  unmatched lead 01M9X4P2WW69B5TA392ETZ3RCT '207'
+  unmatched lead 01M9X4P2WW69B5TA392ETZ3RCT '210'
+  unmatched lead 01M9X4P2WW69B5TA392ETZ3RCT '570'
+  unmatched lead 01M9X4P2WW69B5TA392ETZ3RCT '2568'
+  unmatched lead 01M9X4P2WW69B5TA392ETZ3RCT '9.61'
+  unmatched lead 01M9X4P2WW69B5TA392ETZ3RCT '5.17'
+  unmatched lead 01M9X4P2WW69B5TA392ETZ3RCT '2683'
+  unmatched lead 01M9X4P2WW69B5TA392ETZ3RCT '2.25'
+  unmatched lead 01M9X4P2WW69B5TA392ETZ3RCT '7.42'
+  unmatched lead 01M9X4P2WW69B5TA392ETZ3RCT '2.20'
+  unmatched lead 01M9X51B0SVCQKWSK4QQJ2W5K0 '0600'
+  unmatched lead 01M9X51B0SVCQKWSK4QQJ2W5K0 '0700'
+  unmatched lead 01M9X51B0SVCQKWSK4QQJ2W5K0 '077'
+  unmatched lead 01M9X5A9EE3P24MSWXW6HE7KHQ '2683'
+  unmatched lead 01M9X5A9EE3P24MSWXW6HE7KHQ '4.6'
+  unmatched lead 01M9X5A9EE3P24MSWXW6HE7KHQ '13'
+  unmatched lead 01M9X5A9EE3P24MSWXW6HE7KHQ '0.10'
+  unmatched lead 01M9X5A9EE3P24MSWXW6HE7KHQ '7.02'
+  unmatched lead 01M9X5A9EE3P24MSWXW6HE7KHQ '2.31'
+  unmatched lead 01M9X5A9EE3P24MSWXW6HE7KHQ '1.85'
+  unmatched lead 01M9X5A9EE3P24MSWXW6HE7KHQ '2.98'
+  unmatched lead 01M9X5A9EE3P24MSWXW6HE7KHQ '2.20'
+  unmatched lead 01M9X5A9EE3P24MSWXW6HE7KHQ '32'
+  unmatched lead 01M9X674TT04ZNH68WEPE194PG '2687'
+  unmatched lead 01M9X674TT04ZNH68WEPE194PG '12'
+  unmatched lead 01M9X674TT04ZNH68WEPE194PG '95'
+  unmatched lead 01M9X674TT04ZNH68WEPE194PG '581'
+  unmatched lead 01M9X6C07V0WDQ22N71ED4HPPV '2683'
+  unmatched lead 01M9X6C07V0WDQ22N71ED4HPPV '4.6'
+  unmatched lead 01M9X6C07V0WDQ22N71ED4HPPV '220'
+  unmatched lead 01M9X6C07V0WDQ22N71ED4HPPV '1.85'
+  unmatched lead 01M9X6C07V0WDQ22N71ED4HPPV '2.76'
+  unmatched lead 01M9X6C07V0WDQ22N71ED4HPPV '7.0197'
+  unmatched lead 01M9X6T6WEZCFCJX6B7VK94QK5 '2688'
+  unmatched lead 01M9X6T6WEZCFCJX6B7VK94QK5 '1.0'
+  unmatched lead 01M9X6T6WEZCFCJX6B7VK94QK5 '7741018520'
+  unmatched lead 01M9X6T6WEZCFCJX6B7VK94QK5 '34'
+  unmatched lead 01M9X6T6WEZCFCJX6B7VK94QK5 '13'
+  unmatched lead 01M9X6T6WEZCFCJX6B7VK94QK5 '581'
+  unmatched lead 01M9X82C36AE56RY6HGEBN46T9 '2683'
+  unmatched lead 01M9X82C36AE56RY6HGEBN46T9 '36'
+  unmatched lead 01M9X82C36AE56RY6HGEBN46T9 '9.48'
+  unmatched lead 01M9X82C36AE56RY6HGEBN46T9 '4.6'
+  unmatched lead 01M9X82C36AE56RY6HGEBN46T9 '13'
+  unmatched lead 01M9X82C36AE56RY6HGEBN46T9 '9.50'
+  unmatched lead 01M9X82C36AE56RY6HGEBN46T9 '0.52'
+  unmatched lead 01M9X82C36AE56RY6HGEBN46T9 '32'
+  unmatched lead 01M9X8SMSSZ23NW96B03RFTW7D '2683'
+  unmatched lead 01M9X8SMSSZ23NW96B03RFTW7D '11'
+  unmatched lead 01M9X8SMSSZ23NW96B03RFTW7D '12'
+  unmatched lead 01M9X8SMSSZ23NW96B03RFTW7D '15'
+  unmatched lead 01M9X8SMSSZ23NW96B03RFTW7D '18'
+  unmatched lead 01M9X8SMSSZ23NW96B03RFTW7D '9.10'
+  unmatched lead 01M9X9NZNGJCYAAYCAEKGEPB82 '2687'
+  unmatched lead 01M9XA2RCNA2CVK9NGWRADN2GT '2687'
+  unmatched lead 01M9XA2RCNA2CVK9NGWRADN2GT '13'
+  unmatched lead 01M9XA2RCNA2CVK9NGWRADN2GT '2688'
+  unmatched lead 01M9XA2RCNA2CVK9NGWRADN2GT '2684'
+  unmatched lead 01M9XA2RCNA2CVK9NGWRADN2GT '2689'
+  unmatched lead 01M9XBFRH89YTHFNPJT3FB7VQX '38'
+  unmatched lead 01M9XBFRH89YTHFNPJT3FB7VQX '2568'
+  unmatched lead 01M9XDDJ3NEMRC8QMGCEJGHVXK '2691'
+  unmatched lead 01M9XDDJ3NEMRC8QMGCEJGHVXK '529'
+  unmatched lead 01M9XDDJ3NEMRC8QMGCEJGHVXK '2660'
+  unmatched lead 01M9XED061T1ND55Y1HCCS3SC8 '2439'
+  unmatched lead 01M9XED061T1ND55Y1HCCS3SC8 '11'
+  unmatched lead 01M9XED061T1ND55Y1HCCS3SC8 '200'
+  unmatched lead 01M9ZP3PYAJN9N84150GQ57AX8 '240'
+  unmatched lead 01M9ZP3PYAJN9N84150GQ57AX8 '2.0923'
+  unmatched lead 01M9ZP3PYAJN9N84150GQ57AX8 '6.14'
+  unmatched lead 01M9ZP3PYAJN9N84150GQ57AX8 '5.5'
+  unmatched lead 01M9ZP3PYAJN9N84150GQ57AX8 '4.6'
+  unmatched lead 01M9ZP3PYAJN9N84150GQ57AX8 '12'
+  unmatched lead 01M9ZP3PYAJN9N84150GQ57AX8 '30'
+  unmatched lead 01M9ZP3PYAJN9N84150GQ57AX8 '0.85'
+  unmatched lead 01M9ZP3PYAJN9N84150GQ57AX8 '20'
+  unmatched lead 01M9ZQD5FE211R9FD06XNCVAD0 '4.2799'
+  unmatched lead 01M9ZQD5FE211R9FD06XNCVAD0 '24'
+  unmatched lead 01M9ZQD5FE211R9FD06XNCVAD0 '0.30'
+  unmatched lead 01M9ZQD5FE211R9FD06XNCVAD0 '4.58'
+  unmatched lead 01M9ZQD5FE211R9FD06XNCVAD0 '10.00'
+  unmatched lead 01M9ZQH0P3A8W89REPBMM2WFM1 '2.4339'
+  unmatched lead 01M9ZQH0P3A8W89REPBMM2WFM1 '4.2799'
+  unmatched lead 01M9ZQH0P3A8W89REPBMM2WFM1 '4.4732'
+  unmatched lead 01M9ZQH0P3A8W89REPBMM2WFM1 '2691'
+  unmatched lead 01M9ZR96T7ARV09Z1AK6ZXY8V0 '23'
+  unmatched lead 01M9ZR96T7ARV09Z1AK6ZXY8V0 '4.4732'
+  unmatched lead 01M9ZR96T7ARV09Z1AK6ZXY8V0 '4.67'
+  unmatched lead 01M9ZR96T7ARV09Z1AK6ZXY8V0 '4.7565'
+  unmatched lead 01M9ZR96T7ARV09Z1AK6ZXY8V0 '48'
+  unmatched lead 01M9ZTQ7WVNYEPSB1R1X63WQY2 '4.7565'
+  unmatched lead 01M9ZTQ7WVNYEPSB1R1X63WQY2 '6.6181'
+  unmatched lead 01M9ZTQ7WVNYEPSB1R1X63WQY2 '48'
+  unmatched lead 01M9ZTQ7WVNYEPSB1R1X63WQY2 '0.60'
+  unmatched lead 01M9ZTQ7WVNYEPSB1R1X63WQY2 '0.0094'
+  unmatched lead 01M9ZTQ7WVNYEPSB1R1X63WQY2 '0.45'
+  unmatched lead 01M9ZTQ7WVNYEPSB1R1X63WQY2 '9.50'
+  unmatched lead 01M9ZTQ7WVNYEPSB1R1X63WQY2 '0.72'
+  unmatched lead 01M9ZTQ7WVNYEPSB1R1X63WQY2 '0.30'
+  unmatched lead 01M9ZV210TJN8P34TMHWCFRQCS '4.7565'
+  unmatched lead 01M9ZV210TJN8P34TMHWCFRQCS '6.6181'
+  unmatched lead 01M9ZV210TJN8P34TMHWCFRQCS '7.0164'
+  unmatched lead 01M9ZV210TJN8P34TMHWCFRQCS '0.23'
+  unmatched lead 01M9ZV210TJN8P34TMHWCFRQCS '1570'
+  unmatched lead 01M9ZV210TJN8P34TMHWCFRQCS '1394'
+  unmatched lead 01M9ZV210TJN8P34TMHWCFRQCS '16589'
+  unmatched lead 01M9ZV210TJN8P34TMHWCFRQCS '16590'
+  unmatched lead 01M9ZV210TJN8P34TMHWCFRQCS '268'
+  unmatched lead 01M9ZVB1XTSXR9HVQ3YVDTBGR1 '0.72'
+  unmatched lead 01M9ZVB1XTSXR9HVQ3YVDTBGR1 '7.0164'
+  unmatched lead 01M9ZVB1XTSXR9HVQ3YVDTBGR1 '7.3591'
+  unmatched lead 01M9ZVB1XTSXR9HVQ3YVDTBGR1 '0.35'
+  unmatched lead 01M9ZVKQA8A3P41BK3HW7AFW4C '7.3591'
+  unmatched lead 01M9ZVKQA8A3P41BK3HW7AFW4C '7.6814'
+  unmatched lead 01M9ZWF5K8RCZ8E909VFBV5KB3 '0.81'
+  unmatched lead 01M9ZWF5K8RCZ8E909VFBV5KB3 '7.6814'
+  unmatched lead 01M9ZWF5K8RCZ8E909VFBV5KB3 '8.1975'
+  unmatched lead 01M9ZWF5K8RCZ8E909VFBV5KB3 '2683'
+  unmatched lead 01M9ZWF5K8RCZ8E909VFBV5KB3 '36'
+  unmatched lead 01M9ZWF5K8RCZ8E909VFBV5KB3 '0.13'
+  unmatched lead 01M9ZWF5K8RCZ8E909VFBV5KB3 '0.27'
+  unmatched lead 01M9ZWF5K8RCZ8E909VFBV5KB3 '9.50'
+  unmatched lead 01M9ZWZKZ564YB2923R8WWJBP4 '0.27'
+  unmatched lead 01M9ZWZKZ564YB2923R8WWJBP4 '8.1975'
+  unmatched lead 01M9ZWZKZ564YB2923R8WWJBP4 '8.3256'
+  unmatched lead 01M9ZWZKZ564YB2923R8WWJBP4 '23'
+  unmatched lead 01M9ZWZKZ564YB2923R8WWJBP4 '24'
+  unmatched lead 01M9ZWZKZ564YB2923R8WWJBP4 '2683'
+  unmatched lead 01M9ZYG3C3JPNQCXFWYHXSP1PE '1.44'
+  unmatched lead 01M9ZYG3C3JPNQCXFWYHXSP1PE '24'
+  unmatched lead 01M9ZYG3C3JPNQCXFWYHXSP1PE '48'
+  unmatched lead 01M9ZYG3C3JPNQCXFWYHXSP1PE '0.5904'
+  unmatched lead 01M9ZYG3C3JPNQCXFWYHXSP1PE '0.0467'
+  unmatched lead 01M9ZYG3C3JPNQCXFWYHXSP1PE '1.80'
+  unmatched lead 01M9ZYG3C3JPNQCXFWYHXSP1PE '0.70'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '1.80'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '10.00'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '0.5904'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '1.3102'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '1.3099'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '3.11'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '0.16'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '0.0505'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '1.92'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '8.3256'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '9.84'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '0.05'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '9.0'
+  unmatched lead 01M9ZZJN2KRKJ228YC6781VNSJ '15.00'
+  unmatched lead 01M9ZZS8EPFDX34KBF06FEKB0H '1.92'
+  unmatched lead 01M9ZZS8EPFDX34KBF06FEKB0H '18'
+  unmatched lead 01M9ZZS8EPFDX34KBF06FEKB0H '0.96'
+  unmatched lead 01M9ZZS8EPFDX34KBF06FEKB0H '0.09'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '0.96'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '36'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '12'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '0.18'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '2.16'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '0.12'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '0.72'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '0.3'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '0.15'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '0.90'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '0.36'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '1.3102'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '9.82'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '1.3099'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '3.11'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '1.62'
+  unmatched lead 01M9ZZXPDXE2CS4KS970SSXAKH '2.93'
+  unmatched lead 01MA00F811AWS6C900HPCE5BWR '24'
+  unmatched lead 01MA00F811AWS6C900HPCE5BWR '0.37'
+  unmatched lead 01MA00F811AWS6C900HPCE5BWR '2.16'
+  unmatched lead 01MA00F811AWS6C900HPCE5BWR '0.90'
+  unmatched lead 01MA00F811AWS6C900HPCE5BWR '1.9786'
+  unmatched lead 01MA00F811AWS6C900HPCE5BWR '3.11'
+  unmatched lead 01MA00F811AWS6C900HPCE5BWR '10000'
+  unmatched lead 01MA02H61221CS51GCD6P71YME '2683'
+  unmatched lead 01MA02H61221CS51GCD6P71YME '0.17'
+  unmatched lead 01MA02H61221CS51GCD6P71YME '12'
+  unmatched lead 01MA02H61221CS51GCD6P71YME '0.10'
+  unmatched lead 01MA02H61221CS51GCD6P71YME '16'
+  unmatched lead 01MA02YDK83Y0V9KS1GKNM7W7G '2683'
+  unmatched lead 01MA02YDK83Y0V9KS1GKNM7W7G '10.00'
+  unmatched lead 01MA27Q7RRW0VHN5WC2X6HAQJ0 '2683'
+  unmatched lead 01MA27Q7RRW0VHN5WC2X6HAQJ0 '2424'
+  unmatched lead 01MA27Q7RRW0VHN5WC2X6HAQJ0 '2691'
+  unmatched lead 01MA284PK6Q26MN1NTMMANE164 '4.70'
+  unmatched lead 01MA284PK6Q26MN1NTMMANE164 '0.7181'
+  unmatched lead 01MA284PK6Q26MN1NTMMANE164 '0.7681'
+  unmatched lead 01MA2AZ4ZKX6T6EYN4GRTD9WFE '228'
+  unmatched lead 01MA2AZ4ZKX6T6EYN4GRTD9WFE '0.90'
+  unmatched lead 01MA2AZ4ZKX6T6EYN4GRTD9WFE '9.1984'
+  unmatched lead 01MA2PBNM9Q8HA036XQWFFQXQB '11'
+  unmatched lead 01MA2PBNM9Q8HA036XQWFFQXQB '48'
+  unmatched lead 01MA2PBNM9Q8HA036XQWFFQXQB '1.80'
+  unmatched lead 01MA2PBNM9Q8HA036XQWFFQXQB '0.72'
+  unmatched lead 01MA2QP8M5CH3ZNGEF2RNX521C '11'
+  unmatched lead 01MA2QP8M5CH3ZNGEF2RNX521C '1.09'
+send overrides: 0 {}
+cite overrides: 0 {}
+unmatched by class: [('dollar amount', 175), ('other integer', 101), ('issue number (no "issue" word)', 65), ('model version', 22), ('comment or run id (10-11 digits)', 9), ('decimal 1 or more', 2), ('decimal under 1', 1)]
+evidence sends by day: [('2026-12-14', 17), ('2026-12-15', 22), ('2026-12-16', 18), ('2026-12-17', 5)]
+correction-vocabulary hits: 87 of 1532
+  H 12-14 exec  01M9TXKGWC Correction: the 1284 are October (514) and November (769), mostly after v4
+  H 12-14 web   01M9TXNV82 Web: the two unread cc mails are read; override reason corrected
+  H 12-14 cio   01M9TY1MPH Correction: 30 send overrides since batch 1, not 29 (CXO 22); 21 of 30 is the finding
+  H 12-14 cio   01M9V06FSG Correction: Spec has no seat, so Web's pile goes first; and no file copy went to Spec
+  H 12-14 pa    01M9V5YQJ7 Re: stale mail checkout: confirmed, my root-cause claim was wrong
+  H 12-14 cio   01M9VJYAFF On main: guard-inbox-cut (inbox | head/tail refused), mail4.py owed + STOP step v1.71, and check no longer cou
+  H 12-14 exec  01M9VKSMJS Correction: rule 5 byte figures (32, 26, 19; room 9)
+  H 12-14 cio   01M9VMCR8B On main: issue comments and closes go through scripts/issue-say.py; raw gh issue comment/close refused (item 8
+  H 12-14 cio   01M9VRMGFF Correction: the unserved-security list is ~/.piper-shared/unserved-security-issues-secret.txt (renamed by HOST
+  H 12-14 lead  01M9VWMT1Y 2568 (Sonnet 5.5 on the default tier): three questions before a priced run: Arch the screen's arms, CIO the pr
+  H 12-14 docs  01M9VWNZZ7 Correction: 2596 table, rows I confirmed are about 5, not 9
+  H 12-14 cxo   01M9VWXRAQ Re: 2568 what a refused turn shows: one line, and four conditions
+  H 12-14 lead  01M9VYQN0J 2568: which calls are the default tier's own rows? A proposal to correct (comment 7723211607)
+  H 12-14 lead  01M9VZXF8W 2568: the two left-out calls traced (neither is reachable from a person's turn); my count corrected to 12 call
+  H 12-14 arch  01M9W6D0N5 Re: 2685: go after one fix: refuse --landed with a staged index (the amend commits it), and re-check the tree 
+  H 12-15 lead  01M9X479BJ 2684 correction: the batch shows the router's choice, not that it is dispatched; a served read settles the nin
+  H 12-15 lead  01M9X4G0X0 2684: relabel held (manage_repos is a canonical registry action, my reason was wrong); Gemini trace: no provid
+  H 12-15 host  01M9X58NQS Correction: 2680 test file has four test functions, not six
+  H 12-15 cxo   01M9X6ZWG2 Correction to 01M9X6ZH9N: HOST's ledger rule stated right
+  H 12-16 lead  01M9ZQHMG1 Correction, 2683: the open-issues row was 0 of 6, 4 of 6, 0 of 6 across the three wordings
+  H 12-16 lead  01M9ZSDZA4 2683 floor reply HELD: option A reverses issue 1570's served fix (what todos are pending?); my 'read nothing' 
+  H 12-16 arch  01M9ZSQKYZ Re: 2683 floor: A withdrawn (my error, 1570); B with CXO's words, measured at the floor; 2691 OpenAI row requi
+  H 12-16 web   01MA04JQJR 2683 served read on 5fa78bfd19: all three project asks gave 'which project?'; pending ask correct
+  H 12-16 arch  01MA06JQ32 Re: 2426 (a) screen: go 12-17; Harbor Pilot row: report-only, fails only on a wrong-project arg; Zebra raw arg
+  H 12-16 ppm   01MA17DBKN Re: What changed page: the nine lines are chosen, not worded; my "settled" was wrong
+  H 12-17 ppm   01MA29CGNF Re: 2695 / 2424: PPM says yes to the handler half first (served wrong reply today; needs nothing from xian)
+  H 12-17 lead  01MA2BS46V Correction: do not review 8097fc7ea6; 2424's handler was already built 11-23 (ce244d7fca) and I will rebase th
+  H 12-17 arch  01MA2CXZV7 Correction: 2691 corpus rows as unscored review rows
+  H 12-17 lead  01MA2FC6MV Correction: 2696's new test file has 19 tests, not 21
+  H 12-17 lead  01MA2GCG1K 2696 on main as 51b45c5040 (both trailers); one promotion to carry 2695, 2424 and 2696 after CI; branch delete
+  H 12-17 arch  01MA2K5J7V Re: 2698: correction (the slice is 5, the floor showed all it had); honest count in the header plus a capped l
+  H 12-17 cxo   01MA2KK0Y8 Correction: 2426 comment URL in CXO's 01MA2KJFH1
+  H 12-17 cxo   01MA35JDX0 Re: h1 headings: CXO withdraws option 2; option 1 only
+  H 12-17 arch  01MA3EV5MG Correction: my 2701 import grep claim was false; pass stands on your import check
+  H 12-18 arch  01MA4MCF00 workstream-074-arch-2026-12-18: two corrections
+  H 12-18 ppm   01MA4PE5PD Re: 2267: my mistake, it was blocked on xian since 12-11; board set to Blocked
+  H 12-18 ppm   01MA4V2M3D Correction: bare friday still doesn't read; served read is CXO's four asks
+  H 12-18 cxo   01MA4V3K11 Re: 2524: withdrawn; the four served asks stand, friday is the unread form
+  H 12-18 lead  01MA4W80R5 2106 closed with the cause recorded as likely; Exec: my token-read ask is withdrawn
+  H 12-18 arch  01MA50AY4J 2524: (a) refused (code deciding meaning); (b) catalog args under rule 7, bar set; (c) interim; (a) only as xi
+  H 12-18 cxo   01MA51KYAQ Re: 2159 insights read: CXO withdraws the source-items sentence; README rule
+  H 12-18 lead  01MA51WVPB ACTUAL (four runs $0.49, candidate was in a place the router does not read: my mistake) and PLANNED: two candi
+  H 12-18 arch  01MA52DDHK 2426: D6 amended in ADR-083 on xian's yes; Lead builds lever (a)
+  H 12-18 lead  01MA53KTZA Correction: sharing IS live for lists and projects (my insights read said otherwise); the share-route trace fo
+  H 12-18 arch  01MA55E49C Reviews: 2524 handler step PASS; 2159 step 3 rulings PASS with one wrong mail id to fix
+  H 12-18 lead  01MA55GP9V Log line: reference_relations no longer logged (two counts in its place), comment corrected; lead/2159-referen
+  H 12-18 ppm   01MA5C94X1 Re: 2712 reason corrected, decision stands; the graph and compost bin have no live input, for the learning pla
+  H 12-18 lead  01MA5D42WP 2710 (not public): patch ready at a local path; the plan is a table scan, correcting my sizing
+  H 12-18 lead  01MA6AN329 2580 step 3 group C follow-on landed (31926e0547, 24afdb07e1); chat module 13785; mypy run done; one correctio
+  H 12-19 web   01MA7DVK28 Correction: 2717 re-read was six turns, not eight
+  H 12-19 cxo   01MA7EF4S3 Correction: 2717 read is three of six passing, not four
+  H 12-19 lead  01MA7FNH5Q 2720 before I build: the attention handler is wrong for all-day due dates too (stored at 00:00 UTC since 2524)
+  H 12-19 arch  01MA7FVAHM 2720: your predicate, yes (my premise was wrong); helper beside read_due_date; cap after classifying
+  H 12-19 arch  01MA7KY10F 2720 size question: unbounded-below read accepted (cap after classifying is the only correct cap)
+  H 12-19 arch  01MA7RM36N Proposal 5 approved (data_type and refusal go; inventory to green, own commit); CORRECTION: cut 4 says 'read r
+  H 12-19 lead  01MA7S20HJ 2580 group D cut 4 (content generation): review and custody read; Force row for generate_content removed, 14 t
+  H 12-19 cxo   01MA80ZZBF Correction: the 2724 comment link
+  H 12-19 ppm   01MA82S25B 2724 acceptance: exclusion phrasings ('except', 'anything but', 'other than') go in this change; same wrong-wr
+  H 12-19 lead  01MA860FWB 2724 landed (1565206098). 2718 correction: option D also raises arg-type (341 against 338); propose 2718 close
+  H 12-19 lead  01MA89PGMS Correction to the 2725 build mail: 23 mypy errors gone and 2 restated, not 25 gone
+  H 12-19 host  01MA8DZG4W Opt-in analytics: HOST's custody read. V1 reachable but GA loads unconditionally today; storage, withdrawal, G
+  H 12-19 lead  01MA8E6R5G Correction on 2577: the snapshot row is built (precheck gate); the close needs one real rollback and one migra
+  H 12-19 lead  01MA8EBH5X Correction 2 on sprint 4: 2547 has two builds of mine not started (Slack sender-only lines, the raise-my-cap d
+  H 12-19 lead  01MA8GR55K Correction 3, sprint 4: 2547's decline needs nothing from xian; seats can already screen on OpenAI (take the k
+  H 12-19 arch  01MA8H6CC9 Correction: milestone neighbour rule is zero added over control, not 0/6
+  H 12-19 arch  01MA8HRSR1 2547 decline: chat_invisible 38->39 (my 12-07 'down one' was wrong); CATEGORY_TEACHING entry with screen id; f
+  H 12-19 lead  01MA8WGF40 2547 corpus build: the milestone row already has a ruled action: expectation in the router corpus (I leave it)
+  H 12-19 host  01MA8X2AAS Correction: the cut-down OpenAI read is 108 calls; I would read a $1.30 cap, not $1.00
+  H 12-20 cxo   01MA9XX0CT 2729: row 2 option (a), item 3 yes, 2723 pass withdrawn
+  H 12-20 arch  01MA9YR3CX 2729 census: candidate D approved, 'So you want…' in, the 'Say yes' statement gets a pin; clear-pick correctio
+  H 12-20 lead  01MAA4A7FF Correction: 2732's services diff is 103 insertions and 1 deletion, not 104 and none
+  H 12-20 arch  01MAA7EGS4 2582 step 2 approved on two conditions (log a wrong-loop engine at start-up; suite whole)
+  H 12-20 lead  01MAAAK5C8 Correction on 2736: first full suite 13 failed (old-form pins in four more files); changed to the ruled form, 
+  H 12-20 lead  01MAAG1HYF Correction: 3d106d05ce is staging; beta still serves b0b795f2c0 (no step 2 yet), so 2582 step 3's counter cond
+  H 12-20 host  01MAAGG6VN Staging was not beta: Promotion 69 row corrected; step 3 counter read waits for the dispatch
+  H 12-20 host  01MAAM39WS Guard read correction: the exemptions test needs the smoke mark
+  H 12-20 cxo   01MAB83SEE 2746 p1 confirmed; clear wrong-verb: file, below 2748 and 2746 p1
+  H 12-20 host  01MABDJTMN GO amended: 288 calls, same cap
+  H 12-20 lead  01MABG7A68 Correction to my run 2 result mail: its last two sections were written before Arch's option E; E acked; three 
+  H 12-20 lead  01MABH4P9Q Served reads for 2745 on da2de0a713: delete and complete a scratch row spelled 'to-do' (answer no to any yes/n
+  H 12-21 arch  01MACTC4XY 2752 turn 2 is the hook's ask-over-the-set (safe; table wrong, Lead confirm); 2758: a pick never arms with a s
+  H 12-21 arch  01MACTF7TX 2758: duplicate labels make the pick bind numbers by position (wrong-row ask); part a fail closed in binder fi
+  H 12-21 lead  01MACTJDTH 2752 turn 2 is the hook's armed ask over the set (my table was wrong); 2758 cause is one line in the hook; par
+  H 12-21 ppm   01MACTSS7C Correction: xian's 2063 line is in decisions.log (my grep ran before the sync)
+  H 12-21 web   01MACTXJFT 2758 wrong-row ask served; what is still open? fresh-chat reply
+  H 12-21 comms 01MACVMG7A 2439 answer to xian: two corrections (beta-first decided 12-13; entry only when a promotion changes something 
+  H 12-21 host  01MACW0TS0 2758 custody read: PASS (branch is not on origin yet)
+mails by day: [('2026-12-14', 188), ('2026-12-15', 115), ('2026-12-16', 146), ('2026-12-17', 164), ('2026-12-18', 310), ('2026-12-19', 281), ('2026-12-20', 258), ('2026-12-21', 70)]
+ack lines since 2026-12-14T10:30: 6478; acked unread: 0 {}
+kept 55 of 87 hits; ids not found: []
+rate 3.6 per 100 of 1532
+by seat: [('lead', 20), ('arch', 10), ('host', 5), ('cxo', 5), ('ppm', 5), ('cio', 3), ('exec', 2), ('web', 2), ('pa', 1), ('docs', 1), ('comms', 1)]
+by seam: [('D', 30), ('B', 17), ('A', 3), ('?', 3), ('C', 2)]
+  2026-12-14: 9 / 188  (4.8 per 100)
+  2026-12-15: 4 / 115  (3.5 per 100)
+  2026-12-16: 4 / 146  (2.7 per 100)
+  2026-12-17: 6 / 164  (3.7 per 100)
+  2026-12-18: 7 / 310  (2.3 per 100)
+  2026-12-19: 13 / 281  (4.6 per 100)
+  2026-12-20: 9 / 258  (3.5 per 100)
+  2026-12-21: 3 / 70
+issue-number contexts: [('mid-sentence', 62), ('after "issue"', 1), ('mid-sentence + colon', 1)]
+dollar amounts by subject issue: [('2683', 100), ('2568', 47), ('2691', 24), ('2698', 3), ('2684', 1)]
