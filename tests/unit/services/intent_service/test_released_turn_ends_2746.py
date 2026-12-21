@@ -142,3 +142,91 @@ def test_the_decision_reads_no_word_of_the_message():
         code = code[code.index('"""', code.index('"""') + 3) + 3 :]  # the body, not the docstring
         for name in ("message", "user_message", ".lower(", "re."):
             assert name not in code
+
+
+# ── Arch's option E (mail 01MABG128QAQE9D3XB0W1S35MF): a release clears the armed-turn
+# flag, so the ordinary router consult runs on the released message. Before this the
+# consult stood down on every turn that popped a pending question, a released one
+# included, so no routing record existed and the ending above could never fire.
+
+
+@pytest.fixture
+def _mark():
+    token = rq._released_this_turn.set(False)
+    yield
+    rq._released_this_turn.reset(token)
+
+
+def test_a_pending_question_counts_as_armed_until_it_is_released(_mark):
+    offer = {"kind": "delete_todo_pick_question"}
+    assert rq.armed_turn(offer, False) is True
+    rq.note_released()
+    assert rq.armed_turn(offer, False) is False
+
+
+def test_no_pending_question_is_not_armed(_mark):
+    assert rq.armed_turn(None, False) is False
+
+
+def test_an_offer_dropped_for_another_principal_still_stands_down_after_a_release(_mark):
+    rq.note_released()
+    assert rq.armed_turn(None, True) is True
+    assert rq.armed_turn({"kind": "x"}, True) is True
+
+
+def test_the_chat_module_tells_the_consult_through_armed_turn():
+    """The consult's argument is computed after the pending-question handlers have run,
+    so the release mark is set by then. Pinned on the source because no whole-turn
+    harness drives ``process_intent`` with a pending pick yet; that pin is owed before
+    this lands (Arch's ruling)."""
+    from services.intent import intent_service as chat
+
+    source = inspect.getsource(chat)
+    assert (
+        "turn_had_pending_offer=armed_turn(pending_offer, _offer_dropped_for_principal)" in source
+    )
+    assert source.index("handle_delete_todo_pick_turn(") < source.index(
+        "turn_had_pending_offer=armed_turn("
+    )
+
+
+@pytest.mark.asyncio
+async def test_a_released_turn_reaches_the_router_and_an_armed_one_does_not(monkeypatch, _mark):
+    """The consult itself: with a live set, a turn that popped a pending question makes
+    no router call; the same turn after a release makes one and publishes its record."""
+    from services.intent_service import inversion_router as ir
+
+    calls = []
+
+    async def _route(message, session_state=None, **kwargs):
+        calls.append(message)
+        return ir.RoutingDecision(
+            outcome="none", operation=None, confidence=0.95, rationale="", args={}
+        )
+
+    monkeypatch.setattr(ir, "route", _route)
+    monkeypatch.setenv("PIPER_INVERSION_LIVE_CATEGORIES", "todos")
+    offer = {"kind": "delete_todo_pick_question"}
+
+    armed = await il.consult_inversion_live(
+        "purple",
+        session_id="s",
+        user_id="u",
+        intent_service=None,
+        turn_had_pending_offer=rq.armed_turn(offer, False),
+    )
+    assert armed is None and calls == []
+    assert il.peek_live_route_provenance() is None
+
+    rq.note_released()
+    released = await il.consult_inversion_live(
+        "purple",
+        session_id="s",
+        user_id="u",
+        intent_service=None,
+        turn_had_pending_offer=rq.armed_turn(offer, False),
+    )
+    assert released is None and calls == ["purple"]
+    record = il.peek_live_route_provenance()
+    assert record is not None and record.reason == "router_none"
+    assert rq.released_turn_tail("s") == TAIL

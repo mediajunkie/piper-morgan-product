@@ -53,6 +53,17 @@ def released_this_turn() -> bool:
     return _released_this_turn.get()
 
 
+def armed_turn(pending_offer: Any, dropped_for_principal: bool) -> bool:
+    """Issue 2746, Arch's option E: what the live router consult is told about this
+    turn's pending question. The consult stands down on a turn that popped a pending
+    question, so that it does not read an answer as a new ask. Once a handler has
+    released that question there is none left to answer, and the message is routed like
+    any other. An offer dropped because it belonged to someone else still stands down."""
+    if dropped_for_principal:
+        return True
+    return pending_offer is not None and not released_this_turn()
+
+
 def _router_asked_for_nothing() -> bool:
     """Did the live router answer this turn's message "none" at or above its dispatch
     threshold? Read from the turn's own routing record (a peek, never a take), as
