@@ -36,7 +36,7 @@ Near compaction, keep your rigor; the session log, mail and skills carry you acr
 1. Create or resume the session log.
 2. Read `mailboxes/{role}/inbox/` (skill `check-mailbox`).
 3. Read the "Now" section of `docs/briefing/BRIEFING-CURRENT-STATE.md` (not the history below it).
-4. Read `docs/briefs/cross-pollination/current.md`.
+4. Read the brief: https://designinproduct.com/internal/briefs/latest/
 5. Confirm you're in your worktree and on your branch, not `main` in the shared checkout.
 
 The SessionStart hook prints a short status (log, mail, briefing freshness, role). If it says `BRIEFING: STALE`, or the briefing is visibly behind recent logs and commits, refresh what you can attest with skill `update-current-state` before other work. A partial refresh is better than none.
