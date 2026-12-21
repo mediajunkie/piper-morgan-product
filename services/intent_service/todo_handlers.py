@@ -671,14 +671,19 @@ def grouped_delete_confirm_question(title: str, copies: int, noun: str = "todo")
     return f'Delete one of your {copies} "{title}" {noun_plural(noun)}? (yes/no)'
 
 
-def one_copy_result(verb: str, title: str, left: int) -> str:
+def one_copy_result(verb: str, title: str, left: int, due: str = "") -> str:
     """CXO 11-06 08:3x, verbatim: ``Deleted one "review prs". 2 are left on your
     list.`` / ``Marked one "review prs" as done. 2 are still open.`` ``left`` is the
-    copies remaining, carried by the armed record. One left reads "1 is"."""
+    copies remaining, carried by the armed record. One left reads "1 is".
+
+    Issue 2743 (CXO): ``due`` is the completed copy's date in the page form, given when
+    the person chose the copy by date: ``Marked one "x" (due Dec 17) as done. 1 is
+    still open.``"""
     be = "is" if left == 1 else "are"
     if verb == "delete":
         return f'Deleted one "{title}". {left} {be} left on your list.'
-    return f'Marked one "{title}" as done. {left} {be} still open.'
+    dated = f" (due {due})" if due else ""
+    return f'Marked one "{title}"{dated} as done. {left} {be} still open.'
 
 
 def _delete_confirm_question(targets: List[str], left: List[str], noun: str = "todo") -> str:
