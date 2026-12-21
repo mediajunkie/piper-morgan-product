@@ -839,9 +839,14 @@ def _router_targets(intent: Intent) -> List[str]:
 
 
 def _router_named_several(intent: Intent) -> bool:
-    """Did the router name more than one target for this turn? Read from the args the
-    router sent (``inversion_args.targets``), never from the message's words."""
-    return len(_router_targets(intent)) > 1
+    """Did the router name more than one row for this turn: several targets, or one
+    target that is a set by itself (``all``, a range such as ``1-12``; issue 2752)?
+    Read from the args the router sent (``inversion_args.targets``), never from the
+    message's words."""
+    from services.intent_service.todo_handlers import router_target_names_a_set
+
+    targets = _router_targets(intent)
+    return len(targets) > 1 or any(router_target_names_a_set(t) for t in targets)
 
 
 def _names_several_bare_numbers(message: str) -> bool:
@@ -950,10 +955,12 @@ async def build_todo_delete_confirmation(
     if _router_named_several(intent):
         # Issue 2748 (served on beta 2026-12-20: "delete 1 and 99" armed the confirm for
         # line 1 and dropped 99 without a word). This gate reads ONE number from the
-        # message and binds one row, so arming here would confirm part of the ask. The
-        # rail entry point's targets hook (``handle_delete_todo_targets``) resolves
-        # every target the router named: it says which one it could not find and arms
-        # nothing, or asks over the set. It never deletes on this turn.
+        # message and binds one row, so arming here would confirm part of the ask.
+        # Issue 2752 (served the same day): one target that is a set ("1-12") came here
+        # too, and the gate's own reading of the message looked up "dos 1 through 12" as
+        # a title. The rail entry point's targets hook (``handle_delete_todo_targets``)
+        # resolves every target the router named: it says which one it could not find
+        # and arms nothing, or asks over the set. It never deletes on this turn.
         return TodoDeleteGate(passthrough=True)
 
     if not _router_targets(intent) and _names_several_bare_numbers(message):
