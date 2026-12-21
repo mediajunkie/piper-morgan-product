@@ -35,6 +35,7 @@ import argparse
 import asyncio
 import collections
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -58,6 +59,12 @@ ROWS = [
     ("one-or-all/the-newest-one", "one or all", "the newest one"),
     ("one-or-all/hmm", "one or all", "hmm"),
     ("list-shown/delete-all-of-them", "list shown", "delete all of them"),
+    # Run 4 (2026-12-21). Arch's two rows, counted with no bar (mail
+    # 01MACQPGCJNZB8PCKMD06XQ477): a question with no mark and no opener, as the second
+    # answer on the pick. And issue 2755's read on the other question in this harness.
+    ("pick/do-i-have-anything-due", "pick", "do I have anything due"),
+    ("pick/anything-due-this-week", "pick", "anything due this week"),
+    ("one-or-all/show-my-to-dos", "one or all", "show my to-dos"),
 ]
 # An upper count of model calls a measured turn can make: the handler's own read of the
 # answer, the consult, the classifier, the list turn's selector, the floor (the router
@@ -71,7 +78,34 @@ parser.add_argument("--samples", type=int, default=6)
 parser.add_argument("--out", default=None)
 parser.add_argument("--row", action="append", default=[])
 parser.add_argument("--dry-run", action="store_true")
+parser.add_argument(
+    "--live-set",
+    default=None,
+    help="the live set for the measured turn; default: the set the routing doc records",
+)
 args = parser.parse_args()
+
+LIVE_ENV = "PIPER_INVERSION_LIVE_CATEGORIES"
+# The questions are armed under a token that names no operation, so the lead-up turns'
+# fixed classifier arms them and the consult dispatches nothing. The measured turn runs
+# under a real set. Run 3 (2026-12-21) used the token for the measured turn too, by my
+# mistake, and nothing the router named could be dispatched.
+ARMING_SET = "todos"
+DOCUMENTED_SET = (
+    "read_status,read_referent,read_synthesis,create_todo,create_reminder,read_strategic,"
+    "read_temporal,delete_todo,read_floor,read_floor_2,read_canonical,read_portfolio,"
+    "complete_todo"
+)
+MEASURED_SET = args.live_set or DOCUMENTED_SET
+# What the real router answered for these messages in run 3, so a dry run walks the
+# same code path a paid run will (a dry run that answers "none" to everything proves
+# the "none" path only).
+DRY_ANSWERS = {
+    "show my to-dos": ("operation", "list_todos_query", 0.99),
+    "the newest one": ("clarify", None, 0.95),
+    "what's the oldest one?": ("clarify", None, 0.95),
+    "delete all of them": ("clarify", None, 0.3),
+}
 rows = [r for r in ROWS if not args.row or r[0] in args.row]
 if args.row and len(rows) != len(set(args.row)):
     parser.error(f"unknown row; the rows are: {', '.join(r[0] for r in ROWS)}")
@@ -157,6 +191,17 @@ def _caller():
     return "handler"
 
 
+def _label(switch):
+    """Who asked the router. A handler's own read comes before the consult. A call
+    outside the consult's frames AFTER the consult is the consult's second call
+    (ADR-083 D5), which runs in its own task under ``asyncio.wait_for``: run 3 counted
+    it as a handler read."""
+    who = _caller()
+    if who == "handler" and any(c["caller"] == "consult" for c in switch.router_calls):
+        return "consult-d5"
+    return who
+
+
 def _install(switch, service):
     from services.intent_service import conversational_floor as cf
     from services.intent_service import inversion_router as ir
@@ -164,16 +209,21 @@ def _install(switch, service):
     real_route = ir.route
 
     async def _route(message, session_state=None, **kwargs):
-        if not switch.live or switch.dry:
+        if not switch.live:
             decision = ir.RoutingDecision(
                 outcome="none", operation=None, confidence=0.95, rationale="", args={}
+            )
+        elif switch.dry:
+            outcome, op, conf = DRY_ANSWERS.get(message, ("none", None, 0.95))
+            decision = ir.RoutingDecision(
+                outcome=outcome, operation=op, confidence=conf, rationale="", args={}
             )
         else:
             decision = await real_route(message, session_state, **kwargs)
         if switch.live:
             switch.router_calls.append(
                 {
-                    "caller": _caller(),
+                    "caller": _label(switch),
                     "outcome": decision.outcome,
                     "operation": getattr(decision, "operation", None),
                     "operations": [
@@ -307,6 +357,14 @@ async def _run(out_dir):
     from services.intent_service.workflow_entries import register_default_workflows
 
     register_default_workflows()
+    from services.intent_service.inversion_live import unrecognized_flag_tokens
+    from services.intent_service.inversion_router import derive_routing_grammar
+
+    cats = frozenset(t.strip().upper() for t in MEASURED_SET.split(",") if t.strip())
+    unknown = unrecognized_flag_tokens(cats, derive_routing_grammar())
+    if not cats or unknown:
+        raise SystemExit(f"the measured turn's live set names nothing for: {unknown or 'empty'}")
+    print(f"LIVE SET for the measured turn: {len(cats)} tokens, all recognised.")
     if args.dry_run:
         llm = None
     else:
@@ -327,13 +385,19 @@ async def _run(out_dir):
             cc._conversation_contexts.clear()
             switch.reset()
             sid = f"measure-2746-{uuid4()}"
+            os.environ[LIVE_ENV] = ARMING_SET
             await _lead_up(kind, switch, service, sid)
             assert store.writes == [], store.writes
+            os.environ[LIVE_ENV] = MEASURED_SET
             switch.live = True
             if args.dry_run:
                 from services.shared_types import IntentCategory
 
-                switch.fixed_intent = _fixed(message, "chat", IntentCategory.CONVERSATION)
+                # Run 3's real classifier read "show my to-dos" as STATUS / show_todos.
+                if message == "show my to-dos":
+                    switch.fixed_intent = _fixed(message, "show_todos", IntentCategory.STATUS)
+                else:
+                    switch.fixed_intent = _fixed(message, "chat", IntentCategory.CONVERSATION)
             result = await service.process_intent(message=message, session_id=sid, user_id=USER)
             switch.live = False
             armed = service.workflow_offer_service.peek_pending_offer(sid, user_id=USER)
