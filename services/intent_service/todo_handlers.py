@@ -683,6 +683,16 @@ def grouped_delete_confirm_question(title: str, copies: int, noun: str = "todo")
     return f'Delete one of your {copies} "{title}" {noun_plural(noun)}? (yes/no)'
 
 
+def grouped_delete_decline_line(title: str, copies: int, noun: str = "todo") -> str:
+    """Issue 2761 (CXO's words, 2026-12-21): the "no" to the question above. It was
+    asked about one of several copies, so the decline names the group and its count;
+    before, it said ``the to-do "call mom"`` as if there were one."""
+    return (
+        f'Okay — I won\'t delete any of your {copies} "{title}" {noun_plural(noun)}. '
+        "Nothing has been changed."
+    )
+
+
 def one_copy_result(verb: str, title: str, left: int, due: str = "") -> str:
     """CXO 11-06 08:3x, verbatim: ``Deleted one "review prs". 2 are left on your
     list.`` / ``Marked one "review prs" as done. 2 are still open.`` ``left`` is the
@@ -1886,6 +1896,9 @@ class TodoIntentHandlers:
             # #2219 Gap A (CXO 11-06 08:3x): one copy of a grouped line says the count.
             question = grouped_delete_confirm_question(picked[0].text, len(line), noun)
             bound_ctx[BATCH_DELETE_LINE_COPIES_KEY] = len(line)
+            decline = grouped_delete_decline_line(picked[0].text, len(line), noun)
+        else:
+            decline = _delete_decline_message([t.text for t in picked])
         bound = Intent(
             category=intent.category,
             action=intent.action,
@@ -1911,7 +1924,7 @@ class TodoIntentHandlers:
                     "intent": bound,
                     "summary": f"delete {len(picked)} item(s)",
                 },
-                "decline_message": _delete_decline_message([t.text for t in picked]),
+                "decline_message": decline,
             },
             user_id=principal,
         )

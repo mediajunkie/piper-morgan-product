@@ -66,7 +66,7 @@ each issue before placing. State the denominator when reporting.
 
 ## Older blocks (10-08 through 12-18) trimmed at the 12-19 STOP; the session logs and this file's git history hold them## Now (12-20 STOP fire; carry into 12-21, Monday). The log `dev/2026/12/20/2026-12-20-0633-ppm-code-log.md` holds the day.
 
-- **Plan:** Total 401 = gh 399 (graphql) = heading sum 399. Map v469 `1797887919-0e0d` is the next base_version (12-21: 2745 marked; 2753, 2754, 2755, 2757, 2758 placed).
+- **Plan:** Total 401 = gh 399 (graphql) = heading sum 399. Map v472 `1797891708-8ec6` is the next base_version (12-21: 2745 marked; 2753, 2754, 2755, 2757, 2758 placed).
   - Closed and marked 12-20: 2720, 2722-2724, 2729, 2734-2737, 2739-2744, 2748.
   - Placed 12-20: 2739-2752.
 - **On beta `da2de0a713` (Promotion 74):** 2748's second half, 2744, 2745's clear half. Web's served reads all pass.
