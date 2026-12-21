@@ -108,6 +108,8 @@ logger = structlog.get_logger(__name__)
 # answer turn to THIS module instead of running #1605's ratified inline
 # completion. Never set by the old regex-triggered carrier.
 CLEAR_TODOS_RESOLVER_MARKER = "clear_todos_resolver"
+# Issue 2742 (Arch): set on the record when the verb question has been re-asked once.
+VERB_QUESTION_REASKED_KEY = "verb_question_reasked"
 
 # Context marker threaded onto the re-entered complete_todo/delete_todo
 # Intent so that op's own confirmed-reentry can tell "this mutation was
@@ -240,21 +242,29 @@ def _clear_variant_one_with_set(
     return f"{lead} {variant_one_question(_CLEAR_VERB_LITERAL, _CLEAR_NOUN_LITERAL)}"
 
 
-def _clear_variant_three_question(picked_texts: List[str], left_texts: List[str]) -> str:
+def _clear_variant_three_question(
+    picked_texts: List[str], left_texts: List[str], noun: str = "todo"
+) -> str:
     """CXO ruling point 3: 'You've set 'clear' to mean delete — delete N
     reminders: … Leaving … as is. (yes/no)'. Built from the SAME
     ``_confirm_question`` body ``delete_todo``'s own enumerating confirm
     uses (todo_handlers._delete_confirm_question), lower-cased, because
     this resolver — unlike the old #1605 module — supports carve-outs and
     needs the Leaving line; ``reminder_clear.variant_three_question`` has no
-    such line and is the WRONG function to compose this from."""
+    such line and is the WRONG function to compose this from.
+
+    Issue 2741 (CXO): ``noun`` is the one every confirm uses
+    (``reminder_copy.copy_noun`` over the person's message), so this question and
+    the line after the yes name the item by the same word."""
+    from services.intent_service.reminder_copy import noun_word
     from services.intent_service.todo_handlers import _confirm_question
 
     body = _confirm_question(
         "delete",
         picked_texts,
         left_texts,
-        one_item_template='delete the reminder "{title}"?',
+        one_item_template=f'delete the {noun_word(noun)} "{{title}}"?',
+        noun_kind=noun,
     )
     return f"You've set 'clear' to mean delete — {body}"
 
@@ -641,7 +651,9 @@ async def run_clear_todos(
             # #2318: the delete handler capped the set (#2019) and armed the pick
             # over it; that question stands as asked, never re-worded as a confirm.
             return result
-        question = _clear_variant_three_question(picked_texts, left)
+        from services.intent_service.reminder_copy import copy_noun as _copy_noun
+
+        question = _clear_variant_three_question(picked_texts, left, _copy_noun(original_message))
         if result.requires_clarification and offer_service is not None and session_id:
             armed = offer_service.peek_pending_offer(session_id, user_id=principal)
             if armed is not None:
@@ -884,8 +896,31 @@ async def handle_clear_todos_verb_answer(
         )
         wants_complete = not prose and bool(_rc._COMPLETE_ANSWER_RE.search(message))
         if wants_delete == wants_complete:
-            # Neither claimed, or both (contradictory) — re-ask + re-arm,
-            # keeping the marker so this module keeps claiming the answer turn.
+            # Neither claimed, or both (contradictory).
+            if verdict is AcceptanceVerdict.DECLINE:
+                # Issue 2742 (CXO): "never mind" closes the question with the decline
+                # line; nothing is stored and nothing stays armed.
+                from services.intent_service.reminder_copy import copy_noun, noun_plural
+
+                logger.info("clear_todos_verb_question_declined", session_id=session_id)
+                return {
+                    "message": (
+                        f"Okay — I haven't touched your "
+                        f"{noun_plural(copy_noun(original_message))}. Nothing has been changed."
+                    ),
+                    "intent_data": {
+                        "category": "execution",
+                        "action": _rc.CLARIFY_CLEAR_VERB_WORKFLOW,
+                        "verb_question_declined": True,
+                    },
+                }
+            if payload.get(VERB_QUESTION_REASKED_KEY):
+                # Issue 2742 (Arch): the no-loop release. A second unresolved answer in
+                # a row releases the question, as on every pick; nothing is stored.
+                logger.info("clear_todos_verb_question_released_after_reask", session_id=session_id)
+                return None
+            # Re-ask + re-arm, keeping the marker so this module keeps claiming the
+            # answer turn.
             return _reask_clear_todos_verb_question(payload, intent_service, session_id, user_id)
         value = _rc.VALUE_DELETE if wants_delete else _rc.VALUE_COMPLETE
         target_op = "delete_todo" if wants_delete else "complete_todo"
@@ -978,9 +1013,14 @@ def _reask_clear_todos_verb_question(
     claiming the answer turn on the next try."""
     from services.intent_service import reminder_clear as _rc
 
-    question = "Just so I get it right — for these reminders: mark them done, or delete them?"
+    # Issue 2742 (CXO): the noun the question's lead used, the person's own word.
+    from services.intent_service.reminder_copy import copy_noun, noun_plural
+
+    nouns = noun_plural(copy_noun(payload.get("original_message") or ""))
+    question = f"Just so I get it right — for these {nouns}: mark them done, or delete them?"
     payload = dict(payload)
     payload[CLEAR_TODOS_RESOLVER_MARKER] = True
+    payload[VERB_QUESTION_REASKED_KEY] = True  # issue 2742: one re-ask, then release
     intent_service.workflow_offer_service.set_pending_offer(
         session_id,
         {
