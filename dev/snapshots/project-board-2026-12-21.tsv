@@ -2532,3 +2532,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2751	OPEN	Production	PROD-CONVO - Conversation Reliability	Complete with two numbers and no router targets binds the first number alone	owner:lead		
 2752	OPEN	Production	PROD-CONVO - Conversation Reliability	After a shown list, 'delete all of them' and 'delete to-dos 1 through 12' are read as a to-do's title	owner:lead		
 2753	OPEN	Production	PROD-CONVO - Conversation Reliability	Router keeps the noun 'to-do' inside a delete's name target; pin the gate's reading of both spellings	owner:lead		
+2754	OPEN	Production	PROD-CONVO - Conversation Reliability	A pick's numbered list is not the 'shown list' for the floor or for later positions	owner:lead		
