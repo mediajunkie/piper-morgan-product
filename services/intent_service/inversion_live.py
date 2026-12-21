@@ -667,6 +667,15 @@ def router_none_stands(category: Optional[str], action: Optional[str]) -> Option
     landing = workflows.get(action) if action else None
     if landing is not None and not getattr(landing, "router_visible", True):
         return None
+    # Issue 2547 (Arch, mail 01MA8Q1RRZ31K21C30K5870EZE; the same reasoning as #2132
+    # option (b)): a curated decline key in ``UNWIRED_WRITE_DECLINES`` is a name the
+    # router can never choose (it has no operation), so its NONE is no judgment about
+    # that landing. The decline stands; without this, a live EXECUTION category would
+    # send "raise my cap" to the floor and the fixed line would never be said.
+    from services.intent_service.unwired_writes import UNWIRED_WRITE_DECLINES
+
+    if action and action in UNWIRED_WRITE_DECLINES:
+        return None
     by_op = _category_by_operation(grammar)
     cat_upper = category.upper() if category else None
 

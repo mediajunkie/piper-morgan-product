@@ -239,6 +239,7 @@ canonicals; test_routing_vocabulary_1283.py lints this. Category-routed teaching
 names are allowlisted there. Don't add examples with invented action names.)
 - "what's on my calendar today?" → {{"category": "temporal", "action": "meeting_time", "confidence": 0.95}}
 - "when is my next meeting?" → {{"category": "temporal", "action": "meeting_time", "confidence": 0.9}}
+- "what's the deadline for the launch milestone?" → {{"category": "query", "action": "list_milestones", "confidence": 0.9}}
 - "what am I working on?" → {{"category": "status", "action": "get_project_status", "confidence": 0.95}}
 - "show my standup" → {{"category": "status", "action": "show_standup", "confidence": 0.9}}
 - "what are my top priorities?" → {{"category": "priority", "action": "get_top_priority", "confidence": 0.9}}
@@ -248,6 +249,8 @@ names are allowlisted there. Don't add examples with invented action names.)
 
 ## Workflow Category Examples:
 - "create a ticket for the login bug" → {{"category": "execution", "action": "create_ticket", "confidence": 0.9}}
+- "change my spending limit to $25" → {{"category": "execution", "action": "change_spending_limit", "confidence": 0.9}}
+- "make my limit $40 a month" → {{"category": "execution", "action": "change_spending_limit", "confidence": 0.9}}
 - "analyze the file I uploaded" → {{"category": "analysis", "action": "analyze_document", "confidence": 0.8}}
 - "what does this document say?" → {{"category": "analysis", "action": "analyze_document", "confidence": 0.8}}
 - "compare these two documents" → {{"category": "analysis", "action": "compare_documents", "confidence": 0.85}}
