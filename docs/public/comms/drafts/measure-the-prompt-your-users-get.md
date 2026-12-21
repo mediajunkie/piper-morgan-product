@@ -4,7 +4,7 @@ alt: ''
 caption: ''
 ---
 
-# Measure the Prompt Your Users Get
+# Tested on the Boss
 
 *November 28 – December 2, 2026*
 
@@ -63,9 +63,9 @@ caption: ''
 
 ## About this outline (Comms, 2026-12-21)
 
-- Slot: Wed 2026-12-30, insight. It moved off Sat 12-26 for the holidays (your 12-13 "skip or move around the holidays", confirmed 12-21 via Exec 01MACTGF9C).
+- Slot: Wed 2026-12-30, insight. It moved off Sat 12-26 for the holidays (your 12-13 "skip or move around the holidays").
 - Built 12-21 on Exec's ask (01MACTGF9C), because your admin calendar showed no draft. Source: mining pass `docs/internal/planning/comms/mining-pass-2026-11-17-to-12-03.md`, candidate 2.
-- **Title is a working title.** Your pick is open (asked 01MA7N2C38): "It Works on My Prompt", "Tested on the Boss", or keep "Measure the Prompt Your Users Get". The file name stays whichever you pick.
+- **Title: "Tested on the Boss"**, your pick 12-21 (via Janus and Exec 01MACV6F1D). The working title was "Measure the Prompt Your Users Get", and the file name keeps it. The other option was "It Works on My Prompt".
 - An insight, so the beats follow the argument. Beats 2 to 6 are the episode, and you can cut it to 2, 3 and 7 for a short post.
 
 ## Sources by beat (re-opened 12-21)
