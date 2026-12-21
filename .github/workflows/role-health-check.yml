@@ -147,7 +147,7 @@ jobs:
               '### Staff / PM-paired\n\n' +
               '| Role | Cycle live? | Carry-fwd/log current? | Briefing content-current? | Protocol / cycle-era drift | Drift Risk | Notes |\n' +
               '|------|-------------|------------------------|---------------------------|----------------------------|------------|-------|\n' +
-              '| PA (Piper Alpha) | | | | | | |\n\n' +
+              '| PA (Piper Zero, formerly Piper Alpha) | | | | | | |\n\n' +
               '### Off-cycle by design (expected-absent — absence is NOT drift)\n\n' +
               '| Role | Briefing Content-Current? | Channel Health | Notes |\n' +
               '|------|---------------------------|----------------|-------|\n' +
