@@ -50,6 +50,7 @@ xian, 12-13: "let's just make sure whenever doesn't become a graveyard." The rol
 - CXO and Web unacked backlogs: CIO's mail4 archive under HOST's conditions; CXO may use my filter (01M9M1J9XE).
 - Arch reads Lead's 1576 pin change (an assertion change).
 - 2655 held on its branch until after Sunday's promotion (Lead).
+- Memory index bytes (12-20): CIO owns it (01MABHNV8G). The generator change on `cio/memory-index-prefix` waits on Arch's review, with a HOST read. CIO brings the lasting choice (merge memories, or the per-type split) to Exec for xian when headroom falls under 1,500 B or by 2027-01-25, whichever comes first. If it hasn't arrived by 01-25, ask CIO.
 
 ## Last on the topic list (xian 12-12)
 - Which seats mostly react to mail and what backlog each could pick up; PZ's next MCP and plugin steps. Bring a per-seat read: last real work, open standing items, next steps.

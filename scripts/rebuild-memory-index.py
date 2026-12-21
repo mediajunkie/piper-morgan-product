@@ -113,10 +113,12 @@ out.append("# Memory index — Piper Morgan cohort (pipermorgan.ai / Amber)")
 # our hooks — HOST verified 2026-07-30). This header is the ONLY counterweight that
 # reaches an agent in the same breath as the pressure. Do not trim it for headroom.
 out.append(
-    f"**{len(files)} memories on disk.** `<slug>` IS the filename — open `<slug>.md` here. "
-    "Entries whose slug already says what they hold are PACKED several per line (slug-only, "
-    "` · `-separated); only terse slugs carry a description line. Generated from the actual "
-    "directory listing, never from a prior index."
+    f"**{len(files)} memories on disk.** Each entry is a filename without its section's type "
+    "prefix: under Feedback, `x` is `feedback_x.md` in this folder. "
+    "Entries whose name already says what they hold are PACKED several per line (name-only, "
+    "` · `-separated); only terse names carry a description line. Generated from the actual "
+    "directory listing, never from a prior index. **After saving a memory, run "
+    "`python3 scripts/rebuild-memory-index.py` from any worktree instead of hand-adding a line.**"
 )
 out.append(
     "🛑 **NEVER DELETE A MEMORY TO MAKE THIS FILE FIT.** This index is a **generated artifact**; "
@@ -169,11 +171,27 @@ for t in TYPE_ORDER:
     if t not in buckets:
         continue
     rows = sorted(buckets[t])
-    out.append(f"## {TYPE_HEADING[t]} ({len(rows)})")
+    # ── Type prefix dropped under its own heading (CIO, 2026-12-20, on Lead's 01MABHBVWR:
+    # the index went over Pard's byte cap at 25,867B; bytes, not lines, now bind — 135 of
+    # 200 lines). Every typed memory's filename starts with `<type>_`, so the heading
+    # carries the prefix once and each entry drops it: ~9 bytes x ~300 entries = ~3KB,
+    # with no word of any entry lost. A name that doesn't start with its section's prefix
+    # keeps its full name, so nothing is ever unopenable. The packing criterion still
+    # counts words of the FULL stem, so this change moves no entry between packed and
+    # described. Reversible: revert this block and re-run.
+    pre = f"{t}_"
+
+    def short(stem, pre=pre):
+        return stem[len(pre) :] if stem.startswith(pre) else stem
+
+    head = f"## {TYPE_HEADING[t]} ({len(rows)})"
+    if t != "(untyped)":
+        head += f" — open `{pre}<entry>.md`"
+    out.append(head)
     described = [(n, d) for n, d in rows if len(n[:-3].split("_")) < SELF_DESC_WORDS]
-    packed = [n[:-3] for n, _ in rows if len(n[:-3].split("_")) >= SELF_DESC_WORDS]
+    packed = [short(n[:-3]) for n, _ in rows if len(n[:-3].split("_")) >= SELF_DESC_WORDS]
     for name, desc in described:
-        out.append(f"- {name[:-3]} — {desc}")
+        out.append(f"- {short(name[:-3])} — {desc}")
     for i in range(0, len(packed), PACK_PER_LINE):
         out.append("- " + " · ".join(packed[i : i + PACK_PER_LINE]))
 
@@ -221,6 +239,18 @@ if breaches:
 # the answer is always "it matches now." A detector that fixes what it measures
 # cannot report. (Concretely: this is how Comms's hand-compacted header was found on
 # 2026-07-30 — by accident, mid-rebuild, one turn before the fix erased the symptom.)
+# ── --out PATH: render to another file (for review) and touch nothing in the pool.
+if "--out" in sys.argv:
+    _i = sys.argv.index("--out") + 1
+    if _i >= len(sys.argv):
+        raise SystemExit("--out needs a path: rebuild-memory-index.py --out PATH")
+    out_path = Path(sys.argv[_i])
+    out_path.write_text(body, encoding="utf-8")
+    print(
+        f"rendered to {out_path}: {len(files)} entries, {n_bytes:,} bytes, {n_lines} lines [guard convention]"
+    )
+    raise SystemExit(0)
+
 if "--check" in sys.argv:
     target = MEMDIR / "MEMORY.md"
     current = target.read_text(encoding="utf-8") if target.exists() else ""
