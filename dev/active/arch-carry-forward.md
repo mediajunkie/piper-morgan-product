@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-21 06:28
+last_updated: 2026-12-21 09:31
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,14 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+
+**12-21 09:27 (WORK), supersedes the START block where they differ:**
+- **E + clarify ending + 2755** on `lead/2746-none-ends` `824ed238f8`: Arch PASS (01MACSTNBX), HOST PASS (01MACSK3FZ). They land after **run 4** meets its bars (GO given, cap $1.30). I judge the ACTUAL.
+- **2757** (PPM): clear's verb question marks at its RELEASE; the grouped confirm gets a `read_op_claims_turn` read. Follow-up commits, measured in the next whole-turn run.
+- **2754:** a pick's list is the shown list for the floor's view. Write positions wait for a served read.
+- **2747 p2 candidate 4:** candidate 2's rules plus CXO's positive sentence, and the view carries `created_at` ("newest" means created, per CXO). Bars unchanged.
+- **2752 served** (`3592bc9f85`); its turn 2 arming over the set is safe. **2758:** part a fails closed when labels are duplicated (ahead of the run-4 landings); part b groups before the cap (01MACTF7TX).
+- D5 accepting `all` for delete_todo is approved in principle; it rides the next router PLANNED.
 
 **12-21 06:27 (START), the current state (12-20 STOP block, re-verified with gh):**
 - **Beta serves `da2de0a713`:** 2582 family 2, 2748 (both halves), 2744, the 2745 clear half, 2746 p1. Web's served reads pass; 1191 sessions with 0 loop mismatches.
