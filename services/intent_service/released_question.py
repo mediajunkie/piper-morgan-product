@@ -39,6 +39,7 @@ logger = structlog.get_logger(__name__)
 RELEASE_LINE = "I've let that question go. Nothing has been changed."
 
 _released_this_turn: ContextVar[bool] = ContextVar("released_question_this_turn", default=False)
+_ends_in_code: ContextVar[bool] = ContextVar("released_question_ends_in_code", default=False)
 
 
 def note_released() -> None:
@@ -47,11 +48,101 @@ def note_released() -> None:
     _released_this_turn.set(True)
 
 
+def note_ends_in_code() -> None:
+    """Called beside ``note_released`` by a question whose released turn code always
+    ends when the turn reaches the floor, whatever the router answered. Arch's ruling
+    for the one-or-all question (mail 01MABGMVJQ000ZRXC8DWB506PP), on three measured
+    wordings: told the question was closed, the floor model still offered another way
+    to answer it (0 of 6 on 2026-12-21). A fact only, as the release mark is: no
+    argument. A message the router routes to an operation never reaches the floor, so
+    this ends nothing there."""
+    _ends_in_code.set(True)
+
+
+def released_this_turn() -> bool:
+    """Read the turn's mark WITHOUT clearing it. ``apply_release_line`` takes it at the
+    end of the turn; the floor only looks."""
+    return _released_this_turn.get()
+
+
+def armed_turn(pending_offer: Any, dropped_for_principal: bool) -> bool:
+    """Issue 2746, Arch's option E: what the live router consult is told about this
+    turn's pending question. The consult stands down on a turn that popped a pending
+    question, so that it does not read an answer as a new ask. Once a handler has
+    released that question there is none left to answer, and the message is routed like
+    any other. An offer dropped because it belonged to someone else still stands down."""
+    if dropped_for_principal:
+        return True
+    return pending_offer is not None and not released_this_turn()
+
+
+def _router_asked_for_nothing() -> bool:
+    """Did the live router name no operation for this turn's message? Read from the
+    turn's own routing record (a peek, never a take), as
+    ``inversion_live.router_none_stands`` reads it. True for "none" at or above the
+    dispatch threshold, and for "clarify" at any confidence: a clarify is the router
+    saying it cannot tell which operation is meant, so there is no threshold for it to
+    clear. No record, a routed turn, a refusal, an error, an operation that was not
+    dispatched, a sub-threshold "none": False."""
+    try:
+        from services.intent_service.inversion_live import (
+            live_min_confidence,
+            peek_live_route_provenance,
+        )
+
+        record = peek_live_route_provenance()
+        if record is None or record.routed_live:
+            return False
+        if record.reason == "router_clarify":
+            return True
+        if record.reason != "router_none":
+            return False
+        return record.confidence is not None and record.confidence >= live_min_confidence()
+    except Exception as e:  # silent-ok: logged; the floor answers as it would have
+        logger.warning("released_question_router_read_failed", error=type(e).__name__)
+        return False
+
+
+def released_turn_tail(session_id: Optional[str] = None) -> Optional[str]:
+    """Issue 2746 part 2 (Arch's ruling, mail 01MABEFYATVTJGAD5MRDKXB8G4; CXO's words,
+    mail 01MABEHC2A8CG5CX4Q98GWS072). Called once by the floor before it does anything.
+
+    A turn that released the one-or-all question ends here whatever the router said
+    (``note_ends_in_code``). For every question: a turn that released it AND whose
+    message the router answered "none" or "clarify" ends here too. "clarify" joined on
+    2026-12-21 (Arch, mail 01MACN0K3S0V87K1EDRD6Z25PD; CXO, mail
+    01MACMXG0W9GBMNJP110EYDH1M): on three measured runs the floor model, told the
+    question was closed, still asked it again or offered another way to answer it
+    (pick 1 of 6 clean, clear's verb question 0 of 6, one or all 0 of 6). A released
+    turn the router answers "none" asks for nothing: the router decided that (ADR-080), and the question being closed is
+    code's fact. So code ends the turn and the floor model is not called, which is the
+    one sure way it cannot ask the closed question again or promise to carry it out
+    (measured 2026-12-20: with a fact in its context it still did both). Returns the
+    sentence that follows the release line, or None when the floor should answer: no
+    release this turn, or the router named an operation that was not dispatched,
+    refused, failed or was not asked. An operation the router names is dispatched
+    before the floor is reached, so it never comes here.
+
+    The sentence is the one already ruled for a rewritten confirm (issue 2729), so
+    there is no new voice. ``apply_release_line`` puts the release line in front of it
+    as it does for any floor reply. Reads no word of the message. Never raises."""
+    if not released_this_turn():
+        return None
+    if not (_ends_in_code.get() or _router_asked_for_nothing()):
+        return None
+    from services.intent_service.unarmed_offer import CONFIRM_REWRITE_PLAIN
+
+    logger.info("released_turn_ended_in_code", session_id=session_id)
+    return CONFIRM_REWRITE_PLAIN
+
+
 def take_released() -> bool:
     """Read the turn's mark and clear it."""
     released = _released_this_turn.get()
     if released:
         _released_this_turn.set(False)
+    if _ends_in_code.get():
+        _ends_in_code.set(False)
     return released
 
 

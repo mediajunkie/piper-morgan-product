@@ -331,6 +331,7 @@ def test_the_mark_carries_the_fact_only():
     import inspect
 
     assert list(inspect.signature(rq.note_released).parameters) == []
+    assert list(inspect.signature(rq.note_ends_in_code).parameters) == []
     assert rq.take_released() is False
 
 

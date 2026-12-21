@@ -36,7 +36,7 @@ from uuid import UUID
 
 import structlog
 
-from services.intent_service.released_question import note_released
+from services.intent_service.released_question import note_ends_in_code, note_released
 
 logger = structlog.get_logger(__name__)
 
@@ -284,6 +284,7 @@ async def handle_todo_group_line_turn(
     if payload.get("line_reasked"):
         logger.info("todo_group_line_release_after_reask", session_id=session_id)
         note_released()  # issue 2746
+        note_ends_in_code()  # this question's released turn ends in code (Arch)
         return None  # second unresolved answer in a row: release, no loop
 
     question = _rearm(offer_service, session_id, user_id, payload, reasked=True)
@@ -397,6 +398,7 @@ async def _overdue_answer(
         # The no-loop rule: a second unresolved answer in a row releases.
         logger.info("todo_group_line_release_after_reask", session_id=session_id)
         note_released()  # issue 2746
+        note_ends_in_code()  # this question's released turn ends in code (Arch)
         return None
     question = _rearm(
         intent_service.workflow_offer_service, session_id, user_id, payload, reasked=True
