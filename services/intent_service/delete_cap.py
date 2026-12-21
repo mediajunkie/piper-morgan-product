@@ -38,6 +38,10 @@ from typing import Any, Optional, Sequence
 # module) once soft delete + undo is live (issue 2021).
 DELETE_CAP = 1
 
+# Issue 2744 (CXO): the capped reply lists ten rows at most, as every other list; the
+# rest are counted in "…and N more.". The recorded numbered list is the rows shown.
+CAPPED_LIST_ROWS = 10
+
 # intent_data marker on every capped turn (observability; tests pin it).
 DELETE_CAPPED_FLAG = "delete_capped"
 
@@ -57,15 +61,17 @@ def capped_delete_reply(
     list showed it, ``"review prs" (×3)``; 1 or absent shows no count."""
     # Issue 2655 (CXO 2026-12-12): ``noun`` is a key; the word a person reads comes
     # from ``noun_word`` ("to-do", with the hyphen).
-    from services.intent_service.reminder_copy import noun_word
+    from services.intent_service.reminder_copy import noun_word, overflow_line
 
     word = noun_word(noun)
     counts = list(copies) if copies is not None else [1] * len(texts)
+    shown = list(zip(texts, counts))[:CAPPED_LIST_ROWS]
     lines = [f"I can delete one {word} at a time for now. You asked about these:"]
     lines += [
-        f'{i}. "{text}"' + (f" (×{n})" if n > 1 else "")
-        for i, (text, n) in enumerate(zip(texts, counts), 1)
+        f'{i}. "{text}"' + (f" (×{n})" if n > 1 else "") for i, (text, n) in enumerate(shown, 1)
     ]
+    if len(texts) > len(shown):  # issue 2744
+        lines.append(overflow_line(len(texts) - len(shown)))
     # Blank line before the instruction: the chat page renders Markdown, and a
     # line straight after a list item would render inside it (#2002).
     # #2318 (CXO 11-07 11:05): with nothing armed the reply asks nothing; it ends on a
@@ -91,5 +97,9 @@ def remember_capped_list(
     from services.intent_service.todo_handlers import TodoIntentHandlers
 
     TodoIntentHandlers._remember_numbered_list(
-        session_id, principal, kind, [str(i) for i in ids], list(texts)
+        session_id,
+        principal,
+        kind,
+        [str(i) for i in ids][:CAPPED_LIST_ROWS],  # issue 2744: the rows shown
+        list(texts)[:CAPPED_LIST_ROWS],
     )
