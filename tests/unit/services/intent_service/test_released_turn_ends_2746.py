@@ -119,6 +119,31 @@ def test_a_clarify_with_no_release_ends_nothing():
     assert rq.released_turn_tail("s") is None
 
 
+def test_the_marks_do_not_outlive_a_turn_that_never_reached_the_floor():
+    """HOST's condition (mail 01MACQQVBV9QHB2P420XBVD2P7): a turn that set the marks
+    and dispatched an operation never reaches the floor. ``apply_release_line`` runs on
+    every turn with a reply and clears all three, so a later turn in the same context
+    inherits none of them."""
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    rq.note_released()
+    rq.note_ends_in_code()
+    rq.note_read_claimed("list_todos_query")
+    result = SimpleNamespace(
+        message="Done.", intent_data={"category": "execution", "action": "delete_todo"}
+    )
+
+    rq.apply_release_line(MagicMock(), result, "s", "u")
+
+    assert result.message == "Done."  # a write: no release line
+    assert rq.released_this_turn() is False
+    assert rq.armed_turn({"kind": "any"}, False) is True  # the read-claim mark is gone
+    rq.note_released()  # a later release that is not the one-or-all question
+    il.publish_live_route_provenance(_record(reason="router_refused"))
+    assert rq.released_turn_tail("s") is None  # the code-ending mark is gone
+
+
 def test_a_failed_router_read_sends_the_turn_to_the_floor(monkeypatch):
     def boom():
         raise RuntimeError("no record store")
