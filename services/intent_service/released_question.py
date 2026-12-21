@@ -89,6 +89,13 @@ def note_read_claimed(operation: Optional[str]) -> None:
         logger.warning("open_question_read_claim_mark_failed", error=type(e).__name__)
 
 
+def read_claimed_this_turn() -> bool:
+    """Read the READ mark WITHOUT clearing it. Issue 2757: the grouped delete confirm
+    looks at it to decide whether its closing is said (it calls ``note_released``
+    beside the mark, and only then)."""
+    return _read_claimed.get()
+
+
 def released_this_turn() -> bool:
     """Read the turn's mark WITHOUT clearing it. ``apply_release_line`` takes it at the
     end of the turn; the floor only looks."""

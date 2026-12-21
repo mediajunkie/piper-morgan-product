@@ -99,7 +99,7 @@ from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 
 import structlog
 
-from services.intent_service.released_question import note_released
+from services.intent_service.released_question import note_read_claimed, note_released
 from services.intent_service.reminder_copy import kind_words, overflow_line, paragraph_line
 
 logger = structlog.get_logger(__name__)
@@ -872,6 +872,11 @@ async def handle_clear_todos_verb_answer(
             claimed_action=consult.operation,
             confidence=consult.confidence,
         )
+        # Issue 2757 (Arch 01MACSTNBXS8ES0HTPJEDX462Z): the operation the router named
+        # took the turn from the verb question. When it is a registered READ the turn
+        # is marked, so the live consult runs and the READ is dispatched (issue 2755's
+        # mechanism). A write or an unregistered name is not marked.
+        note_read_claimed(consult.operation)
         return None
 
     refined_ids, refined_texts = ids, texts

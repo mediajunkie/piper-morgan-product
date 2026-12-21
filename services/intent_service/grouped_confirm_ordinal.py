@@ -32,7 +32,11 @@ import structlog
 
 from services.intent_service.destructive_confirm import DESTRUCTIVE_CONFIRM_KIND
 from services.intent_service.overdue_copy_complete import COMPLETE_COPY_KIND
-from services.intent_service.released_question import note_released
+from services.intent_service.released_question import (
+    note_read_claimed,
+    note_released,
+    read_claimed_this_turn,
+)
 from services.intent_service.todo_line_pick import GROUP_LINE_KIND
 
 logger = structlog.get_logger(__name__)
@@ -81,6 +85,76 @@ async def handle_group_answer_turn(
         user_id=user_id,
         intent_service=intent_service,
     )
+
+
+async def _mark_a_read_that_takes_the_turn(
+    pending_offer: Dict[str, Any],
+    message: str,
+    session_id: Optional[str],
+    user_id: Optional[str],
+    intent_service: Any,
+) -> None:
+    """Issue 2757 (Arch 01MACSTNBXS8ES0HTPJEDX462Z). A grouped delete confirm is
+    dropped by any answer that is not yes, no, a question about state or an ordinal:
+    the pending offer was cleared at the top of the turn and no branch stores it back.
+    No router was asked, so a READ in that answer ("show my to-dos") was written by
+    the conversation model, because the live consult stands down on a turn that
+    popped a question.
+
+    Here the same reads-only check the four question handlers make is made for that
+    dropped answer. A registered READ marks the turn (issue 2755's mechanism) and the
+    live consult then dispatches it, and the reply starts with the release line (CXO).
+    Nothing else changes: the confirm is still dropped, nothing is stored, and a write
+    the router names is not marked.
+
+    The router is not asked for an answer the acceptance seam reads as yes, no or a
+    question about state, nor for one the pre-classifier claims."""
+    from services.intent_service.acceptance import (
+        AcceptanceVerdict,
+        declared_axes_for_workflow,
+        evaluate_acceptance,
+    )
+    from services.shared_types import EffectClass
+
+    axes = declared_axes_for_workflow(pending_offer.get("workflow_type"))
+    verdict = evaluate_acceptance(
+        message,
+        effect=axes[0] if axes else EffectClass.DESTRUCTIVE,
+        outwardness=axes[1] if axes else None,
+        armed_question=pending_offer.get("question"),
+    )
+    if verdict in (
+        AcceptanceVerdict.ACCEPT,
+        AcceptanceVerdict.DECLINE,
+        AcceptanceVerdict.STATE_QUESTION,
+    ):
+        return
+    from services.intent_service.pre_classifier import PreClassifier
+
+    if PreClassifier.pre_classify(message) is not None:
+        return
+    from services.intent_service.inversion_live import (
+        read_op_claims_turn,
+        registry_category_for,
+    )
+
+    read_op = await read_op_claims_turn(
+        message,
+        session_id=session_id,
+        user_id=user_id,
+        intent_service=intent_service,
+        carrier_category=registry_category_for("delete_todo"),
+    )
+    if read_op is not None:
+        logger.info("grouped_confirm_command_released", claimed_action=read_op)
+        note_read_claimed(read_op)  # issue 2757
+        if read_claimed_this_turn():
+            # CXO (mail 01MAD1CT94ZX875GW0ADBHREAZ): a destructive yes/no closed by a
+            # read says so, so a later bare "yes" is not read as answering it. Arch's
+            # mechanism (mail 01MAD22N5C47SMQKZFYC4AWSYC): the release mark beside the
+            # READ mark, on this question only, so ``apply_release_line`` says the
+            # line it already says. A write leaves the READ mark unset: no release.
+            note_released()
 
 
 # Set on the re-stored record after one past-size ordinal (the no-loop release).
@@ -198,6 +272,10 @@ async def handle_grouped_confirm_ordinal_turn(
         return None  # Arch (d): a record without the ids binds nothing by ordinal
     position = ordinal_only_position(message)
     if position is None:
+        # Issue 2757: a READ in the dropped answer is marked for the live consult.
+        await _mark_a_read_that_takes_the_turn(
+            pending_offer, message, session_id, user_id, intent_service
+        )
         return None  # Arch (c): the release stays
     if position == -1:
         position = len(copy_ids) - 1
