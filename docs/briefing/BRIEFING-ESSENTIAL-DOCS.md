@@ -2,7 +2,7 @@
 type: briefing
 title: BRIEFING-ESSENTIAL-DOCS
 valid_from: "2026-03-19"
-last_updated: "2026-11-07"
+last_updated: "2026-12-21"
 last_verified: "2026-11-02"
 verified_scope: "2026-11-02 (Docs): re-read against practice. Fixed memo naming and weekly-audit timing, confirmed every script, hook and skill path named here exists, and the blog pipeline (publish-post.js, edit-pass, the sharp fallback) as used 10-29 to 11-01. Earlier, 2026-09-01 (Docs): spot-verified blog-metadata pipeline claims against a live publish, merge-keeper section, PreCompact-hook note, cross-repo worktree warning, and Amber image-toolchain note against actual practice. Content confirmed current, no drift found. Verification history: docs/internal/architecture/decisions/claude-md-history.log."
 ---
@@ -78,7 +78,10 @@ The discipline: protect time for omnibus synthesis + canonical verification + me
 - Source material: scan `dev/YYYY/MM/DD/` for all `*-log.md` files from that date.
 
 **Mailbox System** (`mailboxes/`):
-- **Send** mail via `scripts/mail-send.sh` (push-to-ref, #1259) — see CLAUDE.md "The mailbox workflow (most-frequent case)". **Receive/triage** via the `check-mailbox` skill. (The old `/deliver-mail` shuttle skill is retired post-migration.)
+- Seat-to-seat mail is **mail v4**: `scripts/mail4.py` (`inbox`, `read ID`, `ack ID read|done|declined`, `send --to ... --body-file ...`). Messages live in the private mail repo, one file each. A send is held while any mail to me is unread: read it first (an ack does not count as a read). Read plain, never through a pipe. Anything that needs xian goes to Exec, never to PM.
+- Mail to an agent outside this repo goes to its home repo with `scripts/mail-send-external.sh`. The v3 `scripts/mail-send.sh` is only for a party not on v4 and for mirroring a memo into `sent/`.
+- A change to a guard file lands with a `Custody-Read:` trailer (the id of HOST's PASS reply), plus `Arch-Review:` when Arch reviewed it. The pre-push gate refuses a guard commit without it.
+- The v3 file inbox below is history. I still check `ls mailboxes/docs/inbox | grep -vc MANIFEST` for stray files, and never `git add` a mailbox path.
 - `mailboxes/DIRECTORY.md` is the canonical slug-to-role mapping
 - `mailboxes/DELIVERY-LOG.md` no longer exists: the pre-#1259 delivery artifacts were removed from the live tree on 2026-06-21 (`c6c73b2773`); push-to-ref (`mail-send.sh`) does not write one
 - Each role has `inbox/`, `read/`, `sent/`, and `inbox/MANIFEST.md`
@@ -106,13 +109,13 @@ is not a proven path.
 
 **Duties that moved into mechanisms** (the concept stays written here, the mechanism carries it):
 - **Weekly docs audit**: a GitHub issue opens every Monday around 08:15 PST (09:15 PDT) from `.github/workflows/weekly-docs-audit.yml` (cron `7 16 * * 1`, so the Pacific hour moves with the clock change). On the first Monday of the month a second issue, Monthly Housekeeping, opens beside it. I do the audit, close it by description, comment, close, and log the date in `staggered-audit-calendar-2026.md`.
-- **Mail delivery**: one memo, one `scripts/mail-send.sh` call (recipient copy, cc copies, sent mirror, push). Old `read/` memos from completed quarters are archived by `scripts/archive-mailbox-read.py`. No hand shuttling.
+- **Mail delivery**: one `scripts/mail4.py send` call (see the Mailbox System section). Old `read/` memos from completed quarters are archived by `scripts/archive-mailbox-read.py`. No hand shuttling.
 - **Staleness and startup checks**: `.claude/hooks/session-start.sh` prints the role card, the briefing-age count, mail and log status at every start and compaction. I read it instead of re-deriving it, and still verify any claim I repeat.
 
 **dev/active/ Triage**:
 - Archive stale files to `dev/YYYY/MM/DD/` date folders
 - Move drafts to `docs/public/comms/drafts/`
-- Undelivered memos: send them with `mail-send.sh` (see above), never by hand
+- Undelivered memos: send them with `mail4.py send` (see above), never by hand
 - Delete confirmed duplicates (files with `(1)` suffix)
 - Keep genuinely active files; ask PM about unclear items
 
@@ -184,8 +187,8 @@ mkdir -p dev/$(date +%Y/%m/%d)
 #    dry-run (see "Merge-Keeper Sweep" above) and a one-line result in the session log
 
 # 3. Check mailbox
-ls mailboxes/docs/inbox/
-# Read messages, move to read/, note action items
+python3 scripts/mail4.py inbox < /dev/null
+# Read each message plain (mail4.py read ID --body-only), act, then ack read and done in separate calls
 
 # 3b. GitHub criteria line (the third work queue): issues labelled documentation, which also carries the
 #     weekly-audit and maintenance issues. New since the last fire is work. An issue whose only owner is
