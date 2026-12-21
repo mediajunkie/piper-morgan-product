@@ -51,6 +51,7 @@ from uuid import UUID
 import structlog
 
 from services.domain.models import Intent
+from services.intent_service.released_question import note_released
 from services.shared_types import IntentCategory
 
 logger = structlog.get_logger(__name__)
@@ -1103,6 +1104,7 @@ async def handle_delete_todo_pick_turn(
         # second unresolved answer releases (the pick's convention below).
         if payload.get("pick_reasked"):
             logger.info("complete_todo_pick_multi_release_after_reask", session_id=session_id)
+            note_released()  # issue 2746
             return None
         intent_service.workflow_offer_service.set_pending_offer(
             session_id,
@@ -1191,6 +1193,7 @@ async def handle_delete_todo_pick_turn(
     if label_status == "collision":
         if payload.get("pick_reasked"):
             logger.info("delete_todo_pick_collision_release_after_reask", session_id=session_id)
+            note_released()  # issue 2746
             return None
         question = _collision_question(label_idx or 0)
         intent_service.workflow_offer_service.set_pending_offer(
@@ -1496,6 +1499,7 @@ async def handle_delete_todo_pick_turn(
 
     if payload.get("pick_reasked"):
         logger.info("delete_todo_pick_release_after_reask", session_id=session_id)
+        note_released()  # issue 2746
         return None  # second unresolved turn in a row — release, no loop
 
     from services.intent_service.reminder_clear import none_overdue as _none_overdue

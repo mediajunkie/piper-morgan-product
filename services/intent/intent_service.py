@@ -76,6 +76,7 @@ from services.intent_service.not_performed import (
 )
 from services.intent_service.orchestrator import IntentOrchestrator
 from services.intent_service.pre_classifier import MultiIntentResult
+from services.intent_service.released_question import apply_release_line
 from services.intent_service.shown_issue import (
     LEDGER_UNREADABLE,
     REFERENT_READ_FAILED_LINE,
@@ -1656,9 +1657,7 @@ class IntentService:
             # #2209: the milestone pick's no-match marker never outlives the
             # turn, whichever way the turn ended.
             from services.intent_service.milestone_pick import clear_no_match_marker
-            from services.intent_service.repo_clarification import (
-                clear_unbound_analysis_answer,
-            )
+            from services.intent_service.repo_clarification import clear_unbound_analysis_answer
 
             clear_no_match_marker(self, effective_session_id)
             # #2270: a note that never reached the floor (a rail op answered) is dropped.
@@ -1723,6 +1722,7 @@ class IntentService:
             # done" resolves against the stored turn; a reloaded conversation keeps them).
             # #2233: the due-reminder line, placed by code after the answer on the
             # declared ops only (DUE_REMINDER_LINE_OPS); best-effort, never blocks.
+            apply_release_line(self, result, effective_session_id, effective_user_id)  # issue 2746
             try:
                 from services.intent_service.due_reminder_line import due_reminder_line
 

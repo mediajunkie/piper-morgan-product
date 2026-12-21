@@ -76,6 +76,7 @@ from uuid import UUID
 
 import structlog
 
+from services.intent_service.released_question import note_released
 from services.shared_types import EffectClass
 
 logger = structlog.get_logger(__name__)
@@ -2239,6 +2240,7 @@ async def _handle_pick_target_turn(
 
     if payload.get("pick_target_reasked"):
         logger.info("reminder_clear_pick_target_release_after_reask", session_id=session_id)
+        note_released()  # issue 2746
         return None  # second unresolved turn in a row — release, no loop
 
     names = ", ".join(f"'{t}'" for t in texts)
