@@ -108,6 +108,41 @@ def released_turn_tail(session_id: Optional[str] = None) -> Optional[str]:
     return CONFIRM_REWRITE_PLAIN
 
 
+# Issue 2746 part 2 (Arch, mail 01MAB3Y0PWM4JQH5KZDFK2J6R0, point 2): when the released
+# message reaches the conversational floor, the floor's context carries one code-written
+# fact: the question was released and is not open. Served 2026-12-20 on beta: after the
+# line "I've let that question go", the floor wrote the closed question again ("Pick a
+# number ... and I'll delete it."; "Mark it done, or delete it - which do you want?").
+# Model input, measured under rule 7 before it landed.
+RELEASED_FACT_KEY = "question_released_this_turn"
+# CXO's third wording, whole (mail 01MABGPASVE1QY69PEFRVS2M7W). A change to it is CXO's.
+RELEASED_FACT = (
+    "- The question above was closed. Do not mention it, do not restate its choices, do "
+    "not offer another way to answer it (by position, by number or by name), and do not "
+    "offer to carry it out. Answer only what the person's latest message asks. If it "
+    "does not ask for anything you can answer, say you are not sure what they mean, and "
+    "stop there. Do not end with a question or an offer."
+)
+
+
+def with_released_fact(ctx: Any) -> Any:
+    """Called once by the floor before it writes its prompt. Returns ``ctx`` with the
+    fact added to a COPY of its domain context when this turn released a question.
+    Reads the turn's mark only; reads no word of the message. Never raises."""
+    import dataclasses
+
+    try:
+        if not released_this_turn():
+            return ctx
+        domain = getattr(ctx, "domain_context", None)
+        merged = {**(domain if isinstance(domain, dict) else {}), RELEASED_FACT_KEY: True}
+        logger.info("released_question_fact_attached", session_id=getattr(ctx, "session_id", None))
+        return dataclasses.replace(ctx, domain_context=merged)
+    except Exception as e:  # silent-ok: logged; the floor answers without the fact
+        logger.warning("released_question_fact_failed", error=type(e).__name__)
+        return ctx
+
+
 def take_released() -> bool:
     """Read the turn's mark and clear it."""
     released = _released_this_turn.get()

@@ -37,13 +37,19 @@ from services.intent_service.capability_answer import (
 from services.intent_service.conduct_layer import CONDUCT_LAYER
 from services.intent_service.floor_listed_records import listed_records_event
 from services.intent_service.floor_shown_list import (
+    NO_LIST_POSITION_RULE,
     NO_LIST_SHOWN_FACT,
     NO_LIST_SHOWN_KEY,
     SHOWN_LIST_KEY,
     render_shown_list,
     with_shown_list_view,
 )
-from services.intent_service.released_question import released_turn_tail
+from services.intent_service.released_question import (
+    RELEASED_FACT,
+    RELEASED_FACT_KEY,
+    released_turn_tail,
+    with_released_fact,
+)
 from services.intent_service.scope_guard import apply_scope_guard
 from services.intent_service.temporal_utils import overdue_age_label
 from services.intent_service.unarmed_offer import detect_offer_questions, enforce_armed_offers
@@ -1490,6 +1496,8 @@ class ConversationalFloor:
         to parrot. The LLM decides what's relevant to the user's question.
         """
         lines = [_CONTEXT_BLOCK_OPEN]
+        if domain_context.get(RELEASED_FACT_KEY):
+            lines.append(RELEASED_FACT)  # issue 2746 part 2, first: it governs the reply
 
         if "current_time" in domain_context:
             lines.append(f"- Current time: {domain_context['current_time']}")
@@ -2035,6 +2043,7 @@ class ConversationalFloor:
                         lines.append(f"    • Pending todo: {text}")
                 if domain_context.get(NO_LIST_SHOWN_KEY):
                     lines.append(NO_LIST_SHOWN_FACT)  # issue 2747
+                    lines.append(NO_LIST_POSITION_RULE)  # issue 2747 part 2
             elif isinstance(todos, list) and domain_context.get("pending_todos_in_reminders"):
                 # #1997: the list is empty because the #1985 (b) dedup moved
                 # every pending todo into the DUE REMINDERS block above — the
@@ -2463,6 +2472,7 @@ class ConversationalFloor:
                 user_message=ctx.user_message,
             )
         ctx = await with_shown_list_view(ctx)  # issue 2747: the list the person saw
+        ctx = with_released_fact(ctx)  # issue 2746 part 2: a closed question stays closed
         system_prompt = await self._get_system_prompt(ctx)
         # #2236 (ADR-080): on the capability answer, code renders the capability
         # claims (the #1428 ledger lines) and the connection state (the #1547

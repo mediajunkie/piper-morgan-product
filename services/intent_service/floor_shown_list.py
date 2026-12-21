@@ -43,6 +43,47 @@ NO_LIST_SHOWN_FACT = (
 )
 
 
+# Issue 2747 part 2 (Arch, mail 01MAB8K7S0128FR6ER74NM2JPV; CXO's shape for the no-list
+# reply, mail 01MAB8TAA4MJ97Y91ESX63V861): a position the person says resolves only
+# against the list they were shown. Model input, measured under rule 7 before it landed.
+# CXO's sentence for candidate 3 (mail 01MABGPASVE1QY69PEFRVS2M7W; Arch agreed,
+# 01MABGR1DMDKHEVJ9PSM2CHSA5). Candidate 2 sent the person to places nobody vouched for
+# (19 of 168 replies) and told them to ask again (the calendar neighbour, 3 of 3).
+NO_ELSEWHERE_RULE = (
+    "  - Do not tell the person where else to look, or to ask again, rephrase, retry or "
+    "try a fresh request."
+)
+SHOWN_LIST_POSITION_RULE = (
+    '  - A position the user says ("the second one", "the last one", "the one at the '
+    'bottom", "number 3") refers to the line numbers of the list the user was shown, '
+    "above, and to nothing else. Answer about that line, and say which line you used "
+    '("line 2, ..."). If the list has no such line, say so; never pick another to-do '
+    "for it. The list is in the order it was shown, which is not the order to-dos were "
+    'created: "newest" and "oldest" cannot be read from it, so say that rather than '
+    "pick a line."
+    "\n" + NO_ELSEWHERE_RULE
+)
+# CXO's sentence (mail 01MABEHC2A8CG5CX4Q98GWS072). The floor quotes it; code does not
+# say it, because whether a message is "position only" is the model's reading (ADR-080,
+# Arch's mail 01MABEKPNBM16X1GFTB8856HG4). A change to it is CXO's.
+NO_LIST_REPLY = (
+    "I haven't shown you a numbered list yet, so there's no position to point at. "
+    'Say "show my to-dos" and I\'ll number them.'
+)
+NO_LIST_POSITION_RULE = (
+    "  - This one rule applies ONLY when the user's message picks out a to-do by its "
+    'position or order ("the second one", "the last one", "the one at the bottom", '
+    '"the top one", "number 3", "the newest one", "the oldest one"). Then do not pick '
+    "a to-do for it: there is no numbered list for a position to point at. Reply with "
+    f"exactly these two sentences and nothing else, with no bold and no added words: "
+    f"{NO_LIST_REPLY} "
+    "For every other message (a count, what is due or overdue, a to-do named by its "
+    "title, anything else) answer as usual from the to-dos above, and do not mention a "
+    'numbered list or "show my to-dos" at all.'
+    "\n" + NO_ELSEWHERE_RULE
+)
+
+
 def shown_list_header(line_count: int, open_total: Optional[int], kind: Optional[str]) -> str:
     """The block's first line: what the list is, written by code. A list of reminders
     keeps its word (the per-item vocabulary rule of #1569)."""
@@ -107,6 +148,7 @@ def render_shown_list(view: Dict[str, Any], open_total: Optional[int]) -> List[s
     if others:
         lines.append(other_rows_header(len(others), int(view.get("others_total") or 0)))
         lines.extend(f"    • {row['text']}: {_state_words(row)}" for row in others)
+    lines.append(SHOWN_LIST_POSITION_RULE)
     return lines
 
 
