@@ -26,6 +26,11 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## IN FLIGHT — current state only
 
+**After the 12-20 DAY-CLOSED (21:43–21:50), to go in the 12-21 START entry:**
+- CXO 01MABHC6GY: candidate 3 is agreed as built (the no-elsewhere sentence stays scoped to the to-do block).
+- Lead 01MABHWSTX: the hand-added index lines come from the harness's save instruction, so the durable fix is a check.
+- CIO 01MABHNV8G: the memory-index prefix change (`cio/memory-index-prefix`, `e244652e1e`; 22,404 → 19,689 B). **I approved it as routine (01MABJ2WE7).** The durable guard (`--check` in Pard's cycle, or the hook) is a guard change, so it's HOST's read. `--out` without a path raises an IndexError (minor). CIO takes the slope decision to Exec at under 1,500 B or 2027-01-25.
+
 **12-20 21:27 (STOP), the current state; it supersedes the rows below where they differ:**
 - **Beta serves `da2de0a713`:** 2582 family 2, 2748 (both halves), 2744, the 2745 clear half, 2746 p1. Web's served reads pass; 1191 sessions with 0 loop mismatches.
 - **On main, not served:** 2747 p1 (`4a523d5136`, validated). It goes in the next promotion.
