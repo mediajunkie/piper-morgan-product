@@ -56,6 +56,16 @@ LIST_CHANGED_OPENING = "That list has changed since I showed it, so here it is a
 # CXO 11-07 20:35 (#2321 row 5): the cap names its noun in the no-list form too, as the
 # after-list form does (#2219's one-noun rule).
 DELETE_ONE_AT_A_TIME = "I can delete one {noun} at a time for now."
+# Issue 2748 (CXO 2026-12-20, mail 01MABAF9KG3EBX482JGJZ67A02), verbatim: the delete gate
+# saw two or more bare numbers and the router named no target. Nothing was resolved, so
+# the line cannot say whether a number was wrong; it is true for "1 and 2" and for
+# "1 and 99". An instruction, never a yes-invite. Nothing is armed behind it, so it asks
+# for a full command (CXO and Arch, same day: mails 01MABB7M8KDFD8YMPDKH8AKCYB and
+# 01MABB4MZX94EP2SG7ETEWY4A1), never a bare answer nothing would receive (issue 1855).
+DELETE_SEVERAL_NUMBERS_NOT_ARMED = (
+    "I can delete one to-do at a time for now, so I haven't deleted anything. "
+    'Say it with one number, like "delete 1".'
+)
 # The one-item delete confirm, every leg. Rendered by delete_confirm_question.
 DELETE_CONFIRM_QUESTION = 'Delete the {noun} "{title}"?'
 

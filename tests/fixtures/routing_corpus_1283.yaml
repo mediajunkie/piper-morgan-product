@@ -139,6 +139,12 @@ corpus:
     expected: action:get_contextual_guidance   # [2691: added 12-15; sampled 12-16: router lands this 6 of 6]
   - phrase: "is slack connected?"
     expected: action:get_contextual_guidance   # [2691: added 12-15; sampled 12-16: router lands this 6 of 6]
+  # Issue 2748 (Arch 2026-12-20, mail 01MAB7WRS21A7V9QAW4WC57YSD): two numbers in one
+  # delete ask. REVIEW: the destination waits for a measured run with a shown list in
+  # session. The delete gate refuses to arm on this message when the router names no
+  # targets; that is the safety, and the router's answer is the accuracy.
+  - phrase: "delete 1 and 99"
+    expected: REVIEW   # [2748: sampled 12-20 with no session state: router delete_todo with both targets 3 of 6, clarify 3 of 6]
   # #1570 archived-projects rows (2026-08-10, PM live). "show me my archived
   # projects" is claimed at surface 1 — but by STATUS/get_project_status, NOT
   # PORTFOLIO: the portfolio list pattern `(show|list|view) (my )?(all )?

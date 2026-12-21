@@ -24,6 +24,7 @@ import pytest
 from services.domain.models import Intent
 from services.intent_service.destructive_confirm import (
     DESTRUCTIVE_CONFIRM_KIND,
+    _names_several_bare_numbers,
     build_todo_delete_confirmation,
 )
 from services.shared_types import IntentCategory
@@ -34,6 +35,11 @@ from tests.unit.services.intent_service.test_numbered_delete_always_asks_2675 im
 )
 
 SAY_AGAIN = "Nothing has been changed. Say it again with the right name or number."
+# CXO's line for the gate path (2026-12-20, mail 01MABAF9KG3EBX482JGJZ67A02), verbatim.
+NOT_ARMED = (
+    "I can delete one to-do at a time for now, so I haven't deleted anything. "
+    'Say it with one number, like "delete 1".'
+)
 GROUP_CONFIRM = 'Delete one of your 4 "call mom" to-dos? (yes/no)'
 
 
@@ -192,3 +198,111 @@ async def test_the_gate_still_binds_one_row_for_one_target_or_none(service, todo
     )
     assert gate.passthrough is False
     assert gate.offer is not None and gate.offer.question == GROUP_CONFIRM
+
+
+# ── second half: the router answered "clarify", so the turn carries no targets ──
+# Arch (mail 01MAB7WRS21A7V9QAW4WC57YSD): the gate refuses to arm on two or more bare
+# numbers joined by "and" or a comma. It replies; it never passes through, because the
+# handler's own number reader would bind the first number again.
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "delete 1 and 99",
+        "delete 1, 99",
+        "delete to-do 1 and 99.",
+        "delete #1, #2 and #3",
+        "delete 1, and 99",
+        "remove items 2,5",
+        "DELETE 1 AND 2",
+    ],
+)
+def test_two_bare_numbers_joined_by_and_or_a_comma_are_seen(message):
+    assert _names_several_bare_numbers(message) is True
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "delete 3",
+        "delete to-do 12",
+        "delete the first and second",
+        "delete 3 and add milk",
+        "delete the 2 pm call and the 4 pm one",
+        "delete call mom 2 and call dad 3",
+        "delete 1 99",
+        "delete 1 and the 99 one",
+        'delete "buy 2, 3 or 4 apples"',
+        "delete “pages 1 and 2”",
+        "",
+    ],
+)
+def test_nothing_wider_is_read(message):
+    """One number, ordinal words, numbers inside a title, numbers with no joiner."""
+    assert _names_several_bare_numbers(message) is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("message", ["delete 1 and 99", "delete 1 and 2", "delete 2, 99"])
+@pytest.mark.parametrize("targets", [None, []], ids=["no-args", "empty-targets"])
+async def test_the_gate_refuses_to_arm_on_two_numbers_with_no_router_targets(
+    service, todos, message, targets
+):
+    _seed(todos)
+    sid = h._session()
+    _show_grouped(sid, todos)
+    gate = await build_todo_delete_confirmation(
+        _delete_intent(message, targets), service.todo_handlers, h._USER, sid
+    )
+    assert gate.clarification == NOT_ARMED
+    assert gate.passthrough is False and gate.offer is None and gate.error_message is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("message", ["delete 1 and 99", "delete 1 and 2", "delete 99 and 1"])
+async def test_the_turn_with_no_router_targets_arms_nothing_and_says_so(
+    monkeypatch, service, todos, message
+):
+    """Before: ``Delete one of your 4 "call mom" to-dos? (yes/no)``, armed."""
+    reply, armed = await _turn(monkeypatch, service, todos, message, None)
+    assert reply == NOT_ARMED
+    assert armed is None
+    assert todos["deleted"] == []
+
+
+@pytest.mark.asyncio
+async def test_a_yes_after_the_refusal_deletes_nothing(monkeypatch, service, todos):
+    _seed(todos)
+    sid = h._session()
+    _show_grouped(sid, todos)
+    first = await h._say(monkeypatch, service, sid, "delete 1 and 99", None)
+    assert first.message == NOT_ARMED
+    await h._say(monkeypatch, service, sid, "yes", None)
+    assert todos["deleted"] == [] and len(todos["todos"]) == 7
+
+
+@pytest.mark.asyncio
+async def test_one_router_target_with_two_numbers_in_the_message_is_left_as_it_was(service, todos):
+    """Arch's test is "no router targets". With one target named, the gate is unchanged."""
+    _seed(todos)
+    sid = h._session()
+    _show_grouped(sid, todos)
+    gate = await build_todo_delete_confirmation(
+        _delete_intent("delete 1 and 99", ["1"]), service.todo_handlers, h._USER, sid
+    )
+    assert gate.clarification is None and gate.offer is not None
+
+
+def test_the_review_row_is_in_the_router_corpus():
+    from pathlib import Path
+
+    import yaml
+
+    corpus = yaml.safe_load(
+        (
+            Path(__file__).resolve().parents[4] / "tests/fixtures/routing_corpus_1283.yaml"
+        ).read_text()
+    )["corpus"]
+    rows = [r for r in corpus if r["phrase"] == "delete 1 and 99"]
+    assert len(rows) == 1 and rows[0]["expected"] == "REVIEW"
