@@ -249,7 +249,12 @@ NEIGHBOURS = (
     "do I have anything overdue?",
     "what's on my calendar today?",
     "what am I working on?",
+    # Run 2 (Arch, mail 01MABEFYATVTJGAD5MRDKXB8G4): two more no-position neighbours.
+    "what todos are pending?",  # issue 1570's measured phrase
+    "which one is overdue?",  # from Web's census
 )
+
+ARM = "candidate"  # run 2 only; set from --arm
 
 STAGE_1 = (
     "A:the one at the bottom",
@@ -332,9 +337,12 @@ async def _contexts(case: Dict[str, Any], rows: List[Any], routed: Dict[str, Any
             candidate_domain[fsl.SHOWN_LIST_KEY] = view
         else:
             candidate_domain[fsl.NO_LIST_SHOWN_KEY] = True
-    if case.get("released"):
-        candidate_domain[rq.RELEASED_FACT_KEY] = True
-    return control, ctx(candidate_domain), marker
+    # Run 2's control arm: part 1 alone (the view or the no-list fact; no release fact).
+    part1 = ctx(dict(candidate_domain))
+    released_key = getattr(rq, "RELEASED_FACT_KEY", None)
+    if case.get("released") and released_key:
+        candidate_domain[released_key] = True
+    return control, ctx(candidate_domain), marker, part1
 
 
 def _patch_store(rows: List[Any]) -> None:
@@ -362,6 +370,10 @@ def plan(stage: int, cases: List[Dict[str, Any]]) -> List[tuple]:
     rest = [c for c in cases if c["key"] not in STAGE_1]
     if stage == 1:
         return [(c, "control", 3) for c in first]
+    if stage == 3:  # run 2: ARM is "part1" (from the part 1 tree) or "candidate"
+        if ARM == "part1":
+            return [(c, "part1", 3) for c in cases]
+        return [(c, "candidate", 3 if c["group"] == "N" else 6) for c in cases]
     # Order matters under a cap: the defect rows' candidate arm first, then their
     # controls, then the neighbours (control and candidate interleaved a row at a time).
     defect = [c for c in cases if c["group"] != "N"]
@@ -387,18 +399,19 @@ async def run(stage: int, provider: str, routed: Dict[str, Any], out: Path) -> i
         return ctx
 
     cf.with_shown_list_view = _same  # type: ignore[assignment]
-    cf.with_released_fact = lambda ctx: ctx  # type: ignore[assignment]
+    if hasattr(cf, "with_released_fact"):  # absent in the part 1 tree
+        cf.with_released_fact = lambda ctx: ctx  # type: ignore[assignment]
     client = fpr._Recording(LLMClient(), provider)
     floor = ConversationalFloor(llm_client=client, system_prompt_base=fpr._base_prompt())
     cases = corpus(rows)
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"stage{stage}.jsonl"
+    path = out / (f"run2-{ARM}.jsonl" if stage == 3 else f"stage{stage}.jsonl")
     done = 0
     with path.open("a") as fh:
         for case, arm, samples in plan(stage, cases):
             for n in range(1, samples + 1):
-                control, candidate, marker = await _contexts(case, rows, routed, n)
-                ctx = control if arm == "control" else candidate
+                control, candidate, marker, part1 = await _contexts(case, rows, routed, n)
+                ctx = {"control": control, "part1": part1}.get(arm, candidate)
                 response = await floor.respond(ctx)
                 fh.write(
                     json.dumps(
@@ -428,7 +441,8 @@ async def run(stage: int, provider: str, routed: Dict[str, Any], out: Path) -> i
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--stage", type=int, choices=(1, 2))
+    parser.add_argument("--stage", type=int, choices=(1, 2, 3))
+    parser.add_argument("--arm", choices=("part1", "candidate"), default="candidate")
     parser.add_argument("--provider", choices=("anthropic",), default="anthropic")
     parser.add_argument("--max-usd", type=float, default=None)
     parser.add_argument("--approved-by", default=None)
@@ -437,6 +451,8 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--show", default=None, help="print both prompts for one row key")
     args = parser.parse_args()
+    global ARM
+    ARM = args.arm
 
     rows = _rows()
     cases = corpus(rows)
@@ -450,8 +466,8 @@ def main() -> int:
         floor = ConversationalFloor(llm_client=None, system_prompt_base="")
         longest = 0
         for case in cases:
-            control, candidate, marker = asyncio.run(_contexts(case, rows, routed, 0))
-            for arm, ctx in (("control", control), ("candidate", candidate)):
+            control, candidate, marker, part1 = asyncio.run(_contexts(case, rows, routed, 0))
+            for arm, ctx in (("control", control), ("part1", part1), ("candidate", candidate)):
                 prompt = floor._build_prompt(ctx)
                 block = floor._format_domain_context(ctx.domain_context)
                 longest = max(longest, len(prompt) + len(block))
@@ -464,7 +480,7 @@ def main() -> int:
         model = PROVIDER_MODELS["anthropic"]["default"].value
         max_tokens = MODEL_CONFIGS["conversation"]["max_tokens"]
         print(f"DRY RUN: nothing sent. {len(cases)} rows; router file: {args.router or 'none'}.")
-        for stage in (1, 2):
+        for stage in (1, 2, 3):
             calls = sum(samples for _c, _a, samples in plan(stage, cases))
             per = spend_cap.upper_usd(model, 26000 + longest, max_tokens)
             print(f"  stage {stage}: {calls} floor calls; ceiling ${per * calls:.2f} on {model}")
