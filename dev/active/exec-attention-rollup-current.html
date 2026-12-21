@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Monday 21 December</h1>
-<p class="meta">Exec · v1651, rebuilt 12:00 PST Mon 12-21 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1652, rebuilt 12:04 PST Mon 12-21 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -92,6 +92,7 @@
 
 <h2>Today</h2>
 <ul class="feed">
+<li>Client name: HOST counts that it would have stopped 3 of 13,827 commits in 30 days, so it&rsquo;s cheap to switch on. HOST&rsquo;s small add-tool is with Arch for review, and then the file is deleted.</li>
 <li>11:57, your banner checks: Firefox shows no banner, so Web fixes it. Safari&rsquo;s Tab may just be Safari&rsquo;s own setting, and Web checks. The check card is off; a re-check card comes once there&rsquo;s a fix. It isn&rsquo;t urgent with analytics going off. OpenAI&rsquo;s $40 is confirmed. The 2547 &ldquo;raise my cap&rdquo; fix is on main and goes out with the next beta update.</li>
 <li>11:41 and 11:44: client-name file placed, and the OpenAI limit raised to $40. Both cards are off, and HOST and Lead are told.</li>
 <li>Just before noon: Web&rsquo;s push for your legal answers is ready, and I checked it. It&rsquo;s first under Your hand: one sentence to Web.</li>
@@ -144,11 +145,6 @@
 <p>What to write from: the nine lines you approved (12-13) and your words for lines 8 and 9 (12-15) are in <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/public/comms/drafts/what-changed-first-entry-scaffold-2026-12-13.md">the scaffold</a>. It needs a lead line, and line 5 has a semicolon (Comms suggests &ldquo;Piper shows the exact GitHub change before writing it. Saying no changes nothing.&rdquo;). Web holds its page branch until your text arrives, and Comms fact-checks it.</p>
 </div>
 <div class="card act">
-<p class="ct"><b>Talks page, a small screen-reader fix: say to Web, in Web&rsquo;s own session, &ldquo;Web may merge the talks separator branch to website main.&rdquo;</b> You approved it on this page at 11:45, and I&rsquo;ve passed that on. The card goes away once Web merges. Say it in Web&rsquo;s session only if Web asks for it there.</p>
-<p>It hides the dots between kind, venue and date so a screen reader doesn&rsquo;t say &ldquo;middle dot&rdquo;. No visible word changes; CXO approved it. You can also approve the one push when Web asks.</p>
-</div>
-
-<div class="card act">
 <p class="ct"><b>One optional question.</b></p>
 <ul>
 <li><b>Piper Zero (PZ): the name change is done; one optional question.</b> PA&rsquo;s internal ID is still <code>pa</code>, which keeps mail safe. Changing it to <code>pz</code> risks lost messages and changes nothing a reader sees. PZ and HOST both recommend leaving it. Say only if you want it changed.<br><i>Your answer (12-04): leave <code>pa</code>, on the condition that someone new can tell what it means. Open asks: (1) confirm the PA&rarr;PZ reason is written down beside the ID; (2) a fleet-wide record of agent renames (old name, new name, internal ID, date, why) that feeds Janus and the agent registry.</i></li>
@@ -165,9 +161,18 @@
 <li>In Web&rsquo;s session, say: <b>&ldquo;Web may run the push of 8cad9dc0de to website main.&rdquo;</b> The exact command Web runs:<span class="url">git -C /Users/xian/Development/piper-morgan-website-worktrees/web push origin 8cad9dc0de54a5a95dfa4259c9a89cd68f8c20be:refs/heads/main</span></li>
 <li>Approve that one command when Web&rsquo;s session asks.</li>
 </ol>
-<p>After it: Web waits for the deploy and reads the live pages back (new words present, old gone, no Google script, no cookie), then mails everyone. HOST reads the pages and says go. Undoing it would be another push, which needs your approval again.</p>
+<p>The talks-page fix you approved follows as a second push of its own, sent to you after this one lands. A relayed word isn&rsquo;t enough for Web&rsquo;s permission check. After it: Web waits for the deploy and reads the live pages back (new words present, old gone, no Google script, no cookie), then mails everyone. HOST reads the pages and says go. Undoing it would be another push, which needs your approval again.</p>
 <p class="stop"><b>Stop</b> if Web&rsquo;s session shows a different commit or the word &ldquo;force&rdquo;.</p>
 </div>
+<div class="card">
+<p class="ct"><b>Banner re-checks, about 6 minutes, whenever you like (not urgent: analytics is going off anyway).</b> Firefox&rsquo;s missing banner is most likely the card&rsquo;s fault, not a bug. A private window can send a &ldquo;don&rsquo;t track me&rdquo; signal, and the banner treats that as a no. Safari&rsquo;s Tab is most likely Safari&rsquo;s own setting.</p>
+<ol class="steps">
+<li><b>Firefox, normal window (not private):</b> go to <span class="url">http://localhost:3053/</span> and look for the banner. If there&rsquo;s none, press Option-Command-K, type <code>navigator.globalPrivacyControl</code> and press Return, then note <b>true</b> or <b>false</b>. Then press <b>Cookie choices</b> at the foot of the page: the banner should open with a line starting &ldquo;Your browser is asking sites not to track you&rdquo;.</li>
+<li><b>Safari:</b> Settings, Advanced, turn on &ldquo;Press Tab to highlight each item on a webpage&rdquo;. Open the same address in a Private window, press Tab until a button is outlined, and check that both buttons show an outline and Enter presses them.</li>
+</ol>
+<p>Reply like &ldquo;Firefox true, banner opened from the footer; Safari outline yes&rdquo;. <b>Stop</b> if the page won&rsquo;t load. Don&rsquo;t press Accept unless you want analytics on for this local copy.</p>
+</div>
+
 <div class="card act">
 <p class="ct"><b>Google sign-in home (2473): three read-only looks in Google&rsquo;s Cloud console. They change nothing.</b> Your &ldquo;Yes&rdquo; keeps the Alpha project as home. Lead needs these three answers to say exactly what to remove next, which is a second short step.</p>
 <ol class="steps">
