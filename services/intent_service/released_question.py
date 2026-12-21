@@ -40,6 +40,7 @@ RELEASE_LINE = "I've let that question go. Nothing has been changed."
 
 _released_this_turn: ContextVar[bool] = ContextVar("released_question_this_turn", default=False)
 _ends_in_code: ContextVar[bool] = ContextVar("released_question_ends_in_code", default=False)
+_read_claimed: ContextVar[bool] = ContextVar("open_question_read_claimed", default=False)
 
 
 def note_released() -> None:
@@ -59,6 +60,35 @@ def note_ends_in_code() -> None:
     _ends_in_code.set(True)
 
 
+def note_read_claimed(operation: Optional[str]) -> None:
+    """Issue 2755. Called by a handler when its own router read
+    (``inversion_live.read_op_claims_turn``) takes the turn away from its open question,
+    just before it returns ``None``. Until this mark the READ the router named was
+    dropped: the live consult stood down because the turn had popped a question, and
+    the conversation model wrote the reply ("show my to-dos" on an open pick got a
+    model-written list of 5 of 29 rows, served on beta 2026-12-21).
+
+    Arch's mechanism (mail 01MACNWP411RP20VD83BP4G9VJ): the turn is marked the way a
+    release is, so the consult runs and what the router names goes through every
+    normal gate. It is not a miss, so no release line is said and the turn is never
+    ended in code.
+
+    HOST's lines (mail 01MACPB1M46VE7G5P9BGW3Y08X): the mark is a boolean, and it is
+    set only when the operation is a registered rail op whose effect is READ. The
+    handlers' read can also release on a write from another family (#1920); that
+    release is not marked and routes as it did. The name is looked up and not kept.
+    Any failure leaves the turn unmarked, which is the behaviour before this change."""
+    try:
+        from services.intent_service.workflow_dispatcher import get_action_workflows
+        from services.shared_types import EffectClass
+
+        entry = get_action_workflows().get(str(operation or ""))
+        if entry is not None and entry.effect is EffectClass.READ:
+            _read_claimed.set(True)
+    except Exception as e:  # silent-ok: logged; the turn routes as it did before 2755
+        logger.warning("open_question_read_claim_mark_failed", error=type(e).__name__)
+
+
 def released_this_turn() -> bool:
     """Read the turn's mark WITHOUT clearing it. ``apply_release_line`` takes it at the
     end of the turn; the floor only looks."""
@@ -70,10 +100,15 @@ def armed_turn(pending_offer: Any, dropped_for_principal: bool) -> bool:
     turn's pending question. The consult stands down on a turn that popped a pending
     question, so that it does not read an answer as a new ask. Once a handler has
     released that question there is none left to answer, and the message is routed like
-    any other. An offer dropped because it belonged to someone else still stands down."""
+    any other. An offer dropped because it belonged to someone else still stands down.
+
+    Issue 2755: the same holds when the handler's own router read took the turn away
+    from the question for a READ (``note_read_claimed``)."""
     if dropped_for_principal:
         return True
-    return pending_offer is not None and not released_this_turn()
+    if released_this_turn() or _read_claimed.get():
+        return False
+    return pending_offer is not None
 
 
 def _router_asked_for_nothing() -> bool:
@@ -137,12 +172,14 @@ def released_turn_tail(session_id: Optional[str] = None) -> Optional[str]:
 
 
 def take_released() -> bool:
-    """Read the turn's mark and clear it."""
+    """Read the turn's release mark and clear it, with the two marks beside it."""
     released = _released_this_turn.get()
     if released:
         _released_this_turn.set(False)
     if _ends_in_code.get():
         _ends_in_code.set(False)
+    if _read_claimed.get():
+        _read_claimed.set(False)
     return released
 
 

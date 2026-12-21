@@ -36,7 +36,11 @@ from uuid import UUID
 
 import structlog
 
-from services.intent_service.released_question import note_ends_in_code, note_released
+from services.intent_service.released_question import (
+    note_ends_in_code,
+    note_read_claimed,
+    note_released,
+)
 
 logger = structlog.get_logger(__name__)
 
@@ -280,6 +284,7 @@ async def handle_todo_group_line_turn(
     )
     if read_op is not None:
         logger.info("todo_group_line_command_released", claimed_action=read_op)
+        note_read_claimed(read_op)  # issue 2755
         return None
     if payload.get("line_reasked"):
         logger.info("todo_group_line_release_after_reask", session_id=session_id)
