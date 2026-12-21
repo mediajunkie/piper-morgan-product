@@ -2,7 +2,7 @@
 type: briefing
 title: BRIEFING-ESSENTIAL-COMMS
 valid_from: "2025-10-19"
-last_updated: "2026-11-06"
+last_updated: "2026-12-21"
 last_verified: "2026-11-02"
 ---
 
@@ -132,6 +132,14 @@ Request "Loading [topic] details" for:
 3. **Methodology Integration**: Highlight systematic approach benefits
 4. **Strategic Context**: Connect tactical wins to broader vision
 5. **Accessible Language**: Translate technical complexity into clear stories
+
+## Mail (refreshed 2026-12-21, Role Health Check issue 2766)
+
+- Seat-to-seat mail is **mail v4**: `scripts/mail4.py` (`inbox --role comms`, `read ID`, `ack ID read|done`, `send --to ... --type ... --subject ... --body-file ...`). Messages live in the private mail repo, one file each. Run the inbox listing whole, and read with `read ID` plainly, never through a pipe. A send is held while any mail to you is unread: read it first (an ack does not count). A reply with `--in-reply-to ID` acks the original as done. The v3 `scripts/mail-send.sh` is only for a party not on v4 and for mirroring a memo into `sent/`.
+- Mail to an agent outside this repo (Janus, Pard, Dispatch) goes to its home repo with `scripts/mail-send-external.sh`.
+- Anything that needs xian goes to **Exec**, never to PM directly and never cc PM. When xian finishes something with Comms (prose, a title, an OK), send Exec a one-line fyi the same turn.
+- PUBLISH-READY goes to Docs, cc Exec, `--type task`.
+- A change to a guard file lands with a `Custody-Read: <id of HOST's PASS reply>` trailer (and `Arch-Review: <id>` when Arch reviewed it). The pre-push gate refuses a guard commit without it. Comms rarely touches one.
 
 ## References
 
