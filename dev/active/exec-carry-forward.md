@@ -12,10 +12,10 @@
 ## Resume here (xian paused 12-19 afternoon; "back later today or tomorrow"; not back on 12-20)
 - **Done with him 12-19 (decisions.log; don't re-ask):** vendor facts all in (GA 2 months, DPAs with the Vercel Pro condition, Buttondown, support@ his alone, 14 days promised); analytics opt-in; Ship #074 discussed ("Root Causes", he writes it from the scaffold, pub Tue 12-22); version meanings; 1.0 scope; early word on goal misses; export try this week; spend caps loosen; 2577 rollback when Q&A is clear.
 - **Next with him, in order (all on the rollup):**
-  1. OpenAI credits (about $5) and ledger room, **by Mon 12-21 18:00**, or the 2547 fallback lands Tuesday. Plus HOST's spend numbers (01MA8F8E4D).
+  1. DONE 12-21 09:32-09:35 (via Janus; decisions.log): OpenAI credits added (Lead told), spend lines 1/2 at $40/3 yes (HOST lands the constants; xian's hand: raise the OpenAI key limit $25 to $40, card once HOST sends steps, asked 01MACV6F1D), 12-30 title "Tested on the Boss" (Comms retitles), brief by URL switched (CLAUDE.md 8321f182d5, Arch review 01MACV6P0M).
   2. Ship #074 prose (pub Tue 12-22; Comms reviews on his go).
   3. The counts sitting, needed by Tue 12-22 for 2159; the 2580 line still needed (Lead 01MA8FH5X5).
-  4. The 12-30 title (1 "It Works on My Prompt", 2 "Tested on the Boss", 3 keep). Relay to Comms with a decisions.log line.
+  4. (title done; see 1)
   5. 2063: NO counsel for now (xian 12-21 via Janus; decisions.log 09:30). Outside-US waits; he prefers a longer private beta. PPM and HOST bring 2-3 low-exposure choices (01MACTG1TK), then a sitting with xian, HOST and Exec. Comms builds the 12-30 scaffold now (01MACTGF9C); tell Janus the path when it lands. Second Opinions (12-23) prose is on the rollup.
   6. Slack secrets look (Lead 01MA8K4RZW): relay the answer to Lead the same hour.
   7. Rollback (2577) card: Lead re-runs the dry run first. Then the OpenAI sitting (Terms finding 3), 2267, 2683, 2572, 2726.
