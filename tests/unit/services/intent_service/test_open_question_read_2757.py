@@ -61,9 +61,32 @@ async def test_a_list_asked_for_on_the_question_is_the_list_operations_reply(
     assert model.calls == 0, out.message  # the conversation model wrote nothing
     assert MODEL_REPLY not in out.message
     assert (out.intent_data or {}).get("action") == "list_todos_query", out.intent_data
-    assert LINE not in out.message and TAIL not in out.message  # not a miss
+    assert TAIL not in out.message  # not a miss: never the second sentence
+    if kind == "ordinal confirm":
+        # CXO (mail 01MAD1CT94ZX875GW0ADBHREAZ): a destructive yes/no closed by a read
+        # says so first, then the list operation's reply.
+        assert out.message.startswith(LINE + "\n\n"), out.message
+        assert out.message.count(LINE) == 1
+    else:
+        assert LINE not in out.message  # the verb question: no line, as the pick
     assert _still_armed(armed) is None
     assert armed.written() == []
+
+
+@pytest.mark.asyncio
+async def test_yes_after_the_list_closed_the_grouped_confirm_deletes_nothing(
+    monkeypatch, service, todos, router, model
+):
+    """CXO's second pin: the confirm is closed, so a bare "yes" on the next turn
+    answers nothing."""
+    armed = await _arm("ordinal confirm", monkeypatch, service, todos)
+    await _ask(armed, monkeypatch, router)
+    router.consult = ("none", None, {})
+
+    await _ask(armed, monkeypatch, router, message="yes")
+
+    assert armed.written() == []
+    assert _still_armed(armed) is None
 
 
 @pytest.mark.asyncio
@@ -85,17 +108,26 @@ async def test_a_write_the_consult_names_on_that_turn_writes_nothing(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("kind", KINDS)
-async def test_when_the_consult_names_nothing_the_floor_answers_with_no_release_line(
+async def test_when_the_consult_names_nothing_the_verb_question_goes_to_the_floor(
     monkeypatch, service, todos, router, model, kind
 ):
+    """The two reads disagree. On the verb question nothing was released by a miss, so
+    the floor answers with no line. The grouped confirm ends in code (see below)."""
     armed = await _arm(kind, monkeypatch, service, todos)
     router.consult = ("none", None, {})
 
     out = await _ask(armed, monkeypatch, router)
 
     assert router.from_consult == [ASK]
-    assert out.message == MODEL_REPLY
-    assert model.calls == 1
+    if kind == "ordinal confirm":
+        # Arch (mail 01MAD22N5C47SMQKZFYC4AWSYC): the grouped confirm's turn carries
+        # the release mark, so a consult that routes nothing ends the turn in code
+        # with both release sentences, as any released turn. The model is not called.
+        assert out.message == f"{LINE}\n\n{TAIL}"
+        assert model.calls == 0
+    else:
+        assert out.message == MODEL_REPLY
+        assert model.calls == 1
     assert armed.written() == []
 
 
@@ -173,3 +205,33 @@ async def test_an_ordinal_to_the_grouped_confirm_asks_no_router_and_binds_as_bef
     assert router.from_handler == []
     assert out.message == 'Delete the to-do "review prs"? (yes/no)'
     assert armed.written() == []
+
+
+# ── CXO's line on the grouped confirm, by Arch's mechanism ───────────────────────
+
+
+@pytest.mark.asyncio
+async def test_without_the_release_mark_the_grouped_confirm_gives_the_list_with_no_line(
+    monkeypatch, service, todos, router, model
+):
+    """The reversal of CXO's line alone: the READ is still dispatched, unannounced."""
+    module = sys.modules["services.intent_service.grouped_confirm_ordinal"]
+    monkeypatch.setattr(module, "note_released", lambda: None)
+    armed = await _arm("ordinal confirm", monkeypatch, service, todos)
+
+    out = await _ask(armed, monkeypatch, router)
+
+    assert (out.intent_data or {}).get("action") == "list_todos_query", out.intent_data
+    assert LINE not in out.message
+
+
+def test_the_read_mark_can_be_looked_at_without_clearing_it():
+    rq.take_released()
+    assert rq.read_claimed_this_turn() is False
+    rq.note_read_claimed("delete_todo")  # a write: not marked
+    assert rq.read_claimed_this_turn() is False
+    rq.note_read_claimed("list_todos_query")
+    assert rq.read_claimed_this_turn() is True
+    assert rq.read_claimed_this_turn() is True  # a look, not a take
+    rq.take_released()
+    assert rq.read_claimed_this_turn() is False

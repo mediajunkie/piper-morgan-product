@@ -32,7 +32,11 @@ import structlog
 
 from services.intent_service.destructive_confirm import DESTRUCTIVE_CONFIRM_KIND
 from services.intent_service.overdue_copy_complete import COMPLETE_COPY_KIND
-from services.intent_service.released_question import note_read_claimed, note_released
+from services.intent_service.released_question import (
+    note_read_claimed,
+    note_released,
+    read_claimed_this_turn,
+)
 from services.intent_service.todo_line_pick import GROUP_LINE_KIND
 
 logger = structlog.get_logger(__name__)
@@ -99,8 +103,9 @@ async def _mark_a_read_that_takes_the_turn(
 
     Here the same reads-only check the four question handlers make is made for that
     dropped answer. A registered READ marks the turn (issue 2755's mechanism) and the
-    live consult then dispatches it. Nothing else changes: the confirm is still
-    dropped, nothing is stored, and a write the router names is not marked.
+    live consult then dispatches it, and the reply starts with the release line (CXO).
+    Nothing else changes: the confirm is still dropped, nothing is stored, and a write
+    the router names is not marked.
 
     The router is not asked for an answer the acceptance seam reads as yes, no or a
     question about state, nor for one the pre-classifier claims."""
@@ -143,6 +148,13 @@ async def _mark_a_read_that_takes_the_turn(
     if read_op is not None:
         logger.info("grouped_confirm_command_released", claimed_action=read_op)
         note_read_claimed(read_op)  # issue 2757
+        if read_claimed_this_turn():
+            # CXO (mail 01MAD1CT94ZX875GW0ADBHREAZ): a destructive yes/no closed by a
+            # read says so, so a later bare "yes" is not read as answering it. Arch's
+            # mechanism (mail 01MAD22N5C47SMQKZFYC4AWSYC): the release mark beside the
+            # READ mark, on this question only, so ``apply_release_line`` says the
+            # line it already says. A write leaves the READ mark unset: no release.
+            note_released()
 
 
 # Set on the re-stored record after one past-size ordinal (the no-loop release).
