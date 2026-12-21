@@ -830,6 +830,15 @@ def _armed_line_delete(
     return gate
 
 
+def _router_named_several(intent: Intent) -> bool:
+    """Did the router name more than one target for this turn? Read from the args the
+    router sent (``inversion_args.targets``), never from the message's words."""
+    from services.intent_service.todo_handlers import _router_target_tokens
+
+    args = (intent.context or {}).get("inversion_args")
+    return isinstance(args, dict) and len(_router_target_tokens(args.get("targets"))) > 1
+
+
 async def build_todo_delete_confirmation(
     intent: Intent,
     todo_handlers: Any,
@@ -908,6 +917,15 @@ async def build_todo_delete_confirmation(
 
         if last_numbered_list(session_id, todo_user_id) is None:
             return TodoDeleteGate(passthrough=True)
+
+    if _router_named_several(intent):
+        # Issue 2748 (served on beta 2026-12-20: "delete 1 and 99" armed the confirm for
+        # line 1 and dropped 99 without a word). This gate reads ONE number from the
+        # message and binds one row, so arming here would confirm part of the ask. The
+        # rail entry point's targets hook (``handle_delete_todo_targets``) resolves
+        # every target the router named: it says which one it could not find and arms
+        # nothing, or asks over the set. It never deletes on this turn.
+        return TodoDeleteGate(passthrough=True)
 
     todo_number = todo_handlers._extract_todo_id(message)
     named_target = None
