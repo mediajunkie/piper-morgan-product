@@ -1950,11 +1950,19 @@ async def _arm_bound_delete(
     )
 
     copy = "reminder" if noun == "reminder" else copy_noun(original_message)
+    decline = None
     if copies > 1:
         # #2219 (CXO 11-06 08:30): one copy of a grouped line says the count; the
         # #2019 cap holds, so the confirm deletes exactly this one row.
-        from services.intent_service.todo_handlers import grouped_delete_confirm_question
+        from services.intent_service.todo_handlers import (
+            grouped_delete_confirm_question,
+            grouped_delete_decline_line,
+        )
 
+        if question is None:
+            # Issue 2761: the plain grouped question's own decline. A question passed
+            # in (the overdue forms) keeps the summary's line: CXO ruled this one only.
+            decline = grouped_delete_decline_line(row.text, copies, copy)
         question = question or grouped_delete_confirm_question(row.text, copies, copy)
     else:
         question = (
@@ -1963,7 +1971,9 @@ async def _arm_bound_delete(
             else _delete_confirm_question([row.text], [], copy)
         )
     summary = delete_summary_phrase(row.text, copy)
-    gate = _armed_todo_delete(intent, row, position, question=question, summary=summary, noun=copy)
+    gate = _armed_todo_delete(
+        intent, row, position, question=question, summary=summary, noun=copy, decline=decline
+    )
     if copies > 1:
         from services.intent_service.destructive_confirm import (
             GROUP_COPY_IDS_KEY,
