@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-21 09:31
+last_updated: 2026-12-21 12:27
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,6 +25,12 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
+
+**12-21 12:27 (WORK), supersedes the 09:27 block where they differ:**
+- **On main and validated:** 2758 `8122576a63` (served on beta `12400780a8`; closed); 2547 A `5c267669b1`; E `ec0296a0a4`; 2755 `160b0ac61e`. A, E and 2755 ride the next promotion together; then come Web's served reads for each.
+- **2547 is ruled: A lands under the fallback tie** (01MACZ7X2H, decisions.log). The OpenAI cell is 2760, which records B's lever.
+- **2757 is approved pending the measured run** (01MAD12GN8): `9c92e43feb` plus CXO's (a), with the release line on the grouped confirm only, built via `note_released()` beside the READ mark (01MAD22N5C). Bar: at least 5 of 6 to the list op, yes/no controls, and E's rows 5 and 11 as controls on the combined tree (01MAD4HFB5). 2759's two rows: I rule their expected outcomes when the PLANNED arrives with Lead's trace.
+- **The roster `--add` tool (HOST `ddebe346ba`) is approved on one condition:** a `line_hits` self-check, refusing a term that can never fire (01MAD3HFW6). Validate it when it lands.
 
 **12-21 09:27 (WORK), supersedes the START block where they differ:**
 - **E + clarify ending + 2755** on `lead/2746-none-ends` `824ed238f8`: Arch PASS (01MACSTNBX), HOST PASS (01MACSK3FZ). They land after **run 4** meets its bars (GO given, cap $1.30). I judge the ACTUAL.
