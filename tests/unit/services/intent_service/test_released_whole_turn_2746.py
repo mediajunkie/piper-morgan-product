@@ -256,6 +256,34 @@ async def test_a_released_turn_the_router_answers_clarify_ends_in_code_too(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("kind", KINDS)
+async def test_a_real_question_as_the_second_answer_is_not_a_miss(
+    monkeypatch, service, todos, router, model, kind
+):
+    """CXO's and Arch's landing condition (mails 01MACMXG0W9GBMNJP110EYDH1M,
+    01MACQPGCJNZB8PCKMD06XQ477): a real question must not be counted as the second miss
+    and ended in code. Each question's handler asks ``acceptance.evaluate_acceptance``
+    first, and a state question (``is_state_question``) leaves the question open and
+    the turn to normal routing: the pick (``delete_todo_pick.py``), clear's verb
+    question (``reminder_clear.py``), one or all (``todo_line_pick.py``), and the
+    grouped confirm at the chat module's offer seam."""
+    armed = await _arm(kind, monkeypatch, service, todos)
+    monkeypatch.setenv(ENV, router.live_set)
+    first = await _answer(armed, monkeypatch)
+    assert armed.asked_again(first.message)
+    router.from_consult.clear()
+    question = "what's the oldest one?"
+    _plain_conversation(monkeypatch, armed.svc, question)
+
+    out = await armed.svc.process_intent(message=question, session_id=armed.sid, user_id=armed.user)
+
+    assert _still_armed(armed) is not None  # the question is still open
+    assert LINE not in out.message and TAIL not in out.message
+    assert MODEL_REPLY in out.message and model.calls == 1
+    assert armed.written() == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", KINDS)
 async def test_with_the_old_armed_rule_the_consult_is_skipped_and_the_ending_never_fires(
     monkeypatch, service, todos, router, model, kind
 ):
