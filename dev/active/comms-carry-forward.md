@@ -2,6 +2,7 @@
 
 ## ⭐ CURRENT STATE — 2026-12-19 close (log `dev/2026/12/19/2026-12-19-0620-comms-code-log.md`)
 
+- 12-20 (log `dev/2026/12/20/2026-12-20-0619-comms-code-log.md`): a quiet Sunday, with no mail or draft movement at any of the six fires. I pre-read Ship 074's version wording: nothing wrong, and at the prose check I'll ask whether to mention xian's 12-19 1.0 ruling at l113. Everything below still stands.
 - 12-19 insight "It's Not a Plan If You Don't Read It First": live, served check 13 of 13 new and 0 of 11 old, crossposts relayed, row distributed by Docs (fbf1742f32). Done.
 - 12-23 "Second Opinions": scope answered (both outside reads, the Terms one secondary). Waiting on xian's prose, then review-pm-draft and PUBLISH-READY.
 - 12-30 title: xian through Exec, 01MA7N2C38, due 12-23 08:00. The options are "It Works on My Prompt", "Tested on the Boss", or keep "Measure the Prompt Your Users Get". When he answers: calendar row, the 12-23 tease, a done-note to Exec.
