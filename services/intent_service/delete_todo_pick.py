@@ -214,10 +214,30 @@ def _label_bind(text: str, labels: List[int]) -> Tuple[str, Optional[int]]:
     if any(c.isdigit() for c in raw):
         idx = _ordinal_index(raw, max(labels))
         number = idx + 1 if idx is not None else None
-        if number is not None and number in labels:
+        # Issue 2758: a number two candidates carry names neither of them.
+        if number is not None and labels.count(number) == 1:
             return "bound", labels.index(number)
         return "not_a_label", None
     return "unread", None
+
+
+# Issue 2758, CXO 12-21 verbatim (mail 01MACTNFM6SEAF02MTAG63ER10): the re-ask for a
+# number given to a pick whose lines did not carry one number each. The number is
+# not echoed.
+REJECTED_LABELS_REASK = (
+    "I'm not sure which one you mean by that number. Say the name, or 'never mind' to "
+    "leave them alone."
+)
+
+
+def _position_reading(text: str, n: int) -> bool:
+    """Issue 2758: whether an answer holds a number or an ordinal word, the two
+    readings that would bind a candidate by its position. Read only by the shared
+    ``_ordinal_index``; no new pattern."""
+    from services.intent_service.reminder_clear import _ordinal_index
+
+    raw = text or ""
+    return any(c.isdigit() for c in raw) or _ordinal_index(raw, max(n, 1)) is not None
 
 
 def _whole_title_hit(text: str, texts: List[str]) -> Optional[int]:
@@ -1027,6 +1047,14 @@ async def handle_delete_todo_pick_turn(
     original_message = payload.get("original_message") or ""
     verb = payload.get("verb") or VERB_DELETE
     labels = _valid_labels(payload.get("pick_labels"), len(ids))
+    # Issue 2758 (Arch 01MACTF7TXDT25A1RG659PT8AW): a record that carries labels
+    # which fail validation (two lines sharing a number) showed the person numbers
+    # that are not positions. A number or ordinal answer to it binds nothing by
+    # position: a whole title still binds by name, anything else gets CXO's re-ask
+    # once, on the same record, and a second such answer releases the pick.
+    position_blocked = (
+        bool(payload.get("pick_labels")) and labels is None and _position_reading(text, len(ids))
+    )
     # Issue 2729: this record is already the overdue-subset pick (carried by every re-arm).
     subset_pick = bool(payload.get("pick_overdue_subset"))
     hidden = int(payload.get("pick_hidden") or 0)  # issue 2744
@@ -1114,11 +1142,15 @@ async def handle_delete_todo_pick_turn(
         )
         if narrowed is not None:
             return narrowed
-    multi = [
-        i
-        for i in _multi_pick_indices(text, texts, due_iso, labels, noun, user_today, user_zone)
-        if i < len(ids)
-    ]
+    multi = (
+        []
+        if position_blocked
+        else [
+            i
+            for i in _multi_pick_indices(text, texts, due_iso, labels, noun, user_today, user_zone)
+            if i < len(ids)
+        ]
+    )
     if verb == VERB_CLEAR and len(multi) > 1:
         return await _clear_bound(
             [ids[i] for i in multi],
@@ -1217,6 +1249,45 @@ async def handle_delete_todo_pick_turn(
             },
         }
 
+    if position_blocked and _whole_title_hit(text, texts) is None:
+        if payload.get("pick_reasked"):
+            logger.info("delete_todo_pick_rejected_labels_release", session_id=session_id)
+            note_released()  # issue 2746
+            return None
+        intent_service.workflow_offer_service.set_pending_offer(
+            session_id,
+            _pick_offer(
+                payload.get("user_id"),
+                noun,
+                ids,
+                texts,
+                due_iso,
+                original_message,
+                REJECTED_LABELS_REASK,
+                reasked=True,
+                copies=payload.get("pick_copies"),
+                display=payload.get("pick_display"),
+                verb=verb,
+                line_ids=payload.get("pick_line_ids"),
+                labels=payload.get("pick_labels"),
+                overdue_subset=subset_pick,
+                hidden=hidden,
+                due_words=kept_due_words,
+            ),
+            user_id=user_id,
+        )
+        logger.info("delete_todo_pick_rejected_labels_reask", session_id=session_id)
+        return {
+            "message": REJECTED_LABELS_REASK,
+            "intent_data": {
+                "category": "execution",
+                "action": CLARIFY_DELETE_PICK_WORKFLOW,
+                PICK_PENDING_FLAG: True,
+                "pick_labels_rejected": True,
+            },
+            "requires_clarification": True,
+        }
+
     # #2219 Gap A follow-up (CXO 11-06 18:47; Arch 18:45): a labelled pick binds a
     # NUMBER by label and an ordinal WORD by position, unless that ordinal's number
     # is another candidate's label (then one re-ask). A comparison of recorded
@@ -1269,6 +1340,9 @@ async def handle_delete_todo_pick_turn(
         # vendors" on line 4 of labels 2 and 4): that line binds by name.
         title_idx = _whole_title_hit(text, texts)
         status, idx = ("bound", title_idx) if title_idx is not None else ("none", None)
+    elif position_blocked:
+        # Issue 2758: the one whole title in the answer (checked above), by name.
+        status, idx = "bound", _whole_title_hit(text, texts)
     else:
         status, idx = _resolve_pick_target(text, texts, due_iso, noun, user_today, user_zone)
     # #2316 (Arch 11-06 21:31; CXO 21:32): an answer whose NAME reading binds a
@@ -1565,7 +1639,9 @@ async def handle_delete_todo_pick_turn(
             display=payload.get("pick_display"),
             verb=verb,
             line_ids=payload.get("pick_line_ids"),
-            labels=payload.get("pick_labels"),
+            # Issue 2758: the re-ask above numbered the lines 1..k when the
+            # record's labels failed validation, so the record drops them too.
+            labels=labels,
             overdue_subset=subset_pick,
             hidden=hidden,
             due_words=kept_due_words,
