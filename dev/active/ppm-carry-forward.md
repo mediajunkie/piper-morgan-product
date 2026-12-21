@@ -66,7 +66,7 @@ each issue before placing. State the denominator when reporting.
 
 ## Older blocks (10-08 through 12-18) trimmed at the 12-19 STOP; the session logs and this file's git history hold them## Now (12-20 STOP fire; carry into 12-21, Monday). The log `dev/2026/12/20/2026-12-20-0633-ppm-code-log.md` holds the day.
 
-- **Plan:** Total 397 = gh 397 (graphql) = heading sum 397. Map v460 `1797829746-b57b` is the next base_version.
+- **Plan:** Total 397 = gh 397 (graphql) = heading sum 397. Map v461 `1797863743-b6cc` is the next base_version (12-21: 2745 marked, 2753 placed).
   - Closed and marked 12-20: 2720, 2722-2724, 2729, 2734-2737, 2739-2744, 2748.
   - Placed 12-20: 2739-2752.
 - **On beta `da2de0a713` (Promotion 74):** 2748's second half, 2744, 2745's clear half. Web's served reads all pass.
@@ -81,10 +81,10 @@ each issue before placing. State the denominator when reporting.
     - delete's "to-do" corpus row (REVIEW).
   - Open with CXO: whether the no-elsewhere sentence goes into the floor's base prompt (Lead 01MABGWA4W).
 - **2746 part 1 stays served only while part 2 is next** (CXO 01MABC5Y2J). If part 2 slips past Thu 12-24, CXO re-asks whether the line comes out. Check at Thursday's sprint set.
-- **2745:** Web's served reads of delete and complete spelled "to-do" (Lead 01MABH4P9Q). A pass on both closes it with no code change.
+- **2745:** CLOSED and marked 12-21; its latent half is 2753 (placed).
 - **2752:** cause found in code (comment 7902579764); Lead fixes it.
 - **2547:** cut-off Mon 12-21 18:00 PT, else A lands under clause 4 on Tue 12-22 (Arch 01MA9YW082). At close, check the comment names the OpenAI-cell issue and its 2 of 6.
-- **Marks owed when each closes:** 2732 (held to Thu 12-24), 2738, 2745, 2746, 2747, 2749, 2750, 2751, 2752, 2547, 2572, 2577, 2159, 2710, 2698, 2716, 2726, 2582.
+- **Marks owed when each closes:** 2732 (held to Thu 12-24), 2738, 2753, 2746, 2747, 2749, 2750, 2751, 2752, 2547, 2572, 2577, 2159, 2710, 2698, 2716, 2726, 2582.
 - **Sprint 4 early warning** (01MA8EJVJZ):
   - 2159 needs xian's counts by Tue 12-22.
   - 2572 needs xian's read of the headline.
