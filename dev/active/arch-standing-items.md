@@ -91,10 +91,7 @@ The shape is ruled (`docs/internal/architecture/learning-history-and-canonical-s
 
 - **Floor-category × READ-key census** (from 2691, 2026-12-16). Count classifier emissions that pair a `FLOOR_ROUTED_CATEGORIES` category with a registered READ rail key, from the kept corpus runs at no spend. It sizes whether a general 2219-style rule for READ keys is worth a ruling. First count already exists (Lead 01M9ZZFVEF, no spend): 36 of 348 corpus results plus 8 of 220 pair a floor category with a READ key, across 5 pairs (meeting_time, get_project_status, prioritize, get_identity, get_default_repo). That's a floor on the number, not regressions. The open part is judging each pair's path. Trigger: the next routing review or a second entry needing `reached_under_floor_categories`. **Filed**: 2026-12-16
 
-### 2426 lever (a), the consult widening: waits on xian (D6 amend)
-**Filed**: 2026-12-16
-
-Lever (a) passed 12-17 (Lead's screen). 2424's handler half goes first, on 2695, now owner:lead (ruling 01MA29DFR6); I review it when Lead sends it. 🔒 Exec ask 01MA281P1K (sent 2026-12-17, on xian's card, rollup v1563): amend D6 to accept `list_todos_query` with a stored `project`. `read_status` was answered from the committed mirror (on). Smallest unblocking answer: "yes to 2426" or "no". Escalate to Exec once if unanswered after 2026-12-18. **Clearing condition**: xian's answer. Yes: Lead builds the widened acceptance once 2424 is on main; I review; HOST reads the acceptance line. No: rule lever (b).
+### 2426 lever (a): CLOSED 2026-12-18 (served on beta `25ae018d59`, Web 01MA58CSR2; CXO closed it, 01MA590M68). Row cleared 2026-12-21.
 
 ### 2691 "is github connected?" gets the capability list: lever waits on a trigger
 **Filed**: 2026-12-17
