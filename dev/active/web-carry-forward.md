@@ -1,3 +1,5 @@
+**WEBSITE MAIN (2026-12-21): `8cad9dc0de` (2063 push by xian's go: analytics off, three page edits, Terms date). Talks fix waits as branch `web/talks-separators-on-8cad9dc` (`6465171`) for xian's approval of its exact command. Scratch worktree `ga-off` under the scratchpad holds that branch; remove with `git worktree remove` in the website repo when done.**
+
 **STANDING (2026-12-21, Exec's ask): the banner check server runs on port 3053 (pid 6811, started by me from the website worktree, which is detached at `f8c885f`). Keep it up until xian answers the card (Exec `01MACYWZAF5D28BVCGXP1XTA7R`). To stop: stop pid 6811 by pid, tell Exec first, then `git checkout claude/web-cycle` in the website worktree (it was at `e8ae559`).**
 
 # Web carry-forward — 2026-10-26 (active)
