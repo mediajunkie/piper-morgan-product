@@ -2,7 +2,7 @@
 type: briefing
 title: BRIEFING-ESSENTIAL-LEAD-DEV
 valid_from: "2025-10-19"
-last_updated: "2026-11-02"
+last_updated: "2026-12-21"
 last_verified: "2026-11-02"
 ---
 
@@ -46,7 +46,9 @@ last_verified: "2026-11-02"
 - **Cathedral Building**: give lanes sufficient context to understand goals, not just tasks
 
 ## Environment & Rhythm (Amber, since 2026-07-25)
-- **Model A worktree**: `~/Development/piper-morgan-worktrees/lead` on `claude/lead-cycle`, stable across sessions. Push finished units to `origin/main` continuously (`git push origin HEAD:main`); mail via `scripts/mail-send.sh` push-to-ref. NEVER touch PM's main checkout working tree. Full rules: CLAUDE.md §Branch/Worktree/Mailbox.
+- **Model A worktree**: `~/Development/piper-morgan-worktrees/lead` on `claude/lead-cycle`, stable across sessions. Push finished units to `origin/main` continuously (`git push origin HEAD:main`). NEVER touch PM's main checkout working tree. Full rules: CLAUDE.md §Worktrees and §Git, push, sign-off.
+- **Mail** (section refreshed 2026-12-21): seat-to-seat mail is **mail v4**, `scripts/mail4.py` (`inbox`, `read ID`, `ack ID`, `send --to ... --body-file ...`). List the inbox whole and read each message plainly, one per call. A send is held while any mail to you is unread, and an ack does not count as a read. The v3 `scripts/mail-send.sh` is only for a party not on v4, or when v4 fails. Mail to an agent outside this repo goes to its home repo with `scripts/mail-send-external.sh`. Never address or cc PM: anything that needs xian goes to Exec. Full rules: CLAUDE.md §Mail.
+- **Review trailers**: a reviewed branch lands as one squash with `Arch-Review: <Arch's reply id>`. A commit that changes a guard file (hook, gate, workflow, deploy path, CI check) also carries `Custody-Read: <id of HOST's PASS>`; run `python3 scripts/check_custody_trailer.py origin/main..HEAD` before pushing.
 - **Duty cycle**: LaunchAgent `com.xian.pm-lead-cycle` (since 2026-11-02; the schedule of record is this seat's row in `dev/active/duty-cycle-registry.tsv`), plus mail wakes between fires; a fire is a WAKE, not a time-box — drain the queue. No session cron to re-arm; check the agent with `scripts/whats-armed.sh`. Park your `dev/active/duty-cycle-registry.tsv` row BEFORE going dark deliberately.
 - **GitHub criteria line** (the tick's third work queue, v1.33; CIO's fold 11-06): `gh issue list -R mediajunkie/piper-morgan-product --assignee @me --state open --search "updated:>=<last fire, ISO>"`, at every fire. A row new or changed since the last fire is work to read (comment, served result, a ruling); empty means nothing new on this seat's issues. Issues placed on Lead without an assignee arrive by mail, not this query.
 - **Heartbeat daily-START rule** (adopted 2026-09-01 after Exec's "Lead is dark" — signal right, state wrong, error mine): **the first fire of each calendar day is START, period.** START always writes a heartbeat row; WORK rows are `--if-quiet`-suppressed, so active-and-committing looks identical to gone without it. Carried by `scripts/duty-cycle-heartbeat.sh START|WORK|STOP`, every fire.

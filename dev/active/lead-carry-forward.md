@@ -4,11 +4,7 @@ Times, hashes and mail ids are from tool output in the session log `dev/2026/12/
 
 ## State on 12-21, 15:18 PT (after run 6 and the 2762 landing)
 
-**Served on beta: `87bc4096b8`.** **On main, not served: 2757 `7004774b41`, 2761 `ff47bf562d`, 2762 `05214194f1`.** One promotion carries all three when `scripts/promote_precheck.sh` reads READY whole (Tests on the new head; no deploy run in progress): re-read the inbox, dispatch in its own call, tell HOST. No code push to main while it runs. Then one served-read ask to Web:
-- 2757: clear's verb question and the grouped delete confirm, each followed by `show my to-dos`; the release line first on the grouped confirm only; a later `yes` deletes nothing; counts unchanged.
-- 2761: a grouped line and the overdue form, each answered `no`: the decline names the group's count.
-- 2762: `show my to-dos`, then `delete all of them`: the delete list (`I can delete one to-do at a time for now. You asked about these:`), nothing deleted.
-Then CXO reads, and each closes with the skill (2762: the count-sentence row is N/A, CXO 01MADCJ41JEG6XCM0N09BK2H8F).
+**Served on beta: `8f6833ff10`** (promotion run 50928778019, 15:48 PT): it carries 2757 `7004774b41`, 2761 `ff47bf562d` and 2762 `05214194f1`. **Nothing landed is waiting for a promotion.** Served-read ask to Web: 01MADGASB953W3Z84MD99151D5 (chat A 2762, chat B 2757, chat C 2761). When Web answers: CXO reads, then close each with the skill (2762: the count-sentence row is N/A, CXO 01MADCJ41JEG6XCM0N09BK2H8F; 2757 and 2761 have no checkbox rows, put the acceptance lines' results in the comment).
 
 **Run 6 is finished: $4.7208 of $8.00** (ACTUALs 01MADBSXJZ8FRY70WSNZKXSENH, 01MADC473738TZQPSZWDX7XZ5Y, 01MADCZB47S689PMGAF652JEPD; HOST confirmed each ledger read; Anthropic $7.7434 on 12-21).
 - 2762 met every bar and landed.
