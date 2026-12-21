@@ -90,6 +90,18 @@ def load(path):
 CONTEXT_WINDOW = 8  # words either side of a context word (HOST 01M9GS1NBR)
 
 
+def token_candidates(low):
+    """Every string a lowercased line offers to the `tokens` list: the single place that defines
+    it, so --add can check that a term could ever be found (Arch 01MAD3HFW6, 12-21)."""
+    candidates = set(EMAIL.findall(low))
+    for tok in TOKEN.findall(low):
+        tok = tok.strip(".+-")
+        if tok:
+            candidates.add(tok)
+            candidates.update(p for p in re.split(r"[._+-]", tok) if p)
+    return candidates
+
+
 def line_hits(line, h):
     """The set of list entries this line matches, as their digests. Never the words themselves.
 
@@ -99,12 +111,7 @@ def line_hits(line, h):
     low = line.lower()
     salt = h["salt"]
     hits = set()
-    candidates = set(EMAIL.findall(low))
-    for tok in TOKEN.findall(low):
-        tok = tok.strip(".+-")
-        if tok:
-            candidates.add(tok)
-            candidates.update(p for p in re.split(r"[._+-]", tok) if p)
+    candidates = token_candidates(low)
     for c in candidates:
         d = digest(salt, c)
         if d in h["tokens"]:
@@ -307,6 +314,39 @@ def build(plain_path, out_path):
     )
 
 
+def add_term(term_path, hashes_path, kind="tokens"):
+    """HOST only: add one term from a private one-line file to an existing hash file (2063, 12-21).
+
+    Reads the term file, hashes the term with the hash file's own salt, adds the digest to
+    `kind` ("tokens", or "pairs" for two words) and writes the file back at mode 0600. It prints
+    only the counts, never the term or a digest. The term file is left for HOST to delete."""
+    term = " ".join(Path(term_path).read_text().lower().split())
+    if not term:
+        raise ValueError("term file is empty")
+    if kind not in ("tokens", "pairs"):
+        raise ValueError("kind must be tokens or pairs")
+    if (len(term.split()) == 2) != (kind == "pairs") or len(term.split()) > 2:
+        raise ValueError("tokens take one word, pairs take two")
+    # A term the check's own readers can never produce would sit in the list matching nothing,
+    # and the guard would look armed for it (Arch 01MAD3HFW6): refuse it, naming only the rule.
+    if kind == "tokens" and term not in token_candidates(term):
+        raise ValueError("term cannot be matched as a token by the check")
+    if kind == "pairs" and WORD.findall(term) != term.split():
+        raise ValueError("term cannot be matched as a pair by the check")
+    data = json.loads(Path(hashes_path).read_text())
+    salt = data["salt"]
+    if not isinstance(salt, str) or len(salt) < 16:
+        raise ValueError("salt missing or short")
+    before = len(data.get(kind, []))
+    data[kind] = sorted(set(data.get(kind, [])) | {digest(salt, term)})
+    out = Path(hashes_path)
+    out.write_text(json.dumps(data, indent=1) + "\n")
+    os.chmod(out, 0o600)
+    print(
+        f"{kind}: {before} before, {len(data[kind])} after (hashes only; the term is not printed)"
+    )
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--staged", action="store_true", help="check the staged change (the default)")
@@ -315,12 +355,24 @@ def main(argv=None):
     ap.add_argument("--hashes", default=os.environ.get("PIPER_ROSTER_HASHES", str(DEFAULT_FILE)))
     ap.add_argument("--build", metavar="PLAIN_JSON", help="HOST only: build the hash file")
     ap.add_argument("--out", help="with --build: where to write the hash file")
+    ap.add_argument("--add", metavar="TERM_FILE", help="HOST only: add one term from a file")
+    ap.add_argument("--kind", default="tokens", help="with --add: tokens (one word) or pairs")
     args = ap.parse_args(argv)
 
     if args.build:
         if not args.out:
             ap.error("--build needs --out")
         build(args.build, args.out)
+        return 0
+
+    if args.add:
+        try:
+            add_term(args.add, args.hashes, args.kind)
+        except (OSError, ValueError, KeyError, json.JSONDecodeError) as e:
+            print(
+                f"roster check --add failed ({type(e).__name__}); nothing changed.", file=sys.stderr
+            )
+            return 3
         return 0
 
     if not Path(args.hashes).exists():
