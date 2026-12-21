@@ -39,6 +39,7 @@ class TestSetupProjectCreation:
             mock_ctx.__aenter__ = AsyncMock(return_value=mock_session)
             mock_ctx.__aexit__ = AsyncMock(return_value=None)
             MockFactory.session_scope_fresh.return_value = mock_ctx
+            MockFactory.session_scope_no_autocommit = MockFactory.session_scope_fresh
 
             with patch("services.database.repositories.ProjectRepository") as MockProjectRepo:
                 mock_repo = MagicMock()
@@ -88,6 +89,7 @@ class TestSetupProjectCreation:
             mock_ctx.__aenter__ = AsyncMock(return_value=mock_session)
             mock_ctx.__aexit__ = AsyncMock(return_value=None)
             MockFactory.session_scope_fresh.return_value = mock_ctx
+            MockFactory.session_scope_no_autocommit = MockFactory.session_scope_fresh
 
             with (
                 patch("services.database.repositories.ProjectRepository") as MockProjectRepo,
@@ -181,6 +183,7 @@ class TestSetupProjectCreation:
             mock_ctx.__aenter__ = AsyncMock(return_value=mock_session)
             mock_ctx.__aexit__ = AsyncMock(return_value=None)
             MockFactory.session_scope_fresh.return_value = mock_ctx
+            MockFactory.session_scope_no_autocommit = MockFactory.session_scope_fresh
 
             with patch("services.database.repositories.ProjectRepository") as MockProjectRepo:
                 mock_repo = MagicMock()
@@ -215,6 +218,7 @@ class TestSetupProjectCreation:
             mock_ctx.__aenter__ = AsyncMock(return_value=mock_session)
             mock_ctx.__aexit__ = AsyncMock(return_value=None)
             MockFactory.session_scope_fresh.return_value = mock_ctx
+            MockFactory.session_scope_no_autocommit = MockFactory.session_scope_fresh
 
             with (
                 patch("services.database.repositories.ProjectRepository") as MockProjectRepo,

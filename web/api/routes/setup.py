@@ -251,7 +251,7 @@ async def owner_first_signup_is_open() -> bool:
     if not owner_first_signup.armed():
         return False
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             return await owner_first_signup.is_open(session)
     except Exception as e:  # silent-ok: the page falls back to asking for a code
         logger.warning("owner_first_signup_read_failed", error=type(e).__name__)
@@ -370,7 +370,7 @@ async def _completed_setup_exists() -> bool:
 
     from services.database.session_factory import AsyncSessionFactory
 
-    async with AsyncSessionFactory.session_scope_fresh() as session:
+    async with AsyncSessionFactory.session_scope_no_autocommit() as session:
         result = await session.execute(
             text("SELECT COUNT(*) FROM users WHERE setup_complete = true")
         )
@@ -714,7 +714,7 @@ async def check_invite(
     try:
         if request is not None:
             limit_address = await sign_in_gates.reserve_code_try(request)
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             valid = await check_invite_token(session, req.invite_token)
     except Exception as e:
         if (
@@ -897,8 +897,8 @@ async def validate_api_key(req: ApiKeyValidateRequest):
         # For OpenAI and Anthropic, use UserAPIKeyService validation
         service = UserAPIKeyService()
 
-        # Use fresh session to avoid event loop mismatch (#442)
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        # Issue 2582 step 3: a session on the global engine; nothing commits unless this code does
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             try:
                 # Issue #485: Validate the key WITHOUT storing (store=False)
                 # No temp_user_id needed - validation-only mode doesn't touch DB
@@ -978,7 +978,7 @@ async def _another_account_completed_setup(principal: Optional[str]) -> bool:
     """#2405: has any account other than ``principal`` finished setup on this install?
     The key a person stores at the terminal (guide step 5) is the installer's, and the
     installer is the first account; every later account brings its own key."""
-    async with AsyncSessionFactory.session_scope_fresh() as session:
+    async with AsyncSessionFactory.session_scope_no_autocommit() as session:
         if principal is None:
             result = await session.execute(
                 text("SELECT COUNT(*) FROM users WHERE setup_complete = true")
@@ -1394,8 +1394,8 @@ async def create_user(
             updated_at=datetime.now(timezone.utc),
         )
 
-        # Use fresh session to avoid event loop mismatch (#442)
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        # Issue 2582 step 3: a session on the global engine; nothing commits unless this code does
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             # Issue 2474 (Arch, mails 01M8GBYFT7 and 01M8GCJRT5): on a self-hosted copy
             # whose owner turned it on, the very first account needs no code and is the
             # admin. ``claim`` decides it inside this transaction, under a lock, BEFORE
@@ -1547,8 +1547,8 @@ async def complete_setup(
         # Store API keys if provided
         service = UserAPIKeyService()
 
-        # Use fresh session to avoid event loop mismatch (#442)
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        # Issue 2582 step 3: a session on the global engine; nothing commits unless this code does
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             # Store OpenAI key
             if req.openai_key:
                 try:
@@ -1683,8 +1683,8 @@ async def complete_setup(
             keychain = KeychainService()
 
             # Get user email for CLI token
-            # Use fresh session to avoid event loop mismatch (#442)
-            async with AsyncSessionFactory.session_scope_fresh() as session:
+            # Issue 2582 step 3: a session on the global engine; nothing commits unless this code does
+            async with AsyncSessionFactory.session_scope_no_autocommit() as session:
                 result = await session.execute(select(User).where(User.id == uuid.UUID(user_id)))
                 user = result.scalar_one_or_none()
                 user_email = user.email if user else ""
@@ -1821,7 +1821,7 @@ async def create_setup_project(
                 status_code=status.HTTP_400_BAD_REQUEST, detail=PROJECT_NAME_NEEDED_LINE
             )
 
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             project_repo = ProjectRepository(session)
 
             # Create the project

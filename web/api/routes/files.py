@@ -229,8 +229,8 @@ async def upload_file(
                 await db.initialize()
 
             # Create database record with SEC-RBAC owner_id
-            # Use fresh session to avoid event loop mismatch (#442)
-            async with AsyncSessionFactory.session_scope_fresh() as session:
+            # Issue 2582 step 3: a session on the global engine; nothing commits unless this code does
+            async with AsyncSessionFactory.session_scope_no_autocommit() as session:
                 uploaded_file = UploadedFileDB(
                     id=file_id,
                     owner_id=current_user.sub,  # SEC-RBAC ownership
@@ -332,8 +332,8 @@ async def list_files(
             await db.initialize()
 
         # Query user's files using owner_id for SEC-RBAC compliance
-        # Use fresh session to avoid event loop mismatch (#442)
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        # Issue 2582 step 3: a session on the global engine; nothing commits unless this code does
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             result = await session.execute(
                 select(UploadedFileDB).where(UploadedFileDB.owner_id == current_user.sub)
             )
@@ -451,8 +451,8 @@ async def get_file(
             await db.initialize()
 
         # Find file with ownership validation
-        # Use fresh session to avoid event loop mismatch (#442)
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        # Issue 2582 step 3: a session on the global engine; nothing commits unless this code does
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             result = await session.execute(
                 select(UploadedFileDB).where(
                     UploadedFileDB.id == file_id,
@@ -526,8 +526,8 @@ async def delete_file(
             await db.initialize()
 
         # Find file using owner_id for SEC-RBAC compliance
-        # Use fresh session to avoid event loop mismatch (#442)
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        # Issue 2582 step 3: a session on the global engine; nothing commits unless this code does
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             result = await session.execute(
                 select(UploadedFileDB).where(
                     UploadedFileDB.id == file_id,
@@ -634,8 +634,8 @@ async def download_file(
             await db.initialize()
 
         # Find file with ownership validation
-        # Use fresh session to avoid event loop mismatch (#442)
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        # Issue 2582 step 3: a session on the global engine; nothing commits unless this code does
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             result = await session.execute(
                 select(UploadedFileDB).where(UploadedFileDB.id == file_id)
             )
@@ -731,7 +731,7 @@ async def preview_file(file_id: str, request: Request):
             )
         if not db._initialized:
             await db.initialize()
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             result = await session.execute(
                 select(UploadedFileDB).where(UploadedFileDB.id == file_id)
             )
@@ -859,7 +859,7 @@ async def download_bulk(
         return final
 
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             for item in items:
                 fid = (item or {}).get("id")
                 kind = (item or {}).get("kind", "file")
@@ -970,7 +970,7 @@ async def set_file_tags(file_id: str, request: Request, body: dict):
     kind = (body or {}).get("kind", "file")
     if not db._initialized:
         await db.initialize()
-    async with AsyncSessionFactory.session_scope_fresh() as session:
+    async with AsyncSessionFactory.session_scope_no_autocommit() as session:
         if kind == "artifact":
             from services.database.models import ArtifactDB
 

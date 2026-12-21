@@ -149,6 +149,10 @@ async def test_validate_key_says_the_check_could_not_run_when_the_validator_time
         patch(
             "web.api.routes.setup.AsyncSessionFactory.session_scope_fresh", return_value=_scope()
         ),
+        patch(
+            "web.api.routes.setup.AsyncSessionFactory.session_scope_no_autocommit",
+            return_value=_scope(),
+        ),
     ):
         response = await validate_api_key(
             ApiKeyValidateRequest(
@@ -175,6 +179,10 @@ async def test_validate_key_re_raises_a_key_store_error_from_inside_the_store_ca
         patch("web.api.routes.setup.UserAPIKeyService", return_value=service),
         patch(
             "web.api.routes.setup.AsyncSessionFactory.session_scope_fresh", return_value=_scope()
+        ),
+        patch(
+            "web.api.routes.setup.AsyncSessionFactory.session_scope_no_autocommit",
+            return_value=_scope(),
         ),
     ):
         response = await validate_api_key(
