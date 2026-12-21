@@ -82,8 +82,9 @@ _MAIL_ID = re.compile(r"^01[0-9A-HJKMNP-TV-Z]{24}$")
 # A provider's ceiling across EVERY seat on this machine, on top of the per-run cap
 # (xian, 2026-12-04: "We may need to watch OpenAI spending more closely ... We may need
 # more than a per-run cap."; Arch's ruling the same day, mail 01M9105BQZ; a shrink
-# under ADR-084 D2). The OpenAI seat key's own limit is $25 a month, enforced by OpenAI
-# but not instantly (CIO, 2026-12-04), so the month line here sits under it.
+# under ADR-084 D2). The OpenAI seat key's own limit was $25 a month, enforced by OpenAI
+# but not instantly (CIO, 2026-12-04), so the month line here sat under it; see the
+# 2026-12-21 note below for the new lines and the key limit xian is to raise.
 #
 # Anthropic (xian, 2026-12-05, relayed by Exec, mails 01M94EXYC6 and 01M94F4XAC): test
 # spend stops at $10.00 a day, with NO month line (he named none). The card he said yes
@@ -91,8 +92,14 @@ _MAIL_ID = re.compile(r"^01[0-9A-HJKMNP-TV-Z]{24}$")
 # your yes", so a run that carries the mail id of Exec's relay of his approval may pass
 # the day line, for that one run only, and its ledger row says so. OpenAI's line has no
 # such lift: it is absolute.
-PROVIDER_DAY_CEILING_USD: Dict[str, float] = {"openai": 4.00, "anthropic": 10.00}
-PROVIDER_MONTH_CEILING_USD: Dict[str, float] = {"openai": 20.00}
+# xian's yes, 2026-12-21 (relayed by Exec, mail 01MACV6F1D0CD8J58ZRSSZ0S78, on HOST's
+# proposal 01MA8F8E4DVMEQ4PZGHRF03GG1): the Anthropic day line goes $10 to $15, the OpenAI
+# month line $20 to $32 (his word: "2 yes at $40", the OpenAI key's own limit to be raised
+# from $25 to $40 by his hand; until he does, OpenAI itself refuses past $25 and the line
+# here is the looser of the two), and the OpenAI day line $4 to $6. The per-run lines
+# below are unchanged.
+PROVIDER_DAY_CEILING_USD: Dict[str, float] = {"openai": 6.00, "anthropic": 15.00}
+PROVIDER_MONTH_CEILING_USD: Dict[str, float] = {"openai": 32.00}
 #: Providers whose DAY line an approved run (a valid ``approved_by``) may pass.
 DAY_LINE_LIFTED_BY_APPROVAL: Tuple[str, ...] = ("anthropic",)
 # Providers whose spend is COUNTED on the shared ledger and printed, with NO day or month
