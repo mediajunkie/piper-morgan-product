@@ -2,13 +2,14 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/21/2026-12-21-0636-lead-code-log.md`.
 
-## State on 12-21, mid-morning (after the rulings on run 3)
+## State on 12-21, early afternoon (after the three landings)
 
-**Served on beta: `d3a32feb8b`** until promotion run 50855573135 (dispatched 09:15 PST, from main, no migration) finishes; it carries 2752 (`3592bc9f85`). Check `/health` for the served commit, then ask Web for 2752's served rows (`delete all my to-dos`, `delete to-dos 2 through 4`, a range past the list; nothing is confirmed, `never mind` answers any question). **No code push to main while it runs.**
+**Served on beta: `12400780a8`** (2752 and 2758). **On main, not served: 2547 candidate A `5c267669b1`, E `ec0296a0a4`, 2755 `160b0ac61e`.** The next promotion carries all three, no migration. It waits only on main's Tests run (50890838345 on `1cf3b879b5`, then 50891839194). When `scripts/promote_precheck.sh` reads READY whole: re-read the inbox, dispatch in its own call, tell HOST (HOST writes the row). **No code push to main while it runs.** Then three served-read asks to Web, each written from the code: A's three phrasings with two spending questions as controls (CXO reads); E's released turn; 2755's `show my to-dos` on an open pick. Also ask Web what the seed account's Integrations page shows for GitHub (issue 2759).
 
-**2752 landed: `3592bc9f85`** (one squash, both trailers; CXO's range head added, Arch and HOST validated the landing in 01MACQPGCJNZB8PCKMD06XQ477 and 01MACQQVBV9QHB2P420XBVD2P7). Issue stays open until the served read. Follow-up ruled by Arch: the consult's second call (D5) may accept `all` for `delete_todo` only, measured on the next router PLANNED (x6: `delete all of them` with a list, `delete them all`, neighbours `complete all of them`, `clear all`); HOST reads that diff.
+**Run 5 (2757) is PLANNED, not GO'd:** mail 01MAD5MNPHC6HBY60SHB0WBRA1, cap $1.00, tree `../lead-2696` at `c3fab170e6`, script on main. Launch line: copy `scratchpad/run4/run4.sh`, change the tree, rows, cap, GO id and output folder. Nothing in that tree is edited while it runs; no pytest or push to main during it.
 
-**Option E (2746) and 2755: branch `lead/2746-none-ends` at `824ed238f8`, on origin, in `../lead-2730`.**
+**Closed today:** 2758, 2752. **Filed today:** 2762 (mine), 2760 (PPM), 2761 (CXO), 2759 (CXO).
+
 - Commits: `c098ec9eb6` whole-turn pin; `6e716a7f84` one-or-all ends in code; `736703fb11` a released turn the router answers "clarify" ends in code on all four kinds (Arch and CXO's ruling; HOST PASS); `0288c6bd68` issue 2755 (`note_read_claimed`: a READ the handler's own router read claims lets the consult run); `824ed238f8` two condition pins (tests only).
 - Full suite on `0288c6bd68`: 25913 passed, 0 failed. On `824ed238f8`: the four files (118), architecture and ratchet files (200), mypy gate at ceiling. Not the full suite.
 - **Review asked: 01MACSGNF79FCGYDN4ZP5AYW2P** (Arch, HOST). It also asks Arch to rule on two more roads to the 2755 defect that the mark does not cover: clear's verb question releases through `armed_turn_consult.classify_armed_reply`; the grouped confirm drops with no router read.
