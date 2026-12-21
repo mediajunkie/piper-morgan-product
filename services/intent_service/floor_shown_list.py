@@ -48,16 +48,30 @@ NO_LIST_SHOWN_FACT = (
 # against the list they were shown. Model input, measured under rule 7 before it landed.
 SHOWN_LIST_POSITION_RULE = (
     '  - A position the user says ("the second one", "the last one", "the one at the '
-    'bottom", "number 3") refers to the numbers in the list the user was shown, above, '
-    "and to nothing else. Answer about that line. If the list has no such number, say "
-    "so; never pick another to-do for it."
+    'bottom", "number 3") refers to the line numbers of the list the user was shown, '
+    "above, and to nothing else. Answer about that line, and say which line you used "
+    '("line 2, ..."). If the list has no such line, say so; never pick another to-do '
+    "for it. The list is in the order it was shown, which is not the order to-dos were "
+    'created: "newest" and "oldest" cannot be read from it, so say that rather than '
+    "pick a line."
+)
+# CXO's sentence (mail 01MABEHC2A8CG5CX4Q98GWS072). The floor quotes it; code does not
+# say it, because whether a message is "position only" is the model's reading (ADR-080,
+# Arch's mail 01MABEKPNBM16X1GFTB8856HG4). A change to it is CXO's.
+NO_LIST_REPLY = (
+    "I haven't shown you a numbered list yet, so there's no position to point at. "
+    'Say "show my to-dos" and I\'ll number them.'
 )
 NO_LIST_POSITION_RULE = (
-    '  - If the user refers to a to-do by position ("the second one", "the last one", '
-    '"the one at the bottom", "number 3"), do not pick a to-do for it: there is no '
-    "numbered list for a position to point at. Say that you haven't shown a numbered "
-    'list yet, then tell them: Say "show my to-dos" and I\'ll number them. In that '
-    "reply name no to-do, title or date, and do not ask a question."
+    "  - This one rule applies ONLY when the user's message picks out a to-do by its "
+    'position or order ("the second one", "the last one", "the one at the bottom", '
+    '"the top one", "number 3", "the newest one", "the oldest one"). Then do not pick '
+    "a to-do for it: there is no numbered list for a position to point at. Reply with "
+    f"exactly these two sentences and nothing else, with no bold and no added words: "
+    f"{NO_LIST_REPLY} "
+    "For every other message (a count, what is due or overdue, a to-do named by its "
+    "title, anything else) answer as usual from the to-dos above, and do not mention a "
+    'numbered list or "show my to-dos" at all.'
 )
 
 

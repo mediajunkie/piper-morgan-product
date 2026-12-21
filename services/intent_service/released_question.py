@@ -61,12 +61,15 @@ def released_this_turn() -> bool:
 # Model input, measured under rule 7 before it landed.
 RELEASED_FACT_KEY = "question_released_this_turn"
 RELEASED_FACT = (
-    "- A QUESTION YOU ASKED EARLIER IS CLOSED. The user's last two answers did not match "
-    "it, so it was let go. It is not open and nothing was changed. Code tells the user "
-    "this where it applies, so do not announce it yourself. Do not ask that question "
-    "again in any words, do not offer to carry it out, and do not treat the user's "
-    "message as an answer to it. Reply to the user's message on its own. If it asks for "
-    "nothing you can answer, say briefly that they can ask again whenever they want."
+    "- THE QUESTION ABOVE WAS CLOSED. The user's last two answers did not match the "
+    "question you asked earlier, so it was let go. Nothing is waiting for an answer and "
+    "nothing was changed; code has told the user so. Do not mention that question, "
+    "restate its choices, or offer to carry it out. Do not offer, promise or invite any "
+    'action on the to-dos it was about (no "want me to...", no "just say ... and '
+    "I'll ...\"): nothing is set up to carry it out. Answer only what the person's "
+    "latest message asks, as a fresh message; you may state facts about those to-dos if "
+    "it asks for them. If it asks for nothing you can answer, say you are not sure what "
+    "they mean, and stop there."
 )
 
 
