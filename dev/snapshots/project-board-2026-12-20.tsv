@@ -2517,8 +2517,13 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2736	CLOSED	Production	PROD-CONVO - Conversation Reliability	Kept pick numbers are renumbered by the page's Markdown: '1. / 3.' shows as 1 and 2	UX,owner:lead		COMPLETED
 2737	CLOSED	Production	PROD-CONVO - Conversation Reliability	Seam misses a bare destructive question written by the model: 'Delete the first "call mom" ...?'	UX,owner:lead		COMPLETED
 2738	OPEN	Production	PROD-CONVO - Conversation Reliability	Corpus row for "can you finish it off for me?" after a named to-do (2734 lever a)	owner:lead		
-2739	OPEN	Production	PROD-CONVO - Conversation Reliability	List reply: the '…and 9 more.' note sits inside the last list item	UX,owner:lead		
-2740	OPEN	Production	PROD-CONVO - Conversation Reliability	Delete confirm armed from a clear pick re-reads the first message at yes; carry the resolved marker	owner:lead		
-2741	OPEN	Production	PROD-CONVO - Conversation Reliability	The clear pick's delete confirm says 'reminder' for a to-do	UX,owner:lead		
-2742	OPEN	Production	PROD-CONVO - Conversation Reliability	'never mind' on the clear verb question re-asks instead of closing it	UX,owner:lead		
-2743	OPEN	Production	PROD-CONVO - Conversation Reliability	Named complete, 'the overdue one': the line names no date or copy	UX,owner:lead		
+2739	CLOSED	Production	PROD-CONVO - Conversation Reliability	List reply: the '…and 9 more.' note sits inside the last list item	UX,owner:lead		COMPLETED
+2740	CLOSED	Production	PROD-CONVO - Conversation Reliability	Delete confirm armed from a clear pick re-reads the first message at yes; carry the resolved marker	owner:lead		COMPLETED
+2741	CLOSED	Production	PROD-CONVO - Conversation Reliability	The clear pick's delete confirm says 'reminder' for a to-do	UX,owner:lead		COMPLETED
+2742	CLOSED	Production	PROD-CONVO - Conversation Reliability	'never mind' on the clear verb question re-asks instead of closing it	UX,owner:lead		COMPLETED
+2743	CLOSED	Production	PROD-CONVO - Conversation Reliability	Named complete, 'the overdue one': completes the first copy, not the overdue one, and names no date	UX,owner:lead		COMPLETED
+2744	OPEN	Production	PROD-CONVO - Conversation Reliability	List replies with no cap: clear by a missing number with a stored preference, and the one-at-a-time delete list	owner:lead		
+2745	OPEN	Production	PROD-CONVO - Conversation Reliability	An ask that spells the noun 'to-do' does not resolve to the named row	owner:lead		
+2746	OPEN	Production	PROD-CONVO - Conversation Reliability	Released question: the turn after a release reads as still open, or states unchecked facts	UX,owner:lead		
+2747	OPEN	Production	PROD-CONVO - Conversation Reliability	Chat states a fact about a specific row with no read in the turn: census, then a guard	owner:lead		
+2748	OPEN	Production	PROD-CONVO - Conversation Reliability	Two-target delete and clear asks: one target dropped (delete) or the ask read as complete (clear)	owner:lead		
