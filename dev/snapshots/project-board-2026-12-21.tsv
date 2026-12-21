@@ -2534,3 +2534,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2753	OPEN	Production	PROD-CONVO - Conversation Reliability	Router keeps the noun 'to-do' inside a delete's name target; pin the gate's reading of both spellings	owner:lead		
 2754	OPEN	Production	PROD-CONVO - Conversation Reliability	A pick's numbered list is not the 'shown list' for the floor or for later positions	owner:lead		
 2755	OPEN	Production	PROD-CONVO - Conversation Reliability	show my to-dos on an open pick gets a model-written 5-row list saying the rest isn't available	UX,owner:lead		
+2757	OPEN	Production	PROD-CONVO - Conversation Reliability	show my to-dos on clear's verb question or an open grouped confirm reaches the conversation model, not the list operation	UX,owner:lead		
+2758	OPEN	Production	PROD-CONVO - Conversation Reliability	Capped delete list repeats grouped rows and gives two lines the same number	UX,owner:lead		
