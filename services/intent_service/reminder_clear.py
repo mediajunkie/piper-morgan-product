@@ -76,6 +76,7 @@ from uuid import UUID
 
 import structlog
 
+from services.intent_service.released_question import note_released
 from services.shared_types import EffectClass
 
 logger = structlog.get_logger(__name__)
@@ -305,7 +306,9 @@ def is_clear_family_passthrough(message: Optional[str]) -> bool:
 # counted). A named target narrows the set to the match, or CLARIFIES on
 # no/ambiguous match — never falls back to the whole set.
 _QUOTED_TARGET_RE = re.compile(r"[\"\u201c']([^\"\u201d']{2,80})[\"\u201d']")
-_THE_X_TARGET_RE = re.compile(r"\bthe\s+(.{2,60}?)\s+(?:reminder|todo)\b", re.IGNORECASE)
+# Issue 2745: the noun is read in both spellings, as ``_TODO_NOUN_RE`` reads it. With
+# "todo" alone, "clear the zs temp b to-do" named no target and became the whole set.
+_THE_X_TARGET_RE = re.compile(r"\bthe\s+(.{2,60}?)\s+(?:reminder|to-?do)\b", re.IGNORECASE)
 
 
 def _extract_named_target(text: str) -> Optional[str]:
@@ -494,6 +497,26 @@ def _names_a_position(message: str) -> bool:
     return _ordinal_index(message or "", 10_000) is not None
 
 
+def clear_miss_head(message: str, kind: str) -> str:
+    """The first line when a clear names a number the shown list does not hold.
+
+    CXO 2026-12-20 (mail 01MABAF9KG3EBX482JGJZ67A02): the head complete and delete say,
+    ending "Here they are:" and never a count (the rows that follow may be ten of more,
+    or grouped lines; a count is the paragraph after them). The number is said when the
+    message holds exactly one (plain word test; no pattern)."""
+    from services.intent_service.reminder_copy import kind_words
+    from services.intent_service.todo_handlers import HERE_THEY_ARE
+
+    said = [w.lstrip("#").rstrip(".?!") for w in message.replace(",", " ").split()]
+    said = [w for w in said if w.isdigit()]
+    opening = (
+        f"There's no number {said[0]} in your {kind_words(kind)}."
+        if len(said) == 1
+        else f"I can't find that number in your {kind_words(kind)}."
+    )
+    return f"{opening} {HERE_THEY_ARE}"
+
+
 async def _narrow_to_named_positions(
     intent_service: Any,
     intent: Any,
@@ -575,11 +598,31 @@ async def _narrow_to_named_positions(
     # A position past the list shown: show it again and ask, armed.
     live = [line for line in lines if line]
     kind = getattr(shown, "kind", None) or f"{ask.noun}s"
-    head = f"I can't find that number in your {kind}. You have {len(live)}:"
+    # Issue 2744 (CXO): ten rows and "…and N more.", as every other list; the pick is
+    # armed over the rows shown and they become the session's numbered list. The kind
+    # is said as a person reads it (issue 2655: "to-dos").
+    from services.intent_service.delete_cap import CAPPED_LIST_ROWS
+    from services.intent_service.reminder_copy import kind_words, overflow_line
+
+    total, live = len(live), live[:CAPPED_LIST_ROWS]
+    head = clear_miss_head(original_message, kind)
     body = [head] + [
         f"{n}. {line[0].text}" + (f" (×{len(line)})" if len(line) > 1 else "")
         for n, line in enumerate(live, 1)
     ]
+    if total > len(live):
+        body.append(overflow_line(total - len(live)))
+    # The reply numbers these lines from 1 and arms the pick over them, and the armed
+    # reply records nothing itself (Arch's question, 2026-12-20). Recorded here every
+    # time, capped or not, so a later position binds against the list just shown.
+    handlers._remember_numbered_list(
+        session_id,
+        principal,
+        kind,
+        [str(line[0].id) for line in live],
+        [line[0].text for line in live],
+        groups=[[str(t.id) for t in line] for line in live],
+    )
     logger.info("reminder_clear_position_out_of_range", session_id=session_id)
     return _armed(
         handlers._armed_shown_lines_reply(
@@ -2239,6 +2282,7 @@ async def _handle_pick_target_turn(
 
     if payload.get("pick_target_reasked"):
         logger.info("reminder_clear_pick_target_release_after_reask", session_id=session_id)
+        note_released()  # issue 2746
         return None  # second unresolved turn in a row — release, no loop
 
     names = ", ".join(f"'{t}'" for t in texts)

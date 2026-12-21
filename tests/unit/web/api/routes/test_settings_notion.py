@@ -159,6 +159,9 @@ class TestSaveNotionKey:
         ):
             # Setup session context manager
             mock_session_factory.session_scope_fresh.return_value = mock_session
+            mock_session_factory.session_scope_no_autocommit = (
+                mock_session_factory.session_scope_fresh
+            )
 
             result = await save_notion_key("secret_valid_key", mock_current_user)
 
@@ -198,6 +201,7 @@ def _notion_store_ok():
     scope.__aexit__ = AsyncMock(return_value=False)
     factory = MagicMock()
     factory.session_scope_fresh.return_value = scope
+    factory.session_scope_no_autocommit = factory.session_scope_fresh
     svc = MagicMock()
     svc.delete_user_key = AsyncMock(return_value=True)
     from contextlib import ExitStack

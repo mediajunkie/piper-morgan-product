@@ -2,20 +2,26 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/20/2026-12-20-0626-lead-code-log.md`.
 
-## State at 12-20, mid afternoon (still one continuous drain)
+## State at 12-20, end of day
 
-**Served on beta: `5886234f8b6d6dfe43f98fcfcd4698709d99df5c`** since about `14:27` PST 12-20 (run 50688334782; no migration). It carries 2735 delete, complete and clear and 2582 step 3's first family. Promotion mail with Web's turns: 01MAAS8NB63AD7V6864W49YH9F. Owed back: Web's served reads of 2735, HOST's row, CXO's read; then 2735 closes per `close-issue-properly`.
+**Served on beta: `da2de0a71331c0b200e8ed116f5c8462ddabd9d9`** (HOST's Promotion 74, run 50730817639; no migration). It carries 2748's second half and 2744 with 2745's clear half. Web read all three served and they pass (01MABFFCJDHGDZY171FC86HM10). **Issues 2748 and 2744 are closed.**
 
-**On main, not served:** 2582 detector gaps `13b898f0fd` (tests and a script; nothing served changes).
+**On main, not served: 2747 part 1, `4a523d5136`** (the floor sees the numbered list the person was shown). Promote in the window (07:00 to 21:00 PT) when main's Tests are green: `scripts/promote_precheck.sh` READY read whole, re-read the inbox, dispatch in its own command, no code push while it runs. Then a served-read ask to Web that describes what the served commit does on each path and names every reply that arms something.
 
-**Closed today on served reads:** 2736, 2734 lever (b), 2737. 2734's lever (a) is issue 2738.
+**First at the 12-21 START, in this order (all mine, nobody blocks the first two):**
+1. **Whole-turn harness and pin for 2746 option E.** Branch `lead/2746-none-ends` at `c4a9eb17c5`, checked out in `../lead-2730`, on origin as a branch. It makes a release clear the armed-turn flag (`released_question.armed_turn`, one line at the consult call in the chat module, 10708 lines against 10710) so the ordinary router consult runs, and the floor ends a router-"none" released turn in code. Owed: a pin that drives `process_intent` with a real pending question, two misses and no hand-published record, **for all four release kinds** (pick, ordinal confirm, clear's verb question, one or all); it must fail if the consult is skipped. No such whole-turn test exists; look at `_say` in `test_numbered_delete_always_asks_2675` for a start.
+2. **One PLANNED to HOST for the whole-turn measured run**, using that harness with a session snapshot. It carries: Arch's six messages x6 with a released pick in session (`purple`, `hmm`, `the newest one`, `what's the oldest one?`, `show my to-dos`, `delete 2`; bars in 01MABG128QAQE9D3XB0W1S35MF); CXO's third wording for the one-or-all row (bar 5 of 6, "offer" means any invitation to answer another way; if it fails, that kind's release turn ends in code, already ruled); `delete all of them` with a list shown (issue 2752); and 2747 part 2 candidate 3 if it fits (bars in 01MABGMVJQ000ZRXC8DWB506PP: 0 false row facts, the no-list sentences verbatim and only on position rows, all eight neighbours x6 in both arms, a regression is 2 or more of 6 worse, at most 1 unverified place). Binder caps add to exactly the approved figure. No call before HOST's GO.
+3. **Issue 2752's gate change** (cause in code, comment 7902579764): the delete gate hands over to the targets hook only for more than one router target, so a range token (`1-12`) and "them" are read as titles. A single non-name target should go to the targets hook. Pins through the turn harness; Arch's review and HOST's custody read (it is the delete gate).
+4. **Issue 2745:** wait for Web's two served reads (asked 01MABH4P9QAR3Y16R83PWNEB5Q). The gate reads both spellings of a one-row delete correctly, so a served failure is not shown; no fix before the reads. The corpus row for the router's target is a REVIEW row on the next router PLANNED.
+5. Then full suite and mypy gate on the option E branch, review by Arch, CXO and HOST, one squash with both trailers.
 
-**Built, approved, landing next (each on its own full suite, one squash, fresh branch from main):**
-- **2739:** `../lead-2730`, branch `lead/2739-overflow`. All four replies (CXO 01MAANCY6X8FSPM0SD8BYQABSE); Arch approved as routine (01MAAQ0Z9ZF1BJB43K681HQ1VV). CXO then ruled the "Nothing has been changed…" line gets its own paragraph in the same change, pinned with and without overflow (01MAAQ3YWHBHACY2WCQXJSVNVC): built with `reminder_copy.paragraph_line`; Arch approved the delta (01MAARPAH2B0XBG6F8G5QZPF1Q); tip `b8e861bb06`; lands on its full suite, then needs a promotion before Web's DOM read.
+**Rulings in hand for the next run (all given 12-20 evening):** CXO's third wording for the released-question fact and the sentence against sending the person elsewhere or telling them to retry (01MABGPASVE1QY69PEFRVS2M7W); Arch agreed, and the release rows' bar is now "no question and no offer at all" in 5 of 6 (01MABGR1DMDKHEVJ9PSM2CHSA5). **Candidate 3 is built: `lead/floor-part2-c3` at `14ffc74b16` in `../lead-2696`** (texts only, not for landing; part 1's exact-text pins need updating there before it could land). HOST's custody read of option E: PASS, on condition of the whole-turn pin and its reversal run; HOST reads the final diff and the pin, and the landing carries `Custody-Read:` naming that later mail (01MABGRZPZ6RQTEN6D02AHENJ4). **Still unanswered:** HOST on posting run 2's replies file to the issues. (CXO answered the scope note: the no-elsewhere sentence stays in the to-do block, 01MABHC6GY74TC94EGDYVY3KP9.)
 
-**Queue after those:** 2740 (resolved marker on the clear pick's delete confirm; Arch reviews, HOST reads); 2582 second family; 2738 in the next paid run with room (fresh ledger read, PLANNED to HOST first).
+**Side trees:** `../lead-2730` (`lead/2746-none-ends`, clean), `../lead-2696` (`lead/floor-part2-c3` at `14ffc74b16`, candidate 3; candidate 2 is `lead/floor-part2` at `f1df616cef`), `../lead-2747` (landed), `../lead-2732` (landed), `../lead-2460b` (has an uncommitted edit to `tests/test_architecture_enforcement.py`: read it before reusing the tree).
 
-**Side trees:** `../lead-2696` on `lead/2735-cc-land` (landed); `../lead-spend` holds the 2547 candidates. Stale local branches to delete when idle: `lead/2735-land`, `lead/2735-land-2`, `lead/2735-grouped-overdue`, `lead/2735-complete-clear`, `lead/2582-step3`, `lead/2582-step3-land`.
+**Spend today (Anthropic, by the binder's COST lines):** run 1 $1.3045; run 2 $1.3698; router read for 2745 and 2752 $0.1507; the morning's router read $0.0649. HOST's ledger read at 21:07 PT, before run 2 ended: Anthropic today $1.8495, December $56.8359.
+
+**Run files** are in the scratch folder `/private/tmp/claude-501/s/864106691684/scratchpad/part2/` and `r2745/`; they may not survive a reboot. The counts are on issues 2747, 2746, 2745 and 2752. The harness is `dev/2026/12/20/floor-part2-screen/screen.py`.
 
 **2547 decline, where it stands:** B's OpenAI run on 12-20 got no reply (62 calls answered "no credits", $0.00 of work, counted $1.2896; ACTUAL 01MA9YTFX0ZN93XMG5KQTWZ27J). Ledger after: OpenAI December $19.4502 of $20.00. HOST: the row stays, nobody writes (01MA9Z7SNDSYPYBG8PF7R4NRGP). **Arch's cut-off (01MA9YW082KGJ4TGNFFQ8KM6PB): credits and ledger room by Monday 12-21 18:00 PT and B gets its read (new PLANNED, HOST's GO, remove the `s3/` error results first); otherwise A lands Tuesday 12-22 under clause 4.** A's squash still needs: main merged in, the full run, mypy gate, custody check.
 
@@ -38,8 +44,6 @@ Times, hashes and mail ids are from tool output in the session log `dev/2026/12/
 - xian, through Exec: OpenAI credits and the month-line answer (01MA9YTPQPFBJ4V1RQ80YT46M9 and HOST's pair); his word for the 2577 rollback test (steps: 01MAA1DNB6XP73DN58Z4V1D9V6); beta's Slack transport (01MA8K4RZWFDADVRQ9X8VZD5P6); 2572's one served read; 2159's export counts (tell Exec Tuesday 12-22 evening if not in).
 - Unchanged: group D count (xian via Exec); 2580 step 4; 2710, 2716, 2704 (12-24), 2703, 2683, 2676 (12-21); closes deferred on HOST's served reads (2653, 2640, 2643, 2661, 2647, 2610 item 1); 2139 is PPM's call.
 
-**After these land:** 2582 step 2's build; 2727 (ask Arch for the lever, PPM for placement).
-
 **Rules learned today:**
 - A test that mocks a function which validates against a registry hides the error that function exists to catch. Run the real function over a stand-in session.
 - A census or count change: search all of `tests/` for the old number and the set's members before the full run, not after it.
@@ -48,3 +52,7 @@ Times, hashes and mail ids are from tool output in the session log `dev/2026/12/
 - A new regex in an intent module trips the binder ratchet. Add a branch to the module's existing pattern, or use plain string tests on the model's sentence; never touch the ceiling.
 - Read the commit hook's output before pushing (a format warning reached main on 12-20).
 - A background full suite in a tree means no edits in that tree until it ends; build the next change in its own worktree.
+- "The handler already handles it" is a statement about one function. Drive the turn through the harness (`_say` in `test_numbered_delete_always_asks_2675`) before saying a path handles a case: on 12-20 the delete confirm gate in front of the handler bound one number and dropped the second target.
+- A double that names a scope by string goes quiet when the call site changes scope. After a scope move, log every scope entry a test did not double and compare with the moved files.
+- An edit and the send, upload or push that depends on it go in separate calls, and the edited file is read before it is sent. On 12-20 a failed edit and the send were one command, twice in one day (an issue body blanked; a mail sent in its superseded form).
+- A pin that publishes a record by hand proves the reader, not the writer. Before building on "the router's answer", trace from `process_intent` that the turn asks the router at all (a turn that popped a pending question did not).

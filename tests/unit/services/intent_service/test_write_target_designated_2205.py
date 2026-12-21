@@ -372,6 +372,7 @@ async def _save_settings(store, monkeypatch, default, selected=None, confirmed=N
             yield s
 
     monkeypatch.setattr(AsyncSessionFactory, "session_scope_fresh", staticmethod(_fresh))
+    monkeypatch.setattr(AsyncSessionFactory, "session_scope_no_autocommit", staticmethod(_fresh))
     body = {"selected_repositories": selected or [AUTO, CHOSEN], "default_repository": default}
     if confirmed is not None:
         body["default_confirmed"] = confirmed
@@ -600,6 +601,7 @@ async def _get_settings(store, monkeypatch):
             yield s
 
     monkeypatch.setattr(AsyncSessionFactory, "session_scope_fresh", staticmethod(_fresh))
+    monkeypatch.setattr(AsyncSessionFactory, "session_scope_no_autocommit", staticmethod(_fresh))
     return await get_github_preferences(SimpleNamespace(sub=_ALPHA))
 
 

@@ -32,6 +32,7 @@ def _mock_session_ctx():
     factory = MagicMock()
     factory.session_scope_fresh.return_value.__aenter__ = AsyncMock(return_value=MagicMock())
     factory.session_scope_fresh.return_value.__aexit__ = AsyncMock(return_value=None)
+    factory.session_scope_no_autocommit = factory.session_scope_fresh
     return factory
 
 

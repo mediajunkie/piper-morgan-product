@@ -2522,8 +2522,12 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2741	CLOSED	Production	PROD-CONVO - Conversation Reliability	The clear pick's delete confirm says 'reminder' for a to-do	UX,owner:lead		COMPLETED
 2742	CLOSED	Production	PROD-CONVO - Conversation Reliability	'never mind' on the clear verb question re-asks instead of closing it	UX,owner:lead		COMPLETED
 2743	CLOSED	Production	PROD-CONVO - Conversation Reliability	Named complete, 'the overdue one': completes the first copy, not the overdue one, and names no date	UX,owner:lead		COMPLETED
-2744	OPEN	Production	PROD-CONVO - Conversation Reliability	List replies with no cap: clear by a missing number with a stored preference, and the one-at-a-time delete list	owner:lead		
+2744	CLOSED	Production	PROD-CONVO - Conversation Reliability	List replies with no cap: clear by a missing number with a stored preference, and the one-at-a-time delete list	owner:lead		COMPLETED
 2745	OPEN	Production	PROD-CONVO - Conversation Reliability	An ask that spells the noun 'to-do' does not resolve to the named row	owner:lead		
 2746	OPEN	Production	PROD-CONVO - Conversation Reliability	Released question: the turn after a release reads as still open, or states unchecked facts	UX,owner:lead		
 2747	OPEN	Production	PROD-CONVO - Conversation Reliability	Chat states a fact about a specific row with no read in the turn: census, then a guard	owner:lead		
-2748	OPEN	Production	PROD-CONVO - Conversation Reliability	Two-target delete and clear asks: one target dropped (delete) or the ask read as complete (clear)	owner:lead		
+2748	CLOSED	Production	PROD-CONVO - Conversation Reliability	Two-target delete and clear asks: one target dropped (delete) or the ask read as complete (clear)	owner:lead		COMPLETED
+2749	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Setup routes call a provider or GitHub while holding a pooled database session: validate first, then open the session	owner:lead		
+2750	OPEN	Production	PROD-CONVO - Conversation Reliability	Clear asks the router reads correctly are not dispatched: clear_todos is not flip-eligible	owner:lead		
+2751	OPEN	Production	PROD-CONVO - Conversation Reliability	Complete with two numbers and no router targets binds the first number alone	owner:lead		
+2752	OPEN	Production	PROD-CONVO - Conversation Reliability	After a shown list, 'delete all of them' and 'delete to-dos 1 through 12' are read as a to-do's title	owner:lead		

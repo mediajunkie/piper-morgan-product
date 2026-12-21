@@ -86,7 +86,7 @@ def _site_entries() -> Dict[str, Any]:
 async def _action_counts(days: int) -> Dict[str, Any]:
     from services.database.session_factory import AsyncSessionFactory
 
-    async with AsyncSessionFactory.session_scope_fresh() as session:
+    async with AsyncSessionFactory.session_scope_no_autocommit() as session:
         rows = (
             (
                 await session.execute(

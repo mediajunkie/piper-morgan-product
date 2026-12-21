@@ -108,6 +108,7 @@ async def _create(github_repo, line="LINE"):
         ctx.__aenter__ = AsyncMock(return_value=AsyncMock())
         ctx.__aexit__ = AsyncMock(return_value=None)
         factory.session_scope_fresh.return_value = ctx
+        factory.session_scope_no_autocommit = factory.session_scope_fresh
         project_repo.return_value.create = AsyncMock(return_value=project)
         repo_repo.return_value.create_repository = AsyncMock(return_value=MagicMock(id="r1"))
         repo_repo.return_value.link_to_project = AsyncMock()

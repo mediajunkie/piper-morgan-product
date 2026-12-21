@@ -397,11 +397,11 @@ async def _persist_keyless_refusal_turn(
     ``ConversationRepository.save_turn`` — writing one ``ConversationTurn``
     row that carries both the user's message and Piper's reply, exactly the
     shape every other turn in this system takes. Uses
-    ``AsyncSessionFactory.session_scope_fresh()`` (not the plain
+    ``AsyncSessionFactory.session_scope_no_autocommit()`` (not the plain
     ``session_scope()`` the normal path uses), matching the #731 auto-create
     block immediately above in this same route: this runs at the route
-    boundary before ``intent_service``, on a request that may be on a
-    different event loop than app startup (#442). ``save_turn`` handles
+    boundary before ``intent_service``, and commits for itself (issue 2582
+    step 3: the global engine, no auto-commit). ``save_turn`` handles
     first-turn auto-titling (#598) itself — no separate title step needed —
     and falls back to creating the conversation row
     (``ensure_conversation_exists``) if it is somehow missing, same as any
@@ -418,7 +418,7 @@ async def _persist_keyless_refusal_turn(
         from services.database.session_factory import AsyncSessionFactory
         from services.domain.models import ConversationTurn
 
-        async with AsyncSessionFactory.session_scope_fresh() as db_session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as db_session:
             repo = ConversationRepository(db_session)
             turn_number = await repo.get_next_turn_number(session_id)
             turn = ConversationTurn(
@@ -629,7 +629,7 @@ async def process_intent(
                 from services.database.models import ConversationDB
                 from services.database.session_factory import AsyncSessionFactory
 
-                async with AsyncSessionFactory.session_scope_fresh() as db_session:
+                async with AsyncSessionFactory.session_scope_no_autocommit() as db_session:
                     # Check if conversation exists
                     existing = await db_session.get(ConversationDB, session_id)
                     if not existing:

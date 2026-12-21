@@ -83,6 +83,7 @@ def fresh_session_factory(monkeypatch):
     cm.__aenter__ = AsyncMock(return_value=session)
     cm.__aexit__ = AsyncMock(return_value=None)
     monkeypatch.setattr(sf.AsyncSessionFactory, "session_scope_fresh", lambda: cm)
+    monkeypatch.setattr(sf.AsyncSessionFactory, "session_scope_no_autocommit", lambda: cm)
     return session
 
 

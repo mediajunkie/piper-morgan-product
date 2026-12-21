@@ -161,7 +161,7 @@ async def home(request: Request):
         # person's ``unprompted_updates`` grant, read below.
         trust_stage = TrustStage.NEW
         try:
-            async with AsyncSessionFactory.session_scope_fresh() as session:
+            async with AsyncSessionFactory.session_scope_no_autocommit() as session:
                 result = await session.execute(
                     text("SELECT setup_complete, orientation_seen FROM users WHERE id = :user_id"),
                     {"user_id": str(user_id)},  # Convert UUID to string for SQL comparison
@@ -239,7 +239,7 @@ async def home(request: Request):
 
     # Check if any users exist in database
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             result = await session.execute(text("SELECT COUNT(*) FROM users"))
             user_count = result.scalar_one()
 
@@ -274,7 +274,7 @@ async def dismiss_orientation(request: Request):
         return JSONResponse({"status": "error", "message": "Not authenticated"}, status_code=401)
 
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             await session.execute(
                 text("UPDATE users SET orientation_seen = true WHERE id = :user_id"),
                 {"user_id": user_id},
@@ -325,7 +325,7 @@ async def login_page(request: Request):
     # Issue #722: Check if any users exist - if not, redirect to setup wizard
     # First-time users shouldn't see login page, they should see setup
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             result = await session.execute(text("SELECT COUNT(*) FROM users"))
             user_count = result.scalar_one()
 

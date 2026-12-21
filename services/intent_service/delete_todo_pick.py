@@ -51,6 +51,7 @@ from uuid import UUID
 import structlog
 
 from services.domain.models import Intent
+from services.intent_service.released_question import note_released
 from services.shared_types import IntentCategory
 
 logger = structlog.get_logger(__name__)
@@ -463,6 +464,14 @@ def _candidates(todos: List[Any], noun: str) -> List[Any]:
 OVERDUE_SUBSET_PICK_HEAD = "More than one of these is overdue:"
 
 
+def hidden_rows_paragraph(hidden: int) -> str:
+    """Issue 2744 (CXO): "…and N more." as its own paragraph after a pick's capped
+    rows (issue 2739's form); empty when nothing is hidden."""
+    from services.intent_service.reminder_copy import overflow_line
+
+    return "\n" + overflow_line(hidden) if hidden > 0 else ""
+
+
 def render_pick_question(
     noun: str,
     texts: List[str],
@@ -473,6 +482,7 @@ def render_pick_question(
     none_overdue: bool = False,
     overdue_subset: bool = False,
     tail: Optional[str] = None,
+    hidden: int = 0,
 ) -> str:
     """The armed ask: the candidates numbered with their titles, then how to
     answer — and the #1920 exit ("never mind") so the user learns they can
@@ -480,7 +490,8 @@ def render_pick_question(
     (CXO: "Which todo should I complete?"). ``labels`` (#2219 Gap A follow-up,
     CXO 11-06 18:32): each line keeps the number the person saw on the list,
     in place of 1..k. ``overdue_subset`` (issue 2729): the pick re-armed over only the
-    overdue rows, headed :data:`OVERDUE_SUBSET_PICK_HEAD`, same rows and tail."""
+    overdue rows, headed :data:`OVERDUE_SUBSET_PICK_HEAD`, same rows and tail. ``hidden``
+    (issue 2744): rows the pick was capped past, said as :func:`hidden_rows_paragraph`."""
     if overdue_subset:
         head = OVERDUE_SUBSET_PICK_HEAD
     elif reasked and none_overdue:
@@ -500,7 +511,7 @@ def render_pick_question(
     # follows a list item with no blank line is a lazy continuation of that
     # item, so the tail used to render INSIDE the last <li>. The blank line
     # makes it its own paragraph after the list.
-    return head + sep + sep.join(items) + "\n\n" + tail
+    return head + sep + sep.join(items) + hidden_rows_paragraph(hidden) + "\n\n" + tail
 
 
 def _decline_message(noun: str, verb: str) -> str:
@@ -525,6 +536,7 @@ def _pick_offer(
     labels: Optional[List[int]] = None,
     overdue_subset: bool = False,
     due_words: Optional[List[str]] = None,
+    hidden: int = 0,
 ) -> Dict[str, Any]:
     """The #846 record: the rendered candidates bound at ARM time (ids +
     texts in the order shown, #1665) plus each one's due timestamp so "the
@@ -555,6 +567,8 @@ def _pick_offer(
             "verb": verb,
             "pick_line_ids": [list(line) for line in line_ids] if line_ids else None,
             "pick_labels": list(labels) if labels else None,
+            # Issue 2744: rows the capped pick did not show; a re-ask says the count again.
+            "pick_hidden": int(hidden) if hidden and hidden > 0 else None,
         },
         "decline_message": _decline_message(noun, verb),
     }
@@ -856,6 +870,7 @@ def capped_pick_question(
     noun: str = "todo",
     copies: Optional[Sequence[int]] = None,
     labels: Optional[Sequence[int]] = None,
+    hidden: int = 0,
 ) -> str:
     """#2318, CXO 11-07 verbatim: the cap's armed question. The lines are as
     ``delete_cap.capped_delete_reply`` shows them, numbered with ``labels`` (the numbers
@@ -869,7 +884,14 @@ def capped_pick_question(
         [f'"{text}"' + (f" (×{c})" if c > 1 else "") for text, c in zip(texts, counts)],
     )
     # Blank line before the tail (#2002), as in the unarmed form.
-    return head + sep + sep.join(items) + "\n\n" + CAPPED_PICK_QUESTION_TAIL
+    return (
+        head
+        + sep
+        + sep.join(items)
+        + hidden_rows_paragraph(hidden)
+        + "\n\n"
+        + CAPPED_PICK_QUESTION_TAIL
+    )
 
 
 def arm_capped_delete_pick(
@@ -893,7 +915,15 @@ def arm_capped_delete_pick(
     unarmed statement."""
     if not session_id or offer_service is None or not ids:
         return None
-    question = capped_pick_question(texts, noun, copies=copies, labels=labels)
+    # Issue 2744 (CXO): ten rows at most, as every other list; the pick is armed over
+    # exactly the rows shown, and the rest are counted in "…and N more.".
+    from services.intent_service.delete_cap import CAPPED_LIST_ROWS as _rows
+
+    hidden = max(0, len(ids) - _rows)
+    ids, texts, due_iso, copies = ids[:_rows], texts[:_rows], due_iso[:_rows], copies[:_rows]
+    line_ids = line_ids[:_rows] if line_ids else line_ids
+    labels = labels[:_rows] if labels else labels
+    question = capped_pick_question(texts, noun, copies=copies, labels=labels, hidden=hidden)
     offer_service.set_pending_offer(
         session_id,
         _pick_offer(
@@ -908,6 +938,7 @@ def arm_capped_delete_pick(
             verb=VERB_DELETE,
             line_ids=line_ids,
             labels=labels,
+            hidden=hidden,
         ),
         user_id=principal,
     )
@@ -998,6 +1029,7 @@ async def handle_delete_todo_pick_turn(
     labels = _valid_labels(payload.get("pick_labels"), len(ids))
     # Issue 2729: this record is already the overdue-subset pick (carried by every re-arm).
     subset_pick = bool(payload.get("pick_overdue_subset"))
+    hidden = int(payload.get("pick_hidden") or 0)  # issue 2744
 
     # Arch's condition 3 on #1987 (2026-10-12 ruling; 2026-10-13 ask): the
     # pick must SURVIVE a pleasantry. "thanks" reads PASS at the acceptance
@@ -1018,7 +1050,7 @@ async def handle_delete_todo_pick_turn(
     claimed = PreClassifier.pre_classify(text)
     if claimed is not None and claimed.action in _PLEASANTRY_ACTIONS:
         question = pending_offer.get("question") or render_pick_question(
-            noun, shown_texts, 0, verb=verb, labels=labels
+            noun, shown_texts, 0, verb=verb, labels=labels, hidden=hidden
         )
         intent_service.workflow_offer_service.set_pending_offer(
             session_id,
@@ -1103,6 +1135,7 @@ async def handle_delete_todo_pick_turn(
         # second unresolved answer releases (the pick's convention below).
         if payload.get("pick_reasked"):
             logger.info("complete_todo_pick_multi_release_after_reask", session_id=session_id)
+            note_released()  # issue 2746
             return None
         intent_service.workflow_offer_service.set_pending_offer(
             session_id,
@@ -1121,6 +1154,7 @@ async def handle_delete_todo_pick_turn(
                 line_ids=payload.get("pick_line_ids"),
                 labels=payload.get("pick_labels"),
                 overdue_subset=subset_pick,
+                hidden=hidden,
                 due_words=kept_due_words,
             ),
             user_id=user_id,
@@ -1191,6 +1225,7 @@ async def handle_delete_todo_pick_turn(
     if label_status == "collision":
         if payload.get("pick_reasked"):
             logger.info("delete_todo_pick_collision_release_after_reask", session_id=session_id)
+            note_released()  # issue 2746
             return None
         question = _collision_question(label_idx or 0)
         intent_service.workflow_offer_service.set_pending_offer(
@@ -1210,6 +1245,7 @@ async def handle_delete_todo_pick_turn(
                 line_ids=payload.get("pick_line_ids"),
                 labels=labels,
                 overdue_subset=subset_pick,
+                hidden=hidden,
                 due_words=kept_due_words,
             ),
             user_id=user_id,
@@ -1264,6 +1300,7 @@ async def handle_delete_todo_pick_turn(
                 line_ids=payload.get("pick_line_ids"),
                 labels=labels,
                 overdue_subset=subset_pick,
+                hidden=hidden,
                 due_words=kept_due_words,
             ),
             user_id=user_id,
@@ -1426,7 +1463,7 @@ async def handle_delete_todo_pick_turn(
     quoted = _quoted_name(text)
     if status == "none" and quoted:
         question = render_pick_question(
-            noun, shown_texts, 0, verb=verb, labels=labels, tail=kept_tail
+            noun, shown_texts, 0, verb=verb, labels=labels, tail=kept_tail, hidden=hidden
         )
         intent_service.workflow_offer_service.set_pending_offer(
             session_id,
@@ -1445,6 +1482,7 @@ async def handle_delete_todo_pick_turn(
                 line_ids=payload.get("pick_line_ids"),
                 labels=payload.get("pick_labels"),
                 overdue_subset=subset_pick,
+                hidden=hidden,
                 due_words=kept_due_words,
             ),
             user_id=user_id,
@@ -1496,6 +1534,7 @@ async def handle_delete_todo_pick_turn(
 
     if payload.get("pick_reasked"):
         logger.info("delete_todo_pick_release_after_reask", session_id=session_id)
+        note_released()  # issue 2746
         return None  # second unresolved turn in a row — release, no loop
 
     from services.intent_service.reminder_clear import none_overdue as _none_overdue
@@ -1509,6 +1548,7 @@ async def handle_delete_todo_pick_turn(
         labels=labels,
         none_overdue=_none_overdue(text, due_iso, noun, user_today, user_zone),
         tail=kept_tail,
+        hidden=hidden,
     )
     intent_service.workflow_offer_service.set_pending_offer(
         session_id,
@@ -1527,6 +1567,7 @@ async def handle_delete_todo_pick_turn(
             line_ids=payload.get("pick_line_ids"),
             labels=payload.get("pick_labels"),
             overdue_subset=subset_pick,
+            hidden=hidden,
             due_words=kept_due_words,
         ),
         user_id=user_id,
@@ -1997,6 +2038,7 @@ async def run_clarify_delete_todo_pick_workflow(
         verb=verb,
         labels=payload.get("pick_labels"),
         tail=NUMBER_ONLY_TAIL if payload.get("pick_due_words") else None,
+        hidden=int(payload.get("pick_hidden") or 0),  # issue 2744
     )
     intent_service.workflow_offer_service.set_pending_offer(
         session_id,

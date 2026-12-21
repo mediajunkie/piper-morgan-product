@@ -1,0 +1,47 @@
+Per-site table for 2582 step 3's second family (web routes), built 12-20 from the branch's syntax tree.
+Columns: file:line, function, whether the with-block commits, block length in lines, session write calls seen in the block.
+
+setup.py:373                           _completed_setup_exists           no commit in block  lines=5
+setup.py:981                           _another_account_completed_setup  no commit in block  lines=14
+setup.py:254                           owner_first_signup_is_open        no commit in block  lines=2
+setup.py:717                           check_invite                      no commit in block  lines=2
+setup.py:901                           validate_api_key                  no commit in block  lines=35
+setup.py:1398                          create_user                       commits in block    lines=56   add,flush
+setup.py:1551                          complete_setup                    commits in block    lines=125
+setup.py:1824                          create_setup_project              commits in block    lines=71
+setup.py:1687                          complete_setup                    no commit in block  lines=4
+settings_integrations.py:554           _save_prefs_db                    commits in block    lines=6
+settings_integrations.py:589           _save_github_prefs_db             commits in block    lines=6
+settings_integrations.py:530           _load_prefs_db                    commits in block    lines=11
+settings_integrations.py:574           _load_github_prefs_db             no commit in block  lines=2
+settings_integrations.py:1137          mint_slack_link_code              commits in block    lines=3
+settings_integrations.py:1159          get_slack_link_status             no commit in block  lines=2
+settings_integrations.py:1195          unlink_slack_account              commits in block    lines=5
+settings_integrations.py:2126          save_notion_key                   no commit in block  lines=11
+files.py:973                           set_file_tags                     commits in block    lines=27
+files.py:336                           list_files                        no commit in block  lines=19
+files.py:455                           get_file                          no commit in block  lines=14
+files.py:530                           delete_file                       commits in block    lines=54   delete
+files.py:638                           download_file                     no commit in block  lines=57
+files.py:734                           preview_file                      no commit in block  lines=59
+files.py:862                           download_bulk                     no commit in block  lines=50
+files.py:233                           upload_file                       commits in block    lines=18   add
+artifacts.py:84                        save_artifact                     no commit in block  lines=3    add
+artifacts.py:117                       list_artifacts                    no commit in block  lines=3
+artifacts.py:182                       download_artifact                 no commit in block  lines=3
+artifacts.py:209                       preview_artifact                  no commit in block  lines=3
+artifacts.py:234                       delete_artifact                   no commit in block  lines=3    delete
+artifacts.py:258                       rename_artifact                   no commit in block  lines=3
+ui.py:242                              home                              no commit in block  lines=3
+ui.py:277                              dismiss_orientation               commits in block    lines=6
+ui.py:328                              login_page                        no commit in block  lines=3
+ui.py:164                              home                              no commit in block  lines=9
+lists.py:922                           add_item_to_list                  commits in block    lines=37   add
+lists.py:1011                          get_items_in_list                 no commit in block  lines=27
+lists.py:1100                          update_item                       commits in block    lines=34
+lists.py:1189                          delete_item                       commits in block    lines=30   delete
+intent.py:421                          _persist_keyless_refusal_turn     no commit in block  lines=12
+intent.py:632                          process_intent                    commits in block    lines=37   add
+projects.py:394                        get_project_work_items            no commit in block  lines=8
+admin_consequential.py:89              _action_counts                    no commit in block  lines=10
+total 43; commit in block 16; none 27

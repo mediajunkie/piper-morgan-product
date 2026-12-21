@@ -81,7 +81,7 @@ async def save_artifact(
     )
 
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             repo = ArtifactRepository(session)
             await repo.add(artifact)
     except Exception as e:
@@ -114,7 +114,7 @@ async def list_artifacts(
 ):
     """List the current user's artifacts (owner-scoped)."""
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             repo = ArtifactRepository(session)
             artifacts = await repo.list_for_owner(current_user.sub, limit=limit)
     except Exception as e:
@@ -179,7 +179,7 @@ async def download_artifact(
         raise UserFacingHTTPException(status_code=400, detail=DOWNLOAD_FORMAT_NOT_RECOGNISED_LINE)
     media_type, ext = _DOWNLOAD_FORMATS[fmt]
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             repo = ArtifactRepository(session)
             artifact = await repo.get_by_id(artifact_id, owner_id=current_user.sub)
     except Exception as e:
@@ -206,7 +206,7 @@ async def preview_artifact(
     always text/markdown, so always previewable. Owner-scoped (not the owner → 404,
     no existence leak). Returns JSON for the /files preview modal to render."""
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             repo = ArtifactRepository(session)
             artifact = await repo.get_by_id(artifact_id, owner_id=current_user.sub)
     except Exception as e:
@@ -231,7 +231,7 @@ async def delete_artifact(
 ):
     """Delete a generated artifact (owner-scoped; cross-owner → 404)."""
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             repo = ArtifactRepository(session)
             deleted = await repo.delete(artifact_id, owner_id=current_user.sub)
     except Exception as e:
@@ -255,7 +255,7 @@ async def rename_artifact(
     if not new_title:
         raise UserFacingHTTPException(status_code=400, detail=TITLE_NEEDED_LINE)
     try:
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             repo = ArtifactRepository(session)
             artifact = await repo.update_title(artifact_id, new_title, owner_id=current_user.sub)
     except Exception as e:

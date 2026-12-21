@@ -391,7 +391,7 @@ async def get_project_work_items(
             )
 
         # Query work items for this project
-        async with AsyncSessionFactory.session_scope_fresh() as session:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             result = await session.execute(
                 select(WorkItemDB).where(WorkItemDB.project_id == project_id)
             )
