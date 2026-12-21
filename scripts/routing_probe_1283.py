@@ -11,6 +11,8 @@ calls, cents), and reports where each one would actually route:
 - ``category:<NAME>`` rows PASS when the classified category matches. If the
   classifier ALSO emits a rail-registered action, that's flagged (routes via the
   action rail before category handling — not a failure, but Arch should see it).
+- ``decline:<key>`` rows PASS when the classifier emits that key AND it is a key of
+  ``UNWIRED_WRITE_DECLINES`` (a curated decline, issue 2547).
 - ``REVIEW`` rows are never pass/fail — the observed routing IS the deliverable.
 
 Run (env-stripped per CLAUDE.md — inherited empty ANTHROPIC_API_KEY shadows .env):
@@ -101,6 +103,11 @@ async def run_probe(out_path: Path | None) -> int:
                 verdict = "PASS" if category == want else "FAIL"
                 if verdict == "PASS" and on_rail:
                     verdict = "PASS(note: action-rail dispatch precedes)"
+            elif expected.startswith("decline:"):
+                from services.intent_service.unwired_writes import UNWIRED_WRITE_DECLINES
+
+                want = expected.split(":", 1)[1]
+                verdict = "PASS" if action == want and want in UNWIRED_WRITE_DECLINES else "FAIL"
             else:  # REVIEW
                 verdict = "REVIEW"
             rows.append(
