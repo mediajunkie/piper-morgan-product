@@ -65,15 +65,18 @@ For any claim that drives a decision ("the gate items are all closed", "this iss
 the sprint"), verify the SPECIFIC items via GraphQL — it's authoritative and un-paginated
 for a single node:
 
-> **Field name (11-27):** xian named the field's values *epics* and may rename the field itself from "Sprint" to "Epic". Writes here use the field **ID**, so they're unaffected. Reads by name (`fieldValueByName(name:"Sprint")`) return null after a rename, with no error. Before reading, check the current name by ID: `gh api graphql -f query='query{node(id:"PVTSSF_lAHOADE-8s4A-JwAzg2hWcg"){... on ProjectV2SingleSelectField{name}}}' --jq .data.node.name`, and use what it returns. `scripts/snapshot-project-board.sh` and `scripts/restore-sprint-field-from-snapshot.py` already do this.
+> **Field names (12-21, xian):** the board's single-select of epics, once named "Sprint", is now named **"Epic"** (ID `PVTSSF_lAHOADE-8s4A-JwAzg2hWcg`). A new **iteration** field named **"Sprint"** (ID `PVTIF_lAHOADE-8s4A-JwAzhumfe0`, 14-day iterations from 2026-12-11) holds sprints. Either name may change again, so read and write both fields **by ID**, never by name: `fieldValueByName(name:"Sprint")` now finds the iteration field, so a single-select fragment on it comes back empty and looks like "no epic". To read an item's values, pull `fieldValues` and pick by `field.id`, as below. `scripts/snapshot-project-board.sh` and `scripts/restore-sprint-field-from-snapshot.py` already use the Epic ID.
 
 ```bash
 gh api graphql -f query='
 query { repository(owner:"OWNER", name:"REPO") {
   issue(number: N) { state projectItems(first:5) { nodes {
     project { number }
-    fieldValueByName(name:"Sprint") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
-  } } } } }'
+    fieldValues(first:30){ nodes{
+    ... on ProjectV2ItemFieldSingleSelectValue { name field{ ... on ProjectV2FieldCommon { id } } }
+    ... on ProjectV2ItemFieldIterationValue { title startDate field{ ... on ProjectV2FieldCommon { id } } } } }
+  } } } } }' \
+  --jq '.data.repository.issue as $i | $i.projectItems.nodes[] | "\($i.state) project#\(.project.number) epic=\([.fieldValues.nodes[]|select(.field.id=="PVTSSF_lAHOADE-8s4A-JwAzg2hWcg")|.name][0] // "(unset)") sprint=\([.fieldValues.nodes[]|select(.field.id=="PVTIF_lAHOADE-8s4A-JwAzhumfe0")|.title][0] // "(unset)")"'
 ```
 
 ## The discipline behind the rules
