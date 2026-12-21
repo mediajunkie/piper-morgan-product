@@ -90,7 +90,7 @@ each issue before placing. State the denominator when reporting.
   - 2572 needs xian's read of the headline.
   - 2577 needs a real rollback.
 - **Packet 2063:** waits on xian's pick via Exec (card `docs/internal/planning/2063-review-options-card-2026-12-20.md`, 01MAA3VE9B). On the pick: write the cover email and scope paragraph, and tell HOST the send day.
-- **Thu 12-24:** sprint 5's set (weigh 2704), the board checkbook, the 2746 p1 condition, and the sprint-4 items.
+- **Thu 12-24:** sprint 5's set (weigh 2704), the board checkbook, the 2746 p1 condition, and the sprint-4 items; the retro gets CIO 01MACXB4XE (goal 6: batch 1 measures at 0; correction rate 3.6 per 100, not falling; seam D 30 of 55) and the PROD-CONVO reconcile question (Sprint 4 iteration = 37, convo issues not in it).
 - **xian items via Exec:** 2439 wording; the Iteration field; 2267's steps; the 2683 turn; HOST's caps proposal (01MA8F8E4D).
 - **Lessons 12-20:**
   - A served-read ask names what each reply arms and the word to answer it with; never "yes" (HOST, Lead).
