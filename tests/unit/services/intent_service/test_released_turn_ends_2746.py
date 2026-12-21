@@ -176,9 +176,8 @@ def test_an_offer_dropped_for_another_principal_still_stands_down_after_a_releas
 
 def test_the_chat_module_tells_the_consult_through_armed_turn():
     """The consult's argument is computed after the pending-question handlers have run,
-    so the release mark is set by then. Pinned on the source because no whole-turn
-    harness drives ``process_intent`` with a pending pick yet; that pin is owed before
-    this lands (Arch's ruling)."""
+    so the release mark is set by then. A source pin on the one line; the turn itself
+    is driven whole in ``test_released_whole_turn_2746.py``."""
     from services.intent import intent_service as chat
 
     source = inspect.getsource(chat)
