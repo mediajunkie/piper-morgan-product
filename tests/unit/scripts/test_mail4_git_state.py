@@ -342,3 +342,20 @@ def test_a_priced_figure_needs_the_dollar_sign(mail4):
     """Only money is a price times a count; a bare 1.3 stays a typed number."""
     ev = "calls 108\nprice per call 0.012\n"
     assert mail4.unmatched_numbers("108 calls, 1.3 each", ev) == ["1.3"]
+
+
+def test_each_priced_acceptance_is_recorded(mail4):
+    """Arch 01MACYAD7T: any evidence number may be the factor, so each acceptance is logged."""
+    ev = "calls 108\nprice per call 0.012\n"
+    priced = []
+    assert mail4.unmatched_numbers("108 calls: about $1.30", ev, priced) == []
+    assert priced == ["1.30=0.012x108"]
+
+
+def test_send_writes_the_priced_acceptances(mail4, sender, monkeypatch, tmp_path):
+    monkeypatch.setattr(mail4, "git_state_problems", lambda text: ([], []))
+    ev = tmp_path / "ev.txt"
+    ev.write_text("calls 108\nprice per call 0.012\n")
+    rc, text = sender("108 calls: about $1.30.", evidence=[str(ev)])
+    assert rc == 0
+    assert "  priced:\n  - 1.30=0.012x108\n" in text

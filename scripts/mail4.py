@@ -329,7 +329,7 @@ def body_numbers(text):
     return [n for n, _, _ in _number_tokens(text)]
 
 
-def unmatched_numbers(text, evidence):
+def unmatched_numbers(text, evidence, priced=None):
     """Body numbers whose value appears nowhere in ``evidence``. Compared by value, so 65 matches
     the meter's 65.0% (12-07: the first real use flagged 11 of 11 on that alone)."""
     ev = re.sub(  # a date or clock time in the evidence vouches for no count
@@ -344,21 +344,34 @@ def unmatched_numbers(text, evidence):
     # evidence file can't vouch for any decimal by accident. Compared at the decimals written,
     # as a fraction or a percentage.
     vouched = [float(n) for n in nums if float(n) in have and float(n) != 0]
-    return [
-        n
-        for n, pct, usd in miss
-        if not _derived(n, pct, vouched) and not (usd and _priced(n, vouched, have))
-    ]
+    out = []
+    for n, pct, usd in miss:
+        if _derived(n, pct, vouched):
+            continue
+        how = usd and _priced(n, vouched, have)
+        if how:
+            # Arch 01MACYAD7T: the factor may be any evidence number, so every priced acceptance is
+            # recorded for the week's hand read; a wrong one counts against the refusal bar.
+            if priced is not None:
+                priced.append(how)
+            continue
+        out.append(n)
+    return out
 
 
 def _priced(n, vouched, have):
     """A dollar figure is computed when it is a price times a call count, both in the evidence (Arch
     01MACXJYFF). The count must also be one of the body's own vouched integers, as with a ratio, so a
-    large price table can't vouch for any figure by accident. Compared at the decimals written."""
+    large price table can't vouch for any figure by accident. Compared at the decimals written.
+    Returns "figure=factorxcount" for the first pair that matches (recorded by the caller), else ""."""
     places = len(n.split(".")[1]) if "." in n else 0
     want = float(n)
     counts = [c for c in vouched if c == int(c) and c > 1]
-    return any(round(p * c, places) == want for c in counts for p in have if p > 0)
+    for c in counts:
+        for p in sorted(have):
+            if p > 0 and round(p * c, places) == want:
+                return f"{n}={p:g}x{c:g}"
+    return ""
 
 
 def _derived(n, pct, vouched):
@@ -895,8 +908,11 @@ def cmd_send(a):
             print(f"send: --evidence: {e}", file=sys.stderr)
             return 2
         nums = body_numbers(body)
-        miss = unmatched_numbers(body, ev)
+        priced = []
+        miss = unmatched_numbers(body, ev, priced)
         evidence_meta = {"numbers": len(nums), "unmatched": miss}
+        if priced:
+            evidence_meta["priced"] = priced
         if miss:
             print(
                 f"send: note (numbers trial): {len(miss)} of {len(nums)} number(s) appear in none of the "
