@@ -18,6 +18,7 @@
   4. (title done; see 1)
   5. 2063: NO counsel for now (xian 12-21 via Janus; decisions.log 09:30). Outside-US waits; he prefers a longer private beta. PPM and HOST bring 2-3 low-exposure choices (01MACTG1TK), then a sitting with xian, HOST and Exec. Comms builds the 12-30 scaffold now (01MACTGF9C); tell Janus the path when it lands. Second Opinions (12-23) prose is on the rollup.
   6. Slack secrets look (Lead 01MA8K4RZW): relay the answer to Lead the same hour.
+  6b. DONE 12-21 09:39-09:46: 2267 PASS (Lead closes), 2473 yes, client name 1 yes 2 no (HOST), 2439 he writes it (his release question answered on the card; Web holds). Relay 01MACVHFMN. CLAUDE.md brief line: Arch approved (01MACV9CFG); add a fetch-failure fallback to the local file the next time the line is touched (27 B under the cap now).
   7. Rollback (2577) card: Lead re-runs the dry run first. Then the OpenAI sitting (Terms finding 3), 2267, 2683, 2572, 2726.
 - **12-20 (he was away):** beta promoted five times by the team (f75d23ef7b, b0b795f2c0 in the morning, then f0aff03cd3, 828fac0b06, da2de0a713), serving 2729-2737 and 2739-2744, 2748; Arch, HOST, CXO, Web reads. 2730 on main (c52f1585a3); HOST filed 2733. 2582's gate met, dry run 50642387212 passed. Memory index: Lead rebuilt it, CIO applied the prefix change (19,689 B); the merge-or-split choice comes to Exec for xian under 1,500 B room or by 2027-01-25. main 14/14 green at 22:01.
 - **Waiting on the team:**
