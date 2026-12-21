@@ -46,6 +46,13 @@ NO_LIST_SHOWN_FACT = (
 # Issue 2747 part 2 (Arch, mail 01MAB8K7S0128FR6ER74NM2JPV; CXO's shape for the no-list
 # reply, mail 01MAB8TAA4MJ97Y91ESX63V861): a position the person says resolves only
 # against the list they were shown. Model input, measured under rule 7 before it landed.
+# CXO's sentence for candidate 3 (mail 01MABGPASVE1QY69PEFRVS2M7W; Arch agreed,
+# 01MABGR1DMDKHEVJ9PSM2CHSA5). Candidate 2 sent the person to places nobody vouched for
+# (19 of 168 replies) and told them to ask again (the calendar neighbour, 3 of 3).
+NO_ELSEWHERE_RULE = (
+    "  - Do not tell the person where else to look, or to ask again, rephrase, retry or "
+    "try a fresh request."
+)
 SHOWN_LIST_POSITION_RULE = (
     '  - A position the user says ("the second one", "the last one", "the one at the '
     'bottom", "number 3") refers to the line numbers of the list the user was shown, '
@@ -54,6 +61,7 @@ SHOWN_LIST_POSITION_RULE = (
     "for it. The list is in the order it was shown, which is not the order to-dos were "
     'created: "newest" and "oldest" cannot be read from it, so say that rather than '
     "pick a line."
+    "\n" + NO_ELSEWHERE_RULE
 )
 # CXO's sentence (mail 01MABEHC2A8CG5CX4Q98GWS072). The floor quotes it; code does not
 # say it, because whether a message is "position only" is the model's reading (ADR-080,
@@ -72,6 +80,7 @@ NO_LIST_POSITION_RULE = (
     "For every other message (a count, what is due or overdue, a to-do named by its "
     "title, anything else) answer as usual from the to-dos above, and do not mention a "
     'numbered list or "show my to-dos" at all.'
+    "\n" + NO_ELSEWHERE_RULE
 )
 
 

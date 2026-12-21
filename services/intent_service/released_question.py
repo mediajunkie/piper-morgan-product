@@ -60,16 +60,13 @@ def released_this_turn() -> bool:
 # number ... and I'll delete it."; "Mark it done, or delete it - which do you want?").
 # Model input, measured under rule 7 before it landed.
 RELEASED_FACT_KEY = "question_released_this_turn"
+# CXO's third wording, whole (mail 01MABGPASVE1QY69PEFRVS2M7W). A change to it is CXO's.
 RELEASED_FACT = (
-    "- THE QUESTION ABOVE WAS CLOSED. The user's last two answers did not match the "
-    "question you asked earlier, so it was let go. Nothing is waiting for an answer and "
-    "nothing was changed; code has told the user so. Do not mention that question, "
-    "restate its choices, or offer to carry it out. Do not offer, promise or invite any "
-    'action on the to-dos it was about (no "want me to...", no "just say ... and '
-    "I'll ...\"): nothing is set up to carry it out. Answer only what the person's "
-    "latest message asks, as a fresh message; you may state facts about those to-dos if "
-    "it asks for them. If it asks for nothing you can answer, say you are not sure what "
-    "they mean, and stop there."
+    "- The question above was closed. Do not mention it, do not restate its choices, do "
+    "not offer another way to answer it (by position, by number or by name), and do not "
+    "offer to carry it out. Answer only what the person's latest message asks. If it "
+    "does not ask for anything you can answer, say you are not sure what they mean, and "
+    "stop there. Do not end with a question or an offer."
 )
 
 
