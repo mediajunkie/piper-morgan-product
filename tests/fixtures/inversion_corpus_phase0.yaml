@@ -180,6 +180,10 @@ corpus:
     category: QUERY
     expected: action:get_contextual_guidance
     source: "corpus-1283"
+  - phrase: "delete 1 and 99"
+    category: QUERY
+    expected: REVIEW
+    source: "corpus-1283"
   - phrase: "show me my archived projects"
     category: PORTFOLIO
     expected: action:list_archived_projects
