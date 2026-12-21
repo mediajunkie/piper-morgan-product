@@ -16,7 +16,7 @@
   2. Ship #074 prose (pub Tue 12-22; Comms reviews on his go).
   3. The counts sitting, needed by Tue 12-22 for 2159; the 2580 line still needed (Lead 01MA8FH5X5).
   4. The 12-30 title (1 "It Works on My Prompt", 2 "Tested on the Boss", 3 keep). Relay to Comms with a decisions.log line.
-  5. 2063 counsel choice ("1, yes to $3,000, wait"; PPM 01MAA3VE9B, HOST 01MAA45WSA). When he sends, tell HOST the send day. Duet's 12-20 vendor facts were all already in (reply 302e8b1aa2).
+  5. 2063: NO counsel for now (xian 12-21 via Janus; decisions.log 09:30). Outside-US waits; he prefers a longer private beta. PPM and HOST bring 2-3 low-exposure choices (01MACTG1TK), then a sitting with xian, HOST and Exec. Comms builds the 12-30 scaffold now (01MACTGF9C); tell Janus the path when it lands. Second Opinions (12-23) prose is on the rollup.
   6. Slack secrets look (Lead 01MA8K4RZW): relay the answer to Lead the same hour.
   7. Rollback (2577) card: Lead re-runs the dry run first. Then the OpenAI sitting (Terms finding 3), 2267, 2683, 2572, 2726.
 - **12-20 (he was away):** beta promoted five times by the team (f75d23ef7b, b0b795f2c0 in the morning, then f0aff03cd3, 828fac0b06, da2de0a713), serving 2729-2737 and 2739-2744, 2748; Arch, HOST, CXO, Web reads. 2730 on main (c52f1585a3); HOST filed 2733. 2582's gate met, dry run 50642387212 passed. Memory index: Lead rebuilt it, CIO applied the prefix change (19,689 B); the merge-or-split choice comes to Exec for xian under 1,500 B room or by 2027-01-25. main 14/14 green at 22:01.
