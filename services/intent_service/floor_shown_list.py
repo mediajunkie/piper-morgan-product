@@ -43,6 +43,24 @@ NO_LIST_SHOWN_FACT = (
 )
 
 
+# Issue 2747 part 2 (Arch, mail 01MAB8K7S0128FR6ER74NM2JPV; CXO's shape for the no-list
+# reply, mail 01MAB8TAA4MJ97Y91ESX63V861): a position the person says resolves only
+# against the list they were shown. Model input, measured under rule 7 before it landed.
+SHOWN_LIST_POSITION_RULE = (
+    '  - A position the user says ("the second one", "the last one", "the one at the '
+    'bottom", "number 3") refers to the numbers in the list the user was shown, above, '
+    "and to nothing else. Answer about that line. If the list has no such number, say "
+    "so; never pick another to-do for it."
+)
+NO_LIST_POSITION_RULE = (
+    '  - If the user refers to a to-do by position ("the second one", "the last one", '
+    '"the one at the bottom", "number 3"), do not pick a to-do for it: there is no '
+    "numbered list for a position to point at. Say that you haven't shown a numbered "
+    'list yet, then tell them: Say "show my to-dos" and I\'ll number them. In that '
+    "reply name no to-do, title or date, and do not ask a question."
+)
+
+
 def shown_list_header(line_count: int, open_total: Optional[int], kind: Optional[str]) -> str:
     """The block's first line: what the list is, written by code. A list of reminders
     keeps its word (the per-item vocabulary rule of #1569)."""
@@ -107,6 +125,7 @@ def render_shown_list(view: Dict[str, Any], open_total: Optional[int]) -> List[s
     if others:
         lines.append(other_rows_header(len(others), int(view.get("others_total") or 0)))
         lines.extend(f"    • {row['text']}: {_state_words(row)}" for row in others)
+    lines.append(SHOWN_LIST_POSITION_RULE)
     return lines
 
 

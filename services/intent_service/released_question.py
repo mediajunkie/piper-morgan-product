@@ -47,6 +47,47 @@ def note_released() -> None:
     _released_this_turn.set(True)
 
 
+def released_this_turn() -> bool:
+    """Read the turn's mark without clearing it (the floor reads it mid-turn; the line
+    is decided, and the mark cleared, at the end of the turn)."""
+    return _released_this_turn.get()
+
+
+# Issue 2746 part 2 (Arch, mail 01MAB3Y0PWM4JQH5KZDFK2J6R0, point 2): when the released
+# message reaches the conversational floor, the floor's context carries one code-written
+# fact: the question was released and is not open. Served 2026-12-20 on beta: after the
+# line "I've let that question go", the floor wrote the closed question again ("Pick a
+# number ... and I'll delete it."; "Mark it done, or delete it - which do you want?").
+# Model input, measured under rule 7 before it landed.
+RELEASED_FACT_KEY = "question_released_this_turn"
+RELEASED_FACT = (
+    "- A QUESTION YOU ASKED EARLIER IS CLOSED. The user's last two answers did not match "
+    "it, so it was let go. It is not open and nothing was changed. Code tells the user "
+    "this where it applies, so do not announce it yourself. Do not ask that question "
+    "again in any words, do not offer to carry it out, and do not treat the user's "
+    "message as an answer to it. Reply to the user's message on its own. If it asks for "
+    "nothing you can answer, say briefly that they can ask again whenever they want."
+)
+
+
+def with_released_fact(ctx: Any) -> Any:
+    """Called once by the floor before it writes its prompt. Returns ``ctx`` with the
+    fact added to a COPY of its domain context when this turn released a question.
+    Reads the turn's mark only; reads no word of the message. Never raises."""
+    import dataclasses
+
+    try:
+        if not released_this_turn():
+            return ctx
+        domain = getattr(ctx, "domain_context", None)
+        merged = {**(domain if isinstance(domain, dict) else {}), RELEASED_FACT_KEY: True}
+        logger.info("released_question_fact_attached", session_id=getattr(ctx, "session_id", None))
+        return dataclasses.replace(ctx, domain_context=merged)
+    except Exception as e:  # silent-ok: logged; the floor answers without the fact
+        logger.warning("released_question_fact_failed", error=type(e).__name__)
+        return ctx
+
+
 def take_released() -> bool:
     """Read the turn's mark and clear it."""
     released = _released_this_turn.get()
