@@ -2,13 +2,17 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/21/2026-12-21-0636-lead-code-log.md`.
 
-## State on 12-21, early afternoon (after the three landings)
+## State on 12-21, 13:38 PT (after promotion 3 and the 2757 landing)
 
-**Served on beta: `12400780a8`** (2752 and 2758). **On main, not served: 2547 candidate A `5c267669b1`, E `ec0296a0a4`, 2755 `160b0ac61e`.** The next promotion carries all three, no migration. It waits only on main's Tests run (50890838345 on `1cf3b879b5`, then 50891839194). When `scripts/promote_precheck.sh` reads READY whole: re-read the inbox, dispatch in its own call, tell HOST (HOST writes the row). **No code push to main while it runs.** Then three served-read asks to Web, each written from the code: A's three phrasings with two spending questions as controls (CXO reads); E's released turn; 2755's `show my to-dos` on an open pick. Also ask Web what the seed account's Integrations page shows for GitHub (issue 2759).
+**Served on beta: `87bc4096b8`** (run 50901005423): 2547's chat decline, E, 2755, plus 2752 and 2758. **On main, not served: 2757 `7004774b41`.** Its promotion goes when `scripts/promote_precheck.sh` reads READY whole (Tests on the new head; beta up 30 minutes): re-read the inbox, dispatch in its own call, tell HOST. No code push to main while it runs. Then ask Web for 2757's served read (clear's verb question and the grouped delete confirm, each followed by `show my to-dos`; the release line first on the grouped confirm only; a later `yes` deletes nothing; counts unchanged), CXO reads, close.
 
-**Run 5 (2757) is PLANNED, not GO'd:** mail 01MAD5MNPHC6HBY60SHB0WBRA1, cap $1.00, tree `../lead-2696` at `c3fab170e6`, script on main. Launch line: copy `scratchpad/run4/run4.sh`, change the tree, rows, cap, GO id and output folder. Nothing in that tree is edited while it runs; no pytest or push to main during it.
+**Waiting on others:**
+- Web's three follow-up chats (01MAD8MEYY5F93GHYR15QHFYBG) and CXO's read of the first served reads (Web 01MAD8CPYGQT6Q7GECGWWFW0BQ). Then close 2547 (naming issue 2760), 2746 and 2755 with the skill: body first, comment, close.
+- Arch and CXO on 2761 (`d3bb6580ca`, ask 01MAD8K5BPXJ567KKZ8G96ZYV2). Then full suite, one squash with `Arch-Review:`, landing mail, served read.
 
-**Closed today:** 2758, 2752. **Filed today:** 2762 (mine), 2760 (PPM), 2761 (CXO), 2759 (CXO).
+**Next build: one router candidate for 2762 and 2759**, then a PLANNED to HOST and Arch. Bars are set: 2762 in Arch's 01MACN0K3S0V87K1EDRD6Z25PD and the issue; 2759 in Arch's 01MAD6A57VXXZ5VDZNGZ1FMZ8Y (and CXO: a clarify is one short sentence naming the two readings).
+
+**Closed today:** 2758, 2752. **Filed today:** 2762 (mine), 2760 (PPM), 2761 (CXO), 2759 (CXO), 2763 (HOST; owner:cxo).
 
 - Commits: `c098ec9eb6` whole-turn pin; `6e716a7f84` one-or-all ends in code; `736703fb11` a released turn the router answers "clarify" ends in code on all four kinds (Arch and CXO's ruling; HOST PASS); `0288c6bd68` issue 2755 (`note_read_claimed`: a READ the handler's own router read claims lets the consult run); `824ed238f8` two condition pins (tests only).
 - Full suite on `0288c6bd68`: 25913 passed, 0 failed. On `824ed238f8`: the four files (118), architecture and ratchet files (200), mypy gate at ceiling. Not the full suite.
