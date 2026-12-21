@@ -566,6 +566,9 @@ async def handle_ftux_interview_turn(
             session_id=session_id,
             claimed_action=read_op,
         )
+        from services.intent_service.released_question import note_read_claimed
+
+        note_read_claimed(read_op)  # issue 2755
         return None
 
     # The turn IS the answer. Bind it whole -- session-scoped, within-session
