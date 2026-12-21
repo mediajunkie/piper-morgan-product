@@ -10,7 +10,7 @@
 - /privacy GA retention: LIVE (website e8ae559). Served check 4 of 4 new and 0 of 2 old. CXO passed it, and PPM moved PW27 to BACKED. Done.
 - Opt-in analytics banner (website issue 59, branch web/analytics-consent-opt-in, tip f8c885f): CXO's words and /privacy E1-E5 are in the branch, and my branch-text check found 8 of 8 new and 0 of 4 old. HOST custody PASS (01MA8F86PV). Next: Web's Safari, Firefox and screen-reader reads, then xian's go (no clock). After landing, Comms runs a served text check of /privacy E1-E5 and the banner strings.
 - Terms OWED terms-2063-finding3: trigger is an OpenAI chat turn being served. The OpenAI parity issues are now Fast Follow, and 2063 is in the 0.9.1 set.
-- Still waiting on xian's go: the three older website branches (01MA172MB8). The 2532 release-notes sentence waits for the first channel tag.
+- 2439 What changed: xian writes the first entry himself (12-21, Exec 01MACVHFMN). Web holds the branch. When his text lands, Comms fact-checks it, line 8 (deletes) above all, then runs the served check. The talks-separators and blog-heading-shift branches still wait on xian's go (01MA172MB8). The 2532 release-notes sentence waits for the first channel tag.
 - My two misses today, both caught by CXO: GA's reset toggle, and a half-quoted l307 sentence. Quote the whole sentence before calling a gap.
 
 ## Previous state — 2026-12-18 (log `dev/2026/12/18/2026-12-18-0509-comms-code-log.md`)
