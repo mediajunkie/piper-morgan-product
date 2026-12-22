@@ -24,6 +24,8 @@ def _session_scope():
 async def test_an_accepted_key_names_no_model(provider):
     service = MagicMock()
     service.store_user_key = AsyncMock(return_value=None)
+    # issue 2749: the provider is asked through its own method, after the session closes
+    service.check_key_with_provider = AsyncMock(return_value=None)
     with (
         patch("web.api.routes.setup.UserAPIKeyService", return_value=service),
         patch(

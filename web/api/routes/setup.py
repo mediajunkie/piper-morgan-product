@@ -897,42 +897,48 @@ async def validate_api_key(req: ApiKeyValidateRequest):
         # For OpenAI and Anthropic, use UserAPIKeyService validation
         service = UserAPIKeyService()
 
-        # Issue 2582 step 3: a session on the global engine; nothing commits unless this code does
-        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
-            try:
-                # Issue #485: Validate the key WITHOUT storing (store=False)
-                # No temp_user_id needed - validation-only mode doesn't touch DB
+        try:
+            # Issue 2749: the session is held for the #268 format and strength check only
+            # (it writes an audit row when that check refuses the key). The provider's
+            # own check is the outbound call, and it runs after the session has closed,
+            # so a slow provider holds no pooled connection. Same order as before:
+            # format first, then the provider.
+            # Issue 2582 step 3: a session on the global engine; nothing commits unless
+            # this code does
+            async with AsyncSessionFactory.session_scope_no_autocommit() as session:
+                # Issue #485: check the key WITHOUT storing (store=False)
                 await service.store_user_key(
                     user_id="validation-only",  # Placeholder, not used when store=False
                     provider=req.provider,
                     api_key=req.api_key,
                     session=session,
-                    validate=True,
+                    validate=False,  # the provider is asked below, with no session held
                     store=False,  # Issue #485: Don't create DB records during validation
                 )
+            await service.check_key_with_provider(req.provider, req.api_key)
 
-                # Validation succeeded. #2117 (CXO): the old line named a model
-                # that was a constant here, not anything the check reached; say
-                # only what was checked.
-                return ApiKeyValidateResponse(
-                    provider=req.provider,
-                    valid=True,
-                    message=KEY_ACCEPTED_MESSAGE,
-                )
+            # Validation succeeded. #2117 (CXO): the old line named a model
+            # that was a constant here, not anything the check reached; say
+            # only what was checked.
+            return ApiKeyValidateResponse(
+                provider=req.provider,
+                valid=True,
+                message=KEY_ACCEPTED_MESSAGE,
+            )
 
-            except KeyStoreConfigError:
-                # #2125 (Arch): a ValueError by type; must reach the server-fault branch
-                # below, never this one, even if a later change builds an encryptor here.
-                raise
-            except KeyCheckUnavailable:
-                raise
-            except ValueError as e:
-                # The provider's own refusal of the key: the person reads its reason
-                return ApiKeyValidateResponse(
-                    provider=req.provider,
-                    valid=False,
-                    message=str(e),
-                )
+        except KeyStoreConfigError:
+            # #2125 (Arch): a ValueError by type; must reach the server-fault branch
+            # below, never this one, even if a later change builds an encryptor here.
+            raise
+        except KeyCheckUnavailable:
+            raise
+        except ValueError as e:
+            # The provider's own refusal of the key: the person reads its reason
+            return ApiKeyValidateResponse(
+                provider=req.provider,
+                valid=False,
+                message=str(e),
+            )
 
     except KeyCheckUnavailable:
         # #2125: the check did not run (timeout, network, a fault of ours); the key is unjudged
@@ -1821,6 +1827,34 @@ async def create_setup_project(
                 status_code=status.HTTP_400_BAD_REQUEST, detail=PROJECT_NAME_NEEDED_LINE
             )
 
+        # Issue 2749: the repo's format check and the GitHub call run BEFORE the session
+        # opens, so a slow GitHub holds no pooled connection. Nothing is written until
+        # both are done, as before: a refused format made no project then either (the
+        # session never committed).
+        from services.infrastructure.github_repo_validator import (
+            apply_validation_metadata,
+            validate_github_repo_for_account,
+        )
+
+        repo_name = ""
+        validation = None
+        if req.github_repo and req.github_repo.strip():
+            repo_name = req.github_repo.strip()
+            # Basic format validation (owner/repo)
+            if "/" not in repo_name:
+                raise UserFacingHTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST, detail=GITHUB_OWNER_REPO_LINE
+                )
+
+            # Issue #867: Soft-validate via GitHub API
+            validation = await validate_github_repo_for_account(repo_name, user_id)
+            if validation.validated and not validation.exists:
+                logger.warning(
+                    "setup_repo_validation_warning",
+                    full_name=repo_name,
+                    error=validation.error,
+                )
+
         async with AsyncSessionFactory.session_scope_no_autocommit() as session:
             project_repo = ProjectRepository(session)
 
@@ -1833,29 +1867,8 @@ async def create_setup_project(
 
             project_id = created_project.id
 
-            # Optionally link a GitHub repo
-            if req.github_repo and req.github_repo.strip():
-                repo_name = req.github_repo.strip()
-                # Basic format validation (owner/repo)
-                if "/" not in repo_name:
-                    raise UserFacingHTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST, detail=GITHUB_OWNER_REPO_LINE
-                    )
-
-                # Issue #867: Soft-validate via GitHub API
-                from services.infrastructure.github_repo_validator import (
-                    apply_validation_metadata,
-                    validate_github_repo_for_account,
-                )
-
-                validation = await validate_github_repo_for_account(repo_name, user_id)
-                if validation.validated and not validation.exists:
-                    logger.warning(
-                        "setup_repo_validation_warning",
-                        full_name=repo_name,
-                        error=validation.error,
-                    )
-
+            # Optionally link a GitHub repo (checked above, before the session opened)
+            if repo_name and validation is not None:
                 # Create Repository entity (#866)
                 repo_repo = RepositoryRepository(session)
                 repo_domain = domain.Repository(
