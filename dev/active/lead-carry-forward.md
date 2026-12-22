@@ -8,19 +8,21 @@ Times, hashes and mail ids are from tool output in the session logs `dev/2026/12
 
 **2768 is CLOSED** (comment 7956712109). The named-group road is issue 2750's.
 
-**2770: release half served and read** (Web, two chats, lead-up `remind me` then `review the beta notes`). Open on `list my meetings at 3pm`. Candidate `lead/2770-time-question-summary` at `e14fc0c147` in `../lead-2696` (local, not pushed): the handler's router read gets the record's summary line. Next: tier verdict, push the branch, review ask plus a PLANNED for the eight rows under the 12-21 bars.
+**2770: release half served and read** (Web, two chats). Open on `list my meetings at 3pm`. Candidate `lead/2770-time-question-summary` at `e14fc0c147` in `../lead-2696`, on origin: the handler's router read gets the record's summary line. **Review ask and PLANNED out: 01MAF77X8YTBGGF58WEKSXANES.** On Arch's bars and HOST's GO: `r2770b/run.sh <GO id>` (both trees clean first).
 
-**2776: traced; the road is the router's `none`.** Arch's lever is an additive catalog example. Candidate `lead/2776-reminder-example` at `b6c8763987` in `../lead-2730`, with CXO's phrase `Remind me to send the invoice at 13pm`; Arch approved the change and the PLANNED; HOST's GO is 01MAF64D78Z6VY7PK189NT1S06. Next: `r2776/stage1.sh <GO id>`, COST to HOST, `r2776/stage2.sh` only if every bar is met (the candidate's corpus requests are already re-rendered with the final phrase).
+**2776: the first candidate failed its measured run** (an added example; `25:99` still `none` 6 of 6). Nothing landed; stage 2 not run. ACTUAL 01MAF6YYZ866Z7BRYZY75PYSZA. **Waiting on Arch and CXO for the next lever's words** (my draft description: 01MAF79PZQ1P3Q99J8QTY7CCZF). Its run queues behind 2770's.
 
 **Filed 12-22: issue 2778** (a part-of-the-list ask with an exception is read as the whole list). Lever is Arch's; PPM places.
 
-**Spend 12-22:** Anthropic $0.2459 after the trace run (HOST confirmed). Paid runs go one at a time, each on its own PLANNED: 2776 (caps $7.60), then 2770's eight rows, then 2750's flip screen, 2759 candidate A's corpus read.
+**Spend 12-22:** Anthropic $0.6683 after 2776's stage 1. Paid runs go one at a time, each on its own PLANNED: 2770's eight rows next (caps $1.80), then 2776's second candidate, 2750's flip screen, 2759 candidate A's corpus read.
 
 **Then, in PPM's order:** 2750's flip screen PLANNED, 2771's build and PLANNED, 2759 candidate A's corpus read; 2773, 2774, 2777, 2778 where PPM places them.
 
 **Rules learned 12-22:**
 - A served-read lead-up from a trace worked first time; the two-turn reminder lead-up (`remind me`, then the task) arms the time question with no clock in it.
 - A catalog example is read by the floor model too (`plain_capability_lines`): an added phrase is words a person may see, so CXO rules it before the run.
+- A measured run's main arm carries every row that has a bar, or a miss cannot be told from noise (2776 stage 1's 4 of 6).
+- An added catalog example alone did not move the router on a bare one-word description; look at the description first.
 - A catalog change turns three router-request hash pins red by design; they move only in the landing commit, named in its subject.
 - The whole-turn harness logs a refused personalization insert on every floor reply (the app's lazy seed for a user with no row). Known to HOST; not a new write.
 
