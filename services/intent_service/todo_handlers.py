@@ -2794,7 +2794,7 @@ class TodoIntentHandlers:
             user_tz = await get_user_timezone(todo_user_id)
             due_date = read_due_date(due_words, user_timezone=user_tz) or read_due_date(due_words)
             this_year = _anchor_now(user_tz).year
-        due_kwargs = {"due_date": due_date} if due_date is not None else {}
+        due_kwargs: Dict[str, Any] = {"due_date": due_date} if due_date is not None else {}
         try:
             todo = await self.todo_service.create_todo(
                 user_id=todo_user_id, text=title, priority=self._extract_priority(""), **due_kwargs

@@ -136,7 +136,7 @@ def ask_for_title(
     original = intent.original_message or (intent.context or {}).get("original_message", "")
     due_words = kept_due_words(handlers, intent, original)
     question = title_question(due_words)
-    data = {
+    data: Dict[str, Any] = {
         "category": intent.category.value if intent.category else "execution",
         "action": "create_todo",
     }
@@ -161,7 +161,7 @@ def ask_for_title(
 def _reask(intent_service: Any, session_id: Any, user_id: Any, pending_offer: Dict) -> Dict:
     """The question again, re-armed as it was asked (the pop consumed it). When the
     store fails, the older line, which promises nothing."""
-    data = {"category": "execution", "action": "create_todo"}
+    data: Dict[str, Any] = {"category": "execution", "action": "create_todo"}
     try:
         intent_service.workflow_offer_service.set_pending_offer(
             session_id, pending_offer, user_id=user_id
