@@ -23,11 +23,11 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-22 morning; carry through the day). The log `dev/2026/12/22/2026-12-22-0633-ppm-code-log.md` holds it.
 
-- **Plan:** Total 409 = heading sum = gh (V 93, D 42, Q 51). Map v485 `1797962007-f416` is the next base_version.
+- **Plan:** Total 408 = heading sum = gh (V 92, D 42, Q 51). Map v486 `1797965680-a3ac` is the next base_version. **Marked 12-22 also:** 2770 (closed `10:44`).
 - **Marked 12-22:** 2775, 2768. **Placed 12-22:** 2778 (a partial-list ask read as the whole list; Arch rules the lever), 2779 (re-ask tail `no` versus `never mind`; after 2770's candidate), 2780 (the task question's read; Arch filed it as (c), 🔒 on D4a).
 - **2770:** release half served PASS (CXO). Summary candidate NO-GO; Arch's end state next (save only on `create_reminder` at or above the threshold, else an armed re-ask), bars A-F plus HOST's wrong-save line. PPM ruled (decisions.log `08:18`/`08:20`): an armed re-ask with 0 saves meets the release row for `list my meetings at 3pm` and `create a to-do for tomorrow`; the show-commands must still release; the close comment names any re-ask (CXO).
 - **2776 🔒 (12-22):** the description candidate `80c5bd9b28` fixed 25:99 6 of 6 but missed the task-answer row 5 of 6; NO-GO. Arch refused a sized re-run and ruled (c): ADR-078 D4a, a third summary carrier, gated on xian (Arch asked through Exec). The smallest answer that unblocks it: xian's go or no on D4a. Order: 2770 end state, then D4a's candidate (issue 2780), then `80c5bd9b28` at the same bars. The unarmed question is served today, so 2776 heads sprint 5's set (CXO 01MAFAFTQ5). Escalate to Exec once if it's unanswered past 12-23.
-- **Marks owed when each closes:** 2759, 2760, 2763, 2764, 2765, 2770, 2771, 2772, 2773, 2774, 2776, 2777, 2778, 2779, 2780, 2781, 2732 (held to Thu 12-24), 2738, 2753, 2754, 2747, 2749, 2750, 2751, 2572, 2577, 2159, 2710, 2698, 2716, 2726, 2582.
+- **Marks owed when each closes:** 2759, 2760, 2763, 2764, 2765, 2771, 2772, 2773, 2774, 2776, 2777, 2778, 2779, 2780, 2781, 2732 (held to Thu 12-24), 2738, 2753, 2754, 2747, 2749, 2750, 2751, 2572, 2577, 2159, 2710, 2698, 2716, 2726, 2582.
 - **2759:** A's corpus read was PLANNED for 12-22 (HOST); not seen yet.
 - **2063:** counsel before 0.9.1 and jurisdiction stay open; sending invitations is xian's hand.
 - **Sprint 4 early warning** (01MA8EJVJZ): 2159 needs xian's counts by today, 12-22; 2572 needs xian's read of the headline; 2577 needs a real rollback.
