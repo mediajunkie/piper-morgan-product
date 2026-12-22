@@ -100,7 +100,12 @@ from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 import structlog
 
 from services.intent_service.released_question import note_read_claimed, note_released
-from services.intent_service.reminder_copy import kind_words, overflow_line, paragraph_line
+from services.intent_service.reminder_copy import (
+    kind_words,
+    nothing_left_sentence,
+    overflow_line,
+    paragraph_line,
+)
 
 logger = structlog.get_logger(__name__)
 
@@ -293,22 +298,11 @@ def _clear_disclosure_clause() -> str:
 
 # Issue 2768. CXO, verbatim (mail 01MADR825DZV63SW6NW1KTRJEQ): the opening of the pick a
 # clear ask gets when it names no to-do. The tail is the clear pick's own.
-_QUOTE_CHARS = "\"'“”‘’"
 NO_TARGETS_OPENING = "I'm not sure which to-do you mean to clear. Here they are:"
 
 
-def _nothing_left_sentence(exclude: List[str]) -> str:
-    """Issue 2768. CXO, verbatim (mail 01MADSFG2DS8RE2ZBVQD6BBKDD): said when the
-    exclusions the person named removed every match. It names each one, as the router
-    sent it (a ``name:`` token without its prefix), joined with "and"."""
-    if not exclude:  # not reached with targets present; never render an empty name
-        return "Nothing matched after the exceptions. Nothing has been changed."
-    names = []
-    for tok in exclude:
-        raw = tok.strip()
-        name = raw[5:].strip() if raw.lower().startswith("name:") else raw
-        names.append(f'"{name.strip(_QUOTE_CHARS).strip()}"')
-    return f"Nothing matched after leaving out {' and '.join(names)}. Nothing has been changed."
+# Kept under its first name for the clear flow's callers and pins (issue 2768).
+_nothing_left_sentence = nothing_left_sentence
 
 
 async def _candidate_pools(todo_handlers, todo_user_id, session_id, principal):

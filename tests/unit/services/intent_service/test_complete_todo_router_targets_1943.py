@@ -346,6 +346,21 @@ class TestHandleCompleteTodoTargets:
         assert 'Leaving "revise the pr" as is.' in msg
 
     @pytest.mark.asyncio
+    async def test_exception_that_removes_every_match_is_named(self, handlers, offers, session_ctx):
+        """Issue 2768 (CXO, mail 01MADTY1GRF763J4DHVJHEYJBM): the nothing-left sentence
+        names what was left out; nothing is completed and nothing is armed."""
+        intent = _intent(
+            "mark 'revise the pr' done except 'revise the pr'",
+            ["name:revise the pr"],
+            exclude=["name:revise the pr"],
+        )
+        msg, armed = await handlers.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
+        assert armed is False
+        assert msg == 'Nothing matched after leaving out "revise the pr". Nothing has been changed.'
+        handlers.todo_service.complete_todo.assert_not_awaited()
+        offers.set_pending_offer.assert_not_called()
+
+    @pytest.mark.asyncio
     async def test_single_target_completes_directly_no_question(
         self, handlers, offers, session_ctx, four
     ):

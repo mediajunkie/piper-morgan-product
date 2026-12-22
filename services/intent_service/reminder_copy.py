@@ -44,7 +44,7 @@ message-parsing regex (``TestExtractionPatternRatchet``).
 from __future__ import annotations
 
 import string
-from typing import Any, Optional, Sequence
+from typing import Any, List, Optional, Sequence
 
 # --- CXO's strings (issue 2046) -------------------------------------------
 
@@ -178,6 +178,26 @@ def delete_confirm_question(
 def delete_summary_phrase(title: str, noun: str = "todo") -> str:
     """The confirm's ``summary`` (and so its decline, "Okay — I won't …")."""
     return f'delete the {noun_word(noun)} "{title}"'
+
+
+NOTHING_LEFT_FALLBACK = "Nothing matched after the exceptions. Nothing has been changed."
+_QUOTE_CHARS = "\"'“”‘’"
+
+
+def nothing_left_sentence(exclude: List[str]) -> str:
+    """Issue 2768. CXO, verbatim (mail 01MADSFG2DS8RE2ZBVQD6BBKDD; carried to the complete
+    and delete handlers on mail 01MADTY1GRF763J4DHVJHEYJBM): said when the exclusions the
+    person named removed every match. It names each one, as the router sent it (a
+    ``name:`` token without its prefix), joined with "and". With no exclusion to name it
+    falls back to the older sentence, so it never renders an empty name."""
+    if not exclude:
+        return NOTHING_LEFT_FALLBACK
+    names = []
+    for tok in exclude:
+        raw = tok.strip()
+        name = raw[5:].strip() if raw.lower().startswith("name:") else raw
+        names.append(f'"{name.strip(_QUOTE_CHARS).strip()}"')
+    return f"Nothing matched after leaving out {' and '.join(names)}. Nothing has been changed."
 
 
 def paragraph_line(text: str) -> str:
