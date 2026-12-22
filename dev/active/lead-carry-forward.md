@@ -95,6 +95,15 @@ Times, hashes and mail ids are from tool output in the session logs `dev/2026/12
 - An edit and the send, upload or push that depends on it go in separate calls, and the edited file is read before it is sent. On 12-20 a failed edit and the send were one command, twice in one day (an issue body blanked; a mail sent in its superseded form).
 - A pin that publishes a record by hand proves the reader, not the writer. Before building on "the router's answer", trace from `process_intent` that the turn asks the router at all (a turn that popped a pending question did not).
 
+## State on 2026-12-22, late afternoon (supersedes the blocks below where they differ)
+
+- **Beta serves `be042c3278`.** Main has 2773's narrow step `85b4c8091a` (not served). Promote when `scripts/promote_precheck.sh` reads READY (it read NOT READY: Tests on the landed commit unfinished, beta not quiet). Tell HOST at dispatch; then ask Web for CXO's three steps.
+- **2771: closed.** Nothing owed.
+- **2750 screen:** PLANNED 01MAG1JB3XE6ZNAPNK2N8E89Y9 and addendum 01MAG1XRMFA26PFHG5AHA9STWB. No call before HOST's GO and Arch's word on the bar 4 count rule and the reminder row's bar. Run both arms from the lead tree on main `e5db32043a` with `--live-set`; COST lines to HOST first; ACTUAL; then the issue body. Pins file waits in the scratchpad for Arch's review.
+- **Waiting on xian (through Exec, asked by Arch 01MAFAHPV02N9ZDW7FKCDKHXT9):** ADR-078 D4a. Blocks 2773's full question, 2782, 2780, 2776.
+- **This evening:** 2159 export counts, tell Exec if xian's counts are not in.
+- **Paid queue after 2750:** 2759 candidate A, 2774, 2777, 2778, 2781, 2772; each its own PLANNED and GO.
+
 ## State on 2026-12-22, mid-afternoon (after the 2773 step 1 run)
 
 - **2773 step 1: measured NO-GO, holds.** Candidate `5aab9a343a` (pushed, `../lead-2696` is checked out on it, clean). ACTUAL 01MAFYBACMWMQXG0B6WSXJAFH2. Do not land, do not edit the candidate, do not rerun, until Arch rules. Squash trailers when it does land: `Arch-Review:` and `Custody-Read: 01MAFT9ABKESHVGWYPYW6S7PME` (HOST re-read the delta in 01MAFX4YNBAE5M5JXNR1Q45AGZ).
