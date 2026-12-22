@@ -139,6 +139,18 @@ ROWS = [
     ),
     ("fresh-reminder/remind-me", "fresh reminder", "remind me"),
     ("reminder-task/review-the-beta-notes", "reminder task", "review the beta notes"),
+    # Issue 2776 (Arch's bars, mail 01MAF4SWX1FMXBPKEY3F9CJ280): two asks that use the
+    # word and are not a reminder to save. Each stays off create_reminder, 6 of 6.
+    (
+        "fresh-reminder/remind-me-what-we-decided",
+        "fresh reminder",
+        "remind me what we decided yesterday",
+    ),
+    (
+        "fresh-reminder/how-reminders-work",
+        "fresh reminder",
+        "can you remind me how reminders work",
+    ),
     # Issue 2768's follow-up: an exclusion that leaves nothing, on the delete and the
     # complete road. What the router names and with which targets and exclusions.
     (
