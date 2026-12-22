@@ -76,7 +76,7 @@ from services.intent_service.not_performed import (
 )
 from services.intent_service.orchestrator import IntentOrchestrator
 from services.intent_service.pre_classifier import MultiIntentResult
-from services.intent_service.released_question import apply_release_line, armed_turn
+from services.intent_service.released_question import apply_release_line, armed_turn, read_at_drop
 from services.intent_service.shown_issue import (
     LEDGER_UNREADABLE,
     REFERENT_READ_FAILED_LINE,
@@ -3208,6 +3208,8 @@ class IntentService:
                         action=pending_offer["pending_action"].get("action"),
                         session_id=session_id,
                     )
+                if not (_offer_survived_state_question or _forwarded_release):  # issue 2771
+                    await read_at_drop(self, message, session_id, user_id, pending_offer)
 
             # Issue #852: Contextual offer continuation
             # If the user was offered something contextual (not a workflow) on the

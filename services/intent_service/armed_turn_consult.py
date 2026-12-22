@@ -258,6 +258,12 @@ async def classify_armed_reply(
         )
         return ArmedReplyDecision(outcome=ArmedReplyOutcome.CONFIRM, reason="consult_exception")
 
+    # Issue 2771: if this turn's question is then dropped, the read at the drop reuses
+    # this reading and does not ask the router again. A note only; it grants nothing.
+    from services.intent_service.released_question import note_consult_reading
+
+    note_consult_reading(decision)
+
     if decision.outcome == "none":
         logger.info(
             "armed_turn_consult_bind",
