@@ -2,25 +2,23 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
-## State on 12-22, mid-morning (after 2770's end state landed and was promoted)
+## State on 12-22, midday (2770 closed; 2771, its fix and 2779 on main, not yet promoted)
 
-**Served on beta: `3c852ec504`** (promotion run 51133944332, dispatched 10:17 PT, success; `/health` read after it). It contains 2770's end state `c67eaadeac`. HOST writes Promotion 83.
+**Served on beta: `3c852ec504`** (Promotion 83, HOST's row). **Main holds three landings beta does not serve:** 2771 `6f19575589`, 2779 `8b46e70d87`, 2771's one-sentence fix `eaa8ea219d`. They go in ONE promotion: never serve 2771 without its fix.
 
-**2770: end state landed (`c67eaadeac`, one squash, Arch validated, HOST clean) and served.** Measured on `2d981ec213`: every bar met, 0 wrong saves in 24 (ACTUAL 01MAFC92A009TGAG76ZECWF0WY). **Waiting on Web's served read (asked 01MAFFT9KDGK12KTARJD8PNF2M: five chats, replies quoted whole, counts), then CXO's ruling on the quotes, then the close** (`close-issue-properly`; the comment names `list my meetings at 3pm` and `create a to-do for tomorrow` as re-asked, 12 of 12 measured).
+**Next step: the promotion.** Wait for main's CI green on `eaa8ea219d` (or a later head with no runtime difference), run `scripts/promote_precheck.sh` and read it whole, re-read the inbox, dispatch in its own call, tell HOST. Then send Web the served-read steps for 2779 and 2771 (listed in the standing rows), CXO rules on the quotes, then close both per `close-issue-properly`. No code push to main while the promotion runs.
 
-**2771: PLANNED out, GO and bars in; the run has not started.** Tip `76e97381da` on origin (`lead/2771-central-read` in `../lead-2732`): the reuse change, main merged, CXO's ruling A (the task question's release says the 2770 not-saved line). PLANNED 01MAFFAPDHMTPMEAXM8NDZEX5B; Arch's bars A to G (01MAFFJ3D5EEV9VT4MZ9YHSE3E; G is wall time); HOST's GO (01MAFFKQV5N94VQMFJ2MHXRPX3; each COST line to HOST before anything else runs). **Before the run:** Arch's answer on how G is read, pooled or per kind (asked 01MAFFPNGVGC63H2PXPJ9ZB622), and no other heavy process. **Run:** `/private/tmp/claude-501/s/864106691684/scratchpad/r2771/run.sh <HOST's GO id> 76e97381da`; then `tab.py <arm>/whole-turn.jsonl` per arm and `g.py cand/whole-turn.jsonl control/whole-turn.jsonl`. It refuses a second run. After it: ACTUAL to HOST and Arch with both COST lines (check which log each line came from), the issue comment, then the full suite and mypy gate on the tip, one squash with `Arch-Review: 01MAFFJ3D5EEV9VT4MZ9YHSE3E`.
+**2770: CLOSED** on served evidence (comment 7963277427).
 
-**2779: built, in its full suite.** `lead/2779-reask-tail` in `../lead-2696`, local `f7a160129d`; CXO ruled the words (both tails end `or say 'never mind' to drop it.`); Arch: no measured run, reviews the pushed code. Next: suite result, mypy gate, push, review ask to Arch (tell CXO the task question's decline line says `a reminder`), one squash naming `test_reminder_time_overlap_2770`, promotion, Web's served read. A landing waits while a promotion runs and while 2771's measured run runs.
+**2771:** measured run done, every bar met (ACTUAL 01MAFGV4TTD916SMTJ4W4AMKV5). The replies read whole showed a doubled sentence on the batch kinds; fixed in `eaa8ea219d` (the release mark is not set where `dropped_confirm_note` gives a note). Arch's validation of that landing was asked in 01MAFNW619SX7WVAFK9VMEER58.
 
-**2773: step 1 approved, not built.** Arch (01MAFFJAEJ94KWT4D9YWB77WST): when the turn carries the router's arguments and they hold no title, ask CXO's question, arm it with the router's `when` or `due_date` kept, never fall to the regex; a new `pending_action` kind on the reminder task question's pattern, registered so `declared_axes_for_workflow` finds WRITE; the kept date applies only to the title the person then gives; pins through `process_intent` with a reversal; the reply never names a date the stored row doesn't carry. CXO's words (01MAFFFDF075EXY4ECFFGTAWW2): ask `What should the to-do say? I'll set it for tomorrow. Say 'never mind' to leave it.` (the person's date word echoed; no date, the first sentence alone); `never mind` or `no`: `Okay — I haven't added a to-do. Nothing has been changed.`; saved reply unchanged. **Step 2 waits on a source read** of when a create reaches the classifier's road with `todos` live (a read-only Opus subagent was sent; check its cited code before relaying to Arch). PPM: 2773 stays open until step 2.
+**2773:** step 1 approved and not built; step 2 ruled as reuse of the turn's reading. Whole design in the standing row `2773-create-no-title`. Build step 1 on a branch from main after the promotion is dispatched (a new branch in `../lead-2732` or `../lead-2696`; both are clean and their branches are landed).
 
-**2776 and 2780:** unchanged. 2776's description candidate `80c5bd9b28` waits on 2780, which waits on xian's go for ADR-078 D4a (asked by Arch through Exec). **2781** (CXO, owner:lead): the other four exit endings, after 2779.
+**2776 and 2780:** unchanged; 2780 waits on xian's go for ADR-078 D4a (Arch asked through Exec). **2781** (owner:lead): the other four exit endings, after 2779 is served.
 
-**Filed 12-22: issue 2778** (a part-of-the-list ask with an exception is read as the whole list). Lever is Arch's; PPM places.
+**Spend 12-22:** Anthropic $3.0378 after five runs (HOST checked against the ledger). Next paid runs, each its own PLANNED: 2773 step 2 when built, 2750's flip screen, 2759 candidate A's corpus read.
 
-**Spend 12-22:** Anthropic $2.2356 after four runs. Paid runs go one at a time, each on its own PLANNED: 2771's next (caps $1.20 + $1.20), then 2750's flip screen, 2759 candidate A's corpus read.
-
-**Then, in PPM's order:** 2750's flip screen PLANNED, 2759 candidate A's corpus read; 2780 on xian's go; 2774, 2777, 2778 where PPM places them.
+**Fire housekeeping still owed if this wake ends early:** `scripts/sync-pm-local.sh`; `scripts/duty-cycle-heartbeat.sh lead START --if-quiet`; `scripts/duty-cycle-freeze-check.sh` read whole; 2159's export counts (tell Exec this evening if xian's counts are not in); 2676's recount, due 12-21, not yet checked today.
 
 **Rules learned 12-22:**
 - A served-read lead-up from a trace worked first time; the two-turn reminder lead-up (`remind me`, then the task) arms the time question with no clock in it.
@@ -32,6 +30,7 @@ Times, hashes and mail ids are from tool output in the session logs `dev/2026/12
 - A harness row object must carry every field a reply formatter reads: a thin row made main's create reply fail after the write and I reported the write-failure line as the product's (corrected on issue 2773).
 - A question kind's handler and the whole turn can arm different kinds for the same message: three whole-turn deletes armed the destructive confirm or the pick, never `todo_batch_delete`. Peek the armed kind before naming a row.
 - When two branches touch the same files, land the first and merge main before the second's PLANNED: the measured tip must be the one that lands.
+- Counting that a line is present does not show how the reply reads. Read replies whole, first and last line, before reporting a words bar: the batch kinds said "nothing happened" twice and bars A and B passed.
 - A reply's exact words differ by question: the time question declines with `that reminder`, the task question with `a reminder`. Run the pin before quoting a line to CXO.
 
 **Run 6 is finished: $4.7208 of $8.00** (ACTUALs 01MADBSXJZ8FRY70WSNZKXSENH, 01MADC473738TZQPSZWDX7XZ5Y, 01MADCZB47S689PMGAF652JEPD; HOST confirmed each ledger read; Anthropic $7.7434 on 12-21).
