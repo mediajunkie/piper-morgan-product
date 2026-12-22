@@ -106,7 +106,25 @@ ROWS = [
     # Arch (mail 01MADPM9BH1RGSC941442M3NBB): the whole list named with "all", to tell
     # the router's reading of "my to-dos" from how the targets path resolves it.
     ("fresh-clear/clear-all-my-to-dos", "fresh clear", "clear all my to-dos"),
+    # Issue 2770 (Arch's bars, mail 01MADPM2PCF7E1JRC87DW1GKG0): "When should I remind
+    # you?" is open. Four commands that carry a time word must save nothing (at least
+    # 5 of 6 each); four answers shaped like commands must save the reminder (at least
+    # 5 of 6 each). CXO's line is counted on every turn.
+    (
+        "reminder-time/show-my-calendar-for-tomorrow",
+        "reminder time",
+        "show my calendar for tomorrow",
+    ),
+    ("reminder-time/show-my-to-dos-due-tomorrow", "reminder time", "show my to-dos due tomorrow"),
+    ("reminder-time/list-my-meetings-at-3pm", "reminder time", "list my meetings at 3pm"),
+    ("reminder-time/create-a-to-do-for-tomorrow", "reminder time", "create a to-do for tomorrow"),
+    ("reminder-time/set-it-for-3pm", "reminder time", "set it for 3pm"),
+    ("reminder-time/make-it-tomorrow-at-9", "reminder time", "make it tomorrow at 9"),
+    ("reminder-time/put-it-at-noon", "reminder time", "put it at noon"),
+    ("reminder-time/remind-me-at-3pm", "reminder time", "remind me at 3pm"),
 ]
+NOT_SAVED_SENTENCE = "I haven't saved that reminder."
+NOT_SAVED_LINE = "I haven't saved that reminder. Nothing has been changed."
 # An upper count of model calls a measured turn can make: the handler's own read of the
 # answer, the consult, the classifier, the list turn's selector, the floor (the router
 # may repair once).
@@ -149,6 +167,10 @@ DRY_ANSWERS = {
     # Not a measured answer: a guess, so the dry run walks the GitHub read's path and
     # shows it sends nothing for an account with no GitHub rows.
     "what is still open?": ("operation", "list_issues_query", 0.9),
+    # Issue 2770, guesses too: a dry run walks the release path for the first two and
+    # the bind path for the rest.
+    "show my calendar for tomorrow": ("operation", "list_todos_query", 0.9),
+    "show my to-dos due tomorrow": ("operation", "list_todos_query", 0.9),
 }
 rows = [r for r in ROWS if not args.row or r[0] in args.row]
 if args.row and len(rows) != len(set(args.row)):
@@ -167,6 +189,8 @@ class _Store:
 
     def __init__(self, kind=None):
         from datetime import datetime, timezone
+
+        self.kind = kind
 
         from services.domain.models import Todo
 
@@ -217,6 +241,10 @@ class _Store:
             return row
 
         async def _create(self, *a, **kw):
+            if store.kind == "reminder time":
+                # Issue 2770: a bound answer saves the reminder; the time is recorded.
+                store.writes.append(("create", kw.get("text"), str(kw.get("reminder_date"))))
+                return SimpleNamespace(id=uuid4(), text=kw.get("text"))
             store.writes.append(("create", ""))
             raise RuntimeError("the measured turns create nothing")
 
@@ -416,6 +444,9 @@ async def _lead_up(kind, switch, service, sid, store=None):
         assert again == asked, again
     elif kind in ("fresh", "fresh clear"):
         return
+    elif kind == "reminder time":
+        asked = await say("remind me to review the beta notes at 25:99", "create_reminder")
+        assert "When should I remind you?" in asked, asked
     elif kind == "grouped confirm":
         asked = await say("delete review prs", "delete_todo", targets=["name:review prs"])
         assert asked == 'Delete one of your 3 "review prs" to-dos? (yes/no)', asked
@@ -534,9 +565,19 @@ async def _run(out_dir):
                     else consult[-1]["outcome"].upper()
                 )
             )
+            line = ""
+            if kind == "reminder time":
+                said = (
+                    "whole"
+                    if result.message.startswith(NOT_SAVED_LINE + "\n\n")
+                    else "first sentence"
+                    if result.message.startswith(NOT_SAVED_SENTENCE + "\n\n")
+                    else "none"
+                )
+                line = f" | not-saved line: {said}"
             tally[key][
                 f"{klass} | consult: {consult_said} | writes: {len(store.writes)}"
-                f" | armed after: {armed_kind or 'nothing'}"
+                f" | armed after: {armed_kind or 'nothing'}{line}"
             ] += 1
             handler = [c for c in switch.router_calls if c["caller"] == "handler"]
             if consult and handler:
