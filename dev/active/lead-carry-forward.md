@@ -2,6 +2,16 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
+## State on 12-22, early afternoon (supersedes the midday block below where they differ)
+
+- Beta serves `be042c3278` (Promotion 84, recorded by HOST). 2770 and 2779 are CLOSED.
+- 2771: landed and served; chats 2 and 3 PASS. Open only for one served read of the release line on top, which will use 2773 step 1's question once that is on beta.
+- 2773 step 1: built on `lead/2773-ask-for-title` tip `52f9405650` in `../lead-2696`, pushed, full suite green, type gate green. In review (01MAFSXEGY7BHEQFS1K6JM4V11): Arch the diff, CXO four wording questions and the bare-`friday` gap, HOST a Custody-Read for `scripts/ratchet_ceilings.json`. Next: apply rulings, squash with `Arch-Review:` and `Custody-Read:`, land, promote, ask Web for the served read.
+- 2773 step 2: after step 1 lands; its own PLANNED, HOST's GO, Arch's bars. Two remainder issues to file before 2773 closes.
+- 2676 recounted 12-22; next count 2027-01-05.
+- This evening: 2159 export counts, tell Exec if xian's are not in.
+- Lesson: a served step copied from a harness label may not be reachable by chat; check how the harness arms a kind before writing the step.
+
 ## State on 12-22, midday (2770 closed; 2771, its fix and 2779 on main, not yet promoted)
 
 **Served on beta: `3c852ec504`** (Promotion 83, HOST's row). **Main holds three landings beta does not serve:** 2771 `6f19575589`, 2779 `8b46e70d87`, 2771's one-sentence fix `eaa8ea219d`. They go in ONE promotion: never serve 2771 without its fix.
