@@ -6,6 +6,8 @@ Times, hashes and mail ids are from tool output in the session log `dev/2026/12/
 
 **Served on beta: `d1d8cff502`** (promotion run 50971402850, 20:25 PT; HOST's Promotion 81): 2770 `5980f2b171` and 2768 fix 2 `83a31850a9`. The 19:29 dispatch failed at the staging digest read and changed nothing.
 
+**Day closed 12-21 at the 21:46 fire.** CI's Tests run 50975633204 concluded success on `d97898070c`, the head that carries the follow-up `aa5e2da594`; beta healthy on `d1d8cff502` at the close.
+
 **2768 fix 2: served read PASS** (Web, CXO, Arch). **On main, not promoted: the sentence follow-up `aa5e2da594`** (no migration). First thing inside the window (07:00 PT): Tests green on main's head, precheck read whole, inbox re-read, dispatch separately, tell HOST; then Web's steps for the follow-up, checked in process first; then close 2768 per the skill, named-group road deferred by URL to issue 2750.
 
 **2770: served, not read.** The lead-up `remind me … at 25:99` does not arm the time question on beta; a model answers it with a question nothing receives (issue 2776, mine). No trying wordings on beta (Arch). Tomorrow's first PLANNED: 2776's trace, candidate lead-ups, and the 2770 catalog candidate together; HOST's GO before any call.
