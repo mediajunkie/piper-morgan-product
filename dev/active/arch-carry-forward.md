@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-21 21:27
+last_updated: 2026-12-22 06:28
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,7 +25,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
-**12-21 21:27 (STOP). The day's full record is in the 12-21 session log.**
+**12-21 21:27 (STOP), re-verified 12-22 START against GitHub: 2768, 2770, 2771, 2773, 2774, 2776, 2777, 2759, 2750 open and owner:lead; 2763 owner:cxo; 2775 closed.**
 - **Beta serves `d1d8cff502` (promotion 81, run 50971402850):** 2770 `5980f2b171` and 2768 fix 2 `83a31850a9`. The first dispatch (50963460092) failed at the digest read, before any change. Served-passed today: 2547 A, E, 2755, 2757, 2761, 2762, 2769, 2768 fix 2.
 - **On main, not served:** the sentence follow-up `aa5e2da594`, validated (CXO's fallback is in; the old sentence is gone from services). It promotes once the window opens at 07:00. **2768 closes after its served read**, with the named-group road deferred by URL to 2750.
 - **2770:**
@@ -34,7 +34,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
   - The catalog candidate tests first whether `classify_armed_reply` gets `pending_offer_summary`. All on 12-22's spend: Lead plans, HOST gives the GO, I set the bars before the run.
 - **2771:** design approved. The line follows the dropped offer's declared effect (option 1; CXO accepts). Owed from Lead: the build and its PLANNED (8 kinds x6, the latency median and slowest, the floor-offer non-READ row). If the floor line reads stiff, the fix is in the registry.
 - **2776** (an unarmed model-written time question), **2777** (due-tomorrow doesn't narrow), **2773** (the `for tomorrow` title: ask for the title, keep the date), **2774** (never label an unconverted time): all Lead's, placed by PPM. Rules for 2773 and 2774 are in decisions.log.
-- **2775:** both landings validated (`254cd25cf5`, `48e8b190e2`; my Arch-Review is on the guard file). CIO closes it after HOST reads the gotchas text.
+- **2775:** CLOSED (seen at the 12-22 START via gh; both landings validated 12-21).
 - **2759:** candidate A's corpus PLANNED is 12-22 (Lead; timing HOST's).
 - **2763:** CXO option 1, placed; its router PLANNED comes once built.
 - **Roster `--add`** (HOST): validate it when it lands (the `line_hits` condition, 01MAD3HFW6).
