@@ -2256,20 +2256,17 @@ async def _handle_pick_target_turn(
         )
         return None
 
-    from services.intent_service.inversion_live import (
-        read_op_claims_turn,
-        registry_category_for,
-    )
-
     # #1920 (CXO/Arch 2026-10-02): a cross-family WRITE the router names
     # ("close issue #108" — QUERY-registered GitHub writes — inside a
     # reminder pick) releases too; a same-family write never does. The
     # carrier's own family comes from the registry, for its pending op.
-    read_op = await read_op_claims_turn(
+    from services.intent_service.inversion_live import registry_category_for
+
+    read_op = await _router_read_marked(
         text,
-        session_id=session_id,
-        user_id=user_id,
-        intent_service=intent_service,
+        session_id,
+        user_id,
+        intent_service,
         carrier_category=registry_category_for("delete_todo"),
     )
     if read_op is not None:
@@ -2278,7 +2275,6 @@ async def _handle_pick_target_turn(
             session_id=session_id,
             claimed_action=read_op,
         )
-        note_read_claimed(read_op)  # issue 2755
         return None
 
     if payload.get("pick_target_reasked"):
@@ -2504,7 +2500,7 @@ async def _handle_verb_answer_turn(
         # contradictory — command-shaped forms ("delete the completed ones")
         # fall through and route normally; a genuinely garbled answer gets
         # the #1648 honest re-ask instead of a silent abandon.
-        return _reask_verb_question_if_unrecognized(
+        return await _reask_verb_question_if_unrecognized(
             payload, message, session_id, user_id, intent_service
         )
 
@@ -2522,7 +2518,7 @@ async def _handle_verb_answer_turn(
         if value is None:
             # not a verb answer — #1648: unrecognized non-command turns
             # re-ask + re-arm; accepts/declines/exits/commands fall through.
-            return _reask_verb_question_if_unrecognized(
+            return await _reask_verb_question_if_unrecognized(
                 payload, message, session_id, user_id, intent_service
             )
         persisted = await store_verified_inference(
@@ -2652,7 +2648,7 @@ async def _handle_verb_answer_turn(
             }
         # not an answer — #1648: unrecognized non-command turns re-ask +
         # re-arm; accepts/declines/exits/commands keep their handling.
-        return _reask_verb_question_if_unrecognized(
+        return await _reask_verb_question_if_unrecognized(
             payload, message, session_id, user_id, intent_service
         )
 
@@ -2773,7 +2769,7 @@ async def _handle_verb_answer_turn(
     # (the silent-abandon audit found the same gap here as in the drafted-
     # issue carrier); accepts/declines/exits fall to the generic flow and
     # command-shaped turns abandon via the pop, exactly as before.
-    return _reask_verb_question_if_unrecognized(
+    return await _reask_verb_question_if_unrecognized(
         payload, message, session_id, user_id, intent_service
     )
 
@@ -2899,7 +2895,61 @@ async def _handle_correction_turn(
     }
 
 
-def _reask_verb_question_if_unrecognized(
+async def _router_read_marked(
+    text: str,
+    session_id: Optional[str],
+    user_id: Optional[str],
+    intent_service,
+    *,
+    carrier_category: Optional[str],
+) -> Optional[str]:
+    """This file's one router read of an answer its questions cannot bind (the pick
+    target since issue 2755, the verb question since issue 2769). Returns what
+    ``read_op_claims_turn`` names for the caller's carrier: a READ, or a write of
+    another family. The turn is marked here, so no caller can read without marking; the
+    mark itself is set only for a registered READ."""
+    from services.intent_service.inversion_live import read_op_claims_turn
+
+    read_op = await read_op_claims_turn(
+        text,
+        session_id=session_id,
+        user_id=user_id,
+        intent_service=intent_service,
+        carrier_category=carrier_category,
+    )
+    if read_op is not None:
+        note_read_claimed(read_op)  # issues 2755 and 2769
+    return read_op
+
+
+async def _mark_a_read_the_router_names(
+    text: str, session_id: Optional[str], user_id: Optional[str], intent_service
+) -> None:
+    """Issue 2769: the verb question is being abandoned for a command-shaped turn. Ask
+    the router what the turn is, as the pick-target path does, so a READ is marked and
+    the live consult may dispatch it. A phrase the pre-classifier still claims needs no
+    router call (it routes on its own)."""
+    from services.intent_service.inversion_live import registry_category_for
+    from services.intent_service.pre_classifier import PreClassifier
+
+    if PreClassifier.pre_classify(text) is not None:
+        return
+    read_op = await _router_read_marked(
+        text,
+        session_id,
+        user_id,
+        intent_service,
+        carrier_category=registry_category_for("delete_todo"),
+    )
+    if read_op is not None:
+        logger.info(
+            "reminder_clear_verb_question_command_released",
+            session_id=session_id,
+            claimed_action=read_op,
+        )
+
+
+async def _reask_verb_question_if_unrecognized(
     payload: Dict[str, Any],
     message: str,
     session_id: Optional[str],
@@ -2918,7 +2968,14 @@ def _reask_verb_question_if_unrecognized(
     handling: accepts/declines/exits fall to the generic flow (bare "yes" →
     the registered re-ask workflow; "no"/exit → the honest decline), and
     command-shaped turns abandon via the pop and route normally (the
-    carrier's documented off-intent rule)."""
+    carrier's documented off-intent rule).
+
+    Issue 2769: a command-shaped turn that abandons is first read by the router, as
+    the pick-target path above does (issue 2755). A READ it names is marked, so the
+    live consult runs on this turn and the list the person asked for is the list
+    operation's reply. Before, the consult stood down (the turn popped a question)
+    and the conversation model wrote the list. A write or an unregistered name is
+    not marked. No release line (CXO's rule for a verb question)."""
     from services.intent_service.destructive_confirm import detect_bare_exit
     from services.intent_service.drafted_issue import is_command_shaped
     from services.intent_service.soft_invocation import detect_offer_response
@@ -2931,6 +2988,7 @@ def _reask_verb_question_if_unrecognized(
     if detect_offer_response(text) is not None:
         return None
     if is_command_shaped(text):
+        await _mark_a_read_the_router_names(text, session_id, user_id, intent_service)
         return None
     noun = payload.get("clear_noun") or "reminder"
     # #1665: the re-armed record's open question is this turn's re-ask copy.

@@ -10,7 +10,7 @@ Issue #228 CORE-USERS-API Phase 1C
 import logging
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
 from sqlalchemy import and_, select
@@ -82,6 +82,56 @@ class UserAPIKeyService:
         self._validator = APIKeyValidator()
         # #358: encrypt-at-rest store, portable off the OS keychain to the hosted DB.
         self._encryptor = field_encryption_service or FieldEncryptionService.from_env()
+
+    async def _ask_provider(
+        self, provider: str, api_key: str, *, store: bool
+    ) -> Tuple[bool, Optional[str]]:
+        """The provider's own check of the key: the one outbound call on this path. It
+        touches no database session (issue 2749), so a route can make it with none held.
+        Returns ``(is_valid, validation_message)``. With ``store=False`` a refused key
+        raises ``ValueError`` (its message is the #1718 cause) and a check that could not
+        run raises ``KeyCheckUnavailable`` (#2125); with ``store=True`` neither raises and
+        the caller stores with ``is_valid`` False. Moved out of ``store_user_key`` line
+        for line."""
+        is_valid = False
+        validation_message: Optional[str] = None
+        try:
+            # #1718: use the DETAILED result (is_valid + error_code +
+            # provider error_message), not the bare bool — so the specific
+            # cause (rejected credential vs. no credits/billing) survives
+            # to the caller instead of collapsing to flat "invalid".
+            validation_result = await self._llm_config.validate_api_key_detailed(provider, api_key)
+            is_valid = validation_result.is_valid
+            # #2125: an unrun check is not a verdict; never let a route read it
+            # as "invalid". Validation-only callers get the typed error; a store
+            # proceeds as before with is_valid False and the cause in the log.
+            if validation_result.error_code == KEY_CHECK_UNAVAILABLE and not store:
+                raise KeyCheckUnavailable(KEY_CHECK_UNAVAILABLE_MESSAGE)
+            if not is_valid:
+                validation_message = humanize_validation_result(validation_result)
+                logger.warning(f"Provider API validation failed for {provider}")
+                # Issue #485: For validation-only mode, raise error on invalid key
+                if not store:
+                    raise ValueError(validation_message)
+            logger.info(f"Provider API validation result for {provider}: {is_valid}")
+        except (ValueError, KeyCheckUnavailable):
+            # Re-raise validation errors and the typed unavailable error
+            raise
+        except Exception as e:
+            logger.warning(f"Provider API validation error for {provider}: {type(e).__name__}")
+            # #2125: a fault of ours during the check is not a verdict on the key
+            if not store:
+                raise KeyCheckUnavailable(KEY_CHECK_UNAVAILABLE_MESSAGE) from e
+        return is_valid, validation_message
+
+    async def check_key_with_provider(self, provider: str, api_key: str) -> None:
+        """Issue 2749: ask the provider about a key and store nothing, with no database
+        session held. Raises as ``store_user_key(validate=True, store=False)`` does:
+        ``ValueError`` for a refused key, ``KeyCheckUnavailable`` when the check did not
+        run. It does NOT run the #268 format and strength check; a caller that wants
+        both runs ``store_user_key(validate=False, store=False)`` first, as
+        ``/setup/validate-key`` does."""
+        await self._ask_provider(provider, api_key, store=False)
 
     async def store_user_key(
         self,
@@ -209,35 +259,7 @@ class UserAPIKeyService:
         is_valid = False
         validation_message: Optional[str] = None
         if validate:
-            try:
-                # #1718: use the DETAILED result (is_valid + error_code +
-                # provider error_message), not the bare bool — so the specific
-                # cause (rejected credential vs. no credits/billing) survives
-                # to the caller instead of collapsing to flat "invalid".
-                validation_result = await self._llm_config.validate_api_key_detailed(
-                    provider, api_key
-                )
-                is_valid = validation_result.is_valid
-                # #2125: an unrun check is not a verdict; never let a route read it
-                # as "invalid". Validation-only callers get the typed error; a store
-                # proceeds as before with is_valid False and the cause in the log.
-                if validation_result.error_code == KEY_CHECK_UNAVAILABLE and not store:
-                    raise KeyCheckUnavailable(KEY_CHECK_UNAVAILABLE_MESSAGE)
-                if not is_valid:
-                    validation_message = humanize_validation_result(validation_result)
-                    logger.warning(f"Provider API validation failed for {provider}")
-                    # Issue #485: For validation-only mode, raise error on invalid key
-                    if not store:
-                        raise ValueError(validation_message)
-                logger.info(f"Provider API validation result for {provider}: {is_valid}")
-            except (ValueError, KeyCheckUnavailable):
-                # Re-raise validation errors and the typed unavailable error
-                raise
-            except Exception as e:
-                logger.warning(f"Provider API validation error for {provider}: {type(e).__name__}")
-                # #2125: a fault of ours during the check is not a verdict on the key
-                if not store:
-                    raise KeyCheckUnavailable(KEY_CHECK_UNAVAILABLE_MESSAGE) from e
+            is_valid, validation_message = await self._ask_provider(provider, api_key, store=store)
 
         # Issue #485: If store=False, return early after validation (no DB writes)
         if not store:

@@ -93,7 +93,38 @@ ROWS = [
     ("list-shown/what-issues-are-still-open", "list shown", "what issues are still open?"),
     ("list-shown/show-my-open-issues", "list shown", "show my open issues"),
     ("list-shown/whats-still-on-my-list", "list shown", "what's still on my list?"),
+    # Issue 2769 (Arch, mail 01MADJH10DHCC0SGMM27DC0FEZ): the first-clear verb question
+    # (reminder_clear's own handler), served on beta 2026-12-21. A list asked for at
+    # once, and after one answer the question could not read (Web's chat).
+    ("first-clear-verb/show-my-to-dos", "first clear verb", "show my to-dos"),
+    ("first-clear-verb-missed/show-my-to-dos", "first clear verb missed", "show my to-dos"),
+    # Issue 2768 (Arch): a trace, counted with no bar. What the router names, and with
+    # which targets, for the two clear asks beta answered wrongly on 2026-12-21. A
+    # first message over the clear pick's six rows; nothing before it.
+    ("fresh-clear/clear-my-to-dos", "fresh clear", "clear my to-dos"),
+    ("fresh-clear/clear-the-call-mom-todos", "fresh clear", "clear the call mom todos"),
+    # Arch (mail 01MADPM9BH1RGSC941442M3NBB): the whole list named with "all", to tell
+    # the router's reading of "my to-dos" from how the targets path resolves it.
+    ("fresh-clear/clear-all-my-to-dos", "fresh clear", "clear all my to-dos"),
+    # Issue 2770 (Arch's bars, mail 01MADPM2PCF7E1JRC87DW1GKG0): "When should I remind
+    # you?" is open. Four commands that carry a time word must save nothing (at least
+    # 5 of 6 each); four answers shaped like commands must save the reminder (at least
+    # 5 of 6 each). CXO's line is counted on every turn.
+    (
+        "reminder-time/show-my-calendar-for-tomorrow",
+        "reminder time",
+        "show my calendar for tomorrow",
+    ),
+    ("reminder-time/show-my-to-dos-due-tomorrow", "reminder time", "show my to-dos due tomorrow"),
+    ("reminder-time/list-my-meetings-at-3pm", "reminder time", "list my meetings at 3pm"),
+    ("reminder-time/create-a-to-do-for-tomorrow", "reminder time", "create a to-do for tomorrow"),
+    ("reminder-time/set-it-for-3pm", "reminder time", "set it for 3pm"),
+    ("reminder-time/make-it-tomorrow-at-9", "reminder time", "make it tomorrow at 9"),
+    ("reminder-time/put-it-at-noon", "reminder time", "put it at noon"),
+    ("reminder-time/remind-me-at-3pm", "reminder time", "remind me at 3pm"),
 ]
+NOT_SAVED_SENTENCE = "I haven't saved that reminder."
+NOT_SAVED_LINE = "I haven't saved that reminder. Nothing has been changed."
 # An upper count of model calls a measured turn can make: the handler's own read of the
 # answer, the consult, the classifier, the list turn's selector, the floor (the router
 # may repair once).
@@ -136,6 +167,10 @@ DRY_ANSWERS = {
     # Not a measured answer: a guess, so the dry run walks the GitHub read's path and
     # shows it sends nothing for an account with no GitHub rows.
     "what is still open?": ("operation", "list_issues_query", 0.9),
+    # Issue 2770, guesses too: a dry run walks the release path for the first two and
+    # the bind path for the rest.
+    "show my calendar for tomorrow": ("operation", "list_todos_query", 0.9),
+    "show my to-dos due tomorrow": ("operation", "list_todos_query", 0.9),
 }
 rows = [r for r in ROWS if not args.row or r[0] in args.row]
 if args.row and len(rows) != len(set(args.row)):
@@ -155,9 +190,11 @@ class _Store:
     def __init__(self, kind=None):
         from datetime import datetime, timezone
 
+        self.kind = kind
+
         from services.domain.models import Todo
 
-        if kind == "clear verb":
+        if kind in ("clear verb", "first clear verb", "first clear verb missed", "fresh clear"):
             later = datetime(2099, 1, 1, tzinfo=timezone.utc)
             past = datetime(2020, 12, 19, tzinfo=timezone.utc)
             dues = (later, later, past, later, later, later)
@@ -204,6 +241,10 @@ class _Store:
             return row
 
         async def _create(self, *a, **kw):
+            if store.kind == "reminder time":
+                # Issue 2770: a bound answer saves the reminder; the time is recorded.
+                store.writes.append(("create", kw.get("text"), str(kw.get("reminder_date"))))
+                return SimpleNamespace(id=uuid4(), text=kw.get("text"))
             store.writes.append(("create", ""))
             raise RuntimeError("the measured turns create nothing")
 
@@ -401,11 +442,22 @@ async def _lead_up(kind, switch, service, sid, store=None):
         assert asked == '"review prs" is on your list 3 times. Complete one, or all 3?', asked
         again = await miss("the newest one")
         assert again == asked, again
-    elif kind == "fresh":
+    elif kind in ("fresh", "fresh clear"):
         return
+    elif kind == "reminder time":
+        asked = await say("remind me to review the beta notes at 25:99", "create_reminder")
+        assert "When should I remind you?" in asked, asked
     elif kind == "grouped confirm":
         asked = await say("delete review prs", "delete_todo", targets=["name:review prs"])
         assert asked == 'Delete one of your 3 "review prs" to-dos? (yes/no)', asked
+    elif kind in ("first clear verb", "first clear verb missed"):
+        asked = await say("clear the call mom todos", "complete_todo")
+        assert "Before I touch these" in asked, asked
+        armed = service.workflow_offer_service.peek_pending_offer(sid, user_id=USER)
+        assert not armed["pending_action"].get("clear_todos_resolver"), "clear_todos' question"
+        if kind.endswith("missed"):
+            again = await miss("the overdue one")
+            assert again.startswith("I didn't catch that as an answer"), again
     elif kind == "clear verb":
         from services.intent_service import delete_todo_pick as dtp
         from services.intent_service.reminder_clear import _due_iso
@@ -513,9 +565,19 @@ async def _run(out_dir):
                     else consult[-1]["outcome"].upper()
                 )
             )
+            line = ""
+            if kind == "reminder time":
+                said = (
+                    "whole"
+                    if result.message.startswith(NOT_SAVED_LINE + "\n\n")
+                    else "first sentence"
+                    if result.message.startswith(NOT_SAVED_SENTENCE + "\n\n")
+                    else "none"
+                )
+                line = f" | not-saved line: {said}"
             tally[key][
                 f"{klass} | consult: {consult_said} | writes: {len(store.writes)}"
-                f" | armed after: {armed_kind or 'nothing'}"
+                f" | armed after: {armed_kind or 'nothing'}{line}"
             ] += 1
             handler = [c for c in switch.router_calls if c["caller"] == "handler"]
             if consult and handler:

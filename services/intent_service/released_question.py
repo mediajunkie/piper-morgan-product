@@ -42,6 +42,14 @@ _released_this_turn: ContextVar[bool] = ContextVar("released_question_this_turn"
 _ends_in_code: ContextVar[bool] = ContextVar("released_question_ends_in_code", default=False)
 _read_claimed: ContextVar[bool] = ContextVar("open_question_read_claimed", default=False)
 
+# Issue 2770. CXO, verbatim (mail 01MADPJFAHAY1JZBBT2K5MK3GQ): said when the reminder
+# "when?" question is released because the message was another operation. The first
+# sentence is true on every such turn. The second is said only when the turn is known
+# not to have written, by the same rule as the release line.
+REMINDER_NOT_SAVED_SENTENCE = "I haven't saved that reminder."
+REMINDER_NOT_SAVED_LINE = f"{REMINDER_NOT_SAVED_SENTENCE} Nothing has been changed."
+_reminder_not_saved: ContextVar[bool] = ContextVar("reminder_time_not_saved", default=False)
+
 
 def note_released() -> None:
     """Called by a handler at the moment it releases its question on a second
@@ -178,6 +186,20 @@ def released_turn_tail(session_id: Optional[str] = None) -> Optional[str]:
     return CONFIRM_REWRITE_PLAIN
 
 
+def note_reminder_not_saved() -> None:
+    """Issue 2770. Called by the reminder time question when it releases a message the
+    router read as another operation. A fact only: no argument."""
+    _reminder_not_saved.set(True)
+
+
+def take_reminder_not_saved() -> bool:
+    """Read the turn's reminder-not-saved mark and clear it."""
+    marked = _reminder_not_saved.get()
+    if marked:
+        _reminder_not_saved.set(False)
+    return marked
+
+
 def take_released() -> bool:
     """Read the turn's release mark and clear it, with the two marks beside it."""
     released = _released_this_turn.get()
@@ -244,7 +266,8 @@ def apply_release_line(
     from services.intent_service.floor_write_ask import take_marked_this_turn
 
     write_marked = take_marked_this_turn()  # cleared every turn, released or not
-    if not take_released():
+    not_saved = take_reminder_not_saved()  # issue 2770; cleared every turn
+    if not take_released() and not not_saved:
         return
     try:
         data = getattr(result, "intent_data", None)
@@ -255,6 +278,13 @@ def apply_release_line(
         )
     except Exception as e:  # silent-ok: logged; the reply goes out without the line
         logger.warning("released_question_line_failed", error=type(e).__name__)
+        if not_saved:  # the first sentence is true whatever the turn then did
+            result.message = f"{REMINDER_NOT_SAVED_SENTENCE}\n\n{result.message}"
+        return
+    if not_saved:
+        line = REMINDER_NOT_SAVED_LINE if say else REMINDER_NOT_SAVED_SENTENCE
+        logger.info("reminder_not_saved_line_said", session_id=session_id, whole=say)
+        result.message = f"{line}\n\n{result.message}"
         return
     if not say:
         logger.info("released_question_line_not_said", session_id=session_id)

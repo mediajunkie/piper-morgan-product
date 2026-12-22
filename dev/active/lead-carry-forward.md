@@ -2,20 +2,26 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/21/2026-12-21-0636-lead-code-log.md`.
 
-## State on 12-21, 15:18 PT (after run 6 and the 2762 landing)
+## State on 12-21, night (after the 2769 promotion and close, the 2768 trace, and 2770 landed as measured)
 
-**Served on beta: `8f6833ff10`** (promotion run 50928778019, 15:48 PT): it carries 2757 `7004774b41`, 2761 `ff47bf562d` and 2762 `05214194f1`. **Nothing landed is waiting for a promotion.** Served-read ask to Web: 01MADGASB953W3Z84MD99151D5 (chat A 2762, chat B 2757, chat C 2761). When Web answers: CXO reads, then close each with the skill (2762: the count-sentence row is N/A, CXO 01MADCJ41JEG6XCM0N09BK2H8F; 2757 and 2761 have no checkbox rows, put the acceptance lines' results in the comment).
+**Served on beta: `a46e629f6a`** (promotion run 50951137645, 18:11 PT): it adds 2769 `78f060a449` and 2749 `d832f93772`. **2769 is closed** (Web's served read, CXO's PASS). 2749 stays open for 2582's staging measure.
+
+**On main, not promoted: 2770 `5980f2b171`** (landed as measured; no migration). Promote when Tests is green on it (run 50958312277 was in progress at this write): precheck read whole, inbox re-read, dispatch separately, tell HOST, then Web's served-read steps **checked against how the question is armed** before I send them. Issue 2770 stays open on `list my meetings at 3pm` (0 of 6).
+
+**2768 fix 2:** landing squash `0d9ff4d812` in `../lead-2696` on `lead/2768-landing` (trailer `Arch-Review: 01MADTW48HNVYY2QDT1KYJQ005`). The full suite was running on it at this write (`/private/tmp/claude-501/s/864106691684/scratchpad/full2768.status` and `full2768.out`). If `exit=0` and 0 `^FAILED`: custody check, push, verify, landing mail to Arch (CXO, HOST, PPM, Web cc), issue comment. Then the follow-up CXO asked for (the same sentence in the complete and delete handlers).
+
+**Tomorrow's builds, in PPM's order:** 2770's catalog candidate (pass the open question to the consult; its own PLANNED), 2750's flip screen PLANNED, 2771's build and PLANNED, 2759 candidate A's corpus read PLANNED. HOST: today's Anthropic spend is $8.2459 of $15.00; a corpus read at $3.51 an arm is tomorrow's.
 
 **Run 6 is finished: $4.7208 of $8.00** (ACTUALs 01MADBSXJZ8FRY70WSNZKXSENH, 01MADC473738TZQPSZWDX7XZ5Y, 01MADCZB47S689PMGAF652JEPD; HOST confirmed each ledger read; Anthropic $7.7434 on 12-21).
 - 2762 met every bar and landed.
 - **2759: candidate B failed the corpus bar (12 flips, bar 0). Nothing landed.** Arch (01MADCGS36FKF5SBVX35DK9Z9J): "descriptions first" is no longer a default; both forms are screened when cheap. **First wake on 12-22: send a PLANNED for candidate A's corpus read** (`lead/2759-a`, `5d6370ea65` in `../lead-2696`; rebase it on main first, re-render, and check the prompt differs from main by one line; main, control, A; x1 on the 651-row corpus; about $3.51, cap $6.00; 0-flip bar, noise rows reported), then A's four whole-turn rows on A's tree. **Size whole-turn arms at $0.015 a two-call turn** (the control arm reached its cap on 12-21 from a $0.005 estimate). If A fails too: the fix is the main call seeing the shown list (ADR-083), CXO and Arch.
 - Issue 2753's corpus row can ride A's PLANNED.
 
-**Closed today:** 2758, 2752, 2755, 2746, 2547. **Filed today:** 2762 (mine), 2760 (PPM), 2761 (CXO), 2759 (CXO), 2763 (HOST; owner:cxo; CXO ruled option 1; needs a new READ op and its own PLANNED; below V's fixes and 2760), 2764 and 2765 (mine, owner:cxo).
+**Closed today:** 2758, 2752, 2755, 2746, 2547, 2762, 2761, 2757, 2267. **Filed today:** 2762 (mine), 2760 (PPM), 2761 (CXO), 2759 (CXO), 2763 (HOST; owner:cxo; needs a new READ op and its own PLANNED), 2764 and 2765 (mine, owner:cxo), 2768 and 2769 (Arch, owner:lead), 2770 (mine).
 
 **2747 part 2, candidate 4 (not built; after run 4):** candidate 2's position rules, CXO's sentence `If you cannot tell, say so in one sentence and stop there.`, the no-list sentence, no widened sentence, and a creation fact in the floor's view (`floor_shown_list.py` has none today; part 1's pins grow with it; Arch asked CXO whether "newest" means created or due). Same bars, neighbours x6 both arms, invented labels counted. Issue 2754 goes in with it: the floor's view reads a pick's rendered list from the pick's own record on the open and the released turn, and does not write `last_numbered_list`. PPM added the acceptance row to 2747.
 
-**Side trees:** `../lead-2696` (on `lead/2762-landing` at the landed commit; holds `lead/2759-a`, `lead/2759-b`; reuse for A's run), `../lead-2730` (`lead/2761-landing` at an older main; reuse as a control tree after moving it to main), `../lead-2747` (`lead/2746-e-c3-run`, run-only, never lands), `../lead-2732` (detached at `44b3ccb850`), `../lead-2460b` (has an uncommitted edit to `tests/test_architecture_enforcement.py`: read it before reusing the tree).
+**Side trees:** `../lead-2696` (on `lead/2769-first-clear-verb-read`; also holds `lead/2759-a`, `lead/2759-b`), `../lead-2730` (`lead/2749-landing` at the landed commit; reuse as a control tree after moving it to main), `../lead-2747` (`lead/2746-e-c3-run`, run-only, never lands), `../lead-2732` (detached; see the session log of 12-20).
 
 **Run files:** `/private/tmp/claude-501/s/864106691684/scratchpad/run6/` (stage scripts, `score2.py`, both arms' turn files) and `/private/tmp/claude-501/s/864106691684/scratchpad/r2759/` (batch requests, results, reports, ledgers). They may not survive a reboot; the counts are on issues 2759 and 2762.
 
@@ -24,10 +30,17 @@ Times, hashes and mail ids are from tool output in the session log `dev/2026/12/
 **2547 is closed (12-21, candidate A served).** The OpenAI cell is issue 2760; its history is in the session logs of 12-19 and 12-20 and on issue 2547.
 
 **Waiting on others:**
-- xian, through Exec: OpenAI credits and the month-line answer (01MA9YTPQPFBJ4V1RQ80YT46M9 and HOST's pair); his word for the 2577 rollback test (steps: 01MAA1DNB6XP73DN58Z4V1D9V6); beta's Slack transport (01MA8K4RZWFDADVRQ9X8VZD5P6); 2572's one served read; 2159's export counts (tell Exec Tuesday 12-22 evening if not in).
+- xian, through Exec: OpenAI credits and the month-line answer (01MA9YTPQPFBJ4V1RQ80YT46M9 and HOST's pair); his word for the 2577 rollback test (steps: 01MAA1DNB6XP73DN58Z4V1D9V6); beta's Slack transport (01MA8K4RZWFDADVRQ9X8VZD5P6); 2572's one served read; 2159's export counts (tell Exec Tuesday 12-22 evening if not in). 2473: his read of the other Google project's two clients' redirect lists (card: 01MADMSP3PGM91DZ4SS4BPRRNC).
 - Unchanged: group D count (xian via Exec); 2580 step 4; 2710, 2716, 2704 (12-24), 2703, 2683, 2676 (12-21); closes deferred on HOST's served reads (2653, 2640, 2643, 2661, 2647, 2610 item 1); 2139 is PPM's call.
 
 **Rules learned 12-21:**
+- A probe of a live-routed handler sets the live set first. With none set, `run_clear_todos` resolves and then hands the turn to the older path, and I read that path's reply as the handler's (the "4 bound, 6 shown" claim I had to withdraw).
+- `mail4.py read` through a pipe does not count as a read: the ack is refused and the next send is held. Read plain, always.
+- A scripted edit that asserts one match and fails writes nothing; the tests then pass on the old code. Read the script's own output before reading the test line.
+- When a measured row misses, report the row and stop: the bar and the landing are Arch's. On 2770 the landing went ahead by a named exception because no row was worse than main.
+- A served-read ask names how each question is armed only after I have armed it that way myself (in process at least). On 12-21 I wrote that `clear my to-dos` arms the verb question; it does not on beta.
+- Before adding a call to a function, grep the tests for source pins on it (`git grep -n "<function name>(" -- tests`): two source pins fixed where `read_op_claims_turn` may be called and I found each by a failed 8-minute run.
+- A fix for one question kind covers one handler. Two handlers can ask the same-looking question (`clear_todos`' and `reminder_clear`'s verb questions); check the pending record's marker before saying which one a chat reached.
 - A live-set token is checked with `unrecognized_flag_tokens` before a measured run. A non-empty set makes the consult run; only a real token makes anything dispatchable.
 - A dry run with the router stubbed to "none" proves the "none" path only. Stub each answer the bars depend on (an operation, a clarify) before paying for the run.
 - A frame walk to label a caller loses the trail at `asyncio.wait_for`: label by the call's arguments or a context variable.

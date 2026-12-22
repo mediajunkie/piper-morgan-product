@@ -853,6 +853,56 @@ _REMINDER_RESTATEMENT_RE = re.compile(
 _TIME_SIGNAL_RE = None  # compiled lazily — needs TodoIntentHandlers._TIME_EXPR
 
 
+# Issue 2770: the operations that ARE an answer to "When should I remind you?".
+_TIME_ANSWER_OPERATIONS = frozenset({"create_reminder"})
+
+
+async def _time_answer_is_another_operation(
+    text: str, session_id: Optional[str], principal, intent_service
+) -> bool:
+    """Issue 2770 (Arch's rule, mail 01MADPM2PCF7E1JRC87DW1GKG0). Called only for a
+    message that carries a time word AND is command-shaped. Asks the shared armed-turn
+    consult what the message is:
+
+    - no concrete operation (none, clarify, refused, an error, under the threshold), or
+      the reminder's own operation: ``False``, and the time binds as before
+      ("set it for 3pm", "make it tomorrow at 9");
+    - any other operation at or above the threshold, read or write: ``True``. Nothing
+      is saved and the message is routed normally, where a write meets its own confirm.
+
+    A released turn is marked so the reply says the reminder was not saved (CXO's
+    line), and marked for the live consult only when the operation is a registered
+    READ. A message that is not command-shaped never reaches this function, so the
+    ordinary answer costs no router call."""
+    from services.intent_service.armed_turn_consult import (
+        ArmedReplyOutcome,
+        classify_armed_reply,
+    )
+    from services.intent_service.released_question import (
+        note_read_claimed,
+        note_reminder_not_saved,
+    )
+
+    consult = await classify_armed_reply(
+        text,
+        principal,
+        session_id=session_id,
+        intent_service=intent_service,
+        answering_operations=_TIME_ANSWER_OPERATIONS,
+    )
+    if consult.outcome is not ArmedReplyOutcome.RELEASE:
+        return False
+    logger.info(
+        "reminder_time_question_other_operation_released",
+        session_id=session_id,
+        claimed_action=consult.operation,
+        confidence=consult.confidence,
+    )
+    note_reminder_not_saved()
+    note_read_claimed(consult.operation)
+    return True
+
+
 def _has_time_signal(message: str) -> bool:
     """Does the turn carry any time expression parse_reminder_time could
     bind? Uses the class's _TIME_EXPR (kept mirrored with the parser) plus
@@ -4316,6 +4366,19 @@ async def handle_reminder_time_turn(
             "reminder_time_question_state_question_falls_through",
             session_id=session_id,
         )
+        return None
+
+    # Issue 2770: a time word inside a command-shaped message ("show my calendar for
+    # tomorrow") was bound as the answer and the pending reminder saved. On that
+    # overlap only, the router says whether the message is another operation.
+    if (
+        _has_time_signal(text)
+        and verdict is not AcceptanceVerdict.ACCEPT
+        and is_command_shaped(text)
+        and await _time_answer_is_another_operation(
+            text, session_id, user_id or offer_user, intent_service
+        )
+    ):
         return None
 
     if _has_time_signal(text):
