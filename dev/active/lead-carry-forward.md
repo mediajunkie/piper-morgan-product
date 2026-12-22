@@ -94,3 +94,14 @@ Times, hashes and mail ids are from tool output in the session logs `dev/2026/12
 - A double that names a scope by string goes quiet when the call site changes scope. After a scope move, log every scope entry a test did not double and compare with the moved files.
 - An edit and the send, upload or push that depends on it go in separate calls, and the edited file is read before it is sent. On 12-20 a failed edit and the send were one command, twice in one day (an issue body blanked; a mail sent in its superseded form).
 - A pin that publishes a record by hand proves the reader, not the writer. Before building on "the router's answer", trace from `process_intent` that the turn asks the router at all (a turn that popped a pending question did not).
+
+## State on 2026-12-22, mid-afternoon (after the 2773 step 1 run)
+
+- **2773 step 1: measured NO-GO, holds.** Candidate `5aab9a343a` (pushed, `../lead-2696` is checked out on it, clean). ACTUAL 01MAFYBACMWMQXG0B6WSXJAFH2. Do not land, do not edit the candidate, do not rerun, until Arch rules. Squash trailers when it does land: `Arch-Review:` and `Custody-Read: 01MAFT9ABKESHVGWYPYW6S7PME` (HOST re-read the delta in 01MAFX4YNBAE5M5JXNR1Q45AGZ).
+- **Why:** router `none` on the answer turn binds, so `hmm, let me think` became a to-do; a title that reads as a command (`review the Q3 roadmap`) is not taken. Lever: ADR-078's third carrier (D4a), xian's decision, asked by Arch through Exec.
+- **2782:** measured on main, 6 binds in 18, stays open; same lever.
+- **Still owed by Lead when unblocked:** the acknowledgment-road line (CXO's words); step 2 rebase and its own PLANNED; the two remainder issues before 2773 closes; Web's served read of the title question (also 2771's release-line row) after landing.
+- **Spend today:** Anthropic $3.88272 after the run.
+- **Beta** still serves `be042c3278` (Promotion 84). No promotion pending from Lead.
+- **This evening:** 2159 export counts, tell Exec if xian's are not in.
+
