@@ -243,10 +243,13 @@ async def test_the_first_contact_question_marks_a_read_it_releases_on(monkeypatc
 
 
 def test_every_handler_that_reads_the_router_marks_before_it_releases():
-    """Five callers ask the router about an answer they cannot bind (the fifth, the
+    """Five handlers ask the router about an answer they cannot bind (the fifth, the
     grouped delete confirm, since issue 2757). Each must mark the turn between that
-    read and the ``return None`` that releases the question. A sixth caller fails
-    this until it is added here and marks too."""
+    read and the ``return None`` that releases the question. Issue 2771 adds one more
+    caller, the read at the drop in ``process_intent``, which marks the same way and
+    is held to one call site by its own pin
+    (``test_dropped_question_read_2771.py``). Another caller fails this until it is
+    added here and marks too."""
     import pathlib
     import subprocess
 
@@ -259,6 +262,7 @@ def test_every_handler_that_reads_the_router_marks_before_it_releases():
         check=True,
     ).stdout.split()
     assert sorted(found) == [
+        "services/intent/intent_service.py",  # issue 2771: the one read at the drop
         "services/intent_service/delete_todo_pick.py",
         "services/intent_service/first_contact.py",
         "services/intent_service/grouped_confirm_ordinal.py",

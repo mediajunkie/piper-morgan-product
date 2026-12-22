@@ -1,0 +1,302 @@
+"""Issue 2771: one router read where a pending question is dropped.
+
+``process_intent`` pops the session's pending question. When the message is not an
+answer, the question is dropped and the message routes on. The live consult stood down
+on every such turn unless a handler had marked it, so a list asked for while a question
+was open was written by the conversation model (issue 2769's census: 26 of 34 question
+kinds dropped with no mark).
+
+The design (``docs/internal/architecture/design-records/2771-one-router-read-where-a-
+question-is-dropped-2026-12-21.md``; Arch, mail 01MADPW41B0B3BTST853JJR9C9): at the
+drop, one reads-only router read marks the turn when the message is a registered READ.
+The consult then runs and dispatches through its own gates. A dropped question whose
+declared effect is WRITE or DESTRUCTIVE also says the release line (Arch, mail
+01MADQZNYTZ55CZ2JK5KZB1F7K; CXO, mail 01MADQBFSQ1126C43HRB9RHC49).
+
+One test for each road in the census: the generic seam with no handler (the consent
+check), a plain offer with no ``pending_action``, and a handler that asks the shared
+consult and drops the answer (the reminder's task question).
+
+Layer: the real ``IntentService.process_intent``, the real handlers, consult and floor.
+Replaced: the to-do service (a list in memory), the classifier's result, the router
+model (a fixed decision per caller, callers recorded) and the floor's model client.
+Not a served chat; no model is called.
+"""
+
+import pathlib
+import subprocess
+from uuid import uuid4
+
+import pytest
+
+from services.intent import intent_service as chat
+from services.intent_service import inversion_live as il
+from services.intent_service import released_question as rq
+from services.intent_service.acceptance import declared_axes_for_workflow
+from services.shared_types import EffectClass
+from tests.unit.services.intent_service.test_numbered_delete_always_asks_2675 import (  # noqa: F401
+    _USER,
+    _say,
+    service,
+    todos,
+)
+from tests.unit.services.intent_service.test_open_question_read_claim_2755 import (  # noqa: F401
+    _ask,
+    router,
+)
+from tests.unit.services.intent_service.test_released_whole_turn_2746 import (  # noqa: F401
+    ARMING_SET,
+    ENV,
+    LINE,
+    MODEL_REPLY,
+    _clean,
+    model,
+)
+
+ASK = "show my to-dos"
+LIST_HEAD = "You have 3 open to-dos. Here they are:"
+
+
+def _consent_check():
+    """The generic seam: no handler of its own. Declared DESTRUCTIVE (the shared
+    confirm carrier)."""
+    return {
+        "workflow_type": "confirm_pending_action",
+        "question": "Before I do that: is it okay to delete it? (yes/no)",
+        "pending_action": {
+            "kind": "consent_check",
+            "action": "delete_todo",
+            "summary": 'delete the to-do "urgent task"',
+        },
+        "decline_message": "Okay — I haven't deleted anything.",
+    }
+
+
+def _plain_offer():
+    """A soft offer: a workflow type and nothing else."""
+    return {"workflow_type": "meeting", "trigger_message": "we should meet about this"}
+
+
+def _armed(service, record):
+    from types import SimpleNamespace
+
+    sid = f"sess-2771-{uuid4()}"
+    service.workflow_offer_service.set_pending_offer(sid, record, user_id=_USER)
+    return SimpleNamespace(svc=service, sid=sid, user=_USER)
+
+
+def _open(armed):
+    return armed.svc.workflow_offer_service.peek_pending_offer(armed.sid, user_id=armed.user)
+
+
+def _says_the_line(workflow_type):
+    axes = declared_axes_for_workflow(workflow_type)
+    return axes is not None and axes[0] in (EffectClass.WRITE, EffectClass.DESTRUCTIVE)
+
+
+# ── The three roads ──────────────────────────────────────────────────────────────
+
+
+@pytest.mark.asyncio
+async def test_a_list_on_a_dropped_consent_check_is_the_operations_reply_with_the_line(
+    monkeypatch, service, todos, router, model
+):
+    """One "yes" from a delete: the list is shown and the person hears it is off."""
+    monkeypatch.setenv(ENV, ARMING_SET)
+    armed = _armed(service, _consent_check())
+    assert _says_the_line("confirm_pending_action")
+
+    out = await _ask(armed, monkeypatch, router)
+
+    assert router.from_handler == [ASK]  # the read at the drop, once
+    assert router.from_consult == [ASK]  # and the consult ran on it
+    assert out.message.startswith(f"{LINE}\n\n{LIST_HEAD}"), out.message
+    assert model.calls == 0
+    assert todos["deleted"] == []
+    assert _open(armed) is None
+
+
+@pytest.mark.asyncio
+async def test_a_list_on_a_dropped_plain_offer_is_the_operations_reply(
+    monkeypatch, service, todos, router, model
+):
+    """No ``pending_action`` at all: the common case. The line follows the offer's
+    declared effect, read from the registry here and not written into the test."""
+    monkeypatch.setenv(ENV, ARMING_SET)
+    armed = _armed(service, _plain_offer())
+
+    out = await _ask(armed, monkeypatch, router)
+
+    assert router.from_handler == [ASK]
+    assert router.from_consult == [ASK]
+    assert model.calls == 0
+    head = f"{LINE}\n\n{LIST_HEAD}" if _says_the_line("meeting") else LIST_HEAD
+    assert out.message.startswith(head), out.message
+    assert _open(armed) is None
+
+
+@pytest.mark.asyncio
+async def test_a_list_on_the_reminders_task_question_is_the_operations_reply(
+    monkeypatch, service, todos, router, model
+):
+    """The task question asks the shared armed-turn consult and drops the answer with
+    no mark. The read at the drop marks it. Declared READ: no line."""
+    monkeypatch.setenv(ENV, ARMING_SET)
+    sid = f"sess-2771-{uuid4()}"
+    asked = await _say(monkeypatch, service, sid, "remind me", action="create_reminder")
+    assert asked.message.startswith("I didn't catch what you'd like to be reminded about.")
+    from types import SimpleNamespace
+
+    armed = SimpleNamespace(svc=service, sid=sid, user=_USER)
+    assert not _says_the_line(_open(armed)["workflow_type"])
+
+    out = await _ask(armed, monkeypatch, router)
+
+    assert router.from_handler[-1] == ASK and ASK in router.from_handler
+    assert router.from_consult == [ASK]
+    assert out.message.startswith(LIST_HEAD), out.message
+    assert LINE not in out.message
+    assert model.calls == 0
+    assert _open(armed) is None
+
+
+# ── What the read must not do ────────────────────────────────────────────────────
+
+
+@pytest.mark.asyncio
+async def test_a_write_named_at_the_drop_is_not_marked(monkeypatch, service, todos, router, model):
+    """The consult stands down as it did, and the turn routes as it always did (here
+    the fixed classifier sends it to the floor)."""
+    monkeypatch.setenv(ENV, ARMING_SET)
+    armed = _armed(service, _consent_check())
+    router.handler = ("operation", "create_todo", {})
+    message = "add a to-do to call the bank"
+
+    out = await _ask(armed, monkeypatch, router, message=message)
+
+    assert router.from_handler == [message]
+    assert router.from_consult == []
+    assert out.message == MODEL_REPLY
+    assert todos["deleted"] == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("reading", [("none", None, {}), ("clarify", None, {})])
+async def test_a_message_the_router_names_nothing_for_is_not_marked(
+    monkeypatch, service, todos, router, model, reading
+):
+    monkeypatch.setenv(ENV, ARMING_SET)
+    armed = _armed(service, _plain_offer())
+    router.handler = reading
+
+    out = await _ask(armed, monkeypatch, router, message="thanks, that's helpful")
+
+    assert router.from_consult == []
+    assert out.message == MODEL_REPLY
+    assert LINE not in out.message
+
+
+@pytest.mark.asyncio
+async def test_a_decline_asks_no_router(monkeypatch, service, todos, router, model):
+    monkeypatch.setenv(ENV, ARMING_SET)
+    armed = _armed(service, _consent_check())
+
+    out = await _ask(armed, monkeypatch, router, message="no")
+
+    assert router.from_handler == [] and router.from_consult == []
+    assert out.message == "Okay — I haven't deleted anything."
+
+
+@pytest.mark.asyncio
+async def test_a_message_the_pre_classifier_claims_asks_no_router_at_the_drop(
+    monkeypatch, service, todos, router, model
+):
+    from services.intent_service.pre_classifier import PreClassifier
+
+    message = "hello"
+    assert PreClassifier.pre_classify(message) is not None
+    monkeypatch.setenv(ENV, ARMING_SET)
+    armed = _armed(service, _plain_offer())
+
+    await _ask(armed, monkeypatch, router, message=message)
+
+    assert router.from_handler == []
+
+
+# ── Reversal ─────────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.asyncio
+async def test_without_the_read_the_model_writes_the_reply(
+    monkeypatch, service, todos, router, model
+):
+    """The fault as it stood: the consult stands down and the model answers."""
+
+    async def _no_read(*a, **kw):
+        return None
+
+    monkeypatch.setattr(il, "read_op_claims_turn", _no_read)
+    monkeypatch.setenv(ENV, ARMING_SET)
+    armed = _armed(service, _consent_check())
+
+    out = await _ask(armed, monkeypatch, router)
+
+    assert router.from_consult == []
+    assert out.message == MODEL_REPLY
+    assert model.calls == 1
+
+
+# ── The marks and the source ─────────────────────────────────────────────────────
+
+
+def test_the_release_mark_follows_the_declared_effect_and_needs_the_read_mark():
+    rq.take_released()
+    rq.note_dropped_question_released("confirm_pending_action")
+    assert rq.released_this_turn() is False  # no READ took the turn: nothing is said
+
+    rq.note_read_claimed("list_todos_query")
+    rq.note_dropped_question_released("clarify_reminder_task")  # declared READ
+    assert rq.released_this_turn() is False
+    rq.note_dropped_question_released("no_such_workflow")
+    assert rq.released_this_turn() is False
+    rq.note_dropped_question_released("standup_complete_todo")  # declared WRITE
+    assert rq.released_this_turn() is True
+    assert rq.take_released() is True
+    assert rq.router_read_asked_this_turn() is False  # cleared with the other marks
+
+
+def test_an_operation_brought_to_the_mark_counts_as_asked():
+    """A handler whose own consult named a write leaves the turn unmarked, and the
+    read at the drop does not ask the router a second time."""
+    rq.take_released()
+    rq.note_read_claimed("create_todo")
+    assert rq.armed_turn({"kind": "any"}, False) is True
+    assert rq.router_read_asked_this_turn() is True
+    rq.take_released()
+    rq.note_read_claimed(None)
+    assert rq.router_read_asked_this_turn() is False
+
+
+def test_the_read_at_the_drop_is_one_call_site_behind_its_guards():
+    source = pathlib.Path(chat.__file__).read_text()
+    assert source.count("await read_op_claims_turn(") == 1
+    guards, after = source.split("await read_op_claims_turn(", 1)
+    block = guards.rsplit("# Issue 2771", 1)[1]
+    for guard in (
+        "armed_turn(pending_offer, _offer_dropped_for_principal)",
+        "not _offer_survived_state_question",
+        "_forwarded_release is None",
+        "not router_read_asked_this_turn()",
+        "PreClassifier.pre_classify(message) is None",
+    ):
+        assert guard in block, guard
+    call = after.split(")", 1)[0]
+    assert "carrier_category" not in call  # the reads-only form
+    root = pathlib.Path(__file__).resolve().parents[4]
+    hits = subprocess.run(
+        ["git", "grep", "-c", "await read_op_claims_turn(", "--", "services/intent"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    ).stdout.split()
+    assert hits == ["services/intent/intent_service.py:1"]

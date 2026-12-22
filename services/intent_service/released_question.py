@@ -41,6 +41,10 @@ RELEASE_LINE = "I've let that question go. Nothing has been changed."
 _released_this_turn: ContextVar[bool] = ContextVar("released_question_this_turn", default=False)
 _ends_in_code: ContextVar[bool] = ContextVar("released_question_ends_in_code", default=False)
 _read_claimed: ContextVar[bool] = ContextVar("open_question_read_claimed", default=False)
+# Issue 2771: a handler already put this turn's message to the shared router read
+# (``inversion_live.read_op_claims_turn``), or brought an operation the router named
+# to ``note_read_claimed``. The read at the drop could only repeat that answer.
+_router_read_asked: ContextVar[bool] = ContextVar("open_question_router_read_asked", default=False)
 
 # Issue 2770. CXO, verbatim (mail 01MADPJFAHAY1JZBBT2K5MK3GQ): said when the reminder
 # "when?" question is released because the message was another operation. The first
@@ -85,7 +89,14 @@ def note_read_claimed(operation: Optional[str]) -> None:
     set only when the operation is a registered rail op whose effect is READ. The
     handlers' read can also release on a write from another family (#1920); that
     release is not marked and routes as it did. The name is looked up and not kept.
-    Any failure leaves the turn unmarked, which is the behaviour before this change."""
+    Any failure leaves the turn unmarked, which is the behaviour before this change.
+
+    Issue 2771: a caller that brings a router-named operation here has asked the
+    router about this message, whichever read it used, so the read at the drop does
+    not ask again (a write named by the reminder time question's consult stays
+    unmarked and is read once)."""
+    if operation:
+        _router_read_asked.set(True)
     try:
         from services.intent_service.workflow_dispatcher import get_action_workflows
         from services.shared_types import EffectClass
@@ -95,6 +106,43 @@ def note_read_claimed(operation: Optional[str]) -> None:
             _read_claimed.set(True)
     except Exception as e:  # silent-ok: logged; the turn routes as it did before 2755
         logger.warning("open_question_read_claim_mark_failed", error=type(e).__name__)
+
+
+def note_router_read_asked() -> None:
+    """Issue 2771. Called by ``inversion_live.read_op_claims_turn`` when it is about to
+    ask the router. A fact only: no argument."""
+    _router_read_asked.set(True)
+
+
+def router_read_asked_this_turn() -> bool:
+    """Read WITHOUT clearing; ``take_released`` clears it with the other marks."""
+    return _router_read_asked.get()
+
+
+def note_dropped_question_released(workflow_type: Optional[str]) -> None:
+    """Issue 2771. Called at the drop in ``process_intent``, just after
+    ``note_read_claimed``, with the dropped question's ``workflow_type``.
+
+    Arch's mechanism (mail 01MADQZNYTZ55CZ2JK5KZB1F7K; option 1, mail
+    01MADRQXS01QAFZ0G52V6YVY3G) for CXO's rule (mail 01MADQBFSQ1126C43HRB9RHC49): when
+    a READ took the turn AND the dropped question's DECLARED effect is WRITE or
+    DESTRUCTIVE, the release mark is set beside the READ mark, so
+    ``apply_release_line`` says the line it already says. A person one "yes" from a
+    change hears that it is off. A question whose declared effect is READ, or whose
+    workflow is not registered, gets no line. One lookup from the registry, no list
+    of kinds. Nothing is set unless the READ mark is: a write the router named is
+    never marked. Any failure leaves the turn without the line."""
+    if not _read_claimed.get():
+        return
+    try:
+        from services.intent_service.acceptance import declared_axes_for_workflow
+        from services.shared_types import EffectClass
+
+        axes = declared_axes_for_workflow(workflow_type)
+        if axes is not None and axes[0] in (EffectClass.WRITE, EffectClass.DESTRUCTIVE):
+            _released_this_turn.set(True)
+    except Exception as e:  # silent-ok: logged; the turn routes with no line
+        logger.warning("dropped_question_release_mark_failed", error=type(e).__name__)
 
 
 def read_claimed_this_turn() -> bool:
@@ -209,6 +257,8 @@ def take_released() -> bool:
         _ends_in_code.set(False)
     if _read_claimed.get():
         _read_claimed.set(False)
+    if _router_read_asked.get():
+        _router_read_asked.set(False)
     return released
 
 

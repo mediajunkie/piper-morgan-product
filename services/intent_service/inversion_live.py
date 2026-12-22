@@ -882,6 +882,9 @@ async def read_op_claims_turn(
         # deployment spends nothing and behaves byte-identically to today.
         return None
 
+    from services.intent_service.released_question import note_router_read_asked
+
+    note_router_read_asked()  # issue 2771: the read at the drop does not ask again
     grammar = derive_routing_grammar()
     try:
         decision = await route(

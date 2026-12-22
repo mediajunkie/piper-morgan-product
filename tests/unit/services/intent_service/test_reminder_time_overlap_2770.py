@@ -167,18 +167,23 @@ async def test_an_answer_that_is_not_command_shaped_asks_no_router(
 
 
 @pytest.mark.asyncio
-async def test_a_command_with_no_time_word_asks_no_router_at_this_exit(
+async def test_a_command_with_no_time_word_is_read_once_at_the_drop(
     monkeypatch, service, todos, router, model, saves
 ):
-    """Unchanged: this question's plain command exit makes no read (issue 2771's
-    subject), and no line is said because nothing was read as another operation."""
+    """Until issue 2771 this question's plain command exit made no read and the model
+    wrote the list. The handler still asks nothing; the one read at the drop marks the
+    turn and the list operation answers. The question's declared effect is READ, so
+    neither line is said."""
     armed = await _arm(monkeypatch, service)
 
     out = await _ask(armed, monkeypatch, router, message="show my to-dos")
 
-    assert router.from_handler == []
+    assert router.from_handler == ["show my to-dos"]  # the drop's read, once
+    assert router.from_consult == ["show my to-dos"]
     assert saves == []
+    assert out.message.startswith(LIST_HEAD), out.message
     assert SENTENCE not in out.message
+    assert model.calls == 0
 
 
 @pytest.mark.asyncio

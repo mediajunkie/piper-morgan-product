@@ -14,6 +14,7 @@ import json
 import os
 import re
 import string
+import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, TypedDict
@@ -3208,6 +3209,57 @@ class IntentService:
                         action=pending_offer["pending_action"].get("action"),
                         session_id=session_id,
                     )
+
+                # Issue 2771 (design record 2771-one-router-read-where-a-question-is-
+                # dropped; Arch, mail 01MADPW41B0B3BTST853JJR9C9). Accept and decline
+                # returned above, and every handler declined the turn, so this is the
+                # drop: the question is gone and the message routes on. Until this read
+                # the live consult stood down on such a turn, and a list asked for
+                # here was written by the conversation model. One reads-only router
+                # read marks the turn when the message is a registered READ; the
+                # consult then runs and dispatches through its own gates. Nothing is
+                # dispatched from here, and a write is never marked.
+                # Skipped when: the turn is already marked or released (armed_turn),
+                # the question was re-armed for a question about state, link-repo's
+                # forward carries the turn, a handler already put the message to this
+                # same read, or the pre-classifier claims the message.
+                if (
+                    armed_turn(pending_offer, _offer_dropped_for_principal)
+                    and not _offer_survived_state_question
+                    and _forwarded_release is None
+                ):
+                    from services.intent_service.pre_classifier import PreClassifier
+                    from services.intent_service.released_question import (
+                        note_dropped_question_released,
+                        note_read_claimed,
+                        router_read_asked_this_turn,
+                    )
+
+                    if (
+                        not router_read_asked_this_turn()
+                        and PreClassifier.pre_classify(message) is None
+                    ):
+                        from services.intent_service.inversion_live import read_op_claims_turn
+
+                        _drop_read_started = time.monotonic()
+                        read_op = await read_op_claims_turn(
+                            message,
+                            session_id=session_id,
+                            user_id=user_id,
+                            intent_service=self,
+                        )
+                        self.logger.info(
+                            "dropped_question_router_read",
+                            claimed_action=read_op,
+                            elapsed_ms=int((time.monotonic() - _drop_read_started) * 1000),
+                            session_id=session_id,
+                        )
+                        if read_op is not None:
+                            note_read_claimed(read_op)
+                            # Arch's mechanism for CXO's line (mail
+                            # 01MADQZNYTZ55CZ2JK5KZB1F7K): a dropped question whose
+                            # declared effect is a write says it has been let go.
+                            note_dropped_question_released(pending_offer.get("workflow_type"))
 
             # Issue #852: Contextual offer continuation
             # If the user was offered something contextual (not a workflow) on the
