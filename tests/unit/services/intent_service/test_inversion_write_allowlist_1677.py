@@ -47,6 +47,7 @@ not in this file.
 """
 
 import contextlib
+import dataclasses
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -639,7 +640,12 @@ class TestFlippedTurnReachesTheRail:
                 raise AssertionError(f"LLM boundary touched ({name})")
 
         monkeypatch.setenv("PIPER_INVERSION_LIVE_CATEGORIES", "create_todo")
-        calls = _stub_route(monkeypatch, _decision("create_todo", 0.95))
+        # Issue 2773: the router's decision carries the title, as the served router's
+        # does. A create with no title among its arguments now asks for one.
+        decision = dataclasses.replace(
+            _decision("create_todo", 0.95), args={"text": "buy oat milk"}
+        )
+        calls = _stub_route(monkeypatch, decision)
         service = IntentService(intent_classifier=IntentClassifier(llm_service=_ExplosiveLLM()))
 
         async def _boom(*a, **k):

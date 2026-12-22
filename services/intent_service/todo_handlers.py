@@ -2773,6 +2773,44 @@ class TodoIntentHandlers:
             logger.error("Todo creation failed", error=str(e), user_id=user_id, exc_info=True)
             return "I had trouble saving that to-do — it may be a temporary issue. You can try again, or rephrase with 'add to-do: [your task]'."
 
+    async def create_todo_titled(
+        self, title: str, session_id: Optional[str], user_id: Any, due_words: str = ""
+    ) -> str:
+        """Issue 2773: write the to-do whose title the person gave in answer to the
+        title question (``todo_title_question.handle_todo_title_turn``). The title is
+        stored as typed. ``due_words`` are the date words kept from the first message;
+        they were checked against that message and read as a date when the question
+        was asked, and they are read again here in the person's time zone. The reply
+        is the created-to-do reply, which names a date only when one is stored."""
+        from services.intent_service.chat_helpers import _coerce_todo_principal
+        from services.intent_service.temporal_utils import _anchor_now, read_due_date
+        from services.utils.user_timezone import get_user_timezone
+
+        todo_user_id = _coerce_todo_principal(user_id)
+        if not todo_user_id:
+            return "I need you to be logged in to manage to-dos. Please log in and try again."
+        due_date, this_year = None, None
+        if due_words and read_due_date(due_words) is not None:
+            user_tz = await get_user_timezone(todo_user_id)
+            due_date = read_due_date(due_words, user_timezone=user_tz) or read_due_date(due_words)
+            this_year = _anchor_now(user_tz).year
+        due_kwargs = {"due_date": due_date} if due_date is not None else {}
+        try:
+            todo = await self.todo_service.create_todo(
+                user_id=todo_user_id, text=title, priority=self._extract_priority(""), **due_kwargs
+            )
+            self._remember_created_todo(session_id, todo_user_id, todo, "todo")
+            logger.info(
+                "Todo created from a title answer", todo_id=str(todo.id), has_due=bool(due_kwargs)
+            )
+            return format_todo_created_conscious(todo, due_date=due_date, this_year=this_year)
+        except ValueError as e:
+            logger.warning("Todo creation validation failed", error=str(e))
+            return f"I had trouble with that: {str(e)}"
+        except (SQLAlchemyError, OSError) as e:
+            logger.error("Todo creation failed", error=str(e), exc_info=True)
+            return "I had trouble saving that to-do — it may be a temporary issue. You can try again, or rephrase with 'add to-do: [your task]'."
+
     async def _router_due_date(
         self, intent: Intent, message: str, user_id: Any
     ) -> Tuple[Optional[Any], Optional[int]]:
@@ -4604,6 +4642,27 @@ _TASK_REASK_TAIL = (
     "Tell me what the reminder should say (for example: "
     "'review the beta notes'), or say 'never mind' to drop it."  # issue 2779
 )
+
+
+#: The question kinds whose answer turn ``IntentService`` hands to one handler through
+#: ``question_turn_handler``: the reminder's time and task questions (#1648, #1654) and
+#: the to-do title question (issue 2773). One branch in the chat module serves all three.
+QUESTION_TURN_KINDS = ("reminder_time_question", "reminder_task_question", "todo_title_question")
+
+
+def question_turn_handler(kind: Any):
+    """The answer-turn handler for one of ``QUESTION_TURN_KINDS``, looked up by name at
+    call time (so a test that replaces a handler on its module is honoured)."""
+    if kind == "todo_title_question":
+        from services.intent_service import todo_title_question
+
+        return todo_title_question.handle_todo_title_turn
+    return globals()[
+        {
+            "reminder_time_question": "handle_reminder_time_turn",
+            "reminder_task_question": "handle_reminder_task_turn",
+        }[kind]
+    ]
 
 
 def _rearm_task_question(intent_service, session_id, user_id, pending_offer) -> bool:

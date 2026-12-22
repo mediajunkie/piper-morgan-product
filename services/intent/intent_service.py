@@ -90,6 +90,7 @@ from services.intent_service.soft_invocation import (
     WorkflowOfferService,
     detect_offer_response,
 )
+from services.intent_service.todo_handlers import QUESTION_TURN_KINDS as _QUESTION_TURN_KINDS
 from services.intent_service.todo_handlers import TodoIntentHandlers
 from services.knowledge.conversation_integration import ConversationKnowledgeGraphIntegration
 from services.learning.learning_handler import LearningHandler
@@ -1086,6 +1087,7 @@ class IntentService:
             # #1654: the armed reminder TASK question (the no-task clarify's
             # carrier — same clobber risk, one question earlier).
             "reminder_task_question_pending",
+            "todo_title_question_pending",  # issue 2773: the armed to-do title question
             # #1987 half 2: the armed which-todo pick (numbered candidates).
             "delete_todo_pick_pending",
             # #2219 Gap A: the armed one-or-all question on a grouped todo line.
@@ -2500,10 +2502,15 @@ class IntentService:
                             intent_data=_lrp_turn["intent_data"],
                             requires_clarification=_lrp_turn.get("requires_clarification", False),
                         )
-                elif _vi_payload.get("kind") == "reminder_time_question":
+                # The reminder's time question (#1648) and task question (#1654), and
+                # the to-do title question (issue 2773), bind their answer here, each
+                # through its own handler (``todo_handlers.question_turn_handler``).
+                # None falls through: a decline is answered by the record's
+                # decline_message, and a restatement or another command routes on.
+                elif _vi_payload.get("kind") in _QUESTION_TURN_KINDS:
                     from services.intent_service import todo_handlers as _th
 
-                    _rt_turn = await _th.handle_reminder_time_turn(
+                    _rt_turn = await _th.question_turn_handler(_vi_payload["kind"])(
                         pending_offer,
                         message,
                         session_id=session_id,
@@ -2516,32 +2523,6 @@ class IntentService:
                             message=_rt_turn["message"],
                             intent_data=_rt_turn["intent_data"],
                             requires_clarification=_rt_turn.get("requires_clarification", False),
-                        )
-                # #1654: a pending REMINDER TASK QUESTION (armed by the
-                # create-reminder handler's honest no-task clarify — #1648's
-                # class, one question earlier; PM hit it twice on 08-18)
-                # binds the answer as the TASK: either the time is already
-                # known (rare) and the REAL save runs, or the flow chains
-                # into the EXISTING #1648 time question above. Returning
-                # None falls through: declines/bare exits drop honestly via
-                # decline_message; full restatements and pre-classifier-
-                # claimed commands abandon via the pop and route normally.
-                elif _vi_payload.get("kind") == "reminder_task_question":
-                    from services.intent_service import todo_handlers as _th
-
-                    _rtask_turn = await _th.handle_reminder_task_turn(
-                        pending_offer,
-                        message,
-                        session_id=session_id,
-                        user_id=user_id,
-                        intent_service=self,
-                    )
-                    if _rtask_turn is not None:
-                        return IntentProcessingResult(
-                            success=True,
-                            message=_rtask_turn["message"],
-                            intent_data=_rtask_turn["intent_data"],
-                            requires_clarification=_rtask_turn.get("requires_clarification", False),
                         )
                 # #1688: a pending FTUX INTERVIEW QUESTION (armed by the
                 # cold-greeting empty-state interview) binds the answer into
@@ -3162,6 +3143,7 @@ class IntentService:
                         # #1648: a released reminder time question (full
                         # restatement or unrelated command) routes normally.
                         "reminder_time_question": "reminder_time_question_abandoned",
+                        "todo_title_question": "todo_title_question_released",  # issue 2773
                         # #1987 half 2: a released which-todo pick (claimed
                         # command, decline, bare exit) drops via the pop;
                         # nothing bound, nothing deleted.

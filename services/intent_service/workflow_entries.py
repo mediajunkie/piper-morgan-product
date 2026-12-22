@@ -56,6 +56,7 @@ from services.intent_service.todo_handlers import (
     run_clarify_reminder_time_workflow,
 )
 from services.intent_service.todo_line_pick import run_clarify_todo_group_line_workflow
+from services.intent_service.todo_title_question import run_clarify_todo_title_workflow
 from services.intent_service.unarmed_offer import FLOOR_BOUND_OFFER_KIND
 from services.intent_service.workflow_dispatcher import (
     WorkflowEntry,
@@ -777,6 +778,22 @@ async def run_create_todo_workflow(
             intent_data={"category": category, "action": intent.action},
             error="User not authenticated",
             error_type="AuthenticationRequired",
+        )
+
+    # Issue 2773 (Arch, mail 01MAFFJAEJ94KWT4D9YWB77WST): the router named a create and
+    # gave no title. Ask what it should say, keep the date it named, write nothing,
+    # and never fall to the regex extractor. Before any project lookup: there is no
+    # to-do to attach yet.
+    from services.intent_service import todo_title_question as _title_q
+
+    _original = intent.original_message or (intent.context or {}).get("original_message", "")
+    if _title_q.router_gave_no_title(intent_service.todo_handlers, intent, _original):
+        _asked = _title_q.ask_for_title(intent_service, intent, session_id, user_id)
+        return IntentProcessingResult(
+            success=True,
+            message=_asked["message"],
+            intent_data=_asked["intent_data"],
+            requires_clarification=_asked.get("requires_clarification", False),
         )
 
     # #2297 (Arch 11-06 11:13 (A)): the router's `project` arg, resolved against
@@ -4286,6 +4303,19 @@ def register_default_workflows() -> None:
             entry_point=run_clarify_reminder_task_workflow,
             effect=EffectClass.READ,
             description="Re-ask the #1654 reminder task question on a bare affirmative",
+            requires_context=["pending_action", "intent_service"],
+        ),
+        # Issue 2773: offer-seam-only landing for the to-do title question (armed by
+        # run_create_todo_workflow when the router gave no title). effect: WRITE, as
+        # Arch ruled (mail 01MAFFJAEJ94KWT4D9YWB77WST): the question is one answer from
+        # a create, so a list asked for at its drop opens with the release line. The
+        # entry point itself only asks again and re-arms; the write happens on an
+        # ANSWERED turn (todo_title_question.handle_todo_title_turn).
+        # action_triggered=False: the classifier/rail can never emit it.
+        "clarify_todo_title": WorkflowEntry(
+            entry_point=run_clarify_todo_title_workflow,
+            effect=EffectClass.WRITE,
+            description="Re-ask the issue 2773 to-do title question on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
         # #1886: offer-seam-only landing for the add-project NAME question
