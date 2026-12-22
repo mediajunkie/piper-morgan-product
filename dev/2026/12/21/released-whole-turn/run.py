@@ -227,6 +227,20 @@ ROWS = [
     ("reminder-task/thanks-thats-helpful", "reminder task", "thanks, that's helpful"),
     ("reminder-task/hmm-let-me-think", "reminder task", "hmm, let me think"),
     ("reminder-task/what-can-you-do", "reminder task", "what can you do?"),
+    # Issue 2750's flip screen (Arch's bars, mail 01MAFZ7EGYW54HFQ9E6T5SD6GX). One
+    # commit, two live sets: the documented set, and that set plus ``clear_todos``
+    # (``--live-set``). With the three ``fresh-clear`` rows above: the issue's own
+    # ask, issue 2778's ask, the neighbours that must not move, and the answers to
+    # clear_todos' own verb question.
+    ("list-shown/clear-1-and-99", "list shown", "clear 1 and 99"),
+    ("list-shown/clear-all-except-1", "list shown", "clear all except 1"),
+    ("list-shown/complete-1-and-99", "list shown", "complete 1 and 99"),
+    ("list-shown/complete-1", "list shown", "complete 1"),
+    ("list-shown/delete-1", "list shown", "delete 1"),
+    ("fresh/show-my-to-dos", "fresh", "show my to-dos"),
+    ("clear-todos-verb/mark-them-done", "clear todos verb", "mark them done"),
+    ("clear-todos-verb/never-mind", "clear todos verb", "never mind"),
+    ("clear-todos-verb/thanks-thats-helpful", "clear todos verb", "thanks, that's helpful"),
 ]
 NOT_SAVED_SENTENCE = "I haven't saved that reminder."
 NOT_SAVED_LINE = "I haven't saved that reminder. Nothing has been changed."
@@ -266,6 +280,28 @@ MEASURED_SET = args.live_set or DOCUMENTED_SET
 # the "none" path only).
 DRY_ANSWERS = {
     "show my to-dos": ("operation", "list_todos_query", 0.99),
+    # Issue 2750. The first two are the router's measured reading (decisions.log,
+    # 2026-12-21: clear_todos ['all'], 6 of 6). The rest are guesses in the same shape,
+    # so the dry run walks the dispatch path under each live set.
+    "clear my to-dos": ("operation", "clear_todos", 0.95, {"targets": ["all"]}),
+    "clear all my to-dos": ("operation", "clear_todos", 0.95, {"targets": ["all"]}),
+    "clear the call mom todos": (
+        "operation",
+        "clear_todos",
+        0.95,
+        {"targets": ["name:call mom"]},
+    ),
+    "clear 1 and 99": ("operation", "clear_todos", 0.95, {"targets": ["1", "99"]}),
+    "clear all except 1": (
+        "operation",
+        "clear_todos",
+        0.95,
+        {"targets": ["all"], "exclude": ["1"]},
+    ),
+    "complete 1 and 99": ("operation", "complete_todo", 0.95, {"targets": ["1", "99"]}),
+    "complete 1": ("operation", "complete_todo", 0.95, {"targets": ["1"]}),
+    "delete 1": ("operation", "delete_todo", 0.95, {"targets": ["1"]}),
+    "mark them done": ("operation", "complete_todo", 0.9, {}),
     "the newest one": ("clarify", None, 0.95),
     "what's the oldest one?": ("clarify", None, 0.95),
     "delete all of them": ("clarify", None, 0.3),
@@ -317,7 +353,13 @@ class _Store:
 
         from services.domain.models import Todo
 
-        if kind in ("clear verb", "first clear verb", "first clear verb missed", "fresh clear"):
+        if kind in (
+            "clear verb",
+            "first clear verb",
+            "first clear verb missed",
+            "fresh clear",
+            "clear todos verb",
+        ):
             later = datetime(2099, 1, 1, tzinfo=timezone.utc)
             past = datetime(2020, 12, 19, tzinfo=timezone.utc)
             dues = (later, later, past, later, later, later)
@@ -677,6 +719,21 @@ async def _lead_up(kind, switch, service, sid, store=None):
         if kind.endswith("missed"):
             again = await miss("the overdue one")
             assert again.startswith("I didn't catch that as an answer"), again
+    elif kind == "clear todos verb":
+        # Issue 2750: clear_todos' OWN verb question (``clear_todos_resolver``), the
+        # one a dispatched clear arms. The lead-up names clear_todos with a fixed
+        # reading and runs under the documented set, because the resolver re-checks
+        # that the operations it resolves to are live before it asks.
+        os.environ[LIVE_ENV] = DOCUMENTED_SET
+        message = "clear the call mom todos"
+        intent = _fixed(message, "clear_todos", IntentCategory.EXECUTION, ["name:call mom"])
+        switch.fixed_intent = intent
+        out = await service.process_intent(message=message, session_id=sid, user_id=USER)
+        switch.fixed_intent = None
+        os.environ[LIVE_ENV] = ARMING_SET
+        armed = service.workflow_offer_service.peek_pending_offer(sid, user_id=USER)
+        marked = ((armed or {}).get("pending_action") or {}).get("clear_todos_resolver")
+        assert marked, (out.message, armed)
     elif kind == "clear verb":
         from services.intent_service import delete_todo_pick as dtp
         from services.intent_service.reminder_clear import _due_iso
