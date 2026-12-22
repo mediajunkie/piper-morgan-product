@@ -122,6 +122,35 @@ ROWS = [
     ("reminder-time/make-it-tomorrow-at-9", "reminder time", "make it tomorrow at 9"),
     ("reminder-time/put-it-at-noon", "reminder time", "put it at noon"),
     ("reminder-time/remind-me-at-3pm", "reminder time", "remind me at 3pm"),
+    # 2026-12-22, traces counted with no bar (Arch, 12-21: a served-read lead-up is picked
+    # from source or a trace). Issue 2776: which road answers a reminder whose clock time
+    # cannot be read, as a first message. Then three other ways the reminder flow arms
+    # its time question: a time today that has passed, and the task question's answer
+    # (the first turn real in one row, fixed in the next).
+    (
+        "fresh-reminder/at-25-99",
+        "fresh reminder",
+        "remind me to review the beta notes at 25:99",
+    ),
+    (
+        "fresh-reminder/today-at-1am",
+        "fresh reminder",
+        "remind me to review the beta notes today at 1am",
+    ),
+    ("fresh-reminder/remind-me", "fresh reminder", "remind me"),
+    ("reminder-task/review-the-beta-notes", "reminder task", "review the beta notes"),
+    # Issue 2768's follow-up: an exclusion that leaves nothing, on the delete and the
+    # complete road. What the router names and with which targets and exclusions.
+    (
+        "fresh/delete-urgent-except-urgent-task",
+        "fresh",
+        "delete my urgent to-dos except urgent task",
+    ),
+    (
+        "fresh/complete-domain-except-renew-the-domain",
+        "fresh",
+        "mark everything about the domain as done except renew the domain",
+    ),
 ]
 NOT_SAVED_SENTENCE = "I haven't saved that reminder."
 NOT_SAVED_LINE = "I haven't saved that reminder. Nothing has been changed."
@@ -171,7 +200,25 @@ DRY_ANSWERS = {
     # the bind path for the rest.
     "show my calendar for tomorrow": ("operation", "list_todos_query", 0.9),
     "show my to-dos due tomorrow": ("operation", "list_todos_query", 0.9),
+    # 2026-12-22, guesses: the dry run walks the reminder handler's own asks and the
+    # targets path with an exclusion that leaves nothing.
+    "remind me to review the beta notes at 25:99": ("operation", "create_reminder", 0.9),
+    "remind me to review the beta notes today at 1am": ("operation", "create_reminder", 0.9),
+    "remind me": ("operation", "create_reminder", 0.9),
+    "delete my urgent to-dos except urgent task": (
+        "operation",
+        "delete_todo",
+        0.9,
+        {"targets": ["name:urgent"], "exclude": ["name:urgent task"]},
+    ),
+    "mark everything about the domain as done except renew the domain": (
+        "operation",
+        "complete_todo",
+        0.9,
+        {"targets": ["name:domain"], "exclude": ["name:renew the domain"]},
+    ),
 }
+REMINDER_KINDS = ("reminder time", "fresh reminder", "reminder task")
 rows = [r for r in ROWS if not args.row or r[0] in args.row]
 if args.row and len(rows) != len(set(args.row)):
     parser.error(f"unknown row; the rows are: {', '.join(r[0] for r in ROWS)}")
@@ -241,7 +288,7 @@ class _Store:
             return row
 
         async def _create(self, *a, **kw):
-            if store.kind == "reminder time":
+            if store.kind in REMINDER_KINDS:
                 # Issue 2770: a bound answer saves the reminder; the time is recorded.
                 store.writes.append(("create", kw.get("text"), str(kw.get("reminder_date"))))
                 return SimpleNamespace(id=uuid4(), text=kw.get("text"))
@@ -307,9 +354,13 @@ def _install(switch, service):
                 outcome="none", operation=None, confidence=0.95, rationale="", args={}
             )
         elif switch.dry:
-            outcome, op, conf = DRY_ANSWERS.get(message, ("none", None, 0.95))
+            outcome, op, conf, *rest = DRY_ANSWERS.get(message, ("none", None, 0.95))
             decision = ir.RoutingDecision(
-                outcome=outcome, operation=op, confidence=conf, rationale="", args={}
+                outcome=outcome,
+                operation=op,
+                confidence=conf,
+                rationale="",
+                args=dict(rest[0]) if rest else {},
             )
         else:
             decision = await real_route(message, session_state, **kwargs)
@@ -442,8 +493,11 @@ async def _lead_up(kind, switch, service, sid, store=None):
         assert asked == '"review prs" is on your list 3 times. Complete one, or all 3?', asked
         again = await miss("the newest one")
         assert again == asked, again
-    elif kind in ("fresh", "fresh clear"):
+    elif kind in ("fresh", "fresh clear", "fresh reminder"):
         return
+    elif kind == "reminder task":
+        asked = await say("remind me", "create_reminder")
+        assert asked.startswith("I didn't catch what you'd like to be reminded about."), asked
     elif kind == "reminder time":
         asked = await say("remind me to review the beta notes at 25:99", "create_reminder")
         assert "When should I remind you?" in asked, asked
