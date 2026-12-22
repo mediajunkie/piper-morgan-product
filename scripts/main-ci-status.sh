@@ -54,7 +54,7 @@ printf '%-30s %-9s %s\n' "workflow" "result" "latest completed run on main"
 for line in ${wfs[@]+"${wfs[@]}"}; do
   file="${line%%$'\t'*}"; name="${line#*$'\t'}"
   out=$(gh run list --repo "$repo" --workflow "$file" --branch main --limit 100 \
-        --json conclusion,createdAt,status,startedAt,databaseId < /dev/null 2>/dev/null | REPO="$repo" STALL_MIN="${PIPER_CI_STALL_MIN:-60}" python3 -c '
+        --json conclusion,createdAt,status,startedAt,databaseId,event < /dev/null 2>/dev/null | WF="$file" REPO="$repo" STALL_MIN="${PIPER_CI_STALL_MIN:-60}" python3 -c '
 import json, os, sys, datetime as dt
 try:
     runs = json.load(sys.stdin)
@@ -72,6 +72,20 @@ for x in runs:
             rid = x.get("databaseId")
             stall = f" STALLED: run {rid} in_progress {mins:.0f} min, {queued} queued behind it"
             break
+# 2775 (2026-12-21, Lead and HOST; CIO wrote it): a promotion is a workflow_dispatch of fly-deploy.yml. One that
+# fails before changing anything is an operator action, not a verdict on the code on main, yet it was the latest
+# completed run and so locked the precheck and every code push until an unrelated push deployed staging. For
+# this workflow the verdict now comes from push runs only; a failed latest dispatch is printed on the same line,
+# not counted red, so the next dispatcher still sees it.
+DISPATCH_NOT_A_VERDICT = {"fly-deploy.yml"}
+dispatch_note = ""
+if os.environ.get("WF") in DISPATCH_NOT_A_VERDICT:
+    for x in runs:
+        if x.get("event") == "workflow_dispatch" and x.get("conclusion") in ("success", "failure"):
+            if x["conclusion"] == "failure":
+                dispatch_note = "; last promotion dispatch FAILED " + str(x.get("createdAt")) + " (run " + str(x.get("databaseId")) + "), not counted red (2775)"
+            break
+    runs = [x for x in runs if x.get("event") != "workflow_dispatch"]
 import subprocess
 def no_job_failed(rid):
     # A failure with no failed job (jobs never created, or all skipped) is GitHub-side, not a code result.
@@ -91,10 +105,10 @@ for x in runs:
         t = dt.datetime.fromisoformat(x["createdAt"].replace("Z", "+00:00"))
         age = (dt.datetime.now(dt.timezone.utc) - t).total_seconds() / 3600
         note = f" (skipped {len(skipped_nojob)} failed run(s) with no failed job: {chr(44).join(skipped_nojob)})" if skipped_nojob else ""
-        print(x["conclusion"].upper(), x["createdAt"], f"({age:.0f}h ago)" + note + stall)
+        print(x["conclusion"].upper(), x["createdAt"], f"({age:.0f}h ago)" + note + dispatch_note + stall)
         break
 else:
-    print("UNMEASURED no-completed-run-in-last-100" + stall)
+    print("UNMEASURED no-completed-run-in-last-100" + dispatch_note + stall)
 ')
   case "$out" in SUCCESS*) g=$((g+1));; FAILURE*) r=$((r+1));; *) u=$((u+1));; esac
   case "$out" in *STALLED*) st=$((st+1));; esac

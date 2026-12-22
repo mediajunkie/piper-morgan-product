@@ -99,6 +99,9 @@ case "$ci_rc" in
   1) no "$ci_line" ;;
   *) unk "main-ci-status could not measure (rc $ci_rc)" ;;
 esac
+# 2775: a failed promotion dispatch no longer counts red above; say it here so the next dispatcher sees it.
+disp_line="$(printf '%s\n' "$ci_out" | grep -F 'last promotion dispatch FAILED' | head -1)"
+[ -n "$disp_line" ] && ok "note, not a block: ${disp_line#*; }"
 
 # 4. No hold file on origin/main (the gate's own step).
 for f in ops/alpha-hold.md ops/promote-hold.md; do
