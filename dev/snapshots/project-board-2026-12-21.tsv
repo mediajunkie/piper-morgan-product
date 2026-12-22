@@ -2543,3 +2543,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2763	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Chat says it can't see the person's own spending limit or spend, though Settings shows both	UX,owner:cxo		
 2764	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Served read: Slack's spending-limit lines reach the sender only (moved from 2547)	owner:cxo		
 2765	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Served read: one turn at the spending limit on an OpenAI account shows the first form (moved from 2547)	owner:cxo		
+2768	OPEN	Production	PROD-CONVO - Conversation Reliability	'clear my to-dos' says 'Nothing matched after the exceptions' when no exception was given, and never opens clear's verb question	UX,owner:lead		
