@@ -146,7 +146,7 @@ def _confidence(monkeypatch, router, value):
 REASK = (
     "Nothing has been saved yet for **review the beta notes** — I wasn't sure that was "
     "the time for it. Tell me when (for example: 'at 3pm tomorrow' or 'in 2 hours'), or "
-    "say 'no' to drop it."
+    "say 'never mind' to drop it."  # the tail's exit word: issue 2779
 )
 
 NOT_POSITIVE = [
