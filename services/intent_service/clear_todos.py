@@ -291,6 +291,11 @@ def _clear_disclosure_clause() -> str:
 # ---------------------------------------------------------------------------
 
 
+# Issue 2768. CXO, verbatim (mail 01MADR825DZV63SW6NW1KTRJEQ): the opening of the pick a
+# clear ask gets when it names no to-do. The tail is the clear pick's own.
+NO_TARGETS_OPENING = "I'm not sure which to-do you mean to clear. Here they are:"
+
+
 async def _candidate_pools(todo_handlers, todo_user_id, session_id, principal):
     due = await todo_handlers._due_reminder_todos(todo_user_id)
     if due:
@@ -417,6 +422,40 @@ async def run_clear_todos(
             success=True,
             message=f"You have no {kind_words(pool_kind)} to clear.",
             intent_data={"category": category, "action": intent.action},
+        )
+
+    if not targets and not exclude:
+        # Issue 2768 (Arch, mail 01MADQZNYTZ55CZ2JK5KZB1F7K; CXO's words, mail
+        # 01MADR825DZV63SW6NW1KTRJEQ). The ask reached here naming nothing: on the
+        # classifier's path the router's targets do not arrive. Code does not infer
+        # "all" from that (ADR-080), and it used to say a sentence about exceptions
+        # nobody named. It asks which, over the numbered list, with the pick armed.
+        # Nothing is written.
+        from services.intent_service.reminder_copy import conversation_noun
+
+        # The person's own noun, as complete and delete take it. CXO's opening says
+        # "to-do", so a reminder ask keeps the list's standing opening.
+        noun = conversation_noun(original_message, pool_kind)
+        msg, armed = todo_handlers._no_list_ordinal_pick(
+            name_pool,
+            noun,
+            "clear",
+            "",
+            original_message,
+            session_id,
+            principal or todo_user_id,
+            getattr(intent_service, "workflow_offer_service", None),
+            opening=None if noun == "reminder" else NO_TARGETS_OPENING,
+        )
+        return IntentProcessingResult(
+            success=True,
+            message=msg,
+            intent_data={
+                "category": category,
+                "action": intent.action,
+                **({PICK_PENDING_FLAG: True} if armed else {}),
+            },
+            requires_clarification=armed,
         )
 
     picked, unresolved = resolve_router_targets(targets, name_pool, ordinal_candidates=ordinal_pool)
