@@ -53,6 +53,7 @@ from services.intent_service.reminder_copy import (
     delete_confirm_question,
     delete_no_list_lead,
     kind_words,
+    nothing_left_sentence,
     noun_plural,
     noun_word,
     overflow_line,
@@ -1405,7 +1406,7 @@ class TodoIntentHandlers:
         ex_ids = {t.id for t in excluded}
         picked = [t for t in picked if t.id not in ex_ids]
         if not picked:
-            return ("Nothing matched after the exceptions. Nothing has been changed.", False)
+            return (nothing_left_sentence(exclude), False)
         left = [t.text for t in name_pool if t.id not in {p.id for p in picked}]
 
         # Issue 2506 (Arch's ruling R1, 2026-12-04): one resolved item completes
@@ -1849,7 +1850,7 @@ class TodoIntentHandlers:
         ex_ids = {t.id for t in excluded}
         picked = [t for t in picked if t.id not in ex_ids]
         if not picked:
-            return ("Nothing matched after the exceptions. Nothing has been changed.", False)
+            return (nothing_left_sentence(exclude), False)
         if len(picked) > 1 and not exclude:
             # CXO 11-06 15:58 (Web's "delete the review prs todos"): a name that resolves
             # to copies of ONE shown grouped line names that line, so it asks the same
