@@ -109,6 +109,47 @@ def router_gave_no_title(handlers: Any, intent: Any, original_message: str) -> b
     return True
 
 
+#: The outcomes that are a reading of the message. ``error`` and ``refused`` are no
+#: reading, and ``plan`` is a message with several parts, which has its own road.
+_READING_OUTCOMES = ("operation", "none", "clarify")
+
+
+def adopt_turn_reading(handlers: Any, intent: Any, original_message: str) -> bool:
+    """Issue 2773 step 2 (Arch, mail 01MAFG70M1CM8J9RCCXGWFKJKK): a create on the
+    classifier's road, on a turn where the router already read this exact message.
+
+    The create takes its title and date from that reading, as the router's road does:
+    the reading's arguments that the create path can consume are set as the turn's
+    ``inversion_args``, so the same guards read them (every title word must be the
+    person's own). A reading with no title then asks (``router_gave_no_title``); the
+    regex extractor is not reached. No reading for these words (no consult ran, the
+    router failed or refused, or the message was split into parts): nothing changes.
+    The router is not called here. Returns whether a reading was adopted."""
+    from services.intent_service.released_question import reading_of
+    from services.intent_service.write_confirm_words import bound_write_values
+
+    context = getattr(intent, "context", None)
+    if not isinstance(context, dict) or isinstance(context.get("inversion_args"), dict):
+        return False
+    if bound_write_values(intent, "create_todo").get("text"):
+        return False
+    decision = reading_of(original_message)
+    if decision is None or getattr(decision, "outcome", None) not in _READING_OUTCOMES:
+        return False
+    args = getattr(decision, "args", None)
+    consumable = set(handlers.create_consumed_router_keys()) | set(DUE_WORD_KEYS)
+    adopted = {k: v for k, v in (args if isinstance(args, dict) else {}).items() if k in consumable}
+    context["inversion_args"] = adopted
+    logger.info(
+        "create_todo_adopted_turn_reading",
+        outcome=decision.outcome,
+        operation=getattr(decision, "operation", None),
+        confidence=getattr(decision, "confidence", None),
+        arg_keys=sorted(adopted),
+    )
+    return True
+
+
 def kept_due_words(handlers: Any, intent: Any, original_message: str) -> str:
     """The router's ``due`` words when every word is the person's own AND they read as
     a date; "" otherwise. The ask names a date only when one will be stored."""

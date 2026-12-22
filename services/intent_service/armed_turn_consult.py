@@ -260,9 +260,10 @@ async def classify_armed_reply(
 
     # Issue 2771: if this turn's question is then dropped, the read at the drop reuses
     # this reading and does not ask the router again. A note only; it grants nothing.
-    from services.intent_service.released_question import note_consult_reading
+    from services.intent_service.released_question import note_consult_reading, note_consult_words
 
     note_consult_reading(decision)
+    note_consult_words(clean)  # issue 2773 step 2: the words this reading is for
 
     if decision.outcome == "none":
         logger.info(

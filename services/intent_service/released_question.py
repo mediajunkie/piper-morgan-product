@@ -49,6 +49,13 @@ _router_read_asked: ContextVar[bool] = ContextVar("open_question_router_read_ask
 # consult took for this turn's message, so the read at the drop reuses it and the router
 # is not asked twice about one message.
 _consult_reading: ContextVar[Any] = ContextVar("open_question_consult_reading", default=None)
+# Issue 2773 step 2 (Arch, mail 01MAFG70M1CM8J9RCCXGWFKJKK): the words each noted reading
+# was taken for, and the live consult's own reading with its words, so a create on the
+# classifier's road can take its title from a reading of exactly this message.
+_consult_reading_text: ContextVar[Optional[str]] = ContextVar(
+    "open_question_consult_reading_text", default=None
+)
+_live_reading: ContextVar[Any] = ContextVar("turn_live_consult_reading", default=None)
 
 # Issue 2770. CXO, verbatim (mail 01MADPJFAHAY1JZBBT2K5MK3GQ): said when the reminder
 # "when?" question is released because the message was another operation. The first
@@ -124,6 +131,39 @@ def note_consult_reading(decision: Any) -> None:
     It grants nothing: the read at the drop passes it through the same gates as a
     fresh read (``inversion_live.read_op_named_by``)."""
     _consult_reading.set(decision)
+    _consult_reading_text.set(None)
+
+
+def note_consult_words(message: Optional[str]) -> None:
+    """Issue 2773 step 2. The words the armed-turn consult's reading was taken for,
+    noted right after ``note_consult_reading``. Without it that reading is still used
+    at the drop, and is not offered to ``reading_of``."""
+    _consult_reading_text.set(message)
+
+
+def note_live_reading(message: Optional[str], decision: Any) -> None:
+    """Issue 2773 step 2. Called by ``inversion_live.consult_inversion_live`` with the
+    decision it took for the whole message (never for one part of a split message).
+    Kept for this turn only (cleared in ``take_released``). It grants nothing: it is
+    not a dispatch and passes no gate; a reader may take the router's arguments from
+    it, as the create path does for a title."""
+    _live_reading.set((message, decision))
+
+
+def _same_words(a: Optional[str], b: Optional[str]) -> bool:
+    return bool(a) and bool(b) and " ".join(str(a).split()) == " ".join(str(b).split())
+
+
+def reading_of(message: Optional[str]) -> Any:
+    """The router's decision for exactly these words this turn, or ``None``: the live
+    consult's, else the armed-turn consult's. A reading taken for other words (the
+    whole of a message this is one part of) is not returned."""
+    live = _live_reading.get()
+    if live is not None and _same_words(live[0], message):
+        return live[1]
+    if _consult_reading.get() is not None and _same_words(_consult_reading_text.get(), message):
+        return _consult_reading.get()
+    return None
 
 
 def consult_reading_this_turn() -> Any:
@@ -375,6 +415,10 @@ def take_released() -> bool:
         _router_read_asked.set(False)
     if _consult_reading.get() is not None:
         _consult_reading.set(None)
+    if _consult_reading_text.get() is not None:
+        _consult_reading_text.set(None)
+    if _live_reading.get() is not None:
+        _live_reading.set(None)
     return released
 
 

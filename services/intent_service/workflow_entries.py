@@ -787,6 +787,9 @@ async def run_create_todo_workflow(
     from services.intent_service import todo_title_question as _title_q
 
     _original = intent.original_message or (intent.context or {}).get("original_message", "")
+    # Step 2: on the classifier's road, take the title from the reading the router
+    # already gave for this message this turn, when there is one.
+    _title_q.adopt_turn_reading(intent_service.todo_handlers, intent, _original)
     if _title_q.router_gave_no_title(intent_service.todo_handlers, intent, _original):
         _asked = _title_q.ask_for_title(intent_service, intent, session_id, user_id)
         return IntentProcessingResult(

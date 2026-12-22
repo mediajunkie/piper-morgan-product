@@ -169,9 +169,11 @@ async def test_a_router_title_is_created_as_before(monkeypatch, service, todos, 
 
 
 @pytest.mark.asyncio
-async def test_the_classifiers_road_is_unchanged_in_step_1(monkeypatch, service, todos, created):
-    """No router arguments on the turn: step 2 of the issue, not this change. The
-    regex title is still stored, and this pin says so until step 2 lands."""
+async def test_with_no_router_reading_the_classifiers_road_is_unchanged(
+    monkeypatch, service, todos, created
+):
+    """No router arguments and no router reading this turn (no consult ran): the
+    regex title is still stored. The issue names this as a remainder."""
     sid = _sid()
 
     await _send(monkeypatch, service, sid, MESSAGE, None)

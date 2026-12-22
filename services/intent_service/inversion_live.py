@@ -1275,6 +1275,14 @@ async def consult_inversion_live(
                 session_id=session_id,
             )
 
+    # Issue 2773 step 2: a create that then takes the classifier's road reads its title
+    # from this reading and does not ask the router again. Whole messages only; a note,
+    # it grants nothing.
+    if multi_intent_sibling is None:
+        from services.intent_service.released_question import note_live_reading
+
+        note_live_reading(message, decision)
+
     legacy_label, divergence = _legacy_preclassifier_comparison(message, decision, grammar)
 
     # ── The dispatch decision, one condition at a time (each reason is a
