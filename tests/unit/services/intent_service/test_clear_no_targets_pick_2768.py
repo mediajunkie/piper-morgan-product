@@ -147,7 +147,11 @@ async def test_exclusions_with_no_targets_get_the_pick(monkeypatch, service, tod
 
 
 def test_the_sentence_never_renders_an_empty_name():
-    assert ct._nothing_left_sentence([]) == EXCEPTIONS
+    """With no exclusion to name it says CXO's fallback (mail 01MADYWKS2XMZTD39R3KY34EF8),
+    never the old sentence about exceptions nobody named."""
+    said = ct._nothing_left_sentence([])
+    assert said == "I couldn't find a to-do that matches that. Nothing has been changed."
+    assert said != EXCEPTIONS and '""' not in said
 
 
 def test_two_exclusions_are_joined_with_and():

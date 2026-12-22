@@ -471,7 +471,8 @@ class TestHandleDeleteTodoTargets:
         )
         msg, armed = await handlers.handle_delete_todo_targets(intent, "s1", uuid4(), offers, "u")
         assert armed is False
-        assert msg == "Nothing matched after the exceptions. Nothing has been changed."
+        # Issue 2768 (CXO, mail 01MADTY1GRF763J4DHVJHEYJBM): the sentence names what was left out.
+        assert msg == 'Nothing matched after leaving out "review the pr". Nothing has been changed.'
         handlers.todo_service.delete_todo.assert_not_awaited()
         offers.set_pending_offer.assert_not_called()
 
