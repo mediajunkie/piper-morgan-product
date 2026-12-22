@@ -880,10 +880,13 @@ TIME_READ_SAVE = "save"
 TIME_READ_RELEASE = "release"
 TIME_READ_REASK = "reask"
 
-# The detail sentence of the re-ask said when the reading was not a positive one.
-# PLACEHOLDER until CXO rules the words (asked 2026-12-22); the frame around it is the
-# existing ``_time_reask``.
-TIME_UNSURE_DETAIL = "I wasn't sure that was the time."
+# The detail sentence of the re-ask said when the reading was not a positive one. CXO's
+# words (mail 01MAF8SACAXHM8QV9GXFR59XBS): the same sentence for every such reading,
+# never a time label or a parsed time (nothing was converted), inside the existing
+# ``_time_reask`` frame with its tail unchanged (issue 2779 carries the tail). The task
+# is shown as the person wrote it, cut at ``TIME_UNSURE_TASK_CHARS`` then "…".
+TIME_UNSURE_DETAIL = "I wasn't sure that was the time for it."
+TIME_UNSURE_TASK_CHARS = 60
 
 
 async def _read_command_shaped_time_answer(
@@ -4443,7 +4446,10 @@ async def handle_reminder_time_turn(
                 rearmed=rearmed,
             )
             # ask-census: armed-in-turn via _rearm_time_question
-            return _time_reask(task_text, TIME_UNSURE_DETAIL, rearmed)
+            shown = task_text
+            if len(shown) > TIME_UNSURE_TASK_CHARS:
+                shown = shown[:TIME_UNSURE_TASK_CHARS] + "…"
+            return _time_reask(shown, TIME_UNSURE_DETAIL, rearmed)
 
     if _has_time_signal(text):
         # #1572: the answer's time binds on the USER'S clock when known —

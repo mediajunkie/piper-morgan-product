@@ -72,10 +72,10 @@ def saves(monkeypatch):
     return made
 
 
-async def _arm(monkeypatch, service):
+async def _arm(monkeypatch, service, first=FIRST):
     monkeypatch.setenv(ENV, ARMING_SET)
     sid = f"sess-2770-{uuid4()}"
-    out = await _say(monkeypatch, service, sid, FIRST, action="create_reminder")
+    out = await _say(monkeypatch, service, sid, first, action="create_reminder")
     assert ASKS_WHEN in out.message, out.message
     armed = SimpleNamespace(svc=service, sid=sid, user=_USER)
     record = service.workflow_offer_service.peek_pending_offer(sid, user_id=_USER)
@@ -142,6 +142,13 @@ def _confidence(monkeypatch, router, value):
     monkeypatch.setattr(ir, "route", _route)
 
 
+# CXO, verbatim (mail 01MAF8SACAXHM8QV9GXFR59XBS). A drifted word is a bug.
+REASK = (
+    "Nothing has been saved yet for **review the beta notes** — I wasn't sure that was "
+    "the time for it. Tell me when (for example: 'at 3pm tomorrow' or 'in 2 hours'), or "
+    "say 'no' to drop it."
+)
+
 NOT_POSITIVE = [
     (("none", None, {}), 0.95),
     (("clarify", None, {}), 0.6),
@@ -169,9 +176,8 @@ async def test_a_reading_that_is_not_positive_asks_again_and_saves_nothing(
     out = await _ask(armed, monkeypatch, router, message="list my meetings at 3pm")
 
     assert saves == [], saves
-    assert "Nothing has been saved yet for **review the beta notes**" in out.message
-    assert th.TIME_UNSURE_DETAIL in out.message
-    assert SENTENCE not in out.message
+    assert out.message == REASK
+    assert SENTENCE not in out.message and "Nothing has been changed" not in out.message
     assert model.calls == 0
     record = _open(armed)
     assert record["pending_action"]["kind"] == th.REMINDER_TIME_QUESTION_KIND
@@ -182,6 +188,28 @@ async def test_a_reading_that_is_not_positive_asks_again_and_saves_nothing(
     assert len(saves) == 1 and saves[0]["text"] == "review the beta notes", saves
     assert "Reminder saved" in after.message
     assert _open(armed) is None
+
+
+@pytest.mark.asyncio
+async def test_the_re_ask_cuts_a_long_task_at_sixty_characters(
+    monkeypatch, service, todos, router, model, saves
+):
+    """CXO: the task as the person wrote it, cut at 60 characters then "…". The armed
+    task itself is not cut: the next bare time saves the whole of it."""
+    task = "review the beta notes and send every open question to the whole design group"
+    assert len(task) > th.TIME_UNSURE_TASK_CHARS
+    armed = await _arm(monkeypatch, service, first=f"remind me to {task} at 25:99")
+    router.handler = router.consult = ("clarify", None, {})
+
+    out = await _ask(armed, monkeypatch, router, message="list my meetings at 3pm")
+
+    assert saves == []
+    assert f"**{task[:60]}…** — {th.TIME_UNSURE_DETAIL}" in out.message
+    assert task not in out.message
+
+    await _ask(armed, monkeypatch, router, message="3pm")
+
+    assert len(saves) == 1 and saves[0]["text"] == task, saves
 
 
 @pytest.mark.asyncio
