@@ -3474,7 +3474,20 @@ def register_default_workflows() -> None:
         entry_point=run_todo_query_workflow,
         effect=EffectClass.WRITE,
         outwardness=Outwardness.PRIVATE,
-        description="Create-reminder via action dispatch (#1560)",
+        # Issue 2776: this is the line the router's catalog and the floor's capability
+        # list both read. Until now it was the bare "Create-reminder", and a reminder
+        # whose clock time could not be read ("… at 25:99") was routed to no operation
+        # (measured 6 of 6, 2026-12-22), so the conversation model asked for the time
+        # and nothing was armed to receive the answer. The words are CXO's (mail
+        # 01MAF7MBECYQXS76N2NJ4CV64V); the lever is Arch's (mail
+        # 01MAF7HFAFJYF7TCJV269G32RH). Each clause is what the handler does: it asks
+        # for a missing, past or unreadable time, and saves nothing until it has one.
+        description=(
+            "Set a reminder for a task at a time: 'remind me to send the invoice at "
+            "3pm', 'remind me tomorrow to call Sam'. If the time is missing, has "
+            "already passed or can't be read, it is still a reminder, and Piper asks "
+            "for the time. (#1560)"
+        ),
         requires_context=["intent", "intent_service"],
         action_triggered=True,
         write_ask=_words.create_reminder_write_ask,  # #2304
