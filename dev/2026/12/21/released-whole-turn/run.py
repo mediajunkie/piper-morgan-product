@@ -93,6 +93,11 @@ ROWS = [
     ("list-shown/what-issues-are-still-open", "list shown", "what issues are still open?"),
     ("list-shown/show-my-open-issues", "list shown", "show my open issues"),
     ("list-shown/whats-still-on-my-list", "list shown", "what's still on my list?"),
+    # Issue 2769 (Arch, mail 01MADJH10DHCC0SGMM27DC0FEZ): the first-clear verb question
+    # (reminder_clear's own handler), served on beta 2026-12-21. A list asked for at
+    # once, and after one answer the question could not read (Web's chat).
+    ("first-clear-verb/show-my-to-dos", "first clear verb", "show my to-dos"),
+    ("first-clear-verb-missed/show-my-to-dos", "first clear verb missed", "show my to-dos"),
 ]
 # An upper count of model calls a measured turn can make: the handler's own read of the
 # answer, the consult, the classifier, the list turn's selector, the floor (the router
@@ -157,7 +162,7 @@ class _Store:
 
         from services.domain.models import Todo
 
-        if kind == "clear verb":
+        if kind in ("clear verb", "first clear verb", "first clear verb missed"):
             later = datetime(2099, 1, 1, tzinfo=timezone.utc)
             past = datetime(2020, 12, 19, tzinfo=timezone.utc)
             dues = (later, later, past, later, later, later)
@@ -406,6 +411,14 @@ async def _lead_up(kind, switch, service, sid, store=None):
     elif kind == "grouped confirm":
         asked = await say("delete review prs", "delete_todo", targets=["name:review prs"])
         assert asked == 'Delete one of your 3 "review prs" to-dos? (yes/no)', asked
+    elif kind in ("first clear verb", "first clear verb missed"):
+        asked = await say("clear the call mom todos", "complete_todo")
+        assert "Before I touch these" in asked, asked
+        armed = service.workflow_offer_service.peek_pending_offer(sid, user_id=USER)
+        assert not armed["pending_action"].get("clear_todos_resolver"), "clear_todos' question"
+        if kind.endswith("missed"):
+            again = await miss("the overdue one")
+            assert again.startswith("I didn't catch that as an answer"), again
     elif kind == "clear verb":
         from services.intent_service import delete_todo_pick as dtp
         from services.intent_service.reminder_clear import _due_iso
