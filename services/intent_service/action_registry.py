@@ -380,7 +380,14 @@ ACTION_EXAMPLES: dict[tuple[str, str], str] = {
     ("QUERY", "get_feature_info"): "Tell me more about the GitHub integration",
     ("EXECUTION", "complete_todo"): "Mark my first todo as done",
     ("EXECUTION", "create_todo"): "Add a todo to review the Q3 roadmap",
-    ("EXECUTION", "create_reminder"): "Remind me tomorrow at 9am to follow up with Sam",
+    # Issue 2776 (Arch 2026-12-22, mail 01MAF4SWX1FMXBPKEY3F9CJ280): the second phrase is
+    # additive. A reminder ask whose clock time cannot be read is still this operation;
+    # the handler checks the time and asks its own armed question. Without it the router
+    # answered "none" and the floor model wrote a question nothing received.
+    (
+        "EXECUTION",
+        "create_reminder",
+    ): "Remind me tomorrow at 9am to follow up with Sam / Remind me to send the invoice at 31:75",
     # The four below are mapper-path phrasings (probe-verified pre_classify → None):
     # this cohort is reached via LLM → ActionMapper, not the pre-classifier, so the
     # examples deliberately DON'T pre-classify ("delete/get rid of … todo" phrasings
