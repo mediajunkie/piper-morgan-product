@@ -77,6 +77,9 @@ for x in runs:
 # completed run and so locked the precheck and every code push until an unrelated push deployed staging. For
 # this workflow the verdict now comes from push runs only; a failed latest dispatch is printed on the same line,
 # not counted red, so the next dispatcher still sees it.
+# Limit (HOST 01MADZEJ4Q): a dispatch that fails AFTER moving beta also shows only as the note. That is safe
+# only because the precheck still blocks on beta health and quiet, staging parity and no migration between
+# them. Keep those blocking; never let this note stand in for them, and never widen this set without that read.
 DISPATCH_NOT_A_VERDICT = {"fly-deploy.yml"}
 dispatch_note = ""
 if os.environ.get("WF") in DISPATCH_NOT_A_VERDICT:
