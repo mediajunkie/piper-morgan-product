@@ -786,10 +786,16 @@ async def run_create_todo_workflow(
     from services.intent_service import todo_no_title as _no_title
 
     if _no_title.router_gave_no_title(intent_service.todo_handlers, intent):
-        logger.info("create_todo_no_title_from_router", session_id=session_id)
+        _said = intent.original_message or (intent.context or {}).get("original_message", "")
+        _date_words = _no_title.date_words_of(intent_service.todo_handlers, intent, _said)
+        logger.info(
+            "create_todo_no_title_from_router",
+            session_id=session_id,
+            named_a_date=bool(_date_words),
+        )
         return IntentProcessingResult(
             success=True,
-            message=_no_title.NO_TITLE_LINE,
+            message=_no_title.no_title_line(_date_words),
             intent_data={"category": category, "action": intent.action, "todo_created": False},
         )
 

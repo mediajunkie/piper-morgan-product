@@ -30,8 +30,16 @@ from tests.unit.services.intent_service.test_numbered_delete_always_asks_2675 im
 MESSAGE = "create a to-do for tomorrow"
 LINE = (
     "I haven't added anything yet. Tell me what it should say in one message, "
-    "for example: 'add to-do: call the dentist'."
+    "for example: 'add a to-do to call the dentist tomorrow'."
 )
+
+
+def line_with(date_words):
+    return (
+        "I haven't added anything yet. Tell me what it should say in one message, "
+        f"and say the date ({date_words}) again, "
+        "for example: 'add a to-do to call the dentist tomorrow'."
+    )
 
 
 @pytest.fixture
@@ -85,30 +93,45 @@ def _sid():
     return f"sess-2773n-{uuid4()}"
 
 
-def test_the_line_is_the_ruled_statement_and_not_a_question():
-    assert todo_no_title.NO_TITLE_LINE == LINE
-    assert not LINE.rstrip().endswith("?")  # nothing is armed, so nothing is asked
+def test_the_lines_are_the_ruled_statements_and_not_questions():
+    assert todo_no_title.no_title_line() == LINE
+    assert todo_no_title.no_title_line("tomorrow") == line_with("tomorrow")
+    for line in (LINE, line_with("tomorrow")):
+        assert not line.rstrip().endswith("?")  # nothing is armed, so nothing is asked
+        assert "never mind" not in line  # nothing is open, so there is nothing to leave
+        assert "keep" not in line  # no date was kept
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "message,args",
+    "message,args,said",
     [
-        (MESSAGE, {"due": "tomorrow"}),
-        (MESSAGE, {"when": "tomorrow"}),  # the key the router used 5 of 6 on 12-22
-        (MESSAGE, {"due_date": "tomorrow"}),
-        ("add a to-do", {}),
-        ("create a to-do for friday", {"due": "friday"}),
+        (MESSAGE, {"due": "tomorrow"}, line_with("tomorrow")),
+        # the key the router used 5 of 6 on 12-22, then the one it used once
+        (MESSAGE, {"when": "tomorrow"}, line_with("tomorrow")),
+        (MESSAGE, {"due_date": "tomorrow"}, line_with("tomorrow")),
+        ("create a to-do for friday", {"due": "friday"}, line_with("friday")),
+        # words the date reader refuses are still quoted, whole, never dropped
+        (
+            "create a to-do for tomorrow at 3pm",
+            {"due": "tomorrow at 3pm"},
+            line_with("tomorrow at 3pm"),
+        ),
+        ("create a to-do for sometime", {"when": "sometime"}, line_with("sometime")),
+        # no date words at all
+        ("add a to-do", {}, LINE),
+        # a date word the person did not say is not said back to them
+        ("create a to-do", {"due": "tomorrow"}, LINE),
     ],
 )
 async def test_a_create_with_no_title_writes_nothing_and_arms_nothing(
-    monkeypatch, service, todos, created, message, args
+    monkeypatch, service, todos, created, message, args, said
 ):
     sid = _sid()
 
     out = await _send(monkeypatch, service, sid, message, args)
 
-    assert out.message == LINE
+    assert out.message == said
     assert out.success is True
     assert created == []
     assert service.workflow_offer_service.peek_pending_offer(sid, user_id=_USER) is None
@@ -123,24 +146,16 @@ async def test_reversal_without_the_check_the_leftover_words_are_stored(
 
     out = await _send(monkeypatch, service, _sid(), MESSAGE, {"due": "tomorrow"})
 
-    assert out.message != LINE
+    assert not out.message.startswith("I haven't added anything yet.")
     assert [c["text"] for c in created] == ["for tomorrow"]
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("args", [None, {"text": "call the dentist"}])
-async def test_the_example_in_the_line_works_as_written(monkeypatch, service, todos, created, args):
-    out = await _send(monkeypatch, service, _sid(), "add to-do: call the dentist", args)
-
-    assert out.message != LINE
-    assert [c["text"] for c in created] == ["call the dentist"]
 
 
 @pytest.mark.asyncio
 async def test_the_whole_to_do_in_one_message_stores_the_title_and_the_date(
     monkeypatch, service, todos, created
 ):
-    """Arch's pin: the next message, said whole, is an ordinary create."""
+    """The example in both lines, as written (CXO's condition, Arch's pin): the next
+    message, said whole, is an ordinary create."""
     out = await _send(
         monkeypatch,
         service,
@@ -149,7 +164,8 @@ async def test_the_whole_to_do_in_one_message_stores_the_title_and_the_date(
         {"text": "call the dentist", "due": "tomorrow"},
     )
 
-    assert out.message != LINE
+    assert "add a to-do to call the dentist tomorrow" in LINE
+    assert not out.message.startswith("I haven't added anything yet.")
     assert [c["text"] for c in created] == ["call the dentist"]
     assert created[0]["due_date"].date() == read_due_date("tomorrow").date()
 
@@ -160,7 +176,7 @@ async def test_with_no_router_reading_the_classifiers_road_is_unchanged(
 ):
     out = await _send(monkeypatch, service, _sid(), MESSAGE, None)
 
-    assert out.message != LINE
+    assert not out.message.startswith("I haven't added anything yet.")
 
 
 @pytest.mark.asyncio
