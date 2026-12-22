@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-22 09:27
+last_updated: 2026-12-22 12:27
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,7 +25,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
-**12-22 WORK fire (09:27 slot). Full record in the 12-22 session log.**
+**12-22 WORK fire (12:27 slot). Full record in the 12-22 session log.**
 - **2768 CLOSED** (12-22 by Lead/PPM; served re-read on `c32775dc02` PASS). Beta serves `c32775dc02` (promotion 82).
 - **2770:** end state `2d981ec213` met bars A-F (0 wrong saves 24/24). Lead lands it as one squash with `Arch-Review: 01MAFBBHE01E8BRABVBW3WKEQF`. Landed as `c67eaadeac`, VALIDATED (01MAFDR4T6), served on `3c852ec504` (promotion 83), Web's read PASS 5/5 (01MAFGJ5JP). The close is Lead's with CXO's word; the close names the meetings and to-do rows as re-asked.
 - **2771:** build `5edd7378f5` conforms. Required: reuse the consult's reading at the drop (one read per turn), pinned. Tip `76e97381da` met bars A-G (01MAFGV4TT); accepted (01MAFGXW7T). Landed `6f19575589`, VALIDATED. The one-sentence fix landed `eaa8ea219d`, VALIDATED. 2779 landed `8b46e70d87`, VALIDATED. Next: one promotion carrying all three, then Web's served reads. 2773 step 2 reuses the turn's reading (01MAFG70M1).
