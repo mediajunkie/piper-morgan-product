@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Resume block updated 12-21 14:01 WORK; rest rewritten 12-20 22:01 PST (STOP fire).** Model: Opus 5.5. Last log: `dev/2026/12/20/2026-12-20-0601-exec-code-log.md` (closed). Rollup v1633 (1797832926-284e). History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Rewritten 12-21 22:01 PST (STOP fire).** Model: Opus 5.5. Last log: `dev/2026/12/21/2026-12-21-0601-exec-code-log.md` (closed). Rollup v1658 (1797902095-e585). History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -9,10 +9,12 @@
 **Clock rule:** no estimated minutes anywhere (stamp-check refuses a minute written with an x). Quoted heredocs only. Never `git add` or `git mv` a mailbox file.
 
 
-## Resume here (12-21, xian active via Janus through about 12:00; 14:01 WORK update)
-- **Done with him 12-21 (decisions.log; don't re-ask):** no counsel budget; credits added; 12-30 title "Tested on the Boss"; spend lines (OpenAI key limit $40, confirmed); brief by URL; 2267 PASS; 2473 yes; client name (armed 55f2d4371f, file deleted 12:28); 2439 he writes it; board fields (Sprint/Epic); **2063 A1, B1**, then "1 yes, 2 add the line, 3 yes": analytics off, narrowing live on website main 8cad9dc0de (12:11), HOST's go (01MAD4T0AC): **private invitations may widen, US only, by name, xian sends**; talks fix live (64651712f1); banner checks run (Firefox likely GPC, CXO keeps no-banner for GPC; Safari Tab likely the setting).
-- **Next with him (rollup v1655):** the banner re-checks (low priority); Ship #074 prose (pub Tue 12-22; ship-status: xian's first look, then Comms); the counts sitting for 2159 by Tue 12-22 plus the 2580 line (Lead 01MA8FH5X5); Second Opinions prose (pub 12-23); Slack secrets look (Lead 01MA8K4RZW); rollback 2577 after Lead's re-run of the dry run; OpenAI sitting (Terms finding 3); 2683, 2572, 2726.
-- **Team, open:** beta 87bc4096b8 serves 2547 A, E (2746) and 2755. Web's served reads passed the decline (HOST 01MAD8G0HF). 2757 is on main 7004774b41 and rides the next promotion. 2763 is filed (the spend questions answer "no access"; CXO owns). 2760 (OpenAI cell) is placed. Tessera's file is renamed, HOST answered the runtime-password pattern, and nothing is owed. CLAUDE.md brief line: add a fetch-failure fallback the next time it's touched (27 B under the cap).
+## Resume here (Tue 12-22 START)
+- **Done with xian 12-21 (decisions.log; don't re-ask):** no counsel budget; credits added; 12-30 title "Tested on the Boss"; OpenAI key limit $40 (confirmed); brief by URL; 2267 PASS; 2473 Alpha stays home; client name armed (55f2d4371f, file deleted 12:28); 2439 he writes it; 2063 A1, B1, then "1 yes, 2 add the line, 3 yes" (analytics off; live on website main 8cad9dc0de); HOST's go (01MAD4T0AC): **private invitations may widen, US only, by name, xian sends**; talks fix live (64651712f1).
+- **2473:** xian's three looks (16:33) went to Lead (01MADJY1H6). Lead (01MADMSP3P) found nothing to remove from the Alpha project, and 538609082609 is the other project's own number. A second card of read-only looks is on rollup v1658: how many clients Alpha lists, both other-project clients' redirect URIs, and last-used dates. When xian answers, relay to Lead, who names the removals or closes the move row as "nothing left to move".
+- **Due Tue 12-22, xian:** Ship #074 first look (ship-status NEXT; Comms after, then publish); the counts sitting for 2159 plus the 2580 line (Lead 01MA8FH5X5). **Wed 12-23:** Second Opinions prose.
+- **xian, no date:** banner re-checks (low); Slack secrets look (Lead 01MA8K4RZW); 2577 rollback after Lead's dry-run re-run; OpenAI sitting (Terms finding 3); 2683, 2572, 2726.
+- **Team, open:** the next promotion carries 2757 (Lead; on main 7004774b41); 2763, the spend questions answering "no access" (CXO); 2766, briefings to describe mail v4 (HOST is tracking Lead, Docs, Comms, Arch and Web; Exec's briefing already does). CLAUDE.md brief line: add a fetch-failure fallback the next time it's touched (27 B under the cap).
 
 ## Whenever fold: no graveyard (xian 12-13 evening)
 xian, 12-13: "let's just make sure whenever doesn't become a graveyard." The rollup's Your hand keeps this week's cards on top, and the rest sit folded under "Whenever you like". **Every Monday START, walk each folded card:** do it (it moves up with a reason), drop it (ask the owning seat whether it still matters, and remove it if not), or hand it to a seat (if a rule no longer requires xian). A card folded for two Mondays running goes to xian as a one-line keep-or-drop. First walk: Mon 12-14 START. **Added 12-17:** a folded card that a seat is waiting on, or that has a date, never stays folded. Move it up at once. Two misses in one day: the scope line sat under To discuss, and the board field sat folded.
