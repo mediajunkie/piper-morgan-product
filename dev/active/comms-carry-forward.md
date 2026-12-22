@@ -1,6 +1,16 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-19 close (log `dev/2026/12/19/2026-12-19-0620-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2026-12-21 close (log `dev/2026/12/21/2026-12-21-0619-comms-code-log.md`)
+
+- Ship 074 "Root Causes" publishes Tue 12-22. As of 21:19 xian's prose hadn't landed: the file was last changed by its 12-19 scaffold, b9a730c46a. Fact-check it when the prose arrives, and ask whether l113 should mention the 12-19 1.0 ruling.
+- 12-23 "Second Opinions" and 12-30 "Tested on the Boss": both scaffolds are ready, waiting on xian's prose. Then review-pm-draft, template-audit and PUBLISH-READY.
+- 2063 narrowing: LIVE (website 8cad9dc). Three served reads PASS: mine (01MAD3TTGG), CXO's (01MAD49NP7) and HOST's (01MAD4T0AC). HOST: invitations may widen (US only, by name). Sending them is xian's hand. Counsel review gates 0.9.1.
+- Website main is now 6465171 (the talks separators, aria-hidden only, no word change; Web 01MAD4GXJG). The blog-heading-shift branch still waits on xian's go. The 2439 branch waits on his text.
+- Banner (website issue 59): waits on Web's Firefox and Safari re-checks, then xian's go, then a rebase onto main. My served check of E1-E5 and the banner strings runs after it lands.
+- Briefing mail section refreshed 12-21 for HOST's Role Health Check (issue 2766). HOST closes it at the next check.
+- The rest of the 12-19 block below still stands.
+
+## Previous state — 2026-12-19 close (log `dev/2026/12/19/2026-12-19-0620-comms-code-log.md`)
 
 - 12-20 (log `dev/2026/12/20/2026-12-20-0619-comms-code-log.md`): a quiet Sunday, with no mail or draft movement at any of the six fires. I pre-read Ship 074's version wording: nothing wrong, and at the prose check I'll ask whether to mention xian's 12-19 1.0 ruling at l113. Everything below still stands.
 - 12-19 insight "It's Not a Plan If You Don't Read It First": live, served check 13 of 13 new and 0 of 11 old, crossposts relayed, row distributed by Docs (fbf1742f32). Done.
