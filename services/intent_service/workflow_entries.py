@@ -779,6 +779,20 @@ async def run_create_todo_workflow(
             error_type="AuthenticationRequired",
         )
 
+    # Issue 2773, the narrow step (Arch, mail 01MAFYHTZPJNTZKT2DBK0B626W): the router
+    # named a create and gave no title. Write nothing, arm nothing, never fall to the
+    # regex extractor: say so and ask for the whole to-do in one message. Before any
+    # project lookup: there is no to-do to attach yet.
+    from services.intent_service import todo_no_title as _no_title
+
+    if _no_title.router_gave_no_title(intent_service.todo_handlers, intent):
+        logger.info("create_todo_no_title_from_router", session_id=session_id)
+        return IntentProcessingResult(
+            success=True,
+            message=_no_title.NO_TITLE_LINE,
+            intent_data={"category": category, "action": intent.action, "todo_created": False},
+        )
+
     # #2297 (Arch 11-06 11:13 (A)): the router's `project` arg, resolved against
     # the person's own active projects by exact name. No arg: unchanged below.
     project = None
