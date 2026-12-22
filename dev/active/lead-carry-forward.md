@@ -2,15 +2,17 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/21/2026-12-21-0636-lead-code-log.md`.
 
-## State on 12-21, night (after the 2769 promotion and close, the 2768 trace, and 2770 landed as measured)
+## State on 12-21, end of evening (after the second promotion, Web's served reads and the follow-up landing)
 
-**Served on beta: `a46e629f6a`** (promotion run 50951137645, 18:11 PT): it adds 2769 `78f060a449` and 2749 `d832f93772`. **2769 is closed** (Web's served read, CXO's PASS). 2749 stays open for 2582's staging measure.
+**Served on beta: `d1d8cff502`** (promotion run 50971402850, 20:25 PT; HOST's Promotion 81): 2770 `5980f2b171` and 2768 fix 2 `83a31850a9`. The 19:29 dispatch failed at the staging digest read and changed nothing.
 
-**On main, not promoted: 2770 `5980f2b171`** (landed as measured; no migration). Promote when Tests is green on it (run 50958312277 was in progress at this write): precheck read whole, inbox re-read, dispatch separately, tell HOST, then Web's served-read steps **checked against how the question is armed** before I send them. Issue 2770 stays open on `list my meetings at 3pm` (0 of 6).
+**2768 fix 2: served read PASS** (Web, CXO, Arch). **On main, not promoted: the sentence follow-up `aa5e2da594`** (no migration). First thing inside the window (07:00 PT): Tests green on main's head, precheck read whole, inbox re-read, dispatch separately, tell HOST; then Web's steps for the follow-up, checked in process first; then close 2768 per the skill, named-group road deferred by URL to issue 2750.
 
-**2768 fix 2:** landing squash `0d9ff4d812` in `../lead-2696` on `lead/2768-landing` (trailer `Arch-Review: 01MADTW48HNVYY2QDT1KYJQ005`). The full suite was running on it at this write (`/private/tmp/claude-501/s/864106691684/scratchpad/full2768.status` and `full2768.out`). If `exit=0` and 0 `^FAILED`: custody check, push, verify, landing mail to Arch (CXO, HOST, PPM, Web cc), issue comment. Then the follow-up CXO asked for (the same sentence in the complete and delete handlers).
+**2770: served, not read.** The lead-up `remind me … at 25:99` does not arm the time question on beta; a model answers it with a question nothing receives (issue 2776, mine). No trying wordings on beta (Arch). Tomorrow's first PLANNED: 2776's trace, candidate lead-ups, and the 2770 catalog candidate together; HOST's GO before any call.
 
-**Tomorrow's builds, in PPM's order:** 2770's catalog candidate (pass the open question to the consult; its own PLANNED), 2750's flip screen PLANNED, 2771's build and PLANNED, 2759 candidate A's corpus read PLANNED. HOST: today's Anthropic spend is $8.2459 of $15.00; a corpus read at $3.51 an arm is tomorrow's.
+**Issue 2775 is done on my side** (gotchas entry rewritten, `bc7afdc62c`); CIO closes it. A failed promotion dispatch is now a note in `main-ci-status`, not a red.
+
+**Tomorrow's builds, in PPM's order after the above:** 2750's flip screen PLANNED, 2771's build and PLANNED, 2759 candidate A's corpus read PLANNED; 2773 and 2774 where PPM places them; the unfiled `filter` finding (`show my to-dos due tomorrow` lists everything). Anthropic spend on 12-21: $8.2459 of $15.00.
 
 **Run 6 is finished: $4.7208 of $8.00** (ACTUALs 01MADBSXJZ8FRY70WSNZKXSENH, 01MADC473738TZQPSZWDX7XZ5Y, 01MADCZB47S689PMGAF652JEPD; HOST confirmed each ledger read; Anthropic $7.7434 on 12-21).
 - 2762 met every bar and landed.
@@ -34,6 +36,11 @@ Times, hashes and mail ids are from tool output in the session log `dev/2026/12/
 - Unchanged: group D count (xian via Exec); 2580 step 4; 2710, 2716, 2704 (12-24), 2703, 2683, 2676 (12-21); closes deferred on HOST's served reads (2653, 2640, 2643, 2661, 2647, 2610 item 1); 2139 is PPM's call.
 
 **Rules learned 12-21:**
+- A served-read lead-up is proven by a trace of the classifier's and router's readings, not by a harness that fixed the classifier. My 2770 steps flagged the gap and still cost Web two chats; next time the trace comes before the steps.
+- When main gains commits during my full suite, say so in the landing mail, show the files are disjoint, and run both sides' tests on the re-based commit before pushing.
+- A failed promotion dispatch that left beta unchanged turns `Fly deploy` red and, until issue 2775 lands, locks the precheck and code pushes. A `dev/` push starts no deploy; the red-main override is for a fix only. Recovery is in the gotchas file.
+- After a failed dispatch, the retry goes right after a staging deploy has concluded and `/health` shows its commit, and there is one retry, said in advance.
+- A `mail4.py send` is refused whenever new mail arrived; put the send in its own call after the inbox list, never chained behind an edit that assumes it went.
 - A probe of a live-routed handler sets the live set first. With none set, `run_clear_todos` resolves and then hands the turn to the older path, and I read that path's reply as the handler's (the "4 bound, 6 shown" claim I had to withdraw).
 - `mail4.py read` through a pipe does not count as a read: the ack is refused and the next send is held. Read plain, always.
 - A scripted edit that asserts one match and fails writes nothing; the tests then pass on the old code. Read the script's own output before reading the test line.
