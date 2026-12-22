@@ -4873,6 +4873,14 @@ async def handle_reminder_task_turn(
             claimed_action=consult.operation,
             confidence=consult.confidence,
         )
+        # Issue 2771 (CXO's ruling A, mail 01MAFE260G1FAES4ZH898CSY9G): the person
+        # asked for a reminder and then for something else, so the reply says the
+        # reminder was not saved, in the time question's words. The same mark; one
+        # function says it and returns before the release line, so no reply
+        # carries both.
+        from services.intent_service.released_question import note_reminder_not_saved
+
+        note_reminder_not_saved()
         return None
 
     if consult.outcome is ArmedReplyOutcome.CONFIRM:

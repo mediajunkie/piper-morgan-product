@@ -55,6 +55,9 @@ from tests.unit.services.intent_service.test_released_whole_turn_2746 import (  
 
 ASK = "show my to-dos"
 LIST_HEAD = "You have 3 open to-dos. Here they are:"
+# Issue 2770's line, CXO's words; ruling A says it on the task question's release too.
+NOT_SAVED_SENTENCE = "I haven't saved that reminder."
+NOT_SAVED_LINE = "I haven't saved that reminder. Nothing has been changed."
 
 
 def _consent_check():
@@ -142,7 +145,8 @@ async def test_a_list_on_the_reminders_task_question_is_the_operations_reply(
     """The task question asks the shared armed-turn consult and drops the answer with
     no mark. The drop marks the turn from the consult's own reading: the router is
     asked once about the message, not twice (Arch, mail 01MAFB47NRY622203PC22RJ40Z).
-    Declared READ: no line."""
+    CXO's ruling A (mail 01MAFE260G1FAES4ZH898CSY9G): the reply opens with the 2770
+    line, exact, then the list. It never also carries the release line."""
     monkeypatch.setenv(ENV, ARMING_SET)
     sid = f"sess-2771-{uuid4()}"
     asked = await _say(monkeypatch, service, sid, "remind me", action="create_reminder")
@@ -156,7 +160,8 @@ async def test_a_list_on_the_reminders_task_question_is_the_operations_reply(
 
     assert router.from_handler == [ASK]  # the question's consult; none at the drop
     assert router.from_consult == [ASK]
-    assert out.message.startswith(LIST_HEAD), out.message
+    assert out.message.startswith(f"{NOT_SAVED_LINE}\n\n{LIST_HEAD}"), out.message
+    assert out.message.count(NOT_SAVED_SENTENCE) == 1
     assert LINE not in out.message
     assert model.calls == 0
     assert _open(armed) is None
@@ -184,7 +189,7 @@ async def test_without_the_consults_reading_the_drop_asks_the_router_again(
     out = await _ask(armed, monkeypatch, router)
 
     assert router.from_handler == [ASK, ASK]
-    assert out.message.startswith(LIST_HEAD), out.message
+    assert out.message.startswith(f"{NOT_SAVED_LINE}\n\n{LIST_HEAD}"), out.message
 
 
 @pytest.mark.asyncio
@@ -204,6 +209,13 @@ async def test_a_write_the_consult_named_is_not_marked_and_not_read_again(
     assert router.from_consult == []
     assert rq.read_claimed_this_turn() is False
     assert not out.message.startswith(LIST_HEAD)
+    # Ruling A: the release says the 2770 line once and never the release line. Here
+    # the fixed classifier sends the message to the conversation model, which changes
+    # nothing, so the line is whole. (The first-sentence-only case, a turn that wrote
+    # or left something armed, is the same function's and is pinned with issue 2770.)
+    assert out.message.startswith(f"{NOT_SAVED_LINE}\n\n"), out.message
+    assert out.message.count(NOT_SAVED_SENTENCE) == 1
+    assert LINE not in out.message
 
 
 def test_the_consults_reading_lasts_one_turn():
