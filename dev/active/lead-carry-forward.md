@@ -2,15 +2,17 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/21/2026-12-21-0636-lead-code-log.md`.
 
-## State on 12-21, night (after the 2769 promotion and close, the 2768 trace, and 2770 landed as measured)
+## State on 12-21, late (after the second promotion of the night)
 
-**Served on beta: `a46e629f6a`** (promotion run 50951137645, 18:11 PT): it adds 2769 `78f060a449` and 2749 `d832f93772`. **2769 is closed** (Web's served read, CXO's PASS). 2749 stays open for 2582's staging measure.
+**Served on beta: `d1d8cff502`** (promotion run 50971402850, 20:25 PT): it adds 2770 `5980f2b171` and 2768 fix 2 `83a31850a9`. No migration. The 19:29 dispatch (run 50963460092) failed at the staging digest read and changed nothing; its cause is unknown.
 
-**On main, not promoted: 2770 `5980f2b171`** (landed as measured; no migration). Promote when Tests is green on it (run 50958312277 was in progress at this write): precheck read whole, inbox re-read, dispatch separately, tell HOST, then Web's served-read steps **checked against how the question is armed** before I send them. Issue 2770 stays open on `list my meetings at 3pm` (0 of 6).
+**Waiting on Web's served read** for both (steps 01MADZZ7JQF0GJ7N71ZK22RPAB), then CXO's. 2768 closes after it (skill `close-issue-properly`); 2770 stays open on `list my meetings at 3pm`. 2769 is closed. 2749 stays open for 2582's staging measure.
 
-**2768 fix 2:** landing squash `0d9ff4d812` in `../lead-2696` on `lead/2768-landing` (trailer `Arch-Review: 01MADTW48HNVYY2QDT1KYJQ005`). The full suite was running on it at this write (`/private/tmp/claude-501/s/864106691684/scratchpad/full2768.status` and `full2768.out`). If `exit=0` and 0 `^FAILED`: custody check, push, verify, landing mail to Arch (CXO, HOST, PPM, Web cc), issue comment. Then the follow-up CXO asked for (the same sentence in the complete and delete handlers).
+**The sentence follow-up** (complete and delete handlers, CXO's fallback): landing squash `faae709501` on `lead/2768-sentence-landing` in `../lead-2730`, `Arch-Review: 01MADZ4VKP7K53CBHZZ2WPKP7X`. Full suite was running at this write: read `/private/tmp/claude-501/s/864106691684/scratchpad/full3.status` and `full3.out`. If `exit=0`, 0 `^FAILED`, `mypy=0`: re-base onto main by cherry-pick into a fresh branch if main moved, custody check, push, verify, landing mail to Arch (CXO, HOST, PPM cc), comment on issue 2768. It then needs a promotion of its own.
 
-**Tomorrow's builds, in PPM's order:** 2770's catalog candidate (pass the open question to the consult; its own PLANNED), 2750's flip screen PLANNED, 2771's build and PLANNED, 2759 candidate A's corpus read PLANNED. HOST: today's Anthropic spend is $8.2459 of $15.00; a corpus read at $3.51 an arm is tomorrow's.
+**Issue 2775** (a failed dispatch locks the gate) is CIO's; two branches land after 21:00 PT. I rewrite the gotchas entry's second half when CIO says the gate change is on main.
+
+**Tomorrow's builds, in PPM's order:** 2770's catalog candidate (pass the open question to the consult; its own PLANNED), 2750's flip screen PLANNED, 2771's build and PLANNED, 2759 candidate A's corpus read PLANNED; 2773 and 2774 where PPM places them. HOST: today's Anthropic spend is $8.2459 of $15.00; a corpus read at $3.51 an arm is tomorrow's.
 
 **Run 6 is finished: $4.7208 of $8.00** (ACTUALs 01MADBSXJZ8FRY70WSNZKXSENH, 01MADC473738TZQPSZWDX7XZ5Y, 01MADCZB47S689PMGAF652JEPD; HOST confirmed each ledger read; Anthropic $7.7434 on 12-21).
 - 2762 met every bar and landed.
@@ -34,6 +36,9 @@ Times, hashes and mail ids are from tool output in the session log `dev/2026/12/
 - Unchanged: group D count (xian via Exec); 2580 step 4; 2710, 2716, 2704 (12-24), 2703, 2683, 2676 (12-21); closes deferred on HOST's served reads (2653, 2640, 2643, 2661, 2647, 2610 item 1); 2139 is PPM's call.
 
 **Rules learned 12-21:**
+- A failed promotion dispatch that left beta unchanged turns `Fly deploy` red and, until issue 2775 lands, locks the precheck and code pushes. A `dev/` push starts no deploy; the red-main override is for a fix only. Recovery is in the gotchas file.
+- After a failed dispatch, the retry goes right after a staging deploy has concluded and `/health` shows its commit, and there is one retry, said in advance.
+- A `mail4.py send` is refused whenever new mail arrived; put the send in its own call after the inbox list, never chained behind an edit that assumes it went.
 - A probe of a live-routed handler sets the live set first. With none set, `run_clear_todos` resolves and then hands the turn to the older path, and I read that path's reply as the handler's (the "4 bound, 6 shown" claim I had to withdraw).
 - `mail4.py read` through a pipe does not count as a read: the ack is refused and the next send is held. Read plain, always.
 - A scripted edit that asserts one match and fails writes nothing; the tests then pass on the old code. Read the script's own output before reading the test line.
