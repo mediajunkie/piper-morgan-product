@@ -2,13 +2,15 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/21/2026-12-21-0636-lead-code-log.md`.
 
-## State on 12-21, evening (after 2749 landed, three closes and the 2769 build)
+## State on 12-21, night (after the 2769 promotion and close, the 2768 trace, and 2770 landed as measured)
 
-**Served on beta: `8f6833ff10`** (promotion run 50928778019, 15:48 PT): it carries 2757 `7004774b41`, 2761 `ff47bf562d` and 2762 `05214194f1`; all three were read served by Web and are closed. **On main, not promoted: 2749 `d832f93772`** (no reply changes; rides the next promotion; no served read needed).
+**Served on beta: `a46e629f6a`** (promotion run 50951137645, 18:11 PT): it adds 2769 `78f060a449` and 2749 `d832f93772`. **2769 is closed** (Web's served read, CXO's PASS). 2749 stays open for 2582's staging measure.
 
-**2769 landed as `78f060a449`** (measured 6 of 6 on both rows; ACTUAL and landing mail 01MADP9EVD8QTHGP5TN70C1K1H). **On main, not promoted: 2769 and 2749.** Next: precheck when Tests is green on the head, dispatch, tell HOST, then tell Web beta serves it (the read is described in that mail). **2771** is the central read Arch ruled (design note first, after 2770). **2772**: reproduce offline.
+**On main, not promoted: 2770 `5980f2b171`** (landed as measured; no migration). Promote when Tests is green on it (run 50958312277 was in progress at this write): precheck read whole, inbox re-read, dispatch separately, tell HOST, then Web's served-read steps **checked against how the question is armed** before I send them. Issue 2770 stays open on `list my meetings at 3pm` (0 of 6).
 
-**2768 (not started):** trace the router's operation and targets for `clear my to-dos` and `clear the call mom todos` (a paid read: its own PLANNED, first wake on 12-22); CXO rules any new sentence before landing. **2770:** reproduce offline first.
+**2768 fix 2:** landing squash `0d9ff4d812` in `../lead-2696` on `lead/2768-landing` (trailer `Arch-Review: 01MADTW48HNVYY2QDT1KYJQ005`). The full suite was running on it at this write (`/private/tmp/claude-501/s/864106691684/scratchpad/full2768.status` and `full2768.out`). If `exit=0` and 0 `^FAILED`: custody check, push, verify, landing mail to Arch (CXO, HOST, PPM, Web cc), issue comment. Then the follow-up CXO asked for (the same sentence in the complete and delete handlers).
+
+**Tomorrow's builds, in PPM's order:** 2770's catalog candidate (pass the open question to the consult; its own PLANNED), 2750's flip screen PLANNED, 2771's build and PLANNED, 2759 candidate A's corpus read PLANNED. HOST: today's Anthropic spend is $8.2459 of $15.00; a corpus read at $3.51 an arm is tomorrow's.
 
 **Run 6 is finished: $4.7208 of $8.00** (ACTUALs 01MADBSXJZ8FRY70WSNZKXSENH, 01MADC473738TZQPSZWDX7XZ5Y, 01MADCZB47S689PMGAF652JEPD; HOST confirmed each ledger read; Anthropic $7.7434 on 12-21).
 - 2762 met every bar and landed.
@@ -32,6 +34,10 @@ Times, hashes and mail ids are from tool output in the session log `dev/2026/12/
 - Unchanged: group D count (xian via Exec); 2580 step 4; 2710, 2716, 2704 (12-24), 2703, 2683, 2676 (12-21); closes deferred on HOST's served reads (2653, 2640, 2643, 2661, 2647, 2610 item 1); 2139 is PPM's call.
 
 **Rules learned 12-21:**
+- A probe of a live-routed handler sets the live set first. With none set, `run_clear_todos` resolves and then hands the turn to the older path, and I read that path's reply as the handler's (the "4 bound, 6 shown" claim I had to withdraw).
+- `mail4.py read` through a pipe does not count as a read: the ack is refused and the next send is held. Read plain, always.
+- A scripted edit that asserts one match and fails writes nothing; the tests then pass on the old code. Read the script's own output before reading the test line.
+- When a measured row misses, report the row and stop: the bar and the landing are Arch's. On 2770 the landing went ahead by a named exception because no row was worse than main.
 - A served-read ask names how each question is armed only after I have armed it that way myself (in process at least). On 12-21 I wrote that `clear my to-dos` arms the verb question; it does not on beta.
 - Before adding a call to a function, grep the tests for source pins on it (`git grep -n "<function name>(" -- tests`): two source pins fixed where `read_op_claims_turn` may be called and I found each by a failed 8-minute run.
 - A fix for one question kind covers one handler. Two handlers can ask the same-looking question (`clear_todos`' and `reminder_clear`'s verb questions); check the pending record's marker before saying which one a chat reached.
