@@ -858,23 +858,65 @@ _TIME_SIGNAL_RE = None  # compiled lazily — needs TodoIntentHandlers._TIME_EXP
 _TIME_ANSWER_OPERATIONS = frozenset({"create_reminder"})
 
 
-async def _time_answer_is_another_operation(
-    text: str, session_id: Optional[str], principal, intent_service
-) -> bool:
-    """Issue 2770 (Arch's rule, mail 01MADPM2PCF7E1JRC87DW1GKG0). Called only for a
-    message that carries a time word AND is command-shaped. Asks the shared armed-turn
-    consult what the message is:
+def _time_question_summary(pending_offer: dict) -> Optional[str]:
+    """Issue 2770 (Arch's design note, mail 01MADT4QVS8ZY5ZP8YNGT1NSPK): the one
+    code-held line that tells the router a reminder is waiting for its time, built
+    from the armed record's own summary (``set a reminder for "<task>"``). Without
+    it the router read "set it for 3pm" and "list my meetings at 3pm" alike as
+    fragments with nothing open, and answered CLARIFY for both. Data, with no
+    instruction around it. None when the record holds no summary: the consult is
+    then stateless, as before."""
+    payload = (pending_offer or {}).get("pending_action") or {}
+    summary = payload.get("summary")
+    if not isinstance(summary, str) or not summary.strip():
+        return None
+    return f"{summary.strip()}; waiting for the time"
 
-    - no concrete operation (none, clarify, refused, an error, under the threshold), or
-      the reminder's own operation: ``False``, and the time binds as before
-      ("set it for 3pm", "make it tomorrow at 9");
-    - any other operation at or above the threshold, read or write: ``True``. Nothing
-      is saved and the message is routed normally, where a write meets its own confirm.
+
+# Issue 2770, the end state (Arch's rulings, mail 01MAF8FGDG8N5V6GFTTGMZTYAP): what the
+# router's reading of a command-shaped message with a time word means for the pending
+# reminder.
+TIME_READ_SAVE = "save"
+TIME_READ_RELEASE = "release"
+TIME_READ_REASK = "reask"
+
+# The detail sentence of the re-ask said when the reading was not a positive one. CXO's
+# words (mail 01MAF8SACAXHM8QV9GXFR59XBS): the same sentence for every such reading,
+# never a time label or a parsed time (nothing was converted), inside the existing
+# ``_time_reask`` frame with its tail unchanged (issue 2779 carries the tail). The task
+# is shown as the person wrote it, cut at ``TIME_UNSURE_TASK_CHARS`` then "…".
+TIME_UNSURE_DETAIL = "I wasn't sure that was the time for it."
+TIME_UNSURE_TASK_CHARS = 60
+
+
+async def _read_command_shaped_time_answer(
+    text: str,
+    session_id: Optional[str],
+    principal,
+    intent_service,
+    pending_offer_summary: Optional[str] = None,
+) -> str:
+    """Issue 2770 (Arch's rule, mail 01MADPM2PCF7E1JRC87DW1GKG0; the end state, mail
+    01MAF8FGDG8N5V6GFTTGMZTYAP). Called only for a message that carries a time word AND
+    is command-shaped. Asks the shared armed-turn consult, shown the one line that says
+    a reminder is waiting for its time, what the message is:
+
+    - ``create_reminder`` at or above the threshold: ``TIME_READ_SAVE``. The one
+      positive reading that the message answers the question ("set it for 3pm").
+    - any other operation at or above the threshold, read or write:
+      ``TIME_READ_RELEASE``. Nothing is saved and the message is routed normally,
+      where a write meets its own confirm.
+    - everything else (``none``, ``clarify``, any operation under the threshold,
+      ``create_reminder`` included, a refusal, an error): ``TIME_READ_REASK``. Nothing
+      is saved and the time question is asked again, armed. Until this rule those
+      readings fell through to a save, which is a write on uncertain meaning (measured
+      2026-12-22: ``create a to-do for tomorrow`` read ``create_todo`` at 0.75 and the
+      reminder was saved 6 of 6).
 
     A released turn is marked so the reply says the reminder was not saved (CXO's
     line), and marked for the live consult only when the operation is a registered
     READ. A message that is not command-shaped never reaches this function, so the
-    ordinary answer costs no router call."""
+    ordinary answer costs no router call and binds on the parse."""
     from services.intent_service.armed_turn_consult import (
         ArmedReplyOutcome,
         classify_armed_reply,
@@ -890,18 +932,27 @@ async def _time_answer_is_another_operation(
         session_id=session_id,
         intent_service=intent_service,
         answering_operations=_TIME_ANSWER_OPERATIONS,
+        pending_offer_summary=pending_offer_summary,
     )
-    if consult.outcome is not ArmedReplyOutcome.RELEASE:
-        return False
+    if consult.outcome is ArmedReplyOutcome.RELEASE:
+        logger.info(
+            "reminder_time_question_other_operation_released",
+            session_id=session_id,
+            claimed_action=consult.operation,
+            confidence=consult.confidence,
+        )
+        note_reminder_not_saved()
+        note_read_claimed(consult.operation)
+        return TIME_READ_RELEASE
+    if consult.outcome is ArmedReplyOutcome.BIND and consult.operation in _TIME_ANSWER_OPERATIONS:
+        return TIME_READ_SAVE
     logger.info(
-        "reminder_time_question_other_operation_released",
+        "reminder_time_question_reading_not_positive",
         session_id=session_id,
-        claimed_action=consult.operation,
-        confidence=consult.confidence,
+        consult_outcome=consult.outcome.value,
+        reason=consult.reason,
     )
-    note_reminder_not_saved()
-    note_read_claimed(consult.operation)
-    return True
+    return TIME_READ_REASK
 
 
 def _has_time_signal(message: str) -> bool:
@@ -4371,16 +4422,34 @@ async def handle_reminder_time_turn(
 
     # Issue 2770: a time word inside a command-shaped message ("show my calendar for
     # tomorrow") was bound as the answer and the pending reminder saved. On that
-    # overlap only, the router says whether the message is another operation.
+    # overlap only, the router says what the message is, and the reminder is saved
+    # only when it reads the message as the reminder's own answer.
     if (
         _has_time_signal(text)
         and verdict is not AcceptanceVerdict.ACCEPT
         and is_command_shaped(text)
-        and await _time_answer_is_another_operation(
-            text, session_id, user_id or offer_user, intent_service
-        )
     ):
-        return None
+        reading = await _read_command_shaped_time_answer(
+            text,
+            session_id,
+            user_id or offer_user,
+            intent_service,
+            pending_offer_summary=_time_question_summary(pending_offer),
+        )
+        if reading == TIME_READ_RELEASE:
+            return None
+        if reading == TIME_READ_REASK:
+            rearmed = _rearm_time_question(intent_service, session_id, user_id, pending_offer)
+            logger.info(
+                "reminder_time_question_unsure_reasked",
+                session_id=session_id,
+                rearmed=rearmed,
+            )
+            # ask-census: armed-in-turn via _rearm_time_question
+            shown = task_text
+            if len(shown) > TIME_UNSURE_TASK_CHARS:
+                shown = shown[:TIME_UNSURE_TASK_CHARS] + "…"
+            return _time_reask(shown, TIME_UNSURE_DETAIL, rearmed)
 
     if _has_time_signal(text):
         # #1572: the answer's time binds on the USER'S clock when known —

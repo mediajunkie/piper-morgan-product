@@ -93,8 +93,9 @@ it read ``update_issue`` with the title 10 of 10
 (``dev/2026/12/02/2496-armed-summary/router-read-carrier-summary.md``). This is bounded,
 legible state, not history (D4's purpose). It is rendered as data, with no
 instruction around it. Permission does not move: the carrier still decides
-what to do with the router's operation and args against its own record. Only
-the drafted-issue title consult passes it. Extending it to another carrier
+what to do with the router's operation and args against its own record. Two
+carriers pass it: the drafted-issue title consult, and the reminder's time
+question (issue 2770, its own measured read). Extending it to another carrier
 needs its own measured read; at three carriers it is an ADR-078 amendment.
 
 NO LIVE-CATEGORIES GATE, DELIBERATELY. ``consult_inversion_live`` and
