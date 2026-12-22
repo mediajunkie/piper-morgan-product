@@ -241,6 +241,14 @@ ROWS = [
     ("clear-todos-verb/mark-them-done", "clear todos verb", "mark them done"),
     ("clear-todos-verb/never-mind", "clear todos verb", "never mind"),
     ("clear-todos-verb/thanks-thats-helpful", "clear todos verb", "thanks, that's helpful"),
+    # CXO and PPM (mails 01MAG1KQJTR3Z2QCZEZ1DX7ARV, 01MAG1N2Z2AWCCQ21ARSMN5R56): the
+    # three corpus phrases the router reads as clear_todos are all about reminders, so
+    # one reminder row: three due reminders, listed, then the corpus's own phrase.
+    (
+        "reminder-list/clear-the-first-two-reminders",
+        "reminder list",
+        "clear the first two reminders",
+    ),
 ]
 NOT_SAVED_SENTENCE = "I haven't saved that reminder."
 NOT_SAVED_LINE = "I haven't saved that reminder. Nothing has been changed."
@@ -302,6 +310,13 @@ DRY_ANSWERS = {
     "complete 1": ("operation", "complete_todo", 0.95, {"targets": ["1"]}),
     "delete 1": ("operation", "delete_todo", 0.95, {"targets": ["1"]}),
     "mark them done": ("operation", "complete_todo", 0.9, {}),
+    # The router's reading in the 2026-12-21 corpus read (both reads, 0.95).
+    "clear the first two reminders": (
+        "operation",
+        "clear_todos",
+        0.95,
+        {"targets": ["1", "2"]},
+    ),
     "the newest one": ("clarify", None, 0.95),
     "what's the oldest one?": ("clarify", None, 0.95),
     "delete all of them": ("clarify", None, 0.3),
@@ -345,6 +360,8 @@ class _Store:
     # The clear pick's list (the unit harness's): four "call mom", one of them long
     # overdue, and two "call mom tomorrow".
     CLEAR_TITLES = ("call mom",) * 4 + ("call mom tomorrow",) * 2
+    # Issue 2750's reminder row: three reminders, all due.
+    REMINDER_TITLES = ("call the dentist", "review the beta notes", "send the invites")
 
     def __init__(self, kind=None):
         from datetime import datetime, timezone
@@ -373,6 +390,19 @@ class _Store:
                     due_date=d,
                 )
                 for t, d in zip(self.CLEAR_TITLES, dues)
+            ]
+        elif kind == "reminder list":
+            due = datetime(2020, 12, 19, tzinfo=timezone.utc)
+            self.todos = [
+                Todo(
+                    id=str(uuid4()),
+                    text=t,
+                    priority="medium",
+                    status="pending",
+                    completed=False,
+                    reminder_date=due,
+                )
+                for t in self.REMINDER_TITLES
             ]
         else:
             self.todos = [
@@ -719,6 +749,9 @@ async def _lead_up(kind, switch, service, sid, store=None):
         if kind.endswith("missed"):
             again = await miss("the overdue one")
             assert again.startswith("I didn't catch that as an answer"), again
+    elif kind == "reminder list":
+        shown = await say("show my reminders", "list_reminders_query", IntentCategory.QUERY)
+        assert "call the dentist" in shown and "send the invites" in shown, shown
     elif kind == "clear todos verb":
         # Issue 2750: clear_todos' OWN verb question (``clear_todos_resolver``), the
         # one a dispatched clear arms. The lead-up names clear_todos with a fixed
