@@ -2551,3 +2551,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2773	OPEN	Production	PROD-CONVO - Conversation Reliability	'create a to-do for tomorrow' saves a to-do titled 'for tomorrow' (code takes leftover words as the title)	UX,owner:lead		
 2774	OPEN	Production	PROD-CONVO - Conversation Reliability	A reminder's reply can label a time 'UTC' that was never converted; a person with no stored zone is never asked	UX,owner:lead		
 2775	OPEN	Production	PROD-INFRA - Infra & Security Hardening	A failed promotion dispatch turns main's deploy status red and locks both the promote precheck and code pushes	owner:cio		
+2776	OPEN	Production	PROD-CONVO - Conversation Reliability	An invalid reminder time gets a model-written question that nothing is armed to receive ('remind me … at 25:99')	UX,owner:lead		
+2777	OPEN	Production	PROD-CONVO - Conversation Reliability	'show my to-dos due tomorrow' lists every open to-do: the router's filter is not applied or acknowledged (harness run, not exercised served)	UX,owner:lead		
