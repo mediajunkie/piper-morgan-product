@@ -2538,9 +2538,10 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2758	CLOSED	Production	PROD-CONVO - Conversation Reliability	Capped delete list repeats grouped rows and gives two lines the same number	UX,owner:lead		COMPLETED
 2759	OPEN	Production	PROD-CONVO - Conversation Reliability	'what is still open?' routes to the GitHub issues list, even right after a to-do list is shown	UX,owner:lead		
 2760	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	OpenAI: 'set my limit to 100' reaches the spend-cap change 2 of 6 (2547 candidate A's open cell)	owner:lead		
-2761	OPEN	Production	PROD-CONVO - Conversation Reliability	Grouped delete confirm answered 'no' says 'the to-do' for a group of copies	UX,owner:lead		
-2762	OPEN	Production	PROD-CONVO - Conversation Reliability	After a shown list, 'delete all of them' gets a count, not the one-at-a-time delete list (split from 2752)	owner:lead		
+2761	CLOSED	Production	PROD-CONVO - Conversation Reliability	Grouped delete confirm answered 'no' says 'the to-do' for a group of copies	UX,owner:lead		COMPLETED
+2762	CLOSED	Production	PROD-CONVO - Conversation Reliability	After a shown list, 'delete all of them' gets a count, not the one-at-a-time delete list (split from 2752)	owner:lead		COMPLETED
 2763	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Chat says it can't see the person's own spending limit or spend, though Settings shows both	UX,owner:cxo		
 2764	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Served read: Slack's spending-limit lines reach the sender only (moved from 2547)	owner:cxo		
 2765	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Served read: one turn at the spending limit on an OpenAI account shows the first form (moved from 2547)	owner:cxo		
 2768	OPEN	Production	PROD-CONVO - Conversation Reliability	'clear my to-dos' says 'Nothing matched after the exceptions' when no exception was given, and never opens clear's verb question	UX,owner:lead		
+2769	OPEN	Production	PROD-CONVO - Conversation Reliability	show my to-dos on clear's first-clear verb question (reminder_clear) is still written by the model; the command-shaped exit asks no router read	owner:lead		
