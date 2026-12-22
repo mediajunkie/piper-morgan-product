@@ -103,6 +103,9 @@ ROWS = [
     # first message over the clear pick's six rows; nothing before it.
     ("fresh-clear/clear-my-to-dos", "fresh clear", "clear my to-dos"),
     ("fresh-clear/clear-the-call-mom-todos", "fresh clear", "clear the call mom todos"),
+    # Arch (mail 01MADPM9BH1RGSC941442M3NBB): the whole list named with "all", to tell
+    # the router's reading of "my to-dos" from how the targets path resolves it.
+    ("fresh-clear/clear-all-my-to-dos", "fresh clear", "clear all my to-dos"),
 ]
 # An upper count of model calls a measured turn can make: the handler's own read of the
 # answer, the consult, the classifier, the list turn's selector, the floor (the router
