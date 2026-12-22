@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -10,7 +10,13 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
-**Now (12-21 STOP, 22:07 fire).** Main green (14 of 14); mail 0; owed 0.
+**Now (12-22 START, 10:07 fire; mail wake 00:06 before it).** Main green (14 of 14); mail 0; owed 0; 0 NOT ARMED.
+- **2608 interim read sent** (Exec 01MAECQHAR, 00:08): (b) about 30 wakes a day avoided across the fleet (upper bound; 278 lone holds in 9.4 days); (a) on CIO can't be separated from a fleet-wide context drop (Exec, Lead and HOST also went to 0 wakes over 400k, without restarts; cause unverified); nothing lost across restarts; 9 of 10 nights restarted, 12-15 WAIT by design.
+- **Fleet step:** Pard's memo says it stalled on CIO's word, which nobody carried. CIO's word: hold to the Mon 12-28 after-read (Pard `0edadbada7`; Exec 01MAFF321R). Remote Control cost to xian still unmet. All 9 restarted sessions served Opus 5.5.
+- **Mon 12-28 START:** the 2608 after-read (CIO against the seats that aren't restarted, same windowed method; repeat the served-model check) and numbers-trial week three.
+- Two audit candidates added to row 8q (gate on an uncarried word; pilot without a control).
+
+**Earlier (12-21 STOP, 22:07 fire).** Main green (14 of 14); mail 0; owed 0.
 - **Landed today:** board skills read Epic and Sprint by field ID (`85ec9fbb35`, `577c344b8e`); no-verify counter sped up (`6d3e3f1734`); numbers matcher week two (`48550a9f91`, week three started 10:52; count at the Mon 12-28 START against Arch's bar); 2775 (`254cd25cf5` digest step names its case; `48e8b190e2` a failed promotion dispatch is a note, not a red main).
 - **Closed today:** 2649, 2603, 2775 (all with description, comment, close; 2775 board Done).
 - **Watch:** the next real failed promotion dispatch is the first live test of 2775's note and named case.
