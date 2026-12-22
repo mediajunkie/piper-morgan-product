@@ -368,10 +368,13 @@ jobs:
           # started machine's image_ref.digest, not the tag. A tag is a name the registry resolves at
           # pull time (two promotions failed "manifest unknown" on one); a digest is the image. A
           # machine with no digest, or machines that disagree, print "" and refuse here.
+          # 2775 (2026-12-21): the reader names which refusing case it hit on stderr, so the
+          # error says which one without a Fly read. Still fails closed on every one of them.
           ref="$(flyctl status --app piper-morgan-staging --json \
-                 | python3 scripts/read_staging_image_digest.py)"
+                 | python3 scripts/read_staging_image_digest.py 2> "$RUNNER_TEMP/digest-why")"
           if [ -z "$ref" ]; then
-            echo "::error title=No staging image::Could not read one image digest from piper-morgan-staging's started machines (none, a roll in progress, or no image_ref.digest in flyctl's machine JSON)."
+            why="$(cat "$RUNNER_TEMP/digest-why" 2>/dev/null)"
+            echo "::error title=No staging image::Could not read one image digest from piper-morgan-staging's started machines: ${why:-no reason printed}."
             exit 1
           fi
           # CAPTURE THE SHA HERE, ONCE (Arch review, 2026-09-29). It is used twice below -- for the
