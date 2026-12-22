@@ -4260,8 +4260,11 @@ class TodoIntentHandlers:
 
 # #1665: the re-ask turns' open question — one constant, embedded in the
 # re-ask reply AND stored on the re-armed record (same string, no drift).
+# Issue 2779 (CXO): the exit is ``never mind``, the word the other to-do and
+# reminder questions teach. ``no`` still declines; it is just not the word taught.
 _TIME_REASK_TAIL = (
-    "Tell me when (for example: 'at 3pm tomorrow' or 'in 2 hours'), " "or say 'no' to drop it."
+    "Tell me when (for example: 'at 3pm tomorrow' or 'in 2 hours'), "
+    "or say 'never mind' to drop it."
 )
 
 
@@ -4599,7 +4602,7 @@ async def run_clarify_reminder_time_workflow(
 # re-ask reply AND stored on the re-armed record (same string, no drift).
 _TASK_REASK_TAIL = (
     "Tell me what the reminder should say (for example: "
-    "'review the beta notes'), or say 'no' to drop it."
+    "'review the beta notes'), or say 'never mind' to drop it."  # issue 2779
 )
 
 
