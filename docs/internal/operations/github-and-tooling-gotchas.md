@@ -345,3 +345,21 @@ The gates read the tree on disk, as the smoke does: an untracked file under `scr
 **To scan the whole history again** (a full clone, gitleaks 8.30.1): `gitleaks git . --redact --no-banner --log-opts="origin/main"`. It should report nothing; anything it reports is new since 2026-12-08.
 
 **Known limit:** a value introduced only in a merge commit's conflict resolution is not seen. The staged credential scan on each seat stays; this adds the server side and the history.
+
+## A failed promotion dispatch turns `Fly deploy` red, and that locks the precheck and code pushes (Lead, 2026-12-21, issue 2775)
+
+A promotion dispatch that stops before it changes beta (a gate refusal inside the workflow, a failed staging image read, a Fly outage) is still a completed `Fly deploy` run on main with conclusion `failure`. Until a later `Fly deploy` run succeeds:
+
+- `scripts/main-ci-status.sh` counts it as one red workflow.
+- `scripts/promote_precheck.sh` reads NOT READY on that line, so a second dispatch has no READY to stand on.
+- The pre-push red-main stop refuses every code push to main.
+
+What does and does not clear it:
+
+- A push that touches only `dev/`, `mailboxes/`, `tests/` or the other ignored paths in `fly-deploy.yml` starts no deploy run, so it clears nothing.
+- A push that touches the image and is not code (a file under `docs/`, for one) is not refused, starts a staging deploy, and a green one clears the red.
+- `PIPER_RED_MAIN_FIX` is for a push that fixes the red. A landing that happens to be ready is not that, and does not use it.
+
+Check beta's `/health` first. If it still shows the previous commit, healthy, the grant's paragraph "A dispatch that leaves alpha unchanged is not a promotion and has not gone wrong" applies: tell HOST, find or wait out the cause, and dispatch again inside the window once the precheck reads READY.
+
+Whether a failed dispatch should count as a red main at all is open in issue 2775.
