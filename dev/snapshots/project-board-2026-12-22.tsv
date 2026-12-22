@@ -2545,7 +2545,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2765	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Served read: one turn at the spending limit on an OpenAI account shows the first form (moved from 2547)	owner:cxo		
 2768	CLOSED	Production	PROD-CONVO - Conversation Reliability	'clear my to-dos' says 'Nothing matched after the exceptions' when no exception was given, and never opens clear's verb question	UX,owner:lead		COMPLETED
 2769	CLOSED	Production	PROD-CONVO - Conversation Reliability	show my to-dos on clear's first-clear verb question (reminder_clear) is still written by the model; the command-shaped exit asks no router read	owner:lead		COMPLETED
-2770	OPEN	Production	PROD-CONVO - Conversation Reliability	A reminder's 'when?' question may read a time word inside an unrelated command as its answer (from source, not exercised)	owner:lead		
+2770	CLOSED	Production	PROD-CONVO - Conversation Reliability	A reminder's 'when?' question may read a time word inside an unrelated command as its answer (from source, not exercised)	owner:lead		COMPLETED
 2771	OPEN	Production	PROD-CONVO - Conversation Reliability	One router read where a pending question is dropped, in place of a mark per question kind (26 of 34 kinds drop unmarked)	owner:lead		
 2772	OPEN	Production	PROD-CONVO - Conversation Reliability	The first-clear verb question re-asks without limit on answers it cannot read (from source, not exercised)	owner:lead		
 2773	OPEN	Production	PROD-CONVO - Conversation Reliability	'create a to-do for tomorrow' saves a to-do titled 'for tomorrow' (code takes leftover words as the title)	UX,owner:lead		
