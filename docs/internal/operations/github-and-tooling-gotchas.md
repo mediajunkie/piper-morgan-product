@@ -346,20 +346,21 @@ The gates read the tree on disk, as the smoke does: an untracked file under `scr
 
 **Known limit:** a value introduced only in a merge commit's conflict resolution is not seen. The staged credential scan on each seat stays; this adds the server side and the history.
 
-## A failed promotion dispatch turns `Fly deploy` red, and that locks the precheck and code pushes (Lead, 2026-12-21, issue 2775)
+## A failed promotion dispatch is a note, not a red main (Lead, 2026-12-21, issue 2775; rewritten the same night after CIO's fix landed)
 
-A promotion dispatch that stops before it changes beta (a gate refusal inside the workflow, a failed staging image read, a Fly outage) is still a completed `Fly deploy` run on main with conclusion `failure`. Until a later `Fly deploy` run succeeds:
+**How it reads now** (`48e8b190e2`, CIO; HOST's custody read and Arch's code read are in its trailers):
 
-- `scripts/main-ci-status.sh` counts it as one red workflow.
-- `scripts/promote_precheck.sh` reads NOT READY on that line, so a second dispatch has no READY to stand on.
-- The pre-push red-main stop refuses every code push to main.
+- `scripts/main-ci-status.sh` takes `Fly deploy`'s verdict from its **push** runs only. If the latest completed promotion dispatch failed, the same line ends `; last promotion dispatch FAILED <time> (run N), not counted red (2775)`.
+- So a failed dispatch locks nothing. `scripts/promote_precheck.sh` prints it as `ok note, not a block`, and the pre-push red-main stop does not refuse code pushes because of it. Nobody needs to clear anything, and no seat reaches for `PIPER_RED_MAIN_FIX`.
+- The precheck's other lines still block, and they are what catches a promotion that failed after changing something: beta healthy and quiet for 30 minutes, staging parity, no migration between beta and staging. The note never replaces them.
+- Only `fly-deploy.yml` is read this way. A failed dispatch of any other workflow still counts red. With dispatches only and no push run, the line reads UNMEASURED, never green.
+- A successful promotion dispatch does **not** turn a red push deploy green. Only a later green push deploy does.
 
-What does and does not clear it:
+**What keeps the old rule:** a red from a failed **push** deploy (the staging deploy after a push to main). Its owner is the seat whose push it was. That seat fixes the cause; `PIPER_RED_MAIN_FIX` is for the push that carries that fix and nothing else. A landing that happens to be ready waits for green.
 
-- A push that touches only `dev/`, `mailboxes/`, `tests/` or the other ignored paths in `fly-deploy.yml` starts no deploy run, so it clears nothing.
-- A push that touches the image and is not code (a file under `docs/`, for one) is not refused, starts a staging deploy, and a green one clears the red.
-- `PIPER_RED_MAIN_FIX` is for a push that fixes the red. A landing that happens to be ready is not that, and does not use it.
+**After a failed dispatch:**
 
-Check beta's `/health` first. If it still shows the previous commit, healthy, the grant's paragraph "A dispatch that leaves alpha unchanged is not a promotion and has not gone wrong" applies: tell HOST, find or wait out the cause, and dispatch again inside the window once the precheck reads READY.
+- Read beta's `/health` first. If it still shows the previous commit, healthy, the grant's paragraph "A dispatch that leaves alpha unchanged is not a promotion and has not gone wrong" applies: tell HOST, find or wait out the cause, and dispatch again inside the window once the precheck reads READY. Say in advance how many retries there will be; one is the habit.
+- The staging digest step now names which case refused it (`254cd25cf5`): no started machine (with the states it saw), a missing digest, machines that disagree, flyctl printing nothing, output that is not JSON, or JSON of the wrong shape. It fails closed in every case.
 
-Whether a failed dispatch should count as a red main at all is open in issue 2775.
+**What happened on 2026-12-21, before the fix:** run 50963460092 failed at the digest read and changed nothing. The failed dispatch counted as a red `Fly deploy`, the precheck read NOT READY on that line, and the pre-push stop refused a ready code landing. A push under `dev/`, `mailboxes/` or `tests/` starts no deploy run (ignored paths in `fly-deploy.yml`), so it cleared nothing. The red cleared when a docs push (this entry's first version) started a staging deploy that went green. The second dispatch, run 50971402850, succeeded.
