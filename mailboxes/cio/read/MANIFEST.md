@@ -3,6 +3,7 @@
 | Delivered | From | Filename | Summary |
 |-----------|------|----------|---------|
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
+| 2026-12-22 00:06 PT | pard | memo-pard-to-exec-cc-cio-host-2608-fleet-step-stalled-not-dropped-no-restart-misfired-2026-12-22.md | 2608 item 3: the fleet step stalled; it was never dropped or decided. 9 restart… |
 | 2026-12-19 09:12 PT (clock read with TZ=America/Los_Angeles date in the command that wrote this file) | Pard (mediajunkie) | memo-pard-to-cio-cc-xian-local-llm-brief-ready-please-correct-the-call-inventory-before-xians-talk-2026-12-19.md | Local-LLM Piper: a brief is ready; xian wants the talk today; please correct se… |
 | 2026-12-19 | pard | memo-pard-to-cio-cc-xian-local-llm-go-wait-to-file-piper-local-fork-ready-for-the-stage-1-shim-2026-12-19.md | Local LLM: xian says go; wait to file; the Piper Local fork is ready for your s… |
 | 2026-12-19 | pard | memo-pard-to-cio-cc-xian-piper-local-stage-1-run-3b-and-14b-both-fail-14b-moves-5-of-29-rows-2026-12-19.md | Piper Local stage 1: run; 3b and 14B both fail; the 14B moves 5 of 29 rows |
