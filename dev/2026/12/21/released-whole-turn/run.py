@@ -191,6 +191,27 @@ ROWS = [
         "fresh",
         "mark everything about the domain as done except renew the domain",
     ),
+    # 2026-12-22, issue 2773 step 2 (Arch's rows, mail 01MAFG70M1CM8J9RCCXGWFKJKK): a
+    # create as a first message. The road is read from the record: no classifier call
+    # means the router's road; a classifier call with a router reading of the message
+    # is the road step 2 changes. With them, the armed row
+    # ``reminder-time/create-a-to-do-for-tomorrow`` above.
+    ("fresh-create/create-a-to-do-for-tomorrow", "fresh create", "create a to-do for tomorrow"),
+    (
+        "fresh-create/add-a-todo-to-review-the-q3-roadmap",
+        "fresh create",
+        "add a todo to review the Q3 roadmap",
+    ),
+    (
+        "fresh-create/create-a-to-do-to-call-the-dentist-tomorrow",
+        "fresh create",
+        "create a to-do to call the dentist tomorrow",
+    ),
+    (
+        "fresh-create/add-a-todo-to-call-mom-and-show-my-to-dos",
+        "fresh create",
+        "add a todo to call mom and show my to-dos",
+    ),
 ]
 NOT_SAVED_SENTENCE = "I haven't saved that reminder."
 NOT_SAVED_LINE = "I haven't saved that reminder. Nothing has been changed."
@@ -328,6 +349,19 @@ class _Store:
             return row
 
         async def _create(self, *a, **kw):
+            if store.kind == "fresh create":
+                # Issue 2773 step 2: a create as a first message. The title and the due
+                # date the turn stored are the measurement.
+                store.writes.append(("create", kw.get("text"), str(kw.get("due_date"))))
+                return SimpleNamespace(
+                    id=uuid4(),
+                    text=kw.get("text"),
+                    priority=kw.get("priority") or "medium",
+                    due_date=kw.get("due_date"),
+                    reminder_date=None,
+                    status="pending",
+                    completed=False,
+                )
             if store.kind in REMINDER_KINDS:
                 # Issue 2770: a bound answer saves the reminder; the time is recorded.
                 store.writes.append(("create", kw.get("text"), str(kw.get("reminder_date"))))
@@ -590,7 +624,7 @@ async def _lead_up(kind, switch, service, sid, store=None):
         assert asked == '"review prs" is on your list 3 times. Complete one, or all 3?', asked
         again = await miss("the newest one")
         assert again == asked, again
-    elif kind in ("fresh", "fresh clear", "fresh reminder"):
+    elif kind in ("fresh", "fresh clear", "fresh reminder", "fresh create"):
         return
     elif kind == "reminder task":
         asked = await say("remind me", "create_reminder")
