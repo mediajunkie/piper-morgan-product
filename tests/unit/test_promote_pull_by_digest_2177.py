@@ -75,6 +75,66 @@ def _steps():
     return {s.get("name"): s for s in steps}
 
 
+class TestRefusalNamesItsCase:
+    """2775: each refusal says which case it hit on stderr; stdout stays "" (fails closed)."""
+
+    def _run(self, text):
+        return subprocess.run(
+            ["python3", str(ROOT / "scripts" / "read_staging_image_digest.py")],
+            input=text,
+            capture_output=True,
+            text=True,
+        )
+
+    def _case(self, status):
+        import json as _json
+
+        from scripts.read_staging_image_digest import main
+
+        return main(_json.dumps(status))
+
+    def test_a_good_read_names_no_case(self):
+        ref, why = self._case({"Machines": [_m(), _m()]})
+        assert ref.endswith(D1) and why == ""
+
+    def test_no_started_machine(self):
+        ref, why = self._case({"Machines": [_m(state="stopped"), _m(state="stopped")]})
+        assert ref == "" and why.startswith("no started machine") and "stopped" in why
+        assert self._case({})[1].startswith("no started machine (0 machine(s)")
+
+    def test_no_digest(self):
+        ref, why = self._case({"Machines": [_m(), _m(digest=None)]})
+        assert ref == "" and why == "no image digest on 1 of 2 started machine(s)"
+
+    def test_machines_disagree(self):
+        ref, why = self._case({"Machines": [_m(), _m(digest=D2)]})
+        assert ref == "" and why.startswith("started machines disagree: 2 different images")
+
+    def test_flyctl_printed_nothing(self):
+        r = self._run("")
+        assert r.stdout.strip() == "" and "flyctl printed nothing" in r.stderr
+
+    def test_output_not_json(self):
+        r = self._run("Error: not authorized\n")
+        assert r.stdout.strip() == "" and "not JSON" in r.stderr
+        assert "authorized" not in r.stderr  # flyctl's own text is never echoed
+
+    def test_json_of_the_wrong_shape(self):
+        assert self._run("[]").stderr.startswith("flyctl JSON is a list")
+        r = self._run('{"Machines": ["x"]}')
+        assert r.stdout.strip() == "" and "unexpected shape" in r.stderr
+
+    def test_no_case_names_an_image(self):
+        for status in ({"Machines": [_m(), _m(digest=D2)]}, {"Machines": [_m(digest=None)]}):
+            why = self._case(status)[1]
+            assert "registry" not in why and "sha256" not in why
+
+    def test_the_workflow_prints_the_case(self):
+        run = _steps()["Read the image AND the sha currently running on staging"]["run"]
+        assert '2> "$RUNNER_TEMP/digest-why"' in run
+        assert "${why:-no reason printed}" in run
+
+
 class TestWorkflow:
     def test_both_staging_reads_use_the_digest_reader(self):
         run = _steps()["Read the image AND the sha currently running on staging"]["run"]
