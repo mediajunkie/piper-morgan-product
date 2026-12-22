@@ -2556,3 +2556,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2778	OPEN	Production	PROD-CONVO - Conversation Reliability	An ask that names part of the list with an exception is read as the whole list ('everything about the domain … except …' offers to complete four unrelated to-dos; harness run, not exercised served)	UX,owner:lead		
 2779	OPEN	Production	PROD-CONVO - Conversation Reliability	Reminder re-asks end with 'say no to drop it' while every other question takes 'never mind'	UX,owner:lead		
 2780	OPEN	Production	PROD-CONVO - Conversation Reliability	A reminder's task question reads a bare task answer with nothing open shown to it, so it sometimes asks again	owner:lead		
+2781	OPEN	Production	PROD-CONVO - Conversation Reliability	Four questions still end 'say no' or 'cancel to drop it' instead of 'never mind' (add-project, repository, drafted issue retry)	UX,owner:lead		
