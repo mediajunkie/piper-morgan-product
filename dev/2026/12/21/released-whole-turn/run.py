@@ -98,6 +98,11 @@ ROWS = [
     # once, and after one answer the question could not read (Web's chat).
     ("first-clear-verb/show-my-to-dos", "first clear verb", "show my to-dos"),
     ("first-clear-verb-missed/show-my-to-dos", "first clear verb missed", "show my to-dos"),
+    # Issue 2768 (Arch): a trace, counted with no bar. What the router names, and with
+    # which targets, for the two clear asks beta answered wrongly on 2026-12-21. A
+    # first message over the clear pick's six rows; nothing before it.
+    ("fresh-clear/clear-my-to-dos", "fresh clear", "clear my to-dos"),
+    ("fresh-clear/clear-the-call-mom-todos", "fresh clear", "clear the call mom todos"),
 ]
 # An upper count of model calls a measured turn can make: the handler's own read of the
 # answer, the consult, the classifier, the list turn's selector, the floor (the router
@@ -162,7 +167,7 @@ class _Store:
 
         from services.domain.models import Todo
 
-        if kind in ("clear verb", "first clear verb", "first clear verb missed"):
+        if kind in ("clear verb", "first clear verb", "first clear verb missed", "fresh clear"):
             later = datetime(2099, 1, 1, tzinfo=timezone.utc)
             past = datetime(2020, 12, 19, tzinfo=timezone.utc)
             dues = (later, later, past, later, later, later)
@@ -406,7 +411,7 @@ async def _lead_up(kind, switch, service, sid, store=None):
         assert asked == '"review prs" is on your list 3 times. Complete one, or all 3?', asked
         again = await miss("the newest one")
         assert again == asked, again
-    elif kind == "fresh":
+    elif kind in ("fresh", "fresh clear"):
         return
     elif kind == "grouped confirm":
         asked = await say("delete review prs", "delete_todo", targets=["name:review prs"])
