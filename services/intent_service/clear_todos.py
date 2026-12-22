@@ -301,6 +301,8 @@ def _nothing_left_sentence(exclude: List[str]) -> str:
     """Issue 2768. CXO, verbatim (mail 01MADSFG2DS8RE2ZBVQD6BBKDD): said when the
     exclusions the person named removed every match. It names each one, as the router
     sent it (a ``name:`` token without its prefix), joined with "and"."""
+    if not exclude:  # not reached with targets present; never render an empty name
+        return "Nothing matched after the exceptions. Nothing has been changed."
     names = []
     for tok in exclude:
         raw = tok.strip()
@@ -437,9 +439,11 @@ async def run_clear_todos(
             intent_data={"category": category, "action": intent.action},
         )
 
-    if not targets and not exclude:
+    if not targets:
         # Issue 2768 (Arch, mail 01MADQZNYTZ55CZ2JK5KZB1F7K; CXO's words, mail
-        # 01MADR825DZV63SW6NW1KTRJEQ). The ask reached here naming nothing: on the
+        # 01MADR825DZV63SW6NW1KTRJEQ). Exclusions alone name nothing to clear either
+        # (Arch, mail 01MADTW48HNVYY2QDT1KYJQ005): the router sends ``["all"]`` when the
+        # person says "everything". The ask reached here naming nothing: on the
         # classifier's path the router's targets do not arrive. Code does not infer
         # "all" from that (ADR-080), and it used to say a sentence about exceptions
         # nobody named. It asks which, over the numbered list, with the pick armed.

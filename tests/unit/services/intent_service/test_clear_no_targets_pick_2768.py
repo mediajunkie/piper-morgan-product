@@ -120,6 +120,36 @@ async def test_a_named_exception_that_leaves_nothing_is_named(monkeypatch, servi
     assert _armed(service, sid) is None
 
 
+@pytest.mark.asyncio
+async def test_exclusions_with_no_targets_get_the_pick(monkeypatch, service, todos):
+    """Arch (mail 01MADTW48HNVYY2QDT1KYJQ005): an exclusion alone does not say what to
+    clear. Code does not read "everything except" into it, and it must not say that an
+    exclusion left nothing."""
+    from services.domain.models import Intent
+    from services.shared_types import IntentCategory
+
+    sid = _session()
+    message = "clear my to-dos except urgent task"
+    intent = Intent(
+        category=IntentCategory.EXECUTION,
+        action="clear_todos",
+        original_message=message,
+        confidence=0.95,
+        context={"original_message": message, "inversion_args": {"exclude": ["name:urgent task"]}},
+    )
+
+    out = await ct.run_clear_todos(intent, sid, _USER, service)
+
+    assert out.message.startswith(f"{OPENING}\n\n1. ")
+    assert "leaving out" not in out.message and EXCEPTIONS not in out.message
+    assert todos["deleted"] == [] and todos["completed"] == []
+    assert _armed(service, sid) is not None
+
+
+def test_the_sentence_never_renders_an_empty_name():
+    assert ct._nothing_left_sentence([]) == EXCEPTIONS
+
+
 def test_two_exclusions_are_joined_with_and():
     assert ct._nothing_left_sentence(["name:urgent task", "2"]) == (
         'Nothing matched after leaving out "urgent task" and "2". Nothing has been changed.'
