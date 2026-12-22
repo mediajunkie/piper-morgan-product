@@ -293,7 +293,20 @@ def _clear_disclosure_clause() -> str:
 
 # Issue 2768. CXO, verbatim (mail 01MADR825DZV63SW6NW1KTRJEQ): the opening of the pick a
 # clear ask gets when it names no to-do. The tail is the clear pick's own.
+_QUOTE_CHARS = "\"'“”‘’"
 NO_TARGETS_OPENING = "I'm not sure which to-do you mean to clear. Here they are:"
+
+
+def _nothing_left_sentence(exclude: List[str]) -> str:
+    """Issue 2768. CXO, verbatim (mail 01MADSFG2DS8RE2ZBVQD6BBKDD): said when the
+    exclusions the person named removed every match. It names each one, as the router
+    sent it (a ``name:`` token without its prefix), joined with "and"."""
+    names = []
+    for tok in exclude:
+        raw = tok.strip()
+        name = raw[5:].strip() if raw.lower().startswith("name:") else raw
+        names.append(f'"{name.strip(_QUOTE_CHARS).strip()}"')
+    return f"Nothing matched after leaving out {' and '.join(names)}. Nothing has been changed."
 
 
 async def _candidate_pools(todo_handlers, todo_user_id, session_id, principal):
@@ -584,7 +597,7 @@ async def run_clear_todos(
     if not picked:
         return IntentProcessingResult(
             success=True,
-            message="Nothing matched after the exceptions. Nothing has been changed.",
+            message=_nothing_left_sentence(exclude),
             intent_data={"category": category, "action": intent.action},
         )
     left = [t.text for t in name_pool if t.id not in {p.id for p in picked}]

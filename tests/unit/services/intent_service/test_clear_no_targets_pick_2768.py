@@ -29,6 +29,7 @@ from tests.unit.services.intent_service.test_numbered_delete_always_asks_2675 im
 
 OPENING = "I'm not sure which to-do you mean to clear. Here they are:"
 EXCEPTIONS = "Nothing matched after the exceptions. Nothing has been changed."
+LEFT_OUT = 'Nothing matched after leaving out "urgent task". Nothing has been changed.'
 LIVE = "complete_todo,delete_todo"
 
 
@@ -95,8 +96,8 @@ async def test_it_never_infers_all(monkeypatch, service, todos):
 
 
 @pytest.mark.asyncio
-async def test_the_exceptions_sentence_is_kept_for_a_named_exception(monkeypatch, service, todos):
-    """Unchanged: an exclusion the person named that removes every match."""
+async def test_a_named_exception_that_leaves_nothing_is_named(monkeypatch, service, todos):
+    """CXO (mail 01MADSFG2DS8RE2ZBVQD6BBKDD): the sentence names what was left out."""
     from services.domain.models import Intent
     from services.shared_types import IntentCategory
 
@@ -115,8 +116,14 @@ async def test_the_exceptions_sentence_is_kept_for_a_named_exception(monkeypatch
 
     out = await ct.run_clear_todos(intent, sid, _USER, service)
 
-    assert out.message == EXCEPTIONS
+    assert out.message == LEFT_OUT
     assert _armed(service, sid) is None
+
+
+def test_two_exclusions_are_joined_with_and():
+    assert ct._nothing_left_sentence(["name:urgent task", "2"]) == (
+        'Nothing matched after leaving out "urgent task" and "2". Nothing has been changed.'
+    )
 
 
 @pytest.mark.asyncio
