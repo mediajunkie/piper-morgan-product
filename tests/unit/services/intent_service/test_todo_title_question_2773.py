@@ -36,8 +36,11 @@ from tests.unit.services.intent_service.test_released_whole_turn_2746 import (  
 )
 
 MESSAGE = "create a to-do for tomorrow"
-ASK_WITH_DATE = "What should the to-do say? I'll set it for tomorrow. Say 'never mind' to leave it."
-ASK_PLAIN = "What should the to-do say?"
+ASK_WITH_DATE = (
+    "What should the to-do say? I'll keep the date (tomorrow). Say 'never mind' to leave it."
+)
+ASK_PLAIN = "What should the to-do say? Say 'never mind' to leave it."
+REASK_LEAD = "Nothing has been added yet."
 DECLINE = "Okay — I haven't added a to-do. Nothing has been changed."
 
 
@@ -127,11 +130,10 @@ async def test_a_create_with_a_date_and_no_title_asks_and_keeps_the_date(
     "message,args",
     [
         ("add a to-do", {}),  # no date at all
-        ("create a to-do for sometime", {"due": "sometime"}),  # words that read as no date
         ("create a to-do", {"due": "tomorrow"}),  # a date word the person did not say
     ],
 )
-async def test_with_no_date_to_keep_the_first_sentence_is_asked_alone(
+async def test_with_no_date_the_question_and_the_way_out_are_asked(
     monkeypatch, service, todos, created, message, args
 ):
     sid = _sid()
@@ -141,6 +143,103 @@ async def test_with_no_date_to_keep_the_first_sentence_is_asked_alone(
     assert out.message == ASK_PLAIN
     assert created == []
     assert _open(service, sid)["pending_action"]["due_words"] == ""
+    assert _open(service, sid)["pending_action"]["unread_due_words"] == ""
+
+
+# CXO (mail 01MAFT78N68KYRB8DPMFEJ0KGS): the date goes in parentheses as the router gave
+# it, so every form reads. Each is pinned through both turns. The last three are the
+# forms the reader was widened for (Arch, mail 01MAFT9EC5AWJJNHSQYEVS80HK).
+DATE_FORMS = ["tomorrow", "today", "next friday", "next week", "on friday", "in 2 days"]
+DATE_FORMS += ["due tomorrow", "friday", "by friday", "Monday"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("form", DATE_FORMS)
+async def test_every_readable_date_form_is_kept_shown_and_stored(
+    monkeypatch, service, todos, created, router, model, form
+):
+    from services.intent_service.temporal_utils import read_kept_due_date
+
+    sid = _sid()
+    asked = await _send(monkeypatch, service, sid, f"create a to-do {form}", {"due": form})
+
+    assert asked.message == (
+        f"What should the to-do say? I'll keep the date ({form}). Say 'never mind' to leave it."
+    )
+    assert created == []
+
+    await _answer(monkeypatch, service, router, sid, "call the dentist")
+
+    assert [row["text"] for row in created] == ["call the dentist"]
+    assert created[0]["due_date"].date() == read_kept_due_date(form).date()
+
+
+def test_the_plain_create_path_reads_a_bare_weekday_as_before():
+    """The widening is for kept words only. The create path's reader is unchanged, so
+    issue 2524's pins stand; its weekday forms are issue 2704."""
+    from services.intent_service.temporal_utils import read_due_date, read_kept_due_date
+
+    for words in ("friday", "by friday"):
+        assert read_due_date(words) is None
+        assert read_kept_due_date(words) == read_due_date("on friday")
+    for words in ("this friday", "tomorrow at 3pm", "friday the 13th", "sometime"):
+        assert read_kept_due_date(words) is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("words", ["sometime", "tomorrow at 3pm", "this friday"])
+async def test_date_words_that_cannot_be_read_are_said_and_no_date_is_stored(
+    monkeypatch, service, todos, created, router, model, words
+):
+    """Never dropped in silence (PPM's row 18, CXO's sentence). ``tomorrow at 3pm`` is
+    refused whole: a to-do carries a date, not a time, and the sentence quotes all of
+    it."""
+    sid = _sid()
+    asked = await _send(monkeypatch, service, sid, f"create a to-do for {words}", {"due": words})
+
+    assert asked.message == (
+        f"What should the to-do say? I couldn't read \"{words}\" as a date, so I'll add it "
+        "without one. Say 'never mind' to leave it."
+    )
+    assert _open(service, sid)["pending_action"]["due_words"] == ""
+
+    out = await _answer(monkeypatch, service, router, sid, "call the dentist")
+
+    assert [row["text"] for row in created] == ["call the dentist"]
+    assert "due_date" not in created[0]
+    assert out.message == "I've added 'call the dentist' to your list."
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("args", [None, {"text": "call the dentist"}])
+async def test_the_example_in_the_fallback_line_works_as_written(
+    monkeypatch, service, todos, created, args
+):
+    """CXO's condition on ``NOT_ARMED_LINE``: never an example that fails."""
+    assert "'add to-do: call the dentist'" in tq.NOT_ARMED_LINE
+
+    await _send(monkeypatch, service, _sid(), "add to-do: call the dentist", args)
+
+    assert [row["text"] for row in created] == ["call the dentist"]
+
+
+@pytest.mark.asyncio
+async def test_when_the_question_cannot_be_kept_open_nothing_is_asked(
+    monkeypatch, service, todos, created
+):
+    def _fail(*a, **k):
+        raise RuntimeError("store down")
+
+    monkeypatch.setattr(service.workflow_offer_service, "set_pending_offer", _fail)
+    sid = _sid()
+
+    out = await _send(monkeypatch, service, sid, MESSAGE, {"due": "tomorrow"})
+
+    assert out.message == (
+        "I haven't added anything yet. Tell me what it should say in one message, "
+        "for example: 'add to-do: call the dentist'."
+    )
+    assert created == []
 
 
 @pytest.mark.asyncio
@@ -254,7 +353,7 @@ async def test_a_bare_yes_asks_again_and_writes_nothing(
 
     out = await _answer(monkeypatch, service, router, sid, "yes")
 
-    assert out.message.endswith(ASK_WITH_DATE), out.message
+    assert out.message == f"{REASK_LEAD} {ASK_WITH_DATE}"
     assert created == []
     assert _open(service, sid)["pending_action"]["due_words"] == "tomorrow"
 
@@ -269,7 +368,7 @@ async def test_an_uncertain_reading_asks_again_and_writes_nothing(
         monkeypatch, service, router, sid, "the dentist thing", decision=("clarify", None, {})
     )
 
-    assert out.message.endswith(ASK_WITH_DATE), out.message
+    assert out.message == f"{REASK_LEAD} {ASK_WITH_DATE}"
     assert created == []
     assert _open(service, sid) is not None
 
@@ -301,8 +400,9 @@ def test_the_question_is_registered_as_a_write():
 
 def test_the_words_are_cxos():
     assert tq.title_question("tomorrow") == ASK_WITH_DATE
-    assert tq.title_question("Friday") == (
-        "What should the to-do say? I'll set it for Friday. Say 'never mind' to leave it."
-    )
     assert tq.title_question("") == ASK_PLAIN
+    assert tq.title_question("", "friday the 13th") == (
+        "What should the to-do say? I couldn't read \"friday the 13th\" as a date, so I'll add "
+        "it without one. Say 'never mind' to leave it."
+    )
     assert tq.TITLE_DECLINE == DECLINE

@@ -504,6 +504,30 @@ def read_due_date(due: str, user_timezone: Optional[str] = None) -> Optional[dat
     return datetime(when.year, when.month, when.day, tzinfo=timezone.utc)
 
 
+_WEEKDAY_WORDS = frozenset(
+    {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+)
+
+
+def read_kept_due_date(due: str, user_timezone: Optional[str] = None) -> Optional[datetime]:
+    """Issue 2773 (Arch, mail 01MAFT9EC5AWJJNHSQYEVS80HK): the date for due words kept
+    while Piper asks what a to-do should say.
+
+    :func:`read_due_date`, and where that refuses, a bare weekday name or "by" before
+    one, read as the next such day: the reading "on friday" already gets from the one
+    reader. A comparison of words; no pattern and no second parser. The plain create
+    path still calls :func:`read_due_date` and is unchanged (its weekday forms are
+    issue 2704)."""
+    read = read_due_date(due, user_timezone)
+    if read is not None:
+        return read
+    words = [w.strip(string.punctuation).lower() for w in (due or "").split()]
+    words = [w for w in words if w]
+    if words and words[-1] in _WEEKDAY_WORDS and words[:-1] in ([], ["by"]):
+        return read_due_date(f"on {words[-1]}", user_timezone)
+    return None
+
+
 class DueDayReading(NamedTuple):
     """What :func:`read_due_day` says about one to-do's due date.
 

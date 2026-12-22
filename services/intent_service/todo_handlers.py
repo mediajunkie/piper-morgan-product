@@ -2783,16 +2783,18 @@ class TodoIntentHandlers:
         was asked, and they are read again here in the person's time zone. The reply
         is the created-to-do reply, which names a date only when one is stored."""
         from services.intent_service.chat_helpers import _coerce_todo_principal
-        from services.intent_service.temporal_utils import _anchor_now, read_due_date
+        from services.intent_service.temporal_utils import _anchor_now, read_kept_due_date
         from services.utils.user_timezone import get_user_timezone
 
         todo_user_id = _coerce_todo_principal(user_id)
         if not todo_user_id:
             return "I need you to be logged in to manage to-dos. Please log in and try again."
         due_date, this_year = None, None
-        if due_words and read_due_date(due_words) is not None:
+        if due_words and read_kept_due_date(due_words) is not None:
             user_tz = await get_user_timezone(todo_user_id)
-            due_date = read_due_date(due_words, user_timezone=user_tz) or read_due_date(due_words)
+            due_date = read_kept_due_date(due_words, user_timezone=user_tz) or read_kept_due_date(
+                due_words
+            )
             this_year = _anchor_now(user_tz).year
         due_kwargs: Dict[str, Any] = {"due_date": due_date} if due_date is not None else {}
         try:

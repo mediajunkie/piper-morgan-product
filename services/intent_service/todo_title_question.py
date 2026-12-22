@@ -20,8 +20,9 @@ pattern (``todo_handlers.handle_reminder_task_turn``):
 - the workflow is registered WRITE, so a list asked for at the drop opens with the
   release line.
 
-CXO's words, verbatim (mails 01MADVJ65JNZDSWTKB94WMAT7F and
-01MAFFFDF075EXY4ECFFGTAWW2). A drifted word is a bug.
+CXO's words, verbatim (mails 01MADVJ65JNZDSWTKB94WMAT7F, 01MAFFFDF075EXY4ECFFGTAWW2
+and, for the ask, the re-ask and the unread date, 01MAFT78N68KYRB8DPMFEJ0KGS). A
+drifted word is a bug.
 
 Scope: the router's road only. A create that reaches the handler with no router
 arguments is unchanged here (step 2 of the issue).
@@ -29,7 +30,7 @@ arguments is unchanged here (step 2 of the issue).
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 import structlog
 
@@ -53,24 +54,33 @@ TITLE_DECLINE = "Okay — I haven't added a to-do. Nothing has been changed."
 #: Said when the question cannot be kept open. A statement, not a question: nothing
 #: is armed, so nothing may be asked (the unarmed-ask ratchet).
 NOT_ARMED_LINE = (
-    "I didn't catch what you'd like me to add. Tell me in one message, "
+    "I haven't added anything yet. Tell me what it should say in one message, "
     "for example: 'add to-do: call the dentist'."
 )
-_REASK_LEAD = "Nothing has been added yet — I still need to know what it should say."
+_REASK_LEAD = "Nothing has been added yet."
 _PRINCIPAL_MISMATCH_LINE = "Let's hold off on that — nothing has been saved."
 
 
-def title_question(due_words: str = "") -> str:
-    """CXO's ask. With a date the person named: the question, the date in their own
-    words, and the way out. With no date: the first sentence alone."""
+def title_question(due_words: str = "", unread_words: str = "") -> str:
+    """CXO's ask (mail 01MAFT78N68KYRB8DPMFEJ0KGS): the question, then the way out. A
+    kept date sits between them in parentheses, in the router's words as given (no
+    trimming). Date words that could not be read are quoted and said to be left off,
+    never dropped in silence."""
     if due_words:
-        return f"{TITLE_QUESTION} I'll set it for {due_words}. {TITLE_QUESTION_EXIT}"
-    return TITLE_QUESTION
+        middle = f" I'll keep the date ({due_words})."
+    elif unread_words:
+        middle = f" I couldn't read \"{unread_words}\" as a date, so I'll add it without one."
+    else:
+        middle = ""
+    return f"{TITLE_QUESTION}{middle} {TITLE_QUESTION_EXIT}"
 
 
-def build_todo_title_offer(due_words: str, user_id: Any, question: str) -> Dict[str, Any]:
+def build_todo_title_offer(
+    due_words: str, user_id: Any, question: str, unread_words: str = ""
+) -> Dict[str, Any]:
     """The pending-offer record. Strings only. ``due_words`` is "" when the router named
-    no date, or named words that do not read as one."""
+    no date, or named words that do not read as one; those words are then kept as
+    ``unread_due_words`` so a re-ask says the same thing."""
     return {
         "workflow_type": CLARIFY_TODO_TITLE_WORKFLOW,
         "question": question,
@@ -78,6 +88,7 @@ def build_todo_title_offer(due_words: str, user_id: Any, question: str) -> Dict[
             "kind": TODO_TITLE_QUESTION_KIND,
             "action": "create_todo",
             "due_words": due_words,
+            "unread_due_words": unread_words,
             "user_id": str(user_id) if user_id else None,
             "summary": "add a to-do",
         },
@@ -109,21 +120,25 @@ def router_gave_no_title(handlers: Any, intent: Any, original_message: str) -> b
     return True
 
 
-def kept_due_words(handlers: Any, intent: Any, original_message: str) -> str:
-    """The router's ``due`` words when every word is the person's own AND they read as
-    a date; "" otherwise. The ask names a date only when one will be stored."""
-    from services.intent_service.temporal_utils import read_due_date
+def due_words_of(handlers: Any, intent: Any, original_message: str) -> Tuple[str, str]:
+    """``(kept, unread)`` from the router's date words. Only words that are the person's
+    own are considered (the word-set guard). ``kept``: the first that reads as a date.
+    ``unread``: when none reads, the first that does not, so the ask can say so. The
+    ask names a date only when one will be stored."""
+    from services.intent_service.temporal_utils import read_kept_due_date
 
     args = (getattr(intent, "context", None) or {}).get("inversion_args")
     if not isinstance(args, dict):
-        return ""
+        return "", ""
+    unread = ""
     for key in DUE_WORD_KEYS:
         phrase = handlers._router_due_phrase(
             {handlers.ROUTER_TODO_DUE_KEY: args.get(key)}, original_message
         )
-        if phrase and read_due_date(phrase) is not None:
-            return phrase
-    return ""
+        if phrase and read_kept_due_date(phrase) is not None:
+            return phrase, ""
+        unread = unread or phrase
+    return "", unread
 
 
 def ask_for_title(
@@ -134,8 +149,8 @@ def ask_for_title(
     asks for the whole request again is said, and no date is promised."""
     handlers = intent_service.todo_handlers
     original = intent.original_message or (intent.context or {}).get("original_message", "")
-    due_words = kept_due_words(handlers, intent, original)
-    question = title_question(due_words)
+    due_words, unread_words = due_words_of(handlers, intent, original)
+    question = title_question(due_words, unread_words)
     data: Dict[str, Any] = {
         "category": intent.category.value if intent.category else "execution",
         "action": "create_todo",
@@ -145,13 +160,18 @@ def ask_for_title(
         try:
             intent_service.workflow_offer_service.set_pending_offer(
                 session_id,
-                build_todo_title_offer(due_words, user_id, question),
+                build_todo_title_offer(due_words, user_id, question, unread_words),
                 user_id=str(user_id) if user_id else None,
             )
             armed = True
         except Exception as e:  # silent-ok: logged; the reply says the older line, which is true
             logger.error("todo_title_question_arm_failed", error=type(e).__name__)
-    logger.info("todo_title_question_asked", armed=armed, has_date=bool(due_words))
+    logger.info(
+        "todo_title_question_asked",
+        armed=armed,
+        has_date=bool(due_words),
+        unread_date=bool(unread_words),
+    )
     if not armed:
         return {"message": NOT_ARMED_LINE, "intent_data": data}
     data[PENDING_FLAG] = True
@@ -170,7 +190,7 @@ def _reask(intent_service: Any, session_id: Any, user_id: Any, pending_offer: Di
         logger.error("todo_title_question_rearm_failed", error=type(e).__name__)
         return {"message": NOT_ARMED_LINE, "intent_data": data}
     data[PENDING_FLAG] = True
-    question = pending_offer.get("question") or TITLE_QUESTION
+    question = pending_offer.get("question") or title_question()
     return {
         "message": f"{_REASK_LEAD} {question}",
         "intent_data": data,
@@ -287,7 +307,10 @@ async def run_clarify_todo_title_workflow(
         )
         return None
     due_words = str(payload.get("due_words") or "")
-    offer = build_todo_title_offer(due_words, payload.get("user_id"), title_question(due_words))
+    unread_words = str(payload.get("unread_due_words") or "")
+    offer = build_todo_title_offer(
+        due_words, payload.get("user_id"), title_question(due_words, unread_words), unread_words
+    )
     turn = _reask(intent_service, session_id, user_id, offer)
     return IntentProcessingResult(
         success=True,
