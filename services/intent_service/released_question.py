@@ -41,6 +41,14 @@ RELEASE_LINE = "I've let that question go. Nothing has been changed."
 _released_this_turn: ContextVar[bool] = ContextVar("released_question_this_turn", default=False)
 _ends_in_code: ContextVar[bool] = ContextVar("released_question_ends_in_code", default=False)
 _read_claimed: ContextVar[bool] = ContextVar("open_question_read_claimed", default=False)
+# Issue 2771: a handler already put this turn's message to the shared router read
+# (``inversion_live.read_op_claims_turn``), or brought an operation the router named
+# to ``note_read_claimed``. The read at the drop could only repeat that answer.
+_router_read_asked: ContextVar[bool] = ContextVar("open_question_router_read_asked", default=False)
+# Issue 2771 (Arch, mail 01MAFB47NRY622203PC22RJ40Z): the routing decision the armed-turn
+# consult took for this turn's message, so the read at the drop reuses it and the router
+# is not asked twice about one message.
+_consult_reading: ContextVar[Any] = ContextVar("open_question_consult_reading", default=None)
 
 # Issue 2770. CXO, verbatim (mail 01MADPJFAHAY1JZBBT2K5MK3GQ): said when the reminder
 # "when?" question is released because the message was another operation. The first
@@ -85,7 +93,14 @@ def note_read_claimed(operation: Optional[str]) -> None:
     set only when the operation is a registered rail op whose effect is READ. The
     handlers' read can also release on a write from another family (#1920); that
     release is not marked and routes as it did. The name is looked up and not kept.
-    Any failure leaves the turn unmarked, which is the behaviour before this change."""
+    Any failure leaves the turn unmarked, which is the behaviour before this change.
+
+    Issue 2771: a caller that brings a router-named operation here has asked the
+    router about this message, whichever read it used, so the read at the drop does
+    not ask again (a write named by the reminder time question's consult stays
+    unmarked and is read once)."""
+    if operation:
+        _router_read_asked.set(True)
     try:
         from services.intent_service.workflow_dispatcher import get_action_workflows
         from services.shared_types import EffectClass
@@ -95,6 +110,128 @@ def note_read_claimed(operation: Optional[str]) -> None:
             _read_claimed.set(True)
     except Exception as e:  # silent-ok: logged; the turn routes as it did before 2755
         logger.warning("open_question_read_claim_mark_failed", error=type(e).__name__)
+
+
+def note_router_read_asked() -> None:
+    """Issue 2771. Called by ``inversion_live.read_op_claims_turn`` when it is about to
+    ask the router. A fact only: no argument."""
+    _router_read_asked.set(True)
+
+
+def note_consult_reading(decision: Any) -> None:
+    """Issue 2771. Called by ``armed_turn_consult.classify_armed_reply`` with the routing
+    decision it just received. Kept for this turn only (cleared in ``take_released``).
+    It grants nothing: the read at the drop passes it through the same gates as a
+    fresh read (``inversion_live.read_op_named_by``)."""
+    _consult_reading.set(decision)
+
+
+def consult_reading_this_turn() -> Any:
+    """The decision noted by ``note_consult_reading`` this turn, or ``None``."""
+    return _consult_reading.get()
+
+
+def router_read_asked_this_turn() -> bool:
+    """Read WITHOUT clearing; ``take_released`` clears it with the other marks."""
+    return _router_read_asked.get()
+
+
+def note_dropped_question_released(workflow_type: Optional[str]) -> None:
+    """Issue 2771. Called at the drop in ``process_intent``, just after
+    ``note_read_claimed``, with the dropped question's ``workflow_type``.
+
+    Arch's mechanism (mail 01MADQZNYTZ55CZ2JK5KZB1F7K; option 1, mail
+    01MADRQXS01QAFZ0G52V6YVY3G) for CXO's rule (mail 01MADQBFSQ1126C43HRB9RHC49): when
+    a READ took the turn AND the dropped question's DECLARED effect is WRITE or
+    DESTRUCTIVE, the release mark is set beside the READ mark, so
+    ``apply_release_line`` says the line it already says. A person one "yes" from a
+    change hears that it is off. A question whose declared effect is READ, or whose
+    workflow is not registered, gets no line. One lookup from the registry, no list
+    of kinds. Nothing is set unless the READ mark is: a write the router named is
+    never marked. Any failure leaves the turn without the line."""
+    if not _read_claimed.get():
+        return
+    try:
+        from services.intent_service.acceptance import declared_axes_for_workflow
+        from services.shared_types import EffectClass
+
+        axes = declared_axes_for_workflow(workflow_type)
+        if axes is not None and axes[0] in (EffectClass.WRITE, EffectClass.DESTRUCTIVE):
+            _released_this_turn.set(True)
+    except Exception as e:  # silent-ok: logged; the turn routes with no line
+        logger.warning("dropped_question_release_mark_failed", error=type(e).__name__)
+
+
+async def read_at_drop(
+    intent_service: Any,
+    message: str,
+    session_id: Optional[str],
+    user_id: Optional[str],
+    pending_offer: Any,
+) -> None:
+    """Issue 2771 (design record ``2771-one-router-read-where-a-question-is-dropped``;
+    Arch, mail 01MADPW41B0B3BTST853JJR9C9). Called from ONE place: the drop in
+    ``IntentService.process_intent``. By then accept and decline have returned and
+    every handler has declined the turn, so the pending question is gone and the
+    message routes on. Until this read the live consult stood down on such a turn, and
+    a list asked for there was written by the conversation model (issue 2769's census:
+    26 of 34 question kinds dropped with no mark).
+
+    One reads-only router read (``inversion_live.read_op_claims_turn`` with no carrier
+    category) marks the turn when the message is a registered READ. The consult then
+    runs and dispatches through its own gates. Nothing is dispatched from here, and a
+    write is never marked. A dropped question whose declared effect is WRITE or
+    DESTRUCTIVE also sets the release mark (``note_dropped_question_released``).
+
+    The caller skips this when the question was re-armed for a question about state,
+    or link-repo's forward carries the turn. Skipped here when: the turn is already
+    marked or released (``armed_turn``; an offer dropped for its principal never
+    reaches the caller's block), a handler's own reads-only read already put the
+    message to the router, or the pre-classifier claims the message. When the
+    armed-turn consult (``classify_armed_reply``) already read the message this turn,
+    its reading is reused through the same gates and the router is not asked again:
+    one message, one reading (Arch, mail 01MAFB47NRY622203PC22RJ40Z). It lives in this module, not in the chat
+    module, because that module is at its line ceiling (issue 2580).
+
+    Logs the read's wall time and the operation it named. No message text. A failure
+    is logged and leaves the turn as it was before this change."""
+    if not armed_turn(pending_offer, False):
+        return
+    try:
+        import time
+
+        from services.intent_service.inversion_live import read_op_claims_turn, read_op_named_by
+        from services.intent_service.pre_classifier import PreClassifier
+
+        consulted = consult_reading_this_turn()
+        if consulted is None and router_read_asked_this_turn():
+            return
+        if PreClassifier.pre_classify(message) is not None:
+            return
+        started = time.monotonic()
+        if consulted is not None:
+            # The armed-turn consult already read this message this turn: its reading
+            # goes through the same gates, and the router is not asked again.
+            read_op = read_op_named_by(consulted, session_id=session_id)
+        else:
+            read_op = await read_op_claims_turn(
+                message,
+                session_id=session_id,
+                user_id=user_id,
+                intent_service=intent_service,
+            )
+        logger.info(
+            "dropped_question_router_read",
+            claimed_action=read_op,
+            reused_consult_reading=consulted is not None,
+            elapsed_ms=int((time.monotonic() - started) * 1000),
+            session_id=session_id,
+        )
+        if read_op is not None:
+            note_read_claimed(read_op)
+            note_dropped_question_released((pending_offer or {}).get("workflow_type"))
+    except Exception as e:  # silent-ok: logged; the turn routes as it did before 2771
+        logger.warning("dropped_question_router_read_failed", error=type(e).__name__)
 
 
 def read_claimed_this_turn() -> bool:
@@ -209,6 +346,10 @@ def take_released() -> bool:
         _ends_in_code.set(False)
     if _read_claimed.get():
         _read_claimed.set(False)
+    if _router_read_asked.get():
+        _router_read_asked.set(False)
+    if _consult_reading.get() is not None:
+        _consult_reading.set(None)
     return released
 
 
