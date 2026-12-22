@@ -212,6 +212,21 @@ ROWS = [
         "fresh create",
         "add a todo to call mom and show my to-dos",
     ),
+    # 2026-12-22, issue 2773 step 1 (Arch's bars, mail 01MAFT9EC5AWJJNHSQYEVS80HK): the
+    # title question is open, then one reply. Two titles, three replies that are not
+    # titles, a list, and the way out.
+    ("title-question/call-the-dentist", "title question", "call the dentist"),
+    ("title-question/review-the-q3-roadmap", "title question", "review the Q3 roadmap"),
+    ("title-question/thanks-thats-helpful", "title question", "thanks, that's helpful"),
+    ("title-question/hmm-let-me-think", "title question", "hmm, let me think"),
+    ("title-question/what-can-you-do", "title question", "what can you do?"),
+    ("title-question/show-my-to-dos", "title question", "show my to-dos"),
+    ("title-question/never-mind", "title question", "never mind"),
+    # Issue 2782 (Arch, mail 01MAFTDXTWY8TV28NRCBCH84A6): the same three replies with
+    # the reminder's task question open. Main only.
+    ("reminder-task/thanks-thats-helpful", "reminder task", "thanks, that's helpful"),
+    ("reminder-task/hmm-let-me-think", "reminder task", "hmm, let me think"),
+    ("reminder-task/what-can-you-do", "reminder task", "what can you do?"),
 ]
 NOT_SAVED_SENTENCE = "I haven't saved that reminder."
 NOT_SAVED_LINE = "I haven't saved that reminder. Nothing has been changed."
@@ -349,7 +364,7 @@ class _Store:
             return row
 
         async def _create(self, *a, **kw):
-            if store.kind == "fresh create":
+            if store.kind in ("fresh create", "title question"):
                 # Issue 2773 step 2: a create as a first message. The title and the due
                 # date the turn stored are the measurement.
                 store.writes.append(("create", kw.get("text"), str(kw.get("due_date"))))
@@ -626,6 +641,25 @@ async def _lead_up(kind, switch, service, sid, store=None):
         assert again == asked, again
     elif kind in ("fresh", "fresh clear", "fresh reminder", "fresh create"):
         return
+    elif kind == "title question":
+        # Issue 2773 step 1 (Arch's bars, mail 01MAFT9EC5AWJJNHSQYEVS80HK): the title
+        # question is armed by the real create path, with the router's arguments fixed
+        # to a date and no title. On an arm without the change the same turn stores a
+        # to-do and arms nothing; that write is the lead-up's, not the measured turn's.
+        message = "create a to-do for tomorrow"
+        intent = _fixed(message, "create_todo", IntentCategory.EXECUTION)
+        intent.context["inversion_args"] = {"due": "tomorrow"}
+        switch.fixed_intent = intent
+        await service.process_intent(message=message, session_id=sid, user_id=USER)
+        switch.fixed_intent = None
+        store.writes.clear()
+        try:
+            from services.intent_service import todo_title_question as tq
+        except ImportError:
+            return
+        armed = service.workflow_offer_service.peek_pending_offer(sid, user_id=USER)
+        armed_kind = ((armed or {}).get("pending_action") or {}).get("kind")
+        assert armed_kind == tq.TODO_TITLE_QUESTION_KIND, armed_kind
     elif kind == "reminder task":
         asked = await say("remind me", "create_reminder")
         assert asked.startswith("I didn't catch what you'd like to be reminded about."), asked
