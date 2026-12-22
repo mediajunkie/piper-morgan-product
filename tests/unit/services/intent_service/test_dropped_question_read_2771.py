@@ -37,6 +37,7 @@ from services.shared_types import EffectClass
 from tests.unit.services.intent_service.test_numbered_delete_always_asks_2675 import (  # noqa: F401
     _USER,
     _say,
+    _show_the_list,
     service,
     todos,
 )
@@ -117,6 +118,125 @@ async def test_a_list_on_a_dropped_consent_check_is_the_operations_reply_with_th
     assert model.calls == 0
     assert todos["deleted"] == []
     assert _open(armed) is None
+
+
+# ── One "nothing happened" sentence a reply (CXO 01MAFHND24M29WWASMF5MHTP1M) ─────────
+#
+# The dropped-confirm line (``dropped_confirm.py``) already closes the reply when a
+# one-item or batch to-do write confirm is dropped. Measured on 2771's first tip, the
+# release line was said as well on the two batch kinds, 12 of 12. Where the older line
+# applies it now stands alone; the release line is withheld.
+
+NOTHING_CHANGED = "Nothing has been changed."
+
+
+def _session_armed(service, sid):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(svc=service, sid=sid, user=_USER)
+
+
+async def _arm_one_item_delete(monkeypatch, service, todos):
+    sid = f"sess-2771-{uuid4()}"
+    _show_the_list(sid, todos)
+    asked = await _say(monkeypatch, service, sid, "delete to-do 1", router_targets=["1"])
+    assert asked.message == 'Delete the to-do "urgent task"? (yes/no)', asked.message
+    return _session_armed(service, sid), 'I haven\'t deleted "urgent task".'
+
+
+async def _arm_batch_delete(monkeypatch, service, todos):
+    from uuid import UUID
+
+    from services.domain.models import Intent
+    from services.shared_types import IntentCategory
+
+    sid = f"sess-2771-{uuid4()}"
+    message = "delete urgent task"
+    intent = Intent(
+        category=IntentCategory.EXECUTION,
+        action="delete_todo",
+        original_message=message,
+        confidence=0.95,
+        context={"original_message": message, "inversion_args": {"targets": ["name:urgent task"]}},
+    )
+    out = await service.todo_handlers.handle_delete_todo_targets(
+        intent, sid, UUID(_USER), service.workflow_offer_service, _USER
+    )
+    assert out is not None and out[1] is True, out
+    return _session_armed(service, sid), 'I haven\'t deleted "urgent task".'
+
+
+async def _arm_batch_complete(monkeypatch, service, todos):
+    sid = f"sess-2771-{uuid4()}"
+    _show_the_list(sid, todos)
+    asked = await _say(
+        monkeypatch,
+        service,
+        sid,
+        "complete to-dos 2 and 3",
+        router_targets=["2", "3"],
+        action="complete_todo",
+    )
+    assert "?" in asked.message, asked.message
+    return _session_armed(service, sid), "I haven't marked those 2 as done."
+
+
+OWN_LINE_KINDS = {
+    "destructive_action_confirmation": _arm_one_item_delete,
+    "todo_batch_delete": _arm_batch_delete,
+    "todo_batch_complete": _arm_batch_complete,
+}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", sorted(OWN_LINE_KINDS))
+async def test_a_dropped_confirm_with_its_own_line_says_nothing_happened_once(
+    monkeypatch, service, todos, router, model, kind
+):
+    """A list asked for on a dropped delete or complete confirm: the list, then the
+    older line. The release line is not said."""
+    monkeypatch.setenv(ENV, ARMING_SET)
+    armed, own_line = await OWN_LINE_KINDS[kind](monkeypatch, service, todos)
+    record = _open(armed)
+    assert (record.get("pending_action") or {}).get("kind") == kind, record
+    assert _says_the_line(record.get("workflow_type"))  # declared WRITE or DESTRUCTIVE
+
+    out = await _ask(armed, monkeypatch, router)
+
+    assert out.message.startswith(LIST_HEAD), out.message
+    assert out.message.rstrip().endswith(own_line), out.message
+    assert LINE not in out.message
+    assert NOTHING_CHANGED not in out.message
+    assert out.message.count("I haven't") == 1, out.message
+    assert model.calls == 0
+    assert todos["deleted"] == [] and todos["completed"] == []
+    assert _open(armed) is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", sorted(OWN_LINE_KINDS))
+async def test_reversal_without_the_own_line_check_both_lines_are_said(
+    monkeypatch, service, todos, router, model, kind
+):
+    """Reversal: take the check out and the reply says it twice, as measured."""
+    monkeypatch.setenv(ENV, ARMING_SET)
+    armed, own_line = await OWN_LINE_KINDS[kind](monkeypatch, service, todos)
+    monkeypatch.setattr(rq, "_has_own_closing_line", lambda pending_offer: False)
+
+    out = await _ask(armed, monkeypatch, router)
+
+    assert out.message.startswith(f"{LINE}\n\n{LIST_HEAD}"), out.message
+    assert out.message.rstrip().endswith(own_line), out.message
+
+
+def test_a_kind_with_no_line_of_its_own_keeps_the_release_line():
+    """The consent check, a plain offer and a hand-built record are not one-item or
+    batch to-do confirms, so the release line still applies to them (the whole-turn
+    pin for the consent check is the first test in this file)."""
+    assert rq._has_own_closing_line(_consent_check()) is False
+    assert rq._has_own_closing_line(_plain_offer()) is False
+    assert rq._has_own_closing_line(None) is False
+    assert rq._has_own_closing_line({"question": 'Delete the to-do "x"? (yes/no)'}) is True
 
 
 @pytest.mark.asyncio
