@@ -262,10 +262,10 @@ def test_every_handler_that_reads_the_router_marks_before_it_releases():
         check=True,
     ).stdout.split()
     assert sorted(found) == [
-        "services/intent/intent_service.py",  # issue 2771: the one read at the drop
         "services/intent_service/delete_todo_pick.py",
         "services/intent_service/first_contact.py",
         "services/intent_service/grouped_confirm_ordinal.py",
+        "services/intent_service/released_question.py",  # issue 2771: the read at the drop
         "services/intent_service/reminder_clear.py",
         "services/intent_service/todo_line_pick.py",
     ]

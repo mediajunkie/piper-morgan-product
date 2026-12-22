@@ -145,6 +145,66 @@ def note_dropped_question_released(workflow_type: Optional[str]) -> None:
         logger.warning("dropped_question_release_mark_failed", error=type(e).__name__)
 
 
+async def read_at_drop(
+    intent_service: Any,
+    message: str,
+    session_id: Optional[str],
+    user_id: Optional[str],
+    pending_offer: Any,
+) -> None:
+    """Issue 2771 (design record ``2771-one-router-read-where-a-question-is-dropped``;
+    Arch, mail 01MADPW41B0B3BTST853JJR9C9). Called from ONE place: the drop in
+    ``IntentService.process_intent``. By then accept and decline have returned and
+    every handler has declined the turn, so the pending question is gone and the
+    message routes on. Until this read the live consult stood down on such a turn, and
+    a list asked for there was written by the conversation model (issue 2769's census:
+    26 of 34 question kinds dropped with no mark).
+
+    One reads-only router read (``inversion_live.read_op_claims_turn`` with no carrier
+    category) marks the turn when the message is a registered READ. The consult then
+    runs and dispatches through its own gates. Nothing is dispatched from here, and a
+    write is never marked. A dropped question whose declared effect is WRITE or
+    DESTRUCTIVE also sets the release mark (``note_dropped_question_released``).
+
+    The caller skips this when the question was re-armed for a question about state,
+    or link-repo's forward carries the turn. Skipped here when: the turn is already
+    marked or released (``armed_turn``; an offer dropped for its principal never
+    reaches the caller's block), a handler already put the message to the router, or
+    the pre-classifier claims the message. It lives in this module, not in the chat
+    module, because that module is at its line ceiling (issue 2580).
+
+    Logs the read's wall time and the operation it named. No message text. A failure
+    is logged and leaves the turn as it was before this change."""
+    if not armed_turn(pending_offer, False) or router_read_asked_this_turn():
+        return
+    try:
+        import time
+
+        from services.intent_service.inversion_live import read_op_claims_turn
+        from services.intent_service.pre_classifier import PreClassifier
+
+        if PreClassifier.pre_classify(message) is not None:
+            return
+        started = time.monotonic()
+        read_op = await read_op_claims_turn(
+            message,
+            session_id=session_id,
+            user_id=user_id,
+            intent_service=intent_service,
+        )
+        logger.info(
+            "dropped_question_router_read",
+            claimed_action=read_op,
+            elapsed_ms=int((time.monotonic() - started) * 1000),
+            session_id=session_id,
+        )
+        if read_op is not None:
+            note_read_claimed(read_op)
+            note_dropped_question_released((pending_offer or {}).get("workflow_type"))
+    except Exception as e:  # silent-ok: logged; the turn routes as it did before 2771
+        logger.warning("dropped_question_router_read_failed", error=type(e).__name__)
+
+
 def read_claimed_this_turn() -> bool:
     """Read the READ mark WITHOUT clearing it. Issue 2757: the grouped delete confirm
     looks at it to decide whether its closing is said (it calls ``note_released``

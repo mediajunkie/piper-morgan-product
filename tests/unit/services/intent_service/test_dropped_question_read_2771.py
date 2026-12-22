@@ -278,23 +278,32 @@ def test_an_operation_brought_to_the_mark_counts_as_asked():
 
 
 def test_the_read_at_the_drop_is_one_call_site_behind_its_guards():
-    source = pathlib.Path(chat.__file__).read_text()
-    assert source.count("await read_op_claims_turn(") == 1
-    guards, after = source.split("await read_op_claims_turn(", 1)
-    block = guards.rsplit("# Issue 2771", 1)[1]
+    """The chat module calls the helper once, behind the two guards only it can see;
+    the helper holds the read and the rest. The helper lives outside the chat module
+    because that module is at its line ceiling (issue 2580)."""
+    import inspect
+
+    chat_source = pathlib.Path(chat.__file__).read_text()
+    assert "read_op_claims_turn(" not in chat_source
+    assert chat_source.count("await read_at_drop(") == 1
+    caller_guard = chat_source.split("await read_at_drop(", 1)[0].rsplit("if not (", 1)[1]
+    assert "_offer_survived_state_question" in caller_guard
+    assert "_forwarded_release" in caller_guard
+
+    helper = inspect.getsource(rq.read_at_drop)
+    assert helper.count("await read_op_claims_turn(") == 1
+    guards, after = helper.split("await read_op_claims_turn(", 1)
     for guard in (
-        "armed_turn(pending_offer, _offer_dropped_for_principal)",
-        "not _offer_survived_state_question",
-        "_forwarded_release is None",
-        "not router_read_asked_this_turn()",
-        "PreClassifier.pre_classify(message) is None",
+        "not armed_turn(pending_offer, False)",
+        "router_read_asked_this_turn()",
+        "PreClassifier.pre_classify(message) is not None",
     ):
-        assert guard in block, guard
+        assert guard in guards, guard
     call = after.split(")", 1)[0]
     assert "carrier_category" not in call  # the reads-only form
     root = pathlib.Path(__file__).resolve().parents[4]
     hits = subprocess.run(
-        ["git", "grep", "-c", "await read_op_claims_turn(", "--", "services/intent"],
+        ["git", "grep", "-c", "await read_at_drop(", "--", "services"],
         cwd=root,
         capture_output=True,
         text=True,
