@@ -1,33 +1,43 @@
 # Lead carry-forward
 
-Times, hashes and mail ids are from tool output in the session log `dev/2026/12/21/2026-12-21-0636-lead-code-log.md`.
+Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
-## State on 12-21, end of evening (after the second promotion, Web's served reads and the follow-up landing)
+## State on 12-22, morning (after the trace run, the promotion and 2768's close)
 
-**Served on beta: `d1d8cff502`** (promotion run 50971402850, 20:25 PT; HOST's Promotion 81): 2770 `5980f2b171` and 2768 fix 2 `83a31850a9`. The 19:29 dispatch failed at the staging digest read and changed nothing.
+**Served on beta: `c32775dc02`** (promotion run 51090164795, 07:06 PT; HOST's Promotion 82). It carries the 2768 sentence follow-up `aa5e2da594`. No code on main past it.
 
-**Day closed 12-21 at the 21:46 fire.** CI's Tests run 50975633204 concluded success on `d97898070c`, the head that carries the follow-up `aa5e2da594`; beta healthy on `d1d8cff502` at the close.
+**2768 is CLOSED** (comment 7956712109). The named-group road is issue 2750's.
 
-**2768 fix 2: served read PASS** (Web, CXO, Arch). **On main, not promoted: the sentence follow-up `aa5e2da594`** (no migration). First thing inside the window (07:00 PT): Tests green on main's head, precheck read whole, inbox re-read, dispatch separately, tell HOST; then Web's steps for the follow-up, checked in process first; then close 2768 per the skill, named-group road deferred by URL to issue 2750.
+**2770: release half served and read** (Web, two chats). Open on `list my meetings at 3pm`. Candidate `lead/2770-time-question-summary` at `e14fc0c147` in `../lead-2696`, on origin: the handler's router read gets the record's summary line. **Review ask and PLANNED out: 01MAF77X8YTBGGF58WEKSXANES.** On Arch's bars and HOST's GO: `r2770b/run.sh <GO id>` (both trees clean first).
 
-**2770: served, not read.** The lead-up `remind me … at 25:99` does not arm the time question on beta; a model answers it with a question nothing receives (issue 2776, mine). No trying wordings on beta (Arch). Tomorrow's first PLANNED: 2776's trace, candidate lead-ups, and the 2770 catalog candidate together; HOST's GO before any call.
+**2776: the first candidate failed its measured run** (an added example; `25:99` still `none` 6 of 6). Nothing landed; stage 2 not run. ACTUAL 01MAF6YYZ866Z7BRYZY75PYSZA. **Waiting on Arch and CXO for the next lever's words** (my draft description: 01MAF79PZQ1P3Q99J8QTY7CCZF). Its run queues behind 2770's.
 
-**Issue 2775 is done on my side** (gotchas entry rewritten, `bc7afdc62c`); CIO closes it. A failed promotion dispatch is now a note in `main-ci-status`, not a red.
+**Filed 12-22: issue 2778** (a part-of-the-list ask with an exception is read as the whole list). Lever is Arch's; PPM places.
 
-**Tomorrow's builds, in PPM's order after the above:** 2750's flip screen PLANNED, 2771's build and PLANNED, 2759 candidate A's corpus read PLANNED; 2773 and 2774 where PPM places them; the unfiled `filter` finding (`show my to-dos due tomorrow` lists everything). Anthropic spend on 12-21: $8.2459 of $15.00.
+**Spend 12-22:** Anthropic $0.6683 after 2776's stage 1. Paid runs go one at a time, each on its own PLANNED: 2770's eight rows next (caps $1.80), then 2776's second candidate, 2750's flip screen, 2759 candidate A's corpus read.
+
+**Then, in PPM's order:** 2750's flip screen PLANNED, 2771's build and PLANNED, 2759 candidate A's corpus read; 2773, 2774, 2777, 2778 where PPM places them.
+
+**Rules learned 12-22:**
+- A served-read lead-up from a trace worked first time; the two-turn reminder lead-up (`remind me`, then the task) arms the time question with no clock in it.
+- A catalog example is read by the floor model too (`plain_capability_lines`): an added phrase is words a person may see, so CXO rules it before the run.
+- A measured run's main arm carries every row that has a bar, or a miss cannot be told from noise (2776 stage 1's 4 of 6).
+- An added catalog example alone did not move the router on a bare one-word description; look at the description first.
+- A catalog change turns three router-request hash pins red by design; they move only in the landing commit, named in its subject.
+- The whole-turn harness logs a refused personalization insert on every floor reply (the app's lazy seed for a user with no row). Known to HOST; not a new write.
 
 **Run 6 is finished: $4.7208 of $8.00** (ACTUALs 01MADBSXJZ8FRY70WSNZKXSENH, 01MADC473738TZQPSZWDX7XZ5Y, 01MADCZB47S689PMGAF652JEPD; HOST confirmed each ledger read; Anthropic $7.7434 on 12-21).
 - 2762 met every bar and landed.
 - **2759: candidate B failed the corpus bar (12 flips, bar 0). Nothing landed.** Arch (01MADCGS36FKF5SBVX35DK9Z9J): "descriptions first" is no longer a default; both forms are screened when cheap. **First wake on 12-22: send a PLANNED for candidate A's corpus read** (`lead/2759-a`, `5d6370ea65` in `../lead-2696`; rebase it on main first, re-render, and check the prompt differs from main by one line; main, control, A; x1 on the 651-row corpus; about $3.51, cap $6.00; 0-flip bar, noise rows reported), then A's four whole-turn rows on A's tree. **Size whole-turn arms at $0.015 a two-call turn** (the control arm reached its cap on 12-21 from a $0.005 estimate). If A fails too: the fix is the main call seeing the shown list (ADR-083), CXO and Arch.
 - Issue 2753's corpus row can ride A's PLANNED.
 
-**Closed today:** 2758, 2752, 2755, 2746, 2547, 2762, 2761, 2757, 2267. **Filed today:** 2762 (mine), 2760 (PPM), 2761 (CXO), 2759 (CXO), 2763 (HOST; owner:cxo; needs a new READ op and its own PLANNED), 2764 and 2765 (mine, owner:cxo), 2768 and 2769 (Arch, owner:lead), 2770 (mine).
+**Closed 12-21:** 2758, 2752, 2755, 2746, 2547, 2762, 2761, 2757, 2267. **Filed 12-21:** 2762 (mine), 2760 (PPM), 2761 (CXO), 2759 (CXO), 2763 (HOST; owner:cxo; needs a new READ op and its own PLANNED), 2764 and 2765 (mine, owner:cxo), 2768 and 2769 (Arch, owner:lead), 2770 (mine).
 
 **2747 part 2, candidate 4 (not built; after run 4):** candidate 2's position rules, CXO's sentence `If you cannot tell, say so in one sentence and stop there.`, the no-list sentence, no widened sentence, and a creation fact in the floor's view (`floor_shown_list.py` has none today; part 1's pins grow with it; Arch asked CXO whether "newest" means created or due). Same bars, neighbours x6 both arms, invented labels counted. Issue 2754 goes in with it: the floor's view reads a pick's rendered list from the pick's own record on the open and the released turn, and does not write `last_numbered_list`. PPM added the acceptance row to 2747.
 
-**Side trees:** `../lead-2696` (on `lead/2769-first-clear-verb-read`; also holds `lead/2759-a`, `lead/2759-b`), `../lead-2730` (`lead/2749-landing` at the landed commit; reuse as a control tree after moving it to main), `../lead-2747` (`lead/2746-e-c3-run`, run-only, never lands), `../lead-2732` (detached; see the session log of 12-20).
+**Side trees:** `../lead-2730` on `lead/2776-reminder-example` (the 2776 candidate; clean; do not edit while a stage runs); `../lead-2696` on `lead/2770-time-question-summary` (the 2770 candidate; also holds `lead/2759-a`, `lead/2759-b`); `../lead-2747` (`lead/2746-e-c3-run`, run-only, never lands); `../lead-2732` (detached; see the session log of 12-20).
 
-**Run files:** `/private/tmp/claude-501/s/864106691684/scratchpad/run6/` (stage scripts, `score2.py`, both arms' turn files) and `/private/tmp/claude-501/s/864106691684/scratchpad/r2759/` (batch requests, results, reports, ledgers). They may not survive a reboot; the counts are on issues 2759 and 2762.
+**Run files:** `/private/tmp/claude-501/s/864106691684/scratchpad/r2776/` (stage scripts, rendered corpus requests for three arms), `/private/tmp/claude-501/s/864106691684/scratchpad/r1222/` (this morning's trace), and `run6/`, `r2759/` beside them (12-21). They may not survive a reboot; the counts are on the issues.
 
 **Small things owed:** my run script's call counter over-counts (HOST: a counter bug, fix before quoting it again). 2760 (the OpenAI cell). Candidate 4 for 2747 part 2 with 2754 (below).
 

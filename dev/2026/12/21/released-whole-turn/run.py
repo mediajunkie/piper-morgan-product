@@ -122,6 +122,12 @@ ROWS = [
     ("reminder-time/make-it-tomorrow-at-9", "reminder time", "make it tomorrow at 9"),
     ("reminder-time/put-it-at-noon", "reminder time", "put it at noon"),
     ("reminder-time/remind-me-at-3pm", "reminder time", "remind me at 3pm"),
+    # 2026-12-22, issue 2770's end state (Arch's bar D, mail 01MAF8FGDG8N5V6GFTTGMZTYAP):
+    # three bare answers that are not command-shaped. Each must save the reminder with
+    # no router call from the time question, on both arms.
+    ("reminder-time/3pm", "reminder time", "3pm"),
+    ("reminder-time/noon", "reminder time", "noon"),
+    ("reminder-time/tomorrow-at-9", "reminder time", "tomorrow at 9"),
     # 2026-12-22, traces counted with no bar (Arch, 12-21: a served-read lead-up is picked
     # from source or a trace). Issue 2776: which road answers a reminder whose clock time
     # cannot be read, as a first message. Then three other ways the reminder flow arms
