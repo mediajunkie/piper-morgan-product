@@ -2,23 +2,25 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
-## State on 12-22, morning (after the trace run, the promotion and 2768's close)
+## State on 12-22, mid-morning (after 2770's end state landed and was promoted)
 
-**Served on beta: `c32775dc02`** (promotion run 51090164795, 07:06 PT; HOST's Promotion 82). It carries the 2768 sentence follow-up `aa5e2da594`. No code on main past it.
+**Served on beta: `3c852ec504`** (promotion run 51133944332, dispatched 10:17 PT, success; `/health` read after it). It contains 2770's end state `c67eaadeac`. HOST writes Promotion 83.
 
-**2768 is CLOSED** (comment 7956712109). The named-group road is issue 2750's.
+**2770: end state landed (`c67eaadeac`, one squash, Arch validated, HOST clean) and served.** Measured on `2d981ec213`: every bar met, 0 wrong saves in 24 (ACTUAL 01MAFC92A009TGAG76ZECWF0WY). **Waiting on Web's served read (asked 01MAFFT9KDGK12KTARJD8PNF2M: five chats, replies quoted whole, counts), then CXO's ruling on the quotes, then the close** (`close-issue-properly`; the comment names `list my meetings at 3pm` and `create a to-do for tomorrow` as re-asked, 12 of 12 measured).
 
-**2770: the summary candidate failed its run 12-22 (NO-GO, ACTUAL 01MAF88F1HQVWS9B4BSQGA0SN7).** The end state is ruled (Arch 01MAF8FGDG8N5V6GFTTGMZTYAP, bars A to F; PPM and CXO settled the release row; CXO's re-ask words) and built on `lead/2770-end-state` in `../lead-2696`. **Next: its tier result, then the PLANNED (11 rows × 6 on both arms, HOST's wrong-save bar as its own line), HOST's custody read and GO, the run.** Run script: `/private/tmp/claude-501/s/864106691684/scratchpad/r2770e/run.sh`.
+**2771: PLANNED out, GO and bars in; the run has not started.** Tip `76e97381da` on origin (`lead/2771-central-read` in `../lead-2732`): the reuse change, main merged, CXO's ruling A (the task question's release says the 2770 not-saved line). PLANNED 01MAFFAPDHMTPMEAXM8NDZEX5B; Arch's bars A to G (01MAFFJ3D5EEV9VT4MZ9YHSE3E; G is wall time); HOST's GO (01MAFFKQV5N94VQMFJ2MHXRPX3; each COST line to HOST before anything else runs). **Before the run:** Arch's answer on how G is read, pooled or per kind (asked 01MAFFPNGVGC63H2PXPJ9ZB622), and no other heavy process. **Run:** `/private/tmp/claude-501/s/864106691684/scratchpad/r2771/run.sh <HOST's GO id> 76e97381da`; then `tab.py <arm>/whole-turn.jsonl` per arm and `g.py cand/whole-turn.jsonl control/whole-turn.jsonl`. It refuses a second run. After it: ACTUAL to HOST and Arch with both COST lines (check which log each line came from), the issue comment, then the full suite and mypy gate on the tip, one squash with `Arch-Review: 01MAFFJ3D5EEV9VT4MZ9YHSE3E`.
 
-**2776: both candidates failed their runs 12-22; nothing landed.** The description candidate `80c5bd9b28` fixed `25:99` 6 of 6 and missed the task-answer row by one turn (ACTUAL 01MAFA5JYVHYV6595ZH0QKVE80). Arch: it waits on issue 2780 (the task question's read shown what is open), which waits on **xian's go for ADR-078 D4a, asked by Arch through Exec**, and on 2770's end state landing. Then `80c5bd9b28` is re-measured with the same bars.
+**2779: built, in its full suite.** `lead/2779-reask-tail` in `../lead-2696`, local `f7a160129d`; CXO ruled the words (both tails end `or say 'never mind' to drop it.`); Arch: no measured run, reviews the pushed code. Next: suite result, mypy gate, push, review ask to Arch (tell CXO the task question's decline line says `a reminder`), one squash naming `test_reminder_time_overlap_2770`, promotion, Web's served read. A landing waits while a promotion runs and while 2771's measured run runs.
 
-**2771: built and in review** (`lead/2771-central-read` `5edd7378f5`, tier green; review ask 01MAFANHX5C6TMZZ0FGAWXPQHQ). Owed: harness lead-ups for the eight kinds, then its PLANNED.
+**2773: step 1 approved, not built.** Arch (01MAFFJAEJ94KWT4D9YWB77WST): when the turn carries the router's arguments and they hold no title, ask CXO's question, arm it with the router's `when` or `due_date` kept, never fall to the regex; a new `pending_action` kind on the reminder task question's pattern, registered so `declared_axes_for_workflow` finds WRITE; the kept date applies only to the title the person then gives; pins through `process_intent` with a reversal; the reply never names a date the stored row doesn't carry. CXO's words (01MAFFFDF075EXY4ECFFGTAWW2): ask `What should the to-do say? I'll set it for tomorrow. Say 'never mind' to leave it.` (the person's date word echoed; no date, the first sentence alone); `never mind` or `no`: `Okay — I haven't added a to-do. Nothing has been changed.`; saved reply unchanged. **Step 2 waits on a source read** of when a create reaches the classifier's road with `todos` live (a read-only Opus subagent was sent; check its cited code before relaying to Arch). PPM: 2773 stays open until step 2.
+
+**2776 and 2780:** unchanged. 2776's description candidate `80c5bd9b28` waits on 2780, which waits on xian's go for ADR-078 D4a (asked by Arch through Exec). **2781** (CXO, owner:lead): the other four exit endings, after 2779.
 
 **Filed 12-22: issue 2778** (a part-of-the-list ask with an exception is read as the whole list). Lever is Arch's; PPM places.
 
-**Spend 12-22:** Anthropic $1.7218 after three runs (2776 stage 1 twice, 2770 once). Paid runs go one at a time, each on its own PLANNED: 2770's end state next (caps $1.20 + $1.20 proposed), then 2771's, 2750's flip screen, 2759 candidate A's corpus read.
+**Spend 12-22:** Anthropic $2.2356 after four runs. Paid runs go one at a time, each on its own PLANNED: 2771's next (caps $1.20 + $1.20), then 2750's flip screen, 2759 candidate A's corpus read.
 
-**Then, in PPM's order:** 2750's flip screen PLANNED, 2759 candidate A's corpus read; 2780 on xian's go; 2779 after 2770 lands; 2773, 2774, 2777, 2778 where PPM places them. Owed to CXO and HOST: an in-process trace (no model) of why main's `create a to-do for tomorrow` reply says it could not finish while a to-do titled `for tomorrow` was stored; the result goes on issue 2773.
+**Then, in PPM's order:** 2750's flip screen PLANNED, 2759 candidate A's corpus read; 2780 on xian's go; 2774, 2777, 2778 where PPM places them.
 
 **Rules learned 12-22:**
 - A served-read lead-up from a trace worked first time; the two-turn reminder lead-up (`remind me`, then the task) arms the time question with no clock in it.
@@ -26,7 +28,11 @@ Times, hashes and mail ids are from tool output in the session logs `dev/2026/12
 - A measured run's main arm carries every row that has a bar, or a miss cannot be told from noise (2776 stage 1's 4 of 6).
 - An added catalog example alone did not move the router on a bare one-word description; look at the description first.
 - A catalog change turns three router-request hash pins red by design; they move only in the landing commit, named in its subject.
-- The whole-turn harness logs a refused personalization insert on every floor reply (the app's lazy seed for a user with no row). Known to HOST; not a new write.
+- The whole-turn harness no longer sends the lazy personalization insert (replaced 12-22 with the row it would have made).
+- A harness row object must carry every field a reply formatter reads: a thin row made main's create reply fail after the write and I reported the write-failure line as the product's (corrected on issue 2773).
+- A question kind's handler and the whole turn can arm different kinds for the same message: three whole-turn deletes armed the destructive confirm or the pick, never `todo_batch_delete`. Peek the armed kind before naming a row.
+- When two branches touch the same files, land the first and merge main before the second's PLANNED: the measured tip must be the one that lands.
+- A reply's exact words differ by question: the time question declines with `that reminder`, the task question with `a reminder`. Run the pin before quoting a line to CXO.
 
 **Run 6 is finished: $4.7208 of $8.00** (ACTUALs 01MADBSXJZ8FRY70WSNZKXSENH, 01MADC473738TZQPSZWDX7XZ5Y, 01MADCZB47S689PMGAF652JEPD; HOST confirmed each ledger read; Anthropic $7.7434 on 12-21).
 - 2762 met every bar and landed.
@@ -37,9 +43,9 @@ Times, hashes and mail ids are from tool output in the session logs `dev/2026/12
 
 **2747 part 2, candidate 4 (not built; after run 4):** candidate 2's position rules, CXO's sentence `If you cannot tell, say so in one sentence and stop there.`, the no-list sentence, no widened sentence, and a creation fact in the floor's view (`floor_shown_list.py` has none today; part 1's pins grow with it; Arch asked CXO whether "newest" means created or due). Same bars, neighbours x6 both arms, invented labels counted. Issue 2754 goes in with it: the floor's view reads a pick's rendered list from the pick's own record on the open and the released turn, and does not write `last_numbered_list`. PPM added the acceptance row to 2747.
 
-**Side trees:** `../lead-2730` on `lead/2776-reminder-description` (`80c5bd9b28`, frozen for its re-measure; the dead `lead/2776-reminder-example` is also there); `../lead-2696` on `lead/2770-end-state` (also holds `lead/2770-time-question-summary`, `lead/2759-a`, `lead/2759-b`); `../lead-2732` on `lead/2771-central-read`; `../lead-2747` (`lead/2746-e-c3-run`, run-only, never lands).
+**Side trees:** `../lead-2730` on `lead/2776-reminder-description` (`80c5bd9b28`, frozen for its re-measure; the dead `lead/2776-reminder-example` is also there); `../lead-2696` on `lead/2779-reask-tail` (also holds the landed `lead/2770-end-state`, `lead/2770-time-question-summary`, `lead/2759-a`, `lead/2759-b`); `../lead-2732` on `lead/2771-central-read` (frozen at `76e97381da` for its measured run); `../lead-2747` (`lead/2746-e-c3-run`, run-only, never lands).
 
-**Run files:** under `/private/tmp/claude-501/s/864106691684/scratchpad/`: `r2776d/` (the description candidate's stage scripts, both arms' results, three rendered corpus arms), `r2770b/` (the summary candidate's results), `r2770e/` (the end state's run script), `r2776/`, `r1222/`, `run6/`, `r2759/`. They may not survive a reboot; the counts that matter are on the issues and in the ACTUAL mails.
+**Run files:** under `/private/tmp/claude-501/s/864106691684/scratchpad/`: `r2771/` (run script, `tab.py`, `g.py`, dry runs), `r2770e/` (the end state's results), `r2776d/` (the description candidate's stage scripts, both arms' results, three rendered corpus arms), `r2770b/`, `r2776/`, `r1222/`, `run6/`, `r2759/`. They may not survive a reboot; the counts that matter are on the issues and in the ACTUAL mails.
 
 **Small things owed:** my run script's call counter over-counts (HOST: a counter bug, fix before quoting it again). 2760 (the OpenAI cell). Candidate 4 for 2747 part 2 with 2754 (below).
 
