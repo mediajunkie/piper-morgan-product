@@ -45,6 +45,10 @@ _read_claimed: ContextVar[bool] = ContextVar("open_question_read_claimed", defau
 # (``inversion_live.read_op_claims_turn``), or brought an operation the router named
 # to ``note_read_claimed``. The read at the drop could only repeat that answer.
 _router_read_asked: ContextVar[bool] = ContextVar("open_question_router_read_asked", default=False)
+# Issue 2771 (Arch, mail 01MAFB47NRY622203PC22RJ40Z): the routing decision the armed-turn
+# consult took for this turn's message, so the read at the drop reuses it and the router
+# is not asked twice about one message.
+_consult_reading: ContextVar[Any] = ContextVar("open_question_consult_reading", default=None)
 
 # Issue 2770. CXO, verbatim (mail 01MADPJFAHAY1JZBBT2K5MK3GQ): said when the reminder
 # "when?" question is released because the message was another operation. The first
@@ -114,6 +118,19 @@ def note_router_read_asked() -> None:
     _router_read_asked.set(True)
 
 
+def note_consult_reading(decision: Any) -> None:
+    """Issue 2771. Called by ``armed_turn_consult.classify_armed_reply`` with the routing
+    decision it just received. Kept for this turn only (cleared in ``take_released``).
+    It grants nothing: the read at the drop passes it through the same gates as a
+    fresh read (``inversion_live.read_op_named_by``)."""
+    _consult_reading.set(decision)
+
+
+def consult_reading_this_turn() -> Any:
+    """The decision noted by ``note_consult_reading`` this turn, or ``None``."""
+    return _consult_reading.get()
+
+
 def router_read_asked_this_turn() -> bool:
     """Read WITHOUT clearing; ``take_released`` clears it with the other marks."""
     return _router_read_asked.get()
@@ -169,32 +186,44 @@ async def read_at_drop(
     The caller skips this when the question was re-armed for a question about state,
     or link-repo's forward carries the turn. Skipped here when: the turn is already
     marked or released (``armed_turn``; an offer dropped for its principal never
-    reaches the caller's block), a handler already put the message to the router, or
-    the pre-classifier claims the message. It lives in this module, not in the chat
+    reaches the caller's block), a handler's own reads-only read already put the
+    message to the router, or the pre-classifier claims the message. When the
+    armed-turn consult (``classify_armed_reply``) already read the message this turn,
+    its reading is reused through the same gates and the router is not asked again:
+    one message, one reading (Arch, mail 01MAFB47NRY622203PC22RJ40Z). It lives in this module, not in the chat
     module, because that module is at its line ceiling (issue 2580).
 
     Logs the read's wall time and the operation it named. No message text. A failure
     is logged and leaves the turn as it was before this change."""
-    if not armed_turn(pending_offer, False) or router_read_asked_this_turn():
+    if not armed_turn(pending_offer, False):
         return
     try:
         import time
 
-        from services.intent_service.inversion_live import read_op_claims_turn
+        from services.intent_service.inversion_live import read_op_claims_turn, read_op_named_by
         from services.intent_service.pre_classifier import PreClassifier
 
+        consulted = consult_reading_this_turn()
+        if consulted is None and router_read_asked_this_turn():
+            return
         if PreClassifier.pre_classify(message) is not None:
             return
         started = time.monotonic()
-        read_op = await read_op_claims_turn(
-            message,
-            session_id=session_id,
-            user_id=user_id,
-            intent_service=intent_service,
-        )
+        if consulted is not None:
+            # The armed-turn consult already read this message this turn: its reading
+            # goes through the same gates, and the router is not asked again.
+            read_op = read_op_named_by(consulted, session_id=session_id)
+        else:
+            read_op = await read_op_claims_turn(
+                message,
+                session_id=session_id,
+                user_id=user_id,
+                intent_service=intent_service,
+            )
         logger.info(
             "dropped_question_router_read",
             claimed_action=read_op,
+            reused_consult_reading=consulted is not None,
             elapsed_ms=int((time.monotonic() - started) * 1000),
             session_id=session_id,
         )
@@ -319,6 +348,8 @@ def take_released() -> bool:
         _read_claimed.set(False)
     if _router_read_asked.get():
         _router_read_asked.set(False)
+    if _consult_reading.get() is not None:
+        _consult_reading.set(None)
     return released
 
 

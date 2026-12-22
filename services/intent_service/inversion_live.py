@@ -903,6 +903,40 @@ async def read_op_claims_turn(
         )
         return None
 
+    return read_op_named_by(
+        decision,
+        session_id=session_id,
+        carrier_category=carrier_category,
+        grammar=grammar,
+        cats=cats,
+    )
+
+
+def read_op_named_by(
+    decision: Any,
+    *,
+    session_id: Optional[str] = None,
+    carrier_category: Optional[str] = None,
+    grammar: Any = None,
+    cats: Any = None,
+) -> Optional[str]:
+    """The gates of :func:`read_op_claims_turn`, applied to a routing decision that
+    has already been made. No router call. ``read_op_claims_turn`` ends by calling
+    this; issue 2771's read at the drop calls it with the reading the armed-turn
+    consult already took this turn, so one message is read by the router once (Arch,
+    mail 01MAFB47NRY622203PC22RJ40Z). The contract is the one in that docstring:
+    a concrete operation at or above the threshold that is a registered, live READ
+    (or, only when ``carrier_category`` is given, a cross-family write). An empty live
+    set returns ``None``, as there."""
+    from services.intent_service.inversion_router import derive_routing_grammar
+    from services.intent_service.workflow_dispatcher import get_action_workflows
+
+    if cats is None:
+        cats = live_categories()
+    if not cats or decision is None:
+        return None
+    if grammar is None:
+        grammar = derive_routing_grammar()
     op = decision.operation
     if decision.outcome != "operation" or not op:
         logger.info(

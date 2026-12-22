@@ -140,7 +140,9 @@ async def test_a_list_on_the_reminders_task_question_is_the_operations_reply(
     monkeypatch, service, todos, router, model
 ):
     """The task question asks the shared armed-turn consult and drops the answer with
-    no mark. The read at the drop marks it. Declared READ: no line."""
+    no mark. The drop marks the turn from the consult's own reading: the router is
+    asked once about the message, not twice (Arch, mail 01MAFB47NRY622203PC22RJ40Z).
+    Declared READ: no line."""
     monkeypatch.setenv(ENV, ARMING_SET)
     sid = f"sess-2771-{uuid4()}"
     asked = await _say(monkeypatch, service, sid, "remind me", action="create_reminder")
@@ -152,12 +154,65 @@ async def test_a_list_on_the_reminders_task_question_is_the_operations_reply(
 
     out = await _ask(armed, monkeypatch, router)
 
-    assert router.from_handler[-1] == ASK and ASK in router.from_handler
+    assert router.from_handler == [ASK]  # the question's consult; none at the drop
     assert router.from_consult == [ASK]
     assert out.message.startswith(LIST_HEAD), out.message
     assert LINE not in out.message
     assert model.calls == 0
     assert _open(armed) is None
+
+
+async def _on_the_task_question(monkeypatch, service):
+    from types import SimpleNamespace
+
+    monkeypatch.setenv(ENV, ARMING_SET)
+    sid = f"sess-2771-{uuid4()}"
+    asked = await _say(monkeypatch, service, sid, "remind me", action="create_reminder")
+    assert asked.message.startswith("I didn't catch what you'd like to be reminded about.")
+    return SimpleNamespace(svc=service, sid=sid, user=_USER)
+
+
+@pytest.mark.asyncio
+async def test_without_the_consults_reading_the_drop_asks_the_router_again(
+    monkeypatch, service, todos, router, model
+):
+    """Reversal of the reuse: with the reading not kept, the same turn makes a second
+    router read at the drop."""
+    monkeypatch.setattr(rq, "note_consult_reading", lambda decision: None)
+    armed = await _on_the_task_question(monkeypatch, service)
+
+    out = await _ask(armed, monkeypatch, router)
+
+    assert router.from_handler == [ASK, ASK]
+    assert out.message.startswith(LIST_HEAD), out.message
+
+
+@pytest.mark.asyncio
+async def test_a_write_the_consult_named_is_not_marked_and_not_read_again(
+    monkeypatch, service, todos, router, model
+):
+    """The consult's reading goes through the same gates as a fresh read: a write is
+    never marked, so the live consult stands down as before, and the router is still
+    asked once."""
+    armed = await _on_the_task_question(monkeypatch, service)
+    router.handler = ("operation", "delete_todo", {})
+    message = "delete the first one"
+
+    out = await _ask(armed, monkeypatch, router, message=message)
+
+    assert router.from_handler == [message]
+    assert router.from_consult == []
+    assert rq.read_claimed_this_turn() is False
+    assert not out.message.startswith(LIST_HEAD)
+
+
+def test_the_consults_reading_lasts_one_turn():
+    rq.take_released()
+    assert rq.consult_reading_this_turn() is None
+    rq.note_consult_reading(object())
+    assert rq.consult_reading_this_turn() is not None
+    rq.take_released()
+    assert rq.consult_reading_this_turn() is None
 
 
 # ── What the read must not do ────────────────────────────────────────────────────
@@ -295,10 +350,18 @@ def test_the_read_at_the_drop_is_one_call_site_behind_its_guards():
     guards, after = helper.split("await read_op_claims_turn(", 1)
     for guard in (
         "not armed_turn(pending_offer, False)",
-        "router_read_asked_this_turn()",
+        "consulted is None and router_read_asked_this_turn()",
         "PreClassifier.pre_classify(message) is not None",
+        "if consulted is not None:",
+        "read_op_named_by(consulted, session_id=session_id)",
     ):
         assert guard in guards, guard
+    consult_source = inspect.getsource(
+        __import__(
+            "services.intent_service.armed_turn_consult", fromlist=["x"]
+        ).classify_armed_reply
+    )
+    assert consult_source.count("note_consult_reading(decision)") == 1
     call = after.split(")", 1)[0]
     assert "carrier_category" not in call  # the reads-only form
     root = pathlib.Path(__file__).resolve().parents[4]
