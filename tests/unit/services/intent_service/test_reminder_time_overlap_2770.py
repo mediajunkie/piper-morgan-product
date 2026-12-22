@@ -109,17 +109,12 @@ async def test_a_command_with_a_time_word_saves_nothing_and_is_answered(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("message", ANSWERS)
-@pytest.mark.parametrize(
-    "reading",
-    [("none", None, {}), ("clarify", None, {}), ("operation", "create_reminder", {})],
-    ids=["none", "clarify", "its own operation"],
-)
-async def test_a_command_shaped_answer_still_saves(
-    monkeypatch, service, todos, router, model, saves, message, reading
+async def test_a_command_shaped_answer_the_router_reads_as_the_reminder_saves(
+    monkeypatch, service, todos, router, model, saves, message
 ):
-    """No concrete operation, or the reminder's own: the time binds as before."""
+    """The one positive reading: ``create_reminder`` at or above the threshold."""
     armed = await _arm(monkeypatch, service)
-    router.handler = router.consult = reading
+    router.handler = router.consult = ("operation", "create_reminder", {})
 
     out = await _ask(armed, monkeypatch, router, message=message)
 
@@ -128,6 +123,65 @@ async def test_a_command_shaped_answer_still_saves(
     assert saves[0]["reminder_date"] is not None
     assert "Reminder saved" in out.message
     assert SENTENCE not in out.message
+
+
+def _confidence(monkeypatch, router, value):
+    """The router double answers at 0.95; this lowers what the handler's read sees."""
+    inner = router.route
+
+    async def _route(message, session_state=None, **kwargs):
+        decision = await inner(message, session_state, **kwargs)
+        return ir.RoutingDecision(
+            outcome=decision.outcome,
+            operation=decision.operation,
+            confidence=value,
+            rationale="",
+            args=dict(decision.args or {}),
+        )
+
+    monkeypatch.setattr(ir, "route", _route)
+
+
+NOT_POSITIVE = [
+    (("none", None, {}), 0.95),
+    (("clarify", None, {}), 0.6),
+    (("operation", "create_reminder", {}), 0.75),  # its own operation, under the threshold
+    (("operation", "create_todo", {}), 0.75),  # measured 2026-12-22: this saved 6 of 6
+]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "reading,confidence",
+    NOT_POSITIVE,
+    ids=["none", "clarify", "own operation under the threshold", "another under the threshold"],
+)
+async def test_a_reading_that_is_not_positive_asks_again_and_saves_nothing(
+    monkeypatch, service, todos, router, model, saves, reading, confidence
+):
+    """Arch's ruling 3 (mail 01MAF8FGDG8N5V6GFTTGMZTYAP): no reading is not a positive
+    reading. The time question is asked again, armed for the same task, and the next
+    bare time saves once."""
+    armed = await _arm(monkeypatch, service)
+    router.handler = router.consult = reading
+    _confidence(monkeypatch, router, confidence)
+
+    out = await _ask(armed, monkeypatch, router, message="list my meetings at 3pm")
+
+    assert saves == [], saves
+    assert "Nothing has been saved yet for **review the beta notes**" in out.message
+    assert th.TIME_UNSURE_DETAIL in out.message
+    assert SENTENCE not in out.message
+    assert model.calls == 0
+    record = _open(armed)
+    assert record["pending_action"]["kind"] == th.REMINDER_TIME_QUESTION_KIND
+    assert record["pending_action"]["task_text"] == "review the beta notes"
+
+    after = await _ask(armed, monkeypatch, router, message="3pm")
+
+    assert len(saves) == 1 and saves[0]["text"] == "review the beta notes", saves
+    assert "Reminder saved" in after.message
+    assert _open(armed) is None
 
 
 @pytest.mark.asyncio
@@ -187,10 +241,10 @@ async def test_without_the_check_the_command_saves_the_reminder(
 ):
     """Reversal: the fault as reproduced on main."""
 
-    async def _never(*a, **kw):
-        return False
+    async def _always_save(*a, **kw):
+        return th.TIME_READ_SAVE
 
-    monkeypatch.setattr(th, "_time_answer_is_another_operation", _never)
+    monkeypatch.setattr(th, "_read_command_shaped_time_answer", _always_save)
     armed = await _arm(monkeypatch, service)
 
     out = await _ask(armed, monkeypatch, router, message=COMMANDS[0])
@@ -265,13 +319,18 @@ def test_the_shared_router_read_is_not_this_questions_road():
     asks the shared armed-turn consult, once, naming its own operation."""
     import inspect
 
-    source = inspect.getsource(th._time_answer_is_another_operation)
+    source = inspect.getsource(th._read_command_shaped_time_answer)
     assert "read_op_claims_turn(" not in source
     assert source.count("await classify_armed_reply(") == 1
     assert "answering_operations=_TIME_ANSWER_OPERATIONS" in source
     assert "pending_offer_summary=pending_offer_summary" in source
     assert th._TIME_ANSWER_OPERATIONS == frozenset({"create_reminder"})
     handler = inspect.getsource(th.handle_reminder_time_turn)
-    assert handler.count("_time_answer_is_another_operation(") == 1
-    gate = handler.split("_time_answer_is_another_operation(")[0].rsplit("if (", 1)[1]
+    assert handler.count("_read_command_shaped_time_answer(") == 1
+    gate = handler.split("_read_command_shaped_time_answer(")[0].rsplit("if (", 1)[1]
     assert "_has_time_signal(text)" in gate and "is_command_shaped(text)" in gate
+    # the save is reached from this read only on its one positive reading
+    after = handler.split("_read_command_shaped_time_answer(")[1]
+    assert "if reading == TIME_READ_RELEASE:" in after and "if reading == TIME_READ_REASK:" in after
+    positive = source.split("return TIME_READ_SAVE")[0].rsplit("\n    if ", 1)[1]
+    assert "ArmedReplyOutcome.BIND" in positive and "in _TIME_ANSWER_OPERATIONS" in positive
