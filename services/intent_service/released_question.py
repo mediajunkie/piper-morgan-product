@@ -136,9 +136,29 @@ def router_read_asked_this_turn() -> bool:
     return _router_read_asked.get()
 
 
-def note_dropped_question_released(workflow_type: Optional[str]) -> None:
+def _has_own_closing_line(pending_offer: Any) -> bool:
+    """Does the dropped question already end the reply with its own "nothing happened"
+    line? Asked of the older module itself (``dropped_confirm.dropped_confirm_note``:
+    the two batch kinds by their titles, every one-item to-do or reminder write confirm
+    by its stored ask), so there is no list of kinds here."""
+    from services.intent_service.dropped_confirm import dropped_confirm_note
+
+    return dropped_confirm_note(pending_offer) is not None
+
+
+def note_dropped_question_released(workflow_type: Optional[str], pending_offer: Any = None) -> None:
     """Issue 2771. Called at the drop in ``process_intent``, just after
-    ``note_read_claimed``, with the dropped question's ``workflow_type``.
+    ``note_read_claimed``, with the dropped question's ``workflow_type`` and the
+    dropped record.
+
+    One "nothing happened" sentence a reply (CXO, mail 01MAFHND24M29WWASMF5MHTP1M; Arch,
+    mail 01MAFHN7SHDPR7AT8HN14S49X5): when the dropped question has its own closing line
+    (``_has_own_closing_line``), the release mark is NOT set and that line stands alone.
+    It names what was not done; the release line is for the kinds with no line of their
+    own. The two lines share their condition, so no turn loses both: the older line is
+    said when the turn ends with nothing armed (``dropped_confirm.live_turn_suffix``),
+    and the release line is said only then too (``apply_release_line``). Measured before
+    this rule, both were said on the two batch kinds, 12 of 12.
 
     Arch's mechanism (mail 01MADQZNYTZ55CZ2JK5KZB1F7K; option 1, mail
     01MADRQXS01QAFZ0G52V6YVY3G) for CXO's rule (mail 01MADQBFSQ1126C43HRB9RHC49): when
@@ -152,6 +172,9 @@ def note_dropped_question_released(workflow_type: Optional[str]) -> None:
     if not _read_claimed.get():
         return
     try:
+        if _has_own_closing_line(pending_offer):
+            logger.info("released_question_line_left_to_dropped_confirm")
+            return
         from services.intent_service.acceptance import declared_axes_for_workflow
         from services.shared_types import EffectClass
 
@@ -229,7 +252,9 @@ async def read_at_drop(
         )
         if read_op is not None:
             note_read_claimed(read_op)
-            note_dropped_question_released((pending_offer or {}).get("workflow_type"))
+            note_dropped_question_released(
+                (pending_offer or {}).get("workflow_type"), pending_offer
+            )
     except Exception as e:  # silent-ok: logged; the turn routes as it did before 2771
         logger.warning("dropped_question_router_read_failed", error=type(e).__name__)
 
