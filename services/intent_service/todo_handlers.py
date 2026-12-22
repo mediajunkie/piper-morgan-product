@@ -858,8 +858,27 @@ _TIME_SIGNAL_RE = None  # compiled lazily — needs TodoIntentHandlers._TIME_EXP
 _TIME_ANSWER_OPERATIONS = frozenset({"create_reminder"})
 
 
+def _time_question_summary(pending_offer: dict) -> Optional[str]:
+    """Issue 2770 (Arch's design note, mail 01MADT4QVS8ZY5ZP8YNGT1NSPK): the one
+    code-held line that tells the router a reminder is waiting for its time, built
+    from the armed record's own summary (``set a reminder for "<task>"``). Without
+    it the router read "set it for 3pm" and "list my meetings at 3pm" alike as
+    fragments with nothing open, and answered CLARIFY for both. Data, with no
+    instruction around it. None when the record holds no summary: the consult is
+    then stateless, as before."""
+    payload = (pending_offer or {}).get("pending_action") or {}
+    summary = payload.get("summary")
+    if not isinstance(summary, str) or not summary.strip():
+        return None
+    return f"{summary.strip()}; waiting for the time"
+
+
 async def _time_answer_is_another_operation(
-    text: str, session_id: Optional[str], principal, intent_service
+    text: str,
+    session_id: Optional[str],
+    principal,
+    intent_service,
+    pending_offer_summary: Optional[str] = None,
 ) -> bool:
     """Issue 2770 (Arch's rule, mail 01MADPM2PCF7E1JRC87DW1GKG0). Called only for a
     message that carries a time word AND is command-shaped. Asks the shared armed-turn
@@ -890,6 +909,7 @@ async def _time_answer_is_another_operation(
         session_id=session_id,
         intent_service=intent_service,
         answering_operations=_TIME_ANSWER_OPERATIONS,
+        pending_offer_summary=pending_offer_summary,
     )
     if consult.outcome is not ArmedReplyOutcome.RELEASE:
         return False
@@ -4377,7 +4397,11 @@ async def handle_reminder_time_turn(
         and verdict is not AcceptanceVerdict.ACCEPT
         and is_command_shaped(text)
         and await _time_answer_is_another_operation(
-            text, session_id, user_id or offer_user, intent_service
+            text,
+            session_id,
+            user_id or offer_user,
+            intent_service,
+            pending_offer_summary=_time_question_summary(pending_offer),
         )
     ):
         return None

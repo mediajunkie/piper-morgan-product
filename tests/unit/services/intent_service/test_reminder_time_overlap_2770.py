@@ -225,6 +225,41 @@ def test_the_mark_lasts_one_turn_and_no_other_turn_says_the_line(service):
     assert later.message == "the reply"
 
 
+@pytest.mark.asyncio
+async def test_the_handlers_read_shows_the_router_what_is_open(
+    monkeypatch, service, todos, router, model, saves
+):
+    """The catalog candidate (Arch, mail 01MADT4QVS8ZY5ZP8YNGT1NSPK): the handler's own
+    read carries the one code-held line that says a reminder is waiting for its time.
+    The live consult's call is not this line's road."""
+    armed = await _arm(monkeypatch, service)
+    seen = []
+    inner = router.route
+
+    async def _route(message, session_state=None, **kwargs):
+        seen.append((message, getattr(session_state, "pending_offer_summary", None)))
+        return await inner(message, session_state, **kwargs)
+
+    monkeypatch.setattr(ir, "route", _route)
+
+    await _ask(armed, monkeypatch, router, message="list my meetings at 3pm")
+
+    assert seen[0] == (
+        "list my meetings at 3pm",
+        'set a reminder for "review the beta notes"; waiting for the time',
+    ), seen
+    assert saves == []
+
+
+def test_the_summary_line_is_the_records_own_and_none_without_one():
+    record = th.build_reminder_time_offer("review the beta notes", "u")
+    assert th._time_question_summary(record) == (
+        'set a reminder for "review the beta notes"; waiting for the time'
+    )
+    assert th._time_question_summary({"pending_action": {}}) is None
+    assert th._time_question_summary({}) is None
+
+
 def test_the_shared_router_read_is_not_this_questions_road():
     """``read_op_claims_turn`` keeps its five callers and its contract: this question
     asks the shared armed-turn consult, once, naming its own operation."""
@@ -234,6 +269,7 @@ def test_the_shared_router_read_is_not_this_questions_road():
     assert "read_op_claims_turn(" not in source
     assert source.count("await classify_armed_reply(") == 1
     assert "answering_operations=_TIME_ANSWER_OPERATIONS" in source
+    assert "pending_offer_summary=pending_offer_summary" in source
     assert th._TIME_ANSWER_OPERATIONS == frozenset({"create_reminder"})
     handler = inspect.getsource(th.handle_reminder_time_turn)
     assert handler.count("_time_answer_is_another_operation(") == 1
