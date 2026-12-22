@@ -8,15 +8,17 @@ Times, hashes and mail ids are from tool output in the session logs `dev/2026/12
 
 **2768 is CLOSED** (comment 7956712109). The named-group road is issue 2750's.
 
-**2770: release half served and read** (Web, two chats). Open on `list my meetings at 3pm`. Candidate `lead/2770-time-question-summary` at `e14fc0c147` in `../lead-2696`, on origin: the handler's router read gets the record's summary line. **Review ask and PLANNED out: 01MAF77X8YTBGGF58WEKSXANES.** On Arch's bars and HOST's GO: `r2770b/run.sh <GO id>` (both trees clean first).
+**2770: the summary candidate failed its run 12-22 (NO-GO, ACTUAL 01MAF88F1HQVWS9B4BSQGA0SN7).** The end state is ruled (Arch 01MAF8FGDG8N5V6GFTTGMZTYAP, bars A to F; PPM and CXO settled the release row; CXO's re-ask words) and built on `lead/2770-end-state` in `../lead-2696`. **Next: its tier result, then the PLANNED (11 rows × 6 on both arms, HOST's wrong-save bar as its own line), HOST's custody read and GO, the run.** Run script: `/private/tmp/claude-501/s/864106691684/scratchpad/r2770e/run.sh`.
 
-**2776: the first candidate failed its measured run** (an added example; `25:99` still `none` 6 of 6). Nothing landed; stage 2 not run. ACTUAL 01MAF6YYZ866Z7BRYZY75PYSZA. **Waiting on Arch and CXO for the next lever's words** (my draft description: 01MAF79PZQ1P3Q99J8QTY7CCZF). Its run queues behind 2770's.
+**2776: both candidates failed their runs 12-22; nothing landed.** The description candidate `80c5bd9b28` fixed `25:99` 6 of 6 and missed the task-answer row by one turn (ACTUAL 01MAFA5JYVHYV6595ZH0QKVE80). Arch: it waits on issue 2780 (the task question's read shown what is open), which waits on **xian's go for ADR-078 D4a, asked by Arch through Exec**, and on 2770's end state landing. Then `80c5bd9b28` is re-measured with the same bars.
+
+**2771: built and in review** (`lead/2771-central-read` `5edd7378f5`, tier green; review ask 01MAFANHX5C6TMZZ0FGAWXPQHQ). Owed: harness lead-ups for the eight kinds, then its PLANNED.
 
 **Filed 12-22: issue 2778** (a part-of-the-list ask with an exception is read as the whole list). Lever is Arch's; PPM places.
 
-**Spend 12-22:** Anthropic $0.6683 after 2776's stage 1. Paid runs go one at a time, each on its own PLANNED: 2770's eight rows next (caps $1.80), then 2776's second candidate, 2750's flip screen, 2759 candidate A's corpus read.
+**Spend 12-22:** Anthropic $1.7218 after three runs (2776 stage 1 twice, 2770 once). Paid runs go one at a time, each on its own PLANNED: 2770's end state next (caps $1.20 + $1.20 proposed), then 2771's, 2750's flip screen, 2759 candidate A's corpus read.
 
-**Then, in PPM's order:** 2750's flip screen PLANNED, 2771's build and PLANNED, 2759 candidate A's corpus read; 2773, 2774, 2777, 2778 where PPM places them.
+**Then, in PPM's order:** 2750's flip screen PLANNED, 2759 candidate A's corpus read; 2780 on xian's go; 2779 after 2770 lands; 2773, 2774, 2777, 2778 where PPM places them. Owed to CXO and HOST: an in-process trace (no model) of why main's `create a to-do for tomorrow` reply says it could not finish while a to-do titled `for tomorrow` was stored; the result goes on issue 2773.
 
 **Rules learned 12-22:**
 - A served-read lead-up from a trace worked first time; the two-turn reminder lead-up (`remind me`, then the task) arms the time question with no clock in it.
@@ -35,9 +37,9 @@ Times, hashes and mail ids are from tool output in the session logs `dev/2026/12
 
 **2747 part 2, candidate 4 (not built; after run 4):** candidate 2's position rules, CXO's sentence `If you cannot tell, say so in one sentence and stop there.`, the no-list sentence, no widened sentence, and a creation fact in the floor's view (`floor_shown_list.py` has none today; part 1's pins grow with it; Arch asked CXO whether "newest" means created or due). Same bars, neighbours x6 both arms, invented labels counted. Issue 2754 goes in with it: the floor's view reads a pick's rendered list from the pick's own record on the open and the released turn, and does not write `last_numbered_list`. PPM added the acceptance row to 2747.
 
-**Side trees:** `../lead-2730` on `lead/2776-reminder-example` (the 2776 candidate; clean; do not edit while a stage runs); `../lead-2696` on `lead/2770-time-question-summary` (the 2770 candidate; also holds `lead/2759-a`, `lead/2759-b`); `../lead-2747` (`lead/2746-e-c3-run`, run-only, never lands); `../lead-2732` (detached; see the session log of 12-20).
+**Side trees:** `../lead-2730` on `lead/2776-reminder-description` (`80c5bd9b28`, frozen for its re-measure; the dead `lead/2776-reminder-example` is also there); `../lead-2696` on `lead/2770-end-state` (also holds `lead/2770-time-question-summary`, `lead/2759-a`, `lead/2759-b`); `../lead-2732` on `lead/2771-central-read`; `../lead-2747` (`lead/2746-e-c3-run`, run-only, never lands).
 
-**Run files:** `/private/tmp/claude-501/s/864106691684/scratchpad/r2776/` (stage scripts, rendered corpus requests for three arms), `/private/tmp/claude-501/s/864106691684/scratchpad/r1222/` (this morning's trace), and `run6/`, `r2759/` beside them (12-21). They may not survive a reboot; the counts are on the issues.
+**Run files:** under `/private/tmp/claude-501/s/864106691684/scratchpad/`: `r2776d/` (the description candidate's stage scripts, both arms' results, three rendered corpus arms), `r2770b/` (the summary candidate's results), `r2770e/` (the end state's run script), `r2776/`, `r1222/`, `run6/`, `r2759/`. They may not survive a reboot; the counts that matter are on the issues and in the ACTUAL mails.
 
 **Small things owed:** my run script's call counter over-counts (HOST: a counter bug, fix before quoting it again). 2760 (the OpenAI cell). Candidate 4 for 2747 part 2 with 2754 (below).
 

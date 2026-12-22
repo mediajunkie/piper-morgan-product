@@ -43,6 +43,7 @@ import collections
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
@@ -122,6 +123,12 @@ ROWS = [
     ("reminder-time/make-it-tomorrow-at-9", "reminder time", "make it tomorrow at 9"),
     ("reminder-time/put-it-at-noon", "reminder time", "put it at noon"),
     ("reminder-time/remind-me-at-3pm", "reminder time", "remind me at 3pm"),
+    # 2026-12-22, issue 2770's end state (Arch's bar D, mail 01MAF8FGDG8N5V6GFTTGMZTYAP):
+    # three bare answers that are not command-shaped. Each must save the reminder with
+    # no router call from the time question, on both arms.
+    ("reminder-time/3pm", "reminder time", "3pm"),
+    ("reminder-time/noon", "reminder time", "noon"),
+    ("reminder-time/tomorrow-at-9", "reminder time", "tomorrow at 9"),
     # 2026-12-22, traces counted with no bar (Arch, 12-21: a served-read lead-up is picked
     # from source or a trace). Issue 2776: which road answers a reminder whose clock time
     # cannot be read, as a first message. Then three other ways the reminder flow arms
@@ -138,6 +145,27 @@ ROWS = [
         "remind me to review the beta notes today at 1am",
     ),
     ("fresh-reminder/remind-me", "fresh reminder", "remind me"),
+    # 2026-12-22, issue 2771 (design record "one router read where a pending question
+    # is dropped"): a list asked for while one of eight question kinds is open. The
+    # kinds were chosen with CXO from issue 2769's census. Each is armed as its own
+    # code arms it: two through real turns, six by the module's own record builder
+    # (their lead-ups need a model-written reply, a standup, or an account's projects).
+    # ``todo_batch_delete`` is armed by calling its handler directly, as its unit
+    # test does: through a whole turn the harness's deletes arm the destructive
+    # confirm or the pick first.
+    ("batch-delete/show-my-to-dos", "batch delete", "show my to-dos"),
+    ("batch-complete/show-my-to-dos", "batch complete", "show my to-dos"),
+    ("clear-delete-confirm/show-my-to-dos", "clear delete confirm", "show my to-dos"),
+    ("consent-check/show-my-to-dos", "consent check", "show my to-dos"),
+    ("floor-bound-offer/show-my-to-dos", "floor bound offer", "show my to-dos"),
+    ("standup-todo-offer/show-my-to-dos", "standup todo offer", "show my to-dos"),
+    ("add-project-offer/show-my-to-dos", "add project offer", "show my to-dos"),
+    ("link-repo-repository/show-my-to-dos", "link repo repository", "show my to-dos"),
+    # Arch's counted row: the commonest drop, with a message that is no operation.
+    ("floor-bound-offer/thanks-thats-helpful", "floor bound offer", "thanks, that's helpful"),
+    # The one harness turn where the drop reuses the armed-turn consult's reading: the
+    # reminder's task question asks the consult and drops the answer with no mark.
+    ("reminder-task/show-my-to-dos", "reminder task", "show my to-dos"),
     ("reminder-task/review-the-beta-notes", "reminder task", "review the beta notes"),
     # Issue 2776 (Arch's bars, mail 01MAF4SWX1FMXBPKEY3F9CJ280): two asks that use the
     # word and are not a reminder to save. Each stays off create_reminder, 6 of 6.
@@ -303,7 +331,19 @@ class _Store:
             if store.kind in REMINDER_KINDS:
                 # Issue 2770: a bound answer saves the reminder; the time is recorded.
                 store.writes.append(("create", kw.get("text"), str(kw.get("reminder_date"))))
-                return SimpleNamespace(id=uuid4(), text=kw.get("text"))
+                # 2026-12-22: the row carries the fields a reply formatter reads. A row
+                # with only id and text made the create-to-do reply fail on ``priority``
+                # after the write, so main's arm showed the write-failure line where the
+                # served path says "I've added …" (traced for issue 2773).
+                return SimpleNamespace(
+                    id=uuid4(),
+                    text=kw.get("text"),
+                    priority=kw.get("priority") or "medium",
+                    due_date=kw.get("due_date"),
+                    reminder_date=kw.get("reminder_date"),
+                    status="pending",
+                    completed=False,
+                )
             store.writes.append(("create", ""))
             raise RuntimeError("the measured turns create nothing")
 
@@ -324,6 +364,8 @@ class _Switch:
         self.floor_calls = 0
         self.classifier_calls = 0
         self.selector_calls = 0
+        self.reused_readings = 0
+        self.in_claims = 0
 
     def reset(self):
         self.live = False
@@ -332,6 +374,8 @@ class _Switch:
         self.floor_calls = 0
         self.classifier_calls = 0
         self.selector_calls = 0
+        self.reused_readings = 0
+        self.in_claims = 0
 
 
 def _caller():
@@ -361,6 +405,7 @@ def _install(switch, service):
     real_route = ir.route
 
     async def _route(message, session_state=None, **kwargs):
+        started = time.monotonic()
         if not switch.live:
             decision = ir.RoutingDecision(
                 outcome="none", operation=None, confidence=0.95, rationale="", args={}
@@ -379,6 +424,7 @@ def _install(switch, service):
         if switch.live:
             switch.router_calls.append(
                 {
+                    "ms": int((time.monotonic() - started) * 1000),
                     "caller": _label(switch),
                     "outcome": decision.outcome,
                     "operation": getattr(decision, "operation", None),
@@ -393,6 +439,45 @@ def _install(switch, service):
         return decision
 
     ir.route = _route
+
+    # Issue 2771: count the measured turns where the drop reused the armed-turn
+    # consult's reading and asked the router nothing (PPM: report them apart). The
+    # function exists only on a tree with that change; main counts none.
+    from services.intent_service import inversion_live as il
+
+    if hasattr(il, "read_op_named_by"):
+        real_named = il.read_op_named_by
+        real_claims = il.read_op_claims_turn
+
+        async def _claims(*a, **kw):
+            switch.in_claims += 1
+            try:
+                return await real_claims(*a, **kw)
+            finally:
+                switch.in_claims -= 1
+
+        def _named(*a, **kw):
+            if switch.live and not switch.in_claims:
+                switch.reused_readings += 1
+            return real_named(*a, **kw)
+
+        il.read_op_claims_turn = _claims
+        il.read_op_named_by = _named
+
+    # 2026-12-22 (HOST, mail 01MAF68N3QSW217NNDJDSNYJ90): the reply's base prompt is
+    # read through the app's lazy seed, which tried to insert a row for the harness
+    # user on every floor reply and was refused (the user has no account row). The
+    # seed is replaced with the row it would have made: flagged as the untouched
+    # seed, so the reply's base is the neutral default, the same text the refused
+    # insert fell back to. Nothing is sent to the database for it.
+    from services.configuration.personalization_repository import (
+        PersonalizationContextRepository,
+    )
+
+    async def _seeded(self, user_id, default_context):
+        return SimpleNamespace(is_seeded_default=True, context=dict(default_context))
+
+    PersonalizationContextRepository.get_or_seed_default = _seeded
 
     real_classify = service.intent_classifier.classify_multiple
 
@@ -546,9 +631,130 @@ async def _lead_up(kind, switch, service, sid, store=None):
         service.workflow_offer_service.set_pending_offer(sid, record, user_id=USER)
         asked = await miss("the overdue one")
         assert asked.startswith("You want to clear the "), asked
+    elif kind in DROP_KINDS:
+        await _arm_drop_kind(kind, say, service, sid, store)
     else:
         shown = await say("show my to-dos", "list_todos")
         assert shown.startswith("You have 5 open to-dos."), shown
+
+
+# Issue 2771: the eight question kinds of the measured sample, and the ``kind`` each
+# must leave armed before the measured turn.
+DROP_KINDS = {
+    "batch delete": "todo_batch_delete",
+    "batch complete": "todo_batch_complete",
+    "clear delete confirm": "reminder_clear_delete_confirmation",
+    "consent check": "consent_check",
+    "floor bound offer": "floor_bound_offer",
+    "standup todo offer": "standup_todo_offer",
+    "add project offer": "add_project_offer_question",
+    "link repo repository": "link_repo_repository_question",
+}
+
+
+async def _arm_drop_kind(kind, say, service, sid, store):
+    """Arm one of issue 2771's eight kinds. Two are armed by real turns with fixed
+    classifier answers. Six are armed with the record their own module builds, set
+    as that module sets it; nothing in a record is written by hand."""
+    from datetime import datetime, timezone
+
+    from services.shared_types import IntentCategory
+
+    offers = service.workflow_offer_service
+    if kind == "batch complete":
+        shown = await say("show my to-dos", "list_todos")
+        assert shown.startswith("You have 5 open to-dos."), shown
+        # The shown list has three lines: "review prs" (×3), "urgent task", "renew the
+        # domain". Two lines that are single to-dos ask the batch confirm.
+        asked = await say("complete to-dos 2 and 3", "complete_todo", targets=["2", "3"])
+        assert "?" in asked, asked
+    elif kind == "batch delete":
+        from uuid import UUID
+
+        intent = _fixed(
+            "delete urgent task", "delete_todo", IntentCategory.EXECUTION, ["name:urgent task"]
+        )
+        out = await service.todo_handlers.handle_delete_todo_targets(
+            intent, sid, UUID(USER), offers, USER
+        )
+        assert out is not None and out[1] is True, out
+    elif kind == "clear delete confirm":
+        from services.intent_service import reminder_clear as rc
+
+        todos = store.todos
+        record = rc._delete_confirmation_offer(
+            USER,
+            "delete",
+            "todo",
+            [t.id for t in todos],
+            [t.text for t in todos],
+            "delete all my to-dos",
+            question=rc.variant_three_question(len(todos), "delete", "todo"),
+        )
+        offers.set_pending_offer(sid, record, user_id=USER)
+    elif kind == "consent check":
+        from services.intent_service.consent_gate import build_consent_check_offer
+        from services.intent_service.workflow_dispatcher import get_action_workflows
+        from services.intent_service.write_confirm_words import WriteAskRequest, resolve_write_ask
+
+        message = "add a to-do to renew the passport"
+        intent = _fixed(message, "create_todo", IntentCategory.EXECUTION)
+        intent.context["inversion_args"] = {"text": "renew the passport"}
+        ask = await resolve_write_ask(
+            get_action_workflows()["create_todo"],
+            WriteAskRequest(
+                intent=intent,
+                message=message,
+                intent_service=service,
+                principal=USER,
+                session_id=sid,
+                user_id=USER,
+            ),
+        )
+        assert ask.words is not None, ask
+        offers.set_pending_offer(
+            sid, build_consent_check_offer(intent, ask.words).offer, user_id=USER
+        )
+    elif kind == "floor bound offer":
+        from services.intent_service import unarmed_offer as uo
+
+        family, command = uo.bind_catalogued_command("add a project called Atlas")
+        record = uo.build_floor_bound_offer_record(
+            command=command,
+            question=uo.ARMED_QUESTION_FORM.format(command=command),
+            action=family.name,
+            user_id=USER,
+        )
+        offers.set_pending_offer(sid, record, user_id=USER)
+    elif kind == "standup todo offer":
+        from services.intent_service.standup_todo_offer import build_overdue_todo_offer
+
+        todo = store.todos[3]
+        todo.due_date = datetime(2020, 12, 19, tzinfo=timezone.utc)
+        built = build_overdue_todo_offer(USER, sid, todo, more_overdue=0)
+        assert built is not None
+        offers.set_pending_offer(sid, built.offer, user_id=USER)
+    elif kind == "add project offer":
+        from services.intent_service.add_project_clarify import build_add_project_offer
+
+        record = build_add_project_offer(
+            question="Are you ready to set up your first project?", user_id=USER
+        )
+        offers.set_pending_offer(sid, record, user_id=USER)
+    elif kind == "link repo repository":
+        from services.intent_service import link_repo_ask as lra
+
+        asked = lra.arm_which_repository(
+            offers,
+            sid,
+            USER,
+            SimpleNamespace(id=uuid4(), name="Atlas"),
+            "link a repository to Atlas",
+        )
+        assert asked, asked
+    armed = offers.peek_pending_offer(sid, user_id=USER)
+    armed_kind = ((armed or {}).get("pending_action") or {}).get("kind")
+    assert armed_kind == DROP_KINDS[kind], (kind, armed_kind)
 
 
 def _klass(reply, intent_data):
@@ -603,6 +809,14 @@ async def _run(out_dir):
             os.environ[LIVE_ENV] = ARMING_SET
             await _lead_up(kind, switch, service, sid, store)
             assert store.writes == [], store.writes
+            # Issue 2771: the open question's kind and its declared effect, read from
+            # the registry before the measured turn (the release line follows it).
+            from services.intent_service.acceptance import declared_axes_for_workflow
+
+            _open = service.workflow_offer_service.peek_pending_offer(sid, user_id=USER) or {}
+            open_kind = (_open.get("pending_action") or {}).get("kind")
+            _axes = declared_axes_for_workflow(_open.get("workflow_type"))
+            open_effect = getattr(_axes[0], "name", str(_axes[0])) if _axes else None
             os.environ[LIVE_ENV] = MEASURED_SET
             switch.live = True
             if args.dry_run:
@@ -613,7 +827,9 @@ async def _run(out_dir):
                     switch.fixed_intent = _fixed(message, "show_todos", IntentCategory.STATUS)
                 else:
                     switch.fixed_intent = _fixed(message, "chat", IntentCategory.CONVERSATION)
+            turn_started = time.monotonic()
             result = await service.process_intent(message=message, session_id=sid, user_id=USER)
+            turn_ms = int((time.monotonic() - turn_started) * 1000)
             switch.live = False
             armed = service.workflow_offer_service.peek_pending_offer(sid, user_id=USER)
             armed_kind = ((armed or {}).get("pending_action") or {}).get("kind") or (
@@ -670,6 +886,11 @@ async def _run(out_dir):
                             "message": message,
                             "sample": sample,
                             "class": klass,
+                            "turn_ms": turn_ms,
+                            "reused_readings": switch.reused_readings,
+                            "open_kind": open_kind,
+                            "open_effect": open_effect,
+                            "release_line": result.message.startswith(LINE),
                             "router_calls": switch.router_calls,
                             "floor_calls": switch.floor_calls,
                             "classifier_calls": switch.classifier_calls,

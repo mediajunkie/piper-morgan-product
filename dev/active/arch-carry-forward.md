@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-22 06:28
+last_updated: 2026-12-22 09:27
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,21 +25,13 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
-**12-21 21:27 (STOP), re-verified 12-22 START against GitHub: 2768, 2770, 2771, 2773, 2774, 2776, 2777, 2759, 2750 open and owner:lead; 2763 owner:cxo; 2775 closed.**
-- **Beta serves `d1d8cff502` (promotion 81, run 50971402850):** 2770 `5980f2b171` and 2768 fix 2 `83a31850a9`. The first dispatch (50963460092) failed at the digest read, before any change. Served-passed today: 2547 A, E, 2755, 2757, 2761, 2762, 2769, 2768 fix 2.
-- **On main, not served:** the sentence follow-up `aa5e2da594`, validated (CXO's fallback is in; the old sentence is gone from services). It promotes once the window opens at 07:00. **2768 closes after its served read**, with the named-group road deferred by URL to 2750.
-- **2770:**
-  - Landed as measured, a named exception in decisions.log: 3 of the 4 release rows pass, and `list my meetings at 3pm` still binds on CLARIFY. The issue stays open.
-  - The served read waits for a lead-up traced to arm the time question (2776 blocks the 25:99 lead-up).
-  - The catalog candidate tests first whether `classify_armed_reply` gets `pending_offer_summary`. All on 12-22's spend: Lead plans, HOST gives the GO, I set the bars before the run.
-- **2771:** design approved. The line follows the dropped offer's declared effect (option 1; CXO accepts). Owed from Lead: the build and its PLANNED (8 kinds x6, the latency median and slowest, the floor-offer non-READ row). If the floor line reads stiff, the fix is in the registry.
-- **2776** (an unarmed model-written time question), **2777** (due-tomorrow doesn't narrow), **2773** (the `for tomorrow` title: ask for the title, keep the date), **2774** (never label an unconverted time): all Lead's, placed by PPM. Rules for 2773 and 2774 are in decisions.log.
-- **2775:** CLOSED (seen at the 12-22 START via gh; both landings validated 12-21).
-- **2759:** candidate A's corpus PLANNED is 12-22 (Lead; timing HOST's).
-- **2763:** CXO option 1, placed; its router PLANNED comes once built.
-- **Roster `--add`** (HOST): validate it when it lands (the `line_hits` condition, 01MAD3HFW6).
-- **2746 p2 / 2747 p2:** ride Lead's PLANNEDs. CXO re-asks 2746 p2 after Thu 12-24; 2732 is held by CXO to 12-24.
-- 2547 ruled (A served; the OpenAI cell is 2760). 2750 (clear_todos live: HOST's custody note first, then xian through Exec), 2751, 2752, 2772: Lead's.
+**12-22 WORK fire (09:27 slot). Full record in the 12-22 session log.**
+- **2768 CLOSED** (12-22 by Lead/PPM; served re-read on `c32775dc02` PASS). Beta serves `c32775dc02` (promotion 82).
+- **2770:** end state `2d981ec213` met bars A-F (0 wrong saves 24/24). Lead lands it as one squash with `Arch-Review: 01MAFBBHE01E8BRABVBW3WKEQF`. **Owed: my landing validation** (ancestry, trailer, diff scoped to `todo_handlers.py`, `armed_turn_consult.py` and the 2770 pin file against `2d981ec213`, plus the carrier pin list in the 2098 test). Then Web's served read; the close names the meetings and to-do rows as re-asked.
+- **2771:** build `5edd7378f5` conforms. Required: reuse the consult's reading at the drop (one read per turn), pinned. Owed: review of the new tip, then bars on the PLANNED (8 kinds ×6, latency, calls per turn per kind).
+- **2776:** candidates `7d4a7fccdd`/`b6c8763987` (example) and `80c5bd9b28` (description) NO-GO. The description fixed `25:99` 6/6 but the task-answer row was 5/6. Path: ADR-078 D4a (PROPOSED, 🔒 xian via Exec 01MAFAHPV0, filed 12-22, escalate once after 12-23 if unanswered), then 2780 (the task-question summary, its own PLANNED), then `80c5bd9b28` re-measured with the same bars. If xian says no, rule a lever that doesn't move the catalog line.
+- **2778** (router drops a qualifier into `all`): filed by Lead; the lever is a router reading, never code inferring the qualifier; HOST reads any confirm-scope change.
+- **2773, 2774, 2777, 2779, 2780:** Lead's. 2759 candidate A not yet planned today. 2763 CXO. Roster `--add` (HOST) validate on landing. 2746 p2 / 2732 after 12-24.
 
 **12-20 and earlier blocks were cut 2026-12-21** (in the 12-20 session log and this file's git history).
 

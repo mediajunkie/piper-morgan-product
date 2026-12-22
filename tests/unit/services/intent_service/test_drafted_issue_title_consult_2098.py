@@ -705,7 +705,12 @@ class TestTheConsultItself:
 
     def test_no_other_carrier_passes_a_summary(self):
         """Every other armed consult keeps its call shape (Arch's bar 4). Extending the
-        summary to another carrier needs its own measured read."""
+        summary to another carrier needs its own measured read.
+
+        Issue 2770, 2026-12-22: the reminder's time question is the second carrier
+        (``todo_handlers.py``), added on its measured read (Arch, mails
+        01MAF8FGDG8N5V6GFTTGMZTYAP and 01MAFBBHE01E8BRABVBW3WKEQF). A third is an
+        ADR-078 amendment, not a list edit."""
         import subprocess
         from pathlib import Path
 
@@ -721,6 +726,7 @@ class TestTheConsultItself:
             "services/intent_service/drafted_issue.py",
             "services/intent_service/inversion_router.py",
             "services/intent_service/inversion_shadow.py",
+            "services/intent_service/todo_handlers.py",  # issue 2770: the time question
         ]
 
 
