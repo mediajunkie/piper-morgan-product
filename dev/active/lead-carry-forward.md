@@ -2,6 +2,14 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
+## At STOP 12-22, written 21:47 PST: tomorrow's order (read this first)
+
+1. **Promote 2788 (`fe181e82d8`)** once the window opens (07:00 PT): precheck READY read whole, inbox re-read, dispatch in its own call, tell HOST. Then ask Web to read `add a to-do to call the dentist tomorrow` served; check the road is reachable before writing the step. Its measured row is met.
+2. **Build 2790** (plan and ruling ids in the night block below). Stop rule on beta until it lands.
+3. **Carrier 1, next candidate (Arch 01MAGPXBEHXVVR1NWP14Z8B324): lever (b), router side.** `create_reminder`'s description gains one sentence (when the session state shows a pending offer waiting for what the reminder should say, the reply is that text unless it is plainly another request); corpus rows if needed. Lever (a) is ruled out (the line stays data); (c) is forbidden. New PLANNED: the same 13 rows plus CXO's row as its own bar (`review the beta notes`, the re-ask's example, 6 of 6; CXO 01MAGP1SYZT90M5CB9MBX0KRPT), T 42 of 42, N 0 of 18, L, D; **plus the full-corpus table once against main**, bar: no unrelated row changes. HOST sets the cap; fresh GO needed. Re-ask once then release lands only with a T that passes. If (b) fails, Arch writes a question for xian through Exec; I do not strengthen the line.
+4. **Owed to HOST before any carrier landing** (key: 2782-actual-host-two): the `reason` values, and the 98 calls against 102 recorded steps; a captured request body is the cleaner evidence for a landing.
+5. Ledger at HOST's last read: Anthropic day $5.223515 of $15.00 (resets tomorrow).
+
 ## State on 12-22, night, written 21:19 PST (supersedes every block below where they differ)
 
 - **Beta serves `7dc3a2b311`** (Promotion 86, run 51246571204, standing grant). It carries 2786 and 2787. **2788 `fe181e82d8` is on main, NOT served:** promote it tomorrow inside the window (precheck READY read whole, inbox re-read, dispatch in its own call, tell HOST), then ask Web to read `add a to-do to call the dentist tomorrow` served (title `call the dentist`, a due date, the reply names the date). That read also settles 2773's example row.
