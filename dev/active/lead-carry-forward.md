@@ -2,16 +2,20 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
-## At 10:18 PST 12-23 (rewritten at each substantive fire)
+## At 10:57 PST 12-23 (rewritten at each substantive fire)
 
-- **Beta serves `3eb17d45d2`**: 2790 and 2580 group D. **On main, not served:** 2793 (`1091317a15`, `e0d55c8efe`) and 2795 (`53b8c31641`). **Promote when `scripts/promote_precheck.sh` reads READY** (at 10:17 PST the only line left was CI's Tests run on the 2795 landing push): inbox re-read, dispatch in its own call, tell HOST; no code push to main while it runs. Then tell Web to run 2795's served read (one open reminder, `forget my clear preference`, `clear my reminders`, `delete it`; expect `Delete the reminder "<title>"? (yes/no)`; then `no`), CXO judges, close 2795 per the skill. 2793 closes after it is served; its failed-store replies are read by pin (CXO).
-- **2790: CLOSED.** Stop rule on beta lifted by CXO (01MAHZ1Q8MPRR917SVGJDHXNST).
-- **2792:** `a7e4e100e7` on `lead/2792-confirm-kinds`. Arch ruled it lands on pins with no paid run (01MAJ0HFA9M4YHWJAC50TKFXGJ); HOST custody PASS (01MAJ1S127AW0D2V45PTD9GYMD). **Waiting on Arch's review of the tip** (asked in 01MAJ1EKWYVNFV54BFG940Q4Z9); then one squash with `Arch-Review:`, the harness file included. Fact for sprint 5: while any question is open the live router is never consulted with session state.
-- **2776: second NO-GO today** (ACTUAL 01MAJ1XF577FS6RV881HKSGKJM, $0.6033). The six reminder rows pass; the added dentist to-do row fails 0 of 6. Nothing lands from `lead/2776-description-on-main` (`9b9b45c1da`; main arm `7f9581af94`). It waits on **issue 2796** (the to-do keeps its date word when the router gives one key; main missed 1 of 6), `owner:arch` for the lever.
+- **Beta serves `a7965ca89e`** (promotion run 51408152604; HOST's Promotion 89): 2793 and 2795 are served. **On main, not served:** 2792 (`2b4e8d54fc`) and 2789 (`863d715efe`, test-only).
+- **2795:** Web's served read is 4 of 4 (01MAJ40CYQWDRTSR8YCBWNRAC2). **Close waits on CXO's judgement**, then the skill.
+- **2793:** CXO says close on its pins (01MAJ3YCGYY85N3RZCHTQRM94H). Close per the skill; row 4 (a served read) is N/A because a failed store cannot be made to happen served.
+- **2792:** landed. Arch to say what the close rests on (asked 01MAJ3WJHMZP8WJW3FV4ANXA43); HOST has no objection to pins plus the 651 identical render once served.
+- **2796 (to-do date split), now two steps** (Arch 01MAJ3EBRYN7B2MD6KRNNTE5B0): argument guidance goes in a router-only field `router_args`, never in `description` (three readers, two reach a person).
+  - **Step 1** (no paid run; router's request byte-identical): built on `lead/2796-step1-router-args` in `../lead-2696`, local and uncommitted, with Arch's cut (only the `Put WHICH items in args` sentence moved). **Held:** CXO wants a wider cut and its three lines are not a contiguous start of today's text. Decision request 01MAJ45Q8HYNG4J39E2CNECHHG (my recommendation: cut earlier at a contiguous start). Evidence owed with the review: 651-of-651 render, the sha256 pins untouched, pins for the two person-facing readers, CXO's before-and-after lines, HOST's custody read.
+  - **Step 2** (measured): `create_todo`'s key sentence in `router_args`; Arch's six rows and bars (01MAJ2P9AC5VKG6ZC62H1YRX3N), row 5 scored on the whole reply; the PLANNED says each arm waits for HOST's ledger match; the sha256 constant in three pins moves in the landing commit. The four new harness rows are in commit `a2ec4b9ea2` on local branch `lead/2796-create-todo-keys` (whose tip is a superseded build, never pushed).
+  - **Then 2776** re-measured on top, same seven rows and bars.
+- **Paid runs:** no GO is open. Day line at HOST's 10:25 PT read: Anthropic $1.0280 of $15.00, OpenAI $0.00. HOST's rule from today: the next arm starts after HOST's ledger match is in hand.
 - **Counts:** Exec gave xian the one line; his output goes to HOST only; HOST passes me the 2159 and 2580 numbers. Then Arch's and HOST's rulings and one census commit (2159 step 2).
-- **Carrier lever (b): NO-GO** this morning (ACTUAL 01MAHXFP0Q3DVH49T00KCE33H6). Slot-fill reading goes to xian inside the sprint 5 router discussion (CXO's half is 01MAHYCB2JCD00DZBPEEW4Q45Z; Arch's technical half in the 12-25 explainer). 2782's fault stays on beta (PPM).
-- **Paid runs today:** two, both closed with an ACTUAL. Any new run needs a new PLANNED. Day ledger at HOST's 10:15 read: Anthropic $1.0280 of $15.00. HOST may want its ledger match in hand before a second arm starts; asked in the ACTUAL.
-- **Trees:** `../lead-2696` is detached at `7f9581af94` (the 2776 main arm), clean. `../lead-2732` is on `lead/2776-description-on-main`, clean. The harness with today's additions is on both 2792's and 2776's branches, not on main until 2792 lands.
+- **Slot-fill reading** (2782, 2780) goes to xian inside the sprint 5 router discussion; nothing owed by me until then.
+- **Trees:** `../lead-2696` on `lead/2796-step1-router-args` with uncommitted step 1 edits; `../lead-2732` on `lead/2789-test-leak` (landed), clean.
 
 ## At STOP 12-22, written 21:47 PST: tomorrow's order (read this first)
 
