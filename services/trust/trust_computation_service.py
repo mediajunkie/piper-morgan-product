@@ -401,7 +401,8 @@ class TrustComputationService:
         )
 
         logger.info(
-            f"User {user_id} soft regressed from {current.name} to {new_stage.name}: {reason[:50]}"
+            f"User {user_id} soft regressed from {current.name} to {new_stage.name}: "
+            f"{utterance_preview(reason, 50)}"
         )
 
         return profile

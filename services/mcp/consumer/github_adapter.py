@@ -42,6 +42,7 @@ from services.integrations.spatial_adapter import (
     SpatialContext,
     SpatialPosition,
 )
+from services.utils.utterance_log import utterance_preview
 
 from .connector import (
     Binding,
@@ -1487,7 +1488,11 @@ class GitHubMCPSpatialAdapter(BaseSpatialAdapter):
             items, _total = self._parse_issue_search(self._tool_text(result), limit=limit)
             return [it for it in items if isinstance(it, dict)]
         except Exception as exc:  # silent-ok: #2097 — the list read is a belt; its failure falls back to the search read (logged), never a crash of the write turn
-            _slog.warning("github_list_issues_failed", error=str(exc)[:200])
+            _slog.warning(
+                "github_list_issues_failed",
+                error=utterance_preview(str(exc), 200),
+                error_type=type(exc).__name__,
+            )
             return None
 
     async def _search_issues_by_title(
@@ -1502,7 +1507,11 @@ class GitHubMCPSpatialAdapter(BaseSpatialAdapter):
             items, _total = self._parse_issue_search(self._tool_text(result), limit=10)
             return [it for it in items if isinstance(it, dict)]
         except Exception as exc:  # silent-ok: #2097 — the confirming read is a belt; its failure keeps the write unverified (logged), never a crash of the write turn
-            _slog.warning("github_create_confirm_search_failed", error=str(exc)[:200])
+            _slog.warning(
+                "github_create_confirm_search_failed",
+                error=utterance_preview(str(exc), 200),
+                error_type=type(exc).__name__,
+            )
             return []
 
     async def _confirm_create_by_title(
@@ -1575,7 +1584,12 @@ class GitHubMCPSpatialAdapter(BaseSpatialAdapter):
                     client, owner=owner, repo=repo, title=title, started_at=started_at
                 )
         except Exception as exc:  # silent-ok: #2097 — same belt as above; a failed confirming read leaves the write unverified, logged
-            _slog.warning("github_create_confirm_search_failed", error=str(exc)[:200], leg="after")
+            _slog.warning(
+                "github_create_confirm_search_failed",
+                error=utterance_preview(str(exc), 200),
+                error_type=type(exc).__name__,
+                leg="after",
+            )
             return None
 
     async def find_open_issue_by_title_connector(
@@ -1602,7 +1616,11 @@ class GitHubMCPSpatialAdapter(BaseSpatialAdapter):
                         client, owner=owner, repo=repo, title=title, open_only=True
                     )
         except Exception as exc:  # silent-ok: #2097 — the duplicate check never blocks a create; a failed read answers None (logged)
-            _slog.warning("github_duplicate_title_check_failed", error=str(exc)[:200])
+            _slog.warning(
+                "github_duplicate_title_check_failed",
+                error=utterance_preview(str(exc), 200),
+                error_type=type(exc).__name__,
+            )
             return None
         want = self._title_norm(title)
         matches = [
@@ -1689,7 +1707,7 @@ class GitHubMCPSpatialAdapter(BaseSpatialAdapter):
                     _slog.warning(
                         "github_write_unparseable_response",
                         tool=tool,
-                        response_head=(raw_text or "")[:300],
+                        response_head=utterance_preview(raw_text or "", 300),
                     )
                 if (
                     written is None

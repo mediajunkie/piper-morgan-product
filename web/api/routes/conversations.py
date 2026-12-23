@@ -21,6 +21,7 @@ from services.api.errors import UserFacingHTTPException
 from services.auth.auth_middleware import get_current_user
 from services.auth.jwt_service import JWTClaims
 from services.database.repositories import ConversationRepository
+from services.utils.utterance_log import utterance_preview
 from web.api.dependencies import get_conversation_repository
 
 router = APIRouter(prefix="/api/v1/conversations", tags=["conversations"])
@@ -571,7 +572,7 @@ async def update_conversation_title(
             "Updated conversation title",
             user_id=current_user.sub,
             conversation_id=conversation_id,
-            new_title=title[:30],
+            new_title=utterance_preview(title, 30),
         )
 
         # Return updated conversation

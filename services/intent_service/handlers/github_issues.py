@@ -66,6 +66,7 @@ from services.security.consequential_outcomes import (
     github_write_outcome as _github_write_audit_outcome,
 )
 from services.utils.text_sanitation import display_title
+from services.utils.utterance_log import utterance_preview
 
 if TYPE_CHECKING:
     from services.intent.intent_service import IntentService
@@ -2730,7 +2731,7 @@ async def handle_create_issue(
         _slog_diag.info(
             "create_issue_inputs",
             action=intent.action,
-            original_message_head=repr((intent.original_message or "")[:120]),
+            original_message_head=utterance_preview(intent.original_message or "", 120),
             context_keys=sorted(intent.context.keys()) if intent.context else [],
             context_repo=intent.context.get("repository") or intent.context.get("repo"),
             slots=slots,

@@ -558,7 +558,7 @@ async def process_intent(
                 message_repr=repr(message),
                 content_length=request.headers.get("content-length"),
                 content_type=request.headers.get("content-type"),
-                user_agent=(request.headers.get("user-agent") or "")[:80],
+                user_agent=request.headers.get("user-agent"),
                 session_id=session_id,
                 has_auth=current_user is not None,
             )

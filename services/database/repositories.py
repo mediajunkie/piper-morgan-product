@@ -15,6 +15,7 @@ from sqlalchemy.orm import selectinload
 
 import services.domain.models as domain
 from services.shared_types import ConversationLifecycleState, EdgeType, IntegrationType, NodeType
+from services.utils.utterance_log import utterance_preview
 
 from .connection import db
 from .models import (
@@ -1168,7 +1169,7 @@ class KnowledgeGraphRepository(BaseRepository):
                 logger.warning(
                     "repo_privacy_safety_net_fired",
                     pattern=pattern,
-                    node_name_truncated=node.name[:50],
+                    node_name_truncated=utterance_preview(node.name, 50),
                     node_type=node.node_type.value if node.node_type else "unknown",
                 )
                 raise PrivacyFilterRejectedError(
@@ -1542,7 +1543,8 @@ class ConversationRepository(BaseRepository):
                     new_title = self.generate_title_from_message(turn.user_message)
                     db_conv.title = new_title
                     logger.debug(
-                        f"Auto-titled conversation: {turn.conversation_id} -> {new_title[:30]}..."
+                        f"Auto-titled conversation: {turn.conversation_id} -> "
+                        f"{utterance_preview(new_title, 30)}"
                     )
 
         # Issue #726: Update last_activity_at so sidebar ordering works correctly
@@ -1990,7 +1992,9 @@ class ConversationRepository(BaseRepository):
         if db_conv:
             db_conv.title = title
             await self.session.commit()
-            logger.debug(f"Updated conversation title: {conversation_id} -> {title[:30]}...")
+            logger.debug(
+                f"Updated conversation title: {conversation_id} -> {utterance_preview(title, 30)}"
+            )
 
     @staticmethod
     def generate_title_from_message(message: str, max_length: int = 50) -> str:
