@@ -44,7 +44,9 @@ CIO leads the root-cause work, and HOST reviews it. The team is treating it as a
 
 This continues to be a work in progress.
 
-[Exec: If CIO wants to add a statement to my brief summary, we can quote them directly here.]
+Here's how CIO describes it:
+
+> Most of the recurring mistakes we traced turned out to be steps done in the wrong order. An agent would mark a message as read before reading it, or report a result before running the check that would confirm it. The fixes that held put the check inside the action itself, so the tool simply refuses until the reading or the check has happened.
 
 ## 🌍 External relations & community
 
