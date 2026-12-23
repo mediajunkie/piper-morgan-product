@@ -1,29 +1,9 @@
 {
   "milestone": "MVP",
-  "taken_at": "2026-10-10 19:15 PDT",
+  "taken_at": "2026-12-23 06:05 PST",
   "taken_by": "exec",
-  "not_done_total": 14,
-  "done": 1236,
-  "by_status": {
-    "In Progress": 2,
-    "Sprint Backlog": 2,
-    "In Review": 1,
-    "Product Backlog": 9
-  },
-  "open_numbers": [
-    1386,
-    1579,
-    1595,
-    1623,
-    1771,
-    1783,
-    1843,
-    1860,
-    1886,
-    1889,
-    1913,
-    1943,
-    1951,
-    1965
-  ]
+  "not_done_total": 0,
+  "done": 1289,
+  "by_status": {},
+  "open_numbers": []
 }

@@ -44,6 +44,7 @@ from services.intent_service.project_archive_pick import (
 )
 from services.intent_service.reminder_clear import (
     run_clarify_reminder_clear_verb_workflow,
+    run_clear_reminders_complete_workflow,
     run_clear_reminders_delete_workflow,
     run_reminder_clear_correction_workflow,
     run_reminder_clear_pick_target_workflow,
@@ -4144,6 +4145,18 @@ def register_default_workflows() -> None:
             effect=EffectClass.DESTRUCTIVE,
             outwardness=Outwardness.PRIVATE,
             description="Execute a #1190-confirmed #1605 batch reminder/todo delete",
+            requires_context=["intent", "intent_service"],
+        ),
+        # Issue 2790: the confirmed mark-done of a bound set of more than one row.
+        # effect: WRITE, PRIVATE (the person's own rows; no communication act).
+        # Offer-seam only (action_triggered=False, as its delete twin above): it is
+        # reached through run_confirm_pending_action_workflow's re-dispatch of a
+        # "yes", and it checks the confirmed marker itself before any store or write.
+        "clear_reminders_complete": WorkflowEntry(
+            entry_point=run_clear_reminders_complete_workflow,
+            effect=EffectClass.WRITE,
+            outwardness=Outwardness.PRIVATE,
+            description="Mark done the rows a confirmed clear-verb answer bound (2790)",
             requires_context=["intent", "intent_service"],
         ),
         # #1906: the "which one do you mean?" clarify (the named-target

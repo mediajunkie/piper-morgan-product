@@ -38,7 +38,7 @@ From PPM's read at sprint 3's close (`sprint-4-goals-read-2026-12-10.md`); all t
      - xian renamed the old field "Epic" and named the new iteration field "Sprint" (Exec 01MACW80GB). PPM kept the name (choice b; CIO updates the two skills).
      - PPM renamed the iterations to Sprint 4, 5 and 6 (dates 12-11, 12-25, 01-08, 14 days each), while 0 of 2551 items carried the field.
      - The rename gave the iterations new IDs. **Once items are assigned, renaming an iteration this way would drop their assignments.**
-     - Sprint 4 filled with the 37 board items this set names:
+     - Sprint 4 filled with the board items this set names (38; the 12-21 fill set 37, see the correction below):
        - the review fixes 2576 to 2584, 2587, 2588, 2594, 2595, 2601 and 2603;
        - goal 1: 2590, 2267, 2106, 2519, 2524, 2532 and 2533;
        - goal 3: 2159 and 2158;
@@ -54,6 +54,7 @@ From PPM's read at sprint 3's close (`sprint-4-goals-read-2026-12-10.md`); all t
        - the items that are only xian's decisions or someone's prep (2168, 2242, 2282, 2443, 2444, 2457, 2465, 2471, 2473, 2503, 2504 and 2506).
      - The conversation-reliability issues filed during the sprint (Epic PROD-CONVO) are not in it. Whether they count toward sprint 4 is for Thursday's reconcile.
      - Read back: Sprint 4 = 37.
+     - **Corrected 12-23 (PPM `06:12`):** the list above names 38, not 37. 2583 was listed but never got the field (Exec 01MAHKJV5M found the count gap). PPM set Sprint 4 on 2583 and read back Sprint 4 = 38, every listed item on it and nothing extra (graphql, all 2581 board items paged). State that read: 28 closed, 10 open (2577, 2580, 2582, 2583, 2532, 2533, 2159, 2158, 2063, 2135).
 8. **The ten lapses** go where PPM proposed (sprints 5 and 6, a readiness epic R), and are "prime items to cherrypick in sprint 4 or 5" if the team runs ahead.
 9. **The review's non-Major table** as proposed: in sprint 4, hiding unready links (done 12-10), the README, CIO's size cap and quiet-fire measure, the roster guard (done 12-09).
 10. **Q4: option A** (count `--no-verify` pushes; stop code pushes while main is red; migrations land from a green branch): https://github.com/mediajunkie/piper-morgan-product/issues/2603, CIO and Arch, sprint 4.

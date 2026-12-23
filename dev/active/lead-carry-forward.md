@@ -2,6 +2,40 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
+## At 07:44 PST 12-23 (rewritten at each substantive fire)
+
+- **Beta serves `8c09e1a98b`** (Promotion 87): 2788 and the 2159 counts script. Web has the 2788 served-read ask (01MAHRVXPYY86KXNP9TZAQGDS7); CXO judges; then close 2788.
+- **Group D `0a7216f467` on main, not served.** Next: `scripts/promote_precheck.sh` READY, inbox, dispatch, tell HOST; then tell Exec the one line covers 2159 and 2580 (xian runs `fly ssh console -a piper-morgan -C "python -m scripts.beta_counts_names_only"`).
+- **2790 on branch `lead/2790-first-answer-confirm` `3e20648611`**, tree `../lead-2696`. Review ask 01MAHS64RRN449MSY34WEJPST0 (Arch, HOST, CXO; four rulings). Full suite owed before landing. Lands as one squash with `Arch-Review:`. Stop rule on beta holds until served.
+- **Carrier lever (b)** next: new PLANNED with the harness changes (count `boundary_detection` per turn, lead-up mark per provider call, run log at info, name the path behind the ten classifier steps), 14 rows x6 and the full-corpus table; HOST's GO needed.
+
+## At STOP 12-22, written 21:47 PST: tomorrow's order (read this first)
+
+1. **Promote 2788 (`fe181e82d8`)** once the window opens (07:00 PT): precheck READY read whole, inbox re-read, dispatch in its own call, tell HOST. Then ask Web to read `add a to-do to call the dentist tomorrow` served; check the road is reachable before writing the step. Its measured row is met.
+2. **Build 2790** (plan and ruling ids in the night block below). Stop rule on beta until it lands.
+3. **Carrier 1, next candidate (Arch 01MAGPXBEHXVVR1NWP14Z8B324): lever (b), router side.** `create_reminder`'s description gains one sentence (when the session state shows a pending offer waiting for what the reminder should say, the reply is that text unless it is plainly another request); corpus rows if needed. Lever (a) is ruled out (the line stays data); (c) is forbidden. New PLANNED: the same 13 rows plus CXO's row as its own bar (`review the beta notes`, the re-ask's example, 6 of 6; CXO 01MAGP1SYZT90M5CB9MBX0KRPT), T 42 of 42, N 0 of 18, L, D; **plus the full-corpus table once against main**, bar: no unrelated row changes. HOST sets the cap; fresh GO needed. Re-ask once then release lands only with a T that passes. If (b) fails, Arch writes a question for xian through Exec; I do not strengthen the line.
+4. **Owed to HOST before any carrier landing** (key: 2782-actual-host-two): the `reason` values, and the 98 calls against 102 recorded steps; a captured request body is the cleaner evidence for a landing.
+5. Ledger at HOST's last read: Anthropic day $5.223515 of $15.00 (resets tomorrow).
+
+## State on 12-22, night, written 21:19 PST (supersedes every block below where they differ)
+
+- **Beta serves `7dc3a2b311`** (Promotion 86, run 51246571204, standing grant). It carries 2786 and 2787. **2788 `fe181e82d8` is on main, NOT served:** promote it tomorrow inside the window (precheck READY read whole, inbox re-read, dispatch in its own call, tell HOST), then ask Web to read `add a to-do to call the dentist tomorrow` served (title `call the dentist`, a due date, the reply names the date). That read also settles 2773's example row.
+- **2787: CLOSED** (landed, served, CXO passed Reads 1, 3, 4).
+- **2786:** served row PASSED on the consent-check road (CXO 01MAGN7QZTZJ03Y3YNCFDRS1N4). Open only for row 1, measured in 2750's rerun after 2778.
+- **2790 (first `mark them done` answer writes at once, no yes/no; owner Lead): BUILD FIRST at tomorrow's START, in a fresh session.** Rulings: Arch's mechanism 01MAGGQ09PAR5JAZC69QK04N0H and scope 01MAGJVRY8KH32S8ZPMQR30X8Y; CXO 01MAGFHRKH3QXMFMSHQ0WGGW49 and 01MAGJS216JGK18Q6WV6WV88MB; HOST 01MAGJQD8X09S7Q82QT0EZ6RDT. In short:
+  - two write sites in `reminder_clear.py::_handle_verb_answer_turn`: the first-answer `wants_complete` branch and the always-ask branch (`wants_complete or _USUAL_ANSWER_RE`). More than one row: store nothing, write nothing, arm a complete-confirm offer (mirror `_delete_confirmation_offer`), question from complete's own renderer; one row keeps today's behaviour;
+  - on `yes`: principal check, store the meaning, complete exactly the offer's ids, then `Got it — 'clear' means mark done, and I'll remember that.` with the summary. On `no`: nothing stored or written, the existing decline;
+  - the delete branch's store (`VALUE_DELETE` before the delete confirm, and before the delete cap) moves to the `yes`. The exception-clause store stays (PM, 2026-08-15);
+  - a registered entry with `effect=WRITE` (`action_triggered=True` if a new kind);
+  - pins through `process_intent`: 8 rows asks and completes 0; `yes` completes 8 and stores; `no` stores nothing; one row unchanged; both nouns (a named plural reminder whole turn too); the remembered-complete road; the always-ask site; a `no` leaves the meaning unset on each road; a reversal. HOST reads the diff. No measured run (no router change).
+  - **Until it lands: no served read answers `mark them done` on beta (CXO's stop rule).** The router-resolved road is issue 2791, with 2750.
+  - Branch `lead/2790-first-answer-confirm` exists locally in `../lead-2696` with no commits; that tree is now on `lead/2788-date-key` (landed).
+- **UPDATE 21:30 PST: the paid read RAN (GO 01MAGNK2DFPASB3WQXJ9XK6XV6; ACTUAL 01MAGP0DEYHHS0B77EAY0DWDMV; $0.4012). Carrier NO-GO on T (12 of 36 real tasks taken); N, D pass. 2788's bar met (dentist `when`, fern `due`, 6 of 6 each).** No rerun; candidate unchanged; the next lever is Arch's to rule. Owed to HOST at START (key: 2782-actual-host-two): the `reason` values, and which recorded steps are provider calls. The line below is the state before the run.
+- **2782 with 2780 (D4a carrier 1) and 2788's router read: PLANNED sent 01MAGNBTG5R26QG4K430WTJRWE; NO call before HOST's GO.** Tree `../lead-2732` on `lead/2782-task-question-line` at `3d131e8dcb`, clean; do not edit it. Run script in the scratch directory under `r2782/run.sh` (args: GO mail id, `3d131e8dcb`, cap); if the scratch directory was cleared, rebuild it from the PLANNED mail's row list. After the run: COST lines to HOST first, then ACTUAL. Open with Arch: which 2776 rows ride; whether a router-request hash pin should move. Open with CXO and Arch: `none` asks again (as built) or releases.
+- **2781:** CXO's exit-phrase words for the clear re-ask are on the issue (comment 7980096863); not built.
+- **Lessons today (three times):** before writing a served step, check from source or a record that the road is reachable on beta; say which conditions could not be checked; read a control arm as a record of what beta serves; an example sentence in a reply is read by the real router before it ships.
+- **Paid queue after the 2782 read:** 2778, then the 2750 rerun (rows for 2786 row 1 and 2785), then 2759 candidate A, 2774, 2777, 2781, 2772.
+
 ## State on 12-22, evening, written 19:12 PST (supersedes every block below where they differ)
 
 - **Beta serves `71f3b29ec1`** (Promotion 85, run 51223325328, on xian's word in session). It carries 2773's narrow step and 2785.

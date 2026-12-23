@@ -1,6 +1,12 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-21 close (log `dev/2026/12/21/2026-12-21-0619-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2026-12-22 close (log `dev/2026/12/22/2026-12-22-0619-comms-code-log.md`)
+
+- Ship 074 "Root Causes": DONE. xian's prose fact-checked (01MAGB9FCY), his approved edits in (1cb08e727a), audit 12 PASS 4 N/A 0 FAIL, PUBLISH-READY 01MAGCYDZN, live, served check 15 of 15 new and 0 of 9 old (01MAGDK0SC). Docs marked it distributed on LinkedIn and archived the draft (47b3461a7c).
+- 12-23 "Second Opinions" (the-outside-review.md): xian's prose had not landed by the 21:19 STOP. Tomorrow is a writing day (assume he meets his deadline). Review, template-audit and PUBLISH-READY when it lands.
+- 12-30 "Tested on the Boss", the 2439 entry, the banner (website issue 59), terms-2063-finding3 and the 2532 sentence: unchanged from the 12-21 block below.
+
+## Previous state — 2026-12-21 close (log `dev/2026/12/21/2026-12-21-0619-comms-code-log.md`)
 
 - Ship 074 "Root Causes" publishes Tue 12-22. As of 21:19 xian's prose hadn't landed: the file was last changed by its 12-19 scaffold, b9a730c46a. Fact-check it when the prose arrives, and ask whether l113 should mention the 12-19 1.0 ruling.
 - 12-23 "Second Opinions" and 12-30 "Tested on the Boss": both scaffolds are ready, waiting on xian's prose. Then review-pm-draft, template-audit and PUBLISH-READY.

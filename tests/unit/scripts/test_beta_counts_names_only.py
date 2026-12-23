@@ -392,3 +392,357 @@ async def test_an_empty_table_reads_none_and_a_failed_query_reads_its_class_only
     name = OLDEST_ROW_AGES[0][0]
     assert (await mod.oldest_row_ages(_Conn(False)))[name] == "none"
     assert (await mod.oldest_row_ages(_Conn(True)))[name] == "error RuntimeError"
+
+
+# --- the export counts (issue 2159 step 2; Exec, 12-23) ---------------------------------------
+
+_WRITES = r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE)\b"
+_LINE = re.compile(
+    r"^[a-z_.]+: ("
+    r"(object|array|string|number|boolean|null|<other>) len=(0|1-9|10-99|100-999|1000\+) x\d+"
+    r"|no_value x\d+"
+    r"|none"
+    r"|\.\.\.and \d+ more known names"
+    r"|<other> x\d+ \(\d+ distinct\)"
+    r"|[A-Za-z_ ]+ x\d+"
+    r")$"
+)
+
+
+def test_the_export_counts_cover_the_listed_tables_and_columns():
+    from scripts.beta_counts_names_only import EXPORT_ROW_TABLES, EXPORT_SET_FIELDS
+
+    names = {name for name, _ in QUERIES}
+    assert {f"{t}.rows" for t in EXPORT_ROW_TABLES} <= names
+    assert {f"{t}.{c}.set" for t, c, _ in EXPORT_SET_FIELDS} <= names
+    assert len(EXPORT_ROW_TABLES) == 8 and len(EXPORT_SET_FIELDS) == 12
+    assert len(names) == len(QUERIES)  # no name printed twice
+
+
+def test_a_grouped_export_query_selects_a_kind_a_length_or_a_key_name_and_no_value():
+    from scripts.beta_counts_names_only import (
+        KEY_NAME_FIELDS,
+        KIND_AND_LENGTH_FIELDS,
+        key_names_sql,
+        kind_and_length_sql,
+    )
+
+    assert len(KIND_AND_LENGTH_FIELDS) == 5 and len(KEY_NAME_FIELDS) == 5
+    for table, column in KIND_AND_LENGTH_FIELDS:
+        sql = kind_and_length_sql(table, column)
+        # the outer select returns the kind, the bucket and a count; the exact length stays
+        # inside the query (HOST, 12-23)
+        assert sql.startswith("SELECT kind, CASE WHEN len IS NULL THEN NULL WHEN len = 0 THEN 0 ")
+        assert "ELSE 1000 END, count(*) FROM (SELECT jsonb_typeof(" in sql
+        assert f"length(\"{column}\"::jsonb #>> '{{}}') AS len FROM {table}) s GROUP BY" in sql
+        assert sql.upper().count("SELECT") == 2 and not re.search(_WRITES, sql.upper())
+    for _name, table, expression, _source in KEY_NAME_FIELDS:
+        sql = key_names_sql(table, expression)
+        assert sql.startswith(f"SELECT k, count(*) FROM {table}, LATERAL jsonb_object_keys(")
+        assert sql.upper().count("SELECT") == 1 and not re.search(_WRITES, sql.upper())
+        assert "->>" not in sql and "jsonb_each" not in sql  # a key name, never its value
+
+
+def test_kind_and_length_lines_print_a_fixed_kind_and_a_bucket_never_a_length():
+    from scripts.beta_counts_names_only import LENGTH_BUCKETS, kind_and_length_lines
+
+    assert [words for _, words in LENGTH_BUCKETS] == ["0", "1-9", "10-99", "100-999", "1000+"]
+    rows = [("string", 10, 3), ("array", 1, 7), (None, None, 4), ("surprise", 1000, 1)]
+    lines = kind_and_length_lines("t.c.kind_and_length", rows)
+    assert lines == [
+        "t.c.kind_and_length: <other> len=1000+ x1",
+        "t.c.kind_and_length: array len=1-9 x7",
+        "t.c.kind_and_length: no_value x4",
+        "t.c.kind_and_length: string len=10-99 x3",
+    ]
+    assert all(_LINE.match(line) for line in lines)
+    assert kind_and_length_lines("t.c.kind_and_length", []) == ["t.c.kind_and_length: none"]
+    # a bound the query cannot return still prints no number of its own
+    assert kind_and_length_lines("t.c.kind_and_length", [("string", 47, 2)]) == [
+        "t.c.kind_and_length: string len=<other> x2"
+    ]
+
+
+async def test_an_exact_stored_length_never_reaches_the_process(db_session):
+    """On real Postgres the second column the query returns is one of the five bucket bounds."""
+    from sqlalchemy import text
+
+    from scripts.beta_counts_names_only import (
+        KIND_AND_LENGTH_FIELDS,
+        LENGTH_BUCKETS,
+        kind_and_length_sql,
+    )
+
+    bounds = {lower for lower, _ in LENGTH_BUCKETS} | {None}
+    for table, column in KIND_AND_LENGTH_FIELDS:
+        rows = (await db_session.execute(text(kind_and_length_sql(table, column)))).fetchall()
+        assert {r[1] for r in rows} <= bounds, (table, column)
+
+
+async def test_the_scripts_connection_refuses_a_write():
+    """HOST, 12-23: every transaction is read-only, enforced by the server."""
+    import pytest
+    from sqlalchemy import text
+    from sqlalchemy.exc import DBAPIError
+
+    from scripts.beta_counts_names_only import read_only_engine
+
+    engine = read_only_engine()
+    try:
+        async with engine.connect() as conn:
+            assert (await conn.execute(text("SHOW transaction_read_only"))).scalar_one() == "on"
+            with pytest.raises(DBAPIError):
+                await conn.execute(text("CREATE TABLE counts_script_must_not_write (x int)"))
+            await conn.rollback()
+            assert (await conn.execute(text("SHOW transaction_read_only"))).scalar_one() == "on"
+    finally:
+        await engine.dispose()
+
+
+def test_a_key_name_code_does_not_use_never_prints():
+    from scripts.beta_counts_names_only import key_name_lines
+
+    known = frozenset({"timezone", "upm"})
+    rows = [("timezone", 5), ("upm", 9), ("Dana Whitfield", 1), ("dana@example.invalid", 2)]
+    lines = key_name_lines("users.preferences", rows, known)
+    assert lines == [
+        "users.preferences.key: timezone x5",
+        "users.preferences.key: upm x9",
+        "users.preferences.key: <other> x3 (2 distinct)",
+    ]
+    assert "Dana" not in "".join(lines) and "example" not in "".join(lines)
+    assert key_name_lines("users.preferences", [], known) == ["users.preferences.key: none"]
+
+
+def test_the_known_key_names_come_from_code_and_nowhere_else():
+    import services.domain.user_preference_manager as upm
+    from scripts.beta_counts_names_only import KEY_NAME_FIELDS, known_key_names
+    from services.account_data.owner_inventory import EXPORT
+
+    sizes: dict[str, int] = {}
+    for _name, _table, _expression, source in KEY_NAME_FIELDS:
+        known = known_key_names(source)
+        assert known, source
+        sizes[_name] = len(known)
+        if source == "upm":
+            assert known == {v for k, v in vars(upm).items() if k.isupper() and isinstance(v, str)}
+            assert upm.LEARNING_ENABLED in known
+        else:
+            table, column = source
+            assert known == set(dict(EXPORT[table].json_keys)[column])
+    # the sizes the script's docstring states (HOST, 12-23); knowledge_nodes is read last
+    assert sizes == {
+        "connector_configs.config": 10,
+        "personalization_contexts.context": 2,
+        "users.preferences": 5,
+        "users.preferences.upm": 13,
+        "knowledge_nodes.node_metadata": 2,
+    }
+    assert list(sizes)[-1] == "knowledge_nodes.node_metadata"
+
+
+async def test_the_grouped_export_lines_run_on_postgres_and_print_no_stored_word(db_session):
+    """A stored key name code does not use (here a made-up person's name) is counted and never
+    printed, at the top level and under ``upm``; no line is an error; every line has the shape."""
+    import uuid
+
+    from scripts.beta_counts_names_only import export_group_lines
+    from services.auth.password_service import PasswordService
+    from services.database.models import User
+
+    try:
+        username = f"ex2159_{uuid.uuid4().hex[:10]}"
+        db_session.add(
+            User(
+                id=uuid.uuid4(),
+                username=username,
+                email=f"{username}@test.invalid",
+                password_hash=PasswordService().hash_password("Xx-test-pass-1!"),
+                is_active=True,
+                preferences={
+                    "timezone": "Europe/Lisbon",
+                    "Marisol Okafor": 1,
+                    "upm": {"learning_enabled": True, "okafor_project_notes": "x"},
+                },
+            )
+        )
+        await db_session.flush()
+        lines = await export_group_lines(await db_session.connection())
+    finally:
+        await db_session.rollback()
+
+    joined = "\n".join(lines)
+    assert "error" not in joined, joined
+    assert all(_LINE.match(line) for line in lines), [x for x in lines if not _LINE.match(x)]
+    for word in ("Marisol", "Okafor", "okafor", "Lisbon"):
+        assert word not in joined
+    assert any(re.match(r"users\.preferences\.key: timezone x\d+$", x) for x in lines)
+    assert any(re.match(r"users\.preferences\.upm\.key: learning_enabled x\d+$", x) for x in lines)
+    assert any(
+        re.match(r"users\.preferences\.key: <other> x\d+ \(\d+ distinct\)$", x) for x in lines
+    )
+    assert any(
+        re.match(r"users\.preferences\.upm\.key: <other> x\d+ \(\d+ distinct\)$", x) for x in lines
+    )
+    names = {x.split(": ")[0] for x in lines}
+    assert len(names) == 10  # five kind-and-length columns, five key-name columns
+
+
+async def test_a_failed_grouped_query_reads_its_class_only():
+    from scripts.beta_counts_names_only import export_group_lines
+
+    class _Conn:
+        async def execute(self, _sql):
+            raise RuntimeError("a message that could echo a value")
+
+        async def rollback(self):
+            return None
+
+    lines = await export_group_lines(_Conn())
+    assert len(lines) == 10
+    assert all(line.endswith(": error RuntimeError") for line in lines)
+
+
+def _throwaway_key(monkeypatch):
+    """The column types encrypt only with a key in the environment; a random one, used once."""
+    import base64
+    import os
+
+    monkeypatch.setenv("ENCRYPTION_MASTER_KEY", base64.b64encode(os.urandom(32)).decode())
+
+
+def test_the_empty_value_length_comes_from_the_scheme_and_matches_the_column_types(monkeypatch):
+    """HOST's condition 2 and Arch's (12-23): the length is worked out in code and pinned against
+    what each of the five column types stores for an empty list and an empty object. Both give
+    one length, so each column has one line. The test key is throwaway."""
+    from sqlalchemy.dialects import postgresql
+
+    import services.database.models  # noqa: F401  (registers the tables)
+    from scripts.beta_counts_names_only import (
+        ENCRYPTED_EMPTY_VALUE_LENGTH,
+        KIND_AND_LENGTH_FIELDS,
+    )
+    from services.database.models import Base
+
+    _throwaway_key(monkeypatch)
+    dialect = postgresql.dialect()
+    for table, column in KIND_AND_LENGTH_FIELDS:
+        column_type = Base.metadata.tables[table].c[column].type
+        stored = {len(column_type.process_bind_param(value, dialect)) for value in ([], {})}
+        assert stored == {ENCRYPTED_EMPTY_VALUE_LENGTH}, (table, column)
+        # the scheme is AES-GCM: the length follows the content, so real content is longer
+        for value in ([0], {"a": 1}, "ab", 100, True):
+            longer = len(column_type.process_bind_param(value, dialect))
+            assert longer > ENCRYPTED_EMPTY_VALUE_LENGTH, (table, column, value)
+        # "empty or equally short": a JSON value of one or two characters shares the length
+        for value in ("", 7, 42, -1):
+            same = len(column_type.process_bind_param(value, dialect))
+            assert same == ENCRYPTED_EMPTY_VALUE_LENGTH, (table, column, value)
+
+
+def test_the_empty_value_count_is_a_plain_count_per_column_and_its_line_carries_no_length():
+    from scripts.beta_counts_names_only import ENCRYPTED_EMPTY_VALUE_LENGTH, KIND_AND_LENGTH_FIELDS
+
+    queries = dict(QUERIES)
+    for table, column in KIND_AND_LENGTH_FIELDS:
+        name = f"{table}.{column}.at_the_length_of_an_encrypted_empty_value"
+        sql = queries[name]
+        assert sql.startswith(f"SELECT count(*) FROM {table} WHERE jsonb_typeof(")
+        assert sql.endswith(f"= {ENCRYPTED_EMPTY_VALUE_LENGTH}")
+        assert not re.search(r"\d", name)  # the name printed holds no figure
+
+
+async def test_the_empty_value_count_sees_an_empty_turn_and_not_a_filled_one(
+    db_session, monkeypatch
+):
+    """A turn stored through the model with empty entities raises the count by one; a turn with
+    an entity in it raises nothing."""
+    import uuid
+
+    from sqlalchemy import text
+
+    from services.database.models import ConversationDB, ConversationTurnDB
+
+    _throwaway_key(monkeypatch)
+    sql = dict(QUERIES)["conversation_turns.entities.at_the_length_of_an_encrypted_empty_value"]
+    try:
+        before = (await db_session.execute(text(sql))).scalar_one()
+        conversation_id = f"conv-2159-{uuid.uuid4().hex[:8]}"
+        db_session.add(
+            ConversationDB(id=conversation_id, user_id="u-2159", session_id="s-2159", title="t")
+        )
+        await db_session.flush()
+        for entities in ([], ["a made-up project name"]):
+            db_session.add(
+                ConversationTurnDB(
+                    id=str(uuid.uuid4()),
+                    conversation_id=conversation_id,
+                    turn_number=1,
+                    user_message="m",
+                    assistant_response="r",
+                    entities=entities,
+                )
+            )
+        await db_session.flush()
+        assert (await db_session.execute(text(sql))).scalar_one() == before + 1
+    finally:
+        await db_session.rollback()
+
+
+# --- the 2580 group D count (Exec and HOST, 12-23) --------------------------------------------
+
+
+def test_the_group_d_count_is_fifteen_fixed_names_and_a_plain_count_each():
+    from scripts.beta_counts_names_only import GROUP_D_ACTIONS
+
+    assert len(GROUP_D_ACTIONS) == 15 and len(set(GROUP_D_ACTIONS)) == 15
+    assert all(re.fullmatch(r"[a-z_]+", action) for action in GROUP_D_ACTIONS)
+    queries = dict(QUERIES)
+    for action in GROUP_D_ACTIONS:
+        sql = queries[f"conversation_turns.intent_action.{action}.last_30_days"]
+        assert sql.startswith("SELECT count(*) FROM conversation_turns WHERE created_at >= now()")
+        assert sql.endswith(f"= '{action}'")
+        # the stored intent label is compared; no message or reply column is named
+        assert "user_message" not in sql and "assistant_response" not in sql
+
+
+async def test_the_group_d_count_reads_the_action_with_or_without_a_category(db_session):
+    """Two recent turns, one labelled ``analysis:analyze_code`` and one ``analyze_code``, raise
+    that action's count by two; a turn 40 days old and a turn with another action raise nothing."""
+    import uuid
+
+    from sqlalchemy import text
+
+    from services.database.models import ConversationDB, ConversationTurnDB
+
+    sql = dict(QUERIES)["conversation_turns.intent_action.analyze_code.last_30_days"]
+    try:
+        before = (await db_session.execute(text(sql))).scalar_one()
+        conversation_id = f"conv-2580-{uuid.uuid4().hex[:8]}"
+        db_session.add(
+            ConversationDB(id=conversation_id, user_id="u-2580", session_id="s-2580", title="t")
+        )
+        await db_session.flush()
+        ids = {}
+        for label in ("analysis:analyze_code", "analyze_code", "analysis:analyze_data", "old"):
+            ids[label] = str(uuid.uuid4())
+            db_session.add(
+                ConversationTurnDB(
+                    id=ids[label],
+                    conversation_id=conversation_id,
+                    turn_number=1,
+                    user_message="m",
+                    assistant_response="r",
+                    intent="analysis:analyze_code" if label == "old" else label,
+                )
+            )
+        await db_session.flush()
+        await db_session.execute(
+            text(
+                "UPDATE conversation_turns SET created_at = now() - interval '40 days' WHERE id = :i"
+            ),
+            {"i": ids["old"]},
+        )
+        assert (await db_session.execute(text(sql))).scalar_one() == before + 2
+    finally:
+        await db_session.rollback()

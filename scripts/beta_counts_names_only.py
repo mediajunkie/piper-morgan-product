@@ -42,6 +42,47 @@ Counts:
   next spends), one row per provider and model, so this can exceed ``users.rows``. The table
   and a number; no provider, model, amount or owner is selected.
 
+The export counts (issue 2159 step 2; Exec, 12-23, so xian runs one line and not twenty). The
+export leaves a JSON column out until a count from beta says what its rows hold:
+- ``<table>.rows`` and ``<table>.<column>.set``: how many rows the table has, and how many hold
+  something in the column other than null and the empty value (``EXPORT_SET_FIELDS`` names the
+  empty value of each). A number only.
+- ``<table>.<column>.kind_and_length``: for an encrypted JSON column, how many rows hold each
+  JSON kind in each length bucket (``0``, ``1-9``, ``10-99``, ``100-999``, ``1000+`` characters
+  as stored). An encrypted value is stored as one JSON string, so anything that is not a string
+  was stored before encryption. The kind is one of six fixed JSON words. The length is bucketed
+  in the query (HOST, 12-23: an exact length can single out a row), so no exact length, value,
+  row id or owner reaches this process.
+- ``<table>.<column>.at_the_length_of_an_encrypted_empty_value`` (HOST and Arch, 12-23): for the
+  same five columns, how many rows hold a stored string of the one length an encrypted empty
+  list or empty object has. The buckets cannot say this: that length sits inside one of them
+  with short real content. The length is worked out from the encryption scheme in code and a
+  test pins it against what the column type produces; it is never printed. The scheme is
+  AES-GCM, so the stored length follows the content's length, in steps of three bytes. That
+  means the count is "empty or equally short": any other JSON value of one or two characters
+  (an empty string, a number from -9 to 99) is stored at the same length and is counted too.
+  What the export does with these columns stays Arch's decision. A number only.
+- ``<table>.<column>.key``: which key names the column's objects hold, with the number of rows.
+  A key name can hold a person's word, so one prints as itself only if code names it: it is in
+  the export's own list of kept keys for that column (``services/account_data``), or, for the
+  inner keys under ``users.preferences.upm``, it is one of the preference manager's key
+  constants. Every other key name is counted on one ``<other>`` line with how many distinct
+  names it stands for, and is never printed. Key names only: no value is selected. The sets
+  hold 10 names (``connector_configs.config``), 2 (``personalization_contexts.context``), 5
+  (``users.preferences``), 13 (``users.preferences.upm``) and 2 (``knowledge_nodes.node_metadata``,
+  read last: ingested content can name keys there). A test pins those sizes.
+
+The 2580 group D count (Exec and HOST, 12-23; Lead's statement of 12-18, custody-passed then):
+- ``conversation_turns.intent_action.<action>.last_30_days``: for each of fifteen action names
+  the chat module's group D code answers to, how many turns in the last 30 days carried that
+  action. The names are a fixed list in this file (``GROUP_D_ACTIONS``), compared with the
+  turn's stored intent label, which code writes; nothing a person typed is selected or
+  printed. Seven of the numbers decide whether that code is moved or deleted; the other eight
+  are for the record.
+
+Every transaction on the script's connection is read-only (HOST, 12-23): the server refuses a
+write, whatever the query text.
+
 Each count stands alone: an error prints ``<name>: error <class>`` and the rest still run.
 """
 
@@ -53,11 +94,12 @@ import re
 import sys
 from pathlib import Path
 
-from sqlalchemy import text
+from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from services.database.session_factory import _get_database_url
 from services.security.encrypted_types import MARKER
+from services.security.field_encryption import _NONCE_LEN
 
 UUID_SQL = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 NO_CURRENT_USER = (
@@ -206,6 +248,246 @@ QUERIES += [
     )
     for table, column in MARKUP_FIELDS
 ]
+# --- Issue 2580, group D: was any of this code's actions used in the last 30 days? -------------
+# A turn's intent label is ``<category>:<action>`` or the action alone; the action is compared.
+GROUP_D_ACTIONS = [
+    "analyze_repository",
+    "analyze_commits",
+    "analyze_code",
+    "analyze_data",
+    "evaluate_metrics",
+    "generate_report",
+    "create_report",
+    "generate_content",
+    "create_content",
+    "strategic_planning",
+    "create_plan",
+    "prioritize",
+    "set_priorities",
+    "learn_pattern",
+    "detect_pattern",
+]
+_TURN_ACTION = (
+    "CASE WHEN position(':' IN intent) > 0 THEN split_part(intent, ':', 2) ELSE intent END"
+)
+QUERIES += [
+    (
+        f"conversation_turns.intent_action.{action}.last_30_days",
+        "SELECT count(*) FROM conversation_turns WHERE created_at >= now() - interval "
+        f"'30 days' AND ({_TURN_ACTION}) = '{action}'",
+    )
+    for action in GROUP_D_ACTIONS
+]
+
+# --- Issue 2159, export step 2: what the JSON columns the export leaves out hold on beta ---------
+# Exec, 12-23 (01MAHKJ2X9WFHMAHRNJBXJACTA): the lines of the hand-run card, as counts here.
+EXPORT_ROW_TABLES = [
+    "todo_items",
+    "insights",
+    "feedback",
+    "connector_bindings",
+    "lists",
+    "conversation_links",
+    "knowledge_nodes",
+    "knowledge_edges",
+]
+_OBJECT = ("{}", "null")
+_LIST = ("[]", "null")
+_EITHER = ("[]", "{}", "null")
+# (table, column, the values that count as empty). feedback.conversation_context has its own
+# line above (2622). A JSON column is cast to jsonb so one comparison serves both column types.
+EXPORT_SET_FIELDS = [
+    ("todo_items", "external_refs", _OBJECT),
+    ("todo_items", "list_metadata", _OBJECT),
+    ("todo_items", "tags", _LIST),
+    ("todo_items", "related_todos", _LIST),
+    ("lists", "shared_with", _EITHER),
+    ("lists", "metadata", _OBJECT),
+    ("projects", "shared_with", _EITHER),
+    ("feedback", "categories", _EITHER),
+    ("feedback", "tags", _EITHER),
+    ("connector_bindings", "capability_profile", _OBJECT),
+    ("conversation_links", "additional_types", _LIST),
+    ("knowledge_edges", "node_metadata", _OBJECT),
+]
+
+
+def _set_sql(table: str, column: str, empties: tuple[str, ...]) -> str:
+    listed = ", ".join(f"'{e}'::jsonb" for e in empties)
+    return (
+        f'SELECT count(*) FROM {table} WHERE "{column}" IS NOT NULL '
+        f'AND "{column}"::jsonb NOT IN ({listed})'
+    )
+
+
+QUERIES += [(f"{table}.rows", f"SELECT count(*) FROM {table}") for table in EXPORT_ROW_TABLES]
+QUERIES += [
+    (f"{table}.{column}.set", _set_sql(table, column, empties))
+    for table, column, empties in EXPORT_SET_FIELDS
+]
+
+# Encrypted JSON columns: the kind and the length of what is stored, never the value.
+KIND_AND_LENGTH_FIELDS = [
+    ("conversation_turns", "entities"),
+    ("conversation_turns", "references"),
+    ("conversation_turns", "context_used"),
+    ("conversation_turns", "metadata"),
+    ("standup_conversations", "turns"),
+]
+JSON_KINDS = frozenset({"object", "array", "string", "number", "boolean", "null"})
+# The stored length of an encrypted empty list or object, from the scheme and not from data:
+# the marker, then base64 of the nonce, the two characters and AES-GCM's 16-byte tag. A value
+# of one character is stored at the same length (base64 moves in steps of three bytes).
+_GCM_TAG_LEN = 16
+ENCRYPTED_EMPTY_VALUE_LENGTH = len(MARKER) + 4 * -(-(_NONCE_LEN + 2 + _GCM_TAG_LEN) // 3)
+QUERIES += [
+    (
+        f"{table}.{column}.at_the_length_of_an_encrypted_empty_value",
+        f"SELECT count(*) FROM {table} WHERE jsonb_typeof(\"{column}\"::jsonb) = 'string' "
+        f"AND length(\"{column}\"::jsonb #>> '{{}}') = {ENCRYPTED_EMPTY_VALUE_LENGTH}",
+    )
+    for table, column in KIND_AND_LENGTH_FIELDS
+]
+MAX_GROUP_LINES = 25
+
+
+# HOST, 12-23 (01MAHKTP195KJJD8TV0TCGXRPA): a length prints as a bucket, never exactly, because
+# one row's exact stored length can single that row out. The bucketing is done in the query, so
+# an exact length never reaches this process. (lower bound in the query, words printed)
+LENGTH_BUCKETS = [(0, "0"), (1, "1-9"), (10, "10-99"), (100, "100-999"), (1000, "1000+")]
+
+
+def kind_and_length_sql(table: str, column: str) -> str:
+    """Per group: the JSON kind, the length's bucket (its lower bound), the number of rows."""
+    return (
+        "SELECT kind, CASE WHEN len IS NULL THEN NULL WHEN len = 0 THEN 0 WHEN len < 10 THEN 1 "
+        "WHEN len < 100 THEN 10 WHEN len < 1000 THEN 100 ELSE 1000 END, count(*) FROM "
+        f'(SELECT jsonb_typeof("{column}"::jsonb) AS kind, '
+        f"length(\"{column}\"::jsonb #>> '{{}}') AS len FROM {table}) s GROUP BY 1, 2"
+    )
+
+
+def kind_and_length_lines(name: str, rows) -> list[str]:
+    """One line per kind and length bucket: a fixed kind word, a fixed bucket, a number."""
+    buckets = dict(LENGTH_BUCKETS)
+    shown: list[tuple[str, int, int]] = []
+    for kind, lower, n in rows:
+        if kind is None:
+            word = "no_value"  # the column is null in these rows
+        else:
+            word = kind if kind in JSON_KINDS else "<other>"
+        shown.append((word, -1 if lower is None else int(lower), int(n)))
+    shown.sort()
+    lines = [
+        f"{name}: {word} x{n}"
+        if lower < 0
+        else f"{name}: {word} len={buckets.get(lower, '<other>')} x{n}"
+        for word, lower, n in shown
+    ]
+    return lines or [f"{name}: none"]
+
+
+# Key names: (name printed, table, the jsonb expression whose keys are counted, where the
+# known key names come from). A key name is a label, not a value, but a label can be a
+# person's word, so only a name code itself uses is printed (HOST's known-words rule, 12-11).
+KEY_NAME_FIELDS = [
+    (
+        "connector_configs.config",
+        "connector_configs",
+        "config::jsonb",
+        ("connector_configs", "config"),
+    ),
+    (
+        "personalization_contexts.context",
+        "personalization_contexts",
+        "context::jsonb",
+        ("personalization_contexts", "context"),
+    ),
+    ("users.preferences", "users", "preferences::jsonb", ("users", "preferences")),
+    ("users.preferences.upm", "users", "preferences::jsonb -> 'upm'", "upm"),
+    # HOST: the most at risk (ingested content can name keys), so it is read last.
+    (
+        "knowledge_nodes.node_metadata",
+        "knowledge_nodes",
+        "node_metadata::jsonb",
+        ("knowledge_nodes", "node_metadata"),
+    ),
+]
+
+
+def key_names_sql(table: str, expression: str) -> str:
+    """The key names of the column's objects and the rows holding each. No value is selected."""
+    return (
+        f"SELECT k, count(*) FROM {table}, LATERAL jsonb_object_keys(CASE WHEN "
+        f"jsonb_typeof({expression}) = 'object' THEN {expression} ELSE '{{}}'::jsonb END) "
+        "AS k GROUP BY k"
+    )
+
+
+def known_key_names(source) -> frozenset[str]:
+    """The key names code itself uses for one column: the only ones that may print.
+
+    ``(table, column)``: the export's list of kept keys for that column. ``"upm"``: the
+    preference manager's key constants (its upper-case module names holding a string).
+    """
+    if source == "upm":
+        import services.domain.user_preference_manager as upm
+
+        return frozenset(
+            value
+            for constant, value in vars(upm).items()
+            if constant.isupper() and not constant.startswith("_") and isinstance(value, str)
+        )
+    from services.account_data.owner_inventory import EXPORT
+
+    table, column = source
+    return frozenset(key for col, keys in EXPORT[table].json_keys if col == column for key in keys)
+
+
+def key_name_lines(name: str, rows, known: frozenset[str]) -> list[str]:
+    """A known key name with its rows; every other name on one ``<other>`` line, never printed."""
+    printed: dict[str, int] = {}
+    other_rows = 0
+    other_names = 0
+    for key, n in rows:
+        if str(key) in known:
+            printed[str(key)] = printed.get(str(key), 0) + int(n)
+        else:
+            other_rows += int(n)
+            other_names += 1
+    lines = [f"{name}.key: {key} x{n}" for key, n in sorted(printed.items())]
+    if len(lines) > MAX_GROUP_LINES:
+        rest = len(lines) - MAX_GROUP_LINES
+        lines = lines[:MAX_GROUP_LINES] + [f"{name}.key: ...and {rest} more known names"]
+    if other_names:
+        lines.append(f"{name}.key: <other> x{other_rows} ({other_names} distinct)")
+    if not lines:
+        lines.append(f"{name}.key: none")
+    return lines
+
+
+async def export_group_lines(conn) -> list[str]:
+    """The grouped export counts, each standing alone: an error reads as its class only."""
+    lines: list[str] = []
+    for table, column in KIND_AND_LENGTH_FIELDS:
+        name = f"{table}.{column}.kind_and_length"
+        try:
+            rows = (await conn.execute(text(kind_and_length_sql(table, column)))).fetchall()
+            lines += kind_and_length_lines(name, rows)
+        except Exception as exc:  # the class only
+            lines.append(f"{name}: error {type(exc).__name__}")
+            await conn.rollback()
+    for name, table, expression, source in KEY_NAME_FIELDS:
+        try:
+            known = known_key_names(source)
+            rows = (await conn.execute(text(key_names_sql(table, expression)))).fetchall()
+            lines += key_name_lines(name, rows, known)
+        except Exception as exc:  # the class only
+            lines.append(f"{name}.key: error {type(exc).__name__}")
+            await conn.rollback()
+    return lines
+
+
 STORAGE_PATHS = "SELECT storage_path FROM uploaded_files WHERE storage_path IS NOT NULL"
 CLIENT_NAMES = "SELECT client_name FROM mcp_oauth_clients WHERE client_name IS NOT NULL"
 
@@ -290,14 +572,37 @@ def chroma_count(store: Path) -> int | str:
     return collection.count()
 
 
-async def _main() -> int:
+def read_only_engine():
+    """The script's one connection: every transaction on it is read-only (HOST, 12-23).
+
+    The server refuses a write on it, so "it writes nothing" does not rest on the query text.
+    Set by a statement as each connection opens, not as a startup parameter, which a
+    connection pooler in front of the database can refuse.
+    """
     engine = create_async_engine(_get_database_url(), pool_size=1, max_overflow=0)
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def _read_only(dbapi_connection, _record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("SET default_transaction_read_only = on")
+        cursor.close()
+        # A SET is undone by a rollback, and the pool rolls back as it hands a connection
+        # out, so the setting is committed here. Nothing else is in this transaction.
+        dbapi_connection.commit()
+
+    return engine
+
+
+async def _main() -> int:
+    engine = read_only_engine()
     try:
         async with engine.connect() as conn:
             for name, n in (await database_counts(conn)).items():
                 print(f"{name}: {n}")
             for name, n in (await oldest_row_ages(conn)).items():
                 print(f"{name}: {n}")
+            for line in await export_group_lines(conn):
+                print(line)
             try:
                 rows = (await conn.execute(text(CREDENTIAL_NAMES))).fetchall()
                 for line in masked_name_lines([r[0] for r in rows]):
