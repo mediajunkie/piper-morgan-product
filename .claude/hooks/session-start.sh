@@ -54,7 +54,7 @@ if [ -d "$LOG_DIR" ]; then
     # role, which at a full cohort was 380 of the 480-char budget — 80% — spent on
     # information the agent does not need (nine of the ten names are other roles').
     # Everything after the mailbox line was therefore being silently truncated away:
-    # XPOLL BRIEF, DOCS AUDIT, ROLE, per-role briefing freshness, and the MEM-975
+    # XPOLL BRIEF (that section removed 2026-12-23), DOCS AUDIT, ROLE, per-role briefing freshness, and the MEM-975
     # delta signal. The docs-audit reminder added 2026-07-28 was measured at 495/500
     # on the day it shipped and was crowded out within days — it worked for about one
     # day and then stopped, silently.
