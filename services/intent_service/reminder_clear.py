@@ -3047,15 +3047,13 @@ async def _handle_verb_answer_turn(
             failed=failed,
             session_id=session_id,
         )
-        msg = (
-            f"Got it — '{verb}' means mark done, and I'll remember that.\n\n"
-            f"{_completion_summary(done, failed, noun)}"
-        )
-        if not persisted:
-            msg += (
-                "\n\n(Heads up: I couldn't save that preference just now, "
-                "so I may ask again in a future session.)"
-            )
+        # 2793 (CXO 01MAHTP11PA19HQ9GSH2ZJ2GTB): "I'll remember that" is said only
+        # when it was stored; otherwise the summary, then the heads-up.
+        msg = _completion_summary(done, failed, noun)
+        if persisted:
+            msg = f"Got it — '{verb}' means mark done, and I'll remember that.\n\n{msg}"
+        else:
+            msg += _NOT_PERSISTED_NOTE
         return {
             "message": msg,
             "intent_data": {
@@ -3706,11 +3704,12 @@ async def run_clear_reminders_complete_workflow(
     if persisted is None:
         # No meaning to store (the always-ask road): the summary alone, as before.
         message = summary
-    else:
+    elif persisted:
         # CXO 01MAGJS216: the sentence the first answer used to get, now after the yes.
         message = f"Got it — '{verb}' means mark done, and I'll remember that.\n\n{summary}"
-        if not persisted:
-            message += _NOT_PERSISTED_NOTE
+    else:
+        # 2793: not stored, so no "I'll remember that"; the summary, then the heads-up.
+        message = summary + _NOT_PERSISTED_NOTE
     return {
         "message": message,
         "intent_data": {
