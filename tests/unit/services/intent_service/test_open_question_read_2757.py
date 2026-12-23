@@ -163,7 +163,8 @@ async def test_without_the_mark_the_operation_is_dropped(
     out = await _ask(armed, monkeypatch, router)
 
     assert router.from_consult == []
-    assert out.message == MODEL_REPLY and model.calls == 1
+    # Issue 2786: a model-written reply after a dropped write question opens with the line.
+    assert out.message == f"{LINE}\n\n{MODEL_REPLY}" and model.calls == 1
 
 
 # ── The grouped confirm asks the router only for an answer it drops ──────────────
