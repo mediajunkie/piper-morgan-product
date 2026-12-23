@@ -166,7 +166,8 @@ async def test_without_the_mark_the_model_writes_the_list(
 
     assert router.from_handler == [ASK]
     assert router.from_consult == []
-    assert out.message == MODEL_REPLY and model.calls == 1
+    # Issue 2786: a model-written reply after a dropped write question opens with the line.
+    assert out.message == f"{LINE}\n\n{MODEL_REPLY}" and model.calls == 1
 
 
 def test_this_file_reads_the_router_in_one_place_and_marks_there():

@@ -363,7 +363,8 @@ async def test_a_write_named_at_the_drop_is_not_marked(monkeypatch, service, tod
 
     assert router.from_handler == [message]
     assert router.from_consult == []
-    assert out.message == MODEL_REPLY
+    # Issue 2786: a model-written reply after a dropped write question opens with the line.
+    assert out.message == f"{LINE}\n\n{MODEL_REPLY}"
     assert todos["deleted"] == []
 
 
@@ -429,7 +430,8 @@ async def test_without_the_read_the_model_writes_the_reply(
     out = await _ask(armed, monkeypatch, router)
 
     assert router.from_consult == []
-    assert out.message == MODEL_REPLY
+    # Issue 2786: a model-written reply after a dropped write question opens with the line.
+    assert out.message == f"{LINE}\n\n{MODEL_REPLY}"
     assert model.calls == 1
 
 

@@ -49,6 +49,17 @@ _router_read_asked: ContextVar[bool] = ContextVar("open_question_router_read_ask
 # consult took for this turn's message, so the read at the drop reuses it and the router
 # is not asked twice about one message.
 _consult_reading: ContextVar[Any] = ContextVar("open_question_consult_reading", default=None)
+# Issue 2786 (Arch, mail 01MAG4Y2FD1AS7Z4KYVPCY0X4N; HOST, mail
+# 01MAG4S4C7619JCMMW0MB0YV88; CXO, mail 01MAG4Y583CSP5176WWA56X5SP). Two values for the
+# road where a question that leads to a write is dropped and the conversation model
+# writes the reply. The first is a fact noted at the drop and grants nothing. The second
+# is the mark: set at ONE site (``note_floor_takes_turn``, called where the floor is
+# about to write a reply) and only when the fact is there. It is not the READ mark and
+# never sets it.
+_write_question_dropped: ContextVar[bool] = ContextVar(
+    "write_leading_question_dropped", default=False
+)
+_floor_took_drop: ContextVar[bool] = ContextVar("dropped_write_question_floor_turn", default=False)
 
 # Issue 2770. CXO, verbatim (mail 01MADPJFAHAY1JZBBT2K5MK3GQ): said when the reminder
 # "when?" question is released because the message was another operation. The first
@@ -175,14 +186,63 @@ def note_dropped_question_released(workflow_type: Optional[str], pending_offer: 
         if _has_own_closing_line(pending_offer):
             logger.info("released_question_line_left_to_dropped_confirm")
             return
-        from services.intent_service.acceptance import declared_axes_for_workflow
-        from services.shared_types import EffectClass
-
-        axes = declared_axes_for_workflow(workflow_type)
-        if axes is not None and axes[0] in (EffectClass.WRITE, EffectClass.DESTRUCTIVE):
+        if _leads_to_a_write(workflow_type):
             _released_this_turn.set(True)
     except Exception as e:  # silent-ok: logged; the turn routes with no line
         logger.warning("dropped_question_release_mark_failed", error=type(e).__name__)
+
+
+def _leads_to_a_write(workflow_type: Optional[str]) -> bool:
+    """Does answering this question lead to a write? Issue 2786: the entry's declared
+    ``answer_leads_to`` when it has one, else its declared ``effect``. One lookup from
+    the registry, no list of kinds. An unregistered workflow: no."""
+    from services.intent_service.workflow_dispatcher import get_registered_workflows
+    from services.intent_service.workflow_entries import register_default_workflows
+    from services.shared_types import EffectClass
+
+    if not workflow_type:
+        return False
+    register_default_workflows()  # idempotent
+    entry = get_registered_workflows().get(workflow_type)
+    if entry is None:
+        return False
+    leads_to = entry.answer_leads_to if entry.answer_leads_to is not None else entry.effect
+    return leads_to in (EffectClass.WRITE, EffectClass.DESTRUCTIVE)
+
+
+def _note_write_question_dropped(pending_offer: Any) -> None:
+    """Issue 2786. Called from ``read_at_drop`` only: a fact about the drop, noted
+    whatever then takes the turn. Not noted when the dropped record has its own closing
+    line (2771's rule: that line stands alone) or leads to no write. Never raises."""
+    try:
+        if _has_own_closing_line(pending_offer):
+            return
+        if _leads_to_a_write((pending_offer or {}).get("workflow_type")):
+            _write_question_dropped.set(True)
+    except Exception as e:  # silent-ok: logged; the turn routes with no line
+        logger.warning("write_question_drop_note_failed", error=type(e).__name__)
+
+
+def note_floor_takes_turn() -> None:
+    """Issue 2786. Called from ONE place: ``ConversationalFloor.respond``, where the
+    conversation model is about to write a reply. When this turn dropped a question
+    that leads to a write, the floor mark is set, so ``apply_release_line`` can open
+    the reply with the release line ("thanks" on the clear verb question got a
+    model-written promise to clear and no word that the question was off; measured
+    6 of 6, issue 2750's run of 2026-12-22).
+
+    The mark grants nothing and is read in one place. Being here does not prove the
+    turn wrote nothing (a turn of several asks can call the floor for one of them).
+    The gate is the reader's, not this site's: ``apply_release_line`` says the line
+    only when the turn's own result is the floor's, the turn was one ask
+    (``_several_asks``), no write mark is on it and nothing is armed. No argument."""
+    if _write_question_dropped.get():
+        _floor_took_drop.set(True)
+
+
+def floor_took_drop_this_turn() -> bool:
+    """Read the floor mark WITHOUT clearing it; ``take_released`` clears it."""
+    return _floor_took_drop.get()
 
 
 async def read_at_drop(
@@ -220,6 +280,7 @@ async def read_at_drop(
     is logged and leaves the turn as it was before this change."""
     if not armed_turn(pending_offer, False):
         return
+    _note_write_question_dropped(pending_offer)  # issue 2786: a fact, before any read
     try:
         import time
 
@@ -375,6 +436,10 @@ def take_released() -> bool:
         _router_read_asked.set(False)
     if _consult_reading.get() is not None:
         _consult_reading.set(None)
+    if _write_question_dropped.get():
+        _write_question_dropped.set(False)
+    if _floor_took_drop.get():
+        _floor_took_drop.set(False)
     return released
 
 
@@ -396,6 +461,29 @@ def _known_read(intent_data: Any) -> bool:
     if entry is not None:
         return entry.effect is EffectClass.READ
     return data.get("floor_hit") is True
+
+
+def _floor_wrote(intent_data: Any) -> bool:
+    """Did the conversation model write this turn's reply? ``floor_hit`` is set by the
+    floor's own return and by nothing else."""
+    return isinstance(intent_data, dict) and intent_data.get("floor_hit") is True
+
+
+def _several_asks(result: Any, intent_data: Any) -> bool:
+    """Was this turn served as several asks? Issue 2786 (Arch's condition, mail
+    01MAG9JE496HS2XY7H6CN3B649). Traced: the router's several-asks path builds its
+    result's ``intent_data`` from its first part (or the part that armed), so a floor
+    part that ran first would leave ``floor_hit`` on a turn where a later part wrote.
+    That path marks its result ``multi_intent_inversion``; the orchestrated one sets
+    ``multi_intent_orchestrated``; both list the other asks in ``secondary_intents``.
+    Any of the three: the floor-road line is not said. Today the router's path stands
+    down on a turn that popped a question, so this is not reached; it is here so the
+    line never depends on that."""
+    if isinstance(intent_data, dict) and intent_data.get("multi_intent_inversion"):
+        return True
+    if getattr(result, "multi_intent_orchestrated", False):
+        return True
+    return bool(getattr(result, "secondary_intents", None))
 
 
 def _something_armed(
@@ -433,13 +521,18 @@ def apply_release_line(
 
     write_marked = take_marked_this_turn()  # cleared every turn, released or not
     not_saved = take_reminder_not_saved()  # issue 2770; cleared every turn
-    if not take_released() and not not_saved:
+    floor_drop = _floor_took_drop.get()  # issue 2786; read before the marks are cleared
+    released = take_released()
+    if not (released or floor_drop) and not not_saved:
         return
     try:
         data = getattr(result, "intent_data", None)
         say = (
             not write_marked
             and _known_read(data)
+            # Issue 2786: on the floor road the turn's own result must be the floor's,
+            # and the turn must be one ask (a turn of several asks never says it).
+            and (released or not_saved or (_floor_wrote(data) and not _several_asks(result, data)))
             and not _something_armed(intent_service, session_id, user_id)
         )
     except Exception as e:  # silent-ok: logged; the reply goes out without the line

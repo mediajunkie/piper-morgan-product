@@ -2562,3 +2562,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2784	OPEN	Production	PROD-CONVO - Conversation Reliability	Date words the to-do title question cannot read ('tomorrow at 3pm', 'this friday') are said aloud but stored with no date	owner:ppm		
 2785	OPEN	Production	PROD-CONVO - Conversation Reliability	Clear verb answer re-enters by partial name and widens to the line it said it would leave	architecture,owner:lead		
 2786	OPEN	Production	PROD-CONVO - Conversation Reliability	An acknowledgment that drops a question can get a reply promising an action nothing will take	architecture,owner:lead		
+2787	OPEN	Production	PROD-CONVO - Conversation Reliability	A clear ask naming a title with a plural noun offers the whole list ('clear the water the fern todos' offered all 33 open to-dos)	bug,owner:lead		
+2788	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do loses its date word when the router names the date under a key the create path does not read ('add a to-do to call the dentist tomorrow' stored no date)	bug,owner:lead		
+2789	OPEN	Production	PROD-INFRA - Infra & Security Hardening	test_floor_category_write_2219 leaves the floor-category write mark set for the tests that run after it	owner:lead		
+2790	OPEN	Production	PROD-CONVO - Conversation Reliability	The first answer to the clear verb question acts on every bound row at once, with no yes/no ('mark them done' after a whole-list offer completes them all)	UX,bug,owner:lead		
