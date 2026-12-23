@@ -536,6 +536,22 @@ _PRONOUN_TARGET_WORDS = frozenset(
 _PRONOUN_TARGET_HEADS = frozenset({"them", "it", "that", "this", "those", "these", "they"})
 
 
+def _clear_bound_ids(ctx: Dict[str, Any]) -> Optional[set]:
+    """Issue 2785: the ids a clear ask bound, when this turn is its re-entry. ``None``
+    for every other turn: the key counts only beside both markers the clear flow's
+    own code sets on a re-entry (Arch, mail 01MAG475P0HTQRJVQRRSR9X1N5), so nothing
+    else that reaches an intent's context can supply a target set this way. The keys
+    are read as strings so this module does not import the clear flow at load time
+    (``clear_todos.CLEAR_BOUND_IDS_KEY``, ``clear_todos.VIA_CLEAR_VERB_CONTEXT_KEY``,
+    ``reminder_clear.CLEAR_FAMILY_RESOLVED_KEY``)."""
+    if not (ctx.get("via_clear_verb") and ctx.get("clear_family_resolved") is True):
+        return None
+    ids = ctx.get("clear_bound_ids")
+    if not isinstance(ids, list) or not ids:
+        return None
+    return {str(i) for i in ids}
+
+
 def _is_pronoun_only_target(text: Optional[str]) -> bool:
     words = [w.strip(".,!?;:\"'“”‘’") for w in (text or "").lower().split()]
     words = [w for w in words if w]
@@ -1330,14 +1346,23 @@ class TodoIntentHandlers:
 
         # #2315 (Lead 11-06; CXO 18:32/18:47/19:22): one NAMED target reads the
         # lines the person saw, as the legacy complete and the delete gate do.
-        named_reply = await self._named_complete_target_reply(
-            targets,
-            exclude,
-            intent.original_message or ctx.get("original_message") or "",
-            session_id,
-            user_id,
-            offer_service,
-            principal,
+        # Issue 2785: a re-entry from a clear ask carries the ids it bound and showed.
+        # Its name token is code's, not a name the person said, so 2315's word-set
+        # reading (which also takes a longer title holding the same words) is skipped,
+        # and what resolves below must be exactly the bound set.
+        clear_bound_ids = _clear_bound_ids(ctx)
+        named_reply = (
+            None
+            if clear_bound_ids is not None
+            else await self._named_complete_target_reply(
+                targets,
+                exclude,
+                intent.original_message or ctx.get("original_message") or "",
+                session_id,
+                user_id,
+                offer_service,
+                principal,
+            )
         )
         if named_reply is not None:
             return named_reply
@@ -1456,6 +1481,17 @@ class TodoIntentHandlers:
 
         ex_ids = {t.id for t in excluded}
         picked = [t for t in picked if t.id not in ex_ids]
+        if clear_bound_ids is not None and {str(t.id) for t in picked} != clear_bound_ids:
+            # Issue 2785: never wider or other than the set the person was shown.
+            from services.intent_service.clear_todos import bound_set_changed_line
+
+            logger.info(
+                "complete_todo_clear_bound_set_changed",
+                bound=len(clear_bound_ids),
+                resolved=len(picked),
+                session_id=session_id,
+            )
+            return (bound_set_changed_line(pool_kind), False)
         if not picked:
             return (nothing_left_sentence(exclude), False)
         left = [t.text for t in name_pool if t.id not in {p.id for p in picked}]
