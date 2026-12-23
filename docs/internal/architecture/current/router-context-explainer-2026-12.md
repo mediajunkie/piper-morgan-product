@@ -80,7 +80,18 @@ That is the case for trying option 2 below: a reading that isn't a catalog choic
    - It is aimed at ordinary first messages, which options 1 to 3 don't reach: 2796 (the dentist to-do's date) and 2776 (`at 25:99`).
    - **Why:** each of today's three catalog lines that fixed one operation's details also steadily moved other operations' readings; in 2796 step 2b, 8 of 9 moves were confirmed, mostly 6 against 0. A per-operation reading never reaches the router's choice.
    - **Cost:** one more call on the turns that use it, and a new outbound call shape that HOST reads fresh.
-   - It is unbuilt and unmeasured. Whether any of today's pipeline already reads per operation hasn't been traced.
+   - **A precedent already exists and is live (traced 12-23 13:45):** `services/slot_filling/slot_extractor.extract_slots` (issue 765) is a per-operation reading. It takes one operation's `SlotTemplate` (its fields) and the message, and returns those fields.
+     - Two handlers use it on served turns: `update_document` (`DOCUMENT_UPDATE_TEMPLATE`) and the issue-comment road (`COMMENT_ISSUE_TEMPLATE`).
+     - **Both pass `conversation_history`** (`build_recent_history`), up to the last 8 turns, each cut to 500 characters. So earlier turns already reach a provider on those two roads, though never the router.
+   - Two stricter per-operation readings are also live, both ruled by Arch for the same reason: `todo_select_resolve` (11-06) and `milestone_resolve` (11-01). Each starts only on the router's pick, returns a selector or an index, and falls back to today's behaviour on failure (Lead 01MAJDDDQX).
+   - **The conversational reply (the floor) also gets recent history** from the same builder (Exec 01MAJDF5H4).
+   - **Option 4 for `create_todo` and `create_reminder`:** a template each on the existing extractor, under the selector modules' discipline:
+     - it starts only on the router's pick;
+     - **no conversation history**;
+     - code guards every returned value as today;
+     - a failure falls back to today's path;
+     - logs hold field names and counts, never values.
+   - It is not built for those two and hasn't been measured.
 
 **What stays fixed whichever is chosen:** the router never decides a write on uncertain meaning, and code keeps the permission (ADR-080).
 
@@ -93,3 +104,5 @@ That is the case for trying option 2 below: a reading that isn't a catalog choic
 | Session state | the snapshot lines, at most 1,800 characters, when non-empty | none; shadow observer only | none, except at two carriers: one line `- pending offer: <summary>`, which holds the person's earlier words |
 | The message | yes | not sent to the router | yes, the answer turn's text, trimmed |
 | Earlier turns | no | no | no |
+
+*Beyond the router (traced 12-23): the slot extractor (`extract_slots`) sends up to the last 8 turns, each cut to 500 characters, with the message on the `update_document` and issue-comment roads. That is a separate model call made after routing, not the router. "Earlier turns: no" above is about the router only.*
