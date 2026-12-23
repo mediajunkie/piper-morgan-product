@@ -294,7 +294,8 @@ async def test_delete_answer_then_no_leaves_clear_unremembered(
     _stub_classification(monkeypatch, live_service, "clear my reminders", "complete_todo")
     await _say(live_service, sid, "clear my reminders")
     asked = await _say(live_service, sid, "delete it")
-    assert asked.message == rc.variant_three_question(1)
+    # Issue 2795: nothing is set until the yes, so the confirm does not say "You've set".
+    assert asked.message == 'Delete the reminder "errand 1"? (yes/no)'
     assert "verified_inferences" not in pref_store
 
     out = await _say(live_service, sid, "no")

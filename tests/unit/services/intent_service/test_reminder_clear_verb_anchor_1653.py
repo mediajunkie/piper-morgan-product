@@ -422,7 +422,8 @@ class TestStateQuestionSurvival:
         result = await live_service.process_intent(
             message="delete them", session_id=sid, user_id=_USER
         )
-        assert result.message.startswith(variant_three_question(1))
+        # Issue 2795: nothing is set until the yes, so the confirm does not say "You've set".
+        assert result.message == 'Delete the reminder "Review the PR"? (yes/no)'
         assert "verified_inferences" not in pref_store
         stored = _pending_offers(live_service).get(sid)
         assert stored["workflow_type"] == CONFIRM_PENDING_ACTION_WORKFLOW
@@ -464,7 +465,8 @@ class TestCrispAnswersStillBind:
         sid = f"e2e-1653-crisp-{abs(hash(answer)) % 10000}"
         await _arm_verb_question(monkeypatch, live_service, sid)
         result = await live_service.process_intent(message=answer, session_id=sid, user_id=_USER)
-        assert result.message.startswith(variant_three_question(1)), answer
+        # Issue 2795: nothing is set until the yes, so the confirm does not say "You've set".
+        assert result.message == 'Delete the reminder "Review the PR"? (yes/no)', answer
         assert "verified_inferences" not in pref_store, answer
         stored = _pending_offers(live_service).get(sid)
         assert stored["workflow_type"] == CONFIRM_PENDING_ACTION_WORKFLOW
