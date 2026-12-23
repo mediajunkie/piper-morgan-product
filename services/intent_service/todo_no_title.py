@@ -21,7 +21,9 @@ _LEAD = "I haven't added anything yet. Tell me what it should say in one message
 _EXAMPLE = ", for example: 'add a to-do to call the dentist tomorrow'."
 NO_TITLE_LINE = _LEAD + _EXAMPLE
 # The router's argument keys that may hold the person's date words (measured 12-22:
-# ``when`` 5 of 6, ``due_date`` 1 of 6; ``due`` is the key the create path reads).
+# ``when`` 5 of 6, ``due_date`` 1 of 6). Issue 2788: the list is the create path's own
+# (``TodoIntentHandlers.ROUTER_TODO_DUE_KEYS``), one list for both; this name is kept
+# for the pins that read it.
 DATE_WORD_KEYS = ("due", "when", "due_date")
 
 
@@ -40,13 +42,10 @@ def date_words_of(handlers: Any, intent: Any, original_message: str) -> str:
     args = (getattr(intent, "context", None) or {}).get("inversion_args")
     if not isinstance(args, dict):
         return ""
-    for key in DATE_WORD_KEYS:
-        phrase = handlers._router_due_phrase(
-            {handlers.ROUTER_TODO_DUE_KEY: args.get(key)}, original_message
-        )
-        if phrase:
-            return str(phrase)
-    return ""
+    # Issue 2788: the create path's one reader (the first key whose words are the
+    # person's own), not a second loop here.
+    one_key = handlers._due_under_one_key(args, original_message)
+    return str(handlers._router_due_phrase(one_key, original_message) or "")
 
 
 def router_gave_no_title(handlers: Any, intent: Any) -> bool:
