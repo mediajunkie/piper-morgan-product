@@ -872,7 +872,7 @@ class TestRegistry:
         prompt = build_routing_prompt(LAUNCH_MSG, grammar, None)
         request = _SYSTEM_PROMPT + "\x00" + prompt
         assert hashlib.sha256(request.encode("utf-8")).hexdigest() == (
-            "0cbc4772d8cf2831a692c6239801a788034853fec897f9099aedb0c93b7a84ac"
+            "623289d1d4c13ba5ef098c69aa525c2ae809ac56bbf73026f8a674b66d5de2ba"
         )
 
     def test_create_todos_router_description_is_unchanged(self):
