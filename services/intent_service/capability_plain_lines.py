@@ -1,8 +1,16 @@
-"""The wired chat operations in the router grammar's own words (issue 2476).
+"""The wired chat operations in plain words, from the router grammar (issue 2476).
 
-One job: give the floor's capability list the SAME description of each wired operation
-that the router's catalog shows, so the two models cannot be told different things about
-what an operation does (Arch, mails 01M8M2GPD3 and 01M8M37C22, 2026-11-29).
+One job: give the floor's capability list a description of each wired operation from the
+same registry the router's catalog is built from, so the two models are told about the
+same set of operations (Arch, mails 01M8M2GPD3 and 01M8M37C22, 2026-11-29).
+
+AMENDED 2026-12-23 (issue 2796 step 1, Arch 01MAJ46X1PVP8Q2QWKDSYP0D1M). The rule was
+"the SAME description the router's catalog shows". It is now: one meaning per operation,
+written twice where it has to be. ``description`` is what a person may be told and is
+all this module reads. An entry may also carry ``router_description``, the router's own
+line with routing rules and argument names; this module never reads it, because the
+floor's words reach a person. Which operations are listed still comes from one registry
+for both models; only the wording can differ.
 
 THE BOUNDARY (#1595, ``TestInversionShadowNoExecutionBoundary``). This module references
 ``inversion_router`` and is on that test's named allowlist for one reason: it reads

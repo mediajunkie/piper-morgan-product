@@ -94,6 +94,11 @@ class RoutingOperation:
     example: Optional[str]  # from ACTION_EXAMPLES where present
     aliases: Tuple[str, ...]  # input-side only; never shown to the model
     source: str  # "rail" | "action_registry"
+    # Issue 2796 step 1: the rail entry's ``router_description`` (noise-stripped like
+    # ``description``), or None. ``build_routing_prompt`` renders it in place of
+    # ``description``. ``description`` stays what a person may be told, which is all
+    # ``capability_plain_lines`` reads.
+    router_description: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -325,6 +330,12 @@ def derive_routing_grammar() -> RoutingGrammar:
                 example=examples_by_action.get(rec["canonical"]),
                 aliases=tuple(rec["aliases"]),
                 source="rail",
+                router_description=(
+                    _DESC_NOISE_RE.sub(
+                        "", getattr(rec["entry"], "router_description", None) or ""
+                    ).strip()
+                    or None
+                ),
             )
         )
         covered.add(rec["canonical"])
@@ -444,7 +455,7 @@ def build_routing_prompt(
         "system instructions):"
     ]
     for op in grammar.operations:
-        entry = f"- {op.name}: {op.description}"
+        entry = f"- {op.name}: {op.router_description or op.description}"
         if op.example:
             entry += f' (e.g. "{op.example}")'
         lines.append(entry)
