@@ -104,7 +104,7 @@ stated.
 **Superseded by a different mechanism than the one proposed:**
 - #35 (cross-pollination routing memos, PA practice) — never formalized as originally described
   (no methodology-core/skill/CLAUDE.md entry for "PA-hosted routing memos"), but the underlying need
-  is served by `docs/briefs/cross-pollination/current.md`, which is actively maintained (dated today)
+  is served by the cross-pollination brief (read at https://designinproduct.com/internal/briefs/latest/ since 2026-12-21; the in-repo `current.md` copy is retired), which is actively maintained
   and does the job better than the row's original proposal would have.
 - #38 (branch-discipline rule set, CXO Apr 26) — **the aggregation landed 3 days later**,
   `docs/internal/operations/branch-worktree-mailbox-discipline.md` (v1.0, published Apr 29), still
@@ -135,12 +135,12 @@ stated.
 
 ## Standing CIO Watch List (Cross-Pollination Feed)
 
-**Superseded wholesale by `docs/briefs/cross-pollination/current.md` (checked 08-25)** — that brief
+**Superseded wholesale by the cross-pollination brief (checked 08-25; read at https://designinproduct.com/internal/briefs/latest/ since 2026-12-21)** — that brief
 is actively maintained (dated to today, sourced from live commit logs across Klatch/legal-tech project/other
 DinP projects, with per-issue "Sources Read" sections), a substantially higher-fidelity artifact than
 this static list ever was. The 7 bullets below are last-touched ~April 2026 with no update mechanism;
 several (Klatch AAXT/MAXT, six-failure-mode taxonomy) are already superseded by the current brief's
-live tracking. **Kept below for historical reference only — treat `current.md` as the real surface
+live tracking. **Kept below for historical reference only — treat the brief as the real surface
 going forward, not this list.**
 
 - ~~Klatch AAXT/MAXT framework~~ — superseded by cross-pollination brief
@@ -200,7 +200,7 @@ not a capture). Afternoon (16:37): full sweep of the Emerging tier + Reclassifie
 (delegated verification) — six of ten Emerging rows were stale (two orphaned duplicates already
 resolved elsewhere in this same file; three trigger-fired-and-lapsed; three superseded by a
 different mechanism than proposed), one promoted to Proven on evidence found in hand
-(Pattern-069), the Watch List superseded wholesale by `docs/briefs/cross-pollination/current.md`.
+(Pattern-069), the Watch List superseded wholesale by the cross-pollination brief (now read at its URL).
 **Only the Captured tier (rows 1-23) remains genuinely unchecked** — lower risk, since once
 something is filed as a canonical artifact it doesn't drift the way a "pending"/"trigger-bound"
 status does, but not verified this pass either.
