@@ -538,8 +538,14 @@ _PRONOUN_TARGET_HEADS = frozenset({"them", "it", "that", "this", "those", "these
 
 def _clear_bound_ids(ctx: Dict[str, Any]) -> Optional[set]:
     """Issue 2785: the ids a clear ask bound, when this turn is its re-entry. ``None``
-    for every other turn. The key is read as a string here so this module does not
-    import the clear flow at load time (``clear_todos.CLEAR_BOUND_IDS_KEY``)."""
+    for every other turn: the key counts only beside both markers the clear flow's
+    own code sets on a re-entry (Arch, mail 01MAG475P0HTQRJVQRRSR9X1N5), so nothing
+    else that reaches an intent's context can supply a target set this way. The keys
+    are read as strings so this module does not import the clear flow at load time
+    (``clear_todos.CLEAR_BOUND_IDS_KEY``, ``clear_todos.VIA_CLEAR_VERB_CONTEXT_KEY``,
+    ``reminder_clear.CLEAR_FAMILY_RESOLVED_KEY``)."""
+    if not (ctx.get("via_clear_verb") and ctx.get("clear_family_resolved") is True):
+        return None
     ids = ctx.get("clear_bound_ids")
     if not isinstance(ids, list) or not ids:
         return None
@@ -1485,12 +1491,7 @@ class TodoIntentHandlers:
                 resolved=len(picked),
                 session_id=session_id,
             )
-            return (
-                bound_set_changed_line(
-                    intent.original_message or ctx.get("original_message") or ""
-                ),
-                False,
-            )
+            return (bound_set_changed_line(pool_kind), False)
         if not picked:
             return (nothing_left_sentence(exclude), False)
         left = [t.text for t in name_pool if t.id not in {p.id for p in picked}]

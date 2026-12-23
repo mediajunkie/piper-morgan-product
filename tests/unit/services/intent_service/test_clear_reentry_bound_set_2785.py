@@ -22,6 +22,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from services.intent_service import clear_todos as ct
+from services.intent_service import reminder_clear as rc
 from services.intent_service import todo_handlers as th
 from tests.unit.services.intent_service.test_numbered_delete_always_asks_2675 import (  # noqa: F401
     _USER,
@@ -41,8 +42,8 @@ CONFIRM = (
     'Complete 4 to-dos: "call mom" (4 items)? Leaving "call mom tomorrow" (2 items) as is. (yes/no)'
 )
 CHANGED = (
-    "Those to-dos have changed since I asked, so I haven't touched anything. "
-    "Say it again and I'll look afresh."
+    "Those to-dos have changed since I asked. Nothing has been changed. "
+    "Say it again and I'll look at them afresh."
 )
 
 
@@ -112,6 +113,7 @@ async def test_mark_them_done_confirms_exactly_the_four(monkeypatch, service, to
 
     assert out.message == CONFIRM
     assert "Which to-do should I complete?" not in out.message
+    assert "have changed since I asked" not in out.message  # the set is the bound one
     assert todos["completed"] == [] and todos["deleted"] == []  # the confirm renders first
 
 
@@ -227,3 +229,60 @@ async def test_a_name_the_person_says_keeps_2315s_pick(monkeypatch, service, tod
 
     assert "call mom tomorrow" in out.message
     assert todos["completed"] == []
+
+
+def test_the_line_takes_the_sets_own_noun():
+    """CXO (mail 01MAG48YM8ZHM9294JCQ9WP3ZT): both nouns, the house line in the middle."""
+    assert ct.bound_set_changed_line("active todos") == CHANGED
+    assert ct.bound_set_changed_line("due reminders") == (
+        "Those reminders have changed since I asked. Nothing has been changed. "
+        "Say it again and I'll look at them afresh."
+    )
+
+
+@pytest.mark.parametrize(
+    "ctx",
+    [
+        {ct.CLEAR_BOUND_IDS_KEY: ["a"]},
+        {ct.CLEAR_BOUND_IDS_KEY: ["a"], ct.VIA_CLEAR_VERB_CONTEXT_KEY: "clear"},
+        {ct.CLEAR_BOUND_IDS_KEY: ["a"], rc.CLEAR_FAMILY_RESOLVED_KEY: True},
+        {
+            ct.CLEAR_BOUND_IDS_KEY: ["a"],
+            ct.VIA_CLEAR_VERB_CONTEXT_KEY: "clear",
+            rc.CLEAR_FAMILY_RESOLVED_KEY: "yes",
+        },
+        {"inversion_args": {ct.CLEAR_BOUND_IDS_KEY: ["a"], "targets": ["name:x"]}},
+        {ct.VIA_CLEAR_VERB_CONTEXT_KEY: "clear", rc.CLEAR_FAMILY_RESOLVED_KEY: True},
+    ],
+    ids=[
+        "the key alone",
+        "one marker",
+        "the other marker",
+        "a marker that is not True",
+        "inside the router's arguments",
+        "both markers and no ids",
+    ],
+)
+def test_the_ids_count_only_beside_both_reentry_markers(ctx):
+    """Arch (mail 01MAG475P0HTQRJVQRRSR9X1N5): a turn with the key and no re-entry
+    marker ignores it, and nothing in the router's arguments can supply it."""
+    assert th._clear_bound_ids(ctx) is None
+
+
+def test_with_both_markers_the_ids_are_read():
+    ctx = {
+        ct.CLEAR_BOUND_IDS_KEY: ["a", "b"],
+        ct.VIA_CLEAR_VERB_CONTEXT_KEY: "clear",
+        rc.CLEAR_FAMILY_RESOLVED_KEY: True,
+    }
+    assert th._clear_bound_ids(ctx) == {"a", "b"}
+    # the handler reads the keys as strings; they are these constants
+    assert (
+        ct.CLEAR_BOUND_IDS_KEY,
+        ct.VIA_CLEAR_VERB_CONTEXT_KEY,
+        rc.CLEAR_FAMILY_RESOLVED_KEY,
+    ) == (
+        "clear_bound_ids",
+        "via_clear_verb",
+        "clear_family_resolved",
+    )
