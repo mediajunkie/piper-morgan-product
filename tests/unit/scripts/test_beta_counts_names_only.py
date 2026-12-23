@@ -399,8 +399,8 @@ async def test_an_empty_table_reads_none_and_a_failed_query_reads_its_class_only
 _WRITES = r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE)\b"
 _LINE = re.compile(
     r"^[a-z_.]+: ("
-    r"(object|array|string|number|boolean|null|no_value|<other>)( len=\d+)? x\d+"
-    r"|\.\.\.and \d+ more lengths, \d+ rows"
+    r"(object|array|string|number|boolean|null|<other>) len=(0|1-9|10-99|100-999|1000\+) x\d+"
+    r"|no_value x\d+"
     r"|none"
     r"|\.\.\.and \d+ more known names"
     r"|<other> x\d+ \(\d+ distinct\)"
@@ -430,11 +430,12 @@ def test_a_grouped_export_query_selects_a_kind_a_length_or_a_key_name_and_no_val
     assert len(KIND_AND_LENGTH_FIELDS) == 5 and len(KEY_NAME_FIELDS) == 5
     for table, column in KIND_AND_LENGTH_FIELDS:
         sql = kind_and_length_sql(table, column)
-        assert sql.startswith(
-            f'SELECT jsonb_typeof("{column}"::jsonb), length("{column}"::jsonb #>> \'{{}}\'), '
-            f"count(*) FROM {table} GROUP BY"
-        ), sql
-        assert sql.upper().count("SELECT") == 1 and not re.search(_WRITES, sql.upper())
+        # the outer select returns the kind, the bucket and a count; the exact length stays
+        # inside the query (HOST, 12-23)
+        assert sql.startswith("SELECT kind, CASE WHEN len IS NULL THEN NULL WHEN len = 0 THEN 0 ")
+        assert "ELSE 1000 END, count(*) FROM (SELECT jsonb_typeof(" in sql
+        assert f"length(\"{column}\"::jsonb #>> '{{}}') AS len FROM {table}) s GROUP BY" in sql
+        assert sql.upper().count("SELECT") == 2 and not re.search(_WRITES, sql.upper())
     for _name, table, expression, _source in KEY_NAME_FIELDS:
         sql = key_names_sql(table, expression)
         assert sql.startswith(f"SELECT k, count(*) FROM {table}, LATERAL jsonb_object_keys(")
@@ -442,22 +443,60 @@ def test_a_grouped_export_query_selects_a_kind_a_length_or_a_key_name_and_no_val
         assert "->>" not in sql and "jsonb_each" not in sql  # a key name, never its value
 
 
-def test_kind_and_length_lines_print_fixed_words_and_numbers_and_cap():
-    from scripts.beta_counts_names_only import MAX_GROUP_LINES, kind_and_length_lines
+def test_kind_and_length_lines_print_a_fixed_kind_and_a_bucket_never_a_length():
+    from scripts.beta_counts_names_only import LENGTH_BUCKETS, kind_and_length_lines
 
-    rows = [("string", 80, 3), ("array", 2, 7), (None, None, 4), ("surprise", 9, 1)]
-    assert kind_and_length_lines("t.c.kind_and_length", rows) == [
-        "t.c.kind_and_length: <other> len=9 x1",
-        "t.c.kind_and_length: array len=2 x7",
+    assert [words for _, words in LENGTH_BUCKETS] == ["0", "1-9", "10-99", "100-999", "1000+"]
+    rows = [("string", 10, 3), ("array", 1, 7), (None, None, 4), ("surprise", 1000, 1)]
+    lines = kind_and_length_lines("t.c.kind_and_length", rows)
+    assert lines == [
+        "t.c.kind_and_length: <other> len=1000+ x1",
+        "t.c.kind_and_length: array len=1-9 x7",
         "t.c.kind_and_length: no_value x4",
-        "t.c.kind_and_length: string len=80 x3",
+        "t.c.kind_and_length: string len=10-99 x3",
     ]
-    many = [("string", n, 2) for n in range(100, 140)]
-    lines = kind_and_length_lines("t.c.kind_and_length", many)
-    assert len(lines) == MAX_GROUP_LINES + 1
-    assert lines[0] == "t.c.kind_and_length: string len=100 x2"  # shortest first
-    assert lines[-1] == "t.c.kind_and_length: ...and 15 more lengths, 30 rows"
     assert all(_LINE.match(line) for line in lines)
+    assert kind_and_length_lines("t.c.kind_and_length", []) == ["t.c.kind_and_length: none"]
+    # a bound the query cannot return still prints no number of its own
+    assert kind_and_length_lines("t.c.kind_and_length", [("string", 47, 2)]) == [
+        "t.c.kind_and_length: string len=<other> x2"
+    ]
+
+
+async def test_an_exact_stored_length_never_reaches_the_process(db_session):
+    """On real Postgres the second column the query returns is one of the five bucket bounds."""
+    from sqlalchemy import text
+
+    from scripts.beta_counts_names_only import (
+        KIND_AND_LENGTH_FIELDS,
+        LENGTH_BUCKETS,
+        kind_and_length_sql,
+    )
+
+    bounds = {lower for lower, _ in LENGTH_BUCKETS} | {None}
+    for table, column in KIND_AND_LENGTH_FIELDS:
+        rows = (await db_session.execute(text(kind_and_length_sql(table, column)))).fetchall()
+        assert {r[1] for r in rows} <= bounds, (table, column)
+
+
+async def test_the_scripts_connection_refuses_a_write():
+    """HOST, 12-23: every transaction is read-only, enforced by the server."""
+    import pytest
+    from sqlalchemy import text
+    from sqlalchemy.exc import DBAPIError
+
+    from scripts.beta_counts_names_only import read_only_engine
+
+    engine = read_only_engine()
+    try:
+        async with engine.connect() as conn:
+            assert (await conn.execute(text("SHOW transaction_read_only"))).scalar_one() == "on"
+            with pytest.raises(DBAPIError):
+                await conn.execute(text("CREATE TABLE counts_script_must_not_write (x int)"))
+            await conn.rollback()
+            assert (await conn.execute(text("SHOW transaction_read_only"))).scalar_one() == "on"
+    finally:
+        await engine.dispose()
 
 
 def test_a_key_name_code_does_not_use_never_prints():
@@ -480,15 +519,26 @@ def test_the_known_key_names_come_from_code_and_nowhere_else():
     from scripts.beta_counts_names_only import KEY_NAME_FIELDS, known_key_names
     from services.account_data.owner_inventory import EXPORT
 
+    sizes: dict[str, int] = {}
     for _name, _table, _expression, source in KEY_NAME_FIELDS:
         known = known_key_names(source)
         assert known, source
+        sizes[_name] = len(known)
         if source == "upm":
             assert known == {v for k, v in vars(upm).items() if k.isupper() and isinstance(v, str)}
             assert upm.LEARNING_ENABLED in known
         else:
             table, column = source
             assert known == set(dict(EXPORT[table].json_keys)[column])
+    # the sizes the script's docstring states (HOST, 12-23); knowledge_nodes is read last
+    assert sizes == {
+        "connector_configs.config": 10,
+        "personalization_contexts.context": 2,
+        "users.preferences": 5,
+        "users.preferences.upm": 13,
+        "knowledge_nodes.node_metadata": 2,
+    }
+    assert list(sizes)[-1] == "knowledge_nodes.node_metadata"
 
 
 async def test_the_grouped_export_lines_run_on_postgres_and_print_no_stored_word(db_session):

@@ -48,17 +48,23 @@ export leaves a JSON column out until a count from beta says what its rows hold:
   something in the column other than null and the empty value (``EXPORT_SET_FIELDS`` names the
   empty value of each). A number only.
 - ``<table>.<column>.kind_and_length``: for an encrypted JSON column, how many rows hold each
-  JSON kind at each length in characters. An encrypted value is stored as one JSON string, so
-  the shortest lengths are the empty values and anything that is not a string was stored before
-  encryption. The kind is one of six fixed JSON words and the length is a number; no value, row
-  id or owner is selected. At most 25 lines per column, shortest first; the rest read as one
-  line with their number of rows.
+  JSON kind in each length bucket (``0``, ``1-9``, ``10-99``, ``100-999``, ``1000+`` characters
+  as stored). An encrypted value is stored as one JSON string, so anything that is not a string
+  was stored before encryption. The kind is one of six fixed JSON words. The length is bucketed
+  in the query (HOST, 12-23: an exact length can single out a row), so no exact length, value,
+  row id or owner reaches this process.
 - ``<table>.<column>.key``: which key names the column's objects hold, with the number of rows.
   A key name can hold a person's word, so one prints as itself only if code names it: it is in
   the export's own list of kept keys for that column (``services/account_data``), or, for the
   inner keys under ``users.preferences.upm``, it is one of the preference manager's key
   constants. Every other key name is counted on one ``<other>`` line with how many distinct
-  names it stands for, and is never printed. Key names only: no value is selected.
+  names it stands for, and is never printed. Key names only: no value is selected. The sets
+  hold 10 names (``connector_configs.config``), 2 (``personalization_contexts.context``), 5
+  (``users.preferences``), 13 (``users.preferences.upm``) and 2 (``knowledge_nodes.node_metadata``,
+  read last: ingested content can name keys there). A test pins those sizes.
+
+Every transaction on the script's connection is read-only (HOST, 12-23): the server refuses a
+write, whatever the query text.
 
 Each count stands alone: an error prints ``<name>: error <class>`` and the rest still run.
 """
@@ -71,7 +77,7 @@ import re
 import sys
 from pathlib import Path
 
-from sqlalchemy import text
+from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from services.database.session_factory import _get_database_url
@@ -283,32 +289,40 @@ JSON_KINDS = frozenset({"object", "array", "string", "number", "boolean", "null"
 MAX_GROUP_LINES = 25
 
 
+# HOST, 12-23 (01MAHKTP195KJJD8TV0TCGXRPA): a length prints as a bucket, never exactly, because
+# one row's exact stored length can single that row out. The bucketing is done in the query, so
+# an exact length never reaches this process. (lower bound in the query, words printed)
+LENGTH_BUCKETS = [(0, "0"), (1, "1-9"), (10, "10-99"), (100, "100-999"), (1000, "1000+")]
+
+
 def kind_and_length_sql(table: str, column: str) -> str:
-    """Three numbers-or-kinds per group: the JSON kind, the length in characters, the rows."""
+    """Per group: the JSON kind, the length's bucket (its lower bound), the number of rows."""
     return (
-        f'SELECT jsonb_typeof("{column}"::jsonb), length("{column}"::jsonb #>> \'{{}}\'), '
-        f"count(*) FROM {table} GROUP BY 1, 2 ORDER BY 1, 2"
+        "SELECT kind, CASE WHEN len IS NULL THEN NULL WHEN len = 0 THEN 0 WHEN len < 10 THEN 1 "
+        "WHEN len < 100 THEN 10 WHEN len < 1000 THEN 100 ELSE 1000 END, count(*) FROM "
+        f'(SELECT jsonb_typeof("{column}"::jsonb) AS kind, '
+        f"length(\"{column}\"::jsonb #>> '{{}}') AS len FROM {table}) s GROUP BY 1, 2"
     )
 
 
 def kind_and_length_lines(name: str, rows) -> list[str]:
-    """One line per kind and length, shortest first; capped, with the remainder said in rows."""
+    """One line per kind and length bucket: a fixed kind word, a fixed bucket, a number."""
+    buckets = dict(LENGTH_BUCKETS)
     shown: list[tuple[str, int, int]] = []
-    for kind, length, n in rows:
+    for kind, lower, n in rows:
         if kind is None:
             word = "no_value"  # the column is null in these rows
         else:
             word = kind if kind in JSON_KINDS else "<other>"
-        shown.append((word, -1 if length is None else int(length), int(n)))
+        shown.append((word, -1 if lower is None else int(lower), int(n)))
     shown.sort()
     lines = [
-        f"{name}: {word} x{n}" if length < 0 else f"{name}: {word} len={length} x{n}"
-        for word, length, n in shown[:MAX_GROUP_LINES]
+        f"{name}: {word} x{n}"
+        if lower < 0
+        else f"{name}: {word} len={buckets.get(lower, '<other>')} x{n}"
+        for word, lower, n in shown
     ]
-    rest = shown[MAX_GROUP_LINES:]
-    if rest:
-        lines.append(f"{name}: ...and {len(rest)} more lengths, {sum(n for _, _, n in rest)} rows")
-    return lines
+    return lines or [f"{name}: none"]
 
 
 # Key names: (name printed, table, the jsonb expression whose keys are counted, where the
@@ -328,13 +342,14 @@ KEY_NAME_FIELDS = [
         ("personalization_contexts", "context"),
     ),
     ("users.preferences", "users", "preferences::jsonb", ("users", "preferences")),
+    ("users.preferences.upm", "users", "preferences::jsonb -> 'upm'", "upm"),
+    # HOST: the most at risk (ingested content can name keys), so it is read last.
     (
         "knowledge_nodes.node_metadata",
         "knowledge_nodes",
         "node_metadata::jsonb",
         ("knowledge_nodes", "node_metadata"),
     ),
-    ("users.preferences.upm", "users", "preferences::jsonb -> 'upm'", "upm"),
 ]
 
 
@@ -495,8 +510,29 @@ def chroma_count(store: Path) -> int | str:
     return collection.count()
 
 
-async def _main() -> int:
+def read_only_engine():
+    """The script's one connection: every transaction on it is read-only (HOST, 12-23).
+
+    The server refuses a write on it, so "it writes nothing" does not rest on the query text.
+    Set by a statement as each connection opens, not as a startup parameter, which a
+    connection pooler in front of the database can refuse.
+    """
     engine = create_async_engine(_get_database_url(), pool_size=1, max_overflow=0)
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def _read_only(dbapi_connection, _record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("SET default_transaction_read_only = on")
+        cursor.close()
+        # A SET is undone by a rollback, and the pool rolls back as it hands a connection
+        # out, so the setting is committed here. Nothing else is in this transaction.
+        dbapi_connection.commit()
+
+    return engine
+
+
+async def _main() -> int:
+    engine = read_only_engine()
     try:
         async with engine.connect() as conn:
             for name, n in (await database_counts(conn)).items():
