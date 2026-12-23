@@ -6,6 +6,12 @@
 
 ## Open
 
+### 2801 scope: whole exception text in log calls (owner:arch)
+**Filed**: 2026-12-23
+
+The 2059 ratchet (a shape rule since 2800) catches slices only; `error=str(e)` written whole can echo a person's words. Rule the scope: helper on text-handling operations, type plus digest everywhere, or out of scope with reasons. **Trigger:** the next 2059-family change, or a served log line showing user words in an exception. https://github.com/mediajunkie/piper-morgan-product/issues/2801
+
+
 ### Router context explainer for xian: what the router sees, and why (sprint 5 discussion)
 **Filed**: 2026-12-22
 
