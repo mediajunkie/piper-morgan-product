@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Tuesday 22 December</h1>
-<p class="meta">Exec · v1662, rebuilt 10:19 PST Tue 12-22 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1663, rebuilt 16:14 PST Tue 12-22 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -92,7 +92,8 @@
 
 <h2>Today</h2>
 <ul class="feed">
-<li>New, one word from you: Arch asks whether Piper may tell its message-reading AI what follow-up question it&rsquo;s waiting on. It&rsquo;s first under Your word.</li>
+<li>This afternoon: Lead needs your approval, in Lead&rsquo;s own session, for one small update to beta. It&rsquo;s first under Your word. Arch&rsquo;s yes-or-no question is next, and more now waits on it.</li>
+<li>New, one word from you: Arch asks whether Piper may tell its message-reading AI what follow-up question it&rsquo;s waiting on. It&rsquo;s under Your word.</li>
 <li>06:01: no new mail overnight. Main&rsquo;s 14 checks are green. Beta updated overnight to d1d8cff502, which includes the to-do confirm fix (2757, now closed). <b>Due today:</b> your first look at Ship #074 (Comms reviews after you, then it publishes), and the counts sitting.</li>
 <li>Just after midnight: your question about CIO&rsquo;s nightly restarts is answered. The card is under To discuss. Short version: no token case for the restart yet, it does help the work, and nothing changes until CIO&rsquo;s full read on Mon 12-28.</li>
 </ul>
@@ -127,12 +128,22 @@
 <p class="ct" style="font-size:.82rem;color:var(--mute)">Source: <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/sprint-4-goals-read-2026-12-10.md">sprint 4 goals read</a> and PPM&rsquo;s 04:54 order. Bars start once there is progress to measure.</p></div>
 <h2>Your word, one each</h2>
 <div class="card act">
+<p class="ct"><b>Approve one update to beta, in Lead&rsquo;s session (a minute).</b></p>
+<p>It fixes one thing: ask Piper to &ldquo;create a to-do for tomorrow&rdquo; without saying what it is, and today it saves a to-do called &ldquo;for tomorrow&rdquo;. After the update it saves nothing and asks you to say the whole thing in one message. Two code files, no database change. Arch checked it, HOST has no objection, and the pre-update check read ready. The permission system on Lead&rsquo;s seat refused the command this time, and Lead stopped there, as it should. I can&rsquo;t approve it for you.</p>
+<ol class="steps">
+<li>Open Lead&rsquo;s session. If the blocked command is showing, approve it.</li>
+<li>If nothing is showing, type: <code>Yes, run the promotion to beta for the 2773 narrow step.</code></li>
+</ol>
+<p>Lead then re-runs the check, updates beta, and Web reads the result.</p>
+</div>
+<div class="card act">
 <p class="ct"><b>Arch asks: while Piper waits for the answer to its own follow-up question, may the AI that reads your next message be told, in one line, what Piper is waiting for?</b> Answer &ldquo;yes&rdquo; or &ldquo;no&rdquo;.</p>
 <p>The question is about follow-ups like &ldquo;When should I remind you?&rdquo;. The line would read, for example, <code>set a reminder for &ldquo;review the beta notes&rdquo;; waiting for the time</code>. That AI is kept without memory of the conversation on purpose. You&rsquo;ve allowed two narrow exceptions before (a numbered list&rsquo;s shape, and your own project names), and this would be the third kind.</p>
 <ul>
 <li><b>What it adds:</b> only the open question, built by code from Piper&rsquo;s own record of it, including the words the person already typed for the task. No conversation history. Code still decides what may be saved, and each new use is tested with paid runs before it lands. HOST reads what each use sends out.</li>
 <li><b>Evidence (Lead&rsquo;s runs today):</b> with the line, Piper read plain answers like &ldquo;set it for 3pm&rdquo; correctly 24 times out of 24. Without it, the AI wasn&rsquo;t sure every time.</li>
-<li><b>What waits on it:</b> a fix for a reminder with an impossible time (&ldquo;at 25:99&rdquo;). The fix works, but without the line it misread one plain answer in 6. If you say no, Arch looks for a different fix. Nothing is broken while this waits.</li>
+<li><b>What waits on it:</b> a fix for a reminder with an impossible time (&ldquo;at 25:99&rdquo;). The fix works, but without the line it misread one plain answer in 6. If you say no, Arch looks for a different fix.</li>
+<li><b>New this afternoon: three more issues wait on it</b> (2773&rsquo;s full version, 2782, 2776). Lead tested asking &ldquo;What should the to-do say?&rdquo; without the line. The reply &ldquo;hmm, let me think&rdquo; was saved as a to-do 6 times out of 6, and &ldquo;review the Q3 roadmap&rdquo; was never taken as the title, 0 of 6. That version was held back. Beta does have a milder form today: say &ldquo;hmm, let me think&rdquo; when Piper asks what to remind you about, and it takes those words as the task, then asks when. Nothing is saved unless you give a time.</li>
 </ul>
 <span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/architecture/adrs/adr-078-session-activity-ledger-and-pre-classifier-reference-resolution.md</span>
 </div>
