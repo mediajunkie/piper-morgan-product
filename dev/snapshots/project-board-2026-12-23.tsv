@@ -2574,3 +2574,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2796	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do keeps its date word in the title and gets no due date when the router gives one key ('add a to-do to call the dentist tomorrow', 1 of 6 on main)	bug,owner:lead		
 2797	OPEN	Production	PROD-CONVO - Conversation Reliability	A date-first to-do ask ('tomorrow, add a to-do to buy milk') stores nothing: consent question titled 'tomorrow buy milk'; main routes it to a reminder	UX,bug,owner:lead		
 2798	OPEN	Production	PROD-CONVO - Conversation Reliability	"What can you do?" lists integrations and examples but no way to add, finish, delete or clear a to-do; the to-dos ask repeats the generic block	UX,owner:ppm		
+2799	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	slot_extractor logs a 100-character preview of the model's reply on a parse failure (2059 scope check)	owner:lead,sapient-trust		COMPLETED
+2800	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	2059 log-text ratchet decides by variable name; make it a shape rule (any slice in a log call)	owner:lead		
+2801	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	2059 scope: whole exception text in log calls (unsliced str(e)) may echo user text	owner:arch		
