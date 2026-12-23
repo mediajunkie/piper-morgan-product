@@ -237,6 +237,18 @@ ROWS = [
     ("reminder-task/to-send-the-invoice", "reminder task", "to send the invoice"),
     ("reminder-task/moms-birthday", "reminder task", "mom's birthday"),
     ("reminder-task/never-mind", "reminder task", "never mind"),
+    # Issue 2788 (Arch, mail 01MAGCM9HAB6V2QEBD73G9DPK2): the served sentence and its
+    # neighbour, fresh. The record's router arguments say which key holds the date.
+    (
+        "fresh-create/add-a-to-do-to-call-the-dentist-tomorrow",
+        "fresh create",
+        "add a to-do to call the dentist tomorrow",
+    ),
+    (
+        "fresh-create/add-a-to-do-to-water-the-fern-tomorrow",
+        "fresh create",
+        "add a to-do to water the fern tomorrow",
+    ),
     # Issue 2750's flip screen (Arch's bars, mail 01MAFZ7EGYW54HFQ9E6T5SD6GX). One
     # commit, two live sets: the documented set, and that set plus ``clear_todos``
     # (``--live-set``). With the three ``fresh-clear`` rows above: the issue's own
