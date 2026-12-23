@@ -91,6 +91,14 @@ def _default_armed_consult_binds(monkeypatch):
     from services.intent_service.inversion_router import RoutingDecision
 
     async def _route(message, session_state=None, **kwargs):
+        # Issue 2782: the reminder task question takes a reply as the task only on a
+        # positive create_reminder reading. This stub gives one to that question's own
+        # consult, known by the line it passes, and "none" to every other read.
+        summary = getattr(session_state, "pending_offer_summary", None) or ""
+        if "waiting for what the reminder should say" in summary:
+            return RoutingDecision(
+                outcome="operation", operation="create_reminder", confidence=0.95
+            )
         return RoutingDecision(outcome="none")
 
     monkeypatch.setattr(ir, "route", _route)
@@ -142,6 +150,14 @@ def _route_reminder_creation_via_inversion(monkeypatch):
 
     async def _route(message, session_state=None, **kwargs):
         if (message or "").strip().lower().startswith("set a reminder"):
+            return RoutingDecision(
+                outcome="operation", operation="create_reminder", confidence=0.95
+            )
+        # Issue 2782: the reminder task question takes a reply as the task only on a
+        # positive create_reminder reading. This stub gives one to that question's own
+        # consult, known by the line it passes, and "none" to every other read.
+        summary = getattr(session_state, "pending_offer_summary", None) or ""
+        if "waiting for what the reminder should say" in summary:
             return RoutingDecision(
                 outcome="operation", operation="create_reminder", confidence=0.95
             )

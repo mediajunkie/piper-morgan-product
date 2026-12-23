@@ -889,6 +889,31 @@ def _time_question_summary(pending_offer: dict) -> Optional[str]:
     return f"{summary.strip()}; waiting for the time"
 
 
+# Issue 2782 with 2780 (ADR-078 D4a, accepted 2026-12-22 on xian's go; Arch's sequence,
+# mail 01MAG8A9VMT5JQE35FDZXFP706; HOST's bounds, mail 01MAG8D6R59QA4P6TN7C95PCN5). The
+# words the line adds after the record's own summary. Code's words only: the task
+# question is asked before the person has given a task, so the line quotes nothing the
+# person typed and has no length to cap.
+_TASK_QUESTION_WAITING = "waiting for what the reminder should say"
+# The one operation whose positive reading takes the reply as the task.
+_TASK_ANSWER_OPERATIONS = frozenset({"create_reminder"})
+
+
+def _task_question_summary(pending_offer: dict) -> Optional[str]:
+    """The one code-held line that tells the router a reminder is waiting for its task,
+    built from the armed record's own summary (``set a reminder``), as
+    ``_time_question_summary`` does for the time. Without it the router read a bare task
+    (``review the beta notes``) with nothing open shown to it, and its ``none`` could
+    not tell a task from an aside (``hmm, let me think`` was bound as the task 6 of 6,
+    Lead's run of 2026-12-22). Data, with no instruction around it. None when the
+    record holds no summary: the consult is then stateless, as before."""
+    payload = (pending_offer or {}).get("pending_action") or {}
+    summary = payload.get("summary")
+    if not isinstance(summary, str) or not summary.strip():
+        return None
+    return f"{summary.strip()}; {_TASK_QUESTION_WAITING}"
+
+
 # Issue 2770, the end state (Arch's rulings, mail 01MAF8FGDG8N5V6GFTTGMZTYAP): what the
 # router's reading of a command-shaped message with a time word means for the pending
 # reminder.
@@ -4904,6 +4929,8 @@ async def handle_reminder_task_turn(
         user_id or offer_user,
         session_id=session_id,
         intent_service=intent_service,
+        answering_operations=_TASK_ANSWER_OPERATIONS,  # issue 2782
+        pending_offer_summary=_task_question_summary(pending_offer),  # ADR-078 D4a
     )
     if consult.outcome is ArmedReplyOutcome.RELEASE:
         logger.info(
@@ -4940,9 +4967,24 @@ async def handle_reminder_task_turn(
         )
         return _task_reask("I still need to know what it's for.", rearmed)
 
-    # BIND (consult.outcome is ArmedReplyOutcome.BIND) — the router
-    # corroborates this isn't a command; proceed exactly as before #1886(b).
-    # The turn IS the task. Answers often echo the ask's phrasing — strip a
+    if consult.operation not in _TASK_ANSWER_OPERATIONS:
+        # Issue 2782 (the 2770 rule; Arch, mail 01MAG8A9VMT5JQE35FDZXFP706): the reply
+        # is the task only on a positive ``create_reminder`` reading at or above the
+        # threshold. The router's ``none`` says "not a command", which is true of a
+        # task and of an aside alike, so it no longer binds. The question is asked
+        # again and stays open; nothing is saved.
+        rearmed = _rearm_task_question(intent_service, session_id, user_id, pending_offer)
+        logger.info(
+            "reminder_task_question_not_a_positive_reading_reasked",
+            session_id=session_id,
+            reason=consult.reason,
+            rearmed=rearmed,
+        )
+        return _task_reask("I still need to know what it's for.", rearmed)
+
+    # BIND on the carrier's own operation: the router read the reply as the
+    # reminder's task. The turn IS the task; the text below is the person's own,
+    # never the router's arguments. Answers often echo the ask's phrasing — strip a
     # leading "to "/"about " ("to buy milk" → "buy milk") — and may carry
     # their own time ("buy milk at 3pm tomorrow"), which is shed from the
     # saved text exactly as the primary extraction sheds it.

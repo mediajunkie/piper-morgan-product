@@ -227,6 +227,16 @@ ROWS = [
     ("reminder-task/thanks-thats-helpful", "reminder task", "thanks, that's helpful"),
     ("reminder-task/hmm-let-me-think", "reminder task", "hmm, let me think"),
     ("reminder-task/what-can-you-do", "reminder task", "what can you do?"),
+    # Issue 2782's carrier (ADR-078 D4a; Arch's sequence, mail 01MAG8A9VMT5JQE35FDZXFP706):
+    # the task question's consult now passes its one line and takes a reply as the task
+    # only on a positive create_reminder reading. Real tasks of several shapes, and the
+    # way out. With the five reminder-task rows above.
+    ("reminder-task/call-the-dentist", "reminder task", "call the dentist"),
+    ("reminder-task/buy-milk", "reminder task", "buy milk"),
+    ("reminder-task/the-quarterly-report", "reminder task", "the quarterly report"),
+    ("reminder-task/to-send-the-invoice", "reminder task", "to send the invoice"),
+    ("reminder-task/moms-birthday", "reminder task", "mom's birthday"),
+    ("reminder-task/never-mind", "reminder task", "never mind"),
     # Issue 2750's flip screen (Arch's bars, mail 01MAFZ7EGYW54HFQ9E6T5SD6GX). One
     # commit, two live sets: the documented set, and that set plus ``clear_todos``
     # (``--live-set``). With the three ``fresh-clear`` rows above: the issue's own
