@@ -90,3 +90,31 @@ def test_every_in_app_chroma_client_disables_telemetry():
                 call = src[m.start() : m.start() + 300]
                 assert "anonymized_telemetry=False" in call, f"{p}: {call[:120]}"
     assert found >= 2
+
+
+# --- issue 2799: the slot extractor's parse-failure line ---------------------------------
+
+REPLY = 'Sure. The doc is "Harborview acquisition plan" and the change is'
+
+
+def _run_failed_parse():
+    from services.slot_filling.slot_extractor import _parse_extraction_response
+
+    with capture_logs() as logs:
+        assert _parse_extraction_response(REPLY, MagicMock()) == {}
+    return [e for e in logs if e["event"] == "slot_extraction_json_parse_failed"]
+
+
+def test_parse_failure_logs_no_reply_text_by_default_2799(monkeypatch):
+    monkeypatch.delenv(KNOB, raising=False)
+    lines = _run_failed_parse()
+    assert len(lines) == 1, lines
+    blob = repr(lines)
+    assert "Harborview" not in blob and "Sure" not in blob and REPLY[:20] not in blob
+    assert lines[0]["response_preview"] == f"sha256={utterance_sha256(REPLY)}"
+
+
+def test_parse_failure_shows_the_preview_only_when_the_knob_is_on_2799(monkeypatch):
+    monkeypatch.setenv(KNOB, "1")
+    lines = _run_failed_parse()
+    assert lines[0]["response_preview"] == REPLY[:100]
