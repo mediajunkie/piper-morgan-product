@@ -10,6 +10,8 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
+**Open (12-23 14:26 mail wake): key: brief-pointer-land, Filed 2026-12-23.** `cio/drop-brief-pointer` `257de58729` (drop the `current.md` brief readers from the SessionStart hook and check-staleness; Exec 01MAJFYE0M). Review asked 01MAJG5P8A (HOST, Arch). On both go: merge to main, push, tell Exec (Janus waits on Exec's word).
+
 **Now (12-23 START, 10:07 fire).** Main green (14 of 14); mail 0; owed 0; 0 NOT ARMED. Pattern read: three audit inputs to row 8q (held sends logged as sent, Exec and CXO today, Lead 10-11; a diff read backwards; four seats missing one control-arm reading). Next dated work unchanged: Mon 12-28 START, audit by 12-29.
 
 **Earlier (12-22 STOP, 22:07 fire).** Main green (14 of 14); mail 0; owed 0. Day closed after: the 2608 interim read (00:08), CIO's hold word to Pard, the daily pattern read (0 new), and the Ship 074 quote (Exec 01MAG900SM). Next dated work: the Mon 12-28 START (2608 after-read with the seats that aren't restarted as control, plus the served-model check; numbers week three). Audit by 12-29.
