@@ -9,7 +9,7 @@
 ### Router context explainer for xian: what the router sees, and why (sprint 5 discussion)
 **Filed**: 2026-12-22
 
-xian asked (via Exec 01MAG85AND, replaced by 01MAG86D9E) whether prompting the router without the conversation is too naive; he wants a leadership discussion in sprint 5 (12-25 to 01-07), not a ruling now. OWED[key: router-context-explainer; to: exec; by: trigger: sprint 5 opens (12-25)]: a short plain-language explainer: what the router sees on an ordinary message (the bounded snapshot from `session_snapshot.py`; no list fact, per ADR-083), what it sees while a question is open (blank by default; D5, D6, D4a carriers), and why they differ (ADR-083's 11-06 screen; ADR-078 D4). Plus Exec's four starting questions. **Trigger:** sprint 5 opens.
+xian asked (via Exec 01MAG85AND, replaced by 01MAG86D9E) whether prompting the router without the conversation is too naive; he wants a leadership discussion in sprint 5 (12-25 to 01-07), not a ruling now. OWED[key: router-context-explainer; to: exec; by: trigger: sprint 5 opens (12-25)]: a short plain-language explainer: what the router sees on an ordinary message (the bounded snapshot from `session_snapshot.py`; no list fact, per ADR-083), what it sees while a question is open (blank by default; D5, D6, D4a carriers), and why they differ (ADR-083's 11-06 screen; ADR-078 D4). Plus Exec's four starting questions. HOST asks (01MAG8D6R5) that it show, for one ordinary message and one open-question message, exactly which fields reach the provider. PPM placed it in the sprint 5 draft (01MAG8C28W). **Trigger:** sprint 5 opens.
 
 ### 2303 make archive_project live: conditions ruled; waits for xian's by-name word (owner:arch)
 **Filed**: 2026-12-12
