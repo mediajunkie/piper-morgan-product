@@ -603,7 +603,15 @@ async def test_a_failed_grouped_query_reads_its_class_only():
     assert all(line.endswith(": error RuntimeError") for line in lines)
 
 
-def test_the_empty_value_length_comes_from_the_scheme_and_matches_the_column_types():
+def _throwaway_key(monkeypatch):
+    """The column types encrypt only with a key in the environment; a random one, used once."""
+    import base64
+    import os
+
+    monkeypatch.setenv("ENCRYPTION_MASTER_KEY", base64.b64encode(os.urandom(32)).decode())
+
+
+def test_the_empty_value_length_comes_from_the_scheme_and_matches_the_column_types(monkeypatch):
     """HOST's condition 2 and Arch's (12-23): the length is worked out in code and pinned against
     what each of the five column types stores for an empty list and an empty object. Both give
     one length, so each column has one line. The test key is throwaway."""
@@ -616,6 +624,7 @@ def test_the_empty_value_length_comes_from_the_scheme_and_matches_the_column_typ
     )
     from services.database.models import Base
 
+    _throwaway_key(monkeypatch)
     dialect = postgresql.dialect()
     for table, column in KIND_AND_LENGTH_FIELDS:
         column_type = Base.metadata.tables[table].c[column].type
@@ -643,7 +652,9 @@ def test_the_empty_value_count_is_a_plain_count_per_column_and_its_line_carries_
         assert not re.search(r"\d", name)  # the name printed holds no figure
 
 
-async def test_the_empty_value_count_sees_an_empty_turn_and_not_a_filled_one(db_session):
+async def test_the_empty_value_count_sees_an_empty_turn_and_not_a_filled_one(
+    db_session, monkeypatch
+):
     """A turn stored through the model with empty entities raises the count by one; a turn with
     an entity in it raises nothing."""
     import uuid
@@ -652,6 +663,7 @@ async def test_the_empty_value_count_sees_an_empty_turn_and_not_a_filled_one(db_
 
     from services.database.models import ConversationDB, ConversationTurnDB
 
+    _throwaway_key(monkeypatch)
     sql = dict(QUERIES)["conversation_turns.entities.at_the_length_of_an_encrypted_empty_value"]
     try:
         before = (await db_session.execute(text(sql))).scalar_one()
