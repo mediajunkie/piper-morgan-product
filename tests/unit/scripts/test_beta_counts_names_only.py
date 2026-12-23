@@ -687,3 +687,62 @@ async def test_the_empty_value_count_sees_an_empty_turn_and_not_a_filled_one(
         assert (await db_session.execute(text(sql))).scalar_one() == before + 1
     finally:
         await db_session.rollback()
+
+
+# --- the 2580 group D count (Exec and HOST, 12-23) --------------------------------------------
+
+
+def test_the_group_d_count_is_fifteen_fixed_names_and_a_plain_count_each():
+    from scripts.beta_counts_names_only import GROUP_D_ACTIONS
+
+    assert len(GROUP_D_ACTIONS) == 15 and len(set(GROUP_D_ACTIONS)) == 15
+    assert all(re.fullmatch(r"[a-z_]+", action) for action in GROUP_D_ACTIONS)
+    queries = dict(QUERIES)
+    for action in GROUP_D_ACTIONS:
+        sql = queries[f"conversation_turns.intent_action.{action}.last_30_days"]
+        assert sql.startswith("SELECT count(*) FROM conversation_turns WHERE created_at >= now()")
+        assert sql.endswith(f"= '{action}'")
+        # the stored intent label is compared; no message or reply column is named
+        assert "user_message" not in sql and "assistant_response" not in sql
+
+
+async def test_the_group_d_count_reads_the_action_with_or_without_a_category(db_session):
+    """Two recent turns, one labelled ``analysis:analyze_code`` and one ``analyze_code``, raise
+    that action's count by two; a turn 40 days old and a turn with another action raise nothing."""
+    import uuid
+
+    from sqlalchemy import text
+
+    from services.database.models import ConversationDB, ConversationTurnDB
+
+    sql = dict(QUERIES)["conversation_turns.intent_action.analyze_code.last_30_days"]
+    try:
+        before = (await db_session.execute(text(sql))).scalar_one()
+        conversation_id = f"conv-2580-{uuid.uuid4().hex[:8]}"
+        db_session.add(
+            ConversationDB(id=conversation_id, user_id="u-2580", session_id="s-2580", title="t")
+        )
+        await db_session.flush()
+        ids = {}
+        for label in ("analysis:analyze_code", "analyze_code", "analysis:analyze_data", "old"):
+            ids[label] = str(uuid.uuid4())
+            db_session.add(
+                ConversationTurnDB(
+                    id=ids[label],
+                    conversation_id=conversation_id,
+                    turn_number=1,
+                    user_message="m",
+                    assistant_response="r",
+                    intent="analysis:analyze_code" if label == "old" else label,
+                )
+            )
+        await db_session.flush()
+        await db_session.execute(
+            text(
+                "UPDATE conversation_turns SET created_at = now() - interval '40 days' WHERE id = :i"
+            ),
+            {"i": ids["old"]},
+        )
+        assert (await db_session.execute(text(sql))).scalar_one() == before + 2
+    finally:
+        await db_session.rollback()

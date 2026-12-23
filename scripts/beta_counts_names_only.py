@@ -72,6 +72,14 @@ export leaves a JSON column out until a count from beta says what its rows hold:
   (``users.preferences``), 13 (``users.preferences.upm``) and 2 (``knowledge_nodes.node_metadata``,
   read last: ingested content can name keys there). A test pins those sizes.
 
+The 2580 group D count (Exec and HOST, 12-23; Lead's statement of 12-18, custody-passed then):
+- ``conversation_turns.intent_action.<action>.last_30_days``: for each of fifteen action names
+  the chat module's group D code answers to, how many turns in the last 30 days carried that
+  action. The names are a fixed list in this file (``GROUP_D_ACTIONS``), compared with the
+  turn's stored intent label, which code writes; nothing a person typed is selected or
+  printed. Seven of the numbers decide whether that code is moved or deleted; the other eight
+  are for the record.
+
 Every transaction on the script's connection is read-only (HOST, 12-23): the server refuses a
 write, whatever the query text.
 
@@ -240,6 +248,37 @@ QUERIES += [
     )
     for table, column in MARKUP_FIELDS
 ]
+# --- Issue 2580, group D: was any of this code's actions used in the last 30 days? -------------
+# A turn's intent label is ``<category>:<action>`` or the action alone; the action is compared.
+GROUP_D_ACTIONS = [
+    "analyze_repository",
+    "analyze_commits",
+    "analyze_code",
+    "analyze_data",
+    "evaluate_metrics",
+    "generate_report",
+    "create_report",
+    "generate_content",
+    "create_content",
+    "strategic_planning",
+    "create_plan",
+    "prioritize",
+    "set_priorities",
+    "learn_pattern",
+    "detect_pattern",
+]
+_TURN_ACTION = (
+    "CASE WHEN position(':' IN intent) > 0 THEN split_part(intent, ':', 2) ELSE intent END"
+)
+QUERIES += [
+    (
+        f"conversation_turns.intent_action.{action}.last_30_days",
+        "SELECT count(*) FROM conversation_turns WHERE created_at >= now() - interval "
+        f"'30 days' AND ({_TURN_ACTION}) = '{action}'",
+    )
+    for action in GROUP_D_ACTIONS
+]
+
 # --- Issue 2159, export step 2: what the JSON columns the export leaves out hold on beta ---------
 # Exec, 12-23 (01MAHKJ2X9WFHMAHRNJBXJACTA): the lines of the hand-run card, as counts here.
 EXPORT_ROW_TABLES = [
