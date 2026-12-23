@@ -21,10 +21,8 @@ _LEAD = "I haven't added anything yet. Tell me what it should say in one message
 _EXAMPLE = ", for example: 'add a to-do to call the dentist tomorrow'."
 NO_TITLE_LINE = _LEAD + _EXAMPLE
 # The router's argument keys that may hold the person's date words (measured 12-22:
-# ``when`` 5 of 6, ``due_date`` 1 of 6). Issue 2788: the list is the create path's own
-# (``TodoIntentHandlers.ROUTER_TODO_DUE_KEYS``), one list for both; this name is kept
-# for the pins that read it.
-DATE_WORD_KEYS = ("due", "when", "due_date")
+# ``when`` 5 of 6, ``due_date`` 1 of 6) are the create path's own list,
+# ``TodoIntentHandlers.ROUTER_TODO_DUE_KEYS`` (issue 2788: one list; no copy here).
 
 
 def no_title_line(date_words: str = "") -> str:

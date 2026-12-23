@@ -47,7 +47,8 @@ def _sid():
 
 def test_one_list_of_keys_in_the_ruled_order():
     assert TodoIntentHandlers.ROUTER_TODO_DUE_KEYS == KEYS
-    assert todo_no_title.DATE_WORD_KEYS == TodoIntentHandlers.ROUTER_TODO_DUE_KEYS
+    # One list (Arch at review): the no-title step holds no copy of it.
+    assert not hasattr(todo_no_title, "DATE_WORD_KEYS")
     assert TodoIntentHandlers.ROUTER_TODO_DUE_KEY == KEYS[0]
 
 
