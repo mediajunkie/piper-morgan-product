@@ -8506,6 +8506,13 @@ class TestLogNeverSlicesUserText2059:
         "markdown_text",
     }
     UNSLICED_NAMES = USER_NAMES | {"query", "resolved_message"}
+    # Issue 2799 (Arch, 2026-12-23): a model's reply restates the person's words, so
+    # a SLICE of it in a log call is derived text. These names count for the two
+    # slice shapes only (``raw`` was already in USER_NAMES); passed whole they are
+    # not flagged here, since ``response`` and ``content`` are also HTTP and file
+    # objects.
+    REPLY_NAMES = {"response", "reply", "content"}
+    SLICE_NAMES = USER_NAMES | REPLY_NAMES
     # Attribute reads (``x.name``) count only for these: ``e.message``,
     # ``resp.error.message``, ``exc.user_message`` are exception/response text,
     # while ``intent.original_message`` is the user's words. A BARE name counts
@@ -8569,6 +8576,20 @@ class TestLogNeverSlicesUserText2059:
         "services/process/registry.py::ProcessRegistry.check_active_processes::message": (
             1,
             "`_escape_word(message)` is only reached after `_is_escape_command(message)`, a closed vocabulary of escape words",
+        ),
+    }
+
+    # Issue 2799: "path::Class.function::<slice>" -> (calls, reason), for a slice of a
+    # REPLY_NAMES name that provably carries nothing a person typed into the log line.
+    # Same key and count rules as ALLOW_SITES.
+    REPLY_SLICE_ALLOW: dict = {
+        "services/mcp/consumer/notion_adapter.py::NotionMCPAdapter.create_page._create::<slice>": (
+            2,
+            "`remaining_content = content[100:]` is a list of Notion blocks; both log calls write only `len(remaining_content)`, a block count",
+        ),
+        "services/mcp/consumer/notion_adapter.py::NotionMCPAdapter.create_database_item._create::<slice>": (
+            2,
+            "`remaining_content = content[100:]` is a list of Notion blocks; both log calls write only `len(remaining_content)`, a block count",
         ),
     }
 
@@ -8661,7 +8682,7 @@ class TestLogNeverSlicesUserText2059:
             if (
                 isinstance(cur, ast.Subscript)
                 and isinstance(cur.slice, ast.Slice)
-                and cls._term(cur.value) in cls.USER_NAMES
+                and cls._term(cur.value) in cls.SLICE_NAMES
             ):
                 return True
             if isinstance(cur, ast.Call):
@@ -8767,6 +8788,12 @@ class TestLogNeverSlicesUserText2059:
             "logger.warning('x %s', message)",
             "if other():\n    logger.info('x', text=text)",
             "if log_full_utterance():\n    pass\nelse:\n    logger.info('x', text=text)",
+            # issue 2799: a sliced model reply in a log call
+            "logger.warning('x', response_preview=response[:100])",
+            "logger.info(f'reply: {reply[:80]}')",
+            "self.logger.debug('x', head=result.content[:200])",
+            "logger.warning('x', p=raw[:60])",
+            "def f(response):\n    head = response[:100]\n    logger.warning('x', p=head)",
         ],
     )
     def test_scanner_catches_known_shapes(self, src):
@@ -8787,6 +8814,10 @@ class TestLogNeverSlicesUserText2059:
             "logger.info('x', p=utterance_preview(m) if m else None)",
             "logger.warning('x', error=response.error.message, e=exc.user_message)",
             "if log_full_utterance():\n    logger.info('x', text=text)",
+            # issue 2799: the helper, a count, and a reply slice outside any log call
+            "logger.warning('x', response_preview=utterance_preview(response, 100))",
+            "logger.info('x', n=len(response), status=response.status_code)",
+            "head = response[:100]\nitems.append(head)",
         ],
     )
     def test_scanner_passes_safe_shapes(self, src):
@@ -8814,7 +8845,7 @@ class TestLogNeverSlicesUserText2059:
     def test_no_log_call_slices_user_text_ceiling_zero(self):
         offenders = []
         for key, sites in self._hits_by_key().items():
-            allowed = self.ALLOW_SITES.get(key, (0, ""))[0]
+            allowed = (self.ALLOW_SITES.get(key) or self.REPLY_SLICE_ALLOW.get(key) or (0, ""))[0]
             if len(sites) > allowed:
                 offenders.extend(
                     f"{where} {why} (key {key}: {len(sites)} calls, {allowed} allowed)"
@@ -8827,6 +8858,26 @@ class TestLogNeverSlicesUserText2059:
             "utterance_preview(text, limit) (one string). Ceiling 0, never raised. "
             + "; ".join(offenders)
         )
+
+    def test_reply_slice_allow_list_is_exact_and_reasoned_2799(self):
+        """Issue 2799: every REPLY_SLICE_ALLOW entry matches a live site with exactly
+        its count (one fewer is a stale entry), carries a reason, and the list holds
+        only the two Notion block-count functions."""
+        by_key = self._hits_by_key()
+        for key, (count, reason) in self.REPLY_SLICE_ALLOW.items():
+            assert key.endswith("::<slice>"), key
+            assert len(by_key.get(key, [])) == count, f"stale or grown: {key}"
+            assert len(reason) > 40, key
+        assert len(self.REPLY_SLICE_ALLOW) == 2, "REPLY_SLICE_ALLOW grew: reason each entry"
+        assert not set(self.REPLY_SLICE_ALLOW) & set(self.ALLOW_SITES)
+
+    def test_the_slot_extractor_parse_failure_line_uses_the_helper_2799(self):
+        src = (
+            Path(__file__).resolve().parents[1] / "services/slot_filling/slot_extractor.py"
+        ).read_text(encoding="utf-8")
+        assert "response_preview=utterance_preview(response, 100)" in src
+        assert "response[:100]" not in src
+        assert not [h for h in self.scan_source(src)[1]]
 
     def test_allow_list_is_only_the_helper_and_commented_system_text(self):
         assert set(self.ALLOW_FILES) == {"services/utils/utterance_log.py"}
