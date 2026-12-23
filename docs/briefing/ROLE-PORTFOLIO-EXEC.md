@@ -1,11 +1,11 @@
 ---
 title: Role Portfolio — Chief of Staff (Exec)
 author: Exec (Chief of Staff)
-status: v0.3 — priorities refreshed 2026-11-13 (Ship #069 week review)
+status: v0.4 — priorities refreshed 2026-12-23
 role_slug: exec
 framework: docs/briefing/ROLE-PORTFOLIO-FRAMEWORK.md
 valid_from: "2026-06-19"
-last_verified: "2026-11-13"
+last_verified: "2026-12-23"
 ---
 
 # Role Portfolio — Chief of Staff (Exec)
@@ -22,12 +22,12 @@ The trust property underneath it: PM can step away **because** the board is veri
 
 ## Priorities — current, steerable *(Rule 4: each has a direction + status + forward indicator)*
 
-| Priority | Direction (advancing toward) | Status (2026-11-13) | How we'll know it's moving |
+| Priority | Direction (advancing toward) | Status (2026-12-23) | How we'll know it's moving |
 |---|---|---|---|
-| **Review judgment** | Drafts, handoffs and completion claims are checked against source before they reach xian or the public | Mixed. I told xian "complete the second one now just works" from a promotion memo before PA's served check (11-07), relayed D5's cap without checking it against his approval, and copied a fake test token into a committed rollup, which turned the bearer gate red (11-11). Each was corrected the same day, by me or a seat. The #2342 sitting went through with every step read against source first | No claim reaches xian that a later read reverses; corrections come from me, not from him |
-| **xian's attention** | One short rollup, bottom line first, settled items removed | Rollup v967 leads with four Friday items (Ship talk, reconnect, three small answers, #2282 step 5). Eight items still wait on him, and he asked to walk them one at a time | xian acts from the rollup without asking for context; the page stays short |
-| **Cross-role blockers** | Every blocker has one named owner and a next step the same hour | The #2342 switchover ran in one sitting (11-12) with every seat's condition met first. Open: the provider-key question blocks Lead's screens, Docs' guide run and CIO's H1. #2328 has been stopped since 11-10 on a credential-file decision. owed-scan: 0 flags, 1 parked (#1715) | Nothing waits on a question nobody owns; owed-scan shows 0 flags |
-| **Weekly Ship** | Ship tells the week's product delta from the canonical artifacts, with Comms | #068 published 11-11. #069 week review written 11-13 05:19 from 10 of 10 reviews (Docs filed one), before the discussion | Each Ship is drafted from reviews, not reconstructed; the kickoff goes out on Friday by LaunchAgent |
+| **Review judgment** | Drafts, handoffs and completion claims are checked against source before they reach xian or the public | Mixed. On 12-22 I told xian and five seats that the live router call carries no session state, after reading one of its call sites; I corrected it the same evening. I also kept asking him for a LinkedIn step he had finished three hours earlier. The Ship #074 review went well: he took every edit I suggested | No claim reaches xian that a later read reverses; every call site is read before I describe a path; his items are re-checked against their record before I repeat them |
+| **xian's attention** | One short rollup, bottom line first, settled items removed | The top is short, but "Your hand" still holds many cards. One asked him for about 20 pastes; on 12-23 I asked Lead to turn it into one line | Each card is the smallest step that works; a card ignored for days gets redesigned, not repeated |
+| **Cross-role blockers** | Every blocker has one named owner and a next step the same hour | Lead, Arch, HOST, CXO and Web now run build, ruling and served read among themselves, often in one evening. What waits is mostly xian's hand. owed-scan: 0 flags | Nothing waits on a question nobody owns; goals heading for a miss reach xian early |
+| **Weekly Ship** | Ship tells the week's product delta from the canonical artifacts, with Comms | #074 went live 12-22, xian's prose from my scaffold. Next: the #075 kickoff, Fri 12-25 | Each Ship is written from reviews and a discussed synthesis; the kickoff goes out on Friday by script |
 
 ## Standing responsibilities — the slow-pace layer *(Rule 2: named, but under purpose — this is how I sustain the above)*
 
@@ -57,7 +57,7 @@ I am almost entirely a seam role — coordination *is* the edges between nodes. 
 
 This portfolio refreshes at the **duty-cycle STOP/day-close** and the **weekly review** — I can't do the day-close reconcile (board + carry-forward) without passing through it, and the priorities table above is exactly what the weekly review steers off. The daily attention-sweep keeps the "status" column honest between reviews. The doc is medium-pace; the board is the fast-pace instrument that feeds it. `last_verified` above moves every time I touch it.
 
-**What actually happened (2026-10-31):** this didn't hold. The priorities sat unrefreshed from 06-19 to 10-31 while the stamp claimed otherwise, and Docs' #1726 audit caught it. Passing through the day-close was not a mechanism. The refresh is now a dated row in `dev/active/exec-standing-items.md` (key `portfolio-refresh`, at each Ship week review), so `aging-standing-items.sh` sees it when it lapses.
+**What actually happened (2026-10-31):** this didn't hold. The priorities sat unrefreshed from 06-19 to 10-31 while the stamp claimed otherwise, and Docs' #1726 audit caught it. Passing through the day-close was not a mechanism. The refresh became a dated row in `dev/active/exec-standing-items.md` (key `portfolio-refresh`). **That didn't hold either:** it lapsed from 11-13 to 12-23, five week reviews, because the row sat in an 86 KB file I no longer read whole. I cut the file to its live rows on 12-23.
 
 ---
 

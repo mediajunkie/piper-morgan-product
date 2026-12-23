@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-22 at the 22:01 STOP.** Model: Opus 5.6 (xian switched it 12-22). Last log: `dev/2026/12/22/2026-12-22-0601-exec-code-log.md` (closed). Rollup: v1674 (1798005739-6bba). History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Rewritten 12-22 at the 22:01 STOP.** Model: Opus 5.6 (xian switched it 12-22). Last log: `dev/2026/12/22/2026-12-22-0601-exec-code-log.md` (closed). Rollup: v1675 or later (get_artifact for the live version). History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -12,7 +12,8 @@
 ## Resume here (Wed 12-23 START)
 - **When xian says the alpha tester's beta invitation went out** (he promised it 12-22), send HOST a one-line fyi, role label only, so HOST can check the 2063 count (01MAHGQZKV). HOST reads no email: no host@ address, HOST agrees.
 - **Due today, xian:** "Second Opinions" prose (docs/public/comms/drafts/the-outside-review.md, still an outline at 12-22 22:01). Then Comms fact-checks and Docs publishes. If he can't, tell him the slot can move.
-- **Xian, carried from 12-22:** the counts sitting for 2159 plus the 2580 line (Lead 01MA8FH5X5). It was due 12-22; I told him it can slide.
+- **2159's counts:** don't ask xian to run the long card. Asked Lead, HOST and PPM 01MAHKJ2X9 (correction 01MAHKJV5M) to put them in `scripts/beta_counts_names_only.py`. When it's served, swap the card for the one line (standing row 191).
+- **Sprint 4 ends Thu 12-24.** Goal 3 (export) will most likely miss: xian warned 12-23 on the rollup and in chat, with my recommendation to let it slide. PPM keeps the score of record (my count: 28 of 38 closed).
 - **Ship #074 is done:** live and on LinkedIn, row distributed 12-22 19:07 (Docs 47b3461a7c). I kept asking him for the LinkedIn step until 22:01 because I hadn't re-read the calendar.
 - **Beta** is on 7dc3a2b311 (Promotion 86). 2786 and 2787 passed Web's served reads. Next up: 2788 (on main, fe181e82d8) goes to promotion and Web's read. 2790 (first verb answer completes every bound row with no confirm) is Lead's next build. Stop rule until it lands: never answer `mark them done` on beta. 2785 waits on the 2750 flip.
 - **D4a: xian's YES 12-22 (decisions.log).** The first carrier (reminder task question, 2782 and 2780) was NO-GO 12-22: 12 of 36 real tasks taken (Lead 01MAGP0DEY). Arch ruled the next lever is the `create_reminder` description, with 14 rows plus the full-corpus table (01MAGPXBEH); making the line an instruction is outside D4a. **If that fails too, Arch writes up a question for xian** (a separate "is this the answer?" call), through me. 2776 waits behind it.
