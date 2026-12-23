@@ -249,4 +249,8 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **2788 (a to-do loses its date word when the router names the date under another key):** key: 2788-date-key. **Filed**: 2026-12-22 by Lead. Ruled (Arch 01MAGCM9HAB6V2QEBD73G9DPK2): key alias approved; a real router read in the next PLANNED. trigger: after 2787's landing.
 - **2789 (test_floor_category_write_2219 leaves a mark set):** key: 2789-test-leak. **Filed**: 2026-12-22 by Lead. Test isolation only. trigger: an idle stretch.
 - **2782 with 2780, D4a carrier 1:** key: 2782-task-bind. D4a accepted 12-22 (Exec 01MAG843PJXSC3S3BFXF48KTX8). Build uncommitted in `../lead-2732`. trigger: after 2787; then PLANNED and HOST's GO.
+- **State at 12-22 night (supersedes the rows above for these issues):** written 21:19 PST. **2787:** CLOSED 12-22. **2786:** served row passed; open for row 1 in the 2750 rerun. **2788:** key: 2788-date-key. LANDED `fe181e82d8`, not served; trigger: tomorrow's promotion window, then Web's served read and the router read in the PLANNED.
+- **2790 (the first answer to the clear verb question writes to every bound row with no yes/no):** key: 2790-first-answer-confirm. **Filed**: 2026-12-22 by PPM, owner:lead. Ruled 12-22 (Arch, CXO, HOST; ids in the carry-forward). trigger: tomorrow's START, a fresh session. First build of the day.
+- **2791 (the router-resolved clear road stores the meaning before its confirm):** key: 2791-store-on-yes. **Filed**: 2026-12-22 by PPM, owner:lead. trigger: with 2750's flip.
+- **2782 with 2780 PLANNED:** key: 2782-task-bind. PLANNED 01MAGNBTG5R26QG4K430WTJRWE sent 12-22. trigger: HOST's GO.
 
