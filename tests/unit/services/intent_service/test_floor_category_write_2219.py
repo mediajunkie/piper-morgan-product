@@ -29,12 +29,25 @@ from services.intent.intent_service import IntentService
 from services.intent_service.classifier import IntentClassifier
 from services.intent_service.floor_write_ask import (
     FLOOR_WRITE_MARK_KEY,
+    _marked_this_turn,
+    take_marked_this_turn,
 )
 from services.intent_service.todo_handlers import TodoIntentHandlers
 from services.intent_service.workflow_entries import register_default_workflows
 
 _USER = "3f7b8a52-2219-4c00-9e00-000000003219"
 _SID = "e2e-2219-floor-write"
+
+
+@pytest.fixture(autouse=True)
+def _no_mark_left_behind():
+    """Issue 2789: the write mark is a context variable. Tests here set it outside a
+    turn, and it stayed set for whatever file ran next in the same process (issue
+    2786's pins failed in the whole suite and passed alone). Every test in this file
+    starts and ends with the mark taken."""
+    take_marked_this_turn()
+    yield
+    take_marked_this_turn()
 
 
 class _PinnedEmissionLLM:
@@ -586,3 +599,10 @@ async def test_a_bare_pronoun_after_the_verb_is_not_quoted_either(boundary):
     )
     assert "couldn't find a to-do called" not in result.message
     assert _wrote(boundary) == []
+
+
+def test_the_file_leaves_no_mark_behind():
+    """Issue 2789, and it must stay the last test in this file. Every test above has
+    run; the fixture cleared the mark after each. Without the fixture this fails, as
+    the tests that set the mark outside a turn leave it set."""
+    assert _marked_this_turn.get() is False
