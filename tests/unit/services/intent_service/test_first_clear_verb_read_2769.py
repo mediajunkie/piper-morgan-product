@@ -143,15 +143,15 @@ async def test_a_write_the_router_names_at_that_exit_is_not_marked(
 async def test_a_verb_answer_asks_no_router(
     monkeypatch, live_service, pref_store, todo_boundary, router, model
 ):
-    """An answer the question reads is bound as before, with no router call."""
+    """An answer the question reads is bound as before, with no router call. Issue
+    2790: over two rows the bound answer asks complete's yes/no and writes nothing."""
     armed = await _arm(monkeypatch, live_service, "2769-answer")
-    todo_boundary["allow_complete"] = True
 
     out = await _ask(armed, monkeypatch, router, message="mark them done")
 
     assert router.from_handler == []
-    assert len(todo_boundary["completed"]) == 2, out.message
-    assert todo_boundary["deleted"] == []
+    assert out.message == 'Complete 2 reminders: "Review the PR" and "Call the vendor"? (yes/no)'
+    assert todo_boundary["completed"] == [] and todo_boundary["deleted"] == []
 
 
 @pytest.mark.asyncio
