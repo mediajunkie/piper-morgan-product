@@ -157,7 +157,11 @@ def test_d5_has_its_own_ceiling_within_arch_cap():
 
 
 def test_accepted_consult_logs_repair_data(monkeypatch):
-    """#2318: the consult line says whether the second call needed the repair retry."""
+    """#2318: the consult line says whether the second call needed the repair retry.
+    Issue 2800: the validator's error text is written only with the log knob on."""
+    from services.utils.utterance_log import KNOB
+
+    monkeypatch.setenv(KNOB, "1")
     rec = _Recorder()
     monkeypatch.setattr(lc, "logger", rec)
     second = _op("delete_todo", ["2"])
@@ -180,6 +184,39 @@ def test_accepted_consult_logs_repair_data(monkeypatch):
     assert fields["served_model"] == "claude-haiku-4-5"
     assert fields["output_tokens"] == 63
     assert fields["llm_latency_ms"] == 1090  # #2318: beside elapsed_ms
+
+
+def test_the_repair_error_is_a_digest_with_the_knob_off_2800(monkeypatch):
+    """Issue 2800 (Arch): a validator message can quote a value the model returned,
+    so by default the consult line carries its fingerprint, never its text."""
+    from services.utils.utterance_log import KNOB, utterance_sha256
+
+    monkeypatch.delenv(KNOB, raising=False)
+    rec = _Recorder()
+    monkeypatch.setattr(lc, "logger", rec)
+    second = _op("delete_todo", ["2"])
+    second.repair_attempted = True
+    second.repair_error = "targets: not a list"
+
+    async def route(message, state, **kw):
+        return second
+
+    _consult(_CLARIFY, _SNAP, route)
+    [(_, _, fields)] = [c for c in rec.calls if c[1] == "inversion_live_d5_consult"]
+    assert fields["repair_error"] == f"sha256={utterance_sha256('targets: not a list')}"
+    assert "not a list" not in repr(fields)
+
+
+def test_no_repair_error_logs_none_2800(monkeypatch):
+    rec = _Recorder()
+    monkeypatch.setattr(lc, "logger", rec)
+
+    async def route(message, state, **kw):
+        return _op("delete_todo", ["2"])
+
+    _consult(_CLARIFY, _SNAP, route)
+    [(_, _, fields)] = [c for c in rec.calls if c[1] == "inversion_live_d5_consult"]
+    assert fields["repair_error"] is None
 
 
 def test_shadow_call_block_has_no_list_fact(monkeypatch):

@@ -2015,7 +2015,7 @@ class IntentService:
                     signal="canonicalization_backlog",  # #1124 Phase 4 consumes this
                     action=intent.action,
                     category=intent.category.value if intent.category else None,
-                    sample=(message or "")[:80],
+                    sample=utterance_preview(message or "", 80),
                 )
         except Exception as e:  # pragma: no cover - defensive
             self.logger.debug("action_verb_observe_failed", error=str(e))

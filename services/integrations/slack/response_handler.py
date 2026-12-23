@@ -32,6 +32,7 @@ from services.security.consequential_outcomes import (
     slack_send_outcome as _slack_send_audit_outcome,
 )
 from services.shared_types import IntentCategory
+from services.utils.utterance_log import utterance_preview
 
 logger = logging.getLogger(__name__)
 
@@ -1061,7 +1062,8 @@ class SlackResponseHandler:
                     response_content = f"{response_content}\n\n{refs_block}"
 
             self.logger.info(
-                f"SLACK_PIPELINE: Response generated: {response_content[:100]}{'...' if len(response_content) > 100 else ''}"
+                f"SLACK_PIPELINE: Response generated: {utterance_preview(response_content, 100)} "
+                f"({len(response_content)} chars)"
             )
 
             # PM-079-SUB: Add message to consolidation buffer

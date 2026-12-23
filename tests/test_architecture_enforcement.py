@@ -8471,12 +8471,14 @@ class TestLogNeverSlicesUserText2059:
     ``structlog.get_logger()``. A log call is an OFFENDER when, outside any
     ``utterance_preview(...)``/``utterance_fields(...)`` call, it contains
 
-    - a SLICE of a user-text name (terminal identifier ``message``,
-      ``original_message``, ``user_message``, ``text``, ``utterance``,
-      ``ctx_str``, ``raw``, ``response_message``, ``markdown_text``, e.g.
-      ``message[:50]``, ``self.original_message[:80]``), or
-    - a bare name that the SAME function assigned from such a slice
+    - a SLICE of ANY value (issue 2800, Arch 2026-12-23: by shape, not by name;
+      before that it went by a list of user-text names and missed the next
+      name), e.g. ``message[:50]``, ``title[:30]``, ``(message or "")[:80]``,
+      ``str(exc)[:200]``, or
+    - a bare name that the same scope assigned from such a slice
       (``preview = text[:120]`` then ``logger.warning(..., preview)``).
+    Outside both: the helpers, a count wrapper (``len(rest)``), and
+    ``SLICE_ALLOW`` (a reason and an exact count per function).
 
     - (Arch's third ruling, issue comment 6225894664) a user-text name passed
       WHOLE, UNSLICED: a bare/attribute name in ``UNSLICED_NAMES`` (the
@@ -8506,13 +8508,12 @@ class TestLogNeverSlicesUserText2059:
         "markdown_text",
     }
     UNSLICED_NAMES = USER_NAMES | {"query", "resolved_message"}
-    # Issue 2799 (Arch, 2026-12-23): a model's reply restates the person's words, so
-    # a SLICE of it in a log call is derived text. These names count for the two
-    # slice shapes only (``raw`` was already in USER_NAMES); passed whole they are
-    # not flagged here, since ``response`` and ``content`` are also HTTP and file
-    # objects.
-    REPLY_NAMES = {"response", "reply", "content"}
-    SLICE_NAMES = USER_NAMES | REPLY_NAMES
+    # Issue 2800 (Arch, 2026-12-23): the two SLICE shapes go by shape, not by name.
+    # Any ``x[a:b]`` inside a log call's arguments counts, whatever ``x`` is called,
+    # and so does a local assigned from a slice and then logged. A name list missed
+    # the next name every time (2799 was one such miss). Out: the helpers
+    # (SAFE_CALLS), a count or flag wrapper (NON_TEXT_CALLS), and SLICE_ALLOW.
+    # USER_NAMES still decides the third shape, a name passed WHOLE.
     # Attribute reads (``x.name``) count only for these: ``e.message``,
     # ``resp.error.message``, ``exc.user_message`` are exception/response text,
     # while ``intent.original_message`` is the user's words. A BARE name counts
@@ -8579,17 +8580,74 @@ class TestLogNeverSlicesUserText2059:
         ),
     }
 
-    # Issue 2799: "path::Class.function::<slice>" -> (calls, reason), for a slice of a
-    # REPLY_NAMES name that provably carries nothing a person typed into the log line.
-    # Same key and count rules as ALLOW_SITES.
-    REPLY_SLICE_ALLOW: dict = {
-        "services/mcp/consumer/notion_adapter.py::NotionMCPAdapter.create_page._create::<slice>": (
-            2,
-            "`remaining_content = content[100:]` is a list of Notion blocks; both log calls write only `len(remaining_content)`, a block count",
+    # Issue 2800: "path::Class.function::<slice>" -> (calls, reason). A slice in a log
+    # call that provably carries nothing a person or a model wrote. Same key and count
+    # rules as ALLOW_SITES: one more call in the function fails, one fewer fails as stale.
+    # Each entry was read at its call and judged in review (Arch, HOST, 2026-12-23).
+    SLICE_ALLOW: dict = {
+        "services/infrastructure/task_manager.py::RobustTaskManager.create_tracked_task.context_wrapped::<slice>": (
+            3,
+            "`task_name` is the caller's function name or `tracked_task_` plus 8 characters of a generated task id; the module's only two callers pass `func.__name__`",
         ),
-        "services/mcp/consumer/notion_adapter.py::NotionMCPAdapter.create_database_item._create::<slice>": (
-            2,
-            "`remaining_content = content[100:]` is a list of Notion blocks; both log calls write only `len(remaining_content)`, a block count",
+        "services/infrastructure/task_manager.py::RobustTaskManager.create_tracked_task.direct_wrapped::<slice>": (
+            3,
+            "`task_name` is the caller's function name or `tracked_task_` plus 8 characters of a generated task id; the module's only two callers pass `func.__name__`",
+        ),
+        "services/infrastructure/task_manager.py::RobustTaskManager.create_tracked_task.handle_completion::<slice>": (
+            1,
+            "`task_name` is the caller's function name or `tracked_task_` plus 8 characters of a generated task id; the module's only two callers pass `func.__name__`",
+        ),
+        "services/infrastructure/task_manager.py::RobustTaskManager.create_tracked_task::<slice>": (
+            1,
+            "`task_name` is the caller's function name or `tracked_task_` plus 8 characters of a generated task id; the module's only two callers pass `func.__name__`",
+        ),
+        "services/integrations/slack/attention_model.py::AttentionModel.resolve_attention_event::<slice>": (
+            1,
+            "`event_id` is `attn_` plus 8 hex characters of a uuid4 generated in this module; the name is flagged because another function assigns it from that slice",
+        ),
+        "services/integrations/slack/oauth_handler.py::SlackOAuthHandler._exchange_code_for_tokens::<slice>": (
+            1,
+            "`str(client_id)[:13]` is the first 13 characters of the Slack app's client id, an app setting, logged to tell which app failed the exchange",
+        ),
+        "services/integrations/slack/oauth_handler.py::SlackOAuthHandler._verify_oauth_state::<slice>": (
+            3,
+            "`nonce[:8]` is 8 characters of the OAuth state nonce, a random value this server generated; it arrives back in a redirect URL, never typed text",
+        ),
+        "services/integrations/slack/oauth_handler.py::SlackOAuthHandler.generate_authorization_url::<slice>": (
+            1,
+            "`state[:8]` is 8 characters of the OAuth state this function has just generated at random",
+        ),
+        "services/integrations/slack/oauth_handler.py::SlackOAuthHandler.validate_and_initialize_spatial_territory::<slice>": (
+            1,
+            "8 characters each of the expected and the received OAuth state, random values carried in a redirect URL, logged on a mismatch",
+        ),
+        "services/intent/intent_service.py::IntentService._maybe_dispatch_multi_intent_inversion::<slice>": (
+            1,
+            "`deferred` is a list of (intent, segment) pairs cut from the run order; the log call writes only `i.action`, a registered operation name, for each",
+        ),
+        "services/intent_service/delete_todo_pick.py::arm_named_line_pick::<slice>": (
+            1,
+            "`labels` is a list of integers, the line numbers the person was shown; the name is flagged because another function trims a list of the same name",
+        ),
+        "services/intent_service/todo_handlers.py::TodoIntentHandlers.handle_complete_todo_targets::<slice>": (
+            1,
+            "the call writes `str(picked[0].id)`, a row id; `picked` is flagged because another function assigns the same name from a list slice",
+        ),
+        "services/intent_service/workflow_dispatcher.py::normalize_action::<slice>": (
+            1,
+            "`stripped` is an action name with a known prefix cut off, logged only after `stripped in workflows`, so it is a registered operation name",
+        ),
+        "web/api/routes/auth.py::login::<slice>": (
+            1,
+            "`browser_timezone[:64]` is the time zone name the browser sent, logged only when it is not a valid zone; a browser setting, not typed text",
+        ),
+        "web/api/routes/settings_integrations.py::connect_slack::<slice>": (
+            1,
+            "`state[:8]` is 8 characters of the OAuth state generated at random for this connect",
+        ),
+        "web/api/routes/setup.py::start_slack_oauth::<slice>": (
+            1,
+            "`state[:8]` is 8 characters of the OAuth state generated at random for this connect",
         ),
     }
 
@@ -8619,7 +8677,9 @@ class TestLogNeverSlicesUserText2059:
         while stack:
             cur = stack.pop()
             yield cur
-            if isinstance(cur, ast.Call) and cls._term(cur.func) in cls.SAFE_CALLS:
+            if isinstance(cur, ast.Call) and cls._term(cur.func) in (
+                cls.SAFE_CALLS | cls.NON_TEXT_CALLS
+            ):
                 continue
             stack.extend(ast.iter_child_nodes(cur))
 
@@ -8672,22 +8732,19 @@ class TestLogNeverSlicesUserText2059:
 
     @classmethod
     def _has_user_slice(cls, node, direct_only: bool = False) -> bool:
-        """True when a user-text slice sits under ``node``. With ``direct_only``
+        """True when a slice (``x[a:b]``, any ``x``: issue 2800) sits under ``node``,
+        outside the helpers and the count wrappers. With ``direct_only``
         (assignments) the walk stops at calls other than pass-through string
         calls: ``pattern_id = await handler(context={"m": message[:100]})`` is a
         stored context, not a text-valued variable."""
         stack = [node]
         while stack:
             cur = stack.pop()
-            if (
-                isinstance(cur, ast.Subscript)
-                and isinstance(cur.slice, ast.Slice)
-                and cls._term(cur.value) in cls.SLICE_NAMES
-            ):
+            if isinstance(cur, ast.Subscript) and isinstance(cur.slice, ast.Slice):
                 return True
             if isinstance(cur, ast.Call):
                 name = cls._term(cur.func)
-                if name in cls.SAFE_CALLS:
+                if name in cls.SAFE_CALLS or name in cls.NON_TEXT_CALLS:
                     continue
                 if direct_only and name not in cls.PASS_THROUGH:
                     continue
@@ -8720,11 +8777,11 @@ class TestLogNeverSlicesUserText2059:
                     continue
                 seen_calls.add(n.lineno)
                 if cls._has_user_slice(n):
-                    hits[n.lineno] = "slices user text inside a log call"
+                    hits[n.lineno] = "slices a value inside a log call"
                     continue
                 for m in cls._unsafe_walk(n):
                     if isinstance(m, ast.Name) and m.id in sliced_vars:
-                        hits.setdefault(n.lineno, f"logs {m.id!r}, assigned from a user-text slice")
+                        hits.setdefault(n.lineno, f"logs {m.id!r}, assigned from a slice")
                 if n.lineno in hits or any(a <= n.lineno <= b for a, b in gated):
                     continue
                 whole = cls._unsliced_name(n)
@@ -8794,6 +8851,14 @@ class TestLogNeverSlicesUserText2059:
             "self.logger.debug('x', head=result.content[:200])",
             "logger.warning('x', p=raw[:60])",
             "def f(response):\n    head = response[:100]\n    logger.warning('x', p=head)",
+            # issue 2800: any name, any wrapper that is not a count or the helper
+            "logger.info('x', ids=issues[:3])",
+            "logger.info('x', new_title=title[:30])",
+            "logger.info(f'out: {response_content[:100]}')",
+            "logger.info('x', sample=(message or '')[:80])",
+            "logger.info('x', head=repr((intent.original_message or '')[:120]))",
+            "logger.warning('x', error=str(exc)[:200])",
+            "def f(t):\n    cleaned = t.strip()[:500]\n    logger.info(f'c {cleaned}')",
         ],
     )
     def test_scanner_catches_known_shapes(self, src):
@@ -8807,7 +8872,6 @@ class TestLogNeverSlicesUserText2059:
             "logger.info('x', **utterance_fields(message))",
             "logger.info('x', n=len(message))",
             "title = text[:80]\nitems.append(title)",
-            "logger.info('x', ids=issues[:3])",
             "logger.info('x', **_utterance_fields(intent.original_message, key='original_message'))",
             "logger.info(f'q: {utterance_preview(query)}')",
             "logger.info('x', n=len(text), m=bool(query))",
@@ -8818,6 +8882,9 @@ class TestLogNeverSlicesUserText2059:
             "logger.warning('x', response_preview=utterance_preview(response, 100))",
             "logger.info('x', n=len(response), status=response.status_code)",
             "head = response[:100]\nitems.append(head)",
+            # issue 2800: a count of a sliced local, and a slice inside a count
+            "def f(c):\n    rest = c[100:]\n    logger.info(f'{len(rest)} more')",
+            "logger.info('x', n=len(rows[:10]))",
         ],
     )
     def test_scanner_passes_safe_shapes(self, src):
@@ -8845,7 +8912,7 @@ class TestLogNeverSlicesUserText2059:
     def test_no_log_call_slices_user_text_ceiling_zero(self):
         offenders = []
         for key, sites in self._hits_by_key().items():
-            allowed = (self.ALLOW_SITES.get(key) or self.REPLY_SLICE_ALLOW.get(key) or (0, ""))[0]
+            allowed = (self.ALLOW_SITES.get(key) or self.SLICE_ALLOW.get(key) or (0, ""))[0]
             if len(sites) > allowed:
                 offenders.extend(
                     f"{where} {why} (key {key}: {len(sites)} calls, {allowed} allowed)"
@@ -8859,17 +8926,26 @@ class TestLogNeverSlicesUserText2059:
             + "; ".join(offenders)
         )
 
-    def test_reply_slice_allow_list_is_exact_and_reasoned_2799(self):
-        """Issue 2799: every REPLY_SLICE_ALLOW entry matches a live site with exactly
-        its count (one fewer is a stale entry), carries a reason, and the list holds
-        only the two Notion block-count functions."""
+    def test_slice_allow_list_is_exact_and_reasoned_2800(self):
+        """Issue 2800: every SLICE_ALLOW entry matches a live site with exactly its
+        count (one fewer is a stale entry) and carries a reason. The list's size is
+        pinned: a new entry is a reviewed change to this number."""
         by_key = self._hits_by_key()
-        for key, (count, reason) in self.REPLY_SLICE_ALLOW.items():
+        for key, (count, reason) in self.SLICE_ALLOW.items():
             assert key.endswith("::<slice>"), key
             assert len(by_key.get(key, [])) == count, f"stale or grown: {key}"
             assert len(reason) > 40, key
-        assert len(self.REPLY_SLICE_ALLOW) == 2, "REPLY_SLICE_ALLOW grew: reason each entry"
-        assert not set(self.REPLY_SLICE_ALLOW) & set(self.ALLOW_SITES)
+        assert len(self.SLICE_ALLOW) == 16, "SLICE_ALLOW changed: reason each entry"
+        assert sum(count for count, _ in self.SLICE_ALLOW.values()) == 22
+        assert not set(self.SLICE_ALLOW) & set(self.ALLOW_SITES)
+
+    def test_the_shape_rule_does_not_go_by_name_2800(self):
+        """A slice under a name on no list is caught; the helper and ``len`` pass."""
+        caught = self.scan_source("logger.info('x', p=zzz_unlisted_name[:40])")[1]
+        assert caught and "slices a value" in caught[0][1]
+        assert self.scan_source("logger.info('x', p=(zzz or '')[:40])")[1]
+        assert not self.scan_source("logger.info('x', p=utterance_preview(zzz, 40))")[1]
+        assert not self.scan_source("logger.info('x', n=len(zzz[:40]))")[1]
 
     def test_the_slot_extractor_parse_failure_line_uses_the_helper_2799(self):
         src = (

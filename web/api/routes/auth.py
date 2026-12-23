@@ -464,7 +464,7 @@ async def refresh_token(
     new_claims = await jwt_service.validate_token(new_access_token)
     if not new_claims:
         # Sanity check; shouldn't fire since we just generated the token
-        logger.error("refresh_decoded_invalid", token_preview=new_access_token[:20])
+        logger.error("refresh_decoded_invalid", token_chars=len(new_access_token))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Token refresh failed",

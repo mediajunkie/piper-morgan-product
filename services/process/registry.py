@@ -22,6 +22,8 @@ from typing import Any, Callable, Dict, List, Optional, Protocol, runtime_checka
 
 import structlog
 
+from services.utils.utterance_log import utterance_preview
+
 logger = structlog.get_logger(__name__)
 
 
@@ -693,7 +695,7 @@ class ProcessRegistry:
             "Guided-process escape detected",
             process_type=handler.process_type.value,
             kind=signal.kind,
-            matched=signal.matched[:80],
+            matched=utterance_preview(signal.matched, 80),
             has_residual=signal.residual is not None,
             user_id=user_id,
             session_id=session_id,

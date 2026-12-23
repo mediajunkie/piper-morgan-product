@@ -9,6 +9,7 @@ from typing import Any, Dict, List
 
 from services.domain.models import DocumentSummary, SummarySection
 from services.utils.model_json import closes_with_fence, opens_with_fence, without_code_fence
+from services.utils.utterance_log import utterance_preview
 
 logger = logging.getLogger(__name__)
 
@@ -76,9 +77,12 @@ class SummaryParser:
         if not isinstance(key_findings, list):
             # Handle case where LLM returns a single string instead of array
             if isinstance(key_findings, str):
-                logger.info(f"Fixing inline formatting for key_findings: {key_findings[:100]}...")
+                logger.info(
+                    "Fixing inline formatting for key_findings: "
+                    f"{utterance_preview(key_findings, 100)}"
+                )
                 key_findings = self._fix_inline_formatting(key_findings)
-                logger.info(f"Fixed to {len(key_findings)} items: {key_findings}")
+                logger.info(f"Fixed to {len(key_findings)} items")
             else:
                 key_findings = []
 

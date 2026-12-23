@@ -205,7 +205,7 @@ class MarkdownFormatter:
         cleaned = MarkdownFormatter.ensure_standard_format(markdown_text)
 
         logger.info(f"MARKDOWN DEBUG - Issues found: {issues}")
-        logger.info(f"MARKDOWN DEBUG - Cleaned text (first 500 chars): {cleaned[:500]}")
+        logger.info(f"MARKDOWN DEBUG - Cleaned text: {utterance_preview(cleaned, 500)}")
 
         if issues:
             logger.info(f"Markdown formatting issues detected and fixed: {issues}")

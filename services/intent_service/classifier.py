@@ -1496,7 +1496,6 @@ class IntentClassifier:
         logger.debug(
             "Extracted intent hints from graph",
             hint_count=len(hints),
-            hints=hints[:5],  # Log first 5 for debugging
         )
 
         return hints
