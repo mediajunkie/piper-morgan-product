@@ -72,6 +72,15 @@ xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more am
 - **Given 12-07 12:40** ("I'm fine with database approvals", Exec 01M993SDFN): his word covers the planned migrations once each is built and reviewed. Exec tells him the same hour before each promotion. *Was:* **Two migration words** (corrected `12:13`, Arch and Lead): the documents pass, and **D4's association table, which carries its own migration** (a different hand builds it, so it doesn't ride the documents pass). 2573's word moves to this week, with his `is_admin` count read once (HOST).
 - ~~**Optional:** narrate the projects sketch (it unlocks P1 to P3; nothing here waits on it).~~ Moot: xian 12-11, there is no projects sketch to narrate (Exec 01M9M0W3XF).
 
+## Leadership discussion, not a build item (added 12-22 `17:30`, Exec 01MAG86D9E)
+
+**What the router sees, and when.** xian, 12-22: "a big question posing as a casual aside … something maybe to discuss and look into (as a thing to discuss with the leadership of the project in the upcoming sprint)", and "It could also be just a matter of educating me about something that I am not following".
+- **First, Arch's short plain-language explainer:** what the router sees on an ordinary message (the bounded session block: the open question, active process, draft, recent issue, working mode; the list fact is left out per ADR-083), what it sees while a question is open (the armed-turn consult: blank by default, with two carriers opted in so far, and D4a adding the next), and why they differ. If that settles it, the discussion is short.
+- **Starting points, if it doesn't settle it** (Arch's four, as corrected in 01MAG86D9E): is per-question exceptions still the right shape, or one deliberate design of what the router may see? How much of ADR-083's 11-06 result was the model and the wording? What does the narrow design cost people today? Arch may ask PPM and CXO for that last one, from the open issues that trace to it (2773, 2776, 2778, 2780, 2782 and 2786 are this week's). What would a test take?
+- **Who:** Arch leads; CXO, Lead, HOST and PPM bring a view. Nothing is owed before it.
+- **When:** in the sprint, at a slot Exec sets with xian around the holidays (PPM proposes no date). It takes no build days, and no goal waits on it.
+- **Not affected:** D4a's yes (xian 12-22 `17:26`, decisions.log) stands and doesn't wait for this. 2780 (the D4a carrier) and the work behind it go ahead on their own measured runs.
+
 ## Not in the set, with why
 
 - The connector writes (1701, 1702): after the documents pass (xian 12-06).
