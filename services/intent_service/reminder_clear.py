@@ -69,6 +69,7 @@ never a fresh classification. See ``_handle_pick_target_turn``.
 from __future__ import annotations
 
 import re
+import string
 from dataclasses import dataclass
 from datetime import date, datetime, timezone, tzinfo
 from typing import Any, Dict, List, Optional, Tuple
@@ -243,6 +244,12 @@ class ClearAsk:
     noun: str  # "reminder" | "todo" — the user's own vocabulary (#1569)
     has_exception: bool  # exception clause present (fall back, never guess)
     named_target: Optional[str] = None  # quoted/'the X reminder' single-target ask
+    # Issue 2787: the named ask used a plural noun ("the call mom todos"): every row
+    # whose title EQUALS the name is meant, never one that only contains it.
+    named_plural: bool = False
+    # Issue 2787: the ask positively says the whole set ("clear my todos"). False
+    # with no named target and no position: the flow asks which, never the whole set.
+    bulk_shape: bool = False
 
 
 def detect_clear_family_ask(message: Optional[str]) -> Optional[ClearAsk]:
@@ -264,14 +271,24 @@ def detect_clear_family_ask(message: Optional[str]) -> Optional[ClearAsk]:
         return None
     for label, pattern in _CLEAR_FAMILY_VERBS:
         if re.search(pattern, text, re.IGNORECASE):
+            noun = "reminder" if has_reminder else "todo"
+            named = _extract_named_target(text)
+            plural = _noun_is_plural(text, noun)
+            if named is not None and plural and _names_a_position(named):
+                # Issue 2787: "the first two reminders" names positions, not a title.
+                # It stays with the position reader, as it was before the plural was
+                # read. (The singular keeps its own short list in the extractor.)
+                named = None
             return ClearAsk(
                 verb=label,
                 # The user's own noun wins; "reminder" wins a mixed mention
                 # (the more specific origin — same tiebreak as the render
                 # rule's item-in-both-blocks case, #1569).
-                noun="reminder" if has_reminder else "todo",
+                noun=noun,
                 has_exception=bool(_EXCEPTION_RE.search(text)),
-                named_target=_extract_named_target(text),
+                named_target=named,
+                named_plural=named is not None and plural,
+                bulk_shape=_is_bulk_shape(text, pattern),
             )
     return None
 
@@ -308,7 +325,56 @@ def is_clear_family_passthrough(message: Optional[str]) -> bool:
 _QUOTED_TARGET_RE = re.compile(r"[\"\u201c']([^\"\u201d']{2,80})[\"\u201d']")
 # Issue 2745: the noun is read in both spellings, as ``_TODO_NOUN_RE`` reads it. With
 # "todo" alone, "clear the zs temp b to-do" named no target and became the whole set.
-_THE_X_TARGET_RE = re.compile(r"\bthe\s+(.{2,60}?)\s+(?:reminder|to-?do)\b", re.IGNORECASE)
+# Issue 2787: and in the plural. With the singular alone, "clear the water the fern
+# todos" named no target and became the whole set (served on beta 71f3b29ec1: a
+# one-title ask was answered "That would cover 33 to-dos"). The same pattern, widened;
+# no new one.
+_THE_X_TARGET_RE = re.compile(r"\bthe\s+(.{2,60}?)\s+(?:reminders?|to-?dos?)\b", re.IGNORECASE)
+
+# Issue 2787 (Arch's ruling 3, mail 01MAGBR68BRP5FP15M84881P31): the whole set is
+# offered only on a positive bulk shape. These are the only words that may stand
+# between the clear verb and the noun for the ask to mean "all of them". Anything
+# else that names no target is asked "which?". Shape detection over a closed set
+# that refuses by default; nothing is captured from the person's words.
+_BULK_BETWEEN_WORDS = frozenset(
+    {
+        "",
+        "my",
+        "all",
+        "all my",
+        "all the",
+        "all of my",
+        "the",
+        "every",
+        # Added at review (Arch, mail 01MAGFG4V57A3E6KVPVZ0SZ36M; CXO agrees): these
+        # mean the whole set as plainly as "all of my". "these" stays out: it points
+        # at something shown, and the pick with the list is the answer.
+        "all of the",
+        "out my",
+        "up my",
+    }
+)
+
+
+def _is_bulk_shape(text: str, verb_pattern: str) -> bool:
+    """Whether the words between the clear verb and the first domain noun after it
+    are one of the closed set (issue 2787). No verb-then-noun order: not bulk."""
+    verb = re.search(verb_pattern, text, re.IGNORECASE)
+    if verb is None:
+        return False
+    rest = text[verb.end() :]
+    nouns = [m for m in (_REMINDER_NOUN_RE.search(rest), _TODO_NOUN_RE.search(rest)) if m]
+    if not nouns:
+        return False
+    between = rest[: min(m.start() for m in nouns)]
+    words = " ".join(w.strip(string.punctuation) for w in between.lower().split())
+    return " ".join(words.split()) in _BULK_BETWEEN_WORDS
+
+
+def _noun_is_plural(text: str, noun: str) -> bool:
+    """Whether the person's own noun is plural ("todos", "to-dos", "reminders")."""
+    m = (_REMINDER_NOUN_RE if noun == "reminder" else _TODO_NOUN_RE).search(text)
+    return m is not None and m.group(0).lower().endswith("s")
 
 
 def _extract_named_target(text: str) -> Optional[str]:
@@ -636,6 +702,47 @@ async def _narrow_to_named_positions(
             principal,
             offer_service,
         )
+    )
+
+
+def _which_do_you_mean(
+    intent_service: Any,
+    ask: Any,
+    targets: List[Any],
+    original_message: str,
+    session_id: Optional[str],
+    principal: str,
+    base_intent_data: Dict[str, Any],
+) -> Any:
+    """Issue 2787: the clear ask named nothing this flow can bind and did not say the
+    whole set. The reply is the one the router-resolved clear gives for an ask with no
+    targets (issue 2768, CXO's opening): the list, numbered, and the armed pick.
+    Nothing is written."""
+    from services.intent.intent_service import IntentProcessingResult
+    from services.intent_service.clear_todos import NO_TARGETS_OPENING
+    from services.intent_service.delete_todo_pick import PICK_PENDING_FLAG, VERB_CLEAR
+
+    logger.info("reminder_clear_not_bulk_shape_asked_which", noun=ask.noun, session_id=session_id)
+    reply, armed = intent_service.todo_handlers._no_list_ordinal_pick(
+        list(targets),
+        ask.noun,
+        VERB_CLEAR,
+        "",
+        original_message,
+        session_id,
+        principal,
+        getattr(intent_service, "workflow_offer_service", None),
+        opening=None if ask.noun == "reminder" else NO_TARGETS_OPENING,
+    )
+    return IntentProcessingResult(
+        success=True,
+        message=reply,
+        intent_data={
+            **base_intent_data,
+            "clear_not_bulk_shape": True,
+            **({PICK_PENDING_FLAG: True} if armed else {}),
+        },
+        requires_clarification=armed,
     )
 
 
@@ -1074,10 +1181,30 @@ async def maybe_handle_clear_family(
             if isinstance(narrowed, IntentProcessingResult):
                 return narrowed
             targets = narrowed
+        if not ask.named_target and not ask.bulk_shape and not _names_a_position(original_message):
+            # Issue 2787 (Arch's ruling 3): no title, no position, and the ask does
+            # not positively say the whole set. Ask which, with the 2768 words and
+            # the pick armed; never offer everything.
+            return _which_do_you_mean(
+                intent_service,
+                ask,
+                targets,
+                original_message,
+                session_id,
+                principal,
+                base_intent_data,
+            )
         if ask.named_target:
             wanted = ask.named_target.lower()
-            matches = [t for t in targets if wanted in (t.text or "").lower()]
-            if len(matches) == 1:
+            if ask.named_plural:
+                # Issue 2787 (Arch's ruling 2): a plural named ask means every row
+                # whose title equals the name. Not one that contains it: "call mom"
+                # never takes "call mom tomorrow" (the 2785 lesson).
+                same = " ".join(wanted.split())
+                matches = [t for t in targets if " ".join((t.text or "").lower().split()) == same]
+            else:
+                matches = [t for t in targets if wanted in (t.text or "").lower()]
+            if matches and (ask.named_plural or len(matches) == 1):
                 targets = matches
             else:
                 # no match or ambiguous — CLARIFY, never ACT on the whole set.
