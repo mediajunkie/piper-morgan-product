@@ -2,12 +2,19 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
-## At 07:44 PST 12-23 (rewritten at each substantive fire)
+## At 09:12 PST 12-23 (rewritten at each substantive fire)
 
-- **Beta serves `8c09e1a98b`** (Promotion 87): 2788 and the 2159 counts script. Web has the 2788 served-read ask (01MAHRVXPYY86KXNP9TZAQGDS7); CXO judges; then close 2788.
-- **Group D `0a7216f467` on main, not served.** Next: `scripts/promote_precheck.sh` READY, inbox, dispatch, tell HOST; then tell Exec the one line covers 2159 and 2580 (xian runs `fly ssh console -a piper-morgan -C "python -m scripts.beta_counts_names_only"`).
-- **2790 on branch `lead/2790-first-answer-confirm` `3e20648611`**, tree `../lead-2696`. Review ask 01MAHS64RRN449MSY34WEJPST0 (Arch, HOST, CXO; four rulings). Full suite owed before landing. Lands as one squash with `Arch-Review:`. Stop rule on beta holds until served.
-- **Carrier lever (b)** next: new PLANNED with the harness changes (count `boundary_detection` per turn, lead-up mark per provider call, run log at info, name the path behind the ten classifier steps), 14 rows x6 and the full-corpus table; HOST's GO needed.
+- **Beta serves `3eb17d45d2`** (promotion run 51388645989): 2790 (`20cef3177d`) and 2580 group D (`0a7216f467`), on top of 2788 and the 2159 counts script.
+- **2790 served read is with Web** (ask 01MAHXXG04MHED8MF0BPGDYGK1, four reads); CXO judges; then close 2790 per the skill. **CXO's stop rule on beta holds until CXO's word.** Row 3 of 2790 (the delete branch's behaviour, capped road included) goes into the issue body at the close (PPM).
+- **Counts:** Exec has given xian the one line; his output goes to HOST only; HOST passes me the 2159 and 2580 numbers. Then Arch's and HOST's rulings and one census commit (2159 step 2).
+- **2788: CLOSED.**
+- **2793** (no `Got it … I'll remember that` when the preference could not be saved): complete's two roads LANDED `1091317a15`, not served (validation asked, 01MAHY6BGG2J430MX9G8S8D3KG). The exception-clause answer is `014e58942a` on `lead/2793-exception-clause-unsaved` (tree `../lead-2696`), in Arch's review; lands as one squash of that commit's own diff with `Arch-Review:`. Both ride the next promotion; failed-store replies are read by pin, not served. Close 2793 after both land and are served.
+- **Carrier lever (b): NO-GO** (T 24 of 42; ACTUAL 01MAHXFP0Q3DVH49T00KCE33H6; $0.4247). The catalog sentence also moved the dentist create row's arguments 6 of 6. No second wording (Arch 01MAHXMQSP1ESQG3GVR2G6HXZT). Nothing lands from `lead/2782-task-question-line` (`74a0bb88f6`, tree `../lead-2732`). The slot-fill reading goes to xian inside the sprint 5 router discussion (Exec 01MAHXXVHFM66ABTJPKH6E7F7W; CXO writes the experience half, Arch the technical half). PPM: 2782's fault stays on beta, no narrow step (01MAHXVD0PQFNZDQEWMVVV1X39).
+- **Next builds, both Lead's, each needs its own PLANNED and HOST's GO:**
+  - **2776:** re-measure its candidate on its own at its unchanged bars (PPM: nothing from 2782 holds it now).
+  - **2792:** add `todo_batch_complete` and `todo_batch_delete` to `_CONFIRM_KINDS`; measured first, 6 rows x6 per kind plus the full corpus x1 against main; bars in Arch's comment 8000083310 on the issue. The corpus batch is priced: 1953 requests, `at most $5.93` by `router_batch.py submit --dry-run`.
+- **Harness** (`dev/2026/12/21/released-whole-turn/run.py` on the candidate branch only): now records every provider call by task type with a lead-up mark, and each consult's reason. Those additions are not on main; carry them to the next candidate's branch.
+- Ledger at HOST's 09:02 read: Anthropic day $0.4247 of $15.00.
 
 ## At STOP 12-22, written 21:47 PST: tomorrow's order (read this first)
 
