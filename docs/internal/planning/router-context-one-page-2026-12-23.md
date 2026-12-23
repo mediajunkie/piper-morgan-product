@@ -29,7 +29,7 @@ Every chat message goes to a "router", an AI call that picks which of Piper's ab
 Piper handles "yes", "no", a number or "never mind" well. Answers in your own words are the problem, because the router reads each one as a fresh request.
 
 - **On beta today:** Piper asks what a reminder should say. You type "hmm, let me think", and Piper takes that as the reminder. Nothing is saved until you give a time, and "never mind" ends it.
-- **Telling the router in one line what Piper is waiting for works in two places.** It is live when Piper asks for a reminder's time, and when you change the title of an issue Piper has drafted. Your yes on 12-22 let the team try the same line on more questions.
+- **Telling the router in one line what Piper is waiting for works in two places.** It is live when Piper asks for a reminder's time, and when you change the title of an issue Piper has drafted. That line repeats the task or title you typed earlier, so today's design already sends a few of your words again, for that one question. Your yes on 12-22 let the team try the same line on more questions.
 - **It failed for "what should the reminder say?"** "Hmm, let me think" was no longer taken as the reminder, but Piper recognised only 12 of 36 real answers. A second try got 24 of 42 and broke something else. Neither went to beta.
 
 ## The three choices
