@@ -2565,8 +2565,9 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2787	CLOSED	Production	PROD-CONVO - Conversation Reliability	A clear ask naming a title with a plural noun offers the whole list ('clear the water the fern todos' offered all 33 open to-dos)	bug,owner:lead		COMPLETED
 2788	CLOSED	Production	PROD-CONVO - Conversation Reliability	A to-do loses its date word when the router names the date under a key the create path does not read ('add a to-do to call the dentist tomorrow' stored no date)	bug,owner:lead		COMPLETED
 2789	OPEN	Production	PROD-INFRA - Infra & Security Hardening	test_floor_category_write_2219 leaves the floor-category write mark set for the tests that run after it	owner:lead		
-2790	OPEN	Production	PROD-CONVO - Conversation Reliability	The first answer to the clear verb question acts on every bound row at once, with no yes/no ('mark them done' after a whole-list offer completes them all)	UX,bug,owner:lead		
+2790	CLOSED	Production	PROD-CONVO - Conversation Reliability	The first answer to the clear verb question acts on every bound row at once, with no yes/no ('mark them done' after a whole-list offer completes them all)	UX,bug,owner:lead		COMPLETED
 2791	OPEN	Production	PROD-CONVO - Conversation Reliability	On the router-resolved clear road, what 'clear' means is stored before the confirm, so a 'no' still leaves it remembered	bug,owner:lead		
-2792	OPEN	Production	PROD-CONVO - Conversation Reliability	Two batch to-do confirms are not marked as yes/no confirms in the router's session state (todo_batch_complete, todo_batch_delete)	owner:arch		
+2792	OPEN	Production	PROD-CONVO - Conversation Reliability	Two batch to-do confirms are not marked as yes/no confirms in the router's session state (todo_batch_complete, todo_batch_delete)	owner:lead		
 2793	OPEN	Production	PROD-CONVO - Conversation Reliability	Clear verb, mark done: when the preference can't be saved the reply still says 'Got it … I'll remember that' before the heads-up	UX,owner:lead		
 2794	OPEN	Production	PROD-CONVO - Conversation Reliability	show my to-dos hides the due date Piper just said (list lines carry no date)	UX,owner:ppm		
+2795	OPEN	Production	PROD-CONVO - Conversation Reliability	Clear-verb delete confirm says "You've set 'clear' to mean delete" before anything is set (first answer since 2790; this-time-only road)	bug,owner:lead		
