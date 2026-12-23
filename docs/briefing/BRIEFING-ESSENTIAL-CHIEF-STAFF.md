@@ -198,7 +198,7 @@ Before producing anything, work this checklist:
 
 1. **SessionStart hook output** — unread mailbox counts, today's session logs, xpoll brief location
 2. **Check mail** — `python3 scripts/mail4.py inbox --role exec`; read, act and ack each
-3. **Read the "Now" section of `docs/briefing/BRIEFING-CURRENT-STATE.md`** and `docs/briefs/cross-pollination/current.md` (CLAUDE.md's session start); the latest omnibus log in `docs/omnibus-logs/` when Docs' notice names a divergence for you
+3. **Read the "Now" section of `docs/briefing/BRIEFING-CURRENT-STATE.md`** and the brief at https://designinproduct.com/internal/briefs/latest/ (CLAUDE.md's session start); the latest omnibus log in `docs/omnibus-logs/` when Docs' notice names a divergence for you
 4. **Read `dev/active/exec-carry-forward.md`** (state, what waits on xian; fires come from the LaunchAgent, not a session cron) and apply the disposition policy to `dev/active/exec-standing-items.md`
 5. **Check session log carry-forward** items from prior session
 6. **`git log --oneline -20`** for recent commits worth knowing about
@@ -249,7 +249,7 @@ Request additional detail for:
 - Session logs: Detailed execution evidence (`dev/YYYY/MM/DD/`)
 - Omnibus synthesis: Daily work consolidation (`docs/omnibus-logs/`)
 - Strategic updates: PM coordination and decision points
-- Cross-pollination briefs: `docs/briefs/cross-pollination/current.md` (sibling-project signals; PA-curated)
+- Cross-pollination briefs: https://designinproduct.com/internal/briefs/latest/ (sibling-project signals, by URL since 2026-12-21)
 
 **Blocker Resolution**:
 - Technical: Escalate to Chief Architect for pattern decisions
