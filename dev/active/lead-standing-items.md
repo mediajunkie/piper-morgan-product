@@ -253,4 +253,4 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **2790 (the first answer to the clear verb question writes to every bound row with no yes/no):** key: 2790-first-answer-confirm. **Filed**: 2026-12-22 by PPM, owner:lead. Ruled 12-22 (Arch, CXO, HOST; ids in the carry-forward). trigger: tomorrow's START, a fresh session. First build of the day.
 - **2791 (the router-resolved clear road stores the meaning before its confirm):** key: 2791-store-on-yes. **Filed**: 2026-12-22 by PPM, owner:lead. trigger: with 2750's flip.
 - **2782 with 2780 PLANNED:** key: 2782-task-bind. PLANNED 01MAGNBTG5R26QG4K430WTJRWE sent 12-22. trigger: HOST's GO.
-
+- **Owed to HOST from the 2782 ACTUAL:** key: 2782-actual-host-two. **Filed**: 2026-12-22. The `reason` values the task-question event can carry (from source), and which of the 102 recorded steps are provider calls against the 98 in the COST line. trigger: tomorrow's START. **2782 carrier:** measured NO-GO 12-22 (ACTUAL 01MAGP0DEYHHS0B77EAY0DWDMV); trigger: Arch's ruling on the lever.
