@@ -96,7 +96,7 @@ def test_the_floors_capability_list_never_shows_a_router_description():
     router_only = {
         e.router_description for e in get_registered_workflows().values() if e.router_description
     }
-    assert len(router_only) == 3
+    assert len(router_only) == 4  # the three moved in step 1, and create_todo (step 2)
     for line in lines:
         for text in router_only:
             assert text not in line
@@ -130,9 +130,11 @@ def test_no_description_carries_argument_packaging():
 
 def test_an_entry_without_a_router_description_renders_its_description():
     register_default_workflows()
-    assert get_registered_workflows()["create_todo"].router_description is None
-    lines = [line for line in _catalog_lines() if line.startswith("- create_todo: ")]
-    assert lines == ['- create_todo: Create-todo (e.g. "Add a todo to review the Q3 roadmap")']
+    assert get_registered_workflows()["create_reminder"].router_description is None
+    lines = [line for line in _catalog_lines() if line.startswith("- create_reminder: ")]
+    assert lines == [
+        '- create_reminder: Create-reminder (e.g. "Remind me tomorrow at 9am to follow up with Sam")'
+    ]
 
 
 def test_the_operation_carries_both_texts():
@@ -143,7 +145,43 @@ def test_the_operation_carries_both_texts():
         == "Mark an existing todo or reminder as done. Reversible: it can be reopened."
     )
     assert op.router_description.startswith("Mark an existing todo or reminder as done — ")
-    assert by_name["create_todo"].router_description is None
+    assert by_name["create_reminder"].router_description is None
+
+
+CREATE_TODO_LINE = (
+    "- create_todo: Create-todo. Put the to-do in args: text = the to-do's own words, "
+    "without any date or time words; due = the date or time words exactly as the person "
+    'said them, if any. (e.g. "Add a todo to review the Q3 roadmap")'
+)
+
+
+def test_step_2_the_router_is_shown_create_todos_keys():
+    """Issue 2796 step 2. Whether the router follows the sentence is a measured run's
+    question; this holds the words and where they are shown."""
+    lines = [line for line in _catalog_lines() if line.startswith("- create_todo: ")]
+    assert lines == [CREATE_TODO_LINE]
+
+
+def test_step_2_the_keys_named_are_ones_the_create_path_reads():
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+    from services.intent_service.workflow_entries import CREATE_TODO_ROUTER_DESCRIPTION
+
+    assert "text = " in CREATE_TODO_ROUTER_DESCRIPTION
+    assert "due = " in CREATE_TODO_ROUTER_DESCRIPTION
+    assert "text" in TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS
+    assert "due" in TodoIntentHandlers.ROUTER_TODO_DUE_KEYS
+    for word in ("tomorrow", "today", "Monday", "3pm"):
+        assert word not in CREATE_TODO_ROUTER_DESCRIPTION
+
+
+def test_step_2_a_person_is_never_shown_the_key_sentence():
+    register_default_workflows()
+    entry = get_registered_workflows()["create_todo"]
+    assert entry.description == "Create-todo via action dispatch (#1685)"
+    lines, _bare = plain_capability_lines()
+    assert '- Create-todo (e.g. "Add a todo to review the Q3 roadmap")' in lines
+    for line in lines:
+        assert "in args" not in line
 
 
 def test_every_described_floor_line_is_an_operation_in_the_routers_catalog():

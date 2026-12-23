@@ -3109,6 +3109,14 @@ _ANALYSIS_QUERY_COHORT: dict[str, list[str]] = {
 }
 
 
+# Issue 2796 step 2: create_todo's router line, one constant so its pins read the text.
+CREATE_TODO_ROUTER_DESCRIPTION = (
+    "Create-todo. Put the to-do in args: text = the to-do's own words, without any "
+    "date or time words; due = the date or time words exactly as the person said "
+    "them, if any."
+)
+
+
 def register_default_workflows() -> None:
     """
     Register all default workflow entry points.
@@ -3540,6 +3548,17 @@ def register_default_workflows() -> None:
         # two candidate wordings were screened and dropped (attributed
         # regressions at ×6: dev/2026/10/13/controls/1976-*). Zero prompt delta.
         description="Create-todo via action dispatch (#1685)",
+        # ROUTER-ONLY (issue 2796 step 2, Arch 01MAJ2P9AC5VKG6ZC62H1YRX3N and
+        # 01MAJ46X1PVP8Q2QWKDSYP0D1M): the router's line is the rendered description
+        # plus one sentence naming the argument keys. The router was told no key for
+        # any create operation, and it packaged "add a to-do to call the dentist
+        # tomorrow" as one key holding the date word 1 time in 6 on main, which stores
+        # the date word in the title and no date. `text` and `due` are the keys the
+        # create path reads first (ROUTER_TODO_TEXT_KEYS, ROUTER_TODO_DUE_KEYS).
+        # "Exactly as the person said them" keeps 2788's rule: only the person's own
+        # words are read as a date. Measured before landing (rule 7). ``description``
+        # above is what a person may be told and is unchanged.
+        router_description=CREATE_TODO_ROUTER_DESCRIPTION,
         requires_context=["intent", "intent_service"],
         action_triggered=True,
         write_ask=_words.create_todo_write_ask,  # #2304
