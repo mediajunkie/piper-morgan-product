@@ -160,7 +160,9 @@ def _parse_extraction_response(response: str, template: SlotTemplate) -> dict[st
     try:
         parsed = json.loads(response)
     except json.JSONDecodeError:
-        logger.warning("slot_extraction_json_parse_failed", response_preview=response[:100])
+        logger.warning(
+            "slot_extraction_json_parse_failed", response_preview=utterance_preview(response, 100)
+        )
         return {}
 
     if not isinstance(parsed, dict):
