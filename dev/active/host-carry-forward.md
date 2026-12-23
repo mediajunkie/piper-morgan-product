@@ -12,10 +12,10 @@ max_age_days: 1
 
 **Hosts:** beta is `beta.pipermorgan.ai`; a promotion row's read comes from its `/health`. Beta serves `7dc3a2b311` (Promotion 86): 974 sessions at 2,305 s, 0 loop mismatches at 21:05 PT 12-22. A later counter read on 86 is mine.
 
-**Spend (script reads, sums only; last read 21:20 PT 12-22):** Anthropic day $4.822298, December $70.9446; OpenAI day $0, December $20.5993. Committed ceilings: day $15.00 Anthropic and $6.00 OpenAI; OpenAI month $32.00; per run without asking $10.00; approved max $25.00. Process: PLANNED, Arch's bars, my custody read and GO after a fresh ledger read, one run, ACTUAL with `COST:` lines matched to the ledger, no rerun.
+**Spend (script reads, sums only; last read 21:45 PT 12-22):** Anthropic day $5.223515, December $71.3458; OpenAI day $0, December $20.5993. Committed ceilings: day $15.00 Anthropic and $6.00 OpenAI; OpenAI month $32.00; per run without asking $10.00; approved max $25.00. Process: PLANNED, Arch's bars, my custody read and GO after a fresh ledger read, one run, ACTUAL with `COST:` lines matched to the ledger, no rerun.
 
 **Open, each with blocker (clears; asked):**
-- **Carrier run:** Lead runs it under my GO; I match COST lines to the ledger, read one rendered request body and the `reason` values, and read the diff again at landing (clears: Lead; asked: `01MAGNK2DF`).
+- **Carrier run (done 21:27, NO-GO on bar T, 12 of 36; nothing lands):** cost $0.4012 matched the ledger ($4.822298 to $5.223515; December $71.3458); my reply 21:46 PT. Owed to me before any landing: the `reason` values and the calls outside the 78 turns. Lever (c) (bind on `none` after a code check) is not routine for me. Next candidate needs its own PLANNED and my fresh ledger read.
 - **2788** (date key alias): Arch approved; Lead lands; I check the landing. Its measured read is in the carrier run.
 - **2790 and 2791** (the first answer to the verb question writes at once; meaning stored on the `yes` on every road but the exception clause; always-ask site included; two changes, 2791 the router-resolved road): Lead builds at tomorrow's START in a fresh session; I read each diff and ask for a `no`-leaves-nothing pin on each road (asked: `01MAGJQD8X`). CXO's stop rule holds on beta: never answer the verb question with an action.
 - **2778 fix:** Lead builds; I read the diff (it changes what a confirm covers). Then 2750's rerun, then xian's live-set word (via Exec), then 2785's two served rows.
