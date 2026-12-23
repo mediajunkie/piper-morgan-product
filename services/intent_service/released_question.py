@@ -232,9 +232,10 @@ def note_floor_takes_turn() -> None:
     6 of 6, issue 2750's run of 2026-12-22).
 
     The mark grants nothing and is read in one place. Being here does not prove the
-    turn wrote nothing (a turn of several asks can call the floor for one of them):
-    ``apply_release_line`` says the line only when the turn's own result is the
-    floor's and nothing is armed, as it does for the READ road. No argument."""
+    turn wrote nothing (a turn of several asks can call the floor for one of them).
+    The gate is the reader's, not this site's: ``apply_release_line`` says the line
+    only when the turn's own result is the floor's, the turn was one ask
+    (``_several_asks``), no write mark is on it and nothing is armed. No argument."""
     if _write_question_dropped.get():
         _floor_took_drop.set(True)
 
@@ -468,6 +469,23 @@ def _floor_wrote(intent_data: Any) -> bool:
     return isinstance(intent_data, dict) and intent_data.get("floor_hit") is True
 
 
+def _several_asks(result: Any, intent_data: Any) -> bool:
+    """Was this turn served as several asks? Issue 2786 (Arch's condition, mail
+    01MAG9JE496HS2XY7H6CN3B649). Traced: the router's several-asks path builds its
+    result's ``intent_data`` from its first part (or the part that armed), so a floor
+    part that ran first would leave ``floor_hit`` on a turn where a later part wrote.
+    That path marks its result ``multi_intent_inversion``; the orchestrated one sets
+    ``multi_intent_orchestrated``; both list the other asks in ``secondary_intents``.
+    Any of the three: the floor-road line is not said. Today the router's path stands
+    down on a turn that popped a question, so this is not reached; it is here so the
+    line never depends on that."""
+    if isinstance(intent_data, dict) and intent_data.get("multi_intent_inversion"):
+        return True
+    if getattr(result, "multi_intent_orchestrated", False):
+        return True
+    return bool(getattr(result, "secondary_intents", None))
+
+
 def _something_armed(
     intent_service: Any, session_id: Optional[str], user_id: Optional[str]
 ) -> bool:
@@ -512,8 +530,9 @@ def apply_release_line(
         say = (
             not write_marked
             and _known_read(data)
-            # Issue 2786: on the floor road the turn's own result must be the floor's.
-            and (released or not_saved or _floor_wrote(data))
+            # Issue 2786: on the floor road the turn's own result must be the floor's,
+            # and the turn must be one ask (a turn of several asks never says it).
+            and (released or not_saved or (_floor_wrote(data) and not _several_asks(result, data)))
             and not _something_armed(intent_service, session_id, user_id)
         )
     except Exception as e:  # silent-ok: logged; the reply goes out without the line

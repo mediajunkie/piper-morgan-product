@@ -291,11 +291,11 @@ def test_the_floor_mark_needs_the_drop_and_never_sets_the_read_mark():
 def test_the_line_on_the_floor_road_needs_the_floors_own_result():
     """The mark alone says nothing. The turn's own result must be the floor's."""
 
-    def _turn(intent_data):
+    def _turn(intent_data, **several):
         rq.take_released()
         rq._note_write_question_dropped({"workflow_type": VERB_QUESTION})
         rq.note_floor_takes_turn()
-        result = SimpleNamespace(message="reply", intent_data=intent_data)
+        result = SimpleNamespace(message="reply", intent_data=intent_data, **several)
         offers = SimpleNamespace(peek_pending_offer=lambda session_id, user_id=None: None)
         rq.apply_release_line(
             SimpleNamespace(workflow_offer_service=offers), result, f"s-{uuid4()}", _USER
@@ -303,6 +303,16 @@ def test_the_line_on_the_floor_road_needs_the_floors_own_result():
         return result.message
 
     assert _turn({"action": "thanks", "floor_hit": True}) == f"{LINE}\n\nreply"
+    # a turn of several asks never says it, even with the floor's own flag on its result
+    assert _turn({"action": "thanks", "floor_hit": True, "multi_intent_inversion": True}) == "reply"
+    assert _turn({"action": "thanks", "floor_hit": True}, multi_intent_orchestrated=True) == "reply"
+    assert (
+        _turn(
+            {"action": "thanks", "floor_hit": True},
+            secondary_intents=[{"category": "execution", "action": "create_todo"}],
+        )
+        == "reply"
+    )
     assert _turn({"action": "thanks"}) == "reply"
     assert _turn({"action": "thanks", "floor_hit": False}) == "reply"
     assert _turn({"action": "complete_todo", "floor_hit": True}) == "reply"  # a registered write
@@ -396,3 +406,38 @@ def test_the_floor_mark_has_one_set_site():
     for new in (rq.note_floor_takes_turn, rq._note_write_question_dropped):
         assert "_read_claimed" not in inspect.getsource(new)
         assert "_released_this_turn" not in inspect.getsource(new)
+
+
+# ── A turn of several asks ───────────────────────────────────────────────────────────
+
+
+def test_the_several_asks_paths_mark_their_results_as_the_check_expects():
+    """Ratchet on the trace (Arch's condition). The router's several-asks path takes
+    its result's ``intent_data`` from the part that armed or from its first part, and
+    marks it; the orchestrated path sets its own flag. If either stops doing so, the
+    check in ``_several_asks`` no longer sees that turn and this fails."""
+    source = pathlib.Path(chat.__file__).read_text()
+    inversion = inspect.getsource(chat.IntentService._maybe_dispatch_multi_intent_inversion)
+    assert "or (parts[0].intent_data if parts else {})" in inversion
+    assert inversion.count('intent_data["multi_intent_inversion"] = True') == 1
+    assert source.count("multi_intent_orchestrated=True") == 1
+    assert source.count("_handle_floor_with_context(") == 3  # the definition and two callers
+    assert inversion.count("await self._handle_floor_with_context(") == 1
+    check = inspect.getsource(rq._several_asks)
+    for marker in ("multi_intent_inversion", "multi_intent_orchestrated", "secondary_intents"):
+        assert marker in check
+    assert "not _several_asks(result, data)" in inspect.getsource(rq.apply_release_line)
+
+
+def test_the_routers_several_asks_path_gets_the_armed_turn_fact():
+    """The other half of the trace: the live consult is told when this turn popped a
+    question (``armed_turn``), and the several-asks path runs only when that consult
+    stood down for the split reason. ``test_armed_turn_never_reaches_the_sibling_path``
+    (issue 1595, unit 4) pins the behaviour through a whole turn."""
+    source = pathlib.Path(chat.__file__).read_text()
+    assert source.count("turn_had_pending_offer=armed_turn(pending_offer, ") == 1
+    assert rq.armed_turn({"kind": "any"}, False) is True
+    rq._note_write_question_dropped({"workflow_type": VERB_QUESTION})
+    rq.note_floor_takes_turn()
+    assert rq.armed_turn({"kind": "any"}, False) is True  # the floor mark does not lift it
+    rq.take_released()
