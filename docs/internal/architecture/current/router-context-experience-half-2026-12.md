@@ -21,7 +21,7 @@ What these have in common: the question's own code asks the router one message a
 
 1. **Today, including D4a.** Predictable and already measured. Each new free-text question needs its own carrier and its own measured run (two so far, two NO-GO, about a day each). The odd replies above stay.
 2. **A separate, narrow reading, with no catalog.** A small model call that is given the question and the person's answer and asked one thing: is this the answer, or something else? A reply to `What should the reminder say?` would be taken as that reminder's text first time (`call the dentist`, `the quarterly report`, `review the beta notes`), and thinking aloud would not be. Nothing is saved on that turn either way; the time question still comes first. The person would notice only that Piper gets it right; a reply a beat slower (an estimate, nobody has timed it).
-3. **A slice of the last turn or two.** The widest. What a person typed for one task travels to the model again on later messages. People may not expect their earlier words to be re-read for something unrelated, and I would not want that without xian saying so on privacy grounds, not only on quality.
+3. **A slice of the last turn or two.** Part of this already happens outside the router: asking Piper to update a document or comment on an issue sends up to the last 8 turns (each cut to 500 characters) to the model, so that "the doc" or "that issue" can be understood (Arch 01MAJDGK43, Exec 01MAJDF5H4; read from source by them, not served-checked by me). The router and the new narrow readings do not. The widest. What a person typed for one task travels to the model again on later messages. People may not expect their earlier words to be re-read for something unrelated, and I would not want that without xian saying so on privacy grounds, not only on quality.
 
 ## A fourth option, for the two faults the first three do not reach
 
@@ -34,6 +34,8 @@ How it would feel: the same replies as today, because code still checks the date
 For the open-question faults, option 2, one question at a time, reminder task question first, then the to-do title question, each with its own measured run and the bars already set: plain tasks taken 6 of 6 including Piper's own example; thinking aloud and thanks taken 0 of 18; `show my to-dos` and `never mind` answered as themselves. Option 3 only with xian's explicit word on privacy. Option 1 is a fair place to stay if option 2 is not funded; the cost is the odd replies above, not data loss.
 
 For the two first-message faults, I would try option 4, starting with the to-do and keeping the bars already set (dentist and fern keep their date, `add a to-do for tomorrow` writes nothing, a plain to-do keeps no date).
+
+Option 4 would be built on that existing slot extractor's field-list shape, with no earlier turns (Arch's ruling), so it stays option 4 and not option 3 in disguise.
 
 Custody note, HOST's: option 2 is a new outbound call shape, read fresh before any run; and at the two D4a carriers today the one summary line already holds a person's earlier words.
 
