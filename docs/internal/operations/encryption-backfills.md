@@ -55,4 +55,6 @@ Since 12-23 it also prints the export counts issue 2159's step 2 waits on (Exec'
 - `<table>.<column>.at_the_length_of_an_encrypted_empty_value` for the same five: how many rows hold a stored string of the one length an encrypted empty list or object has. The length comes from the encryption scheme in code and is never printed. The count is "empty or equally short": a JSON value of one or two characters is stored at the same length.
 - `<table>.<column>.key` for five columns of objects: the key names and the number of rows holding each. A key name prints only if code names it (the export's own list of kept keys for that column, or the preference manager's key constants for the inner keys under `users.preferences.upm`). Any other key name is counted on one `<other>` line and never printed. No value is selected.
 
+It also prints the 2580 group D count: `conversation_turns.intent_action.<action>.last_30_days` for fifteen fixed action names, a number each. The names are a list in the script, compared with the turn's stored intent label; nothing a person typed is selected.
+
 Every transaction on the script's connection is read-only (HOST, 12-23): the server refuses a write, whatever the query text.
