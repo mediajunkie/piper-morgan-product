@@ -103,12 +103,21 @@ class _Router:
 
 @pytest.fixture(autouse=True)
 def _clean():
+    """Issue 2786 added the write mark here. It is a context variable, and a test in
+    another file that sets it outside a turn leaves it set for the rest of the run
+    (``test_floor_category_write_2219``; found when 2786's pins failed in the whole
+    suite and passed alone). The release line is not said on a marked turn, so every
+    test using this fixture starts and ends with the mark taken."""
+    from services.intent_service.floor_write_ask import take_marked_this_turn
+
     cc._conversation_contexts.clear()
     rq.take_released()
+    take_marked_this_turn()
     il.publish_live_route_provenance(None)
     yield
     cc._conversation_contexts.clear()
     rq.take_released()
+    take_marked_this_turn()
     il.publish_live_route_provenance(None)
 
 
