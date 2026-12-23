@@ -2809,16 +2809,16 @@ async def _handle_verb_answer_turn(
             session_id=session_id,
         )
         verb_meaning = "delete" if value == VALUE_DELETE else "mark done"
+        # 2793 (CXO 01MAHW6GD6KY9H2SQA6M1F51TJ): "I'll remember that" is said only
+        # when it was stored; otherwise the reply opens with the ask for the list.
         msg = (
-            f"Got it — '{verb}' means {verb_meaning}, and I'll remember that. "
             f"Now tell me exactly which {_plural(noun, 2)} to include "
             f"(your exception noted), and I'll act on just those."
         )
-        if not persisted:
-            msg += (
-                "\n\n(Heads up: I couldn't save that preference just now, "
-                "so I may ask again in a future session.)"
-            )
+        if persisted:
+            msg = f"Got it — '{verb}' means {verb_meaning}, and I'll remember that. {msg}"
+        else:
+            msg += _NOT_PERSISTED_NOTE
         return {
             "message": msg,
             "intent_data": {

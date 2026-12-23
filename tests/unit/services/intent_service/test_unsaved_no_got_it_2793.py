@@ -84,3 +84,45 @@ async def test_confirmed_yes_unsaved_reply_is_the_summary_then_the_heads_up(
     assert "Got it" not in out.message and "remember" not in out.message
     assert out.message.endswith(NOT_SAVED)
     assert len(todo_boundary["completed"]) == 8
+
+
+EXCEPTION_ASK = (
+    "Now tell me exactly which reminders to include (your exception noted), "
+    "and I'll act on just those."
+)
+
+
+@pytest.mark.parametrize(
+    "first,action,answer,meaning",
+    [
+        ("clear my reminders except the PR one", "complete_todo", "mark them done", "mark done"),
+        ("clear my reminders except the PR one", "delete_todo", "delete", "delete"),
+    ],
+)
+async def test_exception_answer_unsaved_opens_with_the_ask_for_the_list(
+    live_service, monkeypatch, pref_store, todo_boundary, first, action, answer, meaning
+):
+    """CXO 01MAHW6GD6KY9H2SQA6M1F51TJ: the third place the sentence is said. Nothing
+    is written on this road either way; only the sentence changes."""
+    sid = f"2793-exception-unsaved-{action}"
+    _stub_classification(monkeypatch, live_service, first, action)
+    await _say(live_service, sid, first)
+    monkeypatch.setattr(cg, "_save_preference", _fails)
+
+    out = await _say(live_service, sid, answer)
+
+    assert out.message == f"{EXCEPTION_ASK}{NOT_SAVED}"
+    assert todo_boundary["completed"] == [] and todo_boundary["deleted"] == []
+
+
+async def test_exception_answer_saved_still_says_got_it(
+    live_service, monkeypatch, pref_store, todo_boundary
+):
+    first = "clear my reminders except the PR one"
+    sid = "2793-exception-saved"
+    _stub_classification(monkeypatch, live_service, first, "complete_todo")
+    await _say(live_service, sid, first)
+
+    out = await _say(live_service, sid, "mark them done")
+
+    assert out.message == f"{GOT_IT} {EXCEPTION_ASK}"
