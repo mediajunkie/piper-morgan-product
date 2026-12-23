@@ -28,7 +28,7 @@ doc. **One exception: Dispatch-PM runs on `xian@pipermorgan.ai`** (Janus, 2026-1
 registry; Pard and Cairn are on designinproduct.com, per xian's correction the same morning). The canonical cross-project agent registry is `docs/agents/registry.md` in the
 `mediajunkie/designinproduct` repo (PM-ruled 2026-09-21 as authoritative over Dispatch-DinP's
 infrastructure-only registry) — checked against directly by Janus 2026-09-22, not assumed still
-accurate. `docs/briefs/cross-pollination/current.md` remains the place for narrative/methodology
+accurate. the cross-project brief at https://designinproduct.com/internal/briefs/latest/ remains the place for narrative/methodology
 context, not roster facts.*
 
 ## Repository Information
