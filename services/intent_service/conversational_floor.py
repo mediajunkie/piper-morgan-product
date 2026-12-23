@@ -43,7 +43,7 @@ from services.intent_service.floor_shown_list import (
     render_shown_list,
     with_shown_list_view,
 )
-from services.intent_service.released_question import released_turn_tail
+from services.intent_service.released_question import note_floor_takes_turn, released_turn_tail
 from services.intent_service.scope_guard import apply_scope_guard
 from services.intent_service.temporal_utils import overdue_age_label
 from services.intent_service.unarmed_offer import detect_offer_questions, enforce_armed_offers
@@ -2452,6 +2452,7 @@ class ConversationalFloor:
         Returns:
             FloorResponse with LLM-generated message and instrumentation data
         """
+        note_floor_takes_turn()  # issue 2786: the one set site of the floor mark
         ended = released_turn_tail(ctx.session_id)  # issue 2746 part 2
         if ended is not None:  # a closed question and no request: code's sentence, no model
             return FloorResponse(

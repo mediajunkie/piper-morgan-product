@@ -642,6 +642,14 @@ class WorkflowEntry:
     # inputs as that write_ask, so the two cannot disagree. Like tightening it only
     # ever adds a check. None (the default) leaves every verdict as it was.
     router_filled_values: Optional[Callable[[Any], bool]] = None
+    # Issue 2786 (Arch, mail 01MAG4Y2FD1AS7Z4KYVPCY0X4N): for a QUESTION entry, the
+    # effect of the operation its answer leads to, when that differs from ``effect``.
+    # The clear verb question's own ``effect`` is READ (a bare "yes" re-asks; nothing is
+    # written on that path), but answering it completes or deletes. Read by ONE thing:
+    # the release line (``released_question``), which falls back to ``effect`` when
+    # this is None. Acceptance, the generic seam and the principal check read
+    # ``effect`` and never this, so it changes no bar and no drop.
+    answer_leads_to: Optional[EffectClass] = None
 
     def __post_init__(self) -> None:
         """Reject an unrepresentable flip declaration LOUDLY, at construction.

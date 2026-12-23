@@ -4118,6 +4118,7 @@ def register_default_workflows() -> None:
         "clarify_reminder_clear_verb": WorkflowEntry(
             entry_point=run_clarify_reminder_clear_verb_workflow,
             effect=EffectClass.READ,
+            answer_leads_to=EffectClass.DESTRUCTIVE,  # issue 2786: the release line only
             description="Re-ask the #1605 clear-verb either/or on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
@@ -4126,6 +4127,7 @@ def register_default_workflows() -> None:
         "reminder_clear_correction": WorkflowEntry(
             entry_point=run_reminder_clear_correction_workflow,
             effect=EffectClass.READ,
+            answer_leads_to=EffectClass.DESTRUCTIVE,  # issue 2786: the release line only
             description="Hold the #1605 variant-2 correction window on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
