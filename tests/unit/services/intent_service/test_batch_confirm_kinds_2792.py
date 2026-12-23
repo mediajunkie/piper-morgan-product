@@ -4,8 +4,10 @@ Arch's ruling (the issue's comment of 2026-12-23): ``todo_batch_complete`` and
 ``todo_batch_delete`` are yes/no questions whose plain accept carries out the bound
 action, so they belong in ``destructive_confirm._CONFIRM_KINDS``. The table's one
 consumer is the session snapshot, which adds the fixed words ``(yes/no confirm)`` to
-the router's OPEN QUESTION line. Whether a ``yes`` reaches the entry is decided
-elsewhere and is unchanged (issue 2790's pins).
+its OPEN QUESTION line. While a question is open that snapshot reaches only the shadow
+observer, which answers nothing: the live consult stands down on an armed snapshot
+(pinned in ``test_inversion_live_1595.py``). So this change alters no reply. Whether a
+``yes`` reaches the entry is decided elsewhere and is unchanged (issue 2790's pins).
 """
 
 import inspect
