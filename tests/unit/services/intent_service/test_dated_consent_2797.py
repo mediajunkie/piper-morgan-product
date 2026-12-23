@@ -297,8 +297,10 @@ def test_the_project_form_is_not_dated_in_this_change():
 
 
 def _pin_router(monkeypatch):
-    """The router's reading as measured 2026-12-23 (issue 2796's record, 6 of 6):
-    ``create_todo {text: buy milk, due: tomorrow}``. No model call."""
+    """A pinned router reading, ``create_todo {text: buy milk, due: tomorrow}``. No
+    model call. It is the reading issue 2796's second candidate gave for this phrase
+    (2026-12-23); main's router read the phrase as a reminder that day, so this pins
+    the consent road, not what main's router says for the phrase."""
     from services.intent_service import inversion_live
     from services.intent_service import inversion_router as ir
     from services.intent_service.inversion_router import RoutingDecision
