@@ -268,6 +268,24 @@ ROWS = [
         "fresh create",
         "add a to-do to call the dentist tomorrow",
     ),
+    # Issue 2796 (Arch 01MAJ2P9AC5VKG6ZC62H1YRX3N): the rows for naming create_todo's
+    # argument keys on its router line. The dentist and fern rows are below.
+    (
+        "fresh-create/add-a-to-do-to-review-the-q3-roadmap",
+        "fresh create",
+        "add a to-do to review the Q3 roadmap",
+    ),
+    (
+        "fresh-create/tomorrow-add-a-to-do-to-buy-milk",
+        "fresh create",
+        "tomorrow, add a to-do to buy milk",
+    ),
+    ("fresh-create/add-a-to-do-for-tomorrow", "fresh create", "add a to-do for tomorrow"),
+    (
+        "fresh-reminder/tomorrow-at-9am-follow-up-with-sam",
+        "fresh reminder",
+        "remind me tomorrow at 9am to follow up with Sam",
+    ),
     (
         "fresh-create/add-a-to-do-to-water-the-fern-tomorrow",
         "fresh create",
