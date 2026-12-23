@@ -3599,7 +3599,12 @@ async def run_clear_reminders_delete_workflow(
             f"Say 'show my to-dos' to check.)"
         )
     message = "\n".join(lines)
-    if persisted is False:
+    if persisted:
+        # CXO 01MAHS8RBDXS650PEJAAKEJCZK: the verb question promised to remember, and
+        # the "yes" is where that is kept. Said only when the store succeeded.
+        verb = ictx.get("clear_verb") or "clear"
+        message = f"Got it — '{verb}' means delete, and I'll remember that.\n\n{message}"
+    elif persisted is False:
         message += _NOT_PERSISTED_NOTE
     return {
         "message": message,

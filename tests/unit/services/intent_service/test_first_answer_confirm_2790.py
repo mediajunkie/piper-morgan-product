@@ -57,6 +57,11 @@ pytestmark = pytest.mark.asyncio
 
 TITLES = [f"errand {n}" for n in range(1, 9)]
 GOT_IT = "Got it — 'clear' means mark done, and I'll remember that."
+GOT_IT_DELETE = "Got it — 'clear' means delete, and I'll remember that."
+NOT_SAVED = (
+    "\n\n(Heads up: I couldn't save that preference just now, "
+    "so I may ask again in a future session.)"
+)
 DECLINE = "Okay — I won't mark those done. Nothing has been changed."
 KEY = rc.inference_key("clear")
 
@@ -295,6 +300,7 @@ async def test_delete_answer_then_no_leaves_clear_unremembered(
     out = await _say(live_service, sid, "no")
 
     assert "I won't delete anything" in out.message
+    assert "remember" not in out.message.lower()
     assert _nothing_written(todo_boundary)
     assert "verified_inferences" not in pref_store
 
@@ -311,10 +317,54 @@ async def test_delete_answer_then_yes_stores_delete_and_deletes_the_row(
 
     out = await _say(live_service, sid, "yes")
 
-    assert out.message == 'Deleted the reminder "errand 1".'
+    # CXO 01MAHS8RBDXS650PEJAAKEJCZK: the yes is where the question's promise is kept.
+    assert out.message == f'{GOT_IT_DELETE}\n\nDeleted the reminder "errand 1".'
     assert len(todo_boundary["deleted"]) == 1
     stored = pref_store["verified_inferences"][KEY]
     assert stored["value"] == rc.VALUE_DELETE and stored["source"] == "user_verified"
+
+
+async def test_delete_yes_when_the_meaning_could_not_be_saved_does_not_say_got_it(
+    live_service, monkeypatch, pref_store, todo_boundary
+):
+    from services.intent_service import collaboration_gate as cg
+
+    todo_boundary["todos"] = _rows(["errand 1"])
+    sid = "2790-delete-unsaved"
+    _stub_classification(monkeypatch, live_service, "clear my reminders", "complete_todo")
+    await _say(live_service, sid, "clear my reminders")
+    await _say(live_service, sid, "delete it")
+
+    async def _fails(user_id, key, value):
+        return False
+
+    monkeypatch.setattr(cg, "_save_preference", _fails)
+    todo_boundary["allow_delete"] = True
+
+    out = await _say(live_service, sid, "yes")
+
+    assert out.message == f'Deleted the reminder "errand 1".{NOT_SAVED}'
+    assert "Got it" not in out.message
+    assert len(todo_boundary["deleted"]) == 1
+
+
+async def test_a_remembered_delete_says_nothing_new_about_remembering(
+    live_service, monkeypatch, pref_store, todo_boundary
+):
+    """'clear' already means delete: the confirm carries no meaning, so its yes reply
+    is the summary alone, as before."""
+    _seed_verb_default(pref_store, "delete")
+    todo_boundary["todos"] = _rows(["errand 1"])
+    sid = "2790-delete-remembered"
+    _stub_classification(monkeypatch, live_service, "clear my reminders", "complete_todo")
+    asked = await _say(live_service, sid, "clear my reminders")
+    assert asked.message.endswith("(yes/no)")
+    todo_boundary["allow_delete"] = True
+
+    out = await _say(live_service, sid, "yes")
+
+    assert out.message == 'Deleted the reminder "errand 1".'
+    assert pref_store["verified_inferences"][KEY]["verified_at"] == "2026-08-13T22:22:00+00:00"
 
 
 # ── the write's own checks, and the record ──
@@ -381,10 +431,7 @@ async def test_a_meaning_that_could_not_be_saved_says_so_after_the_yes(
         context={"intent": _bound_intent(True), "intent_service": live_service},
     )
     assert out["message"].startswith(f"{GOT_IT}\n\nMarked 8 reminders done:")
-    assert out["message"].endswith(
-        "(Heads up: I couldn't save that preference just now, "
-        "so I may ask again in a future session.)"
-    )
+    assert out["message"].endswith(NOT_SAVED)
     assert len(todo_boundary["completed"]) == 8
 
 
