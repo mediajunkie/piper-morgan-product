@@ -187,7 +187,7 @@ class TestWordGuard:
                 principal=USER,
             )
         )
-        assert ask.words.question == 'Add "buy oat milk" to your todos? (yes/no)'
+        assert ask.words.question == 'Add "buy oat milk" to your to-dos? (yes/no)'
 
 
 class TestPickShowsWhatItWrites:
@@ -792,7 +792,7 @@ class TestWriteAsk:
         monkeypatch.setattr(attach, "_active_projects", AsyncMock(side_effect=AssertionError))
         intent = _intent("also add: buy oat milk", {"text": "buy oat milk"})
         ask = await create_todo_write_ask(self._request(intent))
-        assert ask.words.question == 'Add "buy oat milk" to your todos? (yes/no)'
+        assert ask.words.question == 'Add "buy oat milk" to your to-dos? (yes/no)'
 
 
 class TestConfirmedYes:

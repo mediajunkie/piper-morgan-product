@@ -2815,16 +2815,47 @@ class TodoIntentHandlers:
         """Issue 2524: the due date for a single todo the router titled, or None, and
         the year on the person's clock (the reply says a date's year when it differs).
 
-        None when the title was bound by a confirmed question (it showed a title and no
-        date, so it writes no date), when the router gave no title of its own (the
-        title then comes from the message and keeps the words), and when the ``due``
-        words fail the guard or do not read as a date. The person's stored time zone
-        decides which date it is."""
-        from services.intent_service.temporal_utils import _anchor_now, read_due_date
+        A title bound by a confirmed question stores exactly what the question bound
+        (issue 2797): the date it showed, or no date when it showed none. Nothing is
+        read again on the yes turn, so a yes after midnight or after a zone change
+        stores the date the person was shown. Otherwise this is the one reading,
+        ``_read_router_due_date``."""
         from services.intent_service.write_confirm_words import bound_write_values
 
-        if bound_write_values(intent, "create_todo").get("text"):
+        bound = bound_write_values(intent, "create_todo")
+        if bound.get("text"):
+            return self._bound_due_date(bound)
+        return await self._read_router_due_date(intent, message, user_id)
+
+    @staticmethod
+    def _bound_due_date(bound: Dict[str, Any]) -> Tuple[Optional[Any], Optional[int]]:
+        """Issue 2797: the date a confirmed question bound (an ISO string, with the
+        year on the person's clock when it was asked), or ``(None, None)`` when the
+        question showed no date or the bound value is not a date."""
+        from datetime import datetime
+
+        raw = bound.get("due")
+        if not isinstance(raw, str):
             return None, None
+        try:
+            due = datetime.fromisoformat(raw)
+        except ValueError:
+            return None, None
+        year = bound.get("this_year")
+        return due, year if isinstance(year, int) else None
+
+    async def _read_router_due_date(
+        self, intent: Intent, message: str, user_id: Any
+    ) -> Tuple[Optional[Any], Optional[int]]:
+        """The ONE reading of a single todo's due date from the router's guarded
+        ``due`` words (issue 2524), shared by the direct create and by the consent
+        question that shows and binds the date (issue 2797), so the two cannot drift.
+
+        None when the router gave no title of its own (the title then comes from the
+        message and keeps the words), and when the ``due`` words fail the guard or do
+        not read as a date. The person's stored time zone decides which date it is."""
+        from services.intent_service.temporal_utils import _anchor_now, read_due_date
+
         # Issue 2788: the same one-key reading the title guard uses.
         args = self._due_under_one_key((intent.context or {}).get("inversion_args"), message)
         phrase = self._router_due_phrase(args, message)

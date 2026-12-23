@@ -87,14 +87,14 @@ async def _ask(action, message="", *, session_id=None, service=None, **context):
             "create_todo",
             "add todo: buy milk",
             {},
-            'Add "buy milk" to your todos? (yes/no)',
+            'Add "buy milk" to your to-dos? (yes/no)',
             'add "buy milk" to your todos',
         ),
         (
             "create_todo",
             "add a todo to water the plants",
             {"inversion_args": {"text": "water the plants"}},
-            'Add "water the plants" to your todos? (yes/no)',
+            'Add "water the plants" to your to-dos? (yes/no)',
             'add "water the plants" to your todos',
         ),
         (
@@ -379,7 +379,7 @@ async def test_e2e_a_marked_named_create_asks_cxos_question_and_yes_adds_it_once
     result = await service.process_intent(
         message="I keep meaning to add todo: buy milk", session_id=sid, user_id=_USER
     )
-    assert result.message.endswith('Add "buy milk" to your todos? (yes/no)')
+    assert result.message.endswith('Add "buy milk" to your to-dos? (yes/no)')
     assert "create todo" not in result.message.lower()
     assert _wrote(boundary) == []
     await service.process_intent(message="yes", session_id=sid, user_id=_USER)

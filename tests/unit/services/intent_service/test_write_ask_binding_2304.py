@@ -88,7 +88,7 @@ async def test_create_todo_writes_the_title_it_showed(boundary):
         "add todo: sell bread",
         "s-2304-bind-todo",
     )
-    assert question == 'Add "buy milk" to your todos? (yes/no)'
+    assert question == 'Add "buy milk" to your to-dos? (yes/no)'
     assert boundary["created"] == ["buy milk"]
 
 
