@@ -192,6 +192,21 @@ def variant_three_question(count: int, verb: str = "clear", noun: str = "reminde
     return f"You've set '{verb}' to mean delete — delete {target}? (yes/no)"
 
 
+def _unset_delete_question(noun: str, texts: List[str]) -> str:
+    """Issue 2795 (CXO 01MAHZ1Q8MPRR917SVGJDHXNST): the delete confirm on a road where
+    ``clear`` is NOT set to delete, so it must not say ``You've set``. Two roads: the
+    first ``delete it`` answer to the verb question (the meaning is stored only on the
+    ``yes``, issue 2790) and the this-time-only answer (never stored). One row takes
+    the one-item confirm every delete leg uses, ``Delete the reminder "X"? (yes/no)``;
+    the delete cap keeps these roads to one row, and a larger set would take the plain
+    explicit confirm's form."""
+    from services.intent_service.reminder_copy import delete_confirm_question
+
+    if len(texts) == 1:
+        return delete_confirm_question(texts[0], noun)
+    return f"Delete these {len(texts)} {_words(noun)}? (yes/no)"
+
+
 # #1665: the correction window's standing invitation — ONE constant, embedded
 # in both variant-2 surfaces (ratified disclosure + meta-auto glue) and stored
 # on the correction offer as its open question (same string, no drift).
@@ -2861,7 +2876,7 @@ async def _handle_verb_answer_turn(
                         DELETE_CAPPED_FLAG: True,
                     },
                 )
-            question = variant_three_question(len(ids), verb, noun)
+            question = _unset_delete_question(noun, texts)
             intent_service.workflow_offer_service.set_pending_offer(
                 session_id,
                 _delete_confirmation_offer(
@@ -2972,7 +2987,7 @@ async def _handle_verb_answer_turn(
                     DELETE_CAPPED_FLAG: True,
                 },
             )
-        question = variant_three_question(len(ids), verb, noun)
+        question = _unset_delete_question(noun, texts)
         intent_service.workflow_offer_service.set_pending_offer(
             session_id,
             _delete_confirmation_offer(

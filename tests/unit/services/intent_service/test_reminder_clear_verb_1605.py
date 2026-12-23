@@ -436,7 +436,8 @@ class TestEndToEndVariantOne:
         result = await live_service.process_intent(
             message="delete them", session_id=sid, user_id=_USER
         )
-        assert result.message == variant_three_question(1)
+        # Issue 2795: nothing is set until the yes, so the confirm does not say "You've set".
+        assert result.message == 'Delete the reminder "Review the PR"? (yes/no)'
         assert "verified_inferences" not in pref_store  # issue 2790: stored on the yes
         assert todo_boundary["deleted"] == []  # explosive until confirmed
         stored = _pending_offers(live_service).get(sid)
