@@ -23,9 +23,17 @@ What these have in common: the question's own code asks the router one message a
 2. **A separate, narrow reading, with no catalog.** A small model call that is given the question and the person's answer and asked one thing: is this the answer, or something else? A reply to `What should the reminder say?` would be taken as that reminder's text first time (`call the dentist`, `the quarterly report`, `review the beta notes`), and thinking aloud would not be. Nothing is saved on that turn either way; the time question still comes first. The person would notice only that Piper gets it right; a reply a beat slower (an estimate, nobody has timed it).
 3. **A slice of the last turn or two.** The widest. What a person typed for one task travels to the model again on later messages. People may not expect their earlier words to be re-read for something unrelated, and I would not want that without xian saying so on privacy grounds, not only on quality.
 
+## A fourth option, for the two faults the first three do not reach
+
+Options 1 to 3 are about answers to an open question. Two of the parked faults happen on an ordinary first message with no question open: `add a to-do to call the dentist tomorrow` losing its date about 1 time in 12 (issue 2796), and `remind me … at 25:99` getting a dead end instead of the time question (issue 2776). Arch's option 4 (a second small reading of the request's details, given only the chosen operation's fields) is the only one aimed at them. Today's three catalog sentences each fixed their own operation and steadily moved others (8 of 9 unrelated readings, six of them 6 against 0), so wording cannot be kept local in the shared list.
+
+How it would feel: the same replies as today, because code still checks the date and the time and asks its own question. `at 25:99` would get Piper's own time question, which is the reply I ruled. The dentist sentence would keep its date. One more model call on those turns, a beat slower (an estimate, nobody has timed it). Unbuilt and unmeasured, so I can say what it should do, not that it does.
+
 ## My view
 
-Option 2, one question at a time, reminder task question first, then the to-do title question, each with its own measured run and the bars already set: plain tasks taken 6 of 6 including Piper's own example; thinking aloud and thanks taken 0 of 18; `show my to-dos` and `never mind` answered as themselves. Option 3 only with xian's explicit word on privacy. Option 1 is a fair place to stay if option 2 is not funded; the cost is the odd replies above, not data loss.
+For the open-question faults, option 2, one question at a time, reminder task question first, then the to-do title question, each with its own measured run and the bars already set: plain tasks taken 6 of 6 including Piper's own example; thinking aloud and thanks taken 0 of 18; `show my to-dos` and `never mind` answered as themselves. Option 3 only with xian's explicit word on privacy. Option 1 is a fair place to stay if option 2 is not funded; the cost is the odd replies above, not data loss.
+
+For the two first-message faults, I would try option 4, starting with the to-do and keeping the bars already set (dentist and fern keep their date, `add a to-do for tomorrow` writes nothing, a plain to-do keeps no date).
 
 Custody note, HOST's: option 2 is a new outbound call shape, read fresh before any run; and at the two D4a carriers today the one summary line already holds a person's earlier words.
 
