@@ -31,7 +31,8 @@ context-floor directive that duplicating it here is exactly the accretion to cut
   - CLOSED today: 2768, 2771, 2779;
   - 2770 served PASS;
   - 2787 Reads 1, 3 and 4 served PASS; Lead closes it.
-- **Carrier 1 PLANNED** (D4a: 2782 with 2780, plus 2788's router read; tree `3d131e8dcb`; Lead 01MAGNBTG5R26QG4K430WTJRWE). Bars confirmed (01MAGNFYV3VSMHR807CASBMGE3); HOST GO, cap $1.00 (01MAGNK2DFPASB3WQXJ9XK6XV6).
+- **After STOP (2026-12-22 21:45, to log at the 12-23 START):** carrier 1 ACTUAL NO-GO on T 12/36. 2788 met. Next lever (b), create_reminder's description, 14 rows + the full-corpus table (01MAGPXBEHXVVR1NWP14Z8B324). Acked CXO 01MAGP0BPF, Lead 01MAGP0DEY, CXO 01MAGP1SYZ.
+- **Carrier 1 PLANNED (ran)** (D4a: 2782 with 2780, plus 2788's router read; tree `3d131e8dcb`; Lead 01MAGNBTG5R26QG4K430WTJRWE). Bars confirmed (01MAGNFYV3VSMHR807CASBMGE3); HOST GO, cap $1.00 (01MAGNK2DFPASB3WQXJ9XK6XV6).
   - **Owed by Arch:** judge the ACTUAL against T 36/36 (0 saved on the answer turn), N 0/18, L, D; 2788's rows 6/6 each, judged on their own.
   - Then carrier 1's landing review.
   - Then **2776**'s own PLANNED (`80c5bd9b28`, bars unchanged).
