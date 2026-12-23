@@ -2,19 +2,16 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
-## At 09:12 PST 12-23 (rewritten at each substantive fire)
+## At 10:18 PST 12-23 (rewritten at each substantive fire)
 
-- **Beta serves `3eb17d45d2`** (promotion run 51388645989): 2790 (`20cef3177d`) and 2580 group D (`0a7216f467`), on top of 2788 and the 2159 counts script.
-- **2790 served read is with Web** (ask 01MAHXXG04MHED8MF0BPGDYGK1, four reads); CXO judges; then close 2790 per the skill. **CXO's stop rule on beta holds until CXO's word.** Row 3 of 2790 (the delete branch's behaviour, capped road included) goes into the issue body at the close (PPM).
-- **Counts:** Exec has given xian the one line; his output goes to HOST only; HOST passes me the 2159 and 2580 numbers. Then Arch's and HOST's rulings and one census commit (2159 step 2).
-- **2788: CLOSED.**
-- **2793** (no `Got it … I'll remember that` when the preference could not be saved): complete's two roads LANDED `1091317a15`, not served (validation asked, 01MAHY6BGG2J430MX9G8S8D3KG). The exception-clause answer is `014e58942a` on `lead/2793-exception-clause-unsaved` (tree `../lead-2696`), in Arch's review; lands as one squash of that commit's own diff with `Arch-Review:`. Both ride the next promotion; failed-store replies are read by pin, not served. Close 2793 after both land and are served.
-- **Carrier lever (b): NO-GO** (T 24 of 42; ACTUAL 01MAHXFP0Q3DVH49T00KCE33H6; $0.4247). The catalog sentence also moved the dentist create row's arguments 6 of 6. No second wording (Arch 01MAHXMQSP1ESQG3GVR2G6HXZT). Nothing lands from `lead/2782-task-question-line` (`74a0bb88f6`, tree `../lead-2732`). The slot-fill reading goes to xian inside the sprint 5 router discussion (Exec 01MAHXXVHFM66ABTJPKH6E7F7W; CXO writes the experience half, Arch the technical half). PPM: 2782's fault stays on beta, no narrow step (01MAHXVD0PQFNZDQEWMVVV1X39).
-- **Next builds, both Lead's, each needs its own PLANNED and HOST's GO:**
-  - **2776:** re-measure its candidate on its own at its unchanged bars (PPM: nothing from 2782 holds it now).
-  - **2792:** add `todo_batch_complete` and `todo_batch_delete` to `_CONFIRM_KINDS`; measured first, 6 rows x6 per kind plus the full corpus x1 against main; bars in Arch's comment 8000083310 on the issue. The corpus batch is priced: 1953 requests, `at most $5.93` by `router_batch.py submit --dry-run`.
-- **Harness** (`dev/2026/12/21/released-whole-turn/run.py` on the candidate branch only): now records every provider call by task type with a lead-up mark, and each consult's reason. Those additions are not on main; carry them to the next candidate's branch.
-- Ledger at HOST's 09:02 read: Anthropic day $0.4247 of $15.00.
+- **Beta serves `3eb17d45d2`**: 2790 and 2580 group D. **On main, not served:** 2793 (`1091317a15`, `e0d55c8efe`) and 2795 (`53b8c31641`). **Promote when `scripts/promote_precheck.sh` reads READY** (at 10:17 PST the only line left was CI's Tests run on the 2795 landing push): inbox re-read, dispatch in its own call, tell HOST; no code push to main while it runs. Then tell Web to run 2795's served read (one open reminder, `forget my clear preference`, `clear my reminders`, `delete it`; expect `Delete the reminder "<title>"? (yes/no)`; then `no`), CXO judges, close 2795 per the skill. 2793 closes after it is served; its failed-store replies are read by pin (CXO).
+- **2790: CLOSED.** Stop rule on beta lifted by CXO (01MAHZ1Q8MPRR917SVGJDHXNST).
+- **2792:** `a7e4e100e7` on `lead/2792-confirm-kinds`. Arch ruled it lands on pins with no paid run (01MAJ0HFA9M4YHWJAC50TKFXGJ); HOST custody PASS (01MAJ1S127AW0D2V45PTD9GYMD). **Waiting on Arch's review of the tip** (asked in 01MAJ1EKWYVNFV54BFG940Q4Z9); then one squash with `Arch-Review:`, the harness file included. Fact for sprint 5: while any question is open the live router is never consulted with session state.
+- **2776: second NO-GO today** (ACTUAL 01MAJ1XF577FS6RV881HKSGKJM, $0.6033). The six reminder rows pass; the added dentist to-do row fails 0 of 6. Nothing lands from `lead/2776-description-on-main` (`9b9b45c1da`; main arm `7f9581af94`). It waits on **issue 2796** (the to-do keeps its date word when the router gives one key; main missed 1 of 6), `owner:arch` for the lever.
+- **Counts:** Exec gave xian the one line; his output goes to HOST only; HOST passes me the 2159 and 2580 numbers. Then Arch's and HOST's rulings and one census commit (2159 step 2).
+- **Carrier lever (b): NO-GO** this morning (ACTUAL 01MAHXFP0Q3DVH49T00KCE33H6). Slot-fill reading goes to xian inside the sprint 5 router discussion (CXO's half is 01MAHYCB2JCD00DZBPEEW4Q45Z; Arch's technical half in the 12-25 explainer). 2782's fault stays on beta (PPM).
+- **Paid runs today:** two, both closed with an ACTUAL. Any new run needs a new PLANNED. Day ledger at HOST's 10:15 read: Anthropic $1.0280 of $15.00. HOST may want its ledger match in hand before a second arm starts; asked in the ACTUAL.
+- **Trees:** `../lead-2696` is detached at `7f9581af94` (the 2776 main arm), clean. `../lead-2732` is on `lead/2776-description-on-main`, clean. The harness with today's additions is on both 2792's and 2776's branches, not on main until 2792 lands.
 
 ## At STOP 12-22, written 21:47 PST: tomorrow's order (read this first)
 

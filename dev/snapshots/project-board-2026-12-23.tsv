@@ -2571,3 +2571,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2793	OPEN	Production	PROD-CONVO - Conversation Reliability	Clear verb, mark done: when the preference can't be saved the reply still says 'Got it … I'll remember that' before the heads-up	UX,owner:lead		
 2794	OPEN	Production	PROD-CONVO - Conversation Reliability	show my to-dos hides the due date Piper just said (list lines carry no date)	UX,owner:ppm		
 2795	OPEN	Production	PROD-CONVO - Conversation Reliability	Clear-verb delete confirm says "You've set 'clear' to mean delete" before anything is set (first answer since 2790; this-time-only road)	bug,owner:lead		
+2796	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do keeps its date word in the title and gets no due date when the router gives one key ('add a to-do to call the dentist tomorrow', 1 of 6 on main)	bug,owner:arch		
