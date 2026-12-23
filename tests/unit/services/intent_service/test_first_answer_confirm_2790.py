@@ -430,7 +430,9 @@ async def test_a_meaning_that_could_not_be_saved_says_so_after_the_yes(
         user_id=_USER,
         context={"intent": _bound_intent(True), "intent_service": live_service},
     )
-    assert out["message"].startswith(f"{GOT_IT}\n\nMarked 8 reminders done:")
+    # 2793 (CXO 01MAHTP11PA19HQ9GSH2ZJ2GTB): not stored, so no "I'll remember that".
+    assert out["message"].startswith("Marked 8 reminders done:")
+    assert "Got it" not in out["message"]
     assert out["message"].endswith(NOT_SAVED)
     assert len(todo_boundary["completed"]) == 8
 
