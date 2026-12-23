@@ -99,7 +99,8 @@ Times, hashes and mail ids are from tool output in the session logs `dev/2026/12
 
 - **Beta serves `be042c3278`.** Main has 2773's narrow step `85b4c8091a` (not served). Promote when `scripts/promote_precheck.sh` reads READY (it read NOT READY: Tests on the landed commit unfinished, beta not quiet). Tell HOST at dispatch; then ask Web for CXO's three steps.
 - **2771: closed.** Nothing owed.
-- **2750 screen:** PLANNED 01MAG1JB3XE6ZNAPNK2N8E89Y9 and addendum 01MAG1XRMFA26PFHG5AHA9STWB. No call before HOST's GO and Arch's word on the bar 4 count rule and the reminder row's bar. Run both arms from the lead tree on main `e5db32043a` with `--live-set`; COST lines to HOST first; ACTUAL; then the issue body. Pins file waits in the scratchpad for Arch's review.
+- **2750 screen: measured, NO-GO on bar 4** (ACTUAL 01MAG39D6P6AMW1WCQ9N3C09EX). Waits on 2778; rerun needs a new PLANNED. Pins on main `81cb8a8275`.
+- **Promotion of `85b4c8091a`:** precheck READY but the dispatch was refused on my seat; xian asked through Exec (01MAG3SF7NS62A2ZKYRE4HQAPH). Re-run the precheck before any dispatch.
 - **Waiting on xian (through Exec, asked by Arch 01MAFAHPV02N9ZDW7FKCDKHXT9):** ADR-078 D4a. Blocks 2773's full question, 2782, 2780, 2776.
 - **This evening:** 2159 export counts, tell Exec if xian's counts are not in.
 - **Paid queue after 2750:** 2759 candidate A, 2774, 2777, 2778, 2781, 2772; each its own PLANNED and GO.
