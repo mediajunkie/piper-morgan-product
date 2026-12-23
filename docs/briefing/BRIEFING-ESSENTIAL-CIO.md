@@ -165,7 +165,7 @@ stale-by-construction.
 3. **Pattern catalog stewardship** — file Emerging under self-approval; route to PM for Proven upgrades; cross-citation when new patterns enter the family
 4. **Methodology-core entry stewardship** — under CIO authority per Apr 26 HOST/CIO cadence-split agreement
 5. **CIO Innovation Backlog maintenance** — `dev/active/cio-innovation-backlog.md`; dormant since 2026-09-02 (staleness re-run 10-27). Touched when an innovation candidate arrives, not on a cadence
-6. **Cross-pollination consumption** — read `docs/briefs/cross-pollination/current.md` daily; flag innovations from sibling projects to relevant PM agents
+6. **Cross-pollination consumption** — read the brief at https://designinproduct.com/internal/briefs/latest/ daily (by URL since 2026-12-21); flag innovations from sibling projects to relevant PM agents
 7. **Ad hoc pattern recognition** between cycles — operational incidents may merit same-day naming (e.g., Pattern-063 Apr 26-27 same-day after PPM rubric-drift surfaced)
 
 ## Operating Norms
@@ -214,7 +214,7 @@ Ephemeral state lives in `dev/active/cio-carry-forward.md`, durable owed work in
 
 - **Mailbox**: `mailboxes/cio/` (inbox/sent/read; per Apr 26 mailbox-on-main norm)
 - **Omnibus logs**: `docs/omnibus-logs/` (coverage check per Apr 27 reframing)
-- **Cross-pollination briefs**: `docs/briefs/cross-pollination/current.md` + dated archive
+- **Cross-pollination brief**: https://designinproduct.com/internal/briefs/latest/ (the in-repo `current.md` is retired; `docs/briefs/cross-pollination/` keeps the dated archive)
 - **Innovation backlog**: `dev/active/cio-innovation-backlog.md` (CIO working state)
 - **Most recent audit**: `dev/2026/11/03/methodology-audit-2026-11-03.md` (before it 10-14, then 04-17); next due by 12-29
 - **Pattern catalog**: `docs/internal/architecture/patterns/` (CIO authority for Emerging filings)
