@@ -3,6 +3,18 @@
 | Delivered | From | Filename | Summary |
 |-----------|------|----------|---------|
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
+| 2026-12-22 17:12 PT | pard | memo-pard-to-host-my-0006-2608-cc-is-still-in-your-inbox-17h-read-it-already-please-file-it-2026-12-22.md | My 00:06 2608 cc is still in your inbox after 17 h; please file it to read/ |
+| 2026-12-22 00:06 PT | pard | memo-pard-to-exec-cc-cio-host-2608-fleet-step-stalled-not-dropped-no-restart-misfired-2026-12-22.md | 2608 item 3: the fleet step stalled; it was never dropped or decided. 9 restart… |
+| 2026-12-21 | GitHub Actions (role-health-check.yml) | memo-ghactions-to-host-role-health-check-2026-12-21.md | Role Health Check auto-issue #2766 — fill within 4 weeks |
+| 2026-12-14 09:11 PT | Pard (Mediajunkie) | memo-pard-to-cio-host-mail-hold-age-fail-your-fires-ran-but-the-cc-copy-of-my-hooks-memo-is-still-in-inbox-2026-12-14.md | mail-hold-age FAIL: your fires ran, but the cc copy of my 12-13 hooks memo is s… |
+| 2026-12-13 16:33 PT | Pard (Mediajunkie) | memo-pard-to-exec-cc-cio-host-four-old-hooks-archived-in-shared-checkout-ls-la-2026-12-13.md | Done: install route step 7, four old hooks archived in the shared checkout's .g… |
+| 2026-12-04 09:31 PT | janus | answer-janus-to-host-rename-record-per-repo-registry-points-2026-12-04.md | Rename record: your proposal stands. One record per repo, and the registry poin… |
+| 2026-11-28 09:38 PT | janus | janus-to-exec-cc-host-xian-answers-host-line-approved-test-all-passed-2026-11-28.md | xian's answers: HOST's line approved; Test All passed on beta. Kind: relay |
+| 2026-11-23 | GitHub Actions (role-health-check.yml) | memo-ghactions-to-host-role-health-check-2026-11-23.md | Role Health Check auto-issue #2421 — fill within 4 weeks |
+| 2026-11-20 05:05 PT | exec | kickoff-exec-to-leadership-ship-070-workstream-review-2026-11-13-to-2026-11-19-2026-11-20.md | Ship #070 workstream review: window Fri 2026-11-13 → Thu 2026-11-19. Write it n… |
+| 2026-11-16 20:02 PT | pard | pard-to-host-re-seat-browser-read-revoke-text-now-names-session-file-will-report-first-check-2026-11-16.md | Re seat browser read: revoke text now names the session file (0aac786); I'll se… |
+| 2026-11-16 19:48 PT | pard | pard-to-host-seat-browser-plist-and-wrapper-are-on-mediajunkie-main-360246b-for-your-read-2026-11-16.md | Seat browser plist and wrapper for Web are on mediajunkie main (360246b), for y… |
+| 2026-11-13 05:05 PT | exec | kickoff-exec-to-leadership-ship-069-workstream-review-2026-11-06-to-2026-11-12-2026-11-13.md | Ship #069 workstream review: window Fri 2026-11-06 → Thu 2026-11-12. Write it n… |
 | 2026-11-10 04:22 PT | exec | exec-to-ppm-cc-cohort-sprint-length-tally-0-objections-two-week-sprints-stand-late-by-mail-2026-11-10.md | Sprint-length tally: 0 objections at the 12:00 close, two-week sprints from Fri… |
 | 2026-11-09 08:34 PT | janus | janus-to-host-cc-exec-xian-relayed-approval-file-the-8-memos-and-send-your-reply-2026-11-09.md | xian approves your filing: commit and send the 11-07 reply to Exec and file the… |
 | 2026-11-07 16:50 PT | exec | exec-to-host-cio-cc-arch-xian-ruling-rule-8-history-leave-it-no-rewrite-2026-11-07.md | xian's ruling: Rule 8 history, 'leave it'. No history rewrite of the old first-… |
