@@ -10,6 +10,7 @@
 
 
 ## Resume here (Wed 12-23 START)
+- **When xian says the alpha tester's beta invitation went out** (he promised it 12-22), send HOST a one-line fyi, role label only, so HOST can check the 2063 count (01MAHGQZKV). HOST reads no email: no host@ address, HOST agrees.
 - **Due today, xian:** "Second Opinions" prose (docs/public/comms/drafts/the-outside-review.md, still an outline at 12-22 22:01). Then Comms fact-checks and Docs publishes. If he can't, tell him the slot can move.
 - **Xian, carried from 12-22:** the counts sitting for 2159 plus the 2580 line (Lead 01MA8FH5X5). It was due 12-22; I told him it can slide.
 - **Ship #074 is done:** live and on LinkedIn, row distributed 12-22 19:07 (Docs 47b3461a7c). I kept asking him for the LinkedIn step until 22:01 because I hadn't re-read the calendar.
