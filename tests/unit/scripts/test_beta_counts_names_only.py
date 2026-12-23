@@ -601,3 +601,77 @@ async def test_a_failed_grouped_query_reads_its_class_only():
     lines = await export_group_lines(_Conn())
     assert len(lines) == 10
     assert all(line.endswith(": error RuntimeError") for line in lines)
+
+
+def test_the_empty_value_length_comes_from_the_scheme_and_matches_the_column_types():
+    """HOST's condition 2 and Arch's (12-23): the length is worked out in code and pinned against
+    what each of the five column types stores for an empty list and an empty object. Both give
+    one length, so each column has one line. The test key is throwaway."""
+    from sqlalchemy.dialects import postgresql
+
+    import services.database.models  # noqa: F401  (registers the tables)
+    from scripts.beta_counts_names_only import (
+        ENCRYPTED_EMPTY_VALUE_LENGTH,
+        KIND_AND_LENGTH_FIELDS,
+    )
+    from services.database.models import Base
+
+    dialect = postgresql.dialect()
+    for table, column in KIND_AND_LENGTH_FIELDS:
+        column_type = Base.metadata.tables[table].c[column].type
+        stored = {len(column_type.process_bind_param(value, dialect)) for value in ([], {})}
+        assert stored == {ENCRYPTED_EMPTY_VALUE_LENGTH}, (table, column)
+        # the scheme is AES-GCM: the length follows the content, so real content is longer
+        for value in ([0], {"a": 1}, "ab", 100, True):
+            longer = len(column_type.process_bind_param(value, dialect))
+            assert longer > ENCRYPTED_EMPTY_VALUE_LENGTH, (table, column, value)
+        # "empty or equally short": a JSON value of one or two characters shares the length
+        for value in ("", 7, 42, -1):
+            same = len(column_type.process_bind_param(value, dialect))
+            assert same == ENCRYPTED_EMPTY_VALUE_LENGTH, (table, column, value)
+
+
+def test_the_empty_value_count_is_a_plain_count_per_column_and_its_line_carries_no_length():
+    from scripts.beta_counts_names_only import ENCRYPTED_EMPTY_VALUE_LENGTH, KIND_AND_LENGTH_FIELDS
+
+    queries = dict(QUERIES)
+    for table, column in KIND_AND_LENGTH_FIELDS:
+        name = f"{table}.{column}.at_the_length_of_an_encrypted_empty_value"
+        sql = queries[name]
+        assert sql.startswith(f"SELECT count(*) FROM {table} WHERE jsonb_typeof(")
+        assert sql.endswith(f"= {ENCRYPTED_EMPTY_VALUE_LENGTH}")
+        assert not re.search(r"\d", name)  # the name printed holds no figure
+
+
+async def test_the_empty_value_count_sees_an_empty_turn_and_not_a_filled_one(db_session):
+    """A turn stored through the model with empty entities raises the count by one; a turn with
+    an entity in it raises nothing."""
+    import uuid
+
+    from sqlalchemy import text
+
+    from services.database.models import ConversationDB, ConversationTurnDB
+
+    sql = dict(QUERIES)["conversation_turns.entities.at_the_length_of_an_encrypted_empty_value"]
+    try:
+        before = (await db_session.execute(text(sql))).scalar_one()
+        conversation_id = f"conv-2159-{uuid.uuid4().hex[:8]}"
+        db_session.add(
+            ConversationDB(id=conversation_id, user_id="u-2159", session_id="s-2159", title="t")
+        )
+        await db_session.flush()
+        for entities in ([], ["a made-up project name"]):
+            db_session.add(
+                ConversationTurnDB(
+                    id=str(uuid.uuid4()),
+                    conversation_id=conversation_id,
+                    turn_number=1,
+                    user_message="m",
+                    assistant_response="r",
+                    entities=entities,
+                )
+            )
+        await db_session.flush()
+        assert (await db_session.execute(text(sql))).scalar_one() == before + 1
+    finally:
+        await db_session.rollback()

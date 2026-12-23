@@ -53,6 +53,15 @@ export leaves a JSON column out until a count from beta says what its rows hold:
   was stored before encryption. The kind is one of six fixed JSON words. The length is bucketed
   in the query (HOST, 12-23: an exact length can single out a row), so no exact length, value,
   row id or owner reaches this process.
+- ``<table>.<column>.at_the_length_of_an_encrypted_empty_value`` (HOST and Arch, 12-23): for the
+  same five columns, how many rows hold a stored string of the one length an encrypted empty
+  list or empty object has. The buckets cannot say this: that length sits inside one of them
+  with short real content. The length is worked out from the encryption scheme in code and a
+  test pins it against what the column type produces; it is never printed. The scheme is
+  AES-GCM, so the stored length follows the content's length, in steps of three bytes. That
+  means the count is "empty or equally short": any other JSON value of one or two characters
+  (an empty string, a number from -9 to 99) is stored at the same length and is counted too.
+  What the export does with these columns stays Arch's decision. A number only.
 - ``<table>.<column>.key``: which key names the column's objects hold, with the number of rows.
   A key name can hold a person's word, so one prints as itself only if code names it: it is in
   the export's own list of kept keys for that column (``services/account_data``), or, for the
@@ -82,6 +91,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from services.database.session_factory import _get_database_url
 from services.security.encrypted_types import MARKER
+from services.security.field_encryption import _NONCE_LEN
 
 UUID_SQL = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 NO_CURRENT_USER = (
@@ -286,6 +296,19 @@ KIND_AND_LENGTH_FIELDS = [
     ("standup_conversations", "turns"),
 ]
 JSON_KINDS = frozenset({"object", "array", "string", "number", "boolean", "null"})
+# The stored length of an encrypted empty list or object, from the scheme and not from data:
+# the marker, then base64 of the nonce, the two characters and AES-GCM's 16-byte tag. A value
+# of one character is stored at the same length (base64 moves in steps of three bytes).
+_GCM_TAG_LEN = 16
+ENCRYPTED_EMPTY_VALUE_LENGTH = len(MARKER) + 4 * -(-(_NONCE_LEN + 2 + _GCM_TAG_LEN) // 3)
+QUERIES += [
+    (
+        f"{table}.{column}.at_the_length_of_an_encrypted_empty_value",
+        f"SELECT count(*) FROM {table} WHERE jsonb_typeof(\"{column}\"::jsonb) = 'string' "
+        f"AND length(\"{column}\"::jsonb #>> '{{}}') = {ENCRYPTED_EMPTY_VALUE_LENGTH}",
+    )
+    for table, column in KIND_AND_LENGTH_FIELDS
+]
 MAX_GROUP_LINES = 25
 
 

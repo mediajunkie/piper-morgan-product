@@ -51,5 +51,8 @@ plaintext filter, so a row that is already ciphertext matches nothing and counts
 
 Since 12-23 it also prints the export counts issue 2159's step 2 waits on (Exec's ask, so xian runs one line and not twenty):
 - `<table>.rows` and `<table>.<column>.set` for the JSON columns the export leaves out until a count is read: a number only.
-- `<table>.<column>.kind_and_length` for the five encrypted JSON columns: the JSON kind (one of six fixed words) and the stored length in characters, with the number of rows. At most 25 lines a column, shortest first.
+- `<table>.<column>.kind_and_length` for the five encrypted JSON columns: the JSON kind (one of six fixed words) and the length's bucket (0, 1-9, 10-99, 100-999, 1000+), with the number of rows. The bucketing is done in the query, so no exact length is read.
+- `<table>.<column>.at_the_length_of_an_encrypted_empty_value` for the same five: how many rows hold a stored string of the one length an encrypted empty list or object has. The length comes from the encryption scheme in code and is never printed. The count is "empty or equally short": a JSON value of one or two characters is stored at the same length.
 - `<table>.<column>.key` for five columns of objects: the key names and the number of rows holding each. A key name prints only if code names it (the export's own list of kept keys for that column, or the preference manager's key constants for the inner keys under `users.preferences.upm`). Any other key name is counted on one `<other>` line and never printed. No value is selected.
+
+Every transaction on the script's connection is read-only (HOST, 12-23): the server refuses a write, whatever the query text.
