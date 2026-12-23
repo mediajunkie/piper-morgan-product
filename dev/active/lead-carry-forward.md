@@ -2,16 +2,17 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
-## At 11:49 PST 12-23 (rewritten at each substantive fire)
+## At 13:08 PST 12-23 (rewritten at each substantive fire)
 
-- **Beta serves `a7965ca89e`** (promotion run 51408152604). **On main, not served:** 2792 (`2b4e8d54fc`), 2789 (`863d715efe`, test-only), 2796 step 1 (`f89c6d53a5`). **Promote when `scripts/promote_precheck.sh` reads READY** (it waits on CI's Tests run for the step 1 push); tell HOST at dispatch; then close 2792 on pins plus the 651 render (Arch 01MAJ46X1PVP8Q2QWKDSYP0D1M).
+- **Promotion run 51438402159 dispatched 13:07 PST** (carries 2792 `2b4e8d54fc`, 2789 `863d715efe`, 2796 step 1 `f89c6d53a5`; no migration). Beta served `a7965ca89e` before it. **When it ends:** read beta's `/health` commit, tell HOST, close 2792 on pins plus the 651 render (Arch 01MAJ46X1PVP8Q2QWKDSYP0D1M). No code push to main while it runs.
 - **Closed today:** 2788, 2790, 2793, 2795, 2789.
-- **2796:** step 1 landed (router-only `router_description`; `description` is what a person may be told). **Step 2 measured NO-GO** (ACTUAL 01MAJ76WRD5TDXQYE8X0Q32CPC, $0.3859): the key sentence on `create_todo` meets rows 1, 2, 3, 6 and misses row 4 (`tomorrow, add a to-do to buy milk`: router right, consent question titled `tomorrow buy milk`, nothing stored; main misroutes it to `create_reminder`) and row 5 (`add a to-do for tomorrow`: the router now always supplies a `text`, so CXO's no-title statement is lost). Nothing lands from `lead/2796-step2-create-todo-keys` (main arm `3543c7605d`, candidate `6c53c2f7a2`). **Waiting on Arch:** the next lever, and whether I file row 4 as its own issue.
-- **2776** re-measure waits on 2796.
-- **Paid runs:** today's three GOs are all spent. Any new run needs a new PLANNED and a fresh ledger read. HOST's rule: the next arm starts after HOST's ledger match is in hand. Day line after this run should read about $1.41 of $15.00 (HOST's read is the record, not this note).
-- **Counts:** Exec gave xian the one line; his output goes to HOST only; HOST passes me the 2159 and 2580 numbers. Then Arch's and HOST's rulings and one census commit (2159 step 2).
-- **Slot-fill reading** (2782, 2780) goes to xian inside the sprint 5 router discussion; nothing owed by me until then.
-- **Trees:** `../lead-2696` on `lead/2796-step2-create-todo-keys` (candidate), clean; `../lead-2732` detached at `3543c7605d`, clean. Results in scratch `r2796/` (not in the repo).
+- **2796:** step 1 on main. **Step 2 is NO-GO twice** (ACTUALs 01MAJ76WRD5TDXQYE8X0Q32CPC, 01MAJBMD7YZZQEW3XXT8VQ0KDW; issue comment 8008854528). The second wording met all six whole-turn bars, then the corpus pass found 9 moved rows and pass 2 confirmed 8 failing (three writes main does not give). Arch ruled no third wording; PPM keeps 2796 open behind xian's sprint 5 router-context discussion. Nothing lands from `lead/2796-step2-create-todo-keys` or `lead/2796-step2b-leave-text-out`.
+- **2797** filed (date-first to-do; consent title; reminder question on a to-do turn); PPM placed it, CXO's acceptance is on it. Not started.
+- **2776** re-measure: on top of main as it stands, against its own bars, needs a new PLANNED. Waiting on Arch's read of the ACTUAL.
+- **Paid runs:** today's GOs are all spent. Any new run needs a new PLANNED and a fresh ledger read; the next arm starts only after HOST's ledger match. Day line by HOST's last read $5.3105 at 12:54 PT, before the last $0.1994 arm (HOST's read is the record).
+- **Counts:** xian's output goes to HOST only; HOST passes me the 2159 and 2580 numbers; then one census commit (2159 step 2).
+- **Slot-fill reading** (2782, 2780) and the router-context page are with xian for sprint 5 (from 12-25); nothing owed by me until then.
+- **Trees:** `../lead-2696` on `lead/2796-step2b-leave-text-out` at `daa1794184`, clean; `../lead-2732` detached at `3543c7605d`, clean. Results in scratch `r2796/` and `r2796b/` (not in the repo).
 
 ## At STOP 12-22, written 21:47 PST: tomorrow's order (read this first)
 
