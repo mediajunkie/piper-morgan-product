@@ -3629,7 +3629,11 @@ def register_default_workflows() -> None:
         # "clear / delete / remove / cancel" todos or reminders — one, several,
         # or all-except-named ones. Without the verbs named, the Haiku-class
         # router read "clear the reminders except X" as a LISTING 3/3.
-        description=(
+        description="Delete, remove or cancel todos or reminders, one by name, several, or all.",
+        # ROUTER-ONLY (issue 2796 step 1): the router's line, today's text moved
+        # verbatim. ``description`` above is what a person may be told (CXO's words,
+        # 01MAJ3YCGYY85N3RZCHTQRM94H). Keep the two in step.
+        router_description=(
             "Delete, remove or cancel todos or reminders when the user SAYS delete, "
             "remove or cancel — one by name, several, or all; a destructive ask, never "
             "a listing (#1666). "
@@ -3721,7 +3725,11 @@ def register_default_workflows() -> None:
         entry_point=run_complete_todo_workflow,
         effect=EffectClass.WRITE,
         outwardness=Outwardness.PRIVATE,
-        description=(
+        description="Mark an existing todo or reminder as done. Reversible: it can be reopened.",
+        # ROUTER-ONLY (issue 2796 step 1): the router's line, today's text moved
+        # verbatim. ``description`` above is what a person may be told (CXO's words,
+        # 01MAJ3YCGYY85N3RZCHTQRM94H). Keep the two in step.
+        router_description=(
             "Mark an existing todo or reminder as done — a reversible status flip "
             "(reopen reverses it), never a deletion. Put WHICH items "
             "in args: targets = a list of strings in the user's order, each an "
@@ -3779,6 +3787,13 @@ def register_default_workflows() -> None:
         effect=EffectClass.READ,
         outwardness=Outwardness.PRIVATE,
         description=(
+            "Clear, handle, take care of or reset reminders or todos, including "
+            "'clear all … except …'."
+        ),
+        # ROUTER-ONLY (issue 2796 step 1): the router's line, today's text moved
+        # verbatim. ``description`` above is what a person may be told (CXO's words,
+        # 01MAJ3YCGYY85N3RZCHTQRM94H). Keep the two in step.
+        router_description=(
             "Clear, handle, take care of or reset reminders or todos — including "
             "'clear all … except …' — when the user does not say whether they mean "
             "mark done or delete. Takes the same "

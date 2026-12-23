@@ -604,6 +604,14 @@ class WorkflowEntry:
     resume_point: Optional[Callable[..., Coroutine[Any, Any, Any]]] = None
     requires_context: list[str] = field(default_factory=list)
     description: str = ""
+    # Issue 2796 step 1 (Arch 01MAJ46X1PVP8Q2QWKDSYP0D1M, 2026-12-23): the router's own
+    # line for this operation, when it must say more than a person should be told
+    # (routing rules, argument names). ROUTER-ONLY: when set, the router's catalog
+    # renders it in place of ``description``; when None, the router renders
+    # ``description`` as before. ``description`` is what a person may be told: the
+    # floor's capability list and the capabilities listing read it and never this
+    # field. One meaning per operation, written twice, so keep the two in step.
+    router_description: Optional[str] = None
     action_triggered: bool = False
     # #1667 flip unit (Lead decision 2026-08-20): the wave this operation
     # flips with, or None = not addressable by any wave flip. Vocabulary +
