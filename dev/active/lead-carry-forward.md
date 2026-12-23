@@ -2,6 +2,24 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
+## State on 12-22, night, written 21:19 PST (supersedes every block below where they differ)
+
+- **Beta serves `7dc3a2b311`** (Promotion 86, run 51246571204, standing grant). It carries 2786 and 2787. **2788 `fe181e82d8` is on main, NOT served:** promote it tomorrow inside the window (precheck READY read whole, inbox re-read, dispatch in its own call, tell HOST), then ask Web to read `add a to-do to call the dentist tomorrow` served (title `call the dentist`, a due date, the reply names the date). That read also settles 2773's example row.
+- **2787: CLOSED** (landed, served, CXO passed Reads 1, 3, 4).
+- **2786:** served row PASSED on the consent-check road (CXO 01MAGN7QZTZJ03Y3YNCFDRS1N4). Open only for row 1, measured in 2750's rerun after 2778.
+- **2790 (first `mark them done` answer writes at once, no yes/no; owner Lead): BUILD FIRST at tomorrow's START, in a fresh session.** Rulings: Arch's mechanism 01MAGGQ09PAR5JAZC69QK04N0H and scope 01MAGJVRY8KH32S8ZPMQR30X8Y; CXO 01MAGFHRKH3QXMFMSHQ0WGGW49 and 01MAGJS216JGK18Q6WV6WV88MB; HOST 01MAGJQD8X09S7Q82QT0EZ6RDT. In short:
+  - two write sites in `reminder_clear.py::_handle_verb_answer_turn`: the first-answer `wants_complete` branch and the always-ask branch (`wants_complete or _USUAL_ANSWER_RE`). More than one row: store nothing, write nothing, arm a complete-confirm offer (mirror `_delete_confirmation_offer`), question from complete's own renderer; one row keeps today's behaviour;
+  - on `yes`: principal check, store the meaning, complete exactly the offer's ids, then `Got it — 'clear' means mark done, and I'll remember that.` with the summary. On `no`: nothing stored or written, the existing decline;
+  - the delete branch's store (`VALUE_DELETE` before the delete confirm, and before the delete cap) moves to the `yes`. The exception-clause store stays (PM, 2026-08-15);
+  - a registered entry with `effect=WRITE` (`action_triggered=True` if a new kind);
+  - pins through `process_intent`: 8 rows asks and completes 0; `yes` completes 8 and stores; `no` stores nothing; one row unchanged; both nouns (a named plural reminder whole turn too); the remembered-complete road; the always-ask site; a `no` leaves the meaning unset on each road; a reversal. HOST reads the diff. No measured run (no router change).
+  - **Until it lands: no served read answers `mark them done` on beta (CXO's stop rule).** The router-resolved road is issue 2791, with 2750.
+  - Branch `lead/2790-first-answer-confirm` exists locally in `../lead-2696` with no commits; that tree is now on `lead/2788-date-key` (landed).
+- **2782 with 2780 (D4a carrier 1) and 2788's router read: PLANNED sent 01MAGNBTG5R26QG4K430WTJRWE; NO call before HOST's GO.** Tree `../lead-2732` on `lead/2782-task-question-line` at `3d131e8dcb`, clean; do not edit it. Run script in the scratch directory under `r2782/run.sh` (args: GO mail id, `3d131e8dcb`, cap); if the scratch directory was cleared, rebuild it from the PLANNED mail's row list. After the run: COST lines to HOST first, then ACTUAL. Open with Arch: which 2776 rows ride; whether a router-request hash pin should move. Open with CXO and Arch: `none` asks again (as built) or releases.
+- **2781:** CXO's exit-phrase words for the clear re-ask are on the issue (comment 7980096863); not built.
+- **Lessons today (three times):** before writing a served step, check from source or a record that the road is reachable on beta; say which conditions could not be checked; read a control arm as a record of what beta serves; an example sentence in a reply is read by the real router before it ships.
+- **Paid queue after the 2782 read:** 2778, then the 2750 rerun (rows for 2786 row 1 and 2785), then 2759 candidate A, 2774, 2777, 2781, 2772.
+
 ## State on 12-22, evening, written 19:12 PST (supersedes every block below where they differ)
 
 - **Beta serves `71f3b29ec1`** (Promotion 85, run 51223325328, on xian's word in session). It carries 2773's narrow step and 2785.
