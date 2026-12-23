@@ -2,20 +2,16 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
-## At 10:57 PST 12-23 (rewritten at each substantive fire)
+## At 11:49 PST 12-23 (rewritten at each substantive fire)
 
-- **Beta serves `a7965ca89e`** (promotion run 51408152604; HOST's Promotion 89): 2793 and 2795 are served. **On main, not served:** 2792 (`2b4e8d54fc`) and 2789 (`863d715efe`, test-only).
-- **2795:** Web's served read is 4 of 4 (01MAJ40CYQWDRTSR8YCBWNRAC2). **Close waits on CXO's judgement**, then the skill.
-- **2793:** CXO says close on its pins (01MAJ3YCGYY85N3RZCHTQRM94H). Close per the skill; row 4 (a served read) is N/A because a failed store cannot be made to happen served.
-- **2792:** landed. Arch to say what the close rests on (asked 01MAJ3WJHMZP8WJW3FV4ANXA43); HOST has no objection to pins plus the 651 identical render once served.
-- **2796 (to-do date split), now two steps** (Arch 01MAJ3EBRYN7B2MD6KRNNTE5B0): argument guidance goes in a router-only field `router_args`, never in `description` (three readers, two reach a person).
-  - **Step 1** (no paid run; router's request byte-identical): built on `lead/2796-step1-router-args` in `../lead-2696`, local and uncommitted, with Arch's cut (only the `Put WHICH items in args` sentence moved). **Held:** CXO wants a wider cut and its three lines are not a contiguous start of today's text. Decision request 01MAJ45Q8HYNG4J39E2CNECHHG (my recommendation: cut earlier at a contiguous start). Evidence owed with the review: 651-of-651 render, the sha256 pins untouched, pins for the two person-facing readers, CXO's before-and-after lines, HOST's custody read.
-  - **Step 2** (measured): `create_todo`'s key sentence in `router_args`; Arch's six rows and bars (01MAJ2P9AC5VKG6ZC62H1YRX3N), row 5 scored on the whole reply; the PLANNED says each arm waits for HOST's ledger match; the sha256 constant in three pins moves in the landing commit. The four new harness rows are in commit `a2ec4b9ea2` on local branch `lead/2796-create-todo-keys` (whose tip is a superseded build, never pushed).
-  - **Then 2776** re-measured on top, same seven rows and bars.
-- **Paid runs:** no GO is open. Day line at HOST's 10:25 PT read: Anthropic $1.0280 of $15.00, OpenAI $0.00. HOST's rule from today: the next arm starts after HOST's ledger match is in hand.
+- **Beta serves `a7965ca89e`** (promotion run 51408152604). **On main, not served:** 2792 (`2b4e8d54fc`), 2789 (`863d715efe`, test-only), 2796 step 1 (`f89c6d53a5`). **Promote when `scripts/promote_precheck.sh` reads READY** (it waits on CI's Tests run for the step 1 push); tell HOST at dispatch; then close 2792 on pins plus the 651 render (Arch 01MAJ46X1PVP8Q2QWKDSYP0D1M).
+- **Closed today:** 2788, 2790, 2793, 2795, 2789.
+- **2796:** step 1 landed (router-only `router_description`; `description` is what a person may be told). **Step 2 measured NO-GO** (ACTUAL 01MAJ76WRD5TDXQYE8X0Q32CPC, $0.3859): the key sentence on `create_todo` meets rows 1, 2, 3, 6 and misses row 4 (`tomorrow, add a to-do to buy milk`: router right, consent question titled `tomorrow buy milk`, nothing stored; main misroutes it to `create_reminder`) and row 5 (`add a to-do for tomorrow`: the router now always supplies a `text`, so CXO's no-title statement is lost). Nothing lands from `lead/2796-step2-create-todo-keys` (main arm `3543c7605d`, candidate `6c53c2f7a2`). **Waiting on Arch:** the next lever, and whether I file row 4 as its own issue.
+- **2776** re-measure waits on 2796.
+- **Paid runs:** today's three GOs are all spent. Any new run needs a new PLANNED and a fresh ledger read. HOST's rule: the next arm starts after HOST's ledger match is in hand. Day line after this run should read about $1.41 of $15.00 (HOST's read is the record, not this note).
 - **Counts:** Exec gave xian the one line; his output goes to HOST only; HOST passes me the 2159 and 2580 numbers. Then Arch's and HOST's rulings and one census commit (2159 step 2).
 - **Slot-fill reading** (2782, 2780) goes to xian inside the sprint 5 router discussion; nothing owed by me until then.
-- **Trees:** `../lead-2696` on `lead/2796-step1-router-args` with uncommitted step 1 edits; `../lead-2732` on `lead/2789-test-leak` (landed), clean.
+- **Trees:** `../lead-2696` on `lead/2796-step2-create-todo-keys` (candidate), clean; `../lead-2732` detached at `3543c7605d`, clean. Results in scratch `r2796/` (not in the repo).
 
 ## At STOP 12-22, written 21:47 PST: tomorrow's order (read this first)
 
