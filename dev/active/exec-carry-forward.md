@@ -25,7 +25,7 @@
 - **Done with xian 12-21 (decisions.log; don't re-ask):** no counsel budget; credits added; 12-30 title "Tested on the Boss"; OpenAI key limit $40; brief by URL; 2267 PASS; 2473 Alpha stays home; client name armed; 2439 he writes it; 2063 answers live; **private invitations may widen, US only, by name, xian sends** (HOST 01MAD4T0AC).
 
 - **Cards feed (from 12-23):** `dev/active/exec-attention-cards.json`, one ask per card, for Janus's rollup, which is where xian answers. Format: designinproduct `docs/conventions/attention-cards.md`. **Update it with every rollup change that adds, answers or changes an ask.** Keep an id until it's answered; a new ask gets a new id. His clicks reach me as Janus's v3 memos.
-- **Brief pointer:** CIO is to drop it from the SessionStart hook and `check-staleness.py` (01MAJFYE0M5Q4C22ZBNZBVNR7C). When it lands, tell Janus that Piper Morgan is ready.
+- **Brief pointer: done.** CIO's removal landed 12-23 (e34baeb1ef); Janus told the same day. Nothing owed.
 - **2600:** xian's private repo card is due Fri 12-25 (moved up from the fold 12-23).
 
 ## Whenever fold: no graveyard (xian 12-13 evening)
