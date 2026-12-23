@@ -136,6 +136,15 @@ _CONFIRM_KINDS = frozenset(
         # sentence IS a yes/no ("Want me to add project X?") and a crisp accept
         # FIRES the bound command, so it belongs to this table on both counts.
         "floor_bound_offer",
+        # Issue 2792 (Arch's ruling on the issue, 2026-12-23): the two batch to-do
+        # confirms are yes/no questions whose plain accept carries out the bound
+        # action, so they belong here on the table's own rule. The table feeds the
+        # session snapshot's "(yes/no confirm)" marker. While a question is open that
+        # snapshot reaches only the shadow observer: the live consult stands down on
+        # an armed snapshot (inversion_live, reason "armed_snapshot"), so no call
+        # that answers a turn is shown it.
+        "todo_batch_complete",  # todo_handlers' batch complete record; reminder_clear.CLEAR_COMPLETE_CONFIRMATION_KIND
+        "todo_batch_delete",  # todo_handlers' batch delete record
     }
 )
 
