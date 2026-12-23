@@ -88,14 +88,14 @@ async def _ask(action, message="", *, session_id=None, service=None, **context):
             "add todo: buy milk",
             {},
             'Add "buy milk" to your to-dos? (yes/no)',
-            'add "buy milk" to your todos',
+            'add "buy milk" to your to-dos',
         ),
         (
             "create_todo",
             "add a todo to water the plants",
             {"inversion_args": {"text": "water the plants"}},
             'Add "water the plants" to your to-dos? (yes/no)',
-            'add "water the plants" to your todos',
+            'add "water the plants" to your to-dos',
         ),
         (
             "create_reminder",
@@ -396,7 +396,7 @@ async def test_e2e_a_named_create_declined_says_the_thing(boundary):
     declined = await service.process_intent(message="no", session_id=sid, user_id=_USER)
     assert (
         declined.message
-        == 'Okay — I won\'t add "buy milk" to your todos. Nothing has been changed.'
+        == 'Okay — I won\'t add "buy milk" to your to-dos. Nothing has been changed.'
     )
     assert _wrote(boundary) == []
 

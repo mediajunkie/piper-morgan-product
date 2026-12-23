@@ -146,6 +146,22 @@ async def test_a_trailing_date_reaching_the_question_is_dated_the_same_way(clock
     assert ask.words.question == DATED_QUESTION
 
 
+@pytest.mark.asyncio
+async def test_a_single_router_item_with_a_due_is_titled_by_the_item_and_dated(clock, stored):
+    """Arch (01MAJEWV54BH529BJHFAXPFZ3T): the ``items`` road. One item and a readable
+    ``due``: the title is the item, as the direct create titles it, with no date word."""
+    service = _service(action="create_todo")
+    args = {"items": ["buy milk"], "due": "tomorrow"}
+    intent, ask = await _ask(service, DATE_FIRST, args)
+    assert ask.words.question == DATED_QUESTION
+    assert intent.context[WRITE_ASK_BOUND_KEY]["text"] == "buy milk"
+    await _yes(service, intent, ask)
+    assert stored == [{"text": "buy milk", "due_date": SATURDAY_UTC}]
+    # The direct create titles the same args the same way.
+    direct = service.todo_handlers.resolve_create_titles(_intent(DATE_FIRST, args), DATE_FIRST)
+    assert direct == ["buy milk"]
+
+
 # --- yes stores what the question showed -----------------------------------------------
 
 
@@ -257,7 +273,7 @@ async def test_the_decline_words_are_todays_and_asking_stored_nothing(clock, sto
     offer = build_consent_check_offer(intent, ask.words)
     assert (
         offer.offer["decline_message"]
-        == 'Okay — I won\'t add "buy milk" to your todos. Nothing has been changed.'
+        == 'Okay — I won\'t add "buy milk" to your to-dos. Nothing has been changed.'
     )
     assert stored == []
 
@@ -339,6 +355,6 @@ async def test_whole_turn_no_stores_nothing(boundary, clock, stored, monkeypatch
     declined = await service.process_intent(message="no", session_id=sid, user_id=_USER)
     assert (
         declined.message
-        == 'Okay — I won\'t add "buy milk" to your todos. Nothing has been changed.'
+        == 'Okay — I won\'t add "buy milk" to your to-dos. Nothing has been changed.'
     )
     assert stored == []

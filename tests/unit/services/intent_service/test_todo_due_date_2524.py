@@ -174,7 +174,7 @@ def test_a_due_that_does_not_read_is_not_consumed_and_the_word_stays(message, du
     assert _title(message, args) == message.partition(":")[2].strip()
 
 
-def test_the_confirm_question_keeps_the_word_because_its_yes_stores_no_date():
+def test_the_undated_confirm_question_keeps_the_word_because_its_yes_stores_no_date():
     args = {"text": "call mom", "due": "tomorrow"}
     message = "add a todo: tomorrow call mom"
     assert _title(message, args, consume_due=False) == "tomorrow call mom"

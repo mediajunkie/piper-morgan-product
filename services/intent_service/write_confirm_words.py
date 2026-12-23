@@ -166,7 +166,7 @@ def bound_write_values(intent: Any, op: str) -> Dict[str, Any]:
 
 
 async def create_todo_write_ask(request: WriteAskRequest) -> WriteAsk:
-    """``Add "x" to your todos?`` from handle_create_todo's own resolver chain: the
+    """``Add "x" to your to-dos?`` from handle_create_todo's own resolver chain: the
     router's items / text (its honesty-guarded readers), else its extractor.
     Several router items have no CXO row, so they are not worded here.
 
@@ -225,7 +225,7 @@ async def create_todo_write_ask(request: WriteAskRequest) -> WriteAsk:
     return WriteAsk(
         words=ConfirmWords(
             question=f'Add "{named}" to your to-dos? (yes/no)',
-            summary=f'add "{named}" to your todos',
+            summary=f'add "{named}" to your to-dos',
         )
     )
 
@@ -267,7 +267,7 @@ async def _dated_create_todo_ask(
     return WriteAsk(
         words=ConfirmWords(
             question=f'Add "{title}" to your to-dos, due {said_date(due, this_year)}? (yes/no)',
-            summary=f'add "{title}" to your todos',
+            summary=f'add "{title}" to your to-dos',
         )
     )
 
