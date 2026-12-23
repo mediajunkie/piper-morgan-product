@@ -11,7 +11,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Role**: Principal Product Manager (PPM)
 
-**Last rewritten**: 2026-12-22 21:35 PT (12-22 STOP). The 12-22 day is in `dev/2026/12/22/2026-12-22-0633-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
+**Last rewritten**: 2026-12-23 12:35 PT (12-23 12:33 WORK). Today's detail is in `dev/2026/12/23/2026-12-23-0608-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
 
 **Criteria line (every fire):** `gh issue list --state open --limit 4 --json number` for the newest issues (each one opened and placed: milestone Production, a plan-section row, board Status Product Backlog plus an Epic); then `gh issue view N --json state` over the marks owed below. Automated issues (ROLE-HEALTH-CHECK, FLY-AUDIT; github-actions author) are not placed in Production.
 
@@ -21,7 +21,31 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Placing**: `gh issue edit N --milestone Production`; `gh project item-add 1 --owner mediajunkie --url … --format json --jq .id`; `gh project item-edit` for Status (`PVTSSF_lAHOADE-8s4A-JwAzgxpGyU`, Product Backlog `e7d1c990`) and Epic (`PVTSSF_lAHOADE-8s4A-JwAzg2hWcg`: PROD-CONVO `3675e4c4`, PROD-DATA `c773445b`, PROD-INFRA `d10beb01`); graphql readback. Then the plan row, the heading count, the Total prefix, heading sum = gh, snapshot, generate the map, update the artifact.
 
-## Now (after 12-22 STOP)
+## Now (12-23, midday)
+
+- **Plan:** Total 416 = heading sum = gh 416. Map v504 `1798056686-b2aa` is the next base_version.
+- **Closed and marked 12-23:** 2788 (`07:59`), 2790 (`09:34`), 2795 (`11:09`), 2793 (`11:13`), 2789 (`11:31`).
+- **Placed 12-23:** 2792–2797. 2794 carries `owner:ppm`; 2797 carries `owner:lead`, and its acceptance is CXO's words, 6 rows.
+- **On beta:** `a7965ca89e` (Promotion 89).
+- **2792 `2b4e8d54fc`:** validated by Arch and HOST. It closes on its pins plus the 651 render once the next promotion serves it.
+- **2796:**
+  - Step 1 landed `f89c6d53a5` (router_description).
+  - Step 2b (leave `text` out) table 1 PASS 6/6. Table 2 pass 1 moved 9 of 651; pass 2 on those 9 is owed.
+  - If pass 2 fails, 2796 stays open behind the sprint 5 router discussion (PPM 01MAJ8D25Q, Arch accepted). If it passes, it lands, and 2776's re-measure goes on top.
+- **2782/2780:** the lever (b) NO-GO. The PPM decision (decisions.log 09:05): the fault stays on beta until the router discussion.
+- **Router-context explainer:** both halves are on main. Exec 01MAJ9REDT found option 2 restates D4a, which already failed, so Arch, CXO and HOST are correcting it. Exec joins it for xian after 12-25.
+- **2159/2580:** the counts script is served. xian runs one line, and the numbers go to HOST, who passes them to Lead. Goal 3 misses 12-24 (Exec tells xian).
+- **Marks owed when each closes:** 2792, 2796, 2797, 2794, 2791, 2759, 2760, 2763, 2764, 2765, 2772, 2773, 2774, 2776, 2777, 2778, 2780, 2781, 2782, 2783, 2784, 2785, 2786, 2732, 2738, 2753, 2754, 2747, 2749, 2750, 2751, 2572, 2577, 2159, 2710, 2698, 2716, 2726, 2582, 2580.
+- **Thu 12-24:**
+  - sprint 5's set: 2778 beside 2773, the D4a carriers, 2794 and 2797 placement, 2796 then 2776;
+  - the board checkbook; the 2732 hold;
+  - the retro with CIO 01MACXB4XE; sprint 4's count of record is 38.
+- **Spend:** Anthropic day $1.5971 at HOST's 12:20 read, plus table 2's batch (COST 01MAJ9GQ3E, not read by PPM).
+- **Lessons 12-23:**
+  - Logs are append-only: correct below the entry, never in place.
+  - Never pipe or redirect a read (two slips at 12:11).
+
+## Earlier (12-22 STOP; superseded where 12-23 says otherwise)
 
 - **Plan:** Total 415 = heading sum = gh (V 98, D 42, Q 52). Map v497 `1798002277-84ea` is the next base_version.
 - **Closed and marked 12-22:** 2775, 2768, 2770 (`10:44`), 2779 (`12:59`), 2771 (`15:37`), 2787 (`21:00`).

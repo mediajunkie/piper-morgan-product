@@ -2,16 +2,17 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
-## At 11:49 PST 12-23 (rewritten at each substantive fire)
+## At 13:16 PST 12-23 (rewritten at each substantive fire)
 
-- **Beta serves `a7965ca89e`** (promotion run 51408152604). **On main, not served:** 2792 (`2b4e8d54fc`), 2789 (`863d715efe`, test-only), 2796 step 1 (`f89c6d53a5`). **Promote when `scripts/promote_precheck.sh` reads READY** (it waits on CI's Tests run for the step 1 push); tell HOST at dispatch; then close 2792 on pins plus the 651 render (Arch 01MAJ46X1PVP8Q2QWKDSYP0D1M).
-- **Closed today:** 2788, 2790, 2793, 2795, 2789.
-- **2796:** step 1 landed (router-only `router_description`; `description` is what a person may be told). **Step 2 measured NO-GO** (ACTUAL 01MAJ76WRD5TDXQYE8X0Q32CPC, $0.3859): the key sentence on `create_todo` meets rows 1, 2, 3, 6 and misses row 4 (`tomorrow, add a to-do to buy milk`: router right, consent question titled `tomorrow buy milk`, nothing stored; main misroutes it to `create_reminder`) and row 5 (`add a to-do for tomorrow`: the router now always supplies a `text`, so CXO's no-title statement is lost). Nothing lands from `lead/2796-step2-create-todo-keys` (main arm `3543c7605d`, candidate `6c53c2f7a2`). **Waiting on Arch:** the next lever, and whether I file row 4 as its own issue.
-- **2776** re-measure waits on 2796.
-- **Paid runs:** today's three GOs are all spent. Any new run needs a new PLANNED and a fresh ledger read. HOST's rule: the next arm starts after HOST's ledger match is in hand. Day line after this run should read about $1.41 of $15.00 (HOST's read is the record, not this note).
-- **Counts:** Exec gave xian the one line; his output goes to HOST only; HOST passes me the 2159 and 2580 numbers. Then Arch's and HOST's rulings and one census commit (2159 step 2).
-- **Slot-fill reading** (2782, 2780) goes to xian inside the sprint 5 router discussion; nothing owed by me until then.
-- **Trees:** `../lead-2696` on `lead/2796-step2-create-todo-keys` (candidate), clean; `../lead-2732` detached at `3543c7605d`, clean. Results in scratch `r2796/` (not in the repo).
+- **Beta serves `4c0c474a65`** (promotion run 51438402159, success): carries 2792, 2789, 2796 step 1. Nothing of mine is on main unserved.
+- **Closed today:** 2788, 2790, 2793, 2795, 2789, 2792.
+- **2796:** step 2 NO-GO twice; line lever closed (Arch); open behind xian's sprint 5 router-context discussion (PPM). Branches `lead/2796-step2-create-todo-keys` and `lead/2796-step2b-leave-text-out` are the record; nothing lands from them.
+- **2776:** description lever closed on this morning's record, no rerun (Arch 01MAJC4BPAKKRNKCFMT7ZDK2SE); open behind the same discussion.
+- **2797** (date-first to-do): part (a) traced on the issue. The consent question comes from `classify_framing` reading a leading date word as `ambiguous`; the title `tomorrow buy milk` from `create_todo_write_ask`'s `consume_due=False` (2524). **Waiting on Arch (lever, bound values) and CXO (words): 01MAJC67F12QJFE22QW14YKG6P.** I recommended the question carrying and binding the date.
+- **Paid runs:** all of today's GOs are spent and closed. Anthropic day $5.5098 of $15.00 at HOST's 13:08 PT read. Any new run needs a new PLANNED; the next arm starts only after HOST's ledger match.
+- **Counts:** xian's output goes to HOST only; HOST passes me the 2159 and 2580 numbers; then one census commit (2159 step 2).
+- **Sprint 5 (from 12-25):** the router-context page for xian is `docs/internal/planning/router-context-one-page-2026-12-23.md` (Exec). Slot-fill reading (2782, 2780), 2796 and 2776 wait on it.
+- **Trees:** `../lead-2696` on `lead/2796-step2b-leave-text-out` at `daa1794184`, clean; `../lead-2732` detached at `3543c7605d`, clean. Both are free to reuse. Results in scratch `r2796/` and `r2796b/` (not in the repo).
 
 ## At STOP 12-22, written 21:47 PST: tomorrow's order (read this first)
 
