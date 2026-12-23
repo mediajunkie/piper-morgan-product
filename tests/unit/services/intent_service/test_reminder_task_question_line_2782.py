@@ -230,3 +230,26 @@ def test_three_carriers_pass_a_line_and_each_builds_it_from_its_own_record():
         if "pending_offer_summary=_" in path.read_text()
     )
     assert passing == ["drafted_issue.py", "todo_handlers.py"]
+
+
+def test_the_catalog_says_what_the_line_means_for_create_reminder():
+    """Lever (b) (Arch, mail 01MAGPXBEHXVVR1NWP14Z8B324): the catalog, not the
+    session-state line, teaches the router that a reply to the open task question is
+    the reminder's text. The sentence names the line's own words, so the two cannot
+    drift apart; the line stays data."""
+    from services.intent_service import todo_handlers as th
+    from services.intent_service.inversion_router import derive_routing_grammar
+    from services.intent_service.workflow_entries import register_default_workflows
+
+    register_default_workflows()
+    ops = {op.name: op for op in derive_routing_grammar().operations}
+    described = ops["create_reminder"].description
+    assert th._TASK_QUESTION_WAITING in described
+    assert "unless it is plainly another request" in described
+    # The line is the record's summary and the waiting words: no instruction in it.
+    line = th._task_question_summary({"pending_action": {"summary": "set a reminder"}})
+    assert line == f"set a reminder; {th._TASK_QUESTION_WAITING}"
+    # No other operation's description names the line.
+    assert [n for n, op in ops.items() if th._TASK_QUESTION_WAITING in op.description] == [
+        "create_reminder"
+    ]

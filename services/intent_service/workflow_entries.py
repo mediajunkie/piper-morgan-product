@@ -3474,7 +3474,17 @@ def register_default_workflows() -> None:
         entry_point=run_todo_query_workflow,
         effect=EffectClass.WRITE,
         outwardness=Outwardness.PRIVATE,
-        description="Create-reminder via action dispatch (#1560)",
+        # Issue 2782, lever (b) (Arch, mail 01MAGPXBEHXVVR1NWP14Z8B324): the catalog
+        # teaches the router what the session-state line means for this operation.
+        # The line itself ("- pending offer: set a reminder; waiting for what the
+        # reminder should say") stays data, with no instruction around it (ADR-078
+        # D4a). The registry marker "(#1560)" is dropped from the text: the noise
+        # filter strips it only at the end of a description.
+        description=(
+            "Create-reminder. When the session state shows a pending offer waiting "
+            "for what the reminder should say, the person's reply is that reminder's "
+            "text, unless it is plainly another request"
+        ),
         requires_context=["intent", "intent_service"],
         action_triggered=True,
         write_ask=_words.create_reminder_write_ask,  # #2304

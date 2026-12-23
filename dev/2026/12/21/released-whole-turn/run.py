@@ -237,6 +237,14 @@ ROWS = [
     ("reminder-task/to-send-the-invoice", "reminder task", "to send the invoice"),
     ("reminder-task/moms-birthday", "reminder task", "mom's birthday"),
     ("reminder-task/never-mind", "reminder task", "never mind"),
+    # CXO's row (mail 01MAGP1SYZT90M5CB9MBX0KRPT): the re-ask's own example, typed as
+    # the answer to the re-ask. The lead-up asks the task question, misses once and is
+    # asked again with the example in the reply; the measured turn types that example.
+    (
+        "reminder-task-reasked/review-the-beta-notes",
+        "reminder task reasked",
+        "review the beta notes",
+    ),
     # Issue 2788 (Arch, mail 01MAGCM9HAB6V2QEBD73G9DPK2): the served sentence and its
     # neighbour, fresh. The record's router arguments say which key holds the date.
     (
@@ -367,7 +375,7 @@ DRY_ANSWERS = {
         {"targets": ["name:domain"], "exclude": ["name:renew the domain"]},
     ),
 }
-REMINDER_KINDS = ("reminder time", "fresh reminder", "reminder task")
+REMINDER_KINDS = ("reminder time", "fresh reminder", "reminder task", "reminder task reasked")
 rows = [r for r in ROWS if not args.row or r[0] in args.row]
 if args.row and len(rows) != len(set(args.row)):
     parser.error(f"unknown row; the rows are: {', '.join(r[0] for r in ROWS)}")
@@ -509,6 +517,8 @@ class _Switch:
         self.selector_calls = 0
         self.reused_readings = 0
         self.in_claims = 0
+        self.provider_calls = []
+        self.consults = []
 
     def reset(self):
         self.live = False
@@ -519,6 +529,12 @@ class _Switch:
         self.selector_calls = 0
         self.reused_readings = 0
         self.in_claims = 0
+        # Every call that reaches a provider in this sample, lead-up turns included,
+        # each marked (HOST 01MAHNQVM9MZJ7C3FCED1XV5GR, Arch 01MAHPVEFR4KNJ6428ZW51596S:
+        # count the boundary check, do not stub it; mark the lead-up's calls).
+        self.provider_calls = []
+        # Each armed-turn consult's decision, with its reason.
+        self.consults = []
 
 
 def _caller():
@@ -544,6 +560,48 @@ def _label(switch):
 def _install(switch, service):
     from services.intent_service import conversational_floor as cf
     from services.intent_service import inversion_router as ir
+
+    # Every provider call, by task type. ``_complete_raw`` is the one path to a provider
+    # (``complete`` wraps it with the output filter, whose retry calls it again). A
+    # dry run builds no model service, so it records none.
+    from services.llm.clients import LLMClient
+
+    real_raw = LLMClient._complete_raw
+
+    async def _raw(self, task_type, *a, **kw):
+        call = {"task_type": task_type, "lead_up": not switch.live, "result": "raised"}
+        switch.provider_calls.append(call)
+        try:
+            out = await real_raw(self, task_type, *a, **kw)
+        except Exception as exc:
+            # The class only: a provider's message can carry request detail.
+            call["result"] = f"raised {type(exc).__name__}"
+            raise
+        call["result"] = "returned"
+        return out
+
+    LLMClient._complete_raw = _raw
+
+    # The armed-turn consult's decision and its reason. Carriers import the function
+    # inside their own functions, so replacing the module's name reaches them.
+    from services.intent_service import armed_turn_consult as atc
+
+    real_consult = atc.classify_armed_reply
+
+    async def _consult(*a, **kw):
+        decision = await real_consult(*a, **kw)
+        switch.consults.append(
+            {
+                "lead_up": not switch.live,
+                "outcome": getattr(decision.outcome, "name", str(decision.outcome)),
+                "operation": decision.operation,
+                "confidence": decision.confidence,
+                "reason": decision.reason,
+            }
+        )
+        return decision
+
+    atc.classify_armed_reply = _consult
 
     real_route = ir.route
 
@@ -754,9 +812,16 @@ async def _lead_up(kind, switch, service, sid, store=None):
         armed = service.workflow_offer_service.peek_pending_offer(sid, user_id=USER)
         armed_kind = ((armed or {}).get("pending_action") or {}).get("kind")
         assert armed_kind == tq.TODO_TITLE_QUESTION_KIND, armed_kind
-    elif kind == "reminder task":
+    elif kind in ("reminder task", "reminder task reasked"):
         asked = await say("remind me", "create_reminder")
         assert asked.startswith("I didn't catch what you'd like to be reminded about."), asked
+        if kind.endswith("reasked"):
+            # A tree where a plain "none" still binds the reply as the task (main,
+            # before issue 2782's change) cannot reach this state: the row is for a
+            # candidate that asks again.
+            again = await miss("hmm, let me think")
+            assert "for example: 'review the beta notes'" in again, again
+            assert store is None or store.writes == [], store.writes
     elif kind == "reminder time":
         asked = await say("remind me to review the beta notes at 25:99", "create_reminder")
         assert "When should I remind you?" in asked, asked
@@ -979,6 +1044,8 @@ async def _run(out_dir):
         out_dir.mkdir(parents=True, exist_ok=True)
         fh = (out_dir / "whole-turn.jsonl").open("a")
     tally = collections.defaultdict(collections.Counter)
+    calls_by_task = collections.defaultdict(collections.Counter)
+    reasons = collections.defaultdict(collections.Counter)
     for sample in range(1, args.samples + 1):
         for key, kind, message in rows:
             store = _Store(kind)
@@ -1057,6 +1124,25 @@ async def _run(out_dir):
                 + switch.classifier_calls
                 + switch.selector_calls
             )
+            # Calls that reached a provider, by task type: the measured turn's and
+            # the lead-up's apart. The step counts above count code steps; a step
+            # answered without a provider call (a cache, a short-circuit) shows as
+            # a step with no call of its task type here.
+            measured = collections.Counter(
+                f"{c['task_type']} ({c['result']})"
+                for c in switch.provider_calls
+                if not c["lead_up"]
+            )
+            lead_up = collections.Counter(
+                f"{c['task_type']} ({c['result']})" for c in switch.provider_calls if c["lead_up"]
+            )
+            for task_type, count in measured.items():
+                calls_by_task[key][task_type] += count
+            for task_type, count in lead_up.items():
+                calls_by_task[key][f"lead-up:{task_type}"] += count
+            for c in switch.consults:
+                if not c["lead_up"]:
+                    reasons[key][f"{c['outcome']}:{c['operation']}:{c['reason']}"] += 1
             if fh is not None:
                 fh.write(
                     json.dumps(
@@ -1075,6 +1161,8 @@ async def _run(out_dir):
                             "floor_calls": switch.floor_calls,
                             "classifier_calls": switch.classifier_calls,
                             "selector_calls": switch.selector_calls,
+                            "provider_calls": switch.provider_calls,
+                            "consults": switch.consults,
                             "category": data.get("category"),
                             "action": data.get("action"),
                             "floor_hit": bool(data.get("floor_hit")),
@@ -1100,6 +1188,10 @@ async def _run(out_dir):
             f"{label}: {key} | {cells} | model calls: {calls}"
             f" | router read twice: {both}, the two reads differ: {differ}"
         )
+        by_task = "; ".join(f"{t} x{n}" for t, n in sorted(calls_by_task[key].items()))
+        said = "; ".join(f"[{r}] x{n}" for r, n in reasons[key].most_common())
+        print(f"  provider calls: {by_task or 'none'}")
+        print(f"  consult (outcome:operation:reason): {said or 'none'}")
 
 
 turns = len(rows) * args.samples
