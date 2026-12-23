@@ -2,6 +2,17 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
+## State on 12-22, evening, written 19:12 PST (supersedes every block below where they differ)
+
+- **Beta serves `71f3b29ec1`** (Promotion 85, run 51223325328, on xian's word in session). It carries 2773's narrow step and 2785.
+- **Served reads on it (Web 01MAGAEA7Z4C1ATCJAY05BQ2AW):** 2773 steps 1 and 3 PASS (CXO); the example sentence lost its date (issue 2788). 2785 could not be read: its code is not reachable on beta until `clear_todos` is in the live set (2750, waiting on 2778). Order (PPM): 2778, 2750 rerun and flip, 2785's served read.
+- **2786: LANDED `03ea70f4b9`** (Arch validated, HOST clean). Not served. Row 1 in the 2750 rerun; a served `thanks, that's helpful` read after the next promotion. Issue 2789 filed (the 2219 test leak).
+- **2787 (plural-noun clear offered the whole list; the served fault):** built on `lead/2787-plural-named-clear` in `../lead-2696`, commit `93256dc89c`, main merged in (`55698f2c93`). 45 pins pass; 55 clear-flow files and enforcement 2296 passed; mypy gate 0. Full suite was running when this was written. Next: push the branch, send the review ask (draft in the scratchpad as `review2787.md`; it carries the finding that `mark them done` is applied at once on this road), HOST's diff read, one squash with `Arch-Review:`, then promote and Web's served read (first owed).
+- **2788 (lost date; Arch ruled 01MAGCM9HAB6V2QEBD73G9DPK2):** build the key alias (`due`, `when`, `due_date`, one shared reader), CXO's line for an unreadable date, pins through `process_intent` with each key. A real router read of two sentences, 6 each, is folded into the next PLANNED with the bar set before the run (the date under one of the three keys, 6 of 6 each). A word under no key is a router-side fix, never read from the message.
+- **2782 with 2780 (D4a carrier 1):** branch `lead/2782-task-question-line` in `../lead-2732`, UNCOMMITTED: handler change, stubs in four test files, new pin file (12 pass), consult docstring, six harness rows. Ten task-question files 235 pass; mypy gate 0. Not yet: routing doc, full suite, dry run, PLANNED (with 2788's read and 2776's re-measure), HOST's GO. Question open for CXO and Arch: on `none` it asks again; should it release instead?
+- **Lessons today:** read a control arm's replies as a record of what beta serves, not only as a baseline. Before asking Web for a served read, check the fix's code is reachable on the road beta serves. An example sentence in a reply is read by the real router before it ships.
+- **Paid queue (one at a time, each its own PLANNED and GO):** the 2782 carrier run (with 2788's read), 2778, then 2759 candidate A, 2774, 2777, 2781, 2772.
+
 ## State on 12-22, early afternoon (supersedes the midday block below where they differ)
 
 - Beta serves `be042c3278` (Promotion 84, recorded by HOST). 2770 and 2779 are CLOSED.
