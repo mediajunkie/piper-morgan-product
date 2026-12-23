@@ -8629,14 +8629,6 @@ class TestLogNeverSlicesUserText2059:
             1,
             "`labels` is a list of integers, the line numbers the person was shown; the name is flagged because another function trims a list of the same name",
         ),
-        "services/intent_service/list_consult.py::consult_on_clarify::<slice>": (
-            1,
-            "`repair_error[:200]` is the router validator's own error string for a rejected second reply (Arch's 2318 field); it names the rule that failed",
-        ),
-        "services/intent_service/project_consult.py::consult_projects_on_clarify::<slice>": (
-            1,
-            "`repair_error[:200]` is the router validator's own error string for a rejected second reply (Arch's 2318 field); it names the rule that failed",
-        ),
         "services/intent_service/todo_handlers.py::TodoIntentHandlers.handle_complete_todo_targets::<slice>": (
             1,
             "the call writes `str(picked[0].id)`, a row id; `picked` is flagged because another function assigns the same name from a list slice",
@@ -8943,8 +8935,8 @@ class TestLogNeverSlicesUserText2059:
             assert key.endswith("::<slice>"), key
             assert len(by_key.get(key, [])) == count, f"stale or grown: {key}"
             assert len(reason) > 40, key
-        assert len(self.SLICE_ALLOW) == 18, "SLICE_ALLOW changed: reason each entry"
-        assert sum(count for count, _ in self.SLICE_ALLOW.values()) == 24
+        assert len(self.SLICE_ALLOW) == 16, "SLICE_ALLOW changed: reason each entry"
+        assert sum(count for count, _ in self.SLICE_ALLOW.values()) == 22
         assert not set(self.SLICE_ALLOW) & set(self.ALLOW_SITES)
 
     def test_the_shape_rule_does_not_go_by_name_2800(self):

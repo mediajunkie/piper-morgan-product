@@ -27,6 +27,18 @@ import structlog
 
 logger = structlog.get_logger(__name__)
 
+
+def _repair_preview(second: Any) -> Any:
+    """Issue 2800 (Arch, 2026-12-23): the validator's error for a rejected second
+    reply can quote a value the model returned, so the log field goes through the
+    helper: a digest by default, the first 200 characters with the knob on. None
+    when there was no repair error."""
+    from services.utils.utterance_log import utterance_preview
+
+    error = getattr(second, "repair_error", None)
+    return utterance_preview(error, 200) if error else None
+
+
 # The list family's ops by list kind (D5: complete_todo and delete_todo serve both).
 D5_FAMILY = {
     "todos": frozenset({"complete_todo", "delete_todo"}),
@@ -168,7 +180,7 @@ async def consult_on_clarify(
         # repair retry, and what served it. No message text.
         llm_calls=getattr(second, "llm_calls", None),
         repair_attempted=getattr(second, "repair_attempted", None),
-        repair_error=(getattr(second, "repair_error", None) or "")[:200] or None,
+        repair_error=_repair_preview(second),
         served_provider=getattr(second, "served_provider", None),
         served_model=getattr(second, "served_model", None),
         output_tokens=(getattr(second, "usage", None) or {}).get("output_tokens"),

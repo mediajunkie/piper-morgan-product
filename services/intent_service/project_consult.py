@@ -79,6 +79,7 @@ from typing import Any, Awaitable, Callable, List, Optional, Sequence
 import structlog
 
 from services.intent_service import todo_project_attach as _attach
+from services.intent_service.list_consult import _repair_preview
 
 logger = structlog.get_logger(__name__)
 
@@ -296,7 +297,7 @@ async def consult_projects_on_clarify(
         ),
         llm_calls=getattr(second, "llm_calls", None),
         repair_attempted=getattr(second, "repair_attempted", None),
-        repair_error=(getattr(second, "repair_error", None) or "")[:200] or None,
+        repair_error=_repair_preview(second),
         served_provider=getattr(second, "served_provider", None),
         served_model=getattr(second, "served_model", None),
         output_tokens=(getattr(second, "usage", None) or {}).get("output_tokens"),
