@@ -75,6 +75,13 @@ That is the case for trying option 2 below: a reading that isn't a catalog choic
 3. **A bounded slice of earlier turns.**
    - This is the widest change: a new store and read of what a person typed, sent to the provider (custody), more tokens on every message, and the whole corpus re-measured.
 
+4. **A per-operation reading of a request's details (added 12-23, Exec 01MAJCNQ9Y).**
+   - The router only chooses the operation. For an operation that takes details, a second small model call is given only that operation's fields (for a to-do, `text` and `due`) and the message. Code then checks and parses them as now.
+   - It is aimed at ordinary first messages, which options 1 to 3 don't reach: 2796 (the dentist to-do's date) and 2776 (`at 25:99`).
+   - **Why:** each of today's three catalog lines that fixed one operation's details also steadily moved other operations' readings; in 2796 step 2b, 8 of 9 moves were confirmed, mostly 6 against 0. A per-operation reading never reaches the router's choice.
+   - **Cost:** one more call on the turns that use it, and a new outbound call shape that HOST reads fresh.
+   - It is unbuilt and unmeasured. Whether any of today's pipeline already reads per operation hasn't been traced.
+
 **What stays fixed whichever is chosen:** the router never decides a write on uncertain meaning, and code keeps the permission (ADR-080).
 
 ## Fields that reach the provider (HOST's table, from source, 01MAJABJE7)
