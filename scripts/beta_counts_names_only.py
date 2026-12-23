@@ -42,6 +42,24 @@ Counts:
   next spends), one row per provider and model, so this can exceed ``users.rows``. The table
   and a number; no provider, model, amount or owner is selected.
 
+The export counts (issue 2159 step 2; Exec, 12-23, so xian runs one line and not twenty). The
+export leaves a JSON column out until a count from beta says what its rows hold:
+- ``<table>.rows`` and ``<table>.<column>.set``: how many rows the table has, and how many hold
+  something in the column other than null and the empty value (``EXPORT_SET_FIELDS`` names the
+  empty value of each). A number only.
+- ``<table>.<column>.kind_and_length``: for an encrypted JSON column, how many rows hold each
+  JSON kind at each length in characters. An encrypted value is stored as one JSON string, so
+  the shortest lengths are the empty values and anything that is not a string was stored before
+  encryption. The kind is one of six fixed JSON words and the length is a number; no value, row
+  id or owner is selected. At most 25 lines per column, shortest first; the rest read as one
+  line with their number of rows.
+- ``<table>.<column>.key``: which key names the column's objects hold, with the number of rows.
+  A key name can hold a person's word, so one prints as itself only if code names it: it is in
+  the export's own list of kept keys for that column (``services/account_data``), or, for the
+  inner keys under ``users.preferences.upm``, it is one of the preference manager's key
+  constants. Every other key name is counted on one ``<other>`` line with how many distinct
+  names it stands for, and is never printed. Key names only: no value is selected.
+
 Each count stands alone: an error prints ``<name>: error <class>`` and the rest still run.
 """
 
@@ -206,6 +224,193 @@ QUERIES += [
     )
     for table, column in MARKUP_FIELDS
 ]
+# --- Issue 2159, export step 2: what the JSON columns the export leaves out hold on beta ---------
+# Exec, 12-23 (01MAHKJ2X9WFHMAHRNJBXJACTA): the lines of the hand-run card, as counts here.
+EXPORT_ROW_TABLES = [
+    "todo_items",
+    "insights",
+    "feedback",
+    "connector_bindings",
+    "lists",
+    "conversation_links",
+    "knowledge_nodes",
+    "knowledge_edges",
+]
+_OBJECT = ("{}", "null")
+_LIST = ("[]", "null")
+_EITHER = ("[]", "{}", "null")
+# (table, column, the values that count as empty). feedback.conversation_context has its own
+# line above (2622). A JSON column is cast to jsonb so one comparison serves both column types.
+EXPORT_SET_FIELDS = [
+    ("todo_items", "external_refs", _OBJECT),
+    ("todo_items", "list_metadata", _OBJECT),
+    ("todo_items", "tags", _LIST),
+    ("todo_items", "related_todos", _LIST),
+    ("lists", "shared_with", _EITHER),
+    ("lists", "metadata", _OBJECT),
+    ("projects", "shared_with", _EITHER),
+    ("feedback", "categories", _EITHER),
+    ("feedback", "tags", _EITHER),
+    ("connector_bindings", "capability_profile", _OBJECT),
+    ("conversation_links", "additional_types", _LIST),
+    ("knowledge_edges", "node_metadata", _OBJECT),
+]
+
+
+def _set_sql(table: str, column: str, empties: tuple[str, ...]) -> str:
+    listed = ", ".join(f"'{e}'::jsonb" for e in empties)
+    return (
+        f'SELECT count(*) FROM {table} WHERE "{column}" IS NOT NULL '
+        f'AND "{column}"::jsonb NOT IN ({listed})'
+    )
+
+
+QUERIES += [(f"{table}.rows", f"SELECT count(*) FROM {table}") for table in EXPORT_ROW_TABLES]
+QUERIES += [
+    (f"{table}.{column}.set", _set_sql(table, column, empties))
+    for table, column, empties in EXPORT_SET_FIELDS
+]
+
+# Encrypted JSON columns: the kind and the length of what is stored, never the value.
+KIND_AND_LENGTH_FIELDS = [
+    ("conversation_turns", "entities"),
+    ("conversation_turns", "references"),
+    ("conversation_turns", "context_used"),
+    ("conversation_turns", "metadata"),
+    ("standup_conversations", "turns"),
+]
+JSON_KINDS = frozenset({"object", "array", "string", "number", "boolean", "null"})
+MAX_GROUP_LINES = 25
+
+
+def kind_and_length_sql(table: str, column: str) -> str:
+    """Three numbers-or-kinds per group: the JSON kind, the length in characters, the rows."""
+    return (
+        f'SELECT jsonb_typeof("{column}"::jsonb), length("{column}"::jsonb #>> \'{{}}\'), '
+        f"count(*) FROM {table} GROUP BY 1, 2 ORDER BY 1, 2"
+    )
+
+
+def kind_and_length_lines(name: str, rows) -> list[str]:
+    """One line per kind and length, shortest first; capped, with the remainder said in rows."""
+    shown: list[tuple[str, int, int]] = []
+    for kind, length, n in rows:
+        if kind is None:
+            word = "no_value"  # the column is null in these rows
+        else:
+            word = kind if kind in JSON_KINDS else "<other>"
+        shown.append((word, -1 if length is None else int(length), int(n)))
+    shown.sort()
+    lines = [
+        f"{name}: {word} x{n}" if length < 0 else f"{name}: {word} len={length} x{n}"
+        for word, length, n in shown[:MAX_GROUP_LINES]
+    ]
+    rest = shown[MAX_GROUP_LINES:]
+    if rest:
+        lines.append(f"{name}: ...and {len(rest)} more lengths, {sum(n for _, _, n in rest)} rows")
+    return lines
+
+
+# Key names: (name printed, table, the jsonb expression whose keys are counted, where the
+# known key names come from). A key name is a label, not a value, but a label can be a
+# person's word, so only a name code itself uses is printed (HOST's known-words rule, 12-11).
+KEY_NAME_FIELDS = [
+    (
+        "connector_configs.config",
+        "connector_configs",
+        "config::jsonb",
+        ("connector_configs", "config"),
+    ),
+    (
+        "personalization_contexts.context",
+        "personalization_contexts",
+        "context::jsonb",
+        ("personalization_contexts", "context"),
+    ),
+    ("users.preferences", "users", "preferences::jsonb", ("users", "preferences")),
+    (
+        "knowledge_nodes.node_metadata",
+        "knowledge_nodes",
+        "node_metadata::jsonb",
+        ("knowledge_nodes", "node_metadata"),
+    ),
+    ("users.preferences.upm", "users", "preferences::jsonb -> 'upm'", "upm"),
+]
+
+
+def key_names_sql(table: str, expression: str) -> str:
+    """The key names of the column's objects and the rows holding each. No value is selected."""
+    return (
+        f"SELECT k, count(*) FROM {table}, LATERAL jsonb_object_keys(CASE WHEN "
+        f"jsonb_typeof({expression}) = 'object' THEN {expression} ELSE '{{}}'::jsonb END) "
+        "AS k GROUP BY k"
+    )
+
+
+def known_key_names(source) -> frozenset[str]:
+    """The key names code itself uses for one column: the only ones that may print.
+
+    ``(table, column)``: the export's list of kept keys for that column. ``"upm"``: the
+    preference manager's key constants (its upper-case module names holding a string).
+    """
+    if source == "upm":
+        import services.domain.user_preference_manager as upm
+
+        return frozenset(
+            value
+            for constant, value in vars(upm).items()
+            if constant.isupper() and not constant.startswith("_") and isinstance(value, str)
+        )
+    from services.account_data.owner_inventory import EXPORT
+
+    table, column = source
+    return frozenset(key for col, keys in EXPORT[table].json_keys if col == column for key in keys)
+
+
+def key_name_lines(name: str, rows, known: frozenset[str]) -> list[str]:
+    """A known key name with its rows; every other name on one ``<other>`` line, never printed."""
+    printed: dict[str, int] = {}
+    other_rows = 0
+    other_names = 0
+    for key, n in rows:
+        if str(key) in known:
+            printed[str(key)] = printed.get(str(key), 0) + int(n)
+        else:
+            other_rows += int(n)
+            other_names += 1
+    lines = [f"{name}.key: {key} x{n}" for key, n in sorted(printed.items())]
+    if len(lines) > MAX_GROUP_LINES:
+        rest = len(lines) - MAX_GROUP_LINES
+        lines = lines[:MAX_GROUP_LINES] + [f"{name}.key: ...and {rest} more known names"]
+    if other_names:
+        lines.append(f"{name}.key: <other> x{other_rows} ({other_names} distinct)")
+    if not lines:
+        lines.append(f"{name}.key: none")
+    return lines
+
+
+async def export_group_lines(conn) -> list[str]:
+    """The grouped export counts, each standing alone: an error reads as its class only."""
+    lines: list[str] = []
+    for table, column in KIND_AND_LENGTH_FIELDS:
+        name = f"{table}.{column}.kind_and_length"
+        try:
+            rows = (await conn.execute(text(kind_and_length_sql(table, column)))).fetchall()
+            lines += kind_and_length_lines(name, rows)
+        except Exception as exc:  # the class only
+            lines.append(f"{name}: error {type(exc).__name__}")
+            await conn.rollback()
+    for name, table, expression, source in KEY_NAME_FIELDS:
+        try:
+            known = known_key_names(source)
+            rows = (await conn.execute(text(key_names_sql(table, expression)))).fetchall()
+            lines += key_name_lines(name, rows, known)
+        except Exception as exc:  # the class only
+            lines.append(f"{name}.key: error {type(exc).__name__}")
+            await conn.rollback()
+    return lines
+
+
 STORAGE_PATHS = "SELECT storage_path FROM uploaded_files WHERE storage_path IS NOT NULL"
 CLIENT_NAMES = "SELECT client_name FROM mcp_oauth_clients WHERE client_name IS NOT NULL"
 
@@ -298,6 +503,8 @@ async def _main() -> int:
                 print(f"{name}: {n}")
             for name, n in (await oldest_row_ages(conn)).items():
                 print(f"{name}: {n}")
+            for line in await export_group_lines(conn):
+                print(line)
             try:
                 rows = (await conn.execute(text(CREDENTIAL_NAMES))).fetchall()
                 for line in masked_name_lines([r[0] for r in rows]):

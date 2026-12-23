@@ -392,3 +392,162 @@ async def test_an_empty_table_reads_none_and_a_failed_query_reads_its_class_only
     name = OLDEST_ROW_AGES[0][0]
     assert (await mod.oldest_row_ages(_Conn(False)))[name] == "none"
     assert (await mod.oldest_row_ages(_Conn(True)))[name] == "error RuntimeError"
+
+
+# --- the export counts (issue 2159 step 2; Exec, 12-23) ---------------------------------------
+
+_WRITES = r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE)\b"
+_LINE = re.compile(
+    r"^[a-z_.]+: ("
+    r"(object|array|string|number|boolean|null|no_value|<other>)( len=\d+)? x\d+"
+    r"|\.\.\.and \d+ more lengths, \d+ rows"
+    r"|none"
+    r"|\.\.\.and \d+ more known names"
+    r"|<other> x\d+ \(\d+ distinct\)"
+    r"|[A-Za-z_ ]+ x\d+"
+    r")$"
+)
+
+
+def test_the_export_counts_cover_the_listed_tables_and_columns():
+    from scripts.beta_counts_names_only import EXPORT_ROW_TABLES, EXPORT_SET_FIELDS
+
+    names = {name for name, _ in QUERIES}
+    assert {f"{t}.rows" for t in EXPORT_ROW_TABLES} <= names
+    assert {f"{t}.{c}.set" for t, c, _ in EXPORT_SET_FIELDS} <= names
+    assert len(EXPORT_ROW_TABLES) == 8 and len(EXPORT_SET_FIELDS) == 12
+    assert len(names) == len(QUERIES)  # no name printed twice
+
+
+def test_a_grouped_export_query_selects_a_kind_a_length_or_a_key_name_and_no_value():
+    from scripts.beta_counts_names_only import (
+        KEY_NAME_FIELDS,
+        KIND_AND_LENGTH_FIELDS,
+        key_names_sql,
+        kind_and_length_sql,
+    )
+
+    assert len(KIND_AND_LENGTH_FIELDS) == 5 and len(KEY_NAME_FIELDS) == 5
+    for table, column in KIND_AND_LENGTH_FIELDS:
+        sql = kind_and_length_sql(table, column)
+        assert sql.startswith(
+            f'SELECT jsonb_typeof("{column}"::jsonb), length("{column}"::jsonb #>> \'{{}}\'), '
+            f"count(*) FROM {table} GROUP BY"
+        ), sql
+        assert sql.upper().count("SELECT") == 1 and not re.search(_WRITES, sql.upper())
+    for _name, table, expression, _source in KEY_NAME_FIELDS:
+        sql = key_names_sql(table, expression)
+        assert sql.startswith(f"SELECT k, count(*) FROM {table}, LATERAL jsonb_object_keys(")
+        assert sql.upper().count("SELECT") == 1 and not re.search(_WRITES, sql.upper())
+        assert "->>" not in sql and "jsonb_each" not in sql  # a key name, never its value
+
+
+def test_kind_and_length_lines_print_fixed_words_and_numbers_and_cap():
+    from scripts.beta_counts_names_only import MAX_GROUP_LINES, kind_and_length_lines
+
+    rows = [("string", 80, 3), ("array", 2, 7), (None, None, 4), ("surprise", 9, 1)]
+    assert kind_and_length_lines("t.c.kind_and_length", rows) == [
+        "t.c.kind_and_length: <other> len=9 x1",
+        "t.c.kind_and_length: array len=2 x7",
+        "t.c.kind_and_length: no_value x4",
+        "t.c.kind_and_length: string len=80 x3",
+    ]
+    many = [("string", n, 2) for n in range(100, 140)]
+    lines = kind_and_length_lines("t.c.kind_and_length", many)
+    assert len(lines) == MAX_GROUP_LINES + 1
+    assert lines[0] == "t.c.kind_and_length: string len=100 x2"  # shortest first
+    assert lines[-1] == "t.c.kind_and_length: ...and 15 more lengths, 30 rows"
+    assert all(_LINE.match(line) for line in lines)
+
+
+def test_a_key_name_code_does_not_use_never_prints():
+    from scripts.beta_counts_names_only import key_name_lines
+
+    known = frozenset({"timezone", "upm"})
+    rows = [("timezone", 5), ("upm", 9), ("Dana Whitfield", 1), ("dana@example.invalid", 2)]
+    lines = key_name_lines("users.preferences", rows, known)
+    assert lines == [
+        "users.preferences.key: timezone x5",
+        "users.preferences.key: upm x9",
+        "users.preferences.key: <other> x3 (2 distinct)",
+    ]
+    assert "Dana" not in "".join(lines) and "example" not in "".join(lines)
+    assert key_name_lines("users.preferences", [], known) == ["users.preferences.key: none"]
+
+
+def test_the_known_key_names_come_from_code_and_nowhere_else():
+    import services.domain.user_preference_manager as upm
+    from scripts.beta_counts_names_only import KEY_NAME_FIELDS, known_key_names
+    from services.account_data.owner_inventory import EXPORT
+
+    for _name, _table, _expression, source in KEY_NAME_FIELDS:
+        known = known_key_names(source)
+        assert known, source
+        if source == "upm":
+            assert known == {v for k, v in vars(upm).items() if k.isupper() and isinstance(v, str)}
+            assert upm.LEARNING_ENABLED in known
+        else:
+            table, column = source
+            assert known == set(dict(EXPORT[table].json_keys)[column])
+
+
+async def test_the_grouped_export_lines_run_on_postgres_and_print_no_stored_word(db_session):
+    """A stored key name code does not use (here a made-up person's name) is counted and never
+    printed, at the top level and under ``upm``; no line is an error; every line has the shape."""
+    import uuid
+
+    from scripts.beta_counts_names_only import export_group_lines
+    from services.auth.password_service import PasswordService
+    from services.database.models import User
+
+    try:
+        username = f"ex2159_{uuid.uuid4().hex[:10]}"
+        db_session.add(
+            User(
+                id=uuid.uuid4(),
+                username=username,
+                email=f"{username}@test.invalid",
+                password_hash=PasswordService().hash_password("Xx-test-pass-1!"),
+                is_active=True,
+                preferences={
+                    "timezone": "Europe/Lisbon",
+                    "Marisol Okafor": 1,
+                    "upm": {"learning_enabled": True, "okafor_project_notes": "x"},
+                },
+            )
+        )
+        await db_session.flush()
+        lines = await export_group_lines(await db_session.connection())
+    finally:
+        await db_session.rollback()
+
+    joined = "\n".join(lines)
+    assert "error" not in joined, joined
+    assert all(_LINE.match(line) for line in lines), [x for x in lines if not _LINE.match(x)]
+    for word in ("Marisol", "Okafor", "okafor", "Lisbon"):
+        assert word not in joined
+    assert any(re.match(r"users\.preferences\.key: timezone x\d+$", x) for x in lines)
+    assert any(re.match(r"users\.preferences\.upm\.key: learning_enabled x\d+$", x) for x in lines)
+    assert any(
+        re.match(r"users\.preferences\.key: <other> x\d+ \(\d+ distinct\)$", x) for x in lines
+    )
+    assert any(
+        re.match(r"users\.preferences\.upm\.key: <other> x\d+ \(\d+ distinct\)$", x) for x in lines
+    )
+    names = {x.split(": ")[0] for x in lines}
+    assert len(names) == 10  # five kind-and-length columns, five key-name columns
+
+
+async def test_a_failed_grouped_query_reads_its_class_only():
+    from scripts.beta_counts_names_only import export_group_lines
+
+    class _Conn:
+        async def execute(self, _sql):
+            raise RuntimeError("a message that could echo a value")
+
+        async def rollback(self):
+            return None
+
+    lines = await export_group_lines(_Conn())
+    assert len(lines) == 10
+    assert all(line.endswith(": error RuntimeError") for line in lines)
