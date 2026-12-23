@@ -24,6 +24,10 @@
 - **Team, open:** 2763, spend questions (CXO); 2766, briefings to describe mail v4 (HOST tracks). CLAUDE.md brief line: add a fetch-failure fallback the next time it's touched (27 B under the cap).
 - **Done with xian 12-21 (decisions.log; don't re-ask):** no counsel budget; credits added; 12-30 title "Tested on the Boss"; OpenAI key limit $40; brief by URL; 2267 PASS; 2473 Alpha stays home; client name armed; 2439 he writes it; 2063 answers live; **private invitations may widen, US only, by name, xian sends** (HOST 01MAD4T0AC).
 
+- **Cards feed (from 12-23):** `dev/active/exec-attention-cards.json`, one ask per card, for Janus's rollup, which is where xian answers. Format: designinproduct `docs/conventions/attention-cards.md`. **Update it with every rollup change that adds, answers or changes an ask.** Keep an id until it's answered; a new ask gets a new id. His clicks reach me as Janus's v3 memos.
+- **Brief pointer:** CIO is to drop it from the SessionStart hook and `check-staleness.py` (01MAJFYE0M5Q4C22ZBNZBVNR7C). When it lands, tell Janus that Piper Morgan is ready.
+- **2600:** xian's private repo card is due Fri 12-25 (moved up from the fold 12-23).
+
 ## Whenever fold: no graveyard (xian 12-13 evening)
 xian, 12-13: "let's just make sure whenever doesn't become a graveyard." The rollup's Your hand keeps this week's cards on top, and the rest sit folded under "Whenever you like". **Every Monday START, walk each folded card:** do it (it moves up with a reason), drop it (ask the owning seat whether it still matters, and remove it if not), or hand it to a seat (if a rule no longer requires xian). A card folded for two Mondays running goes to xian as a one-line keep-or-drop. First walk: Mon 12-14 START. **Added 12-17:** a folded card that a seat is waiting on, or that has a date, never stays folded. Move it up at once. Two misses in one day: the scope line sat under To discuss, and the board field sat folded.
 
