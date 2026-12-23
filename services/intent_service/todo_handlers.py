@@ -2850,7 +2850,8 @@ class TodoIntentHandlers:
 
         if bound_write_values(intent, "create_todo").get("text"):
             return None, None
-        args = (intent.context or {}).get("inversion_args")
+        # Issue 2788: the same one-key reading the title guard uses.
+        args = self._due_under_one_key((intent.context or {}).get("inversion_args"), message)
         phrase = self._router_due_phrase(args, message)
         if not phrase:
             return None, None
@@ -3878,6 +3879,14 @@ class TodoIntentHandlers:
 
     #: Issue 2524: the router's key for the words that say when a todo is due.
     ROUTER_TODO_DUE_KEY = "due"
+    # Issue 2788 (Arch, mail 01MAGCM9HAB6V2QEBD73G9DPK2): the router does not always
+    # name the date under ``due``. Measured 2026-12-22, "create a to-do for tomorrow":
+    # ``when`` 11 of 12, ``due_date`` 1. Read under the other two, the words were
+    # dropped: "add a to-do to call the dentist tomorrow" stored "call the dentist"
+    # with no date and no word about it (served, beta 71f3b29ec1). An argument-key
+    # alias, as ``task`` is for the title (issue 2411): the ONE list of keys, in the
+    # order they are tried. It reads no meaning from the person's words.
+    ROUTER_TODO_DUE_KEYS = ("due", "when", "due_date")
 
     @staticmethod
     def create_consumed_router_keys() -> Tuple[str, ...]:
@@ -3924,6 +3933,28 @@ class TodoIntentHandlers:
         return phrase
 
     @staticmethod
+    def _due_under_one_key(args: Any, message: str) -> Any:
+        """Issue 2788: the router's arguments with its date words under ``due``, whichever
+        of ``ROUTER_TODO_DUE_KEYS`` it used. The first key whose words pass the honesty
+        guard (``_router_due_phrase``: every word is the person's own) wins; the other
+        date keys are dropped, so every reader below sees one key and one phrase. With
+        no key passing the guard, ``due`` is left as the router gave it (and is refused
+        downstream, as before). Not a dict: returned as given."""
+        if not isinstance(args, dict):
+            return args
+        due_key = TodoIntentHandlers.ROUTER_TODO_DUE_KEY
+        keys = TodoIntentHandlers.ROUTER_TODO_DUE_KEYS
+        out = {k: v for k, v in args.items() if k not in keys}
+        for key in keys:
+            phrase = TodoIntentHandlers._router_due_phrase({due_key: args.get(key)}, message)
+            if phrase:
+                out[due_key] = phrase
+                return out
+        if due_key in args:
+            out[due_key] = args[due_key]
+        return out
+
+    @staticmethod
     def consumed_keys_this_turn(
         args: Any, message: str, consume_due: bool = True
     ) -> FrozenSet[str]:
@@ -3959,7 +3990,8 @@ class TodoIntentHandlers:
         absent or empty, under the same guard. An arg-key alias, not a binder:
         nothing here reads the person's words for meaning."""
         ctx = intent.context or {}
-        args = ctx.get("inversion_args")
+        # Issue 2788: the date words under one key, whichever the router used.
+        args = TodoIntentHandlers._due_under_one_key(ctx.get("inversion_args"), message)
         raw = None
         if isinstance(args, dict):
             for key in TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS:
