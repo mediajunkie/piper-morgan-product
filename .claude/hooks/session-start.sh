@@ -155,57 +155,11 @@ if [ -f "$BRIEFING" ]; then
     fi
 fi
 
-# ─── 4. Cross-Pollination Brief ──────────────────────────────────────────────
-# Two signals:
-#   (a) Producer-side: brief age in days. STALE if Dispatch hasn't produced lately.
-#       Uses git commit date, not filesystem mtime — same fix + same reasoning as
-#       Section 3 (2026-07-10); mtime is decoupled from content freshness across
-#       worktrees.
-#   (b) Consumer-side: brief mtime vs most-recent session-log mtime. NEW if brief
-#       was updated AFTER any role's most recent session log — i.e., new content
-#       since the agent (any role) last sessioned. Per CIO scoping memo 2026-05-08
-#       (`memo-cio-to-lead-cc-host-pm-exec-cross-pollination-brief-session-start-hook-scoping`).
-#       Approximation: hook can't know which role is starting, so uses
-#       most-recent-log-anywhere as a proxy for "since someone last sessioned."
-#       This one stays on filesystem mtime deliberately — it's a same-worktree
-#       RELATIVE ordering (is the brief newer than the newest local session log?),
-#       not an absolute-age claim, so the cross-worktree mtime-drift problem
-#       that broke (a) doesn't apply here.
-#       #1153-adjacent fix (2026-07-10): the glob below required "*opus-log.md"
-#       (pre-6/29 naming) — silently dead since the 6/29 rename to "*-code-log.md"
-#       (Section 1 got this fix 7/3; this twin instance was missed then).
-# Priority: NEW > STALE > available. NEW is more actionable for the consumer.
-XPOLL_BRIEF="$PROJECT_ROOT/docs/briefs/cross-pollination/current.md"
-
-if [ -f "$XPOLL_BRIEF" ]; then
-    BRIEF_EPOCH=$(git -C "$PROJECT_ROOT" log -1 --format=%ct -- "$XPOLL_BRIEF" 2>/dev/null)
-    if [ -n "$BRIEF_EPOCH" ]; then
-        NOW_EPOCH=$(date +%s)
-        BRIEF_AGE=$(( (NOW_EPOCH - BRIEF_EPOCH) / 86400 ))
-
-        # Consumer-side: is any dev/ session log newer than the brief? Matches both
-        # formats: new (*-code-log.md) and old (*-code-opus-log.md/-sonnet-), last
-        # 30 days only (older logs aren't load-bearing for this signal).
-        # Uses `find -newer` (mtime comparison inside find) + `head -1` to
-        # short-circuit on the first hit, not a per-file `stat` subprocess loop —
-        # with ~1,600+ matching session logs in this repo once the dead glob above
-        # was fixed (2026-07-10) and started actually matching files, the old
-        # per-file-stat loop added several real seconds to every session start
-        # (measured: ~6.5s -> ~11s). Two `find` calls here cost ~0.07s combined.
-        ANY_LOG=$(find "$PROJECT_ROOT/dev" -maxdepth 5 -name "*-log.md" -type f -mtime -30 2>/dev/null | head -1)
-        NEWER_LOG=$(find "$PROJECT_ROOT/dev" -maxdepth 5 -name "*-log.md" -type f -newer "$XPOLL_BRIEF" -mtime -30 2>/dev/null | head -1)
-
-        if [ -n "$ANY_LOG" ] && [ -z "$NEWER_LOG" ]; then
-            output+="XPOLL BRIEF: NEW since last session"$'\n'
-        elif [ "$BRIEF_AGE" -gt 2 ]; then
-            output+="XPOLL BRIEF: STALE ($BRIEF_AGE days)"$'\n'
-        else
-            output+="XPOLL BRIEF: current.md available"$'\n'
-        fi
-    fi
-else
-    output+="XPOLL BRIEF: not found"$'\n'
-fi
+# ─── 4. Cross-Pollination Brief: removed 2026-12-23 ─────────────────────────
+# The brief has been read at its URL since 2026-12-21 (CLAUDE.md session start step 4), and Janus
+# stops writing docs/briefs/cross-pollination/current.md into this repo. A date check on that file
+# would warn falsely in every session, and a fetch here would slow every start and add a way to
+# fail. Exec 01MAJFYE0M (CIO built it; HOST and Arch review). The old block is in git history.
 
 # ─── 4b. Weekly Docs Audit (PM-requested 2026-07-28) ─────────────────────────
 # The FLY-AUDIT weekly docs audit issue is auto-generated Monday. PM asked for a

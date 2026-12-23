@@ -54,7 +54,7 @@ If new commits exist:
 
 ### 5. Cross-pollination brief check
 
-Read `docs/briefs/cross-pollination/current.md` if SessionStart hook flagged it as available, OR if not read in last 48 hours.
+Read the brief at https://designinproduct.com/internal/briefs/latest/ (CLAUDE.md session start step 4). The SessionStart hook no longer reports on it (removed 2026-12-23).
 
 CIO-relevant signals to watch for:
 - **Klatch innovations**: AAXT/MAXT updates, scaffolded-probing implementation progress, six-failure-mode taxonomy refinements (this is the active S3 watch surface — when M2 testing track activates, surface to Lead Dev)
