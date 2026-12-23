@@ -19,7 +19,7 @@ Every chat message goes to a "router", an AI call that picks which of Piper's ab
 | A short summary of what's going on | sent, when there is any | not sent. In two places, one line about the question is sent instead |
 | Earlier messages in the chat | never sent | never sent |
 
-**This is only about the router.** Other parts of Piper do see the recent chat. When Piper writes a conversational reply, it gets the last few messages. So do two abilities that read details for themselves: commenting on a GitHub issue and updating a Notion document.
+**This is only about the router.** Other parts of Piper do see the recent chat. When Piper writes a conversational reply, it gets the last few messages. So do two abilities that read details for themselves: commenting on a GitHub issue and updating a Notion document. Those two get up to eight recent turns, so "that issue" or "the doc" makes sense. The commit that added it, on 05-27, says you approved it. This is from reading the code; nobody has tested those two on beta for this page.
 
 **Why the router is kept this lean:**
 - **Safety:** something in an old message or a list should never cause Piper to change your data. The AI says what you meant, and code decides what gets saved.
@@ -53,7 +53,7 @@ You can pick more than one. **Choice 2 is for answers to Piper's questions. Choi
 - For: it could help with more than this one problem.
 - Against: your earlier words would go to the router with every later message, every message would cost more, and we would have to retest everything the router does.
 
-**4. Read a request's details in a second small AI call.** The router only picks the ability, as now. For a to-do or a reminder, a second call gets your message and just that ability's blanks to fill in, such as title and date. Code still checks them before anything is saved.
+**4. Read a request's details in a second small AI call.** The router only picks the ability, as now. For a to-do or a reminder, a second call gets your message and just that ability's blanks to fill in, such as title and date. Code still checks them before anything is saved. It would get no earlier messages.
 - For: its wording can't shift how other requests are read, which is what sank today's tries. **Piper already works this way in a few places**, including GitHub comments and Notion updates, so it isn't a new idea here.
 - Against: one more AI call each time you add a to-do or reminder. Nobody has built, timed or tested it for those.
 
