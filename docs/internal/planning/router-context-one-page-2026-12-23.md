@@ -19,10 +19,12 @@ Every chat message goes to a "router", an AI call that picks which of Piper's ab
 | A short summary of what's going on | sent, when there is any | not sent. In two places, one line about the question is sent instead |
 | Earlier messages in the chat | never sent | never sent |
 
-**Why it's kept this lean:**
+**This is only about the router.** Other parts of Piper do see the recent chat. When Piper writes a conversational reply, it gets the last few messages. So do two abilities that read details for themselves: commenting on a GitHub issue and updating a Notion document.
+
+**Why the router is kept this lean:**
 - **Safety:** something in an old message or a list should never cause Piper to change your data. The AI says what you meant, and code decides what gets saved.
 - **Predictability:** the same message gets the same treatment, so we can test it.
-- **Privacy:** your earlier words aren't sent again for an unrelated task.
+- **Privacy:** the router doesn't get your earlier words again just to sort a new request.
 
 ## Where it falls short
 
@@ -37,9 +39,9 @@ Piper handles "yes", "no", a number or "never mind" well. Answers in your own wo
 - "Remind me to review the beta notes at 25:99" gets a question back, but Piper isn't set up to receive your answer.
 - The team tried adding a sentence to the list of abilities to fix the first one. It fixed that request and changed how the router read 8 unrelated ones, so it didn't go to beta. **The list is shared, so rewording one ability shifts others.** That isn't a reason to send the router more.
 
-## The three choices
+## The four choices
 
-**These are about answers to Piper's questions. As written, none of them fixes the dentist or 25:99 faults.** Arch and PPM have parked both behind this discussion, and I've asked them what would fix them.
+You can pick more than one. **Choice 2 is for answers to Piper's questions. Choice 4 is for the details of a request, and it's the only one that would reach the dentist and 25:99 faults.**
 
 **1. Leave it as it is.** The odd replies stay. You can see them when they happen.
 
@@ -49,19 +51,24 @@ Piper handles "yes", "no", a number or "never mind" well. Answers in your own wo
 
 **3. Send the last message or two along with every message.** This is what most people picture as "context".
 - For: it could help with more than this one problem.
-- Against: your earlier words would be sent again on later messages, every message would cost more, and we would have to retest everything the router does.
+- Against: your earlier words would go to the router with every later message, every message would cost more, and we would have to retest everything the router does.
+
+**4. Read a request's details in a second small AI call.** The router only picks the ability, as now. For a to-do or a reminder, a second call gets your message and just that ability's blanks to fill in, such as title and date. Code still checks them before anything is saved.
+- For: its wording can't shift how other requests are read, which is what sank today's tries. **Piper already works this way in a few places**, including GitHub comments and Notion updates, so it isn't a new idea here.
+- Against: one more AI call each time you add a to-do or reminder. Nobody has built, timed or tested it for those.
 
 ## What the team thinks
 
-CXO recommends choice 2: one question at a time, the reminder question first, each tested before it reaches beta. CXO would take choice 3 only if you say yes to it on privacy grounds. Arch makes the case for trying choice 2 and leaves the ruling to this discussion. HOST would review exactly what the new call sends before any test.
+CXO recommends choice 2: one question at a time, the reminder question first, each tested before it reaches beta. For the dentist and 25:99 faults, CXO would try choice 4, starting with to-dos. CXO would take choice 3 only if you say yes to it on privacy grounds. Arch makes the case for trying choice 2, says today's results point to choice 4, and leaves the ruling to this discussion. HOST would review exactly what each new call sends, and what happens when it fails, before any test.
 
-I agree with choice 2. It is small, and it can be dropped if the test fails.
+I agree with testing choices 2 and 4, one at a time. Each is small, and each can be dropped if its test fails.
 
 ## What to settle when we talk
 
 1. Does the lean design make sense to you, now that you've seen the reasons?
 2. May the team build and test choice 2 for the reminder question?
-3. Is choice 3 off the table for now, or do you want it studied?
+3. May the team build and test choice 4, starting with to-dos? If not, do you accept the dentist and 25:99 faults as known for now, or want another way found?
+4. Is choice 3 off the table for now, or do you want it studied?
 
 ## If you want more
 
