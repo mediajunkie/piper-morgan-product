@@ -87,15 +87,15 @@ async def _ask(action, message="", *, session_id=None, service=None, **context):
             "create_todo",
             "add todo: buy milk",
             {},
-            'Add "buy milk" to your todos? (yes/no)',
-            'add "buy milk" to your todos',
+            'Add "buy milk" to your to-dos? (yes/no)',
+            'add "buy milk" to your to-dos',
         ),
         (
             "create_todo",
             "add a todo to water the plants",
             {"inversion_args": {"text": "water the plants"}},
-            'Add "water the plants" to your todos? (yes/no)',
-            'add "water the plants" to your todos',
+            'Add "water the plants" to your to-dos? (yes/no)',
+            'add "water the plants" to your to-dos',
         ),
         (
             "create_reminder",
@@ -379,7 +379,7 @@ async def test_e2e_a_marked_named_create_asks_cxos_question_and_yes_adds_it_once
     result = await service.process_intent(
         message="I keep meaning to add todo: buy milk", session_id=sid, user_id=_USER
     )
-    assert result.message.endswith('Add "buy milk" to your todos? (yes/no)')
+    assert result.message.endswith('Add "buy milk" to your to-dos? (yes/no)')
     assert "create todo" not in result.message.lower()
     assert _wrote(boundary) == []
     await service.process_intent(message="yes", session_id=sid, user_id=_USER)
@@ -396,7 +396,7 @@ async def test_e2e_a_named_create_declined_says_the_thing(boundary):
     declined = await service.process_intent(message="no", session_id=sid, user_id=_USER)
     assert (
         declined.message
-        == 'Okay — I won\'t add "buy milk" to your todos. Nothing has been changed.'
+        == 'Okay — I won\'t add "buy milk" to your to-dos. Nothing has been changed.'
     )
     assert _wrote(boundary) == []
 
