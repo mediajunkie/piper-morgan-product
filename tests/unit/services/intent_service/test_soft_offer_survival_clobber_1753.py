@@ -322,8 +322,9 @@ class TestReminderVerbQuestionSurvivalOutlivesSoftOffer:
         self, live_service, monkeypatch, pref_store, todo_boundary
     ):
         """Across BOTH hazards, the survived verb question is a live ask:
-        the next crisp 'delete them' stores the mapping and arms the REAL
-        #1190 confirm (delete still explosive-gated behind the yes)."""
+        the next crisp 'delete them' arms the REAL #1190 confirm, carrying the
+        mapping for its "yes" to store (issue 2790; delete still explosive-gated
+        behind the yes)."""
         from services.intent_service.destructive_confirm import (
             CONFIRM_PENDING_ACTION_WORKFLOW,
         )
@@ -342,10 +343,11 @@ class TestReminderVerbQuestionSurvivalOutlivesSoftOffer:
             message="delete them", session_id=sid, user_id=_USER
         )
         assert result.message.startswith(variant_three_question(1))
-        record = pref_store["verified_inferences"][rc.inference_key("clear")]
-        assert record["value"] == rc.VALUE_DELETE
+        assert "verified_inferences" not in pref_store
         stored = _pending_offers(live_service).get(sid)
         assert stored["workflow_type"] == CONFIRM_PENDING_ACTION_WORKFLOW
+        carried = stored["pending_action"]["intent"].context[rc.PENDING_MEANING_KEY]
+        assert carried == rc.VALUE_DELETE
 
 
 # ---------------------------------------------------------------------------
