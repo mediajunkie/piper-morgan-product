@@ -136,6 +136,12 @@ _CONFIRM_KINDS = frozenset(
         # sentence IS a yes/no ("Want me to add project X?") and a crisp accept
         # FIRES the bound command, so it belongs to this table on both counts.
         "floor_bound_offer",
+        # Issue 2792 (Arch's ruling on the issue, 2026-12-23): the two batch to-do
+        # confirms are yes/no questions whose plain accept carries out the bound
+        # action, so they belong here on the table's own rule. Until now the router
+        # was shown each as an open question without the yes/no marker.
+        "todo_batch_complete",  # todo_handlers' batch complete record; reminder_clear.CLEAR_COMPLETE_CONFIRMATION_KIND
+        "todo_batch_delete",  # todo_handlers' batch delete record
     }
 )
 
