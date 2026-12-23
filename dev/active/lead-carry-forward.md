@@ -2,6 +2,13 @@
 
 Times, hashes and mail ids are from tool output in the session logs `dev/2026/12/21/2026-12-21-0636-lead-code-log.md` and `dev/2026/12/22/2026-12-22-0647-lead-code-log.md`.
 
+## At 07:44 PST 12-23 (rewritten at each substantive fire)
+
+- **Beta serves `8c09e1a98b`** (Promotion 87): 2788 and the 2159 counts script. Web has the 2788 served-read ask (01MAHRVXPYY86KXNP9TZAQGDS7); CXO judges; then close 2788.
+- **Group D `0a7216f467` on main, not served.** Next: `scripts/promote_precheck.sh` READY, inbox, dispatch, tell HOST; then tell Exec the one line covers 2159 and 2580 (xian runs `fly ssh console -a piper-morgan -C "python -m scripts.beta_counts_names_only"`).
+- **2790 on branch `lead/2790-first-answer-confirm` `3e20648611`**, tree `../lead-2696`. Review ask 01MAHS64RRN449MSY34WEJPST0 (Arch, HOST, CXO; four rulings). Full suite owed before landing. Lands as one squash with `Arch-Review:`. Stop rule on beta holds until served.
+- **Carrier lever (b)** next: new PLANNED with the harness changes (count `boundary_detection` per turn, lead-up mark per provider call, run log at info, name the path behind the ten classifier steps), 14 rows x6 and the full-corpus table; HOST's GO needed.
+
 ## At STOP 12-22, written 21:47 PST: tomorrow's order (read this first)
 
 1. **Promote 2788 (`fe181e82d8`)** once the window opens (07:00 PT): precheck READY read whole, inbox re-read, dispatch in its own call, tell HOST. Then ask Web to read `add a to-do to call the dentist tomorrow` served; check the road is reachable before writing the step. Its measured row is met.
