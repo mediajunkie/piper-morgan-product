@@ -8,9 +8,9 @@ caption: ''
 
 *December 11–17, 2026*
 
-This was the first week of Sprint 4 of the Production milestone. 
+This was the first week of Sprint 4 of the Production milestone.
 
-Two of six goals met so far (same behavior on both Anthropic and OpenAI, projects and documents planning settled), three in progress (fixes from an outside review, supporting the latest cohort of beta testers, legal review of terms of service), and one not yet started (data export). 
+Two of six goals met so far (a same-behavior rule for Anthropic and OpenAI, projects and documents planning settled), three in progress (fixes from an outside review, supporting the latest group of beta testers, legal review of terms of service), and one not yet started (data export).
 
 We also added a sprint goal to do some root-cause analysis of recurring errors and the rules intended to fix them that are not being enforced.
 
@@ -20,25 +20,25 @@ We also added a sprint goal to do some root-cause analysis of recurring errors a
 
 The beta build was updated 29 times this week, with two migrations I approved. The project is still opening more issues than it is closing.
 
-Rollbacks still depend on my word each time until we close the rollback issue.
+We now have a rollback button, but using it for real takes my word each time.
 
 This week, work in progress reduced the number of lines of code in the Chat module from 22,883 to 16,585 lines.
 
-No new ADRs this week but Arch added 188 lines to decisions.log.
+No new ADRs this week, but Arch added 188 lines to decisions.log.
 
 ## 🎯 Product & experience
 
 What a person can do now that they couldn't a week earlier:
-- **Get told a GitHub connection has lapsed** when taking actions such as asking "what shipped this week", making a pull request, creating, updating, closing or reopening an issue, or making a comment
+- **Get told a GitHub connection has lapsed** when taking actions such as asking "what shipped this week" or about pull requests, creating, updating, closing or reopening an issue, or making a comment
 - **Delete a conversation for good** from the page or by keyboard, purged in a single transaction
-- **See the to-dos in a specific project** just by asking for them naturally. 
-- **Sign in easily on a phone** with touch-size controls
-- **Get standup text that's encrypted at rest** 
-- **Attempt to recover a password** without Piper Morgan revealing whether the account exists
+- **See the to-dos in a specific project** by asking, for example, "show me the to-dos in my Launch project"
+- **Sign in on a phone** with touch-size controls
+- **Get standup text that's encrypted at rest**
+- **Sign in** without Piper Morgan revealing whether an account exists
 
 ## 🔬 Methodology & process innovation
 
-The ongoing effort to triage recurring errors led to a systematic analysis. I told the agent team "we should not take a patch approach but look at root causes and [develop] deterministic fixes. Rules carried in heads are almost useless and need to get written down and then connected to workflows or they remain suggestions at best." 
+The ongoing effort to triage recurring errors led to a systematic analysis. I told the agent team "we should not take a patch approach but look at root causes and [develop] deterministic fixes. Rules carried in heads are almost useless and need to get written down and then connected to workflows or they remain suggestions at best."
 
 CIO leads the root-cause work, and HOST reviews it. The team is treating it as a stretch goal for this sprint.
 
@@ -50,7 +50,7 @@ Here's how CIO describes it:
 
 ## 🌍 External relations & community
 
-Maintained the current publishing schedule and made plans to skip some regular posts to give people (myself included) time off over holidays.
+Maintained the current publishing schedule and made plans to skip some regular posts to give people (myself included) time off over the holidays.
 
 - Sunday, Dec 13: [Taking Out the Tripwire](https://pipermorgan.ai/blog/taking-out-the-tripwire/), insight
 - Tuesday, Dec 15: [Weekly Ship #073: Doors Open](https://pipermorgan.ai/shipping-news/weekly-ship-073-doors-open)
@@ -59,7 +59,7 @@ Maintained the current publishing schedule and made plans to skip some regular p
 
 ## 📊 Governance & operations
 
-The agent team prepared a packet for legal review of the terms of service for me to review. Ultimately this blocks the production release but I'd like to get it squared away before we go to a public beta program.
+The agent team prepared a packet for legal review of the terms of service for me to review. This has to be settled before we open a public beta.
 
 Paid model calls are staying close to the daily $10 budget (much of that coming from expiring credits).
 
@@ -93,12 +93,12 @@ This means a script that is safe in one context may be unsafe in another.
 - CIO built a check that runs before every push. It finds the tests that mention a changed file and runs them (because two agents had each missed one two days earlier).
 - Three of those tests make a temporary throwaway repository and change its settings, but when a hook ran them, they changed our real shared one instead.
 - Git stopped working in every agent's workspace (and for me) but for under a minute and nothing was lost.
-- Arch and HOST had both approved the change, and both acknowledged missing this vulnerability (a sort of cavalier approach to namespace)
+- Arch and HOST had both approved the change, and both acknowledged missing this vulnerability (a sort of cavalier approach to namespace).
 - CIO restored the settings, reverted the change within about two minutes, and had a safer version running about half an hour later.
 
 **Why it matters**
-- Because the danger wasn't visible in the code under review, it was too easy to miss this when reading the change. 
-- The single shared repository on this project is a vulnerable central point of failure
+- Because the danger wasn't visible in the code under review, it was too easy to miss this when reading the change.
+- The single shared repository on this project is a vulnerable central point of failure.
 - Recursive irony: this check was part of the process of turning rules from memories into mechanisms.
 
 
