@@ -342,7 +342,9 @@ class TestReminderVerbQuestionSurvivalOutlivesSoftOffer:
         result = await live_service.process_intent(
             message="delete them", session_id=sid, user_id=_USER
         )
-        assert result.message.startswith(variant_three_question(1))
+        # Issue 2795: nothing is set until the yes, so the confirm does not say "You've set".
+        assert result.message == 'Delete the reminder "Review the PR"? (yes/no)'
+        assert variant_three_question(1) not in result.message
         assert "verified_inferences" not in pref_store
         stored = _pending_offers(live_service).get(sid)
         assert stored["workflow_type"] == CONFIRM_PENDING_ACTION_WORKFLOW
