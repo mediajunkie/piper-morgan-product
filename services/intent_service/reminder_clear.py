@@ -96,6 +96,15 @@ CLARIFY_CLEAR_VERB_WORKFLOW = "clarify_reminder_clear_verb"
 CLEAR_CORRECTION_WORKFLOW = "reminder_clear_correction"
 CLEAR_DELETE_WORKFLOW = "clear_reminders_delete"
 CLEAR_PICK_TARGET_WORKFLOW = "reminder_clear_pick_target"
+# Issue 2790: the confirmed mark-done of a bound set of more than one row. Its yes/no
+# rides the existing batch-complete confirm kind, so a dropped question gets the same
+# release line as complete's own confirm (``dropped_confirm._batch_texts``).
+CLEAR_COMPLETE_WORKFLOW = "clear_reminders_complete"
+CLEAR_COMPLETE_CONFIRMATION_KIND = "todo_batch_complete"
+# Issue 2790 (CXO 01MAGJS216, Arch 01MAGJVRY8): the meaning a verb answer gave
+# ('clear' is mark done, or delete), carried on the confirm's bound intent and stored
+# only when that confirm is answered yes. A no stores nothing.
+PENDING_MEANING_KEY = "clear_pending_meaning"
 
 # Effect-weighted gate input: a clear-family verb is a plausible-but-
 # unverified mapping — between the suggestion floor (0.4) and the auto-apply
@@ -824,6 +833,7 @@ def _delete_confirmation_offer(
     original_message: str,
     kind: str = CLEAR_DELETE_CONFIRMATION_KIND,
     question: Optional[str] = None,
+    pending_meaning: Optional[str] = None,
 ) -> Dict[str, Any]:
     """A #1190 pending_action offer whose "yes" dispatches the batch delete
     through CONFIRM_PENDING_ACTION_WORKFLOW -> CLEAR_DELETE_WORKFLOW. The
@@ -852,6 +862,7 @@ def _delete_confirmation_offer(
             "clear_target_texts": list(texts),
             "clear_noun": noun,
             "clear_verb": verb,
+            **({PENDING_MEANING_KEY: pending_meaning} if pending_meaning else {}),
         },
     )
     summary = f"delete {n} {_plural(noun, n)}"
@@ -869,6 +880,146 @@ def _delete_confirmation_offer(
             f"Okay — I won't delete anything. Your {_plural(noun, 2)} are untouched."
         ),
     }
+
+
+def _confirms_before_marking_done(ids: List[str]) -> bool:
+    """Issue 2790 (CXO 01MAGFHRKH): a mark-done answer that would write to more than
+    one row asks yes/no first. One row the person named keeps the direct write."""
+    return len(ids) > 1
+
+
+def _complete_confirmation_offer(
+    principal: Optional[str],
+    verb: str,
+    noun: str,
+    ids: List[str],
+    texts: List[str],
+    original_message: str,
+    question: str,
+    pending_meaning: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Issue 2790: the mark-done twin of :func:`_delete_confirmation_offer`. A "yes"
+    dispatches ``CLEAR_COMPLETE_WORKFLOW`` over exactly the ids bound here, so the
+    question's count is what a "yes" marks done. The record is the batch-complete
+    confirm kind with its titles under complete's own key, so a dropped question is
+    released with complete's own line. ``pending_meaning`` is stored on the "yes"."""
+    from services.domain.models import Intent
+    from services.intent_service.destructive_confirm import (
+        CONFIRM_PENDING_ACTION_WORKFLOW,
+    )
+    from services.intent_service.todo_handlers import BATCH_COMPLETE_TEXTS_KEY
+    from services.shared_types import IntentCategory
+
+    complete_intent = Intent(
+        category=IntentCategory.EXECUTION,
+        action=CLEAR_COMPLETE_WORKFLOW,
+        original_message=original_message,
+        confidence=1.0,
+        context={
+            "original_message": original_message,
+            "user_id": principal,
+            "clear_target_ids": list(ids),
+            "clear_target_texts": list(texts),
+            BATCH_COMPLETE_TEXTS_KEY: list(texts),
+            "clear_noun": noun,
+            "clear_verb": verb,
+            **({PENDING_MEANING_KEY: pending_meaning} if pending_meaning else {}),
+        },
+    )
+    return {
+        "workflow_type": CONFIRM_PENDING_ACTION_WORKFLOW,
+        "question": question,
+        "pending_action": {
+            "kind": CLEAR_COMPLETE_CONFIRMATION_KIND,
+            "action": CLEAR_COMPLETE_WORKFLOW,
+            "intent": complete_intent,
+            "summary": f"complete {len(ids)} items",
+            "user_id": principal,
+        },
+        # Complete's own decline (todo_handlers' batch confirm), verbatim.
+        "decline_message": "Okay — I won't mark those done. Nothing has been changed.",
+    }
+
+
+def _ask_complete_confirmation(
+    intent_service: Any,
+    session_id: Optional[str],
+    user_id: Optional[str],
+    principal: Optional[str],
+    verb: str,
+    noun: str,
+    ids: List[str],
+    texts: List[str],
+    original_message: str,
+    pending_meaning: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Issue 2790 (CXO 01MAGFHRKH, Arch 01MAGGQ09P): a mark-done answer over more than
+    one row shows the set and asks complete's own yes/no before any write. Nothing is
+    stored and nothing is written on this turn."""
+    from services.intent_service.todo_handlers import _batch_confirm_question
+
+    question = _batch_confirm_question(list(texts), [], noun)
+    intent_service.workflow_offer_service.set_pending_offer(
+        session_id,
+        _complete_confirmation_offer(
+            principal,
+            verb,
+            noun,
+            ids,
+            texts,
+            original_message,
+            question,  # #1665: rendered once, stored and said
+            pending_meaning=pending_meaning,
+        ),
+        user_id=user_id,
+    )
+    logger.info(
+        "reminder_clear_complete_confirmation_armed",
+        count=len(ids),
+        pending_meaning=pending_meaning,
+        session_id=session_id,
+    )
+    return {
+        "message": question,
+        "intent_data": {
+            "category": "execution",
+            "action": CLEAR_COMPLETE_WORKFLOW,
+            **({"verb_default_pending": pending_meaning} if pending_meaning else {}),
+            "destructive_confirmation_pending": True,
+        },
+        "requires_clarification": True,
+    }
+
+
+async def _store_confirmed_meaning(
+    ictx: Dict[str, Any], principal: Optional[str], verb: str
+) -> Optional[bool]:
+    """Issue 2790: store the meaning a confirmed "yes" carries. ``None`` when the
+    confirm carries none (the always-ask roads, whose stored default never moves);
+    otherwise whether the store persisted."""
+    value = ictx.get(PENDING_MEANING_KEY)
+    if value not in (VALUE_COMPLETE, VALUE_DELETE):
+        return None
+    from services.intent_service.verified_inference import (
+        SOURCE_USER_VERIFIED,
+        store_verified_inference,
+    )
+
+    persisted = await store_verified_inference(
+        principal,
+        inference_key(verb),
+        value,
+        source=SOURCE_USER_VERIFIED,
+        confidence=VERB_CONFIDENCE,
+    )
+    logger.info("reminder_clear_meaning_stored_on_yes", value=value, persisted=persisted)
+    return bool(persisted)
+
+
+_NOT_PERSISTED_NOTE = (
+    "\n\n(Heads up: I couldn't save that preference just now, "
+    "so I may ask again in a future session.)"
+)
 
 
 def _verb_question_offer(
@@ -2744,6 +2895,20 @@ async def _handle_verb_answer_turn(
                 "requires_clarification": True,
             }
         if wants_complete or _USUAL_ANSWER_RE.search(message):
+            if _confirms_before_marking_done(ids):
+                # Issue 2790 (Arch 01MAGJVRY8, A): the same rule on this road. More
+                # than one row confirms first; the stored default is not touched.
+                return _ask_complete_confirmation(
+                    intent_service,
+                    session_id,
+                    user_id,
+                    principal,
+                    verb,
+                    noun,
+                    ids,
+                    texts,
+                    original_message,
+                )
             todo_service = intent_service.todo_handlers.todo_service
             try:
                 user_uuid = UUID(str(principal))
@@ -2780,14 +2945,15 @@ async def _handle_verb_answer_turn(
         )
 
     if wants_delete:
-        persisted = await store_verified_inference(
-            principal, key, VALUE_DELETE, source=SOURCE_USER_VERIFIED, confidence=VERB_CONFIDENCE
-        )
+        # Issue 2790 (CXO 01MAGJS216, Arch 01MAGJVRY8, B): the meaning is stored on
+        # the confirm's "yes", not here, so a "no" stores nothing.
         from services.intent_service.delete_cap import DELETE_CAPPED_FLAG, exceeds_delete_cap
 
         if exceeds_delete_cap(len(ids)):
-            # The verb answer is still remembered ('clear' means delete); only
-            # the bulk delete itself is capped (issue 2019).
+            # Issue 2019: the bulk delete is capped and nothing is deleted. Nothing is
+            # stored on this road either: its one-row confirm comes after a pick, and
+            # the pick does not carry the meaning yet (the router-resolved road's
+            # issue, 2791, moves a meaning across a re-entry).
             capped, armed = _capped_delete(
                 session_id,
                 principal,
@@ -2803,8 +2969,6 @@ async def _handle_verb_answer_turn(
                 {
                     "category": "execution",
                     "action": CLARIFY_CLEAR_VERB_WORKFLOW,
-                    "verb_default_stored": VALUE_DELETE,
-                    "verb_default_persisted": persisted,
                     DELETE_CAPPED_FLAG: True,
                 },
             )
@@ -2819,34 +2983,44 @@ async def _handle_verb_answer_turn(
                 texts,
                 original_message,
                 question=question,  # #1665: rendered once, stored + said
+                pending_meaning=VALUE_DELETE,
             ),
             user_id=user_id,
         )
         logger.info(
             "reminder_clear_verb_answered",
             value=VALUE_DELETE,
-            persisted=persisted,
+            stored_on="yes",
             session_id=session_id,
         )
-        msg = question
-        if not persisted:
-            msg += (
-                "\n\n(Heads up: I couldn't save that preference just now, "
-                "so I may ask again in a future session.)"
-            )
         return {
-            "message": msg,
+            "message": question,
             "intent_data": {
                 "category": "execution",
                 "action": CLEAR_DELETE_WORKFLOW,
-                "verb_default_stored": VALUE_DELETE,
-                "verb_default_persisted": persisted,
+                "verb_default_pending": VALUE_DELETE,
                 "destructive_confirmation_pending": True,
             },
             "requires_clarification": True,
         }
 
     if wants_complete:
+        if _confirms_before_marking_done(ids):
+            # Issue 2790: a first answer that would write to more than one row asks
+            # complete's own yes/no first. Nothing is stored and nothing is written
+            # here; the "yes" stores the meaning, then marks exactly these rows done.
+            return _ask_complete_confirmation(
+                intent_service,
+                session_id,
+                user_id,
+                principal,
+                verb,
+                noun,
+                ids,
+                texts,
+                original_message,
+                pending_meaning=VALUE_COMPLETE,
+            )
         persisted = await store_verified_inference(
             principal, key, VALUE_COMPLETE, source=SOURCE_USER_VERIFIED, confidence=VERB_CONFIDENCE
         )
@@ -3387,6 +3561,9 @@ async def run_clear_reminders_delete_workflow(
             },
         )
 
+    # Issue 2790: the meaning the verb answer gave is stored here, on the "yes".
+    persisted = await _store_confirmed_meaning(ictx, principal, ictx.get("clear_verb") or "clear")
+
     todo_service = intent_service.todo_handlers.todo_service
     deleted: List[str] = []
     failed = 0
@@ -3421,12 +3598,125 @@ async def run_clear_reminders_delete_workflow(
             f"({failed} couldn't be deleted just now — it may already be gone. "
             f"Say 'show my to-dos' to check.)"
         )
+    message = "\n".join(lines)
+    if persisted is False:
+        message += _NOT_PERSISTED_NOTE
     return {
-        "message": "\n".join(lines),
+        "message": message,
         "intent_data": {
             "category": "execution",
             "action": CLEAR_DELETE_WORKFLOW,
             "deleted_count": n,
             "failed_count": failed,
+            **(
+                {"verb_default_stored": VALUE_DELETE, "verb_default_persisted": persisted}
+                if persisted is not None
+                else {}
+            ),
+        },
+    }
+
+
+async def run_clear_reminders_complete_workflow(
+    session_id: str,
+    user_id: Optional[str] = None,
+    context: Optional[Dict[str, Any]] = None,
+) -> Any:
+    """Issue 2790: the CONFIRMED mark-done of a bound set, dispatched only through the
+    confirm path's "yes" (``run_confirm_pending_action_workflow`` re-dispatches the
+    stored action and marks the intent confirmed; action_triggered=False keeps the
+    classifier and the rail away). effect: WRITE. It marks done exactly the rows bound
+    when the question was asked, owner-scoped, and stores the meaning the verb answer
+    gave, if the confirm carries one, before the first write."""
+    ctx = context or {}
+    intent = ctx.get("intent")
+    intent_service = ctx.get("intent_service")
+    if intent is None or intent_service is None:
+        logger.error(
+            "clear_reminders_complete_missing_context",
+            has_intent=intent is not None,
+            has_intent_service=intent_service is not None,
+        )
+        return None
+    ictx = intent.context or {}
+    from services.intent_service.destructive_confirm import CONFIRMED_CONTEXT_KEY
+
+    # The check sits at the write (issue 2675's rule): without the confirm path's
+    # marker nothing is stored and nothing is marked done, whatever route came here.
+    if not ictx.get(CONFIRMED_CONTEXT_KEY):
+        logger.error("clear_reminders_complete_without_confirmed_marker")
+        return {
+            "message": "Let's hold off on that — nothing has been changed.",
+            "intent_data": {
+                "category": "execution",
+                "action": CLEAR_COMPLETE_WORKFLOW,
+                "not_confirmed": True,
+            },
+        }
+    ids = ictx.get("clear_target_ids") or []
+    texts = ictx.get("clear_target_texts") or []
+    noun = ictx.get("clear_noun") or "reminder"
+    verb = ictx.get("clear_verb") or "clear"
+
+    offer_user = ictx.get("user_id")
+    principal = str(user_id) if user_id else offer_user
+    if offer_user and principal and offer_user != principal:
+        logger.warning(
+            "clear_reminders_complete_principal_mismatch",
+            offer_user=offer_user,
+            turn_user=principal,
+        )
+        return {
+            "message": "Let's hold off on that — nothing has been changed.",
+            "intent_data": {
+                "category": "execution",
+                "action": CLEAR_COMPLETE_WORKFLOW,
+                "principal_mismatch": True,
+            },
+        }
+    try:
+        user_uuid = UUID(str(principal))
+    except (ValueError, TypeError):
+        return {
+            "message": "I need you to be logged in to update to-dos. Nothing has been changed.",
+            "intent_data": {
+                "category": "execution",
+                "action": CLEAR_COMPLETE_WORKFLOW,
+                "error_type": "AuthenticationRequired",
+            },
+        }
+
+    persisted = await _store_confirmed_meaning(ictx, principal, verb)
+    done, failed = await _complete_ids(
+        intent_service.todo_handlers.todo_service, ids, texts, user_uuid
+    )
+    logger.info(
+        "reminder_clear_batch_completed",
+        completed=len(done),
+        failed=failed,
+        meaning_stored=persisted is not None,
+        session_id=session_id,
+    )
+    summary = _completion_summary(done, failed, noun)
+    if persisted is None:
+        # No meaning to store (the always-ask road): the summary alone, as before.
+        message = summary
+    else:
+        # CXO 01MAGJS216: the sentence the first answer used to get, now after the yes.
+        message = f"Got it — '{verb}' means mark done, and I'll remember that.\n\n{summary}"
+        if not persisted:
+            message += _NOT_PERSISTED_NOTE
+    return {
+        "message": message,
+        "intent_data": {
+            "category": "execution",
+            "action": "complete_todo",
+            "completed_count": len(done),
+            "failed_count": failed,
+            **(
+                {"verb_default_stored": VALUE_COMPLETE, "verb_default_persisted": persisted}
+                if persisted is not None
+                else {"verb_default_applied": VALUE_COMPLETE}
+            ),
         },
     }

@@ -393,20 +393,26 @@ class TestEndToEndVariantOne:
         assert stored["pending_action"]["kind"] == rc.CLEAR_VERB_QUESTION_KIND
         assert todo_boundary["completed"] == [] and todo_boundary["deleted"] == []
 
-    async def test_answer_mark_done_stores_and_completes(
+    async def test_answer_mark_done_asks_then_yes_stores_and_completes(
         self, live_service, monkeypatch, pref_store, todo_boundary
     ):
-        """Variant 1's answer stores via the rail (store-on-verify, distinct
-        provenance) AND acts on the asked-about items."""
+        """Variant 1's answer over two rows asks complete's own yes/no first (issue
+        2790); the "yes" stores via the rail (store-on-verify, distinct provenance)
+        AND acts on the asked-about items. Before 2790 the answer itself did both."""
         sid = "e2e-1605-v1-done"
         _stub_classification(monkeypatch, live_service, "clear my reminders", "complete_todo")
         await live_service.process_intent(
             message="clear my reminders", session_id=sid, user_id=_USER
         )
-        todo_boundary["allow_complete"] = True
-        result = await live_service.process_intent(
+        asked = await live_service.process_intent(
             message="mark them done", session_id=sid, user_id=_USER
+        )  # the boundary is still explosive: a write here fails the test
+        assert asked.message == (
+            'Complete 2 reminders: "Review the PR" and "Call the vendor"? (yes/no)'
         )
+        assert "verified_inferences" not in pref_store
+        todo_boundary["allow_complete"] = True
+        result = await live_service.process_intent(message="yes", session_id=sid, user_id=_USER)
         record = pref_store["verified_inferences"][rc.inference_key("clear")]
         assert record["value"] == "complete"
         assert record["source"] == "user_verified"
@@ -414,13 +420,13 @@ class TestEndToEndVariantOne:
         assert "Marked 2 reminders done" in result.message
         assert "Review the PR" in result.message
 
-    async def test_answer_delete_stores_then_confirms_before_deleting(
+    async def test_answer_delete_confirms_then_yes_stores_and_deletes(
         self, live_service, monkeypatch, pref_store, todo_boundary
     ):
-        """'delete' as the variant-1 answer stores the mapping but does NOT
-        delete — the batch still routes through the #1190 confirm (a stored
-        preference changes the mapping, never the consent tier). One item:
-        issue 2019 caps 2+ (pinned in TestIssue2019DeleteCap)."""
+        """'delete' as the variant-1 answer does NOT delete and, since issue 2790,
+        does not store either: the batch routes through the #1190 confirm, and the
+        mapping is stored on its "yes". One item: issue 2019 caps 2+ (pinned in
+        TestIssue2019DeleteCap)."""
         todo_boundary["todos"] = todo_boundary["todos"][:1]  # issue 2019: one item arms
         sid = "e2e-1605-v1-delete"
         _stub_classification(monkeypatch, live_service, "clear my reminders", "complete_todo")
@@ -430,15 +436,17 @@ class TestEndToEndVariantOne:
         result = await live_service.process_intent(
             message="delete them", session_id=sid, user_id=_USER
         )
-        assert result.message.startswith(variant_three_question(1))
-        record = pref_store["verified_inferences"][rc.inference_key("clear")]
-        assert record["value"] == "delete"
+        assert result.message == variant_three_question(1)
+        assert "verified_inferences" not in pref_store  # issue 2790: stored on the yes
         assert todo_boundary["deleted"] == []  # explosive until confirmed
         stored = _pending_offers(live_service).get(sid)
         assert stored["workflow_type"] == CONFIRM_PENDING_ACTION_WORKFLOW
 
         todo_boundary["allow_delete"] = True
         confirmed = await live_service.process_intent(message="yes", session_id=sid, user_id=_USER)
+        record = pref_store["verified_inferences"][rc.inference_key("clear")]
+        assert record["value"] == "delete"
+        assert record["source"] == "user_verified"
         assert len(todo_boundary["deleted"]) == 1
         assert (
             'Deleted the reminder "' in confirmed.message
@@ -812,9 +820,10 @@ class TestAlwaysAskLeadingQuestion:
         assert todo_boundary["completed"] == [] and todo_boundary["deleted"] == []
         assert result.intent_data.get("verb_disambiguation_pending") is True
 
-    async def test_usual_answer_completes_without_flipping_store(
+    async def test_usual_answer_asks_then_yes_completes_without_flipping_store(
         self, live_service, monkeypatch, pref_store, todo_boundary
     ):
+        """Issue 2790: two rows, so "like usual" asks complete's yes/no before the write."""
         sid = "e2e-1605-aa-usual"
         _seed_verb_default(pref_store, "complete")
         pref_store["inference_verification_meta"] = {
@@ -822,14 +831,19 @@ class TestAlwaysAskLeadingQuestion:
             "set_at": "2026-08-14T07:22:00+00:00",
         }
         _stub_classification(monkeypatch, live_service, "clear my reminders", "complete_todo")
-        todo_boundary["allow_complete"] = True
         await live_service.process_intent(
             message="clear my reminders", session_id=sid, user_id=_USER
         )
-        result = await live_service.process_intent(
+        asked = await live_service.process_intent(
             message="yes, like usual", session_id=sid, user_id=_USER
+        )  # explosive boundary: a write here fails the test
+        assert asked.message == (
+            'Complete 2 reminders: "Review the PR" and "Call the vendor"? (yes/no)'
         )
+        todo_boundary["allow_complete"] = True
+        result = await live_service.process_intent(message="yes", session_id=sid, user_id=_USER)
         assert len(todo_boundary["completed"]) == 2
+        assert result.message.startswith("Marked 2 reminders done:")
         # stored default untouched, no re-store ceremony in the copy
         assert pref_store["verified_inferences"][rc.inference_key("clear")]["value"] == "complete"
         assert "remember" not in result.message.lower()
@@ -997,7 +1011,7 @@ class TestIssue2019DeleteCap:
         if stored is not None:
             assert stored["pending_action"]["kind"] == "delete_todo_pick_question"
 
-    async def test_variant_one_delete_answer_stores_the_verb_then_caps(
+    async def test_variant_one_delete_answer_caps_and_stores_nothing(
         self, live_service, monkeypatch, pref_store, todo_boundary
     ):
         sid = "e2e-2019-v1-delete"
@@ -1009,9 +1023,9 @@ class TestIssue2019DeleteCap:
             message="delete them", session_id=sid, user_id=_USER
         )
         assert result.message == _CAPPED_TWO
-        # The verb answer is still remembered; only the bulk delete is capped.
-        record = pref_store["verified_inferences"][rc.inference_key("clear")]
-        assert record["value"] == "delete"
+        # Issue 2790: nothing was confirmed, so nothing is remembered (before, the
+        # verb answer was stored here, ahead of the cap).
+        assert "verified_inferences" not in pref_store
         self._no_delete_armed(live_service, sid)
         await live_service.process_intent(message="yes", session_id=sid, user_id=_USER)
         assert todo_boundary["deleted"] == []
@@ -1024,10 +1038,13 @@ class TestIssue2019DeleteCap:
         await live_service.process_intent(
             message="clear my reminders", session_id=sid, user_id=_USER
         )
-        todo_boundary["allow_complete"] = True
-        result = await live_service.process_intent(
+        asked = await live_service.process_intent(
             message="mark them done", session_id=sid, user_id=_USER
         )
+        assert "one reminder at a time" not in asked.message
+        assert asked.message.endswith("(yes/no)")  # issue 2790: complete's own confirm
+        todo_boundary["allow_complete"] = True
+        result = await live_service.process_intent(message="yes", session_id=sid, user_id=_USER)
         assert len(todo_boundary["completed"]) == 2
         assert "one reminder at a time" not in result.message
 

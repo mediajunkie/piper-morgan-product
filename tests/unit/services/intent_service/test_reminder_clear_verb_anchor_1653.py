@@ -411,7 +411,8 @@ class TestStateQuestionSurvival:
         self, live_service, monkeypatch, pref_store, todo_boundary
     ):
         """The survived arm is a live ask: after the question turn, a crisp
-        'delete them' stores the mapping and routes to the REAL confirm."""
+        'delete them' routes to the REAL confirm, which carries the mapping for its
+        "yes" to store (issue 2790: nothing is stored before that)."""
         todo_boundary["todos"] = todo_boundary["todos"][:1]  # issue 2019: one item arms
         sid = "e2e-1653-q-then-answer"
         await _arm_verb_question(monkeypatch, live_service, sid)
@@ -422,10 +423,11 @@ class TestStateQuestionSurvival:
             message="delete them", session_id=sid, user_id=_USER
         )
         assert result.message.startswith(variant_three_question(1))
-        record = pref_store["verified_inferences"][rc.inference_key("clear")]
-        assert record["value"] == rc.VALUE_DELETE
+        assert "verified_inferences" not in pref_store
         stored = _pending_offers(live_service).get(sid)
         assert stored["workflow_type"] == CONFIRM_PENDING_ACTION_WORKFLOW
+        carried = stored["pending_action"]["intent"].context[rc.PENDING_MEANING_KEY]
+        assert carried == rc.VALUE_DELETE
         assert todo_boundary["deleted"] == []  # still gated behind the yes
 
 
@@ -450,33 +452,44 @@ class TestCrispAnswersStillBind:
             "I want you to delete them",
         ],
     )
-    async def test_crisp_delete_answers_store_and_route_to_confirm(
+    async def test_crisp_delete_answers_route_to_a_confirm_that_carries_the_meaning(
         self, live_service, monkeypatch, pref_store, todo_boundary, answer
     ):
         """The anchored claim (lead-ins tolerated, delete verb at the head)
         keeps every crisp answer shape working — including accept/decline
         lead-ins ('yes, delete them' / 'no, delete them'), which is why the
-        claims run BEFORE generic accept/decline at this seam."""
+        claims run BEFORE generic accept/decline at this seam. Issue 2790: the
+        answer binds the meaning to the confirm; the confirm's "yes" stores it."""
         todo_boundary["todos"] = todo_boundary["todos"][:1]  # issue 2019: one item arms
         sid = f"e2e-1653-crisp-{abs(hash(answer)) % 10000}"
         await _arm_verb_question(monkeypatch, live_service, sid)
         result = await live_service.process_intent(message=answer, session_id=sid, user_id=_USER)
         assert result.message.startswith(variant_three_question(1)), answer
-        record = pref_store["verified_inferences"][rc.inference_key("clear")]
-        assert record["value"] == rc.VALUE_DELETE, answer
+        assert "verified_inferences" not in pref_store, answer
         stored = _pending_offers(live_service).get(sid)
         assert stored["workflow_type"] == CONFIRM_PENDING_ACTION_WORKFLOW
+        carried = stored["pending_action"]["intent"].context[rc.PENDING_MEANING_KEY]
+        assert carried == rc.VALUE_DELETE, answer
         assert todo_boundary["deleted"] == []  # explosive until confirmed
+        todo_boundary["allow_delete"] = True
+        await live_service.process_intent(message="yes", session_id=sid, user_id=_USER)
+        record = pref_store["verified_inferences"][rc.inference_key("clear")]
+        assert record["value"] == rc.VALUE_DELETE, answer
+        assert len(todo_boundary["deleted"]) == 1
 
-    async def test_mark_done_answer_still_completes(
+    async def test_mark_done_answer_still_binds_and_its_yes_completes(
         self, live_service, monkeypatch, pref_store, todo_boundary
     ):
+        """Issue 2790: two rows, so the answer asks complete's yes/no; the yes writes."""
         sid = "e2e-1653-done"
         await _arm_verb_question(monkeypatch, live_service, sid)
-        todo_boundary["allow_complete"] = True
-        result = await live_service.process_intent(
+        asked = await live_service.process_intent(
             message="mark them done", session_id=sid, user_id=_USER
-        )
+        )  # explosive boundary: a write here fails the test
+        assert asked.message.endswith("(yes/no)")
+        assert "verified_inferences" not in pref_store
+        todo_boundary["allow_complete"] = True
+        result = await live_service.process_intent(message="yes", session_id=sid, user_id=_USER)
         record = pref_store["verified_inferences"][rc.inference_key("clear")]
         assert record["value"] == rc.VALUE_COMPLETE
         assert len(todo_boundary["completed"]) == 2

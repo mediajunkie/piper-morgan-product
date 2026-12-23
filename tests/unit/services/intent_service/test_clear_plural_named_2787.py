@@ -3,8 +3,9 @@
 Served on beta 71f3b29ec1 (Web's read, 2026-12-22): ``clear the water the fern todos``
 answered ``That would cover 33 to-dos:`` and listed every open to-do, with four
 ``water the fern`` rows among them. Nothing was written (Web stopped). On this road
-the first answer to that question is applied at once (pinned below with two rows), so
-``mark them done`` would have completed all 33.
+the first answer to that question was then applied at once, so ``mark them done`` would
+have completed all 33. (Issue 2790 put a yes/no before that write; the pin below with
+two rows follows it.)
 
 Cause: the older clear flow (``reminder_clear.maybe_handle_clear_family``) takes every
 open row and narrows only when it finds a name; its name pattern read a singular noun
@@ -223,9 +224,12 @@ async def test_mark_them_done_completes_the_named_rows_only(monkeypatch):
     state = _store(monkeypatch, VET)
     service = h._service()
     await h._turn(service, state, "clear the call the vet todos")
-    done = await h._turn(service, state, "mark them done")
-    # On this road the first answer to the verb question is applied at once: no
-    # yes/no follows it. (As it was; not this change's. It is why the set matters.)
+    asked = await h._turn(service, state, "mark them done")
+    # Issue 2790: the first answer over more than one row asks complete's own yes/no
+    # and writes nothing. (Before 2790 it was applied at once, with no yes/no.)
+    assert asked.message == 'Complete 2 to-dos: "call the vet" (2 items)? (yes/no)'
+    assert _wrote_nothing(state)
+    done = await h._turn(service, state, "yes")
     assert "Marked 2 to-dos done:\n• call the vet\n• call the vet" in done.message
     vet_ids = {str(t.id) for t in state["todos"] if t.text == "call the vet"}
     assert {str(i) for i in state["completed"]} == vet_ids
