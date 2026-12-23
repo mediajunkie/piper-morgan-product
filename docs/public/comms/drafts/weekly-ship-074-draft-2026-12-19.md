@@ -8,148 +8,110 @@ caption: ''
 
 *December 11–17, 2026*
 
-**SCAFFOLD for xian to write (Exec, 12-19).** Facts and prompts only, no prose. Each section has **▸ Write about** (points to cover) and **▸ Facts** (each with its source). Delete these lines as you write. Sources: the Ship #074 week review, discussed with you 12-19 (`docs/internal/planning/comms/ship-reviews/ship-074-week-review.html`), the eleven workstream reviews, and the seven omnibus logs for 12-11 to 12-17. I re-checked the issue states this afternoon. Window: Fri 12-11 to Thu 12-17. This is a **progress Ship**: sprint 4, week 1 of 2.
+This was the first week of Sprint 4 of the Production milestone. 
 
-**▸ Write about (opening)**
-- Sprint 4's goals at the halfway mark: 2 of 6 met, 3 in progress, 1 not started. You agreed with that count on 12-19.
-- The theme: your 12-11 word, root causes and not rules. A rule carried in a head is a suggestion. Write it down and wire it into the tools.
-- Optional bridge from #073 ("Doors Open"): the doors opened, and this week was about what's under the floor.
+Two of six goals met so far (same behavior on both Anthropic and OpenAI, projects and documents planning settled), three in progress (fixes from an outside review, supporting the latest cohort of beta testers, legal review of terms of service), and one not yet started (data export). 
 
-**▸ Facts**
-- Your words, 12-11 (decisions.log, 2026-12-11 18:28): "we should not take a patch approach but look at root causes and deterministic fixes. Rules carried in heads are almost useless and need to get written down and then connected to workflows or they remain suggestions at best." CIO leads the root-cause work, and HOST reviews it.
-- The goals (review):
-  - Met: goal 2, the same behaviour on both providers, as a rule. The rule held.
-  - Met: goal 4, projects and documents placed. Epics P1 to P3.
-  - Met: editorial, 3 of 3.
-  - In progress: the outside review's fixes.
-  - In progress: goal 1, the cohort in and supported.
-  - In progress: the Terms legal review.
-  - Not started: goal 3, export.
-  - The stretch goal (root causes, process) is in progress.
+We also added a sprint goal to do some root-cause analysis of recurring errors and the rules intended to fix them that are not being enforced.
 
 # 🚀 Shipped this week
 
 ## ⚙️ Engineering & architecture
 
-**▸ Write about**
-- The outside review's fixes, in progress: splitting the dependencies and loading routers at import are done. Rollback has its button, and a snapshot is taken before promotion. The chat module got smaller. One event loop has started.
-- Pace: 29 updates to beta in seven days, with no rollback needed.
-- Main went red about nine times and was fixed the same day each time. Most of those came from tests outside the folders the author ran, which is the root cause the "tests that name the file" check goes after.
+The beta build was updated 29 times this week, with two migrations I approved. The project is still opening more issues than it is closing.
 
-**▸ Facts**
-- Updates to beta: 29 promotions, by day 9, 6, 2, 4, 2, 1, 5 (Lead, from `gh run list`, and the omnibus ledgers agree). Two carried a migration on your word after a snapshot (12-13).
-- Issues: 83 filed and 81 closed repo-wide (gh-week-counts). In Production, 65 filed and 59 closed (PPM, re-run 12-18).
-- Dependency split (2578) and routers at import (2588): closed.
-- Rollback (2577): the button and the reviewer split landed, and promotions take a snapshot first. A real rollback needs your word each time. Still open.
-- Chat module (2580): 22,883 to 16,585 lines in the window. *Since the window (12-19, not this Ship's): 10,710.* Still open.
-- One event loop (2582): steps 0 and 1 landed. Step 2 waits on beta log reads. Still open.
-- Model tier (2568): measured over four stages, and the decision was "not now". Sonnet 4.6 stays on the default tier (Arch, 12-16).
-- Arch ruled each review fix before it was built and checked each landing. That's 188 decisions.log lines, and no new ADR.
-- Main CI: 14 of 14 green at the end. Red spells: Lead's landings on 12-11 (twice), 12-14 (twice) and 12-15. CIO's custody-id slip and Exec's CLAUDE.md byte slip on 12-13. One Guard custody spell on 12-13. A Fly builder error on 12-12. None on 12-17.
+Rollbacks still depend on my word each time until we close the rollback issue.
+
+This week, work in progress reduced the number of lines of code in the Chat module from 22,883 to 16,585 lines.
+
+No new ADRs this week but Arch added 188 lines to decisions.log.
 
 ## 🎯 Product & experience
 
-**▸ Write about**
-- What a person can do now that they couldn't on 12-10. Lead with it, since that's the product delta.
-- Piper says what's true: one clear reconnect line, deleted for good means gone, and "my Launch project" finds the project.
-- One new overclaim was found and isn't fixed yet: "all your pending to-dos" said over 5 of 17 (2698).
-
-**▸ Facts** (each rests on a served read, as the seats recorded it)
-- GitHub: when the connection needs redoing, reads, "what shipped this week", pull requests, close, reopen, comment, update and create all give the same reconnect line, with no yes/no question first (2681, 2687, 2682, 2701, 2702). *2701 closed 12-18, on five of six asks, with its limit written on the issue.*
-- Deleting a conversation for good, from the page or by keyboard, purges it in one transaction (2622, 1516, 2674, 2631). A numbered to-do delete asks first however it's spelled (2675, 2677).
-- "show me the todos in my Launch project" lists that project's to-dos (2424, closed 12-17). The question form had only unit-test evidence in the window.
-- Phone sign-in with touch-size controls (2590, 2618), checked by emulation at 390 and 360 px, not on a phone.
-- The pages: the Learning page dropped "Success Rate 0%" and the switches that stored nothing (2602, 2617). /privacy and /terms say what delete, backups and encryption actually do (2619, 2621, 2623). Everything says "to-do" (2652, 2655, 2656).
-- Under the surface: standup text is encrypted at rest (2621). Sign-in is limited per account and doesn't reveal whether an account exists (2644, 2646). Stored text shows as text (2632, 2636).
-- CXO: 20 UX issues closed, 57 open.
-- The open overclaim: 2683's fix lists five to-dos and calls them "all". It was found by Web's served read on 12-17. Two fixes failed their screens in the window. Issue 2698 is open (checked 12-19).
-- Provider rule (goal 2): no person on OpenAI hit a gap, and OpenAI ran only in test screens, under the $4 day line. The gap showed again in 2698's screens: Anthropic passed, OpenAI didn't.
+What a person can do now that they couldn't a week earlier:
+- **Get told a GitHub connection has lapsed** when taking actions such as asking "what shipped this week", making a pull request, creating, updating, closing or reopening an issue, or making a comment
+- **Delete a conversation for good** from the page or by keyboard, purged in a single transaction
+- **See the to-dos in a specific project** just by asking for them naturally. 
+- **Sign in easily on a phone** with touch-size controls
+- **Get standup text that's encrypted at rest** 
+- **Attempt to recover a password** without Piper Morgan revealing whether the account exists
 
 ## 🔬 Methodology & process innovation
 
-**▸ Write about**
-- The theme's home section. Your 12-11 rule became a sprint goal, and its first half is in force as checks in the tools, not as reminders.
-- One measure is moving the right way: claims made ahead of the check halved. Say it's one week and one reader, so a direction and not a result.
-- Fixes this week that were themselves root causes: push races, guessed log times, tests chosen by the file they name.
-- The honest part: a hook that inherited the wrong setting, which two reviewers passed.
+The ongoing effort to triage recurring errors led to a systematic analysis. I told the agent team "we should not take a patch approach but look at root causes and [develop] deterministic fixes. Rules carried in heads are almost useless and need to get written down and then connected to workflows or they remain suggestions at best." 
 
-**▸ Facts**
-- Claims ahead of the check: 4.2 to 2.2 per 100 mails (CIO, 12-14: 65 in 1,542, then 31 in 1,379).
-- Closed 12-12: push races (2648, a retry re-runs every check, with no remembered pass) and guessed log times (2634, a guessed minute is refused).
-- Tests chosen by the file they name (2637): step 2 is live. Open.
-- Require-read mail (2649): 6 of 7 rows. Its "after" count is due Mon 12-21. Open.
-- The hook incident: on 12-13, CIO's 2637 hook set the shared repo to bare for about a minute. Arch and HOST had passed it. It was re-landed with the setting stripped and a tripwire added.
-- Reviews passing above the line that mattered:
-  - 2682's first fix changed a branch the served ask never reached. Arch passed it without opening the gate above, and Web's read caught it.
-  - 2701's first build opened a connection on every ask and never closed it. HOST passed that draft, and Arch caught it.
-  - In both, the next reader caught it, so the net held.
-- CIO: the guard install route and its CI custody check, the first claims count, and five patterns held for the 12-29 audit.
+CIO leads the root-cause work, and HOST reviews it. The team is treating it as a stretch goal for this sprint.
+
+This continues to be a work in progress.
+
+Here's how CIO describes it:
+
+> Most of the recurring mistakes we traced turned out to be steps done in the wrong order. An agent would mark a message as read before reading it, or report a result before running the check that would confirm it. The fixes that held put the check inside the action itself, so the tool simply refuses until the reading or the check has happened.
 
 ## 🌍 External relations & community
 
-**▸ Write about**
-- Three pieces, all distributed. One line on each, if you like. The list below is ready to use.
-- The talks page went up on pipermorgan.ai on 12-15, with seven talks.
+Maintained the current publishing schedule and made plans to skip some regular posts to give people (myself included) time off over holidays.
 
-**▸ Facts** (titles, dates and links from the editorial calendar)
-- [Taking Out the Tripwire](https://pipermorgan.ai/blog/taking-out-the-tripwire/), Sun 12-13, insight: the ethics word list that declined "home page" and "private repo" before any model saw the request, and why it came out.
-- [Weekly Ship #073: Doors Open](https://pipermorgan.ai/shipping-news/weekly-ship-073-doors-open), Tue 12-15.
-- [What the Beta Is Teaching Us](https://pipermorgan.ai/blog/what-the-beta-is-teaching-us/), Thu 12-17, building: what the first weeks of the beta taught, with you as the bottleneck and how we unblocked the stream.
-- No hero image (dropped 12-11).
+- Sunday, Dec 13: [Taking Out the Tripwire](https://pipermorgan.ai/blog/taking-out-the-tripwire/), insight
+- Tuesday, Dec 15: [Weekly Ship #073: Doors Open](https://pipermorgan.ai/shipping-news/weekly-ship-073-doors-open)
+- Thursday, Dec 17: [What the Beta Is Teaching Us](https://pipermorgan.ai/blog/what-the-beta-is-teaching-us/), narrative
+
 
 ## 📊 Governance & operations
 
-**▸ Write about**
-- The legal review: the packet was ready by 12-17, but not sent on the date. It waited on your answers. *Since the window (12-19): vendor facts done, analytics made opt-in, draft 16 ready for counsel.* Say only what fits the window, or one forward line.
-- Security discipline: open security detail leaked into public twice and was cleaned up. A rule since 12-14 says nothing about an open finding goes public until the fix is served.
-- Paid model calls held near the $10 day line.
+The agent team prepared a packet for legal review of the terms of service for me to review. Ultimately this blocks the production release but I'd like to get it squared away before we go to a public beta program.
 
-**▸ Facts**
-- Legal review (2063): Docs' draft 14 was ready 12-17. It waited on the vendor facts, the Terms card and one served OpenAI chat turn.
-- Open security detail in public: an issue comment on 12-11 (deleted) and three of Arch's commits on 12-12 (reworded). You chose no history rewrite. Rule 9 has been in CLAUDE.md since 12-14.
-- Paid calls: Anthropic $9.40 on 12-15, $9.47 on 12-16 (you allowed going over that day), $7.38 on 12-17 (HOST). OpenAI was about $14.4 for the month, under its $20 line. One six-call re-run ($0.02) went ahead after its PLANNED mail was refused (Lead, disclosed the same hour). Since 12-17, only a ruling relay from Exec lifts the Anthropic day line.
-- HOST: 28 custody rows for what reached beta (rows 28 to 55), and the trailer rule.
-- PPM: the first weekly board check. Every status was set, and the plan and board match at 407 open.
-- Items that sat: the 1.0 scope line (under To discuss from 12-10) and the board's sprint field (from 12-14). Both are Exec's to have surfaced sooner. Web missed a PPM task for a day and a half. Each now has a check.
+Paid model calls are staying close to the daily $10 budget (much of that coming from expiring credits).
 
-**▸ Metrics** (bullet list, keep what's interesting)
+**Metrics**
+
 - **Updates to beta:** 29
-- **Issues filed / closed:** 83 / 81 (Production 65 / 59)
+- **Issues filed / closed:** 83 / 81 (Production issues: 65 / 59)
 - **UX issues closed:** 20
-- **Claims ahead of the check:** 4.2 to 2.2 per 100 mails
-- **Main CI:** 14 of 14 green at week's end
-- **Published:** 3 of 3
+- **Reduction in the "claiming something before checking it" agent error rate:** 4.2 to 2.2 per 100 mails
 
 # 🎯 Coming up next week
 
-**▸ Write about** (sprint 4, week 2, closes Thu 12-24)
-- The rest of the sprint's set: 2698 served, then your one turn for 2683. Then your checks on 2267 (sign-in by email after a username), the open defects 2106 and 2524, and 2547's last rows.
-- The review's fixes: 2580 step 3, 2582 step 2, and the rest of 2577.
-- Export (2159): your 12-19 word, "a real try this week, don't force it."
-- The legal packet to counsel, and the cookie banner (opt-in) in build.
-- Process: 2649's "after" count on Monday.
-- Editorial: "It's Not a Plan If You Don't Read It First" (Sat 12-19, live), this Ship, "Second Opinions" (Wed 12-23).
-- Sprint 5's set and the second board check come Thu 12-24 (PPM).
+Next week depends somewhat on my availability to support the remaining goals. It is the end of the year and holiday time already, so I'm not sure we'll hit all the goals. Stay tuned.
+
 
 # 🚧 Blockers & asks
 
-**▸ Write about**
-- Most of goal 1 waits on your own hand, not on code: 2267's sign-in check, the 2683 turn, the counts sitting, the board field and the tag ruleset. You plan to work through them this weekend. Your call whether to say so publicly.
-- New standing ask, 12-19: the team tells you as soon as a goal looks headed for a miss.
+Not surprisingly, my availability is the key blocker right now. Even as the agent team has gotten better at streamlining my attention queue (thus enabling me to make like Fred Flintstone in that one episode, barking "Yes! No! What's the angle!?" into his pterodactyl phone), the remaining items often require 20-30 minutes or more of admin or command-line or writing work.
 
-# 🔎 This week's learning pattern: {pick one, or your own}
 
-**▸ Candidates**
-- **"A review checks the line it was shown."** Twice a reviewer passed a change without opening the code just above it. The next reader caught it both times. Lesson: review from where the request enters, not from the diff.
-- **"A hook inherits its parent's world."** The 2637 hook ran inside git's environment and changed the shared repo. Lesson: a script run by a tool carries that tool's settings, so strip them on purpose.
-- **"A rule in a head is a suggestion"** (your 12-11 words). This was #073's pattern, so it's probably better as the opening than repeated here.
+# 🔎 This week's learning pattern: A hook inherits from its parent
 
-**▸ The five parts to fill**
-- **Discovery:**
-- **Example from this week:**
-- **Why it matters:**
-- **Application beyond this week:**
-- **Related patterns:** #073's "A rule in our heads is only a suggestion".
+
+**Discovery**
+- When one tool starts another, the second inherits the first one's settings, such as which project it's working on.
+- Git does this with hooks (scripts it runs at set moments, such as just before a push). It tells the hook which repository it's in, and everything the hook starts is told the same.
+
+This means a script that is safe in one context may be unsafe in another.
+
+**Example from this week**
+- CIO built a check that runs before every push. It finds the tests that mention a changed file and runs them (because two agents had each missed one two days earlier).
+- Three of those tests make a temporary throwaway repository and change its settings, but when a hook ran them, they changed our real shared one instead.
+- Git stopped working in every agent's workspace (and for me) but for under a minute and nothing was lost.
+- Arch and HOST had both approved the change, and both acknowledged missing this vulnerability (a sort of cavalier approach to namespace)
+- CIO restored the settings, reverted the change within about two minutes, and had a safer version running about half an hour later.
+
+**Why it matters**
+- Because the danger wasn't visible in the code under review, it was too easy to miss this when reading the change. 
+- The single shared repository on this project is a vulnerable central point of failure
+- Recursive irony: this check was part of the process of turning rules from memories into mechanisms.
+
+
+**Application beyond this week**
+- When one program starts another, ask yourself what it will inherit - settings, working folder, open files, credentials - and what will happen if it inherits different context and connections in a different setting.
+- Make sure to reset or clear any settings so nothing is inherited accidentally, and then add an alarm in case you missed anything. In this case, the new version of this script both strips git's settings and blocks the code push if the shared settings change in the meantime.
+- Fix it at both ends: the test suite now clears those settings too, whoever calls it.
+- The same question applies to other tooling, such as build pipelines, scheduled jobs, and agents that start other agents.
+
+**Related patterns**
+- **#073, "A rule in our heads is only a suggestion":** this is the sequel. Mechanisms beat reminders, but a mechanism can have side effects of its own.
+- **#072, "A mechanism beats a reminder":** the same link.
+- **#070, "The second reader catches what the first one missed":** a useful contrast. Here two readers missed the same thing because both were reading the change itself.
 
 ---
 
