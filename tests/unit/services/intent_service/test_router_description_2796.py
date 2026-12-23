@@ -149,9 +149,10 @@ def test_the_operation_carries_both_texts():
 
 
 CREATE_TODO_LINE = (
-    "- create_todo: Create-todo. Put the to-do in args: text = the to-do's own words, "
-    "without any date or time words; due = the date or time words exactly as the person "
-    'said them, if any. (e.g. "Add a todo to review the Q3 roadmap")'
+    "- create_todo: Create-todo. Put the to-do in args: text = only the words the person "
+    "gave for the to-do itself, without any date or time words, and leave text out when "
+    "they gave none; due = the date or time words exactly as the person said them, if any. "
+    '(e.g. "Add a todo to review the Q3 roadmap")'
 )
 
 

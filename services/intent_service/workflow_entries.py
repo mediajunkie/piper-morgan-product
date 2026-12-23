@@ -3111,9 +3111,9 @@ _ANALYSIS_QUERY_COHORT: dict[str, list[str]] = {
 
 # Issue 2796 step 2: create_todo's router line, one constant so its pins read the text.
 CREATE_TODO_ROUTER_DESCRIPTION = (
-    "Create-todo. Put the to-do in args: text = the to-do's own words, without any "
-    "date or time words; due = the date or time words exactly as the person said "
-    "them, if any."
+    "Create-todo. Put the to-do in args: text = only the words the person gave for "
+    "the to-do itself, without any date or time words, and leave text out when they "
+    "gave none; due = the date or time words exactly as the person said them, if any."
 )
 
 
@@ -3558,6 +3558,10 @@ def register_default_workflows() -> None:
         # "Exactly as the person said them" keeps 2788's rule: only the person's own
         # words are read as a date. Measured before landing (rule 7). ``description``
         # above is what a person may be told and is unchanged.
+        # Second wording (Arch 01MAJ7HZYGJFNBBH4WDHQJNZWX): the first always got a
+        # ``text`` back, even for "add a to-do for tomorrow" (``to-do``, empty, or the
+        # whole message), which lost 2773's no-title statement 6 of 6. This one tells
+        # the router to leave ``text`` out when the person gave no words for the to-do.
         router_description=CREATE_TODO_ROUTER_DESCRIPTION,
         requires_context=["intent", "intent_service"],
         action_triggered=True,
