@@ -181,7 +181,7 @@ Piper Morgan is an AI-powered product management assistant being built in public
 - **Team & accounts**: the entire 11-role duty-cycle team (4 staff/contributor — Lead Dev, PA,
   Docs, Web — + 7 leadership, including the Chief of Staff/Exec, who sits alongside PM supervising
   the rest rather than outside the leadership tier) works from `xian@pipermorgan.ai`. Sibling
-  DinP-family agents (Pard, Janus, and a wider set — see `docs/briefs/cross-pollination/current.md`)
+  DinP-family agents (Pard, Janus, and a wider set — see the brief at https://designinproduct.com/internal/briefs/latest/)
   run from a separate `xian@designinproduct.com` account (exception: Dispatch-PM, on `xian@pipermorgan.ai`,
   per Janus 2026-10-08); Pard captains Amber's infrastructure
   layer but is not part of Piper Morgan's own role tiering. Full tiering:

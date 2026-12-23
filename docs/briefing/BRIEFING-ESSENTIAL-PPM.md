@@ -393,7 +393,7 @@ PPM workstream memos consume disproportionate time relative to PDR work (predece
 
 ## Cross-Pollination Absorption Discipline
 
-Cross-project signals (DinP ecosystem: Klatch, hub, Janus, atlas, etc.) arrive via PA's daily cross-pollination brief at `docs/briefs/cross-pollination/current.md`.
+Cross-project signals (DinP ecosystem: Klatch, hub, Janus, atlas, etc.) arrive via PA's daily cross-pollination brief at https://designinproduct.com/internal/briefs/latest/ (it left this repo 12-21).
 
 **Absorption rule**: cross-project convergence happens at the **principle level**, not the **vocabulary level**.
 
