@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-22 15:28
+last_updated: 2026-12-22 21:27
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,13 +25,31 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
-**12-22 WORK fire (15:27 slot). Full record in the 12-22 session log.**
-- **2768 CLOSED** (12-22 by Lead/PPM; served re-read on `c32775dc02` PASS). Beta serves `c32775dc02` (promotion 82).
-- **2770:** end state `2d981ec213` met bars A-F (0 wrong saves 24/24). Lead lands it as one squash with `Arch-Review: 01MAFBBHE01E8BRABVBW3WKEQF`. Landed as `c67eaadeac`, VALIDATED (01MAFDR4T6), served on `3c852ec504` (promotion 83), Web's read PASS 5/5 (01MAFGJ5JP). The close is Lead's with CXO's word; the close names the meetings and to-do rows as re-asked.
-- **2771:** build `5edd7378f5` conforms. Required: reuse the consult's reading at the drop (one read per turn), pinned. Tip `76e97381da` met bars A-G (01MAFGV4TT); accepted (01MAFGXW7T). Landed `6f19575589`, VALIDATED. The one-sentence fix landed `eaa8ea219d`, VALIDATED. 2779 landed `8b46e70d87`, VALIDATED. Next: one promotion carrying all three, then Web's served reads. 2773 step 2 reuses the turn's reading (01MAFG70M1). 2771 CLOSED (Lead, on CXO's PASS 01MAG1KQJT). **2773:** armed question NO-GO (01MAFYBACM; `hmm` stored 6/6); narrow step (arm nothing, CXO statement) landed `85b4c8091a`, VALIDATED; served read after promotion (Lead/Web); full question waits on D4a. **Carrier 1 PLANNED** (Lead 01MAGNBTG5R26QG4K430WTJRWE, tree `3d131e8dcb`): bars confirmed; waits on HOST's GO; judge the ACTUAL. **2776**: its own PLANNED after carrier 1 lands. **2786** served PASS (the floor road); row 1 waits on the 2750 rerun. **D4a ACCEPTED** (xian 12-22 17:26; ADR-078 updated). Carriers: (1) reminder task question (2782+2780, 2776 re-measure), (2) to-do title question (2773 full). Each its own PLANNED; I set bars. **2785** landed `168293f268` VALIDATED, served at promotion 85 (`71f3b29ec1`); Read B must rerun with non-date titles. **2787** landed `7dc3a2b311` VALIDATED; promotion and served read next (no `mark them done` on beta until 2790). **2790** (the first verb answer completes more than one row with no confirm): mechanism ruled (wants_complete mirrors delete's confirm offer); Lead builds; review it. **2786** landed `03ea70f4b9` VALIDATED; the served read waits on the next promotion, and row 1 on the 2750 rerun. **2788** ruled (key alias; no reading of the message for dates); its measured read goes in Lead's next PLANNED. **2786** mechanism ruled (answer_leads_to + second mark); build pending. Explainer for xian owed at sprint 5 (standing item). **2750:** no build; bars set (01MAFZ7EGY, 01MAG29KE1: bar 4 counts any copy; reminder row added); awaiting HOST GO and the ACTUAL.
-- **2776:** candidates `7d4a7fccdd`/`b6c8763987` (example) and `80c5bd9b28` (description) NO-GO. The description fixed `25:99` 6/6 but the task-answer row was 5/6. Path: ADR-078 D4a (PROPOSED, 🔒 xian via Exec 01MAFAHPV0, filed 12-22, escalate once after 12-23 if unanswered), then 2780 (the task-question summary, its own PLANNED), then `80c5bd9b28` re-measured with the same bars. If xian says no, rule a lever that doesn't move the catalog line.
-- **2778** (router drops a qualifier into `all`): filed by Lead; the lever is a router reading, never code inferring the qualifier; HOST reads any confirm-scope change.
-- **2773, 2774, 2777, 2779, 2780:** Lead's. 2759 candidate A not yet planned today. 2763 CXO. Roster `--add` (HOST) validate on landing. 2746 p2 / 2732 after 12-24.
+**12-22 STOP (21:27). Full record: `dev/2026/12/22/2026-12-22-0628-arch-code-log.md`; every ruling is in decisions.log.**
+- **Beta serves `7dc3a2b311`** (promotion 86), carrying 2773 narrow, 2785, 2786 and 2787.
+- **Closed or closing:**
+  - CLOSED today: 2768, 2771, 2779;
+  - 2770 served PASS;
+  - 2787 Reads 1, 3 and 4 served PASS; Lead closes it.
+- **Carrier 1 PLANNED** (D4a: 2782 with 2780, plus 2788's router read; tree `3d131e8dcb`; Lead 01MAGNBTG5R26QG4K430WTJRWE). Bars confirmed (01MAGNFYV3VSMHR807CASBMGE3); HOST GO, cap $1.00 (01MAGNK2DFPASB3WQXJ9XK6XV6).
+  - **Owed by Arch:** judge the ACTUAL against T 36/36 (0 saved on the answer turn), N 0/18, L, D; 2788's rows 6/6 each, judged on their own.
+  - Then carrier 1's landing review.
+  - Then **2776**'s own PLANNED (`80c5bd9b28`, bars unchanged).
+  - Then carrier 2 (2773's full title question).
+  - On `none`, my view is re-ask once, then release; CXO rules the words.
+- **2788:** `0289ada0d7` approved to land (one key list), with reading 1 on the unreadable-date line. Validate the landing. The close needs the measured read plus a served read; 2773's example row closes on the same served read.
+- **2790:** Lead builds at the 12-23 START.
+  - Two write sites: `wants_complete` and the always-ask branch.
+  - Mirror delete's confirm offer; store the meaning on yes, including the older delete branch; the exception clause stays.
+  - A `no` stores nothing (pin).
+  - **Owed by Arch:** review the build.
+  - The router-resolved road is 2791, with 2750.
+- **2786:** `03ea70f4b9` VALIDATED; served PASS on the floor road. Row 1 waits on the 2750 rerun.
+- **2785:** `168293f268` VALIDATED; its served rows wait on 2750's flip, which waits on 2778.
+- **2750:** NO-GO on bar 4; the rerun after 2778, with the no-promise row.
+- **2778** (a qualifier dropped into `all`): Lead's; the lever is a router reading; HOST reads it.
+- **D4a ACCEPTED** (ADR-078). The router-context explainer for xian is owed at sprint 5 (standing item, key router-context-explainer).
+- Also open: 2759 candidate A; the roster `--add` validation (HOST); 2746 p2 and 2732 after 12-24; 2789 (Lead); 2781 (the verb re-ask gets an exit phrase, CXO's words).
 
 **12-20 and earlier blocks were cut 2026-12-21** (in the 12-20 session log and this file's git history).
 
