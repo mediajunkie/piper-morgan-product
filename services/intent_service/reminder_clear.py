@@ -336,7 +336,24 @@ _THE_X_TARGET_RE = re.compile(r"\bthe\s+(.{2,60}?)\s+(?:reminders?|to-?dos?)\b",
 # between the clear verb and the noun for the ask to mean "all of them". Anything
 # else that names no target is asked "which?". Shape detection over a closed set
 # that refuses by default; nothing is captured from the person's words.
-_BULK_BETWEEN_WORDS = frozenset({"", "my", "all", "all my", "all the", "all of my", "the", "every"})
+_BULK_BETWEEN_WORDS = frozenset(
+    {
+        "",
+        "my",
+        "all",
+        "all my",
+        "all the",
+        "all of my",
+        "the",
+        "every",
+        # Added at review (Arch, mail 01MAGFG4V57A3E6KVPVZ0SZ36M; CXO agrees): these
+        # mean the whole set as plainly as "all of my". "these" stays out: it points
+        # at something shown, and the pick with the list is the answer.
+        "all of the",
+        "out my",
+        "up my",
+    }
+)
 
 
 def _is_bulk_shape(text: str, verb_pattern: str) -> bool:

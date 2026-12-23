@@ -96,6 +96,10 @@ def test_a_plural_noun_reads_the_name_as_the_singular_does(message, named, plura
         "handle my reminders",
         "take care of the reminders",
         "reset my todos",
+        # Added at review (Arch, CXO): as plain as "all of my".
+        "clear all of the reminders",
+        "clear out my todos",
+        "clear up my to-dos",
     ],
 )
 def test_the_closed_set_of_bulk_shapes_names_nothing_and_is_bulk(message):
@@ -108,18 +112,17 @@ def test_the_closed_set_of_bulk_shapes_names_nothing_and_is_bulk(message):
     "message",
     [
         "clear call mom todos",
-        "clear out my todos",
-        "clear all of the reminders",
         "clear these todos",
         "clear that reminder",
         "clear some of my todos",
+        "clear out all my todos",
         "my todos, clear them",
     ],
 )
 def test_any_other_wording_with_no_name_is_not_bulk(message):
-    """Refuses by default. Some of these a person may well mean as "all" (``clear out
-    my todos``): they are asked which, and widening the set is a ruling, not a pattern
-    added here."""
+    """Refuses by default. ``these`` points at something shown (Arch, CXO): the pick
+    with the list is the answer. Widening the set is a ruling, not a pattern added
+    here."""
     ask = detect_clear_family_ask(message)
     assert ask is not None
     assert ask.named_target is None and ask.bulk_shape is False
@@ -127,7 +130,19 @@ def test_any_other_wording_with_no_name_is_not_bulk(message):
 
 def test_the_bulk_set_is_closed_and_is_the_ruled_one():
     assert rc._BULK_BETWEEN_WORDS == frozenset(
-        {"", "my", "all", "all my", "all the", "all of my", "the", "every"}
+        {
+            "",
+            "my",
+            "all",
+            "all my",
+            "all the",
+            "all of my",
+            "the",
+            "every",
+            "all of the",
+            "out my",
+            "up my",
+        }
     )
 
 
@@ -246,7 +261,7 @@ async def test_a_plural_name_no_title_equals_asks_which_as_before(monkeypatch):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "message", ["clear call mom todos", "clear out my todos", "clear these todos"]
+    "message", ["clear call mom todos", "clear some of my todos", "clear these todos"]
 )
 async def test_a_no_name_ask_outside_the_closed_set_is_asked_which(monkeypatch, message):
     """Ruling 3. Before, each of these was the whole store."""
@@ -263,7 +278,16 @@ async def test_a_no_name_ask_outside_the_closed_set_is_asked_which(monkeypatch, 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "message", ["clear my todos", "clear all the todos", "clear all of my to-dos", "clear todos"]
+    "message",
+    [
+        "clear my todos",
+        "clear all the todos",
+        "clear all of my to-dos",
+        "clear todos",
+        "clear all of the todos",
+        "clear out my todos",
+        "clear up my to-dos",
+    ],
 )
 async def test_a_bulk_ask_still_offers_the_whole_set(monkeypatch, message):
     state = _store(monkeypatch, FERN)
