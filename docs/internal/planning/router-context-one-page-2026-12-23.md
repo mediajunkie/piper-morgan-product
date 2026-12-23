@@ -6,7 +6,7 @@ For xian, for our sprint 5 discussion (12-25 to 01-07). Written by Exec from Arc
 
 On 12-22 you said: "I'm surprised we are prompting the AI so naively... do we need to examine the design there?" You added that it was a big question for leadership to discuss, and that it might only be a matter of explaining it to you.
 
-**The short answer: partly. Most of it is deliberate, and one piece doesn't work well.** The weak piece is what happens when Piper asks an open question and you answer in your own words.
+**The short answer: partly. Most of it is deliberate, and two pieces don't work well.** One is what happens when Piper asks an open question and you answer in your own words. The other is how the router picks out the details of a request, such as a date.
 
 ## How it works today
 
@@ -32,9 +32,16 @@ Piper handles "yes", "no", a number or "never mind" well. Answers in your own wo
 - **Telling the router in one line what Piper is waiting for works in two places.** It is live when Piper asks for a reminder's time, and when you change the title of an issue Piper has drafted. That line repeats the task or title you typed earlier, so today's design already sends a few of your words again, for that one question. Your yes on 12-22 let the team try the same line on more questions.
 - **It failed for "what should the reminder say?"** "Hmm, let me think" was no longer taken as the reminder, but Piper recognised only 12 of 36 real answers. A second try got 24 of 42 and broke something else. Neither went to beta.
 
+**The details of a request are the second weak spot.** These are ordinary messages, with no question waiting:
+- "Add a to-do to call the dentist tomorrow" still loses its date about 1 time in 12 in testing. The word "tomorrow" stays in the title. All four dated to-dos Web tried on beta kept their dates.
+- "Remind me to review the beta notes at 25:99" gets a question back, but Piper isn't set up to receive your answer.
+- The team tried adding a sentence to the list of abilities to fix the first one. It fixed that request and changed how the router read 8 unrelated ones, so it didn't go to beta. **The list is shared, so rewording one ability shifts others.** That isn't a reason to send the router more.
+
 ## The three choices
 
-**1. Leave it as it is.** The odd replies stay. They are visible, and no data is lost.
+**These are about answers to Piper's questions. As written, none of them fixes the dentist or 25:99 faults.** Arch and PPM have parked both behind this discussion, and I've asked them what would fix them.
+
+**1. Leave it as it is.** The odd replies stay. You can see them when they happen.
 
 **2. Add one small AI call, only while an open question is waiting.** It gets the question and your answer, without the list of abilities, and says whether this is the answer or something else. Code still decides what is saved.
 - For: it asks the AI the right question, instead of asking it to sort your answer like a new request.
