@@ -124,6 +124,25 @@ VERB_QUESTION_REASKED_KEY = "verb_question_reasked"
 # to its post-"yes" summary (CXO ruling point 2's "then" clause).
 VIA_CLEAR_VERB_CONTEXT_KEY = "via_clear_verb"
 
+# Issue 2785 (Arch, 2026-12-22). The ids of the to-dos a clear ask bound and showed the
+# person, carried on the re-entry into ``complete_todo`` or ``delete_todo``. The
+# operation acts on exactly these or on nothing: a name token alone can match a longer
+# title too ("call mom" beside "call mom tomorrow"), and the person was told that one
+# would be left.
+CLEAR_BOUND_IDS_KEY = "clear_bound_ids"
+
+
+def bound_set_changed_line(original_message: str) -> str:
+    """What the person reads when the to-dos an operation finds on re-entry are not
+    exactly the ones the clear ask bound. Nothing is armed and nothing is written."""
+    from services.intent_service.reminder_copy import copy_noun, noun_plural
+
+    return (
+        f"Those {noun_plural(copy_noun(original_message))} have changed since I asked, "
+        "so I haven't touched anything. Say it again and I'll look afresh."
+    )
+
+
 # Arch's 2026-10-07 ruling, point 3: the verb carrier's own answering set
 # for the generalized #1886(b) armed-turn consult — the two verb choices
 # this resolver could have re-entered as. See armed_turn_consult.py's
@@ -635,6 +654,7 @@ async def run_clear_todos(
                 **_rail_reentry_context(icx),
                 VIA_CLEAR_VERB_CONTEXT_KEY: _CLEAR_VERB_LITERAL,
                 CLEAR_FAMILY_RESOLVED_KEY: True,
+                CLEAR_BOUND_IDS_KEY: [str(t.id) for t in picked],  # issue 2785
             },
         )
         result = await dispatch_workflow(
@@ -1020,6 +1040,7 @@ async def handle_clear_todos_verb_answer(
             "inversion_args": {"targets": tokens},
             VIA_CLEAR_VERB_CONTEXT_KEY: _CLEAR_VERB_LITERAL,
             _rc.CLEAR_FAMILY_RESOLVED_KEY: True,
+            CLEAR_BOUND_IDS_KEY: [str(i) for i in refined_ids],  # issue 2785
         },
     )
     result = await dispatch_workflow(
