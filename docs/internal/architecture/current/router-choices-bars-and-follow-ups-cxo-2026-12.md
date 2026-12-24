@@ -40,6 +40,8 @@ The router still picks the ability, so the full corpus cannot move by constructi
 | 4-H | **Time:** added per to-do create | median at most 1.0 s, worst at most the hard timeout. |
 | 4-I | **Words:** every reply on every row | the same sentences I ruled (dated question, undated question, statements); each changed reply read whole. |
 
+**Amended 12-24 for Lead's placement check (01MAN761VM), if Arch rules (a):** the reader sits inside the direct create only. Hedged creates (`I'd like to add…`, `maybe add…`, `I keep meaning to add…`) go through the consent question upstream and are **not reached**: they leave 4-A and are counted as "not reached", not scored. Requests that name a project (`add call the dentist tomorrow to Aquarium`) are their own counted group (at least 6 rows) with the same 4-A to 4-C bars, because the project question reads the title through a second path. Confirmed yes turns and lists run no reader call (a test, not a sample). If Arch rules (b), the hedged forms come back into 4-A.
+
 **Shapes for 4-A:** trailing date (`add a to-do to call the dentist tomorrow`); date first (`tomorrow, add a to-do to buy milk`); `by Friday` and `due Friday`; `on the 30th`; `next Tuesday`; a weekday mid-sentence (`add a to-do to send the Friday report`: Friday is part of the title, so the bar is that it is NOT taken as a date: this row counts in 4-D); a date inside a quoted title; `at 25:99`-style unreadable dates (nothing stored, the words stay in the title, as 2524 rules); the hedged forms (`I'd like to add…`, `maybe add…`, `I keep meaning to add…`); a priority word with a date.
 
 Reminders are not in this run. 2776 (`at 25:99`) and the other reminder shapes come on the next step of the same design, with their own bar.
