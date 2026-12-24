@@ -1,6 +1,12 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-22 close (log `dev/2026/12/22/2026-12-22-0619-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2026-12-23 close (log `dev/2026/12/23/2026-12-23-0620-comms-code-log.md`)
+
+- A quiet day: six fires, mail 0 at each, CI green, no draft or comms-planning commits, PM's checkout 0 draft edits.
+- 12-23 "Second Opinions" (the-outside-review.md, row still drafted, pubDate 2026-12-23): xian's prose had not landed by the 21:19 STOP. The pubDate is his. Don't slip it, nudge him or offer a draft. Review, template-audit and PUBLISH-READY when it lands.
+- Everything else as in the 12-22 block below.
+
+## Previous state — 2026-12-22 close (log `dev/2026/12/22/2026-12-22-0619-comms-code-log.md`)
 
 - Ship 074 "Root Causes": DONE. xian's prose fact-checked (01MAGB9FCY), his approved edits in (1cb08e727a), audit 12 PASS 4 N/A 0 FAIL, PUBLISH-READY 01MAGCYDZN, live, served check 15 of 15 new and 0 of 9 old (01MAGDK0SC). Docs marked it distributed on LinkedIn and archived the draft (47b3461a7c).
 - 12-23 "Second Opinions" (the-outside-review.md): xian's prose had not landed by the 21:19 STOP. Tomorrow is a writing day (assume he meets his deadline). Review, template-audit and PUBLISH-READY when it lands.
