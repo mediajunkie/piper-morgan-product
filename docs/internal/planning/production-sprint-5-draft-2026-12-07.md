@@ -16,17 +16,21 @@
 ## The set, as of 12-24
 
 **Goal 0, the cohort's served defects and privacy, first (as in sprint 4).** A defect a tester or a seat hits on beta gets a same-day owner and goes ahead of new build. A privacy finding goes ahead of features (xian, 10-16). Named today:
-- https://github.com/mediajunkie/piper-morgan-product/issues/2773 with https://github.com/mediajunkie/piper-morgan-product/issues/2778: the to-do title question (D4a carrier 2, xian's yes 12-22) and the "all but one" reading, side by side, each landing only with its own measured run.
+- https://github.com/mediajunkie/piper-morgan-product/issues/2773: the to-do title question (D4a carrier 2, xian's yes 12-22), landing only with its own measured run.
 - https://github.com/mediajunkie/piper-morgan-product/issues/2794: the to-do list shows the due date Piper just said (two served cases, the second from CXO 12-23). Small.
 - https://github.com/mediajunkie/piper-morgan-product/issues/2798: "What can you do?" says how to add, finish and remove, beside 2246, 2691 and 2694. Small, and CXO's words.
 - https://github.com/mediajunkie/piper-morgan-product/issues/2801: whether whole error text in logs can echo what a person typed, once Arch rules its scope. Privacy, so ahead of features.
 - **Sizes (Lead 01MAM5ZTYZ, estimates from the issues and the code, not a design; `06:09`):** 2798 is small, about 1 day. 2794 is medium, about 2 days; it can split, with the `show my to-dos` list first (about 1 day) and the pick and confirm lists second. 2778 is large and uncertain, 3 days or more, mostly measurement. It needs Arch's ruling on the lever, two paid runs at least, and HOST's GO for each.
-- **Order inside goal 0 (Lead's, PPM agrees):** 2801 first (privacy), then 2798, then 2794, then 2778. 2778 is the one item in goal 0 that may drop: it writes nothing without a yes, and its lever question is the same one the router discussion holds.
-- **Waiting, not in the set (one decision, so one line):** 2796, 2797, 2776, 2780 and 2782 all wait on the router-context discussion below (option 4 and the slot-fill reading). Under the one-item rule, the set names the discussion, not the five.
+- **Order inside goal 0:** 2801 first (privacy), then 2798, then 2794 (Lead's order), then 2773's carrier.
+- **Waiting, not in the set (one decision, so one line):** 2778, 2796, 2797, 2776, 2780 and 2782 all wait on the router-context discussion below (option 4 and the slot-fill reading). Under the one-item rule, the set names the discussion, not the six. *(2778 moved here `06:22`, Exec 01MAM6NNVF: its lever question is the discussion's, so goal 0 was breaking its own rule.)*
 
 **Goals 1 to 4 below stand as written 12-07, with these changes:**
 - Goal 3's first row is V1's proposal flow (2616), which carried.
 - Goal 3 drops 2568 (closed) and 2573 (closed). It adds sprint 4's ruled review fixes still open: https://github.com/mediajunkie/piper-morgan-product/issues/2577 (a rollback without a revert; it needs one real rollback), https://github.com/mediajunkie/piper-morgan-product/issues/2580 and https://github.com/mediajunkie/piper-morgan-product/issues/2582 (their remaining steps), and https://github.com/mediajunkie/piper-morgan-product/issues/2583 (the usage headline counts only people on the list). 2135 (trust stage) carries with V1, Arch's.
+- **Agreed for sprint 5 on 12-10, in the sprint 4 read xian ratified (decisions.log 12-10 09:45); added `06:22` after Exec 01MAM6NNVF found them missing:**
+  - https://github.com/mediajunkie/piper-morgan-product/issues/2610, the hardening batch (review item 15; one of HOST's six for public beta). Item 1 is served; four remain. HOST with Lead, so it shares Lead's days and sits beside goal 3.
+  - https://github.com/mediajunkie/piper-morgan-product/issues/2611, narrowing the agents' tool permissions for unattended runs (review item 16). The listing is done; the narrowing is CIO's and HOST's, not Lead's.
+  - https://github.com/mediajunkie/piper-morgan-product/issues/2591 (epic M1, phone and tablet): CXO's bar and per-page inventory with Web. No build; the builds are sprint 6's.
 - **2600 (mail out of the public tree):** ratified 12-10 on its own. Blocked only on xian creating the private repo (card `pm-2600-private-repo`). CIO preps plan steps 3 to 5 on a branch meanwhile (CIO 01MAM5XVH9).
 - **Moved to sprint 6 (PPM, for the holidays):** 2532 and 2533 (self-hosting), and 2158 (account deletion; its purge follows D2's erase, and its words wait on the log-retention number). 2063 (the legal review) stays under xian's hands; it takes no build days.
 
@@ -36,9 +40,13 @@ Steps 1 and 2 were sprint 4's goal 3. Step 1 is served. Step 2's counts are serv
 - **If xian says "let it slide":** 2159 is recorded as sprint 4's miss in the retro. Step 2 finishes in sprint 5 as goal 3's last close-out, the first to drop. Delivery waits for the documents pass, as written below.
 - **If he hasn't answered by tonight:** the same placement, because the close doesn't move. The difference is only the record: the retro says "missed, slide not ruled", and the question goes on his next card.
 
+## Does it fit? (PPM's expectation, `06:22`)
+
+Lead's days are the limit: the documents pass (an L), goal 0 (about 3 days plus 2773's measured run), 2610's four items, and review of goal 2's coding-agent build. That's more than two holiday weeks hold. **I expect these served by 01-07:** goal 0; D1 and D2 of the documents pass; 2611 and 2591's inventory, which aren't Lead's days; and 2600 if the private repo exists. **I expect these to drop:** D3a, per goal 1's fallback; the stretch items; and goal 3's tail, including 2159's step 2. D4 (goal 2) and 2610's last items are at risk.
+
 ## What starts 12-25 if xian hasn't answered
 
-- **Starts:** the documents pass (goal 1). He ruled "agree, docs first" (12-06) and gave the migration word (12-07 12:40). Also 2600's branch prep (ratified 12-10), goal 0's defects (standing practice), and anything already ruled on its own issue (the D4a carriers, the sprint 4 review fixes).
+- **Starts:** the documents pass (goal 1), and 2610, 2611 and 2591, which he agreed 12-10. He ruled "agree, docs first" (12-06) and gave the migration word (12-07 12:40). Also 2600's branch prep (ratified 12-10), goal 0's defects (standing practice), and anything already ruled on its own issue (the D4a carriers, the sprint 4 review fixes).
 - **Waits for his yes:** everything else new in the set: goal 2 (D4), goal 4 (V3 design), the stretch items 5 to 9, and the moves to sprint 6.
 
 ## What drops first over the holidays
@@ -50,7 +58,7 @@ In order, first to drop:
 4. Goal 3's close-outs, from the bottom (2159's step 2 first).
 5. D3a, per goal 1's fallback.
 
-Goal 0 never drops, except 2778 (above).
+Goal 0 never drops.
 
 ## Proposed main focus
 
