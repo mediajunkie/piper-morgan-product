@@ -6,10 +6,10 @@
 
 ## Open
 
-### 2801: confirm the close (every served-app row served 12-24)
-**Filed**: 2026-12-23
+### 2798 and 2794: validate Lead's builds (ruled 12-24)
+**Filed**: 2026-12-24
 
-Rows 1, 1b, 1c, 1d, 1e, 2 and 3 are landed and validated; beta serves `b70ec316c6`. Lead closes the issue once run 51644366693's conclusion is in. Mine: read the close. **Trigger:** Lead's close mail. https://github.com/mediajunkie/piper-morgan-product/issues/2801
+2798 (mail 01MAMP72FW): a second ledger row kind with registry and corpus evidence; the topic argument through a screen and paid run with a bar set before; code-only capability turns. 2794 (01MAMP7NZ2): one grouping keyed on what the line shows. Mine: approve 2798 row 2's screen rows and bar before HOST's GO, then validate each landing. **Trigger:** Lead's review mails. 2801 CLOSED 12-24 (Lead 01MAMNFPPP).
 
 
 ### Router context explainer for xian: what the router sees, and why (sprint 5 discussion)
