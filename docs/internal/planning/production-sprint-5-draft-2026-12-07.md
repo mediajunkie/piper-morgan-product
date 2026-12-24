@@ -1,6 +1,6 @@
 # Production sprint 5 (Fri 12-25 to Thu 01-07): draft
 
-**Status: DRAFT for xian, scaled 12-24 `11:22` on his ask to fit partial attention (Exec 01MAMQRR9E); the first section below is the plan. Earlier refresh: 12-24 `06:08` (Exec 01MAM5SJM2).** The refresh is the section "Where sprint 4 closes" and the four sections after it; the sections below them are the 12-07 draft, kept where still true and corrected in place where not. Started 12-07 by PPM, on the same morning xian ratified sprint 4 ("Approved!", via Exec 01M9913XDF). Nothing here is ratified. The Sprint field isn't touched; as in sprints 2 to 4, the set lives here and on the map.
+**Status: APPROVED by xian 12-24 12:40** ("Sprint 5 runs as the first section of PPM's plan says", on the card; Exec 01MAMXE2TK). Runs Fri 12-25 to Thu 01-07. Export (2159) is on the if-there's-room list by his word. Board Sprint field set `13:09`: 19 in Sprint 5 (goals, 2600, the room list); 7 to Sprint 6 (2532, 2533, 2158, 2555, 2662, 2663, 1701). The router discussion's six items carry no sprint; they wait with it. Earlier: scaled 12-24 `11:22` on his ask to fit partial attention (Exec 01MAMQRR9E); the first section below is the plan. Earlier refresh: 12-24 `06:08` (Exec 01MAM5SJM2).** The refresh is the section "Where sprint 4 closes" and the four sections after it; the sections below them are the 12-07 draft, kept where still true and corrected in place where not. Started 12-07 by PPM, on the same morning xian ratified sprint 4 ("Approved!", via Exec 01M9913XDF). Nothing here is ratified. The Sprint field isn't touched; as in sprints 2 to 4, the set lives here and on the map.
 **Dates:** fixed by xian's 11-26 rule (rigid two weeks, Friday to Thursday; not moved for holidays or slips). The sprint spans the winter holidays, so the build plan below assumes fewer working days than a normal sprint and says what drops first.
 **The close doesn't move** (carried): an item not done by 01-07 isn't stretched in. It goes to the retro and to sprint 6's plan as information.
 **Rules carried:** no more than one named item behind any single unanswered decision (xian, 11-06). Goals are what the team can commit to. Where a goal depends on xian, the goal is the team's prep, and his part is under "xian's hands" (11-27). Editorial is a standing commitment, not a goal. At most one L and two Ms of new build per sprint for Lead, beside the cohort's defects (the epics proposal's capacity rule).
@@ -18,7 +18,7 @@
    - 2794 (the list shows due dates);
    - 2773's carrier (the to-do title question, xian's yes 12-22) **only if the router discussion happens**: its routing rows wait on that discussion, and its measured run is a paid run. *(Reworded `11:22`, Lead 01MAMR2FND: as first written, it was a goal that stalls without him.)*
 
-   2801 closed 12-24. A new tester fault goes ahead of everything, the same day. Lead's state: 2798 is built and its whole suite is running; 2794's list half is built, with about a day left.
+   2801 closed 12-24. A new tester fault goes ahead of everything, the same day. **2798 closed 12-24 12:48** (served, CXO PASS; PPM `12:52`). Lead's state: 2794's list half is built, with about a day left.
 2. **Documents, the first two parts (Lead):**
    - https://github.com/mediajunkie/piper-morgan-product/issues/2553 (D1, one document record);
    - https://github.com/mediajunkie/piper-morgan-product/issues/2554 (D2, erase follows the document).
@@ -40,7 +40,7 @@
 1. 2610's remaining items (the hardening batch; HOST with Lead).
 1b. 2804: skip the discarded model call on capability turns (filed 12-24 from HOST's custody read of 2798; it stops sending a person's words out for a reply nobody reads). Small. *(`11:36`)*
 2. D4 (https://github.com/mediajunkie/piper-morgan-product/issues/2556), associations.
-3. Goal 3's close-outs: 2616 (V1's proposal flow), 2577, 2580, 2582, 2583, 2135, and 2159's step 2 if he lets export slide.
+3. Goal 3's close-outs: 2616 (V1's proposal flow), 2577, 2580, 2582, 2583, 2135, and 2159 (export; xian let it slide here 12-24).
 4. 2803 (what-can-you-do by topic; a paid run).
 5. V3's design (2551).
 
