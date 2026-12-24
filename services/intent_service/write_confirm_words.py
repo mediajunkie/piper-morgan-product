@@ -44,6 +44,14 @@ NOT_SURE_STATEMENT = (
 # the message (served: "tomorrow, add a to-do to buy milk" got NOT_SURE_STATEMENT). A
 # statement; nothing is armed. It names the operation, says nothing was set, and
 # offers both ways out. No code reads the person's words to choose it.
+# Issue 2802 (CXO 2026-12-23, verbatim): a held reminder that has its text and no
+# time asks for the time. The question is armed on the reminder's time carrier with
+# consent still owed, so the answer is followed by the yes/no question, not a save.
+REMINDER_TIME_BEFORE_CONSENT_QUESTION = (
+    'What time should I remind you about "{text}"? '
+    "For example: 'at 3pm tomorrow' or 'in 2 hours'."
+)
+
 REMINDER_NOT_NAMED_STATEMENT = (
     "I couldn't tell what the reminder should say, so I haven't set anything. "
     "Tell me what to remind you about, for example 'remind me to call the dentist "
@@ -292,7 +300,7 @@ async def create_reminder_write_ask(request: WriteAskRequest) -> WriteAsk:
     Issue 2797 part (b): when the extractor finds no reminder text at all, the reply
     is ``REMINDER_NOT_NAMED_STATEMENT`` (CXO's words), whether or not a time was
     said. The text is read first so that case is told apart from a reminder with
-    text and no time, which keeps the generic line."""
+    text and no time, which asks for the time (issue 2802)."""
     from services.intent_service.temporal_utils import parse_reminder_time
     from services.intent_service.todo_handlers import _has_time_signal
 
@@ -304,7 +312,7 @@ async def create_reminder_write_ask(request: WriteAskRequest) -> WriteAsk:
     if not text:
         return WriteAsk(reply=REMINDER_NOT_NAMED_STATEMENT)
     if not _has_time_signal(message):
-        return WriteAsk()
+        return _ask_reminder_time_before_consent(request, text)
     user_tz = None
     if request.principal:
         try:
@@ -322,11 +330,55 @@ async def create_reminder_write_ask(request: WriteAskRequest) -> WriteAsk:
     bind_write_values(
         request.intent, "create_reminder", text=text, when=when, when_at=when_dt.isoformat()
     )
-    return WriteAsk(
-        words=ConfirmWords(
-            question=f'Set a reminder "{text}" for {when}? (yes/no)',
-            summary=f'set a reminder "{text}" for {when}',
+    return WriteAsk(words=reminder_confirm_words(text, when))
+
+
+def reminder_confirm_words(text: str, when: str, decline: Optional[str] = None) -> ConfirmWords:
+    """The reminder's one yes/no question, for both places that ask it: here, when
+    the message carried the time, and after the time answer on issue 2802's road."""
+    return ConfirmWords(
+        question=f'Set a reminder "{text}" for {when}? (yes/no)',
+        summary=f'set a reminder "{text}" for {when}',
+        decline=decline,
+    )
+
+
+def _ask_reminder_time_before_consent(request: WriteAskRequest, text: str) -> WriteAsk:
+    """Issue 2802: a held reminder with its text and no time asks for the time, on
+    the reminder's existing time carrier with ``consent_owed`` (Arch 2026-12-23,
+    the #2082 pattern), so the time answer asks the yes/no question and never
+    saves. Nowhere to bind the answer, or the carrier cannot be armed: the statement,
+    nothing armed (a "what time?" with nothing holding the answer would send the
+    answer on as a new message)."""
+    from services.intent_service.todo_handlers import build_reminder_time_offer
+
+    offers = getattr(request.intent_service, "workflow_offer_service", None)
+    if offers is None or not request.session_id:
+        return WriteAsk()
+    question = REMINDER_TIME_BEFORE_CONSENT_QUESTION.format(text=text)
+    try:
+        offers.set_pending_offer(
+            request.session_id,
+            build_reminder_time_offer(text, request.user_id, question=question, consent_owed=True),
+            user_id=request.user_id,
         )
+    except Exception as e:  # silent-ok: issue 2802 — a time question with no carrier is never asked; the statement is said instead; logged ERROR
+        # The type, never the error's text: the failing call holds the person's words.
+        logger.error(
+            "reminder_time_before_consent_arm_failed",
+            error_type=type(e).__name__,
+            session_id=request.session_id,
+        )
+        return WriteAsk()
+    logger.info("reminder_time_asked_before_consent", session_id=request.session_id)
+    return WriteAsk(
+        reply=question,
+        armed=True,
+        intent_data={
+            "action": "create_reminder_needs_time",
+            "reminder_time_question_pending": True,
+            "consent_owed": True,
+        },
     )
 
 
