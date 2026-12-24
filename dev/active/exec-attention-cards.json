@@ -1,82 +1,93 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 12:43 PST",
+ "as_of": "2026-12-24 14:02 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
-   "id": "pm-sprint-5-smaller",
+   "id": "pm-2611-web-allow-line",
    "project": "Piper",
    "poc": "Exec",
-   "owner": "PPM",
-   "type": "approve",
-   "essence": "Approve the smaller sprint 5 (Fri 12-25 to Thu 01-07)?",
-   "hover": "Scaled back on your comment, to fit partial attention from you.",
+   "owner": "HOST",
+   "type": "misc",
+   "essence": "Delete one old permission line from Web's settings (2611)",
+   "hover": "One line in a text editor. Your edits for Lead and PZ are done.",
    "why": {
-    "reason": "due",
-    "calm": false,
-    "text": "Sprint 5 opens Fri 12-25"
+    "reason": "waiting",
+    "calm": true,
+    "text": "You agreed on 12-12; your 12-13 listing still showed the line"
    },
-   "briefing": "Goals: two faults people hit on beta; the first two parts of the documents pass (one record per document, and erasing that follows it); narrower agent permissions; and a phone and tablet inventory. Lead says their share fits. The only step the goals need from you is a database snapshot before the documents change reaches beta, and Exec will send the steps. Moved to sprint 6: local search indexing, self-hosting, account deletion and the extras. The rest is done only if there's room. Exec, PPM and Lead agree.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-5-draft-2026-12-07.md",
-   "ctxlabel": "The plan, first section (GitHub)",
-   "ask": {
-    "what": "Sprint 5 runs as the first section of PPM's plan says."
-   },
-   "effort": "minutes",
-   "rank": 1
-  },
-  {
-   "id": "pm-export-slide",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Exec",
-   "type": "pick",
-   "essence": "Let export slide out of sprint 4?",
-   "hover": "Sprint 4 ends Thu 12-24; goal 3 (export, 2159) will most likely miss.",
-   "why": {
-    "reason": "due",
-    "calm": false,
-    "text": "Sprint 4 ends Thu 12-24; asked since Wed 12-23"
-   },
-   "briefing": "Step 1 is done. You did the counts run on Thu 12-24. Step 2 still waits on two rulings and one more change. You said on 12-10 that export is the first to slide. If it slides, it goes on sprint 5's 'if there's room' list, so it will probably finish later. If you rush it, the team drops other work on Thursday for a goal PPM and Exec both expect to miss. Exec recommends letting it slide.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2159",
+   "briefing": "In ~/Development/piper-morgan-worktrees/web/.claude/settings.local.json, find the text ials.txt and delete that whole allow line (it starts Read(~/.pipe). The read is already blocked by another rule, so nothing Web does changes. HOST wants it gone because it reads as permission. If it is already gone, just mark this done.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2611",
    "ctxlabel": "The issue (GitHub)",
    "ask": {
-    "options": [
-     {
-      "label": "Let it slide to sprint 5",
-      "rec": true
-     },
-     {
-      "label": "Rush it by Thu 12-24"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 2
-  },
-  {
-   "id": "pm-2600-private-repo",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "CIO",
-   "type": "misc",
-   "essence": "Create one private repo for the old agent mail (2600)",
-   "hover": "The old mail leaves the public repo in sprint 5, which starts Fri 12-25.",
-   "why": {
-    "reason": "due",
-    "calm": false,
-    "text": "Asked for before Fri 12-25; the repo doesn't exist yet"
-   },
-   "briefing": "Name it mediajunkie/piper-morgan-mailboxes, or a name you prefer. Private, with the same collaborators as piper-morgan-mail and no more. Turn off forks, Pages and wiki. Give the seats' GitHub App contents write on it, nothing else. Then tell Exec the collaborator and app names, no tokens. HOST records it and CIO starts the move.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/mailboxes-private-move-plan-2026-12.md",
-   "ctxlabel": "CIO's plan (GitHub)",
-   "ask": {
-    "done": "The repo exists"
+    "done": "The line is gone"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 1,
+   "sprint": 5,
+   "brief": "The line lets Web read a file that another rule already blocks, so nothing Web does will change. HOST wants it gone because it reads as permission. Seats never edit their own rules, so it's yours. If it's already gone, just press the button.",
+   "steps": [
+    {
+     "text": "In a terminal on Amber, open the file in TextEdit:",
+     "copy": "open -e ~/Development/piper-morgan-worktrees/web/.claude/settings.local.json"
+    },
+    {
+     "text": "Press Cmd+F and search for this:",
+     "copy": "ials.txt"
+    },
+    {
+     "text": "Delete that whole line. It sits in the allow list and starts with \"Read(~/.pipe. Leave the lines around it alone."
+    },
+    {
+     "text": "Save."
+    }
+   ]
+  },
+  {
+   "id": "pm-2577-rollback-settings",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "misc",
+   "essence": "Make your click the only way to roll beta back (2577)",
+   "hover": "About 10 minutes. After them, only your click lets a real rollback through.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "No date; the rollback test comes after"
+   },
+   "briefing": "Every seat's GitHub login is yours, so to GitHub a seat looks like you. Two settings and one deny line make sure only you can let a real rollback through. (1) In the beta-rollback environment, turn off 'Allow administrators to bypass configured protection rules', and limit deployments to the branch main. (2) Add the line Bash(gh api *pending_deployments*) to the deny list in ~/.claude-pm/settings.json. Then tell Exec. The deploy token comes later, after HOST says go. The full steps are on Exec's board.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2577",
+   "ctxlabel": "The issue (GitHub)",
+   "ask": {
+    "done": "Settings saved"
+   },
+   "effort": "sitting",
+   "rank": 2,
+   "sprint": 5,
+   "brief": "Every seat's GitHub login is yours, so to GitHub a seat looks like you. These settings make sure only you can let a real rollback through. The deploy token comes later, after HOST says go.",
+   "steps": [
+    {
+     "text": "Open the environments page and choose beta-rollback.",
+     "url": "https://github.com/mediajunkie/piper-morgan-product/settings/environments"
+    },
+    {
+     "text": "Untick 'Allow administrators to bypass configured protection rules'. Save if it asks."
+    },
+    {
+     "text": "Under 'Deployment branches and tags', choose 'Selected branches and tags' and add this branch only:",
+     "copy": "main"
+    },
+    {
+     "text": "In a terminal on Amber, open the shared settings file:",
+     "copy": "open -e ~/.claude-pm/settings.json"
+    },
+    {
+     "text": "Find the \"deny\" list. Put this on a new line right after its opening bracket, then save:",
+     "copy": "\"Bash(gh api *pending_deployments*)\","
+    }
+   ]
   },
   {
    "id": "pm-invitation-sent",
@@ -98,58 +109,115 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 5
+   "rank": 3
   },
   {
-   "id": "pm-writing-page-word",
+   "id": "pm-slack-secret-names",
    "project": "Piper",
    "poc": "Exec",
-   "owner": "Web",
-   "type": "pick",
-   "essence": "Does the writing page help now?",
-   "hover": "You've saved six drafts with it since 12-09, so nothing needs testing.",
+   "owner": "Lead",
+   "type": "write",
+   "essence": "Which Slack secrets does beta have? Names only (2764)",
+   "hover": "One line in a terminal on Amber. It prints names, not values.",
    "why": {
     "reason": "waiting",
     "calm": true,
-    "text": "Your word closes 1391 and website issue 54"
+    "text": "No date"
    },
-   "briefing": "The page now shows the date and what's next, asks before you edit a post that isn't the next one, and says Saved only after the save succeeds. Your saves are in the repo: 31 since 12-09, across six drafts. All that's left is your word on whether it helps. If something is off, tell Exec what, and Web fixes it.",
-   "context": "https://pipermorgan.ai/admin/calendar/compose/",
-   "ctxlabel": "The writing page (sign in)",
+   "briefing": "Run FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan and say whether SLACK_APP_TOKEN and SLACK_SIGNING_SECRET are in the list. That tells Lead which way beta takes Slack messages. Don't paste the whole list.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2764",
+   "ctxlabel": "The issue (GitHub)",
    "ask": {
-    "options": [
-     {
-      "label": "Yes, it helps"
-     },
-     {
-      "label": "It works, but something's off"
-     },
-     {
-      "label": "No"
-     }
-    ]
+    "prompt": "What it printed",
+    "placeholder": "The names it printed, or 'none'"
    },
-   "effort": "click",
+   "effort": "minutes",
+   "rank": 4,
+   "brief": "It tells Lead which way beta takes Slack messages. The list shows names, not the secrets themselves. Don't paste the whole list.",
+   "steps": [
+    {
+     "text": "In a terminal on Amber:",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan | grep -o -E 'SLACK_(APP_TOKEN|SIGNING_SECRET)'"
+    },
+    {
+     "text": "It prints whichever of the two names beta has. Paste that here, or type none."
+    }
+   ]
+  },
+  {
+   "id": "pm-mcp-deploy",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "PZ",
+   "type": "misc",
+   "essence": "Deploy the MCP app",
+   "hover": "One finished fix (2614) waits on it. Nothing urgent.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "2614 marked Blocked since Thu 12-17"
+   },
+   "briefing": "It carries three things: your assistant is told when Piper couldn't read something (2614), an old GitHub sign-in path goes (2503), and the image is about 2 GB smaller (2578). Open the workflow, choose 'Run workflow' on main, tick only the MCP box (deploy_mcp), and run it. PZ then checks what your assistant sees.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/actions/workflows/fly-deploy.yml",
+   "ctxlabel": "The deploy workflow (GitHub)",
+   "ask": {
+    "done": "The deploy ran"
+   },
+   "effort": "minutes",
+   "rank": 5,
+   "brief": "It carries three things: your assistant is told when Piper couldn't read something (2614), an old GitHub sign-in path goes (2503), and the image is about 2 GB smaller (2578). PZ then checks what your assistant sees.",
+   "steps": [
+    {
+     "text": "Open the workflow and press 'Run workflow'. Keep the branch on main.",
+     "url": "https://github.com/mediajunkie/piper-morgan-product/actions/workflows/fly-deploy.yml"
+    },
+    {
+     "text": "Tick only the MCP box (deploy_mcp), then run it."
+    }
+   ]
+  },
+  {
+   "id": "pm-2572-usage-look",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Lead",
+   "type": "write",
+   "essence": "Has anyone come back? One number from the Usage page (2572)",
+   "hover": "Read the middle number in the headline.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "No date; it closes 2572"
+   },
+   "briefing": "Signed in as mvp-tester, open beta's Usage page. The headline's middle number ('M have used Piper on more than one day') is the answer. The first number should be 6 or fewer. If it is more, tell Exec the extra row's sign-in name in chat, not here.",
+   "context": "https://beta.pipermorgan.ai/settings/usage",
+   "ctxlabel": "Beta's Usage page",
+   "ask": {
+    "prompt": "The headline's three numbers",
+    "placeholder": "…"
+   },
+   "effort": "minutes",
    "rank": 6
   },
   {
-   "id": "pm-router-context",
+   "id": "pm-2683-chat-turn",
    "project": "Piper",
    "poc": "Exec",
-   "owner": "Exec",
-   "type": "read",
-   "essence": "Is the way we brief Piper's sorting AI too naive? Read, then talk",
-   "hover": "Your 12-22 question. One page: how it works, two weak spots, four choices.",
+   "owner": "Lead",
+   "type": "write",
+   "essence": "One chat turn on beta, reply pasted back (2683)",
+   "hover": "Type one sentence in a fresh chat and send the whole reply.",
    "why": {
-    "reason": "chosen",
+    "reason": "waiting",
     "calm": true,
-    "text": "For sprint 5, any time from Fri 12-25; nothing is built before your word"
+    "text": "No date; Lead closes 2683 on what it shows"
    },
-   "briefing": "Short answer: partly. Most of the lean design is deliberate, for safety, predictability and privacy. It falls short when you answer Piper's question in your own words, and when it picks out details such as a date. CXO and Exec recommend testing two small extra AI calls, one at a time. Arch makes the case and leaves the ruling to the talk. Tell Exec a time that suits you.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/router-context-one-page-2026-12-23.md",
-   "ctxlabel": "The page (GitHub)",
+   "briefing": "On your own account, in a fresh conversation, type: show me the todos in the Launch project (or use one of your real project names). On Web's test account this lists the project's to-dos in one turn, so that is what to expect. Paste the reply word for word, leaving out anything private.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2683",
+   "ctxlabel": "The issue (GitHub)",
    "ask": {
-    "discuss": "Exec"
+    "prompt": "The whole reply",
+    "placeholder": "…"
    },
    "effort": "minutes",
    "rank": 7
@@ -187,8 +255,8 @@
    "hover": "About 30 minutes, with your computer, one more device and a throwaway Tailscale account.",
    "why": {
     "reason": "waiting",
-    "calm": false,
-    "text": "PPM proposes self-hosting for sprint 6, so there's no rush"
+    "calm": true,
+    "text": "No rush; self-hosting is planned for sprint 6"
    },
    "briefing": "It tests the claim that a self-hoster can let a few people in. Tell Exec 'ready for 2533' first, so Docs is at the keyboard, then follow Part 2 of the run card. Stop if anything on screen differs from the card. Turning on HTTPS puts machine names on a public log for good, which is why the account is a throwaway.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md",
@@ -198,29 +266,6 @@
    },
    "effort": "sitting",
    "rank": 9
-  },
-  {
-   "id": "pm-projects-vision",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "PPM",
-   "type": "write",
-   "essence": "Projects vision: is there a source in your own words?",
-   "hover": "Arch, PPM and CXO agree on the core and split on 'assembled', 'place' and shared projects.",
-   "why": {
-    "reason": "overdue",
-    "calm": false,
-    "text": "Since Fri 12-04 (19 days)"
-   },
-   "briefing": "Is there something you wrote about projects that the team should read first? A link, a title, or 'no, start from your reads'. The six document decisions wait behind it.",
-   "context": "https://claude.ai/artifact/UK6LB27QjfxtXDebF1LPrW",
-   "ctxlabel": "The three reads side by side (Piper account: copy the link into a browser)",
-   "ask": {
-    "prompt": "A source, or 'no'",
-    "placeholder": "…"
-   },
-   "effort": "minutes",
-   "rank": 10
   },
   {
    "id": "pm-2439-write",
@@ -242,142 +287,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 11
-  },
-  {
-   "id": "pm-2683-chat-turn",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "write",
-   "essence": "One chat turn on beta, reply pasted back (2683)",
-   "hover": "Type one sentence in a fresh chat and send the whole reply.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date; Lead closes 2683 on what it shows"
-   },
-   "briefing": "On your own account, in a fresh conversation, type: show me the todos in the Launch project (or use one of your real project names). On Web's test account this lists the project's to-dos in one turn, so that is what to expect. Paste the reply word for word, leaving out anything private.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2683",
-   "ctxlabel": "The issue (GitHub)",
-   "ask": {
-    "prompt": "The whole reply",
-    "placeholder": "…"
-   },
-   "effort": "minutes",
-   "rank": 12
-  },
-  {
-   "id": "pm-2572-usage-look",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "write",
-   "essence": "Has anyone come back? One number from the Usage page (2572)",
-   "hover": "Read the middle number in the headline.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date; it closes 2572"
-   },
-   "briefing": "Signed in as mvp-tester, open beta's Usage page. The headline's middle number ('M have used Piper on more than one day') is the answer. The first number should be 6 or fewer. If it is more, tell Exec the extra row's sign-in name in chat, not here.",
-   "context": "https://beta.pipermorgan.ai/settings/usage",
-   "ctxlabel": "Beta's Usage page",
-   "ask": {
-    "prompt": "The headline's three numbers",
-    "placeholder": "…"
-   },
-   "effort": "minutes",
-   "rank": 13
-  },
-  {
-   "id": "pm-slack-secret-names",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "write",
-   "essence": "Which Slack secrets does beta have? Names only (2764)",
-   "hover": "One line in a terminal on Amber. It prints names, not values.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date"
-   },
-   "briefing": "Run FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan and say whether SLACK_APP_TOKEN and SLACK_SIGNING_SECRET are in the list. That tells Lead which way beta takes Slack messages. Don't paste the whole list.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2764",
-   "ctxlabel": "The issue (GitHub)",
-   "ask": {
-    "prompt": "Which of the two are there?",
-    "placeholder": "SLACK_APP_TOKEN yes or no; SLACK_SIGNING_SECRET yes or no"
-   },
-   "effort": "minutes",
-   "rank": 14
-  },
-  {
-   "id": "pm-mcp-deploy",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "PZ",
-   "type": "misc",
-   "essence": "Deploy the MCP app",
-   "hover": "One finished fix (2614) waits on it. Nothing urgent.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "2614 marked Blocked since Thu 12-17"
-   },
-   "briefing": "It carries three things: your assistant is told when Piper couldn't read something (2614), an old GitHub sign-in path goes (2503), and the image is about 2 GB smaller (2578). Open the workflow, choose 'Run workflow' on main, tick only the MCP box (deploy_mcp), and run it. PZ then checks what your assistant sees.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/actions/workflows/fly-deploy.yml",
-   "ctxlabel": "The deploy workflow (GitHub)",
-   "ask": {
-    "done": "The deploy ran"
-   },
-   "effort": "minutes",
-   "rank": 15
-  },
-  {
-   "id": "pm-2577-rollback-settings",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "misc",
-   "essence": "Rollback approval: finish three settings (2577)",
-   "hover": "About 10 minutes. After them, only your click lets a real rollback through.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date; the rollback test comes after"
-   },
-   "briefing": "The steps are on Exec's board: two settings on the beta-rollback environment, one deny line, then tell Exec. Only after HOST says go do you mint the token. The real rollback test is a separate step, once you're ready.",
-   "context": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
-   "ctxlabel": "Exec's board (Piper account: copy the link into a browser)",
-   "ask": {
-    "done": "Settings saved"
-   },
-   "effort": "sitting",
-   "rank": 16
-  },
-  {
-   "id": "pm-release-tag-rule",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "misc",
-   "essence": "Protect the release tags before v0.9.0.1",
-   "hover": "About 5 minutes in GitHub's rules page.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "Needed before the first self-host release; no tag rule existed on 12-23"
-   },
-   "briefing": "Your push stays the only way to make a release tag, and nobody can move or delete one afterwards (HOST's rule of 12-12). The steps are on Exec's board. HOST reads the rule, then PZ prepares the tag and Exec gives you the one-line push.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/settings/rules",
-   "ctxlabel": "GitHub's rules page (signed in)",
-   "ask": {
-    "done": "The rule is saved"
-   },
-   "effort": "minutes",
-   "rank": 17
+   "rank": 10
   },
   {
    "id": "pm-openai-sitting",
@@ -399,7 +309,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 18
+   "rank": 11
   },
   {
    "id": "pm-2468-sitting",
@@ -421,7 +331,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 19
+   "rank": 12
   },
   {
    "id": "pm-2703-hand-counts",
@@ -450,7 +360,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 20
+   "rank": 13
   },
   {
    "id": "pm-posture-paper",
@@ -472,7 +382,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 21
+   "rank": 14
   },
   {
    "id": "pm-2608-read",
@@ -494,29 +404,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 22
-  },
-  {
-   "id": "pm-2611-web-allow-line",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "misc",
-   "essence": "Delete one old permission line from Web's settings (2611)",
-   "hover": "One line in a text editor. Your edits for Lead and PZ are done.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "You agreed on 12-12; your 12-13 listing still showed the line"
-   },
-   "briefing": "In ~/Development/piper-morgan-worktrees/web/.claude/settings.local.json, find the text ials.txt and delete that whole allow line (it starts Read(~/.pipe). The read is already blocked by another rule, so nothing Web does changes. HOST wants it gone because it reads as permission. If it is already gone, just mark this done.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2611",
-   "ctxlabel": "The issue (GitHub)",
-   "ask": {
-    "done": "The line is gone"
-   },
-   "effort": "minutes",
-   "rank": 23
+   "rank": 15
   }
  ]
 }
