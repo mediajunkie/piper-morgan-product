@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-23 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/23/2026-12-23-0511-exec-code-log.md` (closed). Rollup: v1694 = 1798122617-dcc3 (12-24 06:30). Cards: 23. History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Rewritten 12-23 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/23/2026-12-23-0511-exec-code-log.md` (closed). Rollup: v1695 = 1798124167-8f71 (12-24 06:55). Cards: 24. History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -15,12 +15,13 @@
 - **Counts run (2159 and 2580): READY, with xian since 12-23 09:06.** One line on the rollup (`#counts`), served at 3eb17d45d2. His output goes to HOST only; HOST gives Lead the numbers. The 2703 and 2716 counts stay by hand in four private files.
 - **Sprint 4 ends Thu 12-24.** Goal 3 (export) will most likely miss. xian has been asked to approve the slide (rollup, cards, chat, all of 12-23); no answer yet. On his yes: decisions.log, PPM, Lead. Score 12-23 22:01: the same ten issues open, 28 of 38 closed. If the sprint closes with no word, report goal 3 as missed; moving it is still his call.
 - **Sprint 5 opens Fri 12-25; xian asked for his yes 12-24 06:30** (card `pm-sprint-5-approve`, rollup, chat; draft c9d7bb5177). On his yes: decisions.log, PPM, Lead, CIO, CXO, HOST. Without it, only the draft's "What starts 12-25" list starts. PPM expects D3a, the stretch items and 2159's step 2 to drop. The stretch order isn't asked, because it would change nothing this sprint.
-- **Sprint 4's score for #075:** `docs/internal/planning/sprint-4-close-read-2026-12-24.md` (PPM re-reads it at STOP 12-24; goal 4 correction asked 01MAM8256D). At the #075 review, ask xian PPM's question: should export (2159) sit in a sprint before the documents pass?
+- **Sprint 4's score for #075:** `docs/internal/planning/sprint-4-close-read-2026-12-24.md` (PPM re-reads it at STOP 12-24; goal 4 corrected to met). At the #075 review, ask xian PPM's question: should export (2159) sit in a sprint before the documents pass?
 - **Ship #075:** the kickoff is due Fri 12-25 (`scripts/ship-kickoff.sh --if-due`), with the portfolio refresh at that review. Re-read the calendar before asking xian for any publishing step.
 - **Beta** is on 79ea92b537 (read 12-23 22:01; eight updates on 12-23). Closed and served: 2799, 2800, 2802. 2797: a, b, the time key and the noun passed served; its date-first routing rows wait on the sprint 5 discussion. 2785 waits on the 2750 flip.
 - **D4a: xian's YES 12-22 (decisions.log).** Both carriers are NO-GO: 12 of 36, then 24 of 42 with a neighbour's date lost (Lead 01MAHXFP0Q). No third wording. PPM: 2782's fault stays on beta (01MAHXVD0P); 2776 and 2792 go ahead alone.
 - **Sprint 5 leadership discussion (xian 12-22):** is the router's context design too naive? The joined page for him is `docs/internal/planning/router-context-one-page-2026-12-23.md`, linked on the rollup. Both halves were corrected 12-23 (Arch 01MAJAKF1B, CXO 01MAJAS0FN, HOST 01MAJB0VRV). Next: set the slot with xian, from 12-25. All three confirmed their lines. Option 4 (a per-operation detail reading, for 2796 and 2776) is on the page. Something like it already runs: `extract_slots` for `comment_issue` and `update_document`, with up to 8 recent turns (my source read). Arch, CXO and HOST confirmed it 12-23; Arch rules option 4 gets no history. The page is current; nothing open but the slot.
 - **2608 (CIO's nightly restart):** nothing changes until CIO's full read, Mon 12-28 START; put it in front of xian then. CIO has told Pard not to widen.
+- **1391 and website issue 54:** xian's writing-page word is the only thing left (card `pm-writing-page-word`). Send his answer to Web.
 - **2473:** second card of read-only looks is on the rollup (Alpha's client count, both other-project clients' redirect URIs, last-used dates). Relay his answer to Lead, who names removals or closes the move row.
 - **Xian, no date:** 2439 page text; banner re-checks (low); Slack secrets look (Lead 01MA8K4RZW); 2577 rollback after Lead's dry-run re-run; OpenAI sitting; 2683, 2572, 2726.
 - **Team, open:** 2763, spend questions (CXO); 2766, briefings to describe mail v4 (HOST tracks). CLAUDE.md brief line: add a fetch-failure fallback the next time it's touched (27 B under the cap).
