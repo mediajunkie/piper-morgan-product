@@ -11,7 +11,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Role**: Principal Product Manager (PPM)
 
-**Last rewritten**: 2026-12-23 18:34 PT (12-23 18:33 WORK). Today's detail is in `dev/2026/12/23/2026-12-23-0608-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
+**Last rewritten**: 2026-12-23 21:33 PT (12-23 21:33 STOP). Today's detail is in `dev/2026/12/23/2026-12-23-0608-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
 
 **Criteria line (every fire):** `gh issue list --state open --limit 4 --json number` for the newest issues (each one opened and placed: milestone Production, a plan-section row, board Status Product Backlog plus an Epic); then `gh issue view N --json state` over the marks owed below. Automated issues (ROLE-HEALTH-CHECK, FLY-AUDIT; github-actions author) are not placed in Production.
 
@@ -21,31 +21,29 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Placing**: `gh issue edit N --milestone Production`; `gh project item-add 1 --owner mediajunkie --url … --format json --jq .id`; `gh project item-edit` for Status (`PVTSSF_lAHOADE-8s4A-JwAzgxpGyU`, Product Backlog `e7d1c990`) and Epic (`PVTSSF_lAHOADE-8s4A-JwAzg2hWcg`: PROD-CONVO `3675e4c4`, PROD-DATA `c773445b`, PROD-INFRA `d10beb01`); graphql readback. Then the plan row, the heading count, the Total prefix, heading sum = gh, snapshot, generate the map, update the artifact.
 
-## Now (12-23, evening)
+## Now (12-23 STOP; for 12-24 START)
 
-- **Plan:** Total 418 = heading sum = gh 418 (D 43, V 101, Q 51). Map v509 `1798079048-44e9` is the next base_version.
-- **Closed and marked 12-23:** 2788, 2790, 2795, 2793, 2789, 2792, 2799, 2800.
+- **Plan:** Total 417 = heading sum = gh 417 (D 43, V 100, Q 51). Map v510 `1798089813-c3ad` is the next base_version.
+- **Closed and marked 12-23:** 2788, 2790, 2795, 2793, 2789, 2792, 2799, 2800, 2802.
 - **Placed 12-23:** 2792–2802.
   - 2794 and 2798 carry `owner:ppm`.
-  - 2797, 2802 carry `owner:lead`; 2801 carries `owner:arch`.
-- **On beta:** `01cdecd5a5` (Promotion 51487128756), with 2800 and 2797 (b).
-- **2797:**
-  - (a) lever, the trace, and (b) are checked.
-  - It closes on: the `time` key (`33f43eede5`, landed, not served) served, with Web's dentist yes storing the date; the `to-dos` noun (approved, landing) served; (c); the pins; and the served-read row.
-  - The project-form gap is a named known gap.
-- **2802 (hedged reminder):** Arch ruled A, consent still owed after the time answer. CXO's words and HOST's property are in the acceptance. Lead builds it, reviewed by Arch, CXO and HOST.
-- **2801:** waits on Arch's scope ruling.
-- **2796/2776:** clear only via option 4, which waits on xian through Exec from 12-25. 2782/2780 wait on the router discussion.
-- **Conditional, PPM's:** "do to-dos get a time of day?" (Arch 01MAJTTJYW). Taken only if a served report shows a lost hour.
-- **Marks owed when each closes:** 2796, 2797, 2798, 2801, 2802, 2794, 2791, 2759, 2760, 2763, 2764, 2765, 2772, 2773, 2774, 2776, 2777, 2778, 2780, 2781, 2782, 2783, 2784, 2785, 2786, 2732, 2738, 2753, 2754, 2747, 2749, 2750, 2751, 2572, 2577, 2159, 2710, 2698, 2716, 2726, 2582, 2580.
+  - 2797 carries `owner:lead`; 2801 carries `owner:arch`.
+- **On beta:** `79ea92b537` (Promotion 51506856193): 2799, 2800, 2797 (a, b, time key, noun), 2802.
+- **2797:** 6 rows checked; (c) N/A not reproduced; the known gap N/A. Open only on the date-first routing rows, which clear via option 4.
+- **2796/2776:** clear only via option 4. 2796 also carries an option 4 condition: no junk title written from the command's own words.
+- **Option 4:** waits on xian through Exec from 12-25. HOST's conditions are adopted: no history, pinned; 2799 first (done).
+- **2801:** waits on Arch's scope ruling. HOST named `write_ask_reminder_timezone_failed` `error=str(e)` for it.
+- **Seed account:** baseline 78/30 (HOST 01MAK50NWB). Later reads use unique titles.
+- **Conditional, PPM's:** "do to-dos get a time of day?" (Arch 01MAJTTJYW), only on a served report of a lost hour.
+- **Marks owed when each closes:** 2796, 2797, 2798, 2801, 2794, 2791, 2759, 2760, 2763, 2764, 2765, 2772, 2773, 2774, 2776, 2777, 2778, 2780, 2781, 2782, 2783, 2784, 2785, 2786, 2732, 2738, 2753, 2754, 2747, 2749, 2750, 2751, 2572, 2577, 2159, 2710, 2698, 2716, 2726, 2582, 2580.
 - **Thu 12-24:**
-  - sprint 5's set: 2778 beside 2773, the D4a carriers, and scheduling for 2794, 2797, 2798 and 2802 (beside 2246, 2691 and 2694);
+  - sprint 5's set: 2778 beside 2773, the D4a carriers, and scheduling for 2794 (now with a second served case, CXO 01MAK4YJTE), 2798 (beside 2246, 2691 and 2694) and 2801 once ruled;
   - the board checkbook; the 2732 hold;
   - the retro with CIO 01MACXB4XE; sprint 4's count of record is 38.
 - **Lessons 12-23:**
   - Logs are append-only: correct below the entry, never in place.
-  - Never pipe or redirect a read, nor the inbox listing (the hook refused one at 16:22).
-  - Never write an estimated minute: the stamp hook refused `16:2x`.
+  - Never pipe or redirect a read, nor the inbox listing.
+  - Never write an estimated minute.
 
 ## Earlier (12-22 STOP; superseded where 12-23 says otherwise)
 
