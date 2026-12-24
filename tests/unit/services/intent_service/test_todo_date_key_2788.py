@@ -89,7 +89,7 @@ async def test_reversal_with_only_due_read_the_word_is_lost(
 
     assert [c["text"] for c in created] == ["call the dentist"]
     assert "due_date" not in created[0]
-    assert out.message == "I've added 'call the dentist' to your list."
+    assert out.message == "I've added 'call the dentist' to your to-dos."
 
 
 @pytest.mark.asyncio
@@ -154,4 +154,4 @@ async def test_a_date_word_under_no_key_is_not_read_from_the_message(
 
     assert [c["text"] for c in created] == ["call the dentist"]
     assert "due_date" not in created[0]
-    assert out.message == "I've added 'call the dentist' to your list."
+    assert out.message == "I've added 'call the dentist' to your to-dos."

@@ -233,7 +233,7 @@ async def test_a_word_the_reader_does_not_take_stays_in_the_title_with_no_due_cl
         _intent(message, {"text": "call mom", "due": "friday"}), "s-2524", USER
     )
     assert calls == [{"text": "friday call mom", "priority": "medium"}]
-    assert reply == "I've added 'friday call mom' to your list."
+    assert reply == "I've added 'friday call mom' to your to-dos."
     assert "due" not in reply and "couldn't" not in reply
 
 
@@ -243,7 +243,7 @@ async def test_a_plain_add_is_unchanged(friday, monkeypatch):
     message = "add a todo: call mom"
     reply = await h.handle_create_todo(_intent(message, {"text": "call mom"}), "s-2524", USER)
     assert calls == [{"text": "call mom", "priority": "medium"}]
-    assert reply == "I've added 'call mom' to your list."
+    assert reply == "I've added 'call mom' to your to-dos."
 
 
 @pytest.mark.asyncio
@@ -462,7 +462,7 @@ async def test_a_time_of_day_is_never_dropped_and_never_stored_as_a_date(friday,
         _intent(message, {"text": "call mom", "due": "tomorrow at 3pm"}), "s-2524", USER
     )
     assert calls == [{"text": "call mom tomorrow at 3pm", "priority": "medium"}]
-    assert reply == "I've added 'call mom tomorrow at 3pm' to your list."
+    assert reply == "I've added 'call mom tomorrow at 3pm' to your to-dos."
 
 
 SHAPES_RETURNED_2026_12_18 = [
@@ -513,4 +513,4 @@ async def test_an_empty_due_stores_no_date_and_leaves_the_routers_title(friday, 
         _intent(message, {"text": "call mom", "due": due}), "s-2524", USER
     )
     assert calls == [{"text": "call mom", "priority": "medium"}]
-    assert reply == "I've added 'call mom' to your list."
+    assert reply == "I've added 'call mom' to your to-dos."

@@ -139,7 +139,10 @@ def format_todo_created_conscious(
         # Issue 2524 (CXO 2026-12-18, 01MA4RGHWY): "to-dos" in this line, the date said
         # as a date so a wrong read shows at once, never a time of day, never "reminder".
         return f"I've added '{todo.text}' to your to-dos, due {said_date(due_date, this_year)}{priority_note}."
-    return f"I've added '{todo.text}' to your list{priority_note}."
+    # Issue 2797 (CXO 2026-12-23, mails 01MAJPZSA657YRV50AFKARJ1QB and
+    # 01MAJQQ63BZC7BT9REZFZXBYM6): "to your to-dos", the dated line's noun. One thing,
+    # one name. It was "to your list" (issue 2427).
+    return f"I've added '{todo.text}' to your to-dos{priority_note}."
 
 
 def said_date(due_date: Any, this_year: Optional[int] = None) -> str:
@@ -279,7 +282,7 @@ def _fix_mvc_gaps(narrative: str, mvc_result) -> str:
 def format_todos_created_conscious(todos: list) -> str:
     """#2094: several todos from one message, every one named.
 
-    "I've added 3 todos to your list: 'draft brief', 'book venue' and 'send invites'."
+    "I've added 3 to-dos: 'draft brief', 'book venue' and 'send invites'."
 
     Issue 2427 (CXO 2026-11-23, 01M853ANMP): it ends there, as the one-todo line does.
     The closing "Let me know if you want to adjust anything." offered what nothing armed.
@@ -289,4 +292,6 @@ def format_todos_created_conscious(todos: list) -> str:
         joined = names[0]
     else:
         joined = ", ".join(names[:-1]) + " and " + names[-1]
-    return f"I've added {len(todos)} to-dos to your list: {joined}."
+    # Issue 2797 (CXO 2026-12-23, mail 01MAJQQ63BZC7BT9REZFZXBYM6): no "to your list";
+    # "to-dos to your to-dos" would not read.
+    return f"I've added {len(todos)} to-dos: {joined}."
