@@ -6,10 +6,10 @@
 
 ## Open
 
-### 2801: validate Lead's landings (ruled 12-24; build owner:lead)
+### 2801: confirm the close (every served-app row served 12-24)
 **Filed**: 2026-12-23
 
-RULED 12-24 `06:33` (mail 01MAM7G1CJRX4QQFMCYS20VAKV; decisions.log). PPM wrote six acceptance rows on the issue and moved the label to owner:lead (01MAM7KRJJ). Mine now: validate each landing against the ruling (engines `hide_parameters=True` plus the AST pin and echo off in production; the 3 ValidationError sites; raise messages under the shape rule at census 5). **Trigger:** Lead's landing mail. https://github.com/mediajunkie/piper-morgan-product/issues/2801
+Rows 1, 1b, 1c, 1d, 1e, 2 and 3 are landed and validated; beta serves `b70ec316c6`. Lead closes the issue once run 51644366693's conclusion is in. Mine: read the close. **Trigger:** Lead's close mail. https://github.com/mediajunkie/piper-morgan-product/issues/2801
 
 
 ### Router context explainer for xian: what the router sees, and why (sprint 5 discussion)
