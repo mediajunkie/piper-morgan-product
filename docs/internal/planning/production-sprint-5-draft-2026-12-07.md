@@ -33,7 +33,8 @@
 ### Only if xian does his part (not goals)
 
 - **2600** (agent mail out of the public tree): needs him to create the private repo (card `pm-2600-private-repo`). CIO preps on a branch meanwhile.
-- **The router discussion:** one sitting, no build. The items behind it (2778, 2796, 2797, 2776, 2780, 2782) wait with it.
+- ~~The router discussion~~ **Held 12-24; xian answered (Exec 01MAN0MW1S, `14:00`):** build and test choice 2 for the reminder question (https://github.com/mediajunkie/piper-morgan-product/issues/2809) and choice 4 starting with to-dos (https://github.com/mediajunkie/piper-morgan-product/issues/2810). Choice 3 waits on the literature and on a measurement xian approved the same afternoon (https://github.com/mediajunkie/piper-morgan-product/issues/2811: made-up follow-ups, with and without the previous exchange; Exec 01MAN12VZZ). All three are in Sprint 5 **without moving a goal**: Lead builds nothing until Arch rules the seams, and 2794 and goal 2 come first. A passing result comes back through Exec before beta.
+  - Behind 2809: 2780, 2782. Behind 2810: 2796, 2797, and 2773 (goal 1's conditional item, now carried by 2810). After 2810's to-do step: 2776 (reminders). Neither choice reaches 2778, which needs its own proposal (Arch). These items stay unsprinted except 2773; each closes with its carrier's serving.
 
 ### If there's room, in this order, with no promise
 
