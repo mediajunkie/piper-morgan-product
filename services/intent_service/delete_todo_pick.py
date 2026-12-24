@@ -457,6 +457,22 @@ def _shown_lines(shown: Any, todos: List[Any]) -> List[List[Any]]:
     return [line for line in lines if line]
 
 
+def _due_tag_of_iso(due_iso: Optional[str]) -> str:
+    """Issue 2794: a pick line's due words from the date the pick stored (``_due_iso``),
+    in the list's own form (``due_tag``); nothing for no date or an unreadable one."""
+    from datetime import datetime
+    from types import SimpleNamespace
+
+    from services.consciousness.todo_consciousness import due_tag
+
+    if not due_iso:
+        return ""
+    try:
+        return due_tag(SimpleNamespace(due_date=datetime.fromisoformat(str(due_iso))))
+    except ValueError:
+        return ""
+
+
 def _line_display(line: List[Any]) -> str:
     """A pick line as the list showed it (CXO 11-06): the count and the chip.
     Issue 2794 (CXO row 4): and its due date, after the title, as the list says it."""
@@ -894,17 +910,20 @@ def capped_pick_question(
     copies: Optional[Sequence[int]] = None,
     labels: Optional[Sequence[int]] = None,
     hidden: int = 0,
+    dues: Optional[Sequence[str]] = None,
 ) -> str:
-    """#2318, CXO 11-07 verbatim: the cap's armed question. The lines are as
+    """#2318, CXO 11-07 verbatim: the cap's armed question. ``dues`` (issue 2794): each
+    to-do line's due words as the list says them, after the title. The lines are as
     ``delete_cap.capped_delete_reply`` shows them, numbered with ``labels`` (the numbers
     the person saw; 1..N when ``None``), then CXO's armed tail. Armed by
     :func:`arm_capped_delete_pick` (the #1730 rule: the asking module arms)."""
     counts = list(copies) if copies is not None else [1] * len(texts)
     numbers = list(labels) if labels else list(range(1, len(texts) + 1))
+    tags = list(dues) if dues is not None else [""] * len(texts)
     head = f"I can delete one {_word(noun)} at a time for now. You asked about these:"
     items, sep = numbered_pick_lines(  # issue 2736: kept numbers stay visible
         numbers,
-        [f'"{text}"' + (f" (×{c})" if c > 1 else "") for text, c in zip(texts, counts)],
+        [f'"{text}"{d}' + (f" (×{c})" if c > 1 else "") for text, c, d in zip(texts, counts, tags)],
     )
     # Blank line before the tail (#2002), as in the unarmed form.
     return (
@@ -946,7 +965,14 @@ def arm_capped_delete_pick(
     ids, texts, due_iso, copies = ids[:_rows], texts[:_rows], due_iso[:_rows], copies[:_rows]
     line_ids = line_ids[:_rows] if line_ids else line_ids
     labels = labels[:_rows] if labels else labels
-    question = capped_pick_question(texts, noun, copies=copies, labels=labels, hidden=hidden)
+    question = capped_pick_question(
+        texts,
+        noun,
+        copies=copies,
+        labels=labels,
+        hidden=hidden,
+        dues=None if noun == "reminder" else [_due_tag_of_iso(d) for d in due_iso],
+    )
     offer_service.set_pending_offer(
         session_id,
         _pick_offer(
