@@ -55,16 +55,47 @@ def test_in_repo_root_is_the_callers_toplevel(mr, tmp_path):
 
 
 def test_env_repo_wins_and_means_clone(mr, monkeypatch, tmp_path):
-    monkeypatch.setenv("PIPER_MAILBOX_REPO", str(tmp_path / "clone"))
+    clone = _git_init(tmp_path / "clone")
+    monkeypatch.setenv("PIPER_MAILBOX_REPO", str(clone))
     monkeypatch.setenv("PIPER_MAILBOX_MODE", "in-repo")
     assert mr.mode() == "clone"
-    assert mr.mailbox_root() == tmp_path / "clone" / "mailboxes"
+    assert mr.mailbox_root() == clone / "mailboxes"
 
 
-def test_clone_mode_defaults_to_the_development_clone(mr, monkeypatch):
+def test_clone_default_is_the_development_clone(mr):
+    assert Path.home() / "Development" / "piper-morgan-mailboxes" == mr.DEFAULT_CLONE
+
+
+def test_clone_mode_uses_the_default_clone_when_present(mr, monkeypatch, tmp_path):
+    clone = _git_init(tmp_path / "piper-morgan-mailboxes")
+    monkeypatch.setattr(mr, "DEFAULT_CLONE", clone)
     monkeypatch.setenv("PIPER_MAILBOX_MODE", "clone")
-    assert mr.mailbox_repo() == Path.home() / "Development" / "piper-morgan-mailboxes"
-    assert mr.mailbox_root() == Path.home() / "Development" / "piper-morgan-mailboxes" / "mailboxes"
+    assert mr.mailbox_root() == clone / "mailboxes"
+
+
+def test_clone_mode_missing_clone_is_an_error(mr, monkeypatch, tmp_path):
+    # Arch 01MAMYAFR3: a seat without the clone must not get a path a writer could mkdir into.
+    monkeypatch.setenv("PIPER_MAILBOX_REPO", str(tmp_path / "absent"))
+    with pytest.raises(mr.MailboxRootError, match="nothing at"):
+        mr.mailbox_root()
+
+
+def test_clone_mode_plain_directory_is_an_error(mr, monkeypatch, tmp_path):
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    monkeypatch.setenv("PIPER_MAILBOX_REPO", str(plain))
+    with pytest.raises(mr.MailboxRootError, match="not a git checkout"):
+        mr.mailbox_root()
+
+
+def test_clone_mode_subdirectory_of_a_checkout_is_an_error(mr, monkeypatch, tmp_path):
+    top = _git_init(tmp_path / "other")
+    sub = top / "nested"
+    sub.mkdir()
+    monkeypatch.setenv("PIPER_MAILBOX_REPO", str(sub))
+    with pytest.raises(mr.MailboxRootError, match="not its top level"):
+        mr.mailbox_root()
 
 
 def test_unknown_mode_is_an_error(mr, monkeypatch):
@@ -101,6 +132,13 @@ def test_cli_prints_root_repo_and_mode(tmp_path):
     assert r.returncode == 0 and r.stdout.strip() == str(top)
     r = _cli(["--mode"], top, {"PIPER_MAILBOX_REPO": str(tmp_path / "c")})
     assert r.returncode == 0 and r.stdout.strip() == "clone"
+
+
+def test_cli_exit_3_when_the_clone_is_missing(tmp_path):
+    top = _git_init(tmp_path / "checkout")
+    r = _cli([], top, {"PIPER_MAILBOX_REPO": str(tmp_path / "absent")})
+    assert r.returncode == 3
+    assert r.stdout == ""
 
 
 def test_cli_exit_3_outside_a_checkout(tmp_path):

@@ -25,7 +25,8 @@ CLI:
   python3 scripts/mailbox_root.py           prints the mailboxes directory
   python3 scripts/mailbox_root.py --repo    prints the git repo that holds it (writers commit there)
   python3 scripts/mailbox_root.py --mode    prints the mode in force
-Exit 0 on success; 3 if the in-repo mode can't find a git toplevel (never a guessed path).
+Exit 0 on success; 3 if in-repo mode finds no git toplevel, or clone mode finds no clone at its
+path (it must be a checkout's own top level): never a guessed path.
 """
 
 from __future__ import annotations
@@ -71,10 +72,30 @@ def _toplevel(cwd: Path | None) -> Path:
     return Path(out)
 
 
+def _clone_repo() -> Path:
+    """The private repo's clone, checked: it must be a git checkout's own top level.
+
+    A seat without the clone (a fresh host, a cloud session) gets an error, never a path a
+    writer could mkdir into and leave unpushed (Arch 01MAMYAFR3).
+    """
+    want = Path(os.environ.get("PIPER_MAILBOX_REPO") or DEFAULT_CLONE).expanduser()
+    if not want.is_dir():
+        raise MailboxRootError(f"clone mode needs the mailboxes clone; nothing at {want}")
+    try:
+        top = _toplevel(want)
+    except MailboxRootError as e:
+        raise MailboxRootError(f"clone mode: {want} is not a git checkout") from e
+    if top.resolve() != want.resolve():
+        raise MailboxRootError(
+            f"clone mode: {want} is inside the checkout {top}, not its top level"
+        )
+    return want
+
+
 def mailbox_repo(cwd: Path | None = None) -> Path:
     """The git repo whose tree holds `mailboxes/`."""
     if mode() == "clone":
-        return Path(os.environ.get("PIPER_MAILBOX_REPO") or DEFAULT_CLONE).expanduser()
+        return _clone_repo()
     return _toplevel(cwd)
 
 
