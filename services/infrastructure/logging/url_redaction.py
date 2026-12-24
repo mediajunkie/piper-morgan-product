@@ -75,6 +75,21 @@ class URLRedactionFilter(logging.Filter):
     # What a line becomes when the 2640 steps fail on it (see ``redact_message``).
     UNCHECKED_LINE = "[REDACTED: this log line could not be checked for secrets]"
 
+    # Issue 2801 (Arch, 2026-12-24): a database error's detail lines. Postgres adds
+    # ``DETAIL:``, ``HINT:`` and ``CONTEXT:`` lines to an error, and they can repeat
+    # the row being written. The label is kept and everything it says is cut. This
+    # rule lives here, where the filter reads it; it is not in ``secret_shapes``,
+    # which the commit-time scanner reads, so the scanner does not flag prose.
+    DATABASE_DETAIL_MARKER = "[REDACTED: database detail]"
+    _DETAIL_LABEL = r"\b(?:DETAIL|HINT|CONTEXT):[ \t]"
+    # Where a detail ends: the next line the driver or the traceback writes itself.
+    # A detail can hold a row's own line breaks, so the end of the line is not the
+    # end of the detail; without one of these, the cut runs to the end of the text.
+    _DETAIL_END = (
+        r"(?:\[SQL:|\[parameters:|\(Background on this error|Traceback \(most recent call last\)"
+        r"|The above exception was|During handling of the above)"
+    )
+
     # Scheme words kept in front of a masked header value (lower case).
     AUTH_SCHEMES = frozenset({"bearer", "basic", "digest", "token", "negotiate", "apikey"})
 
@@ -139,6 +154,19 @@ class URLRedactionFilter(logging.Filter):
         # 3. A token's own shape, wherever it appears: the shapes the credential guards
         #    refuse in a committed file.
         self._shape_patterns = (_SHAPES.PREFIXED_KEY, _SHAPES.EXTRA_KEY)
+        # Issue 2801: a database detail, in plain text (real line breaks) and inside a
+        # rendered JSON line (line breaks written as backslash-n; the string's closing
+        # quote also ends the detail, so the rest of the JSON line survives).
+        # There the label follows the letter n of a written line break, so a word
+        # boundary alone would miss it.
+        self._detail_plain = re.compile(
+            rf"({self._DETAIL_LABEL}).*?(?=\r?\n{self._DETAIL_END}|\Z)", re.DOTALL
+        )
+        self._detail_in_json = re.compile(
+            rf"((?:(?<=\\n)|\b)(?:DETAIL|HINT|CONTEXT):[ \t])(?:\\.|[^\"\\])*?"
+            rf"(?=\\n{self._DETAIL_END}|\"|\Z)",
+            re.DOTALL,
+        )
 
     def redact_message(self, message: str) -> str:
         """
@@ -162,12 +190,21 @@ class URLRedactionFilter(logging.Filter):
             redacted = self._bearer_pattern.sub(r"\1[REDACTED]", redacted)
             for pattern in self._shape_patterns:
                 redacted = pattern.sub(self._mask_shape, redacted)
+            redacted = self._cut_database_detail(redacted)
         except Exception:
             # HOST, 2026-12-12: these steps must never raise and never let a line through
             # unchecked. A line they could not check is replaced whole by a fixed marker:
             # the record is still written, and nothing in it can be a secret.
             return self.UNCHECKED_LINE
         return redacted
+
+    def _cut_database_detail(self, text: str) -> str:
+        """Issue 2801: ``DETAIL:  Failing row contains (...)`` becomes the label and a
+        fixed marker. Running it again changes nothing."""
+        if "DETAIL:" not in text and "HINT:" not in text and "CONTEXT:" not in text:
+            return text
+        pattern = self._detail_in_json if text.lstrip().startswith("{") else self._detail_plain
+        return pattern.sub(lambda m: m.group(1) + self.DATABASE_DETAIL_MARKER, text)
 
     def _mask_header(self, match: "re.Match[str]") -> str:
         """``Name: value`` or ``Name: scheme value``. A known scheme word is kept and the
@@ -235,6 +272,7 @@ class URLRedactionFilter(logging.Filter):
         (``"token=%s"`` with the value as the argument). Never raises: a filter that
         raised would take the log call's caller down with it.
         """
+        self._redact_exception_text(record)
         try:
             message = record.getMessage()
         except Exception:
@@ -264,6 +302,34 @@ class URLRedactionFilter(logging.Filter):
             record.msg = self.UNCHECKED_LINE
             record.args = None
         return True
+
+    def _redact_exception_text(self, record: logging.LogRecord) -> None:
+        """Issue 2801: the exception and stack text a handler would print go through
+        the same redaction as the message.
+
+        A handler's formatter turns ``record.exc_info`` into text after every filter
+        has run. So the filter formats it here, redacts the text, keeps it in
+        ``record.exc_text`` (which the formatter prints as it stands) and clears
+        ``record.exc_info``. Text an earlier handler already formatted is redacted
+        too, and a second pass changes nothing. Never raises: text that could not be
+        checked is replaced by the fixed marker, never written as it came.
+        """
+        try:
+            exc_info = getattr(record, "exc_info", None)
+            if exc_info:
+                if not getattr(record, "exc_text", None):
+                    if not isinstance(exc_info, tuple):
+                        raise TypeError("exc_info is not an exception triple")
+                    record.exc_text = logging.Formatter().formatException(exc_info)
+                record.exc_info = None
+            if getattr(record, "exc_text", None):
+                record.exc_text = self.redact_message(record.exc_text)
+            if getattr(record, "stack_info", None):
+                record.stack_info = self.redact_message(record.stack_info)
+        except Exception:
+            record.exc_info = None
+            record.exc_text = self.UNCHECKED_LINE
+            record.stack_info = None
 
     def _keep_arguments_redacted(self, record: logging.LogRecord) -> bool:
         """Redact each string argument in place and keep the arguments, when that is
