@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 11:26 PST",
+ "as_of": "2026-12-24 12:43 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -39,7 +39,7 @@
     "calm": false,
     "text": "Sprint 4 ends Thu 12-24; asked since Wed 12-23"
    },
-   "briefing": "Step 1 is done. Step 2 waits on the counts run, then two rulings and one more change. You said on 12-10 that export is the first to slide. If it slides, it goes on sprint 5's 'if there's room' list, so it will probably finish later. If you rush it, the team drops other work on Thursday for a goal PPM and Exec both expect to miss. Exec recommends letting it slide.",
+   "briefing": "Step 1 is done. You did the counts run on Thu 12-24. Step 2 still waits on two rulings and one more change. You said on 12-10 that export is the first to slide. If it slides, it goes on sprint 5's 'if there's room' list, so it will probably finish later. If you rush it, the team drops other work on Thursday for a goal PPM and Exec both expect to miss. Exec recommends letting it slide.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2159",
    "ctxlabel": "The issue (GitHub)",
    "ask": {
@@ -55,28 +55,6 @@
    },
    "effort": "click",
    "rank": 2
-  },
-  {
-   "id": "pm-counts-sitting",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "misc",
-   "essence": "The counts run: one line, about two minutes",
-   "hover": "One read-only line on beta. It prints names and numbers only.",
-   "why": {
-    "reason": "blocking",
-    "calm": false,
-    "text": "Ready since Wed 12-23 09:00; it is the next step for export"
-   },
-   "briefing": "In a terminal on Amber: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C \"python -m scripts.beta_counts_names_only\" and paste the output to Exec, who passes it to HOST. HOST gives Lead the numbers that 2159, 2580 and 2643 need. Exec hasn't run it on beta; seats don't run fly.",
-   "context": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT#counts",
-   "ctxlabel": "Exec's board (Piper account: copy the link into a browser)",
-   "ask": {
-    "done": "Output pasted to Exec"
-   },
-   "effort": "minutes",
-   "rank": 3
   },
   {
    "id": "pm-2600-private-repo",
