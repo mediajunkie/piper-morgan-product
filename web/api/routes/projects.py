@@ -462,12 +462,23 @@ async def get_project_todos(
     chat's grouping (a repeat is one row with ``repeat``) and chat's priority note
     (``urgent`` or ``high``, else None), so the page and chat cannot disagree.
 
+    Issue 2794 (Arch 2026-12-24, 01MAMTQ8XW; CXO 01MAMTR5S9): chat's grouping is by
+    title AND due date, so each row carries ``due``, the list's own words without the
+    brackets (``due Thu, Dec 24``; ``overdue, was due Mon, Dec 21``; None when
+    undated), in the person's own day. A page that grouped by date and showed none
+    would show two identical rows that are different to-dos.
+
     A failed read is a 500, never an empty list: the page then says CXO's
     couldn't-check line. ``cap_line`` is chat's own line when the list was capped.
     """
     from uuid import UUID
 
-    from services.consciousness.todo_consciousness import group_todo_lines
+    from services.consciousness.todo_consciousness import (
+        due_tag,
+        group_todo_lines,
+        resets_turn_day,
+    )
+    from services.intent_service.person_day_todos import ensure_turn_day
     from services.intent_service.project_status_todos import CAP_LINE
     from services.todo.todo_management_service import TodoManagementService
 
@@ -480,12 +491,20 @@ async def get_project_todos(
                 detail=f"Project not found: {project_id}",
             )
 
-        todos = await TodoManagementService().list_todos(
-            user_id=UUID(str(current_user.sub)),
-            include_completed=False,
-            project_id=str(project_obj.id),
-        )
-        lines = group_todo_lines(todos)
+        @resets_turn_day
+        async def _read():
+            # The person's day is set for this read only and put back after it: the
+            # key that groups the rows and the words each row shows read the same day.
+            await ensure_turn_day(current_user.sub)
+            rows = await TodoManagementService().list_todos(
+                user_id=UUID(str(current_user.sub)),
+                include_completed=False,
+                project_id=str(project_obj.id),
+            )
+            grouped = group_todo_lines(rows)
+            return rows, grouped, [due_tag(group[0])[2:-1] or None for group in grouped]
+
+        todos, lines, dues = await _read()
 
         logger.info(
             "project_todos_retrieved",
@@ -498,12 +517,13 @@ async def get_project_todos(
             "todos": [
                 {
                     "text": group[0].text,
+                    "due": due,
                     "repeat": len(group),
                     "priority": (
                         group[0].priority if group[0].priority in ("urgent", "high") else None
                     ),
                 }
-                for group in lines
+                for group, due in zip(lines, dues)
             ],
             "count": len(lines),
             "cap_line": (
