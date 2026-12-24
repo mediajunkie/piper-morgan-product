@@ -1,46 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 13:27 PST",
+ "as_of": "2026-12-24 13:32 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-2600-app-access",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "CIO",
-   "type": "misc",
-   "essence": "Let the seats' app into the new private repo (2600)",
-   "hover": "You made the repo; the app can't see it yet. No write setting to choose.",
-   "why": {
-    "reason": "due",
-    "calm": false,
-    "text": "The old-mail move is in sprint 5, which opens Fri 12-25"
-   },
-   "briefing": "(1) Open github.com/settings/installations. (2) Press Configure beside piper-morgan-agents. (3) Under Repository access keep 'Only select repositories', open Select repositories, pick piper-morgan-mailboxes and press Save. (4) In the new repo's settings, under Features, untick Wikis. Skip the fork switch: GitHub describes it only for repos an organization owns. Then tell Exec 'added'; Exec checks that the app can see it. Button names are from GitHub's help page; Exec hasn't seen your screen.",
-   "context": "https://github.com/settings/installations",
-   "ctxlabel": "Your installed GitHub Apps (sign in)",
-   "ask": {
-    "done": "Added"
-   },
-   "effort": "minutes",
-   "rank": 1,
-   "sprint": 5,
-   "brief": "You made the repo; the seats' app can't see it yet. Once it can, CIO starts moving the old mail out of the public repo. Skip the fork switch: GitHub describes it only for repos an organization owns. Button names are from GitHub's help page, so your screen may differ a little.",
-   "steps": [
-    {
-     "text": "Open your installed GitHub Apps, and press Configure beside piper-morgan-agents.",
-     "url": "https://github.com/settings/installations"
-    },
-    {
-     "text": "Under Repository access, keep 'Only select repositories'. Pick piper-morgan-mailboxes and press Save. There is no write setting to choose. Don't pick 'All repositories'; that would open every repo you own to the app."
-    },
-    {
-     "text": "In the new repo's settings, under Features, untick Wikis.",
-     "url": "https://github.com/mediajunkie/piper-morgan-mailboxes/settings"
-    }
-   ]
-  },
   {
    "id": "pm-2643-job-line",
    "project": "Piper",
