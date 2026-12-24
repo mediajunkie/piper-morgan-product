@@ -67,6 +67,16 @@ def test_branch_tokens(mail4):
     assert t("every branch matching origin/lead/* goes") == []
 
 
+def test_a_file_path_is_not_a_branch(mail4):
+    """CIO 12-23: `docs/.../methodology-61-....md (commit x, on origin/main)` was refused as a branch."""
+    t = mail4.branch_tokens
+    assert t(
+        "Entry: `docs/internal/development/methodology-core/methodology-61-READ.md` (commit 4ef7ebb5c5, on origin/main)."
+    ) == ["main"]
+    assert t("`docs/a/b.py` and `fix/c.yml` are on origin") == []
+    assert t("Branch `docs/2801-readme` on origin, one commit.") == ["docs/2801-readme"]
+
+
 def test_placeholders(mail4):
     p = mail4.placeholder_tokens
     assert p("the seed fix is commit `7f…`, one hunk") == ["`7f…`"]
