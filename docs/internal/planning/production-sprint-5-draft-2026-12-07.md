@@ -1,11 +1,59 @@
 # Production sprint 5 (Fri 12-25 to Thu 01-07): draft
 
-**Status: DRAFT for xian, refreshed 12-24 `06:08` for his yes (Exec 01MAM5SJM2).** The refresh is the section "Where sprint 4 closes" and the four sections after it; the sections below them are the 12-07 draft, kept where still true and corrected in place where not. Started 12-07 by PPM, on the same morning xian ratified sprint 4 ("Approved!", via Exec 01M9913XDF). Nothing here is ratified. The Sprint field isn't touched; as in sprints 2 to 4, the set lives here and on the map.
+**Status: DRAFT for xian, scaled 12-24 `11:22` on his ask to fit partial attention (Exec 01MAMQRR9E); the first section below is the plan. Earlier refresh: 12-24 `06:08` (Exec 01MAM5SJM2).** The refresh is the section "Where sprint 4 closes" and the four sections after it; the sections below them are the 12-07 draft, kept where still true and corrected in place where not. Started 12-07 by PPM, on the same morning xian ratified sprint 4 ("Approved!", via Exec 01M9913XDF). Nothing here is ratified. The Sprint field isn't touched; as in sprints 2 to 4, the set lives here and on the map.
 **Dates:** fixed by xian's 11-26 rule (rigid two weeks, Friday to Thursday; not moved for holidays or slips). The sprint spans the winter holidays, so the build plan below assumes fewer working days than a normal sprint and says what drops first.
 **The close doesn't move** (carried): an item not done by 01-07 isn't stretched in. It goes to the retro and to sprint 6's plan as information.
 **Rules carried:** no more than one named item behind any single unanswered decision (xian, 11-06). Goals are what the team can commit to. Where a goal depends on xian, the goal is the team's prep, and his part is under "xian's hands" (11-27). Editorial is a standing commitment, not a goal. At most one L and two Ms of new build per sprint for Lead, beside the cohort's defects (the epics proposal's capacity rule).
 
 **Sources:** the sprint 4 draft (ratified 12-07); `production-epics-proposal-2026-12-05.md` with xian's 12-05 ruling (V1 first, the documents pass in sprint 5); xian's 12-06 ruling "agree, docs first" (the documents pass goes ahead of the connector writes; Exec 01M973J7EE); Lead's feasibility read 01M93NAXD4 (the one-pass plan); HOST's custody lines 01M93NKYJ1; Arch 01M93NDZQ3.
+
+## Sprint 5, scaled to fit (12-24 `11:22`; this section governs where the sections below differ)
+
+**Why it's smaller.** xian, 12-24 11:09, relayed by Janus through Exec (01MAMQRR9E): "ask Exec if goals are achievable if the sprint gets partial attention from me, as this one did. if not, let's scale them back so they feel the right size." The honest answer was no: this page's own fit section expected D3a, the stretch items and goal 3's tail to drop, and a goal you expect to drop isn't a goal. So the goals are only what we expect to serve by 01-07, and none of them stalls if xian is away. The cut is Exec's proposal; PPM agrees with it unchanged.
+
+### Goals (what we expect to serve by 01-07)
+
+1. **Beta faults first:**
+   - 2798 ("What can you do?" names the to-do actions);
+   - 2794 (the list shows due dates);
+   - 2773's carrier (the to-do title question, xian's yes 12-22) **only if the router discussion happens**: its routing rows wait on that discussion, and its measured run is a paid run. *(Reworded `11:22`, Lead 01MAMR2FND: as first written, it was a goal that stalls without him.)*
+
+   2801 closed 12-24. A new tester fault goes ahead of everything, the same day. Lead's state: 2798 is built and its whole suite is running; 2794's list half is built, with about a day left.
+2. **Documents, the first two parts (Lead):**
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2553 (D1, one document record);
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2554 (D2, erase follows the document).
+
+   **The goal is D1 and D2 landed on main and served on staging; on beta when xian says.** His 12-07 word covers the migration itself, but a promotion that carries a migration needs his word at the time (the standing grant excludes it). That one yes is all goal 2 needs from him. One migration; Arch reads it; one alembic head after landing.
+   - **D1 is built so it leaves the existing collection alone**, so D3a's new collection in sprint 6 is the only index rebuild. Lead confirms this from the ingest and index code before building; if it can't hold, the choice comes back to PPM and Arch.
+   - Lead's first act is the census and the child issues; the size is confirmed the same day. Sprint 6 cost of moving D3a: 2465's fix is re-checked against the new collection. *(Lead 01MAMR2FND, `11:22`.)*
+3. **Work that isn't Lead's days:**
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2611 (narrowing the agents' permissions; CIO and HOST);
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2591 (CXO's phone and tablet inventory, with Web; no build).
+
+### Only if xian does his part (not goals)
+
+- **2600** (agent mail out of the public tree): needs him to create the private repo (card `pm-2600-private-repo`). CIO preps on a branch meanwhile.
+- **The router discussion:** one sitting, no build. The items behind it (2778, 2796, 2797, 2776, 2780, 2782) wait with it.
+
+### If there's room, in this order, with no promise
+
+1. 2610's remaining items (the hardening batch; HOST with Lead).
+2. D4 (https://github.com/mediajunkie/piper-morgan-product/issues/2556), associations.
+3. Goal 3's close-outs: 2616 (V1's proposal flow), 2577, 2580, 2582, 2583, 2135, and 2159's step 2 if he lets export slide.
+4. 2803 (what-can-you-do by topic; a paid run).
+5. V3's design (2551).
+
+### To sprint 6 now
+
+- D3a (local embeddings). Its leaving also takes his beta memory reading off this sprint.
+- Stretch 5 to 9 (D3b, V3's build, 1701, P3, D5 step 2).
+- 2532, 2533 and 2158, as before.
+
+### What starts 12-25 if he hasn't answered
+
+Goals 1 to 3 and 2600's branch prep. They rest on rulings he's already given (docs first 12-06, the migration 12-07, 2611 and 2591 agreed 12-10, D4a 12-22) or on standing practice. **D3a doesn't start.** Nothing on the room list starts before goals 1 and 2 are in hand.
+
+*Everything below is the 12-24 morning refresh and the 12-07 draft, kept as the record. Where it lists more goals than above, this section wins.*
 
 ## Where sprint 4 closes (read 12-24 `06:08`, replacing the 12-07 forecast)
 
