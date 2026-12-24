@@ -304,15 +304,13 @@ class URLRedactionFilter(logging.Filter):
         return True
 
     def _redact_exception_text(self, record: logging.LogRecord) -> None:
-        """Issue 2801: the exception and stack text a handler would print go through
-        the same redaction as the message.
+        """Issue 2801: the exception and stack text go through the same redaction as
+        the message.
 
-        A handler's formatter turns ``record.exc_info`` into text after every filter
-        has run. So the filter formats it here, redacts the text, keeps it in
-        ``record.exc_text`` (which the formatter prints as it stands) and clears
-        ``record.exc_info``. Text an earlier handler already formatted is redacted
-        too, and a second pass changes nothing. Never raises: text that could not be
-        checked is replaced by the fixed marker, never written as it came.
+        The exception is formatted here, redacted, and kept in ``record.exc_text``;
+        ``record.exc_info`` is cleared. Text already in ``record.exc_text`` and
+        ``record.stack_info`` is redacted too, and a second pass changes nothing.
+        Never raises: text that could not be checked becomes the fixed marker.
         """
         try:
             exc_info = getattr(record, "exc_info", None)

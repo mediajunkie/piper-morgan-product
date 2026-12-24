@@ -47,6 +47,11 @@ def test_the_detail_is_cut_and_the_lines_the_driver_writes_stay(redact):
 
 
 def test_a_row_with_its_own_line_breaks_is_cut_whole(redact):
+    """A known limit, accepted by HOST (2026-12-24): the cut ends at the first line
+    that looks like one the driver writes. A note that itself holds a line break
+    followed by ``[SQL:`` ends the cut early, and the rest of that person's own note
+    after it is kept. It takes deliberate input and shows only their own words.
+    """
     text = (
         "null value\n"
         f"DETAIL:  Failing row contains (2, first line\n{SECRET}\n\nand after a blank line, null).\n"
@@ -192,6 +197,21 @@ def test_a_chained_traceback_keeps_its_later_part():
     assert SECRET not in out
     assert "The above exception was the direct cause" in out
     assert "RuntimeError: the save did not finish" in out
+
+
+def test_an_ordinary_traceback_comes_out_character_for_character_the_same():
+    """HOST's ask C: every existing form now runs over traceback text, and a filter
+    that mangles tracebacks gets switched off. A plain one must pass untouched."""
+    record = None
+    try:
+        raise ValueError("something went wrong at 10:42: retry later")
+    except ValueError:
+        record = logging.LogRecord("n", logging.ERROR, __file__, 1, "m", None, sys.exc_info())
+    expected = logging.Formatter().formatException(record.exc_info)
+    assert "ValueError: something went wrong at 10:42: retry later" in expected
+    assert __file__ in expected and ", line " in expected
+    URLRedactionFilter().filter(record)
+    assert record.exc_text == expected
 
 
 def test_exception_text_that_cannot_be_checked_becomes_the_fixed_marker(monkeypatch):
