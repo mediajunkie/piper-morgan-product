@@ -167,4 +167,4 @@ Times, hashes and mail ids are from tool output in the session logs `dev/2026/12
 - **Spend today:** Anthropic $3.88272 after the run.
 - **Beta** still serves `be042c3278` (Promotion 84). No promotion pending from Lead.
 - **This evening:** 2159 export counts, tell Exec if xian's are not in.
-
+- **12-24 morning:** 2732 CLOSED. 2801 is mine and first (row 1 on `lead/2801-hide-parameters`). Sprint 5 draft holds my sizes (2798 about 1 day, 2794 about 2 days); 2778 waits with the router discussion's group. Board check answered: 2653, 2640, 2643 wait on HOST (01MAM8EM56Z1VK59E2726H1D5Q).
