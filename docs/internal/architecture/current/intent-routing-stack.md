@@ -7033,6 +7033,37 @@ before the bound `Link {repo} to {project}? (yes/no)` gets its yes.
   `link_repository_to_project`, `link_repo_to_project`, `link_github_repo` (2539). The corpus row
   `link pipermorgan/piper-test` measures the router's own miss on that sentence.
 
+## A to-do list line is one title and one due date, in the person's day (2026-12-24, issue 2794)
+
+Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW); CXO's words (01MAMPKA3Q,
+01MAMTR5S9).
+
+- **One grouping everywhere.** `todo_consciousness.group_todo_lines` keys a line by title, done
+  state and `due_day` (the due date as the line shows it, in the person's zone). The list, every
+  pick, the recorded binding and the project page's rows all call it. A surface that renders the
+  grouping shows the date (`due_tag`), so no two rendered lines are equal.
+- **The person's day is per turn.** `PersonDayTodoService` (`services/intent_service/
+  person_day_todos.py`) wraps the to-do service in the intent layer: a turn's first `list_todos`
+  resolves the person's today and zone once and holds them in a `ContextVar`
+  (`todo_consciousness.set_turn_day`); `IntentService.process_intent` carries `@resets_turn_day`,
+  which clears it at the top and in a `finally`. A dated row read with no day set uses UTC and logs
+  `todo_list_turn_day_unset` with the code site only. An enforcement census
+  (`TestIntentLayerLoadsTodosThroughThePersonDayWrapper2794`) fails on a `TodoManagementService()`
+  built in `services/intent_service/` outside the wrapper.
+- **A number binds recorded ids.** An answer to a shown list or pick reads the line's recorded ids
+  (`_shown_lines`); it never regroups, so the grouping of the answering turn cannot move a number.
+- **What retired:** issue 2735's form 2 (a pick over one line's mixed-date copies). The same title
+  overdue on two days is two lines, and "the overdue one" takes issue 2729's pick over lines.
+  Forms 1 and 3 stand.
+- **Words that depend on a shared title** (`todo_handlers.shared_title_due`,
+  `shared_title_one_row_due`, `delete_todo_pick.same_title_tail`): a confirm says the line's date,
+  the result after a delete counts the title, and a pick whose lines all have one title offers the
+  number only.
+
+Regression: `tests/unit/services/consciousness/test_todo_list_due_dates_2794.py`,
+`tests/unit/services/intent_service/test_person_day_todos_2794.py`, the two rebuilt
+`test_overdue_copy_*_2735.py` files, `tests/unit/web/api/routes/test_project_todos_route_2455.py`.
+
 ## Pointers
 
 - Probe report + recalibration trace: `dev/2026/07/08/routing-probe-1283-run1.md`
