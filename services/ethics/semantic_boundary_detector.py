@@ -723,7 +723,14 @@ class SemanticBoundaryDetector:
                     f"{'.'.join(str(part) for part in err['loc']) or '(root)'}: {err['type']}"
                     for err in exc.errors()
                 ),
-                extra={"error": str(exc), "payload": payload},
+                # 2801: a ValidationError's text and the payload both carry the
+                # values, which can repeat a person's words. Where and what kind only.
+                extra={
+                    "errors": exc.errors(
+                        include_input=False, include_url=False, include_context=False
+                    ),
+                    "payload_keys": sorted(payload) if isinstance(payload, dict) else None,
+                },
             )
             return REFUSAL_FALLBACK
 
