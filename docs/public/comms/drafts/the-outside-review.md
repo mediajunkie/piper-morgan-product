@@ -51,6 +51,7 @@ The team target having the terms ready for a legal review by December 17. That i
 An agent told me that terms as written about deleting conversations were not yet true (until the delete button could actually be clicked on beta), so we pulled that line and published the draft terms December 11.
 
 Deleting was still only partially working when tested. The "ask first" part is operational for six out of six cases (conversations, keys, to-dos, list items, repository links, reminders), but asking to delete a conversation does not yet work. A weird bug with deleting to-do items also cropped up:
+
 * If the user writes "delete to-do 1," Piper confirms this and then deletes it
 * If the user writes "delete todo 1," then Piper removes a different (incorrect) items *without* asking first
 
