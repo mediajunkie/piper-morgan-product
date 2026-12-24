@@ -1210,7 +1210,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1388	CLOSED	MVP	Beta Blockers - Hard Gates Only	Issue-list reads ignore an explicitly-named repo — default repo wins (read-path sibling of the #1220 slot-fill fix)	beta:correctness-bugs		COMPLETED
 1389	CLOSED	Ongoing	FLYWHEEL - Process improvement	Blog sort: three structural problems with blog-first pubDate ordering	bug		COMPLETED
 1390	CLOSED	MVP	Beta Blockers - Hard Gates Only	Usage-cap concurrency gauge: unauthenticated scanner IPs exhaust the 10-session cap, denying authenticated users (found live on beta.pipermorgan.ai)	beta:correctness-bugs		COMPLETED
-1391	OPEN	Ongoing	FLYWHEEL - Process improvement	Admin editing interface: resume pipermorgan.ai/admin for canonical-doc lookup, in-browser edit, git commit-back	owner:web		
+1391	CLOSED	Ongoing	FLYWHEEL - Process improvement	Admin editing interface: resume pipermorgan.ai/admin for canonical-doc lookup, in-browser edit, git commit-back	owner:web		COMPLETED
 1392	CLOSED	Ongoing	FLYWHEEL - Process improvement	Blog audit: fix 2 metadata-in-title posts, 3 double-hero-image posts; establish calendar-canonical generation			COMPLETED
 1393	CLOSED	MVP	Beta Blockers - Hard Gates Only	Floor reply leaked raw '[Available context] (none)' scaffolding header to the user (seen live on beta, #1386 Scenario B turn 1)	beta:correctness-bugs		COMPLETED
 1394	CLOSED	MVP	Beta Blockers - Hard Gates Only	Session continuity gap: prior turns never reach context on the chat path — 'change the title' misroutes to Notion, 'what did we create' finds nothing (IDENTICAL alpha+beta; #1386 Scenario B blocker)	beta:correctness-bugs,priority: high		COMPLETED
@@ -2581,3 +2581,8 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2803	OPEN	Production	PROD-CONVO - Conversation Reliability	WHAT-CAN-YOU-DO-BY-TOPIC: a topic on the capabilities turn, so the to-dos ask stops after its lines and only 'is github connected?' shows the connection state (2798 rows 2 and 3b)	owner:lead		
 2804	OPEN	Production	PROD-CONVO - Conversation Reliability	Capability turns still make the floor's model call and discard the reply: skip it	owner:lead		
 2806	OPEN	Production	PROD-CONVO - Conversation Reliability	Asking Piper to prioritize, learn a pattern or draft content reaches an entry that refuses ('type required') instead of helping or saying what it can do	owner:ppm		
+2807	OPEN	Production	PROD-CONVO - Conversation Reliability	After 2794: remove the answer paths for one list line holding copies with different due dates (2735 form 2, 2743's two forms)	owner:lead		
+2808	OPEN	Production	PROD-CONVO - Conversation Reliability	'The overdue one' on a line with none: offer the overdue same-titled line instead ('Line 4 is the overdue one. Complete it?'), after 2794	owner:lead		
+2809	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-2: one small AI call reads the answer to Piper's open reminder question (build and test; xian 12-24)	owner:arch		
+2810	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-4: a second small AI call fills a to-do's title and date from the request (build and test; xian 12-24)	owner:arch		
+2811	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-3-MEASURE: today's router on made-up follow-ups, with and without the previous exchange (xian 12-24; informs choice 3)	owner:arch		
