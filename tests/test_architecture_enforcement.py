@@ -1875,6 +1875,72 @@ class TestChatPointersReachabilityRatchet:
         )
 
 
+class TestIntentLayerLoadsTodosThroughThePersonDayWrapper2794:
+    """Issue 2794 (Arch 2026-12-24, 01MAMSH1CX, condition 3): a to-do list line shows
+    its due date in the person's own day, and that day is set on a turn's first load
+    of their rows by ``PersonDayTodoService`` (``services/intent_service/
+    person_day_todos.py``). A ``TodoManagementService()`` built directly in the intent
+    layer would load rows without setting it, and its lines would fall back to UTC's
+    day. So every construction in ``services/intent_service/`` must be the argument
+    of ``PersonDayTodoService(...)``. The sites are frozen by file and function, with
+    an exact count: a new one fails here until it is wrapped and listed."""
+
+    _ROOT = Path(__file__).parent.parent / "services" / "intent_service"
+    _SITES = {
+        ("context_assembler.py", "_compute_completed_todos"): 1,
+        ("context_assembler.py", "_compute_pending_todos"): 1,
+        ("floor_shown_list.py", "build_shown_list_view"): 1,
+        ("todo_handlers.py", "__init__"): 1,
+    }
+
+    @classmethod
+    def _census(cls):
+        wrapped: dict = {}
+        bare: list = []
+        for path in sorted(cls._ROOT.rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            inside: set = set()
+            for node in ast.walk(tree):
+                if (
+                    isinstance(node, ast.Call)
+                    and getattr(node.func, "id", getattr(node.func, "attr", None))
+                    == "PersonDayTodoService"
+                ):
+                    inside.update(id(arg) for arg in node.args)
+            for func in ast.walk(tree):
+                if not isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    continue
+                for node in ast.walk(func):
+                    if (
+                        isinstance(node, ast.Call)
+                        and getattr(node.func, "id", getattr(node.func, "attr", None))
+                        == "TodoManagementService"
+                    ):
+                        key = (path.name, func.name)
+                        if id(node) in inside:
+                            wrapped[key] = wrapped.get(key, 0) + 1
+                        else:
+                            bare.append(key)
+        return wrapped, bare
+
+    def test_no_construction_outside_the_wrapper(self):
+        _wrapped, bare = self._census()
+        assert not bare, (
+            "TodoManagementService() built without PersonDayTodoService in "
+            f"services/intent_service/: {sorted(set(bare))}. Wrap it (issue 2794), or the "
+            "lines it leads to show UTC's day."
+        )
+
+    def test_the_wrapped_sites_are_exactly_the_frozen_list(self):
+        wrapped, _bare = self._census()
+        # A nested function's constructions are counted once, under the innermost name.
+        assert sum(self._SITES.values()) == 4, "premise: four sites were wrapped in 2794"
+        assert wrapped == self._SITES, (
+            f"wrapped TodoManagementService() sites changed: {wrapped}. Update _SITES in "
+            "this same change, with the reason in its subject."
+        )
+
+
 class TestSingleDeclarativeBase:
     """#1312 (Arch invariant, ruled 2026-06-25 + re-confirmed 2026-07-08): ONE
     declarative Base per physical database. A second declarative_base() creates a
