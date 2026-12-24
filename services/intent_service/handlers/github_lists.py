@@ -1,6 +1,8 @@
 """GitHub list handlers for chat (issue 2580, step 2): pull requests, milestones, releases,
 labels and branches. Step 3 adds the other two reads of the GitHub read cohort in
 ``workflow_entries.py``: what shipped this week, and stale pull requests.
+It also holds ``_milestone_pick_no_match_result``, the floor doors' read of the milestone pick
+that ``handle_list_milestones_query`` arms (moved 2026-12-24).
 
 Moved out of ``services/intent/intent_service.py`` without a change to any body: each function here
 was an ``IntentService`` method, and the method is now a one-line delegator that passes itself as
@@ -1104,3 +1106,28 @@ async def handle_stale_prs(
             context="checking for stale pull requests",
             error_type="GitHubStalePRsQueryError",
         )
+
+
+def _milestone_pick_no_match_result(
+    svc: "IntentService", session_id: Optional[str]
+) -> Optional[IntentProcessingResult]:
+    """#2209 (Arch 2026-10-29 20:29/20:42/20:55): consulted at the head of
+    the two floor doors only (``_handle_floor_with_context``, except its
+    GUIDANCE branch, and ``_handle_unknown_intent``; not the ethics denial
+    door, not the guidance door). A turn that committed to a registered
+    operation dropped the marker at dispatch (Arch 2026-10-30 08:57,
+    ``_drop_milestone_pick_marker_at_dispatch``), so this answers only on a
+    turn that dispatched nothing. Consumes this turn's no-match marker;
+    with none, returns None. No GitHub read, no write; the pick re-arms
+    once."""
+    from services.intent_service.milestone_pick import take_no_match_reply
+
+    reply = take_no_match_reply(svc, session_id)
+    if reply is None:
+        return None
+    return IntentProcessingResult(
+        success=True,
+        message=reply["message"],
+        intent_data=reply["intent_data"],
+        requires_clarification=reply["requires_clarification"],
+    )
