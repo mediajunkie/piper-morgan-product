@@ -64,13 +64,13 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Thursday 24 December</h1>
-<p class="meta">Exec · v1708, rebuilt 13:32 PST Thu 12-24 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1709, rebuilt 13:45 PST Thu 12-24 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <p><b>New to try:</b> <a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">your Piper asks as cards, on a page of my own</a>. You can answer on either page.</p>
 <h2>Your queue</h2>
 <div class="strip">
  <div><div class="n">0</div><div class="lbl">due today or tomorrow</div></div>
- <div class="next"><div class="lbl">Next</div><a href="#jobline"><b>One log line for 2643</b></a>, under a minute. <b>Then</b> the <a href="#tagrule">release tag rule</a>, five minutes, and our talk about how Piper prompts the AI</div>
+ <div class="next"><div class="lbl">Next</div><a href="#tagrule"><b>One character in the release tag rule</b></a>, a minute. <b>Then</b> our talk about how Piper prompts the AI</div>
 </div>
 
 <div class="q">
@@ -101,9 +101,7 @@
 <li><b>The writing page:</b> the fix is live. A post up to a week past its planned date no longer gets the wrong-post question. If it ever does, tell me the post&rsquo;s title.</li>
 <li><b><a href="https://pipermorgan.ai/blog/second-opinions/">&ldquo;Second Opinions&rdquo;</a> is live,</b> and you&rsquo;ve posted it to Medium and LinkedIn. Nothing left for you there.</li>
 <li><b>The one-line counts run is done, thank you.</b> Lead has the numbers for 2159, 2580 and 2643. Four short files stay by hand on HOST&rsquo;s card, whenever you like.</li>
-<li id="jobline"><b>One more line for 2643, under a minute, no date.</b> It shows whether the daily clean-up of apps that never connected agrees with your counts. It is still in test mode and deletes nothing. In a terminal on Amber:
-<pre>FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep mcp_client_prune_counted | tail -3</pre>
-Paste me what it prints, up to three lines of numbers; it goes to HOST only. It may print nothing, because Fly may no longer have the line. That isn&rsquo;t a fault: just tell me &ldquo;blank&rdquo;.</li>
+<li><b>The 2643 log line came back blank, and that&rsquo;s settled.</b> HOST needs nothing more from you now. I&rsquo;ll ask for the same line once, right after a later update of beta.</li>
 <li><b>The alpha tester&rsquo;s invitation:</b> when you&rsquo;ve sent it, just tell me &ldquo;sent&rdquo;.</li>
 </ul>
 
@@ -208,13 +206,7 @@ Tell me when both are saved; HOST re-reads the rule and says go the same turn.</
 <pre>FLY_NO_UPDATE_CHECK=1 fly tokens create deploy -a piper-morgan -n beta-rollback -x 8760h</pre></li>
 <li>Paste it as a secret named <code>FLY_API_TOKEN_BETA_ROLLBACK</code> in that environment (not the repository&rsquo;s secrets), then clear the terminal (Cmd+K). Send me only its first 4 and last 4 characters for HOST&rsquo;s record.</li></ol>
 When a real rollback ever asks you to approve: the quiet check ran before the wait, so your approval also covers any activity on beta since. A rollback left unapproved for 2 hours gets cancelled by whoever started it, since it holds promotions. The lasting fix is a separate seat login without admin rights (issue 2136); HOST says it's worth moving up, and that's for you and PPM to place.</li>
-<li id="tagrule"><b>Protect the release tags before the first self-host release (v0.9.0.1), about 5 minutes.</b> <b>What it is:</b> a release tag is the label, such as v0.9.0.1, that marks the exact code in a release. People who run their own copy of Piper will install by that label. This GitHub setting stops anyone moving or deleting a label once it&rsquo;s out, so a release can&rsquo;t quietly become different code. <b>No date:</b> it only has to come before the first self-host release. It will also lock the one label already out, v0.9.0.0. HOST&rsquo;s rule of 12-12: you push every release tag yourself, and nobody (you included) can move or delete one afterwards.
-<ol class="steps">
-<li>Open https://github.com/mediajunkie/piper-morgan-product/settings/rules (signed in; it shows 404 when signed out). Choose <b>New ruleset</b> &gt; <b>New tag ruleset</b>. GitHub&rsquo;s guide: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository</li>
-<li>Name it <code>v0.9 release tags</code>, set <b>Enforcement status</b> to Active, and leave the <b>Bypass list</b> empty.</li>
-<li>Under <b>Targets</b>, add a tag target by pattern: <code>v0.9.*</code></li>
-<li>Under <b>Rules</b>, tick <b>Restrict updates</b>, <b>Restrict deletions</b> and <b>Block force pushes</b>. Leave <b>Restrict creations</b> off, or your own push would be refused. Press <b>Create</b> at the bottom. The rule should then show in the list on the rules page.</li></ol>
-Tell me when it&rsquo;s saved. HOST reads it and says go, then PZ prepares the tag and I give you its one-line push command.</li>
+<li id="tagrule"><b>Release tag rule: one character to change.</b> The rule you saved is on, and the rest is right. Its pattern is <code>v0.9.x</code>, which GitHub reads literally, so it covers no real label. Open the rule and make the pattern <code>v0.9.*</code>, then save:<span class="url">https://github.com/mediajunkie/piper-morgan-product/settings/rules/30455009</span></li>
 <li><b>Seat settings tidy-up from HOST&rsquo;s permissions read (2611), one line left, two minutes in a text editor.</b> Seats never edit their own rules, so it&rsquo;s yours. Your edits for Lead and PZ are done.
 <ol class="steps">
 <li>In <code>~/Development/piper-morgan-worktrees/web/.claude/settings.local.json</code>, delete the whole allow line that starts <code>"Read(~/.pipe</code> and ends <code>ials.txt)"</code>. Your listing on 12-13 still showed it; HOST says it sits last before the <code>seat_session</code> lines. Find it by its text (Cmd+F for <code>ials.txt</code>), not by position. HOST&rsquo;s ruling: a dead allow reads as permission, so it goes. After you save, the listing should show 30 allow lines for Web, not 31.</li>
