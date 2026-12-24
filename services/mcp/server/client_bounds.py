@@ -38,7 +38,11 @@ from services.database.models import MCPOAuthClient, MCPOAuthCode, MCPOAuthRefre
 # HOST's numbers (2026-12-12).
 NEVER_CONNECTED_CAP = 200
 MAX_AGE = timedelta(days=2)
-PRUNE_CEILING = 200  # per run, so a wrong condition cannot empty the table at once
+# Per run, so a wrong condition cannot empty the table at once. 20 for the first real runs
+# (HOST, 2026-12-24, mail 01MAN0TZ2XR3HABDBK9Q08YS6Y): a ceiling has to be smaller than the
+# table to bind. It goes back to 200 only on HOST's word, after a run whose deleted number
+# equals its counted one.
+PRUNE_CEILING = 20
 REGISTRATION_RETRY_AFTER_SECONDS = 24 * 60 * 60
 
 
