@@ -1,60 +1,30 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 12:51 PST",
+ "as_of": "2026-12-24 12:56 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
-   "id": "pm-sprint-5-smaller",
+   "id": "pm-2600-app-access",
    "project": "Piper",
    "poc": "Exec",
-   "owner": "PPM",
-   "type": "approve",
-   "essence": "Approve the smaller sprint 5 (Fri 12-25 to Thu 01-07)?",
-   "hover": "Scaled back on your comment, to fit partial attention from you.",
+   "owner": "CIO",
+   "type": "misc",
+   "essence": "Let the seats' app into the new private repo (2600)",
+   "hover": "You made the repo; the app can't see it yet. No write setting to choose.",
    "why": {
     "reason": "due",
     "calm": false,
-    "text": "Sprint 5 opens Fri 12-25"
+    "text": "The old-mail move is in sprint 5, which opens Fri 12-25"
    },
-   "briefing": "Goals: two faults people hit on beta (one is already fixed); the first two parts of the documents pass (one record per document, and erasing that follows it); narrower agent permissions; and a phone and tablet inventory. Lead says their share fits. The only step the goals need from you is a database snapshot before the documents change reaches beta, and Exec will send the steps. Moved to sprint 6: local search indexing, self-hosting, account deletion and the extras. The rest is done only if there's room. Exec, PPM and Lead agree.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-5-draft-2026-12-07.md",
-   "ctxlabel": "The plan, first section (GitHub)",
+   "briefing": "(1) Open github.com/settings/installations. (2) Press Configure beside piper-morgan-agents. (3) Under Repository access keep 'Only select repositories', open Select repositories, pick piper-morgan-mailboxes and press Save. (4) In the new repo's settings, under Features, untick Wikis. Skip the fork switch: GitHub describes it only for repos an organization owns. Then tell Exec 'added'; Exec checks that the app can see it. Button names are from GitHub's help page; Exec hasn't seen your screen.",
+   "context": "https://github.com/settings/installations",
+   "ctxlabel": "Your installed GitHub Apps (sign in)",
    "ask": {
-    "what": "Sprint 5 runs as the first section of PPM's plan says."
+    "done": "Added"
    },
    "effort": "minutes",
    "rank": 1
-  },
-  {
-   "id": "pm-export-slide",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Exec",
-   "type": "pick",
-   "essence": "Let export slide out of sprint 4?",
-   "hover": "Sprint 4 ends Thu 12-24; Lead confirms goal 3 (export, 2159) can't finish by then.",
-   "why": {
-    "reason": "due",
-    "calm": false,
-    "text": "Sprint 4 ends Thu 12-24; asked since Wed 12-23"
-   },
-   "briefing": "Lead read your counts on Thu 12-24: two parts of export still have to be built, so it can't finish in sprint 4. You said on 12-10 that export is the first to slide. If it slides, it goes on sprint 5's 'if there's room' list, so it will probably finish later. If you make it a sprint 5 goal, PPM reworks the smaller plan to fit it. Exec recommends letting it slide.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2159",
-   "ctxlabel": "The issue (GitHub)",
-   "ask": {
-    "options": [
-     {
-      "label": "Let it slide to 'if there's room'",
-      "rec": true
-     },
-     {
-      "label": "Make it a sprint 5 goal"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 2
   },
   {
    "id": "pm-2643-job-line",
@@ -69,7 +39,7 @@
     "calm": true,
     "text": "No date; asked Thu 12-24"
    },
-   "briefing": "In a terminal on Amber: fly logs -a piper-morgan --no-tail | grep mcp_client_prune_counted | tail -3 and paste what it prints to Exec, who passes it to HOST only. It shows whether the daily clean-up of apps that never connected agrees with your counts run. The clean-up is still in test mode and deletes nothing. If it prints nothing, tell Exec 'blank'; that isn't a fault. Exec hasn't run it; seats don't run fly.",
+   "briefing": "In a terminal on Amber: FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep mcp_client_prune_counted | tail -3 and paste what it prints to Exec, who passes it to HOST only. It shows whether the daily clean-up of apps that never connected agrees with your counts run. The clean-up is still in test mode and deletes nothing. If it prints nothing, tell Exec 'blank'; that isn't a fault. Exec hasn't run it; seats don't run fly.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2643",
    "ctxlabel": "The issue (GitHub)",
    "ask": {
@@ -77,28 +47,6 @@
    },
    "effort": "minutes",
    "rank": 3
-  },
-  {
-   "id": "pm-2600-private-repo",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "CIO",
-   "type": "misc",
-   "essence": "Create one private repo for the old agent mail (2600)",
-   "hover": "The old mail leaves the public repo in sprint 5, which starts Fri 12-25.",
-   "why": {
-    "reason": "due",
-    "calm": false,
-    "text": "Asked for before Fri 12-25; the repo doesn't exist yet"
-   },
-   "briefing": "Name it mediajunkie/piper-morgan-mailboxes, or a name you prefer. Private, with the same collaborators as piper-morgan-mail and no more. Turn off forks, Pages and wiki. Give the seats' GitHub App contents write on it, nothing else. Then tell Exec the collaborator and app names, no tokens. HOST records it and CIO starts the move.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/mailboxes-private-move-plan-2026-12.md",
-   "ctxlabel": "CIO's plan (GitHub)",
-   "ask": {
-    "done": "The repo exists"
-   },
-   "effort": "minutes",
-   "rank": 4
   },
   {
    "id": "pm-invitation-sent",
@@ -121,38 +69,6 @@
    },
    "effort": "click",
    "rank": 5
-  },
-  {
-   "id": "pm-writing-page-word",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Web",
-   "type": "pick",
-   "essence": "Does the writing page help now?",
-   "hover": "You've saved six drafts with it since 12-09, so nothing needs testing.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "Your word closes 1391 and website issue 54"
-   },
-   "briefing": "The page now shows the date and what's next, asks before you edit a post that isn't the next one, and says Saved only after the save succeeds. Your saves are in the repo: 31 since 12-09, across six drafts. All that's left is your word on whether it helps. If something is off, tell Exec what, and Web fixes it.",
-   "context": "https://pipermorgan.ai/admin/calendar/compose/",
-   "ctxlabel": "The writing page (sign in)",
-   "ask": {
-    "options": [
-     {
-      "label": "Yes, it helps"
-     },
-     {
-      "label": "It works, but something's off"
-     },
-     {
-      "label": "No"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 6
   },
   {
    "id": "pm-router-context",

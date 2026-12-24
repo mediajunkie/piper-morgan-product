@@ -64,12 +64,12 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Thursday 24 December</h1>
-<p class="meta">Exec · v1702, rebuilt 12:51 PST Thu 12-24 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1703, rebuilt 12:56 PST Thu 12-24 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">2</div><div class="lbl">quick answers due today</div></div>
- <div class="next"><div class="lbl">Next</div><b>First, two quick answers:</b> <a href="#sprint5">the smaller sprint 5</a> and <a href="#export">the export slide</a>. <b>By tomorrow (Fri):</b> <a href="#mailrepo">one private repo</a> for the old agent mail, five minutes</div>
+ <div><div class="n">1</div><div class="lbl">five-minute step, by tomorrow</div></div>
+ <div class="next"><div class="lbl">Next</div><a href="#mailrepo"><b>Let the seats&rsquo; app into the new private repo</b></a>, by tomorrow (Fri), five minutes. <b>Then,</b> no date: <a href="#jobline">one log line for 2643</a>, under a minute, and a time for our talk about how Piper prompts the AI</div>
 </div>
 
 <div class="q">
@@ -92,18 +92,15 @@
 
 <h2>Today</h2>
 <ul class="feed">
-<li id="sprint5"><b>Your yes, please: <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-5-draft-2026-12-07.md">the smaller sprint 5</a>. It opens tomorrow.</b> You asked whether the goals hold with partial attention from you. They didn&rsquo;t, so PPM scaled the plan back. PPM and Lead agree with it, and Lead says their share fits.
-<ul><li><b>Goals:</b> two faults people hit on beta (2798 is already fixed and closed; 2794 is built and in testing); the first two parts of the documents pass (one record per document, and erasing that follows it); narrower agent permissions (2611); and the phone and tablet inventory (2591).</li>
-<li><b>What the goals need from you:</b> one database snapshot, just before the documents change reaches beta. I&rsquo;ll send the steps when it&rsquo;s ready.</li>
-<li><b>Only when you have time:</b> the private repo for the old mail, and our talk about how Piper prompts the AI. One more beta fault (2773) waits on that talk.</li>
-<li><b>If there&rsquo;s room, with no promise:</b> the security hardening batch (2610), linking documents to projects and chats (2556), and sprint 4&rsquo;s leftovers.</li>
-<li><b>To sprint 6:</b> local search indexing, self-hosting, account deletion and the extras.</li>
-<li><b>Without your yes,</b> the goals still start tomorrow, because you agreed to that work earlier. Your yes settles what moves to sprint 6.</li></ul></li>
-<li id="export"><b>Sprint 4 ends today, and goal 3 (export) can&rsquo;t finish today.</b> Lead confirmed it after reading your counts: two parts still have to be built. You said on 12-10 that it&rsquo;s the first to slide, and <b>I recommend letting it slide</b> to sprint 5&rsquo;s &ldquo;if there&rsquo;s room&rdquo; list. If you&rsquo;d rather have it as a sprint 5 goal, say so and PPM will rework the plan.</li>
+<li id="sprint5"><b>You approved <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-5-draft-2026-12-07.md">the smaller sprint 5</a>.</b> It opens tomorrow, and the team knows.
+<ul><li><b>Goals:</b> two faults people hit on beta (2798 is already fixed and closed; 2794 is built and in testing); the first two parts of the documents pass; narrower agent permissions (2611); and the phone and tablet inventory (2591).</li>
+<li><b>What the goals need from you:</b> one database snapshot, just before the documents change reaches beta. I&rsquo;ll send the steps about a day ahead.</li></ul></li>
+<li id="export"><b>Export (2159) moves out of sprint 4, on your word.</b> It goes on sprint 5&rsquo;s &ldquo;if there&rsquo;s room&rdquo; list, as the card and the plan said.</li>
+<li><b>The writing page:</b> Web has your note and will fix the block on a post that goes out past its planned date.</li>
 <li><b><a href="https://pipermorgan.ai/blog/second-opinions/">&ldquo;Second Opinions&rdquo;</a> is live,</b> and you&rsquo;ve posted it to Medium and LinkedIn. Nothing left for you there.</li>
 <li><b>The one-line counts run is done, thank you.</b> Lead has the numbers for 2159, 2580 and 2643. Four short files stay by hand on HOST&rsquo;s card, whenever you like.</li>
 <li id="jobline"><b>One more line for 2643, under a minute, no date.</b> It shows whether the daily clean-up of apps that never connected agrees with your counts. It is still in test mode and deletes nothing. In a terminal on Amber:
-<pre>fly logs -a piper-morgan --no-tail | grep mcp_client_prune_counted | tail -3</pre>
+<pre>FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep mcp_client_prune_counted | tail -3</pre>
 Paste me what it prints, up to three lines of numbers; it goes to HOST only. It may print nothing, because Fly may no longer have the line. That isn&rsquo;t a fault: just tell me &ldquo;blank&rdquo;.</li>
 <li><b>The alpha tester&rsquo;s invitation:</b> when you&rsquo;ve sent it, just tell me &ldquo;sent&rdquo;.</li>
 </ul>
@@ -234,17 +231,22 @@ Tell me the two &ldquo;listed&rdquo; numbers, before and after, like &ldquo;list
 <pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py remove --user-email ADDRESS --apply"</pre>
 Then remove the &ldquo;Piper Morgan (seat)&rdquo; connector in claude.ai by hand. Nothing in this touches a password or key.</li>
 <li><b>Deploy the MCP app, whenever you like (nothing urgent; one finished fix, 2614, now waits on it, marked Blocked on the board).</b> It carries three things. Your assistant is told when Piper couldn&rsquo;t read something, instead of being shown an empty list (2614). An old GitHub sign-in path is removed, with no change you&rsquo;d notice (2503). The image is about 2 GB smaller (2578). PZ checked it at 13:38: no database change is waiting, so the new deploy check (2504) should pass on its first real run, and the old machine keeps serving until the new one is healthy. Same as on 12-04: open <span class="url">https://github.com/mediajunkie/piper-morgan-product/actions/workflows/fly-deploy.yml</span>, choose &ldquo;Run workflow&rdquo; on main, tick only the MCP box (<code>deploy_mcp</code>), and run it. Tell me when it&rsquo;s done, and PZ will check what your assistant sees.</li>
-<li id="mailrepo"><b>Create one private repo for the old-mail move (2600), five minutes, by Fri 12-25.</b> Name it <code>mediajunkie/piper-morgan-mailboxes</code>, or another name you prefer. Make it private, with the same collaborators as <code>piper-morgan-mail</code> and no more. Turn off forks, Pages and wiki. Extend the seats&rsquo; GitHub App to it with contents write only. Then tell me the collaborator and app names (no tokens), and HOST writes the custody row. CIO&rsquo;s plan: <span class="url">https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/mailboxes-private-move-plan-2026-12.md</span></li>
+<li id="mailrepo"><b>Let the seats&rsquo; app into the new private repo (2600), five minutes, by Fri 12-25.</b> Thank you for making it. I checked, and the app can&rsquo;t see it yet.
+<ol class="steps"><li>Open your installed GitHub Apps:<span class="url">https://github.com/settings/installations</span></li>
+<li>Press <b>Configure</b> beside <b>piper-morgan-agents</b>.</li>
+<li>Under <b>Repository access</b>, keep <b>Only select repositories</b>. Open <b>Select repositories</b>, pick <code>piper-morgan-mailboxes</code>, and press <b>Save</b>. There is no write setting to choose here.</li>
+<li>Open the repo&rsquo;s settings and untick <b>Wikis</b> under <b>Features</b>:<span class="url">https://github.com/mediajunkie/piper-morgan-mailboxes/settings</span></li></ol>
+<p class="done-when"><b>Done when</b> you tell me &ldquo;added&rdquo;; I check that the app can see it. Skip the fork switch: GitHub describes it only for repos an organization owns. The button names come from GitHub&rsquo;s help page; I haven&rsquo;t seen your screen.</p></li>
 <li><b>One check from the secret scan, two minutes.</b> An old release note shows an example session secret. If a server ever copied it, anyone could forge a sign-in. Show only the first six characters of each server&rsquo;s secret, in your own terminal:
 <pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c "printenv JWT_SECRET_KEY | cut -c1-6"'
 FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c "printenv JWT_SECRET_KEY | cut -c1-6"'</pre>
 Compare each to <code>ea31f4</code> and tell me only &ldquo;match&rdquo; or &ldquo;no match&rdquo; for each. Expected: no match. If one matches, HOST rotates that secret first (everyone is signed out once).</li>
 </ol>
-<details><summary><b>Whenever you like (6 more, none blocking this week)</b></summary>
+<details><summary><b>Whenever you like (5 more, none blocking this week)</b></summary>
 <ol>
 <li><b>Only if you&rsquo;re in beta&rsquo;s Settings anyway (no rush, CXO&rsquo;s word):</b> reconnect GitHub on the seat account <code>web-seed-1386</code> (Settings &gt; Integrations says &ldquo;Needs reconnecting&rdquo;). It lets Web run 2531&rsquo;s served check and the standup page of this morning&rsquo;s security-fix check (07:34: it couldn&rsquo;t make a standup without it). Whether that fix can close without the standup page is HOST&rsquo;s call, so still no rush unless HOST says otherwise.</li>
 <li><b>Optional, one look next time you&rsquo;re on beta (CXO kept it 12-14: a one-minute screenshot).</b> Web has already read the non-admin view, and it&rsquo;s right. Only your admin view is left: the last Settings group should read &ldquo;For admins and developers&rdquo;, with Invites, Usage, People and Account flags, and no Advanced card. A screenshot is enough.</li>
-<li><b>Your writing page: does it help? One word closes it.</b> You&rsquo;ve saved six drafts with it since 12-09, so there&rsquo;s nothing to test. If something is off, tell me what. Your word closes website issue 54 and board item 1391.</li>
+
 <li><b>Has anyone come back?</b> Signed in as <code>mvp-tester</code>, open <a href="https://beta.pipermorgan.ai/settings/usage">beta&rsquo;s Usage page</a>. The headline&rsquo;s middle number (&ldquo;M have used Piper on more than one day&rdquo;) is the answer. The first number should be 6 or fewer; if more, tell me the sign-in name of the extra row (a test account to mark). Tell me what it says; that closes 2572.</li>
 <li><b>Clean up the &ldquo;Piper Morgan Staging&rdquo; GitHub app, 2 min.</b> Arch cleared it, and there&rsquo;s nothing to check first.<ol class="steps"><li>Open the org&rsquo;s OAuth Apps list, then click <b>Piper Morgan Staging</b>:<span class="url">https://github.com/organizations/pipermorgan/settings/applications</span>(Signed out, GitHub answers 404, which is normal for org settings, so I haven&rsquo;t seen the page itself.)</li><li>Under <b>Authorization callback URL</b> or Redirect URIs, press <b>Delete</b> beside the line starting <code>https://beta.pipermorgan.ai/api/v1</code>. The staging line stays.</li><li>Untick <b>Enable Device Flow</b>.</li><li>Press <b>Update application</b>.</li></ol><p class="done-when"><b>Done when</b> the app shows one redirect line (staging, wildcard unticked) and Device Flow unticked. Send me a screenshot. Keep the app and its secret.</p></li>
 <li><b>Later, in parallel with the next sprint: submit the Slack app for review (#1514).</b> Slack controls how long the review takes, so it&rsquo;s the long pole for Slack in 1.0 (#2247). Lead can start on an internal app meanwhile.</li>
