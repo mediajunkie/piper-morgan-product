@@ -97,7 +97,10 @@ async def narrow_overdue_copies(
     if verb not in (VERB_DELETE, VERB_COMPLETE, VERB_CLEAR):
         return None
     lines = payload.get("pick_line_ids") or []
-    if len(lines) != len(ids) or not any(len(line) > 1 for line in lines):
+    # Issue 2794: lines split by due date, so one title can be several lines. Such a
+    # pick is read here too: a confirm for one of them must say which (its date).
+    shared_title = len(set(texts)) < len(texts)
+    if len(lines) != len(ids) or not (any(len(line) > 1 for line in lines) or shared_title):
         return None
     noun = payload.get("noun") or "todo"
     principal = str(user_id) if user_id else payload.get("user_id")
@@ -137,8 +140,9 @@ async def narrow_overdue_copies(
             due_by_index={i: _due_iso(overdue[i][0], noun) for i in with_overdue},
         )
     line = with_overdue[0]
-    if len(lines[line]) < 2:
-        return None  # a single row: the pick's own path binds it, as before
+    title_here = texts[line] if line < len(texts) else ""
+    if len(lines[line]) < 2 and texts.count(title_here) < 2:
+        return None  # a single row with a title of its own: the pick's own path binds it
     rows = overdue[line]
     title = texts[line] if line < len(texts) else ""
     original_message = payload.get("original_message") or ""

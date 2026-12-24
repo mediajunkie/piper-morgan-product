@@ -57,7 +57,7 @@ def _store(monkeypatch, mom, tomorrow=(_LATER, _LATER)):
 
 async def _pick(service, state):
     pick = await _turn(service, state, "delete the call mom todo")
-    assert "call mom (×4)" in pick.message and "call mom tomorrow (×2)" in pick.message
+    assert "1. call mom (" in pick.message and "call mom tomorrow (" in pick.message
     return pick
 
 

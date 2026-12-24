@@ -92,7 +92,7 @@ def _armed(service, state):
 
 async def _pick(service, state):
     pick = await _turn(service, state, "complete the call mom todo")
-    assert "call mom (×4)" in pick.message and "call mom tomorrow (×2)" in pick.message
+    assert "1. call mom (" in pick.message and "call mom tomorrow (" in pick.message
     assert state["completed"] == []
     return pick
 
