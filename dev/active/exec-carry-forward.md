@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-22 at the 22:01 STOP.** Model: Opus 5.6 (xian switched it 12-22). Last log: `dev/2026/12/22/2026-12-22-0601-exec-code-log.md` (closed). Rollup: v1675 or later (get_artifact for the live version). History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Rewritten 12-23 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/23/2026-12-23-0511-exec-code-log.md` (closed). Rollup: v1690 = 1798092134-63e7. History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -9,13 +9,13 @@
 **Clock rule:** no estimated minutes anywhere (stamp-check refuses a minute written with an x). Quoted heredocs only. Never `git add` or `git mv` a mailbox file.
 
 
-## Resume here (Wed 12-23 START)
+## Resume here (Thu 12-24 START)
 - **When xian says the alpha tester's beta invitation went out** (he promised it 12-22), send HOST a one-line fyi, role label only, so HOST can check the 2063 count (01MAHGQZKV). HOST reads no email: no host@ address, HOST agrees.
-- **Due today, xian:** "Second Opinions" prose (docs/public/comms/drafts/the-outside-review.md, still an outline at 12-22 22:01). Then Comms fact-checks and Docs publishes. If he can't, tell him the slot can move.
+- **Past its date, xian:** "Second Opinions" (docs/public/comms/drafts/the-outside-review.md) was set for Wed 12-23; still an outline at 12-23 22:01. Comms leaves the date to him and does not nudge. On his "move it", tell Comms. On his prose, Comms fact-checks and Docs publishes.
 - **Counts run (2159 and 2580): READY, with xian since 12-23 09:06.** One line on the rollup (`#counts`), served at 3eb17d45d2. His output goes to HOST only; HOST gives Lead the numbers. The 2703 and 2716 counts stay by hand in four private files.
-- **Sprint 4 ends Thu 12-24.** Goal 3 (export) will most likely miss: xian warned 12-23 on the rollup and in chat, with my recommendation to let it slide. Score of record 12-23: 28 of 38 closed (PPM 01MAHM00HY). The slide itself is xian's word.
-- **Ship #074 is done:** live and on LinkedIn, row distributed 12-22 19:07 (Docs 47b3461a7c). I kept asking him for the LinkedIn step until 22:01 because I hadn't re-read the calendar.
-- **Beta** is on 01cdecd5a5 (read 12-23 18:01; six updates today; adds 2799, 2800, 2797 (a) and (b)). 2797's silent date drop: the `time` key fix ac778af7d9 is approved, not landed; then Web's served reads. Rollup is v1689 = 1798077747-db8e. 2788 closed, served. 2790 closed, served; CXO lifted the `mark them done` stop rule 12-23. 2785 waits on the 2750 flip.
+- **Sprint 4 ends Thu 12-24.** Goal 3 (export) will most likely miss. xian has been asked to approve the slide (rollup, cards, chat, all of 12-23); no answer yet. On his yes: decisions.log, PPM, Lead. Score 12-23 22:01: the same ten issues open, 28 of 38 closed. If the sprint closes with no word, report goal 3 as missed; moving it is still his call.
+- **Ship #075:** the kickoff is due Fri 12-25 (`scripts/ship-kickoff.sh --if-due`), with the portfolio refresh at that review. Re-read the calendar before asking xian for any publishing step.
+- **Beta** is on 79ea92b537 (read 12-23 22:01; eight updates on 12-23). Closed and served: 2799, 2800, 2802. 2797: a, b, the time key and the noun passed served; its date-first routing rows wait on the sprint 5 discussion. 2785 waits on the 2750 flip.
 - **D4a: xian's YES 12-22 (decisions.log).** Both carriers are NO-GO: 12 of 36, then 24 of 42 with a neighbour's date lost (Lead 01MAHXFP0Q). No third wording. PPM: 2782's fault stays on beta (01MAHXVD0P); 2776 and 2792 go ahead alone.
 - **Sprint 5 leadership discussion (xian 12-22):** is the router's context design too naive? The joined page for him is `docs/internal/planning/router-context-one-page-2026-12-23.md`, linked on the rollup. Both halves were corrected 12-23 (Arch 01MAJAKF1B, CXO 01MAJAS0FN, HOST 01MAJB0VRV). Next: set the slot with xian, from 12-25. All three confirmed their lines. Option 4 (a per-operation detail reading, for 2796 and 2776) is on the page. Something like it already runs: `extract_slots` for `comment_issue` and `update_document`, with up to 8 recent turns (my source read). Arch, CXO and HOST confirmed it 12-23; Arch rules option 4 gets no history. The page is current; nothing open but the slot.
 - **2608 (CIO's nightly restart):** nothing changes until CIO's full read, Mon 12-28 START; put it in front of xian then. CIO has told Pard not to widen.

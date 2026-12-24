@@ -10,14 +10,14 @@
    "poc": "Exec",
    "owner": "Comms",
    "type": "misc",
-   "essence": "Write today's post, 'Second Opinions', or move it",
-   "hover": "It publishes Wed 12-23. The draft is still an outline.",
+   "essence": "Write the post 'Second Opinions', or move it",
+   "hover": "It was set for Wed 12-23. The draft is still an outline.",
    "why": {
-    "reason": "due",
+    "reason": "overdue",
     "calm": false,
-    "text": "Today's post; no change to the draft since Mon 12-21"
+    "text": "Set for Wed 12-23; no change to the draft since Mon 12-21"
    },
-   "briefing": "The outline covers the outside review and what it made the team fix. Once your prose is in, Comms fact-checks it and Docs publishes it. If today doesn't suit, tell Exec 'move it' and Comms finds another slot.",
+   "briefing": "The outline covers the outside review and what it made the team fix. Once your prose is in, Comms fact-checks it and Docs publishes it. If you'd rather wait, tell Exec 'move it' and Comms finds another slot.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/public/comms/drafts/the-outside-review.md",
    "ctxlabel": "The outline (GitHub)",
    "ask": {
@@ -37,9 +37,9 @@
    "why": {
     "reason": "due",
     "calm": false,
-    "text": "Sprint 4 ends tomorrow; asked since this morning"
+    "text": "Sprint 4 ends Thu 12-24; asked since Wed morning"
    },
-   "briefing": "Step 1 is done. Step 2 waits on the counts run, then two rulings and one more change. You said on 12-10 that export is the first to slide. If it slides, PPM moves it to sprint 5. If you rush it, the team drops other work today for a goal PPM and Exec both expect to miss. Exec recommends letting it slide.",
+   "briefing": "Step 1 is done. Step 2 waits on the counts run, then two rulings and one more change. You said on 12-10 that export is the first to slide. If it slides, PPM moves it to sprint 5. If you rush it, the team drops other work on Thursday for a goal PPM and Exec both expect to miss. Exec recommends letting it slide.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2159",
    "ctxlabel": "The issue (GitHub)",
    "ask": {
@@ -49,7 +49,7 @@
       "rec": true
      },
      {
-      "label": "Rush it today"
+      "label": "Rush it by Thu 12-24"
      }
     ]
    },
@@ -67,7 +67,7 @@
    "why": {
     "reason": "blocking",
     "calm": false,
-    "text": "Ready since 09:00 today; it is the next step for export"
+    "text": "Ready since Wed 12-23 09:00; it is the next step for export"
    },
    "briefing": "In a terminal on Amber: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C \"python -m scripts.beta_counts_names_only\" and paste the output to Exec, who passes it to HOST. HOST gives Lead the numbers that 2159 and 2580 need. Exec hasn't run it on beta; seats don't run fly.",
    "context": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT#counts",
@@ -358,7 +358,7 @@
    "why": {
     "reason": "waiting",
     "calm": true,
-    "text": "Needed before the first self-host release; no tag rule exists as of today"
+    "text": "Needed before the first self-host release; no tag rule existed on 12-23"
    },
    "briefing": "Your push stays the only way to make a release tag, and nobody can move or delete one afterwards (HOST's rule of 12-12). The steps are on Exec's board. HOST reads the rule, then PZ prepares the tag and Exec gives you the one-line push.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/settings/rules",
