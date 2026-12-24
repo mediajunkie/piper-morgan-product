@@ -11,13 +11,19 @@ Issue: #407 MUX-VISION-STANDUP-EXTRACT
 ADR: ADR-056 Consciousness Expression Patterns
 """
 
+from datetime import date, datetime, time, timedelta, timezone, tzinfo
 from typing import Any, List, Optional
 
 from services.consciousness.validation import validate_mvc
 from services.domain.models import Todo
 
 
-def format_todo_list_conscious(todos: List[Todo], include_completed: bool = False) -> str:
+def format_todo_list_conscious(
+    todos: List[Todo],
+    include_completed: bool = False,
+    user_today: Optional[date] = None,
+    user_zone: Optional[tzinfo] = None,
+) -> str:
     """The "show my todos" reply: the empty-list line, or the grouped list (#2219).
 
     #2219 (CXO 10-30) replaced the narrative ("I checked your todo list - looks like
@@ -28,22 +34,77 @@ def format_todo_list_conscious(todos: List[Todo], include_completed: bool = Fals
         return _format_empty_list_conscious()
     # #2219 (CXO): "show my todos" shows the list, with identical items grouped, never
     # one sentence per repeat.
-    return format_todo_list_grouped(todos, include_completed=include_completed)
+    return format_todo_list_grouped(
+        todos, include_completed=include_completed, user_today=user_today, user_zone=user_zone
+    )
 
 
 def _todo_is_done(todo: Todo) -> bool:
     return bool(getattr(todo, "completed", False) or getattr(todo, "status", "") == "completed")
 
 
+def due_key(todo: Any) -> Any:
+    """Issue 2794: what two to-dos must share, beside the title, to be one line. No
+    due date is ``None``. An all-day value (exactly 00:00:00 UTC, issue 2524) is its
+    own calendar date, the same in every time zone. A timed value is the instant
+    itself: its day depends on the reader's zone, and two instants never fall on
+    different days, so a line can never hold two dates."""
+    due = getattr(todo, "due_date", None)
+    if not isinstance(due, datetime):
+        return None
+    due_utc = (
+        due.replace(tzinfo=timezone.utc) if due.tzinfo is None else due.astimezone(timezone.utc)
+    )
+    return due_utc.date() if due_utc.time() == time(0, 0) else due_utc
+
+
+def short_date(day: date, this_year: Optional[int] = None) -> str:
+    """``Thu, Dec 24`` (CXO, issue 2794), with the year only when it is not the year
+    on the person's clock (the rule ``said_date`` follows, issue 2524)."""
+    said = f"{day:%a}, {day:%b} {day.day}"
+    if this_year is not None and day.year != this_year:
+        said = f"{said}, {day.year}"
+    return said
+
+
+def due_tag(todo: Any, user_today: Optional[date], user_zone: Optional[tzinfo]) -> str:
+    """Issue 2794 (CXO acceptance rows 1, 2 and 6): the due date after a list line's
+    title, or nothing for an undated to-do. ``(due today)``, ``(due tomorrow)``,
+    ``(due Thu, Dec 24)``, ``(overdue, was due Mon, Dec 21)``. The day is the person's
+    own (``due_day_of``, issue 2722), never UTC's. A done to-do is never called
+    overdue. Without the person's today and zone nothing is said."""
+    if user_today is None or user_zone is None:
+        return ""
+    from services.intent_service.temporal_utils import due_day_of
+
+    due = getattr(todo, "due_date", None)
+    day = due_day_of(due, user_zone) if isinstance(due, datetime) else None
+    if day is None:
+        return ""
+    said = short_date(day, user_today.year)
+    if _todo_is_done(todo):
+        return f" (due {said})"
+    if day < user_today:
+        return f" (overdue, was due {said})"
+    if day == user_today:
+        return " (due today)"
+    if day == user_today + timedelta(days=1):
+        return " (due tomorrow)"
+    return f" (due {said})"
+
+
 def group_todo_lines(todos: List[Todo]) -> List[List[Todo]]:
-    """#2219: the list's LINES, one per distinct (text, done) in the list's order,
+    """#2219: the list's LINES, one per distinct (text, done, due) in the list's order,
     each holding every copy in list order. The reply numbers these lines and
     ``handle_list_todos`` records them (CXO 11-06 07:35: numbers count lines, not
-    copies), so the render and the ordinals read one grouping."""
+    copies), so the render and the ordinals read one grouping.
+
+    Issue 2794 (CXO acceptance row 3): rows are one line only when the title AND the
+    due date are the same (:func:`due_key`); no line hides a date by grouping."""
     groups: List[List[Todo]] = []
     index: dict = {}
     for todo in todos:
-        key = (todo.text, _todo_is_done(todo))
+        key = (todo.text, _todo_is_done(todo), due_key(todo))
         if key not in index:
             index[key] = len(groups)
             groups.append([])
@@ -52,14 +113,20 @@ def group_todo_lines(todos: List[Todo]) -> List[List[Todo]]:
 
 
 def format_todo_list_grouped(
-    todos: List[Todo], include_completed: bool = False, header: Optional[str] = None
+    todos: List[Todo],
+    include_completed: bool = False,
+    header: Optional[str] = None,
+    user_today: Optional[date] = None,
+    user_zone: Optional[tzinfo] = None,
 ) -> str:
     """#2219 (CXO 10-30): the list itself. ``You have 13 open todos. Here they are:``,
     then one line per distinct item in the list's order (priority, then oldest first),
     repeats grouped as ``review prs (×3)``. An item keeps its priority note; a done one
     says so. One line shown reads ``Here it is:`` (CXO 11-06 07:23). The lines are
     numbered, done lines too (CXO 11-06 07:35), so "the first one" can name a line.
-    ``header`` (#2301): another first line over the same numbered lines."""
+    ``header`` (#2301): another first line over the same numbered lines.
+    Issue 2794: a dated line says its date after the title (:func:`due_tag`), in the
+    person's own day, given ``user_today`` and ``user_zone``."""
     groups = group_todo_lines(todos)
     open_count = sum(1 for t in todos if not _todo_is_done(t))
     done_count = len(todos) - open_count
@@ -73,7 +140,7 @@ def format_todo_list_grouped(
     lines = [header if header is not None else count_header]
     for number, group in enumerate(groups, 1):
         first = group[0]
-        line = f"{number}. {first.text}"
+        line = f"{number}. {first.text}{due_tag(first, user_today, user_zone)}"
         if len(group) > 1:
             line += f" (×{len(group)})"
         if first.priority == "urgent":
@@ -93,7 +160,8 @@ def format_next_todo_line(open_todos: List[Todo]) -> str:
 
     ``Your next todo is "review prs" (×3). Say "show my todos" for the rest.``"""
     first = open_todos[0]
-    copies = sum(1 for t in open_todos if t.text == first.text)
+    # Issue 2794: the count is of this LINE, the list's own grouping.
+    copies = sum(1 for t in open_todos if t.text == first.text and due_key(t) == due_key(first))
     repeat = f" (×{copies})" if copies > 1 else ""
     return f'Your next to-do is "{first.text}"{repeat}. Say "show my to-dos" for the rest.'
 
