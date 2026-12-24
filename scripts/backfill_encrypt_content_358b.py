@@ -104,7 +104,7 @@ async def backfill_all(conn, encryptor) -> dict:
 
 async def _main() -> None:
     encryptor = require_encryptor()
-    engine = create_async_engine(_database_url(), pool_size=1, max_overflow=0)
+    engine = create_async_engine(_database_url(), pool_size=1, max_overflow=0, hide_parameters=True)
     try:
         async with engine.connect() as conn:
             results = await backfill_all(conn, encryptor)

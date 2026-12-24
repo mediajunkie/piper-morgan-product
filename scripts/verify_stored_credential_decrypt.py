@@ -90,7 +90,7 @@ def one_encrypted_row(url: str) -> Optional[Tuple[str, str]]:
         "SELECT provider, encrypted_secret FROM user_api_keys "
         "WHERE is_active AND encrypted_secret IS NOT NULL ORDER BY id LIMIT 1"
     )
-    with create_engine(_to_sync_url(url)).connect() as c:
+    with create_engine(_to_sync_url(url), hide_parameters=True).connect() as c:
         row = c.execute(sql).first()
     return (str(row[0]), str(row[1])) if row else None
 

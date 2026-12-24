@@ -104,6 +104,8 @@ class EncryptedDBCredentialStore:
                         get_sync_migration_url(),
                         poolclass=NullPool,
                         connect_args={"connect_timeout": CONNECT_TIMEOUT_SECONDS},
+                        # 2801: a statement error never carries the stored value.
+                        hide_parameters=True,
                     )
         return self._engine
 

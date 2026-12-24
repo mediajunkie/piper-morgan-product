@@ -48,7 +48,7 @@ async def check_pending_migrations() -> List[str]:
         head_revision = script.get_current_head()
 
         # Connect to database and check current revision
-        engine = create_engine(db_url)
+        engine = create_engine(db_url, hide_parameters=True)  # 2801
 
         with engine.connect() as connection:
             context = MigrationContext.configure(connection)
@@ -143,7 +143,7 @@ async def get_current_revision() -> Optional[str]:
         if db_url.startswith("postgresql+asyncpg://"):
             db_url = db_url.replace("postgresql+asyncpg://", "postgresql://")
 
-        engine = create_engine(db_url)
+        engine = create_engine(db_url, hide_parameters=True)  # 2801
 
         with engine.connect() as connection:
             context = MigrationContext.configure(connection)

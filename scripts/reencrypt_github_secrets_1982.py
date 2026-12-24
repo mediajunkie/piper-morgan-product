@@ -124,7 +124,7 @@ def run(*, apply: bool, snapshot: str | None) -> int:
         "WHERE provider = ANY(:providers) AND encrypted_secret IS NOT NULL ORDER BY id"
     )
     params = {"providers": sorted(GITHUB_PROVIDERS)}
-    eng = create_engine(url)
+    eng = create_engine(url, hide_parameters=True)
 
     # Phase 1 — census + no-write dry run (always).
     scratch: dict[int, str] = {}

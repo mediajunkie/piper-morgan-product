@@ -166,7 +166,7 @@ async def backfill_leaf_split(conn, encryptor, batch=500) -> int:
 
 async def _main() -> None:
     encryptor = require_encryptor()
-    engine = create_async_engine(_database_url(), pool_size=1, max_overflow=0)
+    engine = create_async_engine(_database_url(), pool_size=1, max_overflow=0, hide_parameters=True)
     try:
         async with engine.connect() as conn:
             for table, column, context in FULL_VALUE_TARGETS:

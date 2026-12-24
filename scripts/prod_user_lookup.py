@@ -89,7 +89,7 @@ def main(argv: list[str]) -> int:
 
     url, source = _database_url()
     print(f"--- target: {_redacted(url)}  (resolved via {source})  [READ ONLY]")
-    engine = create_engine(url)
+    engine = create_engine(url, hide_parameters=True)
     with engine.connect() as conn:
         conn.execute(text("SET TRANSACTION READ ONLY"))
         if who == "--all":
