@@ -93,6 +93,26 @@ class URLRedactionFilter(logging.Filter):
         r"|invalid input for query argument \$\d+: "
         # The driver's own UUID reader, the cause chained under the line above.
         r"|invalid UUID "
+        # Row 1d: Python's own conversion errors quote the value they could not
+        # read. Each label is the interpreter's whole set phrase. ``time data`` is
+        # followed by the value and then the phrase, so it is a label only when the
+        # phrase follows on the same line (strptime writes the value escaped, so
+        # the message is one line).
+        r"|invalid literal for int\(\) with base \d+: "
+        r"|could not convert string to float: "
+        r"|Invalid isoformat string: "
+        r"|unconverted data remains: "
+        r"|time data (?=[^\r\n]*? does not match format )"
+    )
+    # Row 1e: an enum's own error writes the value first, ``'<value>' is not a valid
+    # <EnumName>``. The quoted run directly before the phrase is cut; the phrase and
+    # the enum's name stay. In a rendered JSON line a backslash is written twice and
+    # a double quote is written with a backslash.
+    _ENUM_PHRASE = r"(?= is not a valid )"
+    _ENUM_PLAIN = r"(?:'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\")" + _ENUM_PHRASE
+    _ENUM_IN_JSON = (
+        r"(?:'(?:\\\\(?:\\.|[^\\])|\\.|[^'\\\"])*'"
+        r"|\\\"(?:\\\\(?:\\.|[^\\])|[^\\\"])*\\\")" + _ENUM_PHRASE
     )
     # Where a detail ends: the next line the driver or the traceback writes itself.
     # A detail can hold a row's own line breaks, so the end of the line is not the
@@ -180,6 +200,8 @@ class URLRedactionFilter(logging.Filter):
             rf"(?:\\.|[^\"\\])*?(?=\\n{self._DETAIL_END}|\"|\Z)",
             re.DOTALL,
         )
+        self._enum_plain = re.compile(self._ENUM_PLAIN, re.DOTALL)
+        self._enum_in_json = re.compile(self._ENUM_IN_JSON, re.DOTALL)
 
     def redact_message(self, message: str) -> str:
         """
@@ -211,7 +233,19 @@ class URLRedactionFilter(logging.Filter):
             return self.UNCHECKED_LINE
         return redacted
 
-    _CUT_HINTS = ("DETAIL:", "HINT:", "CONTEXT:", "invalid input ", "invalid UUID ")
+    _CUT_HINTS = (
+        "DETAIL:",
+        "HINT:",
+        "CONTEXT:",
+        "invalid input ",
+        "invalid UUID ",
+        "invalid literal for int() with base ",
+        "could not convert string to float: ",
+        "Invalid isoformat string: ",
+        "unconverted data remains: ",
+        " does not match format ",
+        " is not a valid ",
+    )
 
     def _cut_database_detail(self, text: str) -> str:
         """Issue 2801: ``DETAIL:  Failing row contains (...)`` becomes the label and a
@@ -223,8 +257,11 @@ class URLRedactionFilter(logging.Filter):
         """
         if not any(hint in text for hint in self._CUT_HINTS):
             return text
-        pattern = self._detail_in_json if self._is_json_line(text) else self._detail_plain
-        return pattern.sub(lambda m: m.group(1) + self.DATABASE_DETAIL_MARKER, text)
+        is_json = self._is_json_line(text)
+        pattern = self._detail_in_json if is_json else self._detail_plain
+        text = pattern.sub(lambda m: m.group(1) + self.DATABASE_DETAIL_MARKER, text)
+        enum_pattern = self._enum_in_json if is_json else self._enum_plain
+        return enum_pattern.sub(self.DATABASE_DETAIL_MARKER, text)
 
     @staticmethod
     def _is_json_line(text: str) -> bool:

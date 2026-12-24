@@ -115,7 +115,7 @@ Times, hashes and mail ids are from tool output in the session logs `dev/2026/12
 
 **Waiting on others:**
 - xian, through Exec: OpenAI credits and the month-line answer (01MA9YTPQPFBJ4V1RQ80YT46M9 and HOST's pair); his word for the 2577 rollback test (steps: 01MAA1DNB6XP73DN58Z4V1D9V6); beta's Slack transport (01MA8K4RZWFDADVRQ9X8VZD5P6); 2572's one served read; 2159's export counts (tell Exec Tuesday 12-22 evening if not in). 2473: his read of the other Google project's two clients' redirect lists (card: 01MADMSP3PGM91DZ4SS4BPRRNC).
-- Unchanged: group D count (xian via Exec); 2580 step 4; 2710, 2716, 2704 (12-24), 2703, 2683, 2676 (12-21); closes deferred on HOST's served reads (2653, 2640, 2643, 2661, 2647, 2610 item 1); 2139 is PPM's call.
+- Unchanged: group D count (xian via Exec); 2580 step 4; 2710, 2716, 2704 (12-24), 2703, 2683, 2676 (12-21); closes deferred on HOST's served reads (2643, 2661, 2647, 2610 item 1; 2653 and 2640 closed 12-24); 2139 is PPM's call.
 
 **Rules learned 12-21:**
 - A served-read lead-up is proven by a trace of the classifier's and router's readings, not by a harness that fixed the classifier. My 2770 steps flagged the gap and still cost Web two chats; next time the trace comes before the steps.
@@ -168,3 +168,4 @@ Times, hashes and mail ids are from tool output in the session logs `dev/2026/12
 - **Beta** still serves `be042c3278` (Promotion 84). No promotion pending from Lead.
 - **This evening:** 2159 export counts, tell Exec if xian's are not in.
 - **12-24 morning:** 2732 CLOSED. 2801 is mine and first (row 1 on `lead/2801-hide-parameters`). Sprint 5 draft holds my sizes (2798 about 1 day, 2794 about 2 days); 2778 waits with the router discussion's group. Board check answered: 2653, 2640, 2643 wait on HOST (01MAM8EM56Z1VK59E2726H1D5Q).
+- **12-24, after the first promotion:** 2653 and 2640 CLOSED on HOST's word. 2801: row 1 served; rows 1b, 1c and 2 on main, waiting for a READY precheck to promote; rows 3 and 1d built and in review (branches on origin). Side tree `../lead-2696` holds the 2801 branches. The interim rule for new ERROR lines (log `error_type` and the session id, never the error's text) stays in force.
