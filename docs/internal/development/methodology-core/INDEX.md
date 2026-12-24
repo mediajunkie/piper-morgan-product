@@ -149,6 +149,7 @@ last_updated: "2026-10-05"
 - [58-THE-PERSONS-STATE-IS-NOT-SCRATCH.md](methodology-58-THE-PERSONS-STATE-IS-NOT-SCRATCH.md) - The Person's State Is Not Scratch: what agents run on a person's machine reaches that person's keychain, database and containers unless the harness gives the run its own; isolation is the default, not a rule each seat remembers (Emerging, CIO, 2026-11-16)
 - [59-A-STEP-FOR-A-PERSON-NAMES-WHAT-IS-THERE.md](methodology-59-A-STEP-FOR-A-PERSON-NAMES-WHAT-IS-THERE.md) - A Step for a Person Names What Is There: open each thing a step for a person names (a file's lines, the served page, the governing rule) before it goes on the card; a person who can't find it does the nearest plausible thing (Emerging, CIO, 2026-11-26)
 - [60-STEER-THE-CONSUMER-NOT-THE-ROUTERS-WORDS.md](methodology-60-STEER-THE-CONSUMER-NOT-THE-ROUTERS-WORDS.md) - Steer the Consumer, Not the Router's Words: when the router fills an argument wrong, measure main's naming first, then fix the code that consumes the argument; three description wordings aimed at one argument (1976, 2069, 2512) moved unrelated rows and were dropped at rule 7 (Emerging, 2026-12-04)
+- [61-READ-THE-CHECK-BEFORE-THE-ACT.md](methodology-61-READ-THE-CHECK-BEFORE-THE-ACT.md) - Read the Check Before the Act: an act or claim that depends on a check goes in the next tool call, after the check's output is read; five same-call slips in three seats on 12-23 (two held sends logged as sent), each guard had spoken (Emerging, CIO, 2026-12-23)
 
 ### Historical / absorbed files (intentionally not indexed as live methodology)
 
@@ -166,7 +167,7 @@ These nine files in this directory carry a HISTORICAL or ABSORBED banner from th
 
 ---
 
-**Last Updated**: December 4, 2026 (CIO: added methodology-60, from Lead's 2512 screen, the third instance.)
+**Last Updated**: December 23, 2026 (CIO: added methodology-61, from the 12-23 pattern read of seat logs.)
 **Prior**: October 5, 2026 (Docs — added the Historical / absorbed section listing the 9 B3-dispositioned files that were absent from this index, per weekly-docs-audit #1938 finding, issue 1939.)
 **Prior**: September 25, 2026 (Arch — added methodology-55, filed same day.)
 **Prior**: September 14, 2026 (Docs — banner metadata only, per weekly-docs-audit #1801: content was already current through methodology-54 (confirmed present at line 138), the banner text itself had just gone stale describing an older fill-point. No missing entries found this pass.)
