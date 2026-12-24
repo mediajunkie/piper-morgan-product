@@ -458,9 +458,12 @@ def _shown_lines(shown: Any, todos: List[Any]) -> List[List[Any]]:
 
 
 def _line_display(line: List[Any]) -> str:
-    """A pick line as the list showed it (CXO 11-06): the count and the chip."""
+    """A pick line as the list showed it (CXO 11-06): the count and the chip.
+    Issue 2794 (CXO row 4): and its due date, after the title, as the list says it."""
+    from services.consciousness.todo_consciousness import due_tag
+
     first = line[0]
-    text = first.text + (f" (×{len(line)})" if len(line) > 1 else "")
+    text = first.text + due_tag(first) + (f" (×{len(line)})" if len(line) > 1 else "")
     if getattr(first, "priority", None) == "urgent":
         text += " (urgent)"
     elif getattr(first, "priority", None) == "high":

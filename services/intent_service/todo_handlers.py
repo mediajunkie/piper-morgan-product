@@ -36,6 +36,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from services.consciousness.todo_consciousness import (
     _todo_is_done,
+    due_tag,
     format_completed_todos,
     format_next_todo_conscious,
     format_next_todo_line,
@@ -2256,6 +2257,8 @@ class TodoIntentHandlers:
             tail,
             copies=[len(line) for line in lines],
             opening=opening,
+            # Issue 2794: a to-do line says its date; a reminder keeps its own form.
+            dues=None if noun == "reminder" else [due_tag(line[0]) for line in lines],
         )
 
     @staticmethod

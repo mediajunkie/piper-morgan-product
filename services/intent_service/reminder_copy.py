@@ -221,17 +221,20 @@ def no_list_reply(
     tail: str,
     copies: Optional[Sequence[int]] = None,
     opening: Optional[str] = None,
+    dues: Optional[Sequence[str]] = None,
 ) -> str:
     """CXO line 1: the opening, the numbered list (quoted titles, one per
-    line), then ``tail``. Blank lines around the list: the chat page renders
+    line), then ``tail``. ``dues`` (issue 2794, CXO row 4): each to-do line's due
+    words as the list says them (``due_tag``), after the title; reminders pass none. Blank lines around the list: the chat page renders
     Markdown, and a line straight after a list item renders INSIDE it (the
     #2002 run-together)."""
     shown = list(texts)[:NO_LIST_MAX_SHOWN]
     counts = list(copies) if copies is not None else [1] * len(shown)
     # #2318: a grouped line shows its count, as "show my todos" and the cap do.
+    tags = list(dues) if dues is not None else [""] * len(shown)
     items = [
-        f'{i}. "{t}"' + (f" (×{n})" if n > 1 else "")
-        for i, (t, n) in enumerate(zip(shown, counts), 1)
+        f'{i}. "{t}"{d}' + (f" (×{n})" if n > 1 else "")
+        for i, (t, n, d) in enumerate(zip(shown, counts, tags), 1)
     ]
     # Issue 2739 (CXO): the overflow words are their own paragraph. As a line
     # straight after the last item they rendered INSIDE it ("10. … …and 9 more.").
