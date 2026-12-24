@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 13:18 PST",
+ "as_of": "2026-12-24 13:27 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -40,35 +40,6 @@
      "url": "https://github.com/mediajunkie/piper-morgan-mailboxes/settings"
     }
    ]
-  },
-  {
-   "id": "pm-writing-page-push",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Web",
-   "type": "misc",
-   "essence": "Say yes in Web's session: the writing-page fix",
-   "hover": "It fixes the block you hit on a post past its planned date.",
-   "why": {
-    "reason": "new",
-    "calm": true,
-    "text": "No date; the fix is ready to go live"
-   },
-   "briefing": "Web found why the page blocked you: once a post's planned date passed, it no longer counted as next. The fix is one small commit to the writing page only, tested. Web's session refused to push it to the live site without your word, and Exec's yes can't stand in for yours. In Web's session, type: Yes, push b7193a9 to website main. Web then pushes, checks the live page and tells Exec.",
-   "brief": "Web found why the page blocked you: once a post's planned date passed, it no longer counted as next. The fix is one small commit to the writing page only, tested. Web's session refused to push it to the live site without your word, and Exec's yes can't stand in for yours.",
-   "steps": [
-    {
-     "text": "In Web's session, paste this. Web then pushes it, checks the live page and tells Exec.",
-     "copy": "Yes, push b7193a9 to website main."
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-website/issues/60",
-   "ctxlabel": "The fault and the fix (GitHub)",
-   "ask": {
-    "done": "Told Web yes"
-   },
-   "effort": "minutes",
-   "rank": 2
   },
   {
    "id": "pm-2643-job-line",
