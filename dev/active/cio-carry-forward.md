@@ -12,7 +12,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Done 12-23 (key: brief-pointer-land, Filed 2026-12-23):** brief file readers dropped, merge `e34baeb1ef` (HOST PASS, Arch APPROVED); Exec told 01MAJGZ246. Branch `cio/drop-brief-pointer` left for xian's batch clear.
 
-**Open (key: mail4-path-land, Filed 2026-12-23):** `cio/mail4-path-not-branch` `fa0d3231b2` (mail4 git-state check: a name ending in a file extension is a path, not a branch). Review asked 01MAJPCC65 (HOST, Arch). On both go: merge to main with Arch-Review and Custody-Read trailers, push.
+**Done 12-23 (key: mail4-path-land):** mail4 path-not-branch landed `c4d18c17a0` (Arch 01MAJPQPVW, HOST 01MAJPV9PB); told 01MAJQCH7E. Branch left for xian's batch clear.
 
 **Now (12-23 WORK, 16:07 fire).** Filed methodology-61 Read the Check Before the Act (Emerging; `4ef7ebb5c5`; fyi 01MAJP41QW); the 12-29 audit counts 12-23 to 12-29 same-call slips (its graduation line). Main: Tests red on `61343804a7`, fix `f7d6b53689` on main, rerun was in progress; Lead and HOST have it.
 
