@@ -169,7 +169,9 @@ async def purge_all_deleted(session: AsyncSession) -> dict[str, int]:
 
 
 async def _main(write: bool) -> int:
-    engine = create_async_engine(_get_database_url(), pool_size=1, max_overflow=0)
+    engine = create_async_engine(
+        _get_database_url(), pool_size=1, max_overflow=0, hide_parameters=True
+    )
     try:
         async with async_sessionmaker(engine, expire_on_commit=False)() as session:
             for name, n in (await count_deleted(session)).items():

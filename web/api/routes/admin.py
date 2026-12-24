@@ -121,7 +121,11 @@ async def _database_probe_and_revision() -> tuple:
     from services.database.session_factory import _get_database_url
 
     engine = create_async_engine(
-        _get_database_url(), pool_pre_ping=False, pool_size=1, max_overflow=0
+        _get_database_url(),
+        pool_pre_ping=False,
+        pool_size=1,
+        max_overflow=0,
+        hide_parameters=True,  # 2801
     )
     seen = {"answered": False, "revision": REVISION_UNKNOWN}
 

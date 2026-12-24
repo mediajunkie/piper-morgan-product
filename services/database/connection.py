@@ -15,6 +15,21 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import declarative_base
 
+
+def _engine_echo() -> bool:
+    """Whether the engine echoes its SQL: ``APP_DEBUG=true``, and never on the hosted app.
+
+    2801: echoed statements print the row's values (a to-do title, a message),
+    so the hosted app does not echo whatever ``APP_DEBUG`` says.
+    """
+    # Imported here: the encrypted column types sit above this module.
+    from services.security.encrypted_types import is_production_env
+
+    if is_production_env():
+        return False
+    return os.getenv("APP_DEBUG", "false").lower() == "true"
+
+
 # #2403: no .env load here. Entry points load it (main.py, alembic/env.py, the guide's
 # scripts); a library module that changes the process environment on import made every
 # test run depend on a git-ignored file.
@@ -93,7 +108,9 @@ class DatabaseConnection:
         # Create async engine with test-friendly settings (PM-058 optimized)
         self.engine = create_async_engine(
             db_url,
-            echo=os.getenv("APP_DEBUG", "false").lower() == "true",
+            echo=_engine_echo(),
+            # 2801: a statement error never carries the row's values.
+            hide_parameters=True,
             pool_size=10,  # PM-058: Increased for better concurrent test handling
             max_overflow=20,  # PM-058: Increased buffer for batch test execution
             # #2085 / #2101 (2026-10-19): Fly's proxy closes idle DB connections

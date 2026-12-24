@@ -117,7 +117,7 @@ def format_counts(counts: dict, *, count_only: bool) -> str:
 async def _fetch_storage_paths() -> list:
     url, source = _database_url()
     print(f"database: {source}", file=sys.stderr)
-    engine = create_async_engine(url, pool_size=1, max_overflow=0)
+    engine = create_async_engine(url, pool_size=1, max_overflow=0, hide_parameters=True)
     try:
         async with engine.connect() as conn:
             rows = (

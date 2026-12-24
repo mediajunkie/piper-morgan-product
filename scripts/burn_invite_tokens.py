@@ -52,7 +52,7 @@ def burn(masks: list[str], *, apply: bool) -> None:
     print(f"--- target: {_redacted(url)}  (resolved via {source})")
     where = "used_at IS NULL AND (left(token,4)||right(token,4)) = ANY(:masks)"
     masked = "left(token,4)||chr(8230)||right(token,4)"
-    eng = create_engine(url)
+    eng = create_engine(url, hide_parameters=True)
     with eng.begin() as c:
         rows = c.execute(
             text(f"SELECT {masked} AS m FROM invite_tokens WHERE {where}"), {"masks": masks}

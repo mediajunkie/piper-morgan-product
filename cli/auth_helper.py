@@ -52,7 +52,7 @@ def get_cli_auth_token() -> Optional[str]:
             database = os.getenv("POSTGRES_DB", "piper_morgan")
             sync_url = f"postgresql://{user}:{password}@{host}:{port}/{database}"
 
-            engine = create_engine(sync_url)
+            engine = create_engine(sync_url, hide_parameters=True)
 
             with engine.connect() as conn:
                 # Order by most recent first - CLI token was stored for most recent user

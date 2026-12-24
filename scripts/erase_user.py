@@ -682,7 +682,7 @@ def _engine():
 
     url, source = _database_url()
     print(f"--- target: {_redacted(url)}  (resolved via {source})")
-    return create_engine(url)
+    return create_engine(url, hide_parameters=True)
 
 
 def main(argv: Sequence[str]) -> int:

@@ -48,7 +48,7 @@ def _engine():
     h = os.getenv("POSTGRES_HOST", "localhost")
     port = os.getenv("POSTGRES_PORT", "5433")
     db = os.getenv("POSTGRES_DB", "piper_morgan")
-    return create_engine(f"postgresql+psycopg2://{u}:{p}@{h}:{port}/{db}")
+    return create_engine(f"postgresql+psycopg2://{u}:{p}@{h}:{port}/{db}", hide_parameters=True)
 
 
 def _count(c, table, col, owner):

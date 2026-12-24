@@ -108,6 +108,7 @@ def run_migrations_online() -> None:
         section,
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        hide_parameters=True,  # 2801: no row values in a failed statement's text
     )
 
     with connectable.connect() as connection:

@@ -68,7 +68,7 @@ from prod_db import _database_url, _redacted  # noqa: E402 — shared, side-effe
 def _engine():
     url, source = _database_url()
     print(f"--- target: {_redacted(url)}  (resolved via {source})")
-    return create_engine(url)
+    return create_engine(url, hide_parameters=True)
 
 
 def _mask(raw_token: str) -> str:

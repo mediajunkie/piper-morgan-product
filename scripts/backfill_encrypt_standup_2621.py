@@ -214,7 +214,9 @@ def _print_counts(label: str, counts: dict[str, dict[str, int]]) -> None:
 
 
 async def _main(write: bool) -> int:
-    engine = create_async_engine(_get_database_url(), pool_size=1, max_overflow=0)
+    engine = create_async_engine(
+        _get_database_url(), pool_size=1, max_overflow=0, hide_parameters=True
+    )
     try:
         async with engine.connect() as conn:
             _print_counts("before" if write else "count", await count_by_column(conn))

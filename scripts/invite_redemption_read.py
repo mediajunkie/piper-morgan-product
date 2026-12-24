@@ -53,7 +53,7 @@ def read(masks: list[str]) -> None:
         "SELECT left(token,4)||right(token,4) AS m, used_at FROM invite_tokens "
         "WHERE (left(token,4)||right(token,4)) = ANY(:masks)"
     )
-    with create_engine(url).connect() as c:
+    with create_engine(url, hide_parameters=True).connect() as c:
         rows = {m: used_at for m, used_at in c.execute(sql, {"masks": masks}).all()}
     used = 0
     for m in masks:
