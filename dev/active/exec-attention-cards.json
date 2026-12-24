@@ -1,36 +1,42 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 13:32 PST",
+ "as_of": "2026-12-24 13:45 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
-   "id": "pm-2643-job-line",
+   "id": "pm-release-tag-rule",
    "project": "Piper",
    "poc": "Exec",
    "owner": "HOST",
-   "type": "write",
-   "essence": "One log line from beta (2643), under a minute",
-   "hover": "Read only. It prints up to three lines of numbers, or nothing.",
+   "type": "misc",
+   "essence": "Release tag rule: change one character in its pattern",
+   "hover": "The rule is on, but 'v0.9.x' matches no real label. It needs a star.",
    "why": {
-    "reason": "waiting",
+    "reason": "new",
     "calm": true,
-    "text": "No date; asked Thu 12-24"
+    "text": "Saved Thu 12-24 at 13:42; one fix left"
    },
-   "briefing": "In a terminal on Amber: FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep mcp_client_prune_counted | tail -3 and paste what it prints here. Exec passes it to HOST only. It shows whether the daily clean-up of apps that never connected agrees with your counts run. The clean-up is still in test mode and deletes nothing. If it prints nothing, tell Exec 'blank'; that isn't a fault. Exec hasn't run it; seats don't run fly.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2643",
-   "ctxlabel": "The issue (GitHub)",
+   "briefing": "Everything else on the rule is right. Its target pattern is v0.9.x, and GitHub reads the x as a plain letter, so labels like v0.9.0.1 aren't covered. Open the rule, and under Targets replace that pattern with v0.9.* (a star at the end), then save. Exec checks it on GitHub and tells HOST.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/settings/rules/30455009",
+   "ctxlabel": "The rule (GitHub, signed in)",
    "ask": {
-    "prompt": "What it printed",
-    "placeholder": "Paste the lines, or type 'blank'"
+    "done": "Pattern changed"
    },
    "effort": "minutes",
-   "rank": 3,
-   "brief": "It shows whether the daily clean-up of apps that never connected agrees with your counts run. The clean-up is still in test mode and deletes nothing. It prints up to three lines of numbers. If it prints nothing, answer 'blank'; that isn't a fault. Your answer goes to HOST only.",
+   "rank": 1,
+   "brief": "Everything else on the rule is right. Its target pattern is v0.9.x, and GitHub reads the x as a plain letter, so labels like v0.9.0.1 aren't covered.",
    "steps": [
     {
-     "text": "In a terminal on Amber:",
-     "copy": "FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep mcp_client_prune_counted | tail -3"
+     "text": "Open the rule.",
+     "url": "https://github.com/mediajunkie/piper-morgan-product/settings/rules/30455009"
+    },
+    {
+     "text": "Under Targets, remove the v0.9.x pattern and add this one. The last character is a star:",
+     "copy": "v0.9.*"
+    },
+    {
+     "text": "Press Save changes at the bottom."
     }
    ]
   },
@@ -282,48 +288,6 @@
    "effort": "sitting",
    "rank": 16,
    "sprint": 5
-  },
-  {
-   "id": "pm-release-tag-rule",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "misc",
-   "essence": "Lock the release labels before the first self-host release",
-   "hover": "A GitHub setting, about 5 minutes. No date.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "Needed only before the first self-host release (v0.9.0.1)"
-   },
-   "briefing": "A release tag is the label, such as v0.9.0.1, that marks the exact code in a release. People who run their own copy of Piper will install by it. This setting stops anyone moving or deleting a label once it's out, so a release can't quietly become different code (HOST's rule of 12-12). You push each label yourself. The steps are on Exec's board. Afterwards HOST reads the rule, PZ prepares the first tag, and Exec gives you the one-line push.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/settings/rules",
-   "ctxlabel": "GitHub's rules page (signed in)",
-   "ask": {
-    "done": "The rule is saved"
-   },
-   "effort": "minutes",
-   "rank": 17,
-   "brief": "A release tag is the label, such as v0.9.0.1, that marks the exact code in a release. People who run their own copy of Piper will install by it. This setting stops anyone moving or deleting a label once it's out, so a release can't quietly become different code. You push each label yourself.",
-   "steps": [
-    {
-     "text": "Open the rules page. Choose New ruleset, then New tag ruleset.",
-     "url": "https://github.com/mediajunkie/piper-morgan-product/settings/rules"
-    },
-    {
-     "text": "Name it 'v0.9 release tags', set Enforcement status to Active, and leave the Bypass list empty."
-    },
-    {
-     "text": "Under Targets, add a tag target by this pattern:",
-     "copy": "v0.9.*"
-    },
-    {
-     "text": "Under Rules, tick Restrict updates, Restrict deletions and Block force pushes. Leave Restrict creations off, or your own push would be refused."
-    },
-    {
-     "text": "Press Create at the bottom. The rule should then show in the list."
-    }
-   ]
   },
   {
    "id": "pm-openai-sitting",
