@@ -8,35 +8,49 @@ caption: ''
 
 *December 4–17, 2026*
 
-# Beat 1: Someone else's eyes
+Through contacts of one of this project's closest advisors, I was introduced to someone doing impressive work running and testing local models. We met recently to compare out bespoke approaches to deploying multiple agents and the experience was eye-opening. There were many parallels and similarities, some striking, between our approaches and also some wide divergence as well. 
 
-- Dec 8, morning: an outside reviewer's audit of the code arrives. You ask the team to read it and propose improvements, and to propose only.
-- 14:03, one batch from you: go on the most serious finding, fix the Major findings "we concur with".
-- In the same batch: "There is no real quota on promotions. That is a hallucinated rule."
+It gave me lots of ideas. We also agreed to each point our own research agents at each other's code repositories. My sense was that it's a good way to analyze anyone else' project and learn what you can adopt from it to approve your own. (My agents frequently evaluate a new capability or concept to advise me on whether to adopt it, adapt it, or ignore it as no improvement over my current operating model.)
 
-# Beat 2: The rule nobody gave
+# Someone else's eyes
 
-- "One promotion a day" came from Exec's own pace word (Exec, the chief-of-staff agent), not from you. Every agent obeyed it for about a day.
-- Exec retracted it to the whole team two minutes after your batch, and owned it.
-- Optional: a relayed word can grow a clause the speaker never said, and that's a second outside read finding something.
+My new acquaintance went me one better and sent over a thorough report, including suggestions about some potential vulnerabilities in my setup.
 
-# Beat 3: Fixed by that afternoon
+On December 8, I took a look a this outside reviewer's audit of the code. I passed it along to my chief of staff agent (Exec) to have the team to read it and propose improvements. I emphasized that I only wanted proposals at this point, no actual changes.
 
-- The most serious finding was fixed, tested and on beta by about 3:15 that afternoon (go at 14:03, landed 14:44, promoted 15:08 to 15:13).
-- Four of the Major findings landed by 17:12.
-- Dec 9, evening: "I am so proud of this team." You called the review a strong independent validation.
+By that afternoon I authorized the team to tackle one batch of issues from the report, the security or privacy risks classified as "Major" that the team concurred with. (Note, these were vulnerabilities were primarily in the agentic development process and infrastructure vs. the Piper Morgan software itself.) [Comms: please fact-check that claim and rephrase if needed.]
 
-# Beat 4: Meanwhile, the map (optional B plot)
+# Subplot: the imaginary quota
 
-- Dec 5: you settled the document model. An upload gets indexed. Documents relate by associations, not buckets or single ownership, and some belong to no project.
-- Same day: the roadmap epics were ratified, with sprint 4 putting trust first (seeing and changing what Piper may do for you). Documents waited for sprint 5: "The doc work is important but complex and not as fundamental."
-- Dec 10: sprint 4's ten decisions were ratified as proposed.
+Around this same time Exec made a passing reference to the a procedural budget: the lead developer was being parsimonious with their quota that only allowed two promotions to beta (that is, new builds pushed to beta) in a day. 
 
-# Beat 5: Writing promises a lawyer will read
+The problem for me is that I never made this rule. It was derived or surmised from some other criteria likely trying to minimize API credit expenses (I'm actually not sure). 
 
-- The second outside read: the Terms of Service were made ready for legal review by Thu 12-17.
-- Dec 11: the Terms and Privacy pages were to say a deleted conversation is deleted. The website agent held those words until the delete button could actually be clicked on beta, and published them that evening.
-- Dec 12: you answered the Terms questions. Testing on beta found every kind of delete asking first, 6 kinds of 6 (conversations, keys, to-dos, list items, repository links, reminders).
+I loosened this rule and also made it clear I had never knowingly authorized it. I wrote to Exec "There is no real quota on promotions. That is a hallucinated rule." 
+
+# Fixing the holes
+
+By 3:15 the team had fixed the most serious finding, tested it, and pushed it. By 5:12 four of the Major findings were cleared. landed by 17:12. I had a moment of indulging my own feelings with these mechanical minions, telling Exec "I am so proud of this team" (proud of myself, I guess?) and I called the review "a strong independent validation" because honestly I still sometimes wonder how robust this stuff is, and I'm finding out it's proving pretty solid when subjected to independent scrutiny.
+
+Along the way, I was finally clarifying some ambiguities in Piper's document model:
+
+* An upload gets indexed. 
+* Documents relate by associations, not in buckets or via single ownership
+* Some documents belong to no project.
+
+I worked with the principal product manager agent (PPM) to coordinate that discussion and to organize the roadmap epics. We agreed Sprint 4 would focus on trust first (the user's ability to see and change what Piper may do for them) and that we can target the Documents epic for sprint 5. I wrote for the logs "The doc work is important but complex and not as fundamental."
+
+# Prep for another set of eyes
+
+As Piper Morgan gets closer to first a public beta and eventually a production release, the commitments made to users must really hold water. Not only does this mean the product needs to be secure and keep data private and so on, but it also needs to say so clearly so that users understand what they are really agreeing to if they are to put their own sensitive content into the software.
+
+Because of this, the team has been clearly defining terms of service, which the Piper Morgan website had lacked until recently. (It's also because providers such as Google will display scary warning messages when connecting to products that haven't submitted their terms of service for review.)
+
+The team target having the terms ready for a legal review by December 17. That is an arbitrary date that I let stand to spur things along, but the truth is that I do not have a lawyer lined up to review the terms yet. (Any volunteers?).
+
+An agent told me that terms as written about deleting conversations were not yet true (until the delete button could actually be clicked on beta), so we pulled that line and published the draft terms December 11.
+
+Deleting was still only partially working when tested. The "ask first" part is operational for six out of six cases (conversations, keys, to-dos, list items, repository links, reminders).
 - The same day: asking in chat to "delete this conversation" deleted nothing (50 conversations before, 50 after).
 
 # Beat 6: The promise was narrower than the sentence
@@ -59,7 +73,6 @@ caption: ''
 *[Reader question, yours to write. A start: "Who reads your product from the outside, and what did the last read send you back to check?"]*
 
 <br>
-
 =====  REFERENCE NOTES BELOW. For writing only. Delete everything from this line down before publishing.  =====
 
 ## About this outline (Comms, 2026-12-18)
