@@ -65,7 +65,7 @@ async def _run_async(*, apply: bool, snapshot: str | None) -> int:
     if snapshot:
         print(f"--- operator-asserted DB snapshot: {snapshot}")
 
-    eng = create_engine(url)
+    eng = create_engine(url, hide_parameters=True)
     with eng.connect() as c:
         names = [
             r[0]

@@ -30,7 +30,7 @@ async def main():
         return
 
     # Use the existing db object for connection URL
-    engine = create_async_engine(db_url)
+    engine = create_async_engine(db_url, hide_parameters=True)
 
     async with engine.connect() as conn:
         try:

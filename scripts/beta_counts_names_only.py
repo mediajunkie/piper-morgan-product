@@ -579,7 +579,9 @@ def read_only_engine():
     Set by a statement as each connection opens, not as a startup parameter, which a
     connection pooler in front of the database can refuse.
     """
-    engine = create_async_engine(_get_database_url(), pool_size=1, max_overflow=0)
+    engine = create_async_engine(
+        _get_database_url(), pool_size=1, max_overflow=0, hide_parameters=True
+    )
 
     @event.listens_for(engine.sync_engine, "connect")
     def _read_only(dbapi_connection, _record):
