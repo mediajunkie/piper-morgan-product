@@ -19,7 +19,7 @@
 - https://github.com/mediajunkie/piper-morgan-product/issues/2773: the to-do title question (D4a carrier 2, xian's yes 12-22), landing only with its own measured run.
 - https://github.com/mediajunkie/piper-morgan-product/issues/2794: the to-do list shows the due date Piper just said (two served cases, the second from CXO 12-23). Small.
 - https://github.com/mediajunkie/piper-morgan-product/issues/2798: "What can you do?" says how to add, finish and remove, beside 2246, 2691 and 2694. Small, and CXO's words.
-- https://github.com/mediajunkie/piper-morgan-product/issues/2801: whether whole error text in logs can echo what a person typed, once Arch rules its scope. Privacy, so ahead of features.
+- https://github.com/mediajunkie/piper-morgan-product/issues/2801: whole error text in logs can echo what a person typed. **Ruled 12-24 (Arch 01MAM7G1CJ):** in scope; fix the sources (database engines hide their parameters, validation errors drop their input, our own raise messages), not the log lines. Engines first, which is small; HOST reviews it. Privacy, so ahead of features. *(`06:34`)*
 - **Sizes (Lead 01MAM5ZTYZ, estimates from the issues and the code, not a design; `06:09`):** 2798 is small, about 1 day. 2794 is medium, about 2 days; it can split, with the `show my to-dos` list first (about 1 day) and the pick and confirm lists second. 2778 is large and uncertain, 3 days or more, mostly measurement. It needs Arch's ruling on the lever, two paid runs at least, and HOST's GO for each.
 - **Order inside goal 0:** 2801 first (privacy), then 2798, then 2794 (Lead's order), then 2773's carrier.
 - **Waiting, not in the set (one decision, so one line):** 2778, 2796, 2797, 2776, 2780 and 2782 all wait on the router-context discussion below (option 4 and the slot-fill reading). Under the one-item rule, the set names the discussion, not the six. *(2778 moved here `06:22`, Exec 01MAM6NNVF: its lever question is the discussion's, so goal 0 was breaking its own rule.)*
@@ -136,6 +136,7 @@ xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more am
 ## For xian to settle (two questions, refreshed 12-24 `06:08`)
 
 1. **The stretch order:** D3b, then V3's build, then 1701 (the first connector write). Is that right, or should the connector write come before V3?
+*Exec, 12-24 (01MAM7B8A8): the yes is asked as its own card (`pm-sprint-5-approve`). Question 1 isn't asked now: the fit line expects every stretch item to drop, so it is asked when one has room.*
 2. **Export (2159):** let sprint 4's goal 3 slide? Either answer places it the same way (see "Export (2159), written both ways"); the answer only sets the retro's record.
 
 *Was 12-07:* 2. "Anything that must be in sprint 5 that isn't." Dropped. He can still say so in his yes.
