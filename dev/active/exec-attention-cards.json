@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 13:45 PST",
+ "as_of": "2026-12-24 13:55 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -61,29 +61,6 @@
    },
    "effort": "click",
    "rank": 5
-  },
-  {
-   "id": "pm-router-context",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Exec",
-   "type": "read",
-   "essence": "Is the way we brief Piper's sorting AI too naive? Read, then talk",
-   "hover": "Your 12-22 question. One page: how it works, two weak spots, four choices.",
-   "why": {
-    "reason": "chosen",
-    "calm": true,
-    "text": "For sprint 5, any time from Fri 12-25; nothing is built before your word"
-   },
-   "briefing": "Short answer: partly. Most of the lean design is deliberate, for safety, predictability and privacy. It falls short when you answer Piper's question in your own words, and when it picks out details such as a date. CXO and Exec recommend testing two small extra AI calls, one at a time. Arch makes the case and leaves the ruling to the talk. Tell Exec a time that suits you.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/router-context-one-page-2026-12-23.md",
-   "ctxlabel": "The page (GitHub)",
-   "ask": {
-    "discuss": "Exec"
-   },
-   "effort": "minutes",
-   "rank": 7,
-   "sprint": 5
   },
   {
    "id": "pm-2473-looks-2",
