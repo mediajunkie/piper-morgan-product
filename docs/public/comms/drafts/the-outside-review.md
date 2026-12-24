@@ -1,6 +1,6 @@
 ---
 image: 'docs/public/comms/drafts/the-outside-review-ai-dolphin-dental-checkup.jpg'
-alt: ''
+alt: 'A dentist examines a translucent, dolphin-like Piper''s teeth while an AI agent dutifully takes notes.'
 caption: ''
 ---
 
