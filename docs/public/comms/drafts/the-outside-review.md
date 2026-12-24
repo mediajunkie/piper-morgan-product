@@ -1,5 +1,5 @@
 ---
-image: ''
+image: 'docs/public/comms/drafts/the-outside-review-ai-dolphin-dental-checkup.jpg'
 alt: ''
 caption: ''
 ---
