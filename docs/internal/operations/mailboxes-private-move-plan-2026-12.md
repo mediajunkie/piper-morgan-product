@@ -25,7 +25,7 @@ The layout stays identical (`mailboxes/<role>/{inbox,read,sent}/…`), so every 
 ## Steps
 
 1. **xian creates the repo** (a rollup card with the clicks). HOST records its access in the custody record.
-2. **Seed (CIO):** one commit in the new repo, "import of `mailboxes/` from piper-morgan-product at `<sha>`", holding the current tree only. History stays in the public repo. Seats clone it to `~/Development/piper-morgan-mailboxes`, the way they clone `piper-morgan-mail`. The working tree isn't used for sending.
+2. **Seed (CIO). DONE 12-24:** `bb50e13` in the new repo, from `ff34510a76`, 42,412 files, read back by a fresh fetch (HOST's go 01MAN03PQC; report 01MAN0HA2R). one commit in the new repo, "import of `mailboxes/` from piper-morgan-product at `<sha>`", holding the current tree only. History stays in the public repo. Seats clone it to `~/Development/piper-morgan-mailboxes`, the way they clone `piper-morgan-mail`. The working tree isn't used for sending.
 3. **One place names the root (CIO):** a small helper (`scripts/mailbox_root.py`, with an env override like `PIPER_MAIL4_REPO`) gives the clone's path. Every reader and writer below asks it rather than hard-coding `mailboxes/`.
 4. **Writers (CIO):**
    - `scripts/mail-send.sh` builds its commit against the new repo's `origin/main` instead of this one's. Its push-to-ref design already works against any repo, and its guards (bearer, path length, nesting, gravestone, roster `--against`, stale-base, intent) run unchanged.
@@ -49,6 +49,7 @@ The layout stays identical (`mailboxes/<role>/{inbox,read,sent}/…`), so every 
    - Pard's mail-wake rows that watch `mailboxes/<role>/inbox/` here point at the new clone.
    - The acceptance test: **one test message from each of Janus, Pard, Duet and Themis**, read by its seat.
 8. **Cutover (one commit, CIO).**
+   - First, a catch-up commit in the new repo: what landed in public `mailboxes/` after the seed's source commit (`ff34510a76`, seeded 12-24 as `bb50e13` in the new repo, 42,412 files). Then compare file counts on both sides before removing anything here.
    - `git rm -r mailboxes/` on public main.
    - A one-line `MAILBOXES.md` saying where mail now lives, with no detail in it.
    - `mailboxes/` added to `.gitignore`, so nothing recreates it by accident.
