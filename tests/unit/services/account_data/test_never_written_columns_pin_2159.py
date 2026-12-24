@@ -1064,6 +1064,54 @@ def test_the_feeders_that_must_stay_absent_are_absent():
     }
 
 
+def _names_the_standup_manager(tree):
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and node.id == "StandupConversationManager":
+            return True
+        if isinstance(node, ast.Attribute) and node.attr == "StandupConversationManager":
+            return True
+        if isinstance(node, (ast.Import, ast.ImportFrom)) and any(
+            alias.name == "StandupConversationManager" for alias in node.names
+        ):
+            return True
+    return False
+
+
+def test_no_file_that_holds_the_standup_manager_calls_its_add_turn():
+    """``standup_conversations.turns``, keyed on the CLASS (Arch 01MAN5S2WDKH7F2Y9JYWZHVEQY):
+    the name ``add_turn`` belongs to three classes, so a count of the name means little.
+    Every file whose code names ``StandupConversationManager``, plus the process adapter
+    that is handed one, is listed here, and none of them calls ``add_turn`` on anything.
+    A new file that names the class fails this test and gets read.
+
+    Not checked (HOST 01MAN5TWNCF111PX7BNEYDJ9EY): an alias or a subclass override that
+    reaches ``add_turn`` under another name, or a manager passed into a file that never
+    names the class."""
+    holders = set()
+    calls = {}
+    for path in _files():
+        rel = path.relative_to(_REPO).as_posix()
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        if rel == "services/standup/conversation_manager.py":
+            continue  # the class itself
+        if _names_the_standup_manager(tree) or rel == "services/process/adapters.py":
+            holders.add(rel)
+            calls[rel] = [
+                ast.unparse(n.func.value)
+                for n in ast.walk(tree)
+                if isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Attribute)
+                and n.func.attr == "add_turn"
+            ]
+    assert holders == {
+        "services/conversation/conversation_handler.py",
+        "services/process/adapters.py",
+        "services/standup/__init__.py",
+        "services/standup/conversation_handler.py",
+    }
+    assert all(found == [] for found in calls.values()), calls
+
+
 # ── each layer shown failing on a throwaway line (HOST 01MAMYHYWQV7PCJ672T7J6MJQR) ──
 
 
