@@ -225,9 +225,9 @@ def no_list_reply(
 ) -> str:
     """CXO line 1: the opening, the numbered list (quoted titles, one per
     line), then ``tail``. ``dues`` (issue 2794, CXO row 4): each to-do line's due
-    words as the list says them (``due_tag``), after the title; reminders pass none. Blank lines around the list: the chat page renders
-    Markdown, and a line straight after a list item renders INSIDE it (the
-    #2002 run-together)."""
+    words as the list says them (``due_tag``), after the title; reminders pass none.
+    Blank lines around the list: the chat page renders Markdown, and a line straight
+    after a list item renders INSIDE it (the #2002 run-together)."""
     shown = list(texts)[:NO_LIST_MAX_SHOWN]
     counts = list(copies) if copies is not None else [1] * len(shown)
     # #2318: a grouped line shows its count, as "show my todos" and the cap do.
