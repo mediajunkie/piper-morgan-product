@@ -204,6 +204,39 @@ def test_a_long_reasoning_does_not_excuse_a_bad_decision_field(bad, caplog):
     assert all("r" * 50 not in r.getMessage() for r in caplog.records)
 
 
+def test_the_validation_failure_record_carries_no_value_from_the_payload(caplog):
+    """2801 row 2: the record's extras hold where and what kind, never a value.
+
+    A ValidationError's own text quotes the input, and the payload is the model's
+    answer about a person's message, so neither goes into the log record.
+    """
+    from services.ethics.semantic_boundary_detector import SemanticBoundaryDetector
+
+    secret = "the person said call the dentist about 2801"
+    payload = {
+        "violation_detected": True,
+        "category": secret,
+        "confidence": 0.91,
+        "reasoning": secret,
+        "redirect_hint": None,
+    }
+    with caplog.at_level("WARNING"):
+        SemanticBoundaryDetector._parse_response(json.dumps(payload))
+
+    records = [
+        r for r in caplog.records if "semantic_detector_schema_validation_failure" in r.getMessage()
+    ]
+    assert len(records) == 1
+    record = records[0]
+    assert secret not in record.getMessage()
+    assert secret not in repr(record.__dict__)
+    assert not hasattr(record, "payload")
+    assert not hasattr(record, "error")
+    assert record.payload_keys == sorted(payload)
+    assert record.errors, "the record says where and what kind"
+    assert all("input" not in e and "ctx" not in e for e in record.errors)
+
+
 # ---------------------------------------------------------------------------
 # Threshold-tier tests
 # ---------------------------------------------------------------------------

@@ -8,6 +8,7 @@ Created: 2026-01-17
 Issue: Security incident - Gemini API key leaked via httpx INFO logs
 """
 
+import json
 import logging
 import re
 from typing import Any, List, Pattern
@@ -82,6 +83,17 @@ class URLRedactionFilter(logging.Filter):
     # which the commit-time scanner reads, so the scanner does not flag prose.
     DATABASE_DETAIL_MARKER = "[REDACTED: database detail]"
     _DETAIL_LABEL = r"\b(?:DETAIL|HINT|CONTEXT):[ \t]"
+    # Issue 2801 row 1c: an error's first line can quote the value it could not
+    # read. Postgres writes ``invalid input syntax for type uuid: "<value>"`` and
+    # ``invalid input value for enum <type>: "<value>"``; the driver writes
+    # ``invalid input for query argument $1: '<value>' (<why>)`` before the query is
+    # sent. The words up to the colon are kept and what follows is cut.
+    _VALUE_LABEL = (
+        r"invalid input (?:syntax for type|value for enum) [^:\r\n\"]{1,80}: "
+        r"|invalid input for query argument \$\d+: "
+        # The driver's own UUID reader, the cause chained under the line above.
+        r"|invalid UUID "
+    )
     # Where a detail ends: the next line the driver or the traceback writes itself.
     # A detail can hold a row's own line breaks, so the end of the line is not the
     # end of the detail; without one of these, the cut runs to the end of the text.
@@ -160,11 +172,12 @@ class URLRedactionFilter(logging.Filter):
         # There the label follows the letter n of a written line break, so a word
         # boundary alone would miss it.
         self._detail_plain = re.compile(
-            rf"({self._DETAIL_LABEL}).*?(?=\r?\n{self._DETAIL_END}|\Z)", re.DOTALL
+            rf"({self._DETAIL_LABEL}|{self._VALUE_LABEL}).*?(?=\r?\n{self._DETAIL_END}|\Z)",
+            re.DOTALL,
         )
         self._detail_in_json = re.compile(
-            rf"((?:(?<=\\n)|\b)(?:DETAIL|HINT|CONTEXT):[ \t])(?:\\.|[^\"\\])*?"
-            rf"(?=\\n{self._DETAIL_END}|\"|\Z)",
+            rf"((?:(?<=\\n)|\b)(?:DETAIL|HINT|CONTEXT):[ \t]|{self._VALUE_LABEL})"
+            rf"(?:\\.|[^\"\\])*?(?=\\n{self._DETAIL_END}|\"|\Z)",
             re.DOTALL,
         )
 
@@ -198,13 +211,30 @@ class URLRedactionFilter(logging.Filter):
             return self.UNCHECKED_LINE
         return redacted
 
+    _CUT_HINTS = ("DETAIL:", "HINT:", "CONTEXT:", "invalid input ", "invalid UUID ")
+
     def _cut_database_detail(self, text: str) -> str:
         """Issue 2801: ``DETAIL:  Failing row contains (...)`` becomes the label and a
-        fixed marker. Running it again changes nothing."""
-        if "DETAIL:" not in text and "HINT:" not in text and "CONTEXT:" not in text:
+        fixed marker, and so does a value quoted in an error's first line. Running it
+        again changes nothing.
+
+        The JSON form is used only for a line that parses as a JSON object or list
+        (row 1c): a leading brace alone does not make a line JSON.
+        """
+        if not any(hint in text for hint in self._CUT_HINTS):
             return text
-        pattern = self._detail_in_json if text.lstrip().startswith("{") else self._detail_plain
+        pattern = self._detail_in_json if self._is_json_line(text) else self._detail_plain
         return pattern.sub(lambda m: m.group(1) + self.DATABASE_DETAIL_MARKER, text)
+
+    @staticmethod
+    def _is_json_line(text: str) -> bool:
+        stripped = text.strip()
+        if not stripped.startswith(("{", "[")):
+            return False
+        try:
+            return isinstance(json.loads(stripped), (dict, list))
+        except ValueError:
+            return False
 
     def _mask_header(self, match: "re.Match[str]") -> str:
         """``Name: value`` or ``Name: scheme value``. A known scheme word is kept and the
