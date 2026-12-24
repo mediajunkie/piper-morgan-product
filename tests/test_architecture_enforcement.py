@@ -1893,6 +1893,21 @@ class TestIntentLayerLoadsTodosThroughThePersonDayWrapper2794:
         ("todo_handlers.py", "__init__"): 1,
     }
 
+    _FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
+
+    @classmethod
+    def _own_nodes(cls, scope):
+        """The nodes of ``scope`` that are not inside a function nested in it, so each
+        construction is counted once, under the innermost function that holds it (Arch,
+        01MAN3DXPBX8TEXFD508QYFBSR). ``ast.walk`` alone would count it under every
+        enclosing function too."""
+        stack = list(ast.iter_child_nodes(scope))
+        while stack:
+            node = stack.pop()
+            yield node
+            if not isinstance(node, cls._FUNCS):
+                stack.extend(ast.iter_child_nodes(node))
+
     @classmethod
     def _census(cls):
         wrapped: dict = {}
@@ -1907,16 +1922,19 @@ class TestIntentLayerLoadsTodosThroughThePersonDayWrapper2794:
                     == "PersonDayTodoService"
                 ):
                     inside.update(id(arg) for arg in node.args)
-            for func in ast.walk(tree):
-                if not isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    continue
-                for node in ast.walk(func):
+            # The module itself is a scope too: a construction at module or class level,
+            # outside any function, is counted under "<module>".
+            scopes = [(tree, "<module>")] + [
+                (f, f.name) for f in ast.walk(tree) if isinstance(f, cls._FUNCS)
+            ]
+            for func, name in scopes:
+                for node in cls._own_nodes(func):
                     if (
                         isinstance(node, ast.Call)
                         and getattr(node.func, "id", getattr(node.func, "attr", None))
                         == "TodoManagementService"
                     ):
-                        key = (path.name, func.name)
+                        key = (path.name, name)
                         if id(node) in inside:
                             wrapped[key] = wrapped.get(key, 0) + 1
                         else:

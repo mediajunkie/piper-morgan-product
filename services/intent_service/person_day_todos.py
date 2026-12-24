@@ -12,6 +12,11 @@ untouched; it never changes a row, and a second load in the same turn does not r
 the zone again. Everything else is the real service's. The holder is reset at the top
 of the turn (``resets_turn_day`` on ``IntentService.process_intent``).
 
+A load inside a separate task (``asyncio.create_task``, ``asyncio.gather``) does NOT set
+the turn's day: a task gets a copy of the context, so what it sets never reaches the
+turn. The census in ``tests/test_architecture_enforcement.py`` cannot see that. A new
+parallel read of to-dos must load once in the turn itself first (Arch, 01MAN3DXPBX).
+
 Arch's ruling and conditions: mails 01MAMRQ2AT and 01MAMSH1CX, 2026-12-24.
 """
 
