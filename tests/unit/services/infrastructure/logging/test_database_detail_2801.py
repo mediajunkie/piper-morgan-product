@@ -259,3 +259,88 @@ def test_the_evidence_handler_is_inside_the_scan_and_carries_the_filter():
     assert len(own) == 1
     assert (EVIDENCE_LOGGER_NAME, own[0]) in _all_handlers()
     assert EVIDENCE_LOGGER_NAME not in handlers_without_redaction()
+
+
+# --- Row 1c: a value quoted in an error's first line; JSON chosen by parsing ---
+
+FIRST_LINE_FORMS = [
+    f'invalid input syntax for type uuid: "{SECRET}"',
+    f'invalid input syntax for type timestamp with time zone: "{SECRET}"',
+    f'invalid input value for enum todostatus: "{SECRET}"',
+    f"invalid input for query argument $1: '{SECRET}' (invalid UUID '{SECRET}': length)",
+    f"invalid UUID '{SECRET}': length must be between 32..36 characters, got 29",
+]
+
+
+@pytest.mark.parametrize("first_line", FIRST_LINE_FORMS)
+def test_a_value_quoted_in_the_first_line_is_cut_and_the_words_before_it_stay(redact, first_line):
+    text = (
+        f"(sqlalchemy.dialects.postgresql.asyncpg.Error) <class 'E'>: {first_line}\n"
+        "[SQL: SELECT CAST($1 AS uuid)]\n"
+        "[SQL parameters hidden due to hide_parameters=True]"
+    )
+    out = redact(text)
+    assert SECRET not in out
+    kept = (
+        "invalid UUID "
+        if first_line.startswith("invalid UUID")
+        else first_line.split(": ")[0] + ": "
+    )
+    assert f"{kept}{MARKER}\n[SQL: SELECT CAST($1 AS uuid)]" in out
+    assert redact(out) == out
+
+
+@pytest.mark.parametrize("first_line", FIRST_LINE_FORMS)
+def test_a_first_line_value_inside_a_json_line_is_cut_and_the_line_stays_json(redact, first_line):
+    line = json.dumps({"event": "x", "error": f"E: {first_line}\n[SQL: SELECT 1]", "n": 3})
+    out = redact(line)
+    assert SECRET not in out
+    parsed = json.loads(out)
+    assert parsed["n"] == 3
+    assert parsed["error"].endswith(f"{MARKER}\n[SQL: SELECT 1]")
+    assert redact(out) == out
+
+
+def test_a_value_with_its_own_quote_and_line_break_is_cut_whole(redact):
+    text = f'invalid input syntax for type uuid: "a "quoted" start\n{SECRET}"\n[SQL: SELECT 1]'
+    out = redact(text)
+    assert SECRET not in out and "quoted" not in out
+    assert out.endswith(f"{MARKER}\n[SQL: SELECT 1]")
+
+
+def test_a_leading_brace_does_not_make_a_line_json(redact):
+    """Row 1c (b): the JSON form would stop at the first bare quote; a line that only
+    starts with a brace is plain text and is cut to its end."""
+    text = f'{{not json}} DETAIL:  Key (title)=(a "quoted" {SECRET}) already exists.'
+    out = redact(text)
+    assert SECRET not in out and "quoted" not in out
+    assert out == f"{{not json}} DETAIL: {MARKER}"
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ('{"a": 1}', True),
+        ('[{"a": 1}]', True),
+        ('  {"a": "DETAIL:  x"}  ', True),
+        ("{not json}", False),
+        ('"a json string is not a line of ours"', False),
+        ("12", False),
+        ("plain words", False),
+        ("", False),
+    ],
+)
+def test_json_is_chosen_by_parsing(text, expected):
+    assert URLRedactionFilter._is_json_line(text) is expected
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "invalid input: the form was empty",
+        "the input syntax for type hints changed",
+        "invalid input for query: none given",
+    ],
+)
+def test_near_misses_of_the_first_line_forms_are_left_alone(redact, line):
+    assert redact(line) == line
