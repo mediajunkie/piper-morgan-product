@@ -251,8 +251,10 @@ def _expected_statement(action):
         # handlers parse their targets inline (no reusable resolver, no new regex)
         ("set_default_repo", "set my default repo to acme/web", {}),
         ("set_timezone", "set my timezone to Europe/Helsinki", {}),
-        # no time said: CXO's row falls to the statement
-        ("create_reminder", "remind me to call mom", {}),
+        # issue 2802: a reminder with text and no time now asks for the time; its pins
+        # are in test_reminder_time_before_consent_2802.py. A time that can't be bound
+        # still falls to the statement.
+        ("create_reminder", "remind me to call mom at 25:99", {}),
         # several titles: no CXO row for a multi-add
         (
             "create_todo",

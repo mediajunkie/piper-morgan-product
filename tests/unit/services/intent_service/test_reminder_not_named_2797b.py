@@ -103,13 +103,17 @@ async def test_nothing_is_bound_for_a_later_yes():
 @pytest.mark.parametrize(
     "message",
     [
-        "remind me to call mom",  # reminder text, no time: the generic line, as before
+        "remind me to call mom",
         "set a reminder to water the fern",
     ],
 )
-async def test_a_reminder_with_text_and_no_time_keeps_the_generic_line(message):
+async def test_a_reminder_with_text_and_no_time_is_not_this_road(message):
+    """Reminder text and no time. Until issue 2802 this got the generic line; it now
+    asks for the time (pinned in test_reminder_time_before_consent_2802.py). Either
+    way it is never this file's sentence."""
     ask = await _ask("create_reminder", message, session_id="s-2797b", service=_service_stub())
-    assert ask.reply == NOT_SURE_STATEMENT
+    assert ask.reply != CXO_WORDS
+    assert ask.reply.startswith("What time should I remind you about ")
     assert ask.words is None
 
 

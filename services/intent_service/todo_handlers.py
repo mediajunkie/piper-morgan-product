@@ -1123,15 +1123,23 @@ def build_reminder_task_offer(original_message: str, user_id, question=None) -> 
     }
 
 
-def build_reminder_time_offer(task_text: str, user_id, question=None) -> dict:
+def build_reminder_time_offer(
+    task_text: str, user_id, question=None, *, consent_owed: bool = False
+) -> dict:
     """The #846 pending-offer record arming the time question (the generic
     deferred-action carrier shape documented in destructive_confirm.py).
+
+    ``consent_owed`` (issue 2802, Arch 2026-12-23, the #2082 pattern): True only
+    when the rail's consent gate held the reminder and asked for the time first
+    (``write_confirm_words.create_reminder_write_ask``). The time answer then binds
+    and asks the reminder's yes/no question; it never saves. The key is written
+    only when True, so the direct road's record is the one it always was.
 
     ``question`` (#1665): the ALREADY-RENDERED "when?" ask the caller returns
     this turn — stored verbatim, never re-rendered, so the SessionSnapshot's
     pending_offer_question matches what the user saw. An open question, NOT
     a yes/no (pinned outside the #1664 confirm-kind set)."""
-    return {
+    offer: Dict[str, Any] = {
         "workflow_type": CLARIFY_REMINDER_TIME_WORKFLOW,
         "question": question,
         "pending_action": {
@@ -1143,6 +1151,16 @@ def build_reminder_time_offer(task_text: str, user_id, question=None) -> dict:
         },
         "decline_message": ("Okay — I haven't set that reminder. Nothing was saved."),
     }
+    if consent_owed:
+        offer["pending_action"][REMINDER_TIME_CONSENT_OWED_KEY] = True
+    return offer
+
+
+# Issue 2802: the flag on a time question asked before consent (see
+# build_reminder_time_offer), and the decline of the yes/no question that follows
+# the time answer (CXO 2026-12-23, verbatim).
+REMINDER_TIME_CONSENT_OWED_KEY = "consent_owed"
+REMINDER_CONSENT_DECLINE = "Okay — I won't set that reminder. Nothing has been saved."
 
 
 class TodoIntentHandlers:
@@ -4418,6 +4436,61 @@ def _time_reask(
     }
 
 
+def _ask_reminder_consent(
+    intent_service, session_id: str, principal, task_text: str, reminder_dt, time_label: str
+) -> dict:
+    """Issue 2802 (Arch 2026-12-23, the #2082 pattern): the time is known, the yes
+    is still owed. Arms the reminder's own yes/no question with the task and the
+    time bound, so its yes writes what the question showed through the ordinary
+    confirmed road (``handle_create_reminder`` reads the bound values) and its no
+    gets CXO's decline. Writes nothing. If the question cannot be armed it is
+    still asked, and nothing is saved: a failure costs a turn, never a write."""
+    from services.intent_service.consent_gate import build_consent_check_offer
+    from services.intent_service.write_confirm_words import (
+        bind_write_values,
+        reminder_confirm_words,
+    )
+    from services.shared_types import IntentCategory
+
+    intent = Intent(
+        category=IntentCategory.EXECUTION,
+        action="create_reminder",
+        original_message=f"remind me to {task_text} {time_label}",
+        confidence=1.0,
+        context={},
+    )
+    bind_write_values(
+        intent, "create_reminder", text=task_text, when=time_label, when_at=reminder_dt.isoformat()
+    )
+    # No teach line (CXO): this is the second question of a turn the person hedged on.
+    check = build_consent_check_offer(
+        intent,
+        reminder_confirm_words(task_text, time_label, decline=REMINDER_CONSENT_DECLINE),
+        teach=False,
+    )
+    armed = False
+    try:
+        intent_service.workflow_offer_service.set_pending_offer(
+            session_id, check.offer, user_id=str(principal) if principal else None
+        )
+        armed = True
+    except Exception as e:  # silent-ok: issue 2802 — the question still goes out and nothing is saved; logged ERROR
+        logger.error(
+            "reminder_time_consent_confirm_arm_failed", error=str(e), session_id=session_id
+        )
+    logger.info("reminder_time_bound_consent_asked", session_id=session_id, armed=armed)
+    return {
+        "message": check.question,
+        "intent_data": {
+            "category": "execution",
+            "action": "create_reminder",
+            "reminder_consent_question_pending": armed,
+            REMINDER_TIME_CONSENT_OWED_KEY: True,
+        },
+        "requires_clarification": True,
+    }
+
+
 async def handle_reminder_time_turn(
     pending_offer: dict,
     message: str,
@@ -4590,6 +4663,18 @@ async def handle_reminder_time_turn(
                 rearmed=rearmed,
             )
             return _time_reask(task_text, detail, rearmed)
+
+        if payload.get(REMINDER_TIME_CONSENT_OWED_KEY):
+            # Issue 2802: the consent gate held this reminder and asked for the time
+            # first. The answer is a time, not a yes, so nothing is written here.
+            return _ask_reminder_consent(
+                intent_service,
+                session_id,
+                user_id or offer_user,
+                task_text,
+                reminder_dt,
+                time_label,
+            )
 
         # The REAL save — the same write the primary path performs.
         principal = user_id or offer_user
