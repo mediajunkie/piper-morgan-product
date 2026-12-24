@@ -51,17 +51,33 @@ def _copies(rows):
 
 
 # ── "the overdue one": resolved over the copies, by id ──
+#
+# Issue 2794 (Arch 01MAMY9PF8, PPM 01MAMYB6K0, 2026-12-24): a list line is now one title
+# AND one due date, so a list can no longer show one line whose copies have different
+# dates. Two of this issue's forms (one overdue copy among a line's copies; overdue
+# copies of one line on different days) retired with it, as 2735's form 2 did. They are
+# kept below for a record armed BEFORE the change, which is still answered from its
+# recorded ids for as long as it can live (REMAINDER_MAX_AGE_MINUTES after it was armed).
+
+
+def _arm_as_before_2794(rows, store):
+    """Arm the question the way a list before issue 2794 did: every "review prs" on one
+    line, whatever its date."""
+    question = tlp.arm_group_line_question(
+        "complete", _copies(rows), "todo", "complete the first one", h._SESSION, store, h._USER
+    )
+    assert question == _Q
 
 
 @pytest.mark.asyncio
-async def test_the_overdue_copy_is_completed_even_when_it_is_not_first(
+async def test_a_line_armed_before_2794_completes_its_one_overdue_copy_by_id(
     handlers, store, service, rows, intent_service
 ):
     """PPM's row: only the THIRD copy is overdue; it is the one completed, by id, the
     others stay open, and the line carries its date (CXO)."""
     when = _past(3)
     _copies(rows)[2].due_date = when
-    await _ask(handlers, store)
+    _arm_as_before_2794(rows, store)
     out = await h._answer("the overdue one", intent_service, store)
     assert out["message"] == (
         f'Marked one "review prs" (due {_due_words(when)}) as done. 2 are still open.'
@@ -72,15 +88,50 @@ async def test_the_overdue_copy_is_completed_even_when_it_is_not_first(
 
 
 @pytest.mark.asyncio
-async def test_several_overdue_on_one_day_ask_the_counted_yes_no_over_the_first(
+async def test_a_line_armed_before_2794_with_overdue_copies_on_two_days_asks_the_pick(
     handlers, store, service, rows, intent_service
 ):
+    early, late = _past(5), _past(2)
+    _copies(rows)[0].due_date = late
+    _copies(rows)[2].due_date = early
+    _arm_as_before_2794(rows, store)
+    out = await h._answer("the overdue one", intent_service, store)
+    assert "More than one of these is overdue:" in out["message"]
+    assert f"review prs (due {_due_words(late)})" in out["message"]
+    assert f"review prs (due {_due_words(early)})" in out["message"]
+    record = store.slot["pending_action"]
+    assert sorted(record["pick_ids"]) == sorted([_copies(rows)[0].id, _copies(rows)[2].id])
+    assert service.completed_ids == []
+
+
+# ── issue 2794: the same title on several dated lines ──
+
+
+def _named_q(tag, count=2):
+    every = "both" if count == 2 else f"all {count}"
+    return f'"review prs" ({tag}) is on your list {count} times. Complete one, or {every}?'
+
+
+async def _ask_line(handlers, store, number, question):
+    shown = await h._show(handlers)
+    out = await h._complete(handlers, store, number)
+    assert out[0] == question, shown
+    return out
+
+
+@pytest.mark.asyncio
+async def test_several_overdue_on_one_day_ask_the_counted_yes_no_over_the_first_2794(
+    handlers, store, service, rows, intent_service
+):
+    """Two copies overdue on one day are their own line (line 4; the undated copy is
+    line 3). The question names the line by its date, never the word "overdue" (CXO)."""
     from services.intent_service.overdue_copy_complete import COMPLETE_COPY_KIND
 
     when = _past(3)
     _copies(rows)[1].due_date = when
     _copies(rows)[2].due_date = when
-    await _ask(handlers, store)
+    await _ask_line(handlers, store, 4, _named_q(f"due {_due_words(when)}"))
+    assert store.slot["pending_action"]["line_ids"] == [r.id for r in _copies(rows)[1:]]
     out = await h._answer("the overdue one", intent_service, store)
     assert out["message"] == 'Mark one of your 2 overdue "review prs" to-dos as done? (yes/no)'
     record = store.slot["pending_action"]
@@ -90,20 +141,70 @@ async def test_several_overdue_on_one_day_ask_the_counted_yes_no_over_the_first(
 
 
 @pytest.mark.asyncio
-async def test_overdue_copies_on_different_days_ask_the_pick_over_copies(
+async def test_the_undated_line_is_named_and_the_overdue_one_there_is_answered_truly_2794(
     handlers, store, service, rows, intent_service
 ):
-    early, late = _past(5), _past(2)
-    _copies(rows)[0].due_date = late
-    _copies(rows)[2].due_date = early
-    await _ask(handlers, store)
-    out = await h._answer("the overdue one", intent_service, store)
-    assert "More than one of these is overdue:" in out["message"]
-    assert f"review prs (due {_due_words(late)})" in out["message"]
-    assert f"review prs (due {_due_words(early)})" in out["message"]
+    """CXO (01MAMYHAPA): the third copy is overdue, so it is line 4 and the two undated
+    copies are line 3. "complete 3" counts what its parenthesis names. "The overdue
+    one" on that line never says "none of your … to-dos is overdue": one is, on line 4."""
+    _copies(rows)[2].due_date = _past(3)
+    await _ask_line(handlers, store, 3, _named_q("no due date"))
     record = store.slot["pending_action"]
-    assert sorted(record["pick_ids"]) == sorted([_copies(rows)[0].id, _copies(rows)[2].id])
+    assert record["line_ids"] == [r.id for r in _copies(rows)[:2]]
+    assert record["line_tag"] == "no due date"
+    out = await h._answer("the overdue one", intent_service, store)
+    assert out["message"] == (
+        'Neither of the 2 "review prs" (no due date) is overdue. Complete one, or both?'
+    )
     assert service.completed_ids == []
+    assert store.slot["pending_action"]["line_reasked"] is True
+    assert store.slot["pending_action"]["line_tag"] == "no due date"
+    # "both" then means the two the question named; the overdue row is untouched.
+    await h._answer("both", intent_service, store)
+    assert service.completed_ids == [r.id for r in _copies(rows)[:2]]
+    assert _copies(rows)[2].completed is False
+
+
+@pytest.mark.asyncio
+async def test_three_undated_copies_beside_a_dated_one_say_none_of_the_3_2794(
+    handlers, store, service, rows, intent_service
+):
+    later = h._todo("review prs")
+    later.due_date = _NOW + timedelta(days=3)
+    service.rows.append(later)
+    await _ask_line(handlers, store, 3, _named_q("no due date", 3))
+    out = await h._answer("the overdue one", intent_service, store)
+    assert out["message"] == (
+        'None of the 3 "review prs" (no due date) is overdue. Complete one, or all 3?'
+    )
+    assert service.completed_ids == []
+
+
+@pytest.mark.asyncio
+async def test_a_dated_line_with_none_overdue_is_named_by_its_date_2794(
+    handlers, store, service, rows, intent_service
+):
+    when = (_NOW + timedelta(days=3)).replace(hour=12, minute=0, second=0, microsecond=0)
+    _copies(rows)[1].due_date = when
+    _copies(rows)[2].due_date = when
+    tag = f"due {_due_words(when)}"
+    await _ask_line(handlers, store, 4, _named_q(tag))
+    out = await h._answer("the overdue one", intent_service, store)
+    assert out["message"] == (
+        f'Neither of the 2 "review prs" ({tag}) is overdue. Complete one, or both?'
+    )
+    assert service.completed_ids == []
+
+
+@pytest.mark.asyncio
+async def test_a_pleasantry_keeps_the_named_question_2794(
+    handlers, store, service, rows, intent_service
+):
+    _copies(rows)[2].due_date = _past(3)
+    await _ask_line(handlers, store, 3, _named_q("no due date"))
+    out = await h._answer("thanks", intent_service, store)
+    assert out["message"] == "You're welcome.\n" + _named_q("no due date")
+    assert store.slot["pending_action"]["line_tag"] == "no due date"
 
 
 @pytest.mark.asyncio
@@ -135,10 +236,11 @@ async def test_overdue_copies_the_narrowing_cannot_resolve_never_say_none_overdu
     when = _past(3)
     _copies(rows)[1].due_date = when
     _copies(rows)[2].due_date = when
-    await _ask(handlers, store)
+    question = _named_q(f"due {_due_words(when)}")  # issue 2794: the two are line 4
+    await _ask_line(handlers, store, 4, question)
     monkeypatch.setattr(ocn, "narrow_overdue_copies", _none)
     out = await h._answer("the overdue one", intent_service, store)
-    assert out["message"] == _Q
+    assert out["message"] == question
     assert "overdue" not in out["message"]
     assert store.slot["pending_action"]["line_reasked"] is True
     assert service.completed_ids == []

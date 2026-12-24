@@ -813,7 +813,7 @@ def _shown_ids_as_lines(
 
 
 def _armed_line_delete(
-    intent: Intent, line: List[Any], number: int, message: str
+    intent: Intent, line: List[Any], number: int, message: str, todos: Any = None
 ) -> TodoDeleteGate:
     """One copy of a shown line, the same confirm the pick and the router path arm:
     a grouped line says its count (CXO 11-06 08:30) and deletes exactly one copy."""
@@ -825,10 +825,16 @@ def _armed_line_delete(
     row = line[0]
     noun = copy_noun(message)
     copies = len(line)
+    # Issue 2794 (CXO): the date, when another open row has this title on another line.
+    from services.intent_service.todo_handlers import shared_title_due
+
+    line_due = shared_title_due(row, todos, [t.id for t in line]) if copies > 1 else ""
+    from services.intent_service.todo_handlers import shared_title_one_row_due
+
     question = (
-        grouped_delete_confirm_question(row.text, copies, noun)
+        grouped_delete_confirm_question(row.text, copies, noun, line_due)
         if copies > 1
-        else delete_confirm_question(row.text, noun)
+        else delete_confirm_question(row.text, noun, due=shared_title_one_row_due(row, todos))
     )
     gate = _armed_todo_delete(
         intent,
@@ -837,10 +843,14 @@ def _armed_line_delete(
         question=question,
         summary=delete_summary_phrase(row.text, noun),
         noun=noun,
-        decline=grouped_delete_decline_line(row.text, copies, noun) if copies > 1 else None,
+        decline=grouped_delete_decline_line(row.text, copies, noun, line_due)
+        if copies > 1
+        else None,
     )
     if copies > 1:
         intent.context[RESOLVED_TODO_CONTEXT_KEY]["copies"] = copies
+        if line_due:
+            intent.context[RESOLVED_TODO_CONTEXT_KEY]["line_due"] = line_due
         # Issue 2735: the group's copies by id, in list order, so an ordinal answer
         # ("the second one") binds a copy by id (grouped_confirm_ordinal).
         intent.context[RESOLVED_TODO_CONTEXT_KEY][GROUP_COPY_IDS_KEY] = [str(t.id) for t in line]
@@ -1046,7 +1056,7 @@ async def build_todo_delete_confirmation(
             # the list), and nothing is removed without a confirmed binding.
             if idx < 0 or idx >= len(numbered_lines) or not numbered_lines[idx]:
                 return TodoDeleteGate(passthrough=True)
-            return _armed_line_delete(intent, numbered_lines[idx], idx + 1, message)
+            return _armed_line_delete(intent, numbered_lines[idx], idx + 1, message, todos)
         if idx < 0 or idx >= len(todos):
             return TodoDeleteGate(passthrough=True)
 
@@ -1125,7 +1135,7 @@ async def build_todo_delete_confirmation(
         line_of = {str(t.id): n for n, line in enumerate(shown_lines, 1) for t in line}
         hit = sorted({line_of[str(t.id)] for t in matches if str(t.id) in line_of})
         if len(hit) == 1 and all(str(t.id) in line_of for t in matches):
-            return _armed_line_delete(intent, shown_lines[hit[0] - 1], hit[0], message)
+            return _armed_line_delete(intent, shown_lines[hit[0] - 1], hit[0], message, todos)
         if hit and all(str(t.id) in line_of for t in matches):
             return TodoDeleteGate(
                 line_pick=([shown_lines[n - 1] for n in hit], hit),
@@ -1141,7 +1151,7 @@ async def build_todo_delete_confirmation(
         lines = match_lines(matches, todos)
         if len(lines) == 1:
             position = next(i + 1 for i, t in enumerate(todos) if t.id == lines[0][0].id)
-            return _armed_line_delete(intent, lines[0], position, message)
+            return _armed_line_delete(intent, lines[0], position, message, todos)
         return TodoDeleteGate(
             line_pick=(lines, None),
             clarification=named_line_pick_unarmable(len(lines), "delete"),

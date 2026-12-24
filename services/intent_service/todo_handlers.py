@@ -36,6 +36,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from services.consciousness.todo_consciousness import (
     _todo_is_done,
+    due_tag,
     format_completed_todos,
     format_next_todo_conscious,
     format_next_todo_line,
@@ -253,6 +254,8 @@ BATCH_DELETE_LEFT_KEY = "batch_delete_left_texts"
 # line carries the line's copy count, so the yes can say how many are left without
 # re-deriving it from the words.
 BATCH_DELETE_LINE_COPIES_KEY = "batch_delete_line_copies"
+# Issue 2794: the confirm's date words (``shared_title_due``), carried to the result.
+BATCH_DELETE_LINE_DUE_KEY = "batch_delete_line_due"
 
 #: Issue 2675: the numbered delete could not ask its question (no session or no offer
 #: store to hold the answer). Nothing is deleted. CXO reads this line.
@@ -694,18 +697,106 @@ def _grouped_line_of(row: Todo, lines: List[List[Todo]]) -> Optional[List[Todo]]
     return None
 
 
-def grouped_delete_confirm_question(title: str, copies: int, noun: str = "todo") -> str:
+def shared_title_day(row: Any, rows: Any, line_ids: Any = None) -> Any:
+    """Issue 2794: ``row``'s due day when the title alone does not say which line is
+    meant: ``row`` is dated and another open row in ``rows`` has the same title on a
+    different line (another date, or none). None otherwise. ``line_ids``: the ids of
+    the line asked about, never counted as "another line" (a line recorded before
+    2794 may hold copies with different dates)."""
+    from services.consciousness.todo_consciousness import due_day
+
+    day = due_day(row, site="shared_title_due")
+    if day is None or not another_line_shares_title(row, rows, line_ids):
+        return None
+    return day
+
+
+def another_line_shares_title(row: Any, rows: Any, line_ids: Any = None) -> bool:
+    """Issue 2794: another row in ``rows`` has ``row``'s title on a different list line
+    (another due day, or one dated and one not). ``line_ids`` are the ids of the line
+    asked about, never counted as another line."""
+    from services.consciousness.todo_consciousness import due_day
+
+    day = due_day(row, site="shared_title_due")
+    title = getattr(row, "text", None)
+    own = {str(i) for i in line_ids or []}
+    return any(
+        getattr(t, "text", None) == title
+        and str(getattr(t, "id", "")) not in own
+        and due_day(t, site="shared_title_due") != day
+        for t in rows or []
+    )
+
+
+def shared_title_line_tag(row: Any, rows: Any, line_ids: Any = None) -> str:
+    """Issue 2794 (CXO 2026-12-24, 01MAMYHAPA): the words in the parenthesis that name
+    ONE line of a title several lines share: ``due Dec 26`` for a dated line (the date,
+    never the word "overdue"), ``no due date`` for the undated one. Empty when no other
+    line shares the title: the sentence then stays as it was."""
+    from services.consciousness.todo_consciousness import due_day
+    from services.intent_service.reminder_copy import due_short
+
+    if not another_line_shares_title(row, rows, line_ids):
+        return ""
+    day = due_day(row, site="shared_title_due")
+    return f"due {due_short(day)}" if day is not None else "no due date"
+
+
+def shared_title_due(row: Any, rows: Any, line_ids: Any = None) -> str:
+    """Issue 2794 (CXO 2026-12-24, 01MAMTR5S9): the date words a GROUPED confirm and its
+    result say when another line shares the title (:func:`shared_title_day`): ``Dec
+    19``, with the year when it is not the person's current year (``due_short``).
+    Empty otherwise: the words then stay as they were."""
+    from services.intent_service.reminder_copy import due_short
+
+    day = shared_title_day(row, rows, line_ids)
+    return due_short(day) if day is not None else ""
+
+
+def shared_title_one_row_due(row: Any, rows: Any) -> str:
+    """Issue 2794: the date words of the ONE-row confirm, in issue 2735's form 3 words
+    (``Delete the to-do "call mom" (due Dec 19)? (yes/no)``), when another line shares
+    the row's title. The same sentence "the overdue one" reaches, so the row reads the
+    same however the person named it."""
+    from services.intent_service.reminder_copy import due_short
+
+    day = shared_title_day(row, rows, [getattr(row, "id", "")])
+    return due_short(day) if day is not None else ""
+
+
+def grouped_delete_confirm_question(
+    title: str, copies: int, noun: str = "todo", due: str = ""
+) -> str:
     """CXO 11-06 08:3x, verbatim: ``Delete one of your 3 "review prs" todos? (yes/no)``.
-    The one-copy delete of a grouped line under xian's #2019 cap."""
-    return f'Delete one of your {copies} "{title}" {noun_plural(noun)}? (yes/no)'
+    The one-copy delete of a grouped line under xian's #2019 cap. Issue 2794 (CXO):
+    ``due`` (:func:`shared_title_due`) when another line shares the title:
+    ``Delete one of your 2 "call mom" to-dos (due Dec 19)? (yes/no)``."""
+    dated = f" (due {due})" if due else ""
+    return f'Delete one of your {copies} "{title}" {noun_plural(noun)}{dated}? (yes/no)'
 
 
-def grouped_delete_decline_line(title: str, copies: int, noun: str = "todo") -> str:
+def one_copy_deleted_from_dated_line(title: str, due: str, title_left: int, noun: str) -> str:
+    """Issue 2794 (CXO 2026-12-24, 01MAMTR5S9), verbatim: ``Deleted one "call mom" (due
+    Dec 19). 3 "call mom" to-dos are left.`` / ``1 "call mom" to-do is left.`` The
+    number counts the TITLE, the thing the person named, never the line."""
+    from services.intent_service.reminder_copy import noun_word
+
+    if title_left == 1:
+        return f'Deleted one "{title}" (due {due}). 1 "{title}" {noun_word(noun)} is left.'
+    return (
+        f'Deleted one "{title}" (due {due}). {title_left} "{title}" {noun_plural(noun)} are left.'
+    )
+
+
+def grouped_delete_decline_line(title: str, copies: int, noun: str = "todo", due: str = "") -> str:
     """Issue 2761 (CXO's words, 2026-12-21): the "no" to the question above. It was
     asked about one of several copies, so the decline names the group and its count;
-    before, it said ``the to-do "call mom"`` as if there were one."""
+    before, it said ``the to-do "call mom"`` as if there were one. Issue 2794 (CXO
+    2026-12-24, 01MAMYHAPA): ``due`` as in the question, when another line shares the
+    title: ``… any of your 2 "call mom" to-dos (due Dec 19). Nothing has been changed.``"""
+    dated = f" (due {due})" if due else ""
     return (
-        f'Okay — I won\'t delete any of your {copies} "{title}" {noun_plural(noun)}. '
+        f'Okay — I won\'t delete any of your {copies} "{title}" {noun_plural(noun)}{dated}. '
         "Nothing has been changed."
     )
 
@@ -1170,8 +1261,11 @@ class TodoIntentHandlers:
     """
 
     def __init__(self):
-        """Initialize with TodoManagementService."""
-        self.todo_service = TodoManagementService()
+        """Initialize with TodoManagementService, wrapped so the person's day is set
+        on a turn's first load of their rows (issue 2794)."""
+        from services.intent_service.person_day_todos import PersonDayTodoService
+
+        self.todo_service = PersonDayTodoService(TodoManagementService())
 
     async def get_due_reminders(self, user_id: UUID) -> Optional[List[str]]:
         """
@@ -1360,6 +1454,7 @@ class TodoIntentHandlers:
                 session_id,
                 offer_service,
                 principal,
+                others=list(name_pool) + [t for ln in shown_lines for t in ln],
             )
 
         # #2315 (Lead 11-06; CXO 18:32/18:47/19:22): one NAMED target reads the
@@ -1691,6 +1786,7 @@ class TodoIntentHandlers:
                         session_id,
                         offer_service,
                         principal,
+                        others=[t for ln in shown for t in ln],
                     )
                 return None
         lines = match_lines(matches, active or [])
@@ -1708,6 +1804,7 @@ class TodoIntentHandlers:
                 session_id,
                 offer_service,
                 principal,
+                others=active or [],
             )
         return None
 
@@ -1831,6 +1928,11 @@ class TodoIntentHandlers:
                     failed.append((text, "already gone"))
             copies = ctx.get(BATCH_DELETE_LINE_COPIES_KEY)
             if copies and len(done_texts) == 1 and not failed:
+                dated = await self._dated_line_delete_result(
+                    done_texts[0], ctx.get(BATCH_DELETE_LINE_DUE_KEY), noun, user_id
+                )
+                if dated is not None:
+                    return dated, False
                 # #2219 Gap A (CXO 11-06 08:3x): one copy of a grouped line went; say
                 # how many are left, from the count the confirm carried.
                 return one_copy_result("delete", done_texts[0], int(copies) - 1), False
@@ -2050,9 +2152,15 @@ class TodoIntentHandlers:
         line = _grouped_line_of(picked[0], shown_lines) if len(picked) == 1 else None
         if line is not None and not exclude:
             # #2219 Gap A (CXO 11-06 08:3x): one copy of a grouped line says the count.
-            question = grouped_delete_confirm_question(picked[0].text, len(line), noun)
+            # Issue 2794: the date, when another shown line has this title.
+            _due = shared_title_due(
+                picked[0], [t for ln in shown_lines for t in ln], [t.id for t in line]
+            )
+            question = grouped_delete_confirm_question(picked[0].text, len(line), noun, _due)
             bound_ctx[BATCH_DELETE_LINE_COPIES_KEY] = len(line)
-            decline = grouped_delete_decline_line(picked[0].text, len(line), noun)
+            if _due:
+                bound_ctx[BATCH_DELETE_LINE_DUE_KEY] = _due
+            decline = grouped_delete_decline_line(picked[0].text, len(line), noun, _due)
         else:
             decline = _delete_decline_message([t.text for t in picked])
         bound = Intent(
@@ -2139,13 +2247,17 @@ class TodoIntentHandlers:
         session_id: Optional[str],
         offer_service: Any,
         principal: Optional[str],
+        others: Optional[List[Todo]] = None,
     ) -> Tuple[str, bool]:
         """#2219 Gap A: arm CXO's one-or-all question for a grouped line
-        (``todo_line_pick``). Nothing changes this turn."""
+        (``todo_line_pick``). Nothing changes this turn. Issue 2794: ``others`` are
+        the rows the person can see or name beside this line; when one of them has this
+        title on another line, the question names the line (``shared_title_line_tag``)."""
         from services.intent_service.todo_line_pick import arm_group_line_question
 
+        tag = shared_title_line_tag(rows[0], others, [t.id for t in rows]) if rows else ""
         question = arm_group_line_question(
-            verb, rows, noun, original_message, session_id, offer_service, principal
+            verb, rows, noun, original_message, session_id, offer_service, principal, tag=tag
         )
         if question is None:
             # No way to bind the answer — never arm what nothing can pop.
@@ -2253,6 +2365,8 @@ class TodoIntentHandlers:
             tail,
             copies=[len(line) for line in lines],
             opening=opening,
+            # Issue 2794: a to-do line says its date; a reminder keeps its own form.
+            dues=None if noun == "reminder" else [due_tag(line[0]) for line in lines],
         )
 
     @staticmethod
@@ -3333,6 +3447,12 @@ class TodoIntentHandlers:
             )
 
             # Format with consciousness
+            # Issue 2794: a dated line says its date, in the person's own day (this
+            # turn's, set by the load above; ensured here for a service that is not
+            # the wrapper).
+            from services.intent_service.person_day_todos import ensure_turn_day
+
+            await ensure_turn_day(user_id)
             reply = format_todo_list_conscious(todos, include_completed=include_completed)
             if todos:
                 self._remember_todo_list_lines(session_id, user_id, todos)
@@ -3377,6 +3497,9 @@ class TodoIntentHandlers:
         logger.info("Project status todos retrieved", user_id=user_id, count=len(todos))
         if not todos:
             return NO_OPEN_TODOS_LINE
+        from services.intent_service.person_day_todos import ensure_turn_day
+
+        await ensure_turn_day(user_id)  # issue 2794
         reply = format_todo_list_grouped(
             todos, header=OPEN_TODOS_HEADER.format(project=project.name)
         )
@@ -3384,6 +3507,25 @@ class TodoIntentHandlers:
         if bool(getattr(todos, "capped", False)):
             reply = f"{reply}\n\n" + CAP_LINE.format(count=len(todos), project=project.name)
         return reply
+
+    async def _dated_line_delete_result(
+        self, title: str, due: Any, noun: str, user_id: Any
+    ) -> Optional[str]:
+        """Issue 2794 (CXO): the result line after one copy of a DATED grouped line was
+        deleted, when the confirm said its date (``due``): the count is of open rows
+        with that title, read now. None when the confirm carried no date, the read
+        fails, or none is left: the caller's own words stand."""
+        if not due:
+            return None
+        try:
+            rows = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
+        except Exception as e:  # silent-ok: logged by type; the caller's own result line stands
+            logger.warning("dated_line_delete_count_failed", error_type=type(e).__name__)
+            return None
+        left = sum(1 for t in rows or [] if getattr(t, "text", None) == title)
+        if left < 1:
+            return None
+        return one_copy_deleted_from_dated_line(title, str(due), left, noun)
 
     async def _resolve_list_selection(self, message: str, user_id: Any):
         """#2219 / #2295: the op-local selector call (``todo_select_resolve``). Its own
@@ -3508,6 +3650,7 @@ class TodoIntentHandlers:
                         session_id,
                         offer_service,
                         principal,
+                        others=[t for ln in shown_lines for t in ln],
                     )
                     return question
                 todo = line[0]
@@ -3588,6 +3731,7 @@ class TodoIntentHandlers:
                                     session_id,
                                     offer_service,
                                     principal,
+                                    others=[t for ln in shown_lines for t in ln],
                                 )
                                 return question
                             # #2219 Gap A follow-up (CXO 11-06 18:32/18:47; Arch 18:45):
@@ -3635,6 +3779,7 @@ class TodoIntentHandlers:
                                 session_id,
                                 offer_service,
                                 principal,
+                                others=todos,
                             )
                             return question
                         pick = arm_named_line_pick(
@@ -3732,6 +3877,11 @@ class TodoIntentHandlers:
                 logger.info("Todo deleted", todo_id=str(_resolved["todo_id"]), user_id=user_id)
                 _copies = int(_resolved.get("copies") or 1)
                 if _copies > 1:
+                    _dated = await self._dated_line_delete_result(
+                        _resolved["text"], _resolved.get("line_due"), _noun, user_id
+                    )
+                    if _dated is not None:
+                        return _dated
                     # #2219 (CXO 11-06 08:30): one copy of a grouped line; say what's left.
                     return one_copy_result("delete", _resolved["text"], _copies - 1)
                 return _delete_summary([_resolved["text"]], [], [], _noun)

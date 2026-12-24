@@ -1875,6 +1875,90 @@ class TestChatPointersReachabilityRatchet:
         )
 
 
+class TestIntentLayerLoadsTodosThroughThePersonDayWrapper2794:
+    """Issue 2794 (Arch 2026-12-24, 01MAMSH1CX, condition 3): a to-do list line shows
+    its due date in the person's own day, and that day is set on a turn's first load
+    of their rows by ``PersonDayTodoService`` (``services/intent_service/
+    person_day_todos.py``). A ``TodoManagementService()`` built directly in the intent
+    layer would load rows without setting it, and its lines would fall back to UTC's
+    day. So every construction in ``services/intent_service/`` must be the argument
+    of ``PersonDayTodoService(...)``. The sites are frozen by file and function, with
+    an exact count: a new one fails here until it is wrapped and listed."""
+
+    _ROOT = Path(__file__).parent.parent / "services" / "intent_service"
+    _SITES = {
+        ("context_assembler.py", "_compute_completed_todos"): 1,
+        ("context_assembler.py", "_compute_pending_todos"): 1,
+        ("floor_shown_list.py", "build_shown_list_view"): 1,
+        ("todo_handlers.py", "__init__"): 1,
+    }
+
+    _FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
+
+    @classmethod
+    def _own_nodes(cls, scope):
+        """The nodes of ``scope`` that are not inside a function nested in it, so each
+        construction is counted once, under the innermost function that holds it (Arch,
+        01MAN3DXPBX8TEXFD508QYFBSR). ``ast.walk`` alone would count it under every
+        enclosing function too."""
+        stack = list(ast.iter_child_nodes(scope))
+        while stack:
+            node = stack.pop()
+            yield node
+            if not isinstance(node, cls._FUNCS):
+                stack.extend(ast.iter_child_nodes(node))
+
+    @classmethod
+    def _census(cls):
+        wrapped: dict = {}
+        bare: list = []
+        for path in sorted(cls._ROOT.rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            inside: set = set()
+            for node in ast.walk(tree):
+                if (
+                    isinstance(node, ast.Call)
+                    and getattr(node.func, "id", getattr(node.func, "attr", None))
+                    == "PersonDayTodoService"
+                ):
+                    inside.update(id(arg) for arg in node.args)
+            # The module itself is a scope too: a construction at module or class level,
+            # outside any function, is counted under "<module>".
+            scopes = [(tree, "<module>")] + [
+                (f, f.name) for f in ast.walk(tree) if isinstance(f, cls._FUNCS)
+            ]
+            for func, name in scopes:
+                for node in cls._own_nodes(func):
+                    if (
+                        isinstance(node, ast.Call)
+                        and getattr(node.func, "id", getattr(node.func, "attr", None))
+                        == "TodoManagementService"
+                    ):
+                        key = (path.name, name)
+                        if id(node) in inside:
+                            wrapped[key] = wrapped.get(key, 0) + 1
+                        else:
+                            bare.append(key)
+        return wrapped, bare
+
+    def test_no_construction_outside_the_wrapper(self):
+        _wrapped, bare = self._census()
+        assert not bare, (
+            "TodoManagementService() built without PersonDayTodoService in "
+            f"services/intent_service/: {sorted(set(bare))}. Wrap it (issue 2794), or the "
+            "lines it leads to show UTC's day."
+        )
+
+    def test_the_wrapped_sites_are_exactly_the_frozen_list(self):
+        wrapped, _bare = self._census()
+        # A nested function's constructions are counted once, under the innermost name.
+        assert sum(self._SITES.values()) == 4, "premise: four sites were wrapped in 2794"
+        assert wrapped == self._SITES, (
+            f"wrapped TodoManagementService() sites changed: {wrapped}. Update _SITES in "
+            "this same change, with the reason in its subject."
+        )
+
+
 @pytest.mark.smoke
 class TestCapabilityOperationLinesAreReachable2798:
     """Issue 2798 (Arch 2026-12-24, 01MAMP72FW): the capability answer's operation

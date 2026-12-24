@@ -72,11 +72,21 @@ _PLEASANTRY_ACTIONS = frozenset({"greeting", "thanks"})
 _PLEASANTRY_ACK = {"thanks": "You're welcome.", "greeting": "Hi!"}
 
 
-def render_group_line_question(verb: str, text: str, count: int) -> str:
-    """CXO's words (11-06 07:35), verbatim; with two copies, "both" (CXO 11-06 15:58).
-    "both" is already an accepted answer (``_ALL_WORDS``)."""
+def _one_or_all_question(count: int) -> str:
     every = "both" if count == 2 else f"all {count}"
-    return f'"{text}" is on your list {count} times. Complete one, or {every}?'
+    return f"Complete one, or {every}?"
+
+
+def render_group_line_question(verb: str, text: str, count: int, tag: str = "") -> str:
+    """CXO's words (11-06 07:35), verbatim; with two copies, "both" (CXO 11-06 15:58).
+    "both" is already an accepted answer (``_ALL_WORDS``).
+
+    Issue 2794 (CXO 2026-12-24, 01MAMYHAPA): ``tag`` names the line when another line
+    shares the title (``todo_handlers.shared_title_line_tag``), so the count is true of
+    what the parenthesis names: ``"review prs" (due Dec 26) is on your list 2 times.
+    Complete one, or both?`` / ``"review prs" (no due date) is on your list …``."""
+    named = f" ({tag})" if tag else ""
+    return f'"{text}"{named} is on your list {count} times. {_one_or_all_question(count)}'
 
 
 def _decline_message(verb: str, text: str) -> str:
@@ -93,6 +103,7 @@ def _offer(
     original_message: str,
     question: str,
     reasked: bool = False,
+    tag: str = "",
 ) -> Dict[str, Any]:
     return {
         "workflow_type": CLARIFY_GROUP_LINE_WORKFLOW,
@@ -104,6 +115,7 @@ def _offer(
             "verb": verb,
             "line_ids": list(ids),
             "line_text": text,
+            "line_tag": tag,  # issue 2794: the words that name this line, or ""
             "noun": noun,
             "original_message": original_message,
             "line_reasked": reasked,
@@ -118,6 +130,7 @@ def _rearm(offer_service: Any, session_id: Optional[str], user_id: Any, payload:
         payload.get("verb") or VERB_COMPLETE,
         payload.get("line_text") or "",
         len(payload.get("line_ids") or []),
+        payload.get("line_tag") or "",
     )
     offer_service.set_pending_offer(
         session_id,
@@ -130,6 +143,7 @@ def _rearm(offer_service: Any, session_id: Optional[str], user_id: Any, payload:
             payload.get("original_message") or "",
             question,
             reasked=kw.get("reasked", bool(payload.get("line_reasked"))),
+            tag=payload.get("line_tag") or "",
         ),
         user_id=user_id,
     )
@@ -144,20 +158,31 @@ def arm_group_line_question(
     session_id: Optional[str],
     offer_service: Any,
     principal: Optional[str],
+    tag: str = "",
 ) -> Optional[str]:
     """The ARM half, called by the todo target handlers when a lone ordinal
     names a line with more than one copy. Returns the question, or ``None``
-    when nothing could pop an answer (no session or no store)."""
+    when nothing could pop an answer (no session or no store). ``tag`` (issue 2794):
+    the words naming this line when another line shares its title."""
     if verb != VERB_COMPLETE:
         # Arch 11-06 09:17: no path around xian's #2019 delete cap lives here.
         raise ValueError(f"todo_line_pick arms complete only, not {verb!r}")
     if not session_id or offer_service is None or len(rows) < 2:
         return None
     text = rows[0].text
-    question = render_group_line_question(verb, text, len(rows))
+    question = render_group_line_question(verb, text, len(rows), tag)
     offer_service.set_pending_offer(
         session_id,
-        _offer(verb, [str(t.id) for t in rows], text, noun, principal, original_message, question),
+        _offer(
+            verb,
+            [str(t.id) for t in rows],
+            text,
+            noun,
+            principal,
+            original_message,
+            question,
+            tag=tag,
+        ),
         user_id=principal,
     )
     logger.info("todo_group_line_armed", session_id=session_id, verb=verb, copies=len(rows))
@@ -312,6 +337,16 @@ def none_overdue_line(text: str, noun: str) -> str:
     return f'None of your "{text}" {noun_plural(noun)} is overdue.'
 
 
+def none_overdue_on_named_line(text: str, count: int, tag: str) -> str:
+    """Issue 2794 (CXO 2026-12-24, 01MAMYHAPA), verbatim: when another line shares the
+    title, "none of your … to-dos is overdue" can be false, so the sentence names the
+    line asked about and then asks again: ``Neither of the 2 "review prs" (no due date)
+    is overdue. Complete one, or both?`` / ``None of the 3 "review prs" (due Dec 26) is
+    overdue. Complete one, or all 3?``"""
+    lead = "Neither" if count == 2 else "None"
+    return f'{lead} of the {count} "{text}" ({tag}) is overdue. {_one_or_all_question(count)}'
+
+
 async def _overdue_answer(
     payload: Dict[str, Any],
     ids: List[str],
@@ -375,7 +410,10 @@ async def _overdue_answer(
 
         from services.intent_service.todo_handlers import one_copy_result
 
-        due = due_short(due_day_of(getattr(row, "due_date", None), user_zone or _tz.utc))
+        due = due_short(
+            due_day_of(getattr(row, "due_date", None), user_zone or _tz.utc),
+            user_today.year if user_today is not None else None,
+        )
         logger.info("todo_group_line_overdue_completed", session_id=session_id)
         return {
             "message": one_copy_result(VERB_COMPLETE, text, len(rows) - 1, due=due),
@@ -419,8 +457,13 @@ async def _overdue_answer(
             "requires_clarification": True,
         }
     logger.info("todo_group_line_none_overdue", session_id=session_id)
+    tag = payload.get("line_tag") or ""
     return {
-        "message": f"{none_overdue_line(text, noun)}\n\n{question}",
+        "message": (
+            none_overdue_on_named_line(text, len(ids), tag)
+            if tag
+            else f"{none_overdue_line(text, noun)}\n\n{question}"
+        ),
         "intent_data": {**data, GROUP_LINE_PENDING_FLAG: True, "none_overdue": True},
         "requires_clarification": True,
     }

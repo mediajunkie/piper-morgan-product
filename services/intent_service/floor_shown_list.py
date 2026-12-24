@@ -131,7 +131,9 @@ async def build_shown_list_view(
     ids = [str(i) for i in (getattr(shown, "ids", None) or [])]
     if not ids:
         return None
-    rows = await TodoManagementService().list_todos(
+    from services.intent_service.person_day_todos import PersonDayTodoService
+
+    rows = await PersonDayTodoService(TodoManagementService()).list_todos(
         user_id=UUID(str(user_id)), include_completed=True
     )
     user_today, user_zone = await _resolve_user_today(str(user_id))

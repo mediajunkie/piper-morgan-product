@@ -384,9 +384,10 @@
       return;
     }
     const rows = data.todos.map(todo => {
+      const due = todo.due ? ` (${escapeHtml(todo.due)})` : '';
       const repeat = todo.repeat > 1 ? ` (×${Number(todo.repeat)})` : '';
       const priority = todo.priority ? ` (${escapeHtml(todo.priority)})` : '';
-      return `<li class="project-todo">${escapeHtml(todo.text)}${repeat}${priority}</li>`;
+      return `<li class="project-todo">${escapeHtml(todo.text)}${due}${repeat}${priority}</li>`;
     }).join('');
     const capLine = data.cap_line
       ? `<p class="project-todos-cap">${escapeHtml(data.cap_line)}</p>`
