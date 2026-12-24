@@ -1,9 +1,31 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 06:03 PST",
+ "as_of": "2026-12-24 06:29 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-sprint-5-approve",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "PPM",
+   "type": "approve",
+   "essence": "Approve the sprint 5 plan (Fri 12-25 to Thu 01-07)?",
+   "hover": "Main work: the documents pass, in the order you set on 12-06.",
+   "why": {
+    "reason": "due",
+    "calm": false,
+    "text": "Sprint 5 opens Fri 12-25"
+   },
+   "briefing": "First come faults people hit on beta and one privacy check, then the documents pass. PPM says the full plan doesn't fit two holiday weeks. Expected done by 01-07: the beta faults, the first two parts of the documents pass, narrower agent permissions, and the phone and tablet inventory. Expected to drop: local search indexing, export's second step, and the extras. Your yes also starts linking documents to projects and chats, and moves self-hosting and account deletion to sprint 6. Without it, only work you've already agreed starts. Exec recommends yes.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-5-draft-2026-12-07.md",
+   "ctxlabel": "The plan (GitHub)",
+   "ask": {
+    "what": "Sprint 5 runs as PPM's 12-24 plan says."
+   },
+   "effort": "minutes",
+   "rank": 1
+  },
   {
    "id": "pm-second-opinions-prose",
    "project": "Piper",
@@ -24,7 +46,7 @@
     "done": "My prose is in"
    },
    "effort": "writing",
-   "rank": 1
+   "rank": 2
   },
   {
    "id": "pm-export-slide",
@@ -37,9 +59,9 @@
    "why": {
     "reason": "due",
     "calm": false,
-    "text": "Sprint 4 ends Thu 12-24; asked since Wed morning"
+    "text": "Sprint 4 ends Thu 12-24; asked since Wed 12-23"
    },
-   "briefing": "Step 1 is done. Step 2 waits on the counts run, then two rulings and one more change. You said on 12-10 that export is the first to slide. If it slides, PPM moves it to sprint 5. If you rush it, the team drops other work on Thursday for a goal PPM and Exec both expect to miss. Exec recommends letting it slide.",
+   "briefing": "Step 1 is done. Step 2 waits on the counts run, then two rulings and one more change. You said on 12-10 that export is the first to slide. If it slides, it moves to sprint 5, but PPM expects it to drop there too, so it will probably finish later. If you rush it, the team drops other work on Thursday for a goal PPM and Exec both expect to miss. Exec recommends letting it slide.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2159",
    "ctxlabel": "The issue (GitHub)",
    "ask": {
@@ -54,7 +76,7 @@
     ]
    },
    "effort": "click",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-counts-sitting",
@@ -76,7 +98,7 @@
     "done": "Output pasted to Exec"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-2600-private-repo",
@@ -98,7 +120,7 @@
     "done": "The repo exists"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-invitation-sent",
@@ -120,7 +142,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-router-context",
@@ -142,7 +164,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2473-looks-2",
@@ -165,7 +187,7 @@
     "placeholder": "1: …\n2: …\n3: …"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-2533-vpn",
@@ -176,9 +198,9 @@
    "essence": "Test sharing a self-hosted copy over a VPN (2533)",
    "hover": "About 30 minutes, with your computer, one more device and a throwaway Tailscale account.",
    "why": {
-    "reason": "overdue",
+    "reason": "waiting",
     "calm": false,
-    "text": "Since Sat 12-05 (18 days)"
+    "text": "PPM proposes self-hosting for sprint 6, so there's no rush"
    },
    "briefing": "It tests the claim that a self-hoster can let a few people in. Tell Exec 'ready for 2533' first, so Docs is at the keyboard, then follow Part 2 of the run card. Stop if anything on screen differs from the card. Turning on HTTPS puts machine names on a public log for good, which is why the account is a throwaway.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md",
@@ -187,7 +209,7 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-projects-vision",
@@ -210,7 +232,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-2439-write",
@@ -232,7 +254,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-2683-chat-turn",
@@ -255,7 +277,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-2572-usage-look",
@@ -278,7 +300,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 12
+   "rank": 13
   },
   {
    "id": "pm-slack-secret-names",
@@ -301,7 +323,7 @@
     "placeholder": "SLACK_APP_TOKEN yes or no; SLACK_SIGNING_SECRET yes or no"
    },
    "effort": "minutes",
-   "rank": 13
+   "rank": 14
   },
   {
    "id": "pm-mcp-deploy",
@@ -323,7 +345,7 @@
     "done": "The deploy ran"
    },
    "effort": "minutes",
-   "rank": 14
+   "rank": 15
   },
   {
    "id": "pm-2577-rollback-settings",
@@ -345,7 +367,7 @@
     "done": "Settings saved"
    },
    "effort": "sitting",
-   "rank": 15
+   "rank": 16
   },
   {
    "id": "pm-release-tag-rule",
@@ -367,7 +389,7 @@
     "done": "The rule is saved"
    },
    "effort": "minutes",
-   "rank": 16
+   "rank": 17
   },
   {
    "id": "pm-openai-sitting",
@@ -389,7 +411,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 17
+   "rank": 18
   },
   {
    "id": "pm-2468-sitting",
@@ -411,7 +433,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 18
+   "rank": 19
   },
   {
    "id": "pm-2703-hand-counts",
@@ -440,7 +462,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 19
+   "rank": 20
   },
   {
    "id": "pm-posture-paper",
@@ -462,7 +484,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 20
+   "rank": 21
   },
   {
    "id": "pm-2608-read",
@@ -484,7 +506,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 21
+   "rank": 22
   },
   {
    "id": "pm-2611-web-allow-line",
@@ -506,7 +528,7 @@
     "done": "The line is gone"
    },
    "effort": "minutes",
-   "rank": 22
+   "rank": 23
   }
  ]
 }
