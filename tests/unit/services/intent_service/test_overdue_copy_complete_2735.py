@@ -26,7 +26,7 @@ from services.intent_service.workflow_entries import register_default_workflows
 _USER = "3f7b8a52-2735-4c00-9e00-000000002736"
 _LATER = datetime(2099, 1, 1, tzinfo=timezone.utc)
 _SAME_DAY = 'Mark one of your 2 overdue "call mom" to-dos as done? (yes/no)'
-_DONE_DATED = "Nice - I've marked 'call mom' (due Dec 19) as done. Good progress!"
+_DONE_DATED = "Nice - I've marked 'call mom' (due Dec 19, 2020) as done. Good progress!"
 _NUMBER_ONLY = "Say the number, or 'never mind' to leave them alone."
 
 
@@ -90,9 +90,23 @@ def _armed(service, state):
     return service.workflow_offer_service.peek_pending_offer(state["sid"], _USER)
 
 
+_OVERDUE_LINES = (
+    "(1) call mom (overdue, was due Thu, Dec 17, 2020)\n"
+    "\n"
+    "(3) call mom (overdue, was due Sat, Dec 19, 2020)\n"
+    "\n"
+    "Say the number, or 'never mind' to leave them alone."
+)
+
+
 async def _pick(service, state):
+    """The pick every test starts from: one line per title and due date (issue 2794),
+    no two lines equal, nothing completed yet."""
     pick = await _turn(service, state, "complete the call mom todo")
-    assert "call mom (×4)" in pick.message and "call mom tomorrow (×2)" in pick.message
+    shown = [ln.split(". ", 1)[1] for ln in pick.message.split("\n") if ln[:1].isdigit()]
+    assert len(shown) >= 2 and len(set(shown)) == len(shown)
+    assert any(ln.startswith("call mom (") for ln in shown)
+    assert any(ln.startswith("call mom tomorrow (") for ln in shown)
     assert state["completed"] == []
     return pick
 
@@ -219,11 +233,12 @@ async def test_overdue_copies_on_different_days_ask_a_pick_and_the_number_comple
     service = _service()
     await _pick(service, state)
     ask = await _turn(service, state, "the overdue one")
-    assert "1. call mom (due Dec 17)" in ask.message
-    assert "2. call mom (due Dec 19)" in ask.message
-    assert ask.message.endswith(_NUMBER_ONLY)
+    # Issue 2794: the two overdue rows are two dated lines, so this is 2729's pick over
+    # lines, in the list's own line words and the numbers the person saw (1 and 3);
+    # the titles are the same, so the number only (CXO 01MAMTR5S9).
+    assert ask.message == "More than one of these is overdue:\n\n" + _OVERDUE_LINES
     assert "delete" not in ask.message.lower()
-    done = await _turn(service, state, "2")
+    done = await _turn(service, state, "3")
     assert done.message == _DONE_DATED
     assert state["completed"] == [state["todos"][2].id]
 
@@ -235,9 +250,11 @@ async def test_a_number_after_the_copy_picks_re_ask_still_completes_with_the_dat
     await _pick(service, state)
     await _turn(service, state, "the overdue one")
     again = await _turn(service, state, "hmm")
-    assert "1. call mom (due Dec 17)" in again.message and again.message.endswith(_NUMBER_ONLY)
+    assert again.message == ("Still not sure which to-do you mean — you have:\n\n" + _OVERDUE_LINES)
     done = await _turn(service, state, "1")
-    assert done.message == "Nice - I've marked 'call mom' (due Dec 17) as done. Good progress!"
+    assert (
+        done.message == "Nice - I've marked 'call mom' (due Dec 17, 2020) as done. Good progress!"
+    )
     assert state["completed"] == [state["todos"][0].id]
 
 

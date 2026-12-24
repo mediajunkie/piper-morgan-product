@@ -11,13 +11,25 @@ Issue: #407 MUX-VISION-STANDUP-EXTRACT
 ADR: ADR-056 Consciousness Expression Patterns
 """
 
-from typing import Any, List, Optional
+import functools
+from contextvars import ContextVar
+from datetime import date, datetime, timedelta, timezone, tzinfo
+from typing import Any, Awaitable, Callable, List, Optional, Tuple
+
+import structlog
 
 from services.consciousness.validation import validate_mvc
 from services.domain.models import Todo
 
+logger = structlog.get_logger(__name__)
 
-def format_todo_list_conscious(todos: List[Todo], include_completed: bool = False) -> str:
+
+def format_todo_list_conscious(
+    todos: List[Todo],
+    include_completed: bool = False,
+    user_today: Optional[date] = None,
+    user_zone: Optional[tzinfo] = None,
+) -> str:
     """The "show my todos" reply: the empty-list line, or the grouped list (#2219).
 
     #2219 (CXO 10-30) replaced the narrative ("I checked your todo list - looks like
@@ -28,22 +40,136 @@ def format_todo_list_conscious(todos: List[Todo], include_completed: bool = Fals
         return _format_empty_list_conscious()
     # #2219 (CXO): "show my todos" shows the list, with identical items grouped, never
     # one sentence per repeat.
-    return format_todo_list_grouped(todos, include_completed=include_completed)
+    return format_todo_list_grouped(
+        todos, include_completed=include_completed, user_today=user_today, user_zone=user_zone
+    )
 
 
 def _todo_is_done(todo: Todo) -> bool:
     return bool(getattr(todo, "completed", False) or getattr(todo, "status", "") == "completed")
 
 
-def group_todo_lines(todos: List[Todo]) -> List[List[Todo]]:
-    """#2219: the list's LINES, one per distinct (text, done) in the list's order,
+# Issue 2794 (Arch 2026-12-24, 01MAMRQ2AT and 01MAMSH1CX): the person's today and
+# zone for THIS turn. One setter: the intent layer's to-do load
+# (``services/intent_service/person_day_todos.py``) sets it the first time a turn
+# loads a person's rows. One resetter: :func:`resets_turn_day` on the function that
+# processes a chat turn. Every place that groups or words a list line in the turn
+# reads this one value, so the lines a reply shows and the lines it records cannot
+# disagree. A read while it is unset uses UTC and logs one WARNING naming the
+# reading site, so a path that never loaded through the setter shows in the logs.
+_TURN_DAY: ContextVar[Optional[Tuple[date, tzinfo]]] = ContextVar(
+    "todo_list_turn_day", default=None
+)
+
+
+def set_turn_day(user_today: date, user_zone: tzinfo) -> None:
+    """Record the person's today and zone for the rest of this turn."""
+    _TURN_DAY.set((user_today, user_zone))
+
+
+def turn_day_is_set() -> bool:
+    return _TURN_DAY.get() is not None
+
+
+def turn_day() -> Tuple[Optional[date], Optional[tzinfo]]:
+    """``(today, zone)`` as this turn resolved them, or ``(None, None)``."""
+    held = _TURN_DAY.get()
+    return held if held is not None else (None, None)
+
+
+def resets_turn_day(turn: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[Any]]:
+    """Decorator for the function that processes one chat turn: the holder starts
+    unset and is put back in a ``finally``, so a turn that raises cannot leave one
+    person's day behind for the next turn on the same task."""
+
+    @functools.wraps(turn)
+    async def _turn(*args: Any, **kwargs: Any) -> Any:
+        token = _TURN_DAY.set(None)
+        try:
+            return await turn(*args, **kwargs)
+        finally:
+            _TURN_DAY.reset(token)
+
+    return _turn
+
+
+def _zone_for(site: str) -> tzinfo:
+    """This turn's zone for a dated row, or UTC with a WARNING that names only the
+    reading site (no title, no date, no person)."""
+    zone = turn_day()[1]
+    if zone is None:
+        logger.warning("todo_list_turn_day_unset", site=site)
+        return timezone.utc
+    return zone
+
+
+def due_day(todo: Any, user_zone: Optional[tzinfo] = None, site: str = "due_day") -> Optional[date]:
+    """Issue 2794: the calendar day a list line shows for a to-do, or ``None`` for an
+    undated one. The person's own day (``due_day_of``, issue 2722): the zone given,
+    else this turn's (:func:`turn_day`), else UTC. This is the ONE source for both the line's words (:func:`due_tag`) and
+    the list's grouping (:func:`group_todo_lines`), so two rows are one line exactly
+    when a person would see the same title and the same date (Arch 2026-12-24,
+    01MAMP7NZ2)."""
+    from services.intent_service.temporal_utils import due_day_of
+
+    due = getattr(todo, "due_date", None)
+    if not isinstance(due, datetime):
+        return None
+    return due_day_of(due, user_zone or _zone_for(site))
+
+
+def short_date(day: date, this_year: Optional[int] = None) -> str:
+    """``Thu, Dec 24`` (CXO, issue 2794), with the year only when it is not the year
+    on the person's clock (the rule ``said_date`` follows, issue 2524)."""
+    said = f"{day:%a}, {day:%b} {day.day}"
+    if this_year is not None and day.year != this_year:
+        said = f"{said}, {day.year}"
+    return said
+
+
+def due_tag(
+    todo: Any, user_today: Optional[date] = None, user_zone: Optional[tzinfo] = None
+) -> str:
+    """Issue 2794 (CXO acceptance rows 1, 2 and 6): the due date after a list line's
+    title, or nothing for an undated to-do. ``(due today)``, ``(due tomorrow)``,
+    ``(due Thu, Dec 24)``, ``(overdue, was due Mon, Dec 21)``. The day is
+    :func:`due_day`'s. A done to-do is never called overdue (CXO: the date is a
+    record). A dated to-do ALWAYS gets a tag, so two lines that differ only by date
+    never read the same: when the person's today is not known, the plain date with
+    its year and no relative word."""
+    day = due_day(todo, user_zone, site="due_tag")
+    if day is None:
+        return ""
+    if user_today is None:
+        user_today = turn_day()[0]
+    if user_today is None:
+        return f" (due {short_date(day)}, {day.year})"
+    said = short_date(day, user_today.year)
+    if _todo_is_done(todo):
+        return f" (due {said})"
+    if day < user_today:
+        return f" (overdue, was due {said})"
+    if day == user_today:
+        return " (due today)"
+    if day == user_today + timedelta(days=1):
+        return " (due tomorrow)"
+    return f" (due {said})"
+
+
+def group_todo_lines(todos: List[Todo], user_zone: Optional[tzinfo] = None) -> List[List[Todo]]:
+    """#2219: the list's LINES, one per distinct (text, done, due) in the list's order,
     each holding every copy in list order. The reply numbers these lines and
     ``handle_list_todos`` records them (CXO 11-06 07:35: numbers count lines, not
-    copies), so the render and the ordinals read one grouping."""
+    copies), so the render and the ordinals read one grouping.
+
+    Issue 2794 (CXO acceptance row 3): rows are one line only when the title AND the
+    due date a person would see are the same (:func:`due_day`, in ``user_zone``); no
+    line hides a date by grouping, and no two lines show the same title and date.
+    Every caller that numbers or records lines passes the same zone the render uses."""
     groups: List[List[Todo]] = []
     index: dict = {}
     for todo in todos:
-        key = (todo.text, _todo_is_done(todo))
+        key = (todo.text, _todo_is_done(todo), due_day(todo, user_zone, site="group_todo_lines"))
         if key not in index:
             index[key] = len(groups)
             groups.append([])
@@ -52,15 +178,21 @@ def group_todo_lines(todos: List[Todo]) -> List[List[Todo]]:
 
 
 def format_todo_list_grouped(
-    todos: List[Todo], include_completed: bool = False, header: Optional[str] = None
+    todos: List[Todo],
+    include_completed: bool = False,
+    header: Optional[str] = None,
+    user_today: Optional[date] = None,
+    user_zone: Optional[tzinfo] = None,
 ) -> str:
     """#2219 (CXO 10-30): the list itself. ``You have 13 open todos. Here they are:``,
     then one line per distinct item in the list's order (priority, then oldest first),
     repeats grouped as ``review prs (×3)``. An item keeps its priority note; a done one
     says so. One line shown reads ``Here it is:`` (CXO 11-06 07:23). The lines are
     numbered, done lines too (CXO 11-06 07:35), so "the first one" can name a line.
-    ``header`` (#2301): another first line over the same numbered lines."""
-    groups = group_todo_lines(todos)
+    ``header`` (#2301): another first line over the same numbered lines.
+    Issue 2794: a dated line says its date after the title (:func:`due_tag`), in the
+    person's own day, given ``user_today`` and ``user_zone``."""
+    groups = group_todo_lines(todos, user_zone)
     open_count = sum(1 for t in todos if not _todo_is_done(t))
     done_count = len(todos) - open_count
     noun = "to-do" if open_count == 1 else "to-dos"  # issue 2655: the shown word
@@ -73,7 +205,7 @@ def format_todo_list_grouped(
     lines = [header if header is not None else count_header]
     for number, group in enumerate(groups, 1):
         first = group[0]
-        line = f"{number}. {first.text}"
+        line = f"{number}. {first.text}{due_tag(first, user_today, user_zone)}"
         if len(group) > 1:
             line += f" (×{len(group)})"
         if first.priority == "urgent":

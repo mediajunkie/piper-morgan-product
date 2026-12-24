@@ -91,6 +91,42 @@ describe('#2455 project page: Open todos', () => {
     expect(container().textContent).not.toContain(COULD_NOT_CHECK);
   });
 
+  test('2794: a dated row shows its date after the title, before the repeat and the priority', async () => {
+    const page = loadPage();
+    respond(200, {
+      todos: [
+        { text: 'call mom', due: 'overdue, was due Mon, Dec 21', repeat: 1, priority: null },
+        { text: 'call mom', due: 'due Sat, Dec 26', repeat: 3, priority: 'urgent' },
+        { text: 'call mom', due: null, repeat: 1, priority: null },
+        { text: 'old shape, no due key', repeat: 1, priority: null },
+      ],
+      count: 4,
+      cap_line: null,
+    });
+    await page.loadProjectTodos();
+    const rows = [...container().querySelectorAll('li.project-todo')].map((li) => li.textContent);
+    expect(rows).toEqual([
+      'call mom (overdue, was due Mon, Dec 21)',
+      'call mom (due Sat, Dec 26) (×3) (urgent)',
+      'call mom',
+      'old shape, no due key',
+    ]);
+    // Arch's pin: no two rendered rows are equal.
+    expect(new Set(rows).size).toBe(rows.length);
+  });
+
+  test('2794: the due words are escaped', async () => {
+    const page = loadPage();
+    respond(200, {
+      todos: [{ text: 'x', due: '<b>due</b>', repeat: 1, priority: null }],
+      count: 1,
+      cap_line: null,
+    });
+    await page.loadProjectTodos();
+    expect(container().querySelector('li.project-todo b')).toBeNull();
+    expect(container().querySelector('li.project-todo').textContent).toBe('x (<b>due</b>)');
+  });
+
   test('rows keep the order given, with repeats and the priority note', async () => {
     const page = loadPage();
     respond(200, {

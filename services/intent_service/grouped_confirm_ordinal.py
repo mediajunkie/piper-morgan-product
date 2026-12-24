@@ -238,7 +238,7 @@ async def _due_words_if_copies_differ(
     except Exception as e:  # silent-ok: logged; the date words are optional, the bind is by id
         logger.warning("grouped_confirm_ordinal_due_read_failed", error_type=type(e).__name__)
         return ""
-    _, zone = await answer_day(user_id, noun)
+    today, zone = await answer_day(user_id, noun)
     by_id = {str(t.id): t for t in todos or []}
     days = {
         i: due_day_of(getattr(by_id[i], "due_date", None), zone or timezone.utc)
@@ -247,7 +247,7 @@ async def _due_words_if_copies_differ(
     }
     if len(set(days.values())) < 2 or days.get(target_id) is None:
         return ""
-    return due_short(days[target_id])
+    return due_short(days[target_id], today.year if today is not None else None)
 
 
 async def handle_grouped_confirm_ordinal_turn(

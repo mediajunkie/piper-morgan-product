@@ -457,10 +457,29 @@ def _shown_lines(shown: Any, todos: List[Any]) -> List[List[Any]]:
     return [line for line in lines if line]
 
 
+def _due_tag_of_iso(due_iso: Optional[str]) -> str:
+    """Issue 2794: a pick line's due words from the date the pick stored (``_due_iso``),
+    in the list's own form (``due_tag``); nothing for no date or an unreadable one."""
+    from datetime import datetime
+    from types import SimpleNamespace
+
+    from services.consciousness.todo_consciousness import due_tag
+
+    if not due_iso:
+        return ""
+    try:
+        return due_tag(SimpleNamespace(due_date=datetime.fromisoformat(str(due_iso))))
+    except ValueError:
+        return ""
+
+
 def _line_display(line: List[Any]) -> str:
-    """A pick line as the list showed it (CXO 11-06): the count and the chip."""
+    """A pick line as the list showed it (CXO 11-06): the count and the chip.
+    Issue 2794 (CXO row 4): and its due date, after the title, as the list says it."""
+    from services.consciousness.todo_consciousness import due_tag
+
     first = line[0]
-    text = first.text + (f" (×{len(line)})" if len(line) > 1 else "")
+    text = first.text + due_tag(first) + (f" (×{len(line)})" if len(line) > 1 else "")
     if getattr(first, "priority", None) == "urgent":
         text += " (urgent)"
     elif getattr(first, "priority", None) == "high":
@@ -490,6 +509,16 @@ def hidden_rows_paragraph(hidden: int) -> str:
     from services.intent_service.reminder_copy import overflow_line
 
     return "\n" + overflow_line(hidden) if hidden > 0 else ""
+
+
+def same_title_tail(titles: Any) -> Optional[str]:
+    """Issue 2794 (CXO 2026-12-24, 01MAMTR5S9): when every line in a pick has the same
+    title, the name cannot answer it, so the tail offers the number only (2735's
+    words). None otherwise: the pick's ordinary tail stands."""
+    from services.intent_service.overdue_copy_narrowing import NUMBER_ONLY_TAIL
+
+    titles = list(titles or [])
+    return NUMBER_ONLY_TAIL if len(titles) > 1 and len(set(titles)) == 1 else None
 
 
 def render_pick_question(
@@ -643,7 +672,7 @@ async def arm_delete_pick(
         due = [_due_iso(line[0], noun) for line in lines]
         copies = [len(line) for line in lines]
         display = [_line_display(line) for line in lines]
-        question = render_pick_question(noun, display)
+        question = render_pick_question(noun, display, tail=same_title_tail(texts))
         offer_service.set_pending_offer(
             session_id,
             _pick_offer(
@@ -764,7 +793,13 @@ def _arm_line_pick(
 
     noun = conversation_noun(message, _last_list_kind(session_id, principal or todo_user_id))
     display = [_line_display(line) for line in lines]
-    question = render_pick_question(noun, display, verb=verb, labels=labels)
+    question = render_pick_question(
+        noun,
+        display,
+        verb=verb,
+        labels=labels,
+        tail=same_title_tail([line[0].text for line in lines]),
+    )
     offer_service.set_pending_offer(
         session_id,
         _pick_offer(
@@ -891,17 +926,20 @@ def capped_pick_question(
     copies: Optional[Sequence[int]] = None,
     labels: Optional[Sequence[int]] = None,
     hidden: int = 0,
+    dues: Optional[Sequence[str]] = None,
 ) -> str:
-    """#2318, CXO 11-07 verbatim: the cap's armed question. The lines are as
+    """#2318, CXO 11-07 verbatim: the cap's armed question. ``dues`` (issue 2794): each
+    to-do line's due words as the list says them, after the title. The lines are as
     ``delete_cap.capped_delete_reply`` shows them, numbered with ``labels`` (the numbers
     the person saw; 1..N when ``None``), then CXO's armed tail. Armed by
     :func:`arm_capped_delete_pick` (the #1730 rule: the asking module arms)."""
     counts = list(copies) if copies is not None else [1] * len(texts)
     numbers = list(labels) if labels else list(range(1, len(texts) + 1))
+    tags = list(dues) if dues is not None else [""] * len(texts)
     head = f"I can delete one {_word(noun)} at a time for now. You asked about these:"
     items, sep = numbered_pick_lines(  # issue 2736: kept numbers stay visible
         numbers,
-        [f'"{text}"' + (f" (×{c})" if c > 1 else "") for text, c in zip(texts, counts)],
+        [f'"{text}"{d}' + (f" (×{c})" if c > 1 else "") for text, c, d in zip(texts, counts, tags)],
     )
     # Blank line before the tail (#2002), as in the unarmed form.
     return (
@@ -943,7 +981,14 @@ def arm_capped_delete_pick(
     ids, texts, due_iso, copies = ids[:_rows], texts[:_rows], due_iso[:_rows], copies[:_rows]
     line_ids = line_ids[:_rows] if line_ids else line_ids
     labels = labels[:_rows] if labels else labels
-    question = capped_pick_question(texts, noun, copies=copies, labels=labels, hidden=hidden)
+    question = capped_pick_question(
+        texts,
+        noun,
+        copies=copies,
+        labels=labels,
+        hidden=hidden,
+        dues=None if noun == "reminder" else [_due_tag_of_iso(d) for d in due_iso],
+    )
     offer_service.set_pending_offer(
         session_id,
         _pick_offer(
@@ -1077,8 +1122,9 @@ async def handle_delete_todo_pick_turn(
 
     claimed = PreClassifier.pre_classify(text)
     if claimed is not None and claimed.action in _PLEASANTRY_ACTIONS:
+        _tail = same_title_tail(texts)  # issue 2794 (CXO): one title, so the number only
         question = pending_offer.get("question") or render_pick_question(
-            noun, shown_texts, 0, verb=verb, labels=labels, hidden=hidden
+            noun, shown_texts, 0, verb=verb, labels=labels, hidden=hidden, tail=_tail
         )
         intent_service.workflow_offer_service.set_pending_offer(
             session_id,
@@ -1126,7 +1172,7 @@ async def handle_delete_todo_pick_turn(
     from services.intent_service.reminder_clear import _asks_for_overdue as _asks_overdue
 
     kept_due_words = payload.get(PICK_DUE_WORDS_KEY) or None
-    kept_tail = NUMBER_ONLY_TAIL if kept_due_words else None
+    kept_tail = NUMBER_ONLY_TAIL if kept_due_words else same_title_tail(texts)
 
     if _asks_overdue(text):
         narrowed = await narrow_overdue_copies(
@@ -1691,6 +1737,7 @@ def _arm_overdue_subset_pick(
         verb=verb,
         labels=sub_labels,
         overdue_subset=True,
+        tail=same_title_tail(sub_texts),
     )
     intent_service.workflow_offer_service.set_pending_offer(
         session_id,
@@ -1955,17 +2002,29 @@ async def _arm_bound_delete(
     if copies > 1:
         # #2219 (CXO 11-06 08:30): one copy of a grouped line says the count; the
         # #2019 cap holds, so the confirm deletes exactly this one row.
+        # Issue 2794 (CXO): the plain grouped question says the line's date when
+        # another open row has this title on another line. A question passed in (the
+        # overdue form) already says its date; the result line needs it either way.
         from services.intent_service.todo_handlers import (
             grouped_delete_confirm_question,
             grouped_delete_decline_line,
+            shared_title_due,
         )
 
+        line_due = shared_title_due(row, todos, copy_ids)
         if decline is None:
             # Issue 2761: every grouped question carries its own decline. The plain
-            # question's is built here; the overdue form's comes in with its question.
-            decline = grouped_delete_decline_line(row.text, copies, copy)
-        question = question or grouped_delete_confirm_question(row.text, copies, copy)
+            # question's is built here (with the question's date, issue 2794); the
+            # overdue form's comes in with its question.
+            decline = grouped_delete_decline_line(row.text, copies, copy, line_due)
+        question = question or grouped_delete_confirm_question(row.text, copies, copy, line_due)
     else:
+        if not due and noun != "reminder":
+            # Issue 2794: a single dated row whose title another line shares says its
+            # date, however it was named (a number here; "the overdue one" in 2735).
+            from services.intent_service.todo_handlers import shared_title_one_row_due
+
+            due = shared_title_one_row_due(row, todos)
         question = (
             delete_confirm_question(row.text, copy, due=due)
             if due
@@ -1982,6 +2041,8 @@ async def _arm_bound_delete(
         )
 
         intent.context[RESOLVED_TODO_CONTEXT_KEY]["copies"] = copies
+        if line_due:
+            intent.context[RESOLVED_TODO_CONTEXT_KEY]["line_due"] = line_due
         if copy_ids and len(copy_ids) > 1:
             intent.context[RESOLVED_TODO_CONTEXT_KEY][GROUP_COPY_IDS_KEY] = [
                 str(i) for i in copy_ids
@@ -2055,6 +2116,7 @@ async def _complete_bound(
             "intent_data": {**data, "pick_target_gone": True},
         }
     if len(rows) > 1:
+        from services.intent_service.todo_handlers import shared_title_line_tag
         from services.intent_service.todo_line_pick import (
             GROUP_LINE_PENDING_FLAG,
             arm_group_line_question,
@@ -2068,6 +2130,8 @@ async def _complete_bound(
             session_id,
             intent_service.workflow_offer_service,
             principal,
+            # Issue 2794: name the line when another open row has this title elsewhere.
+            tag=shared_title_line_tag(rows[0], todos, [t.id for t in rows]),
         )
         if question is None:  # nothing could pop an answer: change nothing (todo_handlers' words)
             return {
@@ -2125,7 +2189,11 @@ async def run_clarify_delete_todo_pick_workflow(
         0,
         verb=verb,
         labels=payload.get("pick_labels"),
-        tail=NUMBER_ONLY_TAIL if payload.get("pick_due_words") else None,
+        tail=(
+            NUMBER_ONLY_TAIL
+            if payload.get("pick_due_words")
+            else same_title_tail(payload.get("pick_texts"))
+        ),
         hidden=int(payload.get("pick_hidden") or 0),  # issue 2744
     )
     intent_service.workflow_offer_service.set_pending_offer(
