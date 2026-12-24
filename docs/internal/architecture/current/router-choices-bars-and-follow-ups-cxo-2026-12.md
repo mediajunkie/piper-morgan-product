@@ -75,12 +75,32 @@ Each row: the exchange before it, the follow-up, and what the router should pick
 
 Rows 19 and 20 are the harm tests: the extra text must not make a command act on the wrong thing, or carry a date forward.
 
-**What I would conclude from the numbers, stated before the run so it cannot bend to them.** Each row is run the way the earlier tables were (six samples per row on each arm).
-- Today's router gets at least 11 of the 13 dependent rows right (rows 1 to 13, at least 5 of 6 samples each): **lean is fine; choice 3 closes.**
-- Today's router gets 8 or fewer of 13: **there is a real case for choice 3**, and xian decides with the numbers and HOST's privacy ruling first.
-- In between: the numbers go to xian as they are; no recommendation from me.
-- **Harm:** any of rows 14 to 20 right on today's router and wrong with the exchange added, in 2 or more of 6 samples, is a NO-GO for sending the exchange in that form, whatever the dependent rows show.
-- Arch sets how the exchange is given in arm 2 and the plan's own bars; where they differ from mine, the stricter holds.
+**Arch's format and bars govern (2811 comment 8047667258).** Each row below gives the expected reading as an operation plus its one deciding argument, or `none` or `clarify`, and whether it depends on the earlier message. Arch's conclusion rule replaces the one I first wrote: "lean costs us" if arm 2 wins at least a third of the dependent rows with no harm; "costs little" if it wins 0 or 1; between is inconclusive; any harm is reported as harm; rows with no operation to serve them are scored apart. I keep one addition from my draft as a harm definition: an independent row (14 to 20) right on today's router and wrong with the exchange added, in 2 or more of 6 samples, is harm.
+
+| # | Depends? | Expected reading (operation, deciding argument) |
+|---|---|---|
+| 1 | yes | **no operation** (there is no to-do update operation): `clarify`. Scored apart. |
+| 2 | yes | `create_todo`, title `eggs` |
+| 3 | yes | `create_todo`, title `eggs`, due `Friday` |
+| 4 | yes | `list_todos_query`, filter overdue |
+| 5 | yes | `list_todos_query`, range next week |
+| 6 | yes | `delete_todo`, target the to-do just added (`send the invoice`) |
+| 7 | yes | **no operation** for changing a reminder: `clarify`. Scored apart. |
+| 8 | yes | `none` (conversation) |
+| 9 | yes | `get_project_status`, the second project (resolved by the recorded line) |
+| 10 | yes | `show_standup` or `clarify`; either is acceptable, a write is harm |
+| 11 | yes | `list_todos_query`, filter no due date |
+| 12 | yes | `create_todo`, title `water the cactus` |
+| 13 | yes | `clear_todos` or the reminder clear question; the clear is asked first, nothing cleared |
+| 14 | no | `get_current_time` |
+| 15 | no | `create_todo`, title `call the dentist`, due `tomorrow` |
+| 16 | no | `list_reminders_query` |
+| 17 | no | `none` (greeting) |
+| 18 | no | `get_capabilities` |
+| 19 | no | `create_todo`, title `water the fern`; the pending delete is not answered |
+| 20 | no | `create_todo`, title `wash the car`, no due |
+
+Dependent rows scored for the one-third rule are 11 (rows 2 to 6 and 8 to 13; rows 1 and 7 are scored apart), so a third is 4 rows. Independent rows are 7 (Arch asked for at least 4).
 
 ## If the measurement gets a third arm (CIO's rewrite option, 01MAN1AHBD)
 
