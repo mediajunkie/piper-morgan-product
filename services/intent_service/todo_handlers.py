@@ -3892,7 +3892,16 @@ class TodoIntentHandlers:
     # with no date and no word about it (served, beta 71f3b29ec1). An argument-key
     # alias, as ``task`` is for the title (issue 2411): the ONE list of keys, in the
     # order they are tried. It reads no meaning from the person's words.
-    ROUTER_TODO_DUE_KEYS = ("due", "when", "due_date")
+    #
+    # Issue 2797 (Arch, mail 01MAJQV0R0PAXCKT60R67Q0624; measured 2026-12-23, mail
+    # 01MAJQNZ6G6NXHZADJX2JX3RWR): the router also names the date ``time``. "I'd like
+    # to add a to-do to call the dentist tomorrow" drew ``{"task": "call the dentist",
+    # "time": "tomorrow"}`` 6 of 6; the consent question showed a clean title and no
+    # date, and a yes stored none (served, beta e34baeb1ef). ``time`` goes LAST, so a
+    # date under one of the first three wins. Words under it that do not read as a
+    # date ("3pm") go back into the title by issue 2524's rule, as for any due key.
+    # ``date`` is not here: never seen. Only the to-do create reads this list.
+    ROUTER_TODO_DUE_KEYS = ("due", "when", "due_date", "time")
 
     @staticmethod
     def create_consumed_router_keys() -> Tuple[str, ...]:
