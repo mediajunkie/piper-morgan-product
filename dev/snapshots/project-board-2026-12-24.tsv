@@ -1210,7 +1210,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1388	CLOSED	MVP	Beta Blockers - Hard Gates Only	Issue-list reads ignore an explicitly-named repo — default repo wins (read-path sibling of the #1220 slot-fill fix)	beta:correctness-bugs		COMPLETED
 1389	CLOSED	Ongoing	FLYWHEEL - Process improvement	Blog sort: three structural problems with blog-first pubDate ordering	bug		COMPLETED
 1390	CLOSED	MVP	Beta Blockers - Hard Gates Only	Usage-cap concurrency gauge: unauthenticated scanner IPs exhaust the 10-session cap, denying authenticated users (found live on beta.pipermorgan.ai)	beta:correctness-bugs		COMPLETED
-1391	OPEN	Ongoing	FLYWHEEL - Process improvement	Admin editing interface: resume pipermorgan.ai/admin for canonical-doc lookup, in-browser edit, git commit-back			
+1391	OPEN	Ongoing	FLYWHEEL - Process improvement	Admin editing interface: resume pipermorgan.ai/admin for canonical-doc lookup, in-browser edit, git commit-back	owner:web		
 1392	CLOSED	Ongoing	FLYWHEEL - Process improvement	Blog audit: fix 2 metadata-in-title posts, 3 double-hero-image posts; establish calendar-canonical generation			COMPLETED
 1393	CLOSED	MVP	Beta Blockers - Hard Gates Only	Floor reply leaked raw '[Available context] (none)' scaffolding header to the user (seen live on beta, #1386 Scenario B turn 1)	beta:correctness-bugs		COMPLETED
 1394	CLOSED	MVP	Beta Blockers - Hard Gates Only	Session continuity gap: prior turns never reach context on the chat path — 'change the title' misroutes to Notion, 'what did we create' finds nothing (IDENTICAL alpha+beta; #1386 Scenario B blocker)	beta:correctness-bugs,priority: high		COMPLETED
@@ -2433,7 +2433,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2636	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Follow-up to 2632: read the remaining listed template lines one by one	owner:lead		COMPLETED
 2638	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Slack settings: a failed channel load shows a technical message instead of our own sentence	owner:lead		COMPLETED
 2639	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Templates: a per-file census of link and address writes, like the HTML one	owner:lead		COMPLETED
-2640	OPEN	Production	PROD-INFRA - Infra & Security Hardening	The log redaction filter covers more forms of a secret	owner:lead		
+2640	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	The log redaction filter covers more forms of a secret	owner:lead		COMPLETED
 2641	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Served reads waiting on a beta condition (GitHub reconnected, sharing on), carried from 2632 and 2636	owner:web		
 2642	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	App registration: bounds on the name a registering app gives itself	owner:lead		COMPLETED
 2643	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Registered apps have no limit or expiry	owner:lead		
@@ -2443,7 +2443,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2650	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	UX: asking chat to delete a conversation points to the wrong places	UX,owner:lead		COMPLETED
 2652	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	UX: delete dialogs raise a keyboard-instruction toast; "todo" spelling; long unlink heading	UX,owner:lead		COMPLETED
 2651	OPEN	Production	PROD-HONESTY - Failed Reads Say So	A person cannot see which provider or model answered a turn	owner:lead		
-2653	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Sign-in and sign-up limit: the remaining counts	owner:lead		
+2653	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Sign-in and sign-up limit: the remaining counts	owner:lead		COMPLETED
 2654	CLOSED	Production	PROD-CONVO - Conversation Reliability	'add a todo: test' is classified as a GitHub issue request (create_ticket 6 of 6); other task text and 'to-do' go to the to-do path	owner:lead		COMPLETED
 2655	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	UX: Piper's chat replies still say "todo" where the Terms and pages say "to-do"	UX,owner:lead		COMPLETED
 2658	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	HEALTH-REVISION: /health shows the database's alembic revision id	owner:lead		COMPLETED
