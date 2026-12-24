@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-23 14:21 PST",
+ "as_of": "2026-12-24 06:03 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -485,6 +485,28 @@
    },
    "effort": "minutes",
    "rank": 21
+  },
+  {
+   "id": "pm-2611-web-allow-line",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "misc",
+   "essence": "Delete one old permission line from Web's settings (2611)",
+   "hover": "One line in a text editor. Your edits for Lead and PZ are done.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "You agreed on 12-12; your 12-13 listing still showed the line"
+   },
+   "briefing": "In ~/Development/piper-morgan-worktrees/web/.claude/settings.local.json, find the text ials.txt and delete that whole allow line (it starts Read(~/.pipe). The read is already blocked by another rule, so nothing Web does changes. HOST wants it gone because it reads as permission. If it is already gone, just mark this done.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2611",
+   "ctxlabel": "The issue (GitHub)",
+   "ask": {
+    "done": "The line is gone"
+   },
+   "effort": "minutes",
+   "rank": 22
   }
  ]
 }

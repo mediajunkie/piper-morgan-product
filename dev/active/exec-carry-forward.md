@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-23 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/23/2026-12-23-0511-exec-code-log.md` (closed). Rollup: v1690 = 1798092134-63e7. History: `git log -p -- dev/active/exec-carry-forward.md`.
+**Rewritten 12-23 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/23/2026-12-23-0511-exec-code-log.md` (closed). Rollup: v1692 = 1798121040-ae8f (12-24 06:03). Cards: 22. History: `git log -p -- dev/active/exec-carry-forward.md`.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -14,6 +14,7 @@
 - **Past its date, xian:** "Second Opinions" (docs/public/comms/drafts/the-outside-review.md) was set for Wed 12-23; still an outline at 12-23 22:01. Comms leaves the date to him and does not nudge. On his "move it", tell Comms. On his prose, Comms fact-checks and Docs publishes.
 - **Counts run (2159 and 2580): READY, with xian since 12-23 09:06.** One line on the rollup (`#counts`), served at 3eb17d45d2. His output goes to HOST only; HOST gives Lead the numbers. The 2703 and 2716 counts stay by hand in four private files.
 - **Sprint 4 ends Thu 12-24.** Goal 3 (export) will most likely miss. xian has been asked to approve the slide (rollup, cards, chat, all of 12-23); no answer yet. On his yes: decisions.log, PPM, Lead. Score 12-23 22:01: the same ten issues open, 28 of 38 closed. If the sprint closes with no word, report goal 3 as missed; moving it is still his call.
+- **Sprint 5 opens Fri 12-25 and is not ratified.** Asked PPM 12-24 06:02 (01MAM5SJM2) for a refreshed draft xian can approve the same day. When it's on main: one approve card, rollup and cards file, and tell xian. If he hasn't answered by the open, only already-ruled work starts (the documents pass, by my reading; PPM to confirm).
 - **Ship #075:** the kickoff is due Fri 12-25 (`scripts/ship-kickoff.sh --if-due`), with the portfolio refresh at that review. Re-read the calendar before asking xian for any publishing step.
 - **Beta** is on 79ea92b537 (read 12-23 22:01; eight updates on 12-23). Closed and served: 2799, 2800, 2802. 2797: a, b, the time key and the noun passed served; its date-first routing rows wait on the sprint 5 discussion. 2785 waits on the 2750 flip.
 - **D4a: xian's YES 12-22 (decisions.log).** Both carriers are NO-GO: 12 of 36, then 24 of 42 with a neighbour's date lost (Lead 01MAHXFP0Q). No third wording. PPM: 2782's fault stays on beta (01MAHXVD0P); 2776 and 2792 go ahead alone.
