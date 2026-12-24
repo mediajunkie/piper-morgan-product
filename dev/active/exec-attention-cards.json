@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 09:27 PST",
+ "as_of": "2026-12-24 10:33 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -25,50 +25,6 @@
    },
    "effort": "minutes",
    "rank": 1
-  },
-  {
-   "id": "pm-second-opinions-fixes",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Comms",
-   "type": "approve",
-   "essence": "OK the fixes to 'Second Opinions'?",
-   "hover": "Eight fact fixes and about a dozen typos.",
-   "why": {
-    "reason": "overdue",
-    "calm": false,
-    "text": "Set for Wed 12-23; your prose came in Thu 12-24"
-   },
-   "briefing": "Comms checked your draft against the logs. The eight fact fixes are written out on the rollup, under Today. The main ones: the invented rule was one promotion a day, not two, and Exec had added it; 'proud of this team' was the next evening; and the Terms line about deleting was held back, then published 12-11. Only you can say whether 'a strong independent validation' was your exact wording. If you want to change one, use discuss.",
-   "context": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
-   "ctxlabel": "The eight fixes (rollup, under Today)",
-   "ask": {
-    "what": "Comms applies the eight fact fixes and the typo fixes to 'Second Opinions'."
-   },
-   "effort": "minutes",
-   "rank": 2
-  },
-  {
-   "id": "pm-second-opinions-image",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Comms",
-   "type": "misc",
-   "essence": "Add a picture to 'Second Opinions'",
-   "hover": "With a caption and a description. The post can't publish without them.",
-   "why": {
-    "reason": "overdue",
-    "calm": false,
-    "text": "Set for Wed 12-23; your prose came in Thu 12-24"
-   },
-   "briefing": "The draft's image, caption and description are all empty. Once they're in and the fixes are settled, Comms does a last check and Docs publishes.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/public/comms/drafts/the-outside-review.md",
-   "ctxlabel": "Your draft (GitHub)",
-   "ask": {
-    "done": "The picture is in"
-   },
-   "effort": "minutes",
-   "rank": 3
   },
   {
    "id": "pm-export-slide",
@@ -98,7 +54,7 @@
     ]
    },
    "effort": "click",
-   "rank": 4
+   "rank": 2
   },
   {
    "id": "pm-counts-sitting",
@@ -120,7 +76,7 @@
     "done": "Output pasted to Exec"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 3
   },
   {
    "id": "pm-2600-private-repo",
@@ -142,7 +98,7 @@
     "done": "The repo exists"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 4
   },
   {
    "id": "pm-invitation-sent",
@@ -164,7 +120,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 7
+   "rank": 5
   },
   {
    "id": "pm-writing-page-word",
@@ -196,7 +152,7 @@
     ]
    },
    "effort": "click",
-   "rank": 8
+   "rank": 6
   },
   {
    "id": "pm-router-context",
@@ -218,7 +174,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 9
+   "rank": 7
   },
   {
    "id": "pm-2473-looks-2",
@@ -241,7 +197,7 @@
     "placeholder": "1: …\n2: …\n3: …"
    },
    "effort": "minutes",
-   "rank": 10
+   "rank": 8
   },
   {
    "id": "pm-2533-vpn",
@@ -263,7 +219,7 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 9
   },
   {
    "id": "pm-projects-vision",
@@ -286,7 +242,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 12
+   "rank": 10
   },
   {
    "id": "pm-2439-write",
@@ -308,7 +264,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 13
+   "rank": 11
   },
   {
    "id": "pm-2683-chat-turn",
@@ -331,7 +287,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 14
+   "rank": 12
   },
   {
    "id": "pm-2572-usage-look",
@@ -354,7 +310,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 15
+   "rank": 13
   },
   {
    "id": "pm-slack-secret-names",
@@ -377,7 +333,7 @@
     "placeholder": "SLACK_APP_TOKEN yes or no; SLACK_SIGNING_SECRET yes or no"
    },
    "effort": "minutes",
-   "rank": 16
+   "rank": 14
   },
   {
    "id": "pm-mcp-deploy",
@@ -399,7 +355,7 @@
     "done": "The deploy ran"
    },
    "effort": "minutes",
-   "rank": 17
+   "rank": 15
   },
   {
    "id": "pm-2577-rollback-settings",
@@ -421,7 +377,7 @@
     "done": "Settings saved"
    },
    "effort": "sitting",
-   "rank": 18
+   "rank": 16
   },
   {
    "id": "pm-release-tag-rule",
@@ -443,7 +399,7 @@
     "done": "The rule is saved"
    },
    "effort": "minutes",
-   "rank": 19
+   "rank": 17
   },
   {
    "id": "pm-openai-sitting",
@@ -465,7 +421,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 20
+   "rank": 18
   },
   {
    "id": "pm-2468-sitting",
@@ -487,7 +443,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 21
+   "rank": 19
   },
   {
    "id": "pm-2703-hand-counts",
@@ -516,7 +472,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 22
+   "rank": 20
   },
   {
    "id": "pm-posture-paper",
@@ -538,7 +494,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 23
+   "rank": 21
   },
   {
    "id": "pm-2608-read",
@@ -560,7 +516,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 24
+   "rank": 22
   },
   {
    "id": "pm-2611-web-allow-line",
@@ -582,7 +538,7 @@
     "done": "The line is gone"
    },
    "effort": "minutes",
-   "rank": 25
+   "rank": 23
   }
  ]
 }
