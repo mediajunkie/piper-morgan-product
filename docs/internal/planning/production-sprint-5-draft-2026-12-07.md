@@ -20,7 +20,8 @@
 - https://github.com/mediajunkie/piper-morgan-product/issues/2794: the to-do list shows the due date Piper just said (two served cases, the second from CXO 12-23). Small.
 - https://github.com/mediajunkie/piper-morgan-product/issues/2798: "What can you do?" says how to add, finish and remove, beside 2246, 2691 and 2694. Small, and CXO's words.
 - https://github.com/mediajunkie/piper-morgan-product/issues/2801: whether whole error text in logs can echo what a person typed, once Arch rules its scope. Privacy, so ahead of features.
-- Sizes for 2778, 2794 and 2798 are Lead's (asked today). PPM's read: 2794 and 2798 are S; 2778 rides its carrier's run.
+- **Sizes (Lead 01MAM5ZTYZ, estimates from the issues and the code, not a design; `06:09`):** 2798 is small, about 1 day. 2794 is medium, about 2 days; it can split, with the `show my to-dos` list first (about 1 day) and the pick and confirm lists second. 2778 is large and uncertain, 3 days or more, mostly measurement. It needs Arch's ruling on the lever, two paid runs at least, and HOST's GO for each.
+- **Order inside goal 0 (Lead's, PPM agrees):** 2801 first (privacy), then 2798, then 2794, then 2778. 2778 is the one item in goal 0 that may drop: it writes nothing without a yes, and its lever question is the same one the router discussion holds.
 - **Waiting, not in the set (one decision, so one line):** 2796, 2797, 2776, 2780 and 2782 all wait on the router-context discussion below (option 4 and the slot-fill reading). Under the one-item rule, the set names the discussion, not the five.
 
 **Goals 1 to 4 below stand as written 12-07, with these changes:**
@@ -49,7 +50,7 @@ In order, first to drop:
 4. Goal 3's close-outs, from the bottom (2159's step 2 first).
 5. D3a, per goal 1's fallback.
 
-Goal 0 never drops.
+Goal 0 never drops, except 2778 (above).
 
 ## Proposed main focus
 
