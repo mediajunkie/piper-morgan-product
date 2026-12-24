@@ -10031,26 +10031,9 @@ class IntentService:
     def _milestone_pick_no_match_result(
         self, session_id: Optional[str]
     ) -> Optional[IntentProcessingResult]:
-        """#2209 (Arch 2026-10-29 20:29/20:42/20:55): consulted at the head of
-        the two floor doors only (``_handle_floor_with_context``, except its
-        GUIDANCE branch, and ``_handle_unknown_intent``; not the ethics denial
-        door, not the guidance door). A turn that committed to a registered
-        operation dropped the marker at dispatch (Arch 2026-10-30 08:57,
-        ``_drop_milestone_pick_marker_at_dispatch``), so this answers only on a
-        turn that dispatched nothing. Consumes this turn's no-match marker;
-        with none, returns None. No GitHub read, no write; the pick re-arms
-        once."""
-        from services.intent_service.milestone_pick import take_no_match_reply
+        from services.intent_service.handlers.github_lists import _milestone_pick_no_match_result
 
-        reply = take_no_match_reply(self, session_id)
-        if reply is None:
-            return None
-        return IntentProcessingResult(
-            success=True,
-            message=reply["message"],
-            intent_data=reply["intent_data"],
-            requires_clarification=reply["requires_clarification"],
-        )
+        return _milestone_pick_no_match_result(self, session_id)
 
     def _analysis_reask_if_noted(
         self, intent: Intent, session_id: Optional[str]
