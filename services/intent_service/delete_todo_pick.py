@@ -511,6 +511,16 @@ def hidden_rows_paragraph(hidden: int) -> str:
     return "\n" + overflow_line(hidden) if hidden > 0 else ""
 
 
+def same_title_tail(titles: Any) -> Optional[str]:
+    """Issue 2794 (CXO 2026-12-24, 01MAMTR5S9): when every line in a pick has the same
+    title, the name cannot answer it, so the tail offers the number only (2735's
+    words). None otherwise: the pick's ordinary tail stands."""
+    from services.intent_service.overdue_copy_narrowing import NUMBER_ONLY_TAIL
+
+    titles = list(titles or [])
+    return NUMBER_ONLY_TAIL if len(titles) > 1 and len(set(titles)) == 1 else None
+
+
 def render_pick_question(
     noun: str,
     texts: List[str],
@@ -662,7 +672,7 @@ async def arm_delete_pick(
         due = [_due_iso(line[0], noun) for line in lines]
         copies = [len(line) for line in lines]
         display = [_line_display(line) for line in lines]
-        question = render_pick_question(noun, display)
+        question = render_pick_question(noun, display, tail=same_title_tail(texts))
         offer_service.set_pending_offer(
             session_id,
             _pick_offer(
@@ -783,7 +793,13 @@ def _arm_line_pick(
 
     noun = conversation_noun(message, _last_list_kind(session_id, principal or todo_user_id))
     display = [_line_display(line) for line in lines]
-    question = render_pick_question(noun, display, verb=verb, labels=labels)
+    question = render_pick_question(
+        noun,
+        display,
+        verb=verb,
+        labels=labels,
+        tail=same_title_tail([line[0].text for line in lines]),
+    )
     offer_service.set_pending_offer(
         session_id,
         _pick_offer(
@@ -1107,7 +1123,13 @@ async def handle_delete_todo_pick_turn(
     claimed = PreClassifier.pre_classify(text)
     if claimed is not None and claimed.action in _PLEASANTRY_ACTIONS:
         question = pending_offer.get("question") or render_pick_question(
-            noun, shown_texts, 0, verb=verb, labels=labels, hidden=hidden
+            noun,
+            shown_texts,
+            0,
+            verb=verb,
+            labels=labels,
+            tail=same_title_tail(texts),
+            hidden=hidden,
         )
         intent_service.workflow_offer_service.set_pending_offer(
             session_id,
@@ -1155,7 +1177,7 @@ async def handle_delete_todo_pick_turn(
     from services.intent_service.reminder_clear import _asks_for_overdue as _asks_overdue
 
     kept_due_words = payload.get(PICK_DUE_WORDS_KEY) or None
-    kept_tail = NUMBER_ONLY_TAIL if kept_due_words else None
+    kept_tail = NUMBER_ONLY_TAIL if kept_due_words else same_title_tail(texts)
 
     if _asks_overdue(text):
         narrowed = await narrow_overdue_copies(
@@ -1720,6 +1742,7 @@ def _arm_overdue_subset_pick(
         verb=verb,
         labels=sub_labels,
         overdue_subset=True,
+        tail=same_title_tail(sub_texts),
     )
     intent_service.workflow_offer_service.set_pending_offer(
         session_id,
@@ -1993,8 +2016,20 @@ async def _arm_bound_delete(
             # Issue 2761: every grouped question carries its own decline. The plain
             # question's is built here; the overdue form's comes in with its question.
             decline = grouped_delete_decline_line(row.text, copies, copy)
-        question = question or grouped_delete_confirm_question(row.text, copies, copy)
+        # Issue 2794 (CXO): the plain grouped question says the line's date when
+        # another open row has this title on another line. A question passed in (the
+        # overdue form) already says its date; the result line needs it either way.
+        from services.intent_service.todo_handlers import shared_title_due
+
+        line_due = shared_title_due(row, todos, copy_ids)
+        question = question or grouped_delete_confirm_question(row.text, copies, copy, line_due)
     else:
+        if not due and noun != "reminder":
+            # Issue 2794: a single dated row whose title another line shares says its
+            # date, however it was named (a number here; "the overdue one" in 2735).
+            from services.intent_service.todo_handlers import shared_title_one_row_due
+
+            due = shared_title_one_row_due(row, todos)
         question = (
             delete_confirm_question(row.text, copy, due=due)
             if due
@@ -2011,6 +2046,8 @@ async def _arm_bound_delete(
         )
 
         intent.context[RESOLVED_TODO_CONTEXT_KEY]["copies"] = copies
+        if line_due:
+            intent.context[RESOLVED_TODO_CONTEXT_KEY]["line_due"] = line_due
         if copy_ids and len(copy_ids) > 1:
             intent.context[RESOLVED_TODO_CONTEXT_KEY][GROUP_COPY_IDS_KEY] = [
                 str(i) for i in copy_ids
@@ -2154,7 +2191,11 @@ async def run_clarify_delete_todo_pick_workflow(
         0,
         verb=verb,
         labels=payload.get("pick_labels"),
-        tail=NUMBER_ONLY_TAIL if payload.get("pick_due_words") else None,
+        tail=(
+            NUMBER_ONLY_TAIL
+            if payload.get("pick_due_words")
+            else same_title_tail(payload.get("pick_texts"))
+        ),
         hidden=int(payload.get("pick_hidden") or 0),  # issue 2744
     )
     intent_service.workflow_offer_service.set_pending_offer(
