@@ -16,14 +16,16 @@
 1. **Beta faults first:**
    - 2798 ("What can you do?" names the to-do actions);
    - 2794 (the list shows due dates);
-   - 2773's carrier (the to-do title question, xian's yes 12-22).
+   - 2773's carrier (the to-do title question, xian's yes 12-22) **only if the router discussion happens**: its routing rows wait on that discussion, and its measured run is a paid run. *(Reworded `11:22`, Lead 01MAMR2FND: as first written, it was a goal that stalls without him.)*
 
-   2801 closed 12-24. A new tester fault goes ahead of everything, the same day.
+   2801 closed 12-24. A new tester fault goes ahead of everything, the same day. Lead's state: 2798 is built and its whole suite is running; 2794's list half is built, with about a day left.
 2. **Documents, the first two parts (Lead):**
    - https://github.com/mediajunkie/piper-morgan-product/issues/2553 (D1, one document record);
    - https://github.com/mediajunkie/piper-morgan-product/issues/2554 (D2, erase follows the document).
 
-   His migration word is given (12-07 12:40). One migration; Arch reads it; one alembic head after landing.
+   **The goal is D1 and D2 landed on main and served on staging; on beta when xian says.** His 12-07 word covers the migration itself, but a promotion that carries a migration needs his word at the time (the standing grant excludes it). That one yes is all goal 2 needs from him. One migration; Arch reads it; one alembic head after landing.
+   - **D1 is built so it leaves the existing collection alone**, so D3a's new collection in sprint 6 is the only index rebuild. Lead confirms this from the ingest and index code before building; if it can't hold, the choice comes back to PPM and Arch.
+   - Lead's first act is the census and the child issues; the size is confirmed the same day. Sprint 6 cost of moving D3a: 2465's fix is re-checked against the new collection. *(Lead 01MAMR2FND, `11:22`.)*
 3. **Work that isn't Lead's days:**
    - https://github.com/mediajunkie/piper-morgan-product/issues/2611 (narrowing the agents' permissions; CIO and HOST);
    - https://github.com/mediajunkie/piper-morgan-product/issues/2591 (CXO's phone and tablet inventory, with Web; no build).
