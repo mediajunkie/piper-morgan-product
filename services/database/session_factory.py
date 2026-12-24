@@ -124,6 +124,7 @@ class AsyncSessionFactory:
         engine = create_async_engine(
             _get_database_url(),
             echo=False,
+            hide_parameters=True,  # 2801: no row values in a statement error
             pool_pre_ping=False,  # Avoid event loop conflicts
             pool_size=1,  # Minimal pool for single-use
             max_overflow=0,
