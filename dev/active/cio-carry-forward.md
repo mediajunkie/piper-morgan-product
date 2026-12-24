@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -9,6 +9,8 @@ max_age_days: 1
 Current state only. Earlier blocks (through 12-10 22:07) are in git history of this file and in the session logs (`dev/2026/*/*/*-cio-code-log.md`); cut on 12-11 from 87,666 bytes, as HOST and Arch are doing with theirs (2606's soft line).
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
+
+**Now (12-24 START, 10:07 fire).** Main green (14 of 14); mail 0; owed 0; 0 NOT ARMED. Filed methodology-62 A Gate Needs a Carried Ask (Emerging; fyi 01MAMKZ3VP to Exec, cc PPM). Goal 6 answer to PPM 01MAMKW7QW (12-21 numbers stand; 2637 done for CIO; 2635 closes at the next piper-guards install). 2600: ratified 12-10 and in sprint 5 (PPM's draft `f067b5098f`); the private repo still doesn't exist (checked 06:05); branch prep for plan steps 3 to 5 starts when sprint 5 opens 12-25 (told Exec 01MAM5XVH9). Next dated: 12-25 2600 branch prep; Mon 12-28 START (2608 after-read, claims-ahead weekly rerun); 12-29 audit (row 8q, now with 61's and 62's counts).
 
 **Done 12-23 (key: brief-pointer-land, Filed 2026-12-23):** brief file readers dropped, merge `e34baeb1ef` (HOST PASS, Arch APPROVED); Exec told 01MAJGZ246. Branch `cio/drop-brief-pointer` left for xian's batch clear.
 
