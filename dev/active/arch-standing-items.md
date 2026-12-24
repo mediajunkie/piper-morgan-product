@@ -6,10 +6,10 @@
 
 ## Open
 
-### 2801 scope: whole exception text in log calls (owner:arch)
+### 2801: validate Lead's landings (ruled 12-24; build owner:lead)
 **Filed**: 2026-12-23
 
-The 2059 ratchet (a shape rule since 2800) catches slices only; `error=str(e)` written whole can echo a person's words. Rule the scope: helper on text-handling operations, type plus digest everywhere, or out of scope with reasons. **Trigger:** the next 2059-family change, or a served log line showing user words in an exception. https://github.com/mediajunkie/piper-morgan-product/issues/2801
+RULED 12-24 `06:33` (mail 01MAM7G1CJRX4QQFMCYS20VAKV; decisions.log). PPM wrote six acceptance rows on the issue and moved the label to owner:lead (01MAM7KRJJ). Mine now: validate each landing against the ruling (engines `hide_parameters=True` plus the AST pin and echo off in production; the 3 ValidationError sites; raise messages under the shape rule at census 5). **Trigger:** Lead's landing mail. https://github.com/mediajunkie/piper-morgan-product/issues/2801
 
 
 ### Router context explainer for xian: what the router sees, and why (sprint 5 discussion)
