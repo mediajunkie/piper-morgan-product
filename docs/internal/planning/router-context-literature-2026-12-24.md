@@ -36,13 +36,23 @@ Three details from Rasa's prompt are worth copying or testing:
 ## What this means for the four choices
 
 1. **Lean by default: defensible, but not the norm.** We should be able to say what it costs us, and today we can't.
-2. **Choice 2 (one small call while a question waits): supported.** Rasa tells its AI the open question every time and lets it answer "that's the answer". Rasa does it inside the main call, not a separate one. I found no study comparing the two.
+2. **Choice 2 (one small call while a question waits): supported.** Rasa tells its AI the open question every time and lets it answer "that's the answer". Rasa does it inside the main call, not a separate one. I found no study comparing the two. *Arch adds:* for us the separate call is the safer test. Adding "answer" to the main router changes the prompt every message shares, and rewording that prompt has moved unrelated requests before. A separate call leaves the router unchanged. The seams are in `docs/internal/architecture/current/router-choices-2-and-4-seams-2026-12.md`.
 3. **Choice 3 (recent messages with every message): don't rule it out.** The nearest platform does it, and the research says it helps on follow-ups. The useful question is how little is enough: the last exchange, or only when a message seems to lean on it.
 4. **Choice 4 (a second call for the details): plausible, not proven.** I found no study that compares it with doing both at once. Our own test is the evidence that counts.
 
+## Added by CIO, 12-24
+
+- **A fifth option: rewrite the follow-up, then sort the rewrite.** One small AI call reads the earlier chat and turns "make it Friday instead" into a full request. Only that request reaches the router, so the router's prompt doesn't change. This is established practice in conversational search. Dataset paper: "Can You Unpack That?", EMNLP 2019, https://aclanthology.org/D19-1605/
+- **Irrelevant context lowers accuracy,** and telling the AI to ignore it only partly helps. Measured on maths problems, so take the direction only. ICML 2023: https://arxiv.org/abs/2302.00093
+- **Google's older Dialogflow ES treats "a question is open" as a stored state with a time limit,** and that state decides what can match. It's the textbook form of what choice 2 needs. https://docs.cloud.google.com/dialogflow/es/docs/contexts-input-output
+
+*CIO read abstracts and the doc page as the search returned them (mail 01MAN1AHBD). Exec hasn't opened these three.*
+
 ## What I suggest next
 
-**Measure what lean costs us before changing it.** Write a small set of made-up follow-ups, such as "make it Friday instead" or "the second one". Run them on today's router, then with only the previous exchange added. No real person's messages are used. If today's router loses few, choice 3 closes. If it loses many, xian decides with numbers, and HOST rules on privacy first.
+**Measure what lean costs us before changing it.** Write a small set of made-up follow-ups, such as "make it Friday instead". Run them on today's router, then with only the previous exchange added. No real person's messages are used. If today's router loses few, choice 3 closes. If it loses many, xian decides with numbers, and HOST rules on privacy first.
+
+Leave out picks from a list Piper has just shown, such as "the second one". Code already answers those from the lines it recorded, so counting them would flatter today's router (CXO, 01MAN1GS7Q).
 
 Choices 2 and 4 go ahead meanwhile, as xian approved.
 
