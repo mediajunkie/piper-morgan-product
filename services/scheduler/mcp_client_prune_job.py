@@ -4,8 +4,10 @@ The rule and its numbers are in ``services/mcp/server/client_bounds.py``. This f
 the loop, on the ``EthicsAuditCleanupJob`` pattern.
 
 ``DRY_RUN`` (HOST, 2026-12-12): while True the job logs how many rows it would delete and
-deletes nothing, so the count can be compared with the table's real total before the
-first delete. It is turned off in a later change, after HOST has read that count.
+deletes nothing. It shipped True so the count could be compared with the table's real
+total before the first delete. HOST read that count on 2026-12-24 and ruled it off (mails
+01MAN03XRPBRVQ7NWMDCNJGZVH and 01MAN0TZ2XR3HABDBK9Q08YS6Y), with the per-run ceiling
+lowered for the first runs (``client_bounds.PRUNE_CEILING``).
 
 The log lines carry counts only: never an application's name, address or id.
 
@@ -20,7 +22,7 @@ import structlog
 
 logger = structlog.get_logger()
 
-DRY_RUN = True
+DRY_RUN = False
 
 
 class McpClientPruneJob:

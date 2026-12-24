@@ -21,6 +21,7 @@ from services.database.models import (
     MCPOAuthClient,
     MCPOAuthCode,
     MCPOAuthRefreshToken,
+    User,
 )
 from services.mcp.server import client_bounds
 from services.scheduler import mcp_client_prune_job
@@ -89,15 +90,17 @@ async def _names(session) -> set:
 def test_the_numbers_are_hosts():
     assert client_bounds.NEVER_CONNECTED_CAP == 200
     assert client_bounds.MAX_AGE == timedelta(days=2)
-    assert client_bounds.PRUNE_CEILING == 200
+    # HOST, 2026-12-24: 20 for the first real runs, so the ceiling binds on a small table.
+    assert client_bounds.PRUNE_CEILING == 20
     assert client_bounds.REGISTRATION_RETRY_AFTER_SECONDS == 86400
 
 
-def test_the_job_ships_in_dry_run():
-    """HOST: the first run on beta logs a count and deletes nothing. Turning this off is
-    its own later change."""
-    assert mcp_client_prune_job.DRY_RUN is True
-    assert McpClientPruneJob().dry_run is True
+def test_the_job_ships_with_the_dry_run_off():
+    """HOST (2026-12-24): the count was read and the dry run is off. Until then this
+    pinned ``DRY_RUN is True``; a caller can still ask for a dry run."""
+    assert mcp_client_prune_job.DRY_RUN is False
+    assert McpClientPruneJob().dry_run is False
+    assert McpClientPruneJob(dry_run=True).dry_run is True
 
 
 @pytest.mark.asyncio
@@ -220,7 +223,7 @@ async def test_the_job_in_dry_run_logs_the_count_and_deletes_nothing(job_scope):
         )
         await session.commit()
     with structlog.testing.capture_logs() as logs:
-        result = await McpClientPruneJob().execute_prune()
+        result = await McpClientPruneJob(dry_run=True).execute_prune()
     assert result == {"success": True, "eligible": 1, "deleted": 0}
     async with job_scope() as session:
         assert await _names(session) == {"secret-app-name"}
@@ -348,7 +351,16 @@ async def test_the_prune_statements_run_on_postgres_and_spare_a_connected_applic
     """Rolled back at the end: nothing this test adds or deletes is kept."""
     never = _client("pg-never-2643", OLD)
     token_only = _client("pg-token-only-2643", OLD)
-    db_session.add_all([never, token_only])
+    # 2026-12-24: the token row was missing, so this test's "connected application" was a
+    # second never-connected one and nothing here showed a connected one being spared.
+    # The token table has a foreign key to users on Postgres, so the row needs a real user.
+    tag = uuid.uuid4().hex[:8]
+    owner = User(username=f"pg-2643-{tag}", email=f"pg-2643-{tag}@example.com", password_hash="x")
+    db_session.add(owner)
+    await db_session.flush()
+    token = _refresh(token_only.client_id)
+    token.user_id = owner.id
+    db_session.add_all([never, token_only, token])
     await db_session.flush()
     try:
         before = await db_session.scalar(select(func.count()).select_from(MCPOAuthClient))
@@ -356,6 +368,8 @@ async def test_the_prune_statements_run_on_postgres_and_spare_a_connected_applic
         assert eligible >= 1 and deleted == min(eligible, client_bounds.PRUNE_CEILING)
         names = await _names(db_session)
         assert "pg-never-2643" not in names
+        # The application with a refresh-token row is never removed, whatever else is.
+        assert "pg-token-only-2643" in names
         after = await db_session.scalar(select(func.count()).select_from(MCPOAuthClient))
         assert after == before - deleted
     finally:
