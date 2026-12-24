@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 14:06 PST",
+ "as_of": "2026-12-24 14:30 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -50,6 +50,29 @@
    ]
   },
   {
+   "id": "pm-router-rewrite-arm",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Arch",
+   "type": "approve",
+   "essence": "Add a third version to the router measurement?",
+   "hover": "Rewrite the follow-up first, then route it. Made-up messages only.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "Asked Thu 12-24; the first two versions go ahead either way"
+   },
+   "briefing": "You approved measuring today's router on made-up follow-ups, with and without the previous exchange. CIO suggests a third version: a small AI call turns 'make it Friday instead' into a full request, and the router sees only that. The earlier words never reach the router, though the small call sees them. It uses the same made-up messages, and HOST approves the cost of each run. Exec recommends it; Arch thinks it's worth running, and CXO and HOST don't object. Yes covers the measurement only, not beta.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2811",
+   "ctxlabel": "The measurement and its plan (GitHub)",
+   "ask": {
+    "what": "Add the rewrite version to the router measurement, on made-up messages only."
+   },
+   "effort": "click",
+   "sprint": 5,
+   "rank": 2
+  },
+  {
    "id": "pm-invitation-sent",
    "project": "Piper",
    "poc": "Exec",
@@ -69,7 +92,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-slack-secret-names",
@@ -92,7 +115,7 @@
     "placeholder": "The names it printed, or 'none'"
    },
    "effort": "minutes",
-   "rank": 3,
+   "rank": 4,
    "brief": "It tells Lead which way beta takes Slack messages. The list shows names, not the secrets themselves. Don't paste the whole list.",
    "steps": [
     {
@@ -124,7 +147,7 @@
     "done": "The deploy ran"
    },
    "effort": "minutes",
-   "rank": 4,
+   "rank": 5,
    "brief": "It carries three things: your assistant is told when Piper couldn't read something (2614), an old GitHub sign-in path goes (2503), and the image is about 2 GB smaller (2578). PZ then checks what your assistant sees.",
    "steps": [
     {
@@ -157,7 +180,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-2683-chat-turn",
@@ -180,7 +203,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2473-looks-2",
@@ -203,7 +226,7 @@
     "placeholder": "1: …\n2: …\n3: …"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-2533-vpn",
@@ -225,7 +248,7 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-2439-write",
@@ -247,7 +270,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-openai-sitting",
@@ -269,7 +292,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-2468-sitting",
@@ -291,7 +314,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-2703-hand-counts",
@@ -320,7 +343,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 13
   },
   {
    "id": "pm-posture-paper",
@@ -342,7 +365,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 13
+   "rank": 14
   },
   {
    "id": "pm-2608-read",
@@ -364,7 +387,48 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 14
+   "rank": 15
+  },
+  {
+   "id": "pm-seat-test-key",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Web",
+   "type": "misc",
+   "essence": "Put the new Anthropic test key into three test accounts",
+   "hover": "About 10 minutes on beta. The old key works until Fri 01-15.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "No rush; needed before the old key stops on Fri 01-15"
+   },
+   "briefing": "The test accounts web-seed-1386, seat-tester-1 and seat-github-1 use a key that stops working on 01-15. HOST wants the new one to go in by your hand, never through an agent. For each account: sign in to beta with the name and password in its file in ~/.piper-shared, open beta.pipermorgan.ai/settings/llm-keys, paste the new key under 'Add or replace a key', save, and sign out. Saving replaces the old key. If the page says anything but 'Key saved' and 'validated', stop and tell Exec which account. Never paste the key or a password here or in chat.",
+   "brief": "These accounts use a key that stops working on 01-15. HOST wants the new one to go in by your hand, never through an agent. Saving replaces the old key, so there is nothing to remove first. Never paste the key or a password here or in chat.",
+   "steps": [
+    {
+     "text": "In your ~/.piper-shared folder, open the new key file you made on 12-24 (web-credential-anthropic-test-2026-12-24.txt)."
+    },
+    {
+     "text": "Sign in to beta as web-seed-1386. Its name and password are in web-seed-1386-credentials-2026-10-20.txt, in the same folder."
+    },
+    {
+     "text": "Open the keys page. Under 'Add or replace a key', leave the provider on Anthropic (Claude), paste the key and press Save key.",
+     "url": "https://beta.pipermorgan.ai/settings/llm-keys"
+    },
+    {
+     "text": "Check for 'Key saved for Anthropic.' and a green 'validated' badge. If you see anything else, stop and tell Exec which account. Then sign out."
+    },
+    {
+     "text": "Do the same for seat-tester-1 (seat-tester-1-credentials.txt) and seat-github-1 (seat-github-1-credentials.txt)."
+    }
+   ],
+   "context": "https://beta.pipermorgan.ai/settings/llm-keys",
+   "ctxlabel": "Beta's keys page (sign in)",
+   "ask": {
+    "done": "All three saved and validated"
+   },
+   "effort": "sitting",
+   "rank": 16
   }
  ]
 }
