@@ -21,6 +21,7 @@ from services.database.models import (
     MCPOAuthClient,
     MCPOAuthCode,
     MCPOAuthRefreshToken,
+    User,
 )
 from services.mcp.server import client_bounds
 from services.scheduler import mcp_client_prune_job
@@ -222,7 +223,7 @@ async def test_the_job_in_dry_run_logs_the_count_and_deletes_nothing(job_scope):
         )
         await session.commit()
     with structlog.testing.capture_logs() as logs:
-        result = await McpClientPruneJob().execute_prune()
+        result = await McpClientPruneJob(dry_run=True).execute_prune()
     assert result == {"success": True, "eligible": 1, "deleted": 0}
     async with job_scope() as session:
         assert await _names(session) == {"secret-app-name"}
@@ -352,7 +353,14 @@ async def test_the_prune_statements_run_on_postgres_and_spare_a_connected_applic
     token_only = _client("pg-token-only-2643", OLD)
     # 2026-12-24: the token row was missing, so this test's "connected application" was a
     # second never-connected one and nothing here showed a connected one being spared.
-    db_session.add_all([never, token_only, _refresh(token_only.client_id)])
+    # The token table has a foreign key to users on Postgres, so the row needs a real user.
+    tag = uuid.uuid4().hex[:8]
+    owner = User(username=f"pg-2643-{tag}", email=f"pg-2643-{tag}@example.com", password_hash="x")
+    db_session.add(owner)
+    await db_session.flush()
+    token = _refresh(token_only.client_id)
+    token.user_id = owner.id
+    db_session.add_all([never, token_only, token])
     await db_session.flush()
     try:
         before = await db_session.scalar(select(func.count()).select_from(MCPOAuthClient))
