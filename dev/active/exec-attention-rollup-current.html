@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Thursday 24 December</h1>
-<p class="meta">Exec · v1703, rebuilt 12:56 PST Thu 12-24 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1704, rebuilt 12:58 PST Thu 12-24 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -206,12 +206,12 @@ Tell me when both are saved; HOST re-reads the rule and says go the same turn.</
 <pre>FLY_NO_UPDATE_CHECK=1 fly tokens create deploy -a piper-morgan -n beta-rollback -x 8760h</pre></li>
 <li>Paste it as a secret named <code>FLY_API_TOKEN_BETA_ROLLBACK</code> in that environment (not the repository&rsquo;s secrets), then clear the terminal (Cmd+K). Send me only its first 4 and last 4 characters for HOST&rsquo;s record.</li></ol>
 When a real rollback ever asks you to approve: the quiet check ran before the wait, so your approval also covers any activity on beta since. A rollback left unapproved for 2 hours gets cancelled by whoever started it, since it holds promotions. The lasting fix is a separate seat login without admin rights (issue 2136); HOST says it's worth moving up, and that's for you and PPM to place.</li>
-<li><b>Protect the release tags before the first self-host release (v0.9.0.1), about 5 minutes.</b> The update is on beta, so the first tag is next. HOST&rsquo;s rule of 12-12: you push every release tag yourself, and nobody (you included) can move or delete one afterwards.
+<li id="tagrule"><b>Protect the release tags before the first self-host release (v0.9.0.1), about 5 minutes.</b> <b>You marked this done at 12:52 today, but GitHub shows no tag rule on the repo</b> (I checked twice, last at 12:57), so the final save may not have gone through. The update is on beta, so the first tag is next. HOST&rsquo;s rule of 12-12: you push every release tag yourself, and nobody (you included) can move or delete one afterwards.
 <ol class="steps">
 <li>Open https://github.com/mediajunkie/piper-morgan-product/settings/rules (signed in; it shows 404 when signed out). Choose <b>New ruleset</b> &gt; <b>New tag ruleset</b>. GitHub&rsquo;s guide: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository</li>
 <li>Name it <code>v0.9 release tags</code>, set <b>Enforcement status</b> to Active, and leave the <b>Bypass list</b> empty.</li>
 <li>Under <b>Targets</b>, add a tag target by pattern: <code>v0.9.*</code></li>
-<li>Under <b>Rules</b>, tick <b>Restrict updates</b>, <b>Restrict deletions</b> and <b>Block force pushes</b>. Leave <b>Restrict creations</b> off, or your own push would be refused. Save.</li></ol>
+<li>Under <b>Rules</b>, tick <b>Restrict updates</b>, <b>Restrict deletions</b> and <b>Block force pushes</b>. Leave <b>Restrict creations</b> off, or your own push would be refused. Press <b>Create</b> at the bottom. The rule should then show in the list on the rules page.</li></ol>
 Tell me when it&rsquo;s saved. HOST reads it and says go, then PZ prepares the tag and I give you its one-line push command.</li>
 <li><b>Seat settings tidy-up from HOST&rsquo;s permissions read (2611), one line left, two minutes in a text editor.</b> Seats never edit their own rules, so it&rsquo;s yours. Your edits for Lead and PZ are done.
 <ol class="steps">
