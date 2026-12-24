@@ -322,10 +322,12 @@ class URLRedactionFilter(logging.Filter):
                         raise TypeError("exc_info is not an exception triple")
                     record.exc_text = logging.Formatter().formatException(exc_info)
                 record.exc_info = None
-            if getattr(record, "exc_text", None):
-                record.exc_text = self.redact_message(record.exc_text)
-            if getattr(record, "stack_info", None):
-                record.stack_info = self.redact_message(record.stack_info)
+            exc_text = getattr(record, "exc_text", None)
+            if exc_text:
+                record.exc_text = self.redact_message(str(exc_text))
+            stack_info = getattr(record, "stack_info", None)
+            if stack_info:
+                record.stack_info = self.redact_message(str(stack_info))
         except Exception:
             record.exc_info = None
             record.exc_text = self.UNCHECKED_LINE
