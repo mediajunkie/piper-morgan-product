@@ -50,7 +50,9 @@ Three details from Rasa's prompt are worth copying or testing:
 
 ## What I suggest next
 
-**Measure what lean costs us before changing it.** Write a small set of made-up follow-ups, such as "make it Friday instead" or "the second one". Run them on today's router, then with only the previous exchange added. No real person's messages are used. If today's router loses few, choice 3 closes. If it loses many, xian decides with numbers, and HOST rules on privacy first.
+**Measure what lean costs us before changing it.** Write a small set of made-up follow-ups, such as "make it Friday instead". Run them on today's router, then with only the previous exchange added. No real person's messages are used. If today's router loses few, choice 3 closes. If it loses many, xian decides with numbers, and HOST rules on privacy first.
+
+Leave out picks from a list Piper has just shown, such as "the second one". Code already answers those from the lines it recorded, so counting them would flatter today's router (CXO, 01MAN1GS7Q).
 
 Choices 2 and 4 go ahead meanwhile, as xian approved.
 
