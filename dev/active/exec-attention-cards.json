@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 13:59 PST",
+ "as_of": "2026-12-24 14:02 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -246,29 +246,6 @@
    "rank": 8
   },
   {
-   "id": "pm-projects-vision",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "PPM",
-   "type": "write",
-   "essence": "Projects vision: is there a source in your own words?",
-   "hover": "Arch, PPM and CXO agree on the core and split on 'assembled', 'place' and shared projects.",
-   "why": {
-    "reason": "overdue",
-    "calm": false,
-    "text": "Since Fri 12-04"
-   },
-   "briefing": "Is there something you wrote about projects that the team should read first? A link, a title, or 'no, start from your reads'. The six document decisions wait behind it.",
-   "context": "https://claude.ai/artifact/UK6LB27QjfxtXDebF1LPrW",
-   "ctxlabel": "The three reads side by side (Piper account: copy the link into a browser)",
-   "ask": {
-    "prompt": "A source, or 'no'",
-    "placeholder": "…"
-   },
-   "effort": "minutes",
-   "rank": 9
-  },
-  {
    "id": "pm-2533-vpn",
    "project": "Piper",
    "poc": "Exec",
@@ -288,7 +265,7 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "pm-2439-write",
@@ -310,7 +287,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "pm-openai-sitting",
@@ -332,7 +309,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 11
   },
   {
    "id": "pm-2468-sitting",
@@ -354,7 +331,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 12
   },
   {
    "id": "pm-2703-hand-counts",
@@ -383,7 +360,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 13
   },
   {
    "id": "pm-posture-paper",
@@ -405,7 +382,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "pm-2608-read",
@@ -427,7 +404,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 16
+   "rank": 15
   }
  ]
 }
