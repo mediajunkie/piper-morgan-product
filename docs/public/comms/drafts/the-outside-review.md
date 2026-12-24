@@ -18,7 +18,7 @@ My new acquaintance went me one better and sent over a thorough report, includin
 
 On December 8, I took a look a this outside reviewer's audit of the code. I passed it along to my chief of staff agent (Exec) to have the team to read it and propose improvements. I emphasized that I only wanted proposals at this point, no actual changes.
 
-By that afternoon I authorized the team to tackle one batch of issues from the report, the security or privacy risks classified as "Major" that the team concurred with. (Note, these were vulnerabilities were primarily in the agentic development process and infrastructure vs. the Piper Morgan software itself.) [Comms: please fact-check that claim and rephrase if needed.]
+By that afternoon I authorized the team to tackle one batch of issues from the report, the findings classified as "Major" that the team concurred with. (Note, most of these were about how the code is organized, built and checked, not holes in the software. The most serious one, though, was a security hole in Piper Morgan itself, and it was fixed that same afternoon.)
 
 # Subplot: the imaginary quota
 
@@ -68,7 +68,7 @@ The incoming beta testers will, I hope, help us dial it all in.
 
 ---
 
-*Next on Building Piper Morgan, "Tested on the Boss," in which [Comms: please suggest a brief summary for me to review]*
+*Next on Building Piper Morgan: "Tested on the Boss," in which a whole day of testing turns out to have run on the one setup no tester has: mine.*
 
 *When's the last time you asked for a pair of eyes from outside your team to review your own setup?*
 
