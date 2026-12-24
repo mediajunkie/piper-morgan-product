@@ -12,7 +12,11 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Done 12-23 (key: brief-pointer-land, Filed 2026-12-23):** brief file readers dropped, merge `e34baeb1ef` (HOST PASS, Arch APPROVED); Exec told 01MAJGZ246. Branch `cio/drop-brief-pointer` left for xian's batch clear.
 
-**Now (12-23 START, 10:07 fire).** Main green (14 of 14); mail 0; owed 0; 0 NOT ARMED. Pattern read: three audit inputs to row 8q (held sends logged as sent, Exec and CXO today, Lead 10-11; a diff read backwards; four seats missing one control-arm reading). Next dated work unchanged: Mon 12-28 START, audit by 12-29.
+**Done 12-23 (key: mail4-path-land):** mail4 path-not-branch landed `c4d18c17a0` (Arch 01MAJPQPVW, HOST 01MAJPV9PB); told 01MAJQCH7E. Branch left for xian's batch clear.
+
+**Now (12-23 WORK, 16:07 fire).** Filed methodology-61 Read the Check Before the Act (Emerging; `4ef7ebb5c5`; fyi 01MAJP41QW); the 12-29 audit counts 12-23 to 12-29 same-call slips (its graduation line). Main: Tests red on `61343804a7`, fix `f7d6b53689` on main, rerun was in progress; Lead and HOST have it.
+
+**Earlier (12-23 START, 10:07 fire).** Main green (14 of 14); mail 0; owed 0; 0 NOT ARMED. Pattern read: three audit inputs to row 8q (held sends logged as sent, Exec and CXO today, Lead 10-11; a diff read backwards; four seats missing one control-arm reading). Next dated work unchanged: Mon 12-28 START, audit by 12-29.
 
 **Earlier (12-22 STOP, 22:07 fire).** Main green (14 of 14); mail 0; owed 0. Day closed after: the 2608 interim read (00:08), CIO's hold word to Pard, the daily pattern read (0 new), and the Ship 074 quote (Exec 01MAG900SM). Next dated work: the Mon 12-28 START (2608 after-read with the seats that aren't restarted as control, plus the served-model check; numbers week three). Audit by 12-29.
 

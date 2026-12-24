@@ -143,6 +143,8 @@ _BRANCH = r"(?<![\w/])((?:claude|feat|fix|chore|docs|lead|arch|web|hotfix|releas
 # "`lead/x` is on origin", "Branch `lead/x` on origin", "on origin for your reads: `lead/x`"
 ON_ORIGIN = re.compile(_BRANCH + r"[^.\n]{0,60}?\b(?:on|pushed to)\s+origin\b")
 ORIGIN_THEN = re.compile(r"\b(?:on|pushed to)\s+origin\b[^.\n]{0,60}?" + _BRANCH)
+# A name ending in a file extension is a path (`docs/x/y.md`), not a branch.
+FILE_EXT = re.compile(r"\.(?:md|py|sh|ya?ml|json|txt|toml|csv|tsv|html|log|js|ts)$")
 # A sentence about a branch going away names it without claiming it is there.
 GONE = re.compile(r"delet|remov|prun|\bgone\b|no longer|\bnot\b|n't\b", re.I)
 PLACEHOLDER = re.compile(
@@ -207,6 +209,9 @@ def branch_tokens(text):
         found += [m.group(1) for m in ORIGIN_THEN.finditer(sentence)]
         for b in found:
             b = b.rstrip(".")
+            # A file path, not a branch (CIO 12-23: a docs/ path held a send).
+            if FILE_EXT.search(b):
+                continue
             if b and b != "HEAD" and not b.endswith("/") and b not in out:
                 out.append(b)
     return out
