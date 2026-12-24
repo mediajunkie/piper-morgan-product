@@ -1,18 +1,55 @@
 # Production sprint 5 (Fri 12-25 to Thu 01-07): draft
 
-**Status: DRAFT for xian.** Started 12-07 by PPM, on the same morning xian ratified sprint 4 ("Approved!", via Exec 01M9913XDF). Nothing here is ratified. The Sprint field isn't touched; as in sprints 2 to 4, the set lives here and on the map.
+**Status: DRAFT for xian, refreshed 12-24 `06:08` for his yes (Exec 01MAM5SJM2).** The refresh is the section "Where sprint 4 closes" and the four sections after it; the sections below them are the 12-07 draft, kept where still true and corrected in place where not. Started 12-07 by PPM, on the same morning xian ratified sprint 4 ("Approved!", via Exec 01M9913XDF). Nothing here is ratified. The Sprint field isn't touched; as in sprints 2 to 4, the set lives here and on the map.
 **Dates:** fixed by xian's 11-26 rule (rigid two weeks, Friday to Thursday; not moved for holidays or slips). The sprint spans the winter holidays, so the build plan below assumes fewer working days than a normal sprint and says what drops first.
 **The close doesn't move** (carried): an item not done by 01-07 isn't stretched in. It goes to the retro and to sprint 6's plan as information.
 **Rules carried:** no more than one named item behind any single unanswered decision (xian, 11-06). Goals are what the team can commit to. Where a goal depends on xian, the goal is the team's prep, and his part is under "xian's hands" (11-27). Editorial is a standing commitment, not a goal. At most one L and two Ms of new build per sprint for Lead, beside the cohort's defects (the epics proposal's capacity rule).
 
 **Sources:** the sprint 4 draft (ratified 12-07); `production-epics-proposal-2026-12-05.md` with xian's 12-05 ruling (V1 first, the documents pass in sprint 5); xian's 12-06 ruling "agree, docs first" (the documents pass goes ahead of the connector writes; Exec 01M973J7EE); Lead's feasibility read 01M93NAXD4 (the one-pass plan); HOST's custody lines 01M93NKYJ1; Arch 01M93NDZQ3.
 
-## Expected at sprint 4's close (to be re-read on 12-24, not assumed)
+## Where sprint 4 closes (read 12-24 `06:08`, replacing the 12-07 forecast)
 
-- **V1:** first build served 12-06 (CXO pass); the reader move on beta; the one proposal flow (the standup example) is sprint 4's remaining V1 build. If it isn't served by 12-24, it carries as goal 3's first row, ahead of anything new.
-- **2547 (spending limit):** on main 12-07, promoted when GitHub Actions recovers. Its before-close rows (Slack's check and the summary case, Slack lines to the sender only, the "raise my cap" decline with 2567's example, served reads) should all close in sprint 4.
-- **2572 (usage overview):** served 12-07; closes on the grouped page.
-- **The cohort:** 14 testers and 5 waitlist invitees in; the waitlist is empty (12-07).
+- **Sprint 4's count of record is 38** (the board's Sprint field, read back 12-23): 28 closed and 10 open. Today's `gh issue view` on the 10: all still open (2577, 2580, 2582, 2583, 2532, 2533, 2159, 2158, 2063, 2135).
+- **The forecast, item by item:** 2547 (spending limit) closed 12-21. 2568 (Sonnet 5.5 on the default tier) closed 12-16. 2573 (xian's people list) closed 12-08. 2572 (usage overview) is open, waiting on xian's read of its headline. V1's first build is served; its proposal flow (2616, the call record, built with the first grantable acting) is not, so it carries.
+- **The conversation work the cohort's reports opened** (epic PROD-CONVO, outside the 38): 2802 and 2799 to 2800 closed 12-23; 2797 served on all but its date-first routing.
+
+## The set, as of 12-24
+
+**Goal 0, the cohort's served defects and privacy, first (as in sprint 4).** A defect a tester or a seat hits on beta gets a same-day owner and goes ahead of new build. A privacy finding goes ahead of features (xian, 10-16). Named today:
+- https://github.com/mediajunkie/piper-morgan-product/issues/2773 with https://github.com/mediajunkie/piper-morgan-product/issues/2778: the to-do title question (D4a carrier 2, xian's yes 12-22) and the "all but one" reading, side by side, each landing only with its own measured run.
+- https://github.com/mediajunkie/piper-morgan-product/issues/2794: the to-do list shows the due date Piper just said (two served cases, the second from CXO 12-23). Small.
+- https://github.com/mediajunkie/piper-morgan-product/issues/2798: "What can you do?" says how to add, finish and remove, beside 2246, 2691 and 2694. Small, and CXO's words.
+- https://github.com/mediajunkie/piper-morgan-product/issues/2801: whether whole error text in logs can echo what a person typed, once Arch rules its scope. Privacy, so ahead of features.
+- Sizes for 2778, 2794 and 2798 are Lead's (asked today). PPM's read: 2794 and 2798 are S; 2778 rides its carrier's run.
+- **Waiting, not in the set (one decision, so one line):** 2796, 2797, 2776, 2780 and 2782 all wait on the router-context discussion below (option 4 and the slot-fill reading). Under the one-item rule, the set names the discussion, not the five.
+
+**Goals 1 to 4 below stand as written 12-07, with these changes:**
+- Goal 3's first row is V1's proposal flow (2616), which carried.
+- Goal 3 drops 2568 (closed) and 2573 (closed). It adds sprint 4's ruled review fixes still open: https://github.com/mediajunkie/piper-morgan-product/issues/2577 (a rollback without a revert; it needs one real rollback), https://github.com/mediajunkie/piper-morgan-product/issues/2580 and https://github.com/mediajunkie/piper-morgan-product/issues/2582 (their remaining steps), and https://github.com/mediajunkie/piper-morgan-product/issues/2583 (the usage headline counts only people on the list). 2135 (trust stage) carries with V1, Arch's.
+- **2600 (mail out of the public tree):** ratified 12-10 on its own. Blocked only on xian creating the private repo (card `pm-2600-private-repo`). CIO preps plan steps 3 to 5 on a branch meanwhile (CIO 01MAM5XVH9).
+- **Moved to sprint 6 (PPM, for the holidays):** 2532 and 2533 (self-hosting), and 2158 (account deletion; its purge follows D2's erase, and its words wait on the log-retention number). 2063 (the legal review) stays under xian's hands; it takes no build days.
+
+## Export (2159), written both ways
+
+Steps 1 and 2 were sprint 4's goal 3. Step 1 is served. Step 2's counts are served on beta (12-23), and the numbers go to Lead through HOST. Its acceptance rows are open.
+- **If xian says "let it slide":** 2159 is recorded as sprint 4's miss in the retro. Step 2 finishes in sprint 5 as goal 3's last close-out, the first to drop. Delivery waits for the documents pass, as written below.
+- **If he hasn't answered by tonight:** the same placement, because the close doesn't move. The difference is only the record: the retro says "missed, slide not ruled", and the question goes on his next card.
+
+## What starts 12-25 if xian hasn't answered
+
+- **Starts:** the documents pass (goal 1). He ruled "agree, docs first" (12-06) and gave the migration word (12-07 12:40). Also 2600's branch prep (ratified 12-10), goal 0's defects (standing practice), and anything already ruled on its own issue (the D4a carriers, the sprint 4 review fixes).
+- **Waits for his yes:** everything else new in the set: goal 2 (D4), goal 4 (V3 design), the stretch items 5 to 9, and the moves to sprint 6.
+
+## What drops first over the holidays
+
+In order, first to drop:
+1. Stretch 8 and 9 (P3, D5 step 2).
+2. Stretch 5 to 7.
+3. Goal 4 (V3's design).
+4. Goal 3's close-outs, from the bottom (2159's step 2 first).
+5. D3a, per goal 1's fallback.
+
+Goal 0 never drops.
 
 ## Proposed main focus
 
@@ -87,9 +124,13 @@ xian, 12-07: sprint 3's goals were met early, so "our goals can be a bit more am
 - OpenAI parity work that isn't a served defect (2149, 2507 to 2510): placed as before; it moves only when an account on OpenAI hits it.
 - D5's real search, D6, D7: they need D3's index.
 
-## For xian to settle
+## For xian to settle (two questions, refreshed 12-24 `06:08`)
 
-1. The stretch order (D3b, then V3's build, then 1701): right order, or should the connector write come before V3? *(Replaced `12:05`: the earlier question asked whether to shrink goal 1 for the holidays; xian's 12-07 word points the other way, so goal 1 stays whole with its fallback.)*
-2. Anything that must be in sprint 5 that isn't.
+1. **The stretch order:** D3b, then V3's build, then 1701 (the first connector write). Is that right, or should the connector write come before V3?
+2. **Export (2159):** let sprint 4's goal 3 slide? Either answer places it the same way (see "Export (2159), written both ways"); the answer only sets the retro's record.
 
-Verified how: issue states read with `gh issue view` 12-07 (2553 to 2556, 2551, 1701, 1702, 2159, 2465: all open); the sprint 4 draft and the epics proposal read for the sequence and the rulings; dates computed from 12-24 (Thursday) plus one day. Not verified: anything about sprint 4's close, which hasn't happened; the "expected" section is a forecast and is re-read on 12-24.
+*Was 12-07:* 2. "Anything that must be in sprint 5 that isn't." Dropped. He can still say so in his yes.
+
+Verified how (12-24 refresh): `gh issue view` this hour on 40 issues the draft or Exec's list names (states and close dates as quoted above); sprint 4's 38 from the 12-23 board read-back; decisions.log for the 12-06, 12-07, 12-10 and 12-22 rulings; `git log origin/main` since 12-11 shows no documents-pass commit (D1 to D4 not started). Layer: GitHub and repo files.
+
+Verified how (12-07): issue states read with `gh issue view` 12-07 (2553 to 2556, 2551, 1701, 1702, 2159, 2465: all open); the sprint 4 draft and the epics proposal read for the sequence and the rulings; dates computed from 12-24 (Thursday) plus one day. Not verified: anything about sprint 4's close, which hasn't happened; the "expected" section is a forecast and is re-read on 12-24.
