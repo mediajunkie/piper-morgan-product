@@ -6,6 +6,7 @@ in a message, in a rendered JSON line, and in the exception and stack text a
 handler prints.
 """
 
+import enum
 import io
 import json
 import logging
@@ -421,4 +422,93 @@ def test_a_python_value_holding_a_quote_is_cut_whole(redact):
     ],
 )
 def test_near_misses_of_the_python_forms_are_left_alone(redact, line):
+    assert redact(line) == line
+
+
+def test_time_data_on_one_line_and_its_phrase_on_a_later_line_is_left_alone(redact):
+    """Arch's review of row 1d: the label and its phrase are on one line or it is
+    not the interpreter's message."""
+    text = "time data was collected for 3 runs\nrun 2 does not match format v2 of the report"
+    assert redact(text) == text
+
+
+# --- Row 1e: an enum's own error writes the value first ---
+
+
+class _Colour(enum.Enum):
+    RED = "red"
+
+
+ENUM_VALUES = [
+    SECRET,
+    f"it's {SECRET}",
+    f'say "{SECRET}"',
+    f"""it's "{SECRET}" """,
+    f"{SECRET}\\path",
+    f"{SECRET}\nline two",
+    f"a 'b' {SECRET}",
+]
+
+
+def _enum_error(value):
+    try:
+        _Colour(value)
+    except ValueError as error:
+        return error
+    raise AssertionError("premise: the enum refuses the value")
+
+
+@pytest.mark.parametrize("value", ENUM_VALUES)
+def test_a_real_enum_error_reaches_the_log_cut(value):
+    """The premise first (the message does hold the value), then the line a handler
+    writes for it, message and chained cause both. The phrase and the enum's name
+    stay."""
+    error = _enum_error(value)
+    assert SECRET in str(error) and " is not a valid _Colour" in str(error)
+
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
+    handler.addFilter(URLRedactionFilter())
+    logger = logging.Logger("test_2801_enum_form")
+    logger.addHandler(handler)
+    try:
+        raise RuntimeError("could not read the status") from error
+    except RuntimeError:
+        logger.error("status failed: %s", error, exc_info=True)
+
+    out = stream.getvalue()
+    assert f"status failed: {MARKER} is not a valid _Colour" in out
+    assert out.count(f"{MARKER} is not a valid _Colour") == 2, "the message and the chained cause"
+    assert "could not read the status" in out
+    assert SECRET not in out
+
+
+@pytest.mark.parametrize("value", ENUM_VALUES)
+def test_an_enum_error_inside_a_json_line_is_cut_and_the_line_stays_json(redact, value):
+    line = json.dumps({"event": "x", "error": f"bad: {_enum_error(value)}", "n": 3})
+    out = redact(line)
+    assert json.loads(out) == {
+        "event": "x",
+        "error": f"bad: {MARKER} is not a valid _Colour",
+        "n": 3,
+    }
+    assert redact(out) == out
+
+
+def test_only_the_quoted_run_directly_before_the_phrase_is_cut(redact):
+    text = f"note 'keep me' then '{SECRET}' is not a valid _Colour"
+    assert redact(text) == f"note 'keep me' then {MARKER} is not a valid _Colour"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "x is not a valid choice",
+        "this is not a valid 'thing'",
+        "'a' and b is not a valid c",
+        "5 is not a valid _Colour",
+    ],
+)
+def test_near_misses_of_the_enum_form_are_left_alone(redact, line):
     assert redact(line) == line
