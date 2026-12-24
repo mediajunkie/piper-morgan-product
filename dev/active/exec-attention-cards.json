@@ -1,49 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 13:59 PST",
+ "as_of": "2026-12-24 14:06 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-2611-web-allow-line",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "misc",
-   "essence": "Delete one old permission line from Web's settings (2611)",
-   "hover": "One line in a text editor. Your edits for Lead and PZ are done.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "You agreed on 12-12; your 12-13 listing still showed the line"
-   },
-   "briefing": "In ~/Development/piper-morgan-worktrees/web/.claude/settings.local.json, find the text ials.txt and delete that whole allow line (it starts Read(~/.pipe). The read is already blocked by another rule, so nothing Web does changes. HOST wants it gone because it reads as permission. If it is already gone, just mark this done.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2611",
-   "ctxlabel": "The issue (GitHub)",
-   "ask": {
-    "done": "The line is gone"
-   },
-   "effort": "minutes",
-   "rank": 1,
-   "sprint": 5,
-   "brief": "The line lets Web read a file that another rule already blocks, so nothing Web does will change. HOST wants it gone because it reads as permission. Seats never edit their own rules, so it's yours. If it's already gone, just press the button.",
-   "steps": [
-    {
-     "text": "In a terminal on Amber, open the file in TextEdit:",
-     "copy": "open -e ~/Development/piper-morgan-worktrees/web/.claude/settings.local.json"
-    },
-    {
-     "text": "Press Cmd+F and search for this:",
-     "copy": "ials.txt"
-    },
-    {
-     "text": "Delete that whole line. It sits in the allow list and starts with \"Read(~/.pipe. Leave the lines around it alone."
-    },
-    {
-     "text": "Save."
-    }
-   ]
-  },
   {
    "id": "pm-2577-rollback-settings",
    "project": "Piper",
@@ -64,7 +24,7 @@
     "done": "Settings saved"
    },
    "effort": "sitting",
-   "rank": 2,
+   "rank": 1,
    "sprint": 5,
    "brief": "Every seat's GitHub login is yours, so to GitHub a seat looks like you. These settings make sure only you can let a real rollback through. The deploy token comes later, after HOST says go.",
    "steps": [
@@ -109,7 +69,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 3
+   "rank": 2
   },
   {
    "id": "pm-slack-secret-names",
@@ -132,7 +92,7 @@
     "placeholder": "The names it printed, or 'none'"
    },
    "effort": "minutes",
-   "rank": 4,
+   "rank": 3,
    "brief": "It tells Lead which way beta takes Slack messages. The list shows names, not the secrets themselves. Don't paste the whole list.",
    "steps": [
     {
@@ -164,7 +124,7 @@
     "done": "The deploy ran"
    },
    "effort": "minutes",
-   "rank": 5,
+   "rank": 4,
    "brief": "It carries three things: your assistant is told when Piper couldn't read something (2614), an old GitHub sign-in path goes (2503), and the image is about 2 GB smaller (2578). PZ then checks what your assistant sees.",
    "steps": [
     {
@@ -197,7 +157,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 5
   },
   {
    "id": "pm-2683-chat-turn",
@@ -220,7 +180,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 6
   },
   {
    "id": "pm-2473-looks-2",
@@ -243,30 +203,7 @@
     "placeholder": "1: …\n2: …\n3: …"
    },
    "effort": "minutes",
-   "rank": 8
-  },
-  {
-   "id": "pm-projects-vision",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "PPM",
-   "type": "write",
-   "essence": "Projects vision: is there a source in your own words?",
-   "hover": "Arch, PPM and CXO agree on the core and split on 'assembled', 'place' and shared projects.",
-   "why": {
-    "reason": "overdue",
-    "calm": false,
-    "text": "Since Fri 12-04"
-   },
-   "briefing": "Is there something you wrote about projects that the team should read first? A link, a title, or 'no, start from your reads'. The six document decisions wait behind it.",
-   "context": "https://claude.ai/artifact/UK6LB27QjfxtXDebF1LPrW",
-   "ctxlabel": "The three reads side by side (Piper account: copy the link into a browser)",
-   "ask": {
-    "prompt": "A source, or 'no'",
-    "placeholder": "…"
-   },
-   "effort": "minutes",
-   "rank": 9
+   "rank": 7
   },
   {
    "id": "pm-2533-vpn",
@@ -288,7 +225,7 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 8
   },
   {
    "id": "pm-2439-write",
@@ -310,7 +247,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 11
+   "rank": 9
   },
   {
    "id": "pm-openai-sitting",
@@ -332,7 +269,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 10
   },
   {
    "id": "pm-2468-sitting",
@@ -354,7 +291,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 11
   },
   {
    "id": "pm-2703-hand-counts",
@@ -383,7 +320,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 12
   },
   {
    "id": "pm-posture-paper",
@@ -405,7 +342,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 15
+   "rank": 13
   },
   {
    "id": "pm-2608-read",
@@ -427,7 +364,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 16
+   "rank": 14
   }
  ]
 }

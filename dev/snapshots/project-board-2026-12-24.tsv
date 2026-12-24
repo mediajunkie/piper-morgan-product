@@ -2583,3 +2583,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2806	OPEN	Production	PROD-CONVO - Conversation Reliability	Asking Piper to prioritize, learn a pattern or draft content reaches an entry that refuses ('type required') instead of helping or saying what it can do	owner:ppm		
 2807	OPEN	Production	PROD-CONVO - Conversation Reliability	After 2794: remove the answer paths for one list line holding copies with different due dates (2735 form 2, 2743's two forms)	owner:lead		
 2808	OPEN	Production	PROD-CONVO - Conversation Reliability	'The overdue one' on a line with none: offer the overdue same-titled line instead ('Line 4 is the overdue one. Complete it?'), after 2794	owner:lead		
+2809	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-2: one small AI call reads the answer to Piper's open reminder question (build and test; xian 12-24)	owner:arch		
+2810	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-4: a second small AI call fills a to-do's title and date from the request (build and test; xian 12-24)	owner:arch		
+2811	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-3-MEASURE: today's router on made-up follow-ups, with and without the previous exchange (xian 12-24; informs choice 3)	owner:arch		
