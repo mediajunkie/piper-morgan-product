@@ -1,5 +1,5 @@
 """#2236: the capability answer is rendered in code from the #1428 ledger and the
-#1547 status read; the floor model contributes at most one guarded opener."""
+#1547 status read. Issue 2798: the floor model's text on that turn is discarded."""
 
 from unittest.mock import AsyncMock, MagicMock
 
@@ -10,7 +10,6 @@ from services.intent_service.capability_answer import (
     compose_capability_reply,
     render_capability_block,
     render_connection_lines,
-    sanitize_opener,
 )
 from services.intent_service.capability_legibility import (
     capability_answer_lines_with_outwardness,
@@ -88,9 +87,11 @@ class TestLedgerRendered:
         assert msg.startswith("What I can do today:")
 
     @pytest.mark.asyncio
-    async def test_clean_opener_rides_above_the_block(self):
+    async def test_a_clean_opener_is_discarded_too_2798(self):
+        """Issue 2798 (Arch, CXO): before it, this one line rode above the block."""
         msg, _ = await _serve("You're mid-way through the Q4 planning project.", _ctx(CONNECTED))
-        assert msg.startswith("You're mid-way through the Q4 planning project.\n\n")
+        assert "Q4 planning" not in msg
+        assert msg == render_capability_block(_ctx(CONNECTED))
 
 
 class TestIdentityUnchanged:
@@ -273,9 +274,14 @@ class TestConnectionState:
         assert block.endswith(": Notion X")
 
 
-class TestOpenerGuard:
+class TestModelTextIsDiscarded2798:
+    """Issue 2798: the reply on a capability turn is the code-rendered block. Before
+    it a guard (``sanitize_opener``) kept one opening line unless it held a listed
+    word, and the served line 'With todos, you can ask me to add new ones …' passed
+    it. The guard and its tests are gone; nothing the model writes is kept."""
+
     @pytest.mark.parametrize(
-        "opener",
+        "model_text",
         [
             "I'll learn how you work over time.",
             "I remember what you told me last week.",
@@ -283,22 +289,17 @@ class TestOpenerGuard:
             "I'll be proactive about your projects.",
             "Here's the honest picture of what I do.",
             "Good timing to ask.",
+            "Your launch project is the open thread today.",
+            "With todos, you can ask me to add new ones, show your list, mark them done.",
+            "one\ntwo",
+            "NONE",
+            "",
+            None,
         ],
     )
-    def test_drops_claims_and_filler(self, opener):
-        assert sanitize_opener(opener) is None
-
-    def test_drops_multi_line_and_none_token(self):
-        assert sanitize_opener("one\ntwo") is None
-        assert sanitize_opener("NONE") is None
-        assert sanitize_opener("") is None and sanitize_opener(None) is None
-
-    def test_keeps_a_plain_opener_tied_to_the_users_data(self):
-        assert sanitize_opener("Your launch project is the open thread today.")
-
-    def test_compose_without_opener_is_the_bare_block(self):
+    def test_whatever_the_model_wrote_the_reply_is_the_bare_block(self, model_text):
         dc = _ctx(CONNECTED)
-        assert compose_capability_reply(None, dc) == render_capability_block(dc)
+        assert compose_capability_reply(model_text, dc) == render_capability_block(dc)
 
 
 class TestPullInsightsRowStaysHonest:

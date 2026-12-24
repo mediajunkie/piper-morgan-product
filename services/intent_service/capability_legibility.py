@@ -206,6 +206,7 @@ def capability_answer_lines_with_outwardness() -> List[str]:
     renders unmarked — private-by-convention default, never an error.
     """
     from services.intent_service.chat_pointers import (
+        CAPABILITY_OPERATION_LINES,
         CHAT_POINTERS,
         CORE_CAPABILITIES,
         POINTER,
@@ -224,9 +225,10 @@ def capability_answer_lines_with_outwardness() -> List[str]:
             _category, action = row.expects
             action_by_utterance[row.utterance] = action
 
-    lines: List[str] = list(CORE_CAPABILITIES)
-    # #2245: the same offered-connector filter as capability_answer_lines, so
-    # the decorated answer stays a pure suffix over the #1428 answer.
+    # Issue 2798: the same order as capability_answer_lines (operation lines, the
+    # example asks, the core lines last), so the decorated answer stays a pure
+    # suffix over the #1428 answer.
+    lines: List[str] = [row.line for row in CAPABILITY_OPERATION_LINES]
     for utterance in answer_utterances():
         line = f'you can ask me: "{utterance}"'
         entry = WORKFLOW_REGISTRY.get(action_by_utterance.get(utterance, ""))
@@ -235,6 +237,7 @@ def capability_answer_lines_with_outwardness() -> List[str]:
         if phrase:
             line = f"{line} — {phrase}"
         lines.append(line)
+    lines.extend(CORE_CAPABILITIES)
     return lines
 
 

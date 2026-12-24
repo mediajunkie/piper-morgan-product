@@ -2467,8 +2467,8 @@ class ConversationalFloor:
         system_prompt = await self._get_system_prompt(ctx)
         # #2236 (ADR-080): on the capability answer, code renders the capability
         # claims (the #1428 ledger lines) and the connection state (the #1547
-        # status read) AFTER the model replies; the model sees neither and
-        # contributes at most one opener (see capability_answer.py).
+        # status read) AFTER the model replies; the model sees neither, and
+        # issue 2798 discards its reply whole (see capability_answer.py).
         capability_turn = is_capability_turn(ctx.intent_action, ctx.domain_context)
         if capability_turn:
             model_ctx = dataclasses.replace(
@@ -2677,8 +2677,8 @@ class ConversationalFloor:
                 )
 
             if capability_turn:
-                # #2236: the guarded opener (or none) above the code-rendered
-                # block; whatever capability sentence the model wrote is gone.
+                # #2236, issue 2798: the code-rendered block and nothing else;
+                # whatever the model wrote on this turn is gone.
                 message = compose_capability_reply(message, ctx.domain_context or {})
 
             # #2042 rung 2 (Arch's diagnosis 2026-10-28), LOG-ONLY: record what
