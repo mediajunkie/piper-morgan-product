@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 06:29 PST",
+ "as_of": "2026-12-24 06:55 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -91,7 +91,7 @@
     "calm": false,
     "text": "Ready since Wed 12-23 09:00; it is the next step for export"
    },
-   "briefing": "In a terminal on Amber: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C \"python -m scripts.beta_counts_names_only\" and paste the output to Exec, who passes it to HOST. HOST gives Lead the numbers that 2159 and 2580 need. Exec hasn't run it on beta; seats don't run fly.",
+   "briefing": "In a terminal on Amber: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C \"python -m scripts.beta_counts_names_only\" and paste the output to Exec, who passes it to HOST. HOST gives Lead the numbers that 2159, 2580 and 2643 need. Exec hasn't run it on beta; seats don't run fly.",
    "context": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT#counts",
    "ctxlabel": "Exec's board (Piper account: copy the link into a browser)",
    "ask": {
@@ -145,6 +145,38 @@
    "rank": 6
   },
   {
+   "id": "pm-writing-page-word",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Web",
+   "type": "pick",
+   "essence": "Does the writing page help now?",
+   "hover": "You've saved six drafts with it since 12-09, so nothing needs testing.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "Your word closes 1391 and website issue 54"
+   },
+   "briefing": "The page now shows the date and what's next, asks before you edit a post that isn't the next one, and says Saved only after the save succeeds. Your saves are in the repo: 31 since 12-09, across six drafts. All that's left is your word on whether it helps. If something is off, tell Exec what, and Web fixes it.",
+   "context": "https://pipermorgan.ai/admin/calendar/compose/",
+   "ctxlabel": "The writing page (sign in)",
+   "ask": {
+    "options": [
+     {
+      "label": "Yes, it helps"
+     },
+     {
+      "label": "It works, but something's off"
+     },
+     {
+      "label": "No"
+     }
+    ]
+   },
+   "effort": "click",
+   "rank": 7
+  },
+  {
    "id": "pm-router-context",
    "project": "Piper",
    "poc": "Exec",
@@ -164,7 +196,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-2473-looks-2",
@@ -187,7 +219,7 @@
     "placeholder": "1: …\n2: …\n3: …"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-2533-vpn",
@@ -209,7 +241,7 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-projects-vision",
@@ -232,7 +264,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-2439-write",
@@ -254,7 +286,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-2683-chat-turn",
@@ -277,7 +309,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 12
+   "rank": 13
   },
   {
    "id": "pm-2572-usage-look",
@@ -300,7 +332,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 13
+   "rank": 14
   },
   {
    "id": "pm-slack-secret-names",
@@ -323,7 +355,7 @@
     "placeholder": "SLACK_APP_TOKEN yes or no; SLACK_SIGNING_SECRET yes or no"
    },
    "effort": "minutes",
-   "rank": 14
+   "rank": 15
   },
   {
    "id": "pm-mcp-deploy",
@@ -345,7 +377,7 @@
     "done": "The deploy ran"
    },
    "effort": "minutes",
-   "rank": 15
+   "rank": 16
   },
   {
    "id": "pm-2577-rollback-settings",
@@ -367,7 +399,7 @@
     "done": "Settings saved"
    },
    "effort": "sitting",
-   "rank": 16
+   "rank": 17
   },
   {
    "id": "pm-release-tag-rule",
@@ -389,7 +421,7 @@
     "done": "The rule is saved"
    },
    "effort": "minutes",
-   "rank": 17
+   "rank": 18
   },
   {
    "id": "pm-openai-sitting",
@@ -411,7 +443,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 18
+   "rank": 19
   },
   {
    "id": "pm-2468-sitting",
@@ -433,7 +465,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 19
+   "rank": 20
   },
   {
    "id": "pm-2703-hand-counts",
@@ -462,7 +494,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 20
+   "rank": 21
   },
   {
    "id": "pm-posture-paper",
@@ -484,7 +516,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 21
+   "rank": 22
   },
   {
    "id": "pm-2608-read",
@@ -506,7 +538,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 22
+   "rank": 23
   },
   {
    "id": "pm-2611-web-allow-line",
@@ -528,7 +560,7 @@
     "done": "The line is gone"
    },
    "effort": "minutes",
-   "rank": 23
+   "rank": 24
   }
  ]
 }
