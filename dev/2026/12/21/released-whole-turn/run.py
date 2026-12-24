@@ -273,6 +273,25 @@ ROWS = [
         "fresh create",
         "add a to-do to water the fern tomorrow",
     ),
+    # Issue 2797 (Web's served read, mails 01MAJMV3DQ8NKHNGRSMHYZ6B6R and
+    # 01MAJP8XKMXT4SDDNPN9NBKTWN): three lead-ins with the date at the end. The first
+    # showed the dated question on beta; the other two showed a clean title and no
+    # date. The record's router arguments say which keys the router sent for each.
+    (
+        "fresh-create/i-keep-meaning-to-add-a-to-do-to-buy-milk-tomorrow",
+        "fresh create",
+        "I keep meaning to add a to-do to buy milk tomorrow",
+    ),
+    (
+        "fresh-create/id-like-to-add-a-to-do-to-call-the-dentist-tomorrow",
+        "fresh create",
+        "I'd like to add a to-do to call the dentist tomorrow",
+    ),
+    (
+        "fresh-create/maybe-add-a-to-do-to-water-the-fern-tomorrow",
+        "fresh create",
+        "maybe add a to-do to water the fern tomorrow",
+    ),
     # Issue 2750's flip screen (Arch's bars, mail 01MAFZ7EGYW54HFQ9E6T5SD6GX). One
     # commit, two live sets: the documented set, and that set plus ``clear_todos``
     # (``--live-set``). With the three ``fresh-clear`` rows above: the issue's own
