@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-23 21:27
+last_updated: 2026-12-24 06:33
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -30,7 +30,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **Closed today:** 2799, 2800 (served), 2802 (closed by Lead after whole-turn pins `54de4f1128`).
 - **2797:** open only on the date-first routing rows (`tomorrow, add a to-do …` read as a reminder), which clear via **option 4** (xian's router discussion from 12-25, Exec's one-page at `docs/internal/planning/router-context-one-page-2026-12-23.md`). (c) is N/A-not-reproduced.
 - **2796 and 2776:** levers closed; both clear on option 4. 2796 carries the junk-title condition (a router-invented `to-do` title must not write).
-- **2801** (owner:arch): whole exception text in existing log lines. Interim new-code rule posted (comment 8018762102): new lines log `error_type`, never `str(e)`. HOST named `write_ask_reminder_timezone_failed` as in scope.
+- **2801 RULED 12-24 `06:33`** (mail 01MAM7G1CJRX4QQFMCYS20VAKV, decisions.log): engines `hide_parameters=True` with an AST pin and SQL echo off in production (HOST reviews too), then the 3 ValidationError sites, then raise messages under the shape rule. Lead builds in sprint 5. Validate each landing. The interim `error_type` rule stands until (1) and (2) are served.
 - **Option 4 conditions, if chosen:** starts on the router's pick only; no history; code guards every value; fallback to today; logs of names and counts only; 2799 first (done).
 - **Process rules from today (decisions.log):** a change across many source files runs the full suite before landing; no road consumes a date word from a title without showing and binding the date; build only router shapes a recorded run shows.
 - Seed account baseline is now 78 rows, 30 open (HOST).
