@@ -23,7 +23,7 @@
    - https://github.com/mediajunkie/piper-morgan-product/issues/2553 (D1, one document record);
    - https://github.com/mediajunkie/piper-morgan-product/issues/2554 (D2, erase follows the document).
 
-   **The goal is D1 and D2 landed on main and served on staging; on beta when xian says.** His 12-07 word covers the migration itself, but a promotion that carries a migration needs his word at the time (the standing grant excludes it). That one yes is all goal 2 needs from him. One migration; Arch reads it; one alembic head after landing.
+   **The goal is D1 and D2 landed on main and served on staging; on beta once xian has taken the database snapshot.** No further yes is owed: his 12-07 12:40 word ("I'm fine with database approvals") covers the documents pass's migration once built and reviewed; Lead tells Exec before the promotion and Exec tells him the same hour. What he does owe is the snapshot just before it (`promote_precheck.sh` refuses a migration release without SNAPSHOT_ID and SNAPSHOT_CREATED_AT); Lead gives Exec a day's notice to card it. If the migration does more than the documents pass, the word doesn't stretch and Exec asks. *(Corrected `11:36`, Exec 01MAMR9DVK.)* One migration; Arch reads it; one alembic head after landing.
    - **D1 is built so it leaves the existing collection alone**, so D3a's new collection in sprint 6 is the only index rebuild. Lead confirms this from the ingest and index code before building; if it can't hold, the choice comes back to PPM and Arch.
    - Lead's first act is the census and the child issues; the size is confirmed the same day. Sprint 6 cost of moving D3a: 2465's fix is re-checked against the new collection. *(Lead 01MAMR2FND, `11:22`.)*
 3. **Work that isn't Lead's days:**
@@ -38,6 +38,7 @@
 ### If there's room, in this order, with no promise
 
 1. 2610's remaining items (the hardening batch; HOST with Lead).
+1b. 2804: skip the discarded model call on capability turns (filed 12-24 from HOST's custody read of 2798; it stops sending a person's words out for a reply nobody reads). Small. *(`11:36`)*
 2. D4 (https://github.com/mediajunkie/piper-morgan-product/issues/2556), associations.
 3. Goal 3's close-outs: 2616 (V1's proposal flow), 2577, 2580, 2582, 2583, 2135, and 2159's step 2 if he lets export slide.
 4. 2803 (what-can-you-do by topic; a paid run).

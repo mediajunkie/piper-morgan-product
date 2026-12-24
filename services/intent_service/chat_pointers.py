@@ -347,6 +347,54 @@ CORE_CAPABILITIES = (
 )
 
 
+class OPERATION_LINE:
+    """Issue 2798 (Arch 2026-12-24, 01MAMP72FW): a capability line for operations
+    that the model routes, which a POINTER row cannot name (a POINTER ask must route
+    with no model call). ``line`` is the sentence a person reads (CXO's words).
+    ``topic`` is the subject it belongs to. ``ops`` are the operations the sentence
+    claims, each ``(op, word)``: the op must be registered action-triggered in the
+    workflow registry AND have at least one row in the generated inversion corpus
+    with ``expected: action:<op>``, whose phrase holds ``word`` when one is given
+    (the reminder line's delete is served by ``delete_todo``, so its evidence is a
+    reminder-worded delete row). Both are checked per op by the reachability class
+    in the enforcement file, with no allow list: an op that is deregistered or
+    loses its corpus row fails the build."""
+
+    __slots__ = ("line", "topic", "ops")
+
+    def __init__(self, line: str, topic: str, ops: tuple):
+        self.line = line
+        self.topic = topic
+        self.ops = ops
+
+
+#: Issue 2798: the lines that lead the capability answer, in order (CXO 2026-12-24,
+#: 01MAMNTCM7). ⚠️ COPY SEAM: CXO owns the words.
+CAPABILITY_OPERATION_LINES = (
+    OPERATION_LINE(
+        "With your to-dos you can add one, see your list, mark one done, delete one, "
+        "or clear several at once.",
+        topic="to-dos",
+        ops=(
+            ("create_todo", None),
+            ("list_todos_query", None),
+            ("complete_todo", None),
+            ("delete_todo", None),
+            ("clear_todos", None),
+        ),
+    ),
+    OPERATION_LINE(
+        "With reminders you can set one, see what's coming, or delete one.",
+        topic="reminders",
+        ops=(
+            ("create_reminder", None),
+            ("list_reminders_query", None),
+            ("delete_todo", "reminder"),
+        ),
+    ),
+)
+
+
 def pointer_utterances(ledger=None):
     """Deduped canonical utterances from the ledger's POINTER rows, in ledger
     (insertion) order — deterministic, so the answer is stable across calls."""
@@ -376,38 +424,38 @@ def connector_of_pointer_key(key: str):
 
 def answer_utterances(ledger=None):
     """The example asks the capability ANSWER may teach: ``pointer_utterances``
-    minus every utterance whose ledger rows all name a connector outside
-    ``BETA_OFFERED_CONNECTORS`` (#2245; the same single source the Integrations
-    page, the wizard and the connect routes read under #2237). Nothing is added
-    in a dropped line's place. The ledger itself is untouched: the #1433
-    reachability ratchet and the catalog still see every POINTER row, so
-    "connect my slack" keeps routing to its honest refusal while the answer
-    stops suggesting it.
-    """
-    from services.integrations.integration_status_service import connector_offered
+    minus every utterance that any connector's ledger row teaches.
 
+    Issue 2798 (CXO 2026-12-24, 01MAMNTCM7; Arch 01MAMP72FW): the answer says what
+    Piper does and carries no connect ask. The drop is by ledger KEY
+    (``connector_of_pointer_key``, the #2245 rule: never by the utterance's words),
+    so "connect my github", taught by ``integration:github``, is dropped even though
+    the Integrations page row teaches it too. Before this, #2245 kept the asks of
+    offered connectors and dropped only the unoffered ones. Nothing is added in a
+    dropped line's place. The ledger itself is untouched: the #1433 reachability
+    ratchet and the catalog still see every POINTER row, so the asks keep routing.
+    """
     if ledger is None:
         ledger = CHAT_POINTERS
-    offered_rows: dict[str, bool] = {}
-    for key, row in ledger.items():
-        if not isinstance(row, POINTER):
-            continue
-        connector = connector_of_pointer_key(key)
-        offered = connector is None or connector_offered(connector)  # the #2237 predicate
-        offered_rows[row.utterance] = offered_rows.get(row.utterance, False) or offered
-    return [u for u in pointer_utterances(ledger) if offered_rows.get(u, False)]
+    connector_taught = {
+        row.utterance
+        for key, row in ledger.items()
+        if isinstance(row, POINTER) and connector_of_pointer_key(key) is not None
+    }
+    return [u for u in pointer_utterances(ledger) if u not in connector_taught]
 
 
 def capability_answer_lines(ledger=None):
     """User-register capability lines for the 'what can you do?' answer.
 
-    Derived from the ledger: one example-ask line per unique POINTER
-    utterance the beta offers (``answer_utterances``, #2245), plus the
-    CORE_CAPABILITIES conversational lines. CHAT_INVISIBLE surfaces and rows
-    for connectors outside the offered set contribute nothing — the answer
-    never claims a capability chat cannot reach, and never suggests a prompt
-    this beta refuses (honesty per capability state, #1428 AC).
+    Issue 2798 (CXO's order, 01MAMNTCM7): the operation lines lead (what a person
+    can do with their own to-dos and reminders), then one example-ask line per
+    POINTER utterance the answer may teach (``answer_utterances``), then the
+    CORE_CAPABILITIES conversational lines, which are true but say least.
+    CHAT_INVISIBLE surfaces contribute nothing: the answer never claims a
+    capability chat cannot reach (honesty per capability state, #1428 AC).
     """
-    lines = list(CORE_CAPABILITIES)
+    lines = [row.line for row in CAPABILITY_OPERATION_LINES]
     lines.extend(f'you can ask me: "{utterance}"' for utterance in answer_utterances(ledger))
+    lines.extend(CORE_CAPABILITIES)
     return lines

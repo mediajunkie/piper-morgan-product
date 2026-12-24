@@ -1,9 +1,11 @@
-"""#2245: the capability answer suggests no connect prompt for a connector this
-beta refuses. The example asks come from the #1428 ledger, filtered by the
-same single source the Integrations page, the wizard and the connect routes
-read under #2237 (``BETA_OFFERED_CONNECTORS``). Nothing is added in a dropped
-line's place, and the ledger itself (the #1433 ratchet's denominator) is
-untouched.
+"""#2245, then issue 2798: the capability answer suggests no connect prompt at all.
+
+#2245 dropped the connect asks of connectors this beta refuses (Slack, Notion) and
+kept the offered ones (GitHub, Calendar), reading ``BETA_OFFERED_CONNECTORS``.
+Issue 2798 (CXO 2026-12-24, 01MAMNTCM7; Arch 01MAMP72FW): the answer says what
+Piper does and carries no connect ask for any connector. The drop is still by
+ledger KEY, never by an utterance's words; nothing is added in a dropped line's
+place; and the ledger itself (the #1433 ratchet's denominator) is untouched.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ from services.integrations import integration_status_service
 from services.intent_service import capability_legibility as legibility
 from services.intent_service import chat_pointers
 from services.intent_service.chat_pointers import (
+    CAPABILITY_OPERATION_LINES,
     CORE_CAPABILITIES,
     POINTER,
     answer_utterances,
@@ -25,67 +28,78 @@ from services.intent_service.chat_pointers import (
 SLACK = 'you can ask me: "connect my slack"'
 NOTION = 'you can ask me: "connect my notion"'
 GITHUB = 'you can ask me: "connect my github"'
+CONNECT_ASKS = (
+    "connect my github",
+    "connect my notion",
+    "connect my slack",
+    "link my google calendar",
+    "connect my calendar",
+)
 
 
 def _renderers():
     return (capability_answer_lines(), legibility.capability_answer_lines_with_outwardness())
 
 
-class TestUnofferedConnectorsAreNotSuggested:
-    def test_served_shape_offers_github_and_calendar_only(self):
-        """The real ledger against the real offered set: PA's served 10-31 lines are gone."""
-        assert set(integration_status_service.BETA_OFFERED_CONNECTORS) == {"github", "calendar"}
+class TestNoConnectAskIsSuggested:
+    def test_served_shape_carries_no_connect_ask_2798(self):
+        """The real ledger: Slack and Notion gone (#2245), and now GitHub and the
+        calendar too (issue 2798; before it this test asserted both were present)."""
         for lines in _renderers():
-            assert not any(line.startswith(SLACK) for line in lines)
-            assert not any(line.startswith(NOTION) for line in lines)
-            assert any(line.startswith(GITHUB) for line in lines)
-            assert any("calendar" in line for line in lines)
+            for ask in CONNECT_ASKS:
+                assert not any(ask in line for line in lines), ask
+            assert not any("calendar" in line.lower() for line in lines)
+            assert not any("github" in line.lower() for line in lines)
 
-    def test_the_offered_set_is_the_single_source(self, monkeypatch):
-        """Change only BETA_OFFERED_CONNECTORS and the answer follows it, both ways."""
+    def test_the_offered_set_no_longer_changes_the_answer_2798(self, monkeypatch):
+        """Before issue 2798 the answer followed ``BETA_OFFERED_CONNECTORS`` both ways.
+        Now no value of it puts a connect ask in the answer."""
+        before = _renderers()
         monkeypatch.setattr(
             integration_status_service,
             "BETA_OFFERED_CONNECTORS",
             {"github": "GitHub", "calendar": "Google Calendar", "slack": "Slack"},
         )
-        for lines in _renderers():
-            assert any(line.startswith(SLACK) for line in lines)
-            assert not any(line.startswith(NOTION) for line in lines)
-        monkeypatch.setattr(
-            integration_status_service, "BETA_OFFERED_CONNECTORS", {"calendar": "Google Calendar"}
+        assert _renderers() == before
+        monkeypatch.setattr(integration_status_service, "BETA_OFFERED_CONNECTORS", {})
+        assert _renderers() == before
+
+    def test_an_ask_a_page_row_also_teaches_is_dropped_by_its_connector_row_2798(self):
+        """ "connect my github" is taught by the Integrations PAGE row too, which names
+        no connector. Under #2245 that kept it in the answer. Now one connector row
+        teaching an utterance drops it."""
+        assert chat_pointers.CHAT_POINTERS["page:/settings/integrations"].utterance == (
+            "connect my github"
         )
-        for lines in _renderers():
-            assert not any(line.startswith(SLACK) for line in lines)
-        # "connect my github" is also taught by the Integrations PAGE row
-        # (page:/settings/integrations), which names no connector, so with the
-        # real ledger it survives; without that row it follows the set too.
+        assert "connect my github" not in answer_utterances()
         ledger = {
             k: v
             for k, v in chat_pointers.CHAT_POINTERS.items()
-            if k != "page:/settings/integrations"
+            if connector_of_pointer_key(k) is None
         }
-        assert "connect my github" not in answer_utterances(ledger)
-        assert "connect my github" in answer_utterances()
+        assert "connect my github" in answer_utterances(ledger)
 
     def test_nothing_is_added_in_a_dropped_lines_place(self):
-        """The answer is CORE_CAPABILITIES plus exactly the offered asks, in ledger order."""
+        """The answer is the operation lines, exactly the kept asks in ledger order,
+        then CORE_CAPABILITIES."""
         dropped = {
             row.utterance
             for key, row in chat_pointers.CHAT_POINTERS.items()
-            if isinstance(row, POINTER)
-            and connector_of_pointer_key(key) is not None
-            and connector_of_pointer_key(key)
-            not in integration_status_service.BETA_OFFERED_CONNECTORS
+            if isinstance(row, POINTER) and connector_of_pointer_key(key) is not None
         }
-        assert {"connect my slack", "connect my notion"} <= dropped
+        assert set(CONNECT_ASKS) <= dropped
         expected = [u for u in pointer_utterances() if u not in dropped]
         assert answer_utterances() == expected
-        assert len(capability_answer_lines()) == len(CORE_CAPABILITIES) + len(expected)
+        assert capability_answer_lines() == (
+            [row.line for row in CAPABILITY_OPERATION_LINES]
+            + [f'you can ask me: "{u}"' for u in expected]
+            + list(CORE_CAPABILITIES)
+        )
 
     def test_the_ledger_and_the_ratchets_denominator_are_untouched(self):
-        """pointer_utterances() still lists every POINTER: the refusal path stays routable."""
-        assert "connect my slack" in pointer_utterances()
-        assert "connect my notion" in pointer_utterances()
+        """pointer_utterances() still lists every POINTER: the asks stay routable."""
+        for ask in CONNECT_ASKS:
+            assert ask in pointer_utterances()
 
 
 class TestTheFilterReadsKeysNotWords:
@@ -113,16 +127,15 @@ class TestTheFilterReadsKeysNotWords:
         )
         assert "tell me about slack" in answer_utterances(ledger)
 
-    def test_an_utterance_shared_by_an_offered_row_survives(self, monkeypatch):
-        """Dedup follows the ledger: one offered row keeps the utterance in the answer."""
+    def test_an_utterance_shared_with_a_connector_row_is_dropped_2798(self, monkeypatch):
+        """Before issue 2798 one offered row kept a shared utterance in the answer.
+        Now a row that names no connector does not rescue an ask a connector's row
+        teaches."""
         ledger = dict(chat_pointers.CHAT_POINTERS)
-        ledger["page:/settings/integrations/slack"] = POINTER(
-            "connect my slack", expects=("guidance", "get_contextual_guidance")
-        )
         ledger["pin:2245_shared"] = POINTER(
             "connect my slack", expects=("guidance", "get_contextual_guidance")
         )
-        assert "connect my slack" in answer_utterances(ledger)
+        assert "connect my slack" not in answer_utterances(ledger)
 
 
 class TestBothServedSurfaces:
@@ -138,4 +151,5 @@ class TestBothServedSurfaces:
         lines = result["capabilities"]
         assert lines == legibility.capability_answer_lines_with_outwardness()
         assert not any(line.startswith(SLACK) or line.startswith(NOTION) for line in lines)
-        assert any(line.startswith(GITHUB) for line in lines)
+        # Issue 2798: before it, this asserted the GitHub ask was present.
+        assert not any(line.startswith(GITHUB) for line in lines)

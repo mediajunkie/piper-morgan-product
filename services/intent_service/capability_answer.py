@@ -5,10 +5,11 @@ IDENTITY/DISCOVERY floor path (``DISCOVERY/get_capabilities`` included) the
 capability claims are the #1428 ledger lines, verbatim and in order
 (``capability_answer_lines_with_outwardness()``, which the #1433 ratchet
 verifies row by row), and the connection state is the canonical status read
-(#1547, ``context["integrations"]``). Both are rendered here. The floor model
-contributes at most one opening line tied to the user's own data (#950), and
-:func:`sanitize_opener` drops it if it makes a claim about what Piper can or will
-do (CXO's three conditions, 2026-10-30).
+(#1547, ``context["integrations"]``). Both are rendered here.
+
+Issue 2798 (Arch and CXO, 2026-12-24): the reply on a capability turn is code
+only. The model's text is discarded whole. Until then one guarded opening line
+was kept (#950), and a sentence about what a person "can ask" passed the guard.
 """
 
 from __future__ import annotations
@@ -21,75 +22,14 @@ from services.intent_service.capability_legibility import settings_place
 #: connection facts at all, and is never rendered as "not connected".
 COULDNT_CHECK_LINE = "I couldn't check which tools you've connected just now."
 
-#: The model is told this on a capability turn; a reply of exactly this token (or
-#: nothing) means "no opener". A bare rendered list is a valid reply.
+#: The model is told this on a capability turn. Issue 2798: its reply is discarded
+#: whatever it says, so the instruction only keeps the unused call short.
 NO_OPENER_TOKEN = "NONE"
 
 CAPABILITY_TURN_INSTRUCTION = (
-    "[Capability turn: the list of what you can do and the state of the user's "
-    "connected tools are rendered by the system below your reply, from verified "
-    "records. Do NOT write any sentence about what you can do, will do, learn, "
-    "remember, remind or proactively surface, and do NOT mention which tools are "
-    "or aren't connected. Write at most ONE short opening line tied to this "
-    "user's own projects or recent conversation, with no claim about your abilities "
-    "and no commentary about being honest or about timing. If nothing in the user's "
-    f"own data fits, reply with exactly {NO_OPENER_TOKEN}.]"
+    "[Capability turn: the answer to this message is written by the system from "
+    f"verified records, and your reply is not shown. Reply with exactly {NO_OPENER_TOKEN}.]"
 )
-
-# This is a keyword check on the MODEL's output (the opener), never on user text:
-# not an extraction pattern. The rendered block is the content; the opener is
-# optional, so a false drop costs nothing and a false keep ships an unverified claim.
-_OPENER_FORBIDDEN = (
-    "learn",
-    "remember",
-    "remind",
-    "proactiv",
-    "honest",
-    "good timing",
-    "great question",
-    "happy to",
-    "i can",
-    "i could",
-    "i'll",
-    "i will",
-    "i'm able",
-    "i am able",
-    "i'd",
-    "i would",
-    "i'm going to",
-    "i am going to",
-    "we can",
-    "surface",
-    "keep track",
-    "track",
-    "notice",
-    "anticipat",
-    "nudge",
-    "follow up",
-    "follow-up",
-    "ahead of",
-)
-
-
-def sanitize_opener(text: Optional[str]) -> Optional[str]:
-    """The model's optional opening line, or None when it must be dropped.
-
-    Dropped (never repaired) when: empty or the NONE token; more than one line;
-    too long to be one line; or it contains a capability, learning, remembering,
-    reminding, proactivity or honesty-announcing word.
-    """
-    if not text:
-        return None
-    opener = text.strip()
-    if not opener or opener.upper().rstrip(".") == NO_OPENER_TOKEN:
-        return None
-    if "\n" in opener or len(opener) > 280:
-        return None
-    lowered = opener.lower().replace("\u2019", "'")
-    if any(word in lowered for word in _OPENER_FORBIDDEN):
-        return None
-    return opener
-
 
 NONE_CONNECTED_LINE = (
     "None of your tools are connected yet, so I'm not reading from any of them. "
@@ -209,8 +149,9 @@ def is_capability_turn(
     return intent_action in CAPABILITY_OPS and isinstance(caps, list) and bool(caps)
 
 
-def compose_capability_reply(opener_raw: Optional[str], domain_context: Dict[str, Any]) -> str:
-    """The opener (if it survives the guard) above the rendered block."""
-    block = render_capability_block(domain_context)
-    opener = sanitize_opener(opener_raw)
-    return f"{opener}\n\n{block}" if opener else block
+def compose_capability_reply(model_text: Optional[str], domain_context: Dict[str, Any]) -> str:
+    """Issue 2798: the code-rendered block and nothing else. ``model_text`` is the
+    floor model's reply on this turn; it is taken so the caller cannot keep it by
+    accident, and it is never used."""
+    del model_text
+    return render_capability_block(domain_context)
