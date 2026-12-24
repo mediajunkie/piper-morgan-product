@@ -166,7 +166,7 @@ class TestWordGuard:
         result = await _run(_intent(msg, {"text": TITLE, "project": "Mobile Redesign"}), svc)
         assert "project_id" not in svc.todo_handlers._calls[0]
         assert svc.todo_handlers._calls[0]["text"] == TITLE
-        assert result.message == f"I've added '{TITLE}' to your list."
+        assert result.message == f"I've added '{TITLE}' to your to-dos."
 
     def test_one_missing_word_is_enough(self):
         intent = _intent("add to Mobile: x", {"project": "Mobile Redesign"})
@@ -268,7 +268,7 @@ class TestNoArgIsUnchanged:
             }
         ]
         assert "project_id" not in svc.todo_handlers._calls[0]
-        assert result.message == "I've added 'buy oat milk' to your list."
+        assert result.message == "I've added 'buy oat milk' to your to-dos."
 
 
 class TestOneMatch:

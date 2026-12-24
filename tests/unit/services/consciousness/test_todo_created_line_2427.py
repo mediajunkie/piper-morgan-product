@@ -22,7 +22,7 @@ def _todo(text, priority="medium"):
 def test_one_sentence_with_the_title():
     assert (
         format_todo_created_conscious(_todo("confirm the caterer"))
-        == "I've added 'confirm the caterer' to your list."
+        == "I've added 'confirm the caterer' to your to-dos."
     )
 
 
@@ -30,7 +30,7 @@ def test_one_sentence_with_the_title():
 def test_a_priority_the_person_gave_is_said_in_the_same_sentence(priority):
     line = format_todo_created_conscious(_todo("confirm the caterer", priority))
     assert line == (
-        f"I've added 'confirm the caterer' to your list, and I've marked it as {priority} priority."
+        f"I've added 'confirm the caterer' to your to-dos, and I've marked it as {priority} priority."
     )
     assert line.count(".") == 1
 
@@ -46,7 +46,5 @@ def test_several_todos_end_with_the_fact_too():
     """CXO 01M853ANMP: two replies in the same voice end the same way."""
     todos = [_todo("draft brief"), _todo("book venue"), _todo("send invites")]
     line = format_todos_created_conscious(todos)
-    assert (
-        line == "I've added 3 to-dos to your list: 'draft brief', 'book venue' and 'send invites'."
-    )
+    assert line == "I've added 3 to-dos: 'draft brief', 'book venue' and 'send invites'."
     assert "Let me know" not in line and "adjust" not in line
