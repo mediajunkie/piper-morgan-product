@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 12:58 PST",
+ "as_of": "2026-12-24 13:07 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -296,23 +296,23 @@
    "rank": 16
   },
   {
-   "id": "pm-release-tag-rule-check",
+   "id": "pm-release-tag-rule",
    "project": "Piper",
    "poc": "Exec",
    "owner": "HOST",
    "type": "misc",
-   "essence": "Release tag rule: marked done, but GitHub doesn't show it",
-   "hover": "The last save may not have gone through. A look first, then about 5 minutes.",
+   "essence": "Lock the release labels before the first self-host release",
+   "hover": "A GitHub setting, about 5 minutes. No date.",
    "why": {
     "reason": "waiting",
     "calm": true,
-    "text": "Needed before the first self-host release; no tag rule on GitHub at 12:57 on Thu 12-24"
+    "text": "Needed only before the first self-host release (v0.9.0.1)"
    },
-   "briefing": "You marked it done on Thu 12-24. Exec then read GitHub's list twice: two older branch rules, no tag rule. Open the rules page. If 'v0.9 release tags' isn't in the list, redo the steps on Exec's board and press Create at the bottom. The rule lets only your push make a release tag, and stops anyone moving or deleting one afterwards. If you meant something else by 'done', tell Exec.",
+   "briefing": "A release tag is the label, such as v0.9.0.1, that marks the exact code in a release. People who run their own copy of Piper will install by it. This setting stops anyone moving or deleting a label once it's out, so a release can't quietly become different code (HOST's rule of 12-12). You push each label yourself. The steps are on Exec's board. Afterwards HOST reads the rule, PZ prepares the first tag, and Exec gives you the one-line push.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/settings/rules",
    "ctxlabel": "GitHub's rules page (signed in)",
    "ask": {
-    "done": "It shows in GitHub's list"
+    "done": "The rule is saved"
    },
    "effort": "minutes",
    "rank": 17

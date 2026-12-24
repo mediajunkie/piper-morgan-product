@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Thursday 24 December</h1>
-<p class="meta">Exec · v1704, rebuilt 12:58 PST Thu 12-24 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1705, rebuilt 13:07 PST Thu 12-24 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <h2>Your queue</h2>
 <div class="strip">
@@ -96,7 +96,7 @@
 <ul><li><b>Goals:</b> two faults people hit on beta (2798 is already fixed and closed; 2794 is built and in testing); the first two parts of the documents pass; narrower agent permissions (2611); and the phone and tablet inventory (2591).</li>
 <li><b>What the goals need from you:</b> one database snapshot, just before the documents change reaches beta. I&rsquo;ll send the steps about a day ahead.</li></ul></li>
 <li id="export"><b>Export (2159) moves out of sprint 4, on your word.</b> It goes on sprint 5&rsquo;s &ldquo;if there&rsquo;s room&rdquo; list, as the card and the plan said.</li>
-<li><b>The writing page:</b> Web has your note and will fix the block on a post that goes out past its planned date.</li>
+<li><b>The writing page:</b> Web found the cause of the block you hit, and the fix is built. It isn&rsquo;t live yet; Web&rsquo;s session may ask you to approve the push.</li>
 <li><b><a href="https://pipermorgan.ai/blog/second-opinions/">&ldquo;Second Opinions&rdquo;</a> is live,</b> and you&rsquo;ve posted it to Medium and LinkedIn. Nothing left for you there.</li>
 <li><b>The one-line counts run is done, thank you.</b> Lead has the numbers for 2159, 2580 and 2643. Four short files stay by hand on HOST&rsquo;s card, whenever you like.</li>
 <li id="jobline"><b>One more line for 2643, under a minute, no date.</b> It shows whether the daily clean-up of apps that never connected agrees with your counts. It is still in test mode and deletes nothing. In a terminal on Amber:
@@ -206,7 +206,7 @@ Tell me when both are saved; HOST re-reads the rule and says go the same turn.</
 <pre>FLY_NO_UPDATE_CHECK=1 fly tokens create deploy -a piper-morgan -n beta-rollback -x 8760h</pre></li>
 <li>Paste it as a secret named <code>FLY_API_TOKEN_BETA_ROLLBACK</code> in that environment (not the repository&rsquo;s secrets), then clear the terminal (Cmd+K). Send me only its first 4 and last 4 characters for HOST&rsquo;s record.</li></ol>
 When a real rollback ever asks you to approve: the quiet check ran before the wait, so your approval also covers any activity on beta since. A rollback left unapproved for 2 hours gets cancelled by whoever started it, since it holds promotions. The lasting fix is a separate seat login without admin rights (issue 2136); HOST says it's worth moving up, and that's for you and PPM to place.</li>
-<li id="tagrule"><b>Protect the release tags before the first self-host release (v0.9.0.1), about 5 minutes.</b> <b>You marked this done at 12:52 today, but GitHub shows no tag rule on the repo</b> (I checked twice, last at 12:57), so the final save may not have gone through. The update is on beta, so the first tag is next. HOST&rsquo;s rule of 12-12: you push every release tag yourself, and nobody (you included) can move or delete one afterwards.
+<li id="tagrule"><b>Protect the release tags before the first self-host release (v0.9.0.1), about 5 minutes.</b> <b>What it is:</b> a release tag is the label, such as v0.9.0.1, that marks the exact code in a release. People who run their own copy of Piper will install by that label. This GitHub setting stops anyone moving or deleting a label once it&rsquo;s out, so a release can&rsquo;t quietly become different code. <b>No date:</b> it only has to come before the first self-host release. It will also lock the one label already out, v0.9.0.0. HOST&rsquo;s rule of 12-12: you push every release tag yourself, and nobody (you included) can move or delete one afterwards.
 <ol class="steps">
 <li>Open https://github.com/mediajunkie/piper-morgan-product/settings/rules (signed in; it shows 404 when signed out). Choose <b>New ruleset</b> &gt; <b>New tag ruleset</b>. GitHub&rsquo;s guide: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository</li>
 <li>Name it <code>v0.9 release tags</code>, set <b>Enforcement status</b> to Active, and leave the <b>Bypass list</b> empty.</li>
