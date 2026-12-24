@@ -86,8 +86,10 @@ def stored(monkeypatch):
 
 
 class _BrokenOffers:
+    """A store whose error text quotes the record, as a database error can."""
+
     def set_pending_offer(self, session_id, offer, user_id=None):
-        raise RuntimeError("store down")
+        raise RuntimeError(f"store down while writing {offer!r}")
 
 
 def _time_turn_service(offers=None):
@@ -150,6 +152,28 @@ async def test_with_nowhere_to_hold_the_answer_it_is_not_asked():
     assert ask.reply == NOT_SURE_STATEMENT
     assert ask.armed is False
     assert offers.armed == []
+
+
+@pytest.mark.asyncio
+async def test_if_the_time_question_cannot_be_armed_it_is_not_asked():
+    """Arch: a "what time?" with no carrier would send the answer to the router with
+    nothing bound, so the statement is said instead. The log line carries the error's
+    type and the session, never its text (the failing call holds the task text)."""
+    from structlog.testing import capture_logs
+
+    with capture_logs() as logs:
+        ask = await _ask(
+            "create_reminder", SERVED, session_id="s-2802", service=_service_stub(_BrokenOffers())
+        )
+    assert ask.reply == NOT_SURE_STATEMENT
+    assert ask.armed is False
+    assert ask.words is None
+    line = [entry for entry in logs if entry["event"] == "reminder_time_before_consent_arm_failed"]
+    assert len(line) == 1
+    assert line[0]["error_type"] == "RuntimeError"
+    assert line[0]["session_id"] == "s-2802"
+    assert "error" not in line[0]
+    assert "call mom" not in repr(line[0])
 
 
 @pytest.mark.asyncio
@@ -238,12 +262,21 @@ async def test_the_direct_road_still_saves_on_the_time_answer(clock):
 
 @pytest.mark.asyncio
 async def test_if_the_yes_no_question_cannot_be_armed_nothing_is_saved(clock):
+    from structlog.testing import capture_logs
+
     service = _time_turn_service(_BrokenOffers())
-    result = await _answer(service, _owed_offer())
+    with capture_logs() as logs:
+        result = await _answer(service, _owed_offer())
     assert result["message"] == BOUND_QUESTION  # still asked; a failure costs a turn
     assert result["intent_data"]["reminder_consent_question_pending"] is False
     assert "reminder_saved" not in result["intent_data"]
     service.todo_handlers.todo_service.create_todo.assert_not_awaited()
+    line = [entry for entry in logs if entry["event"] == "reminder_time_consent_confirm_arm_failed"]
+    assert len(line) == 1
+    assert line[0]["error_type"] == "RuntimeError"
+    assert line[0]["session_id"] == "s-2802"
+    assert "error" not in line[0]  # the type, never the error's text
+    assert "call mom" not in repr(line[0])
 
 
 @pytest.mark.asyncio
@@ -284,6 +317,12 @@ async def _to_the_bound_question():
 async def test_yes_on_the_bound_question_saves_the_one_reminder_it_showed(clock, stored):
     offer = await _to_the_bound_question()
     assert stored == []  # two turns in, nothing written
+    intent = offer["pending_action"]["intent"]
+    bound = dict(intent.context[WRITE_ASK_BOUND_KEY])
+    # The yes writes the bound values and reads no message again (Arch): a message
+    # that says something else changes nothing that is stored.
+    intent.original_message = "remind me to feed the cat in 2 hours"
+    intent.context["original_message"] = intent.original_message
     service = _service(category="execution", action="create_reminder")
     await run_confirm_pending_action_workflow(
         "s-2802",
@@ -295,6 +334,8 @@ async def test_yes_on_the_bound_question_saves_the_one_reminder_it_showed(clock,
     at = datetime(2026, 12, 24, 15, 0, tzinfo=ZoneInfo(PACIFIC))
     assert stored[0]["reminder_date"] == at
     assert stored[0]["due_date"] == at
+    assert stored[0]["text"] == bound["text"]
+    assert stored[0]["reminder_date"] == datetime.fromisoformat(bound["when_at"])
 
 
 @pytest.mark.asyncio

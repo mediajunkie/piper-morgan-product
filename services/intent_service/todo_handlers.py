@@ -4475,8 +4475,12 @@ def _ask_reminder_consent(
         )
         armed = True
     except Exception as e:  # silent-ok: issue 2802 — the question still goes out and nothing is saved; logged ERROR
+        # The failing call holds the person's task text and an error's text can quote
+        # it, so the type is logged, never the text (HOST and Arch, 2026-12-23).
         logger.error(
-            "reminder_time_consent_confirm_arm_failed", error=str(e), session_id=session_id
+            "reminder_time_consent_confirm_arm_failed",
+            error_type=type(e).__name__,
+            session_id=session_id,
         )
     logger.info("reminder_time_bound_consent_asked", session_id=session_id, armed=armed)
     return {

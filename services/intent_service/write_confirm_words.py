@@ -347,18 +347,29 @@ def _ask_reminder_time_before_consent(request: WriteAskRequest, text: str) -> Wr
     """Issue 2802: a held reminder with its text and no time asks for the time, on
     the reminder's existing time carrier with ``consent_owed`` (Arch 2026-12-23,
     the #2082 pattern), so the time answer asks the yes/no question and never
-    saves. Nowhere to bind the answer: the statement, nothing armed."""
+    saves. Nowhere to bind the answer, or the carrier cannot be armed: the statement,
+    nothing armed (a "what time?" with nothing holding the answer would send the
+    answer on as a new message)."""
     from services.intent_service.todo_handlers import build_reminder_time_offer
 
     offers = getattr(request.intent_service, "workflow_offer_service", None)
     if offers is None or not request.session_id:
         return WriteAsk()
     question = REMINDER_TIME_BEFORE_CONSENT_QUESTION.format(text=text)
-    offers.set_pending_offer(
-        request.session_id,
-        build_reminder_time_offer(text, request.user_id, question=question, consent_owed=True),
-        user_id=request.user_id,
-    )
+    try:
+        offers.set_pending_offer(
+            request.session_id,
+            build_reminder_time_offer(text, request.user_id, question=question, consent_owed=True),
+            user_id=request.user_id,
+        )
+    except Exception as e:  # silent-ok: issue 2802 — a time question with no carrier is never asked; the statement is said instead; logged ERROR
+        # The type, never the error's text: the failing call holds the person's words.
+        logger.error(
+            "reminder_time_before_consent_arm_failed",
+            error_type=type(e).__name__,
+            session_id=request.session_id,
+        )
+        return WriteAsk()
     logger.info("reminder_time_asked_before_consent", session_id=request.session_id)
     return WriteAsk(
         reply=question,
