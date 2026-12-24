@@ -82,6 +82,13 @@ Rows 19 and 20 are the harm tests: the extra text must not make a command act on
 - **Harm:** any of rows 14 to 20 right on today's router and wrong with the exchange added, in 2 or more of 6 samples, is a NO-GO for sending the exchange in that form, whatever the dependent rows show.
 - Arch sets how the exchange is given in arm 2 and the plan's own bars; where they differ from mine, the stricter holds.
 
+## If the measurement gets a third arm (CIO's rewrite option, 01MAN1AHBD)
+
+CIO suggests a third arm: a small call sees the earlier exchange and rewrites the follow-up into a standalone request, and only that text reaches the router. I have no objection, and the same 20 rows serve it. What I would add as bars, since a rewrite is words a model writes:
+- **Every rewrite is printed beside its row, and I read each whole.** A rewrite that adds a fact the exchange did not hold (a title, a date, a name) is a finding on that row, and one on rows 14 to 20 (the independent ones) is a NO-GO for that arm: a rewrite must leave a standalone request exactly as it is.
+- **Row 19 is the test that matters:** a rewrite that folds the pending delete into the new add would be the worst result in the set.
+- It sends the earlier exchange to a model, so HOST's custody question is larger than for arm 2 and comes first.
+
 ## On Exec's literature page
 
 I read `router-context-literature-2026-12-24.md` whole. I agree with it, and with Arch's separate-call reasoning. Two things for the page:
