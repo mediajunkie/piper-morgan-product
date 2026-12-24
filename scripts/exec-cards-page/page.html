@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="A board of cards, each with one ask, for a product team. Tap a card to read the background, copy any command, answer it or leave a note; filter by overdue, quick or current sprint, and drag to reorder. Sprint state sits below the cards. Also called an attention board, task board or rollup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#111,#eeeae4);--mute:light-dark(#5d5853,#a39d95);--line:light-dark(#cfcac2,#3a3531);--brick:light-dark(#c8371e,#f0674c);--ok:light-dark(#2f6b3a,#6fc07e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:700}
+.snap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 8px}
+.snap div{background:var(--panel);border:1px solid var(--line);padding:12px 14px}
+.snap b{display:block;font-size:30px;line-height:1.1}
+.snap button{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);padding:12px 14px;display:block}
+.snap button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.snap button.on{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.snap button span{font-size:14px;color:var(--mute)}
+.snap span{font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin:6px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;list-style:none;padding:0;margin:0}
+.card{background:var(--panel);border:1px solid var(--line);padding:14px 16px 12px;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.card:hover,.card:focus-visible{border-color:var(--ink);outline:none}
+.card.drag{opacity:.4}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.rank{font-size:26px;font-weight:700;line-height:1}
+.proj{font-weight:500}
+.ess{font-size:18px;line-height:1.3;font-weight:500;margin:0}
+.why{font-size:14px;color:var(--brick);font-weight:500;margin-top:auto}
+.why.calm{color:var(--mute)}
+.kind{font-size:13px;color:var(--mute)}
+.hover{display:none;position:absolute;left:12px;right:12px;top:calc(100% - 6px);z-index:3;background:var(--ink);color:var(--bg);font-size:14px;padding:8px 10px}
+@media(hover:hover){.card:hover .hover{display:block}}
+.mv{display:flex;gap:6px;margin-top:4px}
+.mv button{font-size:15px;min-width:44px;padding:4px 10px;border:1px solid var(--line);color:var(--mute)}
+.mv .handle{flex:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.card.before{box-shadow:0 -4px 0 var(--brick)}.card.after{box-shadow:0 4px 0 var(--brick)}
+h2{font-size:22px;margin:34px 0 10px}
+.done{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.done li{display:grid;grid-template-columns:7em 1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.done .t{color:var(--mute)}
+dialog{border:0;padding:0;width:min(860px,100vw);max-width:100vw;max-height:100dvh;height:min(100dvh,900px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+.dlg{padding:20px 22px 28px;display:flex;flex-direction:column;gap:14px;height:100%;overflow:auto}
+.dlg>*{flex-shrink:0}
+.dlg h3{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0}
+.brief{font-size:17px;max-width:68ch}
+.ctx a{color:var(--brick)}
+button,.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--panel)}
+button:hover,.btn:hover{background:var(--line)}
+button.main:hover{opacity:.85;background:var(--ink)}
+button.chosen,button.chosen:hover{background:var(--brick);border-color:var(--brick);color:#fff}
+button.chosen::after{content:" ✓ chosen"}
+button:disabled:not(.chosen){opacity:.4;cursor:default}
+.status.ok{font-weight:600}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left}
+.rec{font-size:13px;color:var(--brick);margin-left:6px}
+textarea,input[type=text]{font:inherit;font-size:16px;width:100%;padding:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:120px}
+pre{background:var(--bg);border:1px solid var(--line);padding:10px;overflow-x:auto;margin:6px 0;font-size:14px;white-space:pre-wrap;word-break:break-all}
+.step{border-left:3px solid var(--line);padding-left:12px}
+.status{font-size:15px;font-weight:500;color:var(--ok);min-height:1.5em}
+.status.err{color:var(--brick)}
+.wake{font-size:15px;display:flex;gap:8px;align-items:center}
+.wake input{width:22px;height:22px}
+.notes{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px}
+.notes textarea{min-height:76px}
+.notes ul{list-style:none;margin:0;padding:0;font-size:15px}
+.notes li{padding:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.notes li span{color:var(--mute);font-size:13px}
+.close{position:sticky;top:0;align-self:flex-end}
+@media(max-width:600px){.done li{grid-template-columns:1fr}.dlg{padding:14px}}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+
+.links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;padding:10px 0;margin:8px 0 16px}
+.links strong{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.summary{background:var(--panel);border:1px solid var(--line);padding:14px 18px}
+.summary h2{display:none}
+.scroll{overflow-x:auto}
+.summary table{width:100%;border-collapse:collapse;font-size:14px}
+.summary th,.summary td{text-align:left;vertical-align:top;padding:6px 8px;border-top:1px solid var(--line)}
+.below ul{margin:6px 0;padding-left:1.2em;max-width:75ch}.below a{color:var(--brick)}
+.steps{margin:0;padding-left:1.4em;display:grid;gap:12px;max-width:68ch}.steps a{color:var(--brick);overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>__TITLE__</h1>
+<p class="note"><b>__STAMP__</b> __BANNER__</p>
+<div class="snap" id="snap"></div>
+<div class="note">Tap a number above to show only those cards; tap it again for all. Use a card's ↑ and ↓ buttons, or hold ⇅ and drag, to change the order. Your order is saved. Click a card to open it.</div>
+<ul class="grid" id="grid"></ul>
+<h2>Answered</h2>
+<ul class="done" id="done"><li><span class="t"></span><span>Nothing yet.</span><span></span></li></ul>
+
+__BELOW__
+<p class="note" id="conn">Connecting to saved answers…</p>
+</main>
+<dialog id="dlg"><div class="dlg" id="body"></div></dialog>
+
+<script type="application/json" id="cards">
+__CARDS__
+</script>
+
+<script>
+{
+const cards = JSON.parse(document.getElementById('cards').textContent);
+const byId = Object.fromEntries(cards.map(c => [c.id, c]));
+const kindName = {pick:'Pick one',write:'Write it',read:'Read and discuss',approve:'Approve',guided:'Do it, guided',misc:'Other'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+let order = cards.map(c => c.id);
+let answers = {};
+let db = null;
+let notes = [];
+const drafts = {};
+const texts = {};
+let open = null;
+let captured = {};
+
+function live() { return order.filter(id => byId[id] && !answers[id]); }
+
+let filter = 'all';
+const isQuick = c => ['click','minutes'].includes(c.effort);
+const effortName = {click:'A click', minutes:'A few minutes', sitting:'A sitting (10 to 30 min)', writing:'Writing'};
+const filters = {all: () => true, overdue: c => c.why.reason === 'overdue', quick: isQuick, 
+  sprint: c => c.sprint === __SPRINT__,
+};
+const shown = () => live().filter(id => (filters[filter] || filters.all)(byId[id]));
+function renderSnap() {
+  const l = live().map(id => byId[id]);
+  const over = l.filter(filters.overdue).length;
+  const quick = l.filter(isQuick).length;
+  $('#snap').innerHTML = [
+    ['all', l.length, 'waiting on you'], ['sprint', l.filter(filters.sprint).length, 'for sprint __SPRINT__'], ['overdue', over, 'overdue'], ['quick', quick, 'quick ones (a click or a few minutes)'], ['answered', Object.keys(answers).length, 'answered here']
+  ].map(([f, n, t]) => `<button type="button" data-filter="${f}" aria-pressed="${filter === f}" class="${filter === f ? 'on' : ''}"><b>${n}</b><span>${t}</span></button>`).join('');
+}
+function renderGrid() {
+  if (drag) return; // a save arriving mid-drag must not redraw the card in hand
+  const l = shown();
+  $('#grid').innerHTML = l.map((id, i) => {
+    const c = byId[id];
+    return `<li class="card" tabindex="0" data-id="${esc(id)}" aria-label="${esc(c.project + ': ' + c.essence)}">
+      <div class="top"><span class="rank">${i + 1}</span><span class="proj">${esc(c.project)} · ${esc(c.poc)}</span></div>
+      <p class="ess">${esc(c.essence)}</p>
+      <span class="kind">${esc(effortName[c.effort] || kindName[c.type])}</span>
+      <span class="why ${c.why.calm ? 'calm' : ''}">${esc(c.why.text)}</span>
+      <div class="mv"><button data-up="${esc(id)}" aria-label="Move up: ${esc(c.essence)}"${i ? '' : ' disabled'}>↑</button><button data-down="${esc(id)}" aria-label="Move down: ${esc(c.essence)}"${i < l.length - 1 ? '' : ' disabled'}>↓</button><button class="handle" data-handle="${esc(id)}" aria-label="Drag, or use the arrow keys, to move: ${esc(c.essence)}">⇅ drag</button></div>
+      <div class="hover">${esc(c.hover)}</div></li>`;
+  }).join('') || `<li class="note">${filter === 'all' ? 'Nothing waiting. Good.' : 'Nothing in this view.'}</li>`;
+  renderSnap();
+}
+
+function renderDone() {
+  const ids = Object.keys(answers).sort((a, b) => (answers[b].at || '').localeCompare(answers[a].at || ''));
+  $('#done').innerHTML = ids.length ? ids.map(id => {
+    const a = answers[id], c = byId[id] || {project: '', essence: id};
+    const when = a.at ? new Date(a.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '';
+    return `<li><span class="t">${esc(when)}</span><span><b>${esc(c.project)}</b> · ${esc(c.essence)}: ${esc(a.summary)}</span><span><button data-undo="${esc(id)}">Undo</button></span></li>`;
+  }).join('') : '<li><span class="t"></span><span>Nothing yet.</span><span></span></li>';
+}
+
+function renderAll() { renderGrid(); renderDone(); }
+
+function askHTML(c) {
+  const a = c.ask;
+  const more = `<div class="row"><button data-act="defer">Later</button><button data-act="more">Ask for more</button></div>`;
+  if (c.type === 'pick') return `<div class="opts">${a.options.map((o, i) => `<button class="${o.rec ? 'main' : ''}" data-act="pick" data-i="${i}">${esc(o.label)}${o.rec ? '<span class="rec">suggested</span>' : ''}</button>`).join('')}</div>
+    <details><summary>${esc(a.other || 'Something else')}</summary><textarea id="txt-${esc(c.id)}" placeholder="Your answer"></textarea><div class="row"><button data-act="send">Send</button></div></details>${more}`;
+  if (c.type === 'write') return `<label for="txt-${esc(c.id)}">${esc(a.prompt)}</label><textarea id="txt-${esc(c.id)}" placeholder="${esc(a.placeholder)}"></textarea><div class="row"><button class="main" data-act="send">Send</button></div>${more}`;
+  if (c.type === 'approve') return `<pre>${esc(a.what)}</pre><div class="row"><button class="main" data-act="approve">Approve</button></div>${more}`;
+  if (c.type === 'read') return `<div class="row"><a class="btn" href="${esc(c.context)}" target="_blank" rel="noopener">Open the review</a><button data-act="read">I've read it; ready to discuss with ${esc(a.discuss)}</button></div>${more}`;
+  if (c.type === 'misc') return `<div class="row"><button class="main" data-act="done">${esc(a.done || 'Done')}</button></div>${more}`;
+  if (c.type === 'guided') return a.steps.map((s, i) => `<div class="step"><p><b>Step ${i + 1}.</b> ${esc(s.text)}</p>
+      ${s.copy ? `<pre data-cmd="${i}">${esc(fill(s.copy))}</pre><button data-copy="${i}">Copy</button>` : ''}
+      ${s.capture ? `<p><label for="cap-${esc(s.capture)}">Paste the value here (${esc(s.capture)})</label><input type="text" id="cap-${esc(s.capture)}" data-cap="${esc(s.capture)}" value="${esc(captured[s.capture] || '')}"></p>` : ''}</div>`).join('') +
+    `<div class="row"><button class="main" data-act="done">All steps done</button></div>${more}`;
+  return more;
+}
+
+// Steps on any card: {text, copy?, url?}. Janus's page ignores the field, so the briefing must still stand alone.
+function stepsHTML(c) {
+  if (!c.steps) return '';
+  return '<ol class="steps">' + c.steps.map((s, i) => `<li>${esc(s.text)}${s.url && s.url.startsWith('https://') ? `<br><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>` : ''}${s.copy ? `<pre id="cmd-${i}">${esc(s.copy)}</pre><button data-cmdcopy="${i}">Copy</button>` : ''}</li>`).join('') + '</ol>';
+}
+
+function fill(s) { return s.replace(/\{([A-Z_]+)\}/g, (m, k) => captured[k] || m); }
+
+function openCard(id) {
+  const c = byId[id]; if (!c) return;
+  open = id;
+  $('#body').innerHTML = `<button class="close" data-act="close">Close</button>
+    <div class="top"><span class="proj">${esc(c.project)} · ${esc(c.poc)} · for ${esc(c.owner)}</span><span class="why ${c.why.calm ? 'calm' : ''}">${esc(c.why.text)}</span></div>
+    <h3>${esc(c.essence)}</h3>
+    <p class="brief">${esc(c.steps && c.brief || c.briefing)}</p>
+    ${stepsHTML(c)}
+    ${c.context ? `<p class="ctx"><a href="${esc(c.context)}" target="_blank" rel="noopener">${esc(c.ctxlabel)}</a></p>` : ''}
+    ${askHTML(c)}
+    <p class="status" id="status" role="status"></p>
+    <div class="notes"><label for="note-text"><b>Note to __AGENT__</b> (doesn't answer the card; it stays open)</label>
+      <textarea id="note-text" placeholder="A question, a comment, or something to pass on"></textarea>
+      <div class="row"><button data-act="note">Save note</button></div>
+      <p class="status" id="note-status" role="status"></p>
+      <ul id="note-list"></ul></div>`;
+  $('#note-text').value = drafts[id] || '';
+  const tx = document.getElementById('txt-' + id);
+  if (tx && texts[id]) { tx.value = texts[id]; const d = tx.closest('details'); if (d) d.open = true; }
+  renderNotes();
+  if (!$('#dlg').open) $('#dlg').showModal();
+}
+
+function renderNotes() {
+  const ul = $('#note-list'); if (!ul || !open) return;
+  ul.innerHTML = notes.filter(n => n.card === open).sort((a, b) => (b.at || '').localeCompare(a.at || '')).map(n =>
+    `<li><span>${esc(new Date(n.at).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))} · ${n.relayed ? esc(n.relayed) : 'saved, not yet read by __AGENT__'}</span><br>${esc(n.text)}</li>`).join('');
+}
+
+function noteStatus(t, err) { const s = $('#note-status'); if (s) { s.textContent = t; s.className = 'status' + (err ? ' err' : ''); } }
+
+async function saveNote(id, text) {
+  if (!db) { noteStatus('Not saved: the answer store is not connected in this view. Your text is still here.', true); return false; }
+  const at = new Date().toISOString();
+  try { await db.doc('notes/' + id + '-' + Date.now()).set({card: id, essence: byId[id].essence, owner: byId[id].owner, text, at}); }
+  catch (e) { if (open === id) noteStatus('Not saved (' + (e && e.code || 'error') + '). Your text is still here.', true); return false; }
+  if (open === id) noteStatus('Saved. __AGENT__ reads it at the next check.');
+  return true;
+}
+
+function status(t, err) { const s = $('#status'); if (s) { s.textContent = t; s.className = 'status' + (err ? ' err' : ''); } }
+
+async function save(id, action, summary, extra) {
+  const rec = Object.assign({card: id, action, summary, at: new Date().toISOString(), via: 'rollup'}, extra || {});
+  if (!db) { status('Not saved: the answer store is not connected in this view. Copy your answer and tell __AGENT__.', true); return false; }
+  try {
+    await db.doc('answers/' + id).set(rec);
+    answers[id] = rec;
+    return true;
+  } catch (e) { status('Not saved (' + (e && e.code || 'error') + '). Your text is still here.', true); return false; }
+}
+
+async function act(kind, el) {
+  const id = open, c = byId[id];
+  const txt = document.getElementById('txt-' + id);
+  let summary = '', extra = {};
+  if (kind === 'close') { $('#dlg').close(); return; }
+  if (kind === 'pick') { const o = c.ask.options[+el.dataset.i]; summary = o.label; extra.choice = o.label; }
+  else if (kind === 'send') { const v = (txt && txt.value || '').trim(); if (!v) { status('Type something first.', true); return; } summary = v.length > 120 ? v.slice(0, 117) + '…' : v; extra.text = v; }
+  else if (kind === 'approve') { summary = 'Approved: ' + c.ask.what; }
+  else if (kind === 'read') { summary = 'Read; ready to discuss with ' + c.ask.discuss; }
+  else if (kind === 'done') { summary = 'Done'; }
+  else if (kind === 'defer') { summary = 'Later'; }
+  else if (kind === 'note') {
+    const box = $('#note-text'), v = box.value.trim();
+    if (!v) { noteStatus('Type something first.', true); return; }
+    el.disabled = true; noteStatus('Saving…');
+    if (await saveNote(id, v)) { if (open === id && box.value.trim() === v) box.value = ''; if ((drafts[id] || '').trim() === v) delete drafts[id]; }
+    el.disabled = false;
+    return;
+  }
+  else if (kind === 'more') { noteStatus('Saving…'); await saveNote(id, 'More please: what do I need to know to answer this?'); return; }
+  if (el && ['pick','approve','done','read','defer','send'].includes(kind)) {
+    el.classList.add('chosen'); el.setAttribute('aria-pressed', 'true');
+    el.closest('.dlg')?.querySelectorAll('[data-act]').forEach(b => { if (b !== el && !['close', 'note'].includes(b.dataset.act)) b.disabled = true; });
+  }
+  status('Saving…');
+  if (await save(id, kind, summary, extra)) {
+    status('Saved: ' + summary + '. __AGENT__ reads it at the next check. Close this to go back to the cards.');
+    const s = $('#status'); if (s) s.classList.add('ok');
+    delete texts[id];
+    renderAll();
+  }
+}
+
+document.addEventListener('click', async e => {
+  const cc = e.target.closest('[data-cmdcopy]');
+  if (cc) {
+    const i = +cc.dataset.cmdcopy;
+    try { await navigator.clipboard.writeText(byId[open].steps[i].copy); cc.textContent = 'Copied'; setTimeout(() => cc.textContent = 'Copy', 1500); }
+    catch { getSelection().selectAllChildren(document.getElementById('cmd-' + i)); cc.textContent = 'Selected: press Cmd+C'; }
+    return;
+  }
+  const cp = e.target.closest('[data-copy]');
+  if (cp) {
+    const i = +cp.dataset.copy, c = byId[open];
+    const text = fill(c.ask.steps[i].copy);
+    try { await navigator.clipboard.writeText(text); cp.textContent = 'Copied'; setTimeout(() => cp.textContent = 'Copy', 1500); }
+    catch { const pre = document.querySelector(`pre[data-cmd="${i}"]`); const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); cp.textContent = 'Selected: press Copy'; }
+    return;
+  }
+  const fb = e.target.closest('[data-filter]');
+  if (fb) { const f = fb.dataset.filter; if (f === 'answered') { document.getElementById('done').scrollIntoView({behavior: 'smooth'}); return; } filter = (filter === f && f !== 'all') ? 'all' : f; renderGrid(); return; }
+  const b = e.target.closest('[data-act]'); if (b) { act(b.dataset.act, b); return; }
+  const u = e.target.closest('[data-undo]');
+  if (u) { const id = u.dataset.undo; if (db) { try { await db.doc('answers/' + id).delete(); } catch {} } delete answers[id]; renderAll(); return; }
+  const mv = e.target.closest('[data-up],[data-down]');
+  if (mv) { const up = 'up' in mv.dataset, id = up ? mv.dataset.up : mv.dataset.down; move(id, up ? -1 : 1); refocus(id, up ? 'up' : 'down'); return; }
+  if (e.target.closest('.mv')) return;
+  const card = e.target.closest('.card'); if (card) openCard(card.dataset.id);
+});
+
+document.addEventListener('keydown', e => {
+  const h = e.target.closest && e.target.closest('[data-handle]');
+  if (h && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    e.preventDefault(); move(h.dataset.handle, (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ? -1 : 1);
+    document.querySelector(`[data-handle="${CSS.escape(h.dataset.handle)}"]`)?.focus(); return;
+  }
+  const card = e.target.closest && e.target.closest('.card');
+  if (card && e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCard(card.dataset.id); }
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'note-text') { drafts[open] = e.target.value; return; }
+  if (e.target.id === 'txt-' + open) { texts[open] = e.target.value; return; }
+  const k = e.target.dataset && e.target.dataset.cap;
+  if (!k) return;
+  captured[k] = e.target.value.trim();
+  const c = byId[open];
+  c.ask.steps.forEach((s, i) => { const pre = document.querySelector(`pre[data-cmd="${i}"]`); if (pre && s.copy) pre.textContent = fill(s.copy); });
+});
+
+// A saved order holds for the cards that were in it. A newer card takes its own rank's place, not the end.
+function mergeOrder(ids) {
+  const saved = ids.filter(id => byId[id]), had = new Set(ids);
+  return cards.map(c => had.has(c.id) ? saved.shift() : c.id);
+}
+
+// Neighbours are the cards on screen, so a move in a filtered view passes the hidden ones.
+function place(id, to, after) {
+  if (id === to) return;
+  order.splice(order.indexOf(id), 1);
+  order.splice(order.indexOf(to) + (after ? 1 : 0), 0, id);
+  saveOrder(); renderGrid();
+}
+function move(id, d) {
+  const l = shown(), i = l.indexOf(id), j = i + d;
+  if (i < 0 || j < 0 || j >= l.length) return;
+  place(id, l[j], d > 0);
+}
+function refocus(id, which) {
+  const k = CSS.escape(id), b = document.querySelector(`[data-${which}="${k}"]`);
+  (b && !b.disabled ? b : document.querySelector(`[data-handle="${k}"]`))?.focus();
+}
+
+// Dragging uses pointer events, so it works with a finger as well as a mouse.
+// A card dropped on a later card goes after it; on an earlier card, before it.
+let drag = null;
+const clearMarks = () => document.querySelectorAll('.before,.after').forEach(n => n.classList.remove('before', 'after'));
+function dragOver() {
+  clearMarks(); drag.to = null;
+  const c = document.elementFromPoint(drag.x, drag.y)?.closest('.card'); if (!c || c.dataset.id === drag.id) return;
+  const l = shown(); drag.to = c.dataset.id; drag.after = l.indexOf(drag.to) > l.indexOf(drag.id);
+  c.classList.add(drag.after ? 'after' : 'before');
+}
+function dragEnd(drop) {
+  if (!drag) return;
+  const d = drag; drag = null; clearInterval(d.timer); clearMarks();
+  document.querySelector('.card.drag')?.classList.remove('drag');
+  if (drop && d.to) place(d.id, d.to, d.after); else renderGrid();
+}
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-handle]'); if (!g || e.button) return;
+  g.setPointerCapture(e.pointerId); g.closest('.card').classList.add('drag');
+  drag = {id: g.dataset.handle, x: e.clientX, y: e.clientY, to: null};
+  drag.timer = setInterval(() => { // near an edge, scroll
+    const s = drag.y < 70 ? -14 : drag.y > innerHeight - 70 ? 14 : 0;
+    if (s && drag.moved) { scrollBy(0, s); dragOver(); }
+  }, 16);
+});
+document.addEventListener('pointermove', e => { if (drag) { drag.moved = true; drag.x = e.clientX; drag.y = e.clientY; dragOver(); } });
+document.addEventListener('pointerup', () => dragEnd(true));
+document.addEventListener('pointercancel', () => dragEnd(false));
+
+async function saveOrder() { if (db) { try { await db.doc('prefs/order').set({ids: order, at: new Date().toISOString()}); } catch {} } }
+
+$('#dlg').addEventListener('close', () => { open = null; });
+renderAll();
+
+// A new version reloads the page. Put back the open card, the filter and anything typed.
+window.claude?.hot?.snapshot?.(() => ({open, filter, drafts, texts}));
+window.claude?.hot?.ready?.(d => {
+  if (!d) return;
+  Object.assign(drafts, d.drafts); Object.assign(texts, d.texts);
+  if (filters[d.filter]) filter = d.filter;
+  renderAll();
+  if (d.open && byId[d.open]) openCard(d.open);
+});
+
+(async () => {
+  const timer = setTimeout(() => { if (!db) $('#conn').textContent = 'The answer store did not connect. Cards still open, but answers will not save from this view.'; }, 10000);
+  try {
+    db = (await window.claude?.use?.('db')) || null;
+    if (db) {
+      db.collection('answers').onSnapshot(snap => {
+        clearTimeout(timer);
+        answers = {}; snap.docs.forEach(s => { const v = s.data(); if (v && v.card) answers[v.card] = v; });
+        $('#conn').textContent = 'Answers and notes are saved.';
+        renderAll();
+      }, () => { $('#conn').textContent = 'The answer store refused to load.'; });
+      db.collection('notes').onSnapshot(snap => { notes = snap.docs.map(s => s.data()).filter(n => n && n.card); renderNotes(); }, () => {});
+      db.doc('prefs/order').onSnapshot(s => {
+        if (s.exists) { order = mergeOrder([...new Set(s.data().ids || [])]); renderGrid(); }
+      }, () => {});
+    } else { clearTimeout(timer); $('#conn').textContent = 'The answer store is not available in this view.'; }
+  } catch { clearTimeout(timer); $('#conn').textContent = 'Capabilities did not load in this view.'; }
+})();
+}
+</script>
+</body>
+</html>
