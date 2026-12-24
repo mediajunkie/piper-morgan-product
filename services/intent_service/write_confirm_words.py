@@ -39,6 +39,17 @@ NOT_SURE_STATEMENT = (
     "I'm not sure what you want changed, so I haven't done anything. Tell me what to change."
 )
 
+# Issue 2797 part (b), CXO 2026-12-23 (mail 01MAJP7Q72T0JE0XPE44EFAE2B, verbatim): the
+# router chose a reminder and the reminder's own extractor found no reminder text in
+# the message (served: "tomorrow, add a to-do to buy milk" got NOT_SURE_STATEMENT). A
+# statement; nothing is armed. It names the operation, says nothing was set, and
+# offers both ways out. No code reads the person's words to choose it.
+REMINDER_NOT_NAMED_STATEMENT = (
+    "I couldn't tell what the reminder should say, so I haven't set anything. "
+    "Tell me what to remind you about, for example 'remind me to call the dentist "
+    "tomorrow', or say 'add a to-do to …' if you meant a to-do."
+)
+
 # CXO 11-06 (2304 rulings memo, verbatim): the ops whose args can never name the
 # thing before "yes" say how to go ahead. A statement; nothing is armed. Each example
 # is a phrasing shown to serve as a direct request (#2304 report: corpus row + router
@@ -276,16 +287,23 @@ async def create_reminder_write_ask(request: WriteAskRequest) -> WriteAsk:
     """``Set a reminder "x" for {when}?`` from handle_create_reminder's own text
     extractor and time parser, on the person's clock as the handler reads it.
     No time said (the handler family's ``_has_time_signal``), or a time the parser
-    can't bind: nothing named."""
+    can't bind: nothing named.
+
+    Issue 2797 part (b): when the extractor finds no reminder text at all, the reply
+    is ``REMINDER_NOT_NAMED_STATEMENT`` (CXO's words), whether or not a time was
+    said. The text is read first so that case is told apart from a reminder with
+    text and no time, which keeps the generic line."""
     from services.intent_service.temporal_utils import parse_reminder_time
     from services.intent_service.todo_handlers import _has_time_signal
 
     handlers = getattr(request.intent_service, "todo_handlers", None)
     message = _original(request.intent)
-    if handlers is None or not message or not _has_time_signal(message):
+    if handlers is None or not message:
         return WriteAsk()
     text = _text(handlers._extract_reminder_text(message))
     if not text:
+        return WriteAsk(reply=REMINDER_NOT_NAMED_STATEMENT)
+    if not _has_time_signal(message):
         return WriteAsk()
     user_tz = None
     if request.principal:
