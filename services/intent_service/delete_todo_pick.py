@@ -1122,14 +1122,9 @@ async def handle_delete_todo_pick_turn(
 
     claimed = PreClassifier.pre_classify(text)
     if claimed is not None and claimed.action in _PLEASANTRY_ACTIONS:
+        _tail = same_title_tail(texts)  # issue 2794 (CXO): one title, so the number only
         question = pending_offer.get("question") or render_pick_question(
-            noun,
-            shown_texts,
-            0,
-            verb=verb,
-            labels=labels,
-            tail=same_title_tail(texts),
-            hidden=hidden,
+            noun, shown_texts, 0, verb=verb, labels=labels, hidden=hidden, tail=_tail
         )
         intent_service.workflow_offer_service.set_pending_offer(
             session_id,
