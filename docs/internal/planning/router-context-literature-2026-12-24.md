@@ -36,7 +36,7 @@ Three details from Rasa's prompt are worth copying or testing:
 ## What this means for the four choices
 
 1. **Lean by default: defensible, but not the norm.** We should be able to say what it costs us, and today we can't.
-2. **Choice 2 (one small call while a question waits): supported.** Rasa tells its AI the open question every time and lets it answer "that's the answer". Rasa does it inside the main call, not a separate one. I found no study comparing the two.
+2. **Choice 2 (one small call while a question waits): supported.** Rasa tells its AI the open question every time and lets it answer "that's the answer". Rasa does it inside the main call, not a separate one. I found no study comparing the two. *Arch adds:* for us the separate call is the safer test. Adding "answer" to the main router changes the prompt every message shares, and rewording that prompt has moved unrelated requests before. A separate call leaves the router unchanged. The seams are in `docs/internal/architecture/current/router-choices-2-and-4-seams-2026-12.md`.
 3. **Choice 3 (recent messages with every message): don't rule it out.** The nearest platform does it, and the research says it helps on follow-ups. The useful question is how little is enough: the last exchange, or only when a message seems to lean on it.
 4. **Choice 4 (a second call for the details): plausible, not proven.** I found no study that compares it with doing both at once. Our own test is the evidence that counts.
 

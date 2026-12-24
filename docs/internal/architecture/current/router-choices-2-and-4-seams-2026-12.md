@@ -1,0 +1,88 @@
+# Router choices 2 and 4: where each call sits, and which goes first
+
+Arch, 2026-12-24, on xian's yes to build and test both (Exec mail 01MAN0MW1S, decisions.log). This note says where each new AI call sits in the code, what it is given, what it returns, and what happens when it fails. HOST writes the custody read from it. CXO sets each bar before its run. A yes to build and test is not a yes to serve: a result that passes comes back through Exec before beta.
+
+**Order: choice 2 first, then choice 4.**
+- Choice 2 has one call site, and a test set already exists: the real answers from the two earlier tries (36 and 42).
+- On a turn that is an answer, it costs no more than today: the new call replaces the router call.
+- Choice 4 needs its own test set of dated requests and adds a call to every to-do it reads, so it goes second.
+
+Each can be dropped if its test fails. Dropping either one means deleting its function and its one call. Nothing else is built on them.
+
+## Choice 2: "is this the answer?", for the reminder's "what should it say?" question only
+
+**Where.** In the reminder's task-answer carrier (`services/intent_service/todo_handlers.py`, where it calls `classify_armed_reply` with no answering operations). Nowhere else. Another question that wants it needs its own measured read, the same rule as the one-line summary (issue 2496).
+
+**Why a separate call, not a new choice for the router.** Rasa lets the main call say "this answers the question" (Exec's literature pass, finding 2). Ours can't do that without changing the router's shared prompt, and today's evidence is that changing it moves unrelated requests (8 moved on one sentence). A separate call leaves the router byte-identical, so the full corpus can't move.
+
+**What it is given:** two things only.
+1. The question as Piper asked it: the fixed words in code, never anything the person wrote.
+2. The person's message.
+
+Not the list of abilities, no earlier messages, not the person's first message (the one that started the reminder), and no other stored text.
+
+**What it returns:** exactly one of four labels.
+
+| Label | Meaning | What code does |
+|---|---|---|
+| ANSWER | the message answers the question | binds as the router's `none` does today: the text is the reminder's task, and the carrier chains to the time question, so nothing is saved without a time. No router call on this turn. |
+| OTHER | the message is something else | today's router consult runs. RELEASE releases as today. Anything else re-asks, and OTHER never binds. |
+| BOTH | an answer plus something else ("call mom, and what's on my list?") | re-asks, as today's CLARIFY does. Counted in the test, not acted on. It earns its own behaviour only if the count says it's common. |
+| UNCLEAR | can't tell | re-asks. |
+
+**The model decides meaning, and code decides permission** (ADR-080). The label changes which existing path runs, and no path writes on it alone. The words the person typed are bound as they are today. The call doesn't rewrite or shorten them, because pulling words out of a message is choice 4's work, and keeping it out keeps this test to one variable.
+
+**Strict reading.** The reply must be exactly one of the four labels. Anything else counts as a failure.
+
+**When it fails** (an error, a timeout, a refusal, a reply that isn't a label, no key, no quota): the turn runs today's path unchanged, which is the router consult as it is now. There's no retry. The log line names the error class only, never the message or the reply (the 2801 rule). It has a hard timeout, and the test measures the value.
+
+**Key and spend.** The call goes through the same client as the router (`intent_classifier._llm`), with the person's id passed the same way, so it uses the same per-person key resolution. It has its own task type (a new constant beside the router's `inversion_routing`) so its spend shows as its own line. HOST names the ledger line.
+
+**Stores and logs.** Nothing new is stored. No log line carries the message, the question or the reply.
+
+**What the test measures** (CXO sets the bar before the run):
+1. The real answers from the two earlier tries: how many are read as ANSWER.
+2. A set of commands said while the question waits: how many are read as ANSWER. This is the serious error, because it would make a command the reminder's text. It needs its own bar, stricter than the first.
+3. How many come back BOTH, to decide whether BOTH earns behaviour.
+4. Time per call.
+
+The router is unchanged, so the full-corpus table needn't be rerun, but the carrier's existing tests must pass unchanged on the paths this doesn't touch.
+
+## Choice 4: reading a request's details, starting with to-dos
+
+**Where.** In the to-do create entry (`run_create_todo_workflow` in `services/intent_service/workflow_entries.py`):
+- after the no-title check (issue 2773), and before `handle_create_todo` reads the router's title and `due`;
+- only on the turn whose message is the create request itself, with one title from the router: not a confirmed "yes" (issue 2304 binds the title shown at ask time) and not a list of titles (issue 2094).
+
+Lead confirms that placement against those two paths before building.
+
+**The router still picks the ability.** The reader never chooses or changes the operation, so the full corpus's operation choices can't move.
+
+**What it is given:** the person's message, and the names of the blanks for that ability (for a to-do: the title and the due words). No date, no zone, no earlier messages, nothing stored.
+
+**What it returns:** for each blank, the words from the message, quoted, or nothing.
+- **It returns words, not values.** The due words ("tomorrow", "Friday") are turned into a date by our existing date code, in the person's own zone (2794's turn zone). The model never does date arithmetic.
+
+**What code checks before using them.**
+- Each returned piece must appear in the message word for word, and the title must not contain the due words.
+- If a check fails, the router's arguments are used, as today.
+- Due words that don't read as a date are handled as today (issue 2524: nothing stored, and the title keeps the words).
+
+**When it fails:** the router's arguments, as today. No retry, the log line names the error class only, and there's a hard timeout.
+
+**Key, spend, stores and logs:** as for choice 2, with its own task type.
+
+**What the test measures** (CXO sets the bar):
+1. Dated to-do requests (the "call the dentist tomorrow" family): how often the date is stored and kept out of the title.
+2. Undated requests: no change, with no date invented.
+3. The checks: how often a returned piece fails the word-for-word check (a model that invents words is a finding).
+4. Time per call.
+
+Reminders come after to-dos, only if to-dos pass.
+
+## What this doesn't change
+
+- The router's prompt.
+- The one-line summary rule (issue 2496).
+- The confirm-before-write rules.
+- Choice 3 (recent messages with every message), which waits on the follow-up measurement Exec proposed.
