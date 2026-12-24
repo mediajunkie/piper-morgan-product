@@ -2578,3 +2578,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2800	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	2059 log-text ratchet decides by variable name; make it a shape rule (any slice in a log call)	owner:lead		COMPLETED
 2801	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	2059 scope: whole exception text in log calls (unsliced str(e)) may echo user text	owner:lead		COMPLETED
 2802	CLOSED	Production	PROD-CONVO - Conversation Reliability	A hedged reminder with no time ('maybe remind me to call mom') gets the generic 'I'm not sure what you want changed' line	UX,bug,owner:lead		COMPLETED
+2803	OPEN	Production	PROD-CONVO - Conversation Reliability	WHAT-CAN-YOU-DO-BY-TOPIC: a topic on the capabilities turn, so the to-dos ask stops after its lines and only 'is github connected?' shows the connection state (2798 rows 2 and 3b)	owner:lead		
