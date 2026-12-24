@@ -250,13 +250,23 @@ class TestDiscoveryAnswerOutwardness:
         """Never forks #1428's construction: same length, same order, each
         line either equals the base line or base + ' — ' + marker."""
         # #2245: the answer's base is the offered-filtered list, in both renderers.
-        from services.intent_service.chat_pointers import answer_utterances, capability_answer_lines
+        from services.intent_service.chat_pointers import (
+            CAPABILITY_OPERATION_LINES,
+            CORE_CAPABILITIES,
+            answer_utterances,
+            capability_answer_lines,
+        )
 
         base = answer_utterances()
 
         base_lines = capability_answer_lines()
         decorated = legibility.capability_answer_lines_with_outwardness()
-        assert len(base_lines) == len(decorated) == len(base) + 2  # + CORE_CAPABILITIES
+        # Issue 2798: + the operation lines that lead the answer.
+        assert (
+            len(base_lines)
+            == len(decorated)
+            == len(CAPABILITY_OPERATION_LINES) + len(base) + len(CORE_CAPABILITIES)
+        )
         for b, d in zip(base_lines, decorated):
             assert d == b or d.startswith(b + " — ")
 

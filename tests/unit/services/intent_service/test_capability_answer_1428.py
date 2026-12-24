@@ -24,6 +24,7 @@ import re
 import pytest
 
 from services.intent_service.chat_pointers import (
+    CAPABILITY_OPERATION_LINES,
     CHAT_INVISIBLE,
     CHAT_POINTERS,
     CORE_CAPABILITIES,
@@ -73,25 +74,30 @@ class TestCapabilityAnswerDerivesFromLedger:
             "capability:z": CHAT_INVISIBLE(ref="ADR-063"),
         }
         lines = capability_answer_lines(ledger)
-        ask_lines = [line for line in lines if line not in CORE_CAPABILITIES]
+        # Issue 2798: the operation lines lead the answer and are not ledger asks.
+        fixed = set(CORE_CAPABILITIES) | {row.line for row in CAPABILITY_OPERATION_LINES}
+        ask_lines = [line for line in lines if line not in fixed]
         assert ask_lines == ['you can ask me: "do the x thing"']
 
     def test_duplicate_utterances_dedupe(self):
-        """Surfaces sharing an utterance (e.g. page:/settings/integrations/github
-        and integration:github both use 'connect my github') yield ONE line."""
+        """Surfaces sharing an utterance yield ONE line. Issue 2798: the second key
+        was ``integration:a``, a connector's row, and the answer now drops every
+        ask a connector's row teaches, so the pair is two page rows."""
         ledger = {
-            "page:/a": POINTER("connect my thing", expects=("guidance", "g")),
-            "integration:a": POINTER("connect my thing", expects=("guidance", "g")),
+            "page:/a": POINTER("open my thing", expects=("guidance", "g")),
+            "page:/b": POINTER("open my thing", expects=("guidance", "g")),
         }
         lines = capability_answer_lines(ledger)
-        matches = [line for line in lines if "connect my thing" in line]
+        matches = [line for line in lines if "open my thing" in line]
         assert len(matches) == 1
 
     def test_answer_count_matches_ledger(self):
-        """No extra hand-maintained entries: lines == core + one per unique
-        POINTER utterance, exactly."""
+        """No extra hand-maintained entries: lines == the operation lines (issue
+        2798) + one per unique POINTER utterance the answer teaches + core, exactly."""
         lines = capability_answer_lines()
-        assert len(lines) == len(CORE_CAPABILITIES) + len(answer_utterances())  # #2245 base
+        assert len(lines) == len(CAPABILITY_OPERATION_LINES) + len(answer_utterances()) + len(
+            CORE_CAPABILITIES
+        )
 
 
 # ---------------------------------------------------------------------------
