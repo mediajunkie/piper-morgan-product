@@ -147,7 +147,8 @@ async def narrow_overdue_copies(
     title = texts[line] if line < len(texts) else ""
     original_message = payload.get("original_message") or ""
     days = [due_day_of(getattr(r, "due_date", None), user_zone or timezone.utc) for r in rows]
-    words = [due_short(d) for d in days]
+    this_year = user_today.year if user_today is not None else None
+    words = [due_short(d, this_year) for d in days]
     logger.info(
         "overdue_copy_narrowing",
         session_id=session_id,

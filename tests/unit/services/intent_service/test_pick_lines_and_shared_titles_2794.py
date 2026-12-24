@@ -21,13 +21,19 @@ from services.intent_service.delete_todo_pick import (
     same_title_tail,
 )
 from services.intent_service.overdue_copy_narrowing import NUMBER_ONLY_TAIL
-from services.intent_service.reminder_copy import no_list_reply
+from services.intent_service.reminder_copy import due_short, no_list_reply
 from services.intent_service.todo_handlers import (
     grouped_delete_confirm_question,
+    grouped_delete_decline_line,
     one_copy_deleted_from_dated_line,
     shared_title_day,
     shared_title_due,
+    shared_title_line_tag,
     shared_title_one_row_due,
+)
+from services.intent_service.todo_line_pick import (
+    none_overdue_on_named_line,
+    render_group_line_question,
 )
 
 LA = ZoneInfo("America/Los_Angeles")
@@ -121,8 +127,56 @@ class TestWordsWhenAnotherLineSharesTheTitle:
         a, b = _row("call mom", _d(2020, 12, 19)), _row("call mom", _d(2026, 12, 26))
         assert shared_title_due(a, [a, b], [a.id]) == "Dec 19, 2020"
         assert shared_title_due(b, [a, b], [b.id]) == "Dec 26"
-        # The one-row confirm keeps issue 2735's form 3 words: no year.
-        assert shared_title_one_row_due(a, [a, b]) == "Dec 19"
+        # One rule for every to-do date a person reads (CXO 01MAMYHAPA): the one-row
+        # confirm says the year too.
+        assert shared_title_one_row_due(a, [a, b]) == "Dec 19, 2020"
+        assert shared_title_one_row_due(b, [a, b]) == "Dec 26"
+
+    def test_the_short_date_says_the_year_only_outside_the_persons_year(self):
+        assert due_short(date(2026, 12, 19)) == "Dec 19"  # this turn's year is 2026
+        assert due_short(date(2027, 1, 2)) == "Jan 2, 2027"
+        assert due_short(date(2026, 12, 19), this_year=2027) == "Dec 19, 2026"
+        assert due_short(None) == "" and due_short("2026-12-19") == ""
+
+    def test_the_words_that_name_one_line_of_a_shared_title(self):
+        dated, undated = _row("call mom", _d(2026, 12, 26)), _row("call mom")
+        overdue = _row("call mom", _d(2026, 12, 21))
+        alone = _row("buy milk", _d(2026, 12, 26))
+        rows = [dated, undated, overdue, alone]
+        assert shared_title_line_tag(dated, rows, [dated.id]) == "due Dec 26"
+        assert shared_title_line_tag(undated, rows, [undated.id]) == "no due date"
+        # An overdue line is named by its date, never the word "overdue" (CXO).
+        assert shared_title_line_tag(overdue, rows, [overdue.id]) == "due Dec 21"
+        assert shared_title_line_tag(alone, rows, [alone.id]) == ""
+        assert shared_title_line_tag(undated, [undated, alone], [undated.id]) == ""
+
+    def test_the_one_or_all_question_names_the_line_only_when_given_its_words(self):
+        assert render_group_line_question("complete", "review prs", 2, "due Dec 26") == (
+            '"review prs" (due Dec 26) is on your list 2 times. Complete one, or both?'
+        )
+        assert render_group_line_question("complete", "review prs", 3, "no due date") == (
+            '"review prs" (no due date) is on your list 3 times. Complete one, or all 3?'
+        )
+        assert render_group_line_question("complete", "review prs", 3) == (
+            '"review prs" is on your list 3 times. Complete one, or all 3?'
+        )
+
+    def test_none_overdue_on_a_named_line(self):
+        assert none_overdue_on_named_line("review prs", 2, "no due date") == (
+            'Neither of the 2 "review prs" (no due date) is overdue. Complete one, or both?'
+        )
+        assert none_overdue_on_named_line("review prs", 3, "due Dec 26") == (
+            'None of the 3 "review prs" (due Dec 26) is overdue. Complete one, or all 3?'
+        )
+
+    def test_the_grouped_decline_says_the_questions_date(self):
+        assert grouped_delete_decline_line("call mom", 2, "todo", "Dec 19") == (
+            'Okay — I won\'t delete any of your 2 "call mom" to-dos (due Dec 19). '
+            "Nothing has been changed."
+        )
+        assert grouped_delete_decline_line("call mom", 2, "todo") == (
+            'Okay — I won\'t delete any of your 2 "call mom" to-dos. Nothing has been changed.'
+        )
 
     def test_cxos_confirm_and_result_words(self):
         assert grouped_delete_confirm_question("call mom", 2, "todo", "Dec 19") == (

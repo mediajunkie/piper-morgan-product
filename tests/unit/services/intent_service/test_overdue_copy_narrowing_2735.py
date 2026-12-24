@@ -103,9 +103,11 @@ async def test_two_overdue_copies_on_one_day_ask_one_confirm_that_says_so(monkey
     )
     confirm = await _turn(service, state, "the overdue one")
     assert confirm.message == (
-        'Delete one of your 2 overdue "call mom" to-dos (due Dec 19)? (yes/no)'
+        'Delete one of your 2 overdue "call mom" to-dos (due Dec 19, 2020)? (yes/no)'
     )
-    assert "one of your 4" not in confirm.message and "2020" not in confirm.message
+    # Issue 2794 (CXO 01MAMYHAPA): the date now says its year when it is not the person's
+    # current year. Never the ISO form.
+    assert "one of your 4" not in confirm.message and "2020-12" not in confirm.message
     rec = _record(service, state)
     assert rec["todo_id"] == state["todos"][0].id
     assert rec[GROUP_COPY_IDS_KEY] == [state["todos"][0].id, state["todos"][2].id]
@@ -125,7 +127,7 @@ async def test_the_first_overdue_copy_is_armed_even_when_it_is_not_the_first_cop
     await _pick(service, state)
     confirm = await _turn(service, state, "the overdue one")
     assert confirm.message == (
-        'Delete one of your 2 overdue "call mom" to-dos (due Dec 19)? (yes/no)'
+        'Delete one of your 2 overdue "call mom" to-dos (due Dec 19, 2020)? (yes/no)'
     )
     assert _record(service, state)["todo_id"] == state["todos"][1].id
     await _turn(service, state, "yes")
@@ -158,7 +160,7 @@ async def test_a_group_whose_third_copy_is_the_overdue_one_binds_that_copy(monke
     service = _service()
     await _pick(service, state)
     confirm = await _turn(service, state, "the overdue one")
-    assert confirm.message == 'Delete the to-do "call mom" (due Dec 19)? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call mom" (due Dec 19, 2020)? (yes/no)'
     rec = _record(service, state)
     assert rec["todo_id"] == state["todos"][2].id
     assert "copies" not in rec
@@ -173,7 +175,7 @@ async def test_a_group_whose_first_copy_is_the_only_overdue_one_says_its_date(mo
     service = _service()
     await _pick(service, state)
     confirm = await _turn(service, state, "the overdue one")
-    assert confirm.message == 'Delete the to-do "call mom" (due Dec 18)? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call mom" (due Dec 18, 2020)? (yes/no)'
     await _turn(service, state, "yes")
     assert state["deleted"] == [state["todos"][0].id]
 
@@ -213,7 +215,7 @@ async def test_overdue_rows_on_different_days_ask_2729s_pick_over_their_lines_27
     pa = _armed(service, state)["pending_action"]
     assert pa["pick_ids"] == [state["todos"][0].id, state["todos"][2].id]
     confirm = await _turn(service, state, "3")
-    assert confirm.message == 'Delete the to-do "call mom" (due Dec 19)? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call mom" (due Dec 19, 2020)? (yes/no)'
     await _turn(service, state, "yes")
     assert state["deleted"] == [state["todos"][2].id]
 
@@ -244,7 +246,7 @@ async def test_a_number_after_the_copy_picks_re_ask_still_gets_the_dated_confirm
     await _turn(service, state, "the overdue one")
     await _turn(service, state, "the overdue one")
     confirm = await _turn(service, state, "1")
-    assert confirm.message == 'Delete the to-do "call mom" (due Dec 17)? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call mom" (due Dec 17, 2020)? (yes/no)'
     await _turn(service, state, "yes")
     assert state["deleted"] == [state["todos"][0].id]
 
@@ -305,7 +307,7 @@ async def test_overdue_copies_in_two_lines_ask_the_subset_pick_over_the_lines(mo
     again = await _turn(service, state, "the overdue one")  # the ordinary re-ask; no loop
     assert "More than one of these is overdue" not in again.message
     confirm = await _turn(service, state, "2")
-    assert confirm.message == 'Delete the to-do "call mom" (due Dec 19)? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call mom" (due Dec 19, 2020)? (yes/no)'
     await _turn(service, state, "yes")
     assert state["deleted"] == [state["todos"][1].id]
 

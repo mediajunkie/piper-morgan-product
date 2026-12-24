@@ -7047,8 +7047,8 @@ before the bound `Link {repo} to {project}? (yes/no)` gets its yes.
 
 ## A to-do list line is one title and one due date, in the person's day (2026-12-24, issue 2794)
 
-Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW); CXO's words (01MAMPKA3Q,
-01MAMTR5S9).
+Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW, 01MAMY9PF8); CXO's words
+(01MAMPKA3Q, 01MAMTR5S9, 01MAMYHAPA).
 
 - **One grouping everywhere.** `todo_consciousness.group_todo_lines` keys a line by title, done
   state and `due_day` (the due date as the line shows it, in the person's zone). The list, every
@@ -7064,17 +7064,26 @@ Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW); CXO's wor
   built in `services/intent_service/` outside the wrapper.
 - **A number binds recorded ids.** An answer to a shown list or pick reads the line's recorded ids
   (`_shown_lines`); it never regroups, so the grouping of the answering turn cannot move a number.
-- **What retired:** issue 2735's form 2 (a pick over one line's mixed-date copies). The same title
-  overdue on two days is two lines, and "the overdue one" takes issue 2729's pick over lines.
-  Forms 1 and 3 stand.
+- **What retired:** issue 2735's form 2 (a pick over one line's mixed-date copies), and issue
+  2743's two forms over a line's mixed-date copies (one overdue copy among them; overdue copies on
+  different days). The same title overdue on two days is two lines, and "the overdue one" takes
+  issue 2729's pick over lines. 2735's forms 1 and 3 stand. The code paths stay for a question
+  armed before the change, answered from its recorded ids; issue 2807 removes them.
 - **Words that depend on a shared title** (`todo_handlers.shared_title_due`,
-  `shared_title_one_row_due`, `delete_todo_pick.same_title_tail`): a confirm says the line's date,
-  the result after a delete counts the title, and a pick whose lines all have one title offers the
-  number only.
+  `shared_title_one_row_due`, `shared_title_line_tag`, `delete_todo_pick.same_title_tail`): a
+  confirm and its decline say the line's date, the result after a delete counts the title, a pick
+  whose lines all have one title offers the number only, and the one-or-all question names its
+  line (`"review prs" (no due date) is on your list 2 times. …`). "The overdue one" on a named
+  line with no overdue copy says so of that line (`todo_line_pick.none_overdue_on_named_line`),
+  never of the title. An answer never binds a row outside the line the question offered (Arch).
+- **One year rule** (`reminder_copy.due_short`): a to-do date a person reads has no year in the
+  person's current year and the year otherwise.
 
 Regression: `tests/unit/services/consciousness/test_todo_list_due_dates_2794.py`,
-`tests/unit/services/intent_service/test_person_day_todos_2794.py`, the two rebuilt
-`test_overdue_copy_*_2735.py` files, `tests/unit/web/api/routes/test_project_todos_route_2455.py`.
+`tests/unit/services/intent_service/test_person_day_todos_2794.py`,
+`tests/unit/services/intent_service/test_pick_lines_and_shared_titles_2794.py`, the rebuilt
+`test_overdue_copy_*_2735.py` and `test_named_complete_overdue_2743.py` files,
+`tests/unit/web/api/routes/test_project_todos_route_2455.py`.
 
 ## Pointers
 

@@ -26,7 +26,7 @@ from services.intent_service.workflow_entries import register_default_workflows
 _USER = "3f7b8a52-2735-4c00-9e00-000000002736"
 _LATER = datetime(2099, 1, 1, tzinfo=timezone.utc)
 _SAME_DAY = 'Mark one of your 2 overdue "call mom" to-dos as done? (yes/no)'
-_DONE_DATED = "Nice - I've marked 'call mom' (due Dec 19) as done. Good progress!"
+_DONE_DATED = "Nice - I've marked 'call mom' (due Dec 19, 2020) as done. Good progress!"
 _NUMBER_ONLY = "Say the number, or 'never mind' to leave them alone."
 
 
@@ -252,7 +252,9 @@ async def test_a_number_after_the_copy_picks_re_ask_still_completes_with_the_dat
     again = await _turn(service, state, "hmm")
     assert again.message == ("Still not sure which to-do you mean — you have:\n\n" + _OVERDUE_LINES)
     done = await _turn(service, state, "1")
-    assert done.message == "Nice - I've marked 'call mom' (due Dec 17) as done. Good progress!"
+    assert (
+        done.message == "Nice - I've marked 'call mom' (due Dec 17, 2020) as done. Good progress!"
+    )
     assert state["completed"] == [state["todos"][0].id]
 
 

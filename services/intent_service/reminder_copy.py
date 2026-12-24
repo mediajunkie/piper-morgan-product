@@ -149,13 +149,27 @@ def one_item_deleted_line(title: str, noun: str = "todo") -> str:
     return f'Deleted the {noun_word(noun)} "{title}".'
 
 
-def due_short(day: Any) -> str:
+def due_short(day: Any, this_year: Optional[int] = None) -> str:
     """Issue 2735 (CXO): a due day as the to-dos page shows it, ``Dec 19``; never the
-    ISO form. ``day`` is a ``date``; anything else gives no words."""
+    ISO form. ``day`` is a ``date``; anything else gives no words.
+
+    Issue 2794 (CXO 2026-12-24, 01MAMYHAPA): one rule for every to-do date a person
+    reads: no year in the person's current year, the year otherwise (``Dec 19, 2026``).
+    ``this_year`` is the year on the person's clock; without it, this turn's
+    (``turn_day``), and outside a turn the UTC year."""
     try:
-        return f"{day:%b} {day.day}"
+        said = f"{day:%b} {day.day}"
+        year = day.year
     except (AttributeError, TypeError, ValueError):
         return ""
+    if this_year is None:
+        from datetime import datetime, timezone
+
+        from services.consciousness.todo_consciousness import turn_day
+
+        today = turn_day()[0]
+        this_year = today.year if today is not None else datetime.now(timezone.utc).year
+    return said if year == this_year else f"{said}, {year}"
 
 
 def delete_confirm_question(

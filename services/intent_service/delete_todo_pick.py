@@ -2002,21 +2002,21 @@ async def _arm_bound_delete(
     if copies > 1:
         # #2219 (CXO 11-06 08:30): one copy of a grouped line says the count; the
         # #2019 cap holds, so the confirm deletes exactly this one row.
-        from services.intent_service.todo_handlers import (
-            grouped_delete_confirm_question,
-            grouped_delete_decline_line,
-        )
-
-        if decline is None:
-            # Issue 2761: every grouped question carries its own decline. The plain
-            # question's is built here; the overdue form's comes in with its question.
-            decline = grouped_delete_decline_line(row.text, copies, copy)
         # Issue 2794 (CXO): the plain grouped question says the line's date when
         # another open row has this title on another line. A question passed in (the
         # overdue form) already says its date; the result line needs it either way.
-        from services.intent_service.todo_handlers import shared_title_due
+        from services.intent_service.todo_handlers import (
+            grouped_delete_confirm_question,
+            grouped_delete_decline_line,
+            shared_title_due,
+        )
 
         line_due = shared_title_due(row, todos, copy_ids)
+        if decline is None:
+            # Issue 2761: every grouped question carries its own decline. The plain
+            # question's is built here (with the question's date, issue 2794); the
+            # overdue form's comes in with its question.
+            decline = grouped_delete_decline_line(row.text, copies, copy, line_due)
         question = question or grouped_delete_confirm_question(row.text, copies, copy, line_due)
     else:
         if not due and noun != "reminder":
@@ -2116,6 +2116,7 @@ async def _complete_bound(
             "intent_data": {**data, "pick_target_gone": True},
         }
     if len(rows) > 1:
+        from services.intent_service.todo_handlers import shared_title_line_tag
         from services.intent_service.todo_line_pick import (
             GROUP_LINE_PENDING_FLAG,
             arm_group_line_question,
@@ -2129,6 +2130,8 @@ async def _complete_bound(
             session_id,
             intent_service.workflow_offer_service,
             principal,
+            # Issue 2794: name the line when another open row has this title elsewhere.
+            tag=shared_title_line_tag(rows[0], todos, [t.id for t in rows]),
         )
         if question is None:  # nothing could pop an answer: change nothing (todo_handlers' words)
             return {

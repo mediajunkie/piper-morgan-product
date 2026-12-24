@@ -843,7 +843,9 @@ def _armed_line_delete(
         question=question,
         summary=delete_summary_phrase(row.text, noun),
         noun=noun,
-        decline=grouped_delete_decline_line(row.text, copies, noun) if copies > 1 else None,
+        decline=grouped_delete_decline_line(row.text, copies, noun, line_due)
+        if copies > 1
+        else None,
     )
     if copies > 1:
         intent.context[RESOLVED_TODO_CONTEXT_KEY]["copies"] = copies

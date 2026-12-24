@@ -37,7 +37,7 @@ from tests.unit.services.intent_service.test_overdue_copy_complete_2735 import (
     _turn,
 )
 
-_DONE_DATED = "Nice - I've marked 'call mom' (due Dec 19) as done. Good progress!"
+_DONE_DATED = "Nice - I've marked 'call mom' (due Dec 19, 2020) as done. Good progress!"
 _RATIFIED = variant_one_question("clear", "reminder")
 
 
@@ -141,7 +141,7 @@ async def test_delete_one_overdue_copy_asks_the_dated_one_row_confirm(monkeypatc
     service, state, out = await _overdue_one(
         monkeypatch, (_LATER, _LATER, _past(19), _LATER), VALUE_DELETE
     )
-    assert out.message == 'Delete the to-do "call mom" (due Dec 19)? (yes/no)'
+    assert out.message == 'Delete the to-do "call mom" (due Dec 19, 2020)? (yes/no)'
     assert state["deleted"] == []
     await _turn(service, state, "yes")
     assert state["deleted"] == [state["todos"][2].id] and state["completed"] == []
@@ -152,7 +152,9 @@ async def test_delete_two_overdue_copies_on_one_day_ask_deletes_form_one(monkeyp
     service, state, out = await _overdue_one(
         monkeypatch, (_past(19), _LATER, _past(19), _LATER), VALUE_DELETE
     )
-    assert out.message == 'Delete one of your 2 overdue "call mom" to-dos (due Dec 19)? (yes/no)'
+    assert (
+        out.message == 'Delete one of your 2 overdue "call mom" to-dos (due Dec 19, 2020)? (yes/no)'
+    )
     await _turn(service, state, "yes")
     assert state["deleted"] == [state["todos"][0].id] and state["completed"] == []
 
@@ -163,7 +165,7 @@ async def test_delete_two_overdue_copies_on_one_day_ask_deletes_form_one(monkeyp
 @pytest.mark.asyncio
 async def test_no_meaning_one_overdue_copy_asks_the_verb_question_over_that_copy(monkeypatch):
     service, state, out = await _overdue_one(monkeypatch, (_LATER, _LATER, _past(19), _LATER))
-    assert out.message == f'You want to clear the to-do "call mom" (due Dec 19). {_RATIFIED}'
+    assert out.message == f'You want to clear the to-do "call mom" (due Dec 19, 2020). {_RATIFIED}'
     record = _armed(service, state)["pending_action"]
     assert record["kind"] == CLEAR_VERB_QUESTION_KIND
     assert record["clear_target_ids"] == [state["todos"][2].id]
@@ -175,7 +177,7 @@ async def test_no_meaning_two_on_one_day_ask_the_verb_question_naming_the_count(
     """CXO: name the count, over the first overdue copy."""
     service, state, out = await _overdue_one(monkeypatch, (_LATER, _past(19), _LATER, _past(19)))
     assert out.message == (
-        f'You want to clear one of your 2 overdue "call mom" to-dos (due Dec 19). {_RATIFIED}'
+        f'You want to clear one of your 2 overdue "call mom" to-dos (due Dec 19, 2020). {_RATIFIED}'
     )
     record = _armed(service, state)["pending_action"]
     assert record["clear_target_ids"] == [state["todos"][1].id]
@@ -192,8 +194,8 @@ async def test_overdue_copies_on_different_days_ask_the_pick_over_copies(monkeyp
     service, state, out = await _overdue_one(
         monkeypatch, (_past(17), _LATER, _past(19), _LATER), meaning
     )
-    assert "1. call mom (due Dec 17)" in out.message
-    assert "2. call mom (due Dec 19)" in out.message
+    assert "1. call mom (due Dec 17, 2020)" in out.message
+    assert "2. call mom (due Dec 19, 2020)" in out.message
     assert out.message.endswith(_NUMBER_ONLY)
     assert _armed(service, state)["pending_action"]["verb"] == dtp.VERB_CLEAR
     assert state["completed"] == [] and state["deleted"] == []
@@ -217,7 +219,7 @@ async def test_a_number_on_the_copy_pick_asks_the_dated_confirm_when_clear_means
         monkeypatch, (_past(17), _LATER, _past(19), _LATER), VALUE_DELETE
     )
     confirm = await _turn(service, state, "1")
-    assert confirm.message == 'Delete the to-do "call mom" (due Dec 17)? (yes/no)'
+    assert confirm.message == 'Delete the to-do "call mom" (due Dec 17, 2020)? (yes/no)'
     await _turn(service, state, "yes")
     assert state["deleted"] == [state["todos"][0].id]
 
@@ -226,7 +228,7 @@ async def test_a_number_on_the_copy_pick_asks_the_dated_confirm_when_clear_means
 async def test_a_number_on_the_copy_pick_asks_the_verb_question_with_no_meaning(monkeypatch):
     service, state, _ = await _overdue_one(monkeypatch, (_past(17), _LATER, _past(19), _LATER))
     ask = await _turn(service, state, "2")
-    assert ask.message == f'You want to clear the to-do "call mom" (due Dec 19). {_RATIFIED}'
+    assert ask.message == f'You want to clear the to-do "call mom" (due Dec 19, 2020). {_RATIFIED}'
     assert _armed(service, state)["pending_action"]["clear_target_ids"] == [state["todos"][2].id]
 
 
@@ -323,5 +325,5 @@ async def test_2740_a_delete_pick_confirm_does_not_carry_the_clear_marker(monkey
     )
     service.workflow_offer_service.set_pending_offer(state["sid"], record, user_id=_USER)
     out = await _turn(service, state, "the overdue one")
-    assert out.message == 'Delete the to-do "call mom" (due Dec 19)? (yes/no)'
+    assert out.message == 'Delete the to-do "call mom" (due Dec 19, 2020)? (yes/no)'
     assert not _marked(service, state)

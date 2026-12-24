@@ -706,41 +706,58 @@ def shared_title_day(row: Any, rows: Any, line_ids: Any = None) -> Any:
     from services.consciousness.todo_consciousness import due_day
 
     day = due_day(row, site="shared_title_due")
-    if day is None:
+    if day is None or not another_line_shares_title(row, rows, line_ids):
         return None
+    return day
+
+
+def another_line_shares_title(row: Any, rows: Any, line_ids: Any = None) -> bool:
+    """Issue 2794: another row in ``rows`` has ``row``'s title on a different list line
+    (another due day, or one dated and one not). ``line_ids`` are the ids of the line
+    asked about, never counted as another line."""
+    from services.consciousness.todo_consciousness import due_day
+
+    day = due_day(row, site="shared_title_due")
     title = getattr(row, "text", None)
     own = {str(i) for i in line_ids or []}
-    if not any(
+    return any(
         getattr(t, "text", None) == title
         and str(getattr(t, "id", "")) not in own
         and due_day(t, site="shared_title_due") != day
         for t in rows or []
-    ):
-        return None
-    return day
+    )
+
+
+def shared_title_line_tag(row: Any, rows: Any, line_ids: Any = None) -> str:
+    """Issue 2794 (CXO 2026-12-24, 01MAMYHAPA): the words in the parenthesis that name
+    ONE line of a title several lines share: ``due Dec 26`` for a dated line (the date,
+    never the word "overdue"), ``no due date`` for the undated one. Empty when no other
+    line shares the title: the sentence then stays as it was."""
+    from services.consciousness.todo_consciousness import due_day
+    from services.intent_service.reminder_copy import due_short
+
+    if not another_line_shares_title(row, rows, line_ids):
+        return ""
+    day = due_day(row, site="shared_title_due")
+    return f"due {due_short(day)}" if day is not None else "no due date"
 
 
 def shared_title_due(row: Any, rows: Any, line_ids: Any = None) -> str:
     """Issue 2794 (CXO 2026-12-24, 01MAMTR5S9): the date words a GROUPED confirm and its
     result say when another line shares the title (:func:`shared_title_day`): ``Dec
-    19``, with the year when it is not the person's current year, as on the list.
+    19``, with the year when it is not the person's current year (``due_short``).
     Empty otherwise: the words then stay as they were."""
-    from services.consciousness.todo_consciousness import turn_day
     from services.intent_service.reminder_copy import due_short
 
     day = shared_title_day(row, rows, line_ids)
-    if day is None:
-        return ""
-    today = turn_day()[0]
-    said = due_short(day)
-    return f"{said}, {day.year}" if today is not None and day.year != today.year else said
+    return due_short(day) if day is not None else ""
 
 
 def shared_title_one_row_due(row: Any, rows: Any) -> str:
     """Issue 2794: the date words of the ONE-row confirm, in issue 2735's form 3 words
-    (``Delete the to-do "call mom" (due Dec 19)? (yes/no)``, the page form, no year),
-    when another line shares the row's title. The same sentence "the overdue one"
-    reaches, so the row reads the same however the person named it."""
+    (``Delete the to-do "call mom" (due Dec 19)? (yes/no)``), when another line shares
+    the row's title. The same sentence "the overdue one" reaches, so the row reads the
+    same however the person named it."""
     from services.intent_service.reminder_copy import due_short
 
     day = shared_title_day(row, rows, [getattr(row, "id", "")])
@@ -771,12 +788,15 @@ def one_copy_deleted_from_dated_line(title: str, due: str, title_left: int, noun
     )
 
 
-def grouped_delete_decline_line(title: str, copies: int, noun: str = "todo") -> str:
+def grouped_delete_decline_line(title: str, copies: int, noun: str = "todo", due: str = "") -> str:
     """Issue 2761 (CXO's words, 2026-12-21): the "no" to the question above. It was
     asked about one of several copies, so the decline names the group and its count;
-    before, it said ``the to-do "call mom"`` as if there were one."""
+    before, it said ``the to-do "call mom"`` as if there were one. Issue 2794 (CXO
+    2026-12-24, 01MAMYHAPA): ``due`` as in the question, when another line shares the
+    title: ``… any of your 2 "call mom" to-dos (due Dec 19). Nothing has been changed.``"""
+    dated = f" (due {due})" if due else ""
     return (
-        f'Okay — I won\'t delete any of your {copies} "{title}" {noun_plural(noun)}. '
+        f'Okay — I won\'t delete any of your {copies} "{title}" {noun_plural(noun)}{dated}. '
         "Nothing has been changed."
     )
 
@@ -1434,6 +1454,7 @@ class TodoIntentHandlers:
                 session_id,
                 offer_service,
                 principal,
+                others=list(name_pool) + [t for ln in shown_lines for t in ln],
             )
 
         # #2315 (Lead 11-06; CXO 18:32/18:47/19:22): one NAMED target reads the
@@ -1765,6 +1786,7 @@ class TodoIntentHandlers:
                         session_id,
                         offer_service,
                         principal,
+                        others=[t for ln in shown for t in ln],
                     )
                 return None
         lines = match_lines(matches, active or [])
@@ -1782,6 +1804,7 @@ class TodoIntentHandlers:
                 session_id,
                 offer_service,
                 principal,
+                others=active or [],
             )
         return None
 
@@ -2137,7 +2160,7 @@ class TodoIntentHandlers:
             bound_ctx[BATCH_DELETE_LINE_COPIES_KEY] = len(line)
             if _due:
                 bound_ctx[BATCH_DELETE_LINE_DUE_KEY] = _due
-            decline = grouped_delete_decline_line(picked[0].text, len(line), noun)
+            decline = grouped_delete_decline_line(picked[0].text, len(line), noun, _due)
         else:
             decline = _delete_decline_message([t.text for t in picked])
         bound = Intent(
@@ -2224,13 +2247,17 @@ class TodoIntentHandlers:
         session_id: Optional[str],
         offer_service: Any,
         principal: Optional[str],
+        others: Optional[List[Todo]] = None,
     ) -> Tuple[str, bool]:
         """#2219 Gap A: arm CXO's one-or-all question for a grouped line
-        (``todo_line_pick``). Nothing changes this turn."""
+        (``todo_line_pick``). Nothing changes this turn. Issue 2794: ``others`` are
+        the rows the person can see or name beside this line; when one of them has this
+        title on another line, the question names the line (``shared_title_line_tag``)."""
         from services.intent_service.todo_line_pick import arm_group_line_question
 
+        tag = shared_title_line_tag(rows[0], others, [t.id for t in rows]) if rows else ""
         question = arm_group_line_question(
-            verb, rows, noun, original_message, session_id, offer_service, principal
+            verb, rows, noun, original_message, session_id, offer_service, principal, tag=tag
         )
         if question is None:
             # No way to bind the answer — never arm what nothing can pop.
@@ -3623,6 +3650,7 @@ class TodoIntentHandlers:
                         session_id,
                         offer_service,
                         principal,
+                        others=[t for ln in shown_lines for t in ln],
                     )
                     return question
                 todo = line[0]
@@ -3703,6 +3731,7 @@ class TodoIntentHandlers:
                                     session_id,
                                     offer_service,
                                     principal,
+                                    others=[t for ln in shown_lines for t in ln],
                                 )
                                 return question
                             # #2219 Gap A follow-up (CXO 11-06 18:32/18:47; Arch 18:45):
@@ -3750,6 +3779,7 @@ class TodoIntentHandlers:
                                 session_id,
                                 offer_service,
                                 principal,
+                                others=todos,
                             )
                             return question
                         pick = arm_named_line_pick(
