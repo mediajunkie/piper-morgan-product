@@ -10398,3 +10398,150 @@ class TestPassOnlyTestRatchet:
             "def not_a_test():\n    pass\n"
         )
         assert self._pass_only_tests(src) == []
+
+
+class TestRaiseMessagesCarryNoUserText2801:
+    """Issue 2801 row 3 (Arch, 2026-12-24): an exception we raise does not put a
+    person's words in its message. A log call that writes ``str(e)`` writes the
+    message, so the 2059 guarantee is kept where the message is made.
+
+    THE CENSUS PREDICATE (mechanical, over ``services/`` and ``web/`` ``*.py``): a
+    ``raise`` whose expression holds an f-string that interpolates, anywhere inside
+    the braces, a BARE name in ``RAISE_NAMES`` (the 2059 names a log call may not
+    pass whole, plus ``title``, ``content``, ``description`` and ``name``), or an
+    attribute read in the 2059 ``UNSLICED_ATTRS`` (``intent.original_message``).
+    Wrappers are not excused: ``len(content)`` is counted, and its entry says it is
+    a count.
+
+    ``RAISE_ALLOW``: "path::Class.function::name" -> (raises, reason). ``raises`` is
+    how many raise statements in that function interpolate the name: one more is a
+    new site and fails, one fewer is a stale entry and fails. Each entry was read at
+    its raise and holds system text. Never add an entry for a message that can hold
+    what a person typed: say what was wrong without quoting it.
+
+    The limit: only f-strings are read. A name passed whole (``raise X(message)``),
+    concatenated or ``.format``-ed is not seen by this rule.
+    """
+
+    RAISE_NAMES = TestLogNeverSlicesUserText2059.UNSLICED_NAMES | {
+        "title",
+        "content",
+        "description",
+        "name",
+    }
+    RAISE_ATTRS = TestLogNeverSlicesUserText2059.UNSLICED_ATTRS
+
+    RAISE_ALLOW: dict = {
+        "services/container/service_registry.py::ServiceRegistry.get::name": (
+            1,
+            "`name` is a service's registry key, passed by code; its one non-literal caller is the container's own `get_service(name)`",
+        ),
+        "services/ethics/semantic_boundary_detector.py::_insert_after::text": (
+            1,
+            "`text.count(anchor)` is a count; `text` is the detector's own prompt template, built at import",
+        ),
+        "services/intent_service/milestone_resolve.py::parse_resolution::raw": (
+            1,
+            "`type(raw).__name__` is a type's name, never the value",
+        ),
+        "services/mcp/server/app.py::_restrict_capabilities::name": (
+            1,
+            "`name` is an MCP tool's name from the server's own tool registry",
+        ),
+        "services/personality/response_enhancer.py::ResponsePersonalityEnhancer._validate_inputs::content": (
+            1,
+            "`len(content)` is a count of characters, never the content",
+        ),
+    }
+
+    @classmethod
+    def _names_in_raise(cls, raise_node):
+        """The flagged names an f-string in this raise interpolates (a set)."""
+        found = set()
+        if raise_node.exc is None:
+            return found
+        for joined in ast.walk(raise_node.exc):
+            if not isinstance(joined, ast.JoinedStr):
+                continue
+            for value in joined.values:
+                if not isinstance(value, ast.FormattedValue):
+                    continue
+                for node in ast.walk(value.value):
+                    if isinstance(node, ast.Name) and node.id in cls.RAISE_NAMES:
+                        found.add(node.id)
+                    elif isinstance(node, ast.Attribute) and node.attr in cls.RAISE_ATTRS:
+                        found.add(node.attr)
+        return found
+
+    @classmethod
+    def _census_source(cls, rel, source):
+        """{"path::Class.function::name": raises} for one file's source."""
+        counts: dict = {}
+
+        def visit(node, scope):
+            for child in ast.iter_child_nodes(node):
+                if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    visit(child, scope + [child.name])
+                    continue
+                if isinstance(child, ast.Raise):
+                    for name in cls._names_in_raise(child):
+                        key = f"{rel}::{'.'.join(scope) or '<module>'}::{name}"
+                        counts[key] = counts.get(key, 0) + 1
+                visit(child, scope)
+
+        visit(ast.parse(source, filename=rel), [])
+        return counts
+
+    @classmethod
+    def _census(cls):
+        root = Path(__file__).resolve().parent.parent
+        counts: dict = {}
+        for top in ("services", "web"):
+            for path in sorted((root / top).rglob("*.py")):
+                rel = path.relative_to(root).as_posix()
+                counts.update(cls._census_source(rel, path.read_text(encoding="utf-8")))
+        return counts
+
+    def test_no_raise_message_interpolates_user_text_2801(self):
+        found = self._census()
+        new = {
+            key: count
+            for key, count in found.items()
+            if count != self.RAISE_ALLOW.get(key, (0, ""))[0]
+        }
+        assert new == {}, (
+            "2801: a raise message interpolates a name that can hold a person's words, "
+            "and a log call that writes str(e) would write them. Say what was wrong "
+            "without quoting it (a type, a count, an id). If the name is system text, "
+            f"add it to RAISE_ALLOW with a reason and its count: {new}"
+        )
+
+    def test_raise_allow_list_is_exact_and_reasoned_2801(self):
+        found = self._census()
+        stale = {
+            key: (allowed, found.get(key, 0))
+            for key, (allowed, _reason) in self.RAISE_ALLOW.items()
+            if found.get(key, 0) != allowed
+        }
+        assert stale == {}, f"RAISE_ALLOW entries that no longer match a live site: {stale}"
+        assert all(len(reason) > 20 for _count, reason in self.RAISE_ALLOW.values())
+        assert (
+            len(self.RAISE_ALLOW) == 5
+        ), "2801 row 3 was ruled at 5 sites, all system text. A sixth needs Arch's read."
+
+    def test_the_census_sees_a_planted_raise_and_its_scope_2801(self):
+        source = (
+            "class Saver:\n"
+            "    def save(self, title, count):\n"
+            "        if not title:\n"
+            "            raise ValueError(f'could not save {title!r}')\n"
+            "        raise ValueError(f'too many: {count}')\n"
+            "def other(intent):\n"
+            "    raise RuntimeError(f'bad: {intent.original_message}')\n"
+            "def fine(message):\n"
+            "    raise RuntimeError('no f-string here: ' + message)\n"
+        )
+        assert self._census_source("x.py", source) == {
+            "x.py::Saver.save::title": 1,
+            "x.py::other::original_message": 1,
+        }
