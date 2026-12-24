@@ -33,6 +33,7 @@ from services.consciousness.search_consciousness import (
     format_search_error_conscious,
     format_search_results_conscious,
 )
+from services.consciousness.todo_consciousness import resets_turn_day
 from services.conversation.conversation_handler import ConversationHandler
 from services.conversation.conversation_manager import ConversationManager
 from services.database.models import User
@@ -1495,6 +1496,7 @@ class IntentService:
                 error=str(e),
             )
 
+    @resets_turn_day  # issue 2794: one person's day never outlives their turn
     async def process_intent(
         self,
         message: str,

@@ -11,12 +11,17 @@ Issue: #407 MUX-VISION-STANDUP-EXTRACT
 ADR: ADR-056 Consciousness Expression Patterns
 """
 
+import functools
 from contextvars import ContextVar
 from datetime import date, datetime, timedelta, timezone, tzinfo
-from typing import Any, List, Optional, Tuple
+from typing import Any, Awaitable, Callable, List, Optional, Tuple
+
+import structlog
 
 from services.consciousness.validation import validate_mvc
 from services.domain.models import Todo
+
+logger = structlog.get_logger(__name__)
 
 
 def format_todo_list_conscious(
@@ -44,12 +49,14 @@ def _todo_is_done(todo: Todo) -> bool:
     return bool(getattr(todo, "completed", False) or getattr(todo, "status", "") == "completed")
 
 
-# Issue 2794: the person's today and zone for THIS turn (a turn is a Task, so each
-# has its own value). The to-do handlers set it once, where they resolve it; every
-# place that groups or words a list line in that turn then reads the same day, so the
-# lines a reply shows and the lines it records cannot disagree. Unset (a caller that
-# never resolved it) reads as UTC with no "today": dates are still shown and still
-# split lines, only without the relative words.
+# Issue 2794 (Arch 2026-12-24, 01MAMRQ2AT and 01MAMSH1CX): the person's today and
+# zone for THIS turn. One setter: the intent layer's to-do load
+# (``services/intent_service/person_day_todos.py``) sets it the first time a turn
+# loads a person's rows. One resetter: :func:`resets_turn_day` on the function that
+# processes a chat turn. Every place that groups or words a list line in the turn
+# reads this one value, so the lines a reply shows and the lines it records cannot
+# disagree. A read while it is unset uses UTC and logs one WARNING naming the
+# reading site, so a path that never loaded through the setter shows in the logs.
 _TURN_DAY: ContextVar[Optional[Tuple[date, tzinfo]]] = ContextVar(
     "todo_list_turn_day", default=None
 )
@@ -60,13 +67,43 @@ def set_turn_day(user_today: date, user_zone: tzinfo) -> None:
     _TURN_DAY.set((user_today, user_zone))
 
 
+def turn_day_is_set() -> bool:
+    return _TURN_DAY.get() is not None
+
+
 def turn_day() -> Tuple[Optional[date], Optional[tzinfo]]:
     """``(today, zone)`` as this turn resolved them, or ``(None, None)``."""
     held = _TURN_DAY.get()
     return held if held is not None else (None, None)
 
 
-def due_day(todo: Any, user_zone: Optional[tzinfo] = None) -> Optional[date]:
+def resets_turn_day(turn: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[Any]]:
+    """Decorator for the function that processes one chat turn: the holder starts
+    unset and is put back in a ``finally``, so a turn that raises cannot leave one
+    person's day behind for the next turn on the same task."""
+
+    @functools.wraps(turn)
+    async def _turn(*args: Any, **kwargs: Any) -> Any:
+        token = _TURN_DAY.set(None)
+        try:
+            return await turn(*args, **kwargs)
+        finally:
+            _TURN_DAY.reset(token)
+
+    return _turn
+
+
+def _zone_for(site: str) -> tzinfo:
+    """This turn's zone for a dated row, or UTC with a WARNING that names only the
+    reading site (no title, no date, no person)."""
+    zone = turn_day()[1]
+    if zone is None:
+        logger.warning("todo_list_turn_day_unset", site=site)
+        return timezone.utc
+    return zone
+
+
+def due_day(todo: Any, user_zone: Optional[tzinfo] = None, site: str = "due_day") -> Optional[date]:
     """Issue 2794: the calendar day a list line shows for a to-do, or ``None`` for an
     undated one. The person's own day (``due_day_of``, issue 2722): the zone given,
     else this turn's (:func:`turn_day`), else UTC. This is the ONE source for both the line's words (:func:`due_tag`) and
@@ -78,7 +115,7 @@ def due_day(todo: Any, user_zone: Optional[tzinfo] = None) -> Optional[date]:
     due = getattr(todo, "due_date", None)
     if not isinstance(due, datetime):
         return None
-    return due_day_of(due, user_zone or turn_day()[1] or timezone.utc)
+    return due_day_of(due, user_zone or _zone_for(site))
 
 
 def short_date(day: date, this_year: Optional[int] = None) -> str:
@@ -100,7 +137,7 @@ def due_tag(
     record). A dated to-do ALWAYS gets a tag, so two lines that differ only by date
     never read the same: when the person's today is not known, the plain date with
     its year and no relative word."""
-    day = due_day(todo, user_zone)
+    day = due_day(todo, user_zone, site="due_tag")
     if day is None:
         return ""
     if user_today is None:
@@ -132,7 +169,7 @@ def group_todo_lines(todos: List[Todo], user_zone: Optional[tzinfo] = None) -> L
     groups: List[List[Todo]] = []
     index: dict = {}
     for todo in todos:
-        key = (todo.text, _todo_is_done(todo), due_day(todo, user_zone))
+        key = (todo.text, _todo_is_done(todo), due_day(todo, user_zone, site="group_todo_lines"))
         if key not in index:
             index[key] = len(groups)
             groups.append([])

@@ -1170,8 +1170,11 @@ class TodoIntentHandlers:
     """
 
     def __init__(self):
-        """Initialize with TodoManagementService."""
-        self.todo_service = TodoManagementService()
+        """Initialize with TodoManagementService, wrapped so the person's day is set
+        on a turn's first load of their rows (issue 2794)."""
+        from services.intent_service.person_day_todos import PersonDayTodoService
+
+        self.todo_service = PersonDayTodoService(TodoManagementService())
 
     async def get_due_reminders(self, user_id: UUID) -> Optional[List[str]]:
         """
@@ -3333,14 +3336,13 @@ class TodoIntentHandlers:
             )
 
             # Format with consciousness
-            # Issue 2794: a dated line says its date, in the person's own day.
-            user_today, user_zone = await self._user_today_and_zone(user_id)
-            reply = format_todo_list_conscious(
-                todos,
-                include_completed=include_completed,
-                user_today=user_today,
-                user_zone=user_zone,
-            )
+            # Issue 2794: a dated line says its date, in the person's own day (this
+            # turn's, set by the load above; ensured here for a service that is not
+            # the wrapper).
+            from services.intent_service.person_day_todos import ensure_turn_day
+
+            await ensure_turn_day(user_id)
+            reply = format_todo_list_conscious(todos, include_completed=include_completed)
             if todos:
                 self._remember_todo_list_lines(session_id, user_id, todos)
             if capped:
@@ -3384,26 +3386,16 @@ class TodoIntentHandlers:
         logger.info("Project status todos retrieved", user_id=user_id, count=len(todos))
         if not todos:
             return NO_OPEN_TODOS_LINE
-        user_today, user_zone = await self._user_today_and_zone(user_id)
+        from services.intent_service.person_day_todos import ensure_turn_day
+
+        await ensure_turn_day(user_id)  # issue 2794
         reply = format_todo_list_grouped(
-            todos,
-            header=OPEN_TODOS_HEADER.format(project=project.name),
-            user_today=user_today,
-            user_zone=user_zone,
+            todos, header=OPEN_TODOS_HEADER.format(project=project.name)
         )
         self._remember_todo_list_lines(session_id, user_id, todos)
         if bool(getattr(todos, "capped", False)):
             reply = f"{reply}\n\n" + CAP_LINE.format(count=len(todos), project=project.name)
         return reply
-
-    @staticmethod
-    async def _user_today_and_zone(user_id: Any):
-        """Issue 2794: the person's today and zone for the list's due dates, read the
-        way the floor's to-do context reads them (issue 2720): an unusable zone is
-        UTC, never a dead turn."""
-        from services.intent_service.context_assembler import _resolve_user_today
-
-        return await _resolve_user_today(user_id)
 
     async def _resolve_list_selection(self, message: str, user_id: Any):
         """#2219 / #2295: the op-local selector call (``todo_select_resolve``). Its own

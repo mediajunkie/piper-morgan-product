@@ -1834,9 +1834,10 @@ class ContextAssembler:
         try:
             from uuid import UUID
 
+            from services.intent_service.person_day_todos import PersonDayTodoService
             from services.todo.todo_management_service import TodoManagementService
 
-            todo_svc = TodoManagementService()
+            todo_svc = PersonDayTodoService(TodoManagementService())  # issue 2794
             pending = await todo_svc.list_todos(user_id=UUID(user_id), include_completed=False)
             if not pending:
                 # #1544: zero pending todos is a FACT — the owner-scoped read
@@ -1901,9 +1902,10 @@ class ContextAssembler:
         try:
             from uuid import UUID
 
+            from services.intent_service.person_day_todos import PersonDayTodoService
             from services.todo.todo_management_service import TodoManagementService
 
-            todo_svc = TodoManagementService()
+            todo_svc = PersonDayTodoService(TodoManagementService())  # issue 2794
             all_todos = await todo_svc.list_todos(user_id=UUID(user_id), include_completed=True)
             completed = [t for t in all_todos if getattr(t, "completed", False)]
             if not completed:
