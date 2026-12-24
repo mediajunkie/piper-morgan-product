@@ -93,6 +93,15 @@ class URLRedactionFilter(logging.Filter):
         r"|invalid input for query argument \$\d+: "
         # The driver's own UUID reader, the cause chained under the line above.
         r"|invalid UUID "
+        # Row 1d: Python's own conversion errors quote the value they could not
+        # read. Each label is the interpreter's whole set phrase. ``time data`` is
+        # followed by the value and then the phrase, so it is a label only when the
+        # phrase follows.
+        r"|invalid literal for int\(\) with base \d+: "
+        r"|could not convert string to float: "
+        r"|Invalid isoformat string: "
+        r"|unconverted data remains: "
+        r"|time data (?=.*? does not match format )"
     )
     # Where a detail ends: the next line the driver or the traceback writes itself.
     # A detail can hold a row's own line breaks, so the end of the line is not the
@@ -211,7 +220,18 @@ class URLRedactionFilter(logging.Filter):
             return self.UNCHECKED_LINE
         return redacted
 
-    _CUT_HINTS = ("DETAIL:", "HINT:", "CONTEXT:", "invalid input ", "invalid UUID ")
+    _CUT_HINTS = (
+        "DETAIL:",
+        "HINT:",
+        "CONTEXT:",
+        "invalid input ",
+        "invalid UUID ",
+        "invalid literal for int() with base ",
+        "could not convert string to float: ",
+        "Invalid isoformat string: ",
+        "unconverted data remains: ",
+        " does not match format ",
+    )
 
     def _cut_database_detail(self, text: str) -> str:
         """Issue 2801: ``DETAIL:  Failing row contains (...)`` becomes the label and a

@@ -10,6 +10,7 @@ import io
 import json
 import logging
 import sys
+from datetime import datetime
 
 import pytest
 
@@ -343,4 +344,81 @@ def test_json_is_chosen_by_parsing(text, expected):
     ],
 )
 def test_near_misses_of_the_first_line_forms_are_left_alone(redact, line):
+    assert redact(line) == line
+
+
+# --- Row 1d: Python's own conversion errors quote the value ---
+
+PYTHON_FORMS = [
+    (int, "invalid literal for int() with base 10: "),
+    (float, "could not convert string to float: "),
+    (datetime.fromisoformat, "Invalid isoformat string: "),
+    (lambda v: datetime.strptime(v, "%Y"), "time data "),
+    (lambda v: datetime.strptime("2024 " + v, "%Y"), "unconverted data remains: "),
+]
+
+
+def _raised(convert, value):
+    try:
+        convert(value)
+    except ValueError as error:
+        return error
+    raise AssertionError("premise: the conversion raises")
+
+
+@pytest.mark.parametrize("convert,label", PYTHON_FORMS)
+def test_a_real_python_conversion_error_reaches_the_log_cut(convert, label):
+    """The premise first (the interpreter's message does quote the value), then the
+    line a handler writes for it, message and traceback both."""
+    error = _raised(convert, SECRET)
+    assert label in str(error) and SECRET in str(error), "premise: the message quotes it"
+
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
+    handler.addFilter(URLRedactionFilter())
+    logger = logging.Logger("test_2801_python_forms")
+    logger.addHandler(handler)
+    try:
+        raise RuntimeError("could not read the argument") from error
+    except RuntimeError:
+        logger.error("argument failed: %s", error, exc_info=True)
+
+    out = stream.getvalue()
+    assert "argument failed" in out
+    assert out.count(label + MARKER) == 2, "once in the message, once in the chained cause"
+    assert "could not read the argument" in out, "the outer error's own words stay"
+    assert SECRET not in out
+
+
+@pytest.mark.parametrize("convert,label", PYTHON_FORMS)
+def test_a_python_conversion_error_inside_a_json_line_is_cut(redact, convert, label):
+    error = _raised(convert, SECRET)
+    line = json.dumps({"event": "x", "error": str(error), "n": 3})
+    out = redact(line)
+    assert SECRET not in out
+    parsed = json.loads(out)
+    assert parsed["n"] == 3
+    assert parsed["error"] == label + MARKER
+    assert redact(out) == out
+
+
+def test_a_python_value_holding_a_quote_is_cut_whole(redact):
+    error = _raised(int, f"it's {SECRET}")
+    out = redact(f"bad count: {error}")
+    assert out == f"bad count: invalid literal for int() with base 10: {MARKER}"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "time data was collected for 3 runs",
+        "the time data does not match the format we expected",
+        "could not convert string",
+        "invalid literal",
+        "Invalid isoformat",
+        "3 rows of unconverted data remain",
+    ],
+)
+def test_near_misses_of_the_python_forms_are_left_alone(redact, line):
     assert redact(line) == line
