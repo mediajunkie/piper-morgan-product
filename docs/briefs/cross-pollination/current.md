@@ -1,3 +1,3 @@
-# Cross-Pollination Brief — December 24, 2026
+# Cross-Pollination Brief
 
-This repository is public, so the brief itself is not copied here. Read today's brief at https://designinproduct.com/internal/briefs/2026-12-24-brief/ (private source: `mediajunkie/designinproduct` → `src/internal/briefs/2026-12-24-brief.md`).
+This file is no longer updated (since December 24, 2026). Read the newest brief at https://designinproduct.com/internal/briefs/latest/, which also names each brief's permanent dated address.
