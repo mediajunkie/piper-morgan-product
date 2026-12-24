@@ -1,27 +1,27 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 10:33 PST",
+ "as_of": "2026-12-24 11:26 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
-   "id": "pm-sprint-5-approve",
+   "id": "pm-sprint-5-smaller",
    "project": "Piper",
    "poc": "Exec",
    "owner": "PPM",
    "type": "approve",
-   "essence": "Approve the sprint 5 plan (Fri 12-25 to Thu 01-07)?",
-   "hover": "Main work: the documents pass, in the order you set on 12-06.",
+   "essence": "Approve the smaller sprint 5 (Fri 12-25 to Thu 01-07)?",
+   "hover": "Scaled back on your comment, to fit partial attention from you.",
    "why": {
     "reason": "due",
     "calm": false,
     "text": "Sprint 5 opens Fri 12-25"
    },
-   "briefing": "First come faults people hit on beta and one privacy check, then the documents pass. PPM says the full plan doesn't fit two holiday weeks. Expected done by 01-07: the beta faults, the first two parts of the documents pass, narrower agent permissions, and the phone and tablet inventory. Expected to drop: local search indexing, export's second step, and the extras. Your yes also starts linking documents to projects and chats, and moves self-hosting and account deletion to sprint 6. Without it, only work you've already agreed starts. Exec recommends yes.",
+   "briefing": "Goals: two faults people hit on beta; the first two parts of the documents pass (one record per document, and erasing that follows it); narrower agent permissions; and a phone and tablet inventory. Lead says their share fits. The only step the goals need from you is a database snapshot before the documents change reaches beta, and Exec will send the steps. Moved to sprint 6: local search indexing, self-hosting, account deletion and the extras. The rest is done only if there's room. Exec, PPM and Lead agree.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-5-draft-2026-12-07.md",
-   "ctxlabel": "The plan (GitHub)",
+   "ctxlabel": "The plan, first section (GitHub)",
    "ask": {
-    "what": "Sprint 5 runs as PPM's 12-24 plan says."
+    "what": "Sprint 5 runs as the first section of PPM's plan says."
    },
    "effort": "minutes",
    "rank": 1
@@ -39,7 +39,7 @@
     "calm": false,
     "text": "Sprint 4 ends Thu 12-24; asked since Wed 12-23"
    },
-   "briefing": "Step 1 is done. Step 2 waits on the counts run, then two rulings and one more change. You said on 12-10 that export is the first to slide. If it slides, it moves to sprint 5, but PPM expects it to drop there too, so it will probably finish later. If you rush it, the team drops other work on Thursday for a goal PPM and Exec both expect to miss. Exec recommends letting it slide.",
+   "briefing": "Step 1 is done. Step 2 waits on the counts run, then two rulings and one more change. You said on 12-10 that export is the first to slide. If it slides, it goes on sprint 5's 'if there's room' list, so it will probably finish later. If you rush it, the team drops other work on Thursday for a goal PPM and Exec both expect to miss. Exec recommends letting it slide.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2159",
    "ctxlabel": "The issue (GitHub)",
    "ask": {

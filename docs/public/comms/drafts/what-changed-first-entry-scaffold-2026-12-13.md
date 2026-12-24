@@ -1,85 +1,106 @@
-# What changed in Piper: first entry (scaffold)
+# What changed
 
-**Status:** scaffold for xian's words ("AI prompts human"). Comms built it; it isn't prose to publish. Issue: https://github.com/mediajunkie/piper-morgan-product/issues/2439 (owner:ppm, Production, plan section Dist).
-**Covers:** what a signed-in beta user can see or feel, from the private beta's opening (10-31) to the date xian writes it.
-**Not yet decided:** where it lives and how users reach it (Web with CXO), and whether the first entry goes to current beta users before the public beta (xian).
+*[Date: Web sets it when the entry goes live]*
 
-## How this was built
+# Opening line
 
-- **Source:** Weekly Ships 067 to 072 as published, plus the unpublished 073 outline. A Sonnet subagent extracted the rows. Comms spot-checked three quotes against the files (071 "GitHub stays connected past 8 hours", 072 "draft an issue: login page fails on Safari", 068 "Settings shows the email"), and all three matched.
-- **Gap against 2439's acceptance:** each line must trace to an issue and the beta build that served it. Ships 067 to 072 cite no issue numbers. So every row below carries its Ship as its source, and the issue and build are still owed (see "Before it publishes").
-- **Left out:**
-  - Internal, agent and CI work.
-  - Self-host changes (a different reader; they'd go in their own section if xian wants one).
-  - Anything a Ship calls built but not served.
-  - Account deletion and export (2158, 2159: not served).
-  - The phone sign-in page (2590 is still open).
-- **Copy holds (2439 acceptance):** no data-ownership claim (PDR-102), and no backup or data-safety claim (2157 open). Nothing below makes either claim.
+- One sentence a returning beta user reads first: what this first entry covers.
+- The window is everything since the beta opened, October 31, up to now.
+- The page already carries, above every entry: "What has changed in Piper, newest first." and "These notes cover the Piper Morgan beta we run for you. If you run your own copy, it may not have every change listed here." So the line doesn't have to repeat either.
 
-## Approved (xian, 12-13): nine lines
+# Line 1: Piper tells you what changed, truthfully
 
-xian approved these nine for the first entry, to go to current beta users first. The issue and beta build for each are on the issue: https://github.com/mediajunkie/piper-morgan-product/issues/2439#issuecomment-7678794162
+- Ask "what changed?" (or "what did we accomplish yesterday?") and the answer is about the real time window, in your own time zone.
+- Before: it could answer with an internal label ("Actions (2): consequential: 2") or say "since yesterday" while reading the last 24 hours.
+- It says what a "nothing new" is based on.
 
-1. "What changed?" answers truthfully, in your time zone.
-2. Ordinary words no longer trip a refusal.
-3. Errors and refusals are in plain language.
-4. Act on the list Piper just showed you.
-5. Piper shows the exact GitHub change before writing it; a no changes nothing.
-6. Upload a Word file and have Piper read it.
-7. GitHub through Piper's own App, and it stays connected.
-8. Deleting a to-do or a conversation asks you first. **Reworded (xian, 12-15) to what served reads cover:** to-do deletes by number in chat (2675, served `f0563860c5`; CXO 01M9TQY0B9, HOST 01M9TRMF9Q) and the conversation delete dialog (2622, 2674). Reminder-clear and delete-all were not read served, so they aren't claimed. Don't claim that no account lost a to-do. Disclosure decided 12-15: fixed quietly, no beta notice (decisions.log).
-9. A daily spending limit on your own key (tested with Anthropic keys so far). **Reworded (xian, 12-15) to what's served:** read served on an Anthropic key only (2547, Web 01M99CPSRV). Drop the parenthesis after the OpenAI turn reads the limit message.
+# Line 2: Ordinary words don't trip a refusal
 
-Dropped: the 067 pre-beta row, sign in with any case ("usually"), the password rule, the persona edit. The rows below are the full candidate list, kept for reference.
+- Requests with words like "Home page", "private repo" or "explicit" used to get refused.
+- On beta, 0 of 6 ordinary requests were declined.
 
-## Suggested shape
+# Line 3: Errors and refusals in plain language
 
-A short lead line, then four groups of one-line, plain-language entries, newest first within each group. No dates on individual lines unless xian wants them; the entry's own date covers it.
+- Errors and refusals now read as plain sentences.
+- A broken request gets a clean page, not raw code (JSON) on screen.
+- Status replies read like answers.
 
-### 1. Piper tells you what it actually knows
+# Line 4: Act on the list Piper just showed you
 
-- When a read from GitHub, your calendar or your documents fails, Piper says it couldn't check, instead of reporting an empty day. *(067; this landed on alpha just before the beta opened, so xian decides whether it counts)*
-- "What changed?" answers truthfully, in your own time zone, and says what a "nothing new" is based on. *(068)*
-- Repository questions get real answers. Piper asks which repository when you have several, and calls a past-due milestone overdue. *(069)*
-- Status replies read like answers. Errors and refusals are in plain language, and you get a clean page instead of raw JSON. *(071)*
-- Ordinary words like "Home page", "private repo" or "explicit" no longer trip a refusal. *(071, 0 of 6 ordinary requests declined on beta)*
+- After Piper shows a list, you can say "complete the second one" or "delete the first two".
+- Piper asks when it isn't sure which one you mean.
 
-### 2. Doing things in chat
+# Line 5: See the GitHub change before Piper makes it
 
-- Act on the list Piper just showed you ("complete the second one", "delete the first two"). Piper asks when it isn't sure which. *(069)*
-- Change or forget a preference Piper learned. It asks before forgetting. *(069)*
-- Make a project and add tasks to it, and tasks go to the project you name. *(071, 072)*
-- Rename a GitHub issue from chat and see the new title read back. Start a draft issue with its topic in the same sentence. *(068, 072)*
-- Before Piper writes to GitHub, it shows the repository and the exact change. If you say no, nothing changes. *(072)*
-- Upload a Word file and have Piper read it. Piper says when it covered only part of a file. *(072)*
-- Edit your Piper persona. *(072)*
+- Before Piper writes to GitHub, it shows the repository and the exact change.
+- If you say no, nothing changes.
+- One sentence or two. (The approved line had a semicolon.)
 
-### 3. Connections
+# Line 6: Upload a Word file and have Piper read it
 
-- Connect GitHub through Piper's own published App and choose which repositories Piper can see. The connection now stays up past 8 hours. *(069, 071, 072)*
-- The GitHub card says "Connected as {login}". A dead connection tells you to reconnect, and you can repair it from Settings. *(067, 068)*
-- Disconnecting GitHub also revokes Piper's access at GitHub. *(068)*
-- The Claude connector works on the first try after a restart. *(071)*
+- Word (.docx) files can be uploaded and read.
+- Optional: Piper says when it covered only part of a long file.
 
-### 4. Your account and settings
+# Line 7: GitHub through Piper's own app, and it stays connected
 
-- Settings is reorganized, Integrations is easier to find, and Settings shows your email. *(068, 069)*
-- Sign in with your email in any case, usually. *(069; xian decides whether "usually" belongs in a user note)*
-- The password rule is length only: 15 characters up to 72 bytes. *(071)*
-- Set a daily spending limit on your own key, and get a clear message when you reach it. *(073 outline, 2547)*
-- Piper runs only on your own key. *(073 outline, 2519)*
-- Every delete asks first: conversations, keys, to-dos, list items, repository links and reminders. *(Terms, website 5e5422a; served 6 of 6 kinds on beta on 12-12 by Web)*
+- Connect GitHub through Piper's own published GitHub App.
+- You choose which repositories Piper can see.
+- The connection now stays up past 8 hours. It used to drop.
 
-## Needs a served read before it can go in
+# Line 8: Deleting asks you first
 
-These rows come from Ships that frame them as untested by xian, or from the unpublished 073 outline:
-- Ship 070: the plain-language Integrations page; a plain answer about an ungranted repository; the Claude connector limited to the repositories you installed it on; the disconnect notes on what stays valid at GitHub or Notion; and the "Disconnect All" closing note.
-- 073 outline: long files read in pieces with a coverage line, and "Still working" after 8 seconds; linking and unlinking a repository in chat; a partial to-do match asking before it writes; the visible grants page; and the admin-only pages hidden for non-admins (that last one is admin-facing and probably stays out).
+- Deleting a to-do by its number in chat ("delete to-do 1", "delete todo 1") asks first, and a no changes nothing.
+- Deleting a conversation from the list asks first in a dialog.
+- Optional: asking in chat to delete a conversation now tells you it can't be done from chat and points to the × beside it in the list. Nothing is deleted.
+- Claim only these two kinds of delete.
 
-## Before it publishes (owed, not done)
+# Line 9: A daily spending limit on your own key
 
-1. **Issue and build per line** (2439 acceptance). For each kept row, the issue that closed it and the beta build that served it. Lead's promotion build lines are the source. Comms fills this once xian has picked the rows, so no time goes into rows he cuts.
-2. **xian:** which rows, the wording, and the 067 call (the alpha-before-beta rows).
-3. **Web with CXO:** placement and the reach path, checked in a browser, not with curl.
-4. **The upkeep rule:** who adds an entry and when. Likely at each promotion, from Lead's build line.
-5. **Comms:** a fact-check of xian's wording against the issue and build, then the served check.
+- Set a daily spending limit for your own provider key in Settings, under Spending limit.
+- When you reach it, Piper tells you plainly.
+- Asking in chat to change the limit gets: you can change it yourself in Settings.
+- Keep "(tested with Anthropic keys so far)", or say it another way. OpenAI at the limit isn't checked yet.
+
+<br>
+
+=====  REFERENCE NOTES BELOW. For writing only. Web publishes only the lines above.  =====
+
+## About this outline (Comms, rebuilt 2026-12-24)
+
+- Issue 2439, "What changed: a user-findable release note for beta users": https://github.com/mediajunkie/piper-morgan-product/issues/2439
+- You approved these nine lines as content on 12-13 and narrowed lines 8 and 9 on 12-15. The headings above are working titles. Write each line as one short sentence in your words. The bullets are the facts it may draw on.
+- **How the page shows it:** Web's branch `web/what-changed-2439` (website 9a3097c, 12-16) stores an entry as a date plus a flat list of lines, newest entry on top. It has no headings or groups, and no opening-line field yet. If you want the opening line or groups, tell Web. It's a small change on their side.
+- The branch holds the nine lines as approved, word for word. Your wording replaces them. Web sets the date when it goes live.
+- First entry goes to current beta users first (your 12-13 call).
+- After you write: Comms fact-checks each line against the issues and served reads below, Web loads it, CXO reads the words, and Comms runs a served check once it's live.
+- The earlier version of this file (the candidate rows by Ship) is in git history at 070f4c8c00. The older 11-26 scaffold is what-changed-beta-first-entry.md.
+
+## Sources by line (issues re-checked with gh, 2026-12-24)
+
+Trace table: https://github.com/mediajunkie/piper-morgan-product/issues/2439#issuecomment-7678794162
+
+- Line 1: issues 2258 and 2265 (both closed). On beta from 11-03 (b0f774aabb, 63d486043a). Ship 068.
+- Line 2: 2364, 2412. On beta 11-26, default on 11-27. "0 of 6": Ship 071.
+- Line 3: 2428, 2432, 2433, 2434. On beta 11-24 to 11-25. Ship 071.
+- Line 4: 2315, 2316, 2318, 2321. On beta 11-07. Ship 069.
+- Line 5: 2492, 2496, 2500, 2501, 2502. On beta 12-02. Ship 072.
+- Line 6: 2443, 2444. On beta 11-28. Ship 072.
+- Line 7: 2342, 2261, 2457 (closed). App cutover 11-27. "Past 8 hours" rests on one served read by Web. Ships 069, 071, 072.
+- Line 8: to-do deletes by number, 2675 (served f0563860c5, read by CXO and HOST 12-14). Conversation dialog, 2622 and 1516 (12-11). Chat reply about deleting a conversation, 2650 (closed 12-14, read served 12-13). Reminder-clear and delete-all weren't read served, so they aren't claimed. A related gap, 2678 (a number past the ten listed lines), is still open and low priority.
+- Line 9: 2547 closed 12-21. On beta since 12-07. The chat decline was read served on an Anthropic key 12-21 (Web, CXO passed). On OpenAI, the decline lands 2 of 6 times (2760, open), and one OpenAI turn at the limit hasn't been read (2765, open). So the Anthropic-only parenthesis still holds.
+
+## Careful with these
+
+- No data-ownership claim (PDR-102) and no backup or data-safety claim (2157).
+- Line 8: don't write "every delete asks first". The fix in 2675 was quiet with no beta notice (your call, decisions.log 2026-12-15 09:27), so don't claim no to-do was ever lost.
+- Agents and Piper take they/them. No semicolons.
+
+## Left out on purpose (your 12-13 call)
+
+- The pre-beta (Ship 067) row, signing in with any letter case ("usually"), the password rule, editing the persona.
+- Self-host changes, internal and agent work, and anything built but not yet served (account deletion and export, the phone sign-in page).
+
+## Later entries (not this one)
+
+- Candidates since 12-13: 2681 and 2687 (both closed; a GitHub connection that needs reconnecting now gets the reconnect line on milestone and setup asks). Lead named them 12-15. Re-check served reads before using.
+- The release-notes sentence and link when the first channel tag ships (2532). Comms adds that.

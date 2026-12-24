@@ -2299,7 +2299,19 @@ the words); both renderers (`capability_answer_lines` and
 use it, nothing is added in a dropped line's place, and the ledger, the ratchet's
 denominator and the #1462 catalog examples are untouched, so "connect my slack" still
 routes to its #2237 refusal while the answer stops suggesting it. Pins:
-`test_capability_list_offered_connectors_2245.py`. The ratchet derives
+`test_capability_list_offered_connectors_2245.py`. **Issue 2798 (2026-12-24; Arch
+01MAMP72FW, CXO 01MAMNTCM7):** the answer now opens with `CAPABILITY_OPERATION_LINES`
+(what a person can do with their to-dos and reminders: operations the model routes, which
+a POINTER row cannot name), then the example asks, then `CORE_CAPABILITIES` last. Every
+operation a line claims must be registered action-triggered and be the `expected` of a row
+in the inversion corpus (`TestCapabilityOperationLinesAreReachable2798`, no allow list).
+`answer_utterances()` now drops every ask that any connector's row teaches, offered or
+not, so the answer carries no connect ask. On a `get_capabilities` turn the floor model's
+text is discarded whole (`compose_capability_reply`); the #950 opener and its guard
+`sanitize_opener` are gone. The connection sentences below the list are unchanged: "is
+github connected?" routes to the same operation with no arguments (issue 2691), so they
+stay until a topic argument can tell the two asks apart. Pins:
+`test_capability_lines_2798.py`. The ratchet derives
 the product-surface set (ui.py page routes + connectable integrations + decline-copy
 capabilities) at collection time, requires a ledger row per surface (a POINTER utterance
 that resolves DETERMINISTICALLY through this stack's surfaces 1/3/4 with the resolution

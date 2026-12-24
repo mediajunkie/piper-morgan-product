@@ -1941,6 +1941,69 @@ class TestIntentLayerLoadsTodosThroughThePersonDayWrapper2794:
         )
 
 
+@pytest.mark.smoke
+class TestCapabilityOperationLinesAreReachable2798:
+    """Issue 2798 (Arch 2026-12-24, 01MAMP72FW): the capability answer's operation
+    lines name operations the MODEL routes, which a POINTER row cannot (a POINTER
+    ask must route with no model call). The #1428/#1433 rule still holds: the
+    answer never claims something chat cannot reach. So every operation a line
+    claims must be (1) registered ``action_triggered=True`` in the workflow
+    registry and (2) the ``expected: action:<op>`` of at least one row in the
+    generated inversion corpus, the set the router measurements score. A line may
+    name a word its evidence row must hold (the reminder line's delete is served by
+    ``delete_todo``, so its row is a reminder-worded delete). No allow list: an
+    operation that is deregistered, or loses its corpus row, fails here."""
+
+    _CORPUS = Path(__file__).parent / "fixtures" / "inversion_corpus_phase0.yaml"
+
+    @staticmethod
+    def _claims():
+        from services.intent_service.chat_pointers import CAPABILITY_OPERATION_LINES
+
+        return [(row.line, op, word) for row in CAPABILITY_OPERATION_LINES for op, word in row.ops]
+
+    def test_there_are_lines_and_every_line_claims_an_operation(self):
+        from services.intent_service.chat_pointers import CAPABILITY_OPERATION_LINES
+
+        assert CAPABILITY_OPERATION_LINES, "premise: the answer has operation lines"
+        for row in CAPABILITY_OPERATION_LINES:
+            assert (
+                row.ops
+            ), f"an operation line with no operation claims nothing checkable: {row.line!r}"
+            assert row.topic and row.line.strip()
+
+    def test_every_claimed_operation_is_registered_action_triggered(self):
+        from services.intent_service.workflow_dispatcher import WORKFLOW_REGISTRY
+        from services.intent_service.workflow_entries import register_default_workflows
+
+        register_default_workflows()  # idempotent
+        failures = []
+        for line, op, _word in self._claims():
+            entry = WORKFLOW_REGISTRY.get(op)
+            if entry is None:
+                failures.append(f"{op}: not in the workflow registry (line: {line!r})")
+            elif getattr(entry, "action_triggered", False) is not True:
+                failures.append(f"{op}: registered but not action_triggered (line: {line!r})")
+        assert not failures, "capability operation lines (2798):\n  " + "\n  ".join(failures)
+
+    def test_every_claimed_operation_has_a_corpus_row(self):
+        with open(self._CORPUS, encoding="utf-8") as fh:
+            rows = yaml.safe_load(fh)["corpus"]
+        assert len(rows) > 100, "premise: the corpus loaded"
+        failures = []
+        for line, op, word in self._claims():
+            phrases = [r["phrase"] for r in rows if r.get("expected") == f"action:{op}"]
+            if word is not None:
+                phrases = [ph for ph in phrases if word in ph.lower()]
+            if not phrases:
+                need = f" whose phrase holds {word!r}" if word else ""
+                failures.append(
+                    f"{op}: no corpus row with expected action:{op}{need} (line: {line!r}). "
+                    f"Add one through scripts/build_inversion_corpus_phase0.py first."
+                )
+        assert not failures, "capability operation lines (2798):\n  " + "\n  ".join(failures)
+
+
 class TestSingleDeclarativeBase:
     """#1312 (Arch invariant, ruled 2026-06-25 + re-confirmed 2026-07-08): ONE
     declarative Base per physical database. A second declarative_base() creates a
