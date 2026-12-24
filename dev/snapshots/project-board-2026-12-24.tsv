@@ -2510,7 +2510,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2728	OPEN	Production	PROD-CONVO - Conversation Reliability	Router on OpenAI sends "when's the milestone deadline" to get_project_status (4 of 6 at 0.8)	architecture,owner:ppm		
 2729	CLOSED	Production	PROD-CONVO - Conversation Reliability	Delete pick: 'the overdue one' with two overdue rows offers to delete both, and 'anything but the overdue one' drops the pick	UX,owner:lead		COMPLETED
 2730	OPEN	Ongoing		Spend guard: a provider quota error is counted as spend at the upper estimate, and the run keeps calling	owner:host		
-2732	OPEN	Production	PROD-CONVO - Conversation Reliability	Seam rewrite leaves 'Say yes and I'll send that through.' beside it with nothing armed	UX,owner:lead		
+2732	CLOSED	Production	PROD-CONVO - Conversation Reliability	Seam rewrite leaves 'Say yes and I'll send that through.' beside it with nothing armed	UX,owner:lead		COMPLETED
 2733	OPEN	Ongoing		Seat run cap: stop after five rejected calls in a row (covers Anthropic's too-low-balance 400)	owner:host		
 2734	CLOSED	Production	PROD-CONVO - Conversation Reliability	"can you finish it off for me?" after naming a to-do: the reply looks for a to-do called "it off for me?"	owner:lead		COMPLETED
 2735	CLOSED	Production	PROD-CONVO - Conversation Reliability	Grouped delete pick: 'the overdue one' offers to delete 'one of your 4', and the confirm shows an ISO date	UX,owner:lead		COMPLETED
