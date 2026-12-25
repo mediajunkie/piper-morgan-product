@@ -173,17 +173,23 @@ def due_short(day: Any, this_year: Optional[int] = None) -> str:
 
 
 def delete_confirm_question(
-    title: str, noun: str = "todo", leaving: str = "", due: str = ""
+    title: str, noun: str = "todo", leaving: str = "", due: str = "", tag: str = ""
 ) -> str:
     """``Delete the reminder "buy milk"? (yes/no)`` — the one-item confirm on
     every delete leg (numbered, by title, just-created referent, pick).
 
     ``due`` (issue 2735, CXO 01MAA9VSVH18EMYEQTQNN0FZSP): one copy of a group whose
     copies differ in due date says which, ``Delete the to-do "call mom" (due Dec 19)?
-    (yes/no)``. Empty everywhere else."""
+    (yes/no)``. Empty everywhere else.
+
+    ``tag`` (issue 2821, CXO 01MAPRB4PR52CB0QW3HRESARGV): the undated line of a title a
+    dated line shares says so, ``Delete the to-do "quill the ferret" (no due date)?
+    (yes/no)``. Used only when ``due`` is empty."""
     q = DELETE_CONFIRM_QUESTION.format(noun=noun_word(noun), title=title)
     if due:
         q = f"{q[:-1]} (due {due})?"
+    elif tag:
+        q = f"{q[:-1]} ({tag})?"
     if leaving:
         q += f" {leaving}"
     return q + " (yes/no)"

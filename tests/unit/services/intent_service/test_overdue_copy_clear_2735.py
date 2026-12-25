@@ -38,7 +38,16 @@ from tests.unit.services.intent_service.test_overdue_copy_complete_2735 import (
 )
 
 _DONE_DATED = "Nice - I've marked 'call mom' (due Dec 19, 2020) as done. Good progress!"
-_RATIFIED = variant_one_question("clear", "reminder")
+# Issue 2830 (CXO, mail 01MANTYZHW0HA85AWDFG1VM36T): the sentence says the lead's noun.
+# Every question in this file names a to-do, so it reads "… 'clear' on a to-do, …".
+# Before 2830 this was variant_one_question("clear", "reminder"): the lead said "to-do"
+# and the sentence said "reminder".
+_RATIFIED = variant_one_question("clear", "todo")
+_SENTENCE = (
+    "Before I touch these — when you say 'clear' on a to-do, do you want me to mark it "
+    "done, or delete it? I'll remember for next time. "
+    'Say "forget my clear preference" to undo that.'
+)
 
 
 def _store(monkeypatch, mom, meaning=None):
@@ -247,6 +256,7 @@ async def test_a_number_on_the_clear_pick_still_goes_to_clears_own_branch(monkey
 
 
 def test_the_counted_question_keeps_the_ratified_sentence_whole():
+    assert _RATIFIED == _SENTENCE  # the words, written out once (issue 2830)
     q = occl.counted_clear_verb_question("call mom", 3, "todo", "Dec 19")
     assert (
         q == f'You want to clear one of your 3 overdue "call mom" to-dos (due Dec 19). {_RATIFIED}'
@@ -327,3 +337,18 @@ async def test_2740_a_delete_pick_confirm_does_not_carry_the_clear_marker(monkey
     out = await _turn(service, state, "the overdue one")
     assert out.message == 'Delete the to-do "call mom" (due Dec 19, 2020)? (yes/no)'
     assert not _marked(service, state)
+
+
+def test_a_reminder_named_keeps_reminder_in_both_questions_2830():
+    """CXO: a reminder named reads the same sentence with "on a reminder"."""
+    tail = (
+        "Before I touch these — when you say 'clear' on a reminder, do you want me to mark "
+        "it done, or delete it? I'll remember for next time. "
+        'Say "forget my clear preference" to undo that.'
+    )
+    assert occl.counted_clear_verb_question("call mom", 3, "reminder", "Dec 19") == (
+        f'You want to clear one of your 3 overdue "call mom" reminders (due Dec 19). {tail}'
+    )
+    assert occl.dated_clear_verb_question("call mom", "reminder", "Dec 19") == (
+        f'You want to clear the reminder "call mom" (due Dec 19). {tail}'
+    )

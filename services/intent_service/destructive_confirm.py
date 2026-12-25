@@ -249,6 +249,10 @@ RESOLVED_TODO_CONTEXT_KEY = "delete_todo_resolved"
 # of your 3 …?"), the ids of the group's copies in list order, beside ``copies``. A
 # record armed before this key existed has none and binds nothing by ordinal.
 GROUP_COPY_IDS_KEY = "copy_ids"
+# Issue 2821: the date words a ONE-row delete question said (another line shares the
+# title), carried on the resolved record so the result line can say which one went. For
+# the undated line of such a title it holds todo_handlers.NO_DUE_DATE_TAG.
+ONE_ROW_DUE_KEY = "one_row_due"
 
 
 def is_delete_todo_action(action: Optional[str]) -> bool:
@@ -812,6 +816,16 @@ def _shown_ids_as_lines(
     return [[by_id[str(i)]] if str(i) in by_id else [] for i in ids]
 
 
+def _one_row_decline(title: str, noun: str, words: str) -> Optional[str]:
+    """Issue 2821 (CXO): the decline that names its line, when the one-row question did
+    (``words``: its date words or "no due date"). None otherwise: the usual decline."""
+    if not words:
+        return None
+    from services.intent_service.todo_handlers import one_row_delete_decline_line
+
+    return one_row_delete_decline_line(title, noun, words)
+
+
 def _armed_line_delete(
     intent: Intent, line: List[Any], number: int, message: str, todos: Any = None
 ) -> TodoDeleteGate:
@@ -831,10 +845,17 @@ def _armed_line_delete(
     line_due = shared_title_due(row, todos, [t.id for t in line]) if copies > 1 else ""
     from services.intent_service.todo_handlers import shared_title_one_row_due
 
+    one_row_due = shared_title_one_row_due(row, todos) if copies == 1 else ""
+    # Issue 2821 (CXO): the undated line of a title a dated line shares says so.
+    from services.intent_service.todo_handlers import shared_title_one_row_undated_tag
+
+    one_row_tag = (
+        shared_title_one_row_undated_tag(row, todos) if copies == 1 and not one_row_due else ""
+    )
     question = (
         grouped_delete_confirm_question(row.text, copies, noun, line_due)
         if copies > 1
-        else delete_confirm_question(row.text, noun, due=shared_title_one_row_due(row, todos))
+        else delete_confirm_question(row.text, noun, due=one_row_due, tag=one_row_tag)
     )
     gate = _armed_todo_delete(
         intent,
@@ -845,7 +866,7 @@ def _armed_line_delete(
         noun=noun,
         decline=grouped_delete_decline_line(row.text, copies, noun, line_due)
         if copies > 1
-        else None,
+        else _one_row_decline(row.text, noun, one_row_due or one_row_tag),
     )
     if copies > 1:
         intent.context[RESOLVED_TODO_CONTEXT_KEY]["copies"] = copies
@@ -854,6 +875,10 @@ def _armed_line_delete(
         # Issue 2735: the group's copies by id, in list order, so an ordinal answer
         # ("the second one") binds a copy by id (grouped_confirm_ordinal).
         intent.context[RESOLVED_TODO_CONTEXT_KEY][GROUP_COPY_IDS_KEY] = [str(t.id) for t in line]
+    elif one_row_due or one_row_tag:
+        # Issue 2821: the one-row question said its date (or "no due date"); the result
+        # says it too.
+        intent.context[RESOLVED_TODO_CONTEXT_KEY][ONE_ROW_DUE_KEY] = one_row_due or one_row_tag
     return gate
 
 

@@ -551,7 +551,7 @@ class TestContextualQueryErrorHandling:
                 assert result.success is True
                 # #1069 / #1985 (b): a FAILED read is not an empty list — never
                 # the exact empty line over a timeout.
-                assert "couldn't check your todos" in result.message
+                assert "couldn't check your to-dos" in result.message
                 assert "Nothing due today and nothing overdue." not in result.message
                 assert result.intent_data["total_attention_items"] == 0
 

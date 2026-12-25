@@ -32,7 +32,7 @@ EXPECTED = (
     "What should the issue be about? Give me a subject — "
     'e.g. "create an issue in owner/repo about flaky login tests" or a quoted title '
     "— and I'll create it. "
-    'If you meant a todo, say "add a todo: …" and I\'ll add it.'
+    'If you meant a to-do, say "add a to-do: …" and I\'ll add it.'
 )
 
 

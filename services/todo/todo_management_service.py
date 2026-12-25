@@ -126,7 +126,7 @@ class TodoManagementService:
         """
         # Validate input
         if not text or not text.strip():
-            raise ValueError("Todo text cannot be empty")
+            raise ValueError("To-do text cannot be empty")
 
         if priority not in ["low", "medium", "high", "urgent"]:
             raise ValueError(f"Invalid priority: {priority}")

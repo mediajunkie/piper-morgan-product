@@ -87,7 +87,7 @@ NOTHING_TO_CHANGE_TEMPLATE = (
     # does get learned. Her 11-08 line ("...so there's nothing to change") answered a
     # request to change one. ``{x}`` is MEANING_WORDS' text, as in SET_LINE.
     "I haven't set \"{verb}\" to {x}, because I'm not remembering a {verb} preference yet. "
-    'The next time you say "{verb}" about a todo, I\'ll ask which you want and '
+    'The next time you say "{verb}" about a to-do, I\'ll ask which you want and '
     "remember your answer."
 )
 SET_LINE = (

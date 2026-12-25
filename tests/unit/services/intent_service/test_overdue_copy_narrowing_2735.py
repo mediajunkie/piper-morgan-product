@@ -166,7 +166,11 @@ async def test_a_group_whose_third_copy_is_the_overdue_one_binds_that_copy(monke
     assert "copies" not in rec
     done = await _turn(service, state, "yes")
     assert state["deleted"] == [state["todos"][2].id]
-    assert done.message == 'Deleted the to-do "call mom".'
+    # Issue 2821 (CXO 01MANB33XJ): the result says the date the question said and how
+    # many of the title are left. Before: 'Deleted the to-do "call mom".'
+    assert done.message == (
+        'Deleted the to-do "call mom" (due Dec 19, 2020). 3 "call mom" to-dos are left.'
+    )
 
 
 @pytest.mark.asyncio

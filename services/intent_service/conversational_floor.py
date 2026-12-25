@@ -997,7 +997,7 @@ FLOOR_FALLBACK_TRANSIENT = (
     # ask-census: not-a-user-ask — error copy asking for a retry; binds no answer (#2000)
     "I'm having trouble connecting to my reasoning engine right now — "
     "this looks like a temporary issue. Could you try again in a moment? "
-    "In the meantime, I can help with things like managing your todos, "
+    "In the meantime, I can help with things like managing your to-dos, "
     "creating GitHub issues, or generating your morning standup."
 )
 
@@ -1021,7 +1021,7 @@ FLOOR_FALLBACK_QUOTA = (
 FLOOR_FALLBACK_NO_PROVIDER = (
     "I don't have an LLM provider configured yet, so I can't generate "
     "conversational responses. You can add an OpenAI or Anthropic API key "
-    "in Settings to enable this. In the meantime, I can help with todos, "
+    "in Settings to enable this. In the meantime, I can help with to-dos, "
     "GitHub issues, and other structured tasks."
 )
 

@@ -4,7 +4,7 @@ description: Publish a finished blog post from this repo to the pipermorgan.ai w
   repo. Use when PM says "publish this post", "push to the blog", or when a draft
   is marked ready in the editorial calendar. Bridges piper-morgan → piper-morgan-website.
 scope: role-specific
-version: 0.27
+version: 0.28
 created: 2026-03-16
 updated: 2026-11-07
 concept: "Concept: docs/internal/planning/comms/content-publishing-run-of-show.md (added 2026-10-14, sunset-or-renew inventory; CIO)"
@@ -443,7 +443,7 @@ for line in body_lines:
         emit(f'<h1>{line[2:]}</h1>')
 ```
 
-**Note on the H1-in-body decision**: Using `<h1>` for post sections produces multiple H1s on the rendered blog page (the site template also renders the title as H1). This is a deliberate trade-off: LinkedIn syndication strips the site template, so body-level H1s become the visible top-level heading there. The blog page still renders legibly because CSS controls visual hierarchy. If SEO impact becomes a concern, revisit this decision.
+**Note on the H1-in-body decision** (updated 2026-12-25): the stored HTML keeps `<h1>` for `#` sections on purpose, so the levels survive a LinkedIn paste. The site no longer renders those as a second page H1. Since the heading fix went live 12-25 (Web, website commit `41ee30f827`), `BlogPostContent` and `ShipPostContent` pass the body through `shiftBodyHeadings` (in `src/lib/shiftHeadings.ts`): when a body holds any `<h1>`, every body heading shifts down one level at render (h1 to h2, h2 to h3, stopping at h6), so the page has exactly one h1, the post title. Bodies with no h1 are left alone and the stored HTML is not changed. Web read 170 of 170 live pages with a body h1 as exactly one h1. So keep writing `#` sections in drafts and do not shift levels by hand in the stored HTML.
 
 Convert:
 - `---` → `<hr>`
@@ -648,6 +648,8 @@ After publishing:
 ---
 
 *Changelog gap, noted 2026-07-31: frontmatter read `version: 0.20` while the notes below stop at v0.16 — versions 0.17-0.20 were bumped without entries. Not backfilled here; I don't know what they changed and inventing it would be worse than the gap.*
+
+*v0.28 — **Heading note updated (2026-12-25).** The H1-in-body note said body H1s produced multiple page H1s and called it a trade-off. Web's render-time shift is live, so the note now states the actual behavior (`shiftBodyHeadings`, one h1 per page, stored HTML unchanged, 170 of 170 pages checked by Web). No procedure step changed.*
 
 *v0.27 — **Pre-flight 3: the category is checked against the pubDate's weekday** (Docs' ask, 2026-11-07, cc Exec). "At Long Last, Beta" published as building on a Saturday because the row said building, and nothing compared the row to the slot table. The check reads `SLOT_BY_WEEKDAY` from Docs' validator rather than keeping a second table. Tested on five cases: the real 11-07 row (insight, pass); the same row reverted to building (STOP, rc 1); a missing title (STOP); and live Tue, Thu and Wed rows (pass).*
 
