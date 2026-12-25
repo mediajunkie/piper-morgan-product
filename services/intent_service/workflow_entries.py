@@ -847,21 +847,37 @@ async def run_create_todo_workflow(
                 )
             principal = str(user_id) if user_id else None
             priority = handlers._extract_priority(original)
+            # Issue 2820 (Arch 01MAN99HFW13J8Z27AVBPJ2BHD): the due date the direct
+            # create would store is read once, here, and bound into the question's
+            # record. One title only, as in the direct create.
+            due_at, due_year = (
+                await handlers._router_due_date(intent, original, todo_user_id)
+                if len(titles) == 1
+                else (None, None)
+            )
+            due = due_at.isoformat() if due_at is not None else None
             data = {"category": category, "action": intent.action}
             if resolution.matches:
                 record = _attach.build_pick_offer(
-                    principal, resolution.matches, titles, priority, original
+                    principal, resolution.matches, titles, priority, original, due, due_year
                 )
                 unarmed = _attach.NOT_ARMED_LINE
             elif resolution.projects:
                 record = _attach.build_not_found_offer(
-                    principal, resolution.name, resolution.projects, titles, priority, original
+                    principal,
+                    resolution.name,
+                    resolution.projects,
+                    titles,
+                    priority,
+                    original,
+                    due,
+                    due_year,
                 )
                 unarmed = _attach.NOT_FOUND_UNARMED_LINE.format(name=resolution.name)
                 data["project_not_found"] = True
             else:
                 record = _attach.build_no_projects_offer(
-                    principal, resolution.name, titles, priority, original
+                    principal, resolution.name, titles, priority, original, due, due_year
                 )
                 unarmed = _attach.NO_PROJECTS_UNARMED_LINE.format(name=resolution.name)
                 data["project_not_found"] = True
