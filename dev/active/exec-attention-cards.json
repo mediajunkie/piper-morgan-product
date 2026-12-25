@@ -12,13 +12,13 @@
    "owner": "Lead",
    "type": "pick",
    "essence": "Pick a day for the documents update: Mon 12-28 or Tue 12-29",
-   "hover": "The day itself takes you about 15 minutes, in a terminal on Amber.",
+   "hover": "About 15 minutes of your time that day, in two short sittings, in a terminal on Amber.",
    "why": {
     "reason": "waiting",
     "calm": true,
     "text": "Answer by Mon 12-28; nothing before then"
    },
-   "briefing": "The documents change is built, reviewed and fully tested. It gives every upload and saved output one record, which the later documents work builds on. It changes beta's database, so you take a snapshot just before it goes live. You approved database changes like this on 12-07. On the day, Lead needs about an hour to get ready (from 07:00, or from your answer if you pick that morning). Then, any time before 20:00, you run the counts and take the snapshot, and Lead does the update within 30 minutes. Exec sends the exact steps that morning. A later day is fine too, but the second documents part may then miss 01-07. If a time suits you best, add it as a note.",
+   "briefing": "The documents change is built, reviewed and fully tested. It gives every upload and saved output one record, which the later documents work builds on. It changes beta's database, so you take a snapshot just before it goes live. You approved database changes like this on 12-07. On the day, Lead needs about an hour to get ready (from 07:00, or from your answer if you pick that morning). Then, any time before 20:00, you run the counts and take the snapshot, Lead does the update within 30 minutes, and you run the counts once more to confirm nothing was missed. Exec sends the exact steps that morning. A later day is fine too, but the second documents part may then miss 01-07. If a time suits you best, add it as a note.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/pull/2832",
    "ctxlabel": "The change (GitHub)",
    "ask": {
