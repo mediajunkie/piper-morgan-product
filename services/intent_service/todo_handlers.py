@@ -2746,6 +2746,8 @@ class TodoIntentHandlers:
         project: Optional[Any] = None,
         priority: Optional[str] = None,
         reply: Optional[Any] = None,
+        due_date: Optional[Any] = None,
+        this_year: Optional[int] = None,
     ) -> str:
         """#2094: one todo per router-named title; the reply names every one.
 
@@ -2754,18 +2756,28 @@ class TodoIntentHandlers:
         row per element). A failure after some writes says what was saved.
         ``project`` (#2297): a resolved ``ProjectRef``; every row is written
         with its id and the reply names the project. ``reply`` (#2297): the
-        success line for the rows written, given their stored titles."""
+        success line for the rows written, given their stored titles.
+        ``due_date`` (issue 2820): a date a project question bound for ONE title,
+        stored on that row and said in the reply. With two or more titles nothing
+        is stored, as in the direct create."""
         from services.consciousness.todo_consciousness import format_todos_created_conscious
 
         if priority is None:
             priority = self._extract_priority(original_message)
+        if len(items) != 1:
+            due_date = None
+        due_kwargs = {"due_date": due_date} if due_date is not None else {}
         created = []
         try:
             for title in items:
                 # Arch (#2094 validation): a router title is the user's words as
                 # the router read them; only the regex fallback strips a leading "to".
                 todo = await self.todo_service.create_todo(
-                    user_id=user_id, text=title, priority=priority, **_project_kwargs(project)
+                    user_id=user_id,
+                    text=title,
+                    priority=priority,
+                    **due_kwargs,
+                    **_project_kwargs(project),
                 )
                 created.append(todo)
                 self._remember_created_todo(session_id, user_id, todo, "todo")
@@ -2791,30 +2803,59 @@ class TodoIntentHandlers:
         if project is not None:
             from services.intent_service.todo_project_attach import render_attached
 
-            return render_attached([t.text for t in created], project.name)
+            attached = render_attached([t.text for t in created], project.name)
+            return with_due_clause(attached, due_date, this_year)
         if reply is not None:
-            return str(reply([t.text for t in created]))
+            return with_due_clause(str(reply([t.text for t in created])), due_date, this_year)
         return format_todos_created_conscious(created)
 
     async def create_titles_without_project(
-        self, titles: List[str], session_id: str, user_id: UUID, priority: str
+        self,
+        titles: List[str],
+        session_id: str,
+        user_id: UUID,
+        priority: str,
+        due_date: Optional[Any] = None,
+        this_year: Optional[int] = None,
     ) -> str:
         """#2297 (CXO 11-20): the yes to "Want it added without a project?" writes
-        the titles bound at ask time, with no project. No extraction."""
+        the titles bound at ask time, with no project. No extraction. Issue 2820:
+        and the due date bound with them."""
         from services.intent_service.todo_project_attach import render_without_project
 
         return await self._create_todos_from_items(
-            list(titles), session_id, user_id, "", priority=priority, reply=render_without_project
+            list(titles),
+            session_id,
+            user_id,
+            "",
+            priority=priority,
+            reply=render_without_project,
+            due_date=due_date,
+            this_year=this_year,
         )
 
     async def create_titles_in_project(
-        self, titles: List[str], session_id: str, user_id: UUID, priority: str, project: Any
+        self,
+        titles: List[str],
+        session_id: str,
+        user_id: UUID,
+        priority: str,
+        project: Any,
+        due_date: Optional[Any] = None,
+        this_year: Optional[int] = None,
     ) -> str:
         """#2297: write titles bound at ask time (the which-project pick) into the
         project bound by id. No extraction: what the question was asked about is
-        what is written."""
+        what is written. Issue 2820: and the due date bound with them."""
         return await self._create_todos_from_items(
-            list(titles), session_id, user_id, "", project=project, priority=priority
+            list(titles),
+            session_id,
+            user_id,
+            "",
+            project=project,
+            priority=priority,
+            due_date=due_date,
+            this_year=this_year,
         )
 
     def resolve_create_titles(self, intent: Intent, original_message: str) -> List[str]:
