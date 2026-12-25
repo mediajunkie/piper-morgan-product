@@ -8,6 +8,7 @@
 # The venv is reached through a stable link that --build points at the current keyed env.
 # If it is missing, say so on stderr and fall back to Homebrew's python3, so a caller gets
 # the real error (an ImportError) and a line naming the fix, never silence.
+# Concept: docs/internal/operations/tools-python.md. Owner: CIO. Review: 2027-03-25.
 TOOLS_PY="${PIPER_TOOLS_PYTHON:-$HOME/.cache/piper-morgan/tools-python/bin/python3}"
 if [ -x "$TOOLS_PY" ]; then
   exec "$TOOLS_PY" "$@"

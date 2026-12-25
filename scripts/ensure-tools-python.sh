@@ -14,6 +14,8 @@
 # One difference: verify IMPORTS every listed module. A venv whose base Python Homebrew has
 # since removed still has a bin/python3 file, so `-x` alone would read ARMED on a dead env.
 #
+# Concept: docs/internal/operations/tools-python.md. Owner: CIO. Review: 2027-03-25.
+#
 # Usage:
 #   scripts/ensure-tools-python.sh                 # verify: print the interpreter path, exit 0;
 #                                                  #   or print the failure on stderr, exit 1
