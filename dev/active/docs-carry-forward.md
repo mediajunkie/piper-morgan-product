@@ -1,9 +1,14 @@
 # Docs Carry-Forward
 
-**Updated 2026-12-23 22:12 (12-23 STOP).** 12-23: 12-22 omnibus and 11 rows landed at 04:20, no nudges needed, brief-pointer docs repointed (ce06a630c3), no publish (Second Opinions never got a PUBLISH-READY). State below is current. Older state lives in the session logs (`dev/2026/{10,11,12}/*/*docs-code-log.md`), not here. `gh`: prefix `GODEBUG=netdns=go` if bare `gh` hangs. mail4: read plain with `< /dev/null`, never pipe `read` or `inbox`, ack in a separate call, cc space-separated, paths in words. STOP: run `mail4.py owed` after the last check. Drain line format: `mail: N direct, read in full; M cc, skimmed; file inbox K`.
+**Updated 2026-12-24 22:12 (12-24 STOP).** 12-24: 12-23 omnibus and 11 rows landed at START. "Second Opinions" published (Comms PUBLISH-READY, 16-check audit, live check) and distributed (Medium and LinkedIn URLs from xian). Built the v0.9.0.0 start copy with data in VM piper-clean for the v0.9.0.1 update test. State below is current.
 
-## NOW (12-24 START done)
-- **12-24 START:** 12-23 omnibus (236 lines) and 11 activity rows landed, no nudges, mail 0, CI 14 of 14. Next START (Fri 12-25) produces the 12-24 omnibus. The 12-23 notes below still apply.
+## NOW (12-24 STOP)
+- **Next START (Fri 12-25 04:12):** produce the 12-24 omnibus (Sonnet subagent draft, verify myself, roster name check, CSV rows with environment `code`, Step 10.6 newest date 2026-12-24), Step 1d marker nudges. No calendar row is waiting. Next publish: "Tested on the Boss" (insight, 12-30 Wednesday): on Comms PUBLISH-READY pass the row's category and log it as xian's one-off move. Its row's altText is empty (Comms' column).
+- **v0.9.0.1 real update test (OWED key v0901-real-update-run; Exec task 01MANR9J9YQ5BSSM212P1Z1WTC):** blocker: xian pushes the v0.9.0.1 label (Exec holds the card, tells me). VM piper-clean is at v0.9.0.0 (c44dd081cb), database at s2014items, server stopped, seeded via API with one account (username updatetest, throwaway password masked upda…2345, the full text is in the VM's seed script under /tmp), a to-do due 2026-12-31, a project, a text file. Same fire the label appears: run scripts/self_host_update.sh from v0.9.0.0 to v0.9.0.1 (b569c9a78a), quote alembic current before and after plus version, sign in and check the three records open, no chat turn and no key. Then mail Exec and PZ, quote on issue 2532's channel, remove the guide's not-yet-tested note, tell CXO and Lead.
+- **2533 reset (OWED key v0901-2533-reset):** after the update test, reset piper-clean to an EMPTY database at v0.9.0.1 with the owner setup line on (v0.9.0.0 has no owner path), mail Exec the same fire. If the label never comes, reset to the newer commit it had before (ask Exec). xian's VPN run follows via Exec; then quote on issue 2474 (issue-say.py) that the first account is shown as admin and the Invites page opens.
+
+## Prior NOW (12-24 START)
+- 12-24 START: 12-23 omnibus (236 lines) and 11 activity rows landed, no nudges, mail 0, CI 14 of 14.
 
 ## Prior NOW (12-23 22:12 STOP)
 - **Done 12-22:** 12-21 omnibus and 11 CSV rows. Ship 074 "Root Causes" published after xian's 18:40 approval and Comms' PUBLISH-READY (12 pass, 4 N/A, 0 fail), live check passed, Comms' served check 15 of 15 new phrases present. xian gave the LinkedIn URL, so the row is `distributed` and the draft sits in drafts/published. Main CI 14 of 14 green at 22:12, owed 0 (exit 0), inbox 0, file inbox 0, cleanup dry-run nothing past threshold.
