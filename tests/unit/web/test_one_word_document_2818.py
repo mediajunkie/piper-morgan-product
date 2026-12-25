@@ -367,7 +367,16 @@ PAGE_RULED = (
     'aria-label="Download selected documents"',
     'role="dialog" aria-label="Document preview"',
     "${succeeded} of ${files.length} documents uploaded",
+    # Issue 2828 (CXO): the empty state, in the template and in the script that redraws it.
+    "{% set title = 'No documents yet.' %}",
+    '<h2 class="empty-state-title">No documents yet.</h2>',
 )
+
+
+def test_the_documents_page_has_one_name_for_the_place_2828():
+    """Issue 2828 (CXO): "knowledge base" was a second name for the Documents page that
+    a person is given nowhere else."""
+    assert "knowledge base" not in (ROOT / DOCUMENTS_PAGE).read_text(encoding="utf-8").lower()
 
 
 @pytest.mark.parametrize("words", PAGE_RULED)

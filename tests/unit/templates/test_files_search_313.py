@@ -51,4 +51,6 @@ class TestFileBrowserSearchFilter313:
         assert (
             "No documents match your search." in files_html
         )  # #1270: page self-titles "Documents"
-        assert "No documents in your knowledge base yet." in files_html
+        # Issue 2828 (CXO): was "No documents in your knowledge base yet."
+        assert "No documents yet." in files_html
+        assert "knowledge base" not in files_html
