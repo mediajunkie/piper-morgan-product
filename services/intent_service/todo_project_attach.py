@@ -75,31 +75,31 @@ ATTACHED_LINE = "I've added '{text}' to {project}."
 # Each *_QUESTION is rendered only by its build_*_offer, which stores it as the
 # record's ``question`` and arms the record (the #1766 rule).
 NOT_FOUND_QUESTION = (
-    "I can't find a project called \"{name}\", so I haven't added the todo yet. "
+    "I can't find a project called \"{name}\", so I haven't added the to-do yet. "
     "Your projects: {listed}. Which one did you mean?"
 )
 # More than MAX_LISTED projects: the first five, then this tail in place of the
 # question. The record is armed the same way, with EVERY project bound.
 NOT_FOUND_MANY_LINE = (
-    "I can't find a project called \"{name}\", so I haven't added the todo yet. "
+    "I can't find a project called \"{name}\", so I haven't added the to-do yet. "
     "Your projects: {listed}, and {more} more. Tell me the name and I'll check."
 )
 MAX_LISTED = 5
 NO_PROJECTS_QUESTION = (
     "I can't find a project called \"{name}\", and I don't see any projects on your "
-    "account, so I haven't added the todo yet. Want it added without a project?"
+    "account, so I haven't added the to-do yet. Want it added without a project?"
 )
 # The read failed before any write. Must not say "can't find" or "no projects".
 RESOLVE_FAILED_LINE = (
-    "I couldn't check your projects just now, so I haven't added the todo. "
+    "I couldn't check your projects just now, so I haven't added the to-do. "
     "Try again in a moment."
 )
 # CXO 11-20 (01M7Y1GWGE): no store to hold the question, so no question is asked
 # and nothing follows; no "yet", which would promise an add that won't happen.
-NOT_FOUND_UNARMED_LINE = "I can't find a project called \"{name}\", so I haven't added the todo."
+NOT_FOUND_UNARMED_LINE = "I can't find a project called \"{name}\", so I haven't added the to-do."
 NO_PROJECTS_UNARMED_LINE = (
     "I can't find a project called \"{name}\", and I don't see any projects on your "
-    "account, so I haven't added the todo."
+    "account, so I haven't added the to-do."
 )
 # CXO 11-20 (01M7Y1GWGE): after a yes to "Want it added without a project?", the
 # reply says the fact the yes named. The several-title form is shaped on

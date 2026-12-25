@@ -398,7 +398,7 @@ class TestAListNameIsNotAProject:
 
 
 NOT_FOUND = (
-    "I can't find a project called \"Mobile Redesign\", so I haven't added the todo yet. "
+    "I can't find a project called \"Mobile Redesign\", so I haven't added the to-do yet. "
     "Your projects: Mobile Redesign v2, Launch. Which one did you mean?"
 )
 
@@ -430,7 +430,7 @@ class TestNoMatch:
         svc = _service()
         result = await _run(_intent(args={"text": TITLE, "project": "Mobile Redesign"}), svc)
         assert result.message == (
-            "I can't find a project called \"Mobile Redesign\", so I haven't added the todo yet. "
+            "I can't find a project called \"Mobile Redesign\", so I haven't added the to-do yet. "
             "Your projects: Alpha, Beta, Gamma, Delta, Epsilon, and 2 more. "
             "Tell me the name and I'll check."
         )
@@ -449,7 +449,7 @@ class TestNoMatch:
         result = await _run(_intent(args={"text": TITLE, "project": "Mobile Redesign"}), svc)
         assert svc.todo_handlers._calls == []
         assert result.message == (
-            "I can't find a project called \"Mobile Redesign\", so I haven't added the todo."
+            "I can't find a project called \"Mobile Redesign\", so I haven't added the to-do."
         )
         assert "?" not in result.message and result.requires_clarification is not True
 
@@ -563,7 +563,7 @@ class TestNoMatch:
 
 NO_PROJECTS = (
     "I can't find a project called \"Mobile Redesign\", and I don't see any projects on your "
-    "account, so I haven't added the todo yet. Want it added without a project?"
+    "account, so I haven't added the to-do yet. Want it added without a project?"
 )
 
 
@@ -591,7 +591,7 @@ class TestNoProjects:
         assert svc.todo_handlers._calls == []
         assert result.message == (
             "I can't find a project called \"Mobile Redesign\", and I don't see any projects "
-            "on your account, so I haven't added the todo."
+            "on your account, so I haven't added the to-do."
         )
 
     def _payload(self, titles=(TITLE,), user=USER):
@@ -648,7 +648,7 @@ class TestLookupFailed:
         result = await _run(_intent(args={"text": TITLE, "project": "Mobile Redesign"}), svc)
         assert svc.todo_handlers._calls == []
         assert result.message == (
-            "I couldn't check your projects just now, so I haven't added the todo. "
+            "I couldn't check your projects just now, so I haven't added the to-do. "
             "Try again in a moment."
         )
         assert "can't find" not in result.message and "no projects" not in result.message.lower()
@@ -884,3 +884,23 @@ class TestRegistry:
         assert get_registered_workflows()["create_todo"].description == (
             "Create-todo via action dispatch (#1685)"
         )
+
+
+def test_the_six_project_question_lines_say_to_do_2828():
+    """Issue 2828 (CXO): the six lines said "the todo" where every other reply says
+    "to-do". None of them says ``todo`` as a word."""
+    import re
+
+    from services.intent_service import todo_project_attach as attach
+
+    lines = (
+        attach.NOT_FOUND_QUESTION,
+        attach.NOT_FOUND_MANY_LINE,
+        attach.NO_PROJECTS_QUESTION,
+        attach.RESOLVE_FAILED_LINE,
+        attach.NOT_FOUND_UNARMED_LINE,
+        attach.NO_PROJECTS_UNARMED_LINE,
+    )
+    for line in lines:
+        assert "added the to-do" in line, line
+        assert not re.search(r"\btodos?\b", line), line
