@@ -307,20 +307,23 @@ DELTA_SCRIPT="$PROJECT_ROOT/scripts/generate-delta.py"
 DELTA_ROLES=""
 DELTA_COUNT=0
 if [ -x "$DELTA_SCRIPT" ] && [ -n "${SEEN_SLUGS// /}" ]; then
+    DELTA_SLUGS=""
     for slug in $SEEN_SLUGS; do
         # Skip slugs we don't expect to track deltas for
         case "$slug" in
             code|eta|llm) continue ;;
         esac
-        # Invoke script; capture signal line; tolerate failures silently.
-        # The per-role delta FILE is the point — generating it is the useful side
-        # effect and still happens for every role. Only the SIGNAL is aggregated.
-        delta_signal=$("$DELTA_SCRIPT" --role "$slug" 2>/dev/null || true)
-        if [ -n "$delta_signal" ]; then
+        DELTA_SLUGS="$DELTA_SLUGS $slug"
+    done
+    # One call for every role (2600 step 5; Arch 01MANQXKYH, HOST 01MANQVR9W): the new-memo list is
+    # one mailbox_root.py read with one fetch, tried once (at most PIPER_MAIL_FETCH_TIMEOUT, 10 s).
+    # The script prints each role whose delta FILE it wrote; failures are tolerated silently.
+    if [ -n "${DELTA_SLUGS// /}" ]; then
+        for slug in $(PIPER_MAIL_FETCH_TRIES=1 "$DELTA_SCRIPT" --roles "$DELTA_SLUGS" 2>/dev/null || true); do
             DELTA_ROLES="$DELTA_ROLES $slug"
             DELTA_COUNT=$((DELTA_COUNT + 1))
-        fi
-    done
+        done
+    fi
     # ⚠️ AGGREGATED 2026-07-30 (Docs). This emitted ONE 130-CHAR SIGNAL PER ROLE —
     # ~1,300 chars at a full cohort, against a 490-char budget. One section was 2.6x
     # the entire budget, and nine of every ten lines were another role's delta, which
