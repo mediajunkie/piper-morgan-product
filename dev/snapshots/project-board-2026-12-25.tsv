@@ -2612,3 +2612,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2838	OPEN	Production	PROD-CONVO - Conversation Reliability	Corpus: measure the phrasings replies tell a person to type ('add a to-do: …')	owner:lead		
 2839	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Documents: a saved reply is named artifact-<id>.md, and the generic decline says Files	UX,owner:lead		
 2840	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Documents upload dialog is headed Add a File; the button says Add a document	UX,owner:lead		
+2841	OPEN	Production	PROD-CONVO - Conversation Reliability	A first-message 'delete <title>' gets the generic decline; the same ask worked as a second message (served read, 12-25)	bug,owner:lead		
+2842	OPEN	Production	PROD-CONVO - Conversation Reliability	'clear my to-do <title>' asks the clear question about every open to-do; the title is not used (served read, 12-25)	bug,owner:lead		
+2843	OPEN	Production	PROD-CONVO - Conversation Reliability	A due date written as a month and day ('due Dec 28') is not stored: one add asks for it again, another folds it into the title (served read, 12-25)	bug,owner:lead		
