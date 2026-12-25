@@ -26,6 +26,8 @@ logger = structlog.get_logger(__name__)
 # Issue 2432 (CXO, comment 7144095698): reworded, marked.
 TODO_TITLE_NEEDED_LINE = "Give the to-do a title first."
 DUE_DATE_NOT_READABLE_LINE = "I couldn't read that due date. Use a date like 2026-12-01."
+# Issue 2837 (CXO, mail 01MAQ464WSM284Q1Z3671BKPMR): a toast showed the to-do's id.
+TODO_NOT_FOUND_LINE = "I couldn't find that to-do."
 
 
 class CreateTodoRequest(BaseModel):
@@ -160,9 +162,11 @@ async def get_todo(
         todo_obj = await todo_repo.get_todo_by_id(todo_id, owner_id=current_user.sub)
 
         if not todo_obj:
+            # Issue 2837: the id goes to the log, never into the line a person reads.
+            logger.info("todo_not_found", user_id=current_user.sub, todo_id=todo_id)
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"To-do not found: {todo_id}",
+                detail=TODO_NOT_FOUND_LINE,
             )
 
         logger.info(
@@ -314,9 +318,11 @@ async def update_todo(
         todo_obj = await todo_repo.get_todo_by_id(todo_id, owner_id=current_user.sub)
 
         if not todo_obj:
+            # Issue 2837: the id goes to the log, never into the line a person reads.
+            logger.info("todo_not_found", user_id=current_user.sub, todo_id=todo_id)
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"To-do not found: {todo_id}",
+                detail=TODO_NOT_FOUND_LINE,
             )
 
         # Build the updates dict in the repository's field vocabulary.
@@ -411,9 +417,11 @@ async def delete_todo(
         todo_obj = await todo_repo.get_todo_by_id(todo_id, owner_id=current_user.sub)
 
         if not todo_obj:
+            # Issue 2837: the id goes to the log, never into the line a person reads.
+            logger.info("todo_not_found", user_id=current_user.sub, todo_id=todo_id)
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"To-do not found: {todo_id}",
+                detail=TODO_NOT_FOUND_LINE,
             )
 
         await todo_repo.delete_todo(todo_id, owner_id=current_user.sub)
@@ -479,9 +487,11 @@ async def complete_todo(
         todo_obj = await todo_repo.get_todo_by_id(todo_id, owner_id=current_user.sub)
 
         if not todo_obj:
+            # Issue 2837: the id goes to the log, never into the line a person reads.
+            logger.info("todo_not_found", user_id=current_user.sub, todo_id=todo_id)
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"To-do not found: {todo_id}",
+                detail=TODO_NOT_FOUND_LINE,
             )
 
         completed = await todo_repo.complete_todo(todo_id, owner_id=current_user.sub)
