@@ -300,22 +300,36 @@ class TestOneTitleADueReminderAndAnUndatedTodo:
         )
 
 
-class TestAClearReentryIsUnchanged:
+class TestAClearReentry:
     @pytest.mark.asyncio
-    async def test_its_names_stay_in_the_pool_the_clear_ask_bound_them_in(self, offers):
-        """Issue 2785: the clear ask resolved "call mom" among the due reminders and
-        bound that one row. Its re-entry must resolve the same set, though another open
-        to-do holds the same title; read wider, it would find two and refuse."""
+    async def test_it_resolves_the_row_the_clear_ask_bound_by_the_same_rule(self, offers):
+        """Issues 2785 and 2823: the clear ask and this re-entry choose their rows by
+        one rule (``_name_pools``). The ask bound the named open to-do while another
+        reminder was due; the re-entry resolves that same row and completes it."""
+        plinth, mom = _todo(PLINTH), _todo(MOM)
+        h = _handlers([plinth, mom], due_rows=[mom])
+        intent = _intent(f"clear {PLINTH}", [f"name:{PLINTH}"])
+        intent.context.update(
+            {"via_clear_verb": True, "clear_family_resolved": True, "clear_bound_ids": [plinth.id]}
+        )
+        msg, armed = await h.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
+        assert armed is False
+        assert _completed_ids(h) == [plinth.id]
+        assert PLINTH in msg
+
+    @pytest.mark.asyncio
+    async def test_a_set_that_no_longer_matches_what_was_bound_completes_nothing(self, offers):
+        """The bound set is still the limit: a second open to-do of the same title
+        makes the name resolve to two rows, which is not the one row bound, so
+        nothing is completed."""
         due_mom, open_mom = _todo(MOM), _todo(MOM)
         h = _handlers([due_mom, open_mom], due_rows=[due_mom])
         intent = _intent(f"clear {MOM}", [f"name:{MOM}"])
         intent.context.update(
             {"via_clear_verb": True, "clear_family_resolved": True, "clear_bound_ids": [due_mom.id]}
         )
-        msg, armed = await h.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
-        assert armed is False
-        assert _completed_ids(h) == [due_mom.id]
-        assert MOM in msg
+        _msg, _armed = await h.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
+        assert _completed_ids(h) == []
 
 
 class TestANameThatMatchesNothing:
