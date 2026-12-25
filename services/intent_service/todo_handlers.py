@@ -1451,12 +1451,15 @@ class TodoIntentHandlers:
         # (issue 2785) keeps the pool its ids were bound in.
         due = await self._due_reminder_todos(user_id)
         open_rows = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
-        if due and not (
-            _names_only(list(targets) + list(exclude)) and _clear_bound_ids(ctx) is None
-        ):
+        clear_reentry = _clear_bound_ids(ctx) is not None
+        if due and (clear_reentry or not _names_only(list(targets) + list(exclude))):
             name_pool, pool_kind = due, "due reminders"
         else:
             name_pool, pool_kind = open_rows, "active todos"
+        # A clear re-entry resolves exactly as the clear ask did (``clear_todos.
+        # _candidate_pools``), so its names stay in the pool; every other turn's names
+        # read every open to-do.
+        named_in: Optional[List[Todo]] = None if clear_reentry else list(open_rows or [])
         if not name_pool:
             return (f"You have no {kind_words(pool_kind)} to mark done.", False)
         numbered = self._recall_numbered_list(session_id, principal or user_id)
@@ -1511,11 +1514,11 @@ class TodoIntentHandlers:
             loose=loosely_bound,
             # Issue 2513: a title the person's own words did not contain is loose.
             said=intent.original_message or ctx.get("original_message") or "",
-            name_candidates=open_rows,  # issue 2822
+            name_candidates=named_in,  # issue 2822
         )
         excluded, unresolved_ex = (
             resolve_router_targets(
-                exclude, name_pool, ordinal_candidates=ordinal_pool, name_candidates=open_rows
+                exclude, name_pool, ordinal_candidates=ordinal_pool, name_candidates=named_in
             )
             if exclude
             else ([], [])

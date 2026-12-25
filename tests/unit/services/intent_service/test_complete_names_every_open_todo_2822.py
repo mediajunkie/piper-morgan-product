@@ -269,6 +269,24 @@ class TestWhatDoesNotChange:
         assert _names_only(tokens) is expected
 
 
+class TestAClearReentryIsUnchanged:
+    @pytest.mark.asyncio
+    async def test_its_names_stay_in_the_pool_the_clear_ask_bound_them_in(self, offers):
+        """Issue 2785: the clear ask resolved "call mom" among the due reminders and
+        bound that one row. Its re-entry must resolve the same set, though another open
+        to-do holds the same title; read wider, it would find two and refuse."""
+        due_mom, open_mom = _todo(MOM), _todo(MOM)
+        h = _handlers([due_mom, open_mom], due_rows=[due_mom])
+        intent = _intent(f"clear {MOM}", [f"name:{MOM}"])
+        intent.context.update(
+            {"via_clear_verb": True, "clear_family_resolved": True, "clear_bound_ids": [due_mom.id]}
+        )
+        msg, armed = await h.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
+        assert armed is False
+        assert _completed_ids(h) == [due_mom.id]
+        assert MOM in msg
+
+
 class TestANameThatMatchesNothing:
     @pytest.mark.asyncio
     async def test_the_reply_lists_every_open_todo_and_names_no_reminder_pool(self, offers):
