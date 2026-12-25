@@ -9,10 +9,21 @@ Issue #252 CORE-KEYS-STRENGTH-VALIDATION
 
 import hashlib
 import logging
+import re
 from dataclasses import dataclass
 from typing import List, Optional
 
 logger = logging.getLogger(__name__)
+
+# Issue 2831 (Arch's ruling, HOST's read, 2026-12-25). The two four-letter words refuse
+# a key only as a whole token: with the start or end of the key, "-" or "_" on both
+# sides. A provider key's body is a long random run, and four characters of it spell
+# one of these words, in some mix of case, about twice in 10,000 keys; a person with
+# such a key was told it was not a real key. The longer patterns stay substring
+# matches: chance spells them about a thousand times less often.
+WHOLE_TOKEN_WEAK_PATTERNS = ("test", "demo")
+_TOKEN_EDGE = r"(?:^|[-_])"
+_TOKEN_END = r"(?:$|[-_])"
 
 
 @dataclass
@@ -157,7 +168,7 @@ class KeyLeakDetector:
         # Check for weak patterns
         api_key_lower = api_key.lower()
         for pattern in self.weak_patterns:
-            if pattern in api_key_lower:
+            if self._holds_weak_pattern(api_key_lower, pattern):
                 return LeakCheckResult(
                     leaked=True,
                     source="Weak pattern detection",
@@ -177,6 +188,16 @@ class KeyLeakDetector:
             )
 
         return LeakCheckResult(leaked=False)
+
+    @staticmethod
+    def _holds_weak_pattern(api_key_lower: str, pattern: str) -> bool:
+        """Whether the lower-cased key holds the pattern: anywhere for the long
+        patterns, as a whole token for the two short words (issue 2831)."""
+        if pattern in WHOLE_TOKEN_WEAK_PATTERNS:
+            return (
+                re.search(_TOKEN_EDGE + re.escape(pattern) + _TOKEN_END, api_key_lower) is not None
+            )
+        return pattern in api_key_lower
 
     def _is_obviously_fake(self, api_key: str) -> bool:
         """Check if key is obviously fake or placeholder"""
