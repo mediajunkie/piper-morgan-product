@@ -52,12 +52,14 @@ class TestEmptyStateCopy:
 
     def test_empty_state_copy_files(self, files_template_content):
         """Files empty state uses voice guide copy."""
-        assert "No documents in your knowledge base" in files_template_content
+        # Issue 2828 (CXO): was "No documents in your knowledge base yet."
+        assert "No documents yet." in files_template_content
+        assert "knowledge base" not in files_template_content
         # Issue 2818 (CXO 01MANGBYNYA): "upload files" became "upload documents".
         assert "upload documents" in files_template_content.lower()
         assert "upload files" not in files_template_content.lower()
         # Verify both static and JS-rendered locations
-        assert files_template_content.count("No documents in your knowledge base") >= 2
+        assert files_template_content.count("No documents yet.") >= 2
 
     def test_empty_state_copy_lists(self, lists_template_content):
         """Lists empty state uses voice guide copy."""

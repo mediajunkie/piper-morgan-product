@@ -75,37 +75,37 @@ ATTACHED_LINE = "I've added '{text}' to {project}."
 # Each *_QUESTION is rendered only by its build_*_offer, which stores it as the
 # record's ``question`` and arms the record (the #1766 rule).
 NOT_FOUND_QUESTION = (
-    "I can't find a project called \"{name}\", so I haven't added the todo yet. "
+    "I can't find a project called \"{name}\", so I haven't added the to-do yet. "
     "Your projects: {listed}. Which one did you mean?"
 )
 # More than MAX_LISTED projects: the first five, then this tail in place of the
 # question. The record is armed the same way, with EVERY project bound.
 NOT_FOUND_MANY_LINE = (
-    "I can't find a project called \"{name}\", so I haven't added the todo yet. "
+    "I can't find a project called \"{name}\", so I haven't added the to-do yet. "
     "Your projects: {listed}, and {more} more. Tell me the name and I'll check."
 )
 MAX_LISTED = 5
 NO_PROJECTS_QUESTION = (
     "I can't find a project called \"{name}\", and I don't see any projects on your "
-    "account, so I haven't added the todo yet. Want it added without a project?"
+    "account, so I haven't added the to-do yet. Want it added without a project?"
 )
 # The read failed before any write. Must not say "can't find" or "no projects".
 RESOLVE_FAILED_LINE = (
-    "I couldn't check your projects just now, so I haven't added the todo. "
+    "I couldn't check your projects just now, so I haven't added the to-do. "
     "Try again in a moment."
 )
 # CXO 11-20 (01M7Y1GWGE): no store to hold the question, so no question is asked
 # and nothing follows; no "yet", which would promise an add that won't happen.
-NOT_FOUND_UNARMED_LINE = "I can't find a project called \"{name}\", so I haven't added the todo."
+NOT_FOUND_UNARMED_LINE = "I can't find a project called \"{name}\", so I haven't added the to-do."
 NO_PROJECTS_UNARMED_LINE = (
     "I can't find a project called \"{name}\", and I don't see any projects on your "
-    "account, so I haven't added the todo."
+    "account, so I haven't added the to-do."
 )
 # CXO 11-20 (01M7Y1GWGE): after a yes to "Want it added without a project?", the
 # reply says the fact the yes named. The several-title form is shaped on
 # ATTACHED_SEVERAL_LINE and NOT YET RULED.
 ADDED_WITHOUT_PROJECT_LINE = "I've added '{text}' without a project."
-ADDED_SEVERAL_WITHOUT_PROJECT_LINE = "I've added {count} todos without a project: {names}."
+ADDED_SEVERAL_WITHOUT_PROJECT_LINE = "I've added {count} to-dos without a project: {names}."
 # Named *_QUESTION: rendered only by build_pick_offer / the re-ask landing, which
 # store it as the record's ``question`` and arm the record (the #1766 rule).
 # CXO 11-14 (pick-question mail, verbatim) on Arch's ruling 2 (11-14): the question
@@ -121,7 +121,7 @@ SEVERAL_QUESTION = (
 # house decline sentence kept); a non-default priority the code stored is said,
 # the default says nothing, and it is never inferred.
 ATTACHED_PRIORITY_LINE = "I've added '{text}' to {project}, at {priority} priority."
-ATTACHED_SEVERAL_LINE = "I've added {count} todos to {project}: {names}."
+ATTACHED_SEVERAL_LINE = "I've added {count} to-dos to {project}: {names}."
 PICK_DECLINE_LINE = "Okay, I haven't added anything. Nothing has been changed."
 PRINCIPAL_MISMATCH_LINE = "Let's hold off on that — nothing has been changed."
 # CXO 11-14 (settled): no rename path exists today (Arch, from source) and the

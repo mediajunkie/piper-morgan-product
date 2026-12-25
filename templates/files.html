@@ -316,7 +316,7 @@
     <!-- Files will be rendered here by JavaScript -->
     <div id="files-container" class="files-grid">
       {% set icon = '📄' %}
-      {% set title = 'No documents in your knowledge base yet.' %}
+      {% set title = 'No documents yet.' %}
       {% set message = "You can upload documents, connect Notion, or just paste content into our chat—I'll remember it for later." %}
       {% include 'components/empty-state.html' %}
     </div>
@@ -386,7 +386,7 @@
         container.innerHTML = `
           <div class="empty-state" role="status" aria-label="Empty state">
             <div class="empty-state-icon" aria-hidden="true">📄</div>
-            <h2 class="empty-state-title">No documents in your knowledge base yet.</h2>
+            <h2 class="empty-state-title">No documents yet.</h2>
             <p class="empty-state-message">You can upload documents, connect Notion, or just paste content into our chat—I'll remember it for later.</p>
           </div>
         `;
