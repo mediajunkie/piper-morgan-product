@@ -68,7 +68,7 @@ def counted_clear_verb_question(title: str, overdue: int, noun: str, due: str = 
     """The verb question for several overdue copies on one day: the lead names the
     count and the day (CXO, mails 01MAAF1NDWW0M91YK5Y048PEED and
     01MAAM8P8SWW9XHK3QRVNF8CJG), then the ratified sentence, unchanged."""
-    from services.intent_service.clear_todos import _CLEAR_NOUN_LITERAL, _CLEAR_VERB_LITERAL
+    from services.intent_service.clear_todos import _CLEAR_VERB_LITERAL
     from services.intent_service.reminder_clear import variant_one_question
     from services.intent_service.reminder_copy import noun_plural
 
@@ -76,19 +76,21 @@ def counted_clear_verb_question(title: str, overdue: int, noun: str, due: str = 
         f'You want to clear one of your {overdue} overdue "{title}" '
         f"{noun_plural(noun)}{_due_words(due)}."
     )
-    return f"{lead} {variant_one_question(_CLEAR_VERB_LITERAL, _CLEAR_NOUN_LITERAL)}"
+    # Issue 2830 (CXO 01MANTYZHW0HA85AWDFG1VM36T): the sentence says the lead's noun.
+    return f"{lead} {variant_one_question(_CLEAR_VERB_LITERAL, noun)}"
 
 
 def dated_clear_verb_question(title: str, noun: str, due: str) -> str:
     """The verb question over ONE overdue copy of a grouped line: clear's one-item
     lead with the copy's date after the title (CXO, mail 01MAAM8P8SWW9XHK3QRVNF8CJG:
     the person cannot otherwise tell which copy), then the ratified sentence."""
-    from services.intent_service.clear_todos import _CLEAR_NOUN_LITERAL, _CLEAR_VERB_LITERAL
+    from services.intent_service.clear_todos import _CLEAR_VERB_LITERAL
     from services.intent_service.reminder_clear import variant_one_question
     from services.intent_service.reminder_copy import noun_word
 
     lead = f'You want to clear the {noun_word(noun)} "{title}"{_due_words(due)}.'
-    return f"{lead} {variant_one_question(_CLEAR_VERB_LITERAL, _CLEAR_NOUN_LITERAL)}"
+    # Issue 2830 (CXO 01MANTYZHW0HA85AWDFG1VM36T): the sentence says the lead's noun.
+    return f"{lead} {variant_one_question(_CLEAR_VERB_LITERAL, noun)}"
 
 
 def arm_clear_verb_question(
