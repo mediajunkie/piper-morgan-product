@@ -331,6 +331,25 @@ class TestAClearReentry:
         _msg, _armed = await h.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
         assert _completed_ids(h) == []
 
+    @pytest.mark.asyncio
+    async def test_an_answer_turn_reentry_for_a_due_reminder_asks_about_only_it(self, offers):
+        """Arch 01MANSDWQQ6: the ask was "all" with a reminder due, so it bound the
+        due reminder. The answer turn re-enters with a name token that code builds
+        from the bound title, so this turn's tokens differ from the ask's and the
+        name is read among every open to-do. It still resolves the one bound row.
+        The person's own words did not hold that title, so it gets the one-item
+        confirm (issues 2506 and 2513, unchanged here) and nothing is completed yet."""
+        plinth, mom = _todo(PLINTH), _todo(MOM)
+        h = _handlers([plinth, mom], due_rows=[mom])
+        intent = _intent("clear my reminders", [f"name:{MOM}"])
+        intent.context.update(
+            {"via_clear_verb": True, "clear_family_resolved": True, "clear_bound_ids": [mom.id]}
+        )
+        msg, armed = await h.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
+        assert armed is True
+        assert _completed_ids(h) == []
+        assert msg == f'Mark "{MOM}" as done? (yes/no)'
+
 
 class TestANameThatMatchesNothing:
     @pytest.mark.asyncio

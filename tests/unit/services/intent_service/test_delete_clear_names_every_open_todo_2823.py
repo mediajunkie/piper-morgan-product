@@ -222,6 +222,22 @@ class TestClearByName:
         assert str(done.await_args.kwargs.get("todo_id") or done.await_args.args[0]) == rows[0].id
         assert PLINTH in result.message
 
+    @pytest.mark.asyncio
+    async def test_a_stored_done_clear_all_asks_about_only_the_due_reminder_through_the_rail(
+        self, service, rows, monkeypatch
+    ):
+        """Arch 01MANSDWQQ6: a re-entry that carries no name, with a reminder due.
+        The ask bound the due reminder; the re-entry's "all" still means the due
+        reminders, so it resolves that one row. One item bound by "all" gets the
+        one-item confirm (issue 2506, unchanged here), so nothing is completed yet,
+        and the open to-do is not in the question."""
+        _stored_verb(monkeypatch, rc.VALUE_COMPLETE)
+        result = await ct.run_clear_todos(
+            _intent("clear_todos", "clear my reminders", ["all"]), "s1", USER, service
+        )
+        assert service.todo_handlers.todo_service.complete_todo.await_count == 0
+        assert result.message == f'Mark "{MOM}" as done? (yes/no)'
+
 
 class TestOneRuleForAllThree:
     @pytest.mark.asyncio
