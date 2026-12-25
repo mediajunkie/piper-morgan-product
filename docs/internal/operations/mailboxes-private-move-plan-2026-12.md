@@ -45,6 +45,7 @@ The layout stays identical (`mailboxes/<role>/{inbox,read,sent}/…`), so every 
        - Fast-forward pushes only, no delete of a file except as one half of a filing move, a re-fetch and retry on rejection, never `--force`, and the script's header says so (HOST 3).
        - A failed `MAIL` push stops loudly; it never falls back to the public repo or an SSH remote (HOST 4).
 5. **Readers (CIO, the control plane).** Each one reads from the new root:
+   - **Filing first (built 12-24 on branch `cio/2600-step5-filing`, for Arch's and HOST's reads):** `scripts/mailbox_file.py ROLE NAME...` moves `inbox/NAME` to `read/NAME` from `origin/main` (Arch's rule): the blob comes from `origin/main`, both halves go in one commit on a temporary index, and the push is fast-forward with no working tree touched. It works in both modes, so seats can use it before cutover. Tests: `tests/unit/scripts/test_mailbox_file_2600.py`.
    - **Skills (10):** `check-mailbox`, `duty-cycle-tick` (the v3 inbox step), `cohort-attention-rollup`, `create-omnibus`, `draft-weekly-ship`, `doc-sync-sweep`, `cleanup-dev-active`, `audit-cascade`, `deliver-mail` (retired), and the `SKILLS.md` index.
    - **Claude hooks (4):** `session-start.sh` (the unread counts), `check-branch.sh`, `pre-commit-broad-staging-warn.sh`, `precompact-signoff-warning.sh`.
    - **Git hooks:** `scripts/git-hooks/pre-push` and its test.
