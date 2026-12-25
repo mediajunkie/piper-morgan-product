@@ -699,8 +699,10 @@ async def test_the_grouped_export_lines_run_on_postgres_and_print_no_stored_word
                 is_active=True,
                 preferences={
                     "timezone": "Europe/Lisbon",
-                    "Marisol Okafor": 1,
-                    "upm": {"learning_enabled": True, "okafor_project_notes": "x"},
+                    # Stand-ins for a key name a person chose (Arch, 12-25: no
+                    # realistic full name in this public repo, even a made-up one).
+                    "zz stand-in key": 1,
+                    "upm": {"learning_enabled": True, "zz_standin_project_notes": "x"},
                 },
             )
         )
@@ -712,7 +714,7 @@ async def test_the_grouped_export_lines_run_on_postgres_and_print_no_stored_word
     joined = "\n".join(lines)
     assert "error" not in joined, joined
     assert all(_LINE.match(line) for line in lines), [x for x in lines if not _LINE.match(x)]
-    for word in ("Marisol", "Okafor", "okafor", "Lisbon"):
+    for word in ("zz stand-in key", "stand-in", "zz_standin", "Lisbon"):
         assert word not in joined
     assert any(re.match(r"users\.preferences\.key: timezone x\d+$", x) for x in lines)
     assert any(re.match(r"users\.preferences\.upm\.key: learning_enabled x\d+$", x) for x in lines)
