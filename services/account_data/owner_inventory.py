@@ -321,6 +321,10 @@ NOT_YET_READ = "not_yet_read"
 # until a list of kept keys is decided (CXO and PPM), then moves to ``json_keys``
 # (Arch, 2026-12-18, 01MA541KWM4R2WJ0B2W0XBGED5).
 HELD_FOR_KEPT_KEYS = "held_for_kept_keys"
+# A JSON column that code stores from a field nothing fills, and that a counts read found
+# holding only the empty value. It is dropped as internal, never written, and a pin fails
+# the day something starts to fill it (Arch and HOST, 2026-12-24).
+NEVER_WRITTEN = "never_written"
 
 REASON_KINDS = frozenset(
     {
@@ -332,6 +336,7 @@ REASON_KINDS = frozenset(
         NAMES_SOMEONE_ELSE,
         NOT_YET_READ,
         HELD_FOR_KEPT_KEYS,
+        NEVER_WRITTEN,
     }
 )
 
@@ -468,13 +473,15 @@ EXPORT: Dict[str, ExportDisposition] = {
         exported=True,
         drop=(("shared_with", NAMES_SOMEONE_ELSE),),
         note="shared_with holds other accounts' ids. tags and project_ids are lists of the "
-        "person's own words and their own project ids; metadata waits for a count",
+        "person's own words and their own project ids; metadata is never written and is "
+        "dropped (counts read 2026-12-24)",
     ),
     # --- knowledge graph ---
     "knowledge_edges": _in_full(
         note="properties is whatever the person sent to the edge route: their own data. "
         "That route is removed (issue 2712, PPM 2026-12-18); a row already stored "
-        "stays the person's. node_metadata has no live writer and waits for a count",
+        "stays the person's. node_metadata is never written and is dropped (counts read "
+        "2026-12-24)",
     ),
     "knowledge_nodes": ExportDisposition(
         exported=True,
@@ -707,38 +714,48 @@ NOT_A_SECRET: Dict[Tuple[str, str], str] = {
 # Arch's condition A with HOST (2026-12-18): no JSON column is exported on trust. Every
 # JSON column of an exported table is one of: named in its disposition's ``json_keys`` (a
 # list of kept keys), dropped, listed in ``FREE_JSON_READ`` (its writers were read: who
-# read them and when), or listed here. A column listed here is NOT exported. Reading its
-# writers moves it to ``FREE_JSON_READ`` or to a ``json_keys`` list; that is step 3's
-# first work. The census fails on a JSON column that is in none of the four.
+# read them and when), listed in ``JSON_NEVER_WRITTEN``, or listed here. A column listed
+# here is NOT exported. Reading its writers moves it to ``FREE_JSON_READ`` or to a
+# ``json_keys`` list. The census fails on a JSON column that is in none of the five.
 JSON_NOT_YET_READ: Dict[str, Tuple[str, ...]] = {
-    # additional_types: no live writer; waits for a count, then internal if it holds only
-    # the empty list (Arch 01MA59S1HBYBZTY8TNP13C2337).
-    "conversation_links": ("additional_types",),
-    "conversation_turns": ("entities", "references", "context_used"),
-    # entities_mentioned follows entities: one count settles it, topics and entities
-    # (Arch 01MA59S1HBYBZTY8TNP13C2337).
-    "conversational_memory_entries": ("entities_mentioned",),
-    # topics is built only from turn intent labels and conversation_turns.entities, so it
-    # takes the ruling entities gets: one count settles both (Arch 01MA57HECSP8SZTYWP1GYCWH3V).
-    "conversations": ("topics",),
-    # turns: nothing on main writes it for a standup; encrypted, so it waits for a counts
-    # read (HOST 01MA56KTWZQH6XG5YDJ65QTJTF).
-    "standup_conversations": ("turns",),
+    # Stays out of the first delivery, with the README saying so (HOST, 2026-12-18; Arch
+    # 01MAMXHGMTZ71HF9ARK4NDV3NJ: outside step 2's close).
     "ethics_audit_log": ("details",),
-    # No live writer for these three: the route never passes conversation_context, and
-    # categories and tags are set only by an update nothing calls. They wait for a count;
-    # a row holding one may be the operator's record (Arch 01MA588S9T6409XAKREVD4ZM86).
-    "feedback": ("conversation_context", "categories", "tags"),
-    # No live writer for these four objects. They wait for counts, then go internal, never
-    # written, if they hold only the empty object. external_refs gets its own read first
-    # if it holds a value (Arch 01MA59S1HBYBZTY8TNP13C2337; HOST 01MA59EQGC404CKE90175BHH03).
+}
+
+# Issue 2159 step 2 (counts read 2026-12-24; Arch 01MAMXHGMTZ71HF9ARK4NDV3NJ, HOST
+# 01MAMXTY4CSBT7KJ42C0ZZS91K). Each column below is stored by code on main from a field
+# nothing fills, and the counts read found only the empty value in it (or no rows at all).
+# So it is internal, never written, and NOT exported: dropping a column that is empty in
+# every row loses the person nothing. "Nothing fills it" is a fact about today's code, so
+# it is pinned, in two layers (Arch 01MAMY9XGWXSFW1BR6T09NXBMX):
+# ``tests/unit/services/account_data/test_never_written_columns_pin_2159.py`` freezes every
+# site that stores one of these columns, and every feeder that could put a value in one.
+# The day a feeder appears the pin fails, and that is the day the column gets its read:
+# it leaves this map for ``FREE_JSON_READ``, a ``json_keys`` list or a drop with a reason.
+JSON_NEVER_WRITTEN: Dict[str, Tuple[str, ...]] = {
+    # Free-form objects with no feeder.
     "todo_items": ("list_metadata", "external_refs"),
     "lists": ("metadata",),
-    "knowledge_edges": ("node_metadata",),
-    # No caller passes a capability profile, so code on main stores only the empty
-    # object. Waits for a count; then internal, never written, if that is all it holds
-    # (Arch 01MA588S9T6409XAKREVD4ZM86).
+    # No caller passes a capability profile.
     "connector_bindings": ("capability_profile",),
+    # The route never passes conversation_context or tags; categories and tags are also
+    # set by an update nothing calls.
+    "feedback": ("conversation_context", "categories", "tags"),
+    # Tables with no rows: an empty table holds only the empty value.
+    "conversation_links": ("additional_types",),
+    "knowledge_edges": ("node_metadata",),
+    # Encrypted, at the empty length in every row. The one turn save that could carry
+    # entities is never passed any; references and context_used have no feeder at all.
+    # context_used could carry retrieved context once written, and sharing is live for
+    # lists and projects, so it is never exported unread (Arch).
+    "conversation_turns": ("entities", "references", "context_used"),
+    # The only append is the standup manager's add_turn, which nothing outside tests calls
+    # (trace: Lead 01MAN5J5G1RMAZ5KA4F9Y6BCWS).
+    "standup_conversations": ("turns",),
+    # Its one writer is reachable only through session hooks nothing calls. Pinned on
+    # record_conversation_end gaining a caller outside services/memory/ (Arch).
+    "conversational_memory_entries": ("entities_mentioned",),
 }
 
 # (table, column) -> who read every writer of the column, and the date. Empty until the
@@ -773,6 +790,14 @@ FREE_JSON_READ: Dict[Tuple[str, str], str] = {
         "01MA56TSCEYMMWSSN2KQR36V86; HOST 01MA56KTWZQH6XG5YDJ65QTJTF): earlier drafts of "
         "the person's standup, the same content as current_standup. HOST wants the read "
         "of what the generator puts in a draft before delivery"
+    ),
+    # Arch's correction of the 12-18 line that tied topics to entities
+    # (01MAMXHGMTZ71HF9ARK4NDV3NJ): every turn save merges intent labels into it, so it has
+    # a live writer and holds code-chosen labels today.
+    ("conversations", "topics"): (
+        "Arch read the writer 2026-12-24 (01MAMXHGMTZ71HF9ARK4NDV3NJ): up to five lowercased "
+        "intent labels, plus any entity strings from the person's own turns. Re-read if "
+        "conversation_turns.entities gains a writer"
     ),
     ("lists", "tags"): (
         "Lead read every writer 2026-12-18 (01MA595D7N91D67CQWKPEA9QMN; Arch "
@@ -850,10 +875,13 @@ NEVER_EXPORTED_COLUMN_NAMES = frozenset({"session_id"})
 
 def excluded_columns(table: str) -> Dict[str, str]:
     """Every column of an exported ``table`` that is not exported, with its reason kind:
-    the disposition's drops, its JSON columns not yet read, and a bare session id."""
+    the disposition's drops, its JSON columns not yet read or never written, and a bare
+    session id."""
     out = {name: kind for name, kind in EXPORT[table].drop}
     for name in JSON_NOT_YET_READ.get(table, ()):
         out.setdefault(name, NOT_YET_READ)
+    for name in JSON_NEVER_WRITTEN.get(table, ()):
+        out.setdefault(name, NEVER_WRITTEN)
     for name in NEVER_EXPORTED_COLUMN_NAMES:
         out.setdefault(name, INTERNAL)
     return out
