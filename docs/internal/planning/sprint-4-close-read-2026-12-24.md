@@ -31,4 +31,6 @@ The 38 are the board's Sprint field (15 review fixes, 7 for goal 1 plus 2547, 20
 - **The cohort's defects took the room.** 148 issues filed in two weeks, beside a 38-item set. Sprint 5's goal 0 makes that room explicit instead of leaving it unnamed.
 - **The count itself was wrong by one** (37 against 38, found by Exec 12-23). The board is the count of record, so the read-back has to list every item, not total them.
 
+**Re-read at PPM's STOP, 12-24 `21:35`:** all 10 are still open (`gh issue view` on each, this turn). No change to the score. 2159 step 2 is served on beta `b569c9a78a` (19:53 PT) but the issue stays open on sprint 5's room list.
+
 Verified how: `gh issue view` 12-24 on the 10 open items and on 2649, 2648, 2637, 2635 and 2572; the 12-23 board read-back for the 38; `gh issue list --milestone Production --state all --search created:2026-12-11..2026-12-24` (148: 88 closed, 60 open); CIO 01MACXB4XE as recorded in PPM's 12-21 log. Layer: GitHub state and repo files. Not re-measured: CIO's rates (CIO's numbers as of 12-21).
