@@ -40,9 +40,19 @@ TODAY=$(date +%Y/%m/%d); TODAY_DASH=$(date +%Y-%m-%d)
 
 # ── Roster: union of four independent sources, with disagreement reported ─────────────────────────
 src_registry=$(grep -vE '^#|^role' dev/active/duty-cycle-registry.tsv 2>/dev/null | cut -f1 | grep -E '^[a-z]+$' | sort -u)
-src_mailbox=$(ls -1d mailboxes/*/ 2>/dev/null | xargs -n1 basename | grep -E '^[a-z]+$' | grep -vE '^(ted-nadeau)$' | sort -u)
+# Mail (2600 step 5): one mailbox_root.py --tree read gives the role folders and every inbox, in
+# either mailbox mode. A failed read is "mail not measured": the roster then comes from the other
+# sources and the INBOX column says so, never a count of 0. Its "read at <sha>" line pins the
+# MANIFEST reads below to the same commit, with no second fetch (Arch 01MANSD096).
+MAIL_ERR=$(mktemp "${TMPDIR:-/tmp}/cohort-status.XXXXXX"); trap 'rm -f "$MAIL_ERR"' EXIT
+MAILTREE=$(python3 scripts/mailbox_root.py --tree mailboxes 2>"$MAIL_ERR"); MAIL_RC=$?
+MAIL_AT=$(sed -nE 's/^mailbox_root: read at ([0-9a-f]{40})$/\1/p' "$MAIL_ERR" | head -1)
+if [ "$MAIL_RC" -eq 0 ]; then
+  src_mailbox=$(printf '%s\n' "$MAILTREE" | cut -d/ -f1 | grep -E '^[a-z]+$' | sort -u)
+fi
 src_briefing=$(ls -1 docs/briefing/BRIEFING-ESSENTIAL-*.md 2>/dev/null | sed -E 's|.*BRIEFING-ESSENTIAL-||; s|\.md||' | tr 'A-Z' 'a-z' | sort -u)
 src_roster=$(grep -oE '\b(arch|cio|comms|cxo|docs|exec|host|lead|pa|ppm|web)\b' docs/briefing/ROSTER.md 2>/dev/null | sort -u)
+[ "$MAIL_RC" -eq 0 ] || src_mailbox=$(printf '%s\n%s\n' "$src_registry" "$src_roster" | grep . | sort -u)
 # A ROLE is a mailbox that ALSO has a registry row, a role briefing, or a ROSTER.md entry.
 # Mailbox-alone is not sufficient: `xian`, `spec` and `ted-nadeau` are correspondence destinations,
 # not cycling roles, and counting them inflated the denominator to 13 on the first run -- which is
@@ -56,7 +66,8 @@ done | sort -u)
 N_ROSTER=$(printf '%s\n' "$ROSTER" | grep -c .)
 
 echo "cohort-status v1.0 — read origin/main @ $TIP ($TIPTS), generated $NOW"
-echo "roster = UNION of registry($(printf '%s\n' "$src_registry"|grep -c .)) + mailboxes($(printf '%s\n' "$src_mailbox"|grep -c .)) + ROSTER.md($(printf '%s\n' "$src_roster"|grep -c .)) = $N_ROSTER roles"
+[ "$MAIL_RC" -eq 0 ] || echo "⚠️  mail not measured (mailbox_root.py exit $MAIL_RC): roster from registry + ROSTER.md only; INBOX column not measured."
+echo "roster = UNION of registry($(printf '%s\n' "$src_registry"|grep -c .)) + mailboxes($([ "$MAIL_RC" -eq 0 ] && printf '%s\n' "$src_mailbox"|grep -c . || echo "not measured")) + ROSTER.md($(printf '%s\n' "$src_roster"|grep -c .)) = $N_ROSTER roles"
 for r in $ROSTER; do
   miss=""
   printf '%s\n' "$src_registry" | grep -qx "$r" || miss="$miss registry"
@@ -91,8 +102,13 @@ for r in $ROSTER; do
   # tool exists to catch; it made the error visible, it did not prevent it.
   reg=$(grep -vE '^#|^role' dev/active/duty-cycle-registry.tsv 2>/dev/null | awk -F'\t' -v r="$r" '$1==r{ if ($8=="") print "watched"; else if ($8 ~ /^parked/) print "parked"; else print "watched*" }')
   reg="${reg:-NO-ROW}"
-  n=$(ls -1 "mailboxes/$r/inbox" 2>/dev/null | grep -v MANIFEST | wc -l | tr -d ' ')
-  m=$(grep -E '^\|.*\.md' "mailboxes/$r/inbox/MANIFEST.md" 2>/dev/null | wc -l | tr -d ' ')
+  if [ "$MAIL_RC" -ne 0 ]; then
+    printf "  %-6s %-7s %-12s %-9s %-7s %-8s %s\n" "$r" "$sess" "$last" "$logt" "$closed" "$reg" "not measured"
+    continue
+  fi
+  n=$(printf '%s\n' "$MAILTREE" | awk -F/ -v r="$r" 'NF==3 && $1==r && $2=="inbox" && $3!="MANIFEST.md" && $3!~/^\./' | grep -c . || true)
+  m=0
+  [ "$n" -gt 0 ] && m=$(PIPER_MAIL_AT="$MAIL_AT" python3 scripts/mailbox_root.py --show "mailboxes/$r/inbox/MANIFEST.md" 2>/dev/null | grep -cE '^\|.*\.md' || true)
   flag=""
   [ "$n" -gt 20 ] && flag=" ⚠️backlog"
   [ "$n" -gt 0 ] && [ "$m" -lt $(( n / 2 )) ] && flag="$flag 🔴manifest-stale"

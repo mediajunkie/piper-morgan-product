@@ -61,10 +61,21 @@ ship_status() {
 import sys, subprocess, csv, glob, os, re
 ship, roles = sys.argv[1], sys.argv[2].split()
 roles = [r for r in roles if r != "docs"]   # Docs gets the kickoff but files no review (PM 2026-05-03)
+# v3 files (2600 step 5): the public repo's origin/main, as before, joined with mailbox_root.py --tree,
+# which reads wherever the mail lives (this worktree before the cutover, the mail repo's origin/main
+# after). Before the cutover the two agree; after it the public tree has no mailboxes/. A failed
+# mail read is named in the status line, never read as no reviews.
+mail_unmeasured = []
 def tree(path):
-    out = subprocess.run(["git", "ls-tree", "-r", "--name-only", "origin/main", path],
-                         capture_output=True, text=True).stdout.split()
-    return out
+    out = set(subprocess.run(["git", "ls-tree", "-r", "-z", "--name-only", "origin/main", path],
+                             capture_output=True, text=True).stdout.split("\0"))
+    r = subprocess.run(["python3", "scripts/mailbox_root.py", "--tree", path, "-z"],
+                       capture_output=True, text=True)
+    if r.returncode == 0:
+        out |= {f"{path}/{n}" for n in r.stdout.split("\0") if n}
+    elif r.returncode != 5:
+        mail_unmeasured.append(f"{path} (exit {r.returncode})")
+    return sorted(n for n in out if n)
 files = tree("mailboxes/exec/inbox") + tree("mailboxes/exec/read")
 filed = {r for r in roles for f in files if os.path.basename(f).startswith(f"workstream-{ship}-{r}-")}
 # Mail v4 (the default for every seat since 2026-11-09): a review sent with mail4.py is a message in the
@@ -100,6 +111,8 @@ for row in csv.DictReader(open("docs/internal/planning/comms/editorial-calendar.
 parts = [f"reviews {len(filed)}/{len(roles)}",
          f"synthesis: {'discussed' if discussed else ('written, not yet discussed' if has_syn else 'none')}",
          f"draft: {'yes' if drafts else 'none'}", f"calendar: {status or '?'}"]
+if mail_unmeasured:
+    parts.append("v3 mail not measured: " + ", ".join(mail_unmeasured) + " (the review count may be low)")
 if missing:
     nxt = f"wait for reviews; missing: {', '.join(missing)} (nudge after Saturday midday)"
 elif not has_syn:
@@ -130,7 +143,15 @@ if [ "$MODE" = send ] && [ "$DOW" -eq 3 ]; then exit 0; fi
 # duplicate #065 on 2026-10-16, the first live run).
 git fetch -q origin main 2>/dev/null || true
 SENT_ORIGIN="$(git ls-tree --name-only origin/main mailboxes/exec/sent/ | grep -c -- "-ship-${SHIP}-workstream-review" || true)"
-SENT_LOCAL="$(find mailboxes/exec/sent -maxdepth 1 -name "*-ship-${SHIP}-workstream-review*" | wc -l | tr -d ' ')"
+# The local tree's copy, through mailbox_root.py (2600 step 5): either mailbox mode. The kickoff goes on
+# v4 (below), so this v3 check is a backstop; a failed read says so and the v4 check stands.
+SENT_RC=0; SENT_TREE="$(python3 scripts/mailbox_root.py --tree mailboxes/exec/sent 2>/dev/null)" || SENT_RC=$?
+if [ "$SENT_RC" -eq 0 ]; then
+  SENT_LOCAL="$(printf '%s\n' "$SENT_TREE" | grep -c -- "-ship-${SHIP}-workstream-review" || true)"
+else
+  SENT_LOCAL=0
+  [ "$SENT_RC" -eq 5 ] || echo "ship-kickoff: exec's v3 sent mail not measured (mailbox_root.py exit $SENT_RC); the v4 check stands" >&2
+fi
 # v4: a message from exec in the mail clone whose subject starts with this Ship's kickoff subject.
 MAIL4_REPO="${PIPER_MAIL4_REPO:-$HOME/Development/piper-morgan-mail}"
 v4_kickoff_sent() {
