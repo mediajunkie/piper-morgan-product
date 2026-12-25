@@ -141,7 +141,7 @@ caption: ''
 - **Application beyond this week:**
   - When a test feeds in a value, ask who supplies it in real life, then check that they really do.
   - Before calling something done, try it the way a person would and read the whole reply.
-  - A close cousin (12-24): CIO found seven tests in one day where the right behavior and the most likely wrong one gave the same result, so the test couldn't tell them apart.
+  - A close cousin (12-24): CIO broke working code on purpose, six different ways in one day, and the tests still passed each time. They couldn't tell right from wrong.
 - **Related patterns:** #074's "A hook inherits from its parent" (the danger wasn't visible in the code under review), and #070's "The second reader catches what the first one missed".
 
 ---

@@ -10,6 +10,18 @@
 
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only.
 
+## Today, Fri 12-25, as of the 10:01 fire (supersedes anything below that disagrees)
+- **xian is at the keyboard today** (from about 09:00) and takes things one at a time in chat.
+- **Documents update (2813, 2814): TODAY.** Migration on main as 138264c800, Tests run 51820965709 green, Lead READY (01MAQ5AJPA). Waiting only on xian's snapshot (steps in chat, 09:52). On the paste: send Lead the id and time at once, by session message AND mail. Lead dispatches within 30 minutes. Then the second counts run (same line), output to HOST only. **Push nothing to main until Lead says served** (each push starts a staging deploy, which blocks the precheck); my commits wait locally.
+- **v0.9.0.1:** tag pushed, HOST's read and Docs' update test passed. GitHub release: xian publishes with one `gh release create` paste (given 09:44; PZ's session refused it). When it's out: check the page, tell PZ, Docs (docs/README.md version line), HOST, Janus.
+- **Blog heading fix:** xian pastes a push of 41ee30f to website main (given twice). When it lands: tell Web (served checks), then Web sends a command for the privacy line that names its commit.
+- **python3 fix (2833):** xian's yes given; Arch and HOST passed; Pard installs only after "served", through CIO. Until then use `/opt/homebrew/bin/python3.14`. Mail wakes reached me again from 09:28.
+- **Ship #075:** discussed 12-25. Theme "Set the Bar First", pattern "A test can pass and still miss", Tue 12-29. Outline: `docs/public/comms/drafts/weekly-ship-075-draft-2026-12-25.md`. xian writes; then Comms fact-checks on xian's go.
+- **Asked, waiting on xian:** January dates (01-07 "Naming the Version", 01-09 "A Bar Set Before the Run Keeps a NO-GO Clean"): then tell Comms. Whether to keep the named credits in docs/references/CITATIONS.md: then tell Docs.
+- **To ask after the update:** Docs' 17 unchecked audit boxes (01MAQ4X8TT): drop six note-only boxes, move two to CIO, drop one obsolete folder, five README checks on 12-28. The workflow patch waits for the hold, HOST and Arch.
+- **Haiku:** yes, up to $1, Lead makes the calls after the update, HOST's GO carries (run cap $0.05).
+- **Export (2159):** out of sprint 5; goes into a sprint after the documents work.
+
 ## Resume here (Fri 12-25 START)
 - **xian is off for the holiday weekend.** Nothing is due from xian before Mon 12-28. "let's continue to be realistic about the coming sprint" (12-24). Don't add cards unless something breaks.
 - **Ship #075:** kickoff sent 12-25 (01MAPKF03V), context sent after it. **All 9 reviews read 12-25 (plus Docs'). Synthesis done:** `docs/internal/planning/comms/ship-reviews/ship-075-week-review.html`, page slug 7fa265b9-7e1a-4057-af7d-a3f0d9799921. Next: xian discusses it (Mon 12-28 or later), then the `discussed` marker and an outline for xian to write from. Re-check facts against decisions.log first.
