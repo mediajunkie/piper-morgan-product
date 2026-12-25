@@ -20,6 +20,7 @@ from services.infrastructure.config.file_configuration import (
     FileConfigService,
     get_file_config_service,
 )
+from services.repositories.document_delete import delete_upload
 from services.repositories.document_repository import DocumentRepository
 from services.utils.datetime_utils import utc_now
 from services.utils.utterance_log import utterance_preview
@@ -177,11 +178,8 @@ class FileRepository(BaseRepository):
         db_file = result.scalar_one_or_none()
 
         if db_file:
-            # Issue 2813: the document record first (its link to the upload is RESTRICT).
-            await DocumentRepository(self.session).delete_for_upload(
-                str(db_file.id), db_file.owner_id
-            )
-            await self.session.delete(db_file)
+            # Issue 2816: the one delete path (record, upload, chunks, bytes). The caller commits.
+            await delete_upload(self.session, db_file)
             return True
         return False
 

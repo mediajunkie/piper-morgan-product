@@ -398,9 +398,18 @@ def chroma_base_ids(conn, uid: str, present: set) -> List[str]:
         b
         for (b,) in conn.execute(
             # Issue 2813: only a row in the index has a base id.
+            # Issue 2816: and only a base id that no other person's row holds. The column
+            # is unique today, so the second condition removes nothing; it is here for an
+            # index restored from a backup, where two rows could share a base id and the
+            # chunks must stay for the row that remains. The count runs this query
+            # first, before anything is erased, so if it cannot be answered the run
+            # stops with nothing deleted (HOST: fail closed).
             text(
-                "SELECT chromadb_base_id FROM documents "
-                "WHERE owner_id::text = :uid AND chromadb_base_id IS NOT NULL"
+                "SELECT d.chromadb_base_id FROM documents d "
+                "WHERE d.owner_id::text = :uid AND d.chromadb_base_id IS NOT NULL "
+                "AND NOT EXISTS (SELECT 1 FROM documents o "
+                "WHERE o.chromadb_base_id = d.chromadb_base_id "
+                "AND o.owner_id::text <> :uid)"
             ),
             {"uid": uid},
         ).fetchall()
