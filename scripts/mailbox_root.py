@@ -27,15 +27,20 @@ CLI:
   python3 scripts/mailbox_root.py --mode       prints the mode in force
   python3 scripts/mailbox_root.py --ls PATH    lists the names under PATH (a path under mailboxes/)
   python3 scripts/mailbox_root.py --show PATH  prints one file under mailboxes/
+  python3 scripts/mailbox_root.py --tree PATH [-z]
+                                               lists every file under PATH, recursively, as a path
+                                               relative to PATH, in one read (-z: NUL-terminated)
   python3 scripts/mailbox_root.py --counts     prints "<role>\t<n>" (a tab: a role folder may hold a
                                                space) for each inbox holding mail, in one read
 Exit 0 on success; 3 if in-repo mode finds no git toplevel, or clone mode finds no clone at its
-path (it must be a checkout's own top level): never a guessed path. --ls and --show: 4 when the
+path (it must be a checkout's own top level): never a guessed path. --ls, --tree and --show: 4 when the
 fetch failed ("mail not measured": never read that as an empty inbox), 5 when PATH isn't there,
 2 when PATH isn't a plain path under mailboxes/.
 
 The read API (2600 step 5; HOST 01MANBMQC6, Arch 01MAN8HMJ9). In-repo mode reads the caller's
-worktree, as every reader did before. Clone mode fetches the clone (3 tries) and reads origin/main
+worktree, as every reader did before. Clone mode fetches the clone (PIPER_MAIL_FETCH_TRIES tries,
+default 3, each up to PIPER_MAIL_FETCH_TIMEOUT seconds, default 10: the worst case is their product,
+so a hook sets PIPER_MAIL_FETCH_TRIES=1; HOST 01MANDEEY3, Arch 01MANE1P1B) and reads origin/main
 with ls-tree and show, never the clone's working tree, which every seat shares, and names the sha
 it read on stderr ("read at <sha>"); in-repo mode prints no such line, as there is no remote sha to
 name (HOST's note). Both modes print the same output for the same content (Arch). --show prints a
@@ -62,6 +67,14 @@ REMOTE = os.environ.get("PIPER_MAIL_REMOTE", "origin")
 BRANCH = os.environ.get("PIPER_MAIL_BRANCH", "main")
 # A slow GitHub must not hold a session start (HOST 2): each fetch try gives up after this many seconds.
 FETCH_TIMEOUT = int(os.environ.get("PIPER_MAIL_FETCH_TIMEOUT", "10"))
+
+
+def _tries() -> int:
+    """PIPER_MAIL_FETCH_TRIES, at least 1; a value that isn't a whole number means the default 3."""
+    try:
+        return max(1, int(os.environ.get("PIPER_MAIL_FETCH_TRIES", "3")))
+    except ValueError:
+        return 3
 
 
 class MailboxRootError(RuntimeError):
@@ -155,7 +168,7 @@ def check_path(path: str) -> str:
 def _fetch(repo: Path) -> str:
     """Fetch, and return the sha read; a clone-mode read names it on stderr (Arch, 01MANBR4XD)."""
     err = ""
-    for _ in range(3):
+    for _ in range(_tries()):
         try:
             r = subprocess.run(
                 ["git", "-C", str(repo), "fetch", "-q", REMOTE, BRANCH],
@@ -210,6 +223,27 @@ def ls(path: str, cwd: Path | None = None) -> list[str]:
     if r.returncode != 0:
         raise NoSuchMailPath(p)
     # -z: git quotes a non-ASCII or newline name without it (Arch fix 1, 01MANCCVVD).
+    return sorted(n for n in r.stdout.decode("utf-8", "surrogateescape").split("\0") if n)
+
+
+def tree(path: str, cwd: Path | None = None) -> list[str]:
+    """Every file under PATH, recursively, relative to PATH, sorted: one read (one fetch in clone
+    mode) for a reader that walks a role's folders."""
+    p = check_path(path)
+    repo = mailbox_repo(cwd)
+    if mode() == "in-repo":
+        d = repo / p
+        if not d.is_dir():
+            raise NoSuchMailPath(p)
+        return sorted(f.relative_to(d).as_posix() for f in d.rglob("*") if f.is_file())
+    sha = _fetch(repo)
+    r = subprocess.run(
+        ["git", "-C", str(repo), "ls-tree", "-r", "-z", "--name-only", f"{sha}:{p}"],
+        capture_output=True,
+        env=_git_env(),
+    )
+    if r.returncode != 0:
+        raise NoSuchMailPath(p)
     return sorted(n for n in r.stdout.decode("utf-8", "surrogateescape").split("\0") if n)
 
 
@@ -283,7 +317,9 @@ def main(argv: list[str]) -> int:
             except MailNotMeasured as e:
                 print(f"mailbox_root: mail not measured ({e})", file=sys.stderr)
                 return 4
-        elif len(args) == 2 and args[0] in ("--ls", "--show"):
+        elif (len(args) == 2 and args[0] in ("--ls", "--show", "--tree")) or (
+            len(args) == 3 and args[0] == "--tree" and args[2] == "-z"
+        ):
             try:
                 check_path(args[1])
             except ValueError as e:
@@ -293,6 +329,12 @@ def main(argv: list[str]) -> int:
                 if args[0] == "--ls":
                     for name in ls(args[1]):
                         print(name)
+                elif args[0] == "--tree":
+                    end = "\0" if args[2:] == ["-z"] else "\n"
+                    for name in tree(args[1]):
+                        sys.stdout.buffer.write(
+                            name.encode("utf-8", "surrogateescape") + end.encode()
+                        )
                 else:
                     sys.stdout.buffer.write(show(args[1]))
             except MailNotMeasured as e:
