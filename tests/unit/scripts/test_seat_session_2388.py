@@ -1910,3 +1910,96 @@ def test_the_setup_start_can_never_be_read_as_a_body_and_its_callback_fits(ss, s
         sr.read(ACCOUNT, SETUP_CAL_START, StubHost(ss), now=1_800_000_100)
     shown = sr.host_and_path("https://beta.pipermorgan.ai/api/v1/setup/calendar/oauth/callback")
     assert shown == "https://beta.pipermorgan.ai/api/v1/setup/calendar/oauth/callback"
+
+
+# A later rotation: ``--key-file`` (xian's ask via Pard 12-24, HOST 01MANDCAAN). No replace
+# mode: a working key leaves an account only by xian's hand (HOST 01MANE457H, Arch 01MANE1XQ5).
+NEW_KEY_FILE = "web-credential-anthropic-test-2026-12-24.txt"
+OLD_KEY = "sk-" + "ant-" + "api03-the-old-key-0123456789-abcdefghij"
+
+
+def _new_key_file(shared, content=None):
+    path = shared / NEW_KEY_FILE
+    path.write_text(content or f"{FAKE_KEY}\n")
+    path.chmod(0o600)
+    return path
+
+
+def test_key_file_names_a_dated_file_and_sends_its_key(ss, tester):
+    _new_key_file(tester, f"{FAKE_KEY}new\n")
+    (tester / KEY_FILE).write_text(f"{OLD_KEY}\n")  # the fixed file must not be read at all
+    (tester / KEY_FILE).chmod(0o600)
+    host = KeyHost(ss)
+    line = ss.save_key(TESTER, "anthropic", host, key_file=NEW_KEY_FILE)
+    assert line == f"{TESTER}: key saved; key on file: yes; validated: yes"
+    store = [c for c in host.calls if c[1] == "/api/v1/keys/store"][0]
+    assert json.loads(store[2])["api_key"] == FAKE_KEY + "new"
+    assert OLD_KEY.encode() not in b"".join(c[2] or b"" for c in host.calls)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "../web-credential-anthropic-test-2026-12-24.txt",
+        "sub/web-credential-anthropic-test-2026-12-24.txt",
+        "/etc/passwd",
+        "web-credential-anthropic-test-2026-12-24.txt/",
+        "web-credential-anthropic-test-2026-12-24.txt\n",
+        "web-credential-anthropic-test-2026-12-24.txt.bak",
+        "web-credential-openai-test-2026-12-24.txt",
+        "web-credential-anthropic-test-latest.txt",
+        "",
+    ],
+)
+def test_key_file_name_must_fully_match_the_closed_pattern(ss, tester, name):
+    host = KeyHost(ss)
+    with pytest.raises(ss.Refused, match="not an allowed shape"):
+        ss.save_key(TESTER, "anthropic", host, key_file=name)
+    assert host.calls == []
+
+
+def test_a_key_file_refused_by_name_or_by_trust_prints_no_key(ss, tester, capsys):
+    path = _new_key_file(tester)
+    path.chmod(0o644)
+    code, text = _run_main(
+        ss, ["--account", TESTER, "--save-key", "anthropic", "--key-file", NEW_KEY_FILE], capsys
+    )
+    assert code == 2 and "not mode 0600" in text and FAKE_KEY not in text
+
+
+def test_a_missing_key_file_stops_with_no_output_of_any_key(ss, tester, capsys):
+    host = KeyHost(ss)
+    ss.save_key.__defaults__ = (host,)
+    code, text = _run_main(
+        ss, ["--account", TESTER, "--save-key", "anthropic", "--key-file", NEW_KEY_FILE], capsys
+    )
+    assert code == 2 and "not readable" in text
+    assert host.calls == [] and FAKE_KEY not in text and OLD_KEY not in text
+
+
+def test_an_account_with_a_key_is_still_refused_with_a_key_file(ss, tester):
+    _new_key_file(tester)
+    host = KeyHost(ss)
+    host.stored = True
+    with pytest.raises(ss.Refused, match="already has a key"):
+        ss.save_key(TESTER, "anthropic", host, key_file=NEW_KEY_FILE)
+    assert not [c for c in host.calls if c[1] == "/api/v1/keys/store"]
+
+
+def test_key_file_keeps_every_other_refusal(ss, tester):
+    _new_key_file(tester)
+    for account, provider in (("xian", "anthropic"), (TESTER, "openai")):
+        host = KeyHost(ss)
+        with pytest.raises(ss.Refused):
+            ss.save_key(account, provider, host, key_file=NEW_KEY_FILE)
+        assert host.calls == []
+
+
+def test_there_is_no_replace_option(ss, tester, capsys):
+    with pytest.raises(SystemExit):
+        ss.main(["--account", TESTER, "--save-key", "anthropic", "--replace"])
+
+
+def test_key_file_goes_only_with_save_key(ss, tester, capsys):
+    code, text = _run_main(ss, ["--account", TESTER, "--key-file", NEW_KEY_FILE], capsys)
+    assert code == 2 and "goes with --save-key" in text

@@ -104,6 +104,8 @@ The layout stays identical (`mailboxes/<role>/{inbox,read,sent}/…`), so every 
    - `dispatch/CLAUDE.md` line 79 and the DinP registry name the new repo. Each outside agent's sender pushes there.
    - Pard's mail-wake rows that watch `mailboxes/<role>/inbox/` here point at the new clone.
    - The acceptance test: **one test message from each of Janus, Pard, Duet and Themis**, read by its seat.
+     These messages land in the mail repo before the catch-up commit (`MAIL_BASE`), so `mailbox_root.py --added` never lists them, and they aren't in the public repo's history either. They won't appear in any delta or count; that's expected for test messages (Arch 01MANNHTT6).
+   - **Step 8 sets the history-read constants in the cutover commit:** `CUTOVER_TIME` (the `git rm` commit's committer time) and `MAIL_BASE` (the catch-up commit). Until they're set, clone-mode `--added` refuses with "not measured".
 8. **Cutover (one commit, CIO).**
    - First, a catch-up commit in the new repo: what landed in public `mailboxes/` after the seed's source commit (`ff34510a76`, seeded 12-24 as `bb50e13` in the new repo, 42,412 files). Then compare file counts on both sides before removing anything here.
    - `git rm -r mailboxes/` on public main.

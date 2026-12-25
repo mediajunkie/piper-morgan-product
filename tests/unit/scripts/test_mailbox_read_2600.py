@@ -283,3 +283,16 @@ def test_fetch_tries_from_the_environment(mail, tmp_path, tries, expected):
     r = run("--counts", env_extra=env)
     assert r.returncode == 4
     assert log.read_text().count("try") == expected
+
+
+def test_in_repo_tree_skips_symlinks(mail, tmp_path):
+    """HOST 01MANJ4PKQ: in-repo --tree names only regular files in the tree, as clone mode can."""
+    outside = tmp_path / "outside.md"
+    outside.write_text("not mail\n")
+    link = mail["seed"] / "mailboxes" / "cio" / "inbox" / "link.md"
+    link.symlink_to(outside)
+    r = run(
+        "--tree", "mailboxes/cio", env_extra={"PIPER_MAILBOX_MODE": "in-repo"}, cwd=mail["seed"]
+    )
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.splitlines() == ["inbox/a.md"]

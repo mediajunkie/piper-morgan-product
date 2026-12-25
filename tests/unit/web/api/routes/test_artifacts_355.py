@@ -86,7 +86,7 @@ class TestSaveArtifact:
             resp = await save_artifact(SaveArtifactRequest(content="body only"), current_user=_USER)
         saved = repo.add.call_args.args[0]
         assert "title" not in saved.payload  # no title → not injected
-        assert resp["title"] == "Saved artifact"  # response default
+        assert resp["title"] == "Saved document"  # response default
 
 
 class TestListArtifacts:

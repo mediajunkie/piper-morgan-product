@@ -296,5 +296,5 @@ async def test_case_4_two_same_named_files_in_one_account_are_listed_and_none_is
             _turn(QUESTION, two_accounts.ids["c"]), "wf"
         )
     assert model.complete.await_count == 0
-    assert out.message.startswith("You've uploaded a few files and I'm not sure which one")
+    assert out.message.startswith("You've uploaded a few documents and I'm not sure which one")
     assert out.intent_data["candidates"] == [NAME, NAME]
