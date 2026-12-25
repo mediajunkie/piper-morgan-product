@@ -174,7 +174,13 @@ def test_counts_skip_dotfiles_manifest_and_subfolders(mail):
     _commit_memo(mail["seed"], "mailboxes/web/read/y.md", "y\n")
     r = run("--counts", env_extra=clone_env(mail))
     assert r.returncode == 0, r.stderr
-    assert r.stdout.splitlines() == ["cio 1", "lead 1"]
+    assert r.stdout.splitlines() == ["cio\t1", "lead\t1"]
+
+
+def test_counts_role_with_a_space(mail):
+    _commit_memo(mail["seed"], "mailboxes/xian (ceo)/inbox/z.md", "z\n")
+    r = run("--counts", env_extra=clone_env(mail))
+    assert "xian (ceo)\t1" in r.stdout.splitlines()
 
 
 def test_counts_failed_fetch_is_not_measured(mail):

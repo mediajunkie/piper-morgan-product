@@ -27,7 +27,8 @@ CLI:
   python3 scripts/mailbox_root.py --mode       prints the mode in force
   python3 scripts/mailbox_root.py --ls PATH    lists the names under PATH (a path under mailboxes/)
   python3 scripts/mailbox_root.py --show PATH  prints one file under mailboxes/
-  python3 scripts/mailbox_root.py --counts     prints "<role> <n>" for each inbox holding mail, one read
+  python3 scripts/mailbox_root.py --counts     prints "<role>\t<n>" (a tab: a role folder may hold a
+                                               space) for each inbox holding mail, in one read
 Exit 0 on success; 3 if in-repo mode finds no git toplevel, or clone mode finds no clone at its
 path (it must be a checkout's own top level): never a guessed path. --ls and --show: 4 when the
 fetch failed ("mail not measured": never read that as an empty inbox), 5 when PATH isn't there,
@@ -266,7 +267,7 @@ def main(argv: list[str]) -> int:
         elif args == ["--counts"]:
             try:
                 for role, n in counts().items():
-                    print(f"{role} {n}")
+                    print(f"{role}\t{n}")
             except MailNotMeasured as e:
                 print(f"mailbox_root: mail not measured ({e})", file=sys.stderr)
                 return 4
