@@ -18,6 +18,7 @@ max_age_days: 1
 
 **Open, each with blocker (clears; asked):**
 - **Landings I check:** 2813 with 2814 (Lead, after a green run of pull request 2826; check against `07bd5e897c`, 15 files); `generate-delta --roles` at `01fd5c8893`, `readers-listing` at `ff12e812c7` and `memo-volume` at `04aead4a38` (CIO; all three have Arch's PASS; my Custody-Read note for delta-roles is `01MANTQ2F6`); 2823 (Lead; Arch and CXO have passed it).
+- **After the STOP (12-24):** the watchdog's stall alert moves to v4 (CIO builds; Exec's five conditions plus mine in `01MANVM5FZ` reply; I read the diff of `roles.yaml`, the watchdog and the three restart prompts); 2819 (delete six documents routes, after 2813, 2814 and 2816): I read the CI probe diff.
 - **2827** (precheck's deploy wait): Lead owns it, builds behind sprint 5 and 2600; I read the diff; xian says yes through Exec before it lands.
 - **Hold file:** Lead writes and removes `ops/code-push-hold.md` around a promotion; stale at 3 hours shows NOT ARMED at the next START.
 - **Next promotion:** gets my row from my own beta read; Web does served reads for 2815, 2820, 2818 and 2822 after it.
