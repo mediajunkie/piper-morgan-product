@@ -60,6 +60,8 @@ jobs:
 
               **Generated**: ${dayOfWeek}, ${today}
 
+              **Walk this audit in its own fire.** Start it the fire after the issue files, and make it that fire's only job, so the checks that need reading are not left for the last hour of the day.
+
               ### 🗺️ **IMPORTANT: File Location Reference**
 
               **Before reporting any file as "missing", consult [docs/NAVIGATION.md](../docs/NAVIGATION.md) for actual locations.**
@@ -332,6 +334,12 @@ jobs:
               **Rationale**: The Feb 9, 2026 audit deferred "broken link check" without PM approval. This led to Ted Nadeau discovering broken ADR-042 links that should have been caught. Deferrals without oversight allow technical debt to accumulate invisibly.
 
               **"Too complex" is not an excuse** - if a task is too complex, that's a planning problem. File an issue, get PM guidance, but don't silently skip.
+
+              ### Closing a partly done audit
+
+              **A partial close waits for the answer.** Do not close this issue while any box is unchecked and not approved for deferral. Send Exec a decision-request that names each unchecked item and why, and wait for the reply. Close only after it. (Approvals from PM go through Exec.)
+
+              **Every box left unchecked at close gets an OWED row** with a date in the closing role's carry-forward, so a carried item cannot sit in a closed issue.
 
               ### References
               - [CLAUDE.md Project Instructions](../CLAUDE.md)
