@@ -2,25 +2,25 @@
 
 Hashes, run numbers and mail ids are from tool output in the session log `dev/2026/12/25/2026-12-25-0417-lead-code-log.md`. Older blocks were dropped at this rewrite; they are in the session logs of 12-21 to 12-25.
 
-## State at 2026-12-25 07:17 PST (written during the 06:46 fire's drain)
+## State at 2026-12-25 12:08 PST (written during the 09:46 fire's drain)
 
-- **Beta serves `40a08ae0bb`, 0.9.0.1, revision `b2651split`** (promotion run 51803709566, dispatched 07:00 PT on 12-25, served and healthy at 07:05). It carries issues 2818, 2822, 2823, 2828, 2831 and the counts script change (`8a47e028d5`).
-- **Waiting on Web's served reads** for 2818, 2822, 2823, 2828 (asked in 01MAPVSYH26448EQV32CE3YHZ5). Close each on the green Tests run and CXO's pass of the read. 2831: I asked HOST how to check it as served (same mail); my proposal is the served commit plus its tests, no key-shaped entry on beta.
-- **Code-push hold is off main** (`082d6e65cb`). Main is open.
-- **Issue 2821** complete on `lead/2821-undated-delete` (tip `90e955a363`, pushed): which line went, Arch's capped-page condition, the undated delete, the decline that names its line. Waiting: Arch on the delta (01MAPTY8P9YSC8KV7Y8R0ZYPQP), CXO on the decline lines (01MAPTYX5T1DRVPF354CAQMN5H). Lands as ONE squash with Arch-Review; then update the issue (PPM added two acceptance rows); then it needs a promotion and Web's reads (dated delete result, complete, undated delete: CXO's list).
-- **Issue 2830** on `lead/2830-clear-noun` (`164290f7a7`, pushed). Review asked of Arch and CXO: 01MAPVV32SZDR2GS10XRGTQWF6. Five pins moved through one constant, named in the commit.
-- **Issue 2829** (the wider "todo" sweep) being built in `../lead-2730` on `lead/2829-todo-words`, uncommitted when this was written: 47 Python strings and 6 page lines changed, a whole-tree pin test with 55 named exceptions. Next: update the tests that assert the old words and name them, the rendered list to CXO before it lands, the census on the issue with its denominator, review to Arch.
-- **Counts test stand-ins** landed (`27dbff7780`, Arch's ask).
-- **Migration `c2813docrec`** (2813 with 2814): one commit `10762a6a93` on `lead/migration-c2813docrec-c`, draft pull request 2832 green. Arch-Review 01MANMMGE31JJJTW31RSD5SHRH, Custody-Read 01MANMHF2FD99FG2S5ES7JPFXS. **Waits for xian's day (Mon 12-28 or Tue 12-29) through Exec.** That morning: land the same commit, recipe 14 on Amber, "ready" mail, precheck with `MIGRATION_APPROVED=yes`, `SNAPSHOT_ID`, `SNAPSHOT_CREATED_AT`, dispatch within 30 minutes of the snapshot.
-- **The machine's `python3` is 3.15.3 with no `yaml`** (since the morning of 12-25). `scripts/main-ci-status.sh` and `scripts/promote_precheck.sh` read "could not measure" under it. Until CIO and Pard fix it, run both with `PATH=<lead worktree>/venv/bin:$PATH`. Told CIO and HOST: 01MAPV1J6J3GNSVRDW7YSGQ690.
-- **Paid runs:** none authorised. Any run needs PLANNED, HOST's GO, COST, then ACTUAL.
+- **Beta serves `59ffbfee68`, 0.9.0.1, revision `c2813docrec`** (promotion run 51833669147 on 12-25, after xian's snapshot). The documents migration is served. **2813 and 2814 are closed** on HOST's full pass of the counts comparison.
+- **On main, not yet on beta: issues 2821, 2830, 2829, 2836** (landed as four squashes). Promotion waits for a green Tests run on `b9618a3f1f` or later (run 51835241675 was in progress when this was written). Then: precheck read whole, inbox re-read, dispatch in its own call, dispatch and served notes to HOST, ask Web for served reads (CXO names the turns). "Landed, not served" comments are on all four issues.
+- **Issue 2839 with 2840** on `lead/2839-document-name`, tip `4693491705`, pushed. CXO words PASS (01MAQC7909BGYG97SR3M2306YZ); PPM and CXO: no alias for the old `artifact-<id>` name. **Waiting on Arch-Review at that tip** (asked 01MAQCNCQ2Q25NM1AN1JHGW78X). Land as one squash with both review ids; if it lands before the promotion, one promotion carries it. **2818 closes** after 2836 and 2839 are served and Web re-reads the page.
+- **Issue 2816** (the document delete service) in build in `../lead-2696` on `lead/2816-document-delete`, uncommitted when this was written: `services/repositories/document_delete.py`, `document_chunk_index.py`, the three call sites, the erase script's shared-base-id condition, `tests/unit/services/repositories/test_document_delete_2816.py`. 11 fail-once breaks each caught. **Asked Arch** about the premise (two rows can't hold one base id; 01MAQC2M5SCVWS0H633V2K90CD). **HOST's custody conditions** (01MAQC4XDRTFDHR5BVNGXJ5RS1): fail closed, comment on the pin, erase keeps its counts-only dry run; HOST reads the diff whole before it lands. Still to do in it: the ingest chain's chunk ids from the row's own id, written record first (the issue's "what this builds"; decide whether it is its own commit).
+- **Issue 2835** (clear by name says cleared, row unchanged): stateless router trace run, all three phrases CLARIFY 6 of 6 (comment on the issue). The answering path is still unnamed. Next is one traced turn with state: a new PLANNED to HOST first. 2823 stays open on it.
+- **Code-push hold is off main.** Main is open.
+- **Paid runs:** none pending. The Haiku 5.5 re-recording and the 2835 trace are both closed and matched to the ledger by HOST. Any run needs PLANNED, HOST's GO, then COST in its own mail.
+- **Bare `python3` works again** (issue 2833); no PATH workaround.
+- **2828:** the count lines (`I've added {count} to-dos`) are unread on beta; tell CXO which turn makes one, or that none is reachable.
+- **2806 row 4:** build after sprint 5 work (learn-a-pattern lead line from CXO 01MAQ4G3WCYJDN48235F9MB04F; a draft ask reaches a draft).
 - **The v0.9.0.1 tag push is xian's own hand.** Nothing for Lead.
 - **2764 local Slack read:** blocked, no seat has a test Slack workspace; clears: xian through Exec.
-- **Counts from xian's beta run stay in private mail only** (HOST's rule): no number in a log, issue, comment or commit.
+- **Counts from xian's beta runs stay in private mail only** (HOST's rule): no number in a log, issue, comment or commit.
 
 ## Next, in PPM's order
 
-After 2829: 2816 and D2 (2554) on a branch while the migration waits; 2827 (precheck deploy row; HOST's read and xian's yes through Exec before landing); 2819 (delete the six documents routes; after 2813, 2814 and 2816; skill `delete-module-safely`); 2807; 2808; 2812; choices 4 (2810) and 2 (2809); 2811's arms (rule 7; no paid call is authorised).
+2816, then D2 (2554); 2837 (toast words for a missing to-do); the router-path delete decline unified to CXO's line, as its own small change; 2827 (precheck deploy row; HOST's read and xian's yes through Exec before landing); 2819 (delete the six documents routes, after 2816; skill `delete-module-safely`); 2807; 2808; 2812; 2810; 2809; 2811 arms (rule 7); 2838 with the next paid router run.
 
 ## Criteria line (step 2b)
 
@@ -28,10 +28,10 @@ After 2829: 2816 and D2 (2554) on a branch while the migration waits; 2827 (prec
 
 ## Trees
 
-- `../lead-2730`: on `lead/2829-todo-words`, uncommitted work. Also holds `lead/2830-clear-noun`, `lead/counts-test-stand-ins` (landed).
-- `../lead-2732`: on `lead/2821-undated-delete` at `90e955a363`, clean.
-- `../lead-2696`: on `lead/migration-c2813docrec-c` at `10762a6a93`. **Keep as is** until the migration lands. Suite 2's database is at `b2651split`.
-- Scratch (not in the repo, may be cleared): `/private/tmp/claude-501/s/864106691684/scratchpad/`; issue 2829's scan and lists are in its `w2829/` folder.
+- `../lead-2730`: on `lead/2839-document-name` at `4693491705`, clean, pushed.
+- `../lead-2732`: on `lead/land-1225` (landed), clean. Free.
+- `../lead-2696`: on `lead/2816-document-delete`, work in progress.
+- Scratch (not in the repo, may be cleared): `/private/tmp/claude-501/s/864106691684/scratchpad/`.
 
 ## Rules I slipped on (re-read before acting)
 
@@ -41,3 +41,4 @@ After 2829: 2816 and D2 (2554) on a branch while the migration waits; 2827 (prec
 - A stacked branch conflicts when its base lands as a squash: cherry-pick the top commit onto main's tip instead of merging.
 - A first census with a loose pattern missed strings ending in a full stop; the pin's stricter scan found them. Run the pin's own scan as the census.
 - No realistic made-up full name in a test (Arch, 12-25): use a plain stand-in.
+- Before naming test directories in a pytest call, check each exists: a missing one makes pytest exit 4 with nothing run (twice on 12-25).
