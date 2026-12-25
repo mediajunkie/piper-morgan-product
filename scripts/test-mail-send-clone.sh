@@ -30,7 +30,7 @@ no(){ echo "  ❌ $1"; FAIL=$((FAIL+1)); }
 on(){ git -C "$1" fetch -q origin 2>/dev/null; git -C "$1" cat-file -e "origin/main:$2" 2>/dev/null; }
 
 # ---- SRC origin (no mailboxes/, as after cutover) and one seat worktree ----
-SRC_ORIGIN="$T/src.git"; git init --bare -q "$SRC_ORIGIN"
+SRC_ORIGIN="$T/src.git"; git init --bare -q -b main "$SRC_ORIGIN"
 git clone -q "$SRC_ORIGIN" "$T/seed-src" 2>/dev/null
 printf 'mailboxes/\n' > "$T/seed-src/.gitignore"; printf 'code\n' > "$T/seed-src/README.md"
 git -C "$T/seed-src" add .gitignore README.md; git -C "$T/seed-src" commit -qm seed; git -C "$T/seed-src" push -q origin HEAD:main
@@ -43,7 +43,7 @@ seat(){
 }
 
 # ---- MAIL origin (the private repo) and the one shared clone ----
-MAIL_ORIGIN="$T/mail.git"; git init --bare -q "$MAIL_ORIGIN"
+MAIL_ORIGIN="$T/mail.git"; git init --bare -q -b main "$MAIL_ORIGIN"
 git clone -q "$MAIL_ORIGIN" "$T/seed-mail" 2>/dev/null
 mkdir -p "$T/seed-mail/mailboxes/cxo/inbox"; printf 'old\n' > "$T/seed-mail/mailboxes/cxo/inbox/taken.md"
 git -C "$T/seed-mail" add mailboxes; git -C "$T/seed-mail" commit -qm seed; git -C "$T/seed-mail" push -q origin HEAD:main

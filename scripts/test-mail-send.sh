@@ -23,7 +23,7 @@ onmain(){ git -C "$1" cat-file -e "origin/main:$2" 2>/dev/null; }   # path exist
 gone(){ ! git -C "$1" cat-file -e "origin/main:$2" 2>/dev/null; }   # path absent on origin/main?
 
 # ---- origin + seed ----
-ORIGIN="$T/origin.git"; git init --bare -q "$ORIGIN"
+ORIGIN="$T/origin.git"; git init --bare -q -b main "$ORIGIN"
 SEED="$T/seed"; git clone -q "$ORIGIN" "$SEED"
 mkdir -p "$SEED"/mailboxes/{cio,cxo,lead}/inbox "$SEED"/mailboxes/lead/read
 printf 'x\n' > "$SEED/mailboxes/lead/inbox/memo-existing.md"   # a pre-existing inbox memo (for the move test)
