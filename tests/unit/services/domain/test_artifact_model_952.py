@@ -1,7 +1,7 @@
 """#952 ARTIFACT-MODEL — Phase 1: the Artifact unifying-lens + lossless round-trip.
 
 Verifies the Arch-ratified invariant `X == to_X(from_X(X))` for each origin type
-(Document / UploadedFile / SurfaceableInsight) — Artifact projects each without
+(UploadedFile / SurfaceableInsight; the Document projection was deleted in issue 2815) — Artifact projects each without
 flattening (type-specific fields ride verbatim in payload). Pure domain tests.
 """
 
@@ -10,44 +10,11 @@ from datetime import datetime
 from services.domain.models import (
     Artifact,
     ArtifactSourceType,
-    Document,
     UploadedFile,
 )
 from services.mux.composting_models import create_insight_learning
 from services.mux.composting_pipeline import SurfaceableInsight
 from services.mux.lifecycle import LifecycleState
-
-
-class TestDocumentRoundTrip:
-    def _doc(self) -> Document:
-        return Document(
-            id="doc-1",
-            title="Design notes",
-            content="The body of the doc.",
-            document_type="decision",
-            tags=["arch", "mux"],
-            topics=["artifact"],
-            decisions=["use the lens"],
-            file_path="/tmp/x.md",
-            file_size=42,
-            mime_type="text/markdown",
-            summary="a summary",
-            key_findings=["finding 1"],
-            analysis_metadata={"k": "v"},
-            created_at=datetime(2026, 6, 9, 10, 0, 0),
-            updated_at=datetime(2026, 6, 9, 11, 0, 0),
-            last_accessed=datetime(2026, 6, 9, 12, 0, 0),
-        )
-
-    def test_lossless_round_trip(self):
-        doc = self._doc()
-        assert Artifact.from_document(doc).to_document() == doc
-
-    def test_source_type_and_content_projected(self):
-        art = Artifact.from_document(self._doc())
-        assert art.source_type == ArtifactSourceType.DOCUMENT
-        assert art.content == "The body of the doc."
-        assert art.payload["title"] == "Design notes"
 
 
 class TestUploadedFileRoundTrip:

@@ -5,13 +5,8 @@ Extracted from main.py to maintain proper abstraction layers
 
 import json
 import logging
-import os
-import shutil
-import tempfile
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
-
-from fastapi import UploadFile
 
 from services.database.session_factory import AsyncSessionFactory
 from services.intent_service.temporal_utils import parse_relative_date
@@ -37,65 +32,6 @@ class DocumentService:
         self.ingester = ingester if ingester is not None else get_ingester()
         self._session_scope = session_scope or AsyncSessionFactory.session_scope
 
-    async def upload_pdf(
-        self,
-        file: UploadFile,
-        metadata: Dict[str, Any],
-        owner_id: Any = None,
-        is_global_pm_domain: bool = False,
-    ) -> Dict[str, Any]:
-        """
-        Handle PDF upload (web/UploadFile path) with proper file management.
-
-        #1238 (ADR-071 P2): writes the relational anchor row (owner_id +
-        is_global_pm_domain) after ChromaDB ingest. Defaults are safe — a web
-        upload is a user's private doc (owner-scoped, not global) unless the
-        caller explicitly opts into the PM-domain by passing is_global_pm_domain=True.
-
-        Args:
-            file: Uploaded PDF file
-            metadata: Document metadata (title, author, domain, etc.)
-            owner_id: provenance principal (users.id); None = unknown (m-40 graceful)
-            is_global_pm_domain: D1 exemption — readable by any principal when True
-        """
-        # Validate file type
-        if not file.filename.lower().endswith(".pdf"):
-            raise ValueError("Only PDF files are currently supported")
-
-        # Create temporary file
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
-            try:
-                # Copy uploaded file to temp location
-                shutil.copyfileobj(file.file, tmp_file)
-                tmp_file_path = tmp_file.name
-
-                logger.info(
-                    f"Processing document: {file.filename} into domain: {metadata.get('knowledge_domain')}"
-                )
-
-                # Ingest into ChromaDB + write the relational anchor row
-                result = await self._ingest_and_anchor(
-                    tmp_file_path,
-                    metadata,
-                    owner_id=owner_id,
-                    is_global_pm_domain=is_global_pm_domain,
-                    source=file.filename,
-                )
-
-                return {
-                    "status": "success",
-                    "message": f"Document '{metadata.get('title', file.filename)}' successfully processed",
-                    "details": result,
-                }
-
-            except Exception as e:
-                logger.error(f"Document upload failed: {e}")
-                raise
-            finally:
-                # Always clean up temp file
-                if os.path.exists(tmp_file_path):
-                    os.unlink(tmp_file_path)
-
     async def ingest_path(
         self,
         file_path: str,
@@ -104,12 +40,14 @@ class DocumentService:
         is_global_pm_domain: bool = False,
     ) -> Dict[str, Any]:
         """
-        Path-based ingest for the CLI (the operator already has a real file path).
+        Path-based ingest: the caller already has a real file path.
 
-        Replaces the previous CLI call to ``upload_pdf(file_path, ...)`` which passed
-        a string to an ``UploadFile``-typed method (a no-op/crash). #1238 also writes
-        the relational anchor row. CLI-ingested docs are PM-domain knowledge base, so
-        the CLI passes ``is_global_pm_domain=True`` + the configured-PM ``owner_id``.
+        No caller since issue 2564 deleted the operator CLI (2026-12-12). D3b (issue 2555) calls it;
+        kept until then under issue 2815's dated trigger.
+
+        Written for the operator CLI, which passed ``is_global_pm_domain=True`` and the
+        configured-PM ``owner_id`` (CLI-ingested docs were PM-domain knowledge base).
+        #1238 also writes the relational anchor row.
         """
         if not file_path.lower().endswith(".pdf"):
             raise ValueError("Only PDF files are currently supported")
@@ -134,7 +72,11 @@ class DocumentService:
         is_global_pm_domain: bool = False,
         source: Any = None,
     ) -> Dict[str, Any]:
-        """Ingest into ChromaDB, then write the relational anchor row (#1238)."""
+        """Ingest into ChromaDB, then write the relational anchor row (#1238).
+
+        No caller since issue 2564 deleted the operator CLI (2026-12-12). D3b (issue 2555) calls it;
+        kept until then under issue 2815's dated trigger.
+        """
         result = await self.ingester.ingest_pdf(
             file_path,
             metadata,

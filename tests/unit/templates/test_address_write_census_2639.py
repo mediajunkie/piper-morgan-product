@@ -48,7 +48,6 @@ WRITES: dict[str, tuple[int, str]] = {
         "each page's own breadcrumb list, written in that page's template",
     ),
     "templates/components/command_palette.html": (19, "fixed paths in the file's command list"),
-    "templates/components/document_window.html": (1, "a fixed API path with the file's id in it"),
     "templates/components/empty-state.html": (
         2,
         "the including template sets both addresses; today each is a fixed path or unset",
@@ -61,7 +60,6 @@ WRITES: dict[str, tuple[int, str]] = {
         1,
         "the page's own sign-in address: a fixed path with this page's path encoded as next",
     ),
-    "templates/documents.html": (1, "a fixed API path with the document's id in it"),
     "templates/files.html": (
         2,
         "an object address the page made from a downloaded blob; a fixed API path with an id",
@@ -151,7 +149,7 @@ def test_the_count_per_file_is_exact():
 
 
 def test_the_census_is_not_empty_and_every_reason_says_something():
-    assert sum(n for n, _ in WRITES.values()) == 67
+    assert sum(n for n, _ in WRITES.values()) == 65
     assert all(len(reason) > 12 for _, reason in WRITES.values())
     assert sum(_counts().values()) > 50, "the pattern stopped matching; the census measures nothing"
 
