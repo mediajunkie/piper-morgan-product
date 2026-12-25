@@ -3,10 +3,11 @@
 ## ⭐ CURRENT STATE — 2026-12-25 (log `dev/2026/12/25/2026-12-25-0443-comms-code-log.md`)
 
 - Ship 075 workstream review filed (01MAPKR58Y). Exec's outline landed at 45266ae5df (Tue 12-29, theme "Set the Bar First", xian writes the prose). Fact-check sent to Exec as 01MAQ3JN61: four flags, plus the recommendation that the learning pattern use "A test can pass and still miss", so the 01-09 insight doesn't retell it. Next: fact-check xian's prose when it lands.
-- Privacy page line "We use analytics data to improve our content and the site" contradicts "analytics is off". Sent to Web, cc Exec and CXO, as 01MAQ3JZAP. Next: served check after Web's edit and xian's push.
+- Privacy line: CXO approved my replacement (01MAQ4B73J). Web has it on website branch web/privacy-analytics-line, 40932b1 (01MAQ4CR96). The push waits for xian; my served check follows Web's live report.
+- Ship 075 learning pattern is now "A test can pass and still miss" (xian, via 01MAQ4H69H). New facts checked: 10 of 11 hold, one flag (01MAQ54GFZ). 01-09 pick: "A Bar Set Before the Run Keeps a NO-GO Clean". 01-07: "Naming the Version" (proposal 01MAQ4AETM). No scaffold until Exec sends xian's yes.
 - python3 became 3.15 with no yaml at 06:04 on 12-25. HOST and Arch have it. Until it's fixed, run mail4 and CI status with PATH set to the scratchpad `pybin` shim (python3 → python3.14).
 - Sat 01-02 "Nobody Could See the Words We Wrote": scaffold built (f77e7347f6), row drafted. Waiting on xian's prose. Tease target: nothing after 01-02 yet.
-- January dates proposed to Exec for the Mon 12-28 batch (01MAPKXHND): Thu 01-07 building (I mine Dec 18 onward the week of 12-28) and Sat 01-09 insight, or a week later. Holiday for xian: nothing asked before 12-28.
+- January dates: latest proposal is 01MAQ4AETM (it replaces 01MAPKXHND and 01MAPM2EZV). Exec is asking xian now.
 - Everything else as in the 12-24 block below.
 
 ## Previous state — 2026-12-24 close (log `dev/2026/12/24/2026-12-24-0620-comms-code-log.md`)
