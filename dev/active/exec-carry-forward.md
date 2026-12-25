@@ -18,6 +18,7 @@
 - **python3 fix (2833):** xian's yes given; Arch and HOST passed; Pard installs only after "served", through CIO. Until then use `/opt/homebrew/bin/python3.14`. Mail wakes reached me again from 09:28.
 - **Ship #075:** discussed 12-25. Theme "Set the Bar First", pattern "A test can pass and still miss", Tue 12-29. Outline: `docs/public/comms/drafts/weekly-ship-075-draft-2026-12-25.md`. xian writes; then Comms fact-checks on xian's go.
 - **Asked 13:08, waiting on xian (no rush):** PPM placed 2831, 2835, 2836, 2837, 2839, 2840, 2841, 2842 in sprint 5 as "no goal" (01MAQGE9J8): fine, or should new follow-ups wait in the backlog? Then tell PPM.
+- **2827 (01MAQH7XE8):** ask xian yes or no once HOST and Arch have both read it: may the promotion precheck pass over a staging deploy that changes nothing in the image or under Tests? Lead recommends yes. Lead holds the landing for the answer.
 - **Answered 12-25:** January dates yes (Comms told); CITATIONS.md keeps its names (Docs told). Documents update served on beta 59ffbfee68, counts total passes, HOST confirming the by-kind split; v0.9.0.1 released; heading fix and privacy line live; python3 fixed (2833 closed).
 - **To ask after the update:** Docs' 17 unchecked audit boxes (01MAQ4X8TT): drop six note-only boxes, move two to CIO, drop one obsolete folder, five README checks on 12-28. The workflow patch waits for the hold, HOST and Arch.
 - **Haiku:** yes, up to $1, Lead makes the calls after the update, HOST's GO carries (run cap $0.05).
