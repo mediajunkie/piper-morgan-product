@@ -38,6 +38,20 @@ def test_the_documents_count_is_the_bare_table_count():
     assert dict(QUERIES)["documents.rows"] == "SELECT count(*) FROM documents"
 
 
+def test_the_three_counts_the_documents_backfill_is_read_against():
+    """Exec, Arch and HOST, 12-25 (issues 2813, 2814): bare counts of uploads and saved
+    outputs, and the saved outputs migration c2813docrec skips, by the migration's own
+    condition (its COUNT_SKIPPED_SAVED_OUTPUTS: an owner text that is no user's id). No
+    column but the two ids in the condition is named, and nothing is selected but a count."""
+    queries = dict(QUERIES)
+    assert queries["uploaded_files.rows"] == "SELECT count(*) FROM uploaded_files"
+    assert queries["artifacts.rows"] == "SELECT count(*) FROM artifacts"
+    assert queries["artifacts.owner_not_a_user"] == (
+        "SELECT count(*) FROM artifacts a WHERE NOT EXISTS "
+        "(SELECT 1 FROM users u WHERE u.id::text = a.owner_id)"
+    )
+
+
 def test_file_marker_counts_by_stored_path(tmp_path):
     enc = tmp_path / "enc.bin"
     enc.write_bytes(MARKER.encode() + b"ciphertext")

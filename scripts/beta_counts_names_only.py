@@ -37,6 +37,12 @@ Counts:
   this process by the function registration itself uses, so the count and the refusal cannot
   disagree. No name is printed or kept past the loop. Every row ever stored, not a window.
 
+- ``uploaded_files.rows``, ``artifacts.rows`` and ``artifacts.owner_not_a_user`` (Exec, 12-25,
+  issues 2813 and 2814): how many uploads and saved outputs there are, and how many saved
+  outputs have an owner that is no row in ``users``. Migration c2813docrec adds one document
+  record per upload and one per saved output whose owner is a user, and logs those numbers;
+  these three, taken before the snapshot, are what its log is read against. A table and a
+  number; no id, owner, name or path is selected.
 - ``account_spend_split.rows`` (HOST, 12-12, issue 2651): how many rows the split of the spend
   count holds. An account keeps the rows of its last day of use only (earlier days go when it
   next spends), one row per provider and model, so this can exceed ``users.rows``. The table
@@ -181,6 +187,19 @@ QUERIES = [
     # HOST, 12-24 (issue 2553, the documents census): the number of index anchor rows, and
     # nothing about any of them. It says whether the pre-12-12 rows' backfill is real work.
     ("documents.rows", "SELECT count(*) FROM documents"),
+    # Exec, Arch and HOST, 12-25 (issues 2813 and 2814): the three numbers migration
+    # c2813docrec's backfill is read against, taken before the snapshot. It adds one record
+    # per upload and one per saved output whose owner is a user; the third count is the saved
+    # outputs it skips, by the migration's own condition. Numbers only: no id, owner, name or
+    # path is selected. (``uploaded_files.encrypted`` and ``.plain`` below count only uploads
+    # that have a stored path.)
+    ("uploaded_files.rows", "SELECT count(*) FROM uploaded_files"),
+    ("artifacts.rows", "SELECT count(*) FROM artifacts"),
+    (
+        "artifacts.owner_not_a_user",
+        "SELECT count(*) FROM artifacts a WHERE NOT EXISTS "
+        "(SELECT 1 FROM users u WHERE u.id::text = a.owner_id)",
+    ),
     ("account_spend_split.rows", "SELECT count(*) FROM account_spend_split"),
     # HOST, 12-13: the number of accounts, to read the split's row count against.
     ("users.rows", "SELECT count(*) FROM users"),
