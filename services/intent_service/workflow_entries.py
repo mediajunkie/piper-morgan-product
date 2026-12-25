@@ -1558,7 +1558,7 @@ async def run_summarize_document_workflow(
             )
         except FileNotFoundError:
             return _result(
-                "I found a reference to an uploaded file but couldn't access "
+                "I found a reference to a document you uploaded but couldn't access "
                 "its content anymore — it may have been removed. Try "
                 "re-uploading it.",
                 success=False,
