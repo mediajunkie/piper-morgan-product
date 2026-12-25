@@ -100,7 +100,7 @@ CHOOSE_AT_LEAST_ONE_FILE_LINE = "Choose at least one file."
 TOO_MANY_TO_DOWNLOAD_LINE = "You can download up to 50 files at a time."
 CANT_DOWNLOAD_FILE_LINE = "You can't download that file."
 CANT_VIEW_FILE_LINE = "You can't view that file."
-FILE_NO_LONGER_AVAILABLE_LINE = "This file is no longer available. Please upload it again."
+FILE_NO_LONGER_AVAILABLE_LINE = "This document is no longer available. Please upload it again."
 
 
 @router.post("/upload")
@@ -310,7 +310,7 @@ async def upload_file(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to upload file",
+            detail="I couldn't upload that document.",
         )
 
 
@@ -418,7 +418,7 @@ async def list_files(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to list files",
+            detail="I couldn't list your documents.",
         )
 
 
@@ -464,7 +464,7 @@ async def get_file(
             if not file:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"File not found: {file_id}",
+                    detail="I couldn't find that document.",
                 )
 
         # Format response
@@ -499,7 +499,7 @@ async def get_file(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to retrieve file",
+            detail="I couldn't open that document.",
         )
 
 
@@ -539,7 +539,7 @@ async def delete_file(
             if not file:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"File not found: {file_id}",
+                    detail="I couldn't find that document.",
                 )
 
             # Delete from storage
@@ -594,7 +594,7 @@ async def delete_file(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to delete file",
+            detail="I couldn't delete that document.",
         )
 
 
@@ -644,7 +644,7 @@ async def download_file(
             if not file:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"File not found: {file_id}",
+                    detail="I couldn't find that document.",
                 )
 
             # Check permissions: only owner or admin can download
@@ -705,7 +705,7 @@ async def download_file(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to download file",
+            detail="I couldn't download that document.",
         )
 
 
@@ -739,7 +739,7 @@ async def preview_file(file_id: str, request: Request):
             if not file:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"File not found: {file_id}",
+                    detail="I couldn't find that document.",
                 )
             if not is_admin and file.owner_id != user_id:
                 raise UserFacingHTTPException(
@@ -802,7 +802,7 @@ async def preview_file(file_id: str, request: Request):
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to preview file",
+            detail="I couldn't preview that document.",
         )
 
 

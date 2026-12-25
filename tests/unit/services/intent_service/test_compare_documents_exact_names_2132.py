@@ -26,7 +26,7 @@ from services.shared_types import EffectClass, IntentCategory, Outwardness
 
 _USER = "3f7b8a52-2132-4b00-9e00-000000002132"
 CXO_COMPARE_LINE = (
-    "I need two documents to compare. Name two uploaded files, or paste the text of both here."
+    "I need two documents to compare. Name two you've uploaded, or paste the text of both here."
 )
 _HELD = "services.intent_service.document_handlers.resolve_held_files"
 _COMPARE = "services.intent_service.document_handlers.handle_compare_documents"
@@ -101,7 +101,9 @@ class TestWorkflow:
             "Compare spec-v1.md and spec-v2.md", _USER, "compare_documents", exact_only=True
         )
         compare.assert_awaited_once_with(["a", "b"], user_id=_USER)
-        assert result.message.startswith("I compared 'spec-v1.md', 'spec-v2.md' from your files.")
+        assert result.message.startswith(
+            "I compared 'spec-v1.md', 'spec-v2.md' from your documents."
+        )
 
     @pytest.mark.asyncio
     async def test_a_failed_file_read_is_not_reported_as_no_documents(self):

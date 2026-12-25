@@ -378,7 +378,7 @@
         });
         if (!resp.ok) throw new Error(`save failed (${resp.status})`);
         await resp.json();
-        btn.textContent = '✓ Saved to your files';
+        btn.textContent = '✓ Saved to your documents';
         btn.classList.add('saved');
         if (typeof ToastMessages !== 'undefined') {
           ToastMessages.success('file_saved');

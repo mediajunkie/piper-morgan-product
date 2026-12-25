@@ -51,7 +51,7 @@ RAIL_READ_SOURCES: Dict[str, Tuple[str, str]] = {
     "changes_query": ("your recent activity", "what changed"),
     "check_completion_status": ("your completed work", "when it was finished"),
     "clear_todos": ("your tasks and reminders", "which ones would be cleared"),
-    "compare_documents": ("your uploaded files", "how those documents compare"),
+    "compare_documents": ("your uploaded documents", "how those documents compare"),
     "explain_trust": ("our history together", "how much I can do on my own yet"),
     "explain_suggestion": ("our earlier conversation", "why I suggested that"),
     "generate_report": ("your GitHub activity", "what the report would show"),
@@ -91,7 +91,7 @@ RAIL_READ_SOURCES: Dict[str, Tuple[str, str]] = {
     "shipped_this_week": ("your GitHub activity", "what shipped this week"),
     "show_standup": ("your connected tools", "what goes in your standup"),
     "stale_prs": ("your GitHub pull requests", "which ones need review"),
-    "summarize_document": ("your uploaded files", "what that document says"),
+    "summarize_document": ("your uploaded documents", "what that document says"),
     "week_calendar": ("your calendar", "what your week looks like"),
     "write_stakeholder_update": ("your project progress", "what the update should report"),
 }
