@@ -187,6 +187,41 @@ async def test_the_count_helper_stands_aside_without_a_date_or_a_row_left(handle
     )
 
 
+class _CappedPage(list):
+    """A page of rows that says more matched than it holds, as ``TodoPage`` does."""
+
+    capped = True
+
+
+@pytest.mark.asyncio
+async def test_a_capped_page_gives_no_count_and_the_plain_result_stands(
+    handlers, store, service, rows
+):
+    """Arch's condition: a count read from a capped page can be short, so none is said."""
+    listed = service.list_todos
+
+    async def _capped(*args, **kwargs):
+        return _CappedPage(await listed(*args, **kwargs))
+
+    user = UUID(h._USER)
+    result = handlers._one_row_shared_title_delete_result
+    assert await result(_FERRET, "Dec 24", "todo", user) is not None  # an uncapped read counts
+    service.list_todos = _capped
+    assert await result(_FERRET, "Dec 24", "todo", user) is None
+    service.list_todos = listed
+    number = await _line_of(handlers, rows[0], rows)
+    await h._delete(handlers, store, number)
+
+    async def _capped_after_the_delete(*args, **kwargs):
+        page = await listed(*args, **kwargs)
+        return _CappedPage(page) if service.deleted_ids else page
+
+    service.list_todos = _capped_after_the_delete
+    done, _ = await h._say_yes_to_delete(handlers, store)
+    assert service.deleted_ids == [rows[0].id]
+    assert done == 'Deleted the to-do "quill the ferret".'
+
+
 # ── complete: from the list's number, and from the pick ──
 
 

@@ -3663,13 +3663,18 @@ class TodoIntentHandlers:
         """Issue 2821 (CXO): the result line after a ONE-row line was deleted, when its
         question said its date (``due``) because another line shares the title: the
         count is of open rows with that title, read now. None when the question carried
-        no date, the read fails, or none is left: the caller's own words stand."""
+        no date, the read fails, the page read is capped (more rows matched than it
+        holds), or none is left: the caller's own words stand."""
         if not due:
             return None
         try:
             rows = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
         except Exception as e:  # silent-ok: logged by type; the caller's own result line stands
             logger.warning("one_row_delete_count_failed", error_type=type(e).__name__)
+            return None
+        if getattr(rows, "capped", False):
+            # Arch (01MAPRDWE5SJDA45YZCM7EJ523): a capped page holds only part of the
+            # list, so a count from it can be short. Say no number: the old line stands.
             return None
         left = sum(1 for t in rows or [] if getattr(t, "text", None) == title)
         if left < 1:
