@@ -23,15 +23,19 @@ no saved key; the two lines word for word; no value in any line; the copy's thre
 """
 
 import inspect
-import secrets
 from unittest.mock import MagicMock, patch
 
 import pytest
 
+from tests.utils.made_up_credentials import GOOD_ANTHROPIC_KEY
 from web.api.routes import setup
 
 BAD = "not-a-real-key"
-WELL_FORMED = "sk-ant-api03-" + secrets.token_urlsafe(71)[:95]
+# A fixed made-up key that passes the real validator (checked by
+# tests/unit/utils/test_made_up_credentials.py). It was a random draw until 2026-12-25:
+# a random body spells one of the validator's weak patterns ("test", "demo") roughly
+# once in several thousand draws, and such a draw failed three tests here in one run on main.
+WELL_FORMED = GOOD_ANTHROPIC_KEY
 KEYCHAIN = "services.infrastructure.keychain_service.KeychainService"
 
 
