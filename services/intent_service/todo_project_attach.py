@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import string
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import structlog
 
@@ -338,6 +338,8 @@ def _pick_record(
     titles: List[str],
     priority: str,
     original_message: str,
+    due: Optional[str] = None,
+    this_year: Optional[int] = None,
 ) -> Dict[str, Any]:
     names = [m.name for m in projects]
     return {
@@ -357,6 +359,10 @@ def _pick_record(
             "question": question,
             "titles": list(titles),
             "priority": priority,
+            # Issue 2820: the due date read when the question was asked (ISO text,
+            # with the year on the person's clock), or None. The answer writes it.
+            "due": due,
+            "this_year": this_year,
             "original_message": original_message,
             "summary": "pick which project to add the todo to",
         },
@@ -370,13 +376,23 @@ def build_pick_offer(
     titles: List[str],
     priority: str,
     original_message: str,
+    due: Optional[str] = None,
+    this_year: Optional[int] = None,
 ) -> Dict[str, Any]:
     """The #846 record for SEVERAL matches: the matched projects (ids and names in
     the order the question numbers them) and the todo titles, all bound at ask
     time. Answered by number."""
     question = render_several([m.label for m in matches], titles)
     return _pick_record(
-        question, ANSWER_NUMBER, principal, matches, titles, priority, original_message
+        question,
+        ANSWER_NUMBER,
+        principal,
+        matches,
+        titles,
+        priority,
+        original_message,
+        due,
+        this_year,
     )
 
 
@@ -387,18 +403,34 @@ def build_not_found_offer(
     titles: List[str],
     priority: str,
     original_message: str,
+    due: Optional[str] = None,
+    this_year: Optional[int] = None,
 ) -> Dict[str, Any]:
     """The #846 record for NO match on an account that has projects: EVERY active
     project (not only the five listed) and the todo titles, bound at ask time.
     Answered by a listed name, looked up as the first name was."""
     question = render_not_found(name, [m.name for m in projects])
     return _pick_record(
-        question, ANSWER_NAME, principal, projects, titles, priority, original_message
+        question,
+        ANSWER_NAME,
+        principal,
+        projects,
+        titles,
+        priority,
+        original_message,
+        due,
+        this_year,
     )
 
 
 def build_no_projects_offer(
-    principal: Optional[str], name: str, titles: List[str], priority: str, original_message: str
+    principal: Optional[str],
+    name: str,
+    titles: List[str],
+    priority: str,
+    original_message: str,
+    due: Optional[str] = None,
+    this_year: Optional[int] = None,
 ) -> Dict[str, Any]:
     """The #846 record for an account with NO projects: the titles bound at ask
     time. A yes writes them with no project; a no writes nothing."""
@@ -412,11 +444,23 @@ def build_no_projects_offer(
             "user_id": principal,
             "titles": list(titles),
             "priority": priority,
+            "due": due,
+            "this_year": this_year,
             "original_message": original_message,
             "summary": "add the todo without a project",
         },
         "decline_message": PICK_DECLINE_LINE,
     }
+
+
+def bound_due(payload: Dict[str, Any]) -> Tuple[Optional[Any], Optional[int]]:
+    """Issue 2820: the due date a project question bound when it was asked, and the
+    year on the person's clock then; ``(None, None)`` when it bound none. Nothing
+    reads a date again on the answer turn (the bound-value rule of issues 2304 and
+    2797), so the reader is the consent question's own."""
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+
+    return TodoIntentHandlers._bound_due_date(payload)
 
 
 _ANSWER_EDGE = " \t\n.!?\"'“”‘’"
@@ -514,6 +558,8 @@ async def handle_todo_project_pick_turn(
                 titles,
                 str(payload.get("priority") or "medium"),
                 str(payload.get("original_message") or ""),
+                payload.get("due"),
+                payload.get("this_year"),
             )
             if not arm_pick(intent_service, record, session_id, user_id):
                 return {"message": NOT_ARMED_LINE, "intent_data": intent_data}
@@ -539,8 +585,15 @@ async def handle_todo_project_pick_turn(
     if project is None:
         return {"message": PROJECT_GONE_LINE, "intent_data": intent_data}
     logger.info("todo_project_pick_bound", session_id=session_id, position=idx + 1)
+    due_date, this_year = bound_due(payload)
     reply = await intent_service.todo_handlers.create_titles_in_project(
-        titles, session_id, todo_user, str(payload.get("priority") or "medium"), project
+        titles,
+        session_id,
+        todo_user,
+        str(payload.get("priority") or "medium"),
+        project,
+        due_date=due_date,
+        this_year=this_year,
     )
     return {"message": reply, "intent_data": {**intent_data, "action": "create_todo"}}
 
@@ -629,7 +682,13 @@ async def run_create_todo_without_project_workflow(
             "intent_data": intent_data,
             "requires_clarification": False,
         }
+    due_date, this_year = bound_due(payload)
     reply = await intent_service.todo_handlers.create_titles_without_project(
-        titles, session_id, todo_user, str(payload.get("priority") or "medium")
+        titles,
+        session_id,
+        todo_user,
+        str(payload.get("priority") or "medium"),
+        due_date=due_date,
+        this_year=this_year,
     )
     return {"message": reply, "intent_data": intent_data, "requires_clarification": False}
