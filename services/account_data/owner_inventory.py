@@ -75,6 +75,18 @@ PLAN: Tuple[Step, ...] = (
     Step("conversations", _own("user_id", "owner_id"), why="no FK to users"),
     Step("standup_conversations", _own("user_id", "owner_id"), why="no FK to users"),
     Step("insights", _own("user_id", "owner_id"), why="no FK to users"),
+    # Issue 2813: a document's record links to its upload or saved output with RESTRICT,
+    # so the records go before ``artifacts`` (next) and ``uploaded_files`` (below). The
+    # person's records are found by owner, and also through the person's own saved
+    # outputs and uploads, so neither delete can be refused by a record this step missed.
+    Step(
+        "documents",
+        f"{_own('owner_id')} "
+        "OR artifact_id IN (SELECT id FROM artifacts WHERE owner_id::text = :uid) "
+        "OR uploaded_file_id IN (SELECT id FROM uploaded_files WHERE owner_id::text = :uid)",
+        why="owner FK has no ondelete; ChromaDB chunks cleared first; deleted before the "
+        "saved outputs and uploads its rows link to (RESTRICT)",
+    ),
     Step("artifacts", _own("owner_id"), why="no FK to users"),
     Step(
         "ethics_audit_log",
@@ -127,9 +139,6 @@ PLAN: Tuple[Step, ...] = (
     Step("projects", _own("owner_id")),
     Step("repositories", _own("owner_id"), why="owner FK has no ondelete"),
     # --- content stores (their outside-Postgres halves are cleared before this) ---
-    Step(
-        "documents", _own("owner_id"), why="owner FK has no ondelete; ChromaDB chunks cleared first"
-    ),
     Step(
         "uploaded_files", _own("owner_id"), why="files on disk removed first via the storage seam"
     ),
@@ -515,8 +524,18 @@ EXPORT: Dict[str, ExportDisposition] = {
     # --- content stores ---
     "documents": ExportDisposition(
         exported=True,
-        drop=(("chromadb_base_id", INTERNAL),),
-        note="the index chunks are derived from the uploads and are not exported",
+        drop=(
+            ("chromadb_base_id", INTERNAL),
+            ("content_sha256", INTERNAL),
+        ),
+        note="the index chunks are derived from the uploads and are not exported. Since "
+        "issue 2813 every upload and saved output has a row here, so an upload appears "
+        "twice in a bundle: as its uploaded_files row and as this record of it. The "
+        "record carries no name and no content of its own: source_kind, the link "
+        "(uploaded_file_id or artifact_id, ids the same bundle already holds), and for a "
+        "connector's document its connector, external_item_id and external_version, "
+        "which nothing writes yet. content_sha256 is a fingerprint of the file's bytes, "
+        "derived from the file the bundle carries, and is left out",
     ),
     "uploaded_files": ExportDisposition(
         exported=True,

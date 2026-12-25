@@ -77,8 +77,17 @@ async def test_user():
     # Cleanup - delete user and their uploaded files
     async with await db.get_session() as session:
         # Delete uploaded files first (foreign key constraint)
-        from sqlalchemy import delete, select
+        from sqlalchemy import delete, select, text
 
+        # Issue 2813: an upload's document record links to it with RESTRICT, so the
+        # records go before the uploads.
+        await session.execute(
+            text(
+                "DELETE FROM documents WHERE uploaded_file_id IN ("
+                "SELECT id FROM uploaded_files WHERE filename IN "
+                "('test_document.pdf', 'second_document.pdf'))"
+            )
+        )
         await session.execute(
             delete(UploadedFileDB).where(
                 UploadedFileDB.filename.in_(["test_document.pdf", "second_document.pdf"])
