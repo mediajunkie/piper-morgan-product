@@ -37,7 +37,7 @@ caption: ''
 
 **▸ Facts**
 - Updates to beta: 45, by day 5, 6, 8, 7, 5, 8, 6 (omnibus logs, HOST's rows 56 to 100). None changed the database. One more run failed on 12-21 and changed nothing.
-- Release 0.9.0.1: served on beta since 19:53 on 12-24. *Since the window (12-25): you pushed its tag, and the update test passed: a copy on 0.9.0.0 updated itself to 0.9.0.1 with its data intact.*
+- Release 0.9.0.1: served on beta since 19:53 on 12-24. *Since the window (12-25): you pushed its tag, and the update test passed: a copy on 0.9.0.0 updated itself to 0.9.0.1 with its data intact. The public release page went up at 11:06: https://github.com/mediajunkie/piper-morgan-product/releases/tag/v0.9.0.1*
 - Chat module (2580): 16,585 to 10,695 lines. Still open.
 - One event loop (2582): the ceiling on the old pattern went from 94 to 39. Still open.
 - Rollback (2577): needs one real rollback before it closes. Still open.
@@ -115,7 +115,7 @@ caption: ''
 
 **▸ Write about** (sprint 5, Fri 12-25 to Thu 01-07, sized for the holidays)
 - Goal 1: the faults testers hit on beta. The two named ones were fixed before the sprint began.
-- Goal 2: documents, the first two parts: one record for every upload and saved output, then deletion that follows the document. *Update this line on the day: the first part may already be live.*
+- Goal 2: documents, the first two parts: one record for every upload and saved output, then deletion that follows the document. *Since the window (12-25): the first part, one record for every upload and saved output, went live on beta, and the counts show every existing document was carried over. Deletion that follows the document is still to come.*
 - Goal 3: narrower permissions for the agents, and an inventory of the phone and tablet screens.
 - Behind those: the prompting tests.
 - Editorial: "Tested on the Boss" (Wed 12-30) and "Nobody Could See the Words We Wrote" (Sat 01-02, a working title).

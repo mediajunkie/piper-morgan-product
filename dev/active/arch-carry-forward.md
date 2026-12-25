@@ -91,3 +91,20 @@ MEM-CACHE · ADR-068 prep (gated on PPM naming a live sprint) · m-40/m-30 prove
   - 2833 design PASS (a) (01MAQ49JHM). Correction: main-ci-status exits 3 under bare 3.15, not 0.
   - Migration landed as 138264c800, matching the reviewed commit (01MAQ4H2Q0).
   - Pending: beta reads alembic c2813docrec after served; HOST's counts word; validate the 2821, 2830 and 2829 landings; read 2835's traced path.
+
+## 12-25 12:27 WORK
+- **Held sends (xian):** four replies are drafted in the session scratch but not sent, because the permission classifier refused `mail4.py send`:
+  - r2839.md: 2839 and 2840 PASS, plus a note on the 2835 trace.
+  - r2834.md: 2834 PASS.
+  - rlocal.md: Piper Local, the bar did not move.
+  - r2816.md: my 12-24 ruling corrected (it is in decisions.log already).
+  - Five direct mails stay unacked until these go.
+- **Served:** c2813docrec is on beta at 59ffbfee68, and HOST's counts are a full PASS. 2821, 2830, 2829 and 2836 are landed and match my reviews, waiting on promotion.
+- **2833** is landed and closed; bare python3 works, so the PATH shim is retired.
+- **Next reads:**
+  - The 2839 squash landing, against tip 4693491705.
+  - The 2834 landing, against b5dfd3de50.
+  - The 2816 build: fail closed, and the pin's comment, per HOST's conditions.
+  - Lead's PLANNED for a 2835 turn traced with state.
+  - CIO's row 11l build.
+  - Docs' audit hunk two.
