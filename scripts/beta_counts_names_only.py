@@ -178,6 +178,9 @@ QUERIES = [
         "SELECT count(*) FROM feedback WHERE conversation_context IS NOT NULL "
         "AND conversation_context::text NOT IN ('{}', 'null')",
     ),
+    # HOST, 12-24 (issue 2553, the documents census): the number of index anchor rows, and
+    # nothing about any of them. It says whether the pre-12-12 rows' backfill is real work.
+    ("documents.rows", "SELECT count(*) FROM documents"),
     ("account_spend_split.rows", "SELECT count(*) FROM account_spend_split"),
     # HOST, 12-13: the number of accounts, to read the split's row count against.
     ("users.rows", "SELECT count(*) FROM users"),
