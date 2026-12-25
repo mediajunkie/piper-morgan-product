@@ -313,6 +313,8 @@ work_item.last_sync = datetime.now()
 ## Document Processing
 
 ### DocumentSample
+> **Removed in issue 2815 (2026-12-24).** This class had no user outside its own tests and was deleted from `services/domain/models.py`. The section is kept as history.
+
 **Purpose**: A sample of document content extracted for analysis
 **Layer**: Integration & Transfer Model
 **Tags**: #knowledge #files
@@ -381,6 +383,8 @@ sample.analysis_complete = True
 - Related: [Supporting Domain Document](supporting-domain.md#document)
 
 ### ContentSample
+> **Removed in issue 2815 (2026-12-24).** This class had no user outside its own tests and was deleted from `services/domain/models.py`. The section is kept as history.
+
 **Purpose**: Structured content sample for analysis processing
 **Layer**: Integration & Transfer Model
 **Tags**: #knowledge #analysis

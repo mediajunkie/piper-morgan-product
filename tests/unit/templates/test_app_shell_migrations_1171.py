@@ -22,7 +22,6 @@ MIGRATED = [
     ("work_items.html", "Work Items"),
     ("standup.html", "Standup"),
     ("account.html", "Account"),
-    ("documents.html", "Documents"),
     ("files.html", "Files"),
     ("integrations.html", "Integration"),
     ("learning-dashboard.html", "Learning"),

@@ -284,6 +284,9 @@ Be specific and concise. Extract real concepts from the content."""
         """
         Ingest a PDF document into the knowledge base with relationship analysis
 
+        No caller since issue 2564 deleted the operator CLI (2026-12-12). D3b (issue 2555) calls it;
+        kept until then under issue 2815's dated trigger.
+
         Args:
             file_path: Path to the PDF file
             metadata: Additional metadata (title, author, source_type, etc.)
@@ -405,93 +408,6 @@ Be specific and concise. Extract real concepts from the content."""
             raise
 
         return chunks
-
-    async def search_with_context(
-        self,
-        query: str,
-        project_filter: str = None,
-        hierarchy_preference: int = None,
-        n_results: int = 5,
-    ) -> List[Dict]:
-        """Context-aware search using relationship metadata"""
-
-        # Build filter criteria
-        where_clause = {}
-        if project_filter:
-            where_clause["project_area"] = project_filter
-        if hierarchy_preference:
-            where_clause["hierarchy_level"] = {"$lte": hierarchy_preference}
-
-        async with counted_embedding(len(query)):  # issue 2547
-            results = self.collection.query(
-                query_texts=[query],
-                n_results=n_results * 2,  # Get more, then filter
-                where=where_clause if where_clause else None,
-            )
-
-        # Score results by relevance + relationship strength
-        scored_results = []
-        if results["documents"] and results["documents"][0]:
-            for i, doc in enumerate(results["documents"][0]):
-                metadata = results["metadatas"][0][i] if results["metadatas"] else {}
-
-                # Calculate relationship score
-                rel_score = self._calculate_relationship_score(query, metadata)
-
-                scored_results.append(
-                    {
-                        "content": doc,
-                        "metadata": metadata,
-                        "distance": (results["distances"][0][i] if results["distances"] else 0),
-                        "relationship_score": rel_score,
-                        "combined_score": (1 - results["distances"][0][i]) * rel_score,
-                        "id": results["ids"][0][i] if results["ids"] else "",
-                    }
-                )
-
-        # Sort by combined score and return top results
-        scored_results.sort(key=lambda x: x["combined_score"], reverse=True)
-        return scored_results[:n_results]
-
-    def _calculate_relationship_score(self, query: str, metadata: Dict) -> float:
-        """Calculate relationship relevance score"""
-        score = 1.0
-
-        query_lower = query.lower()
-
-        # Boost for concept matches
-        concepts = metadata.get("main_concepts", [])
-        for concept in concepts:
-            if concept.lower() in query_lower:
-                score += 0.3
-
-        # Boost for keyword matches
-        keywords = metadata.get("related_keywords", [])
-        for keyword in keywords:
-            if keyword.lower() in query_lower:
-                score += 0.2
-
-        # Boost for feature area matches
-        feature_areas = metadata.get("feature_areas", [])
-        for area in feature_areas:
-            if area.lower() in query_lower:
-                score += 0.25
-
-        # Hierarchy preference (more specific = higher score for specific queries)
-        hierarchy = metadata.get("hierarchy_level", 2)
-        if len(query.split()) > 5:  # Specific query
-            score += (4 - hierarchy) * 0.1
-        else:  # General query
-            score += (hierarchy - 1) * 0.1
-
-        return min(score, 2.0)  # Cap at 2x
-
-    async def search(self, query: str, n_results: int = 5) -> List[Dict]:
-        """
-        Legacy search method - maintained for backward compatibility
-        Now uses enhanced search with context
-        """
-        return await self.search_with_context(query, n_results=n_results)
 
 
 # Create singleton instance - but lazy initialize

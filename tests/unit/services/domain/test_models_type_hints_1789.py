@@ -38,8 +38,9 @@ class TestDomainModelsTypeHintsResolve:
     def test_discovers_the_expected_number_of_dataclasses(self):
         """Sanity check on discovery itself: the issue's own count was 55."""
         found = _domain_dataclasses()
-        assert len(found) == 55, (
-            f"Expected 55 domain dataclasses (per #1789's baseline count), found "
+        assert len(found) == 52, (
+            f"Expected 52 domain dataclasses (#1789's baseline was 55; issue 2815 deleted "
+            f"Document, DocumentSample and ContentSample), found "
             f"{len(found)}. If this is an intentional addition/removal, update "
             f"this count -- it exists so a silent count drift is visible."
         )

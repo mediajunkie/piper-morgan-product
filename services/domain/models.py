@@ -895,73 +895,17 @@ class FileTypeInfo:
     confidence: float = 0.0
 
 
-@dataclass
-class Document:
-    """Core document entity for document memory system"""
-
-    id: str = field(default_factory=lambda: str(uuid4()))
-    title: str = ""
-    content: str = ""
-    document_type: str = "general"  # general, decision, meeting_notes, analysis
-
-    # Document classification
-    tags: list[str] = field(default_factory=list)
-    topics: list[str] = field(default_factory=list)
-    decisions: list[str] = field(default_factory=list)
-
-    # File information
-    file_path: Optional[str] = None
-    file_size: Optional[int] = None
-    mime_type: Optional[str] = None
-
-    # Processing metadata
-    summary: str = ""
-    key_findings: list[str] = field(default_factory=list)
-    analysis_metadata: Dict[str, Any] = field(default_factory=dict)
-
-    # Timestamps
-    created_at: datetime = field(default_factory=datetime.now)
-    updated_at: datetime = field(default_factory=datetime.now)
-    last_accessed: datetime = field(default_factory=datetime.now)
-
-    def to_dict(self) -> Dict[str, Any]:
-        """Convert to serializable dictionary"""
-        return {
-            "id": self.id,
-            "title": self.title,
-            "content": self.content,
-            "document_type": self.document_type,
-            "tags": self.tags,
-            "topics": self.topics,
-            "decisions": self.decisions,
-            "file_path": self.file_path,
-            "file_size": self.file_size,
-            "mime_type": self.mime_type,
-            "summary": self.summary,
-            "key_findings": self.key_findings,
-            "analysis_metadata": self.analysis_metadata,
-            "created_at": self.created_at.isoformat(),
-            "updated_at": self.updated_at.isoformat(),
-            "last_accessed": self.last_accessed.isoformat(),
-        }
-
-    @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "Document":
-        """Create from dictionary with type conversion"""
-        # Convert ISO strings back to datetime objects
-        data["created_at"] = datetime.fromisoformat(data["created_at"])
-        data["updated_at"] = datetime.fromisoformat(data["updated_at"])
-        data["last_accessed"] = datetime.fromisoformat(data["last_accessed"])
-        return cls(**data)
-
-
 class ArtifactSourceType(str, Enum):
     """What an Artifact is a projection of (#952). The discriminator that lets
     Artifact be the *unifying lens* over the existing MUX entities without
     flattening them — each origin type keeps its identity; its type-specific
     fields ride verbatim in ``Artifact.payload`` (lossless round-trip)."""
 
-    DOCUMENT = "document"  # analyzed document (services.domain.models.Document)
+    # Nothing produces DOCUMENT: the domain Document class and its two converters were
+    # deleted in issue 2815. The member stays so that a stored row of this kind still
+    # loads (ArtifactDB.to_domain raises on a value this enum does not hold). Remove it
+    # only after a count shows no artifacts row holds it.
+    DOCUMENT = "document"
     UPLOADED_FILE = "uploaded_file"  # on-disk file (UploadedFile)
     INSIGHT = "insight"  # composted learning (SurfaceableInsight)
     GENERATED = "generated"  # content generated in-conversation (e.g. saved chat output)
@@ -974,7 +918,7 @@ class Artifact:
     Artifact is NOT a fourth silo and NOT a flattening: a ``source_type``
     discriminator + a ``payload`` dict that preserves each origin type's
     type-specific fields verbatim make it the lossless *projection* of
-    Document / UploadedFile / SurfaceableInsight (+ natively-generated content).
+    UploadedFile / SurfaceableInsight (+ natively-generated content).
     Reuses the existing LifecycleState + OwnershipMetadata primitives.
 
     Round-trip invariant (tested): ``X == to_X(from_X(X))`` for each origin type.
@@ -998,51 +942,6 @@ class Artifact:
     # ---- lossless round-trip converters (#952) ----
     # Additive: NO change to the source types/repos. payload carries every
     # source field not on Artifact's flat fields, so to_X reconstructs X exactly.
-
-    @classmethod
-    def from_document(cls, doc: "Document") -> "Artifact":
-        return cls(
-            id=doc.id,
-            content=doc.content,
-            source_type=ArtifactSourceType.DOCUMENT,
-            created_at=doc.created_at,
-            updated_at=doc.updated_at,
-            payload={
-                "title": doc.title,
-                "document_type": doc.document_type,
-                "tags": doc.tags,
-                "topics": doc.topics,
-                "decisions": doc.decisions,
-                "file_path": doc.file_path,
-                "file_size": doc.file_size,
-                "mime_type": doc.mime_type,
-                "summary": doc.summary,
-                "key_findings": doc.key_findings,
-                "analysis_metadata": doc.analysis_metadata,
-                "last_accessed": doc.last_accessed,
-            },
-        )
-
-    def to_document(self) -> "Document":
-        p = self.payload
-        return Document(
-            id=self.id,
-            title=p["title"],
-            content=self.content,
-            document_type=p["document_type"],
-            tags=p["tags"],
-            topics=p["topics"],
-            decisions=p["decisions"],
-            file_path=p["file_path"],
-            file_size=p["file_size"],
-            mime_type=p["mime_type"],
-            summary=p["summary"],
-            key_findings=p["key_findings"],
-            analysis_metadata=p["analysis_metadata"],
-            created_at=self.created_at,
-            updated_at=self.updated_at,
-            last_accessed=p["last_accessed"],
-        )
 
     @classmethod
     def from_uploaded_file(cls, f: "UploadedFile") -> "Artifact":
@@ -1144,26 +1043,6 @@ class SessionActivity:
     turn_id: Optional[str] = None
     target_title: Optional[str] = None
     created_at: Optional[datetime] = None
-
-
-@dataclass
-class DocumentSample:
-    """Smart content sampling result"""
-
-    content: str
-    is_complete: bool
-    sampling_method: str
-    total_length: Optional[int] = None
-
-
-@dataclass
-class ContentSample:
-    """Sample of file content for analysis"""
-
-    text: str
-    is_truncated: bool
-    original_length: int
-    sample_ranges: Optional[list[Tuple[int, int]]] = None
 
 
 @dataclass

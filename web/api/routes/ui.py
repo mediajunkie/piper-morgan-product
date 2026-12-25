@@ -707,10 +707,9 @@ async def documents_ui(request: Request):
     /files (the fuller file browser, 22 JS fns vs documents.html's 7) — presented under
     the "Documents" nav label. /documents redirects here so old links/bookmarks survive.
 
-    The full source-type object-model refactor (uploaded/generated/federated) plus a
-    restored Q&A-perspective view is #1270 in D2; this band-aid defers documents.html's
-    Stage-4+ perspective (#422) to that refactor. To restore the perspective view, revert
-    this redirect (the old render is in git history) — but reconcile it with #1270 first.
+    The old page (templates/documents.html, with components/document_window.html) was
+    deleted in issue 2815 (2026-12): it had been unreachable since this redirect. A
+    Q&A-perspective view is #1270's question; the old render is in git history.
     """
     return RedirectResponse(url="/files", status_code=302)
 
