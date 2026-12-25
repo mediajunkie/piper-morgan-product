@@ -939,8 +939,10 @@ async def fresh_database(db_session):
         "DELETE FROM personalization_contexts",
         "DELETE FROM feedback",
         "DELETE FROM invite_tokens",
-        "DELETE FROM uploaded_files",
+        # Issue 2813: a document's record links to its upload or saved output with
+        # RESTRICT, so the records go first.
         "DELETE FROM documents",
+        "DELETE FROM uploaded_files",
         "DELETE FROM knowledge_edges",
         "DELETE FROM knowledge_nodes",
         "DELETE FROM list_items",
@@ -1197,6 +1199,9 @@ async def delete_test_user_fully(session, user_id: str) -> None:
         "DELETE FROM standup_conversations WHERE user_id::text = :u OR owner_id::text = :u",
         "DELETE FROM conversational_memory_entries WHERE user_id::text = :u OR owner_id::text = :u",
         "DELETE FROM insights WHERE user_id::text = :u OR owner_id::text = :u",
+        # Issue 2813: a document's record links to its upload or saved output with
+        # RESTRICT, so the person's records go before both.
+        "DELETE FROM documents WHERE owner_id = CAST(:u AS uuid)",
         "DELETE FROM artifacts WHERE owner_id::text = :u",
         "DELETE FROM token_blacklist WHERE user_id = CAST(:u AS uuid)",
         "DELETE FROM password_reset_tokens WHERE user_id = :u",
@@ -1217,7 +1222,6 @@ async def delete_test_user_fully(session, user_id: str) -> None:
         "DELETE FROM slack_identities WHERE owner_id = CAST(:u AS uuid)",
         "UPDATE invite_tokens SET used_by_user_id = NULL WHERE used_by_user_id = :u",
         "DELETE FROM uploaded_files WHERE owner_id = CAST(:u AS uuid)",
-        "DELETE FROM documents WHERE owner_id = CAST(:u AS uuid)",
         "DELETE FROM knowledge_edges WHERE owner_id = CAST(:u AS uuid)",
         "DELETE FROM knowledge_nodes WHERE owner_id = CAST(:u AS uuid)",
         "DELETE FROM list_items WHERE owner_id = CAST(:u AS uuid)",
