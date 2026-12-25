@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 20:20 PST",
+ "as_of": "2026-12-24 21:24 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -211,9 +211,9 @@
    "why": {
     "reason": "waiting",
     "calm": true,
-    "text": "No rush; self-hosting is planned for sprint 6"
+    "text": "No rush; it comes after the v0.9.0.1 release push"
    },
-   "briefing": "It tests the claim that a self-hoster can let a few people in. Tell Exec 'ready for 2533' first, so Docs is at the keyboard, then follow Part 2 of the run card. Stop if anything on screen differs from the card. Turning on HTTPS puts machine names on a public log for good, which is why the account is a throwaway.",
+   "briefing": "It tests the claim that a self-hoster can let a few people in. The test machine is busy with the v0.9.0.1 update test until you've pushed that release; after that Docs resets it for this. Tell Exec 'ready for 2533' first, so Docs is at the keyboard, then follow Part 2 of the run card. Stop if anything on screen differs from the card. Turning on HTTPS puts machine names on a public log for good, which is why the account is a throwaway.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md",
    "ctxlabel": "The run card (GitHub)",
    "ask": {
