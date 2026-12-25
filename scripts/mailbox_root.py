@@ -27,6 +27,7 @@ CLI:
   python3 scripts/mailbox_root.py --mode       prints the mode in force
   python3 scripts/mailbox_root.py --ls PATH    lists the names under PATH (a path under mailboxes/)
   python3 scripts/mailbox_root.py --show PATH  prints one file under mailboxes/
+  python3 scripts/mailbox_root.py --counts     prints "<role> <n>" for each inbox holding mail, one read
 Exit 0 on success; 3 if in-repo mode finds no git toplevel, or clone mode finds no clone at its
 path (it must be a checkout's own top level): never a guessed path. --ls and --show: 4 when the
 fetch failed ("mail not measured": never read that as an empty inbox), 5 when PATH isn't there,
@@ -191,6 +192,40 @@ def ls(path: str, cwd: Path | None = None) -> list[str]:
     return sorted(n for n in r.stdout.splitlines() if n)
 
 
+def _is_memo(name: str) -> bool:
+    return not name.startswith(".") and name != "MANIFEST.md"
+
+
+def counts(cwd: Path | None = None) -> dict[str, int]:
+    """Unread memos per role inbox (files directly in inbox/, not dotfiles, not MANIFEST.md), in one
+    read: what session-start shows. Roles with none are left out."""
+    repo = mailbox_repo(cwd)
+    out: dict[str, int] = {}
+    if mode() == "in-repo":
+        root = repo / "mailboxes"
+        if not root.is_dir():
+            return out
+        for inbox in sorted(root.glob("*/inbox")):
+            n = sum(1 for f in inbox.iterdir() if f.is_file() and _is_memo(f.name))
+            if n:
+                out[inbox.parent.name] = n
+        return out
+    sha = _fetch(repo)
+    r = subprocess.run(
+        ["git", "-C", str(repo), "ls-tree", "-r", "--name-only", sha, "--", "mailboxes/"],
+        capture_output=True,
+        text=True,
+        env=_git_env(),
+    )
+    if r.returncode != 0:
+        raise MailNotMeasured(f"ls-tree at {sha} failed")
+    for line in r.stdout.splitlines():
+        parts = line.split("/")
+        if len(parts) == 4 and parts[2] == "inbox" and _is_memo(parts[3]):
+            out[parts[1]] = out.get(parts[1], 0) + 1
+    return dict(sorted(out.items()))
+
+
 def show(path: str, cwd: Path | None = None) -> bytes:
     """One file's bytes. Only for the reader that asked (HOST 1)."""
     p = check_path(path)
@@ -221,6 +256,13 @@ def main(argv: list[str]) -> int:
             print(mode())
         elif args == ["--repo"]:
             print(mailbox_repo())
+        elif args == ["--counts"]:
+            try:
+                for role, n in counts().items():
+                    print(f"{role} {n}")
+            except MailNotMeasured as e:
+                print(f"mailbox_root: mail not measured ({e})", file=sys.stderr)
+                return 4
         elif len(args) == 2 and args[0] in ("--ls", "--show"):
             try:
                 check_path(args[1])

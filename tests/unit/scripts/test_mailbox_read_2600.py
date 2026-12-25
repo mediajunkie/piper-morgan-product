@@ -159,7 +159,26 @@ def test_same_output_in_both_modes(mail):
         ("--ls", "mailboxes"),
         ("--show", "mailboxes/cio/inbox/a.md"),
         ("--show", "mailboxes/cio/inbox/b c.md"),
+        ("--counts",),
     ):
         a = run(*args, env_extra=in_repo, cwd=mail["seed"])
         b = run(*args, env_extra=clone_env(mail))
         assert (a.returncode, a.stdout) == (b.returncode, b.stdout), args
+
+
+def test_counts_skip_dotfiles_manifest_and_subfolders(mail):
+    _commit_memo(mail["seed"], "mailboxes/cio/inbox/.gitkeep", "")
+    _commit_memo(mail["seed"], "mailboxes/cio/inbox/MANIFEST.md", "m\n")
+    _commit_memo(mail["seed"], "mailboxes/cio/inbox/sub/deep.md", "d\n")
+    _commit_memo(mail["seed"], "mailboxes/lead/inbox/x.md", "x\n")
+    _commit_memo(mail["seed"], "mailboxes/web/read/y.md", "y\n")
+    r = run("--counts", env_extra=clone_env(mail))
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.splitlines() == ["cio 1", "lead 1"]
+
+
+def test_counts_failed_fetch_is_not_measured(mail):
+    _g("remote", "set-url", "origin", str(mail["tmp"] / "gone.git"), cwd=mail["clone"])
+    r = run("--counts", env_extra=clone_env(mail))
+    assert r.returncode == 4
+    assert r.stdout == ""
