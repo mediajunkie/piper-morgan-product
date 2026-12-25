@@ -1,0 +1,19 @@
+# The cohort's tools Python (issue 2833): what bare `python3` must provide on Amber.
+# A seat's or job's `python3` resolves to ~/.local/bin/python3 (the shim in
+# scripts/tools-python3-shim.sh), which runs the venv built from this file by
+# scripts/ensure-tools-python.sh --build. App scripts that import the app (sqlalchemy and
+# the rest) run in the app's own venv, as before; they never relied on bare python3.
+#
+# The list is python@3.14's site-packages as of 12-25 (what bare python3 had until Homebrew
+# moved it to 3.15 at 06:04), so the switch restores that state. Only PyYAML is imported by a
+# repo script run as bare python3 (mail4.py and 8 others); the rest are kept because seats'
+# PDF work may call bare python3 with them. Each line's `import:` name is what --check imports.
+#
+# python: 3.14
+PyYAML==6.0.3  # import: yaml
+pypdf==6.14.2  # import: pypdf
+reportlab==5.0.0  # import: reportlab
+pdf2image==1.17.0  # import: pdf2image
+pillow==12.3.0  # import: PIL
+numpy==2.5.1  # import: numpy
+charset-normalizer==3.4.9  # import: charset_normalizer
